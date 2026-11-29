@@ -185,6 +185,11 @@ export const skyPictureSchema = z.discriminatedUnion('kind', [
      * find the building and to move round it. Absent from an api older than it: read as none.
      */
     around: z.array(skyPicturePieceSchema).optional(),
+    /**
+     * The surround's sharpness, sent with a surround: the studio opens on it, so the first view
+     * shows the street as before the sharp centre came. Absent from an api older than it.
+     */
+    aroundMetresPerPixel: z.number().positive().optional(),
   }),
   z.object({ kind: z.literal('none'), gap: extensibleEnum(SKY_PICTURE_GAPS) }),
 ]);

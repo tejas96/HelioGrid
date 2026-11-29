@@ -13,9 +13,8 @@ import { deviceHintsNow } from '../hooks/use-device-hints';
 import type { SunSkyShown } from '../hooks/use-sun-sky';
 import type { SceneFit } from './camera-poses';
 import type { RoofTopPicture } from './photo-reader';
-import { type ClearGround, StudioCameraRig, type StudioDrive } from './StudioCameraRig';
+import { StudioCameraRig, type StudioDrive } from './StudioCameraRig';
 import { type LidarLayerShown, StudioLidarLayer } from './StudioLidarScan';
-import { clearGroundOf } from './StudioPictureGround';
 import { StudioPlanLines } from './StudioPlanLines';
 import { type RoofMarksHandle, type RoofRise, StudioRoofs } from './StudioRoofs';
 import { StudioScaleTween } from './StudioScaleTween';
@@ -29,41 +28,15 @@ import {
   shadowRoomOf,
   useSunPath,
 } from './StudioSunSky';
+import {
+  cameraRoomOf,
+  pictureComing,
+  roofsOnSharpIn,
+  roofsPictureComing,
+  roofTopIn,
+  sharpnessOf,
+} from './scene-pictures';
 import { type SceneScreen, screenOfFrame } from './scene-screen';
-
-/** A box of ground stretched about the pin, as the picture is by the first true length. */
-function scaledBox<B extends ClearGround>(box: B | null, scale: number): B | null {
-  if (box === null || scale === 1) return box;
-  return {
-    ...box,
-    west: box.west * scale,
-    east: box.east * scale,
-    south: box.south * scale,
-    north: box.north * scale,
-  };
-}
-
-/** The picture a roof's top wears, laid where the stretched picture lies. */
-const scaledTop = (top: RoofTopPicture, scale: number): RoofTopPicture =>
-  scaledBox(top, scale) ?? top;
-
-/** The picture the roofs' tops wear: the sky picture stretched, or your own where it lies. */
-function roofTopIn(
-  kind: StudioPicture['kind'],
-  sharp: RoofTopPicture | null,
-  own: RoofTopPicture | null,
-  scale: number,
-): RoofTopPicture | null {
-  if (kind === 'sky') return sharp === null ? null : scaledTop(sharp, scale);
-  return kind === 'own' ? own : null;
-}
-
-/** A picture is chosen and its texture not drawn yet: the roofs that will wear it wait, plain. */
-const pictureComing = (
-  kind: StudioPicture['kind'],
-  sharp: RoofTopPicture | null,
-  own: RoofTopPicture | null,
-) => (kind === 'sky' && sharp === null) || (kind === 'own' && own === null);
 
 /**
  * The colour behind the scene and the haze's: dark while LiDAR is on or the picture comes, the
@@ -158,17 +131,6 @@ export interface StudioSceneProps {
   sunSky: SunSkyShown | null;
 }
 
-/** The camera's room: the sky picture's sharp ground, or the scan's while LiDAR hides the picture. */
-function cameraRoomOf(
-  lidarOn: boolean,
-  scanGround: ClearGround | null,
-  picture: Parameters<typeof clearGroundOf>[0],
-  pictureScale: number,
-): ClearGround | null {
-  if (lidarOn && scanGround !== null) return scanGround;
-  return scaledBox(clearGroundOf(picture), pictureScale);
-}
-
 /**
  * The studio's one canvas (`T-M05-002a`): the site's ground with its picture, the pin, the real sun
  * for the place and the hour, and a camera that flies between the top view, the 3D view and the
@@ -201,12 +163,15 @@ export function StudioScene({
   sunSky,
 }: StudioSceneProps) {
   const [sharp, setSharp] = useState<RoofTopPicture | null>(null);
+  const [around, setAround] = useState<RoofTopPicture | null>(null);
   const [ownTop, setOwnTop] = useState<RoofTopPicture | null>(null);
   const pictureScale = readScale ?? 1;
   // One picture for the roofs while nothing about it changes: a new one rebuilds every roof.
+  // A yes or no, so a roof moved on the sharp centre keeps the same picture and rebuilds nothing.
+  const onSharp = roofsOnSharpIn(sharp, pictureScale, fit);
   const roofTop = useMemo(
-    () => roofTopIn(picture.kind, sharp, ownTop, pictureScale),
-    [picture.kind, sharp, ownTop, pictureScale],
+    () => roofTopIn(picture.kind, { sharp, around }, ownTop, pictureScale, onSharp),
+    [picture.kind, sharp, around, ownTop, pictureScale, onSharp],
   );
   // The share of its new size the model stands at while the first length grows it: 1 at rest.
   const sizing = useRef(1);
@@ -225,6 +190,7 @@ export function StudioScene({
   const sunPath = useSunPath(fit, sunSky);
   // The same room while the picture, its stretch and the scan's ground stay.
   const { on: lidarOn, ground: scanGround } = lidar;
+  const sharpness = useMemo(() => sharpnessOf(picture, pictureScale), [picture, pictureScale]);
   const clear = useMemo(
     () => cameraRoomOf(lidarOn, scanGround, picture, pictureScale),
     [lidarOn, scanGround, picture, pictureScale],
@@ -281,6 +247,7 @@ export function StudioScene({
           palette={palette}
           hidden={lidar.on}
           onSharp={setSharp}
+          onAround={setAround}
           onOwnTop={setOwnTop}
         />
         {plan !== null && view === 'top' ? (
@@ -299,7 +266,7 @@ export function StudioScene({
           still={still}
           palette={palette}
           top={roofTop}
-          pictureComing={pictureComing(picture.kind, sharp, ownTop)}
+          pictureComing={roofsPictureComing(picture, { sharp, around }, ownTop, onSharp)}
           rise={rise}
           sizing={sizing}
           marks={roofMarks}
@@ -314,7 +281,7 @@ export function StudioScene({
         still={still}
         heldView={heldView}
         clear={clear}
-        metresPerPixel={picture.kind === 'sky' ? picture.metresPerPixel * pictureScale : null}
+        sharpness={sharpness}
         drive={drive}
         onTurn={onTurn}
         fit={fit}

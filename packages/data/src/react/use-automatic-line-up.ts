@@ -1,9 +1,19 @@
 'use client';
-import type { SiteDataWire } from '@heliogrid/contracts';
+import type { SiteDataWire, SkyPicturePiece } from '@heliogrid/contracts';
 import type { SiteLineUp, StudioDocument } from '@heliogrid/domain';
 import { useEffect, useState } from 'react';
 import type { SiteLineUpReader } from './site-readers';
 import type { StudioPicture } from './studio-document-state';
+
+/**
+ * The sky picture the line-up reads: the surround where there is one, else the sharp centre. The
+ * line-up's grid reaches at least 50 m each way; the ~91 m sharp centre would put its credit strip
+ * and its edge inside it and weaken the match, while the ~183 m surround keeps both outside.
+ */
+export function lineUpPiecesOf(picture: StudioPicture): readonly SkyPicturePiece[] | null {
+  if (picture.kind !== 'sky' || picture.source !== 'google') return null;
+  return picture.around.length > 0 ? picture.around : picture.pieces;
+}
 
 /**
  * The studio's own line-up (`T-M05-002g`, step 1): asked once the straight-down picture and the
@@ -22,7 +32,7 @@ export function useAutomaticLineUp(input: {
   const drawnOnSky = input.document?.drawnOn?.source !== 'google_solar';
   const ownPicture = input.document?.picture === 'own';
   const scale = input.document?.pictureScale ?? 1;
-  const sky = picture.kind === 'sky' && picture.source === 'google' ? picture.pieces : null;
+  const sky = lineUpPiecesOf(picture);
   useEffect(() => {
     if (!drawnOnSky || ownPicture || straightDown === null) {
       setAutomatic(null);
