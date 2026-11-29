@@ -108,14 +108,18 @@ export const StudioBottomBar = memo(function StudioBottomBar({
         chips={shown.chips}
         aboveJob={job}
         actsRef={job ? undefined : noteHolder}
-        close={{
-          label: shown.closeLabel ?? words.closeCard,
-          onPress: () => {
-            hide();
-            shown.onClose?.();
-            onAway();
-          },
-        }}
+        close={
+          shown.closable
+            ? {
+                label: shown.closeLabel ?? words.closeCard,
+                onPress: () => {
+                  hide();
+                  shown.onClose?.();
+                  onAway();
+                },
+              }
+            : null
+        }
       />
     </>
   );

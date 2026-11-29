@@ -35,6 +35,11 @@ export interface BarView extends PassingMessage {
   readonly onClose: (() => void) | null;
   /** ×'s spoken name when it does more than close (Skip); `null`: Close. */
   readonly closeLabel: TranslatedText | null;
+  /**
+   * `false` for a note that says why nothing can be changed (someone saved first, the lead is
+   * closed): it has no ×, so the one reason is never hidden while every edit is refused.
+   */
+  readonly closable: boolean;
 }
 
 export interface BarFacts {
@@ -52,7 +57,7 @@ export interface BarFacts {
 }
 
 type Candidate = Pick<BarView, 'tone' | 'line'> &
-  Partial<Pick<BarView, 'chips' | 'act' | 'onClose' | 'closeLabel'>> & {
+  Partial<Pick<BarView, 'chips' | 'act' | 'onClose' | 'closeLabel' | 'closable'>> & {
     /** `false`: a line that holds a job in hand, or waits to be read, never goes by itself. */
     readonly fades?: boolean;
   };
@@ -84,6 +89,7 @@ function message(tag: string, candidate: Candidate): BarView {
     act,
     onClose: candidate.onClose ?? null,
     closeLabel: candidate.closeLabel ?? null,
+    closable: candidate.closable ?? true,
     asks: act !== null || chips !== null,
     stays: candidate.fades === false,
   };
@@ -188,11 +194,12 @@ function noteMessages(facts: BarFacts): BarView[] {
         tone: 'warning',
         line: words.savedFirst(saving.savedBy?.name ?? null, format.clockAt(saving.savedAt)),
         act: { label: words.openTheirs, onPress: moves.openTheirs },
+        closable: false,
       }),
     );
   }
   if (saving.kind === 'closed') {
-    notes.push(message('closed', { tone: 'warning', line: words.closed }));
+    notes.push(message('closed', { tone: 'warning', line: words.closed, closable: false }));
   }
   if (studio.pictureUpdated) {
     // Closing it is the Checked it held.
