@@ -40,13 +40,14 @@ function whole(pieces: readonly SkyPicturePiece[]): boolean {
 
 /**
  * The ground the picture shows whole, in metres from the pin: the softer picture round the sharp
- * one once its layer is built (`aroundLaid`), else the sharp one — less its faded edges. Counted
- * before it is built, a surround that never decodes would let the camera out over bare ground.
+ * one where there is one, else the sharp one — less its faded edges. The surround counts as soon as
+ * it is sent: the first view is set as the sharp picture lands, and must stand as far back as the
+ * street. Should the surround never decode, the plain ground still lies under the sharp picture.
  */
-export function clearGroundOf(picture: StudioPicture, aroundLaid: boolean): ClearGround | null {
+export function clearGroundOf(picture: StudioPicture): ClearGround | null {
   if (picture.kind !== 'sky') return null;
   const { laid } = picture;
-  const outer = aroundLaid && whole(laid.around) ? laid.around : laid.pieces;
+  const outer = whole(laid.around) ? laid.around : laid.pieces;
   return clearOf(outer);
 }
 
