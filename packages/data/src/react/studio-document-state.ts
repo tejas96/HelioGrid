@@ -45,6 +45,8 @@ export type StudioPicture =
       readonly pieces: readonly SkyPicturePiece[];
       /** The softer picture round the sharp one; empty where the api gave none. */
       readonly around: readonly SkyPicturePiece[];
+      /** The surround's sharpness: the ground one of its pixels covers; absent with none. */
+      readonly aroundMetresPerPixel?: number;
       /**
        * The picture as the ground lays it: the share of each piece's foot that carries the
        * provider's credit, cut off, and the pieces' boxes without it. `pieces` stay as sent.

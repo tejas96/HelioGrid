@@ -1,28 +1,22 @@
 'use client';
 import type { SkyPicturePiece } from '@heliogrid/contracts';
-import type { StudioPicture } from '@heliogrid/data/react';
 import { useEffect, useState } from 'react';
 import {
   CanvasTexture,
   Color,
   CustomBlending,
+  OneFactor,
   OneMinusSrcAlphaFactor,
   SRGBColorSpace,
   SrcAlphaFactor,
 } from 'three';
 import { groundSide } from './camera-limits';
-import type { ClearGround } from './StudioCameraRig';
+import { fadeShare } from './picture-ground-room';
 
 /** The texture side the GPU takes on every device we serve. */
 const TEXTURE_MAX_PX = 4_096;
 /** A pixel's red, green, blue and alpha. */
 const PIXEL_BYTES = 4;
-/**
- * The share of each side over which the picture fades into the ground around it: about 15 m of a
- * 183 m picture, so a 3D view far out finds no edge, and the fade never reaches a roof the sharp
- * picture was fetched for.
- */
-const FADE_EDGE = 0.08;
 /** The edge colour is the mean of the outer ring of the picture shrunk to this many pixels a side. */
 const EDGE_SAMPLE_PX = 8;
 const CHANNEL_MAX = 255;
@@ -31,8 +25,6 @@ const CHANNEL_MAX = 255;
  * a little, so it still reads as ground, never as an empty page round a card.
  */
 const SURROUND_TO_PAGE = 0.12;
-/** Tiles laid edge to edge cover their box to within rounding: below this share, one is missing. */
-const WHOLE_SHARE = 0.999;
 /** How sharp the picture stays when seen at a slant. */
 const ANISOTROPY = 8;
 /**
@@ -102,8 +94,8 @@ function fadeEdges(
   height: number,
   seeThrough: boolean,
 ) {
-  const across = Math.round(width * FADE_EDGE);
-  const along = Math.round(height * FADE_EDGE);
+  const across = Math.round(width * fadeShare());
+  const along = Math.round(height * fadeShare());
   const clear = edge.replace('rgb(', 'rgba(').replace(')', ', 0)');
   // To see-through: each strip takes away what it covers, most at the outer edge.
   if (seeThrough) context.globalCompositeOperation = 'destination-out';
@@ -193,40 +185,6 @@ async function groundPictureOf(
   return { texture, edge: surround, west, east, south, north };
 }
 
-/**
- * Whether the pieces cover their whole bounding box: a tile the provider left out leaves a hole that
- * the camera's limits must not count as picture. The pieces are tiles, which never overlap.
- */
-function whole(pieces: readonly SkyPicturePiece[]): boolean {
-  if (pieces.length === 0) return false;
-  const west = Math.min(...pieces.map((piece) => piece.west));
-  const east = Math.max(...pieces.map((piece) => piece.east));
-  const south = Math.min(...pieces.map((piece) => piece.south));
-  const north = Math.max(...pieces.map((piece) => piece.north));
-  const covered = pieces.reduce(
-    (sum, piece) => sum + (piece.east - piece.west) * (piece.north - piece.south),
-    0,
-  );
-  return covered >= (east - west) * (north - south) * WHOLE_SHARE;
-}
-
-/**
- * The ground the picture shows whole, in metres from the pin: the softer picture round the sharp
- * one where there is one, else the sharp one — less its faded edges.
- */
-export function clearGroundOf(picture: StudioPicture): ClearGround | null {
-  if (picture.kind !== 'sky') return null;
-  const { laid } = picture;
-  const outer = whole(laid.around) ? laid.around : laid.pieces;
-  const west = Math.min(...outer.map((piece) => piece.west));
-  const east = Math.max(...outer.map((piece) => piece.east));
-  const south = Math.min(...outer.map((piece) => piece.south));
-  const north = Math.max(...outer.map((piece) => piece.north));
-  const across = (east - west) * FADE_EDGE;
-  const along = (north - south) * FADE_EDGE;
-  return { west: west + across, east: east - across, south: south + along, north: north - along };
-}
-
 /** One layer of picture, built in the browser and given back when its pieces change or it leaves. */
 function useGroundPicture(
   pieces: readonly SkyPicturePiece[],
@@ -272,6 +230,10 @@ function GroundLayer({ ground, order }: { ground: GroundPicture; order: number }
         blending={CustomBlending}
         blendSrc={SrcAlphaFactor}
         blendDst={OneMinusSrcAlphaFactor}
+        // The canvas stays opaque through the fade: blended by its own alpha, the see-through edge
+        // over the surround lowered the canvas's, and the page showed through as a bright square.
+        blendSrcAlpha={OneFactor}
+        blendDstAlpha={OneMinusSrcAlphaFactor}
         depthTest={false}
         depthWrite={false}
       />
@@ -290,6 +252,7 @@ export function StudioPictureGround({
   strip,
   page,
   onSharp,
+  onAround,
 }: {
   pieces: readonly SkyPicturePiece[];
   /** The softer picture round the sharp one; empty where there is none. */
@@ -300,6 +263,8 @@ export function StudioPictureGround({
   page: string;
   /** Told the sharp picture once it is laid, so a roof's top can wear the ground under it. */
   onSharp: (picture: GroundPicture | null) => void;
+  /** Told the softer picture once its layer is built; `null` while it is not, or with none. */
+  onAround: (picture: GroundPicture | null) => void;
 }) {
   const ringed = around.length > 0;
   const outer = useGroundPicture(around, page, false, strip);
@@ -308,7 +273,14 @@ export function StudioPictureGround({
     onSharp(sharp);
     return () => onSharp(null);
   }, [sharp, onSharp]);
-  const under = ringed ? outer : sharp;
+  const laidAround = ringed ? outer : null;
+  useEffect(() => {
+    onAround(laidAround);
+    return () => onAround(null);
+  }, [laidAround, onAround]);
+  // The plain ground lies under the surround, or under the sharp picture while the surround is not
+  // built — or never is: the sharp picture's see-through edge never shows the bare stage.
+  const under = (ringed ? outer : null) ?? sharp;
   if (sharp === null && under === null) return null;
   return (
     <>
