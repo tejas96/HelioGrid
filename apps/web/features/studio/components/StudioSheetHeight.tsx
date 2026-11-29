@@ -76,10 +76,8 @@ export function HeightRow({
             max={sheet.slide.max}
             step={sheet.slide.step}
             mark={sheet.systemMetres}
-            ticks={rows.height.ticks.map((tick) => ({
-              value: tick.metres,
-              ...(tick.named ? { label: words.floor(tick.floor) } : {}),
-            }))}
+            // Each floor is a mark on the track; the value line above names the floor (owner).
+            ticks={rows.height.ticks.map((tick) => ({ value: tick.metres }))}
             label={label}
             labelSpokenOnly
             format={(at) => format.roofHeight(at, units)}
