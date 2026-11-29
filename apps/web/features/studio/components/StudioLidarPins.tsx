@@ -1,9 +1,9 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { StudioScreen, SunlessStudio } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { useFormat } from '@heliogrid/ui';
 import { useFrame } from '@react-three/fiber';
-import type { RefObject } from 'react';
+import { memo, type RefObject } from 'react';
 import { type SceneScreen, screenOfFrame } from './scene-screen';
 
 /** One pin's place in the scene: its spot on the roof's own top, at the top's height. */
@@ -26,12 +26,12 @@ const APART_PX = 4;
  * Heights, its share of the year's sun with Sunlight — none in Photo. The page draws them; the
  * scene places them each frame (`LidarPinFollower`).
  */
-export function StudioLidarPins({
+export const StudioLidarPins = memo(function StudioLidarPins({
   studio,
   words,
   holder,
 }: {
-  studio: StudioScreen;
+  studio: SunlessStudio;
   words: StudioCanvasWords;
   holder: RefObject<HTMLDivElement | null>;
 }) {
@@ -66,7 +66,7 @@ export function StudioLidarPins({
       })}
     </div>
   );
-}
+});
 
 /** The pins' anchors: each pinned roof's spot at its top. */
 export function pinAnchorsOf(

@@ -1,57 +1,106 @@
 'use client';
 import type { RoofName } from '@heliogrid/domain';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { StudioScreen } from './studio-screen-view';
 
 /**
- * What a value held in the hand moves — a height on its slider, a number on its row: the roof it
- * belongs to, the marks and the rows that show it, and the camera that frames its top. Every other
- * field of the studio keeps its very object while the value slides (`tests/react/studio-held-values`).
+ * What each kind of move changes, named once beside the model: a value held in the hand (a height
+ * on its slider, a number on its row) moves its roof, the marks and rows that show it, and the
+ * camera that frames its top; the pencil over the map moves the draft and its guides; a dragged
+ * corner moves its roof and what is drawn of it; the sun's time moves the sun. Every other field
+ * keeps its very object through the move (`tests/react/studio-each-move`, `studio-held-values`).
  */
-export const STUDIO_HELD_FIELDS = [
-  'heights',
-  'roofSheet',
-  'heightEntry',
-  'heightHeld',
-  'scene',
-  'topMarks',
-  'roofList',
-  'sheetRows',
-  'fit',
-  'fitUpM',
-] as const satisfies readonly (keyof StudioScreen)[];
+export const STUDIO_MOVE_FIELDS = {
+  held: [
+    'heights',
+    'roofSheet',
+    'heightEntry',
+    'heightHeld',
+    'scene',
+    'topMarks',
+    'roofList',
+    'sheetRows',
+    'fit',
+    'fitUpM',
+  ],
+  hover: ['roofStep', 'draft', 'guideSpans', 'penCross', 'snapMark', 'ghost', 'heldCircle'],
+  drag: [
+    'roofStep',
+    'shown',
+    'scene',
+    'topMarks',
+    'roofMarks',
+    'roofList',
+    'roofsAreaM2',
+    'guideSpans',
+    'penCross',
+    'snapMark',
+    'ghost',
+    'dragTagAt',
+    'dragBefore',
+    'heldCircle',
+    'heldCorner',
+    'cornerNearest',
+    'handlesOf',
+  ],
+  sun: ['sun', 'sunBar'],
+} as const satisfies Record<string, readonly (keyof StudioScreen)[]>;
 
-type HeldField = (typeof STUDIO_HELD_FIELDS)[number];
+/** What a held value moves (`STUDIO_MOVE_FIELDS.held`). */
+export const STUDIO_HELD_FIELDS = STUDIO_MOVE_FIELDS.held;
 
-/** The studio without what a held value moves: a part that takes only this cannot show it. */
-export type SteadyStudio = Omit<StudioScreen, HeldField>;
+type MoveField = (typeof STUDIO_MOVE_FIELDS)[keyof typeof STUDIO_MOVE_FIELDS][number];
 
-const HELD: ReadonlySet<string> = new Set(STUDIO_HELD_FIELDS);
+/** The studio without what any move moves: a part that takes only this cannot show it. */
+export type SteadyStudio = Omit<StudioScreen, MoveField>;
+
+/** The studio without the sun's moves: the roofs' marks and pins, which a sun slide leaves be. */
+export type SunlessStudio = Omit<StudioScreen, (typeof STUDIO_MOVE_FIELDS.sun)[number]>;
+
+const ALL_MOVES: readonly MoveField[] = Object.values(STUDIO_MOVE_FIELDS).flat();
 
 /**
  * The steady studio: the same object while every field in it stays, a new one the render any of
  * them changes — so a part given it and kept from rendering by its props renders only when what it
- * can read moved, and never shows an old value. Kept as derived state: a changed field sets it
- * while rendering, and React renders again at once with it, before any child.
+ * can read moved, and never shows an old value.
  */
-export function useSteadyStudio(studio: StudioScreen): SteadyStudio {
-  const [kept, setKept] = useState(() => steadyOf(studio));
-  if (!movedFrom(kept, studio)) return kept;
-  const next = steadyOf(studio);
+export const useSteadyStudio = (studio: StudioScreen): SteadyStudio =>
+  useStudioWithout(studio, ALL_MOVES);
+
+/** The studio for parts a sun slide leaves be: the same object through every frame of a play. */
+export const useSunlessStudio = (studio: StudioScreen): SunlessStudio =>
+  useStudioWithout(studio, STUDIO_MOVE_FIELDS.sun);
+
+/**
+ * The studio without the given fields, the same object while every other field stays. Kept as
+ * derived state: a changed field sets it while rendering, and React renders again at once with it,
+ * before any child. `without` is a constant list.
+ */
+function useStudioWithout<Field extends keyof StudioScreen>(
+  studio: StudioScreen,
+  without: readonly Field[],
+): Omit<StudioScreen, Field> {
+  const left = useMemo<ReadonlySet<string>>(() => new Set(without), [without]);
+  const [kept, setKept] = useState(() => partOf(studio, left));
+  if (!movedFrom(kept, studio, left)) return kept as Omit<StudioScreen, Field>;
+  const next = partOf(studio, left);
   setKept(next);
-  return next;
+  return next as Omit<StudioScreen, Field>;
 }
 
-function steadyOf(studio: StudioScreen): SteadyStudio {
-  const steady: Record<string, unknown> = {};
-  for (const [name, value] of Object.entries(studio)) if (!HELD.has(name)) steady[name] = value;
-  return steady as SteadyStudio;
+function partOf(studio: StudioScreen, left: ReadonlySet<string>): Record<string, unknown> {
+  const part: Record<string, unknown> = {};
+  for (const [name, value] of Object.entries(studio)) if (!left.has(name)) part[name] = value;
+  return part;
 }
 
-function movedFrom(kept: SteadyStudio, studio: StudioScreen): boolean {
+function movedFrom(
+  kept: Record<string, unknown>,
+  studio: StudioScreen,
+  left: ReadonlySet<string>,
+): boolean {
   const now = studio as unknown as Record<string, unknown>;
-  const was = kept as unknown as Record<string, unknown>;
-  for (const name of Object.keys(now)) if (!HELD.has(name) && was[name] !== now[name]) return true;
+  for (const name of Object.keys(now)) if (!left.has(name) && kept[name] !== now[name]) return true;
   return false;
 }
 

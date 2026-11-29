@@ -1,5 +1,5 @@
 'use client';
-import type { PlanShown, StudioScreen } from '@heliogrid/data/react';
+import type { PlanShown, SunlessStudio } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Pressable, ShellGlyph } from '@heliogrid/ui';
 import { useRef } from 'react';
@@ -23,7 +23,7 @@ function Handle({
 }: {
   plan: PlanShown;
   handle: 'move' | 'turn';
-  studio: StudioScreen;
+  studio: SunlessStudio;
   words: StudioCanvasWords;
   press: ReturnType<typeof useRoofPress>;
 }) {
@@ -69,7 +69,7 @@ function Handle({
 
 export function StudioPlanHandles(props: {
   plan: PlanShown;
-  studio: StudioScreen;
+  studio: SunlessStudio;
   words: StudioCanvasWords;
   press: ReturnType<typeof useRoofPress>;
 }) {

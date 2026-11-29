@@ -25,8 +25,8 @@ export type {
 export type { RoofsPanelMoves, RoofsPanelView } from './roofs-panel-view';
 export type { GroundSpan, HeightLayer } from './site-layer';
 export { useStableMoves } from './stable-moves';
-export type { SteadyStudio } from './steady-studio';
-export { STUDIO_HELD_FIELDS, useSteadyStudio } from './steady-studio';
+export type { SteadyStudio, SunlessStudio } from './steady-studio';
+export { STUDIO_HELD_FIELDS, useSteadyStudio, useSunlessStudio } from './steady-studio';
 export type { StudioEditing, StudioPicture } from './studio-document-state';
 export type { StudioMoments } from './studio-haptics';
 export { studioHapticOf, studioMomentsOf } from './studio-haptics';

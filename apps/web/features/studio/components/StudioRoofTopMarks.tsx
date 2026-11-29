@@ -1,5 +1,5 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { SunlessStudio } from '@heliogrid/data/react';
 import type { MeasurementSystem } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Pressable, useFormat } from '@heliogrid/ui';
@@ -18,7 +18,7 @@ export function RoofSideLines({
   index,
   bad,
 }: {
-  studio: StudioScreen;
+  studio: SunlessStudio;
   index: number;
   /** The drag in hand would be refused: the roof is drawn red and dashed, whole. */
   bad: boolean;
@@ -113,7 +113,7 @@ export function StudioRoofTopMarks({
   words,
   units,
 }: {
-  studio: StudioScreen;
+  studio: SunlessStudio;
   words: StudioCanvasWords;
   units: MeasurementSystem;
 }) {

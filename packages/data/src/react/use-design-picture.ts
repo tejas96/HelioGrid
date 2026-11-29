@@ -17,7 +17,7 @@ import { useMemo } from 'react';
 import { queryKeys } from '../cache/keys';
 import { DataError } from '../errors/errors';
 import { useRepositories } from './context';
-import { readOf, useRead } from './read';
+import { useRead } from './read';
 import { skyLaidOf } from './sky-picture-laid';
 import { pictureOf, piecesOf, type StudioPicture, skyReadOf } from './studio-document-state';
 import { useTenantId } from './use-tenant-id';
@@ -69,7 +69,7 @@ export function usePlanLines(picture: DesignPictureWire | null, page: number): R
     placeholderData: (previous, previousQuery) =>
       previousQuery?.queryKey[1] === (picture?.id ?? null) ? previous : undefined,
   });
-  return readOf(query);
+  return useRead(query);
 }
 
 /**

@@ -1,5 +1,5 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { SunlessStudio } from '@heliogrid/data/react';
 import type { MeasurementSystem, RoofName } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { useFormat } from '@heliogrid/ui';
@@ -19,7 +19,7 @@ function HeightArrow({
   metres,
   top,
 }: {
-  studio: StudioScreen;
+  studio: SunlessStudio;
   words: StudioCanvasWords;
   units: MeasurementSystem;
   /** What the roof is called, for the arrow's spoken name. */
@@ -55,7 +55,7 @@ function OpenRoofMarks({
   units,
   index,
 }: {
-  studio: StudioScreen;
+  studio: SunlessStudio;
   words: StudioCanvasWords;
   units: MeasurementSystem;
   index: number;
@@ -93,7 +93,7 @@ export function StudioRoofTops({
   words,
   units,
 }: {
-  studio: StudioScreen;
+  studio: SunlessStudio;
   words: StudioCanvasWords;
   units: MeasurementSystem;
 }) {

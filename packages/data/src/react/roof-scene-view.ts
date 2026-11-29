@@ -204,12 +204,12 @@ export function heightPullWith(
   };
 }
 
-/** The model as the reader's units show it: the Roofs head is the sum of its rows as shown, where they add up. */
-export function roofModelIn<Model extends Pick<RoofModelSeen, 'roofList'>>(
-  model: Model,
+/** The Roofs list as the reader's units show it: its head is the sum of its rows as shown, where they add up. */
+export function roofListIn(
+  list: RoofModelSeen['roofList'],
   units: MeasurementSystem,
-): Model {
-  return { ...model, roofList: { ...model.roofList, areaM2: roofsHeadM2(model.roofList, units) } };
+): RoofModelSeen['roofList'] {
+  return { ...list, areaM2: roofsHeadM2(list, units) };
 }
 
 /** The sheet's heights from the site: the magnet's pull, and the map's height a roof starts at. */

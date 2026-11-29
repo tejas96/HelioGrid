@@ -29,7 +29,8 @@ export function roofsMoment(
 ): TranslatedText | null {
   const { words, studio } = facts;
   if (bar.live !== null) return words.editRefusal(bar.live, shown, bar.liveHeld);
-  if (facts.crowded && studio.roofStep.kind === 'dragging') return words.dragCrowded;
+  const dragging = studio.job === 'dragging' || studio.job === 'moving';
+  if (facts.crowded && dragging) return words.dragCrowded;
   // What a roof became is the top view's card; in 3D it has no chips and says nothing.
   if (facts.view !== 'top' && bar.said !== null && KIND_SAID.has(bar.said.kind)) return null;
   // A roof picked with nothing more to say: where another roof takes its side, the line says why

@@ -1,9 +1,12 @@
 'use client';
-import { type StudioScreen, useSteadyStudio } from '@heliogrid/data/react';
+import { type StudioScreen, useSteadyStudio, useSunlessStudio } from '@heliogrid/data/react';
 import { type RefObject, useCallback, useMemo } from 'react';
 import type { SceneFit } from '../components/camera-poses';
 import type { StudioDrive } from '../components/StudioCameraRig';
 import type { ToolsStudio } from '../components/StudioToolRail';
+
+/** A finger's half-width on the screen: a side or a ridge this near a tap is the one tapped. */
+const FINGER_PX = 22;
 
 /**
  * The studio cut into the slices its parts show (`.claude/rules/ui-adherence.md` *Where state
@@ -27,9 +30,34 @@ export function useStudioSlices(
   );
   const zoomIn = useCallback(() => drive.current?.zoomIn(), [drive]);
   const zoomOut = useCallback(() => drive.current?.zoomOut(), [drive]);
+  // Where a finger on the map stands on the ground at a height, and a finger's width beside it.
+  const besideAt = useCallback(
+    (x: number, y: number, heightM: number) =>
+      drive.current?.groundAt(x + FINGER_PX, y, heightM) ?? null,
+    [drive],
+  );
+  const fingerAt = useCallback(
+    (x: number, y: number) => ({
+      here: drive.current?.groundAt(x, y, 0) ?? null,
+      beside: besideAt(x, y, 0),
+    }),
+    [drive, besideAt],
+  );
   // What a height in hand does not move: the head, the bar and LiDAR's parts take only this.
   const steady = useSteadyStudio(studio);
-  return { parts, tools, steady, noWall: noWallOf(studio), zoomIn, zoomOut };
+  // What the roofs' marks and pins take: a sun slide leaves them be.
+  const sunless = useSunlessStudio(studio);
+  return {
+    parts,
+    tools,
+    steady,
+    sunless,
+    noWall: noWallOf(studio),
+    zoomIn,
+    zoomOut,
+    fingerAt,
+    besideAt,
+  };
 }
 
 /** Why the picked roof has no parapet where another roof takes its side; `null` with none picked. */

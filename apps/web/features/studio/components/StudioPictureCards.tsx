@@ -47,7 +47,7 @@ function NumberRow({
   max,
   step,
   shown,
-  onInput,
+  onMove,
 }: {
   label: TranslatedText;
   value: number;
@@ -55,7 +55,8 @@ function NumberRow({
   max: number;
   step: number;
   shown: (value: number) => string;
-  onInput: (value: number) => void;
+  /** Held while it slides (`done` false), kept once when let go. */
+  onMove: (value: number, done: boolean) => void;
 }) {
   const t = useTranslate();
   return (
@@ -70,7 +71,8 @@ function NumberRow({
         labelSpokenOnly
         format={shown}
         words={sliderWords(t)}
-        onInput={onInput}
+        onInput={(next) => onMove(next, false)}
+        onCommit={(next) => onMove(next, true)}
       />
       <span className="hg-length-box-value">{shown(value)}</span>
     </div>
@@ -99,7 +101,7 @@ export function StudioNorthCard({
         max={HALF_TURN_DEG}
         step={PICTURE_TURN_STEP_DEG}
         shown={(deg) => `${format.number(deg)}°`}
-        onInput={ownMoves.turnPicture}
+        onMove={ownMoves.turnPicture}
       />
     </section>
   );
@@ -127,7 +129,7 @@ export function StudioPlanCard({
         max={HALF_TURN_DEG}
         step={PICTURE_TURN_STEP_DEG}
         shown={(deg) => `${format.number(deg)}°`}
-        onInput={ownMoves.turnPlan}
+        onMove={ownMoves.turnPlan}
       />
       <NumberRow
         label={words.seeThrough}
@@ -136,7 +138,7 @@ export function StudioPlanCard({
         max={PLAN_SEE_THROUGH_MAX}
         step={PLAN_SEE_THROUGH_STEP}
         shown={(percent) => `${format.number(percent)}%`}
-        onInput={ownMoves.seePlanThrough}
+        onMove={ownMoves.seePlanThrough}
       />
     </section>
   );

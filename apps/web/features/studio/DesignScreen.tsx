@@ -16,6 +16,7 @@ import { useMemo, useRef } from 'react';
 import { useLeaveGuard } from '../../lib/leave-guard';
 import { inPhoneWebView, leaveToPhone, siteToPhone } from '../../lib/web-view-host';
 import { StudioCanvas } from './components/StudioCanvas';
+import { StudioMoving } from './components/StudioMoving';
 import { SITE_DETAILS_WIDE_FROM } from './constants';
 import { usePhoneBack } from './hooks/use-phone-back';
 import { usePhoneInsets } from './hooks/use-phone-insets';
@@ -126,12 +127,14 @@ function DesignStudio({
   }
   return (
     <>
-      <StudioCanvas
-        studio={studio}
-        words={words}
-        onBack={ways.toLead}
-        onSite={detail.canEdit ? ways.toSite : null}
-      />
+      <StudioMoving studio={studio}>
+        <StudioCanvas
+          studio={studio}
+          words={words}
+          onBack={ways.toLead}
+          onSite={detail.canEdit ? ways.toSite : null}
+        />
+      </StudioMoving>
       <LeaveConfirm
         open={leave.asking}
         title={page.leaveTitle}

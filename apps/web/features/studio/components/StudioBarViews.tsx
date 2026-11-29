@@ -142,7 +142,8 @@ function roofsMessage(bar: Extract<RoofBar, { kind: 'roofs' }>, facts: BarFacts)
   if (moment === null) return null;
   // A refusal, live or just said, is an error; it stays while it holds. A drag, or a length in the
   // box, is a job in hand: its line stays while it lasts.
-  const inHand = bar.live !== null || bar.sizing || studio.roofStep.kind === 'dragging';
+  const dragging = studio.job === 'dragging' || studio.job === 'moving';
+  const inHand = bar.live !== null || bar.sizing || dragging;
   return message(`roofs-${saidId(bar.said)}`, {
     tone: bar.bad || bar.live !== null ? 'error' : 'info',
     line: moment,

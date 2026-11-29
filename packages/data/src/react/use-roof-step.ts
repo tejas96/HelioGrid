@@ -25,7 +25,8 @@ import { type RefObject, useLayoutEffect, useMemo, useRef, useState } from 'reac
 import { aKey } from '../client/creation-key';
 import { pointerMoves } from './roof-step-pointer';
 import type { ClosingWith, RoofMoves } from './roof-step-view';
-import { roofStepViewOf } from './roof-step-view-of';
+import { roofShownPartsOf, roofStepViewOf } from './roof-step-view-of';
+import { useSameData } from './same-data';
 import { useNumberEntry, useUnitsFollow } from './size-card';
 import { type StudioPicture, stampOf, tracedOnOf } from './studio-document-state';
 
@@ -119,7 +120,7 @@ export function useRoofStep({
   const numberEntry = numbers.step;
   // Built again only when what it is built from changes: a value held elsewhere (a height on its
   // slider) leaves the roof step's view — and every part that shows only it — as it was.
-  const view = useMemo(
+  const stepView = useMemo(
     () =>
       roofStepViewOf({
         ...{ roofStep, shown, document, facts, startHeightM, picked, helpersRefused },
@@ -138,6 +139,16 @@ export function useRoofStep({
       sizing,
       numberEntry,
     ],
+  );
+  // What the roofs as shown decide stays through a hover; small values made anew with each move
+  // keep their object while their data stays.
+  const shownParts = useMemo(() => roofShownPartsOf(shown, facts), [shown, facts]);
+  const heights = useSameData(shownParts.heights);
+  const bar = useSameData(stepView.bar);
+  const stepOff = useSameData(stepView.stepOff);
+  const view = useMemo(
+    () => ({ ...stepView, ...shownParts, heights, bar, stepOff }),
+    [stepView, shownParts, heights, bar, stepOff],
   );
 
   // Close shape takes the ghost corner; a tap on the first corner closes the shape as drawn.

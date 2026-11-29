@@ -18,7 +18,8 @@ import { useCallback, useMemo, useReducer, useRef, useState } from 'react';
 import { planOutlinesOf } from './own-picture-view';
 import { useRead } from './read';
 import { closingOf, roofPlaceMoves } from './roof-place-moves';
-import { type RoofModelSeen, roofModelIn, sheetHeightsWith } from './roof-scene-view';
+import { type RoofModelSeen, sheetHeightsWith } from './roof-scene-view';
+import { useSameData } from './same-data';
 import { arrivalOf, framedWithCard, useSizeCardOpens } from './size-card';
 import { useStableMoves } from './stable-moves';
 import {
@@ -176,7 +177,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     },
   });
   const { model, stairsMoment, roofNames } = useModelDrawn({
-    ...{ shown, facts, pin, sheet, stairs, seen },
+    ...{ shown, facts, pin, sheet, stairs, seen, units },
     unchanged: (history?.past.length ?? 0) === 0,
   });
   const skyFacts = useMemo(() => skyFactsOf(skyRead), [skyRead]);
@@ -209,8 +210,9 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     deleteRoof: place.deleteRoofAt,
   });
 
-  const slots = useUndoSlots(editable, roofStep, history);
-  const undoRedo = undoRedoMoves({ dropInHand: sheet.dropInHand, step, act, walk: faces.walk });
+  const slots = useSameData(useUndoSlots(editable, roofStep, history));
+  const dropInHand = () => sheet.dropInHand() || own.moves.dropInHand();
+  const undoRedo = undoRedoMoves({ dropInHand, step, act, walk: faces.walk });
   // A view that waits for a roof is not taken, whoever asks for it.
   const see = seeOf({ views, step, act, sheet, setView: toView, setSeen3d, lidarAct });
   const moves = useStudioScreenMoves({
@@ -251,11 +253,14 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     ],
   );
   const { panel: footPanel } = panel.view;
-  const heldView = useMemo(() => heldViewOf(fit, roofStep, footPanel), [fit, roofStep, footPanel]);
+  const heldView = useSameData(
+    useMemo(() => heldViewOf(fit, roofStep, footPanel), [fit, roofStep, footPanel]),
+  );
   return {
     read,
     document,
-    picture,
+    // As the ground shows it: a held Turn slider turns your picture before it is kept.
+    picture: own.picture,
     own: own.view,
     ownMoves,
     pictureUpdated: !pictureSeen && pictureUpdatedFor(document, sky, picture),
@@ -271,7 +276,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     views,
     ...roof.view,
     ...sheet.state,
-    ...roofModelIn(model, units),
+    ...model,
     ...stairs.view,
     stairsMoment,
     ...panel.view,

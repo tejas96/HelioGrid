@@ -1,0 +1,32 @@
+'use client';
+import { useMemo } from 'react';
+
+/** `true` for plain data — no function anywhere in it — so its JSON is the whole of it. */
+type Plain<T> = T extends string | number | boolean | bigint | null | undefined
+  ? true
+  : T extends (...args: never[]) => unknown
+    ? false
+    : T extends readonly (infer Item)[]
+      ? Plain<Item>
+      : T extends object
+        ? false extends { [K in keyof T]-?: Plain<T[K]> }[keyof T]
+          ? false
+          : true
+        : true;
+
+/**
+ * The same object while its data stays: a small value a builder makes anew on every move (a bar, a
+ * pair of flags, the parts focus shows) keeps the first object of that data, so a part that
+ * compares its props by identity is drawn again only when what it shows changed. Plain data only:
+ * a function in it would be left out of the comparison and kept from an older render, which the
+ * type refuses.
+ */
+export function useSameData<T>(
+  value: T,
+  // A function anywhere in the value asks for an argument nobody can give: the call does not build.
+  ..._plain: Plain<T> extends true ? [] : [never]
+): T {
+  const key = JSON.stringify(value);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the key is the value's whole data, so the first object with it stands for every later equal one
+  return useMemo(() => value, [key]);
+}

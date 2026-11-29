@@ -1,5 +1,5 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { SunlessStudio } from '@heliogrid/data/react';
 import type { GroundPoint } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Pressable, ShellGlyph, useReducedMotion } from '@heliogrid/ui';
@@ -29,7 +29,7 @@ export function StudioStairsMarks({
   fingerAt,
   placeAgain,
 }: {
-  studio: StudioScreen;
+  studio: SunlessStudio;
   words: StudioCanvasWords;
   press: ReturnType<typeof useRoofPress>;
   /** The ground under a point of the screen, and a finger's half-width to its side. */

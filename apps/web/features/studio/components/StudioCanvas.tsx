@@ -35,9 +35,6 @@ import { StudioRoofsList } from './StudioRoofsList';
 import { StudioSunFoot } from './StudioSunChart';
 import { StudioToolRail } from './StudioToolRail';
 
-/** A finger's half-width on the screen: a side or a ridge this near a tap is the one tapped. */
-const FINGER_PX = 22;
-
 /** The sun the scene is lit by before the site's own is known: high, so nothing waits on it. */
 const NOON_OVERHEAD = { azimuthDegrees: 180, elevationDegrees: 60 } as const;
 
@@ -95,11 +92,8 @@ export function StudioCanvas({
   const roofs = studio.shown?.roofs ?? [];
   // An upright phone opens its panels at the foot, in the tools' place.
   const phoneFoot = desktop === false && upright;
-  const { parts, tools, steady, noWall, zoomIn, zoomOut } = useStudioSlices(
-    studio,
-    phoneFoot,
-    drive,
-  );
+  const { parts, tools, steady, sunless, noWall, zoomIn, zoomOut, fingerAt, besideAt } =
+    useStudioSlices(studio, phoneFoot, drive);
   const sunSky = useSunSky(studio, phoneFoot);
 
   // A tap on the map: in the top view it is the plan's, or it shows a length that gave way; in 3D
@@ -109,14 +103,14 @@ export function StudioCanvas({
     studio.lidar.moves.why(false);
     if (view !== 'top') {
       const at = (heightM: number) => drive.current?.groundAt(x, y, heightM) ?? null;
-      const beside = (h: number) => drive.current?.groundAt(x + FINGER_PX, y, h) ?? null;
+      const beside = (h: number) => besideAt(x, y, h);
       // With LiDAR on, a tap picks the roof's building for Move; else it opens the roof's sheet.
       (lidarShown(studio) ? studio.lidar.moves.tapAt : moves.tapRoof)(at, beside);
       return;
     }
     const spot = drive.current?.groundAt(x, y, 0) ?? null;
     // Placing the stairs: the tap on an edge is theirs.
-    const beside = drive.current?.groundAt(x + FINGER_PX, y, 0) ?? null;
+    const beside = besideAt(x, y, 0);
     if (spot !== null && moves.tapStairs(spot, beside)) return;
     // The plan takes the tap next: an outline makes its roof (`T-M05-002d`, board 4.3).
     if (spot !== null && studio.ownMoves.tapPlan(spot)) return;
@@ -204,7 +198,7 @@ export function StudioCanvas({
         </div>
         <StudioRoofMarks
           handle={roofMarks}
-          studio={studio}
+          studio={sunless}
           view={view}
           units={studio.units}
           words={words}
@@ -212,10 +206,7 @@ export function StudioCanvas({
           lengths={parts.lengthLabels}
           handles={parts.otherHandles}
           drive={drive}
-          fingerAt={(x, y) => ({
-            here: drive.current?.groundAt(x, y, 0) ?? null,
-            beside: drive.current?.groundAt(x + FINGER_PX, y, 0) ?? null,
-          })}
+          fingerAt={fingerAt}
           onAim={aimAt}
           onCrowded={setCrowded}
           map={scene}
@@ -268,7 +259,7 @@ export function StudioCanvas({
           onZoomIn={zoomIn}
           onZoomOut={zoomOut}
         />
-        <StudioLidarPins studio={studio} words={words} holder={pins} />
+        <StudioLidarPins studio={sunless} words={words} holder={pins} />
         <StudioLidarParts
           studio={steady}
           words={words}

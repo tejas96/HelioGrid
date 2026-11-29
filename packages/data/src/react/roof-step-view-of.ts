@@ -45,20 +45,34 @@ interface RoofStepViewFacts {
   readonly numberEntry: RoofStepView['numberEntry'];
 }
 
+/** The parts of the roof step's view the roofs as shown alone decide: no move of the step's. */
+type ShownParts = Pick<RoofStepView, 'heights' | 'roofMarks' | 'cornerNearest' | 'handlesOf'>;
+
+/** What the roofs as shown decide, built again only when they change — never on a hover. */
+export function roofShownPartsOf(shown: StudioDocument | null, facts: RoofFacts): ShownParts {
+  return {
+    heights:
+      shown?.roofs.map((roof) => roofHeightOf(roof, roofStartHeightM(shown, roof, facts))) ?? [],
+    roofMarks: shown === null ? [] : roofMarksOf(shown),
+    cornerNearest: (roof, near) => cornerNearest(shown?.roofs[roof]?.corners ?? [], near),
+    handlesOf: (roof, gap) => {
+      const corners = shown?.roofs[roof]?.corners;
+      return corners === undefined ? null : roofHandles(corners, gap);
+    },
+  };
+}
+
 /** The roof step's view, built from what it is built from alone: the same facts, the same view. */
-export function roofStepViewOf(at: RoofStepViewFacts): RoofStepView {
-  const { roofStep, shown, document, facts, startHeightM, picked, helpersRefused } = at;
+export function roofStepViewOf(at: RoofStepViewFacts): Omit<RoofStepView, keyof ShownParts> {
+  const { roofStep, shown, document, startHeightM, picked, helpersRefused } = at;
   const { noPicture, units, sizing, numberEntry } = at;
   return {
     roofStep,
-    heights:
-      shown?.roofs.map((roof) => roofHeightOf(roof, roofStartHeightM(shown, roof, facts))) ?? [],
     startHeightM,
     job: focusJobOf(roofStep),
     magnet: picked,
     magnetRefused: helpersRefused,
     shown,
-    roofMarks: shown === null ? [] : roofMarksOf(shown),
     draft:
       roofStep.kind === 'drawing' && document !== null ? draftViewOf(roofStep, document) : null,
     bar: document === null ? null : roofBarOf(roofStep, document, noPicture, units),
@@ -84,10 +98,5 @@ export function roofStepViewOf(at: RoofStepViewFacts): RoofStepView {
     heldCircle: heldCircleOf(roofStep),
     heldCorner: heldCornerOf(roofStep),
     handlesRoof: document === null ? null : handlesRoofOf(roofStep, document),
-    cornerNearest: (roof, near) => cornerNearest(shown?.roofs[roof]?.corners ?? [], near),
-    handlesOf: (roof, gap) => {
-      const corners = shown?.roofs[roof]?.corners;
-      return corners === undefined ? null : roofHandles(corners, gap);
-    },
   };
 }

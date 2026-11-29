@@ -9,6 +9,7 @@ import { StudioCompass, type StudioCompassHandle } from './StudioCompass';
 import { useFilePick } from './StudioFilePick';
 import { StudioLengthBox } from './StudioLengthBox';
 import { LidarHeadStart, LidarHint, LidarKeyCard, LidarLooks, lidarShown } from './StudioLidar';
+import { useMoving } from './StudioMoving';
 import { StudioPictureCards } from './StudioPictureCards';
 import { StudioPictureChip } from './StudioPictureChip';
 import { pictureDataOf } from './StudioPictureData';
@@ -125,7 +126,6 @@ export const StudioCanvasHead = memo(function StudioCanvasHead({
   /** On a phone, the canvas's foot, where the picture panel opens; `null` on a wide screen. */
   foot: HTMLElement | null;
 }) {
-  const { roofStep } = studio;
   return (
     <>
       <span className="hg-studio-head-shade" aria-hidden="true" />
@@ -164,12 +164,10 @@ export const StudioCanvasHead = memo(function StudioCanvasHead({
           <LidarHint studio={studio} words={words} phone={phone} />
           <div className="hg-studio-under-end">
             <LidarKeyCard studio={studio} words={words} phone={phone} />
-            <StudioSunBearing studio={studio} words={words} />
+            <StudioSunBearing words={words} />
           </div>
         </div>
-        {roofStep.kind === 'sizing' ? (
-          <StudioLengthBox sizing={roofStep} studio={studio} units={studio.units} words={words} />
-        ) : null}
+        <HeadLengthBox studio={studio} words={words} />
         <StudioPictureCards studio={studio} words={words} />
         {studio.sizeCard !== null ? (
           <StudioSizeCard
@@ -185,6 +183,13 @@ export const StudioCanvasHead = memo(function StudioCanvasHead({
   );
 });
 
+/** The length's box while a length is in hand, from the move as it is now (`StudioMoving`). */
+function HeadLengthBox({ studio, words }: { studio: SteadyStudio; words: StudioCanvasWords }) {
+  const { sizing } = useMoving();
+  if (sizing === null) return null;
+  return <StudioLengthBox sizing={sizing} studio={studio} units={studio.units} words={words} />;
+}
+
 /** The picture button, or its thumb alone while a job is in hand. */
 function HeadPicture({
   studio,
@@ -199,7 +204,7 @@ function HeadPicture({
 }) {
   const format = useFormat();
   const pickFile = useFilePick();
-  const { picture, editing, moves, document, roofStep } = studio;
+  const { picture, editing, moves, document, job } = studio;
   const editable = editing.kind === 'editor';
   const shown: PictureChoice = picture.kind === 'none' ? 'none' : (document?.picture ?? 'sky');
   // The sky picture's row names it, shown or not.
@@ -215,15 +220,12 @@ function HeadPicture({
       sharpness={
         skyFacts === null
           ? null
-          : format.fineLength(
-              skyFacts.metresPerPixel * (studio.shown?.pictureScale ?? 1),
-              studio.units,
-            )
+          : format.fineLength(skyFacts.metresPerPixel * (document?.pictureScale ?? 1), studio.units)
       }
       takenOn={skyFacts?.takenOn == null ? null : format.monthYear(skyFacts.takenOn)}
       drawnOn={drawnOn === null ? null : format.monthYear(drawnOn)}
       words={words}
-      canPick={editable && roofStep.kind === 'idle'}
+      canPick={editable && job === 'looking'}
       open={studio.picturesOpen}
       onOpen={moves.showPictures}
       onPick={moves.pickPicture}
