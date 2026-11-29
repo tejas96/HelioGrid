@@ -10904,7 +10904,7 @@ msgstr "जमिनीपासून उंची"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-lidar.ts:41
-#: src/copy/studio-lidar.ts:77
+#: src/copy/studio-lidar.ts:76
 msgid "Height from the ground"
 msgstr "जमिनीपासून उंची"
 
@@ -12652,11 +12652,6 @@ msgstr "LFP"
 #: src/copy/studio-lidar.ts:20
 msgid "LiDAR"
 msgstr "LiDAR"
-
-#. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:73
-msgid "LiDAR needs the internet to open. Your design is safe."
-msgstr "LiDAR उघडण्यासाठी इंटरनेट लागते. तुमचे डिझाइन सुरक्षित आहे."
 
 #. js-lingui-explicit-id
 #: src/copy/appearance.ts:11
@@ -14998,7 +14993,7 @@ msgid "No 3D design yet"
 msgstr "अजून 3D डिझाइन नाही"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:76
+#: src/copy/studio-lidar.ts:75
 msgid "No 3D scan here. Your heights stay."
 msgstr "इथे 3D स्कॅन नाही. तुमची उंची तशीच राहील."
 
@@ -15214,7 +15209,7 @@ msgid "No Google heights here. How many floors?"
 msgstr "इथे Google ची उंची नाही. किती मजले?"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:75
+#: src/copy/studio-lidar.ts:74
 msgid "No height data here"
 msgstr "इथे उंचीचा डेटा नाही"
 
@@ -15589,7 +15584,7 @@ msgid "No role"
 msgstr "भूमिका नाही"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:79
+#: src/copy/studio-lidar.ts:78
 msgid "No roof here"
 msgstr "इथे छत नाही"
 
@@ -22837,7 +22832,7 @@ msgid "Sun each roof keeps"
 msgstr "प्रत्येक छताला मिळणारे ऊन"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:80
+#: src/copy/studio-lidar.ts:79
 msgid "Sun kept"
 msgstr "मिळणारे ऊन"
 
@@ -23659,7 +23654,7 @@ msgid "The {length} you set would change. Change that length first."
 msgstr "तुम्ही ठरवलेली {length} लांबी बदलेल. आधी ती लांबी बदला."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:74
+#: src/copy/studio-lidar.ts:73
 msgid "The 3D scan did not open."
 msgstr "3D स्कॅन उघडला नाही."
 
@@ -24647,7 +24642,7 @@ msgid "the savings"
 msgstr "बचत"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:78
+#: src/copy/studio-lidar.ts:77
 msgid "The scan"
 msgstr "स्कॅन"
 
@@ -28508,8 +28503,8 @@ msgstr "आजचे सगळे झाले"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-lidar.ts:72
-msgid "You’re offline"
-msgstr "तुम्ही ऑफलाइन आहात"
+msgid "You’re offline. LiDAR needs the internet. Your design is safe."
+msgstr "तुम्ही ऑफलाइन आहात. LiDAR साठी इंटरनेट लागते. तुमचे डिझाइन सुरक्षित आहे."
 
 #. js-lingui-explicit-id
 #: src/copy/proposal-template.ts:60
