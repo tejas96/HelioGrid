@@ -1,4 +1,5 @@
 import {
+  ENERGY_DATABASES,
   FLOORS_ABOVE_MAX,
   HEIGHT_DATA_QUALITIES,
   LINE_UP_LIFT_MAX_M,
@@ -80,6 +81,16 @@ export const siteAreaSchema = z.object({
   surround: heightGridWireSchema,
 });
 
+/**
+ * The sun's energy at the site, from PVGIS (`T-M05-002g`): 1 kWp's year at the best tilt, zero
+ * loss, the far hills left out (Sunlight counts them), and the sky's share of a level roof's light.
+ */
+export const sunEnergySchema = z.object({
+  database: extensibleEnum(ENERGY_DATABASES),
+  yearKwhPerKwp: z.number().finite().nonnegative(),
+  skyShare: z.number().min(0).max(1),
+});
+
 export const siteDataSchema = z.object({
   source: extensibleEnum(SITE_DATA_SOURCES),
   /** How sharp the height map is; `null` where there is none. */
@@ -94,6 +105,11 @@ export const siteDataSchema = z.object({
   straightDown: pictureGridWireSchema.nullable(),
   /** The far hills, from PVGIS; `null` where it did not answer or the place is over the sea. */
   farHorizon: skylineWireSchema.nullable(),
+  /**
+   * The sun's energy here; `null` where PVGIS did not answer or the place is over the sea. Optional
+   * on the wire: an api from before it sends none, and that reads as `null`.
+   */
+  sunEnergy: sunEnergySchema.nullable().optional(),
   /** The site's IANA time zone; `null` where the point is in none (at sea). */
   timeZone: z.string().min(1).max(64).nullable(),
   /** Whose data shows: each one's credit line shows where its data does. */

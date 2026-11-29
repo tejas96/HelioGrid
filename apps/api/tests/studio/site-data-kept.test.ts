@@ -1,10 +1,16 @@
-import { ROOF_DATA_PORT } from '@heliogrid/contracts';
-import { FOUNDER_ROLE } from '@heliogrid/domain';
+import { ENERGY_SOURCE_OF_RECORD, ROOF_DATA_PORT } from '@heliogrid/contracts';
+import { FOUNDER_ROLE, HEIGHT_DATA_KEEP_DAYS } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FileCacheService } from '../../src/modules/file/file.public';
+import type { MemoryEnergySource } from '../../src/modules/proposals/internal/energy-source.memory';
 import type { MemoryRoofData } from '../../src/modules/studio/internal/roof-data.memory';
-import { keys, snapped, snappedRadius } from '../../src/modules/studio/internal/site-data-kept';
+import {
+  keptVersion,
+  keys,
+  snapped,
+  snappedRadius,
+} from '../../src/modules/studio/internal/site-data-kept';
 import { skipWithoutDatabase } from '../support/fixture';
 import { aRoof, costLinesOf, place, roofsSaved } from './site-data-support';
 import {
@@ -20,7 +26,8 @@ import {
 } from './support';
 
 /**
- * What a site's data keeps and what it costs (`T-M05-002`, part g): a place asked once in 30 days,
+ * What a site's data keeps and what it costs (`T-M05-002`, part g): a place asked once in 30 days
+ * (its sun's energy too),
  * a roof drawn near the house served from the map kept for it, an answer kept by another release's
  * shape asked again; each billed call one unbilled cost line; a person's openings capped a minute,
  * a campus counted once.
@@ -48,6 +55,8 @@ const NEAR_ROOF_EAST_M = 20;
 const PIN_CALL_M = 50;
 /** A fresh place costs a building call and a height map call. */
 const CALLS_A_PLACE = 2;
+const DAY_MS = 86_400_000;
+const SUN_ENERGY = { database: 'ERA5', yearKwhPerKwp: 1754.46, skyShare: 0.295 } as const;
 
 describe.skipIf(skip)(
   'What a site’s data keeps and costs, over HTTP against a migrated database',
@@ -55,6 +64,8 @@ describe.skipIf(skip)(
     let world: StudioWorld;
     const owner = () => world.as(here.members.owner);
     const memory = () => world.http.app.get(ROOF_DATA_PORT) as MemoryRoofData;
+    const energy = () =>
+      world.http.app.get<MemoryEnergySource>(ENERGY_SOURCE_OF_RECORD, { strict: false });
 
     beforeAll(async () => {
       world = await openStudioWorld([here]);
@@ -109,6 +120,23 @@ describe.skipIf(skip)(
       const asked = memory().asked;
       expect((await siteDataOf(owner(), designId)).body.source).toBe('google_solar');
       expect(memory().asked - asked).toBe(1);
+    });
+
+    it('the sun’s energy is asked once for a place, and again once it is past 30 days', async () => {
+      energy().sunEnergyWith(SUN_ENERGY);
+      const pin = place();
+      const designId = await aSitedDesign(pin);
+      const before = energy().sunAsked.length;
+      expect((await siteDataOf(owner(), designId)).body.sunEnergy).toEqual(SUN_ENERGY);
+      expect((await siteDataOf(owner(), designId)).body.sunEnergy).toEqual(SUN_ENERGY);
+      expect(energy().sunAsked).toHaveLength(before + 1);
+      const stale = Date.now() - (HEIGHT_DATA_KEEP_DAYS + 1) * DAY_MS;
+      await world.http.app
+        .get(FileCacheService)
+        .keep(keys.sunEnergy(snapped(pin)), { v: keptVersion, keptAt: stale, answer: null });
+      expect((await siteDataOf(owner(), designId)).body.sunEnergy).toEqual(SUN_ENERGY);
+      expect(energy().sunAsked).toHaveLength(before + 2);
+      energy().sunEnergyWith(null);
     });
 
     it('an answer kept by a release of another shape is asked again, never served', async () => {

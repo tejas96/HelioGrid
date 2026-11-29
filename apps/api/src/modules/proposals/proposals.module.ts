@@ -67,6 +67,12 @@ const energySourceProvider: Provider = {
     ProposalsVersionsRepository,
     ProposalsVersionsService,
   ],
-  exports: [ProposalLinksRegistry, ProposalsPrintService, ProposalsVersionsService],
+  // The energy source of record is exported for the studio's Sunlight: one source, one adapter (§1).
+  exports: [
+    energySourceProvider,
+    ProposalLinksRegistry,
+    ProposalsPrintService,
+    ProposalsVersionsService,
+  ],
 })
 export class ProposalsModule {}

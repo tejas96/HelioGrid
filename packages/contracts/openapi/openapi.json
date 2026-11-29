@@ -255112,6 +255112,33 @@
                       ],
                       "nullable": true
                     },
+                    "sunEnergy": {
+                      "type": "object",
+                      "properties": {
+                        "database": {
+                          "type": "string",
+                          "x-extensible-enum": [
+                            "SARAH3",
+                            "ERA5"
+                          ]
+                        },
+                        "yearKwhPerKwp": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "skyShare": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        }
+                      },
+                      "required": [
+                        "database",
+                        "yearKwhPerKwp",
+                        "skyShare"
+                      ],
+                      "nullable": true
+                    },
                     "timeZone": {
                       "type": "string",
                       "minLength": 1,
@@ -255139,6 +255166,7 @@
                           "heights_not_covered",
                           "outlines_not_answered",
                           "horizon_not_answered",
+                          "energy_not_answered",
                           "capped"
                         ]
                       }

@@ -68,7 +68,7 @@ into pure domain functions.
 
 | Port | v1 adapter | Later adapters | Billable meter |
 |---|---|---|---|
-| EnergySourceOfRecord | PVGIS (the answer names SARAH3 or ERA5), called by the api | NSRDB, Solcast | no |
+| EnergySourceOfRecord | PVGIS (the answer names SARAH3 or ERA5), called by the api: `PVcalc` for proposals; `PVcalc` + `MRcalc` for the studio's Sunlight | NSRDB, Solcast | no |
 | TelephonyProvider | Exotel | Bolna (Plan B), LiveKit SIP (v2) | **voice_minutes** |
 | SpeechProvider / LanguageModel | Sarvam | AI4Bharat self-host, Chirp (global) | rolled into voice_minutes |
 | ComplianceGate | ours — **non-swappable** | never | no |
@@ -91,6 +91,7 @@ into pure domain functions.
 // packages/contracts/src/ports/energy-source.ts
 interface EnergySourceOfRecord {
   monthlyYield(point: Coordinate): Promise<EnergyAnswer>; // 12 months, kWh per 1 kWp at zero loss
+  sunEnergyAt(point: Coordinate): Promise<SunEnergyAnswer | null>; // the studio's Sunlight; null at sea
 }
 ```
 
@@ -100,6 +101,13 @@ needs is not a durable job. A fixed 6 s timeout and no retry; the answer names i
 (`SARAH3` or `ERA5` — PVGIS answers India from ERA5) and the label prints it. A memory binding
 stands in for it in tests. Each answer is kept in the global `energy_estimate` table per point (two
 decimal places) and database, so a point is asked once and a proposal scales it by its size.
+
+**The studio's Sunlight** asks the same adapter's `sunEnergyAt`: `PVcalc` with `usehorizon=0` (the
+year of 1 kWp at the best tilt, zero loss, the far hills LEFT OUT, since Sunlight counts them from
+`printhorizon` and must not take them twice) and `MRcalc` with `d2g=1` (the sky's share of a level
+roof's light, each month weighed by its light). Both at once, the same timeout, no retry. The studio
+keeps the answer per place in its object store, beside the far horizon; a failure is a gap in the
+site data, never a wait.
 
 **Scope binding:** PVGIS is the ONLY energy source. Google Solar flux
 layers are never requested; no adapter may introduce a second irradiance path without an ADR.
@@ -136,7 +144,7 @@ not-found. The flux layers are never asked for (§1): the studio's sunlight view
 share. Google's answer is kept in the object store for up to 30 days, then deleted (owner ruling
 2026-11-26; Solar terms §21.2); the values made from it stay with the design. Every figure it gives
 is `derived`. The far horizon beyond the height map is PVGIS's `printhorizon` (the §1 service; its
-credit line shows with it).
+credit line shows with it), and the sun's energy for Sunlight is §1's `sunEnergyAt`.
 
 **Under test:** a memory binding; a suite reaches no third party.
 

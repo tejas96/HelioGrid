@@ -1,4 +1,4 @@
-import type { EnergyAnswer, EnergySourceOfRecord } from '@heliogrid/contracts';
+import type { EnergyAnswer, EnergySourceOfRecord, SunEnergyAnswer } from '@heliogrid/contracts';
 import type { Coordinate } from '@heliogrid/domain';
 
 /**
@@ -19,5 +19,23 @@ export class MemoryEnergySource implements EnergySourceOfRecord {
     this.asked.push(point);
     if (this.answer === null) throw new Error('the energy source did not answer');
     return this.answer;
+  }
+
+  /**
+   * The sun's energy: until told, none to give (as over the sea), so a suite that never asks for
+   * it sees no energy and no gap; `'down'` rejects, as a source that does not answer.
+   */
+  private sun: SunEnergyAnswer | null | 'down' = null;
+  /** Every point the sun's energy was asked for, in order: a proof that a kept place is not asked again. */
+  readonly sunAsked: Coordinate[] = [];
+
+  sunEnergyWith(answer: SunEnergyAnswer | null | 'down'): void {
+    this.sun = answer;
+  }
+
+  async sunEnergyAt(point: Coordinate): Promise<SunEnergyAnswer | null> {
+    this.sunAsked.push(point);
+    if (this.sun === 'down') throw new Error('the energy source did not answer');
+    return this.sun;
   }
 }

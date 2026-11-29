@@ -2,6 +2,7 @@ import { ROOF_DATA_PORT } from '@heliogrid/contracts';
 import { Module, type Provider } from '@nestjs/common';
 import { ENV } from '../../config/env';
 import { FileModule } from '../file/file.public';
+import { ProposalsModule } from '../proposals/proposals.public';
 import { SettingsModule } from '../settings/settings.public';
 import {
   AbsentBuildingOutlines,
@@ -111,7 +112,7 @@ const buildingOutlineProvider: Provider = {
  * place search. It reaches the lead only through the CRM module's public surface.
  */
 @Module({
-  imports: [SettingsModule, FileModule],
+  imports: [SettingsModule, FileModule, ProposalsModule],
   controllers: [StudioController, PlacesController],
   providers: [
     buildingOutlineProvider,

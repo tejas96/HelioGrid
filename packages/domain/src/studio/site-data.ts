@@ -20,7 +20,8 @@ export type HeightDataQuality = (typeof HEIGHT_DATA_QUALITIES)[number];
 /**
  * What did not answer, so the studio says it in one line and goes on: no height service is set up,
  * the height service did not answer or holds nothing here, the building outlines did not answer,
- * the far horizon did not answer, or the person asked for data too often in a minute.
+ * the far horizon or the sun's energy did not answer, or the person asked for data too often in a
+ * minute.
  */
 export const SITE_DATA_GAPS = [
   'not_set_up',
@@ -28,6 +29,7 @@ export const SITE_DATA_GAPS = [
   'heights_not_covered',
   'outlines_not_answered',
   'horizon_not_answered',
+  'energy_not_answered',
   'capped',
 ] as const;
 export type SiteDataGap = (typeof SITE_DATA_GAPS)[number];

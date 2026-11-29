@@ -4,6 +4,7 @@ import {
   pictureGridWireSchema,
   siteBuildingSchema,
   siteEaveSchema,
+  sunEnergySchema,
 } from '@heliogrid/contracts';
 import {
   type Coordinate,
@@ -70,6 +71,7 @@ export const keys = {
     `solar/height-map/${placeOf(call)}_${Math.round(radiusM)}${sharpest ? '_sharpest' : ''}.json`,
   building: (point: Coordinate) => `solar/building/${pointOf(point)}.json`,
   horizon: (call: Coordinate) => `pvgis/horizon/${placeOf(call)}.json`,
+  sunEnergy: (call: Coordinate) => `pvgis/sun-energy/${placeOf(call)}.json`,
   /** Which kept height map covers a pin: its own call's, wherever its roofs put that call. */
   pinMap: (pin: Coordinate) => `solar/pin-map/${pointOf(pin)}.json`,
 };
@@ -140,6 +142,12 @@ export const keptHorizonSchema = z.object({
     .nullable(),
 });
 export type KeptHorizon = z.infer<typeof keptHorizonSchema>;
+
+/** The sun's energy as kept: PVGIS's answer for the place, `null` where it has none (the sea). */
+export const keptSunEnergySchema = z.object({
+  ...keptSchema,
+  answer: sunEnergySchema.nullable(),
+});
 
 /** Whether a kept answer may still be served at `now`. */
 export const fresh = (kept: { readonly keptAt: number } | null, now: number): boolean =>

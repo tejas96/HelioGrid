@@ -16,9 +16,24 @@ export interface EnergyAnswer {
   readonly yieldPerKwp: readonly number[];
 }
 
+/**
+ * The sun's energy at a point for the studio's Sunlight (`T-M05-002g`): what 1 kWp makes in a year
+ * at the best tilt facing the equator, at zero loss, with the far hills LEFT OUT — Sunlight counts
+ * them itself, from the same service's horizon, so they are never taken twice — and how much of
+ * the light on a level roof comes from the open sky rather than the sun's disc.
+ */
+export interface SunEnergyAnswer {
+  readonly database: EnergyDatabase;
+  readonly yearKwhPerKwp: number;
+  /** 0 to 1: the sky's share of a level roof's light over the source's years. */
+  readonly skyShare: number;
+}
+
 export interface EnergySourceOfRecord {
   /** Rejects when the source does not answer in time, refuses the point, or answers what cannot be read. */
   monthlyYield(point: Coordinate): Promise<EnergyAnswer>;
+  /** `null` where the point has none to give (over the sea); rejects as `monthlyYield` does. */
+  sunEnergyAt(point: Coordinate): Promise<SunEnergyAnswer | null>;
 }
 
 /** A `symbol` on purpose: a string DI token collides silently across modules. */

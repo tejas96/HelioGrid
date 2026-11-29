@@ -1,5 +1,11 @@
 import type { SiteDataWire, SkyPictureWire } from '@heliogrid/contracts';
-import { type BuildingAnswer, ROOF_DATA_PORT, type RoofDataPort } from '@heliogrid/contracts';
+import {
+  type BuildingAnswer,
+  ENERGY_SOURCE_OF_RECORD,
+  type EnergySourceOfRecord,
+  ROOF_DATA_PORT,
+  type RoofDataPort,
+} from '@heliogrid/contracts';
 import type { Coordinate, SiteDataGap } from '@heliogrid/domain';
 import {
   CALL_RADIUS_MAX_M,
@@ -24,6 +30,7 @@ import {
   keptHorizonSchema,
   keptNoMapSchema,
   keptPinMapSchema,
+  keptSunEnergySchema,
   keptVersion,
   keys,
   snapped,
@@ -73,6 +80,7 @@ export class StudioSiteSources {
     @Inject(ROOF_DATA_PORT) private readonly roofData: RoofDataPort,
     @Inject(FAR_HORIZON_SOURCE) private readonly horizons: FarHorizonSource,
     @Inject(BUILDING_OUTLINE_SOURCE) private readonly outlines: BuildingOutlineSource,
+    @Inject(ENERGY_SOURCE_OF_RECORD) private readonly energy: EnergySourceOfRecord,
     @Inject(FileCacheService) private readonly kept: FileCacheService,
     @Inject(PinoLogger) private readonly logger: PinoLogger,
   ) {
@@ -255,6 +263,32 @@ export class StudioSiteSources {
           stepDeg: skyline.stepDeg,
           elevationsDeg: skyline.elevationsDeg.map((angle) => Math.round(angle * TENTHS) / TENTHS),
         };
+  }
+
+  /**
+   * The sun's energy at the site (`T-M05-002g`), from the one energy source, kept for the place as
+   * the far hills are: free to ask, so it counts against no cap and bills nothing.
+   */
+  async sunEnergyOf(
+    pin: Coordinate,
+    now: number,
+    gaps: Set<SiteDataGap>,
+  ): Promise<NonNullable<SiteDataWire['sunEnergy']> | null> {
+    const at = snapped(pin);
+    const key = keys.sunEnergy(at);
+    let kept = await this.keptOf(key, keptSunEnergySchema);
+    if (kept === null || !fresh(kept, now)) {
+      try {
+        const answer = await this.energy.sunEnergyAt(at);
+        kept = { v: keptVersion, keptAt: now, answer };
+        await this.keep(key, kept);
+      } catch (error) {
+        this.logger.warn({ reason: (error as Error).message }, 'the sun’s energy did not answer');
+        gaps.add('energy_not_answered');
+        return null;
+      }
+    }
+    return kept.answer;
   }
 }
 
