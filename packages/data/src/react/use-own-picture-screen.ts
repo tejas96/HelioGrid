@@ -8,6 +8,7 @@ import {
   type OwnPictureSay,
   ownPictureRemoved,
   ownPictureTurned,
+  type PictureStamp,
   type PlanSnap,
   planHidden,
   planLocked,
@@ -34,7 +35,7 @@ import {
   unlessSame,
 } from './own-picture-screen-view';
 import { landedBoxOf, ownSayOf, planDragged, planShownOf, unitCardOf } from './own-picture-view';
-import { type StudioPicture, stampOf, tracedOnOf } from './studio-document-state';
+import { type StudioPicture, tracedOnOf } from './studio-document-state';
 import { useDesignPicture, usePlanLines } from './use-design-picture';
 import { useOwnPictureFlow } from './use-own-picture';
 
@@ -53,6 +54,8 @@ export function useOwnPictureScreen(input: {
   readonly latest: MutableRefObject<History<StudioDocument> | null>;
   readonly change: (next: History<StudioDocument>) => void;
   readonly editable: boolean;
+  /** The picture a roof made from a plan's outline keeps, when it is the first (`drawnStampOf`). */
+  readonly stamp: PictureStamp | null;
 }): {
   readonly view: OwnPictureView;
   readonly moves: OwnPictureMoves;
@@ -129,7 +132,7 @@ export function useOwnPictureScreen(input: {
     const made = roofFromPlanOutline(at.present, outline.points, {
       id: aKey(),
       tracedOn: tracedOnOf(input.picture),
-      stamp: stampOf(input.picture),
+      stamp: input.stamp,
     });
     if (made.kind !== 'made') return false;
     slides.drop();

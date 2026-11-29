@@ -5,6 +5,7 @@ import {
   type History,
   LIDAR_START,
   lidarViewAfter,
+  lineUpJobOf,
   OPENING_VIEW,
   roofFactsOf,
   roofsBox,
@@ -16,6 +17,7 @@ import {
 } from '@heliogrid/domain';
 import { useCallback, useMemo, useReducer, useRef, useState } from 'react';
 import { planOutlinesOf } from './own-picture-view';
+import { drawnStampOf } from './plain-sky';
 import { useRead } from './read';
 import { closingOf, roofPlaceMoves } from './roof-place-moves';
 import { type RoofModelSeen, sheetHeightsWith } from './roof-scene-view';
@@ -25,6 +27,7 @@ import { useStableMoves } from './stable-moves';
 import {
   editingOf,
   skyFactsOf,
+  stampOf,
   useEditTurn,
   useSaveRetries,
   useStudioDocument,
@@ -40,6 +43,7 @@ import { allClosed, drawOf, pictureUpdatedFor, seeOf } from './studio-views';
 import { useStudioPicture } from './use-design-picture';
 import { useDesignScreen } from './use-design-screen';
 import { useLidar } from './use-lidar';
+import { useLineUpSheet } from './use-line-up-sheet';
 import { useOwnPictureScreen } from './use-own-picture-screen';
 import { useRoofStep } from './use-roof-step';
 import { useRoofsPanel } from './use-roofs-panel';
@@ -92,7 +96,6 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const document = history?.present ?? null;
   const skyRead = useRead(skyQuery);
   const { sky, picture } = useStudioPicture(designId, document, skyRead);
-  const own = useOwnPictureScreen({ designId, document, picture, latest, change, editable });
   /** The views and the rail wait for a roof that stands. */
   const roofClosed = (document?.roofs.length ?? 0) > 0;
   const views = useMemo(() => viewsOffered(roofClosed), [roofClosed]);
@@ -102,16 +105,10 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const facts = useMemo(() => roofFactsOf(formats), [formats]);
   const [lidarView, lidarAct] = useReducer(lidarViewAfter, LIDAR_START); // this opening's
   const sunlightOn = lidarView.on && lidarView.sunlight;
-  const site = useSiteHeights({
-    ...opening,
-    designId,
-    ready,
-    facts,
-    change,
-    pin,
-    picture,
-    sunlightOn,
-  });
+  const site = useSiteHeights({ ...opening, designId, ready, facts, change, pin, sunlightOn });
+  const stamp = drawnStampOf(stampOf(picture), opening.plainSky.stamp, document, site.automatic);
+  const own = useOwnPictureScreen({ designId, document, picture, latest, change, editable, stamp });
+  const lineUp = useLineUpSheet({ ...opening, document, change, editing, picture, view, site });
   const sun = useSunBar({ pin, read: site.read, zone: formats.timeZone });
   const toView = viewSetterOf(setView, sun.moves.closeSun);
   const roof = useRoofStep({
@@ -121,6 +118,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     editable,
     units,
     picture,
+    stamp,
     helpersOff: session.user?.studioHelpersOff ?? [],
     setHelpersOff: (off) => void session.setStudioPicks({ studioHelpersOff: off }),
     helpersRefused: session.refusedPreferences.includes('studio'),
@@ -218,7 +216,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const moves = useStudioScreenMoves({
     ...{ roof, sheet, place, panel, stairs, sun, numbers, latest, change, faces, undoRedo, lidar },
     ...{ session, documentQuery, queue, see, draw, step, act, roofSheet },
-    ...{ setPictureSeen, picturesOpen, setPicturesOpen, viewOpen, setViewOpen },
+    ...{ setPictureSeen, picturesOpen, setPicturesOpen, viewOpen, setViewOpen, lineUp },
   });
   const ownMoves = useStableMoves(own.moves);
   const { job } = roof.view;
@@ -226,11 +224,12 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const sheetOpen = roofSheet !== null;
   const { cardOpen } = own.view;
   const menuOpen = picturesOpen || viewOpen;
+  const lining = lineUpJobOf(lineUp.sheet);
   const focus = useMemo(
     () =>
       studioFocusOf({
         job,
-        open: { roofs: roofsOpen, sheet: sheetOpen, picture: cardOpen, menu: menuOpen },
+        open: { roofs: roofsOpen, sheet: sheetOpen, picture: cardOpen, menu: menuOpen, lining },
         view,
         canEdit: editable,
         hasRoof: roofClosed,
@@ -244,6 +243,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
       sheetOpen,
       cardOpen,
       menuOpen,
+      lining,
       view,
       editable,
       roofClosed,
@@ -266,6 +266,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     pictureUpdated: !pictureSeen && pictureUpdatedFor(document, sky, picture),
     skyFacts,
     site,
+    lineUp,
     lidar: lidar.screen,
     editing,
     saving,

@@ -46,7 +46,6 @@ export const StudioPlanLines = memo(function StudioPlanLines({
   ink,
   halo,
   glow,
-  glowing,
 }: {
   plan: PlanShown;
   /**
@@ -56,9 +55,9 @@ export const StudioPlanLines = memo(function StudioPlanLines({
   ink: string;
   halo: string | null;
   glow: string;
-  /** Its closed outlines glow: the plan rests on the house and is not locked. */
-  glowing: boolean;
 }) {
+  // Its closed outlines glow while the plan rests on the house unlocked: a tap makes a roof.
+  const glowing = !plan.picked && !plan.laid.locked;
   const all = useMemo(() => segmentsOf(plan.lines.lines), [plan.lines]);
   const outlines = useMemo(
     () => segmentsOf(plan.lines.lines.filter((line) => line.closed)),

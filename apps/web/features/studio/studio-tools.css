@@ -225,9 +225,11 @@
   padding-inline-end: var(--sp-2);
 }
 
+/* The line takes the pieces' height: a line that wraps keeps its first row on the mark's centre. */
 .hg-studio-bar-line {
   flex: 0 1 auto;
   min-inline-size: 0;
+  padding-block: calc((var(--studio-piece) - var(--lh-body-sm)) / 2);
   font-size: var(--fs-body-sm);
   font-weight: var(--fw-medium);
   line-height: var(--lh-body-sm);

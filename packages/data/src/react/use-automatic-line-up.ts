@@ -1,41 +1,47 @@
 'use client';
-import type { SiteDataWire } from '@heliogrid/contracts';
-import type { SiteLineUp, StudioDocument } from '@heliogrid/domain';
+import type { SiteDataWire, SkyPicturePiece } from '@heliogrid/contracts';
+import type { AutomaticLineUp, StudioDocument } from '@heliogrid/domain';
 import { useEffect, useState } from 'react';
 import type { SiteLineUpReader } from './site-readers';
-import type { StudioPicture } from './studio-document-state';
+
+const PENDING: AutomaticLineUp = { kind: 'pending' };
+const NONE: AutomaticLineUp = { kind: 'none' };
 
 /**
  * The studio's own line-up (`T-M05-002g`, step 1): asked once the straight-down picture and the
  * sky picture the roofs were drawn on are both in, again when the first true length stretches the
- * picture, and kept while another picture shows. None for a design drawn on the straight-down
- * picture (it lies on the map already) or on the company's own picture.
+ * picture. The sky picture is read for the whole opening, whichever picture shows, so the answer
+ * never waits on a switch back. None for a design drawn on the straight-down picture (it lies on
+ * the map already) or on the company's own picture; pending until the read answers.
  */
 export function useAutomaticLineUp(input: {
   readonly document: StudioDocument | null;
-  readonly picture: StudioPicture;
+  /** The Google sky picture's pieces, read for the opening; `null` while read, `[]` where none. */
+  readonly sky: readonly SkyPicturePiece[] | null;
   readonly straightDown: SiteDataWire['straightDown'];
+  /** The site's data has answered: with no straight-down picture in it, there is none to line up. */
+  readonly siteRead: boolean;
   readonly reader: SiteLineUpReader;
-}): SiteLineUp | null {
-  const [automatic, setAutomatic] = useState<SiteLineUp | null>(null);
-  const { picture, straightDown, reader } = input;
+}): AutomaticLineUp {
+  const [automatic, setAutomatic] = useState<AutomaticLineUp>(PENDING);
+  const { sky, straightDown, reader, siteRead } = input;
   const drawnOnSky = input.document?.drawnOn?.source !== 'google_solar';
   const ownPicture = input.document?.picture === 'own';
   const scale = input.document?.pictureScale ?? 1;
-  const sky = picture.kind === 'sky' && picture.source === 'google' ? picture.pieces : null;
   useEffect(() => {
-    if (!drawnOnSky || ownPicture || straightDown === null) {
-      setAutomatic(null);
+    const nothing = sky?.length === 0 || (siteRead && straightDown === null);
+    if (!drawnOnSky || ownPicture || nothing) {
+      setAutomatic(NONE);
       return;
     }
-    if (sky === null) return;
+    if (sky === null || straightDown === null) return;
     let live = true;
     void reader({ pieces: sky, straightDown, scale }).then((found) => {
-      if (live) setAutomatic(found);
+      if (live) setAutomatic(found === null ? NONE : { kind: 'found', lineUp: found });
     });
     return () => {
       live = false;
     };
-  }, [drawnOnSky, ownPicture, straightDown, sky, scale, reader]);
+  }, [drawnOnSky, ownPicture, straightDown, siteRead, sky, scale, reader]);
   return automatic;
 }

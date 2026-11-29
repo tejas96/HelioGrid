@@ -61,6 +61,7 @@ export {
 } from './history';
 export * from './label-layout';
 export * from './lidar-say';
+export * from './line-up-sheet';
 export * from './many-roofs';
 export * from './map-systems';
 export { outlineCorners } from './outline-corners';

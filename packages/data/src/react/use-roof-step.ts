@@ -8,6 +8,7 @@ import {
   type LengthEntry,
   type MeasurementSystem,
   magnetOf,
+  type PictureStamp,
   ROOF_STEP_START,
   type RoofFacts,
   type RoofStepEvent,
@@ -28,7 +29,7 @@ import type { ClosingWith, RoofMoves } from './roof-step-view';
 import { roofShownPartsOf, roofStepViewOf } from './roof-step-view-of';
 import { useSameData } from './same-data';
 import { useNumberEntry, useUnitsFollow } from './size-card';
-import { type StudioPicture, stampOf, tracedOnOf } from './studio-document-state';
+import { type StudioPicture, tracedOnOf } from './studio-document-state';
 
 export type { RoofMoves, RoofStepView, SizeCardView } from './roof-step-view';
 
@@ -44,6 +45,7 @@ export function useRoofStep({
   editable,
   units,
   picture,
+  stamp,
   helpersOff,
   setHelpersOff,
   helpersRefused,
@@ -60,6 +62,8 @@ export function useRoofStep({
   editable: boolean;
   units: MeasurementSystem;
   picture: StudioPicture;
+  /** The picture the first roof keeps (`drawnStampOf`). */
+  stamp: PictureStamp | null;
   /**
    * The helpers the person turned off, as their account holds them: any one off is the magnet off
    * (`magnetOf`), and turning it off writes them all.
@@ -159,7 +163,7 @@ export function useRoofStep({
       kind: 'close',
       id: aKey(),
       tracedOn: tracedOnOf(picture),
-      stamp: stampOf(picture),
+      stamp,
       ghost,
       ...closingOf(design, step.current.kind === 'drawing' ? step.current.faces : undefined),
     });
@@ -167,7 +171,6 @@ export function useRoofStep({
   const close = () => closeWith(true);
 
   const grid = picture.kind === 'none';
-  const stamp = stampOf(picture);
   const sizeEntry = (which: 'length' | 'width', entry: LengthEntry) =>
     act(
       which === 'length'

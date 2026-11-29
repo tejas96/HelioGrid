@@ -11,6 +11,7 @@ import { useFacesFrame } from '../hooks/use-faces-frame';
 import { useFootSlot } from '../hooks/use-foot-slot';
 import { useKeyboardRoom } from '../hooks/use-keyboard-room';
 import { useLidarPress, withLidarPress } from '../hooks/use-lidar-press';
+import { useLineUpPress } from '../hooks/use-line-up-press';
 import { useMapKeys } from '../hooks/use-map-keys';
 import { useNewestFrame, useSheetFraming } from '../hooks/use-newest-frame';
 import { useSceneTold } from '../hooks/use-scene-told';
@@ -26,6 +27,7 @@ import type { StudioCompassHandle } from './StudioCompass';
 import { StudioFilePick } from './StudioFilePick';
 import { lidarShown, StudioLidarParts } from './StudioLidar';
 import { StudioLidarPins } from './StudioLidarPins';
+import { StudioLineUpSheet } from './StudioLineUpSheet';
 import { StudioLoupe } from './StudioLoupe';
 import { StudioMaterialPicker } from './StudioMaterialPicker';
 import { StudioRoofMarks } from './StudioRoofMarks';
@@ -86,6 +88,7 @@ export function StudioCanvas({
   const [crowded, setCrowded] = useState(false);
   const rise = useRef(0);
   const onKeyDown = useMapKeys(drive);
+  const lineUp = useLineUpPress(studio, drive, lidar.turnOf);
   const { picture, editing, moves, view, sun, roofStep } = studio;
   const editable = editing.kind === 'editor';
   const drawing = roofStep.kind === 'drawing';
@@ -165,7 +168,7 @@ export function StudioCanvas({
           // biome-ignore lint/a11y/noNoninteractiveTabindex: the map takes the focus to answer its keys, as a map does
           tabIndex={0}
           onKeyDown={onKeyDown}
-          {...withLidarPress(lidarPress, handlers)}
+          {...withLidarPress(lidarPress, lineUp.press(handlers))}
         >
           <StudioScene
             picture={picture}
@@ -190,10 +193,8 @@ export function StudioCanvas({
             screen={studio.screenProjector}
             lidar={lidar.layer}
             sunSky={sunSky}
+            lineUp={lineUp.scene}
             plan={studio.own.plan}
-            planGlows={
-              studio.own.plan !== null && !studio.own.plan.picked && !studio.own.plan.laid.locked
-            }
           />
         </div>
         <StudioRoofMarks
@@ -267,6 +268,14 @@ export function StudioCanvas({
           holder={footHolder}
           foot={foot}
           turnOf={lidar.turnOf}
+        />
+        <StudioLineUpSheet
+          lineUp={studio.lineUp}
+          words={words}
+          units={studio.units}
+          phone={phoneFoot}
+          turnOf={lidar.turnOf}
+          footRef={foot.lineup}
         />
         {studio.roofSheet === null ? null : (
           <StudioRoofSheet

@@ -8,6 +8,7 @@ export type {
   LidarScan,
   LidarScreen,
 } from './lidar-view';
+export type { LineUpMoves, LineUpScreen } from './line-up-view';
 export type { PlanShown, UnitCard } from './own-picture-view';
 export type {
   RoofSheetRowMoves,

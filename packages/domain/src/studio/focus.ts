@@ -1,4 +1,5 @@
 import type { FocusJob } from './focus-job';
+import { LINE_UP_JOBS } from './focus-line-up';
 import type { UndoSlots } from './undo-slots';
 import type { StudioView } from './views';
 
@@ -180,6 +181,7 @@ const IN_A_JOB: Record<
     lengthLabels: 'draft',
     bottomBar: 'drawing',
   },
+  ...LINE_UP_JOBS,
   // Your picture's card (`T-M05-002d`, board 2.1, 4.1): the card is the job — its picture shows,
   // the picture steps down to its thumb, the foot is the slim pill; Undo and the pencil stay.
   picture: {
@@ -281,10 +283,10 @@ function partsOfJob(facts: FocusFacts): JobParts {
   if (job === 'roofs' || job === 'sheet' || job === 'menu') return { ...LOOKING_TOP, ...roofs };
   if (job === 'looking') return LOOKING_TOP;
   const parts = { ...LOOKING_TOP, lidar: 'hidden' as const, ...IN_A_JOB[job] };
-  // On a phone the slider, or the keyboard, takes the low screen: the compass steps aside.
-  return (job === 'sizing' || job === 'typing') && facts.phone
-    ? { ...parts, compass: 'hidden' }
-    : parts;
+  // On a phone a slider or keyboard takes the low screen; the line-up sheet spans the foot.
+  if (!facts.phone) return parts;
+  if (job === 'lining_up') return { ...parts, ...ROOFS_ON_PHONE };
+  return job === 'sizing' || job === 'typing' ? { ...parts, compass: 'hidden' } : parts;
 }
 
 /**
