@@ -38,19 +38,23 @@ const KIND = {
   partOfRoof: /*i18n*/ { id: '{name} of {roof}' },
   besideRoof: /*i18n*/ { id: '{name} beside {roof}' },
 
-  above: /*i18n*/ { id: '{height} above {roof} · to check' },
-  aboveOnPosts: /*i18n*/ { id: '{height} above {roof} · on posts · to check' },
   openBelow: /*i18n*/ { id: 'Open down to the floor below' },
-  partlyOver: /*i18n*/ { id: 'Partly over {roof} · to check' },
-  overBothArms: /*i18n*/ { id: 'Over both arms · to check' },
-  storeyAbove: /*i18n*/ { id: 'A storey above · to check' },
   sharesEdge: /*i18n*/ { id: 'Shares {roof}’s edge' },
   ownType: /*i18n*/ { id: 'Its own roof type · same building' },
   toCheck: /*i18n*/ { id: 'Check it on site.' },
+  /* The line after a roof closes asks its kind: the question mark is the "to check". */
+  asked: /*i18n*/ { id: '{name}? {facts}' },
+  askedAlone: /*i18n*/ { id: '{name}?' },
+  above: /*i18n*/ { id: '{height} above {roof}' },
+  aboveOnPosts: /*i18n*/ { id: '{height} above {roof} · on posts' },
+  partlyOver: /*i18n*/ { id: 'Partly over {roof}' },
+  overBothArms: /*i18n*/ { id: 'Over both arms' },
+  storeyAbove: /*i18n*/ { id: 'A storey above' },
+  /* A status that waits for a look on site. */
+  checked: /*i18n*/ { id: '{facts} · to check' },
 
   madeInto: /*i18n*/ { id: 'Changed to {name}. Undo puts it back.' },
   joinedWith: /*i18n*/ { id: 'Joined with {roof}' },
-  oneOutline: /*i18n*/ { id: 'One roof, one outline' },
   copied: /*i18n*/ { id: 'Copy of {roof} · drag it onto its house' },
   deleted: /*i18n*/ { id: '{name} deleted · Undo brings it back' },
   sticksOut: /*i18n*/ { id: '{name} sticks out · to check' },
@@ -132,6 +136,35 @@ export function roofBecameTitle(t: T, became: RoofBecame): TranslatedText {
   return t(placeWord(became), { name, roof: roofNameWord(t, became.beside) });
 }
 
+/** What a closed roof rests on, and whether a person must still look at it on site. */
+interface BecameFacts {
+  readonly words: TranslatedText;
+  readonly check: boolean;
+}
+
+/**
+ * The one reading of what a closed roof rests on: its place, how high it stands. `null` where
+ * there is nothing to say. The status marks it "to check"; the asked line's question mark does.
+ */
+function roofBecameFacts(
+  t: T,
+  became: RoofBecame,
+  height: (metres: number) => string,
+): BecameFacts | null {
+  const said = (words: TranslatedText, check: boolean) => ({ words, check });
+  if (became.is === 'hole') return said(t(KIND.openBelow), false);
+  if (became.is === 'separate_part') return said(t(KIND.ownType), false);
+  if (became.beside === null) return null;
+  const roof = roofNameWord(t, became.beside);
+  if (became.is === 'building') return said(t(KIND.sharesEdge, { roof }), false);
+  if (became.across) return said(t(KIND.overBothArms), true);
+  if (became.place === 'partly_over') return said(t(KIND.partlyOver, { roof }), true);
+  if (became.aboveM === null) return null;
+  if (became.is === 'upper_floor') return said(t(KIND.storeyAbove), true);
+  const facts = { height: height(became.aboveM), roof };
+  return said(t(became.is === 'open_shed' ? KIND.aboveOnPosts : KIND.above, facts), true);
+}
+
 /**
  * The line's second half: how high it stands and that it waits for a look, or what its place
  * means. `height` formats a height in the reader's units.
@@ -141,17 +174,27 @@ export function roofBecameStatus(
   became: RoofBecame,
   height: (metres: number) => string,
 ): TranslatedText | null {
-  if (became.is === 'hole') return t(KIND.openBelow);
-  if (became.is === 'separate_part') return t(KIND.ownType);
-  if (became.beside === null) return null;
-  const roof = roofNameWord(t, became.beside);
-  if (became.is === 'building') return t(KIND.sharesEdge, { roof });
-  if (became.across) return t(KIND.overBothArms);
-  if (became.place === 'partly_over') return t(KIND.partlyOver, { roof });
-  if (became.aboveM === null) return became.toCheck ? t(KIND.toCheck) : null;
-  if (became.is === 'upper_floor') return t(KIND.storeyAbove);
-  const facts = { height: height(became.aboveM), roof };
-  return t(became.is === 'open_shed' ? KIND.aboveOnPosts : KIND.above, facts);
+  const facts = roofBecameFacts(t, became, height);
+  if (facts === null) {
+    // Beside a roof with no height yet: only that it waits for a look.
+    const waits = became.beside !== null && became.aboveM === null && became.toCheck;
+    return waits ? t(KIND.toCheck) : null;
+  }
+  return facts.check ? t(KIND.checked, { facts: facts.words }) : facts.words;
+}
+
+/** The kind a closed roof seems to be, asked in one line: "Upper floor? A storey above". */
+function roofAskedLine(
+  t: T,
+  became: RoofBecame,
+  height: (metres: number) => string,
+): TranslatedText {
+  // The kind it seems to be, never its number: "Building?", not "Roof 2?".
+  const name = roofKindWord(t, became.is);
+  const facts = roofBecameFacts(t, became, height);
+  return facts === null
+    ? t(KIND.askedAlone, { name })
+    : t(KIND.asked, { name, facts: facts.words });
 }
 
 /** What a placed roof became, as one line: its second half, or its name where there is none. */
@@ -205,11 +248,11 @@ export function kindLineWords(t: T, line: KindLine, height: (metres: number) => 
   return {
     /** The chip row's name, for a screen reader. */
     chipsName: t(KIND.whatItIs),
-    title:
+    /** One line: the kind asked with what it rests on, or the roof it joined. */
+    line:
       joined === null
-        ? roofBecameTitle(t, became)
+        ? roofAskedLine(t, became, height)
         : t(KIND.joinedWith, { roof: roofNameWord(t, joined) }),
-    status: joined === null ? roofBecameStatus(t, became, height) : t(KIND.oneOutline),
     chips: line.chips.map(({ choice, lit }) => ({
       choice,
       lit,

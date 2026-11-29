@@ -1,24 +1,12 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
 import { type SteadyStudio, type StudioEditing, usePassingMessage } from '@heliogrid/data/react';
-import type {
-  FocusParts,
-  MeasurementSystem,
-  MessageTone,
-  NoWallWhy,
-  StudioView,
-} from '@heliogrid/domain';
+import type { FocusParts, MeasurementSystem, NoWallWhy, StudioView } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, ShellGlyph, type ShellGlyphName, useFormat } from '@heliogrid/ui';
+import { useFormat } from '@heliogrid/ui';
 import { memo, type Ref, useEffect, useRef } from 'react';
 import { pillOf } from './StudioBarPills';
-import { alertMessagesOf, type BarView, barMessagesOf } from './StudioBarViews';
-
-const TONE_GLYPH: Readonly<Record<MessageTone, ShellGlyphName>> = {
-  info: 'info',
-  warning: 'alert-triangle',
-  error: 'alert-circle',
-};
+import { alertMessagesOf, barMessagesOf } from './StudioBarViews';
+import { StudioFootNote } from './StudioFootNote';
 
 /**
  * The one bottom bar of the studio (`T-M05-002`). It is there only when there is something to
@@ -77,13 +65,14 @@ export const StudioBottomBar = memo(function StudioBottomBar({
     (message) => !job || urgent.has(message.key),
   );
   const actsHolder = useRef<HTMLSpanElement>(null);
+  const noteHolder = useRef<HTMLDivElement>(null);
   const kind = pill === null ? (bar?.kind ?? 'start') : `pill-${bar?.kind}`;
   // A bar act that swaps the bar (Close shape, Cancel) takes its own button away:
   // focus goes to the new bar's main act, never lost to the page.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the bar's kind is what swaps the acts
   useEffect(() => {
     if (document.activeElement !== document.body) return;
-    const holder = actsHolder.current;
+    const holder = actsHolder.current ?? noteHolder.current;
     const next =
       holder?.querySelector<HTMLButtonElement>('button[data-variant="primary"]:not(:disabled)') ??
       holder?.querySelector<HTMLButtonElement>('button:not(:disabled)');
@@ -110,68 +99,24 @@ export const StudioBottomBar = memo(function StudioBottomBar({
   return (
     <>
       {foot}
-      <BarMessage
-        shown={shown}
-        job={job}
-        actsHolder={job ? undefined : actsHolder}
-        closeName={shown.closeLabel ?? words.closeCard}
-        onClose={() => {
-          hide();
-          shown.onClose?.();
-          onAway();
+      <StudioFootNote
+        // A new message is a new note: it rises in, as the first one did.
+        key={shown.key}
+        tone={shown.tone}
+        line={shown.line}
+        act={shown.act}
+        chips={shown.chips}
+        aboveJob={job}
+        actsRef={job ? undefined : noteHolder}
+        close={{
+          label: shown.closeLabel ?? words.closeCard,
+          onPress: () => {
+            hide();
+            shown.onClose?.();
+            onAway();
+          },
         }}
       />
     </>
   );
 });
-
-/** One message: its sign by its tone, its title and line, its chips, its one act and ×. */
-function BarMessage({
-  shown,
-  job,
-  actsHolder,
-  closeName,
-  onClose,
-}: {
-  shown: BarView;
-  /** A job holds the foot: the message stands above it. */
-  job: boolean;
-  actsHolder: Ref<HTMLSpanElement> | undefined;
-  closeName: TranslatedText;
-  onClose: () => void;
-}) {
-  const card = shown.title !== null || shown.chips !== null;
-  return (
-    <div
-      className="hg-studio-glass hg-studio-bar"
-      data-kind={card ? 'card' : 'line'}
-      data-tone={shown.tone}
-      data-above-job={job}
-    >
-      <span className="hg-studio-bar-sign" aria-hidden>
-        <ShellGlyph name={TONE_GLYPH[shown.tone]} size="md" tone="current" />
-      </span>
-      <span className="hg-studio-bar-words">
-        {shown.title === null ? null : <span className="hg-studio-bar-name">{shown.title}</span>}
-        <span
-          key={shown.key}
-          className="hg-studio-bar-line"
-          role={shown.tone === 'info' ? 'status' : 'alert'}
-        >
-          {shown.line}
-        </span>
-        {shown.chips}
-      </span>
-      <span ref={actsHolder} className="hg-studio-bar-acts">
-        {shown.act === null ? null : (
-          <Button variant="primary" size="md" onClick={shown.act.onPress}>
-            {shown.act.label}
-          </Button>
-        )}
-        <IconButton label={closeName} variant="ghost" onClick={onClose}>
-          <ShellGlyph name="close" size="md" />
-        </IconButton>
-      </span>
-    </div>
-  );
-}

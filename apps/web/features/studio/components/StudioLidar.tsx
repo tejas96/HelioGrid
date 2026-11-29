@@ -11,6 +11,7 @@ import {
 } from '@heliogrid/ui';
 import { memo, type Ref, type RefObject, useRef } from 'react';
 import type { footHolderOf, footRefsOf } from './canvas-foot';
+import { StudioFootNote } from './StudioFootNote';
 import { LidarFootMessage } from './StudioLidarFootMessage';
 import { StudioLidarKey } from './StudioLidarKey';
 import { StudioLidarMove } from './StudioLidarMove';
@@ -218,7 +219,7 @@ export function StudioLidarFoot({
   return (
     <div ref={footRef} className="hg-lidar-foot">
       {keyShown ? <StudioLidarKey studio={studio} words={words} inPanel={false} /> : null}
-      <LidarFootMessage studio={studio} words={words} phone={phone} />
+      <LidarFootMessage studio={studio} words={words} />
     </div>
   );
 }
@@ -232,26 +233,13 @@ export function LidarWhy({ studio, words }: LidarFacts) {
   if (!lidar.view.why || lidar.scan !== 'none') return null;
   return (
     <div className="hg-lidar-foot">
-      <div className="hg-studio-glass hg-studio-bar hg-lidar-bar" data-kind="card" data-tone="info">
-        <span className="hg-studio-bar-sign" aria-hidden="true">
-          <ShellGlyph name="info" size="md" tone="current" />
-        </span>
-        <span className="hg-studio-bar-words">
-          <span className="hg-studio-bar-name">{words.lidarNoData}</span>
-          <span className="hg-studio-bar-line" role="status">
-            {words.lidarNoDataLine}
-          </span>
-        </span>
-        <span className="hg-studio-bar-acts">
-          <IconButton
-            label={words.lidarHide}
-            variant="ghost"
-            onClick={() => lidar.moves.why(false)}
-          >
-            <ShellGlyph name="close" size="sm" />
-          </IconButton>
-        </span>
-      </div>
+      <StudioFootNote
+        className="hg-lidar-bar"
+        tone="info"
+        line={words.lidarNoDataLine}
+        act={null}
+        close={{ label: words.lidarHide, onPress: () => lidar.moves.why(false) }}
+      />
     </div>
   );
 }

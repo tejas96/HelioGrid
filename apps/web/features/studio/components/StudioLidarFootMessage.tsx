@@ -1,74 +1,35 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
 import type { SteadyStudio } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
-
-/** One message with one action at the foot, as the studio's bar draws it. */
-function FootBar({
-  line,
-  act,
-  onHide,
-  hideLabel,
-}: {
-  line: TranslatedText;
-  act: { readonly label: TranslatedText; readonly on: () => void } | null;
-  onHide: (() => void) | null;
-  hideLabel: TranslatedText;
-}) {
-  return (
-    <div className="hg-studio-glass hg-studio-bar hg-lidar-bar" data-kind="line" data-tone="info">
-      <span className="hg-studio-bar-sign" aria-hidden="true">
-        <ShellGlyph name="info" size="md" tone="current" />
-      </span>
-      <span className="hg-studio-bar-words">
-        <span className="hg-studio-bar-line" role="status">
-          {line}
-        </span>
-      </span>
-      <span className="hg-studio-bar-acts">
-        {act === null ? null : (
-          <Button variant="primary" size="sm" onClick={act.on}>
-            {act.label}
-          </Button>
-        )}
-        {onHide === null ? null : (
-          <IconButton label={hideLabel} variant="ghost" onClick={onHide}>
-            <ShellGlyph name="close" size="sm" />
-          </IconButton>
-        )}
-      </span>
-    </div>
-  );
-}
+import { useFormat } from '@heliogrid/ui';
+import { StudioFootNote } from './StudioFootNote';
 
 /**
  * LiDAR's one message with one action (board frames 5, 12, 20): Moved · Undo after a move, over
- * Move's sheet; Some roofs sit off · Fix, at the foot, until its ×.
+ * Move's sheet; Some roofs are out of place · Fix, at the foot, until its ×.
  */
 export function LidarFootMessage({
   studio,
   words,
-  phone,
 }: {
   studio: SteadyStudio;
   words: StudioCanvasWords;
-  phone: boolean;
 }) {
   const format = useFormat();
   const { foot, moves } = studio.lidar;
   if (foot === null) return null;
   const distance = foot.kind === 'moved' ? format.roofHeight(foot.metres, studio.units) : '';
   return (
-    <FootBar
-      line={words.lidarFoot(foot, phone, distance)}
+    <StudioFootNote
+      className="hg-lidar-bar"
+      tone="info"
+      line={words.lidarFoot(foot, distance)}
       act={
         foot.kind === 'moved'
-          ? { label: words.undo, on: moves.undoMove }
-          : { label: words.lidarFix, on: moves.fix }
+          ? { label: words.undo, onPress: moves.undoMove }
+          : { label: words.lidarFix, onPress: moves.fix }
       }
-      onHide={foot.kind === 'off_spot' ? moves.shutFoot : null}
-      hideLabel={words.lidarHide}
+      close={foot.kind === 'off_spot' ? { label: words.lidarHide, onPress: moves.shutFoot } : null}
     />
   );
 }

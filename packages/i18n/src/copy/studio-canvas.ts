@@ -31,11 +31,9 @@ const CANVAS = {
   tryAgain: /*i18n*/ { id: 'Try again' },
   viewOnly: /*i18n*/ { id: 'View only' },
   editingNow: /*i18n*/ { id: 'View only · {name} is editing' },
-  savedFirst: /*i18n*/ { id: '{name} saved this design at {time}. Your last change is not saved.' },
-  savedFirstUnknown: /*i18n*/ {
-    id: 'Someone saved this design at {time}. Your last change is not saved.',
-  },
-  openTheirs: /*i18n*/ { id: 'Open their version' },
+  savedFirst: /*i18n*/ { id: '{name} saved at {time}. Your change is not saved.' },
+  savedFirstUnknown: /*i18n*/ { id: 'Someone else saved at {time}. Your change is not saved.' },
+  openTheirs: /*i18n*/ { id: 'Open theirs' },
   closed: /*i18n*/ { id: 'This lead is closed. Changes are not saved.' },
   opening: /*i18n*/ { id: 'Opening the studio' },
 

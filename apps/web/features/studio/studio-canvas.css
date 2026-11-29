@@ -76,9 +76,10 @@
    redrawn as the map moves. */
 .hg-studio-glass.hg-roof-sheet,
 .hg-studio-glass.hg-roofs-panel,
+.hg-studio-glass.hg-studio-bar[data-kind="note"],
 .hg-studio-glass.hg-studio-view-panel,
 .hg-studio-glass.hg-studio-picker[data-at="foot"] {
-  /* biome-ignore lint/plugin/raw-white-css: the glass's own colour, solid — a panel of rows is a card, as a tile is */
+  /* biome-ignore lint/plugin/raw-white-css: the glass's own colour, solid — a panel of rows is a card, as a tile is, and a note over the tools hides them */
   background: var(--surface);
 }
 

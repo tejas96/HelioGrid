@@ -310,7 +310,7 @@ export function StudioLidarMove(
   const tab = view.move.tab;
   return (
     <div ref={facts.footRef} className="hg-lidar-sheet">
-      <LidarFootMessage studio={studio} words={words} phone={facts.phone} />
+      <LidarFootMessage studio={studio} words={words} />
       <section
         className="hg-studio-glass hg-studio-view-panel hg-lidar-move"
         aria-labelledby={title}

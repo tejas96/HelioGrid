@@ -23,13 +23,12 @@ export interface BarAct {
 }
 
 /**
- * The one message the bar shows (`T-M05-002`): a sign by its tone, its line, a title and chips
- * when it asks a choice, its one act, and × — which also does what closing means for it (Skip the
- * stairs, the picture checked). An info line with nothing to press goes by itself.
+ * The one message the bar shows (`T-M05-002`): a sign by its tone, one short line, chips when it
+ * asks a choice, its one act, and × — which also does what closing means for it (Skip the stairs,
+ * the picture checked). An info line with nothing to press goes by itself.
  */
 export interface BarView extends PassingMessage {
-  readonly title: ReactNode | null;
-  readonly line: TranslatedText | null;
+  readonly line: TranslatedText;
   readonly chips: ReactNode | null;
   readonly act: BarAct | null;
   /** What × does besides hiding the message; `null` when it only hides it. */
@@ -53,7 +52,7 @@ export interface BarFacts {
 }
 
 type Candidate = Pick<BarView, 'tone' | 'line'> &
-  Partial<Pick<BarView, 'title' | 'chips' | 'act' | 'onClose' | 'closeLabel'>> & {
+  Partial<Pick<BarView, 'chips' | 'act' | 'onClose' | 'closeLabel'>> & {
     /** `false`: a line that holds a job in hand, or waits to be read, never goes by itself. */
     readonly fades?: boolean;
   };
@@ -78,9 +77,8 @@ function message(tag: string, candidate: Candidate): BarView {
   const act = candidate.act ?? null;
   const chips = candidate.chips ?? null;
   return {
-    key: `${tag}:${String(candidate.title ?? '')}:${String(candidate.line ?? '')}`,
+    key: `${tag}:${candidate.line}`,
     tone: candidate.tone,
-    title: candidate.title ?? null,
     line: candidate.line,
     chips,
     act,
@@ -100,8 +98,7 @@ function stairsMessage(bar: Extract<RoofBar, { kind: 'roofs' }>, facts: BarFacts
   if (moment === 'ask') {
     return message('stairs', {
       tone: 'info',
-      title: words.stairsAskTitle,
-      line: words.stairsAskStatus,
+      line: words.stairsAsk,
       act: { label: words.stairsPlace, onPress: studio.moves.placeStairs },
       // Closing the question is the Skip it held.
       onClose: studio.moves.skipStairs,
@@ -116,7 +113,7 @@ function stairsMessage(bar: Extract<RoofBar, { kind: 'roofs' }>, facts: BarFacts
   });
 }
 
-/** With a roof: a roof just closed is a card with its kind and chips; else a moment's words. */
+/** With a roof: a roof just closed asks its kind, with its chips; else a moment's words. */
 function roofsMessage(bar: Extract<RoofBar, { kind: 'roofs' }>, facts: BarFacts): BarView | null {
   const { words, format, units, studio, view } = facts;
   const shown = roofWordsShown(format, units, studio.startHeightM, studio.roofNames);
@@ -125,8 +122,7 @@ function roofsMessage(bar: Extract<RoofBar, { kind: 'roofs' }>, facts: BarFacts)
   if (kind !== null) {
     return message('kind', {
       tone: 'info',
-      title: kind.title,
-      line: kind.status,
+      line: kind.line,
       chips: (
         <StudioKindChips
           name={kind.chipsName}
@@ -261,7 +257,7 @@ export function barMessagesOf(editing: StudioEditing, facts: BarFacts): BarView[
   const offSpot = lidar.topFix
     ? message('lidar-off-spot', {
         tone: 'info',
-        line: words.lidarFoot({ kind: 'off_spot' }, false, ''),
+        line: words.lidarFoot({ kind: 'off_spot' }, ''),
         act: { label: words.lidarFixInLidar, onPress: lidar.moves.fixInLidar },
         onClose: lidar.moves.shutFoot,
         fades: false,
