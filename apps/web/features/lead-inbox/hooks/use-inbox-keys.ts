@@ -1,6 +1,6 @@
 'use client';
 import type { LeadInboxScreen } from '@heliogrid/data/react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useInsertionEffect, useRef } from 'react';
 
 /** A key typed into a field is the field's, never the inbox's. */
 function typingIn(target: EventTarget | null): boolean {
@@ -17,23 +17,25 @@ const GIVE_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
  * and under a modifier — the browser's own shortcuts stay its own.
  */
 export function useInboxKeys(screen: LeadInboxScreen, on: boolean): void {
-  const latest = useRef(screen);
-  latest.current = screen;
+  const onKey = (event: KeyboardEvent) => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (typingIn(event.target)) return;
+    if (screen.picking !== null) return;
+    const deck = screen.view.deck;
+    const press = keyedAct(screen, deck?.lead.id ?? null, event.key);
+    if (press === null) return;
+    event.preventDefault();
+    press();
+  };
+  const onKeyNow = useRef(onKey);
+  useInsertionEffect(() => {
+    onKeyNow.current = onKey;
+  });
   useEffect(() => {
     if (!on) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
-      if (typingIn(event.target)) return;
-      const now = latest.current;
-      if (now.picking !== null) return;
-      const deck = now.view.deck;
-      const press = keyedAct(now, deck?.lead.id ?? null, event.key);
-      if (press === null) return;
-      event.preventDefault();
-      press();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    const heard = (event: KeyboardEvent) => onKeyNow.current(event);
+    window.addEventListener('keydown', heard);
+    return () => window.removeEventListener('keydown', heard);
   }, [on]);
 }
 

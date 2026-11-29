@@ -1,7 +1,7 @@
 'use client';
 import type { ComposedMessage, ProposalDocument } from '@heliogrid/contracts';
 import { type Read, versionAwaitingShare, versionsOnLink } from '@heliogrid/domain';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useInsertionEffect, useRef, useState } from 'react';
 import { chatOrCopy } from './chat-or-copy';
 import type { ProposalActFailure } from './proposal-cache';
 import { useCrewMessageDue } from './use-crew-message-due';
@@ -146,29 +146,34 @@ export function useProposalTrackScreen(
   const shownRead = useProposalVersions(proposalId, onLink.shown);
   /* A first share has no link until its answer: the hand-off waits for it. */
   const waiting = useRef<ShareChannel | null>(null);
-  const latestMoves = useRef(moves);
-  latestMoves.current = moves;
 
   const { shared } = share;
-  useEffect(() => {
-    const channel = waiting.current;
-    if (shared === null || channel === null) return;
-    waiting.current = null;
-    const { message, followUpOn } = shared;
+  const handOff = (answered: NonNullable<typeof shared>, channel: ShareChannel) => {
+    const { message, followUpOn } = answered;
     if (channel === 'whatsapp') {
-      chatOrCopy(latestMoves.current, message, {
+      chatOrCopy(moves, message, {
         chatted: () => setSaid({ kind: 'shared', followUpOn }),
         copied: () => setSaid({ kind: 'message_copied' }),
         notCopied: () => setSaid({ kind: 'not_copied' }),
       });
     } else {
-      latestMoves.current.copy(
+      moves.copy(
         message.link ?? message.text,
         () => setSaid({ kind: 'link_copied', followUpOn }),
         () => setSaid({ kind: 'not_copied' }),
       );
     }
     setSheet(null);
+  };
+  const handOffNow = useRef(handOff);
+  useInsertionEffect(() => {
+    handOffNow.current = handOff;
+  });
+  useEffect(() => {
+    const channel = waiting.current;
+    if (shared === null || channel === null) return;
+    waiting.current = null;
+    handOffNow.current(shared, channel);
   }, [shared]);
 
   const { withdrawn } = share;

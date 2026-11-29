@@ -11,7 +11,7 @@ import {
   type TeamRow,
   type UiLanguage,
 } from '@heliogrid/domain';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { type AssignRolesEditor, type RolesRemovalNotes, useAssignRoles } from './use-assign-roles';
 import { type DeactivateReassign, useDeactivateReassign } from './use-deactivate-reassign';
 import { type Invite, useInvite } from './use-invite';
@@ -111,7 +111,9 @@ export function useTeamScreen(
     () => move.current(),
   );
   const reassign = useDeactivateReassign(acts.confirm, notes.deactivatedReason);
-  move.current = reassign.move;
+  useLayoutEffect(() => {
+    move.current = reassign.move;
+  });
   const roles = useTeamRoles(team, notes);
   const invite = useTeamInvite(team, pack, notes);
   return {
@@ -139,7 +141,9 @@ function useTeamRoles(team: Team, notes: TeamScreenNotes): TeamRolesEditor {
       }),
     onUndoFailed: (refusal, removal) => notes.onUndoFailed(refusal, removal),
   });
-  open.current = editor.open;
+  useLayoutEffect(() => {
+    open.current = editor.open;
+  });
   return { ...editor, rowsRead: (rows) => mapRead(team.read, () => rows) };
 }
 
@@ -148,7 +152,9 @@ function useTeamInvite(team: Team, pack: FormatPack, notes: TeamScreenNotes): Te
   const [isOpen, setOpen] = useState(false);
   const [refocus, setRefocus] = useState(false);
   const shut = useRef(notes.onInviteShut);
-  shut.current = notes.onInviteShut;
+  useLayoutEffect(() => {
+    shut.current = notes.onInviteShut;
+  });
   const close = useCallback(() => {
     setOpen(false);
     shut.current?.();

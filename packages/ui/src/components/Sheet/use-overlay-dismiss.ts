@@ -3,7 +3,7 @@
    native tsconfig's program, so it declares the lib it needs instead of failing there. */
 /// <reference lib="dom" />
 import type { RefObject } from 'react';
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useInsertionEffect, useLayoutEffect, useRef } from 'react';
 
 const FOCUSABLE =
   'a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])';
@@ -87,13 +87,18 @@ export function useOverlayDismiss({
   modal = true,
   inset,
 }: OverlayDismissOptions): void {
-  /* Read through refs: a host that passes a new `onClose` each render would otherwise re-run the
-     effect on every render — taking focus back to the panel and forgetting where it came from, so
-     closing could not return it. */
-  const close = useRef(onClose);
-  close.current = onClose;
-  const canDismiss = useRef(dismissible);
-  canDismiss.current = dismissible;
+  /* Read through a ref kept current: a host that passes a new `onClose` each render would otherwise
+     re-run the effect on every render — taking focus back to the panel and forgetting where it came
+     from, so closing could not return it. */
+  const closeOnEscape = (event: KeyboardEvent) => {
+    if (!dismissible || onClose === undefined) return;
+    event.stopPropagation();
+    onClose();
+  };
+  const closeOnEscapeNow = useRef(closeOnEscape);
+  useInsertionEffect(() => {
+    closeOnEscapeNow.current = closeOnEscape;
+  });
   /* A layout effect: the focus moves in the commit that draws the panel. A passive effect ran after
      paint, so a focus or a click inside the open panel in its first frame was taken back. */
   useLayoutEffect(() => {
@@ -110,11 +115,7 @@ export function useOverlayDismiss({
     const leave = enterLayer(me);
     const onKey = (event: KeyboardEvent) => {
       if (openOverlays.at(-1) !== me) return;
-      const onEscape = close.current;
-      if (event.key === 'Escape' && canDismiss.current && onEscape !== undefined) {
-        event.stopPropagation();
-        onEscape();
-      }
+      if (event.key === 'Escape') closeOnEscapeNow.current(event);
       if (modal && event.key === 'Tab') {
         trapTab(event, panelRef.current);
       }

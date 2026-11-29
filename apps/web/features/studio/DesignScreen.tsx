@@ -12,7 +12,7 @@ import {
   useFormat,
   useOwnWidth,
 } from '@heliogrid/ui';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { useLeaveGuard } from '../../lib/leave-guard';
 import { inPhoneWebView, leaveToPhone, siteToPhone } from '../../lib/web-view-host';
 import { StudioCanvas } from './components/StudioCanvas';
@@ -54,10 +54,11 @@ export function DesignScreen(props: {
   /** The Proposals page opened it: the way back returns there (`T-M05-001b`). */
   fromProposals?: boolean;
 }) {
-  // Each drawn roof is read on the height map in a Web Worker (`T-M05-002`, part g).
+  // Each drawn roof is read on the height map in a Web Worker (`T-M05-002`, part g). Keyed by the
+  // design: another design opened in place starts with none of this one's state.
   return (
     <SiteReaderProvider value={workerSiteReaders}>
-      <DesignStudio {...props} />
+      <DesignStudio key={props.designId} {...props} />
     </SiteReaderProvider>
   );
 }
@@ -70,6 +71,9 @@ function DesignStudio({
   fromProposals?: boolean;
 }) {
   const t = useTranslate();
+  // The same words while the language stays: a part kept from rendering by its props is not
+  // drawn again for words that did not change.
+  const words = useMemo(() => studioCanvasWords(t), [t]);
   const moves = useStudioMoves();
   const format = useFormat();
   const studio = useStudioScreen(designId, format.pack);
@@ -112,7 +116,6 @@ function DesignStudio({
   if (detail.site.pin === null) {
     return <SiteFirst detail={detail} moves={moves} fromProposals={fromProposals} />;
   }
-  const words = studioCanvasWords(t);
   const toSite = () => {
     if (inPhoneWebView()) siteToPhone();
     else moves.swapToSiteDetails(designId, fromProposals);

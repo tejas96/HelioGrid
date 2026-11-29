@@ -86,7 +86,6 @@ export function ShellFrame({
   /* The held head takes the page's colour only once it is held, so a lead's glow above it is never
      cut by a hard edge while both are in view. */
   const leadHeight = useRef(0);
-  // biome-ignore lint/plugin/screen-assembly: a React Native adapter — whether the scroll view's sticky head is held, read from its own scroll offset; no data and nothing the web draws
   const [held, setHeld] = useState(false);
   const holdHead = (now: boolean) => {
     if (now !== held) setHeld(now);

@@ -25,7 +25,7 @@ import {
   SNAP_M,
   type StudioDocument,
 } from '@heliogrid/domain';
-import { type MutableRefObject, useEffect, useState } from 'react';
+import { type MutableRefObject, useEffect, useMemo, useState } from 'react';
 import { aKey } from '../client/creation-key';
 import {
   landedBoxOf,
@@ -182,22 +182,30 @@ export function useOwnPictureScreen(input: {
     return true;
   };
 
-  return {
-    view: {
+  // One view while what it shows stays: a slider elsewhere leaves your picture's parts as they were.
+  const { document, picture, editable } = input;
+  const turnDeg = northOpen && own != null && editable ? own.turnDeg : null;
+  const northShown = northOpen && own != null;
+  const view = useMemo(
+    () => ({
       job: flow.job,
-      north: northOpen && own != null && input.editable ? { turnDeg: own.turnDeg } : null,
+      north: turnDeg === null ? null : { turnDeg },
       plan,
       unitCard,
       landed,
       planSnap,
-      cardOpen: unitCard !== null || plan?.picked === true || (northOpen && own != null),
+      cardOpen: unitCard !== null || plan?.picked === true || northShown,
       say: ownSayOf(
-        said !== null && said.on === input.document ? said.say : null,
-        input.document,
-        input.picture,
+        said !== null && said.on === document ? said.say : null,
+        document,
+        picture,
         plan,
       ),
-    },
+    }),
+    [flow.job, turnDeg, plan, unitCard, landed, planSnap, northShown, said, document, picture],
+  );
+  return {
+    view,
     moves: {
       pickFile: flow.pick,
       stopReading: flow.stop,

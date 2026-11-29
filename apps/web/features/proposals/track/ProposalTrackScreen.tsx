@@ -21,7 +21,7 @@ import {
   TRACK_COVER_WIDTH,
   useOwnWidth,
 } from '@heliogrid/ui';
-import { useEffect, useRef } from 'react';
+import { useEffect, useInsertionEffect, useRef } from 'react';
 import { OneToast } from '../../../lib/one-toast';
 import { PROPOSAL_WIDE_FROM } from '../shared/constants';
 import { ProposalPageHead } from '../shared/ProposalPageHead';
@@ -239,9 +239,13 @@ function useShareOnArrival(
   const read = screen.read.kind === 'ready';
   const mayShare = read && screen.read.value.rights.share;
   const open = useRef(screen.open);
-  open.current = screen.open;
+  useInsertionEffect(() => {
+    open.current = screen.open;
+  });
   const drop = useRef(moves.dropShareMark);
-  drop.current = moves.dropShareMark;
+  useInsertionEffect(() => {
+    drop.current = moves.dropShareMark;
+  });
   useEffect(() => {
     if (!share || !read || handled.current) return;
     handled.current = true;

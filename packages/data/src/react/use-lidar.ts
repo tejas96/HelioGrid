@@ -5,28 +5,23 @@ import {
   type History,
   type LidarEvent,
   type LidarView,
-  lidarFootOf,
-  lidarHintOf,
-  lidarTopFixOf,
-  lineUpAtEdge,
   type Read,
   type RoofFacts,
-  type RoofName,
   type RoofSunlight,
   roofHeightSet,
-  roofNameOf,
   type SightAt,
   type SiteLineUp,
   type SiteReads,
   type StudioDocument,
-  topTagSpotsOf,
 } from '@heliogrid/domain';
-import { buildingsOf, roofMovedSinceOpening, roofsMoved } from '@heliogrid/domain/studio-kernel';
+import { buildingsOf, roofsMoved } from '@heliogrid/domain/studio-kernel';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { lidarMovesOf } from './lidar-moves';
 import { lidarPicksOf } from './lidar-picks';
+import { lidarScreenOf } from './lidar-screen-of';
 import type { LidarScreen } from './lidar-view';
 import type { HeightLayer } from './site-layer';
+import { useStableMoves } from './stable-moves';
 import { useLidarScan } from './use-lidar-scan';
 
 /**
@@ -37,10 +32,6 @@ import { useLidarScan } from './use-lidar-scan';
  */
 
 /** A roof's sunlight as one share: the mean of its cells; `null` with none. */
-function shareOf(sunlight: RoofSunlight | undefined): number | null {
-  if (sunlight === undefined || sunlight.cells.length === 0) return null;
-  return sunlight.cells.reduce((sum, cell) => sum + cell.share, 0) / sunlight.cells.length;
-}
 
 interface LidarInput {
   readonly designId: string;
@@ -82,10 +73,7 @@ export function useLidar(input: LidarInput): {
   /** Esc or the phone's back while LiDAR is on: `false` with LiDAR off. */
   readonly back: () => boolean;
 } {
-  const { view, history, editable, facts, site } = input;
-  const heightOf = (index: number) => input.heights[index]?.metres ?? 0;
-  const nameOf = (index: number): RoofName =>
-    (document === null ? null : roofNameOf(document, index)) ?? { kind: 'roof', number: index + 1 };
+  const { view, history, editable, facts, site, heights } = input;
   const document = history?.present ?? null;
   const buildings = useMemo(() => (document === null ? [] : buildingsOf(document)), [document]);
   const { scan, photo, fits, lastFits, mesh, retry } = useLidarScan({
@@ -119,32 +107,16 @@ export function useLidar(input: LidarInput): {
   const roofs = document?.roofs ?? [];
   const ids = (indices: readonly number[]) =>
     indices.flatMap((i) => (roofs[i] === undefined ? [] : [roofs[i].id]));
-  const picks = lidarPicksOf({
-    ...{ document, view, buildings, fits, lastFits },
-    ...{ facts, heightPick, heightOf },
-  });
-  const { picked, pickedBuildings, heightIndex, offBuildings } = picks;
+  const picks = useMemo(
+    () =>
+      lidarPicksOf({
+        ...{ document, view, buildings, fits, lastFits },
+        ...{ facts, heightPick, heightOf: (index: number) => heights[index]?.metres ?? 0 },
+      }),
+    [document, view, buildings, fits, lastFits, facts, heightPick, heights],
+  );
+  const { pickedBuildings, heightIndex } = picks;
   const opening = history?.past[0] ?? history?.present ?? null;
-  const moment = {
-    view,
-    scanIn: scan === 'in',
-    canEdit: editable,
-    picked: picked.length,
-    draggedM: drag === null ? null : Math.hypot(drag.east, drag.north),
-    holding,
-    onScan,
-    movedM,
-    offSpot: offBuildings.length > 0,
-    mapAtEdge: lineUpAtEdge(mapDrag ?? site.lineUp),
-  };
-
-  const reads = site.reads?.roofs ?? {};
-  const scanHere = (index: number) => {
-    const read = reads[roofs[index]?.id ?? ''];
-    return read?.kind === 'roof' ? read.heightM : null;
-  };
-  const sunOf = (index: number) => shareOf(site.sunlight?.[roofs[index]?.id ?? '']);
-  const cardIndex = !editable && view.move !== null ? (picked[0] ?? null) : null;
   const base = dragBase.current;
   const roots = pickedBuildings.flatMap((b) => b.roofs);
 
@@ -165,83 +137,73 @@ export function useLidar(input: LidarInput): {
     setHeightHeld,
     heightNow: picks.heightRoof?.heightM ?? null,
   });
+  const preview = useMemo(
+    () => previewOf({ base, roots, drag, present: history?.present, heightIndex, heightHeld }),
+    [base, roots, drag, history, heightIndex, heightHeld],
+  );
+  const { lineUp: siteLineUp, reads, sunlight, straightDown } = site;
+  const { topView } = input;
+  const shown = useMemo(
+    () =>
+      lidarScreenOf({
+        ...{ view, scan, mesh, photo, editable, document, buildings, heights, picks, opening },
+        ...{ topView, straightDown, siteLineUp, reads, sunlight, drag, holding, onScan, movedM },
+        mapDrag,
+      }),
+    [
+      ...[view, scan, mesh, photo, editable, document, buildings, heights, picks, opening],
+      ...[topView, straightDown, siteLineUp, reads, sunlight, drag, holding, onScan, movedM],
+      mapDrag,
+      siteLineUp,
+      straightDown,
+      sunlight,
+      topView,
+      scan,
+      view,
+      reads,
+      picks,
+      photo,
+      opening,
+      onScan,
+      holding,
+      movedM,
+      heights,
+      document,
+      mesh,
+      editable,
+      drag,
+      buildings,
+    ],
+  );
+  const screenMoves = useStableMoves<LidarScreen['moves']>({
+    ...moves,
+    retryScan: retry,
+    // From the top view's bar: LiDAR on, Move open with the buildings off their spot picked.
+    fixInLidar: () => {
+      if (!input.closeOpen()) return;
+      input.see('3d');
+      input.dispatch({ kind: 'toggle' });
+      moves.fix();
+    },
+    // From the top view LiDAR opens on the 3D of the roofs.
+    toggle: () => {
+      if (!view.on) {
+        // A sheet whose height in hand is refused stays open, and LiDAR waits for it.
+        if (!input.closeOpen()) return;
+        if (input.topView) input.see('3d');
+      }
+      moves.toggle();
+    },
+  });
+  const screen = useMemo(() => ({ ...shown, moves: screenMoves }), [shown, screenMoves]);
   return {
-    preview: previewOf({ base, roots, drag, present: history?.present, heightIndex, heightHeld }),
+    preview,
     back: () => {
       if (!view.on || input.topView) return false;
       input.dispatch({ kind: 'back' });
       return true;
     },
-    screen: {
-      view,
-      scan,
-      mesh,
-      lineUp: mapDrag ?? site.lineUp,
-      photo,
-      canEdit: editable,
-      buildings: buildings.map((b) => ({
-        roofs: b.roofs,
-        names: b.roofs.map(nameOf),
-        picked: b.members.every((i) => picked.includes(i)),
-      })),
-      picked,
-      heightRoof: picks.heightRoof,
-      status: picks.status,
-      canMatch: picks.canMatch,
-      changed: picked.some((i) => {
-        const roof = roofs[i];
-        return roof !== undefined && opening !== null && roofMovedSinceOpening(roof, opening);
-      }),
-      hint: lidarHintOf(moment),
-      topFix: lidarTopFixOf({
-        topView: input.topView,
-        straightDown: site.straightDown,
-        offSpot: offBuildings.length > 0,
-        canEdit: editable,
-        footShut: view.footShut,
-      }),
-      foot: lidarFootOf(moment),
-      // Each pin on its roof's own open top: a stair room standing on a roof carries its own.
-      pins: buildings.flatMap((b) => {
-        const spots = topTagSpotsOf(b.members.map((index) => roofs[index]?.corners ?? []));
-        return b.members.map((index, at) => ({
-          index,
-          spot: spots[at] ?? { east: 0, north: 0 },
-          share: sunOf(index),
-          picked: picked.includes(index),
-        }));
-      }),
-      card:
-        cardIndex === null
-          ? null
-          : {
-              index: cardIndex,
-              name: nameOf(cardIndex),
-              heightM: heightOf(cardIndex),
-              scanM: scanHere(cardIndex),
-              share: sunOf(cardIndex),
-            },
-      moves: {
-        ...moves,
-        retryScan: retry,
-        // From the top view's bar: LiDAR on, Move open with the buildings off their spot picked.
-        fixInLidar: () => {
-          if (!input.closeOpen()) return;
-          input.see('3d');
-          input.dispatch({ kind: 'toggle' });
-          moves.fix();
-        },
-        // From the top view LiDAR opens on the 3D of the roofs.
-        toggle: () => {
-          if (!view.on) {
-            // A sheet whose height in hand is refused stays open, and LiDAR waits for it.
-            if (!input.closeOpen()) return;
-            if (input.topView) input.see('3d');
-          }
-          moves.toggle();
-        },
-      },
-    },
+    screen,
   };
 }
 

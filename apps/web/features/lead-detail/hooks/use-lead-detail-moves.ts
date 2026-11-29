@@ -6,7 +6,7 @@ import type {
   LeadProposalsMoves,
 } from '@heliogrid/data/react';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useRef } from 'react';
+import { useEffect, useInsertionEffect, useRef } from 'react';
 import { openExternal } from '../../../lib/open-external';
 import { pickLeadFile } from '../../../lib/pick-file';
 import {
@@ -87,7 +87,9 @@ export function useWonOnArrival(won: boolean, screen: LeadDetailScreen): void {
   const read = screen.read.kind === 'ready';
   const mayWin = read && screen.canWin && screen.read.value.view.acts.markWon;
   const open = useRef(screen.won.open);
-  open.current = screen.won.open;
+  useInsertionEffect(() => {
+    open.current = screen.won.open;
+  });
   useEffect(() => {
     if (!won || !read || handled.current) return;
     handled.current = true;

@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useLayoutEffect, useRef } from 'react';
 import { useFocusAfter } from '../../primitives/FocusAfter';
 import { Text } from '../../primitives/Text/Text';
 import { Banner } from '../Banner/Banner';
@@ -31,7 +31,9 @@ export function DeclineConfirm({ words, decline, onPress, focusAfter }: InviteDe
   // One close for the confirm's whole life: the overlay re-runs its focus move whenever `onClose`
   // changes, and the landing re-renders on every tick of the resend gap while the confirm is open.
   const press = useRef(onPress);
-  press.current = onPress;
+  useLayoutEffect(() => {
+    press.current = onPress;
+  });
   const keep = useCallback(() => press.current('keep'), []);
   const refusal =
     words.refused === null ? undefined : (

@@ -13,7 +13,7 @@ import {
   type UndoSlots,
   undoSlotsOf,
 } from '@heliogrid/domain';
-import { useRef } from 'react';
+import { useMemo, useState } from 'react';
 
 /** What stepping back does in the studio: Undo and Redo, and the phone's system back. */
 
@@ -107,9 +107,13 @@ export function useUndoSlots(
   roofStep: RoofStepState,
   history: History<StudioDocument> | null,
 ): UndoSlots {
-  const seen = useRef(NOTHING_SEEN);
-  seen.current = historySeenAfter(seen.current, history);
-  return undoSlotsOf(roofStep, editable ? seen.current : NOTHING_SEEN);
+  // What the history has held, carried from render to render as state, never a ref written
+  // while rendering: a render thrown away forgets nothing that was shown.
+  const [seen, setSeen] = useState(() => historySeenAfter(NOTHING_SEEN, history));
+  const now = historySeenAfter(seen, history);
+  if (now !== seen) setSeen(now);
+  const shown = editable ? now : NOTHING_SEEN;
+  return useMemo(() => undoSlotsOf(roofStep, shown), [roofStep, shown]);
 }
 
 /** Drawing faces by hand, between two faces: no corner placed and none wiped to bring back. */

@@ -23,7 +23,7 @@ import {
   type StudioDocument,
 } from '@heliogrid/domain';
 import { onlineManager, useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';
 import { DesignActRefusedError } from '../studio/studio-repository';
 import { useRepositories } from './context';
@@ -261,9 +261,14 @@ export function useStudioDocument(designId: string, ready: boolean) {
   });
   const sky = useSkyPicture(designId, ready, designKey, tenantId);
 
-  const [history, setHistory] = useState<History<StudioDocument> | null>(null);
+  const [history, setHistoryShown] = useState<History<StudioDocument> | null>(null);
+  // What a move reads at the moment it runs. It changes only with the history shown, in the one
+  // setter below, never while rendering: a render thrown away leaves it as the screen shows it.
   const latest = useRef(history);
-  latest.current = history;
+  const setHistory = useCallback((next: History<StudioDocument>) => {
+    latest.current = next;
+    setHistoryShown(next);
+  }, []);
   const [saving, setSaving] = useState<StudioSaveState>({ kind: 'saved' });
   const queue = useMemo(
     () =>
@@ -290,7 +295,7 @@ export function useStudioDocument(designId: string, ready: boolean) {
     if (stored === undefined) return;
     setHistory(historyOf(stored.document));
     queue.start(stored.version);
-  }, [stored, queue]);
+  }, [stored, queue, setHistory]);
   return { documentQuery, ...sky, history, latest, setHistory, saving, queue };
 }
 

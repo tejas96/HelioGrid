@@ -1,5 +1,5 @@
 import { theme } from '@heliogrid/theme';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { BlurEvent, FocusEvent } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 import { closeKeyboard } from '../../primitives/Keyboard/use-keyboard.native';
@@ -117,7 +117,9 @@ function usePairLeave(onLeave: () => void) {
   const held = useRef<number | null>(null);
   const wait = useRef<ReturnType<typeof setTimeout> | null>(null);
   const leave = useRef(onLeave);
-  leave.current = onLeave;
+  useLayoutEffect(() => {
+    leave.current = onLeave;
+  });
   const stop = () => {
     if (wait.current !== null) clearTimeout(wait.current);
     wait.current = null;

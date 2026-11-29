@@ -27,7 +27,7 @@ import {
   whatYouSellUnanswered,
 } from '@heliogrid/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { queryKeys } from '../cache/keys';
 import { useAction } from './action';
 import { useRepositories } from './context';
@@ -150,9 +150,9 @@ export function useCompanyProfile(
   const stored = storedRead.kind === 'ready' ? storedRead.value : null;
   // Fixed at the first read: a save replaces the profile held here before its last write lands,
   // and an answer the owner took out on this screen never arrived missing.
-  const arrivedUndeclared = useRef<boolean | null>(null);
-  if (arrivedUndeclared.current === null && stored !== null) {
-    arrivedUndeclared.current = whatYouSellUnanswered(stored.profile).length > 0;
+  const [arrivedUndeclared, setArrivedUndeclared] = useState<boolean | null>(null);
+  if (arrivedUndeclared === null && stored !== null) {
+    setArrivedUndeclared(whatYouSellUnanswered(stored.profile).length > 0);
   }
 
   const [typed, setTyped] = useState<Draft | null>(null);
@@ -229,7 +229,7 @@ export function useCompanyProfile(
     ...(held === null
       ? COMPANY_PROFILE_UNREAD.view
       : companyProfileView(held.values, held.stored, held.tax, logo.chosen !== null)),
-    arrivedUndeclared: arrivedUndeclared.current ?? false,
+    arrivedUndeclared: arrivedUndeclared ?? false,
     saving: save.pending,
     logo: logo.facts,
     logoPicture: logo.picture,

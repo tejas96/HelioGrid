@@ -3,7 +3,7 @@ import type { StudioScreen } from '@heliogrid/data/react';
 import type { FocusParts, MeasurementSystem, StudioView, ViewPlace } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { IconButton, ShellGlyph } from '@heliogrid/ui';
-import { useEffect, useRef } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import { MagnetSwitch } from './StudioBarPills';
 import { LidarButton, LidarMoveButton } from './StudioLidar';
 import { StudioPencil } from './StudioPencil';
@@ -11,10 +11,21 @@ import { StudioRoofsButton } from './StudioRoofsButton';
 import { Shown } from './StudioShown';
 import { StudioViewPanel } from './StudioViewPanel';
 
+/** What the tools read of the studio: none of it moves while a height or a number slides. */
+export type ToolsStudio = Pick<
+  StudioScreen,
+  'moves' | 'lidar' | 'magnet' | 'pencil' | 'panel' | 'viewOpen'
+> & {
+  /** A roof is picked in Roofs' bar: the magnet stands for the drags to come. */
+  readonly roofPicked: boolean;
+  /** The sun's bar is open. */
+  readonly sunOpen: boolean;
+};
+
 /** The magnet stands while a corner is drawn, and while a roof is picked for the drags to come. */
-function magnetShown(part: FocusParts['magnet'], studio: StudioScreen): boolean {
+function magnetShown(part: FocusParts['magnet'], studio: ToolsStudio): boolean {
   if (part === 'shown') return true;
-  return part === 'picked' && studio.bar?.kind === 'roofs' && studio.bar.picked !== null;
+  return part === 'picked' && studio.roofPicked;
 }
 
 /**
@@ -28,8 +39,10 @@ function magnetShown(part: FocusParts['magnet'], studio: StudioScreen): boolean 
  * it can act and takes no place before; a tool coming moves only the ones after it. Undo and Redo
  * keep the place they took (`undoSlotsOf`), dim while they cannot act.
  */
-export function StudioToolRail({
+export const StudioToolRail = memo(function StudioToolRail({
   studio,
+  roofCount,
+  roofsWaiting,
   view,
   views,
   units,
@@ -50,7 +63,10 @@ export function StudioToolRail({
   onZoomOut,
 }: {
   /** The studio, for the pencil and what it opens. */
-  studio: StudioScreen;
+  studio: ToolsStudio;
+  /** The roofs standing and those waiting to be checked, for the Roofs button and the sun. */
+  roofCount: number;
+  roofsWaiting: number;
   view: StudioView;
   views: readonly ViewPlace[];
   units: MeasurementSystem;
@@ -110,14 +126,11 @@ export function StudioToolRail({
   );
   // The sun and its shade live in 3D only (`FocusParts.sun`): the top view never shows them.
   const sunTool = (
-    <Shown
-      when={view !== 'top' && studio.roofList.count > 0 && parts.sun === 'shown'}
-      focusTo={focusTo}
-    >
+    <Shown when={view !== 'top' && roofCount > 0 && parts.sun === 'shown'} focusTo={focusTo}>
       <IconButton
         label={words.sun}
-        pressed={studio.sunBar.view !== null}
-        onClick={() => (studio.sunBar.view === null ? moves.openSun() : moves.closeSun())}
+        pressed={studio.sunOpen}
+        onClick={() => (studio.sunOpen ? moves.closeSun() : moves.openSun())}
       >
         <ShellGlyph name="sun" size="md" />
       </IconButton>
@@ -136,8 +149,13 @@ export function StudioToolRail({
   return (
     <>
       <div className="hg-studio-tools" data-side="left">
-        <Shown when={studio.roofList.count > 0 && parts.roofs === 'shown'} focusTo={pencil}>
-          <StudioRoofsButton studio={studio} words={words} />
+        <Shown when={roofCount > 0 && parts.roofs === 'shown'} focusTo={pencil}>
+          <StudioRoofsButton
+            studio={studio}
+            count={roofCount}
+            waiting={roofsWaiting}
+            words={words}
+          />
         </Shown>
         <Shown when={parts.pencil !== 'hidden'}>
           <span ref={pencil} className="hg-studio-pencil">
@@ -208,4 +226,4 @@ export function StudioToolRail({
       </div>
     </>
   );
-}
+});

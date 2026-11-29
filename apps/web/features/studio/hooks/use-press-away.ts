@@ -1,5 +1,5 @@
 'use client';
-import { type RefObject, useEffect, useRef } from 'react';
+import { type RefObject, useEffect, useInsertionEffect, useRef } from 'react';
 
 /**
  * A press outside a part that is open (a platform adapter): it runs `onAway`. A press inside the
@@ -13,17 +13,20 @@ export function usePressAway(
   /** A selector of what else is not away. */
   keep?: string,
 ): void {
-  const latest = useRef(onAway);
-  latest.current = onAway;
+  const away = () => onAway();
+  const awayNow = useRef(away);
+  useInsertionEffect(() => {
+    awayNow.current = away;
+  });
   useEffect(() => {
     if (!open) return;
-    const away = (event: PointerEvent) => {
+    const pressed = (event: PointerEvent) => {
       const at = event.target;
       if (!(at instanceof Element) || part.current?.contains(at)) return;
       if (keep !== undefined && at.closest(keep) !== null) return;
-      latest.current();
+      awayNow.current();
     };
-    document.addEventListener('pointerdown', away, true);
-    return () => document.removeEventListener('pointerdown', away, true);
+    document.addEventListener('pointerdown', pressed, true);
+    return () => document.removeEventListener('pointerdown', pressed, true);
   }, [open, part, keep]);
 }

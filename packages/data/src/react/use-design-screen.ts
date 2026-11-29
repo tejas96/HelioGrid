@@ -2,10 +2,11 @@
 import type { DesignDetail } from '@heliogrid/contracts';
 import type { Read } from '@heliogrid/domain';
 import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import { queryKeys } from '../cache/keys';
 import { ApiError } from '../errors/errors';
 import { useRepositories } from './context';
-import { recordReadOf } from './read';
+import { useRecordRead } from './read';
 import { useTenantId } from './use-tenant-id';
 
 /** The design read — never empty — or `unavailable` when it answered 404. */
@@ -31,5 +32,9 @@ export function useDesignScreen(designId: string): DesignScreen {
   });
   /* A 404 wins over a design already shown: a lead moved away leaves nothing this reader may see. */
   const gone = query.error instanceof ApiError && query.error.status === 404;
-  return { read: gone ? { kind: 'unavailable' } : recordReadOf(query) };
+  const record = useRecordRead(query);
+  return useMemo<DesignScreen>(
+    () => ({ read: gone ? { kind: 'unavailable' } : record }),
+    [gone, record],
+  );
 }

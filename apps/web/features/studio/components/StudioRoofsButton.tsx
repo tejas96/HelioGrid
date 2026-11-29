@@ -10,14 +10,19 @@ import { IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
  */
 export function StudioRoofsButton({
   studio,
+  count,
+  waiting,
   words,
 }: {
-  studio: StudioScreen;
+  studio: Pick<StudioScreen, 'panel' | 'moves'>;
+  /** The roofs standing, and those waiting to be checked: numbers, so a height moving elsewhere
+   * never draws the button again. */
+  count: number;
+  waiting: number;
   words: StudioCanvasWords;
 }) {
   const format = useFormat();
-  const { panel, roofList, moves } = studio;
-  const { count, waiting } = roofList;
+  const { panel, moves } = studio;
   return (
     <span className="hg-studio-roofs-button">
       <IconButton

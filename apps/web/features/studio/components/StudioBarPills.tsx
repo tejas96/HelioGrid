@@ -12,7 +12,13 @@ interface PillFacts {
 }
 
 /** The magnet: pressed while on. One tap turns it off for every corner, drawn or dragged. */
-export function MagnetSwitch({ studio, words }: PillFacts) {
+export function MagnetSwitch({
+  studio,
+  words,
+}: {
+  studio: Pick<StudioScreen, 'magnet' | 'moves'>;
+  words: StudioCanvasWords;
+}) {
   return (
     <span className="hg-studio-magnet">
       <IconButton label={words.magnet} pressed={studio.magnet} onClick={studio.moves.toggleMagnet}>

@@ -201,16 +201,20 @@ export function StudioRoofMarks({
   const layer = useRef<HTMLDivElement>(null);
   const lastPlace = useRef<ScreenOf | null>(null);
   const wasCrowded = useRef(false);
+  // What a placing reads from the newest drawing, kept once the render is committed — first of
+  // this part's layout effects, so every placing after it reads the drawing shown.
   const crowdedTold = useRef(onCrowded);
-  crowdedTold.current = onCrowded;
   const handlesOf = useRef(studio.handlesOf);
-  handlesOf.current = studio.handlesOf;
   const layout = useRef(studio.layoutLabels);
-  layout.current = studio.layoutLabels;
   const placeTag = useRef(studio.placeTag);
-  placeTag.current = studio.placeTag;
   const clearLevel = useRef(studio.clearLevel);
-  clearLevel.current = studio.clearLevel;
+  useLayoutEffect(() => {
+    crowdedTold.current = onCrowded;
+    handlesOf.current = studio.handlesOf;
+    layout.current = studio.layoutLabels;
+    placeTag.current = studio.placeTag;
+    clearLevel.current = studio.clearLevel;
+  });
   const place = (screenOf: ScreenOf) => {
     lastPlace.current = screenOf;
     if (layer.current !== null) {
@@ -230,7 +234,6 @@ export function StudioRoofMarks({
       placeLabels(layer.current, screenOf, layout.current, clearLevel.current);
     }
   };
-  // biome-ignore lint/plugin: which given-way length a tap brought back is the page's own passing state
   const [revealed, setRevealed] = useState<Revealed>(null);
   useImperativeHandle(handle, () => ({
     place,

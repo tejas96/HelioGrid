@@ -122,7 +122,6 @@ export function useDrawPress(
   // The fingers down on the map while drawing; a second one makes the press the map's.
   const fingers = useRef(new Map<number, Finger>());
   const pinched = useRef(false);
-  // biome-ignore lint/plugin: where the aiming finger is on the page, which the loupe follows
   const [aim, setAim] = useState<{ x: number; y: number } | null>(null);
   // While drawing, a spot near the plan lies on its corner or its line (`T-M05-002d`, board 4.6).
   const magnet = studio.bar?.kind === 'drawing' && studio.bar.magnet;

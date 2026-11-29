@@ -14,9 +14,9 @@ import { useLidarPress, withLidarPress } from '../hooks/use-lidar-press';
 import { useMapKeys } from '../hooks/use-map-keys';
 import { useNewestFrame, useSheetFraming } from '../hooks/use-newest-frame';
 import { useStudioHaptics } from '../hooks/use-studio-haptics';
+import { useSceneFit, useStudioSlices } from '../hooks/use-studio-slices';
 import { useSunSky } from '../hooks/use-sun-sky';
 import { useUpright } from '../hooks/use-upright';
-import type { SceneFit } from './camera-poses';
 import { footHolderOf, footRefsOf, panelFrames } from './canvas-foot';
 import { StudioBottomBar } from './StudioBottomBar';
 import type { StudioDrive } from './StudioCameraRig';
@@ -36,16 +36,6 @@ import { StudioToolRail } from './StudioToolRail';
 
 /** A finger's half-width on the screen: a side or a ridge this near a tap is the one tapped. */
 const FINGER_PX = 22;
-
-/**
- * What the camera frames: a landed picture's own box while its landing is the newest frame, else
- * the roofs, looked at the open roof's top.
- */
-function sceneFitOf(studio: StudioScreen, frameOn: object | null): SceneFit | null {
-  const { landed } = studio.own;
-  if (frameOn === landed && landed !== null) return landed.box;
-  return studio.fit === null ? null : { ...studio.fit, upM: studio.fitUpM };
-}
 
 /** The sun the scene is lit by before the site's own is known: high, so nothing waits on it. */
 const NOON_OVERHEAD = { azimuthDegrees: 180, elevationDegrees: 60 } as const;
@@ -94,7 +84,6 @@ export function StudioCanvas({
   const compass = useRef<StudioCompassHandle>(null);
   const roofMarks = useRef<RoofMarksHandle>(null);
   const scene = useRef<HTMLDivElement>(null);
-  // biome-ignore lint/plugin: whether the corner held is crowded on the screen, as the marks last laid it
   const [crowded, setCrowded] = useState(false);
   const rise = useRef(0);
   const onKeyDown = useMapKeys(drive);
@@ -104,7 +93,7 @@ export function StudioCanvas({
   const roofs = studio.shown?.roofs ?? [];
   // An upright phone opens its panels at the foot, in the tools' place.
   const phoneFoot = desktop === false && upright;
-  const parts = studio.focus(phoneFoot);
+  const { parts, tools, zoomIn, zoomOut } = useStudioSlices(studio, phoneFoot, drive);
   const sunSky = useSunSky(studio, phoneFoot);
 
   // A tap on the map: in the top view it is the plan's, or it shows a length that gave way; in 3D
@@ -153,6 +142,7 @@ export function StudioCanvas({
   useEffect(() => {
     if (landed !== null && frameOn !== landed) landingDone();
   }, [frameOn, landed, landingDone]);
+  const fit = useSceneFit(studio, frameOn);
 
   const footSlot = useFootSlot(phoneFoot);
 
@@ -192,7 +182,7 @@ export function StudioCanvas({
             roofScene={studio.scene}
             roofMotion={studio.motion}
             pictureScale={studio.shown?.pictureScale ?? null}
-            fit={sceneFitOf(studio, frameOn)}
+            fit={fit}
             frameOn={frameOn}
             arrowHeld={arrowHeld}
             rise={rise}
@@ -250,7 +240,9 @@ export function StudioCanvas({
           foot={footSlot.node}
         />
         <StudioToolRail
-          studio={studio}
+          studio={tools}
+          roofCount={studio.roofList.count}
+          roofsWaiting={studio.roofList.waiting}
           view={view}
           views={studio.views}
           units={studio.units}
@@ -267,8 +259,8 @@ export function StudioCanvas({
           onUnits={moves.chooseUnits}
           onUndo={moves.undo}
           onRedo={moves.redo}
-          onZoomIn={() => drive.current?.zoomIn()}
-          onZoomOut={() => drive.current?.zoomOut()}
+          onZoomIn={zoomIn}
+          onZoomOut={zoomOut}
         />
         <StudioLidarParts
           studio={studio}

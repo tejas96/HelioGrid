@@ -234,7 +234,6 @@ function useGroundPicture(
   over: boolean,
   strip: number,
 ): GroundPicture | null {
-  // biome-ignore lint/plugin: the web's WebGL texture, built from the pictures in the browser, is the platform's own object
   const [ground, setGround] = useState<GroundPicture | null>(null);
   useEffect(() => {
     if (pieces.length === 0) {

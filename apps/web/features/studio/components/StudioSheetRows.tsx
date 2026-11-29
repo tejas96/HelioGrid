@@ -1,7 +1,7 @@
 'use client';
 import type { RoofSheetRows, RoofSheetView } from '@heliogrid/domain';
 import { Button, Pressable, SegmentedControl, Switch, useFormat } from '@heliogrid/ui';
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { StudioFacesRow } from './StudioFaceRows';
 import { StudioKindChips } from './StudioKindChips';
 import { StudioShapePicture } from './StudioShapePicture';
@@ -15,7 +15,6 @@ type ShapeRow = NonNullable<RoofSheetRows['shape']>;
 function ShapeTiles({ facts, shape }: { facts: SheetFacts; shape: ShapeRow }) {
   const { studio, words } = facts;
   const now = shape.is;
-  // biome-ignore lint/plugin: whether More shapes is open is this tile set's own look
   const [more, setMore] = useState(shape.isLater);
   const shapes = more ? [...shape.first, ...shape.later] : shape.first;
   return (
@@ -89,7 +88,9 @@ function ParapetRows({ facts, parapet }: { facts: SheetFacts; parapet: ParapetRo
   // The switch was just turned on: the box it opens scrolls into view once it stands.
   const turnedOn = useRef(false);
   // Switched on where no wall can stand (every side a seam): nothing opens, so nothing scrolls later.
-  if (!parapet.walls) turnedOn.current = false;
+  useLayoutEffect(() => {
+    if (!parapet.walls) turnedOn.current = false;
+  }, [parapet.walls]);
   const value = words.parapetValue(parapet.allRound, parapet.apart);
   return (
     <>

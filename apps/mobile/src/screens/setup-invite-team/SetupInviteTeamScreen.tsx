@@ -27,7 +27,6 @@ export function SetupInviteTeamScreen() {
   const invite = useSetupInvite(pack);
   const { bottom } = useSafeAreaInsets();
   /* The held acts' height, told by the frame: the toast stands on them, whatever their words wrap to. */
-  // biome-ignore lint/plugin/screen-assembly: a native layout measurement of the held acts; the web's toast stands in the page's own flow
   const [actsHeight, setActsHeight] = useState(0);
   const { words, fields } = useInviteForm(invite, toasts.push, invite.skip);
   return (

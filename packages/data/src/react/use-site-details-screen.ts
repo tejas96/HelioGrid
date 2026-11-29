@@ -18,7 +18,7 @@ import {
   type UiLanguage,
 } from '@heliogrid/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useInsertionEffect, useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';
 import { ApiError } from '../errors/errors';
 import { useAction } from './action';
@@ -141,12 +141,14 @@ export function useSiteDetailsScreen(
   const sent = useRef<SiteForm | null>(null);
   const [savedFor, setSavedFor] = useState<string | null>(null);
   const leave = useLeaveAsk(held.discard);
-  const latestMoves = useRef(moves);
-  latestMoves.current = moves;
+  const toDesign = useRef(moves.toDesign);
+  useInsertionEffect(() => {
+    toDesign.current = moves.toDesign;
+  });
   /* Read once, from the first answer: a save that sets the first pin must not turn the form into a change. */
-  const started = useRef<boolean | null>(null);
-  if (started.current === null && query.data !== undefined) {
-    started.current = query.data.site.pin !== null;
+  const [started, setStarted] = useState<boolean | null>(null);
+  if (started === null && query.data !== undefined) {
+    setStarted(query.data.site.pin !== null);
   }
 
   // The save held back for roofs left behind, sent again once the person agrees.
@@ -184,7 +186,7 @@ export function useSiteDetailsScreen(
   useEffect(() => {
     if (savedFor === null) return;
     setSavedFor(null);
-    latestMoves.current.toDesign(savedFor);
+    toDesign.current(savedFor);
   }, [savedFor]);
 
   const typed = (event: SiteFormEvent) => {
@@ -205,7 +207,7 @@ export function useSiteDetailsScreen(
   };
 
   return {
-    read: readOf(query, held.form, search.state, formats, language, started.current === true),
+    read: readOf(query, held.form, search.state, formats, language, started === true),
     acts: {
       name: (name) => typed({ kind: 'name-typed', name }),
       mount: (mount) => typed({ kind: 'mount-picked', mount }),

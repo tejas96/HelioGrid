@@ -1,7 +1,7 @@
 'use client';
 import type { OpenGoogle } from '@heliogrid/data/react';
 import type { GoogleSheetResult } from '@heliogrid/domain';
-import { useEffect, useRef } from 'react';
+import { useEffect, useInsertionEffect, useRef } from 'react';
 import { GOOGLE_WEB_CLIENT_ID } from '../../../lib/env';
 import { GOOGLE_RETURN_ROUTE } from '../constants';
 
@@ -55,7 +55,9 @@ export function useGoogleSheet(): OpenGoogle | undefined {
  */
 export function useGoogleReturn(hand: (result: GoogleSheetResult) => void): void {
   const handOver = useRef(hand);
-  handOver.current = hand;
+  useInsertionEffect(() => {
+    handOver.current = hand;
+  });
   useEffect(() => {
     // Only the return route reads an answer: a fragment pasted onto /login is no answer of Google's.
     if (window.location.pathname !== GOOGLE_RETURN_ROUTE) return;

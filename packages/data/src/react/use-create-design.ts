@@ -1,6 +1,6 @@
 'use client';
 import { useQueryClient } from '@tanstack/react-query';
-import { useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { queryKeys } from '../cache/keys';
 import { DesignActRefusedError } from '../studio/studio-repository';
 import { type Action, useAction } from './action';
@@ -36,7 +36,9 @@ export function useCreateDesign(onMade: (designId: string) => void): Action<Make
   const queryClient = useQueryClient();
   const tenantId = useTenantId();
   const latestMade = useRef(onMade);
-  latestMade.current = onMade;
+  useLayoutEffect(() => {
+    latestMade.current = onMade;
+  });
   const held = useRef<{ readonly ask: string; readonly capturedAt: string } | null>(null);
   return useAction(
     ({ leadId, copyOf }: MakeDesign) => {

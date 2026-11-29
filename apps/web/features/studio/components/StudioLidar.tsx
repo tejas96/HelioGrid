@@ -35,7 +35,13 @@ export const lidarShown = (studio: StudioScreen) => studio.lidar.view.on && stud
  * The right column's LiDAR button (glyph `building`): pressed while on. Where the place has no
  * height data it stays, dimmed, and a tap says why.
  */
-export function LidarButton({ studio, words }: LidarFacts) {
+export function LidarButton({
+  studio,
+  words,
+}: {
+  readonly studio: Pick<StudioScreen, 'lidar'>;
+  readonly words: StudioCanvasWords;
+}) {
   const { lidar } = studio;
   const none = lidar.scan === 'none';
   return (
@@ -82,7 +88,13 @@ export function LidarLooks({ studio, words, phone }: LidarFacts & { readonly pho
 }
 
 /** The head's end: Move, once the scan is in, for a person who may edit. */
-export function LidarMoveButton({ studio, words }: LidarFacts) {
+export function LidarMoveButton({
+  studio,
+  words,
+}: {
+  readonly studio: Pick<StudioScreen, 'lidar'>;
+  readonly words: StudioCanvasWords;
+}) {
   const { lidar } = studio;
   if (lidar.scan !== 'in' || !lidar.canEdit) return null;
   return (

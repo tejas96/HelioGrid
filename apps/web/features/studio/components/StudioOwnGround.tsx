@@ -131,7 +131,6 @@ export function StudioOwnGround({
   /** The picture the roofs' tops wear, once it is drawn; `null` while it is not. */
   onTop: (top: RoofTopPicture | null) => void;
 }) {
-  // biome-ignore lint/plugin: the web's WebGL texture, built from the pictures in the browser, is the platform's own object
   const [built, setBuilt] = useState<Built | null>(null);
   useEffect(() => {
     let live = true;

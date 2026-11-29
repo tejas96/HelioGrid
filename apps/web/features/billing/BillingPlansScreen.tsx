@@ -11,7 +11,7 @@ import {
   useFormat,
   useOwnWidth,
 } from '@heliogrid/ui';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { usePlansAdapter } from './hooks/use-plans-adapter';
 import './billing-plans.css';
 
@@ -37,9 +37,9 @@ export function BillingPlansScreen() {
   /* The open panel takes its own room from the page, so the page's width moves under it; measured
      then, the layout would flip back to one column and take the panel's room with it. The width
      before it opened holds. */
-  const settled = useRef(false);
-  if (!open) settled.current = width !== null && width >= PLANS_COLUMNS_FROM;
-  const wide = settled.current;
+  const [wide, setWide] = useState(false);
+  const fits = width !== null && width >= PLANS_COLUMNS_FROM;
+  if (!open && fits !== wide) setWide(fits);
   return (
     <div
       ref={room}

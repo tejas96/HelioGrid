@@ -70,7 +70,6 @@ export function ShellPage({
   const t = useTranslate();
   const screen = useShellScreen();
   const navigation = useNavigation();
-  // biome-ignore lint/plugin/screen-assembly: the native scroll view's offset, told as it scrolls; only the phone's drill-down bar lifts on it
   const [scrolled, setScrolled] = useState(false);
   return (
     <ShellFrame

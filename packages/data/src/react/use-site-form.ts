@@ -11,7 +11,7 @@ import {
   siteFormStep,
   type UtilityDirectory,
 } from '@heliogrid/domain';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 interface Draft {
   readonly designId: string;
@@ -72,7 +72,9 @@ export function useSiteForm(
 ): SiteFormHeld {
   const [draft, setDraft] = useState<Draft | null>(null);
   const latest = useRef(draft);
-  latest.current = draft;
+  useLayoutEffect(() => {
+    latest.current = draft;
+  }, [draft]);
   useEffect(() => {
     if (detail === undefined || latest.current?.designId === designId) return;
     const mount = mountOf(detail.design.mount);

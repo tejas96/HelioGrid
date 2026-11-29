@@ -14,7 +14,7 @@ import {
   shellViewFor,
 } from '@heliogrid/domain';
 import { type InfiniteData, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useInsertionEffect, useLayoutEffect, useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';
 import { useRepositories } from './context';
 import { type LeadAssignees, useLeadAssignees } from './use-lead-assignees';
@@ -129,7 +129,9 @@ export function useLeadInboxScreen(): LeadInboxScreen {
           Date.now(),
         )
       : NOTHING;
-  shown.current = view;
+  useLayoutEffect(() => {
+    shown.current = view;
+  });
   const read: Read<InboxView<LeadSummary>> =
     list.read.kind !== 'ready'
       ? list.read
@@ -147,12 +149,15 @@ export function useLeadInboxScreen(): LeadInboxScreen {
   /* An undone junk brings back the lead the person was deciding on: once the read lists it again,
      the deck holds it — once, so a step away from it afterwards stands. */
   const restored = acts.note?.kind === 'restored' ? acts.note.lead.id : null;
-  const backAt = useRef(-1);
-  backAt.current =
-    restored === null ? -1 : view.queue.findIndex((card) => card.lead.id === restored);
-  const listed = backAt.current >= 0;
+  const backAt = restored === null ? -1 : view.queue.findIndex((card) => card.lead.id === restored);
+  const listed = backAt >= 0;
+  const holdRestored = (leadId: string) => setCursor({ leadId, index: backAt });
+  const holdRestoredNow = useRef(holdRestored);
+  useInsertionEffect(() => {
+    holdRestoredNow.current = holdRestored;
+  });
   useEffect(() => {
-    if (restored !== null && listed) setCursor({ leadId: restored, index: backAt.current });
+    if (restored !== null && listed) holdRestoredNow.current(restored);
   }, [restored, listed]);
 
   const leadOf = (leadId: string) => view.queue.find((card) => card.lead.id === leadId)?.lead;

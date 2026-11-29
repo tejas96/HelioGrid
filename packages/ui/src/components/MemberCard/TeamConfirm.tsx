@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useState } from 'react';
 import { Banner } from '../Banner/Banner';
 import { Button } from '../Button/Button';
 import { EditorSurface } from '../EditorSurface/EditorSurface';
@@ -21,9 +21,9 @@ export function TeamConfirm({
   onLeave,
   reassign,
 }: TeamConfirmProps) {
-  const last = useRef(words);
-  if (words !== null) last.current = words;
-  const shown = last.current;
+  const [last, setLast] = useState(words);
+  if (words !== null && words !== last) setLast(words);
+  const shown = words ?? last;
   if (shown === null) return null;
   return (
     <EditorSurface

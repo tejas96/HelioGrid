@@ -2,7 +2,7 @@
 import type { DesignWire, LeadDetail } from '@heliogrid/contracts';
 import { can, isClosedState, type Read } from '@heliogrid/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';
 import { useAction } from './action';
 import { useRepositories } from './context';
@@ -72,7 +72,9 @@ export function useLeadDesignsSection(
   const canDesign = can(user?.tenant?.roles ?? [], 'studio.create_edit_designs');
   const key = queryKeys.studio.leadDesigns(tenantId, leadId);
   const latestMoves = useRef(moves);
-  latestMoves.current = moves;
+  useLayoutEffect(() => {
+    latestMoves.current = moves;
+  });
   const designsOf = ({ signal }: { signal: AbortSignal }) =>
     repositories.studio.designsOf(leadId, signal).then((set) => set.designs);
   const query = useQuery({ queryKey: key, queryFn: designsOf, enabled: tenantId !== '' && shown });

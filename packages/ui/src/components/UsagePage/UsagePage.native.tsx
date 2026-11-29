@@ -1,6 +1,6 @@
 import type { UsageEventMeter } from '@heliogrid/contracts';
 import { theme } from '@heliogrid/theme';
-import { type RefObject, useEffect, useRef } from 'react';
+import { type RefObject, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { landFocusOn } from '../../primitives/FocusAfter';
 import { MIN_TOUCH_TARGET } from '../../primitives/Pressable/Pressable.types';
@@ -37,10 +37,11 @@ export function UsagePage(props: UsagePageProps) {
     retried.current = false;
     landFocusOn(firstCard);
   }, [read.kind]);
-  const shown = useRef(props.ledger);
-  if (props.ledger !== null) shown.current = props.ledger;
+  const [lastLedger, setLastLedger] = useState(props.ledger);
+  if (props.ledger !== null && props.ledger !== lastLedger) setLastLedger(props.ledger);
+  const shown = props.ledger ?? lastLedger;
   const closeLedger = () => {
-    const meter: UsageEventMeter | undefined = shown.current?.meter;
+    const meter: UsageEventMeter | undefined = shown?.meter;
     acts.onCloseLedger();
     if (meter !== undefined) landFocusOn(openers[meter]);
   };
@@ -83,7 +84,7 @@ export function UsagePage(props: UsagePageProps) {
       <UsageBody {...props} view={view} firstCard={firstCard} openers={openers} />
       <UsageLedger
         open={props.ledger !== null}
-        view={shown.current?.view ?? null}
+        view={shown?.view ?? null}
         words={words}
         onClose={closeLedger}
         onMore={acts.onMoreEvents}

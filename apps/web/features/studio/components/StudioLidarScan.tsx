@@ -63,7 +63,6 @@ function geometryOf(mesh: LidarMesh): BufferGeometry {
 function usePhoto(photo: SkyPicturePiece | null): Texture | null {
   const gl = useThree((three) => three.gl);
   const invalidate = useThree((three) => three.invalidate);
-  // biome-ignore lint/plugin: the photo's WebGL texture, the scene's own, made once it is drawn
   const [texture, setTexture] = useState<Texture | null>(null);
   const image = photo?.image ?? null;
   useEffect(() => {

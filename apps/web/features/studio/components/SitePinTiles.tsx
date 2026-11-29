@@ -1,7 +1,7 @@
 'use client';
 import type { SiteDetailsScreen } from '@heliogrid/data/react';
 import type { Coordinate } from '@heliogrid/domain';
-import { type ReactNode, useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useInsertionEffect, useRef } from 'react';
 import { GOOGLE_MAPS_KEY } from '../../../lib/env';
 import { type LiveMap, loadGoogleMaps, onMapsRefused } from '../../../lib/google-maps';
 
@@ -52,8 +52,11 @@ export function SiteMapTiles({
 }) {
   const holder = useRef<HTMLDivElement>(null);
   const live = useRef<LiveMap | null>(null);
+  // The pin and the callbacks as they are now, read by the map's listeners when they fire.
   const latest = useRef({ pin, onMove, onFailed });
-  latest.current = { pin, onMove, onFailed };
+  useInsertionEffect(() => {
+    latest.current = { pin, onMove, onFailed };
+  });
 
   useEffect(() => {
     let gone = false;

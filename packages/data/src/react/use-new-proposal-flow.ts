@@ -2,7 +2,7 @@
 import type { LeadSummary, ProposalRow } from '@heliogrid/contracts';
 import type { DealSegment, Read } from '@heliogrid/domain';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useInsertionEffect, useLayoutEffect, useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';
 import { useRepositories } from './context';
 import type { ProposalActFailure } from './proposal-cache';
@@ -95,7 +95,9 @@ export function useNewProposalFlow(moves: NewProposalMoves): NewProposalFlow {
     select: (list) => list.items,
   });
   const latestMoves = useRef(moves);
-  latestMoves.current = moves;
+  useLayoutEffect(() => {
+    latestMoves.current = moves;
+  });
   const sheet = useProposalStartSheet(captured?.leadId ?? null, segment === 'residential', {
     toBuilder: (proposalId) => {
       setStage(null);
@@ -109,7 +111,9 @@ export function useNewProposalFlow(moves: NewProposalMoves): NewProposalFlow {
     },
   });
   const clear = useRef(start.clear);
-  clear.current = start.clear;
+  useInsertionEffect(() => {
+    clear.current = start.clear;
+  });
   const { started } = start;
   useEffect(() => {
     if (started === null) return;

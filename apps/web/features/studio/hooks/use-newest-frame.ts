@@ -1,4 +1,9 @@
-import { useMemo, useRef } from 'react';
+import { useState } from 'react';
+
+type Kept = { readonly before: readonly (object | null)[]; readonly current: object | null };
+
+const sameAsks = (a: readonly (object | null)[], b: readonly (object | null)[]) =>
+  a.length === b.length && a.every((ask, i) => ask === b[i]);
 
 /**
  * The frame the camera answers now: the newest ask of the ones given — a roof closed, a sheet
@@ -6,15 +11,15 @@ import { useMemo, useRef } from 'react';
  * When the newest clears, the first still standing in the order given takes over.
  */
 export function useNewestFrame(asks: readonly (object | null)[]): object | null {
-  const before = useRef<readonly (object | null)[]>([]);
-  const current = useRef<object | null>(null);
-  const fresh = asks.find((ask, i) => ask !== null && ask !== before.current[i]);
-  if (fresh !== undefined) current.current = fresh;
-  else if (current.current === null || !asks.includes(current.current)) {
-    current.current = asks.find((ask) => ask !== null) ?? null;
-  }
-  before.current = asks;
-  return current.current;
+  // Carried from render to render as state, moved on only when an ask changes: a render run twice
+  // or thrown away leaves the frame shown as it was.
+  const [kept, setKept] = useState<Kept>({ before: [], current: null });
+  if (sameAsks(kept.before, asks)) return kept.current;
+  const fresh = asks.find((ask, i) => ask !== null && ask !== kept.before[i]);
+  const standing = kept.current !== null && asks.includes(kept.current) ? kept.current : null;
+  const current = fresh ?? standing ?? asks.find((ask) => ask !== null) ?? null;
+  setKept({ before: asks, current });
+  return current;
 }
 
 /**
@@ -28,12 +33,16 @@ export function useSheetFraming(
   roomBottom: number,
   arrowHeld: boolean,
 ): object | null {
-  const held = useRef<object | null>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the measured room and the arrow let go are what ask for a new frame
-  const framing = useMemo(
-    () => (arrowHeld ? held.current : panelUp ? {} : null),
-    [panelUp, sheetFrame, roomBottom, arrowHeld],
-  );
-  held.current = framing;
+  // A new frame is asked when one of these changes; held, the arrow keeps the frame it had.
+  const asks: readonly unknown[] = [panelUp, sheetFrame, roomBottom, arrowHeld];
+  const [kept, setKept] = useState<{ asks: readonly unknown[]; framing: object | null }>(() => ({
+    asks,
+    framing: !arrowHeld && panelUp ? {} : null,
+  }));
+  if (kept.asks.length === asks.length && kept.asks.every((ask, i) => ask === asks[i])) {
+    return kept.framing;
+  }
+  const framing = arrowHeld ? kept.framing : panelUp ? {} : null;
+  setKept({ asks, framing });
   return framing;
 }

@@ -1,6 +1,7 @@
 'use client';
 import type { Read, ReadFailure } from '@heliogrid/domain';
 import type { UseQueryResult } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import { DataError } from '../errors/errors';
 
 /** Why a failed request has no value: the transport's reason, else the server refused it. */
@@ -24,7 +25,9 @@ export function readOf<T>(query: UseQueryResult<T>, isEmpty?: (value: T) => bool
  * The read of one record by its id: there, still out, or failed — never empty, since one record
  * either answers or is not found. A screen that reads one need draw no empty state.
  */
-export function recordReadOf<T>(query: UseQueryResult<T>): Exclude<Read<T>, { kind: 'empty' }> {
+export function recordReadOf<T>(
+  query: Pick<UseQueryResult<T>, 'data' | 'isError' | 'error' | 'refetch'>,
+): Exclude<Read<T>, { kind: 'empty' }> {
   const { data } = query;
   if (data !== undefined) return { kind: 'ready', value: data };
   if (query.isError) {
@@ -35,6 +38,26 @@ export function recordReadOf<T>(query: UseQueryResult<T>): Exclude<Read<T>, { ki
     };
   }
   return { kind: 'loading' };
+}
+
+/**
+ * `recordReadOf`, the same object while what it is read from is the same: a screen part kept
+ * from rendering again by its props sees a new read only when the read changed.
+ */
+export function useRecordRead<T>(query: UseQueryResult<T>): Exclude<Read<T>, { kind: 'empty' }> {
+  const { data, isError, error, refetch } = query;
+  return useMemo(
+    () => recordReadOf({ data, isError, error, refetch }),
+    [data, isError, error, refetch],
+  );
+}
+
+/** `readOf`, the same object while what it is read from is the same (`useRecordRead`). */
+export function useRead<T>(query: UseQueryResult<T>, isEmpty?: (value: T) => boolean): Read<T> {
+  const record = useRecordRead(query);
+  const { data } = query;
+  const empty = data !== undefined && isEmpty?.(data) === true;
+  return useMemo<Read<T>>(() => (empty ? { kind: 'empty' } : record), [empty, record]);
 }
 
 /** No value yet and the device is offline: the read is paused, never coming on its own. */

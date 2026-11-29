@@ -136,7 +136,6 @@ function usePlayed(
 ) {
   // The motion with the model it moves into: a later model, with no motion of its own, is drawn
   // whole at once, in the same render.
-  // biome-ignore lint/plugin: the motion playing is the 3D scene's own animation, as its frame clock is
   const [playing, setPlaying] = useState<{ motion: RoofSceneMotion; into: RoofScene } | null>(null);
   const started = useRef<number | null>(null);
   const seconds =

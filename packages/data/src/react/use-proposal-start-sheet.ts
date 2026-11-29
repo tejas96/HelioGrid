@@ -1,7 +1,7 @@
 'use client';
 import type { ProposalRow } from '@heliogrid/contracts';
 import { can, type ProposalStartMode, type Read } from '@heliogrid/domain';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useInsertionEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ProposalActFailure } from './proposal-cache';
 import { type DesignActFailure, designActFailureOf, useCreateDesign } from './use-create-design';
 import { useProposalStart } from './use-proposal-start';
@@ -58,13 +58,17 @@ export function useProposalStartSheet(
   const { user } = useSession();
   const canDesign = can(user?.tenant?.roles ?? [], 'studio.create_edit_designs');
   const latestMoves = useRef(moves);
-  latestMoves.current = moves;
+  useLayoutEffect(() => {
+    latestMoves.current = moves;
+  });
   const design = useCreateDesign((designId) => {
     setOpen(false);
     latestMoves.current.toSiteDetails(designId);
   });
   const clear = useRef(start.clear);
-  clear.current = start.clear;
+  useInsertionEffect(() => {
+    clear.current = start.clear;
+  });
   const { started } = start;
   useEffect(() => {
     if (started === null) return;

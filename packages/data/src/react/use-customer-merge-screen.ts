@@ -17,7 +17,7 @@ import {
   subjectAddressOf,
 } from '@heliogrid/domain';
 import { type UseQueryResult, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { queryKeys } from '../cache/keys';
 import { ApiError, DataError } from '../errors/errors';
 import { useAction } from './action';
@@ -116,8 +116,6 @@ export function useCustomerMergeScreen(options: CustomerMergeOptions): CustomerM
   const client = useQueryClient();
   const tenantId = useTenantId();
   const allowed = can(useSession().user?.tenant?.roles ?? [], 'crm.merge_customers');
-  const latest = useRef(options);
-  latest.current = options;
 
   const [otherId, setOtherId] = useState<string | null>(options.loserId);
   const [stayingId, setStayingId] = useState(firstId);
@@ -222,7 +220,7 @@ export function useCustomerMergeScreen(options: CustomerMergeOptions): CustomerM
     done,
     openCustomer: () => {
       if (done === null) return;
-      latest.current.onOpenLead(subjectAddressOf('lead', done.leadId) ?? DOOR_SEGMENT.leads);
+      options.onOpenLead(subjectAddressOf('lead', done.leadId) ?? DOOR_SEGMENT.leads);
     },
   };
 }

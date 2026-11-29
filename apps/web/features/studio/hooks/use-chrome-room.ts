@@ -28,7 +28,6 @@ export function useChromeRoom(
   const top = useRef<HTMLDivElement>(null);
   // The part at the foot is a new node each time it comes back (a sheet that stepped aside for a
   // held arrow): each one is watched, or the room stays measured for the node that left.
-  // biome-ignore lint/plugin: the web's own node at the foot, watched as it comes and goes
   const [lowerNode, setLowerNode] = useState<HTMLDivElement | null>(null);
   const bottom = useMemo<RefObject<HTMLDivElement | null>>(() => {
     let node: HTMLDivElement | null = null;
@@ -42,7 +41,6 @@ export function useChromeRoom(
       },
     };
   }, []);
-  // biome-ignore lint/plugin: the web's own measure of laid-out boxes; the phone shows this page
   const [room, setRoom] = useState<ChromeRoom>(NONE);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new holder of the foot, or a new node of it, is a new node to watch
   useEffect(() => {

@@ -10,7 +10,6 @@ export function useFootSlot(phone: boolean): {
   readonly ref: (node: HTMLDivElement | null) => void;
   readonly node: HTMLDivElement | null;
 } {
-  // biome-ignore lint/plugin: the web's own node for a portal; the phone shows this page
   const [node, setNode] = useState<HTMLDivElement | null>(null);
   return { ref: setNode, node: phone ? node : null };
 }

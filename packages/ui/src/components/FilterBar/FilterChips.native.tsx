@@ -1,5 +1,5 @@
 import { theme } from '@heliogrid/theme';
-import { useImperativeHandle, useRef } from 'react';
+import { useImperativeHandle, useLayoutEffect, useRef } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { Pressable as RNPressable, ScrollView, StyleSheet, View } from 'react-native';
 import { focusScreenReaderOn } from '../../primitives/screen-reader-focus.native';
@@ -49,7 +49,9 @@ export function FilterChips({
   /* Read when the focus lands, not when it was asked for: a caller asks in the same turn it chooses
      the chip. */
   const chosen = useRef(selectedIndex);
-  chosen.current = selectedIndex;
+  useLayoutEffect(() => {
+    chosen.current = selectedIndex;
+  });
   useImperativeHandle(
     ref,
     () => ({ focus: () => focusScreenReaderOn(() => refs.current[chosen.current] ?? null) }),

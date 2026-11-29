@@ -1,6 +1,6 @@
 'use client';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef } from 'react';
+import { useEffect, useInsertionEffect, useRef } from 'react';
 import { DOOR_PATH } from '../../shell';
 
 /**
@@ -11,11 +11,13 @@ import { DOOR_PATH } from '../../shell';
  */
 export function useReopenOnArrival(reopen: () => void): void {
   const pathname = usePathname();
-  const latest = useRef(reopen);
-  latest.current = reopen;
+  const openFresh = useRef(reopen);
+  useInsertionEffect(() => {
+    openFresh.current = reopen;
+  });
   const was = useRef(pathname);
   useEffect(() => {
-    if (was.current !== pathname && pathname === DOOR_PATH.add_lead) latest.current();
+    if (was.current !== pathname && pathname === DOOR_PATH.add_lead) openFresh.current();
     was.current = pathname;
   }, [pathname]);
 }

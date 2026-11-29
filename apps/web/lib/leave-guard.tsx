@@ -1,5 +1,12 @@
 'use client';
-import { createContext, type ReactNode, useContext, useEffect, useRef } from 'react';
+import {
+  createContext,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+} from 'react';
 
 /** Asks before a move away; calls `leave` only once the person chose to go. */
 type Ask = (leave: () => void) => void;
@@ -41,7 +48,9 @@ export function useGuardedMove(): (move: () => void) => void {
 export function useLeaveGuard(held: boolean, ask: Ask): void {
   const holder = useContext(LeaveGuardContext);
   const latest = useRef(ask);
-  latest.current = ask;
+  useLayoutEffect(() => {
+    latest.current = ask;
+  });
   useEffect(() => {
     if (!held || holder === null) return;
     const asking: Ask = (leave) => latest.current(leave);

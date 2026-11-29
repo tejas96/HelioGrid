@@ -1,5 +1,5 @@
 'use client';
-import { type RefObject, useEffect, useRef } from 'react';
+import { type RefObject, useEffect, useInsertionEffect, useRef } from 'react';
 import { usePressAway } from './use-press-away';
 
 /**
@@ -34,8 +34,11 @@ export function useRadioPanel(
     return () => cancelAnimationFrame(frame);
   }, [open, opener]);
   // The newest close, read when a key comes: a studio that draws again keeps the panel as it is.
-  const latestClose = useRef(onClose);
-  latestClose.current = onClose;
+  const close = () => onClose();
+  const closeNow = useRef(close);
+  useInsertionEffect(() => {
+    closeNow.current = close;
+  });
   useEffect(() => {
     if (!open) return;
     const radios = () =>
@@ -52,7 +55,7 @@ export function useRadioPanel(
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        latestClose.current();
+        closeNow.current();
         return;
       }
       const by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];

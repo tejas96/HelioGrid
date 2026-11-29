@@ -33,7 +33,6 @@ function Pill({ slot }: { slot: PillSlot }) {
   const actionRef = usePillActionRef();
   /* The item a tap lit, held only while the page it was tapped on is still the one in front: once
      the page it opened claims the pill, that page says which item is in view. */
-  // biome-ignore lint/plugin/screen-assembly: a React Native adapter — the item a tap lit before its page is drawn; no data and nothing the web draws
   const [pressed, setPressed] = useState<{ key: string; on: PillSlot } | null>(null);
   const open = (door: PillDoor) => {
     if (door in tabRoute) setPressed({ key: door, on: slot });

@@ -1,7 +1,7 @@
 'use client';
 import type { CustomerLinks } from '@heliogrid/contracts';
 import type { Read } from '@heliogrid/domain';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useInsertionEffect, useRef, useState } from 'react';
 import type { ProposalActFailure } from './proposal-cache';
 import { useCustomerLinks } from './use-customer-links';
 import { type ProposalRead, useProposal } from './use-proposal';
@@ -73,34 +73,32 @@ export function useProposalLinksScreen(
   const [said, setSaid] = useState<LinksSaid | null>(null);
   const [sheet, setSheet] = useState(false);
   const [draft, setDraft] = useState<NewLinkAsk>(NO_DRAFT);
-  const latestMoves = useRef(moves);
-  latestMoves.current = moves;
   const rows = links.read.kind === 'ready' ? links.read.value.links : [];
   const labelOf = (linkId: string) => rows.find((link) => link.id === linkId)?.label ?? '';
-  const labels = useRef(labelOf);
-  labels.current = labelOf;
 
   /* An address answered: it goes to the clipboard, and the screen says which link it was. */
   const { address } = links;
-  const last = useRef(acted);
-  last.current = acted;
-  const clear = useRef(links.clear);
-  clear.current = links.clear;
-  useEffect(() => {
-    if (address === null) return;
-    const act = last.current?.act ?? 'copy';
-    const label = labels.current(address.linkId);
-    latestMoves.current.copy(
-      address.url,
+  const copyAnswered = (answered: NonNullable<typeof address>) => {
+    const act = acted?.act ?? 'copy';
+    const label = labelOf(answered.linkId);
+    moves.copy(
+      answered.url,
       () => setSaid({ act, label }),
       () => setSaid({ act: 'not_copied', label }),
     );
-    clear.current();
+    links.clear();
     setActed(null);
     if (act === 'mint') {
       setSheet(false);
       setDraft(NO_DRAFT);
     }
+  };
+  const copyAnsweredNow = useRef(copyAnswered);
+  useInsertionEffect(() => {
+    copyAnsweredNow.current = copyAnswered;
+  });
+  useEffect(() => {
+    if (address !== null) copyAnsweredNow.current(address);
   }, [address]);
 
   const run = (linkId: string, act: 'copy' | 'remint' | 'revoke', send: () => unknown) => {

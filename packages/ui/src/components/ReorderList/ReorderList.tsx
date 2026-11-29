@@ -11,7 +11,7 @@
    delete either side, and only then the list itself, which is focusable for exactly that case. */
 
 import type { CSSProperties } from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useInsertionEffect, useRef, useState } from 'react';
 import { classNames } from '../../primitives/class-names';
 import { controlsPlacement, defaultKeyOf } from './ReorderList.defaults';
 import type { FocusableControl } from './ReorderList.focus';
@@ -49,11 +49,13 @@ export function ReorderList<T>(props: WebReorderListProps<T>) {
   const btns = useRef<Record<string, HTMLButtonElement | null>>({});
   const listRef = useRef<HTMLElement | null>(null);
 
-  /* `keyOf` is read through a ref rather than depended on, because it is only ever needed at the
-     moment the effect below runs. Callers pass it inline, so depending on its identity would fire
-     the effect on renders where the order did NOT change and consume the pending move early. */
-  const keyOfRef = useRef(keyOf);
-  keyOfRef.current = keyOf;
+  /* `keyOf` is read through a ref kept current rather than depended on, because it is only ever needed
+     at the moment the effect below runs. Callers pass it inline, so depending on its identity would
+     fire the effect on renders where the order did NOT change and consume the pending move early. */
+  const keyAt = useRef(keyOf);
+  useInsertionEffect(() => {
+    keyAt.current = keyOf;
+  });
 
   /* Focus is restored AFTER the caller's new order has rendered, because the button that must hold
      focus is the one that moved. `items` is the only honest trigger. */
@@ -77,7 +79,7 @@ export function ReorderList<T>(props: WebReorderListProps<T>) {
           btns.current[controlId(p.key, p.dir === 'up' ? 'down' : 'up')] ??
           null)
         : deleteFocusTarget(
-            items.map((it, i) => keyOfRef.current(it, i)),
+            items.map((it, i) => keyAt.current(it, i)),
             p.index,
             canFocus,
           );
