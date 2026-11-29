@@ -1,5 +1,5 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { SteadyStudio } from '@heliogrid/data/react';
 import type { SunBarView, SunDayLine } from '@heliogrid/domain';
 import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
@@ -14,7 +14,7 @@ import {
 import type { Ref } from 'react';
 import { useShareAt } from '../hooks/use-share-at';
 
-type Moves = StudioScreen['moves'];
+type Moves = SteadyStudio['moves'];
 /** The day line marks every second hour, every third on a phone, where room is short. */
 const TICK_HOURS_WIDE = 2;
 const TICK_HOURS_PHONE = 3;
@@ -139,7 +139,7 @@ export function StudioSunBar({
   phone,
   footRef,
 }: {
-  studio: StudioScreen;
+  studio: SteadyStudio;
   words: StudioCanvasWords;
   phone: boolean;
   /** The bar holds the foot: the camera frames above it. */
@@ -183,7 +183,7 @@ export function StudioSunBearing({
   studio,
   words,
 }: {
-  studio: StudioScreen;
+  studio: SteadyStudio;
   words: StudioCanvasWords;
 }) {
   const { view, playing } = studio.sunBar;

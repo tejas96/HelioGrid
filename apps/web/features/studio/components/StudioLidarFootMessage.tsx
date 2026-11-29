@@ -1,6 +1,6 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { SteadyStudio } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
 
@@ -51,7 +51,7 @@ export function LidarFootMessage({
   words,
   phone,
 }: {
-  studio: StudioScreen;
+  studio: SteadyStudio;
   words: StudioCanvasWords;
   phone: boolean;
 }) {

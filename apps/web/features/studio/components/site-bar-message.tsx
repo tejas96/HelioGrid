@@ -1,5 +1,5 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { SteadyStudio } from '@heliogrid/data/react';
 import { FLOOR_CHOICES } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import type { useFormat } from '@heliogrid/ui';
@@ -10,7 +10,7 @@ import { StudioSiteChips } from './StudioSiteChips';
  * any message: its tone, title, line, chips or act. A reader who may only view gets the words.
  */
 export function siteBarMessage(
-  studio: StudioScreen,
+  studio: SteadyStudio,
   words: StudioCanvasWords,
   format: ReturnType<typeof useFormat>,
   editor: boolean,

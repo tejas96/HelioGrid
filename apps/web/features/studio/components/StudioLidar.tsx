@@ -1,5 +1,5 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { SteadyStudio } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import {
   Button,
@@ -9,12 +9,11 @@ import {
   ShellGlyph,
   useFormat,
 } from '@heliogrid/ui';
-import { type Ref, type RefObject, useRef } from 'react';
+import { memo, type Ref, type RefObject, useRef } from 'react';
 import type { footHolderOf, footRefsOf } from './canvas-foot';
 import { LidarFootMessage } from './StudioLidarFootMessage';
 import { StudioLidarKey } from './StudioLidarKey';
 import { StudioLidarMove } from './StudioLidarMove';
-import { StudioLidarPins } from './StudioLidarPins';
 
 /**
  * LiDAR's own parts in the studio's 3D view (`T-M05-002g`, board v17): its round button in the right
@@ -24,12 +23,12 @@ import { StudioLidarPins } from './StudioLidarPins';
  */
 
 interface LidarFacts {
-  readonly studio: StudioScreen;
+  readonly studio: SteadyStudio;
   readonly words: StudioCanvasWords;
 }
 
 /** LiDAR is on in the 3D view: its head and foot take the studio's place. */
-export const lidarShown = (studio: StudioScreen) => studio.lidar.view.on && studio.view !== 'top';
+export const lidarShown = (studio: SteadyStudio) => studio.lidar.view.on && studio.view !== 'top';
 
 /**
  * The right column's LiDAR button (glyph `building`): pressed while on. Where the place has no
@@ -39,7 +38,7 @@ export function LidarButton({
   studio,
   words,
 }: {
-  readonly studio: Pick<StudioScreen, 'lidar'>;
+  readonly studio: Pick<SteadyStudio, 'lidar'>;
   readonly words: StudioCanvasWords;
 }) {
   const { lidar } = studio;
@@ -92,7 +91,7 @@ export function LidarMoveButton({
   studio,
   words,
 }: {
-  readonly studio: Pick<StudioScreen, 'lidar'>;
+  readonly studio: Pick<SteadyStudio, 'lidar'>;
   readonly words: StudioCanvasWords;
 }) {
   const { lidar } = studio;
@@ -257,25 +256,22 @@ export function LidarWhy({ studio, words }: LidarFacts) {
   );
 }
 
-/** LiDAR's parts over the canvas: the pins, and Move or the foot where LiDAR holds the foot. */
-export function StudioLidarParts({
+/** LiDAR's parts over the canvas: Move or the foot where LiDAR holds the foot, and why it is off. */
+export const StudioLidarParts = memo(function StudioLidarParts({
   studio,
   words,
   phone,
   holder,
   foot,
-  pins,
   turnOf,
 }: LidarFacts & {
   readonly phone: boolean;
   readonly holder: ReturnType<typeof footHolderOf>;
   readonly foot: ReturnType<typeof footRefsOf>;
-  readonly pins: RefObject<HTMLDivElement | null>;
   readonly turnOf: () => number;
 }) {
   return (
     <>
-      <StudioLidarPins studio={studio} words={words} holder={pins} />
       {holder === 'move' ? (
         <StudioLidarMove
           studio={studio}
@@ -292,4 +288,4 @@ export function StudioLidarParts({
       {lidarShown(studio) ? null : <LidarWhy studio={studio} words={words} />}
     </>
   );
-}
+});

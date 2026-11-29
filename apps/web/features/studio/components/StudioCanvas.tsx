@@ -3,7 +3,7 @@ import type { StudioScreen } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { ShellGlyph, useDesktopShell, usePalette, useReducedMotion } from '@heliogrid/ui';
 import dynamic from 'next/dynamic';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useCanvasLidar } from '../hooks/use-canvas-lidar';
 import { useChromeRoom } from '../hooks/use-chrome-room';
 import { useDrawPress } from '../hooks/use-draw-press';
@@ -24,7 +24,7 @@ import { StudioCanvasHead } from './StudioCanvasHead';
 import type { StudioCompassHandle } from './StudioCompass';
 import { StudioFilePick } from './StudioFilePick';
 import { lidarShown, StudioLidarParts } from './StudioLidar';
-import { pinAnchorsOf } from './StudioLidarPins';
+import { pinAnchorsOf, StudioLidarPins } from './StudioLidarPins';
 import { StudioLoupe } from './StudioLoupe';
 import { StudioMaterialPicker } from './StudioMaterialPicker';
 import { StudioRoofMarks } from './StudioRoofMarks';
@@ -79,7 +79,7 @@ export function StudioCanvas({
   useKeyboardRoom(frame);
   // A phone held sideways lays its panels and tools out as a desktop does.
   const upright = useUpright(frame);
-  const foot = footRefsOf(footHolder, bottom);
+  const foot = useMemo(() => footRefsOf(footHolder, bottom), [footHolder, bottom]);
   const pin = useRef<HTMLSpanElement>(null);
   const compass = useRef<StudioCompassHandle>(null);
   const roofMarks = useRef<RoofMarksHandle>(null);
@@ -93,7 +93,12 @@ export function StudioCanvas({
   const roofs = studio.shown?.roofs ?? [];
   // An upright phone opens its panels at the foot, in the tools' place.
   const phoneFoot = desktop === false && upright;
-  const { parts, tools, zoomIn, zoomOut } = useStudioSlices(studio, phoneFoot, drive);
+  const { parts, tools, steady, noWall, zoomIn, zoomOut } = useStudioSlices(
+    studio,
+    phoneFoot,
+    drive,
+  );
+  const toMap = useCallback(() => scene.current?.focus(), []);
   const sunSky = useSunSky(studio, phoneFoot);
 
   // A tap on the map: in the top view it is the plan's, or it shows a length that gave way; in 3D
@@ -231,7 +236,7 @@ export function StudioCanvas({
         <StudioCanvasHead
           headRef={top}
           compass={compass}
-          studio={studio}
+          studio={steady}
           parts={parts}
           words={words}
           onBack={onBack}
@@ -262,13 +267,13 @@ export function StudioCanvas({
           onZoomIn={zoomIn}
           onZoomOut={zoomOut}
         />
+        <StudioLidarPins studio={studio} words={words} holder={pins} />
         <StudioLidarParts
-          studio={studio}
+          studio={steady}
           words={words}
           phone={desktop === false}
           holder={footHolder}
           foot={foot}
-          pins={pins}
           turnOf={lidar.turnOf}
         />
         {studio.roofSheet === null ? null : (
@@ -285,16 +290,17 @@ export function StudioCanvas({
         )}
         <StudioBottomBar
           barRef={foot.bar}
-          studio={studio}
+          studio={steady}
           view={view}
           units={studio.units}
           editing={editing}
           words={words}
           part={parts.bottomBar}
           crowded={crowded}
+          noWall={noWall}
           phone={desktop === false}
           sheet={footHolder !== 'bar'}
-          onAway={() => scene.current?.focus()}
+          onAway={toMap}
         />
         {footHolder === 'sun' ? (
           <StudioSunFoot studio={studio} words={words} phone={phoneFoot} footRef={foot.sun} />

@@ -1,6 +1,6 @@
 import type { StudioScreen } from '@heliogrid/data/react';
 import type { ThemePalette } from '@heliogrid/theme';
-import { useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import type { ClearGround } from '../components/StudioCameraRig';
 import type { LidarScanShown } from '../components/StudioLidarScan';
 import type { SunlightPatch } from '../components/StudioSunlight';
@@ -49,6 +49,7 @@ export function useCanvasLidar(studio: StudioScreen, palette: ThemePalette) {
   );
   const ground = useScanGround(mesh, lidar.lineUp);
   const turn = useRef(0);
+  const turnOf = useCallback(() => turn.current, []);
   return {
     /** What the scene draws of LiDAR, but for its pins. */
     layer: {
@@ -63,7 +64,7 @@ export function useCanvasLidar(studio: StudioScreen, palette: ThemePalette) {
         view.on && view.sunlight && sunlight !== null ? { patches, colours, opacity: 1 } : null,
       ground,
     },
-    turnOf: () => turn.current,
+    turnOf,
     /** Hands each turn on to `then` once it is noted. */
     told: (then: (turn: number) => void) => (now: number) => {
       turn.current = now;

@@ -1,5 +1,5 @@
 'use client';
-import type { PlanShown, StudioScreen } from '@heliogrid/data/react';
+import type { PlanShown, SteadyStudio } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { IconButton, Pressable, ShellGlyph } from '@heliogrid/ui';
 
@@ -14,7 +14,7 @@ export function StudioPlanRow({
   words,
 }: {
   plan: PlanShown | null;
-  studio: StudioScreen;
+  studio: SteadyStudio;
   words: StudioCanvasWords;
 }) {
   if (plan === null) return null;

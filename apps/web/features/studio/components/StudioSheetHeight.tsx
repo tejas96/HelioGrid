@@ -89,7 +89,7 @@ export function HeightRow({
             <ShellGlyph name="alert-circle" size="sm" />
             {words.heightRefusal(
               studio.heightRefusal,
-              roofWordsShown(format, units, studio.startHeightM, studio.topMarks).heightOf,
+              roofWordsShown(format, units, studio.startHeightM, studio.roofNames).heightOf,
             )}
           </span>
         )}

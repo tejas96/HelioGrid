@@ -184,9 +184,11 @@ One change renders only the parts that show it, and no part ever shows or acts o
 - **A value only one part shows, that nothing above acts on** — a menu open, a measured size, a
   finger's aim, a texture — lives in that part, in `useState`.
 - **A value that changes on every move or frame** — a number in hand, a hover, a drag, a playing
-  clock — lives in a store the parts that show it subscribe to (`useSyncExternalStore`, as
-  `session/store.ts`), never in the screen-wide view model. One commit ends the hold, and the same
-  path that drops it on Undo, a delete or a job change drops it everywhere.
+  clock — stays in the one model the screen builds, so what a tap reads and what shows never
+  disagree. The fields it moves are named once beside the model (the studio's
+  `STUDIO_HELD_FIELDS`), and a part that does not show it takes the steady rest
+  (`useSteadyStudio`) under `memo`. One commit ends the hold, and the same path that drops it on
+  Undo, a delete or a job change drops it everywhere.
 - **The view model hands each part its own slice**, the same object while nothing in it changed;
   a part never takes the whole screen's model.
 - **No ref is written while rendering** (Biome plugin `render-ref-write`): a render React repeats or

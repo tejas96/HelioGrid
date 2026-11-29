@@ -1,6 +1,6 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { PlanShown, StudioScreen, UnitCard } from '@heliogrid/data/react';
+import type { PlanShown, SteadyStudio, UnitCard } from '@heliogrid/data/react';
 import {
   PICTURE_TURN_STEP_DEG,
   PLAN_SEE_THROUGH_MAX,
@@ -84,7 +84,7 @@ export function StudioNorthCard({
   words,
 }: {
   turnDeg: number;
-  studio: StudioScreen;
+  studio: SteadyStudio;
   words: StudioCanvasWords;
 }) {
   const format = useFormat();
@@ -112,7 +112,7 @@ export function StudioPlanCard({
   words,
 }: {
   plan: PlanShown;
-  studio: StudioScreen;
+  studio: SteadyStudio;
   words: StudioCanvasWords;
 }) {
   const format = useFormat();
@@ -149,7 +149,7 @@ export function StudioUnitCard({
   words,
 }: {
   card: UnitCard;
-  studio: StudioScreen;
+  studio: SteadyStudio;
   words: StudioCanvasWords;
 }) {
   const format = useFormat();
@@ -179,7 +179,7 @@ export function StudioUnitCard({
 }
 
 /** The one of Your picture's cards open now: the unit card first, then the plan's, then North. */
-function OpenCard({ studio, words }: { studio: StudioScreen; words: StudioCanvasWords }) {
+function OpenCard({ studio, words }: { studio: SteadyStudio; words: StudioCanvasWords }) {
   const { north, plan, unitCard } = studio.own;
   const shared = { studio, words };
   if (unitCard !== null) return <StudioUnitCard card={unitCard} {...shared} />;
@@ -193,7 +193,7 @@ export function StudioPictureCards({
   studio,
   words,
 }: {
-  studio: StudioScreen;
+  studio: SteadyStudio;
   words: StudioCanvasWords;
 }) {
   if (!studio.own.cardOpen) return null;

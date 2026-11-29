@@ -14,11 +14,11 @@ import {
   stepRail,
   viewsOffered,
 } from '@heliogrid/domain';
-import { useCallback, useInsertionEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useCallback, useMemo, useReducer, useRef, useState } from 'react';
 import { planOutlinesOf } from './own-picture-view';
 import { useRead } from './read';
 import { closingOf, roofPlaceMoves } from './roof-place-moves';
-import { type RoofModelSeen, roofModelIn, sheetHeightsWith, useRoofModel } from './roof-scene-view';
+import { type RoofModelSeen, roofModelIn, sheetHeightsWith } from './roof-scene-view';
 import { arrivalOf, framedWithCard, useSizeCardOpens } from './size-card';
 import { useStableMoves } from './stable-moves';
 import {
@@ -30,6 +30,7 @@ import {
 } from './studio-document-state';
 import { framedForFaces, studioFacesMoves } from './studio-faces-moves';
 import { heldViewOf } from './studio-held-view';
+import { useModelDrawn } from './studio-model-drawn';
 import { studioFocusOf } from './studio-screen-focus';
 import { useStudioScreenMoves } from './studio-screen-moves';
 import type { StudioScreen } from './studio-screen-view';
@@ -147,7 +148,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     hitAt: (at, beside, open) => seen.current(at, beside, open),
     magnetOn: roof.magnetNow,
   });
-  const { roofSheet, numberInHand } = sheet.state;
+  const { roofSheet } = sheet.state;
   const numbers = roof.numbersNow(roofSheet, sheet.state.sheetPart);
   const lidar = useLidar({
     ...{ designId, history, latest, change, editable, facts, site },
@@ -174,22 +175,11 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
       return closed;
     },
   });
-  const { hitAt, ...model } = useRoofModel(
-    shown,
-    facts,
-    roofSheet,
-    pin,
-    sheet.side,
-    numberInHand,
-    stairs.inHand,
-    sheet.state.heightHeld,
-    sheet.face,
-  );
-  // The model a tap reads is the one shown: kept after the render is committed.
-  useInsertionEffect(() => {
-    seen.current = hitAt;
+  const { model, stairsMoment, roofNames } = useModelDrawn({
+    ...{ shown, facts, pin, sheet, stairs, seen },
+    unchanged: (history?.past.length ?? 0) === 0,
   });
-  const stairsMoment = stairs.seen(model);
+  const skyFacts = useMemo(() => skyFactsOf(skyRead), [skyRead]);
   const place = roofPlaceMoves({ latest, step, act, facts });
   const draw = drawOf(sheet, toView, roof.moves.draw);
   const faces = studioFacesMoves({
@@ -260,6 +250,8 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
       lidarView.on,
     ],
   );
+  const { panel: footPanel } = panel.view;
+  const heldView = useMemo(() => heldViewOf(fit, roofStep, footPanel), [fit, roofStep, footPanel]);
   return {
     read,
     document,
@@ -267,7 +259,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     own: own.view,
     ownMoves,
     pictureUpdated: !pictureSeen && pictureUpdatedFor(document, sky, picture),
-    skyFacts: skyFactsOf(skyRead),
+    skyFacts,
     site,
     lidar: lidar.screen,
     editing,
@@ -292,7 +284,8 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
       model.scene.levels,
     ),
     offer3d: roofClosed && !seen3d,
-    heldView: heldViewOf(fit, roofStep, panel.view.panel),
+    heldView,
+    roofNames,
     picturesOpen,
     viewOpen,
     ...sun.view,

@@ -13,7 +13,7 @@ import {
   stairsPassed,
   stairsPlaced,
 } from '@heliogrid/domain';
-import { type RefObject, useRef, useState } from 'react';
+import { type RefObject, useInsertionEffect, useRef, useState } from 'react';
 
 /** What the stairs read of the model drawn (`RoofModelSeen`'s, which this file may not import). */
 interface StairsSeen {
@@ -77,10 +77,12 @@ export function useStudioStairs(args: {
   readonly moves: StairsMoves;
   readonly inHand: StairsPlace | null;
   /**
-   * The model drawn, read once it is built (after this hook): where the stairs land and stand, and
-   * what the bar says of them.
+   * What the bar says of the stairs in the model drawn (built after this hook), while `unchanged`:
+   * no change made yet this opening.
    */
-  seen(model: StairsSeen): StairsMoment | null;
+  seen(model: StairsSeen, unchanged: boolean): StairsMoment | null;
+  /** The model drawn, kept once its render is committed: where a drag lands and stood. */
+  keep(model: StairsSeen): void;
 } {
   const { latest, change, editable, magnetOn } = args;
   // The model is built after this hook: a drag or a tap reads it when it comes.
@@ -90,7 +92,7 @@ export function useStudioStairs(args: {
   const dropAt = (at: GroundPoint, reachM: number, magnet: boolean) =>
     drawn.current?.stairsDropAt(at, reachM, magnet) ?? null;
   // The guess the design opened with: said when it was made, never again on a reopen.
-  const opening = useRef<string | null>(null);
+  const [opening, setOpening] = useState<string | null>(null);
   const [placing, setPlacing] = useState(false);
   const [held, setHeldShown] = useState(false);
   // A grab and its first move can come in one event, before a render: the hand is kept in refs.
@@ -170,17 +172,33 @@ export function useStudioStairs(args: {
     view: { stairsPlacing: placing, stairsHeld: held, stairsLanding: landing },
     moves,
     inHand: held && landing !== null ? landing : null,
-    seen: (model) => {
-      drawn.current = model;
-      if (!held) stood.current = model.stairs;
+    seen: (model, unchanged) => {
       // Until the first change of this opening, the guess shown is the one the design opened with.
       const guess = stairsGuessKeyOf(model.stairs);
-      if ((latest.current?.past.length ?? 0) === 0) opening.current = guess;
+      const opened = unchanged ? guess : opening;
+      if (opened !== opening) setOpening(opened);
       const facts = {
         ...{ placing, held, ask: model.stairsAsk, stairs: model.stairs, editable },
-        guessNew: guess !== opening.current,
+        guessNew: guess !== opened,
       };
       return stairsMomentOf(facts);
     },
+    keep: (model) => {
+      drawn.current = model;
+      if (!held) stood.current = model.stairs;
+    },
   };
+}
+
+/**
+ * The model drawn, handed to the stairs: kept once its render is committed — where a drag lands
+ * and stood — and what the bar says of them, while `unchanged` (no change yet this opening).
+ */
+export function useStairsDrawn(
+  stairs: Pick<ReturnType<typeof useStudioStairs>, 'seen' | 'keep'>,
+  drawn: StairsSeen,
+  unchanged: boolean,
+): StairsMoment | null {
+  useInsertionEffect(() => stairs.keep(drawn));
+  return stairs.seen(drawn, unchanged);
 }

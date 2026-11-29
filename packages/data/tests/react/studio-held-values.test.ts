@@ -5,6 +5,7 @@ import { IN_FORMATS } from '@heliogrid/domain';
 import { act, waitFor } from '@testing-library/react';
 import { createElement, type ReactNode, StrictMode } from 'react';
 import { describe, expect, it } from 'vitest';
+import { STUDIO_HELD_FIELDS, useSteadyStudio } from '../../src/react/steady-studio';
 import { useStudioScreen } from '../../src/react/use-studio-screen';
 import { stored } from './studio-document-origin';
 import { aDesign, designId, mountedOver, origin } from './studio-origin';
@@ -138,17 +139,14 @@ describe('a move made once reads the newest state', () => {
 describe('a slide changes only what shows the height', () => {
   // The parts of the studio that do not show the height keep their very objects while a height
   // slides, so a part kept from rendering by its props renders only when what it shows changed.
-  const UNMOVED = [
-    ...['read', 'document', 'picture', 'own', 'ownMoves', 'site', 'lidar', 'editing', 'saving'],
-    ...['rail', 'views', 'roofStep', 'shown', 'roofMarks', 'bar', 'sunBar', 'panel', 'focus'],
-    'moves',
-  ] as const;
-
-  it.each(UNMOVED)('%s stays the same object', async (part) => {
+  it('every field but the held ones stays the same object', async () => {
     const { view } = await opened();
-    const before = view.result.current[part];
+    const before = view.result.current as unknown as Record<string, unknown>;
     for (const metres of [4, 4.5, 5]) act(() => view.result.current.moves.slideHeight(metres));
-    expect(view.result.current[part]).toBe(before);
+    const after = view.result.current as unknown as Record<string, unknown>;
+    const held: readonly string[] = STUDIO_HELD_FIELDS;
+    const moved = Object.keys(after).filter((name) => after[name] !== before[name]);
+    expect(moved.filter((name) => !held.includes(name))).toEqual([]);
   });
 
   it('what shows the height follows it', async () => {
@@ -158,5 +156,41 @@ describe('a slide changes only what shows the height', () => {
     expect(view.result.current.heightHeld).toBe(true);
     expect(view.result.current.roofSheet).not.toBe(before.roofSheet);
     expect(view.result.current.scene).not.toBe(before.scene);
+  });
+});
+
+describe('the steady studio', () => {
+  async function steadyOpened() {
+    origin.designs = [aDesign(1)];
+    stored.document = { ...stored.document, roofs: [RECTANGLE] };
+    const view = mountedOver(
+      () => {
+        const studio = useStudioScreen(designId(1), IN_FORMATS);
+        return { studio, steady: useSteadyStudio(studio) };
+      },
+      undefined,
+      strict,
+    );
+    await waitFor(() => expect(view.result.current.studio.document?.roofs).toHaveLength(1));
+    await waitFor(() => expect(view.result.current.studio.editing.kind).toBe('editor'));
+    act(() => view.result.current.studio.moves.see('3d'));
+    act(() => view.result.current.studio.moves.openRoof(0));
+    return view;
+  }
+
+  it('stays one object while a height slides', async () => {
+    const view = await steadyOpened();
+    const before = view.result.current.steady;
+    for (const metres of [4, 4.5, 5])
+      act(() => view.result.current.studio.moves.slideHeight(metres));
+    expect(view.result.current.steady).toBe(before);
+  });
+
+  it('is new, with the new value, the moment a field in it changes', async () => {
+    const view = await steadyOpened();
+    const before = view.result.current.steady;
+    act(() => view.result.current.studio.moves.see('top'));
+    expect(view.result.current.steady).not.toBe(before);
+    expect(view.result.current.steady.view).toBe('top');
   });
 });

@@ -1,6 +1,6 @@
 'use client';
 import type { DesignDetail } from '@heliogrid/contracts';
-import { useLeaveAsk } from '@heliogrid/data/react';
+import { useLeaveAsk, useStableMoves } from '@heliogrid/data/react';
 import { SiteReaderProvider, useStudioScreen } from '@heliogrid/data/react/studio';
 import { designPageWords, siteDetailsPageWords, studioCanvasWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
@@ -100,6 +100,14 @@ function DesignStudio({
     if (leave.asking) leave.stay();
     else if (!studio.moves.back()) back(read.kind === 'ready' ? read.value.subject.leadId : null);
   });
+  // The way back and to Site details, made once: the canvas's parts keep them across renders.
+  const ways = useStableMoves({
+    toLead: () => back(read.kind === 'ready' ? read.value.subject.leadId : null),
+    toSite: () => {
+      if (inPhoneWebView()) siteToPhone();
+      else moves.swapToSiteDetails(designId, fromProposals);
+    },
+  });
   if (read.kind !== 'ready') {
     return (
       <div ref={frame} tabIndex={-1} className="hg-shell-page hg-focus-target hg-studio-page">
@@ -116,17 +124,13 @@ function DesignStudio({
   if (detail.site.pin === null) {
     return <SiteFirst detail={detail} moves={moves} fromProposals={fromProposals} />;
   }
-  const toSite = () => {
-    if (inPhoneWebView()) siteToPhone();
-    else moves.swapToSiteDetails(designId, fromProposals);
-  };
   return (
     <>
       <StudioCanvas
         studio={studio}
         words={words}
-        onBack={() => back(detail.subject.leadId)}
-        onSite={detail.canEdit ? toSite : null}
+        onBack={ways.toLead}
+        onSite={detail.canEdit ? ways.toSite : null}
       />
       <LeaveConfirm
         open={leave.asking}

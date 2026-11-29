@@ -1,15 +1,17 @@
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { StudioScreen } from '@heliogrid/data/react';
-import type { RoofBar, StudioView } from '@heliogrid/domain';
+import type { SteadyStudio } from '@heliogrid/data/react';
+import type { NoWallWhy, RoofBar, StudioView } from '@heliogrid/domain';
 import type { RoofWordsShown, StudioCanvasWords } from '@heliogrid/i18n';
 
 /** What the roofs' moment is chosen from. */
 export interface RoofStatusFacts {
-  readonly studio: StudioScreen;
+  readonly studio: SteadyStudio;
   readonly view: StudioView;
   readonly words: StudioCanvasWords;
   /** The corner held is crowded by another on the screen. */
   readonly crowded: boolean;
+  /** Where another roof takes the picked roof's side, so it has no parapet there; else `null`. */
+  readonly noWall: NoWallWhy | null;
 }
 
 /** What a roof became as it closed: the top view's card says it, with its chips. */
@@ -32,7 +34,7 @@ export function roofsMoment(
   if (facts.view !== 'top' && bar.said !== null && KIND_SAID.has(bar.said.kind)) return null;
   // A roof picked with nothing more to say: where another roof takes its side, the line says why
   // it has no parapet there.
-  const taken = bar.picked === null ? null : (studio.topMarks[bar.picked]?.noWall ?? null);
+  const taken = bar.picked === null ? null : facts.noWall;
   if (bar.said === null && !bar.sizing && taken !== null) return words.noWallWhy(taken);
   return words.roofLine(bar.said, bar.sizing, shown);
 }

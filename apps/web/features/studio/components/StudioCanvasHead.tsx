@@ -1,9 +1,9 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { SteadyStudio } from '@heliogrid/data/react';
 import type { FocusParts, PictureChoice } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
-import type { Ref } from 'react';
+import { memo, type Ref } from 'react';
 import { DrawHint } from './StudioBarPills';
 import { StudioCompass, type StudioCompassHandle } from './StudioCompass';
 import { useFilePick } from './StudioFilePick';
@@ -32,7 +32,7 @@ function HeadSteps({
   onSite,
   phone,
 }: {
-  studio: StudioScreen;
+  studio: SteadyStudio;
   parts: FocusParts;
   words: StudioCanvasWords;
   onBack: () => void;
@@ -69,7 +69,7 @@ function HeadEnd({
   onBack,
   compass,
 }: {
-  studio: StudioScreen;
+  studio: SteadyStudio;
   parts: FocusParts;
   words: StudioCanvasWords;
   onBack: () => void;
@@ -99,7 +99,7 @@ function HeadEnd({
  * any roof; the line on the screen's top edge says how far the design has come. Focus mode sets the
  * steps aside — a save that needs the person keeps its mark — and steps the picture down to its thumb.
  */
-export function StudioCanvasHead({
+export const StudioCanvasHead = memo(function StudioCanvasHead({
   headRef,
   compass,
   studio,
@@ -113,7 +113,7 @@ export function StudioCanvasHead({
   headRef: Ref<HTMLDivElement>;
   /** The compass in the head's right corner, which the camera turns. */
   compass: Ref<StudioCompassHandle>;
-  studio: StudioScreen;
+  studio: SteadyStudio;
   parts: FocusParts;
   words: StudioCanvasWords;
   /** Out of the studio: the step before the roof for a reader who cannot open Site details. */
@@ -183,7 +183,7 @@ export function StudioCanvasHead({
       </div>
     </>
   );
-}
+});
 
 /** The picture button, or its thumb alone while a job is in hand. */
 function HeadPicture({
@@ -192,7 +192,7 @@ function HeadPicture({
   words,
   foot,
 }: {
-  studio: StudioScreen;
+  studio: SteadyStudio;
   parts: FocusParts;
   words: StudioCanvasWords;
   foot: HTMLElement | null;
@@ -239,10 +239,10 @@ function HeadPicture({
 
 /** Your picture's line on the chip: a photo's day, or a drone map's sharpness and day (board 2.1, 3.1). */
 function ownLineOf(
-  picture: StudioScreen['picture'],
+  picture: SteadyStudio['picture'],
   words: StudioCanvasWords,
   format: ReturnType<typeof useFormat>,
-  units: StudioScreen['units'],
+  units: SteadyStudio['units'],
 ): string | null {
   if (picture.kind !== 'own') return null;
   const date = picture.takenOn === null ? null : format.date(picture.takenOn);

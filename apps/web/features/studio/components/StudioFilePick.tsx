@@ -2,7 +2,7 @@
 import type { StudioScreen } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { FileChooser, type FileChooserHandle } from '@heliogrid/ui';
-import { createContext, type ReactNode, useContext, useRef } from 'react';
+import { createContext, type ReactNode, useCallback, useContext, useRef } from 'react';
 import { pickedFileOf } from '../hooks/use-own-picture-file';
 
 /**
@@ -46,8 +46,10 @@ export function StudioFilePick({
 }) {
   const chooser = useRef<FileChooserHandle>(null);
   const pin = studio.read.kind === 'ready' ? studio.read.value.site.pin : null;
+  // One opener for the studio's life: every part that reads it is not drawn again for a new one.
+  const open = useCallback(() => chooser.current?.open(), []);
   return (
-    <FilePick.Provider value={() => chooser.current?.open()}>
+    <FilePick.Provider value={open}>
       {children}
       <FileChooser
         handle={chooser}

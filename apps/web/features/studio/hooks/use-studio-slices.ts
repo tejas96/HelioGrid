@@ -1,5 +1,5 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
+import { type StudioScreen, useSteadyStudio } from '@heliogrid/data/react';
 import { type RefObject, useCallback, useMemo } from 'react';
 import type { SceneFit } from '../components/camera-poses';
 import type { StudioDrive } from '../components/StudioCameraRig';
@@ -27,7 +27,16 @@ export function useStudioSlices(
   );
   const zoomIn = useCallback(() => drive.current?.zoomIn(), [drive]);
   const zoomOut = useCallback(() => drive.current?.zoomOut(), [drive]);
-  return { parts, tools, zoomIn, zoomOut };
+  // What a height in hand does not move: the head, the bar and LiDAR's parts take only this.
+  const steady = useSteadyStudio(studio);
+  return { parts, tools, steady, noWall: noWallOf(studio), zoomIn, zoomOut };
+}
+
+/** Why the picked roof has no parapet where another roof takes its side; `null` with none picked. */
+function noWallOf(studio: StudioScreen) {
+  const { bar } = studio;
+  const picked = bar?.kind === 'roofs' ? bar.picked : null;
+  return picked === null ? null : (studio.topMarks[picked]?.noWall ?? null);
 }
 
 /**

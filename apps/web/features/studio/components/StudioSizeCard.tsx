@@ -1,6 +1,6 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { SizeCardView, StudioScreen } from '@heliogrid/data/react';
+import type { SizeCardView, SteadyStudio } from '@heliogrid/data/react';
 import { LENGTH_MAX_M, LENGTH_MIN_M, type MeasurementSystem } from '@heliogrid/domain';
 import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
@@ -24,7 +24,7 @@ function SizeRow({
 }: {
   which: Which;
   card: SizeCardView;
-  studio: StudioScreen;
+  studio: SteadyStudio;
   units: MeasurementSystem;
   words: StudioCanvasWords;
   typing: boolean;
@@ -85,7 +85,7 @@ export function StudioSizeCard({
   phone,
 }: {
   card: SizeCardView;
-  studio: StudioScreen;
+  studio: SteadyStudio;
   units: MeasurementSystem;
   words: StudioCanvasWords;
   phone: boolean;
@@ -101,7 +101,7 @@ export function StudioSizeCard({
       ? null
       : words.sizeRefusal(
           card.refusal,
-          roofWordsShown(format, units, studio.startHeightM, studio.topMarks),
+          roofWordsShown(format, units, studio.startHeightM, studio.roofNames),
           LENGTH_MIN_M,
           LENGTH_MAX_M,
         );

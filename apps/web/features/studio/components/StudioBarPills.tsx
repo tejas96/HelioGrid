@@ -1,5 +1,5 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { SteadyStudio } from '@heliogrid/data/react';
 import type { RoofBar } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, ShellGlyph, Text, useFormat } from '@heliogrid/ui';
@@ -7,7 +7,7 @@ import { roofWordsShown } from './roof-words-shown';
 import { picturePillOf } from './StudioPicturePills';
 
 interface PillFacts {
-  readonly studio: StudioScreen;
+  readonly studio: SteadyStudio;
   readonly words: StudioCanvasWords;
 }
 
@@ -16,7 +16,7 @@ export function MagnetSwitch({
   studio,
   words,
 }: {
-  studio: Pick<StudioScreen, 'magnet' | 'moves'>;
+  studio: Pick<SteadyStudio, 'magnet' | 'moves'>;
   words: StudioCanvasWords;
 }) {
   return (
@@ -39,7 +39,7 @@ export function DrawPill({
   words,
 }: PillFacts & { bar: Extract<RoofBar, { kind: 'drawing' }> }) {
   const format = useFormat();
-  const shown = roofWordsShown(format, studio.units, studio.startHeightM, studio.topMarks);
+  const shown = roofWordsShown(format, studio.units, studio.startHeightM, studio.roofNames);
   const refusal = bar.refused === null ? null : words.drawRefusal(bar.refused, shown);
   return (
     <>
@@ -97,7 +97,7 @@ export function TypingPill({ studio, words }: PillFacts) {
  * card's boxes open the keyboard covers the foot, so Place roof is the card's and the foot is empty.
  */
 export function pillOf(
-  studio: StudioScreen,
+  studio: SteadyStudio,
   words: StudioCanvasWords,
   off: boolean,
   phone: boolean,

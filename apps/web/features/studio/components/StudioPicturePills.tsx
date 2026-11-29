@@ -1,5 +1,5 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { SteadyStudio } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { useFilePick } from './StudioFilePick';
@@ -16,7 +16,7 @@ function ReadingPill({
   words,
 }: {
   name: string;
-  studio: StudioScreen;
+  studio: SteadyStudio;
   words: StudioCanvasWords;
 }) {
   return (
@@ -33,7 +33,7 @@ function ReadingPill({
 }
 
 /** A file not laid: one line says why, and Pick another opens the picker again. */
-function RefusedPill({ studio, words }: { studio: StudioScreen; words: StudioCanvasWords }) {
+function RefusedPill({ studio, words }: { studio: SteadyStudio; words: StudioCanvasWords }) {
   const pick = useFilePick();
   const format = useFormat();
   const { job } = studio.own;
@@ -58,7 +58,7 @@ function RefusedPill({ studio, words }: { studio: StudioScreen; words: StudioCan
 }
 
 /** The plan picked: its own acts, and nothing the tools already offer (ruling 4). */
-function PlanPill({ studio, words }: { studio: StudioScreen; words: StudioCanvasWords }) {
+function PlanPill({ studio, words }: { studio: SteadyStudio; words: StudioCanvasWords }) {
   const { plan } = studio.own;
   if (plan === null) return null;
   const { ownMoves } = studio;
@@ -86,7 +86,7 @@ function PlanPill({ studio, words }: { studio: StudioScreen; words: StudioCanvas
 }
 
 /** The foot's pill for Your picture, or `null` when none of its jobs is in hand. */
-export function picturePillOf(studio: StudioScreen, words: StudioCanvasWords) {
+export function picturePillOf(studio: SteadyStudio, words: StudioCanvasWords) {
   const { job, plan } = studio.own;
   if (job.kind === 'reading') return <ReadingPill name={job.name} studio={studio} words={words} />;
   if (job.kind === 'refused') return <RefusedPill studio={studio} words={words} />;
