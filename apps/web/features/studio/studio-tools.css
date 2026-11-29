@@ -289,11 +289,20 @@
 }
 
 /* An upright phone: a note takes the foot's whole width, as the Roofs list does, over the tools;
-   × gives them back (owner). */
+   × gives them back (owner). A note with no × (the lead is closed, someone saved first) stands
+   just above the tool row, as a note above a job does, since nothing would give the tools back:
+   a viewer still reaches View, LiDAR and 3D. */
 @media (width < 968px) {
   .hg-studio[data-upright="true"] .hg-studio-bar[data-kind="note"] {
     grid-column: 1 / -1;
     justify-self: stretch;
     max-inline-size: 100%;
+  }
+
+  .hg-studio[data-upright="true"]
+    .hg-studio-bar[data-kind="note"][data-closable="false"]:not(.hg-lidar-bar) {
+    grid-row: 2;
+    grid-column: 2;
+    align-self: end;
   }
 }

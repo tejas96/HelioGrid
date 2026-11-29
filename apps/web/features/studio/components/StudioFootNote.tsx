@@ -53,6 +53,7 @@ export function StudioFootNote({
       data-tone={tone}
       data-chips={chips !== null}
       data-above-job={aboveJob}
+      data-closable={close !== null}
     >
       <span className="hg-studio-bar-sign" aria-hidden>
         <ShellGlyph name={TONE_GLYPH[tone]} size="sm" tone="current" />
