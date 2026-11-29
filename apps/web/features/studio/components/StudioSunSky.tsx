@@ -239,8 +239,14 @@ const SHADOW_DEPTH_M = 80;
 const SHADOW_HALF_MIN_M = 12;
 const SHADOW_HALF_MAX_M = 60;
 const SHADOW_ROOM_M = 4;
-/** How far a shadow's test is pushed off the face it lies on, in metres: no wavy band on a wall. */
+/**
+ * How far a shadow's test is pushed off the face it lies on, in metres: no wavy band on a wall. At
+ * least one of the shadow map's pixels on the ground, so a coarse map (a weak phone's 512 px over
+ * 120 m) does not speckle every roof with its own shade.
+ */
 const SHADOW_NORMAL_BIAS = 0.03;
+const normalBiasOf = (halfM: number, shadowMapPx: number) =>
+  Math.max(SHADOW_NORMAL_BIAS, (2 * halfM) / shadowMapPx);
 
 /** The roofs' ground and their tallest top: where the sun's shadows fall, and how far round. */
 export function shadowRoomOf(scene: RoofScene, scale: number) {
@@ -327,7 +333,7 @@ export const StudioSunLight = memo(function StudioSunLight({
         shadow-camera-near={SUN_DISTANCE_M - SHADOW_DEPTH_M}
         shadow-camera-far={SUN_DISTANCE_M + SHADOW_DEPTH_M}
         shadow-bias={-0.0004}
-        shadow-normalBias={SHADOW_NORMAL_BIAS}
+        shadow-normalBias={normalBiasOf(half, shadowMapPx)}
       />
     </>
   );

@@ -3,6 +3,7 @@ import type { ShadeCut } from '@heliogrid/data/react/studio';
 import type { HeightGrid, SiteLineUp } from '@heliogrid/domain';
 import { memo, useEffect, useMemo } from 'react';
 import { DoubleSide, type WebGLProgramParametersWithUniforms } from 'three';
+import { RECEIVE_ONLY_DEPTH } from './shadow-receive-only';
 import { siteCatcherGeometry, siteShadeGeometry } from './site-shade-geometry';
 
 /** The shadow catcher's reach each way from the pin, and its lift over the picture. */
@@ -56,7 +57,12 @@ function Catcher({ grids, lineUp }: { grids: readonly HeightGrid[]; lineUp: Site
   );
   useEffect(() => () => geometry.dispose(), [geometry]);
   return (
-    <mesh geometry={geometry} receiveShadow frustumCulled={false}>
+    <mesh
+      geometry={geometry}
+      receiveShadow
+      customDepthMaterial={RECEIVE_ONLY_DEPTH}
+      frustumCulled={false}
+    >
       <shadowMaterial transparent opacity={SHADE_STRENGTH} onBeforeCompile={flatOnPicture} />
     </mesh>
   );
