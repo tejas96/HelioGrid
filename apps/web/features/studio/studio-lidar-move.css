@@ -11,10 +11,8 @@
   justify-self: center;
   z-index: 2;
   display: flex;
-  inline-size: min(
-    calc(100% - 2 * (var(--studio-tool) + var(--studio-gap))),
-    calc(var(--sp-24) * 5)
-  );
+  /* The foot's whole width up to its cap, as the Roofs list and a roof's sheet: no side gap. */
+  inline-size: min(100%, calc(var(--sp-24) * 5));
   max-block-size: min(100%, 40dvh);
   min-inline-size: 0;
   min-block-size: 0;

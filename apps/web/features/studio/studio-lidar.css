@@ -15,6 +15,14 @@
   pointer-events: auto;
 }
 
+/* On a phone the head's start takes the room left over (the picture's name); under LiDAR it holds
+   only ×, so both sides share the room alike and the looks stand in the screen's true centre. */
+@media (width < 968px) {
+  .hg-studio[data-lidar="true"] .hg-studio-canvas-head {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+}
+
 /* The save mark comes back under LiDAR only when saving needs the person: away, it takes no room,
    so Move stands beside the compass. */
 .hg-studio[data-lidar="true"] .hg-studio-head-end > .hg-studio-head-part[data-hidden="true"] {
@@ -98,17 +106,25 @@
   flex-direction: column;
   align-items: stretch;
   gap: var(--sp-2);
-  /* Between the tool columns, which share its row, whether or not a tool stands in them yet. */
-  inline-size: min(
-    calc(100% - 2 * (var(--studio-tool) + var(--studio-gap))),
-    calc(var(--sp-24) * 5)
-  );
+  /* The foot's whole width up to its cap, as every panel at the foot. */
+  inline-size: min(100%, calc(var(--sp-24) * 5));
   min-inline-size: 0;
   pointer-events: none;
 }
 
 .hg-lidar-foot > * {
   pointer-events: auto;
+}
+
+/* An upright phone: LiDAR's foot takes the whole width at the foot, over the tools, as every note
+   and the Roofs list do; × gives the tools back. */
+@media (width < 968px) {
+  .hg-studio[data-upright="true"] .hg-lidar-foot {
+    grid-row: -2;
+    z-index: 3;
+    justify-self: stretch;
+    inline-size: 100%;
+  }
 }
 
 /* The studio's bar takes the width of the foot or the sheet it stands over; its line the room. */

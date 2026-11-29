@@ -181,7 +181,8 @@
   /* Its own height, on the tools' centre line, never stretched to the row's. */
   align-self: center;
   z-index: 3;
-  flex-wrap: wrap;
+  /* The mark and × stay at the top of a note that grows; its words wrap in their own box. */
+  align-items: flex-start;
   max-inline-size: min(100%, calc(var(--sp-24) * 6));
   min-block-size: var(--studio-bar);
 }
@@ -213,8 +214,15 @@
   flex: 1 1 auto;
   flex-wrap: wrap;
   align-items: center;
+  /* One row as tall as the pieces, so a line alone sits on the mark's centre. */
+  min-block-size: var(--studio-piece);
   gap: var(--sp-1) var(--sp-2);
   min-inline-size: 0;
+}
+
+/* With no × after it (a reader who may only view), the words keep the mark's room from the edge. */
+.hg-studio-bar-body:last-child {
+  padding-inline-end: var(--sp-2);
 }
 
 .hg-studio-bar-line {
@@ -275,16 +283,26 @@
   }
 }
 
-/* A choice's chips: one row under the words, from the words' start, scrolling sideways. */
-.hg-studio-bar[data-chips="true"] > .hg-studio-kind-chips {
+/* A choice's chips: one row under the words, scrolling sideways. */
+.hg-studio-bar-body > .hg-studio-kind-chips {
   flex-basis: 100%;
-  padding-inline-start: calc(var(--studio-piece) + var(--sp-2));
 }
 
-/* An upright phone: a note takes the foot's whole width, over the tool row. */
+/* An upright phone: a note takes the foot's whole width, as the Roofs list does, over the tools;
+   × gives them back (owner). A note with no × (the lead is closed, someone saved first) stands
+   just above the tool row, as a note above a job does, since nothing would give the tools back:
+   a viewer still reaches View, LiDAR and 3D. */
 @media (width < 968px) {
-  .hg-studio[data-upright="true"] .hg-studio-bar[data-kind="note"]:not([data-above-job="true"]) {
+  .hg-studio[data-upright="true"] .hg-studio-bar[data-kind="note"] {
+    grid-column: 1 / -1;
     justify-self: stretch;
     max-inline-size: 100%;
+  }
+
+  .hg-studio[data-upright="true"]
+    .hg-studio-bar[data-kind="note"][data-closable="false"]:not(.hg-lidar-bar) {
+    grid-row: 2;
+    grid-column: 2;
+    align-self: end;
   }
 }

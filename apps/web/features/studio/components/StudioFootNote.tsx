@@ -53,11 +53,13 @@ export function StudioFootNote({
       data-tone={tone}
       data-chips={chips !== null}
       data-above-job={aboveJob}
+      data-closable={close !== null}
     >
       <span className="hg-studio-bar-sign" aria-hidden>
         <ShellGlyph name={TONE_GLYPH[tone]} size="sm" tone="current" />
       </span>
-      {/* The act follows the words, and wraps under them where the row has no room. */}
+      {/* The act follows the words, and wraps under them where the row has no room; a choice's
+          chips take the next row. Only this box wraps: the mark and × keep the bar's one row. */}
       <span className="hg-studio-bar-body">
         <span className="hg-studio-bar-line" role={tone === 'info' ? 'status' : 'alert'}>
           {line}
@@ -67,13 +69,13 @@ export function StudioFootNote({
             {act.label}
           </Button>
         )}
+        {chips}
       </span>
       {close === null ? null : (
         <IconButton label={close.label} variant="ghost" onClick={close.onPress}>
           <ShellGlyph name="close" size="sm" />
         </IconButton>
       )}
-      {chips}
     </div>
   );
 }

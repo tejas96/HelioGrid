@@ -1,14 +1,7 @@
 'use client';
 import type { SteadyStudio } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import {
-  Button,
-  IconButton,
-  LoadingBars,
-  SegmentedControl,
-  ShellGlyph,
-  useFormat,
-} from '@heliogrid/ui';
+import { IconButton, LoadingBars, SegmentedControl, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { memo, type Ref, type RefObject, useRef } from 'react';
 import type { footHolderOf, footRefsOf } from './canvas-foot';
 import { StudioFootNote } from './StudioFootNote';
@@ -180,36 +173,38 @@ export function StudioLidarFoot({
       </div>
     );
   }
+  // The scan that did not open, and the one offline, are notes as every other at the foot: one
+  // line, its tone, Try again after the words; no ×, since LiDAR shows nothing until it opens.
   if (lidar.scan === 'failed') {
     return (
       <div ref={footRef} className="hg-lidar-foot">
-        <div className="hg-studio-glass hg-studio-view-panel hg-lidar-wait" role="alert">
-          <strong>{words.lidarFailed}</strong>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => {
+        <StudioFootNote
+          className="hg-lidar-bar"
+          tone="error"
+          line={words.lidarFailed}
+          act={{
+            label: words.tryAgain,
+            onPress: () => {
               lidar.moves.retryScan();
-              // Try again leaves with its card: the focus goes to the waiting card in its place.
+              // Try again leaves with its note: the focus goes to the waiting card in its place.
               requestAnimationFrame(() => waiting.current?.focus());
-            }}
-          >
-            {words.tryAgain}
-          </Button>
-        </div>
+            },
+          }}
+          close={null}
+        />
       </div>
     );
   }
   if (lidar.scan === 'unreached') {
     return (
       <div ref={footRef} className="hg-lidar-foot">
-        <div className="hg-studio-glass hg-studio-view-panel hg-lidar-wait" role="alert">
-          <strong>{words.lidarOfflineTitle}</strong>
-          <p>{words.lidarOfflineLine}</p>
-          <Button variant="secondary" size="sm" onClick={studio.site.retry}>
-            {words.tryAgain}
-          </Button>
-        </div>
+        <StudioFootNote
+          className="hg-lidar-bar"
+          tone="warning"
+          line={words.lidarOfflineLine}
+          act={{ label: words.tryAgain, onPress: studio.site.retry }}
+          close={null}
+        />
       </div>
     );
   }
