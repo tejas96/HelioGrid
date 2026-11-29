@@ -291,7 +291,7 @@
 /* An upright phone: a note takes the foot's whole width, as the Roofs list does, over the tools;
    × gives them back (owner). */
 @media (width < 968px) {
-  .hg-studio[data-upright="true"] .hg-studio-bar[data-kind="note"]:not([data-above-job="true"]) {
+  .hg-studio[data-upright="true"] .hg-studio-bar[data-kind="note"] {
     grid-column: 1 / -1;
     justify-self: stretch;
     max-inline-size: 100%;
