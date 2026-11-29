@@ -69,9 +69,11 @@ export function StudioLidarPins({
 }
 
 /** The pins' anchors: each pinned roof's spot at its top. */
-export function pinAnchorsOf(studio: StudioScreen): PinAnchor[] {
-  const levels = studio.scene.levels;
-  return studio.lidar.pins.flatMap((pin) => {
+export function pinAnchorsOf(
+  pins: StudioScreen['lidar']['pins'],
+  levels: StudioScreen['scene']['levels'],
+): PinAnchor[] {
+  return pins.flatMap((pin) => {
     const topM = levels[pin.index]?.topM;
     return topM === undefined ? [] : [{ index: pin.index, ...pin.spot, topM }];
   });

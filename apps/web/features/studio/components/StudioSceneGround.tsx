@@ -2,6 +2,7 @@
 import type { StudioPicture } from '@heliogrid/data/react';
 import type { ThemePalette } from '@heliogrid/theme';
 import { Grid } from '@react-three/drei';
+import { memo } from 'react';
 import { groundSide } from './camera-limits';
 import type { RoofTopPicture } from './photo-reader';
 import { StudioOwnGround } from './StudioOwnGround';
@@ -16,7 +17,7 @@ const GRID_LIFT_M = 0.02;
  * ground. LiDAR's scan takes its place (`T-M05-002g`): it hides, still loaded, so the roofs keep
  * the picture their tops wear.
  */
-export function StudioGround({
+export const StudioGround = memo(function StudioGround({
   picture,
   pictureScale,
   palette,
@@ -70,4 +71,4 @@ export function StudioGround({
       ) : null}
     </group>
   );
-}
+});

@@ -191,10 +191,8 @@ One change renders only the parts that show it, and no part ever shows or acts o
   Undo, a delete or a job change drops it everywhere.
 - **The view model hands each part its own slice**, the same object while nothing in it changed;
   a part never takes the whole screen's model.
-- **No ref is written while rendering** (Biome plugin `render-ref-write`): a render React repeats or
-  throws away would leave a value the screen never showed. A ref a listener or an effect reads is
-  written in `useInsertionEffect`, which runs before every layout effect; one a handler reads may
-  be written where the change is made. `useEffectEvent` is refused by the same plugin.
+- **No ref is written while rendering** — Biome plugin `render-ref-write`, whose header says where
+  the write goes instead.
 
 ## Done means
 

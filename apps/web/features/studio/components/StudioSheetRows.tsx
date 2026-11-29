@@ -1,4 +1,5 @@
 'use client';
+import type { StudioScreen } from '@heliogrid/data/react';
 import type { RoofSheetRows, RoofSheetView } from '@heliogrid/domain';
 import { Button, Pressable, SegmentedControl, Switch, useFormat } from '@heliogrid/ui';
 import { useLayoutEffect, useRef, useState } from 'react';
@@ -206,10 +207,13 @@ export function StudioSheetRows({
   facts,
   rows,
   sheet,
+  heightEntry,
 }: {
   facts: SheetFacts;
   rows: RoofSheetRows;
   sheet: RoofSheetView;
+  /** The height as typed in its box, which moves with the height in hand. */
+  heightEntry: StudioScreen['heightEntry'];
 }) {
   const { studio, words } = facts;
   const { moves } = studio;
@@ -254,7 +258,9 @@ export function StudioSheetRows({
       )}
       <StudioFacesRow facts={facts} rows={rows} />
       {/* A hole has no height of its own: it is open down to the floor below. */}
-      {sheet.hasHeight ? <HeightRow facts={facts} rows={rows} sheet={sheet} /> : null}
+      {sheet.hasHeight ? (
+        <HeightRow facts={facts} rows={rows} sheet={sheet} entry={heightEntry} />
+      ) : null}
       <SlopeRows facts={facts} rows={rows} />
       {rows.extras.map((shown) => (
         <NumberRow key={shown.key} facts={facts} shown={shown} label={words.rowNumber(shown.key)} />

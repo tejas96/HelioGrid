@@ -160,11 +160,12 @@ export interface StudioSceneProps {
 
 /** The camera's room: the sky picture's sharp ground, or the scan's while LiDAR hides the picture. */
 function cameraRoomOf(
-  lidar: LidarLayerShown,
+  lidarOn: boolean,
+  scanGround: ClearGround | null,
   picture: Parameters<typeof clearGroundOf>[0],
   pictureScale: number,
 ): ClearGround | null {
-  if (lidar.on && lidar.ground !== null) return lidar.ground;
+  if (lidarOn && scanGround !== null) return scanGround;
   return scaledBox(clearGroundOf(picture), pictureScale);
 }
 
@@ -222,7 +223,12 @@ export function StudioScene({
     [palette, lidar.on, waiting, view],
   );
   const sunPath = useSunPath(fit, sunSky);
-  const clear = cameraRoomOf(lidar, picture, pictureScale);
+  // The same room while the picture, its stretch and the scan's ground stay.
+  const { on: lidarOn, ground: scanGround } = lidar;
+  const clear = useMemo(
+    () => cameraRoomOf(lidarOn, scanGround, picture, pictureScale),
+    [lidarOn, scanGround, picture, pictureScale],
+  );
   const shadowRoom = useMemo(
     () => shadowRoomOf(roofScene, pictureScale),
     [roofScene, pictureScale],

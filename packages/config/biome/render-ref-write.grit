@@ -2,7 +2,8 @@
 // throw a render away (concurrent rendering), and a ref written there keeps a value the screen
 // never showed, which a move then reads as the present: stale state. Write the ref where the
 // change is made (the setter, the move) or in an effect — `useInsertionEffect` for a value a
-// listener or a later effect reads, as it runs before every layout effect. A write
+// listener or a later effect reads, as it runs before every layout effect. A component is a named
+// function, declared or passed to `memo`/`forwardRef` (`memo(function Part() {…})`). A write
 // inside a function the body declares (a move, a handler, an effect) is not a render and passes,
 // and so does React's one allowed render write: filling an empty ref once, under `ref.current ===
 // null` (or `== null`, `=== undefined`).
@@ -10,10 +11,15 @@
 // on the running page while the 19.2.3 types pass the build.
 or {
   JsAssignmentExpression() as $write where {
-    $write <: r"(?s)^[\w$.\[\]]+\.current\s*=[^=].*",
-    $write <: within JsFunctionDeclaration(id=$name) where { $name <: r"^(?:use[A-Z]|[A-Z])\w*$" } ,
+    $write <: r"(?s)^[\w$.\[\]]*\.current\b[\w$.\[\]]*\s*=[^=].*",
+    $write <: or {
+      within JsFunctionDeclaration(id=$name) where { $name <: r"^(?:use[A-Z]|[A-Z])\w*$" } ,
+      within JsFunctionExpression(id=$named) where { $named <: r"^(?:use[A-Z]|[A-Z])\w*$" }
+    },
     $write <: not within JsArrowFunctionExpression() ,
-    $write <: not within JsFunctionExpression() ,
+    $write <: not within JsFunctionExpression(id=$inner) where {
+      $inner <: not r"^(?:use[A-Z]|[A-Z])\w*$"
+    } ,
     $write <: not within JsMethodObjectMember() ,
     $write <: not within JsGetterObjectMember() ,
     $write <: not within JsSetterObjectMember() ,
@@ -23,7 +29,7 @@ or {
     $write <: not within JsIfStatement(test=$empty) where {
       $empty <: r"(?s)^[\w$.\[\]]+\.current\s*===?\s*(?:null|undefined)$"
     } ,
-    register_diagnostic(span=$write, message="A ref written while rendering — a thrown-away or repeated render leaves a value the screen never showed. Write it where the change is made, or in useLayoutEffect.")
+    register_diagnostic(span=$write, message="A ref written while rendering — a thrown-away or repeated render leaves a value the screen never showed. Write it where the change is made, or in useInsertionEffect.")
   },
   JsImportNamedClause() as $import where {
     $import <: r"(?s).*\buseEffectEvent\b.*",

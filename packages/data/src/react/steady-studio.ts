@@ -13,7 +13,6 @@ export const STUDIO_HELD_FIELDS = [
   'roofSheet',
   'heightEntry',
   'heightHeld',
-  'numberTyped',
   'scene',
   'topMarks',
   'roofList',

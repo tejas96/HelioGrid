@@ -1,9 +1,13 @@
 import type { StudioScreen } from '@heliogrid/data/react';
 import type { ThemePalette } from '@heliogrid/theme';
-import { useCallback, useMemo, useRef } from 'react';
+import { type RefObject, useCallback, useMemo, useRef } from 'react';
 import type { ClearGround } from '../components/StudioCameraRig';
-import type { LidarScanShown } from '../components/StudioLidarScan';
+import { pinAnchorsOf } from '../components/StudioLidarPins';
+import type { LidarLayerShown, LidarScanShown } from '../components/StudioLidarScan';
 import type { SunlightPatch } from '../components/StudioSunlight';
+
+/** No picked roof and no pin: one empty list, so a height that slides leaves LiDAR's layer be. */
+const NONE: readonly never[] = [];
 
 const SUN_KEY = ['scene-sun-1', 'scene-sun-2', 'scene-sun-3', 'scene-sun-4'] as const;
 
@@ -12,27 +16,40 @@ const SUN_KEY = ['scene-sun-1', 'scene-sun-2', 'scene-sun-3', 'scene-sun-4'] as 
  * is built, or while LiDAR is off — the roofs' sunlight while Sunlight shows, and the view's turn
  * as the scene last told it, which Move's arrows read so they move the way they point on the screen.
  */
-export function useCanvasLidar(studio: StudioScreen, palette: ThemePalette) {
+export function useCanvasLidar(
+  studio: StudioScreen,
+  palette: ThemePalette,
+  /** The page's holder of LiDAR's pins, which the scene places each frame. */
+  pinsHolder: RefObject<HTMLDivElement | null>,
+) {
   const { lidar, site } = studio;
   const { view, mesh } = lidar;
   const roofs = studio.shown?.roofs;
   const levels = studio.scene.levels;
   const cut = useMemo(() => (roofs ?? []).map((roof) => roof.corners), [roofs]);
-  const scan: LidarScanShown | null =
-    !view.on || studio.view === 'top' || mesh === null
-      ? null
-      : {
-          mesh,
-          photo: lidar.photo?.[0] ?? null,
-          look: view.look,
-          sunlight: view.sunlight,
-          seeThrough: view.seeThrough,
-          lineUp: lidar.lineUp,
-          cut,
-          // Lining the map up brings the whole scan back, to set against the roofs.
-          cutOn: view.move?.tab !== 'map',
-          key: site.key ?? { lowM: 0, highM: 1 },
-        };
+  const shown = view.on && studio.view !== 'top';
+  const { photo, lineUp } = lidar;
+  const { look, sunlight: sunlightOn, seeThrough } = view;
+  const cutOn = view.move?.tab !== 'map';
+  const key = site.key;
+  const scan = useMemo(
+    (): LidarScanShown | null =>
+      !shown || mesh === null
+        ? null
+        : {
+            mesh,
+            photo: photo?.[0] ?? null,
+            look,
+            sunlight: sunlightOn,
+            seeThrough,
+            lineUp,
+            cut,
+            // Lining the map up brings the whole scan back, to set against the roofs.
+            cutOn,
+            key: key ?? { lowM: 0, highM: 1 },
+          },
+    [shown, mesh, photo, look, sunlightOn, seeThrough, lineUp, cut, cutOn, key],
+  );
   const colours = useMemo(() => SUN_KEY.map((name) => palette[name]), [palette]);
   const { sunlight } = site;
   const patches = useMemo(
@@ -50,26 +67,46 @@ export function useCanvasLidar(studio: StudioScreen, palette: ThemePalette) {
   const ground = useScanGround(mesh, lidar.lineUp);
   const turn = useRef(0);
   const turnOf = useCallback(() => turn.current, []);
-  return {
-    /** What the scene draws of LiDAR, but for its pins. */
-    layer: {
-      on: view.on && studio.view !== 'top',
-      picked: lidar.picked.flatMap((index) => {
-        const corners = roofs?.[index]?.corners;
-        const topM = levels[index]?.topM;
-        return corners === undefined || topM === undefined ? [] : [{ corners, topM }];
-      }),
+  const noteTurn = useCallback((now: number) => {
+    turn.current = now;
+  }, []);
+  const picked = useMemo(
+    () =>
+      lidar.picked.length === 0
+        ? NONE
+        : lidar.picked.flatMap((index) => {
+            const corners = roofs?.[index]?.corners;
+            const topM = levels[index]?.topM;
+            return corners === undefined || topM === undefined ? [] : [{ corners, topM }];
+          }),
+    [lidar.picked, roofs, levels],
+  );
+  const lit = view.on && view.sunlight && sunlight !== null;
+  const shade = useMemo(
+    () => (lit ? { patches, colours, opacity: 1 } : null),
+    [lit, patches, colours],
+  );
+  const anchors = useMemo(
+    () => (lidar.pins.length === 0 ? NONE : pinAnchorsOf(lidar.pins, levels)),
+    [lidar.pins, levels],
+  );
+  // What the scene draws of LiDAR: the same object while nothing in it changes.
+  const layer = useMemo(
+    (): LidarLayerShown => ({
+      on: shown,
+      picked,
       scan,
-      sunlight:
-        view.on && view.sunlight && sunlight !== null ? { patches, colours, opacity: 1 } : null,
+      sunlight: shade,
       ground,
-    },
+      pins: { holder: pinsHolder, anchors },
+    }),
+    [shown, picked, scan, shade, ground, pinsHolder, anchors],
+  );
+  return {
+    layer,
     turnOf,
-    /** Hands each turn on to `then` once it is noted. */
-    told: (then: (turn: number) => void) => (now: number) => {
-      turn.current = now;
-      then(now);
-    },
+    /** Notes the view's turn as the scene tells it, for Move's arrows. */
+    noteTurn,
   };
 }
 

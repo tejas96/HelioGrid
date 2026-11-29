@@ -3,7 +3,7 @@ import type { StudioScreen } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { ShellGlyph, useDesktopShell, usePalette, useReducedMotion } from '@heliogrid/ui';
 import dynamic from 'next/dynamic';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCanvasLidar } from '../hooks/use-canvas-lidar';
 import { useChromeRoom } from '../hooks/use-chrome-room';
 import { useDrawPress } from '../hooks/use-draw-press';
@@ -13,6 +13,7 @@ import { useKeyboardRoom } from '../hooks/use-keyboard-room';
 import { useLidarPress, withLidarPress } from '../hooks/use-lidar-press';
 import { useMapKeys } from '../hooks/use-map-keys';
 import { useNewestFrame, useSheetFraming } from '../hooks/use-newest-frame';
+import { useSceneTold } from '../hooks/use-scene-told';
 import { useStudioHaptics } from '../hooks/use-studio-haptics';
 import { useSceneFit, useStudioSlices } from '../hooks/use-studio-slices';
 import { useSunSky } from '../hooks/use-sun-sky';
@@ -24,7 +25,7 @@ import { StudioCanvasHead } from './StudioCanvasHead';
 import type { StudioCompassHandle } from './StudioCompass';
 import { StudioFilePick } from './StudioFilePick';
 import { lidarShown, StudioLidarParts } from './StudioLidar';
-import { pinAnchorsOf, StudioLidarPins } from './StudioLidarPins';
+import { StudioLidarPins } from './StudioLidarPins';
 import { StudioLoupe } from './StudioLoupe';
 import { StudioMaterialPicker } from './StudioMaterialPicker';
 import { StudioRoofMarks } from './StudioRoofMarks';
@@ -70,8 +71,8 @@ export function StudioCanvas({
   const palette = usePalette();
   const drive = useRef<StudioDrive | null>(null);
   const lidarPress = useLidarPress(studio, drive);
-  const lidar = useCanvasLidar(studio, palette);
   const pins = useRef<HTMLDivElement>(null);
+  const lidar = useCanvasLidar(studio, palette, pins);
   const still = useReducedMotion();
   const desktop = useDesktopShell();
   const footHolder = footHolderOf(studio);
@@ -84,6 +85,7 @@ export function StudioCanvas({
   const compass = useRef<StudioCompassHandle>(null);
   const roofMarks = useRef<RoofMarksHandle>(null);
   const scene = useRef<HTMLDivElement>(null);
+  const { onTurn, noScene, toMap } = useSceneTold(lidar.noteTurn, compass, words.noScene, scene);
   const [crowded, setCrowded] = useState(false);
   const rise = useRef(0);
   const onKeyDown = useMapKeys(drive);
@@ -98,7 +100,6 @@ export function StudioCanvas({
     phoneFoot,
     drive,
   );
-  const toMap = useCallback(() => scene.current?.focus(), []);
   const sunSky = useSunSky(studio, phoneFoot);
 
   // A tap on the map: in the top view it is the plan's, or it shows a length that gave way; in 3D
@@ -181,9 +182,9 @@ export function StudioCanvas({
             still={still}
             heldView={studio.heldView}
             pinLabel={pin}
-            fallback={<p className="hg-studio-no-scene">{words.noScene}</p>}
+            fallback={noScene}
             drive={drive}
-            onTurn={lidar.told((turn) => compass.current?.turn(turn))}
+            onTurn={onTurn}
             roofScene={studio.scene}
             roofMotion={studio.motion}
             pictureScale={studio.shown?.pictureScale ?? null}
@@ -193,7 +194,7 @@ export function StudioCanvas({
             rise={rise}
             roofMarks={roofMarks}
             screen={studio.screenProjector}
-            lidar={{ ...lidar.layer, pins: { holder: pins, anchors: pinAnchorsOf(studio) } }}
+            lidar={lidar.layer}
             sunSky={sunSky}
             plan={studio.own.plan}
             planGlows={
@@ -282,7 +283,7 @@ export function StudioCanvas({
             covered={footHolder === 'picker'}
             sheet={studio.roofSheet}
             studio={studio}
-            units={studio.units}
+            steady={steady}
             words={words}
             map={scene}
             phone={desktop === false}

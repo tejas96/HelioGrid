@@ -1,7 +1,7 @@
 'use client';
 import type { PlanShown } from '@heliogrid/data/react';
 import { Line } from '@react-three/drei';
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 
 /**
  * The plan over the ground (`T-M05-002d`, board 4.1–4.8): its lines, sharp at every zoom — the same
@@ -41,7 +41,7 @@ function segmentsOf(lines: PlanShown['lines']['lines']): [number, number, number
   return at;
 }
 
-export function StudioPlanLines({
+export const StudioPlanLines = memo(function StudioPlanLines({
   plan,
   ink,
   halo,
@@ -114,4 +114,4 @@ export function StudioPlanLines({
       ) : null}
     </group>
   );
-}
+});

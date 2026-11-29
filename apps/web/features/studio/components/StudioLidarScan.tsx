@@ -5,7 +5,7 @@ import type { GroundPoint, LidarLook, SiteLineUp } from '@heliogrid/domain';
 import type { ThemePalette } from '@heliogrid/theme';
 import { Line } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
-import { useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import {
   BufferAttribute,
   BufferGeometry,
@@ -214,7 +214,7 @@ export interface LidarLayerShown {
 const PICKED_LIFT_M = 0.08;
 const PICKED_LINE_PX = 4;
 
-export function StudioLidarLayer({
+export const StudioLidarLayer = memo(function StudioLidarLayer({
   on,
   scan,
   sunlight,
@@ -241,4 +241,4 @@ export function StudioLidarLayer({
       ))}
     </>
   );
-}
+});

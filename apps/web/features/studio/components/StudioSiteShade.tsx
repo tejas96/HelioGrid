@@ -1,7 +1,7 @@
 'use client';
 import type { ShadeCut } from '@heliogrid/data/react/studio';
 import type { HeightGrid, SiteLineUp } from '@heliogrid/domain';
-import { useEffect, useMemo } from 'react';
+import { memo, useEffect, useMemo } from 'react';
 import { DoubleSide, type WebGLProgramParametersWithUniforms } from 'three';
 import { siteCatcherGeometry, siteShadeGeometry } from './site-shade-geometry';
 
@@ -66,7 +66,7 @@ function Catcher({ grids, lineUp }: { grids: readonly HeightGrid[]; lineUp: Site
  * The whole site's shadows while the sun is shown (`T-M05-002`, part g, board G9): the height
  * map's casters, and the catcher that draws their shade and the model's on the picture.
  */
-export function StudioSiteShade({
+export const StudioSiteShade = memo(function StudioSiteShade({
   grids,
   cuts,
   lineUp,
@@ -86,4 +86,4 @@ export function StudioSiteShade({
       <Catcher grids={grids} lineUp={lineUp} />
     </>
   );
-}
+});

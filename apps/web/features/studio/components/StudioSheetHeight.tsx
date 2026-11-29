@@ -1,4 +1,5 @@
 'use client';
+import type { StudioScreen } from '@heliogrid/data/react';
 import type { RoofSheetRows, RoofSheetView } from '@heliogrid/domain';
 import { sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
@@ -14,10 +15,13 @@ export function HeightRow({
   facts,
   rows,
   sheet,
+  entry,
 }: {
   facts: SheetFacts;
   rows: RoofSheetRows;
   sheet: RoofSheetView;
+  /** The height as typed in its box. */
+  entry: StudioScreen['heightEntry'];
 }) {
   const { studio, units, words } = facts;
   const t = useTranslate();
@@ -56,9 +60,9 @@ export function HeightRow({
       openValue={head}
     >
       <fieldset className="hg-sheet-number" aria-label={label} onKeyDown={onKeyDown}>
-        {typing && studio.heightEntry !== null ? (
+        {typing && entry !== null ? (
           <StudioEntryBoxes
-            entry={studio.heightEntry}
+            entry={entry}
             units={units}
             label={label}
             focusRequest={studio.numberStarted?.key === 'height' ? sheet.roof + 1 : 0}

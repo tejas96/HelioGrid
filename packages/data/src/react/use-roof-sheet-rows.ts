@@ -10,6 +10,7 @@ import {
   type NumberAt,
   type RoofFacts,
   type RoofNumber,
+  type RoofNumberShown,
   type RoofStepEvent,
   roofNumberTyped,
   type StudioDocument,
@@ -36,7 +37,7 @@ import {
   slopeForRise,
   wallPullOf,
 } from '@heliogrid/domain/studio-kernel';
-import { type RefObject, useCallback, useRef, useState } from 'react';
+import { type RefObject, useCallback, useMemo, useRef, useState } from 'react';
 import type {
   RoofSheetRowMoves,
   RoofSheetRowsState,
@@ -167,7 +168,16 @@ export function useRoofSheetRows({
 
   // A sheet closed leaves no number turned to typing: opened again, no box takes the focus.
   if (roof === null && started !== null) setStarted(null);
-
+  // The same reader and the same start while the units and the start stay.
+  const numberTyped = useCallback(
+    (shown: RoofNumberShown) => roofNumberTyped(shown, units),
+    [units],
+  );
+  const startedHere = started?.shows.roof === roof && started.shows.part === part ? started : null;
+  const numberStarted = useMemo(
+    () => (startedHere === null ? null : { key: startedHere.key, digit: startedHere.digit }),
+    [startedHere],
+  );
   return {
     pull,
     showOn: (at, next, row = null) => {
@@ -179,11 +189,8 @@ export function useRoofSheetRows({
       sheetPart: part,
       rowOpen,
       numberInHand: inHand,
-      numberTyped: (shown) => roofNumberTyped(shown, units),
-      numberStarted:
-        started?.shows.roof === roof && started.shows.part === part
-          ? { key: started.key, digit: started.digit }
-          : null,
+      numberTyped,
+      numberStarted,
     },
     moves: {
       openRow: (key) => {
