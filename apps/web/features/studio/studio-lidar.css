@@ -106,11 +106,8 @@
   flex-direction: column;
   align-items: stretch;
   gap: var(--sp-2);
-  /* Between the tool columns, which share its row, whether or not a tool stands in them yet. */
-  inline-size: min(
-    calc(100% - 2 * (var(--studio-tool) + var(--studio-gap))),
-    calc(var(--sp-24) * 5)
-  );
+  /* The foot's whole width up to its cap, as every panel at the foot. */
+  inline-size: min(100%, calc(var(--sp-24) * 5));
   min-inline-size: 0;
   pointer-events: none;
 }
