@@ -76,11 +76,10 @@ export function cameraRoomOf(
   lidarOn: boolean,
   scanGround: ClearGround | null,
   picture: Parameters<typeof clearGroundOf>[0],
-  aroundLaid: boolean,
   pictureScale: number,
 ): ClearGround | null {
   if (lidarOn && scanGround !== null) return scanGround;
-  return scaledBox(clearGroundOf(picture, aroundLaid), pictureScale);
+  return scaledBox(clearGroundOf(picture), pictureScale);
 }
 
 /**

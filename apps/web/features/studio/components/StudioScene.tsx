@@ -191,10 +191,9 @@ export function StudioScene({
   // The same room while the picture, its stretch and the scan's ground stay.
   const { on: lidarOn, ground: scanGround } = lidar;
   const sharpness = useMemo(() => sharpnessOf(picture, pictureScale), [picture, pictureScale]);
-  const aroundLaid = around !== null;
   const clear = useMemo(
-    () => cameraRoomOf(lidarOn, scanGround, picture, aroundLaid, pictureScale),
-    [lidarOn, scanGround, picture, aroundLaid, pictureScale],
+    () => cameraRoomOf(lidarOn, scanGround, picture, pictureScale),
+    [lidarOn, scanGround, picture, pictureScale],
   );
   const shadowRoom = useMemo(
     () => shadowRoomOf(roofScene, pictureScale),
