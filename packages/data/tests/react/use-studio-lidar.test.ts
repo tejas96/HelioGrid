@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import { onlineManager } from '@tanstack/react-query';
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { readSiteInPlace, type SiteReaders } from '../../src/react/site-readers';
@@ -119,6 +120,25 @@ describe('LiDAR in the 3D view', () => {
     broken = false;
     act(() => view.result.current.lidar.moves.retryScan());
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
+  });
+
+  it('a scan that breaks while the device is offline says offline, and asks again once it is back', async () => {
+    let broken = true;
+    const offline: SiteReaders = {
+      ...readSiteInPlace,
+      scan: async (layers) => (broken ? null : readSiteInPlace.scan(layers)),
+    };
+    const view = await opened(true, scanned(), offline);
+    act(() => onlineManager.setOnline(false));
+    try {
+      act(() => view.result.current.lidar.moves.toggle());
+      await waitFor(() => expect(view.result.current.lidar.scan).toBe('unreached'));
+      broken = false;
+      act(() => onlineManager.setOnline(true));
+      await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
+    } finally {
+      onlineManager.setOnline(true);
+    }
   });
 
   it('on the straight-down picture the top view says roofs sit off; Fix in LiDAR opens Move on them', async () => {

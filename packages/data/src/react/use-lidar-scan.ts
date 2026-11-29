@@ -9,6 +9,7 @@ import { useRepositories } from './context';
 import type { LidarMesh, LidarScan } from './lidar-view';
 import type { HeightLayer } from './site-layer';
 import { type SiteFitReader, SiteReaderContext, type SiteScanReader } from './site-readers';
+import { useConnection } from './use-connection';
 import { useTenantId } from './use-tenant-id';
 
 /**
@@ -23,6 +24,16 @@ export function scanOf(read: Read<SiteDataWire>): LidarScan {
   if (read.kind !== 'ready') return 'unreached';
   const data = read.value;
   return data.source === 'google_solar' && data.areas.length > 0 ? 'in' : 'none';
+}
+
+/**
+ * Where LiDAR stands as shown: the scan is in once its mesh is built, and until then its looks and
+ * Move wait; maths that broke offline is said as offline.
+ */
+function shownScanOf(scan: LidarScan, failed: boolean, online: boolean, built: boolean): LidarScan {
+  if (scan !== 'in') return scan;
+  if (failed) return online ? 'failed' : 'unreached';
+  return built ? 'in' : 'coming';
 }
 
 /** The scan's mesh, built once for the grids while LiDAR is on and kept for the opening. */
@@ -86,6 +97,12 @@ export function useLidarScan(input: {
   const scan = scanOf(read);
   const [failed, setFailed] = useState(false);
   const fail = useCallback(() => setFailed(true), []);
+  // Offline, the scan's maths cannot start: that is said as offline, and the connection coming
+  // back asks again on its own.
+  const { online } = useConnection();
+  useEffect(() => {
+    if (online) setFailed(false);
+  }, [online]);
   const live = on && scan === 'in';
   const fitting = (on || input.fitsWanted) && scan === 'in';
   // The straight-down photo: the sky picture route's, the same read the picture panel shows.
@@ -142,9 +159,7 @@ export function useLidarScan(input: {
   const mesh = useScanMesh(live, input.layers, readers.scan, failed, fail);
   // A move made since they were worked out leaves them stale: Match waits for the new ones.
   const fits = answered !== null && answered.ask === ask ? answered.fits : null;
-  // The scan is in once its mesh is built: until then its looks and Move wait.
-  const shown: LidarScan =
-    scan !== 'in' ? scan : failed ? 'failed' : mesh === null ? 'coming' : 'in';
+  const shown = shownScanOf(scan, failed, online, mesh !== null);
   return {
     scan: shown,
     photo,
