@@ -30,6 +30,7 @@ export class MemorySkyPictureSource implements SkyPictureSource {
       around: [
         { bytes: PIXEL, mediaType: 'image/png', west: -200, south: -200, east: 200, north: 200 },
       ],
+      aroundMetresPerPixel: 400,
     };
   }
 }
