@@ -176,6 +176,9 @@ export class StudioDocumentService {
         takenOn: picture.takenOn,
         pieces: picture.pieces.map(wirePiece),
         around: picture.around.map(wirePiece),
+        ...(picture.aroundMetresPerPixel === null
+          ? {}
+          : { aroundMetresPerPixel: picture.aroundMetresPerPixel }),
       };
     } catch (error) {
       // The message alone: a request to the provider can carry its key, which is never logged.

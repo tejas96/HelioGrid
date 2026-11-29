@@ -4,10 +4,12 @@ import type { SkyPictureSource, SourcePicture } from './sky-picture-source';
 
 const STATIC_MAPS = 'https://maps.googleapis.com/maps/api/staticmap';
 /**
- * The sharpest zoom asked for. Google's satellite detail in India ends at 19: zoom 20 is zoom 19
- * enlarged (measured in 6 cities), so 19 gives the same roof over twice the ground.
+ * The sharp centre's zoom. At 1,280 px a side it covers about 91 m, with 3–6× the fine detail of
+ * zoom 19 enlarged (measured in Sangli, Pune, Delhi and Bengaluru): the same picture Reslink shows.
  */
-const ZOOM_SHARPEST = 19;
+const ZOOM_SHARP = 20;
+/** The surround's zoom: today's picture, twice the ground round the sharp centre. */
+const ZOOM_SURROUND = 19;
 /** The coarsest zoom tried where Google holds no sharper picture: still a street's houses. */
 const ZOOM_COARSEST = 17;
 /** Google's largest picture without a premium plan: 640 a side, doubled by `scale`. */
@@ -45,13 +47,18 @@ function signatureOf(pathAndQuery: string, secret: string): string {
     .replaceAll('/', '_');
 }
 
+/** One zoom's answer: its bytes where Google holds a picture there, `null` where it holds none. */
+type ZoomAnswer = Buffer | null;
+
 /**
- * Google's satellite picture as ONE Static Maps picture round the pin, on the api's server key:
- * 1,280 px a side in JPEG — Google keeps this imagery as JPEG, so its PNG holds no more detail, only
- * fewer colours at eight times the bytes (measured in 7 Indian places). Static Maps takes the key
- * in the address only, so no address is ever put in an error or a log. With a signing secret every
- * ask is signed, which Google requires for its higher daily quota. The picture is fetched for the
- * one opening that asked and handed on, never kept.
+ * Google's satellite picture as two Static Maps pictures round the pin, on the api's server key,
+ * asked side by side: zoom 20 the sharp centre, zoom 19 the surround — each 1,280 px a side in
+ * JPEG; Google keeps this imagery as JPEG, so its PNG holds no more detail, only fewer colours at
+ * eight times the bytes (measured in 7 Indian places). Where one is missing the other shows alone;
+ * where neither is, coarser zooms are tried in turn. Static Maps takes the key in the address
+ * only, so no address is ever put in an error or a log. With a signing secret every ask is
+ * signed, which Google requires for its higher daily quota. The pictures are fetched for the one
+ * opening that asked and handed on, never kept.
  */
 export class GoogleSkyPictureSource implements SkyPictureSource {
   readonly setUp = true;
@@ -77,50 +84,90 @@ export class GoogleSkyPictureSource implements SkyPictureSource {
     return `${address}&signature=${signatureOf(signed, this.signingSecret)}`;
   }
 
+  /** One zoom's picture; rejects when Google does not answer, without the key in its message. */
+  private async answerAt(pin: Coordinate, zoom: number): Promise<ZoomAnswer> {
+    // biome-ignore lint/style/noRestrictedGlobals: the ban is on calling OUR wire, which is packages/data's; this is an outbound call to the map service and no typed client exists for it
+    const answer = await fetch(this.addressOf(pin, zoom), {
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!answer.ok) throw new Error(`Static Maps answered ${answer.status}`);
+    const bytes = Buffer.from(await answer.arrayBuffer());
+    return bytes.length < NO_IMAGERY_BYTES ? null : bytes;
+  }
+
   async pictureAt(pin: Coordinate): Promise<SourcePicture | null> {
-    for (let zoom = ZOOM_SHARPEST; zoom >= ZOOM_COARSEST; zoom -= 1) {
-      // biome-ignore lint/style/noRestrictedGlobals: the ban is on calling OUR wire, which is packages/data's; this is an outbound call to the map service and no typed client exists for it
-      const answer = await fetch(this.addressOf(pin, zoom), {
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      });
-      if (!answer.ok) throw new Error(`Static Maps answered ${answer.status}`);
-      const bytes = Buffer.from(await answer.arrayBuffer());
-      if (bytes.length < NO_IMAGERY_BYTES) continue;
-      const world = WORLD_PX_AT_ZOOM_0 * 2 ** zoom;
-      const half = SIDE / 2;
-      const x = worldX(pin.longitude, world);
-      const y = worldY(pin.latitude, world);
-      const northWest = groundOf(pin, {
-        latitude: latitudeAt(y - half, world),
-        longitude: longitudeAt(x - half, world),
-      });
-      const southEast = groundOf(pin, {
-        latitude: latitudeAt(y + half, world),
-        longitude: longitudeAt(x + half, world),
-      });
-      return {
-        source: 'google',
-        // Static Maps burns its logo and imagery owners into the picture's foot, which the studio
-        // cuts off as it lays the picture (domain's `creditStripOf`): the chip carries the credit.
-        credit: 'Imagery © Google',
-        metresPerPixel:
-          (EQUATOR_METRES_PER_PIXEL_AT_ZOOM_0 * Math.cos(pin.latitude * RADIANS)) /
-          2 ** zoom /
-          SCALE,
-        takenOn: null,
-        pieces: [
-          {
-            bytes,
-            mediaType: 'image/jpeg',
-            west: northWest.east,
-            north: northWest.north,
-            east: southEast.east,
-            south: southEast.north,
-          },
-        ],
-        around: [],
-      };
+    const [sharp, surround] = await Promise.allSettled([
+      this.answerAt(pin, ZOOM_SHARP),
+      this.answerAt(pin, ZOOM_SURROUND),
+    ]);
+    const sharpBytes = sharp.status === 'fulfilled' ? sharp.value : null;
+    const surroundBytes = surround.status === 'fulfilled' ? surround.value : null;
+    if (sharpBytes !== null && surroundBytes !== null) {
+      return pictureOf(
+        pin,
+        { bytes: sharpBytes, zoom: ZOOM_SHARP },
+        { bytes: surroundBytes, zoom: ZOOM_SURROUND },
+      );
+    }
+    if (sharpBytes !== null) return pictureOf(pin, { bytes: sharpBytes, zoom: ZOOM_SHARP }, null);
+    if (surroundBytes !== null) {
+      return pictureOf(pin, { bytes: surroundBytes, zoom: ZOOM_SURROUND }, null);
+    }
+    // Neither shows: both refused is Google not answering; else a grey one says to look coarser.
+    if (sharp.status === 'rejected' && surround.status === 'rejected') throw sharp.reason;
+    for (let zoom = ZOOM_SURROUND - 1; zoom >= ZOOM_COARSEST; zoom -= 1) {
+      const bytes = await this.answerAt(pin, zoom);
+      if (bytes !== null) return pictureOf(pin, { bytes, zoom }, null);
     }
     return null;
   }
+}
+
+/** A picture's ground in metres from the pin, and the ground one of its pixels covers. */
+function laidAt(pin: Coordinate, { bytes, zoom }: { bytes: Buffer; zoom: number }) {
+  const world = WORLD_PX_AT_ZOOM_0 * 2 ** zoom;
+  const half = SIDE / 2;
+  const x = worldX(pin.longitude, world);
+  const y = worldY(pin.latitude, world);
+  const northWest = groundOf(pin, {
+    latitude: latitudeAt(y - half, world),
+    longitude: longitudeAt(x - half, world),
+  });
+  const southEast = groundOf(pin, {
+    latitude: latitudeAt(y + half, world),
+    longitude: longitudeAt(x + half, world),
+  });
+  return {
+    piece: {
+      bytes,
+      mediaType: 'image/jpeg' as const,
+      west: northWest.east,
+      north: northWest.north,
+      east: southEast.east,
+      south: southEast.north,
+    },
+    metresPerPixel:
+      (EQUATOR_METRES_PER_PIXEL_AT_ZOOM_0 * Math.cos(pin.latitude * RADIANS)) / 2 ** zoom / SCALE,
+  };
+}
+
+/** The sharp picture, with the surround round it where there is one. */
+function pictureOf(
+  pin: Coordinate,
+  sharp: { bytes: Buffer; zoom: number },
+  surround: { bytes: Buffer; zoom: number } | null,
+): SourcePicture {
+  const centre = laidAt(pin, sharp);
+  const round = surround === null ? null : laidAt(pin, surround);
+  return {
+    source: 'google',
+    // Static Maps burns its logo and imagery owners into each picture's foot, which the studio
+    // cuts off as it lays the pictures (domain's `creditStripOf`): the chip carries the credit.
+    credit: 'Imagery © Google',
+    metresPerPixel: centre.metresPerPixel,
+    takenOn: null,
+    pieces: [centre.piece],
+    around: round === null ? [] : [round.piece],
+    aroundMetresPerPixel: round?.metresPerPixel ?? null,
+  };
 }

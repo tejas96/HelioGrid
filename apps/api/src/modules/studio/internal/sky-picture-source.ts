@@ -23,6 +23,8 @@ export interface SourcePicture {
    * the building and to move round it. Empty where the provider gives none.
    */
   readonly around: readonly SourcePiece[];
+  /** The ground one pixel of the surround covers, in metres; `null` with no surround. */
+  readonly aroundMetresPerPixel: number | null;
 }
 
 /**
