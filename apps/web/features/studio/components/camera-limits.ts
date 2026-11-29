@@ -174,6 +174,15 @@ export function groundPerPixel(distance: number, height: number): number {
   return (2 * distance * Math.tan((FOV_DEGREES / 2) * RADIANS)) / height;
 }
 
+/**
+ * The picture's sharpness for the camera, in metres per pixel, `null` with no picture: the sharp
+ * centre's sets how close it comes; the first view opens on the surround's where there is one.
+ */
+export interface Sharpness {
+  readonly metresPerPixel: number | null;
+  readonly openingMetresPerPixel: number | null;
+}
+
 /** The most ground the window's shorter side shows as the studio opens: the house and its neighbours. */
 const OPENING_SHORT_SIDE_M = 90;
 

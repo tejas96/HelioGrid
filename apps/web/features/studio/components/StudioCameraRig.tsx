@@ -13,7 +13,7 @@ import { useStudioWheel } from '../hooks/use-studio-wheel';
 import { driveOf, type StudioDrive } from './camera-drive';
 import { type CameraEnd, cameraEnd, fadeIfMovedFrom, inFlight } from './camera-fade';
 import type { FrameTo } from './camera-framing';
-import { type ClearGround, hazeOf, openingDistance } from './camera-limits';
+import { type ClearGround, hazeOf, openingDistance, type Sharpness } from './camera-limits';
 import {
   bindHands,
   fitDistance,
@@ -49,7 +49,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   still,
   heldView,
   clear,
-  metresPerPixel,
+  sharpness: { metresPerPixel, openingMetresPerPixel },
   drive,
   onTurn,
   fit,
@@ -72,8 +72,8 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   frameOn: object | null;
   /** The picture's sharp ground: the camera never shows past it. `null`: the grid, or no picture yet. */
   clear: ClearGround | null;
-  /** The picture's ground per pixel, which sets how close the camera comes; `null` with no picture. */
-  metresPerPixel: number | null;
+  /** The picture's ground per pixel: how close the camera comes, and what the first view opens on. */
+  sharpness: Sharpness;
   /** Filled with what the page's own controls ask of the camera. */
   drive: RefObject<StudioDrive | null>;
   /** Told the view's turn from north up, in radians, each time it changes. */
@@ -254,7 +254,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
     const distance =
       spread !== null
         ? fitDistance(screen, bars, spread)
-        : (openingDistance(metresPerPixel, size, window.devicePixelRatio) ??
+        : (openingDistance(openingMetresPerPixel, size, window.devicePixelRatio) ??
           fitDistance(screen, bars));
     const { upM, ...middle } = fitMiddle(fit);
     flyTo(rig, {

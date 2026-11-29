@@ -16,7 +16,7 @@ const NONE: AutomaticLineUp = { kind: 'none' };
  */
 export function useAutomaticLineUp(input: {
   readonly document: StudioDocument | null;
-  /** The Google sky picture's pieces, read for the opening; `null` while read, `[]` where none. */
+  /** The Google sky picture's pieces it reads (`lineUpPiecesOf`); `null` while read, `[]` where none. */
   readonly sky: readonly SkyPicturePiece[] | null;
   readonly straightDown: SiteDataWire['straightDown'];
   /** The site's data has answered: with no straight-down picture in it, there is none to line up. */

@@ -254276,6 +254276,11 @@
                               "north"
                             ]
                           }
+                        },
+                        "aroundMetresPerPixel": {
+                          "type": "number",
+                          "minimum": 0,
+                          "exclusiveMinimum": 0
                         }
                       },
                       "required": [

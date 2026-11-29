@@ -35,15 +35,17 @@ import {
   shadowRoomOf,
   useSunPath,
 } from './StudioSunSky';
-import { cameraRoomOf, type GroundShift, groundScaleOf, roofTopIn } from './scene-ground-place';
+import {
+  cameraRoomOf,
+  type GroundShift,
+  groundScaleOf,
+  pictureComing,
+  roofsOnSharpIn,
+  roofsPictureComing,
+  roofTopIn,
+  sharpnessOf,
+} from './scene-pictures';
 import { type SceneScreen, screenOfFrame } from './scene-screen';
-
-/** A picture is chosen and its texture not drawn yet: the roofs that will wear it wait, plain. */
-const pictureComing = (
-  kind: StudioPicture['kind'],
-  sharp: RoofTopPicture | null,
-  own: RoofTopPicture | null,
-) => (kind === 'sky' && sharp === null) || (kind === 'own' && own === null);
 
 /**
  * The colour behind the scene and the haze's: dark while LiDAR is on or the picture comes, the
@@ -184,14 +186,17 @@ export function StudioScene({
   lineUp,
 }: StudioSceneProps) {
   const [sharp, setSharp] = useState<RoofTopPicture | null>(null);
+  const [around, setAround] = useState<RoofTopPicture | null>(null);
   const [ownTop, setOwnTop] = useState<RoofTopPicture | null>(null);
   const designScale = readScale ?? 1;
   const { shift } = lineUp;
   const pictureScale = groundScaleOf(shift, designScale);
   // One picture for the roofs while nothing about it changes: a new one rebuilds every roof.
+  // A yes or no, so a roof moved on the sharp centre keeps the same picture and rebuilds nothing.
+  const onSharp = roofsOnSharpIn(sharp, pictureScale, fit, shift);
   const roofTop = useMemo(
-    () => roofTopIn(picture.kind, sharp, ownTop, pictureScale, shift),
-    [picture.kind, sharp, ownTop, pictureScale, shift],
+    () => roofTopIn(picture.kind, { sharp, around }, ownTop, pictureScale, onSharp, shift),
+    [picture.kind, sharp, around, ownTop, pictureScale, onSharp, shift],
   );
   // The share of its new size the model stands at while the first length grows it: 1 at rest.
   const sizing = useRef(1);
@@ -210,6 +215,7 @@ export function StudioScene({
   const sunPath = useSunPath(fit, sunSky);
   // The same room while the picture, its stretch and the scan's ground stay.
   const { on: lidarOn, ground: scanGround } = lidar;
+  const sharpness = useMemo(() => sharpnessOf(picture, pictureScale), [picture, pictureScale]);
   const clear = useMemo(
     () => cameraRoomOf(lidarOn, scanGround, picture, pictureScale),
     [lidarOn, scanGround, picture, pictureScale],
@@ -263,6 +269,7 @@ export function StudioScene({
           palette={palette}
           hidden={lidar.on}
           onSharp={setSharp}
+          onAround={setAround}
           onOwnTop={setOwnTop}
           shift={shift}
           under={lineUp.under}
@@ -285,7 +292,7 @@ export function StudioScene({
           still={still}
           palette={palette}
           top={roofTop}
-          pictureComing={pictureComing(picture.kind, sharp, ownTop)}
+          pictureComing={roofsPictureComing(picture, { sharp, around }, ownTop, onSharp)}
           rise={rise}
           sizing={sizing}
           marks={roofMarks}
@@ -301,7 +308,7 @@ export function StudioScene({
         still={still}
         heldView={heldView}
         clear={clear}
-        metresPerPixel={picture.kind === 'sky' ? picture.metresPerPixel * pictureScale : null}
+        sharpness={sharpness}
         drive={drive}
         onTurn={onTurn}
         fit={fit}

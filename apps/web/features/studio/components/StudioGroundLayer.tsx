@@ -3,6 +3,7 @@ import {
   type CanvasTexture,
   type Color,
   CustomBlending,
+  OneFactor,
   OneMinusSrcAlphaFactor,
   SrcAlphaFactor,
 } from 'three';
@@ -42,6 +43,10 @@ export function GroundLayer({
         blending={CustomBlending}
         blendSrc={SrcAlphaFactor}
         blendDst={OneMinusSrcAlphaFactor}
+        // The canvas stays opaque through the fade: blended by its own alpha, the see-through edge
+        // over the surround lowered the canvas's, and the page showed through as a bright square.
+        blendSrcAlpha={OneFactor}
+        blendDstAlpha={OneMinusSrcAlphaFactor}
         transparent={opacity < 1}
         opacity={opacity}
         depthTest={false}

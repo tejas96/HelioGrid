@@ -28,6 +28,7 @@ export const StudioGround = memo(function StudioGround({
   palette,
   hidden,
   onSharp,
+  onAround,
   onOwnTop,
   shift,
   under,
@@ -53,6 +54,7 @@ export const StudioGround = memo(function StudioGround({
   palette: ThemePalette;
   hidden: boolean;
   onSharp: (picture: GroundPicture | null) => void;
+  onAround: (picture: GroundPicture | null) => void;
   onOwnTop: (top: RoofTopPicture | null) => void;
 }) {
   return (
@@ -68,6 +70,7 @@ export const StudioGround = memo(function StudioGround({
               strip={picture.laid.creditStrip}
               page={palette.canvas}
               onSharp={onSharp}
+              onAround={onAround}
               opacity={under === null ? 1 : see}
             />
           </group>
@@ -87,6 +90,7 @@ export const StudioGround = memo(function StudioGround({
             strip={under.laid.creditStrip}
             page={palette.canvas}
             onSharp={NO_TOP}
+            onAround={NO_TOP}
             under
           />
         </group>

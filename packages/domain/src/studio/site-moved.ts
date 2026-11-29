@@ -5,7 +5,7 @@ import { roofPlaced } from './roof-move';
 
 /**
  * How far the pin may move and still be the same site, in metres: a fix onto the right house. The
- * old spot then still lies on the sharp sky picture round the new pin (about 150 m across), so every
+ * old spot then still lies on the sky picture's surround round the new pin (about 180 m across), so every
  * roof stays where it was drawn. Further, the pin names another site: its roofs would lie off the
  * map, where the camera never goes.
  */
