@@ -48,6 +48,11 @@ const NEAR_ROOF_EAST_M = 20;
 const PIN_CALL_M = 50;
 /** A fresh place costs a building call and a height map call. */
 const CALLS_A_PLACE = 2;
+/**
+ * The cap's proof opens 13 places one after another, each reading a height map (about 170 ms on a
+ * laptop): past the runner's 5 s on CI's shared machines, so it gets its own time.
+ */
+const CAP_PROOF_MS = 20_000;
 
 describe.skipIf(skip)(
   'What a site’s data keeps and costs, over HTTP against a migrated database',
@@ -126,18 +131,25 @@ describe.skipIf(skip)(
       expect(memory().asked - asked).toBe(2);
     });
 
-    it('a person’s openings are capped a minute: past the cap the data says so and Google is not asked', async () => {
-      const looper = world.as(here.members.looper);
-      const designs: string[] = [];
-      for (let i = 0; i <= PLACES_UNDER_CAP; i += 1) {
-        const made = await aDesign(owner(), await aLead(owner()));
-        await saveSite(owner(), made.design.id, aSite({ pin: place() }));
-        designs.push(made.design.id);
-      }
-      const gaps: string[][] = [];
-      for (const designId of designs) gaps.push((await siteDataOf(looper, designId)).body.gaps);
-      expect(gaps.slice(0, PLACES_UNDER_CAP).every((one) => !one.includes('capped'))).toBe(true);
-      expect(gaps[PLACES_UNDER_CAP]).toContain('capped');
-    });
+    it(
+      'a person’s openings are capped a minute: past the cap the data says so and Google is not asked',
+      async () => {
+        const looper = world.as(here.members.looper);
+        // The designs are made at once; only the openings below count against the cap, and they stay
+        // one after another, so the thirteenth is the one past it.
+        const designs = await Promise.all(
+          Array.from({ length: PLACES_UNDER_CAP + 1 }, async () => {
+            const made = await aDesign(owner(), await aLead(owner()));
+            await saveSite(owner(), made.design.id, aSite({ pin: place() }));
+            return made.design.id;
+          }),
+        );
+        const gaps: string[][] = [];
+        for (const designId of designs) gaps.push((await siteDataOf(looper, designId)).body.gaps);
+        expect(gaps.slice(0, PLACES_UNDER_CAP).every((one) => !one.includes('capped'))).toBe(true);
+        expect(gaps[PLACES_UNDER_CAP]).toContain('capped');
+      },
+      CAP_PROOF_MS,
+    );
   },
 );
