@@ -64,8 +64,7 @@ const LIDAR = {
   hintMoving: /*i18n*/ { id: 'Moving {distance}' },
   hintOnScan: /*i18n*/ { id: 'On the scan' },
   footMoved: /*i18n*/ { id: 'Moved {distance}' },
-  footOff: /*i18n*/ { id: 'Some roofs sit off their true spot.' },
-  footOffShort: /*i18n*/ { id: 'Some roofs sit off.' },
+  footOff: /*i18n*/ { id: 'Some roofs are out of place' },
   fix: /*i18n*/ { id: 'Fix' },
   fixInLidar: /*i18n*/ { id: 'Fix in LiDAR' },
   hide: /*i18n*/ { id: 'Hide' },
@@ -74,9 +73,7 @@ const LIDAR = {
   offlineLine: /*i18n*/ { id: 'LiDAR needs the internet to open. Your design is safe.' },
   failed: /*i18n*/ { id: 'The 3D scan did not open.' },
   noData: /*i18n*/ { id: 'No height data here' },
-  noDataLine: /*i18n*/ {
-    id: 'Google has no 3D scan of this place. Your roofs keep their heights.',
-  },
+  noDataLine: /*i18n*/ { id: 'No 3D scan here. Your heights stay.' },
   cardHeight: /*i18n*/ { id: 'Height from the ground' },
   cardScan: /*i18n*/ { id: 'The scan' },
   cardNoRoof: /*i18n*/ { id: 'No roof here' },
@@ -177,10 +174,10 @@ export function studioLidarWords(t: T) {
     /** The instruction under the head; `distance` is a drag's, already formatted. */
     lidarHint: (hint: LidarHint, phone: boolean, distance: string) =>
       hintWord(t, hint, phone, distance),
-    /** The foot's line: moved how far, or roofs off their spot (shorter on a phone). */
-    lidarFoot: (foot: LidarFoot, phone: boolean, distance: string): TranslatedText => {
+    /** The foot's line: moved how far, or roofs off their spot. */
+    lidarFoot: (foot: LidarFoot, distance: string): TranslatedText => {
       if (foot.kind === 'moved') return t(LIDAR.footMoved, { distance });
-      return t(phone ? LIDAR.footOffShort : LIDAR.footOff);
+      return t(LIDAR.footOff);
     },
     lidarFix: t(LIDAR.fix),
     lidarFixInLidar: t(LIDAR.fixInLidar),

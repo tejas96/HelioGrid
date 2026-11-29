@@ -147,7 +147,11 @@
   animation: hg-fade-in var(--dur-standard) var(--ease-enter) backwards;
 }
 
-/* The bar's sentence fades in when it changes; it stays inline, so a long one still ends in "…". */
+/* A note rises into the foot as it comes; a new sentence in it fades in. */
+.hg-studio-bar[data-kind="note"] {
+  animation: hg-rise var(--dur-standard) var(--ease-enter) backwards;
+}
+
 .hg-studio-bar-line {
   animation: hg-fade-in var(--dur-standard) var(--ease-enter) backwards;
 }

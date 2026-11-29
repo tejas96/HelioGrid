@@ -19,7 +19,7 @@ const DRAW = {
   stopDrawing: /*i18n*/ { id: 'Stop drawing' },
   wipeCorners: /*i18n*/ { id: 'Clear every corner' },
   magnet: /*i18n*/ { id: 'Magnet' },
-  magnetNotSaved: /*i18n*/ { id: 'Your pick was not saved.' },
+  magnetNotSaved: /*i18n*/ { id: 'Magnet not saved' },
   drawCrossTitle: /*i18n*/ { id: 'This edge would cross another' },
   drawCrossLine: /*i18n*/ { id: 'Tap a spot where the edges do not cross.' },
   drawFarTitle: /*i18n*/ { id: 'Too far for this site' },

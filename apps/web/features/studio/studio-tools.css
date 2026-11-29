@@ -156,7 +156,10 @@
   color: var(--text-primary);
 }
 
-/* The one bottom bar: there only with a message — its sign, its line, its one act and ×. */
+/* The one bottom bar (`StudioBarViews`, `StudioFootNote`): a compact glass capsule, 36px on one
+   row — a round tone mark, one short line, its act right after the words, and ×, every piece 28px
+   on one centre line and 4px from the edge. Where the line needs a second row the act wraps under
+   the words and the corners keep the capsule's radius. */
 .hg-studio-bar {
   grid-row: 3;
   grid-column: 1 / -1;
@@ -167,48 +170,60 @@
   /* Between the tool columns, which share its row. */
   max-inline-size: calc(100% - 2 * (var(--studio-tool) + var(--studio-gap)));
   min-inline-size: 0;
-  padding: var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-3);
-  border-radius: var(--r-pill);
+  box-sizing: border-box;
+  padding: var(--sp-1);
+  border-radius: calc(var(--studio-bar) / 2);
+}
+
+/* A note stands at the foot itself, on the tool row, and over the tools: × gives them back. */
+.hg-studio-bar[data-kind="note"] {
+  grid-row: -2;
+  /* Its own height, on the tools' centre line, never stretched to the row's. */
+  align-self: center;
+  z-index: 3;
+  flex-wrap: wrap;
+  max-inline-size: min(100%, calc(var(--sp-24) * 6));
+  min-block-size: var(--studio-bar);
 }
 
 .hg-studio-bar-sign {
   display: grid;
   flex: none;
   place-items: center;
+  inline-size: var(--studio-piece);
+  block-size: var(--studio-piece);
+  border-radius: var(--r-pill);
+  background: var(--accent-subtle);
   color: var(--accent-text);
 }
 
 .hg-studio-bar[data-tone="warning"] .hg-studio-bar-sign {
+  background: var(--warning-bg);
   color: var(--warning-text);
 }
 
-.hg-studio-bar-words {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-0-5);
-  min-inline-size: 0;
-}
-
-.hg-studio-bar-name {
-  font-family: var(--font-display);
-  font-size: var(--fs-body-lg);
-}
-
-.hg-studio-bar-line {
-  font-size: var(--fs-body-sm);
-  color: var(--text-primary);
-}
-
-.hg-studio-bar[data-tone="error"] .hg-studio-bar-sign,
-.hg-studio-bar[data-tone="error"] .hg-studio-bar-line {
+.hg-studio-bar[data-tone="error"] .hg-studio-bar-sign {
+  background: var(--danger-bg);
   color: var(--danger-text);
 }
 
-.hg-studio-bar-acts {
+/* The words and the act: one row while it fits, the act under the words where it does not. */
+.hg-studio-bar-body {
   display: flex;
-  flex: none;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--sp-1);
+  gap: var(--sp-1) var(--sp-2);
+  min-inline-size: 0;
+}
+
+.hg-studio-bar-line {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-body-sm);
+  color: var(--text-primary);
 }
 
 /* While a job holds the foot (the drawing pill, the size card, a roof's sheet), a message that must
@@ -235,23 +250,11 @@
   );
 }
 
-/* A message that asks a choice (a new roof's kind, the stairs) is a card: its title over its line,
-   the chips one row that scrolls sideways where they do not fit. */
-.hg-studio-bar[data-kind="card"] {
-  align-items: flex-start;
-  padding: var(--sp-2) var(--sp-1) var(--sp-2) var(--sp-3);
-  border-radius: var(--r-xl);
-}
-
-.hg-studio-bar[data-kind="card"] .hg-studio-bar-sign {
-  padding-block-start: var(--sp-0-5);
-}
-
 .hg-studio-kind-chips {
   display: flex;
-  gap: var(--sp-2);
+  gap: var(--sp-1);
   min-inline-size: 0;
-  margin: var(--sp-2) 0 0;
+  margin: 0;
   padding: 0;
   border: 0;
   overflow-x: auto;
@@ -272,17 +275,15 @@
   }
 }
 
-/* An upright phone, a card at the foot: it takes the whole width, as Roofs does, so its words and
-   chips are never squeezed between the tool columns. Every tool stands just above it — a card with a
-   row of chips too (a new roof's kind, the site's question), so Undo, 3D and Roofs stay in reach.
-   A card standing above a job keeps the tools as they are. */
-@media (width < 968px) {
-  .hg-studio[data-upright="true"]:has(.hg-studio-bar[data-kind="card"]:not([data-above-job="true"]))
-    .hg-studio-tools {
-    grid-row: 2;
-  }
+/* A choice's chips: one row under the words, from the words' start, scrolling sideways. */
+.hg-studio-bar[data-chips="true"] > .hg-studio-kind-chips {
+  flex-basis: 100%;
+  padding-inline-start: calc(var(--studio-piece) + var(--sp-2));
+}
 
-  .hg-studio[data-upright="true"] .hg-studio-bar[data-kind="card"]:not([data-above-job="true"]) {
+/* An upright phone: a note takes the foot's whole width, over the tool row. */
+@media (width < 968px) {
+  .hg-studio[data-upright="true"] .hg-studio-bar[data-kind="note"]:not([data-above-job="true"]) {
     justify-self: stretch;
     max-inline-size: 100%;
   }

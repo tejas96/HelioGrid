@@ -11,12 +11,11 @@ type T = Translator['t'];
  * from, a roof with no building under it, the floors, a source that did not answer.
  */
 const SITE = {
-  fromData: /*i18n*/ { id: 'Heights from Google’s height map of {month}.' },
-  fromDataUndated: /*i18n*/ { id: 'Heights from Google’s height map.' },
+  fromData: /*i18n*/ { id: 'Heights from Google · {month}' },
+  fromDataUndated: /*i18n*/ { id: 'Heights from Google' },
   noBuilding: /*i18n*/ { id: 'No height data under a roof. Set its height in its sheet.' },
   noBuildingViewer: /*i18n*/ { id: 'No height data under a roof.' },
-  noHeightsTitle: /*i18n*/ { id: 'No Google heights here' },
-  floorsAsk: /*i18n*/ { id: 'How many floors is it?' },
+  floorsAsk: /*i18n*/ { id: 'No Google heights here. How many floors?' },
   notAnswered: /*i18n*/ { id: 'Google’s height data did not answer. Heights are estimates.' },
   updated: /*i18n*/ { id: 'Heights updated from Google’s newer data. Your own values are kept.' },
   floorsName: /*i18n*/ { id: 'Floors' },
@@ -61,12 +60,6 @@ const SITE_CREDIT_TEXT: Record<SiteDataCredit, string> = {
 /** The highest floors chip: G+3, and taller from the height slider. */
 const FLOORS_TOP: FloorChoice = 3;
 
-/** A bar message on the site's data: its title where it has one, and its line. */
-export interface SiteSayWords {
-  readonly title: TranslatedText | null;
-  readonly line: TranslatedText;
-}
-
 /** The site data's words, part of the studio canvas's (`studioCanvasWords`). */
 export function studioSiteWords(t: T) {
   return {
@@ -74,21 +67,18 @@ export function studioSiteWords(t: T) {
      * What the bar says of the data. `month` is the data's month and year, already formatted;
      * `editor`: the reader may set a roof's height.
      */
-    siteSay: (say: SiteSay, month: string | null, editor: boolean): SiteSayWords => {
+    siteSay: (say: SiteSay, month: string | null, editor: boolean): TranslatedText => {
       switch (say.kind) {
         case 'from_data':
-          return {
-            title: null,
-            line: month === null ? t(SITE.fromDataUndated) : t(SITE.fromData, { month }),
-          };
+          return month === null ? t(SITE.fromDataUndated) : t(SITE.fromData, { month });
         case 'no_building':
-          return { title: null, line: t(editor ? SITE.noBuilding : SITE.noBuildingViewer) };
+          return t(editor ? SITE.noBuilding : SITE.noBuildingViewer);
         case 'floors':
-          return { title: t(SITE.noHeightsTitle), line: t(SITE.floorsAsk) };
+          return t(SITE.floorsAsk);
         case 'not_answered':
-          return { title: null, line: t(SITE.notAnswered) };
+          return t(SITE.notAnswered);
         default:
-          return { title: null, line: t(SITE.updated) };
+          return t(SITE.updated);
       }
     },
     siteFloorsName: t(SITE.floorsName),

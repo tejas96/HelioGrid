@@ -58,14 +58,26 @@
   padding: var(--sp-1);
 }
 
-/* A pill with nothing to press or read (between a drawing's corners) keeps only its live region:
-   no glass is drawn round nothing. */
-.hg-studio-bar[data-kind="pill"]:not(:has(button, .hg-studio-pill-text:not(:empty))) {
+/* A pill with no round tool and nothing to read keeps no glass: its worded buttons stand on the map
+   as buttons (Type the size, Close shape), and between a drawing's corners only its live region
+   is left. */
+.hg-studio-bar[data-kind="pill"]:not(
+  :has(.hg-icon-button, .hg-studio-pill-text:not(:empty), .hg-studio-pill-refused)
+) {
   padding: 0;
   background: none;
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+
+/* A bare job pill's worded buttons stand as high as the foot's note, keeping their 44px target. */
+.hg-studio .hg-studio-bar[data-kind="pill"] .hg-button {
+  block-size: var(--studio-bar);
+}
+
+.hg-studio .hg-studio-bar[data-kind="pill"] .hg-button::before {
+  inset: min(0px, calc((var(--studio-bar) - var(--touch-min)) / 2));
 }
 
 /* The magnet's holder is the button's own size: no text line under it to stretch the pill. */

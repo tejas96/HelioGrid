@@ -7,7 +7,7 @@ import { StudioSiteChips } from './StudioSiteChips';
 
 /**
  * The bar's message on the site's data (`T-M05-002`, part g, board group 6), as the bar draws
- * any message: its tone, title, line, chips or act. A reader who may only view gets the words.
+ * any message: its tone, line, chips or act. A reader who may only view gets the words.
  */
 export function siteBarMessage(
   studio: SteadyStudio,
@@ -21,13 +21,12 @@ export function siteBarMessage(
   const data = site.read.kind === 'ready' ? site.read.value : null;
   const dataOn = data?.dataOn ?? null;
   const month = dataOn === null ? null : format.monthYear(dataOn);
-  const { title, line } = words.siteSay(say, month, editor);
+  const line = words.siteSay(say, month, editor);
   switch (say.kind) {
     case 'floors':
       return {
         tag: 'site-floors',
         tone: 'info' as const,
-        title,
         line,
         chips: (
           <StudioSiteChips
@@ -45,12 +44,11 @@ export function siteBarMessage(
       return {
         tag: 'site-not-answered',
         tone: 'warning' as const,
-        title,
         line,
         act: { label: words.tryAgain, onPress: site.retry },
       };
     default:
       // Where the heights came from, or that newer data moved them: said once, nothing to press.
-      return { tag: `site-${say.kind}-${dataOn ?? ''}`, tone: 'info' as const, title, line };
+      return { tag: `site-${say.kind}-${dataOn ?? ''}`, tone: 'info' as const, line };
   }
 }

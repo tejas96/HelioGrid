@@ -11,11 +11,10 @@ type T = Translator['t'];
  */
 const STAIRS = {
   placed: /*i18n*/ { id: 'Stairs placed · drag to move' },
-  askTitle: /*i18n*/ { id: 'Where do the stairs reach the roof?' },
-  askStatus: /*i18n*/ { id: 'Outside stairs or a ladder? Tap Place, then that edge' },
+  ask: /*i18n*/ { id: 'Outside stairs or ladder? Mark where they reach the roof.' },
   placing: /*i18n*/ { id: 'Tap the edge where the stairs reach the roof' },
   skip: /*i18n*/ { id: 'Skip' },
-  place: /*i18n*/ { id: 'Place' },
+  place: /*i18n*/ { id: 'Mark' },
   moving: /*i18n*/ { id: 'Moving the stairs' },
   outsideStairs: /*i18n*/ { id: 'Outside stairs' },
   pulledMiddle: /*i18n*/ { id: 'Middle of the side' },
@@ -33,8 +32,7 @@ export function studioStairsWords(t: T) {
   };
   return {
     stairsPlaced: t(STAIRS.placed),
-    stairsAskTitle: t(STAIRS.askTitle),
-    stairsAskStatus: t(STAIRS.askStatus),
+    stairsAsk: t(STAIRS.ask),
     stairsPlacing: t(STAIRS.placing),
     /** The bar's slim line for a stairs moment that is not the question. */
     stairsLine: (moment: Exclude<StairsMoment, 'ask'>): TranslatedText =>
