@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { lineUpPiecesOf } from '../../src/react/plain-sky';
 import type { StudioPicture } from '../../src/react/studio-document-state';
-import { lineUpPiecesOf } from '../../src/react/use-automatic-line-up';
 
 /**
  * The automatic line-up compares the sky picture with Google's straight-down one over a grid at

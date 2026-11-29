@@ -5,7 +5,13 @@ import {
   type StudioScreen,
   useSceneDetail,
 } from '@heliogrid/data/react';
-import type { RoofScene, SceneMotion, StudioView, SunPosition } from '@heliogrid/domain';
+import type {
+  GroundPoint,
+  RoofScene,
+  SceneMotion,
+  StudioView,
+  SunPosition,
+} from '@heliogrid/domain';
 import type { ThemePalette } from '@heliogrid/theme';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { type ReactNode, type RefObject, useMemo, useRef, useState } from 'react';
@@ -15,6 +21,7 @@ import type { SceneFit } from './camera-poses';
 import type { RoofTopPicture } from './photo-reader';
 import { StudioCameraRig, type StudioDrive } from './StudioCameraRig';
 import { type LidarLayerShown, StudioLidarLayer } from './StudioLidarScan';
+import { type MatchCorner, StudioLineUpMarks } from './StudioLineUpMarks';
 import { StudioPlanLines } from './StudioPlanLines';
 import { type RoofMarksHandle, type RoofRise, StudioRoofs } from './StudioRoofs';
 import { StudioScaleTween } from './StudioScaleTween';
@@ -30,6 +37,8 @@ import {
 } from './StudioSunSky';
 import {
   cameraRoomOf,
+  type GroundShift,
+  groundScaleOf,
   pictureComing,
   roofsOnSharpIn,
   roofsPictureComing,
@@ -118,8 +127,6 @@ export interface StudioSceneProps {
   roofMarks: RefObject<RoofMarksHandle | null>;
   /** The plan over the ground (`T-M05-002d`), drawn in the top view alone; `null` with none. */
   plan: PlanShown | null;
-  /** Its closed outlines glow: it rests, unlocked, and a tap makes a roof. */
-  planGlows: boolean;
   /** Where a scene point lands on the screen: every mark on the model is placed through it. */
   screen: SceneScreen;
   /**
@@ -129,6 +136,22 @@ export interface StudioSceneProps {
   lidar: LidarLayerShown;
   /** The sun bar's sky and the day's path (part g); `null` while the bar is closed. */
   sunSky: SunSkyShown | null;
+  /**
+   * Line up the picture: the straight-down picture's move, laid at its true size (`null`: the
+   * picture lies at its own place), and Compare's sky picture under it with the photo's share.
+   */
+  lineUp: {
+    readonly shift: GroundShift | null;
+    readonly under: StudioPicture | null;
+    readonly see: number;
+    /** A move made at once glides the photo; a drag, or reduced motion, lands at once. */
+    readonly glide: boolean;
+    /** Match a corner's marks: the photo's corner tapped, and the lines' corners to aim at. */
+    readonly marks: {
+      readonly photo: GroundPoint | null;
+      readonly corners: readonly MatchCorner[];
+    };
+  };
 }
 
 /**
@@ -157,21 +180,23 @@ export function StudioScene({
   rise,
   roofMarks,
   plan,
-  planGlows,
   screen,
   lidar,
   sunSky,
+  lineUp,
 }: StudioSceneProps) {
   const [sharp, setSharp] = useState<RoofTopPicture | null>(null);
   const [around, setAround] = useState<RoofTopPicture | null>(null);
   const [ownTop, setOwnTop] = useState<RoofTopPicture | null>(null);
-  const pictureScale = readScale ?? 1;
+  const designScale = readScale ?? 1;
+  const { shift } = lineUp;
+  const pictureScale = groundScaleOf(shift, designScale);
   // One picture for the roofs while nothing about it changes: a new one rebuilds every roof.
   // A yes or no, so a roof moved on the sharp centre keeps the same picture and rebuilds nothing.
-  const onSharp = roofsOnSharpIn(sharp, pictureScale, fit);
+  const onSharp = roofsOnSharpIn(sharp, pictureScale, fit, shift);
   const roofTop = useMemo(
-    () => roofTopIn(picture.kind, { sharp, around }, ownTop, pictureScale, onSharp),
-    [picture.kind, sharp, around, ownTop, pictureScale, onSharp],
+    () => roofTopIn(picture.kind, { sharp, around }, ownTop, pictureScale, onSharp, shift),
+    [picture.kind, sharp, around, ownTop, pictureScale, onSharp, shift],
   );
   // The share of its new size the model stands at while the first length grows it: 1 at rest.
   const sizing = useRef(1);
@@ -195,10 +220,7 @@ export function StudioScene({
     () => cameraRoomOf(lidarOn, scanGround, picture, pictureScale),
     [lidarOn, scanGround, picture, pictureScale],
   );
-  const shadowRoom = useMemo(
-    () => shadowRoomOf(roofScene, pictureScale),
-    [roofScene, pictureScale],
-  );
+  const shadowRoom = useMemo(() => shadowRoomOf(roofScene, designScale), [roofScene, designScale]);
   return (
     <Canvas
       frameloop="demand"
@@ -249,6 +271,11 @@ export function StudioScene({
           onSharp={setSharp}
           onAround={setAround}
           onOwnTop={setOwnTop}
+          shift={shift}
+          under={lineUp.under}
+          see={lineUp.see}
+          underScale={designScale}
+          glide={lineUp.glide}
         />
         {plan !== null && view === 'top' ? (
           <StudioPlanLines
@@ -256,7 +283,6 @@ export function StudioScene({
             ink={picture.kind === 'none' ? palette['text-primary'] : palette['scene-mark']}
             halo={picture.kind === 'none' ? null : palette['scene-shade']}
             glow={palette['scene-line']}
-            glowing={planGlows}
           />
         ) : null}
         <PinFollower label={pinLabel} screen={screen} />
@@ -273,6 +299,7 @@ export function StudioScene({
           screen={screen}
           motion={roofMotion}
         />
+        <StudioLineUpMarks {...lineUp.marks} />
       </StudioScaleTween>
       <StudioLidarLayer {...lidar} screen={screen} palette={palette} />
       <StudioCameraRig

@@ -30,7 +30,7 @@ describe('the site data a design keeps', () => {
       'a stamp of data with no date',
       { dataStamp: { source: 'openstreetmap', quality: null, dataOn: null } },
     ],
-    ['the line-up at its ends', { lineUp: { east: -5, north: 5, lift: 3 } }],
+    ['the line-up at its ends', { lineUp: { east: -15, north: 15, lift: 3 } }],
     ['sixty floors up', { floors: 60 }],
   ])('%s reads', (_, site) => {
     expect(studioDocumentSchema.safeParse(document(site)).success).toBe(true);
@@ -38,7 +38,11 @@ describe('the site data a design keeps', () => {
 
   it.each([
     ['a lift past 3 m', { lineUp: { east: 0, north: 0, lift: 3.01 } }, ['site', 'lineUp', 'lift']],
-    ['a move past 5 m', { lineUp: { east: -5.01, north: 0, lift: 0 } }, ['site', 'lineUp', 'east']],
+    [
+      'a move past 15 m',
+      { lineUp: { east: -15.01, north: 0, lift: 0 } },
+      ['site', 'lineUp', 'east'],
+    ],
     ['floors under the ground floor', { floors: -1 }, ['site', 'floors']],
     ['a part of a floor', { floors: 1.5 }, ['site', 'floors']],
     [

@@ -20,6 +20,8 @@ export function studioFocusOf(input: {
     readonly picture: boolean;
     /** The picture panel or the View panel: on a phone it opens at the foot. */
     readonly menu: boolean;
+    /** The line-up sheet, or its Match a corner; `null` while closed. */
+    readonly lining: 'sheet' | 'match' | null;
   };
   readonly view: StudioView;
   readonly canEdit: boolean;
@@ -32,7 +34,11 @@ export function studioFocusOf(input: {
   return (phone) =>
     focusOf({
       // Beside its button a panel moves nothing else; at a phone's foot it takes the tools' place.
-      job: studioJobOf(input.job, { ...input.open, menu: phone && input.open.menu }),
+      job: studioJobOf(input.job, {
+        ...input.open,
+        menu: phone && input.open.menu,
+        lineUp: input.open.lining,
+      }),
       view: input.view,
       phone,
       canEdit: input.canEdit,

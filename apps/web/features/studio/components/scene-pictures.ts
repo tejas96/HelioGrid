@@ -7,8 +7,12 @@ import type { ClearGround } from './StudioCameraRig';
 
 /**
  * The scene's pictures (`T-M05-002`): the sky picture stretched about the pin by the first true
- * length, the one picture the roof tops wear, the camera's room on it, and its sharpness.
+ * length, the straight-down picture moved by the line-up, the one picture the roof tops wear, the
+ * camera's room on it, and its sharpness.
  */
+
+/** The straight-down picture's move by the line-up, east and north. */
+export type GroundShift = { readonly east: number; readonly north: number };
 
 /** A box of ground stretched about the pin, as the picture is by the first true length. */
 export function scaledBox<B extends ClearGround>(box: B | null, scale: number): B | null {
@@ -22,9 +26,18 @@ export function scaledBox<B extends ClearGround>(box: B | null, scale: number): 
   };
 }
 
-/** The picture a roof's top wears, laid where the stretched picture lies. */
-const scaledTop = (top: RoofTopPicture, scale: number): RoofTopPicture =>
-  scaledBox(top, scale) ?? top;
+/** The picture a roof's top wears, laid where the stretched — or moved — picture lies. */
+function scaledTop(top: RoofTopPicture, scale: number, shift: GroundShift | null): RoofTopPicture {
+  const box = scaledBox(top, scale) ?? top;
+  if (shift === null) return box;
+  return {
+    ...box,
+    west: box.west + shift.east,
+    east: box.east + shift.east,
+    south: box.south + shift.north,
+    north: box.north + shift.north,
+  };
+}
 
 /**
  * The picture the roofs' tops wear: the sky picture stretched — its sharp centre while every roof
@@ -36,19 +49,21 @@ export function roofTopIn(
   own: RoofTopPicture | null,
   scale: number,
   onSharp: boolean,
+  shift: GroundShift | null,
 ): RoofTopPicture | null {
   if (kind === 'own') return own;
   if (kind !== 'sky' || sky.sharp === null) return null;
-  if (onSharp || sky.around === null) return scaledTop(sky.sharp, scale);
-  return scaledTop(sky.around, scale);
+  if (onSharp || sky.around === null) return scaledTop(sky.sharp, scale, shift);
+  return scaledTop(sky.around, scale, shift);
 }
 
-/** Whether the roofs lie on the stretched sharp centre's solid part; with no roofs, they do. */
+/** Whether the roofs lie on the stretched — or moved — sharp centre's solid part; with none, they do. */
 export const roofsOnSharpIn = (
   sharp: RoofTopPicture | null,
   scale: number,
   roofs: SceneFit | null,
-) => sharp === null || roofs === null || roofsOnSharp(scaledTop(sharp, scale), roofs);
+  shift: GroundShift | null,
+) => sharp === null || roofs === null || roofsOnSharp(scaledTop(sharp, scale, shift), roofs);
 
 /** A picture is chosen and its texture not drawn yet: the roofs that will wear it wait, plain. */
 export const pictureComing = (
@@ -93,3 +108,7 @@ export function sharpnessOf(picture: StudioPicture, scale: number): Sharpness {
     openingMetresPerPixel: (picture.aroundMetresPerPixel ?? picture.metresPerPixel) * scale,
   };
 }
+
+/** The straight-down picture lies in true metres: the first length's stretch is the sky picture's. */
+export const groundScaleOf = (shift: GroundShift | null, designScale: number): number =>
+  shift === null ? designScale : 1;

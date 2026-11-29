@@ -1,6 +1,7 @@
 'use client';
 import type { History, StudioDocument } from '@heliogrid/domain';
 import type { RefObject } from 'react';
+import type { LineUpScreen } from './line-up-view';
 import type { roofPlaceMoves } from './roof-place-moves';
 import { useStableMoves } from './stable-moves';
 import type { useStudioDocument } from './studio-document-state';
@@ -17,6 +18,14 @@ import type { useStudioStairs } from './use-studio-stairs';
 import { sunBackOf, type useSunBar } from './use-sun-bar';
 
 type RoofStep = ReturnType<typeof useRoofStep>;
+
+/** Esc or the phone's back with the line-up sheet open: `false` with it closed. */
+function lineUpBack(lineUp: LineUpScreen): boolean {
+  if (lineUp.sheet.match !== null) lineUp.moves.matchCancel();
+  else if (lineUp.sheet.open) lineUp.moves.close();
+  else return false;
+  return true;
+}
 
 /** What the studio's moves are made from: the parts' own moves and the state the way back reads. */
 export interface StudioMovesParts {
@@ -45,6 +54,7 @@ export interface StudioMovesParts {
   readonly setPicturesOpen: (open: boolean) => void;
   readonly viewOpen: boolean;
   readonly setViewOpen: (open: boolean) => void;
+  readonly lineUp: LineUpScreen;
 }
 
 /** The studio's moves, made once (`useStableMoves`): each acts on the newest state when it runs. */
@@ -74,7 +84,9 @@ export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
     showPictures: setPicturesOpen,
     showView: setViewOpen,
     back: () =>
-      // LiDAR takes Esc first (Move, then the scan); placing the stairs stops next.
+      // The line-up sheet takes Esc first: Match a corner's steps, then the sheet. LiDAR next
+      // (Move, then the scan); placing the stairs stops next.
+      lineUpBack(parts.lineUp) ||
       lidar.back() ||
       stairs.moves.stopPlacingStairs() ||
       studioBack({

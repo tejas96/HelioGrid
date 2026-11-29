@@ -1,6 +1,7 @@
 'use client';
-import type { SiteDataWire } from '@heliogrid/contracts';
+import type { SiteDataWire, SkyPicturePiece } from '@heliogrid/contracts';
 import {
+  automaticOf,
   type Coordinate,
   floorsSet,
   type History,
@@ -29,7 +30,6 @@ import {
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { SiteReaderContext } from './site-readers';
 import { heightLayersOf, sunChartFor } from './site-surface';
-import type { StudioPicture } from './studio-document-state';
 import type { StudioSaveState } from './studio-save-queue';
 import { useAutomaticLineUp } from './use-automatic-line-up';
 import { useSiteData } from './use-site-data';
@@ -55,21 +55,33 @@ export function useSiteHeights(input: {
   readonly setStraightDown: (on: boolean) => void;
   /** The site's pin: the sun chart's place. */
   readonly pin: Coordinate | null;
-  /** The picture on show: the studio lines the map up with the sky picture the roofs were drawn on. */
-  readonly picture: StudioPicture;
+  /**
+   * The Google sky picture's pieces, read for the whole opening whichever picture shows: the
+   * studio lines the map up with the sky picture the roofs were drawn on. `null` while read, `[]`
+   * where there is none.
+   */
+  readonly plainSky: { readonly pieces: readonly SkyPicturePiece[] | null };
   /** LiDAR shows the year's sunlight on the roofs. */
   readonly sunlightOn: boolean;
 }) {
   const { history, latest, setHistory, facts } = input;
   const readers = useContext(SiteReaderContext);
   const document = history?.present ?? null;
-  const [straightDownGrid, setStraightDownGrid] = useState<SiteDataWire['straightDown']>(null);
-  const automatic = useAutomaticLineUp({
+  const [straight, setStraight] = useState<{
+    readonly grid: SiteDataWire['straightDown'];
+    readonly read: boolean;
+  }>({ grid: null, read: false });
+  const automaticRead = useAutomaticLineUp({
     document,
-    picture: input.picture,
-    straightDown: straightDownGrid,
+    sky: input.plainSky.pieces,
+    straightDown: straight.grid,
+    siteRead: straight.read,
     reader: readers.lineUp,
   });
+  const automatic = automaticOf(automaticRead);
+  // A drag of the map, in 2D or 3D, shows while the hand moves and is saved once it lifts: the
+  // photo and the scan follow it, the roofs' height reads wait for the saved one.
+  const [preview, setPreview] = useState<SiteLineUp | null>(null);
   const site = useSiteData({
     designId: input.designId,
     ready: input.ready,
@@ -78,8 +90,9 @@ export function useSiteHeights(input: {
     saved: input.saving.kind === 'saved',
     reader: readers.roofs,
   });
-  const straight = site.read.kind === 'ready' ? site.read.value.straightDown : null;
-  useEffect(() => setStraightDownGrid(straight), [straight]);
+  const grid = site.read.kind === 'ready' ? site.read.value.straightDown : null;
+  const answered = site.read.kind === 'ready';
+  useEffect(() => setStraight({ grid, read: answered }), [grid, answered]);
   useEffect(() => {
     if (history === null) return;
     const next = historyWithSiteHeights(history, site.reads, facts);
@@ -178,6 +191,14 @@ export function useSiteHeights(input: {
       lineUp: lineUp ?? NO_SHIFT,
       /** The studio's own line-up; `null` where it found none, or has not yet. */
       automatic,
+      /** The studio's own line-up as read: pending, found or none. */
+      automaticRead,
+      /** A drag of the map in hand, before it is saved; `null` with none. */
+      preview,
+      /** The line-up shown while a hand drags the map: the photo and the scan follow it. */
+      shownLineUp: preview ?? lineUp ?? NO_SHIFT,
+      /** A drag in hand shows this line-up; `null` when it lifts. */
+      previewLineUp: setPreview,
       /** Every area's grids: the height map's shadows are cast from the sharp ones. */
       layers,
       /** The Heights key's two ends, in metres above the ground; `null` with no heights. */
@@ -188,8 +209,8 @@ export function useSiteHeights(input: {
       sunChartOf: chartOf,
       /** The person lines the map up: lifted, moved by an arrow's way or a drag, or back. */
       liftMap: (lift: number) => edit((now) => lineUpLifted(now, lift, automatic)),
-      nudgeMap: (way: { east: number; north: number }) =>
-        edit((now) => lineUpNudged(now, way, automatic)),
+      nudgeMap: (way: { east: number; north: number }, steps = 1) =>
+        edit((now) => lineUpNudged(now, way, automatic, steps)),
       dragMap: (to: { east: number; north: number }) =>
         edit((now) => lineUpDragged(now, to, automatic)),
       mapBack: () => edit(lineUpCleared),
@@ -209,6 +230,8 @@ export function useSiteHeights(input: {
     document,
     lineUp,
     automatic,
+    automaticRead,
+    preview,
     layers,
     key,
     sunlight,

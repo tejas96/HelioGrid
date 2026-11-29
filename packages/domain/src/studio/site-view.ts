@@ -206,30 +206,33 @@ export function lineUpLifted(
 }
 
 /**
- * The map moved one 10 cm step the way an arrow points on the screen: `way` is that arrow's way on
- * the ground, as the camera turns it, so the arrows read right in any view.
+ * The map moved `steps` 10 cm steps the way an arrow points on the screen — one for an arrow, ten
+ * for Shift and an arrow key: `way` is that arrow's way on the ground, as the camera turns it, so
+ * the arrows read right in any view.
  */
 export function lineUpNudged(
   document: StudioDocument,
   way: GroundPoint,
   automatic: SiteLineUp | null = null,
+  steps = 1,
 ): StudioDocument {
   const now = lineUpOf(document, automatic);
   const reach = Math.hypot(way.east, way.north) || 1;
+  const by = steps * LINE_UP_STEP_M;
   return withLineUp(
     document,
     {
       ...now,
-      east: clamp(now.east + (way.east / reach) * LINE_UP_STEP_M, LINE_UP_SHIFT_MAX_M),
-      north: clamp(now.north + (way.north / reach) * LINE_UP_STEP_M, LINE_UP_SHIFT_MAX_M),
+      east: clamp(now.east + (way.east / reach) * by, LINE_UP_SHIFT_MAX_M),
+      north: clamp(now.north + (way.north / reach) * by, LINE_UP_SHIFT_MAX_M),
     },
     automatic,
   );
 }
 
 /**
- * The map dragged on the 3D: moved to `east`, `north` metres, kept to its 10 cm steps and its ±5 m;
- * its height stays.
+ * The map dragged on the 3D or the photo in 2D: moved to `east`, `north` metres, kept to its 10 cm
+ * steps and its limit; its height stays.
  */
 export function lineUpDragged(
   document: StudioDocument,

@@ -2,7 +2,7 @@ import {
   FLOORS_ABOVE_MAX,
   HEIGHT_DATA_QUALITIES,
   LINE_UP_LIFT_MAX_M,
-  LINE_UP_SHIFT_MAX_M,
+  LINE_UP_SHIFT_KEPT_MAX_M,
   SITE_DATA_CREDITS,
   SITE_DATA_GAPS,
   SITE_DATA_SOURCES,
@@ -124,8 +124,8 @@ export const siteDataKeptSchema = z
     floors: z.number().int().min(0).max(FLOORS_ABOVE_MAX).optional(),
     lineUp: z
       .object({
-        east: z.number().min(-LINE_UP_SHIFT_MAX_M).max(LINE_UP_SHIFT_MAX_M),
-        north: z.number().min(-LINE_UP_SHIFT_MAX_M).max(LINE_UP_SHIFT_MAX_M),
+        east: z.number().min(-LINE_UP_SHIFT_KEPT_MAX_M).max(LINE_UP_SHIFT_KEPT_MAX_M),
+        north: z.number().min(-LINE_UP_SHIFT_KEPT_MAX_M).max(LINE_UP_SHIFT_KEPT_MAX_M),
         lift: z.number().min(-LINE_UP_LIFT_MAX_M).max(LINE_UP_LIFT_MAX_M),
       })
       .strict()

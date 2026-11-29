@@ -23,6 +23,10 @@ export const FOCUS_JOBS = [
    * the bar's place; on a wider screen beside its button, and nothing else moves. A reader may open it.
    */
   'menu',
+  /** The line-up sheet is open over the straight-down picture: a drag moves the photo. */
+  'lining_up',
+  /** Match a corner: the foot asks for two taps, one on the photo, one on the lines. */
+  'matching',
 ] as const;
 export type FocusJob = (typeof FOCUS_JOBS)[number];
 
@@ -56,9 +60,13 @@ export function studioJobOf(
     readonly picture: boolean;
     /** The View panel or the picture panel: opened over everything else, so it comes first. */
     readonly menu: boolean;
+    /** The line-up sheet, or its Match a corner; `null` while closed. */
+    readonly lineUp?: 'sheet' | 'match' | null;
   },
 ): FocusJob {
   if (open.menu) return 'menu';
+  if (open.lineUp === 'match') return 'matching';
+  if (open.lineUp === 'sheet') return 'lining_up';
   if (open.roofs) return 'roofs';
   if (open.sheet) return 'sheet';
   return open.picture ? 'picture' : step;

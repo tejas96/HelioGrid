@@ -1,5 +1,4 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
 import type { SteadyStudio } from '@heliogrid/data/react';
 import {
   LINE_UP_LIFT_MAX_M,
@@ -10,17 +9,9 @@ import {
 } from '@heliogrid/domain';
 import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
-import {
-  Button,
-  Chip,
-  IconButton,
-  SegmentedControl,
-  ShellGlyph,
-  Slider,
-  Switch,
-  useFormat,
-} from '@heliogrid/ui';
+import { Button, Chip, SegmentedControl, Slider, Switch, useFormat } from '@heliogrid/ui';
 import { type Ref, useEffect, useId } from 'react';
+import { NudgeCross } from './NudgeCross';
 import { LidarFootMessage } from './StudioLidarFootMessage';
 import { StudioLidarKey } from './StudioLidarKey';
 import { StudioPanelHead } from './StudioPanelHead';
@@ -37,54 +28,6 @@ interface MoveFacts {
   /** The view's turn from north up, in radians: an arrow's way on the ground. */
   readonly turnOf: () => number;
   readonly phone: boolean;
-}
-
-/**
- * Four 10 cm arrows as one small cross — up over left, down, right — turned by the view, so each
- * moves the way it points on the screen.
- */
-function NudgeCross({
-  name,
-  labels,
-  turnOf,
-  onNudge,
-}: {
-  name: TranslatedText;
-  labels: {
-    readonly up: TranslatedText;
-    readonly down: TranslatedText;
-    readonly left: TranslatedText;
-    readonly right: TranslatedText;
-  };
-  turnOf: () => number;
-  onNudge: (way: { east: number; north: number }) => void;
-}) {
-  const go = (screenEast: number, screenNorth: number) => () => {
-    const turn = turnOf();
-    onNudge({
-      east: screenEast * Math.cos(turn) - screenNorth * Math.sin(turn),
-      north: screenEast * Math.sin(turn) + screenNorth * Math.cos(turn),
-    });
-  };
-  return (
-    <div className="hg-lidar-nudge">
-      <span>{name}</span>
-      <fieldset className="hg-lidar-cross" aria-label={name}>
-        <IconButton label={labels.up} variant="ghost" onClick={go(0, 1)}>
-          <ShellGlyph name="chevron-up" size="sm" />
-        </IconButton>
-        <IconButton label={labels.left} variant="ghost" onClick={go(-1, 0)}>
-          <ShellGlyph name="chevron-left" size="sm" />
-        </IconButton>
-        <IconButton label={labels.right} variant="ghost" onClick={go(1, 0)}>
-          <ShellGlyph name="chevron-right" size="sm" />
-        </IconButton>
-        <IconButton label={labels.down} variant="ghost" onClick={go(0, -1)}>
-          <ShellGlyph name="chevron" size="sm" />
-        </IconButton>
-      </fieldset>
-    </div>
-  );
 }
 
 /** The one picked building's height: which of its roofs, then the studio's slider, or its slope. */
@@ -252,7 +195,7 @@ function MapTab({ lidar, facts }: { lidar: Lidar; facts: MoveFacts }) {
           right: words.siteMapRight,
         }}
         turnOf={facts.turnOf}
-        onNudge={site.nudgeMap}
+        onNudge={(way) => site.nudgeMap(way)}
       />
       <Button variant="ghost" size="sm" disabled={!moved} onClick={site.mapBack}>
         {words.siteMapBack}

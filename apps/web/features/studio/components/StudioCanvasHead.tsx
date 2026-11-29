@@ -9,6 +9,7 @@ import { StudioCompass, type StudioCompassHandle } from './StudioCompass';
 import { useFilePick } from './StudioFilePick';
 import { StudioLengthBox } from './StudioLengthBox';
 import { LidarHeadStart, LidarHint, LidarKeyCard, LidarLooks, lidarShown } from './StudioLidar';
+import type { ChipLineUp } from './StudioLineUpTag';
 import { useMoving } from './StudioMoving';
 import { StudioPictureCards } from './StudioPictureCards';
 import { StudioPictureChip } from './StudioPictureChip';
@@ -162,6 +163,11 @@ export const StudioCanvasHead = memo(function StudioCanvasHead({
             key and the sun's bearing stacked at the end — on a phone, under the hint. */}
         <div className="hg-studio-under-head" data-phone={phone}>
           <LidarHint studio={studio} words={words} phone={phone} />
+          {studio.lineUp.sheet.open && studio.lineUp.sheet.match === null ? (
+            <p className="hg-studio-glass hg-studio-hint" role="status">
+              {words.lineUpHint}
+            </p>
+          ) : null}
           <div className="hg-studio-under-end">
             <LidarKeyCard studio={studio} words={words} phone={phone} />
             <StudioSunBearing words={words} />
@@ -235,8 +241,21 @@ function HeadPicture({
       planRow={<StudioPlanRow plan={studio.own.plan} studio={studio} words={words} />}
       {...pictureDataOf(studio, words, format)}
       foot={foot}
+      lineUp={chipLineUpOf(studio.lineUp, words)}
     />
   );
+}
+
+/** The line-up's word on the chip; a tap opens the sheet where the reader may adjust it. */
+function chipLineUpOf(lineUp: SteadyStudio['lineUp'], words: StudioCanvasWords): ChipLineUp | null {
+  const { status } = lineUp;
+  if (status === null) return null;
+  return {
+    status,
+    word: words.lineUpStatus(status),
+    label: words.lineUpChipLabel(status),
+    onAdjust: lineUp.canAdjust ? () => lineUp.moves.open(false) : null,
+  };
 }
 
 /** Your picture's line on the chip: a photo's day, or a drone map's sharpness and day (board 2.1, 3.1). */

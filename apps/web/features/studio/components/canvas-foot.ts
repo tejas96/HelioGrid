@@ -2,14 +2,17 @@ import type { StudioScreen } from '@heliogrid/data/react';
 import type { RefObject } from 'react';
 
 /**
- * Which part holds the foot, where the camera's room ends: LiDAR's Move, else the material picker,
- * else Roofs, else a roof's sheet, else the sun bar, else LiDAR's foot or the bar. The room is
- * measured again when one takes another's place.
+ * Which part holds the foot, where the camera's room ends: the line-up sheet, LiDAR's Move, else
+ * the material picker, else Roofs, else a roof's sheet, else the sun bar, else LiDAR's foot or the
+ * bar. The room is measured again when one takes another's place.
  */
 export function footHolderOf(
   studio: StudioScreen,
-): 'move' | 'picker' | 'roofs' | 'sheet' | 'sun' | 'lidar' | 'bar' {
+): 'move' | 'lineup' | 'picker' | 'roofs' | 'sheet' | 'sun' | 'lidar' | 'bar' {
   const lidar = studio.lidar.view.on && studio.view !== 'top';
+  // The line-up sheet holds the foot; Match a corner gives it to the foot's note.
+  const { sheet } = studio.lineUp;
+  if (sheet.open && sheet.match === null && studio.view === 'top') return 'lineup';
   // Move works on the scan: while it is not in (failed, offline, coming) LiDAR's own foot says why
   // and offers Try again, or a Move left open would hold the foot and draw nothing.
   if (lidar && studio.lidar.view.move !== null && studio.lidar.scan === 'in') return 'move';
@@ -44,6 +47,7 @@ export function footRefsOf(
     sun: of('sun'),
     bar: of('bar'),
     move: of('move'),
+    lineup: of('lineup'),
     lidar: of('lidar'),
   };
 }

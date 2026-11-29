@@ -50,6 +50,9 @@ interface LidarInput {
     readonly layers: readonly HeightLayer[];
     readonly dragMap: (to: GroundPoint) => void;
     readonly liftMap: (lift: number) => void;
+    /** The map's drag in hand, shared with the 2D photo's (`useSiteHeights`). */
+    readonly preview: SiteLineUp | null;
+    readonly previewLineUp: (lineUp: SiteLineUp | null) => void;
     /** Google's straight-down picture shows in the top view. */
     readonly straightDown: boolean;
   };
@@ -92,7 +95,7 @@ export function useLidar(input: LidarInput): {
   const [drag, setDrag] = useState<GroundPoint | null>(null);
   const [onScan, setOnScan] = useState(false);
   const [movedM, setMovedM] = useState<number | null>(null);
-  const [mapDrag, setMapDrag] = useState<SiteLineUp | null>(null);
+  const { preview: mapDrag, previewLineUp: setMapDrag } = site;
   const [heightHeld, setHeightHeld] = useState<number | null>(null);
   const dragBase = useRef<History<StudioDocument> | null>(null);
   // A new pick, or Move closed, ends the last move's message and the slider's choice.

@@ -22,6 +22,7 @@ import type {
   ViewPlace,
 } from '@heliogrid/domain';
 import type { LidarScreen } from './lidar-view';
+import type { LineUpScreen } from './line-up-view';
 import type { RoofModelShown } from './roof-model-shown';
 import type { RoofSheetRowMoves, RoofSheetRowsState } from './roof-sheet-rows-view';
 import type { RoofMoves, RoofPlaceMoves, RoofStepView } from './roof-step-view';
@@ -111,7 +112,8 @@ export interface StudioScreen
     /** How far the map is moved onto the picture: its shadows and the scan follow it. */
     readonly lineUp: SiteLineUp;
     readonly liftMap: (lift: number) => void;
-    readonly nudgeMap: (way: { east: number; north: number }) => void;
+    /** `steps` 10 cm steps the way an arrow points (Shift and a key: ten). */
+    readonly nudgeMap: (way: { east: number; north: number }, steps?: number) => void;
     /** The map dragged on the 3D to `to`, metres east and north. */
     readonly dragMap: (to: { east: number; north: number }) => void;
     readonly mapBack: () => void;
@@ -126,6 +128,8 @@ export interface StudioScreen
       metres: number,
     ) => (SiteFit & { readonly line: SiteFitLine }) | null;
   };
+  /** Line up the picture: the straight-down picture under the roofs in 2D. */
+  readonly lineUp: LineUpScreen;
   /** LiDAR in the 3D view (`T-M05-002g`). */
   readonly lidar: LidarScreen;
   readonly editing: StudioEditing;

@@ -106,6 +106,7 @@ export const StudioBottomBar = memo(function StudioBottomBar({
         line={shown.line}
         act={shown.act}
         chips={shown.chips}
+        sign={shown.sign}
         aboveJob={job}
         actsRef={job ? undefined : noteHolder}
         close={

@@ -30,7 +30,10 @@ export function StudioFootNote({
   aboveJob = false,
   actsRef,
   className,
+  sign = null,
 }: {
+  /** The mark in place of the tone's glyph: a check, or a step's number. */
+  sign?: ShellGlyphName | number | null;
   tone: MessageTone;
   line: TranslatedText;
   act: FootNoteAct | null;
@@ -56,7 +59,11 @@ export function StudioFootNote({
       data-closable={close !== null}
     >
       <span className="hg-studio-bar-sign" aria-hidden>
-        <ShellGlyph name={TONE_GLYPH[tone]} size="sm" tone="current" />
+        {typeof sign === 'number' ? (
+          <span className="hg-studio-bar-step">{sign}</span>
+        ) : (
+          <ShellGlyph name={sign ?? TONE_GLYPH[tone]} size="sm" tone="current" />
+        )}
       </span>
       {/* The act follows the words, and wraps under them where the row has no room; a choice's
           chips take the next row. Only this box wraps: the mark and × keep the bar's one row. */}

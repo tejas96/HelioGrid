@@ -11,6 +11,7 @@ import type {
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import type { useFormat } from '@heliogrid/ui';
 import type { ReactNode } from 'react';
+import { type FootSign, lineUpNote } from './line-up-bar-message';
 import { roofsMoment } from './roof-bar-status';
 import { roofWordsShown } from './roof-words-shown';
 import { StudioKindChips } from './StudioKindChips';
@@ -35,6 +36,8 @@ export interface BarView extends PassingMessage {
   readonly onClose: (() => void) | null;
   /** ×'s spoken name when it does more than close (Skip); `null`: Close. */
   readonly closeLabel: TranslatedText | null;
+  /** The mark in place of the tone's glyph: a check, or Match a corner's step; `null`: the tone's. */
+  readonly sign: FootSign | null;
   /**
    * `false` for a note that says why nothing can be changed (someone saved first, the lead is
    * closed): it has no ×, so the one reason is never hidden while every edit is refused.
@@ -57,7 +60,7 @@ export interface BarFacts {
 }
 
 type Candidate = Pick<BarView, 'tone' | 'line'> &
-  Partial<Pick<BarView, 'chips' | 'act' | 'onClose' | 'closeLabel' | 'closable'>> & {
+  Partial<Pick<BarView, 'chips' | 'act' | 'onClose' | 'closeLabel' | 'closable' | 'sign'>> & {
     /** `false`: a line that holds a job in hand, or waits to be read, never goes by itself. */
     readonly fades?: boolean;
   };
@@ -90,6 +93,7 @@ function message(tag: string, candidate: Candidate): BarView {
     onClose: candidate.onClose ?? null,
     closeLabel: candidate.closeLabel ?? null,
     closable: candidate.closable ?? true,
+    sign: candidate.sign ?? null,
     asks: act !== null || chips !== null,
     stays: candidate.fades === false,
   };
@@ -199,7 +203,8 @@ function noteMessages(facts: BarFacts): BarView[] {
     );
   }
   if (saving.kind === 'closed') {
-    notes.push(message('closed', { tone: 'warning', line: words.closed, closable: false }));
+    // × only puts it away: the head's mark still says the design is view only (owner, 29 Nov).
+    notes.push(message('closed', { tone: 'warning', line: words.closed }));
   }
   if (studio.pictureUpdated) {
     // Closing it is the Checked it held.
@@ -270,8 +275,11 @@ export function barMessagesOf(editing: StudioEditing, facts: BarFacts): BarView[
         fades: false,
       })
     : null;
+  // The line-up's note on the straight-down picture, said once; Match a corner's two steps.
+  const lined = lineUpNote(studio, words, editing);
   const messages = [
     ...noteMessages(facts),
+    ...(lined === null ? [] : [message(lined.tag, lined)]),
     ...(moment === null ? [] : [moment]),
     ...(site === null ? [] : [message(site.tag, site)]),
     ...(offSpot === null ? [] : [offSpot]),

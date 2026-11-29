@@ -5,8 +5,13 @@ import { Grid } from '@react-three/drei';
 import { memo } from 'react';
 import { groundSide } from './camera-limits';
 import type { RoofTopPicture } from './photo-reader';
+import type { GroundPicture } from './StudioGroundLayer';
+import { StudioGroundShift } from './StudioGroundShift';
 import { StudioOwnGround } from './StudioOwnGround';
-import { type GroundPicture, StudioPictureGround } from './StudioPictureGround';
+import { StudioPictureGround } from './StudioPictureGround';
+
+/** Compare's sky picture lays no roof top: the roofs wear the photo over it. */
+const NO_TOP = () => undefined;
 
 /** How high the grid lies over the ground, so the two never fight. */
 const GRID_LIFT_M = 0.02;
@@ -25,9 +30,27 @@ export const StudioGround = memo(function StudioGround({
   onSharp,
   onAround,
   onOwnTop,
+  shift,
+  under,
+  see,
+  underScale,
+  glide,
 }: {
+  /** A move made at once glides the photo there; a drag, or reduced motion, lands at once. */
+  glide: boolean;
   picture: StudioPicture;
   pictureScale: number;
+  /**
+   * The straight-down picture moved by the line-up, east and north, at its true size; `null`: the
+   * picture lies at its own place.
+   */
+  shift: { readonly east: number; readonly north: number } | null;
+  /** Compare: the sky picture the roofs were drawn on, under the photo; `null` with none. */
+  under: StudioPicture | null;
+  /** How much of the photo shows over it: 1 the photo alone. */
+  see: number;
+  /** The design's own stretch, which the sky picture under the photo keeps. */
+  underScale: number;
   palette: ThemePalette;
   hidden: boolean;
   onSharp: (picture: GroundPicture | null) => void;
@@ -37,23 +60,41 @@ export const StudioGround = memo(function StudioGround({
   return (
     <group visible={!hidden}>
       {picture.kind === 'sky' ? (
-        // The first true length stretches the picture about the pin with every roof on it.
-        <group scale={[pictureScale, 1, pictureScale]}>
-          <StudioPictureGround
-            pieces={picture.laid.pieces}
-            around={picture.laid.around}
-            strip={picture.laid.creditStrip}
-            page={palette.canvas}
-            onSharp={onSharp}
-            onAround={onAround}
-          />
-        </group>
+        // The first true length stretches the picture about the pin with every roof on it; the
+        // straight-down picture, true already, is moved by the line-up instead.
+        <StudioGroundShift shift={shift} glide={glide}>
+          <group scale={[pictureScale, 1, pictureScale]}>
+            <StudioPictureGround
+              pieces={picture.laid.pieces}
+              around={picture.laid.around}
+              strip={picture.laid.creditStrip}
+              page={palette.canvas}
+              onSharp={onSharp}
+              onAround={onAround}
+              opacity={under === null ? 1 : see}
+            />
+          </group>
+        </StudioGroundShift>
       ) : (
         <mesh rotation-x={-Math.PI / 2}>
           <planeGeometry args={[groundSide(), groundSide()]} />
           <meshBasicMaterial color={palette['canvas-sunken']} toneMapped={false} />
         </mesh>
       )}
+      {under?.kind === 'sky' ? (
+        // Compare: the sky picture under the photo, which tells the roofs nothing of its own.
+        <group scale={[underScale, 1, underScale]}>
+          <StudioPictureGround
+            pieces={under.laid.pieces}
+            around={under.laid.around}
+            strip={under.laid.creditStrip}
+            page={palette.canvas}
+            onSharp={NO_TOP}
+            onAround={NO_TOP}
+            under
+          />
+        </group>
+      ) : null}
       {picture.kind === 'own' ? (
         <StudioOwnGround picture={picture} plaster={palette['scene-wall']} onTop={onOwnTop} />
       ) : null}

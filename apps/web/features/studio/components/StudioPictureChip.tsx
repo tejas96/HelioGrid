@@ -7,6 +7,7 @@ import { Pressable, ShellGlyph } from '@heliogrid/ui';
 import { type ReactNode, useCallback, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useRadioPanel } from '../hooks/use-radio-panel';
+import { type ChipLineUp, LineUpTag } from './StudioLineUpTag';
 import { StudioPanelHead } from './StudioPanelHead';
 
 /** On a phone the panel opens at the canvas's foot, where the thumb is; elsewhere in place. */
@@ -183,7 +184,10 @@ export function StudioPictureChip({
   foot,
   thumbOnly,
   hidden,
+  lineUp = null,
 }: {
+  /** The line-up's word on the straight-down picture; `null` where it says none. */
+  lineUp?: ChipLineUp | null;
   /** A job is in hand: the thumb alone, which cannot be pressed. */
   thumbOnly: boolean;
   /** The 3D view: the picture is the top view's, and steps aside (`T-M05-002g`). */
@@ -257,6 +261,7 @@ export function StudioPictureChip({
         label={words.pictureLabel(title)}
         onPress={() => setOpen(!open)}
       />
+      {lineUp === null || thumbOnly ? null : <LineUpTag lineUp={lineUp} />}
       {open && !thumbOnly ? (
         <Foot at={foot}>
           <div

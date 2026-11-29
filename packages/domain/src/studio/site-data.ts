@@ -45,6 +45,12 @@ export const FLOORS_ABOVE_MAX = 60;
 /** A person lines the height map up with the picture: lifted ±3 m and moved ±5 m, by 10 cm. */
 export const LINE_UP_LIFT_MAX_M = 3;
 export const LINE_UP_SHIFT_MAX_M = 5;
+/**
+ * How far a kept line-up may move, which every reader accepts: ±15 m, a tower about 50 m tall at
+ * the lean measured at Sangli (0.29 m a metre of height). Readers take it a release before the
+ * studio moves past `LINE_UP_SHIFT_MAX_M`, so an older reader never meets a line-up it refuses.
+ */
+export const LINE_UP_SHIFT_KEPT_MAX_M = 15;
 export const LINE_UP_STEP_M = 0.1;
 
 /**
