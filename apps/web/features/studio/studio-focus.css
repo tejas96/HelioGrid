@@ -101,6 +101,14 @@
   position: absolute;
 }
 
+/* A job pill's buttons: one row, centred, a small gap between them. */
+.hg-studio-bar-acts {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
 /* A round tool in the bar keeps its size; only the worded buttons share the row. */
 .hg-studio-bar-acts > .hg-studio-magnet,
 .hg-studio-bar-acts > .hg-icon-button {

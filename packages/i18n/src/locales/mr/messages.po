@@ -940,7 +940,7 @@ msgid "{count, plural, one {Opened # time} other {Opened # times}} · last {when
 msgstr "{count, plural, one {# वेळा उघडली} other {# वेळा उघडली}} · शेवटची {when} · {device}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:65
+#: src/copy/studio-roof-kinds.ts:62
 msgid "{count, plural, one {Parapet on # side} other {Parapet on # sides}}"
 msgstr "{count, plural, one {# बाजूला कठडा} other {# बाजूंना कठडा}}"
 
@@ -1347,6 +1347,11 @@ msgid "{energy} kWh a year · payback {years} years"
 msgstr "वर्षाला {energy} kWh · {years} वर्षांत परतफेड"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-roof-kinds.ts:54
+msgid "{facts} · to check"
+msgstr "{facts} · तपासायचे आहे"
+
+#. js-lingui-explicit-id
 #: src/copy/lead-timeline.ts:50
 msgid "{field} changed"
 msgstr "{field} बदलले"
@@ -1579,25 +1584,15 @@ msgid "{height} · {floor}"
 msgstr "{height} · {floor}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:53
+#: src/copy/studio-roof-kinds.ts:48
 #: src/copy/studio-roof-list.ts:32
 msgid "{height} above {roof}"
 msgstr "{roof} पेक्षा {height} वर"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:54
+#: src/copy/studio-roof-kinds.ts:49
 msgid "{height} above {roof} · on posts"
 msgstr "{roof} पेक्षा {height} वर · खांबांवर"
-
-#. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:42
-msgid "{height} above {roof} · on posts · to check"
-msgstr "{roof} पेक्षा {height} वर · खांबांवर · तपासायचे आहे"
-
-#. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:41
-msgid "{height} above {roof} · to check"
-msgstr "{roof} पेक्षा {height} वर · तपासायचे आहे"
 
 #. js-lingui-explicit-id
 #: src/copy/shell.ts:37
@@ -2184,7 +2179,7 @@ msgid "{name} declined the invite"
 msgstr "{name} यांनी आमंत्रण नाकारले"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:62
+#: src/copy/studio-roof-kinds.ts:59
 msgid "{name} deleted · Undo brings it back"
 msgstr "{name} काढले · पूर्ववत करा ने परत येईल"
 
@@ -2254,7 +2249,7 @@ msgid "{name} is first"
 msgstr "{name} सर्वात वर आहे"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:81
+#: src/copy/studio-roof-kinds.ts:78
 msgid "{name} is its own roof now · Undo puts it back"
 msgstr "{name} आता स्वतःचे वेगळे छत आहे · पूर्ववत करा ने परत होईल"
 
@@ -2361,7 +2356,7 @@ msgid "{name} split"
 msgstr "{name} ची विभागणी"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:63
+#: src/copy/studio-roof-kinds.ts:60
 msgid "{name} sticks out · to check"
 msgstr "{name} बाहेर आले आहे · तपासायचे आहे"
 
@@ -2456,12 +2451,12 @@ msgid "{name}: to check"
 msgstr "{name}: तपासायचे आहे"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:52
+#: src/copy/studio-roof-kinds.ts:47
 msgid "{name}?"
 msgstr "{name}?"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:51
+#: src/copy/studio-roof-kinds.ts:46
 msgid "{name}? {facts}"
 msgstr "{name}? {facts}"
 
@@ -4179,14 +4174,9 @@ msgid "A sloped roof at golden hour"
 msgstr "उतरते छत, संध्याकाळच्या सोनेरी प्रकाशात"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:57
+#: src/copy/studio-roof-kinds.ts:52
 msgid "A storey above"
 msgstr "एक मजला वर"
-
-#. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:46
-msgid "A storey above · to check"
-msgstr "एक मजला वर · तपासायचे आहे"
 
 #. js-lingui-explicit-id
 #: src/copy/actor-class.ts:33
@@ -6739,7 +6729,7 @@ msgid "Changed on another device — reload"
 msgstr "दुसऱ्या डिव्हाइसवर बदलले — पुन्हा लोड करा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:59
+#: src/copy/studio-roof-kinds.ts:56
 msgid "Changed to {name}. Undo puts it back."
 msgstr "{name} मध्ये बदलले. पूर्ववत करा ने परत होईल."
 
@@ -6770,7 +6760,7 @@ msgid "Check in and out of a site, and log a visit and its outcome"
 msgstr "साइटवर चेक-इन आणि चेक-आउट करा, आणि भेट व तिचा निकाल नोंदवा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:49
+#: src/copy/studio-roof-kinds.ts:44
 #: src/copy/studio-sheet.ts:50
 msgid "Check it on site."
 msgstr "साइटवर तपासा."
@@ -7599,7 +7589,7 @@ msgid "Copy number"
 msgstr "नंबर कॉपी करा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:61
+#: src/copy/studio-roof-kinds.ts:58
 msgid "Copy of {roof} · drag it onto its house"
 msgstr "{roof} ची प्रत · ती तिच्या घरावर ओढा"
 
@@ -8266,7 +8256,7 @@ msgid "Customers open and answer their links"
 msgstr "ग्राहक त्यांच्या लिंक उघडून उत्तर देतात"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:82
+#: src/copy/studio-roof-kinds.ts:79
 msgid "Cut from {name}’s edge · Undo puts it back"
 msgstr "{name} च्या कडेतून कापले · पूर्ववत करा ने परत होईल"
 
@@ -10067,7 +10057,7 @@ msgid "Flat"
 msgstr "सपाट"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:71
+#: src/copy/studio-roof-kinds.ts:68
 msgid "Floor {floor} · {height}"
 msgstr "मजला {floor} · {height}"
 
@@ -12103,7 +12093,7 @@ msgid "Its name"
 msgstr "याचे नाव"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:48
+#: src/copy/studio-roof-kinds.ts:43
 msgid "Its own roof type · same building"
 msgstr "स्वतःचा छत प्रकार · तीच इमारत"
 
@@ -12128,7 +12118,7 @@ msgid "Join with {roof}"
 msgstr "{roof} ला जोडा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:60
+#: src/copy/studio-roof-kinds.ts:57
 msgid "Joined with {roof}"
 msgstr "{roof} ला जोडले"
 
@@ -12629,27 +12619,27 @@ msgid "Letterhead"
 msgstr "लेटरहेड"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:70
+#: src/copy/studio-roof-kinds.ts:67
 msgid "Level with {roof}’s parapet top · {height}"
 msgstr "{roof} च्या कठड्याच्या वरच्या पातळीइतके · {height}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:75
+#: src/copy/studio-roof-kinds.ts:72
 msgid "Level with {roof}’s ridge · {height}"
 msgstr "{roof} च्या कळसाइतके · {height}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:69
+#: src/copy/studio-roof-kinds.ts:66
 msgid "Level with {roof}’s top · {height}"
 msgstr "{roof} च्या वरच्या पातळीइतके · {height}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:73
+#: src/copy/studio-roof-kinds.ts:70
 msgid "Level with the eave · {height}"
 msgstr "छपराच्या कडेइतकी · {height}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:74
+#: src/copy/studio-roof-kinds.ts:71
 msgid "Level with the height map · {height}"
 msgstr "उंची नकाशाइतकी · {height}"
 
@@ -15436,23 +15426,23 @@ msgid "No parapet"
 msgstr "कठडा नाही"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:76
+#: src/copy/studio-roof-kinds.ts:73
 msgid "No parapet on this roof"
 msgstr "या छतावर कठडा नाही"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:80
+#: src/copy/studio-roof-kinds.ts:77
 #: src/copy/studio-sheet.ts:78
 msgid "No parapet where {roof}’s wall stands"
 msgstr "जिथे {roof} ची भिंत आहे तिथे कठडा नाही"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:78
+#: src/copy/studio-roof-kinds.ts:75
 msgid "No parapet where the stair room stands"
 msgstr "जिथे जिन्याची खोली आहे तिथे कठडा नाही"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:79
+#: src/copy/studio-roof-kinds.ts:76
 msgid "No parapet where the upper floor stands"
 msgstr "जिथे वरचा मजला आहे तिथे कठडा नाही"
 
@@ -17137,7 +17127,7 @@ msgid "Open Design {number}"
 msgstr "डिझाइन {number} उघडा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:43
+#: src/copy/studio-roof-kinds.ts:41
 msgid "Open down to the floor below"
 msgstr "खालच्या मजल्यापर्यंत मोकळे"
 
@@ -17482,14 +17472,9 @@ msgid "Over another face"
 msgstr "दुसऱ्या भागावर"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:56
+#: src/copy/studio-roof-kinds.ts:51
 msgid "Over both arms"
 msgstr "दोन्ही बाजूंच्या वर"
-
-#. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:45
-msgid "Over both arms · to check"
-msgstr "दोन्ही बाजूंच्या वर · तपासायचे आहे"
 
 #. js-lingui-explicit-id
 #: src/copy/lead-detail-parts.ts:99
@@ -17743,7 +17728,7 @@ msgid "Parapet"
 msgstr "कठडा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:68
+#: src/copy/studio-roof-kinds.ts:65
 #: src/copy/studio-sheet.ts:37
 msgid "Parapet all round"
 msgstr "सगळीकडे कठडा"
@@ -17812,14 +17797,9 @@ msgid "Partial"
 msgstr "अंशतः"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:55
+#: src/copy/studio-roof-kinds.ts:50
 msgid "Partly over {roof}"
 msgstr "काही भाग {roof} च्या वर"
-
-#. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:44
-msgid "Partly over {roof} · to check"
-msgstr "काही भाग {roof} च्या वर · तपासायचे आहे"
 
 #. js-lingui-explicit-id
 #: src/copy/payments-screen.ts:34
@@ -20655,7 +20635,7 @@ msgid "Same as {name}"
 msgstr "{name} सारखा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:72
+#: src/copy/studio-roof-kinds.ts:69
 msgid "Same as the other sides · {height}"
 msgstr "बाकीच्या बाजूंइतकी · {height}"
 
@@ -21725,13 +21705,13 @@ msgid "Shared or opened"
 msgstr "शेअर केला किंवा उघडला"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:77
+#: src/copy/studio-roof-kinds.ts:74
 #: src/copy/studio-sheet.ts:77
 msgid "Shared with {roof} · no parapet"
 msgstr "{roof} सोबत सामायिक · कठडा नाही"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:47
+#: src/copy/studio-roof-kinds.ts:42
 msgid "Shares {roof}’s edge"
 msgstr "{roof} सोबत एक कड सामायिक"
 
@@ -22692,7 +22672,7 @@ msgid "Steps appear here as the job moves."
 msgstr "काम पुढे सरकेल तसे टप्पे इथे दिसतात."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof-kinds.ts:64
+#: src/copy/studio-roof-kinds.ts:61
 msgid "Sticks out {length} · to check"
 msgstr "{length} बाहेर आले आहे · तपासायचे आहे"
 

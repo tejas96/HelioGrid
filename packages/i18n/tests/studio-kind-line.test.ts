@@ -1,7 +1,7 @@
 import type { KindLine, RoofBecame } from '@heliogrid/domain';
 import { UI_LANGUAGES } from '@heliogrid/domain';
 import { describe, expect, it } from 'vitest';
-import { kindLineWords } from '../src/copy/studio-roof-kinds';
+import { kindLineWords, roofBecameStatus } from '../src/copy/studio-roof-kinds';
 import { createTranslator } from '../src/runtime';
 
 const ROOF_1 = { kind: 'roof', number: 1 } as const;
@@ -71,10 +71,10 @@ describe('kindLineWords — the line after a roof closes asks its kind in one li
     for (const language of UI_LANGUAGES) {
       const { t } = await createTranslator(language);
       // The status's own "· to check", as this language says it: the asked line drops it.
-      const facts = { height: 'H', roof: 'R' };
-      const marked = t({ id: '{height} above {roof} · to check' }, facts);
-      const plain = t({ id: '{height} above {roof}' }, facts);
-      const toCheck = marked.replace(plain, '').replace('·', '').trim();
+      const toCheck = t({ id: '{facts} · to check' }, { facts: 'F' })
+        .replace('F', '')
+        .replace('·', '')
+        .trim();
       expect(toCheck.length, language).toBeGreaterThan(0);
       for (const roofBecame of cases) {
         const line = kindLineWords(t, lineOf(roofBecame), metres).line;
@@ -82,5 +82,27 @@ describe('kindLineWords — the line after a roof closes asks its kind in one li
         expect(line, language).not.toContain(toCheck);
       }
     }
+  });
+
+  it.each([
+    [
+      'a storey above waits for a look',
+      became({ is: 'upper_floor', aboveM: 3 }),
+      'A storey above · to check',
+    ],
+    [
+      'a building beside does not',
+      became({ is: 'building', place: 'beside' }),
+      'Shares Roof 1’s edge',
+    ],
+    ['beside, with no height yet, only waits', became({ aboveM: null }), 'Check it on site.'],
+    [
+      'with no height and nothing to check, says nothing',
+      became({ aboveM: null, toCheck: false }),
+      null,
+    ],
+  ])('the status reads the same facts: %s', async (_case, roofBecame, status) => {
+    const { t } = await createTranslator('en');
+    expect(roofBecameStatus(t, roofBecame, metres)).toBe(status);
   });
 });

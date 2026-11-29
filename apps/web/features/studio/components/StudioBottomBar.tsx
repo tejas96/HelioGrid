@@ -100,6 +100,8 @@ export const StudioBottomBar = memo(function StudioBottomBar({
     <>
       {foot}
       <StudioFootNote
+        // A new message is a new note: it rises in, as the first one did.
+        key={shown.key}
         tone={shown.tone}
         line={shown.line}
         act={shown.act}

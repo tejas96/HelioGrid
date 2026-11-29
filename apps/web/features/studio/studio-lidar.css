@@ -112,7 +112,8 @@
 }
 
 /* The studio's bar takes the width of the foot or the sheet it stands over; its line the room. */
-.hg-lidar-bar {
+.hg-studio-bar.hg-lidar-bar {
+  align-self: stretch;
   max-inline-size: none;
   justify-self: stretch;
 }
