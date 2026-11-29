@@ -4,7 +4,6 @@ import {
   lidarFootOf,
   lidarHintOf,
   lidarTopFixOf,
-  lineUpAtEdge,
   type RoofName,
   type RoofSunlight,
   roofNameOf,
@@ -66,7 +65,6 @@ export function lidarScreenOf(at: LidarScreenFacts): Omit<LidarScreen, 'moves'> 
     onScan: at.onScan,
     movedM: at.movedM,
     offSpot: offBuildings.length > 0,
-    mapAtEdge: lineUpAtEdge(lineUp),
   };
   const reads = at.reads?.roofs ?? {};
   const scanHere = (index: number) => {

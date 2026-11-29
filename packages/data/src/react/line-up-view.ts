@@ -1,6 +1,5 @@
 import type {
   GroundPoint,
-  LineUpEdges,
   LineUpSheet,
   LineUpSheetLine,
   LineUpStatus,
@@ -23,8 +22,6 @@ export interface LineUpScreen {
   readonly line: LineUpSheetLine;
   /** The line-up as it shows, live under a drag: the sheet's offset. */
   readonly shown: SiteLineUp;
-  /** The ways the photo stands at its limit: those arrows turn off. */
-  readonly edges: LineUpEdges;
   /**
    * The 2D photo's move on the ground, east and north; `null` where the picture lies at its own
    * place (the sky picture, your own, a design drawn on the straight-down picture).

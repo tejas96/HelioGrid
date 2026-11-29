@@ -1,7 +1,7 @@
 import type { PictureStamp, StudioDocument } from './document';
 import type { GroundPoint } from './ground';
-import { LINE_UP_SHIFT_MAX_M, LINE_UP_STEP_M, type SiteLineUp } from './site-data';
-import { lineUpAtEdge, lineUpDragged, lineUpOf } from './site-view';
+import type { SiteLineUp } from './site-data';
+import { lineUpDragged, lineUpOf } from './site-view';
 
 /**
  * Line up the picture (`T-M05-002`, the RFC "Line up the true-position picture in 2D", board v7):
@@ -145,21 +145,16 @@ export function lineUpJobOf(sheet: LineUpSheet): 'sheet' | 'match' | null {
 }
 
 /** The line under the sheet's title. */
-export type LineUpSheetLine = 'automatic' | 'by_hand' | 'matched' | 'not_lined_up' | 'at_limit';
+export type LineUpSheetLine = 'automatic' | 'by_hand' | 'matched' | 'not_lined_up';
 
-export function lineUpSheetLineOf(
-  status: LineUpStatus,
-  hand: LineUpHand | null,
-  lineUp: SiteLineUp,
-): LineUpSheetLine {
-  if (status === 'by_hand' && lineUpAtEdge(lineUp)) return 'at_limit';
+export function lineUpSheetLineOf(status: LineUpStatus, hand: LineUpHand | null): LineUpSheetLine {
   if (status === 'by_hand') return hand === 'matched' ? 'matched' : 'by_hand';
   return status === 'automatic' ? 'automatic' : 'not_lined_up';
 }
 
 /**
  * Match a corner: the photo moved so the ground point tapped on it, `onPhoto` — where it shows
- * now — lands on `onLines`, the same corner of the drawn lines. Kept to 10 cm and the limit.
+ * now — lands on `onLines`, the same corner of the drawn lines, however far. Kept to 10 cm.
  */
 export function lineUpMatched(
   document: StudioDocument,
@@ -176,24 +171,6 @@ export function lineUpMatched(
     },
     automatic,
   );
-}
-
-/** Which ways the line-up stands at its limit: an arrow that way turns off. */
-export interface LineUpEdges {
-  readonly east: boolean;
-  readonly west: boolean;
-  readonly north: boolean;
-  readonly south: boolean;
-}
-
-export function lineUpEdgesOf(lineUp: SiteLineUp): LineUpEdges {
-  const edge = LINE_UP_SHIFT_MAX_M - LINE_UP_STEP_M / 2;
-  return {
-    east: lineUp.east >= edge,
-    west: lineUp.east <= -edge,
-    north: lineUp.north >= edge,
-    south: lineUp.north <= -edge,
-  };
 }
 
 /**
