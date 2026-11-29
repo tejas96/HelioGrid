@@ -288,11 +288,11 @@
   flex-basis: 100%;
 }
 
-/* An upright phone: a note takes the room between the pencil's column and Zoom's, over the tool
-   row there; the pencil, Roofs and Zoom stay in reach — a note may tell a person to tap them. */
+/* An upright phone: a note takes the foot's whole width, as the Roofs list does, over the tools;
+   × gives them back (owner). */
 @media (width < 968px) {
   .hg-studio[data-upright="true"] .hg-studio-bar[data-kind="note"]:not([data-above-job="true"]) {
-    grid-column: 2;
+    grid-column: 1 / -1;
     justify-self: stretch;
     max-inline-size: 100%;
   }
