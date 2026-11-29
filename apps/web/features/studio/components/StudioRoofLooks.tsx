@@ -20,6 +20,7 @@ import {
   type RoofGeometries,
   roofGeometries,
 } from './roof-dressed-mesh';
+import { RECEIVE_ONLY_DEPTH } from './shadow-receive-only';
 
 /**
  * The roofs' meshes in what each wears (`T-M05-002`, part e, roof looks): plaster walls and the
@@ -132,7 +133,12 @@ function LookMesh({
 }) {
   const clear = look.seeThrough;
   return (
-    <mesh geometry={look.geometry} castShadow={!clear} receiveShadow>
+    <mesh
+      geometry={look.geometry}
+      castShadow={!clear}
+      receiveShadow
+      {...(clear ? { customDepthMaterial: RECEIVE_ONLY_DEPTH } : {})}
+    >
       {/* three.js builds a material's shader once, for the maps it has then: the maps arriving
           later are a new material, or the look stays its plain colour. */}
       <meshStandardMaterial
@@ -180,7 +186,7 @@ export function StudioRoofLooks({
           transparent={fades}
         />
       </mesh>
-      <mesh geometry={model.undersides} receiveShadow>
+      <mesh geometry={model.undersides} receiveShadow customDepthMaterial={RECEIVE_ONLY_DEPTH}>
         <meshStandardMaterial
           ref={keep}
           color={palette['scene-wall']}
@@ -230,7 +236,7 @@ export function StudioRoofLooks({
           fades={fades}
         />
       ))}
-      <mesh geometry={model.glass} receiveShadow>
+      <mesh geometry={model.glass} receiveShadow customDepthMaterial={RECEIVE_ONLY_DEPTH}>
         <meshStandardMaterial
           ref={keep}
           color={palette['scene-roof-glass']}

@@ -236,7 +236,11 @@ export function StudioScene({
   return (
     <Canvas
       frameloop="demand"
-      shadows={look.softShadows ? 'soft' : 'basic'}
+      // Soft edges are variance shadows: on the iOS simulator's web view (iOS 26.5), three.js's
+      // 'soft' depth-comparison read drew dark squares turning with the sun across LiDAR's scan;
+      // a variance map read right there and on Chrome. A mesh that only receives shade casts
+      // none (`RECEIVE_ONLY_DEPTH`), since a variance map draws receivers too.
+      shadows={look.softShadows ? 'variance' : 'basic'}
       dpr={[1, look.maxPixelRatio]}
       camera={CAMERA_START}
       fallback={fallback}
