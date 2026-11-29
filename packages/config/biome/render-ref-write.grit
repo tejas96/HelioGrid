@@ -1,0 +1,41 @@
+// A hook or a component writes no ref while it renders. React may render twice (StrictMode) or
+// throw a render away (concurrent rendering), and a ref written there keeps a value the screen
+// never showed, which a move then reads as the present: stale state. Write the ref where the
+// change is made (the setter, the move) or in an effect — `useInsertionEffect` for a value a
+// listener or a later effect reads, as it runs before every layout effect. A component is a named
+// function, declared or passed to `memo`/`forwardRef` (`memo(function Part() {…})`). A write
+// inside a function the body declares (a move, a handler, an effect) is not a render and passes,
+// and so does React's one allowed render write: filling an empty ref once, under `ref.current ===
+// null` (or `== null`, `=== undefined`).
+// `useEffectEvent` is refused: Next 15's own bundled React (a 19.2 canary) has none, so it throws
+// on the running page while the 19.2.3 types pass the build.
+or {
+  JsAssignmentExpression() as $write where {
+    $write <: r"(?s)^[\w$.\[\]]*\.current\b[\w$.\[\]]*\s*=[^=].*",
+    $write <: or {
+      within JsFunctionDeclaration(id=$name) where { $name <: r"^(?:use[A-Z]|[A-Z])\w*$" } ,
+      within JsFunctionExpression(id=$named) where { $named <: r"^(?:use[A-Z]|[A-Z])\w*$" }
+    },
+    $write <: not within JsArrowFunctionExpression() ,
+    $write <: not within JsFunctionExpression(id=$inner) where {
+      $inner <: not r"^(?:use[A-Z]|[A-Z])\w*$"
+    } ,
+    $write <: not within JsMethodObjectMember() ,
+    $write <: not within JsGetterObjectMember() ,
+    $write <: not within JsSetterObjectMember() ,
+    $write <: not within JsFunctionDeclaration(id=$inner) where {
+      $inner <: not r"^(?:use[A-Z]|[A-Z])\w*$"
+    } ,
+    $write <: not within JsIfStatement(test=$empty) where {
+      $empty <: r"(?s)^[\w$.\[\]]+\.current\s*===?\s*(?:null|undefined)$"
+    } ,
+    register_diagnostic(span=$write, message="A ref written while rendering — a thrown-away or repeated render leaves a value the screen never showed. Write it where the change is made, or in useInsertionEffect.")
+  },
+  JsImportNamedClause() as $import where {
+    $import <: r"(?s).*\buseEffectEvent\b.*",
+    $import <: within JsImport() as $from where {
+      $from <: r"(?s).*\bfrom\s+[\x22\x27]react[\x22\x27].*"
+    } ,
+    register_diagnostic(span=$import, message="useEffectEvent does not exist in Next 15's bundled React and throws on the page — keep the newest value in a ref written in useInsertionEffect.")
+  }
+}

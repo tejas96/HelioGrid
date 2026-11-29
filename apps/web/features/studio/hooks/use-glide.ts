@@ -1,7 +1,7 @@
 'use client';
 import type { GroundPoint } from '@heliogrid/domain';
 import { theme } from '@heliogrid/theme';
-import { type RefObject, useLayoutEffect, useRef } from 'react';
+import { type RefObject, useInsertionEffect, useLayoutEffect, useRef } from 'react';
 import { pointText } from '../components/roof-marks-place';
 import { eased } from '../components/StudioRoofMotion';
 
@@ -23,8 +23,12 @@ export function useGlide(
   },
 ) {
   const { glide, drawn } = how;
-  const moved = useRef(how.moved);
-  moved.current = how.moved;
+  // Lays the marks again from the newest drawing, read by each step of the glide.
+  const moved = () => how.moved();
+  const movedNow = useRef(moved);
+  useInsertionEffect(() => {
+    movedNow.current = moved;
+  });
   const shown = useRef<GroundPoint | null>(null);
   // Keyed on the point's two numbers: a render that brings the same point leaves a glide running.
   const { east, north } = to;
@@ -54,7 +58,7 @@ export function useGlide(
         north: from.north + (at.north - from.north) * s,
       });
       // Between renders nothing lays the marks: each step lays them again.
-      moved.current();
+      movedNow.current();
       if (s < 1) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);

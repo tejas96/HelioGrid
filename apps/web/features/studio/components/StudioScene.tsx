@@ -160,11 +160,12 @@ export interface StudioSceneProps {
 
 /** The camera's room: the sky picture's sharp ground, or the scan's while LiDAR hides the picture. */
 function cameraRoomOf(
-  lidar: LidarLayerShown,
+  lidarOn: boolean,
+  scanGround: ClearGround | null,
   picture: Parameters<typeof clearGroundOf>[0],
   pictureScale: number,
 ): ClearGround | null {
-  if (lidar.on && lidar.ground !== null) return lidar.ground;
+  if (lidarOn && scanGround !== null) return scanGround;
   return scaledBox(clearGroundOf(picture), pictureScale);
 }
 
@@ -199,9 +200,7 @@ export function StudioScene({
   lidar,
   sunSky,
 }: StudioSceneProps) {
-  // biome-ignore lint/plugin: the web's WebGL picture of the ground, handed on to the roofs' tops
   const [sharp, setSharp] = useState<RoofTopPicture | null>(null);
-  // biome-ignore lint/plugin: your picture's WebGL texture, handed on to the roofs' tops as the sky's is
   const [ownTop, setOwnTop] = useState<RoofTopPicture | null>(null);
   const pictureScale = readScale ?? 1;
   // One picture for the roofs while nothing about it changes: a new one rebuilds every roof.
@@ -224,7 +223,12 @@ export function StudioScene({
     [palette, lidar.on, waiting, view],
   );
   const sunPath = useSunPath(fit, sunSky);
-  const clear = cameraRoomOf(lidar, picture, pictureScale);
+  // The same room while the picture, its stretch and the scan's ground stay.
+  const { on: lidarOn, ground: scanGround } = lidar;
+  const clear = useMemo(
+    () => cameraRoomOf(lidarOn, scanGround, picture, pictureScale),
+    [lidarOn, scanGround, picture, pictureScale],
+  );
   const shadowRoom = useMemo(
     () => shadowRoomOf(roofScene, pictureScale),
     [roofScene, pictureScale],

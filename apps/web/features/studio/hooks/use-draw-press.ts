@@ -1,7 +1,14 @@
 'use client';
 import type { StudioScreen } from '@heliogrid/data/react';
 import type { GroundPoint } from '@heliogrid/domain';
-import { type PointerEvent, type RefObject, useEffect, useRef, useState } from 'react';
+import {
+  type PointerEvent,
+  type RefObject,
+  useEffect,
+  useInsertionEffect,
+  useRef,
+  useState,
+} from 'react';
 import type { StudioDrive } from '../components/StudioCameraRig';
 import { pointerScaleAt } from '../snap-reach';
 
@@ -122,7 +129,6 @@ export function useDrawPress(
   // The fingers down on the map while drawing; a second one makes the press the map's.
   const fingers = useRef(new Map<number, Finger>());
   const pinched = useRef(false);
-  // biome-ignore lint/plugin: where the aiming finger is on the page, which the loupe follows
   const [aim, setAim] = useState<{ x: number; y: number } | null>(null);
   // While drawing, a spot near the plan lies on its corner or its line (`T-M05-002d`, board 4.6).
   const magnet = studio.bar?.kind === 'drawing' && studio.bar.magnet;
@@ -214,13 +220,19 @@ export function useDrawPress(
   // let go, or the window loses it.
   const canClose = studio.bar?.kind === 'drawing' && studio.bar.canClose;
   const { canUndo, canRedo } = studio;
+  // The keys read the studio as last drawn, so the window's listeners are added once, never on
+  // every render a move makes.
+  const keyed = useRef({ studio, can: { close: canClose, undo: canUndo, redo: canRedo } });
+  useInsertionEffect(() => {
+    keyed.current = { studio, can: { close: canClose, undo: canUndo, redo: canRedo } };
+  });
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Alt') moves.drawFree(event.type === 'keydown');
-      if (event.type === 'keydown')
-        drawKey(event, studio, { close: canClose, undo: canUndo, redo: canRedo });
+      const now = keyed.current;
+      if (event.key === 'Alt') now.studio.moves.drawFree(event.type === 'keydown');
+      if (event.type === 'keydown') drawKey(event, now.studio, now.can);
     };
-    const onBlur = () => moves.drawFree(false);
+    const onBlur = () => keyed.current.studio.moves.drawFree(false);
     window.addEventListener('keydown', onKey);
     window.addEventListener('keyup', onKey);
     window.addEventListener('blur', onBlur);
@@ -229,7 +241,7 @@ export function useDrawPress(
       window.removeEventListener('keyup', onKey);
       window.removeEventListener('blur', onBlur);
     };
-  }, [studio, canClose, canUndo, canRedo, moves]);
+  }, []);
   const onPointerLeave = (event: PointerEvent<HTMLDivElement>) => {
     if (drawing && event.pointerType === 'mouse') moves.hover(null);
   };

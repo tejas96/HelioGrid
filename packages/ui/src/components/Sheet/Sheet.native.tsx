@@ -1,5 +1,5 @@
 import { theme } from '@heliogrid/theme';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useInsertionEffect, useMemo, useRef, useState } from 'react';
 import type { LayoutChangeEvent, StyleProp, ViewStyle } from 'react-native';
 import { Animated, BackHandler, PanResponder, StyleSheet, View } from 'react-native';
 import { colors } from '../../primitives/Color/colors';
@@ -88,10 +88,12 @@ export function Sheet({
   const tuck = useSheetTuck(scrolled);
   const draggable = dragToDismiss && dismissible;
   const { panelLift, bottomInset } = useKeyboardLift(open, size, usePortalBottomInset());
-  /* Read through a ref: Android calls the newest listener first, so re-registering on a new
-     `onClose` would put a lower sheet's Back above the sheet on top of it. */
-  const closeOnBack = useRef(onClose);
-  closeOnBack.current = onClose;
+  /* Read through a ref kept current: Android calls the newest listener first, so re-registering on a
+     new `onClose` would put a lower sheet's Back above the sheet on top of it. */
+  const closeNow = useRef(onClose);
+  useInsertionEffect(() => {
+    closeNow.current = onClose;
+  });
 
   /* A sheet that is not dismissible still holds Back while open: a decision is answered by its own
      buttons, never by leaving the page beneath it. */
@@ -99,9 +101,9 @@ export function Sheet({
     if (!open) return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       if (!dismissible) return true;
-      if (closeOnBack.current === undefined) return false;
-      closeOnBack.current();
-      return true;
+      const close = closeNow.current;
+      close?.();
+      return close !== undefined;
     });
     return () => back.remove();
   }, [open, dismissible]);

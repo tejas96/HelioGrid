@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useInsertionEffect, useRef } from 'react';
 import { BackHandler } from 'react-native';
 
 /**
@@ -7,12 +7,14 @@ import { BackHandler } from 'react-native';
  * the app, with the layer still drawn.
  */
 export function useCloseOnBack(open: boolean, close: () => void): void {
-  const latestClose = useRef(close);
-  latestClose.current = close;
+  const closeNow = useRef(close);
+  useInsertionEffect(() => {
+    closeNow.current = close;
+  });
   useEffect(() => {
     if (!open) return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      latestClose.current();
+      closeNow.current();
       return true;
     });
     return () => back.remove();

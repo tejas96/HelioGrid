@@ -154,17 +154,16 @@ function sizeCardOf(
  * is decided the first time nothing is still on its way, and never again in the visit.
  */
 export function useSizeCardOpens(arrival: SizeCardArrival, open: () => void) {
-  // The decision is kept, not used up while rendering: a render run twice (React's checks) must
-  // read the same answer.
-  const decision = useRef<'wait' | 'open' | 'never'>('wait');
-  if (decision.current === 'wait') decision.current = sizeCardOnArrival(arrival);
-  const opens = decision.current === 'open';
-  // biome-ignore lint/correctness/useExhaustiveDependencies: opens once; `open` reads by ref
+  // Decided after a render is shown, never while rendering: a render run twice (React's checks)
+  // or thrown away decides nothing. The ref is read and written only here.
+  const decided = useRef(false);
   useEffect(() => {
-    if (!opens) return;
-    decision.current = 'never';
-    open();
-  }, [opens]);
+    if (decided.current) return;
+    const decision = sizeCardOnArrival(arrival);
+    if (decision === 'wait') return;
+    decided.current = true;
+    if (decision === 'open') open();
+  });
 }
 
 /** What the studio knows as a design opens, for the size card's one decision. */

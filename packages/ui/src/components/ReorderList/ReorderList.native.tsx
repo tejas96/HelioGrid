@@ -13,7 +13,7 @@
      completion callback as `onFlashEnd`. Without it the accent stayed lit on the last-moved row
      for good, reading as a selection that could not be dismissed. */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useInsertionEffect, useRef } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { AccessibilityInfo, findNodeHandle, View } from 'react-native';
 import { Text } from '../../primitives/Text/Text.native';
@@ -56,11 +56,13 @@ export function ReorderList<T>(props: NativeReorderListProps<T>) {
   const refs = useRef<Record<string, ControlRef>>({});
   const listRef = useRef<View | null>(null);
 
-  /* `keyOf` is read through a ref rather than depended on, because it is only ever needed at the
-     moment the effect below runs. Callers pass it inline, so depending on its identity would fire
-     the effect on renders where the order did NOT change and consume the pending move early. */
-  const keyOfRef = useRef(keyOf);
-  keyOfRef.current = keyOf;
+  /* `keyOf` is read through a ref kept current rather than depended on, because it is only ever needed
+     at the moment the effect below runs. Callers pass it inline, so depending on its identity would
+     fire the effect on renders where the order did NOT change and consume the pending move early. */
+  const keyAt = useRef(keyOf);
+  useInsertionEffect(() => {
+    keyAt.current = keyOf;
+  });
 
   /* Focus is restored AFTER the caller's new order has rendered — `items` is the only honest
      trigger, exactly as on the web half. */
@@ -88,7 +90,7 @@ export function ReorderList<T>(props: NativeReorderListProps<T>) {
           refs.current[controlId(p.key, p.dir === 'up' ? 'down' : 'up')]?.node ??
           null)
         : deleteFocusTarget(
-            items.map((it, i) => keyOfRef.current(it, i)),
+            items.map((it, i) => keyAt.current(it, i)),
             p.index,
             canFocus,
           );

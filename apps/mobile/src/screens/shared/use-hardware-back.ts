@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useInsertionEffect, useRef } from 'react';
 import { BackHandler } from 'react-native';
 
 /**
@@ -8,12 +8,14 @@ import { BackHandler } from 'react-native';
  * mounted under another one (the studio under Site details) is not the one the back is for.
  */
 export function useHardwareBack(onBack: () => unknown): void {
-  const handler = useRef(onBack);
-  handler.current = onBack;
+  const onPress = () => onBack() !== false;
+  const onPressNow = useRef(onPress);
+  useInsertionEffect(() => {
+    onPressNow.current = onPress;
+  });
   useEffect(() => {
-    const subscription = BackHandler.addEventListener(
-      'hardwareBackPress',
-      () => handler.current() !== false,
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () =>
+      onPressNow.current(),
     );
     return () => subscription.remove();
   }, []);

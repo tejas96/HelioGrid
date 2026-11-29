@@ -1,5 +1,5 @@
 import { theme } from '@heliogrid/theme';
-import { useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import type { GestureResponderEvent } from 'react-native';
 import { PanResponder, StyleSheet, View } from 'react-native';
 import { colors } from '../../primitives/Color/colors';
@@ -74,7 +74,9 @@ export function MapLocationPin({
   );
   const colour = MAP_PIN_COLOR[pinState];
   const drag = useRef(onDragTo);
-  drag.current = onDragTo;
+  useLayoutEffect(() => {
+    drag.current = onDragTo;
+  });
 
   /* Pointer capture on the web; the responder system here. Same event either way: the finger's
      position becomes a percentage on the surface. */

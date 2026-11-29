@@ -1,7 +1,7 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { StudioScreen } from '@heliogrid/data/react';
-import type { MeasurementSystem, RoofSheetRows, RoofSheetView } from '@heliogrid/domain';
+import type { SteadyStudio, StudioScreen } from '@heliogrid/data/react';
+import type { RoofSheetRows, RoofSheetView } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import {
   Button,
@@ -11,10 +11,9 @@ import {
   ShellGlyph,
   useFormat,
 } from '@heliogrid/ui';
-import { type KeyboardEvent, type Ref, useEffect, useRef } from 'react';
+import { type KeyboardEvent, type Ref, useEffect, useMemo, useRef } from 'react';
 import { MagnetSwitch } from './StudioBarPills';
 import { StudioFaceRows } from './StudioFaceRows';
-import { pictureCreditOf } from './StudioPictureChip';
 import { StudioSheetFit } from './StudioSheetFit';
 import type { SheetFacts } from './StudioSheetRow';
 import { StudioSheetRows } from './StudioSheetRows';
@@ -34,7 +33,7 @@ export function StudioRoofSheet({
   covered,
   sheet,
   studio,
-  units,
+  steady,
   words,
   map,
   phone,
@@ -45,14 +44,15 @@ export function StudioRoofSheet({
   covered: boolean;
   sheet: RoofSheetView;
   studio: StudioScreen;
-  units: MeasurementSystem;
+  /** What a height in hand does not move: the rows that do not show it take only this. */
+  steady: SteadyStudio;
   words: StudioCanvasWords;
   /** The map, where focus goes when the sheet closes. */
   map: FocusAfter;
   phone: boolean;
 }) {
   const format = useFormat();
-  const { moves, sheetRows: rows, sheetPart: part } = studio;
+  const { moves, sheetRows: rows, sheetPart: part, units } = studio;
   const title = useRef<HTMLSpanElement>(null);
   // A sheet opened, or shown again as the picker that covered it closes, lands focus on its title,
   // so a keyboard or a screen reader starts there.
@@ -60,8 +60,8 @@ export function StudioRoofSheet({
   useEffect(() => {
     if (!covered) title.current?.focus();
   }, [sheet.roof, part, covered]);
+  const facts = useMemo(() => ({ studio: steady, units, words }), [steady, units, words]);
   if (rows === null) return null;
-  const facts = { studio, units, words };
   const heading = headingOf(studio, rows, words, (metres) => format.roofHeight(metres, units));
   const back = backOf(studio);
   const waits = waitsOf(studio, rows);
@@ -77,8 +77,6 @@ export function StudioRoofSheet({
     else close();
   };
   const pill = <MagnetPill studio={studio} words={words} phone={phone} />;
-  // On a phone the sheet covers the map's foot, and the picture's credit with it (ruling 8).
-  const credit = phone ? pictureCreditOf(studio.picture, words) : null;
   if (phone && studio.arrowHeld) return pill;
   return (
     <>
@@ -116,7 +114,7 @@ export function StudioRoofSheet({
         </div>
         {/* A side's sheet, a face's or the roof's: each slides in when it takes the place. */}
         <div key={partKeyOf(part)} className="hg-roof-sheet-rows" data-part={part.kind}>
-          <PartRows facts={facts} rows={rows} sheet={sheet} />
+          <PartRows facts={facts} studio={studio} rows={rows} sheet={sheet} />
           {waits ? (
             <p className="hg-sheet-check">
               <span className="hg-sheet-dot" aria-hidden="true" />
@@ -139,7 +137,6 @@ export function StudioRoofSheet({
             landFocusOn(map);
           }}
         />
-        {credit === null ? null : <p className="hg-studio-card-credit">{credit}</p>}
       </div>
     </>
   );
@@ -161,14 +158,15 @@ function waitsOf(studio: StudioScreen, rows: RoofSheetRows): boolean {
 /** The rows of the part shown: a side's, a face's or the roof's own. */
 function PartRows({
   facts,
+  studio,
   rows,
   sheet,
 }: {
   facts: SheetFacts;
+  studio: StudioScreen;
   rows: RoofSheetRows;
   sheet: RoofSheetView;
 }) {
-  const { studio } = facts;
   const part = studio.sheetPart;
   if (part.kind === 'side' && studio.sideRows !== null) {
     return <StudioSideRows facts={facts} side={studio.sideRows} />;
@@ -176,7 +174,9 @@ function PartRows({
   if (part.kind === 'face' && studio.faceRows !== null) {
     return <StudioFaceRows facts={facts} face={studio.faceRows} />;
   }
-  return <StudioSheetRows facts={facts} rows={rows} sheet={sheet} />;
+  return (
+    <StudioSheetRows facts={facts} rows={rows} sheet={sheet} heightEntry={studio.heightEntry} />
+  );
 }
 
 /** The sheet's head: the roof's name and where it sits, or a side's way. */

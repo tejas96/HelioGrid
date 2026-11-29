@@ -92,7 +92,6 @@ function mapsOf(family: LookFamily): Promise<LookMaps> {
 /** The maps of the looks in use, as they arrive; a look not yet here draws in its plain colour. */
 function useLookMaps(families: readonly LookFamily[]): ReadonlyMap<LookFamily, LookMaps> {
   const invalidate = useThree((three) => three.invalidate);
-  // biome-ignore lint/plugin: the looks' WebGL maps, held as they arrive over the network
   const [maps, setMaps] = useState<ReadonlyMap<LookFamily, LookMaps>>(new Map());
   const wanted = families.join('|');
   // biome-ignore lint/correctness/useExhaustiveDependencies: the families in use are their names

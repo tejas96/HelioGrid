@@ -11,8 +11,8 @@ A module's screen lands in `src/screens/` and replaces its shell placeholder in
 
 ```
 src/screens/<name>/       same shape as web's feature, in RN's location
-  <Name>Screen.tsx        composes what its pair's `packages/data` hook assembles; holds no state
-                          (Biome plugin `screen-assembly`)
+  <Name>Screen.tsx        composes what its pair's `packages/data` hook assembles; state as
+                          `.claude/rules/ui-adherence.md` *Where state lives* says
   components/<Part>.tsx   one file per component or coherent group
   hooks/use-<thing>.ts    the platform adapter only — focus, clipboard, navigation
   styles.ts               screen-level layout; component geometry stays with its component

@@ -1,6 +1,6 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef } from 'react';
+import { useEffect, useInsertionEffect, useRef } from 'react';
 import { DOOR_PATH } from '../../shell';
 
 /** The web's own moves off Customer Merge: the router and the page's Esc. */
@@ -27,15 +27,18 @@ export function useCustomerMergeMoves(): CustomerMergeMoves {
  * so an Esc in the same frame as the press finds it.
  */
 export function useMergeEscape(active: boolean, isMerging: () => boolean, cancel: () => void) {
-  const latest = useRef({ isMerging, cancel });
-  latest.current = { isMerging, cancel };
+  const onKey = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || event.defaultPrevented || isMerging()) return;
+    cancel();
+  };
+  const onKeyNow = useRef(onKey);
+  useInsertionEffect(() => {
+    onKeyNow.current = onKey;
+  });
   useEffect(() => {
     if (!active) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented || latest.current.isMerging()) return;
-      latest.current.cancel();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    const heard = (event: KeyboardEvent) => onKeyNow.current(event);
+    window.addEventListener('keydown', heard);
+    return () => window.removeEventListener('keydown', heard);
   }, [active]);
 }

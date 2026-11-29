@@ -2,7 +2,7 @@
 import type { TrancheSchedulePreview } from '@heliogrid/contracts';
 import type { TrancheLineRead } from '@heliogrid/domain';
 import { useQuery } from '@tanstack/react-query';
-import { useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { queryKeys } from '../cache/keys';
 import { useRepositories } from './context';
 import { readOf } from './read';
@@ -42,13 +42,17 @@ export function useTrancheSchedule<Source extends string>(
     ...ASKED_ONCE,
   });
   const lastPriced = useRef<{ editor: object; priced: PricedLines<Source> } | null>(null);
-  if (asked === null || editor === null) return null;
   const read = readOf(query);
-  if (read.kind === 'ready') {
-    const priced = { ...asked, schedule: read.value };
-    lastPriced.current = { editor, priced };
-    return priced;
-  }
+  const priced =
+    asked === null || editor === null || read.kind !== 'ready'
+      ? null
+      : { ...asked, schedule: read.value };
+  /* Kept once drawn: a failed read falls back to lines a committed render showed. */
+  useLayoutEffect(() => {
+    if (priced !== null && editor !== null) lastPriced.current = { editor, priced };
+  });
+  if (asked === null || editor === null) return null;
+  if (priced !== null) return priced;
   const kept = lastPriced.current;
   if (read.kind === 'failed' && kept !== null && kept.editor === editor) return kept.priced;
   return { ...asked, schedule: null };

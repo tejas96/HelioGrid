@@ -22,7 +22,7 @@ import {
   type SightAt,
   type StudioDocument,
 } from '@heliogrid/domain';
-import { type RefObject, useEffect, useRef, useState } from 'react';
+import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 
 /** A roof's sheet in 3D: opened by a tap, its height changed by the arrow, the slider or a box. */
 export interface RoofSheetMoves {
@@ -117,13 +117,17 @@ export function useRoofSheet({
   // The open roof by its id: a roof deleted, added or put back by Undo moves the others' places in
   // the list, and a place would hand the sheet to whichever roof came to stand in it.
   const [open, setOpen] = useState<{ id: string } | null>(null);
-  const [inHand, setInHand] = useState<number | null>(null);
+  const [inHand, setInHandShown] = useState<number | null>(null);
   // The box keeps what was typed, a half-typed number included, until the sheet moves on.
   const [typed, setTyped] = useState<LengthEntry | null>(null);
   const [refusal, setRefusal] = useState<EditRefusal | null>(null);
   const [pull, setPull] = useState<HeightPull | null>(null);
+  // The height in hand a move reads when it runs; it changes only with the one shown.
   const hand = useRef<number | null>(null);
-  hand.current = inHand;
+  const setInHand = useCallback((metres: number | null) => {
+    hand.current = metres;
+    setInHandShown(metres);
+  }, []);
   const grabbedAt = useRef(0);
 
   const at =
@@ -146,11 +150,10 @@ export function useRoofSheet({
   useEffect(() => {
     if (!gone) return;
     // A height in hand went with its roof: it never follows the sheet to another one.
-    hand.current = null;
     setInHand(null);
     setTyped(null);
     setOpen(null);
-  }, [gone]);
+  }, [gone, setInHand]);
 
   /**
    * Where the open roof stands in a design, by its id; `null` when it is not there. A move reads

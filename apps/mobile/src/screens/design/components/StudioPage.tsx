@@ -24,7 +24,6 @@ export function StudioPage({
 }) {
   const insets = useSafeAreaInsets();
   const buttons = buttonBarHeight(insets.bottom);
-  // biome-ignore lint/plugin/screen-assembly: whether the page in the native web view runs under the phone's bars; the web has no web view
   const [underBars, setUnderBars] = useState(false);
   // The app's band of page colour under the buttons steps aside: the map runs under them.
   useCoverButtonBar(underBars && buttons > 0);

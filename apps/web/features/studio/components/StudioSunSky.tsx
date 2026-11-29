@@ -3,7 +3,7 @@ import type { RoofScene, SunPosition } from '@heliogrid/domain';
 import type { ThemePalette } from '@heliogrid/theme';
 import { Html, Line } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { BackSide, Color, MathUtils, Object3D } from 'three';
 import type { ClearGround } from './camera-limits';
 import { fitMiddle, fitSpread, type SceneFit, type SunFrame, sunViewOf } from './camera-poses';
@@ -121,7 +121,7 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
-export function StudioCalmSky({ palette }: { palette: ThemePalette }) {
+export const StudioCalmSky = memo(function StudioCalmSky({ palette }: { palette: ThemePalette }) {
   const uniforms = useMemo(() => {
     const { horizon, zenith } = calmSkyOf(palette);
     return {
@@ -144,7 +144,7 @@ export function StudioCalmSky({ palette }: { palette: ThemePalette }) {
       />
     </mesh>
   );
-}
+});
 
 export interface SunHourMark {
   readonly sun: SunPosition;
@@ -158,7 +158,7 @@ export interface SunHourMark {
  * (`StudioCalmSky`) — a physical sky turned toward the sun is a white glare at the horizon, which
  * read as an empty band over the ground.
  */
-export function StudioSunSky({
+export const StudioSunSky = memo(function StudioSunSky({
   sun,
   path,
   hours,
@@ -223,7 +223,7 @@ export function StudioSunSky({
       ))}
     </>
   );
-}
+});
 
 /** How far the sun's light stands from the roofs. */
 const SUN_DISTANCE_M = 120;
@@ -273,7 +273,7 @@ const WARM_BELOW_DEG = 18;
  * The sun's light from where the sun stands, casting soft shadows over the site. Its shadow map
  * is as sharp as the view's detail allows; a new size is a new light, as three.js keeps a map once made.
  */
-export function StudioSunLight({
+export const StudioSunLight = memo(function StudioSunLight({
   sun,
   palette,
   shadowMapPx,
@@ -331,4 +331,4 @@ export function StudioSunLight({
       />
     </>
   );
-}
+});

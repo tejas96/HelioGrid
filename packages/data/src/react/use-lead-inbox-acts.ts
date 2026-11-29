@@ -2,7 +2,7 @@
 import type { LeadSummary } from '@heliogrid/contracts';
 import { bulkAssignReportOf, type InboxActReturn, type InboxActState } from '@heliogrid/domain';
 import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';
 import { ApiError, DataError } from '../errors/errors';
 import { useAction } from './action';
@@ -91,7 +91,9 @@ export function useLeadInboxActs(
   /* Read in the same frame as a tap: a lead whose act is out sends nothing more. */
   const out = useRef(new Set<string>());
   const latest = useRef({ isDeck, onLeft });
-  latest.current = { isDeck, onLeft };
+  useLayoutEffect(() => {
+    latest.current = { isDeck, onLeft };
+  });
 
   const begin = (lead: LeadSummary, act: InboxActState) => {
     out.current.add(lead.id);
@@ -167,14 +169,13 @@ export function useLeadInboxActs(
 
   /* One function for the hook's life: a toast holds it, and a new one each render would remake the
      toast under the press that reaches for its Undo. */
-  const unbinNow = useRef(unbin);
-  unbinNow.current = unbin;
+  const { run: runUnbin } = unbin;
   const undoJunk = useCallback(() => {
     const lead = lastBinned.current;
     if (lead === null) return;
     lastBinned.current = null;
-    void unbinNow.current.run(lead);
-  }, []);
+    void runUnbin(lead);
+  }, [runUnbin]);
 
   const bulk = useAction(
     async ({ leads, to }: { leads: readonly LeadSummary[]; to: InboxAssignee }) => {

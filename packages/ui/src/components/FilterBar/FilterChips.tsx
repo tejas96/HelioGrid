@@ -1,5 +1,5 @@
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
-import { useImperativeHandle, useRef } from 'react';
+import { useImperativeHandle, useLayoutEffect, useRef } from 'react';
 import { classNames } from '../../primitives/class-names';
 import { rovingTargetOf } from '../../primitives/press-keys';
 import { Chip } from '../Chip';
@@ -61,7 +61,9 @@ export function FilterChips({
   /* Read when the focus lands, not when it was asked for: a caller asks in the same turn it chooses
      the chip, before this renders it chosen. */
   const chosen = useRef(selectedIndex);
-  chosen.current = selectedIndex;
+  useLayoutEffect(() => {
+    chosen.current = selectedIndex;
+  });
   useImperativeHandle(
     ref,
     () => ({

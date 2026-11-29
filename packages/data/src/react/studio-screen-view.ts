@@ -5,6 +5,7 @@ import type {
   MeasurementSystem,
   PictureChoice,
   Read,
+  RoofName,
   RoofSunlight,
   SiteFit,
   SiteFitLine,
@@ -157,6 +158,8 @@ export interface StudioScreen
   readonly arrowHeld: boolean;
   /** What the bar says about the stairs when it has nothing else to say; `null` for nothing. */
   readonly stairsMoment: StairsMoment | null;
+  /** Each roof's name, by its place in the design: the same list while no name changes. */
+  readonly roofNames: readonly RoofName[];
   /** The 3D switch is marked new until the 3D view is first seen. */
   readonly offer3d: boolean;
   /** Which parts show for the job in hand, on a phone-width screen or a wider one (focus mode). */

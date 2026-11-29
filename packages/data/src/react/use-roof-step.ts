@@ -1,55 +1,33 @@
 'use client';
 import {
-  cornerNearest,
-  draftViewOf,
-  dragBeforeOf,
-  dragTagAt,
   entryOf,
-  focusJobOf,
-  ghostOf,
-  guideSpansOf,
   type History,
-  handlesRoofOf,
-  heldCircleOf,
-  heldCornerOf,
   historyAfter,
   KEY_MOVE_M,
   KEY_TURN_DEGREES,
-  kindLineOf,
   type LengthEntry,
-  labelLayoutOf,
-  levelClearOf,
   type MeasurementSystem,
   magnetOf,
-  penCrossSpansOf,
-  pickedAngleOf,
   ROOF_STEP_START,
   type RoofFacts,
   type RoofStepEvent,
   type RoofStepState,
-  roofBarOf,
-  roofHandles,
-  roofHeightOf,
-  roofMarksOf,
   roofMiddle,
-  roofStartHeightM,
   roofStepAfter,
   roofStepShown,
   roofsOnPlan,
   STUDIO_HELPERS,
   type StudioDocument,
   type StudioHelper,
-  screenProjector,
-  snapMarkOf,
-  stepRefused,
-  tagPlaceOf,
 } from '@heliogrid/domain';
 import { parapetInsidesOf } from '@heliogrid/domain/studio-kernel';
-import { type RefObject, useMemo, useRef, useState } from 'react';
+import { type RefObject, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { aKey } from '../client/creation-key';
 import { pointerMoves } from './roof-step-pointer';
-import type { ClosingWith, RoofMoves, RoofStepView } from './roof-step-view';
-import { lengthBoxIn, sizeCardIn, useNumberEntry, useUnitsFollow } from './size-card';
+import type { ClosingWith, RoofMoves } from './roof-step-view';
+import { roofShownPartsOf, roofStepViewOf } from './roof-step-view-of';
+import { useSameData } from './same-data';
+import { useNumberEntry, useUnitsFollow } from './size-card';
 import { type StudioPicture, stampOf, tracedOnOf } from './studio-document-state';
 
 export type { RoofMoves, RoofStepView, SizeCardView } from './roof-step-view';
@@ -108,12 +86,13 @@ export function useRoofStep({
   // Compared by what it holds: an account with none is a new empty list on each render.
   const held = helpersOff.join(',');
   const answered = useRef(held);
-  if (answered.current !== held) {
+  useLayoutEffect(() => {
+    if (answered.current === held) return;
     answered.current = held;
     askedOn.current = null;
-  }
+  }, [held]);
+  // The step a move reads when it runs; only `act` below moves it, with the step shown.
   const step = useRef(roofStep);
-  step.current = roofStep;
 
   useUnitsFollow(units, step, (event) => act(event));
 
@@ -139,47 +118,38 @@ export function useRoofStep({
   const sizing = roofStep.kind === 'sizing' ? roofStep : null;
   const numbers = useNumberEntry(roofStep);
   const numberEntry = numbers.step;
-  const view: RoofStepView = {
-    roofStep,
-    heights:
-      shown?.roofs.map((roof) => roofHeightOf(roof, roofStartHeightM(shown, roof, facts))) ?? [],
-    startHeightM,
-    job: focusJobOf(roofStep),
-    magnet: picked,
-    magnetRefused: helpersRefused,
-    shown,
-    roofMarks: shown === null ? [] : roofMarksOf(shown),
-    draft:
-      roofStep.kind === 'drawing' && document !== null ? draftViewOf(roofStep, document) : null,
-    bar: document === null ? null : roofBarOf(roofStep, document, picture.kind === 'none', units),
-    kindLine: kindLineOf(roofStep, document),
-    stepOff: {
-      less: sizing === null || stepRefused(sizing, -1, units),
-      more: sizing === null || stepRefused(sizing, 1, units),
-    },
-    sizeCard: sizeCardIn(roofStep, document, units, numberEntry),
-    lengthBox: lengthBoxIn(roofStep, units),
-    numberEntry,
-    layoutLabels: labelLayoutOf,
-    placeTag: tagPlaceOf,
-    clearLevel: levelClearOf,
-    screenProjector,
-    pickedAngle: shown === null ? null : pickedAngleOf(roofStep, shown),
-    guideSpans: guideSpansOf(roofStep),
-    penCross: penCrossSpansOf(roofStep),
-    dragTagAt: dragTagAt(roofStep),
-    snapMark: snapMarkOf(roofStep),
-    ghost: ghostOf(roofStep),
-    dragBefore: dragBeforeOf(roofStep),
-    heldCircle: heldCircleOf(roofStep),
-    heldCorner: heldCornerOf(roofStep),
-    handlesRoof: document === null ? null : handlesRoofOf(roofStep, document),
-    cornerNearest: (roof, at) => cornerNearest(shown?.roofs[roof]?.corners ?? [], at),
-    handlesOf: (roof, gap) => {
-      const corners = shown?.roofs[roof]?.corners;
-      return corners === undefined ? null : roofHandles(corners, gap);
-    },
-  };
+  // Built again only when what it is built from changes: a value held elsewhere (a height on its
+  // slider) leaves the roof step's view — and every part that shows only it — as it was.
+  const stepView = useMemo(
+    () =>
+      roofStepViewOf({
+        ...{ roofStep, shown, document, facts, startHeightM, picked, helpersRefused },
+        ...{ noPicture: picture.kind === 'none', units, sizing, numberEntry },
+      }),
+    [
+      roofStep,
+      shown,
+      document,
+      facts,
+      startHeightM,
+      picked,
+      helpersRefused,
+      picture.kind,
+      units,
+      sizing,
+      numberEntry,
+    ],
+  );
+  // What the roofs as shown decide stays through a hover; small values made anew with each move
+  // keep their object while their data stays.
+  const shownParts = useMemo(() => roofShownPartsOf(shown, facts), [shown, facts]);
+  const heights = useSameData(shownParts.heights);
+  const bar = useSameData(stepView.bar);
+  const stepOff = useSameData(stepView.stepOff);
+  const view = useMemo(
+    () => ({ ...stepView, ...shownParts, heights, bar, stepOff }),
+    [stepView, shownParts, heights, bar, stepOff],
+  );
 
   // Close shape takes the ghost corner; a tap on the first corner closes the shape as drawn.
   const closeWith = (ghost: boolean) => {

@@ -8,11 +8,11 @@ export function roofWordsShown(
   units: MeasurementSystem,
   /** The height a roof on the ground starts at, which the line after a close names. */
   startHeightM: number,
-  /** Each roof's marks, with the name the Roofs list gives it: a tag names a roof the same way. */
-  marks: readonly { readonly name: RoofName }[],
+  /** Each roof's name as the Roofs list gives it: a tag names a roof the same way. */
+  names: readonly RoofName[],
 ): RoofWordsShown {
   return {
-    roofName: (index) => marks[index]?.name ?? { kind: 'roof', number: index + 1 },
+    roofName: (index) => names[index] ?? { kind: 'roof', number: index + 1 },
     length: (metres) => format.roofLength(metres, units, false),
     height: format.roofHeight(startHeightM, units),
     heightOf: (metres) => format.roofHeight(metres, units),

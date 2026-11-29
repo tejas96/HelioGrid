@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ApiError } from '../errors/errors';
 
 const ONE_LOCK = '';
@@ -46,7 +46,9 @@ export function useAction<Input, Output>(
   options: ActionOptions<Input, Output> = {},
 ): Action<Input, Output> {
   const latest = useRef({ send, options });
-  latest.current = { send, options };
+  useLayoutEffect(() => {
+    latest.current = { send, options };
+  });
   const locks = useRef(new Set<string>());
   const [out, setOut] = useState<ReadonlySet<string>>(new Set());
   const [failure, setFailure] = useState<unknown>(null);

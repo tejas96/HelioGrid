@@ -5,6 +5,7 @@ import {
   type RefObject,
   useCallback,
   useContext,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -45,7 +46,6 @@ function usePillClaims(): PillClaims {
  * gives back only its own claim, whichever of the two pages' focus and blur runs first.
  */
 export function PillSlotProvider({ children }: { children: ReactNode }) {
-  // biome-ignore lint/plugin/screen-assembly: navigation glue, not a screen's state — which page in front holds the one pill; no data and nothing the web draws
   const [held, setHeld] = useState<{ owner: symbol; slot: PillSlot } | null>(null);
   const actionRef = useRef<View>(null);
   const claim = useCallback((owner: symbol, slot: PillSlot | null) => {
@@ -80,7 +80,9 @@ export function usePillActionRef(): RefObject<View | null> {
 export function useClaimPill(shown: boolean, inView: string | undefined, onAction?: () => void) {
   const { claim } = usePillClaims();
   const action = useRef(onAction);
-  action.current = onAction;
+  useLayoutEffect(() => {
+    action.current = onAction;
+  });
   const hasAction = onAction !== undefined;
   useFocusEffect(
     useCallback(() => {

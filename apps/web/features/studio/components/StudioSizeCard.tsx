@@ -1,6 +1,6 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { SizeCardView, StudioScreen } from '@heliogrid/data/react';
+import type { SizeCardView, SteadyStudio } from '@heliogrid/data/react';
 import { LENGTH_MAX_M, LENGTH_MIN_M, type MeasurementSystem } from '@heliogrid/domain';
 import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
@@ -24,7 +24,7 @@ function SizeRow({
 }: {
   which: Which;
   card: SizeCardView;
-  studio: StudioScreen;
+  studio: SteadyStudio;
   units: MeasurementSystem;
   words: StudioCanvasWords;
   typing: boolean;
@@ -83,18 +83,12 @@ export function StudioSizeCard({
   units,
   words,
   phone,
-  credit,
 }: {
   card: SizeCardView;
-  studio: StudioScreen;
+  studio: SteadyStudio;
   units: MeasurementSystem;
   words: StudioCanvasWords;
   phone: boolean;
-  /**
-   * On a phone the card stands where the picture's credit line was: the credit is its last line,
-   * as your picture's cards carry it (ruling 8), so it is never covered. `null` elsewhere.
-   */
-  credit: string | null;
 }) {
   const format = useFormat();
   const { moves } = studio;
@@ -107,7 +101,7 @@ export function StudioSizeCard({
       ? null
       : words.sizeRefusal(
           card.refusal,
-          roofWordsShown(format, units, studio.startHeightM, studio.topMarks),
+          roofWordsShown(format, units, studio.startHeightM, studio.roofNames),
           LENGTH_MIN_M,
           LENGTH_MAX_M,
         );
@@ -214,7 +208,6 @@ export function StudioSizeCard({
           <span>{refusal}</span>
         </span>
       )}
-      {credit === null ? null : <p className="hg-studio-card-credit">{credit}</p>}
     </form>
   );
 }

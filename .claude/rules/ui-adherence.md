@@ -166,12 +166,33 @@ finds a bare English literal in an app's JSX.
 `styles.ts` (`apps/mobile/CLAUDE.md`), and a `packages/ui` native half keeps its `StyleSheet` below
 its markup. Three roles:
 a **container** (`<Name>Screen.tsx`) composes what its pair's `packages/data` hook assembles and
-holds no state (Biome plugin `screen-assembly`); a **presentational**
+calls no `domain` function (Biome plugin `screen-assembly`); a **presentational**
 component takes props and returns markup, with no data access and no navigation; **logic** both
-platforms need lives in a shared package — one view model per screen pair, declared and filled by
+platforms need lives in a shared package — a view model per screen pair, declared and filled by
 its `data` hook over `domain`'s pure builders (Law 11) — and an app's `use-<thing>.ts` is its platform adapter only (`apps/web/CLAUDE.md`,
 `apps/mobile/CLAUDE.md`). A `.tsx` holding both a data-fetching effect chain and the markup it
 feeds is a review finding.
+
+## Where state lives
+
+One change renders only the parts that show it, and no part ever shows or acts on an old value.
+
+- **A value Undo, Redo, Back, Save, a delete or a change of job acts on** lives in the screen's
+  `data` hook. Its moves read the newest state when they run (a reducer's `dispatch`, a store's
+  `get`, or a ref written only where the state is set) and are made once (`useStableMoves`), so
+  their identity never changes.
+- **A value only one part shows, that nothing above acts on** — a menu open, a measured size, a
+  finger's aim, a texture — lives in that part, in `useState`.
+- **A value that changes on every move or frame** — a number in hand, a hover, a drag, a playing
+  clock — stays in the one model the screen builds, so what a tap reads and what shows never
+  disagree. The fields it moves are named once beside the model (the studio's
+  `STUDIO_HELD_FIELDS`), and a part that does not show it takes the steady rest
+  (`useSteadyStudio`) under `memo`. One commit ends the hold, and the same path that drops it on
+  Undo, a delete or a job change drops it everywhere.
+- **The view model hands each part its own slice**, the same object while nothing in it changed;
+  a part never takes the whole screen's model.
+- **No ref is written while rendering** — Biome plugin `render-ref-write`, whose header says where
+  the write goes instead.
 
 ## Done means
 

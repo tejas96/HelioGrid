@@ -4,14 +4,15 @@ import type { StudioView } from '@heliogrid/domain';
 import { CameraControls } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import type CameraControlsImpl from 'camera-controls';
-import { type RefObject, useEffect, useRef } from 'react';
+import { memo, type RefObject, useEffect, useRef } from 'react';
 import { Fog, type PerspectiveCamera, Vector3 } from 'three';
 import { useArrowPressHold } from '../hooks/use-arrow-press-hold';
+import { useCameraFraming } from '../hooks/use-camera-framing';
 import { useGlidingMiddle, useLookHeight } from '../hooks/use-gliding-middle';
 import { useStudioWheel } from '../hooks/use-studio-wheel';
 import { driveOf, type StudioDrive } from './camera-drive';
 import { type CameraEnd, cameraEnd, fadeIfMovedFrom, inFlight } from './camera-fade';
-import { CameraFraming, type FrameTo } from './camera-framing';
+import type { FrameTo } from './camera-framing';
 import { type ClearGround, hazeOf, openingDistance } from './camera-limits';
 import {
   bindHands,
@@ -42,7 +43,7 @@ const NEAR_SHARE = 0.02;
 /** The view held still under a held arrow, whatever is in sight. */
 const ARROW_HOLD = { clear: null } as const;
 /** Where the camera looks from for a view, framing the ground around the pin in the room left free. */
-export function StudioCameraRig({
+export const StudioCameraRig = memo(function StudioCameraRig({
   view,
   free,
   still,
@@ -101,8 +102,7 @@ export function StudioCameraRig({
   const held = clear !== null;
   const box = held ? { west, east, south, north } : null;
   const inputs = { clear: box, metresPerPixel, size, free, still, whole: lidar };
-  const framing = useRef(new CameraFraming(inputs)).current;
-  framing.inputs = inputs;
+  const framing = useCameraFraming(inputs);
   const { width, height } = size;
   const { top: barTop, bottom: barBottom } = free;
   // biome-ignore lint/correctness/useExhaustiveDependencies: these are what the limits are worked from
@@ -309,4 +309,4 @@ export function StudioCameraRig({
   return (
     <CameraControls ref={controls} makeDefault smoothTime={still ? 0 : FLY_SECONDS} dollyToCursor />
   );
-}
+});

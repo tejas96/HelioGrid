@@ -2,7 +2,7 @@
 import type { LeadDetail, LeadProposals } from '@heliogrid/contracts';
 import { isClosedState } from '@heliogrid/domain';
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useInsertionEffect, useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';
 import type { ProposalActFailure } from './proposal-cache';
 import { useProposalShare } from './use-proposal-share';
@@ -63,7 +63,9 @@ export function useLeadProposalsSection(
 
   const { withdrawn } = withdraw;
   const clearWithdraw = useRef(withdraw.clear);
-  clearWithdraw.current = withdraw.clear;
+  useInsertionEffect(() => {
+    clearWithdraw.current = withdraw.clear;
+  });
   useEffect(() => {
     if (!withdrawn) return;
     setWithdrawId(null);

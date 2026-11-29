@@ -13,7 +13,15 @@ import {
   inviteLandingFrame,
   inviteLandingReducer,
 } from '@heliogrid/domain';
-import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useInsertionEffect,
+  useLayoutEffect,
+  useMemo,
+  useReducer,
+  useRef,
+} from 'react';
 import { answerOf, isUnanswered } from '../errors/errors';
 import type { InvitationRepository } from '../invitation/repository';
 import { useDataLayer } from './context';
@@ -85,7 +93,9 @@ export function useInviteLanding(token: string, onJoined?: () => void): InviteLa
   // Called from the join's own answer, not a render: the admitted session can take the screen out
   // of focus, and a navigator may pause an unfocused screen's renders before its effects see the join.
   const joined = useRef(onJoined);
-  joined.current = onJoined;
+  useLayoutEffect(() => {
+    joined.current = onJoined;
+  });
   const answerJoin = useCallback((result: InviteJoinResult) => {
     dispatch({ type: 'join-ended', result });
     if (result.step === 'join' && result.outcome === 'joined') joined.current?.();
@@ -93,8 +103,16 @@ export function useInviteLanding(token: string, onJoined?: () => void): InviteLa
   const { pending, code } = state;
   // The join is sent only from a read invite, whose inviter and company the step after it names.
   // Read at the send, so a render never sends the join again.
-  const invite = useRef(state.invite);
-  invite.current = state.invite;
+  const invitedBy = useRef({
+    inviterName: state.invite?.inviterName ?? '',
+    companyName: state.invite?.companyName ?? '',
+  });
+  useInsertionEffect(() => {
+    invitedBy.current = {
+      inviterName: state.invite?.inviterName ?? '',
+      companyName: state.invite?.companyName ?? '',
+    };
+  });
   const codeCall = code.pending;
   const { cooldownLeft } = code;
 
@@ -134,12 +152,7 @@ export function useInviteLanding(token: string, onJoined?: () => void): InviteLa
           .then((outcome) => dispatch({ type: 'request-ended', outcome, now: Date.now() }));
         return;
       case 'verify':
-        void session
-          .joinWithInvite(token, codeCall.code, {
-            inviterName: invite.current?.inviterName ?? '',
-            companyName: invite.current?.companyName ?? '',
-          })
-          .then(answerJoin);
+        void session.joinWithInvite(token, codeCall.code, invitedBy.current).then(answerJoin);
         return;
       // The landing offers no Google sign-in: the invite is keyed to the number.
       default:

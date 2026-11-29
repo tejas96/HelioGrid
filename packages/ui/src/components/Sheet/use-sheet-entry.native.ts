@@ -1,5 +1,5 @@
 import { theme } from '@heliogrid/theme';
-import { type RefObject, useEffect, useRef } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react';
 import { Animated } from 'react-native';
 import { useReducedMotion } from '../../primitives/use-reduced-motion';
 
@@ -23,8 +23,11 @@ export function useSheetEntry(
   panelHeight: number,
   offset: Animated.Value,
 ): RefObject<boolean> {
-  const reducedMotion = useRef(false);
-  reducedMotion.current = useReducedMotion();
+  const reduced = useReducedMotion();
+  const reducedMotion = useRef(reduced);
+  useLayoutEffect(() => {
+    reducedMotion.current = reduced;
+  });
   // Rises once per opening: a later change of height — an error line, the keyboard — leaves it be,
   // and the rise is stopped only when the sheet closes, so a height that settles mid-rise never
   // leaves the sheet part-way down.

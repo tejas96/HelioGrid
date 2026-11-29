@@ -1,5 +1,5 @@
 'use client';
-import { type ReactNode, type RefObject, useLayoutEffect, useRef } from 'react';
+import { type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef } from 'react';
 
 /**
  * A tool that holds the keyboard focus and goes, or turns off, hands the focus to `to` (the pencil):
@@ -10,10 +10,31 @@ export function useHandFocus(
   box: RefObject<HTMLElement | null>,
   to: RefObject<HTMLElement | null> | undefined,
 ): void {
-  const was = useRef(gone);
+  // Whether the focus is in the tool, followed by the focus's own events, never read while
+  // rendering. The focus a tool loses as it goes or turns off still counts as held, so it is
+  // handed on once the change is laid out.
   const held = useRef(false);
-  if (!was.current && gone) held.current = box.current?.contains(document.activeElement) ?? false;
-  was.current = gone;
+  useEffect(() => {
+    const at = box.current;
+    if (at === null) return;
+    const into = () => {
+      held.current = true;
+    };
+    const out = (event: FocusEvent) => {
+      // Focus taken by the tool going (gone, set inert, turned off) is not a move away.
+      const from = event.target;
+      if (from instanceof Element && (!from.isConnected || from.closest('[inert], :disabled'))) {
+        return;
+      }
+      held.current = event.relatedTarget instanceof Node && at.contains(event.relatedTarget);
+    };
+    at.addEventListener('focusin', into);
+    at.addEventListener('focusout', out);
+    return () => {
+      at.removeEventListener('focusin', into);
+      at.removeEventListener('focusout', out);
+    };
+  }, [box]);
   useLayoutEffect(() => {
     if (!gone || !held.current) return;
     held.current = false;

@@ -1,6 +1,6 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { SheetRowKey, StudioScreen } from '@heliogrid/data/react';
+import type { SheetRowKey, SteadyStudio } from '@heliogrid/data/react';
 import type { MeasurementSystem, RoofNumber, RoofNumberShown } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
@@ -10,7 +10,7 @@ import { numberShownBy } from './sheet-number-shown';
 
 /** What every row of the sheet reads. */
 export interface SheetFacts {
-  readonly studio: StudioScreen;
+  readonly studio: SteadyStudio;
   readonly units: MeasurementSystem;
   readonly words: StudioCanvasWords;
 }

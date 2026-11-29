@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useInsertionEffect, useRef, useState } from 'react';
 import type { AccordionItem, AccordionProps } from './Accordion.types';
 
 type Controller = Pick<
@@ -41,14 +41,9 @@ export function useAccordion({
   const [inner, setInner] = useState<string[]>(defaultOpen);
   const openList = value !== undefined ? asList(value) : inner;
 
-  /* The effect below must read the CURRENT open list without depending on it. */
-  const latest = useRef({ openList, value, onChange, multiple });
-  latest.current = { openList, value, onChange, multiple };
-
   const commit = (next: string[]) => {
-    const now = latest.current;
-    if (now.value === undefined) setInner(next);
-    now.onChange?.(now.multiple ? next : (next[0] ?? null));
+    if (value === undefined) setInner(next);
+    onChange?.(multiple ? next : (next[0] ?? null));
   };
 
   const toggle = (key: string) => {
@@ -62,16 +57,20 @@ export function useAccordion({
 
   const errKeys = erroredKeys(items);
   /* Keyed on WHICH sections are errored, never on the open list: depending on the open list would
-     re-open a section the user has just closed. The current list is read through `latest`. */
-  useEffect(() => {
-    if (!openWithErrors || errKeys === '') return;
-    const errs = errKeys.split('|');
-    const now = latest.current;
-    const missing = errs.filter((key) => !now.openList.includes(key));
+     re-open a section the user has just closed. The current list is read through a ref. */
+  const openErrored = (errs: string[]) => {
+    const missing = errs.filter((key) => !openList.includes(key));
     const first = missing[0];
     if (first === undefined) return;
-    if (now.value === undefined) setInner(now.multiple ? [...now.openList, ...missing] : [first]);
-    now.onChange?.(now.multiple ? [...now.openList, ...missing] : first);
+    commit(multiple ? [...openList, ...missing] : [first]);
+  };
+  const openErroredNow = useRef(openErrored);
+  useInsertionEffect(() => {
+    openErroredNow.current = openErrored;
+  });
+  useEffect(() => {
+    if (!openWithErrors || errKeys === '') return;
+    openErroredNow.current(errKeys.split('|'));
   }, [errKeys, openWithErrors]);
 
   return { openList, toggle };

@@ -1,5 +1,5 @@
 import { theme } from '@heliogrid/theme';
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 /**
  * A hover opens its bubble only after the tip delay, so a pointer passing over an "i" never flashes
@@ -9,7 +9,9 @@ import { useEffect, useRef } from 'react';
 export function useHoverDelay(open: () => void): { enter: () => void; leave: () => void } {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const latest = useRef(open);
-  latest.current = open;
+  useLayoutEffect(() => {
+    latest.current = open;
+  });
   useEffect(() => () => clearTimeout(timer.current), []);
   return {
     enter: () => {

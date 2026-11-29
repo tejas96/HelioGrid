@@ -9,7 +9,7 @@ import {
   type SavedPhoto,
 } from '@heliogrid/domain';
 import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useMemo, useReducer, useRef } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useReducer, useRef } from 'react';
 import { queryKeys } from '../cache/keys';
 import { useDataLayer } from './context';
 import type { ChosenPicture } from './use-company-logo';
@@ -98,7 +98,9 @@ export function useNameAndPhotoEditor(): NameAndPhotoEditor {
   // While a save is out the reducer takes no photo: the one held for sending must not move either.
   // Read at the moment a picker answers, which may be after the render that handed it the act.
   const busy = useRef(false);
-  busy.current = isBusy(editor.flow);
+  useLayoutEffect(() => {
+    busy.current = isBusy(editor.flow);
+  });
 
   return useMemo(
     () => ({

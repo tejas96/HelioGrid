@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef } from 'react';
+import { useEffect, useInsertionEffect, useRef } from 'react';
 import { backFromPhone, inPhoneWebView } from '../../../lib/web-view-host';
 
 /**
@@ -7,10 +7,13 @@ import { backFromPhone, inPhoneWebView } from '../../../lib/web-view-host';
  * `onBack`, which closes the top thing open before it leaves. Outside the phone it does nothing.
  */
 export function usePhoneBack(onBack: () => void): void {
-  const latest = useRef(onBack);
-  latest.current = onBack;
+  const back = () => onBack();
+  const backNow = useRef(back);
+  useInsertionEffect(() => {
+    backNow.current = back;
+  });
   useEffect(() => {
     if (!inPhoneWebView()) return;
-    return backFromPhone(() => latest.current());
+    return backFromPhone(() => backNow.current());
   }, []);
 }

@@ -15,8 +15,11 @@ const LINK_ENDS = '2026-11-10T05:05:00.000Z';
 const PICTURE = /^\/designs\/[^/]+\/pictures\/([^/]+)$/;
 const LINES = /^\/plan-lines\/([^/]+)\/(\d+)$/;
 
-/** The pictures the origin holds, by id, and each plan's lines by page. */
-export const pictures = new Map<string, { kind: 'plan'; name: string; pages: PlanLines[] }>();
+/** The pictures the origin holds, by id, and each plan's lines by page; a photo has none. */
+export const pictures = new Map<
+  string,
+  { kind: 'plan'; name: string; pages: PlanLines[] } | { kind: 'photo'; name: string; pages: [] }
+>();
 
 afterEach(() => {
   pictures.clear();
@@ -36,6 +39,21 @@ export function aPlan(id: string, pages = 1): void {
   });
 }
 
+/** A photo of 1200 × 800 pixels in one piece, placed by hand. */
+export function aPhoto(id: string): void {
+  pictures.set(id, { kind: 'photo', name: 'roof.jpg', pages: [] });
+}
+
+const photoFiles = (host: string | undefined, id: string): DesignPictureWire['files'] => [
+  {
+    page: 1,
+    role: 'piece',
+    box: { west: 0, south: 0, east: 1_200, north: 800 },
+    url: `http://${host}/photo-pieces/${id}/1`,
+    expiresAt: LINK_ENDS,
+  },
+];
+
 const picture: Route = (req, res, path) => {
   const id = PICTURE.exec(path)?.[1];
   const held = id === undefined ? undefined : pictures.get(id);
@@ -48,21 +66,24 @@ const picture: Route = (req, res, path) => {
     refusal: null,
     facts: {
       takenOn: null,
-      metresPerUnit: 0.001,
+      metresPerUnit: held.kind === 'plan' ? 0.001 : null,
       turnDeg: null,
       centre: null,
-      unit: 'mm',
+      unit: held.kind === 'plan' ? 'mm' : null,
       unitGuess: null,
-      pages: held.pages.length,
+      pages: Math.max(1, held.pages.length),
       pickedPage: 1,
     },
-    files: held.pages.map((lines) => ({
-      page: lines.page,
-      role: 'lines',
-      box: null,
-      url: `http://${req.headers.host}/plan-lines/${id}/${lines.page}`,
-      expiresAt: LINK_ENDS,
-    })),
+    files:
+      held.kind === 'photo'
+        ? photoFiles(req.headers.host, id)
+        : held.pages.map((lines) => ({
+            page: lines.page,
+            role: 'lines',
+            box: null,
+            url: `http://${req.headers.host}/plan-lines/${id}/${lines.page}`,
+            expiresAt: LINK_ENDS,
+          })),
     addedAt: ADDED_AT,
     addedBy: null,
   };
@@ -72,8 +93,8 @@ const picture: Route = (req, res, path) => {
 
 const lines: Route = (req, res, path) => {
   const match = LINES.exec(path);
-  const page =
-    match === null ? undefined : pictures.get(match[1] ?? '')?.pages[Number(match[2]) - 1];
+  const held = match === null ? undefined : pictures.get(match[1] ?? '');
+  const page = held?.kind === 'plan' ? held.pages[Number(match?.[2]) - 1] : undefined;
   if (page === undefined) return false;
   send(res, req, 200, page);
   return true;

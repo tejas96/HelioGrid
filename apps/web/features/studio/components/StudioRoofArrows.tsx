@@ -1,6 +1,6 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { SunlessStudio } from '@heliogrid/data/react';
 import type { MeasurementSystem, RoofMarksView } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Pressable, useFormat } from '@heliogrid/ui';
@@ -124,7 +124,7 @@ export function LitSide({
   units,
   words,
 }: {
-  studio: StudioScreen;
+  studio: SunlessStudio;
   marks: RoofMarksView;
   units: MeasurementSystem;
   words: StudioCanvasWords;
@@ -184,7 +184,7 @@ export function RidgeArrow({
   units,
   words,
 }: {
-  studio: StudioScreen;
+  studio: SunlessStudio;
   units: MeasurementSystem;
   words: StudioCanvasWords;
 }) {
@@ -217,7 +217,7 @@ export function RidgeArrow({
  * What the open roof crosses as it changes (board 10.3): the roof crossed is ringed in the check
  * colour, with a tag that names it. Allowed, and marked to check.
  */
-export function Crossings({ studio, words }: { studio: StudioScreen; words: StudioCanvasWords }) {
+export function Crossings({ studio, words }: { studio: SunlessStudio; words: StudioCanvasWords }) {
   const crossings = studio.sheetRows?.crossings ?? [];
   if (crossings.length === 0) return null;
   return (

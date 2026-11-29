@@ -1,7 +1,8 @@
 'use client';
+import type { StudioScreen } from '@heliogrid/data/react';
 import type { RoofSheetRows, RoofSheetView } from '@heliogrid/domain';
 import { Button, Pressable, SegmentedControl, Switch, useFormat } from '@heliogrid/ui';
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { StudioFacesRow } from './StudioFaceRows';
 import { StudioKindChips } from './StudioKindChips';
 import { StudioShapePicture } from './StudioShapePicture';
@@ -15,7 +16,6 @@ type ShapeRow = NonNullable<RoofSheetRows['shape']>;
 function ShapeTiles({ facts, shape }: { facts: SheetFacts; shape: ShapeRow }) {
   const { studio, words } = facts;
   const now = shape.is;
-  // biome-ignore lint/plugin: whether More shapes is open is this tile set's own look
   const [more, setMore] = useState(shape.isLater);
   const shapes = more ? [...shape.first, ...shape.later] : shape.first;
   return (
@@ -89,7 +89,9 @@ function ParapetRows({ facts, parapet }: { facts: SheetFacts; parapet: ParapetRo
   // The switch was just turned on: the box it opens scrolls into view once it stands.
   const turnedOn = useRef(false);
   // Switched on where no wall can stand (every side a seam): nothing opens, so nothing scrolls later.
-  if (!parapet.walls) turnedOn.current = false;
+  useLayoutEffect(() => {
+    if (!parapet.walls) turnedOn.current = false;
+  }, [parapet.walls]);
   const value = words.parapetValue(parapet.allRound, parapet.apart);
   return (
     <>
@@ -205,10 +207,13 @@ export function StudioSheetRows({
   facts,
   rows,
   sheet,
+  heightEntry,
 }: {
   facts: SheetFacts;
   rows: RoofSheetRows;
   sheet: RoofSheetView;
+  /** The height as typed in its box, which moves with the height in hand. */
+  heightEntry: StudioScreen['heightEntry'];
 }) {
   const { studio, words } = facts;
   const { moves } = studio;
@@ -253,7 +258,9 @@ export function StudioSheetRows({
       )}
       <StudioFacesRow facts={facts} rows={rows} />
       {/* A hole has no height of its own: it is open down to the floor below. */}
-      {sheet.hasHeight ? <HeightRow facts={facts} rows={rows} sheet={sheet} /> : null}
+      {sheet.hasHeight ? (
+        <HeightRow facts={facts} rows={rows} sheet={sheet} entry={heightEntry} />
+      ) : null}
       <SlopeRows facts={facts} rows={rows} />
       {rows.extras.map((shown) => (
         <NumberRow key={shown.key} facts={facts} shown={shown} label={words.rowNumber(shown.key)} />

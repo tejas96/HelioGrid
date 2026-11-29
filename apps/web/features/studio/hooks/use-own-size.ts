@@ -10,7 +10,6 @@ export function useOwnSize<T extends HTMLElement>(): readonly [
   { readonly width: number; readonly height: number } | null,
 ] {
   const ref = useRef<T>(null);
-  // biome-ignore lint/plugin: the browser's measure of one element is the platform's own fact, not screen state
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   useEffect(() => {
     const element = ref.current;

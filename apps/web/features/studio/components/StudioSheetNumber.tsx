@@ -1,6 +1,6 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { SheetRowKey, StudioScreen } from '@heliogrid/data/react';
+import type { SheetRowKey, SteadyStudio } from '@heliogrid/data/react';
 import type { MeasurementSystem, RoofNumberShown } from '@heliogrid/domain';
 import { numberFieldWords, type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
@@ -39,7 +39,7 @@ export function StudioSheetNumber({
   shown: RoofNumberShown;
   /** The row's name: the slider's and the box's spoken name. */
   name: TranslatedText;
-  studio: StudioScreen;
+  studio: SteadyStudio;
   units: MeasurementSystem;
   words: StudioCanvasWords;
   /** A side's own number: its reset goes back to the roof's. */
@@ -104,7 +104,7 @@ function NumberBox({
 }: {
   shown: RoofNumberShown;
   name: TranslatedText;
-  studio: StudioScreen;
+  studio: SteadyStudio;
   onSet: (value: number) => void;
 }) {
   const t = useTranslate();
@@ -148,7 +148,7 @@ export function NumberHead({
   numberKey: SheetRowKey;
   /** Past the slider's ends: only the box shows it, and the switch rests there. */
   outside: boolean;
-  studio: StudioScreen;
+  studio: SteadyStudio;
   words: StudioCanvasWords;
 }) {
   const typing = studio.numberEntry === 'box' || outside;

@@ -20,7 +20,7 @@ import {
   useNavigation,
   usePreventRemove,
 } from '@react-navigation/native';
-import { useEffect, useRef } from 'react';
+import { useEffect, useInsertionEffect, useRef } from 'react';
 import { View } from 'react-native';
 import { ShellPage } from '../shell/components/ShellPage';
 import { tabRoute } from '../shell/doors';
@@ -117,7 +117,9 @@ export function SiteDetailsScreen({ route }: Props) {
   /* A reader without the design grant has nothing to fill here: the design's own page shows the site. */
   const locked = shown !== null && !shown.detail.canEdit;
   const open = useRef(toDesign);
-  open.current = toDesign;
+  useInsertionEffect(() => {
+    open.current = toDesign;
+  });
   useEffect(() => {
     if (locked) open.current(designId, false);
   }, [locked, designId]);

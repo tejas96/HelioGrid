@@ -10,6 +10,7 @@ import {
   type NumberAt,
   type RoofFacts,
   type RoofNumber,
+  type RoofNumberShown,
   type RoofStepEvent,
   roofNumberTyped,
   type StudioDocument,
@@ -36,7 +37,7 @@ import {
   slopeForRise,
   wallPullOf,
 } from '@heliogrid/domain/studio-kernel';
-import { type RefObject, useRef, useState } from 'react';
+import { type RefObject, useCallback, useMemo, useRef, useState } from 'react';
 import type {
   RoofSheetRowMoves,
   RoofSheetRowsState,
@@ -100,15 +101,19 @@ export function useRoofSheetRows({
   // What shows over a roof belongs to that roof: another roof opened starts on its own sheet,
   // every row closed, nothing in hand.
   const [shows, setShows] = useState<Shows>({ roof: null, part: ROOF_PART, row: null });
-  const [inHand, setInHand] = useState<{ at: NumberAt; value: number } | null>(null);
+  const [inHand, setInHandShown] = useState<{ at: NumberAt; value: number } | null>(null);
   // The number turned to typing, on the sheet it was turned on: another sheet shown never opens with it.
   const [started, setStarted] = useState<{
     shows: Shows;
     key: SheetRowKey;
     digit: string | null;
   } | null>(null);
+  // The number in hand a move reads when it runs; it changes only with the one shown.
   const hand = useRef(inHand);
-  hand.current = inHand;
+  const setInHand = useCallback((held: { at: NumberAt; value: number } | null) => {
+    hand.current = held;
+    setInHandShown(held);
+  }, []);
   // What an arrow held when it was taken: a wall's height, or the ridge's rise and its run.
   const grabbed = useRef<{ metres: number; runM: number }>({ metres: 0, runM: 0 });
   const [pull, setPull] = useState<HeightPull | null>(null);
@@ -163,7 +168,16 @@ export function useRoofSheetRows({
 
   // A sheet closed leaves no number turned to typing: opened again, no box takes the focus.
   if (roof === null && started !== null) setStarted(null);
-
+  // The same reader and the same start while the units and the start stay.
+  const numberTyped = useCallback(
+    (shown: RoofNumberShown) => roofNumberTyped(shown, units),
+    [units],
+  );
+  const startedHere = started?.shows.roof === roof && started.shows.part === part ? started : null;
+  const numberStarted = useMemo(
+    () => (startedHere === null ? null : { key: startedHere.key, digit: startedHere.digit }),
+    [startedHere],
+  );
   return {
     pull,
     showOn: (at, next, row = null) => {
@@ -175,11 +189,8 @@ export function useRoofSheetRows({
       sheetPart: part,
       rowOpen,
       numberInHand: inHand,
-      numberTyped: (shown) => roofNumberTyped(shown, units),
-      numberStarted:
-        started?.shows.roof === roof && started.shows.part === part
-          ? { key: started.key, digit: started.digit }
-          : null,
+      numberTyped,
+      numberStarted,
     },
     moves: {
       openRow: (key) => {

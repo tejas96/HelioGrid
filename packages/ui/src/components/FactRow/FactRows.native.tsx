@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -131,7 +132,9 @@ export function useRoomFit(rowCount: number, content: string) {
   const wrapsById = useRef(new Map<string, boolean>());
   const lastWidth = useRef<number | null>(null);
   const latest = useRef({ signature, rowCount });
-  latest.current = { signature, rowCount };
+  useLayoutEffect(() => {
+    latest.current = { signature, rowCount };
+  });
 
   const settle = useCallback((current: string) => {
     if (wrapsById.current.size < latest.current.rowCount) return;

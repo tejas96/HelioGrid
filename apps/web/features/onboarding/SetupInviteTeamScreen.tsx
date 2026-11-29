@@ -23,7 +23,6 @@ export function SetupInviteTeamScreen() {
   const invite = useSetupInvite(pack);
   /* The held acts' height, told by the frame: under the breakpoint the toast stands on them, whatever
      their words wrap to; from it the acts sit in the task pane, not at the window's foot. */
-  // biome-ignore lint/plugin/screen-assembly: a measure of the web frame's held acts, the browser's own
   const [actsHeight, setActsHeight] = useState<number | undefined>(undefined);
   const held = useDesktopShell() === false;
   const { words, fields } = useInviteForm(invite, toasts.push, invite.skip);

@@ -2,7 +2,7 @@
 import type { ProposalEntries, ProposalEntry, ProposalEntryFilter } from '@heliogrid/contracts';
 import type { Read } from '@heliogrid/domain';
 import { type InfiniteData, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { queryKeys } from '../cache/keys';
 import { useRepositories } from './context';
 import { usePaginatedList } from './use-paginated-list';
@@ -70,15 +70,16 @@ export function useProposalList(): ProposalListRead {
   });
   /* The head rides on each page; while a chip's first page is out, the last one read holds. */
   const answered = queryClient.getQueryData<InfiniteData<Page>>(key)?.pages.at(-1);
-  const lastHead = useRef<ProposalListHead | null>(null);
-  if (answered !== undefined) lastHead.current = answered.head;
+  const [lastHead, setLastHead] = useState<ProposalListHead | null>(null);
+  const head = answered === undefined ? lastHead : answered.head;
+  if (head !== lastHead) setLastHead(head);
 
   return {
     filter,
     setFilter,
     read: list.read,
     totalCount: list.totalCount,
-    head: lastHead.current,
+    head,
     refreshing: list.read.kind === 'ready' && answered === undefined,
     hasMore: list.hasNextPage,
     loadingMore: list.isFetchingNextPage,

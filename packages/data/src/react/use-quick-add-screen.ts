@@ -21,7 +21,7 @@ import {
   subjectAddressOf,
 } from '@heliogrid/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';
 import { DataError } from '../errors/errors';
 import { useAction } from './action';
@@ -121,7 +121,9 @@ export function useQuickAddScreen(options: QuickAddOptions): QuickAddScreen {
   const roles = useSession().user?.tenant?.roles ?? [];
   const reading = tenantId !== '';
   const latest = useRef(options);
-  latest.current = options;
+  useLayoutEffect(() => {
+    latest.current = options;
+  });
 
   const company = useQuery(companyRead(repositories, tenantId, reading));
   const declared = quickAddDraftFor(company.data?.segment ?? null);
@@ -198,7 +200,7 @@ export function useQuickAddScreen(options: QuickAddOptions): QuickAddScreen {
   );
 
   const known = check.kind === 'known' && dismissedFor !== checkable ? check.match : null;
-  const forProposal = latest.current.ownedByCapturer === true;
+  const forProposal = options.ownedByCapturer === true;
   const reached = reachedLeadOf(check);
   const sheetMatch = open ? sheetMatchOf(saveMatch ?? known, forProposal) : null;
   const duplicate = sheetMatch === null ? null : quickAddDuplicateOf(sheetMatch, roles, Date.now());

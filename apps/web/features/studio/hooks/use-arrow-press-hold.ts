@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useInsertionEffect, useRef } from 'react';
 
 /** A press that lands on one of these is the arrow's, never the camera's. */
 const ARROW_SELECTOR = '[data-arrow="true"]';
@@ -14,18 +14,20 @@ export function useArrowPressHold(
   holds: { readonly arrow: boolean },
   holdFor: (part: 'arrow', holding: boolean) => void,
 ) {
-  const held = useRef(arrowHeld);
-  held.current = arrowHeld;
-  const hold = useRef(holdFor);
-  hold.current = holdFor;
+  // What the listeners read when a press comes: the arrow held now and the hold to call.
+  const now = useRef({ held: arrowHeld, hold: holdFor });
+  useInsertionEffect(() => {
+    now.current = { held: arrowHeld, hold: holdFor };
+  });
   useEffect(() => {
     const page = map.ownerDocument;
     const press = (event: PointerEvent) => {
       if (event.target instanceof Element && event.target.closest(ARROW_SELECTOR) !== null)
-        hold.current('arrow', true);
+        now.current.hold('arrow', true);
     };
     const release = () => {
-      if (holds.arrow && !held.current) hold.current('arrow', false);
+      const { held, hold } = now.current;
+      if (holds.arrow && !held) hold('arrow', false);
     };
     page.addEventListener('pointerdown', press, true);
     page.addEventListener('pointerup', release, true);

@@ -11,7 +11,7 @@ import { siteDetailsPageWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
 import { LeadDetailStates, tapHaptic } from '@heliogrid/ui';
 import { useNavigation } from '@react-navigation/native';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useInsertionEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
@@ -62,7 +62,6 @@ export function StudioWebView({
   const states = siteDetailsPageWords(useTranslate()).states;
   const frame = useRef<View>(null);
   // The page did not load, or its process was lost: the screen says so and offers to try again.
-  // biome-ignore lint/plugin/screen-assembly: the native web view's own load state; the web has no web view to fail
   const [failed, setFailed] = useState(false);
   // The page said it takes the system back (`back-here`); a load starts it over.
   const takesBack = useRef(false);
@@ -81,11 +80,13 @@ export function StudioWebView({
     };
     view.current?.postMessage(JSON.stringify(insets));
   };
-  const latestSend = useRef(sendInsets);
-  latestSend.current = sendInsets;
+  const sendLatest = useRef(sendInsets);
+  useInsertionEffect(() => {
+    sendLatest.current = sendInsets;
+  });
   // biome-ignore lint/correctness/useExhaustiveDependencies: a change of any bar is a new message
   useEffect(() => {
-    if (wantsInsets.current) latestSend.current();
+    if (wantsInsets.current) sendLatest.current();
   }, [top, right, bottom, left]);
   const navigation = useNavigation();
   // Android's back: to the page when it takes it, else out; never while Site details is over it.

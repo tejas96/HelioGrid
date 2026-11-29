@@ -12,7 +12,7 @@ export function StudioPencil({
   studio,
   words,
 }: {
-  studio: StudioScreen;
+  studio: Pick<StudioScreen, 'pencil' | 'moves'>;
   words: StudioCanvasWords;
 }) {
   const stop = studio.pencil === 'stop';

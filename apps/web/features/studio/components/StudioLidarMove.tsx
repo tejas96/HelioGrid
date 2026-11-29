@@ -1,6 +1,6 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { SteadyStudio } from '@heliogrid/data/react';
 import {
   LINE_UP_LIFT_MAX_M,
   LINE_UP_STEP_M,
@@ -28,10 +28,10 @@ import { StudioPanelHead } from './StudioPanelHead';
 const PER_CENT = 100;
 const TENTHS = 10;
 
-type Lidar = StudioScreen['lidar'];
+type Lidar = SteadyStudio['lidar'];
 
 interface MoveFacts {
-  readonly studio: StudioScreen;
+  readonly studio: SteadyStudio;
   readonly words: StudioCanvasWords;
   readonly units: MeasurementSystem;
   /** The view's turn from north up, in radians: an arrow's way on the ground. */

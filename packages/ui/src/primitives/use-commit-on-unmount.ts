@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useInsertionEffect, useRef } from 'react';
 
 /**
  * A field that commits when it is left also commits when it leaves the page while still in use.
@@ -7,11 +7,16 @@ import { useEffect, useRef } from 'react';
  * `inUse` is read as of the last render: focused, or holding an edit not yet committed.
  */
 export function useCommitOnUnmount(inUse: boolean, commit: () => void): void {
-  const latest = useRef({ inUse, commit });
-  latest.current = { inUse, commit };
+  const commitIfInUse = () => {
+    if (inUse) commit();
+  };
+  const commitIfInUseNow = useRef(commitIfInUse);
+  useInsertionEffect(() => {
+    commitIfInUseNow.current = commitIfInUse;
+  });
   useEffect(
     () => () => {
-      if (latest.current.inUse) latest.current.commit();
+      commitIfInUseNow.current();
     },
     [],
   );

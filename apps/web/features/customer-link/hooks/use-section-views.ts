@@ -1,6 +1,6 @@
 'use client';
 import type { LinkSection } from '@heliogrid/domain';
-import { type RefCallback, useCallback, useRef } from 'react';
+import { type RefCallback, useCallback, useLayoutEffect, useRef } from 'react';
 
 /** A glance shorter than this is a scroll past, not a read. */
 const SHORTEST_VIEW_SECONDS = 2;
@@ -23,7 +23,9 @@ export function useSectionViews(
   viewed: (view: { section: LinkSection; seconds: number }) => void,
 ): RefCallback<HTMLDivElement> {
   const report = useRef(viewed);
-  report.current = viewed;
+  useLayoutEffect(() => {
+    report.current = viewed;
+  });
   return useCallback((page: HTMLDivElement | null) => {
     if (page === null || typeof IntersectionObserver === 'undefined') return;
     return watchSections(page, (view) => report.current(view));

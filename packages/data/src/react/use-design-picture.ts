@@ -17,7 +17,7 @@ import { useMemo } from 'react';
 import { queryKeys } from '../cache/keys';
 import { DataError } from '../errors/errors';
 import { useRepositories } from './context';
-import { readOf } from './read';
+import { useRead } from './read';
 import { skyLaidOf } from './sky-picture-laid';
 import { pictureOf, piecesOf, type StudioPicture, skyReadOf } from './studio-document-state';
 import { useTenantId } from './use-tenant-id';
@@ -53,7 +53,7 @@ export function useDesignPicture(
     refetchInterval: LINK_RENEW_MS,
     gcTime: 0,
   });
-  return readOf(query);
+  return useRead(query);
 }
 
 /** One page's lines of a laid plan, fetched once its picture is read. */
@@ -69,7 +69,7 @@ export function usePlanLines(picture: DesignPictureWire | null, page: number): R
     placeholderData: (previous, previousQuery) =>
       previousQuery?.queryKey[1] === (picture?.id ?? null) ? previous : undefined,
   });
-  return readOf(query);
+  return useRead(query);
 }
 
 /**
@@ -81,10 +81,12 @@ export function useStudioPicture(
   document: StudioDocument | null,
   skyRead: Read<SkyPictureWire>,
 ): { readonly sky: SkyPictureRead; readonly picture: StudioPicture } {
-  const sky = skyReadOf(skyRead);
+  const sky = useMemo(() => skyReadOf(skyRead), [skyRead]);
   const laid = document?.ownPicture ?? null;
   const read = useDesignPicture(designId, laid?.pictureId ?? null);
-  const shown = shownPicture(document?.picture ?? null, sky, laid !== null);
+  const choice = document?.picture ?? null;
+  const hasLaid = laid !== null;
+  const shown = useMemo(() => shownPicture(choice, sky, hasLaid), [choice, sky, hasLaid]);
   // One pieces list per read: the ground is drawn again only when its files change, never on a
   // turn, a drag or a slider.
   const value = read.kind === 'ready' ? read.value : null;
@@ -94,6 +96,10 @@ export function useStudioPicture(
     () => (skyValue?.kind === 'picture' ? skyLaidOf(skyValue) : null),
     [skyValue],
   );
-  const picture = pictureOf(shown, skyRead, { read, laid }, skyLaid);
-  return { sky, picture: picture.kind === 'own' ? { ...picture, pieces } : picture };
+  // The same picture while what it is built from stays: a slider elsewhere never draws it again.
+  const picture = useMemo(() => {
+    const built = pictureOf(shown, skyRead, { read, laid }, skyLaid);
+    return built.kind === 'own' ? { ...built, pieces } : built;
+  }, [shown, skyRead, read, laid, skyLaid, pieces]);
+  return { sky, picture };
 }

@@ -13,10 +13,11 @@ import { useKeyboardRoom } from '../hooks/use-keyboard-room';
 import { useLidarPress, withLidarPress } from '../hooks/use-lidar-press';
 import { useMapKeys } from '../hooks/use-map-keys';
 import { useNewestFrame, useSheetFraming } from '../hooks/use-newest-frame';
+import { useSceneTold } from '../hooks/use-scene-told';
 import { useStudioHaptics } from '../hooks/use-studio-haptics';
+import { useSceneFit, useStudioSlices } from '../hooks/use-studio-slices';
 import { useSunSky } from '../hooks/use-sun-sky';
 import { useUpright } from '../hooks/use-upright';
-import type { SceneFit } from './camera-poses';
 import { footHolderOf, footRefsOf, panelFrames } from './canvas-foot';
 import { StudioBottomBar } from './StudioBottomBar';
 import type { StudioDrive } from './StudioCameraRig';
@@ -24,7 +25,7 @@ import { StudioCanvasHead } from './StudioCanvasHead';
 import type { StudioCompassHandle } from './StudioCompass';
 import { StudioFilePick } from './StudioFilePick';
 import { lidarShown, StudioLidarParts } from './StudioLidar';
-import { pinAnchorsOf } from './StudioLidarPins';
+import { StudioLidarPins } from './StudioLidarPins';
 import { StudioLoupe } from './StudioLoupe';
 import { StudioMaterialPicker } from './StudioMaterialPicker';
 import { StudioRoofMarks } from './StudioRoofMarks';
@@ -33,19 +34,6 @@ import type { RoofMarksHandle } from './StudioRoofs';
 import { StudioRoofsList } from './StudioRoofsList';
 import { StudioSunFoot } from './StudioSunChart';
 import { StudioToolRail } from './StudioToolRail';
-
-/** A finger's half-width on the screen: a side or a ridge this near a tap is the one tapped. */
-const FINGER_PX = 22;
-
-/**
- * What the camera frames: a landed picture's own box while its landing is the newest frame, else
- * the roofs, looked at the open roof's top.
- */
-function sceneFitOf(studio: StudioScreen, frameOn: object | null): SceneFit | null {
-  const { landed } = studio.own;
-  if (frameOn === landed && landed !== null) return landed.box;
-  return studio.fit === null ? null : { ...studio.fit, upM: studio.fitUpM };
-}
 
 /** The sun the scene is lit by before the site's own is known: high, so nothing waits on it. */
 const NOON_OVERHEAD = { azimuthDegrees: 180, elevationDegrees: 60 } as const;
@@ -80,8 +68,8 @@ export function StudioCanvas({
   const palette = usePalette();
   const drive = useRef<StudioDrive | null>(null);
   const lidarPress = useLidarPress(studio, drive);
-  const lidar = useCanvasLidar(studio, palette);
   const pins = useRef<HTMLDivElement>(null);
+  const lidar = useCanvasLidar(studio, palette, pins);
   const still = useReducedMotion();
   const desktop = useDesktopShell();
   const footHolder = footHolderOf(studio);
@@ -89,12 +77,12 @@ export function StudioCanvas({
   useKeyboardRoom(frame);
   // A phone held sideways lays its panels and tools out as a desktop does.
   const upright = useUpright(frame);
-  const foot = footRefsOf(footHolder, bottom);
+  const foot = useMemo(() => footRefsOf(footHolder, bottom), [footHolder, bottom]);
   const pin = useRef<HTMLSpanElement>(null);
   const compass = useRef<StudioCompassHandle>(null);
   const roofMarks = useRef<RoofMarksHandle>(null);
   const scene = useRef<HTMLDivElement>(null);
-  // biome-ignore lint/plugin: whether the corner held is crowded on the screen, as the marks last laid it
+  const { onTurn, noScene, toMap } = useSceneTold(lidar.noteTurn, compass, words.noScene, scene);
   const [crowded, setCrowded] = useState(false);
   const rise = useRef(0);
   const onKeyDown = useMapKeys(drive);
@@ -104,7 +92,8 @@ export function StudioCanvas({
   const roofs = studio.shown?.roofs ?? [];
   // An upright phone opens its panels at the foot, in the tools' place.
   const phoneFoot = desktop === false && upright;
-  const parts = studio.focus(phoneFoot);
+  const { parts, tools, steady, sunless, noWall, zoomIn, zoomOut, fingerAt, besideAt } =
+    useStudioSlices(studio, phoneFoot, drive);
   const sunSky = useSunSky(studio, phoneFoot);
 
   // A tap on the map: in the top view it is the plan's, or it shows a length that gave way; in 3D
@@ -114,14 +103,14 @@ export function StudioCanvas({
     studio.lidar.moves.why(false);
     if (view !== 'top') {
       const at = (heightM: number) => drive.current?.groundAt(x, y, heightM) ?? null;
-      const beside = (h: number) => drive.current?.groundAt(x + FINGER_PX, y, h) ?? null;
+      const beside = (h: number) => besideAt(x, y, h);
       // With LiDAR on, a tap picks the roof's building for Move; else it opens the roof's sheet.
       (lidarShown(studio) ? studio.lidar.moves.tapAt : moves.tapRoof)(at, beside);
       return;
     }
     const spot = drive.current?.groundAt(x, y, 0) ?? null;
     // Placing the stairs: the tap on an edge is theirs.
-    const beside = drive.current?.groundAt(x + FINGER_PX, y, 0) ?? null;
+    const beside = besideAt(x, y, 0);
     if (spot !== null && moves.tapStairs(spot, beside)) return;
     // The plan takes the tap next: an outline makes its roof (`T-M05-002d`, board 4.3).
     if (spot !== null && studio.ownMoves.tapPlan(spot)) return;
@@ -153,6 +142,7 @@ export function StudioCanvas({
   useEffect(() => {
     if (landed !== null && frameOn !== landed) landingDone();
   }, [frameOn, landed, landingDone]);
+  const fit = useSceneFit(studio, frameOn);
 
   const footSlot = useFootSlot(phoneFoot);
 
@@ -186,19 +176,19 @@ export function StudioCanvas({
             still={still}
             heldView={studio.heldView}
             pinLabel={pin}
-            fallback={<p className="hg-studio-no-scene">{words.noScene}</p>}
+            fallback={noScene}
             drive={drive}
-            onTurn={lidar.told((turn) => compass.current?.turn(turn))}
+            onTurn={onTurn}
             roofScene={studio.scene}
             roofMotion={studio.motion}
             pictureScale={studio.shown?.pictureScale ?? null}
-            fit={sceneFitOf(studio, frameOn)}
+            fit={fit}
             frameOn={frameOn}
             arrowHeld={arrowHeld}
             rise={rise}
             roofMarks={roofMarks}
             screen={studio.screenProjector}
-            lidar={{ ...lidar.layer, pins: { holder: pins, anchors: pinAnchorsOf(studio) } }}
+            lidar={lidar.layer}
             sunSky={sunSky}
             plan={studio.own.plan}
             planGlows={
@@ -208,7 +198,7 @@ export function StudioCanvas({
         </div>
         <StudioRoofMarks
           handle={roofMarks}
-          studio={studio}
+          studio={sunless}
           view={view}
           units={studio.units}
           words={words}
@@ -216,10 +206,7 @@ export function StudioCanvas({
           lengths={parts.lengthLabels}
           handles={parts.otherHandles}
           drive={drive}
-          fingerAt={(x, y) => ({
-            here: drive.current?.groundAt(x, y, 0) ?? null,
-            beside: drive.current?.groundAt(x + FINGER_PX, y, 0) ?? null,
-          })}
+          fingerAt={fingerAt}
           onAim={aimAt}
           onCrowded={setCrowded}
           map={scene}
@@ -241,7 +228,7 @@ export function StudioCanvas({
         <StudioCanvasHead
           headRef={top}
           compass={compass}
-          studio={studio}
+          studio={steady}
           parts={parts}
           words={words}
           onBack={onBack}
@@ -250,7 +237,9 @@ export function StudioCanvas({
           foot={footSlot.node}
         />
         <StudioToolRail
-          studio={studio}
+          studio={tools}
+          roofCount={studio.roofList.count}
+          roofsWaiting={studio.roofList.waiting}
           view={view}
           views={studio.views}
           units={studio.units}
@@ -267,16 +256,16 @@ export function StudioCanvas({
           onUnits={moves.chooseUnits}
           onUndo={moves.undo}
           onRedo={moves.redo}
-          onZoomIn={() => drive.current?.zoomIn()}
-          onZoomOut={() => drive.current?.zoomOut()}
+          onZoomIn={zoomIn}
+          onZoomOut={zoomOut}
         />
+        <StudioLidarPins studio={sunless} words={words} holder={pins} />
         <StudioLidarParts
-          studio={studio}
+          studio={steady}
           words={words}
           phone={desktop === false}
           holder={footHolder}
           foot={foot}
-          pins={pins}
           turnOf={lidar.turnOf}
         />
         {studio.roofSheet === null ? null : (
@@ -285,7 +274,7 @@ export function StudioCanvas({
             covered={footHolder === 'picker'}
             sheet={studio.roofSheet}
             studio={studio}
-            units={studio.units}
+            steady={steady}
             words={words}
             map={scene}
             phone={desktop === false}
@@ -293,16 +282,17 @@ export function StudioCanvas({
         )}
         <StudioBottomBar
           barRef={foot.bar}
-          studio={studio}
+          studio={steady}
           view={view}
           units={studio.units}
           editing={editing}
           words={words}
           part={parts.bottomBar}
           crowded={crowded}
+          noWall={noWall}
           phone={desktop === false}
           sheet={footHolder !== 'bar'}
-          onAway={() => scene.current?.focus()}
+          onAway={toMap}
         />
         {footHolder === 'sun' ? (
           <StudioSunFoot studio={studio} words={words} phone={phoneFoot} footRef={foot.sun} />

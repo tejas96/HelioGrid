@@ -9,7 +9,7 @@ import {
   TERMS_PREVIEW,
   type TermsEditorView,
 } from '@heliogrid/ui';
-import { useRef } from 'react';
+import { useState } from 'react';
 
 type TermsPickerView = NonNullable<TermsEditorView['picker']>;
 
@@ -37,12 +37,13 @@ export function TermsEditorSheet({
   onClose: () => void;
   onDonePicking: () => void;
 }) {
-  const lastView = useRef<TermsEditorView | null>(null);
-  const lastPicker = useRef<TermsPickerView | null>(null);
-  if (view !== null) lastView.current = view;
-  if (view?.picker != null) lastPicker.current = view.picker;
-  const shown = lastView.current;
-  const picker = lastPicker.current;
+  const [last, setLast] = useState<{
+    view: TermsEditorView | null;
+    picker: TermsPickerView | null;
+  }>({ view: null, picker: null });
+  const shown = view ?? last.view;
+  const picker = view?.picker ?? last.picker;
+  if (shown !== last.view || picker !== last.picker) setLast({ view: shown, picker });
   return (
     <>
       <EditorSurface

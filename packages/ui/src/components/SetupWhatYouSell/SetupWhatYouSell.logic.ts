@@ -1,6 +1,6 @@
 import type { TranslatedText } from '@heliogrid/contracts';
 import type { TenantSegment, WhatYouSellQuestion } from '@heliogrid/domain';
-import { useEffect, useRef } from 'react';
+import { useEffect, useInsertionEffect, useRef } from 'react';
 import type { ShellGlyphName } from '../AppShell/AppShell.types';
 import type { SetupWhatYouSellWords } from './SetupWhatYouSell.types';
 
@@ -29,13 +29,18 @@ export function useRefusalAnswer(
   answer: (refused: RefusedQuestion) => void,
 ): void {
   const answered = useRef(refusals);
-  const latest = useRef({ words, answer });
-  latest.current = { words, answer };
+  const answerFirstRefused = () => {
+    const refused = firstRefused(words);
+    if (refused !== null) answer(refused);
+  };
+  const answerNow = useRef(answerFirstRefused);
+  useInsertionEffect(() => {
+    answerNow.current = answerFirstRefused;
+  });
   useEffect(() => {
     if (refusals === answered.current) return;
     answered.current = refusals;
-    const refused = firstRefused(latest.current.words);
-    if (refused !== null) latest.current.answer(refused);
+    answerNow.current();
   }, [refusals]);
 }
 

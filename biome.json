@@ -343,6 +343,15 @@
       ]
     },
     {
+      "path": "./packages/config/biome/render-ref-write.grit",
+      "includes": [
+        "**/apps/web/**/*.{ts,tsx}",
+        "**/apps/mobile/src/**/*.{ts,tsx}",
+        "**/packages/data/src/**/*.ts",
+        "**/packages/ui/src/**/*.{ts,tsx}"
+      ]
+    },
+    {
       "path": "./packages/config/biome/screen-assembly.grit",
       "includes": ["**/apps/web/features/**/*.{ts,tsx}", "**/apps/mobile/src/screens/**/*.{ts,tsx}"]
     },

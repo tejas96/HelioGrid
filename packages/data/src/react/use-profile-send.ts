@@ -4,7 +4,7 @@ import {
   type FirstRunProfileEvent,
   type FirstRunProfileState,
 } from '@heliogrid/domain';
-import { type RefObject, useEffect, useRef } from 'react';
+import { type RefObject, useEffect, useInsertionEffect, useRef } from 'react';
 import { useDataLayer } from './context';
 import type { ChosenPicture } from './use-company-logo';
 
@@ -30,7 +30,9 @@ export function useProfileSend(
   const { session, repositories } = useDataLayer();
   const stored = useRef<{ readonly image: ChosenPicture; readonly fileId: string } | null>(null);
   const latest = useRef({ state, ends });
-  latest.current = { state, ends };
+  useInsertionEffect(() => {
+    latest.current = { state, ends };
+  });
   const phase = state?.phase;
 
   useEffect(() => {

@@ -2,7 +2,7 @@
 import type { GroundPoint, RoofScene, SceneMotion, StudioView } from '@heliogrid/domain';
 import { type ThemePalette, theme } from '@heliogrid/theme';
 import { useFrame, useThree } from '@react-three/fiber';
-import { type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import type { Texture } from 'three';
 import type { RoofTopPicture } from './photo-reader';
 import { StudioRoofLooks, useRoofMeshes } from './StudioRoofLooks';
@@ -136,7 +136,6 @@ function usePlayed(
 ) {
   // The motion with the model it moves into: a later model, with no motion of its own, is drawn
   // whole at once, in the same render.
-  // biome-ignore lint/plugin: the motion playing is the 3D scene's own animation, as its frame clock is
   const [playing, setPlaying] = useState<{ motion: RoofSceneMotion; into: RoofScene } | null>(null);
   const started = useRef<number | null>(null);
   const seconds =
@@ -166,7 +165,7 @@ function usePlayed(
  * the picture on their tops — their shadow on the ground is the sun view's (`StudioSiteShade`).
  * Each drawn frame tells the marks where the model lands. Nothing draws unless something changes.
  */
-export function StudioRoofs({
+export const StudioRoofs = memo(function StudioRoofs({
   scene: model,
   view,
   still,
@@ -255,4 +254,4 @@ export function StudioRoofs({
       ))}
     </RoofModel>
   );
-}
+});

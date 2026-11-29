@@ -20,7 +20,7 @@ import {
   shellViewFor,
 } from '@heliogrid/domain';
 import { type InfiniteData, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { queryKeys } from '../cache/keys';
 import { useRepositories } from './context';
 import { usePaginatedList } from './use-paginated-list';
@@ -164,7 +164,8 @@ function listReadOf<V>(rows: Read<unknown>, viewOf: () => V | null | undefined):
 
 /** The pipeline last counted — held across a filter's read, so the meter never blanks. */
 function useLastPipeline(counted: LeadPipeline | undefined): LeadPipeline | null {
-  const last = useRef<LeadPipeline | null>(null);
-  if (counted !== undefined) last.current = counted;
-  return last.current;
+  const [last, setLast] = useState<LeadPipeline | null>(null);
+  const shown = counted ?? last;
+  if (shown !== last) setLast(shown);
+  return shown;
 }

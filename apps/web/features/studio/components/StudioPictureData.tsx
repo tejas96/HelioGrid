@@ -1,6 +1,6 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { SteadyStudio } from '@heliogrid/data/react';
 import {
   HEIGHT_DATA_QUALITIES,
   HEIGHT_DATA_SHARPNESS_M,
@@ -23,7 +23,7 @@ const isCredit = (word: string): word is SiteDataCredit =>
  * height data holds one — its line carries the height data's date — and the data's credits.
  */
 export function pictureDataOf(
-  studio: StudioScreen,
+  studio: SteadyStudio,
   words: StudioCanvasWords,
   format: ReturnType<typeof useFormat>,
 ): {

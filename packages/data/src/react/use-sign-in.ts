@@ -15,7 +15,7 @@ import {
   phoneGoogle,
   type SignInDoor,
 } from '@heliogrid/domain';
-import { useEffect, useMemo, useReducer, useRef } from 'react';
+import { useEffect, useInsertionEffect, useMemo, useReducer, useRef } from 'react';
 import { useDataLayer } from './context';
 import { useSession } from './use-session';
 
@@ -65,10 +65,13 @@ export function useSignIn(
   const { ended } = useSession();
   const [state, dispatch] = useReducer(loginReducer, INITIAL_LOGIN_STATE);
   const { pending, cooldownLeft } = state;
-  // Read through a ref: a screen's inline function is new every render, and the call it makes
-  // must run once per pending round trip, not once per render.
-  const sheet = useRef(openGoogle);
-  sheet.current = openGoogle;
+  // Read through a ref kept current: a screen's inline function is new every render, and the call it
+  // makes must run once per pending round trip, not once per render.
+  const openSheet = () => (openGoogle ?? NO_SHEET)();
+  const openSheetNow = useRef(openSheet);
+  useInsertionEffect(() => {
+    openSheetNow.current = openSheet;
+  });
 
   useEffect(() => {
     if (pending === null) return;
@@ -84,7 +87,8 @@ export function useSignIn(
           .then(({ outcome, triesLeft }) => dispatch({ type: 'verify-ended', outcome, triesLeft }));
         return;
       case 'google-sheet':
-        void (sheet.current ?? NO_SHEET)()
+        void openSheetNow
+          .current()
           .catch((): GoogleSheetResult => ({ kind: 'failed' }))
           .then((result) => dispatch({ type: 'google-sheet-ended', result }));
         return;

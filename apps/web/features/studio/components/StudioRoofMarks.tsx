@@ -1,10 +1,11 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { StudioScreen, SunlessStudio } from '@heliogrid/data/react';
 import type { HeldCircle, MeasurementSystem, StudioView } from '@heliogrid/domain';
 import type { RoofWordsShown, StudioCanvasWords } from '@heliogrid/i18n';
 import { type FocusAfter, useFormat } from '@heliogrid/ui';
 import {
+  memo,
   type Ref,
   type RefObject,
   useImperativeHandle,
@@ -33,7 +34,7 @@ type Tag = { text: TranslatedText; bad: boolean; at: string };
 /** The tag while drawing: beside the spot, or — a tap refused with no pointer over the map, a
  * finger lifted — by the last corner, where the edge would have started. */
 function draftTagOf(
-  studio: StudioScreen,
+  studio: SunlessStudio,
   words: StudioCanvasWords,
   shown: RoofWordsShown,
   aiming: boolean,
@@ -59,7 +60,7 @@ function draftTagOf(
 
 /** The tag beside the spot or the drag in hand, where it is: the words are the catalog's choice. */
 function tagOf(
-  studio: StudioScreen,
+  studio: SunlessStudio,
   words: StudioCanvasWords,
   shown: RoofWordsShown,
   aiming: boolean,
@@ -104,7 +105,7 @@ function circlePoints({ centre, metres }: HeldCircle): string {
  * magnet's guides, dashed right across the map, so they show past a finger; and the pen's cross
  * while drawing.
  */
-function RoofLines({ studio, drawing }: { studio: StudioScreen; drawing: boolean }) {
+function RoofLines({ studio, drawing }: { studio: SunlessStudio; drawing: boolean }) {
   const step = studio.roofStep;
   const bad = step.kind === 'dragging' && step.drag.fault !== null ? step.grip.roof : null;
   return (
@@ -138,14 +139,14 @@ function RoofLines({ studio, drawing }: { studio: StudioScreen; drawing: boolean
 }
 
 /** What the marks lie on: on the bare grid a side is ink, with no picture to stand out from. */
-const groundOf = (studio: StudioScreen) => (studio.picture.kind === 'none' ? 'grid' : 'picture');
+const groundOf = (studio: SunlessStudio) => (studio.picture.kind === 'none' ? 'grid' : 'picture');
 
 /**
  * Which roofs show their corners and handles, for a person who may change the design: the one roof
  * of a design while looking, and with more roofs only the picked one; in a job, the roof it holds.
  * While a roof is drawn, or the plan is picked and its own handles take the drags, none.
  */
-function editsShown(studio: StudioScreen, handles: 'picked' | 'hidden') {
+function editsShown(studio: SunlessStudio, handles: 'picked' | 'hidden') {
   const off =
     studio.editing.kind !== 'editor' ||
     studio.roofStep.kind === 'drawing' ||
@@ -159,7 +160,7 @@ function editsShown(studio: StudioScreen, handles: 'picked' | 'hidden') {
  * top view only: each roof's line, the draft while drawing, the tag beside the spot in hand, and
  * the one small celebration when a roof closes. The 3D view shows the roofs themselves.
  */
-export function StudioRoofMarks({
+export const StudioRoofMarks = memo(function StudioRoofMarks({
   handle,
   studio,
   view,
@@ -175,7 +176,7 @@ export function StudioRoofMarks({
   map,
 }: {
   handle: Ref<RoofMarksHandle>;
-  studio: StudioScreen;
+  studio: SunlessStudio;
   view: StudioView;
   units: MeasurementSystem;
   words: StudioCanvasWords;
@@ -201,16 +202,20 @@ export function StudioRoofMarks({
   const layer = useRef<HTMLDivElement>(null);
   const lastPlace = useRef<ScreenOf | null>(null);
   const wasCrowded = useRef(false);
+  // What a placing reads from the newest drawing, kept once the render is committed — first of
+  // this part's layout effects, so every placing after it reads the drawing shown.
   const crowdedTold = useRef(onCrowded);
-  crowdedTold.current = onCrowded;
   const handlesOf = useRef(studio.handlesOf);
-  handlesOf.current = studio.handlesOf;
   const layout = useRef(studio.layoutLabels);
-  layout.current = studio.layoutLabels;
   const placeTag = useRef(studio.placeTag);
-  placeTag.current = studio.placeTag;
   const clearLevel = useRef(studio.clearLevel);
-  clearLevel.current = studio.clearLevel;
+  useLayoutEffect(() => {
+    crowdedTold.current = onCrowded;
+    handlesOf.current = studio.handlesOf;
+    layout.current = studio.layoutLabels;
+    placeTag.current = studio.placeTag;
+    clearLevel.current = studio.clearLevel;
+  });
   const place = (screenOf: ScreenOf) => {
     lastPlace.current = screenOf;
     if (layer.current !== null) {
@@ -230,7 +235,6 @@ export function StudioRoofMarks({
       placeLabels(layer.current, screenOf, layout.current, clearLevel.current);
     }
   };
-  // biome-ignore lint/plugin: which given-way length a tap brought back is the page's own passing state
   const [revealed, setRevealed] = useState<Revealed>(null);
   useImperativeHandle(handle, () => ({
     place,
@@ -241,7 +245,7 @@ export function StudioRoofMarks({
   useLayoutEffect(() => {
     if (lastPlace.current !== null) place(lastPlace.current);
   });
-  const shown = roofWordsShown(format, units, studio.startHeightM, studio.topMarks);
+  const shown = roofWordsShown(format, units, studio.startHeightM, studio.roofNames);
   const { roofStep: step, draft, roofMarks } = studio;
   if (view !== 'top') {
     return (
@@ -328,4 +332,4 @@ export function StudioRoofMarks({
       )}
     </div>
   );
-}
+});

@@ -1,6 +1,6 @@
 'use client';
 import type { DesignDetail } from '@heliogrid/contracts';
-import { useLeaveAsk } from '@heliogrid/data/react';
+import { useLeaveAsk, useStableMoves } from '@heliogrid/data/react';
 import { SiteReaderProvider, useStudioScreen } from '@heliogrid/data/react/studio';
 import { designPageWords, siteDetailsPageWords, studioCanvasWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
@@ -12,10 +12,11 @@ import {
   useFormat,
   useOwnWidth,
 } from '@heliogrid/ui';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { useLeaveGuard } from '../../lib/leave-guard';
 import { inPhoneWebView, leaveToPhone, siteToPhone } from '../../lib/web-view-host';
 import { StudioCanvas } from './components/StudioCanvas';
+import { StudioMoving } from './components/StudioMoving';
 import { SITE_DETAILS_WIDE_FROM } from './constants';
 import { usePhoneBack } from './hooks/use-phone-back';
 import { usePhoneInsets } from './hooks/use-phone-insets';
@@ -54,10 +55,11 @@ export function DesignScreen(props: {
   /** The Proposals page opened it: the way back returns there (`T-M05-001b`). */
   fromProposals?: boolean;
 }) {
-  // Each drawn roof is read on the height map in a Web Worker (`T-M05-002`, part g).
+  // Each drawn roof is read on the height map in a Web Worker (`T-M05-002`, part g). Keyed by the
+  // design: another design opened in place starts with none of this one's state.
   return (
     <SiteReaderProvider value={workerSiteReaders}>
-      <DesignStudio {...props} />
+      <DesignStudio key={props.designId} {...props} />
     </SiteReaderProvider>
   );
 }
@@ -70,6 +72,9 @@ function DesignStudio({
   fromProposals?: boolean;
 }) {
   const t = useTranslate();
+  // The same words while the language stays: a part kept from rendering by its props is not
+  // drawn again for words that did not change.
+  const words = useMemo(() => studioCanvasWords(t), [t]);
   const moves = useStudioMoves();
   const format = useFormat();
   const studio = useStudioScreen(designId, format.pack);
@@ -96,6 +101,14 @@ function DesignStudio({
     if (leave.asking) leave.stay();
     else if (!studio.moves.back()) back(read.kind === 'ready' ? read.value.subject.leadId : null);
   });
+  // The way back and to Site details, made once: the canvas's parts keep them across renders.
+  const ways = useStableMoves({
+    toLead: () => back(read.kind === 'ready' ? read.value.subject.leadId : null),
+    toSite: () => {
+      if (inPhoneWebView()) siteToPhone();
+      else moves.swapToSiteDetails(designId, fromProposals);
+    },
+  });
   if (read.kind !== 'ready') {
     return (
       <div ref={frame} tabIndex={-1} className="hg-shell-page hg-focus-target hg-studio-page">
@@ -112,19 +125,16 @@ function DesignStudio({
   if (detail.site.pin === null) {
     return <SiteFirst detail={detail} moves={moves} fromProposals={fromProposals} />;
   }
-  const words = studioCanvasWords(t);
-  const toSite = () => {
-    if (inPhoneWebView()) siteToPhone();
-    else moves.swapToSiteDetails(designId, fromProposals);
-  };
   return (
     <>
-      <StudioCanvas
-        studio={studio}
-        words={words}
-        onBack={() => back(detail.subject.leadId)}
-        onSite={detail.canEdit ? toSite : null}
-      />
+      <StudioMoving studio={studio}>
+        <StudioCanvas
+          studio={studio}
+          words={words}
+          onBack={ways.toLead}
+          onSite={detail.canEdit ? ways.toSite : null}
+        />
+      </StudioMoving>
       <LeaveConfirm
         open={leave.asking}
         title={page.leaveTitle}

@@ -1,5 +1,5 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { SunlessStudio } from '@heliogrid/data/react';
 import type { EdgeView, GroundPoint, RoofGrip, RoofMarksView } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { type FocusAfter, landFocusOn, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
@@ -15,7 +15,7 @@ type Press = (acts: PressActs) => Record<string, unknown>;
 interface RoofFacts {
   readonly roof: RoofMarksView;
   readonly index: number;
-  readonly studio: StudioScreen;
+  readonly studio: SunlessStudio;
   readonly words: StudioCanvasWords;
   readonly press: Press;
   /** Where focus goes when the × leaves with its corner: the map. */
@@ -28,7 +28,7 @@ const middleOf = (edge: EdgeView): GroundPoint => ({
 });
 
 /** A drag that grabs `grip` where the mark is, follows the pointer and lets go. */
-function dragOf(studio: StudioScreen, grip: RoofGrip, at: GroundPoint): PressActs {
+function dragOf(studio: SunlessStudio, grip: RoofGrip, at: GroundPoint): PressActs {
   return {
     onDragStart: () => studio.moves.grab(grip, at),
     onDrag: (to, scale) => studio.moves.drag(to, scale),

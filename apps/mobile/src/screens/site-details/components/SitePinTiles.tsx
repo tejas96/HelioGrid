@@ -6,7 +6,7 @@ import {
 } from '@heliogrid/contracts';
 import type { SiteDetailsScreen } from '@heliogrid/data/react';
 import type { Coordinate } from '@heliogrid/domain';
-import { type ReactNode, useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
 import { StyleSheet } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { SITE_MAP_URL, WEB_URL } from '../../../env';
@@ -67,7 +67,9 @@ function Tiles({
   const view = useRef<MapView>(null);
   const listening = useRef(false);
   const latest = useRef(pin);
-  latest.current = pin;
+  useLayoutEffect(() => {
+    latest.current = pin;
+  });
   /** Where the page's map rests: where it last said so, or where it was last sent. */
   const rested = useRef<Coordinate | null>(null);
   const told = useRef(shown);

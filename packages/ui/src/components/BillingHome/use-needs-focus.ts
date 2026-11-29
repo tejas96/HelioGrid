@@ -1,4 +1,4 @@
-import { type Ref, useEffect, useImperativeHandle, useRef } from 'react';
+import { type Ref, useEffect, useImperativeHandle, useLayoutEffect, useRef } from 'react';
 import type { BillingHomeFocus } from './BillingHome.types';
 
 /**
@@ -15,7 +15,9 @@ export function useNeedsFocus(
 ): void {
   const asked = useRef(false);
   const latest = useRef({ drawn, land, landPlan });
-  latest.current = { drawn, land, landPlan };
+  useLayoutEffect(() => {
+    latest.current = { drawn, land, landPlan };
+  });
   useImperativeHandle(
     ref,
     () => ({

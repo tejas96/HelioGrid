@@ -1,6 +1,6 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { PlanShown, StudioScreen, UnitCard } from '@heliogrid/data/react';
+import type { PlanShown, SteadyStudio, UnitCard } from '@heliogrid/data/react';
 import {
   PICTURE_TURN_STEP_DEG,
   PLAN_SEE_THROUGH_MAX,
@@ -10,7 +10,6 @@ import {
 import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
 import { IconButton, SegmentedControl, ShellGlyph, Slider, useFormat } from '@heliogrid/ui';
-import { pictureCreditOf } from './StudioPictureChip';
 
 /**
  * Your picture's top cards (`T-M05-002d`, board 2.1, 4.1, 4.5): one row per number — its word, then
@@ -48,7 +47,7 @@ function NumberRow({
   max,
   step,
   shown,
-  onInput,
+  onMove,
 }: {
   label: TranslatedText;
   value: number;
@@ -56,7 +55,8 @@ function NumberRow({
   max: number;
   step: number;
   shown: (value: number) => string;
-  onInput: (value: number) => void;
+  /** Held while it slides (`done` false), kept once when let go. */
+  onMove: (value: number, done: boolean) => void;
 }) {
   const t = useTranslate();
   return (
@@ -71,16 +71,12 @@ function NumberRow({
         labelSpokenOnly
         format={shown}
         words={sliderWords(t)}
-        onInput={onInput}
+        onInput={(next) => onMove(next, false)}
+        onCommit={(next) => onMove(next, true)}
       />
       <span className="hg-length-box-value">{shown(value)}</span>
     </div>
   );
-}
-
-/** The picture's credit as a card's last line, on a phone (ruling 8). */
-function CardCredit({ credit }: { credit: string | null }) {
-  return credit === null ? null : <p className="hg-studio-card-credit">{credit}</p>;
 }
 
 /** The North card: a photo or a placeless map turned so north is up, in 5° steps. */
@@ -88,12 +84,10 @@ export function StudioNorthCard({
   turnDeg,
   studio,
   words,
-  credit,
 }: {
   turnDeg: number;
-  studio: StudioScreen;
+  studio: SteadyStudio;
   words: StudioCanvasWords;
-  credit: string | null;
 }) {
   const format = useFormat();
   const { ownMoves } = studio;
@@ -107,9 +101,8 @@ export function StudioNorthCard({
         max={HALF_TURN_DEG}
         step={PICTURE_TURN_STEP_DEG}
         shown={(deg) => `${format.number(deg)}°`}
-        onInput={ownMoves.turnPicture}
+        onMove={ownMoves.turnPicture}
       />
-      <CardCredit credit={credit} />
     </section>
   );
 }
@@ -119,12 +112,10 @@ export function StudioPlanCard({
   plan,
   studio,
   words,
-  credit,
 }: {
   plan: PlanShown;
-  studio: StudioScreen;
+  studio: SteadyStudio;
   words: StudioCanvasWords;
-  credit: string | null;
 }) {
   const format = useFormat();
   const { ownMoves } = studio;
@@ -138,7 +129,7 @@ export function StudioPlanCard({
         max={HALF_TURN_DEG}
         step={PICTURE_TURN_STEP_DEG}
         shown={(deg) => `${format.number(deg)}°`}
-        onInput={ownMoves.turnPlan}
+        onMove={ownMoves.turnPlan}
       />
       <NumberRow
         label={words.seeThrough}
@@ -147,9 +138,8 @@ export function StudioPlanCard({
         max={PLAN_SEE_THROUGH_MAX}
         step={PLAN_SEE_THROUGH_STEP}
         shown={(percent) => `${format.number(percent)}%`}
-        onInput={ownMoves.seePlanThrough}
+        onMove={ownMoves.seePlanThrough}
       />
-      <CardCredit credit={credit} />
     </section>
   );
 }
@@ -159,12 +149,10 @@ export function StudioUnitCard({
   card,
   studio,
   words,
-  credit,
 }: {
   card: UnitCard;
-  studio: StudioScreen;
+  studio: SteadyStudio;
   words: StudioCanvasWords;
-  credit: string | null;
 }) {
   const format = useFormat();
   const { ownMoves } = studio;
@@ -188,47 +176,32 @@ export function StudioUnitCard({
           format.roofLength(card.shortSideM, studio.units, false),
         )}
       </p>
-      <CardCredit credit={credit} />
     </section>
   );
 }
 
 /** The one of Your picture's cards open now: the unit card first, then the plan's, then North. */
-function OpenCard({
-  studio,
-  words,
-  credit,
-}: {
-  studio: StudioScreen;
-  words: StudioCanvasWords;
-  credit: string | null;
-}) {
+function OpenCard({ studio, words }: { studio: SteadyStudio; words: StudioCanvasWords }) {
   const { north, plan, unitCard } = studio.own;
-  const shared = { studio, words, credit };
+  const shared = { studio, words };
   if (unitCard !== null) return <StudioUnitCard card={unitCard} {...shared} />;
   if (plan?.picked) return <StudioPlanCard plan={plan} {...shared} />;
   if (north !== null) return <StudioNorthCard turnDeg={north.turnDeg} {...shared} />;
   return null;
 }
 
-/**
- * Your picture's card. On a phone it takes the credit pill's place, so the credit is its last line
- * (ruling 8): the credit line never hides.
- */
+/** Your picture's card: the one open now, in the head. */
 export function StudioPictureCards({
   studio,
   words,
-  phone,
 }: {
-  studio: StudioScreen;
+  studio: SteadyStudio;
   words: StudioCanvasWords;
-  phone: boolean;
 }) {
   if (!studio.own.cardOpen) return null;
-  const credit = phone ? pictureCreditOf(studio.picture, words) : null;
   return (
     <div className="hg-studio-picture-card">
-      <OpenCard studio={studio} words={words} credit={credit} />
+      <OpenCard studio={studio} words={words} />
     </div>
   );
 }

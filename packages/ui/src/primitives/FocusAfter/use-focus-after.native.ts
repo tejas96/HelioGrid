@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useInsertionEffect, useRef } from 'react';
 import { focusScreenReaderOn } from '../screen-reader-focus.native';
 import type { FocusAfter, FocusHandle, LeavingPress } from './FocusAfter.types';
 
@@ -21,12 +21,15 @@ export function landFocusOn(focusAfter: FocusAfter): void {
 }
 
 export function useFocusAfter(focusAfter: FocusAfter): LeavingPress {
-  const target = useRef(focusAfter);
-  target.current = focusAfter;
+  const land = () => landFocusOn(focusAfter);
+  const landNow = useRef(land);
+  useInsertionEffect(() => {
+    landNow.current = land;
+  });
   const pressed = useRef(false);
   useEffect(
     () => () => {
-      if (pressed.current) landFocusOn(target.current);
+      if (pressed.current) landNow.current();
     },
     [],
   );

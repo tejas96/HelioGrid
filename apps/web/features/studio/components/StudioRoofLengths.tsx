@@ -1,5 +1,5 @@
 'use client';
-import { type StudioScreen, useRepeatPress } from '@heliogrid/data/react';
+import { type SunlessStudio, useRepeatPress } from '@heliogrid/data/react';
 import type { EdgeView, MeasurementSystem, RoofMarksView } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
@@ -38,7 +38,7 @@ function SteppedLength({
 }: {
   text: string;
   trust: string;
-  studio: StudioScreen;
+  studio: SunlessStudio;
   words: StudioCanvasWords;
 }) {
   const repeat = useRepeatPress();
@@ -100,7 +100,7 @@ function EdgeLength({
   edge: EdgeView;
   roof: number;
   index: number;
-  studio: StudioScreen;
+  studio: SunlessStudio;
   units: MeasurementSystem;
   words: StudioCanvasWords;
   /** A tap on its edge brought it back after it gave way. */
@@ -158,7 +158,7 @@ export function StudioRoofLengths({
   revealed,
 }: {
   roofs: readonly RoofMarksView[];
-  studio: StudioScreen;
+  studio: SunlessStudio;
   units: MeasurementSystem;
   words: StudioCanvasWords;
   /** The edge a tap on the map last landed on: its length shows even where it gave way. */

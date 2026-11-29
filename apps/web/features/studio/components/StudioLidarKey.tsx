@@ -1,5 +1,5 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { SteadyStudio } from '@heliogrid/data/react';
 import { SUNLIGHT_KEY_FROM, SUNLIGHT_KEY_TO } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { useFormat } from '@heliogrid/ui';
@@ -17,7 +17,7 @@ export function StudioLidarKey({
   words,
   inPanel,
 }: {
-  studio: StudioScreen;
+  studio: SteadyStudio;
   words: StudioCanvasWords;
   /** Inside Move's Map tab, under its Sunlight switch; else on the 3D. */
   inPanel: boolean;

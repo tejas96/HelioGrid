@@ -1,7 +1,7 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
 import { Button, type FocusAfter, ShellGlyph } from '@heliogrid/ui';
-import { useEffect, useRef } from 'react';
+import { useEffect, useInsertionEffect, useRef } from 'react';
 
 /**
  * A sheet's send: it leaves with its sheet, and focus then lands on the page's `focusAfter` — the
@@ -47,13 +47,16 @@ export function SendAct({
 }
 
 function useSentFocus(focusAfter: FocusAfter) {
-  const target = useRef(focusAfter);
-  target.current = focusAfter;
+  const focus = () => focusAfter.current?.focus({ preventScroll: true });
+  const focusNow = useRef(focus);
+  useInsertionEffect(() => {
+    focusNow.current = focus;
+  });
   const sent = useRef(false);
   useEffect(
     () => () => {
       if (!sent.current) return;
-      requestAnimationFrame(() => target.current.current?.focus({ preventScroll: true }));
+      requestAnimationFrame(() => focusNow.current());
     },
     [],
   );

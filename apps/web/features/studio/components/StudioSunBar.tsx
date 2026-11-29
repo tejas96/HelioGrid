@@ -1,5 +1,5 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { SteadyStudio, StudioScreen } from '@heliogrid/data/react';
 import type { SunBarView, SunDayLine } from '@heliogrid/domain';
 import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
@@ -13,8 +13,9 @@ import {
 } from '@heliogrid/ui';
 import type { Ref } from 'react';
 import { useShareAt } from '../hooks/use-share-at';
+import { useMoving } from './StudioMoving';
 
-type Moves = StudioScreen['moves'];
+type Moves = SteadyStudio['moves'];
 /** The day line marks every second hour, every third on a phone, where room is short. */
 const TICK_HOURS_WIDE = 2;
 const TICK_HOURS_PHONE = 3;
@@ -139,7 +140,7 @@ export function StudioSunBar({
   phone,
   footRef,
 }: {
-  studio: StudioScreen;
+  studio: SteadyStudio & Pick<StudioScreen, 'sunBar'>;
   words: StudioCanvasWords;
   phone: boolean;
   /** The bar holds the foot: the camera frames above it. */
@@ -179,15 +180,10 @@ export function StudioSunBar({
 }
 
 /** Where the sun stands, at the top right under the compass: `127° SE · 25° up`. */
-export function StudioSunBearing({
-  studio,
-  words,
-}: {
-  studio: StudioScreen;
-  words: StudioCanvasWords;
-}) {
-  const { view, playing } = studio.sunBar;
-  if (view === null) return null;
+export function StudioSunBearing({ words }: { words: StudioCanvasWords }) {
+  const { sunBar } = useMoving();
+  if (sunBar === null || sunBar.view === null) return null;
+  const { view, playing } = sunBar;
   const { sun, bearing } = view;
   // Spoken when the sun settles, never on every frame of a play.
   return (

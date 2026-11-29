@@ -14,12 +14,14 @@ import {
   stepRail,
   viewsOffered,
 } from '@heliogrid/domain';
-import { useMemo, useReducer, useRef, useState } from 'react';
+import { useCallback, useMemo, useReducer, useRef, useState } from 'react';
 import { planOutlinesOf } from './own-picture-view';
-import { readOf } from './read';
+import { useRead } from './read';
 import { closingOf, roofPlaceMoves } from './roof-place-moves';
-import { type RoofModelSeen, roofModelIn, sheetHeightsWith, useRoofModel } from './roof-scene-view';
+import { type RoofModelSeen, sheetHeightsWith } from './roof-scene-view';
+import { useSameData } from './same-data';
 import { arrivalOf, framedWithCard, useSizeCardOpens } from './size-card';
+import { useStableMoves } from './stable-moves';
 import {
   editingOf,
   skyFactsOf,
@@ -29,10 +31,12 @@ import {
 } from './studio-document-state';
 import { framedForFaces, studioFacesMoves } from './studio-faces-moves';
 import { heldViewOf } from './studio-held-view';
+import { useModelDrawn } from './studio-model-drawn';
 import { studioFocusOf } from './studio-screen-focus';
+import { useStudioScreenMoves } from './studio-screen-moves';
 import type { StudioScreen } from './studio-screen-view';
-import { menusBack, studioBack, undoRedoMoves, undoRedoOf, useUndoSlots } from './studio-undo-back';
-import { allClosed, drawOf, pickPictureOf, pictureUpdatedFor, seeOf } from './studio-views';
+import { undoRedoMoves, undoRedoOf, useUndoSlots } from './studio-undo-back';
+import { allClosed, drawOf, pictureUpdatedFor, seeOf } from './studio-views';
 import { useStudioPicture } from './use-design-picture';
 import { useDesignScreen } from './use-design-screen';
 import { useLidar } from './use-lidar';
@@ -40,10 +44,10 @@ import { useOwnPictureScreen } from './use-own-picture-screen';
 import { useRoofStep } from './use-roof-step';
 import { useRoofsPanel } from './use-roofs-panel';
 import { useSession } from './use-session';
-import { useSiteHeights } from './use-site-data';
+import { useSiteHeights } from './use-site-heights';
 import { useStudioSheet } from './use-studio-sheet';
 import { useStudioStairs } from './use-studio-stairs';
-import { sunBackOf, useSunBar, viewSetterOf } from './use-sun-bar';
+import { useSunBar, viewSetterOf } from './use-sun-bar';
 
 /**
  * The studio's canvas (`T-M05-002a`): the design, its document and the sky picture under it; each
@@ -69,22 +73,30 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const turn = useEditTurn(canEdit, designId, queue, documentQuery.refetch);
   useSaveRetries(queue, saving);
 
-  const editing = editingOf(ready ? canEdit : null, saving, turn, history !== null);
+  const hasHistory = history !== null;
+  const editing = useMemo(
+    () => editingOf(ready ? canEdit : null, saving, turn, hasHistory),
+    [ready, canEdit, saving, turn, hasHistory],
+  );
   const editable = editing.kind === 'editor' && saving.kind !== 'saved-first';
 
-  const change = (next: History<StudioDocument>) => {
-    if (!editable || next === latest.current) return;
-    latest.current = next;
-    setHistory(next);
-    queue.put(next.present);
-  };
+  const change = useCallback(
+    (next: History<StudioDocument>) => {
+      if (!editable || next === latest.current) return;
+      setHistory(next);
+      queue.put(next.present);
+    },
+    [editable, latest, setHistory, queue],
+  );
 
   const document = history?.present ?? null;
-  const { sky, picture } = useStudioPicture(designId, document, readOf(skyQuery));
+  const skyRead = useRead(skyQuery);
+  const { sky, picture } = useStudioPicture(designId, document, skyRead);
   const own = useOwnPictureScreen({ designId, document, picture, latest, change, editable });
   /** The views and the rail wait for a roof that stands. */
   const roofClosed = (document?.roofs.length ?? 0) > 0;
-  const views = viewsOffered(roofClosed);
+  const views = useMemo(() => viewsOffered(roofClosed), [roofClosed]);
+  const rail = useMemo(() => stepRail(roofClosed), [roofClosed]);
   const fit = useMemo(() => roofsBox(document?.roofs ?? []), [document]);
 
   const facts = useMemo(() => roofFactsOf(formats), [formats]);
@@ -137,7 +149,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     hitAt: (at, beside, open) => seen.current(at, beside, open),
     magnetOn: roof.magnetNow,
   });
-  const { roofSheet, numberInHand } = sheet.state;
+  const { roofSheet } = sheet.state;
   const numbers = roof.numbersNow(roofSheet, sheet.state.sheetPart);
   const lidar = useLidar({
     ...{ designId, history, latest, change, editable, facts, site },
@@ -164,19 +176,11 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
       return closed;
     },
   });
-  const { hitAt, ...model } = useRoofModel(
-    shown,
-    facts,
-    roofSheet,
-    pin,
-    sheet.side,
-    numberInHand,
-    stairs.inHand,
-    sheet.state.heightHeld,
-    sheet.face,
-  );
-  seen.current = hitAt;
-  const stairsMoment = stairs.seen(model);
+  const { model, stairsMoment, roofNames } = useModelDrawn({
+    ...{ shown, facts, pin, sheet, stairs, seen, units },
+    unchanged: (history?.past.length ?? 0) === 0,
+  });
+  const skyFacts = useMemo(() => skyFactsOf(skyRead), [skyRead]);
   const place = roofPlaceMoves({ latest, step, act, facts });
   const draw = drawOf(sheet, toView, roof.moves.draw);
   const faces = studioFacesMoves({
@@ -206,30 +210,73 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     deleteRoof: place.deleteRoofAt,
   });
 
-  const slots = useUndoSlots(editable, roofStep, history);
-  const undoRedo = undoRedoMoves({ dropInHand: sheet.dropInHand, step, act, walk: faces.walk });
+  const slots = useSameData(useUndoSlots(editable, roofStep, history));
+  const dropInHand = () => sheet.dropInHand() || own.moves.dropInHand();
+  const undoRedo = undoRedoMoves({ dropInHand, step, act, walk: faces.walk });
   // A view that waits for a roof is not taken, whoever asks for it.
   const see = seeOf({ views, step, act, sheet, setView: toView, setSeen3d, lidarAct });
+  const moves = useStudioScreenMoves({
+    ...{ roof, sheet, place, panel, stairs, sun, numbers, latest, change, faces, undoRedo, lidar },
+    ...{ session, documentQuery, queue, see, draw, step, act, roofSheet },
+    ...{ setPictureSeen, picturesOpen, setPicturesOpen, viewOpen, setViewOpen },
+  });
+  const ownMoves = useStableMoves(own.moves);
+  const { job } = roof.view;
+  const roofsOpen = panel.view.panel.open === 'roofs' || panel.view.panel.open === 'picker';
+  const sheetOpen = roofSheet !== null;
+  const { cardOpen } = own.view;
+  const menuOpen = picturesOpen || viewOpen;
+  const focus = useMemo(
+    () =>
+      studioFocusOf({
+        job,
+        open: { roofs: roofsOpen, sheet: sheetOpen, picture: cardOpen, menu: menuOpen },
+        view,
+        canEdit: editable,
+        hasRoof: roofClosed,
+        saving,
+        slots,
+        lidar: lidarView.on,
+      }),
+    [
+      job,
+      roofsOpen,
+      sheetOpen,
+      cardOpen,
+      menuOpen,
+      view,
+      editable,
+      roofClosed,
+      saving,
+      slots,
+      lidarView.on,
+    ],
+  );
+  const { panel: footPanel } = panel.view;
+  const heldView = useSameData(
+    useMemo(() => heldViewOf(fit, roofStep, footPanel), [fit, roofStep, footPanel]),
+  );
   return {
     read,
     document,
-    picture,
+    // As the ground shows it: a held Turn slider turns your picture before it is kept.
+    picture: own.picture,
     own: own.view,
-    ownMoves: own.moves,
+    ownMoves,
     pictureUpdated: !pictureSeen && pictureUpdatedFor(document, sky, picture),
-    skyFacts: skyFactsOf(readOf(skyQuery)),
+    skyFacts,
     site,
     lidar: lidar.screen,
     editing,
     saving,
     unsent: saving.kind === 'offline' || saving.kind === 'failed',
     units,
-    rail: stepRail(roofClosed),
+    rail,
     view,
     views,
     ...roof.view,
     ...sheet.state,
-    ...roofModelIn(model, units),
+    ...model,
     ...stairs.view,
     stairsMoment,
     ...panel.view,
@@ -242,61 +289,13 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
       model.scene.levels,
     ),
     offer3d: roofClosed && !seen3d,
-    heldView: heldViewOf(fit, roofStep, panel.view.panel),
+    heldView,
+    roofNames,
     picturesOpen,
     viewOpen,
     ...sun.view,
     ...undoRedoOf(editable, roofStep, history),
-    focus: studioFocusOf({
-      job: roof.view.job,
-      open: {
-        roofs: panel.view.panel.open === 'roofs' || panel.view.panel.open === 'picker',
-        sheet: roofSheet !== null,
-        picture: own.view.cardOpen,
-        menu: picturesOpen || viewOpen,
-      },
-      view,
-      canEdit: editable,
-      hasRoof: roofClosed,
-      saving,
-      slots,
-      lidar: lidarView.on,
-    }),
-    moves: {
-      ...roof.moves,
-      ...sheet.moves,
-      ...place,
-      ...panel.moves,
-      ...stairs.moves,
-      ...sun.moves,
-      chooseNumberEntry: numbers.chooseNumberEntry,
-      pickPicture: pickPictureOf(latest, change),
-      ...undoRedo,
-      drawFaces: faces.drawFaces,
-      pickShape: faces.pickShape,
-      chooseUnits: (system) => void session.setUnitPreference(system),
-      openTheirs: () => void documentQuery.refetch(),
-      retry: () => void queue.flush(),
-      pictureChecked: () => setPictureSeen(true),
-      see,
-      draw,
-      showPictures: setPicturesOpen,
-      showView: setViewOpen,
-      back: () =>
-        // LiDAR takes Esc first (Move, then the scan); placing the stairs stops next.
-        lidar.back() ||
-        stairs.moves.stopPlacingStairs() ||
-        studioBack({
-          panelOpen: panel.view.panel.open !== 'none',
-          closePanel: panel.moves.closePanel,
-          ...menusBack(picturesOpen, setPicturesOpen, viewOpen, setViewOpen),
-          ...sunBackOf(sun.view.sunBar, sun.moves),
-          sheetOpen: roofSheet !== null,
-          // A side's sheet and a face's go back to the roof's; the roof's sheet closes.
-          closeSheet: sheet.back,
-          step: step.current,
-          act,
-        }),
-    },
+    focus,
+    moves,
   };
 }

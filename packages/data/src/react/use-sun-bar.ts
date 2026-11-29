@@ -23,7 +23,7 @@ import {
   sunPickSlid,
   sunPlayedTo,
 } from '@heliogrid/domain';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useInsertionEffect, useMemo, useRef, useState } from 'react';
 
 /** The sun bar's moves (`T-M05-002`, part g, board G8–G13). */
 export interface SunBarMoves {
@@ -98,12 +98,20 @@ export function useSunBar({
     [today, atMs, pin, timeZone],
   );
   useSunPlay(view, timeZone, playing, setPick, () => setPlaying(null));
-  const sun = view === null ? opening : lightOf(view, opening);
+  // The same light and the same bar while the day and the time stay: a part that shows only the
+  // sun renders again only when the sun moves.
+  const sun = useMemo(() => (view === null ? opening : lightOf(view, opening)), [view, opening]);
+  const isPlaying = playing !== null;
+  const charted = chart && view !== null;
+  const sunBar = useMemo(
+    () => ({ view, playing: isPlaying, chart: charted }),
+    [view, isPlaying, charted],
+  );
   const ready = (then: (place: Coordinate, clock: string) => void) => {
     if (pin !== null && timeZone !== null) then(pin, timeZone);
   };
   return {
-    view: { sun, sunBar: { view, playing: playing !== null, chart: chart && view !== null } },
+    view: { sun, sunBar },
     moves: {
       openSun: () =>
         ready((place, clock) => {
@@ -171,24 +179,29 @@ function useSunPlay(
   stop: () => void,
 ) {
   const line = view?.line ?? null;
+  // The day's line, its zone and the stop as they are now, read by each tick the effect runs.
   const live = useRef({ line, timeZone, stop });
-  live.current = { line, timeZone, stop };
+  useInsertionEffect(() => {
+    live.current = { line, timeZone, stop };
+  });
   const on = playing !== null && line !== null;
   const still = playing?.still ?? false;
   useEffect(() => {
     if (!on) return;
-    const step = (to: (at: SunPick) => number) =>
+    const step = (to: (at: SunPick, now: NonNullable<SunBarView['line']>) => number) => {
+      const { line: now, stop: end } = live.current;
+      if (now === null) return;
       setPick((at) => {
-        const { line: now, stop: end } = live.current;
-        if (at === null || now === null) return at;
-        const atMs = to(at);
+        if (at === null) return at;
+        const atMs = to(at, now);
         if (atMs >= now.toMs) end();
         return { ...at, atMs };
       });
+    };
     if (still) {
       const timer = setInterval(() => {
-        const { line: now, timeZone: zone } = live.current;
-        if (now !== null && zone !== null) step((at) => sunNextHour(now, at.atMs, zone));
+        const zone = live.current.timeZone;
+        if (zone !== null) step((at, now) => sunNextHour(now, at.atMs, zone));
       }, SUN_STEP_MS);
       return () => clearInterval(timer);
     }
@@ -197,8 +210,7 @@ function useSunPlay(
     const tick = (time: number) => {
       const gap = last === null ? 0 : time - last;
       last = time;
-      const now = live.current.line;
-      if (now !== null) step((at) => sunPlayedTo(now, at.atMs, gap));
+      step((at, now) => sunPlayedTo(now, at.atMs, gap));
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);

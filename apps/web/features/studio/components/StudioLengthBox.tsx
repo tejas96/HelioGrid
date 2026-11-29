@@ -1,5 +1,5 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { SteadyStudio } from '@heliogrid/data/react';
 import type { MeasurementSystem, RoofStepState } from '@heliogrid/domain';
 import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
@@ -36,7 +36,7 @@ export function StudioLengthBox({
   words,
 }: {
   sizing: Sizing;
-  studio: StudioScreen;
+  studio: SteadyStudio;
   units: MeasurementSystem;
   words: StudioCanvasWords;
 }) {
