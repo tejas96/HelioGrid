@@ -4,6 +4,7 @@ import {
   PICTURE_CHOICES,
   PICTURE_METRES_PER_UNIT_MAX,
   PICTURE_METRES_PER_UNIT_MIN,
+  PICTURE_PLACES,
   PICTURE_SCALE_MAX,
   PICTURE_SCALE_MIN,
   PICTURE_SCALE_SOURCES,
@@ -12,6 +13,7 @@ import {
   ROOFS_READ_MAX,
   SKY_PICTURE_GAPS,
   SKY_PICTURE_SOURCES,
+  SKY_PICTURE_VIEWS,
   STUDIO_DOCUMENT_SCHEMA,
 } from '@heliogrid/domain';
 import { z } from 'zod';
@@ -40,6 +42,17 @@ const laidPictureShape = {
   metresPerUnit: z.number().min(PICTURE_METRES_PER_UNIT_MIN).max(PICTURE_METRES_PER_UNIT_MAX),
   scaleFrom: z.enum(PICTURE_SCALE_SOURCES),
 };
+/**
+ * Each roof's shift from its place in `roofs` on one picture not on screen, by roof id (RFC "Lines
+ * go with the picture"). A shift for a roof that is gone is kept and ignored, as a side list that no
+ * longer matches is (`roof.ts`).
+ */
+const roofShiftsSchema = z
+  .record(uuidSchema, groundPointSchema)
+  .refine((shifts) => Object.keys(shifts).length <= ROOFS_READ_MAX, {
+    message: 'A picture holds a shift for more roofs than a design keeps.',
+  });
+
 export const laidPictureSchema = z.object(laidPictureShape).strict();
 export const laidPlanSchema = z
   .object({
@@ -76,6 +89,9 @@ export const studioDocumentSchema = z
     site: siteDataKeptSchema.optional(),
     // Roof looks: read one release before a studio writes it (`CLAUDE.md` §8).
     flatRoofs: z.enum(FLAT_ROOF_WEARS).optional(),
+    // Each roof's place per picture: read one release before a studio writes it (`CLAUDE.md` §8).
+    linesOf: z.enum(PICTURE_PLACES).optional(),
+    shiftBy: z.record(z.enum(PICTURE_PLACES), roofShiftsSchema).optional(),
   })
   .strict()
   .refine((document) => cornersIn(document.roofs) <= CORNERS_READ_MAX, {
@@ -161,10 +177,9 @@ export type SkyPicturePiece = z.infer<typeof skyPicturePieceSchema>;
 
 /**
  * Which picture the sky picture route answers (`T-M05-002`, part g): the sky picture, or with
- * `straight_down` Google's straight-down picture from the site's height data — a tall wall stands
- * where it is. A wire fact alone: the screen asks for it by name.
+ * `straight_down` Google's straight-down picture from the site's height data (domain's
+ * `SKY_PICTURE_VIEWS`).
  */
-export const SKY_PICTURE_VIEWS = ['straight_down'] as const;
 export const skyPictureQuerySchema = z.object({ view: z.enum(SKY_PICTURE_VIEWS).optional() });
 export type SkyPictureQuery = z.infer<typeof skyPictureQuerySchema>;
 

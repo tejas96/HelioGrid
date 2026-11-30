@@ -217,7 +217,7 @@ describe('what part e stores on a roof, on the wire', () => {
     expect(reads(withRoofs(...roofs, ring(50, 97, null), last))).toBe(ok);
   });
 
-  it('a design at every cap a studio writes to — 200 roofs, 2,000 corners, every roof and every side holding all it can — is a save the api reads', () => {
+  it('a design at every cap a studio writes to — 200 roofs, 2,000 corners, every roof and every side holding all it can, every roof shifted on two pictures — is a save the api reads', () => {
     const {
       corners: _c,
       edges: _e,
@@ -239,7 +239,16 @@ describe('what part e stores on a roof, on the wire', () => {
     }));
     // Roof 1 cannot stand on a roof that stands on it: it stands on the ground here.
     const { on: _on, partOf: _part, ...first } = roofs[0] as (typeof roofs)[number];
-    const body = { baseVersion: 0, opening: ID(0), document: withRoofs(first, ...roofs.slice(1)) };
+    // Every roof shifted on both pictures not on screen (RFC "Lines go with the picture").
+    const shifts = Object.fromEntries(
+      roofs.map(({ id }) => [id, { east: -1234.56, north: 789.01 }]),
+    );
+    const document = {
+      ...withRoofs(first, ...roofs.slice(1)),
+      linesOf: 'straight_down',
+      shiftBy: { sky: shifts, own: shifts },
+    };
+    const body = { baseVersion: 0, opening: ID(0), document };
     expect(saveDocumentSchema.safeParse(body).success).toBe(true);
     expect(new TextEncoder().encode(JSON.stringify(body)).length).toBeLessThan(
       REQUEST_BODY_MAX_BYTES,

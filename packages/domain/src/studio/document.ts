@@ -35,6 +35,27 @@ export const SKY_PICTURE_SOURCES = ['google', 'google_solar'] as const;
 export type SkyPictureSource = (typeof SKY_PICTURE_SOURCES)[number];
 
 /**
+ * The views of the sky picture besides the sky picture itself: Google's straight-down picture from
+ * the site's height data, where a tall wall stands where it is (part g). The screen asks the sky
+ * picture route for it by name.
+ */
+export const SKY_PICTURE_VIEWS = ['straight_down'] as const;
+
+/**
+ * The pictures that keep each roof's own place (RFC "Lines go with the picture"): the sky picture,
+ * its straight-down view and the company's own. A roof's shape is one on every picture; only its
+ * place may differ. No picture keeps no place of its own.
+ */
+export const PICTURE_PLACES = ['sky', ...SKY_PICTURE_VIEWS, 'own'] as const satisfies readonly (
+  | PictureChoice
+  | (typeof SKY_PICTURE_VIEWS)[number]
+)[];
+export type PicturePlace = (typeof PICTURE_PLACES)[number];
+
+/** Each roof's shift from its place in `roofs`, by roof id; a roof with none is not shifted. */
+export type RoofShifts = Readonly<Record<string, GroundPoint>>;
+
+/**
  * Why a site has no sky picture: no service is set up for this company's studio, the service did
  * not answer, or it holds no picture of this place.
  */
@@ -184,6 +205,13 @@ export interface StudioDocument {
    * were made from and a person's answers. Absent on a design from before part g.
    */
   readonly site?: SiteDataKept;
+  /**
+   * Which picture's places `roofs` hold. Absent on a design from before places per picture: one
+   * place for every picture.
+   */
+  readonly linesOf?: PicturePlace;
+  /** For each picture not on screen, each roof's shift from its place in `roofs`. */
+  readonly shiftBy?: Partial<Record<PicturePlace, RoofShifts>>;
 }
 
 /** A design no one has changed yet. */
