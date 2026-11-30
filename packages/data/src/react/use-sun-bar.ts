@@ -55,8 +55,8 @@ const LIGHT_MIN_ELEVATION_DEG = 2;
 /**
  * The sun bar's pick, its play and the sun the scene is lit by: the picked moment's sun while the
  * bar is open, else the real sun for the site now (its noon after dark), read once for the opening.
- * The site's clock is its time zone, from the site data; until that comes, the hour zone its
- * longitude lies in.
+ * The site's clock is its time zone, from the site data; until that comes, the company's time
+ * zone (right for a market of one zone); at sea, the hour zone its longitude lies in.
  */
 export function useSunBar({
   pin,

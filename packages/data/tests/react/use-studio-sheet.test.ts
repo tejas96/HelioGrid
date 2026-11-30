@@ -63,6 +63,18 @@ describe('a roof’s height: kept, refused, reset, undone', () => {
     await waitFor(() => expect(lastHeight()).toEqual({ metres: 3.01, setBy: 'person' }));
   });
 
+  it.each([
+    ['×', 'closeRoof'],
+    ['Done', 'done'],
+  ] as const)('a height slid and let go, then %s: the same saved design (L12)', async (_, way) => {
+    const view = await opened();
+    act(() => view.result.current.moves.slideHeight(5.2));
+    act(() => view.result.current.moves.keepHeight());
+    act(() => void view.result.current.moves[way]());
+    await waitFor(() => expect(lastHeight()).toEqual({ metres: 5.2, setBy: 'person' }));
+    expect(view.result.current.roofSheet).toBeNull();
+  });
+
   it('a height past its limit stays in the box with its reason, and nothing is sent', async () => {
     const view = await opened();
     act(() => view.result.current.moves.typeHeight({ main: '400', inches: '', measured: false }));

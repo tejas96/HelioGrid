@@ -35,7 +35,7 @@ const LIST = {
   checkCrossing: /*i18n*/ { id: 'Check where it meets another roof' },
   checkUnclear: /*i18n*/ { id: 'The height map is unclear here' },
   sitsMain: /*i18n*/ { id: 'Main roof' },
-  sitsGround: /*i18n*/ { id: 'On the ground' },
+  sitsGround: /*i18n*/ { id: 'Separate building' },
   sitsBeside: /*i18n*/ { id: 'Beside {roof}' },
   sitsAbove: /*i18n*/ { id: '{height} above {roof}' },
   sitsIn: /*i18n*/ { id: 'In {roof}' },

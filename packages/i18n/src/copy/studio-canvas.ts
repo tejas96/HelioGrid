@@ -64,8 +64,6 @@ const CANVAS = {
   pictureLabel: /*i18n*/ { id: 'Picture: {name}' },
   fromGoogle: /*i18n*/ { id: 'Google' },
   pictureLine: /*i18n*/ { id: '{source} · {detail}' },
-  skyLine: /*i18n*/ { id: 'Satellite · {sharpness} a pixel' },
-  skyLineTaken: /*i18n*/ { id: 'Satellite · {sharpness} a pixel · taken {date}' },
   skyLoading: /*i18n*/ { id: 'Loading the sky picture' },
   yourLine: /*i18n*/ { id: 'Photo, drone map or plan, from above' },
   yourComing: /*i18n*/ { id: 'Adding your own picture is coming soon' },
@@ -179,11 +177,6 @@ export function studioCanvasWords(t: T) {
       source === 'google' || source === 'google_solar' ? t(CANVAS.fromGoogle) : shownAsSent(source),
     /** The line under the picture's name: who gave it and how sharp it is, as "Google · 30 cm". */
     pictureLine: (source: string, detail: string) => t(CANVAS.pictureLine, { source, detail }),
-    /** "Satellite · 14 cm a pixel · taken Oct 2025" — the sharpness and date already formatted. */
-    skyLine: (sharpness: string, date: string | null) =>
-      date === null
-        ? t(CANVAS.skyLine, { sharpness })
-        : t(CANVAS.skyLineTaken, { sharpness, date }),
     skyLoading: t(CANVAS.skyLoading),
     yourLine: t(CANVAS.yourLine),
     yourComing: t(CANVAS.yourComing),

@@ -2,7 +2,7 @@
 import { type StudioScreen, sunChartAxisOf } from '@heliogrid/data/react';
 import type { SkylineAngles, SunChart, SunChartDay } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
+import { Button, IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
 import type { Ref } from 'react';
 import { usePauseWhenHidden } from '../hooks/use-pause-hidden';
 import { StudioSunBar } from './StudioSunBar';
@@ -124,7 +124,9 @@ export function StudioSunChart({
           </IconButton>
         </span>
       </div>
-      {chart === null ? null : (
+      {chart === null ? (
+        <ChartWait studio={studio} words={words} />
+      ) : (
         <>
           <svg
             viewBox={`0 0 ${WIDE} ${HIGH}`}
@@ -209,6 +211,28 @@ export function StudioSunChart({
         </>
       )}
     </section>
+  );
+}
+
+/**
+ * The chart before it can be drawn, never an empty card: the site's data on its way, the data
+ * that did not come with Try again, or no height data for this roof.
+ */
+function ChartWait({
+  studio,
+  words,
+}: Pick<Parameters<typeof StudioSunChart>[0], 'studio' | 'words'>) {
+  const { read } = studio.site;
+  const why = read.kind === 'loading' ? 'loading' : read.kind === 'failed' ? 'failed' : 'none';
+  return (
+    <p className="hg-roof-sheet-line" role={why === 'failed' ? 'alert' : 'status'}>
+      {words.sunChartWait(why)}
+      {why === 'failed' ? (
+        <Button variant="primary" size="sm" onClick={studio.site.retry}>
+          {words.tryAgain}
+        </Button>
+      ) : null}
+    </p>
   );
 }
 

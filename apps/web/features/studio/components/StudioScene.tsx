@@ -35,6 +35,7 @@ import {
   shadowRoomOf,
   useSunPath,
 } from './StudioSunSky';
+import { ContextKept } from './scene-context-kept';
 import {
   cameraRoomOf,
   type GroundShift,
@@ -221,8 +222,12 @@ export function StudioScene({
     [lidarOn, scanGround, picture, pictureScale],
   );
   const shadowRoom = useMemo(() => shadowRoomOf(roofScene, designScale), [roofScene, designScale]);
+  // The words for a 3D that cannot start are in the page only until it starts: a screen reader
+  // never reads them over a running map.
+  const [started, setStarted] = useState(false);
   return (
     <Canvas
+      onCreated={() => setStarted(true)}
       frameloop="demand"
       // Soft edges are variance shadows: on the iOS simulator's web view (iOS 26.5), three.js's
       // 'soft' depth-comparison read drew dark squares turning with the sun across LiDAR's scan;
@@ -231,9 +236,10 @@ export function StudioScene({
       shadows={look.softShadows ? 'variance' : 'basic'}
       dpr={[1, look.maxPixelRatio]}
       camera={CAMERA_START}
-      fallback={fallback}
+      fallback={started ? null : fallback}
       data-scene-detail={detail.detail}
     >
+      <ContextKept />
       <FrameClock onFrame={detail.frameDrawn} />
       <color attach="background" args={[stage]} />
       {/* The far ground fades into the page; the camera rig sets how far, from its own distance. */}

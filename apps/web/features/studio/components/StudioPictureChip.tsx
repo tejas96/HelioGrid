@@ -105,7 +105,7 @@ function optionsOf(
       ? words.skyLoading
       : takenOn === null
         ? words.siteSkyUndated(words.source('google'), sharpness)
-        : words.skyLine(sharpness, takenOn);
+        : words.pictureLine(words.source('google'), `${sharpness} · ${takenOn}`);
   return [
     { choice: 'sky', glyph: 'image', title: words.skyPicture, line: skyLine, off: null },
     ...(straight === null

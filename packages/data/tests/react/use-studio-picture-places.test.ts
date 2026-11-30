@@ -82,6 +82,18 @@ describe('LiDAR’s fit is worked at the straight-down places (C9, N3)', () => {
   });
 });
 
+describe('the picture menu: each row its own picture’s facts (L8, X3)', () => {
+  it('with the straight-down picture shown, the sky row keeps the sky picture’s sharpness and source', async () => {
+    stored.sky = SKY;
+    stored.straightDown = { ...STRAIGHT, metresPerPixel: 0.25 };
+    const view = await opened(true, withStraightDown());
+    act(() => view.result.current.site.showStraightDown(true));
+    await waitFor(() => expect(view.result.current.site.straightDown).toBe(true));
+    await new Promise((done) => setTimeout(done, 200));
+    expect(view.result.current.skyFacts).toMatchObject({ metresPerPixel: 0.15 });
+  });
+});
+
 describe('each roof’s place per picture', () => {
   it('the straight-down pick is saved, and the design opens on it again', async () => {
     const view = await openedOver();

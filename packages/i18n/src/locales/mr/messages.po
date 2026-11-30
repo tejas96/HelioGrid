@@ -1179,7 +1179,7 @@ msgid "{date}, supplied by the market pack, cannot be removed"
 msgstr "{date}, मार्केट पॅकमधून आलेली, काढता येत नाही"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:19
+#: src/copy/studio-sun.ts:23
 msgid "{day} {month}"
 msgstr "{day} {month}"
 
@@ -1260,7 +1260,7 @@ msgid "{days}-day trial · {range}"
 msgstr "{days}-दिवसांचे ट्रायल · {range}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:28
+#: src/copy/studio-sun.ts:32
 msgid "{degrees}° {point} · {up}° up"
 msgstr "{degrees}° {point} · {up}° वर"
 
@@ -1452,7 +1452,7 @@ msgstr "{first} {second}"
 #: src/copy/catalog-add-item.ts:59
 #: src/copy/list-join.ts:12
 #: src/copy/proposal-screens-words.ts:240
-#: src/copy/studio-sun.ts:42
+#: src/copy/studio-sun.ts:46
 msgid "{first} and {second}"
 msgstr "{first} आणि {second}"
 
@@ -3742,7 +3742,7 @@ msgid "3D preview coming soon"
 msgstr "3D प्रीव्ह्यू लवकरच येत आहे"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:89
+#: src/copy/studio-canvas.ts:87
 msgid "3D view"
 msgstr "3D व्ह्यू"
 
@@ -4874,7 +4874,7 @@ msgid "Adding {name}"
 msgstr "{name} जोडली जात आहे"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:71
+#: src/copy/studio-canvas.ts:69
 msgid "Adding your own picture is coming soon"
 msgstr "स्वतःचे चित्र जोडणे लवकरच येत आहे"
 
@@ -5936,7 +5936,7 @@ msgid "Below the company’s cost"
 msgstr "कंपनीच्या खर्चापेक्षा कमी"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:29
+#: src/copy/studio-sun.ts:33
 msgid "Below the horizon"
 msgstr "क्षितिजाखाली"
 
@@ -6861,7 +6861,7 @@ msgid "Check your connection, then try again."
 msgstr "तुमचे कनेक्शन तपासा, मग पुन्हा प्रयत्न करा."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:81
+#: src/copy/studio-canvas.ts:79
 msgid "Checked"
 msgstr "तपासले"
 
@@ -7138,7 +7138,7 @@ msgid "Close"
 msgstr "बंद करा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:90
+#: src/copy/studio-canvas.ts:88
 msgid "Close 3D view"
 msgstr "3D व्ह्यू बंद करा"
 
@@ -7158,7 +7158,7 @@ msgid "Close Move"
 msgstr "हलवणे बंद करा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:87
+#: src/copy/studio-canvas.ts:85
 msgid "Close Picture"
 msgstr "चित्र बंद करा"
 
@@ -7191,12 +7191,12 @@ msgid "Close the shape, or tap Undo."
 msgstr "आकार बंद करा, किंवा पूर्ववत करा वर टॅप करा."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:23
+#: src/copy/studio-sun.ts:27
 msgid "Close the sun"
 msgstr "सूर्य बंद करा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:44
+#: src/copy/studio-sun.ts:48
 msgid "Close the sun path"
 msgstr "सूर्याचा मार्ग बंद करा"
 
@@ -7206,7 +7206,7 @@ msgid "Close this and nothing is created."
 msgstr "हे बंद केल्यास काहीही तयार होणार नाही."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:84
+#: src/copy/studio-canvas.ts:82
 msgid "Close View"
 msgstr "दृश्य बंद करा"
 
@@ -8375,7 +8375,7 @@ msgid "dates, never a % bar"
 msgstr "तारखा, % बार नाही"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:14
+#: src/copy/studio-sun.ts:18
 msgid "Day"
 msgstr "दिवस"
 
@@ -9036,7 +9036,7 @@ msgid "Drag, or − + for {step}. The first length sizes the whole roof."
 msgstr "ओढा, किंवा {step} साठी − + दाबा. पहिली लांबी संपूर्ण छताचे माप ठरवते."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:104
+#: src/copy/studio-canvas.ts:102
 msgid "Draw a roof"
 msgstr "छत काढा"
 
@@ -9169,7 +9169,7 @@ msgid "DXF, SVG and PDF export"
 msgstr "DXF, SVG आणि PDF एक्सपोर्ट"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:32
+#: src/copy/studio-sun.ts:36
 msgid "E"
 msgstr "पू"
 
@@ -9505,7 +9505,7 @@ msgid "EPC Owner"
 msgstr "EPC मालक"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:17
+#: src/copy/studio-sun.ts:21
 msgid "Equinox"
 msgstr "विषुव"
 
@@ -9881,7 +9881,7 @@ msgstr "कुटुंबाचे घर"
 
 #. js-lingui-explicit-id
 #: src/copy/profile-preferences.ts:34
-#: src/copy/studio-canvas.ts:97
+#: src/copy/studio-canvas.ts:95
 #: src/copy/studio-length.ts:12
 msgid "Feet"
 msgstr "फूट"
@@ -10334,7 +10334,7 @@ msgid "From the company profile. Only {owner} can change it."
 msgstr "कंपनी प्रोफाइलमधून. हे फक्त {owner} बदलू शकतात."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:92
+#: src/copy/studio-canvas.ts:90
 msgid "From the east"
 msgstr "पूर्वेकडून"
 
@@ -10366,17 +10366,17 @@ msgid "From the link named {label}. Call to confirm, then mark the deal won."
 msgstr "‘{label}’ नावाच्या लिंकवरून. खात्रीसाठी कॉल करा, मग डील जिंकली म्हणून नोंदवा."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:91
+#: src/copy/studio-canvas.ts:89
 msgid "From the north"
 msgstr "उत्तरेकडून"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:93
+#: src/copy/studio-canvas.ts:91
 msgid "From the south"
 msgstr "दक्षिणेकडून"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:94
+#: src/copy/studio-canvas.ts:92
 msgid "From the west"
 msgstr "पश्चिमेकडून"
 
@@ -12660,7 +12660,7 @@ msgid "Length × width"
 msgstr "लांबी × रुंदी"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:95
+#: src/copy/studio-canvas.ts:93
 msgid "Lengths"
 msgstr "लांबी"
 
@@ -13121,7 +13121,7 @@ msgid "Loading the rows"
 msgstr "ओळी लोड होत आहेत"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:69
+#: src/copy/studio-canvas.ts:67
 msgid "Loading the sky picture"
 msgstr "आकाशातील चित्र लोड होत आहे"
 
@@ -13129,6 +13129,11 @@ msgstr "आकाशातील चित्र लोड होत आहे"
 #: src/copy/proposal-builder-steps.ts:21
 msgid "Loading the step"
 msgstr "पायरी लोड होत आहे"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-sun.ts:15
+msgid "Loading the sun path…"
+msgstr "सूर्याचा मार्ग लोड होत आहे…"
 
 #. js-lingui-explicit-id
 #: src/copy/assign-picker.ts:22
@@ -13597,7 +13602,7 @@ msgid "Map columns"
 msgstr "कॉलम जुळवा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:102
+#: src/copy/studio-canvas.ts:100
 msgid "Map. Arrow keys move it, and plus and minus zoom."
 msgstr "नकाशा. बाण कळा तो सरकवतात, आणि प्लस आणि मायनस झूम करतात."
 
@@ -13794,7 +13799,7 @@ msgid "Measured on site"
 msgstr "साइटवर मोजले"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:85
+#: src/copy/studio-canvas.ts:83
 msgid "Measurement units"
 msgstr "मापाचे एकक"
 
@@ -13913,7 +13918,7 @@ msgstr "पद्धत"
 
 #. js-lingui-explicit-id
 #: src/copy/profile-preferences.ts:33
-#: src/copy/studio-canvas.ts:96
+#: src/copy/studio-canvas.ts:94
 msgid "Metres"
 msgstr "मीटर"
 
@@ -14501,7 +14506,7 @@ msgid "My Visits Today"
 msgstr "आजच्या माझ्या भेटी"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:30
+#: src/copy/studio-sun.ts:34
 msgid "N"
 msgstr "उ"
 
@@ -14587,7 +14592,7 @@ msgid "Named in the report, never dropped quietly."
 msgstr "अहवालात नोंदवला जातो, शांतपणे काढला जात नाही."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:31
+#: src/copy/studio-sun.ts:35
 msgid "NE"
 msgstr "ईशा"
 
@@ -15326,6 +15331,11 @@ msgid "No height data here"
 msgstr "इथे उंचीचा डेटा नाही"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-sun.ts:17
+msgid "No height data here, so no sun path."
+msgstr "इथे उंचीचा डेटा नाही, त्यामुळे सूर्याचा मार्ग दाखवता येत नाही."
+
+#. js-lingui-explicit-id
 #: src/copy/studio-site.ts:17
 msgid "No height data under a roof."
 msgstr "छताखाली उंचीचा डेटा नाही."
@@ -15574,7 +15584,7 @@ msgid "No picture"
 msgstr "चित्र नाही"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:74
+#: src/copy/studio-canvas.ts:72
 msgid "No picture: type the size, or draw on the grid."
 msgstr "चित्र नाही: माप टाइप करा, किंवा ग्रिडवर काढा."
 
@@ -15731,7 +15741,7 @@ msgid "No sequence here"
 msgstr "इथे कोणताही क्रम नाही"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:43
+#: src/copy/studio-sun.ts:47
 msgid "No shade"
 msgstr "सावली नाही"
 
@@ -15746,7 +15756,7 @@ msgid "No size yet"
 msgstr "अजून आकार नाही"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:75
+#: src/copy/studio-canvas.ts:73
 msgid "No sky picture is set up yet. Type the size, or draw on the grid."
 msgstr "आकाशातील चित्र अजून सेट केलेले नाही. माप टाइप करा, किंवा ग्रिडवर काढा."
 
@@ -15845,7 +15855,7 @@ msgid "north"
 msgstr "उत्तर"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:101
+#: src/copy/studio-canvas.ts:99
 #: src/copy/studio-picture.ts:32
 msgid "North"
 msgstr "उत्तर"
@@ -16830,7 +16840,7 @@ msgid "Numbered list"
 msgstr "क्रमांकित यादी"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:37
+#: src/copy/studio-sun.ts:41
 msgid "NW"
 msgstr "वाय"
 
@@ -16970,11 +16980,6 @@ msgstr "येत आहे"
 #: src/copy/proposal-document.ts:96
 msgid "On signing"
 msgstr "स्वाक्षरीवर"
-
-#. js-lingui-explicit-id
-#: src/copy/studio-roof-list.ts:38
-msgid "On the ground"
-msgstr "जमिनीवर"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-picture.ts:61
@@ -17980,7 +17985,7 @@ msgid "Past what’s included"
 msgstr "समाविष्टपेक्षा जास्त"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:22
+#: src/copy/studio-sun.ts:26
 msgid "Pause"
 msgstr "थांबवा"
 
@@ -18403,7 +18408,7 @@ msgid "Photo uploading"
 msgstr "फोटो अपलोड होत आहे"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:70
+#: src/copy/studio-canvas.ts:68
 msgid "Photo, drone map or plan, from above"
 msgstr "वरून फोटो, ड्रोन नकाशा किंवा आराखडा"
 
@@ -18632,12 +18637,12 @@ msgid "Pickers"
 msgstr "निवड याद्या"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:86
+#: src/copy/studio-canvas.ts:84
 msgid "Picture"
 msgstr "चित्र"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:80
+#: src/copy/studio-canvas.ts:78
 msgid "Picture updated · check the outline"
 msgstr "चित्र नवीन आहे · बाह्यरेषा तपासा"
 
@@ -18647,7 +18652,7 @@ msgid "Picture: {name}"
 msgstr "चित्र: {name}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:100
+#: src/copy/studio-canvas.ts:98
 msgid "Pin"
 msgstr "पिन"
 
@@ -18797,7 +18802,7 @@ msgid "Play the call from {offset}, {turn}"
 msgstr "कॉल {offset} पासून चालवा, {turn}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:21
+#: src/copy/studio-sun.ts:25
 msgid "Play the day"
 msgstr "दिवस चालवा"
 
@@ -19922,7 +19927,7 @@ msgid "Red items stop Generate. Amber items only warn."
 msgstr "लाल मुद्दे प्रस्ताव तयार होऊ देत नाहीत. पिवळे मुद्दे फक्त इशारा देतात."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:99
+#: src/copy/studio-canvas.ts:97
 msgid "Redo"
 msgstr "पुन्हा करा"
 
@@ -20731,7 +20736,7 @@ msgid "Runs until"
 msgstr "केव्हापर्यंत चालेल"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:34
+#: src/copy/studio-sun.ts:38
 msgid "S"
 msgstr "द"
 
@@ -20797,16 +20802,6 @@ msgstr "मंजूर लोड"
 #: src/copy/proposal-builder-findings.ts:100
 msgid "Sanctioned load check skipped"
 msgstr "मंजूर लोडची तपासणी वगळली"
-
-#. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:67
-msgid "Satellite · {sharpness} a pixel"
-msgstr "उपग्रह · {sharpness} प्रति पिक्सेल"
-
-#. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:68
-msgid "Satellite · {sharpness} a pixel · taken {date}"
-msgstr "उपग्रह · {sharpness} प्रति पिक्सेल · {date} मध्ये घेतले"
 
 #. js-lingui-explicit-id
 #: src/copy/lead-detail-sheets.ts:34
@@ -21183,7 +21178,7 @@ msgid "Scheduled"
 msgstr "ठरले"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:33
+#: src/copy/studio-sun.ts:37
 msgid "SE"
 msgstr "आग्ने"
 
@@ -21401,7 +21396,7 @@ msgid "See-through"
 msgstr "पारदर्शकता"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:39
+#: src/copy/studio-sun.ts:43
 msgid "Seen from the middle of {roof}"
 msgstr "{roof} च्या मध्यातून पाहिलेले"
 
@@ -21585,6 +21580,11 @@ msgid "Sent with every request, and the only way above {limit}"
 msgstr "प्रत्येक विनंतीसोबत पाठवले जाते, आणि {limit} पेक्षा जास्त असल्यास हाच एक मार्ग"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-roof-list.ts:38
+msgid "Separate building"
+msgstr "वेगळी इमारत"
+
+#. js-lingui-explicit-id
 #: src/copy/studio-roof-kinds.ts:30
 msgid "Separate part"
 msgstr "वेगळा भाग"
@@ -21710,7 +21710,7 @@ msgid "Several products we carry matched this row. Nothing was created."
 msgstr "आमच्याकडील अनेक प्रॉडक्ट या ओळीशी जुळले. काहीही तयार केले नाही."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:41
+#: src/copy/studio-sun.ts:45
 msgid "Shade {times}"
 msgstr "सावली {times}"
 
@@ -22949,7 +22949,7 @@ msgid "Subtotal"
 msgstr "उप-एकूण"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:16
+#: src/copy/studio-sun.ts:20
 msgid "Summer"
 msgstr "उन्हाळा"
 
@@ -22969,12 +22969,12 @@ msgid "Sun kept"
 msgstr "मिळणारे ऊन"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:38
+#: src/copy/studio-sun.ts:42
 msgid "Sun path"
 msgstr "सूर्याचा मार्ग"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:24
+#: src/copy/studio-sun.ts:28
 msgid "Sun path and shade times"
 msgstr "सूर्याचा मार्ग आणि सावलीच्या वेळा"
 
@@ -22984,12 +22984,12 @@ msgid "Sunlight"
 msgstr "ऊन"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:26
+#: src/copy/studio-sun.ts:30
 msgid "Sunrise {time}"
 msgstr "सूर्योदय {time}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:27
+#: src/copy/studio-sun.ts:31
 msgid "Sunset {time}"
 msgstr "सूर्यास्त {time}"
 
@@ -23066,7 +23066,7 @@ msgid "Suryodaya Solar Solutions"
 msgstr "सूर्योदय सोलर सोल्युशन्स"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:35
+#: src/copy/studio-sun.ts:39
 msgid "SW"
 msgstr "नैऋ"
 
@@ -23796,7 +23796,7 @@ msgid "The 3D scan did not open."
 msgstr "3D स्कॅन उघडला नाही."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:105
+#: src/copy/studio-canvas.ts:103
 msgid "The 3D view cannot start on this device. Try another browser."
 msgstr "या डिव्हाइसवर 3D व्ह्यू सुरू होऊ शकत नाही. दुसरा ब्राउझर वापरून पहा."
 
@@ -24549,7 +24549,7 @@ msgid "the picture change"
 msgstr "चित्रातील बदल"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:73
+#: src/copy/studio-canvas.ts:71
 msgid "The picture is a guide. Lengths you set are the true size."
 msgstr "चित्र फक्त मार्गदर्शक आहे. तुम्ही ठरवलेल्या लांब्याच खरे माप आहेत."
 
@@ -24819,7 +24819,7 @@ msgid "The size you sell most often"
 msgstr "तुम्ही सर्वाधिक विकता तो आकार"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:76
+#: src/copy/studio-canvas.ts:74
 msgid "The sky picture did not load. Type the size, or draw on the grid."
 msgstr "आकाशातील चित्र उघडले नाही. माप टाइप करा, किंवा ग्रिडवर काढा."
 
@@ -24864,12 +24864,17 @@ msgid "The sun each roof keeps in a year"
 msgstr "प्रत्येक छताला वर्षभर मिळणारे ऊन"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:25
+#: src/copy/studio-sun.ts:16
+msgid "The sun path did not open."
+msgstr "सूर्याचा मार्ग उघडला नाही."
+
+#. js-lingui-explicit-id
+#: src/copy/studio-sun.ts:29
 msgid "The sun stays down that day."
 msgstr "त्या दिवशी सूर्य उगवत नाही."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:40
+#: src/copy/studio-sun.ts:44
 msgid "The sun’s paths over the skyline this roof sees"
 msgstr "या छतावरून दिसणाऱ्या क्षितिज-रेषेवरील सूर्याचे मार्ग"
 
@@ -25064,7 +25069,7 @@ msgid "There is no open wait."
 msgstr "कोणतीही प्रतीक्षा सुरू नाही."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:77
+#: src/copy/studio-canvas.ts:75
 msgid "There is no sky picture of this place. Type the size, or draw on the grid."
 msgstr "या जागेचे आकाशातील चित्र नाही. माप टाइप करा, किंवा ग्रिडवर काढा."
 
@@ -25758,7 +25763,7 @@ msgid "Time"
 msgstr "वेळ"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:20
+#: src/copy/studio-sun.ts:24
 msgid "Time of day"
 msgstr "दिवसाची वेळ"
 
@@ -25840,7 +25845,7 @@ msgstr "एखाद्याच्या स्वतःच्या फोन�
 #: src/copy/activity-stream.ts:15
 #: src/copy/billing-records.ts:54
 #: src/copy/my-day.ts:24
-#: src/copy/studio-sun.ts:18
+#: src/copy/studio-sun.ts:22
 msgid "Today"
 msgstr "आज"
 
@@ -25932,7 +25937,7 @@ msgid "Too many visits right now. Please try again in a few minutes."
 msgstr "सध्या पेजवर खूप गर्दी आहे. कृपया काही मिनिटांनी पुन्हा प्रयत्न करा."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:88
+#: src/copy/studio-canvas.ts:86
 msgid "Top view"
 msgstr "वरून व्ह्यू"
 
@@ -26277,7 +26282,7 @@ msgid "Type the size"
 msgstr "माप टाइप करा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:72
+#: src/copy/studio-canvas.ts:70
 msgid "Type the size instead"
 msgstr "त्याऐवजी माप टाइप करा"
 
@@ -26314,7 +26319,7 @@ msgstr "तुमच्या फाइलच्याच हेडरखाल�
 #: src/copy/my-day.ts:54
 #: src/copy/project-toast.ts:17
 #: src/copy/remove-roles.ts:32
-#: src/copy/studio-canvas.ts:98
+#: src/copy/studio-canvas.ts:96
 msgid "Undo"
 msgstr "पूर्ववत करा"
 
@@ -26906,7 +26911,7 @@ msgstr "व्हर्जन"
 #. js-lingui-explicit-id
 #: src/copy/lead-designs.ts:28
 #: src/copy/proposal-after-versions.ts:43
-#: src/copy/studio-canvas.ts:83
+#: src/copy/studio-canvas.ts:81
 msgid "View"
 msgstr "पाहा"
 
@@ -27031,7 +27036,7 @@ msgid "Voltage temperature coefficient (%/°C)"
 msgstr "व्होल्टेज तापमान गुणांक (%/°C)"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:36
+#: src/copy/studio-sun.ts:40
 msgid "W"
 msgstr "प"
 
@@ -28101,7 +28106,7 @@ msgid "Win rate"
 msgstr "जिंकण्याचा दर"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:15
+#: src/copy/studio-sun.ts:19
 msgid "Winter"
 msgstr "हिवाळा"
 

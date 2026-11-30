@@ -70,7 +70,7 @@ export function draftTap(
 
 /**
  * Whether a tap at this spot closes the shape: it lands on the first corner, within the snap's
- * reach, once the shape has corners enough to close — with the ghost's fourth, three will do.
+ * reach, once the shape has corners enough to close.
  */
 export function draftClosesAt(
   corners: readonly GroundPoint[],
@@ -78,8 +78,7 @@ export function draftClosesAt(
   reach: number = SNAP_M,
 ): boolean {
   const first = corners[0];
-  const enough = corners.length + (draftGhost(corners) === null ? 0 : 1) >= ROOF_CORNERS_MIN;
-  return first !== undefined && enough && between(first, at) <= reach;
+  return first !== undefined && corners.length >= ROOF_CORNERS_MIN && between(first, at) <= reach;
 }
 
 /**

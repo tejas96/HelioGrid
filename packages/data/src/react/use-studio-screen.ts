@@ -175,7 +175,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     ...{ shown, facts, pin, sheet, stairs, seen, units, unclear },
     unchanged: (history?.past.length ?? 0) === 0,
   });
-  const skyFacts = useMemo(() => skyFactsOf(skyRead), [skyRead]);
+  const skyFacts = useMemo(() => skyFactsOf(opening.plainSky.read), [opening.plainSky.read]);
   const place = roofPlaceMoves({ latest, step, act, facts });
   const draw = drawOf(sheet, toView, roof.moves.draw);
   const faces = studioFacesMoves({
