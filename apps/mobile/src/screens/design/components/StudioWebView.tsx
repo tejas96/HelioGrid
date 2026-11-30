@@ -122,9 +122,12 @@ export function StudioWebView({
     view.current?.reload();
   }, [savedAt]);
   // A page that failed to load keeps clear of nothing: its state stands inside the phone's bars.
+  // Its unsent work is gone with it: the swipe-back is free again.
   useEffect(() => {
-    if (failed) onUnderBars(false);
-  }, [failed, onUnderBars]);
+    if (!failed) return;
+    onUnderBars(false);
+    onUnsent(false);
+  }, [failed, onUnderBars, onUnsent]);
   if (failed) {
     return (
       <View ref={frame} style={styles.page}>
