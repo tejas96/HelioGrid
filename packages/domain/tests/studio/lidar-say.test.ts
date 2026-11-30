@@ -5,7 +5,6 @@ import {
   lidarFootOf,
   lidarHintOf,
   lidarStatusOf,
-  lidarTopFixOf,
 } from '../../src/studio/lidar-say';
 import { LIDAR_START, type LidarView } from '../../src/studio/site-view';
 
@@ -124,19 +123,5 @@ describe('the way a shift points', () => {
     [{ east: 0.42, north: 1 }, 'north_east'],
   ] as const)('%o points %s', (shift, way) => {
     expect(compassWayOf(shift)).toBe(way);
-  });
-});
-
-describe('the top view’s Fix in LiDAR', () => {
-  const base = { topView: true, straightDown: true, offSpot: true, canEdit: true, footShut: false };
-  it.each([
-    ['on the straight-down picture, roofs off their spot: said', {}, true],
-    ['in 3D: LiDAR’s own foot says it', { topView: false }, false],
-    ['on the sky picture the roofs were drawn on: nothing to see', { straightDown: false }, false],
-    ['every roof on its spot', { offSpot: false }, false],
-    ['a reader', { canEdit: false }, false],
-    ['put away with its ×', { footShut: true }, false],
-  ])('%s', (_, more, said) => {
-    expect(lidarTopFixOf({ ...base, ...more })).toBe(said);
   });
 });

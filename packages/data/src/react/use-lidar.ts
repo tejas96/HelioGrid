@@ -187,14 +187,6 @@ export function useLidar(input: LidarInput): {
   const screenMoves = useStableMoves<LidarScreen['moves']>({
     ...moves,
     retryScan: retry,
-    // From the top view's bar: LiDAR on, Move open with the buildings off their spot picked.
-    fixInLidar: () => {
-      if (!input.closeOpen()) return;
-      input.see('3d');
-      input.dispatch({ kind: 'toggle' });
-      toTruePlaces();
-      moves.fix();
-    },
     // Move opening, or a roof tapped to open it, shows the true places first; closing it does not.
     move: () => {
       if (view.move === null) toTruePlaces();

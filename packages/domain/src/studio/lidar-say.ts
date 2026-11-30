@@ -122,20 +122,3 @@ export function lidarStatusOf(input: {
 export function compassWayOf(shift: GroundPoint): CompassWay {
   return compassOf((Math.atan2(shift.east, shift.north) * 180) / Math.PI);
 }
-
-/**
- * In the top view on the straight-down picture (board frame 20): roofs drawn on the leaning sky
- * picture that the scan sees elsewhere are said once, in the studio's bar, with Fix in LiDAR —
- * for a person who may edit, until its × for this opening.
- */
-export function lidarTopFixOf(moment: {
-  readonly topView: boolean;
-  readonly straightDown: boolean;
-  readonly offSpot: boolean;
-  readonly canEdit: boolean;
-  readonly footShut: boolean;
-}): boolean {
-  return (
-    moment.topView && moment.straightDown && moment.offSpot && moment.canEdit && !moment.footShut
-  );
-}

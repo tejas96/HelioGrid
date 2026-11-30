@@ -65,7 +65,6 @@ const LIDAR = {
   footMoved: /*i18n*/ { id: 'Moved {distance}' },
   footOff: /*i18n*/ { id: 'Some roofs are out of place' },
   fix: /*i18n*/ { id: 'Fix' },
-  fixInLidar: /*i18n*/ { id: 'Fix in LiDAR' },
   hide: /*i18n*/ { id: 'Hide' },
   loading: /*i18n*/ { id: 'Loading the 3D scan…' },
   offlineLine: /*i18n*/ { id: 'You’re offline. LiDAR needs the internet. Your design is safe.' },
@@ -176,7 +175,6 @@ export function studioLidarWords(t: T) {
       return t(LIDAR.footOff);
     },
     lidarFix: t(LIDAR.fix),
-    lidarFixInLidar: t(LIDAR.fixInLidar),
     lidarHide: t(LIDAR.hide),
     lidarLoading: t(LIDAR.loading),
     lidarOfflineLine: t(LIDAR.offlineLine),

@@ -80,7 +80,7 @@ export interface LidarHands {
 /** Two heights within half a centimetre are one: a roof's height is kept to the centimetre. */
 const SAME_CM_M = 0.005;
 
-export function lidarMovesOf(hands: LidarHands): Omit<LidarMoves, 'retryScan' | 'fixInLidar'> {
+export function lidarMovesOf(hands: LidarHands): Omit<LidarMoves, 'retryScan'> {
   const { dispatch, latest, editable, buildings, picked, pickedBuildings, ids } = hands;
   const commit = (made: (now: StudioDocument) => StudioDocument) => {
     const now = latest.current;
