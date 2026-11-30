@@ -248257,6 +248257,16 @@
                               "additionalProperties": false
                             }
                           }
+                        },
+                        "truePlaceBy": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string",
+                            "enum": [
+                              "system",
+                              "person"
+                            ]
+                          }
                         }
                       },
                       "required": [
@@ -249834,6 +249844,16 @@
                             ],
                             "additionalProperties": false
                           }
+                        }
+                      },
+                      "truePlaceBy": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "string",
+                          "enum": [
+                            "system",
+                            "person"
+                          ]
                         }
                       }
                     },
