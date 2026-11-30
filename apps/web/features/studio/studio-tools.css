@@ -175,11 +175,15 @@
   border-radius: calc(var(--studio-bar) / 2);
 }
 
-/* A note stands at the foot itself, on the tool row, and over the tools: × gives them back. */
+/* A note stands at the foot itself, on the tool row, and over the tools: × gives them back. It lies
+   over the foot and moves nothing (owner): it reaches up from the foot into the middle, so a note
+   that grows takes its height from the map's room, never from the rows the tools and the measured
+   foot stand in — no tool moves and the camera keeps its view. */
 .hg-studio-bar[data-kind="note"] {
-  grid-row: -2;
-  /* Its own height, on the tools' centre line, never stretched to the row's. */
-  align-self: center;
+  grid-row: 2 / -1;
+  /* Its own height, a one-line note on the tools' centre line, never stretched to the room. */
+  align-self: end;
+  margin-block-end: max(0px, calc((var(--studio-tool) - var(--studio-bar)) / 2));
   z-index: 3;
   /* The mark and × stay at the top of a note that grows; its words wrap in their own box. */
   align-items: flex-start;
