@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { roofsOverlap } from '../../src/studio/roof-shape';
 import { COPY_GAP_M } from '../../src/studio/roof-step-copy';
 import { box, designOf, p, SHED, stairOn, TERRACE } from './roof-meet-support';
 import { run, saidOf } from './roof-step-support';
@@ -64,6 +65,21 @@ describe('Copy and Delete, from a roof’s row', () => {
     expect(copy).not.toHaveProperty('kind');
     expect(copy).not.toHaveProperty('on');
     expect(state).toMatchObject({ kind: 'idle', roof: 3 });
+  });
+
+  it('a copy whose stair room overhangs its roof clears every roof, its parts too (C14c)', () => {
+    // The stair room sticks out north of the terrace; east of it, a roof stands just north.
+    const over = stairOn(box(2, 7, 3, 3));
+    const near = { ...SHED, id: 'near', corners: box(12, 8.5, 6, 4) };
+    const { document } = run(
+      [{ kind: 'copy_roof', roof: 0, ids: ['copy', 'copy-stair'] }],
+      designOf(TERRACE, over, near),
+    );
+    const copies = document.roofs.slice(3);
+    const others = document.roofs.slice(0, 3);
+    for (const copy of copies) {
+      for (const other of others) expect(roofsOverlap(copy.corners, other.corners)).toBe(false);
+    }
   });
 
   it('a copy with too few names for its parts makes nothing', () => {

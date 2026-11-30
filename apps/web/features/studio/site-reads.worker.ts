@@ -25,14 +25,29 @@ import {
  * line-up of the map; and the scan's mesh for LiDAR. Each ask carries its number; its answer the
  * same, with the mesh's lists handed over, never copied.
  */
+/** A read's ask with its site map named by number: the map came once, in a `site` message. */
+type OnSite<T> = Omit<T, 'areas' | 'buildings'> & { readonly site: number };
+type SiteInput = Pick<Parameters<SiteRoofReader>[0], 'areas' | 'buildings'> & {
+  readonly site: number;
+};
+
 type Ask =
-  | { readonly id: number; readonly kind: 'roofs'; readonly input: Parameters<SiteRoofReader>[0] }
+  | { readonly id: number; readonly kind: 'site'; readonly input: SiteInput }
+  | {
+      readonly id: number;
+      readonly kind: 'roofs';
+      readonly input: OnSite<Parameters<SiteRoofReader>[0]>;
+    }
   | {
       readonly id: number;
       readonly kind: 'sunlight';
-      readonly input: Parameters<SiteSunlightReader>[0];
+      readonly input: OnSite<Parameters<SiteSunlightReader>[0]>;
     }
-  | { readonly id: number; readonly kind: 'fits'; readonly input: Parameters<SiteFitReader>[0] }
+  | {
+      readonly id: number;
+      readonly kind: 'fits';
+      readonly input: OnSite<Parameters<SiteFitReader>[0]>;
+    }
   | {
       readonly id: number;
       readonly kind: 'line_up';
@@ -64,20 +79,35 @@ async function pixelsOf(piece: DrawnOnPiece): Promise<PicturePixels | null> {
   }
 }
 
-async function answerOf(ask: Ask): Promise<{ answer: unknown; moved: Transferable[] }> {
+/** The site map this worker holds, its grids decoded once. */
+let held: {
+  readonly site: number;
+  readonly grids: ReturnType<typeof siteGridsOf>;
+  readonly buildings: SiteInput['buildings'];
+} | null = null;
+
+/** The grids of the site an ask names: the one held, or none — an ask answered as failed. */
+function gridsOf(site: number) {
+  if (held === null || held.site !== site) throw new Error('no site map');
+  return held;
+}
+
+async function answerOf(
+  ask: Exclude<Ask, { kind: 'site' }>,
+): Promise<{ answer: unknown; moved: Transferable[] }> {
   switch (ask.kind) {
     case 'roofs': {
-      const grids = siteGridsOf(ask.input.areas, ask.input.buildings);
+      const { grids } = gridsOf(ask.input.site);
       return { answer: roofDataReadsOf(ask.input.roofs, grids, ask.input.lineUp), moved: [] };
     }
     case 'sunlight': {
       const { roofs, far, place, year } = ask.input;
-      const grids = siteGridsOf(ask.input.areas, ask.input.buildings);
+      const { grids } = gridsOf(ask.input.site);
       return { answer: roofsSunlightOf(grids, roofs, far, place, year), moved: [] };
     }
     case 'fits': {
-      const { areas, buildings, drawn, lineUp } = ask.input;
-      const grids = siteGridsOf(areas, buildings);
+      const { drawn, lineUp } = ask.input;
+      const { grids, buildings } = gridsOf(ask.input.site);
       const outlines = buildings.map((building) => building.outline);
       return { answer: scanFitsOf({ buildings: drawn, outlines, grids, lineUp }), moved: [] };
     }
@@ -99,6 +129,12 @@ async function answerOf(ask: Ask): Promise<{ answer: unknown; moved: Transferabl
 
 self.onmessage = (message: MessageEvent<Ask>) => {
   const ask = message.data;
+  // A site map comes once per site answer: its grids are decoded here and kept for the asks after.
+  if (ask.kind === 'site') {
+    const { site, areas, buildings } = ask.input;
+    held = { site, grids: siteGridsOf(areas, buildings), buildings };
+    return;
+  }
   // An ask whose maths throws is answered as failed, so its lane answers it empty, never leaves it.
   void answerOf(ask).then(
     ({ answer, moved }) => self.postMessage({ id: ask.id, answer }, { transfer: moved }),

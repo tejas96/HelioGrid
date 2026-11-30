@@ -32,8 +32,8 @@ describe('LiDAR in the 3D view', () => {
     expect(status?.kind === 'off' && status.shift?.east).toBeCloseTo(3, 1);
   });
 
-  it('Match the scan moves the roof there and hands its height to the scan, in one save; Undo takes it back', async () => {
-    const view = await opened();
+  it('Match the scan moves the roof there and hands the system’s height to the scan, in one save; Undo takes it back', async () => {
+    const view = await opened(true, scanned(), readSiteInPlace, { ...TRACED, height: null });
     act(() => view.result.current.lidar.moves.toggle());
     act(() => view.result.current.lidar.moves.tapRoof(0));
     await waitFor(() => expect(view.result.current.lidar.canMatch).toBe(true));
@@ -79,6 +79,20 @@ describe('LiDAR in the 3D view', () => {
     await waitFor(() => expect(stored.saves).toHaveLength(1));
     expect(view.result.current.lidar.foot).toEqual({ kind: 'moved', metres: 1.4 });
     expect(stored.saves[0]?.roofs[0]?.corners[0]?.east).toBeCloseTo(1.4, 2);
+  });
+
+  it('the “Moved” note goes with any other change, and a refused move says nothing (C10, N1)', async () => {
+    const view = await opened();
+    act(() => view.result.current.lidar.moves.toggle());
+    await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
+    act(() => view.result.current.lidar.moves.tapRoof(0));
+    act(() => view.result.current.lidar.moves.drag({ east: 1.4, north: 0 }, true));
+    expect(view.result.current.lidar.foot).toEqual({ kind: 'moved', metres: 1.4 });
+    act(() => view.result.current.moves.pickPicture('none'));
+    expect(view.result.current.lidar.foot?.kind).not.toBe('moved');
+    act(() => view.result.current.lidar.moves.drag({ east: 5000, north: 0 }, true));
+    expect(view.result.current.lidar.foot?.kind).not.toBe('moved');
+    await waitFor(() => expect(stored.saves).toHaveLength(2));
   });
 
   it('a reader’s tap shows the roof’s card; nothing is saved', async () => {

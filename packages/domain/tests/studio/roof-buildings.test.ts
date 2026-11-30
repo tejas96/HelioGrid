@@ -7,10 +7,9 @@ import {
   scanMatched,
 } from '../../src/studio/roof-buildings';
 import { outlinesApart } from '../../src/studio/roof-touch';
-import type { SiteBuilding } from '../../src/studio/site-data';
-import { scanFitsOf } from '../../src/studio/site-scan-fit';
 import { box, designOf, FACTS, roofOf, SHED, stairOn, TERRACE } from './roof-meet-support';
-import { boxOf, gridOf, inBox } from './site-support';
+import { fitsFor, scanOf } from './scan-fit-support';
+import { boxOf } from './site-support';
 
 /**
  * LiDAR's Move (`T-M05-002g`, board frames 11–14): roofs that touch are one building, moved as one
@@ -65,47 +64,6 @@ describe('several roofs moved as one', () => {
     expect(roofsMoved(designOf(TERRACE), [0], { east: 9_000, north: 0 }).fault).toBe('too_far');
   });
 });
-
-/** A scan where each true building is a block `heightM` high on flat ground. */
-function scanOf(
-  blocks: readonly { readonly ring: ReturnType<typeof boxOf>; readonly heightM: number }[],
-) {
-  const inside = blocks.map((block) => {
-    const [sw, , ne] = block.ring;
-    return {
-      at: inBox(sw?.east ?? 0, sw?.north ?? 0, ne?.east ?? 0, ne?.north ?? 0),
-      heightM: block.heightM,
-    };
-  });
-  const grid = gridOf(120, 0.25, (point) => inside.find((one) => one.at(point))?.heightM ?? 0);
-  const buildings: SiteBuilding[] = blocks.map((block) => ({
-    outline: block.ring,
-    groundM: 0,
-    heightM: null,
-    floorsAbove: null,
-  }));
-  return {
-    grids: { areas: [{ grid, surround: grid }], buildings },
-    outlines: buildings.map((b) => b.outline),
-  };
-}
-
-const NO_LINE_UP = { east: 0, north: 0, lift: 0 };
-
-const fitsFor = (
-  design: ReturnType<typeof designOf>,
-  scan: ReturnType<typeof scanOf>,
-  lineUp = NO_LINE_UP,
-) =>
-  scanFitsOf({
-    buildings: buildingsOf(design).map((building) => ({
-      ground: building.roofs.map((i) => design.roofs[i] as (typeof design.roofs)[number]),
-      members: building.members.map((i) => design.roofs[i] as (typeof design.roofs)[number]),
-    })),
-    outlines: scan.outlines,
-    grids: scan.grids,
-    lineUp,
-  });
 
 describe('where the scan sees each building', () => {
   const scan = scanOf([{ ring: boxOf(3, 2, 13, 10), heightM: 9 }]);
@@ -199,8 +157,9 @@ describe('Match the scan', () => {
   const scan = scanOf([{ ring: boxOf(3, 2, 13, 10), heightM: 9 }]);
   const person = { metres: 4, setBy: 'person' } as const;
 
-  it('moves a building as one piece and hands its flat roofs’ heights to the data', () => {
-    const design = designOf({ ...TERRACE, height: person }, stairOn(box(2, 2, 3, 3)));
+  it('moves a building as one piece and hands the system’s flat heights to the data', () => {
+    const system = { metres: 4, setBy: 'system', tier: 'derived' } as const;
+    const design = designOf({ ...TERRACE, height: system }, stairOn(box(2, 2, 3, 3)));
     const [building] = buildingsOf(design);
     const [fit] = fitsFor(design, scan);
     if (building === undefined || fit === undefined) throw new Error('no building');
@@ -208,6 +167,24 @@ describe('Match the scan', () => {
     expect(matched.roofs[0]?.corners[0]?.east).toBeCloseTo(3, 1);
     expect(matched.roofs[1]?.corners[0]?.east).toBeCloseTo(5, 1);
     expect(matched.roofs[0]?.height).toBeNull();
+  });
+
+  it.each([
+    ['the main roof', 0],
+    ['a stair room on it', 1],
+  ])('never drops a person’s height: %s keeps it', (_, index) => {
+    const design = designOf(
+      { ...TERRACE, height: index === 0 ? person : null },
+      {
+        ...stairOn(box(2, 2, 3, 3)),
+        height: index === 1 ? { metres: 2.4, setBy: 'person' } : null,
+      },
+    );
+    const [building] = buildingsOf(design);
+    const [fit] = fitsFor(design, scan);
+    if (building === undefined || fit === undefined) throw new Error('no building');
+    const matched = scanMatched(design, [{ building, fit }], FACTS);
+    expect(matched.roofs[index]?.height).toEqual(design.roofs[index]?.height);
   });
 
   it('a sloped roof moves only: its height stays as drawn', () => {

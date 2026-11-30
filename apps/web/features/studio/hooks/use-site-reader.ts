@@ -8,7 +8,7 @@ import type { SiteReaders } from '@heliogrid/data/react/studio';
  * is answered empty at once (its asker has moved on). The worker is kept — stopping it on each ask
  * made a fast run of nudges start worker after worker, and one that failed to load read as the
  * scan failing. A worker that breaks answers every ask out with its lane's empty answer, and the
- * next ask starts a new one.
+ * next ask starts a new one. The site's height map goes to each worker once per site answer.
  */
 type Kind = 'roofs' | 'sunlight' | 'fits' | 'line_up' | 'scan';
 
@@ -18,6 +18,32 @@ interface Ask {
   readonly input: unknown;
 }
 
+/** A site answer's height map: its areas and buildings, the heavy part of a read's ask. */
+interface SiteMap {
+  readonly areas: object;
+  readonly buildings: unknown;
+}
+
+/**
+ * Each site answer's map, numbered once by its areas: a lane hands its worker a map once, and each
+ * ask after names it by number — the map (up to a few MB) is never copied and decoded again.
+ */
+const siteNumbers = new WeakMap<object, number>();
+let sitesSeen = 0;
+function siteNumberOf(areas: object): number {
+  const known = siteNumbers.get(areas);
+  if (known !== undefined) return known;
+  sitesSeen += 1;
+  siteNumbers.set(areas, sitesSeen);
+  return sitesSeen;
+}
+
+function mapOf(input: unknown): SiteMap | null {
+  if (typeof input !== 'object' || input === null || !('areas' in input)) return null;
+  const { areas, buildings } = input as { areas: unknown; buildings: unknown };
+  return typeof areas === 'object' && areas !== null ? { areas, buildings } : null;
+}
+
 function lane(latestOnly: boolean, empty: () => unknown) {
   let worker: Worker | null = null;
   let asked = 0;
@@ -25,6 +51,8 @@ function lane(latestOnly: boolean, empty: () => unknown) {
   /** A heavy lane's ask being worked out, and the one newest ask waiting behind it. */
   let working: number | null = null;
   let next: Ask | null = null;
+  /** The site map the worker holds, by number; `null` until it is handed one. */
+  let held: number | null = null;
   const answer = (id: number, value: unknown) => {
     waiting.get(id)?.(value);
     waiting.delete(id);
@@ -36,10 +64,23 @@ function lane(latestOnly: boolean, empty: () => unknown) {
     next = null;
     worker?.terminate();
     worker = null;
+    held = null;
   };
   const post = (ask: Ask) => {
     if (latestOnly) working = ask.id;
-    workerNow().postMessage(ask);
+    const to = workerNow();
+    const map = mapOf(ask.input);
+    if (map === null) {
+      to.postMessage(ask);
+      return;
+    }
+    const site = siteNumberOf(map.areas);
+    if (held !== site) {
+      to.postMessage({ id: 0, kind: 'site', input: { site, ...map } });
+      held = site;
+    }
+    const { areas: _areas, buildings: _buildings, ...rest } = ask.input as SiteMap;
+    to.postMessage({ ...ask, input: { ...rest, site } });
   };
   const workerNow = () => {
     if (worker !== null) return worker;

@@ -60,6 +60,8 @@ function heightOffOf(
 ): boolean {
   return buildings.some((building) =>
     building.roofs.some((index) => {
+      // A height the system set from this read is the read's own: never off.
+      if (roofs[index]?.height?.setBy === 'system') return false;
       const scanM = flat(index) ? scanTopOf(fitOf(building), roofs[index]?.id) : null;
       return scanM !== null && Math.abs(scanM - heightOf(index)) >= SAME_HEIGHT_M;
     }),
@@ -93,7 +95,7 @@ export function lidarPicksOf(input: {
   readonly buildings: readonly DrawnBuilding[];
   readonly fits: readonly BuildingScanFit[] | null;
   /** The fits last answered, perhaps for the roofs before an edit: the off-spot check reads them. */
-  readonly lastFits: readonly BuildingScanFit[] | null;
+  readonly lastFits: ReadonlyMap<string, BuildingScanFit> | null;
   readonly facts: RoofFacts;
   /** Which roof of the one picked building the slider sets, by its place among its roofs. */
   readonly heightPick: number;
@@ -132,12 +134,14 @@ export function lidarPicksOf(input: {
     scanHeightM: flatPick ? scanTopOf(oneFit, roofs[heightIndex]?.id) : null,
   });
   const drawnOnSky = document?.drawnOn?.source !== 'google_solar';
-  // The last fits answered, for as many buildings as stand: steady while new ones are worked out.
+  // The last fits answered, each found by its building's first roof: steady while new ones are
+  // worked out, and never another building's after an edit renumbered them.
   const lastAnswered = input.lastFits;
-  const offBuildings =
-    drawnOnSky && lastAnswered !== null && lastAnswered.length === buildings.length
-      ? buildings.filter((_, i) => lastAnswered[i]?.shift != null)
-      : [];
+  const lastOf = (building: DrawnBuilding) => {
+    const id = roofs[building.roofs[0] ?? -1]?.id;
+    return id === undefined ? undefined : lastAnswered?.get(id);
+  };
+  const offBuildings = drawnOnSky ? buildings.filter((one) => lastOf(one)?.shift != null) : [];
   return {
     heightRoof: heightRoofOf(
       one,

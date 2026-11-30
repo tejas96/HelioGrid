@@ -32,17 +32,27 @@ const COPY_SIDES = [
   { east: 0, north: 1 },
 ] as const;
 
-/** How far to move a roof so its copy stands beside it, clear of every roof where there is room. */
-function copyMove(document: StudioDocument, roof: Roof): GroundPoint {
-  const easts = roof.corners.map((corner) => corner.east);
-  const norths = roof.corners.map((corner) => corner.north);
+/**
+ * How far to move a roof and its parts so the copy stands beside them, clear of every roof where
+ * there is room: the whole group is measured and checked, so a stair room that overhangs its roof
+ * never lands on a neighbour.
+ */
+function copyMove(document: StudioDocument, group: readonly Roof[]): GroundPoint {
+  const all = group.flatMap((roof) => roof.corners);
+  const easts = all.map((corner) => corner.east);
+  const norths = all.map((corner) => corner.north);
   const wide = Math.max(...easts) - Math.min(...easts) + COPY_GAP_M;
   const deep = Math.max(...norths) - Math.min(...norths) + COPY_GAP_M;
   const moves = COPY_SIDES.map((side) => ({ east: side.east * wide, north: side.north * deep }));
-  const clear = moves.find((by) => {
-    const moved = roof.corners.map((c) => ({ east: c.east + by.east, north: c.north + by.north }));
-    return !document.roofs.some((other) => roofsOverlap(moved, other.corners));
-  });
+  const clear = moves.find((by) =>
+    group.every((roof) => {
+      const moved = roof.corners.map((c) => ({
+        east: c.east + by.east,
+        north: c.north + by.north,
+      }));
+      return !document.roofs.some((other) => roofsOverlap(moved, other.corners));
+    }),
+  );
   return clear ?? (moves[0] as GroundPoint);
 }
 
@@ -61,7 +71,10 @@ export function copied(
   if (full || event.ids.length < group.length) {
     return stay(idle({ kind: 'refused', refusal: 'too_many_corners' }, event.roof));
   }
-  const by = copyMove(document, source);
+  const by = copyMove(
+    document,
+    group.map((i) => document.roofs[i] as Roof),
+  );
   const idOf = new Map(
     group.map((i, k) => [(document.roofs[i] as Roof).id, event.ids[k] as string]),
   );

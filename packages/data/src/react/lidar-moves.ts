@@ -62,7 +62,10 @@ export interface LidarHands {
   /** The studio's magnet is on: a drag near where the scan sees the building is pulled there. */
   readonly magnet: () => boolean;
   readonly dragBase: { current: History<StudioDocument> | null };
-  readonly setMovedM: (metres: number | null) => void;
+  /** The last drag's move, and the design it made: said only while that design stands. */
+  readonly setMovedM: (
+    moved: { readonly metres: number; readonly on: StudioDocument } | null,
+  ) => void;
   readonly setMapDrag: (lineUp: SiteLineUp | null) => void;
   /** The height slider held at this many metres; `null` once let go. */
   readonly setHeightHeld: (metres: number | null) => void;
@@ -82,9 +85,11 @@ export function lidarMovesOf(hands: LidarHands): Omit<LidarMoves, 'retryScan'> {
   const { dispatch, latest, editable, buildings, picked, pickedBuildings, ids } = hands;
   const commit = (made: (now: StudioDocument) => StudioDocument) => {
     const now = latest.current;
-    if (now === null || !editable) return;
+    if (now === null || !editable) return null;
     const next = made(now.present);
-    if (next !== now.present) hands.change(historyAfter(now, next));
+    if (next === now.present) return null;
+    hands.change(historyAfter(now, next));
+    return next;
   };
   // The picked buildings move by their roofs on the ground; what stands on them goes with them.
   const roots = () => {
@@ -96,6 +101,15 @@ export function lidarMovesOf(hands: LidarHands): Omit<LidarMoves, 'retryScan'> {
       const moved = roofsMoved(now, roots(), by);
       return moved.fault === null ? moved.document : now;
     });
+  // A drag let go: the move kept, said only for a move that happened, and only until the next change.
+  const dragEnded = (shift: GroundPoint) => {
+    hands.dragBase.current = null;
+    hands.setDrag(null);
+    const metres = Math.hypot(shift.east, shift.north);
+    if (metres < DRAG_MIN_M) return;
+    const next = moveBy(shift);
+    hands.setMovedM(next === null ? null : { metres: toCm(metres), on: next });
+  };
   const tapRoof = (index: number) => {
     const building = buildings.find((one) => one.members.includes(index));
     const [roof] = ids([index]);
@@ -196,12 +210,7 @@ export function lidarMovesOf(hands: LidarHands): Omit<LidarMoves, 'retryScan'> {
         hands.setDrag(shift);
         return;
       }
-      hands.dragBase.current = null;
-      hands.setDrag(null);
-      const metres = Math.hypot(shift.east, shift.north);
-      if (metres < DRAG_MIN_M) return;
-      moveBy(shift);
-      hands.setMovedM(toCm(metres));
+      dragEnded(shift);
     },
     dragMap: (to, done) => {
       if (!editable) return;

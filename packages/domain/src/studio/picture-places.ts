@@ -82,19 +82,24 @@ export function roofOn(document: StudioDocument, roof: Roof, place: PicturePlace
 /**
  * The shifts of every opened picture but `to`, once each roof on screen moves by `stepOf` for that
  * picture: each shift takes the opposite step, so the place it points at stays. A zero shift is
- * written only for a part, which would else take its roof's.
+ * written only for a part, which would else take its roof's. Each roof's shift is read from the
+ * design `before` the edit: a stair room set free of its roof keeps the place it had from it.
  */
 export function shiftsStepped(
   document: StudioDocument,
   to: PicturePlace,
   stepOf: (roof: Roof, place: PicturePlace) => GroundPoint,
   opened: (place: PicturePlace) => boolean,
+  before: StudioDocument = document,
 ): Partial<Record<PicturePlace, RoofShifts>> {
   const shiftBy: Partial<Record<PicturePlace, RoofShifts>> = {};
+  const roofsBefore = new Map(before.roofs.map((roof) => [roof.id, roof]));
   for (const place of PICTURE_PLACES) {
     if (place === to || !opened(place)) continue;
     const entries = document.roofs.flatMap((roof) => {
-      const was = roofShiftOn(document, roof, place);
+      const old = roofsBefore.get(roof.id);
+      const was =
+        old === undefined ? roofShiftOn(document, roof, place) : roofShiftOn(before, old, place);
       const step = stepOf(roof, place);
       const east = toCm(was.east - step.east) + 0;
       const north = toCm(was.north - step.north) + 0;
@@ -187,7 +192,8 @@ export function placesKept(before: StudioDocument, after: StudioDocument): Studi
   }
   if (steps.size === 0) return after;
   const to = placesShownOf(after);
-  const shiftBy = shiftsStepped(after, to, stepsBy(steps), (place) => kept[place] !== undefined);
+  const opened = (place: PicturePlace) => kept[place] !== undefined;
+  const shiftBy = shiftsStepped(after, to, stepsBy(steps), opened, before);
   return { ...after, shiftBy };
 }
 
