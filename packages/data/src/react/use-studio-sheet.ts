@@ -171,7 +171,11 @@ export function useStudioSheet(args: {
     },
     side: part.kind === 'side' ? part.side : null,
     face: part.kind === 'face' ? part.face : null,
-    dropInHand: () => sheet.moves.dropHeight() || rows.moves.dropNumber(),
+    // Undo or Back with an arrow held: what it holds goes, and the hold with it.
+    dropInHand: () => {
+      setHeld(false);
+      return sheet.moves.dropHeight() || rows.moves.dropNumber();
+    },
     viewing: (next) => {
       if (!sheet.moves.keep()) return false;
       rows.moves.keepNumber();
