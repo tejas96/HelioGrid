@@ -229,6 +229,16 @@ function HeadPicture({
           : format.fineLength(skyFacts.metresPerPixel * (document?.pictureScale ?? 1), studio.units)
       }
       takenOn={skyFacts?.takenOn == null ? null : format.monthYear(skyFacts.takenOn)}
+      // The straight-down picture is in true metres: the first length never stretches it.
+      shownSharpness={
+        picture.kind !== 'sky'
+          ? null
+          : format.fineLength(
+              picture.metresPerPixel *
+                (studio.site.straightDown ? 1 : (document?.pictureScale ?? 1)),
+              studio.units,
+            )
+      }
       drawnOn={drawnOn === null ? null : format.monthYear(drawnOn)}
       words={words}
       canPick={editable && job === 'looking'}
