@@ -3,7 +3,6 @@ import {
   type History,
   historyAfter,
   LINE_UP_LIFT_MAX_M,
-  LINE_UP_SHIFT_MAX_M,
   LINE_UP_STEP_M,
   type LidarEvent,
   type RoofFacts,
@@ -205,14 +204,12 @@ export function lidarMovesOf(hands: LidarHands): Omit<LidarMoves, 'retryScan' | 
     dragMap: (to, done) => {
       if (!editable) return;
       const step = (metres: number) => Math.round(metres / LINE_UP_STEP_M) * LINE_UP_STEP_M;
-      const kept = (metres: number) =>
-        Math.max(-LINE_UP_SHIFT_MAX_M, Math.min(LINE_UP_SHIFT_MAX_M, step(metres)));
       if (done) {
         hands.setMapDrag(null);
         hands.site.dragMap(to);
         return;
       }
-      hands.setMapDrag({ ...hands.site.lineUp, east: kept(to.east), north: kept(to.north) });
+      hands.setMapDrag({ ...hands.site.lineUp, east: step(to.east), north: step(to.north) });
     },
     liftMap: (lift, done) => {
       if (!editable) return;

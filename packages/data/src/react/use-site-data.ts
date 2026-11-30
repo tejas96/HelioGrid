@@ -1,6 +1,7 @@
 'use client';
 import type { SiteDataWire } from '@heliogrid/contracts';
 import {
+  HEIGHT_DATA_QUALITIES,
   type HeightDataQuality,
   type Read,
   type Roof,
@@ -35,8 +36,6 @@ function coverageOf(roofs: readonly Roof[]): string {
     )
     .join(';');
 }
-
-const QUALITIES: readonly string[] = ['high', 'medium', 'base'];
 
 export function useSiteData(input: {
   readonly designId: string;
@@ -80,9 +79,8 @@ export function useSiteData(input: {
       return;
     }
     let live = true;
-    const quality = QUALITIES.includes(data.quality ?? '')
-      ? (data.quality as HeightDataQuality)
-      : null;
+    const known: readonly string[] = HEIGHT_DATA_QUALITIES;
+    const quality = known.includes(data.quality ?? '') ? (data.quality as HeightDataQuality) : null;
     void reader({ areas: data.areas, buildings: data.buildings, roofs: shape, lineUp }).then(
       (read) => {
         if (!live) return;

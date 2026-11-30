@@ -3,28 +3,17 @@ import type { TranslatedText } from '@heliogrid/contracts';
 import type { StudioPicture } from '@heliogrid/data/react';
 import type { PictureChoice } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Pressable, ShellGlyph } from '@heliogrid/ui';
+import { Button, Pressable, ShellGlyph } from '@heliogrid/ui';
 import { type ReactNode, useCallback, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useRadioPanel } from '../hooks/use-radio-panel';
 import { type ChipLineUp, LineUpTag } from './StudioLineUpTag';
 import { StudioPanelHead } from './StudioPanelHead';
+import { type PanelChoice, type PictureOption, StudioPickerRow } from './StudioPickerRow';
 
 /** On a phone the panel opens at the canvas's foot, where the thumb is; elsewhere in place. */
 function Foot({ at, children }: { at: HTMLElement | null; children: ReactNode }) {
   return at === null ? children : createPortal(children, at);
-}
-
-/** A row of the panel: a picture the design keeps, or Google's straight-down picture (part g). */
-type PanelChoice = PictureChoice | 'straight_down';
-
-/** One picture to pick: its mark, its name, its line, and why it cannot be picked yet. */
-interface PictureOption {
-  readonly choice: PanelChoice;
-  readonly glyph: 'image' | 'camera' | 'grid';
-  readonly title: TranslatedText;
-  readonly line: TranslatedText;
-  readonly off: TranslatedText | null;
 }
 
 /** What the chip shows of the picture: its title, who gave it, its credit and its thumbnail. */
@@ -142,6 +131,8 @@ export interface StraightDown {
   /** It shows in place of the sky picture now. */
   readonly on: boolean;
   readonly onPick: (on: boolean) => void;
+  /** Line up, on its row: the straight-down picture, then the line-up sheet; `null` where not. */
+  readonly onLineUp: (() => void) | null;
 }
 
 /** The line under the picture's name: who gave it, with how sharp it is or the day it was taken. */
@@ -240,6 +231,7 @@ export function StudioPictureChip({
   const pickable = canPick && !thumbOnly;
   const options = optionsOf(sharpness, takenOn, words, straight);
   const creditLine = [...(credit === null || shown === 'none' ? [] : [credit]), ...dataCredits];
+  const onLineUp = straight?.onLineUp;
   const checked = (choice: PanelChoice) =>
     straight?.on === true && shown === 'sky' ? choice === 'straight_down' : choice === shown;
 
@@ -283,15 +275,10 @@ export function StudioPictureChip({
               aria-label={words.pictureLabel(title)}
             >
               {options.map((option) => (
-                <Pressable
+                <StudioPickerRow
                   key={option.choice}
-                  className="hg-studio-picker-row"
-                  accessibilityRole="radio"
-                  accessibilityState={{
-                    checked: checked(option.choice),
-                    disabled: option.off !== null,
-                  }}
-                  disabled={option.off !== null}
+                  option={option}
+                  checked={checked(option.choice)}
                   onPress={() => {
                     setOpen(false);
                     straight?.onPick(option.choice === 'straight_down');
@@ -300,15 +287,25 @@ export function StudioPictureChip({
                     if (option.choice === 'own' && (!ownLaid || shown === 'own')) onPickFile();
                     else onPick(option.choice);
                   }}
-                >
-                  <ShellGlyph name={option.glyph} size="md" />
-                  <span className="hg-studio-picker-words">
-                    <span className="hg-studio-picker-title">{option.title}</span>
-                    <span className="hg-studio-picker-line">{option.off ?? option.line}</span>
-                  </span>
-                </Pressable>
+                />
               ))}
             </div>
+            {onLineUp == null ? null : (
+              // Its own row under the pictures, never inside their radio list: a button there is
+              // read as a picture to pick (RFC "Finish the line-up").
+              <div className="hg-studio-picker-act">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setOpen(false);
+                    onLineUp();
+                  }}
+                >
+                  {words.lineUpFromMenu}
+                </Button>
+              </div>
+            )}
             {planRow}
             <p className="hg-studio-picker-guide">{words.pictureGuide}</p>
             {creditLine.length === 0 ? null : (

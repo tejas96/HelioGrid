@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { localMinutes } from '../../src/format/zone';
 import {
   compassPointOf,
   siteDayOf,
@@ -23,8 +24,11 @@ const TROMSO = { latitude: 69.65, longitude: 18.96 };
 const KOLKATA = 'Asia/Kolkata';
 /** 26 Nov 2026, 12:00 in India. */
 const NOON_IN_INDIA = Date.UTC(2026, 10, 26, 6, 30);
-const clockIn = (timeZone: string, atMs: number) =>
-  new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit' }).format(atMs);
+const clockIn = (timeZone: string, atMs: number) => {
+  const minutes = localMinutes(atMs, timeZone);
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${two(Math.floor(minutes / 60))}:${two(minutes % 60)}`;
+};
 
 describe('the site’s clock and compass', () => {
   it.each([

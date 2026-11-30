@@ -1,6 +1,5 @@
 import type {
   GroundPoint,
-  LineUpEdges,
   LineUpSheet,
   LineUpSheetLine,
   LineUpStatus,
@@ -23,8 +22,6 @@ export interface LineUpScreen {
   readonly line: LineUpSheetLine;
   /** The line-up as it shows, live under a drag: the sheet's offset. */
   readonly shown: SiteLineUp;
-  /** The ways the photo stands at its limit: those arrows turn off. */
-  readonly edges: LineUpEdges;
   /**
    * The 2D photo's move on the ground, east and north; `null` where the picture lies at its own
    * place (the sky picture, your own, a design drawn on the straight-down picture).
@@ -39,6 +36,10 @@ export interface LineUpScreen {
   readonly note: 'lined_up' | 'not_lined_up' | 'no_roofs' | 'view_only' | null;
   /** The sky picture Compare lays under the photo; `null` until it is read, or with Compare at 100 %. */
   readonly under: StudioPicture | null;
+  /** The tag beside the chip shows: the line-up is still read, or none was found. */
+  readonly tagShown: boolean;
+  /** The Picture menu offers Line up: an editor, in the top view, with a roof to line up to. */
+  readonly canLineUp: boolean;
   readonly moves: LineUpMoves;
 }
 
@@ -47,6 +48,8 @@ export interface LineUpMoves {
   open(match: boolean): void;
   /** Done, × or Esc: what was moved stays, and Undo takes it back. */
   close(): void;
+  /** Line up, from the Picture menu: the straight-down picture, then the sheet. */
+  lineUp(): void;
   compare(share: number): void;
   /** An arrow: 10 cm the way it points on the screen, one Undo step each. */
   nudge(way: GroundPoint): void;

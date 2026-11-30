@@ -7,21 +7,20 @@ import {
   LINE_UP_SHEET_START,
   type LineUpSheet,
   type LineUpSheetEvent,
-  lineUpEdgesOf,
   lineUpJobOf,
   lineUpMatched,
   lineUpNoteOf,
   lineUpSheetAfter,
   lineUpSheetLineOf,
   lineUpStatusOf,
+  lineUpTagShownOf,
   stampDrawnOn,
 } from '../../src/studio/line-up-sheet';
-import { LINE_UP_SHIFT_MAX_M } from '../../src/studio/site-data';
 import { lineUpNudged, lineUpOf } from '../../src/studio/site-view';
 
 /**
  * Line up the picture in 2D (RFC "Line up the true-position picture in 2D", board v7): Match a
- * corner, Shift's 1 m, the limit, the chip's words, the sheet's state, and the first roof's
+ * corner, Shift's 1 m, no limit, the chip's words, the sheet's state, and the first roof's
  * picture while a line-up is on.
  */
 
@@ -46,9 +45,10 @@ describe('Match a corner', () => {
     expect(lineUpOf(matched).north).toBeCloseTo(0.4, 9);
   });
 
-  it('stops at the limit', () => {
-    const far = lineUpMatched(design, { east: 0, north: 0 }, { east: 0, north: 40 });
-    expect(lineUpOf(far).north).toBe(LINE_UP_SHIFT_MAX_M);
+  it('moves the photo the whole way, however far: no limit', () => {
+    const far = lineUpMatched(design, { east: 0, north: 0 }, { east: -62.3, north: 40 });
+    expect(lineUpOf(far).east).toBeCloseTo(-62.3, 9);
+    expect(lineUpOf(far).north).toBeCloseTo(40, 9);
   });
 
   it('two taps on one point move nothing', () => {
@@ -64,16 +64,10 @@ describe('the arrows and their keys', () => {
     );
   });
 
-  it('the limit is as far as the photo moves, and that arrow turns off', () => {
+  it('the arrows never stop: twenty presses of 1 m move the photo 20 m', () => {
     let moved = design;
     for (let i = 0; i < 20; i += 1) moved = lineUpNudged(moved, { east: 0, north: 1 }, null, 10);
-    expect(lineUpOf(moved).north).toBeCloseTo(LINE_UP_SHIFT_MAX_M, 9);
-    expect(lineUpEdgesOf(lineUpOf(moved))).toEqual({
-      east: false,
-      west: false,
-      north: true,
-      south: false,
-    });
+    expect(lineUpOf(moved).north).toBeCloseTo(20, 9);
   });
 });
 
@@ -87,11 +81,10 @@ describe('what the chip and the sheet say', () => {
     expect(lineUpStatusOf(document, automatic)).toBe(status);
   });
 
-  it('the sheet’s line names the last hand, and the limit', () => {
-    const at = { east: 0, north: LINE_UP_SHIFT_MAX_M, lift: 0 };
-    expect(lineUpSheetLineOf('by_hand', 'matched', { east: 1, north: 0, lift: 0 })).toBe('matched');
-    expect(lineUpSheetLineOf('by_hand', 'moved', at)).toBe('at_limit');
-    expect(lineUpSheetLineOf('automatic', null, { east: 1, north: 0, lift: 0 })).toBe('automatic');
+  it('the sheet’s line names the last hand, however far the photo moved', () => {
+    expect(lineUpSheetLineOf('by_hand', 'matched')).toBe('matched');
+    expect(lineUpSheetLineOf('by_hand', 'moved')).toBe('by_hand');
+    expect(lineUpSheetLineOf('automatic', null)).toBe('automatic');
   });
 });
 
@@ -133,6 +126,38 @@ describe('the sheet', () => {
 
   it('an event that changes nothing gives the same sheet', () => {
     expect(lineUpSheetAfter(LINE_UP_SHEET_START, { kind: 'close' })).toBe(LINE_UP_SHEET_START);
+  });
+});
+
+describe('Line up from the Picture menu', () => {
+  it('Line up from the Picture menu waits for the photo, then the sheet opens', () => {
+    const waiting = played({ kind: 'line_up' });
+    expect(waiting).toMatchObject({ open: false, opening: true });
+    expect(lineUpSheetAfter(waiting, { kind: 'open', match: false })).toMatchObject({
+      open: true,
+      opening: false,
+    });
+    // A close while the photo still loads leaves the wish standing.
+    expect(lineUpSheetAfter(waiting, { kind: 'close' })).toBe(waiting);
+  });
+
+  it('the photo gone before it showed drops the wish to open', () => {
+    const waiting = played({ kind: 'line_up' });
+    expect(lineUpSheetAfter(waiting, { kind: 'line_up_cancel' }).opening).toBe(false);
+    expect(lineUpSheetAfter(LINE_UP_SHEET_START, { kind: 'line_up_cancel' })).toBe(
+      LINE_UP_SHEET_START,
+    );
+  });
+});
+
+describe('the tag beside the picture chip', () => {
+  it.each([
+    ['pending', true],
+    ['not_lined_up', true],
+    ['automatic', false],
+    ['by_hand', false],
+  ] as const)('%s: shown %s', (status, shown) => {
+    expect(lineUpTagShownOf(status)).toBe(shown);
   });
 });
 

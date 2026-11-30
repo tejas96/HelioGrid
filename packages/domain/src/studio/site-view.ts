@@ -1,12 +1,7 @@
 import type { StudioDocument } from './document';
 
 import type { GroundPoint } from './ground';
-import {
-  LINE_UP_LIFT_MAX_M,
-  LINE_UP_SHIFT_MAX_M,
-  LINE_UP_STEP_M,
-  type SiteLineUp,
-} from './site-data';
+import { LINE_UP_LIFT_MAX_M, LINE_UP_STEP_M, type SiteLineUp } from './site-data';
 
 /**
  * LiDAR (`T-M05-002g`, board v17): Google's height map as a lit 3D scan in the studio's own 3D
@@ -173,12 +168,6 @@ const NO_LINE_UP: SiteLineUp = { east: 0, north: 0, lift: 0 };
 const toStep = (metres: number) => Math.round(metres / LINE_UP_STEP_M) * LINE_UP_STEP_M;
 const clamp = (metres: number, max: number) => Math.max(-max, Math.min(max, toStep(metres)));
 
-/** The scan is moved as far as it goes, any way: half a step short of the limit counts. */
-export function lineUpAtEdge(lineUp: { readonly east: number; readonly north: number }): boolean {
-  const edge = LINE_UP_SHIFT_MAX_M - LINE_UP_STEP_M / 2;
-  return Math.abs(lineUp.east) >= edge || Math.abs(lineUp.north) >= edge;
-}
-
 /**
  * The line-up in force: the person's, else the studio's own (`automatic`, from the straight-down
  * picture's edges), else none — the map where the data laid it.
@@ -223,8 +212,8 @@ export function lineUpNudged(
     document,
     {
       ...now,
-      east: clamp(now.east + (way.east / reach) * by, LINE_UP_SHIFT_MAX_M),
-      north: clamp(now.north + (way.north / reach) * by, LINE_UP_SHIFT_MAX_M),
+      east: toStep(now.east + (way.east / reach) * by),
+      north: toStep(now.north + (way.north / reach) * by),
     },
     automatic,
   );
@@ -232,7 +221,7 @@ export function lineUpNudged(
 
 /**
  * The map dragged on the 3D or the photo in 2D: moved to `east`, `north` metres, kept to its 10 cm
- * steps and its limit; its height stays.
+ * steps; its height stays.
  */
 export function lineUpDragged(
   document: StudioDocument,
@@ -244,8 +233,8 @@ export function lineUpDragged(
     document,
     {
       ...now,
-      east: clamp(to.east, LINE_UP_SHIFT_MAX_M),
-      north: clamp(to.north, LINE_UP_SHIFT_MAX_M),
+      east: toStep(to.east),
+      north: toStep(to.north),
     },
     automatic,
   );
