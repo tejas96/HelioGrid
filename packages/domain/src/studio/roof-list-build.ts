@@ -124,16 +124,22 @@ export function roofListOf(
 }
 
 /**
- * The list with the roofs the height map reads unclearly marked to check too (`unclearAt`, by the
- * roof's place in the design): the one thing the list cannot work out from the design alone.
+ * The list with the roofs the height map reads unclearly marked to check too (`unclear`, by roof
+ * id): the one thing the list cannot work out from the design alone. A height a person typed or
+ * measured settles it: that roof is not marked for its read.
  */
 export function roofListWithUnclear(
   list: RoofList,
-  unclearAt: (roof: number) => boolean,
+  document: StudioDocument,
+  unclear: ReadonlySet<string>,
 ): RoofList {
-  if (!list.rows.some((row) => unclearAt(row.roof))) return list;
+  const marks = (index: number) => {
+    const roof = document.roofs[index];
+    return roof !== undefined && unclear.has(roof.id) && roof.height?.setBy !== 'person';
+  };
+  if (!list.rows.some((row) => marks(row.roof))) return list;
   const rows = list.rows.map((row) =>
-    unclearAt(row.roof) && !row.checks.includes('unclear')
+    marks(row.roof) && !row.checks.includes('unclear')
       ? { ...row, checks: [...row.checks, 'unclear' as const], waits: true }
       : row,
   );

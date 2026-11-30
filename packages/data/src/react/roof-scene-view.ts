@@ -157,9 +157,7 @@ export function roofModelShown(
   const latitude = pin?.latitude ?? 0;
   const worked = roofsWorked(shown, facts, latitude, memory.before);
   memory.before = { document: shown, worked };
-  const roofList = roofListWithUnclear(roofListOf(shown, facts, worked, latitude), (index) =>
-    unclear.has(shown.roofs[index]?.id ?? ''),
-  );
+  const roofList = roofListWithUnclear(roofListOf(shown, facts, worked, latitude), shown, unclear);
   const scene = roofSceneOf(shown, facts, worked);
   const row = open === null ? undefined : roofList.rows.find((each) => each.roof === open.roof);
   return {

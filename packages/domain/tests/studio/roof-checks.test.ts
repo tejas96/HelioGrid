@@ -68,7 +68,7 @@ describe('a height map that reads a roof unclearly is a reason to check (FB)', (
     const worked = roofsWorked(design, FACTS, NORTH_OF_EQUATOR);
     const list = roofListOf(design, FACTS, worked, NORTH_OF_EQUATOR);
     expect(list.waiting).toBe(0);
-    const marked = roofListWithUnclear(list, (roof) => roof === 0);
+    const marked = roofListWithUnclear(list, design, new Set([design.roofs[0]?.id ?? '']));
     expect(marked.rows[0]?.checks).toEqual(['unclear']);
     expect(marked.waiting).toBe(1);
     const row = marked.rows[0];
@@ -76,5 +76,16 @@ describe('a height map that reads a roof unclearly is a reason to check (FB)', (
     expect(roofSheetRowsOf(design, 0, FACTS, worked, row, NORTH_OF_EQUATOR, SLIDE)?.waits).toBe(
       true,
     );
+  });
+});
+
+describe('a height the person measured settles an unclear read (review #3)', () => {
+  it('a roof the map reads unclearly, with a height a person typed, is not to check for it', () => {
+    const typed = designOf({ ...TERRACE, ...SURE, height: { metres: 9.6, setBy: 'person' } });
+    const worked = roofsWorked(typed, FACTS, NORTH_OF_EQUATOR);
+    const list = roofListOf(typed, FACTS, worked, NORTH_OF_EQUATOR);
+    const marked = roofListWithUnclear(list, typed, new Set([typed.roofs[0]?.id ?? '']));
+    expect(marked.rows[0]?.checks).toEqual([]);
+    expect(marked.waiting).toBe(0);
   });
 });
