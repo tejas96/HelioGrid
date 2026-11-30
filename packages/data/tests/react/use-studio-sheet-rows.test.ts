@@ -192,6 +192,20 @@ describe('a tap on the model in 3D', () => {
     expect(view.result.current.arrowHeld).toBe(false);
     await waitFor(() => expect(saved()?.sides?.[0]).toMatchObject({ parapetM: 1.5 }));
   });
+
+  it('a held arrow’s drag cancelled (a call, an edge swipe) brings the sheet back and keeps nothing', async () => {
+    const view = await opened();
+    act(() => view.result.current.moves.openSide(0));
+    act(() => view.result.current.moves.grabWall(1));
+    act(() => view.result.current.moves.dragWall(0.5));
+    act(() => view.result.current.moves.dropNumber());
+    expect(view.result.current.arrowHeld).toBe(false);
+    act(() => view.result.current.moves.grabHeight());
+    expect(view.result.current.arrowHeld).toBe(true);
+    act(() => view.result.current.moves.dropHeight());
+    expect(view.result.current.arrowHeld).toBe(false);
+    expect(saved()).toBeUndefined();
+  });
 });
 
 describe('a number is set on its slider first, each time what holds it opens', () => {
