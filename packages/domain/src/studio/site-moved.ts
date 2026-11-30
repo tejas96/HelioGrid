@@ -1,6 +1,12 @@
 import type { Coordinate } from '../format/areas';
-import { EMPTY_STUDIO_DOCUMENT, GROUND_REACH_M, type StudioDocument } from './document';
+import {
+  EMPTY_STUDIO_DOCUMENT,
+  GROUND_REACH_M,
+  type PicturePlace,
+  type StudioDocument,
+} from './document';
 import { type GroundPoint, groundOf } from './ground';
+import { placesShownOf, shiftsStepped, straightDownShown } from './picture-places';
 import { roofPlaced } from './roof-move';
 
 /**
@@ -31,7 +37,13 @@ function drawingMovedBy(document: StudioDocument, shift: GroundPoint): StudioDoc
   const east = shift.east * document.pictureScale;
   const north = shift.north * document.pictureScale;
   const back = (c: GroundPoint) => ({ east: c.east - east, north: c.north - north });
-  const roofs = document.roofs.map((roof) => roofPlaced(roof, back));
+  // The straight-down picture is in true metres: its places go back by the shift unstretched.
+  const stepOf = (place: PicturePlace): GroundPoint =>
+    place === 'straight_down' ? shift : { east, north };
+  const shown = stepOf(placesShownOf(document));
+  const roofs = document.roofs.map((roof) =>
+    roofPlaced(roof, (c) => ({ east: c.east - shown.east, north: c.north - shown.north })),
+  );
   const outside = roofs.some((roof) =>
     roof.corners.some(
       (c) => Math.abs(c.east) > GROUND_REACH_M || Math.abs(c.north) > GROUND_REACH_M,
@@ -43,6 +55,21 @@ function drawingMovedBy(document: StudioDocument, shift: GroundPoint): StudioDoc
   return {
     ...document,
     roofs,
+    // Each picture's places go back by its own step: a new `shiftBy`, so they are not kept.
+    ...(document.shiftBy === undefined
+      ? {}
+      : {
+          // A shift points from the roofs on screen, gone back by `shown`; each picture by its own.
+          shiftBy: shiftsStepped(
+            document,
+            placesShownOf(document),
+            (_, place) => ({
+              east: stepOf(place).east - shown.east,
+              north: stepOf(place).north - shown.north,
+            }),
+            (place) => document.shiftBy?.[place] !== undefined,
+          ),
+        }),
     ...(ownPicture == null ? {} : { ownPicture: { ...ownPicture, at: back(ownPicture.at) } }),
     ...(plan == null ? {} : { plan: { ...plan, at: back(plan.at) } }),
   };
@@ -52,12 +79,13 @@ function drawingMovedBy(document: StudioDocument, shift: GroundPoint): StudioDoc
  * Another site: nothing of the old place stays — its roofs and what they set on the picture, the
  * photo and plan laid on it, the stairs question passed over and the site's answers (the building
  * changed, the map's line-up, the floors), which would else turn the new site's heights off or lay
- * its scan off its roofs. A picked sky or bare picture and how flat roofs wear stay: they are the
+ * its scan off its roofs. A picked sky, straight-down or bare picture and how flat roofs wear stay: they are the
  * person's choices, not facts of the place; their own photo was the old place's.
  */
 const drawingCleared = (document: StudioDocument): StudioDocument => ({
   ...EMPTY_STUDIO_DOCUMENT,
   picture: document.picture === 'own' ? null : document.picture,
+  ...(straightDownShown(document) ? { linesOf: 'straight_down' as const } : {}),
   ...(document.flatRoofs === undefined ? {} : { flatRoofs: document.flatRoofs }),
 });
 

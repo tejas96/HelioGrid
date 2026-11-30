@@ -10,6 +10,7 @@ import {
 } from './document';
 import type { GroundPoint } from './ground';
 import { PICTURE_METRES_PER_UNIT_MAX, PICTURE_METRES_PER_UNIT_MIN } from './own-picture';
+import { placesShownOf, shiftsStepped } from './picture-places';
 import { type EditResult, faultOf, roofAt, withRoof } from './roof-check';
 import { SQUARE_EXACT_DEGREES } from './roof-draw';
 import { roofPlaced } from './roof-move';
@@ -61,6 +62,8 @@ export function lengthIsFirst(document: StudioDocument, on: PictureChoice = 'sky
 /** Whether a length set on this roof now would size its picture: a picture roof, and the first. */
 export function lengthSizesPicture(document: StudioDocument, roofIndex: number): boolean {
   const roof = document.roofs[roofIndex];
+  // The straight-down picture is in true metres: a length set on it stretches nothing.
+  if (placesShownOf(document) === 'straight_down') return false;
   return roof !== undefined && onPicture(roof) && lengthIsFirst(document, roof.tracedOn);
 }
 
@@ -160,7 +163,29 @@ function firstLengthSet(
     ...(r.tracedOn === on ? roofPlaced(r, (corner) => scaledAboutPin(corner, k)) : r),
     edges: i === roofIndex ? edges : r.edges,
   }));
-  const scaled = { ...sized, roofs };
+  // A roof stretched about the pin moves on the picture sized alone: on every other opened
+  // picture its first corner keeps its place.
+  const steps = new Map(
+    document.roofs.flatMap((was, i) => {
+      const from = was.corners[0];
+      const to = roofs[i]?.corners[0];
+      if (from === undefined || to === undefined) return [];
+      return [[was.id, { east: to.east - from.east, north: to.north - from.north }] as const];
+    }),
+  );
+  const stretched = { ...sized, roofs };
+  const scaled =
+    sized.shiftBy === undefined
+      ? stretched
+      : {
+          ...stretched,
+          shiftBy: shiftsStepped(
+            stretched,
+            placesShownOf(stretched),
+            (roof) => steps.get(roof.id) ?? { east: 0, north: 0 },
+            (place) => sized.shiftBy?.[place] !== undefined,
+          ),
+        };
   // Every roof grows with the picture: each must stay inside the site's reach.
   for (const roof of roofs) {
     const fault = faultOf(roof.corners);

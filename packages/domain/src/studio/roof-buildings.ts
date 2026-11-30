@@ -109,8 +109,9 @@ export function scanMatched(
 }
 
 /**
- * Back to as drawn: each of these roofs takes back its outline, its faces and its height as the
- * design opened; a roof drawn since keeps what it has. Every other value stays.
+ * Back to as drawn: each of these roofs takes back its outline — its corners with their sides and
+ * edges, which are one list each per corner — its faces and its height as the design opened; a
+ * roof drawn since keeps what it has. Every other value stays.
  */
 export function roofsAsDrawn(
   document: StudioDocument,
@@ -121,11 +122,13 @@ export function roofsAsDrawn(
     if (!roofIds.includes(roof.id)) return roof;
     const was = opening.roofs.find((one) => one.id === roof.id);
     if (was === undefined) return roof;
-    const { shape: _shape, ...rest } = roof;
+    const { shape: _shape, sides: _sides, ...rest } = roof;
     return {
       ...rest,
       corners: was.corners,
+      edges: was.edges,
       height: was.height,
+      ...(was.sides === undefined ? {} : { sides: was.sides }),
       ...(was.shape === undefined ? {} : { shape: was.shape }),
     };
   });

@@ -1,10 +1,12 @@
 import {
+  documentOn,
   type GroundPoint,
   type History,
   historyAfter,
   LINE_UP_LIFT_MAX_M,
   LINE_UP_STEP_M,
   type LidarEvent,
+  placesShownOf,
   type RoofFacts,
   roofHeightSet,
   type SightAt,
@@ -78,7 +80,7 @@ export interface LidarHands {
 /** Two heights within half a centimetre are one: a roof's height is kept to the centimetre. */
 const SAME_CM_M = 0.005;
 
-export function lidarMovesOf(hands: LidarHands): Omit<LidarMoves, 'retryScan' | 'fixInLidar'> {
+export function lidarMovesOf(hands: LidarHands): Omit<LidarMoves, 'retryScan'> {
   const { dispatch, latest, editable, buildings, picked, pickedBuildings, ids } = hands;
   const commit = (made: (now: StudioDocument) => StudioDocument) => {
     const now = latest.current;
@@ -164,7 +166,9 @@ export function lidarMovesOf(hands: LidarHands): Omit<LidarMoves, 'retryScan' | 
       ),
     asDrawn: () => {
       const { opening } = hands;
-      if (opening !== null) commit((now) => roofsAsDrawn(now, opening, ids(picked)));
+      // As drawn on the picture on screen: the opening's roofs at their places there.
+      if (opening === null) return;
+      commit((now) => roofsAsDrawn(now, documentOn(opening, placesShownOf(now)), ids(picked)));
     },
     nudge: (way) => {
       const reach = Math.hypot(way.east, way.north) || 1;

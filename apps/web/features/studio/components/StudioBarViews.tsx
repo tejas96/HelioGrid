@@ -263,18 +263,6 @@ export function barMessagesOf(editing: StudioEditing, facts: BarFacts): BarView[
     moment?.asks === true
       ? null
       : siteBarMessage(studio, words, facts.format, editing.kind === 'editor');
-  const lidar = studio.lidar;
-  // On the straight-down picture, roofs drawn on the leaning sky picture sit off their spot
-  // (`T-M05-002g`, board frame 20): LiDAR fixes them.
-  const offSpot = lidar.topFix
-    ? message('lidar-off-spot', {
-        tone: 'info',
-        line: words.lidarFoot({ kind: 'off_spot' }, ''),
-        act: { label: words.lidarFixInLidar, onPress: lidar.moves.fixInLidar },
-        onClose: lidar.moves.shutFoot,
-        fades: false,
-      })
-    : null;
   // The line-up's note on the straight-down picture, said once; Match a corner's two steps.
   const lined = lineUpNote(studio, words, editing);
   const messages = [
@@ -282,7 +270,6 @@ export function barMessagesOf(editing: StudioEditing, facts: BarFacts): BarView[
     ...(lined === null ? [] : [message(lined.tag, lined)]),
     ...(moment === null ? [] : [moment]),
     ...(site === null ? [] : [message(site.tag, site)]),
-    ...(offSpot === null ? [] : [offSpot]),
   ];
   if (editing.kind === 'editor' && facts.part !== 'status') return messages;
   return wordsOnly(messages);

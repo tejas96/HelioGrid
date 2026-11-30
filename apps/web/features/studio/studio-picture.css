@@ -138,14 +138,25 @@
   flex: none;
 }
 
-/* Line up, its own row under the pictures (RFC "Finish the line-up"). */
-.hg-studio-picker-act {
-  display: flex;
-  justify-content: flex-start;
-}
-
 .hg-studio-picker-row[aria-checked="true"] {
   background: var(--fill);
+}
+
+/* The straight-down picture, picked: one card holds its row and Line up under its words. */
+.hg-studio-picker-card[data-checked="true"] {
+  border-radius: var(--r-md);
+  background: var(--fill);
+}
+
+.hg-studio-picker-card > .hg-studio-picker-row[aria-checked="true"] {
+  background: transparent;
+}
+
+/* Under the words: past the row's inset, its mark and the gap after it. */
+.hg-studio-picker-card-act {
+  display: flex;
+  padding-block-end: var(--sp-2);
+  padding-inline-start: calc(var(--sp-3) + var(--sp-5) + var(--sp-3));
 }
 
 .hg-studio-picker-words {

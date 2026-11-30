@@ -155,14 +155,36 @@ describe('the straight-down picture, lined up in 2D', () => {
     expect([...stored.skyAsks].sort()).toEqual(['sky', 'straight_down']);
   });
 
-  it('a reader sees the word and no Adjust', async () => {
+  it('a reader of a design saved on the straight-down picture sees the word and no Adjust', async () => {
     stored.sky = SKY;
     stored.straightDown = STRAIGHT;
+    // A reader sees the picture as saved (RFC "Lines go with the picture").
+    const was = stored.document;
+    stored.document = { ...was, picture: 'sky', linesOf: 'straight_down' };
     const view = await opened(false, withStraightDown(), reading(AUTOMATIC));
-    act(() => view.result.current.site.showStraightDown(true));
+    stored.document = was;
     await waitFor(() => expect(view.result.current.lineUp.status).toBe('automatic'));
     expect(view.result.current.lineUp.canAdjust).toBe(false);
     expect(view.result.current.lineUp.note).toBe('view_only');
+  });
+});
+
+describe('the foot’s note on each pick of the straight-down picture', () => {
+  it('× puts it away; the straight-down picture picked again says it again', async () => {
+    const view = await onStraightDown();
+    expect(view.result.current.lineUp.note).toBe('lined_up');
+    act(() => view.result.current.lineUp.moves.shutNote());
+    expect(view.result.current.lineUp.note).toBeNull();
+    act(() => view.result.current.moves.pickPicture('sky'));
+    act(() => view.result.current.site.showStraightDown(true));
+    await waitFor(() => expect(view.result.current.lineUp.note).toBe('lined_up'));
+  });
+
+  it('after Done it stays away until the next pick', async () => {
+    const view = await onStraightDown();
+    act(() => view.result.current.lineUp.moves.open(false));
+    act(() => view.result.current.lineUp.moves.close());
+    expect(view.result.current.lineUp.note).toBeNull();
   });
 });
 

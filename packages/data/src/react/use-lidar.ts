@@ -55,6 +55,7 @@ interface LidarInput {
     readonly previewLineUp: (lineUp: SiteLineUp | null) => void;
     /** Google's straight-down picture shows in the top view. */
     readonly straightDown: boolean;
+    readonly showStraightDown: (on: boolean) => void;
   };
   /** Each roof's own height, as it stands now. */
   readonly heights: readonly { readonly metres: number }[];
@@ -178,15 +179,26 @@ export function useLidar(input: LidarInput): {
       buildings,
     ],
   );
+  // LiDAR moves the roofs' true places: Move shows the straight-down picture first, where they are.
+  const toTruePlaces = () => {
+    const offered = site.read.kind === 'ready' && site.read.value.straightDown !== null;
+    if (offered && !site.straightDown && editable) site.showStraightDown(true);
+  };
   const screenMoves = useStableMoves<LidarScreen['moves']>({
     ...moves,
     retryScan: retry,
-    // From the top view's bar: LiDAR on, Move open with the buildings off their spot picked.
-    fixInLidar: () => {
-      if (!input.closeOpen()) return;
-      input.see('3d');
-      input.dispatch({ kind: 'toggle' });
-      moves.fix();
+    // Move opening, or a roof tapped to open it, shows the true places first; closing it does not.
+    move: () => {
+      if (view.move === null) toTruePlaces();
+      moves.move();
+    },
+    tapRoof: (index: number) => {
+      if (view.move === null) toTruePlaces();
+      moves.tapRoof(index);
+    },
+    tapAt: (at, beside) => {
+      if (view.move === null) toTruePlaces();
+      moves.tapAt(at, beside);
     },
     // From the top view LiDAR opens on the 3D of the roofs.
     toggle: () => {

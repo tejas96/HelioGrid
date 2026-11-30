@@ -14,7 +14,9 @@ import {
   lineUpLifted,
   lineUpNudged,
   lineUpOf,
+  pictureSwitched,
   type RoofFacts,
+  roofsOn,
   SITE_DATA_GAPS,
   SITE_DATA_SOURCES,
   type SiteDataGap,
@@ -52,7 +54,8 @@ export function useSiteHeights(input: {
   /** The design as this opening read it. */
   readonly documentQuery: { readonly data?: { readonly document: StudioDocument } };
   readonly straightDown: boolean;
-  readonly setStraightDown: (on: boolean) => void;
+  /** The person may change the design: a pick of the picture is then saved. */
+  readonly editable: boolean;
   /** The site's pin: the sun chart's place. */
   readonly pin: Coordinate | null;
   /**
@@ -82,10 +85,15 @@ export function useSiteHeights(input: {
   // A drag of the map, in 2D or 3D, shows while the hand moves and is saved once it lifts: the
   // photo and the scan follow it, the roofs' height reads wait for the saved one.
   const [preview, setPreview] = useState<SiteLineUp | null>(null);
+  const straightRoofs = useMemo(
+    () => (document === null ? null : roofsOn(document, 'straight_down')),
+    [document],
+  );
   const site = useSiteData({
     designId: input.designId,
     ready: input.ready,
-    roofs: document?.roofs ?? null,
+    // The map is read at each roof's straight-down place, the true one, whichever picture shows.
+    roofs: straightRoofs,
     lineUp: document === null ? null : lineUpOf(document, automatic),
     saved: input.saving.kind === 'saved',
     reader: readers.roofs,
@@ -152,16 +160,24 @@ export function useSiteHeights(input: {
     },
     [charts, document, data, pin, layers],
   );
+  // The sun is read where the roofs' heights are: at the scan, moved by the line-up in force.
+  const sunRoofs = useMemo(() => {
+    const by = lineUp ?? NO_SHIFT;
+    return site.shape.map(({ id, corners }) => ({
+      id,
+      corners: corners.map((c) => ({ east: c.east - by.east, north: c.north - by.north })),
+    }));
+  }, [site.shape, lineUp]);
   const sunlight = useSiteSunlight({
     on: input.sunlightOn,
     data,
-    roofs: site.shape,
+    roofs: sunRoofs,
     pin: input.pin,
     reader: readers.sunlight,
   });
   // One object while what it shows and acts on stays: a slider elsewhere leaves the parts that
   // show the site as they were. Its moves read the newest design through `latest` as they run.
-  const { change, setStraightDown, straightDown } = input;
+  const { change, straightDown, editable } = input;
   const view = useMemo(() => {
     const edit = (made: (now: StudioDocument) => StudioDocument) => {
       const now = latest.current;
@@ -214,12 +230,12 @@ export function useSiteHeights(input: {
       dragMap: (to: { east: number; north: number }) =>
         edit((now) => lineUpDragged(now, to, automatic)),
       mapBack: () => edit(lineUpCleared),
-      /** Google's straight-down picture shows, for this opening; it is a sky picture of Google's. */
+      /** Google's straight-down picture shows; it is a sky picture of Google's. */
       straightDown,
+      /** The straight-down picture picked, or the sky picture: each roof at its place there. */
       showStraightDown: (on: boolean) => {
-        setStraightDown(on);
-        if (on && latest.current?.present.picture !== 'sky')
-          edit((now) => ({ ...now, picture: 'sky' }));
+        if (!editable) return;
+        edit((now) => pictureSwitched(now, on ? 'straight_down' : 'sky'));
       },
     };
   }, [
@@ -239,7 +255,7 @@ export function useSiteHeights(input: {
     latest,
     change,
     straightDown,
-    setStraightDown,
+    editable,
   ]);
   return view;
 }

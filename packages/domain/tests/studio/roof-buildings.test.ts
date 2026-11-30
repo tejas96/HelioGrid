@@ -244,6 +244,20 @@ describe('Back to as drawn', () => {
     expect(back.roofs[1]?.corners[0]?.east).toBe(12);
   });
 
+  it('a roof given a corner since takes back its sides and edges with its corners', () => {
+    const opening = designOf(TERRACE);
+    const five = [...TERRACE.corners, { east: 5, north: 9 }];
+    const now = designOf({
+      ...TERRACE,
+      corners: five,
+      edges: five.map(() => 'traced' as const),
+      sides: five.map(() => ({})),
+    });
+    const back = roofsAsDrawn(now, opening, ['terrace']).roofs[0];
+    expect(back?.edges).toEqual(TERRACE.edges);
+    expect(back?.sides).toBeUndefined();
+  });
+
   it('a roof drawn since the design opened keeps what it has', () => {
     const now = designOf(TERRACE);
     expect(roofsAsDrawn(now, designOf(), ['terrace'])).toBe(now);

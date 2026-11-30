@@ -56,13 +56,7 @@ export {
 export { type FocusFacts, type FocusParts, focusOf, SAVED_MARK_MS } from './focus';
 export { FOCUS_JOBS, type FocusJob, focusJobOf, studioJobOf } from './focus-job';
 export { coordinateOf, type GroundBox, type GroundPoint, groundOf, meanOf } from './ground';
-export {
-  type History,
-  historyAfter,
-  historyOf,
-  historyRedone,
-  historyUndone,
-} from './history';
+export * from './history';
 export * from './label-layout';
 export * from './lidar-say';
 export * from './line-up-sheet';
@@ -73,6 +67,7 @@ export * from './own-picture';
 export * from './own-picture-acts';
 export * from './own-picture-lay';
 export * from './pdf-page-pick';
+export * from './picture-places';
 export * from './plan-lines';
 export * from './plan-outline';
 export { planSizedByLength, roofsOnPlan } from './plan-sizing';

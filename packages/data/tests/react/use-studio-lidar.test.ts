@@ -141,18 +141,6 @@ describe('LiDAR in the 3D view', () => {
     }
   });
 
-  it('on the straight-down picture the top view says roofs sit off; Fix in LiDAR opens Move on them', async () => {
-    const view = await opened();
-    expect(view.result.current.lidar.topFix).toBe(false);
-    act(() => view.result.current.site.showStraightDown(true));
-    await waitFor(() => expect(view.result.current.lidar.topFix).toBe(true));
-    act(() => view.result.current.lidar.moves.fixInLidar());
-    expect(view.result.current.view).toBe('3d');
-    expect(view.result.current.lidar.view.on).toBe(true);
-    expect(view.result.current.lidar.picked).toEqual([0]);
-    expect(view.result.current.lidar.topFix).toBe(false);
-  });
-
   it('the magnet pulls a drag that comes near the scan onto it', async () => {
     const view = await opened();
     act(() => view.result.current.lidar.moves.toggle());

@@ -98,13 +98,14 @@ export function cameraRoomOf(
 }
 
 /**
- * The camera's sharpness: the sharp centre's, which sets how close it comes, and the one the first
- * view opens on — the surround's where there is one, so it shows the street as before.
+ * The camera's sharpness: the sharpest sky picture's, which sets how close it comes — the same on
+ * the straight-down picture as on the sky picture (owner) — and the one the first view opens on:
+ * the surround's where there is one, so it shows the street as before.
  */
 export function sharpnessOf(picture: StudioPicture, scale: number): Sharpness {
   if (picture.kind !== 'sky') return { metresPerPixel: null, openingMetresPerPixel: null };
   return {
-    metresPerPixel: picture.metresPerPixel * scale,
+    metresPerPixel: (picture.closestMetresPerPixel ?? picture.metresPerPixel) * scale,
     openingMetresPerPixel: (picture.aroundMetresPerPixel ?? picture.metresPerPixel) * scale,
   };
 }

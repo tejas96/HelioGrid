@@ -88,8 +88,6 @@ export interface LidarMoves {
   undoMove(): void;
   /** The scan's maths broke: ask again. */
   retryScan(): void;
-  /** The top view's Fix in LiDAR: LiDAR opens on Move with the buildings off their spot picked. */
-  fixInLidar(): void;
 }
 
 /** The scan as one indexed mesh: x, y, z per vertex (x east, y up, z south), its normals, its triangles. */
@@ -132,8 +130,6 @@ export interface LidarScreen {
   /** A picked roof moved or changed height since the design opened: Back to as drawn shows. */
   readonly changed: boolean;
   readonly hint: LidarHint | null;
-  /** The top view's bar says roofs sit off their spot, with Fix in LiDAR (board frame 20). */
-  readonly topFix: boolean;
   readonly foot: LidarFoot | null;
   readonly pins: readonly LidarPin[];
   /** A reader's card of one roof: its height, the scan's under it, its sunlight. */

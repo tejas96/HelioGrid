@@ -34,7 +34,7 @@ export interface LineUpSheet {
   readonly compare: number;
   readonly match: LineUpMatch | null;
   readonly hand: LineUpHand | null;
-  /** The note that says the studio lined the photo up is put away, for this opening. */
+  /** The foot's note is put away, until the straight-down picture is picked again. */
   readonly noteShut: boolean;
   /** Line up from the Picture menu: the sheet opens once the straight-down photo shows. */
   readonly opening: boolean;
@@ -73,7 +73,9 @@ export type LineUpSheetEvent =
   | { readonly kind: 'moved' }
   /** Back to automatic: no hand on it any more. */
   | { readonly kind: 'back' }
-  | { readonly kind: 'shut_note' };
+  | { readonly kind: 'shut_note' }
+  /** The straight-down picture picked: its note is said again, unless the sheet opens. */
+  | { readonly kind: 'picked' };
 
 type On<K extends LineUpSheetEvent['kind']> = (
   sheet: LineUpSheet,
@@ -106,6 +108,8 @@ const ON: { readonly [K in LineUpSheetEvent['kind']]: On<K> } = {
   moved: (sheet) => (sheet.hand === 'moved' ? sheet : { ...sheet, hand: 'moved' }),
   back: (sheet) => (sheet.hand === null ? sheet : { ...sheet, hand: null }),
   shut_note: (sheet) => (sheet.noteShut ? sheet : { ...sheet, noteShut: true }),
+  picked: (sheet) =>
+    sheet.open || sheet.opening || !sheet.noteShut ? sheet : { ...sheet, noteShut: false },
 };
 
 /** The sheet after one event; the same object when the event changes nothing. */

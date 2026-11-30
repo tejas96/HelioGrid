@@ -1,9 +1,10 @@
 import {
+  documentOn,
   type GroundPoint,
   type LidarView,
   lidarFootOf,
   lidarHintOf,
-  lidarTopFixOf,
+  placesShownOf,
   type RoofName,
   type RoofSunlight,
   roofNameOf,
@@ -91,16 +92,10 @@ export function lidarScreenOf(at: LidarScreenFacts): Omit<LidarScreen, 'moves'> 
     canMatch: picks.canMatch,
     changed: picked.some((i) => {
       const roof = roofs[i];
-      return roof !== undefined && opening !== null && roofMovedSinceOpening(roof, opening);
+      if (roof === undefined || opening === null || document === null) return false;
+      return roofMovedSinceOpening(roof, documentOn(opening, placesShownOf(document)));
     }),
     hint: lidarHintOf(moment),
-    topFix: lidarTopFixOf({
-      topView: at.topView,
-      straightDown: at.straightDown,
-      offSpot: offBuildings.length > 0,
-      canEdit: editable,
-      footShut: view.footShut,
-    }),
     foot: lidarFootOf(moment),
     // Each pin on its roof's own open top: a stair room standing on a roof carries its own.
     pins: buildings.flatMap((b) => {

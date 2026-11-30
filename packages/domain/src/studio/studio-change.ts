@@ -1,4 +1,5 @@
 import type { Roof, StudioDocument } from './document';
+import { placesShownOf } from './picture-places';
 
 /**
  * What one change to a design did, as a person would name it — so Undo and Redo say what they
@@ -22,7 +23,10 @@ const sameHeight = (a: Roof, b: Roof) =>
 export function studioChangeOf(before: StudioDocument, after: StudioDocument): StudioChange {
   if (after.roofs.length > before.roofs.length) return 'roof_added';
   if (after.roofs.length < before.roofs.length) return 'roof_deleted';
-  if (after.picture !== before.picture) return 'picture';
+  // Sky to its straight-down view keeps `picture`: the places shown say it changed.
+  if (after.picture !== before.picture || placesShownOf(after) !== placesShownOf(before)) {
+    return 'picture';
+  }
   if (after.pictureScale !== before.pictureScale) return 'size';
   const pairs = after.roofs.map((roof, i) => [before.roofs[i] as Roof, roof] as const);
   if (pairs.some(([was, now]) => !sameHeight(was, now))) return 'height';
