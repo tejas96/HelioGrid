@@ -45,4 +45,12 @@
     .hg-studio-pencil {
     display: none;
   }
+
+  /* The tool row the note covers waits under it whole: no part of a tool (3D's mark) peeks over
+     its edge, and none can be tapped or reached by Tab through it. */
+  .hg-studio[data-upright="true"]:has(
+    > .hg-studio-bar[data-kind="note"][data-closable="true"]:not([data-above-job="true"])
+  ) .hg-studio-tools[data-side="row"] {
+    visibility: hidden;
+  }
 }

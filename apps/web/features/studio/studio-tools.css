@@ -157,9 +157,9 @@
 }
 
 /* The one bottom bar (`StudioBarViews`, `StudioFootNote`): a compact glass capsule, 36px on one
-   row — a round tone mark, one short line, its act right after the words, and ×, every piece 28px
-   on one centre line and 4px from the edge. Where the line needs a second row the act wraps under
-   the words and the corners keep the capsule's radius. */
+   row — a round tone mark, the words, its act at the end beside ×, every piece 28px on one centre
+   line and 4px from the edge. Every note keeps its act there (owner): long words wrap in their own
+   box and the act never moves under them; the corners keep the capsule's radius. */
 .hg-studio-bar {
   grid-row: 3;
   grid-column: 1 / -1;
@@ -208,12 +208,14 @@
   color: var(--danger-text);
 }
 
-/* The words and the act: one row while it fits, the act under the words where it does not. */
+/* The words and the act on one row: the words take what is left and wrap; a choice's chips alone
+   take a row of their own under them. */
 .hg-studio-bar-body {
   display: flex;
   flex: 1 1 auto;
   flex-wrap: wrap;
-  align-items: center;
+  /* The act on the first row, with the mark and ×, however far the words wrap. */
+  align-items: flex-start;
   /* One row as tall as the pieces, so a line alone sits on the mark's centre. */
   min-block-size: var(--studio-piece);
   gap: var(--sp-1) var(--sp-2);
@@ -227,7 +229,7 @@
 
 /* The line takes the pieces' height: a line that wraps keeps its first row on the mark's centre. */
 .hg-studio-bar-line {
-  flex: 0 1 auto;
+  flex: 1 1 0;
   min-inline-size: 0;
   padding-block: calc((var(--studio-piece) - var(--lh-body-sm)) / 2);
   font-size: var(--fs-body-sm);
