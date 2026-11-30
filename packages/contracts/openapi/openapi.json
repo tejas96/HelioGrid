@@ -248227,6 +248227,40 @@
                             "photo",
                             "material"
                           ]
+                        },
+                        "linesOf": {
+                          "type": "string",
+                          "enum": [
+                            "sky",
+                            "straight_down",
+                            "own"
+                          ]
+                        },
+                        "shiftBy": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "object",
+                              "properties": {
+                                "east": {
+                                  "type": "number",
+                                  "minimum": -2000,
+                                  "maximum": 2000
+                                },
+                                "north": {
+                                  "type": "number",
+                                  "minimum": -2000,
+                                  "maximum": 2000
+                                }
+                              },
+                              "required": [
+                                "east",
+                                "north"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
                         }
                       },
                       "required": [
@@ -249775,6 +249809,40 @@
                           "photo",
                           "material"
                         ]
+                      },
+                      "linesOf": {
+                        "type": "string",
+                        "enum": [
+                          "sky",
+                          "straight_down",
+                          "own"
+                        ]
+                      },
+                      "shiftBy": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "object",
+                            "properties": {
+                              "east": {
+                                "type": "number",
+                                "minimum": -2000,
+                                "maximum": 2000
+                              },
+                              "north": {
+                                "type": "number",
+                                "minimum": -2000,
+                                "maximum": 2000
+                              }
+                            },
+                            "required": [
+                              "east",
+                              "north"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
                       }
                     },
                     "required": [
