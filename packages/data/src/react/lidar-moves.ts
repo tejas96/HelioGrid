@@ -89,7 +89,8 @@ export function lidarMovesOf(hands: LidarHands): Omit<LidarMoves, 'retryScan'> {
     const next = made(now.present);
     if (next === now.present) return null;
     hands.change(historyAfter(now, next));
-    return next;
+    // The design as kept: a change may keep each roof's place on the other pictures, a new object.
+    return latest.current?.present ?? next;
   };
   // The picked buildings move by their roofs on the ground; what stands on them goes with them.
   const roots = () => {
