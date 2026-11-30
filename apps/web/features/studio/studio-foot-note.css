@@ -28,3 +28,36 @@
   padding-inline: var(--sp-3);
   font-size: var(--fs-caption);
 }
+
+/* Two acts (Done's footer: Stay here, Back): the words take their own line and the two share the
+   row under them, the main one last. */
+.hg-studio-bar[data-acts="2"] .hg-studio-bar-line {
+  flex: 1 0 100%;
+}
+
+.hg-studio-bar[data-acts="2"] .hg-studio-bar-body {
+  justify-content: flex-end;
+}
+
+/* An upright phone, where a note takes the foot's whole width (studio-tools.css). */
+@media (width < 968px) {
+  /* A note that grows past the tool row would cover Roofs and Zoom: their columns end above it,
+     and the pencil, on the row the note covers, waits under it with the other tools. */
+  .hg-studio[data-upright="true"]:has(
+    > .hg-studio-bar[data-kind="note"][data-closable="true"]:not([data-above-job="true"])
+  ) .hg-studio-tools:is([data-side="left"], [data-side="right"]):not([data-lidar="true"]) {
+    grid-row: 2 / -2;
+  }
+
+  .hg-studio[data-upright="true"]:has(
+      > .hg-studio-bar[data-kind="note"][data-closable="true"]:not([data-above-job="true"])
+    )
+    .hg-studio-pencil {
+    display: none;
+  }
+
+  /* Two acts on a phone: each takes half the row. */
+  .hg-studio[data-upright="true"] .hg-studio-bar[data-acts="2"] .hg-studio-bar-body > .hg-button {
+    flex: 1 1 0;
+  }
+}

@@ -133,6 +133,17 @@
   color: var(--text-primary);
 }
 
+/* A long line never squeezes the row's mark. */
+.hg-studio-picker-row > .hg-shell-glyph {
+  flex: none;
+}
+
+/* Line up, its own row under the pictures (RFC "Finish the line-up"). */
+.hg-studio-picker-act {
+  display: flex;
+  justify-content: flex-start;
+}
+
 .hg-studio-picker-row[aria-checked="true"] {
   background: var(--fill);
 }

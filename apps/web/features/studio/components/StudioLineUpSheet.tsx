@@ -119,7 +119,7 @@ export function StudioLineUpSheet({
           >
             {words.lineUpMatch}
           </Button>
-          <Button variant="primary" size="sm" onClick={moves.close}>
+          <Button variant="primary" size="sm" onClick={moves.done}>
             {words.sheetDone}
           </Button>
         </span>

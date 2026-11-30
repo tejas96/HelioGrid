@@ -13,6 +13,7 @@ import {
   lineUpSheetAfter,
   lineUpSheetLineOf,
   lineUpStatusOf,
+  lineUpTagShownOf,
   stampDrawnOn,
 } from '../../src/studio/line-up-sheet';
 import { lineUpNudged, lineUpOf } from '../../src/studio/site-view';
@@ -125,6 +126,67 @@ describe('the sheet', () => {
 
   it('an event that changes nothing gives the same sheet', () => {
     expect(lineUpSheetAfter(LINE_UP_SHEET_START, { kind: 'close' })).toBe(LINE_UP_SHEET_START);
+  });
+});
+
+describe('finishing the line-up (RFC "Finish the line-up: back or stay")', () => {
+  it('Done closes the sheet and asks Back or Stay, holding the picture to go back to', () => {
+    const done = played(
+      { kind: 'open', match: false },
+      { kind: 'moved' },
+      { kind: 'done', before: 'own' },
+    );
+    expect(done).toMatchObject({ open: false, match: null, hand: null, compare: 1, finish: 'own' });
+  });
+
+  it('× or Esc closes the sheet with no question', () => {
+    expect(played({ kind: 'open', match: false }, { kind: 'close' }).finish).toBeNull();
+  });
+
+  it('Done with the sheet shut asks nothing', () => {
+    expect(played({ kind: 'done', before: 'sky' })).toBe(LINE_UP_SHEET_START);
+  });
+
+  it('Back, Stay, or anything that closes ends the question', () => {
+    const asked = played({ kind: 'open', match: false }, { kind: 'done', before: 'sky' });
+    expect(lineUpSheetAfter(asked, { kind: 'finish_end' }).finish).toBeNull();
+    expect(lineUpSheetAfter(asked, { kind: 'close' }).finish).toBeNull();
+    expect(lineUpSheetAfter(LINE_UP_SHEET_START, { kind: 'finish_end' })).toBe(LINE_UP_SHEET_START);
+  });
+
+  it('Line up from the Picture menu waits for the photo, then the sheet opens', () => {
+    const waiting = played({ kind: 'line_up' });
+    expect(waiting).toMatchObject({ open: false, opening: true });
+    expect(lineUpSheetAfter(waiting, { kind: 'open', match: false })).toMatchObject({
+      open: true,
+      opening: false,
+    });
+    // A close while the photo still loads leaves the wish standing.
+    expect(lineUpSheetAfter(waiting, { kind: 'close' })).toBe(waiting);
+  });
+
+  it('the photo gone before it showed drops the wish to open', () => {
+    const waiting = played({ kind: 'line_up' });
+    expect(lineUpSheetAfter(waiting, { kind: 'line_up_cancel' }).opening).toBe(false);
+    expect(lineUpSheetAfter(LINE_UP_SHEET_START, { kind: 'line_up_cancel' })).toBe(
+      LINE_UP_SHEET_START,
+    );
+  });
+
+  it('a new line-up ends the last question', () => {
+    const asked = played({ kind: 'open', match: false }, { kind: 'done', before: 'sky' });
+    expect(lineUpSheetAfter(asked, { kind: 'open', match: false }).finish).toBeNull();
+  });
+});
+
+describe('the tag beside the picture chip', () => {
+  it.each([
+    ['pending', true],
+    ['not_lined_up', true],
+    ['automatic', false],
+    ['by_hand', false],
+  ] as const)('%s: shown %s', (status, shown) => {
+    expect(lineUpTagShownOf(status)).toBe(shown);
   });
 });
 

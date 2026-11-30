@@ -249,12 +249,13 @@ function HeadPicture({
 /** The line-up's word on the chip; a tap opens the sheet where the reader may adjust it. */
 function chipLineUpOf(lineUp: SteadyStudio['lineUp'], words: StudioCanvasWords): ChipLineUp | null {
   const { status } = lineUp;
-  if (status === null) return null;
+  // Lined up, by the studio or by hand, the tag says nothing new: it shows only while it is needed.
+  if (status === null || !lineUp.tagShown) return null;
   return {
     status,
     word: words.lineUpStatus(status),
     label: words.lineUpChipLabel(status),
-    onAdjust: lineUp.canAdjust ? () => lineUp.moves.open(false) : null,
+    onAdjust: lineUp.canAdjust ? () => lineUp.moves.open(status === 'not_lined_up') : null,
   };
 }
 

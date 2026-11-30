@@ -163,27 +163,23 @@
   min-block-size: var(--touch-min);
 }
 
-/* The line-up's word beside the picture chip (board frames 1–13): automatic in the accent's quiet
-   tint, by hand and still lining up on the quiet fill, not lined up in the warning's; a tap opens
-   the sheet, with the studio's 44px target round the pill. */
+/* The line-up's word beside the picture chip, shown only while it needs the person (RFC "Finish the
+   line-up"): still lining up on the quiet fill, not lined up in the warning's. The pill is drawn
+   24px; its button keeps the studio's 44px target round it and takes no room for it. */
 .hg-studio-line-up-tag {
   pointer-events: auto;
   display: inline-flex;
   flex: none;
   align-self: center;
+  align-items: center;
+  block-size: var(--sp-6);
   border-radius: var(--r-pill);
-  background: var(--accent-subtle);
-  color: var(--accent-text);
+  background: var(--hg-ground);
+  color: var(--text-secondary);
   font-size: var(--fs-caption);
   font-weight: var(--fw-semibold);
   line-height: var(--lh-caption);
   box-shadow: var(--e1);
-}
-
-.hg-studio-line-up-tag[data-tone="by_hand"],
-.hg-studio-line-up-tag[data-tone="pending"] {
-  background: var(--hg-ground);
-  color: var(--text-secondary);
 }
 
 .hg-studio-line-up-tag[data-tone="warning"] {
@@ -195,7 +191,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--sp-1);
-  padding: var(--sp-1) var(--sp-2);
+  margin-block: calc((var(--sp-6) - var(--touch-min)) / 2);
+  padding: 0 var(--sp-2);
   border-radius: inherit;
   color: inherit;
   font: inherit;

@@ -1,4 +1,4 @@
-import type { PictureStamp, StudioDocument } from './document';
+import type { PictureChoice, PictureStamp, StudioDocument } from './document';
 import type { GroundPoint } from './ground';
 import type { SiteLineUp } from './site-data';
 import { lineUpDragged, lineUpOf } from './site-view';
@@ -36,6 +36,13 @@ export interface LineUpSheet {
   readonly hand: LineUpHand | null;
   /** The note that says the studio lined the photo up is put away, for this opening. */
   readonly noteShut: boolean;
+  /**
+   * Done asked Back or Stay (RFC "Finish the line-up"): the picture Back returns to; `null` with no
+   * question. The lines stay where they are drawn whichever is picked.
+   */
+  readonly finish: PictureChoice | null;
+  /** Line up from the Picture menu: the sheet opens once the straight-down photo shows. */
+  readonly opening: boolean;
 }
 
 export const LINE_UP_SHEET_START: LineUpSheet = {
@@ -44,6 +51,8 @@ export const LINE_UP_SHEET_START: LineUpSheet = {
   match: null,
   hand: null,
   noteShut: false,
+  finish: null,
+  opening: false,
 };
 
 /** Compare's step, as a share. */
@@ -52,8 +61,16 @@ export const LINE_UP_COMPARE_STEP = 0.05;
 export type LineUpSheetEvent =
   /** Adjust: the sheet opens; from Not lined up's note it opens on Match a corner. */
   | { readonly kind: 'open'; readonly match: boolean }
-  /** Done, ×, Esc, the edit turn lost: what was moved stays. */
+  /** ×, Esc, the edit turn lost, the photo gone: what was moved stays; no question. */
   | { readonly kind: 'close' }
+  /** Done: what was moved stays, and the foot asks Back to `before` or Stay. */
+  | { readonly kind: 'done'; readonly before: PictureChoice }
+  /** Back, Stay, or other work: the question goes. */
+  | { readonly kind: 'finish_end' }
+  /** Line up, from the Picture menu: open once the photo shows. */
+  | { readonly kind: 'line_up' }
+  /** The straight-down picture went before it showed: the wish to open goes with it. */
+  | { readonly kind: 'line_up_cancel' }
   | { readonly kind: 'compare'; readonly share: number }
   | { readonly kind: 'match' }
   /** The tap on the photo's corner, at its place on the ground as the photo shows now. */
@@ -68,6 +85,9 @@ export type LineUpSheetEvent =
   | { readonly kind: 'back' }
   | { readonly kind: 'shut_note' };
 
+/** The sheet put away: what was moved stays, its own parts start over. */
+const SHUT = { open: false, match: null, compare: 1, hand: null, finish: null } as const;
+
 type On<K extends LineUpSheetEvent['kind']> = (
   sheet: LineUpSheet,
   event: Extract<LineUpSheetEvent, { kind: K }>,
@@ -79,9 +99,17 @@ const ON: { readonly [K in LineUpSheetEvent['kind']]: On<K> } = {
     open: true,
     noteShut: true,
     match: event.match ? { step: 'photo' } : null,
+    finish: null,
+    opening: false,
   }),
-  close: (sheet) =>
-    sheet.open ? { ...sheet, open: false, match: null, compare: 1, hand: null } : sheet,
+  close: (sheet) => {
+    if (sheet.open) return { ...sheet, ...SHUT };
+    return sheet.finish === null ? sheet : { ...sheet, finish: null };
+  },
+  done: (sheet, event) => (sheet.open ? { ...sheet, ...SHUT, finish: event.before } : sheet),
+  finish_end: (sheet) => (sheet.finish === null ? sheet : { ...sheet, finish: null }),
+  line_up: (sheet) => (sheet.open || sheet.opening ? sheet : { ...sheet, opening: true }),
+  line_up_cancel: (sheet) => (sheet.opening ? { ...sheet, opening: false } : sheet),
   compare: (sheet, event) => {
     const share = Math.min(1, Math.max(0, event.share));
     return share === sheet.compare ? sheet : { ...sheet, compare: share };
@@ -113,6 +141,14 @@ export function lineUpStatusOf(document: StudioDocument, automatic: AutomaticLin
   if (document.site?.lineUp !== undefined) return 'by_hand';
   if (automatic.kind === 'found') return 'automatic';
   return automatic.kind === 'pending' ? 'pending' : 'not_lined_up';
+}
+
+/**
+ * The tag beside the picture chip shows only while it needs the person: the line-up still read, or
+ * none the studio is sure of. Lined up, by the studio or by hand, it says nothing new.
+ */
+export function lineUpTagShownOf(status: LineUpStatus): boolean {
+  return status === 'pending' || status === 'not_lined_up';
 }
 
 /** The note the foot says once on the straight-down picture. */

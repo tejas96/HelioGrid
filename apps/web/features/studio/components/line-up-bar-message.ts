@@ -1,7 +1,7 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
 import type { SteadyStudio, StudioEditing } from '@heliogrid/data/react';
-import type { MessageTone } from '@heliogrid/domain';
+import type { MessageTone, PictureChoice } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import type { ShellGlyphName } from '@heliogrid/ui';
 
@@ -15,10 +15,19 @@ export interface LineUpNote {
   readonly line: TranslatedText;
   readonly sign: FootSign;
   readonly act?: { readonly label: TranslatedText; readonly onPress: () => void };
+  readonly secondary?: { readonly label: TranslatedText; readonly onPress: () => void };
   readonly onClose: () => void;
   readonly closeLabel?: TranslatedText;
   readonly fades: false;
 }
+
+/** A picture's own name, as the Picture menu says it: what Back returns to. */
+const PICTURE_NAME: Readonly<Record<PictureChoice, (words: StudioCanvasWords) => TranslatedText>> =
+  {
+    sky: (words) => words.skyPicture,
+    own: (words) => words.yourPicture,
+    none: (words) => words.noPicture,
+  };
 
 /** Each Match a corner is its own pair of notes: × on one never hides the next one's. */
 const MATCH_AT = new WeakMap<object, number>();
@@ -53,6 +62,22 @@ export function lineUpNote(
       sign: second ? 2 : 1,
       onClose: moves.matchCancel,
       closeLabel: words.lineUpMatchStop,
+      fades: false,
+    };
+  }
+  if (lineUp.finish !== null) {
+    // Done asked (RFC "Finish the line-up"): Back to the picture before, or Stay; × is Stay.
+    return {
+      tag: 'line-up-finish',
+      tone: 'info',
+      line: words.lineUpFinished,
+      sign: 'check',
+      act: {
+        label: words.lineUpBackTo(PICTURE_NAME[lineUp.finish](words)),
+        onPress: moves.finishBack,
+      },
+      secondary: { label: words.lineUpStay, onPress: moves.finishStay },
+      onClose: moves.finishStay,
       fades: false,
     };
   }

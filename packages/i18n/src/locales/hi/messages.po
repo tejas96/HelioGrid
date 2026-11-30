@@ -5716,6 +5716,11 @@ msgid "Back to {name}’s lead"
 msgstr "{name} की लीड पर वापस"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-line-up.ts:38
+msgid "Back to {picture}"
+msgstr "{picture} पर वापस"
+
+#. js-lingui-explicit-id
 #: src/copy/studio-canvas.ts:54
 msgid "Back to {step}"
 msgstr "{step} पर वापस"
@@ -12741,6 +12746,11 @@ msgid "Line chart"
 msgstr "लाइन चार्ट"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-line-up.ts:40
+msgid "Line up"
+msgstr "मिलाएँ"
+
+#. js-lingui-explicit-id
 #: src/copy/studio-line-up.ts:13
 msgid "Line up the picture"
 msgstr "चित्र को मिलाएँ"
@@ -18363,6 +18373,11 @@ msgid "Photo and tick: {step}"
 msgstr "फ़ोटो लें और टिक करें: {step}"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-line-up.ts:37
+msgid "Photo lined up"
+msgstr "फ़ोटो मिला दिया गया"
+
+#. js-lingui-explicit-id
 #: src/copy/installer-job.ts:26
 msgid "Photo not sent"
 msgstr "फ़ोटो नहीं भेजी गई"
@@ -22655,6 +22670,11 @@ msgstr "स्थिति"
 #: src/copy/on-its-way.ts:41
 msgid "Status, documents and money for every installation."
 msgstr "हर इंस्टॉलेशन की स्थिति, दस्तावेज़ और पैसा।"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-line-up.ts:39
+msgid "Stay here"
+msgstr "यहीं रहें"
 
 #. js-lingui-explicit-id
 #: src/copy/customer-merge.ts:32
