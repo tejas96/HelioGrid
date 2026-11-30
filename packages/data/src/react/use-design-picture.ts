@@ -8,6 +8,8 @@ import {
 import {
   FILE_DOWNLOAD_LINK_SECONDS,
   type Read,
+  SKY_PICTURE_GAPS,
+  type SkyPictureGap,
   type SkyPictureRead,
   type StudioDocument,
   shownPicture,
@@ -19,7 +21,23 @@ import { DataError } from '../errors/errors';
 import { useRepositories } from './context';
 import { useRead } from './read';
 import { skyLaidOf } from './sky-picture-laid';
-import { pictureOf, piecesOf, type StudioPicture, skyReadOf } from './studio-document-state';
+import { pictureOf, piecesOf, type StudioPicture } from './studio-document-state';
+
+const isSkyPictureGap = (gap: string): gap is SkyPictureGap =>
+  (SKY_PICTURE_GAPS as readonly string[]).includes(gap);
+
+/** The sky picture as domain's rule reads it: a failed read is a provider that did not answer. */
+function skyReadOf(read: Read<SkyPictureWire>): SkyPictureRead {
+  if (read.kind === 'failed') return { kind: 'none', gap: 'not_answered' };
+  if (read.kind !== 'ready') return { kind: 'loading' };
+  if (read.value.kind === 'none') {
+    const { gap } = read.value;
+    // A reason a newer api learned reads as the provider not answering: the studio still opens.
+    return { kind: 'none', gap: isSkyPictureGap(gap) ? gap : 'not_answered' };
+  }
+  return { kind: 'ready', takenOn: read.value.takenOn };
+}
+
 import { useTenantId } from './use-tenant-id';
 
 /** A design's own picture and its plan's lines, as the studio shows them (`T-M05-002d`). */
@@ -80,6 +98,8 @@ export function useStudioPicture(
   designId: string,
   document: StudioDocument | null,
   skyRead: Read<SkyPictureWire>,
+  /** The sky picture read whichever shows: the sharpest one sets how close the camera comes. */
+  plainSky: Read<SkyPictureWire>,
 ): { readonly sky: SkyPictureRead; readonly picture: StudioPicture } {
   const sky = useMemo(() => skyReadOf(skyRead), [skyRead]);
   const laid = document?.ownPicture ?? null;
@@ -97,9 +117,14 @@ export function useStudioPicture(
     [skyValue],
   );
   // The same picture while what it is built from stays: a slider elsewhere never draws it again.
+  const plain =
+    plainSky.kind === 'ready' && plainSky.value.kind === 'picture' ? plainSky.value : null;
+  const sharpest = plain?.metresPerPixel ?? null;
   const picture = useMemo(() => {
     const built = pictureOf(shown, skyRead, { read, laid }, skyLaid);
-    return built.kind === 'own' ? { ...built, pieces } : built;
-  }, [shown, skyRead, read, laid, skyLaid, pieces]);
+    if (built.kind === 'own') return { ...built, pieces };
+    if (built.kind !== 'sky' || sharpest === null || sharpest >= built.metresPerPixel) return built;
+    return { ...built, closestMetresPerPixel: sharpest };
+  }, [shown, skyRead, read, laid, skyLaid, pieces, sharpest]);
   return { sky, picture };
 }

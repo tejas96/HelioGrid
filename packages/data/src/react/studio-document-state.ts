@@ -18,9 +18,6 @@ import {
   type Read,
   roofToCentimetre,
   type ShownPicture,
-  SKY_PICTURE_GAPS,
-  type SkyPictureGap,
-  type SkyPictureRead,
   type StudioDocument,
   straightDownShown,
 } from '@heliogrid/domain';
@@ -49,6 +46,8 @@ export type StudioPicture =
       readonly around: readonly SkyPicturePiece[];
       /** The surround's sharpness: the ground one of its pixels covers; absent with none. */
       readonly aroundMetresPerPixel?: number;
+      /** How close the camera comes: the site's sharpest sky picture sets it; absent, this one. */
+      readonly closestMetresPerPixel?: number;
       /**
        * The picture as the ground lays it: the share of each piece's foot that carries the
        * provider's credit, cut off, and the pieces' boxes without it. `pieces` stay as sent.
@@ -89,21 +88,6 @@ export type Turn =
   | { readonly kind: 'closed' }
   | { readonly kind: 'mine' }
   | { readonly kind: 'theirs'; readonly editor: MemberRef };
-
-const isSkyPictureGap = (gap: string): gap is SkyPictureGap =>
-  (SKY_PICTURE_GAPS as readonly string[]).includes(gap);
-
-/** The sky picture as domain's rule reads it: a failed read is a provider that did not answer. */
-export function skyReadOf(read: Read<SkyPictureWire>): SkyPictureRead {
-  if (read.kind === 'failed') return { kind: 'none', gap: 'not_answered' };
-  if (read.kind !== 'ready') return { kind: 'loading' };
-  if (read.value.kind === 'none') {
-    const { gap } = read.value;
-    // A reason a newer api learned reads as the provider not answering: the studio still opens.
-    return { kind: 'none', gap: isSkyPictureGap(gap) ? gap : 'not_answered' };
-  }
-  return { kind: 'ready', takenOn: read.value.takenOn };
-}
 
 /** The sky picture's sharpness and date, read whether it shows or not: the picker names them. */
 export interface SkyFacts {

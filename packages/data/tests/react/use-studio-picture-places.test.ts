@@ -64,6 +64,20 @@ describe('each roof’s place per picture', () => {
     expect(view.result.current.document?.roofs[0]?.corners).toEqual(moved);
   });
 
+  it('the straight-down picture zooms in as close as the sharper sky picture', async () => {
+    stored.sky = { ...SKY, metresPerPixel: 0.07 };
+    stored.straightDown = { ...STRAIGHT, metresPerPixel: 0.25 };
+    const view = await opened(true, withStraightDown());
+    const sky = view.result.current.picture;
+    expect(sky.kind === 'sky' && sky.closestMetresPerPixel).toBeFalsy();
+    act(() => view.result.current.site.showStraightDown(true));
+    await waitFor(() => {
+      const shown = view.result.current.picture;
+      expect(shown.kind === 'sky' && shown.metresPerPixel).toBe(0.25);
+      expect(shown.kind === 'sky' && shown.closestMetresPerPixel).toBe(0.07);
+    });
+  });
+
   it('a switch is one Undo step', async () => {
     const view = await openedOver();
     act(() => view.result.current.site.showStraightDown(true));

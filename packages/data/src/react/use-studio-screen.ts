@@ -89,7 +89,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
 
   const document = history?.present ?? null;
   const skyRead = useRead(skyQuery);
-  const { sky, picture } = useStudioPicture(designId, document, skyRead);
+  const { sky, picture } = useStudioPicture(designId, document, skyRead, opening.plainSky.read);
   /** The views and the rail wait for a roof that stands. */
   const roofClosed = (document?.roofs.length ?? 0) > 0;
   const views = useMemo(() => viewsOffered(roofClosed), [roofClosed]);
