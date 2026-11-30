@@ -6,7 +6,7 @@ import { useFormat } from '@heliogrid/ui';
 import { memo, type Ref, useEffect, useRef } from 'react';
 import { pillOf } from './StudioBarPills';
 import { alertMessagesOf, barMessagesOf } from './StudioBarViews';
-import { type FootNoteAct, StudioFootNote } from './StudioFootNote';
+import { StudioFootNote } from './StudioFootNote';
 
 /**
  * The one bottom bar of the studio (`T-M05-002`). It is there only when there is something to
@@ -96,19 +96,6 @@ export const StudioBottomBar = memo(function StudioBottomBar({
     />
   );
   if (shown === null) return foot;
-  // An act that takes its note away (Back, Stay here) leaves focus nowhere: it goes to the map.
-  const keepFocus = (act: FootNoteAct | null): FootNoteAct | null =>
-    act === null
-      ? null
-      : {
-          label: act.label,
-          onPress: () => {
-            act.onPress();
-            requestAnimationFrame(() => {
-              if (document.activeElement === document.body) onAway();
-            });
-          },
-        };
   return (
     <>
       {foot}
@@ -117,8 +104,7 @@ export const StudioBottomBar = memo(function StudioBottomBar({
         key={shown.key}
         tone={shown.tone}
         line={shown.line}
-        act={keepFocus(shown.act)}
-        secondary={keepFocus(shown.secondary)}
+        act={shown.act}
         chips={shown.chips}
         sign={shown.sign}
         aboveJob={job}

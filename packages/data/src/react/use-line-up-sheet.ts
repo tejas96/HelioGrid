@@ -15,7 +15,6 @@ import {
   lineUpSheetLineOf,
   lineUpStatusOf,
   lineUpTagShownOf,
-  type PictureChoice,
   type Read,
   type SiteLineUp,
   type StudioDocument,
@@ -91,31 +90,12 @@ export function useLineUpSheet(input: {
   // Line up from the Picture menu: an editor, in the top view, over roofs not drawn on the photo.
   const canLineUp =
     editor && hasRoof && view === 'top' && document?.drawnOn?.source !== 'google_solar';
-  // The picture shown before the straight-down one: Done's footer offers to go back to it.
-  const before = useRef<PictureChoice>('sky');
-  const picked = document?.picture ?? 'sky';
-  useEffect(() => {
-    if (!site.straightDown) before.current = picked;
-  }, [site.straightDown, picked]);
   // Line up from the menu opens the sheet once the photo shows.
   useEffect(() => {
     if (sheet.opening && canAdjust && view === 'top') act({ kind: 'open', match: false });
     // The straight-down picture went before it showed: nothing opens later by itself.
     else if (sheet.opening && !site.straightDown) act({ kind: 'line_up_cancel' });
   }, [sheet.opening, canAdjust, view, site.straightDown]);
-  // Other work on the design while the footer asks ends it, as Stay: a change, an Undo or a Redo
-  // moves the history's steps; heights that come back from the site's data do not.
-  const asked = useRef<number | null>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new design is what may move the steps
-  useEffect(() => {
-    const steps = latest.current?.past.length ?? 0;
-    if (sheet.finish === null) {
-      asked.current = null;
-      return;
-    }
-    if (asked.current === null) asked.current = steps;
-    else if (steps !== asked.current) act({ kind: 'finish_end' });
-  }, [sheet.finish, document, latest]);
   // The sheet closes when the person can no longer edit, or the photo leaves: what moved stays.
   useEffect(() => {
     if (!canAdjust || view !== 'top') act({ kind: 'close' });
@@ -137,24 +117,6 @@ export function useLineUpSheet(input: {
       site.previewLineUp(null);
       act({ kind: 'close' });
     },
-    /** Done: the sheet closes and the foot asks Back to the picture before, or Stay. */
-    done: () => {
-      site.previewLineUp(null);
-      act({ kind: 'done', before: before.current });
-    },
-    /** Back: the picture before shows again; the lines stay where they are drawn. */
-    finishBack: () => {
-      const to = sheet.finish;
-      if (to === null) return;
-      act({ kind: 'finish_end' });
-      site.showStraightDown(false);
-      // Back to the sky picture is a view of this opening; to another picture, one design change.
-      const now = latest.current;
-      if (to !== 'sky' && now !== null && now.present.picture !== to) {
-        change(historyAfter(now, { ...now.present, picture: to }));
-      }
-    },
-    finishStay: () => act({ kind: 'finish_end' }),
     /** Line up, from the Picture menu: the straight-down picture, then the sheet once it shows. */
     lineUp: () => {
       if (!canLineUp) return;
@@ -240,7 +202,6 @@ export function useLineUpSheet(input: {
       dragging: site.preview !== null,
       note,
       under: under?.kind === 'sky' ? under : null,
-      finish: sheet.finish,
       tagShown: status !== null && lineUpTagShownOf(status),
       canLineUp,
       moves,

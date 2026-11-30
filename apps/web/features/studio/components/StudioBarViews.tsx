@@ -32,8 +32,6 @@ export interface BarView extends PassingMessage {
   readonly line: TranslatedText;
   readonly chips: ReactNode | null;
   readonly act: BarAct | null;
-  /** A second, quieter act before the main one (Stay here); `null` with none. */
-  readonly secondary: BarAct | null;
   /** What × does besides hiding the message; `null` when it only hides it. */
   readonly onClose: (() => void) | null;
   /** ×'s spoken name when it does more than close (Skip); `null`: Close. */
@@ -62,9 +60,7 @@ export interface BarFacts {
 }
 
 type Candidate = Pick<BarView, 'tone' | 'line'> &
-  Partial<
-    Pick<BarView, 'chips' | 'act' | 'secondary' | 'onClose' | 'closeLabel' | 'closable' | 'sign'>
-  > & {
+  Partial<Pick<BarView, 'chips' | 'act' | 'onClose' | 'closeLabel' | 'closable' | 'sign'>> & {
     /** `false`: a line that holds a job in hand, or waits to be read, never goes by itself. */
     readonly fades?: boolean;
   };
@@ -94,7 +90,6 @@ function message(tag: string, candidate: Candidate): BarView {
     line: candidate.line,
     chips,
     act,
-    secondary: candidate.secondary ?? null,
     onClose: candidate.onClose ?? null,
     closeLabel: candidate.closeLabel ?? null,
     closable: candidate.closable ?? true,
@@ -239,7 +234,6 @@ function wordsOnly(messages: readonly BarView[]): BarView[] {
   return messages.map((shown) => ({
     ...shown,
     act: null,
-    secondary: null,
     chips: null,
     onClose: null,
     closeLabel: null,

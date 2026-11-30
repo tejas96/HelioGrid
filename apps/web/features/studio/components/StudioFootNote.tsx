@@ -25,7 +25,6 @@ export function StudioFootNote({
   tone,
   line,
   act,
-  secondary = null,
   chips = null,
   close,
   aboveJob = false,
@@ -38,8 +37,6 @@ export function StudioFootNote({
   tone: MessageTone;
   line: TranslatedText;
   act: FootNoteAct | null;
-  /** A second act, quieter, before the main one: the two share a row under the words. */
-  secondary?: FootNoteAct | null;
   /** A choice's chips, in one row under the words. */
   chips?: ReactNode;
   /** ×, and what closing means for this note; `null`: a note with nothing to press. */
@@ -60,7 +57,6 @@ export function StudioFootNote({
       data-chips={chips !== null}
       data-above-job={aboveJob}
       data-closable={close !== null}
-      data-acts={secondary === null ? 1 : 2}
     >
       <span className="hg-studio-bar-sign" aria-hidden>
         {typeof sign === 'number' ? (
@@ -75,11 +71,6 @@ export function StudioFootNote({
         <span className="hg-studio-bar-line" role={tone === 'info' ? 'status' : 'alert'}>
           {line}
         </span>
-        {secondary === null ? null : (
-          <Button variant="secondary" size="sm" onClick={secondary.onPress}>
-            {secondary.label}
-          </Button>
-        )}
         {act === null ? null : (
           <Button variant="primary" size="sm" onClick={act.onPress}>
             {act.label}
