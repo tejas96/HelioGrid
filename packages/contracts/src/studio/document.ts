@@ -15,6 +15,7 @@ import {
   SKY_PICTURE_SOURCES,
   SKY_PICTURE_VIEWS,
   STUDIO_DOCUMENT_SCHEMA,
+  VALUE_SETTERS,
 } from '@heliogrid/domain';
 import { z } from 'zod';
 import { extensibleEnum, memberRefSchema, uuidSchema } from '../common';
@@ -92,6 +93,14 @@ export const studioDocumentSchema = z
     // Each roof's place per picture: read one release before a studio writes it (`CLAUDE.md` §8).
     linesOf: z.enum(PICTURE_PLACES).optional(),
     shiftBy: z.record(z.enum(PICTURE_PLACES), roofShiftsSchema).optional(),
+    // Whose each roof's straight-down place is: read one release before a studio writes it
+    // (`CLAUDE.md` §8). Absent: a roof with no shift of its own on any picture is the system's.
+    truePlaceBy: z
+      .record(uuidSchema, z.enum(VALUE_SETTERS))
+      .refine((places) => Object.keys(places).length <= ROOFS_READ_MAX, {
+        message: 'The design names whose place it is for more roofs than it keeps.',
+      })
+      .optional(),
   })
   .strict()
   .refine((document) => cornersIn(document.roofs) <= CORNERS_READ_MAX, {

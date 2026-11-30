@@ -41,6 +41,16 @@ function heightKept(view: Awaited<ReturnType<typeof opened>>) {
   act(() => view.result.current.moves.keepHeight());
 }
 
+describe('whose place each roof is, read one release before it is written (A11)', () => {
+  it('a design that records it is saved with it as found', async () => {
+    stored.document = { ...stored.document, truePlaceBy: { [RECTANGLE.id]: 'person' } };
+    const view = await opened();
+    heightKept(view);
+    await waitFor(() => expect(stored.saves).toHaveLength(1));
+    expect(stored.saves[0]?.truePlaceBy).toEqual({ [RECTANGLE.id]: 'person' });
+  });
+});
+
 describe('saving never loses work silently', () => {
   it('counts a save in flight as unsent, until it lands', async () => {
     stored.savesHeld = true;

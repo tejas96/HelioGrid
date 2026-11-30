@@ -9,6 +9,7 @@ import {
 import type { GroundPoint } from './ground';
 import type { History } from './history';
 import { roofPlaced, roofToCentimetre } from './roof-move';
+import type { ValueSetter } from './roof-parts';
 
 /**
  * Each roof keeps one shape and its own place on each picture (RFC "Lines go with the picture").
@@ -220,4 +221,20 @@ export function historyWithPlacesKept(
   if (from === undefined) return next;
   const present = placesKept(from, made);
   return present === made ? next : { ...next, present };
+}
+
+/**
+ * Whose a roof's straight-down place is (`T-M05-002`, M2): as the design records it; on a design
+ * from before the record, a roof with no shift of its own on any picture is the system's, and one
+ * a person moved on a picture is the person's.
+ */
+export function truePlaceByOf(document: StudioDocument, roofId: string): ValueSetter {
+  const recorded = document.truePlaceBy?.[roofId];
+  if (recorded !== undefined) return recorded;
+  const shifts = Object.values(document.shiftBy ?? {});
+  const own = shifts.some((each) => {
+    const shift = each?.[roofId];
+    return shift !== undefined && (shift.east !== 0 || shift.north !== 0);
+  });
+  return own ? 'person' : 'system';
 }

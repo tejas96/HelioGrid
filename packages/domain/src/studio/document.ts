@@ -11,6 +11,7 @@ import type {
   RoofSide,
   SetDegrees,
   SetMetres,
+  ValueSetter,
 } from './roof-parts';
 import type { SiteDataKept } from './site-data';
 
@@ -212,6 +213,12 @@ export interface StudioDocument {
   readonly linesOf?: PicturePlace;
   /** For each picture not on screen, each roof's shift from its place in `roofs`. */
   readonly shiftBy?: Partial<Record<PicturePlace, RoofShifts>>;
+  /**
+   * Whose each roof's straight-down place is, by roof id: the system's, which it may set onto the
+   * scan, or the person's, which it never moves. Absent on a design from before it
+   * (`truePlaceByOf`).
+   */
+  readonly truePlaceBy?: Readonly<Record<string, ValueSetter>>;
 }
 
 /** A design no one has changed yet. */
