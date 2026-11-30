@@ -18,11 +18,11 @@ const roofOf = (id: string, west: number, height: Roof['height'] = null): Roof =
   tracedOn: 'sky',
   height,
 });
-const fitOf = (id: string, heightM: number, shift: BuildingScanFit['shift'] = null) =>
+const fitOf = (id: string, heightM: number, shift: BuildingScanFit['shift'] = null, clear = true) =>
   ({
     shift,
     beyondReach: false,
-    reads: { [id]: { kind: 'roof', heightM, clear: true } },
+    reads: { [id]: { kind: 'roof', heightM, slopeDeg: 0, facingDeg: null, clear } },
     ranges: {},
   }) as unknown as BuildingScanFit;
 const designOf = (...roofs: Roof[]): StudioDocument =>
@@ -63,6 +63,31 @@ describe('a height the system set from its read is never off (C11)', () => {
     const result = picks(design, [fitOf('a', 9.25)], null);
     expect(result.status?.kind === 'off').toBe(off);
   });
+});
+
+describe('what the read says, never “matches” where it cannot (B1, FB)', () => {
+  const system = { metres: 9.3, setBy: 'system', tier: 'derived' } as const;
+  it.each([
+    ['a clear read at its height', fitOf('a', 9.3), 'matches'],
+    ['an unclear read', fitOf('a', 16.08, null, false), 'unclear'],
+    [
+      'no read where it stands',
+      { shift: null, beyondReach: false, reads: {}, ranges: {} },
+      'no_scan_roof',
+    ],
+  ] as const)('%s: %s', (_why, fit, kind) => {
+    const design = designOf(roofOf('a', 0, system));
+    const result = picks(design, [fit as BuildingScanFit], null);
+    expect(result.status?.kind).toBe(kind);
+    expect(result.canMatch).toBe(false);
+  });
+});
+
+it('a roof off the scan with an unclear read: unclear, and Match is off', () => {
+  const design = designOf(roofOf('a', 0, { metres: 9.3, setBy: 'system', tier: 'derived' }));
+  const result = picks(design, [fitOf('a', 16, { east: 3, north: 0 }, false)], null);
+  expect(result.status?.kind).toBe('unclear');
+  expect(result.canMatch).toBe(false);
 });
 
 describe('the last fits are matched by roof id, never by number (C14b)', () => {

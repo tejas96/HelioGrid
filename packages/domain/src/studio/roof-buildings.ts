@@ -102,12 +102,22 @@ export function scanMatched(
     }
     for (const index of building.members) {
       const roof = working.roofs[index];
-      if (roof === undefined || !roofIsFlat(roof, facts) || roof.height?.setBy === 'person')
-        continue;
-      if (fit.reads[roof.id]?.kind === 'roof') working = roofHeightReset(working, index);
+      if (roof !== undefined && handsHeight(roof, fit, facts)) {
+        working = roofHeightReset(working, index);
+      }
     }
   }
   return working;
+}
+
+/**
+ * Whether Match hands a roof's height to the scan: a flat roof at the system's height that the scan
+ * reads clearly. A person's height is kept, and an unclear read is no height to hand over.
+ */
+function handsHeight(roof: Roof, fit: BuildingScanFit, facts: RoofFacts): boolean {
+  if (!roofIsFlat(roof, facts) || roof.height?.setBy === 'person') return false;
+  const read = fit.reads[roof.id];
+  return read?.kind === 'roof' && read.clear;
 }
 
 /**

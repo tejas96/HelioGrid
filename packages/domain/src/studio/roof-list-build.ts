@@ -5,6 +5,7 @@ import { type RoofFacts, roofMaterialNow, roofOwnHeightM } from './roof-levels';
 import type { RoofList, RoofRow, RoofSits } from './roof-list';
 import { roofNameOf } from './roof-names';
 import { ringAreaM2 } from './roof-polygons';
+import { roofChecksOf } from './roof-sheet-build';
 import type { RoofsWorked } from './roof-worked';
 
 /** The Roofs sheet's rows, from the design and what the kernel worked out of it. */
@@ -70,6 +71,7 @@ function rowOf(
   document: StudioDocument,
   facts: RoofFacts,
   worked: RoofsWorked,
+  latitude: number,
   index: number,
   child: boolean,
 ): RoofRow {
@@ -77,9 +79,8 @@ function rowOf(
   const kind = roofKindOf(roof);
   const hole = kind === 'hole';
   const confirmed = roof.material?.confirmed === true;
-  // What the studio guessed a roof is waits until a person makes it theirs.
-  const guessed = kind !== 'building' && roof.kind?.setBy !== 'person';
   const sloped = worked.built[index] != null;
+  const checks = roofChecksOf(document, index, facts, worked, latitude);
   return {
     roof: index,
     kind,
@@ -94,7 +95,8 @@ function rowOf(
         ? roofSurfaceM2(document, index, facts)
         : roofAreaM2(document, index),
     child,
-    waits: guessed || (!hole && !confirmed),
+    checks,
+    waits: checks.length > 0,
   };
 }
 
@@ -102,9 +104,10 @@ export function roofListOf(
   document: StudioDocument,
   facts: RoofFacts,
   worked: RoofsWorked,
+  latitude: number,
 ): RoofList {
   const rows = inOrder(document).map(({ roof, child }) =>
-    rowOf(document, facts, worked, roof, child),
+    rowOf(document, facts, worked, latitude, roof, child),
   );
   const areaM2 = roofsAreaM2(document);
   const roofRows = rows.filter((row) => row.kind !== 'hole');
@@ -118,4 +121,21 @@ export function roofListOf(
     rowsAddUp: roofRows.length > 0 && flat && Math.abs(sum - areaM2) < SAME_AREA_M2,
     waiting: rows.filter((row) => row.waits).length,
   };
+}
+
+/**
+ * The list with the roofs the height map reads unclearly marked to check too (`unclearAt`, by the
+ * roof's place in the design): the one thing the list cannot work out from the design alone.
+ */
+export function roofListWithUnclear(
+  list: RoofList,
+  unclearAt: (roof: number) => boolean,
+): RoofList {
+  if (!list.rows.some((row) => unclearAt(row.roof))) return list;
+  const rows = list.rows.map((row) =>
+    unclearAt(row.roof) && !row.checks.includes('unclear')
+      ? { ...row, checks: [...row.checks, 'unclear' as const], waits: true }
+      : row,
+  );
+  return { ...list, rows, waiting: rows.filter((row) => row.waits).length };
 }

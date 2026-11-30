@@ -73,6 +73,14 @@ function RoofsRow({
             {words.rowSits(row.sits, (metres) => format.roofHeight(metres, units))}
           </span>
         </span>
+        {/* Why it waits, in words; its material is said by the made word above, marked. */}
+        {row.checks
+          .filter((check) => check !== 'material')
+          .map((check) => (
+            <span key={check} className="hg-roofs-row-check">
+              {words.rowCheck(check)}
+            </span>
+          ))}
       </span>
       <span className="hg-roofs-row-area">{format.area(row.areaM2, units)}</span>
       {editable ? (

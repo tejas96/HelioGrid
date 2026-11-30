@@ -32,7 +32,7 @@ import {
 } from './studio-document-state';
 import { framedForFaces, studioFacesMoves } from './studio-faces-moves';
 import { heldViewOf } from './studio-held-view';
-import { useModelDrawn } from './studio-model-drawn';
+import { unclearReadsOf, useModelDrawn } from './studio-model-drawn';
 import { studioFocusOf } from './studio-screen-focus';
 import { useStudioScreenMoves } from './studio-screen-moves';
 import type { StudioScreen } from './studio-screen-view';
@@ -170,8 +170,9 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
       return closed;
     },
   });
+  const unclear = useMemo(() => unclearReadsOf(site.reads), [site.reads]);
   const { model, stairsMoment, roofNames } = useModelDrawn({
-    ...{ shown, facts, pin, sheet, stairs, seen, units },
+    ...{ shown, facts, pin, sheet, stairs, seen, units, unclear },
     unchanged: (history?.past.length ?? 0) === 0,
   });
   const skyFacts = useMemo(() => skyFactsOf(skyRead), [skyRead]);

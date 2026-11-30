@@ -27,6 +27,7 @@ import {
   heightPullOf,
   roofHitOf,
   roofListOf,
+  roofListWithUnclear,
   roofNumberSet,
   roofSceneOf,
   roofSheetRowsOf,
@@ -123,6 +124,8 @@ export interface SheetOpen {
  * it is in hand (`T-M05-002`, part e). The kernel splits each side and builds each sloped roof
  * once, and the 3D model and the top view's marks both read that.
  */
+const NO_UNCLEAR: ReadonlySet<string> = new Set();
+
 export function roofModelShown(
   document: StudioDocument | null,
   facts: RoofFacts,
@@ -138,6 +141,8 @@ export function roofModelShown(
   stairsInHand: StairsPlace | null = null,
   /** A height in hand on the open sheet: the sheet's height alone is no hand. */
   heightHeld = false,
+  /** The roofs the height map reads unclearly, by id: each is marked to check. */
+  unclear: ReadonlySet<string> = NO_UNCLEAR,
 ): RoofModelSeen {
   if (document === null) return { ...NOTHING, hitAt: () => null, stairsDropAt: () => null };
   const roofs =
@@ -152,7 +157,9 @@ export function roofModelShown(
   const latitude = pin?.latitude ?? 0;
   const worked = roofsWorked(shown, facts, latitude, memory.before);
   memory.before = { document: shown, worked };
-  const roofList = roofListOf(shown, facts, worked);
+  const roofList = roofListWithUnclear(roofListOf(shown, facts, worked, latitude), (index) =>
+    unclear.has(shown.roofs[index]?.id ?? ''),
+  );
   const scene = roofSceneOf(shown, facts, worked);
   const row = open === null ? undefined : roofList.rows.find((each) => each.roof === open.roof);
   return {
@@ -241,6 +248,8 @@ export function useRoofModel(
   heightHeld = false,
   /** The face drawn by hand whose sheet shows over the roof's. */
   face: number | null = null,
+  /** The roofs the height map reads unclearly, by id. */
+  unclear: ReadonlySet<string> = NO_UNCLEAR,
 ): RoofModelSeen {
   const memory = useRef<RoofMemory>({});
   const open = sheet?.roof ?? null;
@@ -269,8 +278,10 @@ export function useRoofModel(
       numberInHand,
       stairsInHand,
       heightHeld,
+      unclear,
     );
   }, [
+    unclear,
     shown,
     facts,
     open,

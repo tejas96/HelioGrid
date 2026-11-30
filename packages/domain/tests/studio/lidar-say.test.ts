@@ -88,6 +88,8 @@ describe('where the picked roofs stand', () => {
     beyondM: null,
     shift: null,
     scanHeightM: 9,
+    unclear: false,
+    noScanRoof: false,
   };
   it.each([
     ['nothing picked', { picked: 0 }, null],
@@ -99,6 +101,23 @@ describe('where the picked roofs stand', () => {
       { kind: 'off', shift: { east: 3, north: 3 }, scanHeightM: null },
     ],
     ['at another height', { heightOff: true }, { kind: 'off', shift: null, scanHeightM: 9 }],
+    ['an unclear read: never “matches”', { unclear: true }, { kind: 'unclear' }],
+    [
+      'an unclear read at another height: unclear, not off',
+      { unclear: true, heightOff: true },
+      { kind: 'unclear' },
+    ],
+    ['no read at all: no scan roof here', { noScanRoof: true }, { kind: 'no_scan_roof' }],
+    [
+      'off the scan with an unclear read: unclear, nothing moves on it',
+      { away: true, unclear: true, shift: { east: 3, north: 3 } },
+      { kind: 'unclear' },
+    ],
+    [
+      'off the scan with no read under it: off, with the way to it',
+      { away: true, noScanRoof: true, shift: { east: 3, north: 3 } },
+      { kind: 'off', shift: { east: 3, north: 3 }, scanHeightM: null },
+    ],
     [
       'the scan’s building past Match’s reach, at another height too',
       { beyondM: 5, heightOff: true },

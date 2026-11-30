@@ -26,6 +26,14 @@ export type RoofSits =
   /** Carved out of a roof, with its own roof type. */
   | { readonly kind: 'part_of'; readonly roof: RoofName };
 
+/**
+ * Why a roof waits for a person to check it — one rule for the Roofs list and the roof's sheet:
+ * what it is (guessed, or sticking out of its roof), what it is made of, its slope, its parapet, a
+ * crossing with another roof, and a height map that reads it unclearly.
+ */
+export const ROOF_CHECKS = ['kind', 'material', 'slope', 'parapet', 'crossing', 'unclear'] as const;
+export type RoofCheck = (typeof ROOF_CHECKS)[number];
+
 export interface RoofRow {
   /** The roof, by its place in the design. */
   readonly roof: number;
@@ -43,7 +51,9 @@ export interface RoofRow {
   readonly areaM2: number;
   /** It sits under the row of the roof it stands on or is part of. */
   readonly child: boolean;
-  /** Its material, or what the studio guessed it is, waits for a person to check. */
+  /** Why it waits for a person to check it, in `ROOF_CHECKS` order; empty when nothing does. */
+  readonly checks: readonly RoofCheck[];
+  /** Something about it waits for a person to check: `checks` is not empty. */
   readonly waits: boolean;
 }
 

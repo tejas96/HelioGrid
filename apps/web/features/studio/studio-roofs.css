@@ -222,6 +222,15 @@
   font-weight: var(--fw-medium);
 }
 
+/* Why the row waits, each reason its own line under the row's words, amber as the made word. */
+.hg-roofs-row-check {
+  display: block;
+  font-size: var(--fs-caption);
+  line-height: 1.2;
+  color: var(--warning-text);
+  font-weight: var(--fw-medium);
+}
+
 /* Where it sits follows what it is made of, a dot between them. */
 .hg-roofs-row-made + .hg-roofs-row-sits::before {
   content: " · ";

@@ -1,5 +1,5 @@
 'use client';
-import type { MeasurementSystem, RoofFacts, StudioDocument } from '@heliogrid/domain';
+import type { MeasurementSystem, RoofDataRead, RoofFacts, StudioDocument } from '@heliogrid/domain';
 import { type RefObject, useInsertionEffect, useMemo } from 'react';
 import { type RoofModelSeen, roofListIn, useRoofModel } from './roof-scene-view';
 import { useRoofNames } from './steady-studio';
@@ -21,6 +21,8 @@ export function useModelDrawn(args: {
   seen: RefObject<RoofModelSeen['hitAt']>;
   unchanged: boolean;
   units: MeasurementSystem;
+  /** The roofs the height map reads unclearly, by id: the list and the sheet mark them to check. */
+  unclear: ReadonlySet<string>;
 }) {
   const { sheet, stairs, seen } = args;
   const { roofSheet, numberInHand, heightHeld } = sheet.state;
@@ -34,6 +36,7 @@ export function useModelDrawn(args: {
     stairs.inHand,
     heightHeld,
     sheet.face,
+    args.unclear,
   );
   useInsertionEffect(() => {
     seen.current = hitAt;
@@ -45,4 +48,14 @@ export function useModelDrawn(args: {
   const { roofList: list } = model;
   const roofList = useMemo(() => roofListIn(list, args.units), [list, args.units]);
   return { model: { ...model, roofList }, stairsMoment, roofNames };
+}
+
+/** The roofs the height map reads unclearly, by id; none until it reads. */
+export function unclearReadsOf(
+  reads: { readonly roofs: Readonly<Record<string, RoofDataRead>> } | null,
+): ReadonlySet<string> {
+  const ids = Object.entries(reads?.roofs ?? {}).flatMap(([id, read]) =>
+    read.kind === 'roof' && !read.clear ? [id] : [],
+  );
+  return new Set(ids);
 }

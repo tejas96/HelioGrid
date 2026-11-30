@@ -24,10 +24,10 @@ import type { LidarScreen } from './lidar-view';
 /** Heights this close agree. */
 const SAME_HEIGHT_M = 0.05;
 
-/** The scan's top for a roof, as the fit read it; `null` where it reads no roof. */
+/** The scan's top for a roof, as the fit read it clearly; `null` where it reads no roof, or unclearly. */
 export function scanTopOf(fit: BuildingScanFit | null, id: string | undefined): number | null {
   const read = id === undefined ? undefined : fit?.reads[id];
-  return read?.kind === 'roof' ? read.heightM : null;
+  return read?.kind === 'roof' && read.clear ? read.heightM : null;
 }
 
 export interface LidarPicks {
@@ -123,6 +123,13 @@ export function lidarPicksOf(input: {
   const beyond = pickedBuildings.some((building) => fitOf(building)?.beyondReach === true);
   const inReach = pickedBuildings.filter((building) => fitOf(building)?.beyondReach !== true);
   const heightOff = heightOffOf(inReach, fitOf, flat, roofs, input.heightOf);
+  // What the scan reads where the picked roofs stand: none at all, or a read that fits poorly.
+  const readsOf = (building: DrawnBuilding) =>
+    building.members.map((i) => fitOf(building)?.reads[roofs[i]?.id ?? ''] ?? null);
+  const noScanRoof = inReach.some((b) => readsOf(b).some((read) => read?.kind !== 'roof'));
+  const unclear = inReach.some((b) =>
+    readsOf(b).some((read) => read?.kind === 'roof' && !read.clear),
+  );
   const flatPick = heightIndex !== null && flat(heightIndex);
   const status = lidarStatusOf({
     picked: picked.length,
@@ -132,6 +139,8 @@ export function lidarPicksOf(input: {
     beyondM: beyond ? SCAN_REACH_M : null,
     shift: oneFit?.shift ?? null,
     scanHeightM: flatPick ? scanTopOf(oneFit, roofs[heightIndex]?.id) : null,
+    unclear,
+    noScanRoof,
   });
   const drawnOnSky = document?.drawnOn?.source !== 'google_solar';
   // The last fits answered, each found by its building's first roof: steady while new ones are
@@ -161,7 +170,8 @@ export function lidarPicksOf(input: {
     oneFit,
     heightIndex,
     status,
-    canMatch: away || heightOff,
+    // Nothing is moved on a read that fits poorly.
+    canMatch: (away || heightOff) && !unclear,
     offBuildings,
   };
 }
