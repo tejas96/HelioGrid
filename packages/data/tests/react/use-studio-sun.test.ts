@@ -56,4 +56,28 @@ describe('the sun in the studio', () => {
     expect(view.result.current.view).toBe('top');
     expect(view.result.current.sunBar.view).toBeNull();
   });
+
+  it('pauses the play when a roof’s sheet covers the bar, and does not start it again', async () => {
+    const view = await openedWithARoof();
+    act(() => view.result.current.moves.see('3d'));
+    act(() => view.result.current.moves.openSun());
+    act(() => view.result.current.moves.playSun(false));
+    expect(view.result.current.sunBar.playing).toBe(true);
+    act(() => view.result.current.moves.openRoof(0));
+    await waitFor(() => expect(view.result.current.sunBar.playing).toBe(false));
+    act(() => view.result.current.moves.back());
+    expect(view.result.current.roofSheet).toBeNull();
+    expect(view.result.current.sunBar.view).not.toBeNull();
+    expect(view.result.current.sunBar.playing).toBe(false);
+  });
+
+  it('keeps the play and the bar while the chart stands above it', async () => {
+    const view = await openedWithARoof();
+    act(() => view.result.current.moves.see('3d'));
+    act(() => view.result.current.moves.openSun());
+    act(() => view.result.current.moves.playSun(false));
+    act(() => view.result.current.moves.showSunChart(true));
+    expect(view.result.current.sunBar.view).not.toBeNull();
+    expect(view.result.current.sunBar.playing).toBe(true);
+  });
 });

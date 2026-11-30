@@ -208,6 +208,9 @@ const ON: Handlers = {
   side_wall: sideWalled,
   material: materialSet,
   cancel: stopped,
+  // A stopped drawing Undo can take up again is kept.
+  let_go: (state) =>
+    inState(state, 'idle', (held) => stay({ ...held, roof: null, picked: null, said: null })),
   hover: (state, { at, reach }, document) =>
     inState(state, 'drawing', (held) => {
       const told = { ...held, ...(reach === undefined ? {} : { reach }) };

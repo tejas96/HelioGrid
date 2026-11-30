@@ -31,7 +31,11 @@ const PICKED: RoofStepState = { ...IDLE, roof: 0, picked: { roof: 0, corner: 1 }
 function run(open: Partial<StudioBackFacts>) {
   const done: string[] = [];
   const facts: StudioBackFacts = {
-    panelOpen: false,
+    lineUp: 'closed',
+    closeLineUp: () => done.push('line-up'),
+    lidar: 'off',
+    closeLidar: () => done.push('lidar'),
+    panel: 'none',
     closePanel: () => done.push('panel'),
     picturesOpen: false,
     closePictures: () => done.push('pictures'),
@@ -42,6 +46,8 @@ function run(open: Partial<StudioBackFacts>) {
     closeSun: () => done.push('sun'),
     sheetOpen: false,
     closeSheet: () => done.push('sheet'),
+    stairsPlacing: false,
+    stopStairs: () => done.push('stairs'),
     step: IDLE,
     act: (event: RoofStepEvent) => done.push(event.kind),
     ...open,
@@ -49,15 +55,24 @@ function run(open: Partial<StudioBackFacts>) {
   return { handled: studioBack(facts), done };
 }
 
-describe('the system back closes the top thing open first (T-M05-002)', () => {
+const ROOF: RoofStepState = { ...IDLE, roof: 1 };
+
+describe('the system back closes the top thing open first, in the one order (T-M05-002)', () => {
   it.each([
     // what is open → handled here, what closed
     [
+      'Match a corner, over the line-up sheet',
+      { lineUp: 'match', panel: 'roofs' },
+      true,
+      ['line-up'],
+    ],
+    [
       'what the pencil opened, over the pictures and a sheet',
-      { panelOpen: true, picturesOpen: true, sheetOpen: true },
+      { panel: 'roofs', picturesOpen: true, sheetOpen: true },
       true,
       ['panel'],
     ],
+    ['the picker, over a sheet', { panel: 'picker', sheetOpen: true }, true, ['panel']],
     [
       'the pictures, over a sheet and a draft',
       { picturesOpen: true, sheetOpen: true, step: DRAWING },
@@ -70,17 +85,29 @@ describe('the system back closes the top thing open first (T-M05-002)', () => {
       true,
       ['view'],
     ],
-    ['the sun chart, over its bar', { sun: 'chart', sheetOpen: true }, true, ['sun chart']],
     ['the View panel, over the sun bar', { viewOpen: true, sun: 'bar' }, true, ['view']],
     [
-      'the sun bar, over a sheet and a draft',
-      { sun: 'bar', sheetOpen: true, step: DRAWING },
+      'a roof’s sheet, over the sun bar it covers',
+      { sun: 'bar', sheetOpen: true },
       true,
-      ['sun'],
+      ['sheet'],
+    ],
+    ['a roof’s sheet, over the sun chart', { sun: 'chart', sheetOpen: true }, true, ['sheet']],
+    ['the sun chart, over its bar', { sun: 'chart' }, true, ['sun chart']],
+    ['the sun bar, over a draft', { sun: 'bar', step: DRAWING }, true, ['sun']],
+    ['LiDAR’s Move, over the sun bar', { lidar: 'move', sun: 'bar' }, true, ['lidar']],
+    ['the sun bar, over LiDAR', { lidar: 'on', sun: 'bar' }, true, ['sun']],
+    ['LiDAR, over a picked roof', { lidar: 'on', step: ROOF }, true, ['lidar']],
+    [
+      'placing the stairs, over a picked roof',
+      { stairsPlacing: true, step: ROOF },
+      true,
+      ['stairs'],
     ],
     ['a roof’s sheet, over a draft', { sheetOpen: true, step: DRAWING }, true, ['sheet']],
     ['a drawing in hand', { step: DRAWING }, true, ['cancel']],
     ['a picked corner', { step: PICKED }, true, ['pick_corner']],
+    ['a picked roof: it is let go before the studio is left', { step: ROOF }, true, ['let_go']],
     ['nothing: the way back leaves', {}, false, []],
   ] as const)('%s', (_why, open, handled, done) => {
     expect(run(open)).toEqual({ handled, done });

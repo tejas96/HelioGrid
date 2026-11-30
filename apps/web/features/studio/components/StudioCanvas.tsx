@@ -1,5 +1,5 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
+import { lidarAboveSun, type StudioScreen } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { ShellGlyph, useDesktopShell, usePalette, useReducedMotion } from '@heliogrid/ui';
 import dynamic from 'next/dynamic';
@@ -19,7 +19,7 @@ import { useStudioHaptics } from '../hooks/use-studio-haptics';
 import { useSceneFit, useStudioSlices } from '../hooks/use-studio-slices';
 import { useSunSky } from '../hooks/use-sun-sky';
 import { useUpright } from '../hooks/use-upright';
-import { footHolderOf, footRefsOf, panelFrames } from './canvas-foot';
+import { footHolderNow, footRefsOf, panelFrames, studioOpenNow } from './canvas-foot';
 import { StudioBottomBar } from './StudioBottomBar';
 import type { StudioDrive } from './StudioCameraRig';
 import { StudioCanvasHead } from './StudioCanvasHead';
@@ -74,7 +74,7 @@ export function StudioCanvas({
   const lidar = useCanvasLidar(studio, palette, pins);
   const still = useReducedMotion();
   const desktop = useDesktopShell();
-  const footHolder = footHolderOf(studio);
+  const footHolder = footHolderNow(studio);
   const { frame, top, bottom, room } = useChromeRoom(footHolder);
   useKeyboardRoom(frame);
   // A phone held sideways lays its panels and tools out as a desktop does.
@@ -266,6 +266,7 @@ export function StudioCanvas({
           words={words}
           phone={desktop === false}
           holder={footHolder}
+          aboveSun={lidarAboveSun(studioOpenNow(studio))}
           foot={foot}
           turnOf={lidar.turnOf}
         />

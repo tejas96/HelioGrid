@@ -229,6 +229,8 @@ export type RoofStepEvent =
   /** Copy, from a roof's row: `ids` names the copy and the copy of each roof that goes with it. */
   | { readonly kind: 'copy_roof'; readonly roof: number; readonly ids: readonly string[] }
   | { readonly kind: 'cancel' }
+  /** The way back (the phone's back, Esc) with nothing else open: the picked roof is let go. */
+  | { readonly kind: 'let_go' }
   | { readonly kind: 'undo_corner' }
   | {
       readonly kind: 'pick_length';

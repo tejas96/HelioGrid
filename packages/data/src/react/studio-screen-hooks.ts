@@ -31,6 +31,8 @@ export { STUDIO_HELD_FIELDS, useSteadyStudio, useSunlessStudio } from './steady-
 export type { StudioEditing, StudioPicture } from './studio-document-state';
 export type { StudioMoments } from './studio-haptics';
 export { studioHapticOf, studioMomentsOf } from './studio-haptics';
+export type { FootHolder, StudioOnTop } from './studio-on-top';
+export { footHolderOf, lidarAboveSun, studioOpenOf } from './studio-on-top';
 export type { StudioSaveState } from './studio-save-queue';
 export type { StudioMoves, StudioScreen } from './studio-screen-view';
 export type { DesignRead, DesignScreen } from './use-design-screen';

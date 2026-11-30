@@ -212,8 +212,13 @@ export function StudioSunChart({
   );
 }
 
-/** The sun at the foot: its bar, or the chart in the bar's place. */
+/** The sun at the foot: its bar, and the chart above it while open — the bar stays. */
 export function StudioSunFoot(props: Parameters<typeof StudioSunChart>[0]) {
   usePauseWhenHidden(props.studio.sunBar.playing, props.studio.moves.pauseSun);
-  return props.studio.sunBar.chart ? <StudioSunChart {...props} /> : <StudioSunBar {...props} />;
+  return (
+    <>
+      {props.studio.sunBar.chart ? <StudioSunChart {...props} footRef={null} /> : null}
+      <StudioSunBar {...props} />
+    </>
+  );
 }

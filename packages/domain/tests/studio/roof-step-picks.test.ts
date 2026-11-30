@@ -88,6 +88,19 @@ describe('the picked roof: its + dots and handles show, the others keep their co
     expect(handlesRoofOf(cancelled.state, two.document)).toBe(0);
   });
 
+  it('the way back lets the picked roof go, and its picked corner with it', () => {
+    const gone = run(
+      [
+        { kind: 'tap', at: p(4, 3), system: 'metric' },
+        { kind: 'pick_corner', corner: { roof: 0, corner: 1 } },
+        { kind: 'let_go' },
+      ],
+      two.document,
+    );
+    expect(gone.state).toMatchObject({ kind: 'idle', roof: null, picked: null });
+    expect(handlesRoofOf(gone.state, two.document)).toBeNull();
+  });
+
   it('a lone roof always shows them; a drag keeps its roof picked after it ends', () => {
     expect(handlesRoofOf(run([], drawn).state, drawn)).toBe(0);
     const moved = run(

@@ -1,11 +1,12 @@
 'use client';
-import type { History, StudioDocument } from '@heliogrid/domain';
+import type { History, RoofStepState, StudioDocument, StudioView } from '@heliogrid/domain';
 import type { RefObject } from 'react';
 import type { LineUpScreen } from './line-up-view';
 import type { roofPlaceMoves } from './roof-place-moves';
 import { useStableMoves } from './stable-moves';
 import type { useStudioDocument } from './studio-document-state';
 import type { studioFacesMoves } from './studio-faces-moves';
+import { footHolderOf, studioOpenOf } from './studio-on-top';
 import type { StudioMoves, StudioScreen } from './studio-screen-view';
 import { menusBack, studioBack, type undoRedoMoves } from './studio-undo-back';
 import { pickPictureOf } from './studio-views';
@@ -15,16 +16,14 @@ import type { useRoofsPanel } from './use-roofs-panel';
 import type { useSession } from './use-session';
 import type { useStudioSheet } from './use-studio-sheet';
 import type { useStudioStairs } from './use-studio-stairs';
-import { sunBackOf, type useSunBar } from './use-sun-bar';
+import { sunBackOf, usePauseWhenCovered, type useSunBar } from './use-sun-bar';
 
 type RoofStep = ReturnType<typeof useRoofStep>;
 
-/** Esc or the phone's back with the line-up sheet open: `false` with it closed. */
-function lineUpBack(lineUp: LineUpScreen): boolean {
+/** Esc or the phone's back with the line-up sheet open: Match a corner first, then the sheet. */
+function lineUpBack(lineUp: LineUpScreen): void {
   if (lineUp.sheet.match !== null) lineUp.moves.matchCancel();
-  else if (lineUp.sheet.open) lineUp.moves.close();
-  else return false;
-  return true;
+  else lineUp.moves.close();
 }
 
 /** What the studio's moves are made from: the parts' own moves and the state the way back reads. */
@@ -55,14 +54,33 @@ export interface StudioMovesParts {
   readonly viewOpen: boolean;
   readonly setViewOpen: (open: boolean) => void;
   readonly lineUp: LineUpScreen;
+  readonly view: StudioView;
 }
 
-/** The studio's moves, made once (`useStableMoves`): each acts on the newest state when it runs. */
+/** What is open over the studio, from its parts (`studioOnTop`). */
+function openOf(parts: StudioMovesParts, roofStep: RoofStepState) {
+  return studioOpenOf({
+    ...{ view: parts.view, lineUp: parts.lineUp, lidar: parts.lidar.screen },
+    ...{ panel: parts.panel.view.panel, picturesOpen: parts.picturesOpen },
+    ...{ viewOpen: parts.viewOpen, sheetOpen: parts.roofSheet !== null, roofStep },
+    ...{ sunBar: parts.sun.view.sunBar, stairsPlacing: parts.stairs.view.stairsPlacing },
+  });
+}
+
+/**
+ * The studio's moves, made once (`useStableMoves`): each acts on the newest state when it runs. A
+ * part over the sun bar (a roof's sheet, Roofs, LiDAR's Move) pauses its play; it stays paused.
+ */
 export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
+  const { playing } = parts.sun.view.sunBar;
+  usePauseWhenCovered(
+    playing && footHolderOf(openOf(parts, parts.roof.view.roofStep)) !== 'sun',
+    parts.sun.moves.pauseSun,
+  );
   const { roof, sheet, place, panel, stairs, sun, numbers, latest, change, faces, undoRedo } =
     parts;
-  const { lidar, session, documentQuery, queue, see, draw, step, act, roofSheet } = parts;
-  const { setPictureSeen, picturesOpen, setPicturesOpen, viewOpen, setViewOpen } = parts;
+  const { lidar, session, documentQuery, queue, see, draw, step, act } = parts;
+  const { setPictureSeen, setPicturesOpen, setViewOpen } = parts;
   return useStableMoves<StudioMoves>({
     ...roof.moves,
     ...sheet.moves,
@@ -84,20 +102,17 @@ export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
     showPictures: setPicturesOpen,
     showView: setViewOpen,
     back: () =>
-      // The line-up sheet takes Esc first: Match a corner's steps, then the sheet. LiDAR next
-      // (Move, then the scan); placing the stairs stops next.
-      lineUpBack(parts.lineUp) ||
-      lidar.back() ||
-      stairs.moves.stopPlacingStairs() ||
+      // The top thing open closes, in the one order the foot is held in (`studioOnTop`).
       studioBack({
-        panelOpen: panel.view.panel.open !== 'none',
+        ...openOf(parts, step.current),
+        closeLineUp: () => lineUpBack(parts.lineUp),
+        closeLidar: () => void lidar.back(),
         closePanel: panel.moves.closePanel,
-        ...menusBack(picturesOpen, setPicturesOpen, viewOpen, setViewOpen),
-        ...sunBackOf(sun.view.sunBar, sun.moves),
-        sheetOpen: roofSheet !== null,
+        ...menusBack(setPicturesOpen, setViewOpen),
+        ...sunBackOf(sun.moves),
         // A side's sheet and a face's go back to the roof's; the roof's sheet closes.
         closeSheet: sheet.back,
-        step: step.current,
+        stopStairs: () => void stairs.moves.stopPlacingStairs(),
         act,
       }),
   });

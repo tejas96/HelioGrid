@@ -1,9 +1,9 @@
 'use client';
-import type { SteadyStudio } from '@heliogrid/data/react';
+import type { FootHolder, SteadyStudio } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { IconButton, LoadingBars, SegmentedControl, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { memo, type Ref, type RefObject, useRef } from 'react';
-import type { footHolderOf, footRefsOf } from './canvas-foot';
+import type { footRefsOf } from './canvas-foot';
 import { StudioFootNote } from './StudioFootNote';
 import { LidarFootMessage } from './StudioLidarFootMessage';
 import { StudioLidarKey } from './StudioLidarKey';
@@ -157,13 +157,19 @@ export function StudioLidarFoot({
   words,
   phone,
   footRef,
-}: LidarFacts & { readonly phone: boolean; readonly footRef: Ref<HTMLDivElement> | null }) {
+  aboveSun = false,
+}: LidarFacts & {
+  readonly phone: boolean;
+  readonly footRef: Ref<HTMLDivElement> | null;
+  /** The sun bar holds the foot: LiDAR's notes stand above it, never instead of it. */
+  readonly aboveSun?: boolean;
+}) {
   const { lidar } = studio;
   const waiting = useRef<HTMLDivElement>(null);
   if (!lidarShown(studio)) return null;
   if (lidar.scan === 'coming') {
     return (
-      <div ref={footRef} className="hg-lidar-foot">
+      <div ref={footRef} className="hg-lidar-foot" data-above-sun={aboveSun}>
         <Waiting words={words} holder={waiting} />
       </div>
     );
@@ -172,7 +178,7 @@ export function StudioLidarFoot({
   // line, its tone, Try again after the words; no ×, since LiDAR shows nothing until it opens.
   if (lidar.scan === 'failed') {
     return (
-      <div ref={footRef} className="hg-lidar-foot">
+      <div ref={footRef} className="hg-lidar-foot" data-above-sun={aboveSun}>
         <StudioFootNote
           className="hg-lidar-bar"
           tone="error"
@@ -192,7 +198,7 @@ export function StudioLidarFoot({
   }
   if (lidar.scan === 'unreached') {
     return (
-      <div ref={footRef} className="hg-lidar-foot">
+      <div ref={footRef} className="hg-lidar-foot" data-above-sun={aboveSun}>
         <StudioFootNote
           className="hg-lidar-bar"
           tone="warning"
@@ -207,7 +213,7 @@ export function StudioLidarFoot({
   const keyShown = phone && view.move === null && (view.sunlight || view.look === 'heights');
   if (foot === null && !keyShown) return null;
   return (
-    <div ref={footRef} className="hg-lidar-foot">
+    <div ref={footRef} className="hg-lidar-foot" data-above-sun={aboveSun}>
       {keyShown ? <StudioLidarKey studio={studio} words={words} inPanel={false} /> : null}
       <LidarFootMessage studio={studio} words={words} />
     </div>
@@ -240,11 +246,14 @@ export const StudioLidarParts = memo(function StudioLidarParts({
   words,
   phone,
   holder,
+  aboveSun,
   foot,
   turnOf,
 }: LidarFacts & {
   readonly phone: boolean;
-  readonly holder: ReturnType<typeof footHolderOf>;
+  readonly holder: FootHolder;
+  /** The sun bar holds the foot while LiDAR is on: its notes stand above the bar. */
+  readonly aboveSun: boolean;
   readonly foot: ReturnType<typeof footRefsOf>;
   readonly turnOf: () => number;
 }) {
@@ -262,6 +271,8 @@ export const StudioLidarParts = memo(function StudioLidarParts({
       ) : null}
       {holder === 'lidar' ? (
         <StudioLidarFoot studio={studio} words={words} phone={phone} footRef={foot.lidar} />
+      ) : aboveSun ? (
+        <StudioLidarFoot studio={studio} words={words} phone={phone} footRef={null} aboveSun />
       ) : null}
       {lidarShown(studio) ? null : <LidarWhy studio={studio} words={words} />}
     </>
