@@ -22,11 +22,19 @@ const ARROW_KEYS: Readonly<Record<string, readonly [number, number]>> = {
   ArrowDown: [0, -1],
 };
 
-/** A key while the sheet is open: `true` when the sheet took it. */
+/** A menu or a list of choices: its arrows are its own, never the photo's. */
+const MENU_KEYS = '[role="menu"], [role="listbox"], [role="radiogroup"]';
+
+/**
+ * A key while the sheet is open: `true` when the sheet took it. Its arrows act anywhere on the page
+ * (owner ruling) but in a menu, and never during Match a corner, whose taps are the step's.
+ */
 function sheetKey(event: KeyboardEvent, lineUp: StudioScreen['lineUp'], turnOf: () => number) {
   const target = event.target;
   const typing = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
   if (typing || event.metaKey || event.ctrlKey || event.altKey) return false;
+  if (lineUp.sheet.match !== null) return false;
+  if (target instanceof Element && target.closest(MENU_KEYS) !== null) return false;
   const arrow = ARROW_KEYS[event.key];
   if (arrow !== undefined) {
     lineUp.moves.key(groundWayOf(arrow[0], arrow[1], turnOf()), event.shiftKey ? SHIFT_STEPS : 1);
@@ -135,6 +143,8 @@ export function useLineUpPress(
     if (!live) return false;
     // The first finger given again to the camera is the camera's alone.
     if (!event.nativeEvent.isTrusted || pinched.current) return true;
+    // Only the main button drags the photo: right and middle clicks move and keep nothing.
+    if (event.pointerType === 'mouse' && event.button !== 0) return true;
     const { clientX: x, clientY: y } = event;
     press.current = { x, y, nowX: x, nowY: y, moved: false };
     const from = lineUp.sheet.match === null ? at(x, y) : null;

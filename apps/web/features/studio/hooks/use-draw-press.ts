@@ -176,6 +176,11 @@ export function useDrawPress(
     // The first finger given again to the camera is the camera's alone.
     if (!event.nativeEvent.isTrusted) return;
     if (pinched.current) return;
+    // Only the main button taps: right and middle clicks place no corner and open no sheet.
+    if (event.pointerType === 'mouse' && event.button !== 0) {
+      press.current = null;
+      return;
+    }
     press.current = { x: event.clientX, y: event.clientY, moved: false };
     if (!drawing || event.pointerType === 'mouse') return;
     // A finger aims from the moment it lands: a slide started at once still places on lift.

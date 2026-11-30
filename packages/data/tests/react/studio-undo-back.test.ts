@@ -48,6 +48,8 @@ function run(open: Partial<StudioBackFacts>) {
     closeSheet: () => done.push('sheet'),
     stairsPlacing: false,
     stopStairs: () => done.push('stairs'),
+    ownPicture: 'none',
+    closeOwnPicture: () => done.push('your picture'),
     step: IDLE,
     act: (event: RoofStepEvent) => done.push(event.kind),
     ...open,
@@ -86,6 +88,24 @@ describe('the system back closes the top thing open first, in the one order (T-M
       ['view'],
     ],
     ['the View panel, over the sun bar', { viewOpen: true, sun: 'bar' }, true, ['view']],
+    [
+      'a Your picture card, over a sheet',
+      { ownPicture: 'card', sheetOpen: true },
+      true,
+      ['your picture'],
+    ],
+    [
+      'a file read, over a picked roof',
+      { ownPicture: 'reading', step: ROOF },
+      true,
+      ['your picture'],
+    ],
+    [
+      'the View panel, over a Your picture card',
+      { viewOpen: true, ownPicture: 'card' },
+      true,
+      ['view'],
+    ],
     [
       'a roof’s sheet, over the sun bar it covers',
       { sun: 'bar', sheetOpen: true },

@@ -31,6 +31,8 @@ export interface StudioBackFacts extends StudioOpenFacts {
   closeSun(): void;
   closeSheet(): void;
   stopStairs(): void;
+  /** A Your picture card closes, or a file read stops. */
+  closeOwnPicture(): void;
   act(event: RoofStepEvent): void;
 }
 
@@ -51,6 +53,7 @@ export function studioBack(facts: StudioBackFacts): boolean {
     roofs: facts.closePanel,
     pictures: facts.closePictures,
     view: facts.closeView,
+    own: facts.closeOwnPicture,
     // A height the sheet refuses keeps it open, as Done does.
     sheet: facts.closeSheet,
     // The chart stands above the bar: it closes, and the bar next.

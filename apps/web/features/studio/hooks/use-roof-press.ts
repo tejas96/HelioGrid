@@ -74,8 +74,13 @@ export function useRoofPress(
       if (held.dragging) acts.onDragEnd?.();
       else acts.onTap?.();
     },
-    // The click that ends a pointer press is done already; a key's click is the button's own.
+    // The click that ends a pointer press is done already; a key's or a screen reader's click
+    // (no pointer: `detail` 0) is the button's own, even after a touch drag left no click behind.
     onClickCapture: (event: MouseEvent<HTMLElement>) => {
+      if (event.detail === 0) {
+        handled.current = false;
+        return;
+      }
       if (!handled.current) return;
       handled.current = false;
       event.stopPropagation();

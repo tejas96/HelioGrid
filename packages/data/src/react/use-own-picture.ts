@@ -49,11 +49,20 @@ const PARTS_AT_ONCE = 4;
 
 const pause = (ms: number, signal: AbortSignal) =>
   new Promise<void>((done, failed) => {
-    const timer = setTimeout(done, ms);
-    signal.addEventListener('abort', () => {
+    // Stopped already: it ends at once.
+    if (signal.aborted) {
+      failed(signal.reason);
+      return;
+    }
+    const stop = () => {
       clearTimeout(timer);
       failed(signal.reason);
-    });
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', stop);
+      done();
+    }, ms);
+    signal.addEventListener('abort', stop, { once: true });
   });
 
 export interface OwnPictureFlow {

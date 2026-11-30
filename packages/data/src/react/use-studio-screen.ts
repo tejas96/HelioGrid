@@ -212,7 +212,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const moves = useStudioScreenMoves({
     ...{ roof, sheet, place, panel, stairs, sun, numbers, latest, change, faces, undoRedo, lidar },
     ...{ session, documentQuery, queue, see, draw, step, act, roofSheet },
-    ...{ setPictureSeen, picturesOpen, setPicturesOpen, viewOpen, setViewOpen, lineUp, view },
+    ...{ setPictureSeen, picturesOpen, setPicturesOpen, viewOpen, setViewOpen, lineUp, view, own },
   });
   const ownMoves = useStableMoves(own.moves);
   const { job } = roof.view;

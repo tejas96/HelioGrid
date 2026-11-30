@@ -2,6 +2,7 @@
 import type { History, RoofStepState, StudioDocument, StudioView } from '@heliogrid/domain';
 import type { RefObject } from 'react';
 import type { LineUpScreen } from './line-up-view';
+import type { OwnPictureMoves, OwnPictureView } from './own-picture-screen-view';
 import type { roofPlaceMoves } from './roof-place-moves';
 import { useStableMoves } from './stable-moves';
 import type { useStudioDocument } from './studio-document-state';
@@ -24,6 +25,15 @@ type RoofStep = ReturnType<typeof useRoofStep>;
 function lineUpBack(lineUp: LineUpScreen): void {
   if (lineUp.sheet.match !== null) lineUp.moves.matchCancel();
   else lineUp.moves.close();
+}
+
+/** Back with Your picture on top: a file read stops; else the open card closes. */
+function ownPictureBack(own: StudioMovesParts['own']): void {
+  const { view, moves } = own;
+  if (view.job.kind === 'reading') moves.stopReading();
+  else if (view.north !== null) moves.closeNorth();
+  else if (view.unitCard !== null) moves.closeUnit();
+  else moves.pickPlan(false);
 }
 
 /** What the studio's moves are made from: the parts' own moves and the state the way back reads. */
@@ -55,6 +65,7 @@ export interface StudioMovesParts {
   readonly setViewOpen: (open: boolean) => void;
   readonly lineUp: LineUpScreen;
   readonly view: StudioView;
+  readonly own: { readonly view: OwnPictureView; readonly moves: OwnPictureMoves };
 }
 
 /** What is open over the studio, from its parts (`studioOnTop`). */
@@ -64,6 +75,7 @@ function openOf(parts: StudioMovesParts, roofStep: RoofStepState) {
     ...{ panel: parts.panel.view.panel, picturesOpen: parts.picturesOpen },
     ...{ viewOpen: parts.viewOpen, sheetOpen: parts.roofSheet !== null, roofStep },
     ...{ sunBar: parts.sun.view.sunBar, stairsPlacing: parts.stairs.view.stairsPlacing },
+    own: parts.own.view,
   });
 }
 
@@ -113,6 +125,7 @@ export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
         // A side's sheet and a face's go back to the roof's; the roof's sheet closes.
         closeSheet: sheet.back,
         stopStairs: () => void stairs.moves.stopPlacingStairs(),
+        closeOwnPicture: () => ownPictureBack(parts.own),
         act,
       }),
   });

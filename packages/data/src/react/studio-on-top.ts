@@ -1,13 +1,15 @@
 import type { RoofStepState, StudioView } from '@heliogrid/domain';
 import type { LidarScreen } from './lidar-view';
 import type { LineUpScreen } from './line-up-view';
+import type { OwnPictureView } from './own-picture-screen-view';
 import type { RoofsPanelView } from './roofs-panel-view';
 import type { SunBarState } from './use-sun-bar';
 
 /**
  * What can be open over the studio, top first: the one order the way back (the phone's back, Esc)
  * closes in and the foot is held in (`T-M05-002`). Match a corner, then the line-up sheet; LiDAR's
- * Move; the material picker, Roofs; the pictures and the View panel; a roof's sheet; the sun chart,
+ * Move; the material picker, Roofs; the pictures and the View panel; a Your picture card or a
+ * file being read; a roof's sheet; the sun chart,
  * then the sun bar; LiDAR; placing the stairs; the job in hand; a picked corner; a picked roof.
  */
 export const STUDIO_ON_TOP = [
@@ -18,6 +20,7 @@ export const STUDIO_ON_TOP = [
   'roofs',
   'pictures',
   'view',
+  'own',
   'sheet',
   'chart',
   'sun',
@@ -43,6 +46,8 @@ export interface StudioOpenFacts {
   /** The sun bar, and its chart above it. */
   readonly sun: 'closed' | 'bar' | 'chart';
   readonly stairsPlacing: boolean;
+  /** A Your picture card (North, the plan's, its unit), or a file being read. */
+  readonly ownPicture: 'none' | 'card' | 'reading';
   readonly step: RoofStepState;
 }
 
@@ -57,6 +62,7 @@ export interface StudioOpenParts {
   readonly sheetOpen: boolean;
   readonly sunBar: SunBarState;
   readonly stairsPlacing: boolean;
+  readonly own: Pick<OwnPictureView, 'cardOpen' | 'job'>;
   readonly roofStep: RoofStepState;
 }
 
@@ -78,6 +84,7 @@ export function studioOpenOf(parts: StudioOpenParts): StudioOpenFacts {
     sheetOpen: parts.sheetOpen,
     sun: parts.sunBar.view === null ? 'closed' : parts.sunBar.chart ? 'chart' : 'bar',
     stairsPlacing: parts.stairsPlacing,
+    ownPicture: parts.own.job.kind === 'reading' ? 'reading' : parts.own.cardOpen ? 'card' : 'none',
     step: parts.roofStep,
   };
 }
@@ -93,6 +100,7 @@ export function studioOnTop(facts: StudioOpenFacts): readonly StudioOnTop[] {
     roofs: facts.panel === 'roofs',
     pictures: facts.picturesOpen,
     view: facts.viewOpen,
+    own: facts.ownPicture !== 'none',
     sheet: facts.sheetOpen,
     chart: facts.sun === 'chart',
     sun: facts.sun !== 'closed',
