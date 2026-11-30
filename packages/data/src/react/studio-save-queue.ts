@@ -41,6 +41,7 @@ export class StudioSaveQueue {
   /** This opening of the studio: the api names it when a save that came first was its own. */
   private readonly opening = aKey();
   private settledWaiters: (() => void)[] = [];
+  private triedWaiters: (() => void)[] = [];
 
   constructor(private readonly wiring: QueueWiring) {}
 
@@ -63,8 +64,21 @@ export class StudioSaveQueue {
     return new Promise((resolve) => this.settledWaiters.push(resolve));
   }
 
+  /**
+   * On closing: one more try to send what waits. Resolves once nothing waits, or once that try did
+   * not land (no connection, or the api did not save): nothing will try again after it.
+   */
+  lastTry(): Promise<void> {
+    if (!this.unsaved) return Promise.resolve();
+    const tried = new Promise<void>((resolve) => this.triedWaiters.push(resolve));
+    void this.flush();
+    return tried;
+  }
+
   private changed(state: StudioSaveState): void {
     this.wiring.changed(state);
+    const stuck = state.kind === 'offline' || state.kind === 'failed';
+    if (!this.unsaved || stuck) for (const resolve of this.triedWaiters.splice(0)) resolve();
     if (!this.unsaved) for (const resolve of this.settledWaiters.splice(0)) resolve();
   }
 

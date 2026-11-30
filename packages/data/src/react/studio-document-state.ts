@@ -81,6 +81,8 @@ export type StudioEditing =
 
 /** A change that could not go is tried again this often while it waits. */
 const RETRY_MS = 5_000;
+/** A first ask for the turn to edit that had no answer is asked again after this. */
+const FIRST_TURN_AGAIN_MS = 2_000;
 const MS_PER_SECOND = 1_000;
 
 export type Turn =
@@ -199,9 +201,16 @@ export function useEditTurn(
     if (!canEdit) return;
     let live = true;
     let held: Turn['kind'] = 'unknown';
+    let again: ReturnType<typeof setTimeout> | undefined;
     const take = async () => {
       const next = await turnTaken(() => repositories.studio.takeEditTurn(designId));
-      if (!live || next === null) return;
+      if (!live) return;
+      // No answer to the first ask: asked again soon, not at the next renewal, so the studio does
+      // not stay opening.
+      if (next === null) {
+        if (held === 'unknown') again = setTimeout(() => void take(), FIRST_TURN_AGAIN_MS);
+        return;
+      }
       if (held === 'theirs' && next.kind === 'mine') void readAgain();
       held = next.kind;
       setTurn(next);
@@ -211,9 +220,11 @@ export function useEditTurn(
     return () => {
       live = false;
       clearInterval(renew);
-      // A save still out or waiting keeps the turn: it is handed back once the queue settles.
+      clearTimeout(again);
+      // A save still out or waiting keeps the turn: it is handed back once its last try lands, or
+      // does not — nothing tries again once the studio is closed.
       void queue
-        .settled()
+        .lastTry()
         .then(() => repositories.studio.giveEditTurn(designId))
         .catch(() => undefined);
     };

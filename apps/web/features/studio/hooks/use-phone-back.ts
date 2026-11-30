@@ -1,6 +1,11 @@
 'use client';
 import { useEffect, useInsertionEffect, useRef } from 'react';
-import { backFromPhone, inPhoneWebView } from '../../../lib/web-view-host';
+import {
+  backFromPhone,
+  inPhoneWebView,
+  leaveAskFromPhone,
+  unsentToPhone,
+} from '../../../lib/web-view-host';
 
 /**
  * Inside the phone app's web view, the system back comes to this page (a platform adapter): it runs
@@ -15,5 +20,24 @@ export function usePhoneBack(onBack: () => void): void {
   useEffect(() => {
     if (!inPhoneWebView()) return;
     return backFromPhone(() => backNow.current());
+  }, []);
+}
+
+/**
+ * Inside the phone app's web view, the phone hears whether the studio holds unsent work, and holds
+ * its swipe-back while it does: a swipe then comes here as `onLeaveAsk`, the page's own leave ask.
+ */
+export function usePhoneUnsent(unsent: boolean, onLeaveAsk: () => void): void {
+  const ask = () => onLeaveAsk();
+  const askNow = useRef(ask);
+  useInsertionEffect(() => {
+    askNow.current = ask;
+  });
+  useEffect(() => {
+    if (inPhoneWebView()) unsentToPhone(unsent);
+  }, [unsent]);
+  useEffect(() => {
+    if (!inPhoneWebView()) return;
+    return leaveAskFromPhone(() => askNow.current());
   }, []);
 }

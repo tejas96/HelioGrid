@@ -266,7 +266,8 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     lidar: lidar.screen,
     editing,
     saving,
-    unsent: saving.kind === 'offline' || saving.kind === 'failed',
+    // A save in flight is unsent too: leaving now would lose it.
+    unsent: saving.kind === 'offline' || saving.kind === 'failed' || saving.kind === 'saving',
     units,
     rail,
     view,

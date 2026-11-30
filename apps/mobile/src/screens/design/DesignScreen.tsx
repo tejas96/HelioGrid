@@ -4,6 +4,7 @@ import { tabRoute } from '../shell/doors';
 import { useOpenTab } from '../shell/use-open-tab';
 import { DesignHolding } from './components/DesignHolding';
 import { StudioPage } from './components/StudioPage';
+import { useStudioLeave } from './hooks/use-studio-leave';
 
 /** A design opens at `heliogrid://designs/<id>` — from its lead's Designs section and from Site details. */
 type Props = StaticScreenProps<{
@@ -28,10 +29,20 @@ export function DesignScreen({ route }: Props) {
     else if (detail !== null) navigation.navigate('LeadDetail', { leadId: detail.subject.leadId });
     else openTab(tabRoute.leads);
   };
+  const studioLeave = useStudioLeave(back);
   if (detail !== null && detail.site.pin !== null) {
     // Site details open over the studio; their save, Cancel and the system back come back to it.
     const toSite = () => navigation.navigate('SiteDetails', { designId });
-    return <StudioPage designId={designId} savedAt={siteSavedAt} onLeave={back} onSite={toSite} />;
+    return (
+      <StudioPage
+        designId={designId}
+        savedAt={siteSavedAt}
+        onLeave={studioLeave.leave}
+        onSite={toSite}
+        onUnsent={studioLeave.onUnsent}
+        leaveAsks={studioLeave.leaveAsks}
+      />
+    );
   }
   return <DesignHolding designId={designId} read={read} onBack={back} />;
 }

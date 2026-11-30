@@ -18,7 +18,7 @@ import { inPhoneWebView, leaveToPhone, siteToPhone } from '../../lib/web-view-ho
 import { StudioCanvas } from './components/StudioCanvas';
 import { StudioMoving } from './components/StudioMoving';
 import { SITE_DETAILS_WIDE_FROM } from './constants';
-import { usePhoneBack } from './hooks/use-phone-back';
+import { usePhoneBack, usePhoneUnsent } from './hooks/use-phone-back';
 import { usePhoneInsets } from './hooks/use-phone-insets';
 import { StudioPageHead } from './StudioPageHead';
 import { type StudioMoves, useStudioMoves } from './use-studio-moves';
@@ -103,6 +103,10 @@ function DesignStudio({
     if (leave.asking) leave.stay();
     else if (!studio.moves.back()) back(read.kind === 'ready' ? read.value.subject.leadId : null);
   });
+  // The iPhone's swipe-back while a change is not saved: the same ask as the way back.
+  usePhoneUnsent(studio.unsent, () =>
+    back(read.kind === 'ready' ? read.value.subject.leadId : null),
+  );
   // The way back and to Site details, made once: the canvas's parts keep them across renders.
   const ways = useStableMoves({
     toLead: () => back(read.kind === 'ready' ? read.value.subject.leadId : null),

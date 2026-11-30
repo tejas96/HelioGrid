@@ -15,12 +15,16 @@ export function StudioPage({
   savedAt,
   onLeave,
   onSite,
+  onUnsent,
+  leaveAsks,
 }: {
   designId: string;
   /** When Site details last saved a change: the studio opens again on the saved site. */
   savedAt: number | undefined;
   onLeave: () => void;
   onSite: () => void;
+  onUnsent: (unsent: boolean) => void;
+  leaveAsks: number;
 }) {
   const insets = useSafeAreaInsets();
   const buttons = buttonBarHeight(insets.bottom);
@@ -38,6 +42,8 @@ export function StudioPage({
         onLeave={onLeave}
         onSite={onSite}
         onUnderBars={setUnderBars}
+        onUnsent={onUnsent}
+        leaveAsks={leaveAsks}
       />
     </View>
   );

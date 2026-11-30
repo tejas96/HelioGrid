@@ -3,6 +3,7 @@ import {
   WEB_VIEW_BRIDGE_VERSION,
   type WebViewBack,
   type WebViewInsets,
+  type WebViewLeaveAsk,
   type WebViewLend,
   webViewAskSchema,
 } from '@heliogrid/contracts';
@@ -44,6 +45,8 @@ export function StudioWebView({
   onLeave,
   onSite,
   onUnderBars,
+  onUnsent,
+  leaveAsks,
 }: {
   designId: string;
   /** When Site details last saved a change; a new one opens the page again. */
@@ -56,6 +59,10 @@ export function StudioWebView({
    * may it run under them. A page that failed to load does not: its state stays inside them.
    */
   onUnderBars: (under: boolean) => void;
+  /** Whether the page holds work not saved yet (`unsent`); a load starts it over, unsent none. */
+  onUnsent: (unsent: boolean) => void;
+  /** Each new count: a swipe-back was held for unsent work — the page asks whether to leave. */
+  leaveAsks: number;
 }) {
   const view = useRef<StudioView>(null);
   const lendToken = useLendToken();
@@ -98,6 +105,14 @@ export function StudioWebView({
     } else onLeave();
     return true;
   });
+  // A swipe-back held for unsent work: the page asks, and says `leave` only on the person's choice.
+  const askedFor = useRef(leaveAsks);
+  useEffect(() => {
+    if (askedFor.current === leaveAsks) return;
+    askedFor.current = leaveAsks;
+    const ask: WebViewLeaveAsk = { v: WEB_VIEW_BRIDGE_VERSION, kind: 'leave-ask' };
+    view.current?.postMessage(JSON.stringify(ask));
+  }, [leaveAsks]);
   // Back from a save in Site details: the page opens again on the site as it now stands. A way
   // back with nothing saved leaves the page as it was, its picture with it.
   const loadedFor = useRef(savedAt);
@@ -153,6 +168,10 @@ export function StudioWebView({
           onUnderBars(true);
           return;
         }
+        if (asked.kind === 'unsent') {
+          onUnsent(asked.unsent);
+          return;
+        }
         if (asked.kind === 'back-here' || asked.kind === 'back-gone') {
           takesBack.current = asked.kind === 'back-here';
           return;
@@ -164,6 +183,7 @@ export function StudioWebView({
       }}
       onLoadStart={() => {
         takesBack.current = false;
+        onUnsent(false);
         // The new page asks for the bars again; the studio stays under them meanwhile, so a reload
         // (back from a saved Site details) never jumps.
         wantsInsets.current = false;
