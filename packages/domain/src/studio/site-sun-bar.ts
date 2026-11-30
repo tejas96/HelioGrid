@@ -1,4 +1,5 @@
 import type { Coordinate } from '../format/areas';
+import { localDate } from '../format/zone';
 import {
   type CalendarDay,
   type SunDay,
@@ -94,15 +95,8 @@ export function siteTimeZoneOf(timeZone: string | null, longitude: number): stri
 
 /** The day the site's clock reads at an instant. */
 export function siteDayOf(timeZone: string, atMs: number): CalendarDay {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric',
-  }).formatToParts(atMs);
-  const part = (type: Intl.DateTimeFormatPartTypes) =>
-    Number(parts.find((one) => one.type === type)?.value ?? 0);
-  return { year: part('year'), month: part('month'), day: part('day') };
+  const [year = 0, month = 1, day = 1] = localDate(atMs, timeZone).split('-').map(Number);
+  return { year, month, day };
 }
 
 /** The compass point a bearing is nearest. */

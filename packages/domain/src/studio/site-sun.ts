@@ -1,10 +1,11 @@
 import type { Coordinate } from '../format/areas';
+import { localOffsetMinutes } from '../format/zone';
 import { type SunPosition, sunAt } from './sun';
 
 /**
  * The sun bar's days and hours (`T-M05-002`, part g): Winter, Summer, Equinox and Today for the
  * site's half of the globe, the day from sunrise to sunset on the site's own clock — its IANA time
- * zone read through `Intl`, so summer time is right — and the sun's path across it.
+ * zone read through the format slice's clock (`format/zone.ts`), so summer time is right — and the sun's path across it.
  */
 
 /**
@@ -64,27 +65,7 @@ const BISECTIONS = 10;
 
 /** The site clock's offset from UTC at an instant, in minutes (summer time included). */
 export function zoneOffsetMinutes(timeZone: string, atMs: number): number {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    hourCycle: 'h23',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  }).formatToParts(atMs);
-  const part = (type: Intl.DateTimeFormatPartTypes) =>
-    Number(parts.find((one) => one.type === type)?.value ?? 0);
-  const asUtc = Date.UTC(
-    part('year'),
-    part('month') - 1,
-    part('day'),
-    part('hour'),
-    part('minute'),
-    part('second'),
-  );
-  return Math.round((asUtc - Math.floor(atMs / 1000) * 1000) / MS_PER_MINUTE);
+  return localOffsetMinutes(atMs, timeZone);
 }
 
 /** The instant the site's clock reads midnight at the start of a day. */
