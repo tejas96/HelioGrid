@@ -150,6 +150,20 @@ describe('Line up from the Picture menu', () => {
   });
 });
 
+describe('the straight-down picture picked again', () => {
+  it.each([
+    ['its note put away is said again', [{ kind: 'shut_note' }], false],
+    ['the sheet open keeps it away', [{ kind: 'open', match: false }], true],
+    ['Line up waiting to open keeps it away', [{ kind: 'shut_note' }, { kind: 'line_up' }], true],
+  ] as const)('%s', (_, before, shut) => {
+    expect(lineUpSheetAfter(played(...before), { kind: 'picked' }).noteShut).toBe(shut);
+  });
+
+  it('a note already said is the same sheet', () => {
+    expect(lineUpSheetAfter(LINE_UP_SHEET_START, { kind: 'picked' })).toBe(LINE_UP_SHEET_START);
+  });
+});
+
 describe('the tag beside the picture chip', () => {
   it.each([
     ['pending', true],

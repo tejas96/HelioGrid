@@ -96,6 +96,12 @@ export function useLineUpSheet(input: {
     // The straight-down picture went before it showed: nothing opens later by itself.
     else if (sheet.opening && !site.straightDown) act({ kind: 'line_up_cancel' });
   }, [sheet.opening, canAdjust, view, site.straightDown]);
+  // Each pick of the straight-down picture says its note again, with Adjust (owner, the foot bar).
+  const shownBefore = useRef(site.straightDown);
+  useEffect(() => {
+    if (site.straightDown && !shownBefore.current) act({ kind: 'picked' });
+    shownBefore.current = site.straightDown;
+  }, [site.straightDown]);
   // The sheet closes when the person can no longer edit, or the photo leaves: what moved stays.
   useEffect(() => {
     if (!canAdjust || view !== 'top') act({ kind: 'close' });

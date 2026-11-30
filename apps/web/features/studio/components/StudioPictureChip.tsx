@@ -3,7 +3,7 @@ import type { TranslatedText } from '@heliogrid/contracts';
 import type { StudioPicture } from '@heliogrid/data/react';
 import type { PictureChoice } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, Pressable, ShellGlyph } from '@heliogrid/ui';
+import { Pressable, ShellGlyph } from '@heliogrid/ui';
 import { type ReactNode, useCallback, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useRadioPanel } from '../hooks/use-radio-panel';
@@ -279,6 +279,17 @@ export function StudioPictureChip({
                   key={option.choice}
                   option={option}
                   checked={checked(option.choice)}
+                  lineUp={
+                    option.choice === 'straight_down' && checked(option.choice) && onLineUp != null
+                      ? {
+                          label: words.lineUpFromMenu,
+                          onPress: () => {
+                            setOpen(false);
+                            onLineUp();
+                          },
+                        }
+                      : null
+                  }
                   onPress={() => {
                     setOpen(false);
                     // One pick, one change: each roof moves to its place on the picture picked.
@@ -290,22 +301,6 @@ export function StudioPictureChip({
                 />
               ))}
             </div>
-            {onLineUp == null ? null : (
-              // Its own row under the pictures, never inside their radio list: a button there is
-              // read as a picture to pick (RFC "Finish the line-up").
-              <div className="hg-studio-picker-act">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setOpen(false);
-                    onLineUp();
-                  }}
-                >
-                  {words.lineUpFromMenu}
-                </Button>
-              </div>
-            )}
             {planRow}
             <p className="hg-studio-picker-guide">{words.pictureGuide}</p>
             {creditLine.length === 0 ? null : (

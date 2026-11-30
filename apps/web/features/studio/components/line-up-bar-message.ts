@@ -32,9 +32,9 @@ const matchId = (match: object) => {
 };
 
 /**
- * The foot's line-up notes (board v7, frames 1, 3, 6, 7, 11, 12): said once on the straight-down
- * picture — lined up with Adjust, not lined up with Match a corner, a roof first, or who edits —
- * and Match a corner's two steps, whose × gives the sheet back with nothing moved.
+ * The foot's line-up notes (board v7, frames 1, 3, 6, 7, 11, 12): said on each pick of the
+ * straight-down picture — lined up with Adjust, not lined up with Match a corner, a roof first,
+ * or who edits — and Match a corner's two steps, whose × gives the sheet back with nothing moved.
  */
 export function lineUpNote(
   studio: SteadyStudio,

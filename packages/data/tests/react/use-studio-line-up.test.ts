@@ -169,6 +169,25 @@ describe('the straight-down picture, lined up in 2D', () => {
   });
 });
 
+describe('the foot’s note on each pick of the straight-down picture', () => {
+  it('× puts it away; the straight-down picture picked again says it again', async () => {
+    const view = await onStraightDown();
+    expect(view.result.current.lineUp.note).toBe('lined_up');
+    act(() => view.result.current.lineUp.moves.shutNote());
+    expect(view.result.current.lineUp.note).toBeNull();
+    act(() => view.result.current.moves.pickPicture('sky'));
+    act(() => view.result.current.site.showStraightDown(true));
+    await waitFor(() => expect(view.result.current.lineUp.note).toBe('lined_up'));
+  });
+
+  it('after Done it stays away until the next pick', async () => {
+    const view = await onStraightDown();
+    act(() => view.result.current.lineUp.moves.open(false));
+    act(() => view.result.current.lineUp.moves.close());
+    expect(view.result.current.lineUp.note).toBeNull();
+  });
+});
+
 describe('Line up from the Picture menu', () => {
   it('Done closes the sheet and stays on the straight-down picture; nothing asks', async () => {
     const view = await onStraightDown();
