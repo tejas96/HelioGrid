@@ -1,10 +1,5 @@
 'use client';
-import {
-  deletesPickedRoof,
-  type KeyField,
-  type StudioScreen,
-  typesText,
-} from '@heliogrid/data/react';
+import { deletesPickedRoof, type StudioScreen, typesText } from '@heliogrid/data/react';
 import type { GroundPoint } from '@heliogrid/domain';
 import {
   type PointerEvent,
@@ -16,6 +11,7 @@ import {
 } from 'react';
 import type { StudioDrive } from '../components/StudioCameraRig';
 import { pointerScaleAt } from '../snap-reach';
+import { keyFieldOf } from './key-field';
 
 /** A press that moves less than this, in CSS pixels, is a tap; more moves the map. */
 const TAP_PX = 6;
@@ -58,13 +54,6 @@ function roofKey(event: KeyboardEvent, studio: StudioScreen): void {
     event.preventDefault();
     studio.moves.deleteRoof();
   }
-}
-
-/** The focused control as the studio's keys read it (`typesText`). */
-function keyFieldOf(target: EventTarget | null): KeyField | null {
-  if (!(target instanceof HTMLElement)) return null;
-  const type = target instanceof HTMLInputElement ? target.type : null;
-  return { tag: target.tagName, type, editable: target.isContentEditable };
 }
 
 /** A key pressed over the studio: Backspace and Enter while drawing, Undo and Redo, and Esc. */

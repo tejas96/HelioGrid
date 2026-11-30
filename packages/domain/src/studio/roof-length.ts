@@ -59,12 +59,15 @@ export function lengthIsFirst(document: StudioDocument, on: PictureChoice = 'sky
   );
 }
 
-/** Whether a length set on this roof now would size its picture: a picture roof, and the first. */
+/**
+ * Whether a length set on this roof now would size its picture: a picture roof, the first, and on
+ * the picture it was traced on, showing. The straight-down picture is in true metres; on any other
+ * picture the roof stands where that picture has it, so a length there sizes nothing.
+ */
 export function lengthSizesPicture(document: StudioDocument, roofIndex: number): boolean {
   const roof = document.roofs[roofIndex];
-  // The straight-down picture is in true metres: a length set on it stretches nothing.
-  if (placesShownOf(document) === 'straight_down') return false;
-  return roof !== undefined && onPicture(roof) && lengthIsFirst(document, roof.tracedOn);
+  if (roof === undefined || placesShownOf(document) !== roof.tracedOn) return false;
+  return onPicture(roof) && lengthIsFirst(document, roof.tracedOn);
 }
 
 /** Whether a typed length is far enough off the traced one to ask once before it is used. */
@@ -145,6 +148,44 @@ function pictureSized(
   };
 }
 
+const toCm = (metres: number) => Math.round(metres * 100) / 100;
+/** A moved end's choices: the centimetre it rounds to first, then the eight round it. */
+const NUDGES_M = [0, -0.01, 0.01];
+
+/**
+ * The roof's corners kept to the centimetre, as the wire keeps them (E032), so a length set reads
+ * as set after a save and a load: each moved end of the set edge takes, of the centimetres round
+ * it, the one that keeps the edge closest to its length.
+ */
+function edgeToCentimetre(
+  before: readonly GroundPoint[],
+  corners: readonly GroundPoint[],
+  edge: number,
+  metres: number,
+): GroundPoint[] {
+  const rounded = corners.map((c) => ({ east: toCm(c.east), north: toCm(c.north) }));
+  const moved = [edge, (edge + 1) % corners.length].filter(
+    (i) => before[i]?.east !== corners[i]?.east || before[i]?.north !== corners[i]?.north,
+  );
+  let options: GroundPoint[][] = [rounded];
+  for (const i of moved) {
+    const at = rounded[i] as GroundPoint;
+    options = options.flatMap((option) =>
+      NUDGES_M.flatMap((east) =>
+        NUDGES_M.map((north) =>
+          option.map((c, k) =>
+            k === i ? { east: toCm(at.east + east), north: toCm(at.north + north) } : c,
+          ),
+        ),
+      ),
+    );
+  }
+  const off = (option: readonly GroundPoint[]) =>
+    Math.abs(between(option[edge] as GroundPoint, cornerAfter(option, edge)) - metres);
+  // The first of the closest: no nudge where none is needed.
+  return options.reduce((best, option) => (off(option) < off(best) - 1e-9 ? option : best));
+}
+
 /**
  * The first true length: every corner of every roof, and the picture, stretched `k` times about
  * the pin; refused when the picture would stretch past five times or shrink past a fifth.
@@ -153,16 +194,19 @@ function firstLengthSet(
   document: StudioDocument,
   roofIndex: number,
   edges: readonly RoofEdgeTrust[],
-  k: number,
+  set: { readonly edge: number; readonly metres: number; readonly k: number },
 ): EditResult {
+  const { k } = set;
   const on = roofAt(document, roofIndex).tracedOn;
   const sized = pictureSized(document, on, k);
   if (sized === null) return { kind: 'refused', refusal: 'scale_out_of_range' };
   // Only the roofs traced on that picture stretch with it: a typed or grid roof is in true metres.
-  const roofs = document.roofs.map((r, i) => ({
-    ...(r.tracedOn === on ? roofPlaced(r, (corner) => scaledAboutPin(corner, k)) : r),
-    edges: i === roofIndex ? edges : r.edges,
-  }));
+  const roofs = document.roofs.map((r, i) => {
+    const placed = r.tracedOn === on ? roofPlaced(r, (corner) => scaledAboutPin(corner, k)) : r;
+    if (i !== roofIndex) return placed;
+    const corners = edgeToCentimetre(r.corners, placed.corners, set.edge, set.metres);
+    return { ...placed, corners, edges };
+  });
   // A roof stretched about the pin moves on the picture sized alone: on every other opened
   // picture its first corner keeps its place.
   const steps = new Map(
@@ -213,7 +257,7 @@ export function lengthSet(
   const edges = roof.edges.map((t, i) => (i === edge ? trust : t));
   const traced = edgeLengths(roof.corners)[edge] ?? 0;
   if (lengthSizesPicture(document, roofIndex)) {
-    return firstLengthSet(document, roofIndex, edges, metres / traced);
+    return firstLengthSet(document, roofIndex, edges, { edge, metres, k: metres / traced });
   }
   const before = edgeLengths(roof.corners);
   let blocking: number | null = null;
@@ -230,7 +274,11 @@ export function lengthSet(
     }
     const fault = faultOf(corners);
     if (fault !== null) return { kind: 'refused', refusal: fault };
-    return { kind: 'done', document: withRoof(document, roofIndex, { ...roof, corners, edges }) };
+    const kept = edgeToCentimetre(roof.corners, corners, edge, metres);
+    return {
+      kind: 'done',
+      document: withRoof(document, roofIndex, { ...roof, corners: kept, edges }),
+    };
   }
   return { kind: 'refused', refusal: 'held_length', edge: blocking ?? edge };
 }

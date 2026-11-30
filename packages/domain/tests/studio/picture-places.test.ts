@@ -218,6 +218,14 @@ describe('what a switch is called, and your picture laid or taken off', () => {
 });
 
 describe('a first length', () => {
+  it('typed on a sky-traced roof while your picture shows keeps the sky picture its size', () => {
+    const own = pictureSwitched(SKY, 'own');
+    const set = lengthSet(own, 0, 0, 20, 'typed');
+    if (set.kind !== 'done') throw new Error('refused');
+    expect(set.document.pictureScale).toBe(SKY.pictureScale);
+    expect(roofsOn(set.document, 'sky')[1]?.corners).toEqual(SKY.roofs[1]?.corners);
+  });
+
   it('stretches the roofs on the picture sized; on Straight-down each keeps its place', () => {
     const sky = pictureSwitched(pictureSwitched(SKY, 'straight_down'), 'sky');
     const sized = lengthSet(sky, 0, 0, 20, 'typed');
@@ -231,6 +239,11 @@ describe('a first length', () => {
     [
       'on the straight-down picture, in true metres, sizes nothing',
       pictureSwitched(SKY, 'straight_down'),
+      false,
+    ],
+    [
+      'on a sky-traced roof while your picture shows sizes nothing: its lines are where your picture has them',
+      pictureSwitched(SKY, 'own'),
       false,
     ],
   ])('%s', (_, design, sizes) => {

@@ -53,6 +53,16 @@ describe('a roof’s height: kept, refused, reset, undone', () => {
     expect(view.result.current.roofSheet?.height).toMatchObject({ metres: 3, tier: 'assumed' });
   });
 
+  it('a typed height 1 cm more is kept; a slid one 4 cm more is not (half a step)', async () => {
+    const view = await opened();
+    act(() => view.result.current.moves.slideHeight(3.04));
+    act(() => view.result.current.moves.keepHeight());
+    expect(stored.saves).toHaveLength(0);
+    act(() => view.result.current.moves.typeHeight({ main: '3.01', inches: '', measured: false }));
+    act(() => view.result.current.moves.keepHeight());
+    await waitFor(() => expect(lastHeight()).toEqual({ metres: 3.01, setBy: 'person' }));
+  });
+
   it('a height past its limit stays in the box with its reason, and nothing is sent', async () => {
     const view = await opened();
     act(() => view.result.current.moves.typeHeight({ main: '400', inches: '', measured: false }));

@@ -31,3 +31,8 @@ export function typesText(field: KeyField | null): boolean {
 export function deletesPickedRoof(key: string): boolean {
   return key === 'Delete' || key === 'Backspace';
 }
+
+/** Enter in the length box sets the length only from a field (the box, the slider), never from × or Change. */
+export function enterSetsLength(field: KeyField | null): boolean {
+  return field !== null && (field.tag === 'INPUT' || field.tag === 'TEXTAREA');
+}

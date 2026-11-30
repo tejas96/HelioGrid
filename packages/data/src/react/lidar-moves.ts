@@ -12,6 +12,7 @@ import {
   type SightAt,
   type SiteLineUp,
   type StudioDocument,
+  sameRoofHeight,
 } from '@heliogrid/domain';
 import {
   type BuildingScanFit,
@@ -77,9 +78,6 @@ export interface LidarHands {
   readonly hitAt: (at: SightAt, beside: SightAt) => number | null;
 }
 
-/** Two heights within half a centimetre are one: a roof's height is kept to the centimetre. */
-const SAME_CM_M = 0.005;
-
 export function lidarMovesOf(hands: LidarHands): Omit<LidarMoves, 'retryScan'> {
   const { dispatch, latest, editable, buildings, picked, pickedBuildings, ids } = hands;
   const commit = (made: (now: StudioDocument) => StudioDocument) => {
@@ -141,7 +139,7 @@ export function lidarMovesOf(hands: LidarHands): Omit<LidarMoves, 'retryScan'> {
       // Held or let go at the height it stands at — a touch taken back, a blur after the release —
       // nothing is held, and nothing is saved: no second Undo, no system height made the person's.
       const now = hands.heightNow;
-      const same = now !== null && Math.abs(metres - now) < SAME_CM_M;
+      const same = now !== null && sameRoofHeight(metres, now);
       if (!done) {
         hands.setHeightHeld(same ? null : metres);
         return;

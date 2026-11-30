@@ -1,5 +1,5 @@
 'use client';
-import type { SteadyStudio } from '@heliogrid/data/react';
+import { enterSetsLength, type SteadyStudio } from '@heliogrid/data/react';
 import type { MeasurementSystem, RoofStepState } from '@heliogrid/domain';
 import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
@@ -13,6 +13,7 @@ import {
   useFormat,
 } from '@heliogrid/ui';
 import type { KeyboardEvent } from 'react';
+import { keyFieldOf } from '../hooks/key-field';
 import { StudioEntryBoxes } from './StudioEntryBoxes';
 import { digitOnSlider } from './slider-digit';
 
@@ -58,7 +59,8 @@ export function StudioLengthBox({
   // focused: the card opens over the map and nothing moves.
   const focusRequest = sizing.roof * FOCUS_PER_ROOF + sizing.edge + 1;
   const onKeyDown = (event: KeyboardEvent<HTMLFormElement>) => {
-    if (event.key === 'Enter') {
+    // Enter on × or a switch is that button's own.
+    if (event.key === 'Enter' && enterSetsLength(keyFieldOf(event.target))) {
       event.preventDefault();
       moves.setLength();
       return;

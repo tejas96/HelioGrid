@@ -128,6 +128,7 @@ export {
   roofHeightSet,
   roofHeightSlide,
   roofHeightStepped,
+  sameRoofHeight,
 } from './roof-height';
 export * from './roof-length';
 export {
