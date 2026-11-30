@@ -155,11 +155,14 @@ describe('the straight-down picture, lined up in 2D', () => {
     expect([...stored.skyAsks].sort()).toEqual(['sky', 'straight_down']);
   });
 
-  it('a reader sees the word and no Adjust', async () => {
+  it('a reader of a design saved on the straight-down picture sees the word and no Adjust', async () => {
     stored.sky = SKY;
     stored.straightDown = STRAIGHT;
+    // A reader sees the picture as saved (RFC "Lines go with the picture").
+    const was = stored.document;
+    stored.document = { ...was, picture: 'sky', linesOf: 'straight_down' };
     const view = await opened(false, withStraightDown(), reading(AUTOMATIC));
-    act(() => view.result.current.site.showStraightDown(true));
+    stored.document = was;
     await waitFor(() => expect(view.result.current.lineUp.status).toBe('automatic'));
     expect(view.result.current.lineUp.canAdjust).toBe(false);
     expect(view.result.current.lineUp.note).toBe('view_only');

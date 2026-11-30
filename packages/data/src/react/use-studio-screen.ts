@@ -2,7 +2,6 @@
 import {
   type FormatPack,
   groundRoofHeightM,
-  type History,
   LIDAR_START,
   lidarViewAfter,
   lineUpJobOf,
@@ -10,12 +9,11 @@ import {
   roofFactsOf,
   roofsBox,
   roofsWithSheet,
-  type StudioDocument,
   type StudioView,
   stepRail,
   viewsOffered,
 } from '@heliogrid/domain';
-import { useCallback, useMemo, useReducer, useRef, useState } from 'react';
+import { useMemo, useReducer, useRef, useState } from 'react';
 import { planOutlinesOf } from './own-picture-view';
 import { drawnStampOf } from './plain-sky';
 import { useRead } from './read';
@@ -39,7 +37,7 @@ import { studioFocusOf } from './studio-screen-focus';
 import { useStudioScreenMoves } from './studio-screen-moves';
 import type { StudioScreen } from './studio-screen-view';
 import { undoRedoMoves, undoRedoOf, useUndoSlots } from './studio-undo-back';
-import { allClosed, drawOf, pictureUpdatedFor, seeOf } from './studio-views';
+import { allClosed, changeOf, drawOf, pictureUpdatedFor, seeOf } from './studio-views';
 import { useStudioPicture } from './use-design-picture';
 import { useDesignScreen } from './use-design-screen';
 import { useLidar } from './use-lidar';
@@ -84,12 +82,8 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   );
   const editable = editing.kind === 'editor' && saving.kind !== 'saved-first';
 
-  const change = useCallback(
-    (next: History<StudioDocument>) => {
-      if (!editable || next === latest.current) return;
-      setHistory(next);
-      queue.put(next.present);
-    },
+  const change = useMemo(
+    () => changeOf(editable, latest, setHistory, queue),
     [editable, latest, setHistory, queue],
   );
 
@@ -105,7 +99,9 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const facts = useMemo(() => roofFactsOf(formats), [formats]);
   const [lidarView, lidarAct] = useReducer(lidarViewAfter, LIDAR_START); // this opening's
   const sunlightOn = lidarView.on && lidarView.sunlight;
-  const site = useSiteHeights({ ...opening, designId, ready, facts, change, pin, sunlightOn });
+  const site = useSiteHeights({
+    ...{ ...opening, designId, ready, facts, change, pin, sunlightOn, editable },
+  });
   const stamp = drawnStampOf(stampOf(picture), opening.plainSky.stamp, document, site.automatic);
   const own = useOwnPictureScreen({ designId, document, picture, latest, change, editable, stamp });
   const lineUp = useLineUpSheet({ ...opening, document, change, editing, picture, view, site });

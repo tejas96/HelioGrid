@@ -160,6 +160,22 @@ describe('the data’s heights on the design’s roofs', () => {
   });
 });
 
+describe('the map is read at each roof’s straight-down place, whichever picture shows', () => {
+  const onSky = {
+    ...designOf(TERRACE),
+    linesOf: 'sky' as const,
+    shiftBy: { straight_down: { terrace: { east: 2, north: 0 } } },
+  };
+  const there = roofOf('terrace', box(2, 0, 10, 8));
+  it.each([
+    ['a read at the straight-down place stands', [there], 9.1],
+    ['a read at the sky place does not', [TERRACE], undefined],
+  ])('%s', (_, at, metres) => {
+    const read = withSiteHeights(onSky, readsOf({ terrace: flat(9.1) }, at), FACTS);
+    expect(read.roofs[0]?.height?.metres).toBe(metres);
+  });
+});
+
 describe('the map against the open roof (board G21, G22)', () => {
   it('the data’s height for a roof stands even where a person set another: Reset brings it back', () => {
     const set = roofHeightSet(designOf(TERRACE), 0, 5.2);

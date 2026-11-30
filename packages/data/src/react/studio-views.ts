@@ -1,8 +1,10 @@
 import {
   type History,
   historyAfter,
+  historyWithPlacesKept,
   type LidarEvent,
   type PictureChoice,
+  pictureSwitched,
   pictureUpdatedOver,
   type RoofStepEvent,
   type RoofStepState,
@@ -70,15 +72,37 @@ export function drawOf(
   };
 }
 
-/** A picture picked: one change of the design, none when it is the one shown. */
+/**
+ * A person's change: shown and saved, refused where the reader may not edit. A roof moved whole
+ * moves on the picture on screen alone (RFC "Lines go with the picture").
+ */
+export function changeOf(
+  editable: boolean,
+  latest: { readonly current: History<StudioDocument> | null },
+  setHistory: (next: History<StudioDocument>) => void,
+  queue: { readonly put: (document: StudioDocument) => void },
+): (next: History<StudioDocument>) => void {
+  return (next) => {
+    if (!editable || next === latest.current) return;
+    const kept = historyWithPlacesKept(latest.current, next);
+    setHistory(kept);
+    queue.put(kept.present);
+  };
+}
+
+/**
+ * A picture picked: one change of the design, each roof at its place there; none when it is the
+ * one shown.
+ */
 export function pickPictureOf(
   latest: { readonly current: History<StudioDocument> | null },
   change: (next: History<StudioDocument>) => void,
 ): (choice: PictureChoice) => void {
   return (choice) => {
     const at = latest.current;
-    if (at === null || at.present.picture === choice) return;
-    change(historyAfter(at, { ...at.present, picture: choice }));
+    if (at === null) return;
+    const next = pictureSwitched(at.present, choice);
+    if (next !== at.present) change(historyAfter(at, next));
   };
 }
 

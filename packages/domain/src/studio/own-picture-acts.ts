@@ -10,6 +10,7 @@ import {
   PLAN_SEE_THROUGH_MIN,
   PLAN_SEE_THROUGH_START,
 } from './own-picture';
+import { pictureSwitched, placesShownOf } from './picture-places';
 
 /**
  * What a person does with a picture of the company's own (`T-M05-002d`), each one change of the
@@ -35,7 +36,12 @@ export function turnStepped(deg: number): number {
 
 /** A newer photo or drone map of the company's own laid as the ground, and shown. */
 export function ownPictureLaid(document: StudioDocument, laid: LaidPicture): StudioDocument {
-  return { ...document, picture: 'own', ownPicture: laid };
+  // Another file is another picture: the places kept on the one before are not its own.
+  const same = document.ownPicture?.pictureId === laid.pictureId;
+  const { own: _before, ...others } = document.shiftBy ?? {};
+  const fresh =
+    same || document.shiftBy === undefined ? document : { ...document, shiftBy: others };
+  return pictureSwitched({ ...fresh, ownPicture: laid }, 'own');
 }
 
 /** A plan laid over the ground, see-through at its start, neither locked nor hidden. */
@@ -54,12 +60,18 @@ export function planLaid(
   return { ...document, plan };
 }
 
-/** The ground's own picture taken off: the roofs stay where they are, and the sky picture shows. */
+/**
+ * The ground's own picture taken off: the sky picture shows, each roof at its place there, and
+ * the places on the picture taken off go with it.
+ */
 export function ownPictureRemoved(document: StudioDocument): StudioDocument {
+  const back = placesShownOf(document) === 'own' ? pictureSwitched(document, 'sky') : document;
+  const { own: _gone, ...kept } = back.shiftBy ?? {};
   return {
-    ...document,
-    picture: document.picture === 'own' ? null : document.picture,
+    ...back,
+    picture: document.picture === 'own' ? null : back.picture,
     ownPicture: null,
+    ...(back.shiftBy === undefined ? {} : { shiftBy: kept }),
   };
 }
 

@@ -281,8 +281,8 @@ export function StudioPictureChip({
                   checked={checked(option.choice)}
                   onPress={() => {
                     setOpen(false);
-                    straight?.onPick(option.choice === 'straight_down');
-                    if (option.choice === 'straight_down') return;
+                    // One pick, one change: each roof moves to its place on the picture picked.
+                    if (option.choice === 'straight_down') return straight?.onPick(true);
                     // Your picture laid but put aside comes back as it was; shown, a tap picks another.
                     if (option.choice === 'own' && (!ownLaid || shown === 'own')) onPickFile();
                     else onPick(option.choice);

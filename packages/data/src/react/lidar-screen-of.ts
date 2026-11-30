@@ -1,9 +1,11 @@
 import {
+  documentOn,
   type GroundPoint,
   type LidarView,
   lidarFootOf,
   lidarHintOf,
   lidarTopFixOf,
+  placesShownOf,
   type RoofName,
   type RoofSunlight,
   roofNameOf,
@@ -91,7 +93,8 @@ export function lidarScreenOf(at: LidarScreenFacts): Omit<LidarScreen, 'moves'> 
     canMatch: picks.canMatch,
     changed: picked.some((i) => {
       const roof = roofs[i];
-      return roof !== undefined && opening !== null && roofMovedSinceOpening(roof, opening);
+      if (roof === undefined || opening === null || document === null) return false;
+      return roofMovedSinceOpening(roof, documentOn(opening, placesShownOf(document)));
     }),
     hint: lidarHintOf(moment),
     topFix: lidarTopFixOf({

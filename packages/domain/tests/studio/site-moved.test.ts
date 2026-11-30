@@ -3,6 +3,7 @@ import type { Coordinate } from '../../src/format/areas';
 import { EMPTY_STUDIO_DOCUMENT, type Roof, type StudioDocument } from '../../src/studio/document';
 import { coordinateOf, type GroundPoint } from '../../src/studio/ground';
 import type { LaidPicture, LaidPlan } from '../../src/studio/own-picture';
+import { roofsOn } from '../../src/studio/picture-places';
 import { drawingsAfterPinMove, PIN_FIX_REACH_M } from '../../src/studio/site-moved';
 
 const PIN: Coordinate = { latitude: 16.845_6, longitude: 74.601_2 };
@@ -71,6 +72,17 @@ describe('a drawing when the pin moves', () => {
     ]);
   });
 
+  it('a fix on a stretched picture moves the straight-down places by the shift unstretched', () => {
+    const before = { ...drawn(2), linesOf: 'sky' as const, shiftBy: { straight_down: {} } };
+    const answer = drawingsAfterPinMove([before], PIN, pinAt(4, 0), false);
+    const after = answer.kind === 'done' ? answer.documents[0] : null;
+    expect(after && cornersOf({ ...after, roofs: roofsOn(after, 'straight_down') })).toEqual([
+      { east: 6, north: 10 },
+      { east: 16, north: 10 },
+      { east: 16, north: 20 },
+    ]);
+  });
+
   it('a fix keeps the picture, its scale and its stamp', () => {
     const before = drawn(1.5);
     const answer = drawingsAfterPinMove([before], PIN, pinAt(5, 0), false);
@@ -115,6 +127,12 @@ describe('a drawing when the pin moves', () => {
       kind: 'done',
       documents: [{ ...EMPTY_STUDIO_DOCUMENT, picture: null }, null],
     });
+  });
+
+  it('another site keeps a straight-down pick', () => {
+    const picked = { ...drawn(), picture: 'sky' as const, linesOf: 'straight_down' as const };
+    const answer = drawingsAfterPinMove([picked], PIN, pinAt(900, 0), true);
+    expect(answer.kind === 'done' && answer.documents[0]?.linesOf).toBe('straight_down');
   });
 
   it('another site keeps the picture a person picked', () => {

@@ -14,6 +14,7 @@ import {
   type NoPictureReason,
   type PictureChoice,
   type PictureStamp,
+  placesAligned,
   type Read,
   roofToCentimetre,
   type ShownPicture,
@@ -21,6 +22,7 @@ import {
   type SkyPictureGap,
   type SkyPictureRead,
   type StudioDocument,
+  straightDownShown,
 } from '@heliogrid/domain';
 import { onlineManager, useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -261,9 +263,10 @@ export function useStudioDocument(designId: string, ready: boolean) {
     staleTime: Number.POSITIVE_INFINITY,
     gcTime: 0,
   });
-  const sky = useSkyPicture(designId, ready, designKey, tenantId);
-
   const [history, setHistoryShown] = useState<History<StudioDocument> | null>(null);
+  const savedStraight = history !== null && straightDownShown(history.present);
+  const sky = useSkyPicture(designId, ready, designKey, tenantId, savedStraight);
+
   // What a move reads at the moment it runs. It changes only with the history shown, in the one
   // setter below, never while rendering: a render thrown away leaves it as the screen shows it.
   const latest = useRef(history);
@@ -295,7 +298,7 @@ export function useStudioDocument(designId: string, ready: boolean) {
   const { data: stored } = documentQuery;
   useEffect(() => {
     if (stored === undefined) return;
-    setHistory(historyOf(stored.document));
+    setHistory(historyOf(placesAligned(stored.document)));
     queue.start(stored.version);
   }, [stored, queue, setHistory]);
   return { documentQuery, ...sky, history, latest, setHistory, saving, queue };

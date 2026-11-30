@@ -1,5 +1,6 @@
 import type { Roof, StudioDocument } from './document';
 import type { History } from './history';
+import { roofOn } from './picture-places';
 import { ROOF_HEIGHT_STEP_M } from './roof-height';
 import { roofKindOf, standsOn } from './roof-kind';
 import { type RoofFacts, roofFloorM } from './roof-levels';
@@ -39,10 +40,14 @@ export interface SiteReads {
   readonly shape: readonly Pick<Roof, 'id' | 'corners'>[];
 }
 
-/** The read of a roof as it stands; `undefined` with none, or one made at other corners. */
-function readOf(roof: Roof, reads: SiteReads): RoofDataRead | undefined {
+/**
+ * The read of a roof as it stands; `undefined` with none, or one made at other corners. The map is
+ * read at each roof's straight-down place, the true one, whichever picture shows.
+ */
+function readOf(document: StudioDocument, roof: Roof, reads: SiteReads): RoofDataRead | undefined {
   const at = reads.shape.find((one) => one.id === roof.id);
-  return at !== undefined && sameCorners(at, roof) ? reads.roofs[roof.id] : undefined;
+  const placed = roofOn(document, roof, 'straight_down');
+  return at !== undefined && sameCorners(at, placed) ? reads.roofs[roof.id] : undefined;
 }
 
 /** A roof's own height under this is a stair room the map read at its deck: it keeps its own. */
@@ -96,7 +101,7 @@ function dataHeightOf(
 ): RoofHeight | null | 'keep' {
   const roof = document.roofs[index];
   if (roof === undefined || roof.height?.setBy === 'person') return 'keep';
-  if (readOf(roof, reads)?.kind === 'no_building') {
+  if (readOf(document, roof, reads)?.kind === 'no_building') {
     const fromData = roof.height?.setBy === 'system' && roof.height.tier === 'derived';
     return fromData ? null : 'keep';
   }
@@ -114,7 +119,7 @@ function readHeightOf(
   facts: RoofFacts,
 ): number | null {
   const roof = document.roofs[index];
-  const read = roof === undefined ? undefined : readOf(roof, reads);
+  const read = roof === undefined ? undefined : readOf(document, roof, reads);
   if (roof === undefined || read === undefined || read.kind !== 'roof') return null;
   const kind = roofKindOf(roof);
   if (kind === 'hole' || kind === 'dormer') return null;
@@ -158,7 +163,7 @@ export function siteFitOf(
 ): SiteFit | null {
   const mapM = siteHeightOf(document, index, reads, facts);
   const roof = document.roofs[index];
-  const read = roof === undefined || reads === null ? undefined : readOf(roof, reads);
+  const read = roof === undefined || reads === null ? undefined : readOf(document, roof, reads);
   if (mapM === null || read?.kind !== 'roof') return null;
   return { mapM, byM: toCm(mapM - metres), clear: read.clear };
 }
