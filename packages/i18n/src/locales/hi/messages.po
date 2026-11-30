@@ -12741,6 +12741,11 @@ msgid "Line chart"
 msgstr "लाइन चार्ट"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-line-up.ts:37
+msgid "Line up"
+msgstr "मिलाएँ"
+
+#. js-lingui-explicit-id
 #: src/copy/studio-line-up.ts:13
 msgid "Line up the picture"
 msgstr "चित्र को मिलाएँ"

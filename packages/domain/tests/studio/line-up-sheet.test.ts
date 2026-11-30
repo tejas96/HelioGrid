@@ -13,6 +13,7 @@ import {
   lineUpSheetAfter,
   lineUpSheetLineOf,
   lineUpStatusOf,
+  lineUpTagShownOf,
   stampDrawnOn,
 } from '../../src/studio/line-up-sheet';
 import { lineUpNudged, lineUpOf } from '../../src/studio/site-view';
@@ -125,6 +126,38 @@ describe('the sheet', () => {
 
   it('an event that changes nothing gives the same sheet', () => {
     expect(lineUpSheetAfter(LINE_UP_SHEET_START, { kind: 'close' })).toBe(LINE_UP_SHEET_START);
+  });
+});
+
+describe('Line up from the Picture menu', () => {
+  it('Line up from the Picture menu waits for the photo, then the sheet opens', () => {
+    const waiting = played({ kind: 'line_up' });
+    expect(waiting).toMatchObject({ open: false, opening: true });
+    expect(lineUpSheetAfter(waiting, { kind: 'open', match: false })).toMatchObject({
+      open: true,
+      opening: false,
+    });
+    // A close while the photo still loads leaves the wish standing.
+    expect(lineUpSheetAfter(waiting, { kind: 'close' })).toBe(waiting);
+  });
+
+  it('the photo gone before it showed drops the wish to open', () => {
+    const waiting = played({ kind: 'line_up' });
+    expect(lineUpSheetAfter(waiting, { kind: 'line_up_cancel' }).opening).toBe(false);
+    expect(lineUpSheetAfter(LINE_UP_SHEET_START, { kind: 'line_up_cancel' })).toBe(
+      LINE_UP_SHEET_START,
+    );
+  });
+});
+
+describe('the tag beside the picture chip', () => {
+  it.each([
+    ['pending', true],
+    ['not_lined_up', true],
+    ['automatic', false],
+    ['by_hand', false],
+  ] as const)('%s: shown %s', (status, shown) => {
+    expect(lineUpTagShownOf(status)).toBe(shown);
   });
 });
 

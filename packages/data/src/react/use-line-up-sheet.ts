@@ -14,6 +14,7 @@ import {
   lineUpSheetAfter,
   lineUpSheetLineOf,
   lineUpStatusOf,
+  lineUpTagShownOf,
   type Read,
   type SiteLineUp,
   type StudioDocument,
@@ -70,6 +71,7 @@ export function useLineUpSheet(input: {
     readonly dragMap: (to: GroundPoint) => void;
     readonly nudgeMap: (way: GroundPoint, steps?: number) => void;
     readonly mapBack: () => void;
+    readonly showStraightDown: (on: boolean) => void;
   };
 }): LineUpScreen {
   const { document, latest, change, editing, picture, view, site } = input;
@@ -85,6 +87,15 @@ export function useLineUpSheet(input: {
   const status = applies ? lineUpStatusOf(document, site.automaticRead) : null;
   const hasRoof = (document?.roofs.length ?? 0) > 0;
   const canAdjust = applies && editor && hasRoof;
+  // Line up from the Picture menu: an editor, in the top view, over roofs not drawn on the photo.
+  const canLineUp =
+    editor && hasRoof && view === 'top' && document?.drawnOn?.source !== 'google_solar';
+  // Line up from the menu opens the sheet once the photo shows.
+  useEffect(() => {
+    if (sheet.opening && canAdjust && view === 'top') act({ kind: 'open', match: false });
+    // The straight-down picture went before it showed: nothing opens later by itself.
+    else if (sheet.opening && !site.straightDown) act({ kind: 'line_up_cancel' });
+  }, [sheet.opening, canAdjust, view, site.straightDown]);
   // The sheet closes when the person can no longer edit, or the photo leaves: what moved stays.
   useEffect(() => {
     if (!canAdjust || view !== 'top') act({ kind: 'close' });
@@ -105,6 +116,12 @@ export function useLineUpSheet(input: {
       // A drag still shown is dropped with the sheet: only what was saved stays.
       site.previewLineUp(null);
       act({ kind: 'close' });
+    },
+    /** Line up, from the Picture menu: the straight-down picture, then the sheet once it shows. */
+    lineUp: () => {
+      if (!canLineUp) return;
+      site.showStraightDown(true);
+      act({ kind: 'line_up' });
     },
     compare: (share: number) => act({ kind: 'compare', share }),
     nudge: (way: GroundPoint) => {
@@ -185,8 +202,10 @@ export function useLineUpSheet(input: {
       dragging: site.preview !== null,
       note,
       under: under?.kind === 'sky' ? under : null,
+      tagShown: status !== null && lineUpTagShownOf(status),
+      canLineUp,
       moves,
     }),
-    [status, canAdjust, sheet, shownLineUp, shift, site.preview, note, under, moves],
+    [status, canAdjust, canLineUp, sheet, shownLineUp, shift, site.preview, note, under, moves],
   );
 }

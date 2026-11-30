@@ -36,6 +36,8 @@ export interface LineUpSheet {
   readonly hand: LineUpHand | null;
   /** The note that says the studio lined the photo up is put away, for this opening. */
   readonly noteShut: boolean;
+  /** Line up from the Picture menu: the sheet opens once the straight-down photo shows. */
+  readonly opening: boolean;
 }
 
 export const LINE_UP_SHEET_START: LineUpSheet = {
@@ -44,6 +46,7 @@ export const LINE_UP_SHEET_START: LineUpSheet = {
   match: null,
   hand: null,
   noteShut: false,
+  opening: false,
 };
 
 /** Compare's step, as a share. */
@@ -52,8 +55,12 @@ export const LINE_UP_COMPARE_STEP = 0.05;
 export type LineUpSheetEvent =
   /** Adjust: the sheet opens; from Not lined up's note it opens on Match a corner. */
   | { readonly kind: 'open'; readonly match: boolean }
-  /** Done, ×, Esc, the edit turn lost: what was moved stays. */
+  /** Done, ×, Esc, the edit turn lost, the photo gone: what was moved stays. */
   | { readonly kind: 'close' }
+  /** Line up, from the Picture menu: open once the photo shows. */
+  | { readonly kind: 'line_up' }
+  /** The straight-down picture went before it showed: the wish to open goes with it. */
+  | { readonly kind: 'line_up_cancel' }
   | { readonly kind: 'compare'; readonly share: number }
   | { readonly kind: 'match' }
   /** The tap on the photo's corner, at its place on the ground as the photo shows now. */
@@ -79,9 +86,12 @@ const ON: { readonly [K in LineUpSheetEvent['kind']]: On<K> } = {
     open: true,
     noteShut: true,
     match: event.match ? { step: 'photo' } : null,
+    opening: false,
   }),
   close: (sheet) =>
     sheet.open ? { ...sheet, open: false, match: null, compare: 1, hand: null } : sheet,
+  line_up: (sheet) => (sheet.open || sheet.opening ? sheet : { ...sheet, opening: true }),
+  line_up_cancel: (sheet) => (sheet.opening ? { ...sheet, opening: false } : sheet),
   compare: (sheet, event) => {
     const share = Math.min(1, Math.max(0, event.share));
     return share === sheet.compare ? sheet : { ...sheet, compare: share };
@@ -113,6 +123,14 @@ export function lineUpStatusOf(document: StudioDocument, automatic: AutomaticLin
   if (document.site?.lineUp !== undefined) return 'by_hand';
   if (automatic.kind === 'found') return 'automatic';
   return automatic.kind === 'pending' ? 'pending' : 'not_lined_up';
+}
+
+/**
+ * The tag beside the picture chip shows only while it needs the person: the line-up still read, or
+ * none the studio is sure of. Lined up, by the studio or by hand, it says nothing new.
+ */
+export function lineUpTagShownOf(status: LineUpStatus): boolean {
+  return status === 'pending' || status === 'not_lined_up';
 }
 
 /** The note the foot says once on the straight-down picture. */

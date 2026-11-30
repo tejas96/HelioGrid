@@ -34,6 +34,7 @@ const LINE_UP = {
   matchPhoto: /*i18n*/ { id: 'Tap a roof corner on the photo' },
   matchLines: /*i18n*/ { id: 'Now tap the same corner on your lines' },
   matchStop: /*i18n*/ { id: 'Stop matching' },
+  lineUp: /*i18n*/ { id: 'Line up' },
 } as const;
 
 const STATUS = {
@@ -79,5 +80,7 @@ export function studioLineUpWords(t: T) {
       t(step === 'photo' ? LINE_UP.matchPhoto : LINE_UP.matchLines),
     /** × between Match a corner's taps: nothing moves, the sheet returns. */
     lineUpMatchStop: t(LINE_UP.matchStop),
+    /** The Picture menu's Line up, its own row under the pictures. */
+    lineUpFromMenu: t(LINE_UP.lineUp),
   };
 }

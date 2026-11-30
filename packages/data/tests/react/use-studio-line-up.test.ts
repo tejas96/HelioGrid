@@ -165,3 +165,50 @@ describe('the straight-down picture, lined up in 2D', () => {
     expect(view.result.current.lineUp.note).toBe('view_only');
   });
 });
+
+describe('Line up from the Picture menu', () => {
+  it('Done closes the sheet and stays on the straight-down picture; nothing asks', async () => {
+    const view = await onStraightDown();
+    act(() => view.result.current.lineUp.moves.open(false));
+    act(() => view.result.current.lineUp.moves.nudge({ east: 1, north: 0 }));
+    act(() => view.result.current.lineUp.moves.close());
+    expect(view.result.current.lineUp.sheet.open).toBe(false);
+    expect(view.result.current.site.straightDown).toBe(true);
+  });
+
+  it('Line up from the Picture menu shows the straight-down picture and opens the sheet', async () => {
+    stored.sky = SKY;
+    stored.straightDown = STRAIGHT;
+    const view = await opened(true, withStraightDown(), reading(AUTOMATIC));
+    expect(view.result.current.lineUp.canLineUp).toBe(true);
+    act(() => view.result.current.lineUp.moves.lineUp());
+    await waitFor(() => expect(view.result.current.lineUp.sheet.open).toBe(true));
+    expect(view.result.current.site.straightDown).toBe(true);
+  });
+
+  it('Line up, then the sky picture before the photo shows: the sheet never opens by itself', async () => {
+    stored.sky = SKY;
+    stored.straightDown = STRAIGHT;
+    const view = await opened(true, withStraightDown(), reading(AUTOMATIC));
+    act(() => {
+      view.result.current.lineUp.moves.lineUp();
+      view.result.current.site.showStraightDown(false);
+    });
+    act(() => view.result.current.site.showStraightDown(true));
+    await waitFor(() => expect(view.result.current.lineUp.status).toBe('automatic'));
+    expect(view.result.current.lineUp.sheet.open).toBe(false);
+  });
+
+  it('the tag shows only while it needs the person', async () => {
+    const lined = await onStraightDown();
+    expect(lined.result.current.lineUp.tagShown).toBe(false);
+    const off = await onStraightDown(null);
+    expect(off.result.current.lineUp.tagShown).toBe(true);
+  });
+
+  it('a reader cannot line up from the menu', async () => {
+    stored.sky = SKY;
+    const view = await opened(false, withStraightDown(), reading(AUTOMATIC));
+    expect(view.result.current.lineUp.canLineUp).toBe(false);
+  });
+});
