@@ -124,8 +124,10 @@ export function lidarPicksOf(input: {
   const inReach = pickedBuildings.filter((building) => fitOf(building)?.beyondReach !== true);
   const heightOff = heightOffOf(inReach, fitOf, flat, roofs, input.heightOf);
   // What the scan reads where the picked roofs stand: none at all, or a read that fits poorly.
+  // Judged on the roofs on the ground: a small part (a tank, a stair room, a hole) has no read of
+  // its own, or an unclear one, and never speaks for its building.
   const readsOf = (building: DrawnBuilding) =>
-    building.members.map((i) => fitOf(building)?.reads[roofs[i]?.id ?? ''] ?? null);
+    building.roofs.map((i) => fitOf(building)?.reads[roofs[i]?.id ?? ''] ?? null);
   const noScanRoof = inReach.some((b) => readsOf(b).some((read) => read?.kind !== 'roof'));
   const unclear = inReach.some((b) =>
     readsOf(b).some((read) => read?.kind === 'roof' && !read.clear),

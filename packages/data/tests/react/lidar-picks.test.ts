@@ -90,6 +90,35 @@ it('a roof off the scan with an unclear read: unclear, and Match is off', () => 
   expect(result.canMatch).toBe(false);
 });
 
+it('a small part with no read, or an unclear one, never speaks for its building (review #2)', () => {
+  const main = roofOf('a', 0, { metres: 9.3, setBy: 'system', tier: 'derived' });
+  const tank: Roof = {
+    ...roofOf('t', 0),
+    corners: [
+      { east: 1, north: 1 },
+      { east: 2, north: 1 },
+      { east: 2, north: 2 },
+      { east: 1, north: 2 },
+    ],
+    on: 'a',
+    kind: { is: 'stair_room', setBy: 'person' },
+  };
+  const design = designOf(main, tank);
+  const fit = {
+    ...fitOf('a', 9.3),
+    reads: { a: { kind: 'roof', heightM: 9.3, slopeDeg: 0, facingDeg: null, clear: true } },
+  } as unknown as BuildingScanFit;
+  expect(picks(design, [fit], null).status?.kind).toBe('matches');
+  const unclearTank = {
+    ...fit,
+    reads: {
+      ...fit.reads,
+      t: { kind: 'roof', heightM: 11, slopeDeg: 30, facingDeg: 0, clear: false },
+    },
+  } as unknown as BuildingScanFit;
+  expect(picks(design, [unclearTank], null).status?.kind).toBe('matches');
+});
+
 describe('the last fits are matched by roof id, never by number (C14b)', () => {
   it('a building renumbered by an edit keeps its own fit', () => {
     // Asked as [a, b]; b sat off. The design now lists b first.
