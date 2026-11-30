@@ -1,4 +1,8 @@
-import type { ScreenPoint } from './label-layout';
+/** A point on the screen, in CSS pixels, y down. */
+export interface ScreenPoint {
+  readonly x: number;
+  readonly y: number;
+}
 
 /** Whether a point lies inside a polygon (even-odd). */
 export function inside(point: ScreenPoint, corners: readonly ScreenPoint[]): boolean {

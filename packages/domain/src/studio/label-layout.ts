@@ -1,5 +1,5 @@
 import { lengthHeld, type RoofEdgeTrust } from './document';
-import { inside, overRoof, standsWithin } from './screen-shapes';
+import { inside, overRoof, type ScreenPoint, standsWithin } from './screen-shapes';
 
 /**
  * Where each length label sits on the screen (`T-M05-002`, part b). A label lies along its edge,
@@ -10,11 +10,7 @@ import { inside, overRoof, standsWithin } from './screen-shapes';
  * to see always show. Everything here is in screen pixels: the screen measures, this decides.
  */
 
-/** A point on the screen, in CSS pixels, y down. */
-export interface ScreenPoint {
-  readonly x: number;
-  readonly y: number;
-}
+export type { ScreenPoint } from './screen-shapes';
 
 /** One edge's label, as the screen measured it. */
 export interface LabelAsk {
