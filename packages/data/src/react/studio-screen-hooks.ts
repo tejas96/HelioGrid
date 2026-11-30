@@ -34,7 +34,7 @@ export { studioHapticOf, studioMomentsOf } from './studio-haptics';
 export type { KeyField } from './studio-keys';
 export { deletesPickedRoof, enterSetsLength, typesText } from './studio-keys';
 export type { FootHolder, StudioOnTop } from './studio-on-top';
-export { footHolderOf, lidarAboveSun, studioOpenOf } from './studio-on-top';
+export { footHolderOf, studioOpenOf } from './studio-on-top';
 export type { StudioSaveState } from './studio-save-queue';
 export type { StudioMoves, StudioScreen } from './studio-screen-view';
 export type { DesignRead, DesignScreen } from './use-design-screen';

@@ -246,14 +246,11 @@ export const StudioLidarParts = memo(function StudioLidarParts({
   words,
   phone,
   holder,
-  aboveSun,
   foot,
   turnOf,
 }: LidarFacts & {
   readonly phone: boolean;
   readonly holder: FootHolder;
-  /** The sun bar holds the foot while LiDAR is on: its notes stand above the bar. */
-  readonly aboveSun: boolean;
   readonly foot: ReturnType<typeof footRefsOf>;
   readonly turnOf: () => number;
 }) {
@@ -271,7 +268,8 @@ export const StudioLidarParts = memo(function StudioLidarParts({
       ) : null}
       {holder === 'lidar' ? (
         <StudioLidarFoot studio={studio} words={words} phone={phone} footRef={foot.lidar} />
-      ) : aboveSun ? (
+      ) : holder === 'sun' && lidarShown(studio) ? (
+        // The sun bar holds the foot while LiDAR is on: its notes stand above the bar.
         <StudioLidarFoot studio={studio} words={words} phone={phone} footRef={null} aboveSun />
       ) : null}
       {lidarShown(studio) ? null : <LidarWhy studio={studio} words={words} />}

@@ -18,6 +18,7 @@ import { type ReactNode, type RefObject, useMemo, useRef, useState } from 'react
 import { deviceHintsNow } from '../hooks/use-device-hints';
 import type { SunSkyShown } from '../hooks/use-sun-sky';
 import type { SceneFit } from './camera-poses';
+import type { Reveal } from './camera-reveal';
 import type { RoofTopPicture } from './photo-reader';
 import { StudioCameraRig, type StudioDrive } from './StudioCameraRig';
 import { type LidarLayerShown, StudioLidarLayer } from './StudioLidarScan';
@@ -120,6 +121,8 @@ export interface StudioSceneProps {
   fit: SceneFit | null;
   /** A roof closed: the camera frames the roofs once for each new value. */
   frameOn: object | null;
+  /** A roof just closed, kept in view by the smallest move (`camera-reveal.ts`). */
+  reveal: Reveal | null;
   /** An arrow on the model is held: the camera holds still until it is let go. */
   arrowHeld: boolean;
   /** The height the roofs stand at now, shared with the page's marks. */
@@ -177,6 +180,7 @@ export function StudioScene({
   pictureScale: readScale,
   fit,
   frameOn,
+  reveal,
   arrowHeld,
   rise,
   roofMarks,
@@ -319,6 +323,7 @@ export function StudioScene({
         onTurn={onTurn}
         fit={fit}
         frameOn={frameOn}
+        reveal={reveal}
         arrowHeld={arrowHeld}
         lidar={lidar.on}
         sun={sunPath.frame}

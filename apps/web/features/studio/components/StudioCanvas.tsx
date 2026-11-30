@@ -1,5 +1,5 @@
 'use client';
-import { lidarAboveSun, type StudioScreen } from '@heliogrid/data/react';
+import type { StudioScreen } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { ShellGlyph, useDesktopShell, usePalette, useReducedMotion } from '@heliogrid/ui';
 import dynamic from 'next/dynamic';
@@ -16,10 +16,10 @@ import { useMapKeys } from '../hooks/use-map-keys';
 import { useNewestFrame, useSheetFraming } from '../hooks/use-newest-frame';
 import { useSceneTold } from '../hooks/use-scene-told';
 import { useStudioHaptics } from '../hooks/use-studio-haptics';
-import { useSceneFit, useStudioSlices } from '../hooks/use-studio-slices';
+import { useReveal, useSceneFit, useStudioSlices } from '../hooks/use-studio-slices';
 import { useSunSky } from '../hooks/use-sun-sky';
 import { useUpright } from '../hooks/use-upright';
-import { footHolderNow, footRefsOf, panelFrames, studioOpenNow } from './canvas-foot';
+import { footHolderNow, footRefsOf, panelFrames } from './canvas-foot';
 import { StudioBottomBar } from './StudioBottomBar';
 import type { StudioDrive } from './StudioCameraRig';
 import { StudioCanvasHead } from './StudioCanvasHead';
@@ -145,7 +145,7 @@ export function StudioCanvas({
   useEffect(() => {
     if (landed !== null && frameOn !== landed) landingDone();
   }, [frameOn, landed, landingDone]);
-  const fit = useSceneFit(studio, frameOn);
+  const [fit, reveal] = [useSceneFit(studio, frameOn), useReveal(studio, closed)];
 
   const footSlot = useFootSlot(phoneFoot);
 
@@ -187,6 +187,7 @@ export function StudioCanvas({
             pictureScale={studio.shown?.pictureScale ?? null}
             fit={fit}
             frameOn={frameOn}
+            reveal={reveal}
             arrowHeld={arrowHeld}
             rise={rise}
             roofMarks={roofMarks}
@@ -266,7 +267,6 @@ export function StudioCanvas({
           words={words}
           phone={desktop === false}
           holder={footHolder}
-          aboveSun={lidarAboveSun(studioOpenNow(studio))}
           foot={foot}
           turnOf={lidar.turnOf}
         />

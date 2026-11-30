@@ -127,7 +127,7 @@ const HOLDS_FOOT: ReadonlySet<StudioOnTop> = new Set([
 
 /**
  * Which part holds the foot: the highest open part that holds one, in the list's order; else
- * LiDAR's foot, else the bar. LiDAR's foot says its notes above the sun bar when the sun holds the foot (`lidarAboveSun`).
+ * LiDAR's foot, else the bar.
  */
 export function footHolderOf(facts: StudioOpenFacts): FootHolder {
   // Match a corner gives the sheet's foot to the bar's note.
@@ -135,9 +135,4 @@ export function footHolderOf(facts: StudioOpenFacts): FootHolder {
   const holder = open.find((part) => HOLDS_FOOT.has(part));
   if (holder !== undefined) return holder as FootHolder;
   return facts.lidar === 'off' ? 'bar' : 'lidar';
-}
-
-/** LiDAR's notes (waiting, failed, offline) stand above the sun bar, never instead of it. */
-export function lidarAboveSun(facts: StudioOpenFacts): boolean {
-  return facts.lidar === 'on' && footHolderOf(facts) === 'sun';
 }

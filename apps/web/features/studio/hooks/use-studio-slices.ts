@@ -2,6 +2,7 @@
 import { type StudioScreen, useSteadyStudio, useSunlessStudio } from '@heliogrid/data/react';
 import { type RefObject, useCallback, useMemo } from 'react';
 import type { SceneFit } from '../components/camera-poses';
+import type { Reveal } from '../components/camera-reveal';
 import type { StudioDrive } from '../components/StudioCameraRig';
 import type { ToolsStudio } from '../components/StudioToolRail';
 
@@ -79,4 +80,26 @@ export function useSceneFit(studio: StudioScreen, frameOn: object | null): Scene
     if (landing) return landed?.box ?? null;
     return fit === null ? null : { ...fit, upM: fitUpM };
   }, [landing, landed, fit, fitUpM]);
+}
+
+/**
+ * A roof just closed, for the camera to keep in view (`camera-reveal.ts`): its own box, at the
+ * height the roofs are framed at; `null` with none.
+ */
+export function useReveal(studio: StudioScreen, closed: object | null): Reveal | null {
+  const roof = studio.roofStep.kind === 'idle' ? studio.roofStep.roof : null;
+  const corners = roof === null ? null : (studio.shown?.roofs[roof]?.corners ?? null);
+  const upM = studio.fitUpM;
+  return useMemo(() => {
+    if (closed === null || corners === null || corners.length === 0) return null;
+    const easts = corners.map((corner) => corner.east);
+    const norths = corners.map((corner) => corner.north);
+    const box = {
+      west: Math.min(...easts),
+      east: Math.max(...easts),
+      south: Math.min(...norths),
+      north: Math.max(...norths),
+    };
+    return { on: closed, box, upM };
+  }, [closed, corners, upM]);
 }

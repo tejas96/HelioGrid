@@ -143,6 +143,12 @@ describe('each roof’s place per picture', () => {
     expect(view.result.current.site.straightDown).toBe(false);
   });
 
+  it('a new design opens on the sky picture (L9)', async () => {
+    const view = await openedOver();
+    expect(view.result.current.document?.linesOf).toBeUndefined();
+    expect(view.result.current.site.straightDown).toBe(false);
+  });
+
   it('a reader sees the pick as saved and changes nothing', async () => {
     const view = await openedOver(false);
     const saves = stored.saves.length;
