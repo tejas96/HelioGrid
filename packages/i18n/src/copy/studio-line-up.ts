@@ -19,7 +19,6 @@ const LINE_UP = {
   lineAutomatic: /*i18n*/ { id: 'Lined up automatically' },
   lineByHand: /*i18n*/ { id: 'Moved by hand' },
   lineMatched: /*i18n*/ { id: 'Matched a corner' },
-  lineAtLimit: /*i18n*/ { id: 'At the limit · {reach}' },
   moved: /*i18n*/ { id: 'Moved' },
   north: /*i18n*/ { id: '{length} N' },
   south: /*i18n*/ { id: '{length} S' },
@@ -49,7 +48,6 @@ const SHEET_LINE = {
   by_hand: LINE_UP.lineByHand,
   matched: LINE_UP.lineMatched,
   not_lined_up: LINE_UP.notLinedUp,
-  at_limit: LINE_UP.lineAtLimit,
 } as const satisfies Record<LineUpSheetLine, unknown>;
 
 /** The line-up's words, part of the studio canvas's (`studioCanvasWords`). */
@@ -61,9 +59,8 @@ export function studioLineUpWords(t: T) {
     /** The chip's word, spoken as the button it is: it opens the sheet. */
     lineUpChipLabel: (status: LineUpStatus): TranslatedText =>
       t(LINE_UP.chipLabel, { status: t(STATUS[status]) }),
-    /** The line under the sheet's title; `reach` is the limit, already formatted. */
-    lineUpLine: (line: LineUpSheetLine, reach: string): TranslatedText =>
-      t(SHEET_LINE[line], { reach }),
+    /** The line under the sheet's title. */
+    lineUpLine: (line: LineUpSheetLine): TranslatedText => t(SHEET_LINE[line]),
     lineUpMoved: t(LINE_UP.moved),
     /** How far the photo is moved north or south, the length already formatted. */
     lineUpNorth: (length: string, north: boolean): TranslatedText =>

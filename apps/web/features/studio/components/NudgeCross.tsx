@@ -21,15 +21,13 @@ export function groundWayOf(screenEast: number, screenNorth: number, turn: numbe
 
 /**
  * Four 10 cm arrows as one small cross — up over left, down, right — turned by the view, so each
- * moves the way it points on the screen (LiDAR's Move, the line-up sheet). An arrow whose way
- * stands at its limit is off.
+ * moves the way it points on the screen (LiDAR's Move, the line-up sheet). Every arrow always works.
  */
 export function NudgeCross({
   name,
   labels,
   turnOf,
   onNudge,
-  offWay = null,
   showName = true,
 }: {
   name: TranslatedText;
@@ -41,12 +39,9 @@ export function NudgeCross({
   };
   turnOf: () => number;
   onNudge: (way: GroundPoint) => void;
-  /** An arrow that way can move no further; `null`: every arrow works. */
-  offWay?: ((way: GroundPoint) => boolean) | null;
   /** The cross's name beside it; spoken alone where its row names it already. */
   showName?: boolean;
 }) {
-  const turn = turnOf();
   return (
     <div className="hg-lidar-nudge">
       {showName ? <span>{name}</span> : null}
@@ -58,7 +53,6 @@ export function NudgeCross({
               key={arrow.key}
               label={labels[arrow.key]}
               variant="ghost"
-              disabled={offWay?.(groundWayOf(arrow.screen[0], arrow.screen[1], turn)) === true}
               onClick={() => onNudge(way())}
             >
               <ShellGlyph name={arrow.glyph} size="sm" />

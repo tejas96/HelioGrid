@@ -7,7 +7,6 @@ import {
   type LidarView,
   lidarViewAfter,
   linedUp,
-  lineUpAtEdge,
   lineUpCleared,
   lineUpDragged,
   lineUpLifted,
@@ -39,10 +38,10 @@ describe('lining the map up by hand', () => {
     expect(lineUpOf(turned).north).toBeCloseTo(-0.1, 9);
   });
 
-  it('5 m is as far as the map moves', () => {
+  it('the map moves as far as the arrows take it: no limit', () => {
     let moved = design;
     for (let i = 0; i < 60; i += 1) moved = lineUpNudged(moved, { east: 1, north: 0 });
-    expect(lineUpOf(moved).east).toBeCloseTo(5, 9);
+    expect(lineUpOf(moved).east).toBeCloseTo(6, 9);
   });
 
   it('back to automatic, or a line-up back at zero, leaves no line-up stored', () => {
@@ -103,7 +102,7 @@ describe('the studio lines the map up by itself; the person moves on from there 
 
   it.each([
     ['a drag kept to 10 cm', { east: 1.234, north: -2.06 }, { east: 1.2, north: -2.1 }],
-    ['and to 5 m each way', { east: 7, north: -9 }, { east: 5, north: -5 }],
+    ['and as far as it is dragged, any way', { east: 27.04, north: -90 }, { east: 27, north: -90 }],
   ])('%s', (_, to, kept) => {
     const moved = lineUpOf(lineUpDragged(design, to));
     expect(moved.east).toBeCloseTo(kept.east, 9);
@@ -216,18 +215,5 @@ describe('LiDAR’s view (T-M05-002g, board frames 5–17)', () => {
     expect(lidarViewAfter(LIDAR_START, { kind: 'back' })).toBe(LIDAR_START);
     expect(lidarViewAfter(LIDAR_START, { kind: 'why', shown: false })).toBe(LIDAR_START);
     expect(lidarViewAfter(LIDAR_START, { kind: 'why', shown: true }).why).toBe(true);
-  });
-});
-
-describe('the scan moved as far as it goes', () => {
-  it.each([
-    ['at rest', { east: 0, north: 0 }, false],
-    ['a step short of the limit', { east: 4.9, north: 0 }, false],
-    ['at the limit, east', { east: 5, north: 0 }, true],
-    ['at the limit, west', { east: -5, north: 0 }, true],
-    ['at the limit, north', { east: 1, north: 5 }, true],
-    ['at the limit, south', { east: 0, north: -5 }, true],
-  ] as const)('%s', (_, lineUp, edge) => {
-    expect(lineUpAtEdge(lineUp)).toBe(edge);
   });
 });

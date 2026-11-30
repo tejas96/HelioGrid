@@ -248196,14 +248196,10 @@
                               "type": "object",
                               "properties": {
                                 "east": {
-                                  "type": "number",
-                                  "minimum": -15,
-                                  "maximum": 15
+                                  "type": "number"
                                 },
                                 "north": {
-                                  "type": "number",
-                                  "minimum": -15,
-                                  "maximum": 15
+                                  "type": "number"
                                 },
                                 "lift": {
                                   "type": "number",
@@ -249744,14 +249740,10 @@
                             "type": "object",
                             "properties": {
                               "east": {
-                                "type": "number",
-                                "minimum": -15,
-                                "maximum": 15
+                                "type": "number"
                               },
                               "north": {
-                                "type": "number",
-                                "minimum": -15,
-                                "maximum": 15
+                                "type": "number"
                               },
                               "lift": {
                                 "type": "number",

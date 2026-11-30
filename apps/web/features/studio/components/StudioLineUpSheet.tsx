@@ -1,12 +1,6 @@
 'use client';
 import type { LineUpScreen } from '@heliogrid/data/react';
-import {
-  type GroundPoint,
-  LINE_UP_COMPARE_STEP,
-  LINE_UP_SHIFT_MAX_M,
-  type LineUpEdges,
-  type MeasurementSystem,
-} from '@heliogrid/domain';
+import { LINE_UP_COMPARE_STEP, type MeasurementSystem } from '@heliogrid/domain';
 import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
 import { Button, IconButton, ShellGlyph, Slider, useFormat } from '@heliogrid/ui';
@@ -15,18 +9,6 @@ import { NudgeCross } from './NudgeCross';
 
 const PER_CENT = 100;
 const TENTHS = 10;
-/** An arrow's way counts toward a limit once it leans that way more than this. */
-const LEANS = 0.5;
-
-/** An arrow that way would pass the limit: it is off. */
-function offWayOf(edges: LineUpEdges) {
-  return (way: GroundPoint) =>
-    (way.north > LEANS && edges.north) ||
-    (way.north < -LEANS && edges.south) ||
-    (way.east > LEANS && edges.east) ||
-    (way.east < -LEANS && edges.west);
-}
-
 /**
  * Line up the picture (`T-M05-002`, RFC "Line up the true-position picture in 2D", board v7 frames
  * 4, 5, 8–10, 13): the studio's short sheet at the foot — the roof sheet's own, so nothing is new
@@ -62,7 +44,6 @@ export function StudioLineUpSheet({
   if (!open || status === null) return null;
   const length = (metres: number) =>
     format.roofHeight(Math.round(Math.abs(metres) * TENTHS) / TENTHS, units);
-  const reach = format.roofHeight(LINE_UP_SHIFT_MAX_M, units);
   const handMoved = status === 'by_hand';
   const back = (
     <Button variant="ghost" size="sm" disabled={!handMoved} onClick={moves.back}>
@@ -84,7 +65,7 @@ export function StudioLineUpSheet({
           </span>
           <span className="hg-line-up-line">
             <span className="hg-roof-sheet-line" role="status">
-              {words.lineUpLine(lineUp.line, reach)}
+              {words.lineUpLine(lineUp.line)}
             </span>
             {phone ? back : null}
           </span>
@@ -111,7 +92,6 @@ export function StudioLineUpSheet({
           }}
           turnOf={turnOf}
           onNudge={moves.nudge}
-          offWay={offWayOf(lineUp.edges)}
           showName={false}
         />
       </div>
