@@ -7,6 +7,7 @@ import {
   METRES_PER_PLAN_UNIT,
   type OwnPictureSay,
   ownPictureRemoved,
+  ownPictureSayWaits,
   ownPictureTurned,
   type PictureStamp,
   type PlanSnap,
@@ -149,8 +150,14 @@ export function useOwnPictureScreen(input: {
   const turnDeg = northOpen && own != null && editable ? (heldTurn ?? own.turnDeg) : null;
   const shownPicture = useMemo(() => pictureTurned(picture, heldTurn), [picture, heldTurn]);
   const northShown = northOpen && own != null;
-  const view = useMemo(
-    () => ({
+  const view = useMemo(() => {
+    const say = ownSayOf(
+      said !== null && said.on === document ? said.say : null,
+      document,
+      picture,
+      plan,
+    );
+    return {
       job: flow.job,
       north: turnDeg === null ? null : { turnDeg },
       plan,
@@ -158,15 +165,10 @@ export function useOwnPictureScreen(input: {
       landed,
       planSnap,
       cardOpen: unitCard !== null || plan?.picked === true || northShown,
-      say: ownSayOf(
-        said !== null && said.on === document ? said.say : null,
-        document,
-        picture,
-        plan,
-      ),
-    }),
-    [flow.job, turnDeg, plan, unitCard, landed, planSnap, northShown, said, document, picture],
-  );
+      say,
+      sayWaits: say !== null && ownPictureSayWaits(say),
+    };
+  }, [flow.job, turnDeg, plan, unitCard, landed, planSnap, northShown, said, document, picture]);
   const planHeld = (
     held: PlanInHand,
     done: boolean,

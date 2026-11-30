@@ -124,3 +124,11 @@ export const OWN_PICTURE_SAYS = [
   'plan_removed',
 ] as const;
 export type OwnPictureSay = (typeof OWN_PICTURE_SAYS)[number];
+
+/**
+ * A line that says to draw with the pencil waits until drawing starts; every other line reports
+ * what an act did, and goes by itself (plan §7.4).
+ */
+export function ownPictureSayWaits(say: OwnPictureSay): boolean {
+  return say === 'tap_outline' || say === 'drone_in_place';
+}

@@ -29,15 +29,31 @@
   font-size: var(--fs-caption);
 }
 
-/* An upright phone, where a note takes the foot's whole width (studio-tools.css). It lies over the
-   foot and moves nothing (owner): every tool keeps its place, and what it covers (the pencil, the
-   tool row) waits under it whole — nothing peeks over its edge, and nothing can be tapped or reached
-   by Tab through it. × gives them back. */
+/* A phone, upright or held sideways: a note never covers a tool. It stands above the foot's
+   tallest column — the zoom pill, Roofs over the pencil, the tool row on two rows — so the pencil,
+   Undo, Redo and zoom stay free to tap while it shows. Upright, it takes the foot's whole width, as
+   the Roofs list does. */
 @media (width < 968px) {
-  .hg-studio[data-upright="true"]:has(
-      > .hg-studio-bar[data-kind="note"][data-closable="true"]:not([data-above-job="true"])
-    )
-    :is(.hg-studio-pencil, .hg-studio-tools[data-side="row"]) {
-    visibility: hidden;
+  .hg-studio {
+    --hg-studio-foot-tools: calc(
+      max(
+        2 *
+        max(var(--studio-tool), var(--touch-min)),
+        2 *
+        var(--studio-tool) +
+        var(--studio-gap)
+      ) +
+      var(--studio-gap)
+    );
+  }
+
+  .hg-studio .hg-studio-bar[data-kind="note"]:not([data-above-job="true"], .hg-lidar-bar) {
+    margin-block-end: var(--hg-studio-foot-tools);
+  }
+
+  .hg-studio[data-upright="true"] .hg-studio-bar[data-kind="note"] {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    max-inline-size: 100%;
   }
 }

@@ -10,6 +10,8 @@ export interface PassingMessage {
   readonly asks: boolean;
   /** It holds a job in hand (a drag, a length in the box): it stays while the job lasts. */
   readonly stays: boolean;
+  /** Its act is also on the screen elsewhere (Adjust in the Picture menu): it goes by itself all the same. */
+  readonly actElsewhere?: boolean;
 }
 
 /** The one message in view, and how it is closed. */
@@ -23,8 +25,9 @@ export interface PassingMessageView<M extends PassingMessage> {
 const NONE: ReadonlySet<string> = new Set();
 
 /**
- * Of the messages there, the worst not closed is in view: × closes it, and one that only reports
- * goes by itself after `MESSAGE_DWELL_MS`. A closed message is forgotten once it is no longer
+ * Of the messages there, the worst not closed is in view — an error, a warning, a question, an
+ * info line — one at a time: × closes it, and one that only reports goes by itself after
+ * `MESSAGE_DWELL_MS`. A closed message is forgotten once it is no longer
  * said, so the same words said again later show again. `shows` narrows what may be in view for a
  * while (a job holds the screen) without forgetting what was closed among the rest.
  */
@@ -49,7 +52,8 @@ export function usePassingMessage<M extends PassingMessage>(
   const close = useCallback(() => {
     if (key !== null) setClosed((was) => new Set([...was, key]));
   }, [key]);
-  const fades = worst !== null && !worst.stays && goesByItself(worst.tone, worst.asks);
+  const fades =
+    worst !== null && !worst.stays && goesByItself(worst.tone, worst.asks, worst.actElsewhere);
   useEffect(() => {
     if (!fades) return;
     const timer = setTimeout(close, MESSAGE_DWELL_MS);

@@ -61,7 +61,10 @@ export interface BarFacts {
 
 type Candidate = Pick<BarView, 'tone' | 'line'> &
   Partial<Pick<BarView, 'chips' | 'act' | 'onClose' | 'closeLabel' | 'closable' | 'sign'>> & {
-    /** `false`: a line that holds a job in hand, or waits to be read, never goes by itself. */
+    /**
+     * `false`: a line that holds a job in hand, or waits to be read, never goes by itself. `true`
+     * on a line with an act: the act is also on the screen elsewhere, so the line goes by itself.
+     */
     readonly fades?: boolean;
   };
 
@@ -96,6 +99,7 @@ function message(tag: string, candidate: Candidate): BarView {
     sign: candidate.sign ?? null,
     asks: act !== null || chips !== null,
     stays: candidate.fades === false,
+    actElsewhere: candidate.fades === true,
   };
 }
 
@@ -103,7 +107,13 @@ function message(tag: string, candidate: Candidate): BarView {
 function stairsMessage(bar: Extract<RoofBar, { kind: 'roofs' }>, facts: BarFacts): BarView | null {
   const { studio, words } = facts;
   const moment = studio.stairsMoment;
-  const quiet = bar.said === null && bar.live === null && !bar.sizing && bar.picked === null;
+  // The question waits until nothing is in hand: no drag, no length, no roof picked.
+  const quiet =
+    bar.said === null &&
+    bar.live === null &&
+    !bar.sizing &&
+    bar.picked === null &&
+    studio.job === 'looking';
   if (moment === null || !quiet || facts.view !== 'top') return null;
   if (moment === 'ask') {
     return message('stairs', {
@@ -250,10 +260,10 @@ export function barMessagesOf(editing: StudioEditing, facts: BarFacts): BarView[
   const { studio, words } = facts;
   if (facts.part === 'hidden') return [];
   const { bar } = studio;
-  const own = studio.own.say === null ? null : words.ownSay(studio.own.say);
+  const { say, sayWaits } = studio.own;
   const moment =
-    own !== null
-      ? message('own', { tone: 'info', line: own, fades: false })
+    say !== null
+      ? message('own', { tone: 'info', line: words.ownSay(say), fades: !sayWaits })
       : bar?.kind === 'roofs'
         ? roofsMessage(bar, facts)
         : startMessage(facts, editing.kind === 'editor');

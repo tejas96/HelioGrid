@@ -46,6 +46,26 @@ describe('usePassingMessage', () => {
     expect(view.result.current.shown?.key).toBe('no-picture');
   });
 
+  it('lets an info line go by itself when its act is also elsewhere, and keeps a question', () => {
+    const lined = { ...say('lined-up', 'info', true), actElsewhere: true };
+    const view = shownOver([lined]);
+    act(() => vi.advanceTimersByTime(MESSAGE_DWELL_MS - 1));
+    expect(view.result.current.shown?.key).toBe('lined-up');
+    act(() => vi.advanceTimersByTime(1));
+    expect(view.result.current.shown).toBeNull();
+  });
+
+  it('shows one note at a time: a question first, the info line only after it', () => {
+    const view = shownOver([say('heights', 'info'), say('kind', 'info', true)]);
+    expect(view.result.current.shown?.key).toBe('kind');
+    act(() => vi.advanceTimersByTime(MESSAGE_DWELL_MS * 2));
+    expect(view.result.current.shown?.key).toBe('kind');
+    act(() => view.result.current.close());
+    expect(view.result.current.shown?.key).toBe('heights');
+    act(() => vi.advanceTimersByTime(MESSAGE_DWELL_MS));
+    expect(view.result.current.shown).toBeNull();
+  });
+
   it('keeps a warning and an error until closed', () => {
     const view = shownOver([say('cross', 'error')]);
     act(() => vi.advanceTimersByTime(MESSAGE_DWELL_MS * 2));

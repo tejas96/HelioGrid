@@ -116,11 +116,12 @@
   pointer-events: auto;
 }
 
-/* An upright phone: LiDAR's foot takes the whole width at the foot, over the tools, as every note
-   and the Roofs list do; × gives the tools back. */
+/* An upright phone: LiDAR's foot takes the whole width, above the foot's tallest column, as every
+   note does (studio-tools.css): it never covers a tool. */
 @media (width < 968px) {
   .hg-studio[data-upright="true"] .hg-lidar-foot {
-    grid-row: -2;
+    grid-row: 2 / -1;
+    margin-block-end: var(--hg-studio-foot-tools);
     z-index: 3;
     justify-self: stretch;
     inline-size: 100%;

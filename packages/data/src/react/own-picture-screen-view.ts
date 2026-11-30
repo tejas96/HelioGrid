@@ -25,6 +25,8 @@ export interface OwnPictureView {
   readonly cardOpen: boolean;
   /** What the bar says about your picture now; `null` leaves the bar its own line. */
   readonly say: OwnPictureSay | null;
+  /** The line says to draw with the pencil: it waits for the pencil; else it goes by itself. */
+  readonly sayWaits: boolean;
   /** The last drawn spot lies on the plan: where, and on its corner or its line, for its tag. */
   readonly planSnap: PlanSnap | null;
 }
