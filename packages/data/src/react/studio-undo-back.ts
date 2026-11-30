@@ -90,10 +90,13 @@ export function undoRedoOf(
   // Between the faces drawn by hand, with no corner in hand, they walk the history: Undo takes the
   // last face back, and drawing goes on.
   const walks = roofStep.kind === 'idle' || facesBetween(roofStep);
+  // A length in the box or a drag in hand: Undo puts it back, with or without a past.
+  const inHand = roofStep.kind === 'sizing' || roofStep.kind === 'dragging';
   const back =
-    roofStep.kind === 'drawing' && !walks
+    inHand ||
+    (roofStep.kind === 'drawing' && !walks
       ? roofStep.corners.length > 0 || roofStep.wiped !== null
-      : (roofStep.kind === 'idle' && Boolean(roofStep.left)) || (history?.past.length ?? 0) > 0;
+      : (roofStep.kind === 'idle' && Boolean(roofStep.left)) || (history?.past.length ?? 0) > 0);
   return { canUndo: back, canRedo: walks && (history?.future.length ?? 0) > 0 };
 }
 

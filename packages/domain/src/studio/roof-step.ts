@@ -273,10 +273,14 @@ const ON: Handlers = {
       ),
     ),
   remove_corner: (state, _event, document) => cornerGone(state, document),
-  history: (state, { undone, change }) =>
-    inState(state, 'idle', (looking) =>
-      stay(idle({ kind: undone ? 'undone' : 'redone', change }, looking.roof)),
-    ),
+  // The picked roof is found again by its id: a roof that went before it moves its number.
+  history: (state, { undone, change, after }, document) =>
+    inState(state, 'idle', (looking) => {
+      const id = looking.roof === null ? undefined : document.roofs[looking.roof]?.id;
+      const found = id === undefined ? -1 : after.roofs.findIndex((roof) => roof.id === id);
+      const said = { kind: undone ? 'undone' : 'redone', change } as const;
+      return stay(idle(said, found === -1 ? null : found));
+    }),
   pick_roof: (state, { roof, metres }, document) =>
     inState(state, 'idle', () => {
       const name = roofNameOf(document, roof) ?? undefined;

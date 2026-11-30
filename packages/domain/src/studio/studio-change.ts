@@ -19,7 +19,7 @@ export type StudioChange = (typeof STUDIO_CHANGES)[number];
 const sameHeight = (a: Roof, b: Roof) =>
   a.height?.metres === b.height?.metres && a.height?.setBy === b.height?.setBy;
 
-/** The change from `before` to `after`: the biggest one first, as a person would name it. */
+/** The change from `before` to `after`: the biggest one first, as the person would name it. */
 export function studioChangeOf(before: StudioDocument, after: StudioDocument): StudioChange {
   if (after.roofs.length > before.roofs.length) return 'roof_added';
   if (after.roofs.length < before.roofs.length) return 'roof_deleted';
@@ -29,9 +29,11 @@ export function studioChangeOf(before: StudioDocument, after: StudioDocument): S
   }
   if (after.pictureScale !== before.pictureScale) return 'size';
   const pairs = after.roofs.map((roof, i) => [before.roofs[i] as Roof, roof] as const);
-  if (pairs.some(([was, now]) => !sameHeight(was, now))) return 'height';
+  // Named by what the person did: a shape changed may bring a new height read for it, never the
+  // other way round.
   if (pairs.some(([was, now]) => was.corners !== now.corners || was.edges !== now.edges)) {
     return 'shape';
   }
+  if (pairs.some(([was, now]) => !sameHeight(was, now))) return 'height';
   return 'other';
 }

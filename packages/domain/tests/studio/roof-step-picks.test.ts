@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { StudioDocument } from '../../src/studio/document';
 import { dragBeforeOf, handlesRoofOf, heldCircleOf } from '../../src/studio/roof-step-view';
 import { CLOSE, drawn, p, RECTANGLE, run } from './roof-step-run';
 
@@ -129,11 +130,45 @@ describe('Undo and Redo: the bar names them, the roof stays picked (T-M05-002)',
     const { state } = run(
       [
         { kind: 'tap', at: p(4, 3), system: 'metric' },
-        { kind: 'history', undone, change: 'shape' },
+        { kind: 'history', undone, change: 'shape', after: drawn },
       ],
       drawn,
     );
     expect(state).toEqual({ kind: 'idle', roof: 0, picked: null, said: { kind, change: 'shape' } });
+  });
+});
+
+describe('Undo and Redo keep the picked roof by its id, never by its number (T-M05-002)', () => {
+  const two = run(
+    [
+      { kind: 'draw', magnet: true },
+      { kind: 'tap', at: p(20, 0), system: 'metric' },
+      { kind: 'tap', at: p(26, 0), system: 'metric' },
+      { kind: 'tap', at: p(26, 5), system: 'metric' },
+      { kind: 'tap', at: p(20, 5), system: 'metric' },
+      { ...CLOSE, id: 'roof-2' },
+    ],
+    drawn,
+  );
+  const [first, second] = two.document.roofs;
+  it.each([
+    // the design after the step → the roof picked after it
+    [
+      'the roof before it went: the picked one keeps its id',
+      { ...two.document, roofs: [second] },
+      0,
+    ],
+    ['the picked roof itself went: none is picked', { ...two.document, roofs: [first] }, null],
+    ['nothing moved', two.document, 1],
+  ] as const)('%s', (_why, after, picked) => {
+    const { state } = run(
+      [
+        { kind: 'tap', at: p(24, 3), system: 'metric' },
+        { kind: 'history', undone: true, change: 'roof_deleted', after: after as StudioDocument },
+      ],
+      two.document,
+    );
+    expect(state.kind === 'idle' ? state.roof : 'busy').toBe(picked);
   });
 });
 

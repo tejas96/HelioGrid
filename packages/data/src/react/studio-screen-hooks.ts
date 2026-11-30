@@ -31,6 +31,8 @@ export { STUDIO_HELD_FIELDS, useSteadyStudio, useSunlessStudio } from './steady-
 export type { StudioEditing, StudioPicture } from './studio-document-state';
 export type { StudioMoments } from './studio-haptics';
 export { studioHapticOf, studioMomentsOf } from './studio-haptics';
+export type { KeyField } from './studio-keys';
+export { deletesPickedRoof, typesText } from './studio-keys';
 export type { FootHolder, StudioOnTop } from './studio-on-top';
 export { footHolderOf, lidarAboveSun, studioOpenOf } from './studio-on-top';
 export type { StudioSaveState } from './studio-save-queue';

@@ -1,5 +1,10 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
+import {
+  deletesPickedRoof,
+  type KeyField,
+  type StudioScreen,
+  typesText,
+} from '@heliogrid/data/react';
 import type { GroundPoint } from '@heliogrid/domain';
 import {
   type PointerEvent,
@@ -49,10 +54,17 @@ function roofKey(event: KeyboardEvent, studio: StudioScreen): void {
     event.preventDefault();
     studio.moves.draw();
   }
-  if (event.key === 'Delete' && studio.view === 'top') {
+  if (deletesPickedRoof(event.key) && studio.view === 'top') {
     event.preventDefault();
     studio.moves.deleteRoof();
   }
+}
+
+/** The focused control as the studio's keys read it (`typesText`). */
+function keyFieldOf(target: EventTarget | null): KeyField | null {
+  if (!(target instanceof HTMLElement)) return null;
+  const type = target instanceof HTMLInputElement ? target.type : null;
+  return { tag: target.tagName, type, editable: target.isContentEditable };
 }
 
 /** A key pressed over the studio: Backspace and Enter while drawing, Undo and Redo, and Esc. */
@@ -62,15 +74,17 @@ function drawKey(
   can: { readonly close: boolean; readonly undo: boolean; readonly redo: boolean },
 ): void {
   const { roofStep, moves } = studio;
-  // Backspace, Enter and Undo typed into a field are that field's own.
+  // Backspace and Undo typed into a text field are that field's own; on a slider or a switch they
+  // are the studio's.
   const target = event.target;
-  const typing = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
+  const typing = typesText(keyFieldOf(target));
   if (event.key === 'Backspace' && roofStep.kind === 'drawing' && !typing) {
     event.preventDefault();
     moves.undo();
   }
-  // Enter is Close shape while drawing, as it is the main act; on a button it is the button's.
-  if (event.key === 'Enter' && can.close && !typing && !(target instanceof HTMLButtonElement)) {
+  // Enter is Close shape while drawing, as it is the main act; on a control it is the control's.
+  const control = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
+  if (event.key === 'Enter' && can.close && !control && !(target instanceof HTMLButtonElement)) {
     event.preventDefault();
     moves.close();
   }

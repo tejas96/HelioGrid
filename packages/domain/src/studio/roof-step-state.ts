@@ -257,7 +257,13 @@ export type RoofStepEvent =
   | { readonly kind: 'release' }
   | { readonly kind: 'pick_corner'; readonly corner: CornerRef | null }
   /** Undo or Redo with nothing in hand: the design steps back or on. */
-  | { readonly kind: 'history'; readonly undone: boolean; readonly change: StudioChange }
+  | {
+      readonly kind: 'history';
+      readonly undone: boolean;
+      readonly change: StudioChange;
+      /** The design after the step: the picked roof is found again in it by its id. */
+      readonly after: StudioDocument;
+    }
   /** Edit outline in 2D, from a roof's 3D sheet: that roof is picked; `metres` is its height. */
   | { readonly kind: 'pick_roof'; readonly roof: number; readonly metres: number }
   | { readonly kind: 'remove_corner' };
