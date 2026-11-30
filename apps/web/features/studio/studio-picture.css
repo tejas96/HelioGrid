@@ -73,6 +73,14 @@
   white-space: nowrap;
 }
 
+/* An upright phone: the chip names the picture alone, so the head stays low over the map; each
+   picture's source and sharpness are in the Picture menu (owner, 30 Nov). */
+@media (width < 968px) {
+  .hg-studio[data-upright="true"] .hg-studio-chip-source {
+    display: none;
+  }
+}
+
 /* The picture's name is never cut: where the head is narrow (a phone) it wraps to a second line. */
 .hg-studio-chip-title {
   font-size: var(--fs-body-sm);
