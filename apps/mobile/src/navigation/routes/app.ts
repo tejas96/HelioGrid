@@ -121,12 +121,15 @@ export const appScreens = {
   },
   /**
    * One design's own page (`SCR-M05-02`) at `designs/<id>`, where the studio opens: a lead's
-   * Designs section and Site details open it.
+   * Designs section and Site details open it. A drag on the studio is the map's — a pan, a turn,
+   * a slider — so the iPhone's swipe-back starts at the screen's edge alone: from iOS 26 it is
+   * taken anywhere on the page unless a screen says otherwise.
    */
   Design: {
     screen: DesignScreen,
     if: useHasHome,
     linking: 'designs/:designId',
+    options: { fullScreenGestureEnabled: false },
   },
   /** The Site details a design starts with (`SCR-M05-01`) at `designs/<id>/site`, as the web's. */
   SiteDetails: {
