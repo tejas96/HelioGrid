@@ -20,6 +20,7 @@ import {
   fitDistance,
   fitMiddle,
   fitSpread,
+  fitSpreadLeast,
   LIDAR_TILT_MAX,
   POSE,
   poseTilt,
@@ -228,7 +229,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
     if (rig === null || to === null) return poseFor(view, !still);
     // The limit the sun's frame widened is let go: the view comes in to where the picture holds it.
     const at = new Vector3(to.target.east, to.upM, -to.target.north);
-    const frame = { distance: 0, going: to.distance, at, tilt: to.tilt, turn: to.turn };
+    const frame = { distance: roofsFrame(), going: to.distance, at, tilt: to.tilt, turn: to.turn };
     flyTo(rig, { ...frame, move: !still, fade: true });
   });
 
@@ -240,23 +241,24 @@ export const StudioCameraRig = memo(function StudioCameraRig({
    * The view framed round the roofs, or round the pin before a roof, flown to or set at once;
    * `turn`: turned and tilted to the view's own pose, else kept as the person left it.
    */
+  /** The farthest the camera must be able to stand: every roof whole in view; 0 before a roof. */
+  const roofsFrame = () => (fit === null ? 0 : fitDistance(size, free, fitSpreadLeast(fit)));
   const poseFor = (to: StudioView, move: boolean, fade = true, turn = true) => {
     const rig = controls.current;
     if (rig === null) return;
-    const screen = { width: size.width, height: size.height };
-    const bars = { top: free.top, bottom: free.bottom };
-    const spread = fit === null ? null : fitSpread(fit);
-    // The roofs framed with room round them; the camera's own limits keep the picture sharp.
+    // The roofs framed with room round them; before a roof, the picture at its own sharpness.
+    const framed = roofsFrame();
     const distance =
-      spread !== null
-        ? fitDistance(screen, bars, spread)
+      fit !== null
+        ? fitDistance(size, free, fitSpread(fit))
         : (openingDistance(openingMetresPerPixel, size, window.devicePixelRatio) ??
-          fitDistance(screen, bars));
+          fitDistance(size, free));
     const { upM, ...middle } = fitMiddle(fit);
-    // A frame of the roofs never widens the far limit: the picture always fills the view, and a
-    // limit a frame once widened (the sun's path) is let go here.
+    // The picture fills the view where it can, but the camera may always stand far enough to
+    // show every roof whole (`framed`): a site's roofs can lie wider than the picture's sharp
+    // ground. A limit the sun's path widened is let go here.
     flyTo(rig, {
-      distance: 0,
+      distance: framed,
       going: distance,
       at: new Vector3(middle.east, upM, -middle.north),
       tilt: poseTilt(to, lidar, turn, framing.tiltOf(rig)),

@@ -44,6 +44,18 @@ export function fitSpread(fit: GroundBox): number {
   return (Math.max(fit.east - fit.west, fit.north - fit.south) / 2) * FIT_ROOM;
 }
 
+/** The least room round the roofs, as a share of their size, from as far as the camera may stand. */
+const FIT_ROOM_LEAST = 1.15;
+
+/**
+ * The ground the camera's farthest stand frames round a box of roofs: every roof whole, with a
+ * little room. The picture fills the view where it can; roofs that lie wider than its sharp
+ * ground are still all shown, with the picture's edge in sight.
+ */
+export function fitSpreadLeast(fit: GroundBox): number {
+  return (Math.max(fit.east - fit.west, fit.north - fit.south) / 2) * FIT_ROOM_LEAST;
+}
+
 /** The camera's pose for each view: its tilt from straight down and its compass turn. */
 export const POSE: Record<StudioView, { readonly tilt: number; readonly turn: number }> = {
   top: { tilt: 0, turn: 0 },
