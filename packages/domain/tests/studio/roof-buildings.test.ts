@@ -201,7 +201,7 @@ describe('Match the scan', () => {
   it('a roof the scan reads nothing in keeps its height', () => {
     const design = designOf({ ...roofOf('lone', boxOf(40, 40, 44, 44)), height: person });
     const [building] = buildingsOf(design);
-    const fit = { shift: null, beyondReach: false, reads: {}, ranges: {} };
+    const fit = { shift: null, beyondReach: false, cover: 0, reads: {}, ranges: {} };
     if (building === undefined) throw new Error('no building');
     expect(scanMatched(design, [{ building, fit }], FACTS)).toEqual(design);
   });

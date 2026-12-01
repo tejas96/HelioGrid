@@ -17,8 +17,13 @@ export type LidarHint =
   /** A drag the magnet holds on the scan: let go, and the building sits where the scan sees it. */
   | { readonly kind: 'on_scan' };
 
-/** The one message at the foot: Moved · Undo. */
-export type LidarFoot = { readonly kind: 'moved'; readonly metres: number };
+/**
+ * The one note at the foot: Moved · Undo after a move; or, once per opening, how many roofs the
+ * system placed where the scan sees them — a system value, so no Undo.
+ */
+export type LidarFoot =
+  | { readonly kind: 'moved'; readonly metres: number }
+  | { readonly kind: 'placed'; readonly count: number };
 
 /**
  * Where the picked roofs stand against the scan: on it, or off it — the one building's shift to
@@ -53,6 +58,8 @@ export interface LidarMoment {
   readonly onScan: boolean;
   /** How far the last move took the building, while its Undo still stands; `null` with none. */
   readonly movedM: number | null;
+  /** How many roofs the system placed on the scan this opening, while that is said; `null` with none. */
+  readonly placed: number | null;
 }
 
 /** A move is said to the 10 cm, as its arrows step. */
@@ -78,11 +85,13 @@ export function lidarHintOf(moment: LidarMoment): LidarHint | null {
 /** The message at the foot; `null` when there is none. */
 export function lidarFootOf(moment: LidarMoment): LidarFoot | null {
   const { view } = moment;
-  if (!view.on || !moment.scanIn || !moment.canEdit || !moment.sheetOpen) return null;
-  if (moment.movedM !== null && moment.draggedM === null) {
-    return { kind: 'moved', metres: toDm(moment.movedM) };
+  if (!view.on || !moment.scanIn || !moment.canEdit) return null;
+  if (moment.sheetOpen) {
+    return moment.movedM !== null && moment.draggedM === null
+      ? { kind: 'moved', metres: toDm(moment.movedM) }
+      : null;
   }
-  return null;
+  return moment.placed === null ? null : { kind: 'placed', count: moment.placed };
 }
 
 /**

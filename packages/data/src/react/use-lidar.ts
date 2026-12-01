@@ -3,8 +3,10 @@ import type { SiteDataWire } from '@heliogrid/contracts';
 import {
   type GroundPoint,
   type History,
+  historyWithTruePlaces,
   type LidarEvent,
   type LidarView,
+  MESSAGE_DWELL_MS,
   onlySiteHeightsBetween,
   type Read,
   type RoofFacts,
@@ -13,8 +15,16 @@ import {
   type SiteLineUp,
   type SiteReads,
   type StudioDocument,
+  type TruePlaceMove,
+  truePlaceStepsOf,
 } from '@heliogrid/domain';
-import { buildingsOf, roofsMoved } from '@heliogrid/domain/studio-kernel';
+import {
+  type BuildingScanFit,
+  buildingsOf,
+  type DrawnBuilding,
+  roofsMoved,
+  sureShiftOf,
+} from '@heliogrid/domain/studio-kernel';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { lidarMovesOf } from './lidar-moves';
 import { lidarPicksOf } from './lidar-picks';
@@ -39,6 +49,8 @@ interface LidarInput {
   readonly history: History<StudioDocument> | null;
   readonly latest: { current: History<StudioDocument> | null };
   readonly change: (next: History<StudioDocument>) => void;
+  /** A system value written in (`historyWithTruePlaces`): not a person's edit, not an Undo step. */
+  readonly system: (next: History<StudioDocument>) => void;
   readonly editable: boolean;
   readonly facts: RoofFacts;
   readonly site: {
@@ -111,6 +123,8 @@ export function useLidar(input: LidarInput): {
     setMovedM(null);
   }, [sheetRoof]);
 
+  const placed = useSystemPlaces({ ...input, buildings, fits });
+
   const picks = useMemo(
     () =>
       lidarPicksOf({
@@ -139,7 +153,7 @@ export function useLidar(input: LidarInput): {
     () =>
       lidarScreenOf({
         ...{ view, scan, mesh, photo, editable, document, buildings, picks, siteLineUp },
-        ...{ sunlight, drag, holding, onScan, movedM, mapDrag },
+        ...{ sunlight, drag, holding, onScan, movedM, mapDrag, placed },
       }),
     [
       view,
@@ -157,6 +171,7 @@ export function useLidar(input: LidarInput): {
       onScan,
       movedM,
       mapDrag,
+      placed,
     ],
   );
   // LiDAR moves the roofs' true places: a tap shows the straight-down picture first, where they are.
@@ -209,4 +224,63 @@ function previewOf(held: {
   return drag !== null && base !== null
     ? roofsMoved(base.present, held.roots, drag).document
     : null;
+}
+
+/** Each building's sure move onto the scan, by its roofs' ids (`sureShiftOf`); none for the rest. */
+function sureMovesOf(
+  document: StudioDocument,
+  buildings: readonly DrawnBuilding[],
+  fits: readonly BuildingScanFit[],
+): TruePlaceMove[] {
+  const idOf = (index: number) => document.roofs[index]?.id ?? '';
+  return buildings.flatMap((building, i) => {
+    const fit = fits[i];
+    const by = fit === undefined ? null : sureShiftOf(fit, building.roofs.map(idOf));
+    return by === null ? [] : [{ roofs: building.members.map(idOf), by }];
+  });
+}
+
+/**
+ * The system's place (`T-M05-002`, B2): when the fits come, each roof whose straight-down place is
+ * the system's goes onto the scan on a sure fit, as a system value. Said once per opening, for an
+ * editor, with how many roofs on the ground it placed; the note goes after a while.
+ */
+function useSystemPlaces(input: {
+  readonly view: LidarView;
+  readonly latest: { current: History<StudioDocument> | null };
+  readonly system: (next: History<StudioDocument>) => void;
+  readonly editable: boolean;
+  readonly buildings: readonly DrawnBuilding[];
+  readonly fits: readonly BuildingScanFit[] | null;
+}): number | null {
+  const { view, fits, buildings } = input;
+  const [placed, setPlaced] = useState<number | null>(null);
+  const said = useRef(false);
+  useEffect(() => {
+    if (view.on) return;
+    said.current = false;
+    setPlaced(null);
+  }, [view.on]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: new fits are what place the roofs
+  useEffect(() => {
+    const now = input.latest.current;
+    if (!view.on || fits === null || now === null) return;
+    const moves = sureMovesOf(now.present, buildings, fits);
+    const next = historyWithTruePlaces(now, moves);
+    if (next === now) return;
+    const steps = truePlaceStepsOf(now.present, moves);
+    const count = buildings
+      .flatMap((building) => building.roofs)
+      .filter((index) => steps.has(now.present.roofs[index]?.id ?? '')).length;
+    input.system(next);
+    if (said.current || !input.editable || count === 0) return;
+    said.current = true;
+    setPlaced(count);
+  }, [view.on, fits]);
+  useEffect(() => {
+    if (placed === null) return;
+    const timer = setTimeout(() => setPlaced(null), MESSAGE_DWELL_MS);
+    return () => clearTimeout(timer);
+  }, [placed]);
+  return placed;
 }

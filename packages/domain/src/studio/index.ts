@@ -278,6 +278,7 @@ export {
   sunChartStartOf,
 } from './sun-chart-axis';
 export { topTagSpot, topTagSpotsOf } from './top-tag-spot';
+export * from './true-place';
 export {
   type HistorySeen,
   historySeenAfter,

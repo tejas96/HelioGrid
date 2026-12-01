@@ -38,7 +38,7 @@ import { studioFocusOf } from './studio-screen-focus';
 import { useStudioScreenMoves } from './studio-screen-moves';
 import type { StudioScreen } from './studio-screen-view';
 import { undoRedoMoves, undoRedoOf, useUndoSlots } from './studio-undo-back';
-import { allClosed, changeOf, drawOf, pictureUpdatedFor, seeOf } from './studio-views';
+import { allClosed, drawOf, pictureUpdatedFor, seeOf, useStudioChanges } from './studio-views';
 import { useStudioPicture } from './use-design-picture';
 import { useDesignScreen } from './use-design-screen';
 import { useLidar } from './use-lidar';
@@ -83,10 +83,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   );
   const editable = editing.kind === 'editor' && saving.kind !== 'saved-first';
 
-  const change = useMemo(
-    () => changeOf(editable, latest, setHistory, queue),
-    [editable, latest, setHistory, queue],
-  );
+  const { change, system } = useStudioChanges(editable, latest, setHistory, queue);
 
   const document = history?.present ?? null;
   const skyRead = useRead(skyQuery);
@@ -147,7 +144,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const { roofSheet } = sheet.state;
   const numbers = roof.numbersNow(roofSheet, sheet.state.sheetPart);
   const lidar = useLidar({
-    ...{ designId, history, latest, change, editable, facts, site },
+    ...{ designId, history, latest, change, system, editable, facts, site },
     view: lidarView,
     dispatch: lidarAct,
     heights: roof.view.heights,

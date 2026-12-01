@@ -13,6 +13,7 @@ import {
   type StudioView,
   type ViewPlace,
 } from '@heliogrid/domain';
+import { useMemo } from 'react';
 import type { StudioPicture } from './studio-document-state';
 
 /**
@@ -87,6 +88,39 @@ export function changeOf(
     const kept = historyWithPlacesKept(latest.current, next);
     setHistory(kept);
     queue.put(kept.present);
+  };
+}
+
+/** A person's change and a system value, each made once for what it writes to. */
+export function useStudioChanges(
+  editable: boolean,
+  latest: { readonly current: History<StudioDocument> | null },
+  setHistory: (next: History<StudioDocument>) => void,
+  queue: { readonly put: (document: StudioDocument) => void },
+) {
+  const change = useMemo(
+    () => changeOf(editable, latest, setHistory, queue),
+    [editable, latest, setHistory, queue],
+  );
+  const system = useMemo(
+    () => systemChangeOf(editable, setHistory, queue),
+    [editable, setHistory, queue],
+  );
+  return { change, system };
+}
+
+/**
+ * A system value written in — the system's place on the scan: shown, and for an editor saved in one
+ * quiet write; never an Undo step, and never saved for a reader.
+ */
+export function systemChangeOf(
+  editable: boolean,
+  setHistory: (next: History<StudioDocument>) => void,
+  queue: { readonly put: (document: StudioDocument) => void },
+): (next: History<StudioDocument>) => void {
+  return (next) => {
+    setHistory(next);
+    if (editable) queue.put(next.present);
   };
 }
 

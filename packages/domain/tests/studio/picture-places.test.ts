@@ -3,7 +3,6 @@ import type { StudioDocument } from '../../src/studio/document';
 import { historyAfter, historyOf, historyUndone } from '../../src/studio/history';
 import { ownPictureLaid, ownPictureRemoved } from '../../src/studio/own-picture-acts';
 import {
-  historyWithPlacesKept,
   pictureSwitched,
   placesAligned,
   placesKept,
@@ -14,6 +13,7 @@ import {
 import { roofsMoved } from '../../src/studio/roof-buildings';
 import { lengthSet, lengthSizesPicture } from '../../src/studio/roof-length';
 import { studioChangeOf } from '../../src/studio/studio-change';
+import { historyWithPlacesKept } from '../../src/studio/true-place';
 import { box, designOf, p, SHED, stairOn, TERRACE } from './roof-meet-support';
 
 /**

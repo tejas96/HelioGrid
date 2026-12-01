@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { StudioDocument } from '../../src/studio/document';
-import { truePlaceByOf } from '../../src/studio/picture-places';
+import { truePlaceByOf } from '../../src/studio/true-place';
 import { box, designOf, roofOf } from './roof-meet-support';
 
 /**

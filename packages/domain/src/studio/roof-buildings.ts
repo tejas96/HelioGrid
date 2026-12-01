@@ -76,6 +76,11 @@ export interface BuildingScanFit {
    * since its reads where it stands are not of its building.
    */
   readonly beyondReach: boolean;
+  /**
+   * The share of the building that lies on a scan building at its shift (or where it stands), 0 to
+   * 1: a sure fit needs 90 % (`sureShiftOf`).
+   */
+  readonly cover: number;
   /** What the scan reads in each of its roofs at that place (or where it stands), by roof id. */
   readonly reads: Readonly<Record<string, RoofDataRead>>;
   /** The scan's low and high in each of its roofs there, above its ground, by roof id. */

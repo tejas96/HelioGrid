@@ -129,7 +129,7 @@ function pastReach(best: Tried, coverOf: (shift: GroundPoint) => number, onHere:
 function scanShiftOf(
   points: readonly GroundPoint[],
   outlines: readonly Outline[],
-): Pick<BuildingScanFit, 'shift' | 'beyondReach'> {
+): Pick<BuildingScanFit, 'shift' | 'beyondReach' | 'cover'> {
   const coverOf = (shift: GroundPoint) => coverAt(points, outlines, shift);
   const here = coverOf({ east: 0, north: 0 });
   const tryAll = (shifts: readonly GroundPoint[]) =>
@@ -139,16 +139,41 @@ function scanShiftOf(
     coverOf,
   );
   const best = bestOf(tryAll(shiftsRound(coarse, COARSE_STEP_M, FINE_STEP_M)), coverOf);
+  const share = (count: number) => (points.length === 0 ? 0 : count / points.length);
   if (pastReach(best, coverOf, here >= points.length / 2))
-    return { shift: null, beyondReach: true };
+    return { shift: null, beyondReach: true, cover: share(here) };
   const far = Math.hypot(best.east, best.north);
   if (best.cover <= here * BETTER_BY || best.cover === 0 || far < MOVE_MIN_M) {
-    return { shift: null, beyondReach: false };
+    return { shift: null, beyondReach: false, cover: share(here) };
   }
-  return { shift: { east: toCm(best.east), north: toCm(best.north) }, beyondReach: false };
+  return {
+    shift: { east: toCm(best.east), north: toCm(best.north) },
+    beyondReach: false,
+    cover: share(best.cover),
+  };
 }
 
-const NO_FIT = { shift: null, beyondReach: false } as const;
+const NO_FIT = { shift: null, beyondReach: false, cover: 0 } as const;
+
+/** A sure fit lays this share of its building or more on a scan building. */
+const SURE_COVER = 0.9;
+
+/**
+ * Where the system may move a building (`T-M05-002`, M4): its fit's shift when the fit is sure — a
+ * clear read in every roof on its ground, within the reach, and 90 % or more of it on a scan
+ * building there; else `null`, and the building stays where it is drawn.
+ */
+export function sureShiftOf(
+  fit: Pick<BuildingScanFit, 'shift' | 'beyondReach' | 'cover' | 'reads'>,
+  ground: readonly string[],
+): GroundPoint | null {
+  if (fit.shift === null || fit.beyondReach || fit.cover < SURE_COVER) return null;
+  const clear = ground.every((id) => {
+    const read = fit.reads[id];
+    return read?.kind === 'roof' && read.clear;
+  });
+  return clear ? fit.shift : null;
+}
 
 /**
  * Each building's fit: its shift onto the scan, and what the height map reads in each of its roofs
@@ -173,7 +198,7 @@ export function scanFitsOf(input: {
     return { ring, ...ringBox(ring) };
   });
   return input.buildings.map((building) => {
-    const { shift, beyondReach } =
+    const { shift, beyondReach, cover } =
       outlines.length === 0 ? NO_FIT : scanShiftOf(samplesOf(building.ground), outlines);
     const by = shift ?? { east: 0, north: 0 };
     const placed = building.members.map((roof) => ({
@@ -186,6 +211,7 @@ export function scanFitsOf(input: {
         return range === null ? [] : [[roof.id, range]];
       }),
     );
-    return { shift, beyondReach, reads: roofDataReadsOf(placed, input.grids, lineUp), ranges };
+    const reads = roofDataReadsOf(placed, input.grids, lineUp);
+    return { shift, beyondReach, cover, reads, ranges };
   });
 }

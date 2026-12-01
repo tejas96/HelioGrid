@@ -4,7 +4,10 @@ import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { useFormat } from '@heliogrid/ui';
 import { StudioFootNote } from './StudioFootNote';
 
-/** LiDAR's one note with one action: Moved · Undo after a move, above the roof's sheet. */
+/**
+ * LiDAR's one note: Moved · Undo after a move, above the roof's sheet; or, once per opening, how
+ * many roofs the system placed on the scan — a system value, so no Undo, and it goes by itself.
+ */
 export function LidarFootMessage({
   studio,
   words,
@@ -15,13 +18,14 @@ export function LidarFootMessage({
   const format = useFormat();
   const { foot, moves } = studio.lidar;
   if (foot === null) return null;
-  const distance = format.roofHeight(foot.metres, studio.units);
+  const moved = foot.kind === 'moved';
+  const distance = moved ? format.roofHeight(foot.metres, studio.units) : '';
   return (
     <StudioFootNote
       className="hg-lidar-bar"
       tone="info"
       line={words.lidarFoot(foot, distance)}
-      act={{ label: words.undo, onPress: moves.undoMove }}
+      act={moved ? { label: words.undo, onPress: moves.undoMove } : null}
       close={null}
     />
   );

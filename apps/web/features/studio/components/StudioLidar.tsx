@@ -5,6 +5,7 @@ import { IconButton, LoadingBars, SegmentedControl, ShellGlyph, useFormat } from
 import { memo, type Ref, type RefObject, useRef } from 'react';
 import type { footRefsOf } from './canvas-foot';
 import { StudioFootNote } from './StudioFootNote';
+import { LidarFootMessage } from './StudioLidarFootMessage';
 import { StudioLidarKey } from './StudioLidarKey';
 
 /**
@@ -187,12 +188,13 @@ export function StudioLidarFoot({
       </div>
     );
   }
-  const { view } = lidar;
+  const { view, foot } = lidar;
   const keyShown = phone && (view.sunlight || view.look === 'heights');
-  if (!keyShown) return null;
+  if (foot === null && !keyShown) return null;
   return (
     <div ref={footRef} className="hg-lidar-foot" data-above-sun={aboveSun}>
-      <StudioLidarKey studio={studio} words={words} inPanel={false} />
+      {keyShown ? <StudioLidarKey studio={studio} words={words} inPanel={false} /> : null}
+      <LidarFootMessage studio={studio} words={words} />
     </div>
   );
 }

@@ -35,6 +35,8 @@ export interface LidarScreenFacts {
   readonly onScan: boolean;
   readonly movedM: number | null;
   readonly mapDrag: SiteLineUp | null;
+  /** How many roofs the system placed this opening, while that is said. */
+  readonly placed: number | null;
 }
 
 /** LiDAR's screen but its moves, from what it is built from alone: the same facts, the same screen. */
@@ -52,6 +54,7 @@ export function lidarScreenOf(at: LidarScreenFacts): Omit<LidarScreen, 'moves'> 
     holding: at.holding,
     onScan: at.onScan,
     movedM: at.movedM,
+    placed: at.placed,
   };
   const sunOf = (index: number) => shareOf(at.sunlight?.[roofs[index]?.id ?? '']);
   return {

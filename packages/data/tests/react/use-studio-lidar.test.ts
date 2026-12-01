@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import { roofsOn } from '@heliogrid/domain';
 import { onlineManager } from '@tanstack/react-query';
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
@@ -16,8 +17,14 @@ import { settle } from './studio-origin';
  * height data keeps the button off.
  */
 
+/** The roof's straight-down place is the person's: the system leaves it where it is drawn. */
+const personsPlace = () => {
+  stored.document = { ...stored.document, truePlaceBy: { [TRACED.id]: 'person' } };
+};
+
 describe('LiDAR in the 3D view', () => {
   it('the button opens the 3D with the scan, Photo first; a tap opens the roof’s sheet with where the scan sees it', async () => {
+    personsPlace();
     const view = await opened();
     expect(view.result.current.focus(false).lidar).toBe('shown');
     act(() => view.result.current.lidar.moves.toggle(true));
@@ -33,6 +40,74 @@ describe('LiDAR in the 3D view', () => {
     const status = view.result.current.lidar.sheet?.status;
     expect(status?.kind === 'off' && status.shift?.east).toBeCloseTo(3, 1);
     expect(view.result.current.lidar.sheet?.moves).toBe('roof');
+  });
+
+  it('on a sure fit the system sets the straight-down place in one quiet save, and says it once (B2, M2)', async () => {
+    const view = await opened();
+    act(() => view.result.current.lidar.moves.toggle(true));
+    await waitFor(() =>
+      expect(view.result.current.lidar.foot).toEqual({ kind: 'placed', count: 1 }),
+    );
+    const placed = view.result.current.document;
+    if (placed === null) throw new Error('no design');
+    // On the scan at its straight-down place; where it was traced on the sky picture, it stays.
+    expect(roofsOn(placed, 'straight_down')[0]?.corners[0]?.east).toBeCloseTo(3, 1);
+    expect(roofsOn(placed, 'straight_down')[0]?.corners[0]?.north).toBeCloseTo(2, 1);
+    expect(placed.roofs[0]?.corners).toEqual(TRACED.corners);
+    expect(placed.truePlaceBy).toEqual({ [TRACED.id]: 'system' });
+    await waitFor(() => expect(stored.saves).toHaveLength(1));
+    // Not an Undo step.
+    expect(view.result.current.canUndo).toBe(false);
+    // Closed and opened again: on the scan already, nothing more is placed or said or saved.
+    act(() => view.result.current.lidar.moves.toggle(true));
+    act(() => view.result.current.lidar.moves.toggle(true));
+    await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
+    await settle();
+    expect(view.result.current.lidar.foot).toBeNull();
+    expect(stored.saves).toHaveLength(1);
+  });
+
+  it('a reader’s open places nothing it saves, and says nothing (Q-B15)', async () => {
+    const view = await opened(false);
+    act(() => view.result.current.lidar.moves.toggle(true));
+    await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
+    await settle();
+    expect(view.result.current.lidar.foot).toBeNull();
+    expect(stored.saves).toHaveLength(0);
+  });
+
+  it('a place the person set is never moved by the system (R1)', async () => {
+    stored.document = { ...stored.document, truePlaceBy: { [TRACED.id]: 'person' } };
+    const view = await opened();
+    act(() => view.result.current.lidar.moves.toggle(true));
+    await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
+    act(() => view.result.current.lidar.moves.tapRoof(0));
+    await waitFor(() => expect(view.result.current.lidar.sheet?.status?.kind).toBe('off'));
+    expect(view.result.current.lidar.foot).toBeNull();
+    expect(stored.saves).toHaveLength(0);
+  });
+
+  it('an unclear read is not a sure fit: the roof stays where it is drawn (M4)', async () => {
+    // A scan block with a steep ridge: the read where the roof would sit is unclear.
+    const ridged = scanned();
+    const view = await opened(true, ridged, {
+      ...readSiteInPlace,
+      fits: async (ask) =>
+        (await readSiteInPlace.fits(ask)).map((fit) => ({
+          ...fit,
+          reads: Object.fromEntries(
+            Object.entries(fit.reads).map(([id, read]) => [
+              id,
+              read.kind === 'roof' ? { ...read, clear: false } : read,
+            ]),
+          ),
+        })),
+    });
+    act(() => view.result.current.lidar.moves.toggle(true));
+    act(() => view.result.current.lidar.moves.tapRoof(0));
+    await waitFor(() => expect(view.result.current.lidar.sheet?.status?.kind).toBe('unclear'));
+    expect(view.result.current.lidar.foot).toBeNull();
+    expect(stored.saves).toHaveLength(0);
   });
 
   it('the sun chart is of the roof picked in LiDAR, not always the first (H6)', async () => {
@@ -79,6 +154,7 @@ describe('LiDAR in the 3D view', () => {
   });
 
   it('a drag shows the roof where it is held, and saves once when it ends', async () => {
+    personsPlace();
     const view = await opened();
     act(() => view.result.current.lidar.moves.toggle(true));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
@@ -93,6 +169,7 @@ describe('LiDAR in the 3D view', () => {
   });
 
   it('the “Moved” note goes with any other change, and a refused move says nothing (C10, N1)', async () => {
+    personsPlace();
     const view = await opened();
     act(() => view.result.current.lidar.moves.toggle(true));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
@@ -151,6 +228,7 @@ describe('LiDAR in the 3D view', () => {
   });
 
   it('a drag that is cancelled moves nothing and saves nothing', async () => {
+    personsPlace();
     const view = await opened();
     act(() => view.result.current.lidar.moves.toggle(true));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
@@ -196,6 +274,7 @@ describe('LiDAR in the 3D view', () => {
   });
 
   it('the magnet pulls a drag that comes near the scan onto it', async () => {
+    personsPlace();
     const view = await opened();
     act(() => view.result.current.lidar.moves.toggle(true));
     act(() => view.result.current.lidar.moves.tapRoof(0));
@@ -209,6 +288,7 @@ describe('LiDAR in the 3D view', () => {
   });
 
   it('a press with no move, or a cancel, moves nothing even within the magnet’s reach', async () => {
+    personsPlace();
     // Traced 50 cm and 40 cm off the scan's building: the magnet would pull it there on a drag.
     const near = { ...TRACED, corners: box(2.5, 1.6, 12.5, 9.6) };
     const view = await opened(true, scanned(), readSiteInPlace, near);

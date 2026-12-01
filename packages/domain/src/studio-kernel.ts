@@ -202,7 +202,7 @@ export {
   type SiteGrids,
   siteGridsOf,
 } from './studio/site-roof-reads';
-export { SCAN_REACH_M, scanFitsOf } from './studio/site-scan-fit';
+export { SCAN_REACH_M, scanFitsOf, sureShiftOf } from './studio/site-scan-fit';
 export {
   SCAN_TRIANGLES_MAX,
   type ScanLayer,

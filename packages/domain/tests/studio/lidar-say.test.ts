@@ -23,6 +23,7 @@ const MOMENT: LidarMoment = {
   holding: false,
   onScan: false,
   movedM: null,
+  placed: null,
 };
 const at = (more: Partial<LidarMoment>) => ({ ...MOMENT, ...more });
 
@@ -59,6 +60,18 @@ describe('the message at the foot', () => {
     ['the sheet closed: it goes with it', { movedM: 1.4 }, null],
     ['a reader is never asked to act', { canEdit: false, sheetOpen: true, movedM: 1.4 }, null],
     ['the scan not in yet', { scanIn: false, sheetOpen: true, movedM: 1.4 }, null],
+    [
+      'the system placed roofs: said once, with no Undo',
+      { placed: 3 },
+      { kind: 'placed', count: 3 },
+    ],
+    ['a roof’s sheet open: the note steps aside', { placed: 3, sheetOpen: true }, null],
+    [
+      'a move just made is said over the placing',
+      { placed: 3, sheetOpen: true, movedM: 1.4 },
+      { kind: 'moved', metres: 1.4 },
+    ],
+    ['a reader gets no note: nothing was written', { placed: 3, canEdit: false }, null],
   ] as const)('%s', (_, more, foot) => {
     expect(lidarFootOf(at(more as Partial<LidarMoment>))).toEqual(foot);
   });

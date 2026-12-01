@@ -7,9 +7,7 @@ import {
   type StudioDocument,
 } from './document';
 import type { GroundPoint } from './ground';
-import type { History } from './history';
 import { roofPlaced, roofToCentimetre } from './roof-move';
-import type { ValueSetter } from './roof-parts';
 import type { RoofSunlight } from './site-sun-shown';
 
 /**
@@ -59,7 +57,8 @@ export function roofShiftOn(
   return NO_SHIFT;
 }
 
-function shifted(roof: Roof, by: GroundPoint): Roof {
+/** A roof moved whole by `by`, kept to the centimetre. */
+export function shifted(roof: Roof, by: GroundPoint): Roof {
   if (by.east === 0 && by.north === 0) return roof;
   return roofToCentimetre(
     roofPlaced(roof, (corner) => ({ east: corner.east + by.east, north: corner.north + by.north })),
@@ -114,7 +113,7 @@ export function shiftsStepped(
 }
 
 /** Each roof's step, by id: no step for a roof not named. */
-const stepsBy =
+export const stepsBy =
   (steps: ReadonlyMap<string, GroundPoint>) =>
   (roof: Roof): GroundPoint =>
     steps.get(roof.id) ?? NO_SHIFT;
@@ -160,7 +159,7 @@ export function placesAligned(document: StudioDocument): StudioDocument {
 }
 
 /** How far a roof moved whole — every corner by one step — or `null` when it did not. */
-function stepOf(was: Roof, now: Roof): GroundPoint | null {
+export function stepOf(was: Roof, now: Roof): GroundPoint | null {
   const first = was.corners[0];
   const moved = now.corners[0];
   if (was.corners.length !== now.corners.length || first === undefined || moved === undefined) {
@@ -197,47 +196,6 @@ export function placesKept(before: StudioDocument, after: StudioDocument): Studi
   const opened = (place: PicturePlace) => kept[place] !== undefined;
   const shiftBy = shiftsStepped(after, to, stepsBy(steps), opened, before);
   return { ...after, shiftBy };
-}
-
-/**
- * A new step of the history with each roof moved whole kept on the other pictures, counted from
- * the state the change was made on: the one shown (arrow keys joined into one step build on it),
- * else the one before the step (a drag laid on where it began). An Undo or a Redo hands back a
- * state as it was saved, and is left as it is.
- */
-export function historyWithPlacesKept(
-  before: History<StudioDocument> | null,
-  next: History<StudioDocument>,
-): History<StudioDocument> {
-  if (before !== null) {
-    if (next.present === before.past.at(-1) || next.present === before.future[0]) return next;
-  }
-  const made = next.present;
-  const from = [before?.present, next.past.at(-1)].find(
-    (state) =>
-      state !== undefined &&
-      state.shiftBy === made.shiftBy &&
-      placesShownOf(state) === placesShownOf(made),
-  );
-  if (from === undefined) return next;
-  const present = placesKept(from, made);
-  return present === made ? next : { ...next, present };
-}
-
-/**
- * Whose a roof's straight-down place is (`T-M05-002`, M2): as the design records it; on a design
- * from before the record, a roof with no shift of its own on any picture is the system's, and one
- * a person moved on a picture is the person's.
- */
-export function truePlaceByOf(document: StudioDocument, roofId: string): ValueSetter {
-  const recorded = document.truePlaceBy?.[roofId];
-  if (recorded !== undefined) return recorded;
-  const shifts = Object.values(document.shiftBy ?? {});
-  const own = shifts.some((each) => {
-    const shift = each?.[roofId];
-    return shift !== undefined && (shift.east !== 0 || shift.north !== 0);
-  });
-  return own ? 'person' : 'system';
 }
 
 /**

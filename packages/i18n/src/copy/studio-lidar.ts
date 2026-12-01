@@ -56,6 +56,9 @@ const LIDAR = {
   hintMoving: /*i18n*/ { id: 'Moving {distance}' },
   hintOnScan: /*i18n*/ { id: 'On the scan' },
   footMoved: /*i18n*/ { id: 'Moved {distance}' },
+  footPlaced: /*i18n*/ {
+    id: '{count, plural, one {# roof stands where the scan sees it} other {# roofs stand where the scan sees them}}',
+  },
   hide: /*i18n*/ { id: 'Hide' },
   loading: /*i18n*/ { id: 'Loading the 3D scan…' },
   offlineLine: /*i18n*/ { id: 'You’re offline. LiDAR needs the internet. Your design is safe.' },
@@ -153,9 +156,11 @@ export function studioLidarWords(t: T) {
     lidarKeySun: t(LIDAR.keySun),
     /** The instruction under the head; `distance` is a drag's, already formatted. */
     lidarHint: (hint: LidarHint, distance: string) => hintWord(t, hint, distance),
-    /** The foot's line: moved how far. */
-    lidarFoot: (_foot: LidarFoot, distance: string): TranslatedText =>
-      t(LIDAR.footMoved, { distance }),
+    /** The foot's line: moved how far, or how many roofs the system placed on the scan. */
+    lidarFoot: (foot: LidarFoot, distance: string): TranslatedText =>
+      foot.kind === 'moved'
+        ? t(LIDAR.footMoved, { distance })
+        : t(LIDAR.footPlaced, { count: foot.count }),
     lidarHide: t(LIDAR.hide),
     lidarLoading: t(LIDAR.loading),
     lidarOfflineLine: t(LIDAR.offlineLine),

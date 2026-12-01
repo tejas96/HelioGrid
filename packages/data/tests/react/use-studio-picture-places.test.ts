@@ -107,6 +107,8 @@ describe('each roof’s place per picture', () => {
   });
 
   it('a roof moved whole on the straight-down picture is back where it was on the sky picture', async () => {
+    // The person's own place: the system leaves it, so the drag alone is measured.
+    stored.document = { ...stored.document, truePlaceBy: { [TRACED.id]: 'person' } };
     const view = await openedOver();
     act(() => view.result.current.site.showStraightDown(true));
     act(() => view.result.current.lidar.moves.toggle(true));
