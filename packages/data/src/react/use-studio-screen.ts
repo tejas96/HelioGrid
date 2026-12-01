@@ -11,6 +11,7 @@ import {
   roofsWithSheet,
   type StudioView,
   stepRail,
+  sunChartRoofOf,
   viewsOffered,
 } from '@heliogrid/domain';
 import { useMemo, useReducer, useRef, useState } from 'react';
@@ -265,6 +266,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     site,
     lineUp,
     lidar: lidar.screen,
+    sunChartRoof: sunChartRoofOf({ lidarOn: lidarView.on, ...lidar.screen, sheet: roofSheet }),
     editing,
     saving,
     // A save in flight is unsent too: leaving now would lose it.

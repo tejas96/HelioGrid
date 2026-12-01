@@ -1,6 +1,6 @@
 'use client';
-import type { ShadeCut } from '@heliogrid/data/react/studio';
 import type { HeightGrid, SiteLineUp } from '@heliogrid/domain';
+import type { RoofCut } from '@heliogrid/domain/studio-kernel';
 import { memo, useEffect, useMemo } from 'react';
 import { DoubleSide, type WebGLProgramParametersWithUniforms } from 'three';
 import { RECEIVE_ONLY_DEPTH } from './shadow-receive-only';
@@ -21,7 +21,7 @@ function Caster({
   lineUp,
 }: {
   grid: HeightGrid;
-  cuts: readonly ShadeCut[];
+  cuts: readonly RoofCut[];
   lineUp: SiteLineUp;
 }) {
   const geometry = useMemo(() => siteShadeGeometry(grid, cuts, lineUp), [grid, cuts, lineUp]);
@@ -79,7 +79,7 @@ export const StudioSiteShade = memo(function StudioSiteShade({
 }: {
   grids: readonly HeightGrid[];
   /** The drawn roofs: the model casts their shadows. */
-  cuts: readonly ShadeCut[];
+  cuts: readonly RoofCut[];
   /** Where the person lined the map up: its shadows fall from there. */
   lineUp: SiteLineUp;
 }) {

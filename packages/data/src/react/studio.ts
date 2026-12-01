@@ -15,7 +15,6 @@ export {
 } from './site-readers';
 export {
   type GroundOutline,
-  type ShadeCut,
   type SunlightPiece,
   shadeCasterOf,
   shadeCatcherOf,

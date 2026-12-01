@@ -15,6 +15,7 @@ import {
   roofsSunlightOf,
   scanFitsOf,
   scanMeshOf,
+  siteBlockersOf,
   siteGridsOf,
 } from '@heliogrid/domain/studio-kernel';
 
@@ -101,9 +102,10 @@ async function answerOf(
       return { answer: roofDataReadsOf(ask.input.roofs, grids, ask.input.lineUp), moved: [] };
     }
     case 'sunlight': {
-      const { roofs, far, place, year } = ask.input;
+      const { roofs, place, year } = ask.input;
       const { grids } = gridsOf(ask.input.site);
-      return { answer: roofsSunlightOf(grids, roofs, far, place, year), moved: [] };
+      const blockers = siteBlockersOf(grids.areas, ask.input);
+      return { answer: roofsSunlightOf(blockers, roofs, place, year), moved: [] };
     }
     case 'fits': {
       const { drawn, lineUp } = ask.input;

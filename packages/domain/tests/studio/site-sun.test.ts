@@ -23,7 +23,7 @@ import {
   sunSharesOf,
   yearSunSamples,
 } from '../../src/studio/site-sunlight';
-import { gridOf, inBox } from './site-support';
+import { blockersOver, boxOf, gridOf, inBox } from './site-support';
 
 /**
  * The sun bar, the sun chart and sunlight (`T-M05-002`, part g): the day chips for each half of
@@ -138,7 +138,7 @@ describe('a day of sun at the site', () => {
 
 describe('the skyline a spot sees', () => {
   /** A wall 6 m high and 20 m long, 10 m to the east of an eye on level ground. */
-  const wallEast = gridOf(80, 0.5, (p) => (inBox(10, -10, 11, 10)(p) ? 6 : 0));
+  const wallEast = blockersOver(gridOf(80, 0.5, (p) => (inBox(10, -10, 11, 10)(p) ? 6 : 0)));
   const eye = { east: 0, north: 0, height: 1 };
 
   it('a wall to the east stands at its angle there, and nothing stands to the west', () => {
@@ -209,7 +209,7 @@ describe('sunlight: the share of the year’s sun a spot keeps', () => {
       0,
     ],
   ])('%s', (_, skyline, share) => {
-    expect(sunShareOf(skyline, samples)).toBeCloseTo(share, 6);
+    expect(sunShareOf(skyline, samples, 0.2)).toBeCloseTo(share, 6);
   });
 
   it('the sky a spot sees: all of it in the open, half under a 45° skyline', () => {
@@ -221,14 +221,12 @@ describe('sunlight: the share of the year’s sun a spot keeps', () => {
   it('a spot beside a tall wall to its south keeps less than one in the open', () => {
     const grid = gridOf(80, 0.5, (p) => (inBox(-20, -4, 20, -3)(p) ? 12 : 0));
     const [beside, open] = sunSharesOf(
-      grid,
+      blockersOver(grid),
       [
         { east: 0, north: -2, height: 0.5 },
         { east: 0, north: 30, height: 0.5 },
       ],
       samples,
-      null,
-      40,
     );
     expect(beside ?? 1).toBeLessThan(0.7);
     expect(open ?? 0).toBeGreaterThan(0.97);
@@ -252,19 +250,28 @@ describe('a roof’s sunlight, a share for each metre (board G24)', () => {
 
   it('an 8 m roof in the open: 64 metres, every one in full sun', () => {
     const sunlight = roofSunlightOf(
-      gridOf(80, 0.5, () => 3),
+      blockersOver(
+        gridOf(80, 0.5, () => 3),
+        [{ corners: square, topM: 3 }],
+      ),
+      0,
       square,
       samples,
-      null,
     );
     expect(sunlight.cells).toHaveLength(64);
     expect(sunlight.cells.every((cell) => cell.share > 0.99)).toBe(true);
   });
 
   it('a stair room on the south side shades the metres just north of it', () => {
-    const room = inBox(-1, -4, 1, -2);
-    const grid = gridOf(80, 0.5, (p) => (room(p) ? 6 : 3));
-    const cells = roofSunlightOf(grid, square, samples, null).cells;
+    const room = boxOf(-1, -4, 1, -2);
+    const blockers = blockersOver(
+      gridOf(80, 0.5, () => 0),
+      [
+        { corners: square, topM: 3 },
+        { corners: room, topM: 6 },
+      ],
+    );
+    const cells = roofSunlightOf(blockers, 0, square, samples).cells;
     const north = cells.find((cell) => cell.east === 0.5 && cell.north === -0.5);
     const far = cells.find((cell) => cell.east === 3.5 && cell.north === 3.5);
     expect(north?.share ?? 1).toBeLessThan(far?.share ?? 0);
@@ -272,13 +279,10 @@ describe('a roof’s sunlight, a share for each metre (board G24)', () => {
 
   it('a roof the map does not reach has no metres', () => {
     const off = square.map((p) => ({ east: p.east + 200, north: p.north }));
-    expect(
-      roofSunlightOf(
-        gridOf(80, 0.5, () => 3),
-        off,
-        samples,
-        null,
-      ).cells,
-    ).toEqual([]);
+    const blockers = blockersOver(
+      gridOf(80, 0.5, () => 3),
+      [{ corners: off, topM: 3 }],
+    );
+    expect(roofSunlightOf(blockers, 0, off, samples).cells).toEqual([]);
   });
 });

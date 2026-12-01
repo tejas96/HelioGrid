@@ -4,35 +4,21 @@ import {
   type RoofSunlight,
   type SiteLineUp,
 } from '@heliogrid/domain';
-import { distanceToRing } from '@heliogrid/domain/studio-kernel';
+import { mapCutOf, placedCellsOf, type RoofCut } from '@heliogrid/domain/studio-kernel';
 
 /**
  * The site's shade and sunlight as the scene draws them (`T-M05-002`, part g): which of the height
  * map's cells cast the site's shadows, and which pieces of each roof's sunlight lie on the roof.
- * The scene only turns them into its meshes.
+ * The scene only turns them into its meshes. The map is cut under the drawn roofs by the one shade
+ * model's rule (`site-sun-blockers.ts`), so the shadows, Sunlight and the chart see the same map.
  */
 
 export type GroundOutline = readonly { readonly east: number; readonly north: number }[];
-
-/** A drawn roof the model casts for itself: its outline and its top. */
-export interface ShadeCut {
-  readonly outline: GroundOutline;
-  readonly topM: number;
-}
 
 /** The caster is built a cell a side of this, whatever the grid's own. */
 const CELL_M = 0.5;
 /** Ground lower than this casts nothing. */
 const GROUND_M = 0.5;
-/**
- * The map's cells this near a drawn roof's outline are its own wall, a cell astride it or the
- * map's offset from the picture: left in, they throw jagged shade down the model's own walls.
- */
-const CUT_MARGIN_M = 1;
-/** A cell by the wall this much over the roof's top is a taller neighbour's wall: it casts. */
-const TALLER_M = 0.5;
-/** An outline of fewer corners holds no ground. */
-const OUTLINE_MIN = 3;
 const XYZ = 3;
 const MIDDLE = 0.5;
 /** A cell's two triangles, by its corners: south-west, south-east, north-east; and back. */
@@ -45,50 +31,6 @@ const QUAD = [
   [0, 1],
 ] as const;
 
-/** A drawn roof's box, grown by `marginM` each way. */
-function boxOf(outline: GroundOutline, marginM: number) {
-  const easts = outline.map((p) => p.east);
-  const norths = outline.map((p) => p.north);
-  return {
-    west: Math.min(...easts) - marginM,
-    east: Math.max(...easts) + marginM,
-    south: Math.min(...norths) - marginM,
-    north: Math.max(...norths) + marginM,
-  };
-}
-
-/**
- * A drawn roof's cut, its box turning most cells away at once. A cell against its walls is the
- * roof's own unless it stands over the highest the map reads inside the roof — a ridge or a parapet
- * the model draws as well — by more than a taller neighbour would.
- */
-function cutOf({ outline, topM }: ShadeCut, mapTopM: number) {
-  const box = boxOf(outline, CUT_MARGIN_M);
-  const ownTopM = Math.max(topM, mapTopM) + TALLER_M;
-  /** Whether a cell is the model's to shade: inside the roof, or against its walls and no taller. */
-  return (at: { east: number; north: number }, highM: number) =>
-    at.east >= box.west &&
-    at.east <= box.east &&
-    at.north >= box.south &&
-    at.north <= box.north &&
-    (pointInside(at, outline) || (highM <= ownTopM && distanceToRing(at, outline) <= CUT_MARGIN_M));
-}
-
-/** The map read a cell a side of `CELL_M`, where the person lined it up. */
-function coarseOf(grid: HeightGrid, lineUp: SiteLineUp) {
-  const every = Math.max(1, Math.round(CELL_M / grid.stepM));
-  const step = grid.stepM * every;
-  return {
-    cols: Math.floor(grid.cols / every),
-    rows: Math.floor(grid.rows / every),
-    step,
-    east0: grid.west + lineUp.east,
-    north0: grid.south + lineUp.north,
-    heightAt: (c: number, r: number) =>
-      grid.heights[r * every * grid.cols + c * every] ?? Number.NaN,
-  };
-}
-
 /**
  * The map's cells as triangles' corners, x east, y up, z south, standing where the person lined the
  * map up, as the height view does: each cell with data that `keep` keeps, from its corners' heights
@@ -99,7 +41,7 @@ function cellTriangles(
   lineUp: SiteLineUp,
   keep: (heights: readonly number[], placed: { east: number; north: number }) => boolean,
 ): Float32Array {
-  const { cols, rows, step, east0, north0, heightAt } = coarseOf(grid, lineUp);
+  const { cols, rows, step, east0, north0, heightAt } = placedCellsOf(grid, lineUp, CELL_M);
   const positions = new Float32Array(cols * rows * QUAD.length * XYZ);
   let at = 0;
   for (let r = 0; r < rows - 1; r += 1) {
@@ -124,39 +66,14 @@ function cellTriangles(
  */
 export function shadeCasterOf(
   grid: HeightGrid,
-  cuts: readonly ShadeCut[],
+  cuts: readonly RoofCut[],
   lineUp: SiteLineUp,
 ): Float32Array {
-  const { cols, rows, step, east0, north0, heightAt } = coarseOf(grid, lineUp);
-  /** The highest the map reads inside an outline, where the line-up puts the map's points. */
-  const mapTopOf = (outline: GroundOutline) => {
-    const box = boxOf(outline, 0);
-    const from = (metres: number, origin: number) => Math.floor((metres - origin) / step);
-    let top = Number.NEGATIVE_INFINITY;
-    for (
-      let r = Math.max(0, from(box.south, north0));
-      r <= Math.min(rows - 1, from(box.north, north0) + 1);
-      r += 1
-    ) {
-      for (
-        let c = Math.max(0, from(box.west, east0));
-        c <= Math.min(cols - 1, from(box.east, east0) + 1);
-        c += 1
-      ) {
-        const at = { east: east0 + c * step, north: north0 + r * step };
-        const h = heightAt(c, r);
-        if (!Number.isNaN(h) && pointInside(at, outline)) top = Math.max(top, h + lineUp.lift);
-      }
-    }
-    return top;
-  };
-  const cutters = cuts
-    .filter((cut) => cut.outline.length >= OUTLINE_MIN)
-    .map((cut) => cutOf(cut, mapTopOf(cut.outline)));
+  const cut = mapCutOf(cuts, placedCellsOf(grid, lineUp, CELL_M));
   return cellTriangles(grid, lineUp, (hs, placed) => {
     const highM = Math.max(...hs);
     // The roofs are drawn on the picture: the cell is judged where the line-up puts it.
-    return highM >= GROUND_M && !cutters.some((cut) => cut(placed, highM + lineUp.lift));
+    return highM >= GROUND_M && !cut(placed, highM + lineUp.lift);
   });
 }
 

@@ -1,5 +1,6 @@
-import { type ShadeCut, shadeCasterOf, shadeCatcherOf } from '@heliogrid/data/react/studio';
+import { shadeCasterOf, shadeCatcherOf } from '@heliogrid/data/react/studio';
 import type { HeightGrid, SiteLineUp } from '@heliogrid/domain';
+import type { RoofCut } from '@heliogrid/domain/studio-kernel';
 import { BufferAttribute, BufferGeometry } from 'three';
 
 const XYZ = 3;
@@ -10,7 +11,7 @@ const XYZ = 3;
  */
 export function siteShadeGeometry(
   grid: HeightGrid,
-  cuts: readonly ShadeCut[],
+  cuts: readonly RoofCut[],
   lineUp: SiteLineUp,
 ): BufferGeometry {
   const made = new BufferGeometry();

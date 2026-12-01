@@ -90,10 +90,8 @@ export function StudioSunChart({
 }) {
   const format = useFormat();
   const months = format.monthNames('short');
-  // Seen from the first roof, or from the roof whose sheet was last open.
-  const roof = studio.roofSheet?.roof ?? 0;
-  const topM = studio.scene.levels[roof]?.topM ?? 0;
-  const chart = studio.site.sunChartOf(roof, topM);
+  const roof = studio.sunChartRoof;
+  const chart = studio.site.sunChartOf(roof);
   const name = studio.topMarks[roof]?.name;
   const sun = studio.sunBar.view?.sun ?? null;
   const shown = (day: SunChartDay) => `var(--scene-day-${day})`;

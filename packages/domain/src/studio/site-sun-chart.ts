@@ -1,18 +1,16 @@
 import type { Coordinate } from '../format/areas';
-import type { GroundPoint } from './ground';
-import { roofMiddle } from './roof-shape';
-import type { HeightGrid } from './site-grid';
-import { mapHeightInside } from './site-roof-fit';
-import { type Skyline, shadeStretches, skylineAt, skylinesJoined } from './site-skyline';
+import { type Eye, shadeStretches } from './site-skyline';
 import { type CalendarDay, siteClockOf, siteMidnightMs, sunPathOf } from './site-sun';
 import { type SunClock, siteDayOf } from './site-sun-bar';
+import type { SunBlockers } from './site-sun-blockers';
 import { SUN_CHART_DAYS, type SunChart, type SunChartDay } from './site-sun-shown';
+import { seenFrom } from './site-sunlight';
 
 /**
- * The sun chart (`T-M05-002`, part g, board G10): the skyline a roof sees from its middle — the
- * height map's neighbours, trees and the roof's own parts, with the far hills from PVGIS laid
- * under it — and three days' sun over it, all round the compass, with the times the sun is behind
- * the skyline: the roof's shade, in the site's clock.
+ * The sun chart (`T-M05-002`, part g, board G10): the skyline a roof sees from its eye on the one
+ * shade model — the neighbours, the trees, the drawn roofs and the roof's own parts, with the far
+ * hills from PVGIS laid under it — and three days' sun over it, all round the compass, with the
+ * times the sun is behind the skyline: the roof's shade, in the site's clock.
  */
 
 const MS_PER_MINUTE = 60_000;
@@ -23,8 +21,6 @@ const MARCH = 3;
 const DECEMBER = 12;
 const SOLSTICE_DAY = 21;
 const EQUINOX_DAY = 20;
-/** A panel lies a little over the deck: the chart's eye stands this high over the roof's top. */
-const EYE_OVER_ROOF_M = 0.3;
 
 const pad = (value: number) => String(value).padStart(2, '0');
 function clockOf(timeZone: string, atMs: number): SunClock {
@@ -39,25 +35,18 @@ function dayOf(key: SunChartDay, year: number): CalendarDay {
 }
 
 /**
- * The chart for a roof: its middle and its top above the grid's datum, the site's sharp grid and
- * far horizon, in the year of `nowMs` on the site's clock.
+ * The chart from an eye over a roof (`chartEyeOf`) on the site's shade model, in the year of
+ * `nowMs` on the site's clock.
  */
 export function sunChartOf(input: {
-  readonly grid: HeightGrid;
-  /** The roof's corners: the eye stands at their middle. */
-  readonly corners: readonly GroundPoint[];
-  readonly topM: number;
-  readonly far: Skyline | null;
+  readonly blockers: SunBlockers;
+  readonly eye: Eye;
   readonly place: Coordinate;
   readonly timeZone: string;
   readonly nowMs: number;
 }): SunChart {
-  const { grid, corners, topM, far, place, timeZone } = input;
-  // On the higher of the roof as drawn and the map's deck under it: a roof drawn lower than the
-  // map would see its own building as a wall all round.
-  const deckM = Math.max(topM, mapHeightInside(grid, corners, 0) ?? topM);
-  const near = skylineAt(grid, { ...roofMiddle(corners), height: deckM + EYE_OVER_ROOF_M });
-  const skyline = skylinesJoined(near, far);
+  const { blockers, place, timeZone } = input;
+  const skyline = seenFrom(blockers, input.eye);
   const { year } = siteDayOf(timeZone, input.nowMs);
   const days = SUN_CHART_DAYS.map((key) => {
     const on = dayOf(key, year);
@@ -76,5 +65,5 @@ export function sunChartOf(input: {
     }));
     return { key, on, curve, shade };
   });
-  return { skyline, far, days };
+  return { skyline, far: blockers.far, days };
 }

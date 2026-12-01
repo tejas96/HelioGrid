@@ -1,40 +1,61 @@
 'use client';
 import type { SiteDataWire } from '@heliogrid/contracts';
-import type { Coordinate, Roof, RoofSunlight, SkylineAngles } from '@heliogrid/domain';
+import type {
+  Coordinate,
+  Roof,
+  RoofScene,
+  RoofSunlight,
+  SiteLineUp,
+  SkylineAngles,
+} from '@heliogrid/domain';
 import { useEffect, useState } from 'react';
 
-/** Each roof's sunlight worked out off the page's thread where the host has a worker. */
-export type SiteSunlightReader = (input: {
-  readonly areas: SiteDataWire['areas'];
-  readonly buildings: SiteDataWire['buildings'];
+/** The drawn roofs as the shade model reads them: each at its place where the map is lined up. */
+export interface SunRoofs {
+  /** The design's roofs in its order, at their Straight-down places. */
   readonly roofs: readonly Pick<Roof, 'id' | 'corners'>[];
-  readonly far: SkylineAngles | null;
-  readonly place: Coordinate;
-  readonly year: number;
-}) => Promise<Record<string, RoofSunlight>>;
+  /** Their 3D model there: solids, sloped faces and each roof's levels. */
+  readonly scene: Pick<RoofScene, 'prisms' | 'faces' | 'levels'>;
+  readonly lineUp: SiteLineUp;
+}
+
+/** Each roof's sunlight worked out off the page's thread where the host has a worker. */
+export type SiteSunlightReader = (
+  input: SunRoofs & {
+    readonly areas: SiteDataWire['areas'];
+    readonly buildings: SiteDataWire['buildings'];
+    readonly far: SkylineAngles | null;
+    /** PVGIS's share of the sky's light at the place; absent, the model assumes 20 %. */
+    readonly skyShare: number | undefined;
+    readonly place: Coordinate;
+    readonly year: number;
+  },
+) => Promise<Record<string, RoofSunlight>>;
 
 /**
  * Sunlight on the roofs while the height view shows it (`T-M05-002`, part g, board G24): asked
- * again when the roofs change; an answer to an older ask is dropped. `null` until it comes.
+ * again when the roofs, their heights or the line-up change; an answer to an older ask is dropped.
+ * `null` until it comes.
  */
 export function useSiteSunlight(input: {
   readonly on: boolean;
   readonly data: SiteDataWire | null;
-  /** The roofs' shapes, the same object while no corner moves. */
-  readonly roofs: readonly Pick<Roof, 'id' | 'corners'>[];
+  /** The drawn roofs as the model reads them; `null` with no design. One object per design. */
+  readonly drawn: SunRoofs | null;
   readonly pin: Coordinate | null;
   readonly reader: SiteSunlightReader;
 }): Record<string, RoofSunlight> | null {
   const [sunlight, setSunlight] = useState<Record<string, RoofSunlight> | null>(null);
-  const { on, data, roofs, pin, reader } = input;
+  const { on, data, drawn, pin, reader } = input;
   useEffect(() => {
-    if (!on || data === null || pin === null) return;
+    if (!on || data === null || pin === null || drawn === null) return;
     let live = true;
     void reader({
+      ...drawn,
       areas: data.areas,
       buildings: data.buildings,
-      roofs,
       far: data.farHorizon,
+      skyShare: undefined,
       place: pin,
       year: new Date().getUTCFullYear(),
     }).then((answer) => {
@@ -43,6 +64,6 @@ export function useSiteSunlight(input: {
     return () => {
       live = false;
     };
-  }, [on, data, roofs, pin, reader]);
+  }, [on, data, drawn, pin, reader]);
   return on ? sunlight : null;
 }

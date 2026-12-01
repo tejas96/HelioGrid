@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { HeightGrid } from '../../src/studio/site-grid';
+import { chartEyeOf } from '../../src/studio/site-sun-blockers';
 import { sunChartOf } from '../../src/studio/site-sun-chart';
+import { sunChartRoofOf } from '../../src/studio/site-sun-shown';
+import { blockersOver } from './site-support';
 
 /**
  * The sun chart (`T-M05-002`, part g, board G10): a wall south of the roof shades the winter sun
@@ -23,24 +26,37 @@ function wallSouth(heightM: number): HeightGrid {
   return { west: -40, south: -40, stepM: STEP, cols: SIDE, rows: SIDE, heights };
 }
 
-const chartOf = (heightM: number, farDeg: number | null) =>
-  sunChartOf({
-    grid: wallSouth(heightM),
-    corners: [
-      { east: -2, north: -2 },
-      { east: 2, north: -2 },
-      { east: 2, north: 2 },
-      { east: -2, north: 2 },
-    ],
-    topM: 3,
-    far:
-      farDeg === null
-        ? null
-        : { stepDeg: 2, elevationsDeg: Array.from({ length: 180 }, () => farDeg) },
+const ROOF = [
+  { east: -2, north: -2 },
+  { east: 2, north: -2 },
+  { east: 2, north: 2 },
+  { east: -2, north: 2 },
+];
+
+/** The chart from a roof's middle on a model of `grid`, with `roofs` drawn (the first is read). */
+function chartOver(
+  grid: HeightGrid,
+  roofs: readonly { readonly corners: typeof ROOF; readonly topM: number }[],
+  farDeg: number | null = null,
+) {
+  const far =
+    farDeg === null
+      ? null
+      : { stepDeg: 2, elevationsDeg: Array.from({ length: 180 }, () => farDeg) };
+  const blockers = blockersOver(grid, roofs, { far });
+  const eye = chartEyeOf(blockers, 0, roofs[0]?.corners ?? ROOF, { east: 0, north: 0 });
+  if (eye === null) throw new Error('no eye');
+  return sunChartOf({
+    blockers,
+    eye,
     place: SANGLI,
     timeZone: 'Asia/Kolkata',
     nowMs: Date.UTC(2026, 10, 26, 6),
   });
+}
+
+const chartOf = (heightM: number, farDeg: number | null) =>
+  chartOver(wallSouth(heightM), [{ corners: ROOF, topM: 3 }], farDeg);
 const dayOf = (chart: ReturnType<typeof chartOf>, key: string) =>
   chart.days.find((day) => day.key === key);
 
@@ -72,29 +88,33 @@ describe('the sun chart', () => {
     expect(hours).toBeGreaterThanOrEqual(12);
   });
 
-  it('a roof drawn lower than the map’s deck looks from the deck, not from inside its building', () => {
+  it('a roof drawn lower than the scan’s building looks from the roof as drawn, its own building cut out', () => {
     const heights = new Float32Array(SIDE * SIDE);
     for (let r = 0; r < SIDE; r += 1) {
       for (let c = 0; c < SIDE; c += 1) {
         const east = -40 + (c + 0.5) * STEP;
         const north = -40 + (r + 0.5) * STEP;
-        if (Math.abs(east) < 6 && Math.abs(north) < 6) heights[r * SIDE + c] = 20;
+        if (Math.abs(east) < 4.5 && Math.abs(north) < 4.5) heights[r * SIDE + c] = 20;
       }
     }
-    const chart = sunChartOf({
-      grid: { west: -40, south: -40, stepM: STEP, cols: SIDE, rows: SIDE, heights },
-      corners: [
-        { east: -4, north: -4 },
-        { east: 4, north: -4 },
-        { east: 4, north: 4 },
-        { east: -4, north: 4 },
-      ],
-      topM: 14,
-      far: null,
-      place: SANGLI,
-      timeZone: 'Asia/Kolkata',
-      nowMs: Date.UTC(2026, 10, 26, 6),
-    });
+    const grid = { west: -40, south: -40, stepM: STEP, cols: SIDE, rows: SIDE, heights };
+    const corners = ROOF.map((p) => ({ east: p.east * 2, north: p.north * 2 }));
+    const chart = chartOver(grid, [{ corners, topM: 14 }]);
     expect(chart.days.every((day) => day.shade.length === 0)).toBe(true);
+  });
+});
+
+describe('the roof the chart is seen from (H6)', () => {
+  it.each([
+    ['LiDAR: the roof its height slider sets', true, 2, [1, 2], 3, 2],
+    ['LiDAR, no slider: the first picked', true, null, [1, 2], 3, 1],
+    ['LiDAR, nothing picked: the open sheet’s', true, null, [], 3, 3],
+    ['LiDAR, nothing picked, no sheet: the first roof', true, null, [], null, 0],
+    ['no LiDAR: a pick left over is not read, the sheet’s is', false, 2, [1], 3, 3],
+    ['no LiDAR, no sheet: the first roof', false, null, [], null, 0],
+  ] as const)('%s', (_, lidarOn, heightRoof, picked, sheetRoof, roof) => {
+    const sheet = sheetRoof === null ? null : { roof: sheetRoof };
+    const slider = heightRoof === null ? null : { index: heightRoof };
+    expect(sunChartRoofOf({ lidarOn, heightRoof: slider, picked, sheet })).toBe(roof);
   });
 });

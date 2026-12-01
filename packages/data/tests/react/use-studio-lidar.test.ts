@@ -47,6 +47,23 @@ describe('LiDAR in the 3D view', () => {
     expect(view.result.current.document?.roofs[0]?.corners).toEqual(TRACED.corners);
   });
 
+  it('the sun chart is of the roof picked in LiDAR, not always the first (H6)', async () => {
+    const second = {
+      ...TRACED,
+      id: '01a50000-0000-7000-8000-000000000912',
+      corners: box(-14, 0, -4, 8),
+    };
+    const view = await opened(true, scanned(), readSiteInPlace, TRACED, [second]);
+    expect(view.result.current.sunChartRoof).toBe(0);
+    act(() => view.result.current.lidar.moves.toggle());
+    await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
+    act(() => view.result.current.lidar.moves.tapRoof(1));
+    expect(view.result.current.lidar.picked).toEqual([1]);
+    expect(view.result.current.sunChartRoof).toBe(1);
+    act(() => view.result.current.lidar.moves.toggle());
+    expect(view.result.current.sunChartRoof).toBe(0);
+  });
+
   it('Esc closes Move first, then turns LiDAR off; the top view turns it off too', async () => {
     const view = await opened();
     act(() => view.result.current.lidar.moves.toggle());

@@ -29,13 +29,14 @@ import {
   siteHeightOf,
   siteSayOf,
 } from '@heliogrid/domain';
+import type { SunBlockers } from '@heliogrid/domain/studio-kernel';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { SiteReaderContext } from './site-readers';
-import { heightLayersOf, sunChartFor } from './site-surface';
+import { blockersAt, heightLayersOf, sunChartFor, sunRoofsAt } from './site-surface';
 import type { StudioSaveState } from './studio-save-queue';
 import { useAutomaticLineUp } from './use-automatic-line-up';
 import { useSiteData } from './use-site-data';
-import { useSiteSunlight } from './use-site-sunlight';
+import { type SunRoofs, useSiteSunlight } from './use-site-sunlight';
 
 /**
  * The site data, and each drawn roof standing at the height map's height: laid into every state of
@@ -146,33 +147,48 @@ export function useSiteHeights(input: {
     const sharp = layers.filter((layer) => layer.skip === null);
     return heightKeyOf(sharp.flatMap((layer) => Array.from(layer.grid.heights)));
   }, [layers]);
-  // Each roof's chart is worked out once for the data and the design it was asked of.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new map each time the grids or the design change
-  const charts = useMemo(() => new Map<string, SunChart | null>(), [layers, document]);
+  // The drawn roofs where the map is lined up — their Straight-down places — as the shade model
+  // reads them, worked out only once Sunlight or the chart asks, then kept for this design.
   const { pin } = input;
+  const latitude = pin?.latitude ?? 0;
+  const sunRoofsOf = useMemo(() => {
+    let made: SunRoofs | null | undefined;
+    return (): SunRoofs | null => {
+      if (made === undefined) made = sunRoofsAt(document, straightRoofs, facts, latitude, lineUp);
+      return made;
+    };
+  }, [document, straightRoofs, facts, latitude, lineUp]);
+  // The site's shade model for the chart, built once for the data and the roofs it was asked of.
+  const blockersOf = useMemo(() => {
+    let made: SunBlockers | null | undefined;
+    return (): SunBlockers | null => {
+      if (made === undefined) made = blockersAt(data, sunRoofsOf());
+      return made;
+    };
+  }, [sunRoofsOf, data]);
+  // Each roof's chart is worked out once for the model it was asked of.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new map each time the model changes
+  const charts = useMemo(() => new Map<number, SunChart | null>(), [blockersOf]);
   const chartOf = useCallback(
-    (roof: number, topM: number) => {
-      const corners = document?.roofs[roof]?.corners;
+    (roof: number) => {
+      const corners = straightRoofs?.[roof]?.corners;
       if (corners === undefined || data === null || pin === null) return null;
-      const key = `${roof}:${topM}`;
-      if (!charts.has(key)) charts.set(key, sunChartFor(layers, data, corners, topM, pin));
-      return charts.get(key) ?? null;
+      if (!charts.has(roof)) {
+        const blockers = blockersOf();
+        charts.set(
+          roof,
+          blockers === null ? null : sunChartFor(blockers, roof, corners, data, pin),
+        );
+      }
+      return charts.get(roof) ?? null;
     },
-    [charts, document, data, pin, layers],
+    [charts, blockersOf, straightRoofs, data, pin],
   );
-  // The sun is read where the roofs' heights are: at the scan, moved by the line-up in force.
-  const sunRoofs = useMemo(() => {
-    const by = lineUp ?? NO_SHIFT;
-    return site.shape.map(({ id, corners }) => ({
-      id,
-      corners: corners.map((c) => ({ east: c.east - by.east, north: c.north - by.north })),
-    }));
-  }, [site.shape, lineUp]);
   const sunlight = useSiteSunlight({
     on: input.sunlightOn,
     data,
-    roofs: sunRoofs,
-    pin: input.pin,
+    drawn: input.sunlightOn ? sunRoofsOf() : null,
+    pin,
     reader: readers.sunlight,
   });
   // One object while what it shows and acts on stays: a slider elsewhere leaves the parts that
@@ -221,7 +237,7 @@ export function useSiteHeights(input: {
       key,
       /** Each roof's sunlight while LiDAR shows it; `null` until it comes. */
       sunlight,
-      /** The sun chart seen from roof `roof`'s middle at its top, `topM` (board G10). */
+      /** The sun chart seen from roof `roof` as drawn, at its Straight-down place (board G10). */
       sunChartOf: chartOf,
       /** The person lines the map up: lifted, moved by an arrow's way or a drag, or back. */
       liftMap: (lift: number) => edit((now) => lineUpLifted(now, lift, automatic)),

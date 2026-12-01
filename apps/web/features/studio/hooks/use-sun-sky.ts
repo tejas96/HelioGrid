@@ -1,4 +1,5 @@
 import type { StudioScreen } from '@heliogrid/data/react';
+import { roofCutsOf } from '@heliogrid/domain/studio-kernel';
 import { useFormat } from '@heliogrid/ui';
 import { useMemo } from 'react';
 import type { StudioSiteShade } from '../components/StudioSiteShade';
@@ -26,14 +27,7 @@ export function useSunSky(studio: StudioScreen, phone: boolean): SunSkyShown | n
   // The casters are built again only when the roofs or the grids change, never as the sun moves.
   const roofs = studio.shown?.roofs;
   const levels = studio.scene.levels;
-  const cuts = useMemo(
-    () =>
-      (roofs ?? []).map((roof, index) => ({
-        outline: roof.corners,
-        topM: levels[index]?.topM ?? 0,
-      })),
-    [roofs, levels],
-  );
+  const cuts = useMemo(() => roofCutsOf(roofs ?? [], levels), [roofs, levels]);
   const { layers, lineUp } = studio.site;
   const grids = useMemo(
     () => layers.filter((layer) => layer.skip === null).map((layer) => layer.grid),

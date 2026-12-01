@@ -1,5 +1,7 @@
 import type { GroundPoint } from '../../src/studio/ground';
 import type { HeightGrid, MaskGrid } from '../../src/studio/site-grid';
+import type { Skyline } from '../../src/studio/site-skyline';
+import { type SunBlockers, sunBlockersOf } from '../../src/studio/site-sun-blockers';
 
 /**
  * Synthetic height maps for part g's proofs (`T-M05-002`): no Google data is kept in the repo
@@ -57,3 +59,31 @@ export const boxOf = (west: number, south: number, east: number, north: number):
 export const inBox =
   (west: number, south: number, east: number, north: number) => (p: GroundPoint) =>
     p.east >= west && p.east <= east && p.north >= south && p.north <= north;
+
+/** A flat drawn roof as the 3D model stands it: its body, its top `topM` over the ground. */
+export function flatRoofPrism(roof: number, outer: readonly GroundPoint[], topM: number) {
+  return { roof, part: 'body' as const, outer, holes: [], footM: 0, topM, top: 'roof' as const };
+}
+
+/**
+ * The shade model over one map (its own metre grid too), with the drawn roofs given — each a flat
+ * body — cut out of it, no line-up, the sky's light at 20 %.
+ */
+export function blockersOver(
+  grid: HeightGrid,
+  roofs: readonly { readonly corners: readonly GroundPoint[]; readonly topM: number }[] = [],
+  options: {
+    readonly surround?: HeightGrid;
+    readonly far?: Skyline | null;
+    readonly sky?: number;
+  } = {},
+): SunBlockers {
+  return sunBlockersOf({
+    areas: [{ grid, surround: options.surround ?? grid }],
+    lineUp: { east: 0, north: 0, lift: 0 },
+    cuts: roofs.map((roof) => ({ outline: roof.corners, topM: roof.topM })),
+    drawn: { prisms: roofs.map((roof, i) => flatRoofPrism(i, roof.corners, roof.topM)), faces: [] },
+    far: options.far ?? null,
+    sky: { share: options.sky ?? 0.2, tier: 'assumed' },
+  });
+}

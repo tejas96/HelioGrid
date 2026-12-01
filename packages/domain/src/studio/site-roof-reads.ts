@@ -14,7 +14,7 @@ import {
 } from './site-grid';
 import type { RoofDataRead } from './site-heights';
 import { roofFitOf } from './site-roof-fit';
-import type { Skyline } from './site-skyline';
+import type { SunBlockers } from './site-sun-blockers';
 import type { RoofSunlight } from './site-sun-shown';
 import { roofSunlightOf, yearSunSamples } from './site-sunlight';
 
@@ -159,21 +159,21 @@ export function roofDataReadsOf(
 }
 
 /**
- * Each roof's sunlight (board G24), on the sharpest grid that holds its middle, under the far
- * hills, for the year's sun at the site; a roof no grid holds has none.
+ * Each roof's sunlight (board G24) on the site's shade model, for the year's sun at the site. The
+ * roofs come in the design's order, at the places the model stands them; a roof no layer of the map
+ * reaches has none.
  */
 export function roofsSunlightOf(
-  site: SiteGrids,
+  blockers: SunBlockers,
   roofs: readonly Pick<Roof, 'id' | 'corners'>[],
-  far: Skyline | null,
   place: Coordinate,
   year: number,
 ): Record<string, RoofSunlight> {
   const samples = yearSunSamples(place, year);
   const sunlight: Record<string, RoofSunlight> = {};
-  for (const roof of roofs) {
-    const grid = gridAt(site, roofMiddle(roof.corners));
-    if (grid !== null) sunlight[roof.id] = roofSunlightOf(grid, roof.corners, samples, far);
-  }
+  roofs.forEach((roof, index) => {
+    const read = roofSunlightOf(blockers, index, roof.corners, samples);
+    if (read.cells.length > 0) sunlight[roof.id] = read;
+  });
   return sunlight;
 }

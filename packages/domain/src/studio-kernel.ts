@@ -169,6 +169,13 @@ export {
 } from './studio/site-grid';
 export { groundUnder } from './studio/site-ground';
 export { CALL_RADIUS_MAX_M, type RoofGroup, roofGroupsOf } from './studio/site-groups';
+export {
+  mapCutOf,
+  type PlacedCells,
+  placedCellsOf,
+  type RoofCut,
+  roofCutsOf,
+} from './studio/site-map-cut';
 export { buildingOutlinesOf, squaredRing } from './studio/site-outline';
 export {
   type PlaneFit,
@@ -216,18 +223,34 @@ export {
 } from './studio/site-shift';
 export {
   type Eye,
+  layerAt,
   SKYLINE_STEP_DEG,
   type Skyline,
+  type SkylineGround,
+  SUN_REACH_M,
   shadeStretches,
   skylineAt,
   skylineAtBearing,
   skylineFromSouthBearings,
   skylinesJoined,
 } from './studio/site-skyline';
+export {
+  chartEyeOf,
+  type DrawnRoofs,
+  roofEyeAt,
+  SKY_SHARE_ASSUMED,
+  type SkyLight,
+  SUN_EYE_M,
+  type SunBlockers,
+  siteBlockersOf,
+  skyLightOf,
+  sunBlockersOf,
+} from './studio/site-sun-blockers';
 export { sunChartOf } from './studio/site-sun-chart';
 export {
   roofSunlightOf,
   type SunSample,
+  seenFrom,
   skyViewOf,
   sunlightSpread,
   sunShareOf,

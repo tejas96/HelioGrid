@@ -52,3 +52,17 @@ export interface RoofSunlight {
 /** The sunlight key runs from 60 % (much shade) to 100 % (none). */
 export const SUNLIGHT_KEY_FROM = 0.6;
 export const SUNLIGHT_KEY_TO = 1;
+
+/**
+ * The roof the sun chart is seen from: in LiDAR the picked roof — the one its height slider sets,
+ * else the first picked; else the roof whose sheet is open; else the first roof.
+ */
+export function sunChartRoofOf(input: {
+  readonly lidarOn: boolean;
+  readonly heightRoof: { readonly index: number } | null;
+  readonly picked: readonly number[];
+  readonly sheet: { readonly roof: number } | null;
+}): number {
+  const lidar = input.lidarOn ? (input.heightRoof?.index ?? input.picked[0] ?? null) : null;
+  return lidar ?? input.sheet?.roof ?? 0;
+}

@@ -1,9 +1,12 @@
 // @vitest-environment happy-dom
 
 import { IN_FORMATS } from '@heliogrid/domain';
+import { skylineAtBearing } from '@heliogrid/domain/studio-kernel';
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { readSiteInPlace } from '../../src/react/site-readers';
 import { useStudioScreen } from '../../src/react/use-studio-screen';
+import { box, opened, scanned, TRACED } from './lidar-origin';
 import { stored } from './studio-document-origin';
 import { aDesign, DESIGNS_ROLE, designId, mountedOver, origin, SANGLI } from './studio-origin';
 
@@ -79,5 +82,35 @@ describe('the sun in the studio', () => {
     act(() => view.result.current.moves.showSunChart(true));
     expect(view.result.current.sunBar.view).not.toBeNull();
     expect(view.result.current.sunBar.playing).toBe(true);
+  });
+});
+
+/**
+ * The sun chart's eye (`T-M05-002`, roof step S1.2): over the roof as drawn at its Straight-down
+ * place — where the map is lined up — not where it is drawn on the sky picture on screen.
+ */
+describe('the sun chart’s eye', () => {
+  it('stands at the roof’s lined-up Straight-down place, not its on-screen one (C2)', async () => {
+    origin.site = { ...origin.site, pin: SANGLI.pin };
+    // On the sky picture the roof lies west of the scan's 9 m block; on Straight-down, east of it.
+    stored.document = {
+      ...stored.document,
+      linesOf: 'sky',
+      shiftBy: { straight_down: { [TRACED.id]: { east: 30, north: 0 } } },
+    };
+    const sky = {
+      ...TRACED,
+      corners: box(-14, 0, -4, 8),
+      height: { metres: 2, setBy: 'person' as const },
+    };
+    const view = await opened(true, scanned(), readSiteInPlace, sky);
+    act(() => view.result.current.moves.see('3d'));
+    await waitFor(() => expect(view.result.current.site.sunChartOf(0)).not.toBeNull());
+    const chart = view.result.current.site.sunChartOf(0);
+    const west = skylineAtBearing(chart?.skyline ?? { stepDeg: 2, elevationsDeg: [] }, 270);
+    const east = skylineAtBearing(chart?.skyline ?? { stepDeg: 2, elevationsDeg: [] }, 90);
+    // West: the block, 40° high; east: only the roof's own parapet, under 15°.
+    expect(west).toBeGreaterThan(30);
+    expect(east).toBeLessThan(15);
   });
 });

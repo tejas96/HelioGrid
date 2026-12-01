@@ -7,7 +7,7 @@ import type { SunPathPoint } from './site-sun';
  * the height map stands above the spot's eye, as an angle — the neighbours, the trees, the far side
  * of the street — with the far hills (PVGIS's horizon) laid under it. Where the sun's path dips
  * below the skyline the spot is in shade. The sun chart, the shade times and the sunlight view all
- * read this one skyline, so they agree.
+ * read it on the one shade model (`site-sun-blockers.ts`), so they agree.
  */
 
 /** A skyline: the angle above the horizon at each bearing, `stepDeg` apart from north clockwise. */
@@ -23,48 +23,67 @@ export interface Eye extends GroundPoint {
 
 /** The chart's skyline: one bearing every 2°. */
 export const SKYLINE_STEP_DEG = 2;
-/** The height map is read this far out along each bearing at most. */
-const REACH_M = 150;
+/** How far out every shade read looks: the chart and Sunlight alike. */
+export const SUN_REACH_M = 150;
+/** Far out the march strides a thirtieth of the way it has come. */
+const STRIDE_PER_M = 30;
 /** A spot's own roof cells are never its skyline: the march starts this far out. */
 const START_M = 1;
 const RADIANS = Math.PI / 180;
 const DEGREES = 180 / Math.PI;
 const TURN = 360;
 
-/** The skyline of the height map from an eye: the steepest cell along each bearing. */
-export function skylineAt(
-  grid: HeightGrid,
-  eye: Eye,
-  stepDeg = SKYLINE_STEP_DEG,
-  reachM = REACH_M,
-): Skyline {
+/**
+ * The ground a skyline is read on: the shade model's grids, the sharpest first, each read where it
+ * holds the spot, and the highest any of them stands, past which nothing farther can be steeper.
+ */
+export interface SkylineGround {
+  readonly layers: readonly HeightGrid[];
+  readonly topM: number;
+}
+
+/** The skyline from an eye: the steepest cell along each bearing, out to `SUN_REACH_M`. */
+export function skylineAt(ground: SkylineGround, eye: Eye, stepDeg = SKYLINE_STEP_DEG): Skyline {
   const bearings = Math.round(TURN / stepDeg);
   const elevationsDeg: number[] = [];
   for (let i = 0; i < bearings; i += 1) {
     const bearing = i * stepDeg * RADIANS;
     const way = { east: Math.sin(bearing), north: Math.cos(bearing) };
-    elevationsDeg.push(Math.atan(steepestAlong(grid, eye, way, reachM)) * DEGREES);
+    elevationsDeg.push(Math.atan(steepestAlong(ground, eye, way)) * DEGREES);
   }
   return { stepDeg, elevationsDeg };
 }
 
-/** The steepest rise from the eye to a cell along one way, to the grid's edge or `reachM`. */
-function steepestAlong(grid: HeightGrid, eye: Eye, way: GroundPoint, reachM: number): number {
-  const eastEnd = grid.west + grid.cols * grid.stepM;
-  const northEnd = grid.south + grid.rows * grid.stepM;
-  const step = grid.stepM / 2;
+/** The ground's first layer that holds a point — the sharpest; `null` past them all. */
+export function layerAt(ground: SkylineGround, p: GroundPoint): HeightGrid | null {
+  for (const layer of ground.layers) if (holds(layer, p)) return layer;
+  return null;
+}
+
+const holds = (grid: HeightGrid, p: GroundPoint) =>
+  p.east >= grid.west &&
+  p.north >= grid.south &&
+  p.east < grid.west + grid.cols * grid.stepM &&
+  p.north < grid.south + grid.rows * grid.stepM;
+
+/**
+ * The steepest rise from the eye along one way: each spot read on the sharpest layer that holds
+ * it, the next half that layer's cell on, or a thirtieth of the way out where that is longer — a
+ * metre at 30 m, 5 m at the reach, where a narrower thing hides little sky — to the layers' edge
+ * or `SUN_REACH_M`, or where even the highest cell could rise no steeper.
+ */
+function steepestAlong(ground: SkylineGround, eye: Eye, way: GroundPoint): number {
+  const rise = ground.topM - eye.height;
   let steepest = 0;
-  for (let d = START_M; d <= reachM; d += step) {
+  let d = START_M;
+  while (d <= SUN_REACH_M && rise / d > steepest) {
     const spot = { east: eye.east + way.east * d, north: eye.north + way.north * d };
-    const off =
-      spot.east < grid.west ||
-      spot.north < grid.south ||
-      spot.east >= eastEnd ||
-      spot.north >= northEnd;
-    if (off) break;
+    const layer = layerAt(ground, spot);
+    if (layer === null) break;
     // A cell with no data reads NaN, which is never steeper.
-    const slope = (heightAt(grid, spot) - eye.height) / d;
+    const slope = (heightAt(layer, spot) - eye.height) / d;
     if (slope > steepest) steepest = slope;
+    d += Math.max(layer.stepM / 2, d / STRIDE_PER_M);
   }
   return steepest;
 }
