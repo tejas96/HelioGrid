@@ -3,6 +3,8 @@ import {
   pointInside,
   type RoofSunlight,
   type SiteLineUp,
+  type SunlightKey,
+  sunlightKeyAt,
 } from '@heliogrid/domain';
 import { mapCutOf, placedCellsOf, type RoofCut } from '@heliogrid/domain/studio-kernel';
 
@@ -87,12 +89,16 @@ export function shadeCatcherOf(grid: HeightGrid, lineUp: SiteLineUp): Float32Arr
   return cellTriangles(grid, lineUp, () => true);
 }
 
-/** A square of sunlight on a roof: its middle, half its side, and the share of sun it keeps. */
+/**
+ * A square of sunlight on a roof: its middle, half its side, the share of sun it keeps, and where
+ * that share sits on the key, 0 (the site's shadiest) to 1 (its sunniest).
+ */
 export interface SunlightPiece {
   readonly east: number;
   readonly north: number;
   readonly half: number;
   readonly share: number;
+  readonly onKey: number;
 }
 
 /** A metre astride the roof's edge is drawn in pieces this many a side, those inside alone. */
@@ -108,14 +114,19 @@ const SQUARE = [
  * A roof's sunlight as squares on its top (board G24): a metre wholly on the roof whole, and one
  * astride its edge as the pieces of it that lie on the roof, so nothing hangs past the walls.
  */
-export function sunlightPiecesOf(sunlight: RoofSunlight, corners: GroundOutline): SunlightPiece[] {
+export function sunlightPiecesOf(
+  sunlight: RoofSunlight,
+  corners: GroundOutline,
+  key: SunlightKey,
+): SunlightPiece[] {
   const half = sunlight.cellM * MIDDLE;
   const step = sunlight.cellM / EDGE_SPLIT;
   return sunlight.cells.flatMap(({ east, north, share }) => {
+    const onKey = sunlightKeyAt(key, share);
     const whole = SQUARE.every(([de, dn]) =>
       pointInside({ east: east + de * half, north: north + dn * half }, corners),
     );
-    if (whole) return [{ east, north, half, share }];
+    if (whole) return [{ east, north, half, share, onKey }];
     const pieces: SunlightPiece[] = [];
     for (let i = 0; i < EDGE_SPLIT; i += 1) {
       for (let j = 0; j < EDGE_SPLIT; j += 1) {
@@ -123,7 +134,7 @@ export function sunlightPiecesOf(sunlight: RoofSunlight, corners: GroundOutline)
           east: east - half + (i + MIDDLE) * step,
           north: north - half + (j + MIDDLE) * step,
         };
-        if (pointInside(at, corners)) pieces.push({ ...at, half: step * MIDDLE, share });
+        if (pointInside(at, corners)) pieces.push({ ...at, half: step * MIDDLE, share, onKey });
       }
     }
     return pieces;

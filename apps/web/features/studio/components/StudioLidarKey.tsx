@@ -1,6 +1,5 @@
 'use client';
 import type { SteadyStudio } from '@heliogrid/data/react';
-import { SUNLIGHT_KEY_FROM, SUNLIGHT_KEY_TO } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { useFormat } from '@heliogrid/ui';
 import { StudioHeightKey } from './StudioHeightKey';
@@ -8,8 +7,8 @@ import { StudioHeightKey } from './StudioHeightKey';
 const PER_CENT = 100;
 
 /**
- * LiDAR's key (`T-M05-002g`, board frames 5, 7, 15): Sunlight's colours from much shade to none
- * while Sunlight shows, else the heights' from the street to the highest roof near; none in Photo
+ * LiDAR's key (`T-M05-002g`, board frames 5, 7, 15): Sunlight's colours from the site's shadiest
+ * metre to its sunniest while Sunlight shows, else the heights' from the street to the highest roof near; none in Photo
  * without Sunlight, where no colour needs one.
  */
 export function StudioLidarKey({
@@ -24,15 +23,18 @@ export function StudioLidarKey({
 }) {
   const format = useFormat();
   const { view } = studio.lidar;
-  const { key } = studio.site;
+  const { key, sunlightKey } = studio.site;
   if (view.sunlight) {
-    const shareOf = (share: number) => words.sitePercent(format.number(share * PER_CENT));
+    // Its ends are the site's own lowest and highest share, once Sunlight is in.
+    if (sunlightKey === null) return null;
+    const shareOf = (share: number) =>
+      words.sitePercent(format.number(Math.round(share * PER_CENT)));
     return (
       <StudioHeightKey
         name={words.lidarKeySun}
         sun
-        low={shareOf(SUNLIGHT_KEY_FROM)}
-        high={shareOf(SUNLIGHT_KEY_TO)}
+        low={shareOf(sunlightKey.low)}
+        high={shareOf(sunlightKey.high)}
         inPanel={inPanel}
       />
     );

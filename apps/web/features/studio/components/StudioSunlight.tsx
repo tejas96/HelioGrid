@@ -1,6 +1,6 @@
 'use client';
 import { type GroundOutline, sunlightPiecesOf } from '@heliogrid/data/react/studio';
-import { type RoofSunlight, SUNLIGHT_KEY_FROM, SUNLIGHT_KEY_TO } from '@heliogrid/domain';
+import type { RoofSunlight, SunlightKey } from '@heliogrid/domain';
 import { useEffect, useMemo } from 'react';
 import { BufferAttribute, BufferGeometry, Color } from 'three';
 
@@ -24,19 +24,22 @@ const CORNERS = [
   [-1, 1],
 ] as const;
 
-function sunlightGeometry(patches: readonly SunlightPatch[], colours: readonly string[]) {
+function sunlightGeometry(
+  patches: readonly SunlightPatch[],
+  colours: readonly string[],
+  key: SunlightKey,
+) {
   const stops = colours.map((colour) => new Color(colour));
   const squares = patches.flatMap(({ sunlight, topM, corners }) =>
-    sunlightPiecesOf(sunlight, corners).map((piece) => ({ piece, topM })),
+    sunlightPiecesOf(sunlight, corners, key).map((piece) => ({ piece, topM })),
   );
   const positions = new Float32Array(squares.length * CORNERS.length * XYZ);
   const tints = new Float32Array(squares.length * CORNERS.length * RGB);
   const tint = new Color();
   let at = 0;
   for (const { piece, topM } of squares) {
-    // 60 % to 100 % across the key's colours, as the key reads.
-    const t = (piece.share - SUNLIGHT_KEY_FROM) / (SUNLIGHT_KEY_TO - SUNLIGHT_KEY_FROM);
-    const place = Math.min(1, Math.max(0, t)) * (stops.length - 1);
+    // The site's lowest share to its highest across the key's colours, as the key reads.
+    const place = piece.onKey * (stops.length - 1);
     const below = Math.floor(place);
     const above = Math.min(stops.length - 1, below + 1);
     tint.copy(stops[below] as Color).lerp(stops[above] as Color, place - below);
@@ -55,19 +58,25 @@ function sunlightGeometry(patches: readonly SunlightPatch[], colours: readonly s
 
 /**
  * Sunlight on the roofs (`T-M05-002`, part g, board G24): each metre of each roof coloured by the
- * share of the year's sun it keeps, on the key from much shade to none; as see-through as the
- * person set the view.
+ * share of the year's sun it keeps, on the key from the site's shadiest metre to its sunniest; as
+ * see-through as the person set the view.
  */
 export function StudioSunlight({
   patches,
   colours,
+  sunKey,
   opacity,
 }: {
   patches: readonly SunlightPatch[];
   colours: readonly string[];
+  /** The key's two ends the colours run between. */
+  sunKey: SunlightKey;
   opacity: number;
 }) {
-  const geometry = useMemo(() => sunlightGeometry(patches, colours), [patches, colours]);
+  const geometry = useMemo(
+    () => sunlightGeometry(patches, colours, sunKey),
+    [patches, colours, sunKey],
+  );
   useEffect(() => () => geometry.dispose(), [geometry]);
   return (
     <mesh geometry={geometry} renderOrder={1}>

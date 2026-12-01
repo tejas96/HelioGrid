@@ -18,6 +18,7 @@ import type {
   StudioDocument,
   StudioView,
   SunChart,
+  SunlightKey,
   SunPosition,
   ViewPlace,
 } from '@heliogrid/domain';
@@ -111,6 +112,8 @@ export interface StudioScreen
     /** The studio's own line-up of the map; `null` where it found none. */
     readonly automatic: SiteLineUp | null;
     readonly sunlight: Readonly<Record<string, RoofSunlight>> | null;
+    /** The Sunlight key's ends: the site's lowest and highest share; `null` until Sunlight is in. */
+    readonly sunlightKey: SunlightKey | null;
     /** The sun chart seen from roof `roof` as drawn, on the one shade model. */
     readonly sunChartOf: (roof: number) => SunChart | null;
     /** How far the map is moved onto the picture: its shadows and the scan follow it. */

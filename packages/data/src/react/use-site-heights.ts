@@ -28,6 +28,7 @@ import {
   siteFitOf,
   siteHeightOf,
   siteSayOf,
+  sunlightKeyOf,
 } from '@heliogrid/domain';
 import type { SunBlockers } from '@heliogrid/domain/studio-kernel';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
@@ -191,6 +192,7 @@ export function useSiteHeights(input: {
     pin,
     reader: readers.sunlight,
   });
+  const sunlightKey = useMemo(() => sunlightKeyOf(sunlight), [sunlight]);
   // One object while what it shows and acts on stays: a slider elsewhere leaves the parts that
   // show the site as they were. Its moves read the newest design through `latest` as they run.
   const { change, straightDown, editable } = input;
@@ -237,6 +239,7 @@ export function useSiteHeights(input: {
       key,
       /** Each roof's sunlight while LiDAR shows it; `null` until it comes. */
       sunlight,
+      sunlightKey,
       /** The sun chart seen from roof `roof` as drawn, at its Straight-down place (board G10). */
       sunChartOf: chartOf,
       /** The person lines the map up: lifted, moved by an arrow's way or a drag, or back. */
@@ -267,6 +270,7 @@ export function useSiteHeights(input: {
     layers,
     key,
     sunlight,
+    sunlightKey,
     chartOf,
     latest,
     change,

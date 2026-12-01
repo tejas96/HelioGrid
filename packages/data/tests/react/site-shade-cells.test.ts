@@ -135,9 +135,12 @@ describe('a roof’s sunlight on its top', () => {
       0.125,
     ],
   ])('%s', (_, at, count, half) => {
-    const pieces = sunlightPiecesOf({ cellM: 1, cells: [{ ...at, share: 0.9 }] }, corners);
+    const key = { low: 0.8, high: 1 };
+    const pieces = sunlightPiecesOf({ cellM: 1, cells: [{ ...at, share: 0.9 }] }, corners, key);
     expect(pieces).toHaveLength(count);
     expect(pieces.every((piece) => piece.half === half && piece.share === 0.9)).toBe(true);
+    // Every piece of a metre takes its place on the site's own key: 90 % on 80–100 % is halfway.
+    expect(pieces.every((piece) => Math.abs(piece.onKey - 0.5) < 1e-9)).toBe(true);
     expect(pieces.every((piece) => piece.east + piece.half <= 3.25)).toBe(true);
   });
 });
