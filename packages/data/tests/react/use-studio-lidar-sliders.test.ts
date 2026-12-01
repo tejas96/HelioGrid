@@ -2,7 +2,7 @@
 
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { opened } from './lidar-origin';
+import { opened, personsPlace } from './lidar-origin';
 import { stored } from './studio-document-origin';
 import { settle } from './studio-origin';
 
@@ -13,6 +13,7 @@ import { settle } from './studio-origin';
  */
 describe('LiDAR’s sliders', () => {
   it('the map’s height shows while its slider is held, and saves once when let go', async () => {
+    personsPlace();
     const view = await opened();
     act(() => view.result.current.lidar.moves.toggle(true));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
@@ -26,6 +27,7 @@ describe('LiDAR’s sliders', () => {
   });
 
   it('a roof’s height in LiDAR is the studio sheet’s own row: shown while held, saved once when let go (M6)', async () => {
+    personsPlace();
     const view = await opened();
     act(() => view.result.current.lidar.moves.toggle(true));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
@@ -44,6 +46,7 @@ describe('LiDAR’s sliders', () => {
   });
 
   it('a lift handed back to the saved one lets the preview go, and is not saved again', async () => {
+    personsPlace();
     const view = await opened();
     act(() => view.result.current.lidar.moves.toggle(true));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));

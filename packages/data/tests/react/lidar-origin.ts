@@ -68,6 +68,18 @@ export function scanned(): SiteDataWire {
   };
 }
 
+/**
+ * The roofs' straight-down places are the person's: the system leaves them where they are drawn,
+ * so a test of something else measures that alone, with no system save landing under it.
+ */
+export function personsPlace(...ids: readonly string[]) {
+  const all = ids.length === 0 ? [TRACED.id] : ids;
+  stored.document = {
+    ...stored.document,
+    truePlaceBy: Object.fromEntries(all.map((id) => [id, 'person' as const])),
+  };
+}
+
 export async function opened(
   editor = true,
   data: SiteDataWire | null = scanned(),

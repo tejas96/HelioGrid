@@ -5,7 +5,7 @@ import { onlineManager } from '@tanstack/react-query';
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { readSiteInPlace, type SiteReaders } from '../../src/react/site-readers';
-import { box, opened, scanned, TRACED } from './lidar-origin';
+import { box, opened, personsPlace, scanned, TRACED } from './lidar-origin';
 import { stored } from './studio-document-origin';
 import { settle } from './studio-origin';
 
@@ -16,11 +16,6 @@ import { settle } from './studio-origin';
  * turns LiDAR off; the top view turns it off; a reader sees the facts and changes nothing; no
  * height data keeps the button off.
  */
-
-/** The roof's straight-down place is the person's: the system leaves it where it is drawn. */
-const personsPlace = () => {
-  stored.document = { ...stored.document, truePlaceBy: { [TRACED.id]: 'person' } };
-};
 
 describe('LiDAR in the 3D view', () => {
   it('the button opens the 3D with the scan, Photo first; a tap opens the roof’s sheet with where the scan sees it', async () => {
@@ -77,7 +72,7 @@ describe('LiDAR in the 3D view', () => {
   });
 
   it('a place the person set is never moved by the system (R1)', async () => {
-    stored.document = { ...stored.document, truePlaceBy: { [TRACED.id]: 'person' } };
+    personsPlace();
     const view = await opened();
     act(() => view.result.current.lidar.moves.toggle(true));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
@@ -116,6 +111,8 @@ describe('LiDAR in the 3D view', () => {
       id: '01a50000-0000-7000-8000-000000000912',
       corners: box(-14, 0, -4, 8),
     };
+    // Both places the person's: no system save lands after the test.
+    personsPlace(TRACED.id, second.id);
     const view = await opened(true, scanned(), readSiteInPlace, TRACED, [second]);
     expect(view.result.current.sunChartRoof).toBe(0);
     act(() => view.result.current.lidar.moves.toggle(true));

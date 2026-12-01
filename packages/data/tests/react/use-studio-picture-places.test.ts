@@ -4,7 +4,7 @@ import type { SiteDataWire, SkyPictureWire } from '@heliogrid/contracts';
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { readSiteInPlace, type SiteReaders } from '../../src/react/site-readers';
-import { opened, scanned, TRACED } from './lidar-origin';
+import { opened, personsPlace, scanned, TRACED } from './lidar-origin';
 import { stored } from './studio-document-origin';
 
 /**
@@ -108,7 +108,7 @@ describe('each roof’s place per picture', () => {
 
   it('a roof moved whole on the straight-down picture is back where it was on the sky picture', async () => {
     // The person's own place: the system leaves it, so the drag alone is measured.
-    stored.document = { ...stored.document, truePlaceBy: { [TRACED.id]: 'person' } };
+    personsPlace();
     const view = await openedOver();
     act(() => view.result.current.site.showStraightDown(true));
     act(() => view.result.current.lidar.moves.toggle(true));
