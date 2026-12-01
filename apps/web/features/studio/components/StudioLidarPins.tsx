@@ -50,7 +50,7 @@ export const StudioLidarPins = memo(function StudioLidarPins({
           ? pin.share === null
             ? null
             : words.sitePercent(format.number(Math.round(pin.share * PER_CENT)))
-          : format.roofHeight(topM, studio.units);
+          : format.roofHeight(topM - pin.groundM, studio.units);
         if (text === null) return [];
         return [
           <span

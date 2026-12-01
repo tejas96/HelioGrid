@@ -28,6 +28,8 @@ export interface LidarPin {
   readonly picked: boolean;
   /** The system could not place it (unclear, no scan roof, far): the warning mark, "Off the scan". */
   readonly warn: boolean;
+  /** The ground it stands on: its pin says its height above it, not above the datum. */
+  readonly groundM: number;
 }
 
 export interface LidarMoves {

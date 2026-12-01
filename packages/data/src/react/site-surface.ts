@@ -14,6 +14,7 @@ import {
 import {
   chartEyeOf,
   gridFromWire,
+  roofGroundsOf,
   roofSceneOf,
   roofsWorked,
   type SunBlockers,
@@ -70,17 +71,25 @@ export function sunChartFor(
   });
 }
 
-/** The drawn roofs at their Straight-down places as the shade model reads them; `null` with none. */
+/**
+ * The drawn roofs at their Straight-down places as the shade model reads them, each on its
+ * building's ground on the scan (G1); `null` with none.
+ */
 export function sunRoofsAt(
   document: StudioDocument | null,
   straightRoofs: readonly Roof[] | null,
   facts: RoofFacts,
   latitude: number,
   lineUp: SiteLineUp | null,
+  data: SiteDataWire | null = null,
 ): SunRoofs | null {
   if (document === null || straightRoofs === null) return null;
   const straight = { ...document, roofs: [...straightRoofs] };
-  const scene = roofSceneOf(straight, facts, roofsWorked(straight, facts, latitude));
+  const grounds =
+    data === null
+      ? []
+      : roofGroundsOf(straightRoofs, siteGridsOf(data.areas, data.buildings), lineUp ?? undefined);
+  const scene = roofSceneOf(straight, facts, roofsWorked(straight, facts, latitude), grounds);
   const roofs = straightRoofs.map(({ id, corners }) => ({ id, corners }));
   return { roofs, scene, lineUp: lineUp ?? { east: 0, north: 0, lift: 0 } };
 }

@@ -188,8 +188,9 @@
   color: var(--scene-sun-gold);
 }
 
-/* On an upright phone the bar takes the foot and the tool columns step aside while it is open. */
-.hg-studio[data-sun="true"] .hg-studio-tools {
+/* On an upright phone the bar takes the foot and the tool columns step aside while it is open;
+   LiDAR's column, under × at the top, stays: the bar is always open there. */
+.hg-studio[data-sun="true"] .hg-studio-tools:not([data-lidar="true"]) {
   display: none;
 }
 

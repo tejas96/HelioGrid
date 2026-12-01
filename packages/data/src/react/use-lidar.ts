@@ -24,7 +24,7 @@ import type { LidarScreen } from './lidar-view';
 import type { HeightLayer } from './site-layer';
 import { useStableMoves } from './stable-moves';
 import { useLidarScan } from './use-lidar-scan';
-import { useSystemPlaces, useTimeBarHeld } from './use-lidar-system';
+import { useRoofGrounds, useSystemPlaces, useTimeBarHeld } from './use-lidar-system';
 
 /**
  * LiDAR in the studio's 3D view (`T-M05-002`, LiDAR made simple): the view's state
@@ -92,6 +92,8 @@ export function useLidar(input: LidarInput): {
    * true one, whichever picture shows (M3), where a drag holds it while it is dragged.
    */
   readonly shown: StudioDocument | null;
+  /** The ground each roof stands on in LiDAR, in order (G1); `undefined` with LiDAR off. */
+  readonly grounds: readonly number[] | undefined;
   /** Esc or the phone's back while LiDAR is on: `false` with LiDAR off. */
   readonly back: () => boolean;
 } {
@@ -158,16 +160,22 @@ export function useLidar(input: LidarInput): {
   });
   const preview = useMemo(() => previewOf({ base, roots, drag }), [base, roots, drag]);
   const { held } = input;
+  // While Scan height is held, a roof at the system's height rises with the scan (R6); once let
+  // go, its height is read again from the scan where it now lies.
+  const rise = mapDrag === null ? 0 : mapDrag.lift - site.lineUp.lift;
   const down = useMemo(
-    () => (view.on && held !== null ? onStraightDown(held) : held),
-    [view.on, held],
+    () => (view.on && held !== null ? onStraightDown(held, rise) : held),
+    [view.on, held, rise],
   );
   const { lineUp: siteLineUp, sunlight } = site;
+  // Each roof on its building's ground on the scan (G1).
+  const drawn = preview ?? down;
+  const grounds = useRoofGrounds(view.on, site.read, drawn, siteLineUp);
   const shown = useMemo(
     () =>
       lidarScreenOf({
         ...{ view, scan, mesh, photo, editable, document, buildings, picks, siteLineUp },
-        ...{ sunlight, drag, holding, onScan, movedM, mapDrag, placed },
+        ...{ sunlight, drag, holding, onScan, movedM, mapDrag, placed, grounds },
       }),
     [
       view,
@@ -186,6 +194,7 @@ export function useLidar(input: LidarInput): {
       movedM,
       mapDrag,
       placed,
+      grounds,
     ],
   );
   const screenMoves = useStableMoves<LidarScreen['moves']>({
@@ -205,7 +214,8 @@ export function useLidar(input: LidarInput): {
   });
   const screen = useMemo(() => ({ ...shown, moves: screenMoves }), [shown, screenMoves]);
   return {
-    shown: preview ?? down,
+    shown: drawn,
+    grounds,
     back: () => {
       if (!view.on || input.topView) return false;
       input.dispatch({ kind: 'back' });
@@ -232,7 +242,15 @@ function previewOf(held: {
  * The design as LiDAR draws it: every roof at its straight-down place, the true one, and read as
  * the straight-down picture shown, so nothing reads a shift onto it twice. It is drawn, never kept.
  */
-function onStraightDown(document: StudioDocument): StudioDocument {
+function onStraightDown(document: StudioDocument, rise = 0): StudioDocument {
   const { shiftBy: _shifts, ...rest } = documentOn(document, 'straight_down');
-  return { ...rest, linesOf: 'straight_down' };
+  if (rise === 0) return { ...rest, linesOf: 'straight_down' };
+  // A roof on the ground at the system's height rises with the scan held; what stands on it with it.
+  const roofs = rest.roofs.map((roof) => {
+    const onGround = roof.on === undefined && roof.partOf === undefined;
+    const { height } = roof;
+    if (!onGround || height === null || height.setBy === 'person') return roof;
+    return { ...roof, height: { ...height, metres: height.metres + rise } };
+  });
+  return { ...rest, roofs, linesOf: 'straight_down' };
 }

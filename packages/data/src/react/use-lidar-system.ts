@@ -1,8 +1,11 @@
+import type { SiteDataWire } from '@heliogrid/contracts';
 import {
   type History,
   historyWithTruePlaces,
   type LidarView,
   MESSAGE_DWELL_MS,
+  type Read,
+  type SiteLineUp,
   type StudioDocument,
   type TruePlaceMove,
   truePlaceStepsOf,
@@ -10,13 +13,15 @@ import {
 import {
   type BuildingScanFit,
   type DrawnBuilding,
+  roofGroundsOf,
+  siteGridsOf,
   sureShiftOf,
 } from '@heliogrid/domain/studio-kernel';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 /**
- * What LiDAR does by itself (`T-M05-002`, B2, R3): the system's place on the scan, said once per
- * opening, and the time bar held open while LiDAR is on.
+ * What LiDAR does by itself (`T-M05-002`, B2, R3, G1): the system's place on the scan, said once
+ * per opening, the time bar held open while LiDAR is on, and each roof on its building's ground.
  */
 
 /** Each building's sure move onto the scan, by its roofs' ids (`sureShiftOf`); none for the rest. */
@@ -95,4 +100,26 @@ export function useTimeBarHeld(
       if (sun.open) sun.closeSun();
     }
   }, [on, sun.open]);
+}
+
+/**
+ * The ground each roof stands on in LiDAR (`T-M05-002`, G1): its building's on the scan, read
+ * where the map is lined up, so a roof on raised ground stands on it; `undefined` with LiDAR off.
+ */
+export function useRoofGrounds(
+  on: boolean,
+  read: Read<SiteDataWire>,
+  drawn: StudioDocument | null,
+  lineUp: SiteLineUp,
+): readonly number[] | undefined {
+  const data = read.kind === 'ready' ? read.value : null;
+  const grids = useMemo(
+    () => (on && data !== null ? siteGridsOf(data.areas, data.buildings) : null),
+    [on, data],
+  );
+  return useMemo(
+    () =>
+      grids === null || drawn === null ? undefined : roofGroundsOf(drawn.roofs, grids, lineUp),
+    [grids, drawn, lineUp],
+  );
 }

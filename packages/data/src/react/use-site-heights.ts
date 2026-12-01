@@ -155,10 +155,12 @@ export function useSiteHeights(input: {
   const sunRoofsOf = useMemo(() => {
     let made: SunRoofs | null | undefined;
     return (): SunRoofs | null => {
-      if (made === undefined) made = sunRoofsAt(document, straightRoofs, facts, latitude, lineUp);
+      if (made === undefined) {
+        made = sunRoofsAt(document, straightRoofs, facts, latitude, lineUp, data);
+      }
       return made;
     };
-  }, [document, straightRoofs, facts, latitude, lineUp]);
+  }, [document, straightRoofs, facts, latitude, lineUp, data]);
   // The site's shade model for the chart, built once for the data and the roofs it was asked of.
   const blockersOf = useMemo(() => {
     let made: SunBlockers | null | undefined;

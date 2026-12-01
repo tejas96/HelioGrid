@@ -37,6 +37,8 @@ export interface LidarScreenFacts {
   readonly mapDrag: SiteLineUp | null;
   /** How many roofs the system placed this opening, while that is said. */
   readonly placed: number | null;
+  /** The ground each roof stands on (G1); `undefined` before the data comes. */
+  readonly grounds: readonly number[] | undefined;
 }
 
 /** LiDAR's screen but its moves, from what it is built from alone: the same facts, the same screen. */
@@ -77,6 +79,7 @@ export function lidarScreenOf(at: LidarScreenFacts): Omit<LidarScreen, 'moves'> 
         share: sunOf(index),
         picked: picked.includes(index),
         warn: picks.warned.includes(index),
+        groundM: at.grounds?.[index] ?? 0,
       }));
     }),
   };

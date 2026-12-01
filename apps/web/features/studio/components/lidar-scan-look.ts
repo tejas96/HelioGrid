@@ -118,6 +118,16 @@ if (uSunOn > 0.5) base *= 0.55;
 diffuseColor.rgb = base;`;
 
 /**
+ * The Photo look is the photo as taken (`T-M05-002`, B5 in the ledger): its tops and its ground glow
+ * with a share of the photo's own colour, so the sun and the sky light no longer darken it below the
+ * picture; the walls keep the light, which gives the 3D its shape.
+ */
+const PHOTO_GLOW_SHARE = '0.5';
+const PHOTO_GLOW = `
+#include <emissivemap_fragment>
+if (uLook == 0) totalEmissiveRadiance += base * ${PHOTO_GLOW_SHARE} * up * onPhoto;`;
+
+/**
  * The scan's material: `cut` leaves the scan out under the drawn roofs. A see-through scan draws
  * after a depth-only twin, so only its nearest skin shows.
  */
@@ -151,7 +161,8 @@ varying vec3 vWorld; varying vec3 vLocal; varying vec3 vNormalW;
 uniform int uLook; uniform float uSunOn; uniform sampler2D uPhoto; uniform float uPhotoOn;
 uniform vec4 uPhotoBox; uniform sampler2D uRamp; uniform vec2 uKey; uniform vec3 uWall;`,
       )
-      .replace('#include <map_fragment>', LOOK);
+      .replace('#include <map_fragment>', LOOK)
+      .replace('#include <emissivemap_fragment>', PHOTO_GLOW);
   };
   material.customProgramCacheKey = () => 'lidar-scan';
   material.fog = false;
