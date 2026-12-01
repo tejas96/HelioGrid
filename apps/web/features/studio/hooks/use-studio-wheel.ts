@@ -1,17 +1,16 @@
 'use client';
+import type { WheelReading, WheelUnit } from '@heliogrid/domain';
+// biome-ignore lint/plugin: the web's three.js camera alone reads its own wheel; the phone opens the studio in its web view
+import { wheelReading, wheelZoomFactor } from '@heliogrid/domain';
 import CameraControlsImpl from 'camera-controls';
-import { type RefObject, useEffect } from 'react';
+import { type RefObject, useEffect, useRef } from 'react';
+import type { StudioDrive } from '../components/camera-drive';
+import { zoomRigAbout } from '../components/camera-moves';
 
 const { ACTION } = CameraControlsImpl;
 
 /** Wheel events closer together than this belong to one gesture, which keeps its first reading. */
 const GESTURE_GAP_MS = 200;
-/** A mouse wheel's click on Windows and Linux: whole steps of this much or more. */
-const WHEEL_CLICK_MIN = 50;
-/** A mouse wheel's click in Safari and Chrome on a Mac: a whole multiple of this. */
-const MAC_WHEEL_CLICK = 4.000_244_140_625;
-
-type Reading = 'pan' | 'zoom';
 
 /** WebKit's pinch, which zooms the page unless held: the map's own pinch runs on touch events. */
 const WEBKIT_PINCH = ['gesturestart', 'gesturechange', 'gestureend'] as const;
@@ -22,76 +21,78 @@ const WEBKIT_PINCH = ['gesturestart', 'gesturechange', 'gestureend'] as const;
  */
 const pageZoomed = () => (window.visualViewport?.scale ?? 1) > 1;
 
-/**
- * What a wheel event is. A mouse wheel turns in whole clicks, straight up and down; a trackpad's two
- * fingers send small steps, often sideways.
- */
-function readingOf(event: WheelEvent): Reading {
-  if (event.deltaMode !== WheelEvent.DOM_DELTA_PIXEL) return 'zoom';
-  if (event.deltaX !== 0) return 'pan';
-  const step = Math.abs(event.deltaY);
-  if (Number.isInteger(step) && step >= WHEEL_CLICK_MIN) return 'zoom';
-  if (step > 0 && step % MAC_WHEEL_CLICK === 0) return 'zoom';
-  return 'pan';
-}
+/** What a wheel event counts its step in. */
+const UNIT_OF: Readonly<Record<number, WheelUnit>> = {
+  [WheelEvent.DOM_DELTA_PIXEL]: 'pixel',
+  [WheelEvent.DOM_DELTA_LINE]: 'line',
+  [WheelEvent.DOM_DELTA_PAGE]: 'page',
+};
 
 /**
- * The wheel on the map, as a map works: a mouse wheel zooms; a trackpad's two-finger swipe moves the
- * map every way; a pinch (which a browser sends as a wheel with Ctrl held) zooms at the fingers.
- * The camera library would turn a pinch into a lens zoom that its distance limits never see — so a
- * pinch is handed back to it as a plain zoom, which keeps the map inside its edges and its
- * sharpness. A pinch anywhere on the studio — over a bar or a button too — zooms the map, never
- * the page: WebKit's own pinch (`gesture*`, Safari and the phone's web view) is held as well.
+ * The wheel on the map, as a map works: a wheel zooms at the pointer — a mouse wheel, a smooth
+ * wheel and a two-finger swipe up or down alike, by the same gentle step whatever the device, the
+ * display's scale or the page's zoom makes of it (`wheelReading`, `wheelZoomFactor`); a pinch
+ * (which a browser sends as a wheel with Ctrl held) zooms at the fingers; a swipe more sideways
+ * than up or down moves the map. The zoom is the studio's own (`zoomAt`), inside the camera's
+ * limits: the camera library would turn a pinch into a lens zoom its distance limits never see,
+ * and counts a wheel's step by the system it runs on. A pinch anywhere on the studio — over a bar
+ * or a button too — zooms the map, never the page: WebKit's own pinch (`gesture*`, Safari and the
+ * phone's web view) is held as well.
  */
 export function useStudioWheel(
   rig: RefObject<CameraControlsImpl | null>,
   map: HTMLElement | null,
+  /** The page's own reads of the camera: the ground under a point of the page. */
+  drive: RefObject<StudioDrive | null>,
+  /** Reduce Motion: a zoom is set at once. */
+  still: boolean,
+  invalidate: () => void,
 ): void {
+  /** Zooms the map about a point of the page: `factor` times as far, over 1 out, under 1 in. */
+  const zoomAt = (clientX: number, clientY: number, factor: number) => {
+    const controls = rig.current;
+    const under = (upM: number) => drive.current?.groundAt(clientX, clientY, upM) ?? null;
+    if (controls !== null && zoomRigAbout(controls, under, factor, !still)) invalidate();
+  };
+  // The newest zoom, read by the listener the effect set once.
+  const zoom = useRef(zoomAt);
+  useEffect(() => {
+    zoom.current = zoomAt;
+  });
   useEffect(() => {
     // The whole studio, its bars and buttons over the map included: a pinch there is the map's.
     const host = map?.closest<HTMLElement>('.hg-studio');
     if (map === null || host == null) return;
-    const ours = new WeakSet<Event>();
-    let gesture: { reading: Reading; at: number } | null = null;
-    /** A pinch, handed back as a plain zoom at the same spot; on a zoomed page, the browser's. */
-    const zoomFor = (pinch: WheelEvent) => {
-      // The browser keeps the pinch, and the camera never hears it: no lens zoom past its limits.
-      if (pageZoomed()) {
-        pinch.stopPropagation();
-        return;
-      }
-      pinch.preventDefault();
-      pinch.stopPropagation();
-      const zoom = new WheelEvent('wheel', {
-        deltaY: pinch.deltaY,
-        deltaMode: WheelEvent.DOM_DELTA_PIXEL,
-        clientX: pinch.clientX,
-        clientY: pinch.clientY,
-        bubbles: true,
-        cancelable: true,
-      });
-      ours.add(zoom);
-      map.dispatchEvent(zoom);
-    };
-    /** One gesture keeps its first reading, so a swipe's slowing tail never turns into a zoom. */
-    const readingFor = (event: WheelEvent): Reading => {
+    let gesture: { reading: WheelReading; at: number } | null = null;
+    /** One gesture keeps its first reading, so a sideways swipe's tail never turns into a zoom. */
+    const readingFor = (event: WheelEvent): WheelReading => {
       const last = gesture;
       const reading =
         last !== null && event.timeStamp - last.at < GESTURE_GAP_MS
           ? last.reading
-          : readingOf(event);
+          : wheelReading(event);
       gesture = { reading, at: event.timeStamp };
       return reading;
+    };
+    const zoomBy = (event: WheelEvent) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const unit = UNIT_OF[event.deltaMode] ?? 'pixel';
+      zoom.current(event.clientX, event.clientY, wheelZoomFactor(event.deltaY, unit));
+    };
+    /** A pinch zooms the map; on a zoomed page it is the browser's, and the camera never hears it. */
+    const pinched = (event: WheelEvent) => {
+      if (pageZoomed()) event.stopPropagation();
+      else zoomBy(event);
     };
     const heard = (event: WheelEvent) => {
       const controls = rig.current;
       if (controls === null) return;
-      if (event.ctrlKey && !ours.has(event)) {
-        zoomFor(event);
-        return;
-      }
-      const reading = ours.has(event) ? 'zoom' : readingFor(event);
-      controls.mouseButtons.wheel = reading === 'pan' ? ACTION.TRUCK : ACTION.DOLLY;
+      if (event.ctrlKey) pinched(event);
+      // The library moves the map by a sideways swipe, inside the same limits.
+      else if (readingFor(event) === 'pan') controls.mouseButtons.wheel = ACTION.TRUCK;
+      // Over the map a wheel zooms it; over a bar or a sheet a wheel is that part's own scroll.
+      else if (event.target === map) zoomBy(event);
     };
     const held = (event: Event) => {
       if (!pageZoomed()) event.preventDefault();

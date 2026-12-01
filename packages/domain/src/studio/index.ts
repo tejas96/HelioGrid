@@ -289,12 +289,7 @@ export {
   type UndoSlots,
   undoSlotsOf,
 } from './undo-slots';
+export * from './view-moves';
 export { edgeDepthAhead, groundReachPerMetre, type ViewSpread } from './view-reach';
-export {
-  OPENING_VIEW,
-  STUDIO_VIEWS,
-  type StudioView,
-  type ViewPlace,
-  viewsOffered,
-} from './views';
+export * from './views';
 export * from './vocabulary';
