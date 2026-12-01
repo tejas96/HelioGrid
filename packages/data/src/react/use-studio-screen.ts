@@ -149,7 +149,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     dispatch: lidarAct,
     heights: roof.view.heights,
     sheet: roofSheet,
-    openRoof: (index) => sheet.moves.openRoof(index),
+    ...{ openRoof: sheet.moves.openRoof, closeRoof: sheet.moves.closeRoof },
     undo: () => undoRedo.undo(),
     see: (to) => see(to),
     topView: view === 'top',

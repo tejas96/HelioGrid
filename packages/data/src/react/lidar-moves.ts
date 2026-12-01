@@ -49,6 +49,8 @@ export interface LidarHands {
   readonly oneFit: BuildingScanFit | null;
   /** The studio's own roof sheet opens on roof `index`. */
   readonly openRoof: (index: number) => void;
+  /** The studio's roof sheet closes: a tap on open ground. */
+  readonly closeRoof: () => void;
   readonly setHolding: (on: boolean) => void;
   readonly setDrag: (by: GroundPoint | null) => void;
   readonly setOnScan: (on: boolean) => void;
@@ -112,9 +114,11 @@ export function lidarMovesOf(hands: LidarHands): Omit<LidarMoves, 'retryScan'> {
     card: (open) => dispatch({ kind: 'card', open }),
     cardPlace: (atFoot) => dispatch({ kind: 'card_place', atFoot }),
     tapRoof,
+    // A tap on a roof opens its sheet; a tap on open ground puts the sheet away.
     tapAt: (at, beside) => {
       const index = hands.hitAt(at, beside);
       if (index !== null) tapRoof(index);
+      else hands.closeRoof();
     },
     pickedAt: (at, beside) => {
       const index = hands.hitAt(at, beside);

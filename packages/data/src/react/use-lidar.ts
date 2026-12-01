@@ -65,6 +65,8 @@ interface LidarInput {
   readonly sheet: { readonly roof: number } | null;
   /** The studio's own roof sheet opens on roof `index`. */
   readonly openRoof: (index: number) => void;
+  /** The studio's roof sheet closes. */
+  readonly closeRoof: () => void;
   readonly undo: () => void;
   /** The camera is in the top view: LiDAR, which is 3D only, turns the view to 3D first. */
   readonly topView: boolean;

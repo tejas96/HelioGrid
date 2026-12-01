@@ -111,6 +111,22 @@ describe('LiDAR in the 3D view', () => {
     expect(Math.min(...easts)).toBeCloseTo(3, 5);
   });
 
+  it('a tap on open ground closes the roof’s sheet (Q-B64)', async () => {
+    personsPlace();
+    const view = await opened();
+    act(() => view.result.current.lidar.moves.toggle(false));
+    await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
+    act(() => view.result.current.lidar.moves.tapRoof(0));
+    expect(view.result.current.roofSheet).not.toBeNull();
+    act(() =>
+      view.result.current.lidar.moves.tapAt(
+        () => null,
+        () => null,
+      ),
+    );
+    expect(view.result.current.roofSheet).toBeNull();
+  });
+
   it('a drag shows the roof where it is held, and saves once when it ends', async () => {
     personsPlace();
     const view = await opened();

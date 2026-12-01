@@ -88,7 +88,7 @@ export function StudioCanvas({
   const { onTurn, noScene, toMap } = useSceneTold(lidar.noteTurn, compass, words.noScene, scene);
   const [crowded, setCrowded] = useState(false);
   const rise = useRef(0);
-  const onKeyDown = useMapKeys(drive);
+  const onKeyDown = useMapKeys(drive, studio.lidar, lidar.turnOf);
   const lineUp = useLineUpPress(studio, drive, lidar.turnOf);
   const { picture, editing, moves, view, sun, roofStep } = studio;
   const editable = editing.kind === 'editor';
