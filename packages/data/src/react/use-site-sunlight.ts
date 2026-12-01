@@ -55,7 +55,7 @@ export function useSiteSunlight(input: {
       areas: data.areas,
       buildings: data.buildings,
       far: data.farHorizon,
-      skyShare: undefined,
+      skyShare: data.skyShare,
       place: pin,
       year: new Date().getUTCFullYear(),
     }).then((answer) => {

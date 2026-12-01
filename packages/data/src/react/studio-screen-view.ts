@@ -114,6 +114,8 @@ export interface StudioScreen
     readonly sunlight: Readonly<Record<string, RoofSunlight>> | null;
     /** The Sunlight key's ends: the site's lowest and highest share; `null` until Sunlight is in. */
     readonly sunlightKey: SunlightKey | null;
+    /** Sunlight's sky light is PVGIS's for the place: its credit stands with the key. */
+    readonly sunlightByPvgis: boolean;
     /** The sun chart seen from roof `roof` as drawn, on the one shade model. */
     readonly sunChartOf: (roof: number) => SunChart | null;
     /** How far the map is moved onto the picture: its shadows and the scan follow it. */

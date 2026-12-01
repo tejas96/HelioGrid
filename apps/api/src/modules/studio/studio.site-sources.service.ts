@@ -18,12 +18,14 @@ import {
   fresh,
   type KeptBuilding,
   type KeptHeightMap,
+  type KeptSkyShare,
   keptBuildingSchema,
   keptHeightMapOf,
   keptHeightMapSchema,
   keptHorizonSchema,
   keptNoMapSchema,
   keptPinMapSchema,
+  keptSkyShareSchema,
   keptVersion,
   keys,
   snapped,
@@ -255,6 +257,25 @@ export class StudioSiteSources {
           stepDeg: skyline.stepDeg,
           elevationsDeg: skyline.elevationsDeg.map((angle) => Math.round(angle * TENTHS) / TENTHS),
         };
+  }
+
+  /**
+   * The sky's share of a level roof's light at the place: kept, else asked of PVGIS; `null` over
+   * the sea or when it did not answer — the studio then assumes 20 %, said nowhere (no provenance
+   * mark in the studio).
+   */
+  async skyShareOf(pin: Coordinate, now: number): Promise<number | null> {
+    const key = keys.skyShare(snapped(pin));
+    const kept = await this.keptOf(key, keptSkyShareSchema);
+    if (kept !== null && fresh(kept, now)) return kept.share;
+    try {
+      const share = await this.horizons.skyShareAt(snapped(pin));
+      await this.keep(key, { v: keptVersion, keptAt: now, share } satisfies KeptSkyShare);
+      return share;
+    } catch (error) {
+      this.logger.warn({ reason: (error as Error).message }, 'PVGIS’s sky share did not answer');
+      return null;
+    }
   }
 }
 

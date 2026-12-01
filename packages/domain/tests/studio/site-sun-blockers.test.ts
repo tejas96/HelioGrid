@@ -5,6 +5,7 @@ import {
   chartEyeOf,
   roofEyeAt,
   SUN_EYE_M,
+  skyLightOf,
   sunBlockersOf,
 } from '../../src/studio/site-sun-blockers';
 import { sunChartOf } from '../../src/studio/site-sun-chart';
@@ -127,5 +128,15 @@ describe('one shade model for the chart and Sunlight', () => {
     });
     const skyline = skylineAt(blockers, { east: 0, north: 0, height: 3 });
     expect(skylineAtBearing(skyline, 90)).toBeCloseTo((Math.atan(5 / 15) * 180) / Math.PI, 0);
+  });
+});
+
+describe('the sky’s light (H12)', () => {
+  it.each([
+    ['PVGIS gave none: 20 %, assumed', undefined, { share: 0.2, tier: 'assumed' }],
+    ['PVGIS’s share at Sangli', 0.295, { share: 0.295, tier: 'derived' }],
+    ['a share of nothing is still PVGIS’s', 0, { share: 0, tier: 'derived' }],
+  ] as const)('%s', (_, share, light) => {
+    expect(skyLightOf(share)).toEqual(light);
   });
 });

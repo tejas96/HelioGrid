@@ -32,7 +32,8 @@ const SHARPEST_RADIUS_M = 60;
  * The site data of a design (`T-M05-002`, part g): read inside the request that opens the studio,
  * since its answer is what that request needs (`07-integrations.md` §1). Google's height map, one
  * call for each group of roofs, and its building data at the pin and each roof's middle; where it
- * has none, OpenStreetMap's outlines; the far hills from PVGIS; the time zone from the point. Each
+ * has none, OpenStreetMap's outlines; the far hills and the sky's share of light from PVGIS; the
+ * time zone from the point. Each
  * answer is kept for up to 30 days and shared by every company at the place. Nothing waits on a
  * source that does not answer: the answer says which did not.
  */
@@ -69,19 +70,22 @@ export class StudioSiteDataService {
     const gaps = new Set<SiteDataGap>();
     const billed = { calls: 0 };
     const call = { reader, now, gaps, billed };
-    const [answer, farHorizon] = await Promise.all([
+    const [answer, farHorizon, skyShare] = await Promise.all([
       this.heightsOf(pin, roofs, call),
       this.sources.farHorizonOf(pin, now, gaps),
+      this.sources.skyShareOf(pin, now),
     ]);
     if (billed.calls > 0) await this.meter(reader.tenantId, designId, billed.calls, now);
     const zones = timeZonesAt(pin.latitude, pin.longitude);
     const credits: SiteDataCredit[] = [];
     if (answer.source === 'google_solar') credits.push('google_solar');
     if (answer.source === 'openstreetmap') credits.push('openstreetmap');
-    if (farHorizon !== null) credits.push('pvgis');
+    if (farHorizon !== null || skyShare !== null) credits.push('pvgis');
     return {
       ...answer,
       farHorizon,
+      // Absent where PVGIS gave none: a reader from before the field never meets a null.
+      ...(skyShare === null ? {} : { skyShare }),
       timeZone: zones[0] ?? null,
       credits,
       gaps: [...gaps],

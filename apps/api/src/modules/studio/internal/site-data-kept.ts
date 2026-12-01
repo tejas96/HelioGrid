@@ -70,6 +70,7 @@ export const keys = {
     `solar/height-map/${placeOf(call)}_${Math.round(radiusM)}${sharpest ? '_sharpest' : ''}.json`,
   building: (point: Coordinate) => `solar/building/${pointOf(point)}.json`,
   horizon: (call: Coordinate) => `pvgis/horizon/${placeOf(call)}.json`,
+  skyShare: (call: Coordinate) => `pvgis/sky-share/${placeOf(call)}.json`,
   /** Which kept height map covers a pin: its own call's, wherever its roofs put that call. */
   pinMap: (pin: Coordinate) => `solar/pin-map/${pointOf(pin)}.json`,
 };
@@ -140,6 +141,13 @@ export const keptHorizonSchema = z.object({
     .nullable(),
 });
 export type KeptHorizon = z.infer<typeof keptHorizonSchema>;
+
+/** PVGIS's sky share of a level roof's light at a place; `null` over the sea. */
+export const keptSkyShareSchema = z.object({
+  ...keptSchema,
+  share: z.number().min(0).max(1).nullable(),
+});
+export type KeptSkyShare = z.infer<typeof keptSkyShareSchema>;
 
 /** Whether a kept answer may still be served at `now`. */
 export const fresh = (kept: { readonly keptAt: number } | null, now: number): boolean =>

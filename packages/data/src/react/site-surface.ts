@@ -89,5 +89,5 @@ export function sunRoofsAt(
 export function blockersAt(data: SiteDataWire | null, drawn: SunRoofs | null): SunBlockers | null {
   if (data === null || drawn === null) return null;
   const { areas } = siteGridsOf(data.areas, data.buildings);
-  return siteBlockersOf(areas, { ...drawn, far: data.farHorizon, skyShare: undefined });
+  return siteBlockersOf(areas, { ...drawn, far: data.farHorizon, skyShare: data.skyShare });
 }

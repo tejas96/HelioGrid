@@ -193,6 +193,7 @@ export function useSiteHeights(input: {
     reader: readers.sunlight,
   });
   const sunlightKey = useMemo(() => sunlightKeyOf(sunlight), [sunlight]);
+  const sunlightByPvgis = data?.skyShare !== undefined;
   // One object while what it shows and acts on stays: a slider elsewhere leaves the parts that
   // show the site as they were. Its moves read the newest design through `latest` as they run.
   const { change, straightDown, editable } = input;
@@ -240,6 +241,7 @@ export function useSiteHeights(input: {
       /** Each roof's sunlight while LiDAR shows it; `null` until it comes. */
       sunlight,
       sunlightKey,
+      sunlightByPvgis,
       /** The sun chart seen from roof `roof` as drawn, at its Straight-down place (board G10). */
       sunChartOf: chartOf,
       /** The person lines the map up: lifted, moved by an arrow's way or a drag, or back. */
@@ -271,6 +273,7 @@ export function useSiteHeights(input: {
     key,
     sunlight,
     sunlightKey,
+    sunlightByPvgis,
     chartOf,
     latest,
     change,

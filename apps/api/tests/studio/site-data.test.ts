@@ -9,7 +9,12 @@ import {
   sharpestLongitude,
   unansweredLatitude,
 } from '../../src/modules/studio/internal/roof-data.memory';
-import { surroundsUnansweredLongitude } from '../../src/modules/studio/internal/site-surrounds.memory';
+import { FAR_HORIZON_SOURCE } from '../../src/modules/studio/internal/site-surrounds';
+import {
+  type MemoryFarHorizon,
+  memorySkyShare,
+  surroundsUnansweredLongitude,
+} from '../../src/modules/studio/internal/site-surrounds.memory';
 import { uncoveredLatitude } from '../../src/modules/studio/internal/sky-picture-source.memory';
 import { skipWithoutDatabase } from '../support/fixture';
 import { costLinesOf, place } from './site-data-support';
@@ -65,6 +70,7 @@ describe.skipIf(skip)('A design’s site data, over HTTP against a migrated data
   let world: StudioWorld;
   const owner = () => world.as(here.members.owner);
   const memory = () => world.http.app.get(ROOF_DATA_PORT) as MemoryRoofData;
+  const pvgis = () => world.http.app.get(FAR_HORIZON_SOURCE) as MemoryFarHorizon;
 
   beforeAll(async () => {
     world = await openStudioWorld([here, there]);
@@ -91,6 +97,7 @@ describe.skipIf(skip)('A design’s site data, over HTTP against a migrated data
       timeZone: 'Asia/Kolkata',
       credits: ['google_solar', 'pvgis'],
       gaps: [],
+      skyShare: memorySkyShare,
     });
     const [area] = data.areas;
     const grid = area === undefined ? null : gridFromWire(area.grid);
@@ -200,6 +207,15 @@ describe.skipIf(skip)('A design’s site data, over HTTP against a migrated data
     }
   });
 
+  it('the sky’s share of light is PVGIS’s; none over the sea or when PVGIS does not answer, and nothing waits', async () => {
+    const sea = (await siteDataOf(owner(), await aSitedDesign(place(uncoveredLatitude)))).body;
+    expect(sea).not.toHaveProperty('skyShare');
+    const silent = (
+      await siteDataOf(owner(), await aSitedDesign(place(undefined, surroundsUnansweredLongitude)))
+    ).body;
+    expect(silent).not.toHaveProperty('skyShare');
+  });
+
   it('a design with no place has no data, and says so', async () => {
     const made = await aDesign(owner(), await aLead(owner()));
     expect((await siteDataOf(owner(), made.design.id)).body).toMatchObject({
@@ -211,6 +227,7 @@ describe.skipIf(skip)('A design’s site data, over HTTP against a migrated data
   it('a Sales Manager reads it, as every member who reads the lead does', async () => {
     const reply = await siteDataOf(world.as(here.members.looper), await aSitedDesign());
     expect(reply.status).toBe(HttpStatus.OK);
+    expect(reply.body.skyShare).toBe(memorySkyShare);
   });
 
   it.each([
@@ -241,10 +258,12 @@ describe.skipIf(skip)('A design’s site data, over HTTP against a migrated data
   it("another company's design is not found, and asks no source", async () => {
     const designId = await aSitedDesign();
     const asked = memory().asked;
+    const skyAsked = pvgis().skyAsked;
     expect((await siteDataOf(world.as(there.members.owner), designId)).status).toBe(
       HttpStatus.NOT_FOUND,
     );
     expect(memory().asked).toBe(asked);
+    expect(pvgis().skyAsked).toBe(skyAsked);
   });
 
   /** The lead a design hangs on, read back from the route. */

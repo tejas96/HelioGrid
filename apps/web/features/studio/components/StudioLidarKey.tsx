@@ -36,6 +36,7 @@ export function StudioLidarKey({
         low={shareOf(sunlightKey.low)}
         high={shareOf(sunlightKey.high)}
         inPanel={inPanel}
+        {...(studio.site.sunlightByPvgis ? { credit: words.siteCredit('pvgis') } : {})}
       />
     );
   }

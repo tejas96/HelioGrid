@@ -5,6 +5,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FileCacheService } from '../../src/modules/file/file.public';
 import type { MemoryRoofData } from '../../src/modules/studio/internal/roof-data.memory';
 import { keys, snapped, snappedRadius } from '../../src/modules/studio/internal/site-data-kept';
+import { FAR_HORIZON_SOURCE } from '../../src/modules/studio/internal/site-surrounds';
+import type { MemoryFarHorizon } from '../../src/modules/studio/internal/site-surrounds.memory';
 import { skipWithoutDatabase } from '../support/fixture';
 import { aRoof, costLinesOf, place, roofsSaved } from './site-data-support';
 import {
@@ -60,6 +62,7 @@ describe.skipIf(skip)(
     let world: StudioWorld;
     const owner = () => world.as(here.members.owner);
     const memory = () => world.http.app.get(ROOF_DATA_PORT) as MemoryRoofData;
+    const pvgis = () => world.http.app.get(FAR_HORIZON_SOURCE) as MemoryFarHorizon;
 
     beforeAll(async () => {
       world = await openStudioWorld([here]);
@@ -86,6 +89,18 @@ describe.skipIf(skip)(
       expect((await siteDataOf(owner(), second)).body.source).toBe('google_solar');
       expect(memory().asked).toBe(afterFirst);
       expect(await costLinesOf(world, second)).toEqual([]);
+    });
+
+    it('the sky’s share is kept per place: a second opening there asks PVGIS no more, a new place asks', async () => {
+      const pin = place();
+      const before = pvgis().skyAsked;
+      const first = (await siteDataOf(owner(), await aSitedDesign(pin))).body;
+      expect(pvgis().skyAsked).toBe(before + 1);
+      const again = (await siteDataOf(owner(), await aSitedDesign(pin))).body;
+      expect(again.skyShare).toBe(first.skyShare);
+      expect(pvgis().skyAsked).toBe(before + 1);
+      await siteDataOf(owner(), await aSitedDesign(place()));
+      expect(pvgis().skyAsked).toBe(before + 2);
     });
 
     it('each billed call is one unbilled solar_imagery cost line against the design', async () => {

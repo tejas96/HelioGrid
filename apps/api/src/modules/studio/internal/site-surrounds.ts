@@ -2,7 +2,8 @@ import type { Coordinate } from '@heliogrid/domain';
 
 /**
  * The two free sources part g's site data reads beside the height map (`T-M05-002`, part g):
- * the far hills round a site, and the building outlines where Google holds no height map. Each
+ * PVGIS's far hills and sky light round a site, and the building outlines where Google holds no
+ * height map. Each
  * REJECTS when it does not answer in time; neither is ever retried inside a request.
  */
 
@@ -12,9 +13,12 @@ export interface FarHorizonPoint {
   readonly elevationDeg: number;
 }
 
+/** What PVGIS says of a place's light: its far hills, and the sky's share of a level roof's light. */
 export interface FarHorizonSource {
   /** `null` where the place has none to give — PVGIS's "over the sea". */
   horizonAt(point: Coordinate): Promise<readonly FarHorizonPoint[] | null>;
+  /** The sky's share of a level roof's yearly light, 0 to 1; `null` over the sea. */
+  skyShareAt(point: Coordinate): Promise<number | null>;
 }
 
 /** A building's outline as OpenStreetMap maps it, with the heights it gives. */

@@ -114,3 +114,25 @@ describe('the sun chart’s eye', () => {
     expect(east).toBeLessThan(15);
   });
 });
+
+/** Sunlight's sky light (`T-M05-002`, roof step S1.4): the place's own share from the site data. */
+describe('the sky’s share of light in Sunlight', () => {
+  /** The mean share of the roof's metres, with the site data's sky share `skyShare`. */
+  async function meanShare(skyShare: number | undefined) {
+    origin.site = { ...origin.site, pin: SANGLI.pin };
+    const data = { ...scanned(), ...(skyShare === undefined ? {} : { skyShare }) };
+    const view = await opened(true, data, readSiteInPlace, TRACED);
+    act(() => view.result.current.lidar.moves.toggle());
+    act(() => view.result.current.lidar.moves.sunlight(true));
+    await waitFor(() => expect(view.result.current.site.sunlight).not.toBeNull());
+    const cells = view.result.current.site.sunlight?.[TRACED.id]?.cells ?? [];
+    expect(cells.length).toBeGreaterThan(0);
+    return cells.reduce((sum, cell) => sum + cell.share, 0) / cells.length;
+  }
+
+  it('reads the place’s share from the site data; absent, it assumes 20 % (H12)', async () => {
+    const assumed = await meanShare(undefined);
+    expect(await meanShare(0.2)).toBeCloseTo(assumed, 9);
+    expect(Math.abs((await meanShare(0.6)) - assumed)).toBeGreaterThan(0.005);
+  });
+});

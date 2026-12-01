@@ -255197,6 +255197,11 @@
                       ],
                       "nullable": true
                     },
+                    "skyShare": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
                     "timeZone": {
                       "type": "string",
                       "minLength": 1,
