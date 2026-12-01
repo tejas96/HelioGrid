@@ -93,6 +93,24 @@ describe('LiDAR in the 3D view', () => {
     await waitFor(() => expect(view.result.current.sunBar.view).toBeNull());
   });
 
+  it('a drag in LiDAR shows the building at its straight-down place, where LiDAR draws it (review #2)', async () => {
+    stored.document = {
+      ...stored.document,
+      truePlaceBy: { [TRACED.id]: 'person' },
+      shiftBy: { straight_down: { [TRACED.id]: { east: 2, north: 0 } } },
+    };
+    const view = await opened();
+    act(() => view.result.current.lidar.moves.toggle(false));
+    await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
+    act(() => view.result.current.lidar.moves.tapRoof(0));
+    act(() => view.result.current.lidar.moves.drag({ east: 1, north: 0 }, false));
+    // The model's westmost point: traced at 0, 2 m east at its straight-down place, 1 m dragged.
+    const easts = [...JSON.stringify(view.result.current.scene).matchAll(/"east":(-?[\d.]+)/g)].map(
+      (found) => Number(found[1]),
+    );
+    expect(Math.min(...easts)).toBeCloseTo(3, 5);
+  });
+
   it('a drag shows the roof where it is held, and saves once when it ends', async () => {
     personsPlace();
     const view = await opened();

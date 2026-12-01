@@ -122,7 +122,12 @@ describe('the system back closes the top thing open first, in the one order (T-M
       true,
       ['sheet'],
     ],
-    ['the sun bar, over LiDAR', { lidar: 'on', sun: 'bar' }, true, ['sun']],
+    [
+      'the time bar in LiDAR is LiDAR’s own: back turns LiDAR off (review #1)',
+      { lidar: 'on', sun: 'bar' },
+      true,
+      ['lidar'],
+    ],
     [
       'the LiDAR card, over the sun bar: it folds first',
       { lidar: 'on', card: 'side', sun: 'bar' },

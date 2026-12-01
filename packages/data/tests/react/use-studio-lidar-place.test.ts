@@ -104,4 +104,19 @@ describe('the system’s place on the scan', () => {
     act(() => view.result.current.moves.undo());
     expect(view.result.current.document?.truePlaceBy?.[TRACED.id]).toBe('person');
   });
+
+  it('an old design with a roof moved by hand: its place reads as the person’s, so Back to automatic shows (review #4)', async () => {
+    stored.document = {
+      ...stored.document,
+      shiftBy: { straight_down: { [TRACED.id]: { east: 1, north: 0 } } },
+    };
+    const view = await opened(true, scanned(), readSiteInPlace, { ...TRACED, height: null });
+    await waitFor(() =>
+      expect(view.result.current.document?.roofs[0]?.height?.setBy).toBe('system'),
+    );
+    act(() => view.result.current.lidar.moves.toggle(false));
+    await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
+    act(() => view.result.current.lidar.moves.tapRoof(0));
+    await waitFor(() => expect(view.result.current.lidar.sheet?.mine).toBe(true));
+  });
 });

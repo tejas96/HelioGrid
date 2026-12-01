@@ -247,3 +247,15 @@ describe('Back to automatic hands the place back to the system (M9)', () => {
     expect(truePlacesGivenBack(design, ['a'])).toBe(design);
   });
 });
+
+describe('the record keeps only roofs that stand (review #5)', () => {
+  it('a deleted roof’s entry goes with the next write', () => {
+    const design = {
+      ...onSky(A, B),
+      truePlaceBy: { gone: 'person' as const, b: 'person' as const },
+    };
+    expect(truePlacesGivenBack(design, ['b']).truePlaceBy).toEqual({ b: 'system' });
+    const placed = historyWithTruePlaces(historyOf(design), [{ roofs: ['a'], by: SHIFT }]).present;
+    expect(Object.keys(placed.truePlaceBy ?? {}).sort()).toEqual(['a', 'b']);
+  });
+});

@@ -22,6 +22,24 @@ import { sameCorners } from './roof-scene-motion';
  */
 
 const NO_SHIFT: GroundPoint = { east: 0, north: 0 };
+
+/**
+ * The record with `ids` set to `by`, and only roofs that stand kept: a deleted roof's entry goes,
+ * so the record never outgrows the design (the contract caps it at the roofs a design may hold).
+ */
+function recordWith(
+  document: StudioDocument,
+  ids: Iterable<string>,
+  by: ValueSetter,
+): Record<string, ValueSetter> {
+  const standing = new Set(document.roofs.map((roof) => roof.id));
+  const record: Record<string, ValueSetter> = {};
+  for (const [id, setter] of Object.entries(document.truePlaceBy ?? {})) {
+    if (standing.has(id)) record[id] = setter;
+  }
+  for (const id of ids) if (standing.has(id)) record[id] = by;
+  return record;
+}
 const CM = 100;
 const toCm = (metres: number) => Math.round(metres * CM) / CM;
 
@@ -64,9 +82,7 @@ function truePlacesTaken(before: StudioDocument, after: StudioDocument): StudioD
     return step === null ? [] : [roof.id];
   });
   if (taken.length === 0) return after;
-  const record = { ...after.truePlaceBy };
-  for (const id of taken) record[id] = 'person';
-  return { ...after, truePlaceBy: record };
+  return { ...after, truePlaceBy: recordWith(after, taken, 'person') };
 }
 
 /** A building the system moves onto the scan: its roofs, by id, and how far. */
@@ -100,8 +116,7 @@ export function truePlaceStepsOf(
 function withTruePlaces(document: StudioDocument, moves: readonly TruePlaceMove[]): StudioDocument {
   const steps = truePlaceStepsOf(document, moves);
   if (steps.size === 0) return document;
-  const record = { ...document.truePlaceBy };
-  for (const id of steps.keys()) record[id] = 'system';
+  const record = recordWith(document, steps.keys(), 'system');
   return { ...movedOn(document, steps, 'straight_down'), truePlaceBy: record };
 }
 
@@ -170,8 +185,7 @@ export function truePlacesMoved(document: StudioDocument, there: readonly Roof[]
     if (step !== null) steps.set(roof.id, step);
   }
   if (steps.size === 0) return document;
-  const record = { ...document.truePlaceBy };
-  for (const id of steps.keys()) record[id] = 'person';
+  const record = recordWith(document, steps.keys(), 'person');
   return { ...movedOn(document, steps, 'straight_down'), truePlaceBy: record };
 }
 
@@ -210,7 +224,5 @@ export function truePlacesGivenBack(
 ): StudioDocument {
   const mine = ids.filter((id) => truePlaceByOf(document, id) === 'person');
   if (mine.length === 0) return document;
-  const record = { ...document.truePlaceBy };
-  for (const id of mine) record[id] = 'system';
-  return { ...document, truePlaceBy: record };
+  return { ...document, truePlaceBy: recordWith(document, mine, 'system') };
 }

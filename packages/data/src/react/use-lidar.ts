@@ -137,9 +137,10 @@ export function useLidar(input: LidarInput): {
     () =>
       lidarPicksOf({
         ...{ document, sheetRoof: view.on ? sheetRoof : null, editable, buildings, fits, facts },
+        places: present,
         heightOf: (index: number) => heights[index]?.metres ?? 0,
       }),
-    [document, view.on, sheetRoof, editable, buildings, fits, facts, heights],
+    [document, present, view.on, sheetRoof, editable, buildings, fits, facts, heights],
   );
   const base = dragBase.current;
   const roots = picks.one?.roofs ?? picks.picked;
@@ -221,8 +222,9 @@ function previewOf(held: {
   readonly drag: GroundPoint | null;
 }): StudioDocument | null {
   const { base, drag } = held;
+  // At the straight-down places, where LiDAR draws the roofs and a LiDAR move writes them.
   return drag !== null && base !== null
-    ? roofsMoved(base.present, held.roots, drag).document
+    ? roofsMoved(onStraightDown(base.present), held.roots, drag).document
     : null;
 }
 

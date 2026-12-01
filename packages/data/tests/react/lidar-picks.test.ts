@@ -163,6 +163,11 @@ describe('the warning mark and Back to automatic (B4, M4, M9)', () => {
       { ...designOf(roofOf('a', 0)), truePlaceBy: { a: 'person' as const } },
       true,
     ],
+    [
+      'an old design with the roof moved by hand on a picture (review #4)',
+      { ...designOf(roofOf('a', 0)), shiftBy: { straight_down: { a: { east: 1, north: 0 } } } },
+      true,
+    ],
   ] as const)('%s: Back to automatic %s', (_why, design, mine) => {
     expect(picks(design as StudioDocument, [clearFit('a')]).sheet?.mine).toBe(mine);
   });

@@ -3,6 +3,7 @@ import type { FootHolder, SteadyStudio } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { IconButton, LoadingBars, SegmentedControl, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { memo, type Ref, type RefObject, useRef } from 'react';
+import { useLidarLookKept } from '../hooks/use-lidar-look-kept';
 import type { footRefsOf } from './canvas-foot';
 import { StudioFootNote } from './StudioFootNote';
 import { StudioLidarCard } from './StudioLidarCard';
@@ -66,6 +67,7 @@ export function LidarHeadStart({ studio, words }: LidarFacts) {
 /** The head's middle: Photo | Heights, once the scan is in; glyphs alone on a phone. */
 export function LidarLooks({ studio, words, phone }: LidarFacts & { readonly phone: boolean }) {
   const { lidar } = studio;
+  useLidarLookKept(lidar.view.look, lidar.moves.look);
   if (lidar.scan !== 'in') return null;
   return (
     <div className="hg-lidar-looks">

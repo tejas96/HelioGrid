@@ -93,6 +93,8 @@ function statusOf(
 
 export function lidarPicksOf(input: {
   readonly document: StudioDocument | null;
+  /** The design as kept, its places on every picture in: whose each place is reads it. */
+  readonly places?: StudioDocument | null;
   /** The roof whose sheet is open; `null` with none. */
   readonly sheetRoof: number | null;
   readonly editable: boolean;
@@ -122,9 +124,10 @@ export function lidarPicksOf(input: {
   const read = oneFit?.reads[roof.id];
   // A place or a height of the person's: Back to automatic hands both back to the system.
   const ids = one.members.flatMap((at) => (roofs[at] === undefined ? [] : [roofs[at].id]));
+  const kept = input.places ?? document;
   const mine =
     roof.height?.setBy === 'person' ||
-    (document !== null && ids.some((id) => truePlaceByOf(document, id) === 'person'));
+    (kept !== null && ids.some((id) => truePlaceByOf(kept, id) === 'person'));
   return {
     picked: input.editable ? one.members : [index],
     one,

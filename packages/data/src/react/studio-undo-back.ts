@@ -59,7 +59,8 @@ export function studioBack(facts: StudioBackFacts): boolean {
     card: facts.closeLidar,
     // The chart stands above the bar: it closes, and the bar next.
     chart: facts.closeSunChart,
-    sun: facts.closeSun,
+    // In LiDAR the time bar is LiDAR's own (always open there): back turns LiDAR off.
+    sun: facts.lidar === 'on' ? facts.closeLidar : facts.closeSun,
     lidar: facts.closeLidar,
     stairs: facts.stopStairs,
     job: () => facts.act({ kind: 'cancel' }),
