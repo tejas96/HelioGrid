@@ -149,6 +149,72 @@ describe('the day’s view', () => {
   });
 });
 
+/** 21 Dec 2026, 12:00 in India: today is the winter day. */
+const WINTER_NOON_IN_INDIA = Date.UTC(2026, 11, 21, 6, 30);
+
+describe('the other days’ paths, as ghosts (S2.2, R15)', () => {
+  it.each([
+    [
+      'Sangli on 26 Nov, Today picked: the three seasons',
+      SANGLI,
+      KOLKATA,
+      'today',
+      NOON_IN_INDIA,
+      ['winter', 'summer', 'equinox'],
+    ],
+    [
+      'Sangli, Summer picked: Winter, Equinox and Today',
+      SANGLI,
+      KOLKATA,
+      'summer',
+      NOON_IN_INDIA,
+      ['winter', 'equinox', 'today'],
+    ],
+    [
+      'today is the winter day, Today picked: one path for it, not two',
+      SANGLI,
+      KOLKATA,
+      'today',
+      WINTER_NOON_IN_INDIA,
+      ['summer', 'equinox'],
+    ],
+    [
+      'today is the winter day, Summer picked: Winter and Today drawn once',
+      SANGLI,
+      KOLKATA,
+      'summer',
+      WINTER_NOON_IN_INDIA,
+      ['winter', 'equinox'],
+    ],
+    [
+      'Tromsø, Summer picked: no ghost where the sun stays down',
+      TROMSO,
+      'Europe/Oslo',
+      'summer',
+      WINTER_NOON_IN_INDIA,
+      ['equinox'],
+    ],
+  ] as const)('%s', (_, place, zone, day, nowMs, ghosts) => {
+    const view = sunBarViewOf({ day, atMs: nowMs }, place, zone, nowMs);
+    expect(view.ghosts.map((ghost) => ghost.day)).toEqual(ghosts);
+    expect(view.ghosts.every((ghost) => ghost.path.length > 1)).toBe(true);
+    expect(view.ghosts.every((ghost) => ghost.path.every((at) => at.elevationDegrees > 0))).toBe(
+      true,
+    );
+  });
+
+  it('the polar night picked still shows the days that have a sun', () => {
+    const view = sunBarViewOf(
+      { day: 'winter', atMs: Date.UTC(2026, 11, 21, 11) },
+      TROMSO,
+      'Europe/Oslo',
+      NOON_IN_INDIA,
+    );
+    expect(view.path).toHaveLength(0);
+    expect(view.ghosts.map((ghost) => ghost.day)).toEqual(['summer', 'equinox']);
+  });
+});
+
 describe('play', () => {
   const pick = { day: 'winter' as const, atMs: Date.UTC(2026, 11, 21, 3, 30) };
   const line = sunBarViewOf(pick, SANGLI, KOLKATA, NOON_IN_INDIA).line;

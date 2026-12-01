@@ -211,87 +211,11 @@
   background: color-mix(in srgb, var(--scene-sun-noon) 85%, transparent);
 }
 
-/* The sun chart (board G10): a sheet in the bar's place, the chart across it, the days below. */
-/* The chart stands above the sun bar, which stays under it: its foot is the bar's top
-   (`--hg-foot-room`, the bar measured), so the bar's slider still moves the chart's dot. */
-.hg-studio .hg-roof-sheet.hg-sun-chart {
-  inline-size: min(100%, calc(var(--sp-24) * 6.75));
-  margin-block-end: calc(var(--hg-foot-room, 0px) + var(--studio-gap));
-  max-block-size: min(calc(100% - var(--hg-foot-room, 0px) - var(--studio-gap)), 70dvh);
-  overflow-y: auto;
+/* An hour mark that would cover a roof's label gives way (rule S2): the label always shows. */
+.hg-sun-hour[data-gone="true"] {
+  opacity: 0;
 }
 
-.hg-sun-chart-svg {
-  display: block;
-  inline-size: 100%;
-  block-size: auto;
-}
-
-.hg-sun-chart-grid {
-  stroke: var(--line-soft);
-}
-
-.hg-sun-chart-axis {
-  font-size: var(--fs-caption);
-  fill: var(--text-secondary);
-}
-
-.hg-sun-chart-sky {
-  fill: color-mix(in srgb, var(--text-tertiary) 45%, transparent);
-}
-
-.hg-sun-chart-far {
-  fill: none;
-  stroke: var(--text-secondary);
-  stroke-dasharray: var(--sp-1) var(--sp-1);
-}
-
-.hg-sun-chart-day {
-  stroke-width: var(--sp-0-5);
-}
-
-.hg-sun-chart-now {
-  r: var(--sp-2);
-  fill: none;
-  stroke: var(--scene-sun-gold);
-  stroke-width: var(--sp-0-5);
-}
-
-.hg-sun-chart-days {
-  display: grid;
-  gap: var(--sp-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--fs-body-sm);
-}
-
-.hg-sun-chart-days > li {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-}
-
-.hg-sun-chart-key {
-  inline-size: var(--sp-3);
-  block-size: var(--sp-1);
-  border-radius: var(--r-pill);
-}
-
-.hg-sun-chart-key[data-day="june"] {
-  background: var(--scene-day-june);
-}
-
-.hg-sun-chart-key[data-day="march"] {
-  background: var(--scene-day-march);
-}
-
-.hg-sun-chart-key[data-day="december"] {
-  background: var(--scene-day-december);
-}
-
-.hg-sun-chart-credit {
-  margin: 0;
-  font-size: var(--fs-caption);
-  color: var(--text-secondary);
+.hg-sun-hour {
+  transition: opacity var(--dur-fast) var(--ease-standard);
 }

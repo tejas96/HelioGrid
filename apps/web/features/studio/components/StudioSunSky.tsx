@@ -1,36 +1,31 @@
 'use client';
-import type { RoofScene, SunPosition } from '@heliogrid/domain';
+import type { TowardSun } from '@heliogrid/data/react';
 import type { ThemePalette } from '@heliogrid/theme';
 import { Html, Line } from '@react-three/drei';
-import { useThree } from '@react-three/fiber';
+import { type ThreeEvent, useFrame, useThree } from '@react-three/fiber';
 import { memo, useMemo } from 'react';
-import { BackSide, Color, MathUtils, Object3D } from 'three';
+import { BackSide, Color } from 'three';
+import type { SunSkyShown } from '../hooks/use-sun-sky';
 import type { ClearGround } from './camera-limits';
 import { fitMiddle, fitSpread, type SceneFit, type SunFrame, sunViewOf } from './camera-poses';
 
-const RADIANS = MathUtils.DEG2RAD;
 /**
  * The sky's dome: inside the camera's far plane (3 km), past the haze. The sky is drawn first and
  * under everything — the picture on the ground writes no depth, so it must come after.
  */
 const SKY_DISTANCE = 1_500;
 const SKY_ORDER = -10;
-/** The path's dashes and the sun's disc, as shares of the path's radius. */
-const DASH = 0.03;
-const GAP = 0.02;
+/** The sun's disc, as a share of the path's radius. */
 const DISC = 0.03;
-const PATH_PX = 2;
+/** The day picked: one solid path, thick; the other days: thin and faint (R14, R15). */
+const PATH_PX = 3.5;
+const GHOST_PX = 2;
+const GHOST_SEEN = 0.42;
+/** A finger's reach along a ghost path, in CSS pixels: a tap on it picks its day (rule S1). */
+const GHOST_TOUCH_PX = 44;
 const DISC_SEGMENTS = 24;
 /** The hours sit in the scene's layer, under the bars and sheets; drei's own reaches over them. */
 const HOUR_LAYER: [number, number] = [1, 0];
-
-/** A unit step toward the sun in the scene (x east, y up, z south). */
-export function towardSun(sun: SunPosition): [number, number, number] {
-  const azimuth = sun.azimuthDegrees * RADIANS;
-  const elevation = sun.elevationDegrees * RADIANS;
-  const across = Math.cos(elevation);
-  return [Math.sin(azimuth) * across, Math.sin(elevation), -Math.cos(azimuth) * across];
-}
 
 /**
  * The sun's path arcs round the roofs as wide as they are across, so its ends come down beside
@@ -53,18 +48,10 @@ export function pathRoom(fit: SceneFit | null) {
  * The day's path round the roofs and the sun's view's frame of it, where its noon sun stands;
  * `null` while the sun's bar is closed.
  */
-export function useSunPath(
-  fit: SceneFit | null,
-  sky: { readonly path: readonly SunPosition[] } | null,
-) {
-  const path = sky?.path ?? null;
+export function useSunPath(fit: SceneFit | null, sky: Pick<SunSkyShown, 'noon'> | null) {
+  const noon = sky?.noon ?? null;
   return useMemo(() => {
     const room = pathRoom(fit);
-    const noon = (path ?? []).reduce<SunPosition | null>(
-      (high, point) =>
-        high === null || point.elevationDegrees > high.elevationDegrees ? point : high,
-      null,
-    );
     const frame: SunFrame | null =
       noon === null
         ? null
@@ -77,7 +64,7 @@ export function useSunPath(
             noonElevationDegrees: noon.elevationDegrees,
           };
     return { room, frame };
-  }, [fit, path]);
+  }, [fit, noon]);
 }
 
 /**
@@ -146,36 +133,93 @@ export const StudioCalmSky = memo(function StudioCalmSky({ palette }: { palette:
   );
 });
 
-export interface SunHourMark {
-  readonly sun: SunPosition;
-  /** The hour, formatted by the market: the page's words, never drawn into the scene. */
-  readonly label: string;
+/**
+ * Each frame, an hour mark that covers a roof's label on the screen gives way (rule S2): the page
+ * measures the marks and the labels, the data's rule decides.
+ */
+function HoursGiveWay({ shown }: { shown: SunSkyShown['hoursShown'] }) {
+  const canvas = useThree((three) => three.gl.domElement);
+  useFrame(() => {
+    const root = canvas.closest('.hg-studio');
+    if (root === null) return;
+    const hours = Array.from(root.querySelectorAll<HTMLElement>('.hg-sun-hour'));
+    if (hours.length === 0) return;
+    const boxOf = (node: Element) => node.getBoundingClientRect();
+    const labels = Array.from(root.querySelectorAll('.hg-roof-marks .hg-roof-at > *'), boxOf);
+    const keep = shown(hours.map(boxOf), labels);
+    hours.forEach((hour, index) => {
+      const gone = String(keep[index] === false);
+      if (hour.dataset.gone !== gone) hour.dataset.gone = gone;
+    });
+  });
+  return null;
+}
+
+/** Another day's path: faint, with a finger's reach along it that makes it the day (rule S1). */
+function GhostPath({
+  points,
+  colour,
+  onPick,
+}: {
+  points: readonly [number, number, number][];
+  colour: string;
+  onPick: () => void;
+}) {
+  const pick = (event: ThreeEvent<MouseEvent>) => {
+    event.stopPropagation();
+    onPick();
+  };
+  return (
+    <>
+      <Line
+        points={points}
+        color={colour}
+        lineWidth={GHOST_PX}
+        transparent
+        opacity={GHOST_SEEN}
+        toneMapped={false}
+        fog={false}
+      />
+      <Line
+        points={points}
+        color={colour}
+        lineWidth={GHOST_TOUCH_PX}
+        transparent
+        opacity={0}
+        depthWrite={false}
+        toneMapped={false}
+        fog={false}
+        onClick={pick}
+        onPointerOver={() => {
+          document.body.style.cursor = 'pointer';
+        }}
+        onPointerOut={() => {
+          document.body.style.cursor = '';
+        }}
+      />
+    </>
+  );
 }
 
 /**
- * The sun's scene (`T-M05-002`, part g, board G8): the day's path as a dashed arc over the site
- * with its hours and the sun's disc on it, under the calm sky every 3D view shares
- * (`StudioCalmSky`) — a physical sky turned toward the sun is a white glare at the horizon, which
- * read as an empty band over the ground.
+ * The sun's scene (`T-M05-002`, S2.2, board frames 1–9): the day picked as one solid path with its
+ * hours and the sun's disc on it, the other days as faint ghosts a tap makes the day, under the
+ * calm sky every 3D view shares (`StudioCalmSky`).
  */
 export const StudioSunSky = memo(function StudioSunSky({
   sun,
   path,
+  ghosts,
   hours,
-  disc,
+  hoursShown,
+  pickDay,
   centre,
   radiusM: roomM,
   frame,
   free,
   clear,
   palette,
-}: {
-  /** The picked sun; `null` while it is under the horizon. */
-  sun: SunPosition | null;
-  path: readonly SunPosition[];
-  hours: readonly SunHourMark[];
-  /** The sun's disc in the sky; none in LiDAR, which stays dark. */
-  disc: boolean;
+}: Omit<SunSkyShown, 'shade' | 'noon'> & {
   centre: { readonly east: number; readonly north: number };
   radiusM: number;
   /** The sun's view's frame (`StudioCameraRig`): the path is drawn as wide as that view holds. */
@@ -186,29 +230,37 @@ export const StudioSunSky = memo(function StudioSunSky({
 }) {
   const size = useThree((three) => three.size);
   const radiusM = frame === null ? roomM : sunViewOf(frame, size, free, clear).radiusM;
-  const at = (point: SunPosition): [number, number, number] => {
-    const [x, y, z] = towardSun(point);
-    return [centre.east + x * radiusM, y * radiusM, -centre.north + z * radiusM];
-  };
+  const at = (toward: TowardSun): [number, number, number] => [
+    centre.east + toward[0] * radiusM,
+    toward[1] * radiusM,
+    -centre.north + toward[2] * radiusM,
+  ];
   // biome-ignore lint/correctness/useExhaustiveDependencies: `at` reads only the centre and radius named here
   const points = useMemo(() => path.map(at), [path, centre.east, centre.north, radiusM]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `at` reads only the centre and radius named here
+  const ghostPoints = useMemo(
+    () => ghosts.map((ghost) => ({ day: ghost.day, points: ghost.path.map(at) })),
+    [ghosts, centre.east, centre.north, radiusM],
+  );
+  const colour = palette['scene-sun-noon'];
   return (
     <>
-      {points.length < 2 ? null : (
-        <Line
-          points={points}
-          color={palette['scene-sun-noon']}
-          lineWidth={PATH_PX}
-          dashed
-          dashSize={radiusM * DASH}
-          gapSize={radiusM * GAP}
-          toneMapped={false}
-          // Far out in the sky, the path is never taken by the ground's haze.
-          fog={false}
-        />
+      {ghostPoints.map((ghost) =>
+        ghost.points.length < 2 ? null : (
+          <GhostPath
+            key={ghost.day}
+            points={ghost.points}
+            colour={colour}
+            onPick={() => pickDay(ghost.day)}
+          />
+        ),
       )}
-      {sun === null || !disc ? null : (
-        <mesh position={at(sun)}>
+      {points.length < 2 ? null : (
+        // Far out in the sky, the path is never taken by the ground's haze.
+        <Line points={points} color={colour} lineWidth={PATH_PX} toneMapped={false} fog={false} />
+      )}
+      {sun === null ? null : (
+        <mesh position={at(sun.toward)}>
           <sphereGeometry args={[radiusM * DISC, DISC_SEGMENTS, DISC_SEGMENTS]} />
           <meshBasicMaterial color={palette['scene-sun-disc']} toneMapped={false} fog={false} />
         </mesh>
@@ -216,7 +268,7 @@ export const StudioSunSky = memo(function StudioSunSky({
       {hours.map((hour) => (
         <Html
           key={hour.label}
-          position={at(hour.sun)}
+          position={at(hour.toward)}
           center
           className="hg-sun-hour-at"
           zIndexRange={HOUR_LAYER}
@@ -224,120 +276,7 @@ export const StudioSunSky = memo(function StudioSunSky({
           <span className="hg-sun-hour">{hour.label}</span>
         </Html>
       ))}
-    </>
-  );
-});
-
-/** How far the sun's light stands from the roofs. */
-const SUN_DISTANCE_M = 120;
-/**
- * How deep the shadows' box reaches either side of the roofs along the sun's line: a tight depth
- * range keeps the shadow map's depth fine on every graphics chip, the site's tallest within it.
- */
-const SHADOW_DEPTH_M = 80;
-/**
- * The ground the sun's shadows cover: the roofs' own box with room for a tall roof's shadow round
- * it, within these, so the shadow map's pixels are spent on the house and its walls stay smooth.
- */
-const SHADOW_HALF_MIN_M = 12;
-const SHADOW_HALF_MAX_M = 60;
-const SHADOW_ROOM_M = 4;
-/**
- * How far a shadow's test is pushed off the face it lies on, in metres: no wavy band on a wall. At
- * least one of the shadow map's pixels on the ground, so a coarse map (a weak phone's 512 px over
- * 120 m) does not speckle every roof with its own shade.
- */
-const SHADOW_NORMAL_BIAS = 0.03;
-const normalBiasOf = (halfM: number, shadowMapPx: number) =>
-  Math.max(SHADOW_NORMAL_BIAS, (2 * halfM) / shadowMapPx);
-
-/** The roofs' ground and their tallest top: where the sun's shadows fall, and how far round. */
-export function shadowRoomOf(scene: RoofScene, scale: number) {
-  const points = scene.prisms.flatMap((prism) => prism.outer);
-  if (points.length === 0) return { east: 0, north: 0, halfM: SHADOW_HALF_MAX_M };
-  const easts = points.map((point) => point.east * scale);
-  const norths = points.map((point) => point.north * scale);
-  const west = Math.min(...easts);
-  const east = Math.max(...easts);
-  const south = Math.min(...norths);
-  const north = Math.max(...norths);
-  const tallest = Math.max(0, ...scene.prisms.map((prism) => prism.topM));
-  const halfM = Math.hypot(east - west, north - south) / 2 + tallest + SHADOW_ROOM_M;
-  return {
-    east: (west + east) / 2,
-    north: (south + north) / 2,
-    halfM: Math.min(SHADOW_HALF_MAX_M, Math.max(SHADOW_HALF_MIN_M, halfM)),
-  };
-}
-
-/**
- * The light: the sky's fill and the sun's strength. The fill is low enough that a pale wall in the
- * sun and one in shade read as two faces, never both clipped to white.
- */
-const SKY_LIGHT = 0.6;
-const SUN_LIGHT = 2.4;
-/** Under this the sun's light warms toward sunrise's and sunset's colour. */
-const WARM_BELOW_DEG = 18;
-/**
- * The sun's light from where the sun stands, casting soft shadows over the site. Its shadow map
- * is as sharp as the view's detail allows; a new size is a new light, as three.js keeps a map once made.
- */
-export const StudioSunLight = memo(function StudioSunLight({
-  sun,
-  palette,
-  shadowMapPx,
-  room,
-  sunOpen,
-  lidar,
-}: {
-  sun: SunPosition;
-  palette: ThemePalette;
-  shadowMapPx: number;
-  /** Where the roofs stand and how far round them their shadows fall. */
-  room: ReturnType<typeof shadowRoomOf>;
-  /**
-   * Shadows are cast only where they are what is shown — the sun's view and LiDAR. The picture
-   * holds its own; elsewhere a cast shade over it is only ever a false one on some chips.
-   */
-  sunOpen: boolean;
-  lidar: boolean;
-}) {
-  const casts = sunOpen || lidar;
-  // The light looks at the roofs' middle: its shadow box is laid round them.
-  const target = useMemo(() => new Object3D(), []);
-  const azimuth = sun.azimuthDegrees * RADIANS;
-  const elevation = sun.elevationDegrees * RADIANS;
-  const across = Math.cos(elevation) * SUN_DISTANCE_M;
-  const half = room.halfM;
-  const warmth = 1 - Math.min(1, Math.max(0, sun.elevationDegrees / WARM_BELOW_DEG));
-  const colour = new Color(palette['scene-mark']).lerp(
-    new Color(palette['scene-sun-dawn']),
-    warmth,
-  );
-  return (
-    <>
-      <hemisphereLight args={[palette['scene-sky'], palette['scene-ground'], SKY_LIGHT]} />
-      <primitive object={target} position={[room.east, 0, -room.north]} />
-      <directionalLight
-        position={[
-          room.east + Math.sin(azimuth) * across,
-          Math.sin(elevation) * SUN_DISTANCE_M,
-          -room.north - Math.cos(azimuth) * across,
-        ]}
-        target={target}
-        intensity={SUN_LIGHT}
-        color={colour}
-        castShadow={casts}
-        shadow-mapSize={[shadowMapPx, shadowMapPx]}
-        shadow-camera-left={-half}
-        shadow-camera-right={half}
-        shadow-camera-top={half}
-        shadow-camera-bottom={-half}
-        shadow-camera-near={SUN_DISTANCE_M - SHADOW_DEPTH_M}
-        shadow-camera-far={SUN_DISTANCE_M + SHADOW_DEPTH_M}
-        shadow-bias={-0.0004}
-        shadow-normalBias={normalBiasOf(half, shadowMapPx)}
-      />
+      <HoursGiveWay shown={hoursShown} />
     </>
   );
 });

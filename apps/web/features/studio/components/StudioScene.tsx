@@ -27,15 +27,9 @@ import { StudioPlanLines } from './StudioPlanLines';
 import { type RoofMarksHandle, type RoofRise, StudioRoofs } from './StudioRoofs';
 import { StudioScaleTween } from './StudioScaleTween';
 import { StudioGround } from './StudioSceneGround';
+import { StudioSunLight, shadowRoomOf } from './StudioSceneLight';
 import { StudioSiteShade } from './StudioSiteShade';
-import {
-  calmSkyOf,
-  StudioCalmSky,
-  StudioSunLight,
-  StudioSunSky,
-  shadowRoomOf,
-  useSunPath,
-} from './StudioSunSky';
+import { calmSkyOf, StudioCalmSky, StudioSunSky, useSunPath } from './StudioSunSky';
 import { SceneCannotStart } from './scene-cannot-start';
 import { ContextKept } from './scene-context-kept';
 import {

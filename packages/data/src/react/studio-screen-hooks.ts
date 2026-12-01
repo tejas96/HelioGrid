@@ -37,6 +37,7 @@ export type { FootHolder, StudioOnTop } from './studio-on-top';
 export { footHolderOf, studioOpenOf } from './studio-on-top';
 export type { StudioSaveState } from './studio-save-queue';
 export type { StudioMoves, StudioScreen } from './studio-screen-view';
+export { type SunSkyView, sunSkyOf, type TowardSun } from './sun-sky-view';
 export type { DesignRead, DesignScreen } from './use-design-screen';
 export { useDesignScreen } from './use-design-screen';
 export type {

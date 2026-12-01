@@ -277,6 +277,7 @@ export {
   sunChartPoints,
   sunChartStartOf,
 } from './sun-chart-axis';
+export { type ScreenBox, sunHoursShownOf } from './sun-hour-marks';
 export { topTagSpot, topTagSpotsOf } from './top-tag-spot';
 export * from './true-place';
 export {

@@ -42,6 +42,7 @@ import './studio-tools.css';
 import './studio-foot-note.css';
 import './studio-view.css';
 import './studio-sun.css';
+import './studio-sun-chart.css';
 import './studio-focus.css';
 import './studio-lidar.css';
 import './studio-lidar-sheet.css';
