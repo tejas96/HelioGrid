@@ -84,6 +84,17 @@
   animation: hg-sheet-up var(--dur-emphasised) var(--ease-enter) 1 both;
 }
 
+/* Scan height and its way back, under it at the end. */
+.hg-lidar-scan-height {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.hg-lidar-scan-height > .hg-button {
+  align-self: flex-end;
+}
+
 /* The folded card's button, first under ×; beside it, while colours show, the key chip. */
 .hg-lidar-card-button {
   display: flex;
