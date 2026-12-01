@@ -154,6 +154,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     see: (to) => see(to),
     topView: view === 'top',
     held: roof.view.shown,
+    sun: { open: sun.view.sunBar.view !== null, ...sun.moves },
     closeOpen: () => allClosed(panel, sheet),
     hitAt: (at, beside) => seen.current(at, beside, null)?.roof ?? null,
     magnet: roof.magnetNow,

@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { readSiteInPlace, type SiteReaders } from '../../src/react/site-readers';
 import { box, opened, personsPlace, scanned, TRACED } from './lidar-origin';
 import { stored } from './studio-document-origin';
-import { settle } from './studio-origin';
+import { origin, SANGLI, settle } from './studio-origin';
 
 /**
  * LiDAR through the real client (`T-M05-002`, LiDAR made simple): the button opens the 3D with the
@@ -80,6 +80,17 @@ describe('LiDAR in the 3D view', () => {
     act(() => view.result.current.lidar.moves.toggle(false));
     act(() => view.result.current.moves.see('top'));
     expect(view.result.current.lidar.view.on).toBe(false);
+  });
+
+  it('the time bar is always open in LiDAR, and closes with it (R3)', async () => {
+    origin.site = { ...origin.site, pin: SANGLI.pin };
+    personsPlace();
+    const view = await opened();
+    expect(view.result.current.sunBar.view).toBeNull();
+    act(() => view.result.current.lidar.moves.toggle(false));
+    await waitFor(() => expect(view.result.current.sunBar.view).not.toBeNull());
+    act(() => view.result.current.lidar.moves.toggle(false));
+    await waitFor(() => expect(view.result.current.sunBar.view).toBeNull());
   });
 
   it('a drag shows the roof where it is held, and saves once when it ends', async () => {

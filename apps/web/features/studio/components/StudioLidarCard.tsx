@@ -4,7 +4,7 @@ import { SEE_THROUGH_MAX, SEE_THROUGH_STEP } from '@heliogrid/domain';
 import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
 import { Button, IconButton, ShellGlyph, Slider, useFormat } from '@heliogrid/ui';
-import { type Ref, useId } from 'react';
+import { type Ref, useEffect, useId } from 'react';
 import { LidarKeyChip, StudioLidarKey } from './StudioLidarKey';
 import { StudioPanelHead } from './StudioPanelHead';
 
@@ -23,8 +23,17 @@ const cardShown = (studio: SteadyStudio) =>
  * The card's button (`T-M05-002`, R10), first in LiDAR's column under ×, while the card is folded;
  * beside it, while colours show, the key chip (M8).
  */
-export function LidarCardButton({ studio, words }: CardFacts) {
+export function LidarCardButton({
+  studio,
+  words,
+  phone,
+}: CardFacts & {
+  /** A phone-width screen: the card stands at the foot; the width can change while LiDAR is on. */
+  readonly phone: boolean;
+}) {
   const { lidar } = studio;
+  const { cardPlace } = lidar.moves;
+  useEffect(() => cardPlace(phone), [phone, cardPlace]);
   if (!cardShown(studio) || lidar.view.card) return null;
   return (
     <span className="hg-lidar-card-button">

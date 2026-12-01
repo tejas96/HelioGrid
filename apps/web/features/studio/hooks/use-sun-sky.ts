@@ -33,8 +33,14 @@ export function useSunSky(studio: StudioScreen, phone: boolean): SunSkyShown | n
     [layers],
   );
   if (view === null) return null;
+  // LiDAR stays dark (R11): its light and shadows, but no path, no hours and no disc — so the
+  // camera never turns to frame a path either.
+  if (studio.lidar.view.on) {
+    return { shade: { grids, drawn, lineUp }, sun: view.sun, path: [], hours: [], disc: false };
+  }
   const every = phone ? HOURS_PHONE : HOURS_WIDE;
   return {
+    disc: true,
     shade: { grids, drawn, lineUp },
     sun: view.sun,
     path: view.path,

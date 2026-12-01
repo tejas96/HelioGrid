@@ -100,8 +100,8 @@ export function StudioCanvas({
     useStudioSlices(studio, phoneFoot, drive);
   // One node while the steady studio stays: the memoised rail re-renders only for it.
   const lidarCard = useMemo(
-    () => <LidarCardButton studio={steady} words={words} />,
-    [steady, words],
+    () => <LidarCardButton studio={steady} words={words} phone={desktop === false} />,
+    [steady, words, desktop],
   );
   const sunSky = useSunSky(studio, phoneFoot);
 

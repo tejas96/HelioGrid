@@ -4,10 +4,8 @@ import {
   documentOn,
   type GroundPoint,
   type History,
-  historyWithTruePlaces,
   type LidarEvent,
   type LidarView,
-  MESSAGE_DWELL_MS,
   onlySiteHeightsBetween,
   type Read,
   type RoofFacts,
@@ -16,16 +14,8 @@ import {
   type SiteLineUp,
   type SiteReads,
   type StudioDocument,
-  type TruePlaceMove,
-  truePlaceStepsOf,
 } from '@heliogrid/domain';
-import {
-  type BuildingScanFit,
-  buildingsOf,
-  type DrawnBuilding,
-  roofsMoved,
-  sureShiftOf,
-} from '@heliogrid/domain/studio-kernel';
+import { buildingsOf, roofsMoved } from '@heliogrid/domain/studio-kernel';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { lidarMovesOf } from './lidar-moves';
 import { lidarPicksOf } from './lidar-picks';
@@ -34,6 +24,7 @@ import type { LidarScreen } from './lidar-view';
 import type { HeightLayer } from './site-layer';
 import { useStableMoves } from './stable-moves';
 import { useLidarScan } from './use-lidar-scan';
+import { useSystemPlaces, useTimeBarHeld } from './use-lidar-system';
 
 /**
  * LiDAR in the studio's 3D view (`T-M05-002`, LiDAR made simple): the view's state
@@ -79,6 +70,12 @@ interface LidarInput {
   readonly topView: boolean;
   /** The design as the studio shows it, held values in: LiDAR draws it at its straight-down places. */
   readonly held: StudioDocument | null;
+  /** The time bar: always open in LiDAR (R3); closed again with LiDAR when LiDAR opened it. */
+  readonly sun: {
+    readonly open: boolean;
+    readonly openSun: () => void;
+    readonly closeSun: () => void;
+  };
   readonly see: (view: '3d') => void;
   /** LiDAR turning on: what is open over the studio (Roofs, a roof's sheet) closes first. */
   readonly closeOpen: () => boolean;
@@ -134,6 +131,7 @@ export function useLidar(input: LidarInput): {
   }, [sheetRoof]);
 
   const placed = useSystemPlaces({ ...input, buildings, fits });
+  useTimeBarHeld(view.on, input.sun);
 
   const picks = useMemo(
     () =>
@@ -226,65 +224,6 @@ function previewOf(held: {
   return drag !== null && base !== null
     ? roofsMoved(base.present, held.roots, drag).document
     : null;
-}
-
-/** Each building's sure move onto the scan, by its roofs' ids (`sureShiftOf`); none for the rest. */
-function sureMovesOf(
-  document: StudioDocument,
-  buildings: readonly DrawnBuilding[],
-  fits: readonly BuildingScanFit[],
-): TruePlaceMove[] {
-  const idOf = (index: number) => document.roofs[index]?.id ?? '';
-  return buildings.flatMap((building, i) => {
-    const fit = fits[i];
-    const by = fit === undefined ? null : sureShiftOf(fit, building.roofs.map(idOf));
-    return by === null ? [] : [{ roofs: building.members.map(idOf), by }];
-  });
-}
-
-/**
- * The system's place (`T-M05-002`, B2): when the fits come, each roof whose straight-down place is
- * the system's goes onto the scan on a sure fit, as a system value. Said once per opening, for an
- * editor, with how many roofs on the ground it placed; the note goes after a while.
- */
-function useSystemPlaces(input: {
-  readonly view: LidarView;
-  readonly latest: { current: History<StudioDocument> | null };
-  readonly system: (next: History<StudioDocument>) => void;
-  readonly editable: boolean;
-  readonly buildings: readonly DrawnBuilding[];
-  readonly fits: readonly BuildingScanFit[] | null;
-}): number | null {
-  const { view, fits, buildings } = input;
-  const [placed, setPlaced] = useState<number | null>(null);
-  const said = useRef(false);
-  useEffect(() => {
-    if (view.on) return;
-    said.current = false;
-    setPlaced(null);
-  }, [view.on]);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: new fits are what place the roofs
-  useEffect(() => {
-    const now = input.latest.current;
-    if (!view.on || fits === null || now === null) return;
-    const moves = sureMovesOf(now.present, buildings, fits);
-    const next = historyWithTruePlaces(now, moves);
-    if (next === now) return;
-    const steps = truePlaceStepsOf(now.present, moves);
-    const count = buildings
-      .flatMap((building) => building.roofs)
-      .filter((index) => steps.has(now.present.roofs[index]?.id ?? '')).length;
-    input.system(next);
-    if (said.current || !input.editable || count === 0) return;
-    said.current = true;
-    setPlaced(count);
-  }, [view.on, fits]);
-  useEffect(() => {
-    if (placed === null) return;
-    const timer = setTimeout(() => setPlaced(null), MESSAGE_DWELL_MS);
-    return () => clearTimeout(timer);
-  }, [placed]);
-  return placed;
 }
 
 /**

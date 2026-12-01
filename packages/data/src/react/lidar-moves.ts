@@ -110,6 +110,7 @@ export function lidarMovesOf(hands: LidarHands): Omit<LidarMoves, 'retryScan'> {
     sunlight: (on) => dispatch({ kind: 'sunlight', on }),
     seeThrough: (share) => dispatch({ kind: 'see_through', share }),
     card: (open) => dispatch({ kind: 'card', open }),
+    cardPlace: (atFoot) => dispatch({ kind: 'card_place', atFoot }),
     tapRoof,
     tapAt: (at, beside) => {
       const index = hands.hitAt(at, beside);

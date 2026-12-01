@@ -40,6 +40,8 @@ export interface LidarMoves {
   seeThrough(share: number): void;
   /** The LiDAR card opened or folded. */
   card(open: boolean): void;
+  /** The screen's width: on a phone the card stands at the foot. */
+  cardPlace(atFoot: boolean): void;
   /** A tap on drawn roof `index` in the 3D view: the studio's own roof sheet opens on it. */
   tapRoof(index: number): void;
   /** A tap on the 3D, its line of sight read at any height (`SightAt`): the roof it meets, if any. */

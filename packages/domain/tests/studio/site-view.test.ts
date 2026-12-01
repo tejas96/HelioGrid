@@ -163,6 +163,12 @@ describe('LiDAR’s view (T-M05-002, LiDAR made simple)', () => {
       { card: false },
     ],
     ['wide: a tap on a roof leaves the card where it is', carded, [{ kind: 'roof_tapped' }], {}],
+    [
+      'the screen narrows to a phone: the card moves to the foot, still open',
+      carded,
+      [{ kind: 'card_place', atFoot: true }],
+      { cardAtFoot: true },
+    ],
   ])('%s', (_, from, events, changed) => {
     expect(played(from, ...events)).toEqual({ ...from, ...changed });
   });

@@ -60,6 +60,8 @@ export type LidarEvent =
   | { readonly kind: 'see_through'; readonly share: number }
   /** The card's button opens it; its fold, or a tap on a roof on a phone, folds it. */
   | { readonly kind: 'card'; readonly open: boolean }
+  /** The screen's width changed: on a phone the card stands at the foot, else at the top's end. */
+  | { readonly kind: 'card_place'; readonly atFoot: boolean }
   /** A tap on a roof opens its sheet: on a phone the card at the foot folds for it. */
   | { readonly kind: 'roof_tapped' }
   /** Esc, or the phone's back, once a roof's sheet is closed: the card folds first, then LiDAR goes off. */
@@ -91,6 +93,8 @@ const ON: { readonly [K in LidarEvent['kind']]: On<K> } = {
   },
   card: (view, event) =>
     !view.on || view.card === event.open ? view : { ...view, card: event.open },
+  card_place: (view, event) =>
+    view.cardAtFoot === event.atFoot ? view : { ...view, cardAtFoot: event.atFoot },
   roof_tapped: (view) => (view.card && view.cardAtFoot ? { ...view, card: false } : view),
   back: (view) => (view.card ? { ...view, card: false } : off(view)),
   pressed: (view) => (view.tipGone ? view : { ...view, tipGone: true }),
