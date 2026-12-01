@@ -99,6 +99,13 @@ export const siteDataSchema = z.object({
    * studio then assumes 20 %. A reader from before it ignores it.
    */
   skyShare: z.number().min(0).max(1).optional(),
+  /**
+   * The year's yield of 1 kWp at the site's area, facing the equator at the optimal tilt with no
+   * system loss, in whole kWh: the figure the proposal's step 4 fills — the source of record, kept
+   * per point, else the market's built-in estimate — so Sunlight's kWh per kWp and the proposal
+   * never disagree. Absent where neither holds the area. A reader from before it ignores it.
+   */
+  yieldPerKwp: z.number().int().nonnegative().optional(),
   /** The site's IANA time zone; `null` where the point is in none (at sea). */
   timeZone: z.string().min(1).max(64).nullable(),
   /** Whose data shows: each one's credit line shows where its data does. */

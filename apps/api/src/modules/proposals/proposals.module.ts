@@ -67,6 +67,11 @@ const energySourceProvider: Provider = {
     ProposalsVersionsRepository,
     ProposalsVersionsService,
   ],
-  exports: [ProposalLinksRegistry, ProposalsPrintService, ProposalsVersionsService],
+  exports: [
+    ProposalLinksRegistry,
+    ProposalsEnergyService,
+    ProposalsPrintService,
+    ProposalsVersionsService,
+  ],
 })
 export class ProposalsModule {}

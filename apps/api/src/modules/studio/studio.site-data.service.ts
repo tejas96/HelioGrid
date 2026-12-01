@@ -1,5 +1,6 @@
 import { type SiteDataWire, studioDocumentSchema } from '@heliogrid/contracts';
 import {
+  type AreaRef,
   type Coordinate,
   coordinateOf,
   type Roof,
@@ -12,6 +13,8 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { PinoLogger } from 'nestjs-pino';
 import { OutboxDispatcher } from '../../common/temporal/outbox.dispatcher';
 import type { LeadReader } from '../crm/crm.public';
+import { ProposalsEnergyService } from '../proposals/proposals.public';
+import { SettingsService } from '../settings/settings.public';
 import {
   type GroupMap,
   type HeightsAnswer,
@@ -46,6 +49,8 @@ export class StudioSiteDataService {
     @Inject(StudioSiteDataRepository) private readonly meters: StudioSiteDataRepository,
     @Inject(StudioSiteSources) private readonly sources: StudioSiteSources,
     @Inject(OutboxDispatcher) private readonly outbox: OutboxDispatcher,
+    @Inject(SettingsService) private readonly settings: SettingsService,
+    @Inject(ProposalsEnergyService) private readonly energy: ProposalsEnergyService,
     @Inject(PinoLogger) private readonly logger: PinoLogger,
   ) {
     this.logger.setContext(StudioSiteDataService.name);
@@ -70,10 +75,11 @@ export class StudioSiteDataService {
     const gaps = new Set<SiteDataGap>();
     const billed = { calls: 0 };
     const call = { reader, now, gaps, billed };
-    const [answer, farHorizon, skyShare] = await Promise.all([
+    const [answer, farHorizon, skyShare, yieldPerKwp] = await Promise.all([
       this.heightsOf(pin, roofs, call),
       this.sources.farHorizonOf(pin, now, gaps),
       this.sources.skyShareOf(pin, now),
+      this.yearYieldOf(reader.tenantId, facts.site.area),
     ]);
     if (billed.calls > 0) await this.meter(reader.tenantId, designId, billed.calls, now);
     const credits: SiteDataCredit[] = [];
@@ -85,10 +91,23 @@ export class StudioSiteDataService {
       farHorizon,
       // Absent where PVGIS gave none: a reader from before the field never meets a null.
       ...(skyShare === null ? {} : { skyShare }),
+      ...(yieldPerKwp === null ? {} : { yieldPerKwp }),
       timeZone: siteTimeZoneAt(pin),
       credits,
       gaps: [...gaps],
     };
+  }
+
+  /**
+   * The year's yield of 1 kWp at the site's area, before system losses (S2.6, R20): the proposal's
+   * own step-4 fill — the source of record, kept per point, else the built-in estimate — summed;
+   * `null` with no area, or where the market holds neither.
+   */
+  private async yearYieldOf(tenantId: string, area: AreaRef | null): Promise<number | null> {
+    if (area === null) return null;
+    const filled = await this.energy.yieldFor(await this.settings.packOf(tenantId), area);
+    const months = filled?.yieldPerKwp ?? null;
+    return months === null ? null : Math.round(months.reduce((all, kwh) => all + kwh, 0));
   }
 
   /** The heights part of the answer: Google's, else OpenStreetMap's, else none. */

@@ -5,6 +5,7 @@
  * raises and the proposal's status commit together.
  */
 export { printGrantHolds } from './internal/print-grant';
+export { ProposalsEnergyService } from './proposals.energy.service';
 export { companyOwner } from './proposals.facts.repository';
 export {
   type AnsweredLead,
