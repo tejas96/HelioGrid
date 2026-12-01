@@ -125,3 +125,9 @@
     transform: none;
   }
 }
+
+/* A number's value keeps its whole width — a height with its floor, and its type switch — and the
+   label gives way: it wraps on a phone, so the switch never leaves the row. */
+.hg-sheet-row-value:has(> .hg-sheet-number-value) {
+  flex: 1 0 auto;
+}

@@ -4,7 +4,7 @@ import type { SiteDataWire, SkyPictureWire } from '@heliogrid/contracts';
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { readSiteInPlace, type SiteReaders } from '../../src/react/site-readers';
-import { opened, scanned, TRACED } from './lidar-origin';
+import { opened, personsPlace, scanned, TRACED } from './lidar-origin';
 import { stored } from './studio-document-origin';
 
 /**
@@ -65,7 +65,7 @@ describe('LiDAR’s fit is worked at the straight-down places (C9, N3)', () => {
     };
     const { asked, readers } = fitsKept();
     const view = await opened(false, withStraightDown(), readers);
-    act(() => view.result.current.lidar.moves.toggle());
+    act(() => view.result.current.lidar.moves.toggle(false));
     await waitFor(() => expect(asked.length).toBeGreaterThan(0));
     expect(asked.at(-1)?.[0]?.east).toBeCloseTo((TRACED.corners[0]?.east ?? 0) + 2, 6);
   });
@@ -107,9 +107,11 @@ describe('each roof’s place per picture', () => {
   });
 
   it('a roof moved whole on the straight-down picture is back where it was on the sky picture', async () => {
+    // The person's own place: the system leaves it, so the drag alone is measured.
+    personsPlace();
     const view = await openedOver();
     act(() => view.result.current.site.showStraightDown(true));
-    act(() => view.result.current.lidar.moves.toggle());
+    act(() => view.result.current.lidar.moves.toggle(false));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
     act(() => view.result.current.lidar.moves.tapRoof(0));
     act(() => view.result.current.lidar.moves.drag({ east: 1.4, north: 0 }, true));
@@ -157,17 +159,19 @@ describe('each roof’s place per picture', () => {
     expect(stored.saves).toHaveLength(saves);
   });
 
-  it('a roof tapped in LiDAR opens Move on the straight-down picture; closing Move keeps it', async () => {
+  it('LiDAR never changes the picture shown: not on open, tap, move or close (M3)', async () => {
+    personsPlace();
     const view = await openedOver();
-    act(() => view.result.current.lidar.moves.toggle());
+    const shown = () => view.result.current.document?.linesOf ?? 'sky';
+    const before = shown();
+    act(() => view.result.current.lidar.moves.toggle(false));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
     act(() => view.result.current.lidar.moves.tapRoof(0));
-    expect(view.result.current.site.straightDown).toBe(true);
-    act(() => view.result.current.moves.pickPicture('sky'));
-    const steps = view.result.current.document;
-    act(() => view.result.current.lidar.moves.move());
-    expect(view.result.current.lidar.view.move).toBeNull();
+    act(() => view.result.current.lidar.moves.arrow(1, 0, 0));
+    act(() => view.result.current.lidar.moves.toggle(false));
+    await waitFor(() => expect(stored.saves).toHaveLength(1));
+    expect(shown()).toBe(before);
     expect(view.result.current.site.straightDown).toBe(false);
-    expect(view.result.current.document).toBe(steps);
+    expect(stored.saves.every((save) => (save.linesOf ?? 'sky') === before)).toBe(true);
   });
 });

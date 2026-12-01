@@ -14,7 +14,7 @@ const SUN_KEY = ['scene-sun-1', 'scene-sun-2', 'scene-sun-3', 'scene-sun-4'] as 
 /**
  * The canvas's part in LiDAR (`T-M05-002g`): the scan as the scene shows it — `null` until its mesh
  * is built, or while LiDAR is off — the roofs' sunlight while Sunlight shows, and the view's turn
- * as the scene last told it, which Move's arrows read so they move the way they point on the screen.
+ * as the scene last told it, which LiDAR's arrows read so they move the way they point on the screen.
  */
 export function useCanvasLidar(
   studio: StudioScreen,
@@ -30,7 +30,6 @@ export function useCanvasLidar(
   const shown = view.on && studio.view !== 'top';
   const { photo, lineUp } = lidar;
   const { look, sunlight: sunlightOn, seeThrough } = view;
-  const cutOn = view.move?.tab !== 'map';
   const key = site.key;
   const scan = useMemo(
     (): LidarScanShown | null =>
@@ -44,11 +43,9 @@ export function useCanvasLidar(
             seeThrough,
             lineUp,
             cut,
-            // Lining the map up brings the whole scan back, to set against the roofs.
-            cutOn,
             key: key ?? { lowM: 0, highM: 1 },
           },
-    [shown, mesh, photo, look, sunlightOn, seeThrough, lineUp, cut, cutOn, key],
+    [shown, mesh, photo, look, sunlightOn, seeThrough, lineUp, cut, key],
   );
   const colours = useMemo(() => SUN_KEY.map((name) => palette[name]), [palette]);
   const { sunlight } = site;
@@ -107,7 +104,7 @@ export function useCanvasLidar(
   return {
     layer,
     turnOf,
-    /** Notes the view's turn as the scene tells it, for Move's arrows. */
+    /** Notes the view's turn as the scene tells it, for LiDAR's arrows. */
     noteTurn,
   };
 }

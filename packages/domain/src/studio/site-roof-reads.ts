@@ -94,6 +94,41 @@ function groundAt(
 }
 
 /**
+ * The ground each roof stands on (`T-M05-002`, G1), in the map's own metres, never lifted: its
+ * building's, read under the roof on the ground it stands on — a roof on a roof, or a part of one,
+ * stands on its root's. The map moved by the line-up is read where it lies now; a roof off the map
+ * stands on the datum. LiDAR's model and the shade model stand each roof there.
+ */
+export function roofGroundsOf(
+  roofs: readonly Pick<Roof, 'id' | 'corners' | 'on' | 'partOf'>[],
+  site: SiteGrids,
+  lineUp?: SiteLineUp,
+): number[] {
+  const shift = lineUp ?? { east: 0, north: 0, lift: 0 };
+  const byId = new Map(roofs.map((roof) => [roof.id, roof]));
+  const rootOf = (roof: (typeof roofs)[number]) => {
+    let at = roof;
+    const seen = new Set<string>();
+    while (!seen.has(at.id)) {
+      seen.add(at.id);
+      const under = byId.get(at.on ?? at.partOf ?? '');
+      if (under === undefined) break;
+      at = under;
+    }
+    return at;
+  };
+  return roofs.map((roof) => {
+    const corners = rootOf(roof).corners.map((c) => ({
+      east: c.east - shift.east,
+      north: c.north - shift.north,
+    }));
+    const middle = roofMiddle(corners);
+    const grid = gridAt(site, middle);
+    return grid === null ? 0 : groundAt(site, grid, corners, middle);
+  });
+}
+
+/**
  * The scan's low and high inside a roof (`T-M05-002g`, board frame 14): the 10th and 90th of its
  * cells above the ground it stands on, for a sloped roof, whose height is a slope; `null` where the
  * map does not reach it.

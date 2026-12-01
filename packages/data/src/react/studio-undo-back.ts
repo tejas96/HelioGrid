@@ -22,7 +22,7 @@ import { type StudioOnTop, type StudioOpenFacts, studioOnTop } from './studio-on
 export interface StudioBackFacts extends StudioOpenFacts {
   /** Match a corner, then the line-up sheet. */
   closeLineUp(): void;
-  /** LiDAR's Move, then LiDAR. */
+  /** LiDAR's card, then LiDAR. */
   closeLidar(): void;
   closePanel(): void;
   closePictures(): void;
@@ -47,7 +47,6 @@ export function studioBack(facts: StudioBackFacts): boolean {
   const close: Readonly<Record<StudioOnTop, () => void>> = {
     match: facts.closeLineUp,
     lineup: facts.closeLineUp,
-    move: facts.closeLidar,
     // The picker goes back to Roofs, Roofs closes.
     picker: facts.closePanel,
     roofs: facts.closePanel,
@@ -56,9 +55,12 @@ export function studioBack(facts: StudioBackFacts): boolean {
     own: facts.closeOwnPicture,
     // A height the sheet refuses keeps it open, as Done does.
     sheet: facts.closeSheet,
+    // The card folds first, then LiDAR goes off: LiDAR's own back.
+    card: facts.closeLidar,
     // The chart stands above the bar: it closes, and the bar next.
     chart: facts.closeSunChart,
-    sun: facts.closeSun,
+    // In LiDAR the time bar is LiDAR's own (always open there): back turns LiDAR off.
+    sun: facts.lidar === 'on' ? facts.closeLidar : facts.closeSun,
     lidar: facts.closeLidar,
     stairs: facts.stopStairs,
     job: () => facts.act({ kind: 'cancel' }),

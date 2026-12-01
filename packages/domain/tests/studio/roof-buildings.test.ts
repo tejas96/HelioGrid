@@ -1,13 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import {
-  buildingsOf,
-  draggedOntoScan,
-  roofsAsDrawn,
-  roofsMoved,
-  scanMatched,
-} from '../../src/studio/roof-buildings';
+import { buildingsOf, draggedOntoScan, roofsMoved } from '../../src/studio/roof-buildings';
 import { outlinesApart } from '../../src/studio/roof-touch';
-import { box, designOf, FACTS, roofOf, SHED, stairOn, TERRACE } from './roof-meet-support';
+import { box, designOf, roofOf, SHED, stairOn, TERRACE } from './roof-meet-support';
 import { fitsFor, scanOf } from './scan-fit-support';
 import { boxOf } from './site-support';
 
@@ -100,31 +94,6 @@ describe('where the scan sees each building', () => {
     else expect(fit?.shift?.east).toBeCloseTo(found, 0);
   });
 
-  it('a building past the reach: Match moves nothing and keeps its height', () => {
-    const far = scanOf([{ ring: boxOf(7, 0, 17, 8), heightM: 9 }]);
-    const design = designOf({
-      ...TERRACE,
-      height: { metres: 4, setBy: 'system', tier: 'derived' },
-    });
-    const [building] = buildingsOf(design);
-    const [fit] = fitsFor(design, far);
-    if (building === undefined || fit === undefined) throw new Error('no fit');
-    expect(scanMatched(design, [{ building, fit }], FACTS)).toBe(design);
-  });
-
-  it('a second Match after matching does nothing', () => {
-    const design = designOf(TERRACE);
-    const [building] = buildingsOf(design);
-    const [fit] = fitsFor(design, scan);
-    if (building === undefined || fit === undefined) throw new Error('no fit');
-    const matched = scanMatched(design, [{ building, fit }], FACTS);
-    const [again] = fitsFor(matched, scan);
-    expect(again?.shift).toBeNull();
-    expect(again?.beyondReach).toBe(false);
-    if (again === undefined) throw new Error('no fit');
-    expect(scanMatched(matched, [{ building, fit: again }], FACTS)).toEqual(matched);
-  });
-
   it('with no scan building at all, nothing moves', () => {
     expect(fitsFor(designOf(TERRACE), scanOf([]))[0]?.shift).toBeNull();
   });
@@ -150,94 +119,6 @@ describe('where the scan sees each building', () => {
     expect(fits[1]?.shift?.east).toBeCloseTo(-1, 1);
     expect(fits[1]?.shift?.north).toBeCloseTo(-1, 1);
     expect(fits[2]?.shift).toBeNull();
-  });
-});
-
-describe('Match the scan', () => {
-  const scan = scanOf([{ ring: boxOf(3, 2, 13, 10), heightM: 9 }]);
-  const person = { metres: 4, setBy: 'person' } as const;
-
-  it('moves a building as one piece and hands the system’s flat heights to the data', () => {
-    const system = { metres: 4, setBy: 'system', tier: 'derived' } as const;
-    const design = designOf({ ...TERRACE, height: system }, stairOn(box(2, 2, 3, 3)));
-    const [building] = buildingsOf(design);
-    const [fit] = fitsFor(design, scan);
-    if (building === undefined || fit === undefined) throw new Error('no building');
-    const matched = scanMatched(design, [{ building, fit }], FACTS);
-    expect(matched.roofs[0]?.corners[0]?.east).toBeCloseTo(3, 1);
-    expect(matched.roofs[1]?.corners[0]?.east).toBeCloseTo(5, 1);
-    expect(matched.roofs[0]?.height).toBeNull();
-  });
-
-  it.each([
-    ['the main roof', 0],
-    ['a stair room on it', 1],
-  ])('never drops a person’s height: %s keeps it', (_, index) => {
-    const design = designOf(
-      { ...TERRACE, height: index === 0 ? person : null },
-      {
-        ...stairOn(box(2, 2, 3, 3)),
-        height: index === 1 ? { metres: 2.4, setBy: 'person' } : null,
-      },
-    );
-    const [building] = buildingsOf(design);
-    const [fit] = fitsFor(design, scan);
-    if (building === undefined || fit === undefined) throw new Error('no building');
-    const matched = scanMatched(design, [{ building, fit }], FACTS);
-    expect(matched.roofs[index]?.height).toEqual(design.roofs[index]?.height);
-  });
-
-  it('a sloped roof moves only: its height stays as drawn', () => {
-    const sloped = { ...SHED, id: 'shed', corners: box(0, 0, 10, 8), height: person };
-    const design = designOf(sloped);
-    const [building] = buildingsOf(design);
-    const [fit] = fitsFor(design, scan);
-    if (building === undefined || fit === undefined) throw new Error('no building');
-    const matched = scanMatched(design, [{ building, fit }], FACTS);
-    expect(matched.roofs[0]?.corners[0]?.east).toBeCloseTo(3, 1);
-    expect(matched.roofs[0]?.height).toEqual(person);
-  });
-
-  it('a roof the scan reads nothing in keeps its height', () => {
-    const design = designOf({ ...roofOf('lone', boxOf(40, 40, 44, 44)), height: person });
-    const [building] = buildingsOf(design);
-    const fit = { shift: null, beyondReach: false, reads: {}, ranges: {} };
-    if (building === undefined) throw new Error('no building');
-    expect(scanMatched(design, [{ building, fit }], FACTS)).toEqual(design);
-  });
-});
-
-describe('Back to as drawn', () => {
-  it('the picked roofs take back their outline and height as the design opened; the others stay', () => {
-    const opening = designOf({ ...TERRACE, height: { metres: 4, setBy: 'person' } }, SHED);
-    const moved = roofsMoved(opening, [0, 1], { east: 2, north: 0 }).document;
-    const back = roofsAsDrawn(
-      { ...moved, roofs: moved.roofs.map((r, i) => (i === 0 ? { ...r, height: null } : r)) },
-      opening,
-      ['terrace'],
-    );
-    expect(back.roofs[0]?.corners).toEqual(TERRACE.corners);
-    expect(back.roofs[0]?.height).toEqual({ metres: 4, setBy: 'person' });
-    expect(back.roofs[1]?.corners[0]?.east).toBe(12);
-  });
-
-  it('a roof given a corner since takes back its sides and edges with its corners', () => {
-    const opening = designOf(TERRACE);
-    const five = [...TERRACE.corners, { east: 5, north: 9 }];
-    const now = designOf({
-      ...TERRACE,
-      corners: five,
-      edges: five.map(() => 'traced' as const),
-      sides: five.map(() => ({})),
-    });
-    const back = roofsAsDrawn(now, opening, ['terrace']).roofs[0];
-    expect(back?.edges).toEqual(TERRACE.edges);
-    expect(back?.sides).toBeUndefined();
-  });
-
-  it('a roof drawn since the design opened keeps what it has', () => {
-    const now = designOf(TERRACE);
-    expect(roofsAsDrawn(now, designOf(), ['terrace'])).toBe(now);
   });
 });
 

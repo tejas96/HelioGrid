@@ -21,7 +21,9 @@ export function footHolderNow(studio: StudioScreen): FootHolder {
  * move the view's middle up by their measured room: the person's own view is kept.
  */
 export function panelFrames(holder: FootHolder, studio: StudioScreen): boolean {
-  return holder === 'sheet' && studio.sheetFrame !== null;
+  // LiDAR's camera never turns: a roof tapped there opens its sheet where the view stands.
+  const lidarOn = studio.lidar.view.on && studio.view !== 'top';
+  return holder === 'sheet' && studio.sheetFrame !== null && !lidarOn;
 }
 
 /** The foot's measure handed to the part that holds it, and `null` to the others. */
@@ -29,10 +31,10 @@ export function footRefsOf(holder: FootHolder, foot: RefObject<HTMLDivElement | 
   const of = (part: typeof holder) => (holder === part ? foot : null);
   return {
     sheet: of('sheet'),
+    card: of('card'),
     roofs: of('roofs'),
     sun: of('sun'),
     bar: of('bar'),
-    move: of('move'),
     lineup: of('lineup'),
     lidar: of('lidar'),
   };

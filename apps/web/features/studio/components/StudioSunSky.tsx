@@ -162,6 +162,7 @@ export const StudioSunSky = memo(function StudioSunSky({
   sun,
   path,
   hours,
+  disc,
   centre,
   radiusM: roomM,
   frame,
@@ -173,6 +174,8 @@ export const StudioSunSky = memo(function StudioSunSky({
   sun: SunPosition | null;
   path: readonly SunPosition[];
   hours: readonly SunHourMark[];
+  /** The sun's disc in the sky; none in LiDAR, which stays dark. */
+  disc: boolean;
   centre: { readonly east: number; readonly north: number };
   radiusM: number;
   /** The sun's view's frame (`StudioCameraRig`): the path is drawn as wide as that view holds. */
@@ -204,7 +207,7 @@ export const StudioSunSky = memo(function StudioSunSky({
           fog={false}
         />
       )}
-      {sun === null ? null : (
+      {sun === null || !disc ? null : (
         <mesh position={at(sun)}>
           <sphereGeometry args={[radiusM * DISC, DISC_SEGMENTS, DISC_SEGMENTS]} />
           <meshBasicMaterial color={palette['scene-sun-disc']} toneMapped={false} fog={false} />

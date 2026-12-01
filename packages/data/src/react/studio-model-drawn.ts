@@ -23,6 +23,8 @@ export function useModelDrawn(args: {
   units: MeasurementSystem;
   /** The roofs the height map reads unclearly, by id: the list and the sheet mark them to check. */
   unclear: ReadonlySet<string>;
+  /** The ground each roof stands on in LiDAR (G1); `undefined` on the flat picture. */
+  grounds?: readonly number[];
 }) {
   const { sheet, stairs, seen } = args;
   const { roofSheet, numberInHand, heightHeld } = sheet.state;
@@ -37,6 +39,7 @@ export function useModelDrawn(args: {
     heightHeld,
     sheet.face,
     args.unclear,
+    args.grounds,
   );
   useInsertionEffect(() => {
     seen.current = hitAt;

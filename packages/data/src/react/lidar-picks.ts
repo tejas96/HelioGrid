@@ -1,12 +1,11 @@
 import {
   type LidarStatus,
-  type LidarView,
   lidarStatusOf,
   type RoofFacts,
   type RoofName,
-  roofHeightSlide,
   roofNameOf,
   type StudioDocument,
+  truePlaceByOf,
 } from '@heliogrid/domain';
 import {
   type BuildingScanFit,
@@ -14,11 +13,11 @@ import {
   roofIsFlat,
   SCAN_REACH_M,
 } from '@heliogrid/domain/studio-kernel';
-import type { LidarScreen } from './lidar-view';
+import type { LidarSheet } from './lidar-view';
 
 /**
- * What Move has picked (`T-M05-002g`) and where it stands against the scan: the picked roofs and
- * whole buildings, the roof the height slider sets, and the buildings the scan sees elsewhere.
+ * The roof whose sheet is open in LiDAR (`T-M05-002`, LiDAR made simple) and where it stands
+ * against the scan: its building, which Move and a drag take whole, and the facts its sheet says.
  */
 
 /** Heights this close agree. */
@@ -31,149 +30,119 @@ export function scanTopOf(fit: BuildingScanFit | null, id: string | undefined): 
 }
 
 export interface LidarPicks {
-  /** The picked roofs, by index. */
+  /** The roofs lit, by index: the sheet's building for an editor, its one roof for a reader. */
   readonly picked: readonly number[];
-  /** The buildings every roof of which is picked. */
-  readonly pickedBuildings: readonly DrawnBuilding[];
-  readonly fitOf: (building: DrawnBuilding) => BuildingScanFit | null;
-  readonly flat: (index: number) => boolean;
-  /** The one building picked, and its fit; `undefined` and `null` otherwise. */
+  /** The sheet's building, which Move takes whole; `undefined` with no sheet open. */
   readonly one: DrawnBuilding | undefined;
   readonly oneFit: BuildingScanFit | null;
-  /** The roof the height slider sets; `null` unless one building is picked. */
-  readonly heightIndex: number | null;
-  readonly status: LidarStatus | null;
-  /** A picked building sits off the scan, or a picked flat roof at another height. */
-  readonly canMatch: boolean;
-  /** Buildings drawn on the leaning sky picture that the scan sees elsewhere (board frame 20). */
-  readonly offBuildings: readonly DrawnBuilding[];
-  readonly heightRoof: LidarScreen['heightRoof'];
+  /** The roof whose sheet is open, against the scan, but its sunlight; `null` with none. */
+  readonly sheet: Omit<LidarSheet, 'share'> | null;
+  /**
+   * The roofs on the ground the system could not place, by index: an unclear read, no scan roof
+   * under it, or its building past the reach. Each carries the warning mark.
+   */
+  readonly warned: readonly number[];
 }
 
-/** Whether a picked flat roof stands at another height than the scan reads. */
-function heightOffOf(
+/** The roofs on the ground the system could not place (`T-M05-002`, M4): unclear, none, or far. */
+function warnedOf(
+  roofs: StudioDocument['roofs'],
   buildings: readonly DrawnBuilding[],
-  fitOf: LidarPicks['fitOf'],
-  flat: LidarPicks['flat'],
-  roofs: StudioDocument['roofs'],
-  heightOf: (index: number) => number,
-): boolean {
-  return buildings.some((building) =>
-    building.roofs.some((index) => {
-      // A height the system set from this read is the read's own: never off.
-      if (roofs[index]?.height?.setBy === 'system') return false;
-      const scanM = flat(index) ? scanTopOf(fitOf(building), roofs[index]?.id) : null;
-      return scanM !== null && Math.abs(scanM - heightOf(index)) >= SAME_HEIGHT_M;
-    }),
-  );
+  fits: readonly BuildingScanFit[] | null,
+): number[] {
+  if (fits === null) return [];
+  return buildings.flatMap((building, i) => {
+    const fit = fits[i];
+    if (fit === undefined) return [];
+    return building.roofs.filter((index) => {
+      const read = fit.reads[roofs[index]?.id ?? ''];
+      return fit.beyondReach || read?.kind !== 'roof' || !read.clear;
+    });
+  });
 }
 
-/** The roof the height slider sets, with its building's roofs to choose from. */
-function heightRoofOf(
-  one: DrawnBuilding | undefined,
+/** Where the sheet's roof stands against the scan. */
+function statusOf(
+  index: number,
   fit: BuildingScanFit | null,
-  index: number | null,
-  flat: (index: number) => boolean,
-  heightOf: (index: number) => number,
+  fitsIn: boolean,
   roofs: StudioDocument['roofs'],
-  nameOf: (index: number) => RoofName,
-  facts: RoofFacts,
-): LidarScreen['heightRoof'] {
-  if (index === null || one === undefined) return null;
-  // A building past the scan's reach was read where it stands, not on its own roof: no range.
-  const range = fit?.beyondReach === true ? null : (fit?.ranges[roofs[index]?.id ?? ''] ?? null);
-  const choices = one.roofs.map((at) => ({ index: at, name: nameOf(at) }));
-  const heightM = heightOf(index);
-  // The studio's own slider: its ends set by the height stored, never the one in hand.
-  const slide = roofHeightSlide(roofs[index]?.height?.metres ?? heightM, facts);
-  return { index, choices, flat: flat(index), heightM, range, slide };
+  flat: boolean,
+  heightM: number,
+): LidarStatus | null {
+  const id = roofs[index]?.id ?? '';
+  const read = fit?.reads[id] ?? null;
+  const scanM = flat ? scanTopOf(fit, id) : null;
+  // A height the system set from this read is the read's own: never off.
+  const heightOff =
+    roofs[index]?.height?.setBy !== 'system' &&
+    scanM !== null &&
+    Math.abs(scanM - heightM) >= SAME_HEIGHT_M;
+  return lidarStatusOf({
+    picked: 1,
+    fitsIn,
+    away: fit?.shift != null,
+    heightOff,
+    beyondM: fit?.beyondReach === true ? SCAN_REACH_M : null,
+    shift: fit?.shift ?? null,
+    scanHeightM: scanM,
+    unclear: read?.kind === 'roof' && !read.clear,
+    noScanRoof: read?.kind !== 'roof',
+  });
 }
 
 export function lidarPicksOf(input: {
   readonly document: StudioDocument | null;
-  readonly view: LidarView;
+  /** The design as kept, its places on every picture in: whose each place is reads it. */
+  readonly places?: StudioDocument | null;
+  /** The roof whose sheet is open; `null` with none. */
+  readonly sheetRoof: number | null;
+  readonly editable: boolean;
   readonly buildings: readonly DrawnBuilding[];
   readonly fits: readonly BuildingScanFit[] | null;
-  /** The fits last answered, perhaps for the roofs before an edit: the off-spot check reads them. */
-  readonly lastFits: ReadonlyMap<string, BuildingScanFit> | null;
   readonly facts: RoofFacts;
-  /** Which roof of the one picked building the slider sets, by its place among its roofs. */
-  readonly heightPick: number;
   readonly heightOf: (index: number) => number;
 }): LidarPicks {
-  const { document, view, buildings, fits } = input;
-  const nameOf = (index: number): RoofName =>
-    (document === null ? null : roofNameOf(document, index)) ?? { kind: 'roof', number: index + 1 };
+  const { document, buildings, fits, sheetRoof: index } = input;
   const roofs = document?.roofs ?? [];
-  const picked = (view.move?.picked ?? [])
-    .map((id) => roofs.findIndex((roof) => roof.id === id))
-    .filter((i) => i >= 0);
-  const pickedBuildings = buildings.filter((b) => b.members.every((i) => picked.includes(i)));
-  const fitOf = (building: DrawnBuilding) => fits?.[buildings.indexOf(building)] ?? null;
-  const flat = (index: number) => {
-    const roof = roofs[index];
-    return roof !== undefined && roofIsFlat(roof, input.facts);
+  const warned = warnedOf(roofs, buildings, fits);
+  const one =
+    index === null ? undefined : buildings.find((building) => building.members.includes(index));
+  if (index === null || one === undefined || roofs[index] === undefined) {
+    return { picked: [], one: undefined, oneFit: null, sheet: null, warned };
+  }
+  const oneFit = fits?.[buildings.indexOf(one)] ?? null;
+  const roof = roofs[index];
+  const flat = roofIsFlat(roof, input.facts);
+  const heightM = input.heightOf(index);
+  const name: RoofName = (document === null ? null : roofNameOf(document, index)) ?? {
+    kind: 'roof',
+    number: index + 1,
   };
-  const one = pickedBuildings.length === 1 ? pickedBuildings[0] : undefined;
-  const oneFit = one === undefined ? null : fitOf(one);
-  const last = (one?.roofs.length ?? 1) - 1;
-  const heightIndex = one?.roofs[Math.min(input.heightPick, last)] ?? null;
-  const away = pickedBuildings.some((building) => fitOf(building)?.shift != null);
-  // A building the scan sees past Match's reach: its reads where it stands are not of it.
-  const beyond = pickedBuildings.some((building) => fitOf(building)?.beyondReach === true);
-  const inReach = pickedBuildings.filter((building) => fitOf(building)?.beyondReach !== true);
-  const heightOff = heightOffOf(inReach, fitOf, flat, roofs, input.heightOf);
-  // What the scan reads where the picked roofs stand: none at all, or a read that fits poorly.
-  // Judged on the roofs on the ground: a small part (a tank, a stair room, a hole) has no read of
-  // its own, or an unclear one, and never speaks for its building.
-  const readsOf = (building: DrawnBuilding) =>
-    building.roofs.map((i) => fitOf(building)?.reads[roofs[i]?.id ?? ''] ?? null);
-  const noScanRoof = inReach.some((b) => readsOf(b).some((read) => read?.kind !== 'roof'));
-  const unclear = inReach.some((b) =>
-    readsOf(b).some((read) => read?.kind === 'roof' && !read.clear),
-  );
-  const flatPick = heightIndex !== null && flat(heightIndex);
-  const status = lidarStatusOf({
-    picked: picked.length,
-    fitsIn: fits !== null,
-    away,
-    heightOff,
-    beyondM: beyond ? SCAN_REACH_M : null,
-    shift: oneFit?.shift ?? null,
-    scanHeightM: flatPick ? scanTopOf(oneFit, roofs[heightIndex]?.id) : null,
-    unclear,
-    noScanRoof,
-  });
-  const drawnOnSky = document?.drawnOn?.source !== 'google_solar';
-  // The last fits answered, each found by its building's first roof: steady while new ones are
-  // worked out, and never another building's after an edit renumbered them.
-  const lastAnswered = input.lastFits;
-  const lastOf = (building: DrawnBuilding) => {
-    const id = roofs[building.roofs[0] ?? -1]?.id;
-    return id === undefined ? undefined : lastAnswered?.get(id);
-  };
-  const offBuildings = drawnOnSky ? buildings.filter((one) => lastOf(one)?.shift != null) : [];
+  // A building past the scan's reach was read where it stands, not on its own roof: no range.
+  const range = oneFit?.beyondReach === true ? null : (oneFit?.ranges[roof.id] ?? null);
+  const read = oneFit?.reads[roof.id];
+  // A place or a height of the person's: Back to automatic hands both back to the system.
+  const ids = one.members.flatMap((at) => (roofs[at] === undefined ? [] : [roofs[at].id]));
+  const kept = input.places ?? document;
+  const mine =
+    roof.height?.setBy === 'person' ||
+    (kept !== null && ids.some((id) => truePlaceByOf(kept, id) === 'person'));
   return {
-    heightRoof: heightRoofOf(
-      one,
-      oneFit,
-      heightIndex,
-      flat,
-      input.heightOf,
-      roofs,
-      nameOf,
-      input.facts,
-    ),
-    picked,
-    pickedBuildings,
-    fitOf,
-    flat,
+    picked: input.editable ? one.members : [index],
     one,
     oneFit,
-    heightIndex,
-    status,
-    // Nothing is moved on a read that fits poorly.
-    canMatch: (away || heightOff) && !unclear,
-    offBuildings,
+    warned,
+    sheet: {
+      index,
+      name,
+      moves: one.members.length > 1 ? 'building' : 'roof',
+      flat,
+      heightM,
+      range,
+      scanM: read?.kind === 'roof' ? read.heightM : null,
+      status: statusOf(index, oneFit, fits !== null, roofs, flat, heightM),
+      mine,
+    },
   };
 }

@@ -2,7 +2,6 @@ import type { Roof, StudioDocument } from './document';
 import type { GroundPoint } from './ground';
 import { roofFormOf } from './roof-built';
 import { type EditRefusal, faultOf } from './roof-check';
-import { roofHeightReset } from './roof-height';
 import { belongsTo, roofWithItsParts, standsOn } from './roof-kind';
 import type { RoofFacts } from './roof-levels';
 import { roofPlaced, roofToCentimetre } from './roof-move';
@@ -11,7 +10,7 @@ import type { RoofDataRead } from './site-heights';
 
 /**
  * The drawn buildings LiDAR moves (`T-M05-002g`): roofs on the ground whose outlines touch, within
- * 30 cm, are one building — a tap or a chip picks it whole, and Match moves it by one shift, so its
+ * 30 cm, are one building — a tap lights it whole, and a move takes it by one shift, so its
  * roofs never tear apart along the edge they share. What stands on a roof, or is part of it, goes
  * with that roof.
  */
@@ -72,10 +71,15 @@ export interface BuildingScanFit {
   /** `null`: no shift does better than where it stands, or the scan sees it past the reach. */
   readonly shift: GroundPoint | null;
   /**
-   * The scan sees the building farther off than the reach (`SCAN_REACH_M`): Match leaves it be,
+   * The scan sees the building farther off than the reach (`SCAN_REACH_M`): the system leaves it be,
    * since its reads where it stands are not of its building.
    */
   readonly beyondReach: boolean;
+  /**
+   * The share of the building that lies on a scan building at its shift (or where it stands), 0 to
+   * 1: a sure fit needs 90 % (`sureShiftOf`).
+   */
+  readonly cover: number;
   /** What the scan reads in each of its roofs at that place (or where it stands), by roof id. */
   readonly reads: Readonly<Record<string, RoofDataRead>>;
   /** The scan's low and high in each of its roofs there, above its ground, by roof id. */
@@ -83,89 +87,7 @@ export interface BuildingScanFit {
 }
 
 /**
- * Match the scan: each building moved by its shift as one piece, then each of its flat roofs the
- * scan reads, at the system's height, hands its height back to the data (`withSiteHeights` sets it
- * from the read at its new place, less what it stands on). A person's height is never dropped, and
- * a sloped roof keeps its height: a slope is no one number.
- */
-export function scanMatched(
-  document: StudioDocument,
-  matches: readonly { readonly building: DrawnBuilding; readonly fit: BuildingScanFit }[],
-  facts: RoofFacts,
-): StudioDocument {
-  let working = document;
-  // A building past the reach stays as it is: its reads where it stands are not of it.
-  for (const { building, fit } of matches.filter((match) => !match.fit.beyondReach)) {
-    if (fit.shift !== null) {
-      const moved = roofsMoved(working, building.roofs, fit.shift);
-      if (moved.fault === null) working = moved.document;
-    }
-    for (const index of building.members) {
-      const roof = working.roofs[index];
-      if (roof !== undefined && handsHeight(roof, fit, facts)) {
-        working = roofHeightReset(working, index);
-      }
-    }
-  }
-  return working;
-}
-
-/**
- * Whether Match hands a roof's height to the scan: a flat roof at the system's height that the scan
- * reads clearly. A person's height is kept, and an unclear read is no height to hand over.
- */
-function handsHeight(roof: Roof, fit: BuildingScanFit, facts: RoofFacts): boolean {
-  if (!roofIsFlat(roof, facts) || roof.height?.setBy === 'person') return false;
-  const read = fit.reads[roof.id];
-  return read?.kind === 'roof' && read.clear;
-}
-
-/**
- * Back to as drawn: each of these roofs takes back its outline — its corners with their sides and
- * edges, which are one list each per corner — its faces and its height as the design opened; a
- * roof drawn since keeps what it has. Every other value stays.
- */
-export function roofsAsDrawn(
-  document: StudioDocument,
-  opening: StudioDocument,
-  roofIds: readonly string[],
-): StudioDocument {
-  const roofs = document.roofs.map((roof) => {
-    if (!roofIds.includes(roof.id)) return roof;
-    const was = opening.roofs.find((one) => one.id === roof.id);
-    if (was === undefined) return roof;
-    const { shape: _shape, sides: _sides, ...rest } = roof;
-    return {
-      ...rest,
-      corners: was.corners,
-      edges: was.edges,
-      height: was.height,
-      ...(was.sides === undefined ? {} : { sides: was.sides }),
-      ...(was.shape === undefined ? {} : { shape: was.shape }),
-    };
-  });
-  return roofs.every((roof, i) => roof === document.roofs[i]) ? document : { ...document, roofs };
-}
-
-/** Whether a roof stands somewhere other than as the design opened, or at another height. */
-export function roofMovedSinceOpening(roof: Roof, opening: StudioDocument): boolean {
-  const was = opening.roofs.find((one) => one.id === roof.id);
-  if (was === undefined) return false;
-  const moved = roof.corners.some((c, i) => {
-    const w = was.corners[i];
-    return (
-      w === undefined || Math.abs(c.east - w.east) >= 0.01 || Math.abs(c.north - w.north) >= 0.01
-    );
-  });
-  return (
-    moved ||
-    roof.corners.length !== was.corners.length ||
-    roof.height?.metres !== was.height?.metres
-  );
-}
-
-/**
- * Several roofs moved together by `by` metres east and north (LiDAR's Move, `T-M05-002g`): each with
+ * Several roofs moved together by `by` metres east and north (LiDAR's drag and arrows, `T-M05-002`): each with
  * what stands on it or is part of it, each carried once, kept to the centimetre — so a building's
  * roofs never tear apart along an edge they share. The first thing wrong with a moved roof comes
  * back with it.

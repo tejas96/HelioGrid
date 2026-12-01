@@ -252,11 +252,15 @@ function roofParts(
   };
 }
 
-/** Where each roof stands and where its top is, above the ground. */
-function levelsOf(document: StudioDocument, facts: RoofFacts): RoofScene['levels'] {
+/** Where each roof stands and where its top is: above the datum, raised by the ground it stands on. */
+function levelsOf(
+  document: StudioDocument,
+  facts: RoofFacts,
+  grounds: readonly number[],
+): RoofScene['levels'] {
   const tops = roofTopsM(document, facts);
   return document.roofs.map((roof, index) => {
-    const topM = tops[index] ?? 0;
+    const topM = (tops[index] ?? 0) + (grounds[index] ?? 0);
     const hole = roofKindOf(roof) === 'hole';
     return { footM: hole ? topM : topM - roofOwnHeightM(document, roof, facts), topM };
   });
@@ -267,8 +271,13 @@ export function roofSceneOf(
   document: StudioDocument,
   facts: RoofFacts,
   worked: RoofsWorked = roofsWorked(document, facts),
+  /**
+   * The ground each roof stands on, in order (`roofGroundsOf`, G1): LiDAR and the shade model stand
+   * the roofs on the scan's ground; the plain 3D stands them on its flat picture, the datum.
+   */
+  grounds: readonly number[] = [],
 ): RoofScene {
-  const levels = levelsOf(document, facts);
+  const levels = levelsOf(document, facts, grounds);
   const tops = slopedTops(document, worked, levels);
   const parts = document.roofs.map((roof, index) => {
     const { footM, topM } = levels[index] as RoofScene['levels'][number];

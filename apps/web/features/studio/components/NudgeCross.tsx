@@ -1,6 +1,5 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { GroundPoint } from '@heliogrid/domain';
 import { IconButton, ShellGlyph } from '@heliogrid/ui';
 
 /** Each arrow's way on the screen, east and north before the view's turn. */
@@ -11,17 +10,9 @@ const ARROWS = [
   { key: 'down', screen: [0, -1], glyph: 'chevron' },
 ] as const;
 
-/** An arrow's way on the ground, turned by the view: `turn` radians from north up. */
-export function groundWayOf(screenEast: number, screenNorth: number, turn: number): GroundPoint {
-  return {
-    east: screenEast * Math.cos(turn) - screenNorth * Math.sin(turn),
-    north: screenEast * Math.sin(turn) + screenNorth * Math.cos(turn),
-  };
-}
-
 /**
  * Four 10 cm arrows as one small cross — up over left, down, right — turned by the view, so each
- * moves the way it points on the screen (LiDAR's Move, the line-up sheet). Every arrow always works.
+ * moves the way it points on the screen (a roof's sheet in LiDAR, the line-up sheet). Every arrow always works.
  */
 export function NudgeCross({
   name,
@@ -38,7 +29,8 @@ export function NudgeCross({
     readonly right: TranslatedText;
   };
   turnOf: () => number;
-  onNudge: (way: GroundPoint) => void;
+  /** An arrow pressed: its way on the screen, east and north, and the view's turn in radians. */
+  onNudge: (screenEast: number, screenNorth: number, turn: number) => void;
   /** The cross's name beside it; spoken alone where its row names it already. */
   showName?: boolean;
 }) {
@@ -47,13 +39,12 @@ export function NudgeCross({
       {showName ? <span>{name}</span> : null}
       <fieldset className="hg-lidar-cross" aria-label={name}>
         {ARROWS.map((arrow) => {
-          const way = () => groundWayOf(arrow.screen[0], arrow.screen[1], turnOf());
           return (
             <IconButton
               key={arrow.key}
               label={labels[arrow.key]}
               variant="ghost"
-              onClick={() => onNudge(way())}
+              onClick={() => onNudge(arrow.screen[0], arrow.screen[1], turnOf())}
             >
               <ShellGlyph name={arrow.glyph} size="sm" />
             </IconButton>

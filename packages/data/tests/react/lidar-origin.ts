@@ -38,8 +38,11 @@ export const TRACED: StudioDocumentWire['roofs'][number] = {
 };
 const BUILDING = box(3, 2, 13, 10);
 
-/** The scan: a 9 m block on flat ground, a quarter metre a cell, 60 m round the pin. */
-export function scanned(): SiteDataWire {
+/**
+ * The scan: a 9 m block on flat ground, a quarter metre a cell, 60 m round the pin; with `groundM`,
+ * the whole site stands that high, as a site on a hill.
+ */
+export function scanned(groundM = 0): SiteDataWire {
   const size = 60;
   const stepM = 0.25;
   const cols = size / stepM;
@@ -48,7 +51,8 @@ export function scanned(): SiteDataWire {
     for (let col = 0; col < cols; col += 1) {
       const east = -30 + (col + 0.5) * stepM;
       const north = -30 + (row + 0.5) * stepM;
-      heights[row * cols + col] = east > 3 && east < 13 && north > 2 && north < 10 ? 9 : 0;
+      heights[row * cols + col] =
+        groundM + (east > 3 && east < 13 && north > 2 && north < 10 ? 9 : 0);
     }
   }
   const grid = gridToWire({ west: -30, south: -30, stepM, cols, rows: cols, heights });
@@ -57,7 +61,7 @@ export function scanned(): SiteDataWire {
     quality: 'base',
     dataOn: '2025-10-17',
     areas: [{ grid, surround: grid }],
-    buildings: [{ outline: BUILDING, groundM: 0, heightM: null, floorsAbove: null }],
+    buildings: [{ outline: BUILDING, groundM, heightM: null, floorsAbove: null }],
     eaves: [],
     faces: [],
     straightDown: null,
@@ -65,6 +69,18 @@ export function scanned(): SiteDataWire {
     timeZone: 'Asia/Kolkata',
     credits: ['google_solar'],
     gaps: [],
+  };
+}
+
+/**
+ * The roofs' straight-down places are the person's: the system leaves them where they are drawn,
+ * so a test of something else measures that alone, with no system save landing under it.
+ */
+export function personsPlace(...ids: readonly string[]) {
+  const all = ids.length === 0 ? [TRACED.id] : ids;
+  stored.document = {
+    ...stored.document,
+    truePlaceBy: Object.fromEntries(all.map((id) => [id, 'person' as const])),
   };
 }
 

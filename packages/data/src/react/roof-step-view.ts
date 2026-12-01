@@ -171,7 +171,10 @@ export interface RoofStepView {
   readonly magnet: boolean;
   /** The last save of the magnet's pick was refused: the pick shows here, and is not kept. */
   readonly magnetRefused: boolean;
-  /** The design to draw: the design, or the preview of what is in hand. */
+  /**
+   * The design to draw: the design, or the preview of what is in hand; in LiDAR each roof at its
+   * straight-down place, where the scan lies and is cut under it.
+   */
   readonly shown: StudioDocument | null;
   /** The height a roof on the ground starts at where none is set: the market's plinth and a storey. */
   readonly startHeightM: number;

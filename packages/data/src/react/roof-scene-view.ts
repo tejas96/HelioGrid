@@ -125,6 +125,7 @@ export interface SheetOpen {
  * once, and the 3D model and the top view's marks both read that.
  */
 const NO_UNCLEAR: ReadonlySet<string> = new Set();
+const NO_GROUNDS: readonly number[] = [];
 
 export function roofModelShown(
   document: StudioDocument | null,
@@ -143,6 +144,8 @@ export function roofModelShown(
   heightHeld = false,
   /** The roofs the height map reads unclearly, by id: each is marked to check. */
   unclear: ReadonlySet<string> = NO_UNCLEAR,
+  /** The ground each roof stands on, in order: LiDAR's scan's (G1); none on the flat picture. */
+  grounds: readonly number[] = NO_GROUNDS,
 ): RoofModelSeen {
   if (document === null) return { ...NOTHING, hitAt: () => null, stairsDropAt: () => null };
   const roofs =
@@ -158,7 +161,7 @@ export function roofModelShown(
   const worked = roofsWorked(shown, facts, latitude, memory.before);
   memory.before = { document: shown, worked };
   const roofList = roofListWithUnclear(roofListOf(shown, facts, worked, latitude), shown, unclear);
-  const scene = roofSceneOf(shown, facts, worked);
+  const scene = roofSceneOf(shown, facts, worked, grounds);
   const row = open === null ? undefined : roofList.rows.find((each) => each.roof === open.roof);
   return {
     scene,
@@ -248,6 +251,8 @@ export function useRoofModel(
   face: number | null = null,
   /** The roofs the height map reads unclearly, by id. */
   unclear: ReadonlySet<string> = NO_UNCLEAR,
+  /** The ground each roof stands on: LiDAR's scan's (G1). */
+  grounds: readonly number[] = NO_GROUNDS,
 ): RoofModelSeen {
   const memory = useRef<RoofMemory>({});
   const open = sheet?.roof ?? null;
@@ -277,9 +282,11 @@ export function useRoofModel(
       stairsInHand,
       heightHeld,
       unclear,
+      grounds,
     );
   }, [
     unclear,
+    grounds,
     shown,
     facts,
     open,

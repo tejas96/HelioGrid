@@ -1,6 +1,6 @@
 'use client';
 import type { StudioScreen } from '@heliogrid/data/react';
-import type { GroundPoint, SiteLineUp } from '@heliogrid/domain';
+import type { GroundPoint } from '@heliogrid/domain';
 import { type PointerEvent, type RefObject, useRef } from 'react';
 import type { StudioDrive } from '../components/StudioCameraRig';
 import { type Finger, replayDown } from './use-draw-press';
@@ -13,10 +13,11 @@ const SWIPE_PX = 8;
 const FINGER_PX = 22;
 
 /** What a press holds, and the finger that holds it: no other finger moves or keeps it. */
-type Grab = { readonly finger: Finger } & (
-  | { readonly kind: 'roofs'; readonly topM: number; readonly from: GroundPoint }
-  | { readonly kind: 'map'; readonly from: GroundPoint; readonly was: SiteLineUp }
-);
+interface Grab {
+  readonly finger: Finger;
+  readonly topM: number;
+  readonly from: GroundPoint;
+}
 
 const fingerOf = (event: PointerEvent): Finger => ({
   id: event.pointerId,
@@ -26,18 +27,16 @@ const fingerOf = (event: PointerEvent): Finger => ({
 });
 
 /**
- * LiDAR's presses on the 3D (`T-M05-002g`, board frames 11, 12, 15): in Move's Roofs tab a drag
- * that starts on a picked roof moves every picked roof — at once with a mouse, after a short hold
- * on a phone, where a plain swipe always turns the view; in the Map tab a drag moves the scan
- * under the roofs, which stay. The map's move shows while the finger moves and is kept once it
- * lifts; a press anywhere else is the view's. The first press also puts the opening tip away.
+ * LiDAR's presses on the 3D (`T-M05-002`, LiDAR made simple): with a roof's sheet open, a drag that
+ * starts on its lit building moves the building — at once with a mouse, after a short hold on a
+ * phone, where a plain swipe always turns the view. The scan is never dragged here: it is lined up
+ * in the top view. A press anywhere else is the view's. The first press puts the opening tip away.
  */
 export function useLidarPress(studio: StudioScreen, drive: RefObject<StudioDrive | null>) {
   const grab = useRef<Grab | null>(null);
   const hold = useRef<{ timer: number; x: number; y: number } | null>(null);
   const { lidar } = studio;
   const live = lidar.view.on && studio.view !== 'top' && lidar.scan === 'in' && lidar.canEdit;
-  const tab = lidar.view.move?.tab ?? null;
 
   const at = (event: PointerEvent, heightM: number) =>
     drive.current?.groundAt(event.clientX, event.clientY, heightM) ?? null;
@@ -58,7 +57,7 @@ export function useLidarPress(studio: StudioScreen, drive: RefObject<StudioDrive
     if (topM === undefined || from === null) return false;
     const finger = fingerOf(event);
     const take = () => {
-      grab.current = { kind: 'roofs', topM, from, finger };
+      grab.current = { topM, from, finger };
       drive.current?.hold(true);
       lidar.moves.holding(true);
     };
@@ -80,11 +79,10 @@ export function useLidarPress(studio: StudioScreen, drive: RefObject<StudioDrive
   // A drag in hand is put back where it began: a second finger, or the press cancelled.
   const putBack = () => {
     const held = grab.current;
-    if (held?.kind === 'roofs') {
+    if (held !== null) {
       lidar.moves.holding(false);
       lidar.moves.drag({ east: 0, north: 0 }, true);
     }
-    if (held?.kind === 'map') lidar.moves.dragMap(held.was, true);
     release();
   };
 
@@ -98,25 +96,13 @@ export function useLidarPress(studio: StudioScreen, drive: RefObject<StudioDrive
     return true;
   };
 
-  /** A press LiDAR may take: the map in the Map tab, a picked roof in the Roofs tab. */
-  const taken = (event: PointerEvent<HTMLDivElement>): boolean => {
-    if (tab === 'map') {
-      const from = at(event, 0);
-      if (from === null) return false;
-      grab.current = { kind: 'map', from, was: studio.site.lineUp, finger: fingerOf(event) };
-      drive.current?.hold(true);
-      return true;
-    }
-    return lidar.picked.length > 0 && startRoofs(event);
-  };
-
   const onPointerDown = (event: PointerEvent<HTMLDivElement>): boolean => {
     if (!lidar.view.on) return false;
     // Only the main button presses: right and middle clicks move and keep nothing.
     if (event.pointerType === 'mouse' && event.button !== 0) return false;
     if (secondFinger()) return false;
     lidar.moves.pressed();
-    if (!live || tab === null || !taken(event)) return false;
+    if (!live || lidar.picked.length === 0 || !startRoofs(event)) return false;
     event.currentTarget.setPointerCapture(event.pointerId);
     return true;
   };
@@ -130,15 +116,12 @@ export function useLidarPress(studio: StudioScreen, drive: RefObject<StudioDrive
     }
     const held = grab.current;
     if (held === null || held.finger.id !== event.pointerId) return false;
-    const now = at(event, held.kind === 'roofs' ? held.topM : 0);
+    const now = at(event, held.topM);
     if (now === null) return true;
-    const by = { east: now.east - held.from.east, north: now.north - held.from.north };
-    if (held.kind === 'roofs') lidar.moves.drag(by, false);
-    else
-      lidar.moves.dragMap(
-        { east: held.was.east + by.east, north: held.was.north + by.north },
-        false,
-      );
+    lidar.moves.drag(
+      { east: now.east - held.from.east, north: now.north - held.from.north },
+      false,
+    );
     return true;
   };
 
@@ -150,19 +133,13 @@ export function useLidarPress(studio: StudioScreen, drive: RefObject<StudioDrive
       return false;
     }
     release();
-    const now = at(event, held.kind === 'roofs' ? held.topM : 0);
+    const now = at(event, held.topM);
     const by =
       now === null
         ? { east: 0, north: 0 }
         : { east: now.east - held.from.east, north: now.north - held.from.north };
-    if (held.kind === 'roofs') {
-      lidar.moves.holding(false);
-      lidar.moves.drag(by, true);
-    } else
-      lidar.moves.dragMap(
-        { east: held.was.east + by.east, north: held.was.north + by.north },
-        true,
-      );
+    lidar.moves.holding(false);
+    lidar.moves.drag(by, true);
     return true;
   };
 
@@ -175,8 +152,8 @@ export function useLidarPress(studio: StudioScreen, drive: RefObject<StudioDrive
 }
 
 /**
- * The scene's press handlers with LiDAR's first: a press LiDAR takes (a picked roof's drag, the
- * map's) is not the studio's; one it takes after the studio's began (a phone's hold) ends the
+ * The scene's press handlers with LiDAR's first: a press LiDAR takes (a lit building's drag) is
+ * not the studio's; one it takes after the studio's began (a phone's hold) ends the
  * studio's.
  */
 export function withLidarPress(

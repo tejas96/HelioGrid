@@ -1,7 +1,5 @@
-/* LiDAR's Move sheet and a reader's card of one roof (`T-M05-002g`, board frames 10–17). */
-
-/* Move: one sheet at the foot, between the tool columns, at most 40 % of the screen high. Its head
-   and tabs stay; only its body scrolls. */
+/* A roof's sheet in LiDAR (`T-M05-002`, LiDAR made simple): one small sheet at the foot, between
+   the tool columns, at most 40 % of the screen high — its head stays, only its body scrolls. */
 .hg-lidar-sheet {
   flex-direction: column;
   gap: var(--sp-2);
@@ -31,16 +29,8 @@
 }
 
 .hg-lidar-move-head {
-  display: grid;
-  gap: var(--sp-2);
-  padding: var(--sp-3) var(--sp-3) var(--sp-2);
-  border-block-end: var(--hg-studio-line) solid var(--line-soft);
-}
-
-/* The body takes the room the head leaves and scrolls in it: its last row, Nudge 10 cm, is never cut
-   off at the sheet's foot. */
-.hg-lidar-move-head {
   flex: none;
+  padding: var(--sp-3) var(--sp-3) var(--sp-1);
 }
 
 .hg-lidar-move-body {
@@ -61,7 +51,6 @@
   align-self: flex-start;
 }
 
-.hg-lidar-chips,
 .hg-lidar-cross {
   margin: 0;
   padding: 0;
@@ -69,29 +58,20 @@
   min-inline-size: 0;
 }
 
-.hg-lidar-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-1);
-}
-
-/* Where the picked roofs stand, and Match the scan beside it; on a phone, under it. */
-.hg-lidar-match {
+/* One status line when needed: where the scan sees the roof, or why the system left it. A roof the
+   system could not place carries the warning mark and its tone. */
+.hg-lidar-status {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-2);
-}
-
-.hg-lidar-status {
+  gap: var(--sp-1);
+  margin: 0;
   min-inline-size: 0;
   font-size: var(--fs-body-sm);
-  font-weight: var(--fw-medium);
-  color: var(--text-primary);
+  color: var(--text-secondary);
 }
 
-.hg-lidar-match .hg-button {
-  flex: none;
+.hg-lidar-status[data-warn="true"] {
+  color: var(--warning-text);
 }
 
 .hg-lidar-stack {
@@ -136,12 +116,7 @@
   grid-area: 2 / 2;
 }
 
-/* A reader's card of one roof: its numbers in two columns. */
-.hg-lidar-card {
-  gap: var(--sp-2);
-  padding: var(--sp-3);
-}
-
+/* A reader's facts of one roof: its numbers in two columns. */
 .hg-lidar-facts {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -159,22 +134,4 @@
   font-variant-numeric: tabular-nums;
   text-align: end;
   color: var(--text-primary);
-}
-
-@media (width < 968px) {
-  /* One row that scrolls sideways, as the studio's chips do: Match stays in view. */
-  .hg-lidar-chips {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .hg-lidar-chips > * {
-    flex: none;
-  }
-
-  .hg-lidar-match {
-    flex-direction: column;
-    align-items: stretch;
-  }
 }

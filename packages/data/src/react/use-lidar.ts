@@ -1,6 +1,7 @@
 'use client';
 import type { SiteDataWire } from '@heliogrid/contracts';
 import {
+  documentOn,
   type GroundPoint,
   type History,
   type LidarEvent,
@@ -9,13 +10,12 @@ import {
   type Read,
   type RoofFacts,
   type RoofSunlight,
-  roofHeightSet,
   type SightAt,
   type SiteLineUp,
   type SiteReads,
   type StudioDocument,
 } from '@heliogrid/domain';
-import { buildingsOf, roofsMoved } from '@heliogrid/domain/studio-kernel';
+import { buildingsOf, roofsMoved, type SiteGrids } from '@heliogrid/domain/studio-kernel';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { lidarMovesOf } from './lidar-moves';
 import { lidarPicksOf } from './lidar-picks';
@@ -24,15 +24,15 @@ import type { LidarScreen } from './lidar-view';
 import type { HeightLayer } from './site-layer';
 import { useStableMoves } from './stable-moves';
 import { useLidarScan } from './use-lidar-scan';
+import { useRoofGrounds, useSystemPlaces, useTimeBarHeld } from './use-lidar-system';
 
 /**
- * LiDAR in the studio's 3D view (`T-M05-002g`): the view's state (`lidarViewAfter`), the scan, and
- * Move — the roofs moved, matched to the scan or put back as drawn, each one change of the design's
- * history. While picked roofs are dragged, `preview` is the design with them where the drag holds
- * them, for the model to show; the history takes the move once the drag ends.
+ * LiDAR in the studio's 3D view (`T-M05-002`, LiDAR made simple): the view's state
+ * (`lidarViewAfter`), the scan, and a roof's building moved — each one change of the design's
+ * history. A tap on a roof opens the studio's own roof sheet, so its height row is the studio's.
+ * While a building is dragged, `preview` is the design with it where the drag holds it, for the
+ * model to show; the history takes the move once the drag ends.
  */
-
-/** A roof's sunlight as one share: the mean of its cells; `null` with none. */
 
 interface LidarInput {
   readonly designId: string;
@@ -41,6 +41,8 @@ interface LidarInput {
   readonly history: History<StudioDocument> | null;
   readonly latest: { current: History<StudioDocument> | null };
   readonly change: (next: History<StudioDocument>) => void;
+  /** A system value written in (`historyWithTruePlaces`): not a person's edit, not an Undo step. */
+  readonly system: (next: History<StudioDocument>) => void;
   readonly editable: boolean;
   readonly facts: RoofFacts;
   readonly site: {
@@ -49,7 +51,7 @@ interface LidarInput {
     readonly lineUp: SiteLineUp;
     readonly sunlight: Readonly<Record<string, RoofSunlight>> | null;
     readonly layers: readonly HeightLayer[];
-    readonly dragMap: (to: GroundPoint) => void;
+    readonly grids: SiteGrids | null;
     readonly liftMap: (lift: number) => void;
     /** The map's drag in hand, shared with the 2D photo's (`useSiteHeights`). */
     readonly preview: SiteLineUp | null;
@@ -60,9 +62,23 @@ interface LidarInput {
   };
   /** Each roof's own height, as it stands now. */
   readonly heights: readonly { readonly metres: number }[];
+  /** The studio's roof sheet open; `null` with none. */
+  readonly sheet: { readonly roof: number } | null;
+  /** The studio's own roof sheet opens on roof `index`. */
+  readonly openRoof: (index: number) => void;
+  /** The studio's roof sheet closes. */
+  readonly closeRoof: () => void;
   readonly undo: () => void;
   /** The camera is in the top view: LiDAR, which is 3D only, turns the view to 3D first. */
   readonly topView: boolean;
+  /** The design as the studio shows it, held values in: LiDAR draws it at its straight-down places. */
+  readonly held: StudioDocument | null;
+  /** The time bar: always open in LiDAR (R3); closed again with LiDAR when LiDAR opened it. */
+  readonly sun: {
+    readonly open: boolean;
+    readonly openSun: () => void;
+    readonly closeSun: () => void;
+  };
   readonly see: (view: '3d') => void;
   /** LiDAR turning on: what is open over the studio (Roofs, a roof's sheet) closes first. */
   readonly closeOpen: () => boolean;
@@ -74,24 +90,32 @@ interface LidarInput {
 
 export function useLidar(input: LidarInput): {
   readonly screen: LidarScreen;
-  readonly preview: StudioDocument | null;
+  /**
+   * The design as the model draws it: with LiDAR on, every roof at its straight-down place, the
+   * true one, whichever picture shows (M3), where a drag holds it while it is dragged.
+   */
+  readonly shown: StudioDocument | null;
+  /** The ground each roof stands on in LiDAR, in order (G1); `undefined` with LiDAR off. */
+  readonly grounds: readonly number[] | undefined;
   /** Esc or the phone's back while LiDAR is on: `false` with LiDAR off. */
   readonly back: () => boolean;
 } {
   const { view, history, editable, facts, site, heights } = input;
-  const document = history?.present ?? null;
+  // The design as it is (the scan's fits read their own straight-down places), and as LiDAR draws
+  // it: each roof at its straight-down place, where the scan lies.
+  const present = history?.present ?? null;
+  const document = useMemo(() => (present === null ? null : onStraightDown(present)), [present]);
   const buildings = useMemo(() => (document === null ? [] : buildingsOf(document)), [document]);
-  const { scan, photo, fits, lastFits, mesh, retry } = useLidarScan({
+  const { scan, photo, fits, mesh, retry } = useLidarScan({
     designId: input.designId,
     on: view.on,
     read: site.read,
-    document,
+    document: present,
     buildings,
     lineUp: site.lineUp,
     layers: site.layers,
   });
 
-  const [heightPick, setHeightPick] = useState(0);
   const [holding, setHolding] = useState(false);
   const [drag, setDrag] = useState<GroundPoint | null>(null);
   const [onScan, setOnScan] = useState(false);
@@ -99,126 +123,111 @@ export function useLidar(input: LidarInput): {
   // Any other change ends the "Moved" note: its Undo would take back that change instead. The map
   // reading the moved roofs' heights where they now stand is not one.
   const movedM =
-    moved !== null && document !== null && onlySiteHeightsBetween(moved.on, document)
+    moved !== null && present !== null && onlySiteHeightsBetween(moved.on, present)
       ? moved.metres
       : null;
   const { preview: mapDrag, previewLineUp: setMapDrag } = site;
-  const [heightHeld, setHeightHeld] = useState<number | null>(null);
   const dragBase = useRef<History<StudioDocument> | null>(null);
-  // A new pick, or Move closed, ends the last move's message and the slider's choice.
-  const pickKey = `${view.move === null}:${(view.move?.picked ?? []).join()}`;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new pick is what clears them
+  // Another roof's sheet, or the sheet closed, ends the last move's note.
+  const sheetRoof = input.sheet?.roof ?? null;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new sheet is what clears it
   useEffect(() => {
     setMovedM(null);
-    setHeightPick(0);
-    setHeightHeld(null);
-  }, [pickKey]);
+  }, [sheetRoof]);
 
-  const roofs = document?.roofs ?? [];
-  const ids = (indices: readonly number[]) =>
-    indices.flatMap((i) => (roofs[i] === undefined ? [] : [roofs[i].id]));
+  // The lift the scan's heights were last read at: each read is made at the line-up in force.
+  // With no reads at all, the lift in force.
+  const [readLift, setReadLift] = useState(site.lineUp.lift);
+  const liftNow = site.lineUp.lift;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new read is what records the lift
+  useEffect(() => {
+    if (site.reads !== null) setReadLift(liftNow);
+  }, [site.reads]);
+  const readAt = site.reads === null ? liftNow : readLift;
+  const placed = useSystemPlaces({ ...input, buildings, fits });
+  useTimeBarHeld(view.on, input.sun);
+
   const picks = useMemo(
     () =>
       lidarPicksOf({
-        ...{ document, view, buildings, fits, lastFits },
-        ...{ facts, heightPick, heightOf: (index: number) => heights[index]?.metres ?? 0 },
+        ...{ document, sheetRoof: view.on ? sheetRoof : null, editable, buildings, fits, facts },
+        places: present,
+        heightOf: (index: number) => heights[index]?.metres ?? 0,
       }),
-    [document, view, buildings, fits, lastFits, facts, heightPick, heights],
+    [document, present, view.on, sheetRoof, editable, buildings, fits, facts, heights],
   );
-  const { pickedBuildings, heightIndex } = picks;
-  const opening = history?.past[0] ?? history?.present ?? null;
   const base = dragBase.current;
-  const roots = pickedBuildings.flatMap((b) => b.roofs);
+  const roots = picks.one?.roofs ?? picks.picked;
 
   const moves = lidarMovesOf({
     ...input,
     ...picks,
     buildings,
-    heightIndex,
-    opening,
-    ids,
-    setHeightPick,
     setHolding,
     setDrag,
     setOnScan,
     dragBase,
     setMovedM,
     setMapDrag,
-    setHeightHeld,
-    heightNow: picks.heightRoof?.heightM ?? null,
   });
-  const preview = useMemo(
-    () => previewOf({ base, roots, drag, present: history?.present, heightIndex, heightHeld }),
-    [base, roots, drag, history, heightIndex, heightHeld],
+  const preview = useMemo(() => previewOf({ base, roots, drag }), [base, roots, drag]);
+  const { held } = input;
+  // A roof at the system's height rises with the scan while Scan height is held (R6), and stays
+  // risen once let go until its height is read again from the scan where it now lies.
+  const rise = (mapDrag ?? site.lineUp).lift - readAt;
+  const down = useMemo(
+    () => (view.on && held !== null ? onStraightDown(held, rise) : held),
+    [view.on, held, rise],
   );
-  const { lineUp: siteLineUp, reads, sunlight, straightDown } = site;
-  const { topView } = input;
+  const { lineUp: siteLineUp, sunlight } = site;
+  // Each roof on its building's ground on the scan (G1).
+  const drawn = preview ?? down;
+  const grounds = useRoofGrounds(view.on, site.grids, drawn, siteLineUp);
   const shown = useMemo(
     () =>
       lidarScreenOf({
-        ...{ view, scan, mesh, photo, editable, document, buildings, heights, picks, opening },
-        ...{ topView, straightDown, siteLineUp, reads, sunlight, drag, holding, onScan, movedM },
-        mapDrag,
+        ...{ view, scan, mesh, photo, editable, document, buildings, picks, siteLineUp },
+        ...{ sunlight, drag, holding, onScan, movedM, mapDrag, placed, grounds },
       }),
     [
-      ...[view, scan, mesh, photo, editable, document, buildings, heights, picks, opening],
-      ...[topView, straightDown, siteLineUp, reads, sunlight, drag, holding, onScan, movedM],
-      mapDrag,
-      siteLineUp,
-      straightDown,
-      sunlight,
-      topView,
-      scan,
       view,
-      reads,
-      picks,
-      photo,
-      opening,
-      onScan,
-      holding,
-      movedM,
-      heights,
-      document,
+      scan,
       mesh,
+      photo,
       editable,
-      drag,
+      document,
       buildings,
+      picks,
+      siteLineUp,
+      sunlight,
+      drag,
+      holding,
+      onScan,
+      movedM,
+      mapDrag,
+      placed,
+      grounds,
     ],
   );
-  // LiDAR moves the roofs' true places: Move shows the straight-down picture first, where they are.
-  const toTruePlaces = () => {
-    const offered = site.read.kind === 'ready' && site.read.value.straightDown !== null;
-    if (offered && !site.straightDown && editable) site.showStraightDown(true);
-  };
   const screenMoves = useStableMoves<LidarScreen['moves']>({
     ...moves,
     retryScan: retry,
-    // Move opening, or a roof tapped to open it, shows the true places first; closing it does not.
-    move: () => {
-      if (view.move === null) toTruePlaces();
-      moves.move();
+    // From the top view LiDAR opens on the 3D of the roofs; off, a roof's sheet closes with it.
+    toggle: (cardAtFoot: boolean) => {
+      // A sheet whose height in hand is refused stays open, and LiDAR waits for it.
+      if (!input.closeOpen()) return;
+      if (!view.on && input.topView) input.see('3d');
+      moves.toggle(cardAtFoot);
     },
-    tapRoof: (index: number) => {
-      if (view.move === null) toTruePlaces();
-      moves.tapRoof(index);
-    },
-    tapAt: (at, beside) => {
-      if (view.move === null) toTruePlaces();
-      moves.tapAt(at, beside);
-    },
-    // From the top view LiDAR opens on the 3D of the roofs.
-    toggle: () => {
-      if (!view.on) {
-        // A sheet whose height in hand is refused stays open, and LiDAR waits for it.
-        if (!input.closeOpen()) return;
-        if (input.topView) input.see('3d');
-      }
-      moves.toggle();
+    off: () => {
+      if (!input.closeOpen()) return;
+      moves.off();
     },
   });
   const screen = useMemo(() => ({ ...shown, moves: screenMoves }), [shown, screenMoves]);
   return {
-    preview,
+    shown: drawn,
+    grounds,
     back: () => {
       if (!view.on || input.topView) return false;
       input.dispatch({ kind: 'back' });
@@ -228,21 +237,32 @@ export function useLidar(input: LidarInput): {
   };
 }
 
-/**
- * The design as LiDAR shows it while a hand holds something: the picked roofs where a drag holds
- * them, or a roof at the height its slider holds; `null` when nothing is held.
- */
+/** The design as LiDAR shows it while a drag holds the building; `null` when nothing is held. */
 function previewOf(held: {
   readonly base: History<StudioDocument> | null;
   readonly roots: Parameters<typeof roofsMoved>[1];
   readonly drag: GroundPoint | null;
-  readonly present: StudioDocument | undefined;
-  readonly heightIndex: number | null;
-  readonly heightHeld: number | null;
 }): StudioDocument | null {
-  const { base, drag, present, heightIndex, heightHeld } = held;
-  if (drag !== null && base !== null) return roofsMoved(base.present, held.roots, drag).document;
-  if (heightHeld === null || heightIndex === null || present === undefined) return null;
-  const set = roofHeightSet(present, heightIndex, heightHeld);
-  return set.kind === 'done' ? set.document : null;
+  const { base, drag } = held;
+  // At the straight-down places, where LiDAR draws the roofs and a LiDAR move writes them.
+  return drag !== null && base !== null
+    ? roofsMoved(onStraightDown(base.present), held.roots, drag).document
+    : null;
+}
+
+/**
+ * The design as LiDAR draws it: every roof at its straight-down place, the true one, and read as
+ * the straight-down picture shown, so nothing reads a shift onto it twice. It is drawn, never kept.
+ */
+function onStraightDown(document: StudioDocument, rise = 0): StudioDocument {
+  const { shiftBy: _shifts, ...rest } = documentOn(document, 'straight_down');
+  if (rise === 0) return { ...rest, linesOf: 'straight_down' };
+  // A roof on the ground at the system's height rises with the scan held; what stands on it with it.
+  const roofs = rest.roofs.map((roof) => {
+    const onGround = roof.on === undefined && roof.partOf === undefined;
+    const { height } = roof;
+    if (!onGround || height === null || height.setBy === 'person') return roof;
+    return { ...roof, height: { ...height, metres: height.metres + rise } };
+  });
+  return { ...rest, roofs, linesOf: 'straight_down' };
 }

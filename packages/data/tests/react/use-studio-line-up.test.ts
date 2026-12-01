@@ -62,9 +62,17 @@ describe('the straight-down picture, lined up in 2D', () => {
   it('moves by the person’s line-up before the studio’s', async () => {
     const view = await onStraightDown();
     act(() => view.result.current.lineUp.moves.open(false));
-    act(() => view.result.current.lineUp.moves.nudge({ east: 1, north: 0 }));
+    act(() => view.result.current.lineUp.moves.nudge(1, 0, 0));
     expect(view.result.current.lineUp.status).toBe('by_hand');
     expect(view.result.current.lineUp.shift?.east).toBeCloseTo(-0.2, 9);
+  });
+
+  it('an arrow on a view turned a quarter moves the way it points on the screen', async () => {
+    const view = await onStraightDown();
+    act(() => view.result.current.lineUp.moves.open(false));
+    act(() => view.result.current.lineUp.moves.nudge(1, 0, Math.PI / 2));
+    expect(view.result.current.lineUp.shift?.east).toBeCloseTo(-0.3, 9);
+    expect(view.result.current.lineUp.shift?.north).toBeCloseTo(2.5, 9);
   });
 
   it('with none found it lies at its own place, and says it is not lined up', async () => {
@@ -102,9 +110,9 @@ describe('the straight-down picture, lined up in 2D', () => {
     const view = await onStraightDown();
     act(() => view.result.current.lineUp.moves.open(false));
     for (let i = 0; i < 10; i += 1) {
-      act(() => view.result.current.lineUp.moves.key({ east: 0, north: -1 }, 1));
+      act(() => view.result.current.lineUp.moves.key(0, -1, 0, 1));
     }
-    act(() => view.result.current.lineUp.moves.key({ east: 0, north: -1 }, 10));
+    act(() => view.result.current.lineUp.moves.key(0, -1, 0, 10));
     expect(view.result.current.lineUp.shown.north).toBeCloseTo(0.4, 9);
     act(() => view.result.current.moves.undo());
     expect(view.result.current.lineUp.status).toBe('automatic');
@@ -113,9 +121,9 @@ describe('the straight-down picture, lined up in 2D', () => {
   it('a key after a drag is its own Undo step: the drag is never lost', async () => {
     const view = await onStraightDown();
     act(() => view.result.current.lineUp.moves.open(false));
-    act(() => view.result.current.lineUp.moves.key({ east: 0, north: -1 }, 1));
+    act(() => view.result.current.lineUp.moves.key(0, -1, 0, 1));
     act(() => view.result.current.lineUp.moves.drag({ east: 1, north: 4 }, true));
-    act(() => view.result.current.lineUp.moves.key({ east: 0, north: -1 }, 1));
+    act(() => view.result.current.lineUp.moves.key(0, -1, 0, 1));
     expect(view.result.current.lineUp.shown.north).toBeCloseTo(3.9, 9);
     act(() => view.result.current.moves.undo());
     expect(view.result.current.lineUp.shown).toMatchObject({ east: 1, north: 4 });
@@ -135,7 +143,7 @@ describe('the straight-down picture, lined up in 2D', () => {
   it('Esc puts back Match a corner’s step, then closes the sheet; what moved stays', async () => {
     const view = await onStraightDown();
     act(() => view.result.current.lineUp.moves.open(false));
-    act(() => view.result.current.lineUp.moves.nudge({ east: 1, north: 0 }));
+    act(() => view.result.current.lineUp.moves.nudge(1, 0, 0));
     act(() => view.result.current.lineUp.moves.match());
     act(() => {
       view.result.current.moves.back();
@@ -192,7 +200,7 @@ describe('Line up from the Picture menu', () => {
   it('Done closes the sheet and stays on the straight-down picture; nothing asks', async () => {
     const view = await onStraightDown();
     act(() => view.result.current.lineUp.moves.open(false));
-    act(() => view.result.current.lineUp.moves.nudge({ east: 1, north: 0 }));
+    act(() => view.result.current.lineUp.moves.nudge(1, 0, 0));
     act(() => view.result.current.lineUp.moves.close());
     expect(view.result.current.lineUp.sheet.open).toBe(false);
     expect(view.result.current.site.straightDown).toBe(true);

@@ -6,6 +6,7 @@ const IDLE: RoofStepState = { kind: 'idle', roof: null, picked: null, said: null
 const NONE: StudioOpenFacts = {
   lineUp: 'closed',
   lidar: 'off',
+  card: 'none',
   panel: 'none',
   picturesOpen: false,
   viewOpen: false,
@@ -23,7 +24,11 @@ describe('footHolderOf', () => {
     ['nothing', {}, 'bar'],
     ['the line-up sheet', { lineUp: 'sheet', sun: 'bar' }, 'lineup'],
     ['Match a corner: the bar’s note', { lineUp: 'match' }, 'bar'],
-    ['LiDAR’s Move, over the sun bar', { lidar: 'move', sun: 'bar' }, 'move'],
+    [
+      'a roof’s sheet in LiDAR, over the sun bar',
+      { lidar: 'on', sheetOpen: true, sun: 'bar' },
+      'sheet',
+    ],
     ['the picker, over a sheet', { panel: 'picker', sheetOpen: true }, 'picker'],
     ['Roofs, over the sun bar', { panel: 'roofs', sun: 'bar' }, 'roofs'],
     ['a roof’s sheet, over the sun bar', { sheetOpen: true, sun: 'bar' }, 'sheet'],
@@ -34,6 +39,21 @@ describe('footHolderOf', () => {
       'sun',
     ],
     ['LiDAR alone', { lidar: 'on' }, 'lidar'],
+    [
+      'the LiDAR card at a phone’s foot: it takes the time bar’s place (R9)',
+      { lidar: 'on', card: 'foot', sun: 'bar' },
+      'card',
+    ],
+    [
+      'the LiDAR card on a wide screen holds no foot',
+      { lidar: 'on', card: 'side', sun: 'bar' },
+      'sun',
+    ],
+    [
+      'a roof’s sheet over the card at the foot',
+      { lidar: 'on', card: 'foot', sheetOpen: true, sun: 'bar' },
+      'sheet',
+    ],
     ['the menus hold no foot', { picturesOpen: true, viewOpen: true }, 'bar'],
   ] as const)('%s', (_why, open, holder) => {
     expect(footHolderOf({ ...NONE, ...open })).toBe(holder);

@@ -6,7 +6,7 @@ import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { readSiteInPlace } from '../../src/react/site-readers';
 import { useStudioScreen } from '../../src/react/use-studio-screen';
-import { box, opened, scanned, TRACED } from './lidar-origin';
+import { box, opened, personsPlace, scanned, TRACED } from './lidar-origin';
 import { stored } from './studio-document-origin';
 import { aDesign, DESIGNS_ROLE, designId, mountedOver, origin, SANGLI } from './studio-origin';
 
@@ -121,8 +121,9 @@ describe('the sky’s share of light in Sunlight', () => {
   async function meanShare(skyShare: number | undefined) {
     origin.site = { ...origin.site, pin: SANGLI.pin };
     const data = { ...scanned(), ...(skyShare === undefined ? {} : { skyShare }) };
+    personsPlace();
     const view = await opened(true, data, readSiteInPlace, TRACED);
-    act(() => view.result.current.lidar.moves.toggle());
+    act(() => view.result.current.lidar.moves.toggle(false));
     act(() => view.result.current.lidar.moves.sunlight(true));
     await waitFor(() => expect(view.result.current.site.sunlight).not.toBeNull());
     const cells = view.result.current.site.sunlight?.[TRACED.id]?.cells ?? [];

@@ -106,15 +106,9 @@ describe('the sun chart', () => {
 
 describe('the roof the chart is seen from (H6)', () => {
   it.each([
-    ['LiDAR: the roof its height slider sets', true, 2, [1, 2], 3, 2],
-    ['LiDAR, no slider: the first picked', true, null, [1, 2], 3, 1],
-    ['LiDAR, nothing picked: the open sheet’s', true, null, [], 3, 3],
-    ['LiDAR, nothing picked, no sheet: the first roof', true, null, [], null, 0],
-    ['no LiDAR: a pick left over is not read, the sheet’s is', false, 2, [1], 3, 3],
-    ['no LiDAR, no sheet: the first roof', false, null, [], null, 0],
-  ] as const)('%s', (_, lidarOn, heightRoof, picked, sheetRoof, roof) => {
-    const sheet = sheetRoof === null ? null : { roof: sheetRoof };
-    const slider = heightRoof === null ? null : { index: heightRoof };
-    expect(sunChartRoofOf({ lidarOn, heightRoof: slider, picked, sheet })).toBe(roof);
+    ['the open sheet’s roof, in LiDAR or not: one pick', 3, 3],
+    ['no sheet: the first roof', null, 0],
+  ] as const)('%s', (_, sheetRoof, roof) => {
+    expect(sunChartRoofOf(sheetRoof === null ? null : { roof: sheetRoof })).toBe(roof);
   });
 });

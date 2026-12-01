@@ -99,8 +99,8 @@
 }
 
 .hg-sheet-row-label {
-  flex: none;
-  inline-size: 40%;
+  flex: 0 1 40%;
+  min-inline-size: 0;
   font-size: var(--fs-body-sm);
   color: var(--text-secondary);
 }

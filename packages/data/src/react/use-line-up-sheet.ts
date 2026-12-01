@@ -3,6 +3,7 @@ import type { SkyPictureWire } from '@heliogrid/contracts';
 import {
   type AutomaticLineUp,
   type GroundPoint,
+  groundWayOf,
   type History,
   historyAfter,
   LINE_UP_SHEET_START,
@@ -130,14 +131,15 @@ export function useLineUpSheet(input: {
       act({ kind: 'line_up' });
     },
     compare: (share: number) => act({ kind: 'compare', share }),
-    nudge: (way: GroundPoint) => {
+    nudge: (screenEast: number, screenNorth: number, turn: number) => {
       if (!canAdjust) return;
-      site.nudgeMap(way);
+      site.nudgeMap(groundWayOf(screenEast, screenNorth, turn));
       act({ kind: 'moved' });
     },
-    key: (way: GroundPoint, steps: number) => {
+    key: (screenEast: number, screenNorth: number, turn: number, steps: number) => {
       const now = latest.current;
       if (!canAdjust || now === null) return;
+      const way = groundWayOf(screenEast, screenNorth, turn);
       const next = lineUpNudged(now.present, way, automatic, steps);
       if (next === now.present) return;
       const time = Date.now();

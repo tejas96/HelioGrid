@@ -90,15 +90,9 @@ export function sunlightKeyAt(key: SunlightKey, share: number): number {
 }
 
 /**
- * The roof the sun chart is seen from: in LiDAR the picked roof — the one its height slider sets,
- * else the first picked; else the roof whose sheet is open; else the first roof.
+ * The roof the sun chart is seen from: the roof whose sheet is open — in LiDAR too, where a tap
+ * opens the studio's own sheet — else the first roof.
  */
-export function sunChartRoofOf(input: {
-  readonly lidarOn: boolean;
-  readonly heightRoof: { readonly index: number } | null;
-  readonly picked: readonly number[];
-  readonly sheet: { readonly roof: number } | null;
-}): number {
-  const lidar = input.lidarOn ? (input.heightRoof?.index ?? input.picked[0] ?? null) : null;
-  return lidar ?? input.sheet?.roof ?? 0;
+export function sunChartRoofOf(sheet: { readonly roof: number } | null): number {
+  return sheet?.roof ?? 0;
 }

@@ -8,7 +8,8 @@ import { DrawHint } from './StudioBarPills';
 import { StudioCompass, type StudioCompassHandle } from './StudioCompass';
 import { useFilePick } from './StudioFilePick';
 import { StudioLengthBox } from './StudioLengthBox';
-import { LidarHeadStart, LidarHint, LidarKeyCard, LidarLooks, lidarShown } from './StudioLidar';
+import { LidarHeadStart, LidarHint, LidarLooks, lidarShown } from './StudioLidar';
+import { StudioLidarCard } from './StudioLidarCard';
 import type { ChipLineUp } from './StudioLineUpTag';
 import { useMoving } from './StudioMoving';
 import { StudioPictureCards } from './StudioPictureCards';
@@ -162,14 +163,14 @@ export const StudioCanvasHead = memo(function StudioCanvasHead({
         {/* Under the head, laid out together so none covers another: the hint in the middle, the
             key and the sun's bearing stacked at the end — on a phone, under the hint. */}
         <div className="hg-studio-under-head" data-phone={phone}>
-          <LidarHint studio={studio} words={words} phone={phone} />
+          <LidarHint studio={studio} words={words} />
           {studio.lineUp.sheet.open && studio.lineUp.sheet.match === null ? (
             <p className="hg-studio-glass hg-studio-hint" role="status">
               {words.lineUpHint}
             </p>
           ) : null}
           <div className="hg-studio-under-end">
-            <LidarKeyCard studio={studio} words={words} phone={phone} />
+            <StudioLidarCard studio={studio} words={words} atFoot={false} footRef={null} />
             <StudioSunBearing words={words} />
           </div>
         </div>

@@ -51,10 +51,13 @@ export interface LineUpMoves {
   /** Line up, from the Picture menu: the straight-down picture, then the sheet. */
   lineUp(): void;
   compare(share: number): void;
-  /** An arrow: 10 cm the way it points on the screen, one Undo step each. */
-  nudge(way: GroundPoint): void;
+  /**
+   * An arrow, `screenEast` and `screenNorth` as it points on a view turned `turn` radians: 10 cm
+   * that way on the ground, one Undo step each.
+   */
+  nudge(screenEast: number, screenNorth: number, turn: number): void;
   /** An arrow key, `steps` 10 cm steps (Shift: ten); presses close together are one Undo step. */
-  key(way: GroundPoint, steps: number): void;
+  key(screenEast: number, screenNorth: number, turn: number, steps: number): void;
   /** The photo dragged to the line-up `to`: shown while `done` is false, saved once it is. */
   drag(to: GroundPoint, done: boolean): void;
   match(): void;

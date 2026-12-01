@@ -1,19 +1,14 @@
 import {
-  documentOn,
   type GroundPoint,
   type LidarView,
   lidarFootOf,
   lidarHintOf,
-  placesShownOf,
-  type RoofName,
   type RoofSunlight,
-  roofNameOf,
   type SiteLineUp,
-  type SiteReads,
   type StudioDocument,
   topTagSpotsOf,
 } from '@heliogrid/domain';
-import { type buildingsOf, roofMovedSinceOpening } from '@heliogrid/domain/studio-kernel';
+import type { buildingsOf } from '@heliogrid/domain/studio-kernel';
 import type { lidarPicksOf } from './lidar-picks';
 import type { LidarScreen } from './lidar-view';
 
@@ -32,48 +27,38 @@ export interface LidarScreenFacts {
   readonly editable: boolean;
   readonly document: StudioDocument | null;
   readonly buildings: ReturnType<typeof buildingsOf>;
-  readonly heights: readonly { readonly metres: number }[];
   readonly picks: ReturnType<typeof lidarPicksOf>;
-  readonly opening: StudioDocument | null;
-  readonly topView: boolean;
-  readonly straightDown: boolean;
   readonly siteLineUp: SiteLineUp;
-  readonly reads: SiteReads | null;
   readonly sunlight: Readonly<Record<string, RoofSunlight>> | null;
   readonly drag: GroundPoint | null;
   readonly holding: boolean;
   readonly onScan: boolean;
   readonly movedM: number | null;
   readonly mapDrag: SiteLineUp | null;
+  /** How many roofs the system placed this opening, while that is said. */
+  readonly placed: number | null;
+  /** The ground each roof stands on (G1); `undefined` before the data comes. */
+  readonly grounds: readonly number[] | undefined;
 }
 
 /** LiDAR's screen but its moves, from what it is built from alone: the same facts, the same screen. */
 export function lidarScreenOf(at: LidarScreenFacts): Omit<LidarScreen, 'moves'> {
-  const { view, editable, document, buildings, picks, opening } = at;
-  const { picked, offBuildings } = picks;
+  const { view, editable, document, buildings, picks } = at;
+  const { picked } = picks;
   const roofs = document?.roofs ?? [];
-  const heightOf = (index: number) => at.heights[index]?.metres ?? 0;
-  const nameOf = (index: number): RoofName =>
-    (document === null ? null : roofNameOf(document, index)) ?? { kind: 'roof', number: index + 1 };
   const lineUp = at.mapDrag ?? at.siteLineUp;
   const moment = {
     view,
     scanIn: at.scan === 'in',
     canEdit: editable,
-    picked: picked.length,
+    sheetOpen: picks.sheet !== null,
     draggedM: at.drag === null ? null : Math.hypot(at.drag.east, at.drag.north),
     holding: at.holding,
     onScan: at.onScan,
     movedM: at.movedM,
-    offSpot: offBuildings.length > 0,
-  };
-  const reads = at.reads?.roofs ?? {};
-  const scanHere = (index: number) => {
-    const read = reads[roofs[index]?.id ?? ''];
-    return read?.kind === 'roof' ? read.heightM : null;
+    placed: at.placed,
   };
   const sunOf = (index: number) => shareOf(at.sunlight?.[roofs[index]?.id ?? '']);
-  const cardIndex = !editable && view.move !== null ? (picked[0] ?? null) : null;
   return {
     view,
     scan: at.scan,
@@ -81,20 +66,8 @@ export function lidarScreenOf(at: LidarScreenFacts): Omit<LidarScreen, 'moves'> 
     lineUp,
     photo: at.photo,
     canEdit: editable,
-    buildings: buildings.map((b) => ({
-      roofs: b.roofs,
-      names: b.roofs.map(nameOf),
-      picked: b.members.every((i) => picked.includes(i)),
-    })),
     picked,
-    heightRoof: picks.heightRoof,
-    status: picks.status,
-    canMatch: picks.canMatch,
-    changed: picked.some((i) => {
-      const roof = roofs[i];
-      if (roof === undefined || opening === null || document === null) return false;
-      return roofMovedSinceOpening(roof, documentOn(opening, placesShownOf(document)));
-    }),
+    sheet: picks.sheet === null ? null : { ...picks.sheet, share: sunOf(picks.sheet.index) },
     hint: lidarHintOf(moment),
     foot: lidarFootOf(moment),
     // Each pin on its roof's own open top: a stair room standing on a roof carries its own.
@@ -105,17 +78,9 @@ export function lidarScreenOf(at: LidarScreenFacts): Omit<LidarScreen, 'moves'> 
         spot: spots[spot] ?? { east: 0, north: 0 },
         share: sunOf(index),
         picked: picked.includes(index),
+        warn: picks.warned.includes(index),
+        groundM: at.grounds?.[index] ?? 0,
       }));
     }),
-    card:
-      cardIndex === null
-        ? null
-        : {
-            index: cardIndex,
-            name: nameOf(cardIndex),
-            heightM: heightOf(cardIndex),
-            scanM: scanHere(cardIndex),
-            share: sunOf(cardIndex),
-          },
   };
 }

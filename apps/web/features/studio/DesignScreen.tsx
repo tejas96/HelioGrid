@@ -44,7 +44,7 @@ import './studio-view.css';
 import './studio-sun.css';
 import './studio-focus.css';
 import './studio-lidar.css';
-import './studio-lidar-move.css';
+import './studio-lidar-sheet.css';
 import './studio-line-up.css';
 
 /**

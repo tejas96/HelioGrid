@@ -13,12 +13,12 @@ import {
 } from '@heliogrid/domain';
 import {
   chartEyeOf,
-  gridFromWire,
+  roofGroundsOf,
   roofSceneOf,
   roofsWorked,
+  type SiteGrids,
   type SunBlockers,
   siteBlockersOf,
-  siteGridsOf,
   sunChartOf,
 } from '@heliogrid/domain/studio-kernel';
 import type { GroundSpan, HeightLayer } from './site-layer';
@@ -32,20 +32,11 @@ const spanOf = (grid: HeightGrid): GroundSpan => ({
 });
 
 /** Every area's two grids, read back from the wire; a grid that does not read is left out. */
-export function heightLayersOf(areas: SiteDataWire['areas']): readonly HeightLayer[] {
-  return areas.flatMap((area) => {
-    const sharp = gridFromWire(area.grid);
-    const around = gridFromWire(area.surround);
-    const layers: HeightLayer[] = [];
-    if (around !== null) {
-      const skip = sharp === null ? null : spanOf(sharp);
-      layers.push({ grid: around, span: spanOf(around), fadeEdge: true, skip });
-    }
-    if (sharp !== null) {
-      layers.push({ grid: sharp, span: spanOf(sharp), fadeEdge: around === null, skip: null });
-    }
-    return layers;
-  });
+export function heightLayersOf(grids: SiteGrids): readonly HeightLayer[] {
+  return grids.areas.flatMap(({ grid, surround }) => [
+    { grid: surround, span: spanOf(surround), fadeEdge: true, skip: spanOf(grid) },
+    { grid, span: spanOf(grid), fadeEdge: false, skip: null },
+  ]);
 }
 
 /**
@@ -70,24 +61,32 @@ export function sunChartFor(
   });
 }
 
-/** The drawn roofs at their Straight-down places as the shade model reads them; `null` with none. */
+/**
+ * The drawn roofs at their Straight-down places as the shade model reads them, each on its
+ * building's ground on the scan (G1); `null` with none.
+ */
 export function sunRoofsAt(
   document: StudioDocument | null,
   straightRoofs: readonly Roof[] | null,
   facts: RoofFacts,
   latitude: number,
   lineUp: SiteLineUp | null,
+  grids: SiteGrids | null = null,
 ): SunRoofs | null {
   if (document === null || straightRoofs === null) return null;
   const straight = { ...document, roofs: [...straightRoofs] };
-  const scene = roofSceneOf(straight, facts, roofsWorked(straight, facts, latitude));
+  const grounds = grids === null ? [] : roofGroundsOf(straightRoofs, grids, lineUp ?? undefined);
+  const scene = roofSceneOf(straight, facts, roofsWorked(straight, facts, latitude), grounds);
   const roofs = straightRoofs.map(({ id, corners }) => ({ id, corners }));
   return { roofs, scene, lineUp: lineUp ?? { east: 0, north: 0, lift: 0 } };
 }
 
 /** The site's shade model over the site data and the drawn roofs; `null` without either. */
-export function blockersAt(data: SiteDataWire | null, drawn: SunRoofs | null): SunBlockers | null {
-  if (data === null || drawn === null) return null;
-  const { areas } = siteGridsOf(data.areas, data.buildings);
-  return siteBlockersOf(areas, { ...drawn, far: data.farHorizon, skyShare: data.skyShare });
+export function blockersAt(
+  data: SiteDataWire | null,
+  grids: SiteGrids | null,
+  drawn: SunRoofs | null,
+): SunBlockers | null {
+  if (data === null || grids === null || drawn === null) return null;
+  return siteBlockersOf(grids.areas, { ...drawn, far: data.farHorizon, skyShare: data.skyShare });
 }

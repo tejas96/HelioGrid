@@ -77,11 +77,6 @@ export function useLidarScan(input: {
   readonly mesh: LidarMesh | null;
   readonly photo: readonly SkyPicturePiece[] | null;
   readonly fits: readonly BuildingScanFit[] | null;
-  /**
-   * The fits last answered, for the roofs as they were then: what says roofs sit off their spot
-   * reads them, so it holds steady while new ones are worked out. Match never does.
-   */
-  readonly lastFits: ReadonlyMap<string, BuildingScanFit> | null;
   /** After the scan's maths broke (its worker failed): ask again. */
   readonly retry: () => void;
 } {
@@ -160,7 +155,6 @@ export function useLidarScan(input: {
     scan: shown,
     photo,
     fits,
-    lastFits: useMemo(() => fitsByRoof(answered), [answered]),
     mesh,
     retry: () => setFailed(false),
   };
@@ -170,20 +164,4 @@ export function useLidarScan(input: {
 interface FitsAnswered {
   readonly ask: Parameters<SiteFitReader>[0];
   readonly fits: readonly BuildingScanFit[];
-}
-
-/**
- * The fits last answered, each under the id of its building's first roof on the ground as asked:
- * a building is matched to its own fit by its roof, never by its number, which an edit since may
- * have changed.
- */
-function fitsByRoof(answered: FitsAnswered | null): ReadonlyMap<string, BuildingScanFit> | null {
-  if (answered === null) return null;
-  const by = new Map<string, BuildingScanFit>();
-  answered.ask.drawn.forEach((building, i) => {
-    const id = building.ground[0]?.id;
-    const fit = answered.fits[i];
-    if (id !== undefined && fit !== undefined) by.set(id, fit);
-  });
-  return by;
 }

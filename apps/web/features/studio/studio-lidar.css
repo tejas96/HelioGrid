@@ -1,4 +1,4 @@
-/* LiDAR in the studio's 3D view (`T-M05-002g`, board v17): placement only, on the studio's own
+/* LiDAR in the studio's 3D view (`T-M05-002`, LiDAR made simple): placement only, on the studio's own
    parts and sizes. The dark stage is the scene's; every panel on it follows light and dark. */
 
 /* The head: × at the start, Heights | Photo in the middle, Move before the compass. The picture
@@ -57,9 +57,68 @@
   inset: min(0px, calc((var(--studio-tool) - var(--touch-min)) / 2));
 }
 
-/* The key on a wide screen: under the head, at its end. */
-.hg-lidar-key-card {
-  inline-size: calc(var(--sp-24) * 2.75);
+/* The LiDAR card (`T-M05-002`, R3, R9, R10): on a wide screen under the head at its end, on a phone
+   at the foot in the time bar's place, as the roof's sheet comes up. */
+.hg-lidar-card {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  border-radius: var(--r-xl);
+  pointer-events: auto;
+}
+
+.hg-lidar-card-holder[data-foot="false"] {
+  inline-size: calc(var(--sp-24) * 3);
+}
+
+.hg-lidar-card-holder[data-foot="true"] {
+  grid-row: 2 / -1;
+  grid-column: 1 / -1;
+  align-self: end;
+  justify-self: center;
+  z-index: 2;
+  inline-size: min(100%, calc(var(--sp-24) * 5));
+}
+
+.hg-lidar-card-holder[data-foot="true"] .hg-lidar-card {
+  animation: hg-sheet-up var(--dur-emphasised) var(--ease-enter) 1 both;
+}
+
+/* Scan height and its way back, under it at the end. */
+.hg-lidar-scan-height {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.hg-lidar-scan-height > .hg-button {
+  align-self: flex-end;
+}
+
+/* The folded card's button, first under ×; beside it, while colours show, the key chip. */
+.hg-lidar-card-button {
+  display: flex;
+  align-items: center;
+  gap: var(--studio-gap);
+}
+
+.hg-lidar-key-chip {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text-primary);
+  pointer-events: none;
+}
+
+.hg-lidar-key-chip > .hg-studio-key-bar {
+  inline-size: var(--sp-10);
 }
 
 /* The pins on the drawn roofs, their tips on the roofs. */
@@ -73,6 +132,9 @@
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
   padding: var(--sp-1) var(--sp-3);
   border-radius: var(--r-pill);
   font-size: var(--fs-caption);
@@ -89,6 +151,13 @@
   box-shadow:
     0 0 0 var(--sp-0-5) var(--scene-line),
     var(--e3);
+}
+
+/* A roof the system could not place: the warning mark and its tone, never colour alone. */
+.hg-lidar-pin[data-warn="true"] {
+  padding-inline-start: var(--sp-2);
+  color: var(--warning-text);
+  background: var(--warning-bg);
 }
 
 .hg-lidar-pin[data-hidden="true"] {
@@ -163,4 +232,40 @@
 
 .hg-lidar-wait .hg-button {
   align-self: flex-start;
+}
+
+/* LiDAR's time bar: one slim row; the four days stand above it as their own row, no panel. */
+.hg-sun-bar[data-slim="true"] {
+  position: relative;
+  padding: var(--sp-1) var(--sp-2);
+}
+
+.hg-sun-slim {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-inline-size: 0;
+}
+
+.hg-sun-slim > .hg-sun-track {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.hg-sun-slim > .hg-sun-day {
+  flex-shrink: 0;
+  min-block-size: var(--studio-piece);
+}
+
+.hg-sun-days {
+  position: absolute;
+  inset-block-end: calc(100% + var(--sp-2));
+  inset-inline: 0;
+  justify-content: center;
+}
+
+.hg-sun-days > .hg-sun-chip {
+  min-block-size: var(--studio-piece);
+  background: color-mix(in srgb, var(--scene-sun-glass) 72%, transparent);
+  box-shadow: var(--e3);
 }

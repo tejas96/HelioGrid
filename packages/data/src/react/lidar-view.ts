@@ -4,10 +4,8 @@ import type {
   LidarFoot,
   LidarHint,
   LidarLook,
-  LidarMoveTab,
   LidarStatus,
   LidarView,
-  RoofHeightSlide,
   RoofName,
   SightAt,
   SiteLineUp,
@@ -21,14 +19,6 @@ import type {
  */
 export type LidarScan = 'coming' | 'in' | 'unreached' | 'failed' | 'none';
 
-/** One chip of Move's Roofs tab: a building, named by its roofs on the ground. */
-export interface LidarBuildingShown {
-  readonly roofs: readonly number[];
-  /** Its roofs on the ground, by name: the chip says them. */
-  readonly names: readonly RoofName[];
-  readonly picked: boolean;
-}
-
 /** A pin on a drawn roof — the screen reads its top from the model — and its share of the sun. */
 export interface LidarPin {
   readonly index: number;
@@ -36,54 +26,48 @@ export interface LidarPin {
   readonly spot: GroundPoint;
   readonly share: number | null;
   readonly picked: boolean;
+  /** The system could not place it (unclear, no scan roof, far): the warning mark, "Off the scan". */
+  readonly warn: boolean;
+  /** The ground it stands on: its pin says its height above it, not above the datum. */
+  readonly groundM: number;
 }
 
 export interface LidarMoves {
-  /** The LiDAR button. */
-  toggle(): void;
+  /** The LiDAR button: on with its card open on a wide screen, folded at a phone's foot; or off. */
+  toggle(cardAtFoot: boolean): void;
   /** × in the head. */
   off(): void;
   look(look: LidarLook): void;
   sunlight(on: boolean): void;
   seeThrough(share: number): void;
-  /** The Move button. */
-  move(): void;
-  tab(tab: LidarMoveTab): void;
-  /** A chip: building `building` (its place in `buildings`) picked or let go. */
-  pick(building: number): void;
-  pickNone(): void;
-  /** A tap on drawn roof `index` in the 3D view. */
+  /** The LiDAR card opened or folded. */
+  card(open: boolean): void;
+  /** The screen's width: on a phone the card stands at the foot. */
+  cardPlace(atFoot: boolean): void;
+  /** A tap on drawn roof `index` in the 3D view: the studio's own roof sheet opens on it. */
   tapRoof(index: number): void;
   /** A tap on the 3D, its line of sight read at any height (`SightAt`): the roof it meets, if any. */
   tapAt(at: SightAt, beside: SightAt): void;
-  /** The picked roof under a press, which a drag then moves with the others; `null` for none. */
+  /** The lit roof under a press, which a drag then moves with its building; `null` for none. */
   pickedAt(at: SightAt, beside: SightAt): number | null;
   /** The first press on the view. */
   pressed(): void;
-  /** The foot's ×. */
-  shutFoot(): void;
   /** Where the place has no height data: the dimmed button's tap says why; × puts it away. */
   why(shown: boolean): void;
-  /** The foot's Fix: Move opens with the buildings off their spot picked. */
-  fix(): void;
-  /** Which roof of the one picked building the height slider sets, by its place in `choices`. */
-  heightRoof(choice: number): void;
-  /** The height slider at `metres`: shown while held, saved once `done`. */
-  setHeight(metres: number, done: boolean): void;
-  /** Match the scan: each picked building onto the scan's footprint, its flat roofs to its height. */
-  match(): void;
-  /** Back to as drawn: the picked roofs as the design opened. */
-  asDrawn(): void;
-  /** One 10 cm step of the picked roofs, `way` on the ground as the arrow points on the screen. */
-  nudge(way: GroundPoint): void;
-  /** A finger holds a picked roof (phone): the drag may start. */
+  /**
+   * An arrow key, `screenEast` and `screenNorth` as it points on a view turned `turn` radians: with
+   * a roof's sheet open for a person who may edit, one step of its building that way, and `true`;
+   * else nothing, and `false`, so the key is the map's.
+   */
+  arrow(screenEast: number, screenNorth: number, turn: number): boolean;
+  /** A finger holds the roof (phone): the drag may start. */
   holding(on: boolean): void;
-  /** The picked roofs dragged `by` metres from where the drag began; `done` once it ends. */
+  /** The sheet's building dragged `by` metres from where the drag began; `done` once it ends. */
   drag(by: GroundPoint, done: boolean): void;
-  /** The map dragged on the 3D to `to`, metres east and north; kept once `done`. */
-  dragMap(to: GroundPoint, done: boolean): void;
-  /** The map's height slider at `lift` metres: shown while held, kept once `done`. */
+  /** Scan height at `lift` metres: shown while held, kept once `done`. */
   liftMap(lift: number, done: boolean): void;
+  /** Back to automatic: the sheet's building's place and its roof's height go back to the system. */
+  backToAutomatic(): void;
   /** The foot's Undo. */
   undoMove(): void;
   /** The scan's maths broke: ask again. */
@@ -107,38 +91,33 @@ export interface LidarScreen {
   /** The straight-down photo the scan wears; `null` until it is in. */
   readonly photo: readonly SkyPicturePiece[] | null;
   readonly canEdit: boolean;
-  /** One per building, in the order of their first roof. */
-  readonly buildings: readonly LidarBuildingShown[];
-  /** The picked roofs, by index. */
+  /** The roofs lit: the open sheet's building for an editor, its one roof for a reader. */
   readonly picked: readonly number[];
-  /** One building picked: the roof the height slider sets, its building's roofs to choose from. */
-  readonly heightRoof: {
-    readonly index: number;
-    /** Its building's roofs on the ground, by index and name: one switch picks among them. */
-    readonly choices: readonly { readonly index: number; readonly name: RoofName }[];
-    /** A sloped roof is a slope, not one height: its height stays as drawn. */
-    readonly flat: boolean;
-    readonly heightM: number;
-    /** A sloped roof: the scan's low and high in it; `null` where the scan has no roof there. */
-    readonly range: { readonly lowM: number; readonly highM: number } | null;
-    /** The studio's height slider for it: its ends and its step. */
-    readonly slide: RoofHeightSlide;
-  } | null;
-  /** `null` with nothing picked, or before the scan's fits are in. */
-  readonly status: LidarStatus | null;
-  readonly canMatch: boolean;
-  /** A picked roof moved or changed height since the design opened: Back to as drawn shows. */
-  readonly changed: boolean;
+  /** The roof whose sheet is open, against the scan; `null` with none open. */
+  readonly sheet: LidarSheet | null;
   readonly hint: LidarHint | null;
   readonly foot: LidarFoot | null;
   readonly pins: readonly LidarPin[];
-  /** A reader's card of one roof: its height, the scan's under it, its sunlight. */
-  readonly card: {
-    readonly index: number;
-    readonly name: RoofName;
-    readonly heightM: number;
-    readonly scanM: number | null;
-    readonly share: number | null;
-  } | null;
   readonly moves: LidarMoves;
+}
+
+/** The roof whose sheet is open, against the scan: what LiDAR's sheet says beside its rows. */
+export interface LidarSheet {
+  readonly index: number;
+  readonly name: RoofName;
+  /** What Move moves: the roof alone, or its building when the building has more than one roof. */
+  readonly moves: 'roof' | 'building';
+  /** A sloped roof is a slope, not one height: its height stays as drawn. */
+  readonly flat: boolean;
+  readonly heightM: number;
+  /** A sloped roof: the scan's low and high in it; `null` where the scan has no roof there. */
+  readonly range: { readonly lowM: number; readonly highM: number } | null;
+  /** The scan's height where the roof stands; `null` where it reads no roof. */
+  readonly scanM: number | null;
+  /** Its share of the year's sun; `null` until its sunlight comes. */
+  readonly share: number | null;
+  /** `null` before the scan's fits are in, or on the scan. */
+  readonly status: LidarStatus | null;
+  /** Its place or its height is the person's: "Back to automatic" hands both to the system. */
+  readonly mine: boolean;
 }

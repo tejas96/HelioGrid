@@ -1,0 +1,61 @@
+'use client';
+import type { SteadyStudio, StudioScreen } from '@heliogrid/data/react';
+import type { StudioCanvasWords } from '@heliogrid/i18n';
+import type { FocusAfter } from '@heliogrid/ui';
+import type { Ref } from 'react';
+import { lidarShown } from './StudioLidar';
+import { StudioLidarSheet } from './StudioLidarSheet';
+import { StudioRoofSheet } from './StudioRoofSheet';
+
+/**
+ * A roof's sheet at the foot: the studio's own, or in LiDAR the same sheet drawn small — its height
+ * row and Move — beside the scan (`T-M05-002`, LiDAR made simple).
+ */
+export function StudioFootSheet({
+  footRef,
+  covered,
+  studio,
+  steady,
+  words,
+  map,
+  phone,
+  turnOf,
+}: {
+  footRef: Ref<HTMLDivElement> | null;
+  /** The material picker opened from it stands in its place. */
+  covered: boolean;
+  studio: StudioScreen;
+  steady: SteadyStudio;
+  words: StudioCanvasWords;
+  /** The map, where focus goes when the sheet closes. */
+  map: FocusAfter;
+  phone: boolean;
+  /** The view's turn from north up, in radians: an arrow's way on the ground. */
+  turnOf: () => number;
+}) {
+  if (studio.roofSheet === null) return null;
+  if (lidarShown(studio)) {
+    return (
+      <StudioLidarSheet
+        footRef={footRef}
+        studio={studio}
+        steady={steady}
+        words={words}
+        map={map}
+        turnOf={turnOf}
+      />
+    );
+  }
+  return (
+    <StudioRoofSheet
+      footRef={footRef}
+      covered={covered}
+      sheet={studio.roofSheet}
+      studio={studio}
+      steady={steady}
+      words={words}
+      map={map}
+      phone={phone}
+    />
+  );
+}

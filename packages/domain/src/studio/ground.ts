@@ -51,3 +51,11 @@ export function meanOf(points: readonly GroundPoint[]): GroundPoint {
     north: points.reduce((sum, c) => sum + c.north, 0) / points.length,
   };
 }
+
+/** An arrow's way on the ground, turned by the view: `turn` radians from north up. */
+export function groundWayOf(screenEast: number, screenNorth: number, turn: number): GroundPoint {
+  return {
+    east: screenEast * Math.cos(turn) - screenNorth * Math.sin(turn),
+    north: screenEast * Math.sin(turn) + screenNorth * Math.cos(turn),
+  };
+}

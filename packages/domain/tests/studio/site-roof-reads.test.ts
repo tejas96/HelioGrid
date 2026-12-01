@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { gridToWire } from '../../src/studio/site-grid';
-import { roofDataReadsOf, siteGridsOf } from '../../src/studio/site-roof-reads';
+import { roofDataReadsOf, roofGroundsOf, siteGridsOf } from '../../src/studio/site-roof-reads';
 import { boxOf, gridOf, inBox } from './site-support';
 
 /**
@@ -47,5 +47,22 @@ describe('each roof read on the site data', () => {
   it('grids whose bytes do not fill their cells are left out', () => {
     const broken = { ...gridToWire(grid), cols: 3 };
     expect(siteGridsOf([{ grid: broken, surround: broken }], []).areas).toEqual([]);
+  });
+});
+
+describe('the ground each roof stands on (G1)', () => {
+  it('a roof on its building stands on that building’s ground; a roof on a roof on its root’s', () => {
+    const deck = { id: 'a', corners: HOUSE };
+    const stair = { id: 's', corners: boxOf(-1, -1, 1, 1), on: 'a' };
+    expect(roofGroundsOf([deck, stair], site)).toEqual([2, 2]);
+  });
+
+  it('the map moved by the line-up: the ground is read where the map lies now, never lifted', () => {
+    const moved = { id: 'a', corners: boxOf(4, -5, 16, 5) };
+    expect(roofGroundsOf([moved], site, { east: 10, north: 0, lift: 0.4 })).toEqual([2]);
+  });
+
+  it('a roof off the map stands on the datum', () => {
+    expect(roofGroundsOf([{ id: 'far', corners: boxOf(100, 100, 108, 108) }], site)).toEqual([0]);
   });
 });

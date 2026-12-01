@@ -37,3 +37,41 @@ describe('beyond reach, on the Sangli test case', () => {
     expect(fitOf(roof)?.beyondReach).toBe(false);
   });
 });
+
+describe('how much of a building lies on the scan at its fit (B2: a sure fit needs 90 %)', () => {
+  const block = (west: number, south: number, east: number, north: number) => [
+    { east: west, north: south },
+    { east, north: south },
+    { east, north },
+    { east: west, north },
+  ];
+  const outline = block(3, 2, 13, 10);
+  const ground = { areas: [{ grid, surround: grid }], buildings: [] };
+  const coverOf = (corners: ReturnType<typeof block>) => {
+    const roof = { id: 'a', corners };
+    const [fit] = scanFitsOf({
+      buildings: [{ ground: [roof], members: [roof] }],
+      outlines: [outline],
+      grids: ground,
+      lineUp: { east: 0, north: 0, lift: 0 },
+    });
+    return fit;
+  };
+  it.each([
+    ['traced 3 m and 2 m off a block of its own size: all of it at the fit', block(0, 0, 10, 8), 1],
+    ['twice as long as the block: half of it at best', block(-7, 2, 13, 10), 0.5],
+  ])('%s', (_why, corners, share) => {
+    expect(coverOf(corners)?.cover).toBeCloseTo(share, 1);
+  });
+
+  it('no scan building at all: no cover', () => {
+    const roof = { id: 'a', corners: block(0, 0, 10, 8) };
+    const [fit] = scanFitsOf({
+      buildings: [{ ground: [roof], members: [roof] }],
+      outlines: [],
+      grids: ground,
+      lineUp: { east: 0, north: 0, lift: 0 },
+    });
+    expect(fit?.cover).toBe(0);
+  });
+});

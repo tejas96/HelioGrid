@@ -55,7 +55,7 @@ export {
 } from './edit-turn';
 export { type FocusFacts, type FocusParts, focusOf, SAVED_MARK_MS } from './focus';
 export { FOCUS_JOBS, type FocusJob, focusJobOf, studioJobOf } from './focus-job';
-export { coordinateOf, type GroundBox, type GroundPoint, groundOf, meanOf } from './ground';
+export * from './ground';
 export * from './history';
 export * from './label-layout';
 export * from './lidar-say';
@@ -278,6 +278,7 @@ export {
   sunChartStartOf,
 } from './sun-chart-axis';
 export { topTagSpot, topTagSpotsOf } from './top-tag-spot';
+export * from './true-place';
 export {
   type HistorySeen,
   historySeenAfter,

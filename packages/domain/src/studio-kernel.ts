@@ -22,11 +22,8 @@ export {
   type DrawnBuilding,
   draggedOntoScan,
   roofIsFlat,
-  roofMovedSinceOpening,
-  roofsAsDrawn,
   roofsMoved,
   SCAN_PULL_M,
-  scanMatched,
 } from './studio/roof-buildings';
 export { roofBuilt, roofFormOf, roofSlopeDeg } from './studio/roof-built';
 export {
@@ -198,11 +195,12 @@ export {
 export { FIT_CLEAR_RMSE_M, mapHeightInside, type RoofFit, roofFitOf } from './studio/site-roof-fit';
 export {
   roofDataReadsOf,
+  roofGroundsOf,
   roofsSunlightOf,
   type SiteGrids,
   siteGridsOf,
 } from './studio/site-roof-reads';
-export { SCAN_REACH_M, scanFitsOf } from './studio/site-scan-fit';
+export { SCAN_REACH_M, scanFitsOf, sureShiftOf } from './studio/site-scan-fit';
 export {
   SCAN_TRIANGLES_MAX,
   type ScanLayer,

@@ -29,9 +29,8 @@ import {
   siteHeightOf,
   siteSayOf,
   sunlightKeyOf,
-  sunlightOnScreen,
 } from '@heliogrid/domain';
-import type { SunBlockers } from '@heliogrid/domain/studio-kernel';
+import { type SunBlockers, siteGridsOf } from '@heliogrid/domain/studio-kernel';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { SiteReaderContext } from './site-readers';
 import { blockersAt, heightLayersOf, sunChartFor, sunRoofsAt } from './site-surface';
@@ -143,8 +142,11 @@ export function useSiteHeights(input: {
   );
   // Every area's grids, read back once: the sun's shadows and LiDAR's scan read them, and the
   // Heights key reads the sharp ones.
-  const areas = data?.areas ?? null;
-  const layers = useMemo(() => (areas === null ? [] : heightLayersOf(areas)), [areas]);
+  const grids = useMemo(
+    () => (data === null ? null : siteGridsOf(data.areas, data.buildings)),
+    [data],
+  );
+  const layers = useMemo(() => (grids === null ? [] : heightLayersOf(grids)), [grids]);
   const key = useMemo(() => {
     const sharp = layers.filter((layer) => layer.skip === null);
     return heightKeyOf(sharp.flatMap((layer) => Array.from(layer.grid.heights)));
@@ -156,18 +158,20 @@ export function useSiteHeights(input: {
   const sunRoofsOf = useMemo(() => {
     let made: SunRoofs | null | undefined;
     return (): SunRoofs | null => {
-      if (made === undefined) made = sunRoofsAt(document, straightRoofs, facts, latitude, lineUp);
+      if (made === undefined) {
+        made = sunRoofsAt(document, straightRoofs, facts, latitude, lineUp, grids);
+      }
       return made;
     };
-  }, [document, straightRoofs, facts, latitude, lineUp]);
+  }, [document, straightRoofs, facts, latitude, lineUp, grids]);
   // The site's shade model for the chart, built once for the data and the roofs it was asked of.
   const blockersOf = useMemo(() => {
     let made: SunBlockers | null | undefined;
     return (): SunBlockers | null => {
-      if (made === undefined) made = blockersAt(data, sunRoofsOf());
+      if (made === undefined) made = blockersAt(data, grids, sunRoofsOf());
       return made;
     };
-  }, [sunRoofsOf, data]);
+  }, [sunRoofsOf, data, grids]);
   // Each roof's chart is worked out once for the model it was asked of.
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new map each time the model changes
   const charts = useMemo(() => new Map<number, SunChart | null>(), [blockersOf]);
@@ -193,12 +197,6 @@ export function useSiteHeights(input: {
     pin,
     reader: readers.sunlight,
   });
-  // Worked out at the Straight-down places, laid back where each roof stands on the picture shown.
-  const sunlightShown = useMemo(
-    () =>
-      sunlight === null || document === null ? sunlight : sunlightOnScreen(document, sunlight),
-    [sunlight, document],
-  );
   const sunlightKey = useMemo(() => sunlightKeyOf(sunlight), [sunlight]);
   const sunlightByPvgis = data?.skyShare !== undefined;
   // One object while what it shows and acts on stays: a slider elsewhere leaves the parts that
@@ -243,10 +241,12 @@ export function useSiteHeights(input: {
       previewLineUp: setPreview,
       /** Every area's grids: the height map's shadows are cast from the sharp ones. */
       layers,
+      /** The site data's grids, read once; `null` until the data comes. */
+      grids,
       /** The Heights key's two ends, in metres above the ground; `null` with no heights. */
       key,
-      /** Each roof's sunlight on the picture shown while LiDAR shows it; `null` until it comes. */
-      sunlight: sunlightShown,
+      /** Each roof's sunlight at its straight-down place, where LiDAR draws it; `null` until it comes. */
+      sunlight,
       sunlightKey,
       sunlightByPvgis,
       /** The sun chart seen from roof `roof` as drawn, at its Straight-down place (board G10). */
@@ -277,8 +277,9 @@ export function useSiteHeights(input: {
     automaticRead,
     preview,
     layers,
+    grids,
     key,
-    sunlightShown,
+    sunlight,
     sunlightKey,
     sunlightByPvgis,
     chartOf,

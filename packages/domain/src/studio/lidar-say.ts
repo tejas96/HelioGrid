@@ -3,35 +3,35 @@ import type { GroundPoint } from './ground';
 import type { LidarView } from './site-view';
 
 /**
- * What LiDAR says (`T-M05-002g`, board v17): one instruction under the head, one message with one
- * action at the foot, and where the picked roofs stand against the scan — each for the moment the
- * person is in, one at a time.
+ * What LiDAR says (`T-M05-002`, LiDAR made simple): one instruction under the head, one note at
+ * the foot, and where a roof stands against the scan — each for the moment the person is in, one
+ * at a time.
  */
 
 /** The one instruction under the head. */
 export type LidarHint =
   | { readonly kind: 'open' }
   | { readonly kind: 'reader' }
-  | { readonly kind: 'map' }
-  | { readonly kind: 'pick' }
-  | { readonly kind: 'drag' }
   | { readonly kind: 'now_drag' }
   | { readonly kind: 'moving'; readonly metres: number }
   /** A drag the magnet holds on the scan: let go, and the building sits where the scan sees it. */
   | { readonly kind: 'on_scan' };
 
-/** The one message with one action at the foot: Moved · Undo, or Some roofs sit off · Fix. */
+/**
+ * The one note at the foot: Moved · Undo after a move; or, once per opening, how many roofs the
+ * system placed where the scan sees them — a system value, so no Undo.
+ */
 export type LidarFoot =
   | { readonly kind: 'moved'; readonly metres: number }
-  | { readonly kind: 'off_spot' };
+  | { readonly kind: 'placed'; readonly count: number };
 
 /**
- * Where the picked roofs stand against the scan: on it, or off it — the one building's shift to
- * where the scan sees it, and the scan's height for its roof where that differs — or the scan sees
- * a picked building farther off than Match reaches, `reachM`, so it is moved by hand.
+ * Where a roof stands against the scan, said only when it needs saying (on the scan, nothing is
+ * said, never "matches"): off it — its building's shift to where the scan sees it, and the scan's
+ * height for it where that differs — or the scan sees the building farther off than the system
+ * reaches, `reachM`, so it is dragged by hand.
  */
 export type LidarStatus =
-  | { readonly kind: 'matches' }
   /** The scan's read of a picked roof fits it poorly: never called a match, and nothing is moved on it. */
   | { readonly kind: 'unclear' }
   /** The scan reads no roof where a picked roof stands. */
@@ -48,57 +48,55 @@ export interface LidarMoment {
   /** The scan is in. */
   readonly scanIn: boolean;
   readonly canEdit: boolean;
-  readonly picked: number;
-  /** How far a drag in hand has moved the picked roofs; `null` with none. */
+  /** A roof's sheet is open: its roof may be dragged. */
+  readonly sheetOpen: boolean;
+  /** How far a drag in hand has moved the roof's building; `null` with none. */
   readonly draggedM: number | null;
-  /** A finger holds a picked roof: the drag may start. */
+  /** A finger holds the roof: the drag may start. */
   readonly holding: boolean;
   /** The drag in hand is held on the scan by the magnet. */
   readonly onScan: boolean;
-  /** How far the last move took the picked roofs, while its Undo still stands; `null` with none. */
+  /** How far the last move took the building, while its Undo still stands; `null` with none. */
   readonly movedM: number | null;
-  /** Roofs drawn on the leaning sky picture sit off where the scan sees their buildings. */
-  readonly offSpot: boolean;
+  /** How many roofs the system placed on the scan this opening, while that is said; `null` with none. */
+  readonly placed: number | null;
 }
 
 /** A move is said to the 10 cm, as its arrows step. */
 const DM = 10;
 const toDm = (metres: number) => Math.round(metres * DM) / DM;
 
-/** The instruction while Move's Roofs tab is open, for an editor. */
-function moveHintOf(moment: LidarMoment): LidarHint {
-  if (moment.draggedM !== null) {
-    return moment.onScan ? { kind: 'on_scan' } : { kind: 'moving', metres: toDm(moment.draggedM) };
-  }
-  if (moment.holding) return { kind: 'now_drag' };
-  return moment.picked === 0 ? { kind: 'pick' } : { kind: 'drag' };
-}
-
 /** The instruction under the head; `null` when the moment needs none. */
 export function lidarHintOf(moment: LidarMoment): LidarHint | null {
   const { view } = moment;
   if (!view.on || !moment.scanIn) return null;
-  if (!moment.canEdit) return view.move === null ? { kind: 'reader' } : null;
-  if (view.move?.tab === 'map') return { kind: 'map' };
-  if (view.move !== null) return moveHintOf(moment);
-  // One message at a time: the foot's Fix says it when roofs sit off.
-  return view.tipGone || moment.offSpot ? null : { kind: 'open' };
+  if (!moment.canEdit) return moment.sheetOpen ? null : { kind: 'reader' };
+  if (moment.sheetOpen) {
+    if (moment.draggedM !== null) {
+      return moment.onScan
+        ? { kind: 'on_scan' }
+        : { kind: 'moving', metres: toDm(moment.draggedM) };
+    }
+    return moment.holding ? { kind: 'now_drag' } : null;
+  }
+  return view.tipGone ? null : { kind: 'open' };
 }
 
 /** The message at the foot; `null` when there is none. */
 export function lidarFootOf(moment: LidarMoment): LidarFoot | null {
   const { view } = moment;
   if (!view.on || !moment.scanIn || !moment.canEdit) return null;
-  if (view.move?.tab === 'roofs' && moment.movedM !== null && moment.draggedM === null) {
-    return { kind: 'moved', metres: toDm(moment.movedM) };
+  if (moment.sheetOpen) {
+    return moment.movedM !== null && moment.draggedM === null
+      ? { kind: 'moved', metres: toDm(moment.movedM) }
+      : null;
   }
-  if (view.move === null && !view.footShut && moment.offSpot) return { kind: 'off_spot' };
-  return null;
+  return moment.placed === null ? null : { kind: 'placed', count: moment.placed };
 }
 
 /**
- * Where the picked roofs stand; `null` with nothing picked or before the scan's fits are in.
- * `shift` is the one picked building's, `scanHeightM` the scan's for the roof the slider sets.
+ * Where the roof stands; `null` with none picked, before the scan's fits are in, or on the scan.
+ * `shift` is its building's, `scanHeightM` the scan's for the roof.
  */
 export function lidarStatusOf(input: {
   readonly picked: number;
@@ -122,7 +120,7 @@ export function lidarStatusOf(input: {
   // the way to it; then a roof the scan reads nothing under.
   if (input.unclear) return { kind: 'unclear' };
   if (!input.away && input.noScanRoof) return { kind: 'no_scan_roof' };
-  if (!input.away && !input.heightOff) return { kind: 'matches' };
+  if (!input.away && !input.heightOff) return null;
   return {
     kind: 'off',
     shift: input.shift,
