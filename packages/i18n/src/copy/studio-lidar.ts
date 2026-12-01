@@ -9,7 +9,6 @@ import {
 import type { Translator } from '../runtime';
 import { roofNameWord } from './studio-roof-kinds';
 import { compassWord } from './studio-sheet';
-import { SITE_FIT_UNCLEAR } from './studio-site';
 
 type T = Translator['t'];
 
@@ -24,12 +23,12 @@ const LIDAR = {
   look: /*i18n*/ { id: 'Look' },
   heights: /*i18n*/ { id: 'Heights' },
   photo: /*i18n*/ { id: 'Photo' },
-  matches: /*i18n*/ { id: 'Matches the scan' },
   offScan: /*i18n*/ { id: 'Off the scan' },
-  beyondReach: /*i18n*/ { id: 'Scan: more than {distance} away. Drag the roof onto it.' },
-  scanAway: /*i18n*/ { id: 'Scan: {distance} {way}' },
-  scanAwayHigh: /*i18n*/ { id: 'Scan: {distance} {way}, {height} high' },
-  scanHigh: /*i18n*/ { id: 'Scan: {height} high' },
+  offAway: /*i18n*/ { id: 'Off the scan: {distance} {way}' },
+  offAwayHigh: /*i18n*/ { id: 'Off the scan: {distance} {way}, {height} high' },
+  offHigh: /*i18n*/ { id: 'Off the scan: {height} high' },
+  far: /*i18n*/ { id: 'Drag the roof onto its building' },
+  unclear: /*i18n*/ { id: 'The scan is unclear here' },
   heightFromGround: /*i18n*/ { id: 'Height from the ground' },
   nudge: /*i18n*/ { id: 'Nudge 10 cm' },
   moveRoof: /*i18n*/ { id: 'Move the roof 10 cm' },
@@ -44,7 +43,7 @@ const LIDAR = {
   buildingRight: /*i18n*/ { id: 'Move the building right' },
   lower: /*i18n*/ { id: 'Lower the roof' },
   raise: /*i18n*/ { id: 'Raise the roof' },
-  sloped: /*i18n*/ { id: 'Sloped roof: its height stays as drawn.' },
+  sloped: /*i18n*/ { id: 'Sloped roof: its height stays as drawn' },
   scanRange: /*i18n*/ { id: 'Scan {low} to {high}' },
   noScanRoof: /*i18n*/ { id: 'No scan roof here' },
   sunlightLine: /*i18n*/ { id: 'The sun each roof keeps in a year' },
@@ -96,34 +95,33 @@ export function studioLidarWords(t: T) {
     lidarHeights: t(LIDAR.heights),
     lidarPhoto: t(LIDAR.photo),
     /**
-     * Where the picked roofs stand against the scan, in one line; `distance` and `height` already
-     * formatted in the reader's units.
+     * Where a roof stands against the scan, in one line; `distance` and `height` already formatted
+     * in the reader's units.
      */
     lidarStatus: (
       status: LidarStatus,
       distance: (metres: number) => string,
       height: (metres: number) => string,
     ): TranslatedText => {
-      if (status.kind === 'matches') return t(LIDAR.matches);
-      if (status.kind === 'unclear') return t(SITE_FIT_UNCLEAR);
+      if (status.kind === 'unclear') return t(LIDAR.unclear);
       if (status.kind === 'no_scan_roof') return t(LIDAR.noScanRoof);
-      if (status.kind === 'beyond_reach') {
-        return t(LIDAR.beyondReach, { distance: distance(status.reachM) });
-      }
+      if (status.kind === 'beyond_reach') return t(LIDAR.far);
       const { shift, scanHeightM } = status;
       if (shift === null) {
         return scanHeightM === null
           ? t(LIDAR.offScan)
-          : t(LIDAR.scanHigh, { height: height(scanHeightM) });
+          : t(LIDAR.offHigh, { height: height(scanHeightM) });
       }
       const away = {
         distance: distance(Math.hypot(shift.east, shift.north)),
         way: compassWord(t, compassWayOf(shift)),
       };
       return scanHeightM === null
-        ? t(LIDAR.scanAway, away)
-        : t(LIDAR.scanAwayHigh, { ...away, height: height(scanHeightM) });
+        ? t(LIDAR.offAway, away)
+        : t(LIDAR.offAwayHigh, { ...away, height: height(scanHeightM) });
     },
+    /** The warning mark's spoken name: the system could not place the roof. */
+    lidarOffScan: t(LIDAR.offScan),
     lidarRoofName: (name: RoofName) => roofNameWord(t, name),
     lidarHeight: t(LIDAR.heightFromGround),
     lidarLower: t(LIDAR.lower),

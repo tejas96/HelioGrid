@@ -60,7 +60,7 @@ describe('a height the system set from its read is never off (C11)', () => {
 describe('what the read says, never “matches” where it cannot (B1, FB)', () => {
   const system = { metres: 9.3, setBy: 'system', tier: 'derived' } as const;
   it.each([
-    ['a clear read at its height', fitOf('a', 9.3), 'matches'],
+    ['a clear read at its height: nothing to say', fitOf('a', 9.3), undefined],
     ['an unclear read', fitOf('a', 16.08, null, false), 'unclear'],
     [
       'no read where it stands',
@@ -98,7 +98,7 @@ it('a small part with no read, or an unclear one, never speaks for its building 
     ...fitOf('a', 9.3),
     reads: { a: { kind: 'roof', heightM: 9.3, slopeDeg: 0, facingDeg: null, clear: true } },
   } as unknown as BuildingScanFit;
-  expect(picks(design, [fit]).status?.kind).toBe('matches');
+  expect(picks(design, [fit]).status).toBeNull();
   const unclearTank = {
     ...fit,
     reads: {
@@ -106,7 +106,7 @@ it('a small part with no read, or an unclear one, never speaks for its building 
       t: { kind: 'roof', heightM: 11, slopeDeg: 30, facingDeg: 0, clear: false },
     },
   } as unknown as BuildingScanFit;
-  expect(picks(design, [unclearTank]).status?.kind).toBe('matches');
+  expect(picks(design, [unclearTank]).status).toBeNull();
 });
 
 describe('the sheet’s roof and what Move takes', () => {
@@ -132,5 +132,38 @@ describe('the sheet’s roof and what Move takes', () => {
       ...{ fits: [], facts: FACTS, heightOf: () => 3 },
     });
     expect(result).toMatchObject({ picked: [], sheet: null });
+  });
+});
+
+describe('the warning mark and Back to automatic (B4, M4, M9)', () => {
+  const clearFit = (id: string, shift: BuildingScanFit['shift'] = null) => fitOf(id, 9, shift);
+  it.each([
+    ['a clear read: no mark', clearFit('a'), false],
+    ['an unclear read: the mark', fitOf('a', 9, null, false), true],
+    [
+      'no scan roof under it: the mark',
+      { shift: null, beyondReach: false, cover: 0, reads: {}, ranges: {} },
+      true,
+    ],
+    [
+      'its building past the reach: the mark',
+      { shift: null, beyondReach: true, cover: 0.3, reads: {}, ranges: {} },
+      true,
+    ],
+  ] as const)('%s', (_why, fit, warn) => {
+    const design = designOf(roofOf('a', 0));
+    expect(picks(design, [fit as BuildingScanFit]).warned.includes(0)).toBe(warn);
+  });
+
+  it.each([
+    ['the system’s place and height: nothing to hand back', designOf(roofOf('a', 0)), false],
+    ['a height the person set', designOf(roofOf('a', 0, { metres: 9, setBy: 'person' })), true],
+    [
+      'a place the person set',
+      { ...designOf(roofOf('a', 0)), truePlaceBy: { a: 'person' as const } },
+      true,
+    ],
+  ] as const)('%s: Back to automatic %s', (_why, design, mine) => {
+    expect(picks(design as StudioDocument, [clearFit('a')]).sheet?.mine).toBe(mine);
   });
 });

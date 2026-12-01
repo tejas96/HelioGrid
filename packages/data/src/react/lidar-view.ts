@@ -26,6 +26,8 @@ export interface LidarPin {
   readonly spot: GroundPoint;
   readonly share: number | null;
   readonly picked: boolean;
+  /** The system could not place it (unclear, no scan roof, far): the warning mark, "Off the scan". */
+  readonly warn: boolean;
 }
 
 export interface LidarMoves {
@@ -56,6 +58,8 @@ export interface LidarMoves {
   drag(by: GroundPoint, done: boolean): void;
   /** Scan height at `lift` metres: shown while held, kept once `done`. */
   liftMap(lift: number, done: boolean): void;
+  /** Back to automatic: the sheet's building's place and its roof's height go back to the system. */
+  backToAutomatic(): void;
   /** The foot's Undo. */
   undoMove(): void;
   /** The scan's maths broke: ask again. */
@@ -104,6 +108,8 @@ export interface LidarSheet {
   readonly scanM: number | null;
   /** Its share of the year's sun; `null` until its sunlight comes. */
   readonly share: number | null;
-  /** `null` before the scan's fits are in. */
+  /** `null` before the scan's fits are in, or on the scan. */
   readonly status: LidarStatus | null;
+  /** Its place or its height is the person's: "Back to automatic" hands both to the system. */
+  readonly mine: boolean;
 }

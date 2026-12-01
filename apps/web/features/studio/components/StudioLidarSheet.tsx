@@ -1,7 +1,7 @@
 'use client';
-import type { SteadyStudio, StudioScreen } from '@heliogrid/data/react';
+import type { LidarSheet, SteadyStudio, StudioScreen } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { type FocusAfter, landFocusOn, useFormat } from '@heliogrid/ui';
+import { Button, type FocusAfter, landFocusOn, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { type Ref, useId, useMemo } from 'react';
 import { NudgeCross } from './NudgeCross';
 import { LidarFootMessage } from './StudioLidarFootMessage';
@@ -10,6 +10,103 @@ import { HeightRow } from './StudioSheetHeight';
 
 const PER_CENT = 100;
 const TENTHS = 10;
+
+type Lidar = SteadyStudio['lidar'];
+
+/** A reader's facts of one roof: its height, the scan's under it, its sunlight while it shows. */
+function ReaderFacts({ lidar, shown, words, units }: RowFacts) {
+  const format = useFormat();
+  const heightOf = (metres: number) => format.roofHeight(metres, units);
+  return (
+    <dl className="hg-lidar-facts">
+      <dt>{words.lidarCardHeight}</dt>
+      <dd>{heightOf(shown.heightM)}</dd>
+      <dt>{words.lidarCardScan}</dt>
+      <dd>{shown.scanM === null ? words.lidarCardNoRoof : heightOf(shown.scanM)}</dd>
+      {lidar.view.sunlight && shown.share !== null ? (
+        <>
+          <dt>{words.lidarCardSun}</dt>
+          <dd>{words.sitePercent(format.number(Math.round(shown.share * PER_CENT)))}</dd>
+        </>
+      ) : null}
+    </dl>
+  );
+}
+
+interface RowFacts {
+  readonly lidar: Lidar;
+  readonly shown: LidarSheet;
+  readonly words: StudioCanvasWords;
+  readonly units: StudioScreen['units'];
+}
+
+/**
+ * Row 1: the roof sheet's own height row, its way back "Back to automatic" (M9) — place and height
+ * go back to the system at once; a sloped roof says its height stays as drawn, and the scan's low
+ * and high.
+ */
+function HeightPart({
+  studio,
+  steady,
+  ...row
+}: RowFacts & { readonly studio: StudioScreen; readonly steady: SteadyStudio }) {
+  const format = useFormat();
+  const { lidar, shown, words, units } = row;
+  const facts = useMemo(() => ({ studio: steady, units, words }), [steady, units, words]);
+  const { sheetRows: rows, roofSheet } = studio;
+  const back = {
+    shown: shown.mine,
+    label: words.siteMapBack,
+    onPress: lidar.moves.backToAutomatic,
+  };
+  if (rows !== null && roofSheet !== null && shown.flat) {
+    return (
+      <HeightRow
+        facts={facts}
+        rows={rows}
+        sheet={roofSheet}
+        entry={studio.heightEntry}
+        reset={back}
+      />
+    );
+  }
+  const heightOf = (metres: number) => format.roofHeight(metres, units);
+  return (
+    <>
+      <p className="hg-lidar-stack">
+        <span>{words.lidarSloped}</span>
+        <span>
+          {shown.range === null
+            ? words.lidarNoScanRoof
+            : words.lidarScanRange(heightOf(shown.range.lowM), heightOf(shown.range.highM))}
+        </span>
+      </p>
+      {back.shown ? (
+        <span className="hg-sheet-reset">
+          <Button variant="ghost" size="md" onClick={back.onPress}>
+            {back.label}
+          </Button>
+        </span>
+      ) : null}
+    </>
+  );
+}
+
+/** One status line when needed; a roof the system could not place carries the warning mark. */
+function StatusLine({ shown, words, units }: Omit<RowFacts, 'lidar'>) {
+  const format = useFormat();
+  if (shown.status === null) return null;
+  const heightOf = (metres: number) => format.roofHeight(metres, units);
+  // A distance is said to the 10 cm, as the arrows step.
+  const distance = (metres: number) => heightOf(Math.round(metres * TENTHS) / TENTHS);
+  const warn = shown.status.kind !== 'off';
+  return (
+    <p className="hg-lidar-status" data-warn={warn} role="status">
+      {warn ? <ShellGlyph name="alert-triangle" size="sm" tone="current" /> : null}
+      {words.lidarStatus(shown.status, distance, heightOf)}
+    </p>
+  );
+}
 
 /**
  * A roof's sheet in LiDAR (`T-M05-002`, LiDAR made simple): the studio's own roof sheet, opened by
@@ -33,21 +130,15 @@ export function StudioLidarSheet({
   /** The view's turn from north up, in radians: an arrow's way on the ground. */
   turnOf: () => number;
 }) {
-  const format = useFormat();
   const title = useId();
-  const { units, sheetRows: rows, roofSheet } = studio;
-  const facts = useMemo(() => ({ studio: steady, units, words }), [steady, units, words]);
   const { lidar } = steady;
   const shown = lidar.sheet;
-  if (shown === null || rows === null || roofSheet === null) return null;
-  const heightOf = (metres: number) => format.roofHeight(metres, units);
-  const distance = (metres: number) =>
-    format.roofHeight(Math.round(metres * TENTHS) / TENTHS, units);
+  if (shown === null) return null;
+  const row = { lidar, shown, words, units: studio.units };
   const close = () => {
     studio.moves.closeRoof();
     landFocusOn(map);
   };
-  const status = shown.status === null ? null : words.lidarStatus(shown.status, distance, heightOf);
   return (
     <div ref={footRef} className="hg-lidar-sheet">
       <LidarFootMessage studio={steady} words={words} />
@@ -64,41 +155,10 @@ export function StudioLidarSheet({
           />
         </div>
         <div className="hg-lidar-move-body hg-lidar-part">
-          {status === null ? null : (
-            <p className="hg-lidar-status" role="status">
-              {status}
-            </p>
-          )}
-          {!lidar.canEdit ? (
-            <dl className="hg-lidar-facts">
-              <dt>{words.lidarCardHeight}</dt>
-              <dd>{heightOf(shown.heightM)}</dd>
-              <dt>{words.lidarCardScan}</dt>
-              <dd>{shown.scanM === null ? words.lidarCardNoRoof : heightOf(shown.scanM)}</dd>
-              {lidar.view.sunlight && shown.share !== null ? (
-                <>
-                  <dt>{words.lidarCardSun}</dt>
-                  <dd>{words.sitePercent(format.number(Math.round(shown.share * PER_CENT)))}</dd>
-                </>
-              ) : null}
-            </dl>
-          ) : (
+          <StatusLine shown={shown} words={words} units={studio.units} />
+          {lidar.canEdit ? (
             <>
-              {shown.flat ? (
-                <HeightRow facts={facts} rows={rows} sheet={roofSheet} entry={studio.heightEntry} />
-              ) : (
-                <p className="hg-lidar-stack">
-                  <span>{words.lidarSloped}</span>
-                  <span>
-                    {shown.range === null
-                      ? words.lidarNoScanRoof
-                      : words.lidarScanRange(
-                          heightOf(shown.range.lowM),
-                          heightOf(shown.range.highM),
-                        )}
-                  </span>
-                </p>
-              )}
+              <HeightPart {...row} studio={studio} steady={steady} />
               <NudgeCross
                 name={words.lidarMoveName(shown.moves)}
                 labels={words.lidarMoveArrows(shown.moves)}
@@ -106,6 +166,8 @@ export function StudioLidarSheet({
                 onNudge={lidar.moves.nudge}
               />
             </>
+          ) : (
+            <ReaderFacts {...row} />
           )}
         </div>
       </section>

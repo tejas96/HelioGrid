@@ -92,7 +92,7 @@ describe('where the picked roofs stand', () => {
   it.each([
     ['nothing picked', { picked: 0 }, null],
     ['the fits not in yet', { fitsIn: false }, null],
-    ['on the scan, at its height', {}, { kind: 'matches' }],
+    ['on the scan, at its height: nothing to say, never “matches”', {}, null],
     [
       'off the scan',
       { away: true, shift: { east: 3, north: 3 } },

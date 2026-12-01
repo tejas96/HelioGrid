@@ -73,6 +73,9 @@
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
   padding: var(--sp-1) var(--sp-3);
   border-radius: var(--r-pill);
   font-size: var(--fs-caption);
@@ -89,6 +92,13 @@
   box-shadow:
     0 0 0 var(--sp-0-5) var(--scene-line),
     var(--e3);
+}
+
+/* A roof the system could not place: the warning mark and its tone, never colour alone. */
+.hg-lidar-pin[data-warn="true"] {
+  padding-inline-start: var(--sp-2);
+  color: var(--warning-text);
+  background: var(--warning-bg);
 }
 
 .hg-lidar-pin[data-hidden="true"] {

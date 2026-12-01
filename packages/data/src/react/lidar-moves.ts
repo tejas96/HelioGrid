@@ -6,9 +6,11 @@ import {
   LINE_UP_LIFT_MAX_M,
   LINE_UP_STEP_M,
   type LidarEvent,
+  roofHeightReset,
   type SightAt,
   type SiteLineUp,
   type StudioDocument,
+  truePlacesGivenBack,
   truePlacesMoved,
 } from '@heliogrid/domain';
 import {
@@ -42,6 +44,8 @@ export interface LidarHands {
   readonly picked: readonly number[];
   /** The sheet's building and its fit; `undefined` and `null` with no sheet open. */
   readonly one: DrawnBuilding | undefined;
+  /** The roof whose sheet is open; `null` with none. */
+  readonly sheet: { readonly index: number } | null;
   readonly oneFit: BuildingScanFit | null;
   /** The studio's own roof sheet opens on roof `index`. */
   readonly openRoof: (index: number) => void;
@@ -155,6 +159,21 @@ export function lidarMovesOf(hands: LidarHands): Omit<LidarMoves, 'retryScan'> {
       }
       hands.setMapDrag(null);
       if (!same) hands.site.liftMap(lift);
+    },
+    // One change: the building's place and the roof's height are the system's again; the next
+    // fits and reads put them on the scan.
+    backToAutomatic: () => {
+      const { sheet, one } = hands;
+      if (sheet === null || one === undefined) return;
+      commit((now) => {
+        const ids = one.members.flatMap((at) =>
+          now.roofs[at] === undefined ? [] : [now.roofs[at].id],
+        );
+        const back = truePlacesGivenBack(now, ids);
+        const own = now.roofs[sheet.index]?.height?.setBy === 'person';
+        return own ? roofHeightReset(back, sheet.index) : back;
+      });
+      hands.setMovedM(null);
     },
     undoMove: () => {
       hands.setMovedM(null);

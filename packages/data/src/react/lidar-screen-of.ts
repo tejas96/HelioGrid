@@ -76,6 +76,7 @@ export function lidarScreenOf(at: LidarScreenFacts): Omit<LidarScreen, 'moves'> 
         spot: spots[spot] ?? { east: 0, north: 0 },
         share: sunOf(index),
         picked: picked.includes(index),
+        warn: picks.warned.includes(index),
       }));
     }),
   };

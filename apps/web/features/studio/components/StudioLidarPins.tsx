@@ -1,7 +1,7 @@
 'use client';
 import type { StudioScreen, SunlessStudio } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { useFormat } from '@heliogrid/ui';
+import { ShellGlyph, useFormat } from '@heliogrid/ui';
 import { useFrame } from '@react-three/fiber';
 import { memo, type RefObject } from 'react';
 import { type SceneScreen, screenOfFrame } from './scene-screen';
@@ -22,9 +22,9 @@ const EDGE_PX = 8;
 const APART_PX = 4;
 
 /**
- * LiDAR's pins (`T-M05-002g`, board frames 5 and 7): one on each drawn roof — its height in
- * Heights, its share of the year's sun with Sunlight — none in Photo. The page draws them; the
- * scene places them each frame (`LidarPinFollower`).
+ * LiDAR's pins (`T-M05-002`, LiDAR made simple): one on each drawn roof — its height, or its share
+ * of the year's sun with Sunlight — in every look; a roof the system could not place carries the
+ * warning mark. The page draws them; the scene places them each frame (`LidarPinFollower`).
  */
 export const StudioLidarPins = memo(function StudioLidarPins({
   studio,
@@ -39,7 +39,7 @@ export const StudioLidarPins = memo(function StudioLidarPins({
   const { lidar } = studio;
   const { view } = lidar;
   const shown = view.on && studio.view !== 'top' && lidar.scan === 'in';
-  if (!shown || (!view.sunlight && view.look !== 'heights')) return null;
+  if (!shown) return null;
   const levels = studio.scene.levels;
   return (
     <div ref={holder} className="hg-lidar-pins" aria-hidden="true">
@@ -58,8 +58,10 @@ export const StudioLidarPins = memo(function StudioLidarPins({
             className="hg-lidar-pin"
             data-index={pin.index}
             data-picked={pin.picked}
+            data-warn={pin.warn}
             data-hidden="true"
           >
+            {pin.warn ? <ShellGlyph name="alert-triangle" size="sm" tone="current" /> : null}
             {text}
           </span>,
         ];

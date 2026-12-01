@@ -1,4 +1,5 @@
 'use client';
+import type { TranslatedText } from '@heliogrid/contracts';
 import type { StudioScreen } from '@heliogrid/data/react';
 import type { RoofSheetRows, RoofSheetView } from '@heliogrid/domain';
 import { sliderWords } from '@heliogrid/i18n';
@@ -16,12 +17,18 @@ export function HeightRow({
   rows,
   sheet,
   entry,
+  reset,
 }: {
   facts: SheetFacts;
   rows: RoofSheetRows;
   sheet: RoofSheetView;
   /** The height as typed in its box. */
   entry: StudioScreen['heightEntry'];
+  /**
+   * In LiDAR the row's way back hands the place and the height to the system: "Back to automatic",
+   * shown while either is the person's. Elsewhere the row's own: back to the system's height.
+   */
+  reset?: { readonly shown: boolean; readonly label: TranslatedText; readonly onPress: () => void };
 }) {
   const { studio, units, words } = facts;
   const t = useTranslate();
@@ -95,10 +102,10 @@ export function HeightRow({
             )}
           </span>
         )}
-        {sheet.height.setBy === 'person' ? (
+        {(reset?.shown ?? sheet.height.setBy === 'person') ? (
           <span className="hg-sheet-reset">
-            <Button variant="ghost" size="md" onClick={moves.resetHeight}>
-              {words.reset(format.roofHeight(sheet.systemMetres, units))}
+            <Button variant="ghost" size="md" onClick={reset?.onPress ?? moves.resetHeight}>
+              {reset?.label ?? words.reset(format.roofHeight(sheet.systemMetres, units))}
             </Button>
           </span>
         ) : null}

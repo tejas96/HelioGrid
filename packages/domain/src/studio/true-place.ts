@@ -199,3 +199,18 @@ function movedOn(
   }
   return { ...document, shiftBy: { ...document.shiftBy, [place]: entries } };
 }
+
+/**
+ * Back to automatic (`T-M05-002`, M9): the roofs' straight-down places are the system's again; the
+ * next fits put them on the scan, as a system value.
+ */
+export function truePlacesGivenBack(
+  document: StudioDocument,
+  ids: readonly string[],
+): StudioDocument {
+  const mine = ids.filter((id) => truePlaceByOf(document, id) === 'person');
+  if (mine.length === 0) return document;
+  const record = { ...document.truePlaceBy };
+  for (const id of mine) record[id] = 'system';
+  return { ...document, truePlaceBy: record };
+}

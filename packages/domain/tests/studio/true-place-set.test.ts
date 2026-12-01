@@ -7,6 +7,7 @@ import {
   historyWithPlacesKept,
   historyWithTruePlaces,
   truePlaceByOf,
+  truePlacesGivenBack,
   truePlacesMoved,
 } from '../../src/studio/true-place';
 import { box, designOf, roofOf } from './roof-meet-support';
@@ -230,5 +231,19 @@ describe('a move in LiDAR writes the straight-down place alone (B3, M3)', () => 
   it('nothing moved: the same design', () => {
     const sky = onSky(A, B);
     expect(truePlacesMoved(sky, roofsOn(sky, 'straight_down'))).toBe(sky);
+  });
+});
+
+describe('Back to automatic hands the place back to the system (M9)', () => {
+  it('a person’s place becomes the system’s, and nothing moves yet', () => {
+    const mine = { ...onSky(A, B), truePlaceBy: { a: 'person' as const, b: 'person' as const } };
+    const back = truePlacesGivenBack(mine, ['a']);
+    expect(back.truePlaceBy).toEqual({ a: 'system', b: 'person' });
+    expect(back.roofs).toBe(mine.roofs);
+  });
+
+  it('already the system’s: the same design', () => {
+    const design = onSky(A, B);
+    expect(truePlacesGivenBack(design, ['a'])).toBe(design);
   });
 });

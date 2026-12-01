@@ -5,6 +5,7 @@ import {
   type RoofName,
   roofNameOf,
   type StudioDocument,
+  truePlaceByOf,
 } from '@heliogrid/domain';
 import {
   type BuildingScanFit,
@@ -36,6 +37,28 @@ export interface LidarPicks {
   readonly oneFit: BuildingScanFit | null;
   /** The roof whose sheet is open, against the scan, but its sunlight; `null` with none. */
   readonly sheet: Omit<LidarSheet, 'share'> | null;
+  /**
+   * The roofs on the ground the system could not place, by index: an unclear read, no scan roof
+   * under it, or its building past the reach. Each carries the warning mark.
+   */
+  readonly warned: readonly number[];
+}
+
+/** The roofs on the ground the system could not place (`T-M05-002`, M4): unclear, none, or far. */
+function warnedOf(
+  roofs: StudioDocument['roofs'],
+  buildings: readonly DrawnBuilding[],
+  fits: readonly BuildingScanFit[] | null,
+): number[] {
+  if (fits === null) return [];
+  return buildings.flatMap((building, i) => {
+    const fit = fits[i];
+    if (fit === undefined) return [];
+    return building.roofs.filter((index) => {
+      const read = fit.reads[roofs[index]?.id ?? ''];
+      return fit.beyondReach || read?.kind !== 'roof' || !read.clear;
+    });
+  });
 }
 
 /** Where the sheet's roof stands against the scan. */
@@ -80,10 +103,11 @@ export function lidarPicksOf(input: {
 }): LidarPicks {
   const { document, buildings, fits, sheetRoof: index } = input;
   const roofs = document?.roofs ?? [];
+  const warned = warnedOf(roofs, buildings, fits);
   const one =
     index === null ? undefined : buildings.find((building) => building.members.includes(index));
   if (index === null || one === undefined || roofs[index] === undefined) {
-    return { picked: [], one: undefined, oneFit: null, sheet: null };
+    return { picked: [], one: undefined, oneFit: null, sheet: null, warned };
   }
   const oneFit = fits?.[buildings.indexOf(one)] ?? null;
   const roof = roofs[index];
@@ -96,10 +120,16 @@ export function lidarPicksOf(input: {
   // A building past the scan's reach was read where it stands, not on its own roof: no range.
   const range = oneFit?.beyondReach === true ? null : (oneFit?.ranges[roof.id] ?? null);
   const read = oneFit?.reads[roof.id];
+  // A place or a height of the person's: Back to automatic hands both back to the system.
+  const ids = one.members.flatMap((at) => (roofs[at] === undefined ? [] : [roofs[at].id]));
+  const mine =
+    roof.height?.setBy === 'person' ||
+    (document !== null && ids.some((id) => truePlaceByOf(document, id) === 'person'));
   return {
     picked: input.editable ? one.members : [index],
     one,
     oneFit,
+    warned,
     sheet: {
       index,
       name,
@@ -109,6 +139,7 @@ export function lidarPicksOf(input: {
       range,
       scanM: read?.kind === 'roof' ? read.heightM : null,
       status: statusOf(index, oneFit, fits !== null, roofs, flat, heightM),
+      mine,
     },
   };
 }

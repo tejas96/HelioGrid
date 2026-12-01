@@ -26,12 +26,12 @@ export type LidarFoot =
   | { readonly kind: 'placed'; readonly count: number };
 
 /**
- * Where the picked roofs stand against the scan: on it, or off it — the one building's shift to
- * where the scan sees it, and the scan's height for its roof where that differs — or the scan sees
- * a picked building farther off than Match reaches, `reachM`, so it is moved by hand.
+ * Where a roof stands against the scan, said only when it needs saying (on the scan, nothing is
+ * said, never "matches"): off it — its building's shift to where the scan sees it, and the scan's
+ * height for it where that differs — or the scan sees the building farther off than the system
+ * reaches, `reachM`, so it is dragged by hand.
  */
 export type LidarStatus =
-  | { readonly kind: 'matches' }
   /** The scan's read of a picked roof fits it poorly: never called a match, and nothing is moved on it. */
   | { readonly kind: 'unclear' }
   /** The scan reads no roof where a picked roof stands. */
@@ -95,8 +95,8 @@ export function lidarFootOf(moment: LidarMoment): LidarFoot | null {
 }
 
 /**
- * Where the picked roofs stand; `null` with nothing picked or before the scan's fits are in.
- * `shift` is the one picked building's, `scanHeightM` the scan's for the roof the slider sets.
+ * Where the roof stands; `null` with none picked, before the scan's fits are in, or on the scan.
+ * `shift` is its building's, `scanHeightM` the scan's for the roof.
  */
 export function lidarStatusOf(input: {
   readonly picked: number;
@@ -120,7 +120,7 @@ export function lidarStatusOf(input: {
   // the way to it; then a roof the scan reads nothing under.
   if (input.unclear) return { kind: 'unclear' };
   if (!input.away && input.noScanRoof) return { kind: 'no_scan_roof' };
-  if (!input.away && !input.heightOff) return { kind: 'matches' };
+  if (!input.away && !input.heightOff) return null;
   return {
     kind: 'off',
     shift: input.shift,
