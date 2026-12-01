@@ -20,6 +20,8 @@ type T = Translator['t'];
 const LIDAR = {
   lidar: /*i18n*/ { id: 'LiDAR' },
   lidarOff: /*i18n*/ { id: 'Turn LiDAR off' },
+  cardOpen: /*i18n*/ { id: 'Sunlight, See-through and Scan height' },
+  cardFold: /*i18n*/ { id: 'Fold the LiDAR card' },
   look: /*i18n*/ { id: 'Look' },
   heights: /*i18n*/ { id: 'Heights' },
   photo: /*i18n*/ { id: 'Photo' },
@@ -91,6 +93,8 @@ export function studioLidarWords(t: T) {
   return {
     lidar: t(LIDAR.lidar),
     lidarOff: t(LIDAR.lidarOff),
+    lidarCardOpen: t(LIDAR.cardOpen),
+    lidarCardFold: t(LIDAR.cardFold),
     lidarLook: t(LIDAR.look),
     lidarHeights: t(LIDAR.heights),
     lidarPhoto: t(LIDAR.photo),

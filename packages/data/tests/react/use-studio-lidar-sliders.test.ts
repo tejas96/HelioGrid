@@ -15,7 +15,7 @@ describe('LiDAR’s sliders', () => {
   it('the map’s height shows while its slider is held, and saves once when let go', async () => {
     personsPlace();
     const view = await opened();
-    act(() => view.result.current.lidar.moves.toggle(true));
+    act(() => view.result.current.lidar.moves.toggle(false));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
     const saves = stored.saves.length;
     act(() => view.result.current.lidar.moves.liftMap(1.2, false));
@@ -29,7 +29,7 @@ describe('LiDAR’s sliders', () => {
   it('a roof’s height in LiDAR is the studio sheet’s own row: shown while held, saved once when let go (M6)', async () => {
     personsPlace();
     const view = await opened();
-    act(() => view.result.current.lidar.moves.toggle(true));
+    act(() => view.result.current.lidar.moves.toggle(false));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
     act(() => view.result.current.lidar.moves.tapRoof(0));
     expect(view.result.current.roofSheet?.roof).toBe(0);
@@ -48,7 +48,7 @@ describe('LiDAR’s sliders', () => {
   it('a lift handed back to the saved one lets the preview go, and is not saved again', async () => {
     personsPlace();
     const view = await opened();
-    act(() => view.result.current.lidar.moves.toggle(true));
+    act(() => view.result.current.lidar.moves.toggle(false));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
     const saved = view.result.current.lidar.lineUp.lift;
     act(() => view.result.current.lidar.moves.liftMap(1.2, false));

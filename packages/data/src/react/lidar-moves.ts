@@ -97,11 +97,14 @@ export function lidarMovesOf(hands: LidarHands): Omit<LidarMoves, 'retryScan'> {
     const next = moveBy(shift);
     hands.setMovedM(next === null ? null : { metres: toCm(metres), on: next });
   };
+  // A roof tapped opens its sheet; on a phone the card at the foot folds for it.
   const tapRoof = (index: number) => {
-    if (hands.buildings.some((one) => one.members.includes(index))) hands.openRoof(index);
+    if (!hands.buildings.some((one) => one.members.includes(index))) return;
+    dispatch({ kind: 'roof_tapped' });
+    hands.openRoof(index);
   };
   return {
-    toggle: (cardOpen) => dispatch({ kind: 'toggle', cardOpen }),
+    toggle: (cardAtFoot) => dispatch({ kind: 'toggle', cardAtFoot }),
     off: () => dispatch({ kind: 'off' }),
     look: (look) => dispatch({ kind: 'look', look }),
     sunlight: (on) => dispatch({ kind: 'sunlight', on }),

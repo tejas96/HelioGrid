@@ -31,8 +31,8 @@ export interface LidarPin {
 }
 
 export interface LidarMoves {
-  /** The LiDAR button: on with its card open on a wide screen, folded on a phone; or off. */
-  toggle(cardOpen: boolean): void;
+  /** The LiDAR button: on with its card open on a wide screen, folded at a phone's foot; or off. */
+  toggle(cardAtFoot: boolean): void;
   /** × in the head. */
   off(): void;
   look(look: LidarLook): void;

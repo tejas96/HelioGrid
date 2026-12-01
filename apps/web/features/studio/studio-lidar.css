@@ -57,9 +57,57 @@
   inset: min(0px, calc((var(--studio-tool) - var(--touch-min)) / 2));
 }
 
-/* The key on a wide screen: under the head, at its end. */
-.hg-lidar-key-card {
-  inline-size: calc(var(--sp-24) * 2.75);
+/* The LiDAR card (`T-M05-002`, R3, R9, R10): on a wide screen under the head at its end, on a phone
+   at the foot in the time bar's place, as the roof's sheet comes up. */
+.hg-lidar-card {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  border-radius: var(--r-xl);
+  pointer-events: auto;
+}
+
+.hg-lidar-card-holder[data-foot="false"] {
+  inline-size: calc(var(--sp-24) * 3);
+}
+
+.hg-lidar-card-holder[data-foot="true"] {
+  grid-row: 2 / -1;
+  grid-column: 1 / -1;
+  align-self: end;
+  justify-self: center;
+  z-index: 2;
+  inline-size: min(100%, calc(var(--sp-24) * 5));
+}
+
+.hg-lidar-card-holder[data-foot="true"] .hg-lidar-card {
+  animation: hg-sheet-up var(--dur-emphasised) var(--ease-enter) 1 both;
+}
+
+/* The folded card's button, first under ×; beside it, while colours show, the key chip. */
+.hg-lidar-card-button {
+  display: flex;
+  align-items: center;
+  gap: var(--studio-gap);
+}
+
+.hg-lidar-key-chip {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text-primary);
+  pointer-events: none;
+}
+
+.hg-lidar-key-chip > .hg-studio-key-bar {
+  inline-size: var(--sp-10);
 }
 
 /* The pins on the drawn roofs, their tips on the roofs. */

@@ -55,6 +55,8 @@ export function studioBack(facts: StudioBackFacts): boolean {
     own: facts.closeOwnPicture,
     // A height the sheet refuses keeps it open, as Done does.
     sheet: facts.closeSheet,
+    // The card folds first, then LiDAR goes off: LiDAR's own back.
+    card: facts.closeLidar,
     // The chart stands above the bar: it closes, and the bar next.
     chart: facts.closeSunChart,
     sun: facts.closeSun,

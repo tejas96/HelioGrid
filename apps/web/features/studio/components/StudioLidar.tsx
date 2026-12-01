@@ -5,13 +5,13 @@ import { IconButton, LoadingBars, SegmentedControl, ShellGlyph, useFormat } from
 import { memo, type Ref, type RefObject, useRef } from 'react';
 import type { footRefsOf } from './canvas-foot';
 import { StudioFootNote } from './StudioFootNote';
+import { StudioLidarCard } from './StudioLidarCard';
 import { LidarFootMessage } from './StudioLidarFootMessage';
-import { StudioLidarKey } from './StudioLidarKey';
 
 /**
  * LiDAR's own parts in the studio's 3D view (`T-M05-002`, LiDAR made simple): its round button in
  * the right column, the head's × · Photo | Heights, the one instruction under the head, and the
- * foot — one note, the key on a phone, and the scan's waiting, unreached and absent states. Every
+ * foot — one note, the card on a phone, and the scan's waiting, unreached and absent states. Every
  * part is the studio's own: its round tools, its hint, its bar, its glass.
  */
 
@@ -35,7 +35,7 @@ export function LidarButton({
 }: {
   readonly studio: Pick<SteadyStudio, 'lidar'>;
   readonly words: StudioCanvasWords;
-  /** On a phone LiDAR opens with its card folded, so the building has the full screen. */
+  /** On a phone LiDAR opens with its card folded at the foot, so the building has the full screen. */
   readonly phone: boolean;
 }) {
   const { lidar } = studio;
@@ -45,7 +45,7 @@ export function LidarButton({
       label={none ? words.lidarNoData : words.lidar}
       pressed={lidar.view.on}
       aria-disabled={none ? true : undefined}
-      onClick={none ? () => lidar.moves.why(!lidar.view.why) : () => lidar.moves.toggle(!phone)}
+      onClick={none ? () => lidar.moves.why(!lidar.view.why) : () => lidar.moves.toggle(phone)}
     >
       <ShellGlyph name="building" size="md" />
     </IconButton>
@@ -97,17 +97,6 @@ export function LidarHint({ studio, words }: LidarFacts) {
   );
 }
 
-/** The key on the 3D: under the head at the end on a wide screen. */
-export function LidarKeyCard({ studio, words, phone }: LidarFacts & { readonly phone: boolean }) {
-  const { lidar } = studio;
-  if (phone || !lidarShown(studio) || lidar.scan !== 'in' || lidar.sheet !== null) return null;
-  return (
-    <div className="hg-lidar-key-card">
-      <StudioLidarKey studio={studio} words={words} inPanel={false} />
-    </div>
-  );
-}
-
 /** The scan on its way: the frame is there at once, and a card says what waits, its bars loading. */
 function Waiting({
   words,
@@ -128,17 +117,15 @@ function Waiting({
 }
 
 /**
- * LiDAR's foot: the scan's waiting or unreached note, and on a phone the key, each between the tool
- * columns. The sun bar and a roof's sheet hold the foot themselves.
+ * LiDAR's foot: the scan's waiting or unreached note, or LiDAR's one note, between the tool
+ * columns. The sun bar, the card on a phone and a roof's sheet hold the foot themselves.
  */
 export function StudioLidarFoot({
   studio,
   words,
-  phone,
   footRef,
   aboveSun = false,
 }: LidarFacts & {
-  readonly phone: boolean;
   readonly footRef: Ref<HTMLDivElement> | null;
   /** The sun bar holds the foot: LiDAR's notes stand above it, never instead of it. */
   readonly aboveSun?: boolean;
@@ -188,12 +175,9 @@ export function StudioLidarFoot({
       </div>
     );
   }
-  const { view, foot } = lidar;
-  const keyShown = phone && (view.sunlight || view.look === 'heights');
-  if (foot === null && !keyShown) return null;
+  if (lidar.foot === null) return null;
   return (
     <div ref={footRef} className="hg-lidar-foot" data-above-sun={aboveSun}>
-      {keyShown ? <StudioLidarKey studio={studio} words={words} inPanel={false} /> : null}
       <LidarFootMessage studio={studio} words={words} />
     </div>
   );
@@ -223,21 +207,22 @@ export function LidarWhy({ studio, words }: LidarFacts) {
 export const StudioLidarParts = memo(function StudioLidarParts({
   studio,
   words,
-  phone,
   holder,
   foot,
 }: LidarFacts & {
-  readonly phone: boolean;
   readonly holder: FootHolder;
   readonly foot: ReturnType<typeof footRefsOf>;
 }) {
   return (
     <>
+      {holder === 'card' ? (
+        <StudioLidarCard studio={studio} words={words} atFoot footRef={foot.card} />
+      ) : null}
       {holder === 'lidar' ? (
-        <StudioLidarFoot studio={studio} words={words} phone={phone} footRef={foot.lidar} />
+        <StudioLidarFoot studio={studio} words={words} footRef={foot.lidar} />
       ) : holder === 'sun' && lidarShown(studio) ? (
         // The sun bar holds the foot while LiDAR is on: its notes stand above the bar.
-        <StudioLidarFoot studio={studio} words={words} phone={phone} footRef={null} aboveSun />
+        <StudioLidarFoot studio={studio} words={words} footRef={null} aboveSun />
       ) : null}
       {lidarShown(studio) ? null : <LidarWhy studio={studio} words={words} />}
     </>

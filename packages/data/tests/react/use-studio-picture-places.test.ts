@@ -65,7 +65,7 @@ describe('LiDAR’s fit is worked at the straight-down places (C9, N3)', () => {
     };
     const { asked, readers } = fitsKept();
     const view = await opened(false, withStraightDown(), readers);
-    act(() => view.result.current.lidar.moves.toggle(true));
+    act(() => view.result.current.lidar.moves.toggle(false));
     await waitFor(() => expect(asked.length).toBeGreaterThan(0));
     expect(asked.at(-1)?.[0]?.east).toBeCloseTo((TRACED.corners[0]?.east ?? 0) + 2, 6);
   });
@@ -111,7 +111,7 @@ describe('each roof’s place per picture', () => {
     personsPlace();
     const view = await openedOver();
     act(() => view.result.current.site.showStraightDown(true));
-    act(() => view.result.current.lidar.moves.toggle(true));
+    act(() => view.result.current.lidar.moves.toggle(false));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
     act(() => view.result.current.lidar.moves.tapRoof(0));
     act(() => view.result.current.lidar.moves.drag({ east: 1.4, north: 0 }, true));
@@ -164,11 +164,11 @@ describe('each roof’s place per picture', () => {
     const view = await openedOver();
     const shown = () => view.result.current.document?.linesOf ?? 'sky';
     const before = shown();
-    act(() => view.result.current.lidar.moves.toggle(true));
+    act(() => view.result.current.lidar.moves.toggle(false));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
     act(() => view.result.current.lidar.moves.tapRoof(0));
     act(() => view.result.current.lidar.moves.nudge({ east: 1, north: 0 }));
-    act(() => view.result.current.lidar.moves.toggle(true));
+    act(() => view.result.current.lidar.moves.toggle(false));
     await waitFor(() => expect(stored.saves).toHaveLength(1));
     expect(shown()).toBe(before);
     expect(view.result.current.site.straightDown).toBe(false);

@@ -6,6 +6,7 @@ const IDLE: RoofStepState = { kind: 'idle', roof: null, picked: null, said: null
 const NONE: StudioOpenFacts = {
   lineUp: 'closed',
   lidar: 'off',
+  card: 'none',
   panel: 'none',
   picturesOpen: false,
   viewOpen: false,
@@ -38,6 +39,21 @@ describe('footHolderOf', () => {
       'sun',
     ],
     ['LiDAR alone', { lidar: 'on' }, 'lidar'],
+    [
+      'the LiDAR card at a phone’s foot: it takes the time bar’s place (R9)',
+      { lidar: 'on', card: 'foot', sun: 'bar' },
+      'card',
+    ],
+    [
+      'the LiDAR card on a wide screen holds no foot',
+      { lidar: 'on', card: 'side', sun: 'bar' },
+      'sun',
+    ],
+    [
+      'a roof’s sheet over the card at the foot',
+      { lidar: 'on', card: 'foot', sheetOpen: true, sun: 'bar' },
+      'sheet',
+    ],
     ['the menus hold no foot', { picturesOpen: true, viewOpen: true }, 'bar'],
   ] as const)('%s', (_why, open, holder) => {
     expect(footHolderOf({ ...NONE, ...open })).toBe(holder);

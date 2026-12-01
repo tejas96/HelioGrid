@@ -21,6 +21,7 @@ export const STUDIO_ON_TOP = [
   'view',
   'own',
   'sheet',
+  'card',
   'chart',
   'sun',
   'lidar',
@@ -37,6 +38,8 @@ export interface StudioOpenFacts {
   readonly lineUp: 'closed' | 'sheet' | 'match';
   /** LiDAR. */
   readonly lidar: 'off' | 'on';
+  /** LiDAR's card, open: at a phone's foot (it holds the foot), or at the top's end. */
+  readonly card: 'none' | 'side' | 'foot';
   readonly panel: 'none' | 'roofs' | 'picker';
   readonly picturesOpen: boolean;
   readonly viewOpen: boolean;
@@ -65,6 +68,12 @@ export interface StudioOpenParts {
   readonly roofStep: RoofStepState;
 }
 
+/** LiDAR's card as open: none, at a phone's foot, or at the top's end. */
+function cardOf(lidarOn: boolean, view: LidarScreen['view']): StudioOpenFacts['card'] {
+  if (!lidarOn || !view.card) return 'none';
+  return view.cardAtFoot ? 'foot' : 'side';
+}
+
 /**
  * What is open, from the studio's state. The line-up sheet lives in the top view; LiDAR in 3D,
  * where a roof's sheet is the studio's own.
@@ -77,6 +86,7 @@ export function studioOpenOf(parts: StudioOpenParts): StudioOpenFacts {
   return {
     lineUp: !top || !sheet.open ? 'closed' : sheet.match === null ? 'sheet' : 'match',
     lidar: lidarOn ? 'on' : 'off',
+    card: cardOf(lidarOn, view),
     panel: parts.panel.open,
     picturesOpen: parts.picturesOpen,
     viewOpen: parts.viewOpen,
@@ -100,6 +110,7 @@ export function studioOnTop(facts: StudioOpenFacts): readonly StudioOnTop[] {
     view: facts.viewOpen,
     own: facts.ownPicture !== 'none',
     sheet: facts.sheetOpen,
+    card: facts.card !== 'none',
     chart: facts.sun === 'chart',
     sun: facts.sun !== 'closed',
     lidar: facts.lidar !== 'off',
@@ -112,17 +123,27 @@ export function studioOnTop(facts: StudioOpenFacts): readonly StudioOnTop[] {
 }
 
 /** The parts that hold the foot, where the camera's room ends. */
-export type FootHolder = 'lineup' | 'picker' | 'roofs' | 'sheet' | 'sun' | 'lidar' | 'bar';
+export type FootHolder = 'lineup' | 'picker' | 'roofs' | 'sheet' | 'card' | 'sun' | 'lidar' | 'bar';
 
-const HOLDS_FOOT: ReadonlySet<StudioOnTop> = new Set(['lineup', 'picker', 'roofs', 'sheet', 'sun']);
+const HOLDS_FOOT: ReadonlySet<StudioOnTop> = new Set([
+  'lineup',
+  'picker',
+  'roofs',
+  'sheet',
+  'card',
+  'sun',
+]);
 
 /**
  * Which part holds the foot: the highest open part that holds one, in the list's order; else
  * LiDAR's foot, else the bar.
  */
 export function footHolderOf(facts: StudioOpenFacts): FootHolder {
-  // Match a corner gives the sheet's foot to the bar's note.
-  const open = studioOnTop(facts).filter((part) => part !== 'lineup' || facts.lineUp === 'sheet');
+  // Match a corner gives the sheet's foot to the bar's note; the LiDAR card holds it on a phone alone.
+  const open = studioOnTop(facts).filter(
+    (part) =>
+      (part !== 'lineup' || facts.lineUp === 'sheet') && (part !== 'card' || facts.card === 'foot'),
+  );
   const holder = open.find((part) => HOLDS_FOOT.has(part));
   if (holder !== undefined) return holder as FootHolder;
   return facts.lidar === 'off' ? 'bar' : 'lidar';

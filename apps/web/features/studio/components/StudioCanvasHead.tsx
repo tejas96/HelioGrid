@@ -8,7 +8,8 @@ import { DrawHint } from './StudioBarPills';
 import { StudioCompass, type StudioCompassHandle } from './StudioCompass';
 import { useFilePick } from './StudioFilePick';
 import { StudioLengthBox } from './StudioLengthBox';
-import { LidarHeadStart, LidarHint, LidarKeyCard, LidarLooks, lidarShown } from './StudioLidar';
+import { LidarHeadStart, LidarHint, LidarLooks, lidarShown } from './StudioLidar';
+import { StudioLidarCard } from './StudioLidarCard';
 import type { ChipLineUp } from './StudioLineUpTag';
 import { useMoving } from './StudioMoving';
 import { StudioPictureCards } from './StudioPictureCards';
@@ -169,7 +170,7 @@ export const StudioCanvasHead = memo(function StudioCanvasHead({
             </p>
           ) : null}
           <div className="hg-studio-under-end">
-            <LidarKeyCard studio={studio} words={words} phone={phone} />
+            <StudioLidarCard studio={studio} words={words} atFoot={false} footRef={null} />
             <StudioSunBearing words={words} />
           </div>
         </div>

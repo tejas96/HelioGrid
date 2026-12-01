@@ -27,6 +27,7 @@ import type { StudioCompassHandle } from './StudioCompass';
 import { StudioFilePick } from './StudioFilePick';
 import { StudioFootSheet } from './StudioFootSheet';
 import { lidarShown, StudioLidarParts } from './StudioLidar';
+import { LidarCardButton } from './StudioLidarCard';
 import { StudioLidarPins } from './StudioLidarPins';
 import { StudioLineUpSheet } from './StudioLineUpSheet';
 import { StudioLoupe } from './StudioLoupe';
@@ -97,6 +98,11 @@ export function StudioCanvas({
   const phoneFoot = desktop === false && upright;
   const { parts, tools, steady, sunless, noWall, zoomIn, zoomOut, fingerAt, besideAt } =
     useStudioSlices(studio, phoneFoot, drive);
+  // One node while the steady studio stays: the memoised rail re-renders only for it.
+  const lidarCard = useMemo(
+    () => <LidarCardButton studio={steady} words={words} />,
+    [steady, words],
+  );
   const sunSky = useSunSky(studio, phoneFoot);
 
   // A tap on the map: in the top view it is the plan's, or it shows a length that gave way; in 3D
@@ -253,6 +259,7 @@ export function StudioCanvas({
           canWipe={studio.bar?.kind === 'drawing' && studio.bar.canWipe}
           foot={footSlot.node}
           phone={desktop === false}
+          lidarCard={lidarCard}
           onWipe={moves.wipe}
           words={words}
           onView={moves.see}
@@ -263,13 +270,7 @@ export function StudioCanvas({
           onZoomOut={zoomOut}
         />
         <StudioLidarPins studio={sunless} words={words} holder={pins} />
-        <StudioLidarParts
-          studio={steady}
-          words={words}
-          phone={desktop === false}
-          holder={footHolder}
-          foot={foot}
-        />
+        <StudioLidarParts studio={steady} words={words} holder={footHolder} foot={foot} />
         <StudioLineUpSheet
           lineUp={studio.lineUp}
           words={words}

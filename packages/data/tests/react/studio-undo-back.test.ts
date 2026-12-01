@@ -35,6 +35,7 @@ function run(open: Partial<StudioBackFacts>) {
     closeLineUp: () => done.push('line-up'),
     lidar: 'off',
     closeLidar: () => done.push('lidar'),
+    card: 'none',
     panel: 'none',
     closePanel: () => done.push('panel'),
     picturesOpen: false,
@@ -122,6 +123,12 @@ describe('the system back closes the top thing open first, in the one order (T-M
       ['sheet'],
     ],
     ['the sun bar, over LiDAR', { lidar: 'on', sun: 'bar' }, true, ['sun']],
+    [
+      'the LiDAR card, over the sun bar: it folds first',
+      { lidar: 'on', card: 'side', sun: 'bar' },
+      true,
+      ['lidar'],
+    ],
     ['LiDAR, over a picked roof', { lidar: 'on', step: ROOF }, true, ['lidar']],
     [
       'placing the stairs, over a picked roof',

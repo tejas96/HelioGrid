@@ -3,7 +3,7 @@ import type { StudioScreen } from '@heliogrid/data/react';
 import type { FocusParts, MeasurementSystem, StudioView, ViewPlace } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { IconButton, ShellGlyph } from '@heliogrid/ui';
-import { memo, useEffect, useRef } from 'react';
+import { memo, type ReactNode, useEffect, useRef } from 'react';
 import { MagnetSwitch } from './StudioBarPills';
 import { LidarButton } from './StudioLidar';
 import { StudioPencil } from './StudioPencil';
@@ -54,6 +54,7 @@ export const StudioToolRail = memo(function StudioToolRail({
   canWipe,
   foot,
   phone,
+  lidarCard,
   words,
   onView,
   onUnits,
@@ -84,6 +85,8 @@ export const StudioToolRail = memo(function StudioToolRail({
   foot: HTMLElement | null;
   /** A phone-width screen: LiDAR opens with its card folded. */
   phone: boolean;
+  /** LiDAR's folded card: its button, first in LiDAR's column under ×. */
+  lidarCard: ReactNode;
   /** The trash while drawing: every corner goes, and drawing goes on. */
   onWipe: () => void;
   words: StudioCanvasWords;
@@ -97,7 +100,8 @@ export const StudioToolRail = memo(function StudioToolRail({
   const pencil = useRef<HTMLSpanElement>(null);
   const opener = useRef<HTMLSpanElement>(null);
   const { viewOpen, moves } = studio;
-  // LiDAR has its own column under its × (the head's start): Undo and Redo, nothing else.
+  // LiDAR has its own column under its × (the head's start): the folded card's button, then Undo
+  // and Redo, nothing else.
   const lidarOn = studio.lidar.view.on && view !== 'top';
   // A tool that goes there hands the keyboard focus to LiDAR's first tool, as the pencil takes it
   // elsewhere; and LiDAR turned on from its own button, which then goes, lands the focus there too.
@@ -141,6 +145,7 @@ export const StudioToolRail = memo(function StudioToolRail({
   if (lidarOn) {
     return (
       <div ref={lidarTools} className="hg-studio-tools" data-side="left" data-lidar="true">
+        {lidarCard}
         {undoTool}
         {redoTool}
       </div>

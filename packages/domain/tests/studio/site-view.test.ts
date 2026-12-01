@@ -122,19 +122,19 @@ describe('LiDAR’s view (T-M05-002, LiDAR made simple)', () => {
     [
       'the button turns it on, Photo first, the card open on a wide screen',
       LIDAR_START,
-      [{ kind: 'toggle', cardOpen: true }],
-      { on: true, look: 'photo', card: true },
+      [{ kind: 'toggle', cardAtFoot: false }],
+      { on: true, look: 'photo', card: true, cardAtFoot: false },
     ],
     [
-      'on a phone the card starts folded',
+      'on a phone the card starts folded, and comes up from the foot when opened',
       LIDAR_START,
-      [{ kind: 'toggle', cardOpen: false }],
-      { on: true, card: false },
+      [{ kind: 'toggle', cardAtFoot: true }],
+      { on: true, card: false, cardAtFoot: true },
     ],
     [
       'the button again turns it off and folds the card',
       carded,
-      [{ kind: 'toggle', cardOpen: true }],
+      [{ kind: 'toggle', cardAtFoot: false }],
       { on: false, card: false },
     ],
     ['× or the top view turns it off', carded, [{ kind: 'off' }], { on: false, card: false }],
@@ -156,6 +156,13 @@ describe('LiDAR’s view (T-M05-002, LiDAR made simple)', () => {
       { seeThrough: 1 },
     ],
     ['the first press puts the hint away', on, [{ kind: 'pressed' }], { tipGone: true }],
+    [
+      'phone: a tap on a roof folds the card at the foot; the sheet takes its place (R9)',
+      { ...carded, cardAtFoot: true },
+      [{ kind: 'roof_tapped' }],
+      { card: false },
+    ],
+    ['wide: a tap on a roof leaves the card where it is', carded, [{ kind: 'roof_tapped' }], {}],
   ])('%s', (_, from, events, changed) => {
     expect(played(from, ...events)).toEqual({ ...from, ...changed });
   });

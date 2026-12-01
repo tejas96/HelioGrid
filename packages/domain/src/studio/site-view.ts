@@ -23,6 +23,11 @@ export interface LidarView {
   readonly seeThrough: number;
   /** The LiDAR card is open: Sunlight, See-through, Scan height and the key. */
   readonly card: boolean;
+  /**
+   * On a phone the open card comes up from the foot, in the time bar's place, and a tap on a roof
+   * folds it for the roof's sheet; on a wide screen it stands at the top's end.
+   */
+  readonly cardAtFoot: boolean;
   /** The opening hint is gone: the person pressed the view once. */
   readonly tipGone: boolean;
   /** Where the place has no height data, a tap on the dimmed button says why until put away. */
@@ -36,6 +41,7 @@ export const LIDAR_START: LidarView = {
   sunlight: false,
   seeThrough: 0,
   card: false,
+  cardAtFoot: false,
   tipGone: false,
   why: false,
 };
@@ -45,8 +51,8 @@ export const SEE_THROUGH_MAX = 1;
 export const SEE_THROUGH_STEP = 0.05;
 
 export type LidarEvent =
-  /** The LiDAR button: on, its card open on a wide screen and folded on a phone; or off again. */
-  | { readonly kind: 'toggle'; readonly cardOpen: boolean }
+  /** The LiDAR button: on, its card open on a wide screen and folded at a phone's foot; or off. */
+  | { readonly kind: 'toggle'; readonly cardAtFoot: boolean }
   /** × in the head, or the top view: LiDAR is 3D only. */
   | { readonly kind: 'off' }
   | { readonly kind: 'look'; readonly look: LidarLook }
@@ -54,6 +60,8 @@ export type LidarEvent =
   | { readonly kind: 'see_through'; readonly share: number }
   /** The card's button opens it; its fold, or a tap on a roof on a phone, folds it. */
   | { readonly kind: 'card'; readonly open: boolean }
+  /** A tap on a roof opens its sheet: on a phone the card at the foot folds for it. */
+  | { readonly kind: 'roof_tapped' }
   /** Esc, or the phone's back, once a roof's sheet is closed: the card folds first, then LiDAR goes off. */
   | { readonly kind: 'back' }
   /** The first press on the view: the opening hint goes. */
@@ -70,7 +78,10 @@ const off = (view: LidarView): LidarView =>
   view.on || view.card ? { ...view, on: false, card: false } : view;
 
 const ON: { readonly [K in LidarEvent['kind']]: On<K> } = {
-  toggle: (view, event) => (view.on ? off(view) : { ...view, on: true, card: event.cardOpen }),
+  toggle: (view, event) =>
+    view.on
+      ? off(view)
+      : { ...view, on: true, card: !event.cardAtFoot, cardAtFoot: event.cardAtFoot },
   off,
   look: (view, event) => (view.look === event.look ? view : { ...view, look: event.look }),
   sunlight: (view, event) => (view.sunlight === event.on ? view : { ...view, sunlight: event.on }),
@@ -80,6 +91,7 @@ const ON: { readonly [K in LidarEvent['kind']]: On<K> } = {
   },
   card: (view, event) =>
     !view.on || view.card === event.open ? view : { ...view, card: event.open },
+  roof_tapped: (view) => (view.card && view.cardAtFoot ? { ...view, card: false } : view),
   back: (view) => (view.card ? { ...view, card: false } : off(view)),
   pressed: (view) => (view.tipGone ? view : { ...view, tipGone: true }),
   why: (view, event) => (view.why === event.shown ? view : { ...view, why: event.shown }),

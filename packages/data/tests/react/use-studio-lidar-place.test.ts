@@ -16,7 +16,7 @@ import { settle } from './studio-origin';
 describe('the system’s place on the scan', () => {
   it('on a sure fit the system sets the straight-down place in one quiet save, and says it once (B2, M2)', async () => {
     const view = await opened();
-    act(() => view.result.current.lidar.moves.toggle(true));
+    act(() => view.result.current.lidar.moves.toggle(false));
     await waitFor(() =>
       expect(view.result.current.lidar.foot).toEqual({ kind: 'placed', count: 1 }),
     );
@@ -31,8 +31,8 @@ describe('the system’s place on the scan', () => {
     // Not an Undo step.
     expect(view.result.current.canUndo).toBe(false);
     // Closed and opened again: on the scan already, nothing more is placed or said or saved.
-    act(() => view.result.current.lidar.moves.toggle(true));
-    act(() => view.result.current.lidar.moves.toggle(true));
+    act(() => view.result.current.lidar.moves.toggle(false));
+    act(() => view.result.current.lidar.moves.toggle(false));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
     await settle();
     expect(view.result.current.lidar.foot).toBeNull();
@@ -41,7 +41,7 @@ describe('the system’s place on the scan', () => {
 
   it('a reader’s open places nothing it saves, and says nothing (Q-B15)', async () => {
     const view = await opened(false);
-    act(() => view.result.current.lidar.moves.toggle(true));
+    act(() => view.result.current.lidar.moves.toggle(false));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
     await settle();
     expect(view.result.current.lidar.foot).toBeNull();
@@ -51,7 +51,7 @@ describe('the system’s place on the scan', () => {
   it('a place the person set is never moved by the system (R1)', async () => {
     personsPlace();
     const view = await opened();
-    act(() => view.result.current.lidar.moves.toggle(true));
+    act(() => view.result.current.lidar.moves.toggle(false));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
     act(() => view.result.current.lidar.moves.tapRoof(0));
     await waitFor(() => expect(view.result.current.lidar.sheet?.status?.kind).toBe('off'));
@@ -75,7 +75,7 @@ describe('the system’s place on the scan', () => {
           ),
         })),
     });
-    act(() => view.result.current.lidar.moves.toggle(true));
+    act(() => view.result.current.lidar.moves.toggle(false));
     act(() => view.result.current.lidar.moves.tapRoof(0));
     await waitFor(() => expect(view.result.current.lidar.sheet?.status?.kind).toBe('unclear'));
     expect(view.result.current.lidar.foot).toBeNull();
@@ -85,7 +85,7 @@ describe('the system’s place on the scan', () => {
   it('Back to automatic hands place and height back: the system puts the roof on the scan (M9, Q-B14)', async () => {
     personsPlace();
     const view = await opened();
-    act(() => view.result.current.lidar.moves.toggle(true));
+    act(() => view.result.current.lidar.moves.toggle(false));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
     act(() => view.result.current.lidar.moves.tapRoof(0));
     await waitFor(() => expect(view.result.current.lidar.sheet?.mine).toBe(true));
