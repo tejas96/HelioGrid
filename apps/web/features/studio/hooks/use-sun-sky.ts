@@ -26,14 +26,7 @@ export function useSunSky(studio: StudioScreen, phone: boolean): SunSkyShown | n
   // The casters are built again only when the roofs or the grids change, never as the sun moves.
   const roofs = studio.shown?.roofs;
   const levels = studio.scene.levels;
-  const cuts = useMemo(
-    () =>
-      (roofs ?? []).map((roof, index) => ({
-        outline: roof.corners,
-        topM: levels[index]?.topM ?? 0,
-      })),
-    [roofs, levels],
-  );
+  const drawn = useMemo(() => ({ roofs: roofs ?? [], levels }), [roofs, levels]);
   const { layers, lineUp } = studio.site;
   const grids = useMemo(
     () => layers.filter((layer) => layer.skip === null).map((layer) => layer.grid),
@@ -42,7 +35,7 @@ export function useSunSky(studio: StudioScreen, phone: boolean): SunSkyShown | n
   if (view === null) return null;
   const every = phone ? HOURS_PHONE : HOURS_WIDE;
   return {
-    shade: { grids, cuts, lineUp },
+    shade: { grids, drawn, lineUp },
     sun: view.sun,
     path: view.path,
     hours: view.hours

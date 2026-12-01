@@ -18,6 +18,7 @@ import type {
   StudioDocument,
   StudioView,
   SunChart,
+  SunlightKey,
   SunPosition,
   ViewPlace,
 } from '@heliogrid/domain';
@@ -111,7 +112,12 @@ export interface StudioScreen
     /** The studio's own line-up of the map; `null` where it found none. */
     readonly automatic: SiteLineUp | null;
     readonly sunlight: Readonly<Record<string, RoofSunlight>> | null;
-    readonly sunChartOf: (roof: number, topM: number) => SunChart | null;
+    /** The Sunlight key's ends: the site's lowest and highest share; `null` until Sunlight is in. */
+    readonly sunlightKey: SunlightKey | null;
+    /** Sunlight's sky light is PVGIS's for the place: its credit stands with the key. */
+    readonly sunlightByPvgis: boolean;
+    /** The sun chart seen from roof `roof` as drawn, on the one shade model. */
+    readonly sunChartOf: (roof: number) => SunChart | null;
     /** How far the map is moved onto the picture: its shadows and the scan follow it. */
     readonly lineUp: SiteLineUp;
     readonly liftMap: (lift: number) => void;
@@ -135,6 +141,8 @@ export interface StudioScreen
   readonly lineUp: LineUpScreen;
   /** LiDAR in the 3D view (`T-M05-002g`). */
   readonly lidar: LidarScreen;
+  /** The roof the sun chart is seen from: LiDAR's picked roof, else the open sheet's, else the first. */
+  readonly sunChartRoof: number;
   readonly editing: StudioEditing;
   readonly saving: StudioSaveState;
   /** A change waits, not sent: no connection, or the api did not save it. Leaving loses it. */

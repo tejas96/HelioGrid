@@ -7,6 +7,7 @@ import {
   roofsSunlightOf,
   scanFitsOf,
   scanMeshOf,
+  siteBlockersOf,
   siteGridsOf,
 } from '@heliogrid/domain/studio-kernel';
 import { createContext } from 'react';
@@ -83,9 +84,8 @@ export const readSiteInPlace: SiteReaders = {
   roofs: readRoofsInPlace,
   sunlight: async (input) =>
     roofsSunlightOf(
-      siteGridsOf(input.areas, input.buildings),
+      siteBlockersOf(siteGridsOf(input.areas, input.buildings).areas, input),
       input.roofs,
-      input.far,
       input.place,
       input.year,
     ),

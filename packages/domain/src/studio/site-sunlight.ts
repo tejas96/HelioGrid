@@ -1,7 +1,7 @@
 import type { Coordinate } from '../format/areas';
 import type { GroundPoint } from './ground';
 import { pointInside } from './roof-shape';
-import { type HeightGrid, heightAt, percentile, ringBox } from './site-grid';
+import { percentile, ringBox } from './site-grid';
 import {
   type Eye,
   type Skyline,
@@ -9,6 +9,7 @@ import {
   skylineAtBearing,
   skylinesJoined,
 } from './site-skyline';
+import { roofEyeAt, type SunBlockers } from './site-sun-blockers';
 import type { RoofSunlight } from './site-sun-shown';
 import { sunAt } from './sun';
 
@@ -17,7 +18,7 @@ import { sunAt } from './sun';
  * nothing shades it. The clear-sky sun on the 21st of each month, every half hour, weighed by how
  * high it stands; the sky's own light counted too, cut by how much of the sky the spot sees. It is
  * shade, never energy — PVGIS is the one energy source (`07-integrations.md` §1) — and it reads
- * the sun chart's own skyline, so the two agree.
+ * the one shade model the sun chart reads, from the same eyes, so the two agree.
  */
 
 export interface SunSample {
@@ -27,8 +28,6 @@ export interface SunSample {
   readonly weight: number;
 }
 
-/** The share of a clear day's light on a level roof that comes from the sky, not the sun's disc. */
-const SKY_SHARE = 0.2;
 const MONTHS = 12;
 const SAMPLE_DAY = 21;
 const HALF_HOUR_MS = 1_800_000;
@@ -63,8 +62,15 @@ export function skyViewOf(skyline: Skyline): number {
   return sum / skyline.elevationsDeg.length;
 }
 
-/** The share of the year's sun a spot under `skyline` keeps, 0 to 1. */
-export function sunShareOf(skyline: Skyline, samples: readonly SunSample[]): number {
+/**
+ * The share of the year's sun a spot under `skyline` keeps, 0 to 1: the sun's disc where it stands
+ * over the skyline, and the sky's light — `skyShare` of a level roof's — cut by how much sky it sees.
+ */
+export function sunShareOf(
+  skyline: Skyline,
+  samples: readonly SunSample[],
+  skyShare: number,
+): number {
   let all = 0;
   let kept = 0;
   for (const sample of samples) {
@@ -72,23 +78,24 @@ export function sunShareOf(skyline: Skyline, samples: readonly SunSample[]): num
     if (sample.elevationDeg >= skylineAtBearing(skyline, sample.azimuthDeg)) kept += sample.weight;
   }
   const direct = all === 0 ? 1 : kept / all;
-  return (1 - SKY_SHARE) * direct + SKY_SHARE * skyViewOf(skyline);
+  return (1 - skyShare) * direct + skyShare * skyViewOf(skyline);
+}
+
+/** What an eye sees on the shade model: its skyline with the far hills laid under it. */
+export function seenFrom(blockers: SunBlockers, eye: Eye): Skyline {
+  return skylinesJoined(skylineAt(blockers, eye), blockers.far);
 }
 
 /**
- * The share each eye keeps, on the height map and under the far hills, in the order given — the
- * Web Worker sends them back as they come, so a big roof fills in while it is worked.
+ * The share each eye keeps on the shade model, in the order given — the Web Worker sends them back
+ * as they come, so a big roof fills in while it is worked.
  */
 export function sunSharesOf(
-  grid: HeightGrid,
+  blockers: SunBlockers,
   eyes: readonly Eye[],
   samples: readonly SunSample[],
-  far: Skyline | null,
-  reachM?: number,
 ): number[] {
-  return eyes.map((eye) =>
-    sunShareOf(skylinesJoined(skylineAt(grid, eye, undefined, reachM), far), samples),
-  );
+  return eyes.map((eye) => sunShareOf(seenFrom(blockers, eye), samples, blockers.sky.share));
 }
 
 /** A roof's sunlight at a glance: its shadiest tenth, its middle and its sunniest tenth. */
@@ -105,21 +112,18 @@ export function sunlightSpread(shares: readonly number[]): {
   };
 }
 
-/** Sunlight is read on a roof every metre, each spot this far out at most (board G24). */
+/** Sunlight is read on a roof every metre (board G24). */
 const SUNLIGHT_CELL_M = 1;
-const SUNLIGHT_REACH_M = 60;
-/** A panel lies a little over the deck. */
-const SUNLIGHT_EYE_M = 0.3;
 
 /**
- * The share of the year's sun each metre of a roof keeps, read on the height map at the map's own
- * deck there, under the far hills. A metre the map does not cover is left out.
+ * The share of the year's sun each metre of roof `roof` keeps, from an eye over the roof as drawn
+ * at the metre's middle. A metre off the roof's deck, or that the map does not reach, is left out.
  */
 export function roofSunlightOf(
-  grid: HeightGrid,
+  blockers: SunBlockers,
+  roof: number,
   corners: readonly GroundPoint[],
   samples: readonly SunSample[],
-  far: Skyline | null,
 ): RoofSunlight {
   const box = ringBox(corners);
   const eyes: Eye[] = [];
@@ -127,11 +131,11 @@ export function roofSunlightOf(
     for (let north = box.south + SUNLIGHT_CELL_M / 2; north < box.north; north += SUNLIGHT_CELL_M) {
       const at = { east, north };
       if (!pointInside(at, corners)) continue;
-      const deck = heightAt(grid, at);
-      if (Number.isFinite(deck)) eyes.push({ ...at, height: deck + SUNLIGHT_EYE_M });
+      const eye = roofEyeAt(blockers, roof, at);
+      if (eye !== null) eyes.push(eye);
     }
   }
-  const shares = sunSharesOf(grid, eyes, samples, far, SUNLIGHT_REACH_M);
+  const shares = sunSharesOf(blockers, eyes, samples);
   return {
     cellM: SUNLIGHT_CELL_M,
     cells: eyes.map((eye, i) => ({ east: eye.east, north: eye.north, share: shares[i] ?? 1 })),

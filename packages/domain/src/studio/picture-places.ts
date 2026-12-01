@@ -10,6 +10,7 @@ import type { GroundPoint } from './ground';
 import type { History } from './history';
 import { roofPlaced, roofToCentimetre } from './roof-move';
 import type { ValueSetter } from './roof-parts';
+import type { RoofSunlight } from './site-sun-shown';
 
 /**
  * Each roof keeps one shape and its own place on each picture (RFC "Lines go with the picture").
@@ -237,4 +238,32 @@ export function truePlaceByOf(document: StudioDocument, roofId: string): ValueSe
     return shift !== undefined && (shift.east !== 0 || shift.north !== 0);
   });
   return own ? 'person' : 'system';
+}
+
+/**
+ * Each roof's sunlight laid back on the picture shown: it is worked out at the roof's Straight-down
+ * place, where the map is lined up, and each metre moves with its roof to where it stands on screen.
+ */
+export function sunlightOnScreen(
+  document: StudioDocument,
+  sunlight: Readonly<Record<string, RoofSunlight>>,
+): Record<string, RoofSunlight> {
+  const onScreen: Record<string, RoofSunlight> = {};
+  for (const roof of document.roofs) {
+    const read = sunlight[roof.id];
+    if (read === undefined) continue;
+    const by = roofShiftOn(document, roof, 'straight_down');
+    onScreen[roof.id] =
+      by.east === 0 && by.north === 0
+        ? read
+        : {
+            ...read,
+            cells: read.cells.map((cell) => ({
+              ...cell,
+              east: cell.east - by.east,
+              north: cell.north - by.north,
+            })),
+          };
+  }
+  return onScreen;
 }

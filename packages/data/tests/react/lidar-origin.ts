@@ -73,6 +73,8 @@ export async function opened(
   data: SiteDataWire | null = scanned(),
   readers: SiteReaders = readSiteInPlace,
   roof: StudioDocumentWire['roofs'][number] = TRACED,
+  /** More roofs after the first, in the design's order. */
+  others: readonly StudioDocumentWire['roofs'][number][] = [],
 ) {
   origin.designs = [aDesign(1)];
   origin.roles = [editor ? DESIGNS_ROLE : READS_ONLY_ROLE];
@@ -80,14 +82,14 @@ export async function opened(
   stored.document = {
     ...stored.document,
     drawnOn: { source: 'google', takenOn: null },
-    roofs: [roof],
+    roofs: [roof, ...others],
   };
   const view = mountedOver(
     () => useStudioScreen(designId(1), IN_FORMATS),
     undefined,
     (children) => createElement(SiteReaderProvider, { value: readers }, children),
   );
-  await waitFor(() => expect(view.result.current.document?.roofs).toHaveLength(1));
+  await waitFor(() => expect(view.result.current.document?.roofs).toHaveLength(1 + others.length));
   if (editor) await waitFor(() => expect(view.result.current.editing.kind).toBe('editor'));
   await waitFor(() => expect(view.result.current.site.read.kind).not.toBe('loading'));
   return view;

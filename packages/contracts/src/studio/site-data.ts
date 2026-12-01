@@ -93,6 +93,12 @@ export const siteDataSchema = z.object({
   straightDown: pictureGridWireSchema.nullable(),
   /** The far hills, from PVGIS; `null` where it did not answer or the place is over the sea. */
   farHorizon: skylineWireSchema.nullable(),
+  /**
+   * The share of a level roof's yearly light that comes from the sky, not the sun's disc, from
+   * PVGIS's monthly sun and sky split at the place, 0 to 1. Absent where PVGIS gave none: the
+   * studio then assumes 20 %. A reader from before it ignores it.
+   */
+  skyShare: z.number().min(0).max(1).optional(),
   /** The site's IANA time zone; `null` where the point is in none (at sea). */
   timeZone: z.string().min(1).max(64).nullable(),
   /** Whose data shows: each one's credit line shows where its data does. */

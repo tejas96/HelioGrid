@@ -14,8 +14,8 @@ export {
   type SiteScanReader,
 } from './site-readers';
 export {
+  type DrawnCuts,
   type GroundOutline,
-  type ShadeCut,
   type SunlightPiece,
   shadeCasterOf,
   shadeCatcherOf,

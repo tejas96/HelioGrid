@@ -81,10 +81,12 @@ export function useCanvasLidar(
           }),
     [lidar.picked, roofs, levels],
   );
-  const lit = view.on && view.sunlight && sunlight !== null;
+  const { sunlightKey } = site;
+  const lit = view.on && view.sunlight && sunlight !== null && sunlightKey !== null;
   const shade = useMemo(
-    () => (lit ? { patches, colours, opacity: 1 } : null),
-    [lit, patches, colours],
+    () =>
+      lit && sunlightKey !== null ? { patches, colours, sunKey: sunlightKey, opacity: 1 } : null,
+    [lit, patches, colours, sunlightKey],
   );
   const anchors = useMemo(
     () => (lidar.pins.length === 0 ? NONE : pinAnchorsOf(lidar.pins, levels)),

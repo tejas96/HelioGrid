@@ -80,6 +80,13 @@ export function distanceToRing(point: GroundPoint, ring: readonly GroundPoint[])
 }
 
 /** The box round a ring, `marginM` wider each way. */
+/** Whether a grid holds a point. */
+export const gridHolds = (grid: HeightGrid, p: GroundPoint): boolean =>
+  p.east >= grid.west &&
+  p.north >= grid.south &&
+  p.east < grid.west + grid.cols * grid.stepM &&
+  p.north < grid.south + grid.rows * grid.stepM;
+
 export function ringBox(ring: readonly GroundPoint[], marginM = 0): GroundBox {
   const easts = ring.map((p) => p.east);
   const norths = ring.map((p) => p.north);

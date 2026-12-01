@@ -20,11 +20,23 @@ const EAST_FROM_SOUTH = -90;
 const RIDGE_DEG = 12;
 const PLAINS_DEG = 1;
 
+/** The test suites' sky share of light, everywhere PVGIS answers. */
+export const memorySkyShare = 0.3;
+
 /**
- * The test suites' far hills: a ridge 12° high to the east, the plains elsewhere; nothing over the
- * sea at `uncoveredLatitude`.
+ * The test suites' far hills: a ridge 12° high to the east, the plains elsewhere; and the sky's
+ * share of light; nothing over the sea at `uncoveredLatitude`.
  */
 export class MemoryFarHorizon implements FarHorizonSource {
+  /** How many times the sky's share was asked: a kept one is not. */
+  skyAsked = 0;
+
+  async skyShareAt(point: Coordinate): Promise<number | null> {
+    this.skyAsked += 1;
+    if (point.longitude === surroundsUnansweredLongitude) throw new Error('no answer');
+    return atLatitude(point, uncoveredLatitude) ? null : memorySkyShare;
+  }
+
   async horizonAt(point: Coordinate): Promise<readonly FarHorizonPoint[] | null> {
     if (point.longitude === surroundsUnansweredLongitude) throw new Error('no answer');
     if (atLatitude(point, uncoveredLatitude)) return null;
