@@ -12,7 +12,7 @@ import { box, designOf, FACTS, kindOf, roofOf, SHED, stairOn, TERRACE } from './
 const STAIR = stairOn(box(0, 0, 3, 3));
 const listOf = (...roofs: Roof[]) => {
   const design = designOf(...roofs);
-  return roofListOf(design, FACTS, roofsWorked(design, FACTS));
+  return roofListOf(design, FACTS, roofsWorked(design, FACTS), 0);
 };
 const confirmed = { type: 'rcc', setBy: 'person', confirmed: true } as const;
 

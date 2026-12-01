@@ -1,4 +1,5 @@
-import { useEffect, useInsertionEffect, useRef } from 'react';
+import type CameraControlsImpl from 'camera-controls';
+import { type RefObject, useEffect, useInsertionEffect, useRef } from 'react';
 
 /** A press that lands on one of these is the arrow's, never the camera's. */
 const ARROW_SELECTOR = '[data-arrow="true"]';
@@ -38,4 +39,25 @@ export function useArrowPressHold(
       page.removeEventListener('pointercancel', release, true);
     };
   }, [map, holds]);
+}
+
+/**
+ * The camera holds still while a finger aims a corner, and while an arrow on the model is held:
+ * returns how a part says it holds or lets go.
+ */
+export function useCameraHolds(
+  controls: RefObject<CameraControlsImpl | null>,
+  map: HTMLCanvasElement,
+  arrowHeld: boolean,
+) {
+  const holds = useRef({ aim: false, arrow: false }).current;
+  const holdFor = (part: 'aim' | 'arrow', holding: boolean) => {
+    holds[part] = holding;
+    const rig = controls.current;
+    if (rig !== null) rig.enabled = !(holds.aim || holds.arrow);
+  };
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the arrow's hold is what moves it
+  useEffect(() => holdFor('arrow', arrowHeld), [arrowHeld]);
+  useArrowPressHold(map, arrowHeld, holds, holdFor);
+  return holdFor;
 }

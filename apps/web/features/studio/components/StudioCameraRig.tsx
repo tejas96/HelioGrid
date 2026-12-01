@@ -6,7 +6,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import type CameraControlsImpl from 'camera-controls';
 import { memo, type RefObject, useEffect, useRef } from 'react';
 import { Fog, type PerspectiveCamera, Vector3 } from 'three';
-import { useArrowPressHold } from '../hooks/use-arrow-press-hold';
+import { useCameraHolds } from '../hooks/use-arrow-press-hold';
 import { useCameraFraming } from '../hooks/use-camera-framing';
 import { useGlidingMiddle, useLookHeight } from '../hooks/use-gliding-middle';
 import { useStudioWheel } from '../hooks/use-studio-wheel';
@@ -26,6 +26,7 @@ import {
   type SunFrame,
   sunViewOf,
 } from './camera-poses';
+import { type Reveal, useFrameOn } from './camera-reveal';
 import { SceneLens } from './scene-lens';
 
 export type { StudioDrive } from './camera-drive';
@@ -54,6 +55,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   onTurn,
   fit,
   frameOn,
+  reveal,
   arrowHeld,
   lidar,
   sun,
@@ -70,6 +72,8 @@ export const StudioCameraRig = memo(function StudioCameraRig({
    * new roof is in it. The camera stays in its view.
    */
   frameOn: object | null;
+  /** A roof just closed: kept in view by the smallest move, the zoom kept; `null` with none. */
+  reveal: Reveal | null;
   /** The picture's sharp ground: the camera never shows past it. `null`: the grid, or no picture yet. */
   clear: ClearGround | null;
   /** The picture's ground per pixel: how close the camera comes, and what the first view opens on. */
@@ -189,22 +193,11 @@ export const StudioCameraRig = memo(function StudioCameraRig({
     poseFor(view, !still && was !== null && was.view !== view, was !== null && was.view !== view);
   });
 
-  // A frame the page asks for keeps the person's own turn and tilt: only a new view poses them.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new close is what asks for the frame
-  useEffect(() => {
-    if (frameOn !== null) poseFor(view, !still, true, false);
-  }, [frameOn]);
+  useFrameOn(frameOn, reveal, controls, { camera, size, free, still, invalidate }, () =>
+    poseFor(view, !still, true, false),
+  );
   useLookHeight(controls, posed, framing.lookUp, fit?.upM ?? 0, still, arrowHeld, invalidate);
-  // The camera holds still while a finger aims a corner, and while an arrow on the model is held.
-  const holds = useRef({ aim: false, arrow: false }).current;
-  const holdFor = (part: 'aim' | 'arrow', holding: boolean) => {
-    holds[part] = holding;
-    const rig = controls.current;
-    if (rig !== null) rig.enabled = !(holds.aim || holds.arrow);
-  };
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the arrow's hold is what moves it
-  useEffect(() => holdFor('arrow', arrowHeld), [arrowHeld]);
-  useArrowPressHold(map, arrowHeld, holds, holdFor);
+  const holdFor = useCameraHolds(controls, map, arrowHeld);
 
   // LiDAR keeps the view to a tilt its scan reads at: opened from a low camera, it rises to it.
   // biome-ignore lint/correctness/useExhaustiveDependencies: LiDAR turning on or off is what moves it
@@ -257,8 +250,10 @@ export const StudioCameraRig = memo(function StudioCameraRig({
         : (openingDistance(openingMetresPerPixel, size, window.devicePixelRatio) ??
           fitDistance(screen, bars));
     const { upM, ...middle } = fitMiddle(fit);
+    // A frame of the roofs never widens the far limit: the picture always fills the view, and a
+    // limit a frame once widened (the sun's path) is let go here.
     flyTo(rig, {
-      distance: spread === null ? 0 : distance,
+      distance: 0,
       going: distance,
       at: new Vector3(middle.east, upM, -middle.north),
       tilt: poseTilt(to, lidar, turn, framing.tiltOf(rig)),

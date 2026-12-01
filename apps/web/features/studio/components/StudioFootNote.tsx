@@ -56,7 +56,6 @@ export function StudioFootNote({
       data-tone={tone}
       data-chips={chips !== null}
       data-above-job={aboveJob}
-      data-closable={close !== null}
     >
       <span className="hg-studio-bar-sign" aria-hidden>
         {typeof sign === 'number' ? (

@@ -1,28 +1,27 @@
 import { compassOf } from './compass';
 import type { Roof, StudioDocument } from './document';
 import type { GroundPoint } from './ground';
+import { checksOf } from './roof-checks';
 import { roofCrossingsOf } from './roof-crossings';
 import { handFacesDrawn, handFacesKept } from './roof-hand-faces';
 import { belongsTo, roofKindOf, roofSidesOf, standsOn } from './roof-kind';
 import { type RoofFacts, roofHasWalls, roofOwnHeightM, roofShapeNow } from './roof-levels';
-import type { RoofRow } from './roof-list';
+import type { RoofCheck, RoofRow } from './roof-list';
 import { type RoofShape, shapePickOf } from './roof-material';
 import { roofNameOf } from './roof-names';
 import { type NumberAt, PARAPET_CHECK_ABOVE_M, type RoofNumber } from './roof-numbers';
 import { type EdgeStretch, parapetNow } from './roof-open-edges';
 import type { RoofKind } from './roof-parts';
-import { edgeLengths } from './roof-shape';
 import {
   floorAt,
   floorTicks,
   type ParapetApart,
   type RoofSheetRows,
   type SlopeWay,
-  type StairsRow,
   type WayAt,
 } from './roof-sheet-rows';
 import { glassSideOf, lowSideOf, sideBearing } from './roof-slope-way';
-import { stairsOf, stairsSidesOf } from './roof-stairs';
+import { stairsRowOf } from './roof-stairs-row';
 import { STICKS_OUT_MIN_M, sticksOutM } from './roof-sticks-out';
 import { roofNumberOf } from './roof-values';
 import type { RoofsWorked } from './roof-worked';
@@ -214,30 +213,27 @@ function apartOf(
   };
 }
 
-/** A stair room's Stairs row: its open sides, each by the way it looks, and where the stairs are. */
-function stairsRowOf(
+/** Why roof `index` waits for a person to check it; empty when nothing does. */
+export function roofChecksOf(
   document: StudioDocument,
   index: number,
   facts: RoofFacts,
   worked: RoofsWorked,
-): StairsRow {
-  const roof = document.roofs[index] as Roof;
-  const stairs = stairsOf(document, worked.edges, facts.clearPathM);
-  const lengths = edgeLengths(roof.corners);
-  const sides = stairsSidesOf(document, worked.edges, index).map((side) => ({
-    side,
-    faces: compassOf(sideBearing(roof.corners, side)),
-    middleM: (lengths[side] ?? 0) / 2,
-  }));
-  const on =
-    stairs === null
-      ? null
-      : stairs.roof === index
-        ? stairs.side
-        : stairs.outside
-          ? 'outside'
-          : null;
-  return { sides, on, byPerson: stairs?.byPerson ?? false };
+  latitude: number,
+): RoofCheck[] {
+  const roof = document.roofs[index];
+  if (roof === undefined) return [];
+  const at: RowFacts = { document, index, roof, facts, shape: roofShapeNow(roof, facts), latitude };
+  const built = worked.built[index] ?? null;
+  const hole = roofKindOf(roof) === 'hole';
+  return checksOf({
+    roof,
+    kind: kindRowOf(at),
+    material: !hole && roof.material?.confirmed !== true,
+    slope: built === null ? null : slopeRowOf(at, built),
+    parapet: parapetRowOf(at, worked.edges[index] ?? []),
+    crossings: roofCrossingsOf(document, index, facts).length,
+  });
 }
 
 /** The roof's sheet, row by row. */
@@ -284,8 +280,9 @@ export function roofSheetRowsOf(
       shape === 'any' && !hole
         ? { drawn: handFacesDrawn(roof), count: handFacesKept(roof).length }
         : null,
+    // The list's rule, and what only the list knows: a height map that reads the roof unclearly.
     waits:
-      crossings.length > 0 ||
-      [materialWaits, kind?.waits, slope?.waits, parapet?.waits].some((each) => each === true),
+      checksOf({ roof, kind, material: materialWaits, slope, parapet, crossings: crossings.length })
+        .length > 0 || row.checks.includes('unclear'),
   };
 }

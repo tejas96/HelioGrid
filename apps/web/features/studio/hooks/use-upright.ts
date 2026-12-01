@@ -1,5 +1,7 @@
 'use client';
+import { typesText } from '@heliogrid/data/react';
 import { type RefObject, useLayoutEffect, useSyncExternalStore } from 'react';
+import { keyFieldOf } from './key-field';
 
 /** The page's own shape, the same one a stylesheet's `orientation` reads. */
 const UPRIGHT = '(orientation: portrait)';
@@ -22,7 +24,8 @@ export function useUpright(frame: RefObject<HTMLElement | null>): boolean {
 }
 
 function read(): boolean {
-  const typing = document.activeElement?.matches('input, textarea, [contenteditable]') ?? false;
+  // A slider or a switch takes no typing: the keyboard is not up, the shape is read.
+  const typing = typesText(keyFieldOf(document.activeElement));
   if (!typing) held = window.matchMedia(UPRIGHT).matches;
   return held;
 }

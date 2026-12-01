@@ -29,15 +29,32 @@
   font-size: var(--fs-caption);
 }
 
-/* An upright phone, where a note takes the foot's whole width (studio-tools.css). It lies over the
-   foot and moves nothing (owner): every tool keeps its place, and what it covers (the pencil, the
-   tool row) waits under it whole — nothing peeks over its edge, and nothing can be tapped or reached
-   by Tab through it. × gives them back. */
+/* A phone, upright or held sideways: a note stands at the top, under the head, across the
+   screen's width (owner, 30 Nov). It covers no tool, it leaves the thumb's half of the map clear
+   for drawing, and its words have the most room. It comes in from the head, a little drop. LiDAR's
+   foot keeps its own place above the tools (`--hg-studio-foot-tools`, studio-lidar.css). */
 @media (width < 968px) {
-  .hg-studio[data-upright="true"]:has(
-      > .hg-studio-bar[data-kind="note"][data-closable="true"]:not([data-above-job="true"])
-    )
-    :is(.hg-studio-pencil, .hg-studio-tools[data-side="row"]) {
-    visibility: hidden;
+  .hg-studio {
+    --hg-studio-foot-tools: calc(
+      max(
+        2 *
+        max(var(--studio-tool), var(--touch-min)),
+        2 *
+        var(--studio-tool) +
+        var(--studio-gap)
+      ) +
+      var(--studio-gap)
+    );
+  }
+
+  .hg-studio .hg-studio-bar[data-kind="note"]:not([data-above-job="true"], .hg-lidar-bar) {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    align-self: start;
+    justify-self: stretch;
+    max-inline-size: 100%;
+    margin-block-end: 0;
+    --pop-rise: calc(-1 * var(--sp-1));
+    animation-name: hg-pop-in;
   }
 }

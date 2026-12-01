@@ -5,6 +5,7 @@ import { roofHeightReset, roofHeightSet } from '../../src/studio/roof-height';
 import type { SiteDataStamp } from '../../src/studio/site-data';
 import {
   historyWithSiteHeights,
+  onlySiteHeightsBetween,
   type RoofDataRead,
   type SiteFit,
   siteFitLineOf,
@@ -213,5 +214,25 @@ describe('the map against the open roof (board G21, G22)', () => {
     ['a clear read: LiDAR shows how far the scan sits', fitOf(0.9), null],
   ] as const)('%s', (_, fit, line) => {
     expect(siteFitLineOf(fit)).toBe(line);
+  });
+});
+
+describe('a design that differs only by the data’s own heights (the LiDAR “Moved” note)', () => {
+  const plain = designOf(TERRACE);
+  const read = withSiteHeights(plain, readsOf({ terrace: flat(9.1) }), FACTS);
+  const personSet = roofHeightSet(plain, 0, 7.5);
+  if (personSet.kind !== 'done') throw new Error('refused');
+  const byPerson = personSet.document;
+  it.each([
+    // before → after: only the data's work between them
+    ['the same design', plain, plain, true],
+    ['the data’s height and stamp written in', plain, read, true],
+    ['a height a person set', plain, byPerson, false],
+    ['a person’s height handed back to the data', byPerson, roofHeightReset(byPerson, 0), false],
+    ['a roof moved', plain, designOf({ ...TERRACE, corners: box(1, 0, 10, 8) }), false],
+    ['another picture shown', plain, { ...plain, picture: 'none' as const }, false],
+    ['a roof added', plain, designOf(TERRACE, STAIR), false],
+  ])('%s', (_why, before, after, only) => {
+    expect(onlySiteHeightsBetween(before, after)).toBe(only);
   });
 });

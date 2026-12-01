@@ -1,6 +1,6 @@
 'use client';
 import type { SiteDataWire, SkyPicturePiece } from '@heliogrid/contracts';
-import type { Read, SiteLineUp, StudioDocument } from '@heliogrid/domain';
+import { type Read, roofsOn, type SiteLineUp, type StudioDocument } from '@heliogrid/domain';
 import type { BuildingScanFit, DrawnBuilding } from '@heliogrid/domain/studio-kernel';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
@@ -66,11 +66,6 @@ function useScanMesh(
 export function useLidarScan(input: {
   readonly designId: string;
   readonly on: boolean;
-  /**
-   * The fits are wanted with LiDAR off too: the top view on the straight-down picture says when
-   * roofs sit off their spot (board frame 20).
-   */
-  readonly fitsWanted: boolean;
   readonly read: Read<SiteDataWire>;
   readonly document: StudioDocument | null;
   readonly buildings: readonly DrawnBuilding[];
@@ -86,7 +81,7 @@ export function useLidarScan(input: {
    * The fits last answered, for the roofs as they were then: what says roofs sit off their spot
    * reads them, so it holds steady while new ones are worked out. Match never does.
    */
-  readonly lastFits: readonly BuildingScanFit[] | null;
+  readonly lastFits: ReadonlyMap<string, BuildingScanFit> | null;
   /** After the scan's maths broke (its worker failed): ask again. */
   readonly retry: () => void;
 } {
@@ -104,7 +99,8 @@ export function useLidarScan(input: {
     if (online) setFailed(false);
   }, [online]);
   const live = on && scan === 'in';
-  const fitting = (on || input.fitsWanted) && scan === 'in';
+  // Only LiDAR reads the fits: no fit is worked in the top view.
+  const fitting = on && scan === 'in';
   // The straight-down photo: the sky picture route's, the same read the picture panel shows.
   const photoQuery = useQuery({
     queryKey: [...queryKeys.studio.design(tenantId, input.designId), 'sky-picture', true],
@@ -119,8 +115,11 @@ export function useLidarScan(input: {
   const wire = read.kind === 'ready' ? read.value : null;
   const ask = useMemo((): Parameters<SiteFitReader>[0] | null => {
     if (wire === null || document === null) return null;
+    // The scan lies at the straight-down places: each roof is fitted at its place there, whatever
+    // picture shows.
+    const down = roofsOn(document, 'straight_down');
     const shape = (i: number) => {
-      const roof = document.roofs[i];
+      const roof = down[i];
       return roof === undefined ? [] : [{ id: roof.id, corners: roof.corners }];
     };
     return {
@@ -134,13 +133,10 @@ export function useLidarScan(input: {
     };
   }, [wire, document, buildings, lineUp]);
   // The fits and the ask they answer: they count only for the roofs and the line-up asked of.
-  const [answered, setAnswered] = useState<{
-    readonly ask: object;
-    readonly fits: readonly BuildingScanFit[];
-  } | null>(null);
+  const [answered, setAnswered] = useState<FitsAnswered | null>(null);
   useEffect(() => {
     // Off and not wanted, they are forgotten.
-    if (!on && !input.fitsWanted) {
+    if (!on) {
       setAnswered(null);
       return;
     }
@@ -155,7 +151,7 @@ export function useLidarScan(input: {
     return () => {
       current = false;
     };
-  }, [on, input.fitsWanted, fitting, failed, ask, readers, fail]);
+  }, [on, fitting, failed, ask, readers, fail]);
   const mesh = useScanMesh(live, input.layers, readers.scan, failed, fail);
   // A move made since they were worked out leaves them stale: Match waits for the new ones.
   const fits = answered !== null && answered.ask === ask ? answered.fits : null;
@@ -164,8 +160,30 @@ export function useLidarScan(input: {
     scan: shown,
     photo,
     fits,
-    lastFits: answered?.fits ?? null,
+    lastFits: useMemo(() => fitsByRoof(answered), [answered]),
     mesh,
     retry: () => setFailed(false),
   };
+}
+
+/** The fits answered, and the ask they answer. */
+interface FitsAnswered {
+  readonly ask: Parameters<SiteFitReader>[0];
+  readonly fits: readonly BuildingScanFit[];
+}
+
+/**
+ * The fits last answered, each under the id of its building's first roof on the ground as asked:
+ * a building is matched to its own fit by its roof, never by its number, which an edit since may
+ * have changed.
+ */
+function fitsByRoof(answered: FitsAnswered | null): ReadonlyMap<string, BuildingScanFit> | null {
+  if (answered === null) return null;
+  const by = new Map<string, BuildingScanFit>();
+  answered.ask.drawn.forEach((building, i) => {
+    const id = building.ground[0]?.id;
+    const fit = answered.fits[i];
+    if (id !== undefined && fit !== undefined) by.set(id, fit);
+  });
+  return by;
 }

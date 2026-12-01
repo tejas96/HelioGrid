@@ -1,4 +1,5 @@
 import { lengthHeld, type RoofEdgeTrust } from './document';
+import { inside, overRoof, type ScreenPoint, standsWithin } from './screen-shapes';
 
 /**
  * Where each length label sits on the screen (`T-M05-002`, part b). A label lies along its edge,
@@ -9,11 +10,7 @@ import { lengthHeld, type RoofEdgeTrust } from './document';
  * to see always show. Everything here is in screen pixels: the screen measures, this decides.
  */
 
-/** A point on the screen, in CSS pixels, y down. */
-export interface ScreenPoint {
-  readonly x: number;
-  readonly y: number;
-}
+export type { ScreenPoint } from './screen-shapes';
 
 /** One edge's label, as the screen measured it. */
 export interface LabelAsk {
@@ -68,20 +65,6 @@ export const CORNER_TOUCH_PX = 44;
 /** A label moves out from its edge in steps this long, and no farther than this, to clear them. */
 const CLEAR_STEP_PX = 2;
 const CLEAR_MOST_PX = 64;
-
-/** Whether a point lies inside a polygon (even-odd). */
-function inside(point: ScreenPoint, corners: readonly ScreenPoint[]): boolean {
-  let within = false;
-  for (let i = 0, j = corners.length - 1; i < corners.length; j = i++) {
-    const a = corners[i] as ScreenPoint;
-    const b = corners[j] as ScreenPoint;
-    if (a.y > point.y !== b.y > point.y) {
-      const crossX = ((b.x - a.x) * (point.y - a.y)) / (b.y - a.y) + a.x;
-      if (point.x < crossX) within = !within;
-    }
-  }
-  return within;
-}
 
 /** The turn that reads left to right: an edge drawn right to left reads the same way round. */
 function readableDegrees(from: ScreenPoint, to: ScreenPoint): number {
@@ -229,7 +212,7 @@ function placeOne(
 /**
  * Every roof's labels, in the order asked. The handles are laid first, then the labels that always
  * show; then the picture lengths, the longest first, each one shown only where it touches none laid
- * before it.
+ * before it and lies over no other roof.
  */
 export function labelLayoutOf(
   roofs: readonly RoofLabelAsk[],
@@ -247,7 +230,12 @@ export function labelLayoutOf(
   );
   const shown = placed.map((labels) => labels.map(() => true));
   for (const { label, r, e } of order) {
-    const touches = laid.some((box) => boxesTouch(box, label.box));
+    const own = (roofs[r] as RoofLabelAsk).corners;
+    const over = roofs.some(
+      (other, o) =>
+        o !== r && !standsWithin(own, other.corners) && overRoof(label.box, other.corners),
+    );
+    const touches = over || laid.some((box) => boxesTouch(box, label.box));
     if (touches && !label.keeps) {
       (shown[r] as boolean[])[e] = false;
       continue;

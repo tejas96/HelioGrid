@@ -67,16 +67,26 @@
     color-mix(in srgb, var(--scene-shade) 60%, transparent);
 }
 
-.hg-studio-chip-title,
 .hg-studio-chip-source {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* An upright phone: the chip names the picture alone, so the head stays low over the map; each
+   picture's source and sharpness are in the Picture menu (owner, 30 Nov). */
+@media (width < 968px) {
+  .hg-studio[data-upright="true"] .hg-studio-chip-source {
+    display: none;
+  }
+}
+
+/* The picture's name is never cut: where the head is narrow (a phone) it wraps to a second line. */
 .hg-studio-chip-title {
   font-size: var(--fs-body-sm);
   font-weight: var(--fw-medium);
+  line-height: var(--lh-body-sm);
+  overflow-wrap: break-word;
 }
 
 .hg-studio-chip-source {

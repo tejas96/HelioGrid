@@ -211,9 +211,12 @@
 }
 
 /* The sun chart (board G10): a sheet in the bar's place, the chart across it, the days below. */
-.hg-sun-chart {
+/* The chart stands above the sun bar, which stays under it: its foot is the bar's top
+   (`--hg-foot-room`, the bar measured), so the bar's slider still moves the chart's dot. */
+.hg-studio .hg-roof-sheet.hg-sun-chart {
   inline-size: min(100%, calc(var(--sp-24) * 6.75));
-  max-block-size: min(100%, 70dvh);
+  margin-block-end: calc(var(--hg-foot-room, 0px) + var(--studio-gap));
+  max-block-size: min(calc(100% - var(--hg-foot-room, 0px) - var(--studio-gap)), 70dvh);
   overflow-y: auto;
 }
 

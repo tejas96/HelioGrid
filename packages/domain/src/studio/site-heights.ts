@@ -204,6 +204,35 @@ export function historyWithSiteHeights(
   return same ? history : { ...history, past, present, future };
 }
 
+/**
+ * Whether `after` is `before` with only the data's own work written in (`withSiteHeights`): a
+ * height the data set or stood down, and the data's stamp. A change a person made never is, so
+ * what is said of the last change stays while the map reads the roofs where they now stand.
+ */
+export function onlySiteHeightsBetween(before: StudioDocument, after: StudioDocument): boolean {
+  if (before === after) return true;
+  if (before.roofs.length !== after.roofs.length) return false;
+  if (!sameBut(before, after, ['roofs', 'site'])) return false;
+  if (!sameBut(before.site ?? {}, after.site ?? {}, ['dataStamp'])) return false;
+  return before.roofs.every((roof, i) => {
+    const now = after.roofs[i];
+    if (now === undefined) return false;
+    if (roof === now) return true;
+    const byData = roof.height?.setBy !== 'person' && now.height?.setBy !== 'person';
+    return byData && sameBut(roof, now, ['height']);
+  });
+}
+
+/** Every field the same object in both, but those named. */
+function sameBut(a: object, b: object, but: readonly string[]): boolean {
+  const fields = new Set([...Object.keys(a), ...Object.keys(b)]);
+  return [...fields].every(
+    (field) =>
+      but.includes(field) ||
+      (a as Record<string, unknown>)[field] === (b as Record<string, unknown>)[field],
+  );
+}
+
 /** The one line the roof's sheet says of the map (board G21). */
 export type SiteFitLine = 'unclear';
 

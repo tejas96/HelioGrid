@@ -32,6 +32,21 @@ describe('the change between two designs', () => {
       { ...drawn, roofs: [{ ...roof, corners: [p(0, 0), p(9, 0), p(8, 6), p(0, 6)] }] },
       'shape',
     ],
+    [
+      'a corner moved, and the system read a new height for the new shape',
+      { ...drawn, roofs: [{ ...roof, height: { metres: 6, setBy: 'system' } }] },
+      {
+        ...drawn,
+        roofs: [
+          {
+            ...roof,
+            corners: [p(0, 0), p(9, 0), p(8, 6), p(0, 6)],
+            height: { metres: 6.4, setBy: 'system' },
+          },
+        ],
+      },
+      'shape',
+    ],
     ['nothing a person sees', EMPTY_STUDIO_DOCUMENT, EMPTY_STUDIO_DOCUMENT, 'other'],
   ] as const)('%s: %s', (_why, before, after, change) => {
     expect(studioChangeOf(before as StudioDocument, after as StudioDocument)).toBe(change);

@@ -84,8 +84,9 @@ export interface BuildingScanFit {
 
 /**
  * Match the scan: each building moved by its shift as one piece, then each of its flat roofs the
- * scan reads hands its height back to the data (`withSiteHeights` sets it from the read at its new
- * place, less what it stands on). A sloped roof keeps its height: a slope is no one number.
+ * scan reads, at the system's height, hands its height back to the data (`withSiteHeights` sets it
+ * from the read at its new place, less what it stands on). A person's height is never dropped, and
+ * a sloped roof keeps its height: a slope is no one number.
  */
 export function scanMatched(
   document: StudioDocument,
@@ -101,11 +102,22 @@ export function scanMatched(
     }
     for (const index of building.members) {
       const roof = working.roofs[index];
-      if (roof === undefined || !roofIsFlat(roof, facts)) continue;
-      if (fit.reads[roof.id]?.kind === 'roof') working = roofHeightReset(working, index);
+      if (roof !== undefined && handsHeight(roof, fit, facts)) {
+        working = roofHeightReset(working, index);
+      }
     }
   }
   return working;
+}
+
+/**
+ * Whether Match hands a roof's height to the scan: a flat roof at the system's height that the scan
+ * reads clearly. A person's height is kept, and an unclear read is no height to hand over.
+ */
+function handsHeight(roof: Roof, fit: BuildingScanFit, facts: RoofFacts): boolean {
+  if (!roofIsFlat(roof, facts) || roof.height?.setBy === 'person') return false;
+  const read = fit.reads[roof.id];
+  return read?.kind === 'roof' && read.clear;
 }
 
 /**

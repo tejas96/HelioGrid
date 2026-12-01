@@ -124,6 +124,8 @@ export function useRoofSheet({
   const [pull, setPull] = useState<HeightPull | null>(null);
   // The height in hand a move reads when it runs; it changes only with the one shown.
   const hand = useRef<number | null>(null);
+  // The height in hand was typed: kept unless it is the same to the centimetre.
+  const handTyped = useRef(false);
   const setInHand = useCallback((metres: number | null) => {
     hand.current = metres;
     setInHandShown(metres);
@@ -174,6 +176,7 @@ export function useRoofSheet({
   };
   const hold = (metres: number | null, entry: LengthEntry | null = null) => {
     hand.current = metres;
+    handTyped.current = entry !== null;
     setInHand(metres);
     setTyped(entry);
     setRefusal(null);
@@ -189,7 +192,8 @@ export function useRoofSheet({
       hold(null);
       return true;
     }
-    const kept = roofHeightKept(at.present, index, hand.current, startOf(at.present, index));
+    const start = startOf(at.present, index);
+    const kept = roofHeightKept(at.present, index, hand.current, start, handTyped.current);
     if (kept?.kind === 'refused') {
       setRefusal(kept.refusal);
       return false;

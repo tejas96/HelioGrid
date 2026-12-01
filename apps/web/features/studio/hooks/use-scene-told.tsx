@@ -2,6 +2,7 @@
 import type { TranslatedText } from '@heliogrid/contracts';
 import { type ReactNode, type RefObject, useCallback, useMemo } from 'react';
 import type { StudioCompassHandle } from '../components/StudioCompass';
+import { useFocusKept } from './use-focus-kept';
 
 /**
  * What the canvas hands the scene that the scene only calls or shows: the same each render, so the
@@ -27,5 +28,6 @@ export function useSceneTold(
     [noSceneWords],
   );
   const toMap = useCallback(() => map.current?.focus(), [map]);
+  useFocusKept(map, toMap);
   return { onTurn, noScene, toMap };
 }

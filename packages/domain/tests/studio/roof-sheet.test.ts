@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Roof, StudioDocument } from '../../src/studio/document';
 import { EMPTY_STUDIO_DOCUMENT } from '../../src/studio/document';
 import type { GroundPoint } from '../../src/studio/ground';
-import { roofHeightKept, roofHeightStepped } from '../../src/studio/roof-height';
+import { roofHeightKept, roofHeightStepped, sameRoofHeight } from '../../src/studio/roof-height';
 import { roofSheetOf, roofsWithSheet } from '../../src/studio/roof-sheet';
 import { run } from './roof-step-run';
 
@@ -103,14 +103,31 @@ describe('Edit outline in 2D picks the roof and says its height (T-M05-002)', ()
 
 describe('a height kept: nothing, a change, or why not (T-M05-002)', () => {
   it.each([
-    // in hand → kept as
-    [null, null],
-    [3.04, null],
-    [3.05, 'done'],
-    [0.2, 'refused'],
-    [400, 'refused'],
-  ] as const)('%s m in hand on a 3 m roof: %s', (inHand, kind) => {
-    expect(roofHeightKept(design, 0, inHand, 3)?.kind ?? null).toBe(kind);
+    // in hand, typed → kept as
+    [null, false, null],
+    [3.04, false, null],
+    [3.05, false, 'done'],
+    [0.2, false, 'refused'],
+    [400, false, 'refused'],
+    // A typed height is kept unless it is the same to the centimetre.
+    [3.01, true, 'done'],
+    [2.99, true, 'done'],
+    [3.004, true, null],
+    [3, true, null],
+  ] as const)('%s m in hand on a 3 m roof, typed %s: %s', (inHand, typed, kind) => {
+    expect(roofHeightKept(design, 0, inHand, 3, typed)?.kind ?? null).toBe(kind);
+  });
+});
+
+describe('sameRoofHeight: one rule for "the same height", to the centimetre', () => {
+  it.each([
+    [3, 3, true],
+    [3, 3.004, true],
+    [3, 3.006, false],
+    [3, 3.01, false],
+    [3, 2.99, false],
+  ] as const)('%s and %s: %s', (a, b, same) => {
+    expect(sameRoofHeight(a, b)).toBe(same);
   });
 });
 

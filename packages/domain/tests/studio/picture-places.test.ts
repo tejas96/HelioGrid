@@ -102,6 +102,25 @@ describe('switching pictures', () => {
     expect(roofsOn({ ...fresh, roofs: fresh.roofs }, 'sky')[2]?.corners[0]).toEqual(p(4, 2));
   });
 
+  it('a stair room set free of its roof keeps its place on every picture', () => {
+    const down = pictureSwitched(designOf(TERRACE), 'straight_down');
+    const moved = placesKept(down, roofsMoved(down, [0], p(2, 0)).document);
+    // Drawn after its roof moved: it has no place of its own, and stands where its roof puts it.
+    const both = { ...moved, roofs: [...moved.roofs, stairOn(box(4, 2, 3, 3))] };
+    const skyBefore = firstCorner(pictureSwitched(both, 'sky'), 1);
+    const stair = both.roofs[1] as (typeof both.roofs)[number];
+    const { on: _on, ...free } = stair;
+    const freed = {
+      ...both,
+      roofs: [
+        both.roofs[0] as (typeof both.roofs)[number],
+        { ...free, corners: stair.corners.map((c) => p(c.east + 10, c.north)) },
+      ],
+    };
+    const kept = placesKept(both, freed);
+    expect(firstCorner(pictureSwitched(kept, 'sky'), 1)).toEqual(skyBefore);
+  });
+
   it('a part moved back to where it stood keeps that place, not its roof’s', () => {
     const down = pictureSwitched(designOf(TERRACE, stairOn(box(2, 2, 3, 3))), 'straight_down');
     const both = placesKept(down, roofsMoved(down, [0], p(2, 0)).document);
@@ -218,6 +237,14 @@ describe('what a switch is called, and your picture laid or taken off', () => {
 });
 
 describe('a first length', () => {
+  it('typed on a sky-traced roof while your picture shows keeps the sky picture its size', () => {
+    const own = pictureSwitched(SKY, 'own');
+    const set = lengthSet(own, 0, 0, 20, 'typed');
+    if (set.kind !== 'done') throw new Error('refused');
+    expect(set.document.pictureScale).toBe(SKY.pictureScale);
+    expect(roofsOn(set.document, 'sky')[1]?.corners).toEqual(SKY.roofs[1]?.corners);
+  });
+
   it('stretches the roofs on the picture sized; on Straight-down each keeps its place', () => {
     const sky = pictureSwitched(pictureSwitched(SKY, 'straight_down'), 'sky');
     const sized = lengthSet(sky, 0, 0, 20, 'typed');
@@ -231,6 +258,11 @@ describe('a first length', () => {
     [
       'on the straight-down picture, in true metres, sizes nothing',
       pictureSwitched(SKY, 'straight_down'),
+      false,
+    ],
+    [
+      'on a sky-traced roof while your picture shows sizes nothing: its lines are where your picture has them',
+      pictureSwitched(SKY, 'own'),
       false,
     ],
   ])('%s', (_, design, sizes) => {

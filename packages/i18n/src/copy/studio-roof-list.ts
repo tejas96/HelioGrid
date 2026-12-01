@@ -1,5 +1,6 @@
 import type { TranslatedText } from '@heliogrid/contracts';
 import type {
+  RoofCheck,
   RoofFixedLike,
   RoofMaterial,
   RoofMaterialGroup,
@@ -26,8 +27,15 @@ const LIST = {
   roofsCount: /*i18n*/ { id: 'Roofs, {count}' },
   roofsWaiting: /*i18n*/ { id: 'Roofs, {count}, {waiting} to check' },
   waiting: /*i18n*/ { id: '{name}: to check' },
+  // Why a row waits, each in its own words (one rule with the roof's sheet).
+  checkKind: /*i18n*/ { id: 'Check what it is' },
+  checkMaterial: /*i18n*/ { id: 'Check what it is made of' },
+  checkSlope: /*i18n*/ { id: 'Check its slope' },
+  checkParapet: /*i18n*/ { id: 'Check the parapet height' },
+  checkCrossing: /*i18n*/ { id: 'Check where it meets another roof' },
+  checkUnclear: /*i18n*/ { id: 'The height map is unclear here' },
   sitsMain: /*i18n*/ { id: 'Main roof' },
-  sitsGround: /*i18n*/ { id: 'On the ground' },
+  sitsGround: /*i18n*/ { id: 'Separate building' },
   sitsBeside: /*i18n*/ { id: 'Beside {roof}' },
   sitsAbove: /*i18n*/ { id: '{height} above {roof}' },
   sitsIn: /*i18n*/ { id: 'In {roof}' },
@@ -125,6 +133,15 @@ function sitsWord(t: T, sits: RoofRow['sits'], height: (metres: number) => strin
 }
 
 /** The words of Roofs, its button and the material picker, part of the studio canvas's. */
+const CHECK: Readonly<Record<RoofCheck, { readonly id: string }>> = {
+  kind: LIST.checkKind,
+  material: LIST.checkMaterial,
+  slope: LIST.checkSlope,
+  parapet: LIST.checkParapet,
+  crossing: LIST.checkCrossing,
+  unclear: LIST.checkUnclear,
+};
+
 export function studioRoofListWords(t: T) {
   return {
     /** "3 roofs · 81 m² of roof": the area already formatted. */
@@ -137,6 +154,8 @@ export function studioRoofListWords(t: T) {
     rowName: (name: RoofName) => roofNameWord(t, name),
     /** A row whose material or kind waits, spoken with its name. */
     rowWaiting: (name: RoofName) => t(LIST.waiting, { name: roofNameWord(t, name) }),
+    /** Why a row waits for a person to check it, one reason in words. */
+    rowCheck: (check: RoofCheck) => t(CHECK[check]),
     rowSits: (sits: RoofRow['sits'], height: (metres: number) => string) =>
       sitsWord(t, sits, height),
     rowMaterial: (material: NonNullable<RoofRow['material']>) => materialWord(t, material),

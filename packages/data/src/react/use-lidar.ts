@@ -5,6 +5,7 @@ import {
   type History,
   type LidarEvent,
   type LidarView,
+  onlySiteHeightsBetween,
   type Read,
   type RoofFacts,
   type RoofSunlight,
@@ -83,7 +84,6 @@ export function useLidar(input: LidarInput): {
   const { scan, photo, fits, lastFits, mesh, retry } = useLidarScan({
     designId: input.designId,
     on: view.on,
-    fitsWanted: input.topView && site.straightDown && editable && !view.footShut,
     read: site.read,
     document,
     buildings,
@@ -95,7 +95,13 @@ export function useLidar(input: LidarInput): {
   const [holding, setHolding] = useState(false);
   const [drag, setDrag] = useState<GroundPoint | null>(null);
   const [onScan, setOnScan] = useState(false);
-  const [movedM, setMovedM] = useState<number | null>(null);
+  const [moved, setMovedM] = useState<{ metres: number; on: StudioDocument } | null>(null);
+  // Any other change ends the "Moved" note: its Undo would take back that change instead. The map
+  // reading the moved roofs' heights where they now stand is not one.
+  const movedM =
+    moved !== null && document !== null && onlySiteHeightsBetween(moved.on, document)
+      ? moved.metres
+      : null;
   const { preview: mapDrag, previewLineUp: setMapDrag } = site;
   const [heightHeld, setHeightHeld] = useState<number | null>(null);
   const dragBase = useRef<History<StudioDocument> | null>(null);

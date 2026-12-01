@@ -30,6 +30,14 @@ export const webViewBackSchema = z.object({ v: version, kind: z.literal('back') 
 export type WebViewBack = z.infer<typeof webViewBackSchema>;
 
 /**
+ * Phone → page: the person swiped back (iOS) while the page has unsent work (`unsent`): the page
+ * asks whether to leave, as its own way back does, and says `leave` only when they choose to. A
+ * page older than this reads it as `null`.
+ */
+export const webViewLeaveAskSchema = z.object({ v: version, kind: z.literal('leave-ask') });
+export type WebViewLeaveAsk = z.infer<typeof webViewLeaveAskSchema>;
+
+/**
  * Phone → page: how far the phone's own bars (the clock's bar, the home bar or Android's buttons)
  * reach over the page, in CSS pixels, sent when the page asks (`insets-needed`) and again when they
  * change. The studio runs its map under them and keeps its controls clear. A page older than this
@@ -53,7 +61,9 @@ export type WebViewInsets = z.infer<typeof webViewInsetsSchema>;
  * (`T-M05-002`, part b). `back-here`: the page takes the system back itself — the phone sends it
  * `back` and goes no further, until `back-gone` says the page stopped listening; a phone that never
  * hears it leaves the screen on back, as before. `insets-needed`: the page runs under the phone's
- * bars — send `insets`. A phone app older than a kind reads it as `null` and does nothing.
+ * bars — send `insets`. `unsent`: whether the page holds work not saved yet (a change waiting or
+ * still out) — while it does, the phone holds its swipe-back and sends `leave-ask` instead.
+ * A phone app older than a kind reads it as `null` and does nothing.
  */
 export const webViewAskSchema = z.discriminatedUnion('kind', [
   z.object({ v: version, kind: z.literal('token-needed') }),
@@ -63,5 +73,6 @@ export const webViewAskSchema = z.discriminatedUnion('kind', [
   z.object({ v: version, kind: z.literal('back-gone') }),
   z.object({ v: version, kind: z.literal('insets-needed') }),
   z.object({ v: version, kind: z.literal('haptic'), strength: z.enum(['selection', 'impact']) }),
+  z.object({ v: version, kind: z.literal('unsent'), unsent: z.boolean() }),
 ]);
 export type WebViewAsk = z.infer<typeof webViewAskSchema>;

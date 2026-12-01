@@ -14,65 +14,67 @@ import {
   undoSlotsOf,
 } from '@heliogrid/domain';
 import { useMemo, useState } from 'react';
+import { type StudioOnTop, type StudioOpenFacts, studioOnTop } from './studio-on-top';
 
 /** What stepping back does in the studio: Undo and Redo, and the phone's system back. */
 
-/** What is open over the studio, and the acts that close it, for the phone's system back. */
-export interface StudioBackFacts {
-  /** Roofs or the material picker is open. */
-  readonly panelOpen: boolean;
+/** What is open over the studio (`StudioOpenFacts`), and the acts that close each. */
+export interface StudioBackFacts extends StudioOpenFacts {
+  /** Match a corner, then the line-up sheet. */
+  closeLineUp(): void;
+  /** LiDAR's Move, then LiDAR. */
+  closeLidar(): void;
   closePanel(): void;
-  readonly picturesOpen: boolean;
   closePictures(): void;
-  /** The View panel is open. */
-  readonly viewOpen: boolean;
   closeView(): void;
-  /** The sun bar, or its chart in the bar's place; `closed` with neither. */
-  readonly sun: 'closed' | 'bar' | 'chart';
   closeSunChart(): void;
   closeSun(): void;
-  readonly sheetOpen: boolean;
   closeSheet(): void;
-  readonly step: RoofStepState;
+  stopStairs(): void;
+  /** A Your picture card closes, or a file read stops. */
+  closeOwnPicture(): void;
   act(event: RoofStepEvent): void;
 }
 
 /**
- * The phone's system back, as Esc is the desktop's: the top thing open closes — what the pencil
- * opened (the material picker, Roofs), the pictures, the View panel, the sun chart, then the sun
- * bar, a roof's sheet, the job in hand, a picked corner. `false` with nothing open:
- * the way back leaves the studio.
+ * The phone's system back, as Esc is the desktop's: the top thing open closes, in the one order
+ * the foot is held in (`studioOnTop`), down to the job in hand, a picked corner and a picked roof.
+ * `false` with nothing open: the way back leaves the studio.
  */
 export function studioBack(facts: StudioBackFacts): boolean {
-  const { step, act } = facts;
-  // An open panel is on top: the picker goes back to Roofs, Roofs closes.
-  if (facts.panelOpen) facts.closePanel();
-  else if (facts.picturesOpen) facts.closePictures();
-  else if (facts.viewOpen) facts.closeView();
-  // The chart stands in the bar's place: it goes back to the bar, and the bar closes next.
-  else if (facts.sun === 'chart') facts.closeSunChart();
-  else if (facts.sun === 'bar') facts.closeSun();
-  // A height the sheet refuses keeps it open, as Done does.
-  else if (facts.sheetOpen) facts.closeSheet();
-  else if (step.kind !== 'idle') act({ kind: 'cancel' });
-  else if (step.picked !== null) act({ kind: 'pick_corner', corner: null });
-  else return false;
+  const top = studioOnTop(facts)[0];
+  if (top === undefined) return false;
+  const close: Readonly<Record<StudioOnTop, () => void>> = {
+    match: facts.closeLineUp,
+    lineup: facts.closeLineUp,
+    move: facts.closeLidar,
+    // The picker goes back to Roofs, Roofs closes.
+    picker: facts.closePanel,
+    roofs: facts.closePanel,
+    pictures: facts.closePictures,
+    view: facts.closeView,
+    own: facts.closeOwnPicture,
+    // A height the sheet refuses keeps it open, as Done does.
+    sheet: facts.closeSheet,
+    // The chart stands above the bar: it closes, and the bar next.
+    chart: facts.closeSunChart,
+    sun: facts.closeSun,
+    lidar: facts.closeLidar,
+    stairs: facts.stopStairs,
+    job: () => facts.act({ kind: 'cancel' }),
+    corner: () => facts.act({ kind: 'pick_corner', corner: null }),
+    roof: () => facts.act({ kind: 'let_go' }),
+  };
+  close[top]();
   return true;
 }
 
-/** The pictures and the View panel as the way back reads them, and the acts that close them. */
+/** The acts that close the pictures and the View panel, for the way back. */
 export function menusBack(
-  picturesOpen: boolean,
   showPictures: (open: boolean) => void,
-  viewOpen: boolean,
   showView: (open: boolean) => void,
-): Pick<StudioBackFacts, 'picturesOpen' | 'closePictures' | 'viewOpen' | 'closeView'> {
-  return {
-    picturesOpen,
-    closePictures: () => showPictures(false),
-    viewOpen,
-    closeView: () => showView(false),
-  };
+): Pick<StudioBackFacts, 'closePictures' | 'closeView'> {
+  return { closePictures: () => showPictures(false), closeView: () => showView(false) };
 }
 
 /**
@@ -91,10 +93,13 @@ export function undoRedoOf(
   // Between the faces drawn by hand, with no corner in hand, they walk the history: Undo takes the
   // last face back, and drawing goes on.
   const walks = roofStep.kind === 'idle' || facesBetween(roofStep);
+  // A length in the box or a drag in hand: Undo puts it back, with or without a past.
+  const inHand = roofStep.kind === 'sizing' || roofStep.kind === 'dragging';
   const back =
-    roofStep.kind === 'drawing' && !walks
+    inHand ||
+    (roofStep.kind === 'drawing' && !walks
       ? roofStep.corners.length > 0 || roofStep.wiped !== null
-      : (roofStep.kind === 'idle' && Boolean(roofStep.left)) || (history?.past.length ?? 0) > 0;
+      : (roofStep.kind === 'idle' && Boolean(roofStep.left)) || (history?.past.length ?? 0) > 0);
   return { canUndo: back, canRedo: walks && (history?.future.length ?? 0) > 0 };
 }
 

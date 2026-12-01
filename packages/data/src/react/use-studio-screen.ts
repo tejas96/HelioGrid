@@ -32,7 +32,7 @@ import {
 } from './studio-document-state';
 import { framedForFaces, studioFacesMoves } from './studio-faces-moves';
 import { heldViewOf } from './studio-held-view';
-import { useModelDrawn } from './studio-model-drawn';
+import { unclearReadsOf, useModelDrawn } from './studio-model-drawn';
 import { studioFocusOf } from './studio-screen-focus';
 import { useStudioScreenMoves } from './studio-screen-moves';
 import type { StudioScreen } from './studio-screen-view';
@@ -170,11 +170,12 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
       return closed;
     },
   });
+  const unclear = useMemo(() => unclearReadsOf(site.reads), [site.reads]);
   const { model, stairsMoment, roofNames } = useModelDrawn({
-    ...{ shown, facts, pin, sheet, stairs, seen, units },
+    ...{ shown, facts, pin, sheet, stairs, seen, units, unclear },
     unchanged: (history?.past.length ?? 0) === 0,
   });
-  const skyFacts = useMemo(() => skyFactsOf(skyRead), [skyRead]);
+  const skyFacts = useMemo(() => skyFactsOf(opening.plainSky.read), [opening.plainSky.read]);
   const place = roofPlaceMoves({ latest, step, act, facts });
   const draw = drawOf(sheet, toView, roof.moves.draw);
   const faces = studioFacesMoves({
@@ -212,7 +213,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const moves = useStudioScreenMoves({
     ...{ roof, sheet, place, panel, stairs, sun, numbers, latest, change, faces, undoRedo, lidar },
     ...{ session, documentQuery, queue, see, draw, step, act, roofSheet },
-    ...{ setPictureSeen, picturesOpen, setPicturesOpen, viewOpen, setViewOpen, lineUp },
+    ...{ setPictureSeen, picturesOpen, setPicturesOpen, viewOpen, setViewOpen, lineUp, view, own },
   });
   const ownMoves = useStableMoves(own.moves);
   const { job } = roof.view;
@@ -266,7 +267,8 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     lidar: lidar.screen,
     editing,
     saving,
-    unsent: saving.kind === 'offline' || saving.kind === 'failed',
+    // A save in flight is unsent too: leaving now would lose it.
+    unsent: saving.kind === 'offline' || saving.kind === 'failed' || saving.kind === 'saving',
     units,
     rail,
     view,

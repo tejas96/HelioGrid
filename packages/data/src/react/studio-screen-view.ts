@@ -86,7 +86,10 @@ export interface StudioScreen
   readonly own: OwnPictureView; // Your picture and the plan (`T-M05-002d`).
   /** The picture the roofs were drawn on is newer now, and the note is not seen yet (board 5.1). */
   readonly pictureUpdated: boolean;
-  /** The sky picture's sharpness and date, shown or not; `null` while unread or where none. */
+  /**
+   * The sky picture's own sharpness and date, for its row in the picture menu, whichever picture
+   * shows; `null` while unread or where none.
+   */
   readonly skyFacts: SkyFacts | null;
   /**
    * The site's height data and what did not answer (`T-M05-002`, part g), and the height map's

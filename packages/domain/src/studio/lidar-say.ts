@@ -32,6 +32,10 @@ export type LidarFoot =
  */
 export type LidarStatus =
   | { readonly kind: 'matches' }
+  /** The scan's read of a picked roof fits it poorly: never called a match, and nothing is moved on it. */
+  | { readonly kind: 'unclear' }
+  /** The scan reads no roof where a picked roof stands. */
+  | { readonly kind: 'no_scan_roof' }
   | { readonly kind: 'beyond_reach'; readonly reachM: number }
   | {
       readonly kind: 'off';
@@ -107,9 +111,17 @@ export function lidarStatusOf(input: {
   readonly beyondM: number | null;
   readonly shift: GroundPoint | null;
   readonly scanHeightM: number | null;
+  /** A picked roof's read is unclear. */
+  readonly unclear: boolean;
+  /** The scan reads no roof where a picked roof stands. */
+  readonly noScanRoof: boolean;
 }): LidarStatus | null {
   if (input.picked === 0 || !input.fitsIn) return null;
   if (input.beyondM !== null) return { kind: 'beyond_reach', reachM: input.beyondM };
+  // A read that fits poorly is said first: nothing is moved on it. Off the scan comes next, with
+  // the way to it; then a roof the scan reads nothing under.
+  if (input.unclear) return { kind: 'unclear' };
+  if (!input.away && input.noScanRoof) return { kind: 'no_scan_roof' };
   if (!input.away && !input.heightOff) return { kind: 'matches' };
   return {
     kind: 'off',

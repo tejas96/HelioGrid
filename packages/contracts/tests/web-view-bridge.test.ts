@@ -4,6 +4,7 @@ import {
   WEB_VIEW_BRIDGE_VERSION,
   webViewAskSchema,
   webViewInsetsSchema,
+  webViewLeaveAskSchema,
 } from '../src';
 
 /**
@@ -31,7 +32,27 @@ describe('the web view bridge: page → phone', () => {
     });
   });
 
+  it.each([true, false])('reads unsent work: %s', (unsent) => {
+    const sent = JSON.stringify({ v: WEB_VIEW_BRIDGE_VERSION, kind: 'unsent', unsent });
+    expect(readSiteMapMessage(webViewAskSchema, sent)).toEqual({
+      v: WEB_VIEW_BRIDGE_VERSION,
+      kind: 'unsent',
+      unsent,
+    });
+  });
+
+  it('reads the phone’s leave ask, and an old page’s message as nothing', () => {
+    const ask = JSON.stringify({ v: WEB_VIEW_BRIDGE_VERSION, kind: 'leave-ask' });
+    expect(readSiteMapMessage(webViewLeaveAskSchema, ask)).toEqual({
+      v: WEB_VIEW_BRIDGE_VERSION,
+      kind: 'leave-ask',
+    });
+    const back = JSON.stringify({ v: WEB_VIEW_BRIDGE_VERSION, kind: 'back' });
+    expect(readSiteMapMessage(webViewLeaveAskSchema, back)).toBeNull();
+  });
+
   it.each([
+    ['unsent with no answer', { v: WEB_VIEW_BRIDGE_VERSION, kind: 'unsent' }],
     ['an ask it does not know', { v: WEB_VIEW_BRIDGE_VERSION, kind: 'roof' }],
     ['a haptic it does not know', { v: WEB_VIEW_BRIDGE_VERSION, kind: 'haptic', strength: 'long' }],
     ['another version', { v: WEB_VIEW_BRIDGE_VERSION + 1, kind: 'site' }],

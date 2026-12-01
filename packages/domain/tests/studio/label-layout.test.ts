@@ -1,38 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import type { RoofEdgeTrust } from '../../src/studio/document';
 import {
   CORNER_TOUCH_PX,
   LABEL_END_ROOM_PX,
   LABEL_GAP_PX,
-  type LabelAsk,
   labelLayoutOf,
   levelClearOf,
   type RoofLabelAsk,
   type ScreenPoint,
   tagPlaceOf,
 } from '../../src/studio/label-layout';
+import { HEIGHT, roofOf, xy } from './label-support';
 
-const HEIGHT = 20;
-const xy = (x: number, y: number): ScreenPoint => ({ x, y });
 /** A label's middle stands this far off its edge: the gap, then half its height. */
 const OFF = LABEL_GAP_PX + HEIGHT / 2;
-
-/** A roof on the screen with every edge labelled, `width` wide unless one is given. */
-function roofOf(
-  corners: ScreenPoint[],
-  options: { width?: number; trusts?: RoofEdgeTrust[]; pinned?: number; level?: number } = {},
-): RoofLabelAsk {
-  const labels: LabelAsk[] = corners.map((from, i) => ({
-    from,
-    to: corners[(i + 1) % corners.length] as ScreenPoint,
-    trust: options.trusts?.[i] ?? 'traced',
-    width: options.width ?? 60,
-    height: HEIGHT,
-    pinned: options.pinned === i,
-    level: options.level === i,
-  }));
-  return { corners, labels };
-}
 
 const SQUARE = [xy(0, 0), xy(100, 0), xy(100, 100), xy(0, 100)];
 

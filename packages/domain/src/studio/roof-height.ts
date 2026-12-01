@@ -109,25 +109,33 @@ export function roofHeightStepped(metres: number, by: 1 | -1, slide: RoofHeightS
   return roofHeightDragged(metres, by * ROOF_HEIGHT_STEP_M, slide);
 }
 
+/** Two roof heights are one when they are the same to the centimetre, as heights are kept. */
+export function sameRoofHeight(a: number, b: number): boolean {
+  return Math.round(a * 100) === Math.round(b * 100);
+}
+
 /**
  * The height in hand, kept: the design with it, why it is refused, or `null` when there is
- * nothing to keep — none in hand, or one within half a step of the height the roof stands at
- * (the slider let go where it was, rounded to its step).
+ * nothing to keep — none in hand; one typed that is the same to the centimetre; or one slid within
+ * half a step of the height the roof stands at (the slider let go where it was, rounded to its step).
  */
 export function roofHeightKept(
   document: StudioDocument,
   index: number,
   inHand: number | null,
   startHeightM: number,
+  typed = false,
 ): EditResult | null {
   const roof = document.roofs[index];
   if (inHand === null || roof === undefined) return null;
   const standing = roofHeightOf(roof, startHeightM).metres;
-  // In whole centimetres, as heights are kept: 3.05 against 3 is a change, 3.04 is not.
-  if (Math.round(Math.abs(inHand - standing) * 100) < Math.round((ROOF_HEIGHT_STEP_M / 2) * 100)) {
-    return null;
-  }
+  if (typed ? sameRoofHeight(inHand, standing) : slidWhereItWas(inHand, standing)) return null;
   return roofHeightSet(document, index, inHand);
+}
+
+/** In whole centimetres, as heights are kept: 3.05 slid against 3 is a change, 3.04 is not. */
+function slidWhereItWas(inHand: number, standing: number): boolean {
+  return Math.round(Math.abs(inHand - standing) * 100) < Math.round((ROOF_HEIGHT_STEP_M / 2) * 100);
 }
 
 /**

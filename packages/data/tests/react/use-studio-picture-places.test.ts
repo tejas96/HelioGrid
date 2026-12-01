@@ -3,6 +3,7 @@
 import type { SiteDataWire, SkyPictureWire } from '@heliogrid/contracts';
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { readSiteInPlace, type SiteReaders } from '../../src/react/site-readers';
 import { opened, scanned, TRACED } from './lidar-origin';
 import { stored } from './studio-document-origin';
 
@@ -36,6 +37,62 @@ async function openedOver(editor = true) {
   stored.straightDown = STRAIGHT;
   return opened(editor, withStraightDown());
 }
+
+/** The site readers, with each fit ask kept: the corners each roof was asked at. */
+function fitsKept() {
+  const asked: { east: number; north: number }[][] = [];
+  const readers: SiteReaders = {
+    ...readSiteInPlace,
+    fits: (ask) => {
+      asked.push(
+        ask.drawn.flatMap((building) =>
+          building.ground.map((roof) => roof.corners[0] ?? { east: NaN, north: NaN }),
+        ),
+      );
+      return readSiteInPlace.fits(ask);
+    },
+  };
+  return { asked, readers };
+}
+
+describe('LiDAR’s fit is worked at the straight-down places (C9, N3)', () => {
+  it('with the sky picture shown, a roof with its own straight-down place is fitted there', async () => {
+    stored.sky = SKY;
+    stored.straightDown = STRAIGHT;
+    stored.document = {
+      ...stored.document,
+      shiftBy: { straight_down: { [TRACED.id]: { east: 2, north: 0 } } },
+    };
+    const { asked, readers } = fitsKept();
+    const view = await opened(false, withStraightDown(), readers);
+    act(() => view.result.current.lidar.moves.toggle());
+    await waitFor(() => expect(asked.length).toBeGreaterThan(0));
+    expect(asked.at(-1)?.[0]?.east).toBeCloseTo((TRACED.corners[0]?.east ?? 0) + 2, 6);
+  });
+
+  it('the top view asks for no fit, whatever picture shows', async () => {
+    stored.sky = SKY;
+    stored.straightDown = STRAIGHT;
+    const { asked, readers } = fitsKept();
+    const view = await opened(true, withStraightDown(), readers);
+    act(() => view.result.current.site.showStraightDown(true));
+    await waitFor(() => expect(view.result.current.site.straightDown).toBe(true));
+    await new Promise((done) => setTimeout(done, 300));
+    expect(asked).toHaveLength(0);
+  });
+});
+
+describe('the picture menu: each row its own picture’s facts (L8, X3)', () => {
+  it('with the straight-down picture shown, the sky row keeps the sky picture’s sharpness and source', async () => {
+    stored.sky = SKY;
+    stored.straightDown = { ...STRAIGHT, metresPerPixel: 0.25 };
+    const view = await opened(true, withStraightDown());
+    act(() => view.result.current.site.showStraightDown(true));
+    await waitFor(() => expect(view.result.current.site.straightDown).toBe(true));
+    await new Promise((done) => setTimeout(done, 200));
+    expect(view.result.current.skyFacts).toMatchObject({ metresPerPixel: 0.15 });
+  });
+});
 
 describe('each roof’s place per picture', () => {
   it('the straight-down pick is saved, and the design opens on it again', async () => {
@@ -83,6 +140,12 @@ describe('each roof’s place per picture', () => {
     act(() => view.result.current.site.showStraightDown(true));
     expect(view.result.current.site.straightDown).toBe(true);
     act(() => view.result.current.moves.undo());
+    expect(view.result.current.site.straightDown).toBe(false);
+  });
+
+  it('a new design opens on the sky picture (L9)', async () => {
+    const view = await openedOver();
+    expect(view.result.current.document?.linesOf).toBeUndefined();
     expect(view.result.current.site.straightDown).toBe(false);
   });
 

@@ -190,8 +190,16 @@ export function placeLabels(
   const roofs = [...asked.entries()];
   const marks = handleBoxes(layer);
   keepHeightsOff(layer, [...marks, ...dotBoxes(layer)], clearLevel);
+  // Every other roof on the screen is asked too, with no labels of its own: a label gives way where
+  // it would lie over one.
+  const others = [...shapes.entries()]
+    .filter(([roof]) => !asked.has(roof))
+    .map(([, corners]) => ({ corners, labels: [] }));
   const placed = layout(
-    roofs.map(([roof, group]) => ({ corners: shapes.get(roof) ?? [], labels: group.labels })),
+    [
+      ...roofs.map(([roof, group]) => ({ corners: shapes.get(roof) ?? [], labels: group.labels })),
+      ...others,
+    ],
     marks,
   );
   const wide = layer.clientWidth;

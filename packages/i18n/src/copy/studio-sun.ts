@@ -11,6 +11,10 @@ type T = Translator['t'];
  */
 const SUN = {
   sun: /*i18n*/ { id: 'Sun' },
+  // The chart before it can be drawn: the site's data on its way, not come, or none for this roof.
+  chartLoading: /*i18n*/ { id: 'Loading the sun path…' },
+  chartFailed: /*i18n*/ { id: 'The sun path did not open.' },
+  chartNoData: /*i18n*/ { id: 'No height data here, so no sun path.' },
   days: /*i18n*/ { id: 'Day' },
   winter: /*i18n*/ { id: 'Winter' },
   summer: /*i18n*/ { id: 'Summer' },
@@ -89,6 +93,11 @@ export function studioSunWords(t: T) {
     sunChartFrom: (roof: string): TranslatedText => t(SUN.chartFrom, { roof }),
     sunChartPicture: t(SUN.chartPicture),
     sunChartClose: t(SUN.chartClose),
+    /** Why the chart is not drawn yet: its data loading, failed, or none for this roof. */
+    sunChartWait: (why: 'loading' | 'failed' | 'none') =>
+      t(
+        why === 'loading' ? SUN.chartLoading : why === 'failed' ? SUN.chartFailed : SUN.chartNoData,
+      ),
     /** One day's shade, `times` each `7:00–7:50`; none says so. */
     sunShade: (times: readonly string[]): TranslatedText => {
       if (times.length === 0) return t(SUN.noShade);

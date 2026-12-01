@@ -133,6 +133,9 @@ export function useStudioSheet(args: {
       grabRidge: holding(rows.moves.grabRidge),
       keepHeight: letting(sheet.moves.keepHeight),
       keepNumber: letting(rows.moves.keepNumber),
+      // A drag cancelled (a call, an edge swipe) lets go as a release does: the sheet comes back.
+      dropHeight: letting(sheet.moves.dropHeight),
+      dropNumber: letting(rows.moves.dropNumber),
       done: letting(done),
       closeRoof: () => {
         setHeld(false);
@@ -168,7 +171,11 @@ export function useStudioSheet(args: {
     },
     side: part.kind === 'side' ? part.side : null,
     face: part.kind === 'face' ? part.face : null,
-    dropInHand: () => sheet.moves.dropHeight() || rows.moves.dropNumber(),
+    // Undo or Back with an arrow held: what it holds goes, and the hold with it.
+    dropInHand: () => {
+      setHeld(false);
+      return sheet.moves.dropHeight() || rows.moves.dropNumber();
+    },
     viewing: (next) => {
       if (!sheet.moves.keep()) return false;
       rows.moves.keepNumber();

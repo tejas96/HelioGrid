@@ -9,6 +9,7 @@ import {
 import type { GroundPoint } from './ground';
 import type { History } from './history';
 import { roofPlaced, roofToCentimetre } from './roof-move';
+import type { ValueSetter } from './roof-parts';
 
 /**
  * Each roof keeps one shape and its own place on each picture (RFC "Lines go with the picture").
@@ -82,19 +83,24 @@ export function roofOn(document: StudioDocument, roof: Roof, place: PicturePlace
 /**
  * The shifts of every opened picture but `to`, once each roof on screen moves by `stepOf` for that
  * picture: each shift takes the opposite step, so the place it points at stays. A zero shift is
- * written only for a part, which would else take its roof's.
+ * written only for a part, which would else take its roof's. Each roof's shift is read from the
+ * design `before` the edit: a stair room set free of its roof keeps the place it had from it.
  */
 export function shiftsStepped(
   document: StudioDocument,
   to: PicturePlace,
   stepOf: (roof: Roof, place: PicturePlace) => GroundPoint,
   opened: (place: PicturePlace) => boolean,
+  before: StudioDocument = document,
 ): Partial<Record<PicturePlace, RoofShifts>> {
   const shiftBy: Partial<Record<PicturePlace, RoofShifts>> = {};
+  const roofsBefore = new Map(before.roofs.map((roof) => [roof.id, roof]));
   for (const place of PICTURE_PLACES) {
     if (place === to || !opened(place)) continue;
     const entries = document.roofs.flatMap((roof) => {
-      const was = roofShiftOn(document, roof, place);
+      const old = roofsBefore.get(roof.id);
+      const was =
+        old === undefined ? roofShiftOn(document, roof, place) : roofShiftOn(before, old, place);
       const step = stepOf(roof, place);
       const east = toCm(was.east - step.east) + 0;
       const north = toCm(was.north - step.north) + 0;
@@ -187,7 +193,8 @@ export function placesKept(before: StudioDocument, after: StudioDocument): Studi
   }
   if (steps.size === 0) return after;
   const to = placesShownOf(after);
-  const shiftBy = shiftsStepped(after, to, stepsBy(steps), (place) => kept[place] !== undefined);
+  const opened = (place: PicturePlace) => kept[place] !== undefined;
+  const shiftBy = shiftsStepped(after, to, stepsBy(steps), opened, before);
   return { ...after, shiftBy };
 }
 
@@ -214,4 +221,20 @@ export function historyWithPlacesKept(
   if (from === undefined) return next;
   const present = placesKept(from, made);
   return present === made ? next : { ...next, present };
+}
+
+/**
+ * Whose a roof's straight-down place is (`T-M05-002`, M2): as the design records it; on a design
+ * from before the record, a roof with no shift of its own on any picture is the system's, and one
+ * a person moved on a picture is the person's.
+ */
+export function truePlaceByOf(document: StudioDocument, roofId: string): ValueSetter {
+  const recorded = document.truePlaceBy?.[roofId];
+  if (recorded !== undefined) return recorded;
+  const shifts = Object.values(document.shiftBy ?? {});
+  const own = shifts.some((each) => {
+    const shift = each?.[roofId];
+    return shift !== undefined && (shift.east !== 0 || shift.north !== 0);
+  });
+  return own ? 'person' : 'system';
 }

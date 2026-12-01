@@ -43,6 +43,7 @@ function HeightArrow({
       // The magnet's reach is 0.1 m, or 8 pixels where that is more: the hook caps it.
       onDrag={(risenM, reachM) => moves.dragHeight(risenM, reachM)}
       onKeep={() => moves.keepHeight()}
+      onDrop={() => void moves.dropHeight()}
       onStep={moves.stepHeight}
     />
   );

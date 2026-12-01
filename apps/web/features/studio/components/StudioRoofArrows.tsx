@@ -34,6 +34,7 @@ export function DragArrow({
   onGrab,
   onDrag,
   onKeep,
+  onDrop,
   onStep,
 }: {
   label: TranslatedText;
@@ -46,6 +47,8 @@ export function DragArrow({
   /** How far the pointer rose, in metres, and the magnet's reach in metres there. */
   onDrag: (risenM: number, reachM: number) => void;
   onKeep: () => void;
+  /** The drag was cancelled (a call, an edge swipe): the value in hand goes, nothing is kept. */
+  onDrop: () => void;
   onStep: (by: 1 | -1) => void;
 }) {
   const held = useRef<{ y: number; perMetre: number } | null>(null);
@@ -70,6 +73,11 @@ export function DragArrow({
     held.current = null;
     onKeep();
   };
+  const onPointerCancel = () => {
+    if (held.current === null) return;
+    held.current = null;
+    onDrop();
+  };
   return (
     <span
       ref={holder}
@@ -81,7 +89,7 @@ export function DragArrow({
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
+      onPointerCancel={onPointerCancel}
     >
       <Pressable
         className="hg-roof-arrow"
@@ -171,6 +179,7 @@ export function LitSide({
           onGrab={() => moves.grabWall(wall.value)}
           onDrag={(risenM, reachM) => moves.dragWall(risenM, reachM)}
           onKeep={moves.keepNumber}
+          onDrop={() => void moves.dropNumber()}
           onStep={(by) => moves.setNumber('parapet_height', wall.value + by * wall.slide.step)}
         />
       )}
@@ -208,6 +217,7 @@ export function RidgeArrow({
       onGrab={() => moves.grabRidge(slope.ridgeAboveM, degrees)}
       onDrag={(risenM, reachM) => moves.dragRidge(risenM, reachM)}
       onKeep={moves.keepNumber}
+      onDrop={() => void moves.dropNumber()}
       onStep={(by) => moves.setNumber('slope', degrees + by * slope.number.slide.step)}
     />
   );

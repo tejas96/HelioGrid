@@ -1,5 +1,5 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
+import { deletesPickedRoof, type StudioScreen, typesText } from '@heliogrid/data/react';
 import type { GroundPoint } from '@heliogrid/domain';
 import {
   type PointerEvent,
@@ -11,6 +11,7 @@ import {
 } from 'react';
 import type { StudioDrive } from '../components/StudioCameraRig';
 import { pointerScaleAt } from '../snap-reach';
+import { keyFieldOf } from './key-field';
 
 /** A press that moves less than this, in CSS pixels, is a tap; more moves the map. */
 const TAP_PX = 6;
@@ -49,7 +50,7 @@ function roofKey(event: KeyboardEvent, studio: StudioScreen): void {
     event.preventDefault();
     studio.moves.draw();
   }
-  if (event.key === 'Delete' && studio.view === 'top') {
+  if (deletesPickedRoof(event.key) && studio.view === 'top') {
     event.preventDefault();
     studio.moves.deleteRoof();
   }
@@ -62,15 +63,17 @@ function drawKey(
   can: { readonly close: boolean; readonly undo: boolean; readonly redo: boolean },
 ): void {
   const { roofStep, moves } = studio;
-  // Backspace, Enter and Undo typed into a field are that field's own.
+  // Backspace and Undo typed into a text field are that field's own; on a slider or a switch they
+  // are the studio's.
   const target = event.target;
-  const typing = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
+  const typing = typesText(keyFieldOf(target));
   if (event.key === 'Backspace' && roofStep.kind === 'drawing' && !typing) {
     event.preventDefault();
     moves.undo();
   }
-  // Enter is Close shape while drawing, as it is the main act; on a button it is the button's.
-  if (event.key === 'Enter' && can.close && !typing && !(target instanceof HTMLButtonElement)) {
+  // Enter is Close shape while drawing, as it is the main act; on a control it is the control's.
+  const control = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
+  if (event.key === 'Enter' && can.close && !control && !(target instanceof HTMLButtonElement)) {
     event.preventDefault();
     moves.close();
   }
@@ -173,6 +176,11 @@ export function useDrawPress(
     // The first finger given again to the camera is the camera's alone.
     if (!event.nativeEvent.isTrusted) return;
     if (pinched.current) return;
+    // Only the main button taps: right and middle clicks place no corner and open no sheet.
+    if (event.pointerType === 'mouse' && event.button !== 0) {
+      press.current = null;
+      return;
+    }
     press.current = { x: event.clientX, y: event.clientY, moved: false };
     if (!drawing || event.pointerType === 'mouse') return;
     // A finger aims from the moment it lands: a slide started at once still places on lift.

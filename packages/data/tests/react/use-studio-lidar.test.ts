@@ -32,8 +32,8 @@ describe('LiDAR in the 3D view', () => {
     expect(status?.kind === 'off' && status.shift?.east).toBeCloseTo(3, 1);
   });
 
-  it('Match the scan moves the roof there and hands its height to the scan, in one save; Undo takes it back', async () => {
-    const view = await opened();
+  it('Match the scan moves the roof there and hands the system’s height to the scan, in one save; Undo takes it back', async () => {
+    const view = await opened(true, scanned(), readSiteInPlace, { ...TRACED, height: null });
     act(() => view.result.current.lidar.moves.toggle());
     act(() => view.result.current.lidar.moves.tapRoof(0));
     await waitFor(() => expect(view.result.current.lidar.canMatch).toBe(true));
@@ -79,6 +79,48 @@ describe('LiDAR in the 3D view', () => {
     await waitFor(() => expect(stored.saves).toHaveLength(1));
     expect(view.result.current.lidar.foot).toEqual({ kind: 'moved', metres: 1.4 });
     expect(stored.saves[0]?.roofs[0]?.corners[0]?.east).toBeCloseTo(1.4, 2);
+  });
+
+  it('the “Moved” note goes with any other change, and a refused move says nothing (C10, N1)', async () => {
+    const view = await opened();
+    act(() => view.result.current.lidar.moves.toggle());
+    await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
+    act(() => view.result.current.lidar.moves.tapRoof(0));
+    act(() => view.result.current.lidar.moves.drag({ east: 1.4, north: 0 }, true));
+    expect(view.result.current.lidar.foot).toEqual({ kind: 'moved', metres: 1.4 });
+    act(() => view.result.current.moves.pickPicture('none'));
+    expect(view.result.current.lidar.foot?.kind).not.toBe('moved');
+    act(() => view.result.current.lidar.moves.drag({ east: 5000, north: 0 }, true));
+    expect(view.result.current.lidar.foot?.kind).not.toBe('moved');
+    await waitFor(() => expect(stored.saves).toHaveLength(2));
+  });
+
+  it('the “Moved” note stays while the map reads the moved roof’s height where it now stands', async () => {
+    // On the scan's block, whose height the map gave it.
+    const onBlock = { ...TRACED, corners: box(3, 2, 13, 10), height: null };
+    const view = await opened(true, scanned(), readSiteInPlace, onBlock);
+    await waitFor(() => expect(view.result.current.document?.roofs[0]?.height?.metres).toBe(9));
+    act(() => view.result.current.lidar.moves.toggle());
+    await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
+    act(() => view.result.current.lidar.moves.tapRoof(0));
+    // Off the block onto open ground: the map reads no building there.
+    act(() => view.result.current.lidar.moves.drag({ east: -16, north: 0 }, true));
+    const moved = view.result.current.document;
+    await waitFor(() => expect(stored.saves).toHaveLength(1));
+    // The map's read at the new place is written in by itself: the move stays the last change.
+    await waitFor(() => expect(view.result.current.document).not.toBe(moved));
+    expect(view.result.current.lidar.foot).toEqual({ kind: 'moved', metres: 16 });
+  });
+
+  it('the “Moved” note shows on a design with another picture opened, whose places are kept', async () => {
+    stored.document = { ...stored.document, linesOf: 'straight_down', shiftBy: { sky: {} } };
+    const view = await opened();
+    act(() => view.result.current.lidar.moves.toggle());
+    await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
+    act(() => view.result.current.lidar.moves.tapRoof(0));
+    act(() => view.result.current.lidar.moves.drag({ east: 1.4, north: 0 }, true));
+    expect(view.result.current.lidar.foot).toEqual({ kind: 'moved', metres: 1.4 });
+    await waitFor(() => expect(stored.saves).toHaveLength(1));
   });
 
   it('a reader’s tap shows the roof’s card; nothing is saved', async () => {

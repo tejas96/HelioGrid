@@ -105,7 +105,7 @@ function optionsOf(
       ? words.skyLoading
       : takenOn === null
         ? words.siteSkyUndated(words.source('google'), sharpness)
-        : words.skyLine(sharpness, takenOn);
+        : words.pictureLine(words.source('google'), `${sharpness} · ${takenOn}`);
   return [
     { choice: 'sky', glyph: 'image', title: words.skyPicture, line: skyLine, off: null },
     ...(straight === null
@@ -159,6 +159,7 @@ export function StudioPictureChip({
   picture,
   shown,
   sharpness,
+  shownSharpness,
   takenOn,
   drawnOn,
   words,
@@ -189,6 +190,8 @@ export function StudioPictureChip({
   /** The sky picture's sharpness and date, already in the reader's units and the market's dates. */
   sharpness: string | null;
   takenOn: string | null;
+  /** The shown picture's own sharpness, for the chip's line: the straight-down one's while it shows. */
+  shownSharpness: string | null;
   /**
    * The date of the picture the first roof was drawn on, in the market's dates (M04-10): the chip
    * names it once a roof stands. `null` before a roof, or when the provider gave no date.
@@ -227,7 +230,7 @@ export function StudioPictureChip({
     ownLine,
     straight?.on === true,
   );
-  const line = lineOf(source, shown === 'sky' ? (drawnOn ?? sharpness) : null, shown, words);
+  const line = lineOf(source, shown === 'sky' ? (drawnOn ?? shownSharpness) : null, shown, words);
   const pickable = canPick && !thumbOnly;
   const options = optionsOf(sharpness, takenOn, words, straight);
   const creditLine = [...(credit === null || shown === 'none' ? [] : [credit]), ...dataCredits];

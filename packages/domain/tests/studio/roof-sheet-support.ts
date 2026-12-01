@@ -11,7 +11,9 @@ export const NORTH_OF_EQUATOR = 18.5;
 
 export const sheetOf = (design: StudioDocument, roof: number) => {
   const worked = roofsWorked(design, FACTS, NORTH_OF_EQUATOR);
-  const row = roofListOf(design, FACTS, worked).rows.find((each) => each.roof === roof);
+  const row = roofListOf(design, FACTS, worked, NORTH_OF_EQUATOR).rows.find(
+    (each) => each.roof === roof,
+  );
   if (row === undefined) throw new Error('no row');
   const sheet = roofSheetRowsOf(design, roof, FACTS, worked, row, NORTH_OF_EQUATOR, SLIDE);
   if (sheet === null) throw new Error('no sheet');

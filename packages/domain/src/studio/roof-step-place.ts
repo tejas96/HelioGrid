@@ -191,7 +191,8 @@ export function kindMade(
   const became = becameOf(state, event.roof, document);
   if (became === 'stale') return lineGone(state);
   const made = roofMadeInto(document, event.roof, event.into, event.facts);
-  if (made === document) return stay(state);
+  // The ticked answer tapped: the question ends, and nothing changes.
+  if (made === document) return lineGone(state);
   const now = becameFacts(made, event.roof, event.facts);
   const said: RoofSaid =
     became === null

@@ -55,8 +55,8 @@ const LIGHT_MIN_ELEVATION_DEG = 2;
 /**
  * The sun bar's pick, its play and the sun the scene is lit by: the picked moment's sun while the
  * bar is open, else the real sun for the site now (its noon after dark), read once for the opening.
- * The site's clock is its time zone, from the site data; until that comes, the hour zone its
- * longitude lies in.
+ * The site's clock is its time zone, from the site data; until that comes, the company's time
+ * zone (right for a market of one zone); at sea, the hour zone its longitude lies in.
  */
 export function useSunBar({
   pin,
@@ -218,14 +218,16 @@ function useSunPlay(
   }, [on, still, setPick]);
 }
 
-/** The sun bar as the way back reads it: its chart first, then the bar (`studioBack`). */
-export function sunBackOf(bar: SunBarState, moves: Pick<SunBarMoves, 'showSunChart' | 'closeSun'>) {
-  return {
-    sun:
-      bar.view === null ? ('closed' as const) : bar.chart ? ('chart' as const) : ('bar' as const),
-    closeSunChart: () => moves.showSunChart(false),
-    closeSun: moves.closeSun,
-  };
+/** A part over the sun bar (a roof's sheet, Roofs, LiDAR's Move) pauses its play; it stays paused. */
+export function usePauseWhenCovered(covered: boolean, pause: () => void) {
+  useEffect(() => {
+    if (covered) pause();
+  }, [covered, pause]);
+}
+
+/** The acts that close the sun chart and the sun bar, for the way back (`studioBack`). */
+export function sunBackOf(moves: Pick<SunBarMoves, 'showSunChart' | 'closeSun'>) {
+  return { closeSunChart: () => moves.showSunChart(false), closeSun: moves.closeSun };
 }
 
 /**

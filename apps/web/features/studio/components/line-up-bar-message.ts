@@ -17,7 +17,8 @@ export interface LineUpNote {
   readonly act?: { readonly label: TranslatedText; readonly onPress: () => void };
   readonly onClose: () => void;
   readonly closeLabel?: TranslatedText;
-  readonly fades: false;
+  /** `false`: it waits; `true`: it goes after a while, its act (Adjust) being in the Picture menu too. */
+  readonly fades: boolean;
 }
 
 /** Each Match a corner is its own pair of notes: × on one never hides the next one's. */
@@ -63,6 +64,8 @@ export function lineUpNote(
         ...{ tag: 'line-up-done', tone: 'info', line: words.lineUpLinedUp, sign: 'check' },
         act: { label: words.lineUpAdjust, onPress: () => moves.open(false) },
         ...shut,
+        // Said and gone: Adjust stays in the Picture menu (plan §7.4).
+        fades: true,
       };
     case 'not_lined_up':
       return {
@@ -78,6 +81,7 @@ export function lineUpNote(
         line: words.lineUpNoRoofs,
         sign: 'info',
         ...shut,
+        fades: true,
       };
     case 'view_only': {
       const line =

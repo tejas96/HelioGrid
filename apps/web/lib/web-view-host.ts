@@ -6,6 +6,7 @@ import {
   type WebViewInsets,
   webViewBackSchema,
   webViewInsetsSchema,
+  webViewLeaveAskSchema,
   webViewLendSchema,
 } from '@heliogrid/contracts';
 import type { BorrowedToken } from '@heliogrid/data';
@@ -45,6 +46,28 @@ export function hapticToPhone(strength: 'selection' | 'impact'): void {
 /** The person asked to change the site details: the phone opens its own Site details. */
 export function siteToPhone(): void {
   ask({ v: WEB_VIEW_BRIDGE_VERSION, kind: 'site' });
+}
+
+/** Whether the page holds work not saved yet: while it does, the phone holds its swipe-back. */
+export function unsentToPhone(unsent: boolean): void {
+  ask({ v: WEB_VIEW_BRIDGE_VERSION, kind: 'unsent', unsent });
+}
+
+/**
+ * The phone's swipe-back while the page holds unsent work: `onAsk` asks whether to leave, and says
+ * `leave` only when the person chooses to. Returns the way to stop listening.
+ */
+export function leaveAskFromPhone(onAsk: () => void): () => void {
+  const heard = (event: Event) => {
+    if (readSiteMapMessage(webViewLeaveAskSchema, (event as MessageEvent).data) !== null) onAsk();
+  };
+  // iOS hands a message to the window, Android to the document.
+  window.addEventListener('message', heard);
+  document.addEventListener('message', heard);
+  return () => {
+    window.removeEventListener('message', heard);
+    document.removeEventListener('message', heard);
+  };
 }
 
 /**

@@ -9,6 +9,7 @@ import {
 import type { Translator } from '../runtime';
 import { roofNameWord } from './studio-roof-kinds';
 import { compassWord } from './studio-sheet';
+import { SITE_FIT_UNCLEAR } from './studio-site';
 
 type T = Translator['t'];
 
@@ -131,6 +132,8 @@ export function studioLidarWords(t: T) {
       height: (metres: number) => string,
     ): TranslatedText => {
       if (status.kind === 'matches') return t(LIDAR.matches);
+      if (status.kind === 'unclear') return t(SITE_FIT_UNCLEAR);
+      if (status.kind === 'no_scan_roof') return t(LIDAR.noScanRoof);
       if (status.kind === 'beyond_reach') {
         return t(LIDAR.beyondReach, { distance: distance(status.reachM) });
       }

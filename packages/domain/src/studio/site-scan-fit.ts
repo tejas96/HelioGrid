@@ -109,10 +109,13 @@ function bestOf(tried: readonly Tried[], coverOf: (shift: GroundPoint) => number
 }
 
 /**
- * Whether the best shift stands at the edge of the reach and covers more a step past it: the
- * scan's building stands farther off, and a move to the edge would only walk the roofs part way.
+ * Whether the scan's building stands farther off than the reach: the roofs lie under half on any
+ * scan building where they stand, and the best shift stands at the edge of the reach and covers
+ * more a step past it — a move to the edge would only walk them part way. Roofs that lie on a
+ * building where they stand are never past the reach.
  */
-function pastReach(best: Tried, coverOf: (shift: GroundPoint) => number): boolean {
+function pastReach(best: Tried, coverOf: (shift: GroundPoint) => number, onHere: boolean): boolean {
+  if (onHere) return false;
   const far = Math.hypot(best.east, best.north);
   if (best.cover === 0 || far < SCAN_REACH_M - COARSE_STEP_M) return false;
   const out = (far + COARSE_STEP_M) / far;
@@ -136,7 +139,8 @@ function scanShiftOf(
     coverOf,
   );
   const best = bestOf(tryAll(shiftsRound(coarse, COARSE_STEP_M, FINE_STEP_M)), coverOf);
-  if (pastReach(best, coverOf)) return { shift: null, beyondReach: true };
+  if (pastReach(best, coverOf, here >= points.length / 2))
+    return { shift: null, beyondReach: true };
   const far = Math.hypot(best.east, best.north);
   if (best.cover <= here * BETTER_BY || best.cover === 0 || far < MOVE_MIN_M) {
     return { shift: null, beyondReach: false };

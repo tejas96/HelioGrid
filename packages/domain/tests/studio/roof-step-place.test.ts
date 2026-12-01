@@ -90,7 +90,7 @@ describe('a new roof closes among the others', () => {
     });
   });
 
-  it('the lit chip, tapped, makes the guess the person’s as one change; tapped again it changes nothing', () => {
+  it('the lit chip, tapped, makes the guess the person’s as one change; tapped again it ends the question (L7)', () => {
     const closed = run(draw(box(0, 0, 3, 3), HOUSE), HOUSE);
     const make = { kind: 'make', roof: 2, into: 'stair_room', ...KERNEL } as const;
     const mine = roofStepAfter(closed.state, make, closed.document);
@@ -99,7 +99,7 @@ describe('a new roof closes among the others', () => {
     expect(saidOf(mine.state)).toMatchObject({ kind: 'closed', became: { is: 'stair_room' } });
     const again = roofStepAfter(mine.state, make, mine.commit ?? closed.document);
     expect(again.commit).toBeNull();
-    expect(again.state).toBe(mine.state);
+    expect(saidOf(again.state)).toBeNull();
   });
 });
 
