@@ -35,13 +35,20 @@ const within = (e: number, n: number, w: number, s: number, ea: number, no: numb
   e >= w && e < ea && n >= s && n < no;
 const cellsCast = (positions: Float32Array) => positions.length / PER_CELL;
 
+/** Drawn roofs as the caster takes them: each outline with its top, in the design's order. */
+const drawnOf = (...roofs: { outline: ReturnType<typeof box>; topM: number }[]) => ({
+  roofs: roofs.map((roof) => ({ corners: roof.outline })),
+  levels: roofs.map((roof) => ({ footM: 0, topM: roof.topM })),
+});
+const NO_ROOFS = drawnOf();
+
 describe('the height map’s shadow caster', () => {
   const house = gridOf((e, n) => (within(e, n, 0, 0, 4, 4) ? 6 : 0));
   const roof = { outline: box(0, 0, 4, 4), topM: 6 };
 
   it('the map under a drawn roof and against its walls casts nothing: the model casts it', () => {
-    expect(cellsCast(shadeCasterOf(house, [], NONE))).toBeGreaterThan(0);
-    expect(cellsCast(shadeCasterOf(house, [roof], NONE))).toBe(0);
+    expect(cellsCast(shadeCasterOf(house, NO_ROOFS, NONE))).toBeGreaterThan(0);
+    expect(cellsCast(shadeCasterOf(house, drawnOf(roof), NONE))).toBe(0);
   });
 
   it.each([
@@ -52,7 +59,7 @@ describe('the height map’s shadow caster', () => {
       if (within(e, n, 0, 0, 4, 4)) return 6;
       return within(e, n, 4.5, 0, 5, 4) ? heightM : 0;
     });
-    expect(cellsCast(shadeCasterOf(grid, [roof], NONE)) > 0).toBe(casts);
+    expect(cellsCast(shadeCasterOf(grid, drawnOf(roof), NONE)) > 0).toBe(casts);
   });
 
   it.each([
@@ -60,17 +67,17 @@ describe('the height map’s shadow caster', () => {
     ['a terrace whose 1 m parapet the map reads', (e: number) => (e < 0.5 || e >= 3.5 ? 7 : 6)],
   ])('%s: its own edge is still its own, though higher than its deck', (_, top) => {
     const grid = gridOf((e, n) => (within(e, n, 0, 0, 4, 4) ? top(e) : 0));
-    expect(cellsCast(shadeCasterOf(grid, [roof], NONE))).toBe(0);
+    expect(cellsCast(shadeCasterOf(grid, drawnOf(roof), NONE))).toBe(0);
   });
 
   it('lined up, the cut follows the map: the house drawn 2 m east of the map stays cut', () => {
     const drawn = { outline: box(2, 0, 6, 4), topM: 6 };
-    expect(cellsCast(shadeCasterOf(house, [drawn], NONE))).toBeGreaterThan(0);
-    expect(cellsCast(shadeCasterOf(house, [drawn], { east: 2, north: 0, lift: 0 }))).toBe(0);
+    expect(cellsCast(shadeCasterOf(house, drawnOf(drawn), NONE))).toBeGreaterThan(0);
+    expect(cellsCast(shadeCasterOf(house, drawnOf(drawn), { east: 2, north: 0, lift: 0 }))).toBe(0);
   });
 
   it('lined up, the caster stands where the map was moved and lifted', () => {
-    const cast = shadeCasterOf(house, [], { east: 2, north: 0, lift: 1 });
+    const cast = shadeCasterOf(house, NO_ROOFS, { east: 2, north: 0, lift: 1 });
     const xs = Array.from({ length: cast.length / 3 }, (_, i) => cast[i * 3] as number);
     expect(Math.min(...xs)).toBeGreaterThanOrEqual(1.5);
     expect(Math.max(...Array.from(cast).filter((_, i) => i % 3 === 1))).toBe(7);
@@ -113,9 +120,9 @@ describe('the height map’s shadow catcher', () => {
 
   it('stands on the caster’s own corners, so a top shades nothing of itself', () => {
     const catcher = new Set(cornersOf(shadeCatcherOf(house, NONE)));
-    expect(cornersOf(shadeCasterOf(house, [], NONE)).every((corner) => catcher.has(corner))).toBe(
-      true,
-    );
+    expect(
+      cornersOf(shadeCasterOf(house, NO_ROOFS, NONE)).every((corner) => catcher.has(corner)),
+    ).toBe(true);
   });
 
   it('lined up, the catcher stands where the map was moved and lifted', () => {

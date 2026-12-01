@@ -8,6 +8,7 @@ import {
   cellsInside,
   distanceToRing,
   gridFromWire,
+  gridHolds,
   type HeightGrid,
   percentile,
   ringBox,
@@ -46,17 +47,11 @@ export function siteGridsOf(
   return { areas: read, buildings };
 }
 
-const holds = (grid: HeightGrid, p: GroundPoint) =>
-  p.east >= grid.west &&
-  p.north >= grid.south &&
-  p.east < grid.west + grid.cols * grid.stepM &&
-  p.north < grid.south + grid.rows * grid.stepM;
-
 /** The sharpest grid that holds a point. */
 function gridAt(site: SiteGrids, p: GroundPoint): HeightGrid | null {
   return (
-    site.areas.find((area) => holds(area.grid, p))?.grid ??
-    site.areas.find((area) => holds(area.surround, p))?.surround ??
+    site.areas.find((area) => gridHolds(area.grid, p))?.grid ??
+    site.areas.find((area) => gridHolds(area.surround, p))?.surround ??
     null
   );
 }

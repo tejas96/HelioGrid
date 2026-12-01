@@ -170,6 +170,7 @@ export {
 export { groundUnder } from './studio/site-ground';
 export { CALL_RADIUS_MAX_M, type RoofGroup, roofGroupsOf } from './studio/site-groups';
 export {
+  CUT_CELL_M,
   mapCutOf,
   type PlacedCells,
   placedCellsOf,

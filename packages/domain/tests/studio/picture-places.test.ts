@@ -9,6 +9,7 @@ import {
   placesKept,
   placesShownOf,
   roofsOn,
+  sunlightOnScreen,
 } from '../../src/studio/picture-places';
 import { roofsMoved } from '../../src/studio/roof-buildings';
 import { lengthSet, lengthSizesPicture } from '../../src/studio/roof-length';
@@ -267,5 +268,31 @@ describe('a first length', () => {
     ],
   ])('%s', (_, design, sizes) => {
     expect(lengthSizesPicture(design, 0)).toBe(sizes);
+  });
+});
+
+/**
+ * Sunlight on the picture shown (`T-M05-002`, roof step S1, review): Sunlight is worked out at each
+ * roof's Straight-down place, where the map is lined up, and laid back where the roof stands on
+ * the picture shown, so its colours sit on the roof drawn.
+ */
+describe('a roof’s sunlight on the picture shown', () => {
+  const sunlight = {
+    terrace: { cellM: 1, cells: [{ east: 30.5, north: 0.5, share: 0.8 }] },
+  };
+
+  it.each([
+    ['shown on the sky picture, the roof 30 m west of its Straight-down place', 'sky', 0.5],
+    ['shown on Straight-down: where it was worked out', 'straight_down', 30.5],
+  ] as const)('%s', (_, linesOf, east) => {
+    const shown = { ...designOf(TERRACE), linesOf };
+    const shifts = { straight_down: { terrace: { east: 30, north: 0 } } };
+    const document = linesOf === 'sky' ? { ...shown, shiftBy: shifts } : shown;
+    const cells = sunlightOnScreen(document, sunlight).terrace?.cells;
+    expect(cells?.[0]).toEqual({ east, north: 0.5, share: 0.8 });
+  });
+
+  it('a roof with no sunlight has none on screen', () => {
+    expect(sunlightOnScreen(designOf(TERRACE), {})).toEqual({});
   });
 });

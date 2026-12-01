@@ -1,6 +1,6 @@
 'use client';
+import type { DrawnCuts } from '@heliogrid/data/react/studio';
 import type { HeightGrid, SiteLineUp } from '@heliogrid/domain';
-import type { RoofCut } from '@heliogrid/domain/studio-kernel';
 import { memo, useEffect, useMemo } from 'react';
 import { DoubleSide, type WebGLProgramParametersWithUniforms } from 'three';
 import { RECEIVE_ONLY_DEPTH } from './shadow-receive-only';
@@ -17,14 +17,14 @@ const SHADE_STRENGTH = 0.32;
 /** One sharp grid cast into the scene's shadows, never drawn. */
 function Caster({
   grid,
-  cuts,
+  drawn,
   lineUp,
 }: {
   grid: HeightGrid;
-  cuts: readonly RoofCut[];
+  drawn: DrawnCuts;
   lineUp: SiteLineUp;
 }) {
-  const geometry = useMemo(() => siteShadeGeometry(grid, cuts, lineUp), [grid, cuts, lineUp]);
+  const geometry = useMemo(() => siteShadeGeometry(grid, drawn, lineUp), [grid, drawn, lineUp]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   return (
     <mesh geometry={geometry} castShadow>
@@ -74,12 +74,12 @@ function Catcher({ grids, lineUp }: { grids: readonly HeightGrid[]; lineUp: Site
  */
 export const StudioSiteShade = memo(function StudioSiteShade({
   grids,
-  cuts,
+  drawn,
   lineUp,
 }: {
   grids: readonly HeightGrid[];
   /** The drawn roofs: the model casts their shadows. */
-  cuts: readonly RoofCut[];
+  drawn: DrawnCuts;
   /** Where the person lined the map up: its shadows fall from there. */
   lineUp: SiteLineUp;
 }) {
@@ -87,7 +87,7 @@ export const StudioSiteShade = memo(function StudioSiteShade({
     <>
       {grids.map((grid, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: the site's areas keep their order
-        <Caster key={index} grid={grid} cuts={cuts} lineUp={lineUp} />
+        <Caster key={index} grid={grid} drawn={drawn} lineUp={lineUp} />
       ))}
       <Catcher grids={grids} lineUp={lineUp} />
     </>

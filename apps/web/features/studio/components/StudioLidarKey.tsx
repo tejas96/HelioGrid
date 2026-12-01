@@ -25,16 +25,18 @@ export function StudioLidarKey({
   const { view } = studio.lidar;
   const { key, sunlightKey } = studio.site;
   if (view.sunlight) {
-    // Its ends are the site's own lowest and highest share, once Sunlight is in.
-    if (sunlightKey === null) return null;
+    // Its ends are the site's own lowest and highest share: a loading line until Sunlight is in.
     const shareOf = (share: number) =>
       words.sitePercent(format.number(Math.round(share * PER_CENT)));
     return (
       <StudioHeightKey
         name={words.lidarKeySun}
         sun
-        low={shareOf(sunlightKey.low)}
-        high={shareOf(sunlightKey.high)}
+        ends={
+          sunlightKey === null
+            ? null
+            : { low: shareOf(sunlightKey.low), high: shareOf(sunlightKey.high) }
+        }
         inPanel={inPanel}
         {...(studio.site.sunlightByPvgis ? { credit: words.siteCredit('pvgis') } : {})}
       />
@@ -46,8 +48,7 @@ export function StudioLidarKey({
     <StudioHeightKey
       name={words.lidarKeyHeights}
       sun={false}
-      low={heightOf(key.lowM)}
-      high={heightOf(key.highM)}
+      ends={{ low: heightOf(key.lowM), high: heightOf(key.highM) }}
       inPanel={inPanel}
     />
   );

@@ -1,8 +1,8 @@
-import type { GroundPoint } from './ground';
+import type { GroundBox, GroundPoint } from './ground';
 import type { RoofScene } from './roof-scene';
 import { pointInside } from './roof-shape';
 import type { HeightGrid, SiteLineUp } from './site-data';
-import { distanceToRing } from './site-grid';
+import { distanceToRing, ringBox } from './site-grid';
 
 /**
  * The height map cut out under the person's drawn roofs (`T-M05-002`, roof step S1): the one rule
@@ -31,6 +31,11 @@ export function roofCutsOf(
 const CUT_MARGIN_M = 1;
 /** A cell by the wall this much over the roof's top is a taller neighbour's wall: it stays. */
 const TALLER_M = 0.5;
+/**
+ * The map is read for the cut a cell this size a side: the 3D shadows' caster and the shade model
+ * judge a roof's own top and walls on the same cells.
+ */
+export const CUT_CELL_M = 0.5;
 /** An outline of fewer corners holds no ground. */
 const OUTLINE_MIN = 3;
 
@@ -66,22 +71,10 @@ export function placedCellsOf(
   };
 }
 
-/** A drawn roof's box, grown by `marginM` each way. */
-export function boxOf(outline: readonly GroundPoint[], marginM: number) {
-  const easts = outline.map((p) => p.east);
-  const norths = outline.map((p) => p.north);
-  return {
-    west: Math.min(...easts) - marginM,
-    east: Math.max(...easts) + marginM,
-    south: Math.min(...norths) - marginM,
-    north: Math.max(...norths) + marginM,
-  };
-}
-
 /** The highest the map reads inside an outline, lifted, where the line-up puts the map's points. */
 function mapTopInside(cells: PlacedCells, outline: readonly GroundPoint[]): number {
   const { cols, rows, step, east0, north0, lift } = cells;
-  const box = boxOf(outline, 0);
+  const box = ringBox(outline, 0);
   const from = (metres: number, origin: number) => Math.floor((metres - origin) / step);
   let top = Number.NEGATIVE_INFINITY;
   const lastRow = Math.min(rows - 1, from(box.north, north0) + 1);
@@ -97,27 +90,36 @@ function mapTopInside(cells: PlacedCells, outline: readonly GroundPoint[]): numb
 }
 
 /**
- * The cut of the map under the drawn roofs: whether a cell placed at `at`, standing `highM` (lifted),
- * is a drawn roof's own — inside it, or against its walls and no taller than the highest the map
+ * The cut of the map under each drawn roof, with the box past which it cuts nothing: whether a
+ * cell placed at `at`, standing `highM` (lifted), is that roof's own — inside it, or against its walls and no taller than the highest the map
  * reads inside the roof (a ridge or a parapet the model draws as well) by more than a taller
  * neighbour would. The model stands in for what is cut.
  */
-export function mapCutOf(
+export function mapCutsOf(
   cuts: readonly RoofCut[],
   cells: PlacedCells,
-): (at: GroundPoint, highM: number) => boolean {
-  const cutters = cuts
+): { readonly box: GroundBox; readonly cut: (at: GroundPoint, highM: number) => boolean }[] {
+  return cuts
     .filter((cut) => cut.outline.length >= OUTLINE_MIN)
     .map(({ outline, topM }) => {
-      const box = boxOf(outline, CUT_MARGIN_M);
+      const box = ringBox(outline, CUT_MARGIN_M);
       const ownTopM = Math.max(topM, mapTopInside(cells, outline)) + TALLER_M;
-      return (at: GroundPoint, highM: number) =>
+      const cut = (at: GroundPoint, highM: number) =>
         at.east >= box.west &&
         at.east <= box.east &&
         at.north >= box.south &&
         at.north <= box.north &&
         (pointInside(at, outline) ||
           (highM <= ownTopM && distanceToRing(at, outline) <= CUT_MARGIN_M));
+      return { box, cut };
     });
-  return (at, highM) => cutters.some((cut) => cut(at, highM));
+}
+
+/** The cut as one test: whether any drawn roof cuts a cell placed at `at`, standing `highM`. */
+export function mapCutOf(
+  cuts: readonly RoofCut[],
+  cells: PlacedCells,
+): (at: GroundPoint, highM: number) => boolean {
+  const cutters = mapCutsOf(cuts, cells);
+  return (at, highM) => cutters.some(({ cut }) => cut(at, highM));
 }

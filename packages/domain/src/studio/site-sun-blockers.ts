@@ -1,9 +1,10 @@
 import type { ProvenanceTier } from '../format/qualified';
-import type { GroundPoint } from './ground';
+import type { GroundBox, GroundPoint } from './ground';
 import type { ModelPoint, RoofScene, SceneFace, ScenePrism } from './roof-scene';
 import { pointInside } from './roof-shape';
 import type { HeightGrid, SiteLineUp } from './site-data';
-import { boxOf, mapCutOf, placedCellsOf, type RoofCut, roofCutsOf } from './site-map-cut';
+import { gridCoarsened, ringBox } from './site-grid';
+import { CUT_CELL_M, mapCutsOf, placedCellsOf, type RoofCut, roofCutsOf } from './site-map-cut';
 import { type Eye, layerAt, type Skyline, type SkylineGround } from './site-skyline';
 
 /**
@@ -55,18 +56,41 @@ const ground = (point: ModelPoint): GroundPoint => ({ east: point.east, north: p
 function prismTopAt(prism: ScenePrism, at: GroundPoint): number {
   if (!pointInside(at, prism.outer)) return Number.NaN;
   if (prism.holes.some((hole) => pointInside(at, hole))) return Number.NaN;
-  if (prism.rise === undefined) return prism.topM;
-  // A parapet on a slope: the rise of its nearest corner, the slope being gentle along it.
-  let nearest = 0;
-  let best = Number.POSITIVE_INFINITY;
-  prism.outer.forEach((corner, i) => {
-    const away = Math.hypot(corner.east - at.east, corner.north - at.north);
-    if (away < best) {
-      best = away;
-      nearest = i;
-    }
+  return prism.rise === undefined ? prism.topM : prism.topM + riseAt(prism.outer, prism.rise, at);
+}
+
+/** Corners this close to one line hold no plane: the mean rise stands for them all. */
+const FLAT_SPREAD = 1e-9;
+
+/**
+ * A parapet's rise on a slope at a point: its corners' rises lie on the face's plane, so the plane
+ * through them (by least squares, exact for corners on one plane) gives it anywhere along the strip.
+ */
+function riseAt(outer: readonly GroundPoint[], rise: readonly number[], at: GroundPoint): number {
+  const n = outer.length;
+  const east = outer.reduce((sum, p) => sum + p.east, 0) / n;
+  const north = outer.reduce((sum, p) => sum + p.north, 0) / n;
+  const mean = rise.reduce((sum, r) => sum + r, 0) / n;
+  let ee = 0;
+  let en = 0;
+  let nn = 0;
+  let er = 0;
+  let nr = 0;
+  outer.forEach((p, i) => {
+    const e = p.east - east;
+    const o = p.north - north;
+    const r = (rise[i] ?? mean) - mean;
+    ee += e * e;
+    en += e * o;
+    nn += o * o;
+    er += e * r;
+    nr += o * r;
   });
-  return prism.topM + (prism.rise[nearest] ?? 0);
+  const det = ee * nn - en * en;
+  if (Math.abs(det) < FLAT_SPREAD) return mean;
+  const perEast = (er * nn - nr * en) / det;
+  const perNorth = (nr * ee - er * en) / det;
+  return mean + perEast * (at.east - east) + perNorth * (at.north - north);
 }
 
 /** How high a sloped face stands at a point of its plan, on its own plane; `NaN` off it. */
@@ -109,37 +133,30 @@ function castersOf(drawn: DrawnRoofs) {
   const prisms = drawn.prisms
     .filter((prism) => !SEE_THROUGH.has(prism.part))
     .map((prism) => ({
-      box: boxOf(prism.outer, 0),
+      box: ringBox(prism.outer, 0),
       topAt: (at: GroundPoint) => prismTopAt(prism, at),
     }));
   const faces = drawn.faces.map((face) => ({
-    box: boxOf(face.corners.map(ground), 0),
+    box: ringBox(face.corners.map(ground), 0),
     topAt: (at: GroundPoint) => faceTopAt(face, at),
   }));
   return [...prisms, ...faces];
 }
 
-/** One drawn part laid into a layer's heights, over the cells its plan box covers. */
-function layIn(
-  layer: HeightGrid,
-  laid: Uint8Array,
-  caster: ReturnType<typeof castersOf>[number],
+/** Each cell of a layer whose middle lies in `box`: its index and its middle. */
+function eachCellIn(
+  layer: Pick<HeightGrid, 'west' | 'south' | 'stepM' | 'cols' | 'rows'>,
+  box: GroundBox,
+  visit: (i: number, at: GroundPoint) => void,
 ): void {
-  const { west, south, stepM, cols, rows, heights } = layer;
-  const fromCol = Math.max(0, Math.floor((caster.box.west - west) / stepM));
-  const toCol = Math.min(cols - 1, Math.floor((caster.box.east - west) / stepM));
-  const fromRow = Math.max(0, Math.floor((caster.box.south - south) / stepM));
-  const toRow = Math.min(rows - 1, Math.floor((caster.box.north - south) / stepM));
+  const { west, south, stepM, cols, rows } = layer;
+  const fromCol = Math.max(0, Math.floor((box.west - west) / stepM));
+  const toCol = Math.min(cols - 1, Math.floor((box.east - west) / stepM));
+  const fromRow = Math.max(0, Math.floor((box.south - south) / stepM));
+  const toRow = Math.min(rows - 1, Math.floor((box.north - south) / stepM));
   for (let r = fromRow; r <= toRow; r += 1) {
     for (let c = fromCol; c <= toCol; c += 1) {
-      const top = caster.topAt({
-        east: west + (c + 0.5) * stepM,
-        north: south + (r + 0.5) * stepM,
-      });
-      if (Number.isNaN(top)) continue;
-      const i = r * cols + c;
-      heights[i] = laid[i] === 1 ? Math.max(heights[i] as number, top) : top;
-      laid[i] = 1;
+      visit(r * cols + c, { east: west + (c + 0.5) * stepM, north: south + (r + 0.5) * stepM });
     }
   }
 }
@@ -157,19 +174,41 @@ function layerOf(
   const { cols, rows, stepM } = grid;
   const west = grid.west + lineUp.east;
   const south = grid.south + lineUp.north;
-  const cut = mapCutOf(cuts, placedCellsOf(grid, lineUp));
   const heights = new Float32Array(cols * rows);
-  for (let r = 0; r < rows; r += 1) {
-    for (let c = 0; c < cols; c += 1) {
-      const h = (grid.heights[r * cols + c] ?? Number.NaN) + lineUp.lift;
-      const at = { east: west + (c + 0.5) * stepM, north: south + (r + 0.5) * stepM };
-      heights[r * cols + c] = cut(at, h) ? Number.NaN : h;
-    }
+  for (let i = 0; i < heights.length; i += 1) {
+    heights[i] = (grid.heights[i] ?? Number.NaN) + lineUp.lift;
+  }
+  const frame = { west, south, stepM, cols, rows };
+  // Each drawn roof cuts only inside its own box: the rest of the map is copied as it is.
+  for (const { box, cut } of mapCutsOf(cuts, placedCellsOf(grid, lineUp, CUT_CELL_M))) {
+    eachCellIn(frame, box, (i, at) => {
+      if (cut(at, heights[i] as number)) heights[i] = Number.NaN;
+    });
   }
   // A drawn part stands for the map it replaces: the highest of the parts there, never the map.
   const laid = new Uint8Array(cols * rows);
-  for (const caster of casters) layIn({ west, south, stepM, cols, rows, heights }, laid, caster);
+  for (const caster of casters) {
+    eachCellIn(frame, caster.box, (i, at) => {
+      const top = caster.topAt(at);
+      if (Number.isNaN(top)) return;
+      heights[i] = laid[i] === 1 ? Math.max(heights[i] as number, top) : top;
+      laid[i] = 1;
+    });
+  }
   return { west, south, stepM, cols, rows, heights };
+}
+
+/**
+ * The model reads the map a cell this size a side at the finest, each cell the highest of those it
+ * holds, so a thin wall stays: shade needs no finer, and Google's sharpest map would cost the
+ * model's build and every eye's march many times over.
+ */
+const SHADE_CELL_M = 0.25;
+
+/** A grid read at the model's cell at the finest. */
+function shadeGridOf(grid: HeightGrid): HeightGrid {
+  const factor = Math.max(1, Math.round(SHADE_CELL_M / grid.stepM));
+  return factor === 1 ? grid : gridCoarsened(grid, factor);
 }
 
 /**
@@ -186,7 +225,7 @@ export function sunBlockersOf(input: {
 }): SunBlockers {
   const casters = castersOf(input.drawn);
   const grids = [...input.areas.map((area) => area.grid), ...input.areas.map((a) => a.surround)];
-  const layers = grids.map((grid) => layerOf(grid, input.lineUp, input.cuts, casters));
+  const layers = grids.map((grid) => layerOf(shadeGridOf(grid), input.lineUp, input.cuts, casters));
   let topM = Number.NEGATIVE_INFINITY;
   for (const layer of layers) {
     for (const h of layer.heights) if (h > topM) topM = h;
@@ -224,7 +263,7 @@ export function chartEyeOf(
 ): Eye | null {
   const atMiddle = roofEyeAt(blockers, roof, middle);
   if (atMiddle !== null) return atMiddle;
-  const box = boxOf(corners, 0);
+  const box = ringBox(corners, 0);
   let best: Eye | null = null;
   let bestAway = Number.POSITIVE_INFINITY;
   for (let east = box.west + SPOT_STEP_M / 2; east < box.east; east += SPOT_STEP_M) {

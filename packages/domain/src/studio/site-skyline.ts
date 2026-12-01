@@ -1,5 +1,5 @@
 import type { GroundPoint } from './ground';
-import { type HeightGrid, heightAt } from './site-grid';
+import { gridHolds, type HeightGrid, heightAt } from './site-grid';
 import type { SunPathPoint } from './site-sun';
 
 /**
@@ -56,15 +56,9 @@ export function skylineAt(ground: SkylineGround, eye: Eye, stepDeg = SKYLINE_STE
 
 /** The ground's first layer that holds a point — the sharpest; `null` past them all. */
 export function layerAt(ground: SkylineGround, p: GroundPoint): HeightGrid | null {
-  for (const layer of ground.layers) if (holds(layer, p)) return layer;
+  for (const layer of ground.layers) if (gridHolds(layer, p)) return layer;
   return null;
 }
-
-const holds = (grid: HeightGrid, p: GroundPoint) =>
-  p.east >= grid.west &&
-  p.north >= grid.south &&
-  p.east < grid.west + grid.cols * grid.stepM &&
-  p.north < grid.south + grid.rows * grid.stepM;
 
 /**
  * The steepest rise from the eye along one way: each spot read on the sharpest layer that holds

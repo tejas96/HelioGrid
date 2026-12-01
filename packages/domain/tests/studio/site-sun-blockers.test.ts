@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { HeightGrid } from '../../src/studio/site-grid';
+import { type HeightGrid, heightAt } from '../../src/studio/site-grid';
 import { SUN_REACH_M, skylineAt, skylineAtBearing } from '../../src/studio/site-skyline';
 import {
   chartEyeOf,
@@ -138,5 +138,45 @@ describe('the sky’s light (H12)', () => {
     ['a share of nothing is still PVGIS’s', 0, { share: 0, tier: 'derived' }],
   ] as const)('%s', (_, share, light) => {
     expect(skyLightOf(share)).toEqual(light);
+  });
+});
+
+describe('a parapet on a slope', () => {
+  it('rises along its strip with the face, never in a step at its middle', () => {
+    // A 10 m strip along a rake: its top 1 m at the low end, its two far corners 5 m higher.
+    const strip = boxOf(0, 0, 10, 0.2);
+    const parapet = {
+      roof: 0,
+      part: 'parapet' as const,
+      outer: strip,
+      holes: [],
+      footM: 0,
+      topM: 1,
+      top: 'plain' as const,
+      rise: [0, 5, 5, 0],
+    };
+    const grid = gridOf(40, 0.25, () => 0);
+    const blockers = sunBlockersOf({
+      areas: [{ grid, surround: grid }],
+      lineUp: { east: 0, north: 0, lift: 0 },
+      cuts: [],
+      drawn: { prisms: [parapet], faces: [] },
+      far: null,
+      sky: { share: SKY, tier: 'assumed' },
+    });
+    const layer = blockers.layers[0];
+    if (layer === undefined) throw new Error('no layer');
+    expect(heightAt(layer, { east: 2.625, north: 0.125 })).toBeCloseTo(1 + 1.3125, 1);
+    expect(heightAt(layer, { east: 7.625, north: 0.125 })).toBeCloseTo(1 + 3.8125, 1);
+  });
+});
+
+describe('the map the model reads', () => {
+  it('Google’s sharpest map is read about a quarter metre a cell, the highest of each, so a thin wall stays', () => {
+    const grid = gridOf(40, 0.1, (p) => (p.east > 5 && p.east < 5.1 ? 3 : 0));
+    const layer = blockersOver(grid).layers[0];
+    if (layer === undefined) throw new Error('no layer');
+    expect(layer.stepM).toBeCloseTo(0.3, 9);
+    expect(Math.max(...layer.heights)).toBe(3);
   });
 });

@@ -1,12 +1,13 @@
 import {
   type HeightGrid,
   pointInside,
+  type RoofScene,
   type RoofSunlight,
   type SiteLineUp,
   type SunlightKey,
   sunlightKeyAt,
 } from '@heliogrid/domain';
-import { mapCutOf, placedCellsOf, type RoofCut } from '@heliogrid/domain/studio-kernel';
+import { CUT_CELL_M, mapCutOf, placedCellsOf, roofCutsOf } from '@heliogrid/domain/studio-kernel';
 
 /**
  * The site's shade and sunlight as the scene draws them (`T-M05-002`, part g): which of the height
@@ -17,8 +18,12 @@ import { mapCutOf, placedCellsOf, type RoofCut } from '@heliogrid/domain/studio-
 
 export type GroundOutline = readonly { readonly east: number; readonly north: number }[];
 
-/** The caster is built a cell a side of this, whatever the grid's own. */
-const CELL_M = 0.5;
+/** The drawn roofs the map is cut under: their outlines and the model's levels, in the design's order. */
+export interface DrawnCuts {
+  readonly roofs: readonly { readonly corners: GroundOutline }[];
+  readonly levels: RoofScene['levels'];
+}
+
 /** Ground lower than this casts nothing. */
 const GROUND_M = 0.5;
 const XYZ = 3;
@@ -43,7 +48,7 @@ function cellTriangles(
   lineUp: SiteLineUp,
   keep: (heights: readonly number[], placed: { east: number; north: number }) => boolean,
 ): Float32Array {
-  const { cols, rows, step, east0, north0, heightAt } = placedCellsOf(grid, lineUp, CELL_M);
+  const { cols, rows, step, east0, north0, heightAt } = placedCellsOf(grid, lineUp, CUT_CELL_M);
   const positions = new Float32Array(cols * rows * QUAD.length * XYZ);
   let at = 0;
   for (let r = 0; r < rows - 1; r += 1) {
@@ -68,10 +73,11 @@ function cellTriangles(
  */
 export function shadeCasterOf(
   grid: HeightGrid,
-  cuts: readonly RoofCut[],
+  drawn: DrawnCuts,
   lineUp: SiteLineUp,
 ): Float32Array {
-  const cut = mapCutOf(cuts, placedCellsOf(grid, lineUp, CELL_M));
+  const cuts = roofCutsOf(drawn.roofs, drawn.levels);
+  const cut = mapCutOf(cuts, placedCellsOf(grid, lineUp, CUT_CELL_M));
   return cellTriangles(grid, lineUp, (hs, placed) => {
     const highM = Math.max(...hs);
     // The roofs are drawn on the picture: the cell is judged where the line-up puts it.
