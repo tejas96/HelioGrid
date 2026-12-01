@@ -57,6 +57,24 @@
   inset: min(0px, calc((var(--studio-tool) - var(--touch-min)) / 2));
 }
 
+/* Every slider in the studio is drawn at the studio's own size too: the rail in a row a piece
+   high, − and + as pieces, each with its 44 px target kept round it. */
+.hg-studio .hg-slider-track {
+  margin-block: calc((var(--studio-piece) - var(--touch-min)) / 2);
+}
+
+.hg-studio .hg-slider-step {
+  position: relative;
+  width: var(--studio-piece);
+  height: var(--studio-piece);
+}
+
+.hg-studio .hg-slider-step::before {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((var(--studio-piece) - var(--touch-min)) / 2));
+}
+
 /* The LiDAR card (`T-M05-002`, R3, R9, R10): on a wide screen under the head at its end, on a phone
    at the foot in the time bar's place, as the roof's sheet comes up. */
 .hg-lidar-card {
