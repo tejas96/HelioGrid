@@ -65,7 +65,10 @@ function useScanMesh(
 
 export function useLidarScan(input: {
   readonly designId: string;
+  /** The scan and its photo are built: LiDAR, or the 3D view in the real street (S2.8). */
   readonly on: boolean;
+  /** Where the scan sees each drawn building is read: LiDAR alone. */
+  readonly fitting: boolean;
   readonly read: Read<SiteDataWire>;
   readonly document: StudioDocument | null;
   readonly buildings: readonly DrawnBuilding[];
@@ -94,8 +97,8 @@ export function useLidarScan(input: {
     if (online) setFailed(false);
   }, [online]);
   const live = on && scan === 'in';
-  // Only LiDAR reads the fits: no fit is worked in the top view.
-  const fitting = on && scan === 'in';
+  // Only LiDAR reads the fits: no fit is worked in the top view, nor in the plain 3D view.
+  const fitting = input.fitting && scan === 'in';
   // The straight-down photo: the sky picture route's, the same read the picture panel shows.
   const photoQuery = useQuery({
     queryKey: [...queryKeys.studio.design(tenantId, input.designId), 'sky-picture', true],

@@ -28,28 +28,44 @@ export function useCanvasLidar(
   const levels = studio.scene.levels;
   const cut = useMemo(() => (roofs ?? []).map((roof) => roof.corners), [roofs]);
   const shown = view.on && studio.view !== 'top';
+  // The 3D view stands in the real street (S2.8): the scan shows there too, in the Photo look,
+  // with LiDAR's own colours, pins and see-through LiDAR's alone.
+  const street = studio.view !== 'top' && mesh !== null;
   const { photo, lineUp } = lidar;
   const { look, sunlight: sunlightOn, seeThrough } = view;
   const key = site.key;
   // Sunlight on the street, as one texture the scan and the roofs both read (S2.6).
-  const street = useStreetTexture(site.street);
+  const streetSun = useStreetTexture(site.street);
   const scan = useMemo(
     (): LidarScanShown | null =>
-      !shown || mesh === null
+      !street || mesh === null
         ? null
         : {
             mesh,
             photo: photo?.[0] ?? null,
-            look,
-            sunlight: sunlightOn,
-            seeThrough,
+            look: shown ? look : 'photo',
+            sunlight: shown && sunlightOn,
+            seeThrough: shown ? seeThrough : 0,
             lineUp,
             cut,
             key: key ?? { lowM: 0, highM: 1 },
-            street,
+            street: streetSun,
             sunKey: site.sunlightKey,
           },
-    [shown, mesh, photo, look, sunlightOn, seeThrough, lineUp, cut, key, street, site.sunlightKey],
+    [
+      street,
+      shown,
+      mesh,
+      photo,
+      look,
+      sunlightOn,
+      seeThrough,
+      lineUp,
+      cut,
+      key,
+      streetSun,
+      site.sunlightKey,
+    ],
   );
   const ramp = useMemo(() => rampOf(SUN_KEY.map((name) => palette[name])), [palette]);
   const sunRoofs = useMemo(
@@ -78,13 +94,13 @@ export function useCanvasLidar(
     [lidar.picked, roofs, levels],
   );
   const { sunlightKey } = site;
-  const lit = view.on && view.sunlight && street !== null && sunlightKey !== null;
+  const lit = view.on && view.sunlight && streetSun !== null && sunlightKey !== null;
   const shade = useMemo(
     () =>
-      lit && street !== null && sunlightKey !== null
-        ? { roofs: sunRoofs, street, ramp, sunKey: sunlightKey }
+      lit && streetSun !== null && sunlightKey !== null
+        ? { roofs: sunRoofs, street: streetSun, ramp, sunKey: sunlightKey }
         : null,
-    [lit, sunRoofs, street, ramp, sunlightKey],
+    [lit, sunRoofs, streetSun, ramp, sunlightKey],
   );
   const anchors = useMemo(
     () => (lidar.pins.length === 0 ? NONE : pinAnchorsOf(lidar.pins, levels)),
@@ -97,10 +113,11 @@ export function useCanvasLidar(
       picked,
       scan,
       sunlight: shade,
-      ground,
+      // The scan's ground while the scan shows: the camera's room, and the picture steps aside.
+      ground: street ? ground : null,
       pins: { holder: pinsHolder, anchors },
     }),
-    [shown, picked, scan, shade, ground, pinsHolder, anchors],
+    [shown, picked, scan, shade, street, ground, pinsHolder, anchors],
   );
   return {
     layer,

@@ -86,14 +86,16 @@ export const roofsPictureComing = (
   pictureComing(picture.kind, sky.sharp, own) ||
   (picture.kind === 'sky' && picture.laid.around.length > 0 && sky.around === null && !onSharp);
 
-/** The camera's room: the sky picture's sharp ground, or the scan's while LiDAR hides the picture. */
+/**
+ * The camera's room: the scan's ground while the scan shows in place of the picture — LiDAR, and
+ * the 3D view in the real street (S2.8) — else the sky picture's sharp ground.
+ */
 export function cameraRoomOf(
-  lidarOn: boolean,
   scanGround: ClearGround | null,
   picture: Parameters<typeof clearGroundOf>[0],
   pictureScale: number,
 ): ClearGround | null {
-  if (lidarOn && scanGround !== null) return scanGround;
+  if (scanGround !== null) return scanGround;
   return scaledBox(clearGroundOf(picture), pictureScale);
 }
 

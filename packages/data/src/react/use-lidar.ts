@@ -24,7 +24,7 @@ import type { LidarScreen } from './lidar-view';
 import type { HeightLayer } from './site-layer';
 import { useStableMoves } from './stable-moves';
 import type { StreetSunlight } from './street-sunlight-view';
-import { useLidarScan } from './use-lidar-scan';
+import { scanOf, useLidarScan } from './use-lidar-scan';
 import { useRoofGrounds, useSystemPlaces, useTimeBarHeld } from './use-lidar-system';
 
 /**
@@ -108,9 +108,14 @@ export function useLidar(input: LidarInput): {
   const present = history?.present ?? null;
   const document = useMemo(() => (present === null ? null : onStraightDown(present)), [present]);
   const buildings = useMemo(() => (document === null ? [] : buildingsOf(document)), [document]);
+  // The 3D view stands in the real street wherever there is a scan (S2.8): it builds the scan and
+  // draws each roof at its true place, as LiDAR does; the top view keeps the picture's places.
+  const street = !input.topView && scanOf(site.read) === 'in';
+  const real = view.on || street;
   const { scan, photo, fits, mesh, retry } = useLidarScan({
     designId: input.designId,
-    on: view.on,
+    on: real,
+    fitting: view.on,
     read: site.read,
     document: present,
     buildings,
@@ -178,13 +183,13 @@ export function useLidar(input: LidarInput): {
   // risen once let go until its height is read again from the scan where it now lies.
   const rise = (mapDrag ?? site.lineUp).lift - readAt;
   const down = useMemo(
-    () => (view.on && held !== null ? onStraightDown(held, rise) : held),
-    [view.on, held, rise],
+    () => (real && held !== null ? onStraightDown(held, rise) : held),
+    [real, held, rise],
   );
   const { lineUp: siteLineUp, sunlight } = site;
   // Each roof on its building's ground on the scan (G1).
   const drawn = preview ?? down;
-  const grounds = useRoofGrounds(view.on, site.grids, drawn, siteLineUp);
+  const grounds = useRoofGrounds(real, site.grids, drawn, siteLineUp);
   const roofsOnly = site.street?.roofsOnly ?? false;
   const yieldPerKwp = site.read.kind === 'ready' ? (site.read.value.yieldPerKwp ?? null) : null;
   const shown = useMemo(

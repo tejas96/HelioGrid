@@ -23,9 +23,9 @@ import { type RoofMarksHandle, type RoofRise, StudioRoofs } from './StudioRoofs'
 import { StudioScaleTween } from './StudioScaleTween';
 import { StudioGround } from './StudioSceneGround';
 import { StudioSunLight, useShadowBox } from './StudioSceneLight';
-import { StudioSiteShade } from './StudioSiteShade';
+import { SceneSun } from './StudioSceneSun';
 import { StudioSceneSky, stageColourOf } from './StudioSkyDome';
-import { StudioSunSky, useSunPath } from './StudioSunSky';
+import { useSunPath } from './StudioSunSky';
 import { SceneCannotStart } from './scene-cannot-start';
 import { ContextKept } from './scene-context-kept';
 import {
@@ -204,11 +204,11 @@ export function StudioScene({
   );
   const sunPath = useSunPath(fit, sunSky);
   // The same room while the picture, its stretch and the scan's ground stay.
-  const { on: lidarOn, ground: scanGround } = lidar;
+  const scanGround = lidar.ground;
   const sharpness = useMemo(() => sharpnessOf(picture, pictureScale), [picture, pictureScale]);
   const clear = useMemo(
-    () => cameraRoomOf(lidarOn, scanGround, picture, pictureScale),
-    [lidarOn, scanGround, picture, pictureScale],
+    () => cameraRoomOf(scanGround, picture, pictureScale),
+    [scanGround, picture, pictureScale],
   );
   const shadowRoom = useShadowBox(roofScene, designScale, sunSky);
   // The words for a 3D that cannot start are in the page only until it starts: a screen reader
@@ -244,26 +244,20 @@ export function StudioScene({
           lidar={lidar.on}
         />
         <StudioSceneSky shown={skyShown} sky={daySky} palette={palette} />
-        {sunSky === null ? null : (
-          <>
-            <StudioSunSky
-              {...sunSky}
-              {...sunPath.room}
-              frame={sunPath.frame}
-              free={free}
-              clear={clear}
-              palette={palette}
-            />
-            {/* LiDAR's scan casts its own shadows: the height map's are not cast twice. */}
-            {lidar.on ? null : <StudioSiteShade {...sunSky.shade} />}
-          </>
-        )}
+        <SceneSun
+          sunSky={sunSky}
+          path={sunPath}
+          free={free}
+          clear={clear}
+          palette={palette}
+          scanShown={lidar.scan !== null}
+        />
         <StudioScaleTween scale={readScale} still={still} factor={sizing}>
           <StudioGround
             picture={picture}
             pictureScale={pictureScale}
             palette={palette}
-            hidden={lidar.on}
+            hidden={lidar.on || scanGround !== null}
             onSharp={setSharp}
             onAround={setAround}
             onOwnTop={setOwnTop}

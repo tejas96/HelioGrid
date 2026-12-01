@@ -15,7 +15,7 @@ import { settle } from './studio-origin';
 const ON_BLOCK = { ...TRACED, corners: box(3, 2, 13, 10), height: null };
 
 describe('LiDAR stands each roof on its building’s ground', () => {
-  it('a roof on a site 2 m up stands on that ground in LiDAR, its pin says its own height; off, the flat picture’s datum', async () => {
+  it('a roof on a site 2 m up stands on that ground in LiDAR and in the 3D view (S2.8), its pin says its own height; in the top view, the flat picture’s datum', async () => {
     personsPlace();
     const view = await opened(true, scanned(2), readSiteInPlace, ON_BLOCK);
     await waitFor(() => expect(view.result.current.document?.roofs[0]?.height?.metres).toBe(9));
@@ -25,6 +25,9 @@ describe('LiDAR stands each roof on its building’s ground', () => {
     await waitFor(() => expect(topOf()).toBeCloseTo(11, 5));
     expect(view.result.current.lidar.pins[0]?.groundM).toBeCloseTo(2, 5);
     act(() => view.result.current.lidar.moves.toggle(false));
+    expect(view.result.current.view).toBe('3d');
+    expect(topOf()).toBeCloseTo(11, 5);
+    act(() => view.result.current.moves.see('top'));
     await waitFor(() => expect(topOf()).toBeCloseTo(9, 5));
   });
 
@@ -94,5 +97,40 @@ describe('LiDAR stands each roof on its building’s ground', () => {
     expect(westOf()).toBeCloseTo(0, 5);
     act(() => view.result.current.lidar.moves.toggle(false));
     expect(westOf()).toBeCloseTo(2, 5);
+  });
+});
+
+/**
+ * The plain 3D view stands in the real street (`T-M05-002`, S2.8, L11): with a scan, the 3D view
+ * draws the scan round the roofs and the roofs at their true places, as LiDAR does; the top view
+ * keeps the picture and its places; with no scan, the 3D view is as it was.
+ */
+describe('the plain 3D view in the real street', () => {
+  const lined = () => {
+    stored.document = {
+      ...stored.document,
+      truePlaceBy: { [TRACED.id]: 'person' },
+      shiftBy: { straight_down: { [TRACED.id]: { east: 2, north: 0 } } },
+    };
+  };
+
+  it('3D with a scan: the scan is built and the roofs stand at their true places; the top view keeps the picture’s', async () => {
+    lined();
+    const view = await opened();
+    const westOf = () => view.result.current.shown?.roofs[0]?.corners[0]?.east;
+    act(() => view.result.current.moves.see('top'));
+    expect(westOf()).toBeCloseTo(0, 5);
+    act(() => view.result.current.moves.see('3d'));
+    expect(view.result.current.lidar.view.on).toBe(false);
+    expect(westOf()).toBeCloseTo(2, 5);
+    await waitFor(() => expect(view.result.current.lidar.mesh).not.toBeNull(), { timeout: 5_000 });
+  });
+
+  it('3D with no scan: as it was, at the picture’s places, no scan built', async () => {
+    lined();
+    const view = await opened(true, null);
+    act(() => view.result.current.moves.see('3d'));
+    expect(view.result.current.shown?.roofs[0]?.corners[0]?.east).toBeCloseTo(0, 5);
+    expect(view.result.current.lidar.mesh).toBeNull();
   });
 });
