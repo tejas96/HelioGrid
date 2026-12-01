@@ -103,3 +103,16 @@ export function useReveal(studio: StudioScreen, closed: object | null): Reveal |
     return { on: closed, box, upM };
   }, [closed, corners, upM]);
 }
+
+/**
+ * What a frame the page asks for fits, and the roof it keeps in view by the smallest move: a roof
+ * just closed, or one whose sheet came up (`keeps`) — the zoom and the angle stay the person's.
+ */
+export function useFrameFit(
+  studio: StudioScreen,
+  frameOn: object | null,
+  keeps: readonly (object | null)[],
+): readonly [SceneFit | null, Reveal | null] {
+  const kept = frameOn !== null && keeps.includes(frameOn) ? frameOn : null;
+  return [useSceneFit(studio, frameOn), useReveal(studio, kept)];
+}

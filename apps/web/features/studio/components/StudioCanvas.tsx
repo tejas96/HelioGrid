@@ -16,7 +16,7 @@ import { useMapKeys } from '../hooks/use-map-keys';
 import { useNewestFrame, useSheetFraming } from '../hooks/use-newest-frame';
 import { useSceneTold } from '../hooks/use-scene-told';
 import { useStudioHaptics } from '../hooks/use-studio-haptics';
-import { useReveal, useSceneFit, useStudioSlices } from '../hooks/use-studio-slices';
+import { useFrameFit, useStudioSlices } from '../hooks/use-studio-slices';
 import { useSunSky } from '../hooks/use-sun-sky';
 import { useUpright } from '../hooks/use-upright';
 import { footHolderNow, footRefsOf, panelFrames } from './canvas-foot';
@@ -151,7 +151,7 @@ export function StudioCanvas({
   useEffect(() => {
     if (landed !== null && frameOn !== landed) landingDone();
   }, [frameOn, landed, landingDone]);
-  const [fit, reveal] = [useSceneFit(studio, frameOn), useReveal(studio, closed)];
+  const [fit, reveal] = useFrameFit(studio, frameOn, [closed, sheetFraming]);
 
   const footSlot = useFootSlot(phoneFoot);
 
