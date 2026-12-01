@@ -1,24 +1,21 @@
 'use client';
-import type { SceneLightView } from '@heliogrid/data/react';
-import type { RoofScene } from '@heliogrid/domain';
+import { type SceneLightView, sceneShadowBoxOf } from '@heliogrid/data/react';
+import type { HeightGrid, RoofScene, ShadowBox } from '@heliogrid/domain';
 import type { ThemePalette } from '@heliogrid/theme';
 import { memo, useMemo } from 'react';
 import { Color, Object3D } from 'three';
+import type { SunSkyShown } from '../hooks/use-sun-sky';
 
-/** How far the sun's light stands from the roofs. */
-const SUN_DISTANCE_M = 120;
 /**
- * How deep the shadows' box reaches either side of the roofs along the sun's line: a tight depth
- * range keeps the shadow map's depth fine on every graphics chip, the site's tallest within it.
+ * How far the sun's light stands from the shadows' middle: outside the whole scan it covers
+ * (S2.5), so a low sun still lights the far side of the street.
  */
-const SHADOW_DEPTH_M = 80;
+const SUN_DISTANCE_M = 240;
 /**
- * The ground the sun's shadows cover: the roofs' own box with room for a tall roof's shadow round
- * it, within these, so the shadow map's pixels are spent on the house and its walls stay smooth.
+ * How deep the shadows' box reaches either side of its middle along the sun's line: the whole scan
+ * and its tallest building within it, and no more, so the shadow map's depth stays fine.
  */
-const SHADOW_HALF_MIN_M = 12;
-const SHADOW_HALF_MAX_M = 60;
-const SHADOW_ROOM_M = 4;
+const SHADOW_DEPTH_M = 200;
 /**
  * How far a shadow's test is pushed off the face it lies on, in metres: no wavy band on a wall. At
  * least one of the shadow map's pixels on the ground, so a coarse map (a weak phone's 512 px over
@@ -28,23 +25,24 @@ const SHADOW_NORMAL_BIAS = 0.03;
 const normalBiasOf = (halfM: number, shadowMapPx: number) =>
   Math.max(SHADOW_NORMAL_BIAS, (2 * halfM) / shadowMapPx);
 
-/** The roofs' ground and their tallest top: where the sun's shadows fall, and how far round. */
-export function shadowRoomOf(scene: RoofScene, scale: number) {
-  const points = scene.prisms.flatMap((prism) => prism.outer);
-  if (points.length === 0) return { east: 0, north: 0, halfM: SHADOW_HALF_MAX_M };
-  const easts = points.map((point) => point.east * scale);
-  const norths = points.map((point) => point.north * scale);
-  const west = Math.min(...easts);
-  const east = Math.max(...easts);
-  const south = Math.min(...norths);
-  const north = Math.max(...norths);
-  const tallest = Math.max(0, ...scene.prisms.map((prism) => prism.topM));
-  const halfM = Math.hypot(east - west, north - south) / 2 + tallest + SHADOW_ROOM_M;
-  return {
-    east: (west + east) / 2,
-    north: (south + north) / 2,
-    halfM: Math.min(SHADOW_HALF_MAX_M, Math.max(SHADOW_HALF_MIN_M, halfM)),
-  };
+/** No scan to cast shadows over. */
+const NO_GRIDS: readonly HeightGrid[] = [];
+
+/**
+ * Where the shadows fall (S2.5, H14): over the whole scan the sun's view casts, else round the
+ * roofs as the picture scales them.
+ */
+export function useShadowBox(
+  scene: RoofScene,
+  scale: number,
+  sunSky: Pick<SunSkyShown, 'shade'> | null,
+): ShadowBox {
+  const grids = sunSky?.shade.grids ?? NO_GRIDS;
+  const lineUp = sunSky?.shade.lineUp ?? null;
+  return useMemo(
+    () => sceneShadowBoxOf(scene, scale, grids, lineUp),
+    [scene, scale, grids, lineUp],
+  );
 }
 
 /**
@@ -72,7 +70,7 @@ export const StudioSunLight = memo(function StudioSunLight({
   palette: ThemePalette;
   shadowMapPx: number;
   /** Where the roofs stand and how far round them their shadows fall. */
-  room: ReturnType<typeof shadowRoomOf>;
+  room: ShadowBox;
   /**
    * Shadows are cast only where they are what is shown — the sun's view and LiDAR. The picture
    * holds its own; elsewhere a cast shade over it is only ever a false one on some chips.

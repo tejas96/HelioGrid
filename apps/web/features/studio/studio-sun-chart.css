@@ -82,3 +82,12 @@
   font-size: var(--fs-caption);
   color: var(--text-secondary);
 }
+
+/* The chart's wait line (loading, failed with Try again, no data): its act stands apart from its
+   words, never tight against them, and wraps under them when room is short. */
+.hg-sun-chart > .hg-roof-sheet-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}

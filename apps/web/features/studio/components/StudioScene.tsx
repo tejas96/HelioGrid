@@ -22,7 +22,7 @@ import { StudioPlanLines } from './StudioPlanLines';
 import { type RoofMarksHandle, type RoofRise, StudioRoofs } from './StudioRoofs';
 import { StudioScaleTween } from './StudioScaleTween';
 import { StudioGround } from './StudioSceneGround';
-import { StudioSunLight, shadowRoomOf } from './StudioSceneLight';
+import { StudioSunLight, useShadowBox } from './StudioSceneLight';
 import { StudioSiteShade } from './StudioSiteShade';
 import { StudioSceneSky, stageColourOf } from './StudioSkyDome';
 import { StudioSunSky, useSunPath } from './StudioSunSky';
@@ -210,7 +210,7 @@ export function StudioScene({
     () => cameraRoomOf(lidarOn, scanGround, picture, pictureScale),
     [lidarOn, scanGround, picture, pictureScale],
   );
-  const shadowRoom = useMemo(() => shadowRoomOf(roofScene, designScale), [roofScene, designScale]);
+  const shadowRoom = useShadowBox(roofScene, designScale, sunSky);
   // The words for a 3D that cannot start are in the page only until it starts: a screen reader
   // never reads them over a running map.
   const [started, setStarted] = useState(false);
