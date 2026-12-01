@@ -1,5 +1,5 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
+import { type StudioScreen, sceneLightViewOf } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { ShellGlyph, useDesktopShell, usePalette, useReducedMotion } from '@heliogrid/ui';
 import dynamic from 'next/dynamic';
@@ -39,7 +39,7 @@ import { StudioSunFoot } from './StudioSunChart';
 import { StudioToolRail } from './StudioToolRail';
 
 /** The sun the scene is lit by before the site's own is known: high, so nothing waits on it. */
-const NOON_OVERHEAD = { azimuthDegrees: 180, elevationDegrees: 60 } as const;
+const NOON_OVERHEAD = sceneLightViewOf({ azimuthDegrees: 180, elevationDegrees: 60 });
 
 // The 3D library loads after the bars: the studio's own parts show first, the scene a beat later.
 // Until it comes, a dark stage holds its place, so the head's white marks read from the first frame.
@@ -90,7 +90,7 @@ export function StudioCanvas({
   const rise = useRef(0);
   const onKeyDown = useMapKeys(drive, studio.lidar, lidar.turnOf);
   const lineUp = useLineUpPress(studio, drive, lidar.turnOf);
-  const { picture, editing, moves, view, sun, roofStep } = studio;
+  const { picture, editing, moves, view, light, roofStep } = studio;
   const editable = editing.kind === 'editor';
   const drawing = roofStep.kind === 'drawing';
   const roofs = studio.shown?.roofs ?? [];
@@ -179,7 +179,7 @@ export function StudioCanvas({
           <StudioScene
             picture={picture}
             view={view}
-            sun={sun ?? NOON_OVERHEAD}
+            light={light ?? NOON_OVERHEAD}
             palette={palette}
             free={room}
             still={still}

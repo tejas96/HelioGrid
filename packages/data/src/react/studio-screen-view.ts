@@ -19,7 +19,6 @@ import type {
   StudioView,
   SunChart,
   SunlightKey,
-  SunPosition,
   ViewPlace,
 } from '@heliogrid/domain';
 import type { LidarScreen } from './lidar-view';
@@ -32,6 +31,7 @@ import type { HeightLayer } from './site-layer';
 import type { SkyFacts, StudioEditing, StudioPicture } from './studio-document-state';
 import type { HeldView } from './studio-held-view';
 import type { StudioSaveState } from './studio-save-queue';
+import type { SceneLightView } from './sun-sky-view';
 import type { DesignRead } from './use-design-screen';
 import type { OwnPictureMoves, OwnPictureView } from './use-own-picture-screen';
 import type { RoofSheetMoves, RoofSheetState } from './use-roof-sheet';
@@ -159,8 +159,11 @@ export interface StudioScreen
   readonly picturesOpen: boolean;
   /** The View panel is open. */
   readonly viewOpen: boolean;
-  /** The sun the scene is lit by: the real sun for the site now, or its noon after dark. */
-  readonly sun: SunPosition | null;
+  /**
+   * The scene's light: the true sun at the bar's moment, up or down, else the real sun for the site
+   * now, or its noon after dark; `null` before the site is placed.
+   */
+  readonly light: SceneLightView | null;
   /** The sun bar: the day and the moment picked, the day's path; closed with no view. */
   readonly sunBar: SunBarState;
   /** The ground the design's roofs cover, which the camera frames; `null` before a roof. */

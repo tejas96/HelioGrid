@@ -1,6 +1,6 @@
-import { sunBarViewOf, towardSunOf } from '@heliogrid/domain';
+import { sceneLightOf, sunBarViewOf, towardSunOf } from '@heliogrid/domain';
 import { describe, expect, it } from 'vitest';
-import { sunSkyOf } from '../../src/react/sun-sky-view';
+import { sceneLightViewOf, sunSkyOf } from '../../src/react/sun-sky-view';
 
 /**
  * The sun's scene as the 3D draws it (`T-M05-002`, S2.2): every point a step toward the sun; the
@@ -43,8 +43,9 @@ describe('the sun’s scene', () => {
     expect(hours.every((hour) => hour.at.hour % every === 0)).toBe(true);
   });
 
-  it('LiDAR stays dark: no disc, no path, no ghost, no hour', () => {
+  it('LiDAR stays dark: no disc, no path, no ghost, no hour, no sky of its own', () => {
     const sky = sunSkyOf(view, true, 2);
+    expect(sky.sky).toBeNull();
     expect([sky.sun, sky.noon, sky.path.length, sky.ghosts.length, sky.hours.length]).toEqual([
       null,
       null,
@@ -52,5 +53,24 @@ describe('the sun’s scene', () => {
       0,
       0,
     ]);
+  });
+});
+
+describe('the sky and the light (S2.3)', () => {
+  it('noon in late November: the day’s sky, and a disc as warm as its light', () => {
+    const sky = sunSkyOf(view, false, 2);
+    expect(sky.sky).toEqual({ from: 'dawn', to: 'day', share: 1 });
+    expect(sky.sun?.warmth).toBe(sceneLightOf(view.sun?.elevationDegrees ?? 0).warmth);
+  });
+
+  it('a sun set 1° under the west: lit from the west just over the horizon, warm, no shadows', () => {
+    const light = sceneLightViewOf({ azimuthDegrees: 250, elevationDegrees: -1 });
+    expect(light.toward).toEqual(towardSunOf({ azimuthDegrees: 250, elevationDegrees: 2 }));
+    expect([light.warmth, light.shadows]).toEqual([1, false]);
+  });
+
+  it('a high sun lights from where it stands', () => {
+    const sun = { azimuthDegrees: 180, elevationDegrees: 50 };
+    expect(sceneLightViewOf(sun).toward).toEqual(towardSunOf(sun));
   });
 });

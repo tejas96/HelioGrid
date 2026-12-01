@@ -62,6 +62,8 @@ export interface SunBarView {
   readonly line: SunDayLine | null;
   /** The sun at the handle; `null` while it is under the horizon. */
   readonly sun: SunPosition | null;
+  /** The sun at the handle, up or down: the light's after it sets, the sky's colour by its height. */
+  readonly trueSun: SunPosition;
   readonly bearing: CompassPoint | null;
   /** The day's path over the horizon, a point each `PATH_STEP_MS`. */
   readonly path: readonly SunPathPoint[];
@@ -281,6 +283,7 @@ export function sunBarAt(
     ...rest,
     line,
     sun: up ? sun : null,
+    trueSun: sun,
     bearing: up ? compassPointOf(sun.azimuthDegrees) : null,
   };
 }

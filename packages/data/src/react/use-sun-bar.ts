@@ -10,7 +10,6 @@ import {
   type SunChart,
   type SunDay,
   type SunPick,
-  type SunPosition,
   sceneSunAt,
   siteTimeZoneOf,
   sunBarAt,
@@ -24,6 +23,7 @@ import {
   sunPlayedTo,
 } from '@heliogrid/domain';
 import { useEffect, useInsertionEffect, useMemo, useRef, useState } from 'react';
+import { type SceneLightView, sceneLightViewOf } from './sun-sky-view';
 
 /** The sun bar's moves (`T-M05-002`, part g, board G8–G13). */
 export interface SunBarMoves {
@@ -49,9 +49,6 @@ export interface SunBarState {
   readonly chart: boolean;
 }
 
-/** The sun's light never comes from under this, so a roof at sunrise still reads. */
-const LIGHT_MIN_ELEVATION_DEG = 2;
-
 /**
  * The sun bar's pick, its play and the sun the scene is lit by: the picked moment's sun while the
  * bar is open, else the real sun for the site now (its noon after dark), read once for the opening.
@@ -68,7 +65,7 @@ export function useSunBar({
   /** The company's time zone: the site's clock until the site data names the site's own. */
   zone: string;
 }): {
-  view: { sun: SunPosition | null; sunBar: SunBarState };
+  view: { light: SceneLightView | null; sunBar: SunBarState };
   moves: SunBarMoves;
 } {
   const [pick, setPick] = useState<SunPick | null>(null);
@@ -99,8 +96,10 @@ export function useSunBar({
   );
   useSunPlay(view, timeZone, playing, setPick, () => setPlaying(null));
   // The same light and the same bar while the day and the time stay: a part that shows only the
-  // sun renders again only when the sun moves.
-  const sun = useMemo(() => (view === null ? opening : lightOf(view, opening)), [view, opening]);
+  // sun renders again only when the sun moves. With the bar open, the true sun lights the scene,
+  // up or down (S2.3); closed, the scene's opening sun.
+  const lit = view === null ? opening : view.trueSun;
+  const light = useMemo(() => (lit === null ? null : sceneLightViewOf(lit)), [lit]);
   const isPlaying = playing !== null;
   const charted = chart && view !== null;
   const sunBar = useMemo(
@@ -111,7 +110,7 @@ export function useSunBar({
     if (pin !== null && timeZone !== null) then(pin, timeZone);
   };
   return {
-    view: { sun, sunBar },
+    view: { light, sunBar },
     moves: {
       openSun: () =>
         ready((place, clock) => {
@@ -161,13 +160,6 @@ export function viewSetterOf(
     if (next === 'top') closeSun();
     setView(next);
   };
-}
-
-/** The picked sun, lifted just over the horizon to light by; the opening's while it is down. */
-function lightOf(view: SunBarView, opening: SunPosition | null): SunPosition | null {
-  if (view.sun === null) return opening;
-  const { azimuthDegrees, elevationDegrees } = view.sun;
-  return { azimuthDegrees, elevationDegrees: Math.max(LIGHT_MIN_ELEVATION_DEG, elevationDegrees) };
 }
 
 /** Plays the day: each frame moves the sun on, or under Reduce Motion each second an hour. */

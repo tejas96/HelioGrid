@@ -1,10 +1,9 @@
 'use client';
-import type { RoofScene, SunPosition } from '@heliogrid/domain';
+import type { SceneLightView } from '@heliogrid/data/react';
+import type { RoofScene } from '@heliogrid/domain';
 import type { ThemePalette } from '@heliogrid/theme';
 import { memo, useMemo } from 'react';
-import { Color, MathUtils, Object3D } from 'three';
-
-const RADIANS = MathUtils.DEG2RAD;
+import { Color, Object3D } from 'three';
 
 /** How far the sun's light stands from the roofs. */
 const SUN_DISTANCE_M = 120;
@@ -49,26 +48,27 @@ export function shadowRoomOf(scene: RoofScene, scale: number) {
 }
 
 /**
- * The light: the sky's fill and the sun's strength. The fill is low enough that a pale wall in the
- * sun and one in shade read as two faces, never both clipped to white.
+ * The light at full: the sky's fill and the sun's strength. The fill is low enough that a pale wall
+ * in the sun and one in shade read as two faces, never both clipped to white; domain's
+ * `sceneLightOf` gives the share of each by the sun's height, and keeps the sky's from going dark.
  */
-const SKY_LIGHT = 0.6;
+const SKY_LIGHT = 0.8;
 const SUN_LIGHT = 2.4;
-/** Under this the sun's light warms toward sunrise's and sunset's colour. */
-const WARM_BELOW_DEG = 18;
 /**
- * The sun's light from where the sun stands, casting soft shadows over the site. Its shadow map
- * is as sharp as the view's detail allows; a new size is a new light, as three.js keeps a map once made.
+ * The sun's light from where the sun stands (`T-M05-002`, S2.3): warm and long when low, white when
+ * high, a warm glow with no shadows once it sets; the sky's fill never lets the scene go black. Its
+ * shadow map is as sharp as the view's detail allows; a new size is a new light, as three.js keeps
+ * a map once made.
  */
 export const StudioSunLight = memo(function StudioSunLight({
-  sun,
+  light,
   palette,
   shadowMapPx,
   room,
   sunOpen,
   lidar,
 }: {
-  sun: SunPosition;
+  light: SceneLightView;
   palette: ThemePalette;
   shadowMapPx: number;
   /** Where the roofs stand and how far round them their shadows fall. */
@@ -80,30 +80,29 @@ export const StudioSunLight = memo(function StudioSunLight({
   sunOpen: boolean;
   lidar: boolean;
 }) {
-  const casts = sunOpen || lidar;
+  const casts = (sunOpen || lidar) && light.shadows;
   // The light looks at the roofs' middle: its shadow box is laid round them.
   const target = useMemo(() => new Object3D(), []);
-  const azimuth = sun.azimuthDegrees * RADIANS;
-  const elevation = sun.elevationDegrees * RADIANS;
-  const across = Math.cos(elevation) * SUN_DISTANCE_M;
+  const [east, up, south] = light.toward;
   const half = room.halfM;
-  const warmth = 1 - Math.min(1, Math.max(0, sun.elevationDegrees / WARM_BELOW_DEG));
   const colour = new Color(palette['scene-mark']).lerp(
-    new Color(palette['scene-sun-dawn']),
-    warmth,
+    new Color(palette[light.shadows ? 'scene-sun-dawn' : 'scene-sun-dusk']),
+    light.warmth,
   );
   return (
     <>
-      <hemisphereLight args={[palette['scene-sky'], palette['scene-ground'], SKY_LIGHT]} />
+      <hemisphereLight
+        args={[palette['scene-sky'], palette['scene-ground'], SKY_LIGHT * light.sky]}
+      />
       <primitive object={target} position={[room.east, 0, -room.north]} />
       <directionalLight
         position={[
-          room.east + Math.sin(azimuth) * across,
-          Math.sin(elevation) * SUN_DISTANCE_M,
-          -room.north - Math.cos(azimuth) * across,
+          room.east + east * SUN_DISTANCE_M,
+          up * SUN_DISTANCE_M,
+          -room.north + south * SUN_DISTANCE_M,
         ]}
         target={target}
-        intensity={SUN_LIGHT}
+        intensity={SUN_LIGHT * light.sun}
         color={colour}
         castShadow={casts}
         shadow-mapSize={[shadowMapPx, shadowMapPx]}

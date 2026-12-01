@@ -152,6 +152,33 @@ describe('the day’s view', () => {
 /** 21 Dec 2026, 12:00 in India: today is the winter day. */
 const WINTER_NOON_IN_INDIA = Date.UTC(2026, 11, 21, 6, 30);
 
+describe('the sun at the handle, up or down (S2.3)', () => {
+  it('at sunset, the end of the line: no disc, but the true sun just under the west horizon', () => {
+    const today = sunBarViewOf(
+      { day: 'today', atMs: NOON_IN_INDIA },
+      SANGLI,
+      KOLKATA,
+      NOON_IN_INDIA,
+    );
+    const setMs = today.line?.toMs ?? 0;
+    const view = sunBarViewOf({ day: 'today', atMs: setMs }, SANGLI, KOLKATA, NOON_IN_INDIA);
+    expect(view.sun).toBeNull();
+    expect(view.trueSun?.elevationDegrees).toBeLessThan(0);
+    expect(view.trueSun?.elevationDegrees).toBeGreaterThan(-2);
+    expect(compassPointOf(view.trueSun?.azimuthDegrees ?? 0)).toBe('w');
+  });
+
+  it('by day, the true sun is the disc’s', () => {
+    const view = sunBarViewOf(
+      { day: 'today', atMs: NOON_IN_INDIA },
+      SANGLI,
+      KOLKATA,
+      NOON_IN_INDIA,
+    );
+    expect(view.trueSun).toEqual(view.sun);
+  });
+});
+
 describe('the other days’ paths, as ghosts (S2.2, R15)', () => {
   it.each([
     [
