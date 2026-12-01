@@ -9,7 +9,6 @@ import {
 } from '@heliogrid/domain';
 import { roofGroupsOf } from '@heliogrid/domain/studio-kernel';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { find as timeZonesAt } from 'geo-tz';
 import { PinoLogger } from 'nestjs-pino';
 import { OutboxDispatcher } from '../../common/temporal/outbox.dispatcher';
 import type { LeadReader } from '../crm/crm.public';
@@ -20,6 +19,7 @@ import {
   noHeights,
 } from './internal/site-data-answer';
 import { keys, snapped, snappedRadius } from './internal/site-data-kept';
+import { siteTimeZoneAt } from './internal/site-time-zone';
 import { StudioDocumentRepository } from './studio.document.repository';
 import { StudioRepository } from './studio.repository';
 import { StudioSiteDataRepository } from './studio.site-data.repository';
@@ -76,7 +76,6 @@ export class StudioSiteDataService {
       this.sources.skyShareOf(pin, now),
     ]);
     if (billed.calls > 0) await this.meter(reader.tenantId, designId, billed.calls, now);
-    const zones = timeZonesAt(pin.latitude, pin.longitude);
     const credits: SiteDataCredit[] = [];
     if (answer.source === 'google_solar') credits.push('google_solar');
     if (answer.source === 'openstreetmap') credits.push('openstreetmap');
@@ -86,7 +85,7 @@ export class StudioSiteDataService {
       farHorizon,
       // Absent where PVGIS gave none: a reader from before the field never meets a null.
       ...(skyShare === null ? {} : { skyShare }),
-      timeZone: zones[0] ?? null,
+      timeZone: siteTimeZoneAt(pin),
       credits,
       gaps: [...gaps],
     };

@@ -270,7 +270,7 @@ export {
   stepRail,
 } from './steps';
 export { STUDIO_CHANGES, type StudioChange, studioChangeOf } from './studio-change';
-export { type SunPosition, sceneSunAt, sunAt } from './sun';
+export { type SunPosition, sceneSunAt, sunAt, towardSunOf } from './sun';
 export {
   chartAzimuth,
   type SunChartStart,

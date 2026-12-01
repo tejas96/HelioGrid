@@ -61,6 +61,22 @@ describe('the site’s own clock', () => {
     ['Munich in summer time', 'Europe/Berlin', Date.UTC(2026, 6, 15), 120],
     ['Sydney in its summer, our winter', 'Australia/Sydney', Date.UTC(2026, 11, 21), 660],
     ['Sydney in its winter', 'Australia/Sydney', Date.UTC(2026, 5, 21), 600],
+    [
+      'Adelaide in its summer, a half-hour zone with summer time',
+      'Australia/Adelaide',
+      Date.UTC(2026, 0, 15),
+      630,
+    ],
+    ['Adelaide in its winter', 'Australia/Adelaide', Date.UTC(2026, 6, 15), 570],
+    [
+      'St John’s, half an hour behind its neighbours',
+      'America/St_Johns',
+      Date.UTC(2026, 0, 15),
+      -210,
+    ],
+    ['St John’s in summer time', 'America/St_Johns', Date.UTC(2026, 6, 15), -150],
+    ['Chatham, three quarters of an hour', 'Pacific/Chatham', Date.UTC(2026, 6, 15), 765],
+    ['Chatham in its summer', 'Pacific/Chatham', Date.UTC(2026, 0, 15), 825],
   ])('%s', (_, zone, at, minutes) => {
     expect(zoneOffsetMinutes(zone, at)).toBe(minutes);
   });
