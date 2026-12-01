@@ -1,4 +1,5 @@
 import {
+  documentOn,
   type GroundPoint,
   type History,
   historyAfter,
@@ -8,6 +9,7 @@ import {
   type SightAt,
   type SiteLineUp,
   type StudioDocument,
+  truePlacesMoved,
 } from '@heliogrid/domain';
 import {
   type BuildingScanFit,
@@ -74,12 +76,13 @@ export function lidarMovesOf(hands: LidarHands): Omit<LidarMoves, 'retryScan'> {
     // The design as kept: a change may keep each roof's place on the other pictures, a new object.
     return latest.current?.present ?? next;
   };
-  // The sheet's building moves by its roofs on the ground; what stands on them goes with them.
+  // The sheet's building moves by its roofs on the ground; what stands on them goes with them. It
+  // moves at its straight-down place alone: the picture shown, and its place there, stay (M3).
   const roots = () => hands.one?.roofs ?? picked;
   const moveBy = (by: GroundPoint) =>
     commit((now) => {
-      const moved = roofsMoved(now, roots(), by);
-      return moved.fault === null ? moved.document : now;
+      const moved = roofsMoved(documentOn(now, 'straight_down'), roots(), by);
+      return moved.fault === null ? truePlacesMoved(now, moved.document.roofs) : now;
     });
   // A drag let go: the move kept, said only for a move that happened, and only until the next change.
   const dragEnded = (shift: GroundPoint) => {

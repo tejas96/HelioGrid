@@ -7,6 +7,7 @@ import {
   historyWithPlacesKept,
   historyWithTruePlaces,
   truePlaceByOf,
+  truePlacesMoved,
 } from '../../src/studio/true-place';
 import { box, designOf, roofOf } from './roof-meet-support';
 
@@ -190,5 +191,44 @@ describe('a sure fit (M4): a clear read, within 5 m, 90 % or more of the buildin
     ['already on the scan: nothing to move', fitWith({ shift: null }), null],
   ] as const)('%s', (_why, one, shift) => {
     expect(sureShiftOf(one, ['a'])).toEqual(shift);
+  });
+});
+
+describe('a move in LiDAR writes the straight-down place alone (B3, M3)', () => {
+  const by = { east: 1.4, north: 0 };
+  const there = (design: StudioDocument) =>
+    roofsOn(design, 'straight_down').map((roof) =>
+      roof.id === 'a'
+        ? {
+            ...roof,
+            corners: roof.corners.map((c) => ({ east: c.east + by.east, north: c.north })),
+          }
+        : roof,
+    );
+  it('the sky picture shown: its places stay, the straight-down place moves, and it is the person’s', () => {
+    const sky = onSky(A, B);
+    const after = truePlacesMoved(sky, there(sky));
+    expect(after.roofs).toEqual(sky.roofs);
+    expect(after.linesOf).toBe('sky');
+    expect(firstCorner(after, 'a', 'straight_down')).toEqual({ east: 1.4, north: 0 });
+    expect(truePlaceByOf(after, 'a')).toBe('person');
+    expect(truePlaceByOf(after, 'b')).toBe('system');
+  });
+
+  it('the straight-down picture shown: the roof moves on screen, its sky place stays', () => {
+    const down: StudioDocument = {
+      ...designOf(A, B),
+      picture: 'sky',
+      linesOf: 'straight_down',
+      shiftBy: { sky: {} },
+    };
+    const after = truePlacesMoved(down, there(down));
+    expect(after.roofs[0]?.corners[0]).toEqual({ east: 1.4, north: 0 });
+    expect(firstCorner(after, 'a', 'sky')).toEqual({ east: 0, north: 0 });
+  });
+
+  it('nothing moved: the same design', () => {
+    const sky = onSky(A, B);
+    expect(truePlacesMoved(sky, roofsOn(sky, 'straight_down'))).toBe(sky);
   });
 });

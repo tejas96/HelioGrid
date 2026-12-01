@@ -29,7 +29,6 @@ import {
   siteHeightOf,
   siteSayOf,
   sunlightKeyOf,
-  sunlightOnScreen,
 } from '@heliogrid/domain';
 import type { SunBlockers } from '@heliogrid/domain/studio-kernel';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
@@ -193,12 +192,6 @@ export function useSiteHeights(input: {
     pin,
     reader: readers.sunlight,
   });
-  // Worked out at the Straight-down places, laid back where each roof stands on the picture shown.
-  const sunlightShown = useMemo(
-    () =>
-      sunlight === null || document === null ? sunlight : sunlightOnScreen(document, sunlight),
-    [sunlight, document],
-  );
   const sunlightKey = useMemo(() => sunlightKeyOf(sunlight), [sunlight]);
   const sunlightByPvgis = data?.skyShare !== undefined;
   // One object while what it shows and acts on stays: a slider elsewhere leaves the parts that
@@ -245,8 +238,8 @@ export function useSiteHeights(input: {
       layers,
       /** The Heights key's two ends, in metres above the ground; `null` with no heights. */
       key,
-      /** Each roof's sunlight on the picture shown while LiDAR shows it; `null` until it comes. */
-      sunlight: sunlightShown,
+      /** Each roof's sunlight at its straight-down place, where LiDAR draws it; `null` until it comes. */
+      sunlight,
       sunlightKey,
       sunlightByPvgis,
       /** The sun chart seen from roof `roof` as drawn, at its Straight-down place (board G10). */
@@ -278,7 +271,7 @@ export function useSiteHeights(input: {
     preview,
     layers,
     key,
-    sunlightShown,
+    sunlight,
     sunlightKey,
     sunlightByPvgis,
     chartOf,

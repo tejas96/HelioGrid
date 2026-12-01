@@ -1,4 +1,4 @@
-import type { PicturePlace, StudioDocument } from './document';
+import type { PicturePlace, Roof, StudioDocument } from './document';
 import type { GroundPoint } from './ground';
 import type { History } from './history';
 import {
@@ -102,30 +102,7 @@ function withTruePlaces(document: StudioDocument, moves: readonly TruePlaceMove[
   if (steps.size === 0) return document;
   const record = { ...document.truePlaceBy };
   for (const id of steps.keys()) record[id] = 'system';
-  const shown = placesShownOf(document);
-  if (shown === 'straight_down') {
-    // On screen: the roofs move, and every other opened picture keeps where they stood.
-    const opened = (place: PicturePlace) => document.shiftBy?.[place] !== undefined;
-    const shiftBy = shiftsStepped(document, shown, stepsBy(steps), opened);
-    const roofs = document.roofs.map((roof) => shifted(roof, steps.get(roof.id) ?? NO_SHIFT));
-    return { ...document, roofs, shiftBy, truePlaceBy: record };
-  }
-  // Another picture on screen: only the straight-down shifts change.
-  const down = { ...document.shiftBy?.straight_down };
-  for (const roof of document.roofs) {
-    const step = steps.get(roof.id);
-    if (step === undefined) continue;
-    const was = roofShiftOn(document, roof, 'straight_down');
-    down[roof.id] = {
-      east: toCm(was.east + step.east) + 0,
-      north: toCm(was.north + step.north) + 0,
-    };
-  }
-  return {
-    ...document,
-    shiftBy: { ...document.shiftBy, straight_down: down },
-    truePlaceBy: record,
-  };
+  return { ...movedOn(document, steps, 'straight_down'), truePlaceBy: record };
 }
 
 /**
@@ -178,4 +155,47 @@ export function truePlaceByOf(document: StudioDocument, roofId: string): ValueSe
     return shift !== undefined && (shift.east !== 0 || shift.north !== 0);
   });
   return own ? 'person' : 'system';
+}
+
+/**
+ * The design with roofs moved whole at their straight-down places to where `there` holds them, by
+ * id, every other picture's place kept (`T-M05-002`, M3): LiDAR moves the straight-down place alone,
+ * whichever picture shows, and a place a person moves is theirs.
+ */
+export function truePlacesMoved(document: StudioDocument, there: readonly Roof[]): StudioDocument {
+  const steps = new Map<string, GroundPoint>();
+  for (const roof of there) {
+    const now = document.roofs.find((one) => one.id === roof.id);
+    const step = now === undefined ? null : stepOf(roofOn(document, now, 'straight_down'), roof);
+    if (step !== null) steps.set(roof.id, step);
+  }
+  if (steps.size === 0) return document;
+  const record = { ...document.truePlaceBy };
+  for (const id of steps.keys()) record[id] = 'person';
+  return { ...movedOn(document, steps, 'straight_down'), truePlaceBy: record };
+}
+
+/** Each roof stepped on `place` alone: on screen with the others kept, or by its shift there. */
+function movedOn(
+  document: StudioDocument,
+  steps: ReadonlyMap<string, GroundPoint>,
+  place: PicturePlace,
+): StudioDocument {
+  if (placesShownOf(document) === place) {
+    const opened = (other: PicturePlace) => document.shiftBy?.[other] !== undefined;
+    const shiftBy = shiftsStepped(document, place, stepsBy(steps), opened);
+    const roofs = document.roofs.map((roof) => shifted(roof, steps.get(roof.id) ?? NO_SHIFT));
+    return { ...document, roofs, shiftBy };
+  }
+  const entries = { ...document.shiftBy?.[place] };
+  for (const roof of document.roofs) {
+    const step = steps.get(roof.id);
+    if (step === undefined) continue;
+    const was = roofShiftOn(document, roof, place);
+    entries[roof.id] = {
+      east: toCm(was.east + step.east) + 0,
+      north: toCm(was.north + step.north) + 0,
+    };
+  }
+  return { ...document, shiftBy: { ...document.shiftBy, [place]: entries } };
 }

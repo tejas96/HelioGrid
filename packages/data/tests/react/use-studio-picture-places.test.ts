@@ -159,19 +159,19 @@ describe('each roof’s place per picture', () => {
     expect(stored.saves).toHaveLength(saves);
   });
 
-  it('a roof tapped in LiDAR opens its sheet on the straight-down picture; closing it keeps it', async () => {
+  it('LiDAR never changes the picture shown: not on open, tap, move or close (M3)', async () => {
+    personsPlace();
     const view = await openedOver();
+    const shown = () => view.result.current.document?.linesOf ?? 'sky';
+    const before = shown();
     act(() => view.result.current.lidar.moves.toggle(true));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
     act(() => view.result.current.lidar.moves.tapRoof(0));
-    expect(view.result.current.site.straightDown).toBe(true);
-    act(() => view.result.current.moves.pickPicture('sky'));
-    const steps = view.result.current.document;
-    act(() => {
-      view.result.current.moves.back();
-    });
-    expect(view.result.current.roofSheet).toBeNull();
+    act(() => view.result.current.lidar.moves.nudge({ east: 1, north: 0 }));
+    act(() => view.result.current.lidar.moves.toggle(true));
+    await waitFor(() => expect(stored.saves).toHaveLength(1));
+    expect(shown()).toBe(before);
     expect(view.result.current.site.straightDown).toBe(false);
-    expect(view.result.current.document).toBe(steps);
+    expect(stored.saves.every((save) => (save.linesOf ?? 'sky') === before)).toBe(true);
   });
 });

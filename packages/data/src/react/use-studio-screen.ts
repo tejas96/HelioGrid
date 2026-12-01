@@ -153,11 +153,12 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     undo: () => undoRedo.undo(),
     see: (to) => see(to),
     topView: view === 'top',
+    held: roof.view.shown,
     closeOpen: () => allClosed(panel, sheet),
     hitAt: (at, beside) => seen.current(at, beside, null)?.roof ?? null,
     magnet: roof.magnetNow,
   });
-  const shown = lidar.preview ?? roof.view.shown;
+  const { shown } = lidar;
   const stairs = useStudioStairs({
     latest,
     change,

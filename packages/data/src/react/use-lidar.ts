@@ -1,6 +1,7 @@
 'use client';
 import type { SiteDataWire } from '@heliogrid/contracts';
 import {
+  documentOn,
   type GroundPoint,
   type History,
   historyWithTruePlaces,
@@ -76,6 +77,8 @@ interface LidarInput {
   readonly undo: () => void;
   /** The camera is in the top view: LiDAR, which is 3D only, turns the view to 3D first. */
   readonly topView: boolean;
+  /** The design as the studio shows it, held values in: LiDAR draws it at its straight-down places. */
+  readonly held: StudioDocument | null;
   readonly see: (view: '3d') => void;
   /** LiDAR turning on: what is open over the studio (Roofs, a roof's sheet) closes first. */
   readonly closeOpen: () => boolean;
@@ -87,18 +90,25 @@ interface LidarInput {
 
 export function useLidar(input: LidarInput): {
   readonly screen: LidarScreen;
-  readonly preview: StudioDocument | null;
+  /**
+   * The design as the model draws it: with LiDAR on, every roof at its straight-down place, the
+   * true one, whichever picture shows (M3), where a drag holds it while it is dragged.
+   */
+  readonly shown: StudioDocument | null;
   /** Esc or the phone's back while LiDAR is on: `false` with LiDAR off. */
   readonly back: () => boolean;
 } {
   const { view, history, editable, facts, site, heights } = input;
-  const document = history?.present ?? null;
+  // The design as it is (the scan's fits read their own straight-down places), and as LiDAR draws
+  // it: each roof at its straight-down place, where the scan lies.
+  const present = history?.present ?? null;
+  const document = useMemo(() => (present === null ? null : onStraightDown(present)), [present]);
   const buildings = useMemo(() => (document === null ? [] : buildingsOf(document)), [document]);
   const { scan, photo, fits, mesh, retry } = useLidarScan({
     designId: input.designId,
     on: view.on,
     read: site.read,
-    document,
+    document: present,
     buildings,
     lineUp: site.lineUp,
     layers: site.layers,
@@ -111,7 +121,7 @@ export function useLidar(input: LidarInput): {
   // Any other change ends the "Moved" note: its Undo would take back that change instead. The map
   // reading the moved roofs' heights where they now stand is not one.
   const movedM =
-    moved !== null && document !== null && onlySiteHeightsBetween(moved.on, document)
+    moved !== null && present !== null && onlySiteHeightsBetween(moved.on, present)
       ? moved.metres
       : null;
   const { preview: mapDrag, previewLineUp: setMapDrag } = site;
@@ -148,6 +158,11 @@ export function useLidar(input: LidarInput): {
     setMapDrag,
   });
   const preview = useMemo(() => previewOf({ base, roots, drag }), [base, roots, drag]);
+  const { held } = input;
+  const down = useMemo(
+    () => (view.on && held !== null ? onStraightDown(held) : held),
+    [view.on, held],
+  );
   const { lineUp: siteLineUp, sunlight } = site;
   const shown = useMemo(
     () =>
@@ -174,22 +189,9 @@ export function useLidar(input: LidarInput): {
       placed,
     ],
   );
-  // LiDAR moves the roofs' true places: a tap shows the straight-down picture first, where they are.
-  const toTruePlaces = () => {
-    const offered = site.read.kind === 'ready' && site.read.value.straightDown !== null;
-    if (offered && !site.straightDown && editable) site.showStraightDown(true);
-  };
   const screenMoves = useStableMoves<LidarScreen['moves']>({
     ...moves,
     retryScan: retry,
-    tapRoof: (index: number) => {
-      toTruePlaces();
-      moves.tapRoof(index);
-    },
-    tapAt: (at, beside) => {
-      toTruePlaces();
-      moves.tapAt(at, beside);
-    },
     // From the top view LiDAR opens on the 3D of the roofs; off, a roof's sheet closes with it.
     toggle: (cardOpen: boolean) => {
       // A sheet whose height in hand is refused stays open, and LiDAR waits for it.
@@ -204,7 +206,7 @@ export function useLidar(input: LidarInput): {
   });
   const screen = useMemo(() => ({ ...shown, moves: screenMoves }), [shown, screenMoves]);
   return {
-    preview,
+    shown: preview ?? down,
     back: () => {
       if (!view.on || input.topView) return false;
       input.dispatch({ kind: 'back' });
@@ -283,4 +285,13 @@ function useSystemPlaces(input: {
     return () => clearTimeout(timer);
   }, [placed]);
   return placed;
+}
+
+/**
+ * The design as LiDAR draws it: every roof at its straight-down place, the true one, and read as
+ * the straight-down picture shown, so nothing reads a shift onto it twice. It is drawn, never kept.
+ */
+function onStraightDown(document: StudioDocument): StudioDocument {
+  const { shiftBy: _shifts, ...rest } = documentOn(document, 'straight_down');
+  return { ...rest, linesOf: 'straight_down' };
 }

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { roofsOn } from '@heliogrid/domain';
+import { roofsOn, type StudioDocument } from '@heliogrid/domain';
 import { onlineManager } from '@tanstack/react-query';
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
@@ -162,7 +162,11 @@ describe('LiDAR in the 3D view', () => {
     act(() => view.result.current.lidar.moves.drag({ east: 1.4, north: 0 }, true));
     await waitFor(() => expect(stored.saves).toHaveLength(1));
     expect(view.result.current.lidar.foot).toEqual({ kind: 'moved', metres: 1.4 });
-    expect(stored.saves[0]?.roofs[0]?.corners[0]?.east).toBeCloseTo(1.4, 2);
+    // The straight-down place moved; the roof as traced on the sky picture stays (M3).
+    const saved = stored.saves[0] as StudioDocument;
+    expect(roofsOn(saved, 'straight_down')[0]?.corners[0]?.east).toBeCloseTo(1.4, 2);
+    expect(saved.roofs[0]?.corners).toEqual(TRACED.corners);
+    expect(saved.truePlaceBy?.[TRACED.id]).toBe('person');
   });
 
   it('the “Moved” note goes with any other change, and a refused move says nothing (C10, N1)', async () => {
@@ -280,8 +284,9 @@ describe('LiDAR in the 3D view', () => {
     expect(view.result.current.lidar.hint).toEqual({ kind: 'on_scan' });
     act(() => view.result.current.lidar.moves.drag({ east: 2.5, north: 1.6 }, true));
     await waitFor(() => expect(stored.saves).toHaveLength(1));
-    expect(stored.saves[0]?.roofs[0]?.corners[0]?.east).toBeCloseTo(3, 1);
-    expect(stored.saves[0]?.roofs[0]?.corners[0]?.north).toBeCloseTo(2, 1);
+    const down = roofsOn(stored.saves[0] as StudioDocument, 'straight_down')[0]?.corners[0];
+    expect(down?.east).toBeCloseTo(3, 1);
+    expect(down?.north).toBeCloseTo(2, 1);
   });
 
   it('a press with no move, or a cancel, moves nothing even within the magnet’s reach', async () => {
