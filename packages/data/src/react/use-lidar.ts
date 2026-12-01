@@ -23,6 +23,7 @@ import { lidarScreenOf } from './lidar-screen-of';
 import type { LidarScreen } from './lidar-view';
 import type { HeightLayer } from './site-layer';
 import { useStableMoves } from './stable-moves';
+import type { StreetSunlight } from './street-sunlight-view';
 import { useLidarScan } from './use-lidar-scan';
 import { useRoofGrounds, useSystemPlaces, useTimeBarHeld } from './use-lidar-system';
 
@@ -50,6 +51,7 @@ interface LidarInput {
     readonly reads: SiteReads | null;
     readonly lineUp: SiteLineUp;
     readonly sunlight: Readonly<Record<string, RoofSunlight>> | null;
+    readonly street: StreetSunlight | null;
     readonly layers: readonly HeightLayer[];
     readonly grids: SiteGrids | null;
     readonly liftMap: (lift: number) => void;
@@ -183,11 +185,14 @@ export function useLidar(input: LidarInput): {
   // Each roof on its building's ground on the scan (G1).
   const drawn = preview ?? down;
   const grounds = useRoofGrounds(view.on, site.grids, drawn, siteLineUp);
+  const roofsOnly = site.street?.roofsOnly ?? false;
+  const yieldPerKwp = site.read.kind === 'ready' ? (site.read.value.yieldPerKwp ?? null) : null;
   const shown = useMemo(
     () =>
       lidarScreenOf({
         ...{ view, scan, mesh, photo, editable, document, buildings, picks, siteLineUp },
         ...{ sunlight, drag, holding, onScan, movedM, mapDrag, placed, grounds },
+        ...{ roofsOnly, yieldPerKwp },
       }),
     [
       view,
@@ -207,6 +212,8 @@ export function useLidar(input: LidarInput): {
       mapDrag,
       placed,
       grounds,
+      roofsOnly,
+      yieldPerKwp,
     ],
   );
   const screenMoves = useStableMoves<LidarScreen['moves']>({

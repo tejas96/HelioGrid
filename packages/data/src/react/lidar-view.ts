@@ -25,6 +25,8 @@ export interface LidarPin {
   /** Where it stands on its roof's top: off a smaller roof standing on it, which has its own. */
   readonly spot: GroundPoint;
   readonly share: number | null;
+  /** Its sun in kWh per kWp a year, before system losses (S2.6); `null` until it comes, or with no yield. */
+  readonly kwh: number | null;
   readonly picked: boolean;
   /** The system could not place it (unclear, no scan roof, far): the warning mark, "Off the scan". */
   readonly warn: boolean;
@@ -116,6 +118,8 @@ export interface LidarSheet {
   readonly scanM: number | null;
   /** Its share of the year's sun; `null` until its sunlight comes. */
   readonly share: number | null;
+  /** Its sun in kWh per kWp a year, before system losses (S2.6); `null` until it comes, or with no yield. */
+  readonly kwh: number | null;
   /** `null` before the scan's fits are in, or on the scan. */
   readonly status: LidarStatus | null;
   /** Its place or its height is the person's: "Back to automatic" hands both to the system. */

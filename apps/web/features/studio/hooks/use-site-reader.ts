@@ -1,4 +1,5 @@
 import type { SiteReaders } from '@heliogrid/data/react/studio';
+import { deviceHintsNow } from './use-device-hints';
 
 /**
  * The web's readers of the site (`T-M05-002`, part g; `T-M05-002g`), each lane on its own Web
@@ -10,7 +11,7 @@ import type { SiteReaders } from '@heliogrid/data/react/studio';
  * scan failing. A worker that breaks answers every ask out with its lane's empty answer, and the
  * next ask starts a new one. The site's height map goes to each worker once per site answer.
  */
-type Kind = 'roofs' | 'sunlight' | 'fits' | 'line_up' | 'scan';
+type Kind = 'roofs' | 'sunlight' | 'fits' | 'line_up' | 'scan' | 'street';
 
 interface Ask {
   readonly id: number;
@@ -122,6 +123,7 @@ const sunlightLane = lane(true, () => ({}));
 const fitLane = lane(true, () => []);
 const lineUpLane = lane(false, () => null);
 const scanLane = lane(true, () => null);
+const streetLane = lane(true, () => null);
 
 export const workerSiteReaders: SiteReaders = {
   roofs: (input) => roofLane('roofs', input),
@@ -129,4 +131,7 @@ export const workerSiteReaders: SiteReaders = {
   fits: (input) => fitLane('fits', input),
   lineUp: (input) => lineUpLane('line_up', input),
   scan: (layers) => scanLane('scan', layers),
+  street: (input) => streetLane('street', input),
+  // A small device works Sunlight on the roofs alone (S2.6).
+  device: deviceHintsNow(),
 };

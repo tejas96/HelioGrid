@@ -38,6 +38,7 @@ import type { StudioSaveState } from './studio-save-queue';
 import { useAutomaticLineUp } from './use-automatic-line-up';
 import { useSiteData } from './use-site-data';
 import { type SunRoofs, useSiteSunlight } from './use-site-sunlight';
+import { useStreetSunlight } from './use-street-sunlight';
 
 /**
  * The site data, and each drawn roof standing at the height map's height: laid into every state of
@@ -190,14 +191,10 @@ export function useSiteHeights(input: {
     },
     [charts, blockersOf, straightRoofs, data, pin],
   );
-  const sunlight = useSiteSunlight({
-    on: input.sunlightOn,
-    data,
-    drawn: input.sunlightOn ? sunRoofsOf() : null,
-    pin,
-    reader: readers.sunlight,
-  });
-  const sunlightKey = useMemo(() => sunlightKeyOf(sunlight), [sunlight]);
+  const asked = { on: input.sunlightOn, data, drawn: input.sunlightOn ? sunRoofsOf() : null, pin };
+  const sunlight = useSiteSunlight({ ...asked, reader: readers.sunlight });
+  const street = useStreetSunlight({ ...asked, grids, readers });
+  const sunlightKey = useMemo(() => sunlightKeyOf(sunlight, street?.shares), [sunlight, street]);
   const sunlightByPvgis = data?.skyShare !== undefined;
   // One object while what it shows and acts on stays: a slider elsewhere leaves the parts that
   // show the site as they were. Its moves read the newest design through `latest` as they run.
@@ -247,6 +244,7 @@ export function useSiteHeights(input: {
       key,
       /** Each roof's sunlight at its straight-down place, where LiDAR draws it; `null` until it comes. */
       sunlight,
+      street,
       sunlightKey,
       sunlightByPvgis,
       /** The sun chart seen from roof `roof` as drawn, at its Straight-down place (board G10). */
@@ -280,6 +278,7 @@ export function useSiteHeights(input: {
     grids,
     key,
     sunlight,
+    street,
     sunlightKey,
     sunlightByPvgis,
     chartOf,

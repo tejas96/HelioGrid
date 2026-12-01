@@ -234,6 +234,12 @@ export {
   skylinesJoined,
 } from './studio/site-skyline';
 export {
+  type StreetBox,
+  type StreetSunlightBand,
+  streetBoxOf,
+  streetSunlightOf,
+} from './studio/site-street-sunlight';
+export {
   chartEyeOf,
   type DrawnRoofs,
   roofEyeAt,

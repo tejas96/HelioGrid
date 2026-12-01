@@ -1645,6 +1645,16 @@ msgid "{kind} has no brand"
 msgstr "{kind} has no brand"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-lidar.ts:72
+msgid "{kwh} kWh/kWp"
+msgstr "{kwh} kWh/kWp"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-lidar.ts:74
+msgid "{kwh} kWh/kWp · {share}"
+msgstr "{kwh} kWh/kWp · {share}"
+
+#. js-lingui-explicit-id
 #: src/copy/company-profile.ts:29
 msgid "{label} (optional)"
 msgstr "{label} (optional)"
@@ -22935,9 +22945,9 @@ msgid "Sun each roof keeps"
 msgstr "Sun each roof keeps"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:69
-msgid "Sun kept"
-msgstr "Sun kept"
+#: src/copy/studio-lidar.ts:73
+msgid "Sun on this roof, before system losses"
+msgstr "Sun on this roof, before system losses"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-sun.ts:42
@@ -25160,6 +25170,11 @@ msgstr "This deal claims no subsidy"
 #: src/copy/site-details.ts:73
 msgid "This design is not here"
 msgstr "This design is not here"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-lidar.ts:70
+msgid "This device shows Sunlight on your roofs only"
+msgstr "This device shows Sunlight on your roofs only"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-roof-draw.ts:23

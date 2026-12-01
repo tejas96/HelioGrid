@@ -28,6 +28,7 @@ import type { RoofSheetRowMoves, RoofSheetRowsState } from './roof-sheet-rows-vi
 import type { RoofMoves, RoofPlaceMoves, RoofStepView } from './roof-step-view';
 import type { RoofsPanelMoves, RoofsPanelView } from './roofs-panel-view';
 import type { HeightLayer } from './site-layer';
+import type { StreetSunlight } from './street-sunlight-view';
 import type { SkyFacts, StudioEditing, StudioPicture } from './studio-document-state';
 import type { HeldView } from './studio-held-view';
 import type { StudioSaveState } from './studio-save-queue';
@@ -112,6 +113,8 @@ export interface StudioScreen
     /** The studio's own line-up of the map; `null` where it found none. */
     readonly automatic: SiteLineUp | null;
     readonly sunlight: Readonly<Record<string, RoofSunlight>> | null;
+    /** Sunlight on the whole street, as it fills in (S2.6); `null` while Sunlight is off. */
+    readonly street: StreetSunlight | null;
     /** The Sunlight key's ends: the site's lowest and highest share; `null` until Sunlight is in. */
     readonly sunlightKey: SunlightKey | null;
     /** Sunlight's sky light is PVGIS's for the place: its credit stands with the key. */

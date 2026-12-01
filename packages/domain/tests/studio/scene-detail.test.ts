@@ -8,6 +8,7 @@ import {
   sceneDetailAtStart,
   sceneDetailHeard,
   sceneDetailStart,
+  sunlightOnStreet,
 } from '../../src/studio/scene-detail';
 
 /**
@@ -24,6 +25,17 @@ describe('the detail the view opens at', () => {
     ['8 cores but 2 GB: a step lower', 8, 2, 'lighter'],
   ] as const)('%s', (_why, cores, memoryGb, detail) => {
     expect(sceneDetailAtStart({ cores, memoryGb })).toBe(detail);
+  });
+});
+
+describe('Sunlight on the street, or on the roofs alone (S2.6)', () => {
+  it.each([
+    ['a device that says nothing of itself: the street', null, null, true],
+    ['5 cores: the street', 5, null, true],
+    ['4 cores: the roofs alone', 4, null, false],
+    ['4 GB: the roofs alone', null, 4, false],
+  ] as const)('%s', (_why, cores, memoryGb, street) => {
+    expect(sunlightOnStreet({ cores, memoryGb })).toBe(street);
   });
 });
 

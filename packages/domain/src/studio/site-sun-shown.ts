@@ -61,11 +61,13 @@ const READ_TO = 1e6;
 const perCent = (share: number) => Math.round(share * PER_CENT * READ_TO) / READ_TO;
 
 /**
- * The Sunlight key (board G24): from the shadiest metre of every roof to the sunniest, each end
- * rounded out to the whole per cent so every metre lies inside; `null` with no metre yet.
+ * The Sunlight key (board G24, S1.3): from the shadiest metre to the sunniest — of every roof, and
+ * of the street as far as it is worked (S2.6) — each end rounded out to the whole per cent so every
+ * metre lies inside; `null` with no metre yet.
  */
 export function sunlightKeyOf(
   sunlight: Readonly<Record<string, RoofSunlight>> | null,
+  street: ArrayLike<number> = [],
 ): SunlightKey | null {
   let low = Number.POSITIVE_INFINITY;
   let high = Number.NEGATIVE_INFINITY;
@@ -74,6 +76,12 @@ export function sunlightKeyOf(
       low = Math.min(low, share);
       high = Math.max(high, share);
     }
+  }
+  for (let i = 0; i < street.length; i += 1) {
+    const share = street[i] ?? Number.NaN;
+    // A metre not worked yet, or with no ground, is NaN and counts for nothing.
+    if (share < low) low = share;
+    if (share > high) high = share;
   }
   if (low > high) return null;
   return {
@@ -95,4 +103,13 @@ export function sunlightKeyAt(key: SunlightKey, share: number): number {
  */
 export function sunChartRoofOf(sheet: { readonly roof: number } | null): number {
   return sheet?.roof ?? 0;
+}
+
+/**
+ * A share of the year's sun in kWh per kWp, before system losses (S2.6, R20): the place's yield of
+ * 1 kWp at the optimal tilt — the proposal's own figure — times the share, to the whole kWh;
+ * `null` where the place has no yield.
+ */
+export function sunYieldOf(share: number, yieldPerKwp: number | null): number | null {
+  return yieldPerKwp === null ? null : Math.round(share * yieldPerKwp);
 }

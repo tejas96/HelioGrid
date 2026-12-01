@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { type RoofSunlight, sunlightKeyAt, sunlightKeyOf } from '../../src/studio/site-sun-shown';
+import {
+  type RoofSunlight,
+  sunlightKeyAt,
+  sunlightKeyOf,
+  sunYieldOf,
+} from '../../src/studio/site-sun-shown';
 
 /**
  * The Sunlight key (`T-M05-002`, roof step S1.3, H10): its ends are the site's own lowest and
@@ -37,6 +42,24 @@ describe('the Sunlight key’s ends', () => {
   });
 });
 
+describe('the key over the whole street (S2.6, S1.3)', () => {
+  it.each([
+    [
+      'the street’s deep shade and full sun widen the roofs’ ends',
+      [0.125, Number.NaN, 0.875],
+      { low: 0.12, high: 0.88 },
+    ],
+    ['metres not worked yet count for nothing', [Number.NaN, Number.NaN], { low: 0.3, high: 0.6 }],
+    ['a street inside the roofs’ ends leaves them', [0.4, 0.5], { low: 0.3, high: 0.6 }],
+  ] as const)('%s', (_, street, key) => {
+    expect(sunlightKeyOf({ a: roof(0.3, 0.6) }, Float32Array.from(street))).toEqual(key);
+  });
+
+  it('a street alone, before the roofs’ answer', () => {
+    expect(sunlightKeyOf(null, Float32Array.from([0.25, 0.75]))).toEqual({ low: 0.25, high: 0.75 });
+  });
+});
+
 describe('a metre’s place on the key', () => {
   const key = { low: 0.3, high: 0.6 };
   it.each([
@@ -51,5 +74,16 @@ describe('a metre’s place on the key', () => {
 
   it('a key with one value colours every metre at the sun end', () => {
     expect(sunlightKeyAt({ low: 0.73, high: 0.73 }, 0.73)).toBe(1);
+  });
+});
+
+describe('a share of the year’s sun in kWh per kWp, before system losses (S2.6, R20)', () => {
+  it.each([
+    ['full sun: the place’s whole yield', 1, 1754, 1754],
+    ['91 %: its share, to the whole kWh', 0.91, 1754, 1596],
+    ['no sun', 0, 1754, 0],
+    ['no yield for the place: none', 0.91, null, null],
+  ] as const)('%s', (_, share, yieldPerKwp, kwh) => {
+    expect(sunYieldOf(share, yieldPerKwp)).toBe(kwh);
   });
 });

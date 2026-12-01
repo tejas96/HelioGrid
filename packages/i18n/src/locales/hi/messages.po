@@ -1645,6 +1645,16 @@ msgid "{kind} has no brand"
 msgstr "{kind} का कोई ब्रांड नहीं"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-lidar.ts:72
+msgid "{kwh} kWh/kWp"
+msgstr "{kwh} kWh/kWp"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-lidar.ts:74
+msgid "{kwh} kWh/kWp · {share}"
+msgstr "{kwh} kWh/kWp · {share}"
+
+#. js-lingui-explicit-id
 #: src/copy/company-profile.ts:29
 msgid "{label} (optional)"
 msgstr "{label} (वैकल्पिक)"
@@ -22935,9 +22945,9 @@ msgid "Sun each roof keeps"
 msgstr "हर छत पर मिलने वाली धूप"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:69
-msgid "Sun kept"
-msgstr "मिलने वाली धूप"
+#: src/copy/studio-lidar.ts:73
+msgid "Sun on this roof, before system losses"
+msgstr "इस छत पर धूप, सिस्टम के नुकसान से पहले"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-sun.ts:42
@@ -25160,6 +25170,11 @@ msgstr "इस डील में सब्सिडी का दावा न
 #: src/copy/site-details.ts:73
 msgid "This design is not here"
 msgstr "यह डिज़ाइन यहाँ नहीं है"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-lidar.ts:70
+msgid "This device shows Sunlight on your roofs only"
+msgstr "यह डिवाइस धूप केवल आपकी छतों पर दिखाता है"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-roof-draw.ts:23

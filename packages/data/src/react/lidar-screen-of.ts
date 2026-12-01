@@ -6,6 +6,7 @@ import {
   type RoofSunlight,
   type SiteLineUp,
   type StudioDocument,
+  sunYieldOf,
   topTagSpotsOf,
 } from '@heliogrid/domain';
 import type { buildingsOf } from '@heliogrid/domain/studio-kernel';
@@ -39,6 +40,10 @@ export interface LidarScreenFacts {
   readonly placed: number | null;
   /** The ground each roof stands on (G1); `undefined` before the data comes. */
   readonly grounds: readonly number[] | undefined;
+  /** Sunlight is worked on the roofs alone: a small device (S2.6). */
+  readonly roofsOnly: boolean;
+  /** The place's yield of 1 kWp a year, before system losses; `null` where it has none. */
+  readonly yieldPerKwp: number | null;
 }
 
 /** LiDAR's screen but its moves, from what it is built from alone: the same facts, the same screen. */
@@ -57,8 +62,14 @@ export function lidarScreenOf(at: LidarScreenFacts): Omit<LidarScreen, 'moves'> 
     onScan: at.onScan,
     movedM: at.movedM,
     placed: at.placed,
+    roofsOnly: at.roofsOnly,
   };
   const sunOf = (index: number) => shareOf(at.sunlight?.[roofs[index]?.id ?? '']);
+  // A roof's sun in kWh per kWp, before system losses (S2.6, R20): the place's yield times its share.
+  const kwhOf = (index: number) => {
+    const share = sunOf(index);
+    return share === null ? null : sunYieldOf(share, at.yieldPerKwp);
+  };
   return {
     view,
     scan: at.scan,
@@ -67,7 +78,10 @@ export function lidarScreenOf(at: LidarScreenFacts): Omit<LidarScreen, 'moves'> 
     photo: at.photo,
     canEdit: editable,
     picked,
-    sheet: picks.sheet === null ? null : { ...picks.sheet, share: sunOf(picks.sheet.index) },
+    sheet:
+      picks.sheet === null
+        ? null
+        : { ...picks.sheet, share: sunOf(picks.sheet.index), kwh: kwhOf(picks.sheet.index) },
     hint: lidarHintOf(moment),
     foot: lidarFootOf(moment),
     // Each pin on its roof's own open top: a stair room standing on a roof carries its own.
@@ -77,6 +91,7 @@ export function lidarScreenOf(at: LidarScreenFacts): Omit<LidarScreen, 'moves'> 
         index,
         spot: spots[spot] ?? { east: 0, north: 0 },
         share: sunOf(index),
+        kwh: kwhOf(index),
         picked: picked.includes(index),
         warn: picks.warned.includes(index),
         groundM: at.grounds?.[index] ?? 0,

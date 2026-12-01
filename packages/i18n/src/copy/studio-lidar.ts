@@ -66,7 +66,12 @@ const LIDAR = {
   cardHeight: /*i18n*/ { id: 'Height from the ground' },
   cardScan: /*i18n*/ { id: 'The scan' },
   cardNoRoof: /*i18n*/ { id: 'No roof here' },
-  cardSun: /*i18n*/ { id: 'Sun kept' },
+  /** Sunlight on a small device: the street stays uncoloured (S2.6). */
+  footRoofsOnly: /*i18n*/ { id: 'This device shows Sunlight on your roofs only' },
+  /** A roof's sun a year, before system losses: kWh/kWp is never translated. */
+  sunKwh: /*i18n*/ { id: '{kwh} kWh/kWp' },
+  sunBeforeLosses: /*i18n*/ { id: 'Sun on this roof, before system losses' },
+  sunKwhShare: /*i18n*/ { id: '{kwh} kWh/kWp · {share}' },
 } as const;
 
 /** The instruction under the head. */
@@ -154,7 +159,9 @@ export function studioLidarWords(t: T) {
     lidarFoot: (foot: LidarFoot, distance: string): TranslatedText =>
       foot.kind === 'moved'
         ? t(LIDAR.footMoved, { distance })
-        : t(LIDAR.footPlaced, { count: foot.count }),
+        : foot.kind === 'placed'
+          ? t(LIDAR.footPlaced, { count: foot.count })
+          : t(LIDAR.footRoofsOnly),
     lidarHide: t(LIDAR.hide),
     lidarLoading: t(LIDAR.loading),
     lidarOfflineLine: t(LIDAR.offlineLine),
@@ -164,6 +171,10 @@ export function studioLidarWords(t: T) {
     lidarCardHeight: t(LIDAR.cardHeight),
     lidarCardScan: t(LIDAR.cardScan),
     lidarCardNoRoof: t(LIDAR.cardNoRoof),
-    lidarCardSun: t(LIDAR.cardSun),
+    /** A roof's sun on its pin, in kWh per kWp a year, `kwh` already formatted. */
+    lidarSunKwh: (kwh: string) => t(LIDAR.sunKwh, { kwh }),
+    lidarSunBeforeLosses: t(LIDAR.sunBeforeLosses),
+    /** The roof sheet's sun: kWh per kWp and the share kept, each already formatted. */
+    lidarSunKwhShare: (kwh: string, share: string) => t(LIDAR.sunKwhShare, { kwh, share }),
   };
 }

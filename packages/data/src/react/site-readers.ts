@@ -1,14 +1,19 @@
 'use client';
 import type { SiteDataWire } from '@heliogrid/contracts';
-import type { HeightGrid, Roof, RoofDataRead, SiteLineUp } from '@heliogrid/domain';
+import type { DeviceHints, HeightGrid, Roof, RoofDataRead, SiteLineUp } from '@heliogrid/domain';
 import {
   type BuildingScanFit,
   roofDataReadsOf,
   roofsSunlightOf,
+  type StreetBox,
+  type StreetSunlightBand,
+  type SunBlockers,
   scanFitsOf,
   scanMeshOf,
   siteBlockersOf,
   siteGridsOf,
+  streetSunlightOf,
+  yearSunSamples,
 } from '@heliogrid/domain/studio-kernel';
 import { createContext } from 'react';
 import type { LidarMesh } from './lidar-view';
@@ -68,6 +73,20 @@ export type SiteScanReader = (
 ) => Promise<LidarMesh | null>;
 
 /**
+ * Sunlight on the street (`T-M05-002`, S2.6): a band of the street's rows on the one shade model,
+ * the roofs' own ask with the street's box and the band. `drawn` numbers the drawn roofs the model
+ * is built over, so a worker builds it once for every band; `null` where the ask was passed by.
+ */
+export type SiteStreetReader = (
+  input: Parameters<SiteSunlightReader>[0] & {
+    readonly box: StreetBox;
+    readonly fromRow: number;
+    readonly rows: number;
+    readonly drawn: number;
+  },
+) => Promise<StreetSunlightBand | null>;
+
+/**
  * The site's readers: each drawn roof on the height map, the roofs' sunlight, the scan's fits,
  * the studio's own line-up and the scan's mesh.
  */
@@ -77,7 +96,13 @@ export interface SiteReaders {
   readonly fits: SiteFitReader;
   readonly lineUp: SiteLineUpReader;
   readonly scan: SiteScanReader;
+  readonly street: SiteStreetReader;
+  /** The device the readers run on: a small one works Sunlight on the roofs alone (S2.6). */
+  readonly device: DeviceHints;
 }
+
+/** The shade model the last street band was worked on: the next band of the same ask reuses it. */
+let streetModel: { readonly drawn: number; readonly blockers: SunBlockers } | null = null;
 
 /** The kernel in place, for a host with no worker. */
 export const readSiteInPlace: SiteReaders = {
@@ -98,6 +123,15 @@ export const readSiteInPlace: SiteReaders = {
     }),
   lineUp: async () => null,
   scan: async (layers) => scanMeshOf(layers),
+  street: async (input) => {
+    if (streetModel?.drawn !== input.drawn) {
+      const blockers = siteBlockersOf(siteGridsOf(input.areas, input.buildings).areas, input);
+      streetModel = { drawn: input.drawn, blockers };
+    }
+    const samples = yearSunSamples(input.place, input.year);
+    return streetSunlightOf(streetModel.blockers, input.box, input.fromRow, input.rows, samples);
+  },
+  device: { cores: null, memoryGb: null },
 };
 
 export const SiteReaderContext = createContext<SiteReaders>(readSiteInPlace);

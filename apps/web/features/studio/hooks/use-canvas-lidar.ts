@@ -1,15 +1,15 @@
 import type { StudioScreen } from '@heliogrid/data/react';
 import type { ThemePalette } from '@heliogrid/theme';
 import { type RefObject, useCallback, useMemo, useRef } from 'react';
+import { rampOf, SUN_KEY } from '../components/lidar-scan-look';
 import type { ClearGround } from '../components/StudioCameraRig';
 import { pinAnchorsOf } from '../components/StudioLidarPins';
 import type { LidarLayerShown, LidarScanShown } from '../components/StudioLidarScan';
-import type { SunlightPatch } from '../components/StudioSunlight';
+import type { SunlightRoof } from '../components/StudioSunlight';
+import { useStreetTexture } from './use-street-texture';
 
 /** No picked roof and no pin: one empty list, so a height that slides leaves LiDAR's layer be. */
 const NONE: readonly never[] = [];
-
-const SUN_KEY = ['scene-sun-1', 'scene-sun-2', 'scene-sun-3', 'scene-sun-4'] as const;
 
 /**
  * The canvas's part in LiDAR (`T-M05-002g`): the scan as the scene shows it — `null` until its mesh
@@ -31,6 +31,8 @@ export function useCanvasLidar(
   const { photo, lineUp } = lidar;
   const { look, sunlight: sunlightOn, seeThrough } = view;
   const key = site.key;
+  // Sunlight on the street, as one texture the scan and the roofs both read (S2.6).
+  const street = useStreetTexture(site.street);
   const scan = useMemo(
     (): LidarScanShown | null =>
       !shown || mesh === null
@@ -44,22 +46,19 @@ export function useCanvasLidar(
             lineUp,
             cut,
             key: key ?? { lowM: 0, highM: 1 },
+            street,
+            sunKey: site.sunlightKey,
           },
-    [shown, mesh, photo, look, sunlightOn, seeThrough, lineUp, cut, key],
+    [shown, mesh, photo, look, sunlightOn, seeThrough, lineUp, cut, key, street, site.sunlightKey],
   );
-  const colours = useMemo(() => SUN_KEY.map((name) => palette[name]), [palette]);
-  const { sunlight } = site;
-  const patches = useMemo(
-    (): SunlightPatch[] =>
-      sunlight === null
-        ? []
-        : (roofs ?? []).flatMap((roof, index) => {
-            const read = sunlight[roof.id];
-            return read === undefined
-              ? []
-              : [{ sunlight: read, topM: levels[index]?.topM ?? 0, corners: roof.corners }];
-          }),
-    [sunlight, roofs, levels],
+  const ramp = useMemo(() => rampOf(SUN_KEY.map((name) => palette[name])), [palette]);
+  const sunRoofs = useMemo(
+    (): SunlightRoof[] =>
+      (roofs ?? []).map((roof, index) => ({
+        topM: levels[index]?.topM ?? 0,
+        corners: roof.corners,
+      })),
+    [roofs, levels],
   );
   const ground = useScanGround(mesh, lidar.lineUp);
   const turn = useRef(0);
@@ -79,11 +78,13 @@ export function useCanvasLidar(
     [lidar.picked, roofs, levels],
   );
   const { sunlightKey } = site;
-  const lit = view.on && view.sunlight && sunlight !== null && sunlightKey !== null;
+  const lit = view.on && view.sunlight && street !== null && sunlightKey !== null;
   const shade = useMemo(
     () =>
-      lit && sunlightKey !== null ? { patches, colours, sunKey: sunlightKey, opacity: 1 } : null,
-    [lit, patches, colours, sunlightKey],
+      lit && street !== null && sunlightKey !== null
+        ? { roofs: sunRoofs, street, ramp, sunKey: sunlightKey }
+        : null,
+    [lit, sunRoofs, street, ramp, sunlightKey],
   );
   const anchors = useMemo(
     () => (lidar.pins.length === 0 ? NONE : pinAnchorsOf(lidar.pins, levels)),

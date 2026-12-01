@@ -1,93 +1,94 @@
 'use client';
-import { type GroundOutline, sunlightPiecesOf } from '@heliogrid/data/react/studio';
-import type { RoofSunlight, SunlightKey } from '@heliogrid/domain';
+import type { GroundOutline } from '@heliogrid/data/react/studio';
 import { useEffect, useMemo } from 'react';
-import { BufferAttribute, BufferGeometry, Color } from 'three';
+import { Shape, ShapeGeometry, type Texture, Vector2 } from 'three';
+import type { StreetTexture } from '../hooks/use-street-texture';
 
-/** One roof's sunlight laid on its top: the roof's metres, how high its top stands, its outline. */
-export interface SunlightPatch {
-  readonly sunlight: RoofSunlight;
+/** A drawn roof's top: its outline and how high its top stands. */
+export interface SunlightRoof {
   readonly topM: number;
   readonly corners: GroundOutline;
 }
 
 /** Just over a roof's top, so the colours never fight it. */
 const LIFT_M = 0.06;
-const XYZ = 3;
-const RGB = 3;
-const CORNERS = [
-  [-1, -1],
-  [1, -1],
-  [1, 1],
-  [-1, -1],
-  [1, 1],
-  [-1, 1],
-] as const;
 
-function sunlightGeometry(
-  patches: readonly SunlightPatch[],
-  colours: readonly string[],
-  key: SunlightKey,
-) {
-  const stops = colours.map((colour) => new Color(colour));
-  const squares = patches.flatMap(({ sunlight, topM, corners }) =>
-    sunlightPiecesOf(sunlight, corners, key).map((piece) => ({ piece, topM })),
-  );
-  const positions = new Float32Array(squares.length * CORNERS.length * XYZ);
-  const tints = new Float32Array(squares.length * CORNERS.length * RGB);
-  const tint = new Color();
-  let at = 0;
-  for (const { piece, topM } of squares) {
-    // The site's lowest share to its highest across the key's colours, as the key reads.
-    const place = piece.onKey * (stops.length - 1);
-    const below = Math.floor(place);
-    const above = Math.min(stops.length - 1, below + 1);
-    tint.copy(stops[below] as Color).lerp(stops[above] as Color, place - below);
-    for (const [de, dn] of CORNERS) {
-      const east = piece.east + de * piece.half;
-      positions.set([east, topM + LIFT_M, -(piece.north + dn * piece.half)], at * XYZ);
-      tints.set([tint.r, tint.g, tint.b], at * RGB);
-      at += 1;
-    }
-  }
-  const made = new BufferGeometry();
-  made.setAttribute('position', new BufferAttribute(positions, XYZ));
-  made.setAttribute('color', new BufferAttribute(tints, RGB));
-  return made;
+const VERTEX = `
+varying vec2 vGround;
+void main() {
+  vec4 world = modelMatrix * vec4(position, 1.0);
+  vGround = vec2(world.x, -world.z);
+  gl_Position = projectionMatrix * viewMatrix * world;
+}`;
+const FRAGMENT = `
+uniform sampler2D uStreet; uniform vec4 uStreetBox; uniform sampler2D uSunRamp; uniform vec2 uSunKey;
+varying vec2 vGround;
+void main() {
+  vec2 at = (vGround - uStreetBox.xy) / (uStreetBox.zw - uStreetBox.xy);
+  vec4 street = texture2D(uStreet, at);
+  float onKey = clamp((street.r - uSunKey.x) / max(0.01, uSunKey.y - uSunKey.x), 0.0, 1.0);
+  gl_FragColor = vec4(texture2D(uSunRamp, vec2(onKey, 0.5)).rgb, smoothstep(0.4, 0.9, street.a));
+  #include <colorspace_fragment>
+}`;
+
+/** One roof's top as a flat outline on the ground's plan, lifted to its top. */
+function topOf({ corners, topM }: SunlightRoof): ShapeGeometry {
+  const shape = new Shape(corners.map((corner) => new Vector2(corner.east, corner.north)));
+  const geometry = new ShapeGeometry(shape);
+  geometry.rotateX(-Math.PI / 2);
+  geometry.translate(0, topM + LIFT_M, 0);
+  return geometry;
 }
 
 /**
- * Sunlight on the roofs (`T-M05-002`, part g, board G24): each metre of each roof coloured by the
- * share of the year's sun it keeps, on the key from the site's shadiest metre to its sunniest; as
- * see-through as the person set the view.
+ * Sunlight on the drawn roofs (`T-M05-002`, part g, board G24; S2.6, H11): each roof's top wears
+ * the street's own colours — the share of the year's sun each metre keeps, on the key from the
+ * site's shadiest metre to its sunniest — smooth between metres, as the scan under it does; a
+ * metre not worked yet shows the roof as it is.
  */
 export function StudioSunlight({
-  patches,
-  colours,
+  roofs,
+  street,
+  ramp,
   sunKey,
-  opacity,
 }: {
-  patches: readonly SunlightPatch[];
-  colours: readonly string[];
+  roofs: readonly SunlightRoof[];
+  street: StreetTexture;
+  /** The key's colours, shade to sun. */
+  ramp: Texture;
   /** The key's two ends the colours run between. */
-  sunKey: SunlightKey;
-  opacity: number;
+  sunKey: { readonly low: number; readonly high: number };
 }) {
-  const geometry = useMemo(
-    () => sunlightGeometry(patches, colours, sunKey),
-    [patches, colours, sunKey],
+  const tops = useMemo(() => roofs.map(topOf), [roofs]);
+  useEffect(
+    () => () => {
+      for (const top of tops) top.dispose();
+    },
+    [tops],
   );
-  useEffect(() => () => geometry.dispose(), [geometry]);
+  const uniforms = useMemo(
+    () => ({
+      uStreet: { value: street.texture },
+      uStreetBox: { value: street.box },
+      uSunRamp: { value: ramp },
+      uSunKey: { value: new Vector2(sunKey.low, sunKey.high) },
+    }),
+    [street, ramp, sunKey],
+  );
   return (
-    <mesh geometry={geometry} renderOrder={1}>
-      <meshBasicMaterial
-        vertexColors
-        transparent
-        opacity={opacity}
-        depthWrite={false}
-        toneMapped={false}
-        side={2}
-      />
-    </mesh>
+    <>
+      {tops.map((top) => (
+        <mesh key={top.uuid} geometry={top} renderOrder={1}>
+          <shaderMaterial
+            uniforms={uniforms}
+            vertexShader={VERTEX}
+            fragmentShader={FRAGMENT}
+            transparent
+            depthWrite={false}
+            toneMapped={false}
+          />
+        </mesh>
+      ))}
+    </>
   );
 }

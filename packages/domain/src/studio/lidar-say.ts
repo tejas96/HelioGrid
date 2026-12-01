@@ -23,7 +23,9 @@ export type LidarHint =
  */
 export type LidarFoot =
   | { readonly kind: 'moved'; readonly metres: number }
-  | { readonly kind: 'placed'; readonly count: number };
+  | { readonly kind: 'placed'; readonly count: number }
+  /** Sunlight colours the roofs alone: this device is too small for the street (S2.6). */
+  | { readonly kind: 'roofs_only' };
 
 /**
  * Where a roof stands against the scan, said only when it needs saying (on the scan, nothing is
@@ -60,6 +62,8 @@ export interface LidarMoment {
   readonly movedM: number | null;
   /** How many roofs the system placed on the scan this opening, while that is said; `null` with none. */
   readonly placed: number | null;
+  /** Sunlight is worked on the roofs alone: a small device (S2.6). */
+  readonly roofsOnly: boolean;
 }
 
 /** A move is said to the 10 cm, as its arrows step. */
@@ -85,13 +89,15 @@ export function lidarHintOf(moment: LidarMoment): LidarHint | null {
 /** The message at the foot; `null` when there is none. */
 export function lidarFootOf(moment: LidarMoment): LidarFoot | null {
   const { view } = moment;
-  if (!view.on || !moment.scanIn || !moment.canEdit) return null;
+  if (!view.on || !moment.scanIn) return null;
   if (moment.sheetOpen) {
-    return moment.movedM !== null && moment.draggedM === null
+    return moment.canEdit && moment.movedM !== null && moment.draggedM === null
       ? { kind: 'moved', metres: toDm(moment.movedM) }
       : null;
   }
-  return moment.placed === null ? null : { kind: 'placed', count: moment.placed };
+  if (moment.canEdit && moment.placed !== null) return { kind: 'placed', count: moment.placed };
+  // Every viewer is told the street stays uncoloured on this device, reader or editor.
+  return view.sunlight && moment.roofsOnly ? { kind: 'roofs_only' } : null;
 }
 
 /**
