@@ -2,7 +2,6 @@
 import type { StudioScreen } from '@heliogrid/data/react';
 import type { GroundPoint, SiteLineUp } from '@heliogrid/domain';
 import { type PointerEvent, type RefObject, useEffect, useInsertionEffect, useRef } from 'react';
-import { groundWayOf } from '../components/NudgeCross';
 import type { StudioDrive } from '../components/StudioCameraRig';
 import { type Finger, replayDown } from './use-draw-press';
 import { useLineUpScene } from './use-line-up-scene';
@@ -37,7 +36,7 @@ function sheetKey(event: KeyboardEvent, lineUp: StudioScreen['lineUp'], turnOf: 
   if (target instanceof Element && target.closest(MENU_KEYS) !== null) return false;
   const arrow = ARROW_KEYS[event.key];
   if (arrow !== undefined) {
-    lineUp.moves.key(groundWayOf(arrow[0], arrow[1], turnOf()), event.shiftKey ? SHIFT_STEPS : 1);
+    lineUp.moves.key(arrow[0], arrow[1], turnOf(), event.shiftKey ? SHIFT_STEPS : 1);
     return true;
   }
   if (event.key !== 'Enter' || target instanceof HTMLButtonElement) return false;

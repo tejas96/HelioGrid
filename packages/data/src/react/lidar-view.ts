@@ -54,8 +54,12 @@ export interface LidarMoves {
   pressed(): void;
   /** Where the place has no height data: the dimmed button's tap says why; × puts it away. */
   why(shown: boolean): void;
-  /** One 10 cm step of the sheet's building, `way` on the ground as the arrow points on the screen. */
-  nudge(way: GroundPoint): void;
+  /**
+   * An arrow key, `screenEast` and `screenNorth` as it points on a view turned `turn` radians: with
+   * a roof's sheet open for a person who may edit, one step of its building that way, and `true`;
+   * else nothing, and `false`, so the key is the map's.
+   */
+  arrow(screenEast: number, screenNorth: number, turn: number): boolean;
   /** A finger holds the roof (phone): the drag may start. */
   holding(on: boolean): void;
   /** The sheet's building dragged `by` metres from where the drag began; `done` once it ends. */

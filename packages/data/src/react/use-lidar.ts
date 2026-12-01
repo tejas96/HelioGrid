@@ -15,7 +15,7 @@ import {
   type SiteReads,
   type StudioDocument,
 } from '@heliogrid/domain';
-import { buildingsOf, roofsMoved } from '@heliogrid/domain/studio-kernel';
+import { buildingsOf, roofsMoved, type SiteGrids } from '@heliogrid/domain/studio-kernel';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { lidarMovesOf } from './lidar-moves';
 import { lidarPicksOf } from './lidar-picks';
@@ -51,6 +51,7 @@ interface LidarInput {
     readonly lineUp: SiteLineUp;
     readonly sunlight: Readonly<Record<string, RoofSunlight>> | null;
     readonly layers: readonly HeightLayer[];
+    readonly grids: SiteGrids | null;
     readonly liftMap: (lift: number) => void;
     /** The map's drag in hand, shared with the 2D photo's (`useSiteHeights`). */
     readonly preview: SiteLineUp | null;
@@ -134,6 +135,15 @@ export function useLidar(input: LidarInput): {
     setMovedM(null);
   }, [sheetRoof]);
 
+  // The lift the scan's heights were last read at: each read is made at the line-up in force.
+  // With no reads at all, the lift in force.
+  const [readLift, setReadLift] = useState(site.lineUp.lift);
+  const liftNow = site.lineUp.lift;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new read is what records the lift
+  useEffect(() => {
+    if (site.reads !== null) setReadLift(liftNow);
+  }, [site.reads]);
+  const readAt = site.reads === null ? liftNow : readLift;
   const placed = useSystemPlaces({ ...input, buildings, fits });
   useTimeBarHeld(view.on, input.sun);
 
@@ -162,9 +172,9 @@ export function useLidar(input: LidarInput): {
   });
   const preview = useMemo(() => previewOf({ base, roots, drag }), [base, roots, drag]);
   const { held } = input;
-  // While Scan height is held, a roof at the system's height rises with the scan (R6); once let
-  // go, its height is read again from the scan where it now lies.
-  const rise = mapDrag === null ? 0 : mapDrag.lift - site.lineUp.lift;
+  // A roof at the system's height rises with the scan while Scan height is held (R6), and stays
+  // risen once let go until its height is read again from the scan where it now lies.
+  const rise = (mapDrag ?? site.lineUp).lift - readAt;
   const down = useMemo(
     () => (view.on && held !== null ? onStraightDown(held, rise) : held),
     [view.on, held, rise],
@@ -172,7 +182,7 @@ export function useLidar(input: LidarInput): {
   const { lineUp: siteLineUp, sunlight } = site;
   // Each roof on its building's ground on the scan (G1).
   const drawn = preview ?? down;
-  const grounds = useRoofGrounds(view.on, site.read, drawn, siteLineUp);
+  const grounds = useRoofGrounds(view.on, site.grids, drawn, siteLineUp);
   const shown = useMemo(
     () =>
       lidarScreenOf({

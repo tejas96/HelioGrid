@@ -163,7 +163,7 @@ export function StudioLidarSheet({
                 name={words.lidarMoveName(shown.moves)}
                 labels={words.lidarMoveArrows(shown.moves)}
                 turnOf={turnOf}
-                onNudge={lidar.moves.nudge}
+                onNudge={lidar.moves.arrow}
               />
             </>
           ) : (

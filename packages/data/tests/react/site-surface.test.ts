@@ -1,4 +1,5 @@
 import { IN_FORMATS, type StudioDocument } from '@heliogrid/domain';
+import { siteGridsOf } from '@heliogrid/domain/studio-kernel';
 import { describe, expect, it } from 'vitest';
 import { sunRoofsAt } from '../../src/react/site-surface';
 import { box, scanned, TRACED } from './lidar-origin';
@@ -23,7 +24,9 @@ describe('the drawn roofs as the shade model reads them', () => {
     ['on a site 2 m up: on that ground', 2, 11],
     ['on flat ground: on the datum', 0, 9],
   ])('%s', (_why, groundM, topM) => {
-    const drawn = sunRoofsAt(design, design.roofs, FACTS, 16.9, null, scanned(groundM));
+    const data = scanned(groundM);
+    const grids = siteGridsOf(data.areas, data.buildings);
+    const drawn = sunRoofsAt(design, design.roofs, FACTS, 16.9, null, grids);
     expect(drawn?.scene.levels[0]?.topM).toBeCloseTo(topM, 5);
   });
 });

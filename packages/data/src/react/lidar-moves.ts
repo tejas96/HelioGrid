@@ -1,6 +1,7 @@
 import {
   documentOn,
   type GroundPoint,
+  groundWayOf,
   type History,
   historyAfter,
   LINE_UP_LIFT_MAX_M,
@@ -99,6 +100,14 @@ export function lidarMovesOf(hands: LidarHands): Omit<LidarMoves, 'retryScan'> {
     const next = moveBy(shift);
     hands.setMovedM(next === null ? null : { metres: toCm(metres), on: next });
   };
+  const nudge = (way: GroundPoint) => {
+    const reach = Math.hypot(way.east, way.north) || 1;
+    moveBy({
+      east: toCm((way.east / reach) * NUDGE_M),
+      north: toCm((way.north / reach) * NUDGE_M),
+    });
+    hands.setMovedM(null);
+  };
   // A roof tapped opens its sheet; on a phone the card at the foot folds for it.
   const tapRoof = (index: number) => {
     if (!hands.buildings.some((one) => one.members.includes(index))) return;
@@ -126,13 +135,10 @@ export function lidarMovesOf(hands: LidarHands): Omit<LidarMoves, 'retryScan'> {
     },
     pressed: () => dispatch({ kind: 'pressed' }),
     why: (shown) => dispatch({ kind: 'why', shown }),
-    nudge: (way) => {
-      const reach = Math.hypot(way.east, way.north) || 1;
-      moveBy({
-        east: toCm((way.east / reach) * NUDGE_M),
-        north: toCm((way.north / reach) * NUDGE_M),
-      });
-      hands.setMovedM(null);
+    arrow: (screenEast, screenNorth, turn) => {
+      if (!editable || picked.length === 0) return false;
+      nudge(groundWayOf(screenEast, screenNorth, turn));
+      return true;
     },
     holding: hands.setHolding,
     drag: (by, done) => {

@@ -1,7 +1,6 @@
 'use client';
 import type { StudioScreen } from '@heliogrid/data/react';
 import type { KeyboardEvent, RefObject } from 'react';
-import { groundWayOf } from '../components/NudgeCross';
 import type { StudioDrive } from '../components/StudioCameraRig';
 
 /** Each arrow key's move, east and north. */
@@ -23,18 +22,13 @@ export function useMapKeys(
   lidar: StudioScreen['lidar'],
   turnOf: () => number,
 ) {
-  // The arrow's move: LiDAR's roof's building while its sheet is open, else the map's.
-  const move = (controls: StudioDrive, arrow: readonly [number, number]) => {
-    if (lidar.view.on && lidar.sheet !== null && lidar.canEdit) {
-      lidar.moves.nudge(groundWayOf(arrow[0], arrow[1], turnOf()));
-    } else controls.nudge(arrow[0], arrow[1]);
-  };
   return (event: KeyboardEvent<HTMLElement>) => {
     const controls = drive.current;
     if (controls === null || event.ctrlKey || event.metaKey || event.altKey) return;
     const arrow = ARROWS[event.key];
-    if (arrow !== undefined) move(controls, arrow);
-    else if (event.key === '+' || event.key === '=') controls.zoomIn();
+    if (arrow !== undefined) {
+      if (!lidar.moves.arrow(arrow[0], arrow[1], turnOf())) controls.nudge(arrow[0], arrow[1]);
+    } else if (event.key === '+' || event.key === '=') controls.zoomIn();
     else if (event.key === '-' || event.key === '_') controls.zoomOut();
     else return;
     event.preventDefault();

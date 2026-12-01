@@ -1,10 +1,8 @@
-import type { SiteDataWire } from '@heliogrid/contracts';
 import {
   type History,
   historyWithTruePlaces,
   type LidarView,
   MESSAGE_DWELL_MS,
-  type Read,
   type SiteLineUp,
   type StudioDocument,
   type TruePlaceMove,
@@ -14,7 +12,7 @@ import {
   type BuildingScanFit,
   type DrawnBuilding,
   roofGroundsOf,
-  siteGridsOf,
+  type SiteGrids,
   sureShiftOf,
 } from '@heliogrid/domain/studio-kernel';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -108,18 +106,15 @@ export function useTimeBarHeld(
  */
 export function useRoofGrounds(
   on: boolean,
-  read: Read<SiteDataWire>,
+  grids: SiteGrids | null,
   drawn: StudioDocument | null,
   lineUp: SiteLineUp,
 ): readonly number[] | undefined {
-  const data = read.kind === 'ready' ? read.value : null;
-  const grids = useMemo(
-    () => (on && data !== null ? siteGridsOf(data.areas, data.buildings) : null),
-    [on, data],
-  );
   return useMemo(
     () =>
-      grids === null || drawn === null ? undefined : roofGroundsOf(drawn.roofs, grids, lineUp),
-    [grids, drawn, lineUp],
+      !on || grids === null || drawn === null
+        ? undefined
+        : roofGroundsOf(drawn.roofs, grids, lineUp),
+    [on, grids, drawn, lineUp],
   );
 }

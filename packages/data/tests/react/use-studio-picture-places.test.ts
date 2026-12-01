@@ -167,7 +167,7 @@ describe('each roof’s place per picture', () => {
     act(() => view.result.current.lidar.moves.toggle(false));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
     act(() => view.result.current.lidar.moves.tapRoof(0));
-    act(() => view.result.current.lidar.moves.nudge({ east: 1, north: 0 }));
+    act(() => view.result.current.lidar.moves.arrow(1, 0, 0));
     act(() => view.result.current.lidar.moves.toggle(false));
     await waitFor(() => expect(stored.saves).toHaveLength(1));
     expect(shown()).toBe(before);
