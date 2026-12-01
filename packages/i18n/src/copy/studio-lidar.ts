@@ -14,8 +14,9 @@ import { SITE_FIT_UNCLEAR } from './studio-site';
 type T = Translator['t'];
 
 /**
- * LiDAR's words (`T-M05-002g`, board v17): its button, head and Move sheet, the one instruction
- * under the head and the one message at the foot — each short, so it fits one line on a phone.
+ * LiDAR's words (`T-M05-002`, LiDAR made simple): its button, head, card and a roof's sheet, the
+ * one instruction under the head and the one note at the foot — each short, so it fits one line on
+ * a phone.
  */
 const LIDAR = {
   lidar: /*i18n*/ { id: 'LiDAR' },
@@ -23,49 +24,38 @@ const LIDAR = {
   look: /*i18n*/ { id: 'Look' },
   heights: /*i18n*/ { id: 'Heights' },
   photo: /*i18n*/ { id: 'Photo' },
-  move: /*i18n*/ { id: 'Move' },
-  moveClose: /*i18n*/ { id: 'Close Move' },
-  whatToMove: /*i18n*/ { id: 'What to move' },
-  tabRoofs: /*i18n*/ { id: 'Roofs' },
-  tabMap: /*i18n*/ { id: 'Scan' },
-  buildings: /*i18n*/ { id: 'Buildings' },
-  roofsNumbered: /*i18n*/ { id: 'Roofs {numbers}' },
-  none: /*i18n*/ { id: 'None' },
   matches: /*i18n*/ { id: 'Matches the scan' },
   offScan: /*i18n*/ { id: 'Off the scan' },
   beyondReach: /*i18n*/ { id: 'Scan: more than {distance} away. Drag the roof onto it.' },
   scanAway: /*i18n*/ { id: 'Scan: {distance} {way}' },
   scanAwayHigh: /*i18n*/ { id: 'Scan: {distance} {way}, {height} high' },
   scanHigh: /*i18n*/ { id: 'Scan: {height} high' },
-  match: /*i18n*/ { id: 'Match the scan' },
-  whichRoof: /*i18n*/ { id: 'Which roof' },
   heightFromGround: /*i18n*/ { id: 'Height from the ground' },
+  nudge: /*i18n*/ { id: 'Nudge 10 cm' },
+  moveRoof: /*i18n*/ { id: 'Move the roof 10 cm' },
+  moveBuilding: /*i18n*/ { id: 'Move the building 10 cm' },
+  roofUp: /*i18n*/ { id: 'Move the roof up' },
+  roofDown: /*i18n*/ { id: 'Move the roof down' },
+  roofLeft: /*i18n*/ { id: 'Move the roof left' },
+  roofRight: /*i18n*/ { id: 'Move the roof right' },
+  buildingUp: /*i18n*/ { id: 'Move the building up' },
+  buildingDown: /*i18n*/ { id: 'Move the building down' },
+  buildingLeft: /*i18n*/ { id: 'Move the building left' },
+  buildingRight: /*i18n*/ { id: 'Move the building right' },
   lower: /*i18n*/ { id: 'Lower the roof' },
   raise: /*i18n*/ { id: 'Raise the roof' },
   sloped: /*i18n*/ { id: 'Sloped roof: its height stays as drawn.' },
   scanRange: /*i18n*/ { id: 'Scan {low} to {high}' },
   noScanRoof: /*i18n*/ { id: 'No scan roof here' },
-  nudge: /*i18n*/ { id: 'Nudge 10 cm' },
-  roofsUp: /*i18n*/ { id: 'Move the roofs up' },
-  roofsDown: /*i18n*/ { id: 'Move the roofs down' },
-  roofsLeft: /*i18n*/ { id: 'Move the roofs left' },
-  roofsRight: /*i18n*/ { id: 'Move the roofs right' },
-  asDrawn: /*i18n*/ { id: 'Back to as drawn' },
   sunlightLine: /*i18n*/ { id: 'The sun each roof keeps in a year' },
   keyHeights: /*i18n*/ { id: 'Height above the street' },
   keySun: /*i18n*/ { id: 'Sun each roof keeps' },
   hintOpen: /*i18n*/ { id: 'Tap a roof to check its height.' },
   hintReader: /*i18n*/ { id: 'Tap a roof to see its height.' },
-  hintMap: /*i18n*/ { id: 'Drag the scan under your roofs.' },
-  hintPick: /*i18n*/ { id: 'Tap a building to move it.' },
-  hintDrag: /*i18n*/ { id: 'Drag a picked roof to move it.' },
-  hintHold: /*i18n*/ { id: 'Hold a picked roof, then drag.' },
   hintNowDrag: /*i18n*/ { id: 'Now drag.' },
   hintMoving: /*i18n*/ { id: 'Moving {distance}' },
   hintOnScan: /*i18n*/ { id: 'On the scan' },
   footMoved: /*i18n*/ { id: 'Moved {distance}' },
-  footOff: /*i18n*/ { id: 'Some roofs are out of place' },
-  fix: /*i18n*/ { id: 'Fix' },
   hide: /*i18n*/ { id: 'Hide' },
   loading: /*i18n*/ { id: 'Loading the 3D scan…' },
   offlineLine: /*i18n*/ { id: 'You’re offline. LiDAR needs the internet. Your design is safe.' },
@@ -78,19 +68,13 @@ const LIDAR = {
   cardSun: /*i18n*/ { id: 'Sun kept' },
 } as const;
 
-/** The instruction under the head; `phone`: a roof is dragged after a hold there. */
-function hintWord(t: T, hint: LidarHint, phone: boolean, distance: string): TranslatedText {
+/** The instruction under the head. */
+function hintWord(t: T, hint: LidarHint, distance: string): TranslatedText {
   switch (hint.kind) {
     case 'open':
       return t(LIDAR.hintOpen);
     case 'reader':
       return t(LIDAR.hintReader);
-    case 'map':
-      return t(LIDAR.hintMap);
-    case 'pick':
-      return t(LIDAR.hintPick);
-    case 'drag':
-      return t(phone ? LIDAR.hintHold : LIDAR.hintDrag);
     case 'now_drag':
       return t(LIDAR.hintNowDrag);
     case 'on_scan':
@@ -108,20 +92,6 @@ export function studioLidarWords(t: T) {
     lidarLook: t(LIDAR.look),
     lidarHeights: t(LIDAR.heights),
     lidarPhoto: t(LIDAR.photo),
-    lidarMove: t(LIDAR.move),
-    lidarMoveClose: t(LIDAR.moveClose),
-    lidarWhatToMove: t(LIDAR.whatToMove),
-    lidarTabRoofs: t(LIDAR.tabRoofs),
-    lidarTabMap: t(LIDAR.tabMap),
-    lidarBuildings: t(LIDAR.buildings),
-    /** A building's chip: its one roof's name, or "Roofs 1 + 2". */
-    lidarBuilding: (names: readonly RoofName[]): TranslatedText => {
-      const [first] = names;
-      if (names.length === 1 && first !== undefined) return roofNameWord(t, first);
-      const numbers = names.flatMap((name) => (name.kind === 'roof' ? [name.number] : []));
-      return t(LIDAR.roofsNumbered, { numbers: numbers.join(' + ') });
-    },
-    lidarNone: t(LIDAR.none),
     /**
      * Where the picked roofs stand against the scan, in one line; `distance` and `height` already
      * formatted in the reader's units.
@@ -151,8 +121,6 @@ export function studioLidarWords(t: T) {
         ? t(LIDAR.scanAway, away)
         : t(LIDAR.scanAwayHigh, { ...away, height: height(scanHeightM) });
     },
-    lidarMatch: t(LIDAR.match),
-    lidarWhichRoof: t(LIDAR.whichRoof),
     lidarRoofName: (name: RoofName) => roofNameWord(t, name),
     lidarHeight: t(LIDAR.heightFromGround),
     lidarLower: t(LIDAR.lower),
@@ -160,24 +128,34 @@ export function studioLidarWords(t: T) {
     lidarSloped: t(LIDAR.sloped),
     lidarScanRange: (low: string, high: string) => t(LIDAR.scanRange, { low, high }),
     lidarNoScanRoof: t(LIDAR.noScanRoof),
+    /** The line-up sheet's arrows. */
     lidarNudge: t(LIDAR.nudge),
-    lidarRoofsUp: t(LIDAR.roofsUp),
-    lidarRoofsDown: t(LIDAR.roofsDown),
-    lidarRoofsLeft: t(LIDAR.roofsLeft),
-    lidarRoofsRight: t(LIDAR.roofsRight),
-    lidarAsDrawn: t(LIDAR.asDrawn),
+    /** Row 2 of a roof's sheet in LiDAR: what Move moves, the roof or its whole building. */
+    lidarMoveName: (what: 'roof' | 'building') =>
+      t(what === 'building' ? LIDAR.moveBuilding : LIDAR.moveRoof),
+    /** Its four arrows' names, for the roof or its building. */
+    lidarMoveArrows: (what: 'roof' | 'building') =>
+      what === 'building'
+        ? {
+            up: t(LIDAR.buildingUp),
+            down: t(LIDAR.buildingDown),
+            left: t(LIDAR.buildingLeft),
+            right: t(LIDAR.buildingRight),
+          }
+        : {
+            up: t(LIDAR.roofUp),
+            down: t(LIDAR.roofDown),
+            left: t(LIDAR.roofLeft),
+            right: t(LIDAR.roofRight),
+          },
     lidarSunlightLine: t(LIDAR.sunlightLine),
     lidarKeyHeights: t(LIDAR.keyHeights),
     lidarKeySun: t(LIDAR.keySun),
     /** The instruction under the head; `distance` is a drag's, already formatted. */
-    lidarHint: (hint: LidarHint, phone: boolean, distance: string) =>
-      hintWord(t, hint, phone, distance),
-    /** The foot's line: moved how far, or roofs off their spot. */
-    lidarFoot: (foot: LidarFoot, distance: string): TranslatedText => {
-      if (foot.kind === 'moved') return t(LIDAR.footMoved, { distance });
-      return t(LIDAR.footOff);
-    },
-    lidarFix: t(LIDAR.fix),
+    lidarHint: (hint: LidarHint, distance: string) => hintWord(t, hint, distance),
+    /** The foot's line: moved how far. */
+    lidarFoot: (_foot: LidarFoot, distance: string): TranslatedText =>
+      t(LIDAR.footMoved, { distance }),
     lidarHide: t(LIDAR.hide),
     lidarLoading: t(LIDAR.loading),
     lidarOfflineLine: t(LIDAR.offlineLine),

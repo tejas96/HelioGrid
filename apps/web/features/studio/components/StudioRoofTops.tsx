@@ -4,6 +4,7 @@ import type { MeasurementSystem, RoofName } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { useFormat } from '@heliogrid/ui';
 import { pointText } from './roof-marks-place';
+import { lidarShown } from './StudioLidar';
 import { Crossings, DragArrow, LitSide, RidgeArrow } from './StudioRoofArrows';
 
 /**
@@ -146,7 +147,8 @@ export function StudioRoofTops({
           </span>
         </span>
       )}
-      {open === null || !editable ? null : (
+      {/* In LiDAR the roof's pin says its height: no second label on it. */}
+      {open === null || !editable || lidarShown(studio) ? null : (
         <OpenRoofMarks studio={studio} words={words} units={units} index={open} />
       )}
       <RidgeArrow studio={studio} units={units} words={words} />

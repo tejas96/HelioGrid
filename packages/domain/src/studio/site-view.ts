@@ -4,24 +4,15 @@ import type { GroundPoint } from './ground';
 import { LINE_UP_LIFT_MAX_M, LINE_UP_STEP_M, type SiteLineUp } from './site-data';
 
 /**
- * LiDAR (`T-M05-002g`, board v17): Google's height map as a lit 3D scan in the studio's own 3D
- * view, with the person's drawn roofs on it — Heights or Photo, Sunlight over either, and Move,
- * where the roofs and the map are lined up in one place. This file holds the view's state and the
- * map's line-up; the scan's maths is the kernel's (`roof-buildings.ts`).
+ * LiDAR (`T-M05-002`, LiDAR made simple): Google's height map as a lit 3D scan in the studio's own
+ * 3D view, with the person's drawn roofs on it. Look first: Photo or Heights, Sunlight over either,
+ * one card (Sunlight, See-through, Scan height), the time bar; a tap on a roof opens the studio's
+ * own roof sheet. This file holds the view's state and the map's line-up; the scan's maths is the
+ * kernel's (`roof-buildings.ts`).
  */
 
 export const LIDAR_LOOKS = ['heights', 'photo'] as const;
 export type LidarLook = (typeof LIDAR_LOOKS)[number];
-
-/** Move's two tabs: the drawn roofs, or the map under them. */
-export const LIDAR_MOVE_TABS = ['roofs', 'map'] as const;
-export type LidarMoveTab = (typeof LIDAR_MOVE_TABS)[number];
-
-export interface LidarMove {
-  readonly tab: LidarMoveTab;
-  /** The picked roofs, by id: whole buildings, as a tap or a chip picks them. */
-  readonly picked: readonly string[];
-}
 
 export interface LidarView {
   readonly on: boolean;
@@ -30,107 +21,56 @@ export interface LidarView {
   readonly sunlight: boolean;
   /** How see-through the scan is: 0 solid, to `SEE_THROUGH_MAX`. */
   readonly seeThrough: number;
-  /** The Move sheet, or a reader's card of one roof; `null` while closed. */
-  readonly move: LidarMove | null;
+  /** The LiDAR card is open: Sunlight, See-through, Scan height and the key. */
+  readonly card: boolean;
   /** The opening hint is gone: the person pressed the view once. */
   readonly tipGone: boolean;
-  /** The foot's one-action message was put away with its ×, for this opening. */
-  readonly footShut: boolean;
   /** Where the place has no height data, a tap on the dimmed button says why until put away. */
   readonly why: boolean;
 }
 
-/** LiDAR as the studio opens: off, Heights first, solid, nothing open. */
+/** LiDAR as the studio opens: off, Photo first (R2), solid, the card folded. */
 export const LIDAR_START: LidarView = {
   on: false,
-  look: 'heights',
+  look: 'photo',
   sunlight: false,
   seeThrough: 0,
-  move: null,
+  card: false,
   tipGone: false,
-  footShut: false,
   why: false,
 };
 
-/** The see-through slider's ends and step, as shares; the Map tab opens it at half. */
+/** The see-through slider's ends and step, as shares. */
 export const SEE_THROUGH_MAX = 1;
 export const SEE_THROUGH_STEP = 0.05;
-export const SEE_THROUGH_MAP_START = 0.5;
 
 export type LidarEvent =
-  /** The LiDAR button: on, or off again. */
-  | { readonly kind: 'toggle' }
+  /** The LiDAR button: on, its card open on a wide screen and folded on a phone; or off again. */
+  | { readonly kind: 'toggle'; readonly cardOpen: boolean }
   /** × in the head, or the top view: LiDAR is 3D only. */
   | { readonly kind: 'off' }
   | { readonly kind: 'look'; readonly look: LidarLook }
   | { readonly kind: 'sunlight'; readonly on: boolean }
   | { readonly kind: 'see_through'; readonly share: number }
-  /** The Move button: the sheet opens on Roofs with nothing picked, or closes. */
-  | { readonly kind: 'move' }
-  /** The foot's Fix: Move opens on Roofs with these roofs picked. */
-  | { readonly kind: 'fix'; readonly picked: readonly string[] }
-  | { readonly kind: 'tab'; readonly tab: LidarMoveTab }
-  /** A chip: the building's roofs join the picked ones, or leave them. */
-  | { readonly kind: 'pick'; readonly building: readonly string[] }
-  | { readonly kind: 'pick_none' }
-  /**
-   * A tap on a drawn roof: an editor's opens Move on its building, or adds or takes it there; a
-   * reader's shows that roof's card.
-   */
-  | {
-      readonly kind: 'tap_roof';
-      readonly building: readonly string[];
-      readonly roof: string;
-      readonly canEdit: boolean;
-    }
-  /** Esc, or the phone's back: the sheet closes first, then LiDAR goes off. */
+  /** The card's button opens it; its fold, or a tap on a roof on a phone, folds it. */
+  | { readonly kind: 'card'; readonly open: boolean }
+  /** Esc, or the phone's back, once a roof's sheet is closed: the card folds first, then LiDAR goes off. */
   | { readonly kind: 'back' }
   /** The first press on the view: the opening hint goes. */
   | { readonly kind: 'pressed' }
-  /** The foot's × puts its message away. */
-  | { readonly kind: 'shut_foot' }
   /** A tap on the dimmed button where the place has no height data: it says why, or stops. */
   | { readonly kind: 'why'; readonly shown: boolean };
-
-const toggled = (picked: readonly string[], building: readonly string[]) => {
-  const all = building.every((id) => picked.includes(id));
-  return all
-    ? picked.filter((id) => !building.includes(id))
-    : [...picked, ...building.filter((id) => !picked.includes(id))];
-};
 
 type On<K extends LidarEvent['kind']> = (
   view: LidarView,
   event: Extract<LidarEvent, { kind: K }>,
 ) => LidarView;
 
-const off = (view: LidarView): LidarView => (view.on ? { ...view, on: false, move: null } : view);
-
-const picking: On<'pick'> = (view, event) =>
-  view.move === null
-    ? view
-    : { ...view, move: { ...view.move, picked: toggled(view.move.picked, event.building) } };
-
-/** The map is lined up against your roofs: it opens see-through, unless the person set it. */
-const tabbing: On<'tab'> = (view, event) => {
-  if (view.move === null || view.move.tab === event.tab) return view;
-  const seeThrough =
-    event.tab === 'map' && view.seeThrough === 0 ? SEE_THROUGH_MAP_START : view.seeThrough;
-  return { ...view, seeThrough, move: { ...view.move, tab: event.tab } };
-};
-
-const tapping: On<'tap_roof'> = (view, event) => {
-  if (!view.on) return view;
-  if (!event.canEdit)
-    return { ...view, move: { tab: 'roofs', picked: [event.roof] }, tipGone: true };
-  if (view.move === null) {
-    return { ...view, move: { tab: 'roofs', picked: [...event.building] }, tipGone: true };
-  }
-  return { ...view, move: { tab: 'roofs', picked: toggled(view.move.picked, event.building) } };
-};
+const off = (view: LidarView): LidarView =>
+  view.on || view.card ? { ...view, on: false, card: false } : view;
 
 const ON: { readonly [K in LidarEvent['kind']]: On<K> } = {
-  toggle: (view) => (view.on ? off(view) : { ...view, on: true }),
+  toggle: (view, event) => (view.on ? off(view) : { ...view, on: true, card: event.cardOpen }),
   off,
   look: (view, event) => (view.look === event.look ? view : { ...view, look: event.look }),
   sunlight: (view, event) => (view.sunlight === event.on ? view : { ...view, sunlight: event.on }),
@@ -138,24 +78,10 @@ const ON: { readonly [K in LidarEvent['kind']]: On<K> } = {
     const share = Math.min(SEE_THROUGH_MAX, Math.max(0, event.share));
     return share === view.seeThrough ? view : { ...view, seeThrough: share };
   },
-  move: (view) => {
-    if (!view.on) return view;
-    return view.move === null
-      ? { ...view, move: { tab: 'roofs', picked: [] }, tipGone: true }
-      : { ...view, move: null };
-  },
-  fix: (view, event) =>
-    view.on ? { ...view, move: { tab: 'roofs', picked: [...event.picked] }, tipGone: true } : view,
-  tab: tabbing,
-  pick: picking,
-  pick_none: (view) =>
-    view.move === null || view.move.picked.length === 0
-      ? view
-      : { ...view, move: { ...view.move, picked: [] } },
-  tap_roof: tapping,
-  back: (view) => (view.move !== null ? { ...view, move: null } : off(view)),
+  card: (view, event) =>
+    !view.on || view.card === event.open ? view : { ...view, card: event.open },
+  back: (view) => (view.card ? { ...view, card: false } : off(view)),
   pressed: (view) => (view.tipGone ? view : { ...view, tipGone: true }),
-  shut_foot: (view) => (view.footShut ? view : { ...view, footShut: true }),
   why: (view, event) => (view.why === event.shown ? view : { ...view, why: event.shown }),
 };
 

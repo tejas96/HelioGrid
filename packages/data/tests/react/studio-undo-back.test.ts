@@ -115,7 +115,12 @@ describe('the system back closes the top thing open first, in the one order (T-M
     ['a roof’s sheet, over the sun chart', { sun: 'chart', sheetOpen: true }, true, ['sheet']],
     ['the sun chart, over its bar', { sun: 'chart' }, true, ['sun chart']],
     ['the sun bar, over a draft', { sun: 'bar', step: DRAWING }, true, ['sun']],
-    ['LiDAR’s Move, over the sun bar', { lidar: 'move', sun: 'bar' }, true, ['lidar']],
+    [
+      'a roof’s sheet in LiDAR, over the sun bar',
+      { lidar: 'on', sun: 'bar', sheetOpen: true },
+      true,
+      ['sheet'],
+    ],
     ['the sun bar, over LiDAR', { lidar: 'on', sun: 'bar' }, true, ['sun']],
     ['LiDAR, over a picked roof', { lidar: 'on', step: ROOF }, true, ['lidar']],
     [

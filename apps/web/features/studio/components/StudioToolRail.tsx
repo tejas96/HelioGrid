@@ -5,7 +5,7 @@ import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { IconButton, ShellGlyph } from '@heliogrid/ui';
 import { memo, useEffect, useRef } from 'react';
 import { MagnetSwitch } from './StudioBarPills';
-import { LidarButton, LidarMoveButton } from './StudioLidar';
+import { LidarButton } from './StudioLidar';
 import { StudioPencil } from './StudioPencil';
 import { StudioRoofsButton } from './StudioRoofsButton';
 import { Shown } from './StudioShown';
@@ -53,6 +53,7 @@ export const StudioToolRail = memo(function StudioToolRail({
   parts,
   canWipe,
   foot,
+  phone,
   words,
   onView,
   onUnits,
@@ -81,6 +82,8 @@ export const StudioToolRail = memo(function StudioToolRail({
   canWipe: boolean;
   /** On a phone, the canvas's foot, where the View panel opens; `null` on a wide screen. */
   foot: HTMLElement | null;
+  /** A phone-width screen: LiDAR opens with its card folded. */
+  phone: boolean;
   /** The trash while drawing: every corner goes, and drawing goes on. */
   onWipe: () => void;
   words: StudioCanvasWords;
@@ -94,8 +97,7 @@ export const StudioToolRail = memo(function StudioToolRail({
   const pencil = useRef<HTMLSpanElement>(null);
   const opener = useRef<HTMLSpanElement>(null);
   const { viewOpen, moves } = studio;
-  // LiDAR has its own column under its × (the head's start): the tools that always stand there
-  // first — Move, Sun — then Undo and Redo, which come later and so move nothing above them.
+  // LiDAR has its own column under its × (the head's start): Undo and Redo, nothing else.
   const lidarOn = studio.lidar.view.on && view !== 'top';
   // A tool that goes there hands the keyboard focus to LiDAR's first tool, as the pencil takes it
   // elsewhere; and LiDAR turned on from its own button, which then goes, lands the focus there too.
@@ -139,8 +141,6 @@ export const StudioToolRail = memo(function StudioToolRail({
   if (lidarOn) {
     return (
       <div ref={lidarTools} className="hg-studio-tools" data-side="left" data-lidar="true">
-        <LidarMoveButton studio={studio} words={words} />
-        {sunTool}
         {undoTool}
         {redoTool}
       </div>
@@ -199,7 +199,7 @@ export const StudioToolRail = memo(function StudioToolRail({
           </span>
         </Shown>
         <Shown when={parts.lidar === 'shown'}>
-          <LidarButton studio={studio} words={words} />
+          <LidarButton studio={studio} words={words} phone={phone} />
         </Shown>
         <Shown when={parts.layers === 'shown' || parts.layers === 'switch'}>
           <span className="hg-studio-tool-new" data-new={newView}>

@@ -1,12 +1,12 @@
 /** The design studio's view models (block 9): one per screen pair, the web's and the phone's alike. */
 
 export type {
-  LidarBuildingShown,
   LidarMesh,
   LidarMoves,
   LidarPin,
   LidarScan,
   LidarScreen,
+  LidarSheet,
 } from './lidar-view';
 export type { LineUpMoves, LineUpScreen } from './line-up-view';
 export type { PlanShown, UnitCard } from './own-picture-view';

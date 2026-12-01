@@ -65,7 +65,7 @@ describe('LiDAR’s fit is worked at the straight-down places (C9, N3)', () => {
     };
     const { asked, readers } = fitsKept();
     const view = await opened(false, withStraightDown(), readers);
-    act(() => view.result.current.lidar.moves.toggle());
+    act(() => view.result.current.lidar.moves.toggle(true));
     await waitFor(() => expect(asked.length).toBeGreaterThan(0));
     expect(asked.at(-1)?.[0]?.east).toBeCloseTo((TRACED.corners[0]?.east ?? 0) + 2, 6);
   });
@@ -109,7 +109,7 @@ describe('each roof’s place per picture', () => {
   it('a roof moved whole on the straight-down picture is back where it was on the sky picture', async () => {
     const view = await openedOver();
     act(() => view.result.current.site.showStraightDown(true));
-    act(() => view.result.current.lidar.moves.toggle());
+    act(() => view.result.current.lidar.moves.toggle(true));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
     act(() => view.result.current.lidar.moves.tapRoof(0));
     act(() => view.result.current.lidar.moves.drag({ east: 1.4, north: 0 }, true));
@@ -157,16 +157,18 @@ describe('each roof’s place per picture', () => {
     expect(stored.saves).toHaveLength(saves);
   });
 
-  it('a roof tapped in LiDAR opens Move on the straight-down picture; closing Move keeps it', async () => {
+  it('a roof tapped in LiDAR opens its sheet on the straight-down picture; closing it keeps it', async () => {
     const view = await openedOver();
-    act(() => view.result.current.lidar.moves.toggle());
+    act(() => view.result.current.lidar.moves.toggle(true));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
     act(() => view.result.current.lidar.moves.tapRoof(0));
     expect(view.result.current.site.straightDown).toBe(true);
     act(() => view.result.current.moves.pickPicture('sky'));
     const steps = view.result.current.document;
-    act(() => view.result.current.lidar.moves.move());
-    expect(view.result.current.lidar.view.move).toBeNull();
+    act(() => {
+      view.result.current.moves.back();
+    });
+    expect(view.result.current.roofSheet).toBeNull();
     expect(view.result.current.site.straightDown).toBe(false);
     expect(view.result.current.document).toBe(steps);
   });

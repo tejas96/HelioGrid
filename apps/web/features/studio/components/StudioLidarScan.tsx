@@ -37,9 +37,8 @@ export interface LidarScanShown {
   readonly seeThrough: number;
   /** Where the map is moved onto the picture: the scan moves with it. */
   readonly lineUp: SiteLineUp;
-  /** The drawn roofs' outlines: the scan is left out under them, unless the whole scan is wanted. */
+  /** The drawn roofs' outlines: the scan is left out under them. */
   readonly cut: readonly (readonly GroundPoint[])[];
-  readonly cutOn: boolean;
   /** The Heights key's low and high, metres above the ground. */
   readonly key: { readonly lowM: number; readonly highM: number };
 }
@@ -154,13 +153,12 @@ export function StudioLidarScan({
     palette,
   ]);
 
-  const { look, sunlight, seeThrough, key, cutOn } = shown;
+  const { look, sunlight, seeThrough, key } = shown;
   const { lift } = lineUp;
   const piece = shown.photo;
   useEffect(() => {
     uniforms.uLook.value = look === 'heights' ? 1 : 0;
     uniforms.uSunOn.value = sunlight ? 1 : 0;
-    uniforms.uCutOn.value = cutOn ? 1 : 0;
     // The pad lies at the model's ground, wherever the person lifted the map.
     uniforms.uFloor.value = -lift;
     uniforms.uKey.value.set(key.lowM, key.highM);
@@ -174,7 +172,7 @@ export function StudioLidarScan({
     material.depthWrite = !see;
     material.needsUpdate = true;
     invalidate();
-  }, [uniforms, material, look, sunlight, cutOn, key, photo, piece, seeThrough, lift, invalidate]);
+  }, [uniforms, material, look, sunlight, key, photo, piece, seeThrough, lift, invalidate]);
 
   return (
     <group position={[lineUp.east, lineUp.lift, -lineUp.north]}>

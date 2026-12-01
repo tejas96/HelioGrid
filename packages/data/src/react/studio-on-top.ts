@@ -7,15 +7,14 @@ import type { SunBarState } from './use-sun-bar';
 
 /**
  * What can be open over the studio, top first: the one order the way back (the phone's back, Esc)
- * closes in and the foot is held in (`T-M05-002`). Match a corner, then the line-up sheet; LiDAR's
- * Move; the material picker, Roofs; the pictures and the View panel; a Your picture card or a
+ * closes in and the foot is held in (`T-M05-002`). Match a corner, then the line-up sheet; the
+ * material picker, Roofs; the pictures and the View panel; a Your picture card or a
  * file being read; a roof's sheet; the sun chart,
  * then the sun bar; LiDAR; placing the stairs; the job in hand; a picked corner; a picked roof.
  */
 export const STUDIO_ON_TOP = [
   'match',
   'lineup',
-  'move',
   'picker',
   'roofs',
   'pictures',
@@ -36,8 +35,8 @@ export type StudioOnTop = (typeof STUDIO_ON_TOP)[number];
 export interface StudioOpenFacts {
   /** The line-up sheet, and Match a corner on it (the top view only). */
   readonly lineUp: 'closed' | 'sheet' | 'match';
-  /** LiDAR, and its Move while the scan is in. */
-  readonly lidar: 'off' | 'on' | 'move';
+  /** LiDAR. */
+  readonly lidar: 'off' | 'on';
   readonly panel: 'none' | 'roofs' | 'picker';
   readonly picturesOpen: boolean;
   readonly viewOpen: boolean;
@@ -55,7 +54,7 @@ export interface StudioOpenFacts {
 export interface StudioOpenParts {
   readonly view: StudioView;
   readonly lineUp: Pick<LineUpScreen, 'sheet'>;
-  readonly lidar: Pick<LidarScreen, 'view' | 'scan'>;
+  readonly lidar: Pick<LidarScreen, 'view'>;
   readonly panel: RoofsPanelView['panel'];
   readonly picturesOpen: boolean;
   readonly viewOpen: boolean;
@@ -68,16 +67,16 @@ export interface StudioOpenParts {
 
 /**
  * What is open, from the studio's state. The line-up sheet lives in the top view; LiDAR in 3D,
- * with its Move holding the foot once the scan is in (while it is not, LiDAR's foot says why).
+ * where a roof's sheet is the studio's own.
  */
 export function studioOpenOf(parts: StudioOpenParts): StudioOpenFacts {
   const top = parts.view === 'top';
   const { sheet } = parts.lineUp;
-  const { view, scan } = parts.lidar;
+  const { view } = parts.lidar;
   const lidarOn = view.on && !top;
   return {
     lineUp: !top || !sheet.open ? 'closed' : sheet.match === null ? 'sheet' : 'match',
-    lidar: !lidarOn ? 'off' : view.move !== null && scan === 'in' ? 'move' : 'on',
+    lidar: lidarOn ? 'on' : 'off',
     panel: parts.panel.open,
     picturesOpen: parts.picturesOpen,
     viewOpen: parts.viewOpen,
@@ -95,7 +94,6 @@ export function studioOnTop(facts: StudioOpenFacts): readonly StudioOnTop[] {
   const open: Readonly<Record<StudioOnTop, boolean>> = {
     match: facts.lineUp === 'match',
     lineup: facts.lineUp !== 'closed',
-    move: facts.lidar === 'move',
     picker: facts.panel === 'picker',
     roofs: facts.panel === 'roofs',
     pictures: facts.picturesOpen,
@@ -114,16 +112,9 @@ export function studioOnTop(facts: StudioOpenFacts): readonly StudioOnTop[] {
 }
 
 /** The parts that hold the foot, where the camera's room ends. */
-export type FootHolder = 'lineup' | 'move' | 'picker' | 'roofs' | 'sheet' | 'sun' | 'lidar' | 'bar';
+export type FootHolder = 'lineup' | 'picker' | 'roofs' | 'sheet' | 'sun' | 'lidar' | 'bar';
 
-const HOLDS_FOOT: ReadonlySet<StudioOnTop> = new Set([
-  'lineup',
-  'move',
-  'picker',
-  'roofs',
-  'sheet',
-  'sun',
-]);
+const HOLDS_FOOT: ReadonlySet<StudioOnTop> = new Set(['lineup', 'picker', 'roofs', 'sheet', 'sun']);
 
 /**
  * Which part holds the foot: the highest open part that holds one, in the list's order; else

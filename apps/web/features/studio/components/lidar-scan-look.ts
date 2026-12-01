@@ -65,7 +65,6 @@ export interface ScanUniforms {
   readonly uKey: { value: Vector2 };
   readonly uWall: { value: Color };
   readonly uCut: { value: Texture | null };
-  readonly uCutOn: { value: number };
   /** The cut's box on the ground: west, south, east, north. */
   readonly uCutBox: { value: Vector4 };
   /** The model's ground in the scan's own heights: the pad under the drawn roofs lies there. */
@@ -83,7 +82,6 @@ export function scanUniformsOf(palette: ThemePalette): ScanUniforms {
     uKey: { value: new Vector2(0, 1) },
     uWall: { value: new Color(palette['scene-wall']) },
     uCut: { value: null },
-    uCutOn: { value: 0 },
     uCutBox: { value: new Vector4(-1, -1, 1, 1) },
     uFloor: { value: 0 },
   };
@@ -91,11 +89,11 @@ export function scanUniformsOf(palette: ThemePalette): ScanUniforms {
 
 /** How much a point of the scan lies under a drawn roof: 1 there, 0 elsewhere. */
 const PAD_OF = `
-uniform sampler2D uCut; uniform float uCutOn; uniform vec4 uCutBox; uniform float uFloor;
+uniform sampler2D uCut; uniform vec4 uCutBox; uniform float uFloor;
 float padOf(vec3 local) {
   vec2 at = ((modelMatrix * vec4(local, 1.0)).xz * vec2(1.0, -1.0) - uCutBox.xy) / (uCutBox.zw - uCutBox.xy);
   float inside = step(0.0, at.x) * step(at.x, 1.0) * step(0.0, at.y) * step(at.y, 1.0);
-  return uCutOn * inside * step(0.5, texture2D(uCut, at).r);
+  return inside * step(0.5, texture2D(uCut, at).r);
 }`;
 const PAD_HEIGHT = 'transformed.y = mix(transformed.y, min(transformed.y, uFloor), pad);';
 
@@ -166,7 +164,6 @@ export function scanShadowOf(uniforms: ScanUniforms): MeshDepthMaterial {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
       uCut: uniforms.uCut,
-      uCutOn: uniforms.uCutOn,
       uCutBox: uniforms.uCutBox,
       uFloor: uniforms.uFloor,
     });
@@ -187,7 +184,6 @@ export function scanDepthOnlyOf(uniforms: ScanUniforms): MeshBasicMaterial {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
       uCut: uniforms.uCut,
-      uCutOn: uniforms.uCutOn,
       uCutBox: uniforms.uCutBox,
       uFloor: uniforms.uFloor,
     });

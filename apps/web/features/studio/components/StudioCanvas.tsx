@@ -25,13 +25,13 @@ import type { StudioDrive } from './StudioCameraRig';
 import { StudioCanvasHead } from './StudioCanvasHead';
 import type { StudioCompassHandle } from './StudioCompass';
 import { StudioFilePick } from './StudioFilePick';
+import { StudioFootSheet } from './StudioFootSheet';
 import { lidarShown, StudioLidarParts } from './StudioLidar';
 import { StudioLidarPins } from './StudioLidarPins';
 import { StudioLineUpSheet } from './StudioLineUpSheet';
 import { StudioLoupe } from './StudioLoupe';
 import { StudioMaterialPicker } from './StudioMaterialPicker';
 import { StudioRoofMarks } from './StudioRoofMarks';
-import { StudioRoofSheet } from './StudioRoofSheet';
 import type { RoofMarksHandle } from './StudioRoofs';
 import { StudioRoofsList } from './StudioRoofsList';
 import { StudioSunFoot } from './StudioSunChart';
@@ -252,6 +252,7 @@ export function StudioCanvas({
           parts={parts}
           canWipe={studio.bar?.kind === 'drawing' && studio.bar.canWipe}
           foot={footSlot.node}
+          phone={desktop === false}
           onWipe={moves.wipe}
           words={words}
           onView={moves.see}
@@ -268,7 +269,6 @@ export function StudioCanvas({
           phone={desktop === false}
           holder={footHolder}
           foot={foot}
-          turnOf={lidar.turnOf}
         />
         <StudioLineUpSheet
           lineUp={studio.lineUp}
@@ -278,18 +278,16 @@ export function StudioCanvas({
           turnOf={lidar.turnOf}
           footRef={foot.lineup}
         />
-        {studio.roofSheet === null ? null : (
-          <StudioRoofSheet
-            footRef={foot.sheet}
-            covered={footHolder === 'picker'}
-            sheet={studio.roofSheet}
-            studio={studio}
-            steady={steady}
-            words={words}
-            map={scene}
-            phone={desktop === false}
-          />
-        )}
+        <StudioFootSheet
+          footRef={foot.sheet}
+          covered={footHolder === 'picker'}
+          studio={studio}
+          steady={steady}
+          words={words}
+          map={scene}
+          phone={desktop === false}
+          turnOf={lidar.turnOf}
+        />
         <StudioBottomBar
           barRef={foot.bar}
           studio={steady}

@@ -23,7 +23,11 @@ describe('footHolderOf', () => {
     ['nothing', {}, 'bar'],
     ['the line-up sheet', { lineUp: 'sheet', sun: 'bar' }, 'lineup'],
     ['Match a corner: the bar’s note', { lineUp: 'match' }, 'bar'],
-    ['LiDAR’s Move, over the sun bar', { lidar: 'move', sun: 'bar' }, 'move'],
+    [
+      'a roof’s sheet in LiDAR, over the sun bar',
+      { lidar: 'on', sheetOpen: true, sun: 'bar' },
+      'sheet',
+    ],
     ['the picker, over a sheet', { panel: 'picker', sheetOpen: true }, 'picker'],
     ['Roofs, over the sun bar', { panel: 'roofs', sun: 'bar' }, 'roofs'],
     ['a roof’s sheet, over the sun bar', { sheetOpen: true, sun: 'bar' }, 'sheet'],

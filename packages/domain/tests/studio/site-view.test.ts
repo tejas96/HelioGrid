@@ -12,7 +12,6 @@ import {
   lineUpLifted,
   lineUpNudged,
   lineUpOf,
-  SEE_THROUGH_MAP_START,
 } from '../../src/studio/site-view';
 
 /**
@@ -110,108 +109,60 @@ describe('the studio lines the map up by itself; the person moves on from there 
   });
 });
 
-describe('LiDAR’s view (T-M05-002g, board frames 5–17)', () => {
+describe('LiDAR’s view (T-M05-002, LiDAR made simple)', () => {
   const on: LidarView = { ...LIDAR_START, on: true };
-  const moving: LidarView = { ...on, move: { tab: 'roofs', picked: [] } };
+  const carded: LidarView = { ...on, card: true };
   const played = (view: LidarView, ...events: LidarEvent[]) => events.reduce(lidarViewAfter, view);
+
+  it('LiDAR opens on the Photo look (R2)', () => {
+    expect(LIDAR_START.look).toBe('photo');
+  });
 
   it.each<[string, LidarView, LidarEvent[], Partial<LidarView>]>([
     [
-      'the button turns it on, Heights first',
+      'the button turns it on, Photo first, the card open on a wide screen',
       LIDAR_START,
-      [{ kind: 'toggle' }],
-      { on: true, look: 'heights' },
+      [{ kind: 'toggle', cardOpen: true }],
+      { on: true, look: 'photo', card: true },
     ],
     [
-      'the button again turns it off and closes Move',
-      moving,
-      [{ kind: 'toggle' }],
-      { on: false, move: null },
+      'on a phone the card starts folded',
+      LIDAR_START,
+      [{ kind: 'toggle', cardOpen: false }],
+      { on: true, card: false },
     ],
-    ['× or the top view turns it off', moving, [{ kind: 'off' }], { on: false, move: null }],
-    ['Esc closes Move first', moving, [{ kind: 'back' }], { on: true, move: null }],
+    [
+      'the button again turns it off and folds the card',
+      carded,
+      [{ kind: 'toggle', cardOpen: true }],
+      { on: false, card: false },
+    ],
+    ['× or the top view turns it off', carded, [{ kind: 'off' }], { on: false, card: false }],
+    ['Esc folds the open card first', carded, [{ kind: 'back' }], { on: true, card: false }],
     [
       'then Esc turns LiDAR off',
-      moving,
+      carded,
       [{ kind: 'back' }, { kind: 'back' }],
-      { on: false, move: null },
+      { on: false, card: false },
     ],
-    [
-      'Move opens on Roofs with nothing picked',
-      on,
-      [{ kind: 'move' }],
-      { move: { tab: 'roofs', picked: [] }, tipGone: true },
-    ],
-    ['Move closes again', moving, [{ kind: 'move' }], { move: null }],
-    ['Move waits while LiDAR is off', LIDAR_START, [{ kind: 'move' }], { move: null }],
-    [
-      'the Map tab opens see-through at half',
-      moving,
-      [{ kind: 'tab', tab: 'map' }],
-      { seeThrough: SEE_THROUGH_MAP_START, move: { tab: 'map', picked: [] } },
-    ],
-    [
-      'a see-through the person set stays',
-      { ...moving, seeThrough: 0.2 },
-      [{ kind: 'tab', tab: 'map' }],
-      { seeThrough: 0.2, move: { tab: 'map', picked: [] } },
-    ],
+    ['the card opens', on, [{ kind: 'card', open: true }], { card: true }],
+    ['the card folds', carded, [{ kind: 'card', open: false }], { card: false }],
+    ['the card waits while LiDAR is off', LIDAR_START, [{ kind: 'card', open: true }], {}],
+    ['Heights is one tap away', on, [{ kind: 'look', look: 'heights' }], { look: 'heights' }],
     [
       'see-through is kept to its ends',
       on,
       [{ kind: 'see_through', share: 1.4 }],
       { seeThrough: 1 },
     ],
-    [
-      'Fix opens Move with the buildings picked',
-      on,
-      [{ kind: 'fix', picked: ['a', 'b'] }],
-      { move: { tab: 'roofs', picked: ['a', 'b'] }, tipGone: true },
-    ],
-    [
-      'a chip picks a whole building',
-      moving,
-      [{ kind: 'pick', building: ['a', 'b'] }],
-      { move: { tab: 'roofs', picked: ['a', 'b'] } },
-    ],
-    [
-      'the chip again lets it go',
-      moving,
-      [
-        { kind: 'pick', building: ['a', 'b'] },
-        { kind: 'pick', building: ['a', 'b'] },
-      ],
-      { move: { tab: 'roofs', picked: [] } },
-    ],
-    [
-      'None lets every one go',
-      { ...on, move: { tab: 'roofs', picked: ['a'] } },
-      [{ kind: 'pick_none' }],
-      { move: { tab: 'roofs', picked: [] } },
-    ],
+    ['the first press puts the hint away', on, [{ kind: 'pressed' }], { tipGone: true }],
   ])('%s', (_, from, events, changed) => {
     expect(played(from, ...events)).toEqual({ ...from, ...changed });
   });
 
-  it('a tap on a roof opens Move on its building; a second building joins; the Map tab goes back to Roofs', () => {
-    const tapped = played(on, { kind: 'tap_roof', building: ['a', 'b'], roof: 'a', canEdit: true });
-    expect(tapped.move).toEqual({ tab: 'roofs', picked: ['a', 'b'] });
-    const onMap = played(tapped, { kind: 'tab', tab: 'map' });
-    const second = played(onMap, { kind: 'tap_roof', building: ['c'], roof: 'c', canEdit: true });
-    expect(second.move).toEqual({ tab: 'roofs', picked: ['a', 'b', 'c'] });
-  });
-
-  it('a reader’s tap shows that one roof, never its building', () => {
-    const read = played(on, { kind: 'tap_roof', building: ['a', 'b'], roof: 'b', canEdit: false });
-    expect(read.move).toEqual({ tab: 'roofs', picked: ['b'] });
-  });
-
-  it('a tap with LiDAR off does nothing; an event that changes nothing gives the same view', () => {
-    expect(
-      played(LIDAR_START, { kind: 'tap_roof', building: ['a'], roof: 'a', canEdit: true }),
-    ).toBe(LIDAR_START);
-    expect(lidarViewAfter(on, { kind: 'look', look: 'heights' })).toBe(on);
-    expect(lidarViewAfter(on, { kind: 'off' }).on).toBe(false);
+  it('an event that changes nothing gives the same view', () => {
+    expect(lidarViewAfter(on, { kind: 'look', look: 'photo' })).toBe(on);
+    expect(lidarViewAfter(on, { kind: 'card', open: false })).toBe(on);
     expect(lidarViewAfter(LIDAR_START, { kind: 'back' })).toBe(LIDAR_START);
     expect(lidarViewAfter(LIDAR_START, { kind: 'why', shown: false })).toBe(LIDAR_START);
     expect(lidarViewAfter(LIDAR_START, { kind: 'why', shown: true }).why).toBe(true);

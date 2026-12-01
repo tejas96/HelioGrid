@@ -151,6 +151,8 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     view: lidarView,
     dispatch: lidarAct,
     heights: roof.view.heights,
+    sheet: roofSheet,
+    openRoof: (index) => sheet.moves.openRoof(index),
     undo: () => undoRedo.undo(),
     see: (to) => see(to),
     topView: view === 'top',
@@ -266,7 +268,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     site,
     lineUp,
     lidar: lidar.screen,
-    sunChartRoof: sunChartRoofOf({ lidarOn: lidarView.on, ...lidar.screen, sheet: roofSheet }),
+    sunChartRoof: sunChartRoofOf(roofSheet),
     editing,
     saving,
     // A save in flight is unsent too: leaving now would lose it.

@@ -30,7 +30,6 @@ export function useCanvasLidar(
   const shown = view.on && studio.view !== 'top';
   const { photo, lineUp } = lidar;
   const { look, sunlight: sunlightOn, seeThrough } = view;
-  const cutOn = view.move?.tab !== 'map';
   const key = site.key;
   const scan = useMemo(
     (): LidarScanShown | null =>
@@ -44,11 +43,9 @@ export function useCanvasLidar(
             seeThrough,
             lineUp,
             cut,
-            // Lining the map up brings the whole scan back, to set against the roofs.
-            cutOn,
             key: key ?? { lowM: 0, highM: 1 },
           },
-    [shown, mesh, photo, look, sunlightOn, seeThrough, lineUp, cut, cutOn, key],
+    [shown, mesh, photo, look, sunlightOn, seeThrough, lineUp, cut, key],
   );
   const colours = useMemo(() => SUN_KEY.map((name) => palette[name]), [palette]);
   const { sunlight } = site;

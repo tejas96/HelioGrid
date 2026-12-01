@@ -122,7 +122,7 @@ describe('the sky’s share of light in Sunlight', () => {
     origin.site = { ...origin.site, pin: SANGLI.pin };
     const data = { ...scanned(), ...(skyShare === undefined ? {} : { skyShare }) };
     const view = await opened(true, data, readSiteInPlace, TRACED);
-    act(() => view.result.current.lidar.moves.toggle());
+    act(() => view.result.current.lidar.moves.toggle(true));
     act(() => view.result.current.lidar.moves.sunlight(true));
     await waitFor(() => expect(view.result.current.site.sunlight).not.toBeNull());
     const cells = view.result.current.site.sunlight?.[TRACED.id]?.cells ?? [];

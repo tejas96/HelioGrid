@@ -14,17 +14,15 @@ import { LIDAR_START, type LidarView } from '../../src/studio/site-view';
  */
 
 const ON: LidarView = { ...LIDAR_START, on: true };
-const ROOFS: LidarView = { ...ON, move: { tab: 'roofs', picked: [] } };
 const MOMENT: LidarMoment = {
   view: ON,
   scanIn: true,
   canEdit: true,
-  picked: 0,
+  sheetOpen: false,
   draggedM: null,
   holding: false,
   onScan: false,
   movedM: null,
-  offSpot: false,
 };
 const at = (more: Partial<LidarMoment>) => ({ ...MOMENT, ...more });
 
@@ -32,23 +30,16 @@ describe('the instruction under the head', () => {
   it.each([
     ['LiDAR opens: the first tip', {}, { kind: 'open' }],
     ['the person pressed once: it goes', { view: { ...ON, tipGone: true } }, null],
-    ['roofs sit off: the foot says it, not the head', { offSpot: true }, null],
     ['the scan still loading: nothing', { scanIn: false }, null],
     ['LiDAR off: nothing', { view: LIDAR_START }, null],
     ['a reader', { canEdit: false }, { kind: 'reader' }],
-    ['a reader with a roof’s card open', { canEdit: false, view: ROOFS }, null],
-    ['Move with nothing picked', { view: ROOFS }, { kind: 'pick' }],
-    ['a roof picked', { view: ROOFS, picked: 2 }, { kind: 'drag' }],
-    [
-      'a finger holds a picked roof',
-      { view: ROOFS, picked: 1, holding: true },
-      { kind: 'now_drag' },
-    ],
-    ['dragging', { view: ROOFS, picked: 1, draggedM: 1.4049 }, { kind: 'moving', metres: 1.4 }],
-    ['the Map tab', { view: { ...ON, move: { tab: 'map', picked: [] } } }, { kind: 'map' }],
+    ['a reader with a roof’s sheet open', { canEdit: false, sheetOpen: true }, null],
+    ['a roof’s sheet open, nothing in hand', { sheetOpen: true }, null],
+    ['a finger holds the roof', { sheetOpen: true, holding: true }, { kind: 'now_drag' }],
+    ['dragging', { sheetOpen: true, draggedM: 1.4049 }, { kind: 'moving', metres: 1.4 }],
     [
       'the magnet holds the drag on the scan',
-      { view: ROOFS, picked: 1, draggedM: 4.3, onScan: true },
+      { sheetOpen: true, draggedM: 4.3, onScan: true },
       { kind: 'on_scan' },
     ],
   ] as const)('%s', (_, more, hint) => {
@@ -59,21 +50,15 @@ describe('the instruction under the head', () => {
 describe('the message at the foot', () => {
   it.each([
     ['nothing to say', {}, null],
-    ['roofs drawn on the leaning picture sit off: Fix', { offSpot: true }, { kind: 'off_spot' }],
-    [
-      'once its × put it away, it stays away',
-      { offSpot: true, view: { ...ON, footShut: true } },
-      null,
-    ],
-    ['while Move is open, Fix waits', { offSpot: true, view: ROOFS }, null],
     [
       'after a move: Moved, with Undo',
-      { view: ROOFS, movedM: 1.4 },
+      { sheetOpen: true, movedM: 1.4 },
       { kind: 'moved', metres: 1.4 },
     ],
-    ['during the next drag, it steps aside', { view: ROOFS, movedM: 1.4, draggedM: 0.2 }, null],
-    ['a reader is never asked to act', { canEdit: false, offSpot: true }, null],
-    ['the scan not in yet', { scanIn: false, offSpot: true }, null],
+    ['during the next drag, it steps aside', { sheetOpen: true, movedM: 1.4, draggedM: 0.2 }, null],
+    ['the sheet closed: it goes with it', { movedM: 1.4 }, null],
+    ['a reader is never asked to act', { canEdit: false, sheetOpen: true, movedM: 1.4 }, null],
+    ['the scan not in yet', { scanIn: false, sheetOpen: true, movedM: 1.4 }, null],
   ] as const)('%s', (_, more, foot) => {
     expect(lidarFootOf(at(more as Partial<LidarMoment>))).toEqual(foot);
   });

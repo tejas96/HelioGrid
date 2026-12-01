@@ -9,42 +9,30 @@ import { stored } from './studio-document-origin';
 import { settle } from './studio-origin';
 
 /**
- * LiDAR through the real client (`T-M05-002g`, board v17): the button opens the 3D with the scan;
- * a roof drawn on the leaning sky picture is found where the scan sees its building; Match moves it
- * there in one save, and Undo takes it back; Esc closes Move, then LiDAR; the top view turns it off;
- * a reader sees a roof's card and changes nothing; no height data keeps the button off.
+ * LiDAR through the real client (`T-M05-002`, LiDAR made simple): the button opens the 3D with the
+ * scan, Photo first; a tap opens the studio's own roof sheet on the roof, which says where the scan
+ * sees it; a drag or an arrow moves its building; Esc closes the sheet, then folds the card, then
+ * turns LiDAR off; the top view turns it off; a reader sees the facts and changes nothing; no
+ * height data keeps the button off.
  */
 
 describe('LiDAR in the 3D view', () => {
-  it('the button opens the 3D with the scan; roofs off their spot are said, and Fix picks them', async () => {
+  it('the button opens the 3D with the scan, Photo first; a tap opens the roof’s sheet with where the scan sees it', async () => {
     const view = await opened();
     expect(view.result.current.focus(false).lidar).toBe('shown');
-    act(() => view.result.current.lidar.moves.toggle());
+    act(() => view.result.current.lidar.moves.toggle(true));
     expect(view.result.current.view).toBe('3d');
-    expect(view.result.current.lidar.view.on).toBe(true);
+    expect(view.result.current.lidar.view).toMatchObject({ on: true, look: 'photo', card: true });
     expect(view.result.current.lidar.scan).toBe('coming');
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
     expect(view.result.current.lidar.mesh?.indices.length).toBeGreaterThan(0);
-    await waitFor(() => expect(view.result.current.lidar.foot).toEqual({ kind: 'off_spot' }));
-    act(() => view.result.current.lidar.moves.fix());
-    expect(view.result.current.lidar.picked).toEqual([0]);
-    const status = view.result.current.lidar.status;
-    expect(status?.kind === 'off' && status.shift?.east).toBeCloseTo(3, 1);
-  });
-
-  it('Match the scan moves the roof there and hands the system’s height to the scan, in one save; Undo takes it back', async () => {
-    const view = await opened(true, scanned(), readSiteInPlace, { ...TRACED, height: null });
-    act(() => view.result.current.lidar.moves.toggle());
     act(() => view.result.current.lidar.moves.tapRoof(0));
-    await waitFor(() => expect(view.result.current.lidar.canMatch).toBe(true));
-    act(() => view.result.current.lidar.moves.match());
-    await waitFor(() => expect(stored.saves).toHaveLength(1));
-    const moved = stored.saves[0]?.roofs[0];
-    expect(moved?.corners[0]?.east).toBeCloseTo(3, 1);
-    expect(moved?.corners[0]?.north).toBeCloseTo(2, 1);
-    await waitFor(() => expect(view.result.current.lidar.status).toEqual({ kind: 'matches' }));
-    act(() => view.result.current.moves.undo());
-    expect(view.result.current.document?.roofs[0]?.corners).toEqual(TRACED.corners);
+    expect(view.result.current.roofSheet?.roof).toBe(0);
+    expect(view.result.current.lidar.picked).toEqual([0]);
+    await waitFor(() => expect(view.result.current.lidar.sheet?.status?.kind).toBe('off'));
+    const status = view.result.current.lidar.sheet?.status;
+    expect(status?.kind === 'off' && status.shift?.east).toBeCloseTo(3, 1);
+    expect(view.result.current.lidar.sheet?.moves).toBe('roof');
   });
 
   it('the sun chart is of the roof picked in LiDAR, not always the first (H6)', async () => {
@@ -55,19 +43,22 @@ describe('LiDAR in the 3D view', () => {
     };
     const view = await opened(true, scanned(), readSiteInPlace, TRACED, [second]);
     expect(view.result.current.sunChartRoof).toBe(0);
-    act(() => view.result.current.lidar.moves.toggle());
+    act(() => view.result.current.lidar.moves.toggle(true));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
     act(() => view.result.current.lidar.moves.tapRoof(1));
     expect(view.result.current.lidar.picked).toEqual([1]);
     expect(view.result.current.sunChartRoof).toBe(1);
-    act(() => view.result.current.lidar.moves.toggle());
+    // LiDAR off closes the roof's sheet with it.
+    act(() => view.result.current.lidar.moves.toggle(true));
+    expect(view.result.current.roofSheet).toBeNull();
     expect(view.result.current.sunChartRoof).toBe(0);
   });
 
-  it('Esc closes Move first, then turns LiDAR off; the top view turns it off too', async () => {
+  it('Esc closes the roof’s sheet first, then folds the card, then turns LiDAR off; the top view turns it off too', async () => {
     const view = await opened();
-    act(() => view.result.current.lidar.moves.toggle());
-    act(() => view.result.current.lidar.moves.move());
+    act(() => view.result.current.lidar.moves.toggle(true));
+    await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
+    act(() => view.result.current.lidar.moves.tapRoof(0));
     const back = () => {
       let taken = false;
       act(() => {
@@ -76,17 +67,20 @@ describe('LiDAR in the 3D view', () => {
       return taken;
     };
     expect(back()).toBe(true);
-    expect(view.result.current.lidar.view.move).toBeNull();
+    expect(view.result.current.roofSheet).toBeNull();
+    expect(view.result.current.lidar.view).toMatchObject({ on: true, card: true });
+    expect(back()).toBe(true);
+    expect(view.result.current.lidar.view).toMatchObject({ on: true, card: false });
     expect(back()).toBe(true);
     expect(view.result.current.lidar.view.on).toBe(false);
-    act(() => view.result.current.lidar.moves.toggle());
+    act(() => view.result.current.lidar.moves.toggle(true));
     act(() => view.result.current.moves.see('top'));
     expect(view.result.current.lidar.view.on).toBe(false);
   });
 
   it('a drag shows the roof where it is held, and saves once when it ends', async () => {
     const view = await opened();
-    act(() => view.result.current.lidar.moves.toggle());
+    act(() => view.result.current.lidar.moves.toggle(true));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
     act(() => view.result.current.lidar.moves.tapRoof(0));
     act(() => view.result.current.lidar.moves.drag({ east: 0.7, north: 0 }, false));
@@ -100,7 +94,7 @@ describe('LiDAR in the 3D view', () => {
 
   it('the “Moved” note goes with any other change, and a refused move says nothing (C10, N1)', async () => {
     const view = await opened();
-    act(() => view.result.current.lidar.moves.toggle());
+    act(() => view.result.current.lidar.moves.toggle(true));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
     act(() => view.result.current.lidar.moves.tapRoof(0));
     act(() => view.result.current.lidar.moves.drag({ east: 1.4, north: 0 }, true));
@@ -117,7 +111,7 @@ describe('LiDAR in the 3D view', () => {
     const onBlock = { ...TRACED, corners: box(3, 2, 13, 10), height: null };
     const view = await opened(true, scanned(), readSiteInPlace, onBlock);
     await waitFor(() => expect(view.result.current.document?.roofs[0]?.height?.metres).toBe(9));
-    act(() => view.result.current.lidar.moves.toggle());
+    act(() => view.result.current.lidar.moves.toggle(true));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
     act(() => view.result.current.lidar.moves.tapRoof(0));
     // Off the block onto open ground: the map reads no building there.
@@ -132,7 +126,7 @@ describe('LiDAR in the 3D view', () => {
   it('the “Moved” note shows on a design with another picture opened, whose places are kept', async () => {
     stored.document = { ...stored.document, linesOf: 'straight_down', shiftBy: { sky: {} } };
     const view = await opened();
-    act(() => view.result.current.lidar.moves.toggle());
+    act(() => view.result.current.lidar.moves.toggle(true));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
     act(() => view.result.current.lidar.moves.tapRoof(0));
     act(() => view.result.current.lidar.moves.drag({ east: 1.4, north: 0 }, true));
@@ -140,13 +134,14 @@ describe('LiDAR in the 3D view', () => {
     await waitFor(() => expect(stored.saves).toHaveLength(1));
   });
 
-  it('a reader’s tap shows the roof’s card; nothing is saved', async () => {
+  it('a reader’s tap shows that one roof’s facts; a drag saves nothing', async () => {
     const view = await opened(false);
-    act(() => view.result.current.lidar.moves.toggle());
+    act(() => view.result.current.lidar.moves.toggle(true));
     await waitFor(() => expect(view.result.current.lidar.hint).toEqual({ kind: 'reader' }));
     act(() => view.result.current.lidar.moves.tapRoof(0));
-    expect(view.result.current.lidar.card?.heightM).toBe(4);
-    act(() => view.result.current.lidar.moves.match());
+    expect(view.result.current.lidar.sheet?.heightM).toBe(4);
+    act(() => view.result.current.lidar.moves.drag({ east: 1, north: 0 }, true));
+    await settle();
     expect(stored.saves).toHaveLength(0);
   });
 
@@ -157,12 +152,12 @@ describe('LiDAR in the 3D view', () => {
 
   it('a drag that is cancelled moves nothing and saves nothing', async () => {
     const view = await opened();
-    act(() => view.result.current.lidar.moves.toggle());
+    act(() => view.result.current.lidar.moves.toggle(true));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
     act(() => view.result.current.lidar.moves.tapRoof(0));
     act(() => view.result.current.lidar.moves.drag({ east: 2, north: 0 }, false));
     act(() => view.result.current.lidar.moves.drag({ east: 0, north: 0 }, true));
-    expect(view.result.current.lidar.hint).toEqual({ kind: 'drag' });
+    expect(view.result.current.lidar.hint).toBeNull();
     expect(view.result.current.document?.roofs[0]?.corners).toEqual(TRACED.corners);
     expect(stored.saves).toHaveLength(0);
   });
@@ -174,7 +169,7 @@ describe('LiDAR in the 3D view', () => {
       scan: async (layers) => (broken ? null : readSiteInPlace.scan(layers)),
     };
     const view = await opened(true, scanned(), once);
-    act(() => view.result.current.lidar.moves.toggle());
+    act(() => view.result.current.lidar.moves.toggle(true));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('failed'));
     broken = false;
     act(() => view.result.current.lidar.moves.retryScan());
@@ -190,7 +185,7 @@ describe('LiDAR in the 3D view', () => {
     const view = await opened(true, scanned(), offline);
     act(() => onlineManager.setOnline(false));
     try {
-      act(() => view.result.current.lidar.moves.toggle());
+      act(() => view.result.current.lidar.moves.toggle(true));
       await waitFor(() => expect(view.result.current.lidar.scan).toBe('unreached'));
       broken = false;
       act(() => onlineManager.setOnline(true));
@@ -202,9 +197,9 @@ describe('LiDAR in the 3D view', () => {
 
   it('the magnet pulls a drag that comes near the scan onto it', async () => {
     const view = await opened();
-    act(() => view.result.current.lidar.moves.toggle());
+    act(() => view.result.current.lidar.moves.toggle(true));
     act(() => view.result.current.lidar.moves.tapRoof(0));
-    await waitFor(() => expect(view.result.current.lidar.status?.kind).toBe('off'));
+    await waitFor(() => expect(view.result.current.lidar.sheet?.status?.kind).toBe('off'));
     act(() => view.result.current.lidar.moves.drag({ east: 2.5, north: 1.6 }, false));
     expect(view.result.current.lidar.hint).toEqual({ kind: 'on_scan' });
     act(() => view.result.current.lidar.moves.drag({ east: 2.5, north: 1.6 }, true));
@@ -217,9 +212,9 @@ describe('LiDAR in the 3D view', () => {
     // Traced 50 cm and 40 cm off the scan's building: the magnet would pull it there on a drag.
     const near = { ...TRACED, corners: box(2.5, 1.6, 12.5, 9.6) };
     const view = await opened(true, scanned(), readSiteInPlace, near);
-    act(() => view.result.current.lidar.moves.toggle());
+    act(() => view.result.current.lidar.moves.toggle(true));
     act(() => view.result.current.lidar.moves.tapRoof(0));
-    await waitFor(() => expect(view.result.current.lidar.status?.kind).toBe('off'));
+    await waitFor(() => expect(view.result.current.lidar.sheet?.status?.kind).toBe('off'));
     act(() => view.result.current.lidar.moves.drag({ east: 0, north: 0 }, true));
     await settle();
     expect(view.result.current.document?.roofs[0]?.corners).toEqual(near.corners);

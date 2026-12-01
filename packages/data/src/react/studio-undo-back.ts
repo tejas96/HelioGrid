@@ -47,7 +47,6 @@ export function studioBack(facts: StudioBackFacts): boolean {
   const close: Readonly<Record<StudioOnTop, () => void>> = {
     match: facts.closeLineUp,
     lineup: facts.closeLineUp,
-    move: facts.closeLidar,
     // The picker goes back to Roofs, Roofs closes.
     picker: facts.closePanel,
     roofs: facts.closePanel,
