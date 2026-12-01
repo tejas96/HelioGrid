@@ -26,7 +26,8 @@ describe('LiDAR keeps only what it needs (T-M05-002g, board frames 5 and 16)', (
     redo: 'shown',
     // Neither the 2D switch nor the LiDAR button: its own × leaves LiDAR.
     layers: 'hidden',
-    zoom: 'hidden',
+    // Zoom in and Zoom out stay: the one way to zoom that needs no wheel and no second finger.
+    zoom: 'shown',
     compass: 'shown',
     otherHandles: 'hidden',
     lengthLabels: 'hidden',

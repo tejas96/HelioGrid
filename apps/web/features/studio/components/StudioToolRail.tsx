@@ -142,13 +142,31 @@ export const StudioToolRail = memo(function StudioToolRail({
       </IconButton>
     </Shown>
   );
+  // Zoom in over Zoom out, one pill at the right column's foot: in LiDAR too.
+  const zoomTools = (
+    <div className="hg-studio-tools" data-side="right">
+      <Shown when={parts.zoom === 'shown'}>
+        <span className="hg-studio-glass hg-studio-zoom-pill">
+          <IconButton label={words.zoomIn} variant="ghost" onClick={onZoomIn}>
+            <ShellGlyph name="plus" size="md" />
+          </IconButton>
+          <IconButton label={words.zoomOut} variant="ghost" onClick={onZoomOut}>
+            <ShellGlyph name="minus" size="md" />
+          </IconButton>
+        </span>
+      </Shown>
+    </div>
+  );
   if (lidarOn) {
     return (
-      <div ref={lidarTools} className="hg-studio-tools" data-side="left" data-lidar="true">
-        {lidarCard}
-        {undoTool}
-        {redoTool}
-      </div>
+      <>
+        <div ref={lidarTools} className="hg-studio-tools" data-side="left" data-lidar="true">
+          {lidarCard}
+          {undoTool}
+          {redoTool}
+        </div>
+        {zoomTools}
+      </>
     );
   }
   return (
@@ -217,18 +235,7 @@ export const StudioToolRail = memo(function StudioToolRail({
           </span>
         </Shown>
       </div>
-      <div className="hg-studio-tools" data-side="right">
-        <Shown when={parts.zoom === 'shown'}>
-          <span className="hg-studio-glass hg-studio-zoom-pill">
-            <IconButton label={words.zoomIn} variant="ghost" onClick={onZoomIn}>
-              <ShellGlyph name="plus" size="md" />
-            </IconButton>
-            <IconButton label={words.zoomOut} variant="ghost" onClick={onZoomOut}>
-              <ShellGlyph name="minus" size="md" />
-            </IconButton>
-          </span>
-        </Shown>
-      </div>
+      {zoomTools}
     </>
   );
 });

@@ -206,9 +206,9 @@ const IN_3D: Partial<FocusParts> = {
 
 /**
  * LiDAR on (`T-M05-002g`, board frame 5): only what LiDAR needs — Undo and Redo once something
- * changed; Sun; the compass. Neither the 2D switch nor the LiDAR button: LiDAR's own × leaves it.
- * No save mark unless saving needs the person, no Roofs, no View, no zoom (a pinch or the wheel
- * zooms); its own head and foot.
+ * changed; Sun; the compass; Zoom in and Zoom out, the one way to zoom that needs no wheel and no
+ * second finger. Neither the 2D switch nor the LiDAR button: LiDAR's own × leaves it. No save mark
+ * unless saving needs the person, no Roofs, no View; its own head and foot.
  */
 const WITH_LIDAR: Partial<FocusParts> = {
   stepSwitcher: 'hidden',
@@ -218,7 +218,6 @@ const WITH_LIDAR: Partial<FocusParts> = {
   magnet: 'hidden',
   wipe: 'hidden',
   layers: 'hidden',
-  zoom: 'hidden',
   otherHandles: 'hidden',
   lengthLabels: 'hidden',
   bottomBar: 'hidden',
