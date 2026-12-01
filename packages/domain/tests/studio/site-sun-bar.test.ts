@@ -247,12 +247,21 @@ describe('play', () => {
   const line = sunBarViewOf(pick, SANGLI, KOLKATA, NOON_IN_INDIA).line;
   if (line === null) throw new Error('no line');
 
+  // Calm play (R16): 30 minutes of sun each second, whatever the day's length.
   it.each([
     ['at the start', 0, line.fromMs],
-    ['half way through 6 s', 3_000, (line.fromMs + line.toMs) / 2],
-    ['past the end', 9_000, line.toMs],
+    ['one second: half an hour of sun', 1_000, line.fromMs + 30 * 60_000],
+    ['ten seconds: five hours', 10_000, line.fromMs + 5 * 3_600_000],
+    ['past sunset: it stops there', 60_000, line.toMs],
   ])('%s', (_, elapsed, expected) => {
     expect(sunPlayedTo(line, line.fromMs, elapsed)).toBe(expected);
+  });
+
+  it('Sangli’s winter day, sunrise to sunset, plays in 22 to 23 s (Q-S27)', () => {
+    const seconds = (line.toMs - line.fromMs) / (30 * 60_000);
+    expect(seconds).toBeGreaterThan(21);
+    expect(seconds).toBeLessThan(23);
+    expect(sunPlayedTo(line, line.fromMs, seconds * 1_000 - 1)).toBeLessThan(line.toMs);
   });
 
   it('Reduce Motion steps to the next whole hour on India’s clock, then stops at sunset', () => {

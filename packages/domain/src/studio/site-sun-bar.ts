@@ -298,14 +298,16 @@ export function sunBarViewOf(
   return sunBarAt(sunBarDayOf(pick.day, place, timeZone, nowMs), pick.atMs, place, timeZone);
 }
 
-/** How long a whole day plays, and how long each hour shows under Reduce Motion. */
-export const SUN_PLAY_MS = 6_000;
+/**
+ * Calm play (R16): 30 minutes of sun each second, so a day of the tropics plays in about 22 s;
+ * under Reduce Motion each hour shows for a second.
+ */
+const SUN_PER_PLAYED_MS = 1_800;
 export const SUN_STEP_MS = 1_000;
 
-/** The moment a play reaches after `elapsedMs` of playing from `startMs`. */
+/** The moment a play reaches after `elapsedMs` of playing from `startMs`; it stops at sunset. */
 export function sunPlayedTo(line: SunDayLine, startMs: number, elapsedMs: number): number {
-  const day = line.toMs - line.fromMs;
-  return Math.min(line.toMs, startMs + (elapsedMs / SUN_PLAY_MS) * day);
+  return Math.min(line.toMs, startMs + elapsedMs * SUN_PER_PLAYED_MS);
 }
 
 /** Under Reduce Motion, play steps to the next whole hour of the site's clock, or to sunset. */

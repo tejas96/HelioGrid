@@ -34,7 +34,7 @@ export interface SunBarMoves {
   pickSunDay(day: SunDay): void;
   /** The handle moved to `minutes` after sunrise. */
   slideSun(minutes: number): void;
-  /** Play the day to sunset in 6 s, or under Reduce Motion (`still`) hour by hour. */
+  /** Play the day to sunset, 30 minutes of sun a second, or under Reduce Motion (`still`) hour by hour. */
   playSun(still: boolean): void;
   pauseSun(): void;
   /** The sun path and shade times (board G10), over the bar. */
@@ -127,10 +127,10 @@ export function useSunBar({
           setPlaying(null);
           setPick((at) => (at === null ? at : sunPickDay(at, day, place, clock, now.current)));
         }),
+      // A drag while playing moves the sun there, and the play goes on from there (S2.4).
       slideSun: (minutes) => {
         const line = view?.line;
         if (line == null) return;
-        setPlaying(null);
         setPick((at) => (at === null ? at : sunPickSlid(at, line, minutes)));
       },
       playSun: (still) => {

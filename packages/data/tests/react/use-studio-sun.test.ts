@@ -74,6 +74,20 @@ describe('the sun in the studio', () => {
     expect(view.result.current.sunBar.playing).toBe(false);
   });
 
+  it('a drag while playing goes on playing from where the handle was let go (S2.4)', async () => {
+    const view = await openedWithARoof();
+    act(() => view.result.current.moves.see('3d'));
+    act(() => view.result.current.moves.openSun());
+    act(() => view.result.current.moves.playSun(false));
+    act(() => view.result.current.moves.slideSun(60));
+    expect(view.result.current.sunBar.playing).toBe(true);
+    const from = view.result.current.sunBar.view?.line?.minutes ?? 0;
+    expect(from).toBeGreaterThanOrEqual(60);
+    await waitFor(() =>
+      expect(view.result.current.sunBar.view?.line?.minutes ?? 0).toBeGreaterThan(from),
+    );
+  });
+
   it('keeps the play and the bar while the chart stands above it', async () => {
     const view = await openedWithARoof();
     act(() => view.result.current.moves.see('3d'));
