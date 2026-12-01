@@ -7,7 +7,7 @@ import { useFocusKept } from './use-focus-kept';
 /**
  * What the canvas hands the scene that the scene only calls or shows: the same each render, so the
  * scene's parts are not drawn again for a new handler. Each turn the scene tells is noted for
- * Move's arrows and turns the compass; the map takes the focus back from the bar.
+ * LiDAR's arrows and turns the compass; the map takes the focus back from the bar.
  */
 export function useSceneTold(
   noteTurn: (turn: number) => void,

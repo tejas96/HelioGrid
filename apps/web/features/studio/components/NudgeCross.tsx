@@ -21,7 +21,7 @@ export function groundWayOf(screenEast: number, screenNorth: number, turn: numbe
 
 /**
  * Four 10 cm arrows as one small cross — up over left, down, right — turned by the view, so each
- * moves the way it points on the screen (LiDAR's Move, the line-up sheet). Every arrow always works.
+ * moves the way it points on the screen (a roof's sheet in LiDAR, the line-up sheet). Every arrow always works.
  */
 export function NudgeCross({
   name,

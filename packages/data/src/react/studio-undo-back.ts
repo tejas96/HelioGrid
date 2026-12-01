@@ -22,7 +22,7 @@ import { type StudioOnTop, type StudioOpenFacts, studioOnTop } from './studio-on
 export interface StudioBackFacts extends StudioOpenFacts {
   /** Match a corner, then the line-up sheet. */
   closeLineUp(): void;
-  /** LiDAR's Move, then LiDAR. */
+  /** LiDAR's card, then LiDAR. */
   closeLidar(): void;
   closePanel(): void;
   closePictures(): void;

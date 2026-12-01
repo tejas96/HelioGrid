@@ -22,11 +22,8 @@ export {
   type DrawnBuilding,
   draggedOntoScan,
   roofIsFlat,
-  roofMovedSinceOpening,
-  roofsAsDrawn,
   roofsMoved,
   SCAN_PULL_M,
-  scanMatched,
 } from './studio/roof-buildings';
 export { roofBuilt, roofFormOf, roofSlopeDeg } from './studio/roof-built';
 export {

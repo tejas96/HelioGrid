@@ -218,7 +218,7 @@ function useSunPlay(
   }, [on, still, setPick]);
 }
 
-/** A part over the sun bar (a roof's sheet, Roofs, LiDAR's Move) pauses its play; it stays paused. */
+/** A part over the sun bar (a roof's sheet, Roofs, LiDAR's card) pauses its play; it stays paused. */
 export function usePauseWhenCovered(covered: boolean, pause: () => void) {
   useEffect(() => {
     if (covered) pause();

@@ -32,7 +32,6 @@ const LIDAR = {
   offHigh: /*i18n*/ { id: 'Off the scan: {height} high' },
   far: /*i18n*/ { id: 'Drag the roof onto its building' },
   unclear: /*i18n*/ { id: 'The scan is unclear here' },
-  heightFromGround: /*i18n*/ { id: 'Height from the ground' },
   nudge: /*i18n*/ { id: 'Nudge 10 cm' },
   moveRoof: /*i18n*/ { id: 'Move the roof 10 cm' },
   moveBuilding: /*i18n*/ { id: 'Move the building 10 cm' },
@@ -44,12 +43,9 @@ const LIDAR = {
   buildingDown: /*i18n*/ { id: 'Move the building down' },
   buildingLeft: /*i18n*/ { id: 'Move the building left' },
   buildingRight: /*i18n*/ { id: 'Move the building right' },
-  lower: /*i18n*/ { id: 'Lower the roof' },
-  raise: /*i18n*/ { id: 'Raise the roof' },
   sloped: /*i18n*/ { id: 'Sloped roof: its height stays as drawn' },
   scanRange: /*i18n*/ { id: 'Scan {low} to {high}' },
   noScanRoof: /*i18n*/ { id: 'No scan roof here' },
-  sunlightLine: /*i18n*/ { id: 'The sun each roof keeps in a year' },
   keyHeights: /*i18n*/ { id: 'Height above the street' },
   keySun: /*i18n*/ { id: 'Sun each roof keeps' },
   hintOpen: /*i18n*/ { id: 'Tap a roof to check its height.' },
@@ -126,12 +122,7 @@ export function studioLidarWords(t: T) {
         ? t(LIDAR.offAway, away)
         : t(LIDAR.offAwayHigh, { ...away, height: height(scanHeightM) });
     },
-    /** The warning mark's spoken name: the system could not place the roof. */
-    lidarOffScan: t(LIDAR.offScan),
     lidarRoofName: (name: RoofName) => roofNameWord(t, name),
-    lidarHeight: t(LIDAR.heightFromGround),
-    lidarLower: t(LIDAR.lower),
-    lidarRaise: t(LIDAR.raise),
     lidarSloped: t(LIDAR.sloped),
     lidarScanRange: (low: string, high: string) => t(LIDAR.scanRange, { low, high }),
     lidarNoScanRoof: t(LIDAR.noScanRoof),
@@ -155,7 +146,6 @@ export function studioLidarWords(t: T) {
             left: t(LIDAR.roofLeft),
             right: t(LIDAR.roofRight),
           },
-    lidarSunlightLine: t(LIDAR.sunlightLine),
     lidarKeyHeights: t(LIDAR.keyHeights),
     lidarKeySun: t(LIDAR.keySun),
     /** The instruction under the head; `distance` is a drag's, already formatted. */

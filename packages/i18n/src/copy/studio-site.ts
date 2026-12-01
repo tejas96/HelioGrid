@@ -52,7 +52,6 @@ const FIT_LINE = {
 
 /** Each source's credit as its owner words it. */
 /** The unclear read's line, which LiDAR says too for a picked roof read unclearly. */
-export const SITE_FIT_UNCLEAR = SITE.fitUnclear;
 
 const SITE_CREDIT_TEXT: Record<SiteDataCredit, string> = {
   google_solar: 'Includes solar data from Google',
