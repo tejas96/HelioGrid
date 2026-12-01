@@ -65,7 +65,7 @@ function useScanMesh(
 
 export function useLidarScan(input: {
   readonly designId: string;
-  /** The scan and its photo are built: LiDAR, or the 3D view in the real street (S2.8). */
+  /** The scan and its photo are built: while LiDAR is on. */
   readonly on: boolean;
   /** Where the scan sees each drawn building is read: LiDAR alone. */
   readonly fitting: boolean;

@@ -2,8 +2,8 @@ import { type GroundBox, type RoofScene, type ShadowBox, shadowBoxOf } from '@he
 
 /**
  * Where the 3D's shadows fall (`T-M05-002`, S2.5, H14): domain's box over the roofs as the scene
- * draws them — their points times the picture's scale — and over the scan's ground wherever the
- * scan shows (LiDAR, the 3D view in the real street), with the sun's bar open or not.
+ * draws them — their points times the picture's scale — and over the scan's ground while the
+ * scan shows, in LiDAR, with the sun's bar open or not.
  */
 export function sceneShadowBoxOf(
   scene: RoofScene,

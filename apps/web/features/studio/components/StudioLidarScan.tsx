@@ -215,7 +215,7 @@ export function StudioLidarScan({
 /**
  * LiDAR in the scene (`T-M05-002g`): on, the stage goes dark and the flat picture steps aside for
  * the scan (`null` until built); the roofs' sunlight while Sunlight shows; the pins on the roofs.
- * Off, in the 3D view of a site with a scan, the scan alone, in the Photo look (S2.8).
+ * Off, nothing of it shows: the scan is LiDAR's alone.
  */
 export interface LidarLayerShown {
   readonly on: boolean;
@@ -245,7 +245,7 @@ export const StudioLidarLayer = memo(function StudioLidarLayer({
   screen,
   palette,
 }: LidarLayerShown & { readonly screen: SceneScreen; readonly palette: ThemePalette }) {
-  // The scan stands round the roofs in every 3D view where there is one (S2.8); the rest is LiDAR's.
+  // The scan is drawn wherever the layer holds one; the stage, the sunlight and the pins are LiDAR's.
   const scanShown = scan === null ? null : <StudioLidarScan shown={scan} palette={palette} />;
   if (!on) return scanShown;
   return (

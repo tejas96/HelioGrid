@@ -87,8 +87,8 @@ export const roofsPictureComing = (
   (picture.kind === 'sky' && picture.laid.around.length > 0 && sky.around === null && !onSharp);
 
 /**
- * The camera's room: the scan's ground while the scan shows in place of the picture — LiDAR, and
- * the 3D view in the real street (S2.8) — else the sky picture's sharp ground.
+ * The camera's room: the scan's ground while the scan shows in place of the picture, in LiDAR;
+ * else the sky picture's sharp ground.
  */
 export function cameraRoomOf(
   scanGround: ClearGround | null,

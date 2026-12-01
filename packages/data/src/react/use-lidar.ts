@@ -27,7 +27,7 @@ import type { LidarScreen } from './lidar-view';
 import type { HeightLayer } from './site-layer';
 import { useStableMoves } from './stable-moves';
 import type { StreetSunlight } from './street-sunlight-view';
-import { scanOf, useLidarScan } from './use-lidar-scan';
+import { useLidarScan } from './use-lidar-scan';
 import { useRoofGrounds, useSystemPlaces, useTimeBarHeld } from './use-lidar-system';
 
 /**
@@ -103,8 +103,8 @@ export function useLidar(input: LidarInput): {
   /** The ground each roof stands on in LiDAR, in order (G1); `undefined` with LiDAR off. */
   readonly grounds: readonly number[] | undefined;
   /**
-   * The camera's frame: the design where it is drawn — its true places in LiDAR and the 3D view in
-   * the real street (S2.8) — as kept, never a drag in hand; `null` before a roof.
+   * The camera's frame: the design where it is drawn — its true places in LiDAR, else the
+   * picture's — as kept, never a drag in hand; `null` before a roof.
    */
   readonly fit: GroundBox | null;
   /** Esc or the phone's back while LiDAR is on: `false` with LiDAR off. */
@@ -116,13 +116,12 @@ export function useLidar(input: LidarInput): {
   const present = history?.present ?? null;
   const document = useMemo(() => (present === null ? null : onStraightDown(present)), [present]);
   const buildings = useMemo(() => (document === null ? [] : buildingsOf(document)), [document]);
-  // The 3D view stands in the real street wherever there is a scan (S2.8): it builds the scan, and
-  // once its mesh is in draws each roof at its true place, as LiDAR does — never before, so no
-  // roof floats over the flat picture; the top view keeps the picture's places.
-  const building = view.on || (!input.topView && scanOf(site.read) === 'in');
+  // The scan is LiDAR's alone (the owner's audit, C1): it is built, and each roof drawn at its
+  // true place on it, only while LiDAR is on — the plain 3D view keeps the picture and its places,
+  // so one thing shows in one place and a phone builds a scan only where a person opens it.
   const { scan, photo, fits, mesh, retry } = useLidarScan({
     designId: input.designId,
-    on: building,
+    on: view.on,
     fitting: view.on,
     read: site.read,
     document: present,
@@ -187,7 +186,7 @@ export function useLidar(input: LidarInput): {
   });
   const preview = useMemo(() => previewOf({ base, roots, drag }), [base, roots, drag]);
   const { held } = input;
-  const real = view.on || (!input.topView && mesh !== null);
+  const real = view.on;
   const fit = useMemo(
     () =>
       present === null ? null : roofsBox(real ? roofsOn(present, 'straight_down') : present.roofs),

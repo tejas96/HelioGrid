@@ -25,9 +25,8 @@ const normalBiasOf = (halfM: number, shadowMapPx: number) =>
   Math.max(SHADOW_NORMAL_BIAS, (2 * halfM) / shadowMapPx);
 
 /**
- * Where the shadows fall (S2.5, H14): over the scan's ground wherever the scan shows — LiDAR, the 3D
- * view in the real street — with the sun's bar open or not; else round the roofs as the picture
- * scales them.
+ * Where the shadows fall (S2.5, H14): over the scan's ground while the scan shows, in LiDAR, with
+ * the sun's bar open or not; else round the roofs as the picture scales them.
  */
 export function useShadowBox(
   scene: RoofScene,

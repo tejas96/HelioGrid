@@ -28,9 +28,8 @@ export function useCanvasLidar(
   const levels = studio.scene.levels;
   const cut = useMemo(() => (roofs ?? []).map((roof) => roof.corners), [roofs]);
   const shown = view.on && studio.view !== 'top';
-  // The 3D view stands in the real street (S2.8): the scan shows there too, in the Photo look,
-  // with LiDAR's own colours, pins and see-through LiDAR's alone.
-  const street = studio.view !== 'top' && mesh !== null;
+  // The scan shows in LiDAR alone: the plain 3D view keeps the picture (the owner's audit, C1).
+  const street = shown && mesh !== null;
   const { photo, lineUp } = lidar;
   const { look, sunlight: sunlightOn, seeThrough } = view;
   const key = site.key;
@@ -43,9 +42,9 @@ export function useCanvasLidar(
         : {
             mesh,
             photo: photo?.[0] ?? null,
-            look: shown ? look : 'photo',
-            sunlight: shown && sunlightOn,
-            seeThrough: shown ? seeThrough : 0,
+            look,
+            sunlight: sunlightOn,
+            seeThrough,
             lineUp,
             cut,
             key: key ?? { lowM: 0, highM: 1 },
@@ -54,7 +53,6 @@ export function useCanvasLidar(
           },
     [
       street,
-      shown,
       mesh,
       photo,
       look,
