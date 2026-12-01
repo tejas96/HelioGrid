@@ -2,6 +2,7 @@
 import type { SiteDataWire } from '@heliogrid/contracts';
 import {
   documentOn,
+  type GroundBox,
   type GroundPoint,
   type History,
   type LidarEvent,
@@ -10,6 +11,8 @@ import {
   type Read,
   type RoofFacts,
   type RoofSunlight,
+  roofsBox,
+  roofsOn,
   type SightAt,
   type SiteLineUp,
   type SiteReads,
@@ -99,6 +102,11 @@ export function useLidar(input: LidarInput): {
   readonly shown: StudioDocument | null;
   /** The ground each roof stands on in LiDAR, in order (G1); `undefined` with LiDAR off. */
   readonly grounds: readonly number[] | undefined;
+  /**
+   * The camera's frame: the design where it is drawn — its true places in LiDAR and the 3D view in
+   * the real street (S2.8) — as kept, never a drag in hand; `null` before a roof.
+   */
+  readonly fit: GroundBox | null;
   /** Esc or the phone's back while LiDAR is on: `false` with LiDAR off. */
   readonly back: () => boolean;
 } {
@@ -108,13 +116,13 @@ export function useLidar(input: LidarInput): {
   const present = history?.present ?? null;
   const document = useMemo(() => (present === null ? null : onStraightDown(present)), [present]);
   const buildings = useMemo(() => (document === null ? [] : buildingsOf(document)), [document]);
-  // The 3D view stands in the real street wherever there is a scan (S2.8): it builds the scan and
-  // draws each roof at its true place, as LiDAR does; the top view keeps the picture's places.
-  const street = !input.topView && scanOf(site.read) === 'in';
-  const real = view.on || street;
+  // The 3D view stands in the real street wherever there is a scan (S2.8): it builds the scan, and
+  // once its mesh is in draws each roof at its true place, as LiDAR does — never before, so no
+  // roof floats over the flat picture; the top view keeps the picture's places.
+  const building = view.on || (!input.topView && scanOf(site.read) === 'in');
   const { scan, photo, fits, mesh, retry } = useLidarScan({
     designId: input.designId,
-    on: real,
+    on: building,
     fitting: view.on,
     read: site.read,
     document: present,
@@ -179,6 +187,12 @@ export function useLidar(input: LidarInput): {
   });
   const preview = useMemo(() => previewOf({ base, roots, drag }), [base, roots, drag]);
   const { held } = input;
+  const real = view.on || (!input.topView && mesh !== null);
+  const fit = useMemo(
+    () =>
+      present === null ? null : roofsBox(real ? roofsOn(present, 'straight_down') : present.roofs),
+    [present, real],
+  );
   // A roof at the system's height rises with the scan while Scan height is held (R6), and stays
   // risen once let go until its height is read again from the scan where it now lies.
   const rise = (mapDrag ?? site.lineUp).lift - readAt;
@@ -240,6 +254,7 @@ export function useLidar(input: LidarInput): {
   return {
     shown: drawn,
     grounds,
+    fit,
     back: () => {
       if (!view.on || input.topView) return false;
       input.dispatch({ kind: 'back' });

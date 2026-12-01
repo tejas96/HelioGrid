@@ -219,3 +219,8 @@
 .hg-sun-hour {
   transition: opacity var(--dur-fast) var(--ease-standard);
 }
+
+/* A finger over a ghost day's path: it can be picked (rule S1). */
+.hg-studio-scene[data-pointer="pick"] {
+  cursor: pointer;
+}

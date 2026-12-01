@@ -162,6 +162,9 @@ export function viewSetterOf(
   };
 }
 
+/** One frame of play moves the sun at most this long: a frame over it is a pause, not a leap. */
+const PLAY_FRAME_MAX_MS = 100;
+
 /** Plays the day: each frame moves the sun on, or under Reduce Motion each second an hour. */
 function useSunPlay(
   view: SunBarView | null,
@@ -200,7 +203,8 @@ function useSunPlay(
     let frame = 0;
     let last: number | null = null;
     const tick = (time: number) => {
-      const gap = last === null ? 0 : time - last;
+      // A long gap — a tab away, a stalled frame — moves the sun one frame's worth, never on to sunset.
+      const gap = last === null ? 0 : Math.min(PLAY_FRAME_MAX_MS, time - last);
       last = time;
       step((at, now) => sunPlayedTo(now, at.atMs, gap));
       frame = requestAnimationFrame(tick);

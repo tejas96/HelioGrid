@@ -210,7 +210,7 @@ export function StudioScene({
     () => cameraRoomOf(scanGround, picture, pictureScale),
     [scanGround, picture, pictureScale],
   );
-  const shadowRoom = useShadowBox(roofScene, designScale, sunSky);
+  const shadowRoom = useShadowBox(roofScene, designScale, scanGround);
   // The words for a 3D that cannot start are in the page only until it starts: a screen reader
   // never reads them over a running map.
   const [started, setStarted] = useState(false);

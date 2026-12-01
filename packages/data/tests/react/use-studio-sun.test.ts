@@ -3,7 +3,7 @@
 import { IN_FORMATS } from '@heliogrid/domain';
 import { skylineAtBearing } from '@heliogrid/domain/studio-kernel';
 import { act, waitFor } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { readSiteInPlace } from '../../src/react/site-readers';
 import { useStudioScreen } from '../../src/react/use-studio-screen';
 import { box, opened, personsPlace, scanned, TRACED } from './lidar-origin';
@@ -86,6 +86,28 @@ describe('the sun in the studio', () => {
     await waitFor(() =>
       expect(view.result.current.sunBar.view?.line?.minutes ?? 0).toBeGreaterThan(from),
     );
+  });
+
+  it('a long gap between two frames — a tab away — moves the sun one short step, never to sunset (S2.4)', async () => {
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal('requestAnimationFrame', (next: FrameRequestCallback) => frames.push(next));
+    vi.stubGlobal('cancelAnimationFrame', () => undefined);
+    try {
+      const view = await openedWithARoof();
+      act(() => view.result.current.moves.see('3d'));
+      act(() => view.result.current.moves.openSun());
+      act(() => view.result.current.moves.slideSun(0));
+      act(() => view.result.current.moves.playSun(false));
+      const step = (time: number) => act(() => frames.shift()?.(time));
+      step(1_000);
+      step(11_000);
+      const minutes = view.result.current.sunBar.view?.line?.minutes ?? 0;
+      expect(view.result.current.sunBar.playing).toBe(true);
+      expect(minutes).toBeGreaterThan(0);
+      expect(minutes).toBeLessThanOrEqual(3);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('keeps the play and the bar while the chart stands above it', async () => {

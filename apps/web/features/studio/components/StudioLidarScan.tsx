@@ -124,6 +124,7 @@ export function StudioLidarScan({
       twin.dispose();
       cutTexture.dispose();
       uniforms.uRamp.value.dispose();
+      uniforms.uSunRamp.value.dispose();
     },
     [material, shadow, twin, cutTexture, uniforms],
   );

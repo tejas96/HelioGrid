@@ -7,7 +7,6 @@ import {
   lineUpJobOf,
   OPENING_VIEW,
   roofFactsOf,
-  roofsBox,
   roofsWithSheet,
   type StudioView,
   stepRail,
@@ -92,7 +91,6 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const roofClosed = (document?.roofs.length ?? 0) > 0;
   const views = useMemo(() => viewsOffered(roofClosed), [roofClosed]);
   const rail = useMemo(() => stepRail(roofClosed), [roofClosed]);
-  const fit = useMemo(() => roofsBox(document?.roofs ?? []), [document]);
 
   const facts = useMemo(() => roofFactsOf(formats), [formats]);
   const [lidarView, lidarAct] = useReducer(lidarViewAfter, LIDAR_START); // this opening's
@@ -159,7 +157,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     hitAt: (at, beside) => seen.current(at, beside, null)?.roof ?? null,
     magnet: roof.magnetNow,
   });
-  const { shown } = lidar;
+  const { shown, fit } = lidar;
   const stairs = useStudioStairs({
     latest,
     change,

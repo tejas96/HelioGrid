@@ -36,7 +36,9 @@ export function useStreetSunlight(input: {
   const { on, data, grids, drawn, pin, readers } = input;
   useEffect(() => {
     if (!on || data === null || grids === null || drawn === null || pin === null) return;
-    const roofsOnly = !sunlightOnStreet(readers.device) && drawn.roofs.length > 0;
+    const roofsOnly = !sunlightOnStreet(readers.device);
+    // A small device colours the roofs alone: with none drawn, there is nothing to work.
+    if (roofsOnly && drawn.roofs.length === 0) return;
     const scan = grids.areas.flatMap((area) => [area.grid, area.surround]);
     const found = streetBoxOf(scan, roofsOnly ? roofsBoxOf(drawn) : null);
     if (found === null) return;

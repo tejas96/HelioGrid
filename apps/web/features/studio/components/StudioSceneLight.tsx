@@ -1,10 +1,9 @@
 'use client';
 import { type SceneLightView, sceneShadowBoxOf } from '@heliogrid/data/react';
-import type { HeightGrid, RoofScene, ShadowBox } from '@heliogrid/domain';
+import type { GroundBox, RoofScene, ShadowBox } from '@heliogrid/domain';
 import type { ThemePalette } from '@heliogrid/theme';
 import { memo, useMemo } from 'react';
 import { Color, Object3D } from 'three';
-import type { SunSkyShown } from '../hooks/use-sun-sky';
 
 /**
  * How far the sun's light stands from the shadows' middle: outside the whole scan it covers
@@ -25,24 +24,17 @@ const SHADOW_NORMAL_BIAS = 0.03;
 const normalBiasOf = (halfM: number, shadowMapPx: number) =>
   Math.max(SHADOW_NORMAL_BIAS, (2 * halfM) / shadowMapPx);
 
-/** No scan to cast shadows over. */
-const NO_GRIDS: readonly HeightGrid[] = [];
-
 /**
- * Where the shadows fall (S2.5, H14): over the whole scan the sun's view casts, else round the
- * roofs as the picture scales them.
+ * Where the shadows fall (S2.5, H14): over the scan's ground wherever the scan shows — LiDAR, the 3D
+ * view in the real street — with the sun's bar open or not; else round the roofs as the picture
+ * scales them.
  */
 export function useShadowBox(
   scene: RoofScene,
   scale: number,
-  sunSky: Pick<SunSkyShown, 'shade'> | null,
+  scanGround: GroundBox | null,
 ): ShadowBox {
-  const grids = sunSky?.shade.grids ?? NO_GRIDS;
-  const lineUp = sunSky?.shade.lineUp ?? null;
-  return useMemo(
-    () => sceneShadowBoxOf(scene, scale, grids, lineUp),
-    [scene, scale, grids, lineUp],
-  );
+  return useMemo(() => sceneShadowBoxOf(scene, scale, scanGround), [scene, scale, scanGround]);
 }
 
 /**
@@ -82,7 +74,9 @@ export const StudioSunLight = memo(function StudioSunLight({
   // The light looks at the roofs' middle: its shadow box is laid round them.
   const target = useMemo(() => new Object3D(), []);
   const [east, up, south] = light.toward;
-  const half = room.halfM;
+  // The shadow camera faces the sun: at a slant bearing the ground's square needs √2 its half each
+  // way, or its corners fall outside the shadow map.
+  const half = room.halfM * Math.SQRT2;
   const colour = new Color(palette['scene-mark']).lerp(
     new Color(palette[light.shadows ? 'scene-sun-dawn' : 'scene-sun-dusk']),
     light.warmth,

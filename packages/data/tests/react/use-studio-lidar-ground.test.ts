@@ -122,8 +122,12 @@ describe('the plain 3D view in the real street', () => {
     expect(westOf()).toBeCloseTo(0, 5);
     act(() => view.result.current.moves.see('3d'));
     expect(view.result.current.lidar.view.on).toBe(false);
-    expect(westOf()).toBeCloseTo(2, 5);
+    // Until the scan's mesh is in, the 3D view stays on the picture's places: nothing floats.
+    expect(westOf()).toBeCloseTo(0, 5);
     await waitFor(() => expect(view.result.current.lidar.mesh).not.toBeNull(), { timeout: 5_000 });
+    expect(westOf()).toBeCloseTo(2, 5);
+    // The camera frames the roofs where they are drawn.
+    expect(view.result.current.fit?.west).toBeCloseTo(2, 5);
   });
 
   it('3D with no scan: as it was, at the picture’s places, no scan built', async () => {

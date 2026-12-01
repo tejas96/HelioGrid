@@ -1,8 +1,10 @@
 // @vitest-environment happy-dom
 
-import { act, waitFor } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { siteGridsOf } from '@heliogrid/domain/studio-kernel';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { readSiteInPlace } from '../../src/react/site-readers';
+import { useStreetSunlight } from '../../src/react/use-street-sunlight';
 import { box, opened, personsPlace, scanned, TRACED } from './lidar-origin';
 import { stored } from './studio-document-origin';
 import { origin, SANGLI } from './studio-origin';
@@ -80,5 +82,30 @@ describe('Sunlight on the street', () => {
     const view = await sunlightOn();
     act(() => view.result.current.lidar.moves.sunlight(false));
     expect(view.result.current.site.street).toBeNull();
+  });
+});
+
+describe('a small device with no roof drawn', () => {
+  it('asks for no street at all: there is no roof to colour', async () => {
+    const data = scanned();
+    const street = vi.fn(readSiteInPlace.street);
+    const drawn = {
+      roofs: [],
+      scene: { prisms: [], faces: [], levels: [] },
+      lineUp: { east: 0, north: 0, lift: 0 },
+    };
+    const { result } = renderHook(() =>
+      useStreetSunlight({
+        on: true,
+        data,
+        grids: siteGridsOf(data.areas, data.buildings),
+        drawn,
+        pin: SANGLI.pin,
+        readers: { street, device: { cores: 4, memoryGb: null } },
+      }),
+    );
+    await new Promise((settled) => setTimeout(settled, 50));
+    expect(street).not.toHaveBeenCalled();
+    expect(result.current).toBeNull();
   });
 });

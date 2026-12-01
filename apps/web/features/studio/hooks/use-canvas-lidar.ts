@@ -1,6 +1,6 @@
 import type { StudioScreen } from '@heliogrid/data/react';
 import type { ThemePalette } from '@heliogrid/theme';
-import { type RefObject, useCallback, useMemo, useRef } from 'react';
+import { type RefObject, useCallback, useEffect, useMemo, useRef } from 'react';
 import { rampOf, SUN_KEY } from '../components/lidar-scan-look';
 import type { ClearGround } from '../components/StudioCameraRig';
 import { pinAnchorsOf } from '../components/StudioLidarPins';
@@ -68,6 +68,7 @@ export function useCanvasLidar(
     ],
   );
   const ramp = useMemo(() => rampOf(SUN_KEY.map((name) => palette[name])), [palette]);
+  useEffect(() => () => ramp.dispose(), [ramp]);
   const sunRoofs = useMemo(
     (): SunlightRoof[] =>
       (roofs ?? []).map((roof, index) => ({
