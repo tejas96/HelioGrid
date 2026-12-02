@@ -46,7 +46,7 @@ export interface SunBarMoves {
   pickSunDate(date: string): void;
   /** The date chip opens the calendar over the strip, or puts it away. */
   showSunCalendar(open: boolean): void;
-  /** The handle moved to `minutes` after sunrise. */
+  /** The handle moved to `minutes` after sunrise; a play in hand pauses. */
   slideSun(minutes: number): void;
   /** Play the day to sunset, 30 minutes of sun a second, or under Reduce Motion (`still`) hour by hour. */
   playSun(still: boolean): void;
@@ -178,10 +178,12 @@ export function useSunBar({
           change((at, now) => sunPickDate(at, on, place, clock, now));
         }),
       showSunCalendar: setCalendar,
-      // A drag while playing moves the sun there, and the play goes on from there (S2.4).
+      // A drag pauses the play (board frame 4): a play that went on would run the handle away
+      // from under the finger and jump it back. Play goes on from where the handle is left.
       slideSun: (minutes) => {
         const line = view?.line;
         if (line == null) return;
+        setPlaying(null);
         change((at) => sunPickSlid(at, line, minutes));
       },
       playSun: (still) => {

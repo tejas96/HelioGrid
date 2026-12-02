@@ -74,17 +74,22 @@ describe('the sun in the studio', () => {
     expect(view.result.current.sunBar.playing).toBe(false);
   });
 
-  it('a drag while playing goes on playing from where the handle was let go (S2.4)', async () => {
+  it('a drag on the handle pauses the play: the handle stays under the finger (B3, board frame 4)', async () => {
     const view = await openedWithARoof();
     act(() => view.result.current.moves.see('3d'));
     act(() => view.result.current.moves.openSun());
+    act(() => view.result.current.moves.slideSun(0));
     act(() => view.result.current.moves.playSun(false));
-    act(() => view.result.current.moves.slideSun(60));
     expect(view.result.current.sunBar.playing).toBe(true);
-    const from = view.result.current.sunBar.view?.line?.minutes ?? 0;
-    expect(from).toBeGreaterThanOrEqual(60);
+    act(() => view.result.current.moves.slideSun(60));
+    expect(view.result.current.sunBar.playing).toBe(false);
+    // It stays where the finger put it: no frame of the old play moves it on.
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    expect(view.result.current.sunBar.view?.line?.minutes).toBe(60);
+    // Play goes on from there.
+    act(() => view.result.current.moves.playSun(false));
     await waitFor(() =>
-      expect(view.result.current.sunBar.view?.line?.minutes ?? 0).toBeGreaterThan(from),
+      expect(view.result.current.sunBar.view?.line?.minutes ?? 0).toBeGreaterThan(60),
     );
   });
 
