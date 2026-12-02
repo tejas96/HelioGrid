@@ -1,11 +1,22 @@
-/* The sun chart (board G10): a sheet in the bar's place, the chart across it, the days below. */
-/* The chart stands above the sun bar, which stays under it: its foot is the bar's top
-   (`--hg-foot-room`, the bar measured), so the bar's slider still moves the chart's dot. */
+/* The sun chart (board frame 7): a sheet, only when asked — the shade line of the time strip opens
+   it. The strip stays, so its handle still moves the chart's dot. */
+/* On a wide screen it stands at the side, over the zoom buttons at the foot's end, so the model
+   stays in view in the middle. */
 .hg-studio .hg-roof-sheet.hg-sun-chart {
-  inline-size: min(100%, calc(var(--sp-24) * 6.75));
-  margin-block-end: calc(var(--hg-foot-room, 0px) + var(--studio-gap));
-  max-block-size: min(calc(100% - var(--hg-foot-room, 0px) - var(--studio-gap)), 70dvh);
+  justify-self: end;
+  inline-size: min(100%, calc(var(--sp-24) * 4));
+  --hg-sun-chart-foot: calc(var(--studio-tool) * 2 + var(--studio-gap) * 3 + var(--sp-4));
+  margin-block-end: var(--hg-sun-chart-foot);
+  max-block-size: min(calc(100% - var(--hg-sun-chart-foot)), 70dvh);
   overflow-y: auto;
+}
+
+/* On an upright phone it stands above the strip, across the foot: its foot is the strip's top
+   (`--hg-foot-room`, the strip measured). */
+.hg-studio .hg-roof-sheet.hg-sun-chart[data-room="phone"] {
+  justify-self: center;
+  inline-size: 100%;
+  --hg-sun-chart-foot: calc(var(--hg-foot-room, 0px) + var(--studio-gap));
 }
 
 .hg-sun-chart-svg {

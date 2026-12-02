@@ -4,6 +4,7 @@ import type { SkylineAngles, SunChart, SunChartDay } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
 import type { Ref } from 'react';
+import { useFocusBack } from '../hooks/use-focus-back';
 import { usePauseWhenHidden } from '../hooks/use-pause-hidden';
 import { StudioTimeStrip } from './StudioTimeStrip';
 
@@ -75,7 +76,8 @@ function dayPath(curve: SunChart['days'][number]['curve'], round: Round): string
 /**
  * The sun chart (`T-M05-002`, part g, board G10): the skyline the roof sees from its middle, in
  * grey, the far hills dashed, three days' sun over it with their hours, today's sun as a ring, and
- * each day's shade in clock words below. It opens from the sun bar's chart button, in its place.
+ * each day's shade in clock words below. It is a sheet the time strip's shade line opens: at the
+ * side on a wide screen, above the strip on a phone (board frame 7).
  */
 export function StudioSunChart({
   studio,
@@ -234,18 +236,23 @@ function ChartWait({
   );
 }
 
+const shadeLine = () => document.querySelector<HTMLElement>('button.hg-time-shade-line');
+
 /** The sun at the foot: the time strip, and the chart above it while open — the strip stays. */
 export function StudioSunFoot(props: Parameters<typeof StudioSunChart>[0]) {
   usePauseWhenHidden(props.studio.sunBar.playing, props.studio.moves.pauseSun);
+  // The chart closed while it held the focus: the focus goes back to the shade line that opened it.
+  useFocusBack(props.studio.sunBar.chart, shadeLine);
   return (
     <>
-      {props.studio.sunBar.chart ? <StudioSunChart {...props} footRef={null} /> : null}
       <StudioTimeStrip
         studio={props.studio}
         words={props.words}
         alone={props.phone}
         footRef={props.footRef}
       />
+      {/* After the strip, so the keyboard goes from the shade line that opened it into the chart. */}
+      {props.studio.sunBar.chart ? <StudioSunChart {...props} footRef={null} /> : null}
     </>
   );
 }

@@ -3,7 +3,8 @@ import type { StudioScreen } from '@heliogrid/data/react';
 import type { FocusParts, MeasurementSystem, StudioView, ViewPlace } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { IconButton, ShellGlyph } from '@heliogrid/ui';
-import { memo, type ReactNode, useEffect, useRef } from 'react';
+import { memo, type ReactNode, useCallback, useEffect, useRef } from 'react';
+import { useFocusBack } from '../hooks/use-focus-back';
 import { MagnetSwitch } from './StudioBarPills';
 import { LidarButton } from './StudioLidar';
 import { StudioPencil } from './StudioPencil';
@@ -130,17 +131,24 @@ export const StudioToolRail = memo(function StudioToolRail({
       </IconButton>
     </Shown>
   );
+  // The time strip closed while it held the focus — its ×, Esc, the phone's back: the focus comes
+  // back to the Sun tool, which opened it (P14).
+  const sunAt = useRef<HTMLSpanElement>(null);
+  const toSunTool = useCallback(() => sunAt.current?.querySelector('button') ?? null, []);
+  useFocusBack(studio.sunOpen, toSunTool);
   // The sun and its shade live in 3D only (`FocusParts.sun`): the top view never shows them. The
   // tool opens and closes the time strip.
   const sunTool = (
     <Shown when={view !== 'top' && roofCount > 0 && parts.sun === 'shown'} focusTo={focusTo}>
-      <IconButton
-        label={words.sun}
-        pressed={studio.sunOpen}
-        onClick={() => (studio.sunOpen ? moves.closeSun() : moves.openSun())}
-      >
-        <ShellGlyph name="sun" size="md" />
-      </IconButton>
+      <span ref={sunAt} className="hg-studio-tool-sun">
+        <IconButton
+          label={words.sun}
+          pressed={studio.sunOpen}
+          onClick={() => (studio.sunOpen ? moves.closeSun() : moves.openSun())}
+        >
+          <ShellGlyph name="sun" size="md" />
+        </IconButton>
+      </span>
     </Shown>
   );
   // Zoom in over Zoom out, one pill at the right column's foot: in LiDAR too.
