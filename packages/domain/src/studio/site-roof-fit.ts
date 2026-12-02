@@ -87,6 +87,23 @@ export function mainGroupOf(heights: readonly number[]): { low: number; high: nu
   return { low: main[0] as number, high: main[main.length - 1] as number };
 }
 
+/**
+ * The flat levels an outline's heights stand at (I4): each group of heights — an empty run apart,
+ * as two decks are — with the range it runs between and its middle, the lowest first. One level
+ * for one roof, its heights running on. None for no heights.
+ */
+export function heightLevelsOf(
+  heights: readonly number[],
+): { readonly low: number; readonly high: number; readonly topM: number }[] {
+  if (heights.length === 0) return [];
+  const sorted = [...heights].sort((a, b) => a - b);
+  return heightGroupsOf(sorted).map((group) => ({
+    low: group[0] as number,
+    high: group[group.length - 1] as number,
+    topM: median(group),
+  }));
+}
+
 /** A flat roof's fit: the middle of its deck cells, the bumps on the plane left out. */
 function flatFit(
   cells: readonly GridCell[],

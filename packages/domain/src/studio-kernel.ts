@@ -147,6 +147,7 @@ export { roofNumberOf } from './studio/roof-values';
 export { roofNumberReset, roofNumberSet } from './studio/roof-values-set';
 export { type RoofsWorked, roofsWorked, type WorkedBefore } from './studio/roof-worked';
 export { sideSheetRowsOf } from './studio/side-sheet-build';
+export { type CleanHeights, cleanHeightsOf, groundHeightAt } from './studio/site-blocks';
 export { eavesOf } from './studio/site-eaves';
 export {
   cellMiddle,

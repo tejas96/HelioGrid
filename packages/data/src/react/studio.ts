@@ -19,6 +19,7 @@ export {
   type GroundOutline,
   shadeCasterOf,
   shadeCatcherOf,
+  shadeLayersOf,
 } from './site-shade-cells';
 export { useRoofDresses } from './use-roof-dresses';
 export type { SiteSunlightReader } from './use-site-sunlight';

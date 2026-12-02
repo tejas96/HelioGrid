@@ -20,7 +20,7 @@ import {
   type RoofGeometries,
   roofGeometries,
 } from './roof-dressed-mesh';
-import { RECEIVE_ONLY_DEPTH } from './shadow-receive-only';
+import { RECEIVE_ONLY_DEPTH, SHADE_ON_PICTURE } from './shadow-receive-only';
 
 /**
  * The roofs' meshes in what each wears (`T-M05-002`, part e, roof looks): plaster walls and the
@@ -215,6 +215,20 @@ export function StudioRoofLooks({
           />
         )}
       </mesh>
+      {/* The photo takes no light, so no shadow either: the shade that falls on a top wearing it is
+          drawn over it, as dark as on the site's picture, so a roof in shade looks in shade. */}
+      {photo === null ? null : (
+        <mesh geometry={model.photo} receiveShadow customDepthMaterial={RECEIVE_ONLY_DEPTH}>
+          <shadowMaterial
+            transparent
+            opacity={SHADE_ON_PICTURE}
+            side={FrontSide}
+            polygonOffset
+            polygonOffsetFactor={-1}
+            polygonOffsetUnits={-1}
+          />
+        </mesh>
+      )}
       {model.looks.map((look) => (
         <LookMesh
           key={`${look.family}:${look.swatch}`}

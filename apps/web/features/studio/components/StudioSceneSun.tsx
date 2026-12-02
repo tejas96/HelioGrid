@@ -41,7 +41,7 @@ export function SceneSun({
           palette={palette}
         />
       )}
-      {scanShown ? null : <StudioSiteShade {...sunSky.shade} />}
+      {scanShown ? null : <StudioSiteShade {...sunSky.shade} clear={clear} />}
     </>
   );
 }
