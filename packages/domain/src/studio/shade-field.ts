@@ -14,6 +14,13 @@ export interface ShadeField {
   readonly casts: Float32Array;
   /** Where shade is caught at each cell: the map's height, else the lowest ground beside it. */
   readonly stands: Float32Array;
+  /**
+   * Where the drawn roofs' own shade is caught at each cell: where the map's is, but inside the
+   * scan's building a drawn roof stands on, the ground that building stands on. The model stands a
+   * drawn roof alone from that ground, so its shadow starts at its foot and lies on the picture
+   * there — never cut off by the rest of its own building, which the model does not draw.
+   */
+  readonly feet: Float32Array;
   /** The lowest and the highest the map stands. */
   readonly lowM: number;
   readonly topM: number;

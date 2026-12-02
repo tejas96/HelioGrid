@@ -60,6 +60,21 @@ describe('the shade field the 3D scene casts from', () => {
     expect([at(0, 0), at(3.6, -3.6), at(12, 0)]).toEqual([0, 0, 9]);
   });
 
+  it('a roof drawn on part of the scan’s building: the model’s own shade lands on that building’s ground, the map’s on its top', () => {
+    // The scan's building is 8 m a side; the person drew its west half. Its ground is the datum.
+    const withBuilding = {
+      ...grids,
+      buildings: [{ outline: box(-4, -4, 4, 4), groundM: 0, heightM: null, floorsAbove: null }],
+    };
+    const drawn = { roofs: [{ corners: box(-4, -4, 0, 4) }], levels: levelsOf(6) };
+    const shade = sceneShadeFieldOf(withBuilding, drawn, NONE);
+    const cell = Math.floor((0 + 20) / STEP_M) * 80 + Math.floor((2.6 + 20) / STEP_M);
+    expect([shade?.field.stands[cell], shade?.field.feet[cell]]).toEqual([6, 0]);
+    // The neighbour is no drawn roof's building: both on its top.
+    const beside = Math.floor((0 + 20) / STEP_M) * 80 + Math.floor((12 + 20) / STEP_M);
+    expect([shade?.field.stands[beside], shade?.field.feet[beside]]).toEqual([9, 9]);
+  });
+
   it('the map moved by the line-up is cut where it then lies', () => {
     // The map 3 m east and lifted 1 m: its building lies from −1 to 7, where the roof is drawn.
     const drawn = { roofs: [{ corners: box(-1, -4, 7, 4) }], levels: levelsOf(7) };

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { gridToWire } from '../../src/studio/site-grid';
-import { roofDataReadsOf, roofGroundsOf, siteGridsOf } from '../../src/studio/site-roof-reads';
+import {
+  ownBuildingsOf,
+  roofDataReadsOf,
+  roofGroundsOf,
+  siteGridsOf,
+} from '../../src/studio/site-roof-reads';
 import { boxOf, gridOf, inBox } from './site-support';
 
 /**
@@ -64,5 +69,48 @@ describe('the ground each roof stands on (G1)', () => {
 
   it('a roof off the map stands on the datum', () => {
     expect(roofGroundsOf([{ id: 'far', corners: boxOf(100, 100, 108, 108) }], site)).toEqual([0]);
+  });
+});
+
+describe('the scan’s buildings the drawn roofs stand on', () => {
+  /** The house, and a neighbour 20 m east of it on lower ground. */
+  const NEIGHBOUR = boxOf(20, -5, 28, 5);
+  const two = siteGridsOf(
+    [{ grid: gridToWire(grid), surround: gridToWire(grid) }],
+    [
+      { outline: HOUSE, groundM: 2, heightM: null, floorsAbove: null },
+      { outline: NEIGHBOUR, groundM: 1, heightM: null, floorsAbove: null },
+    ],
+  );
+  const NONE = { east: 0, north: 0, lift: 0 };
+
+  it('no roof drawn: no building is a drawn roof’s own', () => {
+    expect(ownBuildingsOf(two, [], NONE)).toEqual([]);
+  });
+
+  it('a roof drawn on part of a building: that whole building, at its own ground — the neighbour is not', () => {
+    const part = { corners: boxOf(-5, -4, -1, 0) };
+    expect(ownBuildingsOf(two, [part], NONE)).toEqual([{ outline: HOUSE, footM: 2 }]);
+  });
+
+  it('two roofs on one building name it once; a roof within 3 m of a wall stands on that building too', () => {
+    const a = { corners: boxOf(-5, -4, -1, 0) };
+    const b = { corners: boxOf(1, 0, 5, 4) };
+    const beside = { corners: boxOf(28.5, -1, 32.5, 1) };
+    expect(ownBuildingsOf(two, [a, b, beside], NONE)).toEqual([
+      { outline: HOUSE, footM: 2 },
+      { outline: NEIGHBOUR, footM: 1 },
+    ]);
+  });
+
+  it('a roof on open ground, 3 m and more from every wall, has no building of its own', () => {
+    expect(ownBuildingsOf(two, [{ corners: boxOf(10, 10, 14, 14) }], NONE)).toEqual([]);
+  });
+
+  it('the map moved and lifted by the line-up: the building is found where it lies now, and stands lifted', () => {
+    const moved = { corners: boxOf(5, -4, 9, 0) };
+    expect(ownBuildingsOf(two, [moved], { east: 10, north: 0, lift: 0.4 })).toEqual([
+      { outline: boxOf(4, -5, 16, 5), footM: 2.4 },
+    ]);
   });
 });

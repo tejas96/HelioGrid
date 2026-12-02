@@ -97,17 +97,19 @@ float hgScanLight(vec3 world) {
 `;
 
 /**
- * Where the picture catches shade at a spot: the height map's own height there, between its cells
- * as what casts is read, so a slope never shades itself in stripes.
+ * Where the picture catches shade at a spot, each read between the field's cells as what casts is
+ * read, so a slope never shades itself in stripes: the map's own height there for the map's shade,
+ * and for the drawn roofs' own shade the same but the ground inside a drawn roof's own building
+ * (domain's `feet`), so the model's shadow starts at its foot.
  */
 export const CAUGHT_AT = /* glsl */ `
 uniform sampler2D hgField;
 uniform float hgOver;
 vec4 hgCaught;
-float hgStandsAt(vec3 world) {
+vec2 hgCatchAt(vec3 world) {
   vec2 uv = (vec2(world.x, -world.z) - hgFrame.xy) * hgFrame.zw;
-  if (uv.x <= 0.0 || uv.y <= 0.0 || uv.x >= 1.0 || uv.y >= 1.0) return 0.0;
-  return texture2D(hgField, uv).g + hgSun.z;
+  if (uv.x <= 0.0 || uv.y <= 0.0 || uv.x >= 1.0 || uv.y >= 1.0) return vec2(0.0);
+  return texture2D(hgField, uv).gb + hgSun.z;
 }
 #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
 uniform mat4 directionalShadowMatrix[ NUM_DIR_LIGHT_SHADOWS ];

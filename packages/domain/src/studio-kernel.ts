@@ -195,6 +195,8 @@ export {
 } from './studio/site-read';
 export { FIT_CLEAR_RMSE_M, mapHeightInside, type RoofFit, roofFitOf } from './studio/site-roof-fit';
 export {
+  type OwnBuilding,
+  ownBuildingsOf,
   roofDataReadsOf,
   roofGroundsOf,
   roofsSunlightOf,

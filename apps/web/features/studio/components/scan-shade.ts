@@ -9,7 +9,7 @@ import {
   LinearFilter,
   NearestFilter,
   RedFormat,
-  RGFormat,
+  RGBAFormat,
   ShaderChunk,
   type Texture,
   Vector2,
@@ -126,9 +126,9 @@ export function shadeOnPicture(values: ScanShadeValues, after: string) {
       'vDirectionalShadowCoord[ i ]',
       '( directionalShadowMatrix[ i ] * hgCaught )',
     );
-    const drawn = `float hgUp = hgStandsAt( hgWorld );
-  hgCaught = vec4( hgWorld.x, hgUp, hgWorld.z, 1.0 );
-  float hgLit = getShadowMask() * hgScanLight( vec3( hgWorld.x, hgUp + hgOver, hgWorld.z ) );
+    const drawn = `vec2 hgCatch = hgCatchAt( hgWorld );
+  hgCaught = vec4( hgWorld.x, hgCatch.y, hgWorld.z, 1.0 );
+  float hgLit = getShadowMask() * hgScanLight( vec3( hgWorld.x, hgCatch.x + hgOver, hgWorld.z ) );
   gl_FragColor = vec4( color, opacity * ( 1.0 - hgLit ) );
   ${after}`;
     shader.fragmentShader = swapped(
@@ -139,17 +139,23 @@ export function shadeOnPicture(values: ScanShadeValues, after: string) {
   };
 }
 
-const TWO = 2;
+/** A cell's values in the field's texture: what casts, where the map's shade is caught, where the model's is; one spare. */
+const PER_CELL = 4;
 
-/** The field as the GPU reads it: what casts and where shade is caught, each less the field's lowest. */
+/**
+ * The field as the GPU reads it, each height less the field's lowest: what casts, where the map's
+ * shade is caught, and where the drawn roofs' own shade is.
+ */
 export function fieldTexture({ field }: SceneShadeField): DataTexture {
   const cells = field.cols * field.rows;
-  const data = new Uint16Array(cells * TWO);
+  const data = new Uint16Array(cells * PER_CELL);
   for (let i = 0; i < cells; i += 1) {
-    data[i * TWO] = DataUtils.toHalfFloat((field.casts[i] as number) - field.lowM);
-    data[i * TWO + 1] = DataUtils.toHalfFloat((field.stands[i] as number) - field.lowM);
+    const at = i * PER_CELL;
+    data[at] = DataUtils.toHalfFloat((field.casts[i] as number) - field.lowM);
+    data[at + 1] = DataUtils.toHalfFloat((field.stands[i] as number) - field.lowM);
+    data[at + 2] = DataUtils.toHalfFloat((field.feet[i] as number) - field.lowM);
   }
-  const made = new DataTexture(data, field.cols, field.rows, RGFormat, HalfFloatType);
+  const made = new DataTexture(data, field.cols, field.rows, RGBAFormat, HalfFloatType);
   made.minFilter = LinearFilter;
   made.magFilter = LinearFilter;
   made.wrapS = ClampToEdgeWrapping;

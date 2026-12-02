@@ -1,8 +1,10 @@
 import type { GroundPoint } from './ground';
+import { pointInside } from './roof-shape';
 import type { ShadeField } from './shade-field';
 import type { HeightGrid, SiteLineUp } from './site-data';
-import { gridCoarsened } from './site-grid';
+import { gridCoarsened, ringBox } from './site-grid';
 import type { RoofCut } from './site-map-cut';
+import type { OwnBuilding } from './site-roof-reads';
 import { SUN_REACH_M } from './site-skyline';
 import { mapLayersOf } from './site-sun-blockers';
 
@@ -166,7 +168,10 @@ function standsOf(casts: Float32Array, cols: number, rows: number, stepM: number
  * The field over the map's grids, the sharpest first — each spot read on the first grid that holds
  * it, as the shade model reads it (`layerAt`); `null` with no grid, or none with a height.
  */
-export function shadeFieldOf(layers: readonly HeightGrid[]): ShadeField | null {
+export function shadeFieldOf(
+  layers: readonly HeightGrid[],
+  own: readonly OwnBuilding[] = [],
+): ShadeField | null {
   if (layers.length === 0) return null;
   const frame = frameOf(layers);
   const { stepM, cols, rows } = frame;
@@ -185,17 +190,40 @@ export function shadeFieldOf(layers: readonly HeightGrid[]): ShadeField | null {
   }
   if (lowM === Number.POSITIVE_INFINITY) return null;
   const stands = standsOf(casts, cols, rows, stepM, lowM);
-  return { ...frame, casts, stands, lowM, topM };
+  return { ...frame, casts, stands, feet: feetOf(stands, frame, own), lowM, topM };
 }
 
 /**
- * The site's field from what the shade model is made of: each area's grids, the line-up, and the
- * drawn roofs' cuts.
+ * Where the drawn roofs' own shade is caught: where the map's is, and inside each building a drawn
+ * roof stands on, no higher than the ground that building stands on.
+ */
+function feetOf(stands: Float32Array, frame: GridFrame, own: readonly OwnBuilding[]): Float32Array {
+  const feet = new Float32Array(stands);
+  const { west, south, stepM, cols, rows } = frame;
+  for (const { outline, footM } of own) {
+    const box = ringBox(outline);
+    const toCol = Math.min(cols - 1, Math.floor((box.east - west) / stepM));
+    const toRow = Math.min(rows - 1, Math.floor((box.north - south) / stepM));
+    for (let r = Math.max(0, Math.floor((box.south - south) / stepM)); r <= toRow; r += 1) {
+      for (let c = Math.max(0, Math.floor((box.west - west) / stepM)); c <= toCol; c += 1) {
+        const at = { east: west + (c + 0.5) * stepM, north: south + (r + 0.5) * stepM };
+        const i = r * cols + c;
+        if (footM < (feet[i] as number) && pointInside(at, outline)) feet[i] = footM;
+      }
+    }
+  }
+  return feet;
+}
+
+/**
+ * The site's field from what the shade model is made of: each area's grids, the line-up, the
+ * drawn roofs' cuts, and the scan's buildings those roofs stand on.
  */
 export function siteShadeFieldOf(input: {
   readonly areas: readonly { readonly grid: HeightGrid; readonly surround: HeightGrid }[];
   readonly lineUp: SiteLineUp;
   readonly cuts: readonly RoofCut[];
+  readonly own?: readonly OwnBuilding[];
 }): ShadeField | null {
-  return shadeFieldOf(mapLayersOf(input.areas, input.lineUp, input.cuts));
+  return shadeFieldOf(mapLayersOf(input.areas, input.lineUp, input.cuts), input.own);
 }
