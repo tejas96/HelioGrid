@@ -1,9 +1,17 @@
 import type { Coordinate } from '../format/areas';
-import { type Eye, shadeStretches } from './site-skyline';
-import { type CalendarDay, siteClockOf, siteMidnightMs, sunPathOf } from './site-sun';
-import { type SunClock, siteDayOf } from './site-sun-bar';
+import { type Eye, type Skyline, shadeStretches, skylineAtBearing } from './site-skyline';
+import {
+  type CalendarDay,
+  siteClockOf,
+  siteDayOf,
+  siteMidnightMs,
+  sunDayLightOf,
+  sunPathOf,
+  sunSpanOf,
+} from './site-sun';
+import type { SunClock } from './site-sun-bar';
 import type { SunBlockers } from './site-sun-blockers';
-import { SUN_CHART_DAYS, type SunChart, type SunChartDay } from './site-sun-shown';
+import { SUN_CHART_DAYS, type SunChart, type SunChartDay, type SunShade } from './site-sun-shown';
 import { seenFrom } from './site-sunlight';
 
 /**
@@ -35,6 +43,43 @@ function dayOf(key: SunChartDay, year: number): CalendarDay {
 }
 
 /**
+ * A roof's shade on one day of the site's calendar, from the skyline it sees (the time strip's row
+ * 3, and the chart's three days): the stretches of the day's own line — its sunrise to the sunset
+ * after it, past midnight where it sets so late — that the sun is behind the skyline, a sample
+ * each 5 minutes of the site's clock, as clock times and as shares of the line. A stretch that
+ * begins at the day's first sun, or is still in shade at its last, runs to the line's own end: the
+ * sun rose, or set, behind the skyline. None on a day with no line.
+ */
+export function sunDayShadeOf(input: {
+  readonly skyline: Skyline;
+  readonly place: Coordinate;
+  readonly timeZone: string;
+  readonly on: CalendarDay;
+}): SunShade[] {
+  const { skyline, place, timeZone, on } = input;
+  const line = sunSpanOf(sunDayLightOf(place, timeZone, on));
+  if (line === null) return [];
+  // The clock's 5-minute marks that lie on the line, counted from the day's midnight.
+  const midnight = siteMidnightMs(timeZone, on);
+  const first = midnight + Math.ceil((line.fromMs - midnight) / STEP_MS) * STEP_MS;
+  const last = midnight + Math.floor((line.toMs - midnight) / STEP_MS) * STEP_MS;
+  if (last < first) return [];
+  const up = sunPathOf(place, first, last, STEP_MS).filter((point) => point.elevationDegrees > 0);
+  const sunrise = up[0];
+  const sunset = up[up.length - 1];
+  if (sunrise === undefined || sunset === undefined) return [];
+  const setsInShade = sunset.elevationDegrees < skylineAtBearing(skyline, sunset.azimuthDegrees);
+  const share = (atMs: number) =>
+    Math.min(1, Math.max(0, (atMs - line.fromMs) / (line.toMs - line.fromMs)));
+  return shadeStretches(up, skyline).map((stretch) => ({
+    from: clockOf(timeZone, stretch.fromMs),
+    to: clockOf(timeZone, stretch.toMs),
+    fromShare: stretch.fromMs === sunrise.atMs ? 0 : share(stretch.fromMs),
+    toShare: setsInShade && stretch.toMs === sunset.atMs ? 1 : share(stretch.toMs),
+  }));
+}
+
+/**
  * The chart from an eye over a roof (`chartEyeOf`) on the site's shade model, in the year of
  * `nowMs` on the site's clock.
  */
@@ -59,11 +104,7 @@ export function sunChartOf(input: {
         elevationDegrees,
         onHour: siteClockOf(timeZone, atMs).minute === 0,
       }));
-    const shade = shadeStretches(path, skyline).map((stretch) => ({
-      from: clockOf(timeZone, stretch.fromMs),
-      to: clockOf(timeZone, stretch.toMs),
-    }));
-    return { key, on, curve, shade };
+    return { key, on, curve, shade: sunDayShadeOf({ skyline, place, timeZone, on }) };
   });
   return { skyline, far: blockers.far, days };
 }

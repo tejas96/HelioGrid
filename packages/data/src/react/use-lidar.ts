@@ -2,14 +2,18 @@
 import type { SiteDataWire } from '@heliogrid/contracts';
 import {
   documentOn,
+  type GroundBox,
   type GroundPoint,
   type History,
   type LidarEvent,
   type LidarView,
+  lidarHoldsStrip,
   onlySiteHeightsBetween,
   type Read,
   type RoofFacts,
   type RoofSunlight,
+  roofsBox,
+  roofsOn,
   type SightAt,
   type SiteLineUp,
   type SiteReads,
@@ -23,6 +27,7 @@ import { lidarScreenOf } from './lidar-screen-of';
 import type { LidarScreen } from './lidar-view';
 import type { HeightLayer } from './site-layer';
 import { useStableMoves } from './stable-moves';
+import type { StreetSunlight } from './street-sunlight-view';
 import { useLidarScan } from './use-lidar-scan';
 import { useRoofGrounds, useSystemPlaces, useTimeBarHeld } from './use-lidar-system';
 
@@ -50,6 +55,7 @@ interface LidarInput {
     readonly reads: SiteReads | null;
     readonly lineUp: SiteLineUp;
     readonly sunlight: Readonly<Record<string, RoofSunlight>> | null;
+    readonly street: StreetSunlight | null;
     readonly layers: readonly HeightLayer[];
     readonly grids: SiteGrids | null;
     readonly liftMap: (lift: number) => void;
@@ -97,6 +103,11 @@ export function useLidar(input: LidarInput): {
   readonly shown: StudioDocument | null;
   /** The ground each roof stands on in LiDAR, in order (G1); `undefined` with LiDAR off. */
   readonly grounds: readonly number[] | undefined;
+  /**
+   * The camera's frame: the design where it is drawn — its true places in LiDAR, else the
+   * picture's — as kept, never a drag in hand; `null` before a roof.
+   */
+  readonly fit: GroundBox | null;
   /** Esc or the phone's back while LiDAR is on: `false` with LiDAR off. */
   readonly back: () => boolean;
 } {
@@ -106,9 +117,13 @@ export function useLidar(input: LidarInput): {
   const present = history?.present ?? null;
   const document = useMemo(() => (present === null ? null : onStraightDown(present)), [present]);
   const buildings = useMemo(() => (document === null ? [] : buildingsOf(document)), [document]);
+  // The scan is LiDAR's alone (the owner's audit, C1): it is built, and each roof drawn at its
+  // true place on it, only while LiDAR is on — the plain 3D view keeps the picture and its places,
+  // so one thing shows in one place and a phone builds a scan only where a person opens it.
   const { scan, photo, fits, mesh, retry } = useLidarScan({
     designId: input.designId,
     on: view.on,
+    fitting: view.on,
     read: site.read,
     document: present,
     buildings,
@@ -145,7 +160,7 @@ export function useLidar(input: LidarInput): {
   }, [site.reads]);
   const readAt = site.reads === null ? liftNow : readLift;
   const placed = useSystemPlaces({ ...input, buildings, fits });
-  useTimeBarHeld(view.on, input.sun);
+  useTimeBarHeld(lidarHoldsStrip(view), input.sun);
 
   const picks = useMemo(
     () =>
@@ -172,22 +187,31 @@ export function useLidar(input: LidarInput): {
   });
   const preview = useMemo(() => previewOf({ base, roots, drag }), [base, roots, drag]);
   const { held } = input;
+  const real = view.on;
+  const fit = useMemo(
+    () =>
+      present === null ? null : roofsBox(real ? roofsOn(present, 'straight_down') : present.roofs),
+    [present, real],
+  );
   // A roof at the system's height rises with the scan while Scan height is held (R6), and stays
   // risen once let go until its height is read again from the scan where it now lies.
   const rise = (mapDrag ?? site.lineUp).lift - readAt;
   const down = useMemo(
-    () => (view.on && held !== null ? onStraightDown(held, rise) : held),
-    [view.on, held, rise],
+    () => (real && held !== null ? onStraightDown(held, rise) : held),
+    [real, held, rise],
   );
   const { lineUp: siteLineUp, sunlight } = site;
   // Each roof on its building's ground on the scan (G1).
   const drawn = preview ?? down;
-  const grounds = useRoofGrounds(view.on, site.grids, drawn, siteLineUp);
+  const grounds = useRoofGrounds(real, site.grids, drawn, siteLineUp);
+  const roofsOnly = site.street?.roofsOnly ?? false;
+  const yieldPerKwp = site.read.kind === 'ready' ? (site.read.value.yieldPerKwp ?? null) : null;
   const shown = useMemo(
     () =>
       lidarScreenOf({
         ...{ view, scan, mesh, photo, editable, document, buildings, picks, siteLineUp },
         ...{ sunlight, drag, holding, onScan, movedM, mapDrag, placed, grounds },
+        ...{ roofsOnly, yieldPerKwp },
       }),
     [
       view,
@@ -207,6 +231,8 @@ export function useLidar(input: LidarInput): {
       mapDrag,
       placed,
       grounds,
+      roofsOnly,
+      yieldPerKwp,
     ],
   );
   const screenMoves = useStableMoves<LidarScreen['moves']>({
@@ -228,6 +254,7 @@ export function useLidar(input: LidarInput): {
   return {
     shown: drawn,
     grounds,
+    fit,
     back: () => {
       if (!view.on || input.topView) return false;
       input.dispatch({ kind: 'back' });

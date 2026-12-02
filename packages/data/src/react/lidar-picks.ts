@@ -36,7 +36,7 @@ export interface LidarPicks {
   readonly one: DrawnBuilding | undefined;
   readonly oneFit: BuildingScanFit | null;
   /** The roof whose sheet is open, against the scan, but its sunlight; `null` with none. */
-  readonly sheet: Omit<LidarSheet, 'share'> | null;
+  readonly sheet: Omit<LidarSheet, 'share' | 'kwh'> | null;
   /**
    * The roofs on the ground the system could not place, by index: an unclear read, no scan roof
    * under it, or its building past the reach. Each carries the warning mark.

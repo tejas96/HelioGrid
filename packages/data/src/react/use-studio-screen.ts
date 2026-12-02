@@ -3,15 +3,14 @@ import {
   type FormatPack,
   groundRoofHeightM,
   LIDAR_START,
+  lidarHoldsStrip,
   lidarViewAfter,
   lineUpJobOf,
   OPENING_VIEW,
   roofFactsOf,
-  roofsBox,
   roofsWithSheet,
   type StudioView,
   stepRail,
-  sunChartRoofOf,
   viewsOffered,
 } from '@heliogrid/domain';
 import { useMemo, useReducer, useRef, useState } from 'react';
@@ -34,7 +33,7 @@ import {
 import { framedForFaces, studioFacesMoves } from './studio-faces-moves';
 import { heldViewOf } from './studio-held-view';
 import { unclearReadsOf, useModelDrawn } from './studio-model-drawn';
-import { studioFocusOf } from './studio-screen-focus';
+import { useStudioFocus } from './studio-screen-focus';
 import { useStudioScreenMoves } from './studio-screen-moves';
 import type { StudioScreen } from './studio-screen-view';
 import { undoRedoMoves, undoRedoOf, useUndoSlots } from './studio-undo-back';
@@ -51,6 +50,7 @@ import { useSiteHeights } from './use-site-heights';
 import { useStudioSheet } from './use-studio-sheet';
 import { useStudioStairs } from './use-studio-stairs';
 import { useSunBar, viewSetterOf } from './use-sun-bar';
+import { useSunShade } from './use-sun-shade';
 
 /**
  * The studio's canvas (`T-M05-002a`): the design, its document and the sky picture under it; each
@@ -92,7 +92,6 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const roofClosed = (document?.roofs.length ?? 0) > 0;
   const views = useMemo(() => viewsOffered(roofClosed), [roofClosed]);
   const rail = useMemo(() => stepRail(roofClosed), [roofClosed]);
-  const fit = useMemo(() => roofsBox(document?.roofs ?? []), [document]);
 
   const facts = useMemo(() => roofFactsOf(formats), [formats]);
   const [lidarView, lidarAct] = useReducer(lidarViewAfter, LIDAR_START); // this opening's
@@ -142,6 +141,13 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     magnetOn: roof.magnetNow,
   });
   const { roofSheet } = sheet.state;
+  const shade = useSunShade({
+    document,
+    roofSheet,
+    site,
+    pin,
+    date: sun.view.sunBar.view?.date ?? null,
+  });
   const numbers = roof.numbersNow(roofSheet, sheet.state.sheetPart);
   const lidar = useLidar({
     ...{ designId, history, latest, change, system, editable, facts, site },
@@ -159,7 +165,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     hitAt: (at, beside) => seen.current(at, beside, null)?.roof ?? null,
     magnet: roof.magnetNow,
   });
-  const { shown } = lidar;
+  const { shown, fit } = lidar;
   const stairs = useStudioStairs({
     latest,
     change,
@@ -224,33 +230,18 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const { cardOpen } = own.view;
   const menuOpen = picturesOpen || viewOpen;
   const lining = lineUpJobOf(lineUp.sheet);
-  const focus = useMemo(
-    () =>
-      studioFocusOf({
-        job,
-        open: { roofs: roofsOpen, sheet: sheetOpen, picture: cardOpen, menu: menuOpen, lining },
-        view,
-        canEdit: editable,
-        hasRoof: roofClosed,
-        saving,
-        slots,
-        lidar: lidarView.on,
-      }),
-    [
-      job,
-      roofsOpen,
-      sheetOpen,
-      cardOpen,
-      menuOpen,
-      lining,
-      view,
-      editable,
-      roofClosed,
-      saving,
-      slots,
-      lidarView.on,
-    ],
-  );
+  const focus = useStudioFocus({
+    job,
+    open: { roofs: roofsOpen, sheet: sheetOpen, picture: cardOpen, menu: menuOpen, lining },
+    view,
+    canEdit: editable,
+    hasRoof: roofClosed,
+    saving,
+    slots,
+    lidar: lidarView.on,
+    sunOpen: sun.view.sunBar.view !== null,
+    sunHeld: lidarHoldsStrip(lidarView),
+  });
   const { panel: footPanel } = panel.view;
   const heldView = useSameData(
     useMemo(() => heldViewOf(fit, roofStep, footPanel), [fit, roofStep, footPanel]),
@@ -267,7 +258,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     site,
     lineUp,
     lidar: lidar.screen,
-    sunChartRoof: sunChartRoofOf(roofSheet),
+    ...shade,
     editing,
     saving,
     // A save in flight is unsent too: leaving now would lose it.

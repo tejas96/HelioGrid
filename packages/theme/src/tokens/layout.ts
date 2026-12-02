@@ -64,30 +64,31 @@ export const LAYOUT = {
 
 /**
  * The 3D studio's chrome over its canvas (`T-M05-002`): its round tools, the edge and gap round
- * them, the picture's thumb, the height of a tag on the picture, and its foot's note — a 36px bar
- * whose mark, act, chips and × are 28px pieces. A phone draws them smaller so the roof keeps the screen; the tap area stays
- * `touch-min`. Every studio part reads these, never a size of its own.
+ * them, the picture's thumb, the height of a tag on the picture, and its foot's note — a bar whose
+ * mark, act, chips and × are pieces. Every part is drawn as small as it still reads, so the 3D
+ * view keeps the screen, and smaller again on a phone; the tap area stays `touch-min`. Every studio
+ * part reads these, never a size of its own.
  */
 export const STUDIO_CHROME = {
   desk: {
-    'studio-tool': 44,
-    'studio-glyph': 20,
-    'studio-edge': 16,
-    'studio-gap': 12,
-    'studio-thumb': 32,
-    'studio-tag-h': 22,
-    'studio-bar': 36,
-    'studio-piece': 28,
-  },
-  phone: {
     'studio-tool': 36,
     'studio-glyph': 18,
+    'studio-edge': 12,
+    'studio-gap': 8,
+    'studio-thumb': 28,
+    'studio-tag-h': 20,
+    'studio-bar': 32,
+    'studio-piece': 24,
+  },
+  phone: {
+    'studio-tool': 32,
+    'studio-glyph': 16,
     'studio-edge': 8,
     'studio-gap': 6,
     'studio-thumb': 24,
     'studio-tag-h': 20,
-    'studio-bar': 36,
-    'studio-piece': 28,
+    'studio-bar': 32,
+    'studio-piece': 24,
   },
 } as const satisfies Record<'desk' | 'phone', Record<string, number>>;
 

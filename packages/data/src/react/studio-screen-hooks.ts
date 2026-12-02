@@ -24,6 +24,7 @@ export type {
   SizeCardView,
 } from './roof-step-view';
 export type { RoofsPanelMoves, RoofsPanelView } from './roofs-panel-view';
+export { sceneShadowBoxOf } from './scene-shadow-box';
 export type { GroundSpan, HeightLayer } from './site-layer';
 export { useStableMoves } from './stable-moves';
 export type { SteadyStudio, SunlessStudio } from './steady-studio';
@@ -37,6 +38,15 @@ export type { FootHolder, StudioOnTop } from './studio-on-top';
 export { footHolderOf, studioOpenOf } from './studio-on-top';
 export type { StudioSaveState } from './studio-save-queue';
 export type { StudioMoves, StudioScreen } from './studio-screen-view';
+export {
+  type SceneLightView,
+  type SunSkyDay,
+  type SunSkyNow,
+  sceneLightViewOf,
+  sunSkyDayOf,
+  sunSkyNowOf,
+  type TowardSun,
+} from './sun-sky-view';
 export type { DesignRead, DesignScreen } from './use-design-screen';
 export { useDesignScreen } from './use-design-screen';
 export type {

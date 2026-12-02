@@ -256,8 +256,11 @@ export {
 export * from './site-heights';
 export { type DrawingsAfterPinMove, drawingsAfterPinMove, PIN_FIX_REACH_M } from './site-moved';
 export * from './site-say';
+export { type RoofsBox, type ShadowBox, shadowBoxOf } from './site-shadow-box';
 export * from './site-sun';
 export * from './site-sun-bar';
+export * from './site-sun-pick';
+export * from './site-sun-play';
 export * from './site-sun-shown';
 export * from './site-view';
 export { boxWithoutStrip, creditStripOf } from './sky-picture-credit';
@@ -270,13 +273,14 @@ export {
   stepRail,
 } from './steps';
 export { STUDIO_CHANGES, type StudioChange, studioChangeOf } from './studio-change';
-export { type SunPosition, sceneSunAt, sunAt } from './sun';
+export { type SunPosition, sceneSunAt, sunAt, towardSunOf } from './sun';
 export {
   chartAzimuth,
   type SunChartStart,
   sunChartPoints,
   sunChartStartOf,
 } from './sun-chart-axis';
+export * from './sun-light';
 export { topTagSpot, topTagSpotsOf } from './top-tag-spot';
 export * from './true-place';
 export {
@@ -286,12 +290,7 @@ export {
   type UndoSlots,
   undoSlotsOf,
 } from './undo-slots';
+export * from './view-moves';
 export { edgeDepthAhead, groundReachPerMetre, type ViewSpread } from './view-reach';
-export {
-  OPENING_VIEW,
-  STUDIO_VIEWS,
-  type StudioView,
-  type ViewPlace,
-  viewsOffered,
-} from './views';
+export * from './views';
 export * from './vocabulary';

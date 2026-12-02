@@ -1,0 +1,124 @@
+import type { GroundPoint } from './ground';
+
+/**
+ * The studio camera's own moves (`T-M05-002`): what a wheel asks of it, how far one wheel step
+ * takes it, where it looks after a zoom at the pointer, and the view it has when the time strip
+ * closes. Pure numbers: the screen's camera carries them out.
+ */
+
+/** What a wheel event asks of the map. */
+export type WheelReading = 'zoom' | 'pan';
+
+/**
+ * A wheel zooms the map: a mouse wheel, a smooth wheel and a two-finger swipe up or down alike,
+ * whatever step the device, the display's scale or the page's zoom makes of it — a step is never
+ * read for what kind of device sent it. Only a swipe that goes more sideways than up or down
+ * moves the map.
+ */
+export function wheelReading(step: {
+  readonly deltaX: number;
+  readonly deltaY: number;
+}): WheelReading {
+  return Math.abs(step.deltaX) > Math.abs(step.deltaY) ? 'pan' : 'zoom';
+}
+
+/** One whole wheel step moves the camera this many times nearer or farther. */
+const WHEEL_STEP = 1.15;
+/**
+ * The pixels of one whole step. A mouse wheel's click is this or more on every system (a line or
+ * two on a Mac is less, and moves its share); one event never moves more than a whole step, so a
+ * device that sends one large jump cannot throw the view.
+ */
+const WHEEL_STEP_PX = 40;
+
+/** A wheel that reports lines sends this many for one whole step. */
+const WHEEL_STEP_LINES = 3;
+
+/** What a wheel's step is counted in: pixels, as most are; else lines or pages. */
+export type WheelUnit = 'pixel' | 'line' | 'page';
+
+const WHEEL_STEP_OF: Record<WheelUnit, number> = {
+  pixel: WHEEL_STEP_PX,
+  line: WHEEL_STEP_LINES,
+  page: 1,
+};
+
+/**
+ * How many times farther the camera stands after a wheel moved `deltaY` of its unit: over 1 goes
+ * out (the wheel down), under 1 comes in. Small steps add up — a swipe zooms smoothly — and one
+ * event is at most one whole step.
+ */
+export function wheelZoomFactor(deltaY: number, unit: WheelUnit = 'pixel'): number {
+  const share = Math.max(-1, Math.min(1, deltaY / WHEEL_STEP_OF[unit]));
+  return share === 0 ? 1 : WHEEL_STEP ** share;
+}
+
+/** Where the camera looks, and how far it stands from there. */
+export interface ViewStand {
+  readonly target: GroundPoint;
+  readonly distance: number;
+}
+
+/**
+ * A pointer on ground farther from the point looked at than this many camera distances is on the
+ * horizon of a tilted view: a zoom about it would throw the view across the site.
+ */
+const ABOUT_REACH = 2;
+
+/**
+ * The view after a zoom by `factor` about a point of the ground — the point under the pointer,
+ * which stays under it: the camera stands `factor` times as far, inside its limits, and the point
+ * it looks at moves toward or away from `about` by the same share. With no ground under the
+ * pointer (`null`: the sky), or ground at the horizon, it zooms about the point looked at. At a
+ * limit already, the same view.
+ */
+export function zoomAbout<View extends ViewStand>(
+  view: View,
+  about: GroundPoint | null,
+  factor: number,
+  limits: { readonly nearest: number; readonly farthest: number },
+): View {
+  const distance = Math.min(limits.farthest, Math.max(limits.nearest, view.distance * factor));
+  const share = distance / view.distance;
+  if (share === 1) return view;
+  const reach =
+    about === null ? 0 : Math.hypot(about.east - view.target.east, about.north - view.target.north);
+  const at = about !== null && reach <= ABOUT_REACH * view.distance ? about : view.target;
+  return {
+    ...view,
+    distance,
+    target: {
+      east: at.east + (view.target.east - at.east) * share,
+      north: at.north + (view.target.north - at.north) * share,
+    },
+  };
+}
+
+/** A whole view of the camera: where it looks, from how far, at what tilt and turn (radians). */
+export interface ViewPose extends ViewStand {
+  readonly tilt: number;
+  readonly turn: number;
+}
+
+/** A view within this share of its distance, and this angle, of another is the same view settled. */
+const SAME_SHARE = 0.01;
+const SAME_ANGLE = 0.01;
+
+function sameView(a: ViewPose, b: ViewPose): boolean {
+  const room = SAME_SHARE * Math.max(a.distance, b.distance);
+  return (
+    Math.abs(a.distance - b.distance) <= room &&
+    Math.hypot(a.target.east - b.target.east, a.target.north - b.target.north) <= room &&
+    Math.abs(a.tilt - b.tilt) <= SAME_ANGLE &&
+    Math.abs(a.turn - b.turn) <= SAME_ANGLE
+  );
+}
+
+/**
+ * The view the camera has when the time strip closes. Opening the bar flew it to the sun's view
+ * (`sun`): where the person left that view alone, they get back the view they had (`before`);
+ * where they turned, moved or zoomed it, the view stays theirs, as it is (`now`).
+ */
+export function viewAfterSun(before: ViewPose | null, sun: ViewPose, now: ViewPose): ViewPose {
+  return before !== null && sameView(sun, now) ? before : now;
+}

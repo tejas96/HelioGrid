@@ -12,6 +12,8 @@ const NONE: StudioOpenFacts = {
   viewOpen: false,
   sheetOpen: false,
   sun: 'closed',
+  sunHeld: false,
+  sunCalendar: false,
   stairsPlacing: false,
   ownPicture: 'none',
   step: IDLE,
@@ -33,6 +35,11 @@ describe('footHolderOf', () => {
     ['Roofs, over the sun bar', { panel: 'roofs', sun: 'bar' }, 'roofs'],
     ['a roof’s sheet, over the sun bar', { sheetOpen: true, sun: 'bar' }, 'sheet'],
     ['the sun chart: the bar stays under it', { sun: 'chart' }, 'sun'],
+    [
+      'the calendar over the strip: the strip stays under it',
+      { sun: 'bar', sunCalendar: true },
+      'sun',
+    ],
     [
       'LiDAR with no scan yet, with the sun: the sun bar holds the foot, its notes go above it',
       { lidar: 'on', sun: 'bar' },

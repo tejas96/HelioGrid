@@ -46,11 +46,14 @@ export const StudioLidarPins = memo(function StudioLidarPins({
       {lidar.pins.flatMap((pin) => {
         const topM = levels[pin.index]?.topM;
         if (topM === undefined) return [];
-        const text = view.sunlight
-          ? pin.share === null
-            ? null
-            : words.sitePercent(format.number(Math.round(pin.share * PER_CENT)))
-          : format.roofHeight(topM - pin.groundM, studio.units);
+        // With Sunlight on, its sun a year in kWh per kWp (S2.6); where the place has no yield, its share.
+        const sun =
+          pin.kwh !== null
+            ? words.lidarSunKwh(format.number(pin.kwh))
+            : pin.share === null
+              ? null
+              : words.sitePercent(format.number(Math.round(pin.share * PER_CENT)));
+        const text = view.sunlight ? sun : format.roofHeight(topM - pin.groundM, studio.units);
         if (text === null) return [];
         return [
           <span

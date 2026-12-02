@@ -39,6 +39,15 @@ export function sceneDetailAtStart({ cores, memoryGb }: DeviceHints): SceneDetai
   return fewCores || littleMemory ? 'lighter' : 'full';
 }
 
+/**
+ * Sunlight on the whole street, or on the roofs alone (`T-M05-002`, S2.6): a small device — the
+ * one the view opens a step lower on — works the roofs alone and says so; the street's colours
+ * would keep it busy for many seconds.
+ */
+export function sunlightOnStreet(hints: DeviceHints): boolean {
+  return sceneDetailAtStart(hints) === 'full';
+}
+
 /** A frame drawn longer than this after the one before is the view coming back from rest. */
 export const MOVING_FRAME_MAX_MS = 250;
 /** Frames slower than this, in the middle, are a view that cannot keep up: under 25 a second. */

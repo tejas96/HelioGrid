@@ -10,6 +10,7 @@ import { useCameraHolds } from '../hooks/use-arrow-press-hold';
 import { useCameraFraming } from '../hooks/use-camera-framing';
 import { useGlidingMiddle, useLookHeight } from '../hooks/use-gliding-middle';
 import { useStudioWheel } from '../hooks/use-studio-wheel';
+import { useSunView } from '../hooks/use-sun-view';
 import { driveOf, type StudioDrive } from './camera-drive';
 import { type CameraEnd, cameraEnd, fadeIfMovedFrom, inFlight } from './camera-fade';
 import type { FrameTo } from './camera-framing';
@@ -19,6 +20,7 @@ import {
   fitDistance,
   fitMiddle,
   fitSpread,
+  fitSpreadLeast,
   LIDAR_TILT_MAX,
   POSE,
   poseTilt,
@@ -89,7 +91,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   arrowHeld: boolean;
   /** LiDAR is on: the view keeps to a tilt its scan reads at. */
   lidar: boolean;
-  /** The sun's bar is open: its view frames the day's path over the roofs; `null` while closed. */
+  /** The time strip is open: its view frames the day's path over the roofs; `null` while closed. */
   sun: SunFrame | null;
 }) {
   const controls = useRef<CameraControlsImpl>(null);
@@ -99,7 +101,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   const scene = useThree((three) => three.scene);
   const gl = useThree((three) => three.gl);
   const map = gl.domElement;
-  useStudioWheel(controls, map);
+  useStudioWheel(controls, map, drive, still, invalidate);
 
   // The picture holds the camera (`camera-framing.ts`); a resize resets its limits.
   const { west, east, south, north } = clear ?? { west: 0, east: 0, south: 0, north: 0 };
@@ -216,18 +218,20 @@ export const StudioCameraRig = memo(function StudioCameraRig({
     invalidate();
   }, [lidar]);
 
-  // The sun's bar opened out of the top view frames the day's path; closed, the view frames the
-  // roofs again.
+  // The time strip opened out of the top view frames the day's path; closed, the person has the
+  // view they had before it — or, where they moved the sun's view, that one (`viewAfterSun`).
   const sunShown = sun !== null && view !== 'top';
-  const sunWas = useRef(false);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the sun's view opening or closing is what moves it
-  useEffect(() => {
-    const was = sunWas.current;
-    sunWas.current = sunShown;
-    if (posed.current === null || was === sunShown) return;
-    if (sun !== null && sunShown) poseSun(sun, !still);
-    else poseFor(view, !still);
-  }, [sunShown]);
+  const openSun = () => {
+    if (sun !== null) poseSun(sun, !still);
+  };
+  useSunView(controls, posed, sunShown, openSun, (to) => {
+    const rig = controls.current;
+    if (rig === null || to === null) return poseFor(view, !still);
+    // The limit the sun's frame widened is let go: the view comes in to where the picture holds it.
+    const at = new Vector3(to.target.east, to.upM, -to.target.north);
+    const frame = { distance: roofsFrame(), going: to.distance, at, tilt: to.tilt, turn: to.turn };
+    flyTo(rig, { ...frame, move: !still, fade: true });
+  });
 
   const fadeIfMoved = (rig: CameraControlsImpl, before: CameraEnd) => {
     if (still) fadeIfMovedFrom(map, rig, before);
@@ -237,23 +241,24 @@ export const StudioCameraRig = memo(function StudioCameraRig({
    * The view framed round the roofs, or round the pin before a roof, flown to or set at once;
    * `turn`: turned and tilted to the view's own pose, else kept as the person left it.
    */
+  /** The farthest the camera must be able to stand: every roof whole in view; 0 before a roof. */
+  const roofsFrame = () => (fit === null ? 0 : fitDistance(size, free, fitSpreadLeast(fit)));
   const poseFor = (to: StudioView, move: boolean, fade = true, turn = true) => {
     const rig = controls.current;
     if (rig === null) return;
-    const screen = { width: size.width, height: size.height };
-    const bars = { top: free.top, bottom: free.bottom };
-    const spread = fit === null ? null : fitSpread(fit);
-    // The roofs framed with room round them; the camera's own limits keep the picture sharp.
+    // The roofs framed with room round them; before a roof, the picture at its own sharpness.
+    const framed = roofsFrame();
     const distance =
-      spread !== null
-        ? fitDistance(screen, bars, spread)
+      fit !== null
+        ? fitDistance(size, free, fitSpread(fit))
         : (openingDistance(openingMetresPerPixel, size, window.devicePixelRatio) ??
-          fitDistance(screen, bars));
+          fitDistance(size, free));
     const { upM, ...middle } = fitMiddle(fit);
-    // A frame of the roofs never widens the far limit: the picture always fills the view, and a
-    // limit a frame once widened (the sun's path) is let go here.
+    // The picture fills the view where it can, but the camera may always stand far enough to
+    // show every roof whole (`framed`): a site's roofs can lie wider than the picture's sharp
+    // ground. A limit the sun's path widened is let go here.
     flyTo(rig, {
-      distance: 0,
+      distance: framed,
       going: distance,
       at: new Vector3(middle.east, upM, -middle.north),
       tilt: poseTilt(to, lidar, turn, framing.tiltOf(rig)),

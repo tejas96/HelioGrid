@@ -70,11 +70,34 @@ export const DAYLIGHT = {
   'scene-sun-noon': '#FFD36B',
   'scene-sun-disc': '#FFF3C4',
   'scene-sun-dusk': '#FF6A3D',
+  // The sky behind the sun (S2.3, the sun board): its horizon and its zenith at dawn and dusk (warm,
+  // the sun low), by day, and at night; the scene mixes between them by the sun's height. Art, never
+  // words: a glass panel over any of them keeps its words (`scene-sky.test.ts`).
+  'scene-sky-dawn-horizon': '#F1CDB0',
+  'scene-sky-dawn-zenith': '#476CA6',
+  'scene-sky-day-horizon': '#CFE2F3',
+  'scene-sky-day-zenith': '#5C99D6',
+  'scene-sky-dusk-horizon': '#CDB8B4',
+  'scene-sky-dusk-zenith': '#4A689E',
+  'scene-sky-night-horizon': '#2F3A5C',
+  'scene-sky-night-zenith': '#141B33',
   // The sun chart's three days (board G10): lines, never words; each is named beside its line.
   'scene-day-june': '#F59E0B',
   'scene-day-march': '#10B5A5',
   'scene-day-december': '#6D7CFF',
 } as const;
+
+/** The sky's colours, each a horizon and a zenith for one light of the day. */
+export const SKY_TOKENS = [
+  'scene-sky-dawn-horizon',
+  'scene-sky-dawn-zenith',
+  'scene-sky-day-horizon',
+  'scene-sky-day-zenith',
+  'scene-sky-dusk-horizon',
+  'scene-sky-dusk-zenith',
+  'scene-sky-night-horizon',
+  'scene-sky-night-zenith',
+] as const satisfies readonly (keyof typeof DAYLIGHT)[];
 
 /** Every scene colour's name: daylight's, and the roof's line, which steps brighter in dark. */
 export const SCENE_TOKENS = [

@@ -120,7 +120,7 @@ function Waiting({
 
 /**
  * LiDAR's foot: the scan's waiting or unreached note, or LiDAR's one note, between the tool
- * columns. The sun bar, the card on a phone and a roof's sheet hold the foot themselves.
+ * columns. The time strip, the card on a phone and a roof's sheet hold the foot themselves.
  */
 export function StudioLidarFoot({
   studio,
@@ -129,7 +129,7 @@ export function StudioLidarFoot({
   aboveSun = false,
 }: LidarFacts & {
   readonly footRef: Ref<HTMLDivElement> | null;
-  /** The sun bar holds the foot: LiDAR's notes stand above it, never instead of it. */
+  /** The time strip holds the foot: LiDAR's notes stand above it, never instead of it. */
   readonly aboveSun?: boolean;
 }) {
   const { lidar } = studio;
@@ -223,7 +223,7 @@ export const StudioLidarParts = memo(function StudioLidarParts({
       {holder === 'lidar' ? (
         <StudioLidarFoot studio={studio} words={words} footRef={foot.lidar} />
       ) : holder === 'sun' && lidarShown(studio) ? (
-        // The sun bar holds the foot while LiDAR is on: its notes stand above the bar.
+        // The time strip holds the foot while LiDAR is on: its notes stand above the bar.
         <StudioLidarFoot studio={studio} words={words} footRef={null} aboveSun />
       ) : null}
       {lidarShown(studio) ? null : <LidarWhy studio={studio} words={words} />}

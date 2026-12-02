@@ -27,6 +27,7 @@ export interface StudioBackFacts extends StudioOpenFacts {
   closePanel(): void;
   closePictures(): void;
   closeView(): void;
+  closeSunCalendar(): void;
   closeSunChart(): void;
   closeSun(): void;
   closeSheet(): void;
@@ -57,10 +58,12 @@ export function studioBack(facts: StudioBackFacts): boolean {
     sheet: facts.closeSheet,
     // The card folds first, then LiDAR goes off: LiDAR's own back.
     card: facts.closeLidar,
+    // The calendar stands over the strip and the chart: it closes first.
+    calendar: facts.closeSunCalendar,
     // The chart stands above the bar: it closes, and the bar next.
     chart: facts.closeSunChart,
-    // In LiDAR the time bar is LiDAR's own (always open there): back turns LiDAR off.
-    sun: facts.lidar === 'on' ? facts.closeLidar : facts.closeSun,
+    // A strip LiDAR holds open is LiDAR's own: back turns LiDAR off. One the person opened closes.
+    sun: facts.sunHeld ? facts.closeLidar : facts.closeSun,
     lidar: facts.closeLidar,
     stairs: facts.stopStairs,
     job: () => facts.act({ kind: 'cancel' }),

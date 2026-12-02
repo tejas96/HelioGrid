@@ -3,7 +3,8 @@ import type { StudioScreen } from '@heliogrid/data/react';
 import type { FocusParts, MeasurementSystem, StudioView, ViewPlace } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { IconButton, ShellGlyph } from '@heliogrid/ui';
-import { memo, type ReactNode, useEffect, useRef } from 'react';
+import { memo, type ReactNode, useCallback, useEffect, useRef } from 'react';
+import { useFocusBack } from '../hooks/use-focus-back';
 import { MagnetSwitch } from './StudioBarPills';
 import { LidarButton } from './StudioLidar';
 import { StudioPencil } from './StudioPencil';
@@ -18,7 +19,7 @@ export type ToolsStudio = Pick<
 > & {
   /** A roof is picked in Roofs' bar: the magnet stands for the drags to come. */
   readonly roofPicked: boolean;
-  /** The sun's bar is open. */
+  /** The time strip is open. */
   readonly sunOpen: boolean;
 };
 
@@ -34,7 +35,7 @@ function magnetShown(part: FocusParts['magnet'], studio: ToolsStudio): boolean {
  * while drawing), which keeps the bottom place. The right column holds Zoom in over Zoom out in one
  * pill. Every other tool stands in one row along the foot from the pencil's side: Undo, Redo, the
  * trash that clears every corner of the drawing, the magnet while a corner is drawn or a roof is
- * picked — what changes the model — then the sun (3D only), View (`StudioViewPanel`), LiDAR
+ * picked — what changes the model — then the sun (3D only; in LiDAR's column on a phone), View (`StudioViewPanel`), LiDAR
  * (`T-M05-002g`) and the 2D and 3D switch once a roof stands — how it is seen. A tool comes only once
  * it can act and takes no place before; a tool coming moves only the ones after it. Undo and Redo
  * keep the place they took (`undoSlotsOf`), dim while they cannot act.
@@ -100,8 +101,8 @@ export const StudioToolRail = memo(function StudioToolRail({
   const pencil = useRef<HTMLSpanElement>(null);
   const opener = useRef<HTMLSpanElement>(null);
   const { viewOpen, moves } = studio;
-  // LiDAR has its own column under its × (the head's start): the folded card's button, then Undo
-  // and Redo, nothing else.
+  // LiDAR has its own column under its × (the head's start): the folded card's button, the Sun
+  // tool where LiDAR does not hold the time strip open (a phone), then Undo and Redo.
   const lidarOn = studio.lidar.view.on && view !== 'top';
   // A tool that goes there hands the keyboard focus to LiDAR's first tool, as the pencil takes it
   // elsewhere; and LiDAR turned on from its own button, which then goes, lands the focus there too.
@@ -130,25 +131,52 @@ export const StudioToolRail = memo(function StudioToolRail({
       </IconButton>
     </Shown>
   );
-  // The sun and its shade live in 3D only (`FocusParts.sun`): the top view never shows them.
+  // The time strip closed while it held the focus — its ×, Esc, the phone's back: the focus comes
+  // back to the Sun tool, which opened it (P14).
+  const sunAt = useRef<HTMLSpanElement>(null);
+  const toSunTool = useCallback(() => sunAt.current?.querySelector('button') ?? null, []);
+  useFocusBack(studio.sunOpen, toSunTool);
+  // The sun and its shade live in 3D only (`FocusParts.sun`): the top view never shows them. The
+  // tool opens and closes the time strip.
   const sunTool = (
     <Shown when={view !== 'top' && roofCount > 0 && parts.sun === 'shown'} focusTo={focusTo}>
-      <IconButton
-        label={words.sun}
-        pressed={studio.sunOpen}
-        onClick={() => (studio.sunOpen ? moves.closeSun() : moves.openSun())}
-      >
-        <ShellGlyph name="sun" size="md" />
-      </IconButton>
+      <span ref={sunAt} className="hg-studio-tool-sun">
+        <IconButton
+          label={words.sun}
+          pressed={studio.sunOpen}
+          onClick={() => (studio.sunOpen ? moves.closeSun() : moves.openSun())}
+        >
+          <ShellGlyph name="sun" size="md" />
+        </IconButton>
+      </span>
     </Shown>
+  );
+  // Zoom in over Zoom out, one pill at the right column's foot: in LiDAR too.
+  const zoomTools = (
+    <div className="hg-studio-tools" data-side="right">
+      <Shown when={parts.zoom === 'shown'}>
+        <span className="hg-studio-glass hg-studio-zoom-pill">
+          <IconButton label={words.zoomIn} variant="ghost" onClick={onZoomIn}>
+            <ShellGlyph name="plus" size="md" />
+          </IconButton>
+          <IconButton label={words.zoomOut} variant="ghost" onClick={onZoomOut}>
+            <ShellGlyph name="minus" size="md" />
+          </IconButton>
+        </span>
+      </Shown>
+    </div>
   );
   if (lidarOn) {
     return (
-      <div ref={lidarTools} className="hg-studio-tools" data-side="left" data-lidar="true">
-        {lidarCard}
-        {undoTool}
-        {redoTool}
-      </div>
+      <>
+        <div ref={lidarTools} className="hg-studio-tools" data-side="left" data-lidar="true">
+          {lidarCard}
+          {sunTool}
+          {undoTool}
+          {redoTool}
+        </div>
+        {zoomTools}
+      </>
     );
   }
   return (
@@ -217,18 +245,7 @@ export const StudioToolRail = memo(function StudioToolRail({
           </span>
         </Shown>
       </div>
-      <div className="hg-studio-tools" data-side="right">
-        <Shown when={parts.zoom === 'shown'}>
-          <span className="hg-studio-glass hg-studio-zoom-pill">
-            <IconButton label={words.zoomIn} variant="ghost" onClick={onZoomIn}>
-              <ShellGlyph name="plus" size="md" />
-            </IconButton>
-            <IconButton label={words.zoomOut} variant="ghost" onClick={onZoomOut}>
-              <ShellGlyph name="minus" size="md" />
-            </IconButton>
-          </span>
-        </Shown>
-      </div>
+      {zoomTools}
     </>
   );
 });

@@ -6,13 +6,11 @@ import {
   studioJobOf,
   type UndoSlots,
 } from '@heliogrid/domain';
+import { useMemo } from 'react';
 import type { StudioSaveState } from './studio-save-queue';
 
-/**
- * Which parts the studio shows (focus mode, `T-M05-002`, part b): the roof step's job, what is open
- * over it, the view and LiDAR (`T-M05-002g`), on a phone-width screen or a wider one.
- */
-export function studioFocusOf(input: {
+/** The studio's facts that focus mode reads. */
+export interface StudioFocusFacts {
   readonly job: FocusJob;
   readonly open: {
     readonly roofs: boolean;
@@ -29,7 +27,16 @@ export function studioFocusOf(input: {
   readonly saving: StudioSaveState;
   readonly slots: UndoSlots;
   readonly lidar: boolean;
-}): (phone: boolean) => FocusParts {
+  /** The time strip is open, and whether LiDAR holds it so (`lidarHoldsStrip`). */
+  readonly sunOpen: boolean;
+  readonly sunHeld: boolean;
+}
+
+/**
+ * Which parts the studio shows (focus mode, `T-M05-002`, part b): the roof step's job, what is open
+ * over it, the view and LiDAR (`T-M05-002g`), on a phone-width screen or a wider one.
+ */
+export function studioFocusOf(input: StudioFocusFacts): (phone: boolean) => FocusParts {
   const { saving } = input;
   return (phone) =>
     focusOf({
@@ -45,6 +52,45 @@ export function studioFocusOf(input: {
       hasRoof: input.hasRoof,
       slots: input.slots,
       lidar: input.lidar,
+      sunOpen: input.sunOpen,
+      sunHeld: input.sunHeld,
       saveAsks: saving.kind !== 'saved' && saving.kind !== 'saving',
     });
+}
+
+/** The studio's focus, the same function while none of its facts changed. */
+export function useStudioFocus(facts: StudioFocusFacts): (phone: boolean) => FocusParts {
+  const { job, open, view, canEdit, hasRoof, saving, slots, lidar, sunOpen, sunHeld } = facts;
+  const { roofs, sheet, picture, menu, lining } = open;
+  return useMemo(
+    () =>
+      studioFocusOf({
+        job,
+        open: { roofs, sheet, picture, menu, lining },
+        view,
+        canEdit,
+        hasRoof,
+        saving,
+        slots,
+        lidar,
+        sunOpen,
+        sunHeld,
+      }),
+    [
+      job,
+      roofs,
+      sheet,
+      picture,
+      menu,
+      lining,
+      view,
+      canEdit,
+      hasRoof,
+      saving,
+      slots,
+      lidar,
+      sunOpen,
+      sunHeld,
+    ],
+  );
 }

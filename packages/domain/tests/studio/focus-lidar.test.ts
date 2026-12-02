@@ -10,6 +10,8 @@ const FACTS: FocusFacts = {
   hasRoof: true,
   slots: { undo: true, redo: true },
   lidar: false,
+  sunOpen: false,
+  sunHeld: false,
   saveAsks: false,
 };
 const partsOf = (facts: Partial<FocusFacts>) => focusOf({ ...FACTS, ...facts });
@@ -26,7 +28,8 @@ describe('LiDAR keeps only what it needs (T-M05-002g, board frames 5 and 16)', (
     redo: 'shown',
     // Neither the 2D switch nor the LiDAR button: its own × leaves LiDAR.
     layers: 'hidden',
-    zoom: 'hidden',
+    // Zoom in and Zoom out stay: the one way to zoom that needs no wheel and no second finger.
+    zoom: 'shown',
     compass: 'shown',
     otherHandles: 'hidden',
     lengthLabels: 'hidden',
@@ -35,10 +38,12 @@ describe('LiDAR keeps only what it needs (T-M05-002g, board frames 5 and 16)', (
     sun: 'shown',
     closeThreeD: 'hidden',
   } as const;
+  // On a wide screen LiDAR holds the time strip open: its Sun tool has nothing to do.
+  const held = { ...lidar, sun: 'hidden' } as const;
 
   it.each([
     ['looking, on a phone', { job: 'looking', phone: true }, lidar],
-    ['a job left open under it', { job: 'sheet', phone: false }, lidar],
+    ['a job left open under it', { job: 'sheet', phone: false, sunHeld: true }, held],
     [
       'saving needs the person: its mark comes back',
       { saveAsks: true },
@@ -81,5 +86,73 @@ describe('the 3D view’s head (T-M05-002g)', () => {
         'shown',
       ]);
     }
+  });
+});
+
+/**
+ * The one time strip (board frames 2, 13 and 15; the owner's rule for a phone's foot): what a
+ * person opens at the foot stands there alone; the other foot controls step aside and come back.
+ */
+describe('the time strip and the tools (B8, N5)', () => {
+  const lidarOn = { view: '3d', lidar: true } as const;
+
+  it.each([
+    [
+      'a phone, the strip closed: Sun in its column, Zoom at the foot (N5)',
+      { phone: true },
+      ['shown', 'shown'],
+    ],
+    [
+      'a phone, the strip open: it has the foot alone; Sun stays in the column at the top',
+      { phone: true, sunOpen: true },
+      ['shown', 'hidden'],
+    ],
+    [
+      'a wide screen: LiDAR holds the strip open, so no Sun tool; Zoom stays beside it',
+      { phone: false, sunOpen: true, sunHeld: true },
+      ['hidden', 'shown'],
+    ],
+    [
+      'a phone held sideways: nothing holds it, so the Sun tool opens it; Zoom stays',
+      { phone: false, sunOpen: true },
+      ['shown', 'shown'],
+    ],
+  ] as const)('LiDAR on %s', (_, facts, [sun, zoom]) => {
+    const parts = partsOf({ ...lidarOn, ...facts });
+    expect([parts.sun, parts.zoom]).toEqual([sun, zoom]);
+  });
+
+  it('the 3D view on a phone, the strip open: every foot tool steps aside; × of the 3D view stays', () => {
+    const parts = partsOf({ view: '3d', phone: true, sunOpen: true });
+    expect(parts).toMatchObject({
+      roofs: 'hidden',
+      pencil: 'hidden',
+      undo: 'hidden',
+      redo: 'hidden',
+      layers: 'hidden',
+      lidar: 'hidden',
+      zoom: 'hidden',
+      // The strip's own × closes it.
+      sun: 'hidden',
+      closeThreeD: 'shown',
+      compass: 'shown',
+      stepSwitcher: 'mark',
+    });
+  });
+
+  it('the 3D view on a phone, the strip closed: the tools are back', () => {
+    const parts = partsOf({ view: '3d', phone: true });
+    expect(parts).toMatchObject({ roofs: 'shown', lidar: 'shown', zoom: 'shown', sun: 'shown' });
+  });
+
+  it('the 3D view on a wide screen: the tools stay beside the open strip, and Sun closes it', () => {
+    const open = partsOf({ view: '3d', phone: false, sunOpen: true });
+    expect(open).toEqual(partsOf({ view: '3d', phone: false }));
+    expect(open.sun).toBe('shown');
+  });
+
+  it('a roof’s sheet over the open strip on a phone: the sheet’s parts, as with the strip closed', () => {
+    const facts = { view: '3d', phone: true, job: 'sheet' } as const;
+    expect(partsOf({ ...facts, sunOpen: true })).toEqual(partsOf(facts));
   });
 });

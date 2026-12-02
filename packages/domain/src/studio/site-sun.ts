@@ -1,9 +1,9 @@
 import type { Coordinate } from '../format/areas';
-import { localOffsetMinutes } from '../format/zone';
+import { localDate, localOffsetMinutes } from '../format/zone';
 import { type SunPosition, sunAt } from './sun';
 
 /**
- * The sun bar's days and hours (`T-M05-002`, part g): Winter, Summer, Equinox and Today for the
+ * The time strip's days and hours (`T-M05-002`, part g): Winter, Summer, Equinox and Today for the
  * site's half of the globe, the day from sunrise to sunset on the site's own clock — its IANA time
  * zone read through the format slice's clock (`format/zone.ts`), so summer time is right — and the sun's path across it.
  */
@@ -57,8 +57,15 @@ export function sunDayChips(latitude: number, today: CalendarDay): SunDayChip[] 
 const MS_PER_MINUTE = 60_000;
 const MS_PER_HOUR = 3_600_000;
 const MS_PER_DAY = 86_400_000;
-/** The sun's top edge meets the horizon with refraction: the sun's middle 0.833° below it. */
-const SUNRISE_ELEVATION_DEG = -0.833;
+/**
+ * The one horizon: the sun's top edge meets it with refraction, the sun's middle 0.833° below. The
+ * day line's ends, the sun's disc, its bearing, its path and the scene's light all count the sun up
+ * from here, so the end of the line is a sun on the horizon, never a set one.
+ */
+export const SUN_HORIZON_DEG = -0.833;
+
+/** The sun is up at this height: over the one horizon. */
+export const sunIsUp = (elevationDegrees: number) => elevationDegrees > SUN_HORIZON_DEG;
 /** The day is searched in steps this long, then each crossing bisected to the second. */
 const SEARCH_STEP_MS = 10 * MS_PER_MINUTE;
 const BISECTIONS = 10;
@@ -73,6 +80,46 @@ export function siteMidnightMs(timeZone: string, on: CalendarDay): number {
   const utc = Date.UTC(on.year, on.month - 1, on.day);
   const guess = utc - zoneOffsetMinutes(timeZone, utc) * MS_PER_MINUTE;
   return utc - zoneOffsetMinutes(timeZone, guess) * MS_PER_MINUTE;
+}
+
+const HOURS_PER_ZONE = 15;
+/** The widest zones the world uses, east and west of Greenwich. */
+const ZONE_EAST_MAX = 14;
+const ZONE_WEST_MAX = 12;
+
+/**
+ * The site's time zone: the one the data names, else the hour zone its longitude lies in (at sea,
+ * where no country's clock runs). `Etc/GMT` counts the other way: GMT-5 is five hours east.
+ */
+export function siteTimeZoneOf(timeZone: string | null, longitude: number): string {
+  if (timeZone !== null) return timeZone;
+  const hours = Math.max(
+    -ZONE_WEST_MAX,
+    Math.min(ZONE_EAST_MAX, Math.round(longitude / HOURS_PER_ZONE)),
+  );
+  if (hours === 0) return 'Etc/UTC';
+  return hours > 0 ? `Etc/GMT-${hours}` : `Etc/GMT+${-hours}`;
+}
+
+const two = (value: number) => String(value).padStart(2, '0');
+const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** A calendar day as a date field writes it: `2027-02-14`. */
+export const calendarDayIso = (on: CalendarDay): string =>
+  `${String(on.year).padStart(4, '0')}-${two(on.month)}-${two(on.day)}`;
+
+/** The day a date field's text names; `null` for text that is no day of the calendar. */
+export function calendarDayOfIso(text: string): CalendarDay | null {
+  const [, year, month, day] = ISO_DAY.exec(text)?.map(Number) ?? [];
+  if (year === undefined || month === undefined || day === undefined) return null;
+  // A day the calendar does not have (30 Feb, month 13) rolls over to another: it is no day.
+  const real = localDate(Date.UTC(year, month - 1, day), 'Etc/UTC') === text;
+  return real ? { year, month, day } : null;
+}
+
+/** The day the site's clock reads at an instant. */
+export function siteDayOf(timeZone: string, atMs: number): CalendarDay {
+  return calendarDayOfIso(localDate(atMs, timeZone)) ?? { year: 0, month: 1, day: 1 };
 }
 
 /** The hour and minute the site's clock reads at an instant. */
@@ -94,9 +141,12 @@ export type SunDayLight =
   | { readonly kind: 'polar_night' }
   | { readonly kind: 'midnight_sun'; readonly fromMs: number; readonly toMs: number };
 
-const up = (place: Coordinate, atMs: number) =>
-  sunAt(place, atMs).elevationDegrees > SUNRISE_ELEVATION_DEG;
+const up = (place: Coordinate, atMs: number) => sunIsUp(sunAt(place, atMs).elevationDegrees);
 
+/**
+ * The crossing between two instants, on its up side: the first whole millisecond the sun is up at
+ * a sunrise, the last at a sunset — so the sun is up at both ends of the day line.
+ */
 function crossing(place: Coordinate, fromMs: number, toMs: number): number {
   let low = fromMs;
   let high = toMs;
@@ -106,7 +156,7 @@ function crossing(place: Coordinate, fromMs: number, toMs: number): number {
     if (up(place, middle) === rising) high = middle;
     else low = middle;
   }
-  return Math.round((low + high) / 2);
+  return rising ? Math.ceil(high) : Math.floor(low);
 }
 
 /** The first time from `fromMs`, within `spanMs`, the sun rises (or sets); `null` for none. */
@@ -148,6 +198,19 @@ export function sunDayLightOf(place: Coordinate, timeZone: string, on: CalendarD
     ? { kind: 'midnight_sun', fromMs: start, toMs: end }
     : { kind: 'polar_night' };
 }
+
+/** The span the line runs: sunrise to sunset, the whole day under the midnight sun, or none. */
+export function sunSpanOf(light: SunDayLight): { fromMs: number; toMs: number } | null {
+  if (light.kind === 'day') return { fromMs: light.sunriseMs, toMs: light.sunsetMs };
+  return light.kind === 'midnight_sun' ? { fromMs: light.fromMs, toMs: light.toMs } : null;
+}
+
+export const sameCalendarDay = (a: CalendarDay, b: CalendarDay) =>
+  a.year === b.year && a.month === b.month && a.day === b.day;
+
+/** The date a day chip stands for; `null` for a chip the site's half of the globe does not have. */
+export const sunChipDay = (chips: readonly SunDayChip[], day: SunDay): CalendarDay | null =>
+  chips.find((chip) => chip.key === day)?.on ?? null;
 
 export interface SunPathPoint extends SunPosition {
   readonly atMs: number;

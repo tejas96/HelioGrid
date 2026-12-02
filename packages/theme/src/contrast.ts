@@ -154,6 +154,12 @@ export const DECLARED_PAIRS: readonly DeclaredPair[] = [
     floor: 7,
   },
   { fg: 'scene-sun-ink', bg: 'scene-sun-gold', role: "the picked day chip's words", floor: 7 },
+  {
+    fg: 'scene-sun-ink',
+    bg: 'scene-sun-noon',
+    role: "an hour mark's words on its pill",
+    floor: 4.5,
+  },
   ...(['success', 'scene-line'] as const).map((fg) => ({
     fg,
     bg: 'scene-shade' as const,

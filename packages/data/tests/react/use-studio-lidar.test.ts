@@ -52,10 +52,10 @@ describe('LiDAR in the 3D view', () => {
     act(() => view.result.current.lidar.moves.tapRoof(1));
     expect(view.result.current.lidar.picked).toEqual([1]);
     expect(view.result.current.sunChartRoof).toBe(1);
-    // LiDAR off closes the roof's sheet with it.
+    // LiDAR off closes the roof's sheet with it; the shade stays that roof's (P1).
     act(() => view.result.current.lidar.moves.toggle(false));
     expect(view.result.current.roofSheet).toBeNull();
-    expect(view.result.current.sunChartRoof).toBe(0);
+    expect(view.result.current.sunChartRoof).toBe(1);
   });
 
   it('Esc closes the roof’s sheet first, then folds the card, then turns LiDAR off; the top view turns it off too', async () => {
@@ -82,7 +82,7 @@ describe('LiDAR in the 3D view', () => {
     expect(view.result.current.lidar.view.on).toBe(false);
   });
 
-  it('the time bar is always open in LiDAR, and closes with it (R3)', async () => {
+  it('on a wide screen the time strip is always open in LiDAR, and closes with it (R3)', async () => {
     origin.site = { ...origin.site, pin: SANGLI.pin };
     personsPlace();
     const view = await opened();
@@ -91,6 +91,22 @@ describe('LiDAR in the 3D view', () => {
     await waitFor(() => expect(view.result.current.sunBar.view).not.toBeNull());
     act(() => view.result.current.lidar.moves.toggle(false));
     await waitFor(() => expect(view.result.current.sunBar.view).toBeNull());
+  });
+
+  it('on a phone LiDAR opens with the time strip closed: the Sun tool opens it, and × closes it (board frame 15)', async () => {
+    origin.site = { ...origin.site, pin: SANGLI.pin };
+    personsPlace();
+    const view = await opened();
+    act(() => view.result.current.lidar.moves.toggle(true));
+    await settle();
+    expect(view.result.current.lidar.view.on).toBe(true);
+    expect(view.result.current.sunBar.view).toBeNull();
+    act(() => view.result.current.moves.openSun());
+    expect(view.result.current.sunBar.view).not.toBeNull();
+    // The way back closes the strip the person opened; LiDAR stays on.
+    act(() => void view.result.current.moves.back());
+    expect(view.result.current.sunBar.view).toBeNull();
+    expect(view.result.current.lidar.view.on).toBe(true);
   });
 
   it('a drag in LiDAR shows the building at its straight-down place, where LiDAR draws it (review #2)', async () => {
@@ -180,6 +196,9 @@ describe('LiDAR in the 3D view', () => {
 
   it('the “Moved” note shows on a design with another picture opened, whose places are kept', async () => {
     stored.document = { ...stored.document, linesOf: 'straight_down', shiftBy: { sky: {} } };
+    // The place is the person's: else the system's own place on the scan is saved by itself, and
+    // lands before or with the move as the machine's speed has it — one save or two.
+    personsPlace();
     const view = await opened();
     act(() => view.result.current.lidar.moves.toggle(false));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
@@ -187,6 +206,9 @@ describe('LiDAR in the 3D view', () => {
     act(() => view.result.current.lidar.moves.drag({ east: 1.4, north: 0 }, true));
     expect(view.result.current.lidar.foot).toEqual({ kind: 'moved', metres: 1.4 });
     await waitFor(() => expect(stored.saves).toHaveLength(1));
+    // No second save follows: the move is the only change.
+    await settle();
+    expect(stored.saves).toHaveLength(1);
   });
 
   it('a reader’s tap shows that one roof’s facts; a drag saves nothing', async () => {

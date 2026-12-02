@@ -19,7 +19,7 @@ import type {
   StudioView,
   SunChart,
   SunlightKey,
-  SunPosition,
+  SunShadeShown,
   ViewPlace,
 } from '@heliogrid/domain';
 import type { LidarScreen } from './lidar-view';
@@ -29,9 +29,11 @@ import type { RoofSheetRowMoves, RoofSheetRowsState } from './roof-sheet-rows-vi
 import type { RoofMoves, RoofPlaceMoves, RoofStepView } from './roof-step-view';
 import type { RoofsPanelMoves, RoofsPanelView } from './roofs-panel-view';
 import type { HeightLayer } from './site-layer';
+import type { StreetSunlight } from './street-sunlight-view';
 import type { SkyFacts, StudioEditing, StudioPicture } from './studio-document-state';
 import type { HeldView } from './studio-held-view';
 import type { StudioSaveState } from './studio-save-queue';
+import type { SceneLightView } from './sun-sky-view';
 import type { DesignRead } from './use-design-screen';
 import type { OwnPictureMoves, OwnPictureView } from './use-own-picture-screen';
 import type { RoofSheetMoves, RoofSheetState } from './use-roof-sheet';
@@ -112,6 +114,8 @@ export interface StudioScreen
     /** The studio's own line-up of the map; `null` where it found none. */
     readonly automatic: SiteLineUp | null;
     readonly sunlight: Readonly<Record<string, RoofSunlight>> | null;
+    /** Sunlight on the whole street, as it fills in (S2.6); `null` while Sunlight is off. */
+    readonly street: StreetSunlight | null;
     /** The Sunlight key's ends: the site's lowest and highest share; `null` until Sunlight is in. */
     readonly sunlightKey: SunlightKey | null;
     /** Sunlight's sky light is PVGIS's for the place: its credit stands with the key. */
@@ -141,8 +145,13 @@ export interface StudioScreen
   readonly lineUp: LineUpScreen;
   /** LiDAR in the 3D view (`T-M05-002g`). */
   readonly lidar: LidarScreen;
-  /** The roof the sun chart is seen from: LiDAR's picked roof, else the open sheet's, else the first. */
+  /**
+   * The roof the shade line and the sun chart are read for: the roof whose sheet was opened last
+   * while it still stands, else the first.
+   */
   readonly sunChartRoof: number;
+  /** The time strip's shade line: that roof's shade on the day picked, or why it is not known. */
+  readonly sunShade: SunShadeShown;
   readonly editing: StudioEditing;
   readonly saving: StudioSaveState;
   /** A change waits, not sent: no connection, or the api did not save it. Leaving loses it. */
@@ -159,9 +168,12 @@ export interface StudioScreen
   readonly picturesOpen: boolean;
   /** The View panel is open. */
   readonly viewOpen: boolean;
-  /** The sun the scene is lit by: the real sun for the site now, or its noon after dark. */
-  readonly sun: SunPosition | null;
-  /** The sun bar: the day and the moment picked, the day's path; closed with no view. */
+  /**
+   * The scene's light: the true sun at the bar's moment, up or down, else the real sun for the site
+   * now, or its noon after dark; `null` before the site is placed.
+   */
+  readonly light: SceneLightView | null;
+  /** The time strip: the day and the moment picked, the day's path; closed with no view. */
   readonly sunBar: SunBarState;
   /** The ground the design's roofs cover, which the camera frames; `null` before a roof. */
   readonly fit: GroundBox | null;

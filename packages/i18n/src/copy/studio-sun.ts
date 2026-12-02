@@ -6,8 +6,8 @@ import { shownAsSent } from './assembled';
 type T = Translator['t'];
 
 /**
- * The sun bar's words (`T-M05-002`, part g, board G8–G13): the day chips, the day line, play, the
- * bearing, and the sun chart's (G10). Clock times and dates come formatted by the market.
+ * The time strip's words (`T-M05-002`, part g): the day chips, the date chip, the day line, play,
+ * the shade line, where the sun stands, and the sun chart's. Clock times and dates come formatted by the market.
  */
 const SUN = {
   sun: /*i18n*/ { id: 'Sun' },
@@ -21,15 +21,18 @@ const SUN = {
   equinox: /*i18n*/ { id: 'Equinox' },
   today: /*i18n*/ { id: 'Today' },
   date: /*i18n*/ { id: '{day} {month}' },
+  // The date chip's spoken name: it shows the date of the day picked, and opens the calendar.
+  pickDate: /*i18n*/ { id: 'Pick a date: {date}' },
   timeOfDay: /*i18n*/ { id: 'Time of day' },
   play: /*i18n*/ { id: 'Play the day' },
   pause: /*i18n*/ { id: 'Pause' },
   close: /*i18n*/ { id: 'Close the sun' },
-  chart: /*i18n*/ { id: 'Sun path and shade times' },
   down: /*i18n*/ { id: 'The sun stays down that day.' },
   sunrise: /*i18n*/ { id: 'Sunrise {time}' },
   sunset: /*i18n*/ { id: 'Sunset {time}' },
-  bearing: /*i18n*/ { id: '{degrees}° {point} · {up}° up' },
+  // Where the sun stands, as two short lines under the compass: its direction, then its height.
+  standsAt: /*i18n*/ { id: '{degrees}° {point}' },
+  standsUp: /*i18n*/ { id: '{up}° up' },
   below: /*i18n*/ { id: 'Below the horizon' },
   n: /*i18n*/ { id: 'N' },
   ne: /*i18n*/ { id: 'NE' },
@@ -45,6 +48,8 @@ const SUN = {
   shade: /*i18n*/ { id: 'Shade {times}' },
   shadeAnd: /*i18n*/ { id: '{first} and {second}' },
   noShade: /*i18n*/ { id: 'No shade' },
+  // The time strip's shade line: whose shade it is, then when (`Roof 2 · Shade 07:00–07:50`).
+  shadeOf: /*i18n*/ { id: '{roof} · {shade}' },
   chartClose: /*i18n*/ { id: 'Close the sun path' },
 } as const;
 
@@ -64,6 +69,12 @@ const PVGIS_CREDIT =
   'Far hills: data and calculations based on PVGIS – © European Union, Joint Research Centre';
 
 export function studioSunWords(t: T) {
+  /** One day's shade, `times` each `7:00–7:50`; none says so. */
+  const shade = (times: readonly string[]): TranslatedText => {
+    if (times.length === 0) return t(SUN.noShade);
+    const joined = times.reduce((first, second) => t(SUN.shadeAnd, { first, second }));
+    return t(SUN.shade, { times: joined });
+  };
   return {
     sun: t(SUN.sun),
     sunDays: t(SUN.days),
@@ -71,7 +82,6 @@ export function studioSunWords(t: T) {
     sunPlay: t(SUN.play),
     sunPause: t(SUN.pause),
     sunClose: t(SUN.close),
-    sunChart: t(SUN.chart),
     sunDown: t(SUN.down),
     sunBelow: t(SUN.below),
     /** A day chip: a season's name, or near the equator its date (`date`, from `sunDate`). */
@@ -83,11 +93,14 @@ export function studioSunWords(t: T) {
     },
     /** A day of the month and its short name: `21 Dec`. */
     sunDate: (day: number, month: string): TranslatedText => t(SUN.date, { day, month }),
+    /** The date chip's spoken name, with the date it shows. */
+    sunPickDate: (date: TranslatedText): TranslatedText => t(SUN.pickDate, { date }),
     sunrise: (time: string): TranslatedText => t(SUN.sunrise, { time }),
     sunset: (time: string): TranslatedText => t(SUN.sunset, { time }),
-    /** `127° SE · 25° up`. */
-    sunBearing: (degrees: number, point: CompassPoint, up: number): TranslatedText =>
-      t(SUN.bearing, { degrees, point: t(POINT[point]), up }),
+    /** The sun's direction, `127° SE`, and under it its height, `25° up`. */
+    sunStandsAt: (degrees: number, point: CompassPoint): TranslatedText =>
+      t(SUN.standsAt, { degrees, point: t(POINT[point]) }),
+    sunStandsUp: (up: number): TranslatedText => t(SUN.standsUp, { up }),
     sunPoint: (point: CompassPoint): TranslatedText => t(POINT[point]),
     sunChartTitle: t(SUN.chartTitle),
     sunChartFrom: (roof: string): TranslatedText => t(SUN.chartFrom, { roof }),
@@ -98,12 +111,10 @@ export function studioSunWords(t: T) {
       t(
         why === 'loading' ? SUN.chartLoading : why === 'failed' ? SUN.chartFailed : SUN.chartNoData,
       ),
-    /** One day's shade, `times` each `7:00–7:50`; none says so. */
-    sunShade: (times: readonly string[]): TranslatedText => {
-      if (times.length === 0) return t(SUN.noShade);
-      const joined = times.reduce((first, second) => t(SUN.shadeAnd, { first, second }));
-      return t(SUN.shade, { times: joined });
-    },
+    sunShade: shade,
+    /** The time strip's shade line: the roof it is read for, then its shade on the day picked. */
+    sunShadeOf: (roof: TranslatedText, times: readonly string[]): TranslatedText =>
+      t(SUN.shadeOf, { roof, shade: shade(times) }),
     sunPvgisCredit: shownAsSent(PVGIS_CREDIT),
   };
 }

@@ -23,13 +23,27 @@ function ReaderFacts({ lidar, shown, words, units }: RowFacts) {
       <dd>{heightOf(shown.heightM)}</dd>
       <dt>{words.lidarCardScan}</dt>
       <dd>{shown.scanM === null ? words.lidarCardNoRoof : heightOf(shown.scanM)}</dd>
-      {lidar.view.sunlight && shown.share !== null ? (
-        <>
-          <dt>{words.lidarCardSun}</dt>
-          <dd>{words.sitePercent(format.number(Math.round(shown.share * PER_CENT)))}</dd>
-        </>
-      ) : null}
+      <SunFact lidar={lidar} shown={shown} words={words} />
     </dl>
+  );
+}
+
+/**
+ * A roof's sun with Sunlight on (S2.6, rule S3): in kWh per kWp a year and the share it keeps, said
+ * to be before system losses so it never reads as the proposal's energy; where the place has no
+ * yield, the share alone.
+ */
+function SunFact({ lidar, shown, words }: Pick<RowFacts, 'lidar' | 'shown' | 'words'>) {
+  const format = useFormat();
+  if (!lidar.view.sunlight || shown.share === null) return null;
+  const share = words.sitePercent(format.number(Math.round(shown.share * PER_CENT)));
+  return (
+    <>
+      <dt>{words.lidarSunBeforeLosses}</dt>
+      <dd>
+        {shown.kwh === null ? share : words.lidarSunKwhShare(format.number(shown.kwh), share)}
+      </dd>
+    </>
   );
 }
 
@@ -165,6 +179,11 @@ export function StudioLidarSheet({
                 turnOf={turnOf}
                 onNudge={lidar.moves.arrow}
               />
+              {lidar.view.sunlight && shown.share !== null ? (
+                <dl className="hg-lidar-facts">
+                  <SunFact lidar={lidar} shown={shown} words={words} />
+                </dl>
+              ) : null}
             </>
           ) : (
             <ReaderFacts {...row} />

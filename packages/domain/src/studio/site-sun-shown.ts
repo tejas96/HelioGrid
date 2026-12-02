@@ -31,6 +31,37 @@ export interface SunChartDayLine {
   readonly shade: readonly { readonly from: SunClock; readonly to: SunClock }[];
 }
 
+/**
+ * A stretch of a day the roof is in shade: its clock times, and where it lies on the day line as
+ * shares of it, sunrise 0 to sunset 1.
+ */
+export interface SunShade {
+  readonly from: SunClock;
+  readonly to: SunClock;
+  readonly fromShare: number;
+  readonly toShare: number;
+}
+
+/**
+ * What the time strip's shade line shows (board frames 3, 8 and 9): the roof's shade on the day
+ * picked; the site data on its way, or not come; or — no height data for this roof — no line.
+ */
+export type SunShadeShown =
+  | { readonly kind: 'loading' }
+  | { readonly kind: 'failed' }
+  | { readonly kind: 'none' }
+  | { readonly kind: 'known'; readonly stretches: readonly SunShade[] };
+
+/** The shade line for a roof's shade as worked (`null`: not worked), by how the site data's read stands. */
+export function sunShadeShownOf(
+  read: 'loading' | 'failed' | 'ready',
+  stretches: readonly SunShade[] | null,
+): SunShadeShown {
+  if (stretches !== null) return { kind: 'known', stretches };
+  if (read === 'loading') return { kind: 'loading' };
+  return read === 'failed' ? { kind: 'failed' } : { kind: 'none' };
+}
+
 export interface SunChart {
   /** The near skyline and the far one joined: what the roof sees. */
   readonly skyline: SkylineAngles;
@@ -61,11 +92,13 @@ const READ_TO = 1e6;
 const perCent = (share: number) => Math.round(share * PER_CENT * READ_TO) / READ_TO;
 
 /**
- * The Sunlight key (board G24): from the shadiest metre of every roof to the sunniest, each end
- * rounded out to the whole per cent so every metre lies inside; `null` with no metre yet.
+ * The Sunlight key (board G24, S1.3): from the shadiest metre to the sunniest — of every roof, and
+ * of the street as far as it is worked (S2.6) — each end rounded out to the whole per cent so every
+ * metre lies inside; `null` with no metre yet.
  */
 export function sunlightKeyOf(
   sunlight: Readonly<Record<string, RoofSunlight>> | null,
+  street: ArrayLike<number> = [],
 ): SunlightKey | null {
   let low = Number.POSITIVE_INFINITY;
   let high = Number.NEGATIVE_INFINITY;
@@ -74,6 +107,12 @@ export function sunlightKeyOf(
       low = Math.min(low, share);
       high = Math.max(high, share);
     }
+  }
+  for (let i = 0; i < street.length; i += 1) {
+    const share = street[i] ?? Number.NaN;
+    // A metre not worked yet, or with no ground, is NaN and counts for nothing.
+    if (share < low) low = share;
+    if (share > high) high = share;
   }
   if (low > high) return null;
   return {
@@ -90,9 +129,22 @@ export function sunlightKeyAt(key: SunlightKey, share: number): number {
 }
 
 /**
- * The roof the sun chart is seen from: the roof whose sheet is open — in LiDAR too, where a tap
- * opens the studio's own sheet — else the first roof.
+ * The roof the shade line and the sun chart are read for (P1): the roof whose sheet was opened
+ * last — in LiDAR too, where a tap opens the studio's own sheet — while it still stands, else the
+ * first roof. By its id, so a delete or an Undo of that roof drops back to the first.
  */
-export function sunChartRoofOf(sheet: { readonly roof: number } | null): number {
-  return sheet?.roof ?? 0;
+export function sunChartRoofOf(
+  roofs: readonly { readonly id: string }[],
+  openedLast: string | null,
+): number {
+  return Math.max(0, openedLast === null ? 0 : roofs.findIndex((roof) => roof.id === openedLast));
+}
+
+/**
+ * A share of the year's sun in kWh per kWp, before system losses (S2.6, R20): the place's yield of
+ * 1 kWp at the optimal tilt — the proposal's own figure — times the share, to the whole kWh;
+ * `null` where the place has no yield.
+ */
+export function sunYieldOf(share: number, yieldPerKwp: number | null): number | null {
+  return yieldPerKwp === null ? null : Math.round(share * yieldPerKwp);
 }

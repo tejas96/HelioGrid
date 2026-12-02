@@ -19,7 +19,7 @@ const wrap = (degrees: number, turn: number): number => ((degrees % turn) + turn
 
 /**
  * The sun for a place and an instant (epoch milliseconds), from the low-precision solar formulas of the US Naval
- * Observatory: within about a degree from 1950 to 2050 — finer than a shadow on a roof shows.
+ * Observatory: within 0.02° of NOAA's method on the sky (`sun.test.ts` holds it there).
  */
 export function sunAt(place: Coordinate, atMs: number): SunPosition {
   const days = atMs / MS_PER_DAY - UNIX_TO_J2000_DAYS;
@@ -45,6 +45,17 @@ export function sunAt(place: Coordinate, atMs: number): SunPosition {
     azimuthDegrees: wrap(azimuth / RADIANS, 360),
     elevationDegrees: elevation / RADIANS,
   };
+}
+
+/**
+ * A unit step toward the sun in the 3D scene (x east, y up, z south): where its disc, its path and
+ * its light stand, and so the way every shadow falls — away from it, `height / y` long per metre up.
+ */
+export function towardSunOf(sun: SunPosition): readonly [number, number, number] {
+  const azimuth = sun.azimuthDegrees * RADIANS;
+  const elevation = sun.elevationDegrees * RADIANS;
+  const across = Math.cos(elevation);
+  return [Math.sin(azimuth) * across, Math.sin(elevation), -Math.cos(azimuth) * across];
 }
 
 /** Below this height the sun lights a scene too low and too dim to read a roof by. */

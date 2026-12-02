@@ -20,7 +20,7 @@ import { StudioSaveMark } from './StudioSaveMark';
 import { StudioSizeCard } from './StudioSizeCard';
 import { StudioStepLine } from './StudioStepLine';
 import { StudioStepSwitcher } from './StudioStepSwitcher';
-import { StudioSunBearing } from './StudioSunBar';
+import { StudioSunBearing } from './StudioSunBearing';
 
 /**
  * The head's middle: the steps, while no job keeps them aside. While another person edits, the place
@@ -160,8 +160,8 @@ export const StudioCanvasHead = memo(function StudioCanvasHead({
         />
         <HeadEnd studio={studio} parts={parts} words={words} onBack={onBack} compass={compass} />
         <DrawHint studio={studio} words={words} />
-        {/* Under the head, laid out together so none covers another: the hint in the middle, the
-            key and the sun's bearing stacked at the end — on a phone, under the hint. */}
+        {/* Under the head, laid out together so none covers another: the hint in the middle, where
+            the sun stands and LiDAR's card stacked at the end — on a phone, under the hint. */}
         <div className="hg-studio-under-head" data-phone={phone}>
           <LidarHint studio={studio} words={words} />
           {studio.lineUp.sheet.open && studio.lineUp.sheet.match === null ? (
@@ -170,8 +170,9 @@ export const StudioCanvasHead = memo(function StudioCanvasHead({
             </p>
           ) : null}
           <div className="hg-studio-under-end">
-            <StudioLidarCard studio={studio} words={words} atFoot={false} footRef={null} />
+            {/* Under the compass first (board frame 13): where the sun stands, then LiDAR's card. */}
             <StudioSunBearing words={words} />
+            <StudioLidarCard studio={studio} words={words} atFoot={false} footRef={null} />
           </div>
         </div>
         <HeadLengthBox studio={studio} words={words} />

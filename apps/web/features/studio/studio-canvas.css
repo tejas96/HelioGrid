@@ -128,6 +128,11 @@
   pointer-events: none;
 }
 
+/* The steps are the top view's: the 3D view and LiDAR show the scene to the edge. */
+.hg-studio:not([data-view="top"]) .hg-studio-step-line {
+  display: none;
+}
+
 .hg-studio-step-piece {
   flex: 1;
   background: var(--accent);

@@ -255202,6 +255202,10 @@
                       "minimum": 0,
                       "maximum": 1
                     },
+                    "yieldPerKwp": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
                     "timeZone": {
                       "type": "string",
                       "minLength": 1,

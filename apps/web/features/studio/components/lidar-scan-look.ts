@@ -33,10 +33,12 @@ const HEIGHT_KEY = [
   'scene-height-4',
   'scene-height-5',
 ] as const;
+/** Sunlight's key, much shade to none (board G24). */
+export const SUN_KEY = ['scene-sun-1', 'scene-sun-2', 'scene-sun-3', 'scene-sun-4'] as const;
 /** The scan's roughness: matt plaster and concrete, as the studio's own walls. */
 const ROUGHNESS = 0.92;
 
-function rampOf(colours: readonly string[]): CanvasTexture {
+export function rampOf(colours: readonly string[]): CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = RAMP_PX;
   canvas.height = RAMP_ROWS;
@@ -69,6 +71,12 @@ export interface ScanUniforms {
   readonly uCutBox: { value: Vector4 };
   /** The model's ground in the scan's own heights: the pad under the drawn roofs lies there. */
   readonly uFloor: { value: number };
+  /** Sunlight on the street (S2.6): its shares, their box on the ground, the key's ramp and ends. */
+  readonly uStreet: { value: Texture | null };
+  readonly uStreetOn: { value: number };
+  readonly uStreetBox: { value: Vector4 };
+  readonly uSunRamp: { value: Texture };
+  readonly uSunKey: { value: Vector2 };
 }
 
 export function scanUniformsOf(palette: ThemePalette): ScanUniforms {
@@ -84,6 +92,11 @@ export function scanUniformsOf(palette: ThemePalette): ScanUniforms {
     uCut: { value: null },
     uCutBox: { value: new Vector4(-1, -1, 1, 1) },
     uFloor: { value: 0 },
+    uStreet: { value: null },
+    uStreetOn: { value: 0 },
+    uStreetBox: { value: new Vector4(-1, -1, 1, 1) },
+    uSunRamp: { value: rampOf(SUN_KEY.map((name) => palette[name])) },
+    uSunKey: { value: new Vector2(0, 1) },
   };
 }
 
@@ -114,7 +127,18 @@ if (uLook == 1) {
   vec3 built = mix(hc * 0.8, mix(ground, hc, 0.8), up);
   base = mix(ground, built, rise);
 }
-if (uSunOn > 0.5) base *= 0.55;
+if (uSunOn > 0.5) {
+  // Sunlight on the street (S2.6): each metre that faces the sky wears the key's colour for the share
+  // of the year's sun it keeps, smooth between metres; walls, and metres not worked yet, keep the
+  // look dimmed.
+  vec2 streetAt = (vWorld.xz * vec2(1.0, -1.0) - uStreetBox.xy) / (uStreetBox.zw - uStreetBox.xy);
+  vec4 street = texture2D(uStreet, streetAt);
+  float inside = step(0.0, streetAt.x) * step(streetAt.x, 1.0) * step(0.0, streetAt.y) * step(streetAt.y, 1.0);
+  float worked = uStreetOn * inside * smoothstep(0.4, 0.9, street.a);
+  float onKey = clamp((street.r - uSunKey.x) / max(0.01, uSunKey.y - uSunKey.x), 0.0, 1.0);
+  vec3 sun = texture2D(uSunRamp, vec2(onKey, 0.5)).rgb;
+  base = mix(base * 0.55, sun, worked * up);
+}
 diffuseColor.rgb = base;`;
 
 /**
@@ -159,7 +183,9 @@ export function scanMaterialOf(uniforms: ScanUniforms): MeshStandardMaterial {
         `#include <common>
 varying vec3 vWorld; varying vec3 vLocal; varying vec3 vNormalW;
 uniform int uLook; uniform float uSunOn; uniform sampler2D uPhoto; uniform float uPhotoOn;
-uniform vec4 uPhotoBox; uniform sampler2D uRamp; uniform vec2 uKey; uniform vec3 uWall;`,
+uniform vec4 uPhotoBox; uniform sampler2D uRamp; uniform vec2 uKey; uniform vec3 uWall;
+uniform sampler2D uStreet; uniform float uStreetOn; uniform vec4 uStreetBox;
+uniform sampler2D uSunRamp; uniform vec2 uSunKey;`,
       )
       .replace('#include <map_fragment>', LOOK)
       .replace('#include <emissivemap_fragment>', PHOTO_GLOW);

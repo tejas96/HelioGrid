@@ -1,6 +1,6 @@
 import type { HeightGrid } from '@heliogrid/domain';
 import { describe, expect, it } from 'vitest';
-import { shadeCasterOf, shadeCatcherOf, sunlightPiecesOf } from '../../src/react/site-shade-cells';
+import { shadeCasterOf, shadeCatcherOf } from '../../src/react/site-shade-cells';
 
 /**
  * The site's shade and sunlight as the scene draws them (`T-M05-002`, part g): the drawn roofs
@@ -128,26 +128,5 @@ describe('the height map’s shadow catcher', () => {
   it('lined up, the catcher stands where the map was moved and lifted', () => {
     const catcher = shadeCatcherOf(house, { east: 2, north: 0, lift: 1 });
     expect(heightsWithin(catcher, 2.5, 0.5, 5.5, 3.5).every((y) => y === 7)).toBe(true);
-  });
-});
-
-describe('a roof’s sunlight on its top', () => {
-  const corners = box(0, 0, 3.25, 4);
-  it.each([
-    ['a metre wholly on the roof: whole', { east: 1.5, north: 1.5 }, 1, 0.5],
-    [
-      'a metre astride the wall: the quarter strip on the roof',
-      { east: 3.5, north: 0.5 },
-      4,
-      0.125,
-    ],
-  ])('%s', (_, at, count, half) => {
-    const key = { low: 0.8, high: 1 };
-    const pieces = sunlightPiecesOf({ cellM: 1, cells: [{ ...at, share: 0.9 }] }, corners, key);
-    expect(pieces).toHaveLength(count);
-    expect(pieces.every((piece) => piece.half === half && piece.share === 0.9)).toBe(true);
-    // Every piece of a metre takes its place on the site's own key: 90 % on 80–100 % is halfway.
-    expect(pieces.every((piece) => Math.abs(piece.onKey - 0.5) < 1e-9)).toBe(true);
-    expect(pieces.every((piece) => piece.east + piece.half <= 3.25)).toBe(true);
   });
 });

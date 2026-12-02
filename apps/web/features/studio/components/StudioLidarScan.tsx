@@ -14,6 +14,7 @@ import {
   type Texture,
   TextureLoader,
 } from 'three';
+import type { StreetTexture } from '../hooks/use-street-texture';
 import type { ClearGround } from './camera-limits';
 import {
   cutOf,
@@ -41,6 +42,10 @@ export interface LidarScanShown {
   readonly cut: readonly (readonly GroundPoint[])[];
   /** The Heights key's low and high, metres above the ground. */
   readonly key: { readonly lowM: number; readonly highM: number };
+  /** Sunlight on the street as it fills in (S2.6); `null` until its first band. */
+  readonly street: StreetTexture | null;
+  /** Sunlight's key: the site's lowest and highest share; `null` until it is in. */
+  readonly sunKey: { readonly low: number; readonly high: number } | null;
 }
 
 const XYZ = 3;
@@ -119,6 +124,7 @@ export function StudioLidarScan({
       twin.dispose();
       cutTexture.dispose();
       uniforms.uRamp.value.dispose();
+      uniforms.uSunRamp.value.dispose();
     },
     [material, shadow, twin, cutTexture, uniforms],
   );
@@ -153,12 +159,16 @@ export function StudioLidarScan({
     palette,
   ]);
 
-  const { look, sunlight, seeThrough, key } = shown;
+  const { look, sunlight, seeThrough, key, street, sunKey } = shown;
   const { lift } = lineUp;
   const piece = shown.photo;
   useEffect(() => {
     uniforms.uLook.value = look === 'heights' ? 1 : 0;
     uniforms.uSunOn.value = sunlight ? 1 : 0;
+    uniforms.uStreet.value = street?.texture ?? null;
+    uniforms.uStreetOn.value = street === null ? 0 : 1;
+    if (street !== null) uniforms.uStreetBox.value.copy(street.box);
+    if (sunKey !== null) uniforms.uSunKey.value.set(sunKey.low, sunKey.high);
     // The pad lies at the model's ground, wherever the person lifted the map.
     uniforms.uFloor.value = -lift;
     uniforms.uKey.value.set(key.lowM, key.highM);
@@ -172,7 +182,20 @@ export function StudioLidarScan({
     material.depthWrite = !see;
     material.needsUpdate = true;
     invalidate();
-  }, [uniforms, material, look, sunlight, key, photo, piece, seeThrough, lift, invalidate]);
+  }, [
+    uniforms,
+    material,
+    look,
+    sunlight,
+    key,
+    photo,
+    piece,
+    seeThrough,
+    lift,
+    street,
+    sunKey,
+    invalidate,
+  ]);
 
   return (
     <group position={[lineUp.east, lineUp.lift, -lineUp.north]}>
@@ -192,6 +215,7 @@ export function StudioLidarScan({
 /**
  * LiDAR in the scene (`T-M05-002g`): on, the stage goes dark and the flat picture steps aside for
  * the scan (`null` until built); the roofs' sunlight while Sunlight shows; the pins on the roofs.
+ * Off, nothing of it shows: the scan is LiDAR's alone.
  */
 export interface LidarLayerShown {
   readonly on: boolean;
@@ -221,10 +245,12 @@ export const StudioLidarLayer = memo(function StudioLidarLayer({
   screen,
   palette,
 }: LidarLayerShown & { readonly screen: SceneScreen; readonly palette: ThemePalette }) {
-  if (!on) return null;
+  // The scan is drawn wherever the layer holds one; the stage, the sunlight and the pins are LiDAR's.
+  const scanShown = scan === null ? null : <StudioLidarScan shown={scan} palette={palette} />;
+  if (!on) return scanShown;
   return (
     <>
-      {scan === null ? null : <StudioLidarScan shown={scan} palette={palette} />}
+      {scanShown}
       {sunlight === null ? null : <StudioSunlight {...sunlight} />}
       <LidarPinFollower {...pins} screen={screen} />
       {picked.map(({ corners, topM }) => (

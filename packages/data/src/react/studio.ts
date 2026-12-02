@@ -12,14 +12,13 @@ export {
   type SiteReaders,
   type SiteRoofReader,
   type SiteScanReader,
+  type SiteStreetReader,
 } from './site-readers';
 export {
   type DrawnCuts,
   type GroundOutline,
-  type SunlightPiece,
   shadeCasterOf,
   shadeCatcherOf,
-  sunlightPiecesOf,
 } from './site-shade-cells';
 export { useRoofDresses } from './use-roof-dresses';
 export type { SiteSunlightReader } from './use-site-sunlight';

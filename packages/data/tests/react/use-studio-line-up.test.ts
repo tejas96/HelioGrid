@@ -46,8 +46,11 @@ async function onStraightDown(found: typeof AUTOMATIC | null = AUTOMATIC) {
   stored.straightDown = STRAIGHT;
   const view = await opened(true, withStraightDown(), reading(found));
   act(() => view.result.current.site.showStraightDown(true));
-  await waitFor(() => expect(view.result.current.lineUp.status).not.toBeNull());
-  await waitFor(() => expect(view.result.current.lineUp.status).not.toBe('pending'));
+  // The picture, the site data and the line-up's reader each answer in turn; under a full suite's
+  // load that takes past the default second.
+  const settled = { timeout: 5_000 };
+  await waitFor(() => expect(view.result.current.lineUp.status).not.toBeNull(), settled);
+  await waitFor(() => expect(view.result.current.lineUp.status).not.toBe('pending'), settled);
   return view;
 }
 

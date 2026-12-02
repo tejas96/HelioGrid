@@ -103,6 +103,9 @@ describe('the system’s place on the scan', () => {
     // One Undo takes the hand-back back.
     act(() => view.result.current.moves.undo());
     expect(view.result.current.document?.truePlaceBy?.[TRACED.id]).toBe('person');
+    // The Undo's save lands before the test ends: one still on its way would reach the origin after
+    // it is reset, and the next test would open this test's design.
+    await waitFor(() => expect(view.result.current.unsent).toBe(false));
   });
 
   it('an old design with a roof moved by hand: its place reads as the person’s, so Back to automatic shows (review #4)', async () => {

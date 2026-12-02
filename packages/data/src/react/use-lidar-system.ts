@@ -81,23 +81,26 @@ export function useSystemPlaces(input: {
   return placed;
 }
 
-/** The time bar is always open in LiDAR (R3): opened with it, and closed with it when it opened it. */
+/**
+ * While LiDAR holds the time strip (`lidarHoldsStrip`: a wide screen) it is always open (R3): opened
+ * with LiDAR, and closed with it when LiDAR opened it — a strip the person opened stays theirs.
+ */
 export function useTimeBarHeld(
-  on: boolean,
+  holds: boolean,
   sun: { readonly open: boolean; readonly openSun: () => void; readonly closeSun: () => void },
 ) {
   const opened = useRef(false);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: LiDAR and the bar's state decide it
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the hold and the strip's state decide it
   useEffect(() => {
-    if (on && !sun.open) {
+    if (holds && !sun.open) {
       opened.current = true;
       sun.openSun();
     }
-    if (!on && opened.current) {
+    if (!holds && opened.current) {
       opened.current = false;
       if (sun.open) sun.closeSun();
     }
-  }, [on, sun.open]);
+  }, [holds, sun.open]);
 }
 
 /**

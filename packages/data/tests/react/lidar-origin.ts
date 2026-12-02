@@ -40,22 +40,23 @@ const BUILDING = box(3, 2, 13, 10);
 
 /**
  * The scan: a 9 m block on flat ground, a quarter metre a cell, 60 m round the pin; with `groundM`,
- * the whole site stands that high, as a site on a hill.
+ * the whole site stands that high, as a site on a hill. `size` is the scan's side in metres: a test
+ * that works every metre of the scan (Sunlight on the street) takes a smaller one, which still
+ * holds the block, so it is quick on a slow machine too.
  */
-export function scanned(groundM = 0): SiteDataWire {
-  const size = 60;
+export function scanned(groundM = 0, size = 60): SiteDataWire {
   const stepM = 0.25;
   const cols = size / stepM;
   const heights = new Float32Array(cols * cols);
   for (let row = 0; row < cols; row += 1) {
     for (let col = 0; col < cols; col += 1) {
-      const east = -30 + (col + 0.5) * stepM;
-      const north = -30 + (row + 0.5) * stepM;
+      const east = -size / 2 + (col + 0.5) * stepM;
+      const north = -size / 2 + (row + 0.5) * stepM;
       heights[row * cols + col] =
         groundM + (east > 3 && east < 13 && north > 2 && north < 10 ? 9 : 0);
     }
   }
-  const grid = gridToWire({ west: -30, south: -30, stepM, cols, rows: cols, heights });
+  const grid = gridToWire({ west: -size / 2, south: -size / 2, stepM, cols, rows: cols, heights });
   return {
     source: 'google_solar',
     quality: 'base',

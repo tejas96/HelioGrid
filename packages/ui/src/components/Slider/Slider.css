@@ -122,6 +122,10 @@
   height: 44px;
   background: transparent;
   margin: 0;
+  /* A sideways move is the slider's from its first pixel: in a box that scrolls, the browser
+     otherwise waits to see whether the touch is a scroll, and the thumb lags the finger. An
+     up-and-down move still scrolls the box. */
+  touch-action: pan-y;
 }
 
 .hg-slider-range:focus {

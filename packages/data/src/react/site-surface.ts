@@ -1,5 +1,6 @@
 import type { SiteDataWire } from '@heliogrid/contracts';
 import {
+  type CalendarDay,
   type Coordinate,
   type GroundPoint,
   type HeightGrid,
@@ -9,6 +10,7 @@ import {
   type SiteLineUp,
   type StudioDocument,
   type SunChart,
+  type SunShade,
   siteTimeZoneOf,
 } from '@heliogrid/domain';
 import {
@@ -20,6 +22,7 @@ import {
   type SunBlockers,
   siteBlockersOf,
   sunChartOf,
+  sunDayShadeOf,
 } from '@heliogrid/domain/studio-kernel';
 import type { GroundSpan, HeightLayer } from './site-layer';
 import type { SunRoofs } from './use-site-sunlight';
@@ -59,6 +62,20 @@ export function sunChartFor(
     timeZone: siteTimeZoneOf(data.timeZone, pin.longitude),
     nowMs: Date.now(),
   });
+}
+
+/**
+ * A roof's shade on one day of the site's calendar, off its chart's skyline (the time strip's shade
+ * line): the one shade model, for any day picked.
+ */
+export function sunShadeFor(
+  chart: SunChart,
+  data: SiteDataWire,
+  pin: Coordinate,
+  on: CalendarDay,
+): SunShade[] {
+  const timeZone = siteTimeZoneOf(data.timeZone, pin.longitude);
+  return sunDayShadeOf({ skyline: chart.skyline, place: pin, timeZone, on });
 }
 
 /**

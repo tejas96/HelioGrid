@@ -1,17 +1,12 @@
 'use client';
 import {
   type PlanShown,
+  type SceneLightView,
   type StudioPicture,
   type StudioScreen,
   useSceneDetail,
 } from '@heliogrid/data/react';
-import type {
-  GroundPoint,
-  RoofScene,
-  SceneMotion,
-  StudioView,
-  SunPosition,
-} from '@heliogrid/domain';
+import type { GroundPoint, RoofScene, SceneMotion, StudioView } from '@heliogrid/domain';
 import type { ThemePalette } from '@heliogrid/theme';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { type ReactNode, type RefObject, useMemo, useRef, useState } from 'react';
@@ -27,15 +22,10 @@ import { StudioPlanLines } from './StudioPlanLines';
 import { type RoofMarksHandle, type RoofRise, StudioRoofs } from './StudioRoofs';
 import { StudioScaleTween } from './StudioScaleTween';
 import { StudioGround } from './StudioSceneGround';
-import { StudioSiteShade } from './StudioSiteShade';
-import {
-  calmSkyOf,
-  StudioCalmSky,
-  StudioSunLight,
-  StudioSunSky,
-  shadowRoomOf,
-  useSunPath,
-} from './StudioSunSky';
+import { StudioSunLight, useShadowBox } from './StudioSceneLight';
+import { SceneSun } from './StudioSceneSun';
+import { StageColour, StudioSceneSky, stageColourOf } from './StudioSkyDome';
+import { useSunPath } from './StudioSunSky';
 import { SceneCannotStart } from './scene-cannot-start';
 import { ContextKept } from './scene-context-kept';
 import {
@@ -49,15 +39,6 @@ import {
   sharpnessOf,
 } from './scene-pictures';
 import { type SceneScreen, screenOfFrame } from './scene-screen';
-
-/**
- * The colour behind the scene and the haze's: dark while LiDAR is on or the picture comes, the
- * page straight down, the calm sky's horizon in every other view.
- */
-function stageOf(palette: ThemePalette, dark: boolean, top: boolean): string {
-  if (dark) return palette['scene-shade'];
-  return top ? palette.canvas : `#${calmSkyOf(palette).horizon.getHexString()}`;
-}
 
 /** The camera before its first view is set: the rig flies it from here. */
 const CAMERA_START = { near: 0.5, far: 3_000, position: [0, 60, 60] as [number, number, number] };
@@ -96,7 +77,8 @@ const MS_PER_S = 1_000;
 export interface StudioSceneProps {
   picture: StudioPicture;
   view: StudioView;
-  sun: SunPosition;
+  /** The scene's light (`SceneLightView`): where it comes from, how strong, how warm. */
+  light: SceneLightView;
   palette: ThemePalette;
   /** The room the bars take at the top and the foot, in CSS pixels: the view frames the rest. */
   free: { readonly top: number; readonly bottom: number };
@@ -139,7 +121,7 @@ export interface StudioSceneProps {
    * goes dark and the flat picture steps aside for the scan.
    */
   lidar: LidarLayerShown;
-  /** The sun bar's sky and the day's path (part g); `null` while the bar is closed. */
+  /** The time strip's sky and the day's path (part g); `null` while the bar is closed. */
   sunSky: SunSkyShown | null;
   /**
    * Line up the picture: the straight-down picture's move, laid at its true size (`null`: the
@@ -167,7 +149,7 @@ export interface StudioSceneProps {
 export function StudioScene({
   picture,
   view,
-  sun,
+  light,
   palette,
   free,
   still,
@@ -214,19 +196,23 @@ export function StudioScene({
   // view the calm sky stands over the ground, and the far ground fades into its horizon.
   const waiting = pictureComing(picture.kind, sharp, ownTop) || picture.kind === 'waiting';
   const skyShown = view !== 'top' && !lidar.on;
+  // The sky by the hour while the sun shows (R17); the calm sky every other 3D view shares.
+  const daySky = sunSky?.now.sky ?? null;
   const stage = useMemo(
-    () => stageOf(palette, lidar.on || waiting, view === 'top'),
-    [palette, lidar.on, waiting, view],
+    () => stageColourOf(palette, lidar.on || waiting, view === 'top', daySky),
+    [palette, lidar.on, waiting, view, daySky],
   );
+  // The colour the stage is made with; from then on it is set in place.
+  const [stageStart] = useState(stage);
   const sunPath = useSunPath(fit, sunSky);
   // The same room while the picture, its stretch and the scan's ground stay.
-  const { on: lidarOn, ground: scanGround } = lidar;
+  const scanGround = lidar.ground;
   const sharpness = useMemo(() => sharpnessOf(picture, pictureScale), [picture, pictureScale]);
   const clear = useMemo(
-    () => cameraRoomOf(lidarOn, scanGround, picture, pictureScale),
-    [lidarOn, scanGround, picture, pictureScale],
+    () => cameraRoomOf(scanGround, picture, pictureScale),
+    [scanGround, picture, pictureScale],
   );
-  const shadowRoom = useMemo(() => shadowRoomOf(roofScene, designScale), [roofScene, designScale]);
+  const shadowRoom = useShadowBox(roofScene, designScale, scanGround);
   // The words for a 3D that cannot start are in the page only until it starts: a screen reader
   // never reads them over a running map.
   const [started, setStarted] = useState(false);
@@ -247,39 +233,35 @@ export function StudioScene({
       >
         <ContextKept />
         <FrameClock onFrame={detail.frameDrawn} />
-        <color attach="background" args={[stage]} />
+        {/* The stage's colour is set in place on these two (`StageColour`), never by a new one. */}
+        <color attach="background" args={[stageStart]} />
         {/* The far ground fades into the page; the camera rig sets how far, from its own distance. */}
-        <fog attach="fog" args={[stage, CAMERA_START.far, CAMERA_START.far]} />
+        <fog attach="fog" args={[stageStart, CAMERA_START.far, CAMERA_START.far]} />
+        <StageColour colour={stage} />
         <StudioSunLight
           key={look.shadowMapPx}
-          sun={sun}
+          light={light}
           palette={palette}
           shadowMapPx={look.shadowMapPx}
           room={shadowRoom}
           sunOpen={sunSky !== null}
           lidar={lidar.on}
         />
-        {skyShown ? <StudioCalmSky palette={palette} /> : null}
-        {sunSky === null ? null : (
-          <>
-            <StudioSunSky
-              {...sunSky}
-              {...sunPath.room}
-              frame={sunPath.frame}
-              free={free}
-              clear={clear}
-              palette={palette}
-            />
-            {/* LiDAR's scan casts its own shadows: the height map's are not cast twice. */}
-            {lidar.on ? null : <StudioSiteShade {...sunSky.shade} />}
-          </>
-        )}
+        <StudioSceneSky shown={skyShown} sky={daySky} palette={palette} />
+        <SceneSun
+          sunSky={sunSky}
+          path={sunPath}
+          free={free}
+          clear={clear}
+          palette={palette}
+          scanShown={lidar.scan !== null}
+        />
         <StudioScaleTween scale={readScale} still={still} factor={sizing}>
           <StudioGround
             picture={picture}
             pictureScale={pictureScale}
             palette={palette}
-            hidden={lidar.on}
+            hidden={lidar.on || scanGround !== null}
             onSharp={setSharp}
             onAround={setAround}
             onOwnTop={setOwnTop}

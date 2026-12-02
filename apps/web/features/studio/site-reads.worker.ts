@@ -6,6 +6,7 @@ import type {
   SiteLineUpReader,
   SiteRoofReader,
   SiteScanReader,
+  SiteStreetReader,
   SiteSunlightReader,
 } from '@heliogrid/data/react/studio';
 import {
@@ -13,10 +14,13 @@ import {
   type PicturePixels,
   roofDataReadsOf,
   roofsSunlightOf,
+  type SunBlockers,
   scanFitsOf,
   scanMeshOf,
   siteBlockersOf,
   siteGridsOf,
+  streetSunlightOf,
+  yearSunSamples,
 } from '@heliogrid/domain/studio-kernel';
 
 /**
@@ -54,7 +58,12 @@ type Ask =
       readonly kind: 'line_up';
       readonly input: Parameters<SiteLineUpReader>[0];
     }
-  | { readonly id: number; readonly kind: 'scan'; readonly input: Parameters<SiteScanReader>[0] };
+  | { readonly id: number; readonly kind: 'scan'; readonly input: Parameters<SiteScanReader>[0] }
+  | {
+      readonly id: number;
+      readonly kind: 'street';
+      readonly input: OnSite<Parameters<SiteStreetReader>[0]>;
+    };
 
 /** A `data:` picture as the bytes it holds. */
 function blobOf(image: string): Blob {
@@ -85,6 +94,13 @@ let held: {
   readonly site: number;
   readonly grids: ReturnType<typeof siteGridsOf>;
   readonly buildings: SiteInput['buildings'];
+} | null = null;
+
+/** The shade model the street's bands are worked on: built once for each street ask's bands. */
+let streetModel: {
+  readonly site: number;
+  readonly drawn: number;
+  readonly blockers: SunBlockers;
 } | null = null;
 
 /** The grids of the site an ask names: the one held, or none — an ask answered as failed. */
@@ -118,6 +134,21 @@ async function answerOf(
       const pieces = decoded.flatMap((one) => (one === null ? [] : [one]));
       const { straightDown, scale } = ask.input;
       return { answer: automaticLineUpOf(pieces, straightDown, scale), moved: [] };
+    }
+    case 'street': {
+      const { site, drawn, box, fromRow, rows, place, year } = ask.input;
+      if (streetModel?.site !== site || streetModel.drawn !== drawn) {
+        const blockers = siteBlockersOf(gridsOf(site).grids.areas, ask.input);
+        streetModel = { site, drawn, blockers };
+      }
+      const band = streetSunlightOf(
+        streetModel.blockers,
+        box,
+        fromRow,
+        rows,
+        yearSunSamples(place, year),
+      );
+      return { answer: band, moved: [band.shares.buffer] };
     }
     case 'scan': {
       const mesh = scanMeshOf(ask.input);

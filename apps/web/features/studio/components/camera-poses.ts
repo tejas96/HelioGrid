@@ -44,6 +44,18 @@ export function fitSpread(fit: GroundBox): number {
   return (Math.max(fit.east - fit.west, fit.north - fit.south) / 2) * FIT_ROOM;
 }
 
+/** The least room round the roofs, as a share of their size, from as far as the camera may stand. */
+const FIT_ROOM_LEAST = 1.15;
+
+/**
+ * The ground the camera's farthest stand frames round a box of roofs: every roof whole, with a
+ * little room. The picture fills the view where it can; roofs that lie wider than its sharp
+ * ground are still all shown, with the picture's edge in sight.
+ */
+export function fitSpreadLeast(fit: GroundBox): number {
+  return (Math.max(fit.east - fit.west, fit.north - fit.south) / 2) * FIT_ROOM_LEAST;
+}
+
 /** The camera's pose for each view: its tilt from straight down and its compass turn. */
 export const POSE: Record<StudioView, { readonly tilt: number; readonly turn: number }> = {
   top: { tilt: 0, turn: 0 },
@@ -55,15 +67,17 @@ export const POSE: Record<StudioView, { readonly tilt: number; readonly turn: nu
 };
 
 /**
- * Which hand does what in a view. The top view is a map: a drag pans and nothing tilts. In 3D a drag
- * turns the camera; on a phone two fingers pinch to zoom and drag to tilt (`T-M05-002a`).
+ * Which hand does what in a view. The top view is a map: a drag pans and nothing tilts. In 3D a
+ * drag turns and tilts the camera; on a phone two fingers pinch to zoom and drag to move the
+ * view, as on every map — a view that only three fingers could move was one a person could not
+ * move (`T-M05-002`).
  */
 export function bindHands(rig: CameraControlsImpl, top: boolean): void {
   rig.mouseButtons.left = top ? ACTION.TRUCK : ACTION.ROTATE;
   rig.mouseButtons.right = ACTION.TRUCK;
   rig.mouseButtons.wheel = ACTION.DOLLY;
   rig.touches.one = top ? ACTION.TOUCH_TRUCK : ACTION.TOUCH_ROTATE;
-  rig.touches.two = ACTION.TOUCH_DOLLY_ROTATE;
+  rig.touches.two = top ? ACTION.TOUCH_DOLLY_ROTATE : ACTION.TOUCH_DOLLY_TRUCK;
   rig.touches.three = ACTION.TOUCH_TRUCK;
   rig.minPolarAngle = 0;
   rig.maxPolarAngle = top ? 0 : TILT_MAX;
