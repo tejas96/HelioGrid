@@ -3,6 +3,7 @@ import {
   type FormatPack,
   groundRoofHeightM,
   LIDAR_START,
+  lidarHoldsFoot,
   lidarHoldsStrip,
   lidarViewAfter,
   lineUpJobOf,
@@ -14,6 +15,7 @@ import {
   viewsOffered,
 } from '@heliogrid/domain';
 import { useMemo, useReducer, useRef, useState } from 'react';
+import { lidarScanWaits } from './lidar-view';
 import { planOutlinesOf } from './own-picture-view';
 import { drawnStampOf } from './plain-sky';
 import { useRead } from './read';
@@ -242,6 +244,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     lidar: lidarView.on,
     sunOpen: sun.view.sunBar.view !== null,
     sunHeld: lidarHoldsStrip(lidarView),
+    lidarFoot: lidarHoldsFoot(lidarView, lidarScanWaits(lidar.screen.scan)),
   });
   const { panel: footPanel } = panel.view;
   const heldView = useSameData(

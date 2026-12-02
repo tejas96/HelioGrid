@@ -75,58 +75,6 @@
   inset: min(0px, calc((var(--studio-piece) - var(--touch-min)) / 2));
 }
 
-/* The LiDAR card (`T-M05-002`, R3, R9, R10): on a wide screen under the head at its end, on a phone
-   at the foot in the time bar's place, as the roof's sheet comes up. */
-.hg-lidar-card {
-  display: grid;
-  gap: var(--sp-3);
-  padding: var(--sp-3);
-  border-radius: var(--r-xl);
-  pointer-events: auto;
-}
-
-.hg-lidar-card-holder[data-foot="false"] {
-  inline-size: calc(var(--sp-24) * 3);
-}
-
-.hg-lidar-card-holder[data-foot="true"] {
-  grid-row: 2 / -1;
-  grid-column: 1 / -1;
-  align-self: end;
-  justify-self: center;
-  z-index: 2;
-  inline-size: min(100%, calc(var(--sp-24) * 5));
-}
-
-.hg-lidar-card-holder[data-foot="true"] .hg-lidar-card {
-  animation: hg-sheet-up var(--dur-emphasised) var(--ease-enter) 1 both;
-}
-
-/* Scan height and its way back, under it at the end. */
-.hg-lidar-scan-height {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-1);
-}
-
-.hg-lidar-scan-height > .hg-button {
-  align-self: flex-end;
-}
-
-/* What the slider changes besides the scan (D5): one quiet line under it. */
-.hg-lidar-scan-note {
-  margin: 0;
-  font-size: var(--fs-caption);
-  color: var(--text-secondary);
-}
-
-/* The rows' button on a phone, first under ×. */
-.hg-lidar-card-button {
-  display: flex;
-  align-items: center;
-  gap: var(--studio-gap);
-}
-
 /* Under the switch, one thing (L31): the hint, else the look's key. */
 .hg-lidar-under {
   grid-column: 2;

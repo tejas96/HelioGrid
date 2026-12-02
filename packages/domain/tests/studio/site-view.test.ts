@@ -7,6 +7,7 @@ import {
   LIDAR_START,
   type LidarEvent,
   type LidarView,
+  lidarHoldsFoot,
   lidarHoldsStrip,
   lidarViewAfter,
   linedUp,
@@ -219,6 +220,24 @@ describe('LiDAR’s view (T-M05-002, the LiDAR board: three looks, Compare, two 
     expect(lidarViewAfter(LIDAR_START, { kind: 'off' })).toBe(LIDAR_START);
     expect(lidarViewAfter(LIDAR_START, { kind: 'why', shown: false })).toBe(LIDAR_START);
     expect(lidarViewAfter(LIDAR_START, { kind: 'why', shown: true }).why).toBe(true);
+  });
+});
+
+/** Something of LiDAR's holds a phone's foot alone (L25, L28): Zoom steps aside for it. */
+describe('LiDAR holds a phone’s foot', () => {
+  it.each([
+    ['LiDAR off', { on: false, rowsAtFoot: true, rows: true }, true, false],
+    ['a phone, its rows open', { on: true, rowsAtFoot: true, rows: true }, false, true],
+    ['a phone, the scan on its way, failed or offline', { on: true, rowsAtFoot: true }, true, true],
+    ['a phone, nothing of LiDAR’s at the foot', { on: true, rowsAtFoot: true }, false, false],
+    [
+      'a wide screen: its rows stand at the top’s end',
+      { on: true, rowsAtFoot: false },
+      true,
+      false,
+    ],
+  ])('%s', (_, view, scanWaits, holds) => {
+    expect(lidarHoldsFoot({ ...LIDAR_START, ...view }, scanWaits)).toBe(holds);
   });
 });
 

@@ -55,7 +55,7 @@ export const StudioToolRail = memo(function StudioToolRail({
   canWipe,
   foot,
   phone,
-  lidarCard,
+  lidarRows,
   words,
   onView,
   onUnits,
@@ -87,7 +87,7 @@ export const StudioToolRail = memo(function StudioToolRail({
   /** A phone-width screen: LiDAR opens with its card folded. */
   phone: boolean;
   /** LiDAR's folded card: its button, first in LiDAR's column under ×. */
-  lidarCard: ReactNode;
+  lidarRows: ReactNode;
   /** The trash while drawing: every corner goes, and drawing goes on. */
   onWipe: () => void;
   words: StudioCanvasWords;
@@ -170,7 +170,7 @@ export const StudioToolRail = memo(function StudioToolRail({
     return (
       <>
         <div ref={lidarTools} className="hg-studio-tools" data-side="left" data-lidar="true">
-          {lidarCard}
+          {lidarRows}
           {sunTool}
           {undoTool}
           {redoTool}

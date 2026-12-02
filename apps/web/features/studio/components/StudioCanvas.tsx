@@ -27,8 +27,8 @@ import type { StudioCompassHandle } from './StudioCompass';
 import { StudioFilePick } from './StudioFilePick';
 import { StudioFootSheet } from './StudioFootSheet';
 import { lidarShown, StudioLidarParts } from './StudioLidar';
-import { LidarCardButton } from './StudioLidarCard';
 import { StudioLidarPins } from './StudioLidarPins';
+import { LidarRowsButton } from './StudioLidarRows';
 import { StudioLineUpSheet } from './StudioLineUpSheet';
 import { StudioLoupe } from './StudioLoupe';
 import { StudioMaterialPicker } from './StudioMaterialPicker';
@@ -99,8 +99,8 @@ export function StudioCanvas({
   const { parts, tools, steady, sunless, noWall, zoomIn, zoomOut, fingerAt, besideAt } =
     useStudioSlices(studio, phoneFoot, drive);
   // One node while the steady studio stays: the memoised rail re-renders only for it.
-  const lidarCard = useMemo(
-    () => <LidarCardButton studio={steady} words={words} phone={desktop === false} />,
+  const lidarRows = useMemo(
+    () => <LidarRowsButton studio={steady} words={words} phone={desktop === false} />,
     [steady, words, desktop],
   );
   const sunSky = useSunSky(studio, phoneFoot);
@@ -258,7 +258,7 @@ export function StudioCanvas({
           canWipe={studio.bar?.kind === 'drawing' && studio.bar.canWipe}
           foot={footSlot.node}
           phone={desktop === false}
-          lidarCard={lidarCard}
+          lidarRows={lidarRows}
           onWipe={moves.wipe}
           words={words}
           onView={moves.see}

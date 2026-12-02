@@ -8,9 +8,9 @@ import { useLidarLookKept } from '../hooks/use-lidar-look-kept';
 import { useLidarTipKept } from '../hooks/use-lidar-tip-kept';
 import type { footRefsOf } from './canvas-foot';
 import { StudioFootNote } from './StudioFootNote';
-import { StudioLidarCard } from './StudioLidarCard';
 import { LidarFootMessage } from './StudioLidarFootMessage';
 import { LidarKey } from './StudioLidarKey';
+import { StudioLidarRows } from './StudioLidarRows';
 
 /**
  * LiDAR's own parts in the studio's 3D view (`T-M05-002`, LiDAR made simple): its round button in
@@ -239,7 +239,7 @@ export const StudioLidarParts = memo(function StudioLidarParts({
   return (
     <>
       {holder === 'rows' ? (
-        <StudioLidarCard studio={studio} words={words} atFoot footRef={foot.rows} />
+        <StudioLidarRows studio={studio} words={words} atFoot footRef={foot.rows} />
       ) : null}
       {holder === 'lidar' ? (
         <StudioLidarFoot studio={studio} words={words} footRef={foot.lidar} />

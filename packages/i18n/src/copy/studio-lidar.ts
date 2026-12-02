@@ -20,8 +20,13 @@ type T = Translator['t'];
 const LIDAR = {
   lidar: /*i18n*/ { id: 'LiDAR' },
   lidarOff: /*i18n*/ { id: 'Turn LiDAR off' },
-  cardOpen: /*i18n*/ { id: 'Sunlight, See-through and Scan height' },
-  cardFold: /*i18n*/ { id: 'Fold the LiDAR card' },
+  /** The two rows (the LiDAR board): their spoken name, and the phone's sliders tool that opens them. */
+  rows: /*i18n*/ { id: 'Compare and Scan height' },
+  rowsClose: /*i18n*/ { id: 'Close Compare and Scan height' },
+  /** Compare's row: the drawn roofs against the scan; its two ends. */
+  compare: /*i18n*/ { id: 'Compare' },
+  compareScan: /*i18n*/ { id: 'Scan' },
+  compareDrawn: /*i18n*/ { id: 'Drawn' },
   scanHeight: /*i18n*/ { id: 'Scan height' },
   /** Under the Scan height slider (D5): moving the scan moves every shade result worked on it. */
   scanHeightNote: /*i18n*/ { id: 'Shade times and Sunlight change with it.' },
@@ -105,8 +110,11 @@ export function studioLidarWords(t: T) {
   return {
     lidar: t(LIDAR.lidar),
     lidarOff: t(LIDAR.lidarOff),
-    lidarCardOpen: t(LIDAR.cardOpen),
-    lidarCardFold: t(LIDAR.cardFold),
+    lidarRows: t(LIDAR.rows),
+    lidarRowsClose: t(LIDAR.rowsClose),
+    lidarCompare: t(LIDAR.compare),
+    lidarCompareScan: t(LIDAR.compareScan),
+    lidarCompareDrawn: t(LIDAR.compareDrawn),
     lidarScanHeight: t(LIDAR.scanHeight),
     lidarScanHeightNote: t(LIDAR.scanHeightNote),
     lidarLook: t(LIDAR.look),

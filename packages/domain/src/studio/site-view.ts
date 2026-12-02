@@ -58,6 +58,13 @@ export const LIDAR_START: LidarView = {
  */
 export const lidarHoldsStrip = (view: LidarView): boolean => view.on && !view.rowsAtFoot;
 
+/**
+ * Something of LiDAR's holds a phone's foot alone (L25, L28): its rows, or the scan's waiting,
+ * failed or offline line (`scanWaits`). The foot's other controls — Zoom — step aside for it.
+ */
+export const lidarHoldsFoot = (view: LidarView, scanWaits: boolean): boolean =>
+  view.on && view.rowsAtFoot && (view.rows || scanWaits);
+
 export type LidarEvent =
   /** The LiDAR button: on, its rows closed (a phone opens them on demand); or off. */
   | { readonly kind: 'toggle'; readonly rowsAtFoot: boolean }

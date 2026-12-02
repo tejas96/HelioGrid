@@ -9,7 +9,7 @@ import { StudioCompass, type StudioCompassHandle } from './StudioCompass';
 import { useFilePick } from './StudioFilePick';
 import { StudioLengthBox } from './StudioLengthBox';
 import { LidarHeadStart, LidarHint, LidarLooks, lidarShown } from './StudioLidar';
-import { StudioLidarCard } from './StudioLidarCard';
+import { StudioLidarRows } from './StudioLidarRows';
 import type { ChipLineUp } from './StudioLineUpTag';
 import { useMoving } from './StudioMoving';
 import { StudioPictureCards } from './StudioPictureCards';
@@ -172,7 +172,7 @@ export const StudioCanvasHead = memo(function StudioCanvasHead({
           <div className="hg-studio-under-end">
             {/* Under the compass first (board frame 13): where the sun stands, then LiDAR's card. */}
             <StudioSunBearing words={words} />
-            <StudioLidarCard studio={studio} words={words} atFoot={false} footRef={null} />
+            <StudioLidarRows studio={studio} words={words} atFoot={false} footRef={null} />
           </div>
         </div>
         <HeadLengthBox studio={studio} words={words} />

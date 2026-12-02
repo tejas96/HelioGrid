@@ -21,6 +21,10 @@ import type {
  */
 export type LidarScan = 'coming' | 'in' | 'unreached' | 'failed' | 'none';
 
+/** The scan on its way, or not opened (failed, offline): one line holds a phone's foot (L28). */
+export const lidarScanWaits = (scan: LidarScan): boolean =>
+  scan === 'coming' || scan === 'failed' || scan === 'unreached';
+
 /** A pin on a drawn roof — the screen reads its top from the model — and its share of the sun. */
 export interface LidarPin {
   readonly index: number;
