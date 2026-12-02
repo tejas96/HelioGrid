@@ -237,6 +237,43 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The date chip is a tap high too, and gold while a date of the person's own is the day. */
+.hg-time-date::before {
+  content: "";
+  position: absolute;
+  inset-block: min(0px, calc((var(--studio-piece) - var(--touch-min)) / 2));
+  inset-inline: 0;
+}
+
+.hg-time-date[aria-pressed="true"] {
+  color: var(--scene-sun-ink);
+  background: var(--scene-sun-gold);
+  font-weight: var(--fw-semibold);
+}
+
+/* While its calendar is open the chip wears a thin ring. */
+.hg-time-date[aria-expanded="true"] {
+  box-shadow: inset 0 0 0 var(--hg-studio-line) var(--scene-mark);
+}
+
+/* A date of the person's own: the app's calendar, over the strip (board frame 6). */
+.hg-time-calendar {
+  position: absolute;
+  z-index: 3;
+  inset-block-end: calc(100% + var(--studio-gap));
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  padding: var(--sp-2);
+  border-radius: var(--r-card-functional);
+  color: var(--text-primary);
+}
+
+/* On an upright phone it spans the foot, as the strip does. */
+.hg-time-strip[data-alone="true"] .hg-time-calendar {
+  inset-inline: 0;
+  transform: none;
+}
+
 /* The sun stays down all day: one line in the day line's place. */
 .hg-time-down {
   grid-column: 1 / 4;

@@ -2,7 +2,9 @@ import type { Coordinate } from '../format/areas';
 import {
   type CalendarDay,
   type SunDay,
+  type SunDayChip,
   type SunDayLight,
+  sameCalendarDay,
   siteDayOf,
   siteMidnightMs,
   sunChipDay,
@@ -15,15 +17,34 @@ const MS_PER_MINUTE = 60_000;
 const MS_PER_DAY = 86_400_000;
 
 /**
- * The time strip's pick (`T-M05-002`, part g): the day picked from its chips and the moment on its
- * day line, kept on the line; as it opens, as it opens again, on another day, and slid. The pick
- * is the moment's, never stored.
+ * The time strip's pick (`T-M05-002`, part g): the day picked — a chip's, or a date of the person's
+ * own — and the moment on its day line, kept on the line; as it opens, as it opens again, on
+ * another day, and slid. The pick is the moment's, never stored.
  */
 
-/** The day picked and the moment on it. */
-export interface SunPick {
-  readonly day: SunDay;
-  readonly atMs: number;
+/**
+ * The day picked and the moment on it: one of the chips' days — which follows the chips, so Today
+ * moves on at midnight — or a date of the person's own (board frame 6).
+ */
+export type SunPick =
+  | { readonly day: SunDay; readonly atMs: number }
+  | { readonly day: 'date'; readonly on: CalendarDay; readonly atMs: number };
+
+/** What a pick is on, apart from its moment: a chip's key, or the date itself. */
+export type SunPicked = SunDay | CalendarDay;
+
+/** The day of a pick, the same value through every moment of it: a play works its day once. */
+export const sunPickedOf = (pick: SunPick): SunPicked => (pick.day === 'date' ? pick.on : pick.day);
+
+/** The calendar day a pick is on: its own date, or its chip's as the chips stand now. */
+function dateOf(pick: SunPick, chips: readonly SunDayChip[]): CalendarDay | null {
+  return pick.day === 'date' ? pick.on : sunChipDay(chips, pick.day);
+}
+
+/** How long after its day's midnight a pick stands: its clock time; midday where its day is not known. */
+function intoDayOf(pick: SunPick, chips: readonly SunDayChip[], timeZone: string): number {
+  const from = dateOf(pick, chips);
+  return from === null ? MS_PER_DAY / 2 : pick.atMs - siteMidnightMs(timeZone, from);
 }
 
 /** The middle of a day of the site's clock: where a pick lands when the sun stays down. */
@@ -50,16 +71,17 @@ export function sunPickOpened(place: Coordinate, timeZone: string, nowMs: number
   return { day: 'today', atMs: inside ? nowMs : Math.round(atMs) };
 }
 
-/** A day's chip at a clock time — so long after its midnight — kept within its sun. */
+/** A day at a clock time — so long after its midnight — kept within its sun. */
 function pickOn(
-  day: SunDay,
+  day: SunPick['day'],
   on: CalendarDay,
   intoDayMs: number,
   place: Coordinate,
   timeZone: string,
 ): SunPick {
   const light = sunDayLightOf(place, timeZone, on);
-  return { day, atMs: onLine(siteMidnightMs(timeZone, on) + intoDayMs, light, timeZone, on) };
+  const atMs = onLine(siteMidnightMs(timeZone, on) + intoDayMs, light, timeZone, on);
+  return day === 'date' ? { day, on, atMs } : { day, atMs };
 }
 
 /**
@@ -73,10 +95,8 @@ export function sunPickReopened(
   timeZone: string,
   nowMs: number,
 ): SunPick {
-  const to =
-    kept === null
-      ? null
-      : sunChipDay(sunDayChips(place.latitude, siteDayOf(timeZone, nowMs)), kept.day);
+  const chips = sunDayChips(place.latitude, siteDayOf(timeZone, nowMs));
+  const to = kept === null ? null : dateOf(kept, chips);
   if (kept === null || to === null) return sunPickOpened(place, timeZone, nowMs);
   const intoDay = kept.atMs - siteMidnightMs(timeZone, siteDayOf(timeZone, kept.atMs));
   return pickOn(kept.day, to, intoDay, place, timeZone);
@@ -91,11 +111,25 @@ export function sunPickDay(
   nowMs: number,
 ): SunPick {
   const chips = sunDayChips(place.latitude, siteDayOf(timeZone, nowMs));
-  const from = sunChipDay(chips, pick.day);
   const to = sunChipDay(chips, day);
   if (to === null) return pick;
-  const intoDay = from === null ? MS_PER_DAY / 2 : pick.atMs - siteMidnightMs(timeZone, from);
-  return pickOn(day, to, intoDay, place, timeZone);
+  return pickOn(day, to, intoDayOf(pick, chips, timeZone), place, timeZone);
+}
+
+/**
+ * A date of the person's own (board frame 6): the same clock time on that date, kept within its
+ * sun. A date that is a chip's own day is that chip's — its chip lights, not the date's.
+ */
+export function sunPickDate(
+  pick: SunPick,
+  on: CalendarDay,
+  place: Coordinate,
+  timeZone: string,
+  nowMs: number,
+): SunPick {
+  const chips = sunDayChips(place.latitude, siteDayOf(timeZone, nowMs));
+  const chip = chips.find((each) => sameCalendarDay(each.on, on));
+  return pickOn(chip?.key ?? 'date', on, intoDayOf(pick, chips, timeZone), place, timeZone);
 }
 
 /**

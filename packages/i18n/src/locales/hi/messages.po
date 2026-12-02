@@ -1265,7 +1265,7 @@ msgid "{days}-day trial · {range}"
 msgstr "{days}-दिन का ट्रायल · {range}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:33
+#: src/copy/studio-sun.ts:35
 msgid "{degrees}° {point}"
 msgstr "{degrees}° {point}"
 
@@ -1457,7 +1457,7 @@ msgstr "{first} {second}"
 #: src/copy/catalog-add-item.ts:59
 #: src/copy/list-join.ts:12
 #: src/copy/proposal-screens-words.ts:240
-#: src/copy/studio-sun.ts:48
+#: src/copy/studio-sun.ts:50
 msgid "{first} and {second}"
 msgstr "{first} और {second}"
 
@@ -3010,7 +3010,7 @@ msgid "{role} · {company}"
 msgstr "{role} · {company}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:51
+#: src/copy/studio-sun.ts:53
 msgid "{roof} · {shade}"
 msgstr "{roof} · {shade}"
 
@@ -3438,7 +3438,7 @@ msgid "{unread} unread · {total} in the last {days} days"
 msgstr "{unread} अपठित · पिछले {days} दिनों में {total}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:34
+#: src/copy/studio-sun.ts:36
 msgid "{up}° up"
 msgstr "{up}° ऊपर"
 
@@ -5956,7 +5956,7 @@ msgid "Below the company’s cost"
 msgstr "कंपनी की लागत से कम"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:35
+#: src/copy/studio-sun.ts:37
 msgid "Below the horizon"
 msgstr "क्षितिज के नीचे"
 
@@ -7201,12 +7201,12 @@ msgid "Close the shape, or tap Undo."
 msgstr "आकार बंद करें, या पहले जैसा करें पर टैप करें।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:27
+#: src/copy/studio-sun.ts:29
 msgid "Close the sun"
 msgstr "सूरज बंद करें"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:52
+#: src/copy/studio-sun.ts:54
 msgid "Close the sun path"
 msgstr "सूरज का रास्ता बंद करें"
 
@@ -9174,7 +9174,7 @@ msgid "DXF, SVG and PDF export"
 msgstr "DXF, SVG और PDF एक्सपोर्ट"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:38
+#: src/copy/studio-sun.ts:40
 msgid "E"
 msgstr "पू"
 
@@ -14519,7 +14519,7 @@ msgid "My Visits Today"
 msgstr "आज की मेरी विज़िट"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:36
+#: src/copy/studio-sun.ts:38
 msgid "N"
 msgstr "उ"
 
@@ -14605,7 +14605,7 @@ msgid "Named in the report, never dropped quietly."
 msgstr "रिपोर्ट में लिखा जाता है, चुपचाप हटाया नहीं जाता।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:37
+#: src/copy/studio-sun.ts:39
 msgid "NE"
 msgstr "उपू"
 
@@ -15754,7 +15754,7 @@ msgid "No sequence here"
 msgstr "यहाँ कोई क्रम नहीं"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:49
+#: src/copy/studio-sun.ts:51
 msgid "No shade"
 msgstr "कोई छाया नहीं"
 
@@ -16852,7 +16852,7 @@ msgid "Numbered list"
 msgstr "क्रमांकित सूची"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:43
+#: src/copy/studio-sun.ts:45
 msgid "NW"
 msgstr "उप"
 
@@ -18012,7 +18012,7 @@ msgid "Past what’s included"
 msgstr "शामिल सीमा से ज़्यादा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:26
+#: src/copy/studio-sun.ts:28
 msgid "Pause"
 msgstr "रोकें"
 
@@ -18480,6 +18480,11 @@ msgid "Pick a brand"
 msgstr "ब्रांड चुनें"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-sun.ts:25
+msgid "Pick a date: {date}"
+msgstr "तारीख चुनें: {date}"
+
+#. js-lingui-explicit-id
 #: src/copy/customer-merge.ts:28
 msgid "Pick a different record"
 msgstr "कोई और रिकॉर्ड चुनें"
@@ -18829,7 +18834,7 @@ msgid "Play the call from {offset}, {turn}"
 msgstr "कॉल {offset} से चलाएँ, {turn}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:25
+#: src/copy/studio-sun.ts:27
 msgid "Play the day"
 msgstr "दिन चलाएँ"
 
@@ -20752,7 +20757,7 @@ msgid "Runs until"
 msgstr "कब तक चलेगा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:40
+#: src/copy/studio-sun.ts:42
 msgid "S"
 msgstr "द"
 
@@ -21174,7 +21179,7 @@ msgid "Scheduled"
 msgstr "तय"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:39
+#: src/copy/studio-sun.ts:41
 msgid "SE"
 msgstr "दपू"
 
@@ -21392,7 +21397,7 @@ msgid "See-through"
 msgstr "पारदर्शिता"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:45
+#: src/copy/studio-sun.ts:47
 msgid "Seen from the middle of {roof}"
 msgstr "{roof} के बीच से देखा गया"
 
@@ -21706,7 +21711,7 @@ msgid "Several products we carry matched this row. Nothing was created."
 msgstr "हमारे कई प्रोडक्ट इस पंक्ति से मेल खाए। कुछ नहीं बनाया गया।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:47
+#: src/copy/studio-sun.ts:49
 msgid "Shade {times}"
 msgstr "छाया {times}"
 
@@ -22960,12 +22965,12 @@ msgid "Sun on this roof, before system losses"
 msgstr "इस छत पर धूप, सिस्टम के नुकसान से पहले"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:44
+#: src/copy/studio-sun.ts:46
 msgid "Sun path"
 msgstr "सूरज का रास्ता"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:28
+#: src/copy/studio-sun.ts:30
 msgid "Sun path and shade times"
 msgstr "सूरज का रास्ता और छाया का समय"
 
@@ -22980,12 +22985,12 @@ msgid "Sunlight, See-through and Scan height"
 msgstr "धूप, पारदर्शिता और स्कैन की ऊँचाई"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:30
+#: src/copy/studio-sun.ts:32
 msgid "Sunrise {time}"
 msgstr "सूर्योदय {time}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:31
+#: src/copy/studio-sun.ts:33
 msgid "Sunset {time}"
 msgstr "सूर्यास्त {time}"
 
@@ -23062,7 +23067,7 @@ msgid "Suryodaya Solar Solutions"
 msgstr "सूर्योदय सोलर सॉल्यूशंस"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:41
+#: src/copy/studio-sun.ts:43
 msgid "SW"
 msgstr "दप"
 
@@ -24860,12 +24865,12 @@ msgid "The sun path did not open."
 msgstr "सूरज का रास्ता नहीं खुला।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:29
+#: src/copy/studio-sun.ts:31
 msgid "The sun stays down that day."
 msgstr "उस दिन सूरज नहीं निकलता।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:46
+#: src/copy/studio-sun.ts:48
 msgid "The sun’s paths over the skyline this roof sees"
 msgstr "इस छत से दिखने वाली क्षितिज-रेखा के ऊपर सूरज के रास्ते"
 
@@ -25759,7 +25764,7 @@ msgid "Time"
 msgstr "समय"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:24
+#: src/copy/studio-sun.ts:26
 msgid "Time of day"
 msgstr "दिन का समय"
 
@@ -27032,7 +27037,7 @@ msgid "Voltage temperature coefficient (%/°C)"
 msgstr "वोल्टेज तापमान गुणांक (%/°C)"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:42
+#: src/copy/studio-sun.ts:44
 msgid "W"
 msgstr "प"
 

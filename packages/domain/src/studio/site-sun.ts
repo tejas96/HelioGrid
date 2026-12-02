@@ -101,10 +101,25 @@ export function siteTimeZoneOf(timeZone: string | null, longitude: number): stri
   return hours > 0 ? `Etc/GMT-${hours}` : `Etc/GMT+${-hours}`;
 }
 
+const two = (value: number) => String(value).padStart(2, '0');
+const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** A calendar day as a date field writes it: `2027-02-14`. */
+export const calendarDayIso = (on: CalendarDay): string =>
+  `${String(on.year).padStart(4, '0')}-${two(on.month)}-${two(on.day)}`;
+
+/** The day a date field's text names; `null` for text that is no day of the calendar. */
+export function calendarDayOfIso(text: string): CalendarDay | null {
+  const [, year, month, day] = ISO_DAY.exec(text)?.map(Number) ?? [];
+  if (year === undefined || month === undefined || day === undefined) return null;
+  // A day the calendar does not have (30 Feb, month 13) rolls over to another: it is no day.
+  const real = localDate(Date.UTC(year, month - 1, day), 'Etc/UTC') === text;
+  return real ? { year, month, day } : null;
+}
+
 /** The day the site's clock reads at an instant. */
 export function siteDayOf(timeZone: string, atMs: number): CalendarDay {
-  const [year = 0, month = 1, day = 1] = localDate(atMs, timeZone).split('-').map(Number);
-  return { year, month, day };
+  return calendarDayOfIso(localDate(atMs, timeZone)) ?? { year: 0, month: 1, day: 1 };
 }
 
 /** The hour and minute the site's clock reads at an instant. */
@@ -189,6 +204,9 @@ export function sunSpanOf(light: SunDayLight): { fromMs: number; toMs: number } 
   if (light.kind === 'day') return { fromMs: light.sunriseMs, toMs: light.sunsetMs };
   return light.kind === 'midnight_sun' ? { fromMs: light.fromMs, toMs: light.toMs } : null;
 }
+
+export const sameCalendarDay = (a: CalendarDay, b: CalendarDay) =>
+  a.year === b.year && a.month === b.month && a.day === b.day;
 
 /** The date a day chip stands for; `null` for a chip the site's half of the globe does not have. */
 export const sunChipDay = (chips: readonly SunDayChip[], day: SunDay): CalendarDay | null =>

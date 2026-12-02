@@ -2,9 +2,10 @@
 import type { TranslatedText } from '@heliogrid/contracts';
 import type { StudioScreen } from '@heliogrid/data/react';
 import type { SunBarView, SunDayLine, SunShade, SunShadeShown } from '@heliogrid/domain';
-import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
+import { calendarWords, type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
 import {
+  Calendar,
   IconButton,
   Pressable,
   ShellGlyph,
@@ -12,7 +13,9 @@ import {
   useFormat,
   useReducedMotion,
 } from '@heliogrid/ui';
-import { memo, type Ref } from 'react';
+import { memo, type Ref, useRef } from 'react';
+import { useFocusBack } from '../hooks/use-focus-back';
+import { usePressAway } from '../hooks/use-press-away';
 
 type Moves = StudioScreen['moves'];
 const NO_SHADE: readonly SunShade[] = [];
@@ -20,16 +23,22 @@ const NO_SHADE: readonly SunShade[] = [];
 const LINE = 1;
 
 /**
- * Row 1: the four days, always in view, and the date of the day picked. It stays as it is through
- * a slide and a play: only a new day draws it again.
+ * Row 1: the four days, always in view, and the date of the day picked — a chip that opens the
+ * calendar, for a date of the person's own (board frame 6). It stays as it is through a slide and
+ * a play: only a new day draws it again.
  */
 const Days = memo(function Days({
   chips,
   day,
   date,
+  calendar,
   words,
   moves,
-}: Pick<SunBarView, 'chips' | 'day' | 'date'> & { words: StudioCanvasWords; moves: Moves }) {
+}: Pick<SunBarView, 'chips' | 'day' | 'date'> & {
+  calendar: boolean;
+  words: StudioCanvasWords;
+  moves: Moves;
+}) {
   const format = useFormat();
   const months = format.monthNames('short');
   const dateOf = (on: SunBarView['date']) => words.sunDate(on.day, months[on.month - 1] ?? '');
@@ -48,13 +57,46 @@ const Days = memo(function Days({
           </Pressable>
         ))}
       </span>
-      <span className="hg-time-chip hg-time-date">
+      <Pressable
+        className="hg-time-chip hg-time-date"
+        accessibilityRole="button"
+        accessibilityLabel={words.sunPickDate(dateOf(date))}
+        accessibilityState={{ selected: day === 'date', expanded: calendar }}
+        onPress={() => moves.showSunCalendar(!calendar)}
+      >
         <ShellGlyph name="calendar" size="sm" tone="current" />
         {dateOf(date)}
-      </span>
+      </Pressable>
     </div>
   );
 });
+
+const dateChip = () => document.querySelector<HTMLElement>('button.hg-time-date');
+
+/**
+ * The app's own calendar over the strip (board frame 6): a tap on a date picks it and closes the
+ * calendar; a press outside it, Esc and the phone's back put it away. The focus then goes back to
+ * the date chip that opened it.
+ */
+function DateCalendar({ open, date, moves }: { open: boolean; date: string; moves: Moves }) {
+  const t = useTranslate();
+  const box = useRef<HTMLDivElement>(null);
+  usePressAway(box, open, () => moves.showSunCalendar(false), '.hg-time-date');
+  useFocusBack(open, dateChip);
+  if (!open) return null;
+  return (
+    <div ref={box} className="hg-studio-glass hg-time-calendar">
+      <Calendar
+        words={calendarWords(t)}
+        value={date}
+        density="functional"
+        onChange={(value) => {
+          if (typeof value === 'string') moves.pickSunDate(value);
+        }}
+      />
+    </div>
+  );
+}
 
 /**
  * The roof's shade on the day line: dim where the roof is in shade, the line's own bright where it
@@ -210,7 +252,8 @@ const ShadeLine = memo(function ShadeLine({
 
 /**
  * The one time strip (board frames 1 to 15), the same in the 3D view and in LiDAR: three thin rows
- * with no card behind them, so the scene shows between its parts. Row 1 the days and the date; row
+ * with no card behind them, so the scene shows between its parts. Row 1 the days and the date,
+ * which opens the calendar; row
  * 2 Play, the day line — bright where the roof has sun, dim where it is in shade — and the time;
  * row 3 the roof's shade times, which open the sun chart. On an upright phone it has the foot alone
  * and carries its own ×; where the tools stand beside it, the Sun tool closes it. The sky is the
@@ -229,13 +272,21 @@ export function StudioTimeStrip({
   /** The strip holds the foot: the camera frames above it. */
   footRef: Ref<HTMLElement> | null;
 }) {
-  const { view, playing, chart } = studio.sunBar;
+  const { view, playing, chart, calendar, date } = studio.sunBar;
   const { moves, sunShade } = studio;
   if (view === null) return null;
   const roof = studio.topMarks[studio.sunChartRoof]?.name;
   return (
     <section ref={footRef} className="hg-time-strip" data-alone={alone} aria-label={words.sun}>
-      <Days chips={view.chips} day={view.day} date={view.date} words={words} moves={moves} />
+      <Days
+        chips={view.chips}
+        day={view.day}
+        date={view.date}
+        calendar={calendar}
+        words={words}
+        moves={moves}
+      />
+      {date === null ? null : <DateCalendar open={calendar} date={date} moves={moves} />}
       {view.line === null ? (
         <p className="hg-time-down">
           <ShellGlyph name="moon" size="sm" tone="current" />

@@ -2,6 +2,8 @@
 import type { SiteDataWire } from '@heliogrid/contracts';
 import {
   type Coordinate,
+  calendarDayIso,
+  calendarDayOfIso,
   chartAzimuth,
   type Read,
   type StudioView,
@@ -17,7 +19,9 @@ import {
   sunChartPoints,
   sunChartStartOf,
   sunNextHour,
+  sunPickDate,
   sunPickDay,
+  sunPickedOf,
   sunPickReopened,
   sunPickSlid,
   sunPlayedTo,
@@ -35,6 +39,13 @@ export interface SunBarMoves {
   /** × or the Sun tool: the strip closes and the scene goes back to now; the view stays. */
   closeSun(): void;
   pickSunDay(day: SunDay): void;
+  /**
+   * A date of the person's own, as the calendar writes it (`2027-02-14`); it closes the calendar.
+   * Text that is no day picks nothing.
+   */
+  pickSunDate(date: string): void;
+  /** The date chip opens the calendar over the strip, or puts it away. */
+  showSunCalendar(open: boolean): void;
   /** The handle moved to `minutes` after sunrise. */
   slideSun(minutes: number): void;
   /** Play the day to sunset, 30 minutes of sun a second, or under Reduce Motion (`still`) hour by hour. */
@@ -50,6 +61,10 @@ export interface SunBarState {
   readonly playing: boolean;
   /** The sun chart is open over the bar. */
   readonly chart: boolean;
+  /** The calendar is open over the strip, for a date of the person's own. */
+  readonly calendar: boolean;
+  /** The day picked as the calendar writes it (`2026-12-02`); `null` while the strip is closed. */
+  readonly date: string | null;
 }
 
 /**
@@ -75,6 +90,7 @@ export function useSunBar({
   const [sun, setSun] = useState<SunHeld | null>(null);
   const [playing, setPlaying] = useState<{ still: boolean } | null>(null);
   const [chart, setChart] = useState(false);
+  const [calendar, setCalendar] = useState(false);
   const opened = useRef(Date.now());
   // The site's own zone once the data names it — at sea, the hour zone of its longitude.
   const data = read.kind === 'ready' ? read.value : null;
@@ -83,14 +99,15 @@ export function useSunBar({
   const opening = useMemo(() => (pin === null ? null : sceneSunAt(pin, opened.current)), [pin]);
   // The day is worked once for the day, the place and the clock; a play moves only the moment.
   const shown = sun?.open ? sun : null;
-  const day = shown?.pick.day ?? null;
+  // A chip's key or the date itself: the same value at every moment of the pick's day.
+  const picked = shown === null ? null : sunPickedOf(shown.pick);
   const nowMs = shown?.nowMs ?? null;
   const today = useMemo(
     () =>
-      day === null || nowMs === null || pin === null || timeZone === null
+      picked === null || nowMs === null || pin === null || timeZone === null
         ? null
-        : sunBarDayOf(day, pin, timeZone, nowMs),
-    [day, nowMs, pin, timeZone],
+        : sunBarDayOf(picked, pin, timeZone, nowMs),
+    [picked, nowMs, pin, timeZone],
   );
   const atMs = shown?.pick.atMs ?? null;
   const view = useMemo(
@@ -118,9 +135,11 @@ export function useSunBar({
   const light = useMemo(() => (lit === null ? null : sceneLightViewOf(lit)), [lit]);
   const isPlaying = playing !== null;
   const charted = chart && view !== null;
+  const dated = calendar && view !== null;
+  const date = today === null ? null : calendarDayIso(today.date);
   const sunBar = useMemo(
-    () => ({ view, playing: isPlaying, chart: charted }),
-    [view, isPlaying, charted],
+    () => ({ view, playing: isPlaying, chart: charted, calendar: dated, date }),
+    [view, isPlaying, charted, dated, date],
   );
   const ready = (then: (place: Coordinate, clock: string) => void) => {
     if (pin !== null && timeZone !== null) then(pin, timeZone);
@@ -140,14 +159,25 @@ export function useSunBar({
       closeSun: () => {
         setPlaying(null);
         setChart(false);
+        setCalendar(false);
         // A pick the person made waits for the next opening; an untouched one is let go.
         setSun((held) => (held === null || !held.own ? null : { ...held, open: false }));
       },
       pickSunDay: (day) =>
         ready((place, clock) => {
           setPlaying(null);
+          setCalendar(false);
           change((at, now) => sunPickDay(at, day, place, clock, now));
         }),
+      pickSunDate: (date) =>
+        ready((place, clock) => {
+          const on = calendarDayOfIso(date);
+          if (on === null) return;
+          setPlaying(null);
+          setCalendar(false);
+          change((at, now) => sunPickDate(at, on, place, clock, now));
+        }),
+      showSunCalendar: setCalendar,
       // A drag while playing moves the sun there, and the play goes on from there (S2.4).
       slideSun: (minutes) => {
         const line = view?.line;
@@ -253,9 +283,15 @@ export function usePauseWhenCovered(covered: boolean, pause: () => void) {
   }, [covered, pause]);
 }
 
-/** The acts that close the sun chart and the sun bar, for the way back (`studioBack`). */
-export function sunBackOf(moves: Pick<SunBarMoves, 'showSunChart' | 'closeSun'>) {
-  return { closeSunChart: () => moves.showSunChart(false), closeSun: moves.closeSun };
+/** The acts that close the calendar, the sun chart and the time strip, for the way back (`studioBack`). */
+export function sunBackOf(
+  moves: Pick<SunBarMoves, 'showSunChart' | 'showSunCalendar' | 'closeSun'>,
+) {
+  return {
+    closeSunCalendar: () => moves.showSunCalendar(false),
+    closeSunChart: () => moves.showSunChart(false),
+    closeSun: moves.closeSun,
+  };
 }
 
 /**

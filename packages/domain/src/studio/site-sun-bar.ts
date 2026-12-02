@@ -5,6 +5,7 @@ import {
   type SunDayChip,
   type SunDayLight,
   type SunPathPoint,
+  sameCalendarDay,
   siteClockOf,
   siteDayOf,
   sunChipDay,
@@ -14,7 +15,7 @@ import {
   sunPathOf,
   sunSpanOf,
 } from './site-sun';
-import type { SunPick } from './site-sun-pick';
+import { type SunPick, type SunPicked, sunPickedOf } from './site-sun-pick';
 import { type SunPosition, sunAt } from './sun';
 
 /**
@@ -60,7 +61,8 @@ export interface SunDayLine {
 
 export interface SunBarView {
   readonly chips: readonly SunDayChip[];
-  readonly day: SunDay;
+  /** The chip that is lit: a chip's day, or `date` for a date of the person's own. */
+  readonly day: SunPick['day'];
   readonly date: CalendarDay;
   readonly light: SunDayLight['kind'];
   /** `null` where the sun stays down all day. */
@@ -100,7 +102,8 @@ const minutesBetween = (fromMs: number, toMs: number) => (toMs - fromMs) / MS_PE
 /** A day of the bar, worked once for the day: everything but the moment on it. */
 export interface SunBarDay {
   readonly chips: readonly SunDayChip[];
-  readonly day: SunDay;
+  /** The chip that is lit: a chip's day, or `date` for a date of the person's own. */
+  readonly day: SunPick['day'];
   readonly date: CalendarDay;
   readonly light: SunDayLight['kind'];
   /** The line's ends and hours; `null` where the sun stays down. */
@@ -115,9 +118,6 @@ export interface SunGhost {
   readonly day: SunDay;
   readonly path: readonly SunPathPoint[];
 }
-
-const sameDay = (a: CalendarDay, b: CalendarDay) =>
-  a.year === b.year && a.month === b.month && a.day === b.day;
 
 /**
  * A day's path from its sunrise to its sunset — the sun is up all along it, by the one horizon —
@@ -142,7 +142,7 @@ function ghostsOf(
   const drawn: CalendarDay[] = [date];
   const ghosts: SunGhost[] = [];
   for (const chip of chips) {
-    if (drawn.some((on) => sameDay(on, chip.on))) continue;
+    if (drawn.some((on) => sameCalendarDay(on, chip.on))) continue;
     drawn.push(chip.on);
     const path = upPathOf(place, timeZone, chip.on);
     if (path.length > 1) ghosts.push({ day: chip.key, path });
@@ -155,13 +155,16 @@ function ghostsOf(
  * sun's path with its hours. It holds for every moment of the day, so a play works it once.
  */
 export function sunBarDayOf(
-  day: SunDay,
+  picked: SunPicked,
   place: Coordinate,
   timeZone: string,
   nowMs: number,
 ): SunBarDay {
   const chips = sunDayChips(place.latitude, siteDayOf(timeZone, nowMs));
-  const date = sunChipDay(chips, day) ?? siteDayOf(timeZone, nowMs);
+  // A chip's day, or a date of the person's own: the date chip's.
+  const day = typeof picked === 'string' ? picked : 'date';
+  const date =
+    typeof picked === 'string' ? (sunChipDay(chips, picked) ?? siteDayOf(timeZone, nowMs)) : picked;
   const light = sunDayLightOf(place, timeZone, date);
   const range = sunSpanOf(light);
   const ghosts = ghostsOf(chips, date, place, timeZone);
@@ -223,5 +226,6 @@ export function sunBarViewOf(
   timeZone: string,
   nowMs: number,
 ): SunBarView {
-  return sunBarAt(sunBarDayOf(pick.day, place, timeZone, nowMs), pick.atMs, place, timeZone);
+  const day = sunBarDayOf(sunPickedOf(pick), place, timeZone, nowMs);
+  return sunBarAt(day, pick.atMs, place, timeZone);
 }

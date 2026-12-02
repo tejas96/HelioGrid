@@ -184,3 +184,85 @@ describe('the shade line of the time strip', () => {
     expect(view.result.current.sunShade).toEqual({ kind: 'none' });
   });
 });
+
+/**
+ * A date of the person's own (board frame 6, P3): the date chip opens the calendar; a date picked
+ * closes it and is the strip's day; the way back closes the calendar first.
+ */
+describe('a date of the person’s own', () => {
+  const FEB_14 = { year: 2027, month: 2, day: 14 };
+  async function sunOpen() {
+    origin.site = { ...origin.site, pin: SANGLI.pin };
+    personsPlace();
+    const view = await opened();
+    act(() => view.result.current.moves.see('3d'));
+    act(() => view.result.current.moves.openSun());
+    return view;
+  }
+
+  it('the calendar opens from the date chip; a date picked is the day, and closes it', async () => {
+    const view = await sunOpen();
+    expect(view.result.current.sunBar.calendar).toBe(false);
+    act(() => view.result.current.moves.showSunCalendar(true));
+    expect(view.result.current.sunBar.calendar).toBe(true);
+    act(() => view.result.current.moves.pickSunDate('2027-02-14'));
+    const { sunBar, sunShade } = view.result.current;
+    expect([sunBar.view?.day, sunBar.view?.date, sunBar.calendar]).toEqual(['date', FEB_14, false]);
+    expect(sunBar.date).toBe('2027-02-14');
+    // Text that is no day picks nothing.
+    act(() => view.result.current.moves.pickSunDate('2027-02-30'));
+    expect(view.result.current.sunBar.date).toBe('2027-02-14');
+    // Row 3 is that date's shade, by the one model.
+    expect(sunShade.kind).toBe('known');
+  });
+
+  it('a play works a date’s day once: its path is the same object from frame to frame', async () => {
+    const view = await sunOpen();
+    act(() => view.result.current.moves.pickSunDate('2027-02-14'));
+    const path = view.result.current.sunBar.view?.path;
+    act(() => view.result.current.moves.slideSun(200));
+    expect(view.result.current.sunBar.view?.path).toBe(path);
+  });
+
+  it('a day chip picked while the calendar is open closes it', async () => {
+    const view = await sunOpen();
+    act(() => view.result.current.moves.showSunCalendar(true));
+    act(() => view.result.current.moves.pickSunDay('winter'));
+    expect(view.result.current.sunBar.calendar).toBe(false);
+  });
+
+  it('the way back closes the calendar, then the chart, then the strip (P14)', async () => {
+    const view = await sunOpen();
+    act(() => view.result.current.moves.showSunChart(true));
+    act(() => view.result.current.moves.showSunCalendar(true));
+    const open = () => {
+      const { sunBar } = view.result.current;
+      return [sunBar.calendar, sunBar.chart, sunBar.view !== null];
+    };
+    expect(open()).toEqual([true, true, true]);
+    act(() => void view.result.current.moves.back());
+    expect(open()).toEqual([false, true, true]);
+    act(() => void view.result.current.moves.back());
+    expect(open()).toEqual([false, false, true]);
+    act(() => void view.result.current.moves.back());
+    expect(open()).toEqual([false, false, false]);
+  });
+
+  it('the date and its time are kept past a close, and into LiDAR', async () => {
+    const view = await sunOpen();
+    act(() => view.result.current.moves.pickSunDate('2027-02-14'));
+    act(() => view.result.current.moves.slideSun(240));
+    act(() => view.result.current.moves.showSunCalendar(true));
+    act(() => view.result.current.moves.closeSun());
+    act(() => view.result.current.lidar.moves.toggle(false));
+    await waitFor(() => expect(view.result.current.sunBar.view).not.toBeNull());
+    const bar = view.result.current.sunBar;
+    expect([bar.view?.day, bar.view?.date, Math.round(bar.view?.line?.minutes ?? 0)]).toEqual([
+      'date',
+      FEB_14,
+      240,
+    ]);
+    // The calendar does not come back with the strip.
+    expect(bar.calendar).toBe(false);
+  });
+});

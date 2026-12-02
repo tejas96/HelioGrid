@@ -44,6 +44,8 @@ function run(open: Partial<StudioBackFacts>) {
     closeView: () => done.push('view'),
     sun: 'closed',
     sunHeld: false,
+    sunCalendar: false,
+    closeSunCalendar: () => done.push('sun calendar'),
     closeSunChart: () => done.push('sun chart'),
     closeSun: () => done.push('sun'),
     sheetOpen: false,
@@ -116,6 +118,18 @@ describe('the system back closes the top thing open first, in the one order (T-M
     ],
     ['a roof’s sheet, over the sun chart', { sun: 'chart', sheetOpen: true }, true, ['sheet']],
     ['the sun chart, over its bar', { sun: 'chart' }, true, ['sun chart']],
+    [
+      'the calendar, over the sun chart and the strip',
+      { sun: 'chart', sunCalendar: true },
+      true,
+      ['sun calendar'],
+    ],
+    [
+      'a roof’s sheet, over the calendar',
+      { sun: 'bar', sunCalendar: true, sheetOpen: true },
+      true,
+      ['sheet'],
+    ],
     ['the sun bar, over a draft', { sun: 'bar', step: DRAWING }, true, ['sun']],
     [
       'a roof’s sheet in LiDAR, over the sun bar',

@@ -21,6 +21,8 @@ const SUN = {
   equinox: /*i18n*/ { id: 'Equinox' },
   today: /*i18n*/ { id: 'Today' },
   date: /*i18n*/ { id: '{day} {month}' },
+  // The date chip's spoken name: it shows the date of the day picked, and opens the calendar.
+  pickDate: /*i18n*/ { id: 'Pick a date: {date}' },
   timeOfDay: /*i18n*/ { id: 'Time of day' },
   play: /*i18n*/ { id: 'Play the day' },
   pause: /*i18n*/ { id: 'Pause' },
@@ -93,6 +95,8 @@ export function studioSunWords(t: T) {
     },
     /** A day of the month and its short name: `21 Dec`. */
     sunDate: (day: number, month: string): TranslatedText => t(SUN.date, { day, month }),
+    /** The date chip's spoken name, with the date it shows. */
+    sunPickDate: (date: TranslatedText): TranslatedText => t(SUN.pickDate, { date }),
     sunrise: (time: string): TranslatedText => t(SUN.sunrise, { time }),
     sunset: (time: string): TranslatedText => t(SUN.sunset, { time }),
     /** The sun's direction, `127° SE`, and under it its height, `25° up`. */

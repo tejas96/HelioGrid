@@ -9,8 +9,8 @@ import type { SunBarState } from './use-sun-bar';
  * What can be open over the studio, top first: the one order the way back (the phone's back, Esc)
  * closes in and the foot is held in (`T-M05-002`). Match a corner, then the line-up sheet; the
  * material picker, Roofs; the pictures and the View panel; a Your picture card or a
- * file being read; a roof's sheet; the sun chart,
- * then the sun bar; LiDAR; placing the stairs; the job in hand; a picked corner; a picked roof.
+ * file being read; a roof's sheet; the strip's calendar, the sun chart,
+ * then the time strip; LiDAR; placing the stairs; the job in hand; a picked corner; a picked roof.
  */
 export const STUDIO_ON_TOP = [
   'match',
@@ -22,6 +22,7 @@ export const STUDIO_ON_TOP = [
   'own',
   'sheet',
   'card',
+  'calendar',
   'chart',
   'sun',
   'lidar',
@@ -49,6 +50,8 @@ export interface StudioOpenFacts {
   readonly sun: 'closed' | 'bar' | 'chart';
   /** LiDAR holds the strip open (`lidarHoldsStrip`): it goes with LiDAR, never alone. */
   readonly sunHeld: boolean;
+  /** The calendar is open over the strip, for a date of the person's own. */
+  readonly sunCalendar: boolean;
   readonly stairsPlacing: boolean;
   /** A Your picture card (North, the plan's, its unit), or a file being read. */
   readonly ownPicture: 'none' | 'card' | 'reading';
@@ -95,6 +98,7 @@ export function studioOpenOf(parts: StudioOpenParts): StudioOpenFacts {
     sheetOpen: parts.sheetOpen,
     sun: parts.sunBar.view === null ? 'closed' : parts.sunBar.chart ? 'chart' : 'bar',
     sunHeld: lidarOn && lidarHoldsStrip(view),
+    sunCalendar: parts.sunBar.calendar,
     stairsPlacing: parts.stairsPlacing,
     ownPicture: parts.own.job.kind === 'reading' ? 'reading' : parts.own.cardOpen ? 'card' : 'none',
     step: parts.roofStep,
@@ -114,6 +118,7 @@ export function studioOnTop(facts: StudioOpenFacts): readonly StudioOnTop[] {
     own: facts.ownPicture !== 'none',
     sheet: facts.sheetOpen,
     card: facts.card !== 'none',
+    calendar: facts.sunCalendar && facts.sun !== 'closed',
     chart: facts.sun === 'chart',
     sun: facts.sun !== 'closed',
     lidar: facts.lidar !== 'off',
