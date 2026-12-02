@@ -72,7 +72,11 @@ const LIDAR = {
   footRoofsOnly: /*i18n*/ { id: 'This device shows Sunlight on your roofs only' },
   /** A roof's sun a year, before system losses: kWh/kWp is never translated. */
   sunKwh: /*i18n*/ { id: '{kwh} kWh/kWp' },
-  sunBeforeLosses: /*i18n*/ { id: 'Sun on this roof, before system losses' },
+  /**
+   * What the yearly figure is (D2): the place's yield at the best tilt, less this roof's shade,
+   * before system losses — never the yield of a panel laid on the roof's own plane.
+   */
+  sunBeforeLosses: /*i18n*/ { id: 'Sun on this roof at the best tilt, before system losses' },
   sunKwhShare: /*i18n*/ { id: '{kwh} kWh/kWp · {share}' },
 } as const;
 

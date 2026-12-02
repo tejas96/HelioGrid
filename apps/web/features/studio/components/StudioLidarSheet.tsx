@@ -179,6 +179,12 @@ export function StudioLidarSheet({
           )}
           {lidar.canEdit ? (
             <>
+              {/* With Sunlight on the roof's sun is what was asked: first, never under the fold (D2). */}
+              {lidar.view.sunlight && shown.share !== null ? (
+                <dl className="hg-lidar-facts">
+                  <SunFact lidar={lidar} shown={shown} words={words} />
+                </dl>
+              ) : null}
               <HeightPart {...row} studio={studio} steady={steady} />
               <NudgeCross
                 name={words.lidarMoveName(shown.moves)}
@@ -186,11 +192,6 @@ export function StudioLidarSheet({
                 turnOf={turnOf}
                 onNudge={lidar.moves.arrow}
               />
-              {lidar.view.sunlight && shown.share !== null ? (
-                <dl className="hg-lidar-facts">
-                  <SunFact lidar={lidar} shown={shown} words={words} />
-                </dl>
-              ) : null}
             </>
           ) : (
             <ReaderFacts {...row} />

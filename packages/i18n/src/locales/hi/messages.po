@@ -1650,7 +1650,7 @@ msgid "{kwh} kWh/kWp"
 msgstr "{kwh} kWh/kWp"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:76
+#: src/copy/studio-lidar.ts:80
 msgid "{kwh} kWh/kWp · {share}"
 msgstr "{kwh} kWh/kWp · {share}"
 
@@ -22965,9 +22965,9 @@ msgid "Sun each roof keeps"
 msgstr "हर छत पर मिलने वाली धूप"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:75
-msgid "Sun on this roof, before system losses"
-msgstr "इस छत पर धूप, सिस्टम के नुकसान से पहले"
+#: src/copy/studio-lidar.ts:79
+msgid "Sun on this roof at the best tilt, before system losses"
+msgstr "इस छत पर धूप, सबसे अच्छे झुकाव पर, सिस्टम के नुकसान से पहले"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-sun.ts:45
