@@ -16,7 +16,7 @@ import {
 } from 'three';
 import type { StreetTexture } from '../hooks/use-street-texture';
 import type { ClearGround } from './camera-limits';
-import { cutOf, scanMaterialOf, scanShadowOf, scanUniformsOf } from './lidar-scan-look';
+import { cutOf, roofsOf, scanMaterialOf, scanShadowOf, scanUniformsOf } from './lidar-scan-look';
 import { LidarPinFollower } from './StudioLidarPins';
 import { StudioSunlight } from './StudioSunlight';
 import type { SceneScreen } from './scene-screen';
@@ -36,8 +36,10 @@ export interface LidarScanShown {
   readonly key: { readonly lowM: number; readonly highM: number };
   /** Sunlight on the street as it fills in (S2.6); `null` until its first band. */
   readonly street: StreetTexture | null;
-  /** Sunlight's key: the site's lowest and highest share; `null` until it is in. */
+  /** Sunlight's key: the roofs' low and full sun, as shares; `null` until every roof cell is in. */
   readonly sunKey: { readonly low: number; readonly high: number } | null;
+  /** The site data's building outlines, on the scan's own ground: Sunlight colours inside them. */
+  readonly outlines: readonly (readonly GroundPoint[])[];
 }
 
 const XYZ = 3;
@@ -99,6 +101,8 @@ export function StudioLidarScan({
   const geometry = useMemo(() => geometryOf(shown.mesh), [shown.mesh]);
   const cutCanvas = useMemo(() => document.createElement('canvas'), []);
   const cutTexture = useMemo(() => new CanvasTexture(cutCanvas), [cutCanvas]);
+  const roofsCanvas = useMemo(() => document.createElement('canvas'), []);
+  const roofsTexture = useMemo(() => new CanvasTexture(roofsCanvas), [roofsCanvas]);
   const photo = usePhoto(shown.photo);
   useEffect(
     () => () => {
@@ -111,10 +115,11 @@ export function StudioLidarScan({
       material.dispose();
       shadow.dispose();
       cutTexture.dispose();
+      roofsTexture.dispose();
       uniforms.uRamp.value.dispose();
       uniforms.uSunRamp.value.dispose();
     },
-    [material, shadow, cutTexture, uniforms],
+    [material, shadow, cutTexture, roofsTexture, uniforms],
   );
 
   // The cut covers the scan's own ground, where the drawn roofs stand in the world.
@@ -147,16 +152,33 @@ export function StudioLidarScan({
     palette,
   ]);
 
+  // The buildings' outlines on the scan's own ground: they never move with the line-up, the scan
+  // and they move together.
+  const { outlines } = shown;
+  useEffect(() => {
+    if (box === null) return;
+    const ground = { west: box.min.x, east: box.max.x, south: -box.max.z, north: -box.min.z };
+    roofsOf(outlines, ground, roofsCanvas, palette['scene-mark']);
+    roofsTexture.needsUpdate = true;
+    uniforms.uRoofs.value = roofsTexture;
+    uniforms.uRoofBox.value.set(ground.west, ground.south, ground.east, ground.north);
+    invalidate();
+  }, [box, outlines, roofsCanvas, roofsTexture, uniforms, invalidate, palette]);
+
   const { look, key, street, sunKey } = shown;
   const { lift } = lineUp;
   const piece = shown.photo;
   useEffect(() => {
-    uniforms.uLook.value = look === 'heights' ? 1 : 0;
-    uniforms.uSunOn.value = look === 'sunlight' ? 1 : 0;
+    // Sunlight colours once its key is in, every roof cell with it: nothing moves while they come.
+    uniforms.uSunOn.value = look === 'sunlight' && sunKey !== null ? 1 : 0;
     uniforms.uStreet.value = street?.texture ?? null;
     uniforms.uStreetOn.value = street === null ? 0 : 1;
     if (street !== null) uniforms.uStreetBox.value.copy(street.box);
     if (sunKey !== null) uniforms.uSunKey.value.set(sunKey.low, sunKey.high);
+    invalidate();
+  }, [uniforms, look, street, sunKey, invalidate]);
+  useEffect(() => {
+    uniforms.uLook.value = look === 'heights' ? 1 : 0;
     // The pad lies at the model's ground, wherever the person lifted the map.
     uniforms.uFloor.value = -lift;
     uniforms.uKey.value.set(key.lowM, key.highM);
@@ -165,7 +187,7 @@ export function StudioLidarScan({
     if (piece !== null)
       uniforms.uPhotoBox.value.set(piece.west, piece.south, piece.east, piece.north);
     invalidate();
-  }, [uniforms, look, key, photo, piece, lift, street, sunKey, invalidate]);
+  }, [uniforms, look, key, photo, piece, lift, invalidate]);
 
   return (
     <group position={[lineUp.east, lineUp.lift, -lineUp.north]}>

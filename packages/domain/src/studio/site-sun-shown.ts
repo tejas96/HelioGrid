@@ -139,7 +139,7 @@ export interface RoofSunlight {
   }[];
 }
 
-/** The Sunlight key's two ends: the site's lowest and highest share. */
+/** The Sunlight key's two ends, as shares of the place's full sun. */
 export interface SunlightKey {
   readonly low: number;
   readonly high: number;
@@ -149,35 +149,27 @@ const PER_CENT = 100;
 /** A share is read to a millionth of a per cent before it is rounded: 0.07 is 7 %, not 8 %. */
 const READ_TO = 1e6;
 const perCent = (share: number) => Math.round(share * PER_CENT * READ_TO) / READ_TO;
+/** The key's low end leaves out the lowest twentieth of the roof cells, as the Heights key does. */
+const KEY_LOW_SHARE = 0.05;
+/** The key's high end: the place's full sun. */
+const FULL_SUN = 1;
 
 /**
- * The Sunlight key (board G24, S1.3): from the shadiest metre to the sunniest — of every roof, and
- * of the street as far as it is worked (S2.6) — each end rounded out to the whole per cent so every
- * metre lies inside; `null` with no metre yet.
+ * The Sunlight key (the LiDAR board, L5, L21): from the roof cells' low — the lowest twentieth left
+ * out, rounded down to the whole per cent — to the place's full sun. `null` until every roof cell
+ * is in (`complete`), so the key and the colours never move while the cells come, and with none.
  */
-export function sunlightKeyOf(
-  sunlight: Readonly<Record<string, RoofSunlight>> | null,
-  street: ArrayLike<number> = [],
-): SunlightKey | null {
-  let low = Number.POSITIVE_INFINITY;
-  let high = Number.NEGATIVE_INFINITY;
-  for (const roof of Object.values(sunlight ?? {})) {
-    for (const { share } of roof.cells) {
-      low = Math.min(low, share);
-      high = Math.max(high, share);
-    }
+export function sunlightKeyOf(roofCells: ArrayLike<number>, complete: boolean): SunlightKey | null {
+  if (!complete) return null;
+  const known: number[] = [];
+  for (let i = 0; i < roofCells.length; i += 1) {
+    const share = roofCells[i] ?? Number.NaN;
+    if (Number.isFinite(share)) known.push(share);
   }
-  for (let i = 0; i < street.length; i += 1) {
-    const share = street[i] ?? Number.NaN;
-    // A metre not worked yet, or with no ground, is NaN and counts for nothing.
-    if (share < low) low = share;
-    if (share > high) high = share;
-  }
-  if (low > high) return null;
-  return {
-    low: Math.floor(perCent(low)) / PER_CENT,
-    high: Math.ceil(perCent(high)) / PER_CENT,
-  };
+  if (known.length === 0) return null;
+  known.sort((a, b) => a - b);
+  const low = known[Math.round(KEY_LOW_SHARE * (known.length - 1))] as number;
+  return { low: Math.min(FULL_SUN, Math.floor(perCent(low)) / PER_CENT), high: FULL_SUN };
 }
 
 /** Where a metre's share sits on the key, 0 (its shade end) to 1 (its sun end). */
@@ -206,4 +198,18 @@ export function sunChartRoofOf(
  */
 export function sunYieldOf(share: number, yieldPerKwp: number | null): number | null {
   return yieldPerKwp === null ? null : Math.round(share * yieldPerKwp);
+}
+
+/** A share of the year's sun as one figure: kWh per kWp where the place has a yield, else the share. */
+export type SunFigure =
+  | { readonly kind: 'kwh'; readonly kwh: number }
+  | { readonly kind: 'share'; readonly share: number };
+
+/**
+ * Sunlight's one unit (L5, R19): kWh per kWp where the place has a yield (`sunYieldOf`), else its
+ * share — written once, for the key, the pins and a roof's sheet alike.
+ */
+export function sunFigureOf(share: number, yieldPerKwp: number | null): SunFigure {
+  const kwh = sunYieldOf(share, yieldPerKwp);
+  return kwh === null ? { kind: 'share', share } : { kind: 'kwh', kwh };
 }

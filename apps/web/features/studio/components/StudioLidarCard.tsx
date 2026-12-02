@@ -5,7 +5,6 @@ import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
 import { Button, IconButton, ShellGlyph, Slider, useFormat } from '@heliogrid/ui';
 import { type Ref, useEffect, useId } from 'react';
-import { LidarKeyChip, StudioLidarKey } from './StudioLidarKey';
 import { StudioPanelHead } from './StudioPanelHead';
 
 interface CardFacts {
@@ -19,8 +18,7 @@ const cardShown = (studio: SteadyStudio) =>
 
 /**
  * The rows' button (`T-M05-002`, the LiDAR board): on a phone, the sliders tool in LiDAR's column
- * opens Compare and Scan height at the foot; beside it, while colours show, the key chip (M8). A
- * wide screen shows the rows always, so it has none.
+ * opens Compare and Scan height at the foot. A wide screen shows the rows always, so it has none.
  */
 export function LidarCardButton({
   studio,
@@ -39,7 +37,6 @@ export function LidarCardButton({
       <IconButton label={words.lidarCardOpen} onClick={() => lidar.moves.rows(true)}>
         <ShellGlyph name="sliders" size="md" />
       </IconButton>
-      <LidarKeyChip studio={studio} words={words} />
     </span>
   );
 }
@@ -81,7 +78,7 @@ function ScanHeight({ studio, words }: CardFacts) {
 }
 
 /**
- * LiDAR's Scan height and the key (`T-M05-002`, R6): on a wide screen at the top's end, never
+ * LiDAR's Scan height (`T-M05-002`, R6): on a wide screen at the top's end, never
  * folded; on a phone at the foot, opened by the sliders tool, closed by its ×.
  */
 export function StudioLidarCard({
@@ -111,7 +108,6 @@ export function StudioLidarCard({
           onClose={() => moves.rows(false)}
         />
         {lidar.canEdit ? <ScanHeight studio={studio} words={words} /> : null}
-        <StudioLidarKey studio={studio} words={words} />
       </section>
     </div>
   );

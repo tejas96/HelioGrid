@@ -78,6 +78,8 @@ const LIDAR = {
    */
   sunBeforeLosses: /*i18n*/ { id: 'Sun on this roof at the best tilt, before system losses' },
   sunKwhShare: /*i18n*/ { id: '{kwh} kWh/kWp · {share}' },
+  /** A tap on Sunlight's key (L5): what its number means, for the whole view. */
+  sunKeySays: /*i18n*/ { id: 'Sun at the best tilt, before system losses' },
 } as const;
 
 /** The instruction under the head. */
@@ -181,6 +183,8 @@ export function studioLidarWords(t: T) {
     /** A roof's sun on its pin, in kWh per kWp a year, `kwh` already formatted. */
     lidarSunKwh: (kwh: string) => t(LIDAR.sunKwh, { kwh }),
     lidarSunBeforeLosses: t(LIDAR.sunBeforeLosses),
+    /** What Sunlight's number means, said once for the whole view on a tap on its key. */
+    lidarSunKeySays: t(LIDAR.sunKeySays),
     /** The roof sheet's sun: kWh per kWp and the share kept, each already formatted. */
     lidarSunKwhShare: (kwh: string, share: string) => t(LIDAR.sunKwhShare, { kwh, share }),
   };

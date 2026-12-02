@@ -136,7 +136,7 @@ async function answerOf(
       return { answer: automaticLineUpOf(pieces, straightDown, scale), moved: [] };
     }
     case 'street': {
-      const { site, drawn, box, fromRow, rows, place, year } = ask.input;
+      const { site, drawn, box, fromRow, rows, place, year, cells } = ask.input;
       if (streetModel?.site !== site || streetModel.drawn !== drawn) {
         const blockers = siteBlockersOf(gridsOf(site).grids.areas, ask.input);
         streetModel = { site, drawn, blockers };
@@ -147,6 +147,7 @@ async function answerOf(
         fromRow,
         rows,
         yearSunSamples(place, year),
+        cells,
       );
       return { answer: band, moved: [band.shares.buffer] };
     }

@@ -224,11 +224,14 @@ export function StudioRoofLooks({
         )}
       </mesh>
       {/* The photo takes no light, so no shadow either: the shade that falls on a top wearing it is
-          drawn over it, as dark as on the site's picture, so a roof in shade looks in shade. */}
+          drawn over it, as dark as on the site's picture, so a roof in shade looks in shade. It is a
+          film on the top, which has its depth already: it writes none, so what lies just over the
+          top — Sunlight's colours — still shows. */}
       {photo === null ? null : (
         <mesh geometry={model.photo} receiveShadow customDepthMaterial={RECEIVE_ONLY_DEPTH}>
           <PictureShadeMaterial
             side={FrontSide}
+            depthWrite={false}
             polygonOffset
             polygonOffsetFactor={-1}
             polygonOffsetUnits={-1}

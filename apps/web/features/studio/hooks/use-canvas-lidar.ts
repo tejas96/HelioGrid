@@ -33,6 +33,11 @@ export function useCanvasLidar(
   const { photo, lineUp } = lidar;
   const { look } = view;
   const key = site.key;
+  // The site data's building outlines, on the scan's own ground: Sunlight's roofs (L4).
+  const outlines = useMemo(
+    () => (site.read.kind === 'ready' ? site.read.value.buildings.map((b) => b.outline) : NONE),
+    [site.read],
+  );
   // Sunlight on the street, as one texture the scan and the roofs both read (S2.6).
   const streetSun = useStreetTexture(site.street);
   const scan = useMemo(
@@ -48,8 +53,9 @@ export function useCanvasLidar(
             key: key ?? { lowM: 0, highM: 1 },
             street: streetSun,
             sunKey: site.sunlightKey,
+            outlines,
           },
-    [street, mesh, photo, look, lineUp, cut, key, streetSun, site.sunlightKey],
+    [street, mesh, photo, look, lineUp, cut, key, streetSun, site.sunlightKey, outlines],
   );
   const ramp = useMemo(() => rampOf(SUN_KEY.map((name) => palette[name])), [palette]);
   useEffect(() => () => ramp.dispose(), [ramp]);

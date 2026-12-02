@@ -10,6 +10,7 @@ import type { footRefsOf } from './canvas-foot';
 import { StudioFootNote } from './StudioFootNote';
 import { StudioLidarCard } from './StudioLidarCard';
 import { LidarFootMessage } from './StudioLidarFootMessage';
+import { LidarKey } from './StudioLidarKey';
 
 /**
  * LiDAR's own parts in the studio's 3D view (`T-M05-002`, LiDAR made simple): its round button in
@@ -94,12 +95,22 @@ export function LidarLooks({ studio, words, phone }: LidarFacts & { readonly pho
   );
 }
 
-/** The instruction under the head: one line, no button, short words. */
+/**
+ * Under the switch, one thing (the LiDAR board, L31): the instruction while there is one — the
+ * opening hint, said once, or a live drag's — else the look's key. One line, short words.
+ */
 export function LidarHint({ studio, words }: LidarFacts) {
   const format = useFormat();
   const { lidar } = studio;
   useLidarTipKept(lidar);
-  if (!lidarShown(studio) || lidar.hint === null) return null;
+  if (!lidarShown(studio) || lidar.scan !== 'in') return null;
+  if (lidar.hint === null) {
+    return (
+      <div className="hg-lidar-under">
+        <LidarKey studio={studio} words={words} />
+      </div>
+    );
+  }
   const { hint } = lidar;
   const distance = hint.kind === 'moving' ? format.roofHeight(hint.metres, studio.units) : '';
   return (

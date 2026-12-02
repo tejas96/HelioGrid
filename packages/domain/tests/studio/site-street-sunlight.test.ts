@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { HeightGrid } from '../../src/studio/site-data';
-import { streetBoxOf, streetSunlightOf } from '../../src/studio/site-street-sunlight';
+import { roofCellsOf, streetBoxOf, streetSunlightOf } from '../../src/studio/site-street-sunlight';
 import { SUN_EYE_M, skyLightOf, sunBlockersOf } from '../../src/studio/site-sun-blockers';
 import { sunSharesOf, yearSunSamples } from '../../src/studio/site-sunlight';
 
@@ -98,5 +98,71 @@ describe('sunlight on the street', () => {
       samples,
     );
     expect(Array.from(outside.shares).every(Number.isNaN)).toBe(true);
+  });
+});
+
+/**
+ * Sunlight on roofs only (`T-M05-002`, the LiDAR board, I1, L3): only the cells a building's outline
+ * or a drawn roof touches are worked; the ground keeps the dim photo.
+ */
+describe('the roof cells of the street', () => {
+  const box = { west: 0, south: 0, cellM: 1, cols: 6, rows: 4 };
+  const square = (west: number, south: number, east: number, north: number) => [
+    { east: west, north: south },
+    { east, north: south },
+    { east, north },
+    { east: west, north },
+  ];
+  const on = (cells: Uint8Array) =>
+    Array.from({ length: box.rows }, (_, row) =>
+      Array.from({ length: box.cols }, (_, col) => cells[row * box.cols + col]).join(''),
+    );
+  it.each([
+    ['no outline: no cell', [], ['000000', '000000', '000000', '000000']],
+    [
+      'a roof 2 m by 2 m on the cells’ lines: its four cells',
+      [square(1, 1, 3, 3)],
+      ['000000', '011000', '011000', '000000'],
+    ],
+    [
+      'a roof that touches a cell at all gives it: its edge half way across',
+      [square(1.5, 0.5, 2.5, 1.5)],
+      ['011000', '011000', '000000', '000000'],
+    ],
+    [
+      'a roof under a metre wide still gets its cell',
+      [square(4.3, 2.3, 4.7, 2.7)],
+      ['000000', '000000', '000010', '000000'],
+    ],
+    [
+      'a long thin roof across cells it only crosses',
+      [
+        [
+          { east: 0.2, north: 0.5 },
+          { east: 5.8, north: 3.5 },
+          { east: 5.8, north: 3.6 },
+        ],
+      ],
+      ['110000', '011000', '001110', '000011'],
+    ],
+    [
+      'an outline off the box: nothing, and no fault',
+      [square(20, 20, 22, 22)],
+      ['000000', '000000', '000000', '000000'],
+    ],
+  ] as const)('%s', (_, outlines, rows) => {
+    expect(on(roofCellsOf(box, outlines))).toEqual(rows);
+  });
+
+  it('only the roof cells are worked; the rest stay NaN', () => {
+    const street = { west: -12, south: -12, cellM: 1, cols: 24, rows: 24 };
+    const cells = roofCellsOf(street, [square(-5, -5, 5, 5)]);
+    const band = streetSunlightOf(blockers, street, 0, street.rows, samples, cells);
+    const all = streetSunlightOf(blockers, street, 0, street.rows, samples);
+    for (let i = 0; i < cells.length; i += 1) {
+      if (cells[i] === 1) expect(band.shares[i]).toBe(all.shares[i]);
+      else expect(band.shares[i]).toBeNaN();
+    }
+    expect(cells.reduce((n, c) => n + c, 0)).toBe(100);
   });
 });

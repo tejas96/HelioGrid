@@ -22970,6 +22970,11 @@ msgid "Sun"
 msgstr "सूर्य"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-lidar.ts:82
+msgid "Sun at the best tilt, before system losses"
+msgstr "सर्वोत्तम उतारावरील ऊन, सिस्टमच्या तोट्याआधी"
+
+#. js-lingui-explicit-id
 #: src/copy/studio-lidar.ts:52
 msgid "Sun each roof keeps"
 msgstr "प्रत्येक छताला मिळणारे ऊन"

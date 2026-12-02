@@ -9,6 +9,7 @@ import type {
   RoofName,
   SightAt,
   SiteLineUp,
+  SunFigure,
 } from '@heliogrid/domain';
 
 /** LiDAR's view model (`T-M05-002g`): what its hook assembles for the studio's screen. */
@@ -24,9 +25,8 @@ export interface LidarPin {
   readonly index: number;
   /** Where it stands on its roof's top: off a smaller roof standing on it, which has its own. */
   readonly spot: GroundPoint;
-  readonly share: number | null;
-  /** Its sun in kWh per kWp a year, before system losses (S2.6); `null` until it comes, or with no yield. */
-  readonly kwh: number | null;
+  /** Its sun a year in Sunlight's one unit (kWh/kWp, else the share); `null` until it comes. */
+  readonly sun: SunFigure | null;
   readonly picked: boolean;
   /** The system could not place it (unclear, no scan roof, far): the warning mark, "Off the scan". */
   readonly warn: boolean;

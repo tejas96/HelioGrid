@@ -120,30 +120,80 @@
   color: var(--text-secondary);
 }
 
-/* The folded card's button, first under ×; beside it, while colours show, the key chip. */
+/* The rows' button on a phone, first under ×. */
 .hg-lidar-card-button {
   display: flex;
   align-items: center;
   gap: var(--studio-gap);
 }
 
-.hg-lidar-key-chip {
-  display: inline-flex;
+/* Under the switch, one thing (L31): the hint, else the look's key. */
+.hg-lidar-under {
+  grid-column: 2;
+  justify-self: center;
+  display: grid;
+  justify-items: center;
+}
+
+.hg-studio-under-head[data-phone="true"] .hg-lidar-under {
+  grid-column: 1;
+}
+
+.hg-lidar-key-holder {
+  display: grid;
+  justify-items: center;
+  gap: var(--studio-gap);
+}
+
+/* The key: one pill a piece high — its low end, the colours, its high end with the unit. Its tap
+   area is 44 px; the pill alone takes room under the switch. */
+.hg-lidar-key.hg-studio-key {
   flex-direction: row;
   align-items: center;
   gap: var(--sp-2);
-  padding: var(--sp-1) var(--sp-3);
+  box-sizing: border-box;
+  block-size: var(--studio-piece);
+  padding-inline: var(--sp-3);
   border-radius: var(--r-pill);
   font-size: var(--fs-caption);
   font-weight: var(--fw-semibold);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   color: var(--text-primary);
-  pointer-events: none;
 }
 
-.hg-lidar-key-chip > .hg-studio-key-bar {
-  inline-size: var(--sp-10);
+.hg-lidar-key > .hg-studio-key-bar {
+  inline-size: var(--sp-16);
+}
+
+.hg-lidar-key .hg-loading-bars {
+  inline-size: var(--sp-12);
+}
+
+.hg-lidar-key-press {
+  display: grid;
+  place-items: center;
+  min-block-size: var(--touch-min);
+  margin-block: calc((var(--studio-piece) - var(--touch-min)) / 2);
+  pointer-events: auto;
+}
+
+/* A tap on Sunlight's key: what its number means, and whose data it is. */
+.hg-lidar-key-says {
+  display: grid;
+  gap: var(--sp-0-5);
+  max-inline-size: calc(var(--sp-24) * 3);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  text-align: center;
+  color: var(--text-primary);
+}
+
+.hg-lidar-key-credit {
+  font-weight: var(--fw-regular);
+  color: var(--text-secondary);
 }
 
 /* The pins on the drawn roofs, their tips on the roofs. */

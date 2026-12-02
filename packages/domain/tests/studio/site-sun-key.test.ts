@@ -1,62 +1,63 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type RoofSunlight,
+  sunFigureOf,
   sunlightKeyAt,
   sunlightKeyOf,
   sunYieldOf,
 } from '../../src/studio/site-sun-shown';
 
 /**
- * The Sunlight key (`T-M05-002`, roof step S1.3, H10): its ends are the site's own lowest and
- * highest share, rounded out to the whole per cent, and each metre's colour sits between them —
- * so a 30 % spot and a 60 % spot never look alike.
+ * The Sunlight key (`T-M05-002`, the LiDAR board, L5, L21): its high end is the place's full sun;
+ * its low end leaves out the lowest twentieth of the roof cells, rounded down to the whole per cent,
+ * as the Heights key leaves out a pit. It shows only once every roof cell is in, so it never moves
+ * while the cells come.
  */
 
-const roof = (...shares: number[]): RoofSunlight => ({
-  cellM: 1,
-  cells: shares.map((share, i) => ({ east: i, north: 0, share })),
-});
-
 describe('the Sunlight key’s ends', () => {
+  const cells = (...shares: number[]) => Float32Array.from(shares);
   it.each([
-    ['no sunlight yet', null, null],
-    ['no metres on any roof', { a: roof() }, null],
-    ['one metre: both ends at it', { a: roof(0.73) }, { low: 0.73, high: 0.73 }],
+    ['no roof cell worked', cells(Number.NaN, Number.NaN), true, null],
+    ['no roof cell at all', cells(), true, null],
+    ['one cell: from it to full sun', cells(0.734), true, { low: 0.73, high: 1 }],
     [
-      'across every roof: a deep shade and a half shade',
-      { a: roof(0.3, 0.45), b: roof(0.6) },
-      { low: 0.3, high: 0.6 },
+      'the lowest twentieth is left out: one deep-shade corner of twenty cells',
+      cells(0.1, ...Array.from({ length: 19 }, () => 0.8)),
+      true,
+      { low: 0.8, high: 1 },
     ],
     [
-      'rounded out to the whole per cent, so every metre lies inside',
-      { a: roof(0.304, 0.996) },
-      { low: 0.3, high: 1 },
+      'two of twenty in deep shade: the second one stands',
+      cells(0.1, 0.25, ...Array.from({ length: 18 }, () => 0.8)),
+      true,
+      { low: 0.25, high: 1 },
     ],
+    [
+      'cells off the roofs count for nothing',
+      cells(Number.NaN, 0.5, Number.NaN),
+      true,
+      { low: 0.5, high: 1 },
+    ],
+    ['rounded down to the whole per cent', cells(0.596), true, { low: 0.59, high: 1 }],
     [
       'a whole per cent stays itself, whatever the float',
-      { a: roof(0.05, 0.07) },
-      { low: 0.05, high: 0.07 },
+      cells(0.07),
+      true,
+      { low: 0.07, high: 1 },
     ],
-  ] as const)('%s', (_, sunlight, key) => {
-    expect(sunlightKeyOf(sunlight)).toEqual(key);
+    ['every cell in full sun', cells(1, 1), true, { low: 1, high: 1 }],
+    ['the cells still coming: no key yet', cells(0.5, 0.6), false, null],
+  ] as const)('%s', (_, roofCells, complete, key) => {
+    expect(sunlightKeyOf(roofCells, complete)).toEqual(key);
   });
 });
 
-describe('the key over the whole street (S2.6, S1.3)', () => {
+describe('one unit for Sunlight: kWh/kWp, else the share (L5, R19)', () => {
   it.each([
-    [
-      'the street’s deep shade and full sun widen the roofs’ ends',
-      [0.125, Number.NaN, 0.875],
-      { low: 0.12, high: 0.88 },
-    ],
-    ['metres not worked yet count for nothing', [Number.NaN, Number.NaN], { low: 0.3, high: 0.6 }],
-    ['a street inside the roofs’ ends leaves them', [0.4, 0.5], { low: 0.3, high: 0.6 }],
-  ] as const)('%s', (_, street, key) => {
-    expect(sunlightKeyOf({ a: roof(0.3, 0.6) }, Float32Array.from(street))).toEqual(key);
-  });
-
-  it('a street alone, before the roofs’ answer', () => {
-    expect(sunlightKeyOf(null, Float32Array.from([0.25, 0.75]))).toEqual({ low: 0.25, high: 0.75 });
+    ['a place with a yield: kWh per kWp', 0.91, 1754, { kind: 'kwh', kwh: 1596 }],
+    ['full sun: the place’s whole yield', 1, 1764, { kind: 'kwh', kwh: 1764 }],
+    ['no yield for the place: the share', 0.91, null, { kind: 'share', share: 0.91 }],
+  ] as const)('%s', (_, share, yieldPerKwp, figure) => {
+    expect(sunFigureOf(share, yieldPerKwp)).toEqual(figure);
   });
 });
 

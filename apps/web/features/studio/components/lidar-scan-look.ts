@@ -77,6 +77,10 @@ export interface ScanUniforms {
   readonly uStreetBox: { value: Vector4 };
   readonly uSunRamp: { value: Texture };
   readonly uSunKey: { value: Vector2 };
+  /** The site data's building outlines, white on the scan's own ground (L4): Sunlight's roofs. */
+  readonly uRoofs: { value: Texture | null };
+  /** The outlines' box on the scan's own ground: west, south, east, north. */
+  readonly uRoofBox: { value: Vector4 };
 }
 
 export function scanUniformsOf(palette: ThemePalette): ScanUniforms {
@@ -97,6 +101,8 @@ export function scanUniformsOf(palette: ThemePalette): ScanUniforms {
     uStreetBox: { value: new Vector4(-1, -1, 1, 1) },
     uSunRamp: { value: rampOf(SUN_KEY.map((name) => palette[name])) },
     uSunKey: { value: new Vector2(0, 1) },
+    uRoofs: { value: null },
+    uRoofBox: { value: new Vector4(-1, -1, 1, 1) },
   };
 }
 
@@ -128,16 +134,22 @@ if (uLook == 1) {
   base = mix(ground, built, rise);
 }
 if (uSunOn > 0.5) {
-  // Sunlight on the street (S2.6): each metre that faces the sky wears the key's colour for the share
-  // of the year's sun it keeps, smooth between metres; walls, and metres not worked yet, keep the
-  // look dimmed.
+  // Sunlight on roofs only (I1, L3, L4): a metre that faces the sky inside a building's outline wears
+  // the key's colour for the share of the year's sun it keeps, smooth between metres; the ground,
+  // the walls and the trees keep the look, dimmed. The share is read over the worked metres alone
+  // (L30): the graphics chip blends a roof's edge with the unworked ground round it, so the red is
+  // divided by how much of the blend was worked, and no roof gets a dark rim.
   vec2 streetAt = (vWorld.xz * vec2(1.0, -1.0) - uStreetBox.xy) / (uStreetBox.zw - uStreetBox.xy);
   vec4 street = texture2D(uStreet, streetAt);
   float inside = step(0.0, streetAt.x) * step(streetAt.x, 1.0) * step(0.0, streetAt.y) * step(streetAt.y, 1.0);
-  float worked = uStreetOn * inside * smoothstep(0.4, 0.9, street.a);
-  float onKey = clamp((street.r - uSunKey.x) / max(0.01, uSunKey.y - uSunKey.x), 0.0, 1.0);
+  float worked = uStreetOn * inside * smoothstep(0.05, 0.3, street.a);
+  float share = street.r / max(street.a, 0.004);
+  vec2 roofAt = (vLocal.xz * vec2(1.0, -1.0) - uRoofBox.xy) / (uRoofBox.zw - uRoofBox.xy);
+  float onRoofBox = step(0.0, roofAt.x) * step(roofAt.x, 1.0) * step(0.0, roofAt.y) * step(roofAt.y, 1.0);
+  float onRoof = onRoofBox * smoothstep(0.35, 0.65, texture2D(uRoofs, roofAt).r);
+  float onKey = clamp((share - uSunKey.x) / max(0.01, uSunKey.y - uSunKey.x), 0.0, 1.0);
   vec3 sun = texture2D(uSunRamp, vec2(onKey, 0.5)).rgb;
-  base = mix(base * 0.55, sun, worked * up);
+  base = mix(base * 0.55, sun, worked * up * onRoof);
 }
 diffuseColor.rgb = base;`;
 
@@ -185,7 +197,8 @@ varying vec3 vWorld; varying vec3 vLocal; varying vec3 vNormalW;
 uniform int uLook; uniform float uSunOn; uniform sampler2D uPhoto; uniform float uPhotoOn;
 uniform vec4 uPhotoBox; uniform sampler2D uRamp; uniform vec2 uKey; uniform vec3 uWall;
 uniform sampler2D uStreet; uniform float uStreetOn; uniform vec4 uStreetBox;
-uniform sampler2D uSunRamp; uniform vec2 uSunKey;`,
+uniform sampler2D uSunRamp; uniform vec2 uSunKey;
+uniform sampler2D uRoofs; uniform vec4 uRoofBox;`,
       )
       .replace('#include <map_fragment>', LOOK)
       .replace('#include <emissivemap_fragment>', PHOTO_GLOW);
@@ -275,5 +288,42 @@ export function cutOf(
     pen.closePath();
     pen.fill();
     pen.stroke();
+  }
+}
+
+const ROOFS_PX = 1024;
+
+/**
+ * The site data's building outlines, white on a canvas covering `box` (the scan's own ground, before
+ * the map's line-up): Sunlight colours the scan inside them alone (L4). Drawn as the cut is drawn,
+ * so the roofs' edges are as fine as the cut's, not the metre cells'.
+ */
+export function roofsOf(
+  outlines: readonly (readonly { readonly east: number; readonly north: number }[])[],
+  box: {
+    readonly west: number;
+    readonly south: number;
+    readonly east: number;
+    readonly north: number;
+  },
+  into: HTMLCanvasElement,
+  ink: string,
+): void {
+  into.width = ROOFS_PX;
+  into.height = ROOFS_PX;
+  const pen = into.getContext('2d');
+  if (pen === null) return;
+  const x = (east: number) => ((east - box.west) / (box.east - box.west)) * ROOFS_PX;
+  const y = (north: number) => ((box.north - north) / (box.north - box.south)) * ROOFS_PX;
+  pen.clearRect(0, 0, ROOFS_PX, ROOFS_PX);
+  pen.fillStyle = ink;
+  for (const outline of outlines) {
+    pen.beginPath();
+    for (const [i, p] of outline.entries()) {
+      if (i === 0) pen.moveTo(x(p.east), y(p.north));
+      else pen.lineTo(x(p.east), y(p.north));
+    }
+    pen.closePath();
+    pen.fill();
   }
 }

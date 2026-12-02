@@ -6,6 +6,7 @@ import {
   type RoofSunlight,
   type SiteLineUp,
   type StudioDocument,
+  sunFigureOf,
   sunYieldOf,
   topTagSpotsOf,
 } from '@heliogrid/domain';
@@ -70,6 +71,10 @@ export function lidarScreenOf(at: LidarScreenFacts): Omit<LidarScreen, 'moves'> 
     const share = sunOf(index);
     return share === null ? null : sunYieldOf(share, at.yieldPerKwp);
   };
+  const figureOf = (index: number) => {
+    const share = sunOf(index);
+    return share === null ? null : sunFigureOf(share, at.yieldPerKwp);
+  };
   return {
     view,
     scan: at.scan,
@@ -90,8 +95,7 @@ export function lidarScreenOf(at: LidarScreenFacts): Omit<LidarScreen, 'moves'> 
       return b.members.map((index, spot) => ({
         index,
         spot: spots[spot] ?? { east: 0, north: 0 },
-        share: sunOf(index),
-        kwh: kwhOf(index),
+        sun: figureOf(index),
         picked: picked.includes(index),
         warn: picks.warned.includes(index),
         groundM: at.grounds?.[index] ?? 0,
