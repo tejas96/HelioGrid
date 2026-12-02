@@ -2,7 +2,7 @@
 import type { ComponentProps } from 'react';
 
 /** How dark a shadow falls on a picture, which holds its own light already. */
-const STRENGTH = 0.32;
+const STRENGTH = 0.55;
 
 /**
  * The material that draws only the shade that falls on a picture — the site's picture under the
