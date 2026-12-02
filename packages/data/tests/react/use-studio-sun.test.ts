@@ -158,23 +158,38 @@ describe('the sun chart’s eye', () => {
 
 /** Sunlight's sky light (`T-M05-002`, roof step S1.4): the place's own share from the site data. */
 describe('the sky’s share of light in Sunlight', () => {
+  /**
+   * The roofs' Sunlight alone is read here, three times over: a small scan, and a small device,
+   * which works no street — the kernel runs in place, and with coverage on a 60 m street beside
+   * each roof takes longer than a wait may.
+   */
+  const ROOFS_ONLY = { ...readSiteInPlace, device: { cores: 4, memoryGb: null } };
+  const SCAN_M = 32;
+  const SUNLIGHT_MS = 4_000;
+
   /** The mean share of the roof's metres, with the site data's sky share `skyShare`. */
   async function meanShare(skyShare: number | undefined) {
     origin.site = { ...origin.site, pin: SANGLI.pin };
-    const data = { ...scanned(), ...(skyShare === undefined ? {} : { skyShare }) };
+    const data = { ...scanned(0, SCAN_M), ...(skyShare === undefined ? {} : { skyShare }) };
     personsPlace();
-    const view = await opened(true, data, readSiteInPlace, TRACED);
+    const view = await opened(true, data, ROOFS_ONLY, TRACED);
     act(() => view.result.current.lidar.moves.toggle(false));
     act(() => view.result.current.lidar.moves.sunlight(true));
-    await waitFor(() => expect(view.result.current.site.sunlight).not.toBeNull());
+    await waitFor(() => expect(view.result.current.site.sunlight).not.toBeNull(), {
+      timeout: SUNLIGHT_MS,
+    });
     const cells = view.result.current.site.sunlight?.[TRACED.id]?.cells ?? [];
     expect(cells.length).toBeGreaterThan(0);
     return cells.reduce((sum, cell) => sum + cell.share, 0) / cells.length;
   }
 
-  it('reads the place’s share from the site data; absent, it assumes 20 % (H12)', async () => {
-    const assumed = await meanShare(undefined);
-    expect(await meanShare(0.2)).toBeCloseTo(assumed, 9);
-    expect(Math.abs((await meanShare(0.6)) - assumed)).toBeGreaterThan(0.005);
-  });
+  it(
+    'reads the place’s share from the site data; absent, it assumes 20 % (H12)',
+    async () => {
+      const assumed = await meanShare(undefined);
+      expect(await meanShare(0.2)).toBeCloseTo(assumed, 9);
+      expect(Math.abs((await meanShare(0.6)) - assumed)).toBeGreaterThan(0.005);
+    },
+    3 * SUNLIGHT_MS + 3_000,
+  );
 });

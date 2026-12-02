@@ -196,6 +196,9 @@ describe('LiDAR in the 3D view', () => {
 
   it('the “Moved” note shows on a design with another picture opened, whose places are kept', async () => {
     stored.document = { ...stored.document, linesOf: 'straight_down', shiftBy: { sky: {} } };
+    // The place is the person's: else the system's own place on the scan is saved by itself, and
+    // lands before or with the move as the machine's speed has it — one save or two.
+    personsPlace();
     const view = await opened();
     act(() => view.result.current.lidar.moves.toggle(false));
     await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
@@ -203,6 +206,9 @@ describe('LiDAR in the 3D view', () => {
     act(() => view.result.current.lidar.moves.drag({ east: 1.4, north: 0 }, true));
     expect(view.result.current.lidar.foot).toEqual({ kind: 'moved', metres: 1.4 });
     await waitFor(() => expect(stored.saves).toHaveLength(1));
+    // No second save follows: the move is the only change.
+    await settle();
+    expect(stored.saves).toHaveLength(1);
   });
 
   it('a reader’s tap shows that one roof’s facts; a drag saves nothing', async () => {
