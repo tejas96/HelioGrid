@@ -22,22 +22,22 @@ import {
   type SiteDataSource,
   type SiteLineUp,
   type StudioDocument,
-  type SunChart,
   siteFitLineOf,
   siteFitOf,
   siteHeightOf,
   siteSayOf,
   sunlightKeyOf,
 } from '@heliogrid/domain';
-import type { SunBlockers } from '@heliogrid/domain/studio-kernel';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { sceneShadeFieldOf } from './scene-shade-field';
+import type { DrawnCuts } from './site-layer';
 import { SiteReaderContext } from './site-readers';
-import { blockersAt, sunChartFor, sunRoofsAt } from './site-surface';
 import type { StudioSaveState } from './studio-save-queue';
 import { useAutomaticLineUp } from './use-automatic-line-up';
 import { useSiteData } from './use-site-data';
 import { useSiteLayers } from './use-site-layers';
-import { type SunRoofs, useSiteSunlight } from './use-site-sunlight';
+import { useSiteSunReads } from './use-site-sun-reads';
+import { useSiteSunlight } from './use-site-sunlight';
 import { useStreetSunlight } from './use-street-sunlight';
 
 /**
@@ -141,46 +141,18 @@ export function useSiteHeights(input: {
           }),
     [document, data, site.reads, stampBefore],
   );
-  const { grids, layers, shadeLayers, key } = useSiteLayers(data);
-  // The drawn roofs where the map is lined up — their Straight-down places — as the shade model
-  // reads them, worked out only once Sunlight or the chart asks, then kept for this design.
-  const { pin } = input;
-  const latitude = pin?.latitude ?? 0;
-  const sunRoofsOf = useMemo(() => {
-    let made: SunRoofs | null | undefined;
-    return (): SunRoofs | null => {
-      if (made === undefined) {
-        made = sunRoofsAt(document, straightRoofs, facts, latitude, lineUp, grids);
-      }
-      return made;
-    };
-  }, [document, straightRoofs, facts, latitude, lineUp, grids]);
-  // The site's shade model for the chart, built once for the data and the roofs it was asked of.
-  const blockersOf = useMemo(() => {
-    let made: SunBlockers | null | undefined;
-    return (): SunBlockers | null => {
-      if (made === undefined) made = blockersAt(data, grids, sunRoofsOf());
-      return made;
-    };
-  }, [sunRoofsOf, data, grids]);
-  // Each roof's chart is worked out once for the model it was asked of.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new map each time the model changes
-  const charts = useMemo(() => new Map<number, SunChart | null>(), [blockersOf]);
-  const chartOf = useCallback(
-    (roof: number) => {
-      const corners = straightRoofs?.[roof]?.corners;
-      if (corners === undefined || data === null || pin === null) return null;
-      if (!charts.has(roof)) {
-        const blockers = blockersOf();
-        charts.set(
-          roof,
-          blockers === null ? null : sunChartFor(blockers, roof, corners, data, pin),
-        );
-      }
-      return charts.get(roof) ?? null;
-    },
-    [charts, blockersOf, straightRoofs, data, pin],
+  const { grids, layers, key } = useSiteLayers(data);
+  // The height map as what casts the 3D view's shadows (I4): made when the sun's scene asks.
+  const shadeFieldOf = useCallback(
+    (drawn: DrawnCuts) => sceneShadeFieldOf(grids, drawn, lineUp ?? NO_SHIFT),
+    [grids, lineUp],
   );
+  // The drawn roofs where the map is lined up — their Straight-down places — as the shade model
+  // reads them, with each roof's chart and its shade on a day: worked only once they are asked.
+  const { pin } = input;
+  const { sunRoofsOf, chartOf, shadeOf } = useSiteSunReads({
+    ...{ document, straightRoofs, facts, lineUp, grids, data, pin },
+  });
   const asked = { on: input.sunlightOn, data, drawn: input.sunlightOn ? sunRoofsOf() : null, pin };
   const sunlight = useSiteSunlight({ ...asked, reader: readers.sunlight });
   const street = useStreetSunlight({ ...asked, grids, readers });
@@ -228,8 +200,7 @@ export function useSiteHeights(input: {
       previewLineUp: setPreview,
       /** Every area's grids, as the height view draws them. */
       layers,
-      /** Those grids as the sun's shadows read them: clean blocks cast, the whole site's. */
-      shadeLayers,
+      shadeFieldOf,
       /** The site data's grids, read once; `null` until the data comes. */
       grids,
       /** The Heights key's two ends, in metres above the ground; `null` with no heights. */
@@ -241,6 +212,8 @@ export function useSiteHeights(input: {
       sunlightByPvgis,
       /** The sun chart seen from roof `roof` as drawn, at its Straight-down place (board G10). */
       sunChartOf: chartOf,
+      /** Roof `roof`'s shade on a day, read over the whole roof; `null` with no deck on the map. */
+      sunShadeOf: shadeOf,
       /** The person lines the map up: lifted, moved by an arrow's way or a drag, or back. */
       liftMap: (lift: number) => edit((now) => lineUpLifted(now, lift, automatic)),
       nudgeMap: (way: { east: number; north: number }, steps = 1) =>
@@ -267,7 +240,7 @@ export function useSiteHeights(input: {
     automaticRead,
     preview,
     layers,
-    shadeLayers,
+    shadeFieldOf,
     grids,
     key,
     sunlight,
@@ -275,6 +248,7 @@ export function useSiteHeights(input: {
     sunlightKey,
     sunlightByPvgis,
     chartOf,
+    shadeOf,
     latest,
     change,
     straightDown,

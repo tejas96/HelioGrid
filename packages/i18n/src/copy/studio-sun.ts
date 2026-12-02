@@ -48,6 +48,9 @@ const SUN = {
   shade: /*i18n*/ { id: 'Shade {times}' },
   shadeAnd: /*i18n*/ { id: '{first} and {second}' },
   noShade: /*i18n*/ { id: 'No shade' },
+  // A roof's shade read over the whole roof: when part of it is in shade, and when all of it is.
+  shadePart: /*i18n*/ { id: 'Part in shade {times}' },
+  shadePartAll: /*i18n*/ { id: 'Part in shade {part} · all of it {all}' },
   // The time strip's shade line: whose shade it is, then when (`Roof 2 · Shade 07:00–07:50`).
   shadeOf: /*i18n*/ { id: '{roof} · {shade}' },
   chartClose: /*i18n*/ { id: 'Close the sun path' },
@@ -70,11 +73,11 @@ const PVGIS_CREDIT =
 
 export function studioSunWords(t: T) {
   /** One day's shade, `times` each `7:00–7:50`; none says so. */
-  const shade = (times: readonly string[]): TranslatedText => {
-    if (times.length === 0) return t(SUN.noShade);
-    const joined = times.reduce((first, second) => t(SUN.shadeAnd, { first, second }));
-    return t(SUN.shade, { times: joined });
-  };
+  /** Stretches of a day as one phrase: `7:00–7:50 and 17:30–17:55`. */
+  const joined = (times: readonly string[]): string =>
+    times.reduce((first, second) => t(SUN.shadeAnd, { first, second }));
+  const shade = (times: readonly string[]): TranslatedText =>
+    times.length === 0 ? t(SUN.noShade) : t(SUN.shade, { times: joined(times) });
   return {
     sun: t(SUN.sun),
     sunDays: t(SUN.days),
@@ -112,9 +115,27 @@ export function studioSunWords(t: T) {
         why === 'loading' ? SUN.chartLoading : why === 'failed' ? SUN.chartFailed : SUN.chartNoData,
       ),
     sunShade: shade,
-    /** The time strip's shade line: the roof it is read for, then its shade on the day picked. */
-    sunShadeOf: (roof: TranslatedText, times: readonly string[]): TranslatedText =>
-      t(SUN.shadeOf, { roof, shade: shade(times) }),
+    /**
+     * The time strip's shade line: the roof it is read for, then its shade on the day picked, read
+     * over the whole roof — `part` the times some of it is in shade, `all` the times all of it is.
+     * One and the same times: the roof's shade, plainly. No time of all of it: only the part's.
+     */
+    sunShadeOf: (
+      roof: TranslatedText,
+      part: readonly string[],
+      all: readonly string[],
+    ): TranslatedText => {
+      const whole = part.length === all.length && part.every((time, i) => time === all[i]);
+      if (whole || part.length === 0) return t(SUN.shadeOf, { roof, shade: shade(part) });
+      const times = joined(part);
+      return t(SUN.shadeOf, {
+        roof,
+        shade:
+          all.length === 0
+            ? t(SUN.shadePart, { times })
+            : t(SUN.shadePartAll, { part: times, all: joined(all) }),
+      });
+    },
     sunPvgisCredit: shownAsSent(PVGIS_CREDIT),
   };
 }

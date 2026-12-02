@@ -4,6 +4,7 @@
  * bundles — the phone shows the studio in a web view. Its view model's types stay on `./react`.
  */
 
+export type { GroundOutline } from './site-layer';
 export {
   type DrawnOnPiece,
   type SiteFitReader,
@@ -14,14 +15,6 @@ export {
   type SiteScanReader,
   type SiteStreetReader,
 } from './site-readers';
-export {
-  type DrawnCuts,
-  type GroundOutline,
-  shadeCasterOf,
-  shadeCatcherOf,
-  shadeCutsFor,
-  shadeLayersOf,
-} from './site-shade-cells';
 export { useRoofDresses } from './use-roof-dresses';
 export type { SiteSunlightReader } from './use-site-sunlight';
 export { useStudioScreen } from './use-studio-screen';

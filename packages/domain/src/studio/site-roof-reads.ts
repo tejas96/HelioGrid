@@ -56,6 +56,22 @@ function gridAt(site: SiteGrids, p: GroundPoint): HeightGrid | null {
   );
 }
 
+/** The building a spot stands on: the one that holds it, else the nearest within reach; else none. */
+function buildingAt(site: SiteGrids, p: GroundPoint): SiteBuilding | null {
+  const on = site.buildings.find((building) => pointInside(p, building.outline));
+  if (on !== undefined) return on;
+  let best: SiteBuilding | null = null;
+  let far = NEAR_BUILDING_M;
+  for (const building of site.buildings) {
+    const away = distanceToRing(p, building.outline);
+    if (away <= far) {
+      far = away;
+      best = building;
+    }
+  }
+  return best;
+}
+
 /** Round a roof with no building near, its ground is read off the map this far out. */
 const OPEN_REACH_M = 15;
 /** The share up the open cells the ground is read at: low, as trees and cars stand on it. */
@@ -71,18 +87,8 @@ function groundAt(
   corners: readonly GroundPoint[],
   p: GroundPoint,
 ): number {
-  const on = site.buildings.find((building) => pointInside(p, building.outline));
-  if (on !== undefined) return on.groundM;
-  let best: SiteBuilding | null = null;
-  let far = NEAR_BUILDING_M;
-  for (const building of site.buildings) {
-    const away = distanceToRing(p, building.outline);
-    if (away <= far) {
-      far = away;
-      best = building;
-    }
-  }
-  if (best !== null) return best.groundM;
+  const on = buildingAt(site, p);
+  if (on !== null) return on.groundM;
   const around = cellsInBox(grid, ringBox(corners, OPEN_REACH_M)).filter(
     (cell) => !pointInside(cell, corners),
   );
@@ -206,4 +212,37 @@ export function roofsSunlightOf(
     if (read.cells.length > 0) sunlight[roof.id] = read;
   });
   return sunlight;
+}
+
+/** A building of the scan a drawn roof stands on: its outline where it lies now, and its ground. */
+export interface OwnBuilding {
+  readonly outline: readonly GroundPoint[];
+  readonly footM: number;
+}
+
+/**
+ * The scan's buildings the drawn roofs stand on, each once (`T-M05-002`, I4): the building under
+ * each roof's middle, by the rule its ground is read by, where the line-up puts the map now and
+ * lifted with it. A roof on open ground has none.
+ */
+export function ownBuildingsOf(
+  site: SiteGrids,
+  roofs: readonly { readonly corners: readonly GroundPoint[] }[],
+  lineUp: SiteLineUp,
+): OwnBuilding[] {
+  const own = new Set<SiteBuilding>();
+  for (const roof of roofs) {
+    const middle = roofMiddle(
+      roof.corners.map((c) => ({ east: c.east - lineUp.east, north: c.north - lineUp.north })),
+    );
+    const building = buildingAt(site, middle);
+    if (building !== null) own.add(building);
+  }
+  return [...own].map((building) => ({
+    outline: building.outline.map((c) => ({
+      east: c.east + lineUp.east,
+      north: c.north + lineUp.north,
+    })),
+    footM: building.groundM + lineUp.lift,
+  }));
 }

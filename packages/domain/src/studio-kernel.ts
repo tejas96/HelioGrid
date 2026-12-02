@@ -147,7 +147,6 @@ export { roofNumberOf } from './studio/roof-values';
 export { roofNumberReset, roofNumberSet } from './studio/roof-values-set';
 export { type RoofsWorked, roofsWorked, type WorkedBefore } from './studio/roof-worked';
 export { sideSheetRowsOf } from './studio/side-sheet-build';
-export { type CleanHeights, cleanHeightsOf, groundHeightAt } from './studio/site-blocks';
 export { eavesOf } from './studio/site-eaves';
 export {
   cellMiddle,
@@ -196,12 +195,19 @@ export {
 } from './studio/site-read';
 export { FIT_CLEAR_RMSE_M, mapHeightInside, type RoofFit, roofFitOf } from './studio/site-roof-fit';
 export {
+  type OwnBuilding,
+  ownBuildingsOf,
   roofDataReadsOf,
   roofGroundsOf,
   roofsSunlightOf,
   type SiteGrids,
   siteGridsOf,
 } from './studio/site-roof-reads';
+export {
+  roofDayShadeOf,
+  roofShadeEyesOf,
+  roofSkylinesOf,
+} from './studio/site-roof-shade';
 export { SCAN_REACH_M, scanFitsOf, sureShiftOf } from './studio/site-scan-fit';
 export {
   SCAN_TRIANGLES_MAX,
@@ -210,6 +216,8 @@ export {
   scanMeshOf,
   scanThinning,
 } from './studio/site-scan-mesh';
+export { SHADE_MARCH, siteShadeFieldOf } from './studio/site-shade-field';
+export { shadeHighestOf } from './studio/site-shade-light';
 export {
   automaticLineUpOf,
   greyOnGrid,

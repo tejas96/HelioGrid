@@ -129,7 +129,7 @@ function drawnTopAt(
 }
 
 /** The plan boxes of the drawn parts that cast, each with its own top. */
-function castersOf(drawn: DrawnRoofs) {
+function drawnCastersOf(drawn: DrawnRoofs) {
   const prisms = drawn.prisms
     .filter((prism) => !SEE_THROUGH.has(prism.part))
     .map((prism) => ({
@@ -169,7 +169,7 @@ function layerOf(
   grid: HeightGrid,
   lineUp: SiteLineUp,
   cuts: readonly RoofCut[],
-  casters: ReturnType<typeof castersOf>,
+  casters: ReturnType<typeof drawnCastersOf>,
 ): HeightGrid {
   const { cols, rows, stepM } = grid;
   const west = grid.west + lineUp.east;
@@ -211,6 +211,25 @@ function shadeGridOf(grid: HeightGrid): HeightGrid {
   return factor === 1 ? grid : gridCoarsened(grid, factor);
 }
 
+/** Each area's sharp grid, then its metre one: the sharpest first, each read at the model's cell. */
+function shadeGridsOf(
+  areas: readonly { readonly grid: HeightGrid; readonly surround: HeightGrid }[],
+): HeightGrid[] {
+  return [...areas.map((area) => area.grid), ...areas.map((a) => a.surround)].map(shadeGridOf);
+}
+
+/**
+ * The model's map alone: its layers moved and cut as the model's are, with no drawn roof laid in —
+ * what the 3D view's shadows are cast from, the drawn roofs casting their own (`site-shade-field.ts`).
+ */
+export function mapLayersOf(
+  areas: readonly { readonly grid: HeightGrid; readonly surround: HeightGrid }[],
+  lineUp: SiteLineUp,
+  cuts: readonly RoofCut[],
+): HeightGrid[] {
+  return shadeGridsOf(areas).map((grid) => layerOf(grid, lineUp, cuts, []));
+}
+
 /**
  * The site's shade model: each area's sharp grid, then its metre one, made into the model's
  * layers; the drawn roofs; the far hills; the place's sky light.
@@ -223,9 +242,10 @@ export function sunBlockersOf(input: {
   readonly far: Skyline | null;
   readonly sky: SkyLight;
 }): SunBlockers {
-  const casters = castersOf(input.drawn);
-  const grids = [...input.areas.map((area) => area.grid), ...input.areas.map((a) => a.surround)];
-  const layers = grids.map((grid) => layerOf(shadeGridOf(grid), input.lineUp, input.cuts, casters));
+  const casters = drawnCastersOf(input.drawn);
+  const layers = shadeGridsOf(input.areas).map((grid) =>
+    layerOf(grid, input.lineUp, input.cuts, casters),
+  );
   let topM = Number.NEGATIVE_INFINITY;
   for (const layer of layers) {
     for (const h of layer.heights) if (h > topM) topM = h;
@@ -240,12 +260,20 @@ export function sunBlockersOf(input: {
  */
 export function roofEyeAt(blockers: SunBlockers, roof: number, at: GroundPoint): Eye | null {
   if (layerAt(blockers, at) === null) return null;
-  const deck = drawnTopAt(
-    blockers.drawn,
+  const deck = deckTopAt(blockers.drawn, roof, at);
+  return Number.isNaN(deck) ? null : { ...at, height: deck + SUN_EYE_M };
+}
+
+/**
+ * How high roof `roof`'s deck stands at a spot of its plan — its top, its sloped face, an open
+ * shed's sheet, a hole's floor, never a parapet; `NaN` off the roof.
+ */
+function deckTopAt(drawn: DrawnRoofs, roof: number, at: GroundPoint): number {
+  return drawnTopAt(
+    drawn,
     at,
     (part) => part.roof === roof && (part.part === undefined || DECKS.has(part.part)),
   );
-  return Number.isNaN(deck) ? null : { ...at, height: deck + SUN_EYE_M };
 }
 
 /** A grid of spots this far apart, to find a roof's spot nearest its middle. */

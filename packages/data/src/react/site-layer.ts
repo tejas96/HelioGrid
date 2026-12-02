@@ -1,4 +1,4 @@
-import type { HeightGrid } from '@heliogrid/domain';
+import type { HeightGrid, RoofScene, ShadeField, ShadeHighest } from '@heliogrid/domain';
 
 /** A box of ground, in metres east and north of the pin. */
 export interface GroundSpan {
@@ -22,17 +22,32 @@ export interface HeightLayer {
   readonly skip: GroundSpan | null;
 }
 
+export type GroundOutline = readonly { readonly east: number; readonly north: number }[];
+
+/** The drawn roofs the map is cut under: their outlines and the model's levels, in the design's order. */
+export interface DrawnCuts {
+  readonly roofs: readonly { readonly corners: GroundOutline }[];
+  readonly levels: RoofScene['levels'];
+}
+
 /**
- * One grid of the site as the 3D view's shadows read it (I4): the map itself, which the drawn
- * roofs cut; the map made clean, which casts and catches, with the cells that stand as a building's
- * blocks; and the ground this grid leaves to a sharper one.
+ * The site's shade as the 3D scene draws it (`T-M05-002`, part g, I4): the height map itself as
+ * what casts, with how the scene's shader marches and lights it, in metres and radians.
  */
-export interface ShadeLayer {
-  readonly grid: HeightGrid;
-  readonly clean: HeightGrid;
-  /** 1 for a cell of `grid` a building's level holds, else 0. */
-  readonly built: Uint8Array;
-  /** The ground the site stands on, a coarse grid in the map's own frame. */
-  readonly ground: HeightGrid;
-  readonly skip: GroundSpan | null;
+export interface SceneShadeField {
+  readonly field: ShadeField;
+  /** The highest the field stands round each block of its cells: the march passes a stretch by it. */
+  readonly highest: ShadeHighest;
+  /** A spot's own cell is never its shade: the march starts this far out. */
+  readonly startM: number;
+  /** The march reads the field this far on each time. */
+  readonly strideM: number;
+  /** It reads the field this many times in one stretch, and passes a stretch nothing in can shade. */
+  readonly stretchReads: number;
+  /** How far out the march looks. */
+  readonly reachM: number;
+  /** Shade on the picture is caught this far over the map. */
+  readonly overM: number;
+  /** Half the sun's width in the sky. */
+  readonly sunHalfRad: number;
 }
