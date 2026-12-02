@@ -42,3 +42,64 @@ export function shadowBoxOf(roofs: RoofsBox | null, scan: GroundBox | null): Sha
     halfM: Math.min(HALF_MAX_M, Math.max(HALF_MIN_M, halfM)),
   };
 }
+
+/** The ground the view looks at: its middle, and how far round it the view shows. */
+export interface GroundSeen {
+  readonly east: number;
+  readonly north: number;
+  readonly radiusM: number;
+}
+
+/** The box reaches this many times as far as the view shows, so a small move stays inside it. */
+const SEEN_ROOM = 1.5;
+/** The box grows in steps this size, so a slow zoom fits it again only now and then. */
+const HALF_STEP = 1.25;
+/** Its middle sits on a grid an eighth of its half apart: a small pan keeps the same box. */
+const MIDDLE_STEPS = 8;
+
+/**
+ * The part of the shadows' box the view shows (C7): the shadow map's pixels are spent where the
+ * person looks — tight round one roof from close, the whole box from far — never tighter than a
+ * house needs, never past the box. It moves and grows in steps, so the shadows do not swim under a
+ * slow pan or zoom; `null` — no ground in view — is the whole box.
+ */
+export function shadowBoxSeen(room: ShadowBox, seen: GroundSeen | null): ShadowBox {
+  if (seen === null) return room;
+  const wanted = Math.max(HALF_MIN_M, seen.radiusM * SEEN_ROOM);
+  const steps = Math.ceil(Math.log(wanted / HALF_MIN_M) / Math.log(HALF_STEP) - 1e-9);
+  // The room round the view is wider than half a step of the middle's grid: what the view shows
+  // stays inside wherever the middle is snapped to.
+  const halfM = HALF_MIN_M * HALF_STEP ** steps;
+  if (halfM >= room.halfM) return room;
+  const grid = halfM / MIDDLE_STEPS;
+  const within = (at: number, middle: number) =>
+    Math.min(middle + room.halfM - halfM, Math.max(middle - room.halfM + halfM, at));
+  return {
+    east: within(Math.round(seen.east / grid) * grid, room.east),
+    north: within(Math.round(seen.north / grid) * grid, room.north),
+    halfM,
+  };
+}
+
+/** A caster this far toward the sun still shades the box: as far as the shade model looks. */
+const CASTER_REACH_M = 150;
+/** What stands on the ground is counted this tall: a tower's top is inside the depth too. */
+const TALL_M = 60;
+/** The near plane stands this far off the light. */
+const NEAR_M = 1;
+
+/**
+ * How deep the sun's shadow map reaches for a box `halfM` each way (C7, R7): the light stands far
+ * enough off its middle that the box's corners, a tower's top and a neighbour as far toward the sun
+ * as the shade model looks all lie past the near plane; the far plane lies past the far corners.
+ * From the box, never a fixed depth: a wide site's corners are not cut.
+ */
+export function shadowDepthOf(halfM: number): {
+  readonly distanceM: number;
+  readonly nearM: number;
+  readonly farM: number;
+} {
+  const corner = halfM * Math.SQRT2;
+  const distanceM = corner + CASTER_REACH_M + TALL_M + 2 * NEAR_M;
+  return { distanceM, nearM: NEAR_M, farM: distanceM + corner + TALL_M };
+}

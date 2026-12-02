@@ -256,7 +256,7 @@ export {
 export * from './site-heights';
 export { type DrawingsAfterPinMove, drawingsAfterPinMove, PIN_FIX_REACH_M } from './site-moved';
 export * from './site-say';
-export { type RoofsBox, type ShadowBox, shadowBoxOf } from './site-shadow-box';
+export * from './site-shadow-box';
 export * from './site-sun';
 export * from './site-sun-bar';
 export * from './site-sun-pick';

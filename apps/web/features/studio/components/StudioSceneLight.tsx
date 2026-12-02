@@ -1,28 +1,27 @@
 'use client';
-import { type SceneLightView, sceneShadowBoxOf } from '@heliogrid/data/react';
-import type { GroundBox, RoofScene, ShadowBox } from '@heliogrid/domain';
+import {
+  type SceneLightView,
+  type SceneShadowMap,
+  sceneShadowBoxOf,
+  sceneShadowMapOf,
+} from '@heliogrid/data/react';
+import type { GroundBox, GroundSeen, RoofScene, ShadowBox } from '@heliogrid/domain';
 import type { ThemePalette } from '@heliogrid/theme';
-import { memo, useMemo } from 'react';
-import { Color, Object3D } from 'three';
+import { useFrame } from '@react-three/fiber';
+import { memo, useMemo, useState } from 'react';
+import { type Camera, Color, MathUtils, Object3D, PerspectiveCamera, Vector3 } from 'three';
 
-/**
- * How far the sun's light stands from the shadows' middle: outside the whole scan it covers
- * (S2.5), so a low sun still lights the far side of the street.
- */
-const SUN_DISTANCE_M = 240;
-/**
- * How deep the shadows' box reaches either side of its middle along the sun's line: the whole scan
- * and its tallest building within it, and no more, so the shadow map's depth stays fine.
- */
-const SHADOW_DEPTH_M = 200;
 /**
  * How far a shadow's test is pushed off the face it lies on, in metres: no wavy band on a wall. At
  * least one of the shadow map's pixels on the ground, so a coarse map (a weak phone's 512 px over
- * 120 m) does not speckle every roof with its own shade.
+ * 120 m) does not speckle every roof with its own shade; and at least the grain of the map's depth,
+ * which a map fitted tight round one roof still has over its whole reach toward the sun (C7).
  */
 const SHADOW_NORMAL_BIAS = 0.03;
-const normalBiasOf = (halfM: number, shadowMapPx: number) =>
-  Math.max(SHADOW_NORMAL_BIAS, (2 * halfM) / shadowMapPx);
+/** The shadow map tells this many depths apart over its reach. */
+const DEPTH_STEPS = 4096;
+const normalBiasOf = (halfM: number, shadowMapPx: number, depthM: number) =>
+  Math.max(SHADOW_NORMAL_BIAS, (2 * halfM) / shadowMapPx, depthM / DEPTH_STEPS);
 
 /**
  * Where the shadows fall (S2.5, H14): over the scan's ground while the scan shows, in LiDAR, with
@@ -34,6 +33,27 @@ export function useShadowBox(
   scanGround: GroundBox | null,
 ): ShadowBox {
   return useMemo(() => sceneShadowBoxOf(scene, scale, scanGround), [scene, scale, scanGround]);
+}
+
+/** A view that looks this near the horizon shows ground without end: the whole box is lit. */
+const LEVEL_VIEW = 0.05;
+
+/**
+ * The ground the camera looks at (C7): where its middle line meets the ground, and how far round
+ * that the view shows. `null` for a view along the ground.
+ */
+function groundSeenOf(camera: Camera, way: Vector3): GroundSeen | null {
+  camera.getWorldDirection(way);
+  if (!(camera instanceof PerspectiveCamera) || way.y > -LEVEL_VIEW) return null;
+  const far = -camera.position.y / way.y;
+  const half = Math.tan(MathUtils.degToRad(camera.fov) / 2);
+  const wide = Math.max(1, camera.aspect);
+  return {
+    east: camera.position.x + way.x * far,
+    north: -(camera.position.z + way.z * far),
+    // Across the view the ground shown grows with the view's width; along it, with how flat it looks.
+    radiusM: far * half * Math.max(wide, 1 / -way.y),
+  };
 }
 
 /**
@@ -73,12 +93,25 @@ export const StudioSunLight = memo(function StudioSunLight({
   // which fades to none toward the horizon — on the picture, the roofs and the scan alike — so
   // nothing snaps off at the end of the day line and a play never switches the casting.
   const casts = (sunOpen || lidar) && light.up;
-  // The light looks at the roofs' middle: its shadow box is laid round them.
+  // The shadow map is spent on the part of its box the view shows (C7): sharp on the roof the
+  // person is close on, the whole box from far. The box moves in steps, so this sets state only
+  // now and then, never each frame.
+  const [fitted, setFitted] = useState<SceneShadowMap>(() => sceneShadowMapOf(room, null, null));
+  const way = useMemo(() => new Vector3(), []);
+  useFrame(({ camera }) => {
+    setFitted((now) => sceneShadowMapOf(room, casts ? groundSeenOf(camera, way) : null, now));
+  });
+  // A new box of the scene's own (the scan shown, a roof moved) is the box at once.
+  const map = fitted.box.halfM > room.halfM ? sceneShadowMapOf(room, null, null) : fitted;
+  const { box } = map;
+  // The light looks at the box's middle: its shadows are laid round it.
   const target = useMemo(() => new Object3D(), []);
   const [east, up, south] = light.toward;
   // The shadow camera faces the sun: at a slant bearing the ground's square needs √2 its half each
-  // way, or its corners fall outside the shadow map.
-  const half = room.halfM * Math.SQRT2;
+  // way, or its corners fall outside the shadow map. How far off the light stands and how deep its
+  // shadows reach come from the box, so the corners of a wide site are never cut and a far
+  // neighbour toward the sun still casts.
+  const half = box.halfM * Math.SQRT2;
   const colour = new Color(palette['scene-mark']).lerp(
     new Color(palette[light.up ? 'scene-sun-dawn' : 'scene-sun-dusk']),
     light.warmth,
@@ -88,12 +121,12 @@ export const StudioSunLight = memo(function StudioSunLight({
       <hemisphereLight
         args={[palette['scene-sky'], palette['scene-ground'], SKY_LIGHT * light.sky]}
       />
-      <primitive object={target} position={[room.east, 0, -room.north]} />
+      <primitive object={target} position={[box.east, 0, -box.north]} />
       <directionalLight
         position={[
-          room.east + east * SUN_DISTANCE_M,
-          up * SUN_DISTANCE_M,
-          -room.north + south * SUN_DISTANCE_M,
+          box.east + east * map.distanceM,
+          up * map.distanceM,
+          -box.north + south * map.distanceM,
         ]}
         target={target}
         intensity={SUN_LIGHT * light.sun}
@@ -105,10 +138,10 @@ export const StudioSunLight = memo(function StudioSunLight({
         shadow-camera-right={half}
         shadow-camera-top={half}
         shadow-camera-bottom={-half}
-        shadow-camera-near={SUN_DISTANCE_M - SHADOW_DEPTH_M}
-        shadow-camera-far={SUN_DISTANCE_M + SHADOW_DEPTH_M}
+        shadow-camera-near={map.nearM}
+        shadow-camera-far={map.farM}
         shadow-bias={-0.0004}
-        shadow-normalBias={normalBiasOf(half, shadowMapPx)}
+        shadow-normalBias={normalBiasOf(half, shadowMapPx, map.farM - map.nearM)}
       />
     </>
   );

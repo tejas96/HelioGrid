@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { shadowBoxOf } from '../../src/studio/site-shadow-box';
+import { shadowBoxOf, shadowBoxSeen, shadowDepthOf } from '../../src/studio/site-shadow-box';
+import { SUN_REACH_M } from '../../src/studio/site-skyline';
 
 /**
  * Where the sun's shadows fall (`T-M05-002`, S2.5, H14): over the whole scan where there is one,
@@ -47,5 +48,86 @@ describe('the shadows’ box', () => {
   it('a tall neighbour 80 m from the house stands inside the box (Q-S28)', () => {
     const box = shadowBoxOf(ROOFS, SCAN);
     expect(80).toBeLessThan(box.east + box.halfM);
+  });
+});
+
+/**
+ * Sharp shadows on what the person looks at (C7): the shadow map covers the part of its box the
+ * view shows — tight on one roof, the whole scan from far — and its depth comes from that box, so
+ * no corner of a wide site falls before the light's near plane.
+ */
+describe('the shadows’ box as the view shows it (C7)', () => {
+  const SCAN_ROOM = { east: 4, north: -8, halfM: 106 };
+
+  it('with no ground in view, the whole box', () => {
+    expect(shadowBoxSeen(SCAN_ROOM, null)).toEqual(SCAN_ROOM);
+  });
+
+  it('close on one roof the box is tight round it: far sharper than the whole scan', () => {
+    const near = shadowBoxSeen(SCAN_ROOM, { east: 20, north: -3, radiusM: 14 });
+    expect(near.halfM).toBeLessThan(30);
+    expect(near.halfM).toBeGreaterThanOrEqual(14 * 1.5);
+    expect(Math.abs(near.east - 20)).toBeLessThanOrEqual(near.halfM / 8);
+    expect(Math.abs(near.north + 3)).toBeLessThanOrEqual(near.halfM / 8);
+  });
+
+  it.each([
+    ['from far, the whole scan', 400, 106],
+    ['never tighter than a house needs', 1, 12],
+  ])('%s', (_, radiusM, halfM) => {
+    expect(shadowBoxSeen(SCAN_ROOM, { east: 4, north: -8, radiusM }).halfM).toBeCloseTo(halfM, 5);
+  });
+
+  it('it stays inside the whole box: a view at the scan’s edge is covered up to that edge', () => {
+    const edge = shadowBoxSeen(SCAN_ROOM, { east: 108, north: 96, radiusM: 20 });
+    expect(edge.east + edge.halfM).toBeLessThanOrEqual(SCAN_ROOM.east + SCAN_ROOM.halfM + 1e-6);
+    expect(edge.north + edge.halfM).toBeLessThanOrEqual(SCAN_ROOM.north + SCAN_ROOM.halfM + 1e-6);
+  });
+
+  it('a small move of the view keeps the same box: the shadows do not swim', () => {
+    const a = shadowBoxSeen(SCAN_ROOM, { east: 20, north: -3, radiusM: 14 });
+    const b = shadowBoxSeen(SCAN_ROOM, { east: 20.4, north: -3.3, radiusM: 14.4 });
+    expect(b).toEqual(a);
+  });
+
+  it('what the view shows always lies inside the box, wherever it is snapped to', () => {
+    for (let east = -60; east <= 60; east += 7.3) {
+      for (const radiusM of [8, 14, 22, 37, 61]) {
+        const box = shadowBoxSeen(SCAN_ROOM, { east, north: 11, radiusM });
+        if (box.halfM >= SCAN_ROOM.halfM) continue;
+        expect(east - radiusM).toBeGreaterThanOrEqual(box.east - box.halfM);
+        expect(east + radiusM).toBeLessThanOrEqual(box.east + box.halfM);
+      }
+    }
+  });
+});
+
+describe('how deep the sun’s shadow map reaches (C7, R7)', () => {
+  it.each([
+    ['a house', 12],
+    ['the test site’s scan', 106],
+    ['a wide site, two groups of roofs far apart', 320],
+  ])(
+    '%s: no corner of the box, on the ground or 60 m up, is cut by the near or far plane at any sun',
+    (_, halfM) => {
+      const { distanceM, nearM, farM } = shadowDepthOf(halfM);
+      const corner = halfM * Math.SQRT2;
+      for (let up = 0; up <= 90; up += 5) {
+        const rad = (up * Math.PI) / 180;
+        for (const high of [0, 60]) {
+          // A point toward the sun is nearer the light; one away from it is farther.
+          const toward = distanceM - (corner * Math.cos(rad) + high * Math.sin(rad));
+          const away = distanceM + corner * Math.cos(rad) - high * Math.sin(rad);
+          expect(toward).toBeGreaterThan(nearM);
+          expect(away).toBeLessThan(farM);
+        }
+      }
+    },
+  );
+
+  it('a neighbour as far toward the sun as the shade model looks still casts into the box', () => {
+    const halfM = 12;
+    const { distanceM, nearM } = shadowDepthOf(halfM);
+    expect(distanceM - (halfM * Math.SQRT2 + SUN_REACH_M)).toBeGreaterThan(nearM);
   });
 });

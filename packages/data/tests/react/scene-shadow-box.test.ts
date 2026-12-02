@@ -1,6 +1,6 @@
 import type { RoofScene } from '@heliogrid/domain';
 import { describe, expect, it } from 'vitest';
-import { sceneShadowBoxOf } from '../../src/react/scene-shadow-box';
+import { sceneShadowBoxOf, sceneShadowMapOf } from '../../src/react/scene-shadow-box';
 
 /**
  * The shadows' box from what the 3D draws (`T-M05-002`, S2.5): the roofs as scaled on the picture,
@@ -33,5 +33,41 @@ describe('the shadows’ box of the scene', () => {
     const box = sceneShadowBoxOf(scene, 2, null);
     expect(box.east).toBeCloseTo(4, 5);
     expect(box.halfM).toBeCloseTo(Math.hypot(24, 8) / 2 + 9 + 4, 5);
+  });
+});
+
+/**
+ * The shadow map the light takes (C7): the part of its box the view shows, with its depth, and the
+ * same object while that box stays — the light is set again only when the box moves.
+ */
+describe('the shadow map as the view shows it (C7)', () => {
+  const ROOM = { east: 4, north: -8, halfM: 106 };
+  const close = { east: 20, north: -3, radiusM: 14 };
+
+  it('with no ground in view it is the whole box, with the depth that box needs', () => {
+    const map = sceneShadowMapOf(ROOM, null, null);
+    expect(map.box).toEqual(ROOM);
+    expect(map.distanceM - map.nearM).toBeGreaterThan(ROOM.halfM * Math.SQRT2);
+    expect(map.farM).toBeGreaterThan(map.distanceM + ROOM.halfM * Math.SQRT2);
+  });
+
+  it('close on a roof it is tight round the view, and its depth is that box’s own', () => {
+    const whole = sceneShadowMapOf(ROOM, null, null);
+    const map = sceneShadowMapOf(ROOM, close, whole);
+    expect(map.box.halfM).toBeLessThan(30);
+    expect(map.farM).toBeLessThan(whole.farM);
+  });
+
+  it.each([
+    [
+      'a small move of the view: the same object, so the light is left as it is',
+      { east: 20.4, north: -3.3, radiusM: 14.4 },
+      true,
+    ],
+    ['a move across the scan: a new one', { east: 60, north: 40, radiusM: 14 }, false],
+    ['a zoom out to the whole scan: a new one', { east: 20, north: -3, radiusM: 400 }, false],
+  ])('%s', (_, seen, same) => {
+    const before = sceneShadowMapOf(ROOM, close, null);
+    expect(sceneShadowMapOf(ROOM, seen, before) === before).toBe(same);
   });
 });
