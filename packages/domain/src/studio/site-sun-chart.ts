@@ -1,7 +1,8 @@
 import type { Coordinate } from '../format/areas';
-import { type Eye, type Skyline, shadeStretches, skylineAtBearing } from './site-skyline';
+import { type Eye, type Skyline, shadeStretchesBy, skylineAtBearing } from './site-skyline';
 import {
   type CalendarDay,
+  type SunPathPoint,
   siteClockOf,
   siteDayOf,
   siteMidnightMs,
@@ -56,7 +57,25 @@ export function sunDayShadeOf(input: {
   readonly timeZone: string;
   readonly on: CalendarDay;
 }): SunShade[] {
-  const { skyline, place, timeZone, on } = input;
+  const { skyline } = input;
+  return sunDayShadeBy({
+    ...input,
+    shaded: (point) => point.elevationDegrees < skylineAtBearing(skyline, point.azimuthDegrees),
+  });
+}
+
+/**
+ * A day's shade by any test of a moment of its sun — a skyline's, or a whole roof's on the shade
+ * field: the stretches of the day's own line for which `shaded` holds, a sample each 5 minutes of
+ * the site's clock, as clock times and as shares of the line.
+ */
+export function sunDayShadeBy(input: {
+  readonly place: Coordinate;
+  readonly timeZone: string;
+  readonly on: CalendarDay;
+  readonly shaded: (point: SunPathPoint) => boolean;
+}): SunShade[] {
+  const { place, timeZone, on, shaded } = input;
   const line = sunSpanOf(sunDayLightOf(place, timeZone, on));
   if (line === null) return [];
   // The clock's 5-minute marks that lie on the line, counted from the day's midnight.
@@ -68,15 +87,20 @@ export function sunDayShadeOf(input: {
   const sunrise = up[0];
   const sunset = up[up.length - 1];
   if (sunrise === undefined || sunset === undefined) return [];
-  const setsInShade = sunset.elevationDegrees < skylineAtBearing(skyline, sunset.azimuthDegrees);
+  const setsInShade = shaded(sunset);
   const share = (atMs: number) =>
     Math.min(1, Math.max(0, (atMs - line.fromMs) / (line.toMs - line.fromMs)));
-  return shadeStretches(up, skyline).map((stretch) => ({
-    from: clockOf(timeZone, stretch.fromMs),
-    to: clockOf(timeZone, stretch.toMs),
-    fromShare: stretch.fromMs === sunrise.atMs ? 0 : share(stretch.fromMs),
-    toShare: setsInShade && stretch.toMs === sunset.atMs ? 1 : share(stretch.toMs),
-  }));
+  return (
+    shadeStretchesBy(up, shaded)
+      // Shade at the day's last moment alone has no length: it is no stretch to say.
+      .filter((stretch) => stretch.toMs > stretch.fromMs)
+      .map((stretch) => ({
+        from: clockOf(timeZone, stretch.fromMs),
+        to: clockOf(timeZone, stretch.toMs),
+        fromShare: stretch.fromMs === sunrise.atMs ? 0 : share(stretch.fromMs),
+        toShare: setsInShade && stretch.toMs === sunset.atMs ? 1 : share(stretch.toMs),
+      }))
+  );
 }
 
 /**

@@ -133,21 +133,30 @@ describe('the shade line of the time strip', () => {
     act(() => view.result.current.moves.openSun());
     return view;
   }
-  const times = (view: Awaited<ReturnType<typeof twoRoofs>>) => {
+  type Stretch = { readonly from: { hhmm: string }; readonly to: { hhmm: string } };
+  /** Whether every stretch of `inner` lies inside one of `outer`, by the clock. */
+  const within = (inner: readonly Stretch[], outer: readonly Stretch[]) =>
+    inner.every((one) =>
+      outer.some((all) => all.from.hhmm <= one.from.hhmm && one.to.hhmm <= all.to.hhmm),
+    );
+  /** The line's shade for the roof it reads, and that roof's chart's on 21 December (its middle's). */
+  const shadeOf = (view: Awaited<ReturnType<typeof twoRoofs>>, roof: number) => {
     const shade = view.result.current.sunShade;
-    return shade.kind === 'known'
-      ? shade.stretches.map((s) => `${s.from.hhmm}–${s.to.hhmm}`)
-      : shade.kind;
+    if (shade.kind !== 'known') throw new Error(`the shade is ${shade.kind}`);
+    const december = view.result.current.site
+      .sunChartOf(roof)
+      ?.days.find((day) => day.key === 'december');
+    return { shade, middle: december?.shade ?? [] };
   };
 
-  it('is the chart’s own shade on a day the chart draws, and follows the day picked', async () => {
+  it('is read over the whole roof — the part in shade holds the chart’s shade at the middle, all of it lies inside — and follows the day picked', async () => {
     const view = await twoRoofs();
     act(() => view.result.current.moves.pickSunDay('winter'));
     await waitFor(() => expect(view.result.current.sunShade.kind).toBe('known'));
-    const december = view.result.current.site
-      .sunChartOf(0)
-      ?.days.find((day) => day.key === 'december');
-    expect(times(view)).toEqual(december?.shade.map((s) => `${s.from.hhmm}–${s.to.hhmm}`));
+    const { shade, middle } = shadeOf(view, 0);
+    expect(within(middle, shade.part)).toBe(true);
+    expect(within(shade.whole, middle)).toBe(true);
+    expect(within(shade.whole, shade.part)).toBe(true);
     const winter = view.result.current.sunShade;
     act(() => view.result.current.moves.pickSunDay('summer'));
     expect(view.result.current.sunShade).not.toBe(winter);
@@ -166,11 +175,10 @@ describe('the shade line of the time strip', () => {
     act(() => void view.result.current.moves.back());
     expect(view.result.current.roofSheet).toBeNull();
     expect(view.result.current.sunChartRoof).toBe(1);
-    // The line is the second roof's own shade: its chart's, on the day picked.
-    const december = view.result.current.site
-      .sunChartOf(1)
-      ?.days.find((day) => day.key === 'december');
-    expect(times(view)).toEqual(december?.shade.map((s) => `${s.from.hhmm}–${s.to.hhmm}`));
+    // The line is the second roof's own shade, on the day picked.
+    const { shade, middle } = shadeOf(view, 1);
+    expect(within(middle, shade.part)).toBe(true);
+    expect(within(shade.whole, middle)).toBe(true);
     act(() => view.result.current.moves.deleteRoofAt(1));
     await waitFor(() => expect(view.result.current.document?.roofs).toHaveLength(1));
     expect(view.result.current.sunChartRoof).toBe(0);

@@ -5,24 +5,27 @@ import {
   type GroundPoint,
   type HeightGrid,
   type Roof,
+  type RoofDayShade,
   type RoofFacts,
   roofMiddle,
   type SiteLineUp,
+  type SkylineAngles,
   type StudioDocument,
   type SunChart,
-  type SunShade,
   siteTimeZoneOf,
 } from '@heliogrid/domain';
 import {
   chartEyeOf,
+  roofDayShadeOf,
   roofGroundsOf,
   roofSceneOf,
+  roofShadeEyesOf,
+  roofSkylinesOf,
   roofsWorked,
   type SiteGrids,
   type SunBlockers,
   siteBlockersOf,
   sunChartOf,
-  sunDayShadeOf,
 } from '@heliogrid/domain/studio-kernel';
 import type { GroundSpan, HeightLayer } from './site-layer';
 import type { SunRoofs } from './use-site-sunlight';
@@ -65,17 +68,29 @@ export function sunChartFor(
 }
 
 /**
- * A roof's shade on one day of the site's calendar, off its chart's skyline (the time strip's shade
- * line): the one shade model, for any day picked.
+ * What roof `roof` sees from each of its eyes — a panel's height over its deck, spread over the
+ * whole roof — on the site's shade model; none where the roof has no deck the map reaches.
  */
-export function sunShadeFor(
-  chart: SunChart,
+export function roofSkylinesFor(
+  blockers: SunBlockers,
+  roof: number,
+  corners: readonly GroundPoint[],
+): readonly SkylineAngles[] {
+  return roofSkylinesOf(blockers, roofShadeEyesOf(blockers, roof, corners));
+}
+
+/**
+ * A roof's shade on one day of the site's calendar, read over the whole roof (the time strip's
+ * shade line): when some part of it is in shade and when all of it is, by the one shade model.
+ */
+export function roofShadeFor(
+  skylines: readonly SkylineAngles[],
   data: SiteDataWire,
   pin: Coordinate,
   on: CalendarDay,
-): SunShade[] {
+): RoofDayShade {
   const timeZone = siteTimeZoneOf(data.timeZone, pin.longitude);
-  return sunDayShadeOf({ skyline: chart.skyline, place: pin, timeZone, on });
+  return roofDayShadeOf({ skylines, place: pin, timeZone, on });
 }
 
 /**

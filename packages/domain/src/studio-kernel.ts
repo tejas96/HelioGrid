@@ -201,6 +201,11 @@ export {
   type SiteGrids,
   siteGridsOf,
 } from './studio/site-roof-reads';
+export {
+  roofDayShadeOf,
+  roofShadeEyesOf,
+  roofSkylinesOf,
+} from './studio/site-roof-shade';
 export { SCAN_REACH_M, scanFitsOf, sureShiftOf } from './studio/site-scan-fit';
 export {
   SCAN_TRIANGLES_MAX,

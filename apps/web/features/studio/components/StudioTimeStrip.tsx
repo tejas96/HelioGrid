@@ -1,7 +1,13 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
 import type { StudioScreen } from '@heliogrid/data/react';
-import type { SunBarView, SunDayLine, SunShade, SunShadeShown } from '@heliogrid/domain';
+import type {
+  RoofShadeDrawn,
+  SunBarView,
+  SunDayLine,
+  SunShade,
+  SunShadeShown,
+} from '@heliogrid/domain';
 import { calendarWords, type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
 import {
@@ -18,7 +24,7 @@ import { useFocusBack } from '../hooks/use-focus-back';
 import { usePressAway } from '../hooks/use-press-away';
 
 type Moves = StudioScreen['moves'];
-const NO_SHADE: readonly SunShade[] = [];
+const NO_SHADE: RoofShadeDrawn = { part: [], whole: [], partOnly: [] };
 /** The row while its times are on their way: it stays in its place, and a press does nothing. */
 const NOTHING = () => {};
 /** The day line in the shade layer's own units: sunrise at 0, sunset at 1, and as high. */
@@ -101,26 +107,35 @@ function DateCalendar({ open, date, moves }: { open: boolean; date: string; move
 }
 
 /**
- * The roof's shade on the day line: dim where the roof is in shade, the line's own bright where it
- * has sun. A stretch that runs to sunrise or sunset dims the line's rounded end too.
+ * The roof's shade on the day line: dim where all of the roof is in shade, half as dim where only
+ * part of it is, the line's own bright where it has sun. A stretch that runs to sunrise or sunset
+ * dims the line's rounded end too.
  */
-const ShadeOnLine = memo(function ShadeOnLine({ shade }: { shade: readonly SunShade[] }) {
-  if (shade.length === 0) return null;
+const ShadeOnLine = memo(function ShadeOnLine({ part, whole, partOnly }: RoofShadeDrawn) {
+  if (part.length === 0) return null;
+  /** Which shade reaches an end of the line, the deeper first. */
+  const reaches = (at: (shade: readonly SunShade[]) => boolean) => {
+    if (at(whole)) return 'whole';
+    return at(part) ? 'part' : undefined;
+  };
+  const rect = (stretch: SunShade, tone: 'part' | 'whole') => (
+    <rect
+      key={`${tone}:${stretch.fromShare}`}
+      className={tone === 'part' ? 'hg-time-shade-part' : undefined}
+      x={stretch.fromShare * LINE}
+      width={(stretch.toShare - stretch.fromShare) * LINE}
+      height={LINE}
+    />
+  );
   return (
     <span
       className="hg-time-shades"
-      data-from-rise={shade[0]?.fromShare === 0}
-      data-to-set={shade[shade.length - 1]?.toShare === 1}
+      data-from-rise={reaches((shade) => shade[0]?.fromShare === 0)}
+      data-to-set={reaches((shade) => shade[shade.length - 1]?.toShare === 1)}
     >
       <svg viewBox={`0 0 ${LINE} ${LINE}`} preserveAspectRatio="none" aria-hidden="true">
-        {shade.map((stretch) => (
-          <rect
-            key={stretch.fromShare}
-            x={stretch.fromShare * LINE}
-            width={(stretch.toShare - stretch.fromShare) * LINE}
-            height={LINE}
-          />
-        ))}
+        {partOnly.map((stretch) => rect(stretch, 'part'))}
+        {whole.map((stretch) => rect(stretch, 'whole'))}
       </svg>
     </span>
   );
@@ -141,7 +156,7 @@ function DayLine({
 }: {
   line: SunDayLine;
   /** When the roof is in shade that day; none while it is not known: the line is all bright. */
-  shade: readonly SunShade[];
+  shade: RoofShadeDrawn;
   wide: boolean;
   playing: boolean;
   words: StudioCanvasWords;
@@ -172,7 +187,7 @@ function DayLine({
           <span className="hg-spoken-only">{rise}</span>
         </span>
         <div className="hg-time-rail">
-          <ShadeOnLine shade={shade} />
+          <ShadeOnLine part={shade.part} whole={shade.whole} partOnly={shade.partOnly} />
           <Slider
             value={line.minutes}
             min={0}
@@ -244,9 +259,8 @@ const ShadeLine = memo(function ShadeLine({
       </Pressable>
     );
   }
-  const times = shade.stretches.map(
-    (stretch) => `${format.time(stretch.from.hhmm)}–${format.time(stretch.to.hhmm)}`,
-  );
+  const timesOf = (stretches: readonly SunShade[]) =>
+    stretches.map((stretch) => `${format.time(stretch.from.hhmm)}–${format.time(stretch.to.hhmm)}`);
   return (
     <Pressable
       className="hg-time-shade-line"
@@ -257,7 +271,7 @@ const ShadeLine = memo(function ShadeLine({
       {/* The height map stands far from this roof (D3): the shade is in doubt, and the chart says why. */}
       {doubt === null ? null : <ShellGlyph name="alert-triangle" size="sm" tone="current" />}
       <span className="hg-time-shade-words">
-        {words.sunShadeOf(roof, times)}
+        {words.sunShadeOf(roof, timesOf(shade.part), timesOf(shade.whole))}
         {doubt === null ? null : <span className="hg-spoken-only">{doubt}</span>}
       </span>
       <ShellGlyph name="bar-chart" size="sm" tone="current" />
@@ -315,7 +329,7 @@ export function StudioTimeStrip({
       ) : (
         <DayLine
           line={view.line}
-          shade={sunShade.kind === 'known' ? sunShade.stretches : NO_SHADE}
+          shade={sunShade.kind === 'known' ? sunShade : NO_SHADE}
           wide={!alone}
           playing={playing}
           words={words}

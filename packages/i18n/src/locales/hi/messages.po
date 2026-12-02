@@ -3010,7 +3010,7 @@ msgid "{role} · {company}"
 msgstr "{role} · {company}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:52
+#: src/copy/studio-sun.ts:55
 msgid "{roof} · {shade}"
 msgstr "{roof} · {shade}"
 
@@ -7206,7 +7206,7 @@ msgid "Close the sun"
 msgstr "सूरज बंद करें"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:53
+#: src/copy/studio-sun.ts:56
 msgid "Close the sun path"
 msgstr "सूरज का रास्ता बंद करें"
 
@@ -17912,6 +17912,16 @@ msgstr "{count} में से हिस्सा {position} · {part}"
 #: src/copy/money-due.ts:19
 msgid "Part in"
 msgstr "कुछ मिला"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-sun.ts:53
+msgid "Part in shade {part} · all of it {all}"
+msgstr "कुछ हिस्सा छाया में {part} · पूरी छत {all}"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-sun.ts:52
+msgid "Part in shade {times}"
+msgstr "कुछ हिस्सा छाया में {times}"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-roof-list.ts:42

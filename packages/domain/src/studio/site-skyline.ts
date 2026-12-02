@@ -148,14 +148,25 @@ export function shadeStretches(
   path: readonly SunPathPoint[],
   skyline: Skyline,
 ): { fromMs: number; toMs: number }[] {
+  return shadeStretchesBy(
+    path,
+    (point) => point.elevationDegrees < skylineAtBearing(skyline, point.azimuthDegrees),
+  );
+}
+
+/** The stretches of a day's path, the sun up, for which `shaded` holds: from one instant to another. */
+export function shadeStretchesBy(
+  path: readonly SunPathPoint[],
+  shaded: (point: SunPathPoint) => boolean,
+): { fromMs: number; toMs: number }[] {
   const stretches: { fromMs: number; toMs: number }[] = [];
   let from: number | null = null;
   let last: number | null = null;
   for (const point of path) {
     if (point.elevationDegrees <= 0) continue;
-    const shaded = point.elevationDegrees < skylineAtBearing(skyline, point.azimuthDegrees);
-    if (shaded && from === null) from = point.atMs;
-    if (!shaded && from !== null) {
+    const inShade = shaded(point);
+    if (inShade && from === null) from = point.atMs;
+    if (!inShade && from !== null) {
       stretches.push({ fromMs: from, toMs: point.atMs });
       from = null;
     }

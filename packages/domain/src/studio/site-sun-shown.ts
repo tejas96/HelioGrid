@@ -44,19 +44,57 @@ export interface SunShade {
 }
 
 /**
+ * A roof's shade on one day, read over the whole roof: the stretches some part of it is in shade,
+ * and those all of it is.
+ */
+export interface RoofDayShade {
+  readonly part: readonly SunShade[];
+  readonly whole: readonly SunShade[];
+}
+
+/** A roof's shade on a day as the day line draws it: with the stretches only part of it is in shade. */
+export interface RoofShadeDrawn extends RoofDayShade {
+  readonly partOnly: readonly SunShade[];
+}
+
+/**
+ * The stretches only part of the roof is in shade: the part's, with those all of it is cut out —
+ * what the day line draws in its lighter tone, so the two tones never lie one on the other.
+ */
+export function partOnlyOf(shade: RoofDayShade): SunShade[] {
+  const only: SunShade[] = [];
+  for (const part of shade.part) {
+    let from = { clock: part.from, share: part.fromShare };
+    for (const whole of shade.whole) {
+      if (whole.fromShare < part.fromShare || whole.toShare > part.toShare) continue;
+      if (whole.fromShare > from.share) {
+        only.push({
+          from: from.clock,
+          to: whole.from,
+          fromShare: from.share,
+          toShare: whole.fromShare,
+        });
+      }
+      from = { clock: whole.to, share: whole.toShare };
+    }
+    if (from.share < part.toShare) {
+      only.push({ from: from.clock, to: part.to, fromShare: from.share, toShare: part.toShare });
+    }
+  }
+  return only;
+}
+
+/**
  * What the time strip's shade line shows (board frames 3, 8 and 9): the roof's shade on the day
- * picked — in doubt where the height map stands far above or below the roof, `heightFar`; the site
- * data on its way, or not come; or — no height data for this roof — no line.
+ * picked, read over the whole roof — in doubt where the height map stands far above or below the
+ * roof, `heightFar`; the site data on its way, or not come; or — no height data for this roof — no
+ * line.
  */
 export type SunShadeShown =
   | { readonly kind: 'loading' }
   | { readonly kind: 'failed' }
   | { readonly kind: 'none' }
-  | {
-      readonly kind: 'known';
-      readonly stretches: readonly SunShade[];
-      readonly heightFar: SiteFarLine | null;
-    };
+  | ({ readonly kind: 'known'; readonly heightFar: SiteFarLine | null } & RoofShadeDrawn);
 
 /**
  * The height map far above or below the roof the shade is read for (D3): which way, the map's
@@ -72,10 +110,13 @@ export interface SunShadeFar {
 /** The shade line for a roof's shade as worked (`null`: not worked), by how the site data's read stands. */
 export function sunShadeShownOf(
   read: 'loading' | 'failed' | 'ready',
-  stretches: readonly SunShade[] | null,
+  shade: RoofDayShade | null,
   heightFar: SiteFarLine | null = null,
 ): SunShadeShown {
-  if (stretches !== null) return { kind: 'known', stretches, heightFar };
+  if (shade !== null) {
+    const { part, whole } = shade;
+    return { kind: 'known', part, whole, partOnly: partOnlyOf(shade), heightFar };
+  }
   if (read === 'loading') return { kind: 'loading' };
   return read === 'failed' ? { kind: 'failed' } : { kind: 'none' };
 }

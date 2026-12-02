@@ -1,12 +1,14 @@
 /* The time strip's shade (board frames 3, 8 and 9): the roof's shade on the day line, and row 3,
    the shade line. The strip's own rows are `studio-time-strip.css`. */
 
-/* The roof's shade on the line: a dark glass over the bright line, under the handle. It spans the
+/* The roof's shade on the line: a dark glass over the bright line, under the handle — half as
+   dark where only part of the roof is in shade. It spans the
    handle's own travel — the Slider's thumb rides inside the track's ends, half its width in — and a
    stretch that runs to sunrise or sunset dims the line's end too. */
 .hg-time-shades {
   --hg-time-thumb-half: calc((var(--sp-5) + var(--sp-0-5)) / 2);
   --hg-time-dim: color-mix(in srgb, var(--scene-sun-glass) 76%, transparent);
+  --hg-time-dim-part: color-mix(in srgb, var(--scene-sun-glass) 38%, transparent);
   position: absolute;
   z-index: 1;
   inset-block-start: 50%;
@@ -23,8 +25,13 @@
   fill: var(--hg-time-dim);
 }
 
-.hg-time-shades[data-from-rise="true"]::before,
-.hg-time-shades[data-to-set="true"]::after {
+/* Only part of the roof in shade: half as dim. */
+.hg-time-shades .hg-time-shade-part {
+  fill: var(--hg-time-dim-part);
+}
+
+.hg-time-shades[data-from-rise]::before,
+.hg-time-shades[data-to-set]::after {
   content: "";
   position: absolute;
   inset-block: 0;
@@ -32,13 +39,18 @@
   background: var(--hg-time-dim);
 }
 
-.hg-time-shades[data-from-rise="true"]::before {
+.hg-time-shades[data-from-rise="part"]::before,
+.hg-time-shades[data-to-set="part"]::after {
+  background: var(--hg-time-dim-part);
+}
+
+.hg-time-shades[data-from-rise]::before {
   inset-inline-end: 100%;
   border-start-start-radius: var(--r-pill);
   border-end-start-radius: var(--r-pill);
 }
 
-.hg-time-shades[data-to-set="true"]::after {
+.hg-time-shades[data-to-set]::after {
   inset-inline-start: 100%;
   border-start-end-radius: var(--r-pill);
   border-end-end-radius: var(--r-pill);

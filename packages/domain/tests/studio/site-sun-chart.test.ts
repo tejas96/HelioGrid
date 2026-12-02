@@ -3,7 +3,7 @@ import type { HeightGrid } from '../../src/studio/site-grid';
 import { type CalendarDay, siteMidnightMs, sunPathOf } from '../../src/studio/site-sun';
 import { chartEyeOf } from '../../src/studio/site-sun-blockers';
 import { sunChartOf, sunDayShadeOf } from '../../src/studio/site-sun-chart';
-import { sunChartRoofOf, sunShadeShownOf } from '../../src/studio/site-sun-shown';
+import { sunChartRoofOf } from '../../src/studio/site-sun-shown';
 import { blockersOver } from './site-support';
 
 /**
@@ -240,46 +240,6 @@ describe('a roof’s shade on any day', () => {
       expect(day.shade.map(({ from, to }) => ({ from, to }))).toEqual(clocks);
       expect(clocks.length).toBeGreaterThan(0);
     }
-  });
-});
-
-describe('what the strip’s shade line shows (board frames 3, 8 and 9)', () => {
-  const stretch = {
-    from: { hour: 7, minute: 0, hhmm: '07:00' },
-    to: { hour: 8, minute: 0, hhmm: '08:00' },
-    fromShare: 0,
-    toShare: 0.1,
-  };
-  it.each([
-    ['the site data on its way', 'loading', null, null, { kind: 'loading' }],
-    ['the site data did not come', 'failed', null, null, { kind: 'failed' }],
-    ['no height data for this roof: no row', 'ready', null, null, { kind: 'none' }],
-    ['known, with no shade', 'ready', [], null, { kind: 'known', stretches: [], heightFar: null }],
-    ['known', 'ready', [stretch], null, { kind: 'known', stretches: [stretch], heightFar: null }],
-    // The roofs' own shade is worked from the design while the data is asked again.
-    [
-      'known while the data is asked again',
-      'loading',
-      [stretch],
-      null,
-      { kind: 'known', stretches: [stretch], heightFar: null },
-    ],
-    [
-      'known, the roof far under the map: the shade is in doubt (D3)',
-      'ready',
-      [stretch],
-      'above',
-      { kind: 'known', stretches: [stretch], heightFar: 'above' },
-    ],
-    [
-      'the data on its way: no doubt is said of a shade not shown',
-      'loading',
-      null,
-      'above',
-      { kind: 'loading' },
-    ],
-  ] as const)('%s', (_, read, stretches, far, shown) => {
-    expect(sunShadeShownOf(read, stretches, far)).toEqual(shown);
   });
 });
 

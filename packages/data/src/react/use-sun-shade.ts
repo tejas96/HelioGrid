@@ -4,24 +4,23 @@ import {
   type CalendarDay,
   type Coordinate,
   type Read,
+  type RoofDayShade,
   type SiteFit,
   type SiteFitLine,
   type StudioDocument,
-  type SunChart,
   type SunShadeFar,
   type SunShadeShown,
   sunChartRoofOf,
   sunShadeShownOf,
 } from '@heliogrid/domain';
 import { useMemo, useState } from 'react';
-import { sunShadeFor } from './site-surface';
 
 const NO_ROOFS: StudioDocument['roofs'] = [];
 
 /**
  * The time strip's shade line (board frames 3, 8 and 9): which roof it is read for — the roof whose
  * sheet was opened last while it still stands, else the first (P1) — and that roof's shade on the
- * day picked, by the one shade model the chart reads (P2). The same object while the day, the roof
+ * day picked, read over the whole roof by the one shade model the chart reads (P2). The same object while the day, the roof
  * and the site stay, so a slide or a play leaves the line as it is.
  */
 export function useSunShade(input: {
@@ -29,7 +28,7 @@ export function useSunShade(input: {
   readonly roofSheet: { readonly roof: number } | null;
   readonly site: {
     readonly read: Read<SiteDataWire>;
-    readonly sunChartOf: (roof: number) => SunChart | null;
+    readonly sunShadeOf: (roof: number, on: CalendarDay) => RoofDayShade | null;
     readonly fitOf: (
       roof: number,
       metres: number,
@@ -53,7 +52,7 @@ export function useSunShade(input: {
   const [lastId, setLastId] = useState<string | null>(null);
   if (openId !== null && openId !== lastId) setLastId(openId);
   const sunChartRoof = sunChartRoofOf(roofs, openId ?? lastId);
-  const { read, sunChartOf, fitOf } = input.site;
+  const { read, sunShadeOf, fitOf } = input.site;
   // The map far above or below that roof as it stands (D3): its shade is in doubt, and said so.
   const standsM = input.heights[sunChartRoof]?.metres;
   const sunShadeFar = useMemo(() => {
@@ -64,15 +63,10 @@ export function useSunShade(input: {
   }, [fitOf, sunChartRoof, standsM]);
   const heightFar = sunShadeFar?.line ?? null;
   const sunShade = useMemo(() => {
-    const data = read.kind === 'ready' ? read.value : null;
-    const chart = date === null || pin === null || data === null ? null : sunChartOf(sunChartRoof);
-    const stretches =
-      chart === null || data === null || pin === null || date === null
-        ? null
-        : sunShadeFor(chart, data, pin, date);
+    const shade = date === null || pin === null ? null : sunShadeOf(sunChartRoof, date);
     // A site with no data answered: it is `ready` with nothing to work the shade from.
     const stands = read.kind === 'failed' || read.kind === 'loading' ? read.kind : 'ready';
-    return sunShadeShownOf(stands, stretches, heightFar);
-  }, [read, sunChartOf, sunChartRoof, pin, date, heightFar]);
+    return sunShadeShownOf(stands, shade, heightFar);
+  }, [read, sunShadeOf, sunChartRoof, pin, date, heightFar]);
   return { sunChartRoof, sunShade, sunShadeFar };
 }

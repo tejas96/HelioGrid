@@ -1,10 +1,12 @@
 import type { SiteDataWire } from '@heliogrid/contracts';
 import type {
+  CalendarDay,
   FocusParts,
   GroundBox,
   MeasurementSystem,
   PictureChoice,
   Read,
+  RoofDayShade,
   RoofName,
   RoofSunlight,
   SiteFit,
@@ -128,6 +130,8 @@ export interface StudioScreen
     readonly sunlightByPvgis: boolean;
     /** The sun chart seen from roof `roof` as drawn, on the one shade model. */
     readonly sunChartOf: (roof: number) => SunChart | null;
+    /** Roof `roof`'s shade on a day, read over the whole roof; `null` with no deck on the map. */
+    readonly sunShadeOf: (roof: number, on: CalendarDay) => RoofDayShade | null;
     /** How far the map is moved onto the picture: its shadows and the scan follow it. */
     readonly lineUp: SiteLineUp;
     readonly liftMap: (lift: number) => void;
