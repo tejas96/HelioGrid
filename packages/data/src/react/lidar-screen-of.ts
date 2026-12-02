@@ -3,6 +3,7 @@ import {
   type LidarView,
   lidarFootOf,
   lidarHintOf,
+  lidarPinsLaidOf,
   type RoofSunlight,
   type SiteLineUp,
   type StudioDocument,
@@ -87,6 +88,7 @@ export function lidarScreenOf(at: LidarScreenFacts): Omit<LidarScreen, 'moves'> 
       picks.sheet === null
         ? null
         : { ...picks.sheet, share: sunOf(picks.sheet.index), kwh: kwhOf(picks.sheet.index) },
+    layPins: lidarPinsLaidOf,
     hint: lidarHintOf(moment),
     foot: lidarFootOf(moment),
     // Each pin on its roof's own open top: a stair room standing on a roof carries its own.

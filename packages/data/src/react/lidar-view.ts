@@ -6,6 +6,7 @@ import type {
   LidarLook,
   LidarStatus,
   LidarView,
+  lidarPinsLaidOf,
   RoofName,
   SightAt,
   SiteLineUp,
@@ -100,6 +101,8 @@ export interface LidarScreen {
   readonly hint: LidarHint | null;
   readonly foot: LidarFoot | null;
   readonly pins: readonly LidarPin[];
+  /** Where the pins stand on the screen (L6): the screen measures, this decides. */
+  readonly layPins: typeof lidarPinsLaidOf;
   readonly moves: LidarMoves;
 }
 

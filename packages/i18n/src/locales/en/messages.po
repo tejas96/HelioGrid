@@ -764,6 +764,11 @@ msgid "{count, plural, one {# roof stands where the scan sees it} other {# roofs
 msgstr "{count, plural, one {# roof stands where the scan sees it} other {# roofs stand where the scan sees them}}"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-lidar.ts:84
+msgid "{count, plural, one {# roof} other {# roofs}}"
+msgstr "{count, plural, one {# roof} other {# roofs}}"
+
+#. js-lingui-explicit-id
 #: src/copy/studio-roof-list.ts:21
 msgid "{count, plural, one {# roof} other {# roofs}} · {area} of roof"
 msgstr "{count, plural, one {# roof} other {# roofs}} · {area} of roof"

@@ -196,49 +196,6 @@
   color: var(--text-secondary);
 }
 
-/* The pins on the drawn roofs, their tips on the roofs. */
-.hg-lidar-pins {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.hg-lidar-pin {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1);
-  padding: var(--sp-1) var(--sp-3);
-  border-radius: var(--r-pill);
-  font-size: var(--fs-caption);
-  font-weight: var(--fw-semibold);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  /* The studio's marks on the scene: its mark colour, its shade's ink, on any look. */
-  color: var(--scene-shade);
-  background: var(--scene-mark);
-  box-shadow: var(--e3);
-}
-
-.hg-lidar-pin[data-picked="true"] {
-  box-shadow:
-    0 0 0 var(--sp-0-5) var(--scene-line),
-    var(--e3);
-}
-
-/* A roof the system could not place: the warning mark and its tone, never colour alone. */
-.hg-lidar-pin[data-warn="true"] {
-  padding-inline-start: var(--sp-2);
-  color: var(--warning-text);
-  background: var(--warning-bg);
-}
-
-.hg-lidar-pin[data-hidden="true"] {
-  visibility: hidden;
-}
-
 /* LiDAR's foot, between the tool columns: one message, the key on a phone, a waiting card. Its
    boxes share one width, so their edges line up. */
 .hg-lidar-foot {

@@ -1,9 +1,12 @@
 'use client';
 import type { StudioScreen, SunlessStudio } from '@heliogrid/data/react';
+import type { PinLaid } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { ShellGlyph, useFormat } from '@heliogrid/ui';
+import { Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { useFrame } from '@react-three/fiber';
-import { memo, type RefObject } from 'react';
+import { memo, type RefObject, useCallback, useRef, useState } from 'react';
+import type { StudioDrive } from './StudioCameraRig';
+import { useSunWords } from './StudioLidarKey';
 import { type SceneScreen, screenOfFrame } from './scene-screen';
 
 /** One pin's place in the scene: its spot on the roof's own top, at the top's height. */
@@ -14,61 +17,138 @@ export interface PinAnchor {
   readonly topM: number;
 }
 
-const PER_CENT = 100;
-/** A pin stands this far above its roof's top, so its tip meets the top. */
-const LIFT_M = 0.6;
-/** Pins keep this far from the frame's edge, and this far apart. */
-const EDGE_PX = 8;
-const APART_PX = 4;
+/**
+ * The controls a pin keeps off (L6): the head and what stands under it, the tools, the strip, the
+ * rows, the sheets and the notes. A pin whose number would stand on one is not drawn.
+ */
+const CONTROLS = [
+  '.hg-lidar-head-start',
+  '.hg-lidar-looks',
+  '.hg-studio-compass',
+  '.hg-sun-stands',
+  '.hg-lidar-under',
+  '.hg-studio-hint',
+  '.hg-studio-tools button',
+  '.hg-studio-zoom-pill',
+  '.hg-time-strip',
+  '.hg-studio-view-panel',
+  '.hg-studio-bar',
+  '.hg-roof-sheet',
+  '.hg-lidar-sheet',
+  '.hg-lidar-rows',
+  '.hg-lidar-wipe-tag',
+  '.hg-lidar-wipe-grip',
+].join(', ');
+
+/** A joined mark's roofs, as its key. */
+const keyOf = (roofs: readonly number[]) => roofs.join(',');
 
 /**
- * LiDAR's pins (`T-M05-002`, LiDAR made simple): one on each drawn roof — its height, or its share
- * of the year's sun with Sunlight — in every look; a roof the system could not place carries the
- * warning mark. The page draws them; the scene places them each frame (`LidarPinFollower`).
+ * LiDAR's pins (`T-M05-002`, the LiDAR board, frames 5–7): a dot on each drawn roof and a short
+ * number over it — its height, or its sun a year in the key's unit with Sunlight; a roof the system
+ * could not place carries the warning mark. A single pin takes no tap: the tap goes to its roof.
+ * Close pins join into one mark, a real button that zooms in until they part. The page draws them;
+ * the scene places them each frame (`LidarPinFollower`), by the domain's rule.
  */
 export const StudioLidarPins = memo(function StudioLidarPins({
   studio,
   words,
-  holder,
+  page,
+  drive,
 }: {
   studio: SunlessStudio;
   words: StudioCanvasWords;
-  holder: RefObject<HTMLDivElement | null>;
+  /** The pins' holder, which the scene places each frame, and the joined marks it last found. */
+  page: {
+    readonly holder: RefObject<HTMLDivElement | null>;
+    readonly joined: readonly (readonly number[])[];
+  };
+  drive: RefObject<StudioDrive | null>;
 }) {
+  const { holder, joined } = page;
   const format = useFormat();
+  const sun = useSunWords(words);
   const { lidar } = studio;
   const { view } = lidar;
   const shown = view.on && studio.view !== 'top' && lidar.scan === 'in';
   if (!shown) return null;
   const levels = studio.scene.levels;
+  const pins = lidar.pins.flatMap((pin) => {
+    const topM = levels[pin.index]?.topM;
+    if (topM === undefined) return [];
+    // Sunlight: its sun a year in the key's one unit, which the key says once (L5); until a roof's
+    // number is in, its pin is the dot alone (L31).
+    const text =
+      view.look === 'sunlight'
+        ? pin.sun === null
+          ? ''
+          : sun.bare(pin.sun)
+        : format.roofHeight(topM - pin.groundM, studio.units);
+    return [{ ...pin, topM, text }];
+  });
+  // A tap on a joined mark: the view's middle to its roofs, nearer, until they part.
+  const zoomOn = (roofs: readonly number[]) => {
+    const members = pins.filter((pin) => roofs.includes(pin.index));
+    if (members.length === 0) return;
+    const mean = (of: (pin: (typeof members)[number]) => number) =>
+      members.reduce((sum, pin) => sum + of(pin), 0) / members.length;
+    drive.current?.zoomInOn({
+      east: mean((pin) => pin.spot.east),
+      north: mean((pin) => pin.spot.north),
+      height: mean((pin) => pin.topM),
+    });
+  };
   return (
-    <div ref={holder} className="hg-lidar-pins" aria-hidden="true">
-      {lidar.pins.flatMap((pin) => {
-        const topM = levels[pin.index]?.topM;
-        if (topM === undefined) return [];
-        // Sunlight: its sun a year in the key's one unit, which the key says once (L5).
-        const sun =
-          pin.sun === null
-            ? null
-            : pin.sun.kind === 'kwh'
-              ? format.number(pin.sun.kwh)
-              : words.sitePercent(format.number(Math.round(pin.sun.share * PER_CENT)));
-        const text =
-          view.look === 'sunlight' ? sun : format.roofHeight(topM - pin.groundM, studio.units);
-        if (text === null) return [];
-        return [
+    <div ref={holder} className="hg-lidar-pins">
+      {pins.map((pin) => (
+        <span
+          key={`dot-${pin.index}`}
+          className="hg-lidar-pin-dot"
+          data-dot={pin.index}
+          data-warn={pin.warn}
+          data-hidden="true"
+          aria-hidden
+        />
+      ))}
+      {pins.map((pin) => (
+        <span
+          key={pin.index}
+          className="hg-lidar-pin"
+          data-index={pin.index}
+          data-picked={pin.picked}
+          data-warn={pin.warn}
+          data-bare={pin.text === ''}
+          data-hidden="true"
+          aria-hidden
+        >
+          {pin.warn ? <ShellGlyph name="alert-triangle" size="xs" tone="current" /> : null}
+          {pin.text}
+        </span>
+      ))}
+      {joined.map((roofs) => {
+        const warn = pins.some((pin) => roofs.includes(pin.index) && pin.warn);
+        const picked = pins.some((pin) => roofs.includes(pin.index) && pin.picked);
+        return (
           <span
-            key={pin.index}
-            className="hg-lidar-pin"
-            data-index={pin.index}
-            data-picked={pin.picked}
-            data-warn={pin.warn}
+            key={keyOf(roofs)}
+            className="hg-lidar-pin-join"
+            data-roofs={keyOf(roofs)}
             data-hidden="true"
           >
-            {pin.warn ? <ShellGlyph name="alert-triangle" size="sm" tone="current" /> : null}
-            {text}
-          </span>,
-        ];
+            <Pressable
+              className="hg-lidar-pin-press"
+              accessibilityLabel={words.lidarRoofsJoined(roofs.length)}
+              accessibilityHint={words.zoomIn}
+              ripple="none"
+              onPress={() => zoomOn(roofs)}
+            >
+              <span className="hg-lidar-pin" data-warn={warn} data-picked={picked} aria-hidden>
+                {warn ? <ShellGlyph name="alert-triangle" size="xs" tone="current" /> : null}
+                {words.lidarRoofsJoined(roofs.length)}
+              </span>
+            </Pressable>
+          </span>
+        );
       })}
     </div>
   );
@@ -86,48 +166,101 @@ export function pinAnchorsOf(
 }
 
 /**
- * Places LiDAR's pins with the camera of the frame being drawn: on each roof, never past the
- * frame's edge, and a pin that would cover another stands a row higher.
+ * The joined marks the page draws (L32): which pins join changes the page only when the joining
+ * changes, never as a state write on each frame; the follower places what is drawn each frame.
+ */
+export function useJoinedPins() {
+  const [joined, setJoined] = useState<readonly (readonly number[])[]>([]);
+  const onJoined = useCallback((next: readonly (readonly number[])[]) => {
+    setJoined((now) => (keysOf(now) === keysOf(next) ? now : next));
+  }, []);
+  return { joined, onJoined };
+}
+
+const keysOf = (marks: readonly (readonly number[])[]) => marks.map(keyOf).join(' ');
+
+const show = (node: HTMLElement, at: { x: number; y: number } | null) => {
+  node.dataset.hidden = String(at === null);
+  if (at !== null) node.style.transform = `translate(-50%, -50%) translate(${at.x}px, ${at.y}px)`;
+};
+
+/** Each control's box on the pins' page, where a pin keeps off it. */
+function keepOffOf(page: DOMRect) {
+  return [...document.querySelectorAll<HTMLElement>(CONTROLS)].flatMap((control) => {
+    const r = control.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0 || getComputedStyle(control).visibility === 'hidden') {
+      return [];
+    }
+    const at = { x: r.left - page.left + r.width / 2, y: r.top - page.top + r.height / 2 };
+    return [{ at, width: r.width, height: r.height }];
+  });
+}
+
+/** Every pin, dot and joined mark of the page where the rule laid it; hidden where it laid none. */
+function place(box: HTMLElement, laid: readonly PinLaid[]) {
+  const alone = new Map<number, PinLaid>();
+  const dots = new Map<number, { x: number; y: number }>();
+  for (const mark of laid) {
+    if (mark.roofs.length === 1) alone.set(mark.roofs[0] ?? -1, mark);
+    mark.roofs.forEach((roof, k) => {
+      const dot = mark.dots[k];
+      if (dot !== undefined) dots.set(roof, dot);
+    });
+  }
+  for (const node of box.querySelectorAll<HTMLElement>('.hg-lidar-pin[data-index]')) {
+    const mark = alone.get(Number(node.dataset.index));
+    show(node, node.dataset.bare === 'true' ? null : (mark?.at ?? null));
+  }
+  for (const node of box.querySelectorAll<HTMLElement>('[data-dot]')) {
+    show(node, dots.get(Number(node.dataset.dot)) ?? null);
+  }
+  for (const node of box.querySelectorAll<HTMLElement>('[data-roofs]')) {
+    show(node, laid.find((mark) => keyOf(mark.roofs) === node.dataset.roofs)?.at ?? null);
+  }
+}
+
+/**
+ * Places LiDAR's pins with the camera of the frame being drawn, by the domain's rule (`layPins`):
+ * every size is measured here, the rule decides. A joining that changed is told once.
  */
 export function LidarPinFollower({
   holder,
   anchors,
   screen,
+  layPins,
+  onJoined,
 }: {
   holder: RefObject<HTMLDivElement | null>;
   anchors: readonly PinAnchor[];
   screen: SceneScreen;
+  layPins: StudioScreen['lidar']['layPins'];
+  onJoined: (joined: readonly (readonly number[])[]) => void;
 }) {
+  const told = useRef('');
   useFrame(({ camera, size }) => {
     const box = holder.current;
     if (box === null) return;
     const project = screenOfFrame(screen, camera, size);
-    const placed: { x: number; y: number; w: number; h: number }[] = [];
-    const pins = anchors
-      .map((anchor) => ({
-        anchor,
-        node: box.querySelector<HTMLElement>(`[data-index="${anchor.index}"]`),
-        at: project(anchor.east, anchor.topM + LIFT_M, -anchor.north),
-      }))
-      // The nearest to the foot first, so the far ones move up out of their way.
-      .sort((a, b) => (b.at?.y ?? 0) - (a.at?.y ?? 0));
-    for (const { node, at } of pins) {
-      if (node === null) continue;
-      node.dataset.hidden = String(at === null);
-      if (at === null) continue;
-      const w = node.offsetWidth;
-      const h = node.offsetHeight;
-      const x = Math.min(size.width - w / 2 - EDGE_PX, Math.max(w / 2 + EDGE_PX, at.x));
-      let y = at.y;
-      while (
-        placed.some(
-          (o) => Math.abs(o.x - x) < (o.w + w) / 2 + APART_PX && Math.abs(o.y - y) < h + APART_PX,
-        )
-      ) {
-        y -= h + APART_PX;
-      }
-      placed.push({ x, y, w, h });
-      node.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`;
+    // Read every size first, then place: one layout a frame.
+    const keepOff = keepOffOf(box.getBoundingClientRect());
+    const widths = new Map<number, number>();
+    let tagHeight = 0;
+    for (const node of box.querySelectorAll<HTMLElement>('.hg-lidar-pin[data-index]')) {
+      widths.set(Number(node.dataset.index), node.offsetWidth);
+      tagHeight = node.offsetHeight;
+    }
+    const asks = anchors.map((anchor) => ({
+      roof: anchor.index,
+      dot: project(anchor.east, anchor.topM, -anchor.north),
+      width: widths.get(anchor.index) ?? 0,
+    }));
+    const laid = layPins(asks, { width: size.width, height: size.height, tagHeight, keepOff });
+    place(box, laid);
+    const joined = laid.filter((mark) => mark.roofs.length > 1).map((mark) => mark.roofs);
+    const now = keysOf(joined);
+    if (now !== told.current) {
+      told.current = now;
+      onJoined(joined);
     }
   });
   return null;

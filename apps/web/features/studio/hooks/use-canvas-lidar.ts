@@ -3,7 +3,7 @@ import type { ThemePalette } from '@heliogrid/theme';
 import { type RefObject, useCallback, useEffect, useMemo, useRef } from 'react';
 import { rampOf, SUN_KEY } from '../components/lidar-scan-look';
 import type { ClearGround } from '../components/StudioCameraRig';
-import { pinAnchorsOf } from '../components/StudioLidarPins';
+import { pinAnchorsOf, useJoinedPins } from '../components/StudioLidarPins';
 import type { LidarLayerShown, LidarScanShown } from '../components/StudioLidarScan';
 import type { SunlightRoof } from '../components/StudioSunlight';
 import { useStreetTexture } from './use-street-texture';
@@ -22,6 +22,9 @@ export function useCanvasLidar(
   /** The page's holder of LiDAR's pins, which the scene places each frame. */
   pinsHolder: RefObject<HTMLDivElement | null>,
 ) {
+  // The joined marks the page draws, told by the scene's follower when the joining changes.
+  const { joined, onJoined } = useJoinedPins();
+  const pinsPage = useMemo(() => ({ holder: pinsHolder, joined }), [pinsHolder, joined]);
   const { lidar, site } = studio;
   const { view, mesh } = lidar;
   const roofs = studio.shown?.roofs;
@@ -106,12 +109,14 @@ export function useCanvasLidar(
       sunlight: shade,
       // The scan's ground while the scan shows: the camera's room, and the picture steps aside.
       ground: street ? ground : null,
-      pins: { holder: pinsHolder, anchors },
+      pins: { holder: pinsHolder, anchors, layPins: lidar.layPins, onJoined },
     }),
-    [shown, picked, scan, shade, street, ground, pinsHolder, anchors],
+    [shown, picked, scan, shade, street, ground, pinsHolder, anchors, lidar.layPins, onJoined],
   );
   return {
     layer,
+    /** Where the page draws the pins: their holder, and the marks that join. */
+    pinsPage,
     turnOf,
     /** Notes the view's turn as the scene tells it, for LiDAR's arrows. */
     noteTurn,

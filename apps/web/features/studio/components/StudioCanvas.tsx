@@ -268,7 +268,7 @@ export function StudioCanvas({
           onZoomIn={zoomIn}
           onZoomOut={zoomOut}
         />
-        <StudioLidarPins studio={sunless} words={words} holder={pins} />
+        <StudioLidarPins studio={sunless} words={words} page={lidar.pinsPage} drive={drive} />
         <StudioLidarParts studio={steady} words={words} holder={footHolder} foot={foot} />
         <StudioLineUpSheet
           lineUp={studio.lineUp}
