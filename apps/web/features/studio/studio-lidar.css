@@ -251,39 +251,3 @@
 .hg-lidar-wait .hg-button {
   align-self: flex-start;
 }
-
-/* LiDAR's time bar: one slim row; the four days stand above it as their own row, no panel. */
-.hg-sun-bar[data-slim="true"] {
-  position: relative;
-  padding: var(--sp-1) var(--sp-2);
-}
-
-.hg-sun-slim {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  min-inline-size: 0;
-}
-
-.hg-sun-slim > .hg-sun-track {
-  flex: 1;
-  min-inline-size: 0;
-}
-
-.hg-sun-slim > .hg-sun-day {
-  flex-shrink: 0;
-  min-block-size: var(--studio-piece);
-}
-
-.hg-sun-days {
-  position: absolute;
-  inset-block-end: calc(100% + var(--sp-2));
-  inset-inline: 0;
-  justify-content: center;
-}
-
-.hg-sun-days > .hg-sun-chip {
-  min-block-size: var(--studio-piece);
-  background: color-mix(in srgb, var(--scene-sun-glass) 72%, transparent);
-  box-shadow: var(--e3);
-}

@@ -18,18 +18,21 @@ import {
   sunChartStartOf,
   sunNextHour,
   sunPickDay,
-  sunPickOpened,
+  sunPickReopened,
   sunPickSlid,
   sunPlayedTo,
 } from '@heliogrid/domain';
-import { useEffect, useInsertionEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useInsertionEffect, useMemo, useRef, useState } from 'react';
 import { type SceneLightView, sceneLightViewOf } from './sun-sky-view';
 
 /** The sun bar's moves (`T-M05-002`, part g, board G8–G13). */
 export interface SunBarMoves {
-  /** The sun opens on today, now, in the 3D view where it lives. */
+  /**
+   * The strip opens, in the 3D view or LiDAR: on the day and the time the person last picked, else
+   * on today, now.
+   */
   openSun(): void;
-  /** × : the bar closes and the scene goes back to now; the view stays 3D. */
+  /** × or the Sun tool: the strip closes and the scene goes back to now; the view stays. */
   closeSun(): void;
   pickSunDay(day: SunDay): void;
   /** The handle moved to `minutes` after sunrise. */
@@ -50,8 +53,9 @@ export interface SunBarState {
 }
 
 /**
- * The sun bar's pick, its play and the sun the scene is lit by: the picked moment's sun while the
- * bar is open, else the real sun for the site now (its noon after dark), read once for the opening.
+ * The time strip's pick, its play and the sun the scene is lit by: the picked moment's sun while
+ * the strip is open, else the real sun for the site now (its noon after dark), read once for the
+ * opening. One strip serves the 3D view and LiDAR, so a change of view keeps the pick (B1).
  * The site's clock is its time zone, from the site data; until that comes, the company's time
  * zone (right for a market of one zone); at sea, the hour zone its longitude lies in.
  */
@@ -68,25 +72,27 @@ export function useSunBar({
   view: { light: SceneLightView | null; sunBar: SunBarState };
   moves: SunBarMoves;
 } {
-  const [pick, setPick] = useState<SunPick | null>(null);
+  const [sun, setSun] = useState<SunHeld | null>(null);
   const [playing, setPlaying] = useState<{ still: boolean } | null>(null);
   const [chart, setChart] = useState(false);
-  const now = useRef(Date.now());
+  const opened = useRef(Date.now());
   // The site's own zone once the data names it — at sea, the hour zone of its longitude.
   const data = read.kind === 'ready' ? read.value : null;
   const timeZone =
     pin === null ? null : data === null ? zone : siteTimeZoneOf(data.timeZone, pin.longitude);
-  const opening = useMemo(() => (pin === null ? null : sceneSunAt(pin, now.current)), [pin]);
+  const opening = useMemo(() => (pin === null ? null : sceneSunAt(pin, opened.current)), [pin]);
   // The day is worked once for the day, the place and the clock; a play moves only the moment.
-  const day = pick?.day ?? null;
+  const shown = sun?.open ? sun : null;
+  const day = shown?.pick.day ?? null;
+  const nowMs = shown?.nowMs ?? null;
   const today = useMemo(
     () =>
-      day === null || pin === null || timeZone === null
+      day === null || nowMs === null || pin === null || timeZone === null
         ? null
-        : sunBarDayOf(day, pin, timeZone, now.current),
-    [day, pin, timeZone],
+        : sunBarDayOf(day, pin, timeZone, nowMs),
+    [day, nowMs, pin, timeZone],
   );
-  const atMs = pick?.atMs ?? null;
+  const atMs = shown?.pick.atMs ?? null;
   const view = useMemo(
     () =>
       today === null || atMs === null || pin === null || timeZone === null
@@ -94,7 +100,17 @@ export function useSunBar({
         : sunBarAt(today, atMs, pin, timeZone),
     [today, atMs, pin, timeZone],
   );
-  useSunPlay(view, timeZone, playing, setPick, () => setPlaying(null));
+  // The person's own change of the day or the time: it makes the pick theirs, kept past a close.
+  const change = useCallback(
+    (to: (pick: SunPick, nowMs: number) => SunPick) =>
+      setSun((held) =>
+        held === null || !held.open
+          ? held
+          : { ...held, pick: to(held.pick, held.nowMs), own: true },
+      ),
+    [],
+  );
+  useSunPlay(view, timeZone, playing, change, () => setPlaying(null));
   // The same light and the same bar while the day and the time stay: a part that shows only the
   // sun renders again only when the sun moves. With the bar open, the true sun lights the scene,
   // up or down (S2.3); closed, the scene's opening sun.
@@ -114,31 +130,36 @@ export function useSunBar({
     moves: {
       openSun: () =>
         ready((place, clock) => {
-          now.current = Date.now();
-          setPick(sunPickOpened(place, clock, now.current));
+          const now = Date.now();
+          setSun((held) => {
+            const kept = held?.own === true ? held.pick : null;
+            const pick = sunPickReopened(kept, place, clock, now);
+            return { pick, nowMs: now, open: true, own: kept !== null };
+          });
         }),
       closeSun: () => {
         setPlaying(null);
         setChart(false);
-        setPick(null);
+        // A pick the person made waits for the next opening; an untouched one is let go.
+        setSun((held) => (held === null || !held.own ? null : { ...held, open: false }));
       },
       pickSunDay: (day) =>
         ready((place, clock) => {
           setPlaying(null);
-          setPick((at) => (at === null ? at : sunPickDay(at, day, place, clock, now.current)));
+          change((at, now) => sunPickDay(at, day, place, clock, now));
         }),
       // A drag while playing moves the sun there, and the play goes on from there (S2.4).
       slideSun: (minutes) => {
         const line = view?.line;
         if (line == null) return;
-        setPick((at) => (at === null ? at : sunPickSlid(at, line, minutes)));
+        change((at) => sunPickSlid(at, line, minutes));
       },
       playSun: (still) => {
         const line = view?.line;
         if (line == null) return;
         // From sunset, play starts the day again.
         if (view?.line?.minutes === line.spanMinutes) {
-          setPick((at) => (at === null ? at : { ...at, atMs: line.fromMs }));
+          change((at) => ({ ...at, atMs: line.fromMs }));
         }
         setPlaying({ still });
       },
@@ -146,6 +167,18 @@ export function useSunBar({
       showSunChart: setChart,
     },
   };
+}
+
+/**
+ * The strip's pick as the hook holds it (B1): open, or closed with a pick the person made — kept
+ * for the next opening, in the 3D view or LiDAR — and the now its day chips were read at.
+ */
+interface SunHeld {
+  readonly pick: SunPick;
+  readonly nowMs: number;
+  readonly open: boolean;
+  /** The person changed the day or the time: the pick is theirs. */
+  readonly own: boolean;
 }
 
 /**
@@ -170,7 +203,7 @@ function useSunPlay(
   view: SunBarView | null,
   timeZone: string | null,
   playing: { still: boolean } | null,
-  setPick: (next: (at: SunPick | null) => SunPick | null) => void,
+  change: (to: (pick: SunPick) => SunPick) => void,
   stop: () => void,
 ) {
   const line = view?.line ?? null;
@@ -186,8 +219,7 @@ function useSunPlay(
     const step = (to: (at: SunPick, now: NonNullable<SunBarView['line']>) => number) => {
       const { line: now, stop: end } = live.current;
       if (now === null) return;
-      setPick((at) => {
-        if (at === null) return at;
+      change((at) => {
         const atMs = to(at, now);
         if (atMs >= now.toMs) end();
         return { ...at, atMs };
@@ -211,7 +243,7 @@ function useSunPlay(
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [on, still, setPick]);
+  }, [on, still, change]);
 }
 
 /** A part over the sun bar (a roof's sheet, Roofs, LiDAR's card) pauses its play; it stays paused. */

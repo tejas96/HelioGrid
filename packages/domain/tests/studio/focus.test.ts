@@ -10,6 +10,8 @@ const FACTS: FocusFacts = {
   hasRoof: true,
   slots: { undo: true, redo: true },
   lidar: false,
+  sunOpen: false,
+  sunHeld: false,
   saveAsks: false,
 };
 const partsOf = (facts: Partial<FocusFacts>) => focusOf({ ...FACTS, ...facts });

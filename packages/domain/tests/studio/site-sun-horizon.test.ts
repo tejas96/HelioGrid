@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { localMinutes } from '../../src/format/zone';
 import { SUN_HORIZON_DEG } from '../../src/studio/site-sun';
-import { sunBarViewOf, sunPickDay } from '../../src/studio/site-sun-bar';
+import { sunBarViewOf } from '../../src/studio/site-sun-bar';
+import { sunPickDay } from '../../src/studio/site-sun-pick';
 import { sunNextHour, sunPlayedTo } from '../../src/studio/site-sun-play';
 import { sceneLightOf, sceneSkyOf } from '../../src/studio/sun-light';
 

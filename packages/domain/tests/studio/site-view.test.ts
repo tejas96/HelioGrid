@@ -5,6 +5,7 @@ import {
   LIDAR_START,
   type LidarEvent,
   type LidarView,
+  lidarHoldsStrip,
   lidarViewAfter,
   linedUp,
   lineUpCleared,
@@ -179,5 +180,16 @@ describe('LiDAR’s view (T-M05-002, LiDAR made simple)', () => {
     expect(lidarViewAfter(LIDAR_START, { kind: 'back' })).toBe(LIDAR_START);
     expect(lidarViewAfter(LIDAR_START, { kind: 'why', shown: false })).toBe(LIDAR_START);
     expect(lidarViewAfter(LIDAR_START, { kind: 'why', shown: true }).why).toBe(true);
+  });
+});
+
+/** The time strip in LiDAR (board frames 13 and 15): always open on a wide screen, the Sun tool's on a phone. */
+describe('LiDAR and the time strip', () => {
+  it.each([
+    ['LiDAR off', { on: false, cardAtFoot: false }, false],
+    ['on, a wide screen: it holds the strip open', { on: true, cardAtFoot: false }, true],
+    ['on, a phone: the Sun tool opens it', { on: true, cardAtFoot: true }, false],
+  ])('%s', (_, view, holds) => {
+    expect(lidarHoldsStrip({ ...LIDAR_START, ...view })).toBe(holds);
   });
 });

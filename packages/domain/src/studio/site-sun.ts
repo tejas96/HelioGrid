@@ -1,5 +1,5 @@
 import type { Coordinate } from '../format/areas';
-import { localOffsetMinutes } from '../format/zone';
+import { localDate, localOffsetMinutes } from '../format/zone';
 import { type SunPosition, sunAt } from './sun';
 
 /**
@@ -82,6 +82,31 @@ export function siteMidnightMs(timeZone: string, on: CalendarDay): number {
   return utc - zoneOffsetMinutes(timeZone, guess) * MS_PER_MINUTE;
 }
 
+const HOURS_PER_ZONE = 15;
+/** The widest zones the world uses, east and west of Greenwich. */
+const ZONE_EAST_MAX = 14;
+const ZONE_WEST_MAX = 12;
+
+/**
+ * The site's time zone: the one the data names, else the hour zone its longitude lies in (at sea,
+ * where no country's clock runs). `Etc/GMT` counts the other way: GMT-5 is five hours east.
+ */
+export function siteTimeZoneOf(timeZone: string | null, longitude: number): string {
+  if (timeZone !== null) return timeZone;
+  const hours = Math.max(
+    -ZONE_WEST_MAX,
+    Math.min(ZONE_EAST_MAX, Math.round(longitude / HOURS_PER_ZONE)),
+  );
+  if (hours === 0) return 'Etc/UTC';
+  return hours > 0 ? `Etc/GMT-${hours}` : `Etc/GMT+${-hours}`;
+}
+
+/** The day the site's clock reads at an instant. */
+export function siteDayOf(timeZone: string, atMs: number): CalendarDay {
+  const [year = 0, month = 1, day = 1] = localDate(atMs, timeZone).split('-').map(Number);
+  return { year, month, day };
+}
+
 /** The hour and minute the site's clock reads at an instant. */
 export function siteClockOf(timeZone: string, atMs: number): { hour: number; minute: number } {
   const local = atMs + zoneOffsetMinutes(timeZone, atMs) * MS_PER_MINUTE;
@@ -158,6 +183,16 @@ export function sunDayLightOf(place: Coordinate, timeZone: string, on: CalendarD
     ? { kind: 'midnight_sun', fromMs: start, toMs: end }
     : { kind: 'polar_night' };
 }
+
+/** The span the line runs: sunrise to sunset, the whole day under the midnight sun, or none. */
+export function sunSpanOf(light: SunDayLight): { fromMs: number; toMs: number } | null {
+  if (light.kind === 'day') return { fromMs: light.sunriseMs, toMs: light.sunsetMs };
+  return light.kind === 'midnight_sun' ? { fromMs: light.fromMs, toMs: light.toMs } : null;
+}
+
+/** The date a day chip stands for; `null` for a chip the site's half of the globe does not have. */
+export const sunChipDay = (chips: readonly SunDayChip[], day: SunDay): CalendarDay | null =>
+  chips.find((chip) => chip.key === day)?.on ?? null;
 
 export interface SunPathPoint extends SunPosition {
   readonly atMs: number;

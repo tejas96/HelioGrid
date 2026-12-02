@@ -1,7 +1,9 @@
 import type { FocusJob } from './focus-job';
 import { LINE_UP_JOBS } from './focus-line-up';
-import type { UndoSlots } from './undo-slots';
-import type { StudioView } from './views';
+import type { FocusFacts, FocusParts } from './focus-parts';
+import { stripAlone, sunToolShown } from './focus-strip';
+
+export type { FocusFacts, FocusParts } from './focus-parts';
 
 /**
  * Focus mode (`T-M05-002`, part b): while a person does one job — draws, drags, sets a length or
@@ -10,73 +12,6 @@ import type { StudioView } from './views';
  * view's head keeps only the save mark and the compass, and LiDAR (`T-M05-002g`) keeps only what
  * it needs. The screen fades each part in and out; this file alone decides which.
  */
-
-/** What the studio shows of each part. `hidden` steps aside; every other value is on screen. */
-export interface FocusParts {
-  /**
-   * The steps and the save mark in their pill. `mark`: the save mark alone — a roof's sheet keeps
-   * it, and any job keeps it for a save that failed.
-   */
-  readonly stepSwitcher: 'shown' | 'mark' | 'hidden';
-  /** The picture button whole, its thumb alone while a job is in hand, or none in 3D. */
-  readonly pictureChip: 'shown' | 'thumb' | 'hidden';
-  /** The pencil: it draws; `filled` while it draws. */
-  readonly pencil: 'shown' | 'filled' | 'hidden';
-  /** The Roofs button with the roofs' count, once a roof stands; a reader may open it too. */
-  readonly roofs: 'shown' | 'hidden';
-  /**
-   * The magnet, in the left tool column: while a corner is drawn, and — `picked` — while a roof is picked,
-   * for the drags to come. A drag in hand keeps it as it was set (Alt frees one move).
-   */
-  readonly magnet: 'shown' | 'picked' | 'hidden';
-  /** Undo: once it has come (`undoSlotsOf`), while the job uses it. */
-  readonly undo: 'shown' | 'hidden';
-  /** Redo: once something was undone, and never while drawing, where Undo takes off a corner. */
-  readonly redo: 'shown' | 'hidden';
-  /** The trash beside Undo that wipes every corner of the drawing. */
-  readonly wipe: 'shown' | 'hidden';
-  /**
-   * The view menu and the 2D/3D switch; the switch alone; or the menu alone, before a roof stands,
-   * when 3D has nothing to show.
-   */
-  readonly layers: 'shown' | 'switch' | 'menu' | 'hidden';
-  /** The × at the head's start that closes the 3D view, standing in the 2D switch's stead there. */
-  readonly closeThreeD: 'shown' | 'hidden';
-  /** Zoom in and Zoom out. */
-  readonly zoom: 'shown' | 'hidden';
-  /** The north arrow. */
-  readonly compass: 'shown' | 'hidden';
-  /** The corner dots, + dots and handles of the roofs not being changed: the picked roof's only. */
-  readonly otherHandles: 'picked' | 'hidden';
-  /** Which length labels show: all, the draft's, every one live, or none. */
-  readonly lengthLabels: 'all' | 'draft' | 'hidden';
-  /** The bottom bar: status and main button, the slim pill (drawing or typing), the status alone, or none. */
-  readonly bottomBar: 'main' | 'drawing' | 'status' | 'hidden';
-  /** The LiDAR button in the right column, once a roof stands; LiDAR's own × leaves LiDAR. */
-  readonly lidar: 'shown' | 'hidden';
-  /** The Sun button, in 3D once a roof stands: with the 2D/3D switch, and alone in LiDAR. */
-  readonly sun: 'shown' | 'hidden';
-}
-
-export interface FocusFacts {
-  readonly job: FocusJob;
-  readonly view: StudioView;
-  /** A phone-width screen, where the slider and the keyboard take the low part of the screen. */
-  readonly phone: boolean;
-  /** The reader may change the design; a reader who may not never starts a job. */
-  readonly canEdit: boolean;
-  /** At least one roof stands. */
-  readonly hasRoof: boolean;
-  /** Which of Undo and Redo have come (`undoSlotsOf`). */
-  readonly slots: UndoSlots;
-  /** LiDAR is on: the 3D view shows the scan, with LiDAR's own head and foot. */
-  readonly lidar: boolean;
-  /**
-   * Saving needs the person — offline, failed, refused or saved first by another: its mark shows
-   * whatever the job, until it is put right.
-   */
-  readonly saveAsks: boolean;
-}
 
 /**
  * How long the save mark's Saved check shows after a save lands; then it steps away. A state that
@@ -265,20 +200,24 @@ function atTheFoot(job: FocusJob, phone: boolean): Partial<FocusParts> {
   return job === 'menu' && phone ? ROOFS_ON_PHONE : {};
 }
 
+/** A job's parts in the 3D view, off LiDAR: the looking ones, less what 3D never holds. */
+function partsIn3d(facts: FocusFacts, job: FocusJob, roofs: Partial<FocusParts>): JobParts {
+  const sheet: Partial<FocusParts> =
+    job === 'sheet' ? { layers: 'switch', lidar: 'hidden', bottomBar: 'hidden' } : {};
+  // The strip takes the tools' place as a sheet does, but the 3D view's × stays with it.
+  const strip: Partial<FocusParts> =
+    stripAlone(facts) && job === 'looking' ? { ...ROOFS_ON_PHONE, layers: 'switch' } : {};
+  return { ...LOOKING_TOP, ...IN_3D, ...sheet, ...roofs, ...strip };
+}
+
 function partsOfJob(facts: FocusFacts): JobParts {
-  if (facts.lidar && facts.view !== 'top') return { ...LOOKING_TOP, ...WITH_LIDAR };
+  if (facts.lidar && facts.view !== 'top') {
+    // LiDAR's column stands at the top; only Zoom is at the foot, and gives it to the strip.
+    return { ...LOOKING_TOP, ...WITH_LIDAR, zoom: stripAlone(facts) ? 'hidden' : 'shown' };
+  }
   const job = facts.canEdit || OPEN_TO_READERS.includes(facts.job) ? facts.job : 'looking';
   const roofs = atTheFoot(job, facts.phone);
-  if (facts.view !== 'top') {
-    const sheet: Partial<FocusParts> =
-      job === 'sheet' ? { layers: 'switch', lidar: 'hidden', bottomBar: 'hidden' } : {};
-    return {
-      ...LOOKING_TOP,
-      ...IN_3D,
-      ...sheet,
-      ...roofs,
-    };
-  }
+  if (facts.view !== 'top') return partsIn3d(facts, job, roofs);
   if (job === 'roofs' || job === 'sheet' || job === 'menu') return { ...LOOKING_TOP, ...roofs };
   if (job === 'looking') return LOOKING_TOP;
   const parts = { ...LOOKING_TOP, lidar: 'hidden' as const, ...IN_A_JOB[job] };
@@ -316,10 +255,10 @@ export function focusOf(facts: FocusFacts): FocusParts {
   const layers = facts.hasRoof || parts.layers !== 'shown' ? parts.layers : 'menu';
   // LiDAR opens on the 3D of the roofs: it waits for a roof too.
   const lidar = facts.hasRoof ? parts.lidar : 'hidden';
-  // The sun lives in 3D: it comes with the 2D/3D switch, and stays alone in LiDAR.
   const withSwitch = layers === 'shown' || layers === 'switch';
   const inLidar = facts.lidar && facts.view !== 'top';
-  const sun = facts.hasRoof && (withSwitch || inLidar) ? ('shown' as const) : ('hidden' as const);
+  const sun: FocusParts['sun'] =
+    facts.hasRoof && sunToolShown(facts, withSwitch, inLidar) ? 'shown' : 'hidden';
   const slotted = {
     ...parts,
     roofs,

@@ -1,0 +1,76 @@
+import type { FocusJob } from './focus-job';
+import type { UndoSlots } from './undo-slots';
+import type { StudioView } from './views';
+
+/** Focus mode's parts and the facts that decide them (`focus.ts`). */
+
+/** What the studio shows of each part. `hidden` steps aside; every other value is on screen. */
+export interface FocusParts {
+  /**
+   * The steps and the save mark in their pill. `mark`: the save mark alone — a roof's sheet keeps
+   * it, and any job keeps it for a save that failed.
+   */
+  readonly stepSwitcher: 'shown' | 'mark' | 'hidden';
+  /** The picture button whole, its thumb alone while a job is in hand, or none in 3D. */
+  readonly pictureChip: 'shown' | 'thumb' | 'hidden';
+  /** The pencil: it draws; `filled` while it draws. */
+  readonly pencil: 'shown' | 'filled' | 'hidden';
+  /** The Roofs button with the roofs' count, once a roof stands; a reader may open it too. */
+  readonly roofs: 'shown' | 'hidden';
+  /**
+   * The magnet, in the left tool column: while a corner is drawn, and — `picked` — while a roof is picked,
+   * for the drags to come. A drag in hand keeps it as it was set (Alt frees one move).
+   */
+  readonly magnet: 'shown' | 'picked' | 'hidden';
+  /** Undo: once it has come (`undoSlotsOf`), while the job uses it. */
+  readonly undo: 'shown' | 'hidden';
+  /** Redo: once something was undone, and never while drawing, where Undo takes off a corner. */
+  readonly redo: 'shown' | 'hidden';
+  /** The trash beside Undo that wipes every corner of the drawing. */
+  readonly wipe: 'shown' | 'hidden';
+  /**
+   * The view menu and the 2D/3D switch; the switch alone; or the menu alone, before a roof stands,
+   * when 3D has nothing to show.
+   */
+  readonly layers: 'shown' | 'switch' | 'menu' | 'hidden';
+  /** The × at the head's start that closes the 3D view, standing in the 2D switch's stead there. */
+  readonly closeThreeD: 'shown' | 'hidden';
+  /** Zoom in and Zoom out. */
+  readonly zoom: 'shown' | 'hidden';
+  /** The north arrow. */
+  readonly compass: 'shown' | 'hidden';
+  /** The corner dots, + dots and handles of the roofs not being changed: the picked roof's only. */
+  readonly otherHandles: 'picked' | 'hidden';
+  /** Which length labels show: all, the draft's, every one live, or none. */
+  readonly lengthLabels: 'all' | 'draft' | 'hidden';
+  /** The bottom bar: status and main button, the slim pill (drawing or typing), the status alone, or none. */
+  readonly bottomBar: 'main' | 'drawing' | 'status' | 'hidden';
+  /** The LiDAR button in the right column, once a roof stands; LiDAR's own × leaves LiDAR. */
+  readonly lidar: 'shown' | 'hidden';
+  /** The Sun button, in 3D once a roof stands: with the 2D/3D switch, and alone in LiDAR. */
+  readonly sun: 'shown' | 'hidden';
+}
+
+export interface FocusFacts {
+  readonly job: FocusJob;
+  readonly view: StudioView;
+  /** A phone-width screen, where the slider and the keyboard take the low part of the screen. */
+  readonly phone: boolean;
+  /** The reader may change the design; a reader who may not never starts a job. */
+  readonly canEdit: boolean;
+  /** At least one roof stands. */
+  readonly hasRoof: boolean;
+  /** Which of Undo and Redo have come (`undoSlotsOf`). */
+  readonly slots: UndoSlots;
+  /** LiDAR is on: the 3D view shows the scan, with LiDAR's own head and foot. */
+  readonly lidar: boolean;
+  /** The time strip is open (the 3D view and LiDAR). */
+  readonly sunOpen: boolean;
+  /** LiDAR holds the strip open (a wide screen, `lidarHoldsStrip`): the Sun tool has nothing to do. */
+  readonly sunHeld: boolean;
+  /**
+   * Saving needs the person — offline, failed, refused or saved first by another: its mark shows
+   * whatever the job, until it is put right.
+   */
+  readonly saveAsks: boolean;
+}

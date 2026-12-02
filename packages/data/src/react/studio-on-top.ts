@@ -1,4 +1,4 @@
-import type { RoofStepState, StudioView } from '@heliogrid/domain';
+import { lidarHoldsStrip, type RoofStepState, type StudioView } from '@heliogrid/domain';
 import type { LidarScreen } from './lidar-view';
 import type { LineUpScreen } from './line-up-view';
 import type { OwnPictureView } from './own-picture-screen-view';
@@ -45,8 +45,10 @@ export interface StudioOpenFacts {
   readonly viewOpen: boolean;
   /** A roof's sheet. */
   readonly sheetOpen: boolean;
-  /** The sun bar, and its chart above it. */
+  /** The time strip, and its chart above it. */
   readonly sun: 'closed' | 'bar' | 'chart';
+  /** LiDAR holds the strip open (`lidarHoldsStrip`): it goes with LiDAR, never alone. */
+  readonly sunHeld: boolean;
   readonly stairsPlacing: boolean;
   /** A Your picture card (North, the plan's, its unit), or a file being read. */
   readonly ownPicture: 'none' | 'card' | 'reading';
@@ -92,6 +94,7 @@ export function studioOpenOf(parts: StudioOpenParts): StudioOpenFacts {
     viewOpen: parts.viewOpen,
     sheetOpen: parts.sheetOpen,
     sun: parts.sunBar.view === null ? 'closed' : parts.sunBar.chart ? 'chart' : 'bar',
+    sunHeld: lidarOn && lidarHoldsStrip(view),
     stairsPlacing: parts.stairsPlacing,
     ownPicture: parts.own.job.kind === 'reading' ? 'reading' : parts.own.cardOpen ? 'card' : 'none',
     step: parts.roofStep,

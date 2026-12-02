@@ -212,6 +212,8 @@ describe('what shows while the sheet is open', () => {
     canEdit: true,
     hasRoof: true,
     lidar: false,
+    sunOpen: false,
+    sunHeld: false,
     saveAsks: false,
   } as const;
   const slots = { undo: true, redo: true };

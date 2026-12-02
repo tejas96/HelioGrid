@@ -163,7 +163,6 @@ export function StudioCanvas({
         data-view={view}
         data-drawing={drawing}
         data-panel={footHolder !== 'bar'}
-        data-sun={phoneFoot && footHolder === 'sun'}
         data-lidar={lidarShown(studio)}
       >
         <div

@@ -12,6 +12,7 @@ const NONE: StudioOpenFacts = {
   viewOpen: false,
   sheetOpen: false,
   sun: 'closed',
+  sunHeld: false,
   stairsPlacing: false,
   ownPicture: 'none',
   step: IDLE,

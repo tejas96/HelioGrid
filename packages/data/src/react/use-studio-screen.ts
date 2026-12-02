@@ -3,6 +3,7 @@ import {
   type FormatPack,
   groundRoofHeightM,
   LIDAR_START,
+  lidarHoldsStrip,
   lidarViewAfter,
   lineUpJobOf,
   OPENING_VIEW,
@@ -33,7 +34,7 @@ import {
 import { framedForFaces, studioFacesMoves } from './studio-faces-moves';
 import { heldViewOf } from './studio-held-view';
 import { unclearReadsOf, useModelDrawn } from './studio-model-drawn';
-import { studioFocusOf } from './studio-screen-focus';
+import { useStudioFocus } from './studio-screen-focus';
 import { useStudioScreenMoves } from './studio-screen-moves';
 import type { StudioScreen } from './studio-screen-view';
 import { undoRedoMoves, undoRedoOf, useUndoSlots } from './studio-undo-back';
@@ -222,33 +223,18 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const { cardOpen } = own.view;
   const menuOpen = picturesOpen || viewOpen;
   const lining = lineUpJobOf(lineUp.sheet);
-  const focus = useMemo(
-    () =>
-      studioFocusOf({
-        job,
-        open: { roofs: roofsOpen, sheet: sheetOpen, picture: cardOpen, menu: menuOpen, lining },
-        view,
-        canEdit: editable,
-        hasRoof: roofClosed,
-        saving,
-        slots,
-        lidar: lidarView.on,
-      }),
-    [
-      job,
-      roofsOpen,
-      sheetOpen,
-      cardOpen,
-      menuOpen,
-      lining,
-      view,
-      editable,
-      roofClosed,
-      saving,
-      slots,
-      lidarView.on,
-    ],
-  );
+  const focus = useStudioFocus({
+    job,
+    open: { roofs: roofsOpen, sheet: sheetOpen, picture: cardOpen, menu: menuOpen, lining },
+    view,
+    canEdit: editable,
+    hasRoof: roofClosed,
+    saving,
+    slots,
+    lidar: lidarView.on,
+    sunOpen: sun.view.sunBar.view !== null,
+    sunHeld: lidarHoldsStrip(lidarView),
+  });
   const { panel: footPanel } = panel.view;
   const heldView = useSameData(
     useMemo(() => heldViewOf(fit, roofStep, footPanel), [fit, roofStep, footPanel]),

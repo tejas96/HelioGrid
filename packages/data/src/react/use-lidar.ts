@@ -7,6 +7,7 @@ import {
   type History,
   type LidarEvent,
   type LidarView,
+  lidarHoldsStrip,
   onlySiteHeightsBetween,
   type Read,
   type RoofFacts,
@@ -159,7 +160,7 @@ export function useLidar(input: LidarInput): {
   }, [site.reads]);
   const readAt = site.reads === null ? liftNow : readLift;
   const placed = useSystemPlaces({ ...input, buildings, fits });
-  useTimeBarHeld(view.on, input.sun);
+  useTimeBarHeld(lidarHoldsStrip(view), input.sun);
 
   const picks = useMemo(
     () =>

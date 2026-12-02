@@ -82,7 +82,7 @@ describe('LiDAR in the 3D view', () => {
     expect(view.result.current.lidar.view.on).toBe(false);
   });
 
-  it('the time bar is always open in LiDAR, and closes with it (R3)', async () => {
+  it('on a wide screen the time strip is always open in LiDAR, and closes with it (R3)', async () => {
     origin.site = { ...origin.site, pin: SANGLI.pin };
     personsPlace();
     const view = await opened();
@@ -91,6 +91,22 @@ describe('LiDAR in the 3D view', () => {
     await waitFor(() => expect(view.result.current.sunBar.view).not.toBeNull());
     act(() => view.result.current.lidar.moves.toggle(false));
     await waitFor(() => expect(view.result.current.sunBar.view).toBeNull());
+  });
+
+  it('on a phone LiDAR opens with the time strip closed: the Sun tool opens it, and × closes it (board frame 15)', async () => {
+    origin.site = { ...origin.site, pin: SANGLI.pin };
+    personsPlace();
+    const view = await opened();
+    act(() => view.result.current.lidar.moves.toggle(true));
+    await settle();
+    expect(view.result.current.lidar.view.on).toBe(true);
+    expect(view.result.current.sunBar.view).toBeNull();
+    act(() => view.result.current.moves.openSun());
+    expect(view.result.current.sunBar.view).not.toBeNull();
+    // The way back closes the strip the person opened; LiDAR stays on.
+    act(() => void view.result.current.moves.back());
+    expect(view.result.current.sunBar.view).toBeNull();
+    expect(view.result.current.lidar.view.on).toBe(true);
   });
 
   it('a drag in LiDAR shows the building at its straight-down place, where LiDAR draws it (review #2)', async () => {

@@ -46,6 +46,13 @@ export const LIDAR_START: LidarView = {
   why: false,
 };
 
+/**
+ * LiDAR holds the time strip open (board frame 13): on a wide screen, where the strip stands beside
+ * the tools, it comes with LiDAR and goes with it. On a phone, where the strip has the foot alone,
+ * LiDAR opens without it and its Sun tool opens it (frame 15).
+ */
+export const lidarHoldsStrip = (view: LidarView): boolean => view.on && !view.cardAtFoot;
+
 /** The see-through slider's ends and step, as shares. */
 export const SEE_THROUGH_MAX = 1;
 export const SEE_THROUGH_STEP = 0.05;

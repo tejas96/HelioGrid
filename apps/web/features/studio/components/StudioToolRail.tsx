@@ -34,7 +34,7 @@ function magnetShown(part: FocusParts['magnet'], studio: ToolsStudio): boolean {
  * while drawing), which keeps the bottom place. The right column holds Zoom in over Zoom out in one
  * pill. Every other tool stands in one row along the foot from the pencil's side: Undo, Redo, the
  * trash that clears every corner of the drawing, the magnet while a corner is drawn or a roof is
- * picked — what changes the model — then the sun (3D only), View (`StudioViewPanel`), LiDAR
+ * picked — what changes the model — then the sun (3D only; in LiDAR's column on a phone), View (`StudioViewPanel`), LiDAR
  * (`T-M05-002g`) and the 2D and 3D switch once a roof stands — how it is seen. A tool comes only once
  * it can act and takes no place before; a tool coming moves only the ones after it. Undo and Redo
  * keep the place they took (`undoSlotsOf`), dim while they cannot act.
@@ -100,8 +100,8 @@ export const StudioToolRail = memo(function StudioToolRail({
   const pencil = useRef<HTMLSpanElement>(null);
   const opener = useRef<HTMLSpanElement>(null);
   const { viewOpen, moves } = studio;
-  // LiDAR has its own column under its × (the head's start): the folded card's button, then Undo
-  // and Redo, nothing else.
+  // LiDAR has its own column under its × (the head's start): the folded card's button, the Sun
+  // tool where LiDAR does not hold the time strip open (a phone), then Undo and Redo.
   const lidarOn = studio.lidar.view.on && view !== 'top';
   // A tool that goes there hands the keyboard focus to LiDAR's first tool, as the pencil takes it
   // elsewhere; and LiDAR turned on from its own button, which then goes, lands the focus there too.
@@ -130,7 +130,8 @@ export const StudioToolRail = memo(function StudioToolRail({
       </IconButton>
     </Shown>
   );
-  // The sun and its shade live in 3D only (`FocusParts.sun`): the top view never shows them.
+  // The sun and its shade live in 3D only (`FocusParts.sun`): the top view never shows them. The
+  // tool opens and closes the time strip.
   const sunTool = (
     <Shown when={view !== 'top' && roofCount > 0 && parts.sun === 'shown'} focusTo={focusTo}>
       <IconButton
@@ -162,6 +163,7 @@ export const StudioToolRail = memo(function StudioToolRail({
       <>
         <div ref={lidarTools} className="hg-studio-tools" data-side="left" data-lidar="true">
           {lidarCard}
+          {sunTool}
           {undoTool}
           {redoTool}
         </div>

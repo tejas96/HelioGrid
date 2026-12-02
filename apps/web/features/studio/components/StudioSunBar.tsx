@@ -11,7 +11,7 @@ import {
   useFormat,
   useReducedMotion,
 } from '@heliogrid/ui';
-import { type Ref, useState } from 'react';
+import type { Ref } from 'react';
 import { useShareAt } from '../hooks/use-share-at';
 import { useMoving } from './StudioMoving';
 
@@ -129,10 +129,11 @@ function DayLine({
 }
 
 /**
- * The sun bar (`T-M05-002`, part g, board G8–G13): see-through glass at the foot over the real
- * sky — the day chips and the date, the chart and ×, then the day as one line from sunrise to
- * sunset with the sun as its handle and play beside it; where the sun stays down, one line. The
- * sky is the same in light and dark, so the bar is too.
+ * The sun bar (`T-M05-002`, part g, board G8–G13), the same in the 3D view and in LiDAR:
+ * see-through glass at the foot over the real sky — the day chips and the date, the chart and on a
+ * phone ×, then the day as one line from sunrise to sunset with the sun as its handle and play
+ * beside it; where the sun stays down, one line. The sky is the same in light and dark, so the bar
+ * is too.
  */
 export function StudioSunBar({
   studio,
@@ -142,6 +143,7 @@ export function StudioSunBar({
 }: {
   studio: SteadyStudio & Pick<StudioScreen, 'sunBar'>;
   words: StudioCanvasWords;
+  /** An upright phone: the bar has the foot alone, with its own ×. */
   phone: boolean;
   /** The bar holds the foot: the camera frames above it. */
   footRef: Ref<HTMLElement> | null;
@@ -149,19 +151,19 @@ export function StudioSunBar({
   const { view, playing } = studio.sunBar;
   const { moves } = studio;
   if (view === null) return null;
-  // In LiDAR the bar is always open: one slim row, no × (R3, R7).
-  if (studio.lidar.view.on) {
-    return <SlimSunBar studio={studio} words={words} phone={phone} footRef={footRef} />;
-  }
   return (
     <section ref={footRef} className="hg-sun-bar" data-phone={phone} aria-label={words.sun}>
       <div className="hg-sun-top">
         <DayChips view={view} words={words} phone={phone} moves={moves} />
         <span className="hg-sun-tools">
           <ChartButton studio={studio} words={words} />
-          <IconButton label={words.sunClose} variant="ghost" onClick={moves.closeSun}>
-            <ShellGlyph name="close" size="sm" tone="current" />
-          </IconButton>
+          {/* On a phone the bar has the foot alone, so it carries its own way out; where the tools
+              stand beside it, the Sun tool closes it. */}
+          {phone ? (
+            <IconButton label={words.sunClose} variant="ghost" onClick={moves.closeSun}>
+              <ShellGlyph name="close" size="sm" tone="current" />
+            </IconButton>
+          ) : null}
         </span>
       </div>
       {view.line === null ? (
@@ -197,66 +199,6 @@ function SunDown({ words }: Pick<BarFacts, 'words'>) {
       <ShellGlyph name="moon" size="md" tone="current" />
       {words.sunDown}
     </p>
-  );
-}
-
-/**
- * LiDAR's time bar (`T-M05-002`, R3, R7): always open, one slim row — play, the day line, the day
- * picked, the chart. A tap on the day shows the four days as their own row above the bar, with no
- * panel behind them; a pick puts them away. No ×: the bar goes with LiDAR.
- */
-function SlimSunBar({ studio, words, phone, footRef }: BarFacts) {
-  const format = useFormat();
-  const [days, setDays] = useState(false);
-  const { view, playing } = studio.sunBar;
-  const { moves } = studio;
-  if (view === null) return null;
-  const months = format.monthNames('short');
-  const dateOf = (on: SunBarView['date']) => words.sunDate(on.day, months[on.month - 1] ?? '');
-  const picked = view.chips.find((chip) => chip.key === view.day);
-  return (
-    <section
-      ref={footRef}
-      className="hg-sun-bar"
-      data-phone={phone}
-      data-slim="true"
-      aria-label={words.sun}
-    >
-      {days ? (
-        <span className="hg-sun-chips hg-sun-days" role="radiogroup" aria-label={words.sunDays}>
-          {view.chips.map((chip) => (
-            <Pressable
-              key={chip.key}
-              className="hg-sun-chip"
-              accessibilityRole="radio"
-              accessibilityState={{ checked: chip.key === view.day }}
-              onPress={() => {
-                moves.pickSunDay(chip.key);
-                setDays(false);
-              }}
-            >
-              {words.sunDay(chip.key, dateOf(chip.on))}
-            </Pressable>
-          ))}
-        </span>
-      ) : null}
-      <div className="hg-sun-slim">
-        {view.line === null ? (
-          <SunDown words={words} />
-        ) : (
-          <DayLine line={view.line} phone={phone} playing={playing} words={words} moves={moves} />
-        )}
-        <Pressable
-          className="hg-sun-chip hg-sun-day"
-          accessibilityRole="button"
-          accessibilityState={{ expanded: days }}
-          onPress={() => setDays(!days)}
-        >
-          {picked === undefined ? dateOf(view.date) : words.sunDay(picked.key, dateOf(picked.on))}
-        </Pressable>
-        <ChartButton studio={studio} words={words} />
-      </div>
-    </section>
   );
 }
 

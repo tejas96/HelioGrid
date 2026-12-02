@@ -1,7 +1,7 @@
 import type { Coordinate } from '../format/areas';
 import { type Eye, shadeStretches } from './site-skyline';
-import { type CalendarDay, siteClockOf, siteMidnightMs, sunPathOf } from './site-sun';
-import { type SunClock, siteDayOf } from './site-sun-bar';
+import { type CalendarDay, siteClockOf, siteDayOf, siteMidnightMs, sunPathOf } from './site-sun';
+import type { SunClock } from './site-sun-bar';
 import type { SunBlockers } from './site-sun-blockers';
 import { SUN_CHART_DAYS, type SunChart, type SunChartDay } from './site-sun-shown';
 import { seenFrom } from './site-sunlight';

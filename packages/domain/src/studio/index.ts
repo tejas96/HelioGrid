@@ -259,6 +259,7 @@ export * from './site-say';
 export { type RoofsBox, type ShadowBox, shadowBoxOf } from './site-shadow-box';
 export * from './site-sun';
 export * from './site-sun-bar';
+export * from './site-sun-pick';
 export * from './site-sun-play';
 export * from './site-sun-shown';
 export * from './site-view';
