@@ -3,6 +3,7 @@ import type { GroundOutline } from '@heliogrid/data/react/studio';
 import { useEffect, useMemo } from 'react';
 import { Shape, ShapeGeometry, type Texture, Vector2 } from 'three';
 import type { StreetTexture } from '../hooks/use-street-texture';
+import { drawnSide } from './StudioLidarCompare';
 
 /** A drawn roof's top: its outline and how high its top stands. */
 export interface SunlightRoof {
@@ -80,7 +81,7 @@ export function StudioSunlight({
   return (
     <>
       {tops.map((top) => (
-        <mesh key={top.uuid} geometry={top} renderOrder={1}>
+        <mesh key={top.uuid} geometry={top} renderOrder={1} userData={drawnSide}>
           <shaderMaterial
             uniforms={uniforms}
             vertexShader={VERTEX}

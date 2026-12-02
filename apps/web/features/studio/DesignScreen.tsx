@@ -49,6 +49,7 @@ import './studio-focus.css';
 import './studio-lidar.css';
 import './studio-lidar-pins.css';
 import './studio-lidar-rows.css';
+import './studio-lidar-compare.css';
 import './studio-lidar-sheet.css';
 import './studio-line-up.css';
 

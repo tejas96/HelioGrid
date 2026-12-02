@@ -79,3 +79,12 @@
 .hg-lidar-pin-join[data-hidden="true"] {
   visibility: hidden;
 }
+
+/* Compare: a roof level with the scan, the tick alone, in the success pair (never colour alone). */
+.hg-lidar-pin[data-level="true"] {
+  inline-size: var(--studio-tag-h);
+  padding-inline: 0;
+  justify-content: center;
+  color: var(--success-text);
+  background: var(--success-bg);
+}

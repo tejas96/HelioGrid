@@ -29,6 +29,7 @@ import { StudioFootSheet } from './StudioFootSheet';
 import { lidarShown, StudioLidarParts } from './StudioLidar';
 import { StudioLidarPins } from './StudioLidarPins';
 import { LidarRowsButton } from './StudioLidarRows';
+import { StudioLidarWipe } from './StudioLidarWipe';
 import { StudioLineUpSheet } from './StudioLineUpSheet';
 import { StudioLoupe } from './StudioLoupe';
 import { StudioMaterialPicker } from './StudioMaterialPicker';
@@ -269,6 +270,7 @@ export function StudioCanvas({
           onZoomOut={zoomOut}
         />
         <StudioLidarPins studio={sunless} words={words} page={lidar.pinsPage} drive={drive} />
+        <StudioLidarWipe studio={steady} words={words} room={room} />
         <StudioLidarParts studio={steady} words={words} holder={footHolder} foot={foot} />
         <StudioLineUpSheet
           lineUp={studio.lineUp}

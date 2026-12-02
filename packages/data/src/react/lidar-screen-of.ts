@@ -101,6 +101,7 @@ export function lidarScreenOf(at: LidarScreenFacts): Omit<LidarScreen, 'moves'> 
         picked: picked.includes(index),
         warn: picks.warned.includes(index),
         groundM: at.grounds?.[index] ?? 0,
+        gap: picks.gaps[index] ?? null,
       }));
     }),
   };

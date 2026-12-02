@@ -2,6 +2,7 @@ import type { SkyPicturePiece } from '@heliogrid/contracts';
 import type {
   GroundPoint,
   LidarFoot,
+  LidarGap,
   LidarHint,
   LidarLook,
   LidarStatus,
@@ -37,6 +38,8 @@ export interface LidarPin {
   readonly warn: boolean;
   /** The ground it stands on: its pin says its height above it, not above the datum. */
   readonly groundM: number;
+  /** Its height against the scan, which Compare's pin says (L7); `null` with nothing to say. */
+  readonly gap: LidarGap | null;
 }
 
 export interface LidarMoves {

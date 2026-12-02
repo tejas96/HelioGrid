@@ -3,9 +3,8 @@ import type { SkyPicturePiece } from '@heliogrid/contracts';
 import type { LidarMesh } from '@heliogrid/data/react';
 import type { GroundPoint, LidarLook, SiteLineUp } from '@heliogrid/domain';
 import type { ThemePalette } from '@heliogrid/theme';
-import { Line } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
-import { memo, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   BufferAttribute,
   BufferGeometry,
@@ -15,7 +14,6 @@ import {
   TextureLoader,
 } from 'three';
 import type { StreetTexture } from '../hooks/use-street-texture';
-import type { ClearGround } from './camera-limits';
 import {
   cutOf,
   floorMaterialOf,
@@ -25,9 +23,6 @@ import {
   scanShadowOf,
   scanUniformsOf,
 } from './lidar-scan-look';
-import { LidarPinFollower } from './StudioLidarPins';
-import { StudioSunlight } from './StudioSunlight';
-import type { SceneScreen } from './scene-screen';
 
 /** What LiDAR's scan shows (`T-M05-002g`). */
 export interface LidarScanShown {
@@ -118,6 +113,8 @@ export function StudioLidarScan({
   const shadow = useMemo(() => scanShadowOf(uniforms), [uniforms]);
   const twin = useMemo(() => scanDepthOnlyOf(uniforms), [uniforms]);
   const floor = useMemo(() => floorMaterialOf(palette), [palette]);
+  // Compare's scan side lifts the cut, so the scan stands whole under the drawn roofs' outlines.
+  const cutOn = useMemo(() => ({ compareCut: uniforms.uCutOn }), [uniforms]);
   const geometry = useMemo(() => geometryOf(shown.mesh), [shown.mesh]);
   const cutCanvas = useMemo(() => document.createElement('canvas'), []);
   const cutTexture = useMemo(() => new CanvasTexture(cutCanvas), [cutCanvas]);
@@ -239,7 +236,9 @@ export function StudioLidarScan({
           <planeGeometry args={[piece.east - piece.west, piece.north - piece.south]} />
         </mesh>
       )}
-      {seeThrough ? <mesh geometry={geometry} material={twin} renderOrder={TWIN_ORDER} /> : null}
+      {seeThrough ? (
+        <mesh geometry={geometry} material={twin} renderOrder={TWIN_ORDER} userData={cutOn} />
+      ) : null}
       <mesh
         geometry={geometry}
         material={material}
@@ -247,70 +246,8 @@ export function StudioLidarScan({
         castShadow
         receiveShadow
         renderOrder={SCAN_ORDER}
+        userData={cutOn}
       />
     </group>
   );
 }
-
-/**
- * LiDAR in the scene (`T-M05-002g`): on, the stage goes dark and the flat picture steps aside for
- * the scan (`null` until built); the roofs' sunlight while Sunlight shows; the pins on the roofs.
- * Off, nothing of it shows: the scan is LiDAR's alone.
- */
-export interface LidarLayerShown {
-  readonly on: boolean;
-  readonly scan: LidarScanShown | null;
-  readonly sunlight: Parameters<typeof StudioSunlight>[0] | null;
-  /** The pins on the drawn roofs, which the page draws and each frame places. */
-  readonly pins: Omit<Parameters<typeof LidarPinFollower>[0], 'screen'>;
-  /** The picked roofs' outlines at their tops: their roof lines stand thick. */
-  readonly picked: readonly { readonly corners: readonly GroundPoint[]; readonly topM: number }[];
-  /**
-   * The ground the scan covers, where it lies now: the camera's room while LiDAR is on, as the sky
-   * picture is its room otherwise; `null` until the scan is built.
-   */
-  readonly ground: ClearGround | null;
-}
-
-/** A picked roof's line stands this far over its top, and this wide in CSS pixels. */
-const PICKED_LIFT_M = 0.08;
-const PICKED_LINE_PX = 4;
-
-export const StudioLidarLayer = memo(function StudioLidarLayer({
-  on,
-  scan,
-  sunlight,
-  pins,
-  picked,
-  screen,
-  palette,
-  seeThrough,
-}: LidarLayerShown & {
-  readonly screen: SceneScreen;
-  readonly palette: ThemePalette;
-  readonly seeThrough: boolean;
-}) {
-  // The scan is drawn wherever the layer holds one; the stage, the sunlight and the pins are LiDAR's.
-  const scanShown =
-    scan === null ? null : (
-      <StudioLidarScan shown={scan} palette={palette} seeThrough={seeThrough} />
-    );
-  if (!on) return scanShown;
-  return (
-    <>
-      {scanShown}
-      {sunlight === null ? null : <StudioSunlight {...sunlight} />}
-      <LidarPinFollower {...pins} screen={screen} />
-      {picked.map(({ corners, topM }) => (
-        <Line
-          key={corners.map((c) => `${c.east},${c.north}`).join(';')}
-          points={[...corners, corners[0] ?? { east: 0, north: 0 }].map(
-            (c) => [c.east, topM + PICKED_LIFT_M, -c.north] as [number, number, number],
-          )}
-          color={palette['scene-line']}
-          lineWidth={PICKED_LINE_PX}
-        />
-      ))}
-    </>
-  );
-});

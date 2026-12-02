@@ -78,6 +78,8 @@ export interface ScanUniforms {
   readonly uCutBox: { value: Vector4 };
   /** The model's ground in the scan's own heights: the pad under the drawn roofs lies there. */
   readonly uFloor: { value: number };
+  /** 1 the scan is pressed flat under the drawn roofs; 0 on Compare's scan side, the scan whole. */
+  readonly uCutOn: { value: number };
   /** Sunlight on the street (S2.6): its shares, their box on the ground, the key's ramp and ends. */
   readonly uStreet: { value: Texture | null };
   readonly uStreetOn: { value: number };
@@ -103,6 +105,7 @@ export function scanUniformsOf(palette: ThemePalette): ScanUniforms {
     uCut: { value: null },
     uCutBox: { value: new Vector4(-1, -1, 1, 1) },
     uFloor: { value: 0 },
+    uCutOn: { value: 1 },
     uStreet: { value: null },
     uStreetOn: { value: 0 },
     uStreetBox: { value: new Vector4(-1, -1, 1, 1) },
@@ -115,11 +118,11 @@ export function scanUniformsOf(palette: ThemePalette): ScanUniforms {
 
 /** How much a point of the scan lies under a drawn roof: 1 there, 0 elsewhere. */
 const PAD_OF = `
-uniform sampler2D uCut; uniform vec4 uCutBox; uniform float uFloor;
+uniform sampler2D uCut; uniform vec4 uCutBox; uniform float uFloor; uniform float uCutOn;
 float padOf(vec3 local) {
   vec2 at = ((modelMatrix * vec4(local, 1.0)).xz * vec2(1.0, -1.0) - uCutBox.xy) / (uCutBox.zw - uCutBox.xy);
   float inside = step(0.0, at.x) * step(at.x, 1.0) * step(0.0, at.y) * step(at.y, 1.0);
-  return inside * step(0.5, texture2D(uCut, at).r);
+  return uCutOn * inside * step(0.5, texture2D(uCut, at).r);
 }`;
 const PAD_HEIGHT = 'transformed.y = mix(transformed.y, min(transformed.y, uFloor), pad);';
 
@@ -241,6 +244,7 @@ export function scanShadowOf(uniforms: ScanUniforms): MeshDepthMaterial {
       uCut: uniforms.uCut,
       uCutBox: uniforms.uCutBox,
       uFloor: uniforms.uFloor,
+      uCutOn: uniforms.uCutOn,
     });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>${PAD_OF}`)
@@ -261,6 +265,7 @@ export function scanDepthOnlyOf(uniforms: ScanUniforms): MeshBasicMaterial {
       uCut: uniforms.uCut,
       uCutBox: uniforms.uCutBox,
       uFloor: uniforms.uFloor,
+      uCutOn: uniforms.uCutOn,
     });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>${PAD_OF}`)

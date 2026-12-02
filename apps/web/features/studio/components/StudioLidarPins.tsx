@@ -66,8 +66,7 @@ export const StudioLidarPins = memo(function StudioLidarPins({
   drive: RefObject<StudioDrive | null>;
 }) {
   const { holder, joined } = page;
-  const format = useFormat();
-  const sun = useSunWords(words);
+  const said = usePinWords(studio, words);
   const { lidar } = studio;
   const { view } = lidar;
   const shown = view.on && studio.view !== 'top' && lidar.scan === 'in';
@@ -76,15 +75,8 @@ export const StudioLidarPins = memo(function StudioLidarPins({
   const pins = lidar.pins.flatMap((pin) => {
     const topM = levels[pin.index]?.topM;
     if (topM === undefined) return [];
-    // Sunlight: its sun a year in the key's one unit, which the key says once (L5); until a roof's
-    // number is in, its pin is the dot alone (L31).
-    const text =
-      view.look === 'sunlight'
-        ? pin.sun === null
-          ? ''
-          : sun.bare(pin.sun)
-        : format.roofHeight(topM - pin.groundM, studio.units);
-    return [{ ...pin, topM, text }];
+    const { text, level } = said(pin, topM);
+    return [{ ...pin, topM, text, level }];
   });
   // A tap on a joined mark: the view's middle to its roofs, nearer, until they part.
   const zoomOn = (roofs: readonly number[]) => {
@@ -117,11 +109,16 @@ export const StudioLidarPins = memo(function StudioLidarPins({
           data-index={pin.index}
           data-picked={pin.picked}
           data-warn={pin.warn}
-          data-bare={pin.text === ''}
+          data-bare={pin.text === '' && !pin.level}
+          data-level={pin.level}
           data-hidden="true"
           aria-hidden
         >
-          {pin.warn ? <ShellGlyph name="alert-triangle" size="xs" tone="current" /> : null}
+          {pin.warn ? (
+            <ShellGlyph name="alert-triangle" size="xs" tone="current" />
+          ) : pin.level ? (
+            <ShellGlyph name="check" size="xs" tone="current" />
+          ) : null}
           {pin.text}
         </span>
       ))}
@@ -153,6 +150,33 @@ export const StudioLidarPins = memo(function StudioLidarPins({
     </div>
   );
 });
+
+/**
+ * What a pin says: in Compare (L7) the roof's height against the scan — a tick where level, the gap
+ * with its sign where not, its height where there is nothing to say; with Sunlight, its sun a year
+ * in the key's one unit, which the key says once (L5), the dot alone until it is in (L31); else its
+ * height.
+ */
+function usePinWords(studio: SunlessStudio, words: StudioCanvasWords) {
+  const format = useFormat();
+  const sun = useSunWords(words);
+  const { view } = studio.lidar;
+  const lengthOf = (metres: number) => format.roofHeight(metres, studio.units);
+  return (pin: SunlessStudio['lidar']['pins'][number], topM: number) => {
+    const height = lengthOf(topM - pin.groundM);
+    const { gap } = pin;
+    if (view.compare < 1) {
+      if (gap === null) return { text: height, level: false };
+      if (gap.kind === 'level') return { text: '', level: true };
+      return {
+        text: `${gap.metres > 0 ? '+' : '−'}${lengthOf(Math.abs(gap.metres))}`,
+        level: false,
+      };
+    }
+    if (view.look !== 'sunlight') return { text: height, level: false };
+    return { text: pin.sun === null ? '' : sun.bare(pin.sun), level: false };
+  };
+}
 
 /** The pins' anchors: each pinned roof's spot at its top. */
 export function pinAnchorsOf(
