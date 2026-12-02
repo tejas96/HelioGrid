@@ -6,7 +6,7 @@ const IDLE: RoofStepState = { kind: 'idle', roof: null, picked: null, said: null
 const NONE: StudioOpenFacts = {
   lineUp: 'closed',
   lidar: 'off',
-  card: 'none',
+  rows: false,
   panel: 'none',
   picturesOpen: false,
   viewOpen: false,
@@ -46,19 +46,15 @@ describe('footHolderOf', () => {
       'sun',
     ],
     ['LiDAR alone', { lidar: 'on' }, 'lidar'],
+    ['LiDAR’s rows open at a phone’s foot: they hold it', { lidar: 'on', rows: true }, 'rows'],
     [
-      'the LiDAR card at a phone’s foot: it takes the time bar’s place (R9)',
-      { lidar: 'on', card: 'foot', sun: 'bar' },
-      'card',
-    ],
-    [
-      'the LiDAR card on a wide screen holds no foot',
-      { lidar: 'on', card: 'side', sun: 'bar' },
+      'on a wide screen the rows never fold and hold no foot: the strip does (L23)',
+      { lidar: 'on', sun: 'bar', sunHeld: true },
       'sun',
     ],
     [
-      'a roof’s sheet over the card at the foot',
-      { lidar: 'on', card: 'foot', sheetOpen: true, sun: 'bar' },
+      'a roof’s sheet over the rows at the foot',
+      { lidar: 'on', rows: true, sheetOpen: true },
       'sheet',
     ],
     ['the menus hold no foot', { picturesOpen: true, viewOpen: true }, 'bar'],

@@ -74,7 +74,8 @@ const toDm = (metres: number) => Math.round(metres * DM) / DM;
 export function lidarHintOf(moment: LidarMoment): LidarHint | null {
   const { view } = moment;
   if (!view.on || !moment.scanIn) return null;
-  if (!moment.canEdit) return moment.sheetOpen ? null : { kind: 'reader' };
+  // Said once, for a reader as for an editor: the device keeps that it was seen (L1).
+  if (!moment.canEdit) return moment.sheetOpen || view.tipGone ? null : { kind: 'reader' };
   if (moment.sheetOpen) {
     if (moment.draggedM !== null) {
       return moment.onScan
@@ -97,7 +98,7 @@ export function lidarFootOf(moment: LidarMoment): LidarFoot | null {
   }
   if (moment.canEdit && moment.placed !== null) return { kind: 'placed', count: moment.placed };
   // Every viewer is told the street stays uncoloured on this device, reader or editor.
-  return view.sunlight && moment.roofsOnly ? { kind: 'roofs_only' } : null;
+  return view.look === 'sunlight' && moment.roofsOnly ? { kind: 'roofs_only' } : null;
 }
 
 /**

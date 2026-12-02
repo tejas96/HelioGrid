@@ -53,7 +53,8 @@ export const StudioLidarPins = memo(function StudioLidarPins({
             : pin.share === null
               ? null
               : words.sitePercent(format.number(Math.round(pin.share * PER_CENT)));
-        const text = view.sunlight ? sun : format.roofHeight(topM - pin.groundM, studio.units);
+        const text =
+          view.look === 'sunlight' ? sun : format.roofHeight(topM - pin.groundM, studio.units);
         if (text === null) return [];
         return [
           <span

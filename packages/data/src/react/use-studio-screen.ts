@@ -95,7 +95,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
 
   const facts = useMemo(() => roofFactsOf(formats), [formats]);
   const [lidarView, lidarAct] = useReducer(lidarViewAfter, LIDAR_START); // this opening's
-  const sunlightOn = lidarView.on && lidarView.sunlight;
+  const sunlightOn = lidarView.on && lidarView.look === 'sunlight';
   const site = useSiteHeights({
     ...{ ...opening, designId, ready, facts, change, pin, sunlightOn, editable },
   });

@@ -31,7 +31,7 @@ export function footRefsOf(holder: FootHolder, foot: RefObject<HTMLDivElement | 
   const of = (part: typeof holder) => (holder === part ? foot : null);
   return {
     sheet: of('sheet'),
-    card: of('card'),
+    rows: of('rows'),
     roofs: of('roofs'),
     sun: of('sun'),
     bar: of('bar'),

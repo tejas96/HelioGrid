@@ -30,7 +30,7 @@ async function sunlightOn(readers = readSiteInPlace) {
   personsPlace();
   const view = await opened(true, scanned(0, SCAN_M), readers, ON_BLOCK);
   act(() => view.result.current.lidar.moves.toggle(false));
-  act(() => view.result.current.lidar.moves.sunlight(true));
+  act(() => view.result.current.lidar.moves.look('sunlight'));
   return view;
 }
 
@@ -115,7 +115,7 @@ describe('Sunlight on the street', () => {
 
   it('Sunlight off: no street', async () => {
     const view = await sunlightOn();
-    act(() => view.result.current.lidar.moves.sunlight(false));
+    act(() => view.result.current.lidar.moves.look('photo'));
     expect(view.result.current.site.street).toBeNull();
   });
 });

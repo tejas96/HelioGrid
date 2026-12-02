@@ -31,7 +31,7 @@ export function useCanvasLidar(
   // The scan shows in LiDAR alone: the plain 3D view keeps the picture (the owner's audit, C1).
   const street = shown && mesh !== null;
   const { photo, lineUp } = lidar;
-  const { look, sunlight: sunlightOn, seeThrough } = view;
+  const { look } = view;
   const key = site.key;
   // Sunlight on the street, as one texture the scan and the roofs both read (S2.6).
   const streetSun = useStreetTexture(site.street);
@@ -43,27 +43,13 @@ export function useCanvasLidar(
             mesh,
             photo: photo?.[0] ?? null,
             look,
-            sunlight: sunlightOn,
-            seeThrough,
             lineUp,
             cut,
             key: key ?? { lowM: 0, highM: 1 },
             street: streetSun,
             sunKey: site.sunlightKey,
           },
-    [
-      street,
-      mesh,
-      photo,
-      look,
-      sunlightOn,
-      seeThrough,
-      lineUp,
-      cut,
-      key,
-      streetSun,
-      site.sunlightKey,
-    ],
+    [street, mesh, photo, look, lineUp, cut, key, streetSun, site.sunlightKey],
   );
   const ramp = useMemo(() => rampOf(SUN_KEY.map((name) => palette[name])), [palette]);
   useEffect(() => () => ramp.dispose(), [ramp]);
@@ -93,7 +79,7 @@ export function useCanvasLidar(
     [lidar.picked, roofs, levels],
   );
   const { sunlightKey } = site;
-  const lit = view.on && view.sunlight && streetSun !== null && sunlightKey !== null;
+  const lit = view.on && look === 'sunlight' && streetSun !== null && sunlightKey !== null;
   const shade = useMemo(
     () =>
       lit && streetSun !== null && sunlightKey !== null

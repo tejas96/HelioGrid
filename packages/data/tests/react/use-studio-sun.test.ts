@@ -174,7 +174,7 @@ describe('the sky’s share of light in Sunlight', () => {
     personsPlace();
     const view = await opened(true, data, ROOFS_ONLY, TRACED);
     act(() => view.result.current.lidar.moves.toggle(false));
-    act(() => view.result.current.lidar.moves.sunlight(true));
+    act(() => view.result.current.lidar.moves.look('sunlight'));
     await waitFor(() => expect(view.result.current.site.sunlight).not.toBeNull(), {
       timeout: SUNLIGHT_MS,
     });

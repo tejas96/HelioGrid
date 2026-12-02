@@ -239,11 +239,11 @@ export function useLidar(input: LidarInput): {
     ...moves,
     retryScan: retry,
     // From the top view LiDAR opens on the 3D of the roofs; off, a roof's sheet closes with it.
-    toggle: (cardAtFoot: boolean) => {
+    toggle: (rowsAtFoot: boolean) => {
       // A sheet whose height in hand is refused stays open, and LiDAR waits for it.
       if (!input.closeOpen()) return;
       if (!view.on && input.topView) input.see('3d');
-      moves.toggle(cardAtFoot);
+      moves.toggle(rowsAtFoot);
     },
     off: () => {
       if (!input.closeOpen()) return;

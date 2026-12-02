@@ -24,7 +24,7 @@ function useLidarKey(studio: SteadyStudio, words: StudioCanvasWords): LidarKeySh
   const format = useFormat();
   const { view } = studio.lidar;
   const { key, sunlightKey } = studio.site;
-  if (view.sunlight) {
+  if (view.look === 'sunlight') {
     // Its ends are the site's own lowest and highest share: a loading line until Sunlight is in.
     const shareOf = (share: number) =>
       words.sitePercent(format.number(Math.round(share * PER_CENT)));

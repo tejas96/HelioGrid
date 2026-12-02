@@ -35,17 +35,17 @@ export interface LidarPin {
 }
 
 export interface LidarMoves {
-  /** The LiDAR button: on with its card open on a wide screen, folded at a phone's foot; or off. */
-  toggle(cardAtFoot: boolean): void;
+  /** The LiDAR button: on, its rows at a phone's foot closed; or off. */
+  toggle(rowsAtFoot: boolean): void;
   /** × in the head. */
   off(): void;
   look(look: LidarLook): void;
-  sunlight(on: boolean): void;
-  seeThrough(share: number): void;
-  /** The LiDAR card opened or folded. */
-  card(open: boolean): void;
-  /** The screen's width: on a phone the card stands at the foot. */
-  cardPlace(atFoot: boolean): void;
+  /** Compare: the share of the view that shows the drawn roofs (`COMPARE_DRAWN` all of it). */
+  compare(share: number): void;
+  /** A phone's rows opened at the foot, or closed. */
+  rows(open: boolean): void;
+  /** The screen's width: on a phone the rows wait at the foot. */
+  rowsPlace(atFoot: boolean): void;
   /** A tap on drawn roof `index` in the 3D view: the studio's own roof sheet opens on it. */
   tapRoof(index: number): void;
   /** A tap on the 3D, its line of sight read at any height (`SightAt`): the roof it meets, if any. */

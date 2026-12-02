@@ -1,9 +1,11 @@
 'use client';
 import type { FootHolder, SteadyStudio } from '@heliogrid/data/react';
+import { LIDAR_LOOKS } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { IconButton, LoadingBars, SegmentedControl, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { memo, type Ref, type RefObject, useRef } from 'react';
 import { useLidarLookKept } from '../hooks/use-lidar-look-kept';
+import { useLidarTipKept } from '../hooks/use-lidar-tip-kept';
 import type { footRefsOf } from './canvas-foot';
 import { StudioFootNote } from './StudioFootNote';
 import { StudioLidarCard } from './StudioLidarCard';
@@ -36,7 +38,7 @@ export function LidarButton({
 }: {
   readonly studio: Pick<SteadyStudio, 'lidar'>;
   readonly words: StudioCanvasWords;
-  /** On a phone LiDAR opens with its card folded at the foot, so the building has the full screen. */
+  /** On a phone LiDAR opens with its rows closed, so the building has the full screen. */
   readonly phone: boolean;
 }) {
   const { lidar } = studio;
@@ -64,10 +66,13 @@ export function LidarHeadStart({ studio, words }: LidarFacts) {
   );
 }
 
-/** The head's middle: Photo | Heights, once the scan is in; glyphs alone on a phone. */
+/**
+ * The head's middle: Photo · Heights · Sunlight, once the scan is in; glyphs alone on a phone.
+ * Sunlight's glyph is `bolt`: `sun` is the time strip's tool.
+ */
 export function LidarLooks({ studio, words, phone }: LidarFacts & { readonly phone: boolean }) {
   const { lidar } = studio;
-  useLidarLookKept(lidar.view.look, lidar.moves.look);
+  useLidarLookKept(lidar.view.look, lidar.moves.look, lidar.scan === 'in');
   if (lidar.scan !== 'in') return null;
   return (
     <div className="hg-lidar-looks">
@@ -78,8 +83,12 @@ export function LidarLooks({ studio, words, phone }: LidarFacts & { readonly pho
         options={[
           { value: 'photo', label: words.lidarPhoto, glyph: 'image' },
           { value: 'heights', label: words.lidarHeights, glyph: 'storeys' },
+          { value: 'sunlight', label: words.siteSunlight, glyph: 'bolt' },
         ]}
-        onChange={(look) => lidar.moves.look(look === 'photo' ? 'photo' : 'heights')}
+        onChange={(value) => {
+          const look = LIDAR_LOOKS.find((one) => one === value);
+          if (look !== undefined) lidar.moves.look(look);
+        }}
       />
     </div>
   );
@@ -89,6 +98,7 @@ export function LidarLooks({ studio, words, phone }: LidarFacts & { readonly pho
 export function LidarHint({ studio, words }: LidarFacts) {
   const format = useFormat();
   const { lidar } = studio;
+  useLidarTipKept(lidar);
   if (!lidarShown(studio) || lidar.hint === null) return null;
   const { hint } = lidar;
   const distance = hint.kind === 'moving' ? format.roofHeight(hint.metres, studio.units) : '';
@@ -217,8 +227,8 @@ export const StudioLidarParts = memo(function StudioLidarParts({
 }) {
   return (
     <>
-      {holder === 'card' ? (
-        <StudioLidarCard studio={studio} words={words} atFoot footRef={foot.card} />
+      {holder === 'rows' ? (
+        <StudioLidarCard studio={studio} words={words} atFoot footRef={foot.rows} />
       ) : null}
       {holder === 'lidar' ? (
         <StudioLidarFoot studio={studio} words={words} footRef={foot.lidar} />

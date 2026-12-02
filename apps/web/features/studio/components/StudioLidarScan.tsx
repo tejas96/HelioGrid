@@ -16,13 +16,7 @@ import {
 } from 'three';
 import type { StreetTexture } from '../hooks/use-street-texture';
 import type { ClearGround } from './camera-limits';
-import {
-  cutOf,
-  scanDepthOnlyOf,
-  scanMaterialOf,
-  scanShadowOf,
-  scanUniformsOf,
-} from './lidar-scan-look';
+import { cutOf, scanMaterialOf, scanShadowOf, scanUniformsOf } from './lidar-scan-look';
 import { LidarPinFollower } from './StudioLidarPins';
 import { StudioSunlight } from './StudioSunlight';
 import type { SceneScreen } from './scene-screen';
@@ -32,10 +26,8 @@ export interface LidarScanShown {
   readonly mesh: LidarMesh;
   /** The straight-down photo it wears; `null` until it is in. */
   readonly photo: SkyPicturePiece | null;
+  /** Photo, Heights or Sunlight: Sunlight wears the Photo look with the year's sun on the roofs. */
   readonly look: LidarLook;
-  readonly sunlight: boolean;
-  /** 0 solid, to 1 the most see-through. */
-  readonly seeThrough: number;
   /** Where the map is moved onto the picture: the scan moves with it. */
   readonly lineUp: SiteLineUp;
   /** The drawn roofs' outlines: the scan is left out under them. */
@@ -50,8 +42,6 @@ export interface LidarScanShown {
 
 const XYZ = 3;
 const ONE = 1;
-/** A see-through scan keeps this much of itself at the most. */
-const SEE_THROUGH_KEEPS = 0.1;
 
 function geometryOf(mesh: LidarMesh): BufferGeometry {
   const geometry = new BufferGeometry();
@@ -106,7 +96,6 @@ export function StudioLidarScan({
   const uniforms = useMemo(() => scanUniformsOf(palette), [palette]);
   const material = useMemo(() => scanMaterialOf(uniforms), [uniforms]);
   const shadow = useMemo(() => scanShadowOf(uniforms), [uniforms]);
-  const twin = useMemo(() => scanDepthOnlyOf(uniforms), [uniforms]);
   const geometry = useMemo(() => geometryOf(shown.mesh), [shown.mesh]);
   const cutCanvas = useMemo(() => document.createElement('canvas'), []);
   const cutTexture = useMemo(() => new CanvasTexture(cutCanvas), [cutCanvas]);
@@ -121,12 +110,11 @@ export function StudioLidarScan({
     () => () => {
       material.dispose();
       shadow.dispose();
-      twin.dispose();
       cutTexture.dispose();
       uniforms.uRamp.value.dispose();
       uniforms.uSunRamp.value.dispose();
     },
-    [material, shadow, twin, cutTexture, uniforms],
+    [material, shadow, cutTexture, uniforms],
   );
 
   // The cut covers the scan's own ground, where the drawn roofs stand in the world.
@@ -159,12 +147,12 @@ export function StudioLidarScan({
     palette,
   ]);
 
-  const { look, sunlight, seeThrough, key, street, sunKey } = shown;
+  const { look, key, street, sunKey } = shown;
   const { lift } = lineUp;
   const piece = shown.photo;
   useEffect(() => {
     uniforms.uLook.value = look === 'heights' ? 1 : 0;
-    uniforms.uSunOn.value = sunlight ? 1 : 0;
+    uniforms.uSunOn.value = look === 'sunlight' ? 1 : 0;
     uniforms.uStreet.value = street?.texture ?? null;
     uniforms.uStreetOn.value = street === null ? 0 : 1;
     if (street !== null) uniforms.uStreetBox.value.copy(street.box);
@@ -176,30 +164,11 @@ export function StudioLidarScan({
     uniforms.uPhotoOn.value = photo === null ? 0 : 1;
     if (piece !== null)
       uniforms.uPhotoBox.value.set(piece.west, piece.south, piece.east, piece.north);
-    const see = seeThrough > 0;
-    material.transparent = see;
-    material.opacity = 1 - (1 - SEE_THROUGH_KEEPS) * seeThrough;
-    material.depthWrite = !see;
-    material.needsUpdate = true;
     invalidate();
-  }, [
-    uniforms,
-    material,
-    look,
-    sunlight,
-    key,
-    photo,
-    piece,
-    seeThrough,
-    lift,
-    street,
-    sunKey,
-    invalidate,
-  ]);
+  }, [uniforms, look, key, photo, piece, lift, street, sunKey, invalidate]);
 
   return (
     <group position={[lineUp.east, lineUp.lift, -lineUp.north]}>
-      {seeThrough > 0 ? <mesh geometry={geometry} material={twin} renderOrder={1} /> : null}
       <mesh
         geometry={geometry}
         material={material}

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_STUDIO_DOCUMENT, type StudioDocument } from '../../src/studio/document';
 import {
+  COMPARE_DRAWN,
   heightKeyOf,
+  LIDAR_LOOKS,
   LIDAR_START,
   type LidarEvent,
   type LidarView,
@@ -110,65 +112,99 @@ describe('the studio lines the map up by itself; the person moves on from there 
   });
 });
 
-describe('LiDAR’s view (T-M05-002, LiDAR made simple)', () => {
+describe('LiDAR’s view (T-M05-002, the LiDAR board: three looks, Compare, two rows)', () => {
   const on: LidarView = { ...LIDAR_START, on: true };
-  const carded: LidarView = { ...on, card: true };
+  const phone: LidarView = { ...on, rowsAtFoot: true };
+  const rowsOpen: LidarView = { ...phone, rows: true };
   const played = (view: LidarView, ...events: LidarEvent[]) => events.reduce(lidarViewAfter, view);
 
-  it('LiDAR opens on the Photo look (R2)', () => {
+  it('LiDAR opens on the Photo look, the drawn roofs whole (Compare at 100)', () => {
     expect(LIDAR_START.look).toBe('photo');
+    expect(LIDAR_START.compare).toBe(COMPARE_DRAWN);
+  });
+
+  it('three looks: Photo, Heights, Sunlight (Sunlight is a look, not a switch beside it)', () => {
+    expect(LIDAR_LOOKS).toEqual(['photo', 'heights', 'sunlight']);
   });
 
   it.each<[string, LidarView, LidarEvent[], Partial<LidarView>]>([
     [
-      'the button turns it on, Photo first, the card open on a wide screen',
+      'the button turns it on, Photo first; a wide screen has no rows to open',
       LIDAR_START,
-      [{ kind: 'toggle', cardAtFoot: false }],
-      { on: true, look: 'photo', card: true, cardAtFoot: false },
+      [{ kind: 'toggle', rowsAtFoot: false }],
+      { on: true, look: 'photo', rows: false, rowsAtFoot: false },
     ],
     [
-      'on a phone the card starts folded, and comes up from the foot when opened',
+      'on a phone the rows start closed, so the building has the whole screen',
       LIDAR_START,
-      [{ kind: 'toggle', cardAtFoot: true }],
-      { on: true, card: false, cardAtFoot: true },
+      [{ kind: 'toggle', rowsAtFoot: true }],
+      { on: true, rows: false, rowsAtFoot: true },
     ],
     [
-      'the button again turns it off and folds the card',
-      carded,
-      [{ kind: 'toggle', cardAtFoot: false }],
-      { on: false, card: false },
+      'the button again turns it off and closes the rows',
+      rowsOpen,
+      [{ kind: 'toggle', rowsAtFoot: true }],
+      { on: false, rows: false },
     ],
-    ['× or the top view turns it off', carded, [{ kind: 'off' }], { on: false, card: false }],
-    ['Esc folds the open card first', carded, [{ kind: 'back' }], { on: true, card: false }],
+    ['× or the top view turns it off', rowsOpen, [{ kind: 'off' }], { on: false, rows: false }],
+    [
+      'LiDAR off: Compare goes back to the drawn roofs, so it always opens there (L22)',
+      { ...on, compare: 0.35 },
+      [{ kind: 'off' }],
+      { on: false, compare: COMPARE_DRAWN },
+    ],
+    [
+      'and so does the button that turns it off',
+      { ...on, compare: 0 },
+      [{ kind: 'toggle', rowsAtFoot: false }],
+      { on: false, compare: COMPARE_DRAWN },
+    ],
+    ['phone: Esc closes the rows first', rowsOpen, [{ kind: 'back' }], { rows: false }],
     [
       'then Esc turns LiDAR off',
-      carded,
+      rowsOpen,
       [{ kind: 'back' }, { kind: 'back' }],
-      { on: false, card: false },
+      { on: false, rows: false },
     ],
-    ['the card opens', on, [{ kind: 'card', open: true }], { card: true }],
-    ['the card folds', carded, [{ kind: 'card', open: false }], { card: false }],
-    ['the card waits while LiDAR is off', LIDAR_START, [{ kind: 'card', open: true }], {}],
-    ['Heights is one tap away', on, [{ kind: 'look', look: 'heights' }], { look: 'heights' }],
     [
-      'see-through is kept to its ends',
+      'wide: Esc turns LiDAR off at once: no rows to close (L23)',
       on,
-      [{ kind: 'see_through', share: 1.4 }],
-      { seeThrough: 1 },
+      [{ kind: 'back' }],
+      { on: false },
     ],
+    ['phone: the rows open', phone, [{ kind: 'rows', open: true }], { rows: true }],
+    ['phone: the rows close', rowsOpen, [{ kind: 'rows', open: false }], { rows: false }],
+    ['wide: the rows never fold, so nothing opens (L23)', on, [{ kind: 'rows', open: true }], {}],
+    [
+      'the rows wait while LiDAR is off',
+      { ...LIDAR_START, rowsAtFoot: true },
+      [{ kind: 'rows', open: true }],
+      {},
+    ],
+    ['Heights is one tap away', on, [{ kind: 'look', look: 'heights' }], { look: 'heights' }],
+    ['so is Sunlight', on, [{ kind: 'look', look: 'sunlight' }], { look: 'sunlight' }],
+    ['Compare is kept to its ends', on, [{ kind: 'compare', share: 1.4 }], { compare: 1 }],
+    ['and to its low end', on, [{ kind: 'compare', share: -0.2 }], { compare: 0 }],
+    ['Compare at 35', on, [{ kind: 'compare', share: 0.35 }], { compare: 0.35 }],
     ['the first press puts the hint away', on, [{ kind: 'pressed' }], { tipGone: true }],
     [
-      'phone: a tap on a roof folds the card at the foot; the sheet takes its place (R9)',
-      { ...carded, cardAtFoot: true },
+      'phone: a tap on a roof closes the rows; the sheet takes the foot',
+      rowsOpen,
       [{ kind: 'roof_tapped' }],
-      { card: false },
+      { rows: false },
     ],
-    ['wide: a tap on a roof leaves the card where it is', carded, [{ kind: 'roof_tapped' }], {}],
+    ['wide: a tap on a roof changes nothing', on, [{ kind: 'roof_tapped' }], {}],
     [
-      'the screen narrows to a phone: the card moves to the foot, still open',
-      carded,
-      [{ kind: 'card_place', atFoot: true }],
-      { cardAtFoot: true },
+      'the screen narrows to a phone: the rows wait at the foot, closed',
+      on,
+      [{ kind: 'rows_place', atFoot: true }],
+      { rowsAtFoot: true, rows: false },
+    ],
+    [
+      'the screen widens: the rows stand at the top’s end, never folded',
+      rowsOpen,
+      [{ kind: 'rows_place', atFoot: false }],
+      { rowsAtFoot: false, rows: false },
     ],
   ])('%s', (_, from, events, changed) => {
     expect(played(from, ...events)).toEqual({ ...from, ...changed });
@@ -176,8 +212,11 @@ describe('LiDAR’s view (T-M05-002, LiDAR made simple)', () => {
 
   it('an event that changes nothing gives the same view', () => {
     expect(lidarViewAfter(on, { kind: 'look', look: 'photo' })).toBe(on);
-    expect(lidarViewAfter(on, { kind: 'card', open: false })).toBe(on);
+    expect(lidarViewAfter(on, { kind: 'rows', open: false })).toBe(on);
+    expect(lidarViewAfter(on, { kind: 'compare', share: 1 })).toBe(on);
+    expect(lidarViewAfter(on, { kind: 'rows_place', atFoot: false })).toBe(on);
     expect(lidarViewAfter(LIDAR_START, { kind: 'back' })).toBe(LIDAR_START);
+    expect(lidarViewAfter(LIDAR_START, { kind: 'off' })).toBe(LIDAR_START);
     expect(lidarViewAfter(LIDAR_START, { kind: 'why', shown: false })).toBe(LIDAR_START);
     expect(lidarViewAfter(LIDAR_START, { kind: 'why', shown: true }).why).toBe(true);
   });
@@ -186,9 +225,9 @@ describe('LiDAR’s view (T-M05-002, LiDAR made simple)', () => {
 /** The time strip in LiDAR (board frames 13 and 15): always open on a wide screen, the Sun tool's on a phone. */
 describe('LiDAR and the time strip', () => {
   it.each([
-    ['LiDAR off', { on: false, cardAtFoot: false }, false],
-    ['on, a wide screen: it holds the strip open', { on: true, cardAtFoot: false }, true],
-    ['on, a phone: the Sun tool opens it', { on: true, cardAtFoot: true }, false],
+    ['LiDAR off', { on: false, rowsAtFoot: false }, false],
+    ['on, a wide screen: it holds the strip open', { on: true, rowsAtFoot: false }, true],
+    ['on, a phone: the Sun tool opens it', { on: true, rowsAtFoot: true }, false],
   ])('%s', (_, view, holds) => {
     expect(lidarHoldsStrip({ ...LIDAR_START, ...view })).toBe(holds);
   });
