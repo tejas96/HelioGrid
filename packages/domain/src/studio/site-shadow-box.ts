@@ -51,7 +51,7 @@ export interface GroundSeen {
 }
 
 /** The box reaches this many times as far as the view shows, so a small move stays inside it. */
-const SEEN_ROOM = 1.5;
+const SEEN_ROOM = 1.25;
 /** The box grows in steps this size, so a slow zoom fits it again only now and then. */
 const HALF_STEP = 1.25;
 /** Its middle sits on a grid an eighth of its half apart: a small pan keeps the same box. */

@@ -170,6 +170,7 @@ export { CALL_RADIUS_MAX_M, type RoofGroup, roofGroupsOf } from './studio/site-g
 export {
   CUT_CELL_M,
   mapCutOf,
+  mapCutsOf,
   type PlacedCells,
   placedCellsOf,
   type RoofCut,

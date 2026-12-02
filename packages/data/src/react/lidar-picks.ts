@@ -1,11 +1,12 @@
 import {
-  FAR_FROM_MAP_M,
   type LidarStatus,
   lidarStatusOf,
   type RoofFacts,
   type RoofName,
+  readFitOf,
   roofNameOf,
   type StudioDocument,
+  siteFarLineOf,
   truePlaceByOf,
 } from '@heliogrid/domain';
 import {
@@ -63,10 +64,11 @@ function warnedOf(
     return building.roofs.filter((index) => {
       const read = fit.reads[roofs[index]?.id ?? ''];
       if (fit.beyondReach || read?.kind !== 'roof' || !read.clear) return true;
-      // A height the system set from this read is the read's own: never far.
+      // A height the system set from this read is the read's own: never far. Else the sheets' own
+      // rule (`siteFarLineOf`), so the pin's mark and the sheet's line never disagree.
       return (
         roofs[index]?.height?.setBy === 'person' &&
-        Math.abs(read.heightM - heightOf(index)) >= FAR_FROM_MAP_M
+        siteFarLineOf(readFitOf(read, heightOf(index))) !== null
       );
     });
   });

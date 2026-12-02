@@ -15,7 +15,6 @@ import {
   lineUpOf,
   pictureSwitched,
   type RoofFacts,
-  roofHeightReset,
   roofsOn,
   SITE_DATA_GAPS,
   SITE_DATA_SOURCES,
@@ -249,8 +248,6 @@ export function useSiteHeights(input: {
       dragMap: (to: { east: number; north: number }) =>
         edit((now) => lineUpDragged(now, to, automatic)),
       mapBack: () => edit(lineUpCleared),
-      /** Roof `roof` handed back to the data: it stands at the map's height for it (D3). */
-      takeMapHeight: (roof: number) => edit((now) => roofHeightReset(now, roof)),
       /** Google's straight-down picture shows; it is a sky picture of Google's. */
       straightDown,
       /** The straight-down picture picked, or the sky picture: each roof at its place there. */

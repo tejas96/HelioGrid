@@ -2,6 +2,7 @@
 import type { StudioScreen } from '@heliogrid/data/react';
 import type { RoofSheetView } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
+import type { FocusAfter } from '@heliogrid/ui';
 import { StudioMapHeightFar } from './StudioMapHeightFar';
 
 /**
@@ -40,11 +41,16 @@ export function SheetMapFar({
   studio,
   sheet,
   words,
+  after,
 }: {
   studio: StudioScreen;
   sheet: RoofSheetView;
   words: StudioCanvasWords;
+  /** The sheet's heading: where focus lands once "Use" has taken the line away. */
+  after: FocusAfter;
 }) {
   const far = studio.sunShadeFar?.roof === sheet.roof ? studio.sunShadeFar : null;
-  return far === null ? null : <StudioMapHeightFar studio={studio} far={far} words={words} />;
+  return far === null ? null : (
+    <StudioMapHeightFar studio={studio} far={far} words={words} after={after} />
+  );
 }

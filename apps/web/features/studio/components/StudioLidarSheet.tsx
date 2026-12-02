@@ -2,7 +2,7 @@
 import type { LidarSheet, SteadyStudio, StudioScreen } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, type FocusAfter, landFocusOn, ShellGlyph, useFormat } from '@heliogrid/ui';
-import { type Ref, useId, useMemo } from 'react';
+import { type Ref, useId, useMemo, useRef } from 'react';
 import { NudgeCross } from './NudgeCross';
 import { LidarFootMessage } from './StudioLidarFootMessage';
 import { StudioMapHeightFar } from './StudioMapHeightFar';
@@ -146,6 +146,7 @@ export function StudioLidarSheet({
   turnOf: () => number;
 }) {
   const title = useId();
+  const head = useRef<HTMLDivElement>(null);
   const { lidar } = steady;
   const shown = lidar.sheet;
   if (shown === null) return null;
@@ -163,7 +164,7 @@ export function StudioLidarSheet({
         className="hg-studio-glass hg-studio-view-panel hg-lidar-move"
         aria-labelledby={title}
       >
-        <div className="hg-lidar-move-head">
+        <div ref={head} className="hg-lidar-move-head hg-focus-target" tabIndex={-1}>
           <StudioPanelHead
             id={title}
             title={words.lidarRoofName(shown.name)}
@@ -175,7 +176,7 @@ export function StudioLidarSheet({
           {far === null ? (
             <StatusLine shown={shown} words={words} units={studio.units} />
           ) : (
-            <StudioMapHeightFar studio={studio} far={far} words={words} />
+            <StudioMapHeightFar studio={studio} far={far} words={words} after={head} />
           )}
           {lidar.canEdit ? (
             <>

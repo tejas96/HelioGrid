@@ -1,6 +1,6 @@
 'use client';
 import type { ShadeLayer } from '@heliogrid/data/react';
-import type { DrawnCuts } from '@heliogrid/data/react/studio';
+import { type DrawnCuts, shadeCutsFor } from '@heliogrid/data/react/studio';
 import type { SiteLineUp } from '@heliogrid/domain';
 import { memo, useEffect, useMemo } from 'react';
 import { DoubleSide, type WebGLProgramParametersWithUniforms } from 'three';
@@ -25,7 +25,9 @@ function Caster({
   drawn: DrawnCuts;
   lineUp: SiteLineUp;
 }) {
-  const geometry = useMemo(() => siteShadeGeometry(layer, drawn, lineUp), [layer, drawn, lineUp]);
+  // A grid no drawn roof can cut takes the same cuts each time: its mesh is kept while roofs move.
+  const cuts = shadeCutsFor(layer, drawn, lineUp);
+  const geometry = useMemo(() => siteShadeGeometry(layer, cuts, lineUp), [layer, cuts, lineUp]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   return (
     <mesh geometry={geometry} castShadow>

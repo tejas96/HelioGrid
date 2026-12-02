@@ -8,6 +8,7 @@ import {
   historyWithSiteHeights,
   onlySiteHeightsBetween,
   type RoofDataRead,
+  readFitOf,
   type SiteFit,
   siteFitLineOf,
   siteFitOf,
@@ -218,6 +219,18 @@ describe('the map against the open roof (board G21, G22)', () => {
     };
     const fit = siteFitOf(designOf(TERRACE), 0, 5.2, readsOf({ terrace: sloped }), FACTS);
     expect(fit?.level).toBe(false);
+  });
+
+  it.each([
+    [
+      'a read of a roof: the map’s height by the slider’s step, and how far above the roof',
+      flat(22.97),
+      { mapM: 23, byM: 16.9, clear: true, level: true },
+    ],
+    ['no building read under it: no fit', { kind: 'no_building' } as const, null],
+    ['no read at all: no fit', undefined, null],
+  ])('LiDAR’s own read against a roof on the ground — %s', (_, read, fit) => {
+    expect(readFitOf(read, 6.1)).toEqual(fit);
   });
 
   const fitOf = (byM: number, clear = true, level = true): SiteFit => ({

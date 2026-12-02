@@ -115,7 +115,7 @@ export function StudioRoofSheet({
         {/* A side's sheet, a face's or the roof's: each slides in when it takes the place. */}
         <div key={partKeyOf(part)} className="hg-roof-sheet-rows" data-part={part.kind}>
           {part.kind === 'roof' ? (
-            <SheetMapFar studio={studio} sheet={sheet} words={words} />
+            <SheetMapFar studio={studio} sheet={sheet} words={words} after={title} />
           ) : null}
           <PartRows facts={facts} studio={studio} rows={rows} sheet={sheet} />
           {waits ? (

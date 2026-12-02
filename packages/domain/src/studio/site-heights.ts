@@ -167,7 +167,22 @@ export function siteFitOf(
   const roof = document.roofs[index];
   const read = roof === undefined || reads === null ? undefined : readOf(document, roof, reads);
   if (mapM === null || read?.kind !== 'roof') return null;
-  return { mapM, byM: toCm(mapM - metres), clear: read.clear, level: read.slopeDeg === 0 };
+  return fitOf(read, mapM, metres);
+}
+
+const fitOf = (
+  read: Extract<RoofDataRead, { kind: 'roof' }>,
+  mapM: number,
+  metres: number,
+): SiteFit => ({ mapM, byM: toCm(mapM - metres), clear: read.clear, level: read.slopeDeg === 0 });
+
+/**
+ * The fit of one read against a roof on the ground standing at `metres` — LiDAR's own read of a
+ * roof where the scan sees it, judged as the map's read is: by the height slider's step. `null`
+ * where it reads no roof.
+ */
+export function readFitOf(read: RoofDataRead | undefined, metres: number): SiteFit | null {
+  return read?.kind === 'roof' ? fitOf(read, toStep(read.heightM), metres) : null;
 }
 
 /** How many roofs a roof stands on, down to the ground. */

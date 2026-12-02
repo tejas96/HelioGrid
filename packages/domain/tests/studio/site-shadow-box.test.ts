@@ -66,7 +66,7 @@ describe('the shadows’ box as the view shows it (C7)', () => {
   it('close on one roof the box is tight round it: far sharper than the whole scan', () => {
     const near = shadowBoxSeen(SCAN_ROOM, { east: 20, north: -3, radiusM: 14 });
     expect(near.halfM).toBeLessThan(30);
-    expect(near.halfM).toBeGreaterThanOrEqual(14 * 1.5);
+    expect(near.halfM).toBeGreaterThanOrEqual(14 * 1.25);
     expect(Math.abs(near.east - 20)).toBeLessThanOrEqual(near.halfM / 8);
     expect(Math.abs(near.north + 3)).toBeLessThanOrEqual(near.halfM / 8);
   });
@@ -90,13 +90,15 @@ describe('the shadows’ box as the view shows it (C7)', () => {
     expect(b).toEqual(a);
   });
 
-  it('what the view shows always lies inside the box, wherever it is snapped to', () => {
+  it('what the view shows of the whole box always lies inside the fitted one, wherever it is snapped to', () => {
+    const roomWest = SCAN_ROOM.east - SCAN_ROOM.halfM;
+    const roomEast = SCAN_ROOM.east + SCAN_ROOM.halfM;
     for (let east = -60; east <= 60; east += 7.3) {
       for (const radiusM of [8, 14, 22, 37, 61]) {
         const box = shadowBoxSeen(SCAN_ROOM, { east, north: 11, radiusM });
-        if (box.halfM >= SCAN_ROOM.halfM) continue;
-        expect(east - radiusM).toBeGreaterThanOrEqual(box.east - box.halfM);
-        expect(east + radiusM).toBeLessThanOrEqual(box.east + box.halfM);
+        // Past the whole box there is nothing to shade: only the view's part inside it counts.
+        expect(Math.max(roomWest, east - radiusM)).toBeGreaterThanOrEqual(box.east - box.halfM);
+        expect(Math.min(roomEast, east + radiusM)).toBeLessThanOrEqual(box.east + box.halfM);
       }
     }
   });

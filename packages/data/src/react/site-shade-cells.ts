@@ -3,7 +3,7 @@ import {
   CUT_CELL_M,
   cleanHeightsOf,
   groundHeightAt,
-  mapCutOf,
+  mapCutsOf,
   placedCellsOf,
   roofCutsOf,
 } from '@heliogrid/domain/studio-kernel';
@@ -163,6 +163,89 @@ function wallOf(
   ];
 }
 
+/** No drawn roof: the same object each time, so a mesh made for it is kept. */
+const NO_CUTS: DrawnCuts = { roofs: [], levels: [] };
+/** A drawn roof cuts the map this far past its outline at the most (`mapCutsOf`'s own margin). */
+const CUT_REACH_M = 1;
+
+/**
+ * The drawn roofs as one layer's caster needs them: the roofs themselves where any of them can
+ * cut a cell this layer stands; else none, the same object each time — so a far grid, whose ground
+ * near the roofs a sharper grid covers, is not built again each time a roof moves.
+ */
+export function shadeCutsFor(layer: ShadeLayer, drawn: DrawnCuts, lineUp: SiteLineUp): DrawnCuts {
+  const { grid, skip } = layer;
+  const west = grid.west + lineUp.east;
+  const south = grid.south + lineUp.north;
+  const east = west + grid.cols * grid.stepM;
+  const north = south + grid.rows * grid.stepM;
+  const cuts = drawn.roofs.some(({ corners }) => {
+    if (corners.length === 0) return false;
+    const easts = corners.map((corner) => corner.east);
+    const norths = corners.map((corner) => corner.north);
+    const box = {
+      west: Math.min(...easts) - CUT_REACH_M,
+      east: Math.max(...easts) + CUT_REACH_M,
+      south: Math.min(...norths) - CUT_REACH_M,
+      north: Math.max(...norths) + CUT_REACH_M,
+    };
+    if (box.east < west || box.west > east || box.north < south || box.south > north) return false;
+    // Wholly on the ground a sharper grid covers: none of this layer's cells are there.
+    return !(
+      skip !== null &&
+      box.west >= skip.west + lineUp.east &&
+      box.east <= skip.east + lineUp.east &&
+      box.south >= skip.south + lineUp.north &&
+      box.north <= skip.north + lineUp.north
+    );
+  });
+  return cuts ? drawn : NO_CUTS;
+}
+
+/** Corners gathered into one typed array that grows as it fills: no list of numbers a mesh long. */
+function cornerBuffer() {
+  let data = new Float32Array(1 << 16);
+  let length = 0;
+  return {
+    add(corners: readonly number[]) {
+      if (length + corners.length > data.length) {
+        const wider = new Float32Array(Math.max(data.length * 2, length + corners.length));
+        wider.set(data.subarray(0, length));
+        data = wider;
+      }
+      data.set(corners, length);
+      length += corners.length;
+    },
+    done: () => data.slice(0, length),
+  };
+}
+
+/**
+ * The cells the drawn roofs take, 1 each: judged where the line-up puts each, by what the map
+ * itself reads there, as the shade model judges it — once a cell, and only inside each roof's own
+ * box. A taken cell casts nothing, and its height is no part of the ground beside it.
+ */
+function cellsTaken(
+  cells: ReturnType<typeof cellsOf>,
+  drawn: DrawnCuts,
+  lineUp: SiteLineUp,
+): Uint8Array {
+  const { map, cols, rows, step, east0, north0, stands, placed } = cells;
+  const took = new Uint8Array(cols * rows);
+  for (const { box, cut } of mapCutsOf(roofCutsOf(drawn.roofs, drawn.levels), map)) {
+    const toCol = Math.min(cols - 1, Math.floor((box.east - east0) / step));
+    const toRow = Math.min(rows - 1, Math.floor((box.north - north0) / step));
+    for (let r = Math.max(0, Math.floor((box.south - north0) / step)); r <= toRow; r += 1) {
+      for (let c = Math.max(0, Math.floor((box.west - east0) / step)); c <= toCol; c += 1) {
+        if (stands(c, r) && cut(placed(c, r), map.heightAt(c, r) + lineUp.lift)) {
+          took[r * cols + c] = 1;
+        }
+      }
+    }
+  }
+  return took;
+}
+
 /**
  * The site as one shadow caster (*the shadows are the whole site's*): each building's cell a
  * block — its flat top, and a wall down each side to a lower block or to the ground — and the
@@ -175,14 +258,22 @@ export function shadeCasterOf(
   lineUp: SiteLineUp,
 ): Float32Array {
   const cells = cellsOf(layer, lineUp);
-  const { map, cols, rows, stands, built, groundAt, groundUnder, square, placed, levelAt } = cells;
-  const cut = mapCutOf(roofCutsOf(drawn.roofs, drawn.levels), map);
-  // A cell the drawn roofs take: judged where the line-up puts it, by what the map itself reads
-  // there, as the shade model judges it. Its height is no part of the ground beside it.
+  const { cols, rows, stands, built, groundAt, groundUnder, square, levelAt } = cells;
+  const took = cellsTaken(cells, drawn, lineUp);
   const taken = (c: number, r: number) =>
-    stands(c, r) && cut(placed(c, r), map.heightAt(c, r) + lineUp.lift);
+    c >= 0 && r >= 0 && c < cols && r < rows && took[r * cols + c] === 1;
   const block = (c: number, r: number) => built(c, r) && !taken(c, r);
-  const ground = (cornerC: number, cornerR: number) => groundAt(cornerC, cornerR, taken);
+  // Each corner of the grid's lines is worked once, however many cells meet at it.
+  const corners = new Float32Array((cols + 1) * (rows + 1));
+  const worked = new Uint8Array(corners.length);
+  const ground = (cornerC: number, cornerR: number) => {
+    const i = cornerR * (cols + 1) + cornerC;
+    if (worked[i] === 0) {
+      corners[i] = groundAt(cornerC, cornerR, taken);
+      worked[i] = 1;
+    }
+    return corners[i] as number;
+  };
   /** A block: its flat top, and a wall down each side to a lower block's top, else to the ground. */
   const blockAt = (c: number, r: number): number[] => {
     const level = levelAt(c, r);
@@ -207,14 +298,14 @@ export function shadeCasterOf(
     const high = Math.max(...QUAD.map((_, k) => smooth[k * XYZ + 1] as number));
     return high - lineUp.lift - groundUnder(c, r) >= STANDS_M ? smooth : [];
   };
-  const positions: number[] = [];
+  const positions = cornerBuffer();
   for (let r = 0; r < rows; r += 1) {
     for (let c = 0; c < cols; c += 1) {
       if (!stands(c, r) || taken(c, r)) continue;
-      positions.push(...(built(c, r) ? blockAt(c, r) : smoothAt(c, r)));
+      positions.add(built(c, r) ? blockAt(c, r) : smoothAt(c, r));
     }
   }
-  return new Float32Array(positions);
+  return positions.done();
 }
 
 /**
@@ -225,13 +316,13 @@ export function shadeCasterOf(
  */
 export function shadeCatcherOf(layer: ShadeLayer, lineUp: SiteLineUp): Float32Array {
   const { cols, rows, stands, built, groundAt, square, levelAt } = cellsOf(layer, lineUp);
-  const positions: number[] = [];
+  const positions = cornerBuffer();
   for (let r = 0; r < rows; r += 1) {
     for (let c = 0; c < cols; c += 1) {
       if (!stands(c, r)) continue;
       const level = levelAt(c, r);
-      positions.push(...square(c, r, built(c, r) ? () => level : groundAt));
+      positions.add(square(c, r, built(c, r) ? () => level : groundAt));
     }
   }
-  return new Float32Array(positions);
+  return positions.done();
 }

@@ -9,7 +9,8 @@ import type { GroundBox, GroundSeen, RoofScene, ShadowBox } from '@heliogrid/dom
 import type { ThemePalette } from '@heliogrid/theme';
 import { useFrame } from '@react-three/fiber';
 import { memo, useMemo, useState } from 'react';
-import { type Camera, Color, MathUtils, Object3D, PerspectiveCamera, Vector3 } from 'three';
+import { type Camera, Color, Object3D, Vector3 } from 'three';
+import { groundShownPerMetre } from './camera-limits';
 
 /**
  * How far a shadow's test is pushed off the face it lies on, in metres: no wavy band on a wall. At
@@ -35,24 +36,23 @@ export function useShadowBox(
   return useMemo(() => sceneShadowBoxOf(scene, scale, scanGround), [scene, scale, scanGround]);
 }
 
-/** A view that looks this near the horizon shows ground without end: the whole box is lit. */
-const LEVEL_VIEW = 0.05;
-
 /**
  * The ground the camera looks at (C7): where its middle line meets the ground, and how far round
- * that the view shows. `null` for a view along the ground.
+ * that the view shows, by the camera's own rule for the ground a tilted view shows
+ * (`groundShownPerMetre`). `null` for a view that looks along the ground or up.
  */
-function groundSeenOf(camera: Camera, way: Vector3): GroundSeen | null {
+function groundSeenOf(
+  camera: Camera,
+  size: { readonly width: number; readonly height: number },
+  way: Vector3,
+): GroundSeen | null {
   camera.getWorldDirection(way);
-  if (!(camera instanceof PerspectiveCamera) || way.y > -LEVEL_VIEW) return null;
+  if (way.y >= 0 || camera.position.y <= 0) return null;
   const far = -camera.position.y / way.y;
-  const half = Math.tan(MathUtils.degToRad(camera.fov) / 2);
-  const wide = Math.max(1, camera.aspect);
   return {
     east: camera.position.x + way.x * far,
     north: -(camera.position.z + way.z * far),
-    // Across the view the ground shown grows with the view's width; along it, with how flat it looks.
-    radiusM: far * half * Math.max(wide, 1 / -way.y),
+    radiusM: far * groundShownPerMetre(size, Math.acos(Math.min(1, -way.y))),
   };
 }
 
@@ -98,8 +98,8 @@ export const StudioSunLight = memo(function StudioSunLight({
   // now and then, never each frame.
   const [fitted, setFitted] = useState<SceneShadowMap>(() => sceneShadowMapOf(room, null, null));
   const way = useMemo(() => new Vector3(), []);
-  useFrame(({ camera }) => {
-    setFitted((now) => sceneShadowMapOf(room, casts ? groundSeenOf(camera, way) : null, now));
+  useFrame(({ camera, size }) => {
+    setFitted((now) => sceneShadowMapOf(room, casts ? groundSeenOf(camera, size, way) : null, now));
   });
   // A new box of the scene's own (the scan shown, a roof moved) is the box at once.
   const map = fitted.box.halfM > room.halfM ? sceneShadowMapOf(room, null, null) : fitted;

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   shadeCasterOf as casterOf,
   shadeCatcherOf as catcherOf,
+  shadeCutsFor,
   shadeLayersOf,
 } from '../../src/react/site-shade-cells';
 
@@ -255,5 +256,50 @@ describe('a building casts and catches as clean blocks (I4)', () => {
     const left = trianglesOf(casterOf(skipping, NO_ROOFS, NONE));
     expect(left.filter((triangle) => over(triangle, -1, -1, 5, 5))).toHaveLength(0);
     expect(cellsCast(catcherOf(skipping, NONE))).toBe(SIDE * SIDE - 12 * 12);
+  });
+});
+
+/**
+ * A grid no drawn roof can cut is not built again when a roof moves: its caster takes the same
+ * cuts each time (the review's finding on the caster's cost).
+ */
+describe('the drawn roofs as one layer’s caster needs them', () => {
+  const house = gridOf((e, n) => (within(e, n, 0, 0, 4, 4) ? 6 : 0));
+  const roofAt = (west: number) => drawnOf({ outline: box(west, 0, west + 4, 4), topM: 6 });
+  const sharp = layerOf(house);
+  const [far] = shadeLayersOf(
+    [{ grid: house, skip: { west: -3, south: -3, east: 9, north: 9 } }],
+    [],
+  );
+  if (far === undefined) throw new Error('no layer');
+
+  it.each([
+    ['a roof on the layer’s own ground: the roofs themselves', sharp, 0, NONE, true],
+    [
+      'a roof wholly on ground a sharper grid covers: none, the same object each time',
+      far,
+      0,
+      NONE,
+      false,
+    ],
+    ['a roof whose cut reaches past that ground: the roofs', far, 4.5, NONE, true],
+    ['a roof off the grid altogether: none', sharp, 40, NONE, false],
+    [
+      'lined up, the grid and its covered ground move with the map',
+      far,
+      3,
+      { east: 3, north: 0, lift: 0 },
+      false,
+    ],
+  ])('%s', (_, layer, west, lineUp, cuts) => {
+    const drawn = roofAt(west);
+    const taken = shadeCutsFor(layer, drawn, lineUp);
+    expect(taken === drawn).toBe(cuts);
+    if (!cuts) expect(taken).toBe(shadeCutsFor(layer, roofAt(west + 0.1), lineUp));
+  });
+
+  it('with those cuts a far layer casts just what it casts with the roofs', () => {
+    const drawn = roofAt(0);
+    expect(casterOf(far, shadeCutsFor(far, drawn, NONE), NONE)).toEqual(casterOf(far, drawn, NONE));
   });
 });

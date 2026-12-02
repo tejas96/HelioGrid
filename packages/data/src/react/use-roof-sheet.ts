@@ -48,6 +48,11 @@ export interface RoofSheetMoves {
   /** Reset: the system's height comes back, as one change. */
   resetHeight(): void;
   /**
+   * Roof `roof` handed back to the data, whether its sheet is open or not: it stands at the height
+   * map's height for it (D3). A height in hand on its open sheet goes with it.
+   */
+  takeMapHeight(roof: number): void;
+  /**
    * The blue arrow taken, and moved by how far the pointer rose, in metres. With the magnet on, a
    * height within `reachM` of a level that exists pulls to it.
    */
@@ -255,6 +260,14 @@ export function useRoofSheet({
         if (!editable || at === null || index === null) return;
         if (at.present.roofs[index]?.height == null) return;
         change(historyAfter(at, roofHeightReset(at.present, index)));
+      },
+      takeMapHeight: (roof) => {
+        const at = latest.current;
+        if (!editable || at === null) return;
+        // A height in hand is the open roof's: kept later, it would stand over the map's again.
+        if (here(at.present) === roof) hold(null);
+        if (at.present.roofs[roof]?.height == null) return;
+        change(historyAfter(at, roofHeightReset(at.present, roof)));
       },
       grabHeight: () => {
         grabbedAt.current = hand.current ?? standing() ?? 0;

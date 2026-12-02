@@ -133,8 +133,6 @@ export interface StudioScreen
     /** The map dragged on the 3D to `to`, metres east and north. */
     readonly dragMap: (to: { east: number; north: number }) => void;
     readonly mapBack: () => void;
-    /** Roof `roof` handed back to the data: it stands at the map's height for it (D3). */
-    readonly takeMapHeight: (roof: number) => void;
     /** Google's straight-down picture is shown in place of the sky picture, for this opening. */
     readonly straightDown: boolean;
     readonly showStraightDown: (on: boolean) => void;
