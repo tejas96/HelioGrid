@@ -23,6 +23,8 @@ const LIDAR = {
   cardOpen: /*i18n*/ { id: 'Sunlight, See-through and Scan height' },
   cardFold: /*i18n*/ { id: 'Fold the LiDAR card' },
   scanHeight: /*i18n*/ { id: 'Scan height' },
+  /** Under the Scan height slider (D5): moving the scan moves every shade result worked on it. */
+  scanHeightNote: /*i18n*/ { id: 'Shade times and Sunlight change with it.' },
   look: /*i18n*/ { id: 'Look' },
   heights: /*i18n*/ { id: 'Heights' },
   photo: /*i18n*/ { id: 'Photo' },
@@ -98,6 +100,7 @@ export function studioLidarWords(t: T) {
     lidarCardOpen: t(LIDAR.cardOpen),
     lidarCardFold: t(LIDAR.cardFold),
     lidarScanHeight: t(LIDAR.scanHeight),
+    lidarScanHeightNote: t(LIDAR.scanHeightNote),
     lidarLook: t(LIDAR.look),
     lidarHeights: t(LIDAR.heights),
     lidarPhoto: t(LIDAR.photo),

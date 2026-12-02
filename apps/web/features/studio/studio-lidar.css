@@ -113,6 +113,13 @@
   align-self: flex-end;
 }
 
+/* What the slider changes besides the scan (D5): one quiet line under it. */
+.hg-lidar-scan-note {
+  margin: 0;
+  font-size: var(--fs-caption);
+  color: var(--text-secondary);
+}
+
 /* The folded card's button, first under ×; beside it, while colours show, the key chip. */
 .hg-lidar-card-button {
   display: flex;
