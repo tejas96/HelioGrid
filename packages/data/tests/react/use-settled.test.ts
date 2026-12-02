@@ -38,6 +38,24 @@ describe('useSettled', () => {
     expect(view.result.current).toBe(settled);
   });
 
+  it('a value that is no text — the studio’s drawn roofs — is the first at once, each later one after the rest', () => {
+    const first = { roofs: 1 };
+    const next = { roofs: 2 };
+    const view = renderHook(({ value }) => useSettled(value, WAIT_MS), {
+      initialProps: { value: first },
+    });
+    expect(view.result.current).toBe(first);
+    view.rerender({ value: next });
+    act(() => {
+      vi.advanceTimersByTime(WAIT_MS - 1);
+    });
+    expect(view.result.current).toBe(first);
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(view.result.current).toBe(next);
+  });
+
   it('a key before the rest ends starts the wait again', () => {
     const view = typedOver('', 'ra');
     act(() => {

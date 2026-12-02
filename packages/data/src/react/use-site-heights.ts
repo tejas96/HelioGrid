@@ -31,6 +31,8 @@ import {
 } from '@heliogrid/domain';
 import type { SunBlockers } from '@heliogrid/domain/studio-kernel';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { sceneShadeFieldOf } from './scene-shade-field';
+import type { DrawnCuts } from './site-layer';
 import { SiteReaderContext } from './site-readers';
 import { blockersAt, sunChartFor, sunRoofsAt } from './site-surface';
 import type { StudioSaveState } from './studio-save-queue';
@@ -141,7 +143,12 @@ export function useSiteHeights(input: {
           }),
     [document, data, site.reads, stampBefore],
   );
-  const { grids, layers, shadeLayers, key } = useSiteLayers(data);
+  const { grids, layers, key } = useSiteLayers(data);
+  // The height map as what casts the 3D view's shadows (I4): made when the sun's scene asks.
+  const shadeFieldOf = useCallback(
+    (drawn: DrawnCuts) => sceneShadeFieldOf(grids, drawn, lineUp ?? NO_SHIFT),
+    [grids, lineUp],
+  );
   // The drawn roofs where the map is lined up — their Straight-down places — as the shade model
   // reads them, worked out only once Sunlight or the chart asks, then kept for this design.
   const { pin } = input;
@@ -228,8 +235,7 @@ export function useSiteHeights(input: {
       previewLineUp: setPreview,
       /** Every area's grids, as the height view draws them. */
       layers,
-      /** Those grids as the sun's shadows read them: clean blocks cast, the whole site's. */
-      shadeLayers,
+      shadeFieldOf,
       /** The site data's grids, read once; `null` until the data comes. */
       grids,
       /** The Heights key's two ends, in metres above the ground; `null` with no heights. */
@@ -267,7 +273,7 @@ export function useSiteHeights(input: {
     automaticRead,
     preview,
     layers,
-    shadeLayers,
+    shadeFieldOf,
     grids,
     key,
     sunlight,

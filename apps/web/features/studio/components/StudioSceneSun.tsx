@@ -1,4 +1,5 @@
 'use client';
+import type { SceneLightView } from '@heliogrid/data/react';
 import type { ThemePalette } from '@heliogrid/theme';
 import type { SunSkyShown } from '../hooks/use-sun-sky';
 import type { ClearGround } from './camera-limits';
@@ -13,6 +14,7 @@ import { StudioSunDay, StudioSunNow, type useSunPath, useSunRound } from './Stud
  */
 export function SceneSun({
   sunSky,
+  light,
   path,
   free,
   clear,
@@ -20,6 +22,7 @@ export function SceneSun({
   scanShown,
 }: {
   sunSky: SunSkyShown | null;
+  light: SceneLightView;
   path: ReturnType<typeof useSunPath>;
   free: { readonly top: number; readonly bottom: number };
   clear: ClearGround | null;
@@ -41,7 +44,7 @@ export function SceneSun({
           palette={palette}
         />
       )}
-      {scanShown ? null : <StudioSiteShade {...sunSky.shade} clear={clear} />}
+      {scanShown ? null : <StudioSiteShade shade={sunSky.shade} light={light} clear={clear} />}
     </>
   );
 }

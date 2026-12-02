@@ -25,7 +25,12 @@ export type {
 } from './roof-step-view';
 export type { RoofsPanelMoves, RoofsPanelView } from './roofs-panel-view';
 export { type SceneShadowMap, sceneShadowBoxOf, sceneShadowMapOf } from './scene-shadow-box';
-export type { GroundSpan, HeightLayer, ShadeLayer } from './site-layer';
+export type {
+  DrawnCuts,
+  GroundSpan,
+  HeightLayer,
+  SceneShadeField,
+} from './site-layer';
 export { useStableMoves } from './stable-moves';
 export type { SteadyStudio, SunlessStudio } from './steady-studio';
 export { STUDIO_HELD_FIELDS, useSteadyStudio, useSunlessStudio } from './steady-studio';
@@ -65,6 +70,7 @@ export type { RoofsOffSiteAsk } from './use-roofs-off-site';
 export { useSavedFlash } from './use-saved-flash';
 export type { SceneDetailView } from './use-scene-detail';
 export { useSceneDetail } from './use-scene-detail';
+export { useSettled } from './use-settled';
 export type {
   SiteDetailsMoves,
   SiteDetailsRead,

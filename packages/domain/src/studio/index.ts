@@ -231,6 +231,7 @@ export {
 } from './roof-type';
 export * from './scene-detail';
 export * from './screen-point';
+export * from './shade-field';
 export {
   areaOfPlace,
   operatorAfterArea,

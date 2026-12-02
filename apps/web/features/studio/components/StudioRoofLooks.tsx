@@ -13,6 +13,7 @@ import {
   type Texture,
   TextureLoader,
 } from 'three';
+import { useScanShade } from '../hooks/use-scan-shade';
 import { PictureShadeMaterial } from './PictureShadeMaterial';
 import { photoReaderOf, type RoofTopPicture } from './photo-reader';
 import {
@@ -133,6 +134,7 @@ function LookMesh({
   fades: boolean;
 }) {
   const clear = look.seeThrough;
+  const scan = useScanShade();
   return (
     <mesh
       geometry={look.geometry}
@@ -154,6 +156,7 @@ function LookMesh({
         side={DoubleSide}
         transparent={clear || fades}
         depthWrite={!clear}
+        {...scan?.lit}
       />
     </mesh>
   );
@@ -177,6 +180,8 @@ export function StudioRoofLooks({
 }) {
   const families = useMemo(() => model.looks.map((look) => look.family), [model]);
   const maps = useLookMaps(families);
+  // The height map's shade falls on the walls and the tops as it does on the picture.
+  const scan = useScanShade();
   return (
     <>
       <mesh geometry={model.walls} castShadow receiveShadow>
@@ -185,6 +190,7 @@ export function StudioRoofLooks({
           color={palette['scene-wall']}
           roughness={PLASTER_ROUGHNESS}
           transparent={fades}
+          {...scan?.lit}
         />
       </mesh>
       <mesh geometry={model.undersides} receiveShadow customDepthMaterial={RECEIVE_ONLY_DEPTH}>
@@ -204,6 +210,7 @@ export function StudioRoofLooks({
             side={FrontSide}
             shadowSide={DoubleSide}
             transparent={fades}
+            {...scan?.lit}
           />
         ) : (
           <meshBasicMaterial
@@ -225,6 +232,7 @@ export function StudioRoofLooks({
             polygonOffset
             polygonOffsetFactor={-1}
             polygonOffsetUnits={-1}
+            {...scan?.shade}
           />
         </mesh>
       )}

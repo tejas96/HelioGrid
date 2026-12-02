@@ -29,7 +29,7 @@ import type { RoofModelShown } from './roof-model-shown';
 import type { RoofSheetRowMoves, RoofSheetRowsState } from './roof-sheet-rows-view';
 import type { RoofMoves, RoofPlaceMoves, RoofStepView } from './roof-step-view';
 import type { RoofsPanelMoves, RoofsPanelView } from './roofs-panel-view';
-import type { HeightLayer, ShadeLayer } from './site-layer';
+import type { DrawnCuts, HeightLayer, SceneShadeField } from './site-layer';
 import type { StreetSunlight } from './street-sunlight-view';
 import type { SkyFacts, StudioEditing, StudioPicture } from './studio-document-state';
 import type { HeldView } from './studio-held-view';
@@ -110,8 +110,11 @@ export interface StudioScreen
     readonly retry: () => void;
     /** Every area's grids: the scan and the height map's shadows are built from them. */
     readonly layers: readonly HeightLayer[];
-    /** The grids as the sun's shadows read them, clean blocks made once when first asked (I4). */
-    readonly shadeLayers: () => readonly ShadeLayer[];
+    /**
+     * The height map as what casts the 3D view's shadows, cut under the roofs given (I4); `null`
+     * until the site's grids come. The same maker while the grids and the line-up stay.
+     */
+    readonly shadeFieldOf: (drawn: DrawnCuts) => SceneShadeField | null;
     /** The Heights key's two ends, in metres above the ground; `null` with no heights. */
     readonly key: { readonly lowM: number; readonly highM: number } | null;
     /** The studio's own line-up of the map; `null` where it found none. */
