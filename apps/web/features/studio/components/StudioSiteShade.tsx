@@ -148,6 +148,7 @@ function show(
 ) {
   values.hgShade.value = top.texture;
   values.hgShadeSize.value.set(top.width, top.height);
+  values.hgShadeStep.value = (shade.field.cols * shade.field.stepM) / top.width;
   values.hgField.value = bake.fieldMap;
   values.hgFrame.value.set(...bake.frame);
   values.hgSun.value.set(sun.rise, Math.atan(sun.rise), shade.field.lowM, sun.deep);

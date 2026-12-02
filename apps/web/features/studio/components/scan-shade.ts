@@ -26,6 +26,8 @@ import { CAUGHT_AT, SCAN_LIGHT } from './scan-shade-glsl';
 export interface ScanShadeValues {
   readonly hgShade: { value: Texture | null };
   readonly hgShadeSize: { value: Vector2 };
+  /** A spot of the baked shade, in metres a side. */
+  readonly hgShadeStep: { value: number };
   readonly hgField: { value: Texture | null };
   /** The field's west and south, and one over its width and its depth. */
   readonly hgFrame: { value: Vector4 };
@@ -41,6 +43,7 @@ export function scanShadeValues(): ScanShadeValues {
   return {
     hgShade: { value: null },
     hgShadeSize: { value: new Vector2(1, 1) },
+    hgShadeStep: { value: 1 },
     hgField: { value: null },
     hgFrame: { value: new Vector4(0, 0, 1, 1) },
     hgSun: { value: new Vector4(1, 0, 0, 0) },

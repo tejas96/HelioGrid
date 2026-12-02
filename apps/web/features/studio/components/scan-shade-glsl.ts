@@ -59,14 +59,18 @@ void main() {
 
 /**
  * The sun's light on a spot of the scene under the height map's shade, 0 dark to 1 lit: the share
- * of the sun's disc that stands clear of what casts, between the four spots of the baked shade
- * round it. `hgSun` is the sun's rise, its height as an angle, the field's lowest, and how deep the
- * shade is drawn (0: none).
+ * of the sun's disc that stands clear of what casts, from the four spots of the baked shade round
+ * it. Where the four are one caster's shade — their tops lie on one slope, the sun's own — the top
+ * is read between them and lit once, so a shadow's end is a clean line on any ground; lit each on
+ * its own and then mixed, the end breaks into a comb on a slope. Where they are not (a shadow's
+ * side, two casters), each is lit on its own and the light is mixed. `hgSun` is the sun's rise, its
+ * height as an angle, the field's lowest, and how deep the shade is drawn (0: none).
  */
 export const SCAN_LIGHT = /* glsl */ `
 uniform sampler2D hgShade;
 uniform vec4 hgFrame;
 uniform vec2 hgShadeSize;
+uniform float hgShadeStep;
 uniform vec4 hgSun;
 uniform float hgPerSun;
 float hgLightUnder(float height, vec2 top) {
@@ -74,9 +78,8 @@ float hgLightUnder(float height, vec2 top) {
   float over = top.x + top.y * hgSun.x - height;
   return clamp(0.5 + (hgSun.y - atan(over, top.y)) * hgPerSun, 0.0, 1.0);
 }
-float hgShadeAt(float height, ivec2 cell) {
-  ivec2 last = ivec2(hgShadeSize) - 1;
-  return hgLightUnder(height, texelFetch(hgShade, clamp(cell, ivec2(0), last), 0).rg);
+vec2 hgTopAt(ivec2 cell) {
+  return texelFetch(hgShade, clamp(cell, ivec2(0), ivec2(hgShadeSize) - 1), 0).rg;
 }
 float hgScanLight(vec3 world) {
   if (hgSun.w <= 0.0) return 1.0;
@@ -86,13 +89,23 @@ float hgScanLight(vec3 world) {
   vec2 part = fract(spot);
   ivec2 cell = ivec2(floor(spot));
   float height = world.y - hgSun.z;
-  float south = mix(hgShadeAt(height, cell), hgShadeAt(height, cell + ivec2(1, 0)), part.x);
-  float north = mix(
-    hgShadeAt(height, cell + ivec2(0, 1)),
-    hgShadeAt(height, cell + ivec2(1, 1)),
-    part.x
-  );
-  return mix(1.0, mix(south, north, part.y), hgSun.w);
+  vec2 sw = hgTopAt(cell);
+  vec2 se = hgTopAt(cell + ivec2(1, 0));
+  vec2 nw = hgTopAt(cell + ivec2(0, 1));
+  vec2 ne = hgTopAt(cell + ivec2(1, 1));
+  float lowest = min(min(sw.x, se.x), min(nw.x, ne.x));
+  float highest = max(max(sw.x, se.x), max(nw.x, ne.x));
+  bool allCast = min(min(sw.y, se.y), min(nw.y, ne.y)) > 0.0;
+  // One caster's shade falls by the sun's rise from spot to spot, and by its own top's slope.
+  bool oneCaster = allCast && highest - lowest <= hgShadeStep * (1.5 * hgSun.x + 2.0) + 0.1;
+  float light = oneCaster
+    ? hgLightUnder(height, mix(mix(sw, se, part.x), mix(nw, ne, part.x), part.y))
+    : mix(
+        mix(hgLightUnder(height, sw), hgLightUnder(height, se), part.x),
+        mix(hgLightUnder(height, nw), hgLightUnder(height, ne), part.x),
+        part.y
+      );
+  return mix(1.0, light, hgSun.w);
 }
 `;
 
