@@ -63,7 +63,15 @@ function SunKey({ studio, words }: KeyFacts) {
   const low = ends === null ? null : sun.bare(ends.low);
   const high = ends === null ? null : sun.said(ends.high);
   return (
-    <span className="hg-lidar-key-holder">
+    // biome-ignore lint/a11y/noStaticElementInteractions: Escape closes the words its button opened; the button keeps the focus
+    <span
+      className="hg-lidar-key-holder"
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || !open) return;
+        event.stopPropagation();
+        setOpen(false);
+      }}
+    >
       <Pressable
         className="hg-lidar-key-press"
         accessibilityLabel={

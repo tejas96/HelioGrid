@@ -29,7 +29,8 @@ const FULL = 255;
 export function useStreetTexture(street: StudioScreen['site']['street']): StreetTexture | null {
   const box = street?.box ?? null;
   const made = useMemo(() => {
-    if (box === null) return null;
+    // A street with no cell (nothing to work) has no texture.
+    if (box === null || box.cols * box.rows === 0) return null;
     const texture = new DataTexture(
       new Uint8Array(box.cols * box.rows * RGBA),
       box.cols,

@@ -9,6 +9,8 @@ import type { SunRoofs } from './use-site-sunlight';
 
 /** A band of rows per ask: the street fills in a band at a time, never in one long wait. */
 const BAND_ROWS = 16;
+/** A street with no cell: nothing to work. */
+const EMPTY_BOX = { west: 0, south: 0, cellM: 1, cols: 0, rows: 0 } as const;
 /** Numbers each street ask, so a worker builds the shade model once for all its bands. */
 let asked = 0;
 
@@ -41,7 +43,12 @@ export function useStreetSunlight(input: {
         : streetBoxOf(scan, roofsBox(drawn.roofs))
       : streetBoxOf(scan, null);
     if (found === null) {
-      setStreet(null);
+      // Nothing to work: settled at once, empty, so the key never waits for nothing (review #6).
+      setStreet((now) =>
+        now !== null && now.box.rows === 0 && now.roofsOnly === roofsOnly
+          ? now
+          : { box: { ...EMPTY_BOX }, shares: new Float32Array(0), rowsDone: 0, roofsOnly },
+      );
       return;
     }
     // The scan's grids and the site's outlines stand where the map is lined up, as the shade

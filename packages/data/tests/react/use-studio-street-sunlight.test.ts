@@ -126,7 +126,7 @@ describe('Sunlight on the street', () => {
 });
 
 describe('a small device with no roof drawn', () => {
-  it('asks for no street at all: there is no roof to colour', async () => {
+  it('asks for no street at all, and says it is settled: the key never waits for nothing (review #6)', async () => {
     const data = scanned();
     const street = vi.fn(readSiteInPlace.street);
     const drawn = {
@@ -146,6 +146,10 @@ describe('a small device with no roof drawn', () => {
     );
     await new Promise((settled) => setTimeout(settled, 50));
     expect(street).not.toHaveBeenCalled();
-    expect(result.current).toBeNull();
+    expect(result.current).toMatchObject({
+      rowsDone: 0,
+      box: { cols: 0, rows: 0 },
+      roofsOnly: true,
+    });
   });
 });

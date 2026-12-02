@@ -44,7 +44,12 @@ describe('the Sunlight key’s ends', () => {
       true,
       { low: 0.07, high: 1 },
     ],
-    ['every cell in full sun', cells(1, 1), true, { low: 1, high: 1 }],
+    [
+      'every cell in full sun: the low end stays a whole per cent under it, so the colours keep their order',
+      cells(1, 1),
+      true,
+      { low: 0.99, high: 1 },
+    ],
     ['the cells still coming: no key yet', cells(0.5, 0.6), false, null],
   ] as const)('%s', (_, roofCells, complete, key) => {
     expect(sunlightKeyOf(roofCells, complete)).toEqual(key);

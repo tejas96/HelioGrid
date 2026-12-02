@@ -4,7 +4,7 @@ import { COMPARE_STEP, LINE_UP_LIFT_MAX_M, LINE_UP_STEP_M } from '@heliogrid/dom
 import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
 import { IconButton, ShellGlyph, Slider, useFormat } from '@heliogrid/ui';
-import { type Ref, useEffect } from 'react';
+import { type Ref, useEffect, useRef } from 'react';
 
 const PER_CENT = 100;
 /** A lift this near zero reads as no lift: no sign. */
@@ -90,13 +90,14 @@ function ScanHeightRow({ studio, words, phone }: RowsFacts & { readonly phone: b
   const own = site.automatic?.lift ?? 0;
   const lift = lidar.lineUp.lift;
   const changed = Math.abs(lift - own) >= NO_LIFT_M;
+  const row = useRef<HTMLDivElement>(null);
   const signed = (metres: number) => {
     const sign = metres >= NO_LIFT_M ? '+' : metres <= -NO_LIFT_M ? '−' : '';
     return `${sign}${format.roofHeight(Math.abs(metres), studio.units)}`;
   };
   return (
     <>
-      <div className="hg-studio-glass hg-lidar-row" data-row="lift">
+      <div ref={row} className="hg-studio-glass hg-lidar-row" data-row="lift">
         <Slider
           value={lift}
           min={-LINE_UP_LIFT_MAX_M}
@@ -115,7 +116,11 @@ function ScanHeightRow({ studio, words, phone }: RowsFacts & { readonly phone: b
             <IconButton
               label={words.siteMapBack}
               variant="ghost"
-              onClick={() => lidar.moves.liftMap(own, true)}
+              onClick={() => {
+                lidar.moves.liftMap(own, true);
+                // The way back goes with its press: the focus goes to the slider it set.
+                requestAnimationFrame(() => row.current?.querySelector('input')?.focus());
+              }}
             >
               <ShellGlyph name="recentre" size="sm" />
             </IconButton>
@@ -151,7 +156,20 @@ export function StudioLidarRows({
       <section className="hg-lidar-rows" aria-label={words.lidarRows}>
         {atFoot ? (
           <span className="hg-lidar-rows-close">
-            <IconButton label={words.lidarRowsClose} onClick={() => moves.rows(false)}>
+            <IconButton
+              label={words.lidarRowsClose}
+              onClick={() => {
+                moves.rows(false);
+                // The rows leave: the focus goes back to the tool that opened them.
+                requestAnimationFrame(() =>
+                  document
+                    .querySelector<HTMLElement>(
+                      `.hg-studio-tools [aria-label="${words.lidarRows}"]`,
+                    )
+                    ?.focus(),
+                );
+              }}
+            >
               <ShellGlyph name="close" size="sm" />
             </IconButton>
           </span>

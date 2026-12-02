@@ -169,7 +169,10 @@ export function sunlightKeyOf(roofCells: ArrayLike<number>, complete: boolean): 
   if (known.length === 0) return null;
   known.sort((a, b) => a - b);
   const low = known[Math.round(KEY_LOW_SHARE * (known.length - 1))] as number;
-  return { low: Math.min(FULL_SUN, Math.floor(perCent(low)) / PER_CENT), high: FULL_SUN };
+  // A whole per cent under full sun at the most: a key with no span would colour every roof at its
+  // shade end.
+  const lowest = (FULL_SUN * PER_CENT - 1) / PER_CENT;
+  return { low: Math.min(lowest, Math.floor(perCent(low)) / PER_CENT), high: FULL_SUN };
 }
 
 /** Where a metre's share sits on the key, 0 (its shade end) to 1 (its sun end). */

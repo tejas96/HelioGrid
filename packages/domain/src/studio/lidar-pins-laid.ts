@@ -24,6 +24,8 @@ export interface PinRoom {
   readonly height: number;
   /** A number's height: the studio's tag height. */
   readonly tagHeight: number;
+  /** A joined mark's own tag width ("2 roofs"), as the screen measured it. */
+  readonly joinedWidth: number;
   readonly keepOff: readonly KeepOff[];
 }
 
@@ -90,12 +92,12 @@ const onFrame = (dot: ScreenPoint, room: PinRoom) =>
   dot.y >= PIN_EDGE_PX &&
   dot.y <= room.height - PIN_EDGE_PX;
 
-/** Two marks as one: over the middle of their dots, at the higher number, the wider width. */
+/** Two marks as one: over the middle of their dots, at the higher number, its own tag's width. */
 function joined(a: Mark, b: Mark, room: PinRoom): Mark | null {
   const dots = [...a.dots, ...b.dots];
   const x = dots.reduce((sum, dot) => sum + dot.x, 0) / dots.length;
   const foot = Math.min(a.foot, b.foot);
-  const width = Math.max(a.width, b.width);
+  const width = room.joinedWidth;
   const box = numberBox(x, foot, width, room);
   return box === null ? null : { roofs: [...a.roofs, ...b.roofs], dots, width, foot, box };
 }

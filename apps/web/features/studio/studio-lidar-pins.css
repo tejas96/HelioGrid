@@ -47,6 +47,12 @@
     var(--e2);
 }
 
+/* The joined tag's ruler: measured, never seen. */
+.hg-lidar-pin[data-ruler] {
+  position: absolute;
+  visibility: hidden;
+}
+
 /* A single pin stands on the page by itself; a joined mark's tag stands in its button. */
 .hg-lidar-pins > .hg-lidar-pin {
   position: absolute;

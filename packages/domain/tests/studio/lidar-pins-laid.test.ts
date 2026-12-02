@@ -7,7 +7,7 @@ import { lidarPinsLaidOf, PIN_LIFT_PX, type PinAsk } from '../../src/studio/lida
  * moves in and the dot stays; close ones join into one mark.
  */
 
-const ROOM = { width: 400, height: 300, tagHeight: 20, keepOff: [] };
+const ROOM = { width: 400, height: 300, tagHeight: 20, joinedWidth: 40, keepOff: [] };
 const pin = (roof: number, x: number | null, y = 150, width = 40): PinAsk => ({
   roof,
   dot: x === null ? null : { x, y },
@@ -80,6 +80,11 @@ describe('close ones join into one mark', () => {
       { x: 100, y: 150 },
       { x: 120, y: 140 },
     ]);
+  });
+
+  it('a joined mark is laid at its own tag’s width: near an edge it moves in by it', () => {
+    const [mark] = lidarPinsLaidOf([pin(0, 370), pin(1, 385)], { ...ROOM, joinedWidth: 90 });
+    expect(mark?.at.x).toBe(400 - 8 - 45);
   });
 
   it('a mark that lands on a control is not drawn', () => {

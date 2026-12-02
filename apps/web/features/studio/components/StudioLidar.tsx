@@ -229,6 +229,9 @@ export const StudioLidarParts = memo(function StudioLidarParts({
       ) : null}
       {holder === 'lidar' ? (
         <StudioLidarFoot studio={studio} words={words} footRef={foot.lidar} />
+      ) : holder === 'rows' && lidarShown(studio) ? (
+        // The rows hold a phone's foot: LiDAR's notes stand at the top under the head (L28).
+        <StudioLidarFoot studio={studio} words={words} footRef={null} />
       ) : holder === 'sun' && lidarShown(studio) ? (
         // The time strip holds the foot while LiDAR is on: its notes stand above the bar.
         <StudioLidarFoot studio={studio} words={words} footRef={null} aboveSun />

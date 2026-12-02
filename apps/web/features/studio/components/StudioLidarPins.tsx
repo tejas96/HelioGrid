@@ -40,6 +40,9 @@ const CONTROLS = [
   '.hg-lidar-wipe-grip',
 ].join(', ');
 
+/** How often the controls' boxes are read again while the view moves, in seconds. */
+const CONTROLS_READ_S = 0.25;
+
 /** A joined mark's roofs, as its key. */
 const keyOf = (roofs: readonly number[]) => roofs.join(',');
 
@@ -122,6 +125,11 @@ export const StudioLidarPins = memo(function StudioLidarPins({
           {pin.text}
         </span>
       ))}
+      {/* The joined tag's width at its longest, which the rule lays a joined mark by. */}
+      <span className="hg-lidar-pin" data-ruler data-hidden="true" data-warn="true" aria-hidden>
+        <ShellGlyph name="alert-triangle" size="xs" tone="current" />
+        {words.lidarRoofsJoined(pins.length)}
+      </span>
       {joined.map((roofs) => {
         const warn = pins.some((pin) => roofs.includes(pin.index) && pin.warn);
         const picked = pins.some((pin) => roofs.includes(pin.index) && pin.picked);
@@ -137,7 +145,13 @@ export const StudioLidarPins = memo(function StudioLidarPins({
               accessibilityLabel={words.lidarRoofsJoined(roofs.length)}
               accessibilityHint={words.zoomIn}
               ripple="none"
-              onPress={() => zoomOn(roofs)}
+              onPress={() => {
+                zoomOn(roofs);
+                // The mark parts into its pins and goes: the focus goes to the map it zoomed.
+                holder.current?.parentElement
+                  ?.querySelector<HTMLElement>('.hg-studio-scene')
+                  ?.focus();
+              }}
             >
               <span className="hg-lidar-pin" data-warn={warn} data-picked={picked} aria-hidden>
                 {warn ? <ShellGlyph name="alert-triangle" size="xs" tone="current" /> : null}
@@ -261,24 +275,35 @@ export function LidarPinFollower({
   onJoined: (joined: readonly (readonly number[])[]) => void;
 }) {
   const told = useRef('');
-  useFrame(({ camera, size }) => {
+  const controls = useRef<{ at: number; boxes: ReturnType<typeof keepOffOf> }>({
+    at: 0,
+    boxes: [],
+  });
+  useFrame(({ camera, size, clock }) => {
     const box = holder.current;
     if (box === null) return;
     const project = screenOfFrame(screen, camera, size);
-    // Read every size first, then place: one layout a frame.
-    const keepOff = keepOffOf(box.getBoundingClientRect());
+    // The controls never move with the camera: their boxes are read again only after a while, so a
+    // turning view lays no page out on each frame for them.
+    const seconds = clock.elapsedTime;
+    if (seconds - controls.current.at > CONTROLS_READ_S || controls.current.boxes.length === 0) {
+      controls.current = { at: seconds, boxes: keepOffOf(box.getBoundingClientRect()) };
+    }
+    const keepOff = controls.current.boxes;
     const widths = new Map<number, number>();
     let tagHeight = 0;
     for (const node of box.querySelectorAll<HTMLElement>('.hg-lidar-pin[data-index]')) {
       widths.set(Number(node.dataset.index), node.offsetWidth);
       tagHeight = node.offsetHeight;
     }
+    const joinedWidth = box.querySelector<HTMLElement>('[data-ruler]')?.offsetWidth ?? 0;
     const asks = anchors.map((anchor) => ({
       roof: anchor.index,
       dot: project(anchor.east, anchor.topM, -anchor.north),
       width: widths.get(anchor.index) ?? 0,
     }));
-    const laid = layPins(asks, { width: size.width, height: size.height, tagHeight, keepOff });
+    const room = { width: size.width, height: size.height, tagHeight, joinedWidth, keepOff };
+    const laid = layPins(asks, room);
     place(box, laid);
     const joined = laid.filter((mark) => mark.roofs.length > 1).map((mark) => mark.roofs);
     const now = keysOf(joined);
