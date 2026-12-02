@@ -1,6 +1,7 @@
 'use client';
 import type { ThemePalette } from '@heliogrid/theme';
-import { memo, useMemo } from 'react';
+import { useThree } from '@react-three/fiber';
+import { memo, useLayoutEffect, useMemo } from 'react';
 import { BackSide, Color } from 'three';
 import type { SunSkyShown } from '../hooks/use-sun-sky';
 
@@ -52,16 +53,25 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
-/** The sky's dome from its horizon colour up to its zenith colour, drawn first and under everything. */
+/**
+ * The sky's dome from its horizon colour up to its zenith colour, drawn first and under everything.
+ * Its colours are set in place: a sky that changes with the sun never makes a new material (B2).
+ */
 function SkyDome({ horizon, zenith }: { horizon: Color; zenith: Color }) {
+  const invalidate = useThree((three) => three.invalidate);
   const uniforms = useMemo(
     () => ({
-      uHorizon: { value: horizon },
-      uZenith: { value: zenith },
+      uHorizon: { value: new Color() },
+      uZenith: { value: new Color() },
       uRise: { value: CALM_SKY_RISE },
     }),
-    [horizon, zenith],
+    [],
   );
+  useLayoutEffect(() => {
+    uniforms.uHorizon.value.copy(horizon);
+    uniforms.uZenith.value.copy(zenith);
+    invalidate();
+  }, [uniforms, horizon, zenith, invalidate]);
   return (
     <mesh renderOrder={SKY_ORDER} frustumCulled={false}>
       <sphereGeometry args={[SKY_DISTANCE, CALM_SKY_SEGMENTS, CALM_SKY_SEGMENTS]} />
@@ -88,7 +98,7 @@ export const StudioCalmSky = memo(function StudioCalmSky({ palette }: { palette:
  * the day's, dusk's, night's (`scene-sky-*`) — by domain's share for the true sun's height.
  */
 export function daySkyOf(
-  sky: NonNullable<SunSkyShown['sky']>,
+  sky: NonNullable<SunSkyShown['now']['sky']>,
   palette: ThemePalette,
 ): { readonly horizon: Color; readonly zenith: Color } {
   const at = (part: 'horizon' | 'zenith') =>
@@ -103,7 +113,7 @@ export const StudioDaySky = memo(function StudioDaySky({
   sky,
   palette,
 }: {
-  sky: NonNullable<SunSkyShown['sky']>;
+  sky: NonNullable<SunSkyShown['now']['sky']>;
   palette: ThemePalette;
 }) {
   const { horizon, zenith } = useMemo(() => daySkyOf(sky, palette), [sky, palette]);
@@ -120,7 +130,7 @@ export function StudioSceneSky({
   palette,
 }: {
   shown: boolean;
-  sky: SunSkyShown['sky'] | null;
+  sky: SunSkyShown['now']['sky'] | null;
   palette: ThemePalette;
 }) {
   if (!shown) return null;
@@ -140,10 +150,25 @@ export function stageColourOf(
   palette: ThemePalette,
   dark: boolean,
   top: boolean,
-  sky: SunSkyShown['sky'] | null,
+  sky: SunSkyShown['now']['sky'] | null,
 ): string {
   if (dark) return palette['scene-shade'];
   if (top) return palette.canvas;
   const horizon = sky === null ? calmSkyOf(palette).horizon : daySkyOf(sky, palette).horizon;
   return `#${horizon.getHexString()}`;
+}
+
+/**
+ * The colour behind the scene and the haze's, set in place on the scene's own background and fog:
+ * a stage that follows the sky through a dawn or a dusk makes no new object each frame (B2).
+ */
+export function StageColour({ colour }: { colour: string }) {
+  const scene = useThree((three) => three.scene);
+  const invalidate = useThree((three) => three.invalidate);
+  useLayoutEffect(() => {
+    if (scene.background instanceof Color) scene.background.set(colour);
+    scene.fog?.color.set(colour);
+    invalidate();
+  }, [scene, colour, invalidate]);
+  return null;
 }

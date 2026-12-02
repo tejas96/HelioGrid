@@ -24,7 +24,7 @@ import { StudioScaleTween } from './StudioScaleTween';
 import { StudioGround } from './StudioSceneGround';
 import { StudioSunLight, useShadowBox } from './StudioSceneLight';
 import { SceneSun } from './StudioSceneSun';
-import { StudioSceneSky, stageColourOf } from './StudioSkyDome';
+import { StageColour, StudioSceneSky, stageColourOf } from './StudioSkyDome';
 import { useSunPath } from './StudioSunSky';
 import { SceneCannotStart } from './scene-cannot-start';
 import { ContextKept } from './scene-context-kept';
@@ -197,11 +197,13 @@ export function StudioScene({
   const waiting = pictureComing(picture.kind, sharp, ownTop) || picture.kind === 'waiting';
   const skyShown = view !== 'top' && !lidar.on;
   // The sky by the hour while the sun shows (R17); the calm sky every other 3D view shares.
-  const daySky = sunSky?.sky ?? null;
+  const daySky = sunSky?.now.sky ?? null;
   const stage = useMemo(
     () => stageColourOf(palette, lidar.on || waiting, view === 'top', daySky),
     [palette, lidar.on, waiting, view, daySky],
   );
+  // The colour the stage is made with; from then on it is set in place.
+  const [stageStart] = useState(stage);
   const sunPath = useSunPath(fit, sunSky);
   // The same room while the picture, its stretch and the scan's ground stay.
   const scanGround = lidar.ground;
@@ -231,9 +233,11 @@ export function StudioScene({
       >
         <ContextKept />
         <FrameClock onFrame={detail.frameDrawn} />
-        <color attach="background" args={[stage]} />
+        {/* The stage's colour is set in place on these two (`StageColour`), never by a new one. */}
+        <color attach="background" args={[stageStart]} />
         {/* The far ground fades into the page; the camera rig sets how far, from its own distance. */}
-        <fog attach="fog" args={[stage, CAMERA_START.far, CAMERA_START.far]} />
+        <fog attach="fog" args={[stageStart, CAMERA_START.far, CAMERA_START.far]} />
+        <StageColour colour={stage} />
         <StudioSunLight
           key={look.shadowMapPx}
           light={light}

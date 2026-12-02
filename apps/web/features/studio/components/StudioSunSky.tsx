@@ -2,9 +2,16 @@
 import type { TowardSun } from '@heliogrid/data/react';
 import type { ThemePalette } from '@heliogrid/theme';
 import { Html, Line } from '@react-three/drei';
-import { type ThreeEvent, useFrame, useThree } from '@react-three/fiber';
-import { memo, useEffect, useMemo, useRef } from 'react';
-import { type Mesh, type Object3D, Raycaster } from 'three';
+import { type ThreeEvent, useThree } from '@react-three/fiber';
+import { memo, useEffect, useMemo } from 'react';
+import {
+  BufferGeometry,
+  Color,
+  Float32BufferAttribute,
+  type Mesh,
+  type Object3D,
+  Raycaster,
+} from 'three';
 import type { SunSkyShown } from '../hooks/use-sun-sky';
 import type { ClearGround } from './camera-limits';
 import { fitMiddle, fitSpread, type SceneFit, type SunFrame, sunViewOf } from './camera-poses';
@@ -16,8 +23,8 @@ const GHOST_PX = 2;
 const GHOST_SEEN = 0.42;
 /** A finger's reach along a ghost path, in CSS pixels: a tap on it picks its day (rule S1). */
 const GHOST_TOUCH_PX = 44;
-/** The hours sit in the scene's layer, under the bars and sheets; drei's own reaches over them. */
-const HOUR_LAYER: [number, number] = [1, 0];
+/** The sun's time sits in the scene's layer, under the strip and sheets; drei's own reaches over them. */
+const TIME_LAYER: [number, number] = [1, 0];
 
 /**
  * The sun's path arcs round the roofs as wide as they are across, so its ends come down beside
@@ -40,8 +47,8 @@ export function pathRoom(fit: SceneFit | null) {
  * The day's path round the roofs and the sun's view's frame of it, where its noon sun stands;
  * `null` while the sun's bar is closed.
  */
-export function useSunPath(fit: SceneFit | null, sky: Pick<SunSkyShown, 'noon'> | null) {
-  const noon = sky?.noon ?? null;
+export function useSunPath(fit: SceneFit | null, sky: Pick<SunSkyShown, 'day'> | null) {
+  const noon = sky?.day.noon ?? null;
   return useMemo(() => {
     const room = pathRoom(fit);
     const frame: SunFrame | null =
@@ -57,42 +64,6 @@ export function useSunPath(fit: SceneFit | null, sky: Pick<SunSkyShown, 'noon'> 
           };
     return { room, frame };
   }, [fit, noon]);
-}
-
-/**
- * Each frame, an hour mark that covers a roof's label on the screen gives way (rule S2): the page
- * measures the marks and the labels, the data's rule decides.
- */
-function HoursGiveWay({ shown }: { shown: SunSkyShown['hoursShown'] }) {
-  const canvas = useThree((three) => three.gl.domElement);
-  const asked = useRef(false);
-  // Measured once a frame is on the screen: drei moves each hour mark in its own frame step, so a
-  // read in the same step could see last frame's places, and with frames drawn on demand none would
-  // come after to put it right.
-  const measure = () => {
-    asked.current = false;
-    const root = canvas.closest('.hg-studio');
-    if (root === null) return;
-    const hours = Array.from(root.querySelectorAll<HTMLElement>('.hg-sun-hour'));
-    const labelNodes = root.querySelectorAll('.hg-roof-marks .hg-roof-at > *');
-    // No roof's label on the screen: every mark shows, with no layout read.
-    if (labelNodes.length === 0) {
-      for (const hour of hours) if (hour.dataset.gone === 'true') hour.dataset.gone = 'false';
-      return;
-    }
-    const boxOf = (node: Element) => node.getBoundingClientRect();
-    const keep = shown(hours.map(boxOf), Array.from(labelNodes, boxOf));
-    hours.forEach((hour, index) => {
-      const gone = String(keep[index] === false);
-      if (hour.dataset.gone !== gone) hour.dataset.gone = gone;
-    });
-  };
-  useFrame(() => {
-    if (asked.current) return;
-    asked.current = true;
-    requestAnimationFrame(measure);
-  });
-  return null;
 }
 
 /**
@@ -163,51 +134,115 @@ function GhostPath({
   );
 }
 
+/** An hour's dot on the path, in CSS pixels: a white bead with a gold ring (B5). */
+const DOT_PX = 9;
+/** A place in the scene is three numbers: east, up, south. */
+const XYZ = 3;
+const DOT_VERTEX = `
+uniform float uSize;
+void main() {
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  gl_PointSize = uSize;
+}`;
+const DOT_FRAGMENT = `
+uniform vec3 uCore;
+uniform vec3 uRing;
+void main() {
+  float out_ = length(gl_PointCoord * 2.0 - 1.0);
+  float ring = smoothstep(0.42, 0.56, out_);
+  float seen = 1.0 - smoothstep(0.86, 1.0, out_);
+  if (seen <= 0.0) discard;
+  gl_FragColor = vec4(mix(uCore, uRing, ring), seen);
+  #include <colorspace_fragment>
+}`;
+
 /**
- * The sun's scene (`T-M05-002`, S2.2, board frames 1–9): the day picked as one solid path with its
- * hours and the sun's disc on it, the other days as faint ghosts a tap makes the day, under the
- * calm sky every 3D view shares (`StudioCalmSky`).
+ * The whole hours on the day's path: one small dot each, all drawn in one call and built once for
+ * the day. No hour's words stand in the scene: the time rides on the sun, so nothing covers it.
  */
-export const StudioSunSky = memo(function StudioSunSky({
-  sun,
-  path,
-  ghosts,
-  hours,
-  hoursShown,
-  pickDay,
-  centre,
-  radiusM: roomM,
-  frame,
-  free,
-  clear,
+function HourDots({
+  points,
   palette,
-}: Omit<SunSkyShown, 'shade' | 'noon'> & {
-  centre: { readonly east: number; readonly north: number };
-  radiusM: number;
-  /** The sun's view's frame (`StudioCameraRig`): the path is drawn as wide as that view holds. */
-  frame: SunFrame | null;
-  free: { readonly top: number; readonly bottom: number };
-  clear: ClearGround | null;
+}: {
+  points: readonly [number, number, number][];
   palette: ThemePalette;
 }) {
+  const dpr = useThree((three) => three.viewport.dpr);
+  const geometry = useMemo(() => {
+    const dots = new BufferGeometry();
+    dots.setAttribute('position', new Float32BufferAttribute(points.flat(), XYZ));
+    return dots;
+  }, [points]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  const uniforms = useMemo(
+    () => ({
+      uCore: { value: new Color(palette['scene-mark']) },
+      uRing: { value: new Color(palette['scene-sun-gold']) },
+      uSize: { value: DOT_PX * dpr },
+    }),
+    [palette, dpr],
+  );
+  return (
+    <points geometry={geometry} frustumCulled={false}>
+      <shaderMaterial
+        uniforms={uniforms}
+        vertexShader={DOT_VERTEX}
+        fragmentShader={DOT_FRAGMENT}
+        transparent
+        depthWrite={false}
+        toneMapped={false}
+        fog={false}
+      />
+    </points>
+  );
+}
+
+/** Where a step toward the sun stands in the scene: on the path's round, about the roofs. */
+type Place = (toward: TowardSun) => [number, number, number];
+
+/** The path's round as the sun's view holds it (`StudioCameraRig`), and each step's place on it. */
+export function useSunRound(
+  { room, frame }: ReturnType<typeof useSunPath>,
+  free: { readonly top: number; readonly bottom: number },
+  clear: ClearGround | null,
+): { readonly radiusM: number; readonly place: Place } {
   const size = useThree((three) => three.size);
-  const radiusM = frame === null ? roomM : sunViewOf(frame, size, free, clear).radiusM;
-  const at = (toward: TowardSun): [number, number, number] => [
-    centre.east + toward[0] * radiusM,
-    toward[1] * radiusM,
-    -centre.north + toward[2] * radiusM,
-  ];
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `at` reads only the centre and radius named here
-  const points = useMemo(() => path.map(at), [path, centre.east, centre.north, radiusM]);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `at` reads only the centre and radius named here
-  const ghostPoints = useMemo(
-    () => ghosts.map((ghost) => ({ day: ghost.day, points: ghost.path.map(at) })),
-    [ghosts, centre.east, centre.north, radiusM],
+  const radiusM = frame === null ? room.radiusM : sunViewOf(frame, size, free, clear).radiusM;
+  const { east, north } = room.centre;
+  return useMemo(
+    () => ({
+      radiusM,
+      place: (toward) => [
+        east + toward[0] * radiusM,
+        toward[1] * radiusM,
+        -north + toward[2] * radiusM,
+      ],
+    }),
+    [east, north, radiusM],
+  );
+}
+
+/**
+ * The day's part of the sun's scene (`T-M05-002`, S2.2, board frame 2): the day picked as one solid
+ * path with a dot at its hours, the other days as faint ghosts a tap makes the day. It is drawn
+ * once for the day: a slide and a play leave it as it is (B2).
+ */
+export const StudioSunDay = memo(function StudioSunDay({
+  day,
+  pickDay,
+  place,
+  palette,
+}: Pick<SunSkyShown, 'day' | 'pickDay'> & { place: Place; palette: ThemePalette }) {
+  const points = useMemo(() => day.path.map(place), [day.path, place]);
+  const dots = useMemo(() => day.dots.map(place), [day.dots, place]);
+  const ghosts = useMemo(
+    () => day.ghosts.map((ghost) => ({ day: ghost.day, points: ghost.path.map(place) })),
+    [day.ghosts, place],
   );
   const colour = palette['scene-sun-noon'];
   return (
     <>
-      {ghostPoints.map((ghost) =>
+      {ghosts.map((ghost) =>
         ghost.points.length < 2 ? null : (
           <GhostPath
             key={ghost.day}
@@ -221,21 +256,37 @@ export const StudioSunSky = memo(function StudioSunSky({
         // Far out in the sky, the path is never taken by the ground's haze.
         <Line points={points} color={colour} lineWidth={PATH_PX} toneMapped={false} fog={false} />
       )}
-      {sun === null ? null : (
-        <SunDisc at={at(sun.toward)} radiusM={radiusM} warmth={sun.warmth} palette={palette} />
-      )}
-      {hours.map((hour) => (
-        <Html
-          key={hour.label}
-          position={at(hour.toward)}
-          center
-          className="hg-sun-hour-at"
-          zIndexRange={HOUR_LAYER}
-        >
-          <span className="hg-sun-hour">{hour.label}</span>
-        </Html>
-      ))}
-      <HoursGiveWay shown={hoursShown} />
+      {dots.length === 0 ? null : <HourDots points={dots} palette={palette} />}
     </>
   );
 });
+
+/**
+ * The moment's part: the sun's disc on the path and the time that rides on it (board frame 2). It
+ * alone moves with a slide and a play.
+ */
+export function StudioSunNow({
+  sun,
+  time,
+  place,
+  radiusM,
+  palette,
+}: {
+  sun: NonNullable<SunSkyShown['now']['sun']>;
+  time: string | null;
+  place: Place;
+  radiusM: number;
+  palette: ThemePalette;
+}) {
+  const at = place(sun.toward);
+  return (
+    <>
+      <SunDisc at={at} radiusM={radiusM} warmth={sun.warmth} palette={palette} />
+      {time === null ? null : (
+        <Html position={at} center className="hg-sun-time-at" zIndexRange={TIME_LAYER}>
+          <span className="hg-sun-time">{time}</span>
+        </Html>
+      )}
+    </>
+  );
+}

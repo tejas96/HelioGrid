@@ -24,6 +24,19 @@ describe('the sky by the sun’s height', () => {
   });
 });
 
+describe('a sky that stays is the same sky (B2)', () => {
+  it.each([
+    ['the full day’s sky', 40, 60],
+    ['deep night', -20, -40],
+  ])('%s: one object, so a play has nothing to draw again', (_, one, other) => {
+    expect(sceneSkyOf(one)).toBe(sceneSkyOf(other));
+  });
+
+  it('a sky on its way from dawn to day changes with the sun', () => {
+    expect(sceneSkyOf(5)).not.toEqual(sceneSkyOf(10));
+  });
+});
+
 describe('the light by the sun’s height', () => {
   it.each([
     ['high: full sun, no warmth, shadows', 60, { sun: 1, warmth: 0, shadows: true }],

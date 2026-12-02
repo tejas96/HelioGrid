@@ -40,9 +40,11 @@ export type { StudioSaveState } from './studio-save-queue';
 export type { StudioMoves, StudioScreen } from './studio-screen-view';
 export {
   type SceneLightView,
-  type SunSkyView,
+  type SunSkyDay,
+  type SunSkyNow,
   sceneLightViewOf,
-  sunSkyOf,
+  sunSkyDayOf,
+  sunSkyNowOf,
   type TowardSun,
 } from './sun-sky-view';
 export type { DesignRead, DesignScreen } from './use-design-screen';

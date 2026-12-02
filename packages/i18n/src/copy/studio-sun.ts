@@ -29,7 +29,9 @@ const SUN = {
   down: /*i18n*/ { id: 'The sun stays down that day.' },
   sunrise: /*i18n*/ { id: 'Sunrise {time}' },
   sunset: /*i18n*/ { id: 'Sunset {time}' },
-  bearing: /*i18n*/ { id: '{degrees}° {point} · {up}° up' },
+  // Where the sun stands, as two short lines under the compass: its direction, then its height.
+  standsAt: /*i18n*/ { id: '{degrees}° {point}' },
+  standsUp: /*i18n*/ { id: '{up}° up' },
   below: /*i18n*/ { id: 'Below the horizon' },
   n: /*i18n*/ { id: 'N' },
   ne: /*i18n*/ { id: 'NE' },
@@ -93,9 +95,10 @@ export function studioSunWords(t: T) {
     sunDate: (day: number, month: string): TranslatedText => t(SUN.date, { day, month }),
     sunrise: (time: string): TranslatedText => t(SUN.sunrise, { time }),
     sunset: (time: string): TranslatedText => t(SUN.sunset, { time }),
-    /** `127° SE · 25° up`. */
-    sunBearing: (degrees: number, point: CompassPoint, up: number): TranslatedText =>
-      t(SUN.bearing, { degrees, point: t(POINT[point]), up }),
+    /** The sun's direction, `127° SE`, and under it its height, `25° up`. */
+    sunStandsAt: (degrees: number, point: CompassPoint): TranslatedText =>
+      t(SUN.standsAt, { degrees, point: t(POINT[point]) }),
+    sunStandsUp: (up: number): TranslatedText => t(SUN.standsUp, { up }),
     sunPoint: (point: CompassPoint): TranslatedText => t(POINT[point]),
     sunChartTitle: t(SUN.chartTitle),
     sunChartFrom: (roof: string): TranslatedText => t(SUN.chartFrom, { roof }),

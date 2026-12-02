@@ -1,47 +1,54 @@
-/* The sun in the scene and at the head (`T-M05-002`, part g): where it stands, and its hours. The
+/* The sun in the scene and at the head (`T-M05-002`, part g): where it stands, and its time. The
    time strip's own rules are `studio-time-strip.css`. */
-/* Where the sun stands, under the compass at the head's end. */
-.hg-sun-bearing {
+
+/* Where the sun stands, under the compass at the head's end (board frame 2): two short lines, one
+   centred under the other. No fill behind them (the owner, on the board): the letters stand bare
+   on the scene in the mark's white, with a close dark edge and a soft shade from the scene's own
+   shade colour, so they read on the brightest sky and on the dark scan. */
+.hg-sun-stands {
+  display: grid;
+  justify-items: center;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
+  color: var(--scene-mark);
+  text-shadow:
+    0 0 var(--hg-studio-line) var(--scene-shade),
+    0 0 var(--sp-0-5) var(--scene-shade),
+    0 var(--hg-studio-line) var(--sp-1) color-mix(in srgb, var(--scene-shade) 85%, transparent),
+    0 0 var(--sp-2) color-mix(in srgb, var(--scene-shade) 60%, transparent);
+  pointer-events: none;
+}
+
+.hg-sun-stands-at {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-1);
-  padding: var(--sp-1) var(--sp-3);
-  border-radius: var(--r-pill);
-  font-size: var(--fs-caption);
-  font-variant-numeric: tabular-nums;
-  color: var(--scene-mark);
-  background: color-mix(in srgb, var(--scene-sun-glass) 64%, transparent);
-  pointer-events: none;
+  font-weight: var(--fw-semibold);
 }
 
-.hg-sun-bearing > svg {
+.hg-sun-stands-at > svg {
   color: var(--scene-sun-gold);
+  filter: drop-shadow(0 0 var(--hg-studio-line) var(--scene-shade))
+    drop-shadow(0 0 var(--sp-0-5) color-mix(in srgb, var(--scene-shade) 80%, transparent));
 }
 
-/* An hour on the sun's path in the scene. */
-.hg-sun-hour-at {
+/* The time rides on the sun (board frame 2): a small pill just over the disc. */
+.hg-sun-time-at {
   pointer-events: none;
 }
 
-.hg-sun-hour {
+.hg-sun-time {
   display: inline-block;
-  transform: translateY(-120%);
+  transform: translateY(calc(-100% - var(--sp-3)));
   padding: 0 var(--sp-2);
   border-radius: var(--r-pill);
   font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   color: var(--scene-sun-ink);
-  background: color-mix(in srgb, var(--scene-sun-noon) 85%, transparent);
-}
-
-/* An hour mark that would cover a roof's label gives way (rule S2): the label always shows. */
-.hg-sun-hour[data-gone="true"] {
-  opacity: 0;
-}
-
-.hg-sun-hour {
-  transition: opacity var(--dur-fast) var(--ease-standard);
+  background: color-mix(in srgb, var(--scene-sun-noon) 90%, transparent);
 }
 
 /* A finger over a ghost day's path: it can be picked (rule S1). */

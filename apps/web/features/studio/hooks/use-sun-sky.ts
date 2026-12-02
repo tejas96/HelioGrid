@@ -1,24 +1,37 @@
-import { type StudioScreen, type SunSkyView, sunSkyOf } from '@heliogrid/data/react';
+import {
+  type StudioScreen,
+  type SunSkyDay,
+  type SunSkyNow,
+  sunSkyDayOf,
+  sunSkyNowOf,
+} from '@heliogrid/data/react';
 import { useFormat } from '@heliogrid/ui';
 import { useMemo } from 'react';
 import type { StudioSiteShade } from '../components/StudioSiteShade';
 
-/** The sun's scene with the page's words: each hour formatted for the market (the scene draws none). */
-export type SunSkyShown = Omit<SunSkyView, 'hours'> & {
-  readonly hours: readonly (SunSkyView['hours'][number] & { readonly label: string })[];
+/**
+ * The sun's scene with the page's words, in the two parts the data makes of it: the day's — the
+ * same object through a slide and a play, so its paths and dots are drawn once — and the moment's.
+ */
+export interface SunSkyShown {
+  readonly day: SunSkyDay;
+  readonly now: SunSkyNow;
+  /** The time that rides on the sun, formatted for the market; `null` with no sun drawn. */
+  readonly time: string | null;
   /** A tap on a ghost path: that day becomes the day picked, as its chip does (rule S1). */
   readonly pickDay: StudioScreen['moves']['pickSunDay'];
   /** The shade's casters; how deep the shade is comes with the light. */
   readonly shade: Omit<Parameters<typeof StudioSiteShade>[0], 'shade'>;
-};
+}
 
-/** The path marks every second hour, every third on a phone, as the day line does. */
+/** The path marks every second hour, every third on a phone, where room is short. */
 const HOURS_WIDE = 2;
 const HOURS_PHONE = 3;
 
 /**
- * The web's half of the sun's scene: the data's sky (`sunSkyOf`) with its hours formatted for the
- * market, the day a ghost's tap picks, and the shade's casters; `null` while the bar is closed.
+ * The web's half of the sun's scene: the data's two parts (`sunSkyDayOf`, `sunSkyNowOf`), the sun's
+ * time in the market's format, the day a ghost's tap picks, and the shade's casters; `null` while
+ * the strip is closed.
  */
 export function useSunSky(studio: StudioScreen, phone: boolean): SunSkyShown | null {
   const format = useFormat();
@@ -34,21 +47,23 @@ export function useSunSky(studio: StudioScreen, phone: boolean): SunSkyShown | n
   );
   const dark = studio.lidar.view.on;
   const every = phone ? HOURS_PHONE : HOURS_WIDE;
-  const sky = useMemo(
-    () => (view === null ? null : sunSkyOf(view, dark, every)),
-    [view, dark, every],
-  );
-  const { pickSunDay } = studio.moves;
-  return useMemo(
+  // The day's own facts are the same objects at every moment of the day (`sunBarAt`).
+  const path = view?.path;
+  const hours = view?.hours;
+  const ghosts = view?.ghosts;
+  const day = useMemo(
     () =>
-      sky === null
+      path === undefined || hours === undefined || ghosts === undefined
         ? null
-        : {
-            ...sky,
-            hours: sky.hours.map((hour) => ({ ...hour, label: format.time(hour.at.hhmm) })),
-            pickDay: pickSunDay,
-            shade: { grids, drawn, lineUp },
-          },
-    [sky, format, pickSunDay, grids, drawn, lineUp],
+        : sunSkyDayOf({ path, hours, ghosts }, dark, every),
+    [path, hours, ghosts, dark, every],
   );
+  const now = useMemo(() => (view === null ? null : sunSkyNowOf(view, dark)), [view, dark]);
+  const { pickSunDay } = studio.moves;
+  const shade = useMemo(() => ({ grids, drawn, lineUp }), [grids, drawn, lineUp]);
+  return useMemo(() => {
+    if (day === null || now === null) return null;
+    const time = now.sun === null ? null : format.time(now.sun.at.hhmm);
+    return { day, now, time, pickDay: pickSunDay, shade };
+  }, [day, now, format, pickSunDay, shade]);
 }

@@ -1,8 +1,9 @@
 'use client';
 import type { ThemePalette } from '@heliogrid/theme';
 import { Billboard } from '@react-three/drei';
-import { useMemo } from 'react';
-import { AdditiveBlending, Color } from 'three';
+import { useThree } from '@react-three/fiber';
+import { useLayoutEffect, useMemo, useRef } from 'react';
+import { AdditiveBlending, Color, type MeshBasicMaterial } from 'three';
 
 /** The sun's disc, and its glow round it, as shares of the path's radius. */
 const DISC = 0.035;
@@ -41,21 +42,17 @@ export function SunDisc({
   warmth: number;
   palette: ThemePalette;
 }) {
-  const colour = useMemo(
-    () => new Color(palette['scene-sun-disc']).lerp(new Color(palette['scene-sun-dawn']), warmth),
-    [palette, warmth],
-  );
-  const uniforms = useMemo(
-    () => ({
-      uColour: {
-        value: new Color(palette['scene-sun-noon']).lerp(
-          new Color(palette['scene-sun-dawn']),
-          warmth,
-        ),
-      },
-    }),
-    [palette, warmth],
-  );
+  // The disc's and the glow's colours are set in place as the sun warms toward the horizon: a play
+  // makes no new material for them (B2).
+  const invalidate = useThree((three) => three.invalidate);
+  const disc = useRef<MeshBasicMaterial>(null);
+  const uniforms = useMemo(() => ({ uColour: { value: new Color() } }), []);
+  useLayoutEffect(() => {
+    const dawn = new Color(palette['scene-sun-dawn']);
+    disc.current?.color.set(palette['scene-sun-disc']).lerp(dawn, warmth);
+    uniforms.uColour.value.set(palette['scene-sun-noon']).lerp(dawn, warmth);
+    invalidate();
+  }, [uniforms, palette, warmth, invalidate]);
   const glow = radiusM * GLOW;
   return (
     <group position={at}>
@@ -76,7 +73,7 @@ export function SunDisc({
       </Billboard>
       <mesh>
         <sphereGeometry args={[radiusM * DISC, DISC_SEGMENTS, DISC_SEGMENTS]} />
-        <meshBasicMaterial color={colour} toneMapped={false} fog={false} />
+        <meshBasicMaterial ref={disc} toneMapped={false} fog={false} />
       </mesh>
     </group>
   );

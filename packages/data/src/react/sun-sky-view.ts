@@ -7,7 +7,6 @@ import {
   type SunPosition,
   sceneLightOf,
   sceneSkyOf,
-  sunHoursShownOf,
   towardSunOf,
 } from '@heliogrid/domain';
 
@@ -15,24 +14,34 @@ import {
 export type TowardSun = readonly [number, number, number];
 
 /**
- * The sun's scene as the 3D draws it (`T-M05-002`, S2.2): the day picked as one solid path with
- * its hours and its sun, the other days as faint ghosts a tap makes the day (R14, R15). Every
- * point is a step toward the sun, worked once here, so the disc, the paths and the light agree.
+ * The sun's scene as the 3D draws it (`T-M05-002`, S2.2), in two parts so a play draws each as
+ * often as it changes (B2). Every point is a step toward the sun, worked once here, so the disc,
+ * the paths and the light agree.
+ *
+ * The day's part: the day picked as one solid path with a dot at its hours (B5), the other days as
+ * faint ghosts a tap makes the day (R14, R15). It holds for every moment of the day.
  */
-export interface SunSkyView {
-  /** The sun's disc, warm when low (R13); `null` while it is under the horizon, and in LiDAR. */
-  readonly sun: {
-    readonly toward: TowardSun;
-    readonly elevationDegrees: number;
-    readonly warmth: number;
-  } | null;
+export interface SunSkyDay {
   readonly path: readonly TowardSun[];
   /** The path's highest sun: where the sun's view frames the path from; `null` with no path. */
   readonly noon: SunPosition | null;
   readonly ghosts: readonly { readonly day: SunDay; readonly path: readonly TowardSun[] }[];
-  readonly hours: readonly { readonly toward: TowardSun; readonly at: SunClock }[];
-  /** Which hour marks show beside the roofs' labels on the screen (rule S2). */
-  readonly hoursShown: typeof sunHoursShownOf;
+  /** The whole hours the path marks, each a small dot on it. */
+  readonly dots: readonly TowardSun[];
+}
+
+/** The moment's part: the sun with its time, and the sky. */
+export interface SunSkyNow {
+  /**
+   * The sun's disc, warm when low (R13), and the time that rides on it; `null` where the sun stays
+   * down, and in LiDAR.
+   */
+  readonly sun: {
+    readonly toward: TowardSun;
+    readonly elevationDegrees: number;
+    readonly warmth: number;
+    readonly at: SunClock;
+  } | null;
   /** The sky by the true sun's height (R17); `null` in LiDAR, which stays dark. */
   readonly sky: SceneSky | null;
 }
@@ -61,35 +70,48 @@ export function sceneLightViewOf(sun: SunPosition): SceneLightView {
 const drawnToward = (sun: SunPosition): TowardSun =>
   towardSunOf({ ...sun, elevationDegrees: Math.max(0, sun.elevationDegrees) });
 
-/** The sun's scene for the bar's view; LiDAR stays dark (R11): its light alone, nothing drawn. */
-export function sunSkyOf(view: SunBarView, dark: boolean, everyHours: number): SunSkyView {
-  if (dark) {
-    const hoursShown = sunHoursShownOf;
-    return { sun: null, path: [], noon: null, ghosts: [], hours: [], hoursShown, sky: null };
-  }
-  const noon = view.path.reduce<SunPosition | null>(
+const NO_DAY: SunSkyDay = { path: [], noon: null, ghosts: [], dots: [] };
+const NO_SUN: SunSkyNow = { sun: null, sky: null };
+
+/** The day's part for the strip's day; LiDAR stays dark (R11): its light alone, nothing drawn. */
+export function sunSkyDayOf(
+  day: Pick<SunBarView, 'path' | 'hours' | 'ghosts'>,
+  dark: boolean,
+  everyHours: number,
+): SunSkyDay {
+  if (dark) return NO_DAY;
+  const noon = day.path.reduce<SunPosition | null>(
     (high, at) => (high === null || at.elevationDegrees > high.elevationDegrees ? at : high),
     null,
   );
   return {
-    sun:
-      view.sun === null
-        ? null
-        : {
-            toward: drawnToward(view.sun),
-            elevationDegrees: view.sun.elevationDegrees,
-            warmth: sceneLightOf(view.sun.elevationDegrees).warmth,
-          },
-    path: view.path.map(drawnToward),
+    path: day.path.map(drawnToward),
     noon:
       noon === null
         ? null
         : { azimuthDegrees: noon.azimuthDegrees, elevationDegrees: noon.elevationDegrees },
-    ghosts: view.ghosts.map((ghost) => ({ day: ghost.day, path: ghost.path.map(drawnToward) })),
-    hours: view.hours
-      .filter((hour) => hour.at.hour % everyHours === 0)
-      .map((hour) => ({ toward: drawnToward(hour), at: hour.at })),
-    hoursShown: sunHoursShownOf,
+    ghosts: day.ghosts.map((ghost) => ({ day: ghost.day, path: ghost.path.map(drawnToward) })),
+    dots: day.hours.filter((hour) => hour.at.hour % everyHours === 0).map(drawnToward),
+  };
+}
+
+/** The moment's part for the strip's view; nothing of it in LiDAR. */
+export function sunSkyNowOf(
+  view: Pick<SunBarView, 'sun' | 'trueSun' | 'line'>,
+  dark: boolean,
+): SunSkyNow {
+  if (dark) return NO_SUN;
+  const { sun, line } = view;
+  return {
+    sun:
+      sun === null || line === null
+        ? null
+        : {
+            toward: drawnToward(sun),
+            elevationDegrees: sun.elevationDegrees,
+            warmth: sceneLightOf(sun.elevationDegrees).warmth,
+            at: line.at,
+          },
     sky: sceneSkyOf(view.trueSun.elevationDegrees),
   };
 }

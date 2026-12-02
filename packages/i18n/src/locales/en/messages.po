@@ -1265,9 +1265,9 @@ msgid "{days}-day trial · {range}"
 msgstr "{days}-day trial · {range}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:32
-msgid "{degrees}° {point} · {up}° up"
-msgstr "{degrees}° {point} · {up}° up"
+#: src/copy/studio-sun.ts:33
+msgid "{degrees}° {point}"
+msgstr "{degrees}° {point}"
 
 #. js-lingui-explicit-id
 #: src/copy/plan-selection.ts:66
@@ -1457,7 +1457,7 @@ msgstr "{first} {second}"
 #: src/copy/catalog-add-item.ts:59
 #: src/copy/list-join.ts:12
 #: src/copy/proposal-screens-words.ts:240
-#: src/copy/studio-sun.ts:46
+#: src/copy/studio-sun.ts:48
 msgid "{first} and {second}"
 msgstr "{first} and {second}"
 
@@ -3010,7 +3010,7 @@ msgid "{role} · {company}"
 msgstr "{role} · {company}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:49
+#: src/copy/studio-sun.ts:51
 msgid "{roof} · {shade}"
 msgstr "{roof} · {shade}"
 
@@ -3436,6 +3436,11 @@ msgstr "{tries} wrong tries use a code up"
 #: src/copy/notifications.ts:20
 msgid "{unread} unread · {total} in the last {days} days"
 msgstr "{unread} unread · {total} in the last {days} days"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-sun.ts:34
+msgid "{up}° up"
+msgstr "{up}° up"
 
 #. js-lingui-explicit-id
 #: src/copy/plan-selection.ts:107
@@ -5951,7 +5956,7 @@ msgid "Below the company’s cost"
 msgstr "Below the company’s cost"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:33
+#: src/copy/studio-sun.ts:35
 msgid "Below the horizon"
 msgstr "Below the horizon"
 
@@ -7201,7 +7206,7 @@ msgid "Close the sun"
 msgstr "Close the sun"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:50
+#: src/copy/studio-sun.ts:52
 msgid "Close the sun path"
 msgstr "Close the sun path"
 
@@ -9169,7 +9174,7 @@ msgid "DXF, SVG and PDF export"
 msgstr "DXF, SVG and PDF export"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:36
+#: src/copy/studio-sun.ts:38
 msgid "E"
 msgstr "E"
 
@@ -14514,7 +14519,7 @@ msgid "My Visits Today"
 msgstr "My Visits Today"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:34
+#: src/copy/studio-sun.ts:36
 msgid "N"
 msgstr "N"
 
@@ -14600,7 +14605,7 @@ msgid "Named in the report, never dropped quietly."
 msgstr "Named in the report, never dropped quietly."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:35
+#: src/copy/studio-sun.ts:37
 msgid "NE"
 msgstr "NE"
 
@@ -15749,7 +15754,7 @@ msgid "No sequence here"
 msgstr "No sequence here"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:47
+#: src/copy/studio-sun.ts:49
 msgid "No shade"
 msgstr "No shade"
 
@@ -16847,7 +16852,7 @@ msgid "Numbered list"
 msgstr "Numbered list"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:41
+#: src/copy/studio-sun.ts:43
 msgid "NW"
 msgstr "NW"
 
@@ -20747,7 +20752,7 @@ msgid "Runs until"
 msgstr "Runs until"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:38
+#: src/copy/studio-sun.ts:40
 msgid "S"
 msgstr "S"
 
@@ -21169,7 +21174,7 @@ msgid "Scheduled"
 msgstr "Scheduled"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:37
+#: src/copy/studio-sun.ts:39
 msgid "SE"
 msgstr "SE"
 
@@ -21387,7 +21392,7 @@ msgid "See-through"
 msgstr "See-through"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:43
+#: src/copy/studio-sun.ts:45
 msgid "Seen from the middle of {roof}"
 msgstr "Seen from the middle of {roof}"
 
@@ -21701,7 +21706,7 @@ msgid "Several products we carry matched this row. Nothing was created."
 msgstr "Several products we carry matched this row. Nothing was created."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:45
+#: src/copy/studio-sun.ts:47
 msgid "Shade {times}"
 msgstr "Shade {times}"
 
@@ -22955,7 +22960,7 @@ msgid "Sun on this roof, before system losses"
 msgstr "Sun on this roof, before system losses"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:42
+#: src/copy/studio-sun.ts:44
 msgid "Sun path"
 msgstr "Sun path"
 
@@ -23057,7 +23062,7 @@ msgid "Suryodaya Solar Solutions"
 msgstr "Suryodaya Solar Solutions"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:39
+#: src/copy/studio-sun.ts:41
 msgid "SW"
 msgstr "SW"
 
@@ -24860,7 +24865,7 @@ msgid "The sun stays down that day."
 msgstr "The sun stays down that day."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:44
+#: src/copy/studio-sun.ts:46
 msgid "The sun’s paths over the skyline this roof sees"
 msgstr "The sun’s paths over the skyline this roof sees"
 
@@ -27027,7 +27032,7 @@ msgid "Voltage temperature coefficient (%/°C)"
 msgstr "Voltage temperature coefficient (%/°C)"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:40
+#: src/copy/studio-sun.ts:42
 msgid "W"
 msgstr "W"
 

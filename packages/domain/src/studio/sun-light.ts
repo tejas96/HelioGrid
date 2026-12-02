@@ -24,11 +24,20 @@ const DAY_FROM_DEG = 22;
 const NIGHT_FROM_DEG = 12;
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
+/**
+ * The two skies that stay: the full day's and deep night's. Each is one object, so through the
+ * middle of a day, where the sky does not change, a play has nothing to draw again.
+ */
+const DAY_SKY: SceneSky = { from: 'dawn', to: 'day', share: 1 };
+const NIGHT_SKY: SceneSky = { from: 'dusk', to: 'night', share: 1 };
+
 export function sceneSkyOf(elevationDegrees: number): SceneSky {
   if (sunIsUp(elevationDegrees)) {
-    return { from: 'dawn', to: 'day', share: clamp(elevationDegrees / DAY_FROM_DEG) };
+    const share = clamp(elevationDegrees / DAY_FROM_DEG);
+    return share === 1 ? DAY_SKY : { from: 'dawn', to: 'day', share };
   }
-  return { from: 'dusk', to: 'night', share: clamp(-elevationDegrees / NIGHT_FROM_DEG) };
+  const share = clamp(-elevationDegrees / NIGHT_FROM_DEG);
+  return share === 1 ? NIGHT_SKY : { from: 'dusk', to: 'night', share };
 }
 
 /** The light: the sun's and the sky's, as shares of their full strength. */
