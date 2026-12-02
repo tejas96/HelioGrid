@@ -13,6 +13,7 @@ import {
   type Texture,
   TextureLoader,
 } from 'three';
+import { PictureShadeMaterial } from './PictureShadeMaterial';
 import { photoReaderOf, type RoofTopPicture } from './photo-reader';
 import {
   disposeRoofGeometries,
@@ -215,6 +216,18 @@ export function StudioRoofLooks({
           />
         )}
       </mesh>
+      {/* The photo takes no light, so no shadow either: the shade that falls on a top wearing it is
+          drawn over it, as dark as on the site's picture, so a roof in shade looks in shade. */}
+      {photo === null ? null : (
+        <mesh geometry={model.photo} receiveShadow customDepthMaterial={RECEIVE_ONLY_DEPTH}>
+          <PictureShadeMaterial
+            side={FrontSide}
+            polygonOffset
+            polygonOffsetFactor={-1}
+            polygonOffsetUnits={-1}
+          />
+        </mesh>
+      )}
       {model.looks.map((look) => (
         <LookMesh
           key={`${look.family}:${look.swatch}`}

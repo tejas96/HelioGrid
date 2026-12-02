@@ -86,6 +86,19 @@ export function seenPerMetre(
 }
 
 /**
+ * How far round the point it looks at a view shows ground, per metre the camera stands off it,
+ * `tilt` radians from straight down: the frame's farthest corner on the ground, cut where the haze
+ * takes it. The sun's shadow map is fitted to it (C7).
+ */
+export function groundShownPerMetre(
+  size: { readonly width: number; readonly height: number },
+  tilt: number,
+): number {
+  return groundReachPerMetre(tilt, seenPerMetre(size, NO_BARS), CLEAR_DEPTH);
+}
+const NO_BARS = { top: 0, bottom: 0 };
+
+/**
  * How far round the point looked at the view shows ground, per metre the camera stands off: the
  * map's own frame each way straight down; tilted, the farthest corner on the ground, whichever way
  * the view turns.

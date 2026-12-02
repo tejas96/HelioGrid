@@ -23,6 +23,8 @@ const LIDAR = {
   cardOpen: /*i18n*/ { id: 'Sunlight, See-through and Scan height' },
   cardFold: /*i18n*/ { id: 'Fold the LiDAR card' },
   scanHeight: /*i18n*/ { id: 'Scan height' },
+  /** Under the Scan height slider (D5): moving the scan moves every shade result worked on it. */
+  scanHeightNote: /*i18n*/ { id: 'Shade times and Sunlight change with it.' },
   look: /*i18n*/ { id: 'Look' },
   heights: /*i18n*/ { id: 'Heights' },
   photo: /*i18n*/ { id: 'Photo' },
@@ -70,7 +72,11 @@ const LIDAR = {
   footRoofsOnly: /*i18n*/ { id: 'This device shows Sunlight on your roofs only' },
   /** A roof's sun a year, before system losses: kWh/kWp is never translated. */
   sunKwh: /*i18n*/ { id: '{kwh} kWh/kWp' },
-  sunBeforeLosses: /*i18n*/ { id: 'Sun on this roof, before system losses' },
+  /**
+   * What the yearly figure is (D2): the place's yield at the best tilt, less this roof's shade,
+   * before system losses — never the yield of a panel laid on the roof's own plane.
+   */
+  sunBeforeLosses: /*i18n*/ { id: 'Sun on this roof at the best tilt, before system losses' },
   sunKwhShare: /*i18n*/ { id: '{kwh} kWh/kWp · {share}' },
 } as const;
 
@@ -98,6 +104,7 @@ export function studioLidarWords(t: T) {
     lidarCardOpen: t(LIDAR.cardOpen),
     lidarCardFold: t(LIDAR.cardFold),
     lidarScanHeight: t(LIDAR.scanHeight),
+    lidarScanHeightNote: t(LIDAR.scanHeightNote),
     lidarLook: t(LIDAR.look),
     lidarHeights: t(LIDAR.heights),
     lidarPhoto: t(LIDAR.photo),

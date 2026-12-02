@@ -89,3 +89,20 @@
   color: color-mix(in srgb, var(--scene-mark) 78%, transparent);
   cursor: default;
 }
+
+/* The height map far above or below the roof (D3): the warning mark, the words, the way to take
+   the map's height — the mark and the act keep their size, the words wrap. */
+.hg-map-far {
+  align-items: flex-start;
+  color: var(--warning-text);
+}
+
+.hg-map-far > svg,
+.hg-map-far > button {
+  flex: none;
+}
+
+.hg-map-far-words {
+  flex: 1;
+  min-inline-size: 0;
+}

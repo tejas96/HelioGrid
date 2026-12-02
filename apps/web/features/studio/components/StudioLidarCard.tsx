@@ -56,8 +56,9 @@ export function LidarCardButton({
 
 /**
  * Scan height (`T-M05-002`, R6): the whole scan up or down while the slider moves, 10 cm steps, up
- * to 3 m each way, the card's full width; "Back to automatic" under it only once it is changed. Its
- * sideways line-up lives in the top view alone (R5).
+ * to 3 m each way, the card's full width; under it, that the shade times and Sunlight change with it
+ * (D5), and "Back to automatic" only once it is changed. Its sideways line-up lives in the top view
+ * alone (R5).
  */
 function ScanHeight({ studio, words }: CardFacts) {
   const t = useTranslate();
@@ -79,6 +80,7 @@ function ScanHeight({ studio, words }: CardFacts) {
         onInput={(metres) => lidar.moves.liftMap(metres, false)}
         onCommit={(metres) => lidar.moves.liftMap(metres, true)}
       />
+      <p className="hg-lidar-scan-note">{words.lidarScanHeightNote}</p>
       {changed ? (
         <Button variant="ghost" size="sm" onClick={() => lidar.moves.liftMap(own, true)}>
           {words.siteMapBack}

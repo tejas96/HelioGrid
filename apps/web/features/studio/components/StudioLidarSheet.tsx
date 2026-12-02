@@ -2,9 +2,10 @@
 import type { LidarSheet, SteadyStudio, StudioScreen } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, type FocusAfter, landFocusOn, ShellGlyph, useFormat } from '@heliogrid/ui';
-import { type Ref, useId, useMemo } from 'react';
+import { type Ref, useId, useMemo, useRef } from 'react';
 import { NudgeCross } from './NudgeCross';
 import { LidarFootMessage } from './StudioLidarFootMessage';
+import { StudioMapHeightFar } from './StudioMapHeightFar';
 import { StudioPanelHead } from './StudioPanelHead';
 import { HeightRow } from './StudioSheetHeight';
 
@@ -145,10 +146,13 @@ export function StudioLidarSheet({
   turnOf: () => number;
 }) {
   const title = useId();
+  const head = useRef<HTMLDivElement>(null);
   const { lidar } = steady;
   const shown = lidar.sheet;
   if (shown === null) return null;
   const row = { lidar, shown, words, units: studio.units };
+  // The height map far from this roof as it stands (D3) is said first, with the way to take it.
+  const far = studio.sunShadeFar?.roof === shown.index ? studio.sunShadeFar : null;
   const close = () => {
     studio.moves.closeRoof();
     landFocusOn(map);
@@ -160,7 +164,7 @@ export function StudioLidarSheet({
         className="hg-studio-glass hg-studio-view-panel hg-lidar-move"
         aria-labelledby={title}
       >
-        <div className="hg-lidar-move-head">
+        <div ref={head} className="hg-lidar-move-head hg-focus-target" tabIndex={-1}>
           <StudioPanelHead
             id={title}
             title={words.lidarRoofName(shown.name)}
@@ -169,9 +173,19 @@ export function StudioLidarSheet({
           />
         </div>
         <div className="hg-lidar-move-body hg-lidar-part">
-          <StatusLine shown={shown} words={words} units={studio.units} />
+          {far === null ? (
+            <StatusLine shown={shown} words={words} units={studio.units} />
+          ) : (
+            <StudioMapHeightFar studio={studio} far={far} words={words} after={head} />
+          )}
           {lidar.canEdit ? (
             <>
+              {/* With Sunlight on the roof's sun is what was asked: first, never under the fold (D2). */}
+              {lidar.view.sunlight && shown.share !== null ? (
+                <dl className="hg-lidar-facts">
+                  <SunFact lidar={lidar} shown={shown} words={words} />
+                </dl>
+              ) : null}
               <HeightPart {...row} studio={studio} steady={steady} />
               <NudgeCross
                 name={words.lidarMoveName(shown.moves)}
@@ -179,11 +193,6 @@ export function StudioLidarSheet({
                 turnOf={turnOf}
                 onNudge={lidar.moves.arrow}
               />
-              {lidar.view.sunlight && shown.share !== null ? (
-                <dl className="hg-lidar-facts">
-                  <SunFact lidar={lidar} shown={shown} words={words} />
-                </dl>
-              ) : null}
             </>
           ) : (
             <ReaderFacts {...row} />

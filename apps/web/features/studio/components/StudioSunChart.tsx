@@ -3,9 +3,10 @@ import { type StudioScreen, sunChartAxisOf } from '@heliogrid/data/react';
 import type { SkylineAngles, SunChart, SunChartDay } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
-import type { Ref } from 'react';
+import { type Ref, useRef } from 'react';
 import { useFocusBack } from '../hooks/use-focus-back';
 import { usePauseWhenHidden } from '../hooks/use-pause-hidden';
+import { StudioMapHeightFar } from './StudioMapHeightFar';
 import { StudioTimeStrip } from './StudioTimeStrip';
 
 /** The chart's frame, in its own units: the width and height, and the room for the axes. */
@@ -92,6 +93,7 @@ export function StudioSunChart({
 }) {
   const format = useFormat();
   const months = format.monthNames('short');
+  const heading = useRef<HTMLSpanElement>(null);
   const roof = studio.sunChartRoof;
   const chart = studio.site.sunChartOf(roof);
   const name = studio.topMarks[roof]?.name;
@@ -109,7 +111,9 @@ export function StudioSunChart({
     >
       <div className="hg-roof-sheet-head">
         <span className="hg-roof-sheet-names">
-          <span className="hg-roof-sheet-title">{words.sunChartTitle}</span>
+          <span ref={heading} className="hg-roof-sheet-title hg-focus-target" tabIndex={-1}>
+            {words.sunChartTitle}
+          </span>
           {name === undefined ? null : (
             <span className="hg-roof-sheet-line">{words.sunChartFrom(words.sheetRoof(name))}</span>
           )}
@@ -124,6 +128,14 @@ export function StudioSunChart({
           </IconButton>
         </span>
       </div>
+      {studio.sunShadeFar === null ? null : (
+        <StudioMapHeightFar
+          studio={studio}
+          far={studio.sunShadeFar}
+          words={words}
+          after={heading}
+        />
+      )}
       {chart === null ? (
         <ChartWait studio={studio} words={words} />
       ) : (

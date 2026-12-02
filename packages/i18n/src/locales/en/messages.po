@@ -759,7 +759,7 @@ msgid "{count, plural, one {# request to join} other {# requests to join}}"
 msgstr "{count, plural, one {# request to join} other {# requests to join}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:57
+#: src/copy/studio-lidar.ts:59
 msgid "{count, plural, one {# roof stands where the scan sees it} other {# roofs stand where the scan sees them}}"
 msgstr "{count, plural, one {# roof stands where the scan sees it} other {# roofs stand where the scan sees them}}"
 
@@ -1645,12 +1645,12 @@ msgid "{kind} has no brand"
 msgstr "{kind} has no brand"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:72
+#: src/copy/studio-lidar.ts:74
 msgid "{kwh} kWh/kWp"
 msgstr "{kwh} kWh/kWp"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:74
+#: src/copy/studio-lidar.ts:80
 msgid "{kwh} kWh/kWp · {share}"
 msgstr "{kwh} kWh/kWp · {share}"
 
@@ -9016,7 +9016,7 @@ msgid "Drag the photo until the roof sits under your lines"
 msgstr "Drag the photo until the roof sits under your lines"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:33
+#: src/copy/studio-lidar.ts:35
 msgid "Drag the roof onto its building"
 msgstr "Drag the roof onto its building"
 
@@ -10964,7 +10964,7 @@ msgid "Height above {roof}"
 msgstr "Height above {roof}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:49
+#: src/copy/studio-lidar.ts:51
 msgid "Height above the street"
 msgstr "Height above the street"
 
@@ -10974,7 +10974,7 @@ msgid "Height from ground"
 msgstr "Height from ground"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:66
+#: src/copy/studio-lidar.ts:68
 msgid "Height from the ground"
 msgstr "Height from the ground"
 
@@ -10989,7 +10989,7 @@ msgid "Height of the map"
 msgstr "Height of the map"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:27
+#: src/copy/studio-lidar.ts:29
 msgid "Heights"
 msgstr "Heights"
 
@@ -11200,7 +11200,7 @@ msgstr "Hidden from pickers"
 
 #. js-lingui-explicit-id
 #: src/copy/catalog-settings.ts:44
-#: src/copy/studio-lidar.ts:60
+#: src/copy/studio-lidar.ts:62
 msgid "Hide"
 msgstr "Hide"
 
@@ -13015,7 +13015,7 @@ msgid "Loading the {kind} specification"
 msgstr "Loading the {kind} specification"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:61
+#: src/copy/studio-lidar.ts:63
 msgid "Loading the 3D scan…"
 msgstr "Loading the 3D scan…"
 
@@ -13364,7 +13364,7 @@ msgstr "Longitude"
 
 #. js-lingui-explicit-id
 #: src/copy/proposal-defaults-words.ts:79
-#: src/copy/studio-lidar.ts:26
+#: src/copy/studio-lidar.ts:28
 msgid "Look"
 msgstr "Look"
 
@@ -14184,27 +14184,27 @@ msgid "Move on a stage — move to {stage}"
 msgstr "Move on a stage — move to {stage}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:37
+#: src/copy/studio-lidar.ts:39
 msgid "Move the building 10 cm"
 msgstr "Move the building 10 cm"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:43
+#: src/copy/studio-lidar.ts:45
 msgid "Move the building down"
 msgstr "Move the building down"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:44
+#: src/copy/studio-lidar.ts:46
 msgid "Move the building left"
 msgstr "Move the building left"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:45
+#: src/copy/studio-lidar.ts:47
 msgid "Move the building right"
 msgstr "Move the building right"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:42
+#: src/copy/studio-lidar.ts:44
 msgid "Move the building up"
 msgstr "Move the building up"
 
@@ -14244,27 +14244,27 @@ msgid "Move the roof"
 msgstr "Move the roof"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:36
+#: src/copy/studio-lidar.ts:38
 msgid "Move the roof 10 cm"
 msgstr "Move the roof 10 cm"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:39
+#: src/copy/studio-lidar.ts:41
 msgid "Move the roof down"
 msgstr "Move the roof down"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:40
+#: src/copy/studio-lidar.ts:42
 msgid "Move the roof left"
 msgstr "Move the roof left"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:41
+#: src/copy/studio-lidar.ts:43
 msgid "Move the roof right"
 msgstr "Move the roof right"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:38
+#: src/copy/studio-lidar.ts:40
 msgid "Move the roof up"
 msgstr "Move the roof up"
 
@@ -14322,7 +14322,7 @@ msgid "Moved"
 msgstr "Moved"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:56
+#: src/copy/studio-lidar.ts:58
 msgid "Moved {distance}"
 msgstr "Moved {distance}"
 
@@ -14403,7 +14403,7 @@ msgid "Moves the stage"
 msgstr "Moves the stage"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:54
+#: src/copy/studio-lidar.ts:56
 msgid "Moving {distance}"
 msgstr "Moving {distance}"
 
@@ -15123,7 +15123,7 @@ msgid "No 3D design yet"
 msgstr "No 3D design yet"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:65
+#: src/copy/studio-lidar.ts:67
 msgid "No 3D scan here. Your heights stay."
 msgstr "No 3D scan here. Your heights stay."
 
@@ -15339,7 +15339,7 @@ msgid "No Google heights here. How many floors?"
 msgstr "No Google heights here. How many floors?"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:64
+#: src/copy/studio-lidar.ts:66
 msgid "No height data here"
 msgstr "No height data here"
 
@@ -15719,7 +15719,7 @@ msgid "No role"
 msgstr "No role"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:68
+#: src/copy/studio-lidar.ts:70
 msgid "No roof here"
 msgstr "No roof here"
 
@@ -15739,7 +15739,7 @@ msgid "No row would make a lead or log an enquiry."
 msgstr "No row would make a lead or log an enquiry."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:48
+#: src/copy/studio-lidar.ts:50
 msgid "No scan roof here"
 msgstr "No scan roof here"
 
@@ -16812,7 +16812,7 @@ msgid "Now"
 msgstr "Now"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:53
+#: src/copy/studio-lidar.ts:55
 msgid "Now drag."
 msgstr "Now drag."
 
@@ -16822,7 +16822,7 @@ msgid "Now tap the same corner on your lines"
 msgstr "Now tap the same corner on your lines"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:35
+#: src/copy/studio-lidar.ts:37
 msgid "Nudge 10 cm"
 msgstr "Nudge 10 cm"
 
@@ -16909,22 +16909,22 @@ msgid "Off the roof"
 msgstr "Off the roof"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:29
+#: src/copy/studio-lidar.ts:31
 msgid "Off the scan"
 msgstr "Off the scan"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:30
+#: src/copy/studio-lidar.ts:32
 msgid "Off the scan: {distance} {way}"
 msgstr "Off the scan: {distance} {way}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:31
+#: src/copy/studio-lidar.ts:33
 msgid "Off the scan: {distance} {way}, {height} high"
 msgstr "Off the scan: {distance} {way}, {height} high"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:32
+#: src/copy/studio-lidar.ts:34
 msgid "Off the scan: {height} high"
 msgstr "Off the scan: {height} high"
 
@@ -17024,7 +17024,7 @@ msgid "On the proposal"
 msgstr "On the proposal"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:55
+#: src/copy/studio-lidar.ts:57
 msgid "On the scan"
 msgstr "On the scan"
 
@@ -18395,7 +18395,7 @@ msgstr "Phone, email or website"
 
 #. js-lingui-explicit-id
 #: src/copy/project-detail.ts:61
-#: src/copy/studio-lidar.ts:28
+#: src/copy/studio-lidar.ts:30
 msgid "Photo"
 msgstr "Photo"
 
@@ -21144,7 +21144,7 @@ msgid "Say why."
 msgstr "Say why."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:47
+#: src/copy/studio-lidar.ts:49
 msgid "Scan {low} to {high}"
 msgstr "Scan {low} to {high}"
 
@@ -21716,6 +21716,11 @@ msgid "Shade {times}"
 msgstr "Shade {times}"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-lidar.ts:27
+msgid "Shade times and Sunlight change with it."
+msgstr "Shade times and Sunlight change with it."
+
+#. js-lingui-explicit-id
 #: src/copy/crm-vocabulary.ts:66
 msgid "Shading"
 msgstr "Shading"
@@ -22254,7 +22259,7 @@ msgid "Slope"
 msgstr "Slope"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:46
+#: src/copy/studio-lidar.ts:48
 msgid "Sloped roof: its height stays as drawn"
 msgstr "Sloped roof: its height stays as drawn"
 
@@ -22955,14 +22960,14 @@ msgid "Sun"
 msgstr "Sun"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:50
+#: src/copy/studio-lidar.ts:52
 msgid "Sun each roof keeps"
 msgstr "Sun each roof keeps"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:73
-msgid "Sun on this roof, before system losses"
-msgstr "Sun on this roof, before system losses"
+#: src/copy/studio-lidar.ts:79
+msgid "Sun on this roof at the best tilt, before system losses"
+msgstr "Sun on this roof at the best tilt, before system losses"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-sun.ts:45
@@ -23237,12 +23242,12 @@ msgid "Tap a roof corner on the photo"
 msgstr "Tap a roof corner on the photo"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:51
+#: src/copy/studio-lidar.ts:53
 msgid "Tap a roof to check its height."
 msgstr "Tap a roof to check its height."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:52
+#: src/copy/studio-lidar.ts:54
 msgid "Tap a roof to see its height."
 msgstr "Tap a roof to see its height."
 
@@ -23782,7 +23787,7 @@ msgid "The {length} you set would change. Change that length first."
 msgstr "The {length} you set would change. Change that length first."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:63
+#: src/copy/studio-lidar.ts:65
 msgid "The 3D scan did not open."
 msgstr "The 3D scan did not open."
 
@@ -24775,12 +24780,12 @@ msgid "the savings"
 msgstr "the savings"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:67
+#: src/copy/studio-lidar.ts:69
 msgid "The scan"
 msgstr "The scan"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:34
+#: src/copy/studio-lidar.ts:36
 msgid "The scan is unclear here"
 msgstr "The scan is unclear here"
 
@@ -25182,7 +25187,7 @@ msgid "This design is not here"
 msgstr "This design is not here"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:70
+#: src/copy/studio-lidar.ts:72
 msgid "This device shows Sunlight on your roofs only"
 msgstr "This device shows Sunlight on your roofs only"
 
@@ -26628,6 +26633,11 @@ msgstr "Use {name}"
 #: src/copy/proposal-after-list.ts:42
 msgid "Use {number} for another lead"
 msgstr "Use {number} for another lead"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-site.ts:48
+msgid "Use {value}"
+msgstr "Use {value}"
 
 #. js-lingui-explicit-id
 #: src/copy/sign-in.ts:99
@@ -28630,7 +28640,7 @@ msgid "You’re clear for today"
 msgstr "You’re clear for today"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:62
+#: src/copy/studio-lidar.ts:64
 msgid "You’re offline. LiDAR needs the internet. Your design is safe."
 msgstr "You’re offline. LiDAR needs the internet. Your design is safe."
 

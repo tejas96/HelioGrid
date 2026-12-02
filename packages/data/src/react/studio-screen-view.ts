@@ -19,6 +19,7 @@ import type {
   StudioView,
   SunChart,
   SunlightKey,
+  SunShadeFar,
   SunShadeShown,
   ViewPlace,
 } from '@heliogrid/domain';
@@ -28,7 +29,7 @@ import type { RoofModelShown } from './roof-model-shown';
 import type { RoofSheetRowMoves, RoofSheetRowsState } from './roof-sheet-rows-view';
 import type { RoofMoves, RoofPlaceMoves, RoofStepView } from './roof-step-view';
 import type { RoofsPanelMoves, RoofsPanelView } from './roofs-panel-view';
-import type { HeightLayer } from './site-layer';
+import type { HeightLayer, ShadeLayer } from './site-layer';
 import type { StreetSunlight } from './street-sunlight-view';
 import type { SkyFacts, StudioEditing, StudioPicture } from './studio-document-state';
 import type { HeldView } from './studio-held-view';
@@ -109,6 +110,8 @@ export interface StudioScreen
     readonly retry: () => void;
     /** Every area's grids: the scan and the height map's shadows are built from them. */
     readonly layers: readonly HeightLayer[];
+    /** The grids as the sun's shadows read them, clean blocks made once when first asked (I4). */
+    readonly shadeLayers: () => readonly ShadeLayer[];
     /** The Heights key's two ends, in metres above the ground; `null` with no heights. */
     readonly key: { readonly lowM: number; readonly highM: number } | null;
     /** The studio's own line-up of the map; `null` where it found none. */
@@ -152,6 +155,8 @@ export interface StudioScreen
   readonly sunChartRoof: number;
   /** The time strip's shade line: that roof's shade on the day picked, or why it is not known. */
   readonly sunShade: SunShadeShown;
+  /** The height map far above or below that roof, which puts its shade in doubt; `null` when near. */
+  readonly sunShadeFar: SunShadeFar | null;
   readonly editing: StudioEditing;
   readonly saving: StudioSaveState;
   /** A change waits, not sent: no connection, or the api did not save it. Leaving loses it. */

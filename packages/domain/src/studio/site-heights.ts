@@ -151,6 +151,8 @@ export interface SiteFit {
   readonly byM: number;
   /** The map's read fit the roof well; else the sheet says it is unclear there. */
   readonly clear: boolean;
+  /** The read is a flat deck's level: its height stands even where the fit was unclear. */
+  readonly level: boolean;
 }
 
 /** The fit of the map against roof `index` standing at `metres`; `null` with no read of it. */
@@ -165,7 +167,22 @@ export function siteFitOf(
   const roof = document.roofs[index];
   const read = roof === undefined || reads === null ? undefined : readOf(document, roof, reads);
   if (mapM === null || read?.kind !== 'roof') return null;
-  return { mapM, byM: toCm(mapM - metres), clear: read.clear };
+  return fitOf(read, mapM, metres);
+}
+
+const fitOf = (
+  read: Extract<RoofDataRead, { kind: 'roof' }>,
+  mapM: number,
+  metres: number,
+): SiteFit => ({ mapM, byM: toCm(mapM - metres), clear: read.clear, level: read.slopeDeg === 0 });
+
+/**
+ * The fit of one read against a roof on the ground standing at `metres` — LiDAR's own read of a
+ * roof where the scan sees it, judged as the map's read is: by the height slider's step. `null`
+ * where it reads no roof.
+ */
+export function readFitOf(read: RoofDataRead | undefined, metres: number): SiteFit | null {
+  return read?.kind === 'roof' ? fitOf(read, toStep(read.heightM), metres) : null;
 }
 
 /** How many roofs a roof stands on, down to the ground. */
@@ -233,13 +250,36 @@ function sameBut(a: object, b: object, but: readonly string[]): boolean {
   );
 }
 
-/** The one line the roof's sheet says of the map (board G21). */
-export type SiteFitLine = 'unclear';
+/**
+ * A roof this far from the map's height stands at a wrong height, or its building changed: the
+ * shade worked for it is in doubt. Under it the shade at a roof's middle does not move; at twice
+ * it, a winter morning's shade is 40 minutes off.
+ */
+export const FAR_FROM_MAP_M = 1.5;
 
 /**
- * An unclear read is said. How far the scan sits from a roof is LiDAR's to show, where the two
- * stand together (`T-M05-002g`).
+ * The one line the roof's sheet says of the map (board G21): its read unclear, or the map far
+ * above or below the roof.
+ */
+export type SiteFitLine = 'unclear' | 'above' | 'below';
+
+/**
+ * The map far above or below the roof is said first, with the map's height to use — where that
+ * height is one to trust: a clear read, or a flat deck's level. Else an unclear read is said. How
+ * far the scan sits from a roof near it is LiDAR's to show, where the two stand together
+ * (`T-M05-002g`).
  */
 export function siteFitLineOf(fit: SiteFit | null): SiteFitLine | null {
-  return fit !== null && !fit.clear ? 'unclear' : null;
+  if (fit === null) return null;
+  if ((fit.clear || fit.level) && Math.abs(fit.byM) >= FAR_FROM_MAP_M) {
+    return fit.byM > 0 ? 'above' : 'below';
+  }
+  return fit.clear ? null : 'unclear';
 }
+
+/** The lines that say the map stands far from the roof: the roof's shade is in doubt. */
+export type SiteFarLine = Exclude<SiteFitLine, 'unclear'>;
+export const siteFarLineOf = (fit: SiteFit | null): SiteFarLine | null => {
+  const line = siteFitLineOf(fit);
+  return line === 'unclear' ? null : line;
+};

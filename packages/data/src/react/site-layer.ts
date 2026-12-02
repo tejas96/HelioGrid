@@ -21,3 +21,18 @@ export interface HeightLayer {
   /** Ground this layer leaves to another; `null` when it draws all of its grid. */
   readonly skip: GroundSpan | null;
 }
+
+/**
+ * One grid of the site as the 3D view's shadows read it (I4): the map itself, which the drawn
+ * roofs cut; the map made clean, which casts and catches, with the cells that stand as a building's
+ * blocks; and the ground this grid leaves to a sharper one.
+ */
+export interface ShadeLayer {
+  readonly grid: HeightGrid;
+  readonly clean: HeightGrid;
+  /** 1 for a cell of `grid` a building's level holds, else 0. */
+  readonly built: Uint8Array;
+  /** The ground the site stands on, a coarse grid in the map's own frame. */
+  readonly ground: HeightGrid;
+  readonly skip: GroundSpan | null;
+}

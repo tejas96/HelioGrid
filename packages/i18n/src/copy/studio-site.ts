@@ -44,10 +44,14 @@ const SITE = {
   fitLevel: /*i18n*/ { id: 'The height map reads {map} here: level with this roof.' },
   fitTagAbove: /*i18n*/ { id: 'Map {by} above' },
   fitTagBelow: /*i18n*/ { id: 'Map {by} below' },
+  /** The act beside a height map far from the roof: the roof takes the map's height. */
+  useMapHeight: /*i18n*/ { id: 'Use {value}' },
 } as const;
 
 const FIT_LINE = {
   unclear: SITE.fitUnclear,
+  above: SITE.fitAbove,
+  below: SITE.fitBelow,
 } as const satisfies Record<SiteFitLine, unknown>;
 
 /** Each source's credit as its owner words it. */
@@ -108,8 +112,14 @@ export function studioSiteWords(t: T) {
     siteMapLeft: t(SITE.mapLeft),
     siteMapRight: t(SITE.mapRight),
     siteMapBack: t(SITE.mapBack),
-    /** The roof sheet's line on the map (board G21): where its read is unclear. */
-    siteFit: (line: SiteFitLine): TranslatedText => t(FIT_LINE[line]),
+    /**
+     * The roof sheet's line on the map (board G21): where its read is unclear, or the map far
+     * above or below the roof — `map` its height there and `by` how far, both formatted.
+     */
+    siteFit: (line: SiteFitLine, map = '', by = ''): TranslatedText =>
+      t(FIT_LINE[line], { map, by }),
+    /** The roof takes the map's height, formatted. */
+    siteUseMapHeight: (value: string): TranslatedText => t(SITE.useMapHeight, { value }),
     /** A share as a percent, the number formatted by the market: `62%`. */
     sitePercent: (value: string): TranslatedText => t(PERCENT, { value }),
     /** A floors chip, as reps count floors: G, G+1, G+2, G+3+. */

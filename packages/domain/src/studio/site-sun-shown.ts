@@ -1,3 +1,4 @@
+import type { SiteFarLine } from './site-heights';
 import type { CalendarDay } from './site-sun';
 import type { SunClock } from './site-sun-bar';
 import type { SunPosition } from './sun';
@@ -44,20 +45,37 @@ export interface SunShade {
 
 /**
  * What the time strip's shade line shows (board frames 3, 8 and 9): the roof's shade on the day
- * picked; the site data on its way, or not come; or — no height data for this roof — no line.
+ * picked — in doubt where the height map stands far above or below the roof, `heightFar`; the site
+ * data on its way, or not come; or — no height data for this roof — no line.
  */
 export type SunShadeShown =
   | { readonly kind: 'loading' }
   | { readonly kind: 'failed' }
   | { readonly kind: 'none' }
-  | { readonly kind: 'known'; readonly stretches: readonly SunShade[] };
+  | {
+      readonly kind: 'known';
+      readonly stretches: readonly SunShade[];
+      readonly heightFar: SiteFarLine | null;
+    };
+
+/**
+ * The height map far above or below the roof the shade is read for (D3): which way, the map's
+ * height for the roof — what "Use it" sets — and how far it stands off.
+ */
+export interface SunShadeFar {
+  readonly roof: number;
+  readonly line: SiteFarLine;
+  readonly mapM: number;
+  readonly byM: number;
+}
 
 /** The shade line for a roof's shade as worked (`null`: not worked), by how the site data's read stands. */
 export function sunShadeShownOf(
   read: 'loading' | 'failed' | 'ready',
   stretches: readonly SunShade[] | null,
+  heightFar: SiteFarLine | null = null,
 ): SunShadeShown {
-  if (stretches !== null) return { kind: 'known', stretches };
+  if (stretches !== null) return { kind: 'known', stretches, heightFar };
   if (read === 'loading') return { kind: 'loading' };
   return read === 'failed' ? { kind: 'failed' } : { kind: 'none' };
 }

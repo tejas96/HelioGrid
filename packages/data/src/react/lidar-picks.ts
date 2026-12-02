@@ -3,8 +3,10 @@ import {
   lidarStatusOf,
   type RoofFacts,
   type RoofName,
+  readFitOf,
   roofNameOf,
   type StudioDocument,
+  siteFarLineOf,
   truePlaceByOf,
 } from '@heliogrid/domain';
 import {
@@ -44,11 +46,16 @@ export interface LidarPicks {
   readonly warned: readonly number[];
 }
 
-/** The roofs on the ground the system could not place (`T-M05-002`, M4): unclear, none, or far. */
+/**
+ * The roofs on the ground that ask a look (`T-M05-002`, M4, D3): one the system could not place —
+ * an unclear read, no scan roof under it, its building past the reach — or one standing far above
+ * or below the scan's height, whose shade and sunlight are in doubt.
+ */
 function warnedOf(
   roofs: StudioDocument['roofs'],
   buildings: readonly DrawnBuilding[],
   fits: readonly BuildingScanFit[] | null,
+  heightOf: (index: number) => number,
 ): number[] {
   if (fits === null) return [];
   return buildings.flatMap((building, i) => {
@@ -56,7 +63,13 @@ function warnedOf(
     if (fit === undefined) return [];
     return building.roofs.filter((index) => {
       const read = fit.reads[roofs[index]?.id ?? ''];
-      return fit.beyondReach || read?.kind !== 'roof' || !read.clear;
+      if (fit.beyondReach || read?.kind !== 'roof' || !read.clear) return true;
+      // A height the system set from this read is the read's own: never far. Else the sheets' own
+      // rule (`siteFarLineOf`), so the pin's mark and the sheet's line never disagree.
+      return (
+        roofs[index]?.height?.setBy === 'person' &&
+        siteFarLineOf(readFitOf(read, heightOf(index))) !== null
+      );
     });
   });
 }
@@ -105,7 +118,7 @@ export function lidarPicksOf(input: {
 }): LidarPicks {
   const { document, buildings, fits, sheetRoof: index } = input;
   const roofs = document?.roofs ?? [];
-  const warned = warnedOf(roofs, buildings, fits);
+  const warned = warnedOf(roofs, buildings, fits, input.heightOf);
   const one =
     index === null ? undefined : buildings.find((building) => building.members.includes(index));
   if (index === null || one === undefined || roofs[index] === undefined) {

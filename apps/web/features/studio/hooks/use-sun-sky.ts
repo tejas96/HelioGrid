@@ -1,4 +1,5 @@
 import {
+  type ShadeLayer,
   type StudioScreen,
   type SunSkyDay,
   type SunSkyNow,
@@ -21,8 +22,10 @@ export interface SunSkyShown {
   /** A tap on a ghost path: that day becomes the day picked, as its chip does (rule S1). */
   readonly pickDay: StudioScreen['moves']['pickSunDay'];
   /** The shade's casters; how deep the shade is comes with the light. */
-  readonly shade: Parameters<typeof StudioSiteShade>[0];
+  readonly shade: Omit<Parameters<typeof StudioSiteShade>[0], 'clear'>;
 }
+
+const NO_LAYERS: readonly ShadeLayer[] = [];
 
 /** The path marks every second hour, every third on a phone, where room is short. */
 const HOURS_WIDE = 2;
@@ -40,11 +43,10 @@ export function useSunSky(studio: StudioScreen, phone: boolean): SunSkyShown | n
   const roofs = studio.shown?.roofs;
   const levels = studio.scene.levels;
   const drawn = useMemo(() => ({ roofs: roofs ?? [], levels }), [roofs, levels]);
-  const { layers, lineUp } = studio.site;
-  const grids = useMemo(
-    () => layers.filter((layer) => layer.skip === null).map((layer) => layer.grid),
-    [layers],
-  );
+  const { shadeLayers, lineUp } = studio.site;
+  // The clean blocks are worked only while the strip is open, and once for the site's data.
+  const open = view !== null;
+  const layers = useMemo(() => (open ? shadeLayers() : NO_LAYERS), [open, shadeLayers]);
   const dark = studio.lidar.view.on;
   const every = phone ? HOURS_PHONE : HOURS_WIDE;
   // The day's own facts are the same objects at every moment of the day (`sunBarAt`).
@@ -60,7 +62,7 @@ export function useSunSky(studio: StudioScreen, phone: boolean): SunSkyShown | n
   );
   const now = useMemo(() => (view === null ? null : sunSkyNowOf(view, dark)), [view, dark]);
   const { pickSunDay } = studio.moves;
-  const shade = useMemo(() => ({ grids, drawn, lineUp }), [grids, drawn, lineUp]);
+  const shade = useMemo(() => ({ layers, drawn, lineUp }), [layers, drawn, lineUp]);
   return useMemo(() => {
     if (day === null || now === null) return null;
     const time = now.sun === null ? null : format.time(now.sun.at.hhmm);

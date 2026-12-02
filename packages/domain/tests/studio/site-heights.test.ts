@@ -4,9 +4,11 @@ import { historyAfter, historyOf, historyUndone } from '../../src/studio/history
 import { roofHeightReset, roofHeightSet } from '../../src/studio/roof-height';
 import type { SiteDataStamp } from '../../src/studio/site-data';
 import {
+  FAR_FROM_MAP_M,
   historyWithSiteHeights,
   onlySiteHeightsBetween,
   type RoofDataRead,
+  readFitOf,
   type SiteFit,
   siteFitLineOf,
   siteFitOf,
@@ -204,14 +206,55 @@ describe('the map against the open roof (board G21, G22)', () => {
 
   it('the fit says how far the map sits above the roof at the height in hand', () => {
     const fit = siteFitOf(designOf(TERRACE), 0, 5.2, readsOf({ terrace: flat(6.1) }), FACTS);
-    expect(fit).toEqual({ mapM: 6.1, byM: 0.9, clear: true });
+    expect(fit).toEqual({ mapM: 6.1, byM: 0.9, clear: true, level: true });
   });
 
-  const fitOf = (byM: number, clear = true): SiteFit => ({ mapM: 6, byM, clear });
+  it('a sloped read is no level', () => {
+    const sloped: RoofDataRead = {
+      kind: 'roof',
+      heightM: 6.1,
+      slopeDeg: 20,
+      facingDeg: 180,
+      clear: true,
+    };
+    const fit = siteFitOf(designOf(TERRACE), 0, 5.2, readsOf({ terrace: sloped }), FACTS);
+    expect(fit?.level).toBe(false);
+  });
+
+  it.each([
+    [
+      'a read of a roof: the map’s height by the slider’s step, and how far above the roof',
+      flat(22.97),
+      { mapM: 23, byM: 16.9, clear: true, level: true },
+    ],
+    ['no building read under it: no fit', { kind: 'no_building' } as const, null],
+    ['no read at all: no fit', undefined, null],
+  ])('LiDAR’s own read against a roof on the ground — %s', (_, read, fit) => {
+    expect(readFitOf(read, 6.1)).toEqual(fit);
+  });
+
+  const fitOf = (byM: number, clear = true, level = true): SiteFit => ({
+    mapM: 6,
+    byM,
+    clear,
+    level,
+  });
   it.each([
     ['no read', null, null],
     ['an unclear read', fitOf(0.9, false), 'unclear'],
-    ['a clear read: LiDAR shows how far the scan sits', fitOf(0.9), null],
+    ['a clear read near the roof: LiDAR shows how far the scan sits', fitOf(0.9), null],
+    ['a clear read just under far', fitOf(FAR_FROM_MAP_M - 0.01), null],
+    ['the map far above the roof: its shade is in doubt', fitOf(FAR_FROM_MAP_M), 'above'],
+    ['the map far below the roof', fitOf(-FAR_FROM_MAP_M), 'below'],
+    ['the map just under far below', fitOf(-FAR_FROM_MAP_M + 0.01), null],
+    ['an unclear read of a flat level, far above: the level stands', fitOf(16.9, false), 'above'],
+    ['an unclear read of a flat level, near: unclear', fitOf(1.4, false), 'unclear'],
+    [
+      'an unclear read of no level, far: its height is not offered',
+      fitOf(16.9, false, false),
+      'unclear',
+    ],
+    ['a clear sloped read, far below', fitOf(-3, true, false), 'below'],
   ] as const)('%s', (_, fit, line) => {
     expect(siteFitLineOf(fit)).toBe(line);
   });

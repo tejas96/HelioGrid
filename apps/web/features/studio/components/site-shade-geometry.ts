@@ -1,20 +1,21 @@
+import type { ShadeLayer } from '@heliogrid/data/react';
 import { type DrawnCuts, shadeCasterOf, shadeCatcherOf } from '@heliogrid/data/react/studio';
-import type { HeightGrid, SiteLineUp } from '@heliogrid/domain';
+import type { SiteLineUp } from '@heliogrid/domain';
 import { BufferAttribute, BufferGeometry } from 'three';
 
 const XYZ = 3;
 
 /**
- * The height map as a shadow caster (`T-M05-002`, part g): the cells `shadeCasterOf` keeps, as one
- * mesh the scene casts from and never draws.
+ * One grid of the site as a shadow caster (`T-M05-002`, part g, I4): the clean columns
+ * `shadeCasterOf` stands, as one mesh the scene casts from and never draws.
  */
 export function siteShadeGeometry(
-  grid: HeightGrid,
+  layer: ShadeLayer,
   drawn: DrawnCuts,
   lineUp: SiteLineUp,
 ): BufferGeometry {
   const made = new BufferGeometry();
-  made.setAttribute('position', new BufferAttribute(shadeCasterOf(grid, drawn, lineUp), XYZ));
+  made.setAttribute('position', new BufferAttribute(shadeCasterOf(layer, drawn, lineUp), XYZ));
   return made;
 }
 
@@ -31,16 +32,17 @@ function groundSquare([west, south, east, north]: readonly [number, number, numb
 }
 
 /**
- * The shadows' catcher (`T-M05-002`, part g): the height maps' cells where the maps read them, and
- * the bare ground round them out to `reachM` from the pin, with the normals the shadow's bias
+ * The shadows' catcher (`T-M05-002`, part g, I4): every layer's cells flat where they stand clean,
+ * and the bare ground round them out to `reachM` from the pin, with the normals the shadow's bias
  * leans on.
  */
 export function siteCatcherGeometry(
-  grids: readonly HeightGrid[],
+  layers: readonly ShadeLayer[],
   lineUp: SiteLineUp,
   reachM: number,
 ): BufferGeometry {
-  const maps = grids.map((grid) => shadeCatcherOf(grid, lineUp));
+  const grids = layers.map((layer) => layer.grid);
+  const maps = layers.map((layer) => shadeCatcherOf(layer, lineUp));
   // The ground round the maps' box: south and north of it right across, either side between.
   const west = Math.min(...grids.map((grid) => grid.west + lineUp.east));
   const south = Math.min(...grids.map((grid) => grid.south + lineUp.north));
