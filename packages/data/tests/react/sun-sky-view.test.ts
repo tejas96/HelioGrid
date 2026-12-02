@@ -19,8 +19,8 @@ describe('the sun’s scene', () => {
   it('the day picked: its path, its sun and its hours each a step toward the sun; three ghosts', () => {
     const sky = sunSkyOf(view, false, 2);
     expect(sky.path).toHaveLength(view.path.length);
-    expect(sky.path[0]).toEqual(
-      towardSunOf(view.path[0] ?? { azimuthDegrees: 0, elevationDegrees: 0 }),
+    expect(sky.path[6]).toEqual(
+      towardSunOf(view.path[6] ?? { azimuthDegrees: 0, elevationDegrees: 0 }),
     );
     expect(sky.sun?.toward).toEqual(
       towardSunOf(view.sun ?? { azimuthDegrees: 0, elevationDegrees: 0 }),
@@ -31,7 +31,21 @@ describe('the sun’s scene', () => {
     expect(sky.noon?.elevationDegrees).toBe(
       Math.max(...view.path.map((at) => at.elevationDegrees)),
     );
-    expect(sky.ghosts.every((ghost) => ghost.path.every(([, up]) => up > 0))).toBe(true);
+    expect(sky.ghosts.every((ghost) => ghost.path.every(([, up]) => up >= 0))).toBe(true);
+  });
+
+  it('at sunset the disc and the path’s end stand on the ground’s line, never under it (B4)', () => {
+    const set = sunBarViewOf(
+      { day: 'today', atMs: view.line?.toMs ?? 0 },
+      SANGLI,
+      'Asia/Kolkata',
+      NOON_IN_INDIA,
+    );
+    expect(set.sun?.elevationDegrees).toBeLessThan(0);
+    const sky = sunSkyOf(set, false, 2);
+    expect(sky.sun?.toward[1]).toBe(0);
+    expect(sky.path[sky.path.length - 1]?.[1]).toBe(0);
+    expect(sky.path.every(([, up]) => up >= 0)).toBe(true);
   });
 
   it.each([

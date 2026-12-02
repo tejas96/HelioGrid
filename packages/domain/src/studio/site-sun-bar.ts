@@ -12,7 +12,6 @@ import {
   sunDayLightOf,
   sunDayTicks,
   sunPathOf,
-  zoneOffsetMinutes,
 } from './site-sun';
 import { type SunPosition, sunAt } from './sun';
 
@@ -39,6 +38,16 @@ export interface SunClock {
   readonly hhmm: string;
 }
 
+/**
+ * Where the sun stands, in whole degrees: its bearing with the compass point it is nearest, and
+ * its height — a sun on the horizon stands 0° up, never under it.
+ */
+export interface SunStands {
+  readonly azimuthDegrees: number;
+  readonly point: CompassPoint;
+  readonly upDegrees: number;
+}
+
 /** The day line: sunrise to sunset, the handle on it, and its hour ticks. */
 export interface SunDayLine {
   readonly fromMs: number;
@@ -60,11 +69,12 @@ export interface SunBarView {
   readonly light: SunDayLight['kind'];
   /** `null` where the sun stays down all day. */
   readonly line: SunDayLine | null;
-  /** The sun at the handle; `null` while it is under the horizon. */
+  /** The sun at the handle; `null` where the sun stays down, or the moment is off the line. */
   readonly sun: SunPosition | null;
   /** The sun at the handle, up or down: the light's after it sets, the sky's colour by its height. */
   readonly trueSun: SunPosition;
-  readonly bearing: CompassPoint | null;
+  /** Where the sun stands, as its label reads it; `null` with no sun. */
+  readonly stands: SunStands | null;
   /** The day's path over the horizon, a point each `PATH_STEP_MS`. */
   readonly path: readonly SunPathPoint[];
   /** The whole hours the path marks, as the line's ticks. */
@@ -74,7 +84,6 @@ export interface SunBarView {
 }
 
 const MS_PER_MINUTE = 60_000;
-const MS_PER_HOUR = 3_600_000;
 const MS_PER_DAY = 86_400_000;
 const HOURS_PER_ZONE = 15;
 /** The widest zones the world uses, east and west of Greenwich. */
@@ -195,13 +204,14 @@ export interface SunGhost {
 const sameDay = (a: CalendarDay, b: CalendarDay) =>
   a.year === b.year && a.month === b.month && a.day === b.day;
 
-/** A day's path over the horizon, a point each `PATH_STEP_MS`; none where the sun stays down. */
+/**
+ * A day's path from its sunrise to its sunset — the sun is up all along it, by the one horizon —
+ * a point each `PATH_STEP_MS`; none where the sun stays down.
+ */
 function upPathOf(place: Coordinate, timeZone: string, on: CalendarDay): SunPathPoint[] {
   const range = spanOf(sunDayLightOf(place, timeZone, on));
   if (range === null) return [];
-  return sunPathOf(place, range.fromMs, range.toMs, PATH_STEP_MS).filter(
-    (point) => point.elevationDegrees > 0,
-  );
+  return sunPathOf(place, range.fromMs, range.toMs, PATH_STEP_MS);
 }
 
 /**
@@ -246,15 +256,11 @@ export function sunBarDayOf(
     minutes: minutesBetween(range.fromMs, tick),
     at: clockOf(timeZone, tick),
   }));
-  const hours = ticks
-    .map((tick) => {
-      const atMs = range.fromMs + tick.minutes * MS_PER_MINUTE;
-      return { atMs, at: tick.at, ...sunAt(place, atMs) };
-    })
-    .filter((hour) => hour.elevationDegrees > 0);
-  const path = sunPathOf(place, range.fromMs, range.toMs, PATH_STEP_MS).filter(
-    (point) => point.elevationDegrees > 0,
-  );
+  const hours = ticks.map((tick) => {
+    const atMs = range.fromMs + tick.minutes * MS_PER_MINUTE;
+    return { atMs, at: tick.at, ...sunAt(place, atMs) };
+  });
+  const path = sunPathOf(place, range.fromMs, range.toMs, PATH_STEP_MS);
   const span = {
     ...range,
     spanMinutes: minutesBetween(range.fromMs, range.toMs),
@@ -274,7 +280,8 @@ export function sunBarAt(
 ): SunBarView {
   const { span, ...rest } = day;
   const sun = sunAt(place, atMs);
-  const up = span !== null && sun.elevationDegrees > 0;
+  // On the line the sun is up, its ends included: they are the one horizon's crossings.
+  const up = span !== null && atMs >= span.fromMs && atMs <= span.toMs;
   const line =
     span === null
       ? null
@@ -284,7 +291,13 @@ export function sunBarAt(
     line,
     sun: up ? sun : null,
     trueSun: sun,
-    bearing: up ? compassPointOf(sun.azimuthDegrees) : null,
+    stands: up
+      ? {
+          azimuthDegrees: Math.round(sun.azimuthDegrees),
+          point: compassPointOf(sun.azimuthDegrees),
+          upDegrees: Math.max(0, Math.round(sun.elevationDegrees)),
+        }
+      : null,
   };
 }
 
@@ -296,23 +309,4 @@ export function sunBarViewOf(
   nowMs: number,
 ): SunBarView {
   return sunBarAt(sunBarDayOf(pick.day, place, timeZone, nowMs), pick.atMs, place, timeZone);
-}
-
-/**
- * Calm play (R16): 30 minutes of sun each second, so a day of the tropics plays in about 22 s;
- * under Reduce Motion each hour shows for a second.
- */
-const SUN_PER_PLAYED_MS = 1_800;
-export const SUN_STEP_MS = 1_000;
-
-/** The moment a play reaches after `elapsedMs` of playing from `startMs`; it stops at sunset. */
-export function sunPlayedTo(line: SunDayLine, startMs: number, elapsedMs: number): number {
-  return Math.min(line.toMs, startMs + elapsedMs * SUN_PER_PLAYED_MS);
-}
-
-/** Under Reduce Motion, play steps to the next whole hour of the site's clock, or to sunset. */
-export function sunNextHour(line: SunDayLine, atMs: number, timeZone: string): number {
-  const offset = zoneOffsetMinutes(timeZone, atMs) * MS_PER_MINUTE;
-  const next = Math.floor((atMs + offset) / MS_PER_HOUR) * MS_PER_HOUR + MS_PER_HOUR - offset;
-  return Math.min(line.toMs, next);
 }

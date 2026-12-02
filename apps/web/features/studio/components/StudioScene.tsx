@@ -251,6 +251,7 @@ export function StudioScene({
           clear={clear}
           palette={palette}
           scanShown={lidar.scan !== null}
+          shade={light.shade}
         />
         <StudioScaleTween scale={readScale} still={still} factor={sizing}>
           <StudioGround

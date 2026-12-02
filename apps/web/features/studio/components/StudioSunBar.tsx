@@ -265,18 +265,14 @@ export function StudioSunBearing({ words }: { words: StudioCanvasWords }) {
   const { sunBar } = useMoving();
   if (sunBar === null || sunBar.view === null) return null;
   const { view, playing } = sunBar;
-  const { sun, bearing } = view;
+  const { stands } = view;
   // Spoken when the sun settles, never on every frame of a play.
   return (
     <span className="hg-sun-bearing" role={playing ? undefined : 'status'}>
       <ShellGlyph name="sun" size="sm" tone="current" />
-      {sun === null || bearing === null
+      {stands === null
         ? words.sunBelow
-        : words.sunBearing(
-            Math.round(sun.azimuthDegrees),
-            bearing,
-            Math.round(sun.elevationDegrees),
-          )}
+        : words.sunBearing(stands.azimuthDegrees, stands.point, stands.upDegrees)}
     </span>
   );
 }

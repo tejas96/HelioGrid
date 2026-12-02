@@ -50,7 +50,15 @@ function flatOnPicture(shader: WebGLProgramParametersWithUniforms) {
  * photo takes no light of its own. It stands at the height map's heights, so a neighbour's top on
  * the picture is never darkened by its own building standing over it; past the map, the ground.
  */
-function Catcher({ grids, lineUp }: { grids: readonly HeightGrid[]; lineUp: SiteLineUp }) {
+function Catcher({
+  grids,
+  lineUp,
+  shade,
+}: {
+  grids: readonly HeightGrid[];
+  lineUp: SiteLineUp;
+  shade: number;
+}) {
   const geometry = useMemo(
     () => siteCatcherGeometry(grids, lineUp, CATCHER_REACH_M),
     [grids, lineUp],
@@ -63,7 +71,11 @@ function Catcher({ grids, lineUp }: { grids: readonly HeightGrid[]; lineUp: Site
       customDepthMaterial={RECEIVE_ONLY_DEPTH}
       frustumCulled={false}
     >
-      <shadowMaterial transparent opacity={SHADE_STRENGTH} onBeforeCompile={flatOnPicture} />
+      <shadowMaterial
+        transparent
+        opacity={SHADE_STRENGTH * shade}
+        onBeforeCompile={flatOnPicture}
+      />
     </mesh>
   );
 }
@@ -76,12 +88,15 @@ export const StudioSiteShade = memo(function StudioSiteShade({
   grids,
   drawn,
   lineUp,
+  shade,
 }: {
   grids: readonly HeightGrid[];
   /** The drawn roofs: the model casts their shadows. */
   drawn: DrawnCuts;
   /** Where the person lined the map up: its shadows fall from there. */
   lineUp: SiteLineUp;
+  /** How deep the shade is, of its full depth: it fades out as the sun comes down (`SceneLight`). */
+  shade: number;
 }) {
   return (
     <>
@@ -89,7 +104,7 @@ export const StudioSiteShade = memo(function StudioSiteShade({
         // biome-ignore lint/suspicious/noArrayIndexKey: the site's areas keep their order
         <Caster key={index} grid={grid} drawn={drawn} lineUp={lineUp} />
       ))}
-      <Catcher grids={grids} lineUp={lineUp} />
+      <Catcher grids={grids} lineUp={lineUp} shade={shade} />
     </>
   );
 });

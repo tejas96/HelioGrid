@@ -54,6 +54,13 @@ export function sceneLightViewOf(sun: SunPosition): SceneLightView {
   return { toward: towardSunOf(lifted), ...sceneLightOf(sun.elevationDegrees) };
 }
 
+/**
+ * Where the scene draws a sun: a step toward it, and a sun on the horizon — up by the one horizon,
+ * its middle a little under the ground's level — on the ground's line, never under it.
+ */
+const drawnToward = (sun: SunPosition): TowardSun =>
+  towardSunOf({ ...sun, elevationDegrees: Math.max(0, sun.elevationDegrees) });
+
 /** The sun's scene for the bar's view; LiDAR stays dark (R11): its light alone, nothing drawn. */
 export function sunSkyOf(view: SunBarView, dark: boolean, everyHours: number): SunSkyView {
   if (dark) {
@@ -69,19 +76,19 @@ export function sunSkyOf(view: SunBarView, dark: boolean, everyHours: number): S
       view.sun === null
         ? null
         : {
-            toward: towardSunOf(view.sun),
+            toward: drawnToward(view.sun),
             elevationDegrees: view.sun.elevationDegrees,
             warmth: sceneLightOf(view.sun.elevationDegrees).warmth,
           },
-    path: view.path.map(towardSunOf),
+    path: view.path.map(drawnToward),
     noon:
       noon === null
         ? null
         : { azimuthDegrees: noon.azimuthDegrees, elevationDegrees: noon.elevationDegrees },
-    ghosts: view.ghosts.map((ghost) => ({ day: ghost.day, path: ghost.path.map(towardSunOf) })),
+    ghosts: view.ghosts.map((ghost) => ({ day: ghost.day, path: ghost.path.map(drawnToward) })),
     hours: view.hours
       .filter((hour) => hour.at.hour % everyHours === 0)
-      .map((hour) => ({ toward: towardSunOf(hour), at: hour.at })),
+      .map((hour) => ({ toward: drawnToward(hour), at: hour.at })),
     hoursShown: sunHoursShownOf,
     sky: sceneSkyOf(view.trueSun.elevationDegrees),
   };

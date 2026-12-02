@@ -9,8 +9,12 @@ describe('the sky by the sun’s height', () => {
   it.each([
     ['high: the day’s sky', 40, { from: 'dawn', to: 'day', share: 1 }],
     ['at 11°: half way from dawn to day', 11, { from: 'dawn', to: 'day', share: 0.5 }],
-    ['on the horizon: dawn’s warm sky', 0.001, { from: 'dawn', to: 'day', share: 0 }],
-    ['just set: dusk', 0, { from: 'dusk', to: 'night', share: 0 }],
+    [
+      'on the horizon, as sunrise counts it: dawn’s warm sky',
+      -0.83,
+      { from: 'dawn', to: 'day', share: 0 },
+    ],
+    ['just set: dusk', -0.84, { from: 'dusk', to: 'night', share: 0.07 }],
     ['6° under: half way to night', -6, { from: 'dusk', to: 'night', share: 0.5 }],
     ['deep under: night', -30, { from: 'dusk', to: 'night', share: 1 }],
   ] as const)('%s', (_, elevation, sky) => {
@@ -25,12 +29,34 @@ describe('the light by the sun’s height', () => {
     ['high: full sun, no warmth, shadows', 60, { sun: 1, warmth: 0, shadows: true }],
     ['25° up: the sun is full and white', 25, { sun: 1, warmth: 0, shadows: true }],
     ['5° up: warm, weaker, shadows long', 5, { sun: 0.57, warmth: 0.8, shadows: true }],
-    ['set: a warm glow, no shadows', -1, { sun: 0.14, warmth: 1, shadows: false }],
+    [
+      'on the horizon, as sunset counts it: the low sun’s light',
+      -0.83,
+      { sun: 0.46, warmth: 1, shadows: false },
+    ],
+    ['set: a warm glow, no shadows', -0.84, { sun: 0.14, warmth: 1, shadows: false }],
   ] as const)('%s', (_, elevation, light) => {
     const lit = sceneLightOf(elevation);
     expect(lit.sun).toBeCloseTo(light.sun, 2);
     expect(lit.warmth).toBeCloseTo(light.warmth, 2);
     expect(lit.shadows).toBe(light.shadows);
+  });
+
+  // The shade a shadow lays (B4): full with the sun well up, fading to nothing as the sun comes
+  // down to the horizon, so the end of the day line has no jump and no endless shadow.
+  it.each([
+    ['high', 40, 1],
+    ['8° up: full', 8, 1],
+    ['4° up: half', 4, 0.5],
+    ['level with the ground', 0, 0],
+    ['on the horizon, as sunset counts it', -0.83, 0],
+    ['set', -5, 0],
+  ] as const)('the shade a shadow lays, %s', (_, elevation, shade) => {
+    const lit = sceneLightOf(elevation);
+    expect(lit.shade).toBeCloseTo(shade, 2);
+    expect(lit.shadows).toBe(shade > 0);
+    // Up by the one horizon, with or without a shadow: the light's colour is the day's.
+    expect(lit.up).toBe(elevation > -0.833);
   });
 
   it('never black: from deep night to noon the sky’s light keeps its floor', () => {

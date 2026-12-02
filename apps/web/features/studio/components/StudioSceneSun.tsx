@@ -15,6 +15,7 @@ export function SceneSun({
   clear,
   palette,
   scanShown,
+  shade,
 }: {
   sunSky: SunSkyShown | null;
   path: ReturnType<typeof useSunPath>;
@@ -22,6 +23,8 @@ export function SceneSun({
   clear: Parameters<typeof StudioSunSky>[0]['clear'];
   palette: ThemePalette;
   scanShown: boolean;
+  /** How deep the shade on the picture is, of its full depth (`SceneLight.shade`). */
+  shade: number;
 }) {
   if (sunSky === null) return null;
   return (
@@ -34,7 +37,7 @@ export function SceneSun({
         clear={clear}
         palette={palette}
       />
-      {scanShown ? null : <StudioSiteShade {...sunSky.shade} />}
+      {scanShown ? null : <StudioSiteShade {...sunSky.shade} shade={shade} />}
     </>
   );
 }

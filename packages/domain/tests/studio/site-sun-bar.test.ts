@@ -1,15 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { localMinutes } from '../../src/format/zone';
+import { sunIsUp } from '../../src/studio/site-sun';
 import {
   compassPointOf,
   siteDayOf,
   siteTimeZoneOf,
   sunBarViewOf,
-  sunNextHour,
   sunPickDay,
   sunPickOpened,
   sunPickSlid,
-  sunPlayedTo,
 } from '../../src/studio/site-sun-bar';
 
 /**
@@ -111,7 +110,7 @@ describe('the day’s view', () => {
     const view = sunBarViewOf(pick, SANGLI, KOLKATA, NOON_IN_INDIA);
     expect(view.date).toEqual({ year: 2026, month: 12, day: 21 });
     expect(view.line?.rise.hour).toBe(6);
-    expect(view.bearing).toBe('se');
+    expect(view.stands?.point).toBe('se');
     expect(view.line?.ticks.every((tick) => tick.at.minute === 0)).toBe(true);
     expect(view.hours.length).toBeGreaterThan(3);
   });
@@ -124,7 +123,7 @@ describe('the day’s view', () => {
       NOON_IN_INDIA,
     );
     expect(view.date.month).toBe(6);
-    expect(view.bearing).toBe('n');
+    expect(view.stands?.point).toBe('n');
   });
 
   it('near the equator the chips are dates', () => {
@@ -151,33 +150,6 @@ describe('the day’s view', () => {
 
 /** 21 Dec 2026, 12:00 in India: today is the winter day. */
 const WINTER_NOON_IN_INDIA = Date.UTC(2026, 11, 21, 6, 30);
-
-describe('the sun at the handle, up or down (S2.3)', () => {
-  it('at sunset, the end of the line: no disc, but the true sun just under the west horizon', () => {
-    const today = sunBarViewOf(
-      { day: 'today', atMs: NOON_IN_INDIA },
-      SANGLI,
-      KOLKATA,
-      NOON_IN_INDIA,
-    );
-    const setMs = today.line?.toMs ?? 0;
-    const view = sunBarViewOf({ day: 'today', atMs: setMs }, SANGLI, KOLKATA, NOON_IN_INDIA);
-    expect(view.sun).toBeNull();
-    expect(view.trueSun?.elevationDegrees).toBeLessThan(0);
-    expect(view.trueSun?.elevationDegrees).toBeGreaterThan(-2);
-    expect(compassPointOf(view.trueSun?.azimuthDegrees ?? 0)).toBe('w');
-  });
-
-  it('by day, the true sun is the disc’s', () => {
-    const view = sunBarViewOf(
-      { day: 'today', atMs: NOON_IN_INDIA },
-      SANGLI,
-      KOLKATA,
-      NOON_IN_INDIA,
-    );
-    expect(view.trueSun).toEqual(view.sun);
-  });
-});
 
 describe('the other days’ paths, as ghosts (S2.2, R15)', () => {
   it.each([
@@ -225,9 +197,9 @@ describe('the other days’ paths, as ghosts (S2.2, R15)', () => {
     const view = sunBarViewOf({ day, atMs: nowMs }, place, zone, nowMs);
     expect(view.ghosts.map((ghost) => ghost.day)).toEqual(ghosts);
     expect(view.ghosts.every((ghost) => ghost.path.length > 1)).toBe(true);
-    expect(view.ghosts.every((ghost) => ghost.path.every((at) => at.elevationDegrees > 0))).toBe(
-      true,
-    );
+    expect(
+      view.ghosts.every((ghost) => ghost.path.every((at) => sunIsUp(at.elevationDegrees))),
+    ).toBe(true);
   });
 
   it('the polar night picked still shows the days that have a sun', () => {
@@ -238,35 +210,7 @@ describe('the other days’ paths, as ghosts (S2.2, R15)', () => {
       NOON_IN_INDIA,
     );
     expect(view.path).toHaveLength(0);
-    expect(view.ghosts.map((ghost) => ghost.day)).toEqual(['summer', 'equinox']);
-  });
-});
-
-describe('play', () => {
-  const pick = { day: 'winter' as const, atMs: Date.UTC(2026, 11, 21, 3, 30) };
-  const line = sunBarViewOf(pick, SANGLI, KOLKATA, NOON_IN_INDIA).line;
-  if (line === null) throw new Error('no line');
-
-  // Calm play (R16): 30 minutes of sun each second, whatever the day's length.
-  it.each([
-    ['at the start', 0, line.fromMs],
-    ['one second: half an hour of sun', 1_000, line.fromMs + 30 * 60_000],
-    ['ten seconds: five hours', 10_000, line.fromMs + 5 * 3_600_000],
-    ['past sunset: it stops there', 60_000, line.toMs],
-  ])('%s', (_, elapsed, expected) => {
-    expect(sunPlayedTo(line, line.fromMs, elapsed)).toBe(expected);
-  });
-
-  it('Sangli’s winter day, sunrise to sunset, plays in 22 to 23 s (Q-S27)', () => {
-    const seconds = (line.toMs - line.fromMs) / (30 * 60_000);
-    expect(seconds).toBeGreaterThan(21);
-    expect(seconds).toBeLessThan(23);
-    expect(sunPlayedTo(line, line.fromMs, seconds * 1_000 - 1)).toBeLessThan(line.toMs);
-  });
-
-  it('Reduce Motion steps to the next whole hour on India’s clock, then stops at sunset', () => {
-    const tenPastNine = Date.UTC(2026, 11, 21, 3, 40);
-    expect(clockIn(KOLKATA, sunNextHour(line, tenPastNine, KOLKATA))).toBe('10:00');
-    expect(sunNextHour(line, line.toMs - 1, KOLKATA)).toBe(line.toMs);
+    // 26 Nov is Tromsø's last day with a sunrise: by the one horizon it has a path too.
+    expect(view.ghosts.map((ghost) => ghost.day)).toEqual(['summer', 'equinox', 'today']);
   });
 });

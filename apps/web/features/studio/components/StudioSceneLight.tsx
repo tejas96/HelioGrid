@@ -77,7 +77,7 @@ export const StudioSunLight = memo(function StudioSunLight({
   // way, or its corners fall outside the shadow map.
   const half = room.halfM * Math.SQRT2;
   const colour = new Color(palette['scene-mark']).lerp(
-    new Color(palette[light.shadows ? 'scene-sun-dawn' : 'scene-sun-dusk']),
+    new Color(palette[light.up ? 'scene-sun-dawn' : 'scene-sun-dusk']),
     light.warmth,
   );
   return (

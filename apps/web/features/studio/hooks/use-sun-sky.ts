@@ -8,7 +8,8 @@ export type SunSkyShown = Omit<SunSkyView, 'hours'> & {
   readonly hours: readonly (SunSkyView['hours'][number] & { readonly label: string })[];
   /** A tap on a ghost path: that day becomes the day picked, as its chip does (rule S1). */
   readonly pickDay: StudioScreen['moves']['pickSunDay'];
-  readonly shade: Parameters<typeof StudioSiteShade>[0];
+  /** The shade's casters; how deep the shade is comes with the light. */
+  readonly shade: Omit<Parameters<typeof StudioSiteShade>[0], 'shade'>;
 };
 
 /** The path marks every second hour, every third on a phone, as the day line does. */

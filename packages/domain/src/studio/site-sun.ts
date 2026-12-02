@@ -57,8 +57,15 @@ export function sunDayChips(latitude: number, today: CalendarDay): SunDayChip[] 
 const MS_PER_MINUTE = 60_000;
 const MS_PER_HOUR = 3_600_000;
 const MS_PER_DAY = 86_400_000;
-/** The sun's top edge meets the horizon with refraction: the sun's middle 0.833° below it. */
-const SUNRISE_ELEVATION_DEG = -0.833;
+/**
+ * The one horizon: the sun's top edge meets it with refraction, the sun's middle 0.833° below. The
+ * day line's ends, the sun's disc, its bearing, its path and the scene's light all count the sun up
+ * from here, so the end of the line is a sun on the horizon, never a set one.
+ */
+export const SUN_HORIZON_DEG = -0.833;
+
+/** The sun is up at this height: over the one horizon. */
+export const sunIsUp = (elevationDegrees: number) => elevationDegrees > SUN_HORIZON_DEG;
 /** The day is searched in steps this long, then each crossing bisected to the second. */
 const SEARCH_STEP_MS = 10 * MS_PER_MINUTE;
 const BISECTIONS = 10;
@@ -94,9 +101,12 @@ export type SunDayLight =
   | { readonly kind: 'polar_night' }
   | { readonly kind: 'midnight_sun'; readonly fromMs: number; readonly toMs: number };
 
-const up = (place: Coordinate, atMs: number) =>
-  sunAt(place, atMs).elevationDegrees > SUNRISE_ELEVATION_DEG;
+const up = (place: Coordinate, atMs: number) => sunIsUp(sunAt(place, atMs).elevationDegrees);
 
+/**
+ * The crossing between two instants, on its up side: the first whole millisecond the sun is up at
+ * a sunrise, the last at a sunset — so the sun is up at both ends of the day line.
+ */
 function crossing(place: Coordinate, fromMs: number, toMs: number): number {
   let low = fromMs;
   let high = toMs;
@@ -106,7 +116,7 @@ function crossing(place: Coordinate, fromMs: number, toMs: number): number {
     if (up(place, middle) === rising) high = middle;
     else low = middle;
   }
-  return Math.round((low + high) / 2);
+  return rising ? Math.ceil(high) : Math.floor(low);
 }
 
 /** The first time from `fromMs`, within `spanMs`, the sun rises (or sets); `null` for none. */
