@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { HeightGrid } from '../../src/studio/site-grid';
+import type { CalendarDay } from '../../src/studio/site-sun';
 import { chartEyeOf } from '../../src/studio/site-sun-blockers';
-import { sunChartOf } from '../../src/studio/site-sun-chart';
-import { sunChartRoofOf } from '../../src/studio/site-sun-shown';
+import { sunChartOf, sunDayShadeOf } from '../../src/studio/site-sun-chart';
+import { sunChartRoofOf, sunShadeShownOf } from '../../src/studio/site-sun-shown';
 import { blockersOver } from './site-support';
 
 /**
@@ -104,11 +105,114 @@ describe('the sun chart', () => {
   });
 });
 
-describe('the roof the chart is seen from (H6)', () => {
+/**
+ * A roof's shade on any day (the time strip's row 3 and its day line, board frame 3): the one
+ * shade model, as clock words and as shares of the day line, sunrise 0 to sunset 1.
+ */
+describe('a roof’s shade on any day', () => {
+  const KOLKATA = 'Asia/Kolkata';
+  const shadeOn = (chart: ReturnType<typeof chartOf>, on: CalendarDay, place = SANGLI) =>
+    sunDayShadeOf({ skyline: chart.skyline, place, timeZone: KOLKATA, on });
+  const FEB_14 = { year: 2027, month: 2, day: 14 };
+
+  it('no wall and no hills: no shade', () => {
+    expect(shadeOn(chartOf(0, null), FEB_14)).toEqual([]);
+  });
+
+  /** A 30 m tower 4 m wide, from 5 m to 10 m due south of the roof: it hides the sun round noon only. */
+  function towerSouth(): HeightGrid {
+    const heights = new Float32Array(SIDE * SIDE);
+    for (let r = 0; r < SIDE; r += 1) {
+      const north = -40 + (r + 0.5) * STEP;
+      for (let c = 0; c < SIDE; c += 1) {
+        const east = -40 + (c + 0.5) * STEP;
+        if (north > -10 && north < -5 && east > -2 && east < 2) heights[r * SIDE + c] = 30;
+      }
+    }
+    return { west: -40, south: -40, stepM: STEP, cols: SIDE, rows: SIDE, heights };
+  }
+
+  it('a tower due south, on a date of the person’s own: one stretch round noon, inside the line', () => {
+    const shade = shadeOn(chartOver(towerSouth(), [{ corners: ROOF, topM: 3 }]), FEB_14);
+    expect(shade).toHaveLength(1);
+    const [noon] = shade;
+    // Sangli's sun is due south near 12:45 on India's clock.
+    expect((noon?.from.hhmm ?? '') < '12:45').toBe(true);
+    expect((noon?.to.hhmm ?? '') > '12:45').toBe(true);
+    expect(noon?.fromShare).toBeGreaterThan(0.1);
+    expect(noon?.toShare).toBeLessThan(0.9);
+    expect(noon?.fromShare).toBeLessThan(noon?.toShare ?? 0);
+  });
+
+  it('far hills 10° high: shade at both ends, and the line is dim from its very start to its very end', () => {
+    const shade = shadeOn(chartOf(0, 10), FEB_14);
+    expect(shade).toHaveLength(2);
+    expect(shade[0]?.fromShare).toBe(0);
+    expect(shade[0]?.toShare).toBeGreaterThan(0);
+    expect(shade[0]?.toShare).toBeLessThan(0.2);
+    expect(shade[1]?.fromShare).toBeGreaterThan(0.8);
+    expect(shade[1]?.toShare).toBe(1);
+  });
+
+  it('hills higher than the noon sun all round: shade all day, the whole line', () => {
+    const shade = shadeOn(chartOf(0, 85), FEB_14);
+    expect(shade.map((s) => [s.fromShare, s.toShare])).toEqual([[0, 1]]);
+  });
+
+  it('a day the sun stays down (Tromsø, 21 Dec): no line, so no shade', () => {
+    const tromso = { latitude: 69.65, longitude: 18.96 };
+    expect(
+      sunDayShadeOf({
+        skyline: chartOf(20, 10).skyline,
+        place: tromso,
+        timeZone: 'Europe/Oslo',
+        on: { year: 2026, month: 12, day: 21 },
+      }),
+    ).toEqual([]);
+  });
+
+  it('the chart’s three days are this same shade: never a second copy', () => {
+    const chart = chartOf(20, 10);
+    for (const day of chart.days) {
+      const clocks = shadeOn(chart, day.on).map(({ from, to }) => ({ from, to }));
+      expect(day.shade.map(({ from, to }) => ({ from, to }))).toEqual(clocks);
+      expect(clocks.length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('what the strip’s shade line shows (board frames 3, 8 and 9)', () => {
+  const stretch = {
+    from: { hour: 7, minute: 0, hhmm: '07:00' },
+    to: { hour: 8, minute: 0, hhmm: '08:00' },
+    fromShare: 0,
+    toShare: 0.1,
+  };
   it.each([
-    ['the open sheet’s roof, in LiDAR or not: one pick', 3, 3],
-    ['no sheet: the first roof', null, 0],
-  ] as const)('%s', (_, sheetRoof, roof) => {
-    expect(sunChartRoofOf(sheetRoof === null ? null : { roof: sheetRoof })).toBe(roof);
+    ['the site data on its way', 'loading', null, { kind: 'loading' }],
+    ['the site data did not come', 'failed', null, { kind: 'failed' }],
+    ['no height data for this roof: no row', 'ready', null, { kind: 'none' }],
+    ['known, with no shade', 'ready', [], { kind: 'known', stretches: [] }],
+    ['known', 'ready', [stretch], { kind: 'known', stretches: [stretch] }],
+    // The roofs' own shade is worked from the design while the data is asked again.
+    [
+      'known while the data is asked again',
+      'loading',
+      [stretch],
+      { kind: 'known', stretches: [stretch] },
+    ],
+  ] as const)('%s', (_, read, stretches, shown) => {
+    expect(sunShadeShownOf(read, stretches)).toEqual(shown);
+  });
+});
+
+describe('the roof the shade and the chart are read for (H6, P1)', () => {
+  const roofs = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+  it.each([
+    ['no roof’s sheet opened yet: the first roof', null, 0],
+    ['the roof whose sheet was opened last', 'c', 2],
+    ['that roof deleted, or undone: the first roof again', 'gone', 0],
+  ] as const)('%s', (_, opened, roof) => {
+    expect(sunChartRoofOf(roofs, opened)).toBe(roof);
   });
 });

@@ -19,6 +19,7 @@ import type {
   StudioView,
   SunChart,
   SunlightKey,
+  SunShadeShown,
   ViewPlace,
 } from '@heliogrid/domain';
 import type { LidarScreen } from './lidar-view';
@@ -144,8 +145,13 @@ export interface StudioScreen
   readonly lineUp: LineUpScreen;
   /** LiDAR in the 3D view (`T-M05-002g`). */
   readonly lidar: LidarScreen;
-  /** The roof the sun chart is seen from: LiDAR's picked roof, else the open sheet's, else the first. */
+  /**
+   * The roof the shade line and the sun chart are read for: the roof whose sheet was opened last
+   * while it still stands, else the first.
+   */
   readonly sunChartRoof: number;
+  /** The time strip's shade line: that roof's shade on the day picked, or why it is not known. */
+  readonly sunShade: SunShadeShown;
   readonly editing: StudioEditing;
   readonly saving: StudioSaveState;
   /** A change waits, not sent: no connection, or the api did not save it. Leaving loses it. */

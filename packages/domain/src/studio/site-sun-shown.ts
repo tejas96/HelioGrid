@@ -31,6 +31,37 @@ export interface SunChartDayLine {
   readonly shade: readonly { readonly from: SunClock; readonly to: SunClock }[];
 }
 
+/**
+ * A stretch of a day the roof is in shade: its clock times, and where it lies on the day line as
+ * shares of it, sunrise 0 to sunset 1.
+ */
+export interface SunShade {
+  readonly from: SunClock;
+  readonly to: SunClock;
+  readonly fromShare: number;
+  readonly toShare: number;
+}
+
+/**
+ * What the time strip's shade line shows (board frames 3, 8 and 9): the roof's shade on the day
+ * picked; the site data on its way, or not come; or — no height data for this roof — no line.
+ */
+export type SunShadeShown =
+  | { readonly kind: 'loading' }
+  | { readonly kind: 'failed' }
+  | { readonly kind: 'none' }
+  | { readonly kind: 'known'; readonly stretches: readonly SunShade[] };
+
+/** The shade line for a roof's shade as worked (`null`: not worked), by how the site data's read stands. */
+export function sunShadeShownOf(
+  read: 'loading' | 'failed' | 'ready',
+  stretches: readonly SunShade[] | null,
+): SunShadeShown {
+  if (stretches !== null) return { kind: 'known', stretches };
+  if (read === 'loading') return { kind: 'loading' };
+  return read === 'failed' ? { kind: 'failed' } : { kind: 'none' };
+}
+
 export interface SunChart {
   /** The near skyline and the far one joined: what the roof sees. */
   readonly skyline: SkylineAngles;
@@ -98,11 +129,15 @@ export function sunlightKeyAt(key: SunlightKey, share: number): number {
 }
 
 /**
- * The roof the sun chart is seen from: the roof whose sheet is open — in LiDAR too, where a tap
- * opens the studio's own sheet — else the first roof.
+ * The roof the shade line and the sun chart are read for (P1): the roof whose sheet was opened
+ * last — in LiDAR too, where a tap opens the studio's own sheet — while it still stands, else the
+ * first roof. By its id, so a delete or an Undo of that roof drops back to the first.
  */
-export function sunChartRoofOf(sheet: { readonly roof: number } | null): number {
-  return sheet?.roof ?? 0;
+export function sunChartRoofOf(
+  roofs: readonly { readonly id: string }[],
+  openedLast: string | null,
+): number {
+  return Math.max(0, openedLast === null ? 0 : roofs.findIndex((roof) => roof.id === openedLast));
 }
 
 /**

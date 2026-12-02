@@ -1,6 +1,7 @@
 'use client';
-import type { SteadyStudio, StudioScreen } from '@heliogrid/data/react';
-import type { SunBarView, SunDayLine } from '@heliogrid/domain';
+import type { TranslatedText } from '@heliogrid/contracts';
+import type { StudioScreen } from '@heliogrid/data/react';
+import type { SunBarView, SunDayLine, SunShade, SunShadeShown } from '@heliogrid/domain';
 import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
 import {
@@ -11,33 +12,36 @@ import {
   useFormat,
   useReducedMotion,
 } from '@heliogrid/ui';
-import type { Ref } from 'react';
+import { memo, type Ref } from 'react';
 
-type Moves = SteadyStudio['moves'];
-type StripStudio = SteadyStudio & Pick<StudioScreen, 'sunBar'>;
+type Moves = StudioScreen['moves'];
+const NO_SHADE: readonly SunShade[] = [];
+/** The day line in the shade layer's own units: sunrise at 0, sunset at 1, and as high. */
+const LINE = 1;
 
-/** Row 1: the four days, always in view, and the date of the day picked. */
-function Days({
-  view,
+/**
+ * Row 1: the four days, always in view, and the date of the day picked. It stays as it is through
+ * a slide and a play: only a new day draws it again.
+ */
+const Days = memo(function Days({
+  chips,
+  day,
+  date,
   words,
   moves,
-}: {
-  view: SunBarView;
-  words: StudioCanvasWords;
-  moves: Moves;
-}) {
+}: Pick<SunBarView, 'chips' | 'day' | 'date'> & { words: StudioCanvasWords; moves: Moves }) {
   const format = useFormat();
   const months = format.monthNames('short');
   const dateOf = (on: SunBarView['date']) => words.sunDate(on.day, months[on.month - 1] ?? '');
   return (
     <div className="hg-time-days">
       <span className="hg-time-chips" role="radiogroup" aria-label={words.sunDays}>
-        {view.chips.map((chip) => (
+        {chips.map((chip) => (
           <Pressable
             key={chip.key}
             className="hg-time-chip"
             accessibilityRole="radio"
-            accessibilityState={{ checked: chip.key === view.day }}
+            accessibilityState={{ checked: chip.key === day }}
             onPress={() => moves.pickSunDay(chip.key)}
           >
             {words.sunDay(chip.key, dateOf(chip.on))}
@@ -46,11 +50,37 @@ function Days({
       </span>
       <span className="hg-time-chip hg-time-date">
         <ShellGlyph name="calendar" size="sm" tone="current" />
-        {dateOf(view.date)}
+        {dateOf(date)}
       </span>
     </div>
   );
-}
+});
+
+/**
+ * The roof's shade on the day line: dim where the roof is in shade, the line's own bright where it
+ * has sun. A stretch that runs to sunrise or sunset dims the line's rounded end too.
+ */
+const ShadeOnLine = memo(function ShadeOnLine({ shade }: { shade: readonly SunShade[] }) {
+  if (shade.length === 0) return null;
+  return (
+    <span
+      className="hg-time-shades"
+      data-from-rise={shade[0]?.fromShare === 0}
+      data-to-set={shade[shade.length - 1]?.toShare === 1}
+    >
+      <svg viewBox={`0 0 ${LINE} ${LINE}`} preserveAspectRatio="none" aria-hidden="true">
+        {shade.map((stretch) => (
+          <rect
+            key={stretch.fromShare}
+            x={stretch.fromShare * LINE}
+            width={(stretch.toShare - stretch.fromShare) * LINE}
+            height={LINE}
+          />
+        ))}
+      </svg>
+    </span>
+  );
+});
 
 /**
  * Row 2: Play, the day as one line from sunrise to sunset with the sun as its handle, and the time
@@ -59,12 +89,15 @@ function Days({
  */
 function DayLine({
   line,
+  shade,
   wide,
   playing,
   words,
   moves,
 }: {
   line: SunDayLine;
+  /** When the roof is in shade that day; none while it is not known: the line is all bright. */
+  shade: readonly SunShade[];
   wide: boolean;
   playing: boolean;
   words: StudioCanvasWords;
@@ -95,6 +128,7 @@ function DayLine({
           <span className="hg-spoken-only">{rise}</span>
         </span>
         <div className="hg-time-rail">
+          <ShadeOnLine shade={shade} />
           <Slider
             value={line.minutes}
             min={0}
@@ -119,11 +153,68 @@ function DayLine({
 }
 
 /**
+ * Row 3, the shade line (board frames 3, 8 and 9): whose shade it is and when, on the day picked,
+ * and a tap opens the sun chart. While the site data is on its way it says so, never an empty row;
+ * where the data did not come, a tap asks again.
+ */
+const ShadeLine = memo(function ShadeLine({
+  shade,
+  roof,
+  chart,
+  words,
+  onChart,
+  onRetry,
+}: {
+  shade: Exclude<SunShadeShown, { kind: 'none' }>;
+  /** The roof the shade is read for, as its sheet names it. */
+  roof: TranslatedText;
+  chart: boolean;
+  words: StudioCanvasWords;
+  onChart: (open: boolean) => void;
+  onRetry: () => void;
+}) {
+  const format = useFormat();
+  if (shade.kind === 'loading') {
+    return (
+      <p className="hg-time-shade-line" data-state="loading" role="status">
+        {words.sunChartWait('loading')}
+      </p>
+    );
+  }
+  if (shade.kind === 'failed') {
+    return (
+      <Pressable className="hg-time-shade-line" accessibilityRole="button" onPress={onRetry}>
+        <span className="hg-time-shade-words">
+          {words.sunChartWait('failed')}
+          <span className="hg-spoken-only">{words.tryAgain}</span>
+        </span>
+        <ShellGlyph name="retry" size="sm" tone="current" />
+      </Pressable>
+    );
+  }
+  const times = shade.stretches.map(
+    (stretch) => `${format.time(stretch.from.hhmm)}–${format.time(stretch.to.hhmm)}`,
+  );
+  return (
+    <Pressable
+      className="hg-time-shade-line"
+      accessibilityRole="button"
+      accessibilityState={{ expanded: chart }}
+      onPress={() => onChart(!chart)}
+    >
+      <span className="hg-time-shade-words">{words.sunShadeOf(roof, times)}</span>
+      <ShellGlyph name="bar-chart" size="sm" tone="current" />
+    </Pressable>
+  );
+});
+
+/**
  * The one time strip (board frames 1 to 15), the same in the 3D view and in LiDAR: three thin rows
  * with no card behind them, so the scene shows between its parts. Row 1 the days and the date; row
- * 2 Play, the day line and the time; row 3 the way to the sun chart. On an upright phone it has
- * the foot alone and carries its own ×; where the tools stand beside it, the Sun tool closes it.
- * The sky is the same in light and dark, so the strip is too.
+ * 2 Play, the day line — bright where the roof has sun, dim where it is in shade — and the time;
+ * row 3 the roof's shade times, which open the sun chart. On an upright phone it has the foot alone
+ * and carries its own ×; where the tools stand beside it, the Sun tool closes it. The sky is the
+ * same in light and dark, so the strip is too.
  */
 export function StudioTimeStrip({
   studio,
@@ -131,7 +222,7 @@ export function StudioTimeStrip({
   alone,
   footRef,
 }: {
-  studio: StripStudio;
+  studio: StudioScreen;
   words: StudioCanvasWords;
   /** An upright phone: the strip has the foot alone, with its own ×. */
   alone: boolean;
@@ -139,18 +230,26 @@ export function StudioTimeStrip({
   footRef: Ref<HTMLElement> | null;
 }) {
   const { view, playing, chart } = studio.sunBar;
-  const { moves } = studio;
+  const { moves, sunShade } = studio;
   if (view === null) return null;
+  const roof = studio.topMarks[studio.sunChartRoof]?.name;
   return (
     <section ref={footRef} className="hg-time-strip" data-alone={alone} aria-label={words.sun}>
-      <Days view={view} words={words} moves={moves} />
+      <Days chips={view.chips} day={view.day} date={view.date} words={words} moves={moves} />
       {view.line === null ? (
         <p className="hg-time-down">
           <ShellGlyph name="moon" size="sm" tone="current" />
           {words.sunDown}
         </p>
       ) : (
-        <DayLine line={view.line} wide={!alone} playing={playing} words={words} moves={moves} />
+        <DayLine
+          line={view.line}
+          shade={sunShade.kind === 'known' ? sunShade.stretches : NO_SHADE}
+          wide={!alone}
+          playing={playing}
+          words={words}
+          moves={moves}
+        />
       )}
       {alone ? (
         <span className="hg-time-close">
@@ -159,16 +258,15 @@ export function StudioTimeStrip({
           </IconButton>
         </span>
       ) : null}
-      {view.line === null ? null : (
-        <Pressable
-          className="hg-time-shade-line"
-          accessibilityRole="button"
-          accessibilityState={{ expanded: chart }}
-          onPress={() => moves.showSunChart(!chart)}
-        >
-          <span className="hg-time-shade-words">{words.sunChart}</span>
-          <ShellGlyph name="bar-chart" size="sm" tone="current" />
-        </Pressable>
+      {view.line === null || sunShade.kind === 'none' || roof === undefined ? null : (
+        <ShadeLine
+          shade={sunShade}
+          roof={words.sheetRoof(roof)}
+          chart={chart}
+          words={words}
+          onChart={moves.showSunChart}
+          onRetry={studio.site.retry}
+        />
       )}
     </section>
   );

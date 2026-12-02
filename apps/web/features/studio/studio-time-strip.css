@@ -122,6 +122,11 @@
   background: transparent;
 }
 
+/* The handle rides over the roof's shade on the line (`studio-time-shade.css`). */
+.hg-time-rail .hg-slider-range {
+  z-index: 2;
+}
+
 .hg-time-rail .hg-slider-range::-webkit-slider-thumb {
   background: var(--scene-sun-disc);
   box-shadow:
@@ -230,45 +235,6 @@
 
 .hg-time-date {
   font-variant-numeric: tabular-nums;
-}
-
-/* Row 3: one pill of words with the chart's mark at its end; a tap opens the sun chart. */
-.hg-time-shade-line {
-  grid-column: 1 / -1;
-  grid-row: 3;
-  justify-self: center;
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  min-block-size: var(--studio-piece);
-  max-inline-size: 100%;
-  min-inline-size: 0;
-  box-sizing: border-box;
-  padding-inline: var(--sp-3) var(--sp-2);
-  font-size: var(--fs-caption);
-  text-align: start;
-  color: var(--scene-mark);
-  border-radius: calc(var(--studio-piece) / 2);
-  background: var(--hg-time-fill);
-}
-
-/* Its 44 px target, kept above and below the thin row. */
-.hg-time-shade-line::before {
-  content: "";
-  position: absolute;
-  inset-block: min(0px, calc((var(--studio-piece) - var(--touch-min)) / 2));
-  inset-inline: 0;
-}
-
-.hg-time-shade-words {
-  flex: 1;
-  min-inline-size: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.hg-time-shade-line[aria-expanded="true"] > svg {
-  color: var(--scene-sun-gold);
 }
 
 /* The sun stays down all day: one line in the day line's place. */

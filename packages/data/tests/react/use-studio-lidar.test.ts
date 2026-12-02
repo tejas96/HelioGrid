@@ -52,10 +52,10 @@ describe('LiDAR in the 3D view', () => {
     act(() => view.result.current.lidar.moves.tapRoof(1));
     expect(view.result.current.lidar.picked).toEqual([1]);
     expect(view.result.current.sunChartRoof).toBe(1);
-    // LiDAR off closes the roof's sheet with it.
+    // LiDAR off closes the roof's sheet with it; the shade stays that roof's (P1).
     act(() => view.result.current.lidar.moves.toggle(false));
     expect(view.result.current.roofSheet).toBeNull();
-    expect(view.result.current.sunChartRoof).toBe(0);
+    expect(view.result.current.sunChartRoof).toBe(1);
   });
 
   it('Esc closes the roof’s sheet first, then folds the card, then turns LiDAR off; the top view turns it off too', async () => {

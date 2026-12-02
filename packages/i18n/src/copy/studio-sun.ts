@@ -45,6 +45,8 @@ const SUN = {
   shade: /*i18n*/ { id: 'Shade {times}' },
   shadeAnd: /*i18n*/ { id: '{first} and {second}' },
   noShade: /*i18n*/ { id: 'No shade' },
+  // The time strip's shade line: whose shade it is, then when (`Roof 2 · Shade 07:00–07:50`).
+  shadeOf: /*i18n*/ { id: '{roof} · {shade}' },
   chartClose: /*i18n*/ { id: 'Close the sun path' },
 } as const;
 
@@ -64,6 +66,12 @@ const PVGIS_CREDIT =
   'Far hills: data and calculations based on PVGIS – © European Union, Joint Research Centre';
 
 export function studioSunWords(t: T) {
+  /** One day's shade, `times` each `7:00–7:50`; none says so. */
+  const shade = (times: readonly string[]): TranslatedText => {
+    if (times.length === 0) return t(SUN.noShade);
+    const joined = times.reduce((first, second) => t(SUN.shadeAnd, { first, second }));
+    return t(SUN.shade, { times: joined });
+  };
   return {
     sun: t(SUN.sun),
     sunDays: t(SUN.days),
@@ -98,12 +106,10 @@ export function studioSunWords(t: T) {
       t(
         why === 'loading' ? SUN.chartLoading : why === 'failed' ? SUN.chartFailed : SUN.chartNoData,
       ),
-    /** One day's shade, `times` each `7:00–7:50`; none says so. */
-    sunShade: (times: readonly string[]): TranslatedText => {
-      if (times.length === 0) return t(SUN.noShade);
-      const joined = times.reduce((first, second) => t(SUN.shadeAnd, { first, second }));
-      return t(SUN.shade, { times: joined });
-    },
+    sunShade: shade,
+    /** The time strip's shade line: the roof it is read for, then its shade on the day picked. */
+    sunShadeOf: (roof: TranslatedText, times: readonly string[]): TranslatedText =>
+      t(SUN.shadeOf, { roof, shade: shade(times) }),
     sunPvgisCredit: shownAsSent(PVGIS_CREDIT),
   };
 }

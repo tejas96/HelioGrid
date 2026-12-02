@@ -3010,6 +3010,11 @@ msgid "{role} · {company}"
 msgstr "{role} · {company}"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-sun.ts:49
+msgid "{roof} · {shade}"
+msgstr "{roof} · {shade}"
+
+#. js-lingui-explicit-id
 #: src/copy/studio-sheet.ts:72
 msgid "{roof} · faces {way}"
 msgstr "{roof} · {way} दिशेला"
@@ -7196,7 +7201,7 @@ msgid "Close the sun"
 msgstr "सूर्य बंद करा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sun.ts:48
+#: src/copy/studio-sun.ts:50
 msgid "Close the sun path"
 msgstr "सूर्याचा मार्ग बंद करा"
 

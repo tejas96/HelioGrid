@@ -1,0 +1,95 @@
+/* The time strip's shade (board frames 3, 8 and 9): the roof's shade on the day line, and row 3,
+   the shade line. The strip's own rows are `studio-time-strip.css`. */
+
+/* The roof's shade on the line: a dark glass over the bright line, under the handle. It spans the
+   handle's own travel — the Slider's thumb rides inside the track's ends, half its width in — and a
+   stretch that runs to sunrise or sunset dims the line's end too. */
+.hg-time-shades {
+  --hg-time-thumb-half: calc((var(--sp-5) + var(--sp-0-5)) / 2);
+  --hg-time-dim: color-mix(in srgb, var(--scene-sun-glass) 76%, transparent);
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 50%;
+  inset-inline: var(--hg-time-thumb-half);
+  block-size: calc(var(--sp-1) + var(--sp-0-5));
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.hg-time-shades > svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  fill: var(--hg-time-dim);
+}
+
+.hg-time-shades[data-from-rise="true"]::before,
+.hg-time-shades[data-to-set="true"]::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inline-size: var(--hg-time-thumb-half);
+  background: var(--hg-time-dim);
+}
+
+.hg-time-shades[data-from-rise="true"]::before {
+  inset-inline-end: 100%;
+  border-start-start-radius: var(--r-pill);
+  border-end-start-radius: var(--r-pill);
+}
+
+.hg-time-shades[data-to-set="true"]::after {
+  inset-inline-start: 100%;
+  border-start-end-radius: var(--r-pill);
+  border-end-end-radius: var(--r-pill);
+}
+
+/* Row 3: one pill of words with the chart's mark at its end; a tap opens the sun chart. */
+.hg-time-shade-line {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  justify-self: center;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-block-size: var(--studio-piece);
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  box-sizing: border-box;
+  padding-inline: var(--sp-3) var(--sp-2);
+  font-size: var(--fs-caption);
+  text-align: start;
+  color: var(--scene-mark);
+  border-radius: calc(var(--studio-piece) / 2);
+  background: var(--hg-time-fill);
+}
+
+/* Its 44 px target, kept above and below the thin row. */
+.hg-time-shade-line::before {
+  content: "";
+  position: absolute;
+  inset-block: min(0px, calc((var(--studio-piece) - var(--touch-min)) / 2));
+  inset-inline: 0;
+}
+
+.hg-time-shade-words {
+  flex: 1;
+  min-inline-size: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.hg-time-shade-line[aria-expanded="true"] > svg {
+  color: var(--scene-sun-gold);
+}
+
+/* Shade times on their way: one quiet line, never an empty row, and nothing to press. */
+.hg-time-shade-line[data-state="loading"] {
+  margin: 0;
+  padding-inline: var(--sp-3);
+  color: color-mix(in srgb, var(--scene-mark) 78%, transparent);
+}
+
+.hg-time-shade-line[data-state="loading"]::before {
+  content: none;
+}

@@ -251,7 +251,7 @@ export {
   skyLightOf,
   sunBlockersOf,
 } from './studio/site-sun-blockers';
-export { sunChartOf } from './studio/site-sun-chart';
+export { sunChartOf, sunDayShadeOf } from './studio/site-sun-chart';
 export {
   roofSunlightOf,
   type SunSample,

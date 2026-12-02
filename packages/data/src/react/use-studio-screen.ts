@@ -11,7 +11,6 @@ import {
   roofsWithSheet,
   type StudioView,
   stepRail,
-  sunChartRoofOf,
   viewsOffered,
 } from '@heliogrid/domain';
 import { useMemo, useReducer, useRef, useState } from 'react';
@@ -51,6 +50,7 @@ import { useSiteHeights } from './use-site-heights';
 import { useStudioSheet } from './use-studio-sheet';
 import { useStudioStairs } from './use-studio-stairs';
 import { useSunBar, viewSetterOf } from './use-sun-bar';
+import { useSunShade } from './use-sun-shade';
 
 /**
  * The studio's canvas (`T-M05-002a`): the design, its document and the sky picture under it; each
@@ -141,6 +141,13 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     magnetOn: roof.magnetNow,
   });
   const { roofSheet } = sheet.state;
+  const shade = useSunShade({
+    document,
+    roofSheet,
+    site,
+    pin,
+    date: sun.view.sunBar.view?.date ?? null,
+  });
   const numbers = roof.numbersNow(roofSheet, sheet.state.sheetPart);
   const lidar = useLidar({
     ...{ designId, history, latest, change, system, editable, facts, site },
@@ -251,7 +258,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     site,
     lineUp,
     lidar: lidar.screen,
-    sunChartRoof: sunChartRoofOf(roofSheet),
+    ...shade,
     editing,
     saving,
     // A save in flight is unsent too: leaving now would lose it.
