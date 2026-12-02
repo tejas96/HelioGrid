@@ -5,6 +5,7 @@ import { Button, type FocusAfter, landFocusOn, ShellGlyph, useFormat } from '@he
 import { type Ref, useId, useMemo } from 'react';
 import { NudgeCross } from './NudgeCross';
 import { LidarFootMessage } from './StudioLidarFootMessage';
+import { StudioMapHeightFar } from './StudioMapHeightFar';
 import { StudioPanelHead } from './StudioPanelHead';
 import { HeightRow } from './StudioSheetHeight';
 
@@ -149,6 +150,8 @@ export function StudioLidarSheet({
   const shown = lidar.sheet;
   if (shown === null) return null;
   const row = { lidar, shown, words, units: studio.units };
+  // The height map far from this roof as it stands (D3) is said first, with the way to take it.
+  const far = studio.sunShadeFar?.roof === shown.index ? studio.sunShadeFar : null;
   const close = () => {
     studio.moves.closeRoof();
     landFocusOn(map);
@@ -169,7 +172,11 @@ export function StudioLidarSheet({
           />
         </div>
         <div className="hg-lidar-move-body hg-lidar-part">
-          <StatusLine shown={shown} words={words} units={studio.units} />
+          {far === null ? (
+            <StatusLine shown={shown} words={words} units={studio.units} />
+          ) : (
+            <StudioMapHeightFar studio={studio} far={far} words={words} />
+          )}
           {lidar.canEdit ? (
             <>
               <HeightPart {...row} studio={studio} steady={steady} />

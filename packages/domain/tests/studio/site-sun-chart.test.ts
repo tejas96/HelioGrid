@@ -251,20 +251,35 @@ describe('what the strip’s shade line shows (board frames 3, 8 and 9)', () => 
     toShare: 0.1,
   };
   it.each([
-    ['the site data on its way', 'loading', null, { kind: 'loading' }],
-    ['the site data did not come', 'failed', null, { kind: 'failed' }],
-    ['no height data for this roof: no row', 'ready', null, { kind: 'none' }],
-    ['known, with no shade', 'ready', [], { kind: 'known', stretches: [] }],
-    ['known', 'ready', [stretch], { kind: 'known', stretches: [stretch] }],
+    ['the site data on its way', 'loading', null, null, { kind: 'loading' }],
+    ['the site data did not come', 'failed', null, null, { kind: 'failed' }],
+    ['no height data for this roof: no row', 'ready', null, null, { kind: 'none' }],
+    ['known, with no shade', 'ready', [], null, { kind: 'known', stretches: [], heightFar: null }],
+    ['known', 'ready', [stretch], null, { kind: 'known', stretches: [stretch], heightFar: null }],
     // The roofs' own shade is worked from the design while the data is asked again.
     [
       'known while the data is asked again',
       'loading',
       [stretch],
-      { kind: 'known', stretches: [stretch] },
+      null,
+      { kind: 'known', stretches: [stretch], heightFar: null },
     ],
-  ] as const)('%s', (_, read, stretches, shown) => {
-    expect(sunShadeShownOf(read, stretches)).toEqual(shown);
+    [
+      'known, the roof far under the map: the shade is in doubt (D3)',
+      'ready',
+      [stretch],
+      'above',
+      { kind: 'known', stretches: [stretch], heightFar: 'above' },
+    ],
+    [
+      'the data on its way: no doubt is said of a shade not shown',
+      'loading',
+      null,
+      'above',
+      { kind: 'loading' },
+    ],
+  ] as const)('%s', (_, read, stretches, far, shown) => {
+    expect(sunShadeShownOf(read, stretches, far)).toEqual(shown);
   });
 });
 

@@ -207,6 +207,7 @@ function DayLine({
  */
 const ShadeLine = memo(function ShadeLine({
   shade,
+  doubt,
   roof,
   chart,
   words,
@@ -214,6 +215,8 @@ const ShadeLine = memo(function ShadeLine({
   onRetry,
 }: {
   shade: Exclude<SunShadeShown, { kind: 'none' }>;
+  /** The height map stands far from the roof: what the sheet says of it, spoken here; else `null`. */
+  doubt: TranslatedText | null;
   /** The roof the shade is read for, as its sheet names it. */
   roof: TranslatedText;
   chart: boolean;
@@ -251,7 +254,12 @@ const ShadeLine = memo(function ShadeLine({
       accessibilityState={{ expanded: chart }}
       onPress={() => onChart(!chart)}
     >
-      <span className="hg-time-shade-words">{words.sunShadeOf(roof, times)}</span>
+      {/* The height map stands far from this roof (D3): the shade is in doubt, and the chart says why. */}
+      {doubt === null ? null : <ShellGlyph name="alert-triangle" size="sm" tone="current" />}
+      <span className="hg-time-shade-words">
+        {words.sunShadeOf(roof, times)}
+        {doubt === null ? null : <span className="hg-spoken-only">{doubt}</span>}
+      </span>
       <ShellGlyph name="bar-chart" size="sm" tone="current" />
     </Pressable>
   );
@@ -281,8 +289,13 @@ export function StudioTimeStrip({
 }) {
   const { view, playing, chart, calendar, date } = studio.sunBar;
   const { moves, sunShade } = studio;
+  const format = useFormat();
   if (view === null) return null;
   const roof = studio.topMarks[studio.sunChartRoof]?.name;
+  const far = studio.sunShadeFar;
+  const height = (metres: number) => format.roofHeight(metres, studio.units);
+  const doubt =
+    far === null ? null : words.siteFit(far.line, height(far.mapM), height(Math.abs(far.byM)));
   return (
     <section ref={footRef} className="hg-time-strip" data-alone={alone} aria-label={words.sun}>
       <Days
@@ -319,6 +332,7 @@ export function StudioTimeStrip({
       {view.line === null || sunShade.kind === 'none' || roof === undefined ? null : (
         <ShadeLine
           shade={sunShade}
+          doubt={doubt}
           roof={words.sheetRoof(roof)}
           chart={chart}
           words={words}

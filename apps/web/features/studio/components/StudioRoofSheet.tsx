@@ -14,7 +14,7 @@ import {
 import { type KeyboardEvent, type Ref, useEffect, useMemo, useRef } from 'react';
 import { MagnetSwitch } from './StudioBarPills';
 import { StudioFaceRows } from './StudioFaceRows';
-import { StudioSheetFit } from './StudioSheetFit';
+import { SheetMapFar, StudioSheetFit } from './StudioSheetFit';
 import type { SheetFacts } from './StudioSheetRow';
 import { StudioSheetRows } from './StudioSheetRows';
 import { StudioSideRows } from './StudioSideSheet';
@@ -114,6 +114,9 @@ export function StudioRoofSheet({
         </div>
         {/* A side's sheet, a face's or the roof's: each slides in when it takes the place. */}
         <div key={partKeyOf(part)} className="hg-roof-sheet-rows" data-part={part.kind}>
+          {part.kind === 'roof' ? (
+            <SheetMapFar studio={studio} sheet={sheet} words={words} />
+          ) : null}
           <PartRows facts={facts} studio={studio} rows={rows} sheet={sheet} />
           {waits ? (
             <p className="hg-sheet-check">

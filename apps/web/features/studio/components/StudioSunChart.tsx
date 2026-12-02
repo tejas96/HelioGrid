@@ -6,6 +6,7 @@ import { Button, IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
 import type { Ref } from 'react';
 import { useFocusBack } from '../hooks/use-focus-back';
 import { usePauseWhenHidden } from '../hooks/use-pause-hidden';
+import { StudioMapHeightFar } from './StudioMapHeightFar';
 import { StudioTimeStrip } from './StudioTimeStrip';
 
 /** The chart's frame, in its own units: the width and height, and the room for the axes. */
@@ -124,6 +125,9 @@ export function StudioSunChart({
           </IconButton>
         </span>
       </div>
+      {studio.sunShadeFar === null ? null : (
+        <StudioMapHeightFar studio={studio} far={studio.sunShadeFar} words={words} />
+      )}
       {chart === null ? (
         <ChartWait studio={studio} words={words} />
       ) : (

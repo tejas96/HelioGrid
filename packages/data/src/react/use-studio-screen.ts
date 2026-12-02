@@ -147,6 +147,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     site,
     pin,
     date: sun.view.sunBar.view?.date ?? null,
+    heights: roof.view.heights,
   });
   const numbers = roof.numbersNow(roofSheet, sheet.state.sheetPart);
   const lidar = useLidar({

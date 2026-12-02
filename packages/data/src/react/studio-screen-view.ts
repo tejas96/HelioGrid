@@ -39,6 +39,7 @@ import type { OwnPictureMoves, OwnPictureView } from './use-own-picture-screen';
 import type { RoofSheetMoves, RoofSheetState } from './use-roof-sheet';
 import type { StairsMoves, StairsView } from './use-studio-stairs';
 import type { SunBarMoves, SunBarState } from './use-sun-bar';
+import type { SunShadeFar } from './use-sun-shade';
 
 /** The studio screen's view model (`T-M05-002`): what its hook assembles for the web and the phone. */
 
@@ -130,6 +131,8 @@ export interface StudioScreen
     /** The map dragged on the 3D to `to`, metres east and north. */
     readonly dragMap: (to: { east: number; north: number }) => void;
     readonly mapBack: () => void;
+    /** Roof `roof` handed back to the data: it stands at the map's height for it (D3). */
+    readonly takeMapHeight: (roof: number) => void;
     /** Google's straight-down picture is shown in place of the sky picture, for this opening. */
     readonly straightDown: boolean;
     readonly showStraightDown: (on: boolean) => void;
@@ -152,6 +155,8 @@ export interface StudioScreen
   readonly sunChartRoof: number;
   /** The time strip's shade line: that roof's shade on the day picked, or why it is not known. */
   readonly sunShade: SunShadeShown;
+  /** The height map far above or below that roof, which puts its shade in doubt; `null` when near. */
+  readonly sunShadeFar: SunShadeFar | null;
   readonly editing: StudioEditing;
   readonly saving: StudioSaveState;
   /** A change waits, not sent: no connection, or the api did not save it. Leaving loses it. */

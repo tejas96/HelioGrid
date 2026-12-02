@@ -172,3 +172,17 @@ describe('the warning mark and Back to automatic (B4, M4, M9)', () => {
     expect(picks(design as StudioDocument, [clearFit('a')]).sheet?.mine).toBe(mine);
   });
 });
+
+describe('a roof far from the scan’s height carries the warning mark (D3)', () => {
+  it.each([
+    ['a person’s 6.1 against a clear 23.0 read', 6.1, 23, true, [0]],
+    ['a person’s 9.6 against a clear 9.25 read', 9.6, 9.25, true, []],
+    ['a person’s 21.5 against a clear 23.0 read: far at 1.5', 21.5, 23, true, [0]],
+    ['a person’s 21.6 against a clear 23.0 read: near', 21.6, 23, true, []],
+    ['a person’s 24.5 against a clear 23.0 read: far above the scan', 24.5, 23, true, [0]],
+    ['an unclear read: warned as before', 23, 23, false, [0]],
+  ])('%s', (_why, metres, scanM, clear, warned) => {
+    const design = designOf(roofOf('a', 0, { metres, setBy: 'person' }));
+    expect(picks(design, [fitOf('a', scanM, null, clear)]).warned).toEqual(warned);
+  });
+});

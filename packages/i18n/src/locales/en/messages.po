@@ -26630,6 +26630,11 @@ msgid "Use {number} for another lead"
 msgstr "Use {number} for another lead"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-site.ts:48
+msgid "Use {value}"
+msgstr "Use {value}"
+
+#. js-lingui-explicit-id
 #: src/copy/sign-in.ts:99
 msgid "Use a different Google account"
 msgstr "Use a different Google account"

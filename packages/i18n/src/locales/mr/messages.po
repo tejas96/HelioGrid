@@ -26630,6 +26630,11 @@ msgid "Use {number} for another lead"
 msgstr "{number} दुसऱ्या लीडसाठी वापरा"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-site.ts:48
+msgid "Use {value}"
+msgstr "{value} वापरा"
+
+#. js-lingui-explicit-id
 #: src/copy/sign-in.ts:99
 msgid "Use a different Google account"
 msgstr "दुसरे Google खाते वापरा"
