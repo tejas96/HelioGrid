@@ -96,10 +96,10 @@ describe('the moment’s part: the sun, its time and the sky', () => {
 });
 
 describe('the sky and the light (S2.3)', () => {
-  it('a sun set 1° under the west: lit from the west just over the horizon, warm, no shadows', () => {
+  it('a sun set 1° under the west: lit from the west just over the horizon, warm, no shade', () => {
     const light = sceneLightViewOf({ azimuthDegrees: 250, elevationDegrees: -1 });
     expect(light.toward).toEqual(towardSunOf({ azimuthDegrees: 250, elevationDegrees: 2 }));
-    expect([light.warmth, light.shadows]).toEqual([1, false]);
+    expect([light.warmth, light.shade, light.up]).toEqual([1, 0, false]);
   });
 
   it('a high sun lights from where it stands', () => {

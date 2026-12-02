@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { HeightGrid } from '../../src/studio/site-grid';
-import type { CalendarDay } from '../../src/studio/site-sun';
+import { type CalendarDay, siteMidnightMs, sunPathOf } from '../../src/studio/site-sun';
 import { chartEyeOf } from '../../src/studio/site-sun-blockers';
 import { sunChartOf, sunDayShadeOf } from '../../src/studio/site-sun-chart';
 import { sunChartRoofOf, sunShadeShownOf } from '../../src/studio/site-sun-shown';
@@ -169,6 +169,68 @@ describe('a roof’s shade on any day', () => {
         on: { year: 2026, month: 12, day: 21 },
       }),
     ).toEqual([]);
+  });
+
+  it('the sun comes out at the day’s last sample: the line is bright at its end, not dim to sunset', () => {
+    // Hills hide the whole sky but one notch, where the sun stands at the day's last sample.
+    const start = siteMidnightMs(KOLKATA, FEB_14);
+    const up = sunPathOf(SANGLI, start, start + 86_400_000, 5 * 60_000).filter(
+      (point) => point.elevationDegrees > 0,
+    );
+    const last = up[up.length - 1];
+    if (last === undefined) throw new Error('no sun');
+    const stepDeg = 0.25;
+    const at = Math.round(last.azimuthDegrees / stepDeg);
+    const elevationsDeg = Array.from({ length: 360 / stepDeg }, (_, i) =>
+      Math.abs(i - at) <= 1 ? 0 : 85,
+    );
+    const shade = sunDayShadeOf({
+      skyline: { stepDeg, elevationsDeg },
+      place: SANGLI,
+      timeZone: KOLKATA,
+      on: FEB_14,
+    });
+    expect(shade).toHaveLength(1);
+    expect(shade[0]?.fromShare).toBe(0);
+    expect(shade[0]?.toShare).toBeLessThan(1);
+    expect(shade[0]?.toShare).toBeGreaterThan(0.95);
+  });
+
+  it('the midnight sun (Tromsø, 21 Jun), hills 10° high: shade while the sun is low, by the line’s own ends', () => {
+    const tromso = { latitude: 69.65, longitude: 18.96 };
+    const on = { year: 2026, month: 6, day: 21 };
+    const shade = sunDayShadeOf({
+      skyline: chartOf(0, 10).skyline,
+      place: tromso,
+      timeZone: 'Europe/Oslo',
+      on,
+    });
+    // The sun stays up all day and dips under 10° round midnight: shade at both ends of the line.
+    expect(shade.length).toBeGreaterThanOrEqual(2);
+    expect(shade[0]?.fromShare).toBe(0);
+    expect(shade[shade.length - 1]?.toShare).toBe(1);
+    for (const stretch of shade) {
+      expect(stretch.fromShare).toBeLessThan(stretch.toShare);
+      expect(stretch.fromShare).toBeGreaterThanOrEqual(0);
+      expect(stretch.toShare).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('a sunset after midnight (Reykjavik, 21 Jun): the day’s shade is of its own line, sunrise to that sunset', () => {
+    const reykjavik = { latitude: 64.15, longitude: -21.94 };
+    const shade = sunDayShadeOf({
+      skyline: chartOf(0, 5).skyline,
+      place: reykjavik,
+      timeZone: 'Atlantic/Reykjavik',
+      on: { year: 2026, month: 6, day: 21 },
+    });
+    // Low hills hide the sun just after it rises (near 03:00) and before it sets, a little after
+    // midnight: the evening's shade runs to the line's end, which the day before's sun has no part in.
+    expect(shade).toHaveLength(2);
+    expect(shade[0]?.fromShare).toBe(0);
+    expect(shade[0]?.from.hour).toBeGreaterThanOrEqual(2);
+    expect(shade[1]?.from.hour).toBeGreaterThanOrEqual(20);
+    expect(shade[1]?.toShare).toBe(1);
   });
 
   it('the chart’s three days are this same shade: never a second copy', () => {

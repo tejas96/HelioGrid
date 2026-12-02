@@ -21,7 +21,7 @@ export interface SunSkyShown {
   /** A tap on a ghost path: that day becomes the day picked, as its chip does (rule S1). */
   readonly pickDay: StudioScreen['moves']['pickSunDay'];
   /** The shade's casters; how deep the shade is comes with the light. */
-  readonly shade: Omit<Parameters<typeof StudioSiteShade>[0], 'shade'>;
+  readonly shade: Parameters<typeof StudioSiteShade>[0];
 }
 
 /** The path marks every second hour, every third on a phone, where room is short. */

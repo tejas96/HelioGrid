@@ -19,6 +19,8 @@ import { usePressAway } from '../hooks/use-press-away';
 
 type Moves = StudioScreen['moves'];
 const NO_SHADE: readonly SunShade[] = [];
+/** The row while its times are on their way: it stays in its place, and a press does nothing. */
+const NOTHING = () => {};
 /** The day line in the shade layer's own units: sunrise at 0, sunset at 1, and as high. */
 const LINE = 1;
 
@@ -189,7 +191,11 @@ function DayLine({
           <span className="hg-spoken-only">{set}</span>
         </span>
       </div>
-      <output className="hg-time-now">{now}</output>
+      {/* Drawn for the eye alone: the handle speaks the time, and a live region here would read it
+          on every frame of a play. */}
+      <span className="hg-time-now" aria-hidden="true">
+        {now}
+      </span>
     </>
   );
 }
@@ -216,21 +222,22 @@ const ShadeLine = memo(function ShadeLine({
   onRetry: () => void;
 }) {
   const format = useFormat();
-  if (shade.kind === 'loading') {
+  // One button through every state, so the keyboard's focus stays on the row when a retry turns it
+  // to loading and then to the shade times.
+  if (shade.kind !== 'known') {
+    const failed = shade.kind === 'failed';
     return (
-      <p className="hg-time-shade-line" data-state="loading" role="status">
-        {words.sunChartWait('loading')}
-      </p>
-    );
-  }
-  if (shade.kind === 'failed') {
-    return (
-      <Pressable className="hg-time-shade-line" accessibilityRole="button" onPress={onRetry}>
+      <Pressable
+        className="hg-time-shade-line"
+        accessibilityRole="button"
+        accessibilityState={failed ? {} : { busy: true, disabled: true }}
+        onPress={failed ? onRetry : NOTHING}
+      >
         <span className="hg-time-shade-words">
-          {words.sunChartWait('failed')}
-          <span className="hg-spoken-only">{words.tryAgain}</span>
+          {words.sunChartWait(shade.kind)}
+          {failed ? <span className="hg-spoken-only">{words.tryAgain}</span> : null}
         </span>
-        <ShellGlyph name="retry" size="sm" tone="current" />
+        {failed ? <ShellGlyph name="retry" size="sm" tone="current" /> : null}
       </Pressable>
     );
   }

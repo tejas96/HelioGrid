@@ -2,12 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { localMinutes } from '../../src/format/zone';
 import { siteDayOf, siteTimeZoneOf, sunIsUp } from '../../src/studio/site-sun';
 import { compassPointOf, sunBarViewOf } from '../../src/studio/site-sun-bar';
-import {
-  sunPickDay,
-  sunPickOpened,
-  sunPickReopened,
-  sunPickSlid,
-} from '../../src/studio/site-sun-pick';
+import { sunPickDay, sunPickOpened, sunPickSlid } from '../../src/studio/site-sun-pick';
 
 /**
  * The sun bar (`T-M05-002`, part g, board G8–G13): the day chips for each half of the globe, the
@@ -112,36 +107,6 @@ describe('the handle at the line’s end', () => {
     const last = Math.floor(line.spanMinutes);
     expect(sunPickSlid(pick, line, last).atMs).toBe(line.toMs);
     expect(sunPickSlid(pick, line, last - 1).atMs).toBe(line.fromMs + (last - 1) * 60_000);
-  });
-});
-
-describe('the strip opened again (B1)', () => {
-  const now = NOON_IN_INDIA;
-
-  it('with no pick kept, it opens on today at the site’s now', () => {
-    expect(sunPickReopened(null, SANGLI, KOLKATA, now)).toEqual(
-      sunPickOpened(SANGLI, KOLKATA, now),
-    );
-  });
-
-  it('the pick the person made is kept: its day, at its clock time', () => {
-    const made = sunPickDay(
-      { day: 'today', atMs: Date.UTC(2026, 10, 26, 3, 30) },
-      'winter',
-      SANGLI,
-      KOLKATA,
-      now,
-    );
-    expect(sunPickReopened(made, SANGLI, KOLKATA, now)).toEqual(made);
-  });
-
-  it('a pick of Today kept past midnight opens on the new today, at the same clock time', () => {
-    const made = { day: 'today' as const, atMs: Date.UTC(2026, 10, 26, 3, 30) };
-    const nextDay = now + 86_400_000;
-    const again = sunPickReopened(made, SANGLI, KOLKATA, nextDay);
-    expect(again.day).toBe('today');
-    expect(siteDayOf(KOLKATA, again.atMs)).toEqual({ year: 2026, month: 11, day: 27 });
-    expect(clockIn(KOLKATA, again.atMs)).toBe('09:00');
   });
 });
 

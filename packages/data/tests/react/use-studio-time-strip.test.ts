@@ -4,6 +4,7 @@ import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { readSiteInPlace } from '../../src/react/site-readers';
 import { box, opened, personsPlace, scanned, TRACED } from './lidar-origin';
+import { stored } from './studio-document-origin';
 import { origin, SANGLI, settle } from './studio-origin';
 
 /**
@@ -264,5 +265,34 @@ describe('a date of the person’s own', () => {
     ]);
     // The calendar does not come back with the strip.
     expect(bar.calendar).toBe(false);
+  });
+});
+
+/**
+ * The site's own clock under an open pick (R21): until the site data comes the company's clock
+ * stands in; when the site's clock is another, the pick is brought onto its day's line.
+ */
+describe('the site’s clock becomes known while the strip is open', () => {
+  it('a pick whose instant is off the day’s line by the site’s clock comes onto it', async () => {
+    origin.site = { ...origin.site, pin: SANGLI.pin };
+    personsPlace();
+    // 17:40 in India on 26 Nov 2026: 02:10 on the 27th by a clock 14 hours east of Greenwich.
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.UTC(2026, 10, 26, 12, 10));
+    try {
+      // No site data answers at first: the company's clock (India's) is the site's.
+      const view = await opened(true, null);
+      act(() => view.result.current.moves.see('3d'));
+      act(() => view.result.current.moves.openSun());
+      expect(view.result.current.sunBar.view?.line?.at.hhmm).toBe('17:40');
+      stored.siteData = { ...scanned(), timeZone: 'Pacific/Kiritimati' };
+      act(() => view.result.current.site.retry());
+      await waitFor(() => expect(view.result.current.site.read.kind).toBe('ready'));
+      const line = view.result.current.sunBar.view?.line;
+      expect(line?.minutes).toBeGreaterThanOrEqual(0);
+      expect(line?.minutes).toBeLessThanOrEqual(line?.spanMinutes ?? 0);
+      expect(view.result.current.sunBar.view?.sun).not.toBeNull();
+    } finally {
+      clock.mockRestore();
+    }
   });
 });

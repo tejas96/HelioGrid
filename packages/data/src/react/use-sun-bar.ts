@@ -22,6 +22,7 @@ import {
   sunPickDate,
   sunPickDay,
   sunPickedOf,
+  sunPickOnLine,
   sunPickReopened,
   sunPickSlid,
   sunPlayedTo,
@@ -99,6 +100,16 @@ export function useSunBar({
   const opening = useMemo(() => (pin === null ? null : sceneSunAt(pin, opened.current)), [pin]);
   // The day is worked once for the day, the place and the clock; a play moves only the moment.
   const shown = sun?.open ? sun : null;
+  // The site's own clock becomes known under a pick the company's clock stood in for: the pick is
+  // brought onto its day's line by the site's clock, so the handle and the sun are never off it.
+  useEffect(() => {
+    if (pin === null || timeZone === null) return;
+    setSun((held) => {
+      if (held === null) return held;
+      const pick = sunPickOnLine(held.pick, pin, timeZone, held.nowMs);
+      return pick === held.pick ? held : { ...held, pick };
+    });
+  }, [pin, timeZone]);
   // A chip's key or the date itself: the same value at every moment of the pick's day.
   const picked = shown === null ? null : sunPickedOf(shown.pick);
   const nowMs = shown?.nowMs ?? null;
@@ -151,7 +162,7 @@ export function useSunBar({
         ready((place, clock) => {
           const now = Date.now();
           setSun((held) => {
-            const kept = held?.own === true ? held.pick : null;
+            const kept = held?.own === true ? held : null;
             const pick = sunPickReopened(kept, place, clock, now);
             return { pick, nowMs: now, open: true, own: kept !== null };
           });

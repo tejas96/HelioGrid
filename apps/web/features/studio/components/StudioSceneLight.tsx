@@ -45,7 +45,7 @@ const SKY_LIGHT = 0.8;
 const SUN_LIGHT = 2.4;
 /**
  * The sun's light from where the sun stands (`T-M05-002`, S2.3): warm and long when low, white when
- * high, a warm glow with no shadows once it sets; the sky's fill never lets the scene go black. Its
+ * high, its shadows fading out as it comes down to the horizon, a warm glow once it sets; the sky's fill never lets the scene go black. Its
  * shadow map is as sharp as the view's detail allows; a new size is a new light, as three.js keeps
  * a map once made.
  */
@@ -69,7 +69,10 @@ export const StudioSunLight = memo(function StudioSunLight({
   sunOpen: boolean;
   lidar: boolean;
 }) {
-  const casts = (sunOpen || lidar) && light.shadows;
+  // The sun casts while it is up; how deep its shadows are is the light's own share (`shade`),
+  // which fades to none toward the horizon — on the picture, the roofs and the scan alike — so
+  // nothing snaps off at the end of the day line and a play never switches the casting.
+  const casts = (sunOpen || lidar) && light.up;
   // The light looks at the roofs' middle: its shadow box is laid round them.
   const target = useMemo(() => new Object3D(), []);
   const [east, up, south] = light.toward;
@@ -96,6 +99,7 @@ export const StudioSunLight = memo(function StudioSunLight({
         intensity={SUN_LIGHT * light.sun}
         color={colour}
         castShadow={casts}
+        shadow-intensity={light.shade}
         shadow-mapSize={[shadowMapPx, shadowMapPx]}
         shadow-camera-left={-half}
         shadow-camera-right={half}

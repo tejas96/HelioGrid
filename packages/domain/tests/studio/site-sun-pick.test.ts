@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { localMinutes } from '../../src/format/zone';
-import { calendarDayIso, calendarDayOfIso } from '../../src/studio/site-sun';
+import { calendarDayIso, calendarDayOfIso, siteDayOf } from '../../src/studio/site-sun';
 import { sunBarViewOf } from '../../src/studio/site-sun-bar';
 import {
   type SunPick,
   sunPickDate,
   sunPickDay,
+  sunPickOnLine,
+  sunPickOpened,
   sunPickReopened,
 } from '../../src/studio/site-sun-pick';
 
@@ -97,7 +99,94 @@ describe('a date of the person’s own', () => {
 
   it('kept past a close, it opens again on that date at its clock time, whatever today is', () => {
     const made = sunPickDate(AT_1410, FEB_14, SANGLI, KOLKATA, NOW);
-    expect(sunPickReopened(made, SANGLI, KOLKATA, NOW + 3 * 86_400_000)).toEqual(made);
+    const kept = { pick: made, nowMs: NOW };
+    expect(sunPickReopened(kept, SANGLI, KOLKATA, NOW + 3 * 86_400_000)).toEqual(made);
+  });
+});
+
+/**
+ * The strip opened again (B1): the pick the person made is kept — its day as the chips name it
+ * now, at the clock time it was left at, counted from its own day's midnight.
+ */
+describe('the strip opened again', () => {
+  const REYKJAVIK = { latitude: 64.15, longitude: -21.94 };
+  const ICELAND = 'Atlantic/Reykjavik';
+  const SUMMER_NOW = Date.UTC(2026, 5, 21, 12);
+
+  it('with no pick kept, it opens on today at the site’s now', () => {
+    expect(sunPickReopened(null, SANGLI, KOLKATA, NOW)).toEqual(
+      sunPickOpened(SANGLI, KOLKATA, NOW),
+    );
+  });
+
+  it('a chip’s pick is kept: its day, at its clock time', () => {
+    const made = sunPickDay(AT_1410, 'winter', SANGLI, KOLKATA, NOW);
+    expect(sunPickReopened({ pick: made, nowMs: NOW }, SANGLI, KOLKATA, NOW)).toEqual(made);
+  });
+
+  it('a pick of Today kept past midnight opens on the new today, at the same clock time', () => {
+    const nextDay = NOW + 86_400_000;
+    const again = sunPickReopened({ pick: AT_1410, nowMs: NOW }, SANGLI, KOLKATA, nextDay);
+    expect(again.day).toBe('today');
+    expect(siteDayOf(KOLKATA, again.atMs)).toEqual({ year: 2026, month: 11, day: 27 });
+    expect(clockIn(KOLKATA, again.atMs)).toBe('14:10');
+  });
+
+  it('a pick left at sunset opens again at sunset', () => {
+    const line = sunBarViewOf(AT_1410, SANGLI, KOLKATA, NOW).line;
+    const atSunset: SunPick = { day: 'today', atMs: line?.toMs ?? 0 };
+    const again = sunPickReopened({ pick: atSunset, nowMs: NOW }, SANGLI, KOLKATA, NOW);
+    expect(again.atMs).toBe(line?.toMs);
+  });
+
+  it('a sunset after midnight (Reykjavik in June): a pick left at the line’s end opens there again', () => {
+    const june: SunPick = { day: 'summer', atMs: Date.UTC(2026, 5, 21, 12) };
+    const line = sunBarViewOf(june, REYKJAVIK, ICELAND, SUMMER_NOW).line;
+    if (line === null) throw new Error('no line');
+    // The sun sets after the calendar day's own midnight: the line's end is on the next date.
+    expect(siteDayOf(ICELAND, line.toMs).day).toBe(22);
+    const atEnd: SunPick = { day: 'summer', atMs: line.toMs };
+    const again = sunPickReopened(
+      { pick: atEnd, nowMs: SUMMER_NOW },
+      REYKJAVIK,
+      ICELAND,
+      SUMMER_NOW,
+    );
+    expect(again.atMs).toBe(line.toMs);
+  });
+
+  it('the midnight sun (Tromsø in June): a pick left at the day’s end opens there again', () => {
+    const june: SunPick = { day: 'summer', atMs: Date.UTC(2026, 5, 21, 10) };
+    const line = sunBarViewOf(june, TROMSO, 'Europe/Oslo', SUMMER_NOW).line;
+    if (line === null) throw new Error('no line');
+    const atEnd: SunPick = { day: 'summer', atMs: line.toMs };
+    const again = sunPickReopened(
+      { pick: atEnd, nowMs: SUMMER_NOW },
+      TROMSO,
+      'Europe/Oslo',
+      SUMMER_NOW,
+    );
+    expect(again.atMs).toBe(line.toMs);
+  });
+});
+
+/**
+ * The site's clock becomes known under an open pick (R21): the pick stays the instant it was, if
+ * that instant lies on its day's line by the new clock; else it comes onto the line.
+ */
+describe('the pick as the site’s own clock becomes known', () => {
+  it('the same clock: nothing changes', () => {
+    expect(sunPickOnLine(AT_1410, SANGLI, KOLKATA, NOW)).toBe(AT_1410);
+  });
+
+  it('a clock whose today is another date: an instant off that day’s line comes to its nearer end', () => {
+    // 17:40 in India on 26 Nov is 02:10 on 27 Nov by a clock 14 hours east of Greenwich.
+    const evening: SunPick = { day: 'today', atMs: Date.UTC(2026, 10, 26, 12, 10) };
+    const far = 'Pacific/Kiritimati';
+    const moved = sunPickOnLine(evening, SANGLI, far, evening.atMs);
+    const view = sunBarViewOf(moved, SANGLI, far, evening.atMs);
+    expect(view.line?.minutes).toBe(0);
+    expect(view.sun).not.toBeNull();
   });
 });
 

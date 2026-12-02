@@ -1,5 +1,5 @@
 import type { Coordinate } from '../format/areas';
-import { type Eye, type Skyline, shadeStretches } from './site-skyline';
+import { type Eye, type Skyline, shadeStretches, skylineAtBearing } from './site-skyline';
 import {
   type CalendarDay,
   siteClockOf,
@@ -44,10 +44,11 @@ function dayOf(key: SunChartDay, year: number): CalendarDay {
 
 /**
  * A roof's shade on one day of the site's calendar, from the skyline it sees (the time strip's row
- * 3, and the chart's three days): the stretches the sun is behind the skyline, a sample each 5
- * minutes of the site's clock, as clock times and as shares of the day line. A stretch that begins
- * at the day's first sun, or ends at its last, runs to the line's own end: the sun rose, or set,
- * behind the skyline. None on a day with no line.
+ * 3, and the chart's three days): the stretches of the day's own line — its sunrise to the sunset
+ * after it, past midnight where it sets so late — that the sun is behind the skyline, a sample
+ * each 5 minutes of the site's clock, as clock times and as shares of the line. A stretch that
+ * begins at the day's first sun, or is still in shade at its last, runs to the line's own end: the
+ * sun rose, or set, behind the skyline. None on a day with no line.
  */
 export function sunDayShadeOf(input: {
   readonly skyline: Skyline;
@@ -58,18 +59,23 @@ export function sunDayShadeOf(input: {
   const { skyline, place, timeZone, on } = input;
   const line = sunSpanOf(sunDayLightOf(place, timeZone, on));
   if (line === null) return [];
-  const start = siteMidnightMs(timeZone, on);
-  const path = sunPathOf(place, start, start + MS_PER_DAY, STEP_MS);
-  const up = path.filter((point) => point.elevationDegrees > 0);
-  const first = up[0]?.atMs;
-  const last = up[up.length - 1]?.atMs;
+  // The clock's 5-minute marks that lie on the line, counted from the day's midnight.
+  const midnight = siteMidnightMs(timeZone, on);
+  const first = midnight + Math.ceil((line.fromMs - midnight) / STEP_MS) * STEP_MS;
+  const last = midnight + Math.floor((line.toMs - midnight) / STEP_MS) * STEP_MS;
+  if (last < first) return [];
+  const up = sunPathOf(place, first, last, STEP_MS).filter((point) => point.elevationDegrees > 0);
+  const sunrise = up[0];
+  const sunset = up[up.length - 1];
+  if (sunrise === undefined || sunset === undefined) return [];
+  const setsInShade = sunset.elevationDegrees < skylineAtBearing(skyline, sunset.azimuthDegrees);
   const share = (atMs: number) =>
     Math.min(1, Math.max(0, (atMs - line.fromMs) / (line.toMs - line.fromMs)));
-  return shadeStretches(path, skyline).map((stretch) => ({
+  return shadeStretches(up, skyline).map((stretch) => ({
     from: clockOf(timeZone, stretch.fromMs),
     to: clockOf(timeZone, stretch.toMs),
-    fromShare: stretch.fromMs === first ? 0 : share(stretch.fromMs),
-    toShare: stretch.toMs === last ? 1 : share(stretch.toMs),
+    fromShare: stretch.fromMs === sunrise.atMs ? 0 : share(stretch.fromMs),
+    toShare: setsInShade && stretch.toMs === sunset.atMs ? 1 : share(stretch.toMs),
   }));
 }
 

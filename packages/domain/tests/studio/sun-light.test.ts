@@ -39,20 +39,20 @@ describe('a sky that stays is the same sky (B2)', () => {
 
 describe('the light by the sun’s height', () => {
   it.each([
-    ['high: full sun, no warmth, shadows', 60, { sun: 1, warmth: 0, shadows: true }],
-    ['25° up: the sun is full and white', 25, { sun: 1, warmth: 0, shadows: true }],
-    ['5° up: warm, weaker, shadows long', 5, { sun: 0.57, warmth: 0.8, shadows: true }],
+    ['high: full sun, no warmth', 60, { sun: 1, warmth: 0, up: true }],
+    ['25° up: the sun is full and white', 25, { sun: 1, warmth: 0, up: true }],
+    ['5° up: warm, weaker, shadows long', 5, { sun: 0.57, warmth: 0.8, up: true }],
     [
       'on the horizon, as sunset counts it: the low sun’s light',
       -0.83,
-      { sun: 0.46, warmth: 1, shadows: false },
+      { sun: 0.46, warmth: 1, up: true },
     ],
-    ['set: a warm glow, no shadows', -0.84, { sun: 0.14, warmth: 1, shadows: false }],
+    ['set: a warm glow', -0.84, { sun: 0.14, warmth: 1, up: false }],
   ] as const)('%s', (_, elevation, light) => {
     const lit = sceneLightOf(elevation);
     expect(lit.sun).toBeCloseTo(light.sun, 2);
     expect(lit.warmth).toBeCloseTo(light.warmth, 2);
-    expect(lit.shadows).toBe(light.shadows);
+    expect(lit.up).toBe(light.up);
   });
 
   // The shade a shadow lays (B4): full with the sun well up, fading to nothing as the sun comes
@@ -67,7 +67,6 @@ describe('the light by the sun’s height', () => {
   ] as const)('the shade a shadow lays, %s', (_, elevation, shade) => {
     const lit = sceneLightOf(elevation);
     expect(lit.shade).toBeCloseTo(shade, 2);
-    expect(lit.shadows).toBe(shade > 0);
     // Up by the one horizon, with or without a shadow: the light's colour is the day's.
     expect(lit.up).toBe(elevation > -0.833);
   });

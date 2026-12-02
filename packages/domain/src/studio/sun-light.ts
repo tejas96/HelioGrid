@@ -52,8 +52,6 @@ export interface SceneLight {
    * side and lays no endless shadow, and the end of the day line has no jump.
    */
   readonly shade: number;
-  /** The sun casts shadows while they have any shade. */
-  readonly shadows: boolean;
   /** The sun is up, by the one horizon (`sunIsUp`): the day's light, not the glow after sunset. */
   readonly up: boolean;
 }
@@ -71,7 +69,7 @@ const SHADE_FULL_FROM_DEG = 8;
 
 export function sceneLightOf(elevationDegrees: number): SceneLight {
   if (!sunIsUp(elevationDegrees)) {
-    return { sun: SUN_SET, sky: SKY_SET, warmth: 1, shade: 0, shadows: false, up: false };
+    return { sun: SUN_SET, sky: SKY_SET, warmth: 1, shade: 0, up: false };
   }
   const high = clamp(elevationDegrees / WHITE_FROM_DEG);
   const shade = clamp(elevationDegrees / SHADE_FULL_FROM_DEG);
@@ -80,7 +78,6 @@ export function sceneLightOf(elevationDegrees: number): SceneLight {
     sky: SKY_FLOOR + (1 - SKY_FLOOR) * high,
     warmth: 1 - high,
     shade,
-    shadows: shade > 0,
     up: true,
   };
 }

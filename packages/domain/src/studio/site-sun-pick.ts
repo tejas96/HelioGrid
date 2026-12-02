@@ -84,22 +84,48 @@ function pickOn(
   return day === 'date' ? { day, on, atMs } : { day, atMs };
 }
 
+/** A pick kept past a close, with the now its day chips were read at: its own day is known by it. */
+export interface SunPickKept {
+  readonly pick: SunPick;
+  readonly nowMs: number;
+}
+
 /**
  * The strip opened again (B1): on the pick the person made — its day as the chips name it now, so
  * Today moves on past midnight, at the clock time it was left at — so a close, or a change of
- * view, loses neither; with none kept, as it first opens.
+ * view, loses neither; with none kept, as it first opens. The clock time is counted from the
+ * pick's own day's midnight, as its chips stood then: a line that ends after midnight (a northern
+ * summer's sunset, the midnight sun) keeps its end.
  */
 export function sunPickReopened(
-  kept: SunPick | null,
+  kept: SunPickKept | null,
   place: Coordinate,
   timeZone: string,
   nowMs: number,
 ): SunPick {
-  const chips = sunDayChips(place.latitude, siteDayOf(timeZone, nowMs));
-  const to = kept === null ? null : dateOf(kept, chips);
-  if (kept === null || to === null) return sunPickOpened(place, timeZone, nowMs);
-  const intoDay = kept.atMs - siteMidnightMs(timeZone, siteDayOf(timeZone, kept.atMs));
-  return pickOn(kept.day, to, intoDay, place, timeZone);
+  if (kept === null) return sunPickOpened(place, timeZone, nowMs);
+  const { pick } = kept;
+  const to = dateOf(pick, sunDayChips(place.latitude, siteDayOf(timeZone, nowMs)));
+  if (to === null) return sunPickOpened(place, timeZone, nowMs);
+  const then = sunDayChips(place.latitude, siteDayOf(timeZone, kept.nowMs));
+  return pickOn(pick.day, to, intoDayOf(pick, then, timeZone), place, timeZone);
+}
+
+/**
+ * The pick as the site's own clock becomes known under it (the company's clock stands in until the
+ * site data names the site's): the same instant, where it lies on its day's line by that clock;
+ * else brought onto the line. The same pick where nothing moves.
+ */
+export function sunPickOnLine(
+  pick: SunPick,
+  place: Coordinate,
+  timeZone: string,
+  nowMs: number,
+): SunPick {
+  const on = dateOf(pick, sunDayChips(place.latitude, siteDayOf(timeZone, nowMs)));
+  if (on === null) return pick;
+  const atMs = onLine(pick.atMs, sunDayLightOf(place, timeZone, on), timeZone, on);
+  return atMs === pick.atMs ? pick : { ...pick, atMs };
 }
 
 /** Another day chip: the same clock time on that day, kept within its sun. */

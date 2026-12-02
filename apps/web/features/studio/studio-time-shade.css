@@ -83,13 +83,9 @@
   color: var(--scene-sun-gold);
 }
 
-/* Shade times on their way: one quiet line, never an empty row, and nothing to press. */
-.hg-time-shade-line[data-state="loading"] {
-  margin: 0;
+/* Shade times on their way: one quiet line, never an empty row; a press does nothing yet. */
+.hg-time-shade-line[aria-busy="true"] {
   padding-inline: var(--sp-3);
   color: color-mix(in srgb, var(--scene-mark) 78%, transparent);
-}
-
-.hg-time-shade-line[data-state="loading"]::before {
-  content: none;
+  cursor: default;
 }
