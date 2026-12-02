@@ -98,12 +98,15 @@ export function sunPickDay(
   return pickOn(day, to, intoDay, place, timeZone);
 }
 
-/** The handle moved to `minutes` after sunrise, kept on the line. */
+/**
+ * The handle moved to `minutes` after sunrise, kept on the line. It moves a minute a step and a
+ * day is seldom a whole count of minutes long, so its last step is the line's end: sunset.
+ */
 export function sunPickSlid(
   pick: SunPick,
-  line: { readonly fromMs: number; readonly toMs: number },
+  line: { readonly fromMs: number; readonly toMs: number; readonly spanMinutes: number },
   minutes: number,
 ): SunPick {
-  const atMs = line.fromMs + minutes * MS_PER_MINUTE;
-  return { ...pick, atMs: Math.min(line.toMs, Math.max(line.fromMs, atMs)) };
+  if (minutes >= Math.floor(line.spanMinutes)) return { ...pick, atMs: line.toMs };
+  return { ...pick, atMs: Math.max(line.fromMs, line.fromMs + minutes * MS_PER_MINUTE) };
 }

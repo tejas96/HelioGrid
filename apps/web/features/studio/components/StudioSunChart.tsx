@@ -5,7 +5,7 @@ import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
 import type { Ref } from 'react';
 import { usePauseWhenHidden } from '../hooks/use-pause-hidden';
-import { StudioSunBar } from './StudioSunBar';
+import { StudioTimeStrip } from './StudioTimeStrip';
 
 /** The chart's frame, in its own units: the width and height, and the room for the axes. */
 const WIDE = 520;
@@ -234,13 +234,18 @@ function ChartWait({
   );
 }
 
-/** The sun at the foot: its bar, and the chart above it while open — the bar stays. */
+/** The sun at the foot: the time strip, and the chart above it while open — the strip stays. */
 export function StudioSunFoot(props: Parameters<typeof StudioSunChart>[0]) {
   usePauseWhenHidden(props.studio.sunBar.playing, props.studio.moves.pauseSun);
   return (
     <>
       {props.studio.sunBar.chart ? <StudioSunChart {...props} footRef={null} /> : null}
-      <StudioSunBar {...props} />
+      <StudioTimeStrip
+        studio={props.studio}
+        words={props.words}
+        alone={props.phone}
+        footRef={props.footRef}
+      />
     </>
   );
 }

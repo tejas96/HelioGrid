@@ -102,6 +102,19 @@ describe('the day picked', () => {
   });
 });
 
+describe('the handle at the line’s end', () => {
+  it('a slide to the line’s last whole minute lands on sunset: the handle reaches the end it reads', () => {
+    const pick = sunPickOpened(SANGLI, KOLKATA, NOON_IN_INDIA);
+    const line = sunBarViewOf(pick, SANGLI, KOLKATA, NOON_IN_INDIA).line;
+    if (line === null) throw new Error('no line');
+    // The day is not a whole count of minutes long, and the handle moves a minute a step.
+    expect(line.spanMinutes % 1).not.toBe(0);
+    const last = Math.floor(line.spanMinutes);
+    expect(sunPickSlid(pick, line, last).atMs).toBe(line.toMs);
+    expect(sunPickSlid(pick, line, last - 1).atMs).toBe(line.fromMs + (last - 1) * 60_000);
+  });
+});
+
 describe('the strip opened again (B1)', () => {
   const now = NOON_IN_INDIA;
 

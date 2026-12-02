@@ -20,7 +20,7 @@ import { StudioSaveMark } from './StudioSaveMark';
 import { StudioSizeCard } from './StudioSizeCard';
 import { StudioStepLine } from './StudioStepLine';
 import { StudioStepSwitcher } from './StudioStepSwitcher';
-import { StudioSunBearing } from './StudioSunBar';
+import { StudioSunBearing } from './StudioSunBearing';
 
 /**
  * The head's middle: the steps, while no job keeps them aside. While another person edits, the place

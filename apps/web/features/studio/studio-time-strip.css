@@ -1,0 +1,289 @@
+/* The one time strip (board frames 1 to 15), the same in the 3D view and in LiDAR. No card behind
+   it (the owner, on the board): the scene shows between its parts. Each part that holds words
+   keeps a small fill of its own — the sun glass, white marks, the gold of the day picked (scene
+   tokens) — so the words read on a bright sky and on a dark scan, in light and in dark alike.
+   Three thin rows: the days; Play, the day line, the time; the shade line. Sizes are the studio's
+   own table (`STUDIO_CHROME`): a row is a piece high, a tap is `touch-min`. */
+.hg-time-strip {
+  grid-row: 2 / -1;
+  grid-column: 1 / -1;
+  justify-self: center;
+  align-self: end;
+  z-index: 2;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--sp-2);
+  /* A little room between the rows, so a chip never touches the row under it. */
+  row-gap: calc(var(--sp-1) + var(--sp-0-5));
+  inline-size: min(100%, calc(var(--sp-24) * 5));
+  min-inline-size: 0;
+  box-sizing: border-box;
+  color: var(--scene-mark);
+  /* The fill of a part that holds words, and the soft shade under a mark that stands bare. */
+  --hg-time-fill: color-mix(in srgb, var(--scene-sun-glass) 64%, transparent);
+  --hg-time-shadow: 0 var(--hg-studio-line) var(--sp-0-5)
+    color-mix(in srgb, var(--scene-shade) 70%, transparent);
+  isolation: isolate;
+  /* Only its parts take a press: the scene between them stays the scene's. */
+  pointer-events: none;
+  animation: hg-sheet-up var(--dur-emphasised) var(--ease-enter) 1 both;
+}
+
+.hg-time-strip > *,
+.hg-time-days > * {
+  pointer-events: auto;
+}
+
+/* An upright phone (the owner's rule for the foot): what a person opens at the foot stands there
+   alone, across the whole width, with its own ×. */
+.hg-time-strip[data-alone="true"] {
+  inline-size: 100%;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+/* A round piece — Play, × — with its 44 px target kept round it. */
+.hg-time-play,
+.hg-time-close {
+  grid-row: 2;
+  display: grid;
+}
+
+.hg-time-play {
+  grid-column: 1;
+}
+
+.hg-time-close {
+  grid-column: 4;
+}
+
+.hg-time-play .hg-icon-button,
+.hg-time-close .hg-icon-button {
+  position: relative;
+  flex-shrink: 0;
+  inline-size: var(--studio-piece);
+  block-size: var(--studio-piece);
+  min-width: 0;
+  min-height: 0;
+}
+
+.hg-time-play .hg-icon-button::before,
+.hg-time-close .hg-icon-button::before {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((var(--studio-piece) - var(--touch-min)) / 2));
+}
+
+/* Play: a white bead in light and in dark, as the strip is the same in both. */
+.hg-time-play .hg-icon-button {
+  color: var(--scene-sun-ink);
+  background: var(--scene-mark);
+  box-shadow: var(--e2);
+}
+
+.hg-time-play .hg-icon-button > svg {
+  color: inherit;
+}
+
+.hg-time-close .hg-icon-button {
+  color: var(--scene-mark);
+  background: var(--hg-time-fill);
+}
+
+/* The day line: sunrise to sunset, the sun as its handle. */
+.hg-time-line {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-inline-size: 0;
+}
+
+.hg-time-rail {
+  flex: 1;
+  position: relative;
+  min-inline-size: 0;
+}
+
+.hg-time-rail .hg-slider-rail {
+  background: linear-gradient(
+    90deg,
+    var(--scene-sun-dawn),
+    var(--scene-sun-noon) 50%,
+    var(--scene-sun-dusk)
+  );
+  /* A hairline round the bare line keeps it clear on a bright sky. */
+  box-shadow: 0 0 0 var(--hg-studio-line) color-mix(in srgb, var(--scene-shade) 55%, transparent);
+}
+
+.hg-time-rail .hg-slider-fill {
+  background: transparent;
+}
+
+.hg-time-rail .hg-slider-range::-webkit-slider-thumb {
+  background: var(--scene-sun-disc);
+  box-shadow:
+    0 0 0 var(--sp-1) color-mix(in srgb, var(--scene-sun-gold) 35%, transparent),
+    0 0 var(--sp-4) var(--scene-sun-noon);
+}
+
+.hg-time-rail .hg-slider-range::-moz-range-thumb {
+  background: var(--scene-sun-disc);
+  box-shadow:
+    0 0 0 var(--sp-1) color-mix(in srgb, var(--scene-sun-gold) 35%, transparent),
+    0 0 var(--sp-4) var(--scene-sun-noon);
+}
+
+/* Sunrise and sunset at the line's two ends, where there is room. */
+.hg-time-end {
+  flex-shrink: 0;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-shadow: var(--hg-time-shadow);
+}
+
+/* The time: fixed at the line's end, so it never jumps as the sun moves. */
+.hg-time-now {
+  grid-column: 3;
+  grid-row: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: content-box;
+  block-size: var(--studio-piece);
+  min-inline-size: calc(var(--sp-10) + var(--sp-0-5));
+  padding-inline: var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--hg-time-fill);
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Row 1: the days, always in view, one tap each; the last chip is the date of the day picked.
+   Where the words are long (Hindi, Marathi on a phone) the row scrolls sideways; no word clips. */
+.hg-time-days {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+  gap: var(--sp-1);
+  min-inline-size: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* A row that scrolls clips what reaches past it, so its box is a tap high and pulled back to a
+     piece: the chips' 44 px targets stay whole, and the rows keep their places. */
+  padding-block: calc((var(--touch-min) - var(--studio-piece)) / 2);
+  margin-block: calc((var(--studio-piece) - var(--touch-min)) / 2);
+}
+
+/* Between and beside the chips, the scene takes the press. */
+.hg-time-strip > .hg-time-days {
+  pointer-events: none;
+}
+
+.hg-time-chips {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--sp-1);
+}
+
+/* A chip is a piece of the strip: drawn small, its 44 px target kept above and below it. */
+.hg-time-chip {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-inline-size: 0;
+  min-block-size: 0;
+  block-size: var(--studio-piece);
+  padding-inline: var(--sp-3);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-caption);
+  color: var(--scene-mark);
+  background: var(--hg-time-fill);
+}
+
+.hg-time-chip[role="radio"]::before {
+  content: "";
+  position: absolute;
+  inset-block: min(0px, calc((var(--studio-piece) - var(--touch-min)) / 2));
+  inset-inline: 0;
+}
+
+.hg-time-chip[aria-checked="true"] {
+  color: var(--scene-sun-ink);
+  background: var(--scene-sun-gold);
+  font-weight: var(--fw-semibold);
+}
+
+.hg-time-strip[data-alone="true"] .hg-time-chip {
+  padding-inline: calc(var(--sp-1) + var(--sp-0-5));
+}
+
+.hg-time-date {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Row 3: one pill of words with the chart's mark at its end; a tap opens the sun chart. */
+.hg-time-shade-line {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  justify-self: center;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-block-size: var(--studio-piece);
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  box-sizing: border-box;
+  padding-inline: var(--sp-3) var(--sp-2);
+  font-size: var(--fs-caption);
+  text-align: start;
+  color: var(--scene-mark);
+  border-radius: calc(var(--studio-piece) / 2);
+  background: var(--hg-time-fill);
+}
+
+/* Its 44 px target, kept above and below the thin row. */
+.hg-time-shade-line::before {
+  content: "";
+  position: absolute;
+  inset-block: min(0px, calc((var(--studio-piece) - var(--touch-min)) / 2));
+  inset-inline: 0;
+}
+
+.hg-time-shade-words {
+  flex: 1;
+  min-inline-size: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.hg-time-shade-line[aria-expanded="true"] > svg {
+  color: var(--scene-sun-gold);
+}
+
+/* The sun stays down all day: one line in the day line's place. */
+.hg-time-down {
+  grid-column: 1 / 4;
+  grid-row: 2;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  margin: 0;
+  min-block-size: var(--studio-piece);
+  padding-inline: var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--hg-time-fill);
+  font-size: var(--fs-caption);
+}
