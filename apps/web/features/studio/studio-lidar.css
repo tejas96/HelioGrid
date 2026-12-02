@@ -215,7 +215,7 @@
   }
 }
 
-/* The sun bar holds the foot: LiDAR's notes (waiting, failed, offline) stand just above it, never
+/* The time strip holds the foot: LiDAR's notes (waiting, failed, offline) stand just above it, never
    instead of it; the bar is measured (`--hg-foot-room`). */
 .hg-studio .hg-lidar-foot[data-above-sun="true"] {
   grid-row: 2 / -1;

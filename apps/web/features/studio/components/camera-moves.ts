@@ -7,7 +7,7 @@ import { Spherical, Vector3 } from 'three';
 
 /**
  * The studio camera's own moves, carried out on the rig (`T-M05-002`): a wheel's zoom about the
- * ground under the pointer, and the view the person gets when the sun's bar closes. The numbers
+ * ground under the pointer, and the view the person gets when the time strip closes. The numbers
  * are `domain`'s (`view-moves.ts`); this reads the rig and moves it.
  */
 
@@ -51,14 +51,14 @@ export function zoomRigAbout(
   return true;
 }
 
-/** The view before the sun's bar opened, and the sun's view the camera was flown to. */
+/** The view before the time strip opened, and the sun's view the camera was flown to. */
 export interface SunViews {
   readonly before: RigView;
   readonly sun: ViewPose;
 }
 
 /**
- * The view for the camera when the sun's bar closes: the person's own from before it, or the one
+ * The view for the camera when the time strip closes: the person's own from before it, or the one
  * they moved the sun's view to (`viewAfterSun`), looking at the height they looked at before.
  */
 export function viewAsSunCloses(rig: CameraControlsImpl, kept: SunViews): RigView {

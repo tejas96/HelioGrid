@@ -29,7 +29,7 @@ import {
 import { useCallback, useEffect, useInsertionEffect, useMemo, useRef, useState } from 'react';
 import { type SceneLightView, sceneLightViewOf } from './sun-sky-view';
 
-/** The sun bar's moves (`T-M05-002`, part g, board G8–G13). */
+/** The time strip's moves (`T-M05-002`, part g, board G8–G13). */
 export interface SunBarMoves {
   /**
    * The strip opens, in the 3D view or LiDAR: on the day and the time the person last picked, else
@@ -215,7 +215,7 @@ interface SunHeld {
 
 /**
  * The view's one setter: every way to the top view — picked, the pencil, the faces, the stairs —
- * closes the sun bar on the way, as the sun and its shade live in 3D.
+ * closes the time strip on the way, as the sun and its shade live in 3D.
  */
 export function viewSetterOf(
   setView: (next: StudioView) => void,
@@ -278,7 +278,7 @@ function useSunPlay(
   }, [on, still, change]);
 }
 
-/** A part over the sun bar (a roof's sheet, Roofs, LiDAR's card) pauses its play; it stays paused. */
+/** A part over the time strip (a roof's sheet, Roofs, LiDAR's card) pauses its play; it stays paused. */
 export function usePauseWhenCovered(covered: boolean, pause: () => void) {
   useEffect(() => {
     if (covered) pause();

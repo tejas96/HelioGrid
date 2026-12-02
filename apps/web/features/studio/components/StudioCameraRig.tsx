@@ -91,7 +91,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   arrowHeld: boolean;
   /** LiDAR is on: the view keeps to a tilt its scan reads at. */
   lidar: boolean;
-  /** The sun's bar is open: its view frames the day's path over the roofs; `null` while closed. */
+  /** The time strip is open: its view frames the day's path over the roofs; `null` while closed. */
   sun: SunFrame | null;
 }) {
   const controls = useRef<CameraControlsImpl>(null);
@@ -218,7 +218,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
     invalidate();
   }, [lidar]);
 
-  // The sun's bar opened out of the top view frames the day's path; closed, the person has the
+  // The time strip opened out of the top view frames the day's path; closed, the person has the
   // view they had before it — or, where they moved the sun's view, that one (`viewAfterSun`).
   const sunShown = sun !== null && view !== 'top';
   const openSun = () => {

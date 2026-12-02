@@ -173,7 +173,7 @@ export interface StudioScreen
    * now, or its noon after dark; `null` before the site is placed.
    */
   readonly light: SceneLightView | null;
-  /** The sun bar: the day and the moment picked, the day's path; closed with no view. */
+  /** The time strip: the day and the moment picked, the day's path; closed with no view. */
   readonly sunBar: SunBarState;
   /** The ground the design's roofs cover, which the camera frames; `null` before a roof. */
   readonly fit: GroundBox | null;

@@ -81,7 +81,7 @@ function openOf(parts: StudioMovesParts, roofStep: RoofStepState) {
 
 /**
  * The studio's moves, made once (`useStableMoves`): each acts on the newest state when it runs. A
- * part over the sun bar (a roof's sheet, Roofs, LiDAR's card) pauses its play; it stays paused.
+ * part over the time strip (a roof's sheet, Roofs, LiDAR's card) pauses its play; it stays paused.
  */
 export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
   const { playing } = parts.sun.view.sunBar;

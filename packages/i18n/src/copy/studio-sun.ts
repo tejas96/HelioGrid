@@ -6,8 +6,8 @@ import { shownAsSent } from './assembled';
 type T = Translator['t'];
 
 /**
- * The sun bar's words (`T-M05-002`, part g, board G8–G13): the day chips, the day line, play, the
- * bearing, and the sun chart's (G10). Clock times and dates come formatted by the market.
+ * The time strip's words (`T-M05-002`, part g): the day chips, the date chip, the day line, play,
+ * the shade line, where the sun stands, and the sun chart's. Clock times and dates come formatted by the market.
  */
 const SUN = {
   sun: /*i18n*/ { id: 'Sun' },
@@ -27,7 +27,6 @@ const SUN = {
   play: /*i18n*/ { id: 'Play the day' },
   pause: /*i18n*/ { id: 'Pause' },
   close: /*i18n*/ { id: 'Close the sun' },
-  chart: /*i18n*/ { id: 'Sun path and shade times' },
   down: /*i18n*/ { id: 'The sun stays down that day.' },
   sunrise: /*i18n*/ { id: 'Sunrise {time}' },
   sunset: /*i18n*/ { id: 'Sunset {time}' },
@@ -83,7 +82,6 @@ export function studioSunWords(t: T) {
     sunPlay: t(SUN.play),
     sunPause: t(SUN.pause),
     sunClose: t(SUN.close),
-    sunChart: t(SUN.chart),
     sunDown: t(SUN.down),
     sunBelow: t(SUN.below),
     /** A day chip: a season's name, or near the equator its date (`date`, from `sunDate`). */

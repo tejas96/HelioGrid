@@ -121,7 +121,7 @@ export interface StudioSceneProps {
    * goes dark and the flat picture steps aside for the scan.
    */
   lidar: LidarLayerShown;
-  /** The sun bar's sky and the day's path (part g); `null` while the bar is closed. */
+  /** The time strip's sky and the day's path (part g); `null` while the bar is closed. */
   sunSky: SunSkyShown | null;
   /**
    * Line up the picture: the straight-down picture's move, laid at its true size (`null`: the

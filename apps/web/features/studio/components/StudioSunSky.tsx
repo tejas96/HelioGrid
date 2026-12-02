@@ -45,7 +45,7 @@ export function pathRoom(fit: SceneFit | null) {
 
 /**
  * The day's path round the roofs and the sun's view's frame of it, where its noon sun stands;
- * `null` while the sun's bar is closed.
+ * `null` while the time strip is closed.
  */
 export function useSunPath(fit: SceneFit | null, sky: Pick<SunSkyShown, 'day'> | null) {
   const noon = sky?.day.noon ?? null;

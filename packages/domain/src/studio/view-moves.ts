@@ -2,7 +2,7 @@ import type { GroundPoint } from './ground';
 
 /**
  * The studio camera's own moves (`T-M05-002`): what a wheel asks of it, how far one wheel step
- * takes it, where it looks after a zoom at the pointer, and the view it has when the sun's bar
+ * takes it, where it looks after a zoom at the pointer, and the view it has when the time strip
  * closes. Pure numbers: the screen's camera carries them out.
  */
 
@@ -115,7 +115,7 @@ function sameView(a: ViewPose, b: ViewPose): boolean {
 }
 
 /**
- * The view the camera has when the sun's bar closes. Opening the bar flew it to the sun's view
+ * The view the camera has when the time strip closes. Opening the bar flew it to the sun's view
  * (`sun`): where the person left that view alone, they get back the view they had (`before`);
  * where they turned, moved or zoomed it, the view stays theirs, as it is (`now`).
  */

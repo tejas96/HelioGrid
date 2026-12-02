@@ -19,7 +19,7 @@ export type ToolsStudio = Pick<
 > & {
   /** A roof is picked in Roofs' bar: the magnet stands for the drags to come. */
   readonly roofPicked: boolean;
-  /** The sun's bar is open. */
+  /** The time strip is open. */
   readonly sunOpen: boolean;
 };
 

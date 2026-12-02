@@ -26,7 +26,7 @@ const normalBiasOf = (halfM: number, shadowMapPx: number) =>
 
 /**
  * Where the shadows fall (S2.5, H14): over the scan's ground while the scan shows, in LiDAR, with
- * the sun's bar open or not; else round the roofs as the picture scales them.
+ * the time strip open or not; else round the roofs as the picture scales them.
  */
 export function useShadowBox(
   scene: RoofScene,
