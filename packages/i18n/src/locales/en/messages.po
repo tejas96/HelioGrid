@@ -5771,7 +5771,7 @@ msgid "Back to assign roles"
 msgstr "Back to assign roles"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:40
+#: src/copy/studio-site.ts:37
 msgid "Back to automatic"
 msgstr "Back to automatic"
 
@@ -11000,7 +11000,7 @@ msgid "Height of low edge"
 msgstr "Height of low edge"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:33
+#: src/copy/studio-site.ts:30
 msgid "Height of the map"
 msgstr "Height of the map"
 
@@ -12685,11 +12685,6 @@ msgid "Less for {label}"
 msgstr "Less for {label}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:31
-msgid "Less see-through"
-msgstr "Less see-through"
-
-#. js-lingui-explicit-id
 #: src/copy/payment-acts.ts:11
 msgid "Less than what is left — the rest stays due"
 msgstr "Less than what is left — the rest stays due"
@@ -13430,7 +13425,7 @@ msgid "Lower slope"
 msgstr "Lower slope"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:34
+#: src/copy/studio-site.ts:31
 msgid "Lower the map"
 msgstr "Lower the map"
 
@@ -13597,12 +13592,12 @@ msgid "Mansard"
 msgstr "Mansard"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:45
+#: src/copy/studio-site.ts:42
 msgid "Map {by} above"
 msgstr "Map {by} above"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:46
+#: src/copy/studio-site.ts:43
 msgid "Map {by} below"
 msgstr "Map {by} below"
 
@@ -14104,11 +14099,6 @@ msgid "More for Design {number}"
 msgstr "More for Design {number}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:32
-msgid "More see-through"
-msgstr "More see-through"
-
-#. js-lingui-explicit-id
 #: src/copy/studio-sheet.ts:68
 msgid "More shapes"
 msgstr "More shapes"
@@ -14225,22 +14215,22 @@ msgid "Move the building up"
 msgstr "Move the building up"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:37
+#: src/copy/studio-site.ts:34
 msgid "Move the map down"
 msgstr "Move the map down"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:38
+#: src/copy/studio-site.ts:35
 msgid "Move the map left"
 msgstr "Move the map left"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:39
+#: src/copy/studio-site.ts:36
 msgid "Move the map right"
 msgstr "Move the map right"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:36
+#: src/copy/studio-site.ts:33
 msgid "Move the map up"
 msgstr "Move the map up"
 
@@ -19604,7 +19594,7 @@ msgid "Railing"
 msgstr "Railing"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:35
+#: src/copy/studio-site.ts:32
 msgid "Raise the map"
 msgstr "Raise the map"
 
@@ -21423,7 +21413,6 @@ msgstr "See your team's leads and follow-ups"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-picture.ts:36
-#: src/copy/studio-site.ts:30
 msgid "See-through"
 msgstr "See-through"
 
@@ -24173,22 +24162,22 @@ msgid "The height map is unclear here"
 msgstr "The height map is unclear here"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:41
+#: src/copy/studio-site.ts:38
 msgid "The height map is unclear here. Slide it if it looks wrong."
 msgstr "The height map is unclear here. Slide it if it looks wrong."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:42
+#: src/copy/studio-site.ts:39
 msgid "The height map reads {map} here: {by} above this roof."
 msgstr "The height map reads {map} here: {by} above this roof."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:43
+#: src/copy/studio-site.ts:40
 msgid "The height map reads {map} here: {by} below this roof."
 msgstr "The height map reads {map} here: {by} below this roof."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:44
+#: src/copy/studio-site.ts:41
 msgid "The height map reads {map} here: level with this roof."
 msgstr "The height map reads {map} here: level with this roof."
 
@@ -26666,7 +26655,7 @@ msgid "Use {number} for another lead"
 msgstr "Use {number} for another lead"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:48
+#: src/copy/studio-site.ts:45
 msgid "Use {value}"
 msgstr "Use {value}"
 

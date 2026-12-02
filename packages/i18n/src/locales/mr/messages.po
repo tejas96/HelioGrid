@@ -5771,7 +5771,7 @@ msgid "Back to assign roles"
 msgstr "भूमिका देण्याकडे परत"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:40
+#: src/copy/studio-site.ts:37
 msgid "Back to automatic"
 msgstr "पुन्हा आपोआप"
 
@@ -11000,7 +11000,7 @@ msgid "Height of low edge"
 msgstr "खालच्या कडेची उंची"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:33
+#: src/copy/studio-site.ts:30
 msgid "Height of the map"
 msgstr "नकाशाची उंची"
 
@@ -12685,11 +12685,6 @@ msgid "Less for {label}"
 msgstr "{label} साठी कमी"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:31
-msgid "Less see-through"
-msgstr "कमी पारदर्शक"
-
-#. js-lingui-explicit-id
 #: src/copy/payment-acts.ts:11
 msgid "Less than what is left — the rest stays due"
 msgstr "बाकीपेक्षा कमी — उरलेले देय राहील"
@@ -13430,7 +13425,7 @@ msgid "Lower slope"
 msgstr "खालचा उतार"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:34
+#: src/copy/studio-site.ts:31
 msgid "Lower the map"
 msgstr "नकाशा खाली करा"
 
@@ -13597,12 +13592,12 @@ msgid "Mansard"
 msgstr "मॅनसार्ड"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:45
+#: src/copy/studio-site.ts:42
 msgid "Map {by} above"
 msgstr "नकाशा {by} वर"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:46
+#: src/copy/studio-site.ts:43
 msgid "Map {by} below"
 msgstr "नकाशा {by} खाली"
 
@@ -14104,11 +14099,6 @@ msgid "More for Design {number}"
 msgstr "डिझाइन {number} साठी आणखी पर्याय"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:32
-msgid "More see-through"
-msgstr "जास्त पारदर्शक"
-
-#. js-lingui-explicit-id
 #: src/copy/studio-sheet.ts:68
 msgid "More shapes"
 msgstr "आणखी आकार"
@@ -14225,22 +14215,22 @@ msgid "Move the building up"
 msgstr "इमारत वर हलवा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:37
+#: src/copy/studio-site.ts:34
 msgid "Move the map down"
 msgstr "नकाशा खाली सरकवा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:38
+#: src/copy/studio-site.ts:35
 msgid "Move the map left"
 msgstr "नकाशा डावीकडे सरकवा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:39
+#: src/copy/studio-site.ts:36
 msgid "Move the map right"
 msgstr "नकाशा उजवीकडे सरकवा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:36
+#: src/copy/studio-site.ts:33
 msgid "Move the map up"
 msgstr "नकाशा वर सरकवा"
 
@@ -19604,7 +19594,7 @@ msgid "Railing"
 msgstr "रेलिंग"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:35
+#: src/copy/studio-site.ts:32
 msgid "Raise the map"
 msgstr "नकाशा वर उचला"
 
@@ -21423,7 +21413,6 @@ msgstr "तुमच्या टीमच्या लीड आणि फॉ�
 
 #. js-lingui-explicit-id
 #: src/copy/studio-picture.ts:36
-#: src/copy/studio-site.ts:30
 msgid "See-through"
 msgstr "पारदर्शकता"
 
@@ -24173,22 +24162,22 @@ msgid "The height map is unclear here"
 msgstr "इथे उंचीचा नकाशा स्पष्ट नाही"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:41
+#: src/copy/studio-site.ts:38
 msgid "The height map is unclear here. Slide it if it looks wrong."
 msgstr "इथे उंचीचा नकाशा स्पष्ट नाही. चुकीचे वाटल्यास ते सरकवा."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:42
+#: src/copy/studio-site.ts:39
 msgid "The height map reads {map} here: {by} above this roof."
 msgstr "इथे उंचीचा नकाशा {map} दाखवतो: या छतापेक्षा {by} वर."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:43
+#: src/copy/studio-site.ts:40
 msgid "The height map reads {map} here: {by} below this roof."
 msgstr "इथे उंचीचा नकाशा {map} दाखवतो: या छतापेक्षा {by} खाली."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:44
+#: src/copy/studio-site.ts:41
 msgid "The height map reads {map} here: level with this roof."
 msgstr "इथे उंचीचा नकाशा {map} दाखवतो: या छताच्या बरोबरीने."
 
@@ -26666,7 +26655,7 @@ msgid "Use {number} for another lead"
 msgstr "{number} दुसऱ्या लीडसाठी वापरा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:48
+#: src/copy/studio-site.ts:45
 msgid "Use {value}"
 msgstr "{value} वापरा"
 

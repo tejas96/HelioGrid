@@ -67,11 +67,19 @@
 }
 
 .hg-lidar-pin-press {
+  position: relative;
   display: grid;
-  place-items: center;
-  min-inline-size: var(--touch-min);
-  min-block-size: var(--touch-min);
+  min-inline-size: 0;
+  min-block-size: 0;
+  border-radius: var(--r-pill);
   pointer-events: auto;
+}
+
+/* Its 44 px tap area round the tag: a ring (focus, field mode) hugs the tag itself. */
+.hg-lidar-pin-press::before {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((var(--studio-tag-h) - var(--touch-min)) / 2));
 }
 
 .hg-lidar-pin[data-hidden="true"],
