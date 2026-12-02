@@ -18,6 +18,7 @@ export type LidarLook = (typeof LIDAR_LOOKS)[number];
 export const COMPARE_DRAWN = 1;
 /** Compare's step on its row, as a share of the view. */
 export const COMPARE_STEP = 0.05;
+const PER_CENT = 100;
 
 export interface LidarView {
   readonly on: boolean;
@@ -102,8 +103,10 @@ const ON: { readonly [K in LidarEvent['kind']]: On<K> } = {
     view.on ? off(view) : { ...view, on: true, rows: false, rowsAtFoot: event.rowsAtFoot },
   off,
   look: (view, event) => (view.look === event.look ? view : { ...view, look: event.look }),
+  // Kept to its steps, so the line's grip lands where the row's slider would, the ends included.
   compare: (view, event) => {
-    const share = Math.min(COMPARE_DRAWN, Math.max(0, event.share));
+    const stepped = Math.round(event.share / COMPARE_STEP) * COMPARE_STEP;
+    const share = Math.min(COMPARE_DRAWN, Math.max(0, Math.round(stepped * PER_CENT) / PER_CENT));
     return share === view.compare ? view : { ...view, compare: share };
   },
   // The rows open at a phone's foot alone: a wide screen shows them always (L23).

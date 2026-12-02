@@ -187,6 +187,18 @@ describe('LiDAR’s view (T-M05-002, the LiDAR board: three looks, Compare, two 
     ['Compare is kept to its ends', on, [{ kind: 'compare', share: 1.4 }], { compare: 1 }],
     ['and to its low end', on, [{ kind: 'compare', share: -0.2 }], { compare: 0 }],
     ['Compare at 35', on, [{ kind: 'compare', share: 0.35 }], { compare: 0.35 }],
+    [
+      'Compare is kept to its 5 % steps: the grip’s drag lands where the row’s slider would',
+      on,
+      [{ kind: 'compare', share: 0.371 }],
+      { compare: 0.35 },
+    ],
+    [
+      'a drag to the very edge lands on the end: the line goes',
+      on,
+      [{ kind: 'compare', share: 0.98 }],
+      { compare: 1 },
+    ],
     ['the first press puts the hint away', on, [{ kind: 'pressed' }], { tipGone: true }],
     [
       'phone: a tap on a roof closes the rows; the sheet takes the foot',

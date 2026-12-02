@@ -4,6 +4,15 @@ import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { ShellGlyph } from '@heliogrid/ui';
 import { type PointerEvent, useLayoutEffect, useRef } from 'react';
 
+/** What the line's tags keep off: the tools, the head's parts, the rows. */
+const KEEP_OFF = [
+  '.hg-studio-tools button',
+  '.hg-lidar-head-start',
+  '.hg-studio-compass',
+  '.hg-sun-stands',
+  '.hg-lidar-rows',
+].join(', ');
+
 /**
  * Compare's line on the page (`T-M05-002`, the LiDAR board, frame 11; L33): across the view between
  * the head and the foot, "Drawn" left of it and "Scan" right of it at its top, and a grip low on it
@@ -38,6 +47,24 @@ export function StudioLidarWipe({
     node.style.setProperty('--hg-lidar-compare', String(share));
     node.style.setProperty('--hg-lidar-wipe-top', `${top}px`);
     node.style.setProperty('--hg-lidar-wipe-bottom', `${room.bottom}px`);
+    // A tag that would lie on a control is not drawn: near an edge, the line's own side says it.
+    const controls = [...frame.querySelectorAll(KEEP_OFF)].map((one) =>
+      one.getBoundingClientRect(),
+    );
+    for (const tag of node.querySelectorAll<HTMLElement>('.hg-lidar-wipe-tag')) {
+      const r = tag.getBoundingClientRect();
+      const frameBox = frame.getBoundingClientRect();
+      const off = r.left < frameBox.left || r.right > frameBox.right;
+      const under = controls.some(
+        (c) =>
+          c.width > 0 &&
+          r.left < c.right &&
+          r.right > c.left &&
+          r.top < c.bottom &&
+          r.bottom > c.top,
+      );
+      tag.dataset.hidden = String(off || under);
+    }
   });
   if (!shown || share <= 0 || share >= 1) return null;
   // The grip takes the drag: the camera never turns under it.

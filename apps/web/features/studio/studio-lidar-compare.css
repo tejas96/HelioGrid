@@ -37,6 +37,10 @@
   box-shadow: var(--e2);
 }
 
+.hg-lidar-wipe-tag[data-hidden="true"] {
+  visibility: hidden;
+}
+
 .hg-lidar-wipe-tag[data-side="drawn"] {
   inset-inline-end: var(--sp-2);
 }
