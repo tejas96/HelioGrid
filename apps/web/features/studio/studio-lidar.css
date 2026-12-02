@@ -165,24 +165,32 @@
   pointer-events: auto;
 }
 
-/* An upright phone: LiDAR's foot takes the whole width, above the foot's tallest column, as every
-   note does (studio-tools.css): it never covers a tool. */
-@media (width < 968px) {
-  .hg-studio[data-upright="true"] .hg-lidar-foot {
-    grid-row: 2 / -1;
-    margin-block-end: var(--hg-studio-foot-tools);
-    z-index: 3;
-    justify-self: stretch;
-    inline-size: 100%;
-  }
-}
-
-/* The time strip holds the foot: LiDAR's notes (waiting, failed, offline) stand just above it, never
-   instead of it; the bar is measured (`--hg-foot-room`). */
+/* The time strip holds the foot: LiDAR's notes stand just above it, never instead of it; the bar
+   is measured (`--hg-foot-room`). */
 .hg-studio .hg-lidar-foot[data-above-sun="true"] {
   grid-row: 2 / -1;
   margin-block-end: calc(var(--hg-foot-room, 0px) + var(--studio-gap));
   z-index: 3;
+}
+
+/* A phone (the owner's rule for its alerts, L28): the scan's waiting, failed and offline line has
+   the foot alone, across the width — Zoom steps aside (`lidarHoldsFoot`). Every other LiDAR note,
+   or one while the strip holds the foot, stands at the top under the head, across the width: the
+   studio's own place for a phone's notes. Never above or beside the foot's controls. */
+@media (width < 968px) {
+  .hg-studio .hg-lidar-foot {
+    grid-row: 2;
+    align-self: start;
+    justify-self: stretch;
+    inline-size: 100%;
+    margin-block-end: 0;
+    z-index: 3;
+  }
+
+  .hg-studio .hg-lidar-foot[data-alone="true"] {
+    grid-row: 3;
+    align-self: end;
+  }
 }
 
 /* The studio's bar takes the width of the foot or the sheet it stands over; its line the room. */
@@ -197,19 +205,10 @@
 }
 
 .hg-lidar-wait {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-  padding: var(--sp-3);
-  border-radius: var(--r-xl);
+  display: grid;
 }
 
-.hg-lidar-wait p {
-  margin: 0;
-  font-size: var(--fs-body-sm);
-  color: var(--text-secondary);
-}
-
-.hg-lidar-wait .hg-button {
-  align-self: flex-start;
+/* The scan on its way: the note's mark turns (`hg-spin` keeps still under Reduce Motion). */
+.hg-lidar-wait .hg-studio-bar-sign > svg {
+  animation: hg-spin var(--amb-spin) linear infinite;
 }

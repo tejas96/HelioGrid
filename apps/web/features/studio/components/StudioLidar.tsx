@@ -2,8 +2,8 @@
 import type { FootHolder, SteadyStudio } from '@heliogrid/data/react';
 import { LIDAR_LOOKS } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { IconButton, LoadingBars, SegmentedControl, ShellGlyph, useFormat } from '@heliogrid/ui';
-import { memo, type Ref, type RefObject, useRef } from 'react';
+import { IconButton, SegmentedControl, ShellGlyph, useFormat } from '@heliogrid/ui';
+import { memo, type Ref, useRef } from 'react';
 import { useLidarLookKept } from '../hooks/use-lidar-look-kept';
 import { useLidarTipKept } from '../hooks/use-lidar-tip-kept';
 import type { footRefsOf } from './canvas-foot';
@@ -120,25 +120,6 @@ export function LidarHint({ studio, words }: LidarFacts) {
   );
 }
 
-/** The scan on its way: the frame is there at once, and a card says what waits, its bars loading. */
-function Waiting({
-  words,
-  holder,
-}: Pick<LidarFacts, 'words'> & { readonly holder: RefObject<HTMLDivElement | null> }) {
-  return (
-    <div
-      ref={holder}
-      tabIndex={-1}
-      className="hg-studio-glass hg-studio-view-panel hg-lidar-wait"
-      role="status"
-      aria-busy="true"
-    >
-      <strong>{words.lidarLoading}</strong>
-      <LoadingBars bars={['text', 'text']} inBusyRegion />
-    </div>
-  );
-}
-
 /**
  * LiDAR's foot: the scan's waiting or unreached note, or LiDAR's one note, between the tool
  * columns. The time strip, the card on a phone and a roof's sheet hold the foot themselves.
@@ -156,18 +137,33 @@ export function StudioLidarFoot({
   const { lidar } = studio;
   const waiting = useRef<HTMLDivElement>(null);
   if (!lidarShown(studio)) return null;
-  if (lidar.scan === 'coming') {
-    return (
-      <div ref={footRef} className="hg-lidar-foot" data-above-sun={aboveSun}>
-        <Waiting words={words} holder={waiting} />
-      </div>
-    );
-  }
-  // The scan that did not open, and the one offline, are notes as every other at the foot: one
-  // line, its tone, Try again after the words; no ×, since LiDAR shows nothing until it opens.
-  if (lidar.scan === 'failed') {
-    return (
-      <div ref={footRef} className="hg-lidar-foot" data-above-sun={aboveSun}>
+  const { scan } = lidar;
+  const waits = scan === 'coming' || scan === 'failed' || scan === 'unreached';
+  if (!waits && lidar.foot === null) return null;
+  // The scan's waiting, failed and offline lines are one form (L12, L28): the studio's own note,
+  // one line, over the 3D view as it was. On a phone they hold the foot alone; any other LiDAR
+  // note, or one while the strip holds the foot, stands at the top under the head.
+  return (
+    <div
+      ref={footRef}
+      className="hg-lidar-foot"
+      data-above-sun={aboveSun}
+      data-alone={waits && !aboveSun}
+    >
+      {scan === 'coming' ? (
+        // Try again leaves with its note: the focus comes here, the line in its place.
+        <div ref={waiting} tabIndex={-1} className="hg-lidar-wait" aria-busy="true">
+          <StudioFootNote
+            className="hg-lidar-bar"
+            tone="info"
+            sign="retry"
+            line={words.lidarLoading}
+            act={null}
+            close={null}
+          />
+        </div>
+      ) : scan === 'failed' ? (
+        // No ×: LiDAR shows nothing of the scan until it opens.
         <StudioFootNote
           className="hg-lidar-bar"
           tone="error"
@@ -176,18 +172,12 @@ export function StudioLidarFoot({
             label: words.tryAgain,
             onPress: () => {
               lidar.moves.retryScan();
-              // Try again leaves with its note: the focus goes to the waiting card in its place.
               requestAnimationFrame(() => waiting.current?.focus());
             },
           }}
           close={null}
         />
-      </div>
-    );
-  }
-  if (lidar.scan === 'unreached') {
-    return (
-      <div ref={footRef} className="hg-lidar-foot" data-above-sun={aboveSun}>
+      ) : scan === 'unreached' ? (
         <StudioFootNote
           className="hg-lidar-bar"
           tone="warning"
@@ -195,13 +185,9 @@ export function StudioLidarFoot({
           act={{ label: words.tryAgain, onPress: studio.site.retry }}
           close={null}
         />
-      </div>
-    );
-  }
-  if (lidar.foot === null) return null;
-  return (
-    <div ref={footRef} className="hg-lidar-foot" data-above-sun={aboveSun}>
-      <LidarFootMessage studio={studio} words={words} />
+      ) : (
+        <LidarFootMessage studio={studio} words={words} />
+      )}
     </div>
   );
 }

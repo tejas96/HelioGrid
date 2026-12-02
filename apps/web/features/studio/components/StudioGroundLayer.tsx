@@ -23,10 +23,13 @@ export function GroundLayer({
   ground,
   order,
   opacity,
+  light = 1,
 }: {
   ground: GroundPicture;
   order: number;
   opacity: number;
+  /** How bright the picture is drawn: 1 as taken; under 1 darker, still solid (LiDAR's wait). */
+  light?: number;
 }) {
   return (
     <mesh
@@ -39,6 +42,7 @@ export function GroundLayer({
           and it writes no depth, so whatever stands on the ground is drawn over it. */}
       <meshBasicMaterial
         map={ground.texture}
+        color={[light, light, light]}
         toneMapped={false}
         blending={CustomBlending}
         blendSrc={SrcAlphaFactor}

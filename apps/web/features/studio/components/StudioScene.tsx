@@ -271,7 +271,8 @@ export function StudioScene({
               picture={picture}
               pictureScale={pictureScale}
               palette={palette}
-              hidden={lidar.on || scanGround !== null}
+              hidden={scanGround !== null}
+              dim={lidar.on}
               onSharp={setSharp}
               onAround={setAround}
               onOwnTop={setOwnTop}
