@@ -19,6 +19,7 @@ import type {
   StudioView,
   SunChart,
   SunlightKey,
+  SunShadeFar,
   SunShadeShown,
   ViewPlace,
 } from '@heliogrid/domain';
@@ -39,7 +40,6 @@ import type { OwnPictureMoves, OwnPictureView } from './use-own-picture-screen';
 import type { RoofSheetMoves, RoofSheetState } from './use-roof-sheet';
 import type { StairsMoves, StairsView } from './use-studio-stairs';
 import type { SunBarMoves, SunBarState } from './use-sun-bar';
-import type { SunShadeFar } from './use-sun-shade';
 
 /** The studio screen's view model (`T-M05-002`): what its hook assembles for the web and the phone. */
 

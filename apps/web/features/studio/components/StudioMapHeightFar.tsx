@@ -1,5 +1,6 @@
 'use client';
-import type { StudioScreen, SunShadeFar } from '@heliogrid/data/react';
+import type { StudioScreen } from '@heliogrid/data/react';
+import type { SunShadeFar } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, ShellGlyph, useFormat } from '@heliogrid/ui';
 

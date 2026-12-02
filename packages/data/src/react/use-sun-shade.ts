@@ -8,6 +8,7 @@ import {
   type SiteFitLine,
   type StudioDocument,
   type SunChart,
+  type SunShadeFar,
   type SunShadeShown,
   sunChartRoofOf,
   sunShadeShownOf,
@@ -16,17 +17,6 @@ import { useMemo, useState } from 'react';
 import { sunShadeFor } from './site-surface';
 
 const NO_ROOFS: StudioDocument['roofs'] = [];
-
-/**
- * The height map far above or below the roof the shade is read for (D3): which way, the map's
- * height for the roof — what "Use it" sets — and how far it stands off.
- */
-export interface SunShadeFar {
-  readonly roof: number;
-  readonly line: Exclude<SiteFitLine, 'unclear'>;
-  readonly mapM: number;
-  readonly byM: number;
-}
 
 /**
  * The time strip's shade line (board frames 3, 8 and 9): which roof it is read for — the roof whose

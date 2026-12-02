@@ -75,4 +75,3 @@ export type {
 } from './use-site-details-screen';
 export { useSiteDetailsScreen } from './use-site-details-screen';
 export { sunChartAxisOf } from './use-sun-bar';
-export type { SunShadeFar } from './use-sun-shade';

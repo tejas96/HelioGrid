@@ -58,6 +58,17 @@ export type SunShadeShown =
       readonly heightFar: SiteFarLine | null;
     };
 
+/**
+ * The height map far above or below the roof the shade is read for (D3): which way, the map's
+ * height for the roof — what "Use it" sets — and how far it stands off.
+ */
+export interface SunShadeFar {
+  readonly roof: number;
+  readonly line: SiteFarLine;
+  readonly mapM: number;
+  readonly byM: number;
+}
+
 /** The shade line for a roof's shade as worked (`null`: not worked), by how the site data's read stands. */
 export function sunShadeShownOf(
   read: 'loading' | 'failed' | 'ready',
