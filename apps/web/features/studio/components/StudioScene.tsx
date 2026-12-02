@@ -300,7 +300,12 @@ export function StudioScene({
             />
             <StudioLineUpMarks {...lineUp.marks} />
           </StudioScaleTween>
-          <StudioLidarLayer {...lidar} screen={screen} palette={palette} />
+          <StudioLidarLayer
+            {...lidar}
+            screen={screen}
+            palette={palette}
+            seeThrough={look.seeThroughScan}
+          />
           <StudioCameraRig
             view={view}
             free={free}

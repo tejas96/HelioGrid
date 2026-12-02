@@ -16,7 +16,15 @@ import {
 } from 'three';
 import type { StreetTexture } from '../hooks/use-street-texture';
 import type { ClearGround } from './camera-limits';
-import { cutOf, roofsOf, scanMaterialOf, scanShadowOf, scanUniformsOf } from './lidar-scan-look';
+import {
+  cutOf,
+  floorMaterialOf,
+  roofsOf,
+  scanDepthOnlyOf,
+  scanMaterialOf,
+  scanShadowOf,
+  scanUniformsOf,
+} from './lidar-scan-look';
 import { LidarPinFollower } from './StudioLidarPins';
 import { StudioSunlight } from './StudioSunlight';
 import type { SceneScreen } from './scene-screen';
@@ -44,6 +52,13 @@ export interface LidarScanShown {
 
 const XYZ = 3;
 const ONE = 1;
+/** The dim photo lies this far under the model's ground, so the scan's own ground always covers it. */
+const FLOOR_BELOW_M = 0.4;
+/** After the stage's own backdrops (which draw with no depth test), before the twin. */
+const FLOOR_ORDER = 0;
+const TWIN_ORDER = 1;
+/** First of all that is see-through: glass roofs and Sunlight on the drawn tops lie over it. */
+const SCAN_ORDER = -1;
 
 function geometryOf(mesh: LidarMesh): BufferGeometry {
   const geometry = new BufferGeometry();
@@ -81,23 +96,28 @@ function usePhoto(photo: SkyPicturePiece | null): Texture | null {
 }
 
 /**
- * LiDAR's scan in the studio's 3D view (`T-M05-002g`, step 5): Google's height map as one lit mesh,
- * the straight-down photo on its tops and the studio's plaster on its walls, Heights in the key's
- * colours, real shadows from the studio's own sun, fading into the dark stage, and left out under
- * the drawn roofs so the studio's own model stands clean among the scanned neighbours. It moves
- * with the map's line-up. Frames are drawn on demand: a change asks for one.
+ * LiDAR's scan in the studio's 3D view (`T-M05-002`, the LiDAR board): Google's height map as one
+ * lit mesh wearing the straight-down photo, a little see-through over the photo laid dim on the
+ * ground, Heights in the key's colours, real shadows from the studio's own sun, on the dark stage,
+ * and left out under the drawn roofs so the studio's own model stands clean among the scanned
+ * neighbours. It moves with the map's line-up. Frames are drawn on demand: a change asks for one.
  */
 export function StudioLidarScan({
   shown,
   palette,
+  seeThrough,
 }: {
   shown: LidarScanShown;
   palette: ThemePalette;
+  /** A little see-through over the dim photo; solid on a device that cannot keep up (L9). */
+  seeThrough: boolean;
 }) {
   const invalidate = useThree((three) => three.invalidate);
   const uniforms = useMemo(() => scanUniformsOf(palette), [palette]);
   const material = useMemo(() => scanMaterialOf(uniforms), [uniforms]);
   const shadow = useMemo(() => scanShadowOf(uniforms), [uniforms]);
+  const twin = useMemo(() => scanDepthOnlyOf(uniforms), [uniforms]);
+  const floor = useMemo(() => floorMaterialOf(palette), [palette]);
   const geometry = useMemo(() => geometryOf(shown.mesh), [shown.mesh]);
   const cutCanvas = useMemo(() => document.createElement('canvas'), []);
   const cutTexture = useMemo(() => new CanvasTexture(cutCanvas), [cutCanvas]);
@@ -114,12 +134,14 @@ export function StudioLidarScan({
     () => () => {
       material.dispose();
       shadow.dispose();
+      twin.dispose();
+      floor.dispose();
       cutTexture.dispose();
       roofsTexture.dispose();
       uniforms.uRamp.value.dispose();
       uniforms.uSunRamp.value.dispose();
     },
-    [material, shadow, cutTexture, roofsTexture, uniforms],
+    [material, shadow, twin, floor, cutTexture, roofsTexture, uniforms],
   );
 
   // The cut covers the scan's own ground, where the drawn roofs stand in the world.
@@ -165,6 +187,13 @@ export function StudioLidarScan({
     invalidate();
   }, [box, outlines, roofsCanvas, roofsTexture, uniforms, invalidate, palette]);
 
+  useEffect(() => {
+    material.transparent = seeThrough;
+    material.depthWrite = !seeThrough;
+    material.needsUpdate = true;
+    invalidate();
+  }, [material, seeThrough, invalidate]);
+
   const { look, key, street, sunKey } = shown;
   const { lift } = lineUp;
   const piece = shown.photo;
@@ -184,20 +213,40 @@ export function StudioLidarScan({
     uniforms.uKey.value.set(key.lowM, key.highM);
     uniforms.uPhoto.value = photo;
     uniforms.uPhotoOn.value = photo === null ? 0 : 1;
+    floor.map = photo;
+    floor.needsUpdate = true;
     if (piece !== null)
       uniforms.uPhotoBox.value.set(piece.west, piece.south, piece.east, piece.north);
     invalidate();
-  }, [uniforms, look, key, photo, piece, lift, invalidate]);
+  }, [uniforms, floor, look, key, photo, piece, lift, invalidate]);
 
+  // The draw order (`lidar-scan-look.ts`): the dim photo floor, the depth-only twin, then the
+  // see-through scan first of what is see-through. A tap meets a roof by the model's own maths, not
+  // by what is drawn, and LiDAR draws no sun path to be picked behind the scan (L9).
   return (
     <group position={[lineUp.east, lineUp.lift, -lineUp.north]}>
+      {!seeThrough || piece === null || photo === null ? null : (
+        <mesh
+          material={floor}
+          position={[
+            (piece.west + piece.east) / 2,
+            -lift - FLOOR_BELOW_M,
+            -(piece.south + piece.north) / 2,
+          ]}
+          rotation-x={-Math.PI / 2}
+          renderOrder={FLOOR_ORDER}
+        >
+          <planeGeometry args={[piece.east - piece.west, piece.north - piece.south]} />
+        </mesh>
+      )}
+      {seeThrough ? <mesh geometry={geometry} material={twin} renderOrder={TWIN_ORDER} /> : null}
       <mesh
         geometry={geometry}
         material={material}
         customDepthMaterial={shadow}
         castShadow
         receiveShadow
-        renderOrder={2}
+        renderOrder={SCAN_ORDER}
       />
     </group>
   );
@@ -235,9 +284,17 @@ export const StudioLidarLayer = memo(function StudioLidarLayer({
   picked,
   screen,
   palette,
-}: LidarLayerShown & { readonly screen: SceneScreen; readonly palette: ThemePalette }) {
+  seeThrough,
+}: LidarLayerShown & {
+  readonly screen: SceneScreen;
+  readonly palette: ThemePalette;
+  readonly seeThrough: boolean;
+}) {
   // The scan is drawn wherever the layer holds one; the stage, the sunlight and the pins are LiDAR's.
-  const scanShown = scan === null ? null : <StudioLidarScan shown={scan} palette={palette} />;
+  const scanShown =
+    scan === null ? null : (
+      <StudioLidarScan shown={scan} palette={palette} seeThrough={seeThrough} />
+    );
   if (!on) return scanShown;
   return (
     <>

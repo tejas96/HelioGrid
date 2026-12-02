@@ -9,17 +9,22 @@
 export const SCENE_DETAILS = ['full', 'lighter', 'light'] as const;
 export type SceneDetail = (typeof SCENE_DETAILS)[number];
 
-/** What each detail draws: the most pixels per CSS pixel, the sun's shadow map, soft shadow edges. */
+/**
+ * What each detail draws: the most pixels per CSS pixel, the sun's shadow map, soft shadow edges,
+ * and LiDAR's scan see-through (two draws of it) or solid (one) — a device that cannot keep up
+ * keeps the scan solid (the LiDAR board, L9).
+ */
 export interface SceneDetailLook {
   readonly maxPixelRatio: number;
   readonly shadowMapPx: number;
   readonly softShadows: boolean;
+  readonly seeThroughScan: boolean;
 }
 
 export const SCENE_DETAIL_LOOK: Record<SceneDetail, SceneDetailLook> = {
-  full: { maxPixelRatio: 2, shadowMapPx: 2048, softShadows: true },
-  lighter: { maxPixelRatio: 1.5, shadowMapPx: 1024, softShadows: true },
-  light: { maxPixelRatio: 1, shadowMapPx: 512, softShadows: false },
+  full: { maxPixelRatio: 2, shadowMapPx: 2048, softShadows: true, seeThroughScan: true },
+  lighter: { maxPixelRatio: 1.5, shadowMapPx: 1024, softShadows: true, seeThroughScan: true },
+  light: { maxPixelRatio: 1, shadowMapPx: 512, softShadows: false, seeThroughScan: false },
 };
 
 /** What the device says of itself, where it says it: its processor cores and its memory. */
