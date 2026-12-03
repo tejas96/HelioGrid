@@ -12,20 +12,20 @@ interface KeyFacts {
   readonly words: StudioCanvasWords;
 }
 
-/** A Sunlight figure as the key and the pins say it: kWh/kWp, else the share. */
+/** A Sunlight figure as the key, the pins and a roof's sheet say it: kWh/kWp, else the share. */
 export function useSunWords(words: StudioCanvasWords) {
   const format = useFormat();
+  const share = (sun: SunFigure) =>
+    words.sitePercent(format.number(Math.round(sun.share * PER_CENT)));
   return {
     /** The figure alone: the unit is said once, by the key. */
-    bare: (sun: SunFigure) =>
-      sun.kind === 'kwh'
-        ? format.number(sun.kwh)
-        : words.sitePercent(format.number(Math.round(sun.share * PER_CENT))),
+    bare: (sun: SunFigure) => (sun.kind === 'kwh' ? format.number(sun.kwh) : share(sun)),
     /** The figure with its unit, where the unit is said. */
     said: (sun: SunFigure) =>
-      sun.kind === 'kwh'
-        ? words.lidarSunKwh(format.number(sun.kwh))
-        : words.sitePercent(format.number(Math.round(sun.share * PER_CENT))),
+      sun.kind === 'kwh' ? words.lidarSunKwh(format.number(sun.kwh)) : share(sun),
+    /** A roof's sheet: the figure with its unit and the share it keeps. */
+    withShare: (sun: SunFigure) =>
+      sun.kind === 'kwh' ? words.lidarSunKwhShare(format.number(sun.kwh), share(sun)) : share(sun),
   };
 }
 

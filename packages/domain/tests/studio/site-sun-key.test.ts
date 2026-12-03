@@ -58,8 +58,9 @@ describe('the Sunlight key’s ends', () => {
 
 describe('one unit for Sunlight: kWh/kWp, else the share (L5, R19)', () => {
   it.each([
-    ['a place with a yield: kWh per kWp', 0.91, 1754, { kind: 'kwh', kwh: 1596 }],
-    ['full sun: the place’s whole yield', 1, 1764, { kind: 'kwh', kwh: 1764 }],
+    // The kWh figure keeps its share: a roof's sheet says both, from the one figure.
+    ['a place with a yield: kWh per kWp', 0.91, 1754, { kind: 'kwh', kwh: 1596, share: 0.91 }],
+    ['full sun: the place’s whole yield', 1, 1764, { kind: 'kwh', kwh: 1764, share: 1 }],
     ['no yield for the place: the share', 0.91, null, { kind: 'share', share: 0.91 }],
   ] as const)('%s', (_, share, yieldPerKwp, figure) => {
     expect(sunFigureOf(share, yieldPerKwp)).toEqual(figure);

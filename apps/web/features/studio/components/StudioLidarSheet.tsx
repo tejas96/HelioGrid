@@ -1,21 +1,23 @@
 'use client';
 import type { LidarSheet, SteadyStudio, StudioScreen } from '@heliogrid/data/react';
+import type { SunFigure } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, type FocusAfter, landFocusOn, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { type Ref, useId, useMemo, useRef } from 'react';
+import { usePressedKept } from '../hooks/use-pressed-kept';
 import { NudgeCross } from './NudgeCross';
 import { LidarFootMessage } from './StudioLidarFootMessage';
+import { useSunWords } from './StudioLidarKey';
 import { StudioMapHeightFar } from './StudioMapHeightFar';
 import { StudioPanelHead } from './StudioPanelHead';
 import { HeightRow } from './StudioSheetHeight';
 
-const PER_CENT = 100;
 const TENTHS = 10;
 
 type Lidar = SteadyStudio['lidar'];
 
 /** A reader's facts of one roof: its height, the scan's under it, its sunlight while it shows. */
-function ReaderFacts({ lidar, shown, words, units }: RowFacts) {
+function ReaderFacts({ shown, words, units }: RowFacts) {
   const format = useFormat();
   const heightOf = (metres: number) => format.roofHeight(metres, units);
   return (
@@ -24,26 +26,21 @@ function ReaderFacts({ lidar, shown, words, units }: RowFacts) {
       <dd>{heightOf(shown.heightM)}</dd>
       <dt>{words.lidarCardScan}</dt>
       <dd>{shown.scanM === null ? words.lidarCardNoRoof : heightOf(shown.scanM)}</dd>
-      <SunFact lidar={lidar} shown={shown} words={words} />
+      {shown.sun === null ? null : <SunFact sun={shown.sun} words={words} />}
     </dl>
   );
 }
 
 /**
- * A roof's sun with Sunlight on (S2.6, rule S3): in kWh per kWp a year and the share it keeps, said
- * to be before system losses so it never reads as the proposal's energy; where the place has no
- * yield, the share alone.
+ * A roof's sun while Sunlight shows (S2.6, rule S3), as its sheet is handed it: said to be before
+ * system losses, so it never reads as the proposal's energy.
  */
-function SunFact({ lidar, shown, words }: Pick<RowFacts, 'lidar' | 'shown' | 'words'>) {
-  const format = useFormat();
-  if (lidar.view.look !== 'sunlight' || shown.share === null) return null;
-  const share = words.sitePercent(format.number(Math.round(shown.share * PER_CENT)));
+function SunFact({ sun, words }: { readonly sun: SunFigure; readonly words: StudioCanvasWords }) {
+  const said = useSunWords(words);
   return (
     <>
       <dt>{words.lidarSunBeforeLosses}</dt>
-      <dd>
-        {shown.kwh === null ? share : words.lidarSunKwhShare(format.number(shown.kwh), share)}
-      </dd>
+      <dd>{said.withShare(sun)}</dd>
     </>
   );
 }
@@ -63,8 +60,14 @@ interface RowFacts {
 function HeightPart({
   studio,
   steady,
+  after,
   ...row
-}: RowFacts & { readonly studio: StudioScreen; readonly steady: SteadyStudio }) {
+}: RowFacts & {
+  readonly studio: StudioScreen;
+  readonly steady: SteadyStudio;
+  /** The sheet's heading, where focus lands when "Back to automatic" goes with its press. */
+  readonly after: FocusAfter;
+}) {
   const format = useFormat();
   const { lidar, shown, words, units } = row;
   const facts = useMemo(() => ({ studio: steady, units, words }), [steady, units, words]);
@@ -72,7 +75,13 @@ function HeightPart({
   const back = {
     shown: shown.mine,
     label: words.siteMapBack,
-    onPress: lidar.moves.backToAutomatic,
+    onPress: () => {
+      // The way back goes with its press: focus is put on the heading first, so it is never lost
+      // and stays in the sheet (as the map-height line's "Use" does).
+      after.current?.focus();
+      lidar.moves.backToAutomatic();
+      landFocusOn(after);
+    },
   };
   if (rows !== null && roofSheet !== null && shown.flat) {
     return (
@@ -147,6 +156,8 @@ export function StudioLidarSheet({
 }) {
   const title = useId();
   const head = useRef<HTMLDivElement>(null);
+  // At its full height the body scrolls: a row coming in above never moves the control in hand.
+  const body = usePressedKept();
   const { lidar } = steady;
   const shown = lidar.sheet;
   if (shown === null) return null;
@@ -172,7 +183,8 @@ export function StudioLidarSheet({
             onClose={close}
           />
         </div>
-        <div className="hg-lidar-move-body hg-lidar-part">
+        {/* Each roof's rows start at their top: a scroll never goes with the sheet to another roof. */}
+        <div key={shown.index} ref={body} className="hg-lidar-move-body hg-lidar-part">
           {far === null ? (
             <StatusLine shown={shown} words={words} units={studio.units} />
           ) : (
@@ -181,12 +193,12 @@ export function StudioLidarSheet({
           {lidar.canEdit ? (
             <>
               {/* With Sunlight on the roof's sun is what was asked: first, never under the fold (D2). */}
-              {lidar.view.look === 'sunlight' && shown.share !== null ? (
+              {shown.sun === null ? null : (
                 <dl className="hg-lidar-facts">
-                  <SunFact lidar={lidar} shown={shown} words={words} />
+                  <SunFact sun={shown.sun} words={words} />
                 </dl>
-              ) : null}
-              <HeightPart {...row} studio={studio} steady={steady} />
+              )}
+              <HeightPart {...row} studio={studio} steady={steady} after={head} />
               <NudgeCross
                 name={words.lidarMoveName(shown.moves)}
                 labels={words.lidarMoveArrows(shown.moves)}
