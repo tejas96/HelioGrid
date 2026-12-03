@@ -26,7 +26,7 @@ import {
   poseTilt,
   type SceneFit,
   type SunFrame,
-  sunViewOf,
+  sunViewIn,
 } from './camera-poses';
 import { type Reveal, useFrameOn } from './camera-reveal';
 import { SceneLens } from './scene-lens';
@@ -276,11 +276,11 @@ export const StudioCameraRig = memo(function StudioCameraRig({
     invalidate();
   };
 
-  /** The sun's view: the day's path framed whole, arching over the roofs against the sky. */
+  /** The sun's view: the roofs framed first, the day's path arching over them in the sky. */
   const poseSun = (frame: SunFrame, move: boolean) => {
     const rig = controls.current;
     if (rig === null) return;
-    const pose = sunViewOf(frame, size, free, box);
+    const pose = sunViewIn(frame, size, free, box);
     flyTo(rig, {
       distance: pose.distance,
       going: pose.distance,
