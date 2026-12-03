@@ -28,23 +28,20 @@ const document = {
   roofs: [roof],
   pictureScale: 1,
 } as StudioDocument;
-/** Two metres of the roof, a half and three quarters of the year's sun: 0.625 over the roof. */
-const SUNLIGHT = {
-  a: {
-    cellM: 1,
-    cells: [
-      { east: 1, north: 1, share: 0.5 },
-      { east: 2, north: 1, share: 0.75 },
-    ],
-  },
-};
+/** The roof's sunlight: a share for each of its metres. */
+const sunlightOf = (...shares: number[]) => ({
+  a: { cellM: 1, cells: shares.map((share, at) => ({ east: at + 1, north: 1, share })) },
+});
+/** Two metres, a half and three quarters of the year's sun: 0.625 over the roof. */
+const SUNLIGHT = sunlightOf(0.5, 0.75);
+const look = (is: 'photo' | 'heights') => ({ view: { ...LIDAR_START, on: true, look: is } });
 
 function sheetSun(over: Partial<LidarScreenFacts>) {
   const buildings = buildingsOf(document);
   const picks = lidarPicksOf({
     document,
     sheetRoof: 0,
-    editable: true,
+    editable: over.editable ?? true,
     buildings,
     fits: null,
     facts: FACTS,
@@ -76,23 +73,32 @@ function sheetSun(over: Partial<LidarScreenFacts>) {
 }
 
 describe('a roof’s sun on its sheet: Sunlight’s one figure, while Sunlight shows (R19)', () => {
-  it('a place with a yield: kWh per kWp, with its share', () => {
-    expect(sheetSun({})).toEqual({ kind: 'kwh', kwh: 1096, share: 0.625 });
+  it.each<[string, Partial<LidarScreenFacts>, unknown]>([
+    [
+      'a place with a yield: kWh per kWp, with its share',
+      {},
+      { kind: 'kwh', kwh: 1096, share: 0.625 },
+    ],
+    [
+      'a reader’s sheet: the same figure',
+      { editable: false },
+      { kind: 'kwh', kwh: 1096, share: 0.625 },
+    ],
+    [
+      'a roof with no sun at all: 0 kWh, said',
+      { sunlight: sunlightOf(0, 0) },
+      { kind: 'kwh', kwh: 0, share: 0 },
+    ],
+    [
+      'no yield for the place: the share alone',
+      { yieldPerKwp: null },
+      { kind: 'share', share: 0.625 },
+    ],
+    ['until its sunlight comes: nothing', { sunlight: null }, null],
+    ['a roof with no metre worked: nothing', { sunlight: sunlightOf() }, null],
+    ['in the Photo look, its sunlight in: nothing', look('photo'), null],
+    ['in the Heights look, its sunlight in: nothing', look('heights'), null],
+  ])('%s', (_why, over, sun) => {
+    expect(sheetSun(over)).toEqual(sun);
   });
-
-  it('no yield for the place: the share alone', () => {
-    expect(sheetSun({ yieldPerKwp: null })).toEqual({ kind: 'share', share: 0.625 });
-  });
-
-  it('until the roof’s sunlight comes: nothing', () => {
-    expect(sheetSun({ sunlight: null })).toBeNull();
-    expect(sheetSun({ sunlight: { a: { cellM: 1, cells: [] } } })).toBeNull();
-  });
-
-  it.each(['photo', 'heights'] as const)(
-    'in the %s look: nothing, with its sunlight in',
-    (look) => {
-      expect(sheetSun({ view: { ...LIDAR_START, on: true, look } })).toBeNull();
-    },
-  );
 });
