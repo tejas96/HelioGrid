@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_STUDIO_DOCUMENT } from '../../src/studio/document';
 import {
+  ROAD_LINE_UP_MAX_M,
   type RoadCamera,
   roadAcrossDeg,
   roadCameraOf,
@@ -138,6 +139,31 @@ describe('line up: one drag of the roof’s edge', () => {
   it('changes nothing when the spot never meets the roof’s level', () => {
     const same = roadLineUpDragged(OFF, cameraOf(DESK, OFF), ROOF[0], { x: 640, y: 799 });
     expect(same).toBe(OFF);
+  });
+});
+
+describe('line up: never farther than a street photo is ever off', () => {
+  it('a drag to just over the horizon, where the roof’s level is met far away, stops at the reach', () => {
+    const camera = cameraOf(DESK, OFF);
+    const level = roadScreenOf(camera, {
+      east: camera.east + 2_000,
+      north: camera.north - 5_000,
+      up: ROOF_UP,
+    });
+    expect(level).not.toBeNull();
+    const far = roadLineUpDragged(OFF, camera, ROOF[0], level ?? { x: 0, y: 0 });
+    expect(Math.hypot(far.east, far.north)).toBeCloseTo(ROAD_LINE_UP_MAX_M, 0);
+    expect(far.lift).toBe(OFF.lift);
+  });
+
+  it.each([
+    ['at the reach: kept', ROAD_LINE_UP_MAX_M - 0.1, 1, ROAD_LINE_UP_MAX_M],
+    ['a step past it: stays at the reach', ROAD_LINE_UP_MAX_M, 1, ROAD_LINE_UP_MAX_M],
+    ['back inside: moves', ROAD_LINE_UP_MAX_M, -1, ROAD_LINE_UP_MAX_M - 0.1],
+  ])('the arrows, %s', (_, east, right, after) => {
+    // Looking north, right on the photo is east.
+    const moved = roadLineUpNudged({ east, north: 0, lift: 0 }, 0, { right, up: 0 });
+    expect(moved.east).toBeCloseTo(after, 6);
   });
 });
 

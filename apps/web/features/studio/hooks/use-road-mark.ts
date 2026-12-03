@@ -9,7 +9,7 @@ import type { StreetViewer } from './use-street-viewer';
 /**
  * The street photo's camera as the design shows it (`StudioRoadMark`): where the photo stands on
  * the picture shown, and what a drag of it asks of the provider's viewer. `null` while no photo
- * shows. The same object while the photo stays, so the scene draws nothing again for a turn.
+ * shows, and while the road view is closed. The same object while the photo stays, so the scene draws nothing again for a turn.
  */
 export function useRoadMark(
   road: RoadScreen,
@@ -19,10 +19,12 @@ export function useRoadMark(
 ): RoadMarkShown | null {
   const { photo, drawnShift, toCoordinate } = road;
   const { coneHalfDeg } = road.draw;
-  const grips = road.view.open === 'beside';
+  const { open } = road.view;
+  const grips = open === 'beside';
   const { roadCamera, roadCameraTurn } = words;
   return useMemo(() => {
-    if (photo === null) return null;
+    // The photos are kept for the next opening; their camera shows only while the road view does.
+    if (photo === null || open === 'closed') return null;
     return {
       // A photo stands at a true place: the picture shown draws it that far back.
       at: { east: photo.east - drawnShift.east, north: photo.north - drawnShift.north },
@@ -44,6 +46,7 @@ export function useRoadMark(
     };
   }, [
     photo,
+    open,
     drawnShift,
     toCoordinate,
     coneHalfDeg,

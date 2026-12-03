@@ -124,7 +124,7 @@ export function StudioRoadEdges({
     if (hold === null) return;
     held.current = null;
     // A drag the phone took away saves nothing: the design goes back where the drag began.
-    road.moves.drag(saved ? hold.last : hold.from.lineUp, saved);
+    road.moves.drag(saved ? hold.last : null, saved);
   };
 
   const gripActs = (which: number) => ({

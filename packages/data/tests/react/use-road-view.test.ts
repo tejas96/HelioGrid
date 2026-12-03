@@ -159,6 +159,25 @@ describe('line up, once per house', () => {
     expect(road(view).linedUp).toBe(false);
   });
 
+  it('a drag that is taken away shows nothing more: the arrows after it still show', async () => {
+    const view = await bigWithPhoto();
+    act(() => road(view).moves.lineUp());
+    const before = stored.saves.length;
+    act(() => road(view).moves.drag({ east: 2, north: 1, lift: 0 }, false));
+    act(() => road(view).moves.drag(null, false));
+    expect(road(view).lineUp).toEqual({ east: 0, north: 0, lift: 0 });
+    // Taken away as the finger lifts: the same, and nothing is saved.
+    act(() => road(view).moves.drag({ east: 2, north: 1, lift: 0 }, false));
+    act(() => road(view).moves.drag(null, true));
+    expect(road(view).lineUp).toEqual({ east: 0, north: 0, lift: 0 });
+    expect(road(view).linedUp).toBe(false);
+    expect(stored.saves).toHaveLength(before);
+    act(() => road(view).moves.nudge(1, 0, 0));
+    expect(road(view).lineUp.east).toBe(0.1);
+    act(() => view.result.current.moves.undo());
+    expect(road(view).linedUp).toBe(false);
+  });
+
   it('arrow keys pressed close together are one Undo step', async () => {
     const view = await bigWithPhoto();
     act(() => road(view).moves.lineUp());

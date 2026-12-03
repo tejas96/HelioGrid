@@ -119,6 +119,38 @@ describe('an edge behind a body is not drawn', () => {
   });
 });
 
+describe('a sight line passes over a body, or is stopped by it', () => {
+  /** A low edge 20 m south of a raised lens, and an annex half-way between them. */
+  const far = {
+    ring: [
+      { east: 0, north: 0 },
+      { east: 10, north: 0 },
+      { east: 10, north: 8 },
+      { east: 0, north: 8 },
+    ],
+    topM: 2,
+  };
+  const annexOf = (topM: number) => ({
+    ring: [
+      { east: 2, north: 16 },
+      { east: 8, north: 16 },
+      { east: 8, north: 20 },
+      { east: 2, north: 20 },
+    ],
+    topM,
+  });
+  // The lens stands 5 m up, over both: the sight line to the far edge is 3.5 m up at the annex.
+  const raised = { east: 5, north: 28, heightM: 5 };
+
+  it.each([
+    ['an annex 3 m tall: the line passes over it, the edge shows', 3, true],
+    ['an annex 4 m tall: the line meets its wall, the edge is hidden', 4, false],
+  ])('%s', (_, topM, shows) => {
+    const seen = ends(roadFacingEdges(raised, [far, annexOf(topM)]));
+    expect(seen.some((edge) => edge[1] === 8 && edge[3] === 8)).toBe(shows);
+  });
+});
+
 describe('a line that runs behind the lens', () => {
   const camera = cameraOf(180);
 

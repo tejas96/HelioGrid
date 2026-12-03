@@ -155,8 +155,8 @@ export function StudioCanvas({
           className="hg-studio-scene"
           role="application"
           aria-label={words.mapKeys}
-          // biome-ignore lint/a11y/noNoninteractiveTabindex: the map takes the focus to answer its keys, as a map does
-          tabIndex={0}
+          // The map takes the focus to answer its keys; small in the road view's corner, it is no stop.
+          tabIndex={road.view.open === 'big' ? -1 : 0}
           onKeyDown={onKeyDown}
           {...withLidarPress(lidarPress, lineUp.press(handlers))}
         >

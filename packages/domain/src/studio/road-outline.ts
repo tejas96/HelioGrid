@@ -37,18 +37,25 @@ function turnOf(ring: readonly GroundPoint[]): number {
   return sum;
 }
 
-/** Two straight pieces of the ground cross, each strictly inside the other. */
-function crosses(a: GroundPoint, b: GroundPoint, c: GroundPoint, d: GroundPoint): boolean {
+/**
+ * How far along the way from `a` to `b` it crosses the piece from `c` to `d`, as a share of the
+ * way; `null` where they do not cross, each strictly inside the other.
+ */
+function crossedAt(a: GroundPoint, b: GroundPoint, c: GroundPoint, d: GroundPoint): number | null {
   const side = (p: GroundPoint, q: GroundPoint, r: GroundPoint) =>
     (q.east - p.east) * (r.north - p.north) - (q.north - p.north) * (r.east - p.east);
-  return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+  const [fromC, fromD] = [side(a, b, c), side(a, b, d)];
+  const [fromA, fromB] = [side(c, d, a), side(c, d, b)];
+  if (fromC * fromD >= 0 || fromA * fromB >= 0) return null;
+  return fromA / (fromA - fromB);
 }
 
 type Roof = { readonly ring: readonly GroundPoint[]; readonly topM: number };
 
 /**
- * A point of a roof's edge is behind a body: the eye stands under that body's top, the body is as
- * tall as the point, and the line of sight to the point crosses the body's outline on the way.
+ * A point of a roof's edge is behind a body: the line of sight to it crosses the body's outline
+ * under the body's top. A sight line that passes over a body — a lens above a low annex, a tall
+ * roof's edge over a shed — is not stopped by it.
  */
 function hidden(eye: RoadEye, at: GroundPoint, upM: number, roofs: readonly Roof[]): boolean {
   // Just short of the point itself, which lies on its own roof's outline.
@@ -56,11 +63,12 @@ function hidden(eye: RoadEye, at: GroundPoint, upM: number, roofs: readonly Roof
     east: eye.east + (at.east - eye.east) * SHORT_OF_POINT,
     north: eye.north + (at.north - eye.north) * SHORT_OF_POINT,
   };
-  return roofs.some(
-    ({ ring, topM }) =>
-      eye.heightM < topM &&
-      topM >= upM &&
-      ring.some((from, i) => crosses(eye, short, from, ring[(i + 1) % ring.length] as GroundPoint)),
+  const sightUpAt = (share: number) => eye.heightM + (upM - eye.heightM) * SHORT_OF_POINT * share;
+  return roofs.some(({ ring, topM }) =>
+    ring.some((from, i) => {
+      const share = crossedAt(eye, short, from, ring[(i + 1) % ring.length] as GroundPoint);
+      return share !== null && sightUpAt(share) < topM;
+    }),
   );
 }
 const SHORT_OF_POINT = 0.999;

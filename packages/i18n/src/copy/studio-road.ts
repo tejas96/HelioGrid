@@ -1,6 +1,9 @@
 import type { TranslatedText } from '@heliogrid/contracts';
 import type { RoadNote, RoadSide } from '@heliogrid/domain';
 import type { Translator } from '../runtime';
+import { LINE_UP_ACT } from './studio-line-up';
+import { NORTH_WORD } from './studio-picture';
+import { POINT_LETTER } from './studio-sun';
 
 type T = Translator['t'];
 
@@ -8,8 +11,8 @@ type T = Translator['t'];
  * The road view (`T-M05-002`, part i; board frames 1 to 19): the street photo of the house with the
  * design drawn on it. Its tool and its box's acts, the four sides, the notes of the big view, what
  * it says while a photo is found, when there is none and when it did not load, and the line-up
- * sheet's one line and its arrows. Done, Close, Moved, Back to automatic and Try again are the
- * studio's own words.
+ * sheet's one line and its arrows. Done, Close, Moved, Back to automatic, Try again, Line up, North
+ * and the four points' letters are the studio's own words.
  */
 const ROAD = {
   tool: /*i18n*/ { id: 'Road view' },
@@ -18,14 +21,9 @@ const ROAD = {
   back: /*i18n*/ { id: 'Back to the design' },
   designBig: /*i18n*/ { id: 'Show the design big' },
   seeFrom: /*i18n*/ { id: 'See it from' },
-  north: /*i18n*/ { id: 'North' },
   east: /*i18n*/ { id: 'East' },
   south: /*i18n*/ { id: 'South' },
   west: /*i18n*/ { id: 'West' },
-  northShort: /*i18n*/ { id: 'N' },
-  eastShort: /*i18n*/ { id: 'E' },
-  southShort: /*i18n*/ { id: 'S' },
-  westShort: /*i18n*/ { id: 'W' },
   sideOff: /*i18n*/ { id: 'No street photo sees this side' },
   hint: /*i18n*/ { id: 'Drag the camera to look from another spot, or drag in the photo.' },
   hintPhone: /*i18n*/ { id: 'Drag the camera to look from another spot.' },
@@ -38,7 +36,6 @@ const ROAD = {
   notLinedUp: /*i18n*/ {
     id: 'The design is not on the roof yet. Line it up once for this house.',
   },
-  lineUp: /*i18n*/ { id: 'Line up' },
   viewOnly: /*i18n*/ { id: 'You can look around. Only the designer can line it up.' },
   ownPicture: /*i18n*/ {
     id: 'This design is on your own picture, so the street view opens big.',
@@ -58,18 +55,13 @@ const ROAD = {
 } as const;
 
 const SIDE = {
-  north: ROAD.north,
+  north: NORTH_WORD,
   east: ROAD.east,
   south: ROAD.south,
   west: ROAD.west,
 } as const satisfies Record<RoadSide, unknown>;
 
-const SIDE_SHORT = {
-  north: ROAD.northShort,
-  east: ROAD.eastShort,
-  south: ROAD.southShort,
-  west: ROAD.westShort,
-} as const satisfies Record<RoadSide, unknown>;
+const SIDE_SHORT = POINT_LETTER satisfies Record<RoadSide, unknown>;
 
 const NOTE = {
   not_lined_up: ROAD.notLinedUp,
@@ -101,7 +93,7 @@ export function studioRoadWords(t: T) {
     roadFailedLine: t(ROAD.failedLine),
     /** The big view's one note. */
     roadNote: (note: NonNullable<RoadNote>): TranslatedText => t(NOTE[note]),
-    roadLineUp: t(ROAD.lineUp),
+    roadLineUp: t(LINE_UP_ACT),
     roadSheetLine: t(ROAD.sheetLine),
     roadPhotoLabel: t(ROAD.photoLabel),
     roadCamera: t(ROAD.camera),

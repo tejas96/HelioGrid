@@ -168,9 +168,9 @@ export function useRoadView(input: {
       setPreview(null);
       act({ kind: 'line_up_done' });
     },
-    drag: (to: SiteLineUp, done: boolean) => {
+    drag: (to: SiteLineUp | null, done: boolean) => {
       const now = latest.current;
-      if (!editable || now === null || !road.lining) {
+      if (!editable || now === null || !road.lining || to === null) {
         setPreview(null);
         return;
       }

@@ -4,7 +4,7 @@ import type { GroundPoint } from '@heliogrid/domain';
 import { Pressable } from '@heliogrid/ui';
 import { Html } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
-import { type PointerEvent, useEffect, useId, useRef } from 'react';
+import { type KeyboardEvent, type PointerEvent, useEffect, useId, useRef } from 'react';
 import type { LiveLook } from '../hooks/use-street-viewer';
 import { type SceneScreen, screenOfFrame } from './scene-screen';
 
@@ -15,6 +15,16 @@ const RADIANS = Math.PI / HALF_TURN_DEG;
 const TURN = 2 * HALF_TURN_DEG;
 /** How far the cone reaches on the screen, and where its turn grip stands, in the mark's units. */
 const CONE_REACH = 128;
+/** An arrow key turns the camera this far, and moves it this far on the screen: to the next photo. */
+const KEY_TURN_DEG = 10;
+const KEY_MOVE = 96;
+/** Each arrow key's way on the screen: to the right, and down. */
+const KEY_WAY: Readonly<Record<string, readonly [number, number]>> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
 /** A press that moves less than this is a press, not a drag. */
 const DRAG_FROM_PX = 4;
 
@@ -79,6 +89,14 @@ export function StudioRoadMark({ road, screen }: { road: RoadMarkShown; screen: 
     event.currentTarget.setPointerCapture(event.pointerId);
   };
   const moveActs = {
+    // An arrow walks to the photo that way, as a drop of the camera there does.
+    onKeyDown: (event: KeyboardEvent<HTMLSpanElement>) => {
+      const way = KEY_WAY[event.key];
+      const box = root.current?.getBoundingClientRect();
+      if (way === undefined || box === undefined) return;
+      event.preventDefault();
+      road.onMove(box.left + way[0] * KEY_MOVE, box.top + way[1] * KEY_MOVE);
+    },
     onPointerDown: (event: PointerEvent<HTMLSpanElement>) => {
       stop(event);
       dragged.current = { x: event.clientX, y: event.clientY };
@@ -103,6 +121,14 @@ export function StudioRoadMark({ road, screen }: { road: RoadMarkShown; screen: 
     },
   };
   const turnActs = {
+    // Left and right turn the camera; the photo turns with it.
+    onKeyDown: (event: KeyboardEvent<HTMLSpanElement>) => {
+      const way = KEY_WAY[event.key];
+      const now = look.get();
+      if (way === undefined || way[0] === 0 || now === null) return;
+      event.preventDefault();
+      road.onTurn((((now.headingDeg + way[0] * KEY_TURN_DEG) % TURN) + TURN) % TURN);
+    },
     onPointerDown: stop,
     onPointerMove: (event: PointerEvent<HTMLSpanElement>) => {
       const box = root.current?.getBoundingClientRect();

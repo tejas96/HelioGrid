@@ -160,6 +160,19 @@ export function roadGroundOf(
   return { east: camera.east + way.east * far, north: camera.north + way.north * far };
 }
 
+/**
+ * A street photo stands within a few metres of where the provider says: a line-up farther than
+ * this is a slip of the hand — a drag to the horizon meets the roof's level far away — never a fix.
+ */
+export const ROAD_LINE_UP_MAX_M = 30;
+
+/** A move on the ground, kept within the line-up's reach: its way stays, its length stops there. */
+function withinReach(east: number, north: number): { east: number; north: number } {
+  const far = Math.hypot(east, north);
+  const share = far > ROAD_LINE_UP_MAX_M ? ROAD_LINE_UP_MAX_M / far : 1;
+  return { east: east * share, north: north * share };
+}
+
 const toStep = (metres: number) => Math.round(metres / LINE_UP_STEP_M) * LINE_UP_STEP_M;
 // Whole centimetres, and never a minus zero: a step back to the start is the start.
 const tidy = (metres: number) => Math.round(toStep(metres) * 100) / 100 + 0;
@@ -167,9 +180,9 @@ const tidy = (metres: number) => Math.round(toStep(metres) * 100) / 100 + 0;
 /**
  * The line-up after a point of the design is dragged on the photo: `grip`, a point of the model the
  * person holds (a roof's edge, at its own height), is moved to `to` on the screen. Its height is
- * known, so the drag gives the whole move on the ground — across the photo and toward it — and the
- * lift stays. `camera` is the one the photo is drawn by now, with `lineUp` in it. The same when the
- * line of sight never meets the grip's level.
+ * known, so the drag gives the whole move on the ground — across the photo and toward it — within
+ * the line-up's reach, and the lift stays. `camera` is the one the photo is drawn by now, with
+ * `lineUp` in it. The same when the line of sight never meets the grip's level.
  */
 export function roadLineUpDragged(
   lineUp: SiteLineUp,
@@ -179,11 +192,11 @@ export function roadLineUpDragged(
 ): SiteLineUp {
   const seen = roadGroundOf(camera, to, grip.up);
   if (seen === null) return lineUp;
-  return {
-    east: tidy(lineUp.east + seen.east - grip.east),
-    north: tidy(lineUp.north + seen.north - grip.north),
-    lift: lineUp.lift,
-  };
+  const moved = withinReach(
+    lineUp.east + seen.east - grip.east,
+    lineUp.north + seen.north - grip.north,
+  );
+  return { east: tidy(moved.east), north: tidy(moved.north), lift: lineUp.lift };
 }
 
 /**
@@ -202,11 +215,11 @@ export function roadLineUpNudged(
     -LINE_UP_LIFT_MAX_M,
     Math.min(LINE_UP_LIFT_MAX_M, lineUp.lift + way.up * by),
   );
-  return {
-    east: tidy(lineUp.east + Math.cos(h) * way.right * by),
-    north: tidy(lineUp.north - Math.sin(h) * way.right * by),
-    lift: tidy(lift),
-  };
+  const to = withinReach(
+    lineUp.east + Math.cos(h) * way.right * by,
+    lineUp.north - Math.sin(h) * way.right * by,
+  );
+  return { east: tidy(to.east), north: tidy(to.north), lift: tidy(lift) };
 }
 
 /** How far the person moved the design under the photo, in metres: one figure for the sheet. */

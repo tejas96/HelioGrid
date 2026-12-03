@@ -3,7 +3,8 @@ import type { RoadScreen } from '@heliogrid/data/react';
 import type { MeasurementSystem } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, Pressable, ShellGlyph } from '@heliogrid/ui';
-import { type Ref, useEffect, useState } from 'react';
+import { type Ref, useEffect, useRef, useState } from 'react';
+import { useRoadFocus } from '../hooks/use-road-focus';
 import type { StreetViewer } from '../hooks/use-street-viewer';
 import { RoadSides, StudioRoadBox } from './StudioRoadBox';
 import { StudioRoadNote } from './StudioRoadNote';
@@ -14,11 +15,13 @@ function RoadTop({
   road,
   words,
   phone,
+  topRef,
   onOff,
 }: {
   road: RoadScreen;
   words: StudioCanvasWords;
   phone: boolean;
+  topRef: Ref<HTMLDivElement>;
   onOff: (off: boolean) => void;
 }) {
   const { view, moves } = road;
@@ -30,7 +33,7 @@ function RoadTop({
   const lineUp =
     view.photos.kind === 'found' && road.editor && !view.lining && road.note !== 'not_lined_up';
   return (
-    <div className="hg-road-top" data-road-part="top">
+    <div ref={topRef} className="hg-road-top" data-road-part="top">
       <span className="hg-road-top-close">
         <IconButton label={close.label} variant="surface" onClick={close.onPress}>
           <ShellGlyph name="close" size="md" />
@@ -77,6 +80,9 @@ export function StudioRoad({
 }) {
   const [hintShut, setHintShut] = useState(false);
   const [sideOff, setSideOff] = useState(false);
+  const top = useRef<HTMLDivElement>(null);
+  const head = useRef<HTMLDivElement>(null);
+  useRoadFocus(road.view, top, head);
   const { view, moves } = road;
   const closed = view.open === 'closed';
   // What a press on an off side said goes with the road view.
@@ -99,10 +105,13 @@ export function StudioRoad({
           box={box}
           lining={lining}
           boxRef={boxRef}
+          headRef={head}
           onOff={setSideOff}
         />
       )}
-      {big ? <RoadTop road={road} words={words} phone={phone} onOff={setSideOff} /> : null}
+      {big ? (
+        <RoadTop road={road} words={words} phone={phone} topRef={top} onOff={setSideOff} />
+      ) : null}
       {big && !road.bigOnly && !lining ? (
         <Pressable
           className="hg-road-design"

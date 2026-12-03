@@ -21,7 +21,7 @@ import { aPhoto, aPlan } from './studio-picture-origin';
 
 /**
  * Each move a hand makes in the studio — the pencil over the map, a corner dragged, the sun's time
- * slid — changes only the fields that show it, named once beside the model (`STUDIO_MOVE_FIELDS`):
+ * slid, the roof's edge dragged on the street photo — changes only the fields that show it, named once beside the model (`STUDIO_MOVE_FIELDS`):
  * every other field keeps its very object, so a part kept from rendering by its props is not drawn
  * again. A slider that turns a picture or a plan holds its value and is one change on release.
  */
@@ -109,6 +109,25 @@ describe('a move changes only what shows it', () => {
     const drags = [9, 9.5, 10].map((east) => () => moves.drag({ east, north: 7 }));
     expect(movedPast(view, 'drag', drags)).toEqual([]);
     expect(view.result.current.shown?.roofs[0]?.corners[2]).toEqual({ east: 10, north: 7 });
+  });
+
+  it('the roof’s edge dragged on the street photo', async () => {
+    const view = await opened();
+    const road = () => view.result.current.road;
+    act(() => road().moves.toggle());
+    // A photo on the street north of the roof (0–8 m east, 0–6 m north).
+    act(() =>
+      road().moves.found([{ id: 'north', ...road().toCoordinate({ east: 4, north: 30 }) }]),
+    );
+    act(() => road().moves.big());
+    act(() => road().moves.lineUp());
+    expect(road().view.lining).toBe(true);
+    act(() => road().moves.drag({ east: 0.2, north: 0, lift: 0 }, false));
+    const drags = [0.4, 0.6, 0.8].map(
+      (east) => () => road().moves.drag({ east, north: 0.1, lift: 0 }, false),
+    );
+    expect(movedPast(view, 'roadLine', drags)).toEqual([]);
+    expect(road().lineUp).toEqual({ east: 0.8, north: 0.1, lift: 0 });
   });
 
   it("the sun's time slid", async () => {

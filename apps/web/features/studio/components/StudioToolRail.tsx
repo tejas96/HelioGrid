@@ -152,6 +152,10 @@ export const StudioToolRail = memo(function StudioToolRail({
   const sunAt = useRef<HTMLSpanElement>(null);
   const toSunTool = useCallback(() => sunAt.current?.querySelector('button') ?? null, []);
   useFocusBack(studio.sunOpen, toSunTool);
+  // The road view closed while it held the focus: the focus comes back to its tool.
+  const roadAt = useRef<HTMLSpanElement>(null);
+  const toRoadTool = useCallback(() => roadAt.current?.querySelector('button') ?? null, []);
+  useFocusBack(roadOpen, toRoadTool);
   // The sun and its shade live in 3D only (`FocusParts.sun`): the top view never shows them. The
   // tool opens and closes the time strip.
   const sunTool = (
@@ -254,7 +258,7 @@ export const StudioToolRail = memo(function StudioToolRail({
           </span>
         </Shown>
         <Shown when={parts.road === 'shown' && onRoad !== null} focusTo={pencil}>
-          <span className="hg-studio-magnet">
+          <span ref={roadAt} className="hg-studio-magnet">
             <IconButton label={words.roadTool} pressed={roadOpen} onClick={onRoad ?? undefined}>
               <ShellGlyph name="person-standing" size="md" tone="current" />
             </IconButton>

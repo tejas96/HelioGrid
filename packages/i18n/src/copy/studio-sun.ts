@@ -56,6 +56,9 @@ const SUN = {
   chartClose: /*i18n*/ { id: 'Close the sun path' },
 } as const;
 
+/** The four main points' letters, which the road view's sides use too (`studio-road.ts`). */
+export const POINT_LETTER = { north: SUN.n, east: SUN.e, south: SUN.s, west: SUN.w } as const;
+
 const POINT: Record<CompassPoint, (typeof SUN)[CompassPoint]> = {
   n: SUN.n,
   ne: SUN.ne,

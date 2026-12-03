@@ -63,6 +63,9 @@ const PICTURE = {
   outlineRefused: /*i18n*/ { id: 'That outline is not a roof’s shape.' },
 } as const;
 
+/** North, as a side's name: the road view's sides use the same word (`studio-road.ts`). */
+export const NORTH_WORD = PICTURE.northTitle;
+
 const REFUSED: Readonly<Record<Exclude<OwnPictureRefusal, 'elsewhere'>, { readonly id: string }>> =
   {
     not_a_picture: PICTURE.refusedNotPicture,

@@ -37,6 +37,9 @@ const LINE_UP = {
   lineUp: /*i18n*/ { id: 'Line up' },
 } as const;
 
+/** Line up, the act: the road view's own line-up says the same (`studio-road.ts`). */
+export const LINE_UP_ACT = LINE_UP.lineUp;
+
 const STATUS = {
   automatic: LINE_UP.automatic,
   by_hand: LINE_UP.byHand,

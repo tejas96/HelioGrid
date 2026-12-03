@@ -13,7 +13,6 @@ import {
 import type { Ref } from 'react';
 import type { StreetViewer } from '../hooks/use-street-viewer';
 import { StudioRoadEdges } from './StudioRoadEdges';
-import { roadLineUpKeys } from './StudioRoadSheet';
 
 /**
  * N · E · S · W: the sides a street photo sees the house from. A side with none carries the off
@@ -106,11 +105,13 @@ function BoxHead({
   road,
   words,
   phone,
+  headRef,
   onOff,
 }: {
   road: RoadScreen;
   words: StudioCanvasWords;
   phone: boolean;
+  headRef: Ref<HTMLDivElement>;
   onOff: (off: boolean) => void;
 }) {
   const close = (
@@ -119,7 +120,7 @@ function BoxHead({
     </IconButton>
   );
   return (
-    <div className="hg-road-head">
+    <div ref={headRef} className="hg-road-head">
       {phone ? close : null}
       <RoadSides road={road} words={words} short={phone} onOff={onOff} />
       <span className="hg-road-acts">
@@ -146,6 +147,7 @@ export function StudioRoadBox({
   box,
   lining,
   boxRef,
+  headRef,
   onOff,
 }: {
   road: RoadScreen;
@@ -156,6 +158,8 @@ export function StudioRoadBox({
   lining: boolean;
   /** The foot the camera measures, where the box holds it; `null` elsewhere. */
   boxRef: Ref<HTMLDivElement> | null;
+  /** The box's own acts, where the focus goes when the box takes the big view's place. */
+  headRef: Ref<HTMLDivElement>;
   onOff: (off: boolean) => void;
 }) {
   const found = road.view.photos.kind === 'found';
@@ -175,7 +179,6 @@ export function StudioRoadBox({
             className="hg-road-photo"
             role="group"
             aria-label={words.roadPhotoLabel}
-            onKeyDown={lining ? roadLineUpKeys(road, viewer.look) : undefined}
           />
           <StudioRoadEdges road={road} look={viewer.look} lining={lining} words={words} />
           {box === 'pip' ? (
@@ -191,7 +194,7 @@ export function StudioRoadBox({
         <Card road={road} words={words} box={box} />
       )}
       {box === 'big' ? null : (
-        <BoxHead road={road} words={words} phone={box === 'pip'} onOff={onOff} />
+        <BoxHead road={road} words={words} phone={box === 'pip'} headRef={headRef} onOff={onOff} />
       )}
     </div>
   );

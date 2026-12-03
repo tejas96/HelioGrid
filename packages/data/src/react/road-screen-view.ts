@@ -126,8 +126,11 @@ export interface RoadMoves {
   lineUp(): void;
   /** Done, × or Esc on the sheet: what was moved stays, and Undo takes it back. */
   done(): void;
-  /** A drag of the roof's edge: shown live, and saved once when `done`. */
-  drag(lineUp: SiteLineUp, done: boolean): void;
+  /**
+   * A drag of the roof's edge: shown live, and saved once when `done`. `null`: the drag was taken
+   * away (a phone's own gesture) — what it showed goes, and nothing is saved.
+   */
+  drag(lineUp: SiteLineUp | null, done: boolean): void;
   /** One arrow of the sheet: across the photo, or the lift; one Undo step. */
   nudge(right: number, up: number, headingDeg: number): void;
   /** An arrow key: keys pressed close together are one Undo step. */
