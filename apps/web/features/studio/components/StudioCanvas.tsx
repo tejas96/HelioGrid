@@ -267,7 +267,7 @@ export function StudioCanvas({
           onRedo={moves.redo}
           onZoomIn={zoomIn}
           onZoomOut={zoomOut}
-          zoomPill={told.zoomPill}
+          zoomEnds={told.zoomEnds}
         />
         <StudioLidarPins studio={sunless} words={words} page={lidar.pinsPage} drive={drive} />
         <StudioLidarWipe studio={steady} words={words} room={room} />

@@ -88,15 +88,16 @@ export function useStudioWheel(
       if (pageZoomed()) event.stopPropagation();
       else zoomBy(event);
     };
+    /** The library moves the map by a sideways swipe, inside the same limits: over the map only. */
+    const panned = (event: WheelEvent, controls: CameraControlsImpl) => {
+      if (event.target === map) touched();
+      controls.mouseButtons.wheel = ACTION.TRUCK;
+    };
     const heard = (event: WheelEvent) => {
       const controls = rig.current;
       if (controls === null) return;
       if (event.ctrlKey) pinched(event);
-      // The library moves the map by a sideways swipe, inside the same limits.
-      else if (readingFor(event) === 'pan') {
-        touched();
-        controls.mouseButtons.wheel = ACTION.TRUCK;
-      }
+      else if (readingFor(event) === 'pan') panned(event, controls);
       // Over the map a wheel zooms it; over a bar or a sheet a wheel is that part's own scroll.
       else if (event.target === map) zoomBy(event);
     };

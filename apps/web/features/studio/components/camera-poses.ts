@@ -1,6 +1,7 @@
 'use client';
+import type { GroundBox, StudioView } from '@heliogrid/domain';
 // biome-ignore lint/plugin: the web's three.js camera alone carries out its own poses; the phone opens the studio in its web view
-import { type GroundBox, type StudioView, sunViewOf, VIEW_TILT_MAX } from '@heliogrid/domain';
+import { sunViewOf, VIEW_TILT_3D, VIEW_TILT_MAX } from '@heliogrid/domain';
 import CameraControlsImpl from 'camera-controls';
 import { MathUtils } from 'three';
 import { fieldOfView, seenPerMetre } from './camera-limits';
@@ -14,9 +15,7 @@ const { ACTION } = CameraControlsImpl;
 const RADIANS = MathUtils.DEG2RAD;
 /** The ground a view frames around the pin where there is no picture to show at its own sharpness. */
 const FRAME_RADIUS_M = 13;
-/** The 3D view's tilt from straight down, and how far round from the south it looks. */
-const TILT_3D_DEGREES = 46;
-const TILT_3D = TILT_3D_DEGREES * RADIANS;
+/** How far round from the south the 3D view looks (its tilt is `VIEW_TILT_3D`). */
 const TURN_3D_DEGREES = 18;
 const TURN_3D = TURN_3D_DEGREES * RADIANS;
 
@@ -59,7 +58,7 @@ export function fitSpreadLeast(fit: GroundBox): number {
  */
 export const POSE: Record<StudioView, { readonly tilt: number; readonly turn: number }> = {
   top: { tilt: 0, turn: 0 },
-  '3d': { tilt: TILT_3D, turn: TURN_3D },
+  '3d': { tilt: VIEW_TILT_3D, turn: TURN_3D },
   north: { tilt: VIEW_TILT_MAX, turn: Math.PI },
   east: { tilt: VIEW_TILT_MAX, turn: Math.PI / 2 },
   south: { tilt: VIEW_TILT_MAX, turn: 0 },

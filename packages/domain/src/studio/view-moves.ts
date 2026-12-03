@@ -14,6 +14,9 @@ import type { ScreenPoint } from './screen-shapes';
  */
 export const VIEW_TILT_MAX = (70 * Math.PI) / 180;
 
+/** The 3D view's own tilt from straight down, in radians: the roofs and their walls, the street round them. */
+export const VIEW_TILT_3D = (46 * Math.PI) / 180;
+
 /** What a wheel event asks of the map. */
 export type WheelReading = 'zoom' | 'pan';
 

@@ -1,9 +1,15 @@
 'use client';
 import type { StudioScreen } from '@heliogrid/data/react';
-import type { FocusParts, MeasurementSystem, StudioView, ViewPlace } from '@heliogrid/domain';
+import type {
+  FocusParts,
+  MeasurementSystem,
+  StudioView,
+  ViewPlace,
+  ZoomEnds,
+} from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { IconButton, ShellGlyph } from '@heliogrid/ui';
-import { memo, type ReactNode, type Ref, useCallback, useEffect, useRef } from 'react';
+import { memo, type ReactNode, useCallback, useEffect, useRef } from 'react';
 import { useFocusBack } from '../hooks/use-focus-back';
 import { MagnetSwitch } from './StudioBarPills';
 import { LidarButton } from './StudioLidar';
@@ -11,7 +17,7 @@ import { StudioPencil } from './StudioPencil';
 import { StudioRoofsButton } from './StudioRoofsButton';
 import { Shown } from './StudioShown';
 import { StudioViewPanel } from './StudioViewPanel';
-import { StudioZoomPill, type StudioZoomPillHandle } from './StudioZoomPill';
+import { StudioZoomPill } from './StudioZoomPill';
 
 /** What the tools read of the studio: none of it moves while a height or a number slides. */
 export type ToolsStudio = Pick<
@@ -65,7 +71,7 @@ export const StudioToolRail = memo(function StudioToolRail({
   onWipe,
   onZoomIn,
   onZoomOut,
-  zoomPill,
+  zoomEnds,
 }: {
   /** The studio, for the pencil and what it opens. */
   studio: ToolsStudio;
@@ -99,8 +105,8 @@ export const StudioToolRail = memo(function StudioToolRail({
   onRedo: () => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
-  /** The camera greys the zoom pill's buttons through it at a limit. */
-  zoomPill: Ref<StudioZoomPillHandle>;
+  /** Which end of its zoom the camera stands at: that way's button goes grey. */
+  zoomEnds: ZoomEnds;
 }) {
   const pencil = useRef<HTMLSpanElement>(null);
   const opener = useRef<HTMLSpanElement>(null);
@@ -159,7 +165,7 @@ export const StudioToolRail = memo(function StudioToolRail({
   const zoomTools = (
     <div className="hg-studio-tools" data-side="right">
       <Shown when={parts.zoom === 'shown'}>
-        <StudioZoomPill handle={zoomPill} words={words} onZoomIn={onZoomIn} onZoomOut={onZoomOut} />
+        <StudioZoomPill ends={zoomEnds} words={words} onZoomIn={onZoomIn} onZoomOut={onZoomOut} />
       </Shown>
     </div>
   );

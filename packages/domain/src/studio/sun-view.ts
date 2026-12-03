@@ -1,5 +1,5 @@
 import type { GroundBox, GroundPoint } from './ground';
-import { VIEW_TILT_MAX } from './view-moves';
+import { VIEW_TILT_3D, VIEW_TILT_MAX } from './view-moves';
 import type { ViewSpread } from './view-reach';
 
 /**
@@ -41,7 +41,6 @@ export interface SunViewPose {
 }
 
 const RADIANS = Math.PI / 180;
-const SUN_TILT_LEAST_DEGREES = 46;
 /** The share of the way to the picture's edge behind the roofs the foot of the view may reach. */
 const FOOT_ON_PICTURE = 0.85;
 /** The lowest the roofs' middle may sit in the room after a slide, as a share of the way to its foot. */
@@ -54,7 +53,7 @@ const FAR_PATH = 3;
 /** The sun's view tilts as far as every 3D view may: the roofs, their street, and the sky over them. */
 const SUN_VIEW_TILT = VIEW_TILT_MAX;
 /** The least it tilts down to, to keep the foot of a tall room on the picture: the 3D view's own. */
-const SUN_TILT_LEAST = SUN_TILT_LEAST_DEGREES * RADIANS;
+const SUN_TILT_LEAST = VIEW_TILT_3D;
 
 /**
  * How far behind the point looked at the ground at the foot of the room lies, from `distance` off

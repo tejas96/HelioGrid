@@ -1,10 +1,11 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
 import type { ZoomEnds } from '@heliogrid/domain';
-import { type RefObject, useCallback, useMemo, useRef } from 'react';
+import { type RefObject, useCallback, useMemo, useRef, useState } from 'react';
 import type { StudioCompassHandle } from '../components/StudioCompass';
-import type { StudioZoomPillHandle } from '../components/StudioZoomPill';
 import { useFocusKept } from './use-focus-kept';
+
+const NO_END: ZoomEnds = { nearest: false, farthest: false };
 
 /**
  * What the canvas hands the scene that the scene only calls or shows: the same each render, so the
@@ -18,9 +19,10 @@ export function useSceneTold(
   /** The map, which takes the focus back when the bar lets it go. */
   map: RefObject<HTMLDivElement | null>,
 ) {
-  /** The compass and the zoom pill, which the camera moves by writing to them, never a render. */
+  /** The compass, which the camera turns by writing to it, never a render. */
   const compass = useRef<StudioCompassHandle>(null);
-  const zoomPill = useRef<StudioZoomPillHandle>(null);
+  /** Which end of its zoom the camera stands at: told only when one is reached or left. */
+  const [zoomEnds, onZoomEnds] = useState<ZoomEnds>(NO_END);
   const onTurn = useCallback(
     (turn: number) => {
       noteTurn(turn);
@@ -28,12 +30,11 @@ export function useSceneTold(
     },
     [noteTurn],
   );
-  const onZoomEnds = useCallback((ends: ZoomEnds) => zoomPill.current?.ends(ends), []);
   const noScene = useMemo(
     () => <p className="hg-studio-no-scene">{noSceneWords}</p>,
     [noSceneWords],
   );
   const toMap = useCallback(() => map.current?.focus(), [map]);
   useFocusKept(map, toMap);
-  return { compass, zoomPill, onTurn, onZoomEnds, noScene, toMap };
+  return { compass, zoomEnds, onTurn, onZoomEnds, noScene, toMap };
 }
