@@ -203,9 +203,12 @@ export function sunYieldOf(share: number, yieldPerKwp: number | null): number | 
   return yieldPerKwp === null ? null : Math.round(share * yieldPerKwp);
 }
 
-/** A share of the year's sun as one figure: kWh per kWp where the place has a yield, else the share. */
+/**
+ * A share of the year's sun as one figure: kWh per kWp where the place has a yield, else the share.
+ * The kWh figure keeps the share it came from, which a roof's sheet says beside it.
+ */
 export type SunFigure =
-  | { readonly kind: 'kwh'; readonly kwh: number }
+  | { readonly kind: 'kwh'; readonly kwh: number; readonly share: number }
   | { readonly kind: 'share'; readonly share: number };
 
 /**
@@ -214,5 +217,5 @@ export type SunFigure =
  */
 export function sunFigureOf(share: number, yieldPerKwp: number | null): SunFigure {
   const kwh = sunYieldOf(share, yieldPerKwp);
-  return kwh === null ? { kind: 'share', share } : { kind: 'kwh', kwh };
+  return kwh === null ? { kind: 'share', share } : { kind: 'kwh', kwh, share };
 }

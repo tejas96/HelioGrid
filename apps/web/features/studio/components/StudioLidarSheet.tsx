@@ -1,21 +1,22 @@
 'use client';
 import type { LidarSheet, SteadyStudio, StudioScreen } from '@heliogrid/data/react';
+import type { SunFigure } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, type FocusAfter, landFocusOn, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { type Ref, useId, useMemo, useRef } from 'react';
 import { NudgeCross } from './NudgeCross';
 import { LidarFootMessage } from './StudioLidarFootMessage';
+import { useSunWords } from './StudioLidarKey';
 import { StudioMapHeightFar } from './StudioMapHeightFar';
 import { StudioPanelHead } from './StudioPanelHead';
 import { HeightRow } from './StudioSheetHeight';
 
-const PER_CENT = 100;
 const TENTHS = 10;
 
 type Lidar = SteadyStudio['lidar'];
 
 /** A reader's facts of one roof: its height, the scan's under it, its sunlight while it shows. */
-function ReaderFacts({ lidar, shown, words, units }: RowFacts) {
+function ReaderFacts({ shown, words, units }: RowFacts) {
   const format = useFormat();
   const heightOf = (metres: number) => format.roofHeight(metres, units);
   return (
@@ -24,26 +25,21 @@ function ReaderFacts({ lidar, shown, words, units }: RowFacts) {
       <dd>{heightOf(shown.heightM)}</dd>
       <dt>{words.lidarCardScan}</dt>
       <dd>{shown.scanM === null ? words.lidarCardNoRoof : heightOf(shown.scanM)}</dd>
-      <SunFact lidar={lidar} shown={shown} words={words} />
+      {shown.sun === null ? null : <SunFact sun={shown.sun} words={words} />}
     </dl>
   );
 }
 
 /**
- * A roof's sun with Sunlight on (S2.6, rule S3): in kWh per kWp a year and the share it keeps, said
- * to be before system losses so it never reads as the proposal's energy; where the place has no
- * yield, the share alone.
+ * A roof's sun while Sunlight shows (S2.6, rule S3), as its sheet is handed it: said to be before
+ * system losses, so it never reads as the proposal's energy.
  */
-function SunFact({ lidar, shown, words }: Pick<RowFacts, 'lidar' | 'shown' | 'words'>) {
-  const format = useFormat();
-  if (lidar.view.look !== 'sunlight' || shown.share === null) return null;
-  const share = words.sitePercent(format.number(Math.round(shown.share * PER_CENT)));
+function SunFact({ sun, words }: { readonly sun: SunFigure; readonly words: StudioCanvasWords }) {
+  const said = useSunWords(words);
   return (
     <>
       <dt>{words.lidarSunBeforeLosses}</dt>
-      <dd>
-        {shown.kwh === null ? share : words.lidarSunKwhShare(format.number(shown.kwh), share)}
-      </dd>
+      <dd>{said.withShare(sun)}</dd>
     </>
   );
 }
@@ -181,11 +177,11 @@ export function StudioLidarSheet({
           {lidar.canEdit ? (
             <>
               {/* With Sunlight on the roof's sun is what was asked: first, never under the fold (D2). */}
-              {lidar.view.look === 'sunlight' && shown.share !== null ? (
+              {shown.sun === null ? null : (
                 <dl className="hg-lidar-facts">
-                  <SunFact lidar={lidar} shown={shown} words={words} />
+                  <SunFact sun={shown.sun} words={words} />
                 </dl>
-              ) : null}
+              )}
               <HeightPart {...row} studio={studio} steady={steady} />
               <NudgeCross
                 name={words.lidarMoveName(shown.moves)}

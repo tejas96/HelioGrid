@@ -126,10 +126,11 @@ export interface LidarSheet {
   readonly range: { readonly lowM: number; readonly highM: number } | null;
   /** The scan's height where the roof stands; `null` where it reads no roof. */
   readonly scanM: number | null;
-  /** Its share of the year's sun; `null` until its sunlight comes. */
-  readonly share: number | null;
-  /** Its sun in kWh per kWp a year, before system losses (S2.6); `null` until it comes, or with no yield. */
-  readonly kwh: number | null;
+  /**
+   * Its sun a year, before system losses (S2.6), in Sunlight's one figure — kWh per kWp with its
+   * share, else the share; `null` in another look, or until its sunlight comes.
+   */
+  readonly sun: SunFigure | null;
   /** `null` before the scan's fits are in, or on the scan. */
   readonly status: LidarStatus | null;
   /** Its place or its height is the person's: "Back to automatic" hands both to the system. */

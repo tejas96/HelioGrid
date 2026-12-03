@@ -8,7 +8,6 @@ import {
   type SiteLineUp,
   type StudioDocument,
   sunFigureOf,
-  sunYieldOf,
   topTagSpotsOf,
 } from '@heliogrid/domain';
 import type { buildingsOf } from '@heliogrid/domain/studio-kernel';
@@ -67,11 +66,7 @@ export function lidarScreenOf(at: LidarScreenFacts): Omit<LidarScreen, 'moves'> 
     roofsOnly: at.roofsOnly,
   };
   const sunOf = (index: number) => shareOf(at.sunlight?.[roofs[index]?.id ?? '']);
-  // A roof's sun in kWh per kWp, before system losses (S2.6, R20): the place's yield times its share.
-  const kwhOf = (index: number) => {
-    const share = sunOf(index);
-    return share === null ? null : sunYieldOf(share, at.yieldPerKwp);
-  };
+  // A roof's sun, before system losses (S2.6, R20), in Sunlight's one figure (R19).
   const figureOf = (index: number) => {
     const share = sunOf(index);
     return share === null ? null : sunFigureOf(share, at.yieldPerKwp);
@@ -87,7 +82,8 @@ export function lidarScreenOf(at: LidarScreenFacts): Omit<LidarScreen, 'moves'> 
     sheet:
       picks.sheet === null
         ? null
-        : { ...picks.sheet, share: sunOf(picks.sheet.index), kwh: kwhOf(picks.sheet.index) },
+        : // A roof's sun is said while Sunlight shows, never under another look.
+          { ...picks.sheet, sun: view.look === 'sunlight' ? figureOf(picks.sheet.index) : null },
     layPins: lidarPinsLaidOf,
     hint: lidarHintOf(moment),
     foot: lidarFootOf(moment),
