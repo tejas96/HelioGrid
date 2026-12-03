@@ -83,13 +83,14 @@ const dateChip = () => document.querySelector<HTMLElement>('button.hg-time-date'
 
 /**
  * The app's own calendar over the strip (board frame 6): a tap on a date picks it and closes the
- * calendar; a press outside it, Esc and the phone's back put it away. The focus then goes back to
- * the date chip that opened it.
+ * calendar; a press outside it, Esc and the phone's back put it away. A press on the scene only
+ * puts it away: no roof opens, no day's path is picked and the view stays; a press on another
+ * control also does that control's work. The focus then goes back to the date chip that opened it.
  */
 function DateCalendar({ open, date, moves }: { open: boolean; date: string; moves: Moves }) {
   const t = useTranslate();
   const box = useRef<HTMLDivElement>(null);
-  usePressAway(box, open, () => moves.showSunCalendar(false), '.hg-time-date');
+  usePressAway(box, open, () => moves.showSunCalendar(false), '.hg-time-date', '.hg-studio-scene');
   useFocusBack(open, dateChip);
   if (!open) return null;
   return (
