@@ -10,6 +10,7 @@ import { studioLengthWords } from './studio-length';
 import { studioLidarWords } from './studio-lidar';
 import { studioLineUpWords } from './studio-line-up';
 import { studioPictureWords } from './studio-picture';
+import { studioRoadWords } from './studio-road';
 import { studioRoofWords } from './studio-roof';
 import { studioRoofListWords } from './studio-roof-list';
 import { studioSheetWords } from './studio-sheet';
@@ -229,6 +230,7 @@ export function studioCanvasWords(t: T) {
     ...studioPictureWords(t),
     ...studioSiteWords(t),
     ...studioLineUpWords(t),
+    ...studioRoadWords(t),
     ...studioLidarWords(t),
     ...studioSunWords(t),
     noScene: t(CANVAS.noScene),
