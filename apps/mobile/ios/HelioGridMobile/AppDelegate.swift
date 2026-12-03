@@ -71,11 +71,19 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 /// colour, a bright white line. Each time the window's appearance changes — the app's own choice
 /// (`AppearanceHost`) or the phone's — the ambient collection follows it, after UIKit's pass, since
 /// UIKit puts back what it found when the pass ends.
+///
+/// The clock's bar is asked for again then. iOS asks the page in front for its marks inside the
+/// pass, and a page with no marks of its own answers from that ambient collection (React Native
+/// Screens' `auto`), which is still the old one there: without this ask the clock keeps the marks
+/// of the appearance the window left.
 final class AppWindow: UIWindow {
   override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
     super.traitCollectionDidChange(previousTraitCollection)
     let traits = traitCollection
-    DispatchQueue.main.async { UITraitCollection.current = traits }
+    DispatchQueue.main.async { [weak self] in
+      UITraitCollection.current = traits
+      self?.rootViewController?.setNeedsStatusBarAppearanceUpdate()
+    }
   }
 }
 
