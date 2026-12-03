@@ -1,8 +1,8 @@
 /**
  * Google's Maps JavaScript, loaded once and only when a page first draws a map: the script is the
  * provider's own, added to the page with the browser key, and the few parts of its API this app
- * uses are named here — the map under a pin, its centre and its listeners — so no screen reaches
- * for the global.
+ * uses are named here — the map under a pin, its centre and its listeners, the street viewer and
+ * its photo search — so no screen reaches for the global.
  */
 export interface MapPoint {
   readonly lat: number;
@@ -24,8 +24,48 @@ export interface LiveMap {
   ): { remove(): void };
 }
 
+/** Where a street photo looks: its heading clockwise from north, its pitch up from level. */
+export interface StreetPov {
+  readonly heading: number;
+  readonly pitch: number;
+}
+
+/** The provider's street viewer, live in its holder: the photo it shows and how it is looked at. */
+export interface StreetPanorama {
+  getPano(): string;
+  getPosition(): LatLng | null | undefined;
+  getPov(): StreetPov;
+  getZoom(): number;
+  setPano(id: string): void;
+  setPov(pov: StreetPov): void;
+  addListener(
+    name: 'pano_changed' | 'position_changed' | 'pov_changed' | 'zoom_changed',
+    heard: () => void,
+  ): { remove(): void };
+}
+
+/** The provider's answer to an ask for a street photo near a point. */
+export interface StreetPhotoAnswer {
+  readonly data: {
+    readonly location?: { readonly pano?: string; readonly latLng?: LatLng | null } | null;
+  };
+}
+
+export interface StreetService {
+  getPanorama(request: Record<string, unknown>): Promise<StreetPhotoAnswer>;
+}
+
 export interface MapsApi {
   readonly Map: new (holder: HTMLElement, options: Record<string, unknown>) => LiveMap;
+  readonly StreetViewPanorama: new (
+    holder: HTMLElement,
+    options: Record<string, unknown>,
+  ) => StreetPanorama;
+  readonly StreetViewService: new () => StreetService;
+  /** The provider's own photos alone: never a passer-by's upload. */
+  readonly StreetViewSource: { readonly GOOGLE: string };
+  readonly StreetViewPreference: { readonly NEAREST: string };
+  readonly event: { trigger(target: unknown, name: string): void };
 }
 
 const SCRIPT = 'https://maps.googleapis.com/maps/api/js';

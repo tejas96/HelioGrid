@@ -3,9 +3,10 @@ import type { LineUpScreen } from '@heliogrid/data/react';
 import { LINE_UP_COMPARE_STEP, type MeasurementSystem } from '@heliogrid/domain';
 import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
-import { Button, IconButton, ShellGlyph, Slider, useFormat } from '@heliogrid/ui';
-import { type Ref, useEffect, useRef } from 'react';
+import { Button, ShellGlyph, Slider, useFormat } from '@heliogrid/ui';
+import type { Ref } from 'react';
 import { NudgeCross } from './NudgeCross';
+import { StudioLineUpFrame } from './StudioLineUpFrame';
 
 const PER_CENT = 100;
 const TENTHS = 10;
@@ -35,47 +36,39 @@ export function StudioLineUpSheet({
 }) {
   const t = useTranslate();
   const format = useFormat();
-  const title = useRef<HTMLSpanElement>(null);
   const { sheet, moves, shown, status } = lineUp;
-  const open = sheet.open && sheet.match === null;
-  useEffect(() => {
-    if (open) title.current?.focus();
-  }, [open]);
-  if (!open || status === null) return null;
+  if (!sheet.open || sheet.match !== null || status === null) return null;
   const length = (metres: number) =>
     format.roofHeight(Math.round(Math.abs(metres) * TENTHS) / TENTHS, units);
   const handMoved = status === 'by_hand';
-  const back = (
-    <Button variant="ghost" size="sm" disabled={!handMoved} onClick={moves.back}>
-      {words.siteMapBack}
-    </Button>
-  );
   return (
-    <div
-      ref={footRef}
-      className="hg-studio-glass hg-roof-sheet hg-line-up-sheet"
-      data-room={phone ? 'phone' : 'desktop'}
-      role="dialog"
-      aria-label={words.lineUpTitle}
+    <StudioLineUpFrame
+      footRef={footRef}
+      phone={phone}
+      title={words.lineUpTitle}
+      line={words.lineUpLine(lineUp.line)}
+      back={
+        <Button variant="ghost" size="sm" disabled={!handMoved} onClick={moves.back}>
+          {words.siteMapBack}
+        </Button>
+      }
+      close={{ label: words.sheetClose, onPress: moves.close }}
+      main={
+        <>
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={<ShellGlyph name="recentre" size="sm" tone="current" />}
+            onClick={moves.match}
+          >
+            {words.lineUpMatch}
+          </Button>
+          <Button variant="primary" size="sm" onClick={moves.close}>
+            {words.sheetDone}
+          </Button>
+        </>
+      }
     >
-      <div className="hg-roof-sheet-head">
-        <span className="hg-roof-sheet-names hg-line-up-names">
-          <span ref={title} className="hg-roof-sheet-title hg-focus-target" tabIndex={-1}>
-            {words.lineUpTitle}
-          </span>
-          <span className="hg-line-up-line">
-            <span className="hg-roof-sheet-line" role="status">
-              {words.lineUpLine(lineUp.line)}
-            </span>
-            {phone ? back : null}
-          </span>
-        </span>
-        <span className="hg-roof-sheet-close">
-          <IconButton label={words.sheetClose} variant="ghost" onClick={moves.close}>
-            <ShellGlyph name="close" size="md" />
-          </IconButton>
-        </span>
-      </div>
       <div className="hg-line-up-row" data-row="offset">
         <span className="hg-line-up-label">{words.lineUpMoved}</span>
         <span className="hg-line-up-offset">
@@ -108,22 +101,6 @@ export function StudioLineUpSheet({
           onCommit={(value) => moves.compare(value / PER_CENT)}
         />
       </div>
-      <div className="hg-roof-sheet-acts hg-line-up-acts">
-        {phone ? null : back}
-        <span className="hg-line-up-main">
-          <Button
-            variant="secondary"
-            size="sm"
-            icon={<ShellGlyph name="recentre" size="sm" tone="current" />}
-            onClick={moves.match}
-          >
-            {words.lineUpMatch}
-          </Button>
-          <Button variant="primary" size="sm" onClick={moves.close}>
-            {words.sheetDone}
-          </Button>
-        </span>
-      </div>
-    </div>
+    </StudioLineUpFrame>
   );
 }
