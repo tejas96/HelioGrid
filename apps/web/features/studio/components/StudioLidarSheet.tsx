@@ -60,8 +60,14 @@ interface RowFacts {
 function HeightPart({
   studio,
   steady,
+  after,
   ...row
-}: RowFacts & { readonly studio: StudioScreen; readonly steady: SteadyStudio }) {
+}: RowFacts & {
+  readonly studio: StudioScreen;
+  readonly steady: SteadyStudio;
+  /** The sheet's heading, where focus lands when "Back to automatic" goes with its press. */
+  readonly after: FocusAfter;
+}) {
   const format = useFormat();
   const { lidar, shown, words, units } = row;
   const facts = useMemo(() => ({ studio: steady, units, words }), [steady, units, words]);
@@ -69,7 +75,13 @@ function HeightPart({
   const back = {
     shown: shown.mine,
     label: words.siteMapBack,
-    onPress: lidar.moves.backToAutomatic,
+    onPress: () => {
+      // The way back goes with its press: focus is put on the heading first, so it is never lost
+      // and stays in the sheet (as the map-height line's "Use" does).
+      after.current?.focus();
+      lidar.moves.backToAutomatic();
+      landFocusOn(after);
+    },
   };
   if (rows !== null && roofSheet !== null && shown.flat) {
     return (
@@ -186,7 +198,7 @@ export function StudioLidarSheet({
                   <SunFact sun={shown.sun} words={words} />
                 </dl>
               )}
-              <HeightPart {...row} studio={studio} steady={steady} />
+              <HeightPart {...row} studio={studio} steady={steady} after={head} />
               <NudgeCross
                 name={words.lidarMoveName(shown.moves)}
                 labels={words.lidarMoveArrows(shown.moves)}

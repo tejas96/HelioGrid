@@ -37,6 +37,8 @@
   flex: 1 1 auto;
   min-block-size: 0;
   overflow: auto;
+  /* `usePressedKept` alone keeps the control in hand where it stands. */
+  overflow-anchor: none;
   overscroll-behavior: contain;
   padding: var(--sp-2) var(--sp-3) var(--sp-3);
 }
