@@ -15,6 +15,7 @@
  * phone app needs.
  */
 
+export { roadSees, roofEdgePoints, streetLevelAt } from './studio/road-sight';
 export { ridgePullOf, wallPullOf } from './studio/roof-arrow-magnet';
 export {
   type BuildingScanFit,

@@ -1,0 +1,193 @@
+import type { GroundPoint } from './ground';
+import type { ModelPoint } from './roof-scene';
+import { LINE_UP_LIFT_MAX_M, LINE_UP_STEP_M, type SiteLineUp } from './site-data';
+
+/**
+ * The road view's camera (`T-M05-002`, part i): where a street photo stands and looks, in the
+ * design's own metres, so the design is drawn on the photo in place. Pure sums: the photo comes
+ * from the map provider's viewer, which gives where it stands, its heading, its pitch and its zoom.
+ */
+
+/** A street photo's lens stands this far over the street under it. */
+export const ROAD_CAMERA_OVER_STREET_M = 2.5;
+
+const RADIANS = Math.PI / 180;
+/** Nearer than this in front of the lens a point has no place on the screen. */
+const NEAR_M = 0.05;
+
+/** A point of the photo's box on the screen, in CSS pixels from its top left. */
+export interface RoadScreenPoint {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** The camera a street photo was taken by, as the design sees it. */
+export interface RoadCamera extends GroundPoint {
+  /** The lens above the site's ground, in metres. */
+  readonly heightM: number;
+  /** Clockwise from north. */
+  readonly headingDeg: number;
+  /** Up from level. */
+  readonly pitchDeg: number;
+  /** The photo's angle of view across its box. */
+  readonly acrossDeg: number;
+  /** The photo's box on the screen, in CSS pixels. */
+  readonly width: number;
+  readonly height: number;
+}
+
+/**
+ * The angle of view across the viewer's box at a zoom: `2·atan(2^(1 − zoom))`. Not `180 / 2^zoom`:
+ * the two agree at zoom 1 only, and a phone opens near zoom 2, where the other is 7° out.
+ */
+export function roadAcrossDeg(zoom: number): number {
+  return (2 * Math.atan(2 ** (1 - zoom))) / RADIANS;
+}
+
+const NO_LINE_UP: SiteLineUp = { east: 0, north: 0, lift: 0 };
+
+/** The road view's line-up in force: the person's, else none. */
+export function roadLineUpOf(site: { readonly roadLineUp?: SiteLineUp } | undefined): SiteLineUp {
+  return site?.roadLineUp ?? NO_LINE_UP;
+}
+
+/**
+ * The camera of a photo that stands at `photo` on the site's ground, over a street `streetM` above
+ * the ground. The person's line-up moves the design under the photo, which is the camera moved the
+ * other way.
+ */
+export function roadCameraOf(input: {
+  readonly photo: GroundPoint;
+  readonly streetM: number;
+  readonly headingDeg: number;
+  readonly pitchDeg: number;
+  readonly zoom: number;
+  readonly width: number;
+  readonly height: number;
+  readonly lineUp: SiteLineUp;
+}): RoadCamera {
+  const { photo, lineUp } = input;
+  return {
+    east: photo.east - lineUp.east,
+    north: photo.north - lineUp.north,
+    heightM: input.streetM + ROAD_CAMERA_OVER_STREET_M - lineUp.lift,
+    headingDeg: input.headingDeg,
+    pitchDeg: input.pitchDeg,
+    acrossDeg: roadAcrossDeg(input.zoom),
+    width: input.width,
+    height: input.height,
+  };
+}
+
+/** The camera's own axes on the ground's east, up and north, and its half angles' tangents. */
+function lensOf(camera: RoadCamera) {
+  const h = camera.headingDeg * RADIANS;
+  const p = camera.pitchDeg * RADIANS;
+  const across = Math.tan((camera.acrossDeg * RADIANS) / 2);
+  return {
+    forward: { east: Math.sin(h) * Math.cos(p), up: Math.sin(p), north: Math.cos(h) * Math.cos(p) },
+    right: { east: Math.cos(h), up: 0, north: -Math.sin(h) },
+    above: { east: -Math.sin(h) * Math.sin(p), up: Math.cos(p), north: -Math.cos(h) * Math.sin(p) },
+    across,
+    // The box's own shape gives the angle up and down.
+    upDown: (across * camera.height) / camera.width,
+  };
+}
+
+/** Where a point of the model shows on the photo; `null` behind the lens. */
+export function roadScreenOf(camera: RoadCamera, point: ModelPoint): RoadScreenPoint | null {
+  const lens = lensOf(camera);
+  const east = point.east - camera.east;
+  const up = point.up - camera.heightM;
+  const north = point.north - camera.north;
+  const dot = (axis: { east: number; up: number; north: number }) =>
+    east * axis.east + up * axis.up + north * axis.north;
+  const ahead = dot(lens.forward);
+  if (ahead < NEAR_M) return null;
+  return {
+    x: ((dot(lens.right) / (ahead * lens.across) + 1) / 2) * camera.width,
+    y: ((1 - dot(lens.above) / (ahead * lens.upDown)) / 2) * camera.height,
+  };
+}
+
+/**
+ * The point of the level `upM` metres above the ground that a spot of the photo looks at; `null`
+ * where the line of sight never meets that level (the sky over a roof, the street under it).
+ */
+export function roadGroundOf(
+  camera: RoadCamera,
+  screen: RoadScreenPoint,
+  upM: number,
+): GroundPoint | null {
+  const lens = lensOf(camera);
+  const side = ((2 * screen.x) / camera.width - 1) * lens.across;
+  const rise = (1 - (2 * screen.y) / camera.height) * lens.upDown;
+  const way = {
+    east: lens.forward.east + lens.right.east * side + lens.above.east * rise,
+    up: lens.forward.up + lens.right.up * side + lens.above.up * rise,
+    north: lens.forward.north + lens.right.north * side + lens.above.north * rise,
+  };
+  const far = (upM - camera.heightM) / way.up;
+  if (!Number.isFinite(far) || far <= 0) return null;
+  return { east: camera.east + way.east * far, north: camera.north + way.north * far };
+}
+
+const toStep = (metres: number) => Math.round(metres / LINE_UP_STEP_M) * LINE_UP_STEP_M;
+// Whole centimetres, and never a minus zero: a step back to the start is the start.
+const tidy = (metres: number) => Math.round(toStep(metres) * 100) / 100 + 0;
+
+/**
+ * The line-up after a point of the design is dragged on the photo: `grip`, a point of the model the
+ * person holds (a roof's edge, at its own height), is moved to `to` on the screen. Its height is
+ * known, so the drag gives the whole move on the ground — across the photo and toward it — and the
+ * lift stays. `camera` is the one the photo is drawn by now, with `lineUp` in it. The same when the
+ * line of sight never meets the grip's level.
+ */
+export function roadLineUpDragged(
+  lineUp: SiteLineUp,
+  camera: RoadCamera,
+  grip: ModelPoint,
+  to: RoadScreenPoint,
+): SiteLineUp {
+  const seen = roadGroundOf(camera, to, grip.up);
+  if (seen === null) return lineUp;
+  return {
+    east: tidy(lineUp.east + seen.east - grip.east),
+    north: tidy(lineUp.north + seen.north - grip.north),
+    lift: lineUp.lift,
+  };
+}
+
+/**
+ * The line-up moved one arrow's way on the photo, `steps` 10 cm steps: left and right move the
+ * design across the photo, up and down lift it, within the lift's own limit.
+ */
+export function roadLineUpNudged(
+  lineUp: SiteLineUp,
+  headingDeg: number,
+  way: { readonly right: number; readonly up: number },
+  steps = 1,
+): SiteLineUp {
+  const h = headingDeg * RADIANS;
+  const by = steps * LINE_UP_STEP_M;
+  const lift = Math.max(
+    -LINE_UP_LIFT_MAX_M,
+    Math.min(LINE_UP_LIFT_MAX_M, lineUp.lift + way.up * by),
+  );
+  return {
+    east: tidy(lineUp.east + Math.cos(h) * way.right * by),
+    north: tidy(lineUp.north - Math.sin(h) * way.right * by),
+    lift: tidy(lift),
+  };
+}
+
+/** How far the person moved the design under the photo, in metres: one figure for the sheet. */
+export function roadLineUpMovedM(lineUp: SiteLineUp): number {
+  return Math.hypot(lineUp.east, lineUp.north, lineUp.lift);
+}
+
+/** The heading from a photo's spot to a point of the ground, clockwise from north, 0 to 360. */
+export function roadHeadingTo(from: GroundPoint, to: GroundPoint): number {
+  const deg = Math.atan2(to.east - from.east, to.north - from.north) / RADIANS;
+  return (deg + 360) % 360;
+}
