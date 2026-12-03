@@ -21,9 +21,7 @@ import {
   fitMiddle,
   fitSpread,
   fitSpreadLeast,
-  LIDAR_TILT_MAX,
   POSE,
-  poseTilt,
   type SceneFit,
   type SunFrame,
   sunViewIn,
@@ -89,7 +87,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
    * sheet's room or the roof's height would ask wait for it to be let go.
    */
   arrowHeld: boolean;
-  /** LiDAR is on: the view keeps to a tilt its scan reads at. */
+  /** LiDAR is on: the camera may stand out over the scan's whole ground. */
   lidar: boolean;
   /** The time strip is open: its view frames the day's path over the roofs; `null` while closed. */
   sun: SunFrame | null;
@@ -190,7 +188,6 @@ export const StudioCameraRig = memo(function StudioCameraRig({
     if (settled) return;
     posed.current = { view, measured, pictured };
     bindHands(rig, view === 'top');
-    if (lidar) rig.maxPolarAngle = Math.min(rig.maxPolarAngle, LIDAR_TILT_MAX);
     // A picked view is flown to (faded with Reduce Motion); the first view is set at once.
     poseFor(view, !still && was !== null && was.view !== view, was !== null && was.view !== view);
   });
@@ -201,20 +198,13 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   useLookHeight(controls, posed, framing.lookUp, fit?.upM ?? 0, still, arrowHeld, invalidate);
   const holdFor = useCameraHolds(controls, map, arrowHeld);
 
-  // LiDAR keeps the view to a tilt its scan reads at: opened from a low camera, it rises to it.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: LiDAR turning on or off is what moves it
+  // LiDAR's limits are the scan's whole ground, not the picture's: worked afresh either way. Its
+  // tilt is the one every 3D view keeps, so the view stays as the person left it.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: LiDAR turning on or off is what changes them
   useEffect(() => {
     const rig = controls.current;
     if (rig === null || posed.current === null) return;
-    bindHands(rig, view === 'top');
-    // LiDAR's limits are the scan's whole ground, not the picture's: worked afresh either way.
     framing.reset(rig);
-    if (!lidar || view === 'top') return;
-    rig.maxPolarAngle = Math.min(rig.maxPolarAngle, LIDAR_TILT_MAX);
-    if (framing.tiltOf(rig) <= LIDAR_TILT_MAX) return;
-    const before = cameraEnd(rig);
-    void rig.rotateTo(rig.azimuthAngle, POSE['3d'].tilt, !still);
-    fadeIfMoved(rig, before);
     invalidate();
   }, [lidar]);
 
@@ -261,7 +251,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
       distance: framed,
       going: distance,
       at: new Vector3(middle.east, upM, -middle.north),
-      tilt: poseTilt(to, lidar, turn, framing.tiltOf(rig)),
+      tilt: turn ? POSE[to].tilt : framing.tiltOf(rig),
       turn: turn ? POSE[to].turn : null,
       move,
       fade,

@@ -1,4 +1,5 @@
 import type { GroundBox, GroundPoint } from './ground';
+import { VIEW_TILT_MAX } from './view-moves';
 import type { ViewSpread } from './view-reach';
 
 /**
@@ -40,8 +41,6 @@ export interface SunViewPose {
 }
 
 const RADIANS = Math.PI / 180;
-/** The view's tilt from straight down: the roofs and their street, and the sky over them. */
-const SUN_TILT_DEGREES = 70;
 const SUN_TILT_LEAST_DEGREES = 46;
 /** The share of the way to the picture's edge behind the roofs the foot of the view may reach. */
 const FOOT_ON_PICTURE = 0.85;
@@ -52,8 +51,8 @@ const NOON_IN_ROOM = 0.8;
 /** A noon sun lower than the view looks up is drawn this many camera distances out: in the sky. */
 const FAR_PATH = 3;
 
-/** The tilt the sun's view takes, from straight down, in radians. */
-export const SUN_VIEW_TILT = SUN_TILT_DEGREES * RADIANS;
+/** The sun's view tilts as far as every 3D view may: the roofs, their street, and the sky over them. */
+const SUN_VIEW_TILT = VIEW_TILT_MAX;
 /** The least it tilts down to, to keep the foot of a tall room on the picture: the 3D view's own. */
 const SUN_TILT_LEAST = SUN_TILT_LEAST_DEGREES * RADIANS;
 

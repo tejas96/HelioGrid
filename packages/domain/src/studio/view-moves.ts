@@ -6,6 +6,13 @@ import type { GroundPoint } from './ground';
  * closes. Pure numbers: the screen's camera carries them out.
  */
 
+/**
+ * The one tilt limit every 3D view keeps (A9), from straight down, in radians: plain 3D, LiDAR, a
+ * side view and the sun's view alike. Nearer level, the picture lies as a thin band under an empty
+ * sky, and the scan's walls stand across the view.
+ */
+export const VIEW_TILT_MAX = (70 * Math.PI) / 180;
+
 /** What a wheel event asks of the map. */
 export type WheelReading = 'zoom' | 'pan';
 

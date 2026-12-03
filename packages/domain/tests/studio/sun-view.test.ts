@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type SunViewAsk, sunViewOf } from '../../src/studio/sun-view';
+import { VIEW_TILT_MAX } from '../../src/studio/view-moves';
 
 /**
  * The sun's view (`T-M05-002`, the audit's A7 and B6): the house is the subject — the camera
@@ -123,6 +124,16 @@ describe('sunViewOf — the picture reaches the foot of the view', () => {
     );
     return Math.tan(under) / a.spread.along;
   };
+
+  it.each([
+    ['a desktop, a wide picture', DESK, 2_000],
+    ['a desktop, a tight picture', DESK, 90],
+    ['a phone, a wide picture', PHONE, 2_000],
+    ['a phone, a tight picture', PHONE, 90],
+  ])('on %s never tilts past the one limit every 3D view keeps (A9)', (_, spread, half) => {
+    const clear = { west: -half, east: half, south: -half, north: half };
+    expect(sunViewOf(ask({ spread, clear })).tilt).toBeLessThanOrEqual(VIEW_TILT_MAX);
+  });
 
   it.each([
     ['a desktop, a wide picture: the sky over the roofs', DESK, 2_000, 70, 70],

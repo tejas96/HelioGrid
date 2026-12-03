@@ -1,7 +1,6 @@
 'use client';
-import type { GroundBox, StudioView } from '@heliogrid/domain';
 // biome-ignore lint/plugin: the web's three.js camera alone carries out its own poses; the phone opens the studio in its web view
-import { sunViewOf } from '@heliogrid/domain';
+import { type GroundBox, type StudioView, sunViewOf, VIEW_TILT_MAX } from '@heliogrid/domain';
 import CameraControlsImpl from 'camera-controls';
 import { MathUtils } from 'three';
 import { fieldOfView, seenPerMetre } from './camera-limits';
@@ -20,10 +19,6 @@ const TILT_3D_DEGREES = 46;
 const TILT_3D = TILT_3D_DEGREES * RADIANS;
 const TURN_3D_DEGREES = 18;
 const TURN_3D = TURN_3D_DEGREES * RADIANS;
-const TILT_SIDE_DEGREES = 78;
-const TILT_SIDE = TILT_SIDE_DEGREES * RADIANS;
-const TILT_MAX_DEGREES = 85;
-const TILT_MAX = TILT_MAX_DEGREES * RADIANS;
 
 export type { GroundBox };
 
@@ -58,14 +53,17 @@ export function fitSpreadLeast(fit: GroundBox): number {
   return (Math.max(fit.east - fit.west, fit.north - fit.south) / 2) * FIT_ROOM_LEAST;
 }
 
-/** The camera's pose for each view: its tilt from straight down and its compass turn. */
+/**
+ * The camera's pose for each view: its tilt from straight down and its compass turn. A side view
+ * tilts as far as every 3D view may (`VIEW_TILT_MAX`).
+ */
 export const POSE: Record<StudioView, { readonly tilt: number; readonly turn: number }> = {
   top: { tilt: 0, turn: 0 },
   '3d': { tilt: TILT_3D, turn: TURN_3D },
-  north: { tilt: TILT_SIDE, turn: Math.PI },
-  east: { tilt: TILT_SIDE, turn: Math.PI / 2 },
-  south: { tilt: TILT_SIDE, turn: 0 },
-  west: { tilt: TILT_SIDE, turn: -Math.PI / 2 },
+  north: { tilt: VIEW_TILT_MAX, turn: Math.PI },
+  east: { tilt: VIEW_TILT_MAX, turn: Math.PI / 2 },
+  south: { tilt: VIEW_TILT_MAX, turn: 0 },
+  west: { tilt: VIEW_TILT_MAX, turn: -Math.PI / 2 },
 };
 
 /**
@@ -82,7 +80,7 @@ export function bindHands(rig: CameraControlsImpl, top: boolean): void {
   rig.touches.two = top ? ACTION.TOUCH_DOLLY_ROTATE : ACTION.TOUCH_DOLLY_TRUCK;
   rig.touches.three = ACTION.TOUCH_TRUCK;
   rig.minPolarAngle = 0;
-  rig.maxPolarAngle = top ? 0 : TILT_MAX;
+  rig.maxPolarAngle = top ? 0 : VIEW_TILT_MAX;
   rig.azimuthRotateSpeed = top ? 0 : 1;
 }
 
@@ -96,23 +94,6 @@ export function fitDistance(
   const freeWidth = Math.max(1, size.width);
   const reach = radius / Math.tan((fieldOfView() / 2) * RADIANS);
   return Math.max(reach / (freeHeight / size.height), reach / (freeWidth / size.height));
-}
-
-/**
- * LiDAR's steepest tilt from straight down: lower, the scan's walls stand across the view and the
- * dark stage fills the rest of it.
- */
-const LIDAR_TILT_MAX_DEGREES = 60;
-export const LIDAR_TILT_MAX = LIDAR_TILT_MAX_DEGREES * RADIANS;
-
-/**
- * The tilt a pose flies to: the view's own when it turns to it, else the person's; under LiDAR
- * never past the tilt its scan reads at.
- */
-export function poseTilt(to: StudioView, lidar: boolean, turn: boolean, now: number): number {
-  const capped = lidar && to !== 'top';
-  if (turn) return capped ? Math.min(POSE[to].tilt, LIDAR_TILT_MAX) : POSE[to].tilt;
-  return capped ? Math.min(now, LIDAR_TILT_MAX) : now;
 }
 
 /** Where the day's path stands, which the sun's view frames. */
