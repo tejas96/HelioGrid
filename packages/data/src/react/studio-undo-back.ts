@@ -49,6 +49,7 @@ export function studioBack(facts: StudioBackFacts): boolean {
   if (top === undefined) return false;
   const close: Readonly<Record<StudioOnTop, () => void>> = {
     roadlineup: facts.roadBack,
+    roadbig: facts.roadBack,
     match: facts.closeLineUp,
     lineup: facts.closeLineUp,
     // The picker goes back to Roofs, Roofs closes.

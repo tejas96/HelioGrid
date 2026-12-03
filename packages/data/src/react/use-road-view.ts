@@ -29,8 +29,15 @@ import {
 } from '@heliogrid/domain';
 import { roadSees, roofEdgePoints, streetLevelAt } from '@heliogrid/domain/studio-kernel';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { roadDrawOf } from './road-draw';
 import type { RoadPhotoFound, RoadRoofEdge, RoadScreen } from './road-screen-view';
-import { roadEdgesOf, roadGroundOf, roadHouseOf } from './road-view-facts';
+import {
+  roadAimOf,
+  roadDrawnShift,
+  roadEdgesOf,
+  roadGroundOf,
+  roadHouseOf,
+} from './road-view-facts';
 import { useStableMoves } from './stable-moves';
 import type { StudioPicture } from './studio-document-state';
 
@@ -74,6 +81,7 @@ export function useRoadView(input: {
     [open, document, scene],
   );
   const house = useMemo(() => roadHouseOf(edges), [edges]);
+  const drawnShift = useMemo(() => roadDrawnShift(open ? document : null), [open, document]);
   const offered = pin !== null && (document?.roofs.length ?? 0) > 0;
   // Beside a map that is not the provider's own, its photo may not stand: it opens big.
   const bigOnly = picture.kind !== 'sky';
@@ -228,6 +236,10 @@ export function useRoadView(input: {
   }, [house, toCoordinate]);
   // Sharp height data lays the design on the photo by itself: nothing asks for a line-up there.
   const sharp = document?.site?.dataStamp?.quality === 'high';
+  const aim = useMemo(
+    () => roadAimOf(photo, house, edges, streetM),
+    [photo, house, edges, streetM],
+  );
   const note = roadNoteOf({
     view: road,
     editor: editable,
@@ -236,6 +248,10 @@ export function useRoadView(input: {
     bigOnly,
   });
   const movedM = roadLineUpMovedM(lineUp);
+  const draw = useMemo(
+    () => roadDrawOf({ photo, streetM, lineUp, edges }),
+    [photo, streetM, lineUp, edges],
+  );
   return useMemo(
     () => ({
       offered,
@@ -251,7 +267,10 @@ export function useRoadView(input: {
       edges,
       asks,
       photo,
+      drawnShift,
+      aim,
       streetM,
+      draw,
       toGround,
       toCoordinate,
       moves,
@@ -269,7 +288,10 @@ export function useRoadView(input: {
       edges,
       asks,
       photo,
+      drawnShift,
+      aim,
       streetM,
+      draw,
       toGround,
       toCoordinate,
       moves,

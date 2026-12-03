@@ -11,6 +11,8 @@ export type {
 export type { LineUpMoves, LineUpScreen } from './line-up-view';
 export type { PlanShown, UnitCard } from './own-picture-view';
 export type {
+  RoadDraw,
+  RoadLook,
   RoadMoves,
   RoadPhotoFound,
   RoadRoofEdge,

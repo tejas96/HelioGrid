@@ -1,8 +1,12 @@
 import type {
   Coordinate,
   GroundPoint,
+  RoadEdgeLine,
+  RoadGrip,
+  RoadGripRoom,
   RoadNote,
   RoadPhoto,
+  RoadScreenPoint,
   RoadSide,
   RoadView,
   SiteLineUp,
@@ -17,6 +21,46 @@ export interface RoadRoofEdge {
 /** A street photo as the map provider's viewer names it. */
 export interface RoadPhotoFound extends Coordinate {
   readonly id: string;
+}
+
+/** How the provider's viewer looks at a street photo now, and its box on the screen. */
+export interface RoadLook {
+  /** Clockwise from north. */
+  readonly headingDeg: number;
+  /** Up from level. */
+  readonly pitchDeg: number;
+  readonly zoom: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** What the road view draws on a photo, for a look of the viewer: asked on every frame it turns. */
+export interface RoadDraw {
+  /**
+   * The roof's top edges on the photo; and, while the house is lined up, the edge a person drags
+   * with its grips, in the room they need.
+   */
+  edges(
+    look: RoadLook,
+    room: RoadGripRoom,
+    lining: boolean,
+  ): {
+    readonly lines: readonly RoadEdgeLine[];
+    readonly lineUp: {
+      readonly line: RoadEdgeLine;
+      readonly grips: readonly RoadGrip[];
+    } | null;
+  };
+  /** Where grips in hand show now: each at the point of the roof's edge it holds. */
+  held(look: RoadLook, grips: readonly RoadGrip[]): readonly RoadScreenPoint[];
+  /** The line-up after a grip, taken under a look and a line-up, is dragged to a spot of the photo. */
+  dragged(
+    from: { readonly look: RoadLook; readonly lineUp: SiteLineUp },
+    grip: RoadGrip,
+    to: RoadScreenPoint,
+  ): SiteLineUp;
+  /** Half the angle the photo sees across, at a zoom: the camera's cone on the design. */
+  coneHalfDeg(zoom: number): number;
 }
 
 /**
@@ -50,8 +94,14 @@ export interface RoadScreen {
   readonly asks: Readonly<Record<RoadSide, Coordinate>> | null;
   /** The photo shown now: the side's own, or the one the person walked to. */
   readonly photo: RoadPhoto | null;
+  /** How far a true place lies from where the picture shown draws it: the camera's mark is drawn that far back. */
+  readonly drawnShift: GroundPoint;
+  /** Where the viewer first looks from the photo shown: at the house, up at the roof's edge. */
+  readonly aim: { readonly headingDeg: number; readonly pitchDeg: number } | null;
   /** The street's height under the photo shown, above the site's ground. */
   readonly streetM: number;
+  /** The design on the photo, for a look of the viewer. */
+  readonly draw: RoadDraw;
   /** A point of the globe on the site's ground, and back: the provider speaks in the first. */
   readonly toGround: (point: Coordinate) => GroundPoint;
   readonly toCoordinate: (point: GroundPoint) => Coordinate;

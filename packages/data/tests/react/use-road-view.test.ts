@@ -196,6 +196,57 @@ describe('line up, once per house', () => {
   });
 });
 
+describe('the design on the photo', () => {
+  /** The viewer looking south from the north street, at a desktop's box. */
+  const LOOK = { headingDeg: 180, pitchDeg: 10, zoom: 1, width: 1200, height: 800 };
+  const ROOM = { fromSides: 24, apart: 44 };
+
+  it('is the roof’s edge that faces the street, with two grips while the house is lined up', async () => {
+    const view = await bigWithPhoto();
+    const shown = road(view).draw.edges(LOOK, ROOM, false);
+    expect(shown.lines).toHaveLength(1);
+    expect(shown.lineUp).toBeNull();
+    const lining = road(view).draw.edges(LOOK, ROOM, true);
+    expect(lining.lineUp?.grips).toHaveLength(2);
+    // Each grip holds a point of the north edge (north 8).
+    expect(lining.lineUp?.grips[0]?.holds.north).toBeCloseTo(8, 6);
+  });
+
+  it('a grip dragged gives the line-up that puts its point under the finger', async () => {
+    const view = await bigWithPhoto();
+    const { draw, lineUp } = road(view);
+    const grip = draw.edges(LOOK, ROOM, true).lineUp?.grips[0];
+    expect(grip).toBeDefined();
+    if (grip === undefined) return;
+    const to = { x: grip.at.x + 60, y: grip.at.y };
+    const next = draw.dragged({ look: LOOK, lineUp }, grip, to);
+    expect(next).not.toEqual(lineUp);
+    // Under the new line-up the held point shows where the finger is, to the 10 cm the line-up keeps.
+    act(() => road(view).moves.lineUp());
+    act(() => road(view).moves.drag(next, false));
+    const [now] = road(view).draw.held(LOOK, [grip]);
+    expect(Math.abs((now?.x ?? 0) - to.x)).toBeLessThan(6);
+    // The drag is reckoned from where it began: the same finger gives the same line-up again.
+    expect(road(view).draw.dragged({ look: LOOK, lineUp }, grip, to)).toEqual(next);
+  });
+
+  it('first looks at the house, and up at the roof’s edge', async () => {
+    const view = await bigWithPhoto();
+    // The photo stands at (5, 30), due north of the roofs' middle (5, 4): it looks south.
+    expect(road(view).aim?.headingDeg).toBeCloseTo(180, 6);
+    expect(road(view).aim?.pitchDeg).toBeGreaterThanOrEqual(0);
+    expect(road(view).aim?.pitchDeg).toBeLessThan(50);
+  });
+
+  it('is nothing before a photo shows', async () => {
+    const view = await onSky();
+    act(() => road(view).moves.toggle());
+    expect(road(view).draw.edges(LOOK, ROOM, true)).toEqual({ lines: [], lineUp: null });
+    expect(road(view).draw.coneHalfDeg(1)).toBeCloseTo(45, 6);
+    expect(road(view).aim).toBeNull();
+  });
+});
+
 describe('the way back', () => {
   it('closes the sheet, then the big view, then the road view', async () => {
     const view = await bigWithPhoto();

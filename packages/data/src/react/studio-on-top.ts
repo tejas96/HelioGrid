@@ -16,10 +16,12 @@ import type { SunBarState } from './use-sun-bar';
  * material picker, Roofs; the pictures and the View panel; a Your picture card or a
  * file being read; a roof's sheet; the strip's calendar, the sun chart,
  * then the time strip; LiDAR; the road view; placing the stairs; the job in hand; a picked corner;
- * a picked roof. The road view's own line-up sheet stands over everything, as the picture's does.
+ * a picked roof. The road view's own line-up sheet stands over everything, as the picture's does;
+ * and the street photo big is its own screen over the studio's, so it goes back first.
  */
 export const STUDIO_ON_TOP = [
   'roadlineup',
+  'roadbig',
   'match',
   'lineup',
   'picker',
@@ -63,8 +65,8 @@ export interface StudioOpenFacts {
   readonly stairsPlacing: boolean;
   /** A Your picture card (North, the plan's, its unit), or a file being read. */
   readonly ownPicture: 'none' | 'card' | 'reading';
-  /** The road view (the top view only), and its line-up sheet over it. */
-  readonly road: 'closed' | 'open' | 'lining';
+  /** The road view (the top view only): beside the design, big, or big with its line-up sheet. */
+  readonly road: 'closed' | 'open' | 'big' | 'lining';
   readonly step: RoofStepState;
 }
 
@@ -114,7 +116,8 @@ export function studioOpenOf(parts: StudioOpenParts): StudioOpenFacts {
 /** The road view as the list reads it; it closes itself when the view leaves the top view. */
 function roadOpenOf(view: RoadView): StudioOpenFacts['road'] {
   if (view.open === 'closed') return 'closed';
-  return view.lining ? 'lining' : 'open';
+  if (view.lining) return 'lining';
+  return view.open === 'big' ? 'big' : 'open';
 }
 
 /** Everything open now, top first; empty with nothing open. */
@@ -122,6 +125,7 @@ export function studioOnTop(facts: StudioOpenFacts): readonly StudioOnTop[] {
   const { step } = facts;
   const open: Readonly<Record<StudioOnTop, boolean>> = {
     roadlineup: facts.road === 'lining',
+    roadbig: facts.road === 'big' || facts.road === 'lining',
     match: facts.lineUp === 'match',
     lineup: facts.lineUp !== 'closed',
     picker: facts.panel === 'picker',

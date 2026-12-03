@@ -1,6 +1,9 @@
 import {
   type GroundPoint,
+  ROAD_CAMERA_OVER_STREET_M,
   type RoofScene,
+  roadHeadingTo,
+  roadPitchTo,
   roofShiftOn,
   type StudioDocument,
 } from '@heliogrid/domain';
@@ -31,6 +34,18 @@ export function roadEdgesOf(document: StudioDocument, scene: RoofScene): readonl
   return edges;
 }
 
+const NO_SHIFT: GroundPoint = { east: 0, north: 0 };
+
+/**
+ * How far the house's true place lies from where it is drawn on the picture shown: a street photo
+ * stands at a true place, and its mark on the design is drawn that far back.
+ */
+export function roadDrawnShift(document: StudioDocument | null): GroundPoint {
+  const roof = document?.roofs[0];
+  if (document === null || roof === undefined) return NO_SHIFT;
+  return roofShiftOn(document, roof, 'straight_down');
+}
+
 /** The middle of the roofs' corners. */
 export function roadHouseOf(edges: readonly RoadRoofEdge[]): GroundPoint | null {
   const corners = edges.flatMap((edge) => edge.ring);
@@ -39,6 +54,24 @@ export function roadHouseOf(edges: readonly RoadRoofEdge[]): GroundPoint | null 
     east: corners.reduce((sum, at) => sum + at.east, 0) / corners.length,
     north: corners.reduce((sum, at) => sum + at.north, 0) / corners.length,
   };
+}
+
+/**
+ * Where the viewer first looks from a photo: at the house's middle, and up at the roofs' top edge,
+ * seen from the lens over the street to the roofs' nearest corner. `null` with no photo or no roof.
+ */
+export function roadAimOf(
+  photo: GroundPoint | null,
+  house: GroundPoint | null,
+  edges: readonly RoadRoofEdge[],
+  streetM: number,
+): { readonly headingDeg: number; readonly pitchDeg: number } | null {
+  if (photo === null || house === null) return null;
+  const far = (at: GroundPoint) => Math.hypot(at.east - photo.east, at.north - photo.north);
+  const nearest = Math.min(...edges.flatMap((edge) => edge.ring.map(far)));
+  const top = Math.max(...edges.map((edge) => edge.topM));
+  const overLens = top - (streetM + ROAD_CAMERA_OVER_STREET_M);
+  return { headingDeg: roadHeadingTo(photo, house), pitchDeg: roadPitchTo(overLens, nearest) };
 }
 
 /** The height map as the sight test reads it: the sharp grids first, then their surrounds. */

@@ -88,6 +88,12 @@ describe('the system back closes the top thing open first, in the one order (T-M
       ['road'],
     ],
     ['a roof’s sheet, over the road view', { road: 'open', sheetOpen: true }, true, ['sheet']],
+    [
+      'the street photo big, over a roof’s sheet it covers',
+      { road: 'big', sheetOpen: true },
+      true,
+      ['road'],
+    ],
     ['the road view, over a picked roof', { road: 'open', step: ROOF }, true, ['road']],
     [
       'the pictures, over a sheet and a draft',

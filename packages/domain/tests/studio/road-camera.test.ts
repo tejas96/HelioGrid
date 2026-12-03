@@ -12,6 +12,7 @@ import {
   roadLineUpMovedM,
   roadLineUpNudged,
   roadLineUpOf,
+  roadPitchTo,
   roadScreenOf,
 } from '../../src/studio/road-camera';
 
@@ -179,6 +180,19 @@ describe('the heading from a photo to the house', () => {
     expect(roadHeadingTo({ east: 0, north: 0 }, { east: 0, north: 5 })).toBeCloseTo(0, 6);
     expect(roadHeadingTo({ east: 0, north: 0 }, { east: 5, north: 0 })).toBeCloseTo(90, 6);
     expect(roadHeadingTo({ east: 0, north: 0 }, { east: -5, north: 0 })).toBeCloseTo(270, 6);
+  });
+});
+
+describe('the pitch a photo first looks at', () => {
+  it.each([
+    // the edge over the lens, how far → the pitch
+    ['a tall roof near: the edge is 45° up, shown 14° over the middle', 8, 8, 31],
+    ['a low roof far off: seen level', 2, 40, 0],
+    ['a roof under the lens: never looked down at', -2, 10, 0],
+    ['a tower beside the lens: no steeper than 50°', 40, 2, 50],
+    ['a photo on the roof’s own edge: straight up, so no steeper than 50°', 8, 0, 50],
+  ])('%s', (_, upM, farM, pitch) => {
+    expect(roadPitchTo(upM, farM)).toBeCloseTo(pitch, 6);
   });
 });
 

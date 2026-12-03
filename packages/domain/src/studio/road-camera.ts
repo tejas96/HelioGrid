@@ -112,6 +112,33 @@ export function roadScreenOf(camera: RoadCamera, point: ModelPoint): RoadScreenP
 }
 
 /**
+ * A straight line of the model, cut to the part in front of the lens: a line that runs behind the
+ * camera has no place on the photo past that point. `null` when all of it is behind.
+ */
+export function roadNearClipped(
+  camera: RoadCamera,
+  from: ModelPoint,
+  to: ModelPoint,
+): { readonly from: ModelPoint; readonly to: ModelPoint } | null {
+  const { forward } = lensOf(camera);
+  const aheadOf = (point: ModelPoint) =>
+    (point.east - camera.east) * forward.east +
+    (point.up - camera.heightM) * forward.up +
+    (point.north - camera.north) * forward.north;
+  const [a, b] = [aheadOf(from), aheadOf(to)];
+  const near = NEAR_M * 2;
+  if (a < near && b < near) return null;
+  // The point of the line that stands just in front of the lens.
+  const cut = (share: number): ModelPoint => ({
+    east: from.east + (to.east - from.east) * share,
+    north: from.north + (to.north - from.north) * share,
+    up: from.up + (to.up - from.up) * share,
+  });
+  const share = (near - a) / (b - a);
+  return { from: a < near ? cut(share) : from, to: b < near ? cut(share) : to };
+}
+
+/**
  * The point of the level `upM` metres above the ground that a spot of the photo looks at; `null`
  * where the line of sight never meets that level (the sky over a roof, the street under it).
  */
@@ -191,6 +218,20 @@ export function roadLineUpMovedM(lineUp: SiteLineUp): number {
 export function roadHeadingTo(from: GroundPoint, to: GroundPoint): number {
   const deg = Math.atan2(to.east - from.east, to.north - from.north) / RADIANS;
   return (deg + 360) % 360;
+}
+
+/** A street photo never first looks steeper than this: past it the street is out of the photo. */
+const FIRST_PITCH_MAX_DEG = 50;
+/** The roof's edge first shows this far above the photo's middle: in sight, the wall under it. */
+const EDGE_OVER_MIDDLE_DEG = 14;
+
+/**
+ * The pitch a photo first looks at, so the roof's top edge is in the photo: the edge stands `upM`
+ * over the lens, `farM` away. A low roof far off is seen level; a tall one near is looked up at.
+ */
+export function roadPitchTo(upM: number, farM: number): number {
+  const edge = Math.atan2(upM, farM) / RADIANS;
+  return Math.max(0, Math.min(FIRST_PITCH_MAX_DEG, edge - EDGE_OVER_MIDDLE_DEG));
 }
 
 /** The design with the road view's line-up on it; a line-up of nothing is none. */
