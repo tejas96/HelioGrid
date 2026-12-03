@@ -248,7 +248,10 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   });
   const { panel: footPanel } = panel.view;
   const heldView = useSameData(
-    useMemo(() => heldViewOf(fit, roofStep, footPanel), [fit, roofStep, footPanel]),
+    useMemo(
+      () => heldViewOf(fit, roofStep, footPanel, sheetOpen),
+      [fit, roofStep, footPanel, sheetOpen],
+    ),
   );
   return {
     read,

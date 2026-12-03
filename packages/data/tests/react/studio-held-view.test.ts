@@ -49,6 +49,16 @@ describe('heldViewOf', () => {
     ['looking, nothing open', ROOF, [], SHUT, null],
     ['looking, no roof', null, [], SHUT, null],
   ] as const)('%s', (_, fit, events, panel, held) => {
-    expect(heldViewOf(fit, stepAfter(events), panel)).toEqual(held);
+    expect(heldViewOf(fit, stepAfter(events), panel, false)).toEqual(held);
+  });
+
+  // A roof's sheet never moves the view (A6, N3): its roof is kept out from under it by the
+  // camera's smallest move, never by the view's middle gliding to the room the sheet leaves.
+  it.each([
+    ['a roof’s sheet open, looking', ROOF, [], SHUT, { clear: null }],
+    ['a roof’s sheet open over Roofs', ROOF, [], ROOFS, { clear: null }],
+    ['a roof’s sheet open, drawing', ROOF, [DRAW], SHUT, { clear: null }],
+  ] as const)('%s', (_, fit, events, panel, held) => {
+    expect(heldViewOf(fit, stepAfter(events), panel, true)).toEqual(held);
   });
 });

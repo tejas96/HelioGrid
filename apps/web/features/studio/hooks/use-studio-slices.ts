@@ -83,11 +83,13 @@ export function useSceneFit(studio: StudioScreen, frameOn: object | null): Scene
 }
 
 /**
- * A roof just closed, for the camera to keep in view (`camera-reveal.ts`): its own box, at the
- * height the roofs are framed at; `null` with none.
+ * A roof just closed, or the roof whose sheet came up, for the camera to keep in view
+ * (`camera-reveal.ts`): its own box, at the height the roofs are framed at; `null` with none. A
+ * sheet opened by a tap on the model picks no roof in the step: its roof is the sheet's own.
  */
 export function useReveal(studio: StudioScreen, closed: object | null): Reveal | null {
-  const roof = studio.roofStep.kind === 'idle' ? studio.roofStep.roof : null;
+  const roof =
+    studio.roofSheet?.roof ?? (studio.roofStep.kind === 'idle' ? studio.roofStep.roof : null);
   const corners = roof === null ? null : (studio.shown?.roofs[roof]?.corners ?? null);
   const upM = studio.fitUpM;
   return useMemo(() => {
