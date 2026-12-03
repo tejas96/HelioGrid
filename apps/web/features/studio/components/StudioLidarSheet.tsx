@@ -4,6 +4,7 @@ import type { SunFigure } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, type FocusAfter, landFocusOn, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { type Ref, useId, useMemo, useRef } from 'react';
+import { usePressedKept } from '../hooks/use-pressed-kept';
 import { NudgeCross } from './NudgeCross';
 import { LidarFootMessage } from './StudioLidarFootMessage';
 import { useSunWords } from './StudioLidarKey';
@@ -143,6 +144,8 @@ export function StudioLidarSheet({
 }) {
   const title = useId();
   const head = useRef<HTMLDivElement>(null);
+  // At its full height the body scrolls: a row coming in above never moves the control in hand.
+  const body = usePressedKept();
   const { lidar } = steady;
   const shown = lidar.sheet;
   if (shown === null) return null;
@@ -168,7 +171,8 @@ export function StudioLidarSheet({
             onClose={close}
           />
         </div>
-        <div className="hg-lidar-move-body hg-lidar-part">
+        {/* Each roof's rows start at their top: a scroll never goes with the sheet to another roof. */}
+        <div key={shown.index} ref={body} className="hg-lidar-move-body hg-lidar-part">
           {far === null ? (
             <StatusLine shown={shown} words={words} units={studio.units} />
           ) : (

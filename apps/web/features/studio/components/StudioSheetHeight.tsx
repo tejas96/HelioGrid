@@ -27,6 +27,10 @@ export function HeightRow({
   /**
    * In LiDAR the row's way back hands the place and the height to the system: "Back to automatic",
    * shown while either is the person's. Elsewhere the row's own: back to the system's height.
+   *
+   * LiDAR's sheet stands on the foot and grows up, so its way back comes in ABOVE the slider: under
+   * it, the row would push −, the slider and + up from under the finger, and the next press at the
+   * same place would do nothing.
    */
   reset?: { readonly shown: boolean; readonly label: TranslatedText; readonly onPress: () => void };
 }) {
@@ -56,6 +60,14 @@ export function HeightRow({
     moves.startNumber('height', null);
     moves.typeHeight({ main: digit, inches: '', measured: false });
   });
+  const back =
+    (reset?.shown ?? sheet.height.setBy === 'person') ? (
+      <span className="hg-sheet-reset">
+        <Button variant="ghost" size="md" onClick={reset?.onPress ?? moves.resetHeight}>
+          {reset?.label ?? words.reset(format.roofHeight(sheet.systemMetres, units))}
+        </Button>
+      </span>
+    ) : null;
   return (
     <SheetRow
       facts={facts}
@@ -67,6 +79,7 @@ export function HeightRow({
       openValue={head}
     >
       <fieldset className="hg-sheet-number" aria-label={label} onKeyDown={onKeyDown}>
+        {reset === undefined ? null : back}
         {typing && entry !== null ? (
           <StudioEntryBoxes
             entry={entry}
@@ -102,13 +115,7 @@ export function HeightRow({
             )}
           </span>
         )}
-        {(reset?.shown ?? sheet.height.setBy === 'person') ? (
-          <span className="hg-sheet-reset">
-            <Button variant="ghost" size="md" onClick={reset?.onPress ?? moves.resetHeight}>
-              {reset?.label ?? words.reset(format.roofHeight(sheet.systemMetres, units))}
-            </Button>
-          </span>
-        ) : null}
+        {reset === undefined ? back : null}
       </fieldset>
     </SheetRow>
   );
