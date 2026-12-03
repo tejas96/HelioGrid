@@ -187,7 +187,9 @@ export function useLidar(input: LidarInput): {
   });
   const preview = useMemo(() => previewOf({ base, roots, drag }), [base, roots, drag]);
   const { held } = input;
-  const real = view.on;
+  // While the scan is on its way the 3D view stays as it was (L12): the picture's places. The
+  // roofs take their straight-down places as the scan lands, with it.
+  const real = view.on && scan === 'in';
   const fit = useMemo(
     () =>
       present === null ? null : roofsBox(real ? roofsOn(present, 'straight_down') : present.roofs),
@@ -239,11 +241,11 @@ export function useLidar(input: LidarInput): {
     ...moves,
     retryScan: retry,
     // From the top view LiDAR opens on the 3D of the roofs; off, a roof's sheet closes with it.
-    toggle: (cardAtFoot: boolean) => {
+    toggle: (rowsAtFoot: boolean) => {
       // A sheet whose height in hand is refused stays open, and LiDAR waits for it.
       if (!input.closeOpen()) return;
       if (!view.on && input.topView) input.see('3d');
-      moves.toggle(cardAtFoot);
+      moves.toggle(rowsAtFoot);
     },
     off: () => {
       if (!input.closeOpen()) return;

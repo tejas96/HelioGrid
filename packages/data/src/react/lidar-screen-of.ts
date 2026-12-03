@@ -3,9 +3,11 @@ import {
   type LidarView,
   lidarFootOf,
   lidarHintOf,
+  lidarPinsLaidOf,
   type RoofSunlight,
   type SiteLineUp,
   type StudioDocument,
+  sunFigureOf,
   sunYieldOf,
   topTagSpotsOf,
 } from '@heliogrid/domain';
@@ -70,6 +72,10 @@ export function lidarScreenOf(at: LidarScreenFacts): Omit<LidarScreen, 'moves'> 
     const share = sunOf(index);
     return share === null ? null : sunYieldOf(share, at.yieldPerKwp);
   };
+  const figureOf = (index: number) => {
+    const share = sunOf(index);
+    return share === null ? null : sunFigureOf(share, at.yieldPerKwp);
+  };
   return {
     view,
     scan: at.scan,
@@ -82,6 +88,7 @@ export function lidarScreenOf(at: LidarScreenFacts): Omit<LidarScreen, 'moves'> 
       picks.sheet === null
         ? null
         : { ...picks.sheet, share: sunOf(picks.sheet.index), kwh: kwhOf(picks.sheet.index) },
+    layPins: lidarPinsLaidOf,
     hint: lidarHintOf(moment),
     foot: lidarFootOf(moment),
     // Each pin on its roof's own open top: a stair room standing on a roof carries its own.
@@ -90,11 +97,11 @@ export function lidarScreenOf(at: LidarScreenFacts): Omit<LidarScreen, 'moves'> 
       return b.members.map((index, spot) => ({
         index,
         spot: spots[spot] ?? { east: 0, north: 0 },
-        share: sunOf(index),
-        kwh: kwhOf(index),
+        sun: figureOf(index),
         picked: picked.includes(index),
         warn: picks.warned.includes(index),
         groundM: at.grounds?.[index] ?? 0,
+        gap: picks.gaps[index] ?? null,
       }));
     }),
   };

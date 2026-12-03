@@ -7,6 +7,7 @@ import {
   LINE_UP_LIFT_MAX_M,
   LINE_UP_STEP_M,
   type LidarEvent,
+  type LidarView,
   roofHeightReset,
   type SightAt,
   type SiteLineUp,
@@ -37,6 +38,10 @@ const NUDGE_M = 0.1;
 
 export interface LidarHands {
   readonly dispatch: (event: LidarEvent) => void;
+  /** LiDAR's view as it stands: the rows open at a phone's foot alone. */
+  readonly view: LidarView;
+  /** The time strip: on a phone it and the rows never hold the foot together (L24). */
+  readonly sun: { readonly closeSun: () => void };
   readonly latest: { current: History<StudioDocument> | null };
   readonly change: (next: History<StudioDocument>) => void;
   readonly editable: boolean;
@@ -108,20 +113,23 @@ export function lidarMovesOf(hands: LidarHands): Omit<LidarMoves, 'retryScan'> {
     });
     hands.setMovedM(null);
   };
-  // A roof tapped opens its sheet; on a phone the card at the foot folds for it.
+  // A roof tapped opens its sheet; on a phone the rows at the foot close for it.
   const tapRoof = (index: number) => {
     if (!hands.buildings.some((one) => one.members.includes(index))) return;
     dispatch({ kind: 'roof_tapped' });
     hands.openRoof(index);
   };
   return {
-    toggle: (cardAtFoot) => dispatch({ kind: 'toggle', cardAtFoot }),
+    toggle: (rowsAtFoot) => dispatch({ kind: 'toggle', rowsAtFoot }),
     off: () => dispatch({ kind: 'off' }),
     look: (look) => dispatch({ kind: 'look', look }),
-    sunlight: (on) => dispatch({ kind: 'sunlight', on }),
-    seeThrough: (share) => dispatch({ kind: 'see_through', share }),
-    card: (open) => dispatch({ kind: 'card', open }),
-    cardPlace: (atFoot) => dispatch({ kind: 'card_place', atFoot }),
+    compare: (share) => dispatch({ kind: 'compare', share }),
+    // One thing at a phone's foot (L24): the rows opening close the strip.
+    rows: (open) => {
+      if (open && hands.view.on && hands.view.rowsAtFoot) hands.sun.closeSun();
+      dispatch({ kind: 'rows', open });
+    },
+    rowsPlace: (atFoot) => dispatch({ kind: 'rows_place', atFoot }),
     tapRoof,
     // A tap on a roof opens its sheet; a tap on open ground puts the sheet away.
     tapAt: (at, beside) => {

@@ -212,8 +212,10 @@ function partsIn3d(facts: FocusFacts, job: FocusJob, roofs: Partial<FocusParts>)
 
 function partsOfJob(facts: FocusFacts): JobParts {
   if (facts.lidar && facts.view !== 'top') {
-    // LiDAR's column stands at the top; only Zoom is at the foot, and gives it to the strip.
-    return { ...LOOKING_TOP, ...WITH_LIDAR, zoom: stripAlone(facts) ? 'hidden' : 'shown' };
+    // LiDAR's column stands at the top; only Zoom is at the foot, and gives it to the strip, the
+    // rows or LiDAR's waiting line.
+    const footTaken = stripAlone(facts) || facts.lidarFoot;
+    return { ...LOOKING_TOP, ...WITH_LIDAR, zoom: footTaken ? 'hidden' : 'shown' };
   }
   const job = facts.canEdit || OPEN_TO_READERS.includes(facts.job) ? facts.job : 'looking';
   const roofs = atTheFoot(job, facts.phone);

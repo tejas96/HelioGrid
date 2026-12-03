@@ -82,6 +82,8 @@ export type SiteStreetReader = (
     readonly box: StreetBox;
     readonly fromRow: number;
     readonly rows: number;
+    /** The street's roof cells (`roofCellsOf`): only these are worked. */
+    readonly cells: Uint8Array;
     readonly drawn: number;
   },
 ) => Promise<StreetSunlightBand | null>;
@@ -129,7 +131,14 @@ export const readSiteInPlace: SiteReaders = {
       streetModel = { drawn: input.drawn, blockers };
     }
     const samples = yearSunSamples(input.place, input.year);
-    return streetSunlightOf(streetModel.blockers, input.box, input.fromRow, input.rows, samples);
+    return streetSunlightOf(
+      streetModel.blockers,
+      input.box,
+      input.fromRow,
+      input.rows,
+      samples,
+      input.cells,
+    );
   },
   device: { cores: null, memoryGb: null },
 };

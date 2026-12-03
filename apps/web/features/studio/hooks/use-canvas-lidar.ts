@@ -3,8 +3,9 @@ import type { ThemePalette } from '@heliogrid/theme';
 import { type RefObject, useCallback, useEffect, useMemo, useRef } from 'react';
 import { rampOf, SUN_KEY } from '../components/lidar-scan-look';
 import type { ClearGround } from '../components/StudioCameraRig';
-import { pinAnchorsOf } from '../components/StudioLidarPins';
-import type { LidarLayerShown, LidarScanShown } from '../components/StudioLidarScan';
+import type { LidarLayerShown } from '../components/StudioLidarLayer';
+import { pinAnchorsOf, useJoinedPins } from '../components/StudioLidarPins';
+import type { LidarScanShown } from '../components/StudioLidarScan';
 import type { SunlightRoof } from '../components/StudioSunlight';
 import { useStreetTexture } from './use-street-texture';
 
@@ -22,6 +23,9 @@ export function useCanvasLidar(
   /** The page's holder of LiDAR's pins, which the scene places each frame. */
   pinsHolder: RefObject<HTMLDivElement | null>,
 ) {
+  // The joined marks the page draws, told by the scene's follower when the joining changes.
+  const { joined, onJoined } = useJoinedPins();
+  const pinsPage = useMemo(() => ({ holder: pinsHolder, joined }), [pinsHolder, joined]);
   const { lidar, site } = studio;
   const { view, mesh } = lidar;
   const roofs = studio.shown?.roofs;
@@ -31,8 +35,13 @@ export function useCanvasLidar(
   // The scan shows in LiDAR alone: the plain 3D view keeps the picture (the owner's audit, C1).
   const street = shown && mesh !== null;
   const { photo, lineUp } = lidar;
-  const { look, sunlight: sunlightOn, seeThrough } = view;
+  const { look } = view;
   const key = site.key;
+  // The site data's building outlines, on the scan's own ground: Sunlight's roofs (L4).
+  const outlines = useMemo(
+    () => (site.read.kind === 'ready' ? site.read.value.buildings.map((b) => b.outline) : NONE),
+    [site.read],
+  );
   // Sunlight on the street, as one texture the scan and the roofs both read (S2.6).
   const streetSun = useStreetTexture(site.street);
   const scan = useMemo(
@@ -43,27 +52,14 @@ export function useCanvasLidar(
             mesh,
             photo: photo?.[0] ?? null,
             look,
-            sunlight: sunlightOn,
-            seeThrough,
             lineUp,
             cut,
             key: key ?? { lowM: 0, highM: 1 },
             street: streetSun,
             sunKey: site.sunlightKey,
+            outlines,
           },
-    [
-      street,
-      mesh,
-      photo,
-      look,
-      sunlightOn,
-      seeThrough,
-      lineUp,
-      cut,
-      key,
-      streetSun,
-      site.sunlightKey,
-    ],
+    [street, mesh, photo, look, lineUp, cut, key, streetSun, site.sunlightKey, outlines],
   );
   const ramp = useMemo(() => rampOf(SUN_KEY.map((name) => palette[name])), [palette]);
   useEffect(() => () => ramp.dispose(), [ramp]);
@@ -93,13 +89,30 @@ export function useCanvasLidar(
     [lidar.picked, roofs, levels],
   );
   const { sunlightKey } = site;
-  const lit = view.on && view.sunlight && streetSun !== null && sunlightKey !== null;
+  const lit = view.on && look === 'sunlight' && streetSun !== null && sunlightKey !== null;
   const shade = useMemo(
     () =>
       lit && streetSun !== null && sunlightKey !== null
         ? { roofs: sunRoofs, street: streetSun, ramp, sunKey: sunlightKey }
         : null,
     [lit, sunRoofs, streetSun, ramp, sunlightKey],
+  );
+  // Compare's scan side (L7, L8): each drawn roof's outline at its top, and its gap to the scan.
+  const share = view.compare;
+  const compareRoofs = useMemo(
+    () =>
+      lidar.pins.flatMap((pin) => {
+        const corners = roofs?.[pin.index]?.corners;
+        const topM = levels[pin.index]?.topM;
+        if (corners === undefined || topM === undefined) return [];
+        const gapM = pin.gap?.kind === 'gap' ? pin.gap.metres : null;
+        return [{ corners, topM, spot: pin.spot, gapM }];
+      }),
+    [lidar.pins, roofs, levels],
+  );
+  const compare = useMemo(
+    () => (shown && share < 1 ? { share, roofs: compareRoofs } : null),
+    [shown, share, compareRoofs],
   );
   const anchors = useMemo(
     () => (lidar.pins.length === 0 ? NONE : pinAnchorsOf(lidar.pins, levels)),
@@ -114,12 +127,27 @@ export function useCanvasLidar(
       sunlight: shade,
       // The scan's ground while the scan shows: the camera's room, and the picture steps aside.
       ground: street ? ground : null,
-      pins: { holder: pinsHolder, anchors },
+      pins: { holder: pinsHolder, anchors, layPins: lidar.layPins, onJoined },
+      compare,
     }),
-    [shown, picked, scan, shade, street, ground, pinsHolder, anchors],
+    [
+      shown,
+      picked,
+      scan,
+      shade,
+      street,
+      ground,
+      pinsHolder,
+      anchors,
+      lidar.layPins,
+      onJoined,
+      compare,
+    ],
   );
   return {
     layer,
+    /** Where the page draws the pins: their holder, and the marks that join. */
+    pinsPage,
     turnOf,
     /** Notes the view's turn as the scene tells it, for LiDAR's arrows. */
     noteTurn,

@@ -2,13 +2,16 @@ import type { SkyPicturePiece } from '@heliogrid/contracts';
 import type {
   GroundPoint,
   LidarFoot,
+  LidarGap,
   LidarHint,
   LidarLook,
   LidarStatus,
   LidarView,
+  lidarPinsLaidOf,
   RoofName,
   SightAt,
   SiteLineUp,
+  SunFigure,
 } from '@heliogrid/domain';
 
 /** LiDAR's view model (`T-M05-002g`): what its hook assembles for the studio's screen. */
@@ -19,33 +22,38 @@ import type {
  */
 export type LidarScan = 'coming' | 'in' | 'unreached' | 'failed' | 'none';
 
+/** The scan on its way, or not opened (failed, offline): one line holds a phone's foot (L28). */
+export const lidarScanWaits = (scan: LidarScan): boolean =>
+  scan === 'coming' || scan === 'failed' || scan === 'unreached';
+
 /** A pin on a drawn roof — the screen reads its top from the model — and its share of the sun. */
 export interface LidarPin {
   readonly index: number;
   /** Where it stands on its roof's top: off a smaller roof standing on it, which has its own. */
   readonly spot: GroundPoint;
-  readonly share: number | null;
-  /** Its sun in kWh per kWp a year, before system losses (S2.6); `null` until it comes, or with no yield. */
-  readonly kwh: number | null;
+  /** Its sun a year in Sunlight's one unit (kWh/kWp, else the share); `null` until it comes. */
+  readonly sun: SunFigure | null;
   readonly picked: boolean;
   /** The system could not place it (unclear, no scan roof, far): the warning mark, "Off the scan". */
   readonly warn: boolean;
   /** The ground it stands on: its pin says its height above it, not above the datum. */
   readonly groundM: number;
+  /** Its height against the scan, which Compare's pin says (L7); `null` with nothing to say. */
+  readonly gap: LidarGap | null;
 }
 
 export interface LidarMoves {
-  /** The LiDAR button: on with its card open on a wide screen, folded at a phone's foot; or off. */
-  toggle(cardAtFoot: boolean): void;
+  /** The LiDAR button: on, its rows at a phone's foot closed; or off. */
+  toggle(rowsAtFoot: boolean): void;
   /** × in the head. */
   off(): void;
   look(look: LidarLook): void;
-  sunlight(on: boolean): void;
-  seeThrough(share: number): void;
-  /** The LiDAR card opened or folded. */
-  card(open: boolean): void;
-  /** The screen's width: on a phone the card stands at the foot. */
-  cardPlace(atFoot: boolean): void;
+  /** Compare: the share of the view that shows the drawn roofs (`COMPARE_DRAWN` all of it). */
+  compare(share: number): void;
+  /** A phone's rows opened at the foot, or closed. */
+  rows(open: boolean): void;
+  /** The screen's width: on a phone the rows wait at the foot. */
+  rowsPlace(atFoot: boolean): void;
   /** A tap on drawn roof `index` in the 3D view: the studio's own roof sheet opens on it. */
   tapRoof(index: number): void;
   /** A tap on the 3D, its line of sight read at any height (`SightAt`): the roof it meets, if any. */
@@ -100,6 +108,8 @@ export interface LidarScreen {
   readonly hint: LidarHint | null;
   readonly foot: LidarFoot | null;
   readonly pins: readonly LidarPin[];
+  /** Where the pins stand on the screen (L6): the screen measures, this decides. */
+  readonly layPins: typeof lidarPinsLaidOf;
   readonly moves: LidarMoves;
 }
 

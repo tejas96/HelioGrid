@@ -35,6 +35,11 @@ describe('the instruction under the head', () => {
     ['the scan still loading: nothing', { scanIn: false }, null],
     ['LiDAR off: nothing', { view: LIDAR_START }, null],
     ['a reader', { canEdit: false }, { kind: 'reader' }],
+    [
+      'a reader who pressed once, or saw it on this device before: it goes too (L1)',
+      { canEdit: false, view: { ...ON, tipGone: true } },
+      null,
+    ],
     ['a reader with a roof’s sheet open', { canEdit: false, sheetOpen: true }, null],
     ['a roof’s sheet open, nothing in hand', { sheetOpen: true }, null],
     ['a finger holds the roof', { sheetOpen: true, holding: true }, { kind: 'now_drag' }],
@@ -75,23 +80,23 @@ describe('the message at the foot', () => {
     ['a reader gets no note: nothing was written', { placed: 3, canEdit: false }, null],
     [
       'Sunlight on a small device: it says the roofs alone are coloured (S2.6)',
-      { view: { ...ON, sunlight: true }, roofsOnly: true },
+      { view: { ...ON, look: 'sunlight' }, roofsOnly: true },
       { kind: 'roofs_only' },
     ],
     [
       'a reader is told so too',
-      { view: { ...ON, sunlight: true }, roofsOnly: true, canEdit: false },
+      { view: { ...ON, look: 'sunlight' }, roofsOnly: true, canEdit: false },
       { kind: 'roofs_only' },
     ],
     ['Sunlight off: nothing to say of it', { roofsOnly: true }, null],
     [
       'the placing is said first, while it is said',
-      { view: { ...ON, sunlight: true }, roofsOnly: true, placed: 2 },
+      { view: { ...ON, look: 'sunlight' }, roofsOnly: true, placed: 2 },
       { kind: 'placed', count: 2 },
     ],
     [
       'a roof’s sheet open: it steps aside',
-      { view: { ...ON, sunlight: true }, roofsOnly: true, sheetOpen: true },
+      { view: { ...ON, look: 'sunlight' }, roofsOnly: true, sheetOpen: true },
       null,
     ],
   ] as const)('%s', (_, more, foot) => {

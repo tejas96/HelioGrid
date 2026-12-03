@@ -30,7 +30,7 @@ async function sunlightOn(readers = readSiteInPlace) {
   personsPlace();
   const view = await opened(true, scanned(0, SCAN_M), readers, ON_BLOCK);
   act(() => view.result.current.lidar.moves.toggle(false));
-  act(() => view.result.current.lidar.moves.sunlight(true));
+  act(() => view.result.current.lidar.moves.look('sunlight'));
   return view;
 }
 
@@ -86,12 +86,17 @@ describe('Sunlight on the street', () => {
         west: -SCAN_M / 2 + 2,
         south: -SCAN_M / 2 - 1,
       });
-      const shares = Array.from(view.result.current.site.street?.shares ?? []).filter(
-        Number.isFinite,
-      );
-      const key = view.result.current.site.sunlightKey;
-      expect(key?.low).toBeLessThanOrEqual(Math.min(...shares));
-      expect(key?.high).toBeGreaterThanOrEqual(Math.max(...shares));
+      const all = Array.from(view.result.current.site.street?.shares ?? []);
+      const shares = all.filter(Number.isFinite).sort((a, b) => a - b);
+      // Roofs only (L3): the street's ground is not worked.
+      expect(shares.length).toBeGreaterThan(0);
+      expect(shares.length).toBeLessThan(all.length);
+      // The key (L21): the roofs' low, its lowest twentieth left out, to the place's full sun.
+      const low = shares[Math.round(0.05 * (shares.length - 1))] ?? 0;
+      expect(view.result.current.site.sunlightKey).toEqual({
+        low: Math.floor(Math.round(low * 1e8) / 1e6) / 100,
+        high: 1,
+      });
     },
     TEST_MS,
   );
@@ -115,13 +120,13 @@ describe('Sunlight on the street', () => {
 
   it('Sunlight off: no street', async () => {
     const view = await sunlightOn();
-    act(() => view.result.current.lidar.moves.sunlight(false));
+    act(() => view.result.current.lidar.moves.look('photo'));
     expect(view.result.current.site.street).toBeNull();
   });
 });
 
 describe('a small device with no roof drawn', () => {
-  it('asks for no street at all: there is no roof to colour', async () => {
+  it('asks for no street at all, and says it is settled: the key never waits for nothing (review #6)', async () => {
     const data = scanned();
     const street = vi.fn(readSiteInPlace.street);
     const drawn = {
@@ -141,6 +146,10 @@ describe('a small device with no roof drawn', () => {
     );
     await new Promise((settled) => setTimeout(settled, 50));
     expect(street).not.toHaveBeenCalled();
-    expect(result.current).toBeNull();
+    expect(result.current).toMatchObject({
+      rowsDone: 0,
+      box: { cols: 0, rows: 0 },
+      roofsOnly: true,
+    });
   });
 });

@@ -12,6 +12,7 @@ const FACTS: FocusFacts = {
   lidar: false,
   sunOpen: false,
   sunHeld: false,
+  lidarFoot: false,
   saveAsks: false,
 };
 const partsOf = (facts: Partial<FocusFacts>) => focusOf({ ...FACTS, ...facts });
@@ -116,6 +117,11 @@ describe('the time strip and the tools (B8, N5)', () => {
       'a phone held sideways: nothing holds it, so the Sun tool opens it; Zoom stays',
       { phone: false, sunOpen: true },
       ['shown', 'shown'],
+    ],
+    [
+      'a phone, LiDAR’s rows or its waiting line hold the foot: Zoom steps aside (L25)',
+      { phone: true, lidarFoot: true },
+      ['shown', 'hidden'],
     ],
   ] as const)('LiDAR on %s', (_, facts, [sun, zoom]) => {
     const parts = partsOf({ ...lidarOn, ...facts });

@@ -3,6 +3,7 @@ import type { GroundOutline } from '@heliogrid/data/react/studio';
 import { useEffect, useMemo } from 'react';
 import { Shape, ShapeGeometry, type Texture, Vector2 } from 'three';
 import type { StreetTexture } from '../hooks/use-street-texture';
+import { drawnSide } from './StudioLidarCompare';
 
 /** A drawn roof's top: its outline and how high its top stands. */
 export interface SunlightRoof {
@@ -26,8 +27,10 @@ varying vec2 vGround;
 void main() {
   vec2 at = (vGround - uStreetBox.xy) / (uStreetBox.zw - uStreetBox.xy);
   vec4 street = texture2D(uStreet, at);
-  float onKey = clamp((street.r - uSunKey.x) / max(0.01, uSunKey.y - uSunKey.x), 0.0, 1.0);
-  gl_FragColor = vec4(texture2D(uSunRamp, vec2(onKey, 0.5)).rgb, smoothstep(0.4, 0.9, street.a));
+  // The share over the worked metres alone (L30): an edge blended with the unworked ground is no darker.
+  float share = street.r / max(street.a, 0.004);
+  float onKey = clamp((share - uSunKey.x) / max(0.01, uSunKey.y - uSunKey.x), 0.0, 1.0);
+  gl_FragColor = vec4(texture2D(uSunRamp, vec2(onKey, 0.5)).rgb, smoothstep(0.05, 0.3, street.a));
   #include <colorspace_fragment>
 }`;
 
@@ -78,7 +81,7 @@ export function StudioSunlight({
   return (
     <>
       {tops.map((top) => (
-        <mesh key={top.uuid} geometry={top} renderOrder={1}>
+        <mesh key={top.uuid} geometry={top} renderOrder={1} userData={drawnSide}>
           <shaderMaterial
             uniforms={uniforms}
             vertexShader={VERTEX}

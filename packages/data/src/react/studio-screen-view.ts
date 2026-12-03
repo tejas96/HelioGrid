@@ -20,6 +20,7 @@ import type {
   StudioDocument,
   StudioView,
   SunChart,
+  SunFigure,
   SunlightKey,
   SunShadeFar,
   SunShadeShown,
@@ -124,8 +125,12 @@ export interface StudioScreen
     readonly sunlight: Readonly<Record<string, RoofSunlight>> | null;
     /** Sunlight on the whole street, as it fills in (S2.6); `null` while Sunlight is off. */
     readonly street: StreetSunlight | null;
-    /** The Sunlight key's ends: the site's lowest and highest share; `null` until Sunlight is in. */
+    /** The Sunlight key's ends as shares, for the colours; `null` until every roof cell is in. */
     readonly sunlightKey: SunlightKey | null;
+    /** The same ends in Sunlight's one unit (kWh/kWp, else the share), for the key's words. */
+    readonly sunlightEnds: { readonly low: SunFigure; readonly high: SunFigure } | null;
+    /** Sunlight is asked and its roof cells are still on their way. */
+    readonly sunlightComing: boolean;
     /** Sunlight's sky light is PVGIS's for the place: its credit stands with the key. */
     readonly sunlightByPvgis: boolean;
     /** The sun chart seen from roof `roof` as drawn, on the one shade model. */

@@ -68,6 +68,8 @@ export interface FocusFacts {
   readonly sunOpen: boolean;
   /** LiDAR holds the strip open (a wide screen, `lidarHoldsStrip`): the Sun tool has nothing to do. */
   readonly sunHeld: boolean;
+  /** Something of LiDAR's holds a phone's foot alone (`lidarHoldsFoot`): Zoom steps aside. */
+  readonly lidarFoot: boolean;
   /**
    * Saving needs the person — offline, failed, refused or saved first by another: its mark shows
    * whatever the job, until it is put right.

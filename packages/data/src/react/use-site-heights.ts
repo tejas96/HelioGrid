@@ -26,6 +26,7 @@ import {
   siteFitOf,
   siteHeightOf,
   siteSayOf,
+  sunFigureOf,
   sunlightKeyOf,
 } from '@heliogrid/domain';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
@@ -156,7 +157,25 @@ export function useSiteHeights(input: {
   const asked = { on: input.sunlightOn, data, drawn: input.sunlightOn ? sunRoofsOf() : null, pin };
   const sunlight = useSiteSunlight({ ...asked, reader: readers.sunlight });
   const street = useStreetSunlight({ ...asked, grids, readers });
-  const sunlightKey = useMemo(() => sunlightKeyOf(sunlight, street?.shares), [sunlight, street]);
+  // The key, once every roof cell is in (L21): it and the colours never move while cells come.
+  const sunlightKey = useMemo(
+    () =>
+      street === null ? null : sunlightKeyOf(street.shares, street.rowsDone >= street.box.rows),
+    [street],
+  );
+  const yieldPerKwp = data?.yieldPerKwp ?? null;
+  const sunlightEnds = useMemo(
+    () =>
+      sunlightKey === null
+        ? null
+        : {
+            low: sunFigureOf(sunlightKey.low, yieldPerKwp),
+            high: sunFigureOf(sunlightKey.high, yieldPerKwp),
+          },
+    [sunlightKey, yieldPerKwp],
+  );
+  // Sunlight asked, and its roof cells still on their way: the key shows its unit and a loading mark.
+  const sunlightComing = input.sunlightOn && (street === null || street.rowsDone < street.box.rows);
   const sunlightByPvgis = data?.skyShare !== undefined;
   // One object while what it shows and acts on stays: a slider elsewhere leaves the parts that
   // show the site as they were. Its moves read the newest design through `latest` as they run.
@@ -209,6 +228,8 @@ export function useSiteHeights(input: {
       sunlight,
       street,
       sunlightKey,
+      sunlightEnds,
+      sunlightComing,
       sunlightByPvgis,
       /** The sun chart seen from roof `roof` as drawn, at its Straight-down place (board G10). */
       sunChartOf: chartOf,
@@ -246,6 +267,8 @@ export function useSiteHeights(input: {
     sunlight,
     street,
     sunlightKey,
+    sunlightEnds,
+    sunlightComing,
     sunlightByPvgis,
     chartOf,
     shadeOf,

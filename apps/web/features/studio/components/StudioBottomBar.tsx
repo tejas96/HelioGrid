@@ -62,7 +62,8 @@ export const StudioBottomBar = memo(function StudioBottomBar({
   const urgent = new Set(alertMessagesOf(editing, facts).map((alert) => alert.key));
   const { shown, close: hide } = usePassingMessage(
     barMessagesOf(editing, { ...facts, part: part === 'hidden' ? 'main' : part }),
-    (message) => !job || urgent.has(message.key),
+    // One note at a time (N15, L11): while LiDAR says why it is off, the bar's note steps aside.
+    (message) => !studio.lidar.view.why && (!job || urgent.has(message.key)),
   );
   const actsHolder = useRef<HTMLSpanElement>(null);
   const noteHolder = useRef<HTMLDivElement>(null);

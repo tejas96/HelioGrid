@@ -100,6 +100,11 @@ export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
     ...panel.moves,
     ...stairs.moves,
     ...sun.moves,
+    // One thing at a phone's foot (L24): the strip opening closes LiDAR's rows.
+    openSun: () => {
+      lidar.screen.moves.rows(false);
+      sun.moves.openSun();
+    },
     chooseNumberEntry: numbers.chooseNumberEntry,
     pickPicture: pickPictureOf(latest, change),
     ...undoRedo,

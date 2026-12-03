@@ -32,21 +32,8 @@
 /* A phone, upright or held sideways: a note stands at the top, under the head, across the
    screen's width (owner, 30 Nov). It covers no tool, it leaves the thumb's half of the map clear
    for drawing, and its words have the most room. It comes in from the head, a little drop. LiDAR's
-   foot keeps its own place above the tools (`--hg-studio-foot-tools`, studio-lidar.css). */
+   notes stand in their own holder, which takes the same place (studio-lidar.css). */
 @media (width < 968px) {
-  .hg-studio {
-    --hg-studio-foot-tools: calc(
-      max(
-        2 *
-        max(var(--studio-tool), var(--touch-min)),
-        2 *
-        var(--studio-tool) +
-        var(--studio-gap)
-      ) +
-      var(--studio-gap)
-    );
-  }
-
   .hg-studio .hg-studio-bar[data-kind="note"]:not([data-above-job="true"], .hg-lidar-bar) {
     grid-row: 2;
     grid-column: 1 / -1;

@@ -22,11 +22,15 @@ const GRID_LIFT_M = 0.02;
  * ground. LiDAR's scan takes its place (`T-M05-002g`): it hides, still loaded, so the roofs keep
  * the picture their tops wear.
  */
+/** How bright the picture is drawn while LiDAR's scan is on its way: dim, as the scan's ground. */
+const WAITING_LIGHT = 0.42;
+
 export const StudioGround = memo(function StudioGround({
   picture,
   pictureScale,
   palette,
   hidden,
+  dim = false,
   onSharp,
   onAround,
   onOwnTop,
@@ -53,6 +57,8 @@ export const StudioGround = memo(function StudioGround({
   underScale: number;
   palette: ThemePalette;
   hidden: boolean;
+  /** LiDAR on, its scan on its way: the picture stays, dim on the dark stage (L12). */
+  dim?: boolean;
   onSharp: (picture: GroundPicture | null) => void;
   onAround: (picture: GroundPicture | null) => void;
   onOwnTop: (top: RoofTopPicture | null) => void;
@@ -72,6 +78,7 @@ export const StudioGround = memo(function StudioGround({
               onSharp={onSharp}
               onAround={onAround}
               opacity={under === null ? 1 : see}
+              light={dim ? WAITING_LIGHT : 1}
             />
           </group>
         </StudioGroundShift>

@@ -75,118 +75,82 @@
   inset: min(0px, calc((var(--studio-piece) - var(--touch-min)) / 2));
 }
 
-/* The LiDAR card (`T-M05-002`, R3, R9, R10): on a wide screen under the head at its end, on a phone
-   at the foot in the time bar's place, as the roof's sheet comes up. */
-.hg-lidar-card {
-  display: grid;
-  gap: var(--sp-3);
-  padding: var(--sp-3);
-  border-radius: var(--r-xl);
-  pointer-events: auto;
-}
-
-.hg-lidar-card-holder[data-foot="false"] {
-  inline-size: calc(var(--sp-24) * 3);
-}
-
-.hg-lidar-card-holder[data-foot="true"] {
-  grid-row: 2 / -1;
-  grid-column: 1 / -1;
-  align-self: end;
+/* Under the switch, one thing (L31): the hint, else the look's key. */
+.hg-lidar-under {
+  grid-column: 2;
   justify-self: center;
-  z-index: 2;
-  inline-size: min(100%, calc(var(--sp-24) * 5));
+  display: grid;
+  justify-items: center;
 }
 
-.hg-lidar-card-holder[data-foot="true"] .hg-lidar-card {
-  animation: hg-sheet-up var(--dur-emphasised) var(--ease-enter) 1 both;
+.hg-studio-under-head[data-phone="true"] .hg-lidar-under {
+  grid-column: 1;
 }
 
-/* Scan height and its way back, under it at the end. */
-.hg-lidar-scan-height {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-1);
-}
-
-.hg-lidar-scan-height > .hg-button {
-  align-self: flex-end;
-}
-
-/* What the slider changes besides the scan (D5): one quiet line under it. */
-.hg-lidar-scan-note {
-  margin: 0;
-  font-size: var(--fs-caption);
-  color: var(--text-secondary);
-}
-
-/* The folded card's button, first under ×; beside it, while colours show, the key chip. */
-.hg-lidar-card-button {
-  display: flex;
-  align-items: center;
+.hg-lidar-key-holder {
+  display: grid;
+  justify-items: center;
   gap: var(--studio-gap);
 }
 
-.hg-lidar-key-chip {
-  display: inline-flex;
+/* The key: one pill a piece high — its low end, the colours, its high end with the unit. Its tap
+   area is 44 px; the pill alone takes room under the switch. */
+.hg-lidar-key.hg-studio-key {
   flex-direction: row;
   align-items: center;
   gap: var(--sp-2);
-  padding: var(--sp-1) var(--sp-3);
+  box-sizing: border-box;
+  block-size: var(--studio-piece);
+  padding-inline: var(--sp-3);
   border-radius: var(--r-pill);
   font-size: var(--fs-caption);
   font-weight: var(--fw-semibold);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   color: var(--text-primary);
-  pointer-events: none;
 }
 
-.hg-lidar-key-chip > .hg-studio-key-bar {
-  inline-size: var(--sp-10);
+.hg-lidar-key > .hg-studio-key-bar {
+  inline-size: var(--sp-16);
 }
 
-/* The pins on the drawn roofs, their tips on the roofs. */
-.hg-lidar-pins {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
+.hg-lidar-key .hg-loading-bars {
+  inline-size: var(--sp-12);
 }
 
-.hg-lidar-pin {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1);
-  padding: var(--sp-1) var(--sp-3);
+.hg-lidar-key-press {
+  position: relative;
+  display: grid;
+  min-inline-size: 0;
+  min-block-size: 0;
   border-radius: var(--r-pill);
+  pointer-events: auto;
+}
+
+/* Its 44 px tap area round the pill: a ring (focus, field mode) hugs the pill itself. */
+.hg-lidar-key-press::before {
+  content: "";
+  position: absolute;
+  inset-block: min(0px, calc((var(--studio-piece) - var(--touch-min)) / 2));
+  inset-inline: 0;
+}
+
+/* A tap on Sunlight's key: what its number means, and whose data it is. */
+.hg-lidar-key-says {
+  display: grid;
+  gap: var(--sp-0-5);
+  max-inline-size: calc(var(--sp-24) * 3);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-sm);
   font-size: var(--fs-caption);
-  font-weight: var(--fw-semibold);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  /* The studio's marks on the scene: its mark colour, its shade's ink, on any look. */
-  color: var(--scene-shade);
-  background: var(--scene-mark);
-  box-shadow: var(--e3);
+  font-weight: var(--fw-medium);
+  text-align: center;
+  color: var(--text-primary);
 }
 
-.hg-lidar-pin[data-picked="true"] {
-  box-shadow:
-    0 0 0 var(--sp-0-5) var(--scene-line),
-    var(--e3);
-}
-
-/* A roof the system could not place: the warning mark and its tone, never colour alone. */
-.hg-lidar-pin[data-warn="true"] {
-  padding-inline-start: var(--sp-2);
-  color: var(--warning-text);
-  background: var(--warning-bg);
-}
-
-.hg-lidar-pin[data-hidden="true"] {
-  visibility: hidden;
+.hg-lidar-key-credit {
+  font-weight: var(--fw-regular);
+  color: var(--text-secondary);
 }
 
 /* LiDAR's foot, between the tool columns: one message, the key on a phone, a waiting card. Its
@@ -210,24 +174,32 @@
   pointer-events: auto;
 }
 
-/* An upright phone: LiDAR's foot takes the whole width, above the foot's tallest column, as every
-   note does (studio-tools.css): it never covers a tool. */
-@media (width < 968px) {
-  .hg-studio[data-upright="true"] .hg-lidar-foot {
-    grid-row: 2 / -1;
-    margin-block-end: var(--hg-studio-foot-tools);
-    z-index: 3;
-    justify-self: stretch;
-    inline-size: 100%;
-  }
-}
-
-/* The time strip holds the foot: LiDAR's notes (waiting, failed, offline) stand just above it, never
-   instead of it; the bar is measured (`--hg-foot-room`). */
+/* The time strip holds the foot: LiDAR's notes stand just above it, never instead of it; the bar
+   is measured (`--hg-foot-room`). */
 .hg-studio .hg-lidar-foot[data-above-sun="true"] {
   grid-row: 2 / -1;
   margin-block-end: calc(var(--hg-foot-room, 0px) + var(--studio-gap));
   z-index: 3;
+}
+
+/* A phone (the owner's rule for its alerts, L28): the scan's waiting, failed and offline line has
+   the foot alone, across the width — Zoom steps aside (`lidarHoldsFoot`). Every other LiDAR note,
+   or one while the strip holds the foot, stands at the top under the head, across the width: the
+   studio's own place for a phone's notes. Never above or beside the foot's controls. */
+@media (width < 968px) {
+  .hg-studio .hg-lidar-foot {
+    grid-row: 2;
+    align-self: start;
+    justify-self: stretch;
+    inline-size: 100%;
+    margin-block-end: 0;
+    z-index: 3;
+  }
+
+  .hg-studio .hg-lidar-foot[data-alone="true"] {
+    grid-row: 3;
+    align-self: end;
+  }
 }
 
 /* The studio's bar takes the width of the foot or the sheet it stands over; its line the room. */
@@ -242,19 +214,10 @@
 }
 
 .hg-lidar-wait {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-  padding: var(--sp-3);
-  border-radius: var(--r-xl);
+  display: grid;
 }
 
-.hg-lidar-wait p {
-  margin: 0;
-  font-size: var(--fs-body-sm);
-  color: var(--text-secondary);
-}
-
-.hg-lidar-wait .hg-button {
-  align-self: flex-start;
+/* The scan on its way: the note's mark turns (`hg-spin` keeps still under Reduce Motion). */
+.hg-lidar-wait .hg-studio-bar-sign > svg {
+  animation: hg-spin var(--amb-spin) linear infinite;
 }

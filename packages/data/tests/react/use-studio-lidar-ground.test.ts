@@ -87,7 +87,7 @@ describe('LiDAR stands each roof on its building’s ground', () => {
     expect(topOf() - was).toBeCloseTo(0.8, 5);
   });
 
-  it('in LiDAR the design drawn — what the scan is cut under — stands at the straight-down places (H7)', async () => {
+  it('in LiDAR the design drawn — what the scan is cut under — stands at the straight-down places once the scan lands (H7, L12)', async () => {
     stored.document = {
       ...stored.document,
       truePlaceBy: { [TRACED.id]: 'person' },
@@ -97,6 +97,10 @@ describe('LiDAR stands each roof on its building’s ground', () => {
     const westOf = () => view.result.current.shown?.roofs[0]?.corners[0]?.east;
     expect(westOf()).toBeCloseTo(0, 5);
     act(() => view.result.current.lidar.moves.toggle(false));
+    // While the scan is on its way the 3D view stays as it was: the picture's places.
+    expect(view.result.current.lidar.scan).toBe('coming');
+    expect(westOf()).toBeCloseTo(0, 5);
+    await waitFor(() => expect(view.result.current.lidar.scan).toBe('in'));
     expect(westOf()).toBeCloseTo(2, 5);
   });
 });

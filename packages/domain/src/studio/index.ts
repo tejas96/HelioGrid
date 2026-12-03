@@ -58,6 +58,8 @@ export { FOCUS_JOBS, type FocusJob, focusJobOf, studioJobOf } from './focus-job'
 export * from './ground';
 export * from './history';
 export * from './label-layout';
+export * from './lidar-gap';
+export * from './lidar-pins-laid';
 export * from './lidar-say';
 export * from './line-up-sheet';
 export * from './many-roofs';

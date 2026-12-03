@@ -23,6 +23,8 @@ export interface StudioDrive {
    * the screen under the finger, never copied off the screen.
    */
   drawRound(clientX: number, clientY: number, span: number, into: HTMLCanvasElement): void;
+  /** The view's middle to a point of the model, and two steps nearer: close pins part (L32). */
+  zoomInOn(at: { readonly east: number; readonly north: number; readonly height: number }): void;
 }
 
 /** Each press of Zoom in or Zoom out moves the camera this many times nearer or farther. */
@@ -88,6 +90,14 @@ export function driveOf(parts: DriveParts): StudioDrive {
       return hit === null ? null : { east: hit.x, north: -hit.z };
     },
     hold: parts.hold,
+    zoomInOn: (at) => {
+      const rig = parts.rig();
+      if (rig === null) return;
+      const before = cameraEnd(rig);
+      void rig.moveTo(at.east, at.height, -at.north, !still);
+      void rig.dollyTo(rig.getSpherical(going, true).radius / (ZOOM_STEP * ZOOM_STEP), !still);
+      fadeIfMoved(rig, before);
+    },
     drawRound: (clientX, clientY, span, into) => {
       const box = map.getBoundingClientRect();
       const square = {

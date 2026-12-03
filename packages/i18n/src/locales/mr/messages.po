@@ -759,9 +759,14 @@ msgid "{count, plural, one {# request to join} other {# requests to join}}"
 msgstr "{count, plural, one {सामील होण्याची # विनंती} other {सामील होण्याच्या # विनंत्या}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:59
+#: src/copy/studio-lidar.ts:64
 msgid "{count, plural, one {# roof stands where the scan sees it} other {# roofs stand where the scan sees them}}"
 msgstr "{count, plural, one {# छत स्कॅनला जिथे दिसते तिथेच आहे} other {# छते स्कॅनला जिथे दिसतात तिथेच आहेत}}"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-lidar.ts:89
+msgid "{count, plural, one {# roof} other {# roofs}}"
+msgstr "{count, plural, one {# छत} other {# छते}}"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-roof-list.ts:21
@@ -1645,12 +1650,12 @@ msgid "{kind} has no brand"
 msgstr "{kind} साठी ब्रँड नाही"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:74
+#: src/copy/studio-lidar.ts:79
 msgid "{kwh} kWh/kWp"
 msgstr "{kwh} kWh/kWp"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:80
+#: src/copy/studio-lidar.ts:85
 msgid "{kwh} kWh/kWp · {share}"
 msgstr "{kwh} kWh/kWp · {share}"
 
@@ -5766,7 +5771,7 @@ msgid "Back to assign roles"
 msgstr "भूमिका देण्याकडे परत"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:40
+#: src/copy/studio-site.ts:37
 msgid "Back to automatic"
 msgstr "पुन्हा आपोआप"
 
@@ -7163,6 +7168,11 @@ msgid "Close and keep the draft"
 msgstr "बंद करा, ड्राफ्ट जतन राहील"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-lidar.ts:25
+msgid "Close Compare and Scan height"
+msgstr "तुलना आणि स्कॅनची उंची बंद करा"
+
+#. js-lingui-explicit-id
 #: src/copy/catalog-settings.ts:95
 msgid "Close filters"
 msgstr "फिल्टर बंद करा"
@@ -7378,6 +7388,7 @@ msgid "company setup"
 msgstr "कंपनी सेटअप"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-lidar.ts:27
 #: src/copy/studio-line-up.ts:27
 msgid "Compare"
 msgstr "तुलना करा"
@@ -7386,6 +7397,11 @@ msgstr "तुलना करा"
 #: src/copy/plan-selection.ts:32
 msgid "Compare all plans"
 msgstr "सर्व प्लॅनची तुलना करा"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-lidar.ts:24
+msgid "Compare and Scan height"
+msgstr "तुलना आणि स्कॅनची उंची"
 
 #. js-lingui-explicit-id
 #: src/copy/pricing.ts:94
@@ -9016,7 +9032,7 @@ msgid "Drag the photo until the roof sits under your lines"
 msgstr "छत तुमच्या रेषांखाली येईपर्यंत फोटो ओढा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:35
+#: src/copy/studio-lidar.ts:40
 msgid "Drag the roof onto its building"
 msgstr "छत ओढून तिच्या इमारतीवर ठेवा"
 
@@ -9069,6 +9085,11 @@ msgstr "भाग काढा"
 #: src/copy/proposal-builder-flow.ts:26
 msgid "Draw the roof. The system sizes it and fills the proposal."
 msgstr "छत काढा. सिस्टम आकार ठरवते आणि प्रस्ताव भरते."
+
+#. js-lingui-explicit-id
+#: src/copy/studio-lidar.ts:29
+msgid "Drawn"
+msgstr "काढलेले"
 
 #. js-lingui-explicit-id
 #: src/copy/catalog-import.ts:26
@@ -10133,11 +10154,6 @@ msgid "Floors"
 msgstr "मजले"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:24
-msgid "Fold the LiDAR card"
-msgstr "LiDAR कार्ड बंद करा"
-
-#. js-lingui-explicit-id
 #: src/copy/studio-roof-draw.ts:34
 msgid "Follow {roof}"
 msgstr "{roof} सोबत बंद करा"
@@ -10964,7 +10980,7 @@ msgid "Height above {roof}"
 msgstr "{roof} पासून उंची"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:51
+#: src/copy/studio-lidar.ts:56
 msgid "Height above the street"
 msgstr "रस्त्यापासून उंची"
 
@@ -10974,7 +10990,7 @@ msgid "Height from ground"
 msgstr "जमिनीपासून उंची"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:68
+#: src/copy/studio-lidar.ts:73
 msgid "Height from the ground"
 msgstr "जमिनीपासून उंची"
 
@@ -10984,12 +11000,12 @@ msgid "Height of low edge"
 msgstr "खालच्या कडेची उंची"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:33
+#: src/copy/studio-site.ts:30
 msgid "Height of the map"
 msgstr "नकाशाची उंची"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:29
+#: src/copy/studio-lidar.ts:34
 msgid "Heights"
 msgstr "उंची"
 
@@ -11200,7 +11216,7 @@ msgstr "निवड यादींतून लपवलेले"
 
 #. js-lingui-explicit-id
 #: src/copy/catalog-settings.ts:44
-#: src/copy/studio-lidar.ts:62
+#: src/copy/studio-lidar.ts:67
 msgid "Hide"
 msgstr "लपवा"
 
@@ -12669,11 +12685,6 @@ msgid "Less for {label}"
 msgstr "{label} साठी कमी"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:31
-msgid "Less see-through"
-msgstr "कमी पारदर्शक"
-
-#. js-lingui-explicit-id
 #: src/copy/payment-acts.ts:11
 msgid "Less than what is left — the rest stays due"
 msgstr "बाकीपेक्षा कमी — उरलेले देय राहील"
@@ -13015,7 +13026,7 @@ msgid "Loading the {kind} specification"
 msgstr "{kind} चे तपशील लोड होत आहेत"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:63
+#: src/copy/studio-lidar.ts:68
 msgid "Loading the 3D scan…"
 msgstr "3D स्कॅन लोड होत आहे…"
 
@@ -13364,7 +13375,7 @@ msgstr "रेखांश"
 
 #. js-lingui-explicit-id
 #: src/copy/proposal-defaults-words.ts:79
-#: src/copy/studio-lidar.ts:28
+#: src/copy/studio-lidar.ts:33
 msgid "Look"
 msgstr "रूप"
 
@@ -13414,7 +13425,7 @@ msgid "Lower slope"
 msgstr "खालचा उतार"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:34
+#: src/copy/studio-site.ts:31
 msgid "Lower the map"
 msgstr "नकाशा खाली करा"
 
@@ -13581,12 +13592,12 @@ msgid "Mansard"
 msgstr "मॅनसार्ड"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:45
+#: src/copy/studio-site.ts:42
 msgid "Map {by} above"
 msgstr "नकाशा {by} वर"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:46
+#: src/copy/studio-site.ts:43
 msgid "Map {by} below"
 msgstr "नकाशा {by} खाली"
 
@@ -14088,11 +14099,6 @@ msgid "More for Design {number}"
 msgstr "डिझाइन {number} साठी आणखी पर्याय"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:32
-msgid "More see-through"
-msgstr "जास्त पारदर्शक"
-
-#. js-lingui-explicit-id
 #: src/copy/studio-sheet.ts:68
 msgid "More shapes"
 msgstr "आणखी आकार"
@@ -14184,47 +14190,47 @@ msgid "Move on a stage — move to {stage}"
 msgstr "एक टप्पा पुढे न्या — {stage} टप्प्यावर न्या"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:39
+#: src/copy/studio-lidar.ts:44
 msgid "Move the building 10 cm"
 msgstr "इमारत 10 cm हलवा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:45
+#: src/copy/studio-lidar.ts:50
 msgid "Move the building down"
 msgstr "इमारत खाली हलवा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:46
+#: src/copy/studio-lidar.ts:51
 msgid "Move the building left"
 msgstr "इमारत डावीकडे हलवा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:47
+#: src/copy/studio-lidar.ts:52
 msgid "Move the building right"
 msgstr "इमारत उजवीकडे हलवा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:44
+#: src/copy/studio-lidar.ts:49
 msgid "Move the building up"
 msgstr "इमारत वर हलवा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:37
+#: src/copy/studio-site.ts:34
 msgid "Move the map down"
 msgstr "नकाशा खाली सरकवा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:38
+#: src/copy/studio-site.ts:35
 msgid "Move the map left"
 msgstr "नकाशा डावीकडे सरकवा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:39
+#: src/copy/studio-site.ts:36
 msgid "Move the map right"
 msgstr "नकाशा उजवीकडे सरकवा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:36
+#: src/copy/studio-site.ts:33
 msgid "Move the map up"
 msgstr "नकाशा वर सरकवा"
 
@@ -14244,27 +14250,27 @@ msgid "Move the roof"
 msgstr "छत हलवा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:38
+#: src/copy/studio-lidar.ts:43
 msgid "Move the roof 10 cm"
 msgstr "छत 10 cm हलवा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:41
+#: src/copy/studio-lidar.ts:46
 msgid "Move the roof down"
 msgstr "छत खाली हलवा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:42
+#: src/copy/studio-lidar.ts:47
 msgid "Move the roof left"
 msgstr "छत डावीकडे हलवा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:43
+#: src/copy/studio-lidar.ts:48
 msgid "Move the roof right"
 msgstr "छत उजवीकडे हलवा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:40
+#: src/copy/studio-lidar.ts:45
 msgid "Move the roof up"
 msgstr "छत वर हलवा"
 
@@ -14322,7 +14328,7 @@ msgid "Moved"
 msgstr "हलवले"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:58
+#: src/copy/studio-lidar.ts:63
 msgid "Moved {distance}"
 msgstr "{distance} हलवले"
 
@@ -14403,7 +14409,7 @@ msgid "Moves the stage"
 msgstr "टप्पा पुढे नेते"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:56
+#: src/copy/studio-lidar.ts:61
 msgid "Moving {distance}"
 msgstr "{distance} हलत आहे"
 
@@ -15123,7 +15129,7 @@ msgid "No 3D design yet"
 msgstr "अजून 3D डिझाइन नाही"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:67
+#: src/copy/studio-lidar.ts:72
 msgid "No 3D scan here. Your heights stay."
 msgstr "इथे 3D स्कॅन नाही. तुमची उंची तशीच राहील."
 
@@ -15339,7 +15345,7 @@ msgid "No Google heights here. How many floors?"
 msgstr "इथे Google ची उंची नाही. किती मजले?"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:66
+#: src/copy/studio-lidar.ts:71
 msgid "No height data here"
 msgstr "इथे उंचीचा डेटा नाही"
 
@@ -15719,7 +15725,7 @@ msgid "No role"
 msgstr "भूमिका नाही"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:70
+#: src/copy/studio-lidar.ts:75
 msgid "No roof here"
 msgstr "इथे छत नाही"
 
@@ -15739,7 +15745,7 @@ msgid "No row would make a lead or log an enquiry."
 msgstr "एकही ओळ ना लीड बनवेल, ना चौकशी नोंदवेल."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:50
+#: src/copy/studio-lidar.ts:55
 msgid "No scan roof here"
 msgstr "इथे स्कॅनमध्ये छत नाही"
 
@@ -16812,7 +16818,7 @@ msgid "Now"
 msgstr "आत्ता"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:55
+#: src/copy/studio-lidar.ts:60
 msgid "Now drag."
 msgstr "आता ओढा."
 
@@ -16822,7 +16828,7 @@ msgid "Now tap the same corner on your lines"
 msgstr "आता तुमच्या रेषांवर तोच कोपरा टॅप करा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:37
+#: src/copy/studio-lidar.ts:42
 msgid "Nudge 10 cm"
 msgstr "10 cm सरकवा"
 
@@ -16909,22 +16915,22 @@ msgid "Off the roof"
 msgstr "छताच्या बाहेर"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:31
+#: src/copy/studio-lidar.ts:36
 msgid "Off the scan"
 msgstr "स्कॅनपासून बाजूला"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:32
+#: src/copy/studio-lidar.ts:37
 msgid "Off the scan: {distance} {way}"
 msgstr "स्कॅनपासून बाजूला: {distance} {way}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:33
+#: src/copy/studio-lidar.ts:38
 msgid "Off the scan: {distance} {way}, {height} high"
 msgstr "स्कॅनपासून बाजूला: {distance} {way}, {height} उंच"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:34
+#: src/copy/studio-lidar.ts:39
 msgid "Off the scan: {height} high"
 msgstr "स्कॅनपासून बाजूला: {height} उंच"
 
@@ -17024,7 +17030,7 @@ msgid "On the proposal"
 msgstr "प्रस्तावावर"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:57
+#: src/copy/studio-lidar.ts:62
 msgid "On the scan"
 msgstr "स्कॅनवर"
 
@@ -18405,7 +18411,7 @@ msgstr "फोन, ईमेल किंवा वेबसाइट"
 
 #. js-lingui-explicit-id
 #: src/copy/project-detail.ts:61
-#: src/copy/studio-lidar.ts:30
+#: src/copy/studio-lidar.ts:35
 msgid "Photo"
 msgstr "फोटो"
 
@@ -19588,7 +19594,7 @@ msgid "Railing"
 msgstr "रेलिंग"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:35
+#: src/copy/studio-site.ts:32
 msgid "Raise the map"
 msgstr "नकाशा वर उचला"
 
@@ -21154,7 +21160,12 @@ msgid "Say why."
 msgstr "कारण सांगा."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:49
+#: src/copy/studio-lidar.ts:28
+msgid "Scan"
+msgstr "स्कॅन"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-lidar.ts:54
 msgid "Scan {low} to {high}"
 msgstr "स्कॅन {low} ते {high}"
 
@@ -21164,7 +21175,7 @@ msgid "Scan from your own phone. If it shows {payee}, the ID is right."
 msgstr "तुमच्या फोनने स्कॅन करा. {payee} दिसले तर ID बरोबर आहे."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:25
+#: src/copy/studio-lidar.ts:30
 msgid "Scan height"
 msgstr "स्कॅनची उंची"
 
@@ -21402,7 +21413,6 @@ msgstr "तुमच्या टीमच्या लीड आणि फॉ�
 
 #. js-lingui-explicit-id
 #: src/copy/studio-picture.ts:36
-#: src/copy/studio-site.ts:30
 msgid "See-through"
 msgstr "पारदर्शकता"
 
@@ -21726,7 +21736,7 @@ msgid "Shade {times}"
 msgstr "सावली {times}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:27
+#: src/copy/studio-lidar.ts:32
 msgid "Shade times and Sunlight change with it."
 msgstr "यासोबत सावलीच्या वेळा आणि ऊन बदलते."
 
@@ -22269,7 +22279,7 @@ msgid "Slope"
 msgstr "उतार"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:48
+#: src/copy/studio-lidar.ts:53
 msgid "Sloped roof: its height stays as drawn"
 msgstr "उताराचे छत: त्याची उंची काढल्याप्रमाणेच राहते"
 
@@ -22970,12 +22980,17 @@ msgid "Sun"
 msgstr "सूर्य"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:52
+#: src/copy/studio-lidar.ts:87
+msgid "Sun at the best tilt, before system losses"
+msgstr "सर्वोत्तम उतारावरील ऊन, सिस्टमच्या तोट्याआधी"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-lidar.ts:57
 msgid "Sun each roof keeps"
 msgstr "प्रत्येक छताला मिळणारे ऊन"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:79
+#: src/copy/studio-lidar.ts:84
 msgid "Sun on this roof at the best tilt, before system losses"
 msgstr "या छतावरील ऊन, सर्वोत्तम उतारावर, सिस्टमच्या तोट्याआधी"
 
@@ -22988,11 +23003,6 @@ msgstr "सूर्याचा मार्ग"
 #: src/copy/studio-site.ts:29
 msgid "Sunlight"
 msgstr "ऊन"
-
-#. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:23
-msgid "Sunlight, See-through and Scan height"
-msgstr "ऊन, पारदर्शकता आणि स्कॅनची उंची"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-sun.ts:31
@@ -23252,12 +23262,12 @@ msgid "Tap a roof corner on the photo"
 msgstr "फोटोवर छताचा एक कोपरा टॅप करा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:53
+#: src/copy/studio-lidar.ts:58
 msgid "Tap a roof to check its height."
 msgstr "उंची पाहण्यासाठी छतावर टॅप करा."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:54
+#: src/copy/studio-lidar.ts:59
 msgid "Tap a roof to see its height."
 msgstr "उंची पाहण्यासाठी छतावर टॅप करा."
 
@@ -23797,7 +23807,7 @@ msgid "The {length} you set would change. Change that length first."
 msgstr "तुम्ही ठरवलेली {length} लांबी बदलेल. आधी ती लांबी बदला."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:65
+#: src/copy/studio-lidar.ts:70
 msgid "The 3D scan did not open."
 msgstr "3D स्कॅन उघडला नाही."
 
@@ -24152,22 +24162,22 @@ msgid "The height map is unclear here"
 msgstr "इथे उंचीचा नकाशा स्पष्ट नाही"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:41
+#: src/copy/studio-site.ts:38
 msgid "The height map is unclear here. Slide it if it looks wrong."
 msgstr "इथे उंचीचा नकाशा स्पष्ट नाही. चुकीचे वाटल्यास ते सरकवा."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:42
+#: src/copy/studio-site.ts:39
 msgid "The height map reads {map} here: {by} above this roof."
 msgstr "इथे उंचीचा नकाशा {map} दाखवतो: या छतापेक्षा {by} वर."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:43
+#: src/copy/studio-site.ts:40
 msgid "The height map reads {map} here: {by} below this roof."
 msgstr "इथे उंचीचा नकाशा {map} दाखवतो: या छतापेक्षा {by} खाली."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:44
+#: src/copy/studio-site.ts:41
 msgid "The height map reads {map} here: level with this roof."
 msgstr "इथे उंचीचा नकाशा {map} दाखवतो: या छताच्या बरोबरीने."
 
@@ -24790,12 +24800,12 @@ msgid "the savings"
 msgstr "बचत"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:69
+#: src/copy/studio-lidar.ts:74
 msgid "The scan"
 msgstr "स्कॅन"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:36
+#: src/copy/studio-lidar.ts:41
 msgid "The scan is unclear here"
 msgstr "इथे स्कॅन स्पष्ट नाही"
 
@@ -25197,7 +25207,7 @@ msgid "This design is not here"
 msgstr "हे डिझाइन इथे नाही"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:72
+#: src/copy/studio-lidar.ts:77
 msgid "This device shows Sunlight on your roofs only"
 msgstr "हे डिव्हाइस ऊन फक्त तुमच्या छतांवर दाखवते"
 
@@ -26645,7 +26655,7 @@ msgid "Use {number} for another lead"
 msgstr "{number} दुसऱ्या लीडसाठी वापरा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:48
+#: src/copy/studio-site.ts:45
 msgid "Use {value}"
 msgstr "{value} वापरा"
 
@@ -28650,7 +28660,7 @@ msgid "You’re clear for today"
 msgstr "आजचे सगळे झाले"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:64
+#: src/copy/studio-lidar.ts:69
 msgid "You’re offline. LiDAR needs the internet. Your design is safe."
 msgstr "तुम्ही ऑफलाइन आहात. LiDAR साठी इंटरनेट लागते. तुमचे डिझाइन सुरक्षित आहे."
 

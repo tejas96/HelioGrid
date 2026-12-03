@@ -36,7 +36,7 @@ function ReaderFacts({ lidar, shown, words, units }: RowFacts) {
  */
 function SunFact({ lidar, shown, words }: Pick<RowFacts, 'lidar' | 'shown' | 'words'>) {
   const format = useFormat();
-  if (!lidar.view.sunlight || shown.share === null) return null;
+  if (lidar.view.look !== 'sunlight' || shown.share === null) return null;
   const share = words.sitePercent(format.number(Math.round(shown.share * PER_CENT)));
   return (
     <>
@@ -181,7 +181,7 @@ export function StudioLidarSheet({
           {lidar.canEdit ? (
             <>
               {/* With Sunlight on the roof's sun is what was asked: first, never under the fold (D2). */}
-              {lidar.view.sunlight && shown.share !== null ? (
+              {lidar.view.look === 'sunlight' && shown.share !== null ? (
                 <dl className="hg-lidar-facts">
                   <SunFact lidar={lidar} shown={shown} words={words} />
                 </dl>

@@ -16,7 +16,7 @@ import type { SceneFit } from './camera-poses';
 import type { Reveal } from './camera-reveal';
 import type { RoofTopPicture } from './photo-reader';
 import { StudioCameraRig, type StudioDrive } from './StudioCameraRig';
-import { type LidarLayerShown, StudioLidarLayer } from './StudioLidarScan';
+import { type LidarLayerShown, StudioLidarLayer } from './StudioLidarLayer';
 import { type MatchCorner, StudioLineUpMarks } from './StudioLineUpMarks';
 import { StudioPlanLines } from './StudioPlanLines';
 import { type RoofMarksHandle, type RoofRise, StudioRoofs } from './StudioRoofs';
@@ -68,9 +68,14 @@ function PinFollower({
   return null;
 }
 
-/** Hands each drawn frame's gap to the view's detail, which steps down while frames run slow. */
-function FrameClock({ onFrame }: { onFrame: (gapMs: number) => void }) {
-  useFrame((_, delta) => onFrame(delta * MS_PER_S));
+/**
+ * Hands each drawn frame's gap to the view's detail, which steps down while frames run slow.
+ * Compare's frames, drawn twice, are not judged (L8): Compare never lowers the view's detail.
+ */
+function FrameClock({ onFrame, judging }: { onFrame: (gapMs: number) => void; judging: boolean }) {
+  useFrame((_, delta) => {
+    if (judging) onFrame(delta * MS_PER_S);
+  });
   return null;
 }
 const MS_PER_S = 1_000;
@@ -235,7 +240,7 @@ export function StudioScene({
         data-scene-detail={detail.detail}
       >
         <ContextKept />
-        <FrameClock onFrame={detail.frameDrawn} />
+        <FrameClock onFrame={detail.frameDrawn} judging={lidar.compare === null} />
         {/* The stage's colour is set in place on these two (`StageColour`), never by a new one. */}
         <color attach="background" args={[stageStart]} />
         {/* The far ground fades into the page; the camera rig sets how far, from its own distance. */}
@@ -266,7 +271,8 @@ export function StudioScene({
               picture={picture}
               pictureScale={pictureScale}
               palette={palette}
-              hidden={lidar.on || scanGround !== null}
+              hidden={scanGround !== null}
+              dim={lidar.on}
               onSharp={setSharp}
               onAround={setAround}
               onOwnTop={setOwnTop}
@@ -300,7 +306,12 @@ export function StudioScene({
             />
             <StudioLineUpMarks {...lineUp.marks} />
           </StudioScaleTween>
-          <StudioLidarLayer {...lidar} screen={screen} palette={palette} />
+          <StudioLidarLayer
+            {...lidar}
+            screen={screen}
+            palette={palette}
+            seeThrough={look.seeThroughScan}
+          />
           <StudioCameraRig
             view={view}
             free={free}

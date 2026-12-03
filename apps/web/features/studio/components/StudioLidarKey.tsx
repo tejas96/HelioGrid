@@ -1,88 +1,119 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
 import type { SteadyStudio } from '@heliogrid/data/react';
+import type { SunFigure } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { useFormat } from '@heliogrid/ui';
-import { StudioHeightKey } from './StudioHeightKey';
+import { LoadingBars, Pressable, useFormat } from '@heliogrid/ui';
+import { useState } from 'react';
 
 const PER_CENT = 100;
 
-/** What LiDAR's key says: its name, which colours, its two ends (`null` while worked out). */
-interface LidarKeyShown {
-  readonly name: TranslatedText;
-  readonly sun: boolean;
-  readonly ends: { readonly low: string; readonly high: string } | null;
-  readonly credit?: TranslatedText;
+interface KeyFacts {
+  readonly studio: SteadyStudio;
+  readonly words: StudioCanvasWords;
 }
 
-/**
- * LiDAR's key: Sunlight's colours from the site's shadiest metre to its sunniest while Sunlight
- * shows, else the heights' from the street to the highest roof near; none in Photo without
- * Sunlight, where no colour needs one.
- */
-function useLidarKey(studio: SteadyStudio, words: StudioCanvasWords): LidarKeyShown | null {
+/** A Sunlight figure as the key and the pins say it: kWh/kWp, else the share. */
+export function useSunWords(words: StudioCanvasWords) {
   const format = useFormat();
-  const { view } = studio.lidar;
-  const { key, sunlightKey } = studio.site;
-  if (view.sunlight) {
-    // Its ends are the site's own lowest and highest share: a loading line until Sunlight is in.
-    const shareOf = (share: number) =>
-      words.sitePercent(format.number(Math.round(share * PER_CENT)));
-    return {
-      name: words.lidarKeySun,
-      sun: true,
-      ends:
-        sunlightKey === null
-          ? null
-          : { low: shareOf(sunlightKey.low), high: shareOf(sunlightKey.high) },
-      ...(studio.site.sunlightByPvgis ? { credit: words.siteCredit('pvgis') } : {}),
-    };
-  }
-  if (view.look !== 'heights' || key === null) return null;
-  const heightOf = (metres: number) => format.roofHeight(metres, studio.units);
   return {
-    name: words.lidarKeyHeights,
-    sun: false,
-    ends: { low: heightOf(key.lowM), high: heightOf(key.highM) },
+    /** The figure alone: the unit is said once, by the key. */
+    bare: (sun: SunFigure) =>
+      sun.kind === 'kwh'
+        ? format.number(sun.kwh)
+        : words.sitePercent(format.number(Math.round(sun.share * PER_CENT))),
+    /** The figure with its unit, where the unit is said. */
+    said: (sun: SunFigure) =>
+      sun.kind === 'kwh'
+        ? words.lidarSunKwh(format.number(sun.kwh))
+        : words.sitePercent(format.number(Math.round(sun.share * PER_CENT))),
   };
 }
 
-/** The key in the LiDAR card, under what it belongs to. */
-export function StudioLidarKey({
-  studio,
-  words,
-}: {
-  studio: SteadyStudio;
-  words: StudioCanvasWords;
-}) {
-  const key = useLidarKey(studio, words);
+/** Heights: the colours between the low and the high, in the design's length unit. */
+function HeightsKey({ studio, words }: KeyFacts) {
+  const format = useFormat();
+  const { key } = studio.site;
   if (key === null) return null;
-  return <StudioHeightKey {...key} inPanel />;
+  const low = format.roofHeight(key.lowM, studio.units);
+  const high = format.roofHeight(key.highM, studio.units);
+  return (
+    <span
+      className="hg-studio-glass hg-studio-key hg-lidar-key"
+      data-sun="false"
+      role="img"
+      aria-label={`${words.lidarKeyHeights}: ${low} – ${high}`}
+    >
+      <span>{low}</span>
+      <span className="hg-studio-key-bar" />
+      <span>{high}</span>
+    </span>
+  );
 }
 
 /**
- * The key chip (`T-M05-002`, M8): with the card folded while colours show, the colour bar and its
- * two ends beside the card's button, so the colours never stand unexplained.
+ * Sunlight (the LiDAR board, frames 3 and 4; L5, L21): the colours from the roofs' low to the
+ * place's full sun, in one unit. Until every roof cell is in, the unit and a loading mark. A tap
+ * says once, for the whole view, what the number means and whose data it is (the owner's pick 3 A).
  */
-export function LidarKeyChip({
-  studio,
-  words,
-}: {
-  studio: SteadyStudio;
-  words: StudioCanvasWords;
-}) {
-  const key = useLidarKey(studio, words);
-  if (key === null) return null;
-  const said = key.ends === null ? key.name : `${key.name}: ${key.ends.low} – ${key.ends.high}`;
+function SunKey({ studio, words }: KeyFacts) {
+  const [open, setOpen] = useState(false);
+  const sun = useSunWords(words);
+  const { sunlightEnds: ends, sunlightComing, sunlightByPvgis } = studio.site;
+  if (ends === null && !sunlightComing) return null;
+  const low = ends === null ? null : sun.bare(ends.low);
+  const high = ends === null ? null : sun.said(ends.high);
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: Escape closes the words its button opened; the button keeps the focus
     <span
-      className="hg-studio-glass hg-lidar-key-chip hg-studio-key"
-      data-sun={key.sun}
-      role="img"
-      aria-label={said}
+      className="hg-lidar-key-holder"
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || !open) return;
+        event.stopPropagation();
+        setOpen(false);
+      }}
     >
-      <span className="hg-studio-key-bar" />
-      {key.ends === null ? null : <span>{`${key.ends.low} – ${key.ends.high}`}</span>}
+      <Pressable
+        className="hg-lidar-key-press"
+        accessibilityLabel={
+          low === null || high === null
+            ? words.lidarKeySun
+            : `${words.lidarKeySun}: ${low} – ${high}`
+        }
+        accessibilityState={{ expanded: open, busy: ends === null }}
+        ripple="none"
+        onPress={() => setOpen(!open)}
+      >
+        <span className="hg-studio-glass hg-studio-key hg-lidar-key" data-sun="true" aria-hidden>
+          {low === null || high === null ? (
+            <>
+              <span className="hg-studio-key-bar" />
+              <LoadingBars bars={['text']} inBusyRegion />
+            </>
+          ) : (
+            <>
+              <span>{low}</span>
+              <span className="hg-studio-key-bar" />
+              <span>{high}</span>
+            </>
+          )}
+        </span>
+      </Pressable>
+      {open ? (
+        <span className="hg-studio-glass hg-lidar-key-says" role="status">
+          <span>{words.lidarSunKeySays}</span>
+          {sunlightByPvgis ? (
+            <span className="hg-lidar-key-credit">{words.siteCredit('pvgis')}</span>
+          ) : null}
+        </span>
+      ) : null}
     </span>
   );
+}
+
+/** The look's key under the switch: none in Photo, where no colour needs one. */
+export function LidarKey({ studio, words }: KeyFacts) {
+  const { look } = studio.lidar.view;
+  if (look === 'heights') return <HeightsKey studio={studio} words={words} />;
+  if (look === 'sunlight') return <SunKey studio={studio} words={words} />;
+  return null;
 }

@@ -244,6 +244,7 @@ export {
   skylinesJoined,
 } from './studio/site-skyline';
 export {
+  roofCellsOf,
   type StreetBox,
   type StreetSunlightBand,
   streetBoxOf,

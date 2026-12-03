@@ -22,7 +22,7 @@ import { type StudioOnTop, type StudioOpenFacts, studioOnTop } from './studio-on
 export interface StudioBackFacts extends StudioOpenFacts {
   /** Match a corner, then the line-up sheet. */
   closeLineUp(): void;
-  /** LiDAR's card, then LiDAR. */
+  /** LiDAR's rows at a phone's foot, then LiDAR. */
   closeLidar(): void;
   closePanel(): void;
   closePictures(): void;
@@ -56,8 +56,8 @@ export function studioBack(facts: StudioBackFacts): boolean {
     own: facts.closeOwnPicture,
     // A height the sheet refuses keeps it open, as Done does.
     sheet: facts.closeSheet,
-    // The card folds first, then LiDAR goes off: LiDAR's own back.
-    card: facts.closeLidar,
+    // A phone's rows close first, then LiDAR goes off: LiDAR's own back.
+    rows: facts.closeLidar,
     // The calendar stands over the strip and the chart: it closes first.
     calendar: facts.closeSunCalendar,
     // The chart stands above the bar: it closes, and the bar next.

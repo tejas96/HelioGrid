@@ -70,6 +70,15 @@ describe('the detail after the view moves', () => {
     expect(lighter.shadowMapPx).toBeLessThan(full.shadowMapPx);
     expect(light.shadowMapPx).toBeLessThan(lighter.shadowMapPx);
   });
+
+  it('LiDAR’s scan is see-through until the view steps down to its lightest; then it is solid (L9)', () => {
+    const { full, lighter, light } = SCENE_DETAIL_LOOK;
+    expect([full.seeThroughScan, lighter.seeThroughScan, light.seeThroughScan]).toEqual([
+      true,
+      true,
+      false,
+    ]);
+  });
 });
 
 describe('the view hears each frame it draws', () => {

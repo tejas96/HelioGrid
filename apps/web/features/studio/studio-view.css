@@ -113,33 +113,10 @@
   box-shadow: none;
 }
 
-/* LiDAR's key (`T-M05-002g`): its name, the colours low to high and the two ends. On the 3D it is
-   its own glass card, placed by what holds it. */
+/* LiDAR's key (`T-M05-002g`, the LiDAR board): one pill under the switch, the colours between its
+   two ends (`studio-lidar.css` lays it out). */
 .hg-studio-key {
   display: flex;
-  flex-direction: column;
-  gap: var(--sp-1);
-}
-.hg-studio-key-scale {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-1);
-}
-/* The data's credit wraps to the key's own width, never widens it. */
-.hg-studio-key-credit {
-  inline-size: 0;
-  min-inline-size: 100%;
-  font-size: var(--fs-caption);
-  color: var(--text-secondary);
-}
-.hg-studio-key[data-in="map"] {
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-lg);
-  pointer-events: none;
-}
-.hg-studio-key-name {
-  font-size: var(--fs-body-sm);
-  color: var(--text-primary);
 }
 .hg-studio-key-bar {
   display: block;
@@ -162,11 +139,4 @@
     var(--scene-sun-3),
     var(--scene-sun-4)
   );
-}
-.hg-studio-key-ends {
-  display: flex;
-  justify-content: space-between;
-  font-size: var(--fs-caption);
-  color: var(--text-secondary);
-  font-variant-numeric: tabular-nums;
 }

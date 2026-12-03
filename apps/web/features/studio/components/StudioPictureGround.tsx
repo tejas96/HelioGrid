@@ -211,11 +211,14 @@ export function StudioPictureGround({
   page,
   onSharp,
   opacity = 1,
+  light = 1,
   under: lower = false,
   onAround,
 }: {
   /** How much of the picture shows: under 1, the picture below it shows through (Compare). */
   opacity?: number;
+  /** How bright it is drawn, still solid: under 1 darker (LiDAR's wait, on its dark stage). */
+  light?: number;
   /** Laid under another picture, drawn before it (Compare's sky picture). */
   under?: boolean;
   pieces: readonly SkyPicturePiece[];
@@ -250,8 +253,9 @@ export function StudioPictureGround({
   const at = (order: number) => order - (lower ? LAYERS : 0);
   return (
     <>
-      {/* Seen through, the picture under it is the ground beyond: it lays none of its own. */}
-      {under === null || opacity < 1 ? null : (
+      {/* Seen through, the picture under it is the ground beyond: it lays none of its own. Dimmed
+          on LiDAR's dark stage, the stage is the ground beyond. */}
+      {under === null || opacity < 1 || light < 1 ? null : (
         <mesh rotation-x={-Math.PI / 2} renderOrder={at(LAYER_ORDER.ground)}>
           <planeGeometry args={[groundSide(), groundSide()]} />
           <meshBasicMaterial
@@ -263,10 +267,15 @@ export function StudioPictureGround({
         </mesh>
       )}
       {ringed && outer !== null ? (
-        <GroundLayer ground={outer} order={at(LAYER_ORDER.around)} opacity={opacity} />
+        <GroundLayer
+          ground={outer}
+          order={at(LAYER_ORDER.around)}
+          opacity={opacity}
+          light={light}
+        />
       ) : null}
       {sharp === null ? null : (
-        <GroundLayer ground={sharp} order={at(LAYER_ORDER.sharp)} opacity={opacity} />
+        <GroundLayer ground={sharp} order={at(LAYER_ORDER.sharp)} opacity={opacity} light={light} />
       )}
     </>
   );
