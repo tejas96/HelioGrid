@@ -22,6 +22,7 @@ const FACTS: FocusFacts = {
   sunOpen: false,
   sunHeld: false,
   lidarFoot: false,
+  road: 'closed',
   saveAsks: false,
 };
 const partsOf = (facts: Partial<FocusFacts>) => focusOf({ ...FACTS, ...facts });

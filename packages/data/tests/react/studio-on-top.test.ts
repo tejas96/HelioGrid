@@ -16,6 +16,7 @@ const NONE: StudioOpenFacts = {
   sunCalendar: false,
   stairsPlacing: false,
   ownPicture: 'none',
+  road: 'closed',
   step: IDLE,
 };
 
@@ -24,6 +25,9 @@ describe('footHolderOf', () => {
   it.each([
     // what is open → who holds the foot
     ['nothing', {}, 'bar'],
+    ['the road view, open: its photo is not at a desktop’s foot', { road: 'open' }, 'bar'],
+    ['the road view’s line-up sheet, over the road view', { road: 'lining' }, 'roadlineup'],
+    ['the road view’s line-up sheet, over Roofs', { road: 'lining', panel: 'roofs' }, 'roadlineup'],
     ['the line-up sheet', { lineUp: 'sheet', sun: 'bar' }, 'lineup'],
     ['Match a corner: the bar’s note', { lineUp: 'match' }, 'bar'],
     [

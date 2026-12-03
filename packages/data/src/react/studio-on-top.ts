@@ -1,4 +1,9 @@
-import { lidarHoldsStrip, type RoofStepState, type StudioView } from '@heliogrid/domain';
+import {
+  lidarHoldsStrip,
+  type RoadView,
+  type RoofStepState,
+  type StudioView,
+} from '@heliogrid/domain';
 import type { LidarScreen } from './lidar-view';
 import type { LineUpScreen } from './line-up-view';
 import type { OwnPictureView } from './own-picture-screen-view';
@@ -10,9 +15,11 @@ import type { SunBarState } from './use-sun-bar';
  * closes in and the foot is held in (`T-M05-002`). Match a corner, then the line-up sheet; the
  * material picker, Roofs; the pictures and the View panel; a Your picture card or a
  * file being read; a roof's sheet; the strip's calendar, the sun chart,
- * then the time strip; LiDAR; placing the stairs; the job in hand; a picked corner; a picked roof.
+ * then the time strip; LiDAR; the road view; placing the stairs; the job in hand; a picked corner;
+ * a picked roof. The road view's own line-up sheet stands over everything, as the picture's does.
  */
 export const STUDIO_ON_TOP = [
+  'roadlineup',
   'match',
   'lineup',
   'picker',
@@ -26,6 +33,7 @@ export const STUDIO_ON_TOP = [
   'chart',
   'sun',
   'lidar',
+  'road',
   'stairs',
   'job',
   'corner',
@@ -55,6 +63,8 @@ export interface StudioOpenFacts {
   readonly stairsPlacing: boolean;
   /** A Your picture card (North, the plan's, its unit), or a file being read. */
   readonly ownPicture: 'none' | 'card' | 'reading';
+  /** The road view (the top view only), and its line-up sheet over it. */
+  readonly road: 'closed' | 'open' | 'lining';
   readonly step: RoofStepState;
 }
 
@@ -70,6 +80,7 @@ export interface StudioOpenParts {
   readonly sunBar: SunBarState;
   readonly stairsPlacing: boolean;
   readonly own: Pick<OwnPictureView, 'cardOpen' | 'job'>;
+  readonly road: { readonly view: RoadView };
   readonly roofStep: RoofStepState;
 }
 
@@ -95,14 +106,22 @@ export function studioOpenOf(parts: StudioOpenParts): StudioOpenFacts {
     sunCalendar: parts.sunBar.calendar,
     stairsPlacing: parts.stairsPlacing,
     ownPicture: parts.own.job.kind === 'reading' ? 'reading' : parts.own.cardOpen ? 'card' : 'none',
+    road: roadOpenOf(parts.road.view),
     step: parts.roofStep,
   };
+}
+
+/** The road view as the list reads it; it closes itself when the view leaves the top view. */
+function roadOpenOf(view: RoadView): StudioOpenFacts['road'] {
+  if (view.open === 'closed') return 'closed';
+  return view.lining ? 'lining' : 'open';
 }
 
 /** Everything open now, top first; empty with nothing open. */
 export function studioOnTop(facts: StudioOpenFacts): readonly StudioOnTop[] {
   const { step } = facts;
   const open: Readonly<Record<StudioOnTop, boolean>> = {
+    roadlineup: facts.road === 'lining',
     match: facts.lineUp === 'match',
     lineup: facts.lineUp !== 'closed',
     picker: facts.panel === 'picker',
@@ -116,6 +135,7 @@ export function studioOnTop(facts: StudioOpenFacts): readonly StudioOnTop[] {
     chart: facts.sun === 'chart',
     sun: facts.sun !== 'closed',
     lidar: facts.lidar !== 'off',
+    road: facts.road !== 'closed',
     stairs: facts.stairsPlacing,
     job: step.kind !== 'idle',
     corner: step.kind === 'idle' && step.picked !== null,
@@ -125,9 +145,19 @@ export function studioOnTop(facts: StudioOpenFacts): readonly StudioOnTop[] {
 }
 
 /** The parts that hold the foot, where the camera's room ends. */
-export type FootHolder = 'lineup' | 'picker' | 'roofs' | 'sheet' | 'rows' | 'sun' | 'lidar' | 'bar';
+export type FootHolder =
+  | 'roadlineup'
+  | 'lineup'
+  | 'picker'
+  | 'roofs'
+  | 'sheet'
+  | 'rows'
+  | 'sun'
+  | 'lidar'
+  | 'bar';
 
 const HOLDS_FOOT: ReadonlySet<StudioOnTop> = new Set([
+  'roadlineup',
   'lineup',
   'picker',
   'roofs',

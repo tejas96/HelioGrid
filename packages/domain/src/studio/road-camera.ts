@@ -1,3 +1,4 @@
+import type { StudioDocument } from './document';
 import type { GroundPoint } from './ground';
 import type { ModelPoint } from './roof-scene';
 import { LINE_UP_LIFT_MAX_M, LINE_UP_STEP_M, type SiteLineUp } from './site-data';
@@ -190,4 +191,24 @@ export function roadLineUpMovedM(lineUp: SiteLineUp): number {
 export function roadHeadingTo(from: GroundPoint, to: GroundPoint): number {
   const deg = Math.atan2(to.east - from.east, to.north - from.north) / RADIANS;
   return (deg + 360) % 360;
+}
+
+/** The design with the road view's line-up on it; a line-up of nothing is none. */
+export function roadLinedUp(document: StudioDocument, lineUp: SiteLineUp): StudioDocument {
+  const none = lineUp.east === 0 && lineUp.north === 0 && lineUp.lift === 0;
+  const was = document.site?.roadLineUp;
+  if (none) return roadLineUpCleared(document);
+  const same =
+    was !== undefined &&
+    was.east === lineUp.east &&
+    was.north === lineUp.north &&
+    was.lift === lineUp.lift;
+  return same ? document : { ...document, site: { ...document.site, roadLineUp: lineUp } };
+}
+
+/** Back to where the photo lay by itself: the person's line-up goes. */
+export function roadLineUpCleared(document: StudioDocument): StudioDocument {
+  if (document.site?.roadLineUp === undefined) return document;
+  const { roadLineUp: _gone, ...site } = document.site;
+  return { ...document, site };
 }

@@ -34,6 +34,8 @@ export interface StudioBackFacts extends StudioOpenFacts {
   stopStairs(): void;
   /** A Your picture card closes, or a file read stops. */
   closeOwnPicture(): void;
+  /** The road view's own way back: its sheet, the big view, then the road view. */
+  roadBack(): void;
   act(event: RoofStepEvent): void;
 }
 
@@ -46,6 +48,7 @@ export function studioBack(facts: StudioBackFacts): boolean {
   const top = studioOnTop(facts)[0];
   if (top === undefined) return false;
   const close: Readonly<Record<StudioOnTop, () => void>> = {
+    roadlineup: facts.roadBack,
     match: facts.closeLineUp,
     lineup: facts.closeLineUp,
     // The picker goes back to Roofs, Roofs closes.
@@ -65,6 +68,7 @@ export function studioBack(facts: StudioBackFacts): boolean {
     // A strip LiDAR holds open is LiDAR's own: back turns LiDAR off. One the person opened closes.
     sun: facts.sunHeld ? facts.closeLidar : facts.closeSun,
     lidar: facts.closeLidar,
+    road: facts.roadBack,
     stairs: facts.stopStairs,
     job: () => facts.act({ kind: 'cancel' }),
     corner: () => facts.act({ kind: 'pick_corner', corner: null }),

@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import { EMPTY_STUDIO_DOCUMENT } from '../../src/studio/document';
 import {
   type RoadCamera,
   roadAcrossDeg,
   roadCameraOf,
   roadGroundOf,
   roadHeadingTo,
+  roadLinedUp,
+  roadLineUpCleared,
   roadLineUpDragged,
   roadLineUpMovedM,
   roadLineUpNudged,
@@ -176,5 +179,33 @@ describe('the heading from a photo to the house', () => {
     expect(roadHeadingTo({ east: 0, north: 0 }, { east: 0, north: 5 })).toBeCloseTo(0, 6);
     expect(roadHeadingTo({ east: 0, north: 0 }, { east: 5, north: 0 })).toBeCloseTo(90, 6);
     expect(roadHeadingTo({ east: 0, north: 0 }, { east: -5, north: 0 })).toBeCloseTo(270, 6);
+  });
+});
+
+describe('the line-up kept with the design', () => {
+  const lifted = { dataStamp: { source: 'google_solar', quality: 'base', dataOn: null } } as const;
+  const design = { ...EMPTY_STUDIO_DOCUMENT, site: lifted };
+
+  it('is written beside what the design keeps of its site, which stays', () => {
+    const lined = roadLinedUp(design, LINED);
+    expect(lined.site).toEqual({ ...lifted, roadLineUp: LINED });
+  });
+
+  it('is the same design when nothing moved', () => {
+    const lined = roadLinedUp(design, LINED);
+    expect(roadLinedUp(lined, { ...LINED })).toBe(lined);
+  });
+
+  it('is none when it is a line-up of nothing: the key goes', () => {
+    const lined = roadLinedUp(design, LINED);
+    const back = roadLinedUp(lined, { east: 0, north: 0, lift: 0 });
+    expect(back.site).toEqual(lifted);
+    expect(roadLinedUp(design, { east: 0, north: 0, lift: 0 })).toBe(design);
+  });
+
+  it('goes on Back to automatic, and the rest stays', () => {
+    const lined = roadLinedUp(design, LINED);
+    expect(roadLineUpCleared(lined).site).toEqual(lifted);
+    expect(roadLineUpCleared(design)).toBe(design);
   });
 });

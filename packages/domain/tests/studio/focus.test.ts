@@ -13,6 +13,8 @@ const FACTS: FocusFacts = {
   sunOpen: false,
   sunHeld: false,
   lidarFoot: false,
+  // The road view's own rules are `focus-road.test.ts`'s: here it is not offered.
+  road: null,
   saveAsks: false,
 };
 const partsOf = (facts: Partial<FocusFacts>) => focusOf({ ...FACTS, ...facts });

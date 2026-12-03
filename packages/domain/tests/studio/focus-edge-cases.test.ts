@@ -12,6 +12,7 @@ const FACTS: FocusFacts = {
   sunOpen: false,
   sunHeld: false,
   lidarFoot: false,
+  road: 'closed',
   saveAsks: false,
 };
 const partsOf = (facts: Partial<FocusFacts>) => focusOf({ ...FACTS, ...facts });
@@ -74,6 +75,7 @@ describe('focus mode: the edge cases', () => {
       pencil: 'hidden',
       layers: 'menu',
       closeThreeD: 'shown',
+      road: 'hidden',
     });
   });
 
@@ -83,6 +85,7 @@ describe('focus mode: the edge cases', () => {
       layers: 'menu',
       closeThreeD: 'shown',
       sun: 'shown',
+      road: 'hidden',
     });
     expect(partsOf({ view: 'top' })).toMatchObject({ layers: 'shown', closeThreeD: 'hidden' });
     // LiDAR's own × closes LiDAR; a job holding the screen keeps the × away.
