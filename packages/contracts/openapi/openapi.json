@@ -248213,6 +248213,28 @@
                                 "lift"
                               ],
                               "additionalProperties": false
+                            },
+                            "roadLineUp": {
+                              "type": "object",
+                              "properties": {
+                                "east": {
+                                  "type": "number"
+                                },
+                                "north": {
+                                  "type": "number"
+                                },
+                                "lift": {
+                                  "type": "number",
+                                  "minimum": -3,
+                                  "maximum": 3
+                                }
+                              },
+                              "required": [
+                                "east",
+                                "north",
+                                "lift"
+                              ],
+                              "additionalProperties": false
                             }
                           },
                           "additionalProperties": false
@@ -249781,6 +249803,28 @@
                             "maximum": 60
                           },
                           "lineUp": {
+                            "type": "object",
+                            "properties": {
+                              "east": {
+                                "type": "number"
+                              },
+                              "north": {
+                                "type": "number"
+                              },
+                              "lift": {
+                                "type": "number",
+                                "minimum": -3,
+                                "maximum": 3
+                              }
+                            },
+                            "required": [
+                              "east",
+                              "north",
+                              "lift"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "roadLineUp": {
                             "type": "object",
                             "properties": {
                               "east": {

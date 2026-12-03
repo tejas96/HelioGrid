@@ -181,7 +181,14 @@ const OLD_PLACE = {
     changed: { dataOn: '2025-10-17', changed: true },
     floors: 2,
     lineUp: { east: -2.1, north: 2, lift: 0 },
+    roadLineUp: { east: 0.6, north: -0.4, lift: 0.3 },
   },
+};
+
+/** A design whose only fact of its place is the street photo's line-up. */
+const ROAD_ONLY: StudioDocument = {
+  ...EMPTY_STUDIO_DOCUMENT,
+  site: { roadLineUp: OLD_PLACE.site.roadLineUp },
 };
 
 describe('what a pin move keeps of the old place', () => {
@@ -211,6 +218,18 @@ describe('what a pin move keeps of the old place', () => {
     expect(Math.round(after?.plan?.at.east ?? 0)).toBe(7);
     expect(after?.site).toEqual(OLD_PLACE.site);
     expect(after?.stairsSkipped).toBe(true);
+  });
+
+  it.each([
+    ['a fix at the reach keeps the street photo’s line-up', PIN_FIX_REACH_M - 0.5, [ROAD_ONLY]],
+    [
+      'a move just past it drops the line-up with the rest of the site',
+      PIN_FIX_REACH_M + 0.5,
+      [EMPTY_STUDIO_DOCUMENT],
+    ],
+  ])('%s', (_, east, documents) => {
+    const answer = drawingsAfterPinMove([ROAD_ONLY], PIN, pinAt(east, 0), false);
+    expect(answer).toEqual({ kind: 'done', documents });
   });
 
   it('a fix moves a laid photo even before a roof is drawn', () => {

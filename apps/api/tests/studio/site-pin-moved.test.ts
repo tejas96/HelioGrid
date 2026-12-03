@@ -24,7 +24,8 @@ import {
 /**
  * A moved pin on the wire: a roof is stored in metres from the pin, so a fixed pin carries every
  * design's roofs back onto their houses; a pin moved to another site is refused until the person
- * agrees the roofs go; and the pin moves only through Site details.
+ * agrees the roofs go; and the pin moves only through Site details. The site's answers save and
+ * read back whole, with the street photo's line-up or without it, as an older studio saves them.
  */
 
 const here = aStaffedCompany('Site Pin Moved EPC', { owner: [FOUNDER_ROLE] });
@@ -58,13 +59,17 @@ const WITH_ROOF = {
     },
   ],
   pictureScale: PICTURE_SCALE,
-  // The old place's answers: the building changed, the map's line-up and the floors tapped.
+  // The old place's answers: the building changed, the map's and the street photo's line-ups and
+  // the floors tapped.
   site: {
     changed: { dataOn: '2025-10-17', changed: true },
     lineUp: { east: -2.1, north: 2, lift: 0 },
+    roadLineUp: { east: 0.6, north: -0.4, lift: 0.3 },
     floors: 2,
   },
 } as const;
+/** The same answers as a studio from before the road view saves them. */
+const { roadLineUp: _road, ...OLDER_SITE } = WITH_ROOF.site;
 
 const skip = skipWithoutDatabase(
   'SITE PIN MOVED PROOF',
@@ -107,6 +112,22 @@ describe.skipIf(skip)('A moved pin, over HTTP against a migrated database', () =
   const cornersOf = (corners: readonly GroundPoint[] | undefined) =>
     corners?.map((c) => ({ east: Math.round(c.east * 10), north: Math.round(c.north * 10) }));
 
+  it.each([
+    ['with the street photo’s line-up', WITH_ROOF.site],
+    ['without it, as an older studio saves', OLDER_SITE],
+  ])('a design saved %s reads back whole', async (_, site) => {
+    const made = await aDesign(owner(), await aLead(owner()));
+    expect((await saveSite(owner(), made.design.id)).status).toBe(HttpStatus.OK);
+    const document = { ...WITH_ROOF, site };
+    const saved = await owner().call('PUT', `/designs/${made.design.id}/document`, {
+      baseVersion: 0,
+      document,
+      opening: randomUUID(),
+    });
+    expect(saved.status).toBe(HttpStatus.OK);
+    expect((await documentOf(owner(), made.design.id)).body.document).toEqual(document);
+  });
+
   it('a fixed pin keeps every design’s roofs on their house, each a new version; an empty one is left alone', async () => {
     const { designs } = await aDrawnLead();
     const moved = pinAt(FIX_M, 0);
@@ -119,6 +140,7 @@ describe.skipIf(skip)('A moved pin, over HTTP against a migrated database', () =
     for (const drawn of [first, second]) {
       expect(cornersOf(drawn?.document.roofs[0]?.corners)).toEqual(cornersOf(back));
       expect(drawn?.document.pictureScale).toBe(PICTURE_SCALE);
+      expect(drawn?.document.site).toEqual(WITH_ROOF.site);
       expect(drawn?.version).toBe(2);
     }
     expect(empty?.version).toBe(1);

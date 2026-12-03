@@ -19,6 +19,7 @@ const kept = {
   changed: { dataOn: '2025-10-17', changed: false },
   floors: 1,
   lineUp: { east: 0.3, north: -0.2, lift: -0.1 },
+  roadLineUp: { east: -0.4, north: 0.1, lift: 0.2 },
 };
 
 describe('the site data a design keeps', () => {
@@ -31,6 +32,8 @@ describe('the site data a design keeps', () => {
       { dataStamp: { source: 'openstreetmap', quality: null, dataOn: null } },
     ],
     ['a line-up moved far, any way', { lineUp: { east: -250.4, north: 1200, lift: 3 } }],
+    ['a road line-up moved far, any way', { roadLineUp: { east: 250.4, north: -1200, lift: -3 } }],
+    ['a road line-up alone, with no map line-up', { roadLineUp: { east: 1, north: 2, lift: 0 } }],
     ['sixty floors up', { floors: 60 }],
   ])('%s reads', (_, site) => {
     expect(studioDocumentSchema.safeParse(document(site)).success).toBe(true);
@@ -38,6 +41,21 @@ describe('the site data a design keeps', () => {
 
   it.each([
     ['a lift past 3 m', { lineUp: { east: 0, north: 0, lift: 3.01 } }, ['site', 'lineUp', 'lift']],
+    [
+      'a road lift past −3 m',
+      { roadLineUp: { east: 0, north: 0, lift: -3.01 } },
+      ['site', 'roadLineUp', 'lift'],
+    ],
+    [
+      'a road line-up with no lift',
+      { roadLineUp: { east: 0, north: 0 } },
+      ['site', 'roadLineUp', 'lift'],
+    ],
+    [
+      'a road line-up with a key it does not know',
+      { roadLineUp: { east: 0, north: 0, lift: 0, heading: 90 } },
+      ['site', 'roadLineUp'],
+    ],
     ['floors under the ground floor', { floors: -1 }, ['site', 'floors']],
     ['a part of a floor', { floors: 1.5 }, ['site', 'floors']],
     [
