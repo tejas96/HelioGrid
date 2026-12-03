@@ -165,11 +165,19 @@ export async function reachCompanyProfileStep(
   return company;
 }
 
-/** Every write to `pattern` fails from here on, as with no answer; its reads still pass. */
-export async function abortWrites(page: Page, pattern: string): Promise<void> {
+/**
+ * Every write to `pattern` fails from here on, as with no answer; its reads still pass. Answers the
+ * way to lift it, for a page that is sending requests: the route stays and lets the writes through
+ * (`CLAUDE.md` Traps, on removing a page's last route).
+ */
+export async function abortWrites(page: Page, pattern: string): Promise<() => void> {
+  let failing = true;
   await page.route(pattern, (route) =>
-    route.request().method() === 'PUT' ? route.abort() : route.continue(),
+    failing && route.request().method() === 'PUT' ? route.abort() : route.continue(),
   );
+  return () => {
+    failing = false;
+  };
 }
 
 /**
@@ -184,11 +192,12 @@ export async function reachCompanyProfileByFinishLater(
   failing: string,
 ): Promise<void> {
   await reachWhatYouSellStep(page, t, mobile);
-  await abortWrites(page, failing);
+  const lift = await abortWrites(page, failing);
   await answerWhatYouSell(page, t);
   await page.getByRole('button', { name: t.t(SETUP_LANGUAGE.continue) }).click();
   await page.getByRole('button', { name: t.t(SETUP_WHAT_YOU_SELL.finishLater) }).click();
-  await page.unroute(failing);
+  // The profile that opens is sending its reads now.
+  lift();
   await expect(page.getByRole('heading', { name: t.t(COMPANY_PROFILE.title) })).toBeVisible();
   await expect(companyProfileAct(page, t)).not.toHaveAttribute('aria-disabled', 'true');
 }
