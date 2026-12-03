@@ -101,6 +101,27 @@ export function zoomAbout<View extends ViewStand>(
   };
 }
 
+/** Which end of its zoom the camera stands at: there, that way's button goes grey. */
+export interface ZoomEnds {
+  readonly nearest: boolean;
+  readonly farthest: boolean;
+}
+
+/**
+ * Whether the camera stands at the nearest or the farthest its limits allow (A8), counting a
+ * camera settling within a hair (`SAME_SHARE`) of a limit as at it: Zoom in and Zoom out then go
+ * grey, and say why, rather than do nothing.
+ */
+export function zoomEndsOf(
+  distance: number,
+  limits: { readonly nearest: number; readonly farthest: number },
+): ZoomEnds {
+  return {
+    nearest: distance <= limits.nearest * (1 + SAME_SHARE),
+    farthest: distance >= limits.farthest * (1 - SAME_SHARE),
+  };
+}
+
 /** A whole view of the camera: where it looks, from how far, at what tilt and turn (radians). */
 export interface ViewPose extends ViewStand {
   readonly tilt: number;

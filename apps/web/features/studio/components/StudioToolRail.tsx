@@ -3,7 +3,7 @@ import type { StudioScreen } from '@heliogrid/data/react';
 import type { FocusParts, MeasurementSystem, StudioView, ViewPlace } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { IconButton, ShellGlyph } from '@heliogrid/ui';
-import { memo, type ReactNode, useCallback, useEffect, useRef } from 'react';
+import { memo, type ReactNode, type Ref, useCallback, useEffect, useRef } from 'react';
 import { useFocusBack } from '../hooks/use-focus-back';
 import { MagnetSwitch } from './StudioBarPills';
 import { LidarButton } from './StudioLidar';
@@ -11,6 +11,7 @@ import { StudioPencil } from './StudioPencil';
 import { StudioRoofsButton } from './StudioRoofsButton';
 import { Shown } from './StudioShown';
 import { StudioViewPanel } from './StudioViewPanel';
+import { StudioZoomPill, type StudioZoomPillHandle } from './StudioZoomPill';
 
 /** What the tools read of the studio: none of it moves while a height or a number slides. */
 export type ToolsStudio = Pick<
@@ -64,6 +65,7 @@ export const StudioToolRail = memo(function StudioToolRail({
   onWipe,
   onZoomIn,
   onZoomOut,
+  zoomPill,
 }: {
   /** The studio, for the pencil and what it opens. */
   studio: ToolsStudio;
@@ -97,6 +99,8 @@ export const StudioToolRail = memo(function StudioToolRail({
   onRedo: () => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
+  /** The camera greys the zoom pill's buttons through it at a limit. */
+  zoomPill: Ref<StudioZoomPillHandle>;
 }) {
   const pencil = useRef<HTMLSpanElement>(null);
   const opener = useRef<HTMLSpanElement>(null);
@@ -151,18 +155,11 @@ export const StudioToolRail = memo(function StudioToolRail({
       </span>
     </Shown>
   );
-  // Zoom in over Zoom out, one pill at the right column's foot: in LiDAR too.
+  // Zoom in over Zoom out, one pill at the right column's foot: in LiDAR too; grey at a limit.
   const zoomTools = (
     <div className="hg-studio-tools" data-side="right">
       <Shown when={parts.zoom === 'shown'}>
-        <span className="hg-studio-glass hg-studio-zoom-pill">
-          <IconButton label={words.zoomIn} variant="ghost" onClick={onZoomIn}>
-            <ShellGlyph name="plus" size="md" />
-          </IconButton>
-          <IconButton label={words.zoomOut} variant="ghost" onClick={onZoomOut}>
-            <ShellGlyph name="minus" size="md" />
-          </IconButton>
-        </span>
+        <StudioZoomPill handle={zoomPill} words={words} onZoomIn={onZoomIn} onZoomOut={onZoomOut} />
       </Shown>
     </div>
   );

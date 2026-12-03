@@ -78,6 +78,12 @@
   cursor: not-allowed;
 }
 
+/* The glyph in it greys with it: a `ShellGlyph` paints its own tone, which beat the circle's ink. */
+.hg-icon-button:disabled .hg-shell-glyph,
+.hg-icon-button[aria-disabled="true"] .hg-shell-glyph {
+  color: inherit;
+}
+
 /* A circle that is a link (`href`) keeps the circle's look, never a link's underline. */
 a.hg-icon-button {
   text-decoration: none;

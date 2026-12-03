@@ -6,7 +6,7 @@ import {
   type StudioScreen,
   useSceneDetail,
 } from '@heliogrid/data/react';
-import type { GroundPoint, RoofScene, SceneMotion, StudioView } from '@heliogrid/domain';
+import type { GroundPoint, RoofScene, SceneMotion, StudioView, ZoomEnds } from '@heliogrid/domain';
 import type { ThemePalette } from '@heliogrid/theme';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { type ReactNode, type RefObject, useMemo, useRef, useState } from 'react';
@@ -99,6 +99,8 @@ export interface StudioSceneProps {
   drive: RefObject<StudioDrive | null>;
   /** Told the view's turn from north up, in radians, each time it changes. */
   onTurn: (turn: number) => void;
+  /** Told when the camera reaches or leaves a zoom limit. */
+  onZoomEnds: (ends: ZoomEnds) => void;
   /** The 3D model of the roofs: the design's, or the preview of what is in hand. */
   roofScene: RoofScene;
   /** How the model moves into the last change. */
@@ -164,6 +166,7 @@ export function StudioScene({
   fallback,
   drive,
   onTurn,
+  onZoomEnds,
   roofScene,
   roofMotion,
   pictureScale: readScale,
@@ -321,6 +324,7 @@ export function StudioScene({
             sharpness={sharpness}
             drive={drive}
             onTurn={onTurn}
+            onZoomEnds={onZoomEnds}
             fit={fit}
             frameOn={frameOn}
             reveal={reveal}

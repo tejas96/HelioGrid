@@ -1,13 +1,14 @@
 'use client';
-import type { GroundPoint, ViewPose } from '@heliogrid/domain';
+import type { GroundPoint, ViewPose, ZoomEnds } from '@heliogrid/domain';
 // biome-ignore lint/plugin: the web's three.js camera alone carries out its own moves; the phone opens the studio in its web view
-import { viewAfterSun, zoomAbout } from '@heliogrid/domain';
+import { viewAfterSun, zoomAbout, zoomEndsOf } from '@heliogrid/domain';
 import type CameraControlsImpl from 'camera-controls';
 import { Spherical, Vector3 } from 'three';
 
 /**
  * The studio camera's own moves, carried out on the rig (`T-M05-002`): a wheel's zoom about the
- * ground under the pointer, and the view the person gets when the time strip closes. The numbers
+ * ground under the pointer, the view the person gets when the time strip closes, and whether the
+ * zoom stands at a limit. The numbers
  * are `domain`'s (`view-moves.ts`); this reads the rig and moves it.
  */
 
@@ -63,4 +64,10 @@ export interface SunViews {
  */
 export function viewAsSunCloses(rig: CameraControlsImpl, kept: SunViews): RigView {
   return { ...viewAfterSun(kept.before, kept.sun, rigView(rig)), upM: kept.before.upM };
+}
+
+/** Whether the camera is going to the nearest or the farthest its limits allow now (A8). */
+export function rigZoomEnds(rig: CameraControlsImpl): ZoomEnds {
+  const { radius } = rig.getSpherical(going, true);
+  return zoomEndsOf(radius, { nearest: rig.minDistance, farthest: rig.maxDistance });
 }

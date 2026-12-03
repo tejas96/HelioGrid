@@ -5,6 +5,7 @@ import {
   wheelReading,
   wheelZoomFactor,
   zoomAbout,
+  zoomEndsOf,
 } from '../../src/studio/view-moves';
 
 /**
@@ -209,5 +210,30 @@ describe('viewMeeting — loading never moves a view the person moved (A6 c)', (
     ],
   ] as const)('%s', (_, was, now, moved, meeting) => {
     expect(viewMeeting(was, now, moved)).toBe(meeting);
+  });
+});
+
+describe('zoomEndsOf — Zoom in and Zoom out go grey at a limit (A8)', () => {
+  const limits = { nearest: 20, farthest: 400 };
+
+  it.each([
+    ['at the nearest', 20, true, false],
+    ['a hair off the nearest (the camera settling)', 20.1, true, false],
+    ['one small step out from the nearest', 21, false, false],
+    ['between the limits', 100, false, false],
+    ['one small step in from the farthest', 395, false, false],
+    ['a hair off the farthest (the camera settling)', 399, false, true],
+    ['at the farthest', 400, false, true],
+    ['past the farthest (a frame that stands it farther)', 450, false, true],
+    ['nearer than the nearest', 10, true, false],
+  ])('%s', (_, distance, nearest, farthest) => {
+    expect(zoomEndsOf(distance, limits)).toEqual({ nearest, farthest });
+  });
+
+  it('with no room between the limits, both go grey', () => {
+    expect(zoomEndsOf(50, { nearest: 50, farthest: 50 })).toEqual({
+      nearest: true,
+      farthest: true,
+    });
   });
 });

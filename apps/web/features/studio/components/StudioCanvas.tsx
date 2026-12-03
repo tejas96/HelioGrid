@@ -23,7 +23,6 @@ import { footHolderNow, footRefsOf, panelFrames } from './canvas-foot';
 import { StudioBottomBar } from './StudioBottomBar';
 import type { StudioDrive } from './StudioCameraRig';
 import { StudioCanvasHead } from './StudioCanvasHead';
-import type { StudioCompassHandle } from './StudioCompass';
 import { StudioFilePick } from './StudioFilePick';
 import { StudioFootSheet } from './StudioFootSheet';
 import { lidarShown, StudioLidarParts } from './StudioLidar';
@@ -83,10 +82,9 @@ export function StudioCanvas({
   const upright = useUpright(frame);
   const foot = useMemo(() => footRefsOf(footHolder, bottom), [footHolder, bottom]);
   const pin = useRef<HTMLSpanElement>(null);
-  const compass = useRef<StudioCompassHandle>(null);
   const roofMarks = useRef<RoofMarksHandle>(null);
   const scene = useRef<HTMLDivElement>(null);
-  const { onTurn, noScene, toMap } = useSceneTold(lidar.noteTurn, compass, words.noScene, scene);
+  const told = useSceneTold(lidar.noteTurn, words.noScene, scene);
   const [crowded, setCrowded] = useState(false);
   const rise = useRef(0);
   const onKeyDown = useMapKeys(drive, studio.lidar, lidar.turnOf);
@@ -185,9 +183,10 @@ export function StudioCanvas({
             still={still}
             heldView={studio.heldView}
             pinLabel={pin}
-            fallback={noScene}
+            fallback={told.noScene}
             drive={drive}
-            onTurn={onTurn}
+            onTurn={told.onTurn}
+            onZoomEnds={told.onZoomEnds}
             roofScene={studio.scene}
             roofMotion={studio.motion}
             pictureScale={studio.shown?.pictureScale ?? null}
@@ -235,7 +234,7 @@ export function StudioCanvas({
         </span>
         <StudioCanvasHead
           headRef={top}
-          compass={compass}
+          compass={told.compass}
           studio={steady}
           parts={parts}
           words={words}
@@ -268,6 +267,7 @@ export function StudioCanvas({
           onRedo={moves.redo}
           onZoomIn={zoomIn}
           onZoomOut={zoomOut}
+          zoomPill={told.zoomPill}
         />
         <StudioLidarPins studio={sunless} words={words} page={lidar.pinsPage} drive={drive} />
         <StudioLidarWipe studio={steady} words={words} room={room} />
@@ -302,7 +302,7 @@ export function StudioCanvas({
           noWall={noWall}
           phone={desktop === false}
           sheet={footHolder !== 'bar'}
-          onAway={toMap}
+          onAway={told.toMap}
         />
         {footHolder === 'sun' ? (
           <StudioSunFoot studio={studio} words={words} phone={phoneFoot} footRef={foot.sun} />

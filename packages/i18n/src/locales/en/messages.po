@@ -9057,7 +9057,7 @@ msgid "Drag, or − + for {step}. The first length sizes the whole roof."
 msgstr "Drag, or − + for {step}. The first length sizes the whole roof."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:102
+#: src/copy/studio-canvas.ts:106
 msgid "Draw a roof"
 msgstr "Draw a roof"
 
@@ -13607,7 +13607,7 @@ msgid "Map columns"
 msgstr "Map columns"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:100
+#: src/copy/studio-canvas.ts:104
 msgid "Map. Arrow keys move it, and plus and minus zoom."
 msgstr "Map. Arrow keys move it, and plus and minus zoom."
 
@@ -23812,7 +23812,7 @@ msgid "The 3D scan did not open."
 msgstr "The 3D scan did not open."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:103
+#: src/copy/studio-canvas.ts:107
 msgid "The 3D view cannot start on this device. Try another browser."
 msgstr "The 3D view cannot start on this device. Try another browser."
 
@@ -29590,3 +29590,13 @@ msgstr "Zoom out"
 #: src/copy/map-surface.ts:23
 msgid "Zoom out — level {level}"
 msgstr "Zoom out — level {level}"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-canvas.ts:101
+msgid "Zoomed in as far as the picture stays sharp"
+msgstr "Zoomed in as far as the picture stays sharp"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-canvas.ts:103
+msgid "Zoomed out as far as it goes"
+msgstr "Zoomed out as far as it goes"

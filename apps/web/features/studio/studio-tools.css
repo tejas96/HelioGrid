@@ -149,13 +149,6 @@
   outline-offset: calc(-1 * var(--sp-1));
 }
 
-/* A tool or an act the next part of the studio builds keeps its own look, as the approved sample
-   draws it: it is off with its reason, and a tap says it is coming. A tool that is simply off —
-   Undo with nothing to undo — stays dim. */
-.hg-studio-tools .hg-icon-button[aria-disabled="true"]:not(:disabled) {
-  color: var(--text-primary);
-}
-
 /* The one bottom bar (`StudioBarViews`, `StudioFootNote`): a compact glass capsule, 36px on one
    row — a round tone mark, the words, its act at the end beside ×, every piece 28px on one centre
    line and 4px from the edge. Every note keeps its act there (owner): long words wrap in their own

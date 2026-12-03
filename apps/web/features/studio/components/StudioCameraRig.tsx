@@ -1,6 +1,6 @@
 'use client';
 import type { StudioScreen } from '@heliogrid/data/react';
-import type { StudioView } from '@heliogrid/domain';
+import type { StudioView, ZoomEnds } from '@heliogrid/domain';
 import { CameraControls } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import type CameraControlsImpl from 'camera-controls';
@@ -16,6 +16,7 @@ import { driveOf, type StudioDrive } from './camera-drive';
 import { type CameraEnd, cameraEnd, fadeIfMovedFrom, inFlight } from './camera-fade';
 import type { FrameTo } from './camera-framing';
 import { type ClearGround, hazeOf, openingDistance, type Sharpness } from './camera-limits';
+import { rigZoomEnds } from './camera-moves';
 import {
   bindHands,
   fitDistance,
@@ -54,6 +55,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   sharpness: { metresPerPixel, openingMetresPerPixel },
   drive,
   onTurn,
+  onZoomEnds,
   fit,
   frameOn,
   reveal,
@@ -83,6 +85,8 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   drive: RefObject<StudioDrive | null>;
   /** Told the view's turn from north up, in radians, each time it changes. */
   onTurn: (turn: number) => void;
+  /** Told when the camera reaches or leaves the nearest or the farthest it may stand (A8). */
+  onZoomEnds: (ends: ZoomEnds) => void;
   /**
    * An arrow on the model is held: the camera holds still under the finger, and the frames the
    * sheet's room or the roof's height would ask wait for it to be let go.
@@ -122,6 +126,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   useEffect(() => () => lens.dispose(), [lens]);
 
   const told = useRef<number | null>(null);
+  const toldEnds = useRef<ZoomEnds | null>(null);
   const looked = useRef(new Vector3()).current;
   // Each drawn frame sets the haze from where the camera stands now, the limits for the tilt it is
   // going to, and the room it may look in.
@@ -151,6 +156,12 @@ export const StudioCameraRig = memo(function StudioCameraRig({
       onTurn(rig.azimuthAngle);
     }
     framing.keepIn(rig);
+    const ends = rigZoomEnds(rig);
+    const was = toldEnds.current;
+    if (was === null || was.nearest !== ends.nearest || was.farthest !== ends.farthest) {
+      toldEnds.current = ends;
+      onZoomEnds(ends);
+    }
   });
 
   // The free room between the bars: the framed ground sits in its middle, whatever the camera does.
