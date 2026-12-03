@@ -1,4 +1,5 @@
 import type { GroundPoint } from './ground';
+import type { ScreenPoint } from './screen-shapes';
 
 /**
  * The studio camera's own moves (`T-M05-002`): what a wheel asks of it, how far one wheel step
@@ -174,4 +175,45 @@ export function viewMeeting<View>(
   if (was.view !== now.view) return 'fly';
   const arrived = (now.measured && !was.measured) || (now.pictured && !was.pictured);
   return arrived && !personMoved ? 'fit' : 'keep';
+}
+
+/** Two fingers on the screen. */
+export interface TwoFingers {
+  readonly a: ScreenPoint;
+  readonly b: ScreenPoint;
+}
+
+/** What two fingers ask of the 3D view: a tilt, the map's own pinch, twist and move, or not yet. */
+export type TwoFingerReading = 'tilt' | 'map' | 'undecided';
+
+/** A finger moves this far, in CSS pixels, before the gesture is read: under it is a finger's jitter. */
+const DECIDE_PX = 10;
+/** A tilt goes up or down at least this many times as far as it goes sideways, each finger. */
+const UPRIGHT = 2;
+/** A tilt's two fingers go together: the shorter move at least this share of the longer. */
+const TOGETHER = 0.5;
+
+/**
+ * What two fingers ask of the 3D view (A3), read once they have moved past a jitter: both up or
+ * both down together, each more up-down than sideways, is a tilt, as on every map; anything else
+ * — apart or together, a twist, a move — is the map's own pinch, twist and move.
+ */
+export function twoFingerReading(start: TwoFingers, now: TwoFingers): TwoFingerReading {
+  const a = { x: now.a.x - start.a.x, y: now.a.y - start.a.y };
+  const b = { x: now.b.x - start.b.x, y: now.b.y - start.b.y };
+  if (Math.max(Math.hypot(a.x, a.y), Math.hypot(b.x, b.y)) < DECIDE_PX) return 'undecided';
+  const upright =
+    Math.abs(a.y) >= UPRIGHT * Math.abs(a.x) && Math.abs(b.y) >= UPRIGHT * Math.abs(b.x);
+  const together =
+    a.y * b.y > 0 &&
+    Math.min(Math.abs(a.y), Math.abs(b.y)) >= TOGETHER * Math.max(Math.abs(a.y), Math.abs(b.y));
+  return upright && together ? 'tilt' : 'map';
+}
+
+/**
+ * How far two fingers moved `dy` CSS pixels down a screen `height` tall tilt the 3D view, in
+ * radians: up a whole screen is a quarter turn toward the horizon; down turns toward straight down.
+ */
+export function twoFingerTilt(dy: number, height: number): number {
+  return height > 0 ? (-dy / height) * (Math.PI / 2) : 0;
 }

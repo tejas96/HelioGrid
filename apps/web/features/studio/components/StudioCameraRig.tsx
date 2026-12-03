@@ -8,6 +8,7 @@ import { memo, type RefObject, useEffect, useRef } from 'react';
 import { Fog, type PerspectiveCamera, Vector3 } from 'three';
 import { useCameraHolds } from '../hooks/use-arrow-press-hold';
 import { useCameraFraming } from '../hooks/use-camera-framing';
+import { useCameraHands } from '../hooks/use-camera-hands';
 import { useGlidingMiddle, useLookHeight } from '../hooks/use-gliding-middle';
 import { useStudioWheel } from '../hooks/use-studio-wheel';
 import { useSunView } from '../hooks/use-sun-view';
@@ -191,6 +192,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
     poseFor(view, meeting === 'fly' && !still, meeting === 'fly');
   });
   useStudioWheel(controls, map, drive, still, invalidate, touched);
+  useCameraHands(controls, map, view === 'top');
 
   useFrameOn(frameOn, reveal, controls, { camera, size, free, still, invalidate }, () =>
     poseFor(view, !still, true, false),

@@ -70,7 +70,8 @@ export const POSE: Record<StudioView, { readonly tilt: number; readonly turn: nu
  * Which hand does what in a view. The top view is a map: a drag pans and nothing tilts. In 3D a
  * drag turns and tilts the camera; on a phone two fingers pinch to zoom and drag to move the
  * view, as on every map — a view that only three fingers could move was one a person could not
- * move (`T-M05-002`).
+ * move (`T-M05-002`). Two fingers up or down together tilt it, and Space + drag moves it on a
+ * desktop (`use-camera-hands.ts`).
  */
 export function bindHands(rig: CameraControlsImpl, top: boolean): void {
   rig.mouseButtons.left = top ? ACTION.TRUCK : ACTION.ROTATE;

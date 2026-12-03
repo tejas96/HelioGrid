@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  twoFingerReading,
+  twoFingerTilt,
   viewAfterSun,
   viewMeeting,
   wheelReading,
@@ -235,5 +237,46 @@ describe('zoomEndsOf — Zoom in and Zoom out go grey at a limit (A8)', () => {
       nearest: true,
       farthest: true,
     });
+  });
+});
+
+describe('twoFingerReading — two fingers up or down tilt the 3D view, as on every map (A3)', () => {
+  const start = { a: { x: 100, y: 400 }, b: { x: 200, y: 400 } };
+  const moved = (da: [number, number], db: [number, number]) => ({
+    a: { x: 100 + da[0], y: 400 + da[1] },
+    b: { x: 200 + db[0], y: 400 + db[1] },
+  });
+
+  it.each([
+    ['still', [0, 0], [0, 0], 'undecided'],
+    ['a small start, under a finger’s jitter', [2, -6], [1, -7], 'undecided'],
+    ['both up together', [0, -30], [2, -28], 'tilt'],
+    ['both down together', [-3, 25], [1, 30], 'tilt'],
+    ['both up, a little sideways', [8, -30], [9, -29], 'tilt'],
+    ['both up and as much sideways (a diagonal move)', [20, -30], [20, -30], 'map'],
+    ['apart (a pinch out)', [-30, 0], [30, 0], 'map'],
+    ['apart up and down (a pinch along the screen)', [0, -30], [0, 30], 'map'],
+    ['one up, one still (a twist about a finger)', [0, -30], [0, 0], 'map'],
+    ['both up, one twice as far (spreading as they go)', [0, -15], [0, -45], 'map'],
+    ['both sideways together (a move)', [30, 2], [30, -2], 'map'],
+  ] as const)('%s', (_, da, db, reading) => {
+    expect(twoFingerReading(start, moved(da as [number, number], db as [number, number]))).toBe(
+      reading,
+    );
+  });
+});
+
+describe('twoFingerTilt — how far two fingers tilt the view', () => {
+  it.each([
+    ['no move', 0, 0],
+    ['up a whole screen: a quarter turn toward the horizon', -800, Math.PI / 2],
+    ['up half a screen', -400, Math.PI / 4],
+    ['down half a screen: toward straight down', 400, -Math.PI / 4],
+  ])('%s', (_, dy, tilt) => {
+    expect(twoFingerTilt(dy, 800)).toBeCloseTo(tilt, 9);
+  });
+
+  it('tilts nothing on a screen with no height', () => {
+    expect(twoFingerTilt(-100, 0)).toBe(0);
   });
 });

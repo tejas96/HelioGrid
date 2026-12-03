@@ -36,6 +36,11 @@
 
 /* The 3D library's place while it loads: the scene's dark stage, so the head's white marks read on
    it from the first frame; the roofs and the picture come over it as they arrive. */
+/* Space held over the 3D view: a drag moves the map (A3), and the pointer says so. */
+.hg-studio-scene[data-hand="move"] {
+  cursor: grab;
+}
+
 .hg-studio-scene-wait {
   position: absolute;
   inset: 0;
