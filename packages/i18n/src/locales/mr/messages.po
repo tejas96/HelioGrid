@@ -9057,7 +9057,7 @@ msgid "Drag, or − + for {step}. The first length sizes the whole roof."
 msgstr "ओढा, किंवा {step} साठी − + दाबा. पहिली लांबी संपूर्ण छताचे माप ठरवते."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:102
+#: src/copy/studio-canvas.ts:106
 msgid "Draw a roof"
 msgstr "छत काढा"
 
@@ -13607,7 +13607,7 @@ msgid "Map columns"
 msgstr "कॉलम जुळवा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:100
+#: src/copy/studio-canvas.ts:104
 msgid "Map. Arrow keys move it, and plus and minus zoom."
 msgstr "नकाशा. बाण कळा तो सरकवतात, आणि प्लस आणि मायनस झूम करतात."
 
@@ -23812,7 +23812,7 @@ msgid "The 3D scan did not open."
 msgstr "3D स्कॅन उघडला नाही."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:103
+#: src/copy/studio-canvas.ts:107
 msgid "The 3D view cannot start on this device. Try another browser."
 msgstr "या डिव्हाइसवर 3D व्ह्यू सुरू होऊ शकत नाही. दुसरा ब्राउझर वापरून पहा."
 
@@ -29590,3 +29590,13 @@ msgstr "झूम आउट करा"
 #: src/copy/map-surface.ts:23
 msgid "Zoom out — level {level}"
 msgstr "झूम आउट करा — स्तर {level}"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-canvas.ts:101
+msgid "Zoomed in as far as the picture stays sharp"
+msgstr "चित्र जितके स्पष्ट राहते, तितके झूम इन झाले आहे"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-canvas.ts:103
+msgid "Zoomed out as far as it goes"
+msgstr "जितके शक्य आहे, तितके झूम आउट झाले आहे"

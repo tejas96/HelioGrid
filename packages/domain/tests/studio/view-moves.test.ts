@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  twoFingerReading,
+  twoFingerTilt,
   viewAfterSun,
+  viewMeeting,
   wheelReading,
   wheelZoomFactor,
   zoomAbout,
+  zoomEndsOf,
 } from '../../src/studio/view-moves';
 
 /**
@@ -142,5 +146,137 @@ describe('viewAfterSun — closing the sun gives the person their view back', ()
 
   it('with no view kept from before, keeps the view as it is', () => {
     expect(viewAfterSun(null, sun, sun)).toEqual(sun);
+  });
+});
+
+describe('viewMeeting — loading never moves a view the person moved (A6 c)', () => {
+  const load = (view: string, measured: boolean, pictured: boolean) => ({
+    view,
+    measured,
+    pictured,
+  });
+
+  it.each([
+    ['the first view: set at once', null, load('top', false, false), false, 'set'],
+    ['the first view, the person quick: still set', null, load('top', true, true), true, 'set'],
+    ['a view picked: flown to', load('top', true, true), load('3d', true, true), false, 'fly'],
+    [
+      'a view picked after a move: flown to',
+      load('top', true, true),
+      load('3d', true, true),
+      true,
+      'fly',
+    ],
+    [
+      'the bars measured, the view untouched: fitted again',
+      load('top', false, false),
+      load('top', true, false),
+      false,
+      'fit',
+    ],
+    [
+      'the picture in, the view untouched: fitted again',
+      load('top', true, false),
+      load('top', true, true),
+      false,
+      'fit',
+    ],
+    [
+      'the bars measured after a move: kept',
+      load('top', false, false),
+      load('top', true, false),
+      true,
+      'keep',
+    ],
+    [
+      'the picture in after a move: kept',
+      load('top', true, false),
+      load('top', true, true),
+      true,
+      'keep',
+    ],
+    ['nothing new: kept', load('3d', true, true), load('3d', true, true), false, 'keep'],
+    [
+      'the bars gone again (none measured): kept',
+      load('3d', true, true),
+      load('3d', false, true),
+      false,
+      'keep',
+    ],
+    [
+      'the picture gone again (a new one loading): kept',
+      load('3d', true, true),
+      load('3d', true, false),
+      false,
+      'keep',
+    ],
+  ] as const)('%s', (_, was, now, moved, meeting) => {
+    expect(viewMeeting(was, now, moved)).toBe(meeting);
+  });
+});
+
+describe('zoomEndsOf — Zoom in and Zoom out go grey at a limit (A8)', () => {
+  const limits = { nearest: 20, farthest: 400 };
+
+  it.each([
+    ['at the nearest', 20, true, false],
+    ['a hair off the nearest (the camera settling)', 20.1, true, false],
+    ['one small step out from the nearest', 21, false, false],
+    ['between the limits', 100, false, false],
+    ['one small step in from the farthest', 395, false, false],
+    ['a hair off the farthest (the camera settling)', 399, false, true],
+    ['at the farthest', 400, false, true],
+    ['past the farthest (a frame that stands it farther)', 450, false, true],
+    ['nearer than the nearest', 10, true, false],
+  ])('%s', (_, distance, nearest, farthest) => {
+    expect(zoomEndsOf(distance, limits)).toEqual({ nearest, farthest });
+  });
+
+  it('with no room between the limits, both go grey', () => {
+    expect(zoomEndsOf(50, { nearest: 50, farthest: 50 })).toEqual({
+      nearest: true,
+      farthest: true,
+    });
+  });
+});
+
+describe('twoFingerReading — two fingers up or down tilt the 3D view, as on every map (A3)', () => {
+  const start = { a: { x: 100, y: 400 }, b: { x: 200, y: 400 } };
+  const moved = (da: [number, number], db: [number, number]) => ({
+    a: { x: 100 + da[0], y: 400 + da[1] },
+    b: { x: 200 + db[0], y: 400 + db[1] },
+  });
+
+  it.each([
+    ['still', [0, 0], [0, 0], 'undecided'],
+    ['a small start, under a finger’s jitter', [2, -6], [1, -7], 'undecided'],
+    ['both up together', [0, -30], [2, -28], 'tilt'],
+    ['both down together', [-3, 25], [1, 30], 'tilt'],
+    ['both up, a little sideways', [8, -30], [9, -29], 'tilt'],
+    ['both up and as much sideways (a diagonal move)', [20, -30], [20, -30], 'map'],
+    ['apart (a pinch out)', [-30, 0], [30, 0], 'map'],
+    ['apart up and down (a pinch along the screen)', [0, -30], [0, 30], 'map'],
+    ['one up, one still (a twist about a finger)', [0, -30], [0, 0], 'map'],
+    ['both up, one twice as far (spreading as they go)', [0, -15], [0, -45], 'map'],
+    ['both sideways together (a move)', [30, 2], [30, -2], 'map'],
+  ] as const)('%s', (_, da, db, reading) => {
+    expect(twoFingerReading(start, moved(da as [number, number], db as [number, number]))).toBe(
+      reading,
+    );
+  });
+});
+
+describe('twoFingerTilt — how far two fingers tilt the view', () => {
+  it.each([
+    ['no move', 0, 0],
+    ['up a whole screen: a quarter turn toward the horizon', -800, Math.PI / 2],
+    ['up half a screen', -400, Math.PI / 4],
+    ['down half a screen: toward straight down', 400, -Math.PI / 4],
+  ])('%s', (_, dy, tilt) => {
+    expect(twoFingerTilt(dy, 800)).toBeCloseTo(tilt, 9);
+  });
+
+  it('tilts nothing on a screen with no height', () => {
+    expect(twoFingerTilt(-100, 0)).toBe(0);
   });
 });

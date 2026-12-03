@@ -47,6 +47,8 @@ export function useStudioWheel(
   /** Reduce Motion: a zoom is set at once. */
   still: boolean,
   invalidate: () => void,
+  /** The person moved the view: loading leaves it where they put it. */
+  touched: () => void,
 ): void {
   /** Zooms the map about a point of the page: `factor` times as far, over 1 out, under 1 in. */
   const zoomAt = (clientX: number, clientY: number, factor: number) => {
@@ -78,6 +80,7 @@ export function useStudioWheel(
       event.preventDefault();
       event.stopPropagation();
       const unit = UNIT_OF[event.deltaMode] ?? 'pixel';
+      touched();
       zoom.current(event.clientX, event.clientY, wheelZoomFactor(event.deltaY, unit));
     };
     /** A pinch zooms the map; on a zoomed page it is the browser's, and the camera never hears it. */
@@ -85,12 +88,16 @@ export function useStudioWheel(
       if (pageZoomed()) event.stopPropagation();
       else zoomBy(event);
     };
+    /** The library moves the map by a sideways swipe, inside the same limits: over the map only. */
+    const panned = (event: WheelEvent, controls: CameraControlsImpl) => {
+      if (event.target === map) touched();
+      controls.mouseButtons.wheel = ACTION.TRUCK;
+    };
     const heard = (event: WheelEvent) => {
       const controls = rig.current;
       if (controls === null) return;
       if (event.ctrlKey) pinched(event);
-      // The library moves the map by a sideways swipe, inside the same limits.
-      else if (readingFor(event) === 'pan') controls.mouseButtons.wheel = ACTION.TRUCK;
+      else if (readingFor(event) === 'pan') panned(event, controls);
       // Over the map a wheel zooms it; over a bar or a sheet a wheel is that part's own scroll.
       else if (event.target === map) zoomBy(event);
     };
@@ -104,5 +111,5 @@ export function useStudioWheel(
       host.removeEventListener('wheel', heard, { capture: true });
       for (const kind of WEBKIT_PINCH) host.removeEventListener(kind, held);
     };
-  }, [rig, map]);
+  }, [rig, map, touched]);
 }

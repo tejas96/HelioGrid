@@ -284,6 +284,7 @@ export {
   sunChartStartOf,
 } from './sun-chart-axis';
 export * from './sun-light';
+export { type SunViewAsk, type SunViewPose, sunViewOf } from './sun-view';
 export { topTagSpot, topTagSpotsOf } from './top-tag-spot';
 export * from './true-place';
 export {

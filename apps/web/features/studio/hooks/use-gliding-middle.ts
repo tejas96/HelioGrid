@@ -31,7 +31,7 @@ function roofsClear(
 
 /**
  * The view's middle in the free room between the bars (a platform adapter). The map moves only when
- * it must: while a roof is drawn, or Roofs or the picker is open, the bars changing leave the view
+ * it must: while a roof is drawn or its sheet is open, or Roofs or the picker is open, the bars changing leave the view
  * where it is while what is drawn stays clear of them — a corner tapped stays under the finger —
  * and the view comes back to the middle once that ends. Otherwise
  * the middle glides over the emphasised duration as the panel slides, never a jump of the whole
@@ -72,12 +72,14 @@ export function useGlidingMiddle(
     };
     const to = (free.bottom - free.top) / 2;
     const from = middle.current;
+    // A hold with ground to keep clear is judged where the camera is, so not while it flies; a
+    // firm hold (drawing, a roof's sheet) holds whatever the camera does: the sheet's roof is kept
+    // clear by the camera's own smallest move, which the middle must not add to.
     if (
       from !== null &&
       same &&
       held !== null &&
-      !flying() &&
-      (held.clear === null || roofsClear(camera, held.clear, size, free))
+      (held.clear === null || (!flying() && roofsClear(camera, held.clear, size, free)))
     ) {
       invalidate();
       return;

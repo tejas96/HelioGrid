@@ -9057,7 +9057,7 @@ msgid "Drag, or − + for {step}. The first length sizes the whole roof."
 msgstr "खींचें, या {step} के लिए − + दबाएँ। पहली लंबाई पूरी छत का माप तय करती है।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:102
+#: src/copy/studio-canvas.ts:106
 msgid "Draw a roof"
 msgstr "छत बनाएँ"
 
@@ -13607,7 +13607,7 @@ msgid "Map columns"
 msgstr "कॉलम मिलाएँ"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:100
+#: src/copy/studio-canvas.ts:104
 msgid "Map. Arrow keys move it, and plus and minus zoom."
 msgstr "नक्शा। तीर वाली कुंजियाँ इसे खिसकाती हैं, और प्लस और माइनस ज़ूम करते हैं।"
 
@@ -23812,7 +23812,7 @@ msgid "The 3D scan did not open."
 msgstr "3D स्कैन नहीं खुला।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:103
+#: src/copy/studio-canvas.ts:107
 msgid "The 3D view cannot start on this device. Try another browser."
 msgstr "इस डिवाइस पर 3D व्यू शुरू नहीं हो सकता। दूसरा ब्राउज़र आज़माएँ।"
 
@@ -29590,3 +29590,13 @@ msgstr "ज़ूम आउट करें"
 #: src/copy/map-surface.ts:23
 msgid "Zoom out — level {level}"
 msgstr "ज़ूम आउट करें — स्तर {level}"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-canvas.ts:101
+msgid "Zoomed in as far as the picture stays sharp"
+msgstr "तस्वीर जितनी साफ़ रहती है, उतना ज़ूम इन हो चुका है"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-canvas.ts:103
+msgid "Zoomed out as far as it goes"
+msgstr "जितना हो सकता है, उतना ज़ूम आउट हो चुका है"

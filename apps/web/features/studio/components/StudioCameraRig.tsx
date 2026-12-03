@@ -1,6 +1,6 @@
 'use client';
 import type { StudioScreen } from '@heliogrid/data/react';
-import type { StudioView } from '@heliogrid/domain';
+import type { StudioView, ZoomEnds } from '@heliogrid/domain';
 import { CameraControls } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import type CameraControlsImpl from 'camera-controls';
@@ -8,25 +8,26 @@ import { memo, type RefObject, useEffect, useRef } from 'react';
 import { Fog, type PerspectiveCamera, Vector3 } from 'three';
 import { useCameraHolds } from '../hooks/use-arrow-press-hold';
 import { useCameraFraming } from '../hooks/use-camera-framing';
+import { useCameraHands } from '../hooks/use-camera-hands';
 import { useGlidingMiddle, useLookHeight } from '../hooks/use-gliding-middle';
 import { useStudioWheel } from '../hooks/use-studio-wheel';
 import { useSunView } from '../hooks/use-sun-view';
+import { useViewMeeting } from '../hooks/use-view-meeting';
 import { driveOf, type StudioDrive } from './camera-drive';
 import { type CameraEnd, cameraEnd, fadeIfMovedFrom, inFlight } from './camera-fade';
 import type { FrameTo } from './camera-framing';
 import { type ClearGround, hazeOf, openingDistance, type Sharpness } from './camera-limits';
+import { rigZoomEnds } from './camera-moves';
 import {
   bindHands,
   fitDistance,
   fitMiddle,
   fitSpread,
   fitSpreadLeast,
-  LIDAR_TILT_MAX,
   POSE,
-  poseTilt,
   type SceneFit,
   type SunFrame,
-  sunViewOf,
+  sunViewIn,
 } from './camera-poses';
 import { type Reveal, useFrameOn } from './camera-reveal';
 import { SceneLens } from './scene-lens';
@@ -55,6 +56,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   sharpness: { metresPerPixel, openingMetresPerPixel },
   drive,
   onTurn,
+  onZoomEnds,
   fit,
   frameOn,
   reveal,
@@ -84,12 +86,14 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   drive: RefObject<StudioDrive | null>;
   /** Told the view's turn from north up, in radians, each time it changes. */
   onTurn: (turn: number) => void;
+  /** Told when the camera reaches or leaves the nearest or the farthest it may stand (A8). */
+  onZoomEnds: (ends: ZoomEnds) => void;
   /**
    * An arrow on the model is held: the camera holds still under the finger, and the frames the
    * sheet's room or the roof's height would ask wait for it to be let go.
    */
   arrowHeld: boolean;
-  /** LiDAR is on: the view keeps to a tilt its scan reads at. */
+  /** LiDAR is on: the camera may stand out over the scan's whole ground. */
   lidar: boolean;
   /** The time strip is open: its view frames the day's path over the roofs; `null` while closed. */
   sun: SunFrame | null;
@@ -101,7 +105,6 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   const scene = useThree((three) => three.scene);
   const gl = useThree((three) => three.gl);
   const map = gl.domElement;
-  useStudioWheel(controls, map, drive, still, invalidate);
 
   // The picture holds the camera (`camera-framing.ts`); a resize resets its limits.
   const { west, east, south, north } = clear ?? { west: 0, east: 0, south: 0, north: 0 };
@@ -124,6 +127,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   useEffect(() => () => lens.dispose(), [lens]);
 
   const told = useRef<number | null>(null);
+  const toldEnds = useRef<ZoomEnds | null>(null);
   const looked = useRef(new Vector3()).current;
   // Each drawn frame sets the haze from where the camera stands now, the limits for the tilt it is
   // going to, and the room it may look in.
@@ -153,6 +157,12 @@ export const StudioCameraRig = memo(function StudioCameraRig({
       onTurn(rig.azimuthAngle);
     }
     framing.keepIn(rig);
+    const ends = rigZoomEnds(rig);
+    const was = toldEnds.current;
+    if (was === null || was.nearest !== ends.nearest || was.farthest !== ends.farthest) {
+      toldEnds.current = ends;
+      onZoomEnds(ends);
+    }
   });
 
   // The free room between the bars: the framed ground sits in its middle, whatever the camera does.
@@ -169,31 +179,20 @@ export const StudioCameraRig = memo(function StudioCameraRig({
     },
     invalidate,
   );
-  // A view is flown to when it is picked, and fitted once more when the bars are first measured and
-  // when the picture arrives; a resize keeps where the person turned the camera.
-  const posed = useRef<{
-    readonly view: StudioView;
-    readonly measured: boolean;
-    readonly pictured: boolean;
-  } | null>(null);
-  useEffect(() => {
-    const rig = controls.current;
-    if (rig === null) return;
-    const measured = free.top > 0 || free.bottom > 0;
-    const pictured = metresPerPixel !== null;
-    const was = posed.current;
-    const settled =
-      was !== null &&
-      was.view === view &&
-      (was.measured || !measured) &&
-      (was.pictured || !pictured);
-    if (settled) return;
-    posed.current = { view, measured, pictured };
+  // A view is flown to when it is picked (faded with Reduce Motion), set at once the first time,
+  // and fitted once more as the bars and the picture arrive while the person has not moved it; a
+  // resize keeps where the person turned the camera.
+  const load = {
+    view,
+    measured: free.top > 0 || free.bottom > 0,
+    pictured: metresPerPixel !== null,
+  };
+  const { posed, touched } = useViewMeeting(controls, load, (rig, meeting) => {
     bindHands(rig, view === 'top');
-    if (lidar) rig.maxPolarAngle = Math.min(rig.maxPolarAngle, LIDAR_TILT_MAX);
-    // A picked view is flown to (faded with Reduce Motion); the first view is set at once.
-    poseFor(view, !still && was !== null && was.view !== view, was !== null && was.view !== view);
+    poseFor(view, meeting === 'fly' && !still, meeting === 'fly');
   });
+  useStudioWheel(controls, map, drive, still, invalidate, touched);
+  useCameraHands(controls, map, view === 'top');
 
   useFrameOn(frameOn, reveal, controls, { camera, size, free, still, invalidate }, () =>
     poseFor(view, !still, true, false),
@@ -201,20 +200,13 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   useLookHeight(controls, posed, framing.lookUp, fit?.upM ?? 0, still, arrowHeld, invalidate);
   const holdFor = useCameraHolds(controls, map, arrowHeld);
 
-  // LiDAR keeps the view to a tilt its scan reads at: opened from a low camera, it rises to it.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: LiDAR turning on or off is what moves it
+  // LiDAR's limits are the scan's whole ground, not the picture's: worked afresh either way. Its
+  // tilt is the one every 3D view keeps, so the view stays as the person left it.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: LiDAR turning on or off is what changes them
   useEffect(() => {
     const rig = controls.current;
     if (rig === null || posed.current === null) return;
-    bindHands(rig, view === 'top');
-    // LiDAR's limits are the scan's whole ground, not the picture's: worked afresh either way.
     framing.reset(rig);
-    if (!lidar || view === 'top') return;
-    rig.maxPolarAngle = Math.min(rig.maxPolarAngle, LIDAR_TILT_MAX);
-    if (framing.tiltOf(rig) <= LIDAR_TILT_MAX) return;
-    const before = cameraEnd(rig);
-    void rig.rotateTo(rig.azimuthAngle, POSE['3d'].tilt, !still);
-    fadeIfMoved(rig, before);
     invalidate();
   }, [lidar]);
 
@@ -261,7 +253,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
       distance: framed,
       going: distance,
       at: new Vector3(middle.east, upM, -middle.north),
-      tilt: poseTilt(to, lidar, turn, framing.tiltOf(rig)),
+      tilt: turn ? POSE[to].tilt : framing.tiltOf(rig),
       turn: turn ? POSE[to].turn : null,
       move,
       fade,
@@ -276,11 +268,11 @@ export const StudioCameraRig = memo(function StudioCameraRig({
     invalidate();
   };
 
-  /** The sun's view: the day's path framed whole, arching over the roofs against the sky. */
+  /** The sun's view: the roofs framed first, the day's path arching over them in the sky. */
   const poseSun = (frame: SunFrame, move: boolean) => {
     const rig = controls.current;
     if (rig === null) return;
-    const pose = sunViewOf(frame, size, free, box);
+    const pose = sunViewIn(frame, size, free, box);
     flyTo(rig, {
       distance: pose.distance,
       going: pose.distance,
@@ -301,6 +293,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
       size,
       still,
       fadeIfMoved,
+      touched,
       hold: (holding) => holdFor('aim', holding),
       drawRound: (square, into) => lens.draw(gl, scene, camera, size, square, into),
     });

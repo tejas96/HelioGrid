@@ -97,6 +97,10 @@ const CANVAS = {
   redo: /*i18n*/ { id: 'Redo' },
   pin: /*i18n*/ { id: 'Pin' },
   north: /*i18n*/ { id: 'North' },
+  /** Why Zoom in is grey: the camera is as near as the picture stays sharp. */
+  zoomInEnd: /*i18n*/ { id: 'Zoomed in as far as the picture stays sharp' },
+  /** Why Zoom out is grey: the camera is as far out as it goes. */
+  zoomOutEnd: /*i18n*/ { id: 'Zoomed out as far as it goes' },
   mapKeys: /*i18n*/ { id: 'Map. Arrow keys move it, and plus and minus zoom.' },
 
   drawRoof: /*i18n*/ { id: 'Draw a roof' },
@@ -208,6 +212,8 @@ export function studioCanvasWords(t: T) {
     pin: t(CANVAS.pin),
     zoomIn: t(MAP_SURFACE.zoomIn),
     zoomOut: t(MAP_SURFACE.zoomOut),
+    zoomInEnd: t(CANVAS.zoomInEnd),
+    zoomOutEnd: t(CANVAS.zoomOutEnd),
     north: t(CANVAS.north),
     /** The map's own name for a screen reader, with the keys that move it. */
     mapKeys: t(CANVAS.mapKeys),

@@ -14,7 +14,7 @@ import {
 } from 'three';
 import type { SunSkyShown } from '../hooks/use-sun-sky';
 import type { ClearGround } from './camera-limits';
-import { fitMiddle, fitSpread, type SceneFit, type SunFrame, sunViewOf } from './camera-poses';
+import { fitMiddle, type SceneFit, type SunFrame, sunHoldOf, sunViewIn } from './camera-poses';
 import { SunDisc } from './StudioSunDisc';
 
 /** The day picked: one solid path, thick; the other days: thin and faint (R14, R15). */
@@ -26,21 +26,10 @@ const GHOST_TOUCH_PX = 44;
 /** The sun's time sits in the scene's layer, under the strip and sheets; drei's own reaches over them. */
 const TIME_LAYER: [number, number] = [1, 0];
 
-/**
- * The sun's path arcs round the roofs as wide as they are across, so its ends come down beside
- * them, never on them, and the sun's view (`StudioCameraRig`) frames it whole, arching over the
- * house against the sky; a small house still gets a street's width of sky.
- */
-const PATH_MIN_M = 30;
-const PATH_MAX_M = 150;
-const PATH_SHARE = 1;
-
-/** Where the day's path stands: round the roofs' middle. */
+/** Where the day's path stands: round the roofs' middle, as wide as the sun's view draws it. */
 export function pathRoom(fit: SceneFit | null) {
   const middle = fitMiddle(fit);
-  const across = fit === null ? 0 : Math.hypot(fit.east - fit.west, fit.north - fit.south);
-  const radiusM = Math.min(PATH_MAX_M, Math.max(PATH_MIN_M, across * PATH_SHARE));
-  return { centre: { east: middle.east, north: middle.north }, radiusM };
+  return { centre: { east: middle.east, north: middle.north } };
 }
 
 /**
@@ -57,8 +46,7 @@ export function useSunPath(fit: SceneFit | null, sky: Pick<SunSkyShown, 'day'> |
         : {
             east: room.centre.east,
             north: room.centre.north,
-            radiusM: room.radiusM,
-            roofsSpreadM: fit === null ? 0 : fitSpread(fit),
+            holdM: sunHoldOf(fit),
             noonAzimuthDegrees: noon.azimuthDegrees,
             noonElevationDegrees: noon.elevationDegrees,
           };
@@ -207,7 +195,7 @@ export function useSunRound(
   clear: ClearGround | null,
 ): { readonly radiusM: number; readonly place: Place } {
   const size = useThree((three) => three.size);
-  const radiusM = frame === null ? room.radiusM : sunViewOf(frame, size, free, clear).radiusM;
+  const radiusM = frame === null ? 0 : sunViewIn(frame, size, free, clear).radiusM;
   const { east, north } = room.centre;
   return useMemo(
     () => ({
