@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   viewAfterSun,
+  viewMeeting,
   wheelReading,
   wheelZoomFactor,
   zoomAbout,
@@ -142,5 +143,71 @@ describe('viewAfterSun — closing the sun gives the person their view back', ()
 
   it('with no view kept from before, keeps the view as it is', () => {
     expect(viewAfterSun(null, sun, sun)).toEqual(sun);
+  });
+});
+
+describe('viewMeeting — loading never moves a view the person moved (A6 c)', () => {
+  const load = (view: string, measured: boolean, pictured: boolean) => ({
+    view,
+    measured,
+    pictured,
+  });
+
+  it.each([
+    ['the first view: set at once', null, load('top', false, false), false, 'set'],
+    ['the first view, the person quick: still set', null, load('top', true, true), true, 'set'],
+    ['a view picked: flown to', load('top', true, true), load('3d', true, true), false, 'fly'],
+    [
+      'a view picked after a move: flown to',
+      load('top', true, true),
+      load('3d', true, true),
+      true,
+      'fly',
+    ],
+    [
+      'the bars measured, the view untouched: fitted again',
+      load('top', false, false),
+      load('top', true, false),
+      false,
+      'fit',
+    ],
+    [
+      'the picture in, the view untouched: fitted again',
+      load('top', true, false),
+      load('top', true, true),
+      false,
+      'fit',
+    ],
+    [
+      'the bars measured after a move: kept',
+      load('top', false, false),
+      load('top', true, false),
+      true,
+      'keep',
+    ],
+    [
+      'the picture in after a move: kept',
+      load('top', true, false),
+      load('top', true, true),
+      true,
+      'keep',
+    ],
+    ['nothing new: kept', load('3d', true, true), load('3d', true, true), false, 'keep'],
+    [
+      'the bars gone again (none measured): kept',
+      load('3d', true, true),
+      load('3d', false, true),
+      false,
+      'keep',
+    ],
+    [
+      'the picture gone again (a new one loading): kept',
+      load('3d', true, true),
+      load('3d', true, false),
+      false,
+      'keep',
+    ],
+  ] as const)('%s', (_, was, now, moved, meeting) => {
+    expect(viewMeeting(was, now, moved)).toBe(meeting);
   });
 });

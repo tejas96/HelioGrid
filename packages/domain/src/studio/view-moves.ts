@@ -129,3 +129,28 @@ function sameView(a: ViewPose, b: ViewPose): boolean {
 export function viewAfterSun(before: ViewPose | null, sun: ViewPose, now: ViewPose): ViewPose {
   return before !== null && sameView(sun, now) ? before : now;
 }
+
+/** What the studio knows of a view as it loads: which view, the bars measured, the picture in. */
+export interface ViewLoad<View> {
+  readonly view: View;
+  readonly measured: boolean;
+  readonly pictured: boolean;
+}
+
+/**
+ * How the camera meets a view (A6 c): the first view is set at once; a view picked is flown to;
+ * the bars first measured or the picture first in fit the view once more — only while the person
+ * has not moved it since it was posed. Loading never moves a view the person moved.
+ */
+export type ViewMeeting = 'set' | 'fly' | 'fit' | 'keep';
+
+export function viewMeeting<View>(
+  was: ViewLoad<View> | null,
+  now: ViewLoad<View>,
+  personMoved: boolean,
+): ViewMeeting {
+  if (was === null) return 'set';
+  if (was.view !== now.view) return 'fly';
+  const arrived = (now.measured && !was.measured) || (now.pictured && !was.pictured);
+  return arrived && !personMoved ? 'fit' : 'keep';
+}

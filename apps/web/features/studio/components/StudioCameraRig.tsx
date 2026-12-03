@@ -11,6 +11,7 @@ import { useCameraFraming } from '../hooks/use-camera-framing';
 import { useGlidingMiddle, useLookHeight } from '../hooks/use-gliding-middle';
 import { useStudioWheel } from '../hooks/use-studio-wheel';
 import { useSunView } from '../hooks/use-sun-view';
+import { useViewMeeting } from '../hooks/use-view-meeting';
 import { driveOf, type StudioDrive } from './camera-drive';
 import { type CameraEnd, cameraEnd, fadeIfMovedFrom, inFlight } from './camera-fade';
 import type { FrameTo } from './camera-framing';
@@ -99,7 +100,6 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   const scene = useThree((three) => three.scene);
   const gl = useThree((three) => three.gl);
   const map = gl.domElement;
-  useStudioWheel(controls, map, drive, still, invalidate);
 
   // The picture holds the camera (`camera-framing.ts`); a resize resets its limits.
   const { west, east, south, north } = clear ?? { west: 0, east: 0, south: 0, north: 0 };
@@ -167,30 +167,19 @@ export const StudioCameraRig = memo(function StudioCameraRig({
     },
     invalidate,
   );
-  // A view is flown to when it is picked, and fitted once more when the bars are first measured and
-  // when the picture arrives; a resize keeps where the person turned the camera.
-  const posed = useRef<{
-    readonly view: StudioView;
-    readonly measured: boolean;
-    readonly pictured: boolean;
-  } | null>(null);
-  useEffect(() => {
-    const rig = controls.current;
-    if (rig === null) return;
-    const measured = free.top > 0 || free.bottom > 0;
-    const pictured = metresPerPixel !== null;
-    const was = posed.current;
-    const settled =
-      was !== null &&
-      was.view === view &&
-      (was.measured || !measured) &&
-      (was.pictured || !pictured);
-    if (settled) return;
-    posed.current = { view, measured, pictured };
+  // A view is flown to when it is picked (faded with Reduce Motion), set at once the first time,
+  // and fitted once more as the bars and the picture arrive while the person has not moved it; a
+  // resize keeps where the person turned the camera.
+  const load = {
+    view,
+    measured: free.top > 0 || free.bottom > 0,
+    pictured: metresPerPixel !== null,
+  };
+  const { posed, touched } = useViewMeeting(controls, load, (rig, meeting) => {
     bindHands(rig, view === 'top');
-    // A picked view is flown to (faded with Reduce Motion); the first view is set at once.
-    poseFor(view, !still && was !== null && was.view !== view, was !== null && was.view !== view);
+    poseFor(view, meeting === 'fly' && !still, meeting === 'fly');
   });
+  useStudioWheel(controls, map, drive, still, invalidate, touched);
 
   useFrameOn(frameOn, reveal, controls, { camera, size, free, still, invalidate }, () =>
     poseFor(view, !still, true, false),
@@ -291,6 +280,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
       size,
       still,
       fadeIfMoved,
+      touched,
       hold: (holding) => holdFor('aim', holding),
       drawRound: (square, into) => lens.draw(gl, scene, camera, size, square, into),
     });

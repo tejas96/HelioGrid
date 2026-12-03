@@ -41,6 +41,8 @@ interface DriveParts {
   readonly still: boolean;
   /** Under Reduce Motion a move that jumped the view fades it in (`camera-fade.ts`). */
   readonly fadeIfMoved: (rig: CameraControlsImpl, before: CameraEnd) => void;
+  /** Each of these is the person's own move: loading leaves the view where it takes it. */
+  readonly touched: () => void;
   readonly hold: (holding: boolean) => void;
   /** The loupe's picture of the scene round a square of the canvas, in its pixels. */
   readonly drawRound: (
@@ -51,7 +53,7 @@ interface DriveParts {
 
 /** The page's own controls on the camera: each moves it as a gesture would, inside its limits. */
 export function driveOf(parts: DriveParts): StudioDrive {
-  const { camera, map, size, still, fadeIfMoved } = parts;
+  const { camera, map, size, still, fadeIfMoved, touched } = parts;
   // The pointer's line cast onto a level, worked in these each time.
   const caster = new Raycaster();
   const pointer = new Vector2();
@@ -61,6 +63,7 @@ export function driveOf(parts: DriveParts): StudioDrive {
   const zoomBy = (factor: number) => {
     const rig = parts.rig();
     if (rig === null) return;
+    touched();
     const before = cameraEnd(rig);
     // Each press counts from where the last one is taking the camera: quick presses add up.
     void rig.dollyTo(rig.getSpherical(going, true).radius * factor, !still);
@@ -72,6 +75,7 @@ export function driveOf(parts: DriveParts): StudioDrive {
     nudge: (east, north) => {
       const rig = parts.rig();
       if (rig === null) return;
+      touched();
       const across = groundPerPixel(rig.distance, size.height) * size.width * ARROW_SHARE;
       // The library's `truck` takes y as screen-down: north is its negative.
       const before = cameraEnd(rig);
@@ -93,6 +97,7 @@ export function driveOf(parts: DriveParts): StudioDrive {
     zoomInOn: (at) => {
       const rig = parts.rig();
       if (rig === null) return;
+      touched();
       const before = cameraEnd(rig);
       void rig.moveTo(at.east, at.height, -at.north, !still);
       void rig.dollyTo(rig.getSpherical(going, true).radius / (ZOOM_STEP * ZOOM_STEP), !still);
