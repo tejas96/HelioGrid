@@ -56,6 +56,7 @@ export { default as EyeOffIcon } from 'lucide-react-native/icons/eye-off';
 export { default as FileIcon } from 'lucide-react-native/icons/file';
 export { default as FileTextIcon } from 'lucide-react-native/icons/file-text';
 export { default as FlagIcon } from 'lucide-react-native/icons/flag';
+export { default as FlipHorizontal2Icon } from 'lucide-react-native/icons/flip-horizontal-2';
 export { default as GaugeIcon } from 'lucide-react-native/icons/gauge';
 export { default as GlobeIcon } from 'lucide-react-native/icons/globe';
 export { default as HeadingIcon } from 'lucide-react-native/icons/heading';

@@ -1,0 +1,105 @@
+import { describe, expect, it } from 'vitest';
+import { focusOf } from '../../src/studio/focus';
+import type { FocusFacts } from '../../src/studio/focus-parts';
+import { OBJECTS_STEP_START, objectsStepAfter } from '../../src/studio/objects-step';
+import { stepRail } from '../../src/studio/steps';
+
+/** The Objects step's own state, its place on the rail and its tools (`T-M05-003`). */
+const placing = objectsStepAfter(OBJECTS_STEP_START, { type: 'pick_kind', kind: 'water_tank' });
+
+describe('objectsStepAfter', () => {
+  it('a kind picked closes the list and waits for the tap that places it', () => {
+    const open = objectsStepAfter(OBJECTS_STEP_START, { type: 'open_kinds' });
+    const picked = objectsStepAfter(open, { type: 'pick_kind', kind: 'water_tank' });
+    expect(picked.panel).toBeNull();
+    expect(picked.job).toEqual({ kind: 'placing', what: 'water_tank' });
+  });
+
+  it('a thing placed is picked, and its kind comes first in the list, three at most', () => {
+    let state = placing;
+    for (const [id, kind] of [
+      ['a', 'dish'],
+      ['b', 'ac_unit'],
+      ['c', 'chimney'],
+      ['d', 'dish'],
+    ] as const) {
+      state = objectsStepAfter(state, { type: 'placed', id, kind });
+    }
+    expect(state.picked).toEqual({ kind: 'placed', id: 'd' });
+    expect(state.recent).toEqual(['dish', 'chimney', 'ac_unit']);
+    expect(state.job).toBeNull();
+  });
+
+  it('Change kind keeps the found thing being checked; + alone lets it go', () => {
+    const checking = objectsStepAfter(
+      objectsStepAfter(OBJECTS_STEP_START, { type: 'check', at: 0 }),
+      { type: 'pick', pick: { kind: 'found', key: 'tree:1:1' } },
+    );
+    expect(objectsStepAfter(checking, { type: 'open_kinds', change: true }).picked).toEqual(
+      checking.picked,
+    );
+    expect(objectsStepAfter(checking, { type: 'open_kinds' }).picked).toBeNull();
+  });
+
+  it('the sheet, Rows, Mirror and Best spot open only for a thing on the design', () => {
+    const found = objectsStepAfter(OBJECTS_STEP_START, {
+      type: 'pick',
+      pick: { kind: 'found', key: 'k' },
+    });
+    expect(objectsStepAfter(found, { type: 'open_sheet' }).panel).toBeNull();
+    expect(objectsStepAfter(found, { type: 'start', job: 'mirror' }).job).toBeNull();
+    const placed = objectsStepAfter(OBJECTS_STEP_START, {
+      type: 'pick',
+      pick: { kind: 'placed', id: 'a' },
+    });
+    expect(objectsStepAfter(placed, { type: 'open_sheet' }).panel).toBe('sheet');
+    expect(objectsStepAfter(placed, { type: 'start', job: 'best' }).job).toEqual({ kind: 'best' });
+  });
+
+  it('leaving keeps the tab, the last used kinds and the Found note said once', () => {
+    const seen = objectsStepAfter(objectsStepAfter(placing, { type: 'tab', tab: 'ground' }), {
+      type: 'found_seen',
+    });
+    const left = objectsStepAfter(seen, { type: 'reset' });
+    expect(left).toEqual({ ...OBJECTS_STEP_START, tab: 'ground', foundSeen: true });
+  });
+});
+
+describe('the step rail and its tools', () => {
+  it.each([
+    [false, 'objects', 'roof'],
+    [true, 'roof', 'roof'],
+    [true, 'objects', 'objects'],
+  ] as const)('a roof closed: %s, the %s step asked for: %s in hand', (closed, asked, here) => {
+    expect(stepRail(closed, asked).find((place) => place.here)?.step).toBe(here);
+  });
+
+  const facts: FocusFacts = {
+    job: 'looking',
+    view: '3d',
+    phone: false,
+    canEdit: true,
+    hasRoof: true,
+    slots: { undo: true, redo: true },
+    lidar: false,
+    sunOpen: false,
+    sunHeld: false,
+    lidarFoot: false,
+    road: 'closed',
+    saveAsks: false,
+  };
+
+  it('the Objects step keeps only its own tools: no pencil, Roofs, magnet, LiDAR or Road view', () => {
+    const parts = focusOf({ ...facts, step: 'objects' });
+    for (const part of ['pencil', 'roofs', 'magnet', 'lidar', 'road', 'pictureChip'] as const) {
+      expect([part, parts[part]]).toEqual([part, 'hidden']);
+    }
+    expect(parts.sun).toBe('shown');
+    expect(parts.zoom).toBe('shown');
+    expect(parts.undo).toBe('shown');
+  });
+
+  it('the Roof step keeps its own', () => {
+    expect(focusOf({ ...facts, step: 'roof' }).lidar).toBe('shown');
+  });
+});

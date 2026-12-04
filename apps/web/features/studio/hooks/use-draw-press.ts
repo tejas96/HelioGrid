@@ -12,6 +12,7 @@ import {
 import type { StudioDrive } from '../components/StudioCameraRig';
 import { pointerScaleAt } from '../snap-reach';
 import { keyFieldOf } from './key-field';
+import { objectsTookTap, withObjectsHover } from './objects-hover';
 
 /** A press that moves less than this, in CSS pixels, is a tap; more moves the map. */
 const TAP_PX = 6;
@@ -214,6 +215,7 @@ export function useDrawPress(
     stopAiming();
     // Two fingers moved the map: nothing is placed when they lift.
     if (wasPinched || held === null || (held.moved && !aimed)) return;
+    if (!drawing && objectsTookTap(studio, drive, event.clientX, event.clientY)) return;
     if (!drawing) onTapAt(event.clientX, event.clientY);
     // In 3D a tap is the roofs' own (their sheet): the ground under it is not what was tapped.
     if (studio.view !== 'top') return;
@@ -253,22 +255,24 @@ export function useDrawPress(
   const onPointerLeave = (event: PointerEvent<HTMLDivElement>) => {
     if (drawing && event.pointerType === 'mouse') moves.hover(null);
   };
+  // While a kind waits to be placed, the pointer carries its glass copy (`T-M05-003`).
+  const handlers = withObjectsHover(studio, drive, {
+    onPointerDownCapture,
+    onPointerDown,
+    onPointerMove,
+    onPointerUp,
+    onPointerCancel: () => {
+      fingers.current.clear();
+      pinched.current = false;
+      press.current = null;
+      stopAiming();
+    },
+    onPointerLeave,
+  });
   return {
     aim,
     /** A drag on a roof mark aims too: its finger shows the loupe. */
     aimAt: setAim,
-    handlers: {
-      onPointerDownCapture,
-      onPointerDown,
-      onPointerMove,
-      onPointerUp,
-      onPointerCancel: () => {
-        fingers.current.clear();
-        pinched.current = false;
-        press.current = null;
-        stopAiming();
-      },
-      onPointerLeave,
-    },
+    handlers,
   };
 }

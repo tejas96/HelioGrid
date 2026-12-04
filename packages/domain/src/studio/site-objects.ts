@@ -173,3 +173,21 @@ export function foundKeyOf(kind: ObjectKind, at: GroundPoint): string {
   const half = (metres: number) => Math.round(metres * 2) / 2;
   return `${kind.slice(0, KEY_KIND_CHARS)}:${half(at.east)}:${half(at.north)}`;
 }
+
+/** A thing the finder found in the site data (`objects-found.ts`, on the studio kernel). */
+export interface FoundObject {
+  /** The finder's key: its kind and its place to half a metre, the same on every read of the same data. */
+  readonly key: string;
+  readonly kind: ObjectKind;
+  readonly at: GroundPoint;
+  readonly width: number;
+  readonly depth: number;
+  readonly height: number;
+  /** Where its base stands, above the datum. */
+  readonly footM: number;
+  /** A neighbour's outline; `null` for every other thing. */
+  readonly outline: readonly GroundPoint[] | null;
+  /** The roof it stands on, by id; `null` off every roof. */
+  readonly roof: string | null;
+  readonly sure: boolean;
+}

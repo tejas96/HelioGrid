@@ -1,0 +1,166 @@
+import {
+  type FoundObject,
+  type GroundPoint,
+  OBJECT_KIND_FACTS,
+  type ObjectDrawn,
+  type ObjectNumber,
+  type ObjectsStepState,
+  objectDrawPlanOf,
+  objectFactsOf,
+  objectFootAt,
+  objectKeepClearOf,
+  objectKindOf,
+  objectSwitchOf,
+  type Roof,
+  type RoofScene,
+  type SiteObject,
+  type StudioDocument,
+} from '@heliogrid/domain';
+import { type HeldNumber, type HoverSpot, shiftsOf } from './objects-screen-of';
+import type { ObjectShown } from './objects-screen-view';
+
+/**
+ * What the 3D view draws in the Objects step (`T-M05-003`): each thing at its place on screen, on
+ * its roof's top there; each found thing still glass with its ring; the copy that waits for a tap.
+ * The draw plan keeps them all inside the frame budget.
+ */
+interface PlacedContext {
+  readonly shift: (roofId: string | null | undefined) => GroundPoint;
+  readonly roofIndex: ReadonlyMap<string, number>;
+  readonly scene: RoofScene;
+  readonly plan: ReadonlyMap<string, ObjectDrawn>;
+  readonly pickedId: string | null;
+  readonly held: HeldNumber | null;
+}
+
+/** A thing on the design, as drawn: on screen, on its roof's top there, a number in hand shown. */
+function placedShown(object: SiteObject, context: PlacedContext): ObjectShown {
+  const { shift, roofIndex, scene, plan, pickedId, held } = context;
+  const s = shift(object.on);
+  const at = { east: object.at.east + s.east, north: object.at.north + s.north };
+  const facts = objectFactsOf(object);
+  const roof = object.on === undefined ? null : (roofIndex.get(object.on) ?? null);
+  const on = objectSwitchOf(object, 'castsShadow');
+  const isPicked = pickedId === object.id;
+  const inHand = isPicked ? held : null;
+  const size = (number: ObjectNumber, set: number) =>
+    inHand?.number === number ? inHand.metres : set;
+  return {
+    id: object.id,
+    kind: objectKindOf(object.kind),
+    form: facts.form,
+    model: facts.model,
+    modelSize: facts.size,
+    drawn: plan.get(object.id) ?? 'lod0',
+    at,
+    footM: object.outline === undefined ? objectFootAt(scene, roof, at) : 0,
+    width: size('width', object.width.metres),
+    depth: size('depth', facts.form === 'round' ? object.width.metres : object.depth.metres),
+    height: size('height', object.height.metres),
+    turnDeg: object.turnDeg,
+    outline:
+      object.outline?.map((p) => ({ east: p.east + s.east, north: p.north + s.north })) ?? null,
+    look: on ? 'real' : 'glass',
+    ring: isPicked ? 'picked' : null,
+    keepClearM: isPicked ? size('keepClear', objectKeepClearOf(object)) : null,
+    // A found thing keeps the scan's own shade: only a thing added by hand casts from its model.
+    casts: on && object.found === undefined,
+  };
+}
+
+export function shownOf(input: {
+  document: StudioDocument;
+  shownRoofs: readonly Roof[];
+  scene: RoofScene;
+  objects: readonly SiteObject[];
+  offered: readonly FoundObject[];
+  state: ObjectsStepState;
+  held: HeldNumber | null;
+  hover: HoverSpot | null;
+  /** Glass copies Rows, Mirror or Best spot show before they are placed. */
+  preview: readonly SiteObject[];
+}): ObjectShown[] {
+  const { document, shownRoofs, scene, objects, offered, state, held, hover, preview } = input;
+  const shift = shiftsOf(document, shownRoofs);
+  const roofIndex = new Map(document.roofs.map((roof, i) => [roof.id, i]));
+  const middle = scene.prisms[0]?.outer[0] ?? { east: 0, north: 0 };
+  const rank = (at: GroundPoint) => Math.hypot(at.east - middle.east, at.north - middle.north);
+  const plan = objectDrawPlanOf([
+    ...objects.map((o) => ({
+      id: o.id,
+      kind: o.kind,
+      rank: rank(o.at),
+      corners: o.outline?.length,
+    })),
+    ...offered.map((t) => ({
+      id: `found:${t.key}`,
+      kind: t.kind,
+      rank: rank(t.at),
+      corners: t.outline?.length,
+    })),
+  ]);
+  const pickedId =
+    state.picked === null
+      ? null
+      : state.picked.kind === 'placed'
+        ? state.picked.id
+        : `found:${state.picked.key}`;
+  const context = { shift, roofIndex, scene, plan, pickedId, held };
+  const things: ObjectShown[] = objects.map((object) => placedShown(object, context));
+  for (const copy of preview) {
+    things.push({
+      ...placedShown(copy, context),
+      drawn: 'lod0',
+      look: 'glass',
+      ring: null,
+      keepClearM: null,
+      casts: false,
+    });
+  }
+
+  for (const thing of offered) {
+    const facts = OBJECT_KIND_FACTS[thing.kind];
+    const id = `found:${thing.key}`;
+    things.push({
+      id,
+      kind: thing.kind,
+      form: facts.form,
+      model: facts.model,
+      modelSize: facts.size,
+      drawn: plan.get(id) ?? 'lod0',
+      at: thing.at,
+      footM: thing.footM,
+      width: thing.width,
+      depth: thing.depth,
+      height: thing.height,
+      turnDeg: 0,
+      outline: thing.outline,
+      look: 'glass',
+      ring: pickedId === id ? 'picked' : thing.sure ? 'sure' : 'check',
+      keepClearM: null,
+      casts: false,
+    });
+  }
+  const job = state.job;
+  if (job?.kind === 'placing' && hover !== null) {
+    const facts = OBJECT_KIND_FACTS[job.what];
+    things.push({
+      id: 'ghost',
+      kind: job.what,
+      form: facts.form,
+      model: facts.model,
+      modelSize: facts.size,
+      drawn: 'lod0',
+      at: { east: hover.east, north: hover.north },
+      footM: hover.up,
+      ...facts.size,
+      turnDeg: 0,
+      outline: null,
+      look: 'glass',
+      ring: null,
+      keepClearM: null,
+      casts: false,
+    });
+  }
+  return things;
+}

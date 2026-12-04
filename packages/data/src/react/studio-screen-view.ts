@@ -28,6 +28,7 @@ import type {
 } from '@heliogrid/domain';
 import type { LidarScreen } from './lidar-view';
 import type { LineUpScreen } from './line-up-view';
+import type { ObjectsScreen } from './objects-screen-view';
 import type { RoadScreen } from './road-screen-view';
 import type { RoofModelShown } from './roof-model-shown';
 import type { RoofSheetRowMoves, RoofSheetRowsState } from './roof-sheet-rows-view';
@@ -161,6 +162,8 @@ export interface StudioScreen
   readonly lineUp: LineUpScreen;
   /** The road view: the street photo of the house, with the design drawn on it. */
   readonly road: RoadScreen;
+  /** The Objects step: what stands on and round the roof (`T-M05-003`). */
+  readonly objects: ObjectsScreen;
   /** LiDAR in the 3D view (`T-M05-002g`). */
   readonly lidar: LidarScreen;
   /**

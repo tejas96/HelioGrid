@@ -12,6 +12,7 @@ import type { StudioCanvasWords } from '@heliogrid/i18n';
 import type { useFormat } from '@heliogrid/ui';
 import type { ReactNode } from 'react';
 import { type FootSign, lineUpNote } from './line-up-bar-message';
+import { objectsCandidate } from './objects-bar-note';
 import { roofsMoment } from './roof-bar-status';
 import { roofWordsShown } from './roof-words-shown';
 import { StudioKindChips } from './StudioKindChips';
@@ -62,7 +63,7 @@ export interface BarFacts {
   readonly road: boolean;
 }
 
-type Candidate = Pick<BarView, 'tone' | 'line'> &
+export type Candidate = Pick<BarView, 'tone' | 'line'> &
   Partial<Pick<BarView, 'chips' | 'act' | 'onClose' | 'closeLabel' | 'closable' | 'sign'>> & {
     /**
      * `false`: a line that holds a job in hand, or waits to be read, never goes by itself. `true`
@@ -266,6 +267,12 @@ function wordsOnly(messages: readonly BarView[]): BarView[] {
   }));
 }
 
+/** The Objects step's one note (`objects-bar-note.tsx`), or none. */
+function objectsMessage(studio: SteadyStudio, words: StudioCanvasWords): BarView | null {
+  const candidate = objectsCandidate(studio, words);
+  return candidate === null ? null : message('objects', candidate);
+}
+
 /**
  * The messages for the studio as it stands — none when there is nothing to say, and then the bar
  * is not there; the bar shows the worst. A reader who may not change the design, and focus mode's
@@ -279,9 +286,11 @@ export function barMessagesOf(editing: StudioEditing, facts: BarFacts): BarView[
   const moment =
     say !== null
       ? message('own', { tone: 'info', line: words.ownSay(say), fades: !sayWaits })
-      : bar?.kind === 'roofs'
-        ? roofsMessage(bar, facts)
-        : startMessage(facts, editing.kind === 'editor');
+      : studio.objects.here
+        ? objectsMessage(studio, words)
+        : bar?.kind === 'roofs'
+          ? roofsMessage(bar, facts)
+          : startMessage(facts, editing.kind === 'editor');
   // A question in hand (a new roof's kind, the stairs) keeps the bar: the site's own question
   // waits, and shows once it is answered.
   const site =

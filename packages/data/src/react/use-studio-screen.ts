@@ -12,7 +12,6 @@ import {
   roofFactsOf,
   roofsWithSheet,
   type StudioView,
-  stepRail,
   viewsOffered,
 } from '@heliogrid/domain';
 import { useMemo, useReducer, useRef, useState } from 'react';
@@ -51,6 +50,7 @@ import { useRoofStep } from './use-roof-step';
 import { useRoofsPanel } from './use-roofs-panel';
 import { useSession } from './use-session';
 import { useSiteHeights } from './use-site-heights';
+import { useStudioObjects } from './use-studio-objects';
 import { useStudioSheet } from './use-studio-sheet';
 import { useStudioStairs } from './use-studio-stairs';
 import { useSunBar, viewSetterOf } from './use-sun-bar';
@@ -61,6 +61,9 @@ import { useSunShade } from './use-sun-shade';
  * change saved the moment it is made, one editor at a time, Undo and Redo through every change
  * since the design opened; the reader's metres or feet.
  */
+/** LiDAR off, as its × does. */
+const OFF = { kind: 'off' } as const;
+
 export function useStudioScreen(designId: string, formats: FormatPack): StudioScreen {
   const session = useSession();
   const { read } = useDesignScreen(designId);
@@ -95,7 +98,6 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   /** The views and the rail wait for a roof that stands. */
   const roofClosed = (document?.roofs.length ?? 0) > 0;
   const views = useMemo(() => viewsOffered(roofClosed), [roofClosed]);
-  const rail = useMemo(() => stepRail(roofClosed), [roofClosed]);
 
   const facts = useMemo(() => roofFactsOf(formats), [formats]);
   const [lidarView, lidarAct] = useReducer(lidarViewAfter, LIDAR_START); // this opening's
@@ -191,34 +193,26 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   });
   const here = roadViewHasPlace(view, lidarView.on);
   const road = useRoadView({ document, latest, change, editable, here, picture, pin, site, model });
+  const objects = useStudioObjects({
+    ...{ roofClosed, document, latest, change, editable, site, pin, shown, scene: model.scene },
+    ...{ toThreeD: () => see('3d'), closeOthers: () => allClosed(panel, sheet) && lidarAct(OFF) },
+  });
   const skyFacts = useMemo(() => skyFactsOf(opening.plainSky.read), [opening.plainSky.read]);
   const place = roofPlaceMoves({ latest, step, act, facts });
   const draw = drawOf(sheet, toView, roof.moves.draw);
   const faces = studioFacesMoves({
-    latest,
-    change,
-    editable,
-    step,
-    act,
-    closeSheet: sheet.moves.done,
-    toTop: () => toView('top'),
-    startFaces: roof.startFaces,
-    pickShape: sheet.moves.pickShape,
-    sheet: roofSheet,
+    ...{ latest, change, editable, step, act, closeSheet: sheet.moves.done, sheet: roofSheet },
+    ...{
+      toTop: () => toView('top'),
+      startFaces: roof.startFaces,
+      pickShape: sheet.moves.pickShape,
+    },
   });
   const panel = useRoofsPanel({
-    document,
-    facts,
+    ...{ document, facts, act, draw, sheet: roofSheet, bar: roof.view.bar },
     drawing: roofStep.kind === 'drawing',
-    sheet: roofSheet,
-    bar: roof.view.bar,
-    act,
-    draw,
-    stopDrawing: roof.moves.cancel,
-    openSheet: sheet.moves.openRoof,
-    closeSheet: sheet.moves.done,
-    copyRoof: place.copyRoof,
-    deleteRoof: place.deleteRoofAt,
+    ...{ stopDrawing: roof.moves.cancel, openSheet: sheet.moves.openRoof },
+    ...{ closeSheet: sheet.moves.done, copyRoof: place.copyRoof, deleteRoof: place.deleteRoofAt },
   });
 
   const slots = useSameData(useUndoSlots(editable, roofStep, history));
@@ -250,6 +244,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     sunHeld: lidarHoldsStrip(lidarView),
     lidarFoot: lidarHoldsFoot(lidarView, lidarScanWaits(lidar.screen.scan)),
     road: road.focus,
+    step: objects.step,
   });
   const heldView = useHeldView(fit, roofStep, panel.view.panel, sheetOpen);
   return {
@@ -264,6 +259,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     site,
     lineUp,
     road,
+    objects: objects.screen,
     lidar: lidar.screen,
     ...shade,
     editing,
@@ -271,7 +267,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     // A save in flight is unsent too: leaving now would lose it.
     unsent: saving.kind === 'offline' || saving.kind === 'failed' || saving.kind === 'saving',
     units,
-    rail,
+    rail: objects.rail,
     view,
     views,
     ...roof.view,

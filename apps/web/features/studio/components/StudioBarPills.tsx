@@ -4,6 +4,7 @@ import type { RoofBar } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, ShellGlyph, Text, useFormat } from '@heliogrid/ui';
 import { roofWordsShown } from './roof-words-shown';
+import { objectsPillOf } from './StudioObjectPill';
 import { picturePillOf } from './StudioPicturePills';
 
 interface PillFacts {
@@ -122,6 +123,8 @@ export function pillOf(
   phone: boolean,
 ) {
   const { bar } = studio;
+  // The Objects step has its own foot (`T-M05-003`); a reader sees a picked thing's name there.
+  if (studio.objects.here) return off ? null : objectsPillOf(studio, words);
   if (off || studio.editing.kind !== 'editor') return null;
   const picture = picturePillOf(studio, words);
   if (picture !== null) return picture;

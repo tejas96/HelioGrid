@@ -54,6 +54,9 @@ function HeadSteps({
         onSite={onSite}
         siteWaits={saving.kind !== 'saved'}
         onLeave={onBack}
+        onStep={(step) =>
+          step === 'objects' ? studio.objects.moves.open() : studio.objects.moves.leave()
+        }
         numbered={!phone}
       />
     </div>

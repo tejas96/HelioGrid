@@ -1,0 +1,157 @@
+import type {
+  GroundPoint,
+  ObjectDrawn,
+  ObjectForm,
+  ObjectKind,
+  ObjectNumber,
+  ObjectRows,
+  ObjectSwitch,
+  ObjectsStepState,
+  ObjectTab,
+  SetMetres,
+  SightAt,
+} from '@heliogrid/domain';
+
+/**
+ * The Objects step's view model (`T-M05-003`): what the screen draws and what each act does. The
+ * screen renders it; every decision is made in `use-objects-step.ts` over domain's builders.
+ */
+
+/** One thing as the 3D view draws it, at its place on screen. */
+export interface ObjectShown {
+  /** The thing's id; a found thing still glass is `found:<key>`; the copy waiting for a tap is `ghost`. */
+  readonly id: string;
+  readonly kind: ObjectKind;
+  readonly form: ObjectForm;
+  /** Its model's file name, without its level; `null` for a plain form. */
+  readonly model: string | null;
+  /** The model's own size, which the thing's size stretches: the kind's usual size. */
+  readonly modelSize: { readonly width: number; readonly depth: number; readonly height: number };
+  readonly drawn: ObjectDrawn;
+  readonly at: GroundPoint;
+  /** Where its base stands, above the datum: its roof's top there, or the ground. */
+  readonly footM: number;
+  readonly width: number;
+  readonly depth: number;
+  readonly height: number;
+  readonly turnDeg: number;
+  /** A neighbour's outline from the scan, on screen; `null` for every other thing. */
+  readonly outline: readonly GroundPoint[] | null;
+  /** Glass: found and not yet added, waiting to be placed, or a hand-added thing that casts no shade. */
+  readonly look: 'real' | 'glass';
+  /** Its ring: sure or check for a found thing, picked for the one picked. */
+  readonly ring: 'sure' | 'check' | 'picked' | null;
+  /** The keep-clear band round the picked thing, in metres; `null` on every other. */
+  readonly keepClearM: number | null;
+  /** It casts its shade from its model: a hand-added thing with Casts shadow on. */
+  readonly casts: boolean;
+}
+
+/** The picked thing, as its bar and its sheet show it. */
+export interface ObjectPicked {
+  readonly id: string;
+  readonly kind: ObjectKind;
+  /** Still glass: found, not yet added — its bar offers Keep and Remove. */
+  readonly found: boolean;
+  readonly canMove: boolean;
+  /** A round thing has one width. */
+  readonly round: boolean;
+  readonly width: SetMetres;
+  readonly depth: SetMetres;
+  readonly height: SetMetres;
+  readonly keepClear: SetMetres;
+  readonly castsShadow: boolean;
+  readonly blocksPanels: boolean;
+}
+
+/** What the foot's one note says in this step. */
+export type ObjectsNote =
+  /** Found things wait as glass: Add all, Check one by one. */
+  | { readonly kind: 'found'; readonly counts: readonly FoundCount[] }
+  /** Check one by one: which, of how many, and why it needs a look. */
+  | {
+      readonly kind: 'checking';
+      readonly at: number;
+      readonly of: number;
+      readonly what: ObjectKind;
+      readonly check: boolean;
+    }
+  /** A found stair or lift room: it is the Roof step's. */
+  | { readonly kind: 'roof_part'; readonly what: ObjectKind }
+  | { readonly kind: 'nothing_found' }
+  | { readonly kind: 'no_height_data' }
+  /** A kind is picked: the next tap places it. */
+  | { readonly kind: 'placing'; readonly what: ObjectKind }
+  /** The design holds all it can: the add was refused. */
+  | { readonly kind: 'full' };
+
+export interface FoundCount {
+  readonly what: ObjectKind;
+  readonly count: number;
+}
+
+export interface ObjectsMoves {
+  /** Into the Objects step: it opens in 3D. */
+  readonly open: () => void;
+  /** Back to the Roof step. */
+  readonly leave: () => void;
+  readonly openKinds: () => void;
+  /** Change kind, for the found thing being checked: the + list, the thing kept picked. */
+  readonly changeKind: () => void;
+  readonly openList: () => void;
+  readonly closePanel: () => void;
+  readonly tab: (tab: ObjectTab) => void;
+  readonly pickKind: (kind: ObjectKind) => void;
+  /** Stops a job in hand: placing, mirror, best spot. */
+  readonly stop: () => void;
+  /** A tap on the model: places, picks or lets go. `true` when the step used it. */
+  readonly tapAt: (sight: SightAt) => boolean;
+  /** The pointer over the model, for the copy that waits to be placed. */
+  readonly hoverAt: (sight: SightAt | null) => void;
+  readonly pick: (id: string | null) => void;
+  readonly copy: () => void;
+  readonly remove: () => void;
+  readonly openSheet: () => void;
+  /** A number held on its slider, shown before it is kept. */
+  readonly slide: (number: ObjectNumber, metres: number) => void;
+  /** The number held is kept: one Undo step. */
+  readonly keep: () => void;
+  readonly set: (number: ObjectNumber, metres: number) => void;
+  readonly reset: (number: ObjectNumber) => void;
+  readonly switchTo: (name: ObjectSwitch, on: boolean) => void;
+  readonly addAll: () => void;
+  readonly checkOneByOne: () => void;
+  /** Check one by one, or a picked found thing: keep it (it becomes real) or remove it. */
+  readonly keepFound: () => void;
+  /** Change kind: the found thing is kept as another kind, at its size from the scan. */
+  readonly keepFoundAs: (kind: ObjectKind) => void;
+  readonly removeFound: () => void;
+  readonly closeNote: () => void;
+  /** Rows: the panel with its glass copies, its numbers, and Place. */
+  readonly openRows: () => void;
+  readonly setRows: (rows: ObjectRows) => void;
+  readonly placeRows: () => void;
+  /** Mirror: waits for a tap on a roof side or the middle line, which shows the glass copy. */
+  readonly mirror: () => void;
+  /** Best spot: the glass copy where it shades the roof least. */
+  readonly bestSpot: () => void;
+  /** Mirror's copy or Best spot's place becomes real. */
+  readonly placePreview: () => void;
+}
+
+export interface ObjectsScreen {
+  /** The Objects step is in hand. */
+  readonly here: boolean;
+  readonly shown: readonly ObjectShown[];
+  /** The things on the design. */
+  readonly count: number;
+  readonly state: ObjectsStepState;
+  /** The + list's kinds in the tab in hand, the last used first. */
+  readonly kinds: readonly ObjectKind[];
+  readonly picked: ObjectPicked | null;
+  readonly note: ObjectsNote | null;
+  readonly rows: ObjectRows;
+  /** The glass copies shown before they are placed. */
+  readonly previewCount: number;
+  readonly moves: ObjectsMoves;
+}

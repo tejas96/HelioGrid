@@ -25,13 +25,20 @@ export function sightAt(sight: Sight, up: number): GroundPoint {
 }
 
 /** Where the line of sight meets a face's plane: its height there, inside the face; `null` if not. */
-export function onFace(sight: Sight, corners: readonly ModelPoint[]): number | null {
+/** A face's plane: its first corner and its normal, (b − a) × (c − a); `null` under 3 corners. */
+export function facePlane(corners: readonly ModelPoint[]) {
   const [a, b, c] = corners;
   if (a === undefined || b === undefined || c === undefined) return null;
-  // The plane's normal: (b − a) × (c − a).
   const u = { e: b.east - a.east, n: b.north - a.north, h: b.up - a.up };
   const v = { e: c.east - a.east, n: c.north - a.north, h: c.up - a.up };
   const normal = { e: u.n * v.h - u.h * v.n, n: u.h * v.e - u.e * v.h, h: u.e * v.n - u.n * v.e };
+  return { a, normal };
+}
+
+export function onFace(sight: Sight, corners: readonly ModelPoint[]): number | null {
+  const plane = facePlane(corners);
+  if (plane === null) return null;
+  const { a, normal } = plane;
   const along = {
     e: sight.to.east - sight.from.east,
     n: sight.to.north - sight.from.north,

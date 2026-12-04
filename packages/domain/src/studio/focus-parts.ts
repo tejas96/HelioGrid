@@ -1,4 +1,5 @@
 import type { FocusJob } from './focus-job';
+import type { StepInHand } from './steps';
 import type { UndoSlots } from './undo-slots';
 import type { StudioView } from './views';
 
@@ -94,4 +95,6 @@ export interface FocusFacts {
    * whatever the job, until it is put right.
    */
   readonly saveAsks: boolean;
+  /** The step in hand; absent, the roof's. */
+  readonly step?: StepInHand;
 }

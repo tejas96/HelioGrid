@@ -205,6 +205,7 @@ export const SHELL_GLYPHS = {
   'trend-up': Lucide.TrendingUpIcon,
   /** A turn about a middle: the same arrow as `retry`, named for the shape it is drawn as here. */
   turn: Lucide.RotateCwIcon,
+  flip: Lucide.FlipHorizontal2Icon,
   truck: Lucide.TruckIcon,
   undo: Lucide.Undo2Icon,
   upload: Lucide.UploadIcon,

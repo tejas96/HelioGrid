@@ -1,0 +1,238 @@
+import {
+  type FoundObject,
+  type GroundPoint,
+  OBJECT_KIND_FACTS,
+  type ObjectKind,
+  type ObjectNumber,
+  type ObjectPick,
+  type ObjectsStepState,
+  objectFactsOf,
+  objectKeepClearOf,
+  objectKindOf,
+  objectOfKind,
+  objectSwitchOf,
+  objectsOf,
+  type Read,
+  type Roof,
+  type SetMetres,
+  type SightAt,
+  type SiteObject,
+  type StudioDocument,
+} from '@heliogrid/domain';
+import { aKey } from '../client/creation-key';
+import type { ObjectPicked, ObjectShown, ObjectsNote } from './objects-screen-view';
+
+/**
+ * The Objects step's pure builders (`T-M05-003`): what the 3D view draws, what is picked, what the
+ * foot says, and what a tap meets. `use-objects-step.ts` calls them each render.
+ */
+
+/**
+ * What the finder knows of the site: still reading, `empty` with no height data here, or what it
+ * found. A failed site read waits as `loading`: the site data's own note says why.
+ */
+export type FoundRead = Exclude<Read<readonly FoundObject[]>, { readonly kind: 'failed' }>;
+
+/** A number held on its slider, before it is kept. */
+export interface HeldNumber {
+  readonly number: ObjectNumber;
+  readonly metres: number;
+}
+
+/** Where the copy waiting for a tap stands. */
+export type HoverSpot = GroundPoint & { readonly roof: number | null; readonly up: number };
+
+/** A finger's reach round a thing, in metres, so a small thing is easy to hit. */
+const REACH_M = 0.3;
+/** A copy lands beside the thing, this far past its width. */
+export const COPY_GAP_M = 0.3;
+
+export const turned = (east: number, north: number, turnDeg: number): GroundPoint => {
+  const rad = (-turnDeg * Math.PI) / 180;
+  return {
+    east: east * Math.cos(rad) - north * Math.sin(rad),
+    north: east * Math.sin(rad) + north * Math.cos(rad),
+  };
+};
+
+/** The shift of a roof on screen from its place in the document; none on the ground. */
+export function shiftsOf(document: StudioDocument, shown: readonly Roof[]) {
+  const there = new Map(shown.map((roof) => [roof.id, roof.corners[0]]));
+  return (roofId: string | null | undefined): GroundPoint => {
+    if (roofId === null || roofId === undefined) return { east: 0, north: 0 };
+    const own = document.roofs.find((roof) => roof.id === roofId)?.corners[0];
+    const seen = there.get(roofId);
+    if (own === undefined || seen === undefined) return { east: 0, north: 0 };
+    return { east: seen.east - own.east, north: seen.north - own.north };
+  };
+}
+
+/** The found things still offered: not added, not removed. */
+export function offeredOf(
+  document: StudioDocument | null,
+  found: FoundRead,
+): readonly FoundObject[] {
+  if (document === null || found.kind !== 'ready') return [];
+  const answered = new Set([
+    ...(document.objectsSettled ?? []),
+    ...objectsOf(document).flatMap((object) => (object.found === undefined ? [] : [object.found])),
+  ]);
+  return found.value.filter((thing) => !answered.has(thing.key));
+}
+
+export const derived = (metres: number): SetMetres => ({
+  metres,
+  setBy: 'system',
+  tier: 'derived',
+});
+
+/** A found thing made real, at its true size from the scan. */
+export function objectOfFound(thing: FoundObject, kind: ObjectKind = thing.kind): SiteObject {
+  const base = objectOfKind(aKey(), kind, { at: thing.at, on: thing.roof });
+  return {
+    ...base,
+    width: derived(thing.width),
+    depth: derived(thing.depth),
+    height: derived(thing.height),
+    found: thing.key,
+    ...(thing.outline === null ? {} : { outline: thing.outline }),
+  };
+}
+
+/** Where a sight line meets a thing's box first, as its height; `null` when it misses. */
+function hitHeight(thing: ObjectShown, sight: SightAt): number | null {
+  const halfW = thing.width / 2 + REACH_M;
+  const halfD = thing.depth / 2 + REACH_M;
+  for (let k = 8; k >= 0; k -= 1) {
+    const up = thing.footM + (thing.height * k) / 8;
+    const p = sight(up);
+    if (p === null) continue;
+    const local = turned(p.east - thing.at.east, p.north - thing.at.north, -thing.turnDeg);
+    if (Math.abs(local.east) <= halfW && Math.abs(local.north) <= halfD) return up;
+  }
+  return null;
+}
+
+/** A neighbour placed by hand on a found building takes its outline and height from the scan. */
+export function neighbourAt(
+  kind: ObjectKind,
+  at: GroundPoint,
+  offered: readonly FoundObject[],
+): SiteObject | null {
+  if (kind !== 'neighbour') return null;
+  const building = offered.find(
+    (thing) =>
+      thing.kind === 'neighbour' &&
+      Math.abs(thing.at.east - at.east) <= thing.width / 2 &&
+      Math.abs(thing.at.north - at.north) <= thing.depth / 2,
+  );
+  return building === undefined ? null : objectOfFound(building);
+}
+
+export function hitOf(shown: readonly ObjectShown[], sight: SightAt): ObjectPick | null {
+  let best: { pick: ObjectPick; up: number } | null = null;
+  for (const thing of shown) {
+    if (thing.id === 'ghost') continue;
+    const up = hitHeight(thing, sight);
+    if (up === null || (best !== null && up <= best.up)) continue;
+    const pick: ObjectPick = thing.id.startsWith('found:')
+      ? { kind: 'found', key: thing.id.slice('found:'.length) }
+      : { kind: 'placed', id: thing.id };
+    best = { pick, up };
+  }
+  return best?.pick ?? null;
+}
+
+export function pickedOf(
+  pick: ObjectPick | null,
+  objects: readonly SiteObject[],
+  offered: readonly FoundObject[],
+  held: HeldNumber | null,
+): ObjectPicked | null {
+  if (pick === null) return null;
+  if (pick.kind === 'found') {
+    const thing = offered.find((t) => t.key === pick.key);
+    if (thing === undefined) return null;
+    const facts = OBJECT_KIND_FACTS[thing.kind];
+    return {
+      id: `found:${thing.key}`,
+      kind: thing.kind,
+      found: true,
+      canMove: false,
+      round: facts.form === 'round',
+      width: derived(thing.width),
+      depth: derived(thing.depth),
+      height: derived(thing.height),
+      keepClear: { metres: facts.keepClearM, setBy: 'system' },
+      castsShadow: facts.castsShadow,
+      blocksPanels: facts.blocksPanels,
+    };
+  }
+  const object = objects.find((o) => o.id === pick.id);
+  if (object === undefined) return null;
+  const facts = objectFactsOf(object);
+  const sized = (number: ObjectNumber, set: SetMetres): SetMetres =>
+    held?.number === number ? { metres: held.metres, setBy: 'person' } : set;
+  return {
+    id: object.id,
+    kind: objectKindOf(object.kind),
+    found: false,
+    canMove: facts.canMove,
+    round: facts.form === 'round',
+    width: sized('width', object.width),
+    depth: sized('depth', object.depth),
+    height: sized('height', object.height),
+    keepClear: sized(
+      'keepClear',
+      object.keepClear ?? { metres: objectKeepClearOf(object), setBy: 'system' },
+    ),
+    castsShadow: objectSwitchOf(object, 'castsShadow'),
+    blocksPanels: objectSwitchOf(object, 'blocksPanels'),
+  };
+}
+
+/** The note the job in hand or the picked thing gives: placing, the design full, a roof part, check one by one. */
+function noteInHand(
+  state: ObjectsStepState,
+  offered: readonly FoundObject[],
+  full: boolean,
+  picked: ObjectPicked | null,
+): ObjectsNote | null {
+  if (full) return { kind: 'full' };
+  if (state.job?.kind === 'placing') return { kind: 'placing', what: state.job.what };
+  if (picked?.found !== true) return null;
+  if (OBJECT_KIND_FACTS[picked.kind].inRoofStep === true) {
+    return { kind: 'roof_part', what: picked.kind };
+  }
+  if (state.checking === null) return null;
+  const at = offered.findIndex((thing) => `found:${thing.key}` === picked.id);
+  const thing = offered[at];
+  return thing === undefined
+    ? null
+    : { kind: 'checking', at: at + 1, of: offered.length, what: thing.kind, check: !thing.sure };
+}
+
+/** The note the finder gives once, when the step opens: what it found, nothing, or no data. */
+function noteOfFinds(offered: readonly FoundObject[], found: FoundRead): ObjectsNote | null {
+  if (found.kind === 'empty') return { kind: 'no_height_data' };
+  if (found.kind !== 'ready') return null;
+  const real = offered.filter((thing) => OBJECT_KIND_FACTS[thing.kind].inRoofStep !== true);
+  if (real.length === 0) return found.value.length === 0 ? { kind: 'nothing_found' } : null;
+  const counts = new Map<ObjectKind, number>();
+  for (const thing of real) counts.set(thing.kind, (counts.get(thing.kind) ?? 0) + 1);
+  return { kind: 'found', counts: [...counts].map(([what, count]) => ({ what, count })) };
+}
+
+/** The foot's one note in the Objects step; `null` with nothing to say. */
+export function noteOf(input: {
+  state: ObjectsStepState;
+  offered: readonly FoundObject[];
+  found: FoundRead;
+  full: boolean;
+  picked: ObjectPicked | null;
+}): ObjectsNote | null {
+  const { state, offered, found, full, picked } = input;
+  const inHand = noteInHand(state, offered, full, picked);
+  if (inHand !== null || state.foundSeen) return inHand;
+  return noteOfFinds(offered, found);
+}

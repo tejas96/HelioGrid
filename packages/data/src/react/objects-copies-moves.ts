@@ -1,0 +1,117 @@
+import {
+  type GroundPoint,
+  mirroredOf,
+  type ObjectRows,
+  type ObjectsStepEvent,
+  objectKeepClearOf,
+  objectMoved,
+  objectSpotAt,
+  objectsAdded,
+  type RoofScene,
+  rowsCount,
+  rowsOf,
+  type SightAt,
+  type SiteObject,
+  type StudioDocument,
+} from '@heliogrid/domain';
+import { bestSpotOf } from '@heliogrid/domain/studio-kernel';
+import { aKey } from '../client/creation-key';
+
+/**
+ * Rows, Mirror and Best spot (`T-M05-003`, chunk 5): each shows its glass copies first; one act
+ * places them, one Undo takes them back.
+ */
+export interface CopiesContext {
+  readonly present: () => StudioDocument | null;
+  readonly picked: () => SiteObject | null;
+  readonly commit: (next: StudioDocument | null) => boolean;
+  readonly dispatch: (event: ObjectsStepEvent) => void;
+  readonly rows: ObjectRows;
+  readonly setRows: (rows: ObjectRows) => void;
+  readonly preview: readonly SiteObject[];
+  readonly setPreview: (preview: readonly SiteObject[]) => void;
+  readonly scene: RoofScene;
+  readonly place: { readonly latitude: number; readonly longitude: number } | null;
+}
+
+/** The copies rows would make now, as glass. */
+export function rowsPreview(object: SiteObject, rows: ObjectRows): SiteObject[] {
+  return rowsOf(
+    object,
+    rows,
+    Array.from({ length: rowsCount(rows) }, (_, i) => `ghost:${i}`),
+  );
+}
+
+export function copiesMoves(context: CopiesContext) {
+  const { present, picked, commit, dispatch, setPreview } = context;
+  const roofOf = (object: SiteObject): readonly GroundPoint[] | null =>
+    present()?.roofs.find((roof) => roof.id === object.on)?.corners ?? null;
+  return {
+    openRows: () => {
+      const object = picked();
+      if (object === null) return;
+      dispatch({ type: 'open_rows' });
+      setPreview(rowsPreview(object, context.rows));
+    },
+    setRows: (rows: ObjectRows) => {
+      const object = picked();
+      context.setRows(rows);
+      if (object !== null) setPreview(rowsPreview(object, rows));
+    },
+    placeRows: () => {
+      const doc = present();
+      const object = picked();
+      if (doc === null || object === null) return;
+      const ids = Array.from({ length: rowsCount(context.rows) }, () => aKey());
+      if (commit(objectsAdded(doc, rowsOf(object, context.rows, ids)))) {
+        setPreview([]);
+        dispatch({ type: 'close_panel' });
+      }
+    },
+    mirror: () => {
+      setPreview([]);
+      dispatch({ type: 'start', job: 'mirror' });
+    },
+    /** While Mirror waits: a tap on a roof side or the middle line shows the glass copy. */
+    mirrorAt: (sight: SightAt) => {
+      const object = picked();
+      const corners = object === null ? null : roofOf(object);
+      const spot = objectSpotAt(context.scene, sight);
+      if (object === null || corners === null || spot === null) return;
+      setPreview([mirroredOf(object, corners, spot.at, 'ghost:mirror')]);
+    },
+    bestSpot: () => {
+      const object = picked();
+      const corners = object === null ? null : roofOf(object);
+      if (object === null || corners === null || context.place === null) return;
+      dispatch({ type: 'start', job: 'best' });
+      const best = bestSpotOf({
+        at: object.at,
+        halfWidth: object.width.metres / 2,
+        halfDepth: object.depth.metres / 2,
+        heightM: object.height.metres,
+        keepClearM: objectKeepClearOf(object),
+        roof: corners,
+        place: context.place,
+        year: new Date().getUTCFullYear(),
+      });
+      setPreview(best === null ? [] : [{ ...object, id: 'ghost:best', at: best }]);
+    },
+    /** The glass copies of Mirror or Best spot become real: one Undo step. */
+    placePreview: () => {
+      const doc = present();
+      const object = picked();
+      const [first] = context.preview;
+      if (doc === null || object === null || first === undefined) return;
+      const next =
+        first.id === 'ghost:best'
+          ? objectMoved(doc, object.id, { at: first.at, on: object.on ?? null })
+          : objectsAdded(doc, [{ ...first, id: aKey() }]);
+      if (commit(next)) {
+        setPreview([]);
+        dispatch({ type: 'stop' });
+      }
+    },
+  };
+}

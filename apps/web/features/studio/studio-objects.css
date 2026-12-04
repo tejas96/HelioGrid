@@ -1,0 +1,169 @@
+/* The Objects step (`T-M05-003`): its + list, the picked thing's bar at the foot, its sheet, Rows. */
+
+/* From the left column a panel opens to the right of its button, growing up from its foot. */
+.hg-studio-tools[data-side="left"] .hg-studio-view-panel[data-at="beside"] {
+  inset-inline: calc(100% + var(--sp-2)) auto;
+}
+
+.hg-studio-object-kinds[data-at="beside"] {
+  inline-size: calc(var(--sp-24) * 4);
+}
+
+.hg-studio-object-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-2);
+  padding-block-start: var(--sp-1);
+}
+
+.hg-studio-object-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+  border-radius: var(--r-md);
+  border: var(--hg-studio-line) solid transparent;
+  color: var(--text-primary);
+  text-align: center;
+  transition:
+    background var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.hg-studio-object-tile:hover {
+  background: var(--fill);
+}
+
+.hg-studio-object-tile:focus-visible {
+  border-color: var(--focus-ring);
+}
+
+.hg-studio-object-thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-sm);
+  object-fit: cover;
+  background: var(--surface-alt);
+  color: var(--text-secondary);
+}
+
+.hg-studio-object-name {
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+
+/* The picked thing's one small bar, and the job pills of the step: the name, then every act. */
+.hg-studio-object-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-inline-size: 0;
+}
+
+.hg-studio-object-bar-name {
+  display: flex;
+  flex-direction: column;
+  padding-inline: var(--sp-2);
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-medium);
+  color: var(--text-primary);
+}
+
+.hg-studio-object-bar-size {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-regular);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.hg-studio-object-count {
+  display: flex;
+  align-items: center;
+}
+
+.hg-studio-object-count-value {
+  min-inline-size: var(--sp-6);
+  font-family: var(--font-mono);
+  text-align: center;
+}
+
+.hg-studio-object-gap {
+  inline-size: calc(var(--sp-24) * 2);
+}
+
+/* The sheet stands where the roof's does: at the side on a desktop, at the foot on a phone. */
+.hg-studio-object-sheet {
+  position: absolute;
+  z-index: 3;
+  inset-block-end: calc(var(--studio-bar) + var(--sp-6));
+  inset-inline-end: calc(var(--studio-tool) + var(--sp-6));
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  inline-size: calc(var(--sp-24) * 3.5);
+  padding: var(--sp-2);
+  border-radius: var(--r-lg);
+  pointer-events: auto;
+}
+
+.hg-studio-object-sheet[data-room="phone"] {
+  inset-inline: var(--sp-2);
+  inset-block-end: var(--sp-2);
+  inline-size: auto;
+}
+
+.hg-studio-object-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  inline-size: 100%;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+}
+
+.hg-studio-object-row[data-open="true"] .hg-studio-object-row-head {
+  background: var(--fill);
+}
+
+.hg-studio-object-switches {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border-block-start: var(--hg-studio-line) solid var(--line-soft);
+}
+
+/* On a phone the picked thing's bar stands alone at the foot: the tools step aside until it goes;
+   the sheet holds the foot alone, and the + list leaves the top of the model in view. */
+@media (width < 968px) {
+  .hg-studio:has(.hg-studio-object-sheet) .hg-studio-bar {
+    visibility: hidden;
+  }
+
+  .hg-studio-object-kinds[data-at="foot"] {
+    max-block-size: calc(100dvh * 0.55);
+  }
+
+  .hg-studio:has(.hg-studio-object-bar, .hg-studio-object-sheet) .hg-studio-tools {
+    visibility: hidden;
+  }
+
+  .hg-studio-object-bar-name {
+    max-inline-size: calc(var(--sp-24) * 1.2);
+  }
+}
+
+/* In the panel's scrolling column the tabs and the grid keep their own height. */
+.hg-studio-object-kinds > * {
+  flex-shrink: 0;
+}
+
+.hg-studio-object-row-head .hg-sheet-row-label {
+  flex: 1;
+  text-align: start;
+}

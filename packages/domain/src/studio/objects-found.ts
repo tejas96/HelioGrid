@@ -1,0 +1,204 @@
+import type { GroundPoint } from './ground';
+import {
+  at,
+  boxOf,
+  type Cell,
+  canShade,
+  type FinderInput,
+  type FinderRoof,
+  heightOf,
+  inBox,
+  partsOf,
+  type Suns,
+  sunsOf,
+} from './objects-found-reads';
+import { treesOf } from './objects-found-trees';
+import { pointInside } from './roof-shape';
+import type { HeightGrid, SiteBuilding } from './site-data';
+import { type FoundObject, foundKeyOf, type ObjectKind } from './site-objects';
+
+/**
+ * The finder (`T-M05-003`, chunk 4): the things that can shade the roof, read from the site data
+ * the design already has — no new call. Trees and bushes stand off every building above the
+ * ground; neighbours are the scan's buildings that are not the house; bumps stand on a roof above
+ * its deck. Each keeps its true size from the scan and a ring: sure, or check. A thing is offered
+ * only when it can shade a roof on 21 Dec, 21 Mar or 21 Jun, any hour from 8:00 to 17:00.
+ */
+
+/** A bump stands this far above its roof's deck. */
+const BUMP_M = 0.6;
+/** Cells this close to a roof's edge are its parapet, never a bump. */
+const EDGE_M = 0.6;
+const BUMP_MIN_M2 = 0.5;
+/** A thing on a roof stands lower than this over it; past it is a tree's crown or a mast. */
+const BUMP_TOP_M = 6;
+/** A raised part wider than this is a roof level, the Roof step's. */
+const BUMP_MAX_M2 = 15;
+/** A neighbour's outline keeps at most this many corners (`OBJECT_OUTLINE_CORNERS_MAX`). */
+const OUTLINE_CORNERS = 24;
+
+/** At most `OUTLINE_CORNERS` corners: the least turning corners go first. */
+function outlineKept(outline: readonly GroundPoint[]): GroundPoint[] {
+  const kept = [...outline];
+  while (kept.length > OUTLINE_CORNERS) {
+    let least = 0;
+    let leastArea = Number.POSITIVE_INFINITY;
+    kept.forEach((p, i) => {
+      const a = kept[(i + kept.length - 1) % kept.length] as GroundPoint;
+      const b = kept[(i + 1) % kept.length] as GroundPoint;
+      const area = Math.abs(
+        (p.east - a.east) * (b.north - a.north) - (b.east - a.east) * (p.north - a.north),
+      );
+      if (area < leastArea) {
+        leastArea = area;
+        least = i;
+      }
+    });
+    kept.splice(least, 1);
+  }
+  return kept;
+}
+
+/** The scan's buildings that are not the house: plain blocks at their measured height. */
+function neighboursOf(input: FinderInput, suns: Suns): FoundObject[] {
+  const own = input.own.map((outline) => boxOf(outline));
+  const found: FoundObject[] = [];
+  for (const building of input.buildings) {
+    const box = boxOf(building.outline);
+    const middle = { east: (box.west + box.east) / 2, north: (box.south + box.north) / 2 };
+    if (own.some((b) => inBox(middle, b))) continue;
+    const height = building.heightM ?? scanTopOf(input, building) - building.groundM;
+    if (!(height > 1)) continue;
+    const top = building.groundM + height;
+    const radius = Math.hypot(box.east - box.west, box.north - box.south) / 2;
+    if (!canShade(middle, radius, top, input.roofs, suns)) continue;
+    found.push({
+      key: foundKeyOf('neighbour', middle),
+      kind: 'neighbour',
+      at: middle,
+      width: box.east - box.west,
+      depth: box.north - box.south,
+      height,
+      footM: building.groundM,
+      outline: outlineKept(building.outline),
+      roof: null,
+      sure: true,
+    });
+  }
+  return found;
+}
+
+/** The tallest the scan stands inside a building's outline. */
+function scanTopOf(input: FinderInput, building: SiteBuilding): number {
+  let top = Number.NEGATIVE_INFINITY;
+  const box = boxOf(building.outline);
+  for (const { surround: grid } of input.areas) {
+    for (let r = 0; r < grid.rows; r += 1) {
+      for (let c = 0; c < grid.cols; c += 1) {
+        const p = at(grid, { c, r });
+        if (inBox(p, box) && pointInside(p, building.outline))
+          top = Math.max(top, heightOf(grid, c, r));
+      }
+    }
+  }
+  return top;
+}
+
+/** What a bump on a roof is, by its size: a tank, a stair or lift room, or a box to check. */
+function bumpKind(areaM2: number, height: number): { kind: ObjectKind; sure: boolean } {
+  if (areaM2 >= 5 && height >= 2 && height <= 3.8) return { kind: 'stair_room', sure: false };
+  if (areaM2 <= 3.5 && height >= 0.8 && height <= 2.4)
+    return { kind: 'water_tank', sure: height >= 1 };
+  return { kind: 'other_box', sure: false };
+}
+
+/** The distance from a point to a ring's nearest side. */
+function edgeFar(p: GroundPoint, ring: readonly GroundPoint[]): number {
+  let far = Number.POSITIVE_INFINITY;
+  ring.forEach((a, i) => {
+    const b = ring[(i + 1) % ring.length] as GroundPoint;
+    const de = b.east - a.east;
+    const dn = b.north - a.north;
+    const t = Math.max(
+      0,
+      Math.min(1, ((p.east - a.east) * de + (p.north - a.north) * dn) / (de * de + dn * dn || 1)),
+    );
+    far = Math.min(far, Math.hypot(p.east - (a.east + t * de), p.north - (a.north + t * dn)));
+  });
+  return far;
+}
+
+/** A roof's cells off its parapet, with a height: the deck and what stands on it. */
+function roofCells(grid: HeightGrid, roof: FinderRoof): number[] {
+  const box = boxOf(roof.corners);
+  const inside: number[] = [];
+  for (let r = 0; r < grid.rows; r += 1) {
+    for (let c = 0; c < grid.cols; c += 1) {
+      const p = at(grid, { c, r });
+      const onDeck =
+        inBox(p, box) && pointInside(p, roof.corners) && edgeFar(p, roof.corners) >= EDGE_M;
+      if (onDeck && Number.isFinite(heightOf(grid, c, r))) inside.push(r * grid.cols + c);
+    }
+  }
+  return inside;
+}
+
+/** One bump as a found thing, sized from its cells above the deck. */
+function bumpOf(
+  grid: HeightGrid,
+  part: readonly Cell[],
+  deck: number,
+  roof: FinderRoof,
+): FoundObject | null {
+  const areaM2 = part.length * grid.stepM * grid.stepM;
+  if (areaM2 < BUMP_MIN_M2 || areaM2 > BUMP_MAX_M2) return null;
+  const b = boxOf(
+    part.map((cell) => at(grid, cell)),
+    grid.stepM / 2,
+  );
+  const top = Math.max(...part.map((cell) => heightOf(grid, cell.c, cell.r)));
+  const middle = { east: (b.west + b.east) / 2, north: (b.south + b.north) / 2 };
+  const { kind, sure } = bumpKind(areaM2, top - deck);
+  return {
+    key: foundKeyOf(kind, middle),
+    kind,
+    at: middle,
+    width: b.east - b.west,
+    depth: b.north - b.south,
+    height: top - deck,
+    footM: deck,
+    outline: null,
+    roof: roof.id,
+    sure,
+  };
+}
+
+/**
+ * The bumps on one roof in one grid: what stands above its deck — the roof's own top, which its
+ * height was read from — and no higher than a thing on a roof stands. A raised part as wide as a
+ * room level is the Roof step's to draw, never a thing here.
+ */
+function bumpsOn(grid: HeightGrid, roof: FinderRoof): FoundObject[] {
+  const mask = new Uint8Array(grid.heights.length);
+  for (const i of roofCells(grid, roof)) {
+    const rise = (grid.heights[i] as number) - roof.topM;
+    if (rise > BUMP_M && rise < BUMP_TOP_M) mask[i] = 1;
+  }
+  return partsOf(mask, grid.cols, grid.rows).flatMap(
+    (part) => bumpOf(grid, part, roof.topM, roof) ?? [],
+  );
+}
+
+/** The bumps on each roof: what stands above its deck, its parapet left out. */
+function bumpsOf(input: FinderInput): FoundObject[] {
+  return input.roofs.flatMap((roof) => input.areas.flatMap(({ grid }) => bumpsOn(grid, roof)));
+}
+
+/** Every thing found that can shade the roofs, in the order trees, neighbours, then bumps. */
+export function foundObjectsOf(input: FinderInput): readonly FoundObject[] {
+  if (input.areas.length === 0 || input.roofs.length === 0) return [];
+  const suns = sunsOf(input.place, input.year);
+  const all = [...treesOf(input, suns), ...neighboursOf(input, suns), ...bumpsOf(input)];
+  // Each place once: the first find there wins.
+  return [...new Map(all.reverse().map((thing) => [thing.key, thing])).values()].reverse();
+}

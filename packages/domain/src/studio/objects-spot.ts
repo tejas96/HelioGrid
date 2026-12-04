@@ -1,0 +1,88 @@
+import type { GroundPoint } from './ground';
+import type { ModelPoint, RoofScene, SightAt } from './roof-scene';
+import { pointInside } from './roof-shape';
+import { facePlane, onFace, type Sight, sightAt } from './roof-sight';
+
+/**
+ * Where a thing stands (`T-M05-003`, frame 7): on what is under it — a flat roof's top, a sloped
+ * face or the ground. A tap's line of sight meets the nearest of them; a thing's foot is read at
+ * its place on the roof it stands on, so a roof raised raises it.
+ */
+
+/** A place a thing can stand: the ground point, the roof under it by its place in the design, and its foot. */
+export interface ObjectSpot {
+  readonly at: GroundPoint;
+  /** The roof it stands on, by its place in the design; `null` on the ground. */
+  readonly roof: number | null;
+  readonly upM: number;
+}
+
+/** The parts a thing may stand on: a roof's own top, an open shed's sheet, a hole's floor. */
+const STANDS_ON = new Set(['body', 'sheet', 'floor']);
+/** How far above the tallest roof the line of sight is first read. */
+const ABOVE_M = 10;
+
+const insideWithout = (
+  at: GroundPoint,
+  outer: readonly GroundPoint[],
+  holes: readonly (readonly GroundPoint[])[],
+) => pointInside(at, outer) && !holes.some((hole) => pointInside(at, hole));
+
+/** Each flat top and sloped face a thing may stand on, as its roof and a height at a point. */
+function tops(scene: RoofScene) {
+  const flat = scene.prisms.filter((prism) => prism.top !== 'none' && STANDS_ON.has(prism.part));
+  return { flat, faces: scene.faces };
+}
+
+/** The face's height at a plan point, from its plane; `null` when the face stands upright. */
+function faceUpAt(corners: readonly ModelPoint[], at: GroundPoint): number | null {
+  const plane = facePlane(corners);
+  if (plane === null || Math.abs(plane.normal.h) < 1e-9) return null;
+  const { a, normal } = plane;
+  return a.up - (normal.e * (at.east - a.east) + normal.n * (at.north - a.north)) / normal.h;
+}
+
+/** Where a tap's line of sight first meets a roof top, a face or the ground; `null` off the map. */
+export function objectSpotAt(scene: RoofScene, sight: SightAt): ObjectSpot | null {
+  const highest = Math.max(0, ...scene.levels.map((level) => level.topM)) + ABOVE_M;
+  const from = sight(highest);
+  const to = sight(0);
+  if (to === null) return null;
+  if (from === null) return { at: to, roof: null, upM: 0 };
+  const line: Sight = { from: { ...from, up: highest }, to: { ...to, up: 0 } };
+  let best: ObjectSpot = { at: to, roof: null, upM: 0 };
+  const { flat, faces } = tops(scene);
+  for (const prism of flat) {
+    const at = sightAt(line, prism.topM);
+    if (prism.topM > best.upM && insideWithout(at, prism.outer, prism.holes)) {
+      best = { at, roof: prism.roof, upM: prism.topM };
+    }
+  }
+  for (const face of faces) {
+    const up = onFace(line, face.corners);
+    if (up === null || up <= best.upM) continue;
+    const at = sightAt(line, up);
+    if (!face.holes.some((hole) => pointInside(at, hole))) best = { at, roof: face.roof, upM: up };
+  }
+  return best;
+}
+
+/**
+ * A thing's foot on the roof it stands on, at its place: the top of the roof's flat part there, or
+ * its face's height there; off them, the roof's top. On the ground, 0.
+ */
+export function objectFootAt(scene: RoofScene, roof: number | null, at: GroundPoint): number {
+  if (roof === null) return 0;
+  const { flat, faces } = tops(scene);
+  let up: number | null = null;
+  for (const prism of flat) {
+    if (prism.roof !== roof || !insideWithout(at, prism.outer, prism.holes)) continue;
+    up = Math.max(up ?? prism.topM, prism.topM);
+  }
+  for (const face of faces) {
+    if (face.roof !== roof || !pointInside(at, face.corners)) continue;
+    const there = faceUpAt(face.corners, at);
+    if (there !== null) up = Math.max(up ?? there, there);
+  }
+  return up ?? scene.levels[roof]?.topM ?? 0;
+}

@@ -1,0 +1,185 @@
+import type { StudioDocument } from './document';
+import type { GroundPoint } from './ground';
+import type { SetMetres } from './roof-parts';
+import {
+  OBJECT_HEIGHT_MAX_M,
+  OBJECT_HEIGHT_MIN_M,
+  OBJECT_KEEP_CLEAR_MAX_M,
+  OBJECT_KIND_FACTS,
+  OBJECT_SIZE_MAX_M,
+  OBJECT_SIZE_MIN_M,
+  OBJECTS_MAX,
+  OBJECTS_SETTLED_MAX,
+  type ObjectKind,
+  type ObjectSwitch,
+  objectFactsOf,
+  type SiteObject,
+} from './site-objects';
+
+/**
+ * The Objects step's changes to the design document (`T-M05-003`): each takes the document and
+ * gives the next, so one change is one Undo step. A thing a person places takes its kind's usual
+ * size (`assumed`); a found thing takes the scan's (`derived`); a size a person sets is theirs
+ * (`estimated`).
+ */
+
+/** The things of a design: none on a design from before the Objects step. */
+export const objectsOf = (document: StudioDocument): readonly SiteObject[] =>
+  document.objects ?? [];
+
+/** Where a thing stands: a ground point and the roof under it, if any. */
+export interface ObjectPlace {
+  readonly at: GroundPoint;
+  /** The roof it stands on, by id; `null` on the ground. */
+  readonly on: string | null;
+}
+
+const kindSize = (metres: number): SetMetres => ({ metres, setBy: 'system', tier: 'assumed' });
+
+/** A new thing of a kind at a place, at the kind's usual size. */
+export function objectOfKind(
+  id: string,
+  kind: ObjectKind,
+  { at, on }: ObjectPlace,
+  turnDeg = 0,
+): SiteObject {
+  const { size } = OBJECT_KIND_FACTS[kind];
+  return {
+    id,
+    kind,
+    at,
+    turnDeg,
+    ...(on === null ? {} : { on }),
+    width: kindSize(size.width),
+    depth: kindSize(size.depth),
+    height: kindSize(size.height),
+  };
+}
+
+function withObjects(document: StudioDocument, objects: readonly SiteObject[]): StudioDocument {
+  return { ...document, objects };
+}
+
+/** The design with more things, or `null` when they would pass the cap (`OBJECTS_MAX`). */
+export function objectsAdded(
+  document: StudioDocument,
+  added: readonly SiteObject[],
+): StudioDocument | null {
+  const objects = objectsOf(document);
+  if (objects.length + added.length > OBJECTS_MAX) return null;
+  return withObjects(document, [...objects, ...added]);
+}
+
+/** The design with one thing changed; the same design when no thing has that id. */
+export function objectChanged(
+  document: StudioDocument,
+  id: string,
+  change: (object: SiteObject) => SiteObject,
+): StudioDocument {
+  const objects = objectsOf(document);
+  if (!objects.some((object) => object.id === id)) return document;
+  return withObjects(
+    document,
+    objects.map((object) => (object.id === id ? change(object) : object)),
+  );
+}
+
+/** The design without these things. */
+export function objectsRemoved(document: StudioDocument, ids: readonly string[]): StudioDocument {
+  const gone = new Set(ids);
+  return withObjects(
+    document,
+    objectsOf(document).filter((object) => !gone.has(object.id)),
+  );
+}
+
+/** A thing moved to a new place, on the roof under it or on the ground. */
+export function objectMoved(
+  document: StudioDocument,
+  id: string,
+  { at, on }: ObjectPlace,
+): StudioDocument {
+  return objectChanged(document, id, ({ on: _was, ...object }) => ({
+    ...object,
+    at,
+    ...(on === null ? {} : { on }),
+  }));
+}
+
+/** A thing turned, in degrees clockwise from north, kept in (-180, 180]. */
+export function objectTurned(
+  document: StudioDocument,
+  id: string,
+  turnDeg: number,
+): StudioDocument {
+  const kept = ((((turnDeg + 180) % 360) + 360) % 360) - 180;
+  return objectChanged(document, id, (object) => ({
+    ...object,
+    turnDeg: kept === -180 ? 180 : kept,
+  }));
+}
+
+/** The numbers a person sets on a thing. */
+export type ObjectNumber = 'width' | 'depth' | 'height' | 'keepClear';
+
+const ENDS: Readonly<Record<ObjectNumber, readonly [number, number]>> = {
+  width: [OBJECT_SIZE_MIN_M, OBJECT_SIZE_MAX_M],
+  depth: [OBJECT_SIZE_MIN_M, OBJECT_SIZE_MAX_M],
+  height: [OBJECT_HEIGHT_MIN_M, OBJECT_HEIGHT_MAX_M],
+  keepClear: [0, OBJECT_KEEP_CLEAR_MAX_M],
+};
+
+/** A number's ends: what the wire takes. */
+export const objectNumberEnds = (number: ObjectNumber): readonly [number, number] => ENDS[number];
+
+/**
+ * A number a person set, held to its ends and theirs (`estimated`). A round thing has one width:
+ * its depth follows it.
+ */
+export function objectSized(
+  document: StudioDocument,
+  id: string,
+  number: ObjectNumber,
+  metres: number,
+): StudioDocument {
+  const [low, high] = ENDS[number];
+  const set: SetMetres = { metres: Math.min(high, Math.max(low, metres)), setBy: 'person' };
+  return objectChanged(document, id, (object) => {
+    const round = objectFactsOf(object).form === 'round';
+    if (number === 'width' && round) return { ...object, width: set, depth: set };
+    return { ...object, [number]: set };
+  });
+}
+
+/** A number handed back to the system: the kind's value, or the scan's for a found thing. */
+export function objectNumberReset(
+  document: StudioDocument,
+  id: string,
+  number: ObjectNumber,
+  systemValue: SetMetres | null,
+): StudioDocument {
+  return objectChanged(document, id, (object) => {
+    if (number === 'keepClear') {
+      const { keepClear: _set, ...rest } = object;
+      return rest;
+    }
+    const facts = objectFactsOf(object);
+    return { ...object, [number]: systemValue ?? kindSize(facts.size[number]) };
+  });
+}
+
+/** A switch a person set: kept with who set it, so an off shows at the Result step. */
+export function objectSwitched(
+  document: StudioDocument,
+  id: string,
+  name: ObjectSwitch,
+  on: boolean,
+): StudioDocument {
+  return objectChanged(document, id, (object) => ({ ...object, [name]: { on, setBy: 'person' } }));
+}
+
+/** The found things a person answered, by the finder's key, each once, newest kept past the cap. */
+export function objectsSettled(document: StudioDocument, keys: readonly string[]): StudioDocument {
+  const settled = [...new Set([...(document.objectsSettled ?? []), ...keys])];
+  return { ...document, objectsSettled: settled.slice(-OBJECTS_SETTLED_MAX) };
+}

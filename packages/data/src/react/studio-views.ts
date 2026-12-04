@@ -1,6 +1,7 @@
 import {
   type History,
   historyAfter,
+  historyWithObjectsRiding,
   historyWithPlacesKept,
   type LidarEvent,
   type PictureChoice,
@@ -85,7 +86,11 @@ export function changeOf(
 ): (next: History<StudioDocument>) => void {
   return (next) => {
     if (!editable || next === latest.current) return;
-    const kept = historyWithPlacesKept(latest.current, next);
+    // A thing rides with its roof in the same step (`T-M05-003`), so one Undo brings both back.
+    const kept = historyWithObjectsRiding(
+      latest.current,
+      historyWithPlacesKept(latest.current, next),
+    );
     setHistory(kept);
     queue.put(kept.present);
   };

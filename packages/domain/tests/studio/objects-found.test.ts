@@ -1,0 +1,113 @@
+import { describe, expect, it } from 'vitest';
+import type { GroundPoint } from '../../src/studio/ground';
+import { foundObjectsOf } from '../../src/studio/objects-found';
+import type { FinderInput } from '../../src/studio/objects-found-reads';
+import type { HeightGrid } from '../../src/studio/site-data';
+
+/**
+ * The finder (`T-M05-003`, chunk 4) on a made-up height map: a house 10 m square and 6 m tall at the
+ * pin with a tank on its roof, a 14 m tree east of it, a neighbour west of it, and a tree too far to shade.
+ */
+const box = (west: number, south: number, east: number, north: number): GroundPoint[] => [
+  { east: west, north: south },
+  { east, north: south },
+  { east, north },
+  { east: west, north },
+];
+const HOUSE = box(-5, -5, 5, 5);
+const NEIGHBOUR = box(-22, -6, -12, 6);
+
+/** A grid of `stepM` cells over a square, its heights set by `heightAt`. */
+function gridOf(half: number, stepM: number, heightAt: (p: GroundPoint) => number): HeightGrid {
+  const cols = Math.round((2 * half) / stepM);
+  const heights = new Float32Array(cols * cols);
+  for (let r = 0; r < cols; r += 1) {
+    for (let c = 0; c < cols; c += 1) {
+      heights[r * cols + c] = heightAt({
+        east: -half + (c + 0.5) * stepM,
+        north: -half + (r + 0.5) * stepM,
+      });
+    }
+  }
+  return { west: -half, south: -half, stepM, cols, rows: cols, heights };
+}
+const inside = (p: GroundPoint, b: GroundPoint[]) =>
+  p.east >= (b[0]?.east ?? 0) &&
+  p.east <= (b[2]?.east ?? 0) &&
+  p.north >= (b[0]?.north ?? 0) &&
+  p.north <= (b[2]?.north ?? 0);
+const near = (p: GroundPoint, e: number, n: number, r: number) =>
+  Math.hypot(p.east - e, p.north - n) <= r;
+const world =
+  (withTree: boolean, treeM = 14) =>
+  (p: GroundPoint) => {
+    if (near(p, 2, 2, 0.6)) return 7.5; // a tank 1.5 m over the deck
+    if (inside(p, HOUSE)) return 6;
+    if (inside(p, NEIGHBOUR)) return 12;
+    if (withTree && near(p, 12, 0, 2.5)) return treeM;
+    if (near(p, 90, 90, 2.5)) return 14;
+    return 0;
+  };
+const input = (withTree = true, treeM = 14): FinderInput => ({
+  areas: [
+    {
+      grid: gridOf(10, 0.25, world(withTree, treeM)),
+      surround: gridOf(100, 1, world(withTree, treeM)),
+    },
+  ],
+  buildings: [
+    { outline: HOUSE, groundM: 0, heightM: 6, floorsAbove: null },
+    { outline: NEIGHBOUR, groundM: 0, heightM: 12, floorsAbove: null },
+  ],
+  own: [HOUSE],
+  roofs: [{ id: 'roof-1', corners: HOUSE, topM: 6 }],
+  place: { latitude: 18.52, longitude: 73.86 },
+  year: 2026,
+});
+
+describe('foundObjectsOf', () => {
+  const found = foundObjectsOf(input());
+
+  it('finds the tree that can shade the roof, at its size, and not the one too far away', () => {
+    const trees = found.filter((thing) => thing.kind === 'tree' || thing.kind === 'palm');
+    expect(trees).toHaveLength(1);
+    expect(trees[0]?.at.east).toBeCloseTo(12, 0);
+    expect(trees[0]?.height).toBeCloseTo(14, 0);
+    expect(trees[0]?.width).toBeGreaterThanOrEqual(4);
+  });
+
+  it('finds the neighbour with its outline and height, never the house', () => {
+    const blocks = found.filter((thing) => thing.kind === 'neighbour');
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0]?.height).toBe(12);
+    expect(blocks[0]?.outline).toHaveLength(4);
+  });
+
+  it('finds the tank on the roof, standing on its deck, on that roof', () => {
+    const tank = found.find((thing) => thing.roof === 'roof-1');
+    expect(tank?.kind).toBe('water_tank');
+    expect(tank?.footM).toBe(6);
+    expect(tank?.height).toBeCloseTo(1.5, 1);
+  });
+
+  it('gives each thing one key, the same on another read of the same data', () => {
+    expect(new Set(found.map((thing) => thing.key)).size).toBe(found.length);
+    expect(foundObjectsOf(input()).map((thing) => thing.key)).toEqual(
+      found.map((thing) => thing.key),
+    );
+  });
+
+  it('finds nothing with no height data or no roof', () => {
+    expect(foundObjectsOf({ ...input(), areas: [] })).toEqual([]);
+    expect(foundObjectsOf({ ...input(), roofs: [] })).toEqual([]);
+  });
+
+  it('a site with no tree finds none', () => {
+    expect(foundObjectsOf(input(false)).filter((thing) => thing.kind === 'tree')).toEqual([]);
+  });
+
+  it('a tree too low for its shadow to reach the roof on any of the checked hours is not offered', () => {
+    const low = foundObjectsOf(input(true, 8)).filter((thing) => thing.kind === 'tree');
+    expect(low).toEqual([]);
+  });
+});

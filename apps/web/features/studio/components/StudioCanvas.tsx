@@ -116,8 +116,7 @@ export function StudioCanvas({
   );
   const sunSky = useSunSky(studio, phoneFoot);
 
-  // A tap on the map: in the top view it is the plan's, or it shows a length that gave way; in 3D
-  // it opens the roof it lands on, met at each roof's own height.
+  // A tap on the map: the plan's, or a length's, in the top view; in 3D the roof it lands on.
   useStudioHaptics(studio);
   const { aim, aimAt, handlers } = useDrawPress(studio, drive, (x, y) => {
     studio.lidar.moves.why(false);
@@ -166,6 +165,7 @@ export function StudioCanvas({
             view={view}
             light={light ?? NOON_OVERHEAD}
             palette={palette}
+            objects={studio.objects.shown}
             free={room}
             still={still}
             heldView={studio.heldView}
