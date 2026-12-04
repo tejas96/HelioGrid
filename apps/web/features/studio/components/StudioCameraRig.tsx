@@ -188,10 +188,10 @@ export const StudioCameraRig = memo(function StudioCameraRig({
     pictured: metresPerPixel !== null,
   };
   const { posed, touched } = useViewMeeting(controls, load, (rig, meeting) => {
-    bindHands(rig, view);
+    bindHands(rig, view === 'top');
     poseFor(view, meeting === 'fly' && !still, meeting === 'fly');
   });
-  useStudioWheel(controls, map, drive, { still, view }, invalidate, touched);
+  useStudioWheel(controls, map, drive, still, invalidate, touched);
   useCameraHands(controls, map, view === 'top');
 
   useFrameOn(frameOn, reveal, controls, { camera, size, free, still, invalidate }, () =>
@@ -299,5 +299,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
     });
   });
 
-  return <CameraControls ref={controls} makeDefault smoothTime={still ? 0 : FLY_SECONDS} />;
+  return (
+    <CameraControls ref={controls} makeDefault smoothTime={still ? 0 : FLY_SECONDS} dollyToCursor />
+  );
 });
