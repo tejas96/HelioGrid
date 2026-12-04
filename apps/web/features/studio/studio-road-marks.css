@@ -40,6 +40,22 @@
   touch-action: none;
 }
 
+/* A finger held on a grip or on the camera drags it: the phone starts no pan of its own on the
+   target itself (the rule does not pass down from its holder), no text selection and no callout. */
+.hg-road-grip-hit,
+.hg-road-mark-hit {
+  touch-action: none;
+}
+
+.hg-road,
+.hg-road-top,
+.hg-road-design,
+.hg-road-mark {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
 .hg-road-grip[data-hidden="true"] {
   visibility: hidden;
 }

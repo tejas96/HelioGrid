@@ -8,6 +8,7 @@ import {
   onMapsRefused,
   type StreetPanorama,
   type StreetPhotoAnswer,
+  withoutMotionAsk,
 } from '../../../lib/google-maps';
 
 /**
@@ -139,6 +140,8 @@ export function useStreetViewer(road: RoadScreen, mapKey: string | undefined): S
     let gone = false;
     const heard: { remove(): void }[] = [];
     let sized: ResizeObserver | null = null;
+    // An iPhone is asked nothing of its motion sensors while this viewer lives.
+    let motionAsk: (() => void) | null = null;
     const failed = () => {
       if (!gone) latest.current.moves.failed();
     };
@@ -146,6 +149,7 @@ export function useStreetViewer(road: RoadScreen, mapKey: string | undefined): S
     void loadGoogleMaps(mapKey).then((maps) => {
       const first = latest.current;
       if (gone || first.photo === null) return;
+      motionAsk = withoutMotionAsk();
       const pano = new maps.StreetViewPanorama(node, {
         pano: first.photo.id,
         pov: { heading: first.aim?.headingDeg ?? 0, pitch: first.aim?.pitchDeg ?? 0 },
@@ -194,6 +198,7 @@ export function useStreetViewer(road: RoadScreen, mapKey: string | undefined): S
       unhear();
       for (const one of heard) one.remove();
       sized?.disconnect();
+      motionAsk?.();
       viewer.current = null;
       look.set(null);
     };
