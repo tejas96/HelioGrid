@@ -24,7 +24,7 @@ const ROAD = {
   east: /*i18n*/ { id: 'East' },
   south: /*i18n*/ { id: 'South' },
   west: /*i18n*/ { id: 'West' },
-  sideOff: /*i18n*/ { id: 'No street photo sees this side' },
+  sideOff: /*i18n*/ { id: 'No street photo on this side' },
   hint: /*i18n*/ { id: 'Drag the camera to look from another spot, or drag in the photo.' },
   hintPhone: /*i18n*/ { id: 'Drag the camera to look from another spot.' },
   finding: /*i18n*/ { id: 'Finding the street photo that sees this house…' },

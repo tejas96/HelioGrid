@@ -15876,8 +15876,8 @@ msgstr "इस घर की सड़क वाली कोई फ़ोटो
 
 #. js-lingui-explicit-id
 #: src/copy/studio-road.ts:27
-msgid "No street photo sees this side"
-msgstr "इस तरफ़ को दिखाने वाली सड़क की कोई फ़ोटो नहीं है"
+msgid "No street photo on this side"
+msgstr "इस तरफ़ सड़क की कोई फ़ोटो नहीं है"
 
 #. js-lingui-explicit-id
 #: src/copy/owner-dashboard.ts:75

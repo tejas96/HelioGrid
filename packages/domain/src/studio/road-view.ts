@@ -1,99 +1,12 @@
 import { type GroundBox, type GroundPoint, ringBox } from './ground';
+import type { RoadPhoto, RoadSide } from './road-sides';
 
 /**
  * The road view (`T-M05-002`, part i): the map provider's street photo of the house, with the
- * design drawn on it. This file holds what the view is — closed, beside the design, or big — and
- * which photo stands for each side of the house. It asks nothing of the provider: the screen does,
- * and tells the answers here.
+ * design drawn on it. This file holds what the view is — closed, beside the design, or big. Which
+ * photo stands for each side of the house is `road-sides.ts`'s. It asks nothing of the provider:
+ * the screen does, and tells the answers here.
  */
-
-/** The four sides a house is seen from. */
-export const ROAD_SIDES = ['north', 'east', 'south', 'west'] as const;
-export type RoadSide = (typeof ROAD_SIDES)[number];
-
-/** A street photo: the provider's name for it, and where it stands on the site's ground. */
-export interface RoadPhoto extends GroundPoint {
-  readonly id: string;
-}
-
-/** How far from the house's middle the provider is asked for a side's photo. */
-export const ROAD_ASK_REACH_M = 25;
-/** A photo farther than this from the house's middle shows a street, not the house. */
-export const ROAD_PHOTO_REACH_M = 60;
-
-const RADIANS = Math.PI / 180;
-const TURN = 360;
-
-/** The bearing from one point of the ground to another, clockwise from north, 0 to 360. */
-function bearingDeg(from: GroundPoint, to: GroundPoint): number {
-  const deg = Math.atan2(to.east - from.east, to.north - from.north) / RADIANS;
-  return (deg + TURN) % TURN;
-}
-
-/** The side of the house a photo stands on: a quarter turn each, north the one round 0°. */
-export function roadSideOf(house: GroundPoint, photo: GroundPoint): RoadSide {
-  const quarter = Math.floor(((bearingDeg(house, photo) + 45) % TURN) / 90);
-  return ROAD_SIDES[quarter] as RoadSide;
-}
-
-/** Where the provider is asked for each side's photo: out from the house's middle, that way. */
-export function roadAskPoints(house: GroundPoint): Readonly<Record<RoadSide, GroundPoint>> {
-  const out = ROAD_ASK_REACH_M;
-  return {
-    north: { east: house.east, north: house.north + out },
-    east: { east: house.east + out, north: house.north },
-    south: { east: house.east, north: house.north - out },
-    west: { east: house.east - out, north: house.north },
-  };
-}
-
-/**
- * The photo for each side of the house, from every photo the provider gave: the nearest one on
- * that side that sees the house, within reach; `null` where none does. A photo is told by where it
- * stands, never by which ask found it: an ask to the north may answer with a photo to the west.
- */
-export function roadPhotosBySide(
-  house: GroundPoint,
-  photos: readonly RoadPhoto[],
-  sees: (photo: RoadPhoto) => boolean,
-): Readonly<Record<RoadSide, RoadPhoto | null>> {
-  const far = (photo: GroundPoint) =>
-    Math.hypot(photo.east - house.east, photo.north - house.north);
-  const best: Record<RoadSide, RoadPhoto | null> = {
-    north: null,
-    east: null,
-    south: null,
-    west: null,
-  };
-  const known = new Set<string>();
-  for (const photo of [...photos].sort((a, b) => far(a) - far(b))) {
-    if (known.has(photo.id)) continue;
-    known.add(photo.id);
-    if (far(photo) > ROAD_PHOTO_REACH_M) continue;
-    const side = roadSideOf(house, photo);
-    if (best[side] === null && sees(photo)) best[side] = photo;
-  }
-  return best;
-}
-
-/** The side the road view opens on: the one whose photo stands nearest the house. */
-export function roadFirstSide(
-  house: GroundPoint,
-  sides: Readonly<Record<RoadSide, RoadPhoto | null>>,
-): RoadSide | null {
-  let first: RoadSide | null = null;
-  let nearest = Number.POSITIVE_INFINITY;
-  for (const side of ROAD_SIDES) {
-    const photo = sides[side];
-    if (photo === null) continue;
-    const far = Math.hypot(photo.east - house.east, photo.north - house.north);
-    if (far < nearest) {
-      nearest = far;
-      first = side;
-    }
-  }
-  return first;
-}
 
 /** Where the search for the house's photos stands. */
 export type RoadPhotos =

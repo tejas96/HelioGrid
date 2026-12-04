@@ -112,18 +112,17 @@ export function useStreetViewer(road: RoadScreen, mapKey: string | undefined): S
     latest.current = road;
   });
 
-  const { asks, house, toCoordinate } = road;
+  const { asks } = road;
   const finding = road.view.open !== 'closed' && road.view.photos.kind === 'finding';
   useEffect(() => {
-    if (!finding || mapKey === undefined || asks === null || house === null) return;
+    if (!finding || mapKey === undefined || asks === null) return;
     let gone = false;
     const failed = () => {
       if (!gone) latest.current.moves.failed();
     };
     const unhear = onMapsRefused(failed);
     void loadGoogleMaps(mapKey).then(async (maps) => {
-      const spots = [toCoordinate(house), asks.north, asks.east, asks.south, asks.west];
-      const photos = await photosRound(maps, spots);
+      const photos = await photosRound(maps, asks);
       if (gone) return;
       if (photos === null) failed();
       else latest.current.moves.found(photos);
@@ -132,7 +131,7 @@ export function useStreetViewer(road: RoadScreen, mapKey: string | undefined): S
       gone = true;
       unhear();
     };
-  }, [finding, mapKey, asks, house, toCoordinate]);
+  }, [finding, mapKey, asks]);
 
   const hasPhoto = road.photo !== null;
   useEffect(() => {

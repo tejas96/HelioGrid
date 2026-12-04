@@ -64,16 +64,22 @@ describe('the road view opens beside the design, in the top view', () => {
     expect(road(view).view.open).toBe('closed');
   });
 
-  it('asks the provider 25 m out from the roof’s middle, each way', async () => {
+  it('asks the provider out from each side of the roof, 10 m to 70 m', async () => {
     const view = await onSky();
     // Closed, it reads nothing of the roofs: a roof dragged draws nothing of it again.
     expect(road(view).asks).toBeNull();
     act(() => road(view).moves.toggle());
     const asks = road(view).asks;
     expect(asks).not.toBeNull();
-    const north = road(view).toGround(asks?.north ?? { latitude: 0, longitude: 0 });
+    expect(asks).toHaveLength(16);
+    const nowhere = { latitude: 0, longitude: 0 };
+    // The roof's north wall is 8 m north; its east wall 10 m east.
+    const north = road(view).toGround(asks?.[0] ?? nowhere);
     expect(north.east).toBeCloseTo(5, 3);
-    expect(north.north).toBeCloseTo(29, 3);
+    expect(north.north).toBeCloseTo(18, 3);
+    const farEast = road(view).toGround(asks?.[7] ?? nowhere);
+    expect(farEast.east).toBeCloseTo(80, 3);
+    expect(farEast.north).toBeCloseTo(4, 3);
   });
 
   it('stays open in the 3D view (board frame 20), and closes in LiDAR', async () => {
@@ -112,12 +118,19 @@ describe('the photo for each side', () => {
     expect(road(view).photo?.id).toBe('east');
   });
 
-  it('is not a photo whose lens looks at a wall: the scan stands between it and the roof', async () => {
+  it('is first a photo that sees the roof; one whose lens looks at a wall is a side’s only with no other', async () => {
     const view = await onSky();
     act(() => road(view).moves.toggle());
+    const east = () => {
+      const { photos } = road(view).view;
+      return photos.kind === 'found' ? photos.sides.east?.id : null;
+    };
     // Three metres from the 9 m block the scan holds, on its far side from the roof.
-    act(() => road(view).moves.found([photoAt(view, 'behind', 16, 6)]));
-    expect(road(view).view.photos.kind).toBe('none');
+    const behind = photoAt(view, 'behind', 16, 6);
+    act(() => road(view).moves.found([behind]));
+    expect(east()).toBe('behind');
+    act(() => road(view).moves.found([behind, photoAt(view, 'east', 40, 4)]));
+    expect(east()).toBe('east');
   });
 
   it('is none when the provider holds none here, and the search can be tried again after it failed', async () => {

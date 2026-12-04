@@ -12,8 +12,9 @@ import {
   ROAD_VIEW_START,
   type RoadPhoto,
   type RoadSide,
-  roadAskPoints,
+  roadAsks,
   roadFirstSide,
+  roadHouseMiddle,
   roadLinedUp,
   roadLineUpCleared,
   roadLineUpMovedM,
@@ -47,9 +48,9 @@ const ORIGIN: Coordinate = { latitude: 0, longitude: 0 };
 
 /**
  * The road view's state and moves (`T-M05-002`, part i). The screen opens the provider's viewer and
- * tells what it found; this hook picks the photo for each side (one that sees the house over the
- * height map), holds the line-up live under a drag, and saves it once — one Undo step, joined for
- * arrow keys pressed close together. It lives where `roadViewHasPlace` says: elsewhere it closes.
+ * tells what it found; this hook picks the photo for each side (`roadPhotosBySide`), holds the
+ * line-up live under a drag, and saves it once — one Undo step, joined for arrow keys pressed close
+ * together. It lives where `roadViewHasPlace` says: elsewhere it closes.
  */
 export function useRoadView(input: {
   readonly document: StudioDocument | null;
@@ -80,7 +81,8 @@ export function useRoadView(input: {
     () => (open && document !== null ? roadEdgesOf(document, scene) : NO_EDGES),
     [open, document, scene],
   );
-  const house = useMemo(() => roadHouseOf(edges), [edges]);
+  const roofs = useMemo(() => roadHouseOf(edges), [edges]);
+  const house = useMemo(() => roadHouseMiddle(roofs), [roofs]);
   const drawnShift = useMemo(() => roadDrawnShift(open ? document : null), [open, document]);
   const offered = pin !== null && (document?.roofs.length ?? 0) > 0;
   // Beside a map that is not the provider's own, its photo may not stand: it opens big.
@@ -145,7 +147,7 @@ export function useRoadView(input: {
       const edge = edges.flatMap((roof) =>
         roofEdgePoints(roof.ring.map(onMap), roof.topM - mapShift.lift),
       );
-      const sides = roadPhotosBySide(house, onGround, (photo) => {
+      const sides = roadPhotosBySide(roofs, onGround, (photo) => {
         const at = onMap(photo);
         const height = streetLevelAt(ground, at) + ROAD_CAMERA_OVER_STREET_M;
         return roadSees(ground, { ...at, height }, edge);
@@ -155,7 +157,7 @@ export function useRoadView(input: {
       act({
         kind: 'photos',
         photos: any ? { kind: 'found', sides } : { kind: 'none' },
-        first: roadFirstSide(house, sides),
+        first: roadFirstSide(roofs, sides),
       });
     },
     failed: () => act({ kind: 'photos', photos: { kind: 'failed' }, first: null }),
@@ -224,16 +226,10 @@ export function useRoadView(input: {
     const at = { east: photo.east - mapShift.east, north: photo.north - mapShift.north };
     return streetLevelAt(ground, at) + mapShift.lift;
   }, [photo, ground, mapShift]);
-  const asks = useMemo(() => {
-    if (house === null) return null;
-    const points = roadAskPoints(house);
-    return {
-      north: toCoordinate(points.north),
-      east: toCoordinate(points.east),
-      south: toCoordinate(points.south),
-      west: toCoordinate(points.west),
-    };
-  }, [house, toCoordinate]);
+  const asks = useMemo(
+    () => (roofs.length === 0 ? null : roadAsks(roofs).map(toCoordinate)),
+    [roofs, toCoordinate],
+  );
   // Sharp height data lays the design on the photo by itself: nothing asks for a line-up there.
   const sharp = document?.site?.dataStamp?.quality === 'high';
   const aim = useMemo(

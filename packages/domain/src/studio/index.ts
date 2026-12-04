@@ -71,6 +71,7 @@ export * from './plan-outline';
 export { planSizedByLength, roofsOnPlan } from './plan-sizing';
 export * from './road-camera';
 export * from './road-outline';
+export * from './road-sides';
 export * from './road-view';
 export type {
   DragResult,
