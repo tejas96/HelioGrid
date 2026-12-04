@@ -234,8 +234,11 @@ const pinned = StyleSheet.create({
   },
 });
 
-/** The scroll's foot: room for the pill, none above an act bar (it holds the inset), or Frame 8's. */
+/**
+ * The scroll's foot: room for the pill and a page gap above it, as the web's page keeps
+ * (`shell.css`); none above an act bar (it holds the inset); or Frame 8's.
+ */
 function footPadding(pill: boolean, foot: boolean, inset: number) {
-  if (pill) return { paddingBottom: underPill(inset) };
+  if (pill) return { paddingBottom: underPill(inset) + theme.spacing['sp-6'] };
   return foot ? { paddingBottom: 0 } : { paddingTop: 0, paddingBottom: inset };
 }
