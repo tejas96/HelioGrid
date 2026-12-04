@@ -95,20 +95,79 @@ function lensOf(camera: RoadCamera) {
   };
 }
 
-/** Where a point of the model shows on the photo; `null` behind the lens. */
-export function roadScreenOf(camera: RoadCamera, point: ModelPoint): RoadScreenPoint | null {
+/** A way from the lens, on the ground's east, up and north. */
+interface LensWay {
+  readonly east: number;
+  readonly up: number;
+  readonly north: number;
+}
+
+/**
+ * Where a way from the lens shows on the photo: the one step from the lens to the screen for the
+ * design and the sky alike. `null` where it lies less than `nearest` ahead of the lens.
+ */
+function onScreen(camera: RoadCamera, way: LensWay, nearest: number): RoadScreenPoint | null {
   const lens = lensOf(camera);
-  const east = point.east - camera.east;
-  const up = point.up - camera.heightM;
-  const north = point.north - camera.north;
-  const dot = (axis: { east: number; up: number; north: number }) =>
-    east * axis.east + up * axis.up + north * axis.north;
+  const dot = (axis: LensWay) => way.east * axis.east + way.up * axis.up + way.north * axis.north;
   const ahead = dot(lens.forward);
-  if (ahead < NEAR_M) return null;
+  if (ahead < nearest) return null;
   return {
     x: ((dot(lens.right) / (ahead * lens.across) + 1) / 2) * camera.width,
     y: ((1 - dot(lens.above) / (ahead * lens.upDown)) / 2) * camera.height,
   };
+}
+
+/** Where a point of the model shows on the photo; `null` behind the lens. */
+export function roadScreenOf(camera: RoadCamera, point: ModelPoint): RoadScreenPoint | null {
+  const way = {
+    east: point.east - camera.east,
+    up: point.up - camera.heightM,
+    north: point.north - camera.north,
+  };
+  return onScreen(camera, way, NEAR_M);
+}
+
+/**
+ * A way in the sky — a step toward the sun, as the scene names it (east, up, south) — must lie at
+ * least this far ahead of the lens (the cosine of its angle off the lens's axis) to be drawn: past
+ * it, near the photo's own side, a point flies far off the screen.
+ */
+const SKY_AHEAD_MIN = 0.1;
+
+/**
+ * Where a way in the sky shows on the photo (`T-M05-002`, part i, board frame 11): a point so far
+ * out that the lens's own place moves it not at all, so the sun and its path stand over every tree
+ * and roof of the photo, as they do in the sky. `null` behind the lens or off its side.
+ */
+export function roadSkyOf(
+  camera: RoadCamera,
+  toward: readonly [number, number, number],
+): RoadScreenPoint | null {
+  const [east, up, south] = toward;
+  return onScreen(camera, { east, up, north: -south }, SKY_AHEAD_MIN);
+}
+
+/**
+ * A path through the sky on the photo, as runs of points: the path breaks where it passes behind
+ * the lens or off its side, so no line is drawn across the photo between its two ends.
+ */
+export function roadSkyRuns(
+  camera: RoadCamera,
+  path: readonly (readonly [number, number, number])[],
+): readonly (readonly RoadScreenPoint[])[] {
+  const runs: RoadScreenPoint[][] = [];
+  let run: RoadScreenPoint[] = [];
+  for (const toward of path) {
+    const at = roadSkyOf(camera, toward);
+    if (at !== null) {
+      run.push(at);
+      continue;
+    }
+    if (run.length > 1) runs.push(run);
+    run = [];
+  }
+  if (run.length > 1) runs.push(run);
+  return runs;
 }
 
 /**

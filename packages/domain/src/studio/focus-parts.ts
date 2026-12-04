@@ -51,6 +51,13 @@ export interface FocusParts {
   readonly sun: 'shown' | 'hidden';
   /** The Road view tool, last in the foot's row: in the top view, once a roof stands. */
   readonly road: 'shown' | 'hidden';
+  /**
+   * The street photo big's Sun tool (board frame 11): it opens the studio's one time strip over the
+   * photo; `on` while the strip is open. On a phone the open strip's own × stands in for it.
+   */
+  readonly roadSun: 'shown' | 'on' | 'hidden';
+  /** The small design in the street photo big's corner; it steps aside while the strip has a phone's foot. */
+  readonly roadDesign: 'shown' | 'hidden';
 }
 
 export interface FocusFacts {
@@ -66,7 +73,7 @@ export interface FocusFacts {
   readonly slots: UndoSlots;
   /** LiDAR is on: the 3D view shows the scan, with LiDAR's own head and foot. */
   readonly lidar: boolean;
-  /** The time strip is open (the 3D view and LiDAR). */
+  /** The time strip is open (the 3D view, LiDAR and the street photo big). */
   readonly sunOpen: boolean;
   /** LiDAR holds the strip open (a wide screen, `lidarHoldsStrip`): the Sun tool has nothing to do. */
   readonly sunHeld: boolean;

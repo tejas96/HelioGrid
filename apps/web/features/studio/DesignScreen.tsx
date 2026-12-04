@@ -54,6 +54,7 @@ import './studio-lidar-sheet.css';
 import './studio-line-up.css';
 import './studio-road.css';
 import './studio-road-marks.css';
+import './studio-road-sun.css';
 
 /**
  * One design's own page (`SCR-M05-02`): the studio (`T-M05-002a`). It opens on the site in the flat

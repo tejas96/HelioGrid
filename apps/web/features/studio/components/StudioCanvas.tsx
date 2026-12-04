@@ -35,6 +35,7 @@ import { StudioLineUpSheet } from './StudioLineUpSheet';
 import { StudioLoupe } from './StudioLoupe';
 import { StudioMaterialPicker } from './StudioMaterialPicker';
 import { StudioRoad } from './StudioRoad';
+import { roadSunOf } from './StudioRoadSun';
 import { StudioRoofMarks } from './StudioRoofMarks';
 import type { RoofMarksHandle } from './StudioRoofs';
 import { StudioRoofsList } from './StudioRoofsList';
@@ -148,7 +149,7 @@ export function StudioCanvas({
         data-panel={footHolder !== 'bar'}
         data-lidar={lidarShown(studio)}
         data-road={road.view.open}
-        data-road-alone={road.bigOnly || road.view.lining}
+        data-road-alone={road.bigOnly || road.view.lining || parts.roadDesign === 'hidden'}
       >
         <div
           ref={scene}
@@ -184,7 +185,7 @@ export function StudioCanvas({
             roofMarks={roofMarks}
             screen={studio.screenProjector}
             lidar={lidar.layer}
-            sunSky={sunSky}
+            sunSky={view === 'top' ? null : sunSky}
             lineUp={lineUp.scene}
             plan={studio.own.plan}
             road={roadMark}
@@ -271,6 +272,7 @@ export function StudioCanvas({
         />
         <StudioRoad
           road={road}
+          sun={roadSunOf(sunSky, parts, moves)}
           viewer={street}
           words={words}
           units={studio.units}

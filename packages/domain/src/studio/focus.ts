@@ -1,7 +1,7 @@
 import type { FocusJob } from './focus-job';
 import { LINE_UP_JOBS } from './focus-line-up';
 import type { FocusFacts, FocusParts } from './focus-parts';
-import { ROAD_BIG, roadBesideAlone, roadToolShown } from './focus-road';
+import { ROAD_BIG, roadBesideAlone, roadSunParts, roadToolShown } from './focus-road';
 import { stripAlone, sunToolShown } from './focus-strip';
 
 export type { FocusFacts, FocusParts } from './focus-parts';
@@ -21,7 +21,7 @@ export type { FocusFacts, FocusParts } from './focus-parts';
 export const SAVED_MARK_MS = 1_500;
 
 /** A job's parts: the sun, the road view's tool and the 3D view's × follow from them (`focusOf`), never set by a job. */
-type JobParts = Omit<FocusParts, 'sun' | 'closeThreeD' | 'road'>;
+type JobParts = Omit<FocusParts, 'sun' | 'closeThreeD' | 'road' | 'roadSun' | 'roadDesign'>;
 
 const LOOKING_TOP: JobParts = {
   stepSwitcher: 'shown',
@@ -278,6 +278,7 @@ export function focusOf(facts: FocusFacts): FocusParts {
     lidar,
     sun,
     road: roadToolShown(facts, lidar) ? ('shown' as const) : ('hidden' as const),
+    ...roadSunParts(facts),
     undo: facts.slots.undo ? parts.undo : ('hidden' as const),
     redo: facts.slots.redo ? parts.redo : ('hidden' as const),
   };

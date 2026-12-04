@@ -215,13 +215,17 @@
 }
 
 /* The studio's own parts step aside for the big photo, out of sight and out of the tab order; the
-   save mark alone stays, under the road view's head, for a save that needs the person. */
+   save mark alone stays, under the road view's head, for a save that needs the person. The time
+   strip and its chart opened on the photo stay (board frame 11). */
 .hg-studio[data-road="big"]
 > :not(
   [data-road-part],
   .hg-road-sheet,
   .hg-road-design,
   .hg-road-note,
+  .hg-road-sun-tool,
+  .hg-time-strip,
+  .hg-sun-chart,
   .hg-studio-scene,
   .hg-studio-canvas-head,
   .hg-studio-foot-slot
@@ -236,6 +240,8 @@
 }
 
 .hg-studio[data-road="big"] > .hg-road-note,
+.hg-studio[data-road="big"] > .hg-time-strip,
+.hg-studio[data-road="big"] > .hg-sun-chart,
 .hg-studio > .hg-road-sheet {
   z-index: 4;
 }

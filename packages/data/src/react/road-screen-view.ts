@@ -11,6 +11,7 @@ import type {
   RoadView,
   SiteLineUp,
 } from '@heliogrid/domain';
+import type { SunSkyDay, SunSkyNow } from './sun-sky-view';
 
 /** A roof's top edge as the road view draws it: its outline at its true place, and its height. */
 export interface RoadRoofEdge {
@@ -33,6 +34,22 @@ export interface RoadLook {
   readonly width: number;
   readonly height: number;
 }
+
+/**
+ * The studio's one sun on a street photo (board frame 11), in the photo's box: the day picked as
+ * runs of one solid path, the other days as faint ghosts, the whole hours, and the sun. A path
+ * breaks where it leaves the lens. Far out, so it stands over every tree and roof of the photo.
+ */
+export interface RoadSky {
+  readonly path: readonly (readonly RoadScreenPoint[])[];
+  readonly ghosts: readonly (readonly (readonly RoadScreenPoint[])[])[];
+  readonly dots: readonly RoadScreenPoint[];
+  /** `null` while the sun is down, or out of the photo. */
+  readonly sun: RoadScreenPoint | null;
+}
+
+/** The sky with nothing of it on the photo: no photo, or no look of the viewer yet. */
+export const NO_SKY: RoadSky = { path: [], ghosts: [], dots: [], sun: null };
 
 /** What the road view draws on a photo, for a look of the viewer: asked on every frame it turns. */
 export interface RoadDraw {
@@ -61,6 +78,8 @@ export interface RoadDraw {
   ): SiteLineUp;
   /** Half the angle the photo sees across, at a zoom: the camera's cone on the design. */
   coneHalfDeg(zoom: number): number;
+  /** The time strip's sun on the photo, for a look of the viewer: its day and its moment. */
+  sky(look: RoadLook, day: SunSkyDay, now: SunSkyNow): RoadSky;
 }
 
 /**

@@ -43,6 +43,18 @@ export const STUDIO_ON_TOP = [
 ] as const;
 export type StudioOnTop = (typeof STUDIO_ON_TOP)[number];
 
+/**
+ * Over the street photo big, the time strip opened on it (board frame 11) stands on top of the
+ * photo: Back closes the calendar, the chart and the strip before the big view. Only the line-up
+ * sheet stands over it, and the strip closes when that opens.
+ */
+const STRIP: readonly StudioOnTop[] = ['calendar', 'chart', 'sun'];
+const STRIP_OVER_ROAD: readonly StudioOnTop[] = [
+  'roadlineup',
+  ...STRIP,
+  ...STUDIO_ON_TOP.filter((part) => part !== 'roadlineup' && !STRIP.includes(part)),
+];
+
 /** What is open now, as the list reads it. */
 export interface StudioOpenFacts {
   /** The line-up sheet, and Match a corner on it (the top view only). */
@@ -145,7 +157,8 @@ export function studioOnTop(facts: StudioOpenFacts): readonly StudioOnTop[] {
     corner: step.kind === 'idle' && step.picked !== null,
     roof: step.kind === 'idle' && step.roof !== null,
   };
-  return STUDIO_ON_TOP.filter((part) => open[part]);
+  const order = facts.road === 'big' ? STRIP_OVER_ROAD : STUDIO_ON_TOP;
+  return order.filter((part) => open[part]);
 }
 
 /** The parts that hold the foot, where the camera's room ends. */

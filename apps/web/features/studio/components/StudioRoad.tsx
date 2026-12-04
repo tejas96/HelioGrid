@@ -9,16 +9,19 @@ import type { StreetViewer } from '../hooks/use-street-viewer';
 import { RoadSides, StudioRoadBox } from './StudioRoadBox';
 import { StudioRoadNote } from './StudioRoadNote';
 import { StudioRoadSheet } from './StudioRoadSheet';
+import { type RoadSun, RoadSunTool } from './StudioRoadSun';
 
-/** The big view's own head, where the studio's stands: ×, the sides, Line up. */
+/** The big view's own head, where the studio's stands: ×, the sides, Line up, and on a desktop the Sun tool. */
 function RoadTop({
   road,
+  sun,
   words,
   phone,
   topRef,
   onOff,
 }: {
   road: RoadScreen;
+  sun: RoadSun;
   words: StudioCanvasWords;
   phone: boolean;
   topRef: Ref<HTMLDivElement>;
@@ -29,9 +32,13 @@ function RoadTop({
   const close = road.bigOnly
     ? { label: words.roadClose, onPress: moves.close }
     : { label: words.roadBack, onPress: moves.back };
-  // The note offers Line up itself while it says the design is not on the roof yet.
-  const lineUp =
-    view.photos.kind === 'found' && road.editor && !view.lining && road.note !== 'not_lined_up';
+  // The note offers Line up itself while it says the design is not on the roof yet; while the time
+  // strip holds the foot the note waits, so the head offers it.
+  const found = view.photos.kind === 'found';
+  const noted = road.note === 'not_lined_up' && sun.sky === null;
+  const lineUp = found && road.editor && !view.lining && !noted;
+  // On a phone the Sun tool stands at the foot, a thumb away.
+  const sunTool = found && !phone && !view.lining && sun.tool !== 'hidden';
   return (
     <div ref={topRef} className="hg-road-top" data-road-part="top">
       <span className="hg-road-top-close">
@@ -40,11 +47,14 @@ function RoadTop({
         </IconButton>
       </span>
       <RoadSides road={road} words={words} short={phone} onOff={onOff} />
-      {lineUp ? (
+      {lineUp || sunTool ? (
         <span className="hg-road-top-act">
-          <Button variant="secondary" size="sm" onClick={moves.lineUp}>
-            {words.roadLineUp}
-          </Button>
+          {lineUp ? (
+            <Button variant="secondary" size="sm" onClick={moves.lineUp}>
+              {words.roadLineUp}
+            </Button>
+          ) : null}
+          {sunTool ? <RoadSunTool sun={sun} words={words} at="head" /> : null}
         </span>
       ) : null}
     </div>
@@ -52,14 +62,52 @@ function RoadTop({
 }
 
 /**
- * The road view (`T-M05-002`, part i; board frames 1 to 10 and 13 to 19): the map provider's street
- * photo of the house with the design drawn on it. Beside the design it is a panel in a desktop's
- * top corner and a box across a phone's foot, which it holds alone; big, it fills the screen with
- * its own head — ×, the sides, Line up — and the design stands small in the corner. It holds how
- * the road view is laid out; every rule is the studio hook's.
+ * The big view's foot: the design small at its start — a press brings it back — and on a phone the
+ * Sun tool at its end, a thumb away. Both step aside while the strip has a phone's foot.
+ */
+function BigFoot({
+  road,
+  sun,
+  words,
+  phone,
+}: {
+  road: RoadScreen;
+  sun: RoadSun;
+  words: StudioCanvasWords;
+  phone: boolean;
+}) {
+  return (
+    <>
+      {phone && road.view.photos.kind === 'found' ? (
+        <RoadSunTool sun={sun} words={words} at="foot" />
+      ) : null}
+      {!road.bigOnly && sun.design === 'shown' ? (
+        <Pressable
+          className="hg-road-design"
+          accessibilityLabel={words.roadDesignBig}
+          ripple="none"
+          onPress={road.moves.beside}
+        >
+          <span className="hg-road-design-swap" aria-hidden="true">
+            <ShellGlyph name="expand" size="sm" tone="current" />
+          </span>
+        </Pressable>
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * The road view (`T-M05-002`, part i; board frames 1 to 19): the map provider's street photo of
+ * the house with the design drawn on it. Beside the design it is a panel in a desktop's top corner
+ * and a box across a phone's foot, which it holds alone; big, it fills the screen with its own
+ * head — ×, the sides, Line up, the Sun tool — and the design stands small in the corner. The time
+ * strip opened there holds the foot, so its note waits until it closes. It holds how the road view
+ * is laid out; every rule is the studio hook's.
  */
 export function StudioRoad({
   road,
+  sun,
   viewer,
   words,
   units,
@@ -68,6 +116,8 @@ export function StudioRoad({
   sheetRef,
 }: {
   road: RoadScreen;
+  /** The studio's one sun, which the street photo big shows (board frame 11). */
+  sun: RoadSun;
   viewer: StreetViewer;
   words: StudioCanvasWords;
   units: MeasurementSystem;
@@ -83,7 +133,7 @@ export function StudioRoad({
   const top = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLDivElement>(null);
   useRoadFocus(road.view, top, head);
-  const { view, moves } = road;
+  const { view } = road;
   const closed = view.open === 'closed';
   // What a press on an off side said goes with the road view.
   useEffect(() => {
@@ -104,26 +154,23 @@ export function StudioRoad({
           words={words}
           box={box}
           lining={lining}
+          sky={sun.sky}
           boxRef={boxRef}
           headRef={head}
           onOff={setSideOff}
         />
       )}
       {big ? (
-        <RoadTop road={road} words={words} phone={phone} topRef={top} onOff={setSideOff} />
+        <RoadTop
+          road={road}
+          sun={sun}
+          words={words}
+          phone={phone}
+          topRef={top}
+          onOff={setSideOff}
+        />
       ) : null}
-      {big && !road.bigOnly && !lining ? (
-        <Pressable
-          className="hg-road-design"
-          accessibilityLabel={words.roadDesignBig}
-          ripple="none"
-          onPress={moves.beside}
-        >
-          <span className="hg-road-design-swap" aria-hidden="true">
-            <ShellGlyph name="expand" size="sm" tone="current" />
-          </span>
-        </Pressable>
-      ) : null}
+      {big && !lining ? <BigFoot road={road} sun={sun} words={words} phone={phone} /> : null}
       {lining ? (
         <StudioRoadSheet
           footRef={sheetRef}
@@ -142,6 +189,7 @@ export function StudioRoad({
           onSideSeen={() => setSideOff(false)}
           hintShut={hintShut}
           onHintShut={() => setHintShut(true)}
+          strip={sun.sky !== null}
         />
       )}
     </>

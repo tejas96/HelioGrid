@@ -17,7 +17,9 @@ export type {
   RoadPhotoFound,
   RoadRoofEdge,
   RoadScreen,
+  RoadSky,
 } from './road-screen-view';
+export { NO_SKY } from './road-screen-view';
 export type {
   RoofSheetRowMoves,
   RoofSheetRowsState,
