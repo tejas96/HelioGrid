@@ -68,6 +68,80 @@ function placedShown(object: SiteObject, context: PlacedContext): ObjectShown {
   };
 }
 
+/** Nothing on the design, found, previewed or waiting to be placed. */
+const nothingToShow = (
+  objects: readonly unknown[],
+  offered: readonly unknown[],
+  preview: readonly unknown[],
+  placing: boolean,
+) => objects.length + offered.length + preview.length === 0 && !placing;
+
+/** Nothing to draw: one list for every render. */
+const NOTHING_SHOWN: readonly ObjectShown[] = [];
+
+/** The shown id of what is picked. */
+const pickedIdOf = (state: ObjectsStepState): string | null =>
+  state.picked === null
+    ? null
+    : state.picked.kind === 'placed'
+      ? state.picked.id
+      : `found:${state.picked.key}`;
+
+/** A found thing still glass, with its ring. */
+function foundShown(
+  thing: FoundObject,
+  plan: ReadonlyMap<string, ObjectDrawn>,
+  pickedId: string | null,
+): ObjectShown {
+  const facts = OBJECT_KIND_FACTS[thing.kind];
+  const id = `found:${thing.key}`;
+  return {
+    id,
+    kind: thing.kind,
+    form: facts.form,
+    model: facts.model,
+    modelSize: facts.size,
+    drawn: plan.get(id) ?? 'lod0',
+    at: thing.at,
+    footM: thing.footM,
+    width: thing.width,
+    depth: thing.depth,
+    height: thing.height,
+    turnDeg: 0,
+    outline: thing.outline,
+    look: 'glass',
+    ring: pickedId === id ? 'picked' : thing.sure ? 'sure' : 'check',
+    keepClearM: null,
+    casts: false,
+  };
+}
+
+/** The glass copy that waits for a tap, where the pointer is. */
+function ghostShown(state: ObjectsStepState, hover: HoverSpot | null): ObjectShown | null {
+  const job = state.job;
+  if (job?.kind === 'placing' && hover !== null) {
+    const facts = OBJECT_KIND_FACTS[job.what];
+    return {
+      id: 'ghost',
+      kind: job.what,
+      form: facts.form,
+      model: facts.model,
+      modelSize: facts.size,
+      drawn: 'lod0',
+      at: { east: hover.east, north: hover.north },
+      footM: hover.up,
+      ...facts.size,
+      turnDeg: 0,
+      outline: null,
+      look: 'glass',
+      ring: null,
+      keepClearM: null,
+      casts: false,
+    };
+  }
+  return null;
+}
+
 export function shownOf(input: {
   document: StudioDocument;
   shownRoofs: readonly Roof[];
@@ -79,8 +153,11 @@ export function shownOf(input: {
   hover: HoverSpot | null;
   /** Glass copies Rows, Mirror or Best spot show before they are placed. */
   preview: readonly SiteObject[];
-}): ObjectShown[] {
+}): readonly ObjectShown[] {
   const { document, shownRoofs, scene, objects, offered, state, held, hover, preview } = input;
+  if (nothingToShow(objects, offered, preview, state.job?.kind === 'placing' && hover !== null)) {
+    return NOTHING_SHOWN;
+  }
   const shift = shiftsOf(document, shownRoofs);
   const roofIndex = new Map(document.roofs.map((roof, i) => [roof.id, i]));
   const middle = scene.prisms[0]?.outer[0] ?? { east: 0, north: 0 };
@@ -99,12 +176,7 @@ export function shownOf(input: {
       corners: t.outline?.length,
     })),
   ]);
-  const pickedId =
-    state.picked === null
-      ? null
-      : state.picked.kind === 'placed'
-        ? state.picked.id
-        : `found:${state.picked.key}`;
+  const pickedId = pickedIdOf(state);
   const context = { shift, roofIndex, scene, plan, pickedId, held };
   const things: ObjectShown[] = objects.map((object) => placedShown(object, context));
   for (const copy of preview) {
@@ -118,49 +190,8 @@ export function shownOf(input: {
     });
   }
 
-  for (const thing of offered) {
-    const facts = OBJECT_KIND_FACTS[thing.kind];
-    const id = `found:${thing.key}`;
-    things.push({
-      id,
-      kind: thing.kind,
-      form: facts.form,
-      model: facts.model,
-      modelSize: facts.size,
-      drawn: plan.get(id) ?? 'lod0',
-      at: thing.at,
-      footM: thing.footM,
-      width: thing.width,
-      depth: thing.depth,
-      height: thing.height,
-      turnDeg: 0,
-      outline: thing.outline,
-      look: 'glass',
-      ring: pickedId === id ? 'picked' : thing.sure ? 'sure' : 'check',
-      keepClearM: null,
-      casts: false,
-    });
-  }
-  const job = state.job;
-  if (job?.kind === 'placing' && hover !== null) {
-    const facts = OBJECT_KIND_FACTS[job.what];
-    things.push({
-      id: 'ghost',
-      kind: job.what,
-      form: facts.form,
-      model: facts.model,
-      modelSize: facts.size,
-      drawn: 'lod0',
-      at: { east: hover.east, north: hover.north },
-      footM: hover.up,
-      ...facts.size,
-      turnDeg: 0,
-      outline: null,
-      look: 'glass',
-      ring: null,
-      keepClearM: null,
-      casts: false,
-    });
-  }
+  for (const thing of offered) things.push(foundShown(thing, plan, pickedId));
+  const ghost = ghostShown(state, hover);
+  if (ghost !== null) things.push(ghost);
   return things;
 }

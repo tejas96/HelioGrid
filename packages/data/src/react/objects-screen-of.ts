@@ -7,9 +7,11 @@ import {
   type ObjectPick,
   type ObjectsStepState,
   objectFactsOf,
+  objectFoundGroup,
   objectKeepClearOf,
   objectKindOf,
   objectOfKind,
+  objectSlideEnds,
   objectSwitchOf,
   objectsOf,
   type Read,
@@ -166,6 +168,8 @@ export function pickedOf(
       keepClear: { metres: facts.keepClearM, setBy: 'system' },
       castsShadow: facts.castsShadow,
       blocksPanels: facts.blocksPanels,
+      roofPart: facts.inRoofStep === true,
+      ends: endsOf(thing.width, thing.depth, thing.height, facts.keepClearM),
     };
   }
   const object = objects.find((o) => o.id === pick.id);
@@ -188,8 +192,23 @@ export function pickedOf(
     ),
     castsShadow: objectSwitchOf(object, 'castsShadow'),
     blocksPanels: objectSwitchOf(object, 'blocksPanels'),
+    roofPart: false,
+    ends: endsOf(
+      object.width.metres,
+      object.depth.metres,
+      object.height.metres,
+      objectKeepClearOf(object),
+    ),
   };
 }
+
+/** Each number's slider ends round its value now. */
+const endsOf = (width: number, depth: number, height: number, keepClear: number) => ({
+  width: objectSlideEnds('width', width),
+  depth: objectSlideEnds('depth', depth),
+  height: objectSlideEnds('height', height),
+  keepClear: objectSlideEnds('keepClear', keepClear),
+});
 
 /** The note the job in hand or the picked thing gives: placing, the design full, a roof part, check one by one. */
 function noteInHand(
@@ -197,6 +216,7 @@ function noteInHand(
   offered: readonly FoundObject[],
   full: boolean,
   picked: ObjectPicked | null,
+  checkTotal: number,
 ): ObjectsNote | null {
   if (full) return { kind: 'full' };
   if (state.job?.kind === 'placing') return { kind: 'placing', what: state.job.what };
@@ -205,11 +225,12 @@ function noteInHand(
     return { kind: 'roof_part', what: picked.kind };
   }
   if (state.checking === null) return null;
-  const at = offered.findIndex((thing) => `found:${thing.key}` === picked.id);
-  const thing = offered[at];
+  const thing = offered.find((each) => `found:${each.key}` === picked.id);
+  // Each answer takes one from the offered: the one in hand is the next of the total.
+  const of = Math.max(checkTotal, offered.length);
   return thing === undefined
     ? null
-    : { kind: 'checking', at: at + 1, of: offered.length, what: thing.kind, check: !thing.sure };
+    : { kind: 'checking', at: of - offered.length + 1, of, what: thing.kind, check: !thing.sure };
 }
 
 /** The note the finder gives once, when the step opens: what it found, nothing, or no data. */
@@ -218,9 +239,9 @@ function noteOfFinds(offered: readonly FoundObject[], found: FoundRead): Objects
   if (found.kind !== 'ready') return null;
   const real = offered.filter((thing) => OBJECT_KIND_FACTS[thing.kind].inRoofStep !== true);
   if (real.length === 0) return found.value.length === 0 ? { kind: 'nothing_found' } : null;
-  const counts = new Map<ObjectKind, number>();
-  for (const thing of real) counts.set(thing.kind, (counts.get(thing.kind) ?? 0) + 1);
-  return { kind: 'found', counts: [...counts].map(([what, count]) => ({ what, count })) };
+  const counts = { trees: 0, neighbours: 0, tanks: 0, others: 0 };
+  for (const thing of real) counts[objectFoundGroup(thing.kind)] += 1;
+  return { kind: 'found', counts };
 }
 
 /** The foot's one note in the Objects step; `null` with nothing to say. */
@@ -230,9 +251,11 @@ export function noteOf(input: {
   found: FoundRead;
   full: boolean;
   picked: ObjectPicked | null;
+  /** How many found things Check one by one started with. */
+  checkTotal: number;
 }): ObjectsNote | null {
-  const { state, offered, found, full, picked } = input;
-  const inHand = noteInHand(state, offered, full, picked);
+  const { state, offered, found, full, picked, checkTotal } = input;
+  const inHand = noteInHand(state, offered, full, picked, checkTotal);
   if (inHand !== null || state.foundSeen) return inHand;
   return noteOfFinds(offered, found);
 }

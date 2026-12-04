@@ -49,8 +49,13 @@ function partsAt(file: string): Promise<readonly ModelPart[]> {
 }
 
 /** Each file's parts once they have come; a file still on its way, or failed, is absent. */
-export function useModelParts(files: readonly string[]): ReadonlyMap<string, readonly ModelPart[]> {
+export function useModelParts(files: readonly string[]): {
+  readonly come: ReadonlyMap<string, readonly ModelPart[]>;
+  /** The files that could not be read: their things are drawn as plain shapes. */
+  readonly failed: ReadonlySet<string>;
+} {
   const [come, setCome] = useState<ReadonlyMap<string, readonly ModelPart[]>>(() => new Map());
+  const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set());
   const wanted = files.join('|');
   useEffect(() => {
     let live = true;
@@ -60,11 +65,13 @@ export function useModelParts(files: readonly string[]): ReadonlyMap<string, rea
           if (!live) return;
           setCome((before) => (before.has(file) ? before : new Map(before).set(file, parts)));
         })
-        .catch(() => undefined);
+        .catch(() => {
+          if (live) setFailed((before) => new Set(before).add(file));
+        });
     }
     return () => {
       live = false;
     };
   }, [wanted]);
-  return come;
+  return { come, failed };
 }

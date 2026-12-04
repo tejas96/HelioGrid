@@ -3,14 +3,15 @@ import {
   type Coordinate,
   type History,
   historyAfter,
+  OBJECT_KIND_FACTS,
   OBJECT_ROWS_START,
   OBJECTS_STEP_START,
   type ObjectKind,
   type ObjectRows,
   objectKindOf,
-  objectKindsOn,
   objectNumberReset,
   objectOfKind,
+  objectReseated,
   objectSized,
   objectSpotAt,
   objectSwitched,
@@ -25,10 +26,9 @@ import {
   type SiteObject,
   type StudioDocument,
 } from '@heliogrid/domain';
-import { objectShadeOf } from '@heliogrid/domain/studio-kernel';
 import { useEffect, useMemo, useReducer, useState } from 'react';
 import { aKey } from '../client/creation-key';
-import { copiesMoves, useSunTaken } from './objects-copies-moves';
+import { copiesMoves, useObjectsReads } from './objects-copies-moves';
 import { foundMoves } from './objects-found-moves';
 import {
   COPY_GAP_M,
@@ -72,6 +72,9 @@ export interface ObjectsInput {
   readonly sunOpen: boolean;
 }
 
+/** No thing on the design: one list for every render. */
+const NO_THINGS: readonly SiteObject[] = [];
+
 /** The Objects step: its view and its acts (`T-M05-003`). Each change is one Undo step. */
 export function useObjectsStep(input: ObjectsInput): ObjectsScreen {
   const { document, latest, change, editable, here, scene, shownRoofs, found, fits } = input;
@@ -81,14 +84,17 @@ export function useObjectsStep(input: ObjectsInput): ObjectsScreen {
   const [full, setFull] = useState(false);
   const [rows, setRows] = useState<ObjectRows>(OBJECT_ROWS_START);
   const [preview, setPreview] = useState<readonly SiteObject[]>([]);
+  const [checkTotal, setCheckTotal] = useState(0);
   const offered = useMemo(() => offeredOf(document, found), [document, found]);
-  const objects = useMemo(() => (document === null ? [] : objectsOf(document)), [document]);
+  const objects = useMemo(() => (document === null ? NO_THINGS : objectsOf(document)), [document]);
 
   // A thing taken away by Undo, or by a roof that went, is no longer picked.
   const pick = state.picked;
   const pickedGone = pick?.kind === 'placed' && !objects.some((object) => object.id === pick.id);
   useEffect(() => {
-    if (pickedGone) dispatch({ type: 'pick', pick: null });
+    if (!pickedGone) return;
+    setPreview([]);
+    dispatch({ type: 'pick', pick: null });
   }, [pickedGone]);
 
   const shown = useMemo(
@@ -143,7 +149,7 @@ export function useObjectsStep(input: ObjectsInput): ObjectsScreen {
     ...{ present, picked: pickedObject, commit, dispatch, rows, setRows, preview, setPreview },
     ...{ scene, place: input.place },
   });
-  const finds = foundMoves({ present, commit, dispatch, state, offered });
+  const finds = foundMoves({ present, commit, dispatch, state, offered, setCheckTotal });
   const moves: ObjectsMoves = useStableMoves({
     ...copies,
     ...finds,
@@ -158,15 +164,25 @@ export function useObjectsStep(input: ObjectsInput): ObjectsScreen {
       setHover(null);
       dispatch({ type: 'reset' });
     },
-    openKinds: () => dispatch({ type: 'open_kinds' }),
+    openKinds: () => {
+      setPreview([]);
+      dispatch({ type: 'open_kinds' });
+    },
     changeKind: () => dispatch({ type: 'open_kinds', change: true }),
-    openList: () => dispatch({ type: 'open_list' }),
+    openList: () => {
+      setPreview([]);
+      dispatch({ type: 'open_list' });
+    },
     closePanel: () => {
       setPreview([]);
       dispatch({ type: 'close_panel' });
     },
     tab: (tab) => dispatch({ type: 'tab', tab }),
-    pickKind: (kind) => dispatch({ type: 'pick_kind', kind }),
+    // A stair or lift room is the Roof step's (owner ruling): its tile goes there.
+    pickKind: (kind) =>
+      OBJECT_KIND_FACTS[kind].inRoofStep === true
+        ? input.setHere(false)
+        : dispatch({ type: 'pick_kind', kind }),
     stop: () => {
       setHover(null);
       setPreview([]);
@@ -192,18 +208,21 @@ export function useObjectsStep(input: ObjectsInput): ObjectsScreen {
       }
       return true;
     },
-    pick: (id) => dispatch({ type: 'pick', pick: id === null ? null : { kind: 'placed', id } }),
+    pick: (id) => {
+      setPreview([]);
+      dispatch({ type: 'pick', pick: id === null ? null : { kind: 'placed', id } });
+    },
     copy: () => {
       const doc = present();
       const object = pickedObject();
       if (doc === null || object === null) return;
       const step = turned(object.width.metres + COPY_GAP_M, 0, object.turnDeg);
       const { found: _key, ...plain } = object;
-      const copy: SiteObject = {
+      const copy = objectReseated(doc, {
         ...plain,
         id: aKey(),
         at: { east: object.at.east + step.east, north: object.at.north + step.north },
-      };
+      });
       if (commit(objectsAdded(doc, [copy]))) {
         dispatch({ type: 'placed', id: copy.id, kind: objectKindOf(copy.kind) });
       }
@@ -246,30 +265,16 @@ export function useObjectsStep(input: ObjectsInput): ObjectsScreen {
     },
   });
 
-  const kinds = useMemo(() => {
-    const inTab = objectKindsOn(state.tab);
-    const recent = state.recent.filter((kind) => inTab.includes(kind));
-    return [...recent, ...inTab.filter((kind) => !recent.includes(kind))];
-  }, [state.tab, state.recent]);
-  const note = noteOf({ state, offered, found, full, picked });
-  const previewCount = preview.length;
-  const shadeCuts = useMemo(
-    () => (document === null ? [] : objectShadeOf(document, scene).cuts),
-    [document, scene],
+  const note = useMemo(
+    () => noteOf({ state, offered, found, full, picked, checkTotal }),
+    [state, offered, found, full, picked, checkTotal],
   );
-  const sunShare = useSunTaken(input.sunOpen ? state.picked : null, document, input.place);
-  return {
-    here,
-    shown,
-    count: objects.length,
-    state,
-    kinds,
-    picked,
-    note,
-    rows,
-    previewCount,
-    sunShare,
-    shadeCuts,
-    moves,
-  };
+  const { kinds, shadeCuts, sunShare } = useObjectsReads(state, document, scene, input);
+  const count = objects.length;
+  const previewCount = preview.length;
+  const screen = { here, shown, count, state, kinds, picked, note, rows, previewCount, sunShare };
+  const parts = { ...screen, shadeCuts, moves };
+  // The same object while each of its parts is, so the studio's memoised parts stay put.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: every part of the screen is a dependency
+  return useMemo(() => parts, Object.values(parts));
 }

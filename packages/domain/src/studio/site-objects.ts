@@ -191,3 +191,22 @@ export interface FoundObject {
   readonly roof: string | null;
   readonly sure: boolean;
 }
+
+/** How the Found note counts a kind: as a tree, a neighbour, a tank, or another thing. */
+export type ObjectFoundGroup = 'trees' | 'neighbours' | 'tanks' | 'others';
+
+const FOUND_GROUPS: Partial<Readonly<Record<ObjectKind, ObjectFoundGroup>>> = {
+  tree: 'trees',
+  palm: 'trees',
+  bush: 'trees',
+  neighbour: 'neighbours',
+  water_tank: 'tanks',
+  water_tank_stand: 'tanks',
+  water_tank_rcc: 'tanks',
+  solar_heater: 'tanks',
+};
+
+/** The group the Found note counts a kind in. */
+export function objectFoundGroup(kind: ObjectKind): ObjectFoundGroup {
+  return FOUND_GROUPS[kind] ?? 'others';
+}

@@ -1,19 +1,9 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
 import type { ObjectsScreen, SteadyStudio } from '@heliogrid/data/react';
-import type { ObjectKind } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button } from '@heliogrid/ui';
 import type { ReactNode } from 'react';
-
-/** The kinds the Found note counts as trees and as tanks; a neighbour is its own; the rest are other things. */
-const TREES: readonly ObjectKind[] = ['tree', 'palm', 'bush'];
-const TANKS: readonly ObjectKind[] = [
-  'water_tank',
-  'water_tank_stand',
-  'water_tank_rcc',
-  'solar_heater',
-];
 
 /** One note as the foot's bar takes it (`StudioBarViews.tsx`'s candidate). */
 export interface ObjectsNoteCandidate {
@@ -38,23 +28,10 @@ export function objectsCandidate(
   const { note, moves } = studio.objects;
   if (note === null) return null;
   switch (note.kind) {
-    case 'found': {
-      const count = (kinds: readonly ObjectKind[] | null) =>
-        note.counts
-          .filter(({ what }) =>
-            kinds === null
-              ? what !== 'neighbour' && !TREES.includes(what) && !TANKS.includes(what)
-              : kinds.includes(what),
-          )
-          .reduce((sum, { count: n }) => sum + n, 0);
+    case 'found':
       return {
         tone: 'info',
-        line: words.objectsFound({
-          trees: count(TREES),
-          neighbours: count(['neighbour']),
-          tanks: count(TANKS),
-          others: count(null),
-        }),
+        line: words.objectsFound(note.counts),
         act: { label: words.objectsAddAll, onPress: moves.addAll },
         chips: (
           <Button variant="secondary" size="sm" onClick={moves.checkOneByOne}>
@@ -63,7 +40,6 @@ export function objectsCandidate(
         ),
         onClose: moves.closeNote,
       };
-    }
     case 'checking':
       return {
         tone: note.check ? 'warning' : 'info',

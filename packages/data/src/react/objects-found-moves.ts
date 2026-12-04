@@ -21,10 +21,12 @@ export interface FoundContext {
   readonly dispatch: (event: ObjectsStepEvent) => void;
   readonly state: ObjectsStepState;
   readonly offered: readonly FoundObject[];
+  /** Check one by one's total, fixed when it starts. */
+  readonly setCheckTotal: (total: number) => void;
 }
 
 export function foundMoves(context: FoundContext) {
-  const { present, commit, dispatch, state, offered } = context;
+  const { present, commit, dispatch, state, offered, setCheckTotal } = context;
   /** Check one by one goes on to the next found thing, or ends with none left. */
   const nextInCheck = (answered: string) => {
     if (state.checking === null) {
@@ -66,6 +68,7 @@ export function foundMoves(context: FoundContext) {
     },
     checkOneByOne: () => {
       const first = offered[0];
+      setCheckTotal(offered.length);
       dispatch({ type: 'check', at: 0 });
       if (first !== undefined) dispatch({ type: 'pick', pick: { kind: 'found', key: first.key } });
     },

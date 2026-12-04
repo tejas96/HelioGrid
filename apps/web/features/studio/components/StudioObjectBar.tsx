@@ -53,6 +53,7 @@ export function StudioObjectBar({
     </span>
   );
   if (picked.found) {
+    // A found stair or lift room is the Roof step's: Go to Roof, never Keep.
     return (
       <span className="hg-studio-object-bar">
         {name}
@@ -61,8 +62,12 @@ export function StudioObjectBar({
             <Button variant="secondary" size="sm" onClick={moves.removeFound}>
               {words.objectsRemove}
             </Button>
-            <Button variant="primary" size="sm" onClick={moves.keepFound}>
-              {words.objectsKeep}
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={picked.roofPart ? moves.leave : moves.keepFound}
+            >
+              {picked.roofPart ? words.objectsToRoof : words.objectsKeep}
             </Button>
           </>
         ) : null}
@@ -113,19 +118,12 @@ export function StudioObjectBar({
   );
 }
 
-/** A number's ends on its slider: the thing's own size ± half, held to what the wire takes. */
-const SLIDE = {
-  width: { low: 0.1, high: 30 },
-  depth: { low: 0.1, high: 30 },
-  height: { low: 0.1, high: 40 },
-  keepClear: { low: 0, high: 5 },
-} as const satisfies Record<ObjectNumber, { low: number; high: number }>;
-
 /** One number's row: its name and value; a tap opens its slider with − and +. */
 function NumberLine({
   label,
   number,
   set,
+  ends,
   open,
   onOpen,
   objects,
@@ -134,6 +132,8 @@ function NumberLine({
   label: string;
   number: ObjectNumber;
   set: SetMetres;
+  /** The slider's ends round the value (`objectSlideEnds`). */
+  ends: readonly [number, number];
   open: boolean;
   onOpen: () => void;
   objects: ObjectsScreen;
@@ -142,7 +142,6 @@ function NumberLine({
   const format = useFormat();
   const t = useTranslate();
   const text = (metres: number) => format.roofHeight(metres, units);
-  const ends = SLIDE[number];
   return (
     <div className="hg-studio-object-row" data-open={open}>
       <Pressable
@@ -156,8 +155,8 @@ function NumberLine({
       {open ? (
         <Slider
           value={set.metres}
-          min={Math.min(ends.low, set.metres)}
-          max={Math.max(ends.high, set.metres)}
+          min={ends[0]}
+          max={ends[1]}
           step={0.05}
           label={label as never}
           labelSpokenOnly
@@ -197,6 +196,7 @@ export function StudioObjectSheet({
       label={label}
       number={number}
       set={set}
+      ends={picked.ends[number]}
       open={open === number}
       onOpen={() => setOpen(open === number ? null : number)}
       objects={objects}

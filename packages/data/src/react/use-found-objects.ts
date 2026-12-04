@@ -23,15 +23,19 @@ export interface FoundInput {
  * The map is drawn moved by the line-up: the finder reads in the map's own places, and its finds
  * are moved back onto the picture.
  */
+/** The reads that carry nothing, one object each, so a part that shows them never draws again. */
+const LOADING: FoundRead = { kind: 'loading' };
+const EMPTY: FoundRead = { kind: 'empty' };
+
 export function useFoundObjects(input: FoundInput): FoundRead {
   const { here, read, grids, lineUp, roofs, scene, pin } = input;
   return useMemo((): FoundRead => {
     // A read still out, or failed (the site data's own note says so): nothing to say yet.
-    if (read.kind === 'loading' || read.kind === 'failed') return { kind: 'loading' };
+    if (read.kind === 'loading' || read.kind === 'failed') return LOADING;
     if (read.kind !== 'ready' || grids === null || grids.areas.length === 0 || pin === null) {
-      return { kind: 'empty' };
+      return EMPTY;
     }
-    if (!here) return { kind: 'loading' };
+    if (!here) return LOADING;
     const toMap = (p: { east: number; north: number }) => ({
       east: p.east - lineUp.east,
       north: p.north - lineUp.north,

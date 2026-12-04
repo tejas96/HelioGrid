@@ -1,6 +1,7 @@
 import type { StudioDocument } from './document';
 import type { GroundPoint } from './ground';
 import type { SetMetres } from './roof-parts';
+import { pointInside } from './roof-shape';
 import {
   OBJECT_HEIGHT_MAX_M,
   OBJECT_HEIGHT_MIN_M,
@@ -164,7 +165,11 @@ export function objectNumberReset(
       return rest;
     }
     const facts = objectFactsOf(object);
-    return { ...object, [number]: systemValue ?? kindSize(facts.size[number]) };
+    const value = systemValue ?? kindSize(facts.size[number]);
+    // A round thing has one width: its depth goes back with it.
+    if (number === 'width' && facts.form === 'round')
+      return { ...object, width: value, depth: value };
+    return { ...object, [number]: value };
   });
 }
 
@@ -182,4 +187,37 @@ export function objectSwitched(
 export function objectsSettled(document: StudioDocument, keys: readonly string[]): StudioDocument {
   const settled = [...new Set([...(document.objectsSettled ?? []), ...keys])];
   return { ...document, objectsSettled: settled.slice(-OBJECTS_SETTLED_MAX) };
+}
+
+/** How far a number's slider runs either way from its value; past it, the value is typed. */
+const SLIDE_SHARE = 0.5;
+/** A slider's ends at the least: a gap from nothing, a size from a hand's width. */
+const SLIDE_LEAST: Readonly<Record<ObjectNumber, readonly [number, number]>> = {
+  width: [OBJECT_SIZE_MIN_M, 2],
+  depth: [OBJECT_SIZE_MIN_M, 2],
+  height: [OBJECT_HEIGHT_MIN_M, 3],
+  keepClear: [0, 2],
+};
+
+/** A number's slider ends round its value (`T-M05-002` *Values*), inside what the wire takes. */
+export function objectSlideEnds(number: ObjectNumber, metres: number): readonly [number, number] {
+  const [low, high] = ENDS[number];
+  const [leastLow, leastHigh] = SLIDE_LEAST[number];
+  return [
+    Math.max(low, Math.min(leastLow, metres * (1 - SLIDE_SHARE))),
+    Math.min(high, Math.max(leastHigh, metres * (1 + SLIDE_SHARE))),
+  ];
+}
+
+/**
+ * A copy seated where it lands (`T-M05-003`): on the roof whose outline holds it — its first roof
+ * when that still does — else on the ground, so it never floats past a roof's edge.
+ */
+export function objectReseated(document: StudioDocument, object: SiteObject): SiteObject {
+  const holds = (corners: readonly GroundPoint[]) => pointInside(object.at, corners);
+  const first = document.roofs.find((roof) => roof.id === object.on);
+  if (first !== undefined && holds(first.corners)) return object;
+  const under = [...document.roofs].reverse().find((roof) => holds(roof.corners));
+  const { on: _was, ...rest } = object;
+  return under === undefined ? rest : { ...rest, on: under.id };
 }

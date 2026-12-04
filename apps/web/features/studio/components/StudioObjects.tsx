@@ -193,8 +193,16 @@ export const StudioObjects = memo(function StudioObjects({
     () => [...new Set([...groups.keys()].map((key) => key.split('#')[0] ?? ''))],
     [groups],
   );
-  const parts = useModelParts(files);
-  const plainThings = things.filter((thing) => thing.model === null || thing.drawn === 'box');
+  const { come: parts, failed } = useModelParts(files);
+  // A thing whose model could not be read is still drawn: as its plain box.
+  const fileOf = (thing: ObjectShown) =>
+    thing.model === null || !(thing.drawn in LEVEL)
+      ? null
+      : modelFileOf(thing.model, LEVEL[thing.drawn as keyof typeof LEVEL]);
+  const plainThings = things.filter((thing) => {
+    const file = fileOf(thing);
+    return thing.model === null || thing.drawn === 'box' || (file !== null && failed.has(file));
+  });
   return (
     <group>
       {[...groups].map(([key, group]) => {

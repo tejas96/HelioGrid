@@ -4,8 +4,11 @@ import {
   type ObjectPick,
   type ObjectRows,
   type ObjectsStepEvent,
+  type ObjectsStepState,
   objectKeepClearOf,
+  objectKindsOn,
   objectMoved,
+  objectReseated,
   objectSpotAt,
   objectsAdded,
   objectsOf,
@@ -16,9 +19,10 @@ import {
   type SiteObject,
   type StudioDocument,
 } from '@heliogrid/domain';
-import { bestSpotOf, sunTakenOf } from '@heliogrid/domain/studio-kernel';
+import { bestSpotOf, objectShadeOf, sunTakenOf } from '@heliogrid/domain/studio-kernel';
 import { useMemo } from 'react';
 import { aKey } from '../client/creation-key';
+import type { ObjectShadeCut } from './site-layer';
 
 /**
  * Rows, Mirror and Best spot (`T-M05-003`, chunk 5): each shows its glass copies first; one act
@@ -67,7 +71,8 @@ export function copiesMoves(context: CopiesContext) {
       const object = picked();
       if (doc === null || object === null) return;
       const ids = Array.from({ length: rowsCount(context.rows) }, () => aKey());
-      if (commit(objectsAdded(doc, rowsOf(object, context.rows, ids)))) {
+      const copies = rowsOf(object, context.rows, ids).map((copy) => objectReseated(doc, copy));
+      if (commit(objectsAdded(doc, copies))) {
         setPreview([]);
         dispatch({ type: 'close_panel' });
       }
@@ -110,7 +115,7 @@ export function copiesMoves(context: CopiesContext) {
       const next =
         first.id === 'ghost:best'
           ? objectMoved(doc, object.id, { at: first.at, on: object.on ?? null })
-          : objectsAdded(doc, [{ ...first, id: aKey() }]);
+          : objectsAdded(doc, [objectReseated(doc, { ...first, id: aKey() })]);
       if (commit(next)) {
         setPreview([]);
         dispatch({ type: 'stop' });
@@ -141,4 +146,34 @@ export function useSunTaken(
       year: new Date().getUTCFullYear(),
     });
   }, [pick, document, place]);
+}
+
+/** No cut: one list for every render. */
+const NO_CUTS: readonly ObjectShadeCut[] = [];
+
+/** What the step reads off the design each change: the + list's kinds, the shade cuts, the Sun label. */
+export function useObjectsReads(
+  state: ObjectsStepState,
+  document: StudioDocument | null,
+  scene: RoofScene,
+  input: {
+    readonly sunOpen: boolean;
+    readonly place: { readonly latitude: number; readonly longitude: number } | null;
+  },
+) {
+  const kinds = useMemo(() => {
+    const inTab = objectKindsOn(state.tab);
+    const recent = state.recent.filter((kind) => inTab.includes(kind));
+    return [...recent, ...inTab.filter((kind) => !recent.includes(kind))];
+  }, [state.tab, state.recent]);
+  const objects = document?.objects;
+  const shadeCuts = useMemo(
+    () =>
+      document === null || (objects?.length ?? 0) === 0
+        ? NO_CUTS
+        : objectShadeOf(document, scene).cuts,
+    [document, objects, scene],
+  );
+  const sunShare = useSunTaken(input.sunOpen ? state.picked : null, document, input.place);
+  return { kinds, shadeCuts, sunShare };
 }

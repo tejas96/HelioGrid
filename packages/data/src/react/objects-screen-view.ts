@@ -2,6 +2,7 @@ import type {
   GroundPoint,
   ObjectDrawn,
   ObjectForm,
+  ObjectFoundGroup,
   ObjectKind,
   ObjectNumber,
   ObjectRows,
@@ -63,12 +64,16 @@ export interface ObjectPicked {
   readonly keepClear: SetMetres;
   readonly castsShadow: boolean;
   readonly blocksPanels: boolean;
+  /** A stair or lift room found by the scan: the Roof step's, never a thing here. */
+  readonly roofPart: boolean;
+  /** Each number's slider ends round its value; past them it is typed. */
+  readonly ends: Readonly<Record<ObjectNumber, readonly [number, number]>>;
 }
 
 /** What the foot's one note says in this step. */
 export type ObjectsNote =
   /** Found things wait as glass: Add all, Check one by one. */
-  | { readonly kind: 'found'; readonly counts: readonly FoundCount[] }
+  | { readonly kind: 'found'; readonly counts: FoundCounts }
   /** Check one by one: which, of how many, and why it needs a look. */
   | {
       readonly kind: 'checking';
@@ -86,10 +91,8 @@ export type ObjectsNote =
   /** The design holds all it can: the add was refused. */
   | { readonly kind: 'full' };
 
-export interface FoundCount {
-  readonly what: ObjectKind;
-  readonly count: number;
-}
+/** What the Found note counts, by its groups (domain's `objectFoundGroup`). */
+export type FoundCounts = Readonly<Record<ObjectFoundGroup, number>>;
 
 export interface ObjectsMoves {
   /** Into the Objects step: it opens in 3D. */

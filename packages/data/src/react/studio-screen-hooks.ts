@@ -10,7 +10,7 @@ export type {
 } from './lidar-view';
 export type { LineUpMoves, LineUpScreen } from './line-up-view';
 export type {
-  FoundCount,
+  FoundCounts,
   ObjectPicked,
   ObjectShown,
   ObjectsMoves,
