@@ -84,4 +84,14 @@ describe('the shade field the 3D scene casts from', () => {
       shade?.field.casts[Math.floor((north + 20) / STEP_M) * 80 + Math.floor((east + 17) / STEP_M)];
     expect([at(3, 0), at(15, 0)]).toEqual([1, 10]);
   });
+
+  it('a found thing turned to cast none cuts the scan under it, and only there (T-M05-003)', () => {
+    // The 9 m neighbour stands in for a found tree a person turned off.
+    const extra = [{ outline: box(10, -4, 14, 4), topM: 9 }];
+    const shade = sceneShadeFieldOf(grids, { roofs: [], levels: [], extra }, NONE);
+    const at = (east: number, north: number) =>
+      shade?.field.casts[Math.floor((north + 20) / STEP_M) * 80 + Math.floor((east + 20) / STEP_M)];
+    expect(at(12, 0)).toBe(shade?.field.lowM);
+    expect(at(0, 0)).toBe(6);
+  });
 });

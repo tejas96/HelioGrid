@@ -4,7 +4,7 @@ import type { ObjectsScreen, SteadyStudio } from '@heliogrid/data/react';
 import type { ObjectKind } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button } from '@heliogrid/ui';
-import type { Candidate } from './StudioBarViews';
+import type { ReactNode } from 'react';
 
 /** The kinds the Found note counts as trees and as tanks; a neighbour is its own; the rest are other things. */
 const TREES: readonly ObjectKind[] = ['tree', 'palm', 'bush'];
@@ -15,13 +15,26 @@ const TANKS: readonly ObjectKind[] = [
   'solar_heater',
 ];
 
+/** One note as the foot's bar takes it (`StudioBarViews.tsx`'s candidate). */
+export interface ObjectsNoteCandidate {
+  readonly tone: 'info' | 'warning';
+  readonly line: TranslatedText;
+  readonly act?: { readonly label: TranslatedText; readonly onPress: () => void };
+  readonly chips?: ReactNode;
+  readonly onClose?: () => void;
+  readonly fades?: boolean;
+}
+
 /**
  * The Objects step's one note at the foot (`T-M05-003`, frames 1, 3, 5, 17, 18): what was found,
  * with Add all and Check one by one; the thing being checked, with Keep, Remove and Change kind; a
  * found stair room, with Go to Roof; nothing found, or no height data, said once; the design full.
  * A reader gets the words alone (`barMessagesOf`).
  */
-export function objectsCandidate(studio: SteadyStudio, words: StudioCanvasWords): Candidate | null {
+export function objectsCandidate(
+  studio: SteadyStudio,
+  words: StudioCanvasWords,
+): ObjectsNoteCandidate | null {
   const { note, moves } = studio.objects;
   if (note === null) return null;
   switch (note.kind) {

@@ -25,6 +25,7 @@ import {
   type SiteObject,
   type StudioDocument,
 } from '@heliogrid/domain';
+import { objectShadeOf } from '@heliogrid/domain/studio-kernel';
 import { useEffect, useMemo, useReducer, useState } from 'react';
 import { aKey } from '../client/creation-key';
 import { copiesMoves, useSunTaken } from './objects-copies-moves';
@@ -252,6 +253,10 @@ export function useObjectsStep(input: ObjectsInput): ObjectsScreen {
   }, [state.tab, state.recent]);
   const note = noteOf({ state, offered, found, full, picked });
   const previewCount = preview.length;
+  const shadeCuts = useMemo(
+    () => (document === null ? [] : objectShadeOf(document, scene).cuts),
+    [document, scene],
+  );
   const sunShare = useSunTaken(input.sunOpen ? state.picked : null, document, input.place);
   return {
     here,
@@ -264,6 +269,7 @@ export function useObjectsStep(input: ObjectsInput): ObjectsScreen {
     rows,
     previewCount,
     sunShare,
+    shadeCuts,
     moves,
   };
 }

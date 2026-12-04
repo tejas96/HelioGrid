@@ -28,6 +28,14 @@ export type GroundOutline = readonly { readonly east: number; readonly north: nu
 export interface DrawnCuts {
   readonly roofs: readonly { readonly corners: GroundOutline }[];
   readonly levels: RoofScene['levels'];
+  /** Where the things cut the scan's shade: a found thing turned to cast none (`T-M05-003`). */
+  readonly extra?: readonly ObjectShadeCut[];
+}
+
+/** A footprint where the scan's shade is cut, to a top (domain's `RoofCut`). */
+export interface ObjectShadeCut {
+  readonly outline: GroundOutline;
+  readonly topM: number;
 }
 
 /**

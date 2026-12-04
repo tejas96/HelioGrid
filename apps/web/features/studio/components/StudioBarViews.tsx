@@ -63,7 +63,7 @@ export interface BarFacts {
   readonly road: boolean;
 }
 
-export type Candidate = Pick<BarView, 'tone' | 'line'> &
+type Candidate = Pick<BarView, 'tone' | 'line'> &
   Partial<Pick<BarView, 'chips' | 'act' | 'onClose' | 'closeLabel' | 'closable' | 'sign'>> & {
     /**
      * `false`: a line that holds a job in hand, or waits to be read, never goes by itself. `true`

@@ -11,6 +11,7 @@ import type {
   SetMetres,
   SightAt,
 } from '@heliogrid/domain';
+import type { ObjectShadeCut } from './site-layer';
 
 /**
  * The Objects step's view model (`T-M05-003`): what the screen draws and what each act does. The
@@ -155,5 +156,7 @@ export interface ObjectsScreen {
   readonly previewCount: number;
   /** With the Sun on, the share of its roof's yearly sun the picked thing takes; else `null`. */
   readonly sunShare: number | null;
+  /** Where the scan's shade is cut in 3D: each found thing turned to cast none. */
+  readonly shadeCuts: readonly ObjectShadeCut[];
   readonly moves: ObjectsMoves;
 }

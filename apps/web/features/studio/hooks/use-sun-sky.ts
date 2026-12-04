@@ -44,8 +44,9 @@ export function useSunSky(studio: StudioScreen, phone: boolean): SunSkyShown | n
   // still: the whole site's field is too much work for each step of a height in hand.
   const roofs = studio.shown?.roofs;
   const levels = studio.scene.levels;
+  const extra = studio.objects.shadeCuts;
   const drawn = useSettled(
-    useMemo(() => ({ roofs: roofs ?? [], levels }), [roofs, levels]),
+    useMemo(() => ({ roofs: roofs ?? [], levels, extra }), [roofs, levels, extra]),
     FIELD_WAIT,
   );
   const { shadeFieldOf } = studio.site;
