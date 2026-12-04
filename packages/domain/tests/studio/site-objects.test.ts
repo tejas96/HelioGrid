@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { GROUND_REACH_M } from '../../src/studio/document';
 import { OBJECT_TABS } from '../../src/studio/object-kind-facts';
 import {
+  foundKeyOf,
+  OBJECT_FOUND_KEY_MAX,
   OBJECT_KIND_FACTS,
   OBJECT_KINDS,
   objectKeepClearOf,
@@ -91,5 +94,28 @@ describe('a stored thing', () => {
       { east: 3.33, north: 0 },
       { east: 0, north: 4.45 },
     ]);
+  });
+
+  it.each([
+    [
+      'the longest kind at the far corner of the reach',
+      'transmission_tower',
+      -(GROUND_REACH_M - 0.3),
+      -(GROUND_REACH_M - 0.3),
+    ],
+    ['a neighbour just off the pin', 'neighbour', -100.26, 0.24],
+  ] as const)('a found key fits its cap: %s', (_where, kind, east, north) => {
+    const key = foundKeyOf(kind, { east, north });
+    expect(key.length).toBeLessThanOrEqual(OBJECT_FOUND_KEY_MAX);
+    expect(key).toMatch(/^[a-z0-9:._-]+$/);
+  });
+
+  it('a found key is the same for the same place to half a metre', () => {
+    expect(foundKeyOf('tree', { east: 12.4, north: -3.1 })).toBe(
+      foundKeyOf('tree', { east: 12.6, north: -2.9 }),
+    );
+    expect(foundKeyOf('tree', { east: 12.4, north: -3.1 })).not.toBe(
+      foundKeyOf('tree', { east: 13.4, north: -3.1 }),
+    );
   });
 });

@@ -21,7 +21,7 @@ export const OBJECTS_READ_MAX = 500;
  * under the save's size limit.
  */
 export const OBJECTS_SETTLED_MAX = 500;
-/** A found thing's key: its kind and its place, short enough for the save's size limit. */
+/** A found thing's key: its kind and its place, short enough for the save's size limit (`foundKeyOf`). */
 export const OBJECT_FOUND_KEY_MAX = 24;
 /** A thing's width or depth: a thin pipe up to a transmission line's span. */
 export const OBJECT_SIZE_MIN_M = 0.05;
@@ -160,4 +160,16 @@ export function objectToCentimetre(object: SiteObject): SiteObject {
       : { keepClear: { ...keepClear, metres: centimetre(keepClear.metres) } }),
     ...(outline === undefined ? {} : { outline: outline.map(toCentimetre) }),
   };
+}
+
+/** How much of a kind's name a found thing's key keeps. */
+const KEY_KIND_CHARS = 6;
+
+/**
+ * A found thing's key: the start of its kind and its place to half a metre — the same on every
+ * read of the same data, and at most `OBJECT_FOUND_KEY_MAX` long anywhere within the site's reach.
+ */
+export function foundKeyOf(kind: ObjectKind, at: GroundPoint): string {
+  const half = (metres: number) => Math.round(metres * 2) / 2;
+  return `${kind.slice(0, KEY_KIND_CHARS)}:${half(at.east)}:${half(at.north)}`;
 }
