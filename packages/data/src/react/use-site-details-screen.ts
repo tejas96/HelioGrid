@@ -12,6 +12,7 @@ import {
   type SiteForm,
   type SiteFormEvent,
   type SiteLocationMode,
+  type SiteSeen,
   type SupplyPhase,
   sitePinMoved,
   siteSaveOf,
@@ -38,8 +39,11 @@ export interface SiteDetailsMoves {
   toDesign(designId: string): void;
 }
 
-/** Why the save came back undone: the lead closed meanwhile, or anything else. */
-export type SiteSaveFailure = 'host_closed' | 'other';
+/**
+ * Why the save came back undone: the lead closed meanwhile, someone saved the site since the form
+ * read it (the form now shows theirs), or anything else.
+ */
+export type SiteSaveFailure = 'host_closed' | 'site_changed' | 'other';
 
 export interface SiteDetailsShown {
   /** The design as read: who it is for, and whether the reader may change it. */
@@ -101,7 +105,10 @@ export interface SiteDetailsScreen {
 }
 
 /** What one press of *Start design* sends: the form, and whether the roofs may go. */
-type SiteSaveBody = NonNullable<ReturnType<typeof siteSaveOf>> & { readonly removeRoofs?: true };
+type SiteSaveBody = NonNullable<ReturnType<typeof siteSaveOf>> & {
+  readonly seen: SiteSeen;
+  readonly removeRoofs?: true;
+};
 
 const samePoint = (left: Coordinate | null, right: Coordinate | null): boolean =>
   left?.latitude === right?.latitude && left?.longitude === right?.longitude;
@@ -109,7 +116,8 @@ const samePoint = (left: Coordinate | null, right: Coordinate | null): boolean =
 const saveFailureOf = (failure: unknown): SiteSaveFailure | null => {
   // Roofs left behind are a question, never a failure line.
   if (failure === null || refusedFor(failure, 'roofs_off_site')) return null;
-  return refusedFor(failure, 'host_closed') ? 'host_closed' : 'other';
+  if (refusedFor(failure, 'host_closed')) return 'host_closed';
+  return refusedFor(failure, 'site_changed') ? 'site_changed' : 'other';
 };
 
 /**
@@ -160,8 +168,8 @@ export function useSiteDetailsScreen(
       repositories.studio.saveSite(designId, { ...body, capturedAt: new Date().toISOString() }),
     {
       onDone: async (saved) => {
+        if (sent.current !== null) held.saved(sent.current, saved);
         queryClient.setQueryData(key, saved);
-        if (sent.current !== null) held.saved(sent.current);
         const { leadId } = saved.subject;
         await queryClient.invalidateQueries({ queryKey: queryKeys.crm.lead(tenantId, leadId) });
         await queryClient.invalidateQueries({
@@ -171,7 +179,12 @@ export function useSiteDetailsScreen(
         await queryClient.invalidateQueries({ queryKey: queryKeys.proposals.lists(tenantId) });
         setSavedFor(designId);
       },
-      onFailed: roofsOffSite.failed,
+      onFailed: (failure, body) => {
+        // The site is read again: someone saved it since the form read it, or this save landed and
+        // only its answer was lost. The form moves onto the newer read, and the next press stands on it.
+        void queryClient.invalidateQueries({ queryKey: key });
+        roofsOffSite.failed(failure, body);
+      },
     },
   );
   // A save that ends with a refused map move behind it: the map rests where it was left, off the pin.
@@ -245,10 +258,11 @@ export function useSiteDetailsScreen(
       // read on leaving them: the typed numbers are read first, so they are what is saved.
       if (held.now()?.mode === 'coordinates') held.step({ kind: 'coordinates-read' });
       const form = held.now();
+      const seen = held.seen();
       const body = form === null ? null : siteSaveOf(form);
-      if (form === null || body === null) return;
+      if (form === null || body === null || seen === null) return;
       sent.current = form;
-      void save.run(body);
+      void save.run({ ...body, seen });
     },
     saving: save.pending,
     failure: saveFailureOf(save.failure),

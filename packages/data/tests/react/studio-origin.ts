@@ -6,7 +6,7 @@ import {
   type SaveSite,
   type SessionProjection,
 } from '@heliogrid/contracts';
-import type { RolePreset } from '@heliogrid/domain';
+import { type RolePreset, sameSiteSeen } from '@heliogrid/domain';
 import { cleanup, renderHook } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { afterEach } from 'vitest';
@@ -148,14 +148,17 @@ const detailOf = (design: DesignWire): DesignDetail => ({
   canEdit: origin.roles.some(mayDesign),
 });
 
-/** Site details saved whole: the site's facts on the lead, roof or ground on the design. */
-function siteSaved(id: string, body: SaveSite): DesignDetail | null {
+/** Site details saved whole — refused, as the api does, when the read it opened from is gone. */
+function siteSaved(id: string, body: SaveSite): Answer {
   const design = origin.designs.find((one) => one.id === id);
-  if (design === undefined) return null;
-  const { mount, capturedAt: _capturedAt, ...site } = body;
+  if (design === undefined) return { status: 404, body: refusal('NOT_FOUND') };
+  const { mount, capturedAt: _capturedAt, seen, removeRoofs: _removeRoofs, ...site } = body;
+  if (seen !== undefined && !sameSiteSeen(seen, { ...origin.site, mount: design.mount })) {
+    return { status: 422, body: refusal('DESIGN_ACT_REFUSED', { refusal: 'site_changed' }) };
+  }
   origin.site = site;
   origin.designs = origin.designs.map((one) => (one.id === id ? { ...one, mount } : one));
-  return detailOf({ ...design, mount });
+  return { status: 200, body: detailOf({ ...design, mount }) };
 }
 
 /** The lead's next design: the same retry key again answers the one it made. */
@@ -231,12 +234,7 @@ const oneDesign: Route = (req, res, path) => {
 const siteOfDesign: Route = (req, res, path) => {
   const site = SITE.exec(path);
   if (site === null || req.method !== 'PUT') return false;
-  void answerWrite(req, res, 'site', (body) => {
-    const saved = siteSaved(site[1] ?? '', body as SaveSite);
-    return saved === null
-      ? { status: 404, body: refusal('NOT_FOUND') }
-      : { status: 200, body: saved };
-  });
+  void answerWrite(req, res, 'site', (body) => siteSaved(site[1] ?? '', body as SaveSite));
   return true;
 };
 

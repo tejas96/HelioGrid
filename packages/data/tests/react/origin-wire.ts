@@ -8,7 +8,10 @@ import { afterAll, beforeAll } from 'vitest';
  * through `writeBodyOf`, which refuses what the route's own contract schema refuses, as the api
  * does — an origin that took any body would pass a hook that sends the wrong shape.
  */
-export const refusal = (code: string) => ({ error: { code, message: code, requestId: 'test' } });
+/** A refusal envelope; `facts` where the route's refusal carries them. */
+export const refusal = (code: string, facts?: object) => ({
+  error: { code, message: code, requestId: 'test', ...(facts === undefined ? {} : { facts }) },
+});
 
 export function send(res: ServerResponse, req: IncomingMessage, status: number, body?: unknown) {
   res.writeHead(status, {

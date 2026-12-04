@@ -23,6 +23,21 @@ export const studioSiteSchema = z.object({
 export type StudioSiteWire = z.infer<typeof studioSiteSchema>;
 
 /**
+ * The site and the design's mount exactly as the read the form opened from gave them (`SiteSeen`).
+ * Its own list, never the read's: a fact the read gains later is one an older client cannot send.
+ */
+export const siteSeenSchema = z.object({
+  name: z.string().nullable(),
+  address: z.string().nullable(),
+  pin: geoPointSchema.nullable(),
+  area: z.object({ area: z.string(), district: z.string().nullable() }).nullable(),
+  utilityOperator: z.string().nullable(),
+  supplyPhase: z.string().nullable(),
+  sanctionedLoadKw: z.number().nullable(),
+  mount: z.string(),
+});
+
+/**
  * Site details, saved whole when the person starts the design. Only the pin is required: a design
  * cannot start without a place, and every other fact can be given where a later step needs it.
  */
@@ -42,6 +57,12 @@ export const saveSiteSchema = z
      * Without it, such a save is refused (`roofs_off_site`) and nothing is written.
      */
     removeRoofs: z.boolean().optional(),
+    /**
+     * The site as the form read it when it opened. When it no longer reads so, someone saved since:
+     * the save is refused (`site_changed`) and nothing is written. Absent from an older client,
+     * whose save is taken as before.
+     */
+    seen: siteSeenSchema.optional(),
     capturedAt: capturedAtSchema,
   })
   .strict();
