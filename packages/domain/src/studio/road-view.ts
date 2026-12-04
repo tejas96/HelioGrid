@@ -31,6 +31,8 @@ export interface RoadView {
   readonly lining: boolean;
   /** The note that the design is not on the roof yet was put away. */
   readonly noteShut: boolean;
+  /** The hint beside the design, how to look from another spot, was put away. */
+  readonly hintShut: boolean;
 }
 
 export const ROAD_VIEW_START: RoadView = {
@@ -39,6 +41,7 @@ export const ROAD_VIEW_START: RoadView = {
   side: null,
   lining: false,
   noteShut: false,
+  hintShut: false,
 };
 
 export type RoadEvent =
@@ -53,6 +56,7 @@ export type RoadEvent =
   | { readonly kind: 'line_up' }
   | { readonly kind: 'line_up_done' }
   | { readonly kind: 'shut_note' }
+  | { readonly kind: 'shut_hint' }
   /** The way back: the sheet, then the big view, then the road view itself. */
   | { readonly kind: 'back'; readonly besideAllowed: boolean };
 
@@ -91,6 +95,7 @@ const ON: { readonly [K in RoadEvent['kind']]: On<K> } = {
       : view,
   line_up_done: (view) => (view.lining ? { ...view, lining: false, noteShut: true } : view),
   shut_note: (view) => (view.noteShut ? view : { ...view, noteShut: true }),
+  shut_hint: (view) => (view.hintShut ? view : { ...view, hintShut: true }),
   back: (view, event) => {
     if (view.lining) return { ...view, lining: false };
     if (view.open === 'big' && event.besideAllowed) return { ...view, open: 'beside' };
@@ -109,13 +114,22 @@ export function roadPhotoShown(view: RoadView): RoadPhoto | null {
   return view.photos.sides[view.side];
 }
 
+/**
+ * The hint beside the design shows: the photo is found and its hint was not put away. While it
+ * shows the foot's own start hint waits, so one note shows at a time.
+ */
+export function roadHintShows(view: RoadView): boolean {
+  return view.open === 'beside' && view.photos.kind === 'found' && !view.hintShut;
+}
+
 /** The one note the road view says, for the foot's bar; `null` for none. */
 export type RoadNote = 'not_lined_up' | 'view_only' | 'no_height_data' | 'own_picture' | null;
 
 /**
  * What the road view says in the big view: first that the design is not on the roof yet (an editor,
  * a house with no line-up, until the note is put away or the line-up is done); a reader is told
- * who lines it up; then what the photo cannot do here.
+ * who lines it up; then what the photo cannot do here. Before a roof stands nothing is drawn on the
+ * photo, so the line-up notes wait for one.
  */
 export function roadNoteOf(facts: {
   readonly view: RoadView;
@@ -125,12 +139,14 @@ export function roadNoteOf(facts: {
   readonly heightData: boolean;
   /** The design may not stand beside the photo. */
   readonly bigOnly: boolean;
+  /** A roof stands: the photo has a design on it to line up. */
+  readonly hasRoof: boolean;
 }): RoadNote {
   const { view } = facts;
   if (view.open !== 'big' || view.lining || view.photos.kind !== 'found') return null;
   if (view.noteShut) return null;
-  if (!facts.linedUp && facts.editor) return 'not_lined_up';
-  if (!facts.editor) return 'view_only';
+  if (facts.hasRoof && !facts.linedUp && facts.editor) return 'not_lined_up';
+  if (facts.hasRoof && !facts.editor) return 'view_only';
   if (facts.bigOnly) return 'own_picture';
   return facts.heightData ? null : 'no_height_data';
 }

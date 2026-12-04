@@ -88,15 +88,17 @@ export interface RoadDraw {
  * photo stands for a side, where the camera stands, what is saved — is this hook's.
  */
 export interface RoadScreen {
-  /** The road view can open: the site has its pin, and a roof stands. */
+  /** The road view can open: the site has its pin. A roof need not stand: the house is looked at first. */
   readonly offered: boolean;
   /** What focus mode reads of it: closed, beside the design or big; `null` where it cannot open. */
   readonly focus: 'closed' | 'beside' | 'big' | null;
   readonly view: RoadView;
   /** The design may not stand beside the photo: its own picture, or the grid (the provider's terms). */
   readonly bigOnly: boolean;
-  /** The reader may line the house up. */
+  /** The reader may line the house up: an editor, once a roof stands. */
   readonly editor: boolean;
+  /** The hint beside the design shows (`roadHintShows`): the foot's start hint waits for it. */
+  readonly hintShows: boolean;
   /** The one note the big view says; `null` for none. */
   readonly note: RoadNote;
   /** The line-up in force, live under a drag. */
@@ -105,11 +107,11 @@ export interface RoadScreen {
   readonly linedUp: boolean;
   /** How far the design is moved under the photo, in metres: the sheet's one figure. */
   readonly movedM: number;
-  /** The middle of the roofs; `null` with no roof. */
+  /** The middle of the roofs; the site's pin before a roof stands. */
   readonly house: GroundPoint | null;
   /** Every roof's top edge, at its true place on the ground. */
   readonly edges: readonly RoadRoofEdge[];
-  /** Where the provider is asked for the house's photos; `null` with no roof. */
+  /** Where the provider is asked for the house's photos, round the roofs or the pin; `null` while closed. */
   readonly asks: readonly Coordinate[] | null;
   /** The photo shown now: the side's own, or the one the person walked to. */
   readonly photo: RoadPhoto | null;
@@ -157,6 +159,8 @@ export interface RoadMoves {
   /** Back to automatic: the person's line-up goes. */
   reset(): void;
   shutNote(): void;
+  /** Put the hint beside the design away. */
+  shutHint(): void;
   /** The way back: the sheet, then the big view, then the road view. */
   back(): void;
 }

@@ -24,6 +24,7 @@ export const StudioBottomBar = memo(function StudioBottomBar({
   part,
   crowded,
   noWall,
+  road,
   phone,
   sheet,
   onAway,
@@ -41,6 +42,8 @@ export const StudioBottomBar = memo(function StudioBottomBar({
   crowded: boolean;
   /** Where another roof takes the picked roof's side, so it has no parapet there; else `null`. */
   noWall: NoWallWhy | null;
+  /** The street photo's hint shows at the foot: the start hint waits for it. */
+  road: boolean;
   /** A phone-width screen, where the keyboard covers the foot. */
   phone: boolean;
   /** A panel holds the foot (a roof's sheet, Roofs, the picker): only what must not wait is said, on its top edge. */
@@ -55,7 +58,7 @@ export const StudioBottomBar = memo(function StudioBottomBar({
   const typing = pill === null && bar?.kind === 'typing';
   // A job holds the foot — its pill, the size card, or a panel (a roof's sheet, Roofs, the picker).
   const job = sheet || part === 'hidden' || pill !== null || typing;
-  const facts = { studio, view, units, words, format, crowded, part, noWall };
+  const facts = { studio, view, units, words, format, crowded, part, noWall, road };
   // Every message is known to the hook, so one closed stays closed through a job; while a job
   // holds the foot only what must not wait shows, above it. The worst shows; an info line with
   // nothing to press goes by itself, × closes any.

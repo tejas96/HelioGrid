@@ -301,6 +301,7 @@ export function StudioCanvas({
           part={parts.bottomBar}
           crowded={crowded}
           noWall={noWall}
+          road={studio.road.hintShows}
           phone={desktop === false}
           sheet={footHolder !== 'bar'}
           onAway={told.toMap}

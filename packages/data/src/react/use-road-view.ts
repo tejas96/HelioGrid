@@ -7,13 +7,11 @@ import {
   groundOf,
   type History,
   historyAfter,
-  ROAD_CAMERA_OVER_STREET_M,
-  ROAD_SIDES,
   ROAD_VIEW_START,
   type RoadPhoto,
   type RoadSide,
   roadAsks,
-  roadFirstSide,
+  roadHintShows,
   roadHouseMiddle,
   roadLinedUp,
   roadLineUpCleared,
@@ -22,12 +20,11 @@ import {
   roadLineUpOf,
   roadNoteOf,
   roadPhotoShown,
-  roadPhotosBySide,
   roadViewAfter,
   type SiteLineUp,
   type StudioDocument,
 } from '@heliogrid/domain';
-import { roadSees, roofEdgePoints, streetLevelAt } from '@heliogrid/domain/studio-kernel';
+import { streetLevelAt } from '@heliogrid/domain/studio-kernel';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { roadDrawOf } from './road-draw';
 import type { RoadPhotoFound, RoadRoofEdge, RoadScreen } from './road-screen-view';
@@ -37,9 +34,11 @@ import {
   roadEdgesOf,
   roadGroundOf,
   roadHouseOf,
+  roadPhotosFound,
 } from './road-view-facts';
 import { useStableMoves } from './stable-moves';
 import type { StudioPicture } from './studio-document-state';
+import { useRoadResort } from './use-road-resort';
 
 /** Arrow keys pressed this close together are one Undo step, as the picture's line-up joins them. */
 const KEYS_JOIN_MS = 600;
@@ -48,7 +47,7 @@ const ORIGIN: Coordinate = { latitude: 0, longitude: 0 };
 
 /**
  * The road view's state and moves (`T-M05-002`, part i). The screen opens the provider's viewer and
- * tells what it found; this hook picks the photo for each side (`roadPhotosBySide`), holds the
+ * tells what it found; this hook picks the photo for each side (`roadPhotosFound`), holds the
  * line-up live under a drag, and saves it once — one Undo step, joined for arrow keys pressed close
  * together. It lives where `roadViewHasPlace` says: elsewhere it closes.
  */
@@ -83,8 +82,13 @@ export function useRoadView(input: {
   );
   const roofs = useMemo(() => roadHouseOf(edges), [edges]);
   const house = useMemo(() => roadHouseMiddle(roofs), [roofs]);
+  // Before a roof stands the photos are found round the site's pin (`roadHouseOf`).
+  const roofless = edges.length === 0;
+  const hasRoof = (document?.roofs.length ?? 0) > 0;
+  // Lining up moves the design on the photo: a roof must stand for there to be one.
+  const linesUp = editable && hasRoof;
   const drawnShift = useMemo(() => roadDrawnShift(open ? document : null), [open, document]);
-  const offered = pin !== null && (document?.roofs.length ?? 0) > 0;
+  const offered = pin !== null;
   // Beside a map that is not the provider's own, its photo may not stand: it opens big.
   const bigOnly = picture.kind !== 'sky';
   const ground = useMemo(() => roadGroundOf(site.grids), [site.grids]);
@@ -92,7 +96,7 @@ export function useRoadView(input: {
   const toGround = useMemo(() => (point: Coordinate) => groundOf(origin, point), [origin]);
   const toCoordinate = useMemo(() => (point: GroundPoint) => coordinateOf(origin, point), [origin]);
 
-  // It lives in the top view and the 3D view, on a design with a roof: anything else closes it.
+  // It lives in the top view and the 3D view, on a design with a pin: anything else closes it.
   useEffect(() => {
     if (open && (!here || !offered)) act({ kind: 'close' });
   }, [open, here, offered]);
@@ -100,13 +104,14 @@ export function useRoadView(input: {
   useEffect(() => {
     if (road.open === 'beside' && bigOnly) act({ kind: 'big' });
   }, [road.open, bigOnly]);
-  // A reader, or an editor who lost the turn, lines nothing up: the sheet closes, what moved stays.
+  // A reader, an editor who lost the turn, or a design whose last roof went lines nothing up: the
+  // sheet closes, what moved stays.
   useEffect(() => {
-    if (road.lining && !editable) {
+    if (road.lining && !linesUp) {
       setPreview(null);
       act({ kind: 'line_up_done' });
     }
-  }, [road.lining, editable]);
+  }, [road.lining, linesUp]);
 
   const saved = roadLineUpOf(document?.site);
   const lineUp = preview ?? saved;
@@ -117,6 +122,10 @@ export function useRoadView(input: {
     at: number;
   } | null>(null);
   const mapShift = site.lineUp;
+
+  const sortedRound = (photos: readonly RoadPhotoFound[]) =>
+    roadPhotosFound({ photos, roofs, edges, ground, mapShift, toGround });
+  const sorting = useRoadResort({ open, roofless, photos: road.photos, sort: sortedRound, act });
 
   const moves = useStableMoves({
     toggle: () => {
@@ -136,35 +145,14 @@ export function useRoadView(input: {
       act({ kind: 'side', side });
     },
     found: (photos: readonly RoadPhotoFound[]) => {
-      if (house === null) return;
-      const onGround = photos.map((photo) => ({ id: photo.id, ...toGround(photo) }));
-      // The height map lies where its own line-up moved it: it is read at the design's place less that.
-      const onMap = <P extends GroundPoint>(at: P): P => ({
-        ...at,
-        east: at.east - mapShift.east,
-        north: at.north - mapShift.north,
-      });
-      const edge = edges.flatMap((roof) =>
-        roofEdgePoints(roof.ring.map(onMap), roof.topM - mapShift.lift),
-      );
-      const sides = roadPhotosBySide(roofs, onGround, (photo) => {
-        const at = onMap(photo);
-        const height = streetLevelAt(ground, at) + ROAD_CAMERA_OVER_STREET_M;
-        return roadSees(ground, { ...at, height }, edge);
-      });
-      const any = ROAD_SIDES.some((side) => sides[side] !== null);
       setWalked(null);
-      act({
-        kind: 'photos',
-        photos: any ? { kind: 'found', sides } : { kind: 'none' },
-        first: roadFirstSide(roofs, sides),
-      });
+      sorting.found(photos);
     },
     failed: () => act({ kind: 'photos', photos: { kind: 'failed' }, first: null }),
     retry: () => act({ kind: 'retry' }),
     walked: (photo: RoadPhotoFound) => setWalked({ id: photo.id, ...toGround(photo) }),
     lineUp: () => {
-      if (editable) act({ kind: 'line_up' });
+      if (linesUp) act({ kind: 'line_up' });
     },
     done: () => {
       setPreview(null);
@@ -172,7 +160,7 @@ export function useRoadView(input: {
     },
     drag: (to: SiteLineUp | null, done: boolean) => {
       const now = latest.current;
-      if (!editable || now === null || !road.lining || to === null) {
+      if (!linesUp || now === null || !road.lining || to === null) {
         setPreview(null);
         return;
       }
@@ -186,14 +174,14 @@ export function useRoadView(input: {
     },
     nudge: (right: number, up: number, headingDeg: number) => {
       const now = latest.current;
-      if (!editable || now === null || !road.lining) return;
+      if (!linesUp || now === null || !road.lining) return;
       const to = roadLineUpNudged(roadLineUpOf(now.present.site), headingDeg, { right, up });
       const next = roadLinedUp(now.present, to);
       if (next !== now.present) change(historyAfter(now, next));
     },
     key: (right: number, up: number, headingDeg: number, steps: number) => {
       const now = latest.current;
-      if (!editable || now === null || !road.lining) return;
+      if (!linesUp || now === null || !road.lining) return;
       const way = { right, up };
       const to = roadLineUpNudged(roadLineUpOf(now.present.site), headingDeg, way, steps);
       const next = roadLinedUp(now.present, to);
@@ -208,12 +196,13 @@ export function useRoadView(input: {
     },
     reset: () => {
       const now = latest.current;
-      if (!editable || now === null) return;
+      if (!linesUp || now === null) return;
       setPreview(null);
       const next = roadLineUpCleared(now.present);
       if (next !== now.present) change(historyAfter(now, next));
     },
     shutNote: () => act({ kind: 'shut_note' }),
+    shutHint: () => act({ kind: 'shut_hint' }),
     back: () => {
       setPreview(null);
       act({ kind: 'back', besideAllowed: !bigOnly });
@@ -227,8 +216,8 @@ export function useRoadView(input: {
     return streetLevelAt(ground, at) + mapShift.lift;
   }, [photo, ground, mapShift]);
   const asks = useMemo(
-    () => (roofs.length === 0 ? null : roadAsks(roofs).map(toCoordinate)),
-    [roofs, toCoordinate],
+    () => (open ? roadAsks(roofs).map(toCoordinate) : null),
+    [open, roofs, toCoordinate],
   );
   // Sharp height data lays the design on the photo by itself: nothing asks for a line-up there.
   const sharp = document?.site?.dataStamp?.quality === 'high';
@@ -239,6 +228,7 @@ export function useRoadView(input: {
   const note = roadNoteOf({
     view: road,
     editor: editable,
+    hasRoof,
     linedUp: linedUp || sharp,
     heightData: ground !== null,
     bigOnly,
@@ -254,8 +244,9 @@ export function useRoadView(input: {
       focus: offered ? road.open : null,
       view: road,
       bigOnly,
-      editor: editable,
+      editor: linesUp,
       note,
+      hintShows: roadHintShows(road),
       lineUp,
       linedUp,
       movedM,
@@ -275,7 +266,7 @@ export function useRoadView(input: {
       offered,
       road,
       bigOnly,
-      editable,
+      linesUp,
       note,
       lineUp,
       linedUp,

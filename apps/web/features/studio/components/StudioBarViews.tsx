@@ -58,6 +58,8 @@ export interface BarFacts {
   readonly part: FocusParts['bottomBar'];
   /** Where another roof takes the picked roof's side (`RoofStatusFacts`). */
   readonly noWall: NoWallWhy | null;
+  /** The street photo's hint shows at the foot: the start hint waits for it. */
+  readonly road: boolean;
 }
 
 type Candidate = Pick<BarView, 'tone' | 'line'> &
@@ -197,8 +199,9 @@ function startMessage(facts: BarFacts, editor: boolean): BarView | null {
   }
   if (picture.kind !== 'none') {
     // An empty design: the pencil alone does not say what to do. Its own act is on the screen, so
-    // the line has none; it stays until drawing starts.
-    if (!editor || bar?.kind !== 'start') return null;
+    // the line has none; it stays until drawing starts. While the street photo's own hint shows at
+    // the foot, this one waits: one note at a time.
+    if (!editor || bar?.kind !== 'start' || facts.road) return null;
     return message('start-hint', { tone: 'info', line: words.startHint, fades: false });
   }
   // The pencil is the one door to drawing (E042); with no picture, typing the size is the way in.
