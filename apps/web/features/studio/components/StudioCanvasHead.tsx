@@ -42,14 +42,16 @@ function HeadSteps({
   onSite: (() => void) | null;
   phone: boolean;
 }) {
-  const { editing, saving } = studio;
+  const { saving } = studio;
   const shown = parts.stepSwitcher === 'shown';
   return (
     <div className="hg-studio-head-part hg-studio-head-steps" data-hidden={!shown} inert={!shown}>
       <StudioStepSwitcher
         rail={studio.rail}
         words={words}
-        onSite={editing.kind === 'editor' ? onSite : null}
+        // The way back to the site stays while the page opens or another person holds the turn:
+        // only a person who may not change the design is led out (`DesignScreen` passes `null`).
+        onSite={onSite}
         siteWaits={saving.kind !== 'saved'}
         onLeave={onBack}
         numbered={!phone}
