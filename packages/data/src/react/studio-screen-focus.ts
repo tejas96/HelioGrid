@@ -32,6 +32,8 @@ export interface StudioFocusFacts {
   readonly sunHeld: boolean;
   /** Something of LiDAR's holds a phone's foot alone (`lidarHoldsFoot`). */
   readonly lidarFoot: boolean;
+  /** The road view: closed, beside the design or big; `null` where it is not offered. */
+  readonly road: 'closed' | 'beside' | 'big' | null;
 }
 
 /**
@@ -57,6 +59,7 @@ export function studioFocusOf(input: StudioFocusFacts): (phone: boolean) => Focu
       sunOpen: input.sunOpen,
       sunHeld: input.sunHeld,
       lidarFoot: input.lidarFoot,
+      road: input.road,
       saveAsks: saving.kind !== 'saved' && saving.kind !== 'saving',
     });
 }
@@ -64,7 +67,7 @@ export function studioFocusOf(input: StudioFocusFacts): (phone: boolean) => Focu
 /** The studio's focus, the same function while none of its facts changed. */
 export function useStudioFocus(facts: StudioFocusFacts): (phone: boolean) => FocusParts {
   const { job, open, view, canEdit, hasRoof, saving, slots, lidar, sunOpen, sunHeld } = facts;
-  const { lidarFoot } = facts;
+  const { lidarFoot, road } = facts;
   const { roofs, sheet, picture, menu, lining } = open;
   return useMemo(
     () =>
@@ -80,6 +83,7 @@ export function useStudioFocus(facts: StudioFocusFacts): (phone: boolean) => Foc
         sunOpen,
         sunHeld,
         lidarFoot,
+        road,
       }),
     [
       job,
@@ -97,6 +101,7 @@ export function useStudioFocus(facts: StudioFocusFacts): (phone: boolean) => Foc
       sunOpen,
       sunHeld,
       lidarFoot,
+      road,
     ],
   );
 }

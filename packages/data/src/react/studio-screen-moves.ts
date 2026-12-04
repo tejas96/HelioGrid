@@ -3,6 +3,7 @@ import type { History, RoofStepState, StudioDocument, StudioView } from '@heliog
 import type { RefObject } from 'react';
 import type { LineUpScreen } from './line-up-view';
 import type { OwnPictureMoves, OwnPictureView } from './own-picture-screen-view';
+import type { RoadScreen } from './road-screen-view';
 import type { roofPlaceMoves } from './roof-place-moves';
 import { useStableMoves } from './stable-moves';
 import type { useStudioDocument } from './studio-document-state';
@@ -66,6 +67,7 @@ export interface StudioMovesParts {
   readonly lineUp: LineUpScreen;
   readonly view: StudioView;
   readonly own: { readonly view: OwnPictureView; readonly moves: OwnPictureMoves };
+  readonly road: Pick<RoadScreen, 'view' | 'moves'>;
 }
 
 /** What is open over the studio, from its parts (`studioOnTop`). */
@@ -76,6 +78,7 @@ function openOf(parts: StudioMovesParts, roofStep: RoofStepState) {
     ...{ viewOpen: parts.viewOpen, sheetOpen: parts.roofSheet !== null, roofStep },
     ...{ sunBar: parts.sun.view.sunBar, stairsPlacing: parts.stairs.view.stairsPlacing },
     own: parts.own.view,
+    road: parts.road,
   });
 }
 
@@ -131,6 +134,7 @@ export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
         closeSheet: sheet.back,
         stopStairs: () => void stairs.moves.stopPlacingStairs(),
         closeOwnPicture: () => ownPictureBack(parts.own),
+        roadBack: parts.road.moves.back,
         act,
       }),
   });

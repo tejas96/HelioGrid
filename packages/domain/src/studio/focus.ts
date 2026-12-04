@@ -1,6 +1,7 @@
 import type { FocusJob } from './focus-job';
 import { LINE_UP_JOBS } from './focus-line-up';
 import type { FocusFacts, FocusParts } from './focus-parts';
+import { ROAD_BIG, roadBesideAlone, roadToolShown } from './focus-road';
 import { stripAlone, sunToolShown } from './focus-strip';
 
 export type { FocusFacts, FocusParts } from './focus-parts';
@@ -19,8 +20,8 @@ export type { FocusFacts, FocusParts } from './focus-parts';
  */
 export const SAVED_MARK_MS = 1_500;
 
-/** A job's parts: the sun and the 3D view's × follow from them (`focusOf`), never set by a job. */
-type JobParts = Omit<FocusParts, 'sun' | 'closeThreeD'>;
+/** A job's parts: the sun, the road view's tool and the 3D view's × follow from them (`focusOf`), never set by a job. */
+type JobParts = Omit<FocusParts, 'sun' | 'closeThreeD' | 'road'>;
 
 const LOOKING_TOP: JobParts = {
   stepSwitcher: 'shown',
@@ -210,6 +211,22 @@ function partsIn3d(facts: FocusFacts, job: FocusJob, roofs: Partial<FocusParts>)
   return { ...LOOKING_TOP, ...IN_3D, ...sheet, ...roofs, ...strip };
 }
 
+/** A job's parts in the top view, where the road view lives too. */
+function partsInTop(facts: FocusFacts, job: FocusJob, roofs: Partial<FocusParts>): JobParts {
+  // The street photo big is its own screen: the studio's parts step aside, as they do for LiDAR.
+  if (facts.road === 'big') return { ...LOOKING_TOP, ...ROAD_BIG };
+  if (job === 'roofs' || job === 'sheet' || job === 'menu') return { ...LOOKING_TOP, ...roofs };
+  // On a phone the street photo holds the foot alone: the foot's tools step aside until it closes.
+  if (job === 'looking') {
+    return roadBesideAlone(facts) ? { ...LOOKING_TOP, ...ROOFS_ON_PHONE } : LOOKING_TOP;
+  }
+  const parts = { ...LOOKING_TOP, lidar: 'hidden' as const, ...IN_A_JOB[job] };
+  // On a phone a slider or keyboard takes the low screen; the line-up sheet spans the foot.
+  if (!facts.phone) return parts;
+  if (job === 'lining_up') return { ...parts, ...ROOFS_ON_PHONE };
+  return job === 'sizing' || job === 'typing' ? { ...parts, compass: 'hidden' } : parts;
+}
+
 function partsOfJob(facts: FocusFacts): JobParts {
   if (facts.lidar && facts.view !== 'top') {
     // LiDAR's column stands at the top; only Zoom is at the foot, and gives it to the strip, the
@@ -219,14 +236,7 @@ function partsOfJob(facts: FocusFacts): JobParts {
   }
   const job = facts.canEdit || OPEN_TO_READERS.includes(facts.job) ? facts.job : 'looking';
   const roofs = atTheFoot(job, facts.phone);
-  if (facts.view !== 'top') return partsIn3d(facts, job, roofs);
-  if (job === 'roofs' || job === 'sheet' || job === 'menu') return { ...LOOKING_TOP, ...roofs };
-  if (job === 'looking') return LOOKING_TOP;
-  const parts = { ...LOOKING_TOP, lidar: 'hidden' as const, ...IN_A_JOB[job] };
-  // On a phone a slider or keyboard takes the low screen; the line-up sheet spans the foot.
-  if (!facts.phone) return parts;
-  if (job === 'lining_up') return { ...parts, ...ROOFS_ON_PHONE };
-  return job === 'sizing' || job === 'typing' ? { ...parts, compass: 'hidden' } : parts;
+  return facts.view !== 'top' ? partsIn3d(facts, job, roofs) : partsInTop(facts, job, roofs);
 }
 
 /**
@@ -267,6 +277,7 @@ export function focusOf(facts: FocusFacts): FocusParts {
     ...threeDPartsOf(facts, parts.pencil, layers, inLidar),
     lidar,
     sun,
+    road: roadToolShown(facts, lidar) ? ('shown' as const) : ('hidden' as const),
     undo: facts.slots.undo ? parts.undo : ('hidden' as const),
     redo: facts.slots.redo ? parts.redo : ('hidden' as const),
   };

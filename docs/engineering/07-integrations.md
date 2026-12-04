@@ -449,13 +449,18 @@ No silent degradation on the front door.
 with one Google Maps Static satellite picture on the server key (zoom 19, 1,280 px JPEG, about
 ±91 m round the pin; zoom 18, then 17, where Google answers its grey no-imagery picture; capped per
 person; signed when `GOOGLE_MAPS_SIGNING_SECRET` is set) in development and production alike, and a
-memory source under test. The road view comes with
-`T-M05-002i`. The map under the pin is §15's page.
+memory source under test. **The road view is built on the web** (`T-M05-002i`): Google's own
+street viewer runs in the browser on the browser key (`NEXT_PUBLIC_GOOGLE_MAPS_KEY`, the Maps
+JavaScript API), so it has no server port and no route. The studio asks Google which of its own
+photos stand round the roofs (metadata asks, which cost nothing, and never a passer-by's upload),
+picks the photo for each side that sees the roof over the height map, and opens ONE viewer while
+the road view is open — the one billed call, a Dynamic Street View load. No key: the tool is not
+shown. The person's line-up is saved with the design as `site.roadLineUp`. The map under the pin
+is §15's page.
 
 ```ts
 interface MapsPort {
   skyPicture(pin: LatLng, sizeM: number): Promise<PortResult<SkyPicture>>; // picture, ground bounds, date, credit line
-  roadPhotos(pin: LatLng): Promise<PortResult<RoadPhoto[]>>;              // street photos with their heading and date
   jsApiKey: string;   // the one intentionally-public key (referrer-locked)
 }
 ```
@@ -471,8 +476,9 @@ or the customer owns is stored with the design in the object store (`design_pict
 commercial products), Mapbox, Apple — global expansion or cost lever.
 
 **Failure/degradation:** no picture → the studio opens on a 1 m grid and says why; drawing and
-typing the size still work. No street photo → the road view offers the user's own photo. Never
-blocks.
+typing the size still work. No street photo, or one that did not load → the road view says so and
+offers to try again; the design is never blocked. The person's own street photo comes with a later
+part of `T-M05-002i`.
 
 **Metering:** the cost line `solar_imagery`, non-billable, per-tenant daily quota.
 

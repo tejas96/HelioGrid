@@ -86,6 +86,7 @@ export {
   PanelLeftIcon,
   PauseIcon,
   PencilIcon,
+  PersonStandingIcon,
   PhoneIcon,
   PlayIcon,
   PlusIcon,

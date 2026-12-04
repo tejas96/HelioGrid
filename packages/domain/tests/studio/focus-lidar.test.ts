@@ -13,6 +13,7 @@ const FACTS: FocusFacts = {
   sunOpen: false,
   sunHeld: false,
   lidarFoot: false,
+  road: 'closed',
   saveAsks: false,
 };
 const partsOf = (facts: Partial<FocusFacts>) => focusOf({ ...FACTS, ...facts });
@@ -37,6 +38,7 @@ describe('LiDAR keeps only what it needs (T-M05-002g, board frames 5 and 16)', (
     bottomBar: 'hidden',
     lidar: 'hidden',
     sun: 'shown',
+    road: 'hidden',
     closeThreeD: 'hidden',
   } as const;
   // On a wide screen LiDAR holds the time strip open: its Sun tool has nothing to do.
@@ -140,6 +142,7 @@ describe('the time strip and the tools (B8, N5)', () => {
       zoom: 'hidden',
       // The strip's own × closes it.
       sun: 'hidden',
+      road: 'hidden',
       closeThreeD: 'shown',
       compass: 'shown',
       stepSwitcher: 'mark',

@@ -43,7 +43,7 @@ function magnetShown(part: FocusParts['magnet'], studio: ToolsStudio): boolean {
  * pill. Every other tool stands in one row along the foot from the pencil's side: Undo, Redo, the
  * trash that clears every corner of the drawing, the magnet while a corner is drawn or a roof is
  * picked — what changes the model — then the sun (3D only; in LiDAR's column on a phone), View (`StudioViewPanel`), LiDAR
- * (`T-M05-002g`) and the 2D and 3D switch once a roof stands — how it is seen. A tool comes only once
+ * (`T-M05-002g`), the 2D and 3D switch once a roof stands and Road view (part i) — how it is seen. A tool comes only once
  * it can act and takes no place before; a tool coming moves only the ones after it. Undo and Redo
  * keep the place they took (`undoSlotsOf`), dim while they cannot act.
  */
@@ -63,6 +63,8 @@ export const StudioToolRail = memo(function StudioToolRail({
   foot,
   phone,
   lidarRows,
+  roadOpen,
+  onRoad,
   words,
   onView,
   onUnits,
@@ -96,6 +98,10 @@ export const StudioToolRail = memo(function StudioToolRail({
   phone: boolean;
   /** LiDAR's folded card: its button, first in LiDAR's column under ×. */
   lidarRows: ReactNode;
+  /** The road view is open: its tool is on. */
+  roadOpen: boolean;
+  /** The Road view tool opens and closes the street photo; `null` with no key for the map provider's viewer. */
+  onRoad: (() => void) | null;
   /** The trash while drawing: every corner goes, and drawing goes on. */
   onWipe: () => void;
   words: StudioCanvasWords;
@@ -146,6 +152,10 @@ export const StudioToolRail = memo(function StudioToolRail({
   const sunAt = useRef<HTMLSpanElement>(null);
   const toSunTool = useCallback(() => sunAt.current?.querySelector('button') ?? null, []);
   useFocusBack(studio.sunOpen, toSunTool);
+  // The road view closed while it held the focus: the focus comes back to its tool.
+  const roadAt = useRef<HTMLSpanElement>(null);
+  const toRoadTool = useCallback(() => roadAt.current?.querySelector('button') ?? null, []);
+  useFocusBack(roadOpen, toRoadTool);
   // The sun and its shade live in 3D only (`FocusParts.sun`): the top view never shows them. The
   // tool opens and closes the time strip.
   const sunTool = (
@@ -244,6 +254,13 @@ export const StudioToolRail = memo(function StudioToolRail({
               onClick={() => onView(view === 'top' ? '3d' : 'top')}
             >
               <ShellGlyph name={view === 'top' ? 'box' : 'grid'} size="md" />
+            </IconButton>
+          </span>
+        </Shown>
+        <Shown when={parts.road === 'shown' && onRoad !== null} focusTo={pencil}>
+          <span ref={roadAt} className="hg-studio-magnet">
+            <IconButton label={words.roadTool} pressed={roadOpen} onClick={onRoad ?? undefined}>
+              <ShellGlyph name="person-standing" size="md" tone="current" />
             </IconButton>
           </span>
         </Shown>

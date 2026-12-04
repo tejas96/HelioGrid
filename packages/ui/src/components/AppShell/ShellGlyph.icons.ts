@@ -164,6 +164,7 @@ export const SHELL_GLYPHS = {
   play: Lucide.PlayIcon,
   pencil: Lucide.PencilIcon,
   people: Lucide.UsersIcon,
+  'person-standing': Lucide.PersonStandingIcon,
   phone: Lucide.PhoneIcon,
   pin: Lucide.MapPinIcon,
   'pin-check': Lucide.MapPinCheckIcon,

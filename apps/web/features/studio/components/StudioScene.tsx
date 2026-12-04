@@ -8,7 +8,7 @@ import {
 } from '@heliogrid/data/react';
 import type { GroundPoint, RoofScene, SceneMotion, StudioView, ZoomEnds } from '@heliogrid/domain';
 import type { ThemePalette } from '@heliogrid/theme';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas } from '@react-three/fiber';
 import { type ReactNode, type RefObject, useMemo, useRef, useState } from 'react';
 import { deviceHintsNow } from '../hooks/use-device-hints';
 import type { SunSkyShown } from '../hooks/use-sun-sky';
@@ -19,6 +19,7 @@ import { StudioCameraRig, type StudioDrive } from './StudioCameraRig';
 import { type LidarLayerShown, StudioLidarLayer } from './StudioLidarLayer';
 import { type MatchCorner, StudioLineUpMarks } from './StudioLineUpMarks';
 import { StudioPlanLines } from './StudioPlanLines';
+import { type RoadMarkShown, StudioRoadMark } from './StudioRoadMark';
 import { type RoofMarksHandle, type RoofRise, StudioRoofs } from './StudioRoofs';
 import { StudioScaleTween } from './StudioScaleTween';
 import { StudioGround } from './StudioSceneGround';
@@ -29,6 +30,7 @@ import { useSunPath } from './StudioSunSky';
 import { ScanShadeContext, scanShadeValues } from './scan-shade';
 import { SceneCannotStart } from './scene-cannot-start';
 import { ContextKept } from './scene-context-kept';
+import { FrameClock, PinFollower } from './scene-followers';
 import {
   cameraRoomOf,
   type GroundShift,
@@ -39,46 +41,10 @@ import {
   roofTopIn,
   sharpnessOf,
 } from './scene-pictures';
-import { type SceneScreen, screenOfFrame } from './scene-screen';
+import type { SceneScreen } from './scene-screen';
 
 /** The camera before its first view is set: the rig flies it from here. */
 const CAMERA_START = { near: 0.5, far: 3_000, position: [0, 60, 60] as [number, number, number] };
-
-/**
- * Keeps the page's pin marker on the pin: each drawn frame puts its tip where the pin lands on the
- * screen, and hides it while the pin is behind the camera. The marker is the page's own, never
- * drawn into the scene.
- */
-function PinFollower({
-  label,
-  screen,
-}: {
-  label: RefObject<HTMLElement | null>;
-  screen: SceneScreen;
-}) {
-  useFrame(({ camera, size }) => {
-    const node = label.current;
-    if (node === null) return;
-    // The pin's point on the ground, where the marker's tip stands, in the frame being drawn.
-    const at = screenOfFrame(screen, camera, size)(0, 0, 0);
-    node.dataset.hidden = String(at === null);
-    if (at !== null)
-      node.style.transform = `translate(-50%, -100%) translate(${at.x}px, ${at.y}px)`;
-  });
-  return null;
-}
-
-/**
- * Hands each drawn frame's gap to the view's detail, which steps down while frames run slow.
- * Compare's frames, drawn twice, are not judged (L8): Compare never lowers the view's detail.
- */
-function FrameClock({ onFrame, judging }: { onFrame: (gapMs: number) => void; judging: boolean }) {
-  useFrame((_, delta) => {
-    if (judging) onFrame(delta * MS_PER_S);
-  });
-  return null;
-}
-const MS_PER_S = 1_000;
 
 export interface StudioSceneProps {
   picture: StudioPicture;
@@ -122,6 +88,8 @@ export interface StudioSceneProps {
   roofMarks: RefObject<RoofMarksHandle | null>;
   /** The plan over the ground (`T-M05-002d`), drawn in the top view alone; `null` with none. */
   plan: PlanShown | null;
+  /** The street photo's camera on the design (part i), in the top view; `null` with no photo. */
+  road: RoadMarkShown | null;
   /** Where a scene point lands on the screen: every mark on the model is placed through it. */
   screen: SceneScreen;
   /**
@@ -177,6 +145,7 @@ export function StudioScene({
   rise,
   roofMarks,
   plan,
+  road,
   screen,
   lidar,
   sunSky,
@@ -308,6 +277,9 @@ export function StudioScene({
               motion={roofMotion}
             />
             <StudioLineUpMarks {...lineUp.marks} />
+            {road !== null && view === 'top' ? (
+              <StudioRoadMark road={road} screen={screen} />
+            ) : null}
           </StudioScaleTween>
           <StudioLidarLayer
             {...lidar}

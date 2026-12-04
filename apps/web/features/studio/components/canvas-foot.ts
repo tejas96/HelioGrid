@@ -26,15 +26,25 @@ export function panelFrames(holder: FootHolder, studio: StudioScreen): boolean {
   return holder === 'sheet' && studio.sheetFrame !== null && !lidarOn;
 }
 
-/** The foot's measure handed to the part that holds it, and `null` to the others. */
-export function footRefsOf(holder: FootHolder, foot: RefObject<HTMLDivElement | null>) {
+/**
+ * The foot's measure handed to the part that holds it, and `null` to the others. `roadBox`: a
+ * phone's street photo holds the foot in the bar's place, so the map is framed above it.
+ */
+export function footRefsOf(
+  holder: FootHolder,
+  foot: RefObject<HTMLDivElement | null>,
+  roadBox: boolean,
+) {
   const of = (part: typeof holder) => (holder === part ? foot : null);
+  const road = roadBox && holder === 'bar';
   return {
     sheet: of('sheet'),
     rows: of('rows'),
     roofs: of('roofs'),
     sun: of('sun'),
-    bar: of('bar'),
+    bar: road ? null : of('bar'),
+    road: road ? foot : null,
+    roadlineup: of('roadlineup'),
     lineup: of('lineup'),
     lidar: of('lidar'),
   };

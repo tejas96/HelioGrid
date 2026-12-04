@@ -45,6 +45,7 @@ import { useDesignScreen } from './use-design-screen';
 import { useLidar } from './use-lidar';
 import { useLineUpSheet } from './use-line-up-sheet';
 import { useOwnPictureScreen } from './use-own-picture-screen';
+import { useRoadView } from './use-road-view';
 import { useRoofStep } from './use-roof-step';
 import { useRoofsPanel } from './use-roofs-panel';
 import { useSession } from './use-session';
@@ -186,6 +187,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     ...{ shown, facts, pin, sheet, stairs, seen, units, unclear, grounds: lidar.grounds },
     unchanged: (history?.past.length ?? 0) === 0,
   });
+  const road = useRoadView({ document, latest, change, editable, view, picture, pin, site, model });
   const skyFacts = useMemo(() => skyFactsOf(opening.plainSky.read), [opening.plainSky.read]);
   const place = roofPlaceMoves({ latest, step, act, facts });
   const draw = drawOf(sheet, toView, roof.moves.draw);
@@ -223,18 +225,17 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const see = seeOf({ views, step, act, sheet, setView: toView, setSeen3d, lidarAct });
   const moves = useStudioScreenMoves({
     ...{ roof, sheet, place, panel, stairs, sun, numbers, latest, change, faces, undoRedo, lidar },
-    ...{ session, documentQuery, queue, see, draw, step, act, roofSheet },
+    ...{ session, documentQuery, queue, see, draw, step, act, roofSheet, road },
     ...{ setPictureSeen, picturesOpen, setPicturesOpen, viewOpen, setViewOpen, lineUp, view, own },
   });
   const ownMoves = useStableMoves(own.moves);
-  const { job } = roof.view;
   const roofsOpen = panel.view.panel.open === 'roofs' || panel.view.panel.open === 'picker';
   const sheetOpen = roofSheet !== null;
   const { cardOpen } = own.view;
   const menuOpen = picturesOpen || viewOpen;
   const lining = lineUpJobOf(lineUp.sheet);
   const focus = useStudioFocus({
-    job,
+    job: roof.view.job,
     open: { roofs: roofsOpen, sheet: sheetOpen, picture: cardOpen, menu: menuOpen, lining },
     view,
     canEdit: editable,
@@ -245,12 +246,12 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     sunOpen: sun.view.sunBar.view !== null,
     sunHeld: lidarHoldsStrip(lidarView),
     lidarFoot: lidarHoldsFoot(lidarView, lidarScanWaits(lidar.screen.scan)),
+    road: road.focus,
   });
-  const { panel: footPanel } = panel.view;
   const heldView = useSameData(
     useMemo(
-      () => heldViewOf(fit, roofStep, footPanel, sheetOpen),
-      [fit, roofStep, footPanel, sheetOpen],
+      () => heldViewOf(fit, roofStep, panel.view.panel, sheetOpen),
+      [fit, roofStep, panel.view.panel, sheetOpen],
     ),
   );
   return {
@@ -264,6 +265,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     skyFacts,
     site,
     lineUp,
+    road,
     lidar: lidar.screen,
     ...shade,
     editing,

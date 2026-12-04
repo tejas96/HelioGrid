@@ -91,6 +91,7 @@ export { default as PaletteIcon } from 'lucide-react-native/icons/palette';
 export { default as PanelLeftIcon } from 'lucide-react-native/icons/panel-left';
 export { default as PauseIcon } from 'lucide-react-native/icons/pause';
 export { default as PencilIcon } from 'lucide-react-native/icons/pencil';
+export { default as PersonStandingIcon } from 'lucide-react-native/icons/person-standing';
 export { default as PhoneIcon } from 'lucide-react-native/icons/phone';
 export { default as PlayIcon } from 'lucide-react-native/icons/play';
 export { default as PlusIcon } from 'lucide-react-native/icons/plus';

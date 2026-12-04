@@ -3,23 +3,25 @@ import { type StudioScreen, sceneLightViewOf } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { ShellGlyph, useDesktopShell, usePalette, useReducedMotion } from '@heliogrid/ui';
 import dynamic from 'next/dynamic';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { GOOGLE_MAPS_KEY } from '../../../lib/env';
+import { useCanvasFrame } from '../hooks/use-canvas-frame';
 import { useCanvasLidar } from '../hooks/use-canvas-lidar';
 import { useChromeRoom } from '../hooks/use-chrome-room';
 import { useDrawPress } from '../hooks/use-draw-press';
-import { useFacesFrame } from '../hooks/use-faces-frame';
 import { useFootSlot } from '../hooks/use-foot-slot';
 import { useKeyboardRoom } from '../hooks/use-keyboard-room';
 import { useLidarPress, withLidarPress } from '../hooks/use-lidar-press';
 import { useLineUpPress } from '../hooks/use-line-up-press';
 import { useMapKeys } from '../hooks/use-map-keys';
-import { useNewestFrame, useSheetFraming } from '../hooks/use-newest-frame';
+import { useRoadMark } from '../hooks/use-road-mark';
 import { useSceneTold } from '../hooks/use-scene-told';
+import { useStreetViewer } from '../hooks/use-street-viewer';
 import { useStudioHaptics } from '../hooks/use-studio-haptics';
-import { useFrameFit, useStudioSlices } from '../hooks/use-studio-slices';
+import { useStudioSlices } from '../hooks/use-studio-slices';
 import { useSunSky } from '../hooks/use-sun-sky';
 import { useUpright } from '../hooks/use-upright';
-import { footHolderNow, footRefsOf, panelFrames } from './canvas-foot';
+import { footHolderNow, footRefsOf } from './canvas-foot';
 import { StudioBottomBar } from './StudioBottomBar';
 import type { StudioDrive } from './StudioCameraRig';
 import { StudioCanvasHead } from './StudioCanvasHead';
@@ -32,6 +34,7 @@ import { StudioLidarWipe } from './StudioLidarWipe';
 import { StudioLineUpSheet } from './StudioLineUpSheet';
 import { StudioLoupe } from './StudioLoupe';
 import { StudioMaterialPicker } from './StudioMaterialPicker';
+import { StudioRoad } from './StudioRoad';
 import { StudioRoofMarks } from './StudioRoofMarks';
 import type { RoofMarksHandle } from './StudioRoofs';
 import { StudioRoofsList } from './StudioRoofsList';
@@ -80,7 +83,15 @@ export function StudioCanvas({
   useKeyboardRoom(frame);
   // A phone held sideways lays its panels and tools out as a desktop does.
   const upright = useUpright(frame);
-  const foot = useMemo(() => footRefsOf(footHolder, bottom), [footHolder, bottom]);
+  const { road } = studio;
+  // An upright phone's street photo holds the foot: the map is framed above it.
+  const roadBox = desktop === false && upright && road.view.open === 'beside';
+  const foot = useMemo(
+    () => footRefsOf(footHolder, bottom, roadBox),
+    [footHolder, bottom, roadBox],
+  );
+  const street = useStreetViewer(road, GOOGLE_MAPS_KEY);
+  const roadMark = useRoadMark(road, street, words, drive);
   const pin = useRef<HTMLSpanElement>(null);
   const roofMarks = useRef<RoofMarksHandle>(null);
   const scene = useRef<HTMLDivElement>(null);
@@ -124,34 +135,7 @@ export function StudioCanvas({
     if (spot !== null && studio.ownMoves.tapPlan(spot)) return;
     roofMarks.current?.revealAt(x, y);
   });
-  // A roof that closes is framed in the room between the bars: the camera stays in the top view,
-  // where its lengths are set next.
-  const said = roofStep.kind === 'idle' ? roofStep.said : null;
-  // A roof's sheet, Roofs or the picker frames the roofs above it; a held arrow's frame waits.
-  const { arrowHeld } = studio;
-  const panelUp = panelFrames(footHolder, studio);
-  const sheetFraming = useSheetFraming(panelUp, studio.sheetFrame, room.bottom, arrowHeld);
-  const closed = said?.kind === 'closed' ? said : null;
-  // The size card opening frames its rectangle with the roofs, once: sliding then never moves the map.
-  const typing = roofStep.kind === 'typing';
-  const typingFrame = useMemo(() => (typing ? {} : null), [typing]);
-  // The newest ask for a frame: a landing's own box is framed only while the landing is it.
-  const facesFrame = useFacesFrame(roofStep, room);
-  const frameOn = useNewestFrame([
-    sheetFraming,
-    typingFrame,
-    facesFrame,
-    closed,
-    studio.own.landed,
-  ]);
-  // A later frame ends the landing, so the camera never flies back to it when that frame clears.
-  const { landed } = studio.own;
-  const { landingDone } = studio.ownMoves;
-  useEffect(() => {
-    if (landed !== null && frameOn !== landed) landingDone();
-  }, [frameOn, landed, landingDone]);
-  const [fit, reveal] = useFrameFit(studio, frameOn, [closed, sheetFraming]);
-
+  const { fit, reveal, frameOn } = useCanvasFrame(studio, footHolder, room);
   const footSlot = useFootSlot(phoneFoot);
 
   return (
@@ -163,14 +147,16 @@ export function StudioCanvas({
         data-drawing={drawing}
         data-panel={footHolder !== 'bar'}
         data-lidar={lidarShown(studio)}
+        data-road={road.view.open}
+        data-road-alone={road.bigOnly || road.view.lining}
       >
         <div
           ref={scene}
           className="hg-studio-scene"
           role="application"
           aria-label={words.mapKeys}
-          // biome-ignore lint/a11y/noNoninteractiveTabindex: the map takes the focus to answer its keys, as a map does
-          tabIndex={0}
+          // The map takes the focus to answer its keys; small in the road view's corner, it is no stop.
+          tabIndex={road.view.open === 'big' ? -1 : 0}
           onKeyDown={onKeyDown}
           {...withLidarPress(lidarPress, lineUp.press(handlers))}
         >
@@ -193,7 +179,7 @@ export function StudioCanvas({
             fit={fit}
             frameOn={frameOn}
             reveal={reveal}
-            arrowHeld={arrowHeld}
+            arrowHeld={studio.arrowHeld}
             rise={rise}
             roofMarks={roofMarks}
             screen={studio.screenProjector}
@@ -201,6 +187,7 @@ export function StudioCanvas({
             sunSky={sunSky}
             lineUp={lineUp.scene}
             plan={studio.own.plan}
+            road={roadMark}
           />
         </div>
         <StudioRoofMarks
@@ -259,6 +246,8 @@ export function StudioCanvas({
           foot={footSlot.node}
           phone={desktop === false}
           lidarRows={lidarRows}
+          roadOpen={road.view.open !== 'closed'}
+          onRoad={GOOGLE_MAPS_KEY === undefined ? null : road.moves.toggle}
           onWipe={moves.wipe}
           words={words}
           onView={moves.see}
@@ -279,6 +268,15 @@ export function StudioCanvas({
           phone={phoneFoot}
           turnOf={lidar.turnOf}
           footRef={foot.lineup}
+        />
+        <StudioRoad
+          road={road}
+          viewer={street}
+          words={words}
+          units={studio.units}
+          phone={phoneFoot}
+          boxRef={foot.road}
+          sheetRef={foot.roadlineup}
         />
         <StudioFootSheet
           footRef={foot.sheet}

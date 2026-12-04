@@ -49,6 +49,8 @@ export interface FocusParts {
   readonly lidar: 'shown' | 'hidden';
   /** The Sun button, in 3D once a roof stands: with the 2D/3D switch, and alone in LiDAR. */
   readonly sun: 'shown' | 'hidden';
+  /** The Road view tool, last in the foot's row: in the top view, once a roof stands. */
+  readonly road: 'shown' | 'hidden';
 }
 
 export interface FocusFacts {
@@ -70,6 +72,11 @@ export interface FocusFacts {
   readonly sunHeld: boolean;
   /** Something of LiDAR's holds a phone's foot alone (`lidarHoldsFoot`): Zoom steps aside. */
   readonly lidarFoot: boolean;
+  /**
+   * The road view (`road-view.ts`): closed, the street photo beside the design, or the street
+   * photo big. `null` where it is not offered — no key for the map provider's viewer.
+   */
+  readonly road: 'closed' | 'beside' | 'big' | null;
   /**
    * Saving needs the person — offline, failed, refused or saved first by another: its mark shows
    * whatever the job, until it is put right.

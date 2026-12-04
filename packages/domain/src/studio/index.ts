@@ -46,13 +46,7 @@ export {
 } from './document';
 export * from './dxf-pairs';
 export * from './dxf-read';
-export {
-  EDIT_TURN_RENEW_SECONDS,
-  EDIT_TURN_SECONDS,
-  type EditTurnHolder,
-  editTurnOpenTo,
-  editTurnUntil,
-} from './edit-turn';
+export * from './edit-turn';
 export { type FocusFacts, type FocusParts, focusOf, SAVED_MARK_MS } from './focus';
 export { FOCUS_JOBS, type FocusJob, focusJobOf, studioJobOf } from './focus-job';
 export * from './ground';
@@ -73,6 +67,9 @@ export * from './picture-places';
 export * from './plan-lines';
 export * from './plan-outline';
 export { planSizedByLength, roofsOnPlan } from './plan-sizing';
+export * from './road-camera';
+export * from './road-outline';
+export * from './road-view';
 export type {
   DragResult,
   EditRefusal,

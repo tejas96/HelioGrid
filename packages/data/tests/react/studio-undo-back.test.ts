@@ -33,6 +33,8 @@ function run(open: Partial<StudioBackFacts>) {
   const facts: StudioBackFacts = {
     lineUp: 'closed',
     closeLineUp: () => done.push('line-up'),
+    road: 'closed',
+    roadBack: () => done.push('road'),
     lidar: 'off',
     closeLidar: () => done.push('lidar'),
     rows: false,
@@ -79,6 +81,20 @@ describe('the system back closes the top thing open first, in the one order (T-M
       ['panel'],
     ],
     ['the picker, over a sheet', { panel: 'picker', sheetOpen: true }, true, ['panel']],
+    [
+      'the road view’s line-up sheet, over Roofs',
+      { road: 'lining', panel: 'roofs' },
+      true,
+      ['road'],
+    ],
+    ['a roof’s sheet, over the road view', { road: 'open', sheetOpen: true }, true, ['sheet']],
+    [
+      'the street photo big, over a roof’s sheet it covers',
+      { road: 'big', sheetOpen: true },
+      true,
+      ['road'],
+    ],
+    ['the road view, over a picked roof', { road: 'open', step: ROOF }, true, ['road']],
     [
       'the pictures, over a sheet and a draft',
       { picturesOpen: true, sheetOpen: true, step: DRAWING },
