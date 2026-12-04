@@ -248621,11 +248621,12 @@
                                   "additionalProperties": false
                                 },
                                 "minItems": 3,
-                                "maxItems": 100
+                                "maxItems": 24
                               },
                               "found": {
                                 "type": "string",
-                                "pattern": "^[a-z0-9:._-]{1,60}$"
+                                "maxLength": 24,
+                                "pattern": "^[a-z0-9:._-]+$"
                               }
                             },
                             "required": [
@@ -248645,9 +248646,10 @@
                           "type": "array",
                           "items": {
                             "type": "string",
-                            "pattern": "^[a-z0-9:._-]{1,60}$"
+                            "maxLength": 24,
+                            "pattern": "^[a-z0-9:._-]+$"
                           },
-                          "maxItems": 2000
+                          "maxItems": 500
                         }
                       },
                       "required": [
@@ -250513,11 +250515,12 @@
                                 "additionalProperties": false
                               },
                               "minItems": 3,
-                              "maxItems": 100
+                              "maxItems": 24
                             },
                             "found": {
                               "type": "string",
-                              "pattern": "^[a-z0-9:._-]{1,60}$"
+                              "maxLength": 24,
+                              "pattern": "^[a-z0-9:._-]+$"
                             }
                           },
                           "required": [
@@ -250537,9 +250540,10 @@
                         "type": "array",
                         "items": {
                           "type": "string",
-                          "pattern": "^[a-z0-9:._-]{1,60}$"
+                          "maxLength": 24,
+                          "pattern": "^[a-z0-9:._-]+$"
                         },
-                        "maxItems": 2000
+                        "maxItems": 500
                       }
                     },
                     "required": [
