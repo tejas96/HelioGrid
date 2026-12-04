@@ -193,12 +193,16 @@
 }
 
 /* The press that brings the design back, over the small map: its edge, and what a press does. */
-.hg-road-design {
+.hg-road-design,
+.hg-road-size[data-box="small"] {
   position: absolute;
-  z-index: 4;
   inset: auto auto var(--hg-road-small-foot) var(--hg-studio-pad-start);
   inline-size: var(--hg-road-small-w);
   block-size: var(--hg-road-small-h);
+}
+
+.hg-road-design {
+  z-index: 4;
   border-radius: var(--r-lg);
   box-shadow:
     var(--e3),

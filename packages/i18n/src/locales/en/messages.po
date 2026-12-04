@@ -5810,7 +5810,7 @@ msgid "Back to the choices"
 msgstr "Back to the choices"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:21
+#: src/copy/studio-road.ts:23
 msgid "Back to the design"
 msgstr "Back to the design"
 
@@ -6844,7 +6844,7 @@ msgid "Check the format"
 msgstr "Check the format"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:34
+#: src/copy/studio-road.ts:36
 msgid "Check the internet and try again. Your design is safe."
 msgstr "Check the internet and try again. Your design is safe."
 
@@ -9032,12 +9032,12 @@ msgid "Drag map to adjust"
 msgstr "Drag map to adjust"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:28
+#: src/copy/studio-road.ts:30
 msgid "Drag the camera to look from another spot, or drag in the photo."
 msgstr "Drag the camera to look from another spot, or drag in the photo."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:29
+#: src/copy/studio-road.ts:31
 msgid "Drag the camera to look from another spot."
 msgstr "Drag the camera to look from another spot."
 
@@ -9047,7 +9047,7 @@ msgid "Drag the corner. Zoom in for more room."
 msgstr "Drag the corner. Zoom in for more room."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:46
+#: src/copy/studio-road.ts:48
 msgid "Drag the line onto the roof’s top edge. Once for this house."
 msgstr "Drag the line onto the roof’s top edge. Once for this house."
 
@@ -9067,7 +9067,7 @@ msgid "Drag the roof onto its building"
 msgstr "Drag the roof onto its building"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:50
+#: src/copy/studio-road.ts:52
 msgid "Drag the roof’s edge"
 msgstr "Drag the roof’s edge"
 
@@ -9305,7 +9305,7 @@ msgid "east"
 msgstr "east"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:24
+#: src/copy/studio-road.ts:26
 msgid "East"
 msgstr "East"
 
@@ -10104,7 +10104,7 @@ msgid "Find the place by"
 msgstr "Find the place by"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:30
+#: src/copy/studio-road.ts:32
 msgid "Finding the street photo that sees this house…"
 msgstr "Finding the street photo that sees this house…"
 
@@ -10792,7 +10792,7 @@ msgid "Google"
 msgstr "Google"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:32
+#: src/copy/studio-road.ts:34
 msgid "Google has no street photo that sees this house."
 msgstr "Google has no street photo that sees this house."
 
@@ -10817,7 +10817,7 @@ msgid "Google’s height data did not answer. Heights are estimates."
 msgstr "Google’s height data did not answer. Heights are estimates."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:47
+#: src/copy/studio-road.ts:49
 msgid "Google’s street photo of the house, with the design drawn on it"
 msgstr "Google’s street photo of the house, with the design drawn on it"
 
@@ -12785,7 +12785,7 @@ msgid "LiDAR"
 msgstr "LiDAR"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:53
+#: src/copy/studio-road.ts:55
 msgid "Lift the design"
 msgstr "Lift the design"
 
@@ -13485,7 +13485,7 @@ msgid "Lower slope"
 msgstr "Lower slope"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:54
+#: src/copy/studio-road.ts:56
 msgid "Lower the design"
 msgstr "Lower the design"
 
@@ -14280,17 +14280,17 @@ msgid "Move the building up"
 msgstr "Move the building up"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:48
+#: src/copy/studio-road.ts:50
 msgid "Move the camera"
 msgstr "Move the camera"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:51
+#: src/copy/studio-road.ts:53
 msgid "Move the design left"
 msgstr "Move the design left"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:52
+#: src/copy/studio-road.ts:54
 msgid "Move the design right"
 msgstr "Move the design right"
 
@@ -15435,7 +15435,7 @@ msgid "No height data here, so no sun path."
 msgstr "No height data here, so no sun path."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:43
+#: src/copy/studio-road.ts:45
 msgid "No height data here, so this is the nearest photo. Check that it shows this house."
 msgstr "No height data here, so this is the nearest photo. Check that it shows this house."
 
@@ -15870,14 +15870,14 @@ msgid "No steps yet"
 msgstr "No steps yet"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:31
+#: src/copy/studio-road.ts:33
 msgid "No street photo of this house"
 msgstr "No street photo of this house"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:27
-msgid "No street photo sees this side"
-msgstr "No street photo sees this side"
+#: src/copy/studio-road.ts:29
+msgid "No street photo on this side"
+msgstr "No street photo on this side"
 
 #. js-lingui-explicit-id
 #: src/copy/owner-dashboard.ts:75
@@ -20524,6 +20524,16 @@ msgid "Residential"
 msgstr "Residential"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-road.ts:22
+msgid "Resize the design"
+msgstr "Resize the design"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-road.ts:21
+msgid "Resize the street view"
+msgstr "Resize the street view"
+
+#. js-lingui-explicit-id
 #: src/copy/role-matrix.ts:45
 msgid "Resolve or waive a remote-survey gap"
 msgstr "Resolve or waive a remote-survey gap"
@@ -21437,7 +21447,7 @@ msgid "See it and share"
 msgstr "See it and share"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:23
+#: src/copy/studio-road.ts:25
 msgid "See it from"
 msgstr "See it from"
 
@@ -22099,7 +22109,7 @@ msgid "Show older matches"
 msgstr "Show older matches"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:22
+#: src/copy/studio-road.ts:24
 msgid "Show the design big"
 msgstr "Show the design big"
 
@@ -22625,7 +22635,7 @@ msgid "south"
 msgstr "south"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:25
+#: src/copy/studio-road.ts:27
 msgid "South"
 msgstr "South"
 
@@ -24139,7 +24149,7 @@ msgid "The design did not load"
 msgstr "The design did not load"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:36
+#: src/copy/studio-road.ts:38
 msgid "The design is not on the roof yet. Line it up once for this house."
 msgstr "The design is not on the roof yet. Line it up once for this house."
 
@@ -24990,12 +25000,12 @@ msgid "the start time"
 msgstr "the start time"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:33
+#: src/copy/studio-road.ts:35
 msgid "The street photo didn’t load"
 msgstr "The street photo didn’t load"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:35
+#: src/copy/studio-road.ts:37
 msgid "The street photo didn’t load. Your design is safe."
 msgstr "The street photo didn’t load. Your design is safe."
 
@@ -25342,7 +25352,7 @@ msgid "This design is not here"
 msgstr "This design is not here"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:40
+#: src/copy/studio-road.ts:42
 msgid "This design is on your own picture, so the street view opens big."
 msgstr "This design is on your own picture, so the street view opens big."
 
@@ -26346,7 +26356,7 @@ msgid "Turn per-employee field tracking on or off"
 msgstr "Turn per-employee field tracking on or off"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:49
+#: src/copy/studio-road.ts:51
 msgid "Turn the camera"
 msgstr "Turn the camera"
 
@@ -27611,7 +27621,7 @@ msgid "west"
 msgstr "west"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:26
+#: src/copy/studio-road.ts:28
 msgid "West"
 msgstr "West"
 
@@ -28665,7 +28675,7 @@ msgid "You can leave — it keeps going."
 msgstr "You can leave — it keeps going."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:39
+#: src/copy/studio-road.ts:41
 msgid "You can look around. Only the designer can line it up."
 msgstr "You can look around. Only the designer can line it up."
 

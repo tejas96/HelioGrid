@@ -109,8 +109,8 @@ export interface RoadScreen {
   readonly house: GroundPoint | null;
   /** Every roof's top edge, at its true place on the ground. */
   readonly edges: readonly RoadRoofEdge[];
-  /** Where the provider is asked for each side's photo; `null` with no roof. */
-  readonly asks: Readonly<Record<RoadSide, Coordinate>> | null;
+  /** Where the provider is asked for the house's photos; `null` with no roof. */
+  readonly asks: readonly Coordinate[] | null;
   /** The photo shown now: the side's own, or the one the person walked to. */
   readonly photo: RoadPhoto | null;
   /** How far a true place lies from where the picture shown draws it: the camera's mark is drawn that far back. */

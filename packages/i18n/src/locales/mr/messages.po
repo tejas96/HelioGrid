@@ -5810,7 +5810,7 @@ msgid "Back to the choices"
 msgstr "निवडींकडे परत"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:21
+#: src/copy/studio-road.ts:23
 msgid "Back to the design"
 msgstr "डिझाइनकडे परत जा"
 
@@ -6844,7 +6844,7 @@ msgid "Check the format"
 msgstr "स्वरूप तपासा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:34
+#: src/copy/studio-road.ts:36
 msgid "Check the internet and try again. Your design is safe."
 msgstr "इंटरनेट तपासा आणि पुन्हा प्रयत्न करा. तुमचे डिझाइन सुरक्षित आहे."
 
@@ -9032,12 +9032,12 @@ msgid "Drag map to adjust"
 msgstr "जुळवण्यासाठी नकाशा ओढा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:28
+#: src/copy/studio-road.ts:30
 msgid "Drag the camera to look from another spot, or drag in the photo."
 msgstr "दुसऱ्या जागेवरून पाहण्यासाठी कॅमेरा ओढा, किंवा फोटोमध्ये ओढा."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:29
+#: src/copy/studio-road.ts:31
 msgid "Drag the camera to look from another spot."
 msgstr "दुसऱ्या जागेवरून पाहण्यासाठी कॅमेरा ओढा."
 
@@ -9047,7 +9047,7 @@ msgid "Drag the corner. Zoom in for more room."
 msgstr "कोपरा ओढा. अधिक जागेसाठी झूम इन करा."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:46
+#: src/copy/studio-road.ts:48
 msgid "Drag the line onto the roof’s top edge. Once for this house."
 msgstr "रेषा छताच्या वरच्या कडेवर ओढा. या घरासाठी एकदाच."
 
@@ -9067,7 +9067,7 @@ msgid "Drag the roof onto its building"
 msgstr "छत ओढून तिच्या इमारतीवर ठेवा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:50
+#: src/copy/studio-road.ts:52
 msgid "Drag the roof’s edge"
 msgstr "छताची कड ओढा"
 
@@ -9305,7 +9305,7 @@ msgid "east"
 msgstr "पूर्व"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:24
+#: src/copy/studio-road.ts:26
 msgid "East"
 msgstr "पूर्व"
 
@@ -10104,7 +10104,7 @@ msgid "Find the place by"
 msgstr "जागा शोधण्याची पद्धत"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:30
+#: src/copy/studio-road.ts:32
 msgid "Finding the street photo that sees this house…"
 msgstr "हे घर दाखवणारा रस्त्यावरील फोटो शोधत आहोत…"
 
@@ -10792,7 +10792,7 @@ msgid "Google"
 msgstr "Google"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:32
+#: src/copy/studio-road.ts:34
 msgid "Google has no street photo that sees this house."
 msgstr "Google कडे हे घर दाखवणारा रस्त्यावरील फोटो नाही."
 
@@ -10817,7 +10817,7 @@ msgid "Google’s height data did not answer. Heights are estimates."
 msgstr "Google चा उंचीचा डेटा मिळाला नाही. उंची अंदाजे आहे."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:47
+#: src/copy/studio-road.ts:49
 msgid "Google’s street photo of the house, with the design drawn on it"
 msgstr "घराचा Google चा रस्त्यावरील फोटो, ज्यावर डिझाइन काढले आहे"
 
@@ -12785,7 +12785,7 @@ msgid "LiDAR"
 msgstr "LiDAR"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:53
+#: src/copy/studio-road.ts:55
 msgid "Lift the design"
 msgstr "डिझाइन वर उचला"
 
@@ -13485,7 +13485,7 @@ msgid "Lower slope"
 msgstr "खालचा उतार"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:54
+#: src/copy/studio-road.ts:56
 msgid "Lower the design"
 msgstr "डिझाइन खाली करा"
 
@@ -14280,17 +14280,17 @@ msgid "Move the building up"
 msgstr "इमारत वर हलवा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:48
+#: src/copy/studio-road.ts:50
 msgid "Move the camera"
 msgstr "कॅमेरा हलवा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:51
+#: src/copy/studio-road.ts:53
 msgid "Move the design left"
 msgstr "डिझाइन डावीकडे सरकवा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:52
+#: src/copy/studio-road.ts:54
 msgid "Move the design right"
 msgstr "डिझाइन उजवीकडे सरकवा"
 
@@ -15435,7 +15435,7 @@ msgid "No height data here, so no sun path."
 msgstr "इथे उंचीचा डेटा नाही, त्यामुळे सूर्याचा मार्ग दाखवता येत नाही."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:43
+#: src/copy/studio-road.ts:45
 msgid "No height data here, so this is the nearest photo. Check that it shows this house."
 msgstr "इथे उंचीचा डेटा नाही, म्हणून हा सर्वात जवळचा फोटो आहे. यात हेच घर दिसते का ते तपासा."
 
@@ -15870,14 +15870,14 @@ msgid "No steps yet"
 msgstr "अजून कोणतेही टप्पे नाहीत"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:31
+#: src/copy/studio-road.ts:33
 msgid "No street photo of this house"
 msgstr "या घराचा रस्त्यावरील फोटो नाही"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:27
-msgid "No street photo sees this side"
-msgstr "ही बाजू दाखवणारा रस्त्यावरील फोटो नाही"
+#: src/copy/studio-road.ts:29
+msgid "No street photo on this side"
+msgstr "या बाजूला रस्त्यावरील फोटो नाही"
 
 #. js-lingui-explicit-id
 #: src/copy/owner-dashboard.ts:75
@@ -20524,6 +20524,16 @@ msgid "Residential"
 msgstr "निवासी"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-road.ts:22
+msgid "Resize the design"
+msgstr "डिझाइनचा आकार बदला"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-road.ts:21
+msgid "Resize the street view"
+msgstr "रस्त्यावरील दृश्याचा आकार बदला"
+
+#. js-lingui-explicit-id
 #: src/copy/role-matrix.ts:45
 msgid "Resolve or waive a remote-survey gap"
 msgstr "रिमोट सर्व्हेमधील कमतरता पूर्ण करा किंवा सोडा"
@@ -21437,7 +21447,7 @@ msgid "See it and share"
 msgstr "पाहा आणि शेअर करा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:23
+#: src/copy/studio-road.ts:25
 msgid "See it from"
 msgstr "इथून पाहा"
 
@@ -22099,7 +22109,7 @@ msgid "Show older matches"
 msgstr "जुन्या जुळणाऱ्या सूचना दाखवा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:22
+#: src/copy/studio-road.ts:24
 msgid "Show the design big"
 msgstr "डिझाइन मोठे दाखवा"
 
@@ -22625,7 +22635,7 @@ msgid "south"
 msgstr "दक्षिण"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:25
+#: src/copy/studio-road.ts:27
 msgid "South"
 msgstr "दक्षिण"
 
@@ -24139,7 +24149,7 @@ msgid "The design did not load"
 msgstr "डिझाइन लोड झाले नाही"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:36
+#: src/copy/studio-road.ts:38
 msgid "The design is not on the roof yet. Line it up once for this house."
 msgstr "डिझाइन अजून छतावर बसलेले नाही. या घरासाठी ते एकदा जुळवा."
 
@@ -24990,12 +25000,12 @@ msgid "the start time"
 msgstr "सुरू होण्याची वेळ"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:33
+#: src/copy/studio-road.ts:35
 msgid "The street photo didn’t load"
 msgstr "रस्त्यावरील फोटो लोड झाला नाही"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:35
+#: src/copy/studio-road.ts:37
 msgid "The street photo didn’t load. Your design is safe."
 msgstr "रस्त्यावरील फोटो लोड झाला नाही. तुमचे डिझाइन सुरक्षित आहे."
 
@@ -25342,7 +25352,7 @@ msgid "This design is not here"
 msgstr "हे डिझाइन इथे नाही"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:40
+#: src/copy/studio-road.ts:42
 msgid "This design is on your own picture, so the street view opens big."
 msgstr "हे डिझाइन तुमच्या स्वतःच्या चित्रावर आहे, म्हणून रस्त्यावरील दृश्य मोठे उघडते."
 
@@ -26346,7 +26356,7 @@ msgid "Turn per-employee field tracking on or off"
 msgstr "प्रत्येक कर्मचाऱ्याचे फील्ड ट्रॅकिंग चालू किंवा बंद करा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:49
+#: src/copy/studio-road.ts:51
 msgid "Turn the camera"
 msgstr "कॅमेरा फिरवा"
 
@@ -27611,7 +27621,7 @@ msgid "west"
 msgstr "पश्चिम"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:26
+#: src/copy/studio-road.ts:28
 msgid "West"
 msgstr "पश्चिम"
 
@@ -28665,7 +28675,7 @@ msgid "You can leave — it keeps going."
 msgstr "तुम्ही जाऊ शकता — हे चालू राहील."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-road.ts:39
+#: src/copy/studio-road.ts:41
 msgid "You can look around. Only the designer can line it up."
 msgstr "तुम्ही आजूबाजूला पाहू शकता. ते फक्त डिझायनर जुळवू शकतो."
 

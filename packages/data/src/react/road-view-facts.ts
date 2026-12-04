@@ -1,6 +1,7 @@
 import {
   type GroundPoint,
   ROAD_CAMERA_OVER_STREET_M,
+  type RoadHouse,
   type RoofScene,
   roadHeadingTo,
   roadPitchTo,
@@ -46,14 +47,9 @@ export function roadDrawnShift(document: StudioDocument | null): GroundPoint {
   return roofShiftOn(document, roof, 'straight_down');
 }
 
-/** The middle of the roofs' corners. */
-export function roadHouseOf(edges: readonly RoadRoofEdge[]): GroundPoint | null {
-  const corners = edges.flatMap((edge) => edge.ring);
-  if (corners.length === 0) return null;
-  return {
-    east: corners.reduce((sum, at) => sum + at.east, 0) / corners.length,
-    north: corners.reduce((sum, at) => sum + at.north, 0) / corners.length,
-  };
+/** The house as the photo search reads it: each roof's outline, at its true place. */
+export function roadHouseOf(edges: readonly RoadRoofEdge[]): RoadHouse {
+  return edges.map((edge) => edge.ring);
 }
 
 /**
