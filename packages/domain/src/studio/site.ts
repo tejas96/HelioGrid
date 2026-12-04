@@ -18,6 +18,38 @@ export interface StudioSite {
   readonly sanctionedLoadKw: number | null;
 }
 
+/**
+ * The site and the design's mount exactly as a read gave them — a phase or a mount this build does
+ * not know included. A save carries the one its form opened from, and the server refuses it when the
+ * site no longer reads so: a form left open never writes over a newer save.
+ */
+export interface SiteSeen {
+  readonly name: string | null;
+  readonly address: string | null;
+  readonly pin: Coordinate | null;
+  readonly area: AreaRef | null;
+  readonly utilityOperator: string | null;
+  readonly supplyPhase: string | null;
+  readonly sanctionedLoadKw: number | null;
+  readonly mount: string;
+}
+
+/** Every fact of the two reads is the same value. */
+export function sameSiteSeen(left: SiteSeen, right: SiteSeen): boolean {
+  return (
+    left.name === right.name &&
+    left.address === right.address &&
+    left.pin?.latitude === right.pin?.latitude &&
+    left.pin?.longitude === right.pin?.longitude &&
+    left.area?.area === right.area?.area &&
+    left.area?.district === right.area?.district &&
+    left.utilityOperator === right.utilityOperator &&
+    left.supplyPhase === right.supplyPhase &&
+    left.sanctionedLoadKw === right.sanctionedLoadKw &&
+    left.mount === right.mount
+  );
+}
+
 /** Why a design cannot start yet. One reason today; a later step adds its own. */
 export const SITE_START_BLOCKS = ['no_location'] as const;
 export type SiteStartBlock = (typeof SITE_START_BLOCKS)[number];

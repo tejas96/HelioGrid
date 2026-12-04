@@ -1,5 +1,12 @@
-import { customer, design, lead, type TenantPool, userAccount } from '@heliogrid/db';
-import type { DesignMount } from '@heliogrid/domain';
+import {
+  customer,
+  type DbTransaction,
+  design,
+  lead,
+  type TenantPool,
+  userAccount,
+} from '@heliogrid/db';
+import type { DesignMount, SiteSeen } from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
 import { and, desc, eq } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
@@ -26,6 +33,50 @@ const designColumns = {
   createdAt: design.createdAt,
   updatedAt: design.updatedAt,
 };
+
+/** The site's facts as the lead holds them. */
+const siteColumns = {
+  siteName: lead.siteName,
+  siteAddress: lead.siteAddress,
+  siteLatitude: lead.siteLatitude,
+  siteLongitude: lead.siteLongitude,
+  siteArea: lead.siteArea,
+  siteDistrict: lead.siteDistrict,
+  siteUtility: lead.siteUtility,
+  supplyPhase: lead.supplyPhase,
+  sanctionedLoadKw: lead.sanctionedLoadKw,
+};
+type SiteRow = { [K in keyof typeof siteColumns]: (typeof siteColumns)[K]['_']['data'] | null };
+
+/** The site as the studio reads it, from the lead's columns. */
+function siteOf(row: SiteRow): DesignFacts['site'] {
+  return {
+    name: row.siteName,
+    address: row.siteAddress,
+    pin: sitePinOf(row.siteLatitude, row.siteLongitude),
+    area: row.siteArea === null ? null : { area: row.siteArea, district: row.siteDistrict },
+    utilityOperator: row.siteUtility,
+    supplyPhase: row.supplyPhase,
+    sanctionedLoadKw: row.sanctionedLoadKw,
+  };
+}
+
+/**
+ * The site and the design's mount as a read gives them now, inside a write that holds the lead's
+ * lock; `null` when there is no such design.
+ */
+export async function siteSeenNowOf(
+  tx: DbTransaction,
+  tenantId: string,
+  designId: string,
+): Promise<SiteSeen | null> {
+  const [row] = await tx
+    .select({ ...siteColumns, mount: design.mount })
+    .from(design)
+    .innerJoin(lead, and(eq(lead.id, design.leadId), eq(lead.tenantId, design.tenantId)))
+    .where(and(eq(design.tenantId, tenantId), eq(design.id, designId)));
+  return row === undefined ? null : { ...siteOf(row), mount: row.mount };
+}
 
 /** One design as stored, with its author's name. */
 export interface DesignRow {
@@ -94,15 +145,7 @@ export class StudioRepository {
           customerName: customer.name,
           customerPhone: customer.phoneE164,
           roofType: lead.roofType,
-          siteName: lead.siteName,
-          siteAddress: lead.siteAddress,
-          siteLatitude: lead.siteLatitude,
-          siteLongitude: lead.siteLongitude,
-          siteArea: lead.siteArea,
-          siteDistrict: lead.siteDistrict,
-          siteUtility: lead.siteUtility,
-          supplyPhase: lead.supplyPhase,
-          sanctionedLoadKw: lead.sanctionedLoadKw,
+          ...siteColumns,
         })
         .from(design)
         .innerJoin(author, eq(author.id, design.createdBy))
@@ -122,15 +165,7 @@ export class StudioRepository {
         customerName: row.customerName,
         customerPhone: row.customerPhone,
         roofType: row.roofType,
-        site: {
-          name: row.siteName,
-          address: row.siteAddress,
-          pin: sitePinOf(row.siteLatitude, row.siteLongitude),
-          area: row.siteArea === null ? null : { area: row.siteArea, district: row.siteDistrict },
-          utilityOperator: row.siteUtility,
-          supplyPhase: row.supplyPhase,
-          sanctionedLoadKw: row.sanctionedLoadKw,
-        },
+        site: siteOf(row),
       };
     });
   }

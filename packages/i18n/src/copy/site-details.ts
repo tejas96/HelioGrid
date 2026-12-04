@@ -70,6 +70,9 @@ const SITE = {
   nextAgain: /*i18n*/ { id: 'The design opens again at this place.' },
   saveFailed: /*i18n*/ { id: 'That did not save. Check the connection and try again.' },
   leadClosed: /*i18n*/ { id: 'This lead is closed. Reopen it to change its designs.' },
+  siteChanged: /*i18n*/ {
+    id: 'Someone else saved this site just now. Your change is not saved. Check the details, then save again.',
+  },
   notFoundTitle: /*i18n*/ { id: 'This design is not here' },
   notFoundLine: /*i18n*/ { id: 'It may have moved to someone else, or its link is wrong.' },
   failedTitle: /*i18n*/ { id: 'The design did not load' },
@@ -218,8 +221,12 @@ export function siteDetailsPageWords(t: T) {
     /** The trail's start when the Proposals page opened the design (`T-M05-001b`). */
     proposals: t(DESIGN.proposals),
     viewOnly: t(SITE.viewOnly),
-    saveFailed: (refused: 'host_closed' | 'other') =>
-      t(refused === 'host_closed' ? SITE.leadClosed : SITE.saveFailed),
+    saveFailed: (refused: 'host_closed' | 'site_changed' | 'other') =>
+      t(
+        { host_closed: SITE.leadClosed, site_changed: SITE.siteChanged, other: SITE.saveFailed }[
+          refused
+        ],
+      ),
     leaveTitle: t(SITE.leaveTitle),
     leaveBody: t(SITE.leaveBody),
     leaveConfirm: t(SITE.leaveConfirm),

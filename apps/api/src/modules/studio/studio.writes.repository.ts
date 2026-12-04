@@ -1,6 +1,12 @@
 import type { CreateDesign, SaveSite } from '@heliogrid/contracts';
 import { type DbTransaction, design, type TenantPool } from '@heliogrid/db';
-import { type DesignActRefusal, type DesignMount, isClosed, roundPin } from '@heliogrid/domain';
+import {
+  type DesignActRefusal,
+  type DesignMount,
+  isClosed,
+  roundPin,
+  sameSiteSeen,
+} from '@heliogrid/domain';
 import { Inject, Injectable } from '@nestjs/common';
 import { and, eq, max, ne } from 'drizzle-orm';
 import type { Act } from '../../common/auth/session-context';
@@ -13,6 +19,7 @@ import {
   leadWorkedOn,
   lockLeadInScope,
 } from '../crm/crm.public';
+import { siteSeenNowOf } from './studio.repository';
 import { drawingsFollowPin, storedPinOf } from './studio.site-drawings.repository';
 
 export type CreateOutcome =
@@ -25,6 +32,23 @@ export type SaveOutcome =
   | { readonly outcome: 'saved' }
   | { readonly outcome: 'not-found' }
   | { readonly outcome: 'refused'; readonly refusal: DesignActRefusal };
+
+/**
+ * The site still reads as the form that sends the save read it: a form left open on an older read
+ * never writes over a newer save, nor asks about roofs it has not seen. The caller holds the lead's
+ * lock, so no other save lands between this read and the write. A save from an older client, which
+ * sends no read, is taken as before.
+ */
+async function stillSeen(
+  tx: DbTransaction,
+  tenantId: string,
+  designId: string,
+  seen: SaveSite['seen'],
+): Promise<boolean> {
+  if (seen === undefined) return true;
+  const now = await siteSeenNowOf(tx, tenantId, designId);
+  return now !== null && sameSiteSeen(seen, now);
+}
 
 /** The lead a design hangs on, in this company; `null` when there is no such design. */
 async function leadIdOfDesign(
@@ -159,7 +183,10 @@ export class StudioWritesRepository {
       const locked = await lockLeadInScope(tx, reader, leadId);
       if (locked === null) return { outcome: 'not-found' };
       if (isClosed(locked.lifecycle)) return { outcome: 'refused', refusal: 'host_closed' };
-      const { mount, capturedAt, name, address, pin, removeRoofs, ...site } = body;
+      const { mount, capturedAt, name, address, pin, removeRoofs, seen, ...site } = body;
+      if (!(await stillSeen(tx, tenantId, designId, seen))) {
+        return { outcome: 'refused', refusal: 'site_changed' };
+      }
       // The drawings follow the pin first: a move that would leave roofs behind writes nothing.
       const before = await storedPinOf(tx, tenantId, leadId);
       const move = { before, after: roundPin(pin), remove: removeRoofs === true };

@@ -1,51 +1,15 @@
 // @vitest-environment happy-dom
 
-import { IN_FORMATS } from '@heliogrid/domain';
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { useSiteDetailsScreen } from '../../src/react/use-site-details-screen';
-import {
-  aDesign,
-  answerNext,
-  designId,
-  holdWrites,
-  mountedOver,
-  origin,
-  READS_ONLY_ROLE,
-  SANGLI,
-} from './studio-origin';
+import { mounted, opened, shown, sitesSent } from './site-details-support';
+import { answerNext, designId, holdWrites, origin, READS_ONLY_ROLE, SANGLI } from './studio-origin';
 
 /**
  * Site details (`SCR-M05-01`) through the real client: the form opens from the design's read, a
  * typed address is searched once it rests, a picked place and a typed point set the pin, a map
  * service that is down leaves coordinates working, and the save starts the design.
  */
-
-const MARKET = { formats: IN_FORMATS, language: 'en' } as const;
-const SITE_PATH = `/designs/${designId(1)}/site`;
-
-function mounted(id = designId(1)) {
-  const moved: string[] = [];
-  const view = mountedOver(() =>
-    useSiteDetailsScreen(id, MARKET, { toDesign: (to) => moved.push(to) }),
-  );
-  return { view, moved };
-}
-
-async function opened() {
-  origin.designs = origin.designs.length === 0 ? [aDesign(1)] : origin.designs;
-  const world = mounted();
-  await waitFor(() => expect(world.view.result.current.read.kind).toBe('ready'));
-  return world;
-}
-
-type World = Awaited<ReturnType<typeof opened>>;
-const shown = ({ view }: World) => {
-  const { read } = view.result.current;
-  if (read.kind !== 'ready') throw new Error(`the screen reads ${read.kind}`);
-  return read.value;
-};
-const sitesSent = () => origin.writes.filter((write) => write.path === SITE_PATH);
 
 describe('Site details — the read', () => {
   it('opens the form from the design: the customer’s name, a roof, one phase', async () => {

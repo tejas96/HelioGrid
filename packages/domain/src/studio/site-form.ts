@@ -227,6 +227,47 @@ export function siteFormStep(
   }
 }
 
+/** The facts that change together: the person changed the group when any one of them differs. */
+const REBASE_GROUPS = [
+  ['name'],
+  ['mount'],
+  // The figures being typed belong to the place: a newer pin never replaces half-typed numbers.
+  ['address', 'pin', 'latitude', 'longitude'],
+  // A state picks its operator: the pair is the person's, or the newer site's, never half of each.
+  ['area', 'utilityOperator'],
+  ['supplyPhase'],
+  ['sanctionedLoad'],
+] as const satisfies readonly (readonly (keyof SiteForm)[])[];
+
+/**
+ * What else each group brings with it from the side it is taken from. The place brings its state:
+ * a pin the person set stays in the state they saw, though a place in the same state left it as it was.
+ */
+const REBASE_CARRIES: Partial<Record<keyof SiteForm, readonly (keyof SiteForm)[]>> = {
+  address: ['placed', 'fault', 'area', 'utilityOperator', 'areaFromPlace'],
+  area: ['areaFromPlace'],
+};
+
+const sameValue = (left: unknown, right: unknown): boolean =>
+  JSON.stringify(left) === JSON.stringify(right);
+
+/**
+ * A newer save of the site met a form still open on the older one: each group of facts the person
+ * changed since `opened` stays theirs, and every other group is the newer site's. How the place is
+ * given (`mode`) is the person's own and always stays.
+ */
+export function siteFormRebased(opened: SiteForm, form: SiteForm, newer: SiteForm): SiteForm {
+  let rebased: SiteForm = { ...newer, mode: form.mode };
+  for (const group of REBASE_GROUPS) {
+    const touched = group.some((key) => !sameValue(form[key], opened[key]));
+    if (!touched) continue;
+    const keys = group.flatMap((key) => [key, ...(REBASE_CARRIES[key] ?? [])]);
+    const theirs: Partial<SiteForm> = Object.fromEntries(keys.map((key) => [key, form[key]]));
+    rebased = { ...rebased, ...theirs };
+  }
+  return rebased;
+}
+
 /** The pin stands apart from the place it was set at: *Put it back* has somewhere to return to. */
 export function sitePinMoved(form: SiteForm): boolean {
   const { pin, placed } = form;
