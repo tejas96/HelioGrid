@@ -43,8 +43,15 @@ export function useCanvasFrame(studio: StudioScreen, footHolder: FootHolder, roo
     if (landed !== null && frameOn !== landed) landingDone();
   }, [frameOn, landed, landingDone]);
   const [fit, reveal] = useFrameFit(studio, frameOn, [closed, sheetFraming]);
-  const { fitUpM } = studio;
+  // In the Objects step the aim rises to the tallest roof's top, where the things stand.
+  const fitUpM = studio.objects.here
+    ? Math.max(0, ...studio.scene.levels.map((level) => level.topM))
+    : studio.fitUpM;
   const box = sight !== null && frameOn === sight.ask ? sight.box : null;
-  const rigFit = useMemo(() => (box === null ? fit : { ...box, upM: fitUpM }), [box, fit, fitUpM]);
+  const near = studio.objects.here;
+  const rigFit = useMemo(() => {
+    const framed = box === null ? fit : { ...box, upM: fitUpM };
+    return framed === null || !near ? framed : { ...framed, upM: fitUpM, near };
+  }, [box, fit, fitUpM, near]);
   return { fit, rigFit, reveal, frameOn };
 }

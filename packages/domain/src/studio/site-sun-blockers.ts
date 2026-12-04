@@ -321,12 +321,14 @@ export function siteBlockersOf(
     readonly lineUp: SiteLineUp;
     readonly far: Skyline | null;
     readonly skyShare: number | undefined;
+    /** Where the things cut the scan's shade (`objectShadeOf`, `T-M05-003`). */
+    readonly cuts?: readonly RoofCut[];
   },
 ): SunBlockers {
   return sunBlockersOf({
     areas,
     lineUp: input.lineUp,
-    cuts: roofCutsOf(input.roofs, input.scene.levels),
+    cuts: [...roofCutsOf(input.roofs, input.scene.levels), ...(input.cuts ?? [])],
     drawn: input.scene,
     far: input.far,
     sky: skyLightOf(input.skyShare),

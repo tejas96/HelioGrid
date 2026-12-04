@@ -138,6 +138,17 @@
   border-block-start: var(--hg-studio-line) solid var(--line-soft);
 }
 
+/* The Sun label on the picked thing (frame 14). */
+.hg-studio-object-sun {
+  display: inline-flex;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
 /* On a phone the picked thing's bar stands alone at the foot: the tools step aside until it goes;
    the sheet holds the foot alone, and the + list leaves the top of the model in view. */
 @media (width < 968px) {

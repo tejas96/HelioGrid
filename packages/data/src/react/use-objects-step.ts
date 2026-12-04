@@ -27,7 +27,7 @@ import {
 } from '@heliogrid/domain';
 import { useEffect, useMemo, useReducer, useState } from 'react';
 import { aKey } from '../client/creation-key';
-import { copiesMoves } from './objects-copies-moves';
+import { copiesMoves, useSunTaken } from './objects-copies-moves';
 import { foundMoves } from './objects-found-moves';
 import {
   COPY_GAP_M,
@@ -67,6 +67,8 @@ export interface ObjectsInput {
   readonly fits: (document: StudioDocument) => boolean;
   /** The site's place, for the sun Best spot reads. */
   readonly place: Coordinate | null;
+  /** The time strip is open: the picked thing's Sun label shows. */
+  readonly sunOpen: boolean;
 }
 
 /** The Objects step: its view and its acts (`T-M05-003`). Each change is one Undo step. */
@@ -250,6 +252,7 @@ export function useObjectsStep(input: ObjectsInput): ObjectsScreen {
   }, [state.tab, state.recent]);
   const note = noteOf({ state, offered, found, full, picked });
   const previewCount = preview.length;
+  const sunShare = useSunTaken(input.sunOpen ? state.picked : null, document, input.place);
   return {
     here,
     shown,
@@ -260,6 +263,7 @@ export function useObjectsStep(input: ObjectsInput): ObjectsScreen {
     note,
     rows,
     previewCount,
+    sunShare,
     moves,
   };
 }

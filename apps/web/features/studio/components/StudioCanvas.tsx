@@ -22,6 +22,7 @@ import { useStudioSlices } from '../hooks/use-studio-slices';
 import { useSunSky } from '../hooks/use-sun-sky';
 import { useUpright } from '../hooks/use-upright';
 import { footHolderNow, footRefsOf } from './canvas-foot';
+import { objectsInScene } from './objects-bar-note';
 import { StudioBottomBar } from './StudioBottomBar';
 import type { StudioDrive } from './StudioCameraRig';
 import { StudioCanvasHead } from './StudioCanvasHead';
@@ -115,7 +116,6 @@ export function StudioCanvas({
     [steady, words, desktop],
   );
   const sunSky = useSunSky(studio, phoneFoot);
-
   // A tap on the map: the plan's, or a length's, in the top view; in 3D the roof it lands on.
   useStudioHaptics(studio);
   const { aim, aimAt, handlers } = useDrawPress(studio, drive, (x, y) => {
@@ -165,7 +165,7 @@ export function StudioCanvas({
             view={view}
             light={light ?? NOON_OVERHEAD}
             palette={palette}
-            objects={studio.objects.shown}
+            objects={objectsInScene(studio.objects, words)}
             free={room}
             still={still}
             heldView={studio.heldView}

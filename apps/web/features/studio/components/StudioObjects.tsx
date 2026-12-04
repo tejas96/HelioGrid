@@ -1,26 +1,25 @@
 'use client';
+import type { TranslatedText } from '@heliogrid/contracts';
 import type { ObjectShown } from '@heliogrid/data/react';
 import type { ThemePalette } from '@heliogrid/theme';
-import { Line } from '@react-three/drei';
+
 import { useThree } from '@react-three/fiber';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import {
   BoxGeometry,
   CylinderGeometry,
-  DoubleSide,
   ExtrudeGeometry,
   type InstancedMesh,
   type Material,
   Matrix4,
   MeshStandardMaterial,
-  Path,
   Quaternion,
   Shape,
-  ShapeGeometry,
   Vector2,
   Vector3,
 } from 'three';
 import { type ModelPart, modelFileOf, useModelParts } from './object-models';
+import { KeepClearBand, Ring, SunLabel } from './StudioObjectMarks';
 
 /**
  * What stands on and round the roof, in 3D (`T-M05-003`): each kind's real model, one instanced
@@ -34,19 +33,21 @@ const LEVEL = { lod0: 0, lod1: 1, lod2: 2 } as const;
 const UP = new Vector3(0, 1, 0);
 /** Glass lets the model and the picture through. */
 const GLASS_OPACITY = 0.38;
-const BAND_OPACITY = 0.32;
-const RING_GAP_M = 0.25;
-const RING_LIFT_M = 0.05;
-const RING_SIDES = 48;
+const _BAND_OPACITY = 0.32;
+const _RING_GAP_M = 0.25;
+const _RING_LIFT_M = 0.05;
+const _RING_SIDES = 48;
+/** The Sun label stands this far over the thing's top. */
+const _LABEL_LIFT_M = 0.6;
 /** A round's sides, a ring's dashes and a band's lift: small and quiet. */
 const ROUND_SIDES = 32;
-const RING_WIDTH_PX = 2;
-const DASH_M = 0.35;
-const DASH_GAP_M = 0.25;
+const _RING_WIDTH_PX = 2;
+const _DASH_M = 0.35;
+const _DASH_GAP_M = 0.25;
 const HALF = 0.5;
 const DEGREES = 180;
-const RING_ORDER = 4;
-const BAND_ORDER = 3;
+const _RING_ORDER = 4;
+const _BAND_ORDER = 3;
 
 /** Where an instance stands: its place, its turn and its size against the model's own. */
 function matrixOf(thing: ObjectShown): Matrix4 {
@@ -161,83 +162,16 @@ function PlainThing({
   );
 }
 
-/** A ring round a thing's foot: white when sure, amber dashes to check, blue when picked. */
-function Ring({ thing, palette }: { thing: ObjectShown; palette: ThemePalette }) {
-  const points = useMemo(() => {
-    const radius = Math.max(thing.width, thing.depth) * HALF + RING_GAP_M;
-    return Array.from({ length: RING_SIDES + 1 }, (_, i) => {
-      const a = (2 * Math.PI * i) / RING_SIDES;
-      return [
-        thing.at.east + radius * Math.cos(a),
-        thing.footM + RING_LIFT_M,
-        -(thing.at.north + radius * Math.sin(a)),
-      ] as [number, number, number];
-    });
-  }, [thing.at, thing.width, thing.depth, thing.footM]);
-  const tone =
-    thing.ring === 'picked'
-      ? palette['scene-line']
-      : thing.ring === 'check'
-        ? palette['scene-sun-gold']
-        : palette['scene-mark'];
-  return (
-    <Line
-      points={points}
-      color={tone}
-      lineWidth={RING_WIDTH_PX}
-      dashed={thing.ring === 'check'}
-      dashSize={DASH_M}
-      gapSize={DASH_GAP_M}
-      depthTest={false}
-      renderOrder={RING_ORDER}
-    />
-  );
-}
-
-/** The keep-clear gap round the picked thing, in its true shape: panels stay out of it. */
-function KeepClearBand({ thing, palette }: { thing: ObjectShown; palette: ThemePalette }) {
-  const gap = thing.keepClearM ?? 0;
-  const geometry = useMemo(() => {
-    const w = thing.width * HALF;
-    const d = thing.depth * HALF;
-    const outer = new Shape();
-    outer
-      .moveTo(-w - gap, -d - gap)
-      .lineTo(w + gap, -d - gap)
-      .lineTo(w + gap, d + gap)
-      .lineTo(-w - gap, d + gap);
-    const inner = new Path();
-    inner.moveTo(-w, -d).lineTo(-w, d).lineTo(w, d).lineTo(w, -d);
-    outer.holes.push(inner);
-    return new ShapeGeometry(outer);
-  }, [thing.width, thing.depth, gap]);
-  useEffect(() => () => geometry.dispose(), [geometry]);
-  if (gap <= 0) return null;
-  return (
-    <mesh
-      geometry={geometry}
-      position={[thing.at.east, thing.footM + RING_LIFT_M * HALF, -thing.at.north]}
-      rotation={[-Math.PI / 2, 0, (-thing.turnDeg * Math.PI) / DEGREES]}
-      renderOrder={BAND_ORDER}
-    >
-      <meshBasicMaterial
-        color={palette['scene-setback']}
-        transparent
-        opacity={BAND_OPACITY}
-        depthWrite={false}
-        side={DoubleSide}
-      />
-    </mesh>
-  );
-}
-
 /** The things of the Objects step, drawn inside the scene's scale tween. */
 export const StudioObjects = memo(function StudioObjects({
   things,
   palette,
+  sunLabel,
 }: {
   things: readonly ObjectShown[];
   palette: ThemePalette;
+  /** With the Sun on, the picked thing's share of its roof's yearly sun (frame 14). */
+  sunLabel: TranslatedText | null;
 }) {
   const glass = useGlass(palette);
   const plain = useMemo(
@@ -294,6 +228,7 @@ export const StudioObjects = memo(function StudioObjects({
           <KeepClearBand key={`band:${thing.id}`} thing={thing} palette={palette} />
         ),
       )}
+      <SunLabel things={things} label={sunLabel} />
     </group>
   );
 });

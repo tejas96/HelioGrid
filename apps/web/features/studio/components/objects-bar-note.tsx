@@ -1,5 +1,6 @@
 'use client';
-import type { SteadyStudio } from '@heliogrid/data/react';
+import type { TranslatedText } from '@heliogrid/contracts';
+import type { ObjectsScreen, SteadyStudio } from '@heliogrid/data/react';
 import type { ObjectKind } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button } from '@heliogrid/ui';
@@ -82,4 +83,22 @@ export function objectsCandidate(studio: SteadyStudio, words: StudioCanvasWords)
     case 'placing':
       return null;
   }
+}
+
+/** What the scene draws of the Objects step: its things, and the picked thing's Sun label. */
+export interface ObjectsInScene {
+  readonly screen: ObjectsScreen;
+  /** With the Sun on, the share of its roof's yearly sun the picked thing takes (frame 14). */
+  readonly sunLabel: TranslatedText | null;
+}
+
+const PERCENT = 100;
+
+/** A share as a whole percent, a figure and its sign; a share under half a percent says so. */
+const percentOf = (share: number) =>
+  share > 0 && share * PERCENT < 1 / 2 ? '<1%' : `${Math.round(share * PERCENT)}%`;
+
+export function objectsInScene(screen: ObjectsScreen, words: StudioCanvasWords): ObjectsInScene {
+  const { sunShare } = screen;
+  return { screen, sunLabel: sunShare === null ? null : words.objectSunShare(percentOf(sunShare)) };
 }

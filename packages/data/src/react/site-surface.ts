@@ -16,6 +16,7 @@ import {
 } from '@heliogrid/domain';
 import {
   chartEyeOf,
+  objectShadeOf,
   roofDayShadeOf,
   roofGroundsOf,
   roofSceneOf,
@@ -110,7 +111,14 @@ export function sunRoofsAt(
   const grounds = grids === null ? [] : roofGroundsOf(straightRoofs, grids, lineUp ?? undefined);
   const scene = roofSceneOf(straight, facts, roofsWorked(straight, facts, latitude), grounds);
   const roofs = straightRoofs.map(({ id, corners }) => ({ id, corners }));
-  return { roofs, scene, lineUp: lineUp ?? { east: 0, north: 0, lift: 0 } };
+  // The things join the one shade model: hand-added ones cast, found ones turned off cut the scan.
+  const things = objectShadeOf(straight, scene);
+  return {
+    roofs,
+    scene: { ...scene, prisms: [...scene.prisms, ...things.prisms] },
+    lineUp: lineUp ?? { east: 0, north: 0, lift: 0 },
+    cuts: things.cuts,
+  };
 }
 
 /** The site's shade model over the site data and the drawn roofs; `null` without either. */

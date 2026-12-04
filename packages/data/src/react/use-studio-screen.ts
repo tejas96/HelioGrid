@@ -196,6 +196,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const objects = useStudioObjects({
     ...{ roofClosed, document, latest, change, editable, site, pin, shown, scene: model.scene },
     ...{ toThreeD: () => see('3d'), closeOthers: () => allClosed(panel, sheet) && lidarAct(OFF) },
+    sunOpen: sun.view.sunBar.view !== null,
   });
   const skyFacts = useMemo(() => skyFactsOf(opening.plainSky.read), [opening.plainSky.read]);
   const place = roofPlaceMoves({ latest, step, act, facts });

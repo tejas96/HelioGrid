@@ -1,6 +1,5 @@
 'use client';
 import {
-  type ObjectShown,
   type PlanShown,
   type SceneLightView,
   type StudioPicture,
@@ -15,6 +14,7 @@ import { deviceHintsNow } from '../hooks/use-device-hints';
 import type { SunSkyShown } from '../hooks/use-sun-sky';
 import type { SceneFit } from './camera-poses';
 import type { Reveal } from './camera-reveal';
+import type { ObjectsInScene } from './objects-bar-note';
 import type { RoofTopPicture } from './photo-reader';
 import { StudioCameraRig, type StudioDrive } from './StudioCameraRig';
 import { type LidarLayerShown, StudioLidarLayer } from './StudioLidarLayer';
@@ -54,8 +54,8 @@ export interface StudioSceneProps {
   /** The scene's light (`SceneLightView`): where it comes from, how strong, how warm. */
   light: SceneLightView;
   palette: ThemePalette;
-  /** What stands on and round the roof (`T-M05-003`). */
-  objects: readonly ObjectShown[];
+  /** What stands on and round the roof (`T-M05-003`), and the picked thing's Sun label. */
+  objects: ObjectsInScene;
   /** The room the bars take at the top and the foot, in CSS pixels: the view frames the rest. */
   free: { readonly top: number; readonly bottom: number };
   still: boolean;
@@ -284,7 +284,11 @@ export function StudioScene({
               screen={screen}
               motion={roofMotion}
             />
-            <StudioObjects things={objects} palette={palette} />
+            <StudioObjects
+              things={objects.screen.shown}
+              palette={palette}
+              sunLabel={objects.sunLabel}
+            />
             <StudioLineUpMarks {...lineUp.marks} />
             {/* In the top view and the 3D view alike (board frames 2 and 21): the road view lives in both. */}
             {road === null ? null : <StudioRoadMark road={road} screen={screen} />}

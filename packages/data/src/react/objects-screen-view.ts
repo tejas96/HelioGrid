@@ -153,5 +153,7 @@ export interface ObjectsScreen {
   readonly rows: ObjectRows;
   /** The glass copies shown before they are placed. */
   readonly previewCount: number;
+  /** With the Sun on, the share of its roof's yearly sun the picked thing takes; else `null`. */
+  readonly sunShare: number | null;
   readonly moves: ObjectsMoves;
 }

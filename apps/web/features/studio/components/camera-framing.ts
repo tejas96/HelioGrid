@@ -21,6 +21,8 @@ export interface FramingInputs {
    * looks anywhere on it; else the ground fills the view and its edge never shows.
    */
   readonly whole: boolean;
+  /** The Objects step: the camera comes nearer, and the aim rises to a thing on the roof. */
+  readonly near?: boolean;
 }
 
 /** Where a frame flies the camera to. */
@@ -67,9 +69,9 @@ export class CameraFraming {
 
   /** The camera's limits for this tilt: a new limit eases it in or out, never a snap of the view. */
   limitFor(rig: CameraControlsImpl, tilt: number): void {
-    const { clear, metresPerPixel, size, free, still, whole } = this.inputs;
+    const { clear, metresPerPixel, size, free, still, whole, near } = this.inputs;
     this.limitedAt = tilt;
-    const reach = reachOf(clear, metresPerPixel, size, free, tilt, whole);
+    const reach = reachOf(clear, metresPerPixel, size, free, tilt, whole, near);
     // A frame it was flown to holds while the view looks no lower than it did (`frameHoldsAt`).
     const framed = frameHoldsAt(tilt, this.framedTilt) ? this.framed : 0;
     rig.maxDistance = Math.max(reach.farthest, framed);
@@ -88,10 +90,10 @@ export class CameraFraming {
 
   /** The room the camera may look in from `going` off at `tilt`, round the point it was flown to. */
   private roomFor(going: number, tilt: number): Box3 | null {
-    const { clear, size, free, whole } = this.inputs;
+    const { clear, size, free, whole, near } = this.inputs;
     if (clear === null) return null;
     const at = { ...clear, upM: this.lookUp.current };
-    const next = lookRoom(at, seenPerMetre(size, free), going, tilt, whole);
+    const next = lookRoom(at, seenPerMetre(size, free), going, tilt, whole, near);
     return this.posedAt === null ? next : next.expandByPoint(this.posedAt);
   }
 

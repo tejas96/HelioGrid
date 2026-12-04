@@ -42,6 +42,7 @@ export function useStudioObjects(input: {
   };
   readonly pin: Coordinate | null;
   readonly toThreeD: () => void;
+  readonly sunOpen: boolean;
   readonly closeOthers: () => void;
 }): {
   readonly screen: ObjectsScreen;
@@ -77,6 +78,7 @@ export function useStudioObjects(input: {
     closeOthers: input.closeOthers,
     fits: fitsSave,
     place: input.pin,
+    sunOpen: input.sunOpen,
   });
   return { screen, rail, step };
 }

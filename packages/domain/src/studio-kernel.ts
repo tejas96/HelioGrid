@@ -15,9 +15,10 @@
  * phone app needs.
  */
 
-export { type BestSpotInput, bestSpotOf } from './studio/objects-best-spot';
+export { type BestSpotInput, bestSpotOf, sunTakenOf } from './studio/objects-best-spot';
 export { foundObjectsOf } from './studio/objects-found';
 export type { FinderInput, FinderRoof } from './studio/objects-found-reads';
+export { OBJECT_PRISM_ROOF, type ObjectShade, objectShadeOf } from './studio/objects-shade';
 export { roadSees, roofEdgePoints, streetLevelAt } from './studio/road-sight';
 export { ridgePullOf, wallPullOf } from './studio/roof-arrow-magnet';
 export {

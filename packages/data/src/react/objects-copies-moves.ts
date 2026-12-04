@@ -1,12 +1,14 @@
 import {
   type GroundPoint,
   mirroredOf,
+  type ObjectPick,
   type ObjectRows,
   type ObjectsStepEvent,
   objectKeepClearOf,
   objectMoved,
   objectSpotAt,
   objectsAdded,
+  objectsOf,
   type RoofScene,
   rowsCount,
   rowsOf,
@@ -14,7 +16,8 @@ import {
   type SiteObject,
   type StudioDocument,
 } from '@heliogrid/domain';
-import { bestSpotOf } from '@heliogrid/domain/studio-kernel';
+import { bestSpotOf, sunTakenOf } from '@heliogrid/domain/studio-kernel';
+import { useMemo } from 'react';
 import { aKey } from '../client/creation-key';
 
 /**
@@ -114,4 +117,28 @@ export function copiesMoves(context: CopiesContext) {
       }
     },
   };
+}
+
+/** The share of its roof's yearly sun the picked thing takes, worked out once per change. */
+export function useSunTaken(
+  pick: ObjectPick | null,
+  document: StudioDocument | null,
+  place: { readonly latitude: number; readonly longitude: number } | null,
+): number | null {
+  return useMemo(() => {
+    if (pick?.kind !== 'placed' || document === null || place === null) return null;
+    const object = objectsOf(document).find((thing) => thing.id === pick.id);
+    const roof = document.roofs.find((each) => each.id === object?.on);
+    if (object === undefined || roof === undefined) return null;
+    return sunTakenOf({
+      at: object.at,
+      halfWidth: object.width.metres / 2,
+      halfDepth: object.depth.metres / 2,
+      heightM: object.height.metres,
+      keepClearM: 0,
+      roof: roof.corners,
+      place,
+      year: new Date().getUTCFullYear(),
+    });
+  }, [pick, document, place]);
 }

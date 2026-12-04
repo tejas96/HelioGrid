@@ -96,3 +96,22 @@ export function bestSpotOf(input: BestSpotInput): GroundPoint | null {
   if (best === null || best.shade >= now * BETTER_SHARE) return null;
   return best.at;
 }
+
+/**
+ * The share of the roof's sun over a year a thing takes (`T-M05-003`, frame 14, the Sun label):
+ * the hours its shadow lies on the roof, over the hours of sun the whole roof gets — each sampled
+ * every half metre. Shade the roof already has is not taken off, so it reads a little high there.
+ */
+export function sunTakenOf(input: BestSpotInput): number {
+  const suns = sunsOfYear(input.place, input.year);
+  const east = input.roof.map((p) => p.east);
+  const north = input.roof.map((p) => p.north);
+  let cells = 0;
+  for (let e = Math.min(...east); e <= Math.max(...east); e += STEP_M) {
+    for (let n = Math.min(...north); n <= Math.max(...north); n += STEP_M) {
+      if (pointInside({ east: e, north: n }, input.roof)) cells += 1;
+    }
+  }
+  if (cells === 0 || suns.length === 0) return 0;
+  return Math.min(1, shadeOn(input.at, input, suns) / (cells * suns.length));
+}
