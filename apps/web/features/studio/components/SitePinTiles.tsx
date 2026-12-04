@@ -73,6 +73,8 @@ export function SiteMapTiles({
           center: { lat: at.latitude, lng: at.longitude },
           zoom: ROOF_ZOOM,
           mapTypeId: 'hybrid',
+          // Until the picture paints, the frame's own waiting grid shows through, not the map's grey.
+          backgroundColor: 'transparent',
           styles: QUIET_LABELS,
           disableDefaultUI: true,
           keyboardShortcuts: !touch,
