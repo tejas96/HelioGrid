@@ -5,6 +5,7 @@ import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Pressable, useFormat } from '@heliogrid/ui';
 import { Fragment } from 'react';
 import { pointText } from './roof-marks-place';
+import { pickedLineOf } from './StudioRoofLineEdit';
 
 /**
  * One roof's sides in the top view (`T-M05-002`, part e), inside the roofs' drawing: solid where a
@@ -30,6 +31,8 @@ export function RoofSideLines({
   // The roof in hand glows, and so does one whose sheet is open from the Roofs list: it is the
   // roof being looked at, though it holds no handles.
   const picked = studio.handlesRoof === index || studio.roofSheet?.roof === index;
+  const lineRef = pickedLineOf(studio, index);
+  const pickedLine = lineRef === null ? undefined : studio.linesOf(index)[lineRef];
   if (mark === undefined || bad) {
     return <path className="hg-roof-line" data-pts={pts} data-closed="true" data-bad={bad} />;
   }
@@ -71,6 +74,10 @@ export function RoofSideLines({
         const line = ring.map(pointText).join(';');
         return <path key={line} className="hg-roof-face" data-pts={line} data-closed="true" />;
       })}
+      {/* A picked line glows, as a picked roof's sides do (the pencil plan's 4.3). */}
+      {pickedLine === undefined ? null : (
+        <path className="hg-roof-line-picked" data-pts={pickedLine.map(pointText).join(';')} />
+      )}
       {mark.slopes.map((slope) => {
         const line = `${pointText(slope.from)};${pointText(slope.to)}`;
         return (

@@ -153,6 +153,8 @@ type ReviewedComputesNothing =
   | 'termsPagesOf'
   /* the studio's roof step (`T-M05-002`): its design document outruns the depth the check walks, and holds lengths, never money */
   | 'roofStepAfter'
+  /* the roof step's first state (`T-M05-002`): a line's end in hand carries a mover that hands back the design document, which outruns the depth the check walks, and holds lengths, never money */
+  | 'ROOF_STEP_START'
   /* a moved pin's drawings (`site-moved.ts`): the design documents outrun the depth the check walks, and hold lengths, never money */
   | 'drawingsAfterPinMove'
   /* the DXF reader (`T-M05-002d`): a plan's blocks and shapes outrun the depth the check walks, and hold its lines' lengths, never money */

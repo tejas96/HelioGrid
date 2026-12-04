@@ -88,6 +88,20 @@ describe('while drawing, Undo follows the corners and then keeps its place', () 
     expect(undoSlotsOf(one, opened).undo).toBe(true);
   });
 
+  it.each([
+    ['a line cut the roof, nothing drawn since: Undo and Redo walk the design', 'cut', true, true],
+    ['the last line waits loose: Undo takes it from the drawing', 'loose', true, false],
+  ])('%s', (_name, last, undo, redo) => {
+    const act = last === 'cut' ? { kind: 'cut', before: [], after: [] } : { kind: 'loose' };
+    const loose = last === 'cut' ? [] : [[P(0, 0), P(1, 0)]];
+    const traced = {
+      ...start,
+      lines: { roof: 0, loose, acts: [act], undone: [] },
+    } as RoofStepState;
+    const walked = historyUndone(historyAfter(historyAfter(opened, 'b'), 'c'));
+    expect(undoSlotsOf(traced, walked)).toEqual({ undo, redo });
+  });
+
   it('the only corner undone keeps Undo, dim, until the drawing ends', () => {
     const back = cornerUndone(one).state;
     expect(back.kind === 'drawing' && back.corners.length).toBe(0);

@@ -118,10 +118,12 @@ export function handFacesOf(
   facts: RoofFacts,
 ): BuiltFace[] {
   return handFaces(
+    roof.corners,
     faces.map((face) => ({
       corners: face.corners,
       slopeDeg: handFaceSlopeDeg(roof, face, facts),
       lowSide: face.lowSide,
+      byPerson: face.slope.setBy === 'person',
     })),
   );
 }

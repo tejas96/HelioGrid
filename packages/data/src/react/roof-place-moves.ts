@@ -1,4 +1,5 @@
 import {
+  type GroundPoint,
   type History,
   kindLineOf,
   materialForSite,
@@ -12,14 +13,18 @@ import {
 } from '@heliogrid/domain';
 import {
   handFaceClosed,
+  handFaceTurned,
   holeFitOf,
   meetingOf,
   meetingOfRoof,
   roofCutToEdge,
+  roofLineEndMoved,
+  roofLineFinished,
+  roofLineRemoved,
 } from '@heliogrid/domain/studio-kernel';
 import type { RefObject } from 'react';
 import { aKey } from '../client/creation-key';
-import type { ClosingWith, RoofPlaceMoves } from './roof-step-view';
+import type { ClosingWith, LineActs, RoofPlaceMoves } from './roof-step-view';
 
 /**
  * A roof's place among the others (`T-M05-002`, part e), asked of the studio's kernel: how a
@@ -52,6 +57,23 @@ export function closingOf(
           },
         }
       : { face: (corners) => handFaceClosed(document, faces, corners, facts, latitude) };
+}
+
+/** What the kernel works out for lines on a design as it stands: a line finished, taken off, dragged. */
+export function lineActsOf(
+  facts: RoofFacts,
+  pin: { readonly latitude: number } | null,
+): (document: StudioDocument) => LineActs {
+  const latitude = pin?.latitude ?? 0;
+  return (document) => ({
+    finish: (roof, line, loose) => roofLineFinished(document, roof, line, loose, facts, latitude),
+    removed: ({ roof, line }) => roofLineRemoved(document, roof, line, facts, latitude),
+    endMover:
+      ({ roof, line, end }) =>
+      (to: GroundPoint) =>
+        roofLineEndMoved(document, roof, line, end, to, facts, latitude),
+    turned: (roof, face) => handFaceTurned(document, roof, face),
+  });
 }
 
 type Act = (event: RoofStepEvent) => void;

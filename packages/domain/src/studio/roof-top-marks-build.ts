@@ -2,7 +2,7 @@ import type { Roof, StudioDocument } from './document';
 import type { GroundPoint } from './ground';
 import { handFacesOf } from './roof-built';
 import type { BuiltFace } from './roof-faces';
-import { handFacesKept } from './roof-hand-faces';
+import { handFacesDrawn, handFacesKept } from './roof-hand-faces';
 import { roofKindOf, standsOn } from './roof-kind';
 import { type RoofFacts, roofOwnHeightM, roofShapeNow } from './roof-levels';
 import { roofNameOf } from './roof-names';
@@ -113,6 +113,7 @@ function markOf(
     sticksOutAt: out.at,
     faces: hand.map((face) => face.corners.map(({ east, north }) => ({ east, north }))),
     slopes: (hand.length > 0 ? hand : (worked.built[index]?.faces ?? [])).map(slopeOf),
+    slopesTurn: hand.length > 0 && handFacesDrawn(roof) === 'whole',
     // A roof with no parapet of its own has none to lose: there is nothing to say why.
     noWall: parapetNow(document, roof, facts).allRound ? (taken[0] ?? null) : null,
     setback: worked.setbacks[index] ?? [],

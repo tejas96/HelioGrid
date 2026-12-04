@@ -2,6 +2,7 @@ import { cornerRoom, lengthHeld, type RoofEdgeTrust, type StudioDocument } from 
 import type { GroundPoint } from './ground';
 import { type DragResult, type EditResult, faultOf, roofAt, withRoof } from './roof-check';
 import { cornerMagnet, heldPlaced } from './roof-corner-magnet';
+import { roofCornersMoved } from './roof-line-follow';
 import {
   between,
   CORNER_GAP_M,
@@ -54,7 +55,7 @@ export function cornerDragged(
         });
   const moved = corners.map((c, i) => (i === corner ? placed.point : c));
   return {
-    document: withRoof(document, roofIndex, { ...roof, corners: moved }),
+    document: withRoof(document, roofIndex, roofCornersMoved(roof, moved)),
     snap: placed.snap,
     fault: faultOf(moved),
     guides: placed.guides,

@@ -1,10 +1,17 @@
 import type { Roof, StudioDocument } from './document';
 import type { GroundPoint } from './ground';
 import { type DraftTap, draftClosesAt, draftTap } from './roof-draw';
-import { cornerOffRoof, handFaceTargets } from './roof-hand-faces';
+import { cornerOffRoof, handFacesKept, handFaceTargets } from './roof-hand-faces';
 import { roofWithItsParts } from './roof-kind';
+import { lineAt } from './roof-lines';
 import { roofPickedAt } from './roof-pick';
-import { NO_SNAP_TARGETS, SNAP_M, type Snapped, type SnapTargets } from './roof-snap';
+import {
+  NO_SNAP_TARGETS,
+  SNAP_M,
+  type SnapOwner,
+  type Snapped,
+  type SnapTargets,
+} from './roof-snap';
 import { IN_HAND_M, inHandTargets } from './roof-snap-in-hand';
 import { draftSpot } from './roof-snap-spot';
 import {
@@ -46,13 +53,34 @@ export function drawTargetsOf(
     // so the corners find the house within a reach too, never less than on its wall.
     const placed = state.corners.length > 0;
     const reach = state.reach ?? SNAP_M;
-    return inHandTargets(document, {
+    const inHand = inHandTargets(document, {
       spots: placed ? state.corners : pen === null ? [] : [pen],
       within: placed ? Math.max(IN_HAND_M, reach) : reach,
     });
+    return withLinesOf(document, inHand);
   }
   const roof = document.roofs[state.faces];
   return roof === undefined ? NO_SNAP_TARGETS : handFaceTargets(roof, state.faces);
+}
+
+/**
+ * The targets of the roofs in hand, with the lines on them (the pencil plan's 4.1): a line traced
+ * on a roof pulls to its corners, the middles of its sides and the lines already on it.
+ */
+function withLinesOf(document: StudioDocument, targets: SnapTargets): SnapTargets {
+  const roofs = new Set(targets.edges.map((edge) => edge.owner.roof));
+  const lines = [...roofs].flatMap((index) => {
+    const roof = document.roofs[index];
+    if (roof === undefined || handFacesKept(roof).length === 0) return [];
+    const faces = handFaceTargets(roof, index);
+    const ownedByFace = <T extends { owner: SnapOwner }>(each: T) => each.owner.kind === 'face';
+    return [{ corners: faces.corners.filter(ownedByFace), edges: faces.edges.filter(ownedByFace) }];
+  });
+  if (lines.length === 0) return targets;
+  return {
+    corners: [...targets.corners, ...lines.flatMap((each) => each.corners)],
+    edges: [...targets.edges, ...lines.flatMap((each) => each.edges)],
+  };
 }
 
 /** A face's corner stays on its roof: one tapped off it is refused where it falls. */
@@ -68,8 +96,17 @@ export function tapped(
   state: RoofStepState,
   at: GroundPoint,
   document: StudioDocument,
+  tapReach: number = SNAP_M,
 ): RoofStepOutcome {
-  if (state.kind === 'idle' && state.picked !== null) return stay(idle(null, state.roof));
+  // A tap on a line on a roof picks it, and its roof (the pencil plan's 4.3).
+  const line = state.kind === 'idle' ? lineAt(document, at, tapReach) : null;
+  if (line !== null) {
+    const picked = { kind: 'idle', roof: line.roof, picked: null, line } as const;
+    return stay({ ...picked, said: { kind: 'line_picked' } });
+  }
+  if (state.kind === 'idle' && (state.picked !== null || state.line != null)) {
+    return stay(idle(null, state.roof));
+  }
   // A tap inside a roof picks it — the top one first, then the one under it; on open ground, none.
   if (state.kind === 'idle') return stay(idle(null, roofPickedAt(document, at, state.roof)));
   if (state.kind !== 'drawing') return stay(state);
@@ -194,7 +231,9 @@ export function withoutRoof(document: StudioDocument, index: number): StudioDocu
 
 /** Stop drawing: the corners go, and the one Undo after takes them up again. */
 export function stopped(state: RoofStepState): RoofStepOutcome {
-  if (state.kind !== 'drawing' || state.corners.length === 0) {
+  // Lines left loose go with the drawing, and come back with it.
+  const loose = state.kind === 'drawing' ? (state.lines?.loose.length ?? 0) : 0;
+  if (state.kind !== 'drawing' || (state.corners.length === 0 && loose === 0)) {
     return stay(idle(null, roofHeld(state)));
   }
   const left: DraftLeft = {
@@ -202,16 +241,23 @@ export function stopped(state: RoofStepState): RoofStepOutcome {
     magnet: state.magnet,
     grid: state.grid ?? false,
     ...(state.faces === undefined ? {} : { faces: state.faces }),
+    ...(state.lines === undefined || loose === 0 ? {} : { lines: state.lines }),
   };
   return stay({ kind: 'idle', roof: null, picked: null, said: null, left });
 }
 
 /** Undo while drawing, or just after stopping: the last corner goes, or what was wiped comes back. */
 export function cornerUndone(state: RoofStepState): RoofStepOutcome {
-  if (state.kind === 'idle' && state.left)
-    return stay(
-      drawing(state.left.magnet, state.left.corners, state.left.grid ?? false, state.left.faces),
+  if (state.kind === 'idle' && state.left) {
+    const back = drawing(
+      state.left.magnet,
+      state.left.corners,
+      state.left.grid ?? false,
+      state.left.faces,
     );
+    const lines = state.left.lines;
+    return stay(lines === undefined || back.kind !== 'drawing' ? back : { ...back, lines });
+  }
   if (state.kind !== 'drawing') return stay(state);
   if (state.corners.length === 0 && state.wiped !== null) {
     return stay({ ...state, corners: state.wiped, wiped: null, refused: null });

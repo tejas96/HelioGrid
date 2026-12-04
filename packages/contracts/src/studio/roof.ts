@@ -11,6 +11,7 @@ import {
   PROVENANCE_TIERS,
   ROOF_CORNERS_MAX,
   ROOF_CORNERS_MIN,
+  ROOF_CURVE_SIDES_MIN,
   ROOF_EDGE_TRUSTS,
   ROOF_HAND_FACES_MAX,
   ROOF_HEIGHT_MAX_M,
@@ -149,6 +150,18 @@ const roofParapetSchema = z
   })
   .strict();
 
+/** Sides `from` to `from + sides − 1` of a roof, counted round its corners, are one curve. */
+const roofCurveSchema = z
+  .object({
+    from: z
+      .number()
+      .int()
+      .min(0)
+      .max(ROOF_CORNERS_MAX - 1),
+    sides: z.number().int().min(ROOF_CURVE_SIDES_MIN).max(ROOF_CORNERS_MAX),
+  })
+  .strict();
+
 /**
  * One roof's outline (domain's `Roof`): its edges never cross, and each corner starts one edge.
  * `height` came after the first roofs: a roof sent or stored without it stands at the market's
@@ -183,6 +196,10 @@ export const roofSchema = z
     // A list that does not match the corners is kept, and read as no entry at all (`roofSidesOf`):
     // a studio that changed the corners and not the list is never refused its save.
     sides: z.array(roofSideSchema).max(ROOF_CORNERS_MAX).optional(),
+    // Round sides (domain's `RoofCurve`): read one release before a studio writes them (`CLAUDE.md`
+    // §8). Corners stay the roof's shape; a curve that no longer fits them is kept, and read as
+    // none (`roofCurvesOf`).
+    curves: z.array(roofCurveSchema).max(ROOF_CORNERS_MAX).optional(),
   })
   .strict()
   .refine((roof) => roof.edges.length === roof.corners.length, {

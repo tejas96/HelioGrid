@@ -150,9 +150,9 @@ describe('an outline moved in', () => {
 
 describe('faces drawn by hand', () => {
   it('each rises from its own low side; a face that starts on another’s high edge starts at its height', () => {
-    const lower = { corners: box(0, 0, 10, 3), slopeDeg: SLOPE, lowSide: 0 };
-    const upper = { corners: box(0, 3, 10, 3), slopeDeg: 10, lowSide: 0 };
-    const [first, second] = handFaces([lower, upper]);
+    const lower = { corners: box(0, 0, 10, 3), slopeDeg: SLOPE, lowSide: 0, byPerson: false };
+    const upper = { corners: box(0, 3, 10, 3), slopeDeg: 10, lowSide: 0, byPerson: true };
+    const [first, second] = handFaces(box(0, 0, 10, 6), [lower, upper]);
     expect(Math.max(...(first?.corners ?? []).map((corner) => corner.up))).toBeCloseTo(3 * RISE, 6);
     const rise10 = Math.tan((10 * Math.PI) / 180);
     expect(Math.min(...(second?.corners ?? []).map((corner) => corner.up))).toBeCloseTo(
@@ -168,9 +168,9 @@ describe('faces drawn by hand', () => {
   });
 
   it('two faces that lean on each other at a ridge each start from the ground', () => {
-    const south = { corners: box(0, 0, 10, 3), slopeDeg: SLOPE, lowSide: 0 };
-    const north = { corners: box(0, 3, 10, 3), slopeDeg: SLOPE, lowSide: 2 };
-    const faces = handFaces([south, north]);
+    const south = { corners: box(0, 0, 10, 3), slopeDeg: SLOPE, lowSide: 0, byPerson: false };
+    const north = { corners: box(0, 3, 10, 3), slopeDeg: SLOPE, lowSide: 2, byPerson: false };
+    const faces = handFaces(box(0, 0, 10, 6), [south, north]);
     expect(faces.map((face) => Math.min(...face.corners.map((corner) => corner.up)))).toEqual([
       0, 0,
     ]);

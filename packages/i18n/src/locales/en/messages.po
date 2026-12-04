@@ -3965,19 +3965,19 @@ msgid "A lead outside your list"
 msgstr "A lead outside your list"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:55
+#: src/copy/studio-roof.ts:56
 #: src/copy/studio-size.ts:20
 msgid "A length is at least {length}."
 msgstr "A length is at least {length}."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:56
+#: src/copy/studio-roof.ts:57
 #: src/copy/studio-size.ts:21
 msgid "A length is at most {length}."
 msgstr "A length is at most {length}."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:57
+#: src/copy/studio-roof.ts:58
 msgid "A length you set would change. Change that length first."
 msgstr "A length you set would change. Change that length first."
 
@@ -4174,7 +4174,7 @@ msgid "A roof has at most {max} corners"
 msgstr "A roof has at most {max} corners"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:63
+#: src/copy/studio-roof.ts:64
 msgid "A roof has at most {max} corners."
 msgstr "A roof has at most {max} corners."
 
@@ -4184,7 +4184,7 @@ msgid "A roof holds at most this many. Tap Undo, and draw fewer, bigger faces."
 msgstr "A roof holds at most this many. Tap Undo, and draw fewer, bigger faces."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:62
+#: src/copy/studio-roof.ts:63
 msgid "A roof keeps at least 3 corners."
 msgstr "A roof keeps at least 3 corners."
 
@@ -4598,7 +4598,7 @@ msgid "Add a contact"
 msgstr "Add a contact"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:71
+#: src/copy/studio-roof.ts:72
 msgid "Add a corner on this edge"
 msgstr "Add a corner on this edge"
 
@@ -5033,7 +5033,7 @@ msgid "All languages"
 msgstr "All languages"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:36
+#: src/copy/studio-roof.ts:37
 msgid "All lengths sized from the one length you set."
 msgstr "All lengths sized from the one length you set."
 
@@ -6164,7 +6164,7 @@ msgid "Both"
 msgstr "Both"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:61
+#: src/copy/studio-roof.ts:62
 msgid "Both lengths at this corner are set. Tap a length to change it."
 msgstr "Both lengths at this corner are set. Tap a length to change it."
 
@@ -7711,42 +7711,42 @@ msgid "Copy the link for {label}"
 msgstr "Copy the link for {label}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:69
+#: src/copy/studio-roof.ts:70
 msgid "Corner {number}"
 msgstr "Corner {number}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:70
+#: src/copy/studio-roof.ts:71
 msgid "Corner 1: close the shape"
 msgstr "Corner 1: close the shape"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:42
+#: src/copy/studio-roof.ts:43
 msgid "Corner added. Drag it into place."
 msgstr "Corner added. Drag it into place."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:40
+#: src/copy/studio-roof.ts:41
 msgid "Corner moved · {snap}. Undo puts it back."
 msgstr "Corner moved · {snap}. Undo puts it back."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:41
+#: src/copy/studio-roof.ts:42
 msgid "Corner moved. The length you set held."
 msgstr "Corner moved. The length you set held."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:39
+#: src/copy/studio-roof.ts:40
 msgid "Corner moved. Undo puts it back."
 msgstr "Corner moved. Undo puts it back."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:43
+#: src/copy/studio-roof.ts:44
 msgid "Corner picked. Tap × to remove it."
 msgstr "Corner picked. Tap × to remove it."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:44
+#: src/copy/studio-roof.ts:45
 msgid "Corner removed. Undo puts it back."
 msgstr "Corner removed. Undo puts it back."
 
@@ -8625,7 +8625,7 @@ msgid "Delete phase"
 msgstr "Delete phase"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:29
+#: src/copy/studio-roof.ts:30
 msgid "Delete roof"
 msgstr "Delete roof"
 
@@ -9042,7 +9042,7 @@ msgid "Drag the camera to look from another spot."
 msgstr "Drag the camera to look from another spot."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:54
+#: src/copy/studio-roof.ts:55
 msgid "Drag the corner. Zoom in for more room."
 msgstr "Drag the corner. Zoom in for more room."
 
@@ -9315,17 +9315,17 @@ msgid "Eave raised by"
 msgstr "Eave raised by"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:73
+#: src/copy/studio-roof.ts:74
 msgid "Edge {number}: {length}. Change it"
 msgstr "Edge {number}: {length}. Change it"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:38
+#: src/copy/studio-roof.ts:39
 msgid "Edge set to {length} · measured on site."
 msgstr "Edge set to {length} · measured on site."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:37
+#: src/copy/studio-roof.ts:38
 msgid "Edge set to {length}."
 msgstr "Edge set to {length}."
 
@@ -9491,6 +9491,11 @@ msgid "Employee records, documents, attendance and leave"
 msgstr "Employee records, documents, attendance and leave"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:22
+msgid "End of line {number}"
+msgstr "End of line {number}"
+
+#. js-lingui-explicit-id
 #: src/copy/billing-home.ts:76
 msgid "Ended"
 msgstr "Ended"
@@ -9631,7 +9636,7 @@ msgid "Every lead, design, proposal and project — kept"
 msgstr "Every lead, design, proposal and project — kept"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:66
+#: src/copy/studio-roof.ts:67
 msgid "Every length is yours. Drag a + out for an L."
 msgstr "Every length is yours. Drag a + out for an L."
 
@@ -10132,6 +10137,11 @@ msgstr "Finish later"
 #: src/copy/setup-what-you-sell.ts:44
 msgid "Finish later takes you to your company profile, the next step. You can finish both answers there."
 msgstr "Finish later takes you to your company profile, the next step. You can finish both answers there."
+
+#. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:14
+msgid "Finish line"
+msgstr "Finish line"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-canvas.ts:59
@@ -11025,7 +11035,7 @@ msgid "Height (mm)"
 msgstr "Height (mm)"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:32
+#: src/copy/studio-roof.ts:33
 msgid "Height {height} is the usual storey here. Drag a corner to fix the shape."
 msgstr "Height {height} is the usual storey here. Drag a corner to fix the shape."
 
@@ -12826,9 +12836,34 @@ msgid "Limits, what’s included, extra charges"
 msgstr "Limits, what’s included, extra charges"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:21
+msgid "Line {number}"
+msgstr "Line {number}"
+
+#. js-lingui-explicit-id
 #: src/copy/charts.ts:24
 msgid "Line chart"
 msgstr "Line chart"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:19
+msgid "Line moved."
+msgstr "Line moved."
+
+#. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:15
+msgid "Line on {roof}"
+msgstr "Line on {roof}"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:17
+msgid "Line picked. Tap × to remove it, or drag an end."
+msgstr "Line picked. Tap × to remove it, or drag an end."
+
+#. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:18
+msgid "Line removed. Undo puts it back."
+msgstr "Line removed. Undo puts it back."
 
 #. js-lingui-explicit-id
 #: src/copy/studio-line-up.ts:37
@@ -14325,7 +14360,7 @@ msgid "Move the plan"
 msgstr "Move the plan"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:74
+#: src/copy/studio-roof.ts:75
 msgid "Move the roof"
 msgstr "Move the roof"
 
@@ -18088,7 +18123,7 @@ msgid "Past {reach} from the pin · this is another site"
 msgstr "Past {reach} from the pin · this is another site"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:48
+#: src/copy/studio-roof.ts:49
 msgid "Past {reach} from the pin · this is another site. The roof went back."
 msgstr "Past {reach} from the pin · this is another site. The roof went back."
 
@@ -18866,12 +18901,12 @@ msgid "Place the pin — tap the map, or press Enter to place it at the centre"
 msgstr "Place the pin — tap the map, or press Enter to place it at the centre"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:67
+#: src/copy/studio-roof.ts:68
 msgid "Placed beside Roof {number}. Drag it onto the house."
 msgstr "Placed beside Roof {number}. Drag it onto the house."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:65
+#: src/copy/studio-roof.ts:66
 msgid "Placed on the pin. Drag it onto the house."
 msgstr "Placed on the pin. Drag it onto the house."
 
@@ -20196,7 +20231,7 @@ msgid "Remove {tranche}"
 msgstr "Remove {tranche}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:72
+#: src/copy/studio-roof.ts:73
 msgid "Remove corner {number}"
 msgstr "Remove corner {number}"
 
@@ -20204,6 +20239,11 @@ msgstr "Remove corner {number}"
 #: src/copy/first-run-profile.ts:45
 msgid "Remove it and your initials come back."
 msgstr "Remove it and your initials come back."
+
+#. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:20
+msgid "Remove line {number}"
+msgstr "Remove line {number}"
 
 #. js-lingui-explicit-id
 #: src/copy/branding.ts:69
@@ -20698,7 +20738,7 @@ msgid "Roof {number}"
 msgstr "Roof {number}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:30
+#: src/copy/studio-roof.ts:31
 msgid "Roof deleted. Undo brings it back."
 msgstr "Roof deleted. Undo brings it back."
 
@@ -20713,7 +20753,7 @@ msgid "Roof measured from satellite imagery. A site visit will confirm dimension
 msgstr "Roof measured from satellite imagery. A site visit will confirm dimensions, shading and electrical access."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:45
+#: src/copy/studio-roof.ts:46
 msgid "Roof moved. Undo puts it back."
 msgstr "Roof moved. Undo puts it back."
 
@@ -20723,7 +20763,7 @@ msgid "Roof size"
 msgstr "Roof size"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:46
+#: src/copy/studio-roof.ts:47
 msgid "Roof turned {degrees}°. Undo puts it back."
 msgstr "Roof turned {degrees}°. Undo puts it back."
 
@@ -21806,7 +21846,7 @@ msgid "Set the size in System first."
 msgstr "Set the size in System first."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:35
+#: src/copy/studio-roof.ts:36
 msgid "Set the true length of the marked edge."
 msgstr "Set the true length of the marked edge."
 
@@ -23422,6 +23462,11 @@ msgid "Tap an outline, or draw on the plan with the pencil."
 msgstr "Tap an outline, or draw on the plan with the pencil."
 
 #. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:16
+msgid "Tap each corner of a roof, or trace a line across one"
+msgstr "Tap each corner of a roof, or trace a line across one"
+
+#. js-lingui-explicit-id
 #: src/copy/studio-roof-draw.ts:17
 msgid "Tap each corner of the roof"
 msgstr "Tap each corner of the roof"
@@ -23735,12 +23780,12 @@ msgid "That code is used up"
 msgstr "That code is used up"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:51
+#: src/copy/studio-roof.ts:52
 msgid "That corner was too close to another. The roof went back."
 msgstr "That corner was too close to another. The roof went back."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:53
+#: src/copy/studio-roof.ts:54
 msgid "That corner would be too close to another."
 msgstr "That corner would be too close to another."
 
@@ -23847,7 +23892,7 @@ msgid "That isn't a hex colour."
 msgstr "That isn't a hex colour."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:64
+#: src/copy/studio-roof.ts:65
 msgid "That length is far from the picture. Check the number."
 msgstr "That length is far from the picture. Check the number."
 
@@ -23932,7 +23977,7 @@ msgid "Thatch or kutcha"
 msgstr "Thatch or kutcha"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:58
+#: src/copy/studio-roof.ts:59
 msgid "The {length} you set would change. Change that length first."
 msgstr "The {length} you set would change. Change that length first."
 
@@ -25850,12 +25895,12 @@ msgid "This week"
 msgstr "This week"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:52
+#: src/copy/studio-roof.ts:53
 msgid "Those edges would cross."
 msgstr "Those edges would cross."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:47
+#: src/copy/studio-roof.ts:48
 msgid "Those edges would cross. The roof went back."
 msgstr "Those edges would cross. The roof went back."
 
@@ -26331,6 +26376,11 @@ msgid "Turn a group off to stop its push. Every notification still arrives in He
 msgstr "Turn a group off to stop its push. Every notification still arrives in HelioGrid — Notifications keeps the record either way."
 
 #. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:23
+msgid "Turn face {number}"
+msgstr "Turn face {number}"
+
+#. js-lingui-explicit-id
 #: src/copy/proposal-after-links.ts:32
 msgid "Turn it off"
 msgstr "Turn it off"
@@ -26366,7 +26416,7 @@ msgid "Turn the plan"
 msgstr "Turn the plan"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:75
+#: src/copy/studio-roof.ts:76
 msgid "Turn the roof"
 msgstr "Turn the roof"
 

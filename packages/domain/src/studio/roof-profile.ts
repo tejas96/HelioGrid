@@ -36,14 +36,20 @@ const RADIANS = Math.PI / 180;
 const FULL_TURN = 360;
 /** Two distances or heights this close are one, in metres. */
 const SAME_M = 1e-6;
-/** How far each strip reaches along the roof: past any outline on a site. */
-const STRIP_REACH_M = 10_000;
+/**
+ * How far each strip reaches past the outline's ends, along the roof. Kept short: a strip ten
+ * kilometres long and turned off north left the shape library too few digits, and it refused the
+ * cut, so the roof stood flat.
+ */
+const STRIP_PAST_M = 1;
 
 interface Across {
   readonly line: MovingLine;
   /** The least distance in of any corner: the profile is measured from it. */
   readonly least: number;
   readonly span: number;
+  /** Where the outline starts and ends along the side, with a margin past each end. */
+  readonly along: readonly [number, number];
 }
 
 const inOf = (line: MovingLine, point: GroundPoint) =>
@@ -58,7 +64,9 @@ function acrossOf(corners: readonly GroundPoint[], side: number): Across | null 
   if (line === null) return null;
   const reaches = corners.map((corner) => inOf(line, corner));
   const least = Math.min(...reaches);
-  return { line, least, span: Math.max(...reaches) - least };
+  const alongs = corners.map((corner) => line.ny * corner.east - line.nx * corner.north);
+  const along = [Math.min(...alongs) - STRIP_PAST_M, Math.max(...alongs) + STRIP_PAST_M] as const;
+  return { line, least, span: Math.max(...reaches) - least, along };
 }
 
 /** How far an outline reaches across from one of its sides, in metres; 0 where it has no such side. */
@@ -69,16 +77,12 @@ export function reachAcrossM(corners: readonly GroundPoint[], side: number): num
 /** The strip of ground between two distances in. */
 function stripOf(across: Across, part: ProfilePart): FlatShape {
   const { line, least } = across;
+  const [start, end] = across.along;
   const at = (along: number, inward: number): GroundPoint => ({
     east: line.nx * (line.a + least + inward) + line.ny * along,
     north: line.ny * (line.a + least + inward) - line.nx * along,
   });
-  return shapeOf([
-    at(-STRIP_REACH_M, part.from),
-    at(STRIP_REACH_M, part.from),
-    at(STRIP_REACH_M, part.to),
-    at(-STRIP_REACH_M, part.to),
-  ]);
+  return shapeOf([at(start, part.from), at(end, part.from), at(end, part.to), at(start, part.to)]);
 }
 
 /** What the edge of a strip along a distance is: the profile's turn there. */

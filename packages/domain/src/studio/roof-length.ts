@@ -14,6 +14,7 @@ import { placesShownOf, shiftsStepped } from './picture-places';
 import { type EditResult, faultOf, roofAt, withRoof } from './roof-check';
 import { SQUARE_EXACT_DEGREES } from './roof-draw';
 import { edgeToCentimetre } from './roof-length-centimetre';
+import { roofCornersMoved } from './roof-line-follow';
 import { roofPlaced } from './roof-move';
 import { between, CORNER_GAP_M, cornerAfter, cornerAngle, edgeLengths } from './roof-shape';
 
@@ -168,7 +169,8 @@ function firstLengthSet(
     const placed = r.tracedOn === on ? roofPlaced(r, (corner) => scaledAboutPin(corner, k)) : r;
     if (i !== roofIndex) return placed;
     const corners = edgeToCentimetre(r.corners, placed.corners, set.edge, set.metres);
-    return { ...placed, corners, edges };
+    // The lines on it follow its corners to the centimetre the length is kept to.
+    return { ...roofCornersMoved(placed, corners), edges };
   });
   // A roof stretched about the pin moves on the picture sized alone: on every other opened
   // picture its first corner keeps its place.
@@ -240,7 +242,8 @@ export function lengthSet(
     const kept = edgeToCentimetre(roof.corners, corners, edge, metres);
     return {
       kind: 'done',
-      document: withRoof(document, roofIndex, { ...roof, corners: kept, edges }),
+      // The lines on the roof follow the corners the length moved (the pencil plan's 4.3).
+      document: withRoof(document, roofIndex, { ...roofCornersMoved(roof, kept), edges }),
     };
   }
   return { kind: 'refused', refusal: 'held_length', edge: blocking ?? edge };

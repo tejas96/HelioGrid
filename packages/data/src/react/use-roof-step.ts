@@ -25,7 +25,7 @@ import { parapetInsidesOf } from '@heliogrid/domain/studio-kernel';
 import { type RefObject, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { aKey } from '../client/creation-key';
 import { pointerMoves } from './roof-step-pointer';
-import type { ClosingWith, RoofMoves } from './roof-step-view';
+import type { ClosingWith, LineActs, RoofMoves } from './roof-step-view';
 import { roofShownPartsOf, roofStepViewOf } from './roof-step-view-of';
 import { useSameData } from './same-data';
 import { useNumberEntry, useUnitsFollow } from './size-card';
@@ -54,6 +54,7 @@ export function useRoofStep({
   typedStart,
   planOutlines,
   closingOf,
+  lineActsOf,
 }: {
   /** The design as it stands, as the screen last drew it. */
   document: StudioDocument | null;
@@ -81,6 +82,8 @@ export function useRoofStep({
   planOutlines: readonly (readonly number[])[];
   /** What a close carries, asked of the kernel: a roof's place, or a face closed onto roof `faces`. */
   closingOf: (document: StudioDocument, faces: number | undefined) => ClosingWith;
+  /** What lines on a roof carry, asked of the kernel on the design as it stands. */
+  lineActsOf: (document: StudioDocument) => LineActs;
 }) {
   const [roofStep, setRoofStep] = useState<RoofStepState>(ROOF_STEP_START);
   const [free, setFree] = useState(false);
@@ -227,6 +230,11 @@ export function useRoofStep({
       // A roof moved onto another pulls to the inside of its parapet, which the kernel knows.
       const insides =
         grip.kind === 'move' && design !== undefined ? parapetInsidesOf(design, facts) : undefined;
+      // A line's end slides along what it sits on, which the kernel works out.
+      const lineEnd =
+        grip.kind === 'line_end' && design !== undefined
+          ? lineActsOf(design).endMover(grip)
+          : undefined;
       act({
         kind: 'grab',
         grip,
@@ -234,6 +242,7 @@ export function useRoofStep({
         system: units,
         magnet: magnet(),
         ...(insides === undefined ? {} : { insides }),
+        ...(lineEnd === undefined ? {} : { lineEnd }),
       });
     },
     release: () => act({ kind: 'release' }),
@@ -256,6 +265,22 @@ export function useRoofStep({
       act({ kind: 'release' });
     },
     removeCorner: () => act({ kind: 'remove_corner' }),
+    finishLine: () => {
+      const design = latest.current?.present;
+      if (design !== undefined) act({ kind: 'finish_line', finish: lineActsOf(design).finish });
+    },
+    pickLine: (line) => act({ kind: 'pick_line', line }),
+    removeLine: () => {
+      const design = latest.current?.present;
+      if (design !== undefined) act({ kind: 'remove_line', removed: lineActsOf(design).removed });
+    },
+    // A face turned by its arrow is one change, as a pick in its sheet is.
+    turnFace: (roof, face) => {
+      const at = latest.current;
+      if (!editable || at === null) return;
+      const turned = lineActsOf(at.present).turned(roof, face);
+      if (turned !== at.present) change(historyAfter(at, turned));
+    },
     typeSize: () => {
       if (picture.kind !== 'waiting') act({ kind: 'type_size', start: typedStart, system: units });
     },
