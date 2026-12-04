@@ -50,9 +50,6 @@ export interface RoadNoteProps {
   /** A side with no photo was pressed: the note says why nothing changed, until it is put away. */
   sideOff: boolean;
   onSideSeen: () => void;
-  /** The hint beside the design was put away. */
-  hintShut: boolean;
-  onHintShut: () => void;
   /**
    * The time strip is open: it holds the foot, in 3D and over the big photo, so the notes wait — all
    * but a press on a side with no photo, which is said at once and holds the foot alone until its ×.
@@ -74,12 +71,12 @@ function saidOf(props: RoadNoteProps): Said | null {
   if (props.strip) return null;
   if (road.view.open !== 'beside') return bigSaid(road, words);
   if (road.view.photos.kind !== 'found') return props.phone ? searchSaid(road, words) : null;
-  if (props.hintShut) return null;
+  if (road.view.hintShut) return null;
   return {
     tone: 'info',
     line: words.roadHint(props.phone),
     act: null,
-    close: shut(props.onHintShut),
+    close: shut(road.moves.shutHint),
   };
 }
 

@@ -3,6 +3,7 @@ import type { RoadPhoto } from '../../src/studio/road-sides';
 import {
   ROAD_VIEW_START,
   type RoadView,
+  roadHintShows,
   roadNoteOf,
   roadPhotoShown,
   roadViewAfter,
@@ -110,7 +111,14 @@ describe('the way back closes one thing at a time', () => {
 
 describe('the one note the road view says', () => {
   const big = through(OPEN_FOUND, { kind: 'big' });
-  const facts = { view: big, editor: true, linedUp: true, heightData: true, bigOnly: false };
+  const facts = {
+    view: big,
+    editor: true,
+    linedUp: true,
+    heightData: true,
+    bigOnly: false,
+    hasRoof: true,
+  };
 
   it.each([
     ['an editor, not lined up', { linedUp: false }, 'not_lined_up'],
@@ -119,6 +127,11 @@ describe('the one note the road view says', () => {
     ['a design on its own picture', { bigOnly: true }, 'own_picture'],
     ['a place with no height data', { heightData: false }, 'no_height_data'],
     ['lined up, with height data', {}, null],
+    // Before a roof stands nothing is drawn on the photo, so there is nothing to line up.
+    ['no roof yet, for an editor', { hasRoof: false, linedUp: false }, null],
+    ['no roof yet, for a reader', { hasRoof: false, editor: false }, null],
+    ['no roof yet, on its own picture', { hasRoof: false, bigOnly: true }, 'own_picture'],
+    ['no roof yet, with no height data', { hasRoof: false, heightData: false }, 'no_height_data'],
   ] as const)('%s', (_name, change, note) => {
     expect(roadNoteOf({ ...facts, ...change })).toBe(note);
   });
@@ -129,5 +142,31 @@ describe('the one note the road view says', () => {
     expect(roadNoteOf({ ...facts, linedUp: false, view: lining })).toBeNull();
     const shut = through(big, { kind: 'shut_note' });
     expect(roadNoteOf({ ...facts, linedUp: false, view: shut })).toBeNull();
+  });
+});
+
+describe('the hint beside the design', () => {
+  it.each([
+    ['shows once the photo is found beside the design', OPEN_FOUND, true],
+    [
+      'not while the photos are being found',
+      through(ROAD_VIEW_START, { kind: 'open', big: false }),
+      false,
+    ],
+    ['not once put away', through(OPEN_FOUND, { kind: 'shut_hint' }), false],
+    ['not in the big view', through(OPEN_FOUND, { kind: 'big' }), false],
+    ['not closed', through(OPEN_FOUND, { kind: 'close' }), false],
+  ] as const)('%s', (_name, view, shows) => {
+    expect(roadHintShows(view)).toBe(shows);
+  });
+
+  it('stays put away when the road view opens again', () => {
+    const shut = through(
+      OPEN_FOUND,
+      { kind: 'shut_hint' },
+      { kind: 'close' },
+      { kind: 'open', big: false },
+    );
+    expect(roadHintShows(shut)).toBe(false);
   });
 });

@@ -132,7 +132,6 @@ export function StudioRoad({
   /** The same, for the line-up sheet. */
   sheetRef: Ref<HTMLDivElement> | null;
 }) {
-  const [hintShut, setHintShut] = useState(false);
   const [sideOff, setSideOff] = useState(false);
   const top = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLDivElement>(null);
@@ -192,8 +191,6 @@ export function StudioRoad({
           phone={phone}
           sideOff={sideOff && view.photos.kind === 'found'}
           onSideSeen={() => setSideOff(false)}
-          hintShut={hintShut}
-          onHintShut={() => setHintShut(true)}
           strip={sun.sky !== null}
         />
       )}

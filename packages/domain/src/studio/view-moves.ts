@@ -8,11 +8,31 @@ import type { ScreenPoint } from './screen-shapes';
  */
 
 /**
- * The one tilt limit every 3D view keeps (A9), from straight down, in radians: plain 3D, LiDAR, a
- * side view and the sun's view alike. Nearer level, the picture lies as a thin band under an empty
- * sky, and the scan's walls stand across the view.
+ * The tilt a side view and the sun's view open at, from straight down, in radians: the roofs and
+ * the ground round them, the picture not yet a thin band under the sky.
  */
 export const VIEW_TILT_MAX = (70 * Math.PI) / 180;
+
+/**
+ * The one tilt limit every 3D view keeps (A9), from straight down, in radians: plain 3D, LiDAR, a
+ * side view and the sun's view alike. Near level, so a person can look at the house from the
+ * front, as from the ground (owner); the haze takes the far ground, which lies flat there.
+ */
+export const VIEW_TILT_LOWEST = (85 * Math.PI) / 180;
+
+/** A tilt this much lower than a frame's, in radians, is too small to see: the frame still holds. */
+const FRAME_TILT_GRACE = 0.005;
+
+/**
+ * Whether the distance a view was flown to still holds as the camera's farthest: while it looks no
+ * lower than it did, and never below the tilt the views open at (`VIEW_TILT_MAX`) — a frame flown
+ * at the person's own low tilt (a sheet closed, the sun view left) is worked out from straight
+ * down. Tilted nearer level, the camera would stand off the picture's edge and the bare ground
+ * under it would show, so the picture's own limit rules again.
+ */
+export function frameHoldsAt(tilt: number, framedTilt: number): boolean {
+  return tilt <= Math.min(framedTilt, VIEW_TILT_MAX) + FRAME_TILT_GRACE;
+}
 
 /** The 3D view's own tilt from straight down, in radians: the roofs and their walls, the street round them. */
 export const VIEW_TILT_3D = (46 * Math.PI) / 180;

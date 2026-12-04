@@ -288,7 +288,8 @@ export function focusOf(facts: FocusFacts): FocusParts {
     ...threeDPartsOf(facts, parts.pencil, { layers, jobLayers: parts.layers }, inLidar),
     lidar,
     sun,
-    road: roadToolShown(facts, lidar) ? ('shown' as const) : ('hidden' as const),
+    // The street photo looks at the house before a roof stands: it goes by LiDAR's place, not its wait.
+    road: roadToolShown(facts, parts.lidar) ? ('shown' as const) : ('hidden' as const),
     ...roadSunParts(facts),
     undo: facts.slots.undo ? parts.undo : ('hidden' as const),
     redo: facts.slots.redo ? parts.redo : ('hidden' as const),

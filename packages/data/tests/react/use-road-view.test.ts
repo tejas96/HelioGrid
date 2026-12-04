@@ -1,55 +1,15 @@
 // @vitest-environment happy-dom
 
-import type { SkyPictureWire } from '@heliogrid/contracts';
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { opened, scanned } from './lidar-origin';
+import { bigWithPhoto, onSky, photoAt, road } from './road-view-origin';
 import { stored } from './studio-document-origin';
-import { origin, SANGLI } from './studio-origin';
 
 /**
  * The road view through the real client (`T-M05-002`, part i): the screen tells what the map
  * provider's viewer found; the hook picks the photo for each side, holds the line-up live under a
  * drag and saves it once, with the design, as `site.roadLineUp`.
  */
-
-const PIECE = { image: 'data:image/png;base64,AA==', west: -40, south: -40, east: 40, north: 40 };
-const SKY: SkyPictureWire = {
-  kind: 'picture',
-  source: 'google',
-  credit: 'Imagery ©2025 Google',
-  metresPerPixel: 0.15,
-  takenOn: null,
-  pieces: [PIECE],
-};
-const settled = { timeout: 5_000 };
-
-/** The studio on the provider's own sky picture, with one roof drawn (0–10 m east, 0–8 m north). */
-async function onSky(editor = true) {
-  stored.sky = SKY;
-  // The road view needs the site's place: the provider is asked in the globe's own degrees.
-  origin.site = { ...origin.site, pin: SANGLI.pin };
-  const view = await opened(editor, scanned());
-  await waitFor(() => expect(view.result.current.picture.kind).toBe('sky'), settled);
-  await waitFor(() => expect(view.result.current.road.offered).toBe(true), settled);
-  return view;
-}
-type Studio = Awaited<ReturnType<typeof onSky>>;
-const road = (view: Studio) => view.result.current.road;
-/** A photo the provider holds at a spot of the site's ground. */
-const photoAt = (view: Studio, id: string, east: number, north: number) => ({
-  id,
-  ...road(view).toCoordinate({ east, north }),
-});
-
-/** The road view open big, with a photo on the north street found. */
-async function bigWithPhoto(editor = true) {
-  const view = await onSky(editor);
-  act(() => road(view).moves.toggle());
-  act(() => road(view).moves.found([photoAt(view, 'north-street', 5, 30)]));
-  act(() => road(view).moves.big());
-  return view;
-}
 
 describe('the road view opens beside the design, in the top view', () => {
   it('opens and closes by its tool, and focus mode follows', async () => {

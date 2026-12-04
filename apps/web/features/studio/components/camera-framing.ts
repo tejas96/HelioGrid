@@ -1,4 +1,6 @@
 'use client';
+// biome-ignore lint/plugin: the web's three.js camera alone keeps its own limits; the phone opens the studio in its web view
+import { frameHoldsAt } from '@heliogrid/domain';
 import type CameraControlsImpl from 'camera-controls';
 import { type Box3, Spherical, type Vector3 } from 'three';
 import { type ClearGround, lookRoom, reachOf, seenPerMetre } from './camera-limits';
@@ -48,6 +50,8 @@ export class CameraFraming {
   /** The tilt the limits were last set for; `null` asks for them again. */
   private limitedAt: number | null = null;
   private framed = 0;
+  /** The tilt the camera was flown to its frame at: tilted lower, the frame's distance is not kept. */
+  private framedTilt = 0;
   private posedAt: Vector3 | null = null;
   /** Where the camera is going, read again for each limit and frame. */
   private readonly heading = new Spherical();
@@ -66,7 +70,9 @@ export class CameraFraming {
     const { clear, metresPerPixel, size, free, still, whole } = this.inputs;
     this.limitedAt = tilt;
     const reach = reachOf(clear, metresPerPixel, size, free, tilt, whole);
-    rig.maxDistance = Math.max(reach.farthest, this.framed);
+    // A frame it was flown to holds while the view looks no lower than it did (`frameHoldsAt`).
+    const framed = frameHoldsAt(tilt, this.framedTilt) ? this.framed : 0;
+    rig.maxDistance = Math.max(reach.farthest, framed);
     rig.minDistance = Math.min(reach.nearest, rig.maxDistance);
     const going = rig.getSpherical(this.heading, true).radius;
     if (going > rig.maxDistance) void rig.dollyTo(rig.maxDistance, !still);
@@ -106,6 +112,7 @@ export class CameraFraming {
   /** Flies the camera to a frame, its limits and room set first, or the point is cut off. */
   flyTo(rig: CameraControlsImpl, to: FrameTo): void {
     this.framed = to.distance;
+    this.framedTilt = to.tilt;
     this.posedAt = to.at;
     this.lookUp.current = to.at.y;
     this.limitFor(rig, to.tilt);
