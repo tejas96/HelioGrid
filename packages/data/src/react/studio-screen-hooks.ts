@@ -10,6 +10,7 @@ export type {
 } from './lidar-view';
 export type { LineUpMoves, LineUpScreen } from './line-up-view';
 export type { PlanShown, UnitCard } from './own-picture-view';
+export { type RoadSight, roadCameraOnDesign, useRoadSight } from './road-frame';
 export type {
   RoadDraw,
   RoadLook,

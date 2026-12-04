@@ -41,6 +41,7 @@ describe('LiDAR keeps only what it needs (T-M05-002g, board frames 5 and 16)', (
     road: 'hidden',
     roadSun: 'hidden',
     roadDesign: 'hidden',
+    sceneSun: 'shown',
     closeThreeD: 'hidden',
   } as const;
   // On a wide screen LiDAR holds the time strip open: its Sun tool has nothing to do.

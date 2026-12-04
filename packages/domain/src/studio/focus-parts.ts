@@ -49,7 +49,7 @@ export interface FocusParts {
   readonly lidar: 'shown' | 'hidden';
   /** The Sun button, in 3D once a roof stands: with the 2D/3D switch, and alone in LiDAR. */
   readonly sun: 'shown' | 'hidden';
-  /** The Road view tool, last in the foot's row: in the top view, once a roof stands. */
+  /** The Road view tool, last in the foot's row: in the top view and the 3D view, once a roof stands. */
   readonly road: 'shown' | 'hidden';
   /**
    * The street photo big's Sun tool (board frame 11): it opens the studio's one time strip over the
@@ -58,6 +58,11 @@ export interface FocusParts {
   readonly roadSun: 'shown' | 'on' | 'hidden';
   /** The small design in the street photo big's corner; it steps aside while the strip has a phone's foot. */
   readonly roadDesign: 'shown' | 'hidden';
+  /**
+   * The time strip's sun drawn in the design's own scene: in 3D, never in the top view, and not
+   * while the street photo big shows it (board frames 11 and 22).
+   */
+  readonly sceneSun: 'shown' | 'hidden';
 }
 
 export interface FocusFacts {
@@ -80,7 +85,7 @@ export interface FocusFacts {
   /** Something of LiDAR's holds a phone's foot alone (`lidarHoldsFoot`): Zoom steps aside. */
   readonly lidarFoot: boolean;
   /**
-   * The road view (`road-view.ts`): closed, the street photo beside the design, or the street
+   * The road view (`road-view.ts`), in the top view or the 3D view: closed, the street photo beside the design, or the street
    * photo big. `null` where it is not offered — no key for the map provider's viewer.
    */
   readonly road: 'closed' | 'beside' | 'big' | null;

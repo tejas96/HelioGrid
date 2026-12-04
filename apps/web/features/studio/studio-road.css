@@ -30,6 +30,8 @@
 /* A desktop: a panel in the middle row's top corner, under the head, so the steps, the save mark
    and the compass stay in sight. */
 .hg-road[data-box="panel"] {
+  /* Over the design's own marks (the photo's camera among them), which stand over the scene. */
+  z-index: 3;
   grid-row: 2;
   grid-column: 1 / -1;
   justify-self: end;

@@ -1,4 +1,6 @@
 import type { GroundBox, RoofStepState, RoofsPanel } from '@heliogrid/domain';
+import { useMemo } from 'react';
+import { useSameData } from './same-data';
 
 /** The view held still: the bars may change, and the map stays while `clear` is not covered. */
 export interface HeldView {
@@ -24,4 +26,16 @@ export function heldViewOf(
 ): HeldView | null {
   if (step.kind === 'drawing' || sheetOpen) return { clear: null };
   return panel.open === 'none' ? null : { clear: fit };
+}
+
+/** `heldViewOf`, the same object while nothing it reads changed. */
+export function useHeldView(
+  fit: GroundBox | null,
+  step: RoofStepState,
+  panel: RoofsPanel,
+  sheetOpen: boolean,
+): HeldView | null {
+  return useSameData(
+    useMemo(() => heldViewOf(fit, step, panel, sheetOpen), [fit, step, panel, sheetOpen]),
+  );
 }

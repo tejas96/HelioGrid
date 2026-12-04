@@ -76,10 +76,20 @@ describe('the road view opens beside the design, in the top view', () => {
     expect(north.north).toBeCloseTo(29, 3);
   });
 
-  it('closes when the view leaves the top view', async () => {
+  it('stays open in the 3D view (board frame 20), and closes in LiDAR', async () => {
     const view = await onSky();
     act(() => road(view).moves.toggle());
     act(() => view.result.current.moves.see('3d'));
+    await waitFor(() => expect(view.result.current.view).toBe('3d'));
+    expect(road(view).view.open).toBe('beside');
+    act(() => view.result.current.lidar.moves.toggle(false));
+    await waitFor(() => expect(road(view).view.open).toBe('closed'));
+  });
+
+  it('closes in a side view', async () => {
+    const view = await onSky();
+    act(() => road(view).moves.toggle());
+    act(() => view.result.current.moves.see('north'));
     await waitFor(() => expect(road(view).view.open).toBe('closed'));
   });
 });

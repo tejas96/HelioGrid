@@ -136,7 +136,7 @@ export function StudioCanvas({
     if (spot !== null && studio.ownMoves.tapPlan(spot)) return;
     roofMarks.current?.revealAt(x, y);
   });
-  const { fit, reveal, frameOn } = useCanvasFrame(studio, footHolder, room);
+  const { fit, rigFit, reveal, frameOn } = useCanvasFrame(studio, footHolder, room);
   const footSlot = useFootSlot(phoneFoot);
 
   return (
@@ -178,6 +178,7 @@ export function StudioCanvas({
             roofMotion={studio.motion}
             pictureScale={studio.shown?.pictureScale ?? null}
             fit={fit}
+            rigFit={rigFit}
             frameOn={frameOn}
             reveal={reveal}
             arrowHeld={studio.arrowHeld}
@@ -185,7 +186,7 @@ export function StudioCanvas({
             roofMarks={roofMarks}
             screen={studio.screenProjector}
             lidar={lidar.layer}
-            sunSky={view === 'top' ? null : sunSky}
+            sunSky={parts.sceneSun === 'shown' ? sunSky : null}
             lineUp={lineUp.scene}
             plan={studio.own.plan}
             road={roadMark}
