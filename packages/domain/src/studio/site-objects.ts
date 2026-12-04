@@ -1,0 +1,159 @@
+import type { ProvenanceTier } from '../format/qualified';
+import type { GroundPoint } from './ground';
+import type { ObjectKindFacts, ObjectTab } from './object-kind-facts';
+import { ROOF_KINDS } from './object-kinds-roof';
+import { ROUND_KINDS } from './object-kinds-round';
+import type { SetMetres, ValueSetter } from './roof-parts';
+
+/**
+ * What stands on or round the roof (`T-M05-003`, the Objects step): a tank, a tree, a neighbour's
+ * block. Each is stored on the design document with where it stands, its size and who set each
+ * value; the kind list below says how each kind looks and behaves before a person changes it.
+ */
+
+/** A design holds at most this many things: a big factory roof's vents and units fit with room. */
+export const OBJECTS_MAX = 500;
+/** A stored design is read with up to this many; a save over it is refused. */
+export const OBJECTS_READ_MAX = 500;
+/** How many found things a design remembers as answered (added, kept or removed). */
+export const OBJECTS_SETTLED_MAX = 2_000;
+/** A thing's width or depth: a thin pipe up to a transmission line's span. */
+export const OBJECT_SIZE_MIN_M = 0.05;
+export const OBJECT_SIZE_MAX_M = 200;
+/** A thing's height: a flat hatch up to a wind turbine or a mast. */
+export const OBJECT_HEIGHT_MIN_M = 0.05;
+export const OBJECT_HEIGHT_MAX_M = 150;
+/** The gap panels keep round a thing. */
+export const OBJECT_KEEP_CLEAR_MAX_M = 20;
+/** A neighbour's outline read from the scan: 3 to this many corners. */
+export const OBJECT_OUTLINE_CORNERS_MAX = 100;
+/** The two switches each thing has, as Reslink has them. */
+export const OBJECT_SWITCHES = ['castsShadow', 'blocksPanels'] as const;
+export type ObjectSwitch = (typeof OBJECT_SWITCHES)[number];
+
+/** Every kind, from the model library's `manifest.json` (built by its `_common/web_export.py`). */
+export const OBJECT_KIND_FACTS: Readonly<Record<ObjectKind, ObjectKindFacts>> = {
+  ...ROOF_KINDS,
+  ...ROUND_KINDS,
+};
+export type ObjectKind = keyof typeof ROOF_KINDS | keyof typeof ROUND_KINDS;
+/** Every kind, in the + list's order: the roof's, then near the roof, then the ground's. */
+export const OBJECT_KINDS = Object.keys(OBJECT_KIND_FACTS) as readonly ObjectKind[];
+
+/** A switch with who set it; absent on a thing, the kind's own value holds. */
+export interface SetSwitch {
+  readonly on: boolean;
+  readonly setBy: ValueSetter;
+}
+
+/** One thing on or round the roof, as the design document keeps it. */
+export interface SiteObject {
+  /** Made by the studio when the thing is placed; names it inside its design, never a record. */
+  readonly id: string;
+  /** Its kind, a stored name: one this studio does not know reads as a plain box (`objectKindOf`). */
+  readonly kind: string;
+  /** The centre of its base, in metres east and north of the pin. */
+  readonly at: GroundPoint;
+  /** Its turn clockwise from north, in degrees. */
+  readonly turnDeg: number;
+  /**
+   * The roof it stands on, by id: it stands on that roof's top and rides with it — a move, a new
+   * height or a delete. Absent, or naming no roof of the design, it stands on the ground.
+   */
+  readonly on?: string;
+  /** Its size, each with who set it and its tier (never shown in the studio). */
+  readonly width: SetMetres;
+  readonly depth: SetMetres;
+  readonly height: SetMetres;
+  /** The gap panels keep round it; absent, the kind's. */
+  readonly keepClear?: SetMetres;
+  /** Absent, the kind's; a person's off is kept for the Result step and the sign-off. */
+  readonly castsShadow?: SetSwitch;
+  readonly blocksPanels?: SetSwitch;
+  /** A neighbour's outline from the scan; absent, its width and depth make a box. */
+  readonly outline?: readonly GroundPoint[];
+  /**
+   * The finder's key when it came from the scan: such a thing keeps the scan's own shade, and its
+   * model is for seeing, naming and the keep-clear gap, so nothing is counted twice.
+   */
+  readonly found?: string;
+}
+
+const KNOWN = new Set<string>(OBJECT_KINDS);
+
+/** A stored kind as this studio reads it: one it does not know is a plain box. */
+export function objectKindOf(stored: string): ObjectKind {
+  return KNOWN.has(stored) ? (stored as ObjectKind) : 'other_box';
+}
+
+/** The facts of a thing's kind. */
+export function objectFactsOf(object: Pick<SiteObject, 'kind'>): ObjectKindFacts {
+  return OBJECT_KIND_FACTS[objectKindOf(object.kind)];
+}
+
+/** A switch as it stands: a person's or the system's value, else the kind's. */
+export function objectSwitchOf(object: SiteObject, name: ObjectSwitch): boolean {
+  return object[name]?.on ?? objectFactsOf(object)[name];
+}
+
+/** The keep-clear gap as it stands. */
+export function objectKeepClearOf(object: SiteObject): number {
+  return object.keepClear?.metres ?? objectFactsOf(object).keepClearM;
+}
+
+/** A switch a person turned off, shown at the Result step and the sign-off. */
+export interface ObjectTurnedOff {
+  readonly id: string;
+  readonly kind: ObjectKind;
+  readonly switch: ObjectSwitch;
+}
+
+/** Every switch a person turned off against its kind: "2 things changed by a person". */
+export function objectsTurnedOff(objects: readonly SiteObject[]): readonly ObjectTurnedOff[] {
+  const off: ObjectTurnedOff[] = [];
+  for (const object of objects) {
+    for (const name of OBJECT_SWITCHES) {
+      const set = object[name];
+      if (set?.setBy === 'person' && !set.on && objectFactsOf(object)[name]) {
+        off.push({ id: object.id, kind: objectKindOf(object.kind), switch: name });
+      }
+    }
+  }
+  return off;
+}
+
+/** The tier a size takes from where it came: the scan's is `derived`, the kind's `assumed`. */
+export function objectSizeTier(from: 'scan' | 'kind' | 'person'): ProvenanceTier {
+  return from === 'scan' ? 'derived' : from === 'kind' ? 'assumed' : 'estimated';
+}
+
+/** The kinds of one tab of the + list, in the list's order; a stair or lift room is the Roof step's. */
+export function objectKindsOn(tab: ObjectTab): readonly ObjectKind[] {
+  return OBJECT_KINDS.filter((kind) => OBJECT_KIND_FACTS[kind].tab === tab);
+}
+
+const centimetre = (metres: number) => Math.round(metres * 100) / 100;
+const pointToCentimetre = (point: GroundPoint): GroundPoint => ({
+  east: centimetre(point.east),
+  north: centimetre(point.north),
+});
+const sizeToCentimetre = (size: SetMetres): SetMetres => ({
+  ...size,
+  metres: Math.max(OBJECT_SIZE_MIN_M, centimetre(size.metres)),
+});
+
+/** A thing as the wire keeps it: its place and sizes to the centimetre, its lists plain arrays. */
+export function objectToCentimetre(object: SiteObject): SiteObject {
+  const { outline, keepClear, ...rest } = object;
+  return {
+    ...rest,
+    at: pointToCentimetre(object.at),
+    width: sizeToCentimetre(object.width),
+    depth: sizeToCentimetre(object.depth),
+    height: sizeToCentimetre(object.height),
+    ...(keepClear === undefined
+      ? {}
+      : { keepClear: { ...keepClear, metres: centimetre(keepClear.metres) } }),
+    ...(outline === undefined ? {} : { outline: outline.map(pointToCentimetre) }),
+  };
+}

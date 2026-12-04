@@ -16,7 +16,6 @@ import {
   type PictureStamp,
   placesAligned,
   type Read,
-  roofToCentimetre,
   type ShownPicture,
   type StudioDocument,
   straightDownShown,
@@ -28,6 +27,7 @@ import { DesignActRefusedError } from '../studio/studio-repository';
 import { useRepositories } from './context';
 import type { SkyLaid } from './sky-picture-laid';
 import { skyLaidOf } from './sky-picture-laid';
+import { wireDocument } from './studio-document-wire';
 import { StudioSaveQueue, type StudioSaveState } from './studio-save-queue';
 import { useSkyPicture } from './use-sky-picture';
 import { useTenantId } from './use-tenant-id';
@@ -276,11 +276,7 @@ export function useStudioDocument(designId: string, ready: boolean) {
         send: (baseVersion, document, opening) =>
           repositories.studio.saveDocument(designId, {
             baseVersion,
-            // The wire's lists are plain arrays; the studio holds them read-only.
-            document: {
-              ...document,
-              roofs: document.roofs.map(wireRoof),
-            },
+            document: wireDocument(document),
             opening,
           }),
         online: () => onlineManager.isOnline(),
@@ -297,23 +293,4 @@ export function useStudioDocument(designId: string, ready: boolean) {
     queue.start(stored.version);
   }, [stored, queue, setHistory]);
   return { documentQuery, ...sky, history, latest, setHistory, saving, queue };
-}
-
-/** A roof as the wire takes it: its lists plain arrays, as the studio holds them read-only. */
-/** A roof on the wire, kept to the centimetre (E032). */
-function wireRoof(drawn: StudioDocument['roofs'][number]) {
-  const { sides, shape, curves, ...roof } = roofToCentimetre(drawn);
-  const lists = { corners: [...roof.corners], edges: [...roof.edges] };
-  return {
-    ...roof,
-    ...lists,
-    ...(sides === undefined ? {} : { sides: [...sides] }),
-    ...(curves === undefined ? {} : { curves: [...curves] }),
-    ...(shape === undefined ? {} : { shape: wireShape(shape) }),
-  };
-}
-
-function wireShape({ faces, ...shape }: NonNullable<StudioDocument['roofs'][number]['shape']>) {
-  if (faces === undefined) return shape;
-  return { ...shape, faces: faces.map((face) => ({ ...face, corners: [...face.corners] })) };
 }
