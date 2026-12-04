@@ -68,6 +68,21 @@ describe('strip roofs: the height changes one way across the roof', () => {
     expectCovers(roof, 60);
   });
 
+  // A roof whose sides are not square to north: the strip shapes stood flat on it.
+  const SKEWED = [p(-7.78, 10), p(10.31, 6.64), p(7.53, -8.3), p(-10.56, -4.94)];
+  it.each([
+    ['shed', 0],
+    ['shed', 2],
+    ['butterfly', 0],
+    ['sawtooth', 0],
+    ['monitor', 2],
+  ] as const)('a %s on a roof turned off north, measured from side %s, is built', (shape, side) => {
+    const roof = roofFormed(SKEWED, { shape, slopeDeg: 10, side });
+    expect(roof.built).toBe(shape);
+    expect(roof.topM).toBeGreaterThan(0.5);
+    expectCovers(roof, ringAreaM2(SKEWED));
+  });
+
   it.each([
     [1, 1],
     [3, 3],

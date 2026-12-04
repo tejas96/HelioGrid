@@ -247,16 +247,18 @@ function partsOfJob(facts: FocusFacts): JobParts {
 
 /**
  * The 3D view draws nothing: no pencil. Its × at the head's start takes the 2D switch's place, so
- * the View menu alone stays; LiDAR has its own ×, which closes LiDAR first.
+ * the View menu alone stays; LiDAR has its own ×, which closes LiDAR first. The × follows the
+ * switch the job gives, `jobLayers`: with every roof gone the switch to 3D waits, but the way back
+ * out of 3D never does.
  */
 function threeDPartsOf(
   facts: FocusFacts,
   pencil: FocusParts['pencil'],
-  layers: FocusParts['layers'],
+  { layers, jobLayers }: { layers: FocusParts['layers']; jobLayers: FocusParts['layers'] },
   inLidar: boolean,
 ): Pick<FocusParts, 'pencil' | 'layers' | 'closeThreeD'> {
   if (facts.view === 'top') return { pencil, layers, closeThreeD: 'hidden' };
-  const withSwitch = layers === 'shown' || layers === 'switch';
+  const withSwitch = jobLayers === 'shown' || jobLayers === 'switch';
   return {
     pencil: 'hidden',
     layers: layers === 'shown' ? 'menu' : layers === 'switch' ? 'hidden' : layers,
@@ -283,7 +285,7 @@ export function focusOf(facts: FocusFacts): FocusParts {
   const slotted = {
     ...parts,
     roofs,
-    ...threeDPartsOf(facts, parts.pencil, layers, inLidar),
+    ...threeDPartsOf(facts, parts.pencil, { layers, jobLayers: parts.layers }, inLidar),
     lidar,
     sun,
     road: roadToolShown(facts, lidar) ? ('shown' as const) : ('hidden' as const),

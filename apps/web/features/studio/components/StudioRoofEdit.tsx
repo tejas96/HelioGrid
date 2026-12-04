@@ -3,8 +3,10 @@ import type { SunlessStudio } from '@heliogrid/data/react';
 import type { EdgeView, GroundPoint, RoofGrip, RoofMarksView } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { type FocusAfter, landFocusOn, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
+import { useMemo, useRef } from 'react';
 import type { PressActs } from '../hooks/use-roof-press';
 import { pointText } from './roof-marks-place';
+import { FaceArrows, LineTargets, PickedLine } from './StudioRoofLineEdit';
 
 /** The angle of a picked corner stands this many × steps out, past its ×. */
 const ANGLE_OUT = 2.2;
@@ -45,6 +47,8 @@ function EdgePluses({ facts, away }: { facts: RoofFacts; away: boolean }) {
   const { roof, index, studio, words, press } = facts;
   const middle = pointText(roof.middle);
   return roof.edges.map((edge, i) => {
+    // A round side is one side: no corner is added inside it.
+    if (edge.inCurve) return null;
     const grip: RoofGrip = { kind: 'plus', roof: index, edge: i };
     const at = middleOf(edge);
     return (
@@ -83,37 +87,40 @@ function CornerDots({ facts }: { facts: RoofFacts }) {
   const held = studio.heldCorner?.roof === index ? studio.heldCorner.corner : null;
   const pick = (i: number) =>
     studio.moves.pickCorner(picked === i ? null : { roof: index, corner: i });
-  return roof.corners.map((corner, i) => (
-    <span
-      // biome-ignore lint/suspicious/noArrayIndexKey: a corner is its place in the roof
-      key={`dot${i}`}
-      className="hg-roof-at"
-      data-at={pointText(corner)}
-      data-dot-roof={index}
-      {...press({
-        // Dots that crowd overlap: the drag takes the corner nearest the finger.
-        onDragStart: (at) => {
-          const nearest = at === null ? i : studio.cornerNearest(index, at);
-          const held = roof.corners[nearest] ?? corner;
-          studio.moves.grab({ kind: 'corner', roof: index, corner: nearest }, held);
-        },
-        onDrag: (to, scale) => studio.moves.drag(to, scale),
-        onDragEnd: () => studio.moves.release(),
-        onDragCancel: () => studio.moves.cancel(),
-        onTap: () => pick(i),
-      })}
-    >
-      <Pressable
-        className="hg-roof-hit"
-        accessibilityLabel={words.cornerName(i + 1)}
-        accessibilityState={{ selected: picked === i }}
-        ripple="none"
-        onPress={() => pick(i)}
+  return roof.corners.map((corner, i) =>
+    // A corner inside a round side is no dot: the side is one thing, bent by its handle.
+    roof.cornerShown[i] === false ? null : (
+      <span
+        // biome-ignore lint/suspicious/noArrayIndexKey: a corner is its place in the roof
+        key={`dot${i}`}
+        className="hg-roof-at"
+        data-at={pointText(corner)}
+        data-dot-roof={index}
+        {...press({
+          // Dots that crowd overlap: the drag takes the corner nearest the finger.
+          onDragStart: (at) => {
+            const nearest = at === null ? i : studio.cornerNearest(index, at);
+            const held = roof.corners[nearest] ?? corner;
+            studio.moves.grab({ kind: 'corner', roof: index, corner: nearest }, held);
+          },
+          onDrag: (to, scale) => studio.moves.drag(to, scale),
+          onDragEnd: () => studio.moves.release(),
+          onDragCancel: () => studio.moves.cancel(),
+          onTap: () => pick(i),
+        })}
       >
-        <span className="hg-roof-dot" data-hot={held === i} data-picked={picked === i} />
-      </Pressable>
-    </span>
-  ));
+        <Pressable
+          className="hg-roof-hit"
+          accessibilityLabel={words.cornerName(i + 1)}
+          accessibilityState={{ selected: picked === i }}
+          ripple="none"
+          onPress={() => pick(i)}
+        >
+          <span className="hg-roof-dot" data-hot={held === i} data-picked={picked === i} />
+        </Pressable>
+      </span>
+    ),
+  );
 }
 
 /** The picked corner's × and its angle, stood out from the corner, away from the roof's middle. */
@@ -230,8 +237,23 @@ export function StudioRoofEdit({
   picked: boolean;
 }) {
   const facts: RoofFacts = { roof, index, studio, words, press, afterRemove };
+  // A line picked from the keyboard hands focus to its ×, which stands in this holder.
+  const removeHolder = useRef<HTMLSpanElement>(null);
+  const toRemove: FocusAfter = useMemo(
+    () => ({
+      current: {
+        focus: (options) =>
+          removeHolder.current?.querySelector<HTMLElement>('button')?.focus(options),
+      },
+    }),
+    [],
+  );
   const step = studio.roofStep;
-  const tools = picked && (step.kind === 'idle' || step.kind === 'dragging');
+  // While a line is picked, its × and ends are the roof's tools: the handles step aside.
+  const linePicked =
+    (step.kind === 'idle' && step.line != null) ||
+    (step.kind === 'dragging' && step.grip.kind === 'line_end');
+  const tools = picked && !linePicked && (step.kind === 'idle' || step.kind === 'dragging');
   return (
     <div className="hg-roof-on">
       {/* The + dragged out stays mounted under the pointer, or its let-go is lost; unseen meanwhile. */}
@@ -239,8 +261,24 @@ export function StudioRoofEdit({
       (step.kind === 'idle' || (step.kind === 'dragging' && step.grip.kind === 'plus')) ? (
         <EdgePluses facts={facts} away={step.kind !== 'idle'} />
       ) : null}
+      {/* The arrows of the picked roof's faces turn them; its picked line shows its × and ends. */}
+      {picked && step.kind === 'idle' ? (
+        <FaceArrows index={index} studio={studio} words={words} />
+      ) : null}
+      {/* Each line is a control too, so the keyboard picks it as a tap does. */}
+      {picked && step.kind === 'idle' && step.line == null ? (
+        <LineTargets index={index} studio={studio} words={words} afterPick={toRemove} />
+      ) : null}
       <CornerDots facts={facts} />
       <PickedCorner facts={facts} />
+      <PickedLine
+        index={index}
+        studio={studio}
+        words={words}
+        press={press}
+        afterRemove={afterRemove}
+        removeHolder={removeHolder}
+      />
       {tools ? <RoofHandles facts={facts} /> : null}
     </div>
   );

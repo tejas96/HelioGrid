@@ -9,6 +9,8 @@ import type {
   KindLine,
   LengthEntry,
   LengthSlide,
+  LineEndMover,
+  LineRef,
   labelLayoutOf,
   levelClearOf,
   MeetChoice,
@@ -17,6 +19,7 @@ import type {
   RoofGrip,
   RoofHandles,
   RoofHeightShown,
+  RoofLine,
   RoofMarksView,
   RoofStepEvent,
   RoofStepState,
@@ -86,6 +89,16 @@ export interface RoofMoves {
    */
   nudgeRoof(roof: number, kind: 'move' | 'turn', x: number, y: number): void;
   removeCorner(): void;
+  /** Finish line: the drawing is a line on the roof it lands on (the pencil plan's 4.1). */
+  finishLine(): void;
+  /** A tap on a line on a roof picks it; `null` lets it go. */
+  pickLine(line: LineRef | null): void;
+  /** × on the picked line: it goes, and the faces either side of it are one. */
+  removeLine(): void;
+  /** A tap on a face's arrow: the face turns to go down to its next side (the plan's 4.2). */
+  turnFace(roof: number, face: number): void;
+  /** Round, on the line after a close: the sides on one circle become one round side (4.4). */
+  makeRound(roof: number): void;
   /** Type the size (part c): the card opens at the market's start size. */
   typeSize(): void;
   /** A number in the card typed in its box. */
@@ -102,6 +115,16 @@ export interface RoofMoves {
 export type ClosePlacing = NonNullable<Extract<RoofStepEvent, { kind: 'close' }>['placing']>;
 /** What a close carries beyond its corners: how a roof is placed, or how a face closes onto its roof. */
 export type ClosingWith = Pick<Extract<RoofStepEvent, { kind: 'close' }>, 'placing' | 'face'>;
+
+/** What the kernel works out for lines on a roof, on the design as it stands (the plan's 4.1–4.3). */
+export interface LineActs {
+  readonly finish: Extract<RoofStepEvent, { kind: 'finish_line' }>['finish'];
+  readonly removed: Extract<RoofStepEvent, { kind: 'remove_line' }>['removed'];
+  /** A line's end in hand, slid toward a spot. */
+  readonly endMover: (grip: LineRef & { readonly end: 0 | 1 }) => LineEndMover;
+  /** A face turned to go down to its next side. */
+  readonly turned: (roof: number, face: number) => StudioDocument;
+}
 
 /** A roof's place among the others (`T-M05-002`, part e): its chips, and Copy and Delete from its row. */
 export interface RoofPlaceMoves {
@@ -187,6 +210,8 @@ export interface RoofStepView {
   readonly bar: RoofBar | null;
   /** The line after a new roof closes: what it became, and its chips; `null` once it has left. */
   readonly kindLine: KindLine | null;
+  /** The roof just closed whose taps lie on one circle: the line offers Round; else `null`. */
+  readonly roundOffer: number | null;
   /** − or + on the length in the box would be refused: the button dims. */
   readonly stepOff: { readonly less: boolean; readonly more: boolean };
   /** The length in the box: the edge's traced length, the typed one, and whether it sizes all. */
@@ -233,8 +258,10 @@ export interface RoofStepView {
   readonly heldCircle: HeldCircle | null;
   /** The roof whose + dots and handles show; every roof keeps its corners. */
   readonly handlesRoof: number | null;
-  /** Where a roof's move and turn handles sit, `gap` metres apart. */
+  /** Where a roof's move and turn handles sit, `gap` metres apart, clear of the lines on it. */
   handlesOf(roof: number, gap: number): RoofHandles | null;
+  /** The lines on a roof, by their place: what a tap picks and the picked one's × takes off. */
+  linesOf(roof: number): readonly RoofLine[];
   /** The corner of a roof nearest a point on the ground: crowded dots hand on the one meant. */
   cornerNearest(roof: number, at: GroundPoint): number;
 }

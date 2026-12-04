@@ -12,6 +12,7 @@ import {
 } from './roof-numbers';
 import { parapetNow } from './roof-open-edges';
 import type { RoofParapet, RoofShapeSet, RoofSide } from './roof-parts';
+import { sidesWith } from './roof-round';
 
 /**
  * A person sets one of a roof's numbers, or resets it (`T-M05-002`, part e). A roof stores only
@@ -152,9 +153,14 @@ function changed(
     return handFaceSlopeSet(document, at.roof, at.face, value, facts);
   }
   const side = at.side ?? null;
+  // A round side is one side: its number is set on every side of its curve.
   const made =
     side !== null && isSideNumber(key)
-      ? roofWithSide(roof, side, (held) => tidy({ ...held, [SIDE_FIELD[key]]: value }))
+      ? sidesWith(roof, side).reduce(
+          (each, one) =>
+            roofWithSide(each, one, (held) => tidy({ ...held, [SIDE_FIELD[key]]: value })),
+          roof,
+        )
       : roofWith(document, roof, key, value, facts);
   const next = roofSettled(document, made, facts);
   return { ...document, roofs: document.roofs.map((each, i) => (i === at.roof ? next : each)) };

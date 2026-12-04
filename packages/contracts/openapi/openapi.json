@@ -248056,6 +248056,30 @@
                                   "additionalProperties": false
                                 },
                                 "maxItems": 100
+                              },
+                              "curves": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "from": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 99
+                                    },
+                                    "sides": {
+                                      "type": "integer",
+                                      "minimum": 4,
+                                      "maximum": 100
+                                    }
+                                  },
+                                  "required": [
+                                    "from",
+                                    "sides"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "maxItems": 100
                               }
                             },
                             "required": [
@@ -249663,6 +249687,30 @@
                                     ]
                                   }
                                 },
+                                "additionalProperties": false
+                              },
+                              "maxItems": 100
+                            },
+                            "curves": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "from": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 99
+                                  },
+                                  "sides": {
+                                    "type": "integer",
+                                    "minimum": 4,
+                                    "maximum": 100
+                                  }
+                                },
+                                "required": [
+                                  "from",
+                                  "sides"
+                                ],
                                 "additionalProperties": false
                               },
                               "maxItems": 100

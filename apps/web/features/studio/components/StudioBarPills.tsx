@@ -37,12 +37,20 @@ export function DrawPill({
   bar,
   studio,
   words,
-}: PillFacts & { bar: Extract<RoofBar, { kind: 'drawing' }> }) {
+  phone,
+}: PillFacts & { bar: Extract<RoofBar, { kind: 'drawing' }>; phone: boolean }) {
   const format = useFormat();
   const shown = roofWordsShown(format, studio.units, studio.startHeightM, studio.roofNames);
   const refusal = bar.refused === null ? null : words.drawRefusal(bar.refused, shown);
   return (
     <>
+      {/* The drawing may be a line on a roof: it says which (the pencil plan's 4.1). A phone
+          offering both acts has no room for it in one row: it is read out, and the acts say it. */}
+      {bar.line === null ? null : phone && bar.canClose ? (
+        <Text spokenOnly>{words.lineOn(bar.line.name)}</Text>
+      ) : (
+        <span className="hg-studio-pill-text">{words.lineOn(bar.line.name)}</span>
+      )}
       {/* A face drawn by hand is named by its number on its roof (board 5.10). */}
       {bar.face === null ? null : (
         <span className="hg-studio-pill-text">{words.faceDrawing(bar.face)}</span>
@@ -57,6 +65,17 @@ export function DrawPill({
       {bar.follow === null ? null : (
         <Button variant="secondary" size="md" onClick={studio.moves.follow}>
           {words.follow(bar.follow, shown.roofName)}
+        </Button>
+      )}
+      {/* Finish line: the main act with two points; beside Close shape where both can be. */}
+      {bar.line === null ? null : (
+        <Button
+          variant={bar.canClose ? 'secondary' : 'primary'}
+          size="md"
+          icon={<ShellGlyph name="check" size="sm" />}
+          onClick={studio.moves.finishLine}
+        >
+          {words.finishLine}
         </Button>
       )}
       {bar.canClose ? (
@@ -106,16 +125,22 @@ export function pillOf(
   if (off || studio.editing.kind !== 'editor') return null;
   const picture = picturePillOf(studio, words);
   if (picture !== null) return picture;
-  if (bar?.kind === 'drawing') return <DrawPill bar={bar} studio={studio} words={words} />;
+  if (bar?.kind === 'drawing') {
+    return <DrawPill bar={bar} studio={studio} words={words} phone={phone} />;
+  }
   if (bar?.kind === 'typing') {
     return phone && studio.sizeCard?.boxes ? null : <TypingPill studio={studio} words={words} />;
   }
   return null;
 }
 
-/** Before the first corner, one line says what to do; the first tap takes it away. */
+/**
+ * Before the first corner, one line says what to do; the first tap takes it away. Once a roof
+ * stands, it says a line can be traced across one too.
+ */
 export function DrawHint({ studio, words }: PillFacts) {
+  const roofs = studio.roofNames.length > 0;
   return studio.bar?.kind === 'drawing' && studio.bar.hint ? (
-    <p className="hg-studio-glass hg-studio-hint">{words.drawHint}</p>
+    <p className="hg-studio-glass hg-studio-hint">{roofs ? words.drawLineHint : words.drawHint}</p>
   ) : null;
 }

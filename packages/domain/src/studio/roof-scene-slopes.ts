@@ -1,9 +1,11 @@
 import type { Roof, StudioDocument } from './document';
 import type { GroundPoint } from './ground';
+import { roofCurvesOf } from './roof-curves';
 import { cutInto, facesHeightAt, facesWithout } from './roof-cuts';
 import type { BuiltFace } from './roof-faces';
 import { carvedOutOf, roofKindOf, standsOn } from './roof-kind';
 import { farApart, shapeOf, shapesArea, shared } from './roof-polygons';
+import { sidesWith } from './roof-round';
 import type { RoofScene, SceneFace, SceneWall } from './roof-scene';
 import type { RoofsWorked } from './roof-worked';
 
@@ -153,6 +155,26 @@ function facesShown(document: StudioDocument, worked: RoofsWorked, levels: RoofS
   return { faces, lifts };
 }
 
+/** The shapes whose faces each rise from one side of the roof. */
+const SIDED_SHAPES: readonly string[] = ['gable', 'hip', 'mansard', 'gambrel'];
+
+/**
+ * Which round side a face of a roof stands on, by the side it rises from; `null` for a face of no
+ * round side, and for a roof whose faces stand on no side of it (drawn by hand, or flat).
+ */
+function roundFacesOf(roof: Roof, built: string): (side: number, upper: boolean) => number | null {
+  // A dome is one smooth face all round.
+  if (built === 'dome') return () => 0;
+  const curves = roofCurvesOf(roof);
+  // Only a roof whose every side raises its own faces: a strip roof's faces all name one side.
+  if (curves.length === 0 || !SIDED_SHAPES.includes(built)) return () => null;
+  // A mansard's lower and upper faces on one side break sharply: each slope is its own smooth face.
+  return (side, upper) => {
+    const at = curves.findIndex((curve) => sidesWith(roof, curve.from).includes(side));
+    return at < 0 ? null : at * 2 + (upper ? 1 : 0);
+  };
+}
+
 /** Every sloped roof's top, in the order of the design's roofs; `null` for a flat roof and a hole. */
 export function slopedTops(
   document: StudioDocument,
@@ -186,13 +208,19 @@ export function slopedTops(
         toTopM: eaveM + wall.highM,
       }),
     );
+    // The thin faces a round side's sides raise read as one smooth face (the pencil plan's part 5).
+    const roundOf = roundFacesOf(document.roofs[index] as Roof, built.built);
     return {
-      faces: shown.map((face) => ({
-        roof: index,
-        corners: face.corners.map(lifted),
-        holes: (face.holes ?? []).map((hole) => hole.map(lifted)),
-        edges: face.edges,
-      })),
+      faces: shown.map((face) => {
+        const round = roundOf(face.side, face.upper);
+        return {
+          roof: index,
+          corners: face.corners.map(lifted),
+          holes: (face.holes ?? []).map((hole) => hole.map(lifted)),
+          edges: face.edges,
+          ...(round === null ? {} : { round }),
+        };
+      }),
       walls: [...wallsUnder(index, eaveM, shown), ...strips],
       liftM,
     };

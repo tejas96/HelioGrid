@@ -20,7 +20,7 @@ import { lidarScanWaits } from './lidar-view';
 import { planOutlinesOf } from './own-picture-view';
 import { drawnStampOf } from './plain-sky';
 import { useRead } from './read';
-import { closingOf, roofPlaceMoves } from './roof-place-moves';
+import { closingOf, lineActsOf, roofPlaceMoves } from './roof-place-moves';
 import { type RoofModelSeen, sheetHeightsWith } from './roof-scene-view';
 import { useSameData } from './same-data';
 import { arrivalOf, framedWithCard, useSizeCardOpens } from './size-card';
@@ -124,6 +124,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     typedStart: { length: formats.typedRoofLengthM, width: formats.typedRoofWidthM },
     planOutlines: planOutlinesOf(own.view.plan),
     closingOf: closingOf(facts, opened?.subject.siteRoof, pin),
+    lineActsOf: lineActsOf(facts, pin),
   });
   const { step, act } = roof;
   const { roofStep } = roof.view;

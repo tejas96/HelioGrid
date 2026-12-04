@@ -56,6 +56,12 @@ export interface SceneFace {
   readonly holes: readonly (readonly ModelPoint[])[];
   /** `edges[i]` runs from `corners[i]` to `corners[i + 1]`: a ridge or a hip takes a cap. */
   readonly edges: readonly FaceEdgeKind[];
+  /**
+   * The smooth face it is part of: the thin faces of one round side of its roof read as one — a
+   * cone's, a round end's — and a mansard's lower and upper slopes there as two. Absent on any
+   * other face.
+   */
+  readonly round?: number;
 }
 
 /** A wall that stands between a low edge and a high one: a gable end, a sawtooth's glass side. */

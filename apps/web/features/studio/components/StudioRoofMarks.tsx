@@ -21,6 +21,7 @@ import type { StudioDrive } from './StudioCameraRig';
 import { StudioDraftMarks } from './StudioDraftMarks';
 import { StudioGuideLine } from './StudioGuideLine';
 import { StudioPlanHandles } from './StudioPlanHandles';
+import { StudioRoofCurves } from './StudioRoofCurves';
 import { StudioRoofEdit } from './StudioRoofEdit';
 import { edgeAt, type Revealed, StudioRoofLengths } from './StudioRoofLengths';
 import type { RoofMarksHandle, ScreenOf } from './StudioRoofs';
@@ -286,6 +287,21 @@ export const StudioRoofMarks = memo(function StudioRoofMarks({
             afterRemove={map}
           />
         ) : null,
+      )}
+      {/* Each round side: one length, and on the picked roof one handle to bend it. */}
+      {roofMarks.map((roof, index) =>
+        roof.curves.length === 0 ? null : (
+          <StudioRoofCurves
+            key={`curves${roof.id}`}
+            roof={roof}
+            index={index}
+            studio={studio}
+            words={words}
+            units={units}
+            press={press}
+            picked={editsOn(index) && index === studio.handlesRoof}
+          />
+        ),
       )}
       <StudioRoofTopMarks studio={studio} words={words} units={units} />
       <StudioStairsMarks

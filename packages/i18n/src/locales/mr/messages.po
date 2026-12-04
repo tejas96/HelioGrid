@@ -3965,19 +3965,19 @@ msgid "A lead outside your list"
 msgstr "तुमच्या यादीबाहेरची लीड"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:55
+#: src/copy/studio-roof.ts:56
 #: src/copy/studio-size.ts:20
 msgid "A length is at least {length}."
 msgstr "लांबी किमान {length} असावी."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:56
+#: src/copy/studio-roof.ts:57
 #: src/copy/studio-size.ts:21
 msgid "A length is at most {length}."
 msgstr "लांबी जास्तीत जास्त {length} असावी."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:57
+#: src/copy/studio-roof.ts:58
 msgid "A length you set would change. Change that length first."
 msgstr "तुम्ही ठरवलेली लांबी बदलेल. आधी ती लांबी बदला."
 
@@ -4174,7 +4174,7 @@ msgid "A roof has at most {max} corners"
 msgstr "एका छताला जास्तीत जास्त {max} कोपरे"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:63
+#: src/copy/studio-roof.ts:64
 msgid "A roof has at most {max} corners."
 msgstr "एका छताला जास्तीत जास्त {max} कोपरे असतात."
 
@@ -4184,7 +4184,7 @@ msgid "A roof holds at most this many. Tap Undo, and draw fewer, bigger faces."
 msgstr "एका छतावर यापेक्षा जास्त भाग असू शकत नाहीत. पूर्ववत करा वर टॅप करा, आणि कमी पण मोठे भाग काढा."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:62
+#: src/copy/studio-roof.ts:63
 msgid "A roof keeps at least 3 corners."
 msgstr "छताला किमान 3 कोपरे राहतात."
 
@@ -4192,6 +4192,11 @@ msgstr "छताला किमान 3 कोपरे राहतात."
 #: src/copy/studio-roof-draw.ts:30
 msgid "A roof needs at least 3 corners"
 msgstr "छतासाठी किमान 3 कोपरे हवेत"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:29
+msgid "A round roof. Undo gives back its corners."
+msgstr "गोल छत. पूर्ववत करा ने तिचे कोपरे परत येतील."
 
 #. js-lingui-explicit-id
 #: src/copy/catalog-import.ts:77
@@ -4227,6 +4232,11 @@ msgstr "उतरते छत, संध्याकाळच्या सो�
 #: src/copy/studio-roof-kinds.ts:52
 msgid "A storey above"
 msgstr "एक मजला वर"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:31
+msgid "A straight side again. Undo makes it round."
+msgstr "पुन्हा सरळ बाजू. पूर्ववत करा ने गोल होईल."
 
 #. js-lingui-explicit-id
 #: src/copy/actor-class.ts:33
@@ -4598,7 +4608,7 @@ msgid "Add a contact"
 msgstr "संपर्क जोडा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:71
+#: src/copy/studio-roof.ts:72
 msgid "Add a corner on this edge"
 msgstr "या कडेवर कोपरा जोडा"
 
@@ -5033,7 +5043,7 @@ msgid "All languages"
 msgstr "सर्व भाषा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:36
+#: src/copy/studio-roof.ts:37
 msgid "All lengths sized from the one length you set."
 msgstr "तुम्ही ठरवलेल्या एका लांबीवरून सर्व लांब्या बदलल्या."
 
@@ -5971,6 +5981,11 @@ msgid "Below the horizon"
 msgstr "क्षितिजाखाली"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:27
+msgid "Bend the round side"
+msgstr "गोल बाजू वाकवा"
+
+#. js-lingui-explicit-id
 #: src/copy/studio-roof-list.ts:39
 msgid "Beside {roof}"
 msgstr "{roof} च्या शेजारी"
@@ -6164,7 +6179,7 @@ msgid "Both"
 msgstr "दोन्ही"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:61
+#: src/copy/studio-roof.ts:62
 msgid "Both lengths at this corner are set. Tap a length to change it."
 msgstr "या कोपऱ्याच्या दोन्ही लांब्या ठरलेल्या आहेत. बदलण्यासाठी एखाद्या लांबीवर टॅप करा."
 
@@ -7037,6 +7052,11 @@ msgid "Chosen for you"
 msgstr "तुमच्यासाठी निवडलेली"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:26
+msgid "Circle, {length} across"
+msgstr "वर्तुळ, आरपार {length}"
+
+#. js-lingui-explicit-id
 #: src/copy/proposal-builder-steps.ts:115
 #: src/copy/proposal-document.ts:114
 msgid "cities served"
@@ -7711,42 +7731,42 @@ msgid "Copy the link for {label}"
 msgstr "{label} ची लिंक कॉपी करा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:69
+#: src/copy/studio-roof.ts:70
 msgid "Corner {number}"
 msgstr "कोपरा {number}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:70
+#: src/copy/studio-roof.ts:71
 msgid "Corner 1: close the shape"
 msgstr "कोपरा 1: आकार बंद करा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:42
+#: src/copy/studio-roof.ts:43
 msgid "Corner added. Drag it into place."
 msgstr "कोपरा जोडला. तो ओढून जागी ठेवा."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:40
+#: src/copy/studio-roof.ts:41
 msgid "Corner moved · {snap}. Undo puts it back."
 msgstr "कोपरा हलला · {snap}. पूर्ववत करा ने परत येईल."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:41
+#: src/copy/studio-roof.ts:42
 msgid "Corner moved. The length you set held."
 msgstr "कोपरा हलला. तुम्ही ठरवलेली लांबी तशीच राहिली."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:39
+#: src/copy/studio-roof.ts:40
 msgid "Corner moved. Undo puts it back."
 msgstr "कोपरा हलला. पूर्ववत करा ने परत येईल."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:43
+#: src/copy/studio-roof.ts:44
 msgid "Corner picked. Tap × to remove it."
 msgstr "कोपरा निवडला. काढण्यासाठी × वर टॅप करा."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:44
+#: src/copy/studio-roof.ts:45
 msgid "Corner removed. Undo puts it back."
 msgstr "कोपरा काढला. पूर्ववत करा ने परत येईल."
 
@@ -8625,7 +8645,7 @@ msgid "Delete phase"
 msgstr "टप्पा काढून टाका"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:29
+#: src/copy/studio-roof.ts:30
 msgid "Delete roof"
 msgstr "छत काढा"
 
@@ -8915,6 +8935,11 @@ msgid "Does {name} know someone who wants solar?"
 msgstr "{name} यांच्या ओळखीत कोणाला सोलर हवा आहे का?"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-sheet.ts:131
+msgid "Dome"
+msgstr "घुमट"
+
+#. js-lingui-explicit-id
 #: src/copy/lead-import.ts:72
 msgid "Don’t import"
 msgstr "इम्पोर्ट करू नका"
@@ -9042,7 +9067,7 @@ msgid "Drag the camera to look from another spot."
 msgstr "दुसऱ्या जागेवरून पाहण्यासाठी कॅमेरा ओढा."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:54
+#: src/copy/studio-roof.ts:55
 msgid "Drag the corner. Zoom in for more room."
 msgstr "कोपरा ओढा. अधिक जागेसाठी झूम इन करा."
 
@@ -9300,7 +9325,7 @@ msgid "Earlier versions are kept as they were sent"
 msgstr "आधीची व्हर्जन पाठवली तशीच ठेवली जातात"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:136
+#: src/copy/studio-sheet.ts:137
 msgid "east"
 msgstr "पूर्व"
 
@@ -9315,17 +9340,17 @@ msgid "Eave raised by"
 msgstr "पागोळी किती वर"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:73
+#: src/copy/studio-roof.ts:74
 msgid "Edge {number}: {length}. Change it"
 msgstr "कडा {number}: {length}. ती बदला"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:38
+#: src/copy/studio-roof.ts:39
 msgid "Edge set to {length} · measured on site."
 msgstr "कडा {length} केली · साइटवर मोजली."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:37
+#: src/copy/studio-roof.ts:38
 msgid "Edge set to {length}."
 msgstr "कडा {length} केली."
 
@@ -9491,6 +9516,11 @@ msgid "Employee records, documents, attendance and leave"
 msgstr "कर्मचारी नोंदी, कागदपत्रे, हजेरी आणि रजा"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:22
+msgid "End of line {number}"
+msgstr "रेषा {number} चे टोक"
+
+#. js-lingui-explicit-id
 #: src/copy/billing-home.ts:76
 msgid "Ended"
 msgstr "संपले"
@@ -9631,7 +9661,7 @@ msgid "Every lead, design, proposal and project — kept"
 msgstr "प्रत्येक लीड, डिझाइन, प्रस्ताव आणि प्रोजेक्ट — सुरक्षित"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:66
+#: src/copy/studio-roof.ts:67
 msgid "Every length is yours. Drag a + out for an L."
 msgstr "प्रत्येक लांबी तुमची आहे. L साठी + बाहेर ओढा."
 
@@ -10132,6 +10162,11 @@ msgstr "नंतर पूर्ण करा"
 #: src/copy/setup-what-you-sell.ts:44
 msgid "Finish later takes you to your company profile, the next step. You can finish both answers there."
 msgstr "नंतर पूर्ण करा तुम्हाला पुढच्या पायरीवर, कंपनी प्रोफाइलमध्ये नेते. दोन्ही उत्तरे तिथे पूर्ण करता येतात."
+
+#. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:14
+msgid "Finish line"
+msgstr "रेषा पूर्ण करा"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-canvas.ts:59
@@ -11025,7 +11060,7 @@ msgid "Height (mm)"
 msgstr "उंची (mm)"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:32
+#: src/copy/studio-roof.ts:33
 msgid "Height {height} is the usual storey here. Drag a corner to fix the shape."
 msgstr "उंची {height} इथल्या नेहमीच्या मजल्याइतकी आहे. आकार नीट करण्यासाठी कोपरा ओढा."
 
@@ -12826,9 +12861,34 @@ msgid "Limits, what’s included, extra charges"
 msgstr "मर्यादा, काय समाविष्ट आहे, अतिरिक्त शुल्क"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:21
+msgid "Line {number}"
+msgstr "रेषा {number}"
+
+#. js-lingui-explicit-id
 #: src/copy/charts.ts:24
 msgid "Line chart"
 msgstr "रेषा चार्ट"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:19
+msgid "Line moved."
+msgstr "रेषा हलवली."
+
+#. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:15
+msgid "Line on {roof}"
+msgstr "{roof} वर रेषा"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:17
+msgid "Line picked. Tap × to remove it, or drag an end."
+msgstr "रेषा निवडली. काढण्यासाठी × वर टॅप करा, किंवा तिचे टोक ओढा."
+
+#. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:18
+msgid "Line removed. Undo puts it back."
+msgstr "रेषा काढली. पूर्ववत करा ने परत येईल."
 
 #. js-lingui-explicit-id
 #: src/copy/studio-line-up.ts:37
@@ -14325,7 +14385,7 @@ msgid "Move the plan"
 msgstr "आराखडा हलवा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:74
+#: src/copy/studio-roof.ts:75
 msgid "Move the roof"
 msgstr "छत हलवा"
 
@@ -15963,7 +16023,7 @@ msgid "None saved yet. Someone who adds parts can save one."
 msgstr "अजून काहीही जतन केलेले नाही. पार्ट जोडू शकणारी व्यक्ती एक जतन करू शकते."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:134
+#: src/copy/studio-sheet.ts:135
 msgid "north"
 msgstr "उत्तर"
 
@@ -15974,12 +16034,12 @@ msgid "North"
 msgstr "उत्तर"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:135
+#: src/copy/studio-sheet.ts:136
 msgid "north-east"
 msgstr "ईशान्य"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:141
+#: src/copy/studio-sheet.ts:142
 msgid "north-west"
 msgstr "वायव्य"
 
@@ -18088,7 +18148,7 @@ msgid "Past {reach} from the pin · this is another site"
 msgstr "पिनपासून {reach} च्या पुढे · ही दुसरी साइट आहे"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:48
+#: src/copy/studio-roof.ts:49
 msgid "Past {reach} from the pin · this is another site. The roof went back."
 msgstr "पिनपासून {reach} च्या पुढे · ही दुसरी साइट आहे. छत परत गेले."
 
@@ -18866,12 +18926,12 @@ msgid "Place the pin — tap the map, or press Enter to place it at the centre"
 msgstr "पिन लावा — नकाशावर टॅप करा, किंवा मध्यभागी लावण्यासाठी Enter दाबा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:67
+#: src/copy/studio-roof.ts:68
 msgid "Placed beside Roof {number}. Drag it onto the house."
 msgstr "छत {number} च्या शेजारी ठेवले. ते घरावर ओढा."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:65
+#: src/copy/studio-roof.ts:66
 msgid "Placed on the pin. Drag it onto the house."
 msgstr "पिनवर ठेवले. ते घरावर ओढा."
 
@@ -19684,7 +19744,7 @@ msgid "Quick mode used your company’s timeline, payment terms, and terms and c
 msgstr "झटपट मोडने तुमच्या कंपनीची टाइमलाइन, पेमेंट अटी आणि नियम व अटी वापरल्या."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:146
+#: src/copy/studio-sheet.ts:147
 msgid "Railing"
 msgstr "रेलिंग"
 
@@ -20196,7 +20256,7 @@ msgid "Remove {tranche}"
 msgstr "{tranche} काढा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:72
+#: src/copy/studio-roof.ts:73
 msgid "Remove corner {number}"
 msgstr "कोपरा {number} काढा"
 
@@ -20204,6 +20264,11 @@ msgstr "कोपरा {number} काढा"
 #: src/copy/first-run-profile.ts:45
 msgid "Remove it and your initials come back."
 msgstr "तो काढला की तुमची आद्याक्षरे परत येतात."
+
+#. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:20
+msgid "Remove line {number}"
+msgstr "रेषा {number} काढा"
 
 #. js-lingui-explicit-id
 #: src/copy/branding.ts:69
@@ -20698,7 +20763,7 @@ msgid "Roof {number}"
 msgstr "छत {number}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:30
+#: src/copy/studio-roof.ts:31
 msgid "Roof deleted. Undo brings it back."
 msgstr "छत काढली. पूर्ववत करा ने परत येईल."
 
@@ -20713,7 +20778,7 @@ msgid "Roof measured from satellite imagery. A site visit will confirm dimension
 msgstr "छताचे मोजमाप उपग्रह प्रतिमांवरून घेतले आहे. साइट भेटीत मापे, सावली आणि वीज जोडणीची सोय निश्चित होईल."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:45
+#: src/copy/studio-roof.ts:46
 msgid "Roof moved. Undo puts it back."
 msgstr "छत हलले. पूर्ववत करा ने परत येईल."
 
@@ -20723,7 +20788,7 @@ msgid "Roof size"
 msgstr "छताचे माप"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:46
+#: src/copy/studio-roof.ts:47
 msgid "Roof turned {degrees}°. Undo puts it back."
 msgstr "छत {degrees}° फिरले. पूर्ववत करा ने परत येईल."
 
@@ -20756,6 +20821,26 @@ msgstr "छते, {count}, {waiting} तपासायची आहेत"
 #: src/copy/customer-page-sheets.ts:15
 msgid "Rooftop solar · version {version}"
 msgstr "रूफटॉप सोलर · व्हर्जन {version}"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:24
+msgid "Round"
+msgstr "गोल"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:30
+msgid "Round side bent."
+msgstr "गोल बाजू वाकवली."
+
+#. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:25
+msgid "Round side, {length} along it"
+msgstr "गोल बाजू, तिच्या बाजूने {length}"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:28
+msgid "Round side. Drag its handle to make it more or less round."
+msgstr "गोल बाजू. ती कमी-जास्त गोल करण्यासाठी तिचे हँडल ओढा."
 
 #. js-lingui-explicit-id
 #: src/copy/number-field.ts:14
@@ -21806,7 +21891,7 @@ msgid "Set the size in System first."
 msgstr "आधी सिस्टममध्ये साइज भरा."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:35
+#: src/copy/studio-roof.ts:36
 msgid "Set the true length of the marked edge."
 msgstr "खूण केलेल्या कडेची खरी लांबी ठरवा."
 
@@ -22635,7 +22720,7 @@ msgid "Source"
 msgstr "स्रोत"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:138
+#: src/copy/studio-sheet.ts:139
 msgid "south"
 msgstr "दक्षिण"
 
@@ -22645,12 +22730,12 @@ msgid "South"
 msgstr "दक्षिण"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:137
+#: src/copy/studio-sheet.ts:138
 msgid "south-east"
 msgstr "आग्नेय"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:139
+#: src/copy/studio-sheet.ts:140
 msgid "south-west"
 msgstr "नैऋत्य"
 
@@ -23427,6 +23512,11 @@ msgid "Tap an outline, or draw on the plan with the pencil."
 msgstr "बाह्यरेषेवर टॅप करा, किंवा पेन्सिलने आराखड्यावर काढा."
 
 #. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:16
+msgid "Tap each corner of a roof, or trace a line across one"
+msgstr "छताच्या प्रत्येक कोपऱ्यावर टॅप करा, किंवा छतावर रेषा काढा"
+
+#. js-lingui-explicit-id
 #: src/copy/studio-roof-draw.ts:17
 msgid "Tap each corner of the roof"
 msgstr "छताच्या प्रत्येक कोपऱ्यावर टॅप करा"
@@ -23740,12 +23830,12 @@ msgid "That code is used up"
 msgstr "तो कोड संपला आहे"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:51
+#: src/copy/studio-roof.ts:52
 msgid "That corner was too close to another. The roof went back."
 msgstr "तो कोपरा दुसऱ्या कोपऱ्याच्या खूप जवळ होता. छत परत गेले."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:53
+#: src/copy/studio-roof.ts:54
 msgid "That corner would be too close to another."
 msgstr "तो कोपरा दुसऱ्या कोपऱ्याच्या खूप जवळ येईल."
 
@@ -23852,7 +23942,7 @@ msgid "That isn't a hex colour."
 msgstr "हा hex रंग नाही."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:64
+#: src/copy/studio-roof.ts:65
 msgid "That length is far from the picture. Check the number."
 msgstr "ही लांबी चित्रापेक्षा खूप वेगळी आहे. आकडा तपासा."
 
@@ -23937,7 +24027,7 @@ msgid "Thatch or kutcha"
 msgstr "गवती किंवा कच्चे छत"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:58
+#: src/copy/studio-roof.ts:59
 msgid "The {length} you set would change. Change that length first."
 msgstr "तुम्ही ठरवलेली {length} लांबी बदलेल. आधी ती लांबी बदला."
 
@@ -25855,12 +25945,12 @@ msgid "This week"
 msgstr "या आठवड्यात"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:52
+#: src/copy/studio-roof.ts:53
 msgid "Those edges would cross."
 msgstr "त्या कडा एकमेकांना छेदतील."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:47
+#: src/copy/studio-roof.ts:48
 msgid "Those edges would cross. The roof went back."
 msgstr "त्या कडा एकमेकांना छेदल्या असत्या. छत परत गेले."
 
@@ -26336,6 +26426,11 @@ msgid "Turn a group off to stop its push. Every notification still arrives in He
 msgstr "एखाद्या गटाचा पुश थांबवण्यासाठी तो बंद करा. प्रत्येक सूचना तरीही HelioGrid मध्ये येते — सूचना मध्ये तिची नोंद कायम राहते."
 
 #. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:23
+msgid "Turn face {number}"
+msgstr "भाग {number} फिरवा"
+
+#. js-lingui-explicit-id
 #: src/copy/proposal-after-links.ts:32
 msgid "Turn it off"
 msgstr "बंद करा"
@@ -26371,7 +26466,7 @@ msgid "Turn the plan"
 msgstr "आराखडा फिरवा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-roof.ts:75
+#: src/copy/studio-roof.ts:76
 msgid "Turn the roof"
 msgstr "छत फिरवा"
 
@@ -27342,7 +27437,7 @@ msgid "Waking the lead…"
 msgstr "लीड परत आणली जात आहे…"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:145
+#: src/copy/studio-sheet.ts:146
 msgid "Wall"
 msgstr "भिंत"
 
@@ -27621,7 +27716,7 @@ msgid "Went dormant"
 msgstr "निष्क्रिय झाली"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:140
+#: src/copy/studio-sheet.ts:141
 msgid "west"
 msgstr "पश्चिम"
 

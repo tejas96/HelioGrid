@@ -45,7 +45,7 @@ export function edgeLengths(corners: readonly GroundPoint[]): number[] {
 }
 
 /** Twice the area, signed: positive when the corners run anticlockwise. */
-function twiceSignedArea(corners: readonly GroundPoint[]): number {
+export function twiceSignedArea(corners: readonly GroundPoint[]): number {
   let sum = 0;
   corners.forEach((corner, i) => {
     const next = cornerAfter(corners, i);

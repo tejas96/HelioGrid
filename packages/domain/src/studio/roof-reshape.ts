@@ -48,7 +48,8 @@ export function reshaped(
   outline: readonly GroundPoint[],
   sources: readonly Roof[],
 ): Roof {
-  const { sides: _sides, ...rest } = roof;
+  // A new outline is new sides: a curve the old one had is no longer one (its corners stay).
+  const { sides: _sides, curves: _curves, ...rest } = roof;
   const kept = sidesKept(outline, sources);
   const own = kept.sides.some((side) => Object.keys(side).length > 0);
   return { ...rest, corners: outline, edges: kept.edges, ...(own ? { sides: kept.sides } : {}) };

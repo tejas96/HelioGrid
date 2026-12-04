@@ -166,8 +166,9 @@ export function StudioRoofLengths({
 }) {
   // With more than one roof, only the picked roof shows its lengths from the picture: the others
   // show the lengths a person set or measured.
+  // A side of a round side says no length of its own: the curve says one (`StudioRoofCurves`).
   const quiet = (index: number, edge: EdgeView) =>
-    roofs.length > 1 && index !== studio.handlesRoof && edge.about;
+    edge.inCurve || (roofs.length > 1 && index !== studio.handlesRoof && edge.about);
   return (
     <>
       <svg className="hg-roof-lines hg-roof-edge-taps" aria-hidden="true">

@@ -64,6 +64,16 @@ export type RoofSaid =
   | { readonly kind: 'corner_moved'; readonly snap: RoofSnap | null }
   | { readonly kind: 'corner_added' }
   | { readonly kind: 'corner_picked' }
+  /** A line on a roof picked: its × takes it off, its ends drag. */
+  | { readonly kind: 'line_picked' }
+  /** A line taken off: the faces either side of it are one. */
+  | { readonly kind: 'line_removed' }
+  /** A line's end dragged along the edge or line it sits on. */
+  | { readonly kind: 'line_moved' }
+  /** Round tapped: the run of sides is one round side. */
+  | { readonly kind: 'made_round'; readonly roof: number; readonly full: boolean }
+  /** A round side's handle let go: more round, less round, or straight again. */
+  | { readonly kind: 'round_bent'; readonly straight: boolean }
   /** `at`: where the corner stood, which shrinks away there as its edges join. */
   | { readonly kind: 'corner_removed'; readonly at: GroundPoint }
   | { readonly kind: 'roof_moved' }

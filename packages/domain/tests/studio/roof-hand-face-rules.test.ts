@@ -171,13 +171,21 @@ describe('a face’s slope and its low side', () => {
     expect(roofNumberOf(designOf(roof), at, FACTS)).toMatchObject({ value: now, system: now });
   });
 
-  it('a face’s own slope is a person’s; its reset follows the roof’s again', () => {
+  it('a face’s own slope is a person’s; its reset hands it back to the studio', () => {
     const at = { roof: 0, key: 'slope', face: 0 } as const;
     const set = roofNumberSet(both, at, 12, FACTS);
     expect(roofNumberOf(set, at, FACTS)).toMatchObject({ value: 12, byPerson: true });
     const reset = roofNumberReset(set, at, FACTS);
-    const roofs = roofSlopeDeg(reset.roofs[0] as Roof, FACTS);
-    expect(roofNumberOf(reset, at, FACTS)).toMatchObject({ value: roofs, byPerson: false });
+    expect(reset.roofs[0]?.shape?.faces?.[0]?.slope.setBy).toBe('system');
+    // The faces meet at the ridge: the studio's face stands at the person's 40° to meet it.
+    expect(roofNumberOf(reset, at, FACTS)).toMatchObject({ value: 40, byPerson: false });
+  });
+
+  it('a face the studio set, alone on its roof, follows the roof’s slope', () => {
+    const lone = designOf(anyRoof(ROOF, [faceOf(ROOF, 33)]));
+    const now = roofSlopeDeg(lone.roofs[0] as Roof, FACTS);
+    const at = { roof: 0, key: 'slope', face: 0 } as const;
+    expect(roofNumberOf(lone, at, FACTS)).toMatchObject({ value: now, byPerson: false });
   });
 
   it('a person picks the side a face slopes down to', () => {

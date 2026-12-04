@@ -1,6 +1,7 @@
 import type { Roof } from './document';
 import type { GroundPoint } from './ground';
-import type { RoofSide } from './roof-parts';
+import { curvesWithCorner, curvesWithoutCorner } from './roof-curves';
+import type { RoofCurve, RoofSide } from './roof-parts';
 import { between, cornerAfter } from './roof-shape';
 
 /**
@@ -10,16 +11,19 @@ import { between, cornerAfter } from './roof-shape';
  * and is dropped.
  */
 
-/** The roof with these corners, edges and — where it holds a list that matches — sides. */
+/**
+ * The roof with these corners, edges, curves and — where it holds a list that matches — sides.
+ */
 function withSides(
   roof: Roof,
-  next: Pick<Roof, 'corners' | 'edges'>,
+  next: Pick<Roof, 'corners' | 'edges'> & { readonly curves: readonly RoofCurve[] | undefined },
   sidesOf: (sides: readonly RoofSide[]) => readonly RoofSide[],
 ): Roof {
-  const { sides, ...rest } = roof;
-  if (sides === undefined) return { ...roof, ...next };
-  if (sides.length !== roof.corners.length) return { ...rest, ...next };
-  return { ...rest, ...next, sides: sidesOf(sides) };
+  const { sides, curves: _curves, ...rest } = roof;
+  const { curves, ...shape } = next;
+  const kept = { ...rest, ...shape, ...(curves === undefined ? {} : { curves }) };
+  if (sides === undefined || sides.length !== roof.corners.length) return kept;
+  return { ...kept, sides: sidesOf(sides) };
 }
 
 /** A side's settings without the marks only one side carries: the low side, the glass, the stairs. */
@@ -38,7 +42,7 @@ export function roofWithCorner(
   at: GroundPoint,
   next: Pick<Roof, 'corners' | 'edges'>,
 ): Roof {
-  return withSides(roof, next, (sides) => {
+  return withSides(roof, { ...next, curves: curvesWithCorner(roof, edge) }, (sides) => {
     const side = sides[edge] ?? {};
     const firstHalf = between(roof.corners[edge] as GroundPoint, at);
     const { stairsAt, stairsBy, ...first } = side;
@@ -98,7 +102,7 @@ export function roofWithoutCorner(
   corner: number,
   next: Pick<Roof, 'corners' | 'edges'>,
 ): Roof {
-  return withSides(roof, next, (sides) => {
+  return withSides(roof, { ...next, curves: curvesWithoutCorner(roof, corner) }, (sides) => {
     const count = sides.length;
     const before = (corner - 1 + count) % count;
     const kept = sides[before] ?? {};

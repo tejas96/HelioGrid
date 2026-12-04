@@ -45,6 +45,11 @@ export interface RoofTopMark {
   readonly faces: readonly (readonly GroundPoint[])[];
   /** A short line down each sloped face, from higher to lower. */
   readonly slopes: readonly { readonly from: GroundPoint; readonly to: GroundPoint }[];
+  /**
+   * The slopes are the faces drawn or traced by hand, one for each, in order: a tap on one turns
+   * that face to its next side (the pencil plan's 4.2).
+   */
+  readonly slopesTurn: boolean;
   /** The first stretch another roof takes the wall from; `null` where none does. */
   readonly noWall: NoWallWhy | null;
   /** Its setback line, ring by ring: drawn orange and dashed, round what stands on it too. */

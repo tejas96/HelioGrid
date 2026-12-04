@@ -244,3 +244,14 @@
     stroke-width: 9;
   }
 }
+
+/* A line on a roof, picked (the pencil plan's 4.3): it glows in the roof's ink, as a picked roof's
+   sides do, with a dark halo so it is seen on any picture. */
+.hg-roof-lines .hg-roof-line-picked {
+  fill: none;
+  stroke: var(--hg-roof-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 var(--sp-1) color-mix(in srgb, var(--hg-roof-ink) 55%, transparent));
+  pointer-events: none;
+}

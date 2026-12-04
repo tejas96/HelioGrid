@@ -4,8 +4,10 @@ import type { GroundPoint } from './ground';
 import type { DragResult } from './roof-check';
 import type { DraftRefusal } from './roof-draw';
 import type { LengthEntry, LengthInHand } from './roof-entry';
+import type { RoofGrip } from './roof-grip';
 import type { HandFaceClosed } from './roof-hand-faces';
 import type { RoofFacts } from './roof-levels';
+import type { LineEndMover, LineRef, LinesInHand, RoofLineFinished } from './roof-line-hand';
 import type { MaterialPick } from './roof-material-set';
 import type { HoleFitter, RoofMeeting } from './roof-meeting';
 import type { RoofKind } from './roof-parts';
@@ -14,6 +16,8 @@ import type { Snapped, SnapTargets } from './roof-snap';
 import type { TypedSize } from './roof-type';
 import type { StudioChange } from './studio-change';
 
+export type { RoofGrip } from './roof-grip';
+export type { LineEndMover, LineRef, LinesInHand } from './roof-line-hand';
 export type { RoofApart, RoofBecame, RoofPlacing, RoofSaid } from './roof-said';
 
 /**
@@ -27,14 +31,6 @@ export interface CornerRef {
   readonly corner: number;
 }
 
-/** What a person holds while dragging. */
-export type RoofGrip =
-  | { readonly kind: 'corner'; readonly roof: number; readonly corner: number }
-  /** The + on an edge: a new corner at its middle, dragged out at once. */
-  | { readonly kind: 'plus'; readonly roof: number; readonly edge: number }
-  | { readonly kind: 'move'; readonly roof: number }
-  | { readonly kind: 'turn'; readonly roof: number };
-
 export type RoofStepState =
   | {
       readonly kind: 'idle';
@@ -47,6 +43,8 @@ export type RoofStepState =
       readonly said: RoofSaid | null;
       /** The corners a stopped drawing left: Undo takes them up again, until another act. */
       readonly left?: DraftLeft | null;
+      /** A line on a roof picked: its × shows, and its ends drag. */
+      readonly line?: LineRef | null;
     }
   | {
       readonly kind: 'drawing';
@@ -74,6 +72,8 @@ export type RoofStepState =
       readonly faces?: number;
       /** How near a spot must come to snap, in metres: the screen's reach as last told. */
       readonly reach?: number;
+      /** Lines traced on a roof this time; absent until the first is finished. */
+      readonly lines?: LinesInHand;
     }
   /** Type the size (part c): the card's two numbers and where the rectangle grows from. */
   | ({ readonly kind: 'typing' } & TypedSize)
@@ -97,6 +97,8 @@ export type RoofStepState =
       readonly insides?: SnapTargets['edges'];
       /** How near a corner must come to pull, in metres: the screen's reach as last told. */
       readonly reach?: number;
+      /** A line's end in hand: the design with it slid toward a spot, from the kernel. */
+      readonly lineEnd?: LineEndMover;
     };
 
 /** A drawing stopped with corners placed: what Undo takes up again. */
@@ -106,6 +108,8 @@ export interface DraftLeft {
   readonly grid?: boolean;
   /** The roof whose face was drawn. */
   readonly faces?: number;
+  /** The lines that waited loose. */
+  readonly lines?: LinesInHand;
 }
 
 export const ROOF_STEP_START: RoofStepState = {
@@ -252,6 +256,8 @@ export type RoofStepEvent =
       readonly magnet: boolean;
       /** The inside faces of the roofs' parapets, from the kernel: what a moved roof pulls to. */
       readonly insides?: SnapTargets['edges'];
+      /** For a line's end: where it slides, from the kernel. */
+      readonly lineEnd?: LineEndMover;
     }
   | { readonly kind: 'drag'; readonly at: GroundPoint; readonly reach?: number }
   | { readonly kind: 'release' }
@@ -266,7 +272,21 @@ export type RoofStepEvent =
     }
   /** Edit outline in 2D, from a roof's 3D sheet: that roof is picked; `metres` is its height. */
   | { readonly kind: 'pick_roof'; readonly roof: number; readonly metres: number }
-  | { readonly kind: 'remove_corner' };
+  | { readonly kind: 'remove_corner' }
+  /** Finish line: the drawing cuts the roof it lands on, by the kernel's answer, or waits loose. */
+  | {
+      readonly kind: 'finish_line';
+      readonly finish: (
+        roof: number,
+        line: readonly GroundPoint[],
+        loose: readonly (readonly GroundPoint[])[],
+      ) => RoofLineFinished;
+    }
+  | { readonly kind: 'pick_line'; readonly line: LineRef | null }
+  /** Round, after a close: the sides on one circle become one round side. */
+  | { readonly kind: 'make_round'; readonly roof: number }
+  /** × on the picked line: the design without it, from the kernel. */
+  | { readonly kind: 'remove_line'; readonly removed: (line: LineRef) => StudioDocument };
 
 export interface RoofStepOutcome {
   readonly state: RoofStepState;

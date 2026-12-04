@@ -1,12 +1,11 @@
 import type { StudioDocument } from './document';
-import type { GroundPoint } from './ground';
-import { cornerAdded, cornerDragged, cornerRemoved } from './roof-edit';
+import { cornerRemoved } from './roof-edit';
 import { followAlong } from './roof-follow';
-import { roofMoved, roofTurned } from './roof-move';
 import { roofNameOf } from './roof-names';
-import { ROOF_CORNERS_MAX, roofMiddle } from './roof-shape';
-import type { SnapTargets } from './roof-snap';
+import { roofMadeRound, roundOfferOf } from './roof-round';
+import { ROOF_CORNERS_MAX } from './roof-shape';
 import { copied, deleted } from './roof-step-copy';
+import { dragged, grabbed, placeSaid, released } from './roof-step-drag';
 import { cornerUndone, drawing, drawTargetsOf, spotAt, stopped, tapped } from './roof-step-draw';
 import { faceClosed, facesDrawn } from './roof-step-faces';
 import {
@@ -16,11 +15,11 @@ import {
   lengthStepped,
   thenKept,
 } from './roof-step-length';
+import { lineFinished, lineGone, linePicked, linesWalked, looseUndone } from './roof-step-lines';
 import { materialSet, sideWalled } from './roof-step-own';
 import { closed, cutBack, joinedIn, kindMade } from './roof-step-place';
 import {
   idle,
-  type RoofGrip,
   type RoofSaid,
   type RoofStepEvent,
   type RoofStepOutcome,
@@ -34,7 +33,6 @@ import {
   typingPaired,
   typingPlaced,
 } from './roof-step-type';
-import { roofSetFree, stuckOutBy } from './roof-sticks-out';
 
 /**
  * The roof step's reducer (`T-M05-002`, part b): drawing a roof, sizing an edge, dragging a corner or
@@ -43,102 +41,7 @@ import { roofSetFree, stuckOutBy } from './roof-sticks-out';
  * the save queue and the clock; this reducer holds every decision (`CLAUDE.md` Law 11).
  */
 
-type Dragging = Extract<RoofStepState, { kind: 'dragging' }>;
-
-/** The corner a grip moves: a dragged corner, or the one the + added; `null` for a whole roof. */
-export function gripCorner(grip: RoofGrip): number | null {
-  if (grip.kind === 'corner') return grip.corner;
-  return grip.kind === 'plus' ? grip.edge + 1 : null;
-}
-
-function grabbed(
-  document: StudioDocument,
-  grip: RoofGrip,
-  at: GroundPoint,
-  magnet: boolean,
-  insides: SnapTargets['edges'] = [],
-): RoofStepState | null {
-  if (document.roofs[grip.roof] === undefined) return null;
-  let base = document;
-  if (grip.kind === 'plus') {
-    const added = cornerAdded(document, grip.roof, grip.edge);
-    if (added.kind !== 'done') return null;
-    base = added.document;
-  }
-  const drag = { document: base, snap: null, fault: null, guides: [] };
-  return { kind: 'dragging', grip, base, from: at, drag, degrees: 0, magnet, insides };
-}
-
-/** The turn from where the handle was taken to where it is now, about the roof's middle. */
-function turnOf(state: Dragging, at: GroundPoint): number {
-  const middle = roofMiddle(state.base.roofs[state.grip.roof]?.corners ?? []);
-  const from = Math.atan2(state.from.north - middle.north, state.from.east - middle.east);
-  const now = Math.atan2(at.north - middle.north, at.east - middle.east);
-  const degrees = ((now - from) * 180) / Math.PI;
-  if (degrees > 180) return degrees - 360;
-  return degrees < -180 ? degrees + 360 : degrees;
-}
-
-function dragged(state: Dragging, at: GroundPoint): RoofStepState {
-  const { grip, base, from, magnet, insides, reach } = state;
-  const corner = gripCorner(grip);
-  if (corner !== null)
-    return { ...state, drag: cornerDragged(base, grip.roof, corner, at, magnet, reach) };
-  if (grip.kind === 'move') {
-    const by = { east: at.east - from.east, north: at.north - from.north };
-    const pullTo = magnet ? (insides ?? []) : null;
-    return { ...state, drag: roofMoved(base, grip.roof, by, pullTo, reach) };
-  }
-  const turn = roofTurned(base, grip.roof, turnOf(state, at), magnet);
-  return { ...state, drag: turn, degrees: turn.degrees };
-}
-
-const cornerMoved = (state: Dragging): RoofSaid => ({
-  kind: 'corner_moved',
-  snap: state.drag.snap,
-});
-
-const SAID_AFTER: Record<RoofGrip['kind'], (state: Dragging) => RoofSaid> = {
-  // A + dragged out is a corner already in place: it says the move, never "drag it into place".
-  plus: (state) =>
-    state.drag.document === state.base ? { kind: 'corner_added' } : cornerMoved(state),
-  corner: cornerMoved,
-  move: () => ({ kind: 'roof_moved' }),
-  turn: (state) => ({ kind: 'roof_turned', degrees: Math.round(state.degrees) }),
-};
-
-/** What a drag did to a roof's place: set it free of its roof, or left one past its roof's edge. */
-function placeSaid(
-  base: StudioDocument,
-  commit: StudioDocument,
-  dragged: StudioDocument,
-  roof: number,
-): RoofSaid | null {
-  const nameOf = (index: number) =>
-    roofNameOf(commit, index) ?? { kind: 'roof', number: index + 1 };
-  if (commit !== dragged) return { kind: 'set_free', roof, name: nameOf(roof) };
-  const out = stuckOutBy(base, commit);
-  return out === null ? null : { kind: 'sticks_out', roof: out, name: nameOf(out) };
-}
-
-function released(state: Dragging): RoofStepOutcome {
-  const { drag, grip, base } = state;
-  if (drag.fault === 'two_held')
-    return stay(idle({ kind: 'refused', refusal: 'two_held' }, grip.roof));
-  if (drag.fault !== null) {
-    // A + let go with a fault keeps the corner it added, where it was added.
-    return {
-      state: idle({ kind: 'went_back', fault: drag.fault }, grip.roof),
-      commit: grip.kind === 'plus' ? base : null,
-    };
-  }
-  // A handle pressed and let go where it was changes nothing: no Undo step, no save.
-  if (grip.kind !== 'plus' && drag.document === base) return stay(idle(null, grip.roof));
-  // A roof dragged clear of the roof it stood on is its own roof; one left past its edge stays.
-  const commit = roofSetFree(drag.document, grip.roof);
-  const said = placeSaid(base, commit, drag.document, grip.roof) ?? SAID_AFTER[grip.kind](state);
-  return { state: idle(said, grip.roof), commit };
-}
+export { gripCorner } from './roof-step-drag';
 
 function cornerGone(state: RoofStepState, document: StudioDocument): RoofStepOutcome {
   if (state.kind !== 'idle' || state.picked === null) return stay(state);
@@ -221,7 +124,7 @@ const ON: Handlers = {
   tap: (state, { at, system, reach }, document) => {
     if (state.kind === 'sizing') return thenKept(state, system, document, (kept) => stay(kept));
     const told = state.kind === 'drawing' && reach !== undefined ? { ...state, reach } : state;
-    return tapped(told, at, document);
+    return tapped(told, at, document, reach);
   },
   follow: (state, _event, document) =>
     inState(state, 'drawing', (held) => {
@@ -235,7 +138,8 @@ const ON: Handlers = {
         refused: null,
       });
     }),
-  undo_corner: cornerUndone,
+  undo_corner: (state) =>
+    (state.kind === 'drawing' ? looseUndone(state) : null) ?? cornerUndone(state),
   close: (state, event, document) =>
     state.kind === 'drawing' && state.faces !== undefined
       ? faceClosed(state, event)
@@ -253,11 +157,11 @@ const ON: Handlers = {
     inState(state, 'sizing', (sizing) =>
       use ? committedLength(sizing, system) : stay({ ...sizing, asking: false }),
     ),
-  grab: (state, { grip, at, system, magnet, insides }, document) =>
+  grab: (state, { grip, at, system, magnet, insides, lineEnd }, document) =>
     state.kind === 'drawing' || state.kind === 'typing'
       ? stay(state)
       : thenKept(state, system, document, (kept, now) =>
-          stay(grabbed(now, grip, at, magnet, insides) ?? kept),
+          stay(grabbed(now, grip, at, magnet, insides, lineEnd) ?? kept),
         ),
   drag: (state, { at, reach }) =>
     inState(state, 'dragging', (held) =>
@@ -273,14 +177,28 @@ const ON: Handlers = {
       ),
     ),
   remove_corner: (state, _event, document) => cornerGone(state, document),
+  finish_line: lineFinished,
+  make_round: (state, { roof }, document) => {
+    const held = document.roofs[roof];
+    const curve = held === undefined ? null : roundOfferOf(held);
+    if (state.kind !== 'idle' || curve === null) return stay(state);
+    return {
+      state: idle({ kind: 'made_round', roof, full: curve.sides === held?.corners.length }, roof),
+      commit: roofMadeRound(document, roof, curve),
+    };
+  },
+  pick_line: linePicked,
+  remove_line: lineGone,
   // The picked roof is found again by its id: a roof that went before it moves its number.
   history: (state, { undone, change, after }, document) =>
-    inState(state, 'idle', (looking) => {
-      const id = looking.roof === null ? undefined : document.roofs[looking.roof]?.id;
-      const found = id === undefined ? -1 : after.roofs.findIndex((roof) => roof.id === id);
-      const said = { kind: undone ? 'undone' : 'redone', change } as const;
-      return stay(idle(said, found === -1 ? null : found));
-    }),
+    state.kind === 'drawing'
+      ? linesWalked(state, undone)
+      : inState(state, 'idle', (looking) => {
+          const id = looking.roof === null ? undefined : document.roofs[looking.roof]?.id;
+          const found = id === undefined ? -1 : after.roofs.findIndex((roof) => roof.id === id);
+          const said = { kind: undone ? 'undone' : 'redone', change } as const;
+          return stay(idle(said, found === -1 ? null : found));
+        }),
   pick_roof: (state, { roof, metres }, document) =>
     inState(state, 'idle', () => {
       const name = roofNameOf(document, roof) ?? undefined;

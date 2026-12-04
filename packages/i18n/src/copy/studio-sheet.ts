@@ -128,6 +128,7 @@ const SHAPE: Record<RoofShape, { readonly id: string }> = {
   butterfly: /*i18n*/ { id: 'Butterfly' },
   mansard: /*i18n*/ { id: 'Mansard' },
   gambrel: /*i18n*/ { id: 'Gambrel' },
+  dome: /*i18n*/ { id: 'Dome' },
 };
 
 const WAY: Record<CompassWay, { readonly id: string }> = {

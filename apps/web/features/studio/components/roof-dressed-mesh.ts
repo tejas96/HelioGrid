@@ -22,6 +22,7 @@ import {
   riseOf,
   type Triangles,
   upRing,
+  type Vertex,
   wall,
   walls,
 } from './roof-mesh';
@@ -135,7 +136,37 @@ function ridgesOf(each: SceneFace): CapSegment[] {
   });
 }
 
+/** Where corners of one round side meet, the corner's place: kept to the millimetre. */
+const MILLIMETRE_DIGITS = 3;
+const placeKey = (roof: number, round: number, at: Vertex) =>
+  `${roof}:${round}:${[at.east, at.north, at.up].map((v) => v.toFixed(MILLIMETRE_DIGITS)).join(',')}`;
+
+/**
+ * The normal at each corner of a round side's thin faces: the mean of the faces' that meet there,
+ * so the side shades as one smooth face — a cone, a round end (the pencil plan's part 5).
+ */
+function smoothNormals(
+  scene: RoofScene,
+): (roof: number, round: number, own: number[]) => (at: Vertex) => number[] {
+  const sums = new Map<string, Vector3>();
+  for (const each of scene.faces) {
+    if (each.round === undefined) continue;
+    const normal = faceNormal(upRing(each.corners, true));
+    // A hole's corners (a stair room cut through a round side) are the face's too.
+    for (const corner of [...each.corners, ...each.holes.flat()]) {
+      const key = placeKey(each.roof, each.round, corner);
+      sums.set(key, (sums.get(key) ?? new Vector3()).add(normal));
+    }
+  }
+  // A point no face named — one the split added — takes its own face's normal.
+  return (roof, round, own) => (at) => {
+    const sum = sums.get(placeKey(roof, round, at));
+    return sum === undefined ? own : sum.clone().normalize().toArray();
+  };
+}
+
 function facesInto(into: Sorted, scene: RoofScene) {
+  const smoothOf = smoothNormals(scene);
   scene.faces.forEach((each, index) => {
     into.topM = Math.max(into.topM, ...each.corners.map((corner) => corner.up));
     // The plan's split wants the outline one way round and each hole the other.
@@ -145,11 +176,18 @@ function facesInto(into: Sorted, scene: RoofScene) {
     const normal = faceNormal(corners);
     // A face the photo shows true wears it; one too steep for the sky wears the roof's material.
     if (into.facesWearPhoto[index] === true) {
-      face(into.photo, corners, holes, ON_GROUND, into.undersides);
+      const smooth =
+        each.round === undefined ? null : smoothOf(each.roof, each.round, normal.toArray());
+      face(into.photo, corners, holes, ON_GROUND, into.undersides, smooth);
       return;
     }
-    face(into.lookOf(dress), corners, holes, patternOn(normal, dress.repeatM), null);
-    if (!dress.photo && dress.cap !== null) into.capsOf(dress).push(...ridgesOf(each));
+    const smooth =
+      each.round === undefined ? null : smoothOf(each.roof, each.round, normal.toArray());
+    face(into.lookOf(dress), corners, holes, patternOn(normal, dress.repeatM), null, smooth);
+    // The hips between a round side's thin faces take no cap: the side is one smooth face.
+    if (!dress.photo && dress.cap !== null && each.round === undefined) {
+      into.capsOf(dress).push(...ridgesOf(each));
+    }
   });
 }
 
