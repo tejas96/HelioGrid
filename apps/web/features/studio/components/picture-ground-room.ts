@@ -10,7 +10,7 @@ import type { ClearGround } from './StudioCameraRig';
 
 /**
  * The share of each side over which a picture fades into what lies under it: about 7 m of the 91 m
- * sharp centre, into the surround, and about 15 m of the 183 m surround, into the ground, so a 3D
+ * sharp centre, into the surround, and about 29 m of the 366 m surround, into the ground, so a 3D
  * view far out finds no edge.
  */
 const FADE_EDGE = 0.08;

@@ -8,8 +8,13 @@ const STATIC_MAPS = 'https://maps.googleapis.com/maps/api/staticmap';
  * zoom 19 enlarged (measured in Sangli, Pune, Delhi and Bengaluru): the same picture Reslink shows.
  */
 const ZOOM_SHARP = 20;
-/** The surround's zoom: today's picture, twice the ground round the sharp centre. */
-const ZOOM_SURROUND = 19;
+/** The sharp centre where Google holds no zoom 20: the next sharpest, asked only then. */
+const ZOOM_SHARP_NEXT = 19;
+/**
+ * The surround's zoom: about 366 m a side, four times the sharp centre's, so a big site — a
+ * factory's sheds, a school — shows whole, as Reslink's one zoom 18 picture does.
+ */
+const ZOOM_SURROUND = 18;
 /** The coarsest zoom tried where Google holds no sharper picture: still a street's houses. */
 const ZOOM_COARSEST = 17;
 /** Google's largest picture without a premium plan: 640 a side, doubled by `scale`. */
@@ -52,10 +57,11 @@ type ZoomAnswer = Buffer | null;
 
 /**
  * Google's satellite picture as two Static Maps pictures round the pin, on the api's server key,
- * asked side by side: zoom 20 the sharp centre, zoom 19 the surround — each 1,280 px a side in
+ * asked side by side: zoom 20 the sharp centre, zoom 18 the surround — each 1,280 px a side in
  * JPEG; Google keeps this imagery as JPEG, so its PNG holds no more detail, only fewer colours at
- * eight times the bytes (measured in 7 Indian places). Where one is missing the other shows alone;
- * where neither is, coarser zooms are tried in turn. Static Maps takes the key in the address
+ * eight times the bytes (measured in 7 Indian places). Where zoom 20 is missing, zoom 19 is asked
+ * for the centre; where one picture is missing the other shows alone; where none is, coarser zooms
+ * are tried in turn. Static Maps takes the key in the address
  * only, so no address is ever put in an error or a log. With a signing secret every ask is
  * signed, which Google requires for its higher daily quota. The pictures are fetched for the one
  * opening that asked and handed on, never kept.
@@ -101,21 +107,20 @@ export class GoogleSkyPictureSource implements SkyPictureSource {
       this.answerAt(pin, ZOOM_SURROUND),
     ]);
     const sharpBytes = sharp.status === 'fulfilled' ? sharp.value : null;
-    const surroundBytes = surround.status === 'fulfilled' ? surround.value : null;
-    if (sharpBytes !== null && surroundBytes !== null) {
-      return pictureOf(
-        pin,
-        { bytes: sharpBytes, zoom: ZOOM_SHARP },
-        { bytes: surroundBytes, zoom: ZOOM_SURROUND },
-      );
-    }
-    if (sharpBytes !== null) return pictureOf(pin, { bytes: sharpBytes, zoom: ZOOM_SHARP }, null);
-    if (surroundBytes !== null) {
-      return pictureOf(pin, { bytes: surroundBytes, zoom: ZOOM_SURROUND }, null);
-    }
-    // Neither shows: both refused is Google not answering; else a grey one says to look coarser.
+    const wide =
+      surround.status === 'fulfilled' && surround.value !== null
+        ? { bytes: surround.value, zoom: ZOOM_SURROUND }
+        : null;
+    if (sharpBytes !== null) return pictureOf(pin, { bytes: sharpBytes, zoom: ZOOM_SHARP }, wide);
+    // Both refused is Google not answering: nothing more is asked.
     if (sharp.status === 'rejected' && surround.status === 'rejected') throw sharp.reason;
-    for (let zoom = ZOOM_SURROUND - 1; zoom >= ZOOM_COARSEST; zoom -= 1) {
+    // No zoom 20 here: zoom 19 is the sharpest centre there may be.
+    const next = await this.answerAt(pin, ZOOM_SHARP_NEXT).catch(() => null);
+    if (next !== null) return pictureOf(pin, { bytes: next, zoom: ZOOM_SHARP_NEXT }, wide);
+    if (wide !== null) return pictureOf(pin, wide, null);
+    // Grey at every zoom so far: coarser zooms, in turn — from zoom 18 again where its ask failed.
+    const coarsest = surround.status === 'rejected' ? ZOOM_SURROUND : ZOOM_SURROUND - 1;
+    for (let zoom = coarsest; zoom >= ZOOM_COARSEST; zoom -= 1) {
       const bytes = await this.answerAt(pin, zoom);
       if (bytes !== null) return pictureOf(pin, { bytes, zoom }, null);
     }

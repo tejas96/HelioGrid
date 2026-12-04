@@ -102,7 +102,8 @@ export function cameraRoomOf(
 /**
  * The camera's sharpness: the sharpest sky picture's, which sets how close it comes — the same on
  * the straight-down picture as on the sky picture (owner) — and the one the first view opens on:
- * the surround's where there is one, so it shows the street as before.
+ * the surround's where there is one, so a new design opens on the whole site round the pin, a big
+ * one included, as Reslink's first view does; a house is one zoom in away (owner).
  */
 export function sharpnessOf(picture: StudioPicture, scale: number): Sharpness {
   if (picture.kind !== 'sky') return { metresPerPixel: null, openingMetresPerPixel: null };
