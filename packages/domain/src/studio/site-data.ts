@@ -98,6 +98,8 @@ export interface SiteDataKept {
   /** The floors above the ground floor a person tapped, where the data gives no height. */
   readonly floors?: number;
   readonly lineUp?: SiteLineUp;
+  /** A person's line-up of the design on Google's street photo, in metres; absent, none yet. */
+  readonly roadLineUp?: SiteLineUp;
 }
 
 /** The ground a building's outline covers on the site, with the ground it stands on. */

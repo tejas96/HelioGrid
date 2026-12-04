@@ -115,6 +115,15 @@ export const siteDataSchema = z.object({
 });
 export type SiteDataWire = z.infer<typeof siteDataSchema>;
 
+/** Domain's `SiteLineUp`: a person's line-up, in metres, the lift within ±`LINE_UP_LIFT_MAX_M`. */
+const lineUpSchema = z
+  .object({
+    east: z.number().finite(),
+    north: z.number().finite(),
+    lift: z.number().min(-LINE_UP_LIFT_MAX_M).max(LINE_UP_LIFT_MAX_M),
+  })
+  .strict();
+
 /**
  * What the design keeps of its site's data (domain's `SiteDataKept`). Every reader takes it one
  * release before any studio writes it: a reader from before it refuses a key it does not know.
@@ -134,13 +143,9 @@ export const siteDataKeptSchema = z
       .strict()
       .optional(),
     floors: z.number().int().min(0).max(FLOORS_ABOVE_MAX).optional(),
-    lineUp: z
-      .object({
-        east: z.number().finite(),
-        north: z.number().finite(),
-        lift: z.number().min(-LINE_UP_LIFT_MAX_M).max(LINE_UP_LIFT_MAX_M),
-      })
-      .strict()
-      .optional(),
+    lineUp: lineUpSchema.optional(),
+    // The road view's line-up of the street photo: read one release before a studio writes it
+    // (`CLAUDE.md` §8).
+    roadLineUp: lineUpSchema.optional(),
   })
   .strict();
