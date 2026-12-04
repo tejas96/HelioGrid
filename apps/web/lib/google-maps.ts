@@ -68,6 +68,34 @@ export interface MapsApi {
   readonly event: { trigger(target: unknown, name: string): void };
 }
 
+/** The phone's motion sensors, as a page asks leave to read them (iOS alone asks). */
+interface MotionAsk {
+  requestPermission?: () => Promise<string>;
+}
+
+/**
+ * The street viewer asks the phone for its motion sensors as it is made, whatever its options say:
+ * on an iPhone that is a system question — "Access Motion and Orientation" — for a photo that never
+ * follows the phone's motion here. While a viewer lives, the page answers that ask "denied" itself,
+ * so the phone asks the person nothing. Returns the way to give the phone's own answer back.
+ */
+export function withoutMotionAsk(): () => void {
+  const holder = window as unknown as Record<string, MotionAsk | undefined>;
+  const given: (() => void)[] = [];
+  for (const name of ['DeviceOrientationEvent', 'DeviceMotionEvent']) {
+    const sensor = holder[name];
+    const ask = sensor?.requestPermission;
+    if (sensor === undefined || ask === undefined) continue;
+    sensor.requestPermission = () => Promise.resolve('denied');
+    given.push(() => {
+      sensor.requestPermission = ask;
+    });
+  }
+  return () => {
+    for (const back of given) back();
+  };
+}
+
 const SCRIPT = 'https://maps.googleapis.com/maps/api/js';
 const READY = '__heliogridMapsReady';
 

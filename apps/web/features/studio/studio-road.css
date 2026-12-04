@@ -74,6 +74,19 @@
   block-size: 100%;
 }
 
+/* The head's soft shade lies on the big photo's top, as it lies on the map: a phone's own clock and
+   battery read on a bright sky. It lies over the photo and under the design's line and its grips. */
+.hg-road[data-box="big"]::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: var(--hg-head-shade-size);
+  background: var(--hg-head-shade);
+  pointer-events: none;
+}
+
 /* The provider's viewer keeps its own layers inside its box; ours stand over it. It sets its box's
    own position, so the box is sized, never stretched by its edges. */
 .hg-road-photo {
@@ -142,6 +155,8 @@
 }
 
 .hg-road[data-box="big"] > .hg-road-card {
+  /* Over the photo's top shade, under the head. */
+  z-index: 1;
   inset: 50% auto auto 50%;
   inline-size: min(calc(100% - var(--sp-8)), calc(var(--sp-10) * 9));
   padding: var(--sp-4);
@@ -185,9 +200,12 @@
   align-self: center;
 }
 
+/* Line up and the Sun tool stand apart, as the studio's tools do. */
 .hg-road-top-act {
   display: flex;
   flex: none;
+  align-items: center;
+  gap: var(--studio-gap);
   margin-inline-start: auto;
 }
 
