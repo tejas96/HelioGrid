@@ -114,6 +114,74 @@ const PartInstances = memo(function PartInstances({
   );
 });
 
+/** A unit shape's own size: each plain thing stretches it to its width, height and depth. */
+const METRE = 1;
+const UNIT = { width: METRE, depth: METRE, height: METRE } as const;
+
+/**
+ * The plain shapes: every box and every round one instanced mesh each per look, so a design full
+ * of plain things costs a few draw calls (the draw plan's count); a neighbour's block on its
+ * outline is its own shape.
+ */
+function PlainShapes({
+  things,
+  glass,
+  plain,
+}: {
+  things: readonly ObjectShown[];
+  glass: Material;
+  plain: Material;
+}) {
+  const box = useMemo(() => new BoxGeometry(1, 1, 1).translate(0, HALF, 0), []);
+  const round = useMemo(
+    () => new CylinderGeometry(HALF, HALF, 1, ROUND_SIDES).translate(0, HALF, 0),
+    [],
+  );
+  useEffect(
+    () => () => {
+      box.dispose();
+      round.dispose();
+    },
+    [box, round],
+  );
+  const blocks = things.filter((thing) => thing.outline !== null);
+  const sets = (['box', 'round'] as const).flatMap((form) =>
+    (['real', 'glass'] as const).map((look) => ({
+      key: `${form}:${look}`,
+      geometry: form === 'round' ? round : box,
+      look,
+      things: things
+        .filter(
+          (thing) => thing.outline === null && (thing.form === 'round') === (form === 'round'),
+        )
+        .filter((thing) => thing.look === look)
+        .map((thing) => ({ ...thing, modelSize: UNIT })),
+    })),
+  );
+  return (
+    <>
+      {sets.map((set) =>
+        set.things.length === 0 ? null : (
+          <PartInstances
+            key={set.key}
+            part={{ geometry: set.geometry, material: plain }}
+            things={set.things}
+            glass={set.look === 'glass' ? glass : null}
+          />
+        ),
+      )}
+      {blocks.map((thing) => (
+        <PlainThing
+          key={thing.id}
+          thing={thing}
+          glass={thing.look === 'glass' ? glass : null}
+          plain={plain}
+        />
+      ))}
+    </>
+  );
+}
+
 /** A plain box, round or neighbour's block: shade, not looks. */
 function PlainThing({
   thing,
@@ -218,14 +286,7 @@ export const StudioObjects = memo(function StudioObjects({
           />
         ));
       })}
-      {plainThings.map((thing) => (
-        <PlainThing
-          key={thing.id}
-          thing={thing}
-          glass={thing.look === 'glass' ? glass : null}
-          plain={plain}
-        />
-      ))}
+      <PlainShapes things={plainThings} glass={glass} plain={plain} />
       {things.map((thing) =>
         thing.ring === null ? null : (
           <Ring key={`ring:${thing.id}`} thing={thing} palette={palette} />
