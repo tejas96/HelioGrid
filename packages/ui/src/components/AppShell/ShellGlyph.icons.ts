@@ -31,6 +31,12 @@ const StepsIcon = Lucide.createLucideIcon({
 });
 
 /** A sheet on two posts: an open shed. */
+/** A round side of a roof: one arc over its chord's two ends. */
+const ArcIcon = Lucide.createLucideIcon({
+  name: 'arc',
+  node: [['path', { d: 'M4 17c2-9 14-9 16 0', key: 'arc' }]],
+});
+
 const CanopyIcon = Lucide.createLucideIcon({
   name: 'canopy',
   node: [
@@ -77,6 +83,7 @@ export const SHELL_GLYPHS = {
   alert: AlertMarkIcon,
   'alert-circle': Lucide.CircleAlertIcon,
   'alert-triangle': Lucide.TriangleAlertIcon,
+  arc: ArcIcon,
   archive: Lucide.ArchiveIcon,
   'arrow-down': Lucide.ArrowDownIcon,
   'arrow-right': Lucide.ArrowRightIcon,

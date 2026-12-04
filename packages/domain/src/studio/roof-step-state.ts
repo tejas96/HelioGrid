@@ -4,6 +4,7 @@ import type { GroundPoint } from './ground';
 import type { DragResult } from './roof-check';
 import type { DraftRefusal } from './roof-draw';
 import type { LengthEntry, LengthInHand } from './roof-entry';
+import type { RoofGrip } from './roof-grip';
 import type { HandFaceClosed } from './roof-hand-faces';
 import type { RoofFacts } from './roof-levels';
 import type { LineEndMover, LineRef, LinesInHand, RoofLineFinished } from './roof-line-hand';
@@ -15,6 +16,7 @@ import type { Snapped, SnapTargets } from './roof-snap';
 import type { TypedSize } from './roof-type';
 import type { StudioChange } from './studio-change';
 
+export type { RoofGrip } from './roof-grip';
 export type { LineEndMover, LineRef, LinesInHand } from './roof-line-hand';
 export type { RoofApart, RoofBecame, RoofPlacing, RoofSaid } from './roof-said';
 
@@ -28,21 +30,6 @@ export interface CornerRef {
   readonly roof: number;
   readonly corner: number;
 }
-
-/** What a person holds while dragging. */
-export type RoofGrip =
-  | { readonly kind: 'corner'; readonly roof: number; readonly corner: number }
-  /** The + on an edge: a new corner at its middle, dragged out at once. */
-  | { readonly kind: 'plus'; readonly roof: number; readonly edge: number }
-  | { readonly kind: 'move'; readonly roof: number }
-  | { readonly kind: 'turn'; readonly roof: number }
-  /** One end of a line on a roof, slid along the edge or line it sits on. */
-  | {
-      readonly kind: 'line_end';
-      readonly roof: number;
-      readonly line: number;
-      readonly end: 0 | 1;
-    };
 
 export type RoofStepState =
   | {
@@ -286,10 +273,7 @@ export type RoofStepEvent =
   /** Edit outline in 2D, from a roof's 3D sheet: that roof is picked; `metres` is its height. */
   | { readonly kind: 'pick_roof'; readonly roof: number; readonly metres: number }
   | { readonly kind: 'remove_corner' }
-  /**
-   * Finish line: the drawing, as a line on the roof it lands on, cuts that roof where it closes an
-   * area — the kernel's answer for that roof, line and the lines still loose — or waits loose.
-   */
+  /** Finish line: the drawing cuts the roof it lands on, by the kernel's answer, or waits loose. */
   | {
       readonly kind: 'finish_line';
       readonly finish: (
@@ -299,6 +283,8 @@ export type RoofStepEvent =
       ) => RoofLineFinished;
     }
   | { readonly kind: 'pick_line'; readonly line: LineRef | null }
+  /** Round, after a close: the sides on one circle become one round side. */
+  | { readonly kind: 'make_round'; readonly roof: number }
   /** × on the picked line: the design without it, from the kernel. */
   | { readonly kind: 'remove_line'; readonly removed: (line: LineRef) => StudioDocument };
 

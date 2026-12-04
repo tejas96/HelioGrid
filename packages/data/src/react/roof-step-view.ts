@@ -97,6 +97,8 @@ export interface RoofMoves {
   removeLine(): void;
   /** A tap on a face's arrow: the face turns to go down to its next side (the plan's 4.2). */
   turnFace(roof: number, face: number): void;
+  /** Round, on the line after a close: the sides on one circle become one round side (4.4). */
+  makeRound(roof: number): void;
   /** Type the size (part c): the card opens at the market's start size. */
   typeSize(): void;
   /** A number in the card typed in its box. */
@@ -208,6 +210,8 @@ export interface RoofStepView {
   readonly bar: RoofBar | null;
   /** The line after a new roof closes: what it became, and its chips; `null` once it has left. */
   readonly kindLine: KindLine | null;
+  /** The roof just closed whose taps lie on one circle: the line offers Round; else `null`. */
+  readonly roundOffer: number | null;
   /** − or + on the length in the box would be refused: the button dims. */
   readonly stepOff: { readonly less: boolean; readonly more: boolean };
   /** The length in the box: the edge's traced length, the typed one, and whether it sizes all. */

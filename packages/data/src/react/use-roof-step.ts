@@ -270,6 +270,7 @@ export function useRoofStep({
       if (design !== undefined) act({ kind: 'finish_line', finish: lineActsOf(design).finish });
     },
     pickLine: (line) => act({ kind: 'pick_line', line }),
+    makeRound: (roof) => act({ kind: 'make_round', roof }),
     removeLine: () => {
       const design = latest.current?.present;
       if (design !== undefined) act({ kind: 'remove_line', removed: lineActsOf(design).removed });

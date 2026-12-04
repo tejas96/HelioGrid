@@ -191,6 +191,21 @@ export function patternOn(normal: Vector3, repeatM: readonly [number, number]): 
   ];
 }
 
+/** One triangle, each corner with its own normal: part of one smooth face of many thin ones. */
+function smoothTriangle(
+  into: Triangles,
+  corners: readonly Vertex[],
+  smooth: (at: Vertex) => readonly number[],
+  place: Place,
+) {
+  for (const at of corners) {
+    const [x, y, z] = smooth(at);
+    into.positions.push(at.east, at.up, -at.north);
+    into.normals.push(x ?? 0, y ?? 0, z ?? 0);
+    into.uvs.push(...place(at));
+  }
+}
+
 /** A face, flat in itself, with what is cut out of it: split on the plan, each corner at its height. */
 export function face(
   into: Triangles,
@@ -199,6 +214,8 @@ export function face(
   place: Place,
   /** Its underside too, facing down: the photo is laid only on the side the sky sees. */
   under: Triangles | null,
+  /** Each corner's own normal, shared with the faces beside it: one smooth face of many thin ones. */
+  smooth: ((at: Vertex) => readonly number[]) | null = null,
 ) {
   const points = [...corners, ...holes.flat()];
   const onPlan = (ring: readonly Vertex[]) => ring.map((at) => new Vector2(at.east, at.north));
@@ -210,7 +227,8 @@ export function face(
     // A face faces up: a triangle found facing down is turned.
     const [second, third] = normal.y >= 0 ? [b, c] : [c, b];
     if (normal.y < 0) normal.negate();
-    triangle(into, a, second, third, normal.toArray(), place);
+    if (smooth === null) triangle(into, a, second, third, normal.toArray(), place);
+    else smoothTriangle(into, [a, second, third], smooth, place);
     if (under !== null) triangle(under, a, third, second, normal.negate().toArray());
   }
 }

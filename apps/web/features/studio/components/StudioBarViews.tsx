@@ -15,6 +15,7 @@ import { type FootSign, lineUpNote } from './line-up-bar-message';
 import { roofsMoment } from './roof-bar-status';
 import { roofWordsShown } from './roof-words-shown';
 import { StudioKindChips } from './StudioKindChips';
+import { RoundChip } from './StudioRoofCurves';
 import { siteBarMessage } from './site-bar-message';
 
 /** The message's one act, when it has its own: an act already on the screen is never repeated. */
@@ -144,12 +145,23 @@ function roofsMessage(bar: Extract<RoofBar, { kind: 'roofs' }>, facts: BarFacts)
       tone: 'info',
       line: kind.line,
       chips: (
-        <StudioKindChips
-          name={kind.chipsName}
-          chips={kind.chips}
-          onChoose={studio.moves.chooseKind}
-        />
+        <>
+          <StudioKindChips
+            name={kind.chipsName}
+            chips={kind.chips}
+            onChoose={studio.moves.chooseKind}
+          />
+          <RoundChip studio={studio} words={words} />
+        </>
       ),
+    });
+  }
+  // A roof just closed alone, its taps on one circle: the line offers Round (the plan's 4.4).
+  if (view === 'top' && studio.roundOffer !== null && bar.said?.kind === 'closed') {
+    return message('kind', {
+      tone: 'info',
+      line: words.roofLine(bar.said, false, shown) ?? words.round,
+      chips: <RoundChip studio={studio} words={words} />,
     });
   }
   const stairs = stairsMessage(bar, facts);

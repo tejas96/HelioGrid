@@ -94,6 +94,19 @@ describe('focus mode: the edge cases', () => {
     expect(partsOf({ view: '3d', job: 'sheet' }).closeThreeD).toBe('hidden');
   });
 
+  it.each([
+    ['desktop', false],
+    ['phone', true],
+  ])(
+    '3D with every roof gone (%s): its × stays, the only way back to the top view',
+    (_size, phone) => {
+      expect(partsOf({ view: '3d', hasRoof: false, phone })).toMatchObject({
+        layers: 'menu',
+        closeThreeD: 'shown',
+      });
+    },
+  );
+
   it('a reader’s Roofs on a phone takes the tools’ and the bar’s place, as an editor’s does', () => {
     expect(partsOf({ job: 'roofs', canEdit: false, phone: true })).toMatchObject({
       pencil: 'hidden',

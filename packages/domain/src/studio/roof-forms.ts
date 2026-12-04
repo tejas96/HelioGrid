@@ -1,4 +1,5 @@
 import type { GroundPoint } from './ground';
+import { domeRoof } from './roof-dome';
 import { outlineForFaces } from './roof-face-outline';
 import {
   type BuiltFace,
@@ -278,6 +279,10 @@ export function roofFormed(
   holes: readonly ShapedRing[] = [],
 ): FormedRoof {
   if (form.shape === 'flat') return flatRoof(corners);
+  if (form.shape === 'dome') {
+    const dome = domeRoof(corners, form.slopeDeg);
+    return dome === null ? flatRoof(corners) : { ...dome, walls: [], built: 'dome' };
+  }
   if (STRIP_SHAPES.includes(form.shape)) return stripRoof(corners, form) ?? flatRoof(corners);
   const asked = oneRidgeGable(corners, form, holes) ?? sidedRoof(corners, form, holes);
   if (asked !== null) return asked;

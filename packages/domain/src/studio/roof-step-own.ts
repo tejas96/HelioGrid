@@ -1,5 +1,6 @@
 import type { StudioDocument } from './document';
 import { roofMaterialConfirmed, roofMaterialPicked } from './roof-material-set';
+import { sidesWith } from './roof-round';
 import { roofWithSideWall } from './roof-sides';
 import {
   idle,
@@ -24,7 +25,11 @@ export function sideWalled(
 ): RoofStepOutcome {
   const roof = document.roofs[event.roof];
   if (state.kind !== 'idle' || roof === undefined) return stay(state);
-  const next = roofWithSideWall(roof, event.side, event.wall);
+  // A round side is one side: one wall, on every side of its curve.
+  const next = sidesWith(roof, event.side).reduce(
+    (each, side) => roofWithSideWall(each, side, event.wall),
+    roof,
+  );
   if (next === roof) return stay(state);
   const { roof: at, side, wall, walled } = event;
   const said = {

@@ -171,6 +171,10 @@ function roofSaidLine(t: T, said: RoofSaid, shown: RoofWordsShown): TranslatedTe
       return studioRoofLinesWords(t).lineRemoved;
     case 'line_moved':
       return studioRoofLinesWords(t).lineMoved;
+    case 'made_round':
+      return studioRoofLinesWords(t).madeRound(said.full);
+    case 'round_bent':
+      return studioRoofLinesWords(t).roundBent(said.straight);
     case 'roof_moved':
       return t(ROOF.roofMoved);
     case 'roof_turned':

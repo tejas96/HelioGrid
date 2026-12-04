@@ -1,5 +1,6 @@
 import {
   cornerNearest,
+  cornersShownOf,
   draftViewOf,
   dragBeforeOf,
   dragTagAt,
@@ -23,6 +24,7 @@ import {
   roofLinesOf,
   roofMarksOf,
   roofStartHeightM,
+  roundOfferOf,
   type StudioDocument,
   screenProjector,
   snapMarkOf,
@@ -59,7 +61,10 @@ export function roofShownPartsOf(shown: StudioDocument | null, facts: RoofFacts)
     heights:
       shown?.roofs.map((roof) => roofHeightOf(roof, roofStartHeightM(shown, roof, facts))) ?? [],
     roofMarks: shown === null ? [] : roofMarksOf(shown),
-    cornerNearest: (roof, near) => cornerNearest(shown?.roofs[roof]?.corners ?? [], near),
+    cornerNearest: (roof, near) => {
+      const held = shown?.roofs[roof];
+      return held === undefined ? 0 : cornerNearest(held.corners, near, cornersShownOf(held));
+    },
     handlesOf: (roof, gap) => {
       const held = shown?.roofs[roof];
       return held === undefined
@@ -71,6 +76,13 @@ export function roofShownPartsOf(shown: StudioDocument | null, facts: RoofFacts)
       return held === undefined ? [] : roofLinesOf(held);
     },
   };
+}
+
+/** Round is offered on the line after a roof closes, while its taps lie on one circle. */
+function roundOfferIn(step: RoofStepState, document: StudioDocument | null): number | null {
+  if (step.kind !== 'idle' || step.said?.kind !== 'closed' || step.roof === null) return null;
+  const roof = document?.roofs[step.roof];
+  return roof === undefined || roundOfferOf(roof) === null ? null : step.roof;
 }
 
 /** The roof step's view, built from what it is built from alone: the same facts, the same view. */
@@ -88,6 +100,7 @@ export function roofStepViewOf(at: RoofStepViewFacts): Omit<RoofStepView, keyof 
       roofStep.kind === 'drawing' && document !== null ? draftViewOf(roofStep, document) : null,
     bar: document === null ? null : roofBarOf(roofStep, document, noPicture, units),
     kindLine: kindLineOf(roofStep, document),
+    roundOffer: roundOfferIn(roofStep, document),
     stepOff: {
       less: sizing === null || stepRefused(sizing, -1, units),
       more: sizing === null || stepRefused(sizing, 1, units),

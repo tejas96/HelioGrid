@@ -80,6 +80,12 @@ const DRAWN: Record<RoofShape, ReactNode> = {
       <path d="M3 17l5-7 12-5 12 5 5 7" />
     </>
   ),
+  dome: (
+    <>
+      <path d={WALLS} />
+      <path d="M4 16a16 11 0 0 1 32 0z" />
+    </>
+  ),
 };
 
 /** The picture of a shape. It speaks nothing: the tile that holds it carries the shape's name. */
