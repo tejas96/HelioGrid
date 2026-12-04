@@ -46,6 +46,7 @@ export const ROOF_SHAPES = [
   'butterfly',
   'mansard',
   'gambrel',
+  'dome',
 ] as const;
 export type RoofShape = (typeof ROOF_SHAPES)[number];
 

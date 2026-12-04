@@ -79,6 +79,18 @@ export const StudioBottomBar = memo(function StudioBottomBar({
       holder?.querySelector<HTMLButtonElement>('button:not(:disabled)');
     next?.focus();
   }, [kind]);
+  // A chip that swaps the message (Round, a kind) takes itself away: focus goes to the new note's
+  // act, else to the map — never lost to the page.
+  const shownKey = shown?.key;
+  const lastKey = useRef(shownKey);
+  useEffect(() => {
+    const was = lastKey.current;
+    lastKey.current = shownKey;
+    if (was === undefined || was === shownKey || document.activeElement !== document.body) return;
+    const next = noteHolder.current?.querySelector<HTMLButtonElement>('button:not(:disabled)');
+    if (next) next.focus();
+    else onAway();
+  }, [shownKey, onAway]);
   // The camera measures the foot: empty, the pill, or nothing while a panel holds it. A message
   // is never measured, so the roof does not move as one comes and goes; the tools lift above it.
   const foot = sheet ? null : pill !== null ? (

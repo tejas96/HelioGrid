@@ -4194,6 +4194,11 @@ msgid "A roof needs at least 3 corners"
 msgstr "A roof needs at least 3 corners"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:29
+msgid "A round roof. Undo gives back its corners."
+msgstr "A round roof. Undo gives back its corners."
+
+#. js-lingui-explicit-id
 #: src/copy/catalog-import.ts:77
 msgid "A row that matches a product you carry becomes a price override — never a second copy."
 msgstr "A row that matches a product you carry becomes a price override — never a second copy."
@@ -4227,6 +4232,11 @@ msgstr "A sloped roof at golden hour"
 #: src/copy/studio-roof-kinds.ts:52
 msgid "A storey above"
 msgstr "A storey above"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:31
+msgid "A straight side again. Undo makes it round."
+msgstr "A straight side again. Undo makes it round."
 
 #. js-lingui-explicit-id
 #: src/copy/actor-class.ts:33
@@ -5971,6 +5981,11 @@ msgid "Below the horizon"
 msgstr "Below the horizon"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:27
+msgid "Bend the round side"
+msgstr "Bend the round side"
+
+#. js-lingui-explicit-id
 #: src/copy/studio-roof-list.ts:39
 msgid "Beside {roof}"
 msgstr "Beside {roof}"
@@ -7035,6 +7050,11 @@ msgstr "Chose a competitor"
 #: src/copy/setup-language.ts:23
 msgid "Chosen for you"
 msgstr "Chosen for you"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:26
+msgid "Circle, {length} across"
+msgstr "Circle, {length} across"
 
 #. js-lingui-explicit-id
 #: src/copy/proposal-builder-steps.ts:115
@@ -8915,6 +8935,11 @@ msgid "Does {name} know someone who wants solar?"
 msgstr "Does {name} know someone who wants solar?"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-sheet.ts:131
+msgid "Dome"
+msgstr "Dome"
+
+#. js-lingui-explicit-id
 #: src/copy/lead-import.ts:72
 msgid "Don’t import"
 msgstr "Don’t import"
@@ -9300,7 +9325,7 @@ msgid "Earlier versions are kept as they were sent"
 msgstr "Earlier versions are kept as they were sent"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:136
+#: src/copy/studio-sheet.ts:137
 msgid "east"
 msgstr "east"
 
@@ -15998,7 +16023,7 @@ msgid "None saved yet. Someone who adds parts can save one."
 msgstr "None saved yet. Someone who adds parts can save one."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:134
+#: src/copy/studio-sheet.ts:135
 msgid "north"
 msgstr "north"
 
@@ -16009,12 +16034,12 @@ msgid "North"
 msgstr "North"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:135
+#: src/copy/studio-sheet.ts:136
 msgid "north-east"
 msgstr "north-east"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:141
+#: src/copy/studio-sheet.ts:142
 msgid "north-west"
 msgstr "north-west"
 
@@ -19719,7 +19744,7 @@ msgid "Quick mode used your company’s timeline, payment terms, and terms and c
 msgstr "Quick mode used your company’s timeline, payment terms, and terms and conditions."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:146
+#: src/copy/studio-sheet.ts:147
 msgid "Railing"
 msgstr "Railing"
 
@@ -20796,6 +20821,26 @@ msgstr "Roofs, {count}, {waiting} to check"
 #: src/copy/customer-page-sheets.ts:15
 msgid "Rooftop solar · version {version}"
 msgstr "Rooftop solar · version {version}"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:24
+msgid "Round"
+msgstr "Round"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:30
+msgid "Round side bent."
+msgstr "Round side bent."
+
+#. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:25
+msgid "Round side, {length} along it"
+msgstr "Round side, {length} along it"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-roof-lines.ts:28
+msgid "Round side. Drag its handle to make it more or less round."
+msgstr "Round side. Drag its handle to make it more or less round."
 
 #. js-lingui-explicit-id
 #: src/copy/number-field.ts:14
@@ -22670,7 +22715,7 @@ msgid "Source"
 msgstr "Source"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:138
+#: src/copy/studio-sheet.ts:139
 msgid "south"
 msgstr "south"
 
@@ -22680,12 +22725,12 @@ msgid "South"
 msgstr "South"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:137
+#: src/copy/studio-sheet.ts:138
 msgid "south-east"
 msgstr "south-east"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:139
+#: src/copy/studio-sheet.ts:140
 msgid "south-west"
 msgstr "south-west"
 
@@ -27387,7 +27432,7 @@ msgid "Waking the lead…"
 msgstr "Waking the lead…"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:145
+#: src/copy/studio-sheet.ts:146
 msgid "Wall"
 msgstr "Wall"
 
@@ -27666,7 +27711,7 @@ msgid "Went dormant"
 msgstr "Went dormant"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:140
+#: src/copy/studio-sheet.ts:141
 msgid "west"
 msgstr "west"
 

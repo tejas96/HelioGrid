@@ -86,12 +86,18 @@ export function cornerAdded(document: StudioDocument, roofIndex: number, edge: n
 }
 
 /** The corner of a roof nearest a point: where a finger on crowded dots meant to hold. */
-export function cornerNearest(corners: readonly GroundPoint[], at: GroundPoint): number {
-  let best = 0;
+export function cornerNearest(
+  corners: readonly GroundPoint[],
+  at: GroundPoint,
+  /** Which corners show a dot: one hidden inside a round side is never the nearest. */
+  shown?: readonly boolean[],
+): number {
+  let best = -1;
   corners.forEach((corner, i) => {
-    if (between(corner, at) < between(corners[best] as GroundPoint, at)) best = i;
+    if (shown?.[i] === false) return;
+    if (best < 0 || between(corner, at) < between(corners[best] as GroundPoint, at)) best = i;
   });
-  return best;
+  return Math.max(best, 0);
 }
 
 /** × on a picked corner: it goes, and its two edges join as one traced edge. A roof keeps three. */

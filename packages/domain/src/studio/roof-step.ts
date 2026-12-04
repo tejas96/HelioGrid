@@ -2,6 +2,7 @@ import type { StudioDocument } from './document';
 import { cornerRemoved } from './roof-edit';
 import { followAlong } from './roof-follow';
 import { roofNameOf } from './roof-names';
+import { roofMadeRound, roundOfferOf } from './roof-round';
 import { ROOF_CORNERS_MAX } from './roof-shape';
 import { copied, deleted } from './roof-step-copy';
 import { dragged, grabbed, placeSaid, released } from './roof-step-drag';
@@ -177,6 +178,15 @@ const ON: Handlers = {
     ),
   remove_corner: (state, _event, document) => cornerGone(state, document),
   finish_line: lineFinished,
+  make_round: (state, { roof }, document) => {
+    const held = document.roofs[roof];
+    const curve = held === undefined ? null : roundOfferOf(held);
+    if (state.kind !== 'idle' || curve === null) return stay(state);
+    return {
+      state: idle({ kind: 'made_round', roof, full: curve.sides === held?.corners.length }, roof),
+      commit: roofMadeRound(document, roof, curve),
+    };
+  },
   pick_line: linePicked,
   remove_line: lineGone,
   // The picked roof is found again by its id: a roof that went before it moves its number.

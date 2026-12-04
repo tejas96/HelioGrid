@@ -1,0 +1,18 @@
+/* The pencil's lines and round sides on a roof (`T-M05-002`, the pencil plan's 4.2–4.4). */
+
+/* A face's arrow takes a tap (the pencil plan's 4.2): the arrow is drawn with the roof's sides,
+   and its 44 px target here holds nothing to see. */
+.hg-roof-arrow-hit {
+  display: block;
+  inline-size: var(--sp-4);
+  block-size: var(--sp-4);
+}
+
+/* A round side's one length sits on its middle, as a side's length does (the pencil plan's 4.4),
+   nudged to stay whole on the screen. */
+.hg-roof-at > .hg-roof-tag.hg-roof-curve-len {
+  transform: translate(
+    calc(-50% + var(--hg-tag-nudge, 0%)),
+    calc(-50% + var(--hg-tag-nudge-y, 0%))
+  );
+}

@@ -34,6 +34,7 @@ export * from './roof-meeting';
 export { type RoofName, roofNameOf, roofNumber } from './roof-names';
 export * from './roof-numbers';
 export * from './roof-parts';
+export * from './roof-round';
 export * from './roof-scene';
 export type {
   SceneDrawn,

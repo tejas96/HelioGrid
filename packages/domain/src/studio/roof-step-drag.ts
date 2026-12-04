@@ -1,12 +1,15 @@
 import type { MeasurementSystem } from '../format/pack';
-import type { StudioDocument } from './document';
+import type { Roof, StudioDocument } from './document';
 import type { GroundPoint } from './ground';
 import type { EditRefusal } from './roof-check';
+import { faultOf } from './roof-check';
+import { roofCurvesOf } from './roof-curves';
 import { cornerAdded, cornerDragged } from './roof-edit';
 import { sizingResult } from './roof-entry';
 import { ROOF_LINE_SAME_M, roofLinesOf } from './roof-lines';
 import { roofMoved, roofTurned } from './roof-move';
 import { roofNameOf } from './roof-names';
+import { roofCurveBent, roofCurveSettled } from './roof-round';
 import { edgeLengths, roofMiddle } from './roof-shape';
 import type { SnapTargets } from './roof-snap';
 import { lineEndDragged } from './roof-step-lines';
@@ -78,6 +81,20 @@ export function dragged(state: Dragging, at: GroundPoint): RoofStepState {
   const corner = gripCorner(grip);
   if (corner !== null)
     return { ...state, drag: cornerDragged(base, grip.roof, corner, at, magnet, reach) };
+  if (grip.kind === 'curve') {
+    const roof = base.roofs[grip.roof];
+    const curve = roof === undefined ? undefined : roofCurvesOf(roof)[grip.curve];
+    const document = curve === undefined ? base : roofCurveBent(base, grip.roof, curve, at, true);
+    return {
+      ...state,
+      drag: {
+        document,
+        snap: null,
+        fault: faultOf(document.roofs[grip.roof]?.corners ?? []),
+        guides: [],
+      },
+    };
+  }
   if (grip.kind === 'line_end') {
     const document = lineEndDragged(base, state.lineEnd, at);
     return { ...state, drag: { document, snap: null, fault: null, guides: [] } };
@@ -103,6 +120,16 @@ const SAID_AFTER: Record<RoofGrip['kind'], (state: Dragging) => RoofSaid> = {
   corner: cornerMoved,
   move: () => ({ kind: 'roof_moved' }),
   line_end: () => ({ kind: 'line_moved' }),
+  curve: (state) => {
+    const { grip } = state;
+    const done =
+      grip.kind === 'curve'
+        ? roofCurveSettled(state.drag.document, grip.roof, grip.curve)
+        : state.drag.document;
+    const count = (document: StudioDocument) =>
+      roofCurvesOf(document.roofs[grip.roof] as Roof).length;
+    return { kind: 'round_bent', straight: count(done) < count(state.base) };
+  },
   turn: (state) => ({ kind: 'roof_turned', degrees: Math.round(state.degrees) }),
 };
 
@@ -172,9 +199,12 @@ export function released(state: Dragging): RoofStepOutcome {
     const line = { roof: grip.roof, line: grip.line };
     return stay({ kind: 'idle', roof: grip.roof, picked: null, said: null, line });
   }
-  // A roof dragged clear of the roof it stood on is its own roof; one left past its edge stays.
-  const commit = roofSetFree(drag.document, grip.roof);
-  const said = placeSaid(base, commit, drag.document, grip.roof) ?? SAID_AFTER[grip.kind](state);
+  // A roof dragged clear of the roof it stood on is its own roof; one left past its edge stays. A
+  // round side let go at its flattest is a straight side.
+  const settled =
+    grip.kind === 'curve' ? roofCurveSettled(drag.document, grip.roof, grip.curve) : drag.document;
+  const commit = roofSetFree(settled, grip.roof);
+  const said = placeSaid(base, commit, settled, grip.roof) ?? SAID_AFTER[grip.kind](state);
   // A line's end let go keeps its line picked: its other end, and its ×, stay in reach.
   if (grip.kind === 'line_end') {
     const line = { roof: grip.roof, line: lineAfterDrag(base, commit, grip) };

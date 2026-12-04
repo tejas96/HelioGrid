@@ -47,6 +47,8 @@ function EdgePluses({ facts, away }: { facts: RoofFacts; away: boolean }) {
   const { roof, index, studio, words, press } = facts;
   const middle = pointText(roof.middle);
   return roof.edges.map((edge, i) => {
+    // A round side is one side: no corner is added inside it.
+    if (edge.inCurve) return null;
     const grip: RoofGrip = { kind: 'plus', roof: index, edge: i };
     const at = middleOf(edge);
     return (
@@ -85,37 +87,40 @@ function CornerDots({ facts }: { facts: RoofFacts }) {
   const held = studio.heldCorner?.roof === index ? studio.heldCorner.corner : null;
   const pick = (i: number) =>
     studio.moves.pickCorner(picked === i ? null : { roof: index, corner: i });
-  return roof.corners.map((corner, i) => (
-    <span
-      // biome-ignore lint/suspicious/noArrayIndexKey: a corner is its place in the roof
-      key={`dot${i}`}
-      className="hg-roof-at"
-      data-at={pointText(corner)}
-      data-dot-roof={index}
-      {...press({
-        // Dots that crowd overlap: the drag takes the corner nearest the finger.
-        onDragStart: (at) => {
-          const nearest = at === null ? i : studio.cornerNearest(index, at);
-          const held = roof.corners[nearest] ?? corner;
-          studio.moves.grab({ kind: 'corner', roof: index, corner: nearest }, held);
-        },
-        onDrag: (to, scale) => studio.moves.drag(to, scale),
-        onDragEnd: () => studio.moves.release(),
-        onDragCancel: () => studio.moves.cancel(),
-        onTap: () => pick(i),
-      })}
-    >
-      <Pressable
-        className="hg-roof-hit"
-        accessibilityLabel={words.cornerName(i + 1)}
-        accessibilityState={{ selected: picked === i }}
-        ripple="none"
-        onPress={() => pick(i)}
+  return roof.corners.map((corner, i) =>
+    // A corner inside a round side is no dot: the side is one thing, bent by its handle.
+    roof.cornerShown[i] === false ? null : (
+      <span
+        // biome-ignore lint/suspicious/noArrayIndexKey: a corner is its place in the roof
+        key={`dot${i}`}
+        className="hg-roof-at"
+        data-at={pointText(corner)}
+        data-dot-roof={index}
+        {...press({
+          // Dots that crowd overlap: the drag takes the corner nearest the finger.
+          onDragStart: (at) => {
+            const nearest = at === null ? i : studio.cornerNearest(index, at);
+            const held = roof.corners[nearest] ?? corner;
+            studio.moves.grab({ kind: 'corner', roof: index, corner: nearest }, held);
+          },
+          onDrag: (to, scale) => studio.moves.drag(to, scale),
+          onDragEnd: () => studio.moves.release(),
+          onDragCancel: () => studio.moves.cancel(),
+          onTap: () => pick(i),
+        })}
       >
-        <span className="hg-roof-dot" data-hot={held === i} data-picked={picked === i} />
-      </Pressable>
-    </span>
-  ));
+        <Pressable
+          className="hg-roof-hit"
+          accessibilityLabel={words.cornerName(i + 1)}
+          accessibilityState={{ selected: picked === i }}
+          ripple="none"
+          onPress={() => pick(i)}
+        >
+          <span className="hg-roof-dot" data-hot={held === i} data-picked={picked === i} />
+        </Pressable>
+      </span>
+    ),
+  );
 }
 
 /** The picked corner's × and its angle, stood out from the corner, away from the roof's middle. */

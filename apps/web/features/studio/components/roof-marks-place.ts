@@ -11,6 +11,7 @@ import type {
 } from '@heliogrid/domain';
 import { theme } from '@heliogrid/theme';
 import { placeDraftLength } from './draft-length-place';
+import { keepCurveTagsIn } from './roof-curve-tags';
 import type { ScreenOf } from './StudioRoofs';
 
 /**
@@ -219,8 +220,9 @@ function tagRoomOf(layer: HTMLElement, columns: ToolRoom): TagRoom {
   };
 }
 
-/** A tag beside its spot; an angle or an area in the tag's look sits on its spot's middle instead. */
-const BESIDE_TAG = '.hg-roof-at > .hg-roof-tag:not(.hg-roof-angle, .hg-size-area)';
+/** A tag beside its spot; an angle, an area or a round side's length sits on its spot's middle. */
+const BESIDE_TAG =
+  '.hg-roof-at > .hg-roof-tag:not(.hg-roof-angle, .hg-size-area, .hg-roof-curve-len)';
 
 /**
  * Each tag beside a spot, laid inside the room: its words wrap at the room's width, then it stands
@@ -251,6 +253,7 @@ function placeTags(layer: HTMLElement, room: TagRoom, placeTag: PlaceTag): void 
     tag.style.setProperty('--hg-tag-x', `${place.x}px`);
     tag.style.setProperty('--hg-tag-y', `${place.y}px`);
   });
+  keepCurveTagsIn(layer, room, laidAt);
 }
 
 /**

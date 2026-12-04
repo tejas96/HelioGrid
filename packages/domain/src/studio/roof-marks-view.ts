@@ -1,6 +1,8 @@
 import { lengthHeld, type RoofEdgeTrust, type StudioDocument } from './document';
 import type { GroundPoint } from './ground';
+import { roofCurvesOf } from './roof-curves';
 import { lengthIsFirst, onPicture } from './roof-length';
+import { type CurveView, cornersShownOf, curveViewOf, sidesWith } from './roof-round';
 import { cornerAfter, edgeLengths, roofMiddle } from './roof-shape';
 
 /** Each roof's marks as the roof step draws them (`T-M05-002`, part b): its edges and their labels. */
@@ -15,6 +17,8 @@ export interface EdgeView {
   readonly about: boolean;
   /** The longest length from the picture, before any is set: type it first. */
   readonly pulse: boolean;
+  /** A side of a round side: its own length, +, and tap band give way to the curve's one. */
+  readonly inCurve: boolean;
 }
 
 /** One roof as its marks show it. */
@@ -23,6 +27,10 @@ export interface RoofMarksView {
   readonly corners: readonly GroundPoint[];
   readonly middle: GroundPoint;
   readonly edges: readonly EdgeView[];
+  /** Each corner shows its dot, but one inside a round side, which is one thing. */
+  readonly cornerShown: readonly boolean[];
+  /** The round sides: one length each, and one handle at the middle of each that is not a circle. */
+  readonly curves: readonly CurveView[];
 }
 
 export function roofMarksOf(document: StudioDocument): readonly RoofMarksView[] {
@@ -34,11 +42,16 @@ export function roofMarksOf(document: StudioDocument): readonly RoofMarksView[] 
     const pulses = onPicture(roof)
       ? lengthIsFirst(document, roof.tracedOn)
       : !roof.edges.some(lengthHeld);
+    const curves = roofCurvesOf(roof);
+    const sides = new Set(curves.flatMap((curve) => sidesWith(roof, curve.from)));
     return {
       id: roof.id,
       corners: roof.corners,
       middle: roofMiddle(roof.corners),
+      cornerShown: cornersShownOf(roof),
+      curves: curves.map((curve) => curveViewOf(roof, curve)),
       edges: lengths.map((metres, i) => ({
+        inCurve: sides.has(i),
         from: roof.corners[i] as GroundPoint,
         to: cornerAfter(roof.corners, i),
         metres,
