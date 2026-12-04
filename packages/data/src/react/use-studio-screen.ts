@@ -8,6 +8,7 @@ import {
   lidarViewAfter,
   lineUpJobOf,
   OPENING_VIEW,
+  roadViewHasPlace,
   roofFactsOf,
   roofsWithSheet,
   type StudioView,
@@ -33,7 +34,7 @@ import {
   useStudioDocument,
 } from './studio-document-state';
 import { framedForFaces, studioFacesMoves } from './studio-faces-moves';
-import { heldViewOf } from './studio-held-view';
+import { useHeldView } from './studio-held-view';
 import { unclearReadsOf, useModelDrawn } from './studio-model-drawn';
 import { useStudioFocus } from './studio-screen-focus';
 import { useStudioScreenMoves } from './studio-screen-moves';
@@ -187,7 +188,8 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     ...{ shown, facts, pin, sheet, stairs, seen, units, unclear, grounds: lidar.grounds },
     unchanged: (history?.past.length ?? 0) === 0,
   });
-  const road = useRoadView({ document, latest, change, editable, view, picture, pin, site, model });
+  const here = roadViewHasPlace(view, lidarView.on);
+  const road = useRoadView({ document, latest, change, editable, here, picture, pin, site, model });
   const skyFacts = useMemo(() => skyFactsOf(opening.plainSky.read), [opening.plainSky.read]);
   const place = roofPlaceMoves({ latest, step, act, facts });
   const draw = drawOf(sheet, toView, roof.moves.draw);
@@ -248,12 +250,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     lidarFoot: lidarHoldsFoot(lidarView, lidarScanWaits(lidar.screen.scan)),
     road: road.focus,
   });
-  const heldView = useSameData(
-    useMemo(
-      () => heldViewOf(fit, roofStep, panel.view.panel, sheetOpen),
-      [fit, roofStep, panel.view.panel, sheetOpen],
-    ),
-  );
+  const heldView = useHeldView(fit, roofStep, panel.view.panel, sheetOpen);
   return {
     read,
     document,

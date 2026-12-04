@@ -76,6 +76,8 @@ export interface StudioSceneProps {
   pictureScale: number | null;
   /** The roofs' ground, which the view frames; `null` before a roof. */
   fit: SceneFit | null;
+  /** What the camera frames: the roofs' `fit`, or the road view's frame of the house with its camera. */
+  rigFit: SceneFit | null;
   /** A roof closed: the camera frames the roofs once for each new value. */
   frameOn: object | null;
   /** A roof just closed, kept in view by the smallest move (`camera-reveal.ts`). */
@@ -139,6 +141,7 @@ export function StudioScene({
   roofMotion,
   pictureScale: readScale,
   fit,
+  rigFit,
   frameOn,
   reveal,
   arrowHeld,
@@ -277,9 +280,8 @@ export function StudioScene({
               motion={roofMotion}
             />
             <StudioLineUpMarks {...lineUp.marks} />
-            {road !== null && view === 'top' ? (
-              <StudioRoadMark road={road} screen={screen} />
-            ) : null}
+            {/* In the top view and the 3D view alike (board frames 2 and 21): the road view lives in both. */}
+            {road === null ? null : <StudioRoadMark road={road} screen={screen} />}
           </StudioScaleTween>
           <StudioLidarLayer
             {...lidar}
@@ -297,7 +299,7 @@ export function StudioScene({
             drive={drive}
             onTurn={onTurn}
             onZoomEnds={onZoomEnds}
-            fit={fit}
+            fit={rigFit}
             frameOn={frameOn}
             reveal={reveal}
             arrowHeld={arrowHeld}

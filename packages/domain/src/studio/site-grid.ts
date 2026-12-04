@@ -1,5 +1,8 @@
 import { base64Of, bytesOfBase64 } from '../format/base64';
-import type { GroundBox, GroundPoint } from './ground';
+import { type GroundBox, type GroundPoint, ringBox } from './ground';
+
+export { ringBox };
+
 import { pointInside } from './roof-shape';
 import type { HeightGrid, HeightGridWire } from './site-data';
 
@@ -86,17 +89,6 @@ export const gridHolds = (grid: HeightGrid, p: GroundPoint): boolean =>
   p.north >= grid.south &&
   p.east < grid.west + grid.cols * grid.stepM &&
   p.north < grid.south + grid.rows * grid.stepM;
-
-export function ringBox(ring: readonly GroundPoint[], marginM = 0): GroundBox {
-  const easts = ring.map((p) => p.east);
-  const norths = ring.map((p) => p.north);
-  return {
-    west: Math.min(...easts) - marginM,
-    east: Math.max(...easts) + marginM,
-    south: Math.min(...norths) - marginM,
-    north: Math.max(...norths) + marginM,
-  };
-}
 
 /** The cells with data whose middles lie in a box. */
 export function cellsInBox(grid: HeightGrid, box: GroundBox): GridCell[] {

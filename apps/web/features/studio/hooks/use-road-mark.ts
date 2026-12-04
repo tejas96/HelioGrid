@@ -1,5 +1,5 @@
 'use client';
-import type { RoadScreen } from '@heliogrid/data/react';
+import { type RoadScreen, roadCameraOnDesign } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { type RefObject, useMemo } from 'react';
 import type { StudioDrive } from '../components/StudioCameraRig';
@@ -24,10 +24,10 @@ export function useRoadMark(
   const { roadCamera, roadCameraTurn } = words;
   return useMemo(() => {
     // The photos are kept for the next opening; their camera shows only while the road view does.
-    if (photo === null || open === 'closed') return null;
+    const at = roadCameraOnDesign({ photo, drawnShift });
+    if (at === null || open === 'closed') return null;
     return {
-      // A photo stands at a true place: the picture shown draws it that far back.
-      at: { east: photo.east - drawnShift.east, north: photo.north - drawnShift.north },
+      at,
       look: viewer.look,
       coneHalfDeg,
       grips,

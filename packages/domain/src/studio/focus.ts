@@ -21,7 +21,10 @@ export type { FocusFacts, FocusParts } from './focus-parts';
 export const SAVED_MARK_MS = 1_500;
 
 /** A job's parts: the sun, the road view's tool and the 3D view's × follow from them (`focusOf`), never set by a job. */
-type JobParts = Omit<FocusParts, 'sun' | 'closeThreeD' | 'road' | 'roadSun' | 'roadDesign'>;
+type JobParts = Omit<
+  FocusParts,
+  'sun' | 'closeThreeD' | 'road' | 'roadSun' | 'roadDesign' | 'sceneSun'
+>;
 
 const LOOKING_TOP: JobParts = {
   stepSwitcher: 'shown',
@@ -205,9 +208,12 @@ function atTheFoot(job: FocusJob, phone: boolean): Partial<FocusParts> {
 function partsIn3d(facts: FocusFacts, job: FocusJob, roofs: Partial<FocusParts>): JobParts {
   const sheet: Partial<FocusParts> =
     job === 'sheet' ? { layers: 'switch', lidar: 'hidden', bottomBar: 'hidden' } : {};
-  // The strip takes the tools' place as a sheet does, but the 3D view's × stays with it.
-  const strip: Partial<FocusParts> =
-    stripAlone(facts) && job === 'looking' ? { ...ROOFS_ON_PHONE, layers: 'switch' } : {};
+  // The street photo big is its own screen here too (board frame 22).
+  if (facts.road === 'big') return { ...LOOKING_TOP, ...ROAD_BIG };
+  // The strip, or the street photo beside the design on a phone (board frame 20), takes the tools'
+  // place as a sheet does, but the 3D view's × stays with it.
+  const alone = (stripAlone(facts) || roadBesideAlone(facts)) && job === 'looking';
+  const strip: Partial<FocusParts> = alone ? { ...ROOFS_ON_PHONE, layers: 'switch' } : {};
   return { ...LOOKING_TOP, ...IN_3D, ...sheet, ...roofs, ...strip };
 }
 
@@ -269,8 +275,11 @@ export function focusOf(facts: FocusFacts): FocusParts {
   const lidar = facts.hasRoof ? parts.lidar : 'hidden';
   const withSwitch = layers === 'shown' || layers === 'switch';
   const inLidar = facts.lidar && facts.view !== 'top';
+  // The street photo beside the design holds a phone's foot: the Sun tool waits with the others.
   const sun: FocusParts['sun'] =
-    facts.hasRoof && sunToolShown(facts, withSwitch, inLidar) ? 'shown' : 'hidden';
+    facts.hasRoof && sunToolShown(facts, withSwitch, inLidar) && !roadBesideAlone(facts)
+      ? 'shown'
+      : 'hidden';
   const slotted = {
     ...parts,
     roofs,

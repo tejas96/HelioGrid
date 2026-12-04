@@ -77,7 +77,7 @@ export interface StudioOpenFacts {
   readonly stairsPlacing: boolean;
   /** A Your picture card (North, the plan's, its unit), or a file being read. */
   readonly ownPicture: 'none' | 'card' | 'reading';
-  /** The road view (the top view only): beside the design, big, or big with its line-up sheet. */
+  /** The road view (the top view and the 3D view): beside the design, big, or big with its line-up sheet. */
   readonly road: 'closed' | 'open' | 'big' | 'lining';
   readonly step: RoofStepState;
 }
@@ -125,7 +125,7 @@ export function studioOpenOf(parts: StudioOpenParts): StudioOpenFacts {
   };
 }
 
-/** The road view as the list reads it; it closes itself when the view leaves the top view. */
+/** The road view as the list reads it; it closes itself in a view it does not live in (`roadViewHasPlace`). */
 function roadOpenOf(view: RoadView): StudioOpenFacts['road'] {
   if (view.open === 'closed') return 'closed';
   if (view.lining) return 'lining';

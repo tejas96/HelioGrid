@@ -93,6 +93,13 @@
   margin-block-end: var(--sp-6);
 }
 
+/* A press on a side with no photo says why at the foot, alone (the owner's rule for the foot): the
+   strip and its chart wait behind it until its × puts it away. */
+.hg-studio:has(> .hg-road-note-alone) > .hg-time-strip,
+.hg-studio:has(> .hg-road-note-alone) > .hg-sun-chart {
+  visibility: hidden;
+}
+
 /* ---- the Sun tool ---- */
 .hg-road-sun-tool {
   display: flex;

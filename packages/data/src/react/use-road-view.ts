@@ -25,7 +25,6 @@ import {
   roadViewAfter,
   type SiteLineUp,
   type StudioDocument,
-  type StudioView,
 } from '@heliogrid/domain';
 import { roadSees, roofEdgePoints, streetLevelAt } from '@heliogrid/domain/studio-kernel';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
@@ -50,14 +49,15 @@ const ORIGIN: Coordinate = { latitude: 0, longitude: 0 };
  * The road view's state and moves (`T-M05-002`, part i). The screen opens the provider's viewer and
  * tells what it found; this hook picks the photo for each side (one that sees the house over the
  * height map), holds the line-up live under a drag, and saves it once — one Undo step, joined for
- * arrow keys pressed close together. It lives in the top view: another view closes it.
+ * arrow keys pressed close together. It lives where `roadViewHasPlace` says: elsewhere it closes.
  */
 export function useRoadView(input: {
   readonly document: StudioDocument | null;
   readonly latest: { current: History<StudioDocument> | null };
   readonly change: (next: History<StudioDocument>) => void;
   readonly editable: boolean;
-  readonly view: StudioView;
+  /** The view in hand is one the road view lives in (`roadViewHasPlace`). */
+  readonly here: boolean;
   readonly picture: StudioPicture;
   readonly pin: Coordinate | null;
   /** The model as drawn: its roofs' top edges are what the photo shows. */
@@ -68,7 +68,7 @@ export function useRoadView(input: {
     readonly lineUp: SiteLineUp;
   };
 }): RoadScreen {
-  const { document, latest, change, editable, view, picture, pin, site } = input;
+  const { document, latest, change, editable, here, picture, pin, site } = input;
   const { scene } = input.model;
   const [road, act] = useReducer(roadViewAfter, ROAD_VIEW_START);
   const [preview, setPreview] = useState<SiteLineUp | null>(null);
@@ -90,10 +90,10 @@ export function useRoadView(input: {
   const toGround = useMemo(() => (point: Coordinate) => groundOf(origin, point), [origin]);
   const toCoordinate = useMemo(() => (point: GroundPoint) => coordinateOf(origin, point), [origin]);
 
-  // It lives in the top view, on a design with a roof: anything else closes it.
+  // It lives in the top view and the 3D view, on a design with a roof: anything else closes it.
   useEffect(() => {
-    if (open && (view !== 'top' || !offered)) act({ kind: 'close' });
-  }, [open, view, offered]);
+    if (open && (!here || !offered)) act({ kind: 'close' });
+  }, [open, here, offered]);
   // The design left its own picture, or took one: the view that may show follows.
   useEffect(() => {
     if (road.open === 'beside' && bigOnly) act({ kind: 'big' });

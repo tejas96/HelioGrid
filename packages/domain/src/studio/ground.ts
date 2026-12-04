@@ -18,6 +18,18 @@ export interface GroundBox {
   readonly north: number;
 }
 
+/** The box round a ring of ground points, `marginM` wider on every side. */
+export function ringBox(ring: readonly GroundPoint[], marginM = 0): GroundBox {
+  const easts = ring.map((p) => p.east);
+  const norths = ring.map((p) => p.north);
+  return {
+    west: Math.min(...easts) - marginM,
+    east: Math.max(...easts) + marginM,
+    south: Math.min(...norths) - marginM,
+    north: Math.max(...norths) + marginM,
+  };
+}
+
 /** WGS 84's equator radius, the one Web Mercator tiles are cut by. */
 const EARTH_RADIUS_M = 6_378_137;
 const RADIANS = Math.PI / 180;

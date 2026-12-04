@@ -75,7 +75,7 @@ describe('focus mode: the edge cases', () => {
       pencil: 'hidden',
       layers: 'menu',
       closeThreeD: 'shown',
-      road: 'hidden',
+      sceneSun: 'shown',
     });
   });
 
@@ -85,7 +85,8 @@ describe('focus mode: the edge cases', () => {
       layers: 'menu',
       closeThreeD: 'shown',
       sun: 'shown',
-      road: 'hidden',
+      // The road view lives in 3D too (board frame 20).
+      road: 'shown',
     });
     expect(partsOf({ view: 'top' })).toMatchObject({ layers: 'shown', closeThreeD: 'hidden' });
     // LiDAR's own × closes LiDAR; a job holding the screen keeps the × away.

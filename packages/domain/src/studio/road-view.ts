@@ -1,4 +1,4 @@
-import type { GroundPoint } from './ground';
+import { type GroundBox, type GroundPoint, ringBox } from './ground';
 
 /**
  * The road view (`T-M05-002`, part i): the map provider's street photo of the house, with the
@@ -220,4 +220,27 @@ export function roadNoteOf(facts: {
   if (!facts.editor) return 'view_only';
   if (facts.bigOnly) return 'own_picture';
   return facts.heightData ? null : 'no_height_data';
+}
+
+/**
+ * Where the design draws a photo's spot: a photo stands at a true place, and the picture shown draws
+ * the house `shift` away from its true place (`roadDrawnShift`), so the spot is drawn that far back.
+ */
+export function roadDrawnAt(photo: GroundPoint, shift: GroundPoint): GroundPoint {
+  return { east: photo.east - shift.east, north: photo.north - shift.north };
+}
+
+/**
+ * The ground a frame holds to show the house and the street photo's camera together (board frame
+ * 20): every roof's corner and the photo's spot, at their true places, drawn `shift` back as the
+ * design draws them. `null` with no roof.
+ */
+export function roadSightBox(
+  rings: readonly (readonly GroundPoint[])[],
+  photo: GroundPoint,
+  shift: GroundPoint,
+): GroundBox | null {
+  const corners = rings.flat();
+  if (corners.length === 0) return null;
+  return ringBox([...corners, photo].map((at) => roadDrawnAt(at, shift)));
 }

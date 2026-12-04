@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type FocusFacts, focusOf } from '../../src/studio/focus';
+import { roadSightAsked, roadViewHasPlace } from '../../src/studio/focus-road';
 import { stripHasPlace } from '../../src/studio/focus-strip';
 
 const FACTS: FocusFacts = {
@@ -26,8 +27,19 @@ describe('the Road view tool (T-M05-002, part i; board frame 1)', () => {
     ['with Roofs open on a desktop', { job: 'roofs' }, 'shown'],
     ['before a roof stands', { hasRoof: false }, 'hidden'],
     ['where the road view is not offered', { road: null }, 'hidden'],
-    ['in the 3D view', { view: '3d' }, 'hidden'],
+    ['in the 3D view (board frame 20)', { view: '3d' }, 'shown'],
+    ['in a side view', { view: 'north' }, 'hidden'],
     ['in LiDAR', { view: '3d', lidar: true }, 'hidden'],
+    [
+      'in 3D, beside the design on a phone: the photo’s own × closes it',
+      { view: '3d', road: 'beside', phone: true },
+      'hidden',
+    ],
+    [
+      'in 3D, with the strip holding a phone’s foot',
+      { view: '3d', sunOpen: true, phone: true },
+      'hidden',
+    ],
     ['while a roof is drawn', { job: 'drawing' }, 'hidden'],
     ['with Roofs open at a phone’s foot', { job: 'roofs', phone: true }, 'hidden'],
     [
@@ -94,6 +106,7 @@ describe('the street photo big (board frame 3)', () => {
       // The photo's own Sun tool and the small design in its corner (board frame 11).
       roadSun: 'shown',
       roadDesign: 'shown',
+      sceneSun: 'hidden',
     });
   });
 
@@ -143,5 +156,72 @@ describe('where the time strip has a sun to show (board frame 11)', () => {
     ['under the street photo’s line-up sheet', 'top', 'big', true, false],
   ] as const)('%s', (_name, view, open, lining, has) => {
     expect(stripHasPlace(view, { open, lining })).toBe(has);
+  });
+});
+
+describe('the road view in the 3D view (board frames 20 to 22)', () => {
+  it.each([
+    ['the top view', 'top', false, true],
+    ['the 3D view', '3d', false, true],
+    ['LiDAR', '3d', true, false],
+    ['a side view', 'east', false, false],
+  ] as const)('lives in %s: %s', (_name, view, lidar, has) => {
+    expect(roadViewHasPlace(view, lidar)).toBe(has);
+  });
+
+  it('beside the design on a desktop leaves the 3D view’s tools where they stand', () => {
+    expect(partsOf({ view: '3d', road: 'beside' })).toEqual(partsOf({ view: '3d' }));
+  });
+
+  it('beside the design on a phone holds the foot alone; the 3D view’s × stays', () => {
+    const parts = partsOf({ view: '3d', road: 'beside', phone: true });
+    expect(parts).toMatchObject({
+      lidar: 'hidden',
+      zoom: 'hidden',
+      undo: 'hidden',
+      roofs: 'hidden',
+      bottomBar: 'hidden',
+      sun: 'hidden',
+      road: 'hidden',
+      closeThreeD: 'shown',
+    });
+  });
+
+  it.each([[false], [true]] as const)(
+    'big sets every part of the 3D view aside (phone %s)',
+    (phone) => {
+      expect(partsOf({ view: '3d', road: 'big', phone })).toEqual(
+        partsOf({ view: 'top', road: 'big', phone }),
+      );
+    },
+  );
+});
+
+describe('the sun the design’s own scene draws (board frames 11 and 22)', () => {
+  it.each([
+    ['the top view', { view: 'top' }, 'hidden'],
+    ['the top view, the street photo big', { view: 'top', road: 'big' }, 'hidden'],
+    ['the 3D view', { view: '3d' }, 'shown'],
+    ['the 3D view, the photo beside the design', { view: '3d', road: 'beside' }, 'shown'],
+    [
+      'the 3D view, the street photo big: the photo shows the sun',
+      { view: '3d', road: 'big' },
+      'hidden',
+    ],
+    ['LiDAR', { view: '3d', lidar: true }, 'shown'],
+  ] as const)('%s', (_name, facts, sceneSun) => {
+    expect(partsOf(facts as Partial<FocusFacts>).sceneSun).toBe(sceneSun);
+  });
+});
+
+describe('the frame of the house with the photo’s camera (board frame 20)', () => {
+  it.each([
+    ['3D, beside the design', '3d', 'beside', true],
+    ['3D, big', '3d', 'big', true],
+    ['3D, closed', '3d', 'closed', false],
+    ['the top view keeps its own frame', 'top', 'beside', false],
+    ['a side view', 'north', 'beside', false],
+  ] as const)('%s', (_name, view, open, asked) => {
+    expect(roadSightAsked(view, open)).toBe(asked);
   });
 });

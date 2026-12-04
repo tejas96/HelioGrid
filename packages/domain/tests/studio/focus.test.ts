@@ -220,6 +220,7 @@ describe('focus mode: each job keeps only the parts it uses (T-M05-002, part b)'
         lengthLabels: 'hidden',
         bottomBar: 'hidden',
         lidar: 'hidden',
+        sceneSun: 'shown',
       },
     ],
     [
@@ -238,6 +239,7 @@ describe('focus mode: each job keeps only the parts it uses (T-M05-002, part b)'
         lengthLabels: 'hidden',
         bottomBar: 'hidden',
         lidar: 'hidden',
+        sceneSun: 'shown',
       },
     ],
     // Roofs and the material picker open from the foot on every screen, in the bar's place: across
@@ -280,6 +282,7 @@ describe('focus mode: each job keeps only the parts it uses (T-M05-002, part b)'
         stepSwitcher: 'mark',
         pictureChip: 'hidden',
         lidar: 'hidden',
+        sceneSun: 'shown',
       },
     ],
   ] as const)('%s in %s, phone %s', (job, view, phone, differs: Partial<FocusParts>) => {
