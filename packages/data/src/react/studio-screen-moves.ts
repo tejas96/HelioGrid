@@ -1,5 +1,11 @@
 'use client';
-import type { History, RoofStepState, StudioDocument, StudioView } from '@heliogrid/domain';
+import {
+  type History,
+  type RoofStepState,
+  type StudioDocument,
+  type StudioView,
+  stripHasPlace,
+} from '@heliogrid/domain';
 import type { RefObject } from 'react';
 import type { LineUpScreen } from './line-up-view';
 import type { OwnPictureMoves, OwnPictureView } from './own-picture-screen-view';
@@ -18,7 +24,7 @@ import type { useRoofsPanel } from './use-roofs-panel';
 import type { useSession } from './use-session';
 import type { useStudioSheet } from './use-studio-sheet';
 import type { useStudioStairs } from './use-studio-stairs';
-import { sunBackOf, usePauseWhenCovered, type useSunBar } from './use-sun-bar';
+import { sunBackOf, usePauseWhenCovered, useStripPlace, type useSunBar } from './use-sun-bar';
 
 type RoofStep = ReturnType<typeof useRoofStep>;
 
@@ -85,12 +91,19 @@ function openOf(parts: StudioMovesParts, roofStep: RoofStepState) {
 /**
  * The studio's moves, made once (`useStableMoves`): each acts on the newest state when it runs. A
  * part over the time strip (a roof's sheet, Roofs, LiDAR's card) pauses its play; it stays paused.
+ * The strip closes where it has no sun to show: the street photo big put away, or its line-up
+ * sheet opened over it.
  */
 export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
-  const { playing } = parts.sun.view.sunBar;
+  const { playing, view: strip } = parts.sun.view.sunBar;
   usePauseWhenCovered(
     playing && footHolderOf(openOf(parts, parts.roof.view.roofStep)) !== 'sun',
     parts.sun.moves.pauseSun,
+  );
+  useStripPlace(
+    strip !== null,
+    stripHasPlace(parts.view, parts.road.view),
+    parts.sun.moves.closeSun,
   );
   const { roof, sheet, place, panel, stairs, sun, numbers, latest, change, faces, undoRedo } =
     parts;

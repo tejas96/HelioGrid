@@ -171,7 +171,7 @@
 }
 
 /* On its own picture the design never stands with the photo (the provider's terms), nor under the
-   line-up sheet. */
+   line-up sheet, nor while the time strip has a phone's foot. */
 .hg-studio[data-road="big"][data-road-alone="true"] > .hg-studio-scene {
   visibility: hidden;
 }

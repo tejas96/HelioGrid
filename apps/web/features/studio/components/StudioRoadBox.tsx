@@ -12,7 +12,9 @@ import {
 } from '@heliogrid/ui';
 import type { Ref } from 'react';
 import type { StreetViewer } from '../hooks/use-street-viewer';
+import type { SunSkyShown } from '../hooks/use-sun-sky';
 import { StudioRoadEdges } from './StudioRoadEdges';
+import { StudioRoadSun } from './StudioRoadSun';
 
 /**
  * N · E · S · W: the sides a street photo sees the house from. A side with none carries the off
@@ -146,6 +148,7 @@ export function StudioRoadBox({
   words,
   box,
   lining,
+  sky,
   boxRef,
   headRef,
   onOff,
@@ -156,6 +159,8 @@ export function StudioRoadBox({
   box: 'big' | 'pip' | 'panel';
   /** The line-up sheet is open, for a person who may line the house up. */
   lining: boolean;
+  /** The time strip's sun, drawn on the street photo big; `null` while the strip is closed. */
+  sky: SunSkyShown | null;
   /** The foot the camera measures, where the box holds it; `null` elsewhere. */
   boxRef: Ref<HTMLDivElement> | null;
   /** The box's own acts, where the focus goes when the box takes the big view's place. */
@@ -181,6 +186,9 @@ export function StudioRoadBox({
             aria-label={words.roadPhotoLabel}
           />
           <StudioRoadEdges road={road} look={viewer.look} lining={lining} words={words} />
+          {box === 'big' && !lining && sky !== null ? (
+            <StudioRoadSun draw={road.draw} look={viewer.look} sky={sky} />
+          ) : null}
           {box === 'pip' ? (
             <Pressable
               className="hg-road-hit"

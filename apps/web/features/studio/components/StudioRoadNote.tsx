@@ -53,6 +53,8 @@ export interface RoadNoteProps {
   /** The hint beside the design was put away. */
   hintShut: boolean;
   onHintShut: () => void;
+  /** The time strip is open: over the big photo it holds the foot, and the big view's note waits. */
+  strip: boolean;
 }
 
 function saidOf(props: RoadNoteProps): Said | null {
@@ -66,7 +68,7 @@ function saidOf(props: RoadNoteProps): Said | null {
       close: shut(props.onSideSeen),
     };
   }
-  if (road.view.open !== 'beside') return bigSaid(road, words);
+  if (road.view.open !== 'beside') return props.strip ? null : bigSaid(road, words);
   if (road.view.photos.kind !== 'found') return props.phone ? searchSaid(road, words) : null;
   if (props.hintShut) return null;
   return {

@@ -1,11 +1,12 @@
 import type { FocusFacts, FocusParts } from './focus-parts';
+import { stripAlone } from './focus-strip';
 
 /**
  * The road view and the studio's parts (`T-M05-002`, part i; board frames 1 to 3): where its tool
  * shows, and what steps aside for the street photo.
  */
 
-type RoadFacts = Pick<FocusFacts, 'road' | 'phone' | 'view' | 'hasRoof'>;
+type RoadFacts = Pick<FocusFacts, 'road' | 'phone' | 'view' | 'hasRoof' | 'sunOpen' | 'sunHeld'>;
 
 /**
  * The street photo beside the design, on a phone: it has the foot alone (the owner's rule for the
@@ -50,3 +51,14 @@ export const ROAD_BIG: Partial<FocusParts> = {
   bottomBar: 'hidden',
   lidar: 'hidden',
 };
+
+/**
+ * The street photo big's own sun (board frame 11): its Sun tool opens the studio's one time strip,
+ * and the day's path and the sun stand on the photo. On a phone the strip has the foot alone: the
+ * tool and the small design step aside, and the strip's × closes it; a desktop has the room.
+ */
+export function roadSunParts(facts: RoadFacts): Pick<FocusParts, 'roadSun' | 'roadDesign'> {
+  if (facts.road !== 'big' || !facts.hasRoof) return { roadSun: 'hidden', roadDesign: 'hidden' };
+  if (stripAlone(facts)) return { roadSun: 'hidden', roadDesign: 'hidden' };
+  return { roadSun: facts.sunOpen ? 'on' : 'shown', roadDesign: 'shown' };
+}
