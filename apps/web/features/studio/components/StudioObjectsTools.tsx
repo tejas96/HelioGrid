@@ -146,13 +146,12 @@ function ObjectsList({
   opener: React.RefObject<HTMLElement | null>;
   foot: HTMLElement | null;
 }) {
-  const { state, moves, shown } = objects;
+  const { state, moves, list, picked } = objects;
   const open = state.panel === 'list';
   const panel = useRef<HTMLDivElement>(null);
   const title = useId();
   useRadioPanel(panel, open, moves.closePanel, opener, '.hg-studio-roofs-button');
   if (!open) return null;
-  const placed = shown.filter((thing) => thing.id !== 'ghost' && !thing.id.startsWith('found:'));
   const body = (
     <div
       ref={panel}
@@ -167,20 +166,20 @@ function ObjectsList({
         closeLabel={words.objectClose}
         onClose={moves.closePanel}
       />
-      {placed.length === 0 ? (
+      {list.length === 0 ? (
         <p className="hg-studio-view-word">{words.objectsEmpty}</p>
       ) : (
         <div className="hg-studio-view-group" role="radiogroup" aria-labelledby={title}>
-          {placed.map((thing) => (
+          {list.map((thing) => (
             <Pressable
               key={thing.id}
               className="hg-studio-view-row"
               accessibilityRole="radio"
-              accessibilityState={{ checked: thing.ring === 'picked' }}
+              accessibilityState={{ checked: picked?.id === thing.id }}
               onPress={() => moves.pick(thing.id)}
             >
               <span className="hg-studio-view-word">{words.objectKind(thing.kind)}</span>
-              {thing.ring === 'picked' ? (
+              {picked?.id === thing.id ? (
                 <ShellGlyph name="check" size="sm" />
               ) : (
                 <span className="hg-studio-view-tick" />

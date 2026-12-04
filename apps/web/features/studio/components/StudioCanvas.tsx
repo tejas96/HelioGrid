@@ -165,7 +165,7 @@ export function StudioCanvas({
             view={view}
             light={light ?? NOON_OVERHEAD}
             palette={palette}
-            objects={objectsInScene(studio.objects, words)}
+            objects={objectsInScene(studio, words)}
             free={room}
             still={still}
             heldView={studio.heldView}

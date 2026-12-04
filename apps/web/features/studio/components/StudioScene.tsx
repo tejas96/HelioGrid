@@ -284,11 +284,7 @@ export function StudioScene({
               screen={screen}
               motion={roofMotion}
             />
-            <StudioObjects
-              things={objects.screen.shown}
-              palette={palette}
-              sunLabel={objects.sunLabel}
-            />
+            <StudioObjects things={objects.shown} palette={palette} sunLabel={objects.sunLabel} />
             <StudioLineUpMarks {...lineUp.marks} />
             {/* In the top view and the 3D view alike (board frames 2 and 21): the road view lives in both. */}
             {road === null ? null : <StudioRoadMark road={road} screen={screen} />}

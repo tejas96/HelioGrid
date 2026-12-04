@@ -16,6 +16,17 @@ import { aDesign, designId, mountedOver, origin } from './studio-origin';
  * view switch — leaves the value shown and the value saved the same. Run in StrictMode, where a
  * render is done twice and a thrown-away render would leave a wrong value behind.
  */
+/** A thing on the roof: the Objects step's view stays one object while a height slides too. */
+const TANK = {
+  id: '01a50000-0000-7000-8000-000000000961',
+  kind: 'water_tank',
+  at: { east: 2, north: 2 },
+  turnDeg: 0,
+  on: '01a50000-0000-7000-8000-000000000901',
+  width: { metres: 1, setBy: 'system' as const },
+  depth: { metres: 1, setBy: 'system' as const },
+  height: { metres: 1.5, setBy: 'system' as const },
+};
 const RECTANGLE: StudioDocumentWire['roofs'][number] = {
   id: '01a50000-0000-7000-8000-000000000901',
   corners: [
@@ -33,7 +44,7 @@ const strict = (children: ReactNode): ReactNode => createElement(StrictMode, nul
 
 async function opened() {
   origin.designs = [aDesign(1)];
-  stored.document = { ...stored.document, roofs: [RECTANGLE] };
+  stored.document = { ...stored.document, roofs: [RECTANGLE], objects: [TANK] };
   let renders = 0;
   const view = mountedOver(
     () => {
@@ -162,7 +173,7 @@ describe('a slide changes only what shows the height', () => {
 describe('the steady studio', () => {
   async function steadyOpened() {
     origin.designs = [aDesign(1)];
-    stored.document = { ...stored.document, roofs: [RECTANGLE] };
+    stored.document = { ...stored.document, roofs: [RECTANGLE], objects: [TANK] };
     const view = mountedOver(
       () => {
         const studio = useStudioScreen(designId(1), IN_FORMATS);

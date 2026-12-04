@@ -14,7 +14,7 @@ import type {
 import { stepRail } from '@heliogrid/domain';
 import type { SiteGrids } from '@heliogrid/domain/studio-kernel';
 import { useMemo, useState } from 'react';
-import type { ObjectsScreen } from './objects-screen-view';
+import type { ObjectsDrawn, ObjectsScreen } from './objects-screen-view';
 import { fitsSave } from './studio-document-wire';
 import { useFoundObjects } from './use-found-objects';
 import { useObjectsStep } from './use-objects-step';
@@ -46,6 +46,7 @@ export function useStudioObjects(input: {
   readonly closeOthers: () => void;
 }): {
   readonly screen: ObjectsScreen;
+  readonly drawn: ObjectsDrawn;
   readonly rail: readonly StepPlace[];
   readonly step: StepInHand;
 } {
@@ -64,7 +65,7 @@ export function useStudioObjects(input: {
     scene: input.scene,
     pin: input.pin,
   });
-  const screen = useObjectsStep({
+  const { screen, drawn } = useObjectsStep({
     document: input.document,
     latest: input.latest,
     change: input.change,
@@ -80,5 +81,5 @@ export function useStudioObjects(input: {
     place: input.pin,
     sunOpen: input.sunOpen,
   });
-  return { screen, rail, step };
+  return { screen, drawn, rail, step };
 }

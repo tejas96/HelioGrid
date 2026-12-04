@@ -44,7 +44,7 @@ import {
   shiftsOf,
   turned,
 } from './objects-screen-of';
-import type { ObjectsMoves, ObjectsScreen } from './objects-screen-view';
+import type { ObjectsDrawn, ObjectsMoves, ObjectsScreen } from './objects-screen-view';
 import { shownOf } from './objects-shown';
 import { useStableMoves } from './stable-moves';
 
@@ -76,7 +76,10 @@ export interface ObjectsInput {
 const NO_THINGS: readonly SiteObject[] = [];
 
 /** The Objects step: its view and its acts (`T-M05-003`). Each change is one Undo step. */
-export function useObjectsStep(input: ObjectsInput): ObjectsScreen {
+export function useObjectsStep(input: ObjectsInput): {
+  readonly screen: ObjectsScreen;
+  readonly drawn: ObjectsDrawn;
+} {
   const { document, latest, change, editable, here, scene, shownRoofs, found, fits } = input;
   const [state, dispatch] = useReducer(objectsStepAfter, OBJECTS_STEP_START);
   const [hover, setHover] = useState<HoverSpot | null>(null);
@@ -272,9 +275,26 @@ export function useObjectsStep(input: ObjectsInput): ObjectsScreen {
   const { kinds, shadeCuts, sunShare } = useObjectsReads(state, document, scene, input);
   const count = objects.length;
   const previewCount = preview.length;
-  const screen = { here, shown, count, state, kinds, picked, note, rows, previewCount, sunShare };
-  const parts = { ...screen, shadeCuts, moves };
+  const list = useMemo(
+    () => objects.map(({ id, kind }) => ({ id, kind: objectKindOf(kind) })),
+    [objects],
+  );
+  const parts = {
+    here,
+    list,
+    count,
+    state,
+    kinds,
+    picked,
+    note,
+    rows,
+    previewCount,
+    sunShare,
+    moves,
+  };
   // The same object while each of its parts is, so the studio's memoised parts stay put.
   // biome-ignore lint/correctness/useExhaustiveDependencies: every part of the screen is a dependency
-  return useMemo(() => parts, Object.values(parts));
+  const screen = useMemo(() => parts, Object.values(parts));
+  const drawn = useMemo(() => ({ shown, shadeCuts }), [shown, shadeCuts]);
+  return { screen, drawn };
 }

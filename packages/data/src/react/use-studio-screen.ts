@@ -261,6 +261,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     lineUp,
     road,
     objects: objects.screen,
+    objectsDrawn: objects.drawn,
     lidar: lidar.screen,
     ...shade,
     editing,

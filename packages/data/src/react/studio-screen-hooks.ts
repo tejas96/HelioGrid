@@ -11,8 +11,10 @@ export type {
 export type { LineUpMoves, LineUpScreen } from './line-up-view';
 export type {
   FoundCounts,
+  ObjectListed,
   ObjectPicked,
   ObjectShown,
+  ObjectsDrawn,
   ObjectsMoves,
   ObjectsNote,
   ObjectsScreen,

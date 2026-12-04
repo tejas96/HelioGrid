@@ -143,10 +143,27 @@ export interface ObjectsMoves {
   readonly placePreview: () => void;
 }
 
+/** One thing in the Objects list. */
+export interface ObjectListed {
+  readonly id: string;
+  readonly kind: ObjectKind;
+}
+
+/**
+ * What the 3D scene draws of the step, which moves with the model (a roof's height in hand): its
+ * own fields of the studio, so the step's view stays one object through a slide.
+ */
+export interface ObjectsDrawn {
+  readonly shown: readonly ObjectShown[];
+  /** Where the scan's shade is cut in 3D: each found thing turned to cast none. */
+  readonly shadeCuts: readonly ObjectShadeCut[];
+}
+
 export interface ObjectsScreen {
   /** The Objects step is in hand. */
   readonly here: boolean;
-  readonly shown: readonly ObjectShown[];
+  /** The things on the design, by name, for the Objects list: the same while none changes. */
+  readonly list: readonly ObjectListed[];
   /** The things on the design. */
   readonly count: number;
   readonly state: ObjectsStepState;
@@ -159,7 +176,5 @@ export interface ObjectsScreen {
   readonly previewCount: number;
   /** With the Sun on, the share of its roof's yearly sun the picked thing takes; else `null`. */
   readonly sunShare: number | null;
-  /** Where the scan's shade is cut in 3D: each found thing turned to cast none. */
-  readonly shadeCuts: readonly ObjectShadeCut[];
   readonly moves: ObjectsMoves;
 }

@@ -64,6 +64,13 @@ export function useModelParts(files: readonly string[]): {
         .then((parts) => {
           if (!live) return;
           setCome((before) => (before.has(file) ? before : new Map(before).set(file, parts)));
+          // A file read on a later try is no longer failed: its things are drawn as the model.
+          setFailed((before) => {
+            if (!before.has(file)) return before;
+            const after = new Set(before);
+            after.delete(file);
+            return after;
+          });
         })
         .catch(() => {
           if (live) setFailed((before) => new Set(before).add(file));
