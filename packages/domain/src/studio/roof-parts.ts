@@ -161,6 +161,19 @@ export interface RoofSide {
   readonly stairsBy?: ValueSetter;
 }
 
+/** A curve is at least this many sides: five taps on one circle (`roof-curves.ts`). */
+export const ROOF_CURVE_SIDES_MIN = 4;
+
+/**
+ * Sides of a roof that are one round side (the pencil plan's 4.4): side `from` and the `sides − 1`
+ * after it, counted round the corners. The corners stay the roof's shape — area, setbacks, shade
+ * and every hit test read them — and the mark says the person sees one smooth side.
+ */
+export interface RoofCurve {
+  readonly from: number;
+  readonly sides: number;
+}
+
 /** The shape of a roof's top (`roof-material.ts`), and what each shape needs beyond the one slope. */
 /** One face of a roof of any shape, drawn by hand. */
 export interface HandFaceSet {

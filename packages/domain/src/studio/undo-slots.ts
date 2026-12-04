@@ -1,4 +1,5 @@
 import type { History } from './history';
+import { linesWalk } from './roof-line-hand';
 import type { RoofStepState } from './roof-step-state';
 
 /**
@@ -39,9 +40,12 @@ export function undoSlotsOf(step: RoofStepState, seen: HistorySeen): UndoSlots {
   const { walked } = seen;
   const redo = seen.undone;
   if (step.kind === 'drawing') {
-    // Between the faces drawn by hand, with no corner in hand, Undo and Redo walk the history.
-    const between = step.faces !== undefined && step.corners.length === 0 && step.wiped === null;
-    const corner = step.corners.length > 0 || step.wiped !== null || step.undone === true;
+    // Between the faces drawn by hand, or the lines traced on a roof, with no corner in hand, Undo
+    // and Redo walk the history.
+    const loose = step.lines !== undefined && !linesWalk(step.lines);
+    const tracing = step.faces !== undefined || linesWalk(step.lines);
+    const between = tracing && step.corners.length === 0 && step.wiped === null;
+    const corner = step.corners.length > 0 || step.wiped !== null || step.undone === true || loose;
     return between ? { undo: corner || walked, redo } : { undo: corner, redo: false };
   }
   return { undo: walked || (step.kind === 'idle' && Boolean(step.left)), redo };

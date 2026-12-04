@@ -38,6 +38,16 @@ export function StudioDraftMarks({
   return (
     <>
       <svg className="hg-roof-lines" aria-hidden="true">
+        {/* Lines traced that wait for another to meet them: drawn as the draft is. */}
+        {draft.loose.map((line) => {
+          const pts = line.map(pointText).join(';');
+          return (
+            <g key={`loose${pts}`}>
+              <path className="hg-roof-halo" data-pts={pts} />
+              <path className="hg-roof-line" data-pts={pts} />
+            </g>
+          );
+        })}
         <path className="hg-roof-halo" data-pts={outline} />
         <path className="hg-roof-line" data-pts={outline} />
         {draft.stretch !== null ? (
@@ -68,6 +78,19 @@ export function StudioDraftMarks({
         ) : null}
       </svg>
       <div className="hg-roof-on" data-draft="true">
+        {draft.loose.flatMap((line) =>
+          [line[0], line.at(-1)].map((end) =>
+            end === undefined ? null : (
+              <span
+                key={`loose${line.map(pointText).join(';')}@${pointText(end)}`}
+                className="hg-roof-at"
+                data-at={pointText(end)}
+              >
+                <span className="hg-roof-dot" />
+              </span>
+            ),
+          ),
+        )}
         {draft.corners.map((corner, i) => (
           <span
             // biome-ignore lint/suspicious/noArrayIndexKey: a corner is its place in the draft

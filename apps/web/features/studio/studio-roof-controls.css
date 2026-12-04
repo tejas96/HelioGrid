@@ -299,3 +299,11 @@
 .hg-roof-at[data-tag="true"] {
   z-index: 2;
 }
+
+/* A face's arrow takes a tap (the pencil plan's 4.2): the arrow is drawn with the roof's sides,
+   and its 44 px target here holds nothing to see. */
+.hg-roof-arrow-hit {
+  display: block;
+  inline-size: var(--sp-4);
+  block-size: var(--sp-4);
+}

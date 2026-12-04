@@ -3,6 +3,7 @@ import type { LaidPicture, LaidPlan } from './own-picture';
 import type { FlatRoofWear } from './roof-look-kinds';
 import type {
   RoofColourSet,
+  RoofCurve,
   RoofHeight,
   RoofKindSet,
   RoofMaterialSet,
@@ -175,6 +176,8 @@ export interface Roof {
    * corners reads as no entry at all (`roofSidesOf`).
    */
   readonly sides?: readonly RoofSide[];
+  /** Sides that are one round side; one that no longer fits the corners reads as none (`roofCurvesOf`). */
+  readonly curves?: readonly RoofCurve[];
 }
 
 export interface StudioDocument {

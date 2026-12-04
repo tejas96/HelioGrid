@@ -119,6 +119,8 @@ describe('the roof step: drawing', () => {
       canUndo: true,
       face: null,
       follow: null,
+      line: null,
+      loose: 0,
     });
   });
 

@@ -49,3 +49,13 @@ export function faceClosed(
   const count = held === undefined ? 0 : handFacesKept(held).length;
   return { state: idle({ kind: 'faces_drawn', roof, count }, roof), commit };
 }
+
+/** The number of the face being drawn on its roof: one past the faces it keeps. */
+export function faceNumberOf(
+  state: Extract<RoofStepState, { kind: 'drawing' }>,
+  document: StudioDocument,
+): number | null {
+  if (state.faces === undefined) return null;
+  const roof = document.roofs[state.faces];
+  return roof === undefined ? null : handFacesKept(roof).length + 1;
+}

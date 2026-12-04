@@ -14,6 +14,7 @@ import { studioFacesWords } from './studio-faces';
 import { historyLine } from './studio-history';
 import { drawRefusalOf, studioRoofDrawWords } from './studio-roof-draw';
 import { kindLineWords, roofPlaceLine, roofTopWords } from './studio-roof-kinds';
+import { studioRoofLinesWords } from './studio-roof-lines';
 import {
   type DragFacts,
   type RoofTag,
@@ -164,6 +165,12 @@ function roofSaidLine(t: T, said: RoofSaid, shown: RoofWordsShown): TranslatedTe
       return t(ROOF.cornerPicked);
     case 'corner_removed':
       return t(ROOF.cornerRemoved);
+    case 'line_picked':
+      return studioRoofLinesWords(t).linePicked;
+    case 'line_removed':
+      return studioRoofLinesWords(t).lineRemoved;
+    case 'line_moved':
+      return studioRoofLinesWords(t).lineMoved;
     case 'roof_moved':
       return t(ROOF.roofMoved);
     case 'roof_turned':
@@ -193,6 +200,7 @@ function roofSaidLine(t: T, said: RoofSaid, shown: RoofWordsShown): TranslatedTe
 export function studioRoofWords(t: T) {
   return {
     ...studioRoofDrawWords(t),
+    ...studioRoofLinesWords(t),
     /** The trash on a picked roof. */
     deleteRoof: t(ROOF.deleteRoof),
     /**

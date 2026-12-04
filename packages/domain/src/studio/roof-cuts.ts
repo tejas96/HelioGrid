@@ -1,5 +1,7 @@
 import type { GroundPoint } from './ground';
-import { type BuiltFace, type FaceCorner, type FaceEdge, riseOf } from './roof-faces';
+import type { BuiltFace, FaceCorner, FaceEdge } from './roof-faces';
+import { type FaceToMeet, facesMet } from './roof-faces-meet';
+import { onRingEdge } from './roof-line-cut';
 import { type FlatShape, ringAreaM2, shapeArea, shapeOf, shared, without } from './roof-polygons';
 import { pointInside } from './roof-shape';
 import { type PlanPoint, ringArea } from './wavefront-lines';
@@ -13,7 +15,6 @@ import { runFront } from './wavefront-run';
  */
 
 const RADIANS = Math.PI / 180;
-const FULL_TURN = 360;
 /** Two places this close are one, in metres. */
 const SAME_M = 1e-5;
 /** A half of the ground reaches this far: past any site. */
@@ -232,81 +233,46 @@ export function cutInto(
   return { higher: cutHigher, lower: cutLower };
 }
 
-/** A face drawn by hand: its corners, its slope, and which of its sides is its low side. */
-export interface HandFace {
-  readonly corners: readonly GroundPoint[];
-  readonly slopeDeg: number;
-  readonly lowSide: number;
-}
-
-/** How far a point lies in from a face's low side, square to it. */
-function inFrom(face: HandFace, point: GroundPoint): number {
-  const count = face.corners.length;
-  const from = face.corners[face.lowSide % count] as GroundPoint;
-  const to = face.corners[(face.lowSide + 1) % count] as GroundPoint;
-  const length = Math.hypot(to.east - from.east, to.north - from.north) || 1;
-  const cross =
-    (to.east - from.east) * (point.north - from.north) -
-    (to.north - from.north) * (point.east - from.east);
-  return Math.abs(cross) / length;
-}
-
-/** The height a face's low side starts at: where another face, already placed, reaches it. */
-function footOf(faces: readonly HandFace[], feet: readonly number[], index: number): number {
-  const face = faces[index] as HandFace;
-  const count = face.corners.length;
-  const ends = [face.corners[face.lowSide % count], face.corners[(face.lowSide + 1) % count]];
-  let foot = 0;
-  faces.forEach((other, i) => {
-    if (i === index) return;
-    for (const corner of other.corners) {
-      const reaches = ends.some(
-        (end) =>
-          end !== undefined &&
-          Math.hypot(end.east - corner.east, end.north - corner.north) < SAME_M,
-      );
-      if (reaches)
-        foot = Math.max(foot, (feet[i] as number) + riseOf(other.slopeDeg) * inFrom(other, corner));
-    }
-  });
-  return foot;
-}
+/** A face drawn by hand: its corners, its slope, which of its sides is its low side, and who set the slope. */
+export type HandFace = FaceToMeet;
 
 /**
- * Faces drawn by hand (Any shape), each rising from its own low side. A face whose low side lies
- * on another face's high edge starts at that edge's height, so the faces meet where they touch.
+ * Faces drawn by hand (Any shape), or cut by lines a person traced, standing so they meet where
+ * they touch (`roof-faces-meet.ts`). A side on the outline at the face's foot is its eave.
  */
-export function handFaces(faces: readonly HandFace[]): BuiltFace[] {
-  let feet = faces.map(() => 0);
-  for (let round = 0; round < faces.length; round++) {
-    feet = faces.map((_, i) => footOf(faces, feet, i));
-  }
-  return faces.map((face, i): BuiltFace => {
-    const anticlockwise = ringArea(face.corners.map(planOf)) >= 0;
-    const count = face.corners.length;
-    const ring = anticlockwise ? face.corners : [...face.corners].reverse();
-    const low = anticlockwise
-      ? face.lowSide % count
-      : (count - 2 - (face.lowSide % count) + count) % count;
-    const from = ring[low] as GroundPoint;
-    const to = ring[(low + 1) % count] as GroundPoint;
-    const areaM2 = ringAreaM2(ring);
-    // The face slopes down across its low side, away from its own ground.
-    const downDeg =
-      (Math.atan2(to.north - from.north, -(to.east - from.east)) / RADIANS + FULL_TURN) % FULL_TURN;
+export function handFaces(
+  outline: readonly GroundPoint[],
+  faces: readonly HandFace[],
+): BuiltFace[] {
+  return facesMet(outline, faces).map((met, i): BuiltFace => {
+    const anticlockwise = ringArea(met.corners.map(planOf)) >= 0;
+    const order = met.corners.map((_, k) => k);
+    const ring = anticlockwise ? order : [...order].reverse();
+    const corners = ring.map((k) => ({
+      ...(met.corners[k] as GroundPoint),
+      up: met.heights[k] as number,
+    }));
+    const foot = Math.min(...corners.map((corner) => corner.up));
+    const areaM2 = ringAreaM2(corners);
+    const edges = corners.map((from, k): FaceEdge => {
+      const to = corners[(k + 1) % corners.length] as FaceCorner;
+      const middle = { east: (from.east + to.east) / 2, north: (from.north + to.north) / 2 };
+      const atFoot = Math.max(from.up, to.up) - foot < SAME_EAVE_M;
+      return atFoot && onRingEdge(outline, middle) ? 'eave' : 'hip';
+    });
     return {
       side: i,
       ring: 0,
-      corners: ring.map((point) => ({
-        ...point,
-        up: (feet[i] as number) + riseOf(face.slopeDeg) * inFrom(face, point),
-      })),
-      edges: ring.map((_, edge): FaceEdge => (edge === low ? 'eave' : 'hip')),
-      slopeDeg: face.slopeDeg,
-      downDeg,
+      corners,
+      edges,
+      slopeDeg: met.slopeDeg,
+      downDeg: met.downDeg,
       areaM2,
-      surfaceM2: areaM2 / Math.cos(face.slopeDeg * RADIANS),
+      surfaceM2: areaM2 / Math.cos(met.slopeDeg * RADIANS),
       upper: false,
     };
   });
 }
+
+/** Two heights this close are one, in metres. */
+const SAME_EAVE_M = 1e-3;

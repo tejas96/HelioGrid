@@ -1,5 +1,6 @@
 import type { Roof, StudioDocument } from './document';
 import { hasTwoSlopes, roofFirstSlopeDeg, roofFormOf, roofOverhangM } from './roof-built';
+import { facesMet } from './roof-faces-meet';
 import {
   longestSide,
   MANSARD_BREAK_M,
@@ -8,7 +9,7 @@ import {
   RAISED_WIDTH_SHARE,
   TEETH_DEFAULT,
 } from './roof-forms';
-import { handFacesKept } from './roof-hand-faces';
+import { handFacesDrawn, handFacesKept } from './roof-hand-faces';
 import { roofSidesOf } from './roof-kind';
 import { type RoofFacts, roofShapeNow } from './roof-levels';
 import {
@@ -111,9 +112,10 @@ export function roofNumberOf(
   const roof = document.roofs[at.roof];
   const face = at.key === 'slope' && at.face != null ? at.face : null;
   const slope = roof === undefined || face === null ? undefined : handFacesKept(roof)[face]?.slope;
-  if (shown === null || slope === undefined) return shown;
-  // A face no person set follows the roof's slope as it is now, whatever it stores.
-  const value = slope.setBy === 'person' ? slope.degrees : shown.value;
+  if (shown === null || slope === undefined || roof === undefined || face === null) return shown;
+  // A face no person set follows the roof's slope as it is now, whatever it stores — and where
+  // it meets faces at other slopes, the slope it stands at to meet them.
+  const value = slope.setBy === 'person' ? slope.degrees : metSlopeOf(roof, face, shown.value);
   return {
     ...shown,
     value,
@@ -121,6 +123,23 @@ export function roofNumberOf(
     system: shown.value,
     outside: value < shown.slide.min || value > shown.slide.max,
   };
+}
+
+/** The slope face `face` of a roof stands at to meet the faces round it, the roof's at `roofDeg`. */
+function metSlopeOf(roof: Roof, face: number, roofDeg: number): number {
+  const faces = handFacesKept(roof);
+  if (handFacesDrawn(roof) !== 'whole') return roofDeg;
+  const met = facesMet(
+    roof.corners,
+    faces.map((each) => ({
+      corners: each.corners,
+      lowSide: each.lowSide,
+      slopeDeg: each.slope.setBy === 'person' ? each.slope.degrees : roofDeg,
+      byPerson: each.slope.setBy === 'person',
+    })),
+  )[face];
+  // Shown to a tenth of a degree, as the row reads it.
+  return met === undefined ? roofDeg : Math.round(met.slopeDeg * 10) / 10;
 }
 
 /** A number as it stands on the roof, or on a side named. */

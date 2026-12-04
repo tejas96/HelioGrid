@@ -6,6 +6,7 @@ import {
   focusJobOf,
   ghostOf,
   guideSpansOf,
+  handlesClearOfLines,
   handlesRoofOf,
   heldCircleOf,
   heldCornerOf,
@@ -19,6 +20,7 @@ import {
   roofBarOf,
   roofHandles,
   roofHeightOf,
+  roofLinesOf,
   roofMarksOf,
   roofStartHeightM,
   type StudioDocument,
@@ -46,7 +48,10 @@ interface RoofStepViewFacts {
 }
 
 /** The parts of the roof step's view the roofs as shown alone decide: no move of the step's. */
-type ShownParts = Pick<RoofStepView, 'heights' | 'roofMarks' | 'cornerNearest' | 'handlesOf'>;
+type ShownParts = Pick<
+  RoofStepView,
+  'heights' | 'roofMarks' | 'cornerNearest' | 'handlesOf' | 'linesOf'
+>;
 
 /** What the roofs as shown decide, built again only when they change — never on a hover. */
 export function roofShownPartsOf(shown: StudioDocument | null, facts: RoofFacts): ShownParts {
@@ -56,8 +61,14 @@ export function roofShownPartsOf(shown: StudioDocument | null, facts: RoofFacts)
     roofMarks: shown === null ? [] : roofMarksOf(shown),
     cornerNearest: (roof, near) => cornerNearest(shown?.roofs[roof]?.corners ?? [], near),
     handlesOf: (roof, gap) => {
-      const corners = shown?.roofs[roof]?.corners;
-      return corners === undefined ? null : roofHandles(corners, gap);
+      const held = shown?.roofs[roof];
+      return held === undefined
+        ? null
+        : handlesClearOfLines(roofHandles(held.corners, gap), held, gap);
+    },
+    linesOf: (roof) => {
+      const held = shown?.roofs[roof];
+      return held === undefined ? [] : roofLinesOf(held);
     },
   };
 }

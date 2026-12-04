@@ -43,6 +43,7 @@ export const STUDIO_MOVE_FIELDS = {
     'heldCorner',
     'cornerNearest',
     'handlesOf',
+    'linesOf',
   ],
   sun: ['light', 'sunBar'],
   roadLine: ['road'],

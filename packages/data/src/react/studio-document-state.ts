@@ -302,12 +302,13 @@ export function useStudioDocument(designId: string, ready: boolean) {
 /** A roof as the wire takes it: its lists plain arrays, as the studio holds them read-only. */
 /** A roof on the wire, kept to the centimetre (E032). */
 function wireRoof(drawn: StudioDocument['roofs'][number]) {
-  const { sides, shape, ...roof } = roofToCentimetre(drawn);
+  const { sides, shape, curves, ...roof } = roofToCentimetre(drawn);
   const lists = { corners: [...roof.corners], edges: [...roof.edges] };
   return {
     ...roof,
     ...lists,
     ...(sides === undefined ? {} : { sides: [...sides] }),
+    ...(curves === undefined ? {} : { curves: [...curves] }),
     ...(shape === undefined ? {} : { shape: wireShape(shape) }),
   };
 }

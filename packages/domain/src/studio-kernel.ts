@@ -93,6 +93,14 @@ export {
   roofShapeNow,
   roofSloped,
 } from './studio/roof-levels';
+export {
+  handFaceTurned,
+  type RoofLineFinished,
+  type RoofLineRefusal,
+  roofLineEndMoved,
+  roofLineFinished,
+  roofLineRemoved,
+} from './studio/roof-line-set';
 export { roofListOf, roofListWithUnclear } from './studio/roof-list-build';
 export {
   cutToEdge,

@@ -4,6 +4,8 @@ import {
   historyRedone,
   historySeenAfter,
   historyUndone,
+  linesRedo,
+  linesWalk,
   NOTHING_SEEN,
   type RoofStepEvent,
   type RoofStepState,
@@ -102,15 +104,21 @@ export function undoRedoOf(
   // the stopped drawing up again.
   // Between the faces drawn by hand, with no corner in hand, they walk the history: Undo takes the
   // last face back, and drawing goes on.
-  const walks = roofStep.kind === 'idle' || facesBetween(roofStep);
+  // So do they between lines traced on a roof: Undo takes the last cut back.
+  const walks = roofStep.kind === 'idle' || facesBetween(roofStep) || linesBetween(roofStep);
   // A length in the box or a drag in hand: Undo puts it back, with or without a past.
   const inHand = roofStep.kind === 'sizing' || roofStep.kind === 'dragging';
   const back =
     inHand ||
     (roofStep.kind === 'drawing' && !walks
-      ? roofStep.corners.length > 0 || roofStep.wiped !== null
+      ? roofStep.corners.length > 0 ||
+        roofStep.wiped !== null ||
+        (roofStep.lines !== undefined && !linesWalk(roofStep.lines))
       : (roofStep.kind === 'idle' && Boolean(roofStep.left)) || (history?.past.length ?? 0) > 0);
-  return { canUndo: back, canRedo: walks && (history?.future.length ?? 0) > 0 };
+  // While lines are traced, Redo waits for a cut Undo took back: a loose line since drops it.
+  const redoes =
+    roofStep.kind !== 'drawing' || roofStep.lines === undefined || linesRedo(roofStep.lines);
+  return { canUndo: back, canRedo: walks && redoes && (history?.future.length ?? 0) > 0 };
 }
 
 /**
@@ -136,6 +144,19 @@ export function facesBetween(step: RoofStepState): boolean {
   return (
     step.kind === 'drawing' &&
     step.faces !== undefined &&
+    step.corners.length === 0 &&
+    step.wiped === null
+  );
+}
+
+/**
+ * Tracing lines on a roof, between two lines: nothing drawn, none wiped, and the last line not one
+ * that waits loose; Undo and Redo walk the design, and a line that cut the roof goes back.
+ */
+export function linesBetween(step: RoofStepState): boolean {
+  return (
+    step.kind === 'drawing' &&
+    linesWalk(step.lines) &&
     step.corners.length === 0 &&
     step.wiped === null
   );
@@ -180,14 +201,16 @@ export function undoRedoMoves(args: {
       if (args.dropInHand()) return;
       const now = step.current;
       const left = now.kind === 'idle' && Boolean(now.left);
-      if (facesBetween(now)) walk(true);
+      if (facesBetween(now) || linesBetween(now)) walk(true);
       else if (now.kind === 'drawing' || left) act({ kind: 'undo_corner' });
       else if (now.kind === 'sizing' || now.kind === 'dragging' || now.kind === 'typing')
         act({ kind: 'cancel' });
       else walk(true);
     },
     redo: () => {
-      if (step.current.kind === 'idle' || facesBetween(step.current)) walk(false);
+      const now = step.current;
+      const lines = now.kind === 'drawing' && now.lines !== undefined;
+      if (now.kind === 'idle' || facesBetween(now) || (lines && linesRedo(now.lines))) walk(false);
     },
   };
 }

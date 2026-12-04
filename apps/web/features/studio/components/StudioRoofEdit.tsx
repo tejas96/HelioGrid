@@ -3,8 +3,10 @@ import type { SunlessStudio } from '@heliogrid/data/react';
 import type { EdgeView, GroundPoint, RoofGrip, RoofMarksView } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { type FocusAfter, landFocusOn, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
+import { useMemo, useRef } from 'react';
 import type { PressActs } from '../hooks/use-roof-press';
 import { pointText } from './roof-marks-place';
+import { FaceArrows, LineTargets, PickedLine } from './StudioRoofLineEdit';
 
 /** The angle of a picked corner stands this many × steps out, past its ×. */
 const ANGLE_OUT = 2.2;
@@ -230,8 +232,23 @@ export function StudioRoofEdit({
   picked: boolean;
 }) {
   const facts: RoofFacts = { roof, index, studio, words, press, afterRemove };
+  // A line picked from the keyboard hands focus to its ×, which stands in this holder.
+  const removeHolder = useRef<HTMLSpanElement>(null);
+  const toRemove: FocusAfter = useMemo(
+    () => ({
+      current: {
+        focus: (options) =>
+          removeHolder.current?.querySelector<HTMLElement>('button')?.focus(options),
+      },
+    }),
+    [],
+  );
   const step = studio.roofStep;
-  const tools = picked && (step.kind === 'idle' || step.kind === 'dragging');
+  // While a line is picked, its × and ends are the roof's tools: the handles step aside.
+  const linePicked =
+    (step.kind === 'idle' && step.line != null) ||
+    (step.kind === 'dragging' && step.grip.kind === 'line_end');
+  const tools = picked && !linePicked && (step.kind === 'idle' || step.kind === 'dragging');
   return (
     <div className="hg-roof-on">
       {/* The + dragged out stays mounted under the pointer, or its let-go is lost; unseen meanwhile. */}
@@ -239,8 +256,24 @@ export function StudioRoofEdit({
       (step.kind === 'idle' || (step.kind === 'dragging' && step.grip.kind === 'plus')) ? (
         <EdgePluses facts={facts} away={step.kind !== 'idle'} />
       ) : null}
+      {/* The arrows of the picked roof's faces turn them; its picked line shows its × and ends. */}
+      {picked && step.kind === 'idle' ? (
+        <FaceArrows index={index} studio={studio} words={words} />
+      ) : null}
+      {/* Each line is a control too, so the keyboard picks it as a tap does. */}
+      {picked && step.kind === 'idle' && step.line == null ? (
+        <LineTargets index={index} studio={studio} words={words} afterPick={toRemove} />
+      ) : null}
       <CornerDots facts={facts} />
       <PickedCorner facts={facts} />
+      <PickedLine
+        index={index}
+        studio={studio}
+        words={words}
+        press={press}
+        afterRemove={afterRemove}
+        removeHolder={removeHolder}
+      />
       {tools ? <RoofHandles facts={facts} /> : null}
     </div>
   );

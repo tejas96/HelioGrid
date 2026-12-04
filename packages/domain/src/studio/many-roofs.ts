@@ -4,6 +4,7 @@
  * the 3D model's shape. The geometry behind them is the kernel's (`../studio-kernel.ts`).
  */
 export * from './compass';
+export * from './roof-curves';
 export * from './roof-dress';
 export * from './roof-height-pull';
 export * from './roof-kind';
@@ -14,6 +15,15 @@ export {
   roofStartHeightM,
   roofTopsM,
 } from './roof-levels';
+export {
+  type LineAct,
+  type LineEndMover,
+  type LineRef,
+  type LinesInHand,
+  linesRedo,
+  linesWalk,
+} from './roof-line-hand';
+export * from './roof-lines';
 export * from './roof-list';
 export * from './roof-look';
 export * from './roof-look-colour';
