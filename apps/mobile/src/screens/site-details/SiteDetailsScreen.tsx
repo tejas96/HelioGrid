@@ -14,19 +14,14 @@ import {
   type SiteDetailsActs,
   useFormat,
 } from '@heliogrid/ui';
-import {
-  StackActions,
-  type StaticScreenProps,
-  useNavigation,
-  usePreventRemove,
-} from '@react-navigation/native';
+import { StackActions, type StaticScreenProps, useNavigation } from '@react-navigation/native';
 import { useEffect, useInsertionEffect, useRef } from 'react';
 import { View } from 'react-native';
 import { ShellPage } from '../shell/components/ShellPage';
 import { tabRoute } from '../shell/doors';
 import { useOpenTab } from '../shell/use-open-tab';
 import { sitePinTilesOf } from './components/SitePinTiles';
-import { useToDesign } from './hooks/use-to-design';
+import { useSiteWays } from './hooks/use-site-ways';
 import { styles } from './styles';
 
 /** Site details open at `heliogrid://designs/<id>/site` — from *Create design* and from a design's own page. */
@@ -90,38 +85,34 @@ function ToLead({ label, leadId }: { label: TranslatedText; leadId: string }) {
 export function SiteDetailsScreen({ route }: Props) {
   const { t, locale } = useI18n();
   const format = useFormat();
-  const navigation = useNavigation();
   const openTab = useOpenTab();
   const { designId } = route.params;
-  const toDesign = useToDesign();
+  // The studio, by the page's ways out (`useSiteWays`): a save opens it again on the saved site.
+  const toStudio = useRef<(id: string, saved: boolean) => void>(() => undefined);
   const screen = useSiteDetailsScreen(
     designId,
     { formats: format.pack, language: locale },
-    { toDesign: (id) => toDesign(id, true) },
-  );
-  /* The bar's way back and the system Back both remove the page: each is held while a change stands. */
-  usePreventRemove(screen.changed, ({ data }) =>
-    screen.leave.ask(() => navigation.dispatch(data.action)),
+    { toDesign: (id) => toStudio.current(id, true) },
   );
   const page = siteDetailsPageWords(t);
   const frame = useRef<View>(null);
   const { read } = screen;
   const shown = read.kind === 'ready' ? read.value : null;
-  /* A started design's form came from its studio: its way back opens the studio again. */
-  const leave = () => {
-    if (shown?.started) toDesign(designId, false);
-    else if (navigation.canGoBack()) navigation.goBack();
-    else openTab(tabRoute.leads);
-  };
   const subject = shown?.detail.subject ?? null;
+  const ways = useSiteWays({
+    designId,
+    started: shown?.started ?? false,
+    leadId: subject?.leadId ?? null,
+    changed: screen.changed,
+    ask: screen.leave.ask,
+  });
+  useInsertionEffect(() => {
+    toStudio.current = ways.toDesign;
+  });
   /* A reader without the design grant has nothing to fill here: the design's own page shows the site. */
   const locked = shown !== null && !shown.detail.canEdit;
-  const open = useRef(toDesign);
-  useInsertionEffect(() => {
-    open.current = toDesign;
-  });
   useEffect(() => {
-    if (locked) open.current(designId, false);
+    if (locked) toStudio.current(designId, false);
   }, [locked, designId]);
   const summary = subject === null ? null : forWhoOf(page, subject, format.phone);
   return (
@@ -131,7 +122,7 @@ export function SiteDetailsScreen({ route }: Props) {
         title: page.title,
         ...(summary === null ? {} : { summary }),
         back: page.states.backToList,
-        onBack: leave,
+        onBack: ways.back,
         ...(shown?.started && subject !== null
           ? { actions: <ToLead label={page.backToLead} leadId={subject.leadId} /> }
           : {}),
@@ -165,7 +156,7 @@ export function SiteDetailsScreen({ route }: Props) {
             }}
             saving={screen.saving}
             failure={screen.failure === null ? null : page.saveFailed(screen.failure)}
-            acts={actsOf(screen, leave)}
+            acts={actsOf(screen, ways.cancel)}
             words={siteDetailsWords(t, shown.started)}
           />
         )}
