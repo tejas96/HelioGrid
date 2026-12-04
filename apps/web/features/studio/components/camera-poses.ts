@@ -1,7 +1,7 @@
 'use client';
 import type { GroundBox, StudioView } from '@heliogrid/domain';
 // biome-ignore lint/plugin: the web's three.js camera alone carries out its own poses; the phone opens the studio in its web view
-import { sunViewOf, VIEW_TILT_3D, VIEW_TILT_MAX } from '@heliogrid/domain';
+import { sunViewOf, VIEW_TILT_3D, VIEW_TILT_MAX, zoomFollowsPointer } from '@heliogrid/domain';
 import CameraControlsImpl from 'camera-controls';
 import { MathUtils } from 'three';
 import { fieldOfView, seenPerMetre } from './camera-limits';
@@ -70,9 +70,12 @@ export const POSE: Record<StudioView, { readonly tilt: number; readonly turn: nu
  * drag turns and tilts the camera; on a phone two fingers pinch to zoom and drag to move the
  * view, as on every map — a view that only three fingers could move was one a person could not
  * move (`T-M05-002`). Two fingers up or down together tilt it, and Space + drag moves it on a
- * desktop (`use-camera-hands.ts`).
+ * desktop (`use-camera-hands.ts`). A pinch zooms at the fingers on the map alone
+ * (`zoomFollowsPointer`); in 3D it zooms straight in and out.
  */
-export function bindHands(rig: CameraControlsImpl, top: boolean): void {
+export function bindHands(rig: CameraControlsImpl, view: StudioView): void {
+  const top = view === 'top';
+  rig.dollyToCursor = zoomFollowsPointer(view);
   rig.mouseButtons.left = top ? ACTION.TRUCK : ACTION.ROTATE;
   rig.mouseButtons.right = ACTION.TRUCK;
   rig.mouseButtons.wheel = ACTION.DOLLY;

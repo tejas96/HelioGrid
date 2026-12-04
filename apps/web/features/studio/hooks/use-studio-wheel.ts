@@ -1,7 +1,7 @@
 'use client';
-import type { WheelReading, WheelUnit } from '@heliogrid/domain';
+import type { StudioView, WheelReading, WheelUnit } from '@heliogrid/domain';
 // biome-ignore lint/plugin: the web's three.js camera alone reads its own wheel; the phone opens the studio in its web view
-import { wheelReading, wheelZoomFactor } from '@heliogrid/domain';
+import { wheelReading, wheelZoomFactor, zoomFollowsPointer } from '@heliogrid/domain';
 import CameraControlsImpl from 'camera-controls';
 import { type RefObject, useEffect, useRef } from 'react';
 import type { StudioDrive } from '../components/camera-drive';
@@ -29,11 +29,12 @@ const UNIT_OF: Readonly<Record<number, WheelUnit>> = {
 };
 
 /**
- * The wheel on the map, as a map works: a wheel zooms at the pointer — a mouse wheel, a smooth
- * wheel and a two-finger swipe up or down alike, by the same gentle step whatever the device, the
- * display's scale or the page's zoom makes of it (`wheelReading`, `wheelZoomFactor`); a pinch
- * (which a browser sends as a wheel with Ctrl held) zooms at the fingers; a swipe more sideways
- * than up or down moves the map. The zoom is the studio's own (`zoomAt`), inside the camera's
+ * The wheel on the map, as a map works: a mouse wheel, a smooth wheel and a two-finger swipe up or
+ * down zoom alike, by the same gentle step whatever the device, the display's scale or the page's
+ * zoom makes of it (`wheelReading`, `wheelZoomFactor`); a pinch (which a browser sends as a wheel
+ * with Ctrl held) zooms too; a swipe more sideways than up or down moves the map. On the flat map
+ * a zoom is about the pointer or the fingers; in 3D straight in and out, the middle of the screen
+ * kept (`zoomFollowsPointer`). The zoom is the studio's own (`zoomAt`), inside the camera's
  * limits: the camera library would turn a pinch into a lens zoom its distance limits never see,
  * and counts a wheel's step by the system it runs on. A pinch anywhere on the studio — over a bar
  * or a button too — zooms the map, never the page: WebKit's own pinch (`gesture*`, Safari and the
@@ -44,16 +45,24 @@ export function useStudioWheel(
   map: HTMLElement | null,
   /** The page's own reads of the camera: the ground under a point of the page. */
   drive: RefObject<StudioDrive | null>,
-  /** Reduce Motion: a zoom is set at once. */
-  still: boolean,
+  how: {
+    /** Reduce Motion: a zoom is set at once. */
+    readonly still: boolean;
+    /** The view in hand: a zoom follows the pointer on the map alone (`zoomFollowsPointer`). */
+    readonly view: StudioView;
+  },
   invalidate: () => void,
   /** The person moved the view: loading leaves it where they put it. */
   touched: () => void,
 ): void {
   /** Zooms the map about a point of the page: `factor` times as far, over 1 out, under 1 in. */
+  const { still } = how;
+  const atPointer = zoomFollowsPointer(how.view);
   const zoomAt = (clientX: number, clientY: number, factor: number) => {
     const controls = rig.current;
-    const under = (upM: number) => drive.current?.groundAt(clientX, clientY, upM) ?? null;
+    // No ground to zoom about: the camera zooms about the point it looks at.
+    const under = (upM: number) =>
+      atPointer ? (drive.current?.groundAt(clientX, clientY, upM) ?? null) : null;
     if (controls !== null && zoomRigAbout(controls, under, factor, !still)) invalidate();
   };
   // The newest zoom, read by the listener the effect set once.

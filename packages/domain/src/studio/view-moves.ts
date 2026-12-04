@@ -1,5 +1,6 @@
 import type { GroundPoint } from './ground';
 import type { ScreenPoint } from './screen-shapes';
+import type { StudioView } from './views';
 
 /**
  * The studio camera's own moves (`T-M05-002`): what a wheel asks of it, how far one wheel step
@@ -103,6 +104,15 @@ export function zoomAbout<View extends ViewStand>(
       north: at.north + (view.target.north - at.north) * share,
     },
   };
+}
+
+/**
+ * Whether a wheel or a pinch zooms about the ground under the pointer (`zoomAbout`): on the flat
+ * map alone, as a map does. In the 3D view and the side views it zooms straight in and out, the
+ * middle of the screen kept, so the view never slides onto what happens to be under the pointer.
+ */
+export function zoomFollowsPointer(view: StudioView): boolean {
+  return view === 'top';
 }
 
 /** Which end of its zoom the camera stands at: there, that way's button goes grey. */

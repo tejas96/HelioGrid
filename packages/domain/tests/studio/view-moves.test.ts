@@ -8,6 +8,7 @@ import {
   wheelZoomFactor,
   zoomAbout,
   zoomEndsOf,
+  zoomFollowsPointer,
 } from '../../src/studio/view-moves';
 
 /**
@@ -279,4 +280,17 @@ describe('twoFingerTilt — how far two fingers tilt the view', () => {
   it('tilts nothing on a screen with no height', () => {
     expect(twoFingerTilt(-100, 0)).toBe(0);
   });
+});
+
+describe('zoomFollowsPointer — where a wheel or a pinch zooms', () => {
+  it('follows the pointer on the flat map, as a map does', () => {
+    expect(zoomFollowsPointer('top')).toBe(true);
+  });
+
+  it.each(['3d', 'north', 'east', 'south', 'west'] as const)(
+    'keeps the middle of the screen in %s: the view never slides onto what is under the pointer',
+    (view) => {
+      expect(zoomFollowsPointer(view)).toBe(false);
+    },
+  );
 });
