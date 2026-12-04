@@ -73,7 +73,7 @@ export function SiteMapTiles({
           center: { lat: at.latitude, lng: at.longitude },
           zoom: ROOF_ZOOM,
           mapTypeId: 'hybrid',
-          // Until the picture paints, the frame's own waiting grid shows through, not the map's grey.
+          // Until the picture paints, the frame's own ground shows through, not the map's grey.
           backgroundColor: 'transparent',
           styles: QUIET_LABELS,
           disableDefaultUI: true,
@@ -133,7 +133,7 @@ export function sitePinTilesOf(
   map: SiteDetailsScreen['map'],
 ): ReactNode | null {
   if (GOOGLE_MAPS_KEY === undefined || pin === null || !map.live) return null;
-  // The map draws under its own grey until its tiles arrive: the frame shows it at once.
+  // The map is clear until its tiles arrive: the frame's own ground shows at once.
   return (
     <SiteMapTiles
       key={map.attempt}
