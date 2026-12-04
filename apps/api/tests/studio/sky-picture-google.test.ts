@@ -5,8 +5,10 @@ import { GoogleSkyPictureSource } from '../../src/modules/studio/internal/sky-pi
 /**
  * The sky picture is two Google Static Maps pictures round the pin (`T-M05-002a`), asked side by
  * side: zoom 20 is the sharp centre — measured in 4 Indian cities at 3–6× the fine detail of zoom 19
- * enlarged — and zoom 19 the surround, twice the ground. Both 1,280 px a side, JPEG. Where Google
- * holds no picture it answers 200 with a small grey one, so a picture under 40 KB is not covered.
+ * enlarged — and zoom 18 the surround, four times its side: a big site shows whole, as Reslink's
+ * one zoom 18 picture does. Both 1,280 px a side, JPEG. Where Google holds no picture it answers 200
+ * with a small grey one, so a picture under 40 KB is not covered. Where zoom 20 is missing, zoom 19
+ * is the sharp centre.
  */
 
 const OK = 200;
@@ -26,8 +28,9 @@ const Z20 = 20;
 const Z19 = 19;
 const Z18 = 18;
 const Z17 = 17;
-/** The ground each way at Sangli at zoom 19, worked out by hand from the formula below. */
+/** The ground each way at Sangli at zooms 19 and 18, worked out by hand from the formula below. */
 const SANGLI_HALF_AT_19_M = 91.45;
+const SANGLI_HALF_AT_18_M = 182.9;
 const FULL = 40_000;
 const JUST_UNDER = 39_999;
 const SHARP_PICTURE = 210_000;
@@ -65,11 +68,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('the sky picture is a sharp zoom 20 centre over a zoom 19 surround', () => {
-  it('asks zoom 20 and zoom 19, each 640 a side at scale 2, satellite, JPEG, centred on the pin', async () => {
-    googleAnswering({ [Z20]: SHARP_PICTURE, [Z19]: REAL_PICTURE });
+describe('the sky picture is a sharp zoom 20 centre over a zoom 18 surround', () => {
+  it('asks zoom 20 and zoom 18, each 640 a side at scale 2, satellite, JPEG, centred on the pin', async () => {
+    googleAnswering({ [Z20]: SHARP_PICTURE, [Z18]: REAL_PICTURE });
     await new GoogleSkyPictureSource(KEY).pictureAt(SANGLI);
-    expect(zoomsAsked()).toEqual([Z19, Z20]);
+    expect(zoomsAsked()).toEqual([Z18, Z20]);
     for (const url of asked) {
       expect(`${url.origin}${url.pathname}`).toBe('https://maps.googleapis.com/maps/api/staticmap');
       expect(Object.fromEntries(url.searchParams)).toMatchObject({
@@ -83,8 +86,8 @@ describe('the sky picture is a sharp zoom 20 centre over a zoom 19 surround', ()
     }
   });
 
-  it('zoom 20 is the sharp piece about 46 m each way; zoom 19 the surround about 91 m each way', async () => {
-    googleAnswering({ [Z20]: SHARP_PICTURE, [Z19]: REAL_PICTURE });
+  it('zoom 20 is the sharp piece about 46 m each way; zoom 18 the surround about 183 m each way', async () => {
+    googleAnswering({ [Z20]: SHARP_PICTURE, [Z18]: REAL_PICTURE });
     const picture = await new GoogleSkyPictureSource(KEY).pictureAt(SANGLI);
     expect(picture?.credit).toBe('Imagery © Google');
     const [sharp] = picture?.pieces ?? [];
@@ -95,9 +98,10 @@ describe('the sky picture is a sharp zoom 20 centre over a zoom 19 surround', ()
     expect(wide?.bytes.length).toBe(REAL_PICTURE);
     expect(sharp?.mediaType).toBe('image/jpeg');
     expect(halfSide(Z19, SANGLI.latitude)).toBeCloseTo(SANGLI_HALF_AT_19_M, 1);
+    expect(halfSide(Z18, SANGLI.latitude)).toBeCloseTo(SANGLI_HALF_AT_18_M, 1);
     for (const [piece, zoom] of [
       [sharp, Z20],
-      [wide, Z19],
+      [wide, Z18],
     ] as const) {
       const half = halfSide(zoom, SANGLI.latitude);
       for (const side of [piece?.east, piece?.north]) expect(side).toBeCloseTo(half, 0);
@@ -105,66 +109,92 @@ describe('the sky picture is a sharp zoom 20 centre over a zoom 19 surround', ()
     }
     // Each pixel of the 1,280 a side covers the side's share of the ground.
     expect(picture?.metresPerPixel).toBeCloseTo(perPixel(Z20), DIGITS_OF_A_TENTH_MM);
-    expect(picture?.aroundMetresPerPixel).toBeCloseTo(perPixel(Z19), DIGITS_OF_A_TENTH_MM);
-  });
-
-  it('no zoom 20 at the place: zoom 19 alone, as the sharp piece, with no surround', async () => {
-    googleAnswering({ [Z20]: GREY, [Z19]: REAL_PICTURE });
-    const picture = await new GoogleSkyPictureSource(KEY).pictureAt(SANGLI);
-    expect(picture?.pieces[0]?.bytes.length).toBe(REAL_PICTURE);
-    expect(picture?.around).toEqual([]);
-    expect(picture?.aroundMetresPerPixel).toBeNull();
-    expect(picture?.metresPerPixel).toBeCloseTo(perPixel(Z19), DIGITS_OF_A_TENTH_MM);
-  });
-
-  it('a zoom 20 ask that fails still shows zoom 19 alone', async () => {
-    googleAnswering({ [Z20]: { status: SERVER_ERROR }, [Z19]: REAL_PICTURE });
-    const picture = await new GoogleSkyPictureSource(KEY).pictureAt(SANGLI);
-    expect(picture?.pieces[0]?.bytes.length).toBe(REAL_PICTURE);
-    expect(picture?.around).toEqual([]);
+    expect(picture?.aroundMetresPerPixel).toBeCloseTo(perPixel(Z18), DIGITS_OF_A_TENTH_MM);
   });
 
   it.each([
     ['grey', GREY],
     ['refused', { status: SERVER_ERROR }],
-  ])('a zoom 19 answer that is %s still shows zoom 20 alone', async (_case, answer) => {
-    googleAnswering({ [Z20]: SHARP_PICTURE, [Z19]: answer });
+  ])(
+    'no zoom 20 (%s): zoom 19 is the sharp centre, still over the zoom 18 surround',
+    async (_case, answer) => {
+      googleAnswering({ [Z20]: answer, [Z19]: SHARP_PICTURE, [Z18]: REAL_PICTURE });
+      const picture = await new GoogleSkyPictureSource(KEY).pictureAt(SANGLI);
+      expect(zoomsAsked()).toEqual([Z18, Z19, Z20]);
+      expect(picture?.pieces[0]?.bytes.length).toBe(SHARP_PICTURE);
+      expect(picture?.pieces[0]?.east).toBeCloseTo(halfSide(Z19, SANGLI.latitude), 0);
+      expect(picture?.metresPerPixel).toBeCloseTo(perPixel(Z19), DIGITS_OF_A_TENTH_MM);
+      expect(picture?.around[0]?.bytes.length).toBe(REAL_PICTURE);
+      expect(picture?.aroundMetresPerPixel).toBeCloseTo(perPixel(Z18), DIGITS_OF_A_TENTH_MM);
+    },
+  );
+
+  it.each([
+    ['grey', GREY],
+    ['refused', { status: SERVER_ERROR }],
+  ])('no zoom 20 nor 19 (%s): zoom 18 alone, as the sharp piece', async (_case, answer) => {
+    googleAnswering({ [Z20]: GREY, [Z19]: answer, [Z18]: REAL_PICTURE });
     const picture = await new GoogleSkyPictureSource(KEY).pictureAt(SANGLI);
-    expect(picture?.pieces[0]?.bytes.length).toBe(SHARP_PICTURE);
+    expect(picture?.pieces[0]?.bytes.length).toBe(REAL_PICTURE);
+    expect(picture?.metresPerPixel).toBeCloseTo(perPixel(Z18), DIGITS_OF_A_TENTH_MM);
     expect(picture?.around).toEqual([]);
     expect(picture?.aroundMetresPerPixel).toBeNull();
-    expect(picture?.metresPerPixel).toBeCloseTo(perPixel(Z20), DIGITS_OF_A_TENTH_MM);
   });
 
   it.each([
-    ['grey at 20 and 19 drops to 18', { [Z20]: GREY, [Z19]: JUST_UNDER, [Z18]: FULL }, Z18],
+    ['grey', GREY],
+    ['refused', { status: SERVER_ERROR }],
+  ])(
+    'a zoom 18 answer that is %s still shows zoom 20 alone, with no third ask',
+    async (_case, answer) => {
+      googleAnswering({ [Z20]: SHARP_PICTURE, [Z18]: answer });
+      const picture = await new GoogleSkyPictureSource(KEY).pictureAt(SANGLI);
+      expect(zoomsAsked()).toEqual([Z18, Z20]);
+      expect(picture?.pieces[0]?.bytes.length).toBe(SHARP_PICTURE);
+      expect(picture?.around).toEqual([]);
+      expect(picture?.aroundMetresPerPixel).toBeNull();
+      expect(picture?.metresPerPixel).toBeCloseTo(perPixel(Z20), DIGITS_OF_A_TENTH_MM);
+    },
+  );
+
+  it.each([
     [
       'grey at 20, 19 and 18 drops to 17',
-      { [Z20]: GREY, [Z19]: GREY_WITH_CREDIT, [Z18]: GREY, [Z17]: REAL_PICTURE },
-      Z17,
+      { [Z20]: GREY, [Z19]: GREY_WITH_CREDIT, [Z18]: JUST_UNDER, [Z17]: FULL },
     ],
-  ])('%s', async (_case, byZoom, zoom) => {
+    [
+      'zoom 20 refused, 19 and 18 grey, drops to 17',
+      { [Z20]: { status: SERVER_ERROR }, [Z19]: GREY, [Z18]: GREY, [Z17]: REAL_PICTURE },
+    ],
+  ])('%s', async (_case, byZoom) => {
     googleAnswering(byZoom);
     const picture = await new GoogleSkyPictureSource(KEY).pictureAt(SANGLI);
-    expect(zoomsAsked()).toEqual([Z17, Z18, Z19, Z20].filter((at) => at >= zoom));
-    expect(picture?.pieces[0]?.east).toBeCloseTo(halfSide(zoom, SANGLI.latitude), 0);
+    expect(zoomsAsked()).toEqual([Z17, Z18, Z19, Z20]);
+    expect(picture?.pieces[0]?.east).toBeCloseTo(halfSide(Z17, SANGLI.latitude), 0);
     expect(picture?.around).toEqual([]);
   });
 
-  it.each([
-    [
-      'zoom 20 refused and zoom 19 grey',
-      { [Z20]: { status: SERVER_ERROR }, [Z19]: GREY, [Z18]: FULL },
-    ],
-    [
-      'zoom 20 grey and zoom 19 refused',
-      { [Z20]: GREY, [Z19]: { status: SERVER_ERROR }, [Z18]: FULL },
-    ],
-  ])('%s still drops to 18', async (_case, byZoom) => {
-    googleAnswering(byZoom);
+  it('a zoom 18 ask refused at a place with no zoom 20 nor 19 is asked again before zoom 17', async () => {
+    let refused = false;
+    asked.length = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (address: string) => {
+        const url = new URL(address);
+        asked.push(url);
+        const zoom = Number(url.searchParams.get('zoom'));
+        // Google fails the first zoom 18 ask only, as a brief timeout does.
+        if (zoom === Z18 && !refused) {
+          refused = true;
+          return new Response('refused', { status: SERVER_ERROR });
+        }
+        const bytes = zoom === Z18 ? REAL_PICTURE : GREY;
+        return new Response(new Uint8Array(bytes), { status: OK });
+      }),
+    );
     const picture = await new GoogleSkyPictureSource(KEY).pictureAt(SANGLI);
     expect(picture?.pieces[0]?.east).toBeCloseTo(halfSide(Z18, SANGLI.latitude), 0);
-    expect(picture?.around).toEqual([]);
+    expect(asked.map((url) => Number(url.searchParams.get('zoom')))).not.toContain(Z17);
   });
 
   it('grey at every zoom is a place Google does not cover', async () => {
@@ -173,11 +203,12 @@ describe('the sky picture is a sharp zoom 20 centre over a zoom 19 surround', ()
     expect(asked).toHaveLength([Z20, Z19, Z18, Z17].length);
   });
 
-  it('both asks refused rejects, and its message never carries the key', async () => {
-    googleAnswering({ [Z20]: { status: SERVER_ERROR }, [Z19]: { status: SERVER_ERROR } });
+  it('both first asks refused rejects, asks nothing more, and its message never carries the key', async () => {
+    googleAnswering({ [Z20]: { status: SERVER_ERROR }, [Z18]: { status: SERVER_ERROR } });
     const asking = new GoogleSkyPictureSource(KEY).pictureAt(SANGLI);
     await expect(asking).rejects.toThrow('500');
     await expect(asking).rejects.not.toThrow(KEY);
+    expect(zoomsAsked()).toEqual([Z18, Z20]);
   });
 });
 
@@ -186,7 +217,7 @@ describe('a signing secret signs every ask', () => {
   const SECRET = Buffer.from('a test signing key').toString('base64url');
 
   it("signs each ask's path and query, keyed by the decoded secret, in URL-safe base64", async () => {
-    googleAnswering({ [Z20]: SHARP_PICTURE, [Z19]: REAL_PICTURE });
+    googleAnswering({ [Z20]: SHARP_PICTURE, [Z18]: REAL_PICTURE });
     await new GoogleSkyPictureSource(KEY, SECRET).pictureAt(SANGLI);
     expect(asked).toHaveLength(2);
     for (const url of asked) {
@@ -206,7 +237,7 @@ describe('a signing secret signs every ask', () => {
   });
 
   it('without a secret no ask carries a signature', async () => {
-    googleAnswering({ [Z20]: SHARP_PICTURE, [Z19]: REAL_PICTURE });
+    googleAnswering({ [Z20]: SHARP_PICTURE, [Z18]: REAL_PICTURE });
     await new GoogleSkyPictureSource(KEY).pictureAt(SANGLI);
     for (const url of asked) expect(url.searchParams.has('signature')).toBe(false);
   });

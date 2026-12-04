@@ -24,7 +24,8 @@ interface LineUpSource {
 /**
  * The sky picture the line-up reads: the surround where there is one, else the sharp centre. The
  * line-up's grid reaches at least 50 m each way; the ~91 m sharp centre would put its credit strip
- * and its edge inside it and weaken the match, while the ~183 m surround keeps both outside.
+ * and its edge inside it and weaken the match, while the ~366 m surround keeps both outside. Its
+ * 0.29 m pixels are finer than the grid's 0.5 m cells, so it finds the same shift as the centre.
  */
 export function lineUpPiecesOf(picture: LineUpSource): readonly SkyPicturePiece[] | null {
   if (picture.source !== 'google' || picture.pieces === undefined) return null;
