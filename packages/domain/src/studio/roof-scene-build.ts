@@ -1,7 +1,7 @@
 import type { Roof, StudioDocument } from './document';
 import type { GroundPoint } from './ground';
 import { roofOverhangM } from './roof-built';
-import { facesHeightAt, movedIn } from './roof-cuts';
+import { movedIn } from './roof-cuts';
 import type { BuiltFace } from './roof-faces';
 import { carvedOutOf, roofKindOf, roofSidesOf, standsOn } from './roof-kind';
 import { type RoofFacts, roofFloorM, roofHasWalls, roofOwnHeightM, roofTopsM } from './roof-levels';
@@ -11,7 +11,9 @@ import { type FlatShape, shapeOf, shared, without } from './roof-polygons';
 import type { RoofScene, ScenePrism, SceneWall } from './roof-scene';
 import { parapetPrisms } from './roof-scene-parapets';
 import { type SlopedTop, slopedTops } from './roof-scene-slopes';
+import { wallsToRoof } from './roof-scene-walls';
 import { pointInside } from './roof-shape';
+import { farFrom } from './roof-sight';
 import { type RoofsWorked, roofsWorked } from './roof-worked';
 
 /**
@@ -65,16 +67,23 @@ function flatBody(document: StudioDocument, facts: RoofFacts, at: Standing): Sce
 }
 
 /**
- * A sloped roof's walls up to its low edge, inside its overhang, with no top of their own. A side
- * that another roof meets has no overhang: the wall stands at the outline there, against that
- * roof. A roof too small to keep its overhang keeps its walls at its outline.
+ * A sloped roof's walls up to its low edge, inside its overhang, with no top of their own, and over
+ * that edge up to its faces (`wallsToRoof`). A side that another roof meets has no overhang: the
+ * wall stands at the outline there, against that roof. A roof too small to keep its overhang keeps
+ * its walls at its outline.
  */
 function slopedWalls(
   at: Standing,
   facts: RoofFacts,
   stretches: readonly (readonly EdgeStretch[])[],
   faces: readonly BuiltFace[],
-): { readonly prisms: ScenePrism[]; readonly walls: SceneWall[] } {
+): {
+  readonly prisms: ScenePrism[];
+  readonly walls: SceneWall[];
+  /** The lines the walls stand on, and the most any side stands in from the outline. */
+  readonly rings: readonly (readonly GroundPoint[])[];
+  readonly reachM: number;
+} {
   const own = roofOverhangM(at.roof, facts);
   const sides = roofSidesOf(at.roof);
   const overs = at.roof.corners.map((_, side) => {
@@ -85,9 +94,11 @@ function slopedWalls(
   });
   const moved = overs.some((over) => over > 0) ? movedIn(at.roof.corners, overs) : [];
   const inside = moved.length > 0 ? moved : [at.roof.corners];
-  // A roof whose low edge is at its foot has no wall to stand: a dormer no higher than its roof.
-  if (at.topM - at.footM < SAME_M) return { prisms: [], walls: [] };
-  const walls = raisedEaveWalls(at, inside, faces);
+  // Above the low edge every side of the walls' line rises on until it meets the roof.
+  const walls = wallsToRoof(at.index, at.topM, inside, faces);
+  const lines = { rings: inside, reachM: Math.max(0, ...overs) };
+  // A roof whose low edge is at its foot has no wall under it: a dormer no higher than its roof.
+  if (at.topM - at.footM < SAME_M) return { prisms: [], walls, ...lines };
   const prisms = inside.map(
     (outer): ScenePrism => ({
       roof: at.index,
@@ -99,66 +110,7 @@ function slopedWalls(
       top: 'none',
     }),
   );
-  return { prisms, walls };
-}
-
-/** Two directions this close to parallel, as the sine of the angle between them, run the same way. */
-const PARALLEL = 1e-3;
-
-/** The edge of the walls' ring that stands under a side: parallel to it and nearest its middle. */
-function wallLineUnder(
-  ring: readonly GroundPoint[],
-  from: GroundPoint,
-  to: GroundPoint,
-): readonly [GroundPoint, GroundPoint] | null {
-  const along = Math.hypot(to.east - from.east, to.north - from.north);
-  const middle = { east: (from.east + to.east) / 2, north: (from.north + to.north) / 2 };
-  let best: readonly [GroundPoint, GroundPoint] | null = null;
-  let nearest = Number.POSITIVE_INFINITY;
-  ring.forEach((a, i) => {
-    const b = ring[(i + 1) % ring.length] as GroundPoint;
-    const length = Math.hypot(b.east - a.east, b.north - a.north);
-    const cross =
-      ((to.east - from.east) * (b.north - a.north) - (to.north - from.north) * (b.east - a.east)) /
-      (along * length || 1);
-    const far = Math.hypot(
-      (a.east + b.east) / 2 - middle.east,
-      (a.north + b.north) / 2 - middle.north,
-    );
-    if (Math.abs(cross) < PARALLEL && far < nearest) {
-      nearest = far;
-      best = [a, b];
-    }
-  });
-  return best;
-}
-
-/**
- * The walls under a sloped roof's raised eaves (G010): where a side's eave stands above the roof's
- * low edge, its wall rises from that edge up to the face over it, on the line the walls stand on.
- */
-function raisedEaveWalls(
-  at: Standing,
-  rings: readonly (readonly GroundPoint[])[],
-  faces: readonly BuiltFace[],
-): SceneWall[] {
-  const corners = at.roof.corners;
-  return roofSidesOf(at.roof).flatMap((side, i): SceneWall[] => {
-    const raised = side.eaveM ?? 0;
-    const ring = rings[0];
-    if (raised < SAME_M || ring === undefined) return [];
-    const line = wallLineUnder(
-      ring,
-      corners[i] as GroundPoint,
-      corners[(i + 1) % corners.length] as GroundPoint,
-    );
-    if (line === null) return [];
-    const [from, to] = line;
-    const up = (point: GroundPoint) => at.topM + (facesHeightAt(faces, point) ?? raised);
-    return [
-      { roof: at.index, kind: 'end', from, to, footM: at.topM, fromTopM: up(from), toTopM: up(to) },
-    ];
-  });
+  return { prisms, walls, ...lines };
 }
 
 /** A post's square on the plan, round a point. */
@@ -195,6 +147,34 @@ function posts(document: StudioDocument, at: Standing, underTopM: number): Scene
       top: 'plain',
     };
   });
+}
+
+/**
+ * A wall at the drip edge that the walls' own line takes over: both its ends on one side of the
+ * outline, and that line no farther in than the overhang. An arm too narrow to keep a line inside
+ * its overhang keeps its wall out at the drip edge.
+ */
+function takenOver(
+  wall: SceneWall,
+  corners: readonly GroundPoint[],
+  lines: { readonly rings: readonly (readonly GroundPoint[])[]; readonly reachM: number },
+): boolean {
+  const onOneSide = corners.some((corner, i) => {
+    const next = corners[(i + 1) % corners.length] as GroundPoint;
+    return farFrom(wall.from, corner, next) < SAME_M && farFrom(wall.to, corner, next) < SAME_M;
+  });
+  if (!onOneSide) return false;
+  const middle = {
+    east: (wall.from.east + wall.to.east) / 2,
+    north: (wall.from.north + wall.to.north) / 2,
+  };
+  return lines.rings.some((ring) =>
+    ring.some(
+      (corner, i) =>
+        farFrom(middle, corner, ring[(i + 1) % ring.length] as GroundPoint) <=
+        lines.reachM + SAME_M,
+    ),
+  );
 }
 
 /** One roof's solids and surfaces. A hole draws nothing of its own but its parapets. */
@@ -241,8 +221,14 @@ function roofParts(
       skins: [],
       prisms: [...flatBody(document, facts, at), ...parapets],
     };
-  const body = slopedWalls(walled, facts, stretches, faces);
-  const walls = [...surfaces.walls, ...body.walls];
+  // The walls meet the faces as they stand cut: no wall rises over a part carved out of them.
+  const body = slopedWalls(walled, facts, stretches, top.cut);
+  // The ends the faces close at the drip edge give way to the walls that meet the roof on their
+  // own line: closed out there, an overhang from the walls, they left the building's inside open.
+  const inner = surfaces.walls.filter(
+    (wall) => wall.kind !== 'end' || !takenOver(wall, at.roof.corners, body),
+  );
+  const walls = [...inner, ...body.walls];
   return {
     faces: surfaces.faces,
     walls,

@@ -56,7 +56,11 @@ describe('a side with its eave raised', () => {
       scene.walls.filter((w) => Math.abs(w.from.north - w.to.north) < 1e-6 && w.from.north < 4);
     const plain = roofSceneOf(designOf(gable()), FACTS);
     const raised = roofSceneOf(designOf(gable([{ eaveM: 1 }, {}, {}, {}])), FACTS);
-    expect(alongSouth(plain)).toEqual([]);
+    // A plain eave's wall closes only the overhang's rise: the strip under the face, no higher.
+    const [strip] = alongSouth(plain);
+    expect(Math.max(strip?.fromTopM ?? 0, strip?.toTopM ?? 0)).toBeLessThan(
+      (plain.levels[0]?.topM ?? 0) + FACTS.overhangM,
+    );
     const [wall, ...more] = alongSouth(raised);
     expect(more).toEqual([]);
     const lowEdge = raised.levels[0]?.topM ?? 0;
