@@ -51,19 +51,23 @@ describe.skipIf(skip)('the boot check, over HTTP', () => {
     const signedIn = await http.signIn();
     const reply = await http.call<Answer>('GET', PATH);
     expect(reply.status).toBe(HttpStatus.OK);
-    expect(reply.body.actor?.userId).toBe(signedIn.actor.userId);
-    expect(reply.body.actor?.unitPreference).toBe('metric');
+    // The development number is shared: its saved choices are what the last run or QA visit left,
+    // so the boot check answers what the sign-in answered, never a value fixed here. Its name is
+    // left out: another file's signup may rename it between the two calls.
+    expect(reply.body.actor).toEqual({ ...signedIn.actor, displayName: expect.any(String) });
   });
 
   it('a unit the person saved is the one the session answers', async () => {
-    await http.signIn();
+    const found = (await http.signIn()).actor.unitPreference;
+    const other = found === 'imperial' ? 'metric' : 'imperial';
     try {
-      const saved = await http.call('PATCH', '/users/me', { unitPreference: 'imperial' });
+      const saved = await http.call('PATCH', '/users/me', { unitPreference: other });
       expect(saved.status).toBe(HttpStatus.OK);
       const reply = await http.call<Answer>('GET', PATH);
-      expect(reply.body.actor?.unitPreference).toBe('imperial');
+      expect(reply.body.actor?.unitPreference).toBe(other);
     } finally {
-      await http.call('PATCH', '/users/me', { unitPreference: 'metric' });
+      // The development number is shared: it is left on the unit it was found on.
+      await http.call('PATCH', '/users/me', { unitPreference: found });
     }
   });
 });
