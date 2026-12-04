@@ -1,8 +1,10 @@
 import {
+  OBJECT_FOUND_KEY_MAX,
   OBJECT_HEIGHT_MAX_M,
   OBJECT_HEIGHT_MIN_M,
   OBJECT_KEEP_CLEAR_MAX_M,
   OBJECT_OUTLINE_CORNERS_MAX,
+  OBJECT_OUTLINE_CORNERS_TOTAL_MAX,
   OBJECT_SIZE_MAX_M,
   OBJECT_SIZE_MIN_M,
   OBJECTS_READ_MAX,
@@ -11,7 +13,7 @@ import {
 } from '@heliogrid/domain';
 import { z } from 'zod';
 import { uuidSchema } from '../common';
-import { groundPointSchema, storedName, valueSource } from './roof';
+import { groundPointSchema, setMetres, storedName } from './roof';
 
 /**
  * What stands on and round the roof on the wire (domain's `SiteObject`, `T-M05-003`). Every reader
@@ -19,12 +21,13 @@ import { groundPointSchema, storedName, valueSource } from './roof';
  * document schema is `.strict()`, so a reader from before it refuses a design that carries it.
  */
 
-const setMetres = (min: number, max: number) =>
-  z.object({ metres: z.number().min(min).max(max), ...valueSource }).strict();
 const setSwitch = z.object({ on: z.boolean(), setBy: z.enum(VALUE_SETTERS) }).strict();
 const objectSize = setMetres(OBJECT_SIZE_MIN_M, OBJECT_SIZE_MAX_M);
 /** The finder's key of a found thing: its kind and where it stands, made in the browser. */
-const foundKey = z.string().regex(/^[a-z0-9:._-]{1,60}$/);
+const foundKey = z
+  .string()
+  .max(OBJECT_FOUND_KEY_MAX)
+  .regex(/^[a-z0-9:._-]+$/);
 
 export const siteObjectSchema = z
   .object({
@@ -45,13 +48,19 @@ export const siteObjectSchema = z
   .strict();
 export type SiteObjectWire = z.infer<typeof siteObjectSchema>;
 
-/** The things a design holds: up to `OBJECTS_READ_MAX`, each id once. */
+/** The things a design holds: up to `OBJECTS_READ_MAX`, each id once, their outlines within the total. */
 export const siteObjectsSchema = z
   .array(siteObjectSchema)
   .max(OBJECTS_READ_MAX)
   .refine((objects) => new Set(objects.map((object) => object.id)).size === objects.length, {
     message: 'Each thing on the design has its own id.',
-  });
+  })
+  .refine(
+    (objects) =>
+      objects.reduce((sum, object) => sum + (object.outline?.length ?? 0), 0) <=
+      OBJECT_OUTLINE_CORNERS_TOTAL_MAX,
+    { message: 'The things hold more outline corners than a design keeps.' },
+  );
 
 /** The found things a person answered, by the finder's key. */
 export const objectsSettledSchema = z.array(foundKey).max(OBJECTS_SETTLED_MAX);

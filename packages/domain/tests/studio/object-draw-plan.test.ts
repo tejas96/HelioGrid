@@ -7,7 +7,12 @@ import {
   objectDrawCostOf,
   objectDrawPlanOf,
 } from '../../src/studio/object-draw-plan';
-import { OBJECT_KIND_FACTS, OBJECT_KINDS, OBJECTS_MAX } from '../../src/studio/site-objects';
+import {
+  OBJECT_KIND_FACTS,
+  OBJECT_KINDS,
+  OBJECT_OUTLINE_CORNERS_MAX,
+  OBJECTS_MAX,
+} from '../../src/studio/site-objects';
 
 /**
  * The speed budget (`T-M05-003`, PR 1): whatever a design holds, up to 500 things, the things cost
@@ -33,6 +38,18 @@ describe('the draw plan', () => {
   ])('%s stays inside the budget', (_name, list) => {
     const cost = objectDrawCostOf(list, objectDrawPlanOf(list));
     expect(cost.calls).toBeLessThanOrEqual(OBJECT_DRAW_CALLS_MAX);
+    expect(cost.triangles).toBeLessThanOrEqual(OBJECT_TRIANGLES_MAX);
+  });
+
+  it('500 neighbours on outlines of the most corners are one merged block inside the budget', () => {
+    const list = Array.from({ length: OBJECTS_MAX }, (_, i) => ({
+      id: `n${i}`,
+      kind: 'neighbour',
+      rank: i,
+      corners: OBJECT_OUTLINE_CORNERS_MAX,
+    }));
+    const cost = objectDrawCostOf(list, objectDrawPlanOf(list));
+    expect(cost.calls).toBe(1);
     expect(cost.triangles).toBeLessThanOrEqual(OBJECT_TRIANGLES_MAX);
   });
 

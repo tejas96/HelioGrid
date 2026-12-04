@@ -311,6 +311,8 @@ DONE WHEN — chunk 2, Place:
 - A picked thing: a blue ring, the orange keep-clear band in its true shape, the one small bar, the lengths to the two nearest sides; a drag moves it; Copy, Delete; the sheet (Width, Height, Keep clear, Casts shadow, Blocks panels) with the studio's sliders; every act is one Undo step, and Redo walks them back.
 - The camera rule of this step lets the aim rise to the roof top and come closer than the roof step's limit, so a thing on the roof can be seen close.
 - A thing on a roof rides with it (move, height, delete), in the same Undo step.
+- A site pin fixed by a few metres carries every thing back with the roofs, so each stays on its house (`drawingsAfterPinMove`).
+- A change whose save would pass the api's size limit is refused, and the bar says the design is full: the caps on things and roofs each fit, but a design at both caps would not.
 
 DONE WHEN — chunk 3, Shade:
 - A hand-added thing casts from its shade shapes in 3D and in the one shade model: its shadow, the Sunlight number and the sun chart change together; a delete or Undo takes all three back. A tree's crown lets some light through.

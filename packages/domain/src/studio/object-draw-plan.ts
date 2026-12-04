@@ -28,6 +28,8 @@ export interface ObjectToDraw {
   readonly id: string;
   readonly kind: string;
   readonly rank: number;
+  /** A neighbour's outline corners; absent, its block is a box. */
+  readonly corners?: number;
 }
 
 /** What a plan costs. */
@@ -36,8 +38,22 @@ export interface ObjectDrawCost {
   readonly triangles: number;
 }
 
-/** A plain box: 12 triangles, and one draw call shared by every boxed thing. */
+/** A plain box: 12 triangles; a plain round: 64. Each form is one shared mesh, one draw call. */
 const BOX_TRIANGLES = 12;
+const ROUND_TRIANGLES = 64;
+
+/** A block on an outline of `corners` corners: its walls, its top and its foot. */
+const blockTriangles = (corners: number) => 2 * corners + 2 * (corners - 2);
+
+function plainCost(
+  form: string,
+  corners: number | undefined,
+): { group: string; triangles: number } {
+  if (form === 'round') return { group: 'plain:round', triangles: ROUND_TRIANGLES };
+  // Every neighbour's block is laid into one merged mesh: one call for them all.
+  if (form === 'block') return { group: 'plain:block', triangles: blockTriangles(corners ?? 4) };
+  return { group: 'plain:box', triangles: BOX_TRIANGLES };
+}
 
 /** What a set of looks costs: one call per material per (model, level) in use, one per plain form. */
 export function objectDrawCostOf(
@@ -51,8 +67,9 @@ export function objectDrawCostOf(
     if (look === 'shade') continue;
     const facts = OBJECT_KIND_FACTS[objectKindOf(thing.kind)];
     if (look === 'box' || facts.cost === null) {
-      groups.set(`plain:${facts.form === 'round' ? 'round' : 'box'}`, 1);
-      triangles += facts.form === 'round' ? 64 : BOX_TRIANGLES;
+      const plain = plainCost(facts.cost === null ? facts.form : 'box', thing.corners);
+      groups.set(plain.group, 1);
+      triangles += plain.triangles;
       continue;
     }
     const level = LEVELS.indexOf(look);

@@ -46,7 +46,7 @@ export const valueSource = {
   setBy: z.enum(VALUE_SETTERS),
   tier: z.enum(PROVENANCE_TIERS).optional(),
 };
-const setMetres = (min: number, max: number) =>
+export const setMetres = (min: number, max: number) =>
   z.object({ metres: z.number().min(min).max(max), ...valueSource }).strict();
 const setDegrees = z
   .object({ degrees: z.number().min(0).max(SLOPE_MAX_DEG), ...valueSource })

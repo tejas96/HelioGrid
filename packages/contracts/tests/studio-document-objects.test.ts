@@ -1,4 +1,9 @@
-import { OBJECTS_MAX } from '@heliogrid/domain';
+import {
+  OBJECT_FOUND_KEY_MAX,
+  OBJECT_OUTLINE_CORNERS_MAX,
+  OBJECT_OUTLINE_CORNERS_TOTAL_MAX,
+  OBJECTS_MAX,
+} from '@heliogrid/domain';
 import { describe, expect, it } from 'vitest';
 import { studioDocumentSchema } from '../src';
 
@@ -10,6 +15,8 @@ import { studioDocumentSchema } from '../src';
  */
 const base = { schemaVersion: 1, picture: null, drawnOn: null, roofs: [], pictureScale: 1 };
 const id = (n: number) => `6f1e8c2a-0b7d-4c35-9a51-${String(n).padStart(12, '0')}`;
+const corners = (count: number) =>
+  Array.from({ length: count }, (_, i) => ({ east: i, north: i % 2 }));
 const tank = (n: number) => ({
   id: id(n),
   kind: 'water_tank',
@@ -51,6 +58,14 @@ describe('objects on the stored design', () => {
     expect(read.success && read.data.objectsSettled).toEqual(['tree:12.5:-3.0']);
   });
 
+  it('outlines up to the design’s total read', () => {
+    const outlined = Array.from(
+      { length: OBJECT_OUTLINE_CORNERS_TOTAL_MAX / OBJECT_OUTLINE_CORNERS_MAX },
+      (_, n) => ({ ...tank(n), outline: corners(OBJECT_OUTLINE_CORNERS_MAX) }),
+    );
+    expect(studioDocumentSchema.safeParse({ ...base, objects: outlined }).success).toBe(true);
+  });
+
   it(`holds up to ${OBJECTS_MAX} things, and refuses one more`, () => {
     const full = Array.from({ length: OBJECTS_MAX }, (_, n) => tank(n));
     expect(studioDocumentSchema.safeParse({ ...base, objects: full }).success).toBe(true);
@@ -82,6 +97,23 @@ describe('objects on the stored design', () => {
       ],
     ],
   ])('%s is refused', (_why, objects) => {
+    expect(studioDocumentSchema.safeParse({ ...base, objects }).success).toBe(false);
+  });
+
+  it.each([
+    [
+      'an outline past its corners',
+      [{ ...tank(1), outline: corners(OBJECT_OUTLINE_CORNERS_MAX + 1) }],
+    ],
+    [
+      'outlines past the design’s total',
+      Array.from(
+        { length: OBJECT_OUTLINE_CORNERS_TOTAL_MAX / OBJECT_OUTLINE_CORNERS_MAX + 1 },
+        (_, n) => ({ ...tank(n), outline: corners(OBJECT_OUTLINE_CORNERS_MAX) }),
+      ),
+    ],
+    ['a found key past its length', [{ ...tank(1), found: 'k'.repeat(OBJECT_FOUND_KEY_MAX + 1) }]],
+  ])('%s is refused, so a design at every cap stays a save the api reads', (_why, objects) => {
     expect(studioDocumentSchema.safeParse({ ...base, objects }).success).toBe(false);
   });
 });

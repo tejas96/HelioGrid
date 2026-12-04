@@ -1,5 +1,5 @@
 import type { ProvenanceTier } from '../format/qualified';
-import type { GroundPoint } from './ground';
+import { type GroundPoint, toCentimetre } from './ground';
 import type { ObjectKindFacts, ObjectTab } from './object-kind-facts';
 import { ROOF_KINDS } from './object-kinds-roof';
 import { ROUND_KINDS } from './object-kinds-round';
@@ -15,8 +15,14 @@ import type { SetMetres, ValueSetter } from './roof-parts';
 export const OBJECTS_MAX = 500;
 /** A stored design is read with up to this many; a save over it is refused. */
 export const OBJECTS_READ_MAX = 500;
-/** How many found things a design remembers as answered (added, kept or removed). */
-export const OBJECTS_SETTLED_MAX = 2_000;
+/**
+ * How many found things a design remembers as answered (added, kept or removed): one for each
+ * thing a design can hold. With the caps below it keeps a design at every cap — roofs and things —
+ * under the save's size limit.
+ */
+export const OBJECTS_SETTLED_MAX = 500;
+/** A found thing's key: its kind and its place, short enough for the save's size limit. */
+export const OBJECT_FOUND_KEY_MAX = 24;
 /** A thing's width or depth: a thin pipe up to a transmission line's span. */
 export const OBJECT_SIZE_MIN_M = 0.05;
 export const OBJECT_SIZE_MAX_M = 200;
@@ -26,7 +32,9 @@ export const OBJECT_HEIGHT_MAX_M = 150;
 /** The gap panels keep round a thing. */
 export const OBJECT_KEEP_CLEAR_MAX_M = 20;
 /** A neighbour's outline read from the scan: 3 to this many corners. */
-export const OBJECT_OUTLINE_CORNERS_MAX = 100;
+export const OBJECT_OUTLINE_CORNERS_MAX = 24;
+/** How many outline corners a design's things hold in all, for the save's size limit. */
+export const OBJECT_OUTLINE_CORNERS_TOTAL_MAX = 300;
 /** The two switches each thing has, as Reslink has them. */
 export const OBJECT_SWITCHES = ['castsShadow', 'blocksPanels'] as const;
 export type ObjectSwitch = (typeof OBJECT_SWITCHES)[number];
@@ -133,10 +141,6 @@ export function objectKindsOn(tab: ObjectTab): readonly ObjectKind[] {
 }
 
 const centimetre = (metres: number) => Math.round(metres * 100) / 100;
-const pointToCentimetre = (point: GroundPoint): GroundPoint => ({
-  east: centimetre(point.east),
-  north: centimetre(point.north),
-});
 const sizeToCentimetre = (size: SetMetres): SetMetres => ({
   ...size,
   metres: Math.max(OBJECT_SIZE_MIN_M, centimetre(size.metres)),
@@ -147,13 +151,13 @@ export function objectToCentimetre(object: SiteObject): SiteObject {
   const { outline, keepClear, ...rest } = object;
   return {
     ...rest,
-    at: pointToCentimetre(object.at),
+    at: toCentimetre(object.at),
     width: sizeToCentimetre(object.width),
     depth: sizeToCentimetre(object.depth),
     height: sizeToCentimetre(object.height),
     ...(keepClear === undefined
       ? {}
       : { keepClear: { ...keepClear, metres: centimetre(keepClear.metres) } }),
-    ...(outline === undefined ? {} : { outline: outline.map(pointToCentimetre) }),
+    ...(outline === undefined ? {} : { outline: outline.map(toCentimetre) }),
   };
 }

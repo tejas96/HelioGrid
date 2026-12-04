@@ -92,6 +92,50 @@ describe('a drawing when the pin moves', () => {
     expect(after?.roofs[0]?.edges).toEqual(before.roofs[0]?.edges);
   });
 
+  it('a fix keeps each thing on and round the roof on its house: it goes back with the roofs', () => {
+    const tank = {
+      id: 't1',
+      kind: 'water_tank',
+      at: { east: 12, north: 12 },
+      turnDeg: 0,
+      on: 'roof-1',
+      width: { metres: 1, setBy: 'system' as const },
+      depth: { metres: 1, setBy: 'system' as const },
+      height: { metres: 1.5, setBy: 'system' as const },
+    };
+    const block = {
+      ...tank,
+      id: 'n1',
+      kind: 'neighbour',
+      at: { east: 30, north: 0 },
+      outline: SQUARE,
+    };
+    const before: StudioDocument = { ...drawn(), objects: [tank, block] };
+    const answer = drawingsAfterPinMove([before], PIN, pinAt(5, -3), false);
+    const after = answer.kind === 'done' ? answer.documents[0] : null;
+    const round = (c: GroundPoint | undefined) =>
+      c && { east: Math.round(c.east), north: Math.round(c.north) };
+    expect(round(after?.objects?.[0]?.at)).toEqual({ east: 7, north: 15 });
+    expect(round(after?.objects?.[1]?.outline?.[0])).toEqual({ east: 5, north: 13 });
+  });
+
+  it('a design that holds only things, its roofs gone, is cleared on another site with nothing to ask', () => {
+    const tree = {
+      id: 't1',
+      kind: 'tree',
+      at: { east: 1, north: 1 },
+      turnDeg: 0,
+      width: { metres: 6, setBy: 'system' as const },
+      depth: { metres: 6, setBy: 'system' as const },
+      height: { metres: 8, setBy: 'system' as const },
+    };
+    const before: StudioDocument = { ...EMPTY_STUDIO_DOCUMENT, objects: [tree] };
+    expect(drawingsAfterPinMove([before], PIN, pinAt(900, 0), false)).toEqual({
+      kind: 'done',
+      documents: [EMPTY_STUDIO_DOCUMENT],
+    });
+  });
+
   it('a design with no roofs is never written', () => {
     expect(drawingsAfterPinMove([EMPTY_STUDIO_DOCUMENT], PIN, pinAt(900, 0), false)).toEqual({
       kind: 'done',
