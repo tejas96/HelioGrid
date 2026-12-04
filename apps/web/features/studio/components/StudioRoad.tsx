@@ -8,6 +8,7 @@ import { useRoadFocus } from '../hooks/use-road-focus';
 import type { StreetViewer } from '../hooks/use-street-viewer';
 import { RoadSides, StudioRoadBox } from './StudioRoadBox';
 import { StudioRoadNote } from './StudioRoadNote';
+import { StudioRoadResize } from './StudioRoadResize';
 import { StudioRoadSheet } from './StudioRoadSheet';
 import { type RoadSun, RoadSunTool } from './StudioRoadSun';
 
@@ -82,16 +83,19 @@ function BigFoot({
         <RoadSunTool sun={sun} words={words} at="foot" />
       ) : null}
       {!road.bigOnly && sun.design === 'shown' ? (
-        <Pressable
-          className="hg-road-design"
-          accessibilityLabel={words.roadDesignBig}
-          ripple="none"
-          onPress={road.moves.beside}
-        >
-          <span className="hg-road-design-swap" aria-hidden="true">
-            <ShellGlyph name="expand" size="sm" tone="current" />
-          </span>
-        </Pressable>
+        <>
+          <Pressable
+            className="hg-road-design"
+            accessibilityLabel={words.roadDesignBig}
+            ripple="none"
+            onPress={road.moves.beside}
+          >
+            <span className="hg-road-design-swap" aria-hidden="true">
+              <ShellGlyph name="expand" size="sm" tone="current" />
+            </span>
+          </Pressable>
+          <StudioRoadResize box="small" phone={phone} words={words} />
+        </>
       ) : null}
     </>
   );
@@ -160,6 +164,7 @@ export function StudioRoad({
           onOff={setSideOff}
         />
       )}
+      {boxless || box === 'big' ? null : <StudioRoadResize box={box} phone={phone} words={words} />}
       {big ? (
         <RoadTop
           road={road}

@@ -18,6 +18,8 @@ const ROAD = {
   tool: /*i18n*/ { id: 'Road view' },
   close: /*i18n*/ { id: 'Close the street view' },
   big: /*i18n*/ { id: 'Show the street view big' },
+  resize: /*i18n*/ { id: 'Resize the street view' },
+  designResize: /*i18n*/ { id: 'Resize the design' },
   back: /*i18n*/ { id: 'Back to the design' },
   designBig: /*i18n*/ { id: 'Show the design big' },
   seeFrom: /*i18n*/ { id: 'See it from' },
@@ -76,6 +78,9 @@ export function studioRoadWords(t: T) {
     roadTool: t(ROAD.tool),
     roadClose: t(ROAD.close),
     roadBig: t(ROAD.big),
+    /** The grips that size the small boxes: the street photo's, and the small design's. */
+    roadResize: t(ROAD.resize),
+    roadDesignResize: t(ROAD.designResize),
     roadBack: t(ROAD.back),
     roadDesignBig: t(ROAD.designBig),
     roadSeeFrom: t(ROAD.seeFrom),

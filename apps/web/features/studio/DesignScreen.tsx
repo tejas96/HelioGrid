@@ -54,6 +54,7 @@ import './studio-lidar-sheet.css';
 import './studio-line-up.css';
 import './studio-road.css';
 import './studio-road-marks.css';
+import './studio-road-size.css';
 import './studio-road-sun.css';
 
 /**

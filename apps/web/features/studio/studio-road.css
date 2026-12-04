@@ -2,9 +2,8 @@
    photo's box, its head, the design drawn on it, the camera on the design, and the street photo
    big with the design small. Every part stands on the studio's own grid; every colour is a token. */
 .hg-studio {
-  /* The design small, in the big view: its box, and how much smaller the map is drawn in it. */
-  --hg-road-small-w: calc(var(--sp-12) * 5);
-  --hg-road-small-h: calc(var(--sp-10) * 4);
+  /* The design small, in the big view: how much smaller the map is drawn in its box. The box's
+     size is a person's to set (`studio-road-size.css`). */
   --hg-road-small-by: 0.3;
   /* It stands over the provider's own marks, which keep the photo's foot. */
   --hg-road-small-foot: calc(var(--hg-studio-pad-foot) + var(--sp-6));
@@ -12,7 +11,6 @@
 
 @media (width < 968px) {
   .hg-studio {
-    --hg-road-small-w: calc(var(--sp-10) * 3);
     --hg-road-small-by: 0.38;
   }
 }
@@ -29,29 +27,37 @@
 
 /* A desktop: a panel in the middle row's top corner, under the head, so the steps, the save mark
    and the compass stay in sight. */
-.hg-road[data-box="panel"] {
-  /* Over the design's own marks (the photo's camera among them), which stand over the scene. */
-  z-index: 3;
+.hg-road[data-box="panel"],
+.hg-road-size[data-box="panel"] {
   grid-row: 2;
   grid-column: 1 / -1;
   justify-self: end;
   align-self: start;
-  inline-size: min(100%, calc(var(--sp-10) * 10.5));
-  block-size: calc(var(--sp-12) * 5.5);
+  inline-size: var(--hg-road-panel-w);
+  block-size: var(--hg-road-panel-h);
+}
+
+.hg-road[data-box="panel"] {
+  /* Over the design's own marks (the photo's camera among them), which stand over the scene. */
+  z-index: 3;
   border-radius: var(--r-md);
 }
 
 /* A phone: the box holds the foot alone, across the width (the owner's foot rule). */
-.hg-road[data-box="pip"] {
+.hg-road[data-box="pip"],
+.hg-road-size[data-box="pip"] {
   grid-row: 2 / -1;
   grid-column: 1 / -1;
   align-self: end;
-  block-size: calc(var(--sp-24) * 2 + var(--sp-4));
+  block-size: var(--hg-road-pip-h);
+}
+
+.hg-road[data-box="pip"] {
   border-radius: var(--r-lg);
 }
 
 /* A panel that takes the foot hides the box until it closes: one thing at the foot at a time. */
-.hg-studio[data-panel="true"] > .hg-road[data-box="pip"] {
+.hg-studio[data-panel="true"] > :is(.hg-road, .hg-road-size)[data-box="pip"] {
   visibility: hidden;
 }
 
