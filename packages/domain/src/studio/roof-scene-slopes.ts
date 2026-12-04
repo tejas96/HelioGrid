@@ -22,6 +22,11 @@ const SAME_M = 1e-3;
 
 export interface SlopedTop {
   readonly faces: readonly SceneFace[];
+  /**
+   * The faces as they stand cut — less holes, separate parts, dormers and roofs that meet them —
+   * their heights counted from the low edge: what the walls rise to meet.
+   */
+  readonly cut: readonly BuiltFace[];
   readonly walls: readonly SceneWall[];
   /** How far the roof's low edge stands above the level it is counted from: a dormer's lift. */
   readonly liftM: number;
@@ -221,6 +226,7 @@ export function slopedTops(
           ...(round === null ? {} : { round }),
         };
       }),
+      cut: shown,
       walls: [...wallsUnder(index, eaveM, shown), ...strips],
       liftM,
     };
