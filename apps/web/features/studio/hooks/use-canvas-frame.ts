@@ -1,7 +1,7 @@
 'use client';
 import { type FootHolder, type StudioScreen, useRoadSight } from '@heliogrid/data/react';
 import { useEffect, useMemo } from 'react';
-import type { SceneFit } from '../components/camera-poses';
+import type { GroundBox } from '../components/camera-poses';
 import { panelFrames } from '../components/canvas-foot';
 import type { ChromeRoom } from './use-chrome-room';
 import { useFacesFrame } from './use-faces-frame';
@@ -50,17 +50,15 @@ export function useCanvasFrame(studio: StudioScreen, footHolder: FootHolder, roo
   const fitUpM = studio.objects.here
     ? Math.max(0, ...studio.scene.levels.map((level) => level.topM))
     : studio.fitUpM;
-  const box =
-    sight !== null && frameOn === sight.ask
-      ? { ...sight.box, upM: fitUpM }
-      : check !== null && frameOn === check.ask
-        ? check.box
-        : null;
+  const checked = check !== null && frameOn === check.ask ? check : null;
+  const box = sight !== null && frameOn === sight.ask ? sight.box : (checked?.box ?? null);
+  // A thing checked is looked at its middle height; every other frame at the roofs' top.
+  const upM = checked?.upM ?? fitUpM;
   const near = studio.objects.here;
   const rigFit = useMemo(() => {
-    const framed = box ?? fit;
-    return framed === null || !near ? framed : { ...framed, upM: box?.upM ?? fitUpM, near };
-  }, [box, fit, fitUpM, near]);
+    const framed = box === null ? fit : { ...box, upM };
+    return framed === null || !near ? framed : { ...framed, upM, near };
+  }, [box, fit, upM, near]);
   return { fit, rigFit, reveal, frameOn };
 }
 
@@ -69,9 +67,11 @@ const CHECK_ROOM_M = 6;
 
 /**
  * Check one by one goes to each thing (`T-M05-003`, frame 3): a new ask for each thing in hand,
- * its box with room round it, looked at its middle height; `null` while nothing is checked.
+ * its box with room round it, looked at its middle height, so a tree on the ground stands in the
+ * middle of the view; `null` while nothing is checked. Once checking ends, the look glides back
+ * to the roofs' top.
  */
-function useCheckFrame(studio: StudioScreen): { ask: object; box: SceneFit } | null {
+function useCheckFrame(studio: StudioScreen): { ask: object; box: GroundBox; upM: number } | null {
   const { note, picked } = studio.objects;
   const id = note?.kind === 'checking' ? (picked?.id ?? null) : null;
   const thing = id === null ? undefined : studio.objectsDrawn.shown.find((each) => each.id === id);
@@ -81,9 +81,9 @@ function useCheckFrame(studio: StudioScreen): { ask: object; box: SceneFit } | n
   const half = Math.max(CHECK_ROOM_M, (thing?.width ?? 0) / 2, (thing?.depth ?? 0) / 2);
   const upM = (thing?.footM ?? 0) + (thing?.height ?? 0) / 2;
   const box = useMemo(
-    () => ({ west: east - half, east: east + half, south: north - half, north: north + half, upM }),
-    [east, north, half, upM],
+    () => ({ west: east - half, east: east + half, south: north - half, north: north + half }),
+    [east, north, half],
   );
   const found = thing !== undefined;
-  return useMemo(() => (ask === null || !found ? null : { ask, box }), [ask, found, box]);
+  return useMemo(() => (ask === null || !found ? null : { ask, box, upM }), [ask, found, box, upM]);
 }

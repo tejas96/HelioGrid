@@ -16,7 +16,7 @@ import { origin } from './studio-origin';
 const HOUSE = box(3, 2, 13, 10);
 /** The stair room the scan shows on the roof: 3 m square, 2.8 m over the deck. */
 const ROOM = box(6, 5, 9, 8);
-/** A tank on the roof: 1 m square, 1.5 m over the deck. */
+/** A tank on the roof: 1 m square, 1.53 m over the deck. */
 const TANK = box(10.5, 3.5, 11.5, 4.5);
 /**
  * Something low on the stair room, 0.45 m over its top: under what the finder offers by itself,
@@ -39,7 +39,7 @@ const inside = (east: number, north: number, [sw, , ne]: { east: number; north: 
 function heightOn(east: number, north: number, roomTank: boolean): number {
   if (roomTank && inside(east, north, ROOM_TANK)) return DECK_M + 2.8 + 0.45;
   if (inside(east, north, ROOM)) return DECK_M + 2.8;
-  if (inside(east, north, TANK)) return DECK_M + 1.5;
+  if (inside(east, north, TANK)) return DECK_M + 1.53;
   if (inside(east, north, HOUSE)) return DECK_M;
   return inside(east, north, NEIGHBOUR) ? 10 : 0;
 }
@@ -161,13 +161,25 @@ describe('where the finder reads', () => {
 });
 
 describe('answering the finds', () => {
-  it('Check one by one says which thing, of how many, and how tall it is', async () => {
+  it('Check one by one says which thing, of how many, and how tall it is, to a tenth', async () => {
     const view = await inTheStep();
+    const offered = view.result.current.objectsDrawn.shown.filter((t) => t.id.startsWith('found:'));
     act(() => view.result.current.objects.moves.checkOneByOne());
-    const { note, picked } = view.result.current.objects;
-    const thing = view.result.current.objectsDrawn.shown.find((each) => each.id === picked?.id);
-    expect(note).toMatchObject({ kind: 'checking', at: 1, what: thing?.kind });
-    expect(note?.kind === 'checking' && note.heightM).toBeCloseTo(thing?.height ?? 0, 1);
+    const first = view.result.current.objects;
+    const thing = offered.find((each) => each.id === first.picked?.id);
+    expect(first.note).toMatchObject({ kind: 'checking', at: 1, of: offered.length });
+    expect(first.note).toMatchObject({ what: thing?.kind });
+    // On to the tank, 1.53 m over the deck: it reads 1.5 m.
+    let removed = 0;
+    for (let i = 0; i < offered.length; i += 1) {
+      if (view.result.current.objects.picked?.kind === 'water_tank') break;
+      act(() => view.result.current.objects.moves.removeFound());
+      removed += 1;
+    }
+    const tank = view.result.current.objects.note;
+    expect(tank).toMatchObject({ kind: 'checking', what: 'water_tank', heightM: 1.5 });
+    // Each answer is saved before the test ends, so none lands on the next one's origin.
+    await waitFor(() => expect(stored.saves.at(-1)?.objectsSettled ?? []).toHaveLength(removed));
   });
 
   it('Add all makes every find real in one save, and one Undo takes them all back', async () => {
