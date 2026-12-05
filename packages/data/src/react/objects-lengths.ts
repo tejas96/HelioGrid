@@ -7,7 +7,6 @@ import {
   type ObjectBox,
   type ObjectNumber,
   type ObjectSide,
-  type ObjectSideLength,
   type ObjectSpot,
   objectNumberEnds,
   objectPulled,
@@ -17,18 +16,13 @@ import {
   type RoofScene,
 } from '@heliogrid/domain';
 import type { HoverSpot } from './objects-screen-of';
-import type { ObjectShown } from './objects-screen-view';
+import type { ObjectLengthShown, ObjectShown } from './objects-screen-view';
 
 /**
  * The lengths to the two nearest sides of the thing in hand (`T-M05-003`, frames 7, 10 and 22): the
  * copy that waits to be placed, the thing dragged or the thing picked. On a roof they run to its
  * walls' inner faces and its open edges; on the ground, to the houses' walls.
  */
-
-/** A length as the scene draws it: on the plan, at the thing's foot. */
-export interface ObjectLengthShown extends ObjectSideLength {
-  readonly upM: number;
-}
 
 /** No length to draw: one list for every render. */
 const NO_LENGTHS: readonly ObjectLengthShown[] = [];

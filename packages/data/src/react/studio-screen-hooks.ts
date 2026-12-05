@@ -10,14 +10,10 @@ export type {
 } from './lidar-view';
 export type { LineUpMoves, LineUpScreen } from './line-up-view';
 export { objectsEnterOf } from './objects-keys';
-export {
-  type ObjectLengthShown,
-  objectGapSlide,
-  objectGapTyped,
-  objectNumberTyped,
-} from './objects-lengths';
+export { objectGapSlide, objectGapTyped, objectNumberTyped } from './objects-lengths';
 export type {
   FoundCounts,
+  ObjectLengthShown,
   ObjectListed,
   ObjectPicked,
   ObjectShown,

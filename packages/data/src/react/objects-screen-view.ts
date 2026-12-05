@@ -7,13 +7,13 @@ import type {
   ObjectKind,
   ObjectNumber,
   ObjectRows,
+  ObjectSideLength,
   ObjectSwitch,
   ObjectsStepState,
   ObjectTab,
   SetMetres,
   SightAt,
 } from '@heliogrid/domain';
-import type { ObjectLengthShown } from './objects-lengths';
 import type { PointerScale } from './roof-step-view';
 import type { ObjectShadeCut } from './site-layer';
 
@@ -52,6 +52,11 @@ export interface ObjectShown {
   readonly keepClearM: number | null;
   /** It casts its shade from its model: a hand-added thing with Casts shadow on. */
   readonly casts: boolean;
+}
+
+/** A length to a side as the scene draws it: on the plan, at the thing's foot (`objects-lengths.ts`). */
+export interface ObjectLengthShown extends ObjectSideLength {
+  readonly upM: number;
 }
 
 /** The picked thing, as its bar and its sheet show it. */

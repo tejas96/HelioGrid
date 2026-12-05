@@ -85,6 +85,22 @@ describe('dragging a thing', () => {
     expect(view.result.current.document?.objects?.[0]?.at).toEqual({ east: 4, north: 3 });
   });
 
+  it('a drag that only crossed what nothing stands on — a wall, the sky — keeps no step', async () => {
+    const view = await withATank();
+    const saves = stored.saves.length;
+    const past = view.result.current.canUndo;
+    act(() => {
+      view.result.current.objects.moves.grab(down(4, 3));
+    });
+    act(() => view.result.current.objects.moves.dragTo(() => null));
+    act(() => view.result.current.objects.moves.drop());
+    expect(stored.saves).toHaveLength(saves);
+    expect(view.result.current.document?.objects?.[0]?.at).toEqual({ east: 4, north: 3 });
+    expect(view.result.current.canUndo).toBe(past);
+    act(() => view.result.current.moves.undo());
+    expect(view.result.current.document?.objects ?? []).toHaveLength(0);
+  });
+
   it('dragged off the roof it stands on the ground; a drag let go of puts nothing back wrong', async () => {
     const view = await withATank();
     act(() => {

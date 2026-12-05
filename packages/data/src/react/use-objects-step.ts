@@ -156,7 +156,9 @@ export function useObjectsStep(input: ObjectsInput): {
   /** The bump the scan shows raised on a roof under a tap; `null` off the roofs or with none. */
   const bumpUnder = (sight: SightAt): FoundObject | null => {
     const spot = input.bumpAt === null ? null : objectSpotAt(scene, sight);
-    return spot === null || spot.roof === null ? null : (input.bumpAt?.(spot.at) ?? null);
+    return spot === null || spot.roof === null
+      ? null
+      : (input.bumpAt?.(spot.at, spot.roof) ?? null);
   };
   const pickedObject = (): SiteObject | null => {
     const doc = present();

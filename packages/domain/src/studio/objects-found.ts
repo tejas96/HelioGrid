@@ -214,15 +214,19 @@ function bumpsOn(grid: HeightGrid, roof: FinderRoof): FoundObject[] {
 }
 
 /**
- * The bumps on each roof: what stands above its deck, its parapet left out. A bump another roof is
- * drawn over — a stair room taken to the Roof step — is that roof's, never offered again.
+ * The bumps on each roof: what stands above its deck, its parapet left out. A bump a higher roof is
+ * drawn over — a stair room taken to the Roof step — is that roof's, never offered again; a tank
+ * standing on that stair room is the room's own bump.
  */
 function bumpsOf(input: FinderInput): FoundObject[] {
   return input.roofs.flatMap((roof) =>
     input.areas.flatMap(({ grid }) =>
       bumpsOn(grid, roof).filter(
         (bump) =>
-          !input.roofs.some((other) => other !== roof && pointInside(bump.at, other.corners)),
+          !input.roofs.some(
+            (other) =>
+              other !== roof && other.topM > roof.topM && pointInside(bump.at, other.corners),
+          ),
       ),
     ),
   );

@@ -15,9 +15,9 @@ import {
   snapReachM,
 } from '@heliogrid/domain';
 import { aKey } from '../client/creation-key';
-import { type ObjectLengthShown, spotPulled } from './objects-lengths';
+import { spotPulled } from './objects-lengths';
 import { type DragSpot, type HoverSpot, hitOf, objectOfFound, shiftsOf } from './objects-screen-of';
-import type { ObjectShown } from './objects-screen-view';
+import type { ObjectLengthShown, ObjectShown } from './objects-screen-view';
 import type { PointerScale } from './roof-step-view';
 import type { BuildingReader } from './use-found-objects';
 
@@ -150,6 +150,7 @@ export function handMoves(context: HandContext) {
         guides: [],
         grip: { east: thing.at.east - under.east, north: thing.at.north - under.north },
         box: { halfWidth: thing.width / 2, halfDepth: thing.depth / 2, turnDeg: thing.turnDeg },
+        moved: false,
       });
       return true;
     },
@@ -164,13 +165,14 @@ export function handMoves(context: HandContext) {
       // It stands on what is under its middle — a roof's top, a face, or the ground — pulled.
       const spot = objectSpotAt(scene, straightDown(middle));
       if (spot === null) return;
-      setDrag({ ...drag, ...spotPulled(scene, spot, drag.box, reachOf(scale)) });
+      setDrag({ ...drag, ...spotPulled(scene, spot, drag.box, reachOf(scale)), moved: true });
     },
     drop: () => {
       const document = present();
       if (drag === null || document === null) return;
       setDrag(null);
-      commit(objectMoved(document, drag.id, placeOf(document, drag, drag.roof)));
+      // A drag that only crossed what nothing stands on (a wall, the sky) changes nothing.
+      if (drag.moved) commit(objectMoved(document, drag.id, placeOf(document, drag, drag.roof)));
     },
     dropCancel: () => setDrag(null),
   };

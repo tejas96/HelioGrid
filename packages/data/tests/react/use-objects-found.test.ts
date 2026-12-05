@@ -18,6 +18,11 @@ const HOUSE = box(3, 2, 13, 10);
 const ROOM = box(6, 5, 9, 8);
 /** A tank on the roof: 1 m square, 1.5 m over the deck. */
 const TANK = box(10.5, 3.5, 11.5, 4.5);
+/**
+ * Something low on the stair room, 0.45 m over its top: under what the finder offers by itself,
+ * over what a tap names.
+ */
+const ROOM_TANK = box(7, 6, 8, 7);
 /** A neighbour west of the house, 8 m tall on ground 2 m up a slope. */
 const NEIGHBOUR = box(-12, -6, -4, 6);
 const DECK_M = 9;
@@ -31,7 +36,8 @@ const inside = (east: number, north: number, [sw, , ne]: { east: number; north: 
   north < ne.north;
 
 /** What the scan shows at a point: the stair room or the tank on the deck, the house, the neighbour. */
-function heightOn(east: number, north: number): number {
+function heightOn(east: number, north: number, roomTank: boolean): number {
+  if (roomTank && inside(east, north, ROOM_TANK)) return DECK_M + 2.8 + 0.45;
   if (inside(east, north, ROOM)) return DECK_M + 2.8;
   if (inside(east, north, TANK)) return DECK_M + 1.5;
   if (inside(east, north, HOUSE)) return DECK_M;
@@ -39,7 +45,7 @@ function heightOn(east: number, north: number): number {
 }
 
 /** The scan: the house, the stair room and the tank on it, flat ground round them. */
-function scan(): SiteDataWire {
+function scan(roomTank = false): SiteDataWire {
   const size = 40;
   const stepM = 0.25;
   const cols = size / stepM;
@@ -48,7 +54,7 @@ function scan(): SiteDataWire {
     for (let col = 0; col < cols; col += 1) {
       const east = -size / 2 + (col + 0.5) * stepM;
       const north = -size / 2 + (row + 0.5) * stepM;
-      heights[row * cols + col] = heightOn(east, north);
+      heights[row * cols + col] = heightOn(east, north, roomTank);
     }
   }
   const grid = gridToWire({ west: -size / 2, south: -size / 2, stepM, cols, rows: cols, heights });
@@ -190,5 +196,35 @@ describe('answering the finds', () => {
       again.result.current.objectsDrawn.shown.filter((thing) => thing.kind === 'water_tank'),
     ).toHaveLength(0);
     expect(again.result.current.objectsDrawn.shown.some((t) => t.kind === 'stair_room')).toBe(true);
+  });
+});
+
+describe('a tap on a stair room drawn over its roof', () => {
+  it('reads the scan at the stair room’s own straight-down place, not the roof’s under it', async () => {
+    // On the picture the stair room is drawn 3 m west of where the scan sees it; the roof under
+    // it stands where the scan sees it. A tap on the stair room names what stands low on it.
+    const room = {
+      ...ROOF,
+      id: '01a50000-0000-7000-8000-000000000962',
+      corners: box(3, 5, 6, 8),
+      height: { metres: 2.8, setBy: 'person' as const },
+      kind: { is: 'stair_room', setBy: 'person' as const },
+      on: ROOF.id,
+    };
+    stored.document = {
+      ...stored.document,
+      shiftBy: { straight_down: { [room.id]: { east: 3, north: 0 } } },
+      truePlaceBy: { [ROOF.id]: 'person', [room.id]: 'person' },
+    };
+    origin.site = { ...origin.site, pin: { latitude: 18.52, longitude: 73.86 } };
+    const view = await opened(true, scan(true), undefined, ROOF, [room]);
+    act(() => view.result.current.objects.moves.open());
+    await waitFor(() => expect(view.result.current.objects.note).not.toBeNull());
+    act(() => view.result.current.objects.moves.closeNote());
+    act(() => {
+      view.result.current.objects.moves.tapAt(down(4.5, 6.5));
+    });
+    expect(view.result.current.objects.note?.kind).toBe('bump');
+    expect(view.result.current.objects.picked?.height.metres).toBeCloseTo(0.45, 1);
   });
 });

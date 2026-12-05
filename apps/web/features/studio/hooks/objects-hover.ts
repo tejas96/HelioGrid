@@ -36,7 +36,8 @@ export function withObjectsHover<P extends Press>(
     ...press,
     onPointerMove: (event: PointerEvent<HTMLDivElement>) => {
       press.onPointerMove(event);
-      if (event.pointerType !== 'mouse') return;
+      // Over the copy's own lengths the copy stays, so a length can be reached and tapped.
+      if (event.pointerType !== 'mouse' || onObjectMark(event.target)) return;
       const { clientX: x, clientY: y } = event;
       moves.hoverAt(sightThrough(drive, x, y), pointerScaleAt(drive.current, x, y, false));
     },
@@ -132,7 +133,8 @@ export function useObjectsDrag(
   studio: Pick<StudioScreen, 'objects'>,
   drive: RefObject<StudioDrive | null>,
 ) {
-  const held = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  // The press held, and the finger or mouse that holds it: another finger is the camera's.
+  const held = useRef<{ x: number; y: number; moved: boolean; pointer: number } | null>(null);
   const { moves, here } = studio.objects;
   const sightOf = (x: number, y: number) => sightThrough(drive, x, y);
   const letGo = () => {
@@ -147,12 +149,12 @@ export function useObjectsDrag(
       // Before the camera hears the press: it holds still, and the holder keeps the pointer.
       drive.current?.hold(true);
       event.currentTarget.setPointerCapture(event.pointerId);
-      held.current = { x: event.clientX, y: event.clientY, moved: false };
+      held.current = { x: event.clientX, y: event.clientY, moved: false, pointer: event.pointerId };
       return true;
     },
     move: (event: PointerEvent<HTMLDivElement>): boolean => {
       const press = held.current;
-      if (press === null) return false;
+      if (press === null || event.pointerId !== press.pointer) return false;
       if (!press.moved && Math.hypot(event.clientX - press.x, event.clientY - press.y) > DRAG_PX) {
         press.moved = true;
       }
@@ -172,6 +174,8 @@ export function useObjectsDrag(
     up: (event: PointerEvent<HTMLDivElement>): boolean => {
       const press = held.current;
       if (press === null) return onObjectMark(event.target);
+      // Another finger lifting while one holds the thing: the drag goes on.
+      if (event.pointerId !== press.pointer) return true;
       letGo();
       if (press.moved) moves.drop();
       else moves.dropCancel();

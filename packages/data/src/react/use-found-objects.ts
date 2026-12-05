@@ -38,8 +38,11 @@ export interface FoundInput {
   readonly pin: Coordinate | null;
 }
 
-/** What the scan shows raised on a roof at a point on screen (tap a bump); `null` there is none. */
-export type BumpReader = (at: GroundPoint) => FoundObject | null;
+/**
+ * What the scan shows raised on a roof at a point on screen (tap a bump); `null` there is none.
+ * `roof`: the roof the tap landed on, by its place in the design — a stair room over its roof.
+ */
+export type BumpReader = (at: GroundPoint, roof: number) => FoundObject | null;
 /** The scan building a line of sight on screen meets (a neighbour by hand); `null` with none. */
 export type BuildingReader = (sight: SightAt) => FoundObject | null;
 /** The scan's ground at a point on screen, above the datum: where a neighbour's block stands. */
@@ -109,9 +112,8 @@ export function useFoundObjects(input: FoundInput): {
       return at === null ? null : toMap(at);
     };
     // A point on a roof on screen, at that roof's straight-down place on the map.
-    const onMap = (at: GroundPoint) => {
-      const under = roofs.find((roof) => pointInside(at, roof.corners));
-      const by = shift(under?.id ?? null);
+    const onMap = (at: GroundPoint, roof: number) => {
+      const by = shift(roofs[roof]?.id ?? null);
       return toMap({ east: at.east - by.east, north: at.north - by.north });
     };
     return { reading, onMap, toMap, shown, sightOnMap };
@@ -125,8 +127,8 @@ export function useFoundObjects(input: FoundInput): {
   }, [here, read.kind, finder]);
   const readers = useMemo(() => {
     if (finder === null) return { bumpAt: null, buildingAt: null, groundAt: NO_GROUND };
-    const bump: BumpReader = (at) => {
-      const thing = bumpAt(finder.reading, finder.onMap(at));
+    const bump: BumpReader = (at, roof) => {
+      const thing = bumpAt(finder.reading, finder.onMap(at, roof));
       return thing === null ? null : finder.shown(thing);
     };
     const building: BuildingReader = (sight) => {

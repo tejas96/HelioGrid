@@ -59,6 +59,8 @@ export type DragSpot = HoverSpot & {
   readonly id: string;
   readonly grip: GroundPoint;
   readonly box: Omit<ObjectBox, 'at'>;
+  /** It has stood anywhere but where it was taken hold of: only then is a release a change. */
+  readonly moved: boolean;
 };
 
 /** A finger's reach round a thing, in metres, so a small thing is easy to hit. */

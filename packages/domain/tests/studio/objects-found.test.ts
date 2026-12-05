@@ -140,6 +140,19 @@ describe('bumpAt', () => {
     expect(bumpAt(drawn, { east: 2, north: 2 })).toBeNull();
   });
 
+  it('a tank standing on a stair room is the room’s: offered, though the roof under the room holds it', () => {
+    // A stair room drawn over the tank's corner of the roof, 2.5 m up, with a 1 m tank on it.
+    const room = { id: 'room', corners: box(0.5, 0.5, 4.5, 4.5), topM: 8.5 };
+    const onRoom = (p: GroundPoint) =>
+      near(p, 2.5, 2.5, 0.6) ? 10 : inside(p, room.corners) ? 8.5 : world(false)(p);
+    const drawn = {
+      ...input(false),
+      areas: [{ grid: gridOf(10, 0.25, onRoom), surround: gridOf(100, 1, onRoom) }],
+      roofs: [...input(false).roofs, room],
+    };
+    expect(foundObjectsOf(drawn).some((thing) => thing.roof === 'room')).toBe(true);
+  });
+
   it('with no height data a tap names nothing', () => {
     expect(bumpAt({ ...input(), areas: [] }, { east: 2, north: 2 })).toBeNull();
   });
