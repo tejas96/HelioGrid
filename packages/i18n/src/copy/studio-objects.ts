@@ -42,6 +42,8 @@ const OBJECTS = {
   bump: /*i18n*/ { id: 'This looks like a {kind}: {width} wide, {height} tall.' },
   bumpOther: /*i18n*/ { id: 'Something raised stands here: {width} wide, {height} tall.' },
   anotherKind: /*i18n*/ { id: 'Another kind' },
+  standsOn: /*i18n*/ { id: 'Stands on' },
+  back: /*i18n*/ { id: 'Back' },
   addOne: /*i18n*/ { id: 'Add' },
   gapTitle: /*i18n*/ { id: 'Gap to the side' },
   gapEdit: /*i18n*/ { id: 'Change the gap to this side, now {length}' },
@@ -135,6 +137,13 @@ const KINDS = {
   terrain_slope: /*i18n*/ { id: 'Slope' },
 } as const satisfies Record<ObjectKind, unknown>;
 
+/** Where each type of a kind with types stands (`object-types.ts`): a water tank's three. */
+const TYPES = {
+  water_tank: /*i18n*/ { id: 'Roof' },
+  water_tank_stand: /*i18n*/ { id: 'Steel stand' },
+  water_tank_rcc: /*i18n*/ { id: 'Concrete base' },
+} as const satisfies Partial<Record<ObjectKind, unknown>>;
+
 /** How the Found note counts what it found. */
 export interface FoundCounts {
   readonly trees: number;
@@ -202,6 +211,12 @@ export function studioObjectsWords(t: T) {
         ? t(OBJECTS.bumpOther, { width, height })
         : t(OBJECTS.bump, { kind: kindInLine(kind), width, height }),
     objectsAnotherKind: t(OBJECTS.anotherKind),
+    /** A kind with types (a water tank): the + list's question and the sheet's row. */
+    objectStandsOn: t(OBJECTS.standsOn),
+    /** Where a type stands ("Steel stand"); a kind with no types, its name. */
+    objectTypeName: (kind: ObjectKind): TranslatedText =>
+      kind in TYPES ? t(TYPES[kind as keyof typeof TYPES]) : kindName(kind),
+    objectsBack: t(OBJECTS.back),
     objectsAddOne: t(OBJECTS.addOne),
     objectGapTitle: t(OBJECTS.gapTitle),
     objectGapEdit: (length: string) => t(OBJECTS.gapEdit, { length }),

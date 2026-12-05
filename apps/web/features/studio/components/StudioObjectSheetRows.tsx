@@ -7,6 +7,7 @@ import {
   IconButton,
   NumberField,
   Pressable,
+  SegmentedControl,
   ShellGlyph,
   Slider,
   Switch,
@@ -14,9 +15,39 @@ import {
 } from '@heliogrid/ui';
 
 /**
- * The picked thing's sheet's own rows beside its numbers (`StudioObjectBar`'s `NumberLine`): its
- * Turn, and the two switches, Casts shadow and Blocks panels.
+ * The picked thing's sheet's own rows beside its numbers (`StudioObjectBar`'s `NumberLine`): where
+ * a tank stands, its Turn, and the two switches, Casts shadow and Blocks panels.
  */
+
+/**
+ * Stands on, for a kind with types (a water tank: roof, steel stand, concrete base; owner
+ * 2026-12-05): one tap swaps the model where it stands, one Undo step.
+ */
+export function TypeLine({
+  picked,
+  objects,
+  words,
+}: {
+  picked: ObjectPicked;
+  objects: ObjectsScreen;
+  words: StudioCanvasWords;
+}) {
+  const { types } = picked;
+  if (types === null) return null;
+  return (
+    <div className="hg-studio-object-type">
+      <SegmentedControl
+        label={words.objectStandsOn}
+        options={types.map((kind) => ({ value: kind, label: words.objectTypeName(kind) }))}
+        value={picked.kind}
+        onChange={(value) => {
+          const kind = types.find((each) => each === value);
+          if (kind !== undefined) objects.moves.setType(kind);
+        }}
+      />
+    </div>
+  );
+}
 
 /**
  * The picked thing's Turn row in its sheet (`T-M05-003`; owner 2026-12-05: a thing can be turned,

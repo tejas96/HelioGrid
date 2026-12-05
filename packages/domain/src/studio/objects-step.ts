@@ -1,5 +1,5 @@
 import type { ObjectTab } from './object-kind-facts';
-import type { ObjectKind } from './site-objects';
+import { type ObjectKind, objectTileOf } from './site-objects';
 
 /**
  * The Objects step's own state (`T-M05-003`): what is picked, what is open and what waits for a
@@ -28,7 +28,9 @@ export interface ObjectsStepState {
   readonly panel: ObjectsPanel | null;
   readonly job: ObjectsJob | null;
   readonly tab: ObjectTab;
-  /** The kinds placed last, newest first: the + list shows them first. */
+  /** The kind whose type the + list asks (a water tank's); `null` shows the kinds. */
+  readonly types: ObjectKind | null;
+  /** The tiles placed last, newest first — a tank of any type as the one Water tank: shown first. */
   readonly recent: readonly ObjectKind[];
   /** Check one by one: the place in the list of found things, while it runs. */
   readonly checking: number | null;
@@ -43,6 +45,7 @@ export const OBJECTS_STEP_START: ObjectsStepState = {
   panel: null,
   job: null,
   tab: 'roof',
+  types: null,
   recent: [],
   checking: null,
   foundSeen: false,
@@ -62,6 +65,8 @@ export type ObjectsStepEvent =
   | { readonly type: 'open_length'; readonly side: number; readonly metres: number }
   | { readonly type: 'close_panel' }
   | { readonly type: 'tab'; readonly tab: ObjectTab }
+  /** The + list asks this kind's type; `null` goes back to the kinds. */
+  | { readonly type: 'open_types'; readonly kind: ObjectKind | null }
   | { readonly type: 'pick_kind'; readonly kind: ObjectKind }
   | { readonly type: 'placed'; readonly id: string; readonly kind: ObjectKind }
   | { readonly type: 'pick'; readonly pick: ObjectPick | null }
@@ -77,8 +82,8 @@ function panelAfter(state: ObjectsStepState, event: ObjectsStepEvent): ObjectsSt
   switch (event.type) {
     case 'open_kinds':
       return event.change === true
-        ? { ...state, panel: 'kinds', job: null }
-        : { ...state, panel: 'kinds', job: null, picked: null, checking: null };
+        ? { ...state, panel: 'kinds', job: null, types: null }
+        : { ...state, panel: 'kinds', job: null, types: null, picked: null, checking: null };
     case 'open_list':
       return { ...state, panel: 'list', job: null };
     case 'open_sheet':
@@ -90,7 +95,9 @@ function panelAfter(state: ObjectsStepState, event: ObjectsStepEvent): ObjectsSt
     case 'close_panel':
       return state.panel === null ? state : { ...state, panel: null, length: null };
     case 'tab':
-      return { ...state, tab: event.tab };
+      return { ...state, tab: event.tab, types: null };
+    case 'open_types':
+      return state.panel === 'kinds' ? { ...state, types: event.kind } : state;
     default:
       return null;
   }
@@ -101,6 +108,12 @@ export function objectsStepAfter(
   state: ObjectsStepState,
   event: ObjectsStepEvent,
 ): ObjectsStepState {
+  const next = stepAfter(state, event);
+  // The + list's type question lasts only while the list is open.
+  return next.panel === 'kinds' || next.types === null ? next : { ...next, types: null };
+}
+
+function stepAfter(state: ObjectsStepState, event: ObjectsStepEvent): ObjectsStepState {
   const panel = panelAfter(state, event);
   if (panel !== null) return panel;
   switch (event.type) {
@@ -108,7 +121,8 @@ export function objectsStepAfter(
       // A kind picked closes the list and waits for the tap that places it (3 taps: +, kind, place).
       return { ...state, panel: null, job: { kind: 'placing', what: event.kind }, picked: null };
     case 'placed': {
-      const recent = [event.kind, ...state.recent.filter((kind) => kind !== event.kind)];
+      const tile = objectTileOf(event.kind);
+      const recent = [tile, ...state.recent.filter((kind) => kind !== tile)];
       return {
         ...state,
         job: null,

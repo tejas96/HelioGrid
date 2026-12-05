@@ -7,9 +7,11 @@ import {
   objectSized,
   objectSwitched,
   objectsAdded,
+  objectsOf,
   objectsRemoved,
   objectsSettled,
   objectTurned,
+  objectTyped,
 } from '../../src/studio/objects-edit';
 import { OBJECT_KIND_FACTS, OBJECTS_MAX, OBJECTS_SETTLED_MAX } from '../../src/studio/site-objects';
 
@@ -93,5 +95,35 @@ describe('the Objects step’s changes', () => {
     expect(objectsSettled(withTank, many).objectsSettled?.at(-1)).toBe(
       `k${OBJECTS_SETTLED_MAX + 4}`,
     );
+  });
+});
+
+describe('Stands on: a water tank as another of its types (owner 2026-12-05)', () => {
+  const only = (doc: ReturnType<typeof objectTyped>) => objectsOf(doc)[0];
+
+  it('the model changes where it stands; a size still the kind’s takes the new type’s', () => {
+    const doc = objectTyped(withTank, 't1', 'water_tank_stand');
+    const stand = OBJECT_KIND_FACTS.water_tank_stand.size;
+    expect(only(doc)?.kind).toBe('water_tank_stand');
+    expect(only(doc)?.at).toEqual(tank.at);
+    expect(only(doc)?.on).toBe('roof-a');
+    expect(only(doc)?.height.metres).toBe(stand.height);
+    expect(only(doc)?.width.metres).toBe(stand.width);
+  });
+
+  it('a size a person set, or the scan measured, stays', () => {
+    const sized = objectSized(withTank, 't1', 'height', 2.6);
+    expect(only(objectTyped(sized, 't1', 'water_tank_rcc'))?.height.metres).toBe(2.6);
+    const scanned = objectsAdded(EMPTY_STUDIO_DOCUMENT, [
+      { ...tank, width: { metres: 1.4, setBy: 'system', tier: 'derived' } },
+    ]);
+    if (scanned === null) throw new Error('a tank fits');
+    expect(only(objectTyped(scanned, 't1', 'water_tank_rcc'))?.width.metres).toBe(1.4);
+  });
+
+  it('the same type, a kind that is not one of its types, or no such thing changes nothing', () => {
+    expect(objectTyped(withTank, 't1', 'water_tank')).toBe(withTank);
+    expect(objectTyped(withTank, 't1', 'dish')).toBe(withTank);
+    expect(objectTyped(withTank, 'nope', 'water_tank_stand')).toBe(withTank);
   });
 });

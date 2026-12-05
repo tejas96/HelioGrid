@@ -1,4 +1,5 @@
 import {
+  type ObjectKind,
   type ObjectNumber,
   type ObjectsStepEvent,
   type ObjectsStepState,
@@ -11,6 +12,7 @@ import {
   objectsRemoved,
   objectsSettled,
   objectTurned,
+  objectTyped,
   type SiteObject,
   type StudioDocument,
 } from '@heliogrid/domain';
@@ -40,7 +42,10 @@ export function thingMoves(context: ThingContext) {
   const withPicked = (next: (doc: StudioDocument, object: SiteObject) => StudioDocument) => {
     const doc = present();
     const object = pickedObject();
-    if (doc !== null && object !== null) commit(next(doc, object));
+    if (doc === null || object === null) return;
+    // A change that changes nothing is no Undo step.
+    const after = next(doc, object);
+    if (after !== doc) commit(after);
   };
   return {
     copy: () => {
@@ -90,6 +95,7 @@ export function thingMoves(context: ThingContext) {
       withPicked((doc, object) => objectSized(doc, object.id, number, metres)),
     setTurn: (degrees: number) =>
       withPicked((doc, object) => objectTurned(doc, object.id, degrees)),
+    setType: (kind: ObjectKind) => withPicked((doc, object) => objectTyped(doc, object.id, kind)),
     reset: (number: ObjectNumber) =>
       withPicked((doc, object) => {
         const scan =

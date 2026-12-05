@@ -5,11 +5,12 @@ import {
   type ObjectsStepEvent,
   type ObjectsStepState,
   objectKeepClearOf,
-  objectKindsOn,
+  objectKindsListed,
   objectMoved,
   objectReseated,
   objectSpotAt,
   objectsAdded,
+  objectTypesOf,
   type Roof,
   type RoofScene,
   rowsCount,
@@ -191,11 +192,14 @@ export function useObjectsReads(
     readonly pickedId: string | null;
   },
 ) {
-  const kinds = useMemo(() => {
-    const inTab = objectKindsOn(state.tab);
-    const recent = state.recent.filter((kind) => inTab.includes(kind));
-    return [...recent, ...inTab.filter((kind) => !recent.includes(kind))];
-  }, [state.tab, state.recent]);
+  // The + list's tiles, or the types of the kind it asks about (a water tank's).
+  const kinds = useMemo(
+    () =>
+      state.types === null
+        ? objectKindsListed(state.tab, state.recent)
+        : (objectTypesOf(state.types) ?? []),
+    [state.tab, state.recent, state.types],
+  );
   const objects = document?.objects;
   const shadeCuts = useMemo(
     () =>

@@ -124,12 +124,40 @@ const LENGTH_ORDER = 5;
 const LABEL_OUT_M = 1;
 /** Two figures closer than this on the screen, across or down, would cover each other. */
 const LABEL_CLEAR_PX = { across: 64, down: 28 } as const;
+/**
+ * A gap's figure stands at least this far out from the thing's edge on the screen too: past the
+ * magnet's reach (12 px) and the figure's own half width, so the copy pulled flush to a wall never
+ * puts a figure under the pointer, where a click meant to place it would type the gap instead.
+ */
+const LABEL_OUT_PX = 44;
 
 const projected = new Vector3();
 /** Where a point of the scene falls on the screen, in the canvas's pixels. */
 function screenOf(el: Object3D, camera: Camera, size: { width: number; height: number }) {
   projected.setFromMatrixPosition(el.matrixWorld).project(camera);
   return [(projected.x + 1) * (size.width / 2), (1 - projected.y) * (size.height / 2)] as const;
+}
+
+/** Where a point of the figure's own group (a thing's edge) falls on the screen. */
+function screenOfPoint(
+  el: Object3D,
+  point: readonly [number, number, number],
+  camera: Camera,
+  size: { width: number; height: number },
+) {
+  projected.set(...point);
+  if (el.parent !== null) projected.applyMatrix4(el.parent.matrixWorld);
+  projected.project(camera);
+  return [(projected.x + 1) * (size.width / 2), (1 - projected.y) * (size.height / 2)] as const;
+}
+
+/** The figure pushed out from the edge along its own line until it stands `LABEL_OUT_PX` clear. */
+function outFrom(edge: readonly [number, number], at: readonly [number, number]) {
+  const dx = at[0] - edge[0];
+  const dy = at[1] - edge[1];
+  const far = Math.hypot(dx, dy);
+  if (far >= LABEL_OUT_PX || far < 1) return at;
+  return [edge[0] + (dx / far) * LABEL_OUT_PX, edge[1] + (dy / far) * LABEL_OUT_PX] as const;
 }
 
 /**
@@ -194,7 +222,7 @@ export function SideLengths({
           center
           zIndexRange={LENGTH_Z}
           calculatePosition={(el, camera, size) => {
-            const at = screenOf(el, camera, size);
+            const at = outFrom(screenOfPoint(el, from, camera, size), screenOf(el, camera, size));
             if (index === 0) {
               first.current = at;
               return [...at];

@@ -80,6 +80,8 @@ export interface ObjectPicked {
   readonly turnDeg: number;
   /** A person may turn it: added by hand, with sides to turn (not round in plan, no outline). */
   readonly turnable: boolean;
+  /** The types its kind has, its own among them (a water tank's: roof, stand, concrete); `null` for none. */
+  readonly types: readonly ObjectKind[] | null;
   readonly castsShadow: boolean;
   readonly blocksPanels: boolean;
   /** A stair or lift room found by the scan: the Roof step's, never a thing here. */
@@ -133,7 +135,15 @@ export interface ObjectsMoves {
   readonly openList: () => void;
   readonly closePanel: () => void;
   readonly tab: (tab: ObjectTab) => void;
+  /** Placing this kind waits for a tap. */
   readonly pickKind: (kind: ObjectKind) => void;
+  /**
+   * A tile of the + list: a kind with types asks which (a water tank's); else the kind is picked to
+   * place, or kept for the found thing being checked.
+   */
+  readonly chooseKind: (kind: ObjectKind) => void;
+  /** The + list's type question goes back to the kinds. */
+  readonly backToKinds: () => void;
   /** Stops a job in hand: placing, mirror, best spot. */
   readonly stop: () => void;
   /**
@@ -177,6 +187,8 @@ export interface ObjectsMoves {
   readonly slideTurn: (degrees: number) => void;
   /** The turn typed: one Undo step. */
   readonly setTurn: (degrees: number) => void;
+  /** Another of its types (Stands on): its model changes where it stands; one Undo step. */
+  readonly setType: (kind: ObjectKind) => void;
   /** The number or turn held is let go unkept: the system took the press away. */
   readonly dropHeld: () => void;
   readonly reset: (number: ObjectNumber) => void;

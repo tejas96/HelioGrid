@@ -168,6 +168,48 @@ export function objectKindsOn(tab: ObjectTab): readonly ObjectKind[] {
   return OBJECT_KINDS.filter((kind) => OBJECT_KIND_FACTS[kind].tab === tab);
 }
 
+/**
+ * Kinds with types (`T-M05-003`; owner 2026-12-05: "we will ask user to select when user select
+ * water tank"). The + list shows one tile for them, and picking it asks which type; the picked
+ * thing's sheet switches between them (`objectTyped`). A water tank stands flat on the roof, on a
+ * steel stand or on a concrete base.
+ */
+const TYPES: readonly (readonly ObjectKind[])[] = [
+  ['water_tank', 'water_tank_stand', 'water_tank_rcc'],
+];
+
+/** The types a kind is one of, the + list's tile first; `null` for a kind with no types. */
+export function objectTypesOf(kind: ObjectKind): readonly ObjectKind[] | null {
+  return TYPES.find((types) => types.includes(kind)) ?? null;
+}
+
+/** The + list's tile for a kind: the first of its types, or the kind itself. */
+export const objectTileOf = (kind: ObjectKind): ObjectKind => objectTypesOf(kind)?.[0] ?? kind;
+
+/**
+ * The + list's tiles on one tab: a kind with types once, as its first; the tiles placed last first
+ * (`ObjectsStepState.recent` keeps tiles, `objectTileOf`).
+ */
+export function objectKindsListed(
+  tab: ObjectTab,
+  recent: readonly ObjectKind[],
+): readonly ObjectKind[] {
+  const tiles = objectKindsOn(tab).filter((kind) => objectTileOf(kind) === kind);
+  const first = recent.filter((kind) => tiles.includes(kind));
+  return [...first, ...tiles.filter((kind) => !first.includes(kind))];
+}
+
+/**
+ * The type a found thing most likely is, by its height from the scan: the one whose model stands
+ * nearest that height (a tank 3 m tall is on a stand).
+ */
+export function objectTypeByHeight(kind: ObjectKind, heightM: number): ObjectKind {
+  const types = objectTypesOf(kind);
+  if (types === null) return kind;
+  const off = (each: ObjectKind) => Math.abs(OBJECT_KIND_FACTS[each].size.height - heightM);
+  return types.reduce((best, each) => (off(each) < off(best) ? each : best));
+}
+
 const centimetre = (metres: number) => Math.round(metres * 100) / 100;
 const sizeToCentimetre = (size: SetMetres): SetMetres => ({
   ...size,

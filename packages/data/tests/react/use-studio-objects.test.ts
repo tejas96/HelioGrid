@@ -71,6 +71,63 @@ describe('the Objects step', () => {
     expect(view.result.current.objects.picked?.kind).toBe('water_tank');
   });
 
+  it('+ then Water tank asks where it stands; Back goes to the kinds; a type then a tap places it', async () => {
+    const view = await opened();
+    act(() => view.result.current.objects.moves.openKinds());
+    expect(view.result.current.objects.kinds.filter((k) => k.startsWith('water_tank'))).toEqual([
+      'water_tank',
+    ]);
+    act(() => view.result.current.objects.moves.chooseKind('water_tank'));
+    expect(view.result.current.objects.state.types).toBe('water_tank');
+    expect(view.result.current.objects.kinds).toEqual([
+      'water_tank',
+      'water_tank_stand',
+      'water_tank_rcc',
+    ]);
+    act(() => view.result.current.objects.moves.backToKinds());
+    expect(view.result.current.objects.state.types).toBeNull();
+    expect(view.result.current.objects.kinds).toContain('dish');
+    act(() => view.result.current.objects.moves.chooseKind('water_tank'));
+    act(() => view.result.current.objects.moves.chooseKind('water_tank_stand'));
+    expect(view.result.current.objects.state.job).toEqual({
+      kind: 'placing',
+      what: 'water_tank_stand',
+    });
+    act(() => {
+      view.result.current.objects.moves.tapAt(down(4, 3));
+    });
+    await waitFor(() => expect(stored.saves.at(-1)?.objects).toHaveLength(1));
+    expect(stored.saves.at(-1)?.objects?.[0]?.kind).toBe('water_tank_stand');
+  });
+
+  it('Stands on swaps the picked tank’s type where it stands, one Undo step', async () => {
+    const view = await opened();
+    act(() => view.result.current.objects.moves.pickKind('water_tank'));
+    act(() => {
+      view.result.current.objects.moves.tapAt(down(4, 3));
+    });
+    await waitFor(() => expect(stored.saves.at(-1)?.objects).toHaveLength(1));
+    expect(view.result.current.objects.picked?.types).toEqual([
+      'water_tank',
+      'water_tank_stand',
+      'water_tank_rcc',
+    ]);
+    act(() => view.result.current.objects.moves.setType('water_tank_rcc'));
+    await waitFor(() => expect(stored.saves.at(-1)?.objects?.[0]?.kind).toBe('water_tank_rcc'));
+    expect(stored.saves.at(-1)?.objects?.[0]?.at).toEqual({ east: 4, north: 3 });
+    expect(view.result.current.objects.picked?.kind).toBe('water_tank_rcc');
+    act(() => view.result.current.moves.undo());
+    expect(view.result.current.document?.objects?.[0]?.kind).toBe('water_tank');
+    // A thing with no types has no Stands on.
+    act(() => view.result.current.objects.moves.pickKind('dish'));
+    act(() => {
+      view.result.current.objects.moves.tapAt(down(6, 5));
+    });
+    await waitFor(() => expect(view.result.current.objects.picked?.kind).toBe('dish'));
+    expect(view.result.current.objects.picked?.types).toBeNull();
+    await waitFor(() => expect(stored.saves.at(-1)?.objects).toHaveLength(2));
+  });
+
   it('one Undo takes the thing back, and Redo brings it again', async () => {
     const view = await opened();
     const before = view.result.current.objects.count;

@@ -31,8 +31,11 @@
     border-color var(--dur-fast) var(--ease-out);
 }
 
-.hg-studio-object-tile:hover {
-  background: var(--fill);
+/* A finger leaves no hover behind: the type tile that takes the pressed tile's place stays clear. */
+@media (hover: hover) {
+  .hg-studio-object-tile:hover {
+    background: var(--fill);
+  }
 }
 
 .hg-studio-object-tile:focus-visible {
@@ -132,6 +135,21 @@
 
 .hg-studio-object-row[data-open="true"] .hg-studio-object-row-head {
   background: var(--fill);
+}
+
+/* A tank's Stands on, over its numbers: the choice across the sheet. */
+.hg-studio-object-type {
+  padding: var(--sp-2) var(--sp-3);
+  border-block-end: var(--hg-studio-line) solid var(--line-soft);
+}
+
+/* The + list's type question (a water tank's): its words over the three types. */
+.hg-studio-object-ask {
+  margin: 0;
+  padding-inline: var(--sp-2);
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
 }
 
 .hg-studio-object-switches {

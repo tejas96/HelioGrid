@@ -93,7 +93,8 @@
   padding-inline-start: var(--sp-2);
 }
 
-.hg-roofs-panel[data-kind="picker"] .hg-roofs-head {
+.hg-roofs-panel[data-kind="picker"] .hg-roofs-head,
+.hg-studio-panel-head[data-back="true"] {
   padding-inline-start: var(--sp-1);
 }
 

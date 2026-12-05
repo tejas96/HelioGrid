@@ -1,9 +1,9 @@
 'use client';
 import type { ObjectsScreen } from '@heliogrid/data/react';
-import { OBJECT_TABS, type ObjectKind } from '@heliogrid/domain';
+import { OBJECT_TABS } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Chip, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
-import { useId, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useObjectsKeys } from '../hooks/objects-hover';
 import { useRadioPanel } from '../hooks/use-radio-panel';
@@ -66,7 +66,10 @@ export function StudioObjectsTools({
   );
 }
 
-/** The + list: the kinds of one tab as small pictures of the real models, the last used first. */
+/**
+ * The + list: the kinds of one tab as small pictures of the real models, the last used first. A
+ * water tank asks first where it stands (owner 2026-12-05): its three types, with ‹ back.
+ */
 function ObjectKinds({
   objects,
   words,
@@ -80,14 +83,18 @@ function ObjectKinds({
 }) {
   const { state, moves } = objects;
   const open = state.panel === 'kinds';
+  const asking = state.types;
   const panel = useRef<HTMLDivElement>(null);
   const title = useId();
   useRadioPanel(panel, open, moves.closePanel, opener, '.hg-studio-objects-add');
+  // The tile pressed is gone when the list asks the type, or goes back: the title takes the focus.
+  const asked = useRef(asking);
+  useEffect(() => {
+    if (asked.current === asking) return;
+    asked.current = asking;
+    document.getElementById(title)?.focus();
+  }, [asking, title]);
   if (!open) return null;
-  // Change kind — a found thing checked one by one, or a bump a tap named — keeps it picked while
-  // the list is open (`+` lets it go): the pick keeps it as that kind.
-  const changing = state.picked?.kind === 'found';
-  const pick = (kind: ObjectKind) => (changing ? moves.keepFoundAs(kind) : moves.pickKind(kind));
   const { kinds } = objects;
   const body = (
     <div
@@ -99,20 +106,37 @@ function ObjectKinds({
     >
       <StudioPanelHead
         id={title}
-        title={words.objectsAdd}
+        title={asking === null ? words.objectsAdd : words.objectKind(asking)}
         closeLabel={words.objectClose}
         onClose={moves.closePanel}
+        {...(asking === null
+          ? {}
+          : { back: { label: words.objectsBack, onBack: moves.backToKinds } })}
       />
-      <fieldset className="hg-studio-kind-chips" aria-label={words.objectsAdd}>
-        {OBJECT_TABS.map((tab) => (
-          <Chip key={tab} density="pick" active={state.tab === tab} onClick={() => moves.tab(tab)}>
-            {words.objectsTab(tab)}
-          </Chip>
-        ))}
-      </fieldset>
+      {asking === null ? (
+        <fieldset className="hg-studio-kind-chips" aria-label={words.objectsAdd}>
+          {OBJECT_TABS.map((tab) => (
+            <Chip
+              key={tab}
+              density="pick"
+              active={state.tab === tab}
+              onClick={() => moves.tab(tab)}
+            >
+              {words.objectsTab(tab)}
+            </Chip>
+          ))}
+        </fieldset>
+      ) : (
+        <p className="hg-studio-object-ask">{words.objectStandsOn}</p>
+      )}
       <div className="hg-studio-object-grid">
         {kinds.map((kind) => (
-          <Pressable key={kind} className="hg-studio-object-tile" onPress={() => pick(kind)}>
+          // Change kind keeps the found thing as the kind pressed; else it waits to be placed.
+          <Pressable
+            key={kind}
+            className="hg-studio-object-tile"
+            onPress={() => moves.chooseKind(kind)}
+          >
             {kind.startsWith('other_') ? (
               <span className="hg-studio-object-thumb" data-plain>
                 <ShellGlyph name={kind === 'other_round' ? 'ring' : 'box'} size="lg" />
@@ -126,7 +150,9 @@ function ObjectKinds({
                 loading="lazy"
               />
             )}
-            <span className="hg-studio-object-name">{words.objectKind(kind)}</span>
+            <span className="hg-studio-object-name">
+              {asking === null ? words.objectKind(kind) : words.objectTypeName(kind)}
+            </span>
           </Pressable>
         ))}
       </div>

@@ -14,6 +14,8 @@ import {
   type ObjectKind,
   type ObjectSwitch,
   objectFactsOf,
+  objectKindOf,
+  objectTypesOf,
   type SiteObject,
 } from './site-objects';
 
@@ -150,6 +152,31 @@ export function objectSized(
     if (number === 'width' && round) return { ...object, width: set, depth: set };
     return { ...object, [number]: set };
   });
+}
+
+/**
+ * The thing as another of its types (the sheet's Stands on): its model changes where it stands. A
+ * size still the kind's own takes the new type's; a size a person set or the scan measured stays.
+ * The same design when it is that type already, or the kind is not one of its types.
+ */
+export function objectTyped(
+  document: StudioDocument,
+  id: string,
+  kind: ObjectKind,
+): StudioDocument {
+  const thing = objectsOf(document).find((object) => object.id === id);
+  const was = thing === undefined ? null : objectKindOf(thing.kind);
+  if (was === null || was === kind || objectTypesOf(was)?.includes(kind) !== true) return document;
+  const { size } = OBJECT_KIND_FACTS[kind];
+  const own = (set: SetMetres, metres: number): SetMetres =>
+    set.setBy === 'system' && set.tier === 'assumed' ? { ...set, metres } : set;
+  return objectChanged(document, id, (object) => ({
+    ...object,
+    kind,
+    width: own(object.width, size.width),
+    depth: own(object.depth, size.depth),
+    height: own(object.height, size.height),
+  }));
 }
 
 /** A number handed back to the system: the kind's value, or the scan's for a found thing. */

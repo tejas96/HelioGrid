@@ -15,6 +15,38 @@ describe('objectsStepAfter', () => {
     expect(picked.job).toEqual({ kind: 'placing', what: 'water_tank' });
   });
 
+  it('the + list asks a water tank’s type, goes back, and forgets the question once closed', () => {
+    const open = objectsStepAfter(OBJECTS_STEP_START, { type: 'open_kinds' });
+    const asking = objectsStepAfter(open, { type: 'open_types', kind: 'water_tank' });
+    expect(asking.types).toBe('water_tank');
+    expect(asking.panel).toBe('kinds');
+    expect(objectsStepAfter(asking, { type: 'open_types', kind: null }).types).toBeNull();
+    expect(objectsStepAfter(asking, { type: 'tab', tab: 'near' }).types).toBeNull();
+    expect(objectsStepAfter(asking, { type: 'close_panel' }).types).toBeNull();
+    expect(objectsStepAfter(asking, { type: 'open_list' }).types).toBeNull();
+    const placing = objectsStepAfter(asking, { type: 'pick_kind', kind: 'water_tank_stand' });
+    expect(placing.types).toBeNull();
+    expect(placing.job).toEqual({ kind: 'placing', what: 'water_tank_stand' });
+    expect(objectsStepAfter(open, { type: 'open_kinds' }).types).toBeNull();
+    // With the list shut there is nothing to ask in.
+    expect(objectsStepAfter(OBJECTS_STEP_START, { type: 'open_types', kind: 'water_tank' })).toBe(
+      OBJECTS_STEP_START,
+    );
+  });
+
+  it('a tank of any type is kept last used as the one Water tank tile, so a dish keeps its place', () => {
+    let state = placing;
+    for (const [id, kind] of [
+      ['a', 'dish'],
+      ['b', 'water_tank_stand'],
+      ['c', 'water_tank_rcc'],
+      ['d', 'water_tank'],
+    ] as const) {
+      state = objectsStepAfter(state, { type: 'placed', id, kind });
+    }
+    expect(state.recent).toEqual(['water_tank', 'dish']);
+  });
+
   it('a thing placed is picked, and its kind comes first in the list, three at most', () => {
     let state = placing;
     for (const [id, kind] of [

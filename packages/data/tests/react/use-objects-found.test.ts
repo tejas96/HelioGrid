@@ -182,6 +182,27 @@ describe('answering the finds', () => {
     await waitFor(() => expect(stored.saves.at(-1)?.objectsSettled ?? []).toHaveLength(removed));
   });
 
+  it('Change kind on the found tank asks where it stands, and keeps it at its scan size', async () => {
+    const view = await inTheStep();
+    act(() => view.result.current.objects.moves.checkOneByOne());
+    let removed = 0;
+    while (view.result.current.objects.picked?.kind !== 'water_tank' && removed < 10) {
+      act(() => view.result.current.objects.moves.removeFound());
+      removed += 1;
+    }
+    act(() => view.result.current.objects.moves.changeKind());
+    act(() => view.result.current.objects.moves.chooseKind('water_tank'));
+    expect(view.result.current.objects.state.types).toBe('water_tank');
+    expect(view.result.current.objects.picked?.found).toBe(true);
+    act(() => view.result.current.objects.moves.chooseKind('water_tank_stand'));
+    await waitFor(() => expect(stored.saves.at(-1)?.objects).toHaveLength(1));
+    const kept = stored.saves.at(-1)?.objects?.[0];
+    expect(kept?.kind).toBe('water_tank_stand');
+    expect(kept?.found).toBeDefined();
+    expect(kept?.height.metres).toBeCloseTo(1.53, 1);
+    expect(kept?.height.tier).toBe('derived');
+  });
+
   it('Add all makes every find real in one save, and one Undo takes them all back', async () => {
     const view = await inTheStep();
     const offered = view.result.current.objectsDrawn.shown.filter(

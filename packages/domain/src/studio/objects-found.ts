@@ -15,7 +15,7 @@ import {
 import { treesOf } from './objects-found-trees';
 import { pointInside } from './roof-shape';
 import type { HeightGrid, SiteBuilding } from './site-data';
-import { type FoundObject, foundKeyOf, type ObjectKind } from './site-objects';
+import { type FoundObject, foundKeyOf, type ObjectKind, objectTypeByHeight } from './site-objects';
 
 /**
  * The finder (`T-M05-003`, chunk 4): the things that can shade the roof, read from the site data
@@ -128,11 +128,15 @@ function scanTopOf(input: Pick<FinderInput, 'areas'>, building: SiteBuilding): n
   return top;
 }
 
-/** What a bump on a roof is, by its size: a tank, a stair or lift room, or a box to check. */
+/**
+ * What a bump on a roof is, by its size: a tank — flat, on a concrete base or on a steel stand, by
+ * its height — a stair or lift room, or a box to check.
+ */
 function bumpKind(areaM2: number, height: number): { kind: ObjectKind; sure: boolean } {
   if (areaM2 >= 5 && height >= 2 && height <= 3.8) return { kind: 'stair_room', sure: false };
-  if (areaM2 <= 3.5 && height >= 0.8 && height <= 2.4)
-    return { kind: 'water_tank', sure: height >= 1 };
+  // A tank over 2.4 m is likely on a stand, but a small headroom or chimney stands as tall: check it.
+  if (areaM2 <= 3.5 && height >= 0.8 && height <= 3.4)
+    return { kind: objectTypeByHeight('water_tank', height), sure: height >= 1 && height <= 2.4 };
   return { kind: 'other_box', sure: false };
 }
 

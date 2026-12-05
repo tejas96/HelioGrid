@@ -5,7 +5,6 @@ import {
   type GroundPoint,
   type History,
   historyAfter,
-  OBJECT_KIND_FACTS,
   OBJECT_ROWS_START,
   OBJECTS_STEP_START,
   type ObjectRows,
@@ -23,12 +22,13 @@ import { useEffect, useMemo, useReducer, useState } from 'react';
 import { copiesMoves, useObjectsReads } from './objects-copies-moves';
 import { foundMoves } from './objects-found-moves';
 import { handMoves, useDragHeld } from './objects-hand-moves';
+import { hitOf } from './objects-hits';
+import { kindsMoves } from './objects-kinds-moves';
 import { objectGuidesOf, objectLengthsOf } from './objects-lengths';
 import {
   type FoundRead,
   type HeldNumber,
   type HoverSpot,
-  hitOf,
   noteOf,
   offeredOf,
   outlineOfFound,
@@ -180,11 +180,17 @@ export function useObjectsStep(input: ObjectsInput): {
     ...{ removeFound: finds.removeFound, held, setHeld, found },
   });
   const { placeAt, ...handOwn } = hand;
+  const listMoves = kindsMoves({
+    ...{ state, dispatch, toRoof: input.toRoof, keepFoundAs: finds.keepFoundAs },
+    clearPreview: () => setPreview([]),
+    clearHover: () => setHover(null),
+  });
   const moves: ObjectsMoves = useStableMoves({
     ...copies,
     ...finds,
     ...handOwn,
     ...things,
+    ...listMoves,
     open: () => {
       input.closeOthers();
       input.setHere(true);
@@ -196,11 +202,6 @@ export function useObjectsStep(input: ObjectsInput): {
       setHover(null);
       dispatch({ type: 'reset' });
     },
-    openKinds: () => {
-      setPreview([]);
-      dispatch({ type: 'open_kinds' });
-    },
-    changeKind: () => dispatch({ type: 'open_kinds', change: true }),
     openList: () => {
       setPreview([]);
       dispatch({ type: 'open_list' });
@@ -208,16 +209,6 @@ export function useObjectsStep(input: ObjectsInput): {
     closePanel: () => {
       setPreview([]);
       dispatch({ type: 'close_panel' });
-    },
-    tab: (tab) => dispatch({ type: 'tab', tab }),
-    pickKind: (kind) => {
-      // A stair or lift room is the Roof step's (owner ruling): its tile starts drawing it there.
-      if (OBJECT_KIND_FACTS[kind].inRoofStep === true) {
-        input.toRoof(null);
-        return;
-      }
-      setHover(null);
-      dispatch({ type: 'pick_kind', kind });
     },
     stop: () => {
       setHover(null);

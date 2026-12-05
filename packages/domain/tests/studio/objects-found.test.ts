@@ -39,20 +39,20 @@ const inside = (p: GroundPoint, b: GroundPoint[]) =>
 const near = (p: GroundPoint, e: number, n: number, r: number) =>
   Math.hypot(p.east - e, p.north - n) <= r;
 const world =
-  (withTree: boolean, treeM = 14) =>
+  (withTree: boolean, treeM = 14, tankM = 1.5) =>
   (p: GroundPoint) => {
-    if (near(p, 2, 2, 0.6)) return 7.5; // a tank 1.5 m over the deck
+    if (near(p, 2, 2, 0.6)) return 6 + tankM; // a tank over the deck
     if (inside(p, HOUSE)) return 6;
     if (inside(p, NEIGHBOUR)) return 12;
     if (withTree && near(p, 12, 0, 2.5)) return treeM;
     if (near(p, 90, 90, 2.5)) return 14;
     return 0;
   };
-const input = (withTree = true, treeM = 14): FinderInput => ({
+const input = (withTree = true, treeM = 14, tankM = 1.5): FinderInput => ({
   areas: [
     {
-      grid: gridOf(10, 0.25, world(withTree, treeM)),
-      surround: gridOf(100, 1, world(withTree, treeM)),
+      grid: gridOf(10, 0.25, world(withTree, treeM, tankM)),
+      surround: gridOf(100, 1, world(withTree, treeM, tankM)),
     },
   ],
   buildings: [
@@ -120,6 +120,24 @@ describe('bumpAt', () => {
     expect(bump?.height).toBeCloseTo(1.5);
     expect(bump?.width).toBeGreaterThanOrEqual(1);
     expect(bump?.width).toBeLessThan(1.6);
+  });
+
+  it.each([
+    [1.5, 'water_tank'],
+    [2.1, 'water_tank_rcc'],
+    [3, 'water_tank_stand'],
+  ] as const)('a tank %s m over the deck is named by its height: %s', (tankM, kind) => {
+    expect(bumpAt(input(true, 14, tankM), { east: 2, north: 2.2 })?.kind).toBe(kind);
+    const tanks = foundObjectsOf(input(true, 14, tankM)).filter((t) => t.kind.startsWith('water'));
+    expect(tanks.map((t) => t.kind)).toEqual([kind]);
+  });
+
+  it.each([
+    [2.1, true],
+    [2.4, true],
+    [3, false],
+  ])('a tank %s m tall is sure: %s — taller, it may be a headroom: check it', (tankM, sure) => {
+    expect(bumpAt(input(true, 14, tankM), { east: 2, north: 2.2 })?.sure).toBe(sure);
   });
 
   it('a tap a cell off the tank still finds it', () => {

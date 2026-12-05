@@ -13,7 +13,7 @@ import {
   useFormat,
 } from '@heliogrid/ui';
 import { useState } from 'react';
-import { SheetSwitches, TurnLine } from './StudioObjectSheetRows';
+import { SheetSwitches, TurnLine, TypeLine } from './StudioObjectSheetRows';
 import { StudioPanelHead } from './StudioPanelHead';
 
 /**
@@ -228,9 +228,9 @@ function NumberLine({
 }
 
 /**
- * The picked thing's sheet (`T-M05-003`, frame 11): Width, Height and Keep clear — a tap on a row
- * opens its slider — and the two switches, Casts shadow and Blocks panels. Where the roof's sheet
- * stands: at the foot on a phone, at the side on a desktop.
+ * The picked thing's sheet (`T-M05-003`, frame 11): a tank's Stands on, then Width, Height and Keep
+ * clear — a tap on a row opens its slider — and the two switches, Casts shadow and Blocks panels.
+ * Where the roof's sheet stands: at the foot on a phone, at the side on a desktop.
  */
 export function StudioObjectSheet({
   picked,
@@ -278,6 +278,7 @@ export function StudioObjectSheet({
         closeLabel={words.objectClose}
         onClose={moves.closePanel}
       />
+      <TypeLine picked={picked} objects={objects} words={words} />
       {line('width', words.objectWidth, picked.width)}
       {picked.round ? null : line('depth', words.objectDepth, picked.depth)}
       {line('height', words.objectHeight, picked.height)}
