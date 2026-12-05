@@ -153,3 +153,42 @@ describe('where the finder reads', () => {
     expect(block?.footM).toBeCloseTo(2);
   });
 });
+
+describe('answering the finds', () => {
+  it('Add all makes every find real in one save, and one Undo takes them all back', async () => {
+    const view = await inTheStep();
+    const offered = view.result.current.objectsDrawn.shown.filter(
+      (thing) => thing.id.startsWith('found:') && thing.kind !== 'stair_room',
+    ).length;
+    expect(offered).toBeGreaterThan(1);
+    const saves = stored.saves.length;
+    act(() => view.result.current.objects.moves.addAll());
+    await waitFor(() => expect(stored.saves.at(-1)?.objects).toHaveLength(offered));
+    expect(stored.saves).toHaveLength(saves + 1);
+    act(() => view.result.current.moves.undo());
+    expect(view.result.current.document?.objects ?? []).toHaveLength(0);
+  });
+
+  it('a find removed never comes back: not when the step opens again, nor when the design is read again', async () => {
+    const view = await inTheStep();
+    // The tank on the roof, still glass: picked, then removed.
+    act(() => {
+      view.result.current.objects.moves.tapAt(down(11, 4));
+    });
+    expect(view.result.current.objects.picked?.kind).toBe('water_tank');
+    act(() => view.result.current.objects.moves.removeFound());
+    await waitFor(() => expect(stored.saves.at(-1)?.objectsSettled).toHaveLength(1));
+    const tanks = () =>
+      view.result.current.objectsDrawn.shown.filter((thing) => thing.kind === 'water_tank');
+    expect(tanks()).toHaveLength(0);
+    act(() => view.result.current.objects.moves.leave());
+    act(() => view.result.current.objects.moves.open());
+    expect(tanks()).toHaveLength(0);
+    // Read again from the save: the answer is kept with the design.
+    const again = await inTheStep();
+    expect(
+      again.result.current.objectsDrawn.shown.filter((thing) => thing.kind === 'water_tank'),
+    ).toHaveLength(0);
+    expect(again.result.current.objectsDrawn.shown.some((t) => t.kind === 'stair_room')).toBe(true);
+  });
+});
