@@ -19,6 +19,9 @@ import {
 import { aKey } from '../client/creation-key';
 import { COPY_GAP_M, derived, type FoundRead, type HeldNumber, turned } from './objects-screen-of';
 
+/** Turn 90°, the bar's own turn (owner 2026-12-05: a thing turns from beside it). */
+const QUARTER_TURN_DEG = 90;
+
 /**
  * The picked thing's own acts (`T-M05-003`, frames 10 and 11): Copy, Delete, and the sheet's numbers
  * and switches — a number held on its slider is kept once, one Undo step each.
@@ -96,6 +99,8 @@ export function thingMoves(context: ThingContext) {
     setTurn: (degrees: number) =>
       withPicked((doc, object) => objectTurned(doc, object.id, degrees)),
     setType: (kind: ObjectKind) => withPicked((doc, object) => objectTyped(doc, object.id, kind)),
+    turnQuarter: () =>
+      withPicked((doc, object) => objectTurned(doc, object.id, object.turnDeg + QUARTER_TURN_DEG)),
     reset: (number: ObjectNumber) =>
       withPicked((doc, object) => {
         const scan =

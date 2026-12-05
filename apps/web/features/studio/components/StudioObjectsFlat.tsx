@@ -13,8 +13,10 @@ import { ThingMarks } from './StudioObjectMarks';
  * The things in the top view (`T-M05-003`; owner 2026-12-05: "a 2D view like Reslink's, no 3D
  * thing in it"): each lies flat on the picture as its footprint, as every roof does there — a
  * round thing and a tree a circle, every other thing a rectangle at its turn, a neighbour its own
- * outline — filled dark and edged in white, as Reslink draws them; a found thing not yet added is
- * lighter, its edge sure or dashed to check, and the picked one is edged in the picked blue.
+ * outline — see-through and edged in white, as Reslink draws them, so the picture under it still
+ * shows; a found thing not yet added is lighter, its edge sure or dashed to check, and the picked
+ * one is tinted and edged in the picked blue. Each carries its kind's tag on the page
+ * (`StudioObjectsOverlay`).
  */
 
 /** Its fill and its edge lie a hair over the picture, under every mark (ring, band, length). */
@@ -22,9 +24,10 @@ const FILL_LIFT_M = 0.03;
 const EDGE_LIFT_M = 0.04;
 const FILL_ORDER = 2;
 const EDGE_ORDER = 3;
-/** Filled as Reslink fills a placed obstruction; a find waiting for an answer shows the picture through. */
-const FILL_OPACITY = 0.75;
-const FOUND_OPACITY = 0.3;
+/** See-through, as Reslink fills a placed obstruction; a find waiting for an answer lighter still. */
+const FILL_OPACITY = 0.4;
+const FOUND_OPACITY = 0.2;
+const PICKED_OPACITY = 0.3;
 const EDGE_PX = 1.5;
 const PICKED_EDGE_PX = 2.5;
 const DASH_M = 0.35;
@@ -162,9 +165,9 @@ const FlatThing = memo(function FlatThing({
         renderOrder={FILL_ORDER}
       >
         <meshBasicMaterial
-          color={palette['scene-shade']}
+          color={thing.ring === 'picked' ? palette['scene-line'] : palette['scene-shade']}
           transparent
-          opacity={found ? FOUND_OPACITY : FILL_OPACITY}
+          opacity={thing.ring === 'picked' ? PICKED_OPACITY : found ? FOUND_OPACITY : FILL_OPACITY}
           depthWrite={false}
           depthTest={false}
         />
@@ -183,78 +186,13 @@ const FlatThing = memo(function FlatThing({
   );
 });
 
-/** The turn handle's round mark, its radius on the ground, and the dashed line to the thing. */
-const HANDLE_RADIUS_M = 0.3;
-const HANDLE_SIDES = 24;
-const HANDLE_ORDER = 5;
-
-/** The picked thing's turn handle (`objects-turn-handle.ts`): a round mark joined to its middle. */
-function TurnHandle({
-  handle,
-  middle,
-  palette,
-}: {
-  handle: GroundPoint;
-  middle: GroundPoint;
-  palette: ThemePalette;
-}) {
-  const ring = useMemo(
-    () =>
-      Array.from({ length: HANDLE_SIDES + 1 }, (_, i) => {
-        const a = (2 * Math.PI * i) / HANDLE_SIDES;
-        return [
-          handle.east + HANDLE_RADIUS_M * Math.cos(a),
-          EDGE_LIFT_M,
-          -(handle.north + HANDLE_RADIUS_M * Math.sin(a)),
-        ] as [number, number, number];
-      }),
-    [handle],
-  );
-  const stem = useMemo(
-    () =>
-      [
-        [middle.east, EDGE_LIFT_M, -middle.north],
-        [handle.east, EDGE_LIFT_M, -handle.north],
-      ] as [number, number, number][],
-    [middle, handle],
-  );
-  return (
-    <group>
-      <Line
-        points={stem}
-        color={palette['scene-line']}
-        lineWidth={EDGE_PX}
-        dashed
-        dashSize={DASH_M}
-        gapSize={DASH_GAP_M}
-        depthTest={false}
-        renderOrder={HANDLE_ORDER}
-      />
-      <mesh position={[handle.east, EDGE_LIFT_M, -handle.north]} rotation-x={-Math.PI / 2}>
-        <circleGeometry args={[HANDLE_RADIUS_M, HANDLE_SIDES]} />
-        <meshBasicMaterial color={palette['scene-mark']} depthTest={false} />
-      </mesh>
-      <Line
-        points={ring}
-        color={palette['scene-line']}
-        lineWidth={PICKED_EDGE_PX}
-        depthTest={false}
-        renderOrder={HANDLE_ORDER}
-      />
-    </group>
-  );
-}
-
-/** Every thing flat on the plan — the ghost waiting for a tap and the glass copies too — and the
- * picked thing's turn handle, where it has one. */
+/** Every thing flat on the plan — the ghost waiting for a tap and the glass copies too. */
 export const FlatThings = memo(function FlatThings({
   things,
   palette,
-  turn,
 }: {
   things: readonly ObjectShown[];
   palette: ThemePalette;
-  turn: { readonly handle: GroundPoint; readonly middle: GroundPoint } | null;
 }) {
   // The thing in hand (picked, or the copy waiting for a tap) moves with the pointer: drawn alone.
   const inHand = things.filter((thing) => thing.ring === 'picked' || thing.id === 'ghost');
@@ -265,9 +203,6 @@ export const FlatThings = memo(function FlatThings({
       {inHand.map((thing) => (
         <FlatThing key={thing.id} thing={thing} palette={palette} />
       ))}
-      {turn === null ? null : (
-        <TurnHandle handle={turn.handle} middle={turn.middle} palette={palette} />
-      )}
     </group>
   );
 });
@@ -280,10 +215,10 @@ export const StudioObjectsFlat = memo(function StudioObjectsFlat({
   objects: ObjectsInScene;
   palette: ThemePalette;
 }) {
-  const { shown, sunLabel, lengths, openLength, guides, guidesUpM, turn } = objects;
+  const { shown, sunLabel, lengths, openLength, guides, guidesUpM } = objects;
   return (
     <group>
-      <FlatThings things={shown} palette={palette} turn={turn} />
+      <FlatThings things={shown} palette={palette} />
       <ThingMarks
         {...{ things: shown, palette, sunLabel, lengths, openLength, guides, guidesUpM }}
       />

@@ -15,6 +15,7 @@ import type { SunSkyShown } from '../hooks/use-sun-sky';
 import type { SceneFit } from './camera-poses';
 import type { Reveal } from './camera-reveal';
 import type { ObjectsInScene } from './objects-bar-note';
+import { ObjectsFollower } from './objects-follower';
 import type { RoofTopPicture } from './photo-reader';
 import { StudioCameraRig, type StudioDrive } from './StudioCameraRig';
 import { type LidarLayerShown, StudioLidarLayer } from './StudioLidarLayer';
@@ -298,6 +299,7 @@ export function StudioScene({
                 guidesUpM={objects.guidesUpM}
               />
             )}
+            <ObjectsFollower nodes={objects.nodes} objects={objects} screen={screen} free={free} />
             <StudioLineUpMarks {...lineUp.marks} />
             {/* In the top view and the 3D view alike (board frames 2 and 21): the road view lives in both. */}
             {road === null ? null : <StudioRoadMark road={road} screen={screen} />}

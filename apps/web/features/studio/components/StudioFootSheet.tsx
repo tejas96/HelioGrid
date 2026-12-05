@@ -5,7 +5,7 @@ import type { FocusAfter } from '@heliogrid/ui';
 import type { Ref } from 'react';
 import { lidarShown } from './StudioLidar';
 import { StudioLidarSheet } from './StudioLidarSheet';
-import { StudioObjectSheet } from './StudioObjectBar';
+import { StudioObjectSheet } from './StudioObjectSheet';
 import { StudioRoofSheet } from './StudioRoofSheet';
 
 /**

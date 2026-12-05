@@ -189,6 +189,8 @@ export interface ObjectsMoves {
   readonly setTurn: (degrees: number) => void;
   /** Another of its types (Stands on): its model changes where it stands; one Undo step. */
   readonly setType: (kind: ObjectKind) => void;
+  /** Turn 90° clockwise, from the bar beside the thing: one Undo step. */
+  readonly turnQuarter: () => void;
   /** The number or turn held is let go unkept: the system took the press away. */
   readonly dropHeld: () => void;
   readonly reset: (number: ObjectNumber) => void;

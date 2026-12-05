@@ -152,7 +152,7 @@ function screenOfPoint(
 }
 
 /** The figure pushed out from the edge along its own line until it stands `LABEL_OUT_PX` clear. */
-function outFrom(edge: readonly [number, number], at: readonly [number, number]) {
+export function outFrom(edge: readonly [number, number], at: readonly [number, number]) {
   const dx = at[0] - edge[0];
   const dy = at[1] - edge[1];
   const far = Math.hypot(dx, dy);
@@ -176,6 +176,23 @@ function clearOf(first: readonly [number, number], at: readonly [number, number]
   );
   return [first[0] + ux * reach, first[1] + uy * reach];
 }
+/**
+ * Where a gap's figure stands in the scene: half way along its line, and never nearer the thing than
+ * a metre — two short gaps at a corner keep their figures apart, each out the way it measures. The
+ * Objects layer keeps the bar clear of it (`ObjectsFollower`).
+ */
+export function figureOf(
+  length: Pick<ObjectLengthInScene, 'from' | 'way' | 'metres'>,
+  up: number,
+): [number, number, number] {
+  const out = Math.max(length.metres / 2, LABEL_OUT_M);
+  return [
+    length.from.east + length.way.east * out,
+    up,
+    -(length.from.north + length.way.north * out),
+  ];
+}
+
 /** A length's figure sits over the Sun label's (2), under the page's own parts. */
 const LENGTH_ABOVE = 3;
 const LENGTH_Z: [number, number] = [LENGTH_ABOVE, 0];
@@ -200,14 +217,7 @@ export function SideLengths({
     const up = length.upM + LENGTH_LIFT_M;
     const from: [number, number, number] = [length.from.east, up, -length.from.north];
     const to: [number, number, number] = [length.to.east, up, -length.to.north];
-    // The figure stands half way along, and never nearer the thing than a metre: two short gaps
-    // at a corner keep their figures apart, each out the way it measures.
-    const out = Math.max(length.metres / 2, LABEL_OUT_M);
-    const middle: [number, number, number] = [
-      length.from.east + length.way.east * out,
-      up,
-      -(length.from.north + length.way.north * out),
-    ];
+    const middle = figureOf(length, up);
     return (
       <group key={length.side}>
         <Line

@@ -2,7 +2,6 @@
 import { type StudioScreen, sceneLightViewOf } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { ShellGlyph, useDesktopShell, usePalette, useReducedMotion } from '@heliogrid/ui';
-import dynamic from 'next/dynamic';
 import { useMemo, useRef, useState } from 'react';
 import { GOOGLE_MAPS_KEY } from '../../../lib/env';
 import { useCanvasFrame } from '../hooks/use-canvas-frame';
@@ -35,6 +34,7 @@ import { StudioLidarWipe } from './StudioLidarWipe';
 import { StudioLineUpSheet } from './StudioLineUpSheet';
 import { StudioLoupe } from './StudioLoupe';
 import { StudioMaterialPicker } from './StudioMaterialPicker';
+import { StudioObjectsOverlay } from './StudioObjectsOverlay';
 import { StudioRoad } from './StudioRoad';
 import { roadSunOf } from './StudioRoadSun';
 import { StudioRoofMarks } from './StudioRoofMarks';
@@ -42,16 +42,10 @@ import type { RoofMarksHandle } from './StudioRoofs';
 import { StudioRoofsList } from './StudioRoofsList';
 import { StudioSunFoot } from './StudioSunChart';
 import { StudioToolRail } from './StudioToolRail';
+import { StudioScene } from './studio-scene-loading';
 
 /** The sun the scene is lit by before the site's own is known: high, so nothing waits on it. */
 const NOON_OVERHEAD = sceneLightViewOf({ azimuthDegrees: 180, elevationDegrees: 60 });
-
-// The 3D library loads after the bars: the studio's own parts show first, the scene a beat later.
-// Until it comes, a dark stage holds its place, so the head's white marks read from the first frame.
-const StudioScene = dynamic(() => import('./StudioScene').then((scene) => scene.StudioScene), {
-  ssr: false,
-  loading: () => <div className="hg-studio-scene-wait" aria-hidden="true" />,
-});
 
 /**
  * The studio's canvas (`T-M05-002a`, `T-M05-002b`): the scene on the whole screen and the thin
@@ -206,6 +200,12 @@ export function StudioCanvas({
           onAim={aimAt}
           onCrowded={setCrowded}
           map={scene}
+        />
+        <StudioObjectsOverlay
+          studio={steady}
+          scene={objectsScene}
+          words={words}
+          onAway={told.toMap}
         />
         {aim !== null ? (
           <StudioLoupe at={aim} studio={studio} units={studio.units} drive={drive} />

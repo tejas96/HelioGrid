@@ -172,8 +172,65 @@
   white-space: nowrap;
 }
 
-/* On a phone the picked thing's bar stands alone at the foot: the tools step aside until it goes;
-   the sheet holds the foot alone, and the + list leaves the top of the model in view. */
+/* The Objects layer over the map (owner 2026-12-05): each thing's tag in the top view, the picked
+   thing's turn knob and its bar beside it, each stood on its point by the scene every frame. Over
+   the gap figures (which reach 3), under the sheet, which comes later in the page at the same 3. */
+.hg-studio-objects-layer {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hg-studio-object-tag,
+.hg-studio-object-knob,
+.hg-studio-object-float {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+}
+
+.hg-studio-objects-layer [data-hidden="true"] {
+  visibility: hidden;
+}
+
+/* A thing's tag: its kind's picture on a small white chip, as Reslink tags an obstruction. */
+.hg-studio-object-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--sp-6);
+  block-size: var(--sp-6);
+  border-radius: var(--r-sm);
+  background: var(--scene-mark);
+  color: var(--scene-shade);
+}
+
+/* The turn knob, in the picked blue: a drag on it turns the thing (the map under it takes the press). */
+.hg-studio-object-knob {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--sp-8);
+  block-size: var(--sp-8);
+  border: var(--hg-studio-line) solid var(--scene-line);
+  border-radius: var(--r-pill);
+  background: var(--scene-mark);
+  color: var(--scene-line);
+}
+
+/* The picked thing's bar beside it: glass, and its presses its own. */
+.hg-studio-object-float {
+  max-inline-size: calc(100% - 2 * var(--sp-2));
+  padding: var(--sp-1);
+  border-radius: var(--r-pill);
+  pointer-events: auto;
+}
+
+/* On a phone a pill or the sheet at the foot stands alone there: the tools step aside until it goes
+   (a picked thing's bar stands beside the thing, so they stay); the + list leaves the top of the
+   model in view. */
 @media (width < 968px) {
   .hg-studio:has(.hg-studio-object-sheet) .hg-studio-bar {
     visibility: hidden;
@@ -183,7 +240,7 @@
     max-block-size: calc(100dvh * 0.55);
   }
 
-  .hg-studio:has(.hg-studio-object-bar, .hg-studio-object-sheet) .hg-studio-tools {
+  .hg-studio:has(.hg-studio-bar .hg-studio-object-bar, .hg-studio-object-sheet) .hg-studio-tools {
     visibility: hidden;
   }
 
@@ -199,6 +256,11 @@
   .hg-studio-bar[data-kind="pill"] .hg-studio-bar-acts > .hg-studio-object-bar[data-acts] {
     flex: 1 1 auto;
     min-inline-size: 0;
+  }
+
+  /* Beside the thing, its name over its acts: a rounded card, not a pill. */
+  .hg-studio-object-float {
+    border-radius: var(--r-lg);
   }
 
   .hg-studio-object-bar[data-acts] .hg-studio-object-bar-name {

@@ -70,6 +70,7 @@ const OBJECTS = {
   sunGained: /*i18n*/ { id: 'Casts no shadow: the roof gets {share} more sun' },
   turnSlide: /*i18n*/ { id: 'Slide the turn' },
   turnType: /*i18n*/ { id: 'Type the turn' },
+  turnQuarter: /*i18n*/ { id: 'Turn 90°' },
   mirrorTap: /*i18n*/ { id: 'Tap a roof side or its middle line' },
   place: /*i18n*/ { id: 'Place' },
   moveHere: /*i18n*/ { id: 'Move it here' },
@@ -242,6 +243,8 @@ export function studioObjectsWords(t: T) {
     /** The Turn row's switch: back to the slider, or to a box to type. */
     objectTurnSlide: t(OBJECTS.turnSlide),
     objectTurnType: t(OBJECTS.turnType),
+    /** The bar's turn: a quarter turn clockwise. */
+    objectTurnQuarter: t(OBJECTS.turnQuarter),
     /** With Casts shadow off, what the roof gains (frame 15). */
     objectSunGained: (share: string) => t(OBJECTS.sunGained, { share }),
     objectsMirrorTap: t(OBJECTS.mirrorTap),

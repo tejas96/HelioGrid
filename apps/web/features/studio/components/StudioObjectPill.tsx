@@ -19,13 +19,25 @@ export function objectsPillOf(studio: SteadyStudio, words: StudioCanvasWords) {
   const job = state.job?.kind;
   if (editable && (job === 'mirror' || job === 'best')) return jobPill(studio, words, job);
   if (editable && state.panel === 'rows') return <RowsPill studio={studio} words={words} />;
-  if (state.job === null && objects.picked === null) return null;
-  // A note about the found thing picked — checked one by one, a roof part, a bump a tap named —
-  // holds the foot with its own acts (frames 3, 5 and 8): the thing's bar steps aside for it.
-  if (objects.note !== null && NOTES_ON_THE_PICKED.has(objects.note.kind)) return null;
+  // The picked thing's bar stands beside it (`objectBarBeside`); the foot keeps the kind waiting.
+  if (state.job === null) return null;
   return (
     <StudioObjectBar objects={objects} units={studio.units} editable={editable} words={words} />
   );
+}
+
+/**
+ * The picked thing's bar stands beside it on the map (owner 2026-12-05: its controls open next to
+ * it): a thing picked with no job in hand and no Rows open. A note about the found thing picked —
+ * checked one by one, a roof part, a bump a tap named — holds the foot with its own acts (frames
+ * 3, 5 and 8): the thing's bar steps aside for it.
+ */
+export function objectBarBeside(studio: Pick<SteadyStudio, 'objects' | 'editing'>): boolean {
+  const { objects } = studio;
+  const { state } = objects;
+  if (objects.picked === null || state.job !== null) return false;
+  if (studio.editing.kind === 'editor' && state.panel === 'rows') return false;
+  return objects.note === null || !NOTES_ON_THE_PICKED.has(objects.note.kind);
 }
 
 /** The notes that speak about the found thing picked, and carry its acts. */

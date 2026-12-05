@@ -6,11 +6,11 @@ import type {
   SteadyStudio,
   StudioScreen,
 } from '@heliogrid/data/react';
-import type { GroundPoint, GuideSpan } from '@heliogrid/domain';
+import type { GuideSpan } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, useFormat } from '@heliogrid/ui';
-import { type ReactNode, useMemo } from 'react';
-import { turnHandleOf } from './objects-turn-handle';
+import { type ReactNode, useMemo, useState } from 'react';
+import { type ObjectsOverlayNodes, objectsOverlayNodes } from './objects-overlay-nodes';
 
 /** One note as the foot's bar takes it (`StudioBarViews.tsx`'s candidate). */
 export interface ObjectsNoteCandidate {
@@ -114,8 +114,10 @@ export interface ObjectsInScene {
   readonly guidesUpM: number;
   /** The top view: every thing lies flat on the plan, a 2D shape as in Reslink, never a model. */
   readonly flat: boolean;
-  /** The picked thing's turn handle in the top view; `null` where it has none or for a reader. */
-  readonly turn: { readonly handle: GroundPoint; readonly middle: GroundPoint } | null;
+  /** The picked thing's turn knob shows: the top view, for a person who may change the design. */
+  readonly turns: boolean;
+  /** The Objects layer's tags, knob and bar on the page, which the scene places each frame. */
+  readonly nodes: ObjectsOverlayNodes;
 }
 
 /** A length as the scene draws it, its figure written out. */
@@ -151,6 +153,7 @@ export function useObjectsInScene(
   const openLength = editable ? moves.openLength : null;
   // The top view lies flat (owner 2026-12-05): every thing, its marks and its lengths on the plan.
   const flat = studio.view === 'top';
+  const [nodes] = useState(objectsOverlayNodes);
   const guidesUpM = flat
     ? 0
     : (lengths[0]?.upM ?? shown.find((thing) => thing.id === 'ghost')?.footM ?? 0);
@@ -168,7 +171,8 @@ export function useObjectsInScene(
       guides,
       guidesUpM,
       flat,
-      turn: flat && editable ? turnHandleOf(laid) : null,
+      turns: flat && editable,
+      nodes,
     };
   }, [
     shown,
@@ -182,5 +186,6 @@ export function useObjectsInScene(
     guidesUpM,
     flat,
     editable,
+    nodes,
   ]);
 }

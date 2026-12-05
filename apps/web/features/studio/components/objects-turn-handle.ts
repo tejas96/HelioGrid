@@ -3,27 +3,38 @@ import type { GroundPoint } from '@heliogrid/domain';
 
 /**
  * The turn handle of the picked thing in the top view (`T-M05-003`; owner 2026-12-05: a thing can
- * be turned, as in Reslink): a round mark a little past the thing's north side, as it is turned; a
- * drag round the thing turns it, in whole degrees, or in 15° steps with Shift held. Only a thing
- * added by hand that has sides to turn has one: not a round, a neighbour's outline or a find.
+ * be turned, and its controls stand next to it): a round knob past the thing's north side, as it is
+ * turned; a drag round the thing turns it, in whole degrees, or in 15° steps with Shift held. Only
+ * a thing added by hand that has sides to turn has one: not a round, a neighbour's outline or a
+ * find. The knob is drawn on the page (`StudioObjectsOverlay`) where this puts it on the ground.
  */
 
-/** The handle stands this far past the thing's side, so a finger on it never covers the thing. */
+/**
+ * The knob's middle stands this far past the thing's side, on the ground and on the screen, the
+ * larger: clear of the thing at any zoom, so a finger on it never covers the thing.
+ */
 const HANDLE_OUT_M = 1.2;
-/** A press this near the handle takes it: the larger of a reach on the ground and on the screen. */
+const HANDLE_OUT_PX = 36;
+/** A press this near the knob's middle takes it: the larger of a reach on the ground and on the screen. */
 const HANDLE_REACH_M = 0.4;
-const HANDLE_REACH_PX = { mouse: 12, touch: 22 } as const;
+const HANDLE_REACH_PX = { mouse: 18, touch: 24 } as const;
 const HALF = 0.5;
 const HALF_TURN_DEG = 180;
 const FULL_TURN_DEG = 360;
 /** Shift held turns in these steps. */
 const SNAP_DEG = 15;
 
-/** The picked thing's turn handle and the thing's middle; `null` where it has none. */
-export function turnHandleOf(shown: readonly ObjectShown[]): TurnHandle | null {
+/**
+ * The picked thing's turn handle and the thing's middle, at the screen's scale (ground metres per
+ * pixel); `null` where it has none.
+ */
+export function turnHandleOf(
+  shown: readonly ObjectShown[],
+  metresPerPixel: number,
+): TurnHandle | null {
   const thing = shown.find((each) => each.ring === 'picked');
   if (thing === undefined || !thing.turnable) return null;
-  const out = thing.depth * HALF + HANDLE_OUT_M;
+  const out = thing.depth * HALF + Math.max(HANDLE_OUT_M, HANDLE_OUT_PX * metresPerPixel);
   const rad = (thing.turnDeg * Math.PI) / HALF_TURN_DEG;
   return {
     handle: {

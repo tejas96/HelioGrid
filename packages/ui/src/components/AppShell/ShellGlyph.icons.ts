@@ -126,9 +126,13 @@ export const SHELL_GLYPHS = {
   dot: Lucide.DotIcon,
   dots: Lucide.EllipsisIcon,
   download: Lucide.DownloadIcon,
+  /** A drop of water: a water tank's mark on the studio's plan. */
+  droplet: Lucide.DropletIcon,
   expand: Lucide.ExpandIcon,
   eye: Lucide.EyeIcon,
   'eye-off': Lucide.EyeOffIcon,
+  /** A fan: an AC or HVAC unit's mark on the studio's plan. */
+  fan: Lucide.FanIcon,
   file: Lucide.FileIcon,
   flag: Lucide.FlagIcon,
   gauge: Lucide.GaugeIcon,
@@ -183,6 +187,8 @@ export const SHELL_GLYPHS = {
   ring: Lucide.CircleIcon,
   ruler: Lucide.RulerIcon,
   rupee: Lucide.IndianRupeeIcon,
+  /** A dish on its arm: a satellite dish's mark on the studio's plan. */
+  'satellite-dish': Lucide.SatelliteDishIcon,
   scales: Lucide.ScaleIcon,
   search: Lucide.SearchIcon,
   send: Lucide.SendIcon,
@@ -200,6 +206,8 @@ export const SHELL_GLYPHS = {
   storeys: StoreysIcon,
   sun: Lucide.SunIcon,
   trash: Lucide.TrashIcon,
+  /** A tree: a tree's, a palm's or a bush's mark on the studio's plan. */
+  tree: Lucide.TreeDeciduousIcon,
   trim: TrimIcon,
   'trend-down': Lucide.TrendingDownIcon,
   'trend-up': Lucide.TrendingUpIcon,
@@ -209,10 +217,14 @@ export const SHELL_GLYPHS = {
   truck: Lucide.TruckIcon,
   undo: Lucide.Undo2Icon,
   upload: Lucide.UploadIcon,
+  /** A pole with its wires: a pole's, a light's or a tower's mark on the studio's plan. */
+  'utility-pole': Lucide.UtilityPoleIcon,
   user: Lucide.UserIcon,
   'user-minus': Lucide.UserMinusIcon,
   'user-plus': Lucide.UserPlusIcon,
   wallet: Lucide.WalletIcon,
+  /** Moving air: a vent's or a wind turbine's mark on the studio's plan. */
+  wind: Lucide.WindIcon,
   wrench: Lucide.WrenchIcon,
 } as const;
 

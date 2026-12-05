@@ -262,6 +262,17 @@ describe('turning a thing', () => {
     expect(stored.saves).toHaveLength(saves);
   });
 
+  it('Turn 90° from the bar turns a quarter each press, past 180° round to −90°, one save each', async () => {
+    const view = await withATank();
+    for (const kept of [90, 180, -90]) {
+      act(() => view.result.current.objects.moves.turnQuarter());
+      await waitFor(() => expect(stored.saves.at(-1)?.objects?.[0]?.turnDeg).toBe(kept));
+    }
+    act(() => view.result.current.moves.undo());
+    expect(shownTurn(view)).toBe(180);
+    await waitFor(() => expect(stored.saves.at(-1)?.objects?.[0]?.turnDeg).toBe(180));
+  });
+
   it.each([
     [200, -160],
     [-180, 180],

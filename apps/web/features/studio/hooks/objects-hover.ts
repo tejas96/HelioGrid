@@ -230,12 +230,13 @@ function turnPressed(
   event: PointerEvent<HTMLDivElement>,
 ): { readonly middle: GroundPoint } | null {
   if (drive === null || !drive.flat || studio.editing.kind !== 'editor') return null;
-  const turn = turnHandleOf(studio.objectsDrawn.shown);
   const { clientX: x, clientY: y } = event;
   const touch = event.pointerType !== 'mouse';
   const at = drive.groundAt(x, y, 0);
   const scale = pointerScaleAt(drive, x, y, touch);
-  if (turn === null || at === null || scale === undefined) return null;
+  if (at === null || scale === undefined) return null;
+  const turn = turnHandleOf(studio.objectsDrawn.shown, scale.metresPerPixel);
+  if (turn === null) return null;
   // A press on the thing itself moves it, however far out the handle's reach goes when zoomed out.
   if (onThing(turn, at)) return null;
   return onTurnHandle(turn.handle, at, scale.metresPerPixel, touch) ? turn : null;
