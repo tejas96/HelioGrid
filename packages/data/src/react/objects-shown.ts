@@ -16,7 +16,7 @@ import {
   type SiteObject,
   type StudioDocument,
 } from '@heliogrid/domain';
-import { type HeldNumber, type HoverSpot, shiftsOf } from './objects-screen-of';
+import { type DragSpot, type HeldNumber, type HoverSpot, shiftsOf } from './objects-screen-of';
 import type { ObjectShown } from './objects-screen-view';
 
 /**
@@ -31,15 +31,27 @@ interface PlacedContext {
   readonly plan: ReadonlyMap<string, ObjectDrawn>;
   readonly pickedId: string | null;
   readonly held: HeldNumber | null;
+  /** The thing a drag holds, where the pointer has it. */
+  readonly drag: DragSpot | null;
+}
+
+/** Where a thing shows: where a drag has it, else at its place on screen, on its roof there. */
+function whereShown(object: SiteObject, { shift, roofIndex, drag }: PlacedContext) {
+  if (drag?.id === object.id) {
+    return { at: { east: drag.east, north: drag.north }, roof: drag.roof, dragged: drag };
+  }
+  const s = shift(object.on);
+  const roof = object.on === undefined ? null : (roofIndex.get(object.on) ?? null);
+  const at = { east: object.at.east + s.east, north: object.at.north + s.north };
+  return { at, roof, dragged: null };
 }
 
 /** A thing on the design, as drawn: on screen, on its roof's top there, a number in hand shown. */
 function placedShown(object: SiteObject, context: PlacedContext): ObjectShown {
-  const { shift, roofIndex, scene, plan, pickedId, held } = context;
+  const { shift, scene, plan, pickedId, held } = context;
   const s = shift(object.on);
-  const at = { east: object.at.east + s.east, north: object.at.north + s.north };
+  const { at, roof, dragged } = whereShown(object, context);
   const facts = objectFactsOf(object);
-  const roof = object.on === undefined ? null : (roofIndex.get(object.on) ?? null);
   const on = objectSwitchOf(object, 'castsShadow');
   const isPicked = pickedId === object.id;
   const inHand = isPicked ? held : null;
@@ -53,7 +65,8 @@ function placedShown(object: SiteObject, context: PlacedContext): ObjectShown {
     modelSize: facts.size,
     drawn: plan.get(object.id) ?? 'lod0',
     at,
-    footM: object.outline === undefined ? objectFootAt(scene, roof, at) : 0,
+    footM: object.outline === undefined ? (dragged?.up ?? objectFootAt(scene, roof, at)) : 0,
+    roof,
     width: size('width', object.width.metres),
     depth: size('depth', facts.form === 'round' ? object.width.metres : object.depth.metres),
     height: size('height', object.height.metres),
@@ -92,6 +105,7 @@ function foundShown(
   thing: FoundObject,
   plan: ReadonlyMap<string, ObjectDrawn>,
   pickedId: string | null,
+  roofIndex: ReadonlyMap<string, number>,
 ): ObjectShown {
   const facts = OBJECT_KIND_FACTS[thing.kind];
   const id = `found:${thing.key}`;
@@ -104,6 +118,7 @@ function foundShown(
     drawn: plan.get(id) ?? 'lod0',
     at: thing.at,
     footM: thing.footM,
+    roof: thing.roof === null ? null : (roofIndex.get(thing.roof) ?? null),
     width: thing.width,
     depth: thing.depth,
     height: thing.height,
@@ -130,6 +145,7 @@ function ghostShown(state: ObjectsStepState, hover: HoverSpot | null): ObjectSho
       drawn: 'lod0',
       at: { east: hover.east, north: hover.north },
       footM: hover.up,
+      roof: hover.roof,
       ...facts.size,
       turnDeg: 0,
       outline: null,
@@ -153,8 +169,10 @@ export function shownOf(input: {
   hover: HoverSpot | null;
   /** Glass copies Rows, Mirror or Best spot show before they are placed. */
   preview: readonly SiteObject[];
+  drag: DragSpot | null;
 }): readonly ObjectShown[] {
-  const { document, shownRoofs, scene, objects, offered, state, held, hover, preview } = input;
+  const { document, shownRoofs, scene, objects, offered, state, held, hover, preview, drag } =
+    input;
   if (nothingToShow(objects, offered, preview, state.job?.kind === 'placing' && hover !== null)) {
     return NOTHING_SHOWN;
   }
@@ -177,7 +195,7 @@ export function shownOf(input: {
     })),
   ]);
   const pickedId = pickedIdOf(state);
-  const context = { shift, roofIndex, scene, plan, pickedId, held };
+  const context = { shift, roofIndex, scene, plan, pickedId, held, drag };
   const things: ObjectShown[] = objects.map((object) => placedShown(object, context));
   for (const copy of preview) {
     things.push({
@@ -190,7 +208,7 @@ export function shownOf(input: {
     });
   }
 
-  for (const thing of offered) things.push(foundShown(thing, plan, pickedId));
+  for (const thing of offered) things.push(foundShown(thing, plan, pickedId, roofIndex));
   const ghost = ghostShown(state, hover);
   if (ghost !== null) things.push(ghost);
   return things;

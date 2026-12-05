@@ -5,6 +5,8 @@ import type { ThemePalette } from '@heliogrid/theme';
 import { Html, Line } from '@react-three/drei';
 import { useEffect, useMemo } from 'react';
 import { DoubleSide, Path, Shape, ShapeGeometry } from 'three';
+import type { ObjectLengthInScene } from './objects-bar-note';
+import { StudioLengthLabel } from './StudioLengthLabel';
 
 /** The marks on the things in 3D (`T-M05-003`): rings, the keep-clear band, the Sun label. */
 
@@ -111,4 +113,45 @@ export function SunLabel({
       <span className="hg-studio-glass hg-studio-object-sun">{label}</span>
     </Html>
   );
+}
+
+/** A length's line stands this far over the thing's foot, clear of the roof's top. */
+const LENGTH_LIFT_M = 0.08;
+const LENGTH_WIDTH_PX = 2;
+const LENGTH_ORDER = 5;
+/** A length's figure sits over the Sun label's (2), under the page's own parts. */
+const LENGTH_ABOVE = 3;
+const LENGTH_Z: [number, number] = [LENGTH_ABOVE, 0];
+
+/**
+ * The lengths from the thing in hand to the two nearest sides (frames 7 and 10): a thin line from
+ * its edge to the side, its figure at the line's middle, as the roof's own lengths are written.
+ */
+export function SideLengths({
+  lengths,
+  palette,
+}: {
+  lengths: readonly ObjectLengthInScene[];
+  palette: ThemePalette;
+}) {
+  return lengths.map((length) => {
+    const up = length.upM + LENGTH_LIFT_M;
+    const from: [number, number, number] = [length.from.east, up, -length.from.north];
+    const to: [number, number, number] = [length.to.east, up, -length.to.north];
+    const middle: [number, number, number] = [(from[0] + to[0]) / 2, up, (from[2] + to[2]) / 2];
+    return (
+      <group key={length.side}>
+        <Line
+          points={[from, to]}
+          color={palette['scene-line']}
+          lineWidth={LENGTH_WIDTH_PX}
+          depthTest={false}
+          renderOrder={LENGTH_ORDER}
+        />
+        <Html position={middle} center zIndexRange={LENGTH_Z}>
+          <StudioLengthLabel text={length.text} kind="traced" live />
+        </Html>
+      </group>
+    );
+  });
 }

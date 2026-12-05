@@ -34,6 +34,41 @@ function tops(scene: RoofScene) {
   return { flat, faces: scene.faces };
 }
 
+/** A wall met this little under its top is the top's edge, where a thing may still stand. */
+const EDGE_M = 1e-3;
+
+/** Where the line crosses a ring's side, as its share from `from` to `to`; each crossing. */
+function crossings(from: GroundPoint, to: GroundPoint, ring: readonly GroundPoint[]): number[] {
+  const de = to.east - from.east;
+  const dn = to.north - from.north;
+  return ring.flatMap((a, i) => {
+    const b = ring[(i + 1) % ring.length] as GroundPoint;
+    const se = b.east - a.east;
+    const sn = b.north - a.north;
+    const cross = de * sn - dn * se;
+    if (Math.abs(cross) < 1e-12) return [];
+    const t = ((a.east - from.east) * sn - (a.north - from.north) * se) / cross;
+    const u = ((a.east - from.east) * dn - (a.north - from.north) * de) / cross;
+    return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? [t] : [];
+  });
+}
+
+/**
+ * The height where the line of sight first meets a house's wall, under its top; 0 with none. A
+ * thing cannot stand on a wall, and the ground behind it is hidden.
+ */
+function wallMet(scene: RoofScene, line: Sight): number {
+  let met = 0;
+  for (const prism of scene.prisms) {
+    if (prism.part !== 'body' && prism.part !== 'parapet') continue;
+    for (const t of crossings(line.from, line.to, prism.outer)) {
+      const up = line.from.up + (line.to.up - line.from.up) * t;
+      if (up > prism.footM && up < prism.topM - EDGE_M) met = Math.max(met, up);
+    }
+  }
+  return met;
+}
+
 /** The face's height at a plan point, from its plane; `null` when the face stands upright. */
 function faceUpAt(corners: readonly ModelPoint[], at: GroundPoint): number | null {
   const plane = facePlane(corners);
@@ -42,7 +77,10 @@ function faceUpAt(corners: readonly ModelPoint[], at: GroundPoint): number | nul
   return a.up - (normal.e * (at.east - a.east) + normal.n * (at.north - a.north)) / normal.h;
 }
 
-/** Where a tap's line of sight first meets a roof top, a face or the ground; `null` off the map. */
+/**
+ * Where a tap's line of sight first meets a roof top, a face or the ground; `null` off the map, or
+ * where it meets a house's wall first.
+ */
 export function objectSpotAt(scene: RoofScene, sight: SightAt): ObjectSpot | null {
   const highest = Math.max(0, ...scene.levels.map((level) => level.topM)) + ABOVE_M;
   const from = sight(highest);
@@ -64,7 +102,7 @@ export function objectSpotAt(scene: RoofScene, sight: SightAt): ObjectSpot | nul
     const at = sightAt(line, up);
     if (!face.holes.some((hole) => pointInside(at, hole))) best = { at, roof: face.roof, upM: up };
   }
-  return best;
+  return wallMet(scene, line) > best.upM ? null : best;
 }
 
 /**

@@ -51,6 +51,14 @@ describe('objectSpotAt', () => {
     expect(spot?.upM).toBeCloseTo(up);
   });
 
+  it('a sight that meets a house’s wall first stands nowhere: never on the ground behind it', () => {
+    // Coming down from the west, the sight meets the flat roof's west wall 3 m up, under its top.
+    const throughWall = (up: number) => ({ east: (3 - up) * 0.5, north: 5 });
+    expect(objectSpotAt(SCENE, throughWall)).toBeNull();
+    // The same slant a little east meets the top first: the thing stands on the roof.
+    expect(objectSpotAt(SCENE, (up) => ({ east: (9 - up) * 0.5, north: 5 }))?.roof).toBe(0);
+  });
+
   it('a tap off the map places nothing', () => {
     expect(objectSpotAt(SCENE, () => null)).toBeNull();
   });

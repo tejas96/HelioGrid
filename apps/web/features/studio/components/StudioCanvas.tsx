@@ -22,7 +22,7 @@ import { useStudioSlices } from '../hooks/use-studio-slices';
 import { useSunSky } from '../hooks/use-sun-sky';
 import { useUpright } from '../hooks/use-upright';
 import { footHolderNow, footRefsOf } from './canvas-foot';
-import { objectsInScene } from './objects-bar-note';
+import { useObjectsInScene } from './objects-bar-note';
 import { StudioBottomBar } from './StudioBottomBar';
 import type { StudioDrive } from './StudioCameraRig';
 import { StudioCanvasHead } from './StudioCanvasHead';
@@ -85,7 +85,7 @@ export function StudioCanvas({
   useKeyboardRoom(frame);
   // A phone held sideways lays its panels and tools out as a desktop does.
   const upright = useUpright(frame);
-  const { road } = studio;
+  const { picture, editing, moves, view, light, roofStep, road } = studio;
   // An upright phone's street photo holds the foot: the map is framed above it.
   const roadBox = desktop === false && upright && road.view.open === 'beside';
   const foot = useMemo(
@@ -102,7 +102,6 @@ export function StudioCanvas({
   const rise = useRef(0);
   const onKeyDown = useMapKeys(drive, studio.lidar, lidar.turnOf);
   const lineUp = useLineUpPress(studio, drive, lidar.turnOf);
-  const { picture, editing, moves, view, light, roofStep } = studio;
   const editable = editing.kind === 'editor';
   const drawing = roofStep.kind === 'drawing';
   const roofs = studio.shown?.roofs ?? [];
@@ -116,6 +115,7 @@ export function StudioCanvas({
     [steady, words, desktop],
   );
   const sunSky = useSunSky(studio, phoneFoot);
+  const objectsScene = useObjectsInScene(studio, words);
   // A tap on the map: the plan's, or a length's, in the top view; in 3D the roof it lands on.
   useStudioHaptics(studio);
   const { aim, aimAt, handlers } = useDrawPress(studio, drive, (x, y) => {
@@ -165,7 +165,7 @@ export function StudioCanvas({
             view={view}
             light={light ?? NOON_OVERHEAD}
             palette={palette}
-            objects={objectsInScene(studio, words)}
+            objects={objectsScene}
             free={room}
             still={still}
             heldView={studio.heldView}

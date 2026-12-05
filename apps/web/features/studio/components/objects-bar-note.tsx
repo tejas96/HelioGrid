@@ -1,9 +1,14 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { ObjectShown, SteadyStudio, StudioScreen } from '@heliogrid/data/react';
+import type {
+  ObjectLengthShown,
+  ObjectShown,
+  SteadyStudio,
+  StudioScreen,
+} from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button } from '@heliogrid/ui';
-import type { ReactNode } from 'react';
+import { Button, useFormat } from '@heliogrid/ui';
+import { type ReactNode, useMemo } from 'react';
 
 /** One note as the foot's bar takes it (`StudioBarViews.tsx`'s candidate). */
 export interface ObjectsNoteCandidate {
@@ -79,6 +84,13 @@ export interface ObjectsInScene {
   readonly shown: readonly ObjectShown[];
   /** With the Sun on, the share of its roof's yearly sun the picked thing takes (frame 14). */
   readonly sunLabel: TranslatedText | null;
+  /** The lengths to the two nearest sides of the thing in hand, each with its words. */
+  readonly lengths: readonly ObjectLengthInScene[];
+}
+
+/** A length as the scene draws it, its figure written out. */
+export interface ObjectLengthInScene extends ObjectLengthShown {
+  readonly text: string;
 }
 
 const PERCENT = 100;
@@ -87,11 +99,24 @@ const PERCENT = 100;
 const percentOf = (share: number) =>
   share > 0 && share * PERCENT < 1 / 2 ? '<1%' : `${Math.round(share * PERCENT)}%`;
 
-export function objectsInScene(
-  studio: Pick<StudioScreen, 'objects' | 'objectsDrawn'>,
+export function useObjectsInScene(
+  studio: Pick<StudioScreen, 'objects' | 'objectsDrawn' | 'units'>,
   words: StudioCanvasWords,
 ): ObjectsInScene {
+  const format = useFormat();
   const { sunShare } = studio.objects;
-  const { shown } = studio.objectsDrawn;
-  return { shown, sunLabel: sunShare === null ? null : words.objectSunShare(percentOf(sunShare)) };
+  const { shown, lengths } = studio.objectsDrawn;
+  const { units } = studio;
+  const sunLabel = sunShare === null ? null : words.objectSunShare(percentOf(sunShare));
+  return useMemo(
+    () => ({
+      shown,
+      sunLabel,
+      lengths: lengths.map((length) => ({
+        ...length,
+        text: format.roofLength(length.metres, units, false),
+      })),
+    }),
+    [shown, sunLabel, lengths, format, units],
+  );
 }

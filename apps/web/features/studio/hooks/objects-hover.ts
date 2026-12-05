@@ -1,6 +1,6 @@
 'use client';
 import type { StudioScreen } from '@heliogrid/data/react';
-import { type PointerEvent, type RefObject, useEffect } from 'react';
+import { type PointerEvent, type RefObject, useEffect, useRef } from 'react';
 import type { StudioDrive } from '../components/camera-drive';
 
 interface Press {
@@ -44,6 +44,64 @@ export function objectsTookTap(
   y: number,
 ): boolean {
   return studio.objects.moves.tapAt((heightM) => drive.current?.groundAt(x, y, heightM) ?? null);
+}
+
+/** A press that moves less than this, in CSS pixels, is a tap; more drags the thing held. */
+const DRAG_PX = 6;
+
+/**
+ * A press on the picked thing drags it (`T-M05-003`, frame 10), by mouse or by finger, in 3D or
+ * from above: the camera holds still while it is held, and one release keeps it, one Undo step. A
+ * press that never moves is a tap. Each part returns `true` when the press was the drag's.
+ */
+export function useObjectsDrag(
+  studio: Pick<StudioScreen, 'objects'>,
+  drive: RefObject<StudioDrive | null>,
+) {
+  const held = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const { moves, here } = studio.objects;
+  const sightOf = (x: number, y: number) => (heightM: number) =>
+    drive.current?.groundAt(x, y, heightM) ?? null;
+  const letGo = () => {
+    held.current = null;
+    drive.current?.hold(false);
+  };
+  return {
+    down: (event: PointerEvent<HTMLDivElement>): boolean => {
+      if (!here || !event.nativeEvent.isTrusted || event.button !== 0 || !event.isPrimary) {
+        return false;
+      }
+      if (!moves.grab(sightOf(event.clientX, event.clientY))) return false;
+      // Before the camera hears the press: it holds still, and the holder keeps the pointer.
+      drive.current?.hold(true);
+      event.currentTarget.setPointerCapture(event.pointerId);
+      held.current = { x: event.clientX, y: event.clientY, moved: false };
+      return true;
+    },
+    move: (event: PointerEvent<HTMLDivElement>): boolean => {
+      const press = held.current;
+      if (press === null) return false;
+      if (!press.moved && Math.hypot(event.clientX - press.x, event.clientY - press.y) > DRAG_PX) {
+        press.moved = true;
+      }
+      if (press.moved) moves.dragTo(sightOf(event.clientX, event.clientY));
+      return true;
+    },
+    /** `true` when a drag ended here; a press that never moved goes on as a tap. */
+    up: (): boolean => {
+      const press = held.current;
+      if (press === null) return false;
+      letGo();
+      if (press.moved) moves.drop();
+      else moves.dropCancel();
+      return press.moved;
+    },
+    cancel: () => {
+      if (held.current === null) return;
+      letGo();
+      moves.dropCancel();
+    },
+  };
 }
 
 /** Whether a key comes from a field, where it is the field's. */

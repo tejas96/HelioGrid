@@ -12,6 +12,7 @@ import type {
   SetMetres,
   SightAt,
 } from '@heliogrid/domain';
+import type { ObjectLengthShown } from './objects-lengths';
 import type { ObjectShadeCut } from './site-layer';
 
 /**
@@ -33,6 +34,8 @@ export interface ObjectShown {
   readonly at: GroundPoint;
   /** Where its base stands, above the datum: its roof's top there, or the ground. */
   readonly footM: number;
+  /** The roof it stands on, by its place in the design; `null` on the ground. */
+  readonly roof: number | null;
   readonly width: number;
   readonly depth: number;
   readonly height: number;
@@ -113,6 +116,17 @@ export interface ObjectsMoves {
   /** The pointer over the model, for the copy that waits to be placed. */
   readonly hoverAt: (sight: SightAt | null) => void;
   readonly pick: (id: string | null) => void;
+  /**
+   * A press on the picked thing takes hold of it, to drag (frame 10): `true` when it did, and the
+   * camera then holds still. A press anywhere else is the camera's.
+   */
+  readonly grab: (sight: SightAt) => boolean;
+  /** The thing held follows the pointer, standing on what is under it. */
+  readonly dragTo: (sight: SightAt) => void;
+  /** Let go: the thing stays where it was dragged, one Undo step. */
+  readonly drop: () => void;
+  /** The drag taken away (a call, an edge swipe, a press that never moved): the thing stays put. */
+  readonly dropCancel: () => void;
   readonly copy: () => void;
   readonly remove: () => void;
   readonly openSheet: () => void;
@@ -157,6 +171,8 @@ export interface ObjectsDrawn {
   readonly shown: readonly ObjectShown[];
   /** Where the scan's shade is cut in 3D: each found thing turned to cast none. */
   readonly shadeCuts: readonly ObjectShadeCut[];
+  /** The lengths to the two nearest sides of the thing in hand: placing, dragged or picked. */
+  readonly lengths: readonly ObjectLengthShown[];
 }
 
 export interface ObjectsScreen {

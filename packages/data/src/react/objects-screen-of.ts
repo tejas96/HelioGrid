@@ -44,6 +44,9 @@ export interface HeldNumber {
 /** Where the copy waiting for a tap stands. */
 export type HoverSpot = GroundPoint & { readonly roof: number | null; readonly up: number };
 
+/** Where a drag has the thing it holds, on screen, and where on it the pointer holds it. */
+export type DragSpot = HoverSpot & { readonly id: string; readonly grip: GroundPoint };
+
 /** A finger's reach round a thing, in metres, so a small thing is easy to hit. */
 const REACH_M = 0.3;
 /** A copy lands beside the thing, this far past its width. */

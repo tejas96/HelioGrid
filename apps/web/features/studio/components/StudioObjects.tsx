@@ -19,7 +19,8 @@ import {
   Vector3,
 } from 'three';
 import { type ModelPart, modelFileOf, useModelParts } from './object-models';
-import { KeepClearBand, Ring, SunLabel } from './StudioObjectMarks';
+import type { ObjectLengthInScene } from './objects-bar-note';
+import { KeepClearBand, Ring, SideLengths, SunLabel } from './StudioObjectMarks';
 
 /**
  * What stands on and round the roof, in 3D (`T-M05-003`): each kind's real model, one instanced
@@ -33,21 +34,10 @@ const LEVEL = { lod0: 0, lod1: 1, lod2: 2 } as const;
 const UP = new Vector3(0, 1, 0);
 /** Glass lets the model and the picture through. */
 const GLASS_OPACITY = 0.38;
-const _BAND_OPACITY = 0.32;
-const _RING_GAP_M = 0.25;
-const _RING_LIFT_M = 0.05;
-const _RING_SIDES = 48;
-/** The Sun label stands this far over the thing's top. */
-const _LABEL_LIFT_M = 0.6;
-/** A round's sides, a ring's dashes and a band's lift: small and quiet. */
+/** A round's sides. */
 const ROUND_SIDES = 32;
-const _RING_WIDTH_PX = 2;
-const _DASH_M = 0.35;
-const _DASH_GAP_M = 0.25;
 const HALF = 0.5;
 const DEGREES = 180;
-const _RING_ORDER = 4;
-const _BAND_ORDER = 3;
 
 /** Where an instance stands: its place, its turn and its size against the model's own. */
 function matrixOf(thing: ObjectShown): Matrix4 {
@@ -235,11 +225,14 @@ export const StudioObjects = memo(function StudioObjects({
   things,
   palette,
   sunLabel,
+  lengths,
 }: {
   things: readonly ObjectShown[];
   palette: ThemePalette;
   /** With the Sun on, the picked thing's share of its roof's yearly sun (frame 14). */
   sunLabel: TranslatedText | null;
+  /** The lengths to the two nearest sides of the thing in hand (frames 7, 10). */
+  lengths: readonly ObjectLengthInScene[];
 }) {
   const glass = useGlass(palette);
   const plain = useMemo(
@@ -298,6 +291,7 @@ export const StudioObjects = memo(function StudioObjects({
         ),
       )}
       <SunLabel things={things} label={sunLabel} />
+      <SideLengths lengths={lengths} palette={palette} />
     </group>
   );
 });

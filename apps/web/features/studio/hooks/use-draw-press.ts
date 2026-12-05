@@ -12,7 +12,7 @@ import {
 import type { StudioDrive } from '../components/StudioCameraRig';
 import { pointerScaleAt } from '../snap-reach';
 import { keyFieldOf } from './key-field';
-import { objectsTookTap, withObjectsHover } from './objects-hover';
+import { objectsTookTap, useObjectsDrag, withObjectsHover } from './objects-hover';
 
 /** A press that moves less than this, in CSS pixels, is a tap; more moves the map. */
 const TAP_PX = 6;
@@ -134,6 +134,8 @@ export function useDrawPress(
   const fingers = useRef(new Map<number, Finger>());
   const pinched = useRef(false);
   const [aim, setAim] = useState<{ x: number; y: number } | null>(null);
+  // A press on the picked thing in the Objects step drags it (`T-M05-003`, frame 10).
+  const thingDrag = useObjectsDrag(studio, drive);
   // While drawing, a spot near the plan lies on its corner or its line (`T-M05-002d`, board 4.6).
   const magnet = studio.bar?.kind === 'drawing' && studio.bar.magnet;
   const groundAt = (x: number, y: number): GroundPoint | null => {
@@ -151,6 +153,7 @@ export function useDrawPress(
   // Before the camera hears it: the first finger while drawing holds the map still under it; a
   // second gives the map back, with both fingers, to pinch and pan.
   const onPointerDownCapture = (event: PointerEvent<HTMLDivElement>) => {
+    if (thingDrag.down(event)) return;
     if (!event.nativeEvent.isTrusted || !drawing || event.pointerType === 'mouse') return;
     // The first finger of a new touch: a finger that lifted off the map was never heard going.
     if (event.isPrimary) {
@@ -190,7 +193,7 @@ export function useDrawPress(
     moves.hover(groundAt(x, y), pointerScaleAt(drive.current, x, y, true));
   };
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (pinched.current) return;
+    if (thingDrag.move(event) || pinched.current) return;
     const held = press.current;
     if (held !== null && Math.hypot(event.clientX - held.x, event.clientY - held.y) > TAP_PX) {
       held.moved = true;
@@ -207,6 +210,10 @@ export function useDrawPress(
     }
   };
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    if (thingDrag.up()) {
+      press.current = null;
+      return;
+    }
     const wasPinched = pinched.current;
     letGo(event);
     const held = press.current;
@@ -262,6 +269,7 @@ export function useDrawPress(
     onPointerMove,
     onPointerUp,
     onPointerCancel: () => {
+      thingDrag.cancel();
       fingers.current.clear();
       pinched.current = false;
       press.current = null;
