@@ -11,6 +11,8 @@ export interface ObjectsOverlayNodes {
   /** Asks the scene, which draws only on a change, for a frame: the bar changed its size. */
   redraw: (() => void) | null;
   knob: HTMLElement | null;
+  /** The picked thing's size handles, in `sizeHandlesOf`'s order. */
+  readonly sizes: (HTMLElement | null)[];
 }
 
 /** A new, empty set of the layer's parts. */
@@ -20,4 +22,5 @@ export const objectsOverlayNodes = (): ObjectsOverlayNodes => ({
   barSize: null,
   redraw: null,
   knob: null,
+  sizes: [],
 });

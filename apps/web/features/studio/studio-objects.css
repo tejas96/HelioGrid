@@ -150,6 +150,7 @@
 
 .hg-studio-object-tag,
 .hg-studio-object-knob,
+.hg-studio-object-size,
 .hg-studio-object-float {
   position: absolute;
   inset-block-start: 0;
@@ -183,6 +184,15 @@
   border-radius: var(--r-pill);
   background: var(--scene-mark);
   color: var(--scene-line);
+}
+
+/* A size handle at the picked thing's corner (the POC's): a small square in the plan's line; a
+   press near it takes it (`objects-size-handles.ts`), however small it is drawn. */
+.hg-studio-object-size {
+  inline-size: var(--sp-3);
+  block-size: var(--sp-3);
+  border: var(--hg-studio-line) solid var(--scene-line);
+  background: var(--scene-mark);
 }
 
 /* The picked thing's bar beside it: glass, and its presses its own. */

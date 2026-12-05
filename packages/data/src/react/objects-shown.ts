@@ -21,6 +21,7 @@ import {
   type DragSpot,
   type HeldNumber,
   type HoverSpot,
+  heldSize,
   objectTurnable,
   shiftsOf,
 } from './objects-screen-of';
@@ -64,8 +65,12 @@ function placedShown(object: SiteObject, context: PlacedContext): ObjectShown {
   const on = objectSwitchOf(object, 'castsShadow');
   const isPicked = pickedId === object.id;
   const inHand = isPicked ? held : null;
-  const size = (number: ObjectNumber, set: number) =>
-    inHand !== null && inHand.number === number && 'metres' in inHand ? inHand.metres : set;
+  const size = (number: ObjectNumber, set: number) => heldSize(inHand, number, set);
+  // A handle held moves the thing's middle as it resizes it: the corner across holds.
+  const shownAt =
+    inHand?.number === 'size'
+      ? { east: at.east + inHand.moved.east, north: at.north + inHand.moved.north }
+      : at;
   return {
     id: object.id,
     kind: objectKindOf(object.kind),
@@ -75,10 +80,12 @@ function placedShown(object: SiteObject, context: PlacedContext): ObjectShown {
     model: facts.model,
     modelSize: facts.size,
     drawn: plan.get(object.id) ?? 'lod0',
-    at,
+    at: shownAt,
     // A neighbour's block stands on the scan's ground there, never the datum.
     footM:
-      object.outline === undefined ? (dragged?.up ?? objectFootAt(scene, roof, at)) : groundAt(at),
+      object.outline === undefined
+        ? (dragged?.up ?? objectFootAt(scene, roof, shownAt))
+        : groundAt(shownAt),
     roof,
     width: size('width', object.width.metres),
     depth: size('depth', facts.form === 'round' ? object.width.metres : object.depth.metres),

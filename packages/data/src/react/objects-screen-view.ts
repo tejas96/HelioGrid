@@ -1,6 +1,7 @@
 import type {
   GroundPoint,
   GuideSpan,
+  HandleCorner,
   ObjectDrawn,
   ObjectForm,
   ObjectFoundGroup,
@@ -13,6 +14,7 @@ import type {
   ObjectTab,
   SetMetres,
   SightAt,
+  ThingFrame,
 } from '@heliogrid/domain';
 import type { PointerScale } from './roof-step-view';
 import type { ObjectShadeCut } from './site-layer';
@@ -182,6 +184,11 @@ export interface ObjectsMoves {
   readonly openSettings: () => void;
   /** A number held on its slider, shown before it is kept. */
   readonly slide: (number: ObjectNumber, metres: number) => void;
+  /**
+   * A size handle held at this point of the ground (`objectSizeHandles`): the thing as it stood when
+   * pressed, and the handle's corner (`null`: a round thing's rim). Shown at once, kept by `keep`.
+   */
+  readonly slideSize: (frame: ThingFrame, corner: HandleCorner | null, at: GroundPoint) => void;
   /** The number held is kept: one Undo step. */
   readonly keep: () => void;
   readonly set: (number: ObjectNumber, metres: number) => void;

@@ -1,11 +1,12 @@
 'use client';
-import type { ObjectShown } from '@heliogrid/data/react';
+import { type ObjectShown, objectSizeHandles } from '@heliogrid/data/react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import { type Group, Vector3 } from 'three';
 import type { ObjectsInScene } from './objects-bar-note';
 import { footprintOf } from './objects-flat-shapes';
 import type { ObjectsOverlayNodes } from './objects-overlay-nodes';
+
 import { turnHandleOf } from './objects-turn-handle';
 import { figureOf, outFrom } from './StudioObjectMarks';
 import { type SceneScreen, screenOfFrame } from './scene-screen';
@@ -114,6 +115,7 @@ export function ObjectsFollower({
     const picked = now.shown.find((thing) => thing.ring === 'picked');
     const knob = picked === undefined || nodes.knob === null ? null : knobAt(now, picked, at);
     if (nodes.knob !== null) standAt(nodes.knob, knob);
+    placeSizes(nodes.sizes, now, at);
     const figures = figuresOf(now, at);
     const taken: Box[] = figures.map((figure) => ({
       ...figure,
@@ -222,6 +224,16 @@ function tagPointOf(thing: ObjectShown, facts: { flat: boolean; at: At }): Point
     x: (Math.min(...xs) + Math.max(...xs)) / 2,
     y: Math.min(...seen.map((point) => point.y)) - TAG_HALF_PX - TAG_GAP_PX,
   };
+}
+
+/** The picked thing's size handles on the page: where `sizeHandlesOf` puts them on the ground. */
+function placeSizes(nodes: readonly (HTMLElement | null)[], objects: ObjectsInScene, at: At) {
+  const handles = objects.turns ? (objectSizeHandles(objects.shown)?.handles ?? []) : [];
+  nodes.forEach((node, index) => {
+    if (node === null) return;
+    const handle = handles[index];
+    standAt(node, handle === undefined ? null : at(handle.at.east, 0, handle.at.north));
+  });
 }
 
 /** The turn knob's place on the page: the handle `turnHandleOf` gives at this view's scale. */

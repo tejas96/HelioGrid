@@ -71,12 +71,7 @@ export {
   type ObjectShadeBox,
   type ObjectTab,
 } from './object-kind-facts';
-export * from './objects-copies';
-export * from './objects-edit';
-export * from './objects-ride';
-export * from './objects-sides';
-export * from './objects-spot';
-export * from './objects-step';
+export * from './objects';
 export { outlineCorners } from './outline-corners';
 export * from './own-picture';
 export * from './own-picture-acts';

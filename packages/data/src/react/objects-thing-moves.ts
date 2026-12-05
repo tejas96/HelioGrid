@@ -1,4 +1,6 @@
 import {
+  type GroundPoint,
+  type HandleCorner,
   type ObjectKind,
   type ObjectNumber,
   type ObjectsStepEvent,
@@ -6,6 +8,7 @@ import {
   objectKindOf,
   objectNumberReset,
   objectReseated,
+  objectResized,
   objectSized,
   objectSwitched,
   objectsAdded,
@@ -13,8 +16,10 @@ import {
   objectsSettled,
   objectTurned,
   objectTyped,
+  resizedBy,
   type SiteObject,
   type StudioDocument,
+  type ThingFrame,
 } from '@heliogrid/domain';
 import { aKey } from '../client/creation-key';
 import { COPY_GAP_M, derived, type FoundRead, type HeldNumber, turned } from './objects-screen-of';
@@ -85,14 +90,22 @@ export function thingMoves(context: ThingContext) {
     openSettings: () => dispatch({ type: 'open_settings' }),
     slide: (number: ObjectNumber, metres: number) => setHeld({ number, metres }),
     slideTurn: (degrees: number) => setHeld({ number: 'turn', degrees }),
+    /** A size handle held at this point: the thing as it stood when pressed, and the handle's corner. */
+    slideSize: (frame: ThingFrame, corner: HandleCorner | null, at: GroundPoint) =>
+      setHeld({ number: 'size', ...resizedBy(frame, corner, at) }),
     dropHeld: () => setHeld(null),
     keep: () => {
       if (held !== null)
-        withPicked((doc, object) =>
-          'degrees' in held
+        withPicked((doc, object) => {
+          if (held.number === 'size') {
+            const { width, depth, moved } = held;
+            const at = { east: object.at.east + moved.east, north: object.at.north + moved.north };
+            return objectResized(doc, object.id, { width, depth, at });
+          }
+          return 'degrees' in held
             ? objectTurned(doc, object.id, held.degrees)
-            : objectSized(doc, object.id, held.number, held.metres),
-        );
+            : objectSized(doc, object.id, held.number, held.metres);
+        });
       setHeld(null);
     },
     set: (number: ObjectNumber, metres: number) =>

@@ -38,10 +38,30 @@ import type { ObjectPicked, ObjectsNote } from './objects-screen-view';
  */
 export type FoundRead = Exclude<Read<readonly FoundObject[]>, { readonly kind: 'failed' }>;
 
-/** A number held on its slider, before it is kept: a size in metres, or the turn in degrees. */
+/**
+ * A number held on its slider, before it is kept: a size in metres, or the turn in degrees; or a
+ * handle on the map held, its width and depth and how far it moved the thing's middle.
+ */
 export type HeldNumber =
   | { readonly number: ObjectNumber; readonly metres: number }
-  | { readonly number: 'turn'; readonly degrees: number };
+  | { readonly number: 'turn'; readonly degrees: number }
+  | {
+      readonly number: 'size';
+      readonly width: number;
+      readonly depth: number;
+      readonly moved: GroundPoint;
+    };
+
+/** A size a handle or a slider holds, else the one given. */
+export function heldSize(held: HeldNumber | null, number: ObjectNumber, metres: number): number {
+  if (held === null) return metres;
+  if (held.number === 'size') {
+    if (number === 'width') return held.width;
+    if (number === 'depth') return held.depth;
+    return metres;
+  }
+  return held.number === number && 'metres' in held ? held.metres : metres;
+}
 
 /**
  * Where the copy waiting for a tap stands, and the walls and edges it is pulled flush to; for a
@@ -165,10 +185,10 @@ export function pickedOf(
   const object = objects.find((o) => o.id === pick.id);
   if (object === undefined) return null;
   const facts = objectFactsOf(object);
-  const sized = (number: ObjectNumber, set: SetMetres): SetMetres =>
-    held !== null && held.number === number && 'metres' in held
-      ? { metres: held.metres, setBy: 'person' }
-      : set;
+  const sized = (number: ObjectNumber, set: SetMetres): SetMetres => {
+    const metres = heldSize(held, number, set.metres);
+    return metres === set.metres && held?.number !== number ? set : { metres, setBy: 'person' };
+  };
   return {
     id: object.id,
     kind: objectKindOf(object.kind),

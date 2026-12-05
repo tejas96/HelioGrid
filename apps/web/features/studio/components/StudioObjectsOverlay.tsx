@@ -1,11 +1,12 @@
 'use client';
-import type { ObjectShown, SteadyStudio } from '@heliogrid/data/react';
+import { type ObjectShown, objectSizeHandles, type SteadyStudio } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { ShellGlyph } from '@heliogrid/ui';
 import { useCallback, useEffect, useRef } from 'react';
 import { OBJECT_KIND_GLYPH } from './object-kind-glyph';
 import type { ObjectsInScene } from './objects-bar-note';
 import type { ObjectsOverlayNodes } from './objects-overlay-nodes';
+
 import { StudioObjectBar } from './StudioObjectBar';
 import { objectBarBeside } from './StudioObjectPill';
 
@@ -59,6 +60,11 @@ export function StudioObjectsOverlay({
   if (!objects.here) return null;
   const tagged = taggedOf(scene);
   const knob = scene.turns && objects.picked?.turnable === true;
+  // The size handles share the knob's room: the top view, a person who may change the design.
+  const sizes =
+    scene.turns && objects.picked?.found === false
+      ? (objectSizeHandles(scene.shown)?.handles.length ?? 0)
+      : 0;
   return (
     <div className="hg-studio-objects-layer">
       {tagged.map((thing) => (
@@ -88,6 +94,19 @@ export function StudioObjectsOverlay({
           <ShellGlyph name="turn" size="sm" tone="current" />
         </span>
       ) : null}
+      {Array.from({ length: sizes }, (_, index) => (
+        // A pointer's part: a drag on it resizes the thing; the sheet sets each size by key.
+        <span
+          // biome-ignore lint/suspicious/noArrayIndexKey: a handle is its place in the thing's corners
+          key={index}
+          ref={(node) => {
+            nodes.sizes[index] = node;
+          }}
+          className="hg-studio-object-size"
+          data-hidden="true"
+          aria-hidden="true"
+        />
+      ))}
       {beside ? (
         <div ref={barRef} className="hg-studio-glass hg-studio-object-float" data-hidden="true">
           <StudioObjectBar

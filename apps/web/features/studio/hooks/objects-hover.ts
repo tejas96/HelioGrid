@@ -4,13 +4,9 @@ import type { GroundPoint } from '@heliogrid/domain';
 import { useDesktopShell } from '@heliogrid/ui';
 import { type PointerEvent, type RefObject, useEffect, useRef } from 'react';
 import type { StudioDrive } from '../components/camera-drive';
-import {
-  onThing,
-  onTurnHandle,
-  turnHandleOf,
-  turnTowards,
-} from '../components/objects-turn-handle';
+import { turnTowards } from '../components/objects-turn-handle';
 import { pointerScaleAt } from '../snap-reach';
+import { type SizePress, sizePressed, turnPressed } from './objects-handle-press';
 
 interface Press {
   readonly onPointerMove: (event: PointerEvent<HTMLDivElement>) => void;
@@ -150,6 +146,7 @@ export function useObjectsDrag(
     moved: boolean;
     pointer: number;
     turn: { readonly middle: GroundPoint } | null;
+    size: SizePress | null;
   } | null>(null);
   const { moves, here } = studio.objects;
   const sightOf = (x: number, y: number) => sightThrough(drive, x, y);
@@ -157,19 +154,36 @@ export function useObjectsDrag(
     held.current = null;
     drive.current?.hold(false);
   };
+  // A handle held to a point of the ground: a size handle resizes, the turn knob turns.
+  const handleTo = (
+    press: {
+      readonly size: SizePress | null;
+      readonly turn: { readonly middle: GroundPoint } | null;
+    },
+    at: GroundPoint | null,
+    event: PointerEvent<HTMLDivElement>,
+  ) => {
+    if (at === null) return;
+    if (press.size !== null) moves.slideSize(press.size.frame, press.size.corner, at);
+    else if (press.turn !== null)
+      moves.slideTurn(turnTowards(press.turn.middle, at, event.shiftKey));
+  };
   return {
     down: (event: PointerEvent<HTMLDivElement>): boolean => {
       const own = !here || !event.nativeEvent.isTrusted || event.button !== 0;
       if (own || !event.isPrimary) return false;
-      // The turn handle wins over a length's figure, whose finger target may reach over it.
-      const turn = turnPressed(studio, drive.current, event);
-      if (turn === null && onObjectMark(event.target)) return false;
-      if (turn === null && !moves.grab(sightOf(event.clientX, event.clientY))) return false;
+      // A size handle and the turn handle win over a length's figure, whose finger target may
+      // reach over them; a size handle, at the thing's corner, wins over the thing itself.
+      const size = sizePressed(studio, drive.current, event);
+      const turn = size === null ? turnPressed(studio, drive.current, event) : null;
+      const handle = size !== null || turn !== null;
+      if (!handle && onObjectMark(event.target)) return false;
+      if (!handle && !moves.grab(sightOf(event.clientX, event.clientY))) return false;
       // Before the camera hears the press: it holds still, and the holder keeps the pointer.
       drive.current?.hold(true);
       event.currentTarget.setPointerCapture(event.pointerId);
       const { clientX: x, clientY: y, pointerId: pointer } = event;
-      held.current = { x, y, moved: false, pointer, turn };
+      held.current = { x, y, moved: false, pointer, turn, size };
       return true;
     },
     move: (event: PointerEvent<HTMLDivElement>): boolean => {
@@ -178,10 +192,10 @@ export function useObjectsDrag(
       if (!press.moved && Math.hypot(event.clientX - press.x, event.clientY - press.y) > DRAG_PX) {
         press.moved = true;
       }
-      if (press.moved && press.turn !== null) {
-        const at = drive.current?.groundAt(event.clientX, event.clientY, 0) ?? null;
-        if (at !== null) moves.slideTurn(turnTowards(press.turn.middle, at, event.shiftKey));
-      } else if (press.moved) {
+      if (!press.moved) return true;
+      if (press.size !== null || press.turn !== null) {
+        handleTo(press, drive.current?.groundAt(event.clientX, event.clientY, 0) ?? null, event);
+      } else {
         const { clientX: x, clientY: y } = event;
         moves.dragTo(
           sightOf(x, y),
@@ -200,11 +214,12 @@ export function useObjectsDrag(
       // Another finger lifting while one holds the thing: the drag goes on.
       if (event.pointerId !== press.pointer) return true;
       letGo();
-      // A turn is kept as it was let go, one Undo step; a press on the handle is never a tap.
-      if (press.turn !== null) moves.keep();
+      // A turn or a size is kept as it was let go, one Undo step; a press on a handle is never a tap.
+      const handle = press.turn !== null || press.size !== null;
+      if (handle) moves.keep();
       else if (press.moved) moves.drop();
       else moves.dropCancel();
-      return press.moved || press.turn !== null;
+      return press.moved || handle;
     },
     /**
      * The system took a press away: the drag ends when it was the drag's own finger, or when
@@ -214,32 +229,10 @@ export function useObjectsDrag(
       const press = held.current;
       if (press === null || (event !== undefined && event.pointerId !== press.pointer)) return;
       letGo();
-      if (press.turn !== null) moves.dropHeld();
+      if (press.turn !== null || press.size !== null) moves.dropHeld();
       else moves.dropCancel();
     },
   };
-}
-
-/**
- * A press on the picked thing's turn handle, in the top view, by a person who may change the
- * design: the thing's middle it turns round; `null` for any other press.
- */
-function turnPressed(
-  studio: Pick<StudioScreen, 'objectsDrawn' | 'editing'>,
-  drive: StudioDrive | null,
-  event: PointerEvent<HTMLDivElement>,
-): { readonly middle: GroundPoint } | null {
-  if (drive === null || !drive.flat || studio.editing.kind !== 'editor') return null;
-  const { clientX: x, clientY: y } = event;
-  const touch = event.pointerType !== 'mouse';
-  const at = drive.groundAt(x, y, 0);
-  const scale = pointerScaleAt(drive, x, y, touch);
-  if (at === null || scale === undefined) return null;
-  const turn = turnHandleOf(studio.objectsDrawn.shown, scale.metresPerPixel);
-  if (turn === null) return null;
-  // A press on the thing itself moves it, however far out the handle's reach goes when zoomed out.
-  if (onThing(turn, at)) return null;
-  return onTurnHandle(turn.handle, at, scale.metresPerPixel, touch) ? turn : null;
 }
 
 /** Whether a key comes from a field, where it is the field's. */

@@ -22,6 +22,7 @@ export type {
   ObjectsNote,
   ObjectsScreen,
 } from './objects-screen-view';
+export { objectSizeHandles } from './objects-size';
 export type { PlanShown, UnitCard } from './own-picture-view';
 export { type RoadSight, roadCameraOnDesign, useRoadSight } from './road-frame';
 export type {

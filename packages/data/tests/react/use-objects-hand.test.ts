@@ -1,49 +1,16 @@
 // @vitest-environment happy-dom
 
-import type { StudioDocumentWire } from '@heliogrid/contracts';
-import { IN_FORMATS, OBJECT_KIND_FACTS } from '@heliogrid/domain';
+import { OBJECT_KIND_FACTS } from '@heliogrid/domain';
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { useStudioScreen } from '../../src/react/use-studio-screen';
+import { down, withATank } from './objects-tank';
 import { stored } from './studio-document-origin';
-import { aDesign, DESIGNS_ROLE, designId, mountedOver, origin } from './studio-origin';
 
 /**
  * The hand on a thing in the Objects step (`T-M05-003`, frames 7 and 10), through the studio's own
  * hook: a press on the picked thing takes hold of it, the thing follows the drag with its lengths to
  * the two nearest sides, and one release is one save and one Undo step.
  */
-const ROOF: StudioDocumentWire['roofs'][number] = {
-  id: '01a50000-0000-7000-8000-000000000951',
-  corners: [
-    { east: 0, north: 0 },
-    { east: 10, north: 0 },
-    { east: 10, north: 8 },
-    { east: 0, north: 8 },
-  ],
-  edges: ['traced', 'traced', 'traced', 'traced'],
-  tracedOn: 'sky',
-  height: null,
-};
-/** A press straight down on a point of the plan. */
-const down = (east: number, north: number) => () => ({ east, north });
-
-/** The step open with one tank placed at (4, 3) and picked. */
-async function withATank() {
-  origin.roles = [DESIGNS_ROLE];
-  origin.designs = [aDesign(1)];
-  stored.document = { ...stored.document, roofs: [ROOF], objects: [] };
-  const view = mountedOver(() => useStudioScreen(designId(1), IN_FORMATS));
-  await waitFor(() => expect(view.result.current.editing.kind).toBe('editor'));
-  act(() => view.result.current.objects.moves.open());
-  act(() => view.result.current.objects.moves.pickKind('water_tank'));
-  act(() => {
-    view.result.current.objects.moves.tapAt(down(4, 3));
-  });
-  await waitFor(() => expect(stored.saves.at(-1)?.objects).toHaveLength(1));
-  return view;
-}
-
 describe('dragging a thing', () => {
   it('a press off the picked thing is the camera’s; on it, the thing is held', async () => {
     const view = await withATank();
@@ -218,68 +185,5 @@ describe('a neighbour by hand', () => {
     expect(block?.outline).toBeUndefined();
     expect(block?.height.metres).toBeCloseTo(OBJECT_KIND_FACTS.neighbour.size.height);
     expect(block?.height.tier).toBe('assumed');
-  });
-});
-
-describe('turning a thing', () => {
-  it('a thing round in plan has no turn to set; one with sides has', async () => {
-    const view = await withATank();
-    expect(view.result.current.objects.picked?.turnable).toBe(false);
-    act(() => view.result.current.objects.moves.pickKind('water_tank_stand'));
-    act(() => {
-      view.result.current.objects.moves.tapAt(down(7, 5));
-    });
-    await waitFor(() => expect(stored.saves.at(-1)?.objects).toHaveLength(2));
-    expect(view.result.current.objects.picked?.kind).toBe('water_tank_stand');
-    expect(view.result.current.objects.picked?.turnable).toBe(true);
-  });
-
-  const shownTurn = (view: Awaited<ReturnType<typeof withATank>>) =>
-    view.result.current.objectsDrawn.shown.find((t) => t.ring === 'picked')?.turnDeg;
-
-  it('a turn held on its slider shows at once and is kept as one save; one Undo takes it back', async () => {
-    const view = await withATank();
-    const saves = stored.saves.length;
-    act(() => view.result.current.objects.moves.slideTurn(30));
-    expect(shownTurn(view)).toBe(30);
-    expect(view.result.current.objects.picked?.turnDeg).toBe(30);
-    expect(stored.saves).toHaveLength(saves);
-    act(() => view.result.current.objects.moves.keep());
-    await waitFor(() => expect(stored.saves.at(-1)?.objects?.[0]?.turnDeg).toBe(30));
-    expect(stored.saves).toHaveLength(saves + 1);
-    act(() => view.result.current.moves.undo());
-    expect(shownTurn(view)).toBe(0);
-    await waitFor(() => expect(stored.saves.at(-1)?.objects?.[0]?.turnDeg).toBe(0));
-  });
-
-  it('a turn the system takes away is let go unkept: nothing saved, the thing as it was', async () => {
-    const view = await withATank();
-    const saves = stored.saves.length;
-    act(() => view.result.current.objects.moves.slideTurn(45));
-    expect(shownTurn(view)).toBe(45);
-    act(() => view.result.current.objects.moves.dropHeld());
-    expect(shownTurn(view)).toBe(0);
-    expect(stored.saves).toHaveLength(saves);
-  });
-
-  it('Turn 90° from the bar turns a quarter each press, past 180° round to −90°, one save each', async () => {
-    const view = await withATank();
-    for (const kept of [90, 180, -90]) {
-      act(() => view.result.current.objects.moves.turnQuarter());
-      await waitFor(() => expect(stored.saves.at(-1)?.objects?.[0]?.turnDeg).toBe(kept));
-    }
-    act(() => view.result.current.moves.undo());
-    expect(shownTurn(view)).toBe(180);
-    await waitFor(() => expect(stored.saves.at(-1)?.objects?.[0]?.turnDeg).toBe(180));
-  });
-
-  it.each([
-    [200, -160],
-    [-180, 180],
-    [360, 0],
-  ])('a turn typed as %s° is kept as %s°', async (typed, kept) => {
-    const view = await withATank();
-    act(() => view.result.current.objects.moves.setTurn(typed));
-    await waitFor(() => expect(stored.saves.at(-1)?.objects?.[0]?.turnDeg).toBe(kept));
   });
 });

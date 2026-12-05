@@ -1,0 +1,17 @@
+import { type SizeHandle, sizeHandlesAt, type ThingFrame } from '@heliogrid/domain';
+import type { ObjectShown } from './objects-screen-view';
+
+/**
+ * The picked thing's size handles in the top view (`T-M05-003`; owner 2026-12-05, the POC's corner
+ * handles; `sizeHandlesAt`): a thing with a neighbour's outline has none, since the scan sets its
+ * shape. The page draws them where this puts them on the ground, the same points a press is tried
+ * at, and a drag on one hands its frame and corner to `slideSize`.
+ */
+export function objectSizeHandles(
+  shown: readonly ObjectShown[],
+): { readonly frame: ThingFrame; readonly handles: readonly SizeHandle[] } | null {
+  const thing = shown.find((each) => each.ring === 'picked');
+  if (thing === undefined || thing.outline !== null) return null;
+  const frame = { at: thing.at, width: thing.width, depth: thing.depth, turnDeg: thing.turnDeg };
+  return { frame, handles: sizeHandlesAt(frame, thing.form === 'round') };
+}
