@@ -13,6 +13,20 @@ import type { SetMetres, ValueSetter } from './roof-parts';
 
 /** A design holds at most this many things: a big factory roof's vents and units fit with room. */
 export const OBJECTS_MAX = 500;
+
+/**
+ * Many of one thing kept as one (`T-M05-003`; owner 2026-12-05: "three tanks are one thing"): so
+ * many across and down, `gapM` apart along the thing's own sides. Each part is drawn, casts its
+ * shade and keeps panels off; a tap, a drag, a turn, Size, Copy, Delete and Undo take them all.
+ */
+export interface ObjectRows {
+  readonly across: number;
+  readonly down: number;
+  readonly gapM: number;
+}
+/** At most this many across or down: 12 × 12 keeps a design far under its cap. */
+export const OBJECT_ROWS_MAX = 12;
+export const OBJECT_ROWS_GAP_MAX_M = 10;
 /** A stored design is read with up to this many; a save over it is refused. */
 export const OBJECTS_READ_MAX = 500;
 /**
@@ -109,6 +123,11 @@ export interface SiteObject {
   /** A neighbour's outline from the scan; absent, its width and depth make a box. */
   readonly outline?: readonly GroundPoint[];
   /**
+   * Many of it, kept as one (`ObjectRows`): its width, depth and height are each part's, and `at`
+   * is the middle of them all. Absent, it is one.
+   */
+  readonly rows?: ObjectRows;
+  /**
    * The finder's key when it came from the scan: such a thing keeps the scan's own shade, and its
    * model is for seeing, naming and the keep-clear gap, so nothing is counted twice.
    */
@@ -176,7 +195,7 @@ const sizeToCentimetre = (size: SetMetres): SetMetres => ({
 
 /** A thing as the wire keeps it: its place and sizes to the centimetre, its lists plain arrays. */
 export function objectToCentimetre(object: SiteObject): SiteObject {
-  const { outline, keepClear, ...rest } = object;
+  const { outline, keepClear, rows, ...rest } = object;
   return {
     ...rest,
     at: toCentimetre(object.at),
@@ -187,8 +206,13 @@ export function objectToCentimetre(object: SiteObject): SiteObject {
       ? {}
       : { keepClear: { ...keepClear, metres: centimetre(keepClear.metres) } }),
     ...(outline === undefined ? {} : { outline: outline.map(toCentimetre) }),
+    ...(rows === undefined ? {} : { rows: { ...rows, gapM: centimetre(rows.gapM) } }),
   };
 }
+
+/** How many parts a thing stands as: its rows' count, else one. */
+export const objectPartsCount = (object: Pick<SiteObject, 'rows'>): number =>
+  object.rows === undefined ? 1 : object.rows.across * object.rows.down;
 
 /** How much of a kind's name a found thing's key keeps. */
 const KEY_KIND_CHARS = 6;

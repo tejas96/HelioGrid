@@ -248623,6 +248623,32 @@
                                 "minItems": 3,
                                 "maxItems": 24
                               },
+                              "rows": {
+                                "type": "object",
+                                "properties": {
+                                  "across": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 12
+                                  },
+                                  "down": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 12
+                                  },
+                                  "gapM": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 10
+                                  }
+                                },
+                                "required": [
+                                  "across",
+                                  "down",
+                                  "gapM"
+                                ],
+                                "additionalProperties": false
+                              },
                               "found": {
                                 "type": "string",
                                 "maxLength": 24,
@@ -250516,6 +250542,32 @@
                               },
                               "minItems": 3,
                               "maxItems": 24
+                            },
+                            "rows": {
+                              "type": "object",
+                              "properties": {
+                                "across": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 12
+                                },
+                                "down": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 12
+                                },
+                                "gapM": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 10
+                                }
+                              },
+                              "required": [
+                                "across",
+                                "down",
+                                "gapM"
+                              ],
+                              "additionalProperties": false
                             },
                             "found": {
                               "type": "string",
