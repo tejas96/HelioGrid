@@ -178,6 +178,8 @@ export interface ObjectsMoves {
   readonly copy: () => void;
   readonly remove: () => void;
   readonly openSheet: () => void;
+  /** The picked thing's Settings: its keep-clear gap and its two switches. */
+  readonly openSettings: () => void;
   /** A number held on its slider, shown before it is kept. */
   readonly slide: (number: ObjectNumber, metres: number) => void;
   /** The number held is kept: one Undo step. */

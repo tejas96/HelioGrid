@@ -5,7 +5,7 @@ import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
 
 /**
- * The picked thing's one small bar (`T-M05-003`, frame 10): its name and size, then Size, Turn 90°,
+ * The picked thing's one small bar (`T-M05-003`, frame 10): its name and size, then Size, Settings, Turn 90°,
  * Copy, Rows, Mirror, Best spot and Delete — every act shows, nothing is in a menu, each its icon
  * alone, a full 44 px target. It stands beside the thing (owner 2026-12-05: its controls open next
  * to it; `StudioObjectsOverlay`). A found thing still glass offers Remove and Keep. While a kind
@@ -68,6 +68,14 @@ export function StudioObjectBar({
         onClick={moves.openSheet}
       >
         <ShellGlyph name="ruler" size="md" />
+      </IconButton>
+      {/* The POC's second sheet: the keep-clear gap and the two switches. */}
+      <IconButton
+        label={words.objectSettings}
+        pressed={state.panel === 'settings'}
+        onClick={moves.openSettings}
+      >
+        <ShellGlyph name="sliders" size="md" />
       </IconButton>
       {/* A quarter turn from beside the thing (owner 2026-12-05); a round thing has no turn. */}
       {picked.turnable ? (

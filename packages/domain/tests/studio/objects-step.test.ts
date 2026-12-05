@@ -85,6 +85,9 @@ describe('objectsStepAfter', () => {
       pick: { kind: 'placed', id: 'a' },
     });
     expect(objectsStepAfter(placed, { type: 'open_sheet' }).panel).toBe('sheet');
+    // Settings is the POC's second sheet: a placed thing's alone, as Size is.
+    expect(objectsStepAfter(found, { type: 'open_settings' }).panel).toBeNull();
+    expect(objectsStepAfter(placed, { type: 'open_settings' }).panel).toBe('settings');
     expect(objectsStepAfter(placed, { type: 'start', job: 'best' }).job).toEqual({ kind: 'best' });
   });
 

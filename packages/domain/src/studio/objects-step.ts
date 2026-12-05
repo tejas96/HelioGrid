@@ -12,10 +12,10 @@ export type ObjectPick =
   | { readonly kind: 'found'; readonly key: string };
 
 /**
- * The one part open beside the model: the + list, the Objects list, a picked thing's sheet or its
- * rows, or the box that types a gap to a side.
+ * The one part open beside the model: the + list, the Objects list, a picked thing's sheet — its
+ * Size (`sheet`) or its Settings, the POC's two — or its rows, or the box that types a gap to a side.
  */
-export type ObjectsPanel = 'kinds' | 'list' | 'sheet' | 'rows' | 'length';
+export type ObjectsPanel = 'kinds' | 'list' | 'sheet' | 'settings' | 'rows' | 'length';
 
 /** A job in hand that waits for a tap or a choice: placing a kind, mirroring, the best spot. */
 export type ObjectsJob =
@@ -60,6 +60,7 @@ export type ObjectsStepEvent =
   | { readonly type: 'open_kinds'; readonly change?: boolean }
   | { readonly type: 'open_list' }
   | { readonly type: 'open_sheet' }
+  | { readonly type: 'open_settings' }
   | { readonly type: 'open_rows' }
   /** A tap on a length: its box types the gap; the job in hand and the thing picked stay. */
   | { readonly type: 'open_length'; readonly side: number; readonly metres: number }
@@ -88,6 +89,8 @@ function panelAfter(state: ObjectsStepState, event: ObjectsStepEvent): ObjectsSt
       return { ...state, panel: 'list', job: null };
     case 'open_sheet':
       return state.picked?.kind === 'placed' ? { ...state, panel: 'sheet' } : state;
+    case 'open_settings':
+      return state.picked?.kind === 'placed' ? { ...state, panel: 'settings' } : state;
     case 'open_rows':
       return state.picked?.kind === 'placed' ? { ...state, panel: 'rows', job: null } : state;
     case 'open_length':

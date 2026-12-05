@@ -6,13 +6,13 @@ import { useTranslate } from '@heliogrid/i18n/react';
 import {
   IconButton,
   NumberField,
-  Pressable,
   SegmentedControl,
   ShellGlyph,
   Slider,
   Switch,
   useFormat,
 } from '@heliogrid/ui';
+import { useState } from 'react';
 
 /**
  * The picked thing's sheet's own rows beside its numbers (`StudioObjectBar`'s `NumberLine`): where
@@ -51,9 +51,9 @@ export function TypeLine({
 
 /**
  * The picked thing's Turn row in its sheet (`T-M05-003`; owner 2026-12-05: a thing can be turned,
- * as Reslink's Size sheet turns it): its turn from north, a tap opens it — the slider first, with −
- * and +, and the switch to type it — as each number of the sheet does (`T-M05-002` *Values*). A
- * slide is held and kept once, one Undo step.
+ * as Reslink's Size sheet turns it): its turn from north, the slider shown with − and +, and the
+ * switch to type it, as each number of the sheet is (`T-M05-002` *Values*). A slide is held and
+ * kept once, one Undo step.
  */
 
 const HALF_TURN_DEG = 180;
@@ -61,15 +61,11 @@ const HALF_TURN_DEG = 180;
 export function TurnLine({
   picked,
   objects,
-  open,
-  onOpen,
   entry,
   words,
 }: {
   picked: ObjectPicked;
   objects: ObjectsScreen;
-  open: boolean;
-  onOpen: () => void;
   entry: { readonly entry: NumberEntry; readonly choose: (entry: NumberEntry) => void };
   words: StudioCanvasWords;
 }) {
@@ -77,19 +73,30 @@ export function TurnLine({
   const t = useTranslate();
   const shown = (degrees: number) => `${format.number(degrees)}°`;
   const typing = entry.entry === 'box';
+  const [asked, setAsked] = useState(0);
   const { moves } = objects;
   return (
-    <div className="hg-studio-object-row" data-open={open}>
-      <Pressable
-        className="hg-studio-object-row-head"
-        accessibilityState={{ expanded: open }}
-        onPress={onOpen}
-      >
+    <div className="hg-sheet-row" data-open="true">
+      <div className="hg-sheet-row-head">
         <span className="hg-sheet-row-label">{words.turn}</span>
-        <span className="hg-sheet-row-value">{shown(picked.turnDeg)}</span>
-      </Pressable>
-      {open ? (
-        <div className="hg-studio-object-row-body">
+        <span className="hg-sheet-row-value">
+          <span className="hg-sheet-number-value">{shown(picked.turnDeg)}</span>
+          <IconButton
+            label={typing ? words.objectTurnSlide : words.objectTurnType}
+            variant="ghost"
+            pressed={typing}
+            onClick={() => {
+              // Turned to typing here, its box takes the focus.
+              if (!typing) setAsked((n) => n + 1);
+              entry.choose(typing ? 'slider' : 'box');
+            }}
+          >
+            <ShellGlyph name="keyboard" size="md" />
+          </IconButton>
+        </span>
+      </div>
+      <div className="hg-sheet-row-body">
+        <fieldset className="hg-sheet-number" aria-label={words.turn}>
           {typing ? (
             <NumberField
               label={words.turn as never}
@@ -101,7 +108,7 @@ export function TurnLine({
               unit="°"
               density="functional"
               words={numberFieldWords(t)}
-              focusRequest={1}
+              focusRequest={asked}
               onCommit={(degrees) => moves.setTurn(degrees)}
             />
           ) : (
@@ -118,16 +125,8 @@ export function TurnLine({
               onCommit={() => moves.keep()}
             />
           )}
-          <IconButton
-            label={typing ? words.objectTurnSlide : words.objectTurnType}
-            variant="ghost"
-            pressed={typing}
-            onClick={() => entry.choose(typing ? 'slider' : 'box')}
-          >
-            <ShellGlyph name="keyboard" size="md" />
-          </IconButton>
-        </div>
-      ) : null}
+        </fieldset>
+      </div>
     </div>
   );
 }

@@ -3,28 +3,34 @@ import { type ObjectPicked, type ObjectsScreen, objectNumberTyped } from '@helio
 import type { MeasurementSystem, NumberEntry, ObjectNumber, SetMetres } from '@heliogrid/domain';
 import { numberFieldWords, type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
-import { IconButton, NumberField, Pressable, ShellGlyph, Slider, useFormat } from '@heliogrid/ui';
-import { useState } from 'react';
+import {
+  type FocusAfter,
+  IconButton,
+  landFocusOn,
+  NumberField,
+  ShellGlyph,
+  Slider,
+  useFormat,
+} from '@heliogrid/ui';
+import { type KeyboardEvent, type Ref, useEffect, useRef, useState } from 'react';
 import { SheetSwitches, TurnLine, TypeLine } from './StudioObjectSheetRows';
-import { StudioPanelHead } from './StudioPanelHead';
 
 /** Slider or box, as the person picked last (`T-M05-002` *Values*), and how to change it. */
-interface Entry {
+export interface Entry {
   readonly entry: NumberEntry;
   readonly choose: (entry: NumberEntry) => void;
 }
 
 /**
- * One number's row: its name and value; a tap opens it — the slider first, with − and +, and the
- * small switch beside it that turns it into a box to type, and back (`T-M05-002` *Values*).
+ * One number's row, as a roof's number row is: its name, its value and the small switch that turns
+ * its slider into a box to type, and back; under them the slider, always shown, with − and +
+ * (`T-M05-002` *Values*).
  */
 function NumberLine({
   label,
   number,
   set,
   ends,
-  open,
-  onOpen,
   objects,
   units,
   entry,
@@ -35,8 +41,6 @@ function NumberLine({
   set: SetMetres;
   /** The slider's ends round the value (`objectSlideEnds`). */
   ends: readonly [number, number];
-  open: boolean;
-  onOpen: () => void;
   objects: ObjectsScreen;
   units: MeasurementSystem;
   entry: Entry;
@@ -48,19 +52,31 @@ function NumberLine({
   // A value past the slider's ends is typed: the slider would cut it to an end.
   const outside = set.metres < ends[0] || set.metres > ends[1];
   const typing = entry.entry === 'box' || outside;
+  const [asked, setAsked] = useState(0);
   const typed = objectNumberTyped(number, set.metres, units);
   return (
-    <div className="hg-studio-object-row" data-open={open}>
-      <Pressable
-        className="hg-studio-object-row-head"
-        accessibilityState={{ expanded: open }}
-        onPress={onOpen}
-      >
+    <div className="hg-sheet-row" data-open="true">
+      <div className="hg-sheet-row-head">
         <span className="hg-sheet-row-label">{label}</span>
-        <span className="hg-sheet-row-value">{text(set.metres)}</span>
-      </Pressable>
-      {open ? (
-        <div className="hg-studio-object-row-body">
+        <span className="hg-sheet-row-value">
+          <span className="hg-sheet-number-value">{text(set.metres)}</span>
+          <IconButton
+            label={typing ? words.slideLength : words.typeLength}
+            variant="ghost"
+            pressed={typing}
+            disabled={outside}
+            onClick={() => {
+              // Turned to typing here, its box takes the focus.
+              if (!typing) setAsked((n) => n + 1);
+              entry.choose(typing ? 'slider' : 'box');
+            }}
+          >
+            <ShellGlyph name="keyboard" size="md" />
+          </IconButton>
+        </span>
+      </div>
+      <div className="hg-sheet-row-body">
+        <fieldset className="hg-sheet-number" aria-label={label}>
           {typing ? (
             <NumberField
               label={label as never}
@@ -72,7 +88,7 @@ function NumberLine({
               unit={typed.unit}
               density="functional"
               words={numberFieldWords(t)}
-              focusRequest={1}
+              focusRequest={asked}
               onCommit={(value) => objects.moves.set(number, typed.back(value))}
             />
           ) : (
@@ -89,27 +105,23 @@ function NumberLine({
               onCommit={() => objects.moves.keep()}
             />
           )}
-          <IconButton
-            label={typing ? words.slideLength : words.typeLength}
-            variant="ghost"
-            pressed={typing}
-            disabled={outside}
-            onClick={() => entry.choose(typing ? 'slider' : 'box')}
-          >
-            <ShellGlyph name="keyboard" size="md" />
-          </IconButton>
-        </div>
-      ) : null}
+        </fieldset>
+      </div>
     </div>
   );
 }
 
 /**
- * The picked thing's sheet (`T-M05-003`, frame 11): a tank's Stands on, then Width, Height and Keep
- * clear — a tap on a row opens its slider — and the two switches, Casts shadow and Blocks panels.
- * Where the roof's sheet stands: at the foot on a phone, at the side on a desktop.
+ * The picked thing's sheet (`T-M05-003`; owner 2026-12-05: the POC's sheets, every number in
+ * sight): the roof's sheet — at the foot on every screen, sliding up, at most 40 % of the screen
+ * high, its rows scrolling inside. As in the POC the bar opens it as Size — a tank's Stands on, then
+ * Width, Depth, Height and Turn, each slider shown without a tap, two to a line where the screen is
+ * wide — or as Settings: Keep clear, and the two switches, Casts shadow and Blocks panels. The
+ * camera frames above it.
  */
 export function StudioObjectSheet({
+  footRef,
+  map,
   picked,
   objects,
   units,
@@ -117,6 +129,10 @@ export function StudioObjectSheet({
   phone,
   entry,
 }: {
+  /** The sheet holds the foot: the camera frames above it. */
+  footRef: Ref<HTMLDivElement> | null;
+  /** The map, where focus goes when the sheet closes. */
+  map: FocusAfter;
   picked: ObjectPicked;
   objects: ObjectsScreen;
   units: MeasurementSystem;
@@ -125,8 +141,24 @@ export function StudioObjectSheet({
   /** Each number's slider or box, as the person picked last. */
   entry: Entry;
 }) {
-  const [open, setOpen] = useState<ObjectNumber | 'turn' | null>(null);
-  const { moves } = objects;
+  const { moves, state } = objects;
+  // The POC's two sheets from the bar: Size (its numbers) and Settings (its gap and switches).
+  const settings = state.panel === 'settings';
+  const title = useRef<HTMLSpanElement>(null);
+  // Each thing opened is a new place to land: a keyboard or a screen reader starts at its title.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: each thing opened is a new place to land
+  useEffect(() => {
+    title.current?.focus();
+  }, [picked.id, settings]);
+  const close = () => {
+    moves.closePanel();
+    landFocusOn(map);
+  };
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Escape') return;
+    event.stopPropagation();
+    close();
+  };
   const line = (number: ObjectNumber, label: string, set: SetMetres) => (
     <NumberLine
       key={number}
@@ -134,8 +166,6 @@ export function StudioObjectSheet({
       number={number}
       set={set}
       ends={picked.ends[number]}
-      open={open === number}
-      onOpen={() => setOpen(open === number ? null : number)}
       objects={objects}
       units={units}
       entry={entry}
@@ -144,31 +174,46 @@ export function StudioObjectSheet({
   );
   return (
     <div
-      className="hg-studio-glass hg-studio-object-sheet"
+      ref={footRef}
+      className="hg-studio-glass hg-roof-sheet hg-studio-object-sheet"
       data-room={phone ? 'phone' : 'desktop'}
+      data-part="object"
       role="dialog"
-      aria-label={words.objectSize}
+      aria-label={words.objectKind(picked.kind)}
+      onKeyDown={onKeyDown}
     >
-      <StudioPanelHead
-        id="hg-object-sheet"
-        title={words.objectKind(picked.kind)}
-        closeLabel={words.objectClose}
-        onClose={moves.closePanel}
-      />
-      <TypeLine picked={picked} objects={objects} words={words} />
-      {line('width', words.objectWidth, picked.width)}
-      {picked.round ? null : line('depth', words.objectDepth, picked.depth)}
-      {line('height', words.objectHeight, picked.height)}
-      {line('keepClear', words.objectKeepClear, picked.keepClear)}
-      {/* A thing round in plan looks the same at any turn, and a find is turned by the scan. */}
-      {picked.turnable ? (
-        <TurnLine
-          {...{ picked, objects, entry, words }}
-          open={open === 'turn'}
-          onOpen={() => setOpen(open === 'turn' ? null : 'turn')}
-        />
-      ) : null}
-      <SheetSwitches picked={picked} objects={objects} words={words} />
+      <div className="hg-roof-sheet-head">
+        <span className="hg-roof-sheet-names">
+          <span ref={title} className="hg-roof-sheet-title hg-focus-target" tabIndex={-1}>
+            {words.objectKind(picked.kind)}
+          </span>
+          <span className="hg-roof-sheet-line">
+            {settings ? words.objectSettings : words.objectSize}
+          </span>
+        </span>
+        <span className="hg-roof-sheet-close">
+          <IconButton label={words.objectClose} variant="ghost" onClick={close}>
+            <ShellGlyph name="close" size="md" />
+          </IconButton>
+        </span>
+      </div>
+      {settings ? (
+        <div key={`${picked.id}-settings`} className="hg-roof-sheet-rows" data-part="settings">
+          {line('keepClear', words.objectKeepClear, picked.keepClear)}
+          <SheetSwitches picked={picked} objects={objects} words={words} />
+        </div>
+      ) : (
+        <div key={picked.id} className="hg-roof-sheet-rows" data-part="object">
+          <TypeLine picked={picked} objects={objects} words={words} />
+          <div className="hg-studio-object-numbers">
+            {line('width', words.objectWidth, picked.width)}
+            {picked.round ? null : line('depth', words.objectDepth, picked.depth)}
+            {line('height', words.objectHeight, picked.height)}
+            {/* A thing round in plan looks the same at any turn, and a find is turned by the scan. */}
+            {picked.turnable ? <TurnLine {...{ picked, objects, entry, words }} /> : null}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

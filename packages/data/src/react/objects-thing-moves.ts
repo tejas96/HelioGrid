@@ -82,6 +82,7 @@ export function thingMoves(context: ThingContext) {
       if (commit(next)) dispatch({ type: 'pick', pick: null });
     },
     openSheet: () => dispatch({ type: 'open_sheet' }),
+    openSettings: () => dispatch({ type: 'open_settings' }),
     slide: (number: ObjectNumber, metres: number) => setHeld({ number, metres }),
     slideTurn: (degrees: number) => setHeld({ number: 'turn', degrees }),
     dropHeld: () => setHeld(null),

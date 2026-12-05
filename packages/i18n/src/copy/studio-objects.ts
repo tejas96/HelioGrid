@@ -53,6 +53,7 @@ const OBJECTS = {
     id: 'This design is full, so that change was not kept. Remove a roof or a thing to make room.',
   },
   size: /*i18n*/ { id: 'Size' },
+  settings: /*i18n*/ { id: 'Settings' },
   copy: /*i18n*/ { id: 'Copy' },
   rows: /*i18n*/ { id: 'Rows' },
   mirror: /*i18n*/ { id: 'Mirror' },
@@ -226,6 +227,7 @@ export function studioObjectsWords(t: T) {
     /** A change refused in any step: its save would pass the size a design may have. */
     designFull: t(OBJECTS.designFull),
     objectSize: t(OBJECTS.size),
+    objectSettings: t(OBJECTS.settings),
     objectCopy: t(OBJECTS.copy),
     objectRows: t(OBJECTS.rows),
     objectMirror: t(OBJECTS.mirror),
