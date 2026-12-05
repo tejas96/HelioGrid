@@ -148,7 +148,8 @@ export function useObjectsInScene(
     () => ({
       shown,
       sunLabel,
-      lengths: lengths.map((length) => {
+      // With the Sun open its share is what the picked thing says: the lengths step aside.
+      lengths: (sunLabel === null ? lengths : []).map((length) => {
         const text = format.roofLength(length.metres, units, false);
         return { ...length, text, label: words.objectGapEdit(text) };
       }),

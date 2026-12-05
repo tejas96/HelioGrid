@@ -19,7 +19,7 @@ import {
   type StudioDocument,
 } from '@heliogrid/domain';
 import { bestSpotOf, objectShadeOf, sunTakenMostOf } from '@heliogrid/domain/studio-kernel';
-import { useMemo } from 'react';
+import { useDeferredValue, useMemo } from 'react';
 import { aKey } from '../client/creation-key';
 import type { ObjectShadeCut } from './site-layer';
 
@@ -123,7 +123,7 @@ export function copiesMoves(context: CopiesContext) {
   };
 }
 
-/** A thing as the scene shows it: where it stands, its size, its foot above the datum. */
+/** A thing as the scene shows it: where it stands, its size, its foot above the datum, its roof. */
 interface ThingStanding {
   readonly id: string;
   readonly at: GroundPoint;
@@ -131,11 +131,13 @@ interface ThingStanding {
   readonly depth: number;
   readonly height: number;
   readonly footM: number;
+  readonly roof: number | null;
 }
 
 /**
- * The most of one roof's yearly sun the picked thing takes, wherever it stands — on its roof, on
- * the ground beside one, found by the scan (frames 14, 15): worked out once per change of it.
+ * The most of one roof's yearly sun the picked thing takes, wherever it stands — on a roof, on the
+ * ground beside one, found by the scan (frames 14, 15). Worked out behind the frames a drag or a
+ * slide draws (`useDeferredValue`), so the thing in hand never waits for the year's sun.
  */
 export function useSunTaken(
   pickedId: string | null,
@@ -147,21 +149,26 @@ export function useSunTaken(
   const found = thing !== undefined;
   const east = thing?.at.east ?? 0;
   const north = thing?.at.north ?? 0;
-  const halfWidth = (thing?.width ?? 0) / 2;
-  const halfDepth = (thing?.depth ?? 0) / 2;
-  const topM = (thing?.footM ?? 0) + (thing?.height ?? 0);
+  const width = thing?.width ?? 0;
+  const depth = thing?.depth ?? 0;
+  const footM = thing?.footM ?? 0;
+  const heightM = thing?.height ?? 0;
+  const on = thing?.roof ?? null;
+  const standing = useMemo(
+    () => (found ? { at: { east, north }, width, depth, footM, heightM, on } : null),
+    [found, east, north, width, depth, footM, heightM, on],
+  );
+  const later = useDeferredValue(standing);
   const { shown: drawn, levels } = roofs;
   return useMemo(() => {
-    if (!found || place === null) return null;
+    if (later === null || place === null) return null;
+    const { width: w, depth: d, ...rest } = later;
     return sunTakenMostOf({
-      ...{ at: { east, north }, halfWidth, halfDepth, topM, place },
-      roofs: drawn.map((roof, i) => ({
-        outline: roof.corners,
-        topM: levels[i]?.topM ?? Number.POSITIVE_INFINITY,
-      })),
+      ...rest,
+      ...{ halfWidth: w / 2, halfDepth: d / 2, roofs: drawn, levels, place },
       year: new Date().getUTCFullYear(),
     });
-  }, [found, east, north, halfWidth, halfDepth, topM, drawn, levels, place]);
+  }, [later, drawn, levels, place]);
 }
 
 /** No cut: one list for every render. */

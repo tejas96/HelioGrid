@@ -145,8 +145,14 @@ describe('the Objects step', () => {
     };
     // South of the roof, where the sun stands most of the year: a tree over the roof's top.
     at('tree', 5);
-    await waitFor(() => expect(view.result.current.objects.count).toBe(1));
-    expect(view.result.current.objects.sunShare).toBeGreaterThan(0);
+    await waitFor(() => expect(stored.saves.at(-1)?.objects).toHaveLength(1));
+    const taken = view.result.current.objects.sunShare ?? 0;
+    expect(taken).toBeGreaterThan(0);
+    // Casts shadow off (frame 15): the same share is what the roof gains, and the label says so.
+    act(() => view.result.current.objects.moves.switchTo('castsShadow', false));
+    await waitFor(() => expect(stored.saves.at(-1)?.objects?.[0]?.castsShadow?.on).toBe(false));
+    expect(view.result.current.objects.picked?.castsShadow).toBe(false);
+    expect(view.result.current.objects.sunShare).toBeCloseTo(taken, 9);
     // A bush lower than the roof's top takes none.
     at('bush', 2);
     await waitFor(() => expect(stored.saves.at(-1)?.objects).toHaveLength(2));

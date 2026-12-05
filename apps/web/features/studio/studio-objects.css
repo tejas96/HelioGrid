@@ -168,8 +168,9 @@
     visibility: hidden;
   }
 
-  .hg-studio-object-bar-name {
-    max-inline-size: calc(var(--sp-24) * 1.2);
+  /* The picked thing's six acts fill a phone's width (frame 10): its name is said, not shown. */
+  .hg-studio-object-bar[data-acts] .hg-studio-object-bar-name {
+    display: none;
   }
 }
 

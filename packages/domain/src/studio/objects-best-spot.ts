@@ -1,5 +1,7 @@
 import type { Coordinate } from '../format/areas';
+import type { Roof } from './document';
 import type { GroundPoint } from './ground';
+import { roofKindOf } from './roof-kind';
 import { pointInside } from './roof-shape';
 import { sunAt } from './sun';
 
@@ -97,13 +99,8 @@ export function bestSpotOf(input: BestSpotInput): GroundPoint | null {
   return best.at;
 }
 
-/**
- * The share of the roof's sun over a year a thing takes (`T-M05-003`, frame 14, the Sun label):
- * the hours its shadow lies on the roof, over the hours of sun the whole roof gets — each sampled
- * every half metre. Shade the roof already has is not taken off, so it reads a little high there.
- */
-export function sunTakenOf(input: BestSpotInput): number {
-  const suns = sunsOfYear(input.place, input.year);
+/** The share of one roof's sun a thing takes, with the year's suns worked out once. */
+function takenWith(input: BestSpotInput, suns: readonly Sun[]): number {
   const east = input.roof.map((p) => p.east);
   const north = input.roof.map((p) => p.north);
   let cells = 0;
@@ -116,31 +113,48 @@ export function sunTakenOf(input: BestSpotInput): number {
   return Math.min(1, shadeOn(input.at, input, suns) / (cells * suns.length));
 }
 
-/** A thing anywhere — on its roof, on the ground beside one, found by the scan — and the roofs. */
+/**
+ * The share of the roof's sun over a year a thing takes (`T-M05-003`, frame 14, the Sun label):
+ * the hours its shadow lies on the roof, over the hours of sun the whole roof gets — each sampled
+ * every half metre. Shade the roof already has is not taken off, so it reads a little high there.
+ */
+export function sunTakenOf(input: BestSpotInput): number {
+  return takenWith(input, sunsOfYear(input.place, input.year));
+}
+
+/** A thing anywhere — on a roof, on the ground beside one, found by the scan — and the roofs. */
 export interface SunTakenInput {
   readonly at: GroundPoint;
   readonly halfWidth: number;
   readonly halfDepth: number;
-  /** Its top, above the datum the roofs' tops are measured from. */
-  readonly topM: number;
-  /** Each roof: its outline and its top above the datum. */
-  readonly roofs: readonly { readonly outline: readonly GroundPoint[]; readonly topM: number }[];
+  /** Where its foot stands, above the datum the roofs' levels are measured from, and its height. */
+  readonly footM: number;
+  readonly heightM: number;
+  /** The roof it stands on, by its place in the design; `null` on the ground. */
+  readonly on: number | null;
+  readonly roofs: readonly Roof[];
+  /** Each roof's top above the datum, in the design's order (`RoofScene.levels`). */
+  readonly levels: readonly { readonly topM: number }[];
   readonly place: Coordinate;
   readonly year: number;
 }
 
 /**
  * The Sun label's share (`T-M05-003`, frames 14 and 15): the most of any one roof's yearly sun the
- * thing takes. Only the part of it above a roof's top can shade that roof, so a thing on its roof
- * takes what its height casts there, and a tree no taller than a roof takes none of it.
+ * thing takes. On its own roof all of it shades that roof, on a slope too; any other roof only
+ * the part of it above that roof's top can shade, so a tree no taller than a roof takes none of
+ * it. A hole is not a roof of its own.
  */
 export function sunTakenMostOf(input: SunTakenInput): number {
+  const suns = sunsOfYear(input.place, input.year);
   let most = 0;
-  for (const roof of input.roofs) {
-    const heightM = input.topM - roof.topM;
-    if (heightM <= 0) continue;
-    const share = sunTakenOf({ ...input, heightM, keepClearM: 0, roof: roof.outline });
-    most = Math.max(most, share);
-  }
+  input.roofs.forEach((roof, i) => {
+    if (roofKindOf(roof) === 'hole') return;
+    const top = input.levels[i]?.topM ?? Number.POSITIVE_INFINITY;
+    const heightM = i === input.on ? input.heightM : input.footM + input.heightM - top;
+    if (heightM <= 0) return;
+    const roofInput = { ...input, heightM, keepClearM: 0, roof: roof.corners };
+    most = Math.max(most, takenWith(roofInput, suns));
+  });
   return most;
 }

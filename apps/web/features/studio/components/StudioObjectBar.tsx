@@ -87,8 +87,9 @@ export function StudioObjectBar({
     );
   }
   if (!editable) return <span className="hg-studio-object-bar">{name}</span>;
+  // The group says the thing's name: a phone shows only its six acts (frame 10), the name unseen.
   return (
-    <span className="hg-studio-object-bar">
+    <fieldset className="hg-studio-object-bar" aria-label={words.objectKind(picked.kind)} data-acts>
       {name}
       <IconButton
         label={words.objectSize}
@@ -126,7 +127,7 @@ export function StudioObjectBar({
       <IconButton label={words.objectDelete} onClick={moves.remove}>
         <ShellGlyph name="trash" size="md" />
       </IconButton>
-    </span>
+    </fieldset>
   );
 }
 
