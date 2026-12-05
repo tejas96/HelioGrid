@@ -1,5 +1,5 @@
 import type { Coordinate } from '../format/areas';
-import { type Eye, type Skyline, shadeStretchesBy, skylineAtBearing } from './site-skyline';
+import { type Eye, type Skyline, shadedAt, shadeStretchesBy } from './site-skyline';
 import {
   type CalendarDay,
   type SunPathPoint,
@@ -60,7 +60,7 @@ export function sunDayShadeOf(input: {
   const { skyline } = input;
   return sunDayShadeBy({
     ...input,
-    shaded: (point) => point.elevationDegrees < skylineAtBearing(skyline, point.azimuthDegrees),
+    shaded: (point) => shadedAt(skyline, point.elevationDegrees, point.azimuthDegrees),
   });
 }
 

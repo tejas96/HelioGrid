@@ -56,8 +56,20 @@ describe('objectShadeOf', () => {
     expect(cuts[0]?.outline).toHaveLength(4);
   });
 
-  it('a fence lets most of the sun through: it casts nothing', () => {
+  it('a fence casts with its opacity: the spots behind it keep what it lets through', () => {
     const fence = objectOfKind('f', 'fence', { at: { east: 20, north: 0 }, on: null });
-    expect(objectShadeOf(with_(fence), SCENE).prisms).toEqual([]);
+    const [solid] = objectShadeOf(with_(fence), SCENE).prisms;
+    expect(solid?.opacity).toBeGreaterThan(0);
+    expect(solid?.opacity).toBeLessThan(0.5);
+  });
+
+  it('a tree’s crown carries its opacity; a solid tank carries none — it stops all the sun', () => {
+    const tree = objectOfKind('t', 'tree', { at: { east: 20, north: 0 }, on: null });
+    const tank = objectOfKind('k', 'water_tank', { at: { east: 2, north: 2 }, on: null });
+    const crowns = objectShadeOf(with_(tree), SCENE).prisms.filter((p) => p.opacity !== undefined);
+    expect(crowns.length).toBeGreaterThan(0);
+    expect(objectShadeOf(with_(tank), SCENE).prisms.every((p) => p.opacity === undefined)).toBe(
+      true,
+    );
   });
 });

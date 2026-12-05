@@ -10,12 +10,9 @@ import { objectFactsOf, objectSwitchOf, type SiteObject } from './site-objects';
  * What the things add to the one shade model (`T-M05-003`, review fix): a thing added by hand casts
  * from its hidden shade shapes, as solids beside the roofs; a found thing keeps the scan's own shade
  * and casts nothing of its own, so nothing is counted twice; a found thing with Casts shadow off
- * cuts the scan's shade at its place. A shape that lets most of the sun through (a fence, a lattice
- * mast) casts nothing; a crown that stops most of it casts as a solid.
+ * cuts the scan's shade at its place. A shape that lets some of the sun through — a tree's crown, a
+ * fence, a lattice mast — casts with its opacity, so the spots behind it keep what it lets through.
  */
-
-/** A shade shape at least this opaque casts as a solid; a thinner one casts nothing. */
-const CASTS_OPACITY = 0.5;
 /** Not a roof of the design: a thing's solid is never read as a roof's own part. */
 export const OBJECT_PRISM_ROOF = -1;
 
@@ -40,11 +37,11 @@ function footprintOf(object: SiteObject): GroundPoint[] {
   ];
 }
 
-/** A hand-added thing's solids: each opaque shade shape, sized and turned as the thing is. */
+/** A hand-added thing's solids: each shade shape, sized and turned as the thing is, its opacity kept. */
 function castersOf(object: SiteObject, footM: number): ScenePrism[] {
   const { width, depth, height } = object;
   return objectFactsOf(object)
-    .shade.filter((box) => box.opacity >= CASTS_OPACITY)
+    .shade.filter((box) => box.opacity > 0)
     .map((box) => {
       const [e0, n0, u0] = box.from;
       const [e1, n1, u1] = box.to;
@@ -57,6 +54,7 @@ function castersOf(object: SiteObject, footM: number): ScenePrism[] {
         footM: footM + u0 * height.metres,
         topM: footM + u1 * height.metres,
         top: 'plain' as const,
+        ...(box.opacity < 1 ? { opacity: box.opacity } : {}),
       };
     });
 }

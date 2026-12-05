@@ -243,6 +243,7 @@ export {
   SHIFT_REACH_M,
   SHIFT_STEP_M,
 } from './studio/site-shift';
+export { SKY_SHARE_ASSUMED, type SkyLight, skyLightOf } from './studio/site-sky-light';
 export {
   type Eye,
   layerAt,
@@ -267,12 +268,9 @@ export {
   chartEyeOf,
   type DrawnRoofs,
   roofEyeAt,
-  SKY_SHARE_ASSUMED,
-  type SkyLight,
   SUN_EYE_M,
   type SunBlockers,
   siteBlockersOf,
-  skyLightOf,
   sunBlockersOf,
 } from './studio/site-sun-blockers';
 export { sunChartOf, sunDayShadeOf } from './studio/site-sun-chart';
