@@ -37,7 +37,7 @@ import type { ObjectsDrawn, ObjectsMoves, ObjectsScreen } from './objects-screen
 import { shownOf } from './objects-shown';
 import { thingMoves } from './objects-thing-moves';
 import { useStableMoves } from './stable-moves';
-import type { BumpReader } from './use-found-objects';
+import type { BuildingReader, BumpReader } from './use-found-objects';
 
 export interface ObjectsInput {
   readonly document: StudioDocument | null;
@@ -53,6 +53,8 @@ export interface ObjectsInput {
   readonly found: FoundRead;
   /** What the scan shows raised at a point on screen (tap a bump); `null` with no height data. */
   readonly bumpAt: BumpReader | null;
+  /** The scan building a sight meets (a neighbour by hand); `null` with no height data. */
+  readonly buildingAt: BuildingReader | null;
   /** Into the 3D view: the step opens there. */
   readonly toThreeD: () => void;
   /** The Roof step's open parts close: its sheet, its panels, LiDAR. */
@@ -157,8 +159,8 @@ export function useObjectsStep(input: ObjectsInput): {
   };
 
   const hand = handMoves({
-    ...{ present, commit, dispatch, state, here, editable, scene, shownRoofs, shown, offered },
-    ...{ hover, setHover, drag, setDrag, lengths },
+    ...{ present, commit, dispatch, state, here, editable, scene, shownRoofs, shown },
+    ...{ hover, setHover, drag, setDrag, lengths, buildingAt: input.buildingAt },
   });
   const copies = copiesMoves({
     ...{ present, picked: pickedObject, commit, dispatch, rows, setRows, preview, setPreview },
@@ -241,6 +243,7 @@ export function useObjectsStep(input: ObjectsInput): {
   const count = objects.length;
   const previewCount = preview.length;
   const aimed = state.job?.kind === 'placing' && hover !== null;
+  const aimedBlockM = aimed ? (hover?.block?.height ?? null) : null;
   const list = useMemo(
     () => objects.map(({ id, kind }) => ({ id, kind: objectKindOf(kind) })),
     [objects],
@@ -256,6 +259,7 @@ export function useObjectsStep(input: ObjectsInput): {
     rows,
     previewCount,
     aimed,
+    aimedBlockM,
     sunShare,
     moves,
   };

@@ -1,5 +1,4 @@
 import {
-  type FoundObject,
   type GroundPoint,
   OBJECT_KIND_FACTS,
   type ObjectsStepEvent,
@@ -17,9 +16,10 @@ import {
 } from '@heliogrid/domain';
 import { aKey } from '../client/creation-key';
 import { type ObjectLengthShown, spotPulled } from './objects-lengths';
-import { type DragSpot, type HoverSpot, hitOf, neighbourAt, shiftsOf } from './objects-screen-of';
+import { type DragSpot, type HoverSpot, hitOf, objectOfFound, shiftsOf } from './objects-screen-of';
 import type { ObjectShown } from './objects-screen-view';
 import type { PointerScale } from './roof-step-view';
+import type { BuildingReader } from './use-found-objects';
 
 /**
  * What the hand does on the model in the Objects step (`T-M05-003`, frames 7 and 10): the copy that
@@ -36,7 +36,8 @@ export interface HandContext {
   readonly scene: RoofScene;
   readonly shownRoofs: readonly Roof[];
   readonly shown: readonly ObjectShown[];
-  readonly offered: readonly FoundObject[];
+  /** The scan building a sight meets, for a neighbour by hand; `null` with no scan. */
+  readonly buildingAt: BuildingReader | null;
   readonly hover: HoverSpot | null;
   readonly setHover: (hover: HoverSpot | null) => void;
   /** The lengths of the thing in hand, as drawn now. */
@@ -70,6 +71,9 @@ export function handMoves(context: HandContext) {
   /** Where the kind waiting would stand under a sight, pulled to the walls and edges near it. */
   const placingSpot = (sight: SightAt, scale?: PointerScale): HoverSpot | null => {
     if (state.job?.kind !== 'placing') return null;
+    // A neighbour over a scan building takes that building's block (frame 9).
+    const block = state.job.what === 'neighbour' ? (context.buildingAt?.(sight) ?? null) : null;
+    if (block !== null) return { ...block.at, roof: null, up: block.footM, guides: [], block };
     const spot = objectSpotAt(scene, sight);
     const { width, depth } = OBJECT_KIND_FACTS[state.job.what].size;
     const box = { halfWidth: width / 2, halfDepth: depth / 2, turnDeg: 0 };
@@ -78,8 +82,10 @@ export function handMoves(context: HandContext) {
   const place = (document: StudioDocument, spot: HoverSpot) => {
     if (state.job?.kind !== 'placing') return;
     const kind = state.job.what;
-    const at = placeOf(document, spot, spot.roof);
-    const object = neighbourAt(kind, at.at, context.offered) ?? objectOfKind(aKey(), kind, at);
+    const object =
+      spot.block === undefined
+        ? objectOfKind(aKey(), kind, placeOf(document, spot, spot.roof))
+        : objectOfFound(spot.block);
     if (!commit(objectsAdded(document, [object]))) return;
     context.setHover(null);
     dispatch({ type: 'placed', id: object.id, kind });

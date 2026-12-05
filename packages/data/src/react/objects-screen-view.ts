@@ -216,6 +216,8 @@ export interface ObjectsScreen {
   readonly previewCount: number;
   /** A kind waits to be placed and its glass copy stands on the model: the pill's act may place it. */
   readonly aimed: boolean;
+  /** A neighbour waits over a scan building: that building's height, which its pill says. */
+  readonly aimedBlockM: number | null;
   /** With the Sun on, the share of its roof's yearly sun the picked thing takes; else `null`. */
   readonly sunShare: number | null;
   readonly moves: ObjectsMoves;

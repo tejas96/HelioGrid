@@ -174,3 +174,19 @@ describe('tap a bump', () => {
     expect(view.result.current.objects.note).toBeNull();
   });
 });
+
+describe('a neighbour by hand', () => {
+  it('with no height data, a neighbour lands as a box at its usual size, for a person to size', async () => {
+    const view = await withATank();
+    act(() => view.result.current.objects.moves.pickKind('neighbour'));
+    act(() => {
+      view.result.current.objects.moves.tapAt(down(16, 3));
+    });
+    await waitFor(() => expect(stored.saves.at(-1)?.objects).toHaveLength(2));
+    const block = stored.saves.at(-1)?.objects?.[1];
+    expect(block?.kind).toBe('neighbour');
+    expect(block?.outline).toBeUndefined();
+    expect(block?.height.metres).toBeCloseTo(OBJECT_KIND_FACTS.neighbour.size.height);
+    expect(block?.height.tier).toBe('assumed');
+  });
+});

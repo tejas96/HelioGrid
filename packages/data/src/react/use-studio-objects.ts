@@ -56,7 +56,7 @@ export function useStudioObjects(input: {
   const here = step === 'objects';
   const rail = useMemo(() => stepRail(input.roofClosed, step), [input.roofClosed, step]);
   const shownRoofs = input.shown?.roofs ?? NO_ROOFS;
-  const { found, bumpAt } = useFoundObjects({
+  const { found, bumpAt, buildingAt } = useFoundObjects({
     here,
     read: input.site.read,
     grids: input.site.grids,
@@ -76,6 +76,7 @@ export function useStudioObjects(input: {
     shownRoofs,
     found,
     bumpAt,
+    buildingAt,
     toThreeD: input.toThreeD,
     closeOthers: input.closeOthers,
     fits: fitsSave,

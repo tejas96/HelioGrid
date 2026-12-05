@@ -16,7 +16,7 @@
  */
 
 export { type BestSpotInput, bestSpotOf, sunTakenOf } from './studio/objects-best-spot';
-export { bumpAt, foundObjectsOf } from './studio/objects-found';
+export { buildingAt, bumpAt, foundObjectsOf } from './studio/objects-found';
 export type { FinderInput, FinderRoof } from './studio/objects-found-reads';
 export { OBJECT_PRISM_ROOF, type ObjectShade, objectShadeOf } from './studio/objects-shade';
 export { roadSees, roofEdgePoints, streetLevelAt } from './studio/road-sight';

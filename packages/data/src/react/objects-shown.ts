@@ -134,29 +134,31 @@ function foundShown(
 /** The glass copy that waits for a tap, where the pointer is. */
 function ghostShown(state: ObjectsStepState, hover: HoverSpot | null): ObjectShown | null {
   const job = state.job;
-  if (job?.kind === 'placing' && hover !== null) {
-    const facts = OBJECT_KIND_FACTS[job.what];
-    return {
-      id: 'ghost',
-      kind: job.what,
-      form: facts.form,
-      model: facts.model,
-      modelSize: facts.size,
-      drawn: 'lod0',
-      at: { east: hover.east, north: hover.north },
-      footM: hover.up,
-      roof: hover.roof,
-      ...facts.size,
-      turnDeg: 0,
-      outline: null,
-      look: 'glass',
-      // The copy in hand wears the picked ring (frame 7).
-      ring: 'picked',
-      keepClearM: null,
-      casts: false,
-    };
-  }
-  return null;
+  if (job?.kind !== 'placing' || hover === null) return null;
+  const facts = OBJECT_KIND_FACTS[job.what];
+  const { block } = hover;
+  return {
+    id: 'ghost',
+    kind: job.what,
+    form: facts.form,
+    model: facts.model,
+    modelSize: facts.size,
+    drawn: 'lod0',
+    at: { east: hover.east, north: hover.north },
+    footM: hover.up,
+    roof: hover.roof,
+    ...(block === undefined
+      ? facts.size
+      : { width: block.width, depth: block.depth, height: block.height }),
+    turnDeg: 0,
+    // A neighbour over a scan building shows that building's block (frame 9).
+    outline: block?.outline ?? null,
+    look: 'glass',
+    // The copy in hand wears the picked ring (frame 7).
+    ring: 'picked',
+    keepClearM: null,
+    casts: false,
+  };
 }
 
 export function shownOf(input: {

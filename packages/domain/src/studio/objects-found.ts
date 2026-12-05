@@ -59,37 +59,61 @@ function outlineKept(outline: readonly GroundPoint[]): GroundPoint[] {
   return kept;
 }
 
-/** The scan's buildings that are not the house: plain blocks at their measured height. */
+/** A scan building that is not the house, as a found neighbour: a plain block at its height. */
+function neighbourOf(input: Pick<FinderInput, 'areas' | 'own'>, building: SiteBuilding) {
+  const box = boxOf(building.outline);
+  const middle = { east: (box.west + box.east) / 2, north: (box.south + box.north) / 2 };
+  if (input.own.some((outline) => inBox(middle, boxOf(outline)))) return null;
+  const height = building.heightM ?? scanTopOf(input, building) - building.groundM;
+  if (!(height > 1)) return null;
+  const found: FoundObject = {
+    key: foundKeyOf('neighbour', middle),
+    kind: 'neighbour',
+    at: middle,
+    width: box.east - box.west,
+    depth: box.north - box.south,
+    height,
+    footM: building.groundM,
+    outline: outlineKept(building.outline),
+    roof: null,
+    sure: true,
+  };
+  return { found, radius: Math.hypot(box.east - box.west, box.north - box.south) / 2 };
+}
+
+/** The scan's buildings that are not the house and can shade a roof: plain blocks at their height. */
 function neighboursOf(input: FinderInput, suns: Suns): FoundObject[] {
-  const own = input.own.map((outline) => boxOf(outline));
-  const found: FoundObject[] = [];
+  return input.buildings.flatMap((building) => {
+    const block = neighbourOf(input, building);
+    if (block === null) return [];
+    const { found, radius } = block;
+    return canShade(found.at, radius, found.footM + found.height, input.roofs, suns) ? [found] : [];
+  });
+}
+
+/**
+ * A neighbour by hand (`T-M05-003`, frame 9): the scan building a line of sight meets — the
+ * highest whose outline it crosses at its top — as a block with the scan's outline and height;
+ * `null` on the house itself, between buildings, or with no scan.
+ */
+export function buildingAt(
+  input: Pick<FinderInput, 'areas' | 'own' | 'buildings'>,
+  sight: (heightM: number) => GroundPoint | null,
+): FoundObject | null {
+  let best: FoundObject | null = null;
   for (const building of input.buildings) {
-    const box = boxOf(building.outline);
-    const middle = { east: (box.west + box.east) / 2, north: (box.south + box.north) / 2 };
-    if (own.some((b) => inBox(middle, b))) continue;
-    const height = building.heightM ?? scanTopOf(input, building) - building.groundM;
-    if (!(height > 1)) continue;
-    const top = building.groundM + height;
-    const radius = Math.hypot(box.east - box.west, box.north - box.south) / 2;
-    if (!canShade(middle, radius, top, input.roofs, suns)) continue;
-    found.push({
-      key: foundKeyOf('neighbour', middle),
-      kind: 'neighbour',
-      at: middle,
-      width: box.east - box.west,
-      depth: box.north - box.south,
-      height,
-      footM: building.groundM,
-      outline: outlineKept(building.outline),
-      roof: null,
-      sure: true,
-    });
+    const block = neighbourOf(input, building);
+    if (block === null) continue;
+    const top = block.found.footM + block.found.height;
+    const at = sight(top);
+    if (at === null || !pointInside(at, building.outline)) continue;
+    if (best === null || top > best.footM + best.height) best = block.found;
   }
-  return found;
+  return best;
 }
 
 /** The tallest the scan stands inside a building's outline. */
-function scanTopOf(input: FinderInput, building: SiteBuilding): number {
+function scanTopOf(input: Pick<FinderInput, 'areas'>, building: SiteBuilding): number {
   let top = Number.NEGATIVE_INFINITY;
   const box = boxOf(building.outline);
   for (const { surround: grid } of input.areas) {

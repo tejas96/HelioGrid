@@ -43,11 +43,15 @@ export interface HeldNumber {
   readonly metres: number;
 }
 
-/** Where the copy waiting for a tap stands, and the walls and edges it is pulled flush to. */
+/**
+ * Where the copy waiting for a tap stands, and the walls and edges it is pulled flush to; for a
+ * neighbour over a scan building, that building's block.
+ */
 export type HoverSpot = GroundPoint & {
   readonly roof: number | null;
   readonly up: number;
   readonly guides: readonly Guide[];
+  readonly block?: FoundObject;
 };
 
 /** Where a drag has the thing it holds, on screen, where on it the pointer holds it, and its box. */
@@ -126,22 +130,6 @@ function hitHeight(thing: ObjectShown, sight: SightAt): number | null {
     if (Math.abs(local.east) <= halfW && Math.abs(local.north) <= halfD) return up;
   }
   return null;
-}
-
-/** A neighbour placed by hand on a found building takes its outline and height from the scan. */
-export function neighbourAt(
-  kind: ObjectKind,
-  at: GroundPoint,
-  offered: readonly FoundObject[],
-): SiteObject | null {
-  if (kind !== 'neighbour') return null;
-  const building = offered.find(
-    (thing) =>
-      thing.kind === 'neighbour' &&
-      Math.abs(thing.at.east - at.east) <= thing.width / 2 &&
-      Math.abs(thing.at.north - at.north) <= thing.depth / 2,
-  );
-  return building === undefined ? null : objectOfFound(building);
 }
 
 export function hitOf(shown: readonly ObjectShown[], sight: SightAt): ObjectPick | null {

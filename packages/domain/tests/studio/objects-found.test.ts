@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GroundPoint } from '../../src/studio/ground';
-import { bumpAt, foundObjectsOf } from '../../src/studio/objects-found';
+import { buildingAt, bumpAt, foundObjectsOf } from '../../src/studio/objects-found';
 import type { FinderInput } from '../../src/studio/objects-found-reads';
 import type { HeightGrid } from '../../src/studio/site-data';
 
@@ -135,5 +135,33 @@ describe('bumpAt', () => {
 
   it('with no height data a tap names nothing', () => {
     expect(bumpAt({ ...input(), areas: [] }, { east: 2, north: 2 })).toBeNull();
+  });
+});
+
+describe('buildingAt', () => {
+  /** A sight from the south-east, coming down 1 m in plan for every 1 m it falls. */
+  const slant = (east: number, north: number) => (up: number) => ({
+    east: east + up,
+    north: north - up,
+  });
+
+  it('a tap on the neighbour takes its outline and height from the scan', () => {
+    const block = buildingAt(input(), () => ({ east: -17, north: 0 }));
+    expect(block?.kind).toBe('neighbour');
+    expect(block?.height).toBe(12);
+    expect(block?.outline).toHaveLength(4);
+    expect(block?.footM).toBe(0);
+  });
+
+  it('a slanted sight meets the building where it crosses its top, not the ground behind it', () => {
+    // At 12 m up the sight is over the neighbour; on the ground it lands east of it, past its wall.
+    expect(buildingAt(input(), slant(-29, 12))?.kind).toBe('neighbour');
+  });
+
+  it.each([
+    ['on the house itself', { east: 0, north: 0 }],
+    ['between buildings', { east: -9, north: 0 }],
+  ])('a tap %s takes no building', (_where, point) => {
+    expect(buildingAt(input(), () => point)).toBeNull();
   });
 });

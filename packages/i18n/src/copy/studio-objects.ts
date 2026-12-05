@@ -38,6 +38,7 @@ const OBJECTS = {
   },
   placing: /*i18n*/ { id: 'Tap where the {kind} stands' },
   placeKind: /*i18n*/ { id: 'Place the {kind}' },
+  addBuilding: /*i18n*/ { id: 'Add this building · {height}' },
   bump: /*i18n*/ { id: 'This looks like a {kind}: {width} wide, {height} tall.' },
   bumpOther: /*i18n*/ { id: 'Something raised stands here: {width} wide, {height} tall.' },
   anotherKind: /*i18n*/ { id: 'Another kind' },
@@ -186,6 +187,8 @@ export function studioObjectsWords(t: T) {
     objectsNoData: t(OBJECTS.noData),
     objectsPlacing: (kind: ObjectKind) => t(OBJECTS.placing, { kind: kindInLine(kind) }),
     objectsPlaceKind: (kind: ObjectKind) => t(OBJECTS.placeKind, { kind: kindInLine(kind) }),
+    /** A neighbour over a scan building (frame 9): its block, at its height from the scan. */
+    objectsAddBuilding: (height: string) => t(OBJECTS.addBuilding, { height }),
     /** Tap a bump (frame 8): what the scan shows raised there, and its true size. */
     objectsBump: (kind: ObjectKind, width: string, height: string) =>
       kind === 'other_box' || kind === 'other_round'

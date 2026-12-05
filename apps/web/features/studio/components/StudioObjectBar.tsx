@@ -48,7 +48,9 @@ export function StudioObjectBar({
           icon={<ShellGlyph name="check" size="sm" />}
           onClick={moves.placeHere}
         >
-          {words.objectsPlaceKind(state.job.what)}
+          {objects.aimedBlockM === null
+            ? words.objectsPlaceKind(state.job.what)
+            : words.objectsAddBuilding(format.roofHeight(objects.aimedBlockM, units))}
         </Button>
       </fieldset>
     );
