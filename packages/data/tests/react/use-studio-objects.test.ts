@@ -113,4 +113,22 @@ describe('the Objects step', () => {
     expect(view.result.current.objects.count).toBe(before);
     expect(stored.saves.filter((save) => (save.objects?.length ?? 0) > before)).toHaveLength(0);
   });
+
+  it('the picked tree is drawn whole, though six trees nearer the roof come first', async () => {
+    const view = await opened();
+    for (let i = 0; i < 7; i += 1) {
+      act(() => view.result.current.objects.moves.pickKind('tree'));
+      act(() => {
+        view.result.current.objects.moves.tapAt(down(-5 - i * 6, -5));
+      });
+    }
+    await waitFor(() => expect(view.result.current.objects.count).toBe(7));
+    act(() => view.result.current.objects.moves.pick(null));
+    const trees = () => view.result.current.objectsDrawn.shown.filter((t) => t.kind === 'tree');
+    const farthest = [...trees()].sort((a, b) => a.at.east - b.at.east)[0];
+    expect(farthest?.drawn).toBe('shade');
+    act(() => view.result.current.objects.moves.pick(farthest?.id ?? null));
+    expect(trees().find((t) => t.id === farthest?.id)?.drawn).toBe('lod0');
+    expect(trees().filter((t) => t.drawn === 'shade')).toHaveLength(1);
+  });
 });

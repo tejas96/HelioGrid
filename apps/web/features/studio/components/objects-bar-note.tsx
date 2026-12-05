@@ -51,7 +51,7 @@ export function objectsCandidate(
     case 'checking':
       return {
         tone: note.check ? 'warning' : 'info',
-        line: words.objectsChecking(note.at, note.of, note.what, note.check),
+        line: words.objectsChecking(note.at, note.of, note.what, length(note.heightM), note.check),
         act: { label: words.objectsKeep, onPress: moves.keepFound },
         chips: (
           <>

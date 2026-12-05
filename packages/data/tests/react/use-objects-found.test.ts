@@ -161,6 +161,15 @@ describe('where the finder reads', () => {
 });
 
 describe('answering the finds', () => {
+  it('Check one by one says which thing, of how many, and how tall it is', async () => {
+    const view = await inTheStep();
+    act(() => view.result.current.objects.moves.checkOneByOne());
+    const { note, picked } = view.result.current.objects;
+    const thing = view.result.current.objectsDrawn.shown.find((each) => each.id === picked?.id);
+    expect(note).toMatchObject({ kind: 'checking', at: 1, what: thing?.kind });
+    expect(note?.kind === 'checking' && note.heightM).toBeCloseTo(thing?.height ?? 0, 1);
+  });
+
   it('Add all makes every find real in one save, and one Undo takes them all back', async () => {
     const view = await inTheStep();
     const offered = view.result.current.objectsDrawn.shown.filter(

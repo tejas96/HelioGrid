@@ -24,7 +24,7 @@ const OBJECTS = {
   others: /*i18n*/ { id: '{count, plural, one {# other thing} other {# other things}}' },
   addAll: /*i18n*/ { id: 'Add all' },
   checkOne: /*i18n*/ { id: 'Check one by one' },
-  checking: /*i18n*/ { id: '{at} of {of} · {kind} · {why}' },
+  checking: /*i18n*/ { id: '{at} of {of} · {kind}, about {height} tall. {why}' },
   checkWhy: /*i18n*/ { id: 'Check its kind and size.' },
   sureWhy: /*i18n*/ { id: 'Looks right.' },
   keep: /*i18n*/ { id: 'Keep' },
@@ -173,12 +173,13 @@ export function studioObjectsWords(t: T) {
       }),
     objectsAddAll: t(OBJECTS.addAll),
     objectsCheckOne: t(OBJECTS.checkOne),
-    /** Check one by one: which, of how many, what it is and why it needs a look. */
-    objectsChecking: (at: number, of: number, kind: ObjectKind, check: boolean) =>
+    /** Check one by one: which, of how many, what it is, how tall and why it needs a look. */
+    objectsChecking: (at: number, of: number, kind: ObjectKind, height: string, check: boolean) =>
       t(OBJECTS.checking, {
         at,
         of,
         kind: kindName(kind),
+        height,
         why: t(check ? OBJECTS.checkWhy : OBJECTS.sureWhy),
       }),
     objectsKeep: t(OBJECTS.keep),

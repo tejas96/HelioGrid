@@ -227,6 +227,9 @@ const endsOf = (width: number, depth: number, height: number, keepClear: number)
   keepClear: objectSlideEnds('keepClear', keepClear),
 });
 
+/** Check one by one says a found thing's height roughly: to a tenth of a metre. */
+const TENTHS = 10;
+
 /** The note the job in hand or the picked thing gives: placing, the design full, a roof part, check one by one. */
 function noteInHand(
   state: ObjectsStepState,
@@ -252,7 +255,14 @@ function noteInHand(
   const of = Math.max(checkTotal, offered.length);
   return thing === undefined
     ? null
-    : { kind: 'checking', at: of - offered.length + 1, of, what: thing.kind, check: !thing.sure };
+    : {
+        kind: 'checking',
+        at: of - offered.length + 1,
+        of,
+        what: thing.kind,
+        heightM: Math.round(thing.height * TENTHS) / TENTHS,
+        check: !thing.sure,
+      };
 }
 
 /** The note the finder gives once, when the step opens: what it found, nothing, or no data. */

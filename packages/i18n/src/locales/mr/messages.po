@@ -181,8 +181,8 @@ msgstr "{of} पैकी {at}"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-objects.ts:27
-msgid "{at} of {of} · {kind} · {why}"
-msgstr "{of} पैकी {at} · {kind} · {why}"
+msgid "{at} of {of} · {kind}, about {height} tall. {why}"
+msgstr "{of} पैकी {at} · {kind}, सुमारे {height} उंच. {why}"
 
 #. js-lingui-explicit-id
 #: src/copy/proposal-builder-frame.ts:50

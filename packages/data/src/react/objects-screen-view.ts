@@ -84,12 +84,13 @@ export interface ObjectPicked {
 export type ObjectsNote =
   /** Found things wait as glass: Add all, Check one by one. */
   | { readonly kind: 'found'; readonly counts: FoundCounts }
-  /** Check one by one: which, of how many, and why it needs a look. */
+  /** Check one by one: which, of how many, how tall, and why it needs a look. */
   | {
       readonly kind: 'checking';
       readonly at: number;
       readonly of: number;
       readonly what: ObjectKind;
+      readonly heightM: number;
       readonly check: boolean;
     }
   /** A found stair or lift room: it is the Roof step's. */

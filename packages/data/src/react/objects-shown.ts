@@ -187,22 +187,24 @@ export function shownOf(input: {
   const shift = shiftsOf(document, shownRoofs);
   const roofIndex = new Map(document.roofs.map((roof, i) => [roof.id, i]));
   const middle = scene.prisms[0]?.outer[0] ?? { east: 0, north: 0 };
-  const rank = (at: GroundPoint) => Math.hypot(at.east - middle.east, at.north - middle.north);
+  const pickedId = pickedIdOf(state);
+  // The picked thing matters most: it is drawn whole, even a tree past the ones drawn in full.
+  const rank = (id: string, at: GroundPoint) =>
+    id === pickedId ? -1 : Math.hypot(at.east - middle.east, at.north - middle.north);
   const plan = objectDrawPlanOf([
     ...objects.map((o) => ({
       id: o.id,
       kind: o.kind,
-      rank: rank(o.at),
+      rank: rank(o.id, o.at),
       corners: o.outline?.length,
     })),
     ...offered.map((t) => ({
       id: `found:${t.key}`,
       kind: t.kind,
-      rank: rank(t.at),
+      rank: rank(`found:${t.key}`, t.at),
       corners: t.outline?.length,
     })),
   ]);
-  const pickedId = pickedIdOf(state);
   const context = { shift, roofIndex, scene, plan, pickedId, held, drag, groundAt: input.groundAt };
   const things: ObjectShown[] = objects.map((object) => placedShown(object, context));
   for (const copy of preview) {
