@@ -40,6 +40,11 @@ export interface PointerScale {
 export interface RoofMoves {
   /** Draw a roof: the pencil, Draw myself, Draw on the grid, or + for another roof. */
   draw(): void;
+  /**
+   * Draw a roof from these corners, ready for Close shape: a stair or lift room the Objects step
+   * found, its outline from the scan (`T-M05-003`, owner ruling).
+   */
+  drawFrom(corners: readonly GroundPoint[]): void;
   /** The magnet turned on or off: the pick follows the person to every device. */
   toggleMagnet(): void;
   /** Alt held or let go on a desktop: the magnet rests while it is held. */

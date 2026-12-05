@@ -29,4 +29,25 @@ describe('the drawn roofs as the shade model reads them', () => {
     const drawn = sunRoofsAt(design, design.roofs, FACTS, 16.9, null, grids);
     expect(drawn?.scene.levels[0]?.topM).toBeCloseTo(topM, 5);
   });
+
+  it('a thing on a roof casts at its roof’s straight-down place, moved with it (T-M05-003)', () => {
+    const tank = {
+      id: 't',
+      kind: 'water_tank',
+      at: { east: 8, north: 6 },
+      turnDeg: 0,
+      on: roof.id,
+      width: { metres: 1, setBy: 'system' as const },
+      depth: { metres: 1, setBy: 'system' as const },
+      height: { metres: 1.5, setBy: 'system' as const },
+    };
+    const withTank = { ...design, objects: [tank] } as StudioDocument;
+    const straight = [
+      { ...roof, corners: roof.corners.map((c) => ({ east: c.east + 3, north: c.north })) },
+    ];
+    const drawn = sunRoofsAt(withTank, straight, FACTS, 16.9, null);
+    const solid = drawn?.scene.prisms.find((prism) => prism.roof === -1);
+    const east = (solid?.outer ?? []).map((c) => c.east);
+    expect((Math.min(...east) + Math.max(...east)) / 2).toBeCloseTo(11);
+  });
 });

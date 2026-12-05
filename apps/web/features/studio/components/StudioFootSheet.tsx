@@ -5,6 +5,7 @@ import type { FocusAfter } from '@heliogrid/ui';
 import type { Ref } from 'react';
 import { lidarShown } from './StudioLidar';
 import { StudioLidarSheet } from './StudioLidarSheet';
+import { StudioObjectSheet } from './StudioObjectSheet';
 import { StudioRoofSheet } from './StudioRoofSheet';
 
 /**
@@ -33,6 +34,21 @@ export function StudioFootSheet({
   /** The view's turn from north up, in radians: an arrow's way on the ground. */
   turnOf: () => number;
 }) {
+  // The Objects step's sheet stands where the roof's does (`T-M05-003`, frame 11).
+  if (studio.objects.here) {
+    const { picked, state } = studio.objects;
+    if (state.panel !== 'sheet' || picked === null || picked.found) return null;
+    return (
+      <StudioObjectSheet
+        picked={picked}
+        objects={studio.objects}
+        units={studio.units}
+        words={words}
+        phone={phone}
+        entry={{ entry: studio.numberEntry, choose: studio.moves.chooseNumberEntry }}
+      />
+    );
+  }
   if (studio.roofSheet === null) return null;
   if (lidarShown(studio)) {
     return (

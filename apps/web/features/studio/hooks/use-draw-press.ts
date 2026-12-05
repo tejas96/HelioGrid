@@ -12,6 +12,12 @@ import {
 import type { StudioDrive } from '../components/StudioCameraRig';
 import { pointerScaleAt } from '../snap-reach';
 import { keyFieldOf } from './key-field';
+import {
+  objectsTookTap,
+  useObjectsDrag,
+  useObjectsMiddleAim,
+  withObjectsHover,
+} from './objects-hover';
 
 /** A press that moves less than this, in CSS pixels, is a tap; more moves the map. */
 const TAP_PX = 6;
@@ -133,6 +139,9 @@ export function useDrawPress(
   const fingers = useRef(new Map<number, Finger>());
   const pinched = useRef(false);
   const [aim, setAim] = useState<{ x: number; y: number } | null>(null);
+  // A press on the picked thing in the Objects step drags it (`T-M05-003`, frame 10).
+  const thingDrag = useObjectsDrag(studio, drive);
+  useObjectsMiddleAim(studio, drive);
   // While drawing, a spot near the plan lies on its corner or its line (`T-M05-002d`, board 4.6).
   const magnet = studio.bar?.kind === 'drawing' && studio.bar.magnet;
   const groundAt = (x: number, y: number): GroundPoint | null => {
@@ -150,6 +159,7 @@ export function useDrawPress(
   // Before the camera hears it: the first finger while drawing holds the map still under it; a
   // second gives the map back, with both fingers, to pinch and pan.
   const onPointerDownCapture = (event: PointerEvent<HTMLDivElement>) => {
+    if (thingDrag.down(event)) return;
     if (!event.nativeEvent.isTrusted || !drawing || event.pointerType === 'mouse') return;
     // The first finger of a new touch: a finger that lifted off the map was never heard going.
     if (event.isPrimary) {
@@ -189,7 +199,7 @@ export function useDrawPress(
     moves.hover(groundAt(x, y), pointerScaleAt(drive.current, x, y, true));
   };
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (pinched.current) return;
+    if (thingDrag.move(event) || pinched.current) return;
     const held = press.current;
     if (held !== null && Math.hypot(event.clientX - held.x, event.clientY - held.y) > TAP_PX) {
       held.moved = true;
@@ -206,6 +216,10 @@ export function useDrawPress(
     }
   };
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    if (thingDrag.up(event)) {
+      press.current = null;
+      return;
+    }
     const wasPinched = pinched.current;
     letGo(event);
     const held = press.current;
@@ -214,6 +228,8 @@ export function useDrawPress(
     stopAiming();
     // Two fingers moved the map: nothing is placed when they lift.
     if (wasPinched || held === null || (held.moved && !aimed)) return;
+    const touch = event.pointerType !== 'mouse';
+    if (!drawing && objectsTookTap(studio, drive, event.clientX, event.clientY, touch)) return;
     if (!drawing) onTapAt(event.clientX, event.clientY);
     // In 3D a tap is the roofs' own (their sheet): the ground under it is not what was tapped.
     if (studio.view !== 'top') return;
@@ -253,22 +269,25 @@ export function useDrawPress(
   const onPointerLeave = (event: PointerEvent<HTMLDivElement>) => {
     if (drawing && event.pointerType === 'mouse') moves.hover(null);
   };
+  // While a kind waits to be placed, the pointer carries its glass copy (`T-M05-003`).
+  const handlers = withObjectsHover(studio, drive, {
+    onPointerDownCapture,
+    onPointerDown,
+    onPointerMove,
+    onPointerUp,
+    onPointerCancel: (event?: PointerEvent<HTMLDivElement>) => {
+      thingDrag.cancel(event);
+      fingers.current.clear();
+      pinched.current = false;
+      press.current = null;
+      stopAiming();
+    },
+    onPointerLeave,
+  });
   return {
     aim,
     /** A drag on a roof mark aims too: its finger shows the loupe. */
     aimAt: setAim,
-    handlers: {
-      onPointerDownCapture,
-      onPointerDown,
-      onPointerMove,
-      onPointerUp,
-      onPointerCancel: () => {
-        fingers.current.clear();
-        pinched.current = false;
-        press.current = null;
-        stopAiming();
-      },
-      onPointerLeave,
-    },
+    handlers,
   };
 }

@@ -23,6 +23,7 @@ export const STUDIO_MOVE_FIELDS = {
     'sheetRows',
     'fit',
     'fitUpM',
+    'objectsDrawn',
   ],
   hover: ['roofStep', 'draft', 'guideSpans', 'penCross', 'snapMark', 'ghost', 'heldCircle'],
   drag: [
@@ -44,6 +45,7 @@ export const STUDIO_MOVE_FIELDS = {
     'cornerNearest',
     'handlesOf',
     'linesOf',
+    'objectsDrawn',
   ],
   sun: ['light', 'sunBar'],
   roadLine: ['road'],

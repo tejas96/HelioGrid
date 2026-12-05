@@ -2,6 +2,7 @@ import {
   type FocusJob,
   type FocusParts,
   focusOf,
+  type StepInHand,
   type StudioView,
   studioJobOf,
   type UndoSlots,
@@ -34,6 +35,8 @@ export interface StudioFocusFacts {
   readonly lidarFoot: boolean;
   /** The road view: closed, beside the design or big; `null` where it is not offered. */
   readonly road: 'closed' | 'beside' | 'big' | null;
+  /** The step in hand: the Objects step keeps only its own tools (`T-M05-003`). */
+  readonly step: StepInHand;
 }
 
 /**
@@ -60,6 +63,7 @@ export function studioFocusOf(input: StudioFocusFacts): (phone: boolean) => Focu
       sunHeld: input.sunHeld,
       lidarFoot: input.lidarFoot,
       road: input.road,
+      step: input.step,
       saveAsks: saving.kind !== 'saved' && saving.kind !== 'saving',
     });
 }
@@ -67,7 +71,7 @@ export function studioFocusOf(input: StudioFocusFacts): (phone: boolean) => Focu
 /** The studio's focus, the same function while none of its facts changed. */
 export function useStudioFocus(facts: StudioFocusFacts): (phone: boolean) => FocusParts {
   const { job, open, view, canEdit, hasRoof, saving, slots, lidar, sunOpen, sunHeld } = facts;
-  const { lidarFoot, road } = facts;
+  const { lidarFoot, road, step } = facts;
   const { roofs, sheet, picture, menu, lining } = open;
   return useMemo(
     () =>
@@ -84,6 +88,7 @@ export function useStudioFocus(facts: StudioFocusFacts): (phone: boolean) => Foc
         sunHeld,
         lidarFoot,
         road,
+        step,
       }),
     [
       job,
@@ -102,6 +107,7 @@ export function useStudioFocus(facts: StudioFocusFacts): (phone: boolean) => Foc
       sunHeld,
       lidarFoot,
       road,
+      step,
     ],
   );
 }

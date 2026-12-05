@@ -71,6 +71,12 @@ export {
   type ObjectShadeBox,
   type ObjectTab,
 } from './object-kind-facts';
+export * from './objects-copies';
+export * from './objects-edit';
+export * from './objects-ride';
+export * from './objects-sides';
+export * from './objects-spot';
+export * from './objects-step';
 export { outlineCorners } from './outline-corners';
 export * from './own-picture';
 export * from './own-picture-acts';
@@ -123,7 +129,7 @@ export {
   stepRefused,
   tracedLength,
 } from './roof-entry';
-export { type GuideSpan, guideSpansOf } from './roof-guide-spans';
+export { fullSpanOf, type GuideSpan, guideSpansOf } from './roof-guide-spans';
 export * from './roof-hand-faces';
 export {
   groundRoofHeightM,
@@ -263,6 +269,7 @@ export { boxWithoutStrip, creditStripOf } from './sky-picture-credit';
 export {
   STEP_LOCKS,
   STUDIO_STEPS,
+  type StepInHand,
   type StepLock,
   type StepPlace,
   type StudioStep,

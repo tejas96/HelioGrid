@@ -124,6 +124,11 @@ export type RoofStepEvent =
       readonly kind: 'draw';
       readonly magnet: boolean;
       readonly grid?: boolean;
+      /**
+       * A drawing that starts with these corners, ready for Close shape: a stair or lift room the
+       * Objects step found, its outline from the scan (`T-M05-003`, owner ruling).
+       */
+      readonly corners?: readonly GroundPoint[];
     }
   /** Draw the faces of an Any-shape roof by hand: the next face of roof `roof` starts. */
   | { readonly kind: 'draw_faces'; readonly roof: number; readonly magnet: boolean }

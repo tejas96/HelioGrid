@@ -110,7 +110,8 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   const { west, east, south, north } = clear ?? { west: 0, east: 0, south: 0, north: 0 };
   const held = clear !== null;
   const box = held ? { west, east, south, north } : null;
-  const inputs = { clear: box, metresPerPixel, size, free, still, whole: lidar };
+  const near = fit?.near === true;
+  const inputs = { clear: box, metresPerPixel, size, free, still, whole: lidar, near };
   const framing = useCameraFraming(inputs);
   const { width, height } = size;
   const { top: barTop, bottom: barBottom } = free;
@@ -202,13 +203,13 @@ export const StudioCameraRig = memo(function StudioCameraRig({
 
   // LiDAR's limits are the scan's whole ground, not the picture's: worked afresh either way. Its
   // tilt is the one every 3D view keeps, so the view stays as the person left it.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: LiDAR turning on or off is what changes them
+  // biome-ignore lint/correctness/useExhaustiveDependencies: LiDAR or the Objects step turning on or off changes them
   useEffect(() => {
     const rig = controls.current;
     if (rig === null || posed.current === null) return;
     framing.reset(rig);
     invalidate();
-  }, [lidar]);
+  }, [lidar, near]);
 
   // The time strip opened out of the top view frames the day's path; closed, the person has the
   // view they had before it — or, where they moved the sun's view, that one (`viewAfterSun`).
@@ -287,6 +288,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   // The page's own controls: each moves the camera as a gesture would, inside the same limits.
   useEffect(() => {
     drive.current = driveOf({
+      flat: view === 'top',
       rig: () => controls.current,
       camera,
       map,

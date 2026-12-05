@@ -8,6 +8,7 @@ import type {
   SiteLineUp,
   SkylineAngles,
 } from '@heliogrid/domain';
+import type { RoofCut } from '@heliogrid/domain/studio-kernel';
 import { useEffect, useState } from 'react';
 
 /** The drawn roofs as the shade model reads them: each at its place where the map is lined up. */
@@ -17,6 +18,8 @@ export interface SunRoofs {
   /** Their 3D model there: solids, sloped faces and each roof's levels. */
   readonly scene: Pick<RoofScene, 'prisms' | 'faces' | 'levels'>;
   readonly lineUp: SiteLineUp;
+  /** Where the things cut the scan's shade: a found thing turned to cast none (`T-M05-003`). */
+  readonly cuts?: readonly RoofCut[];
 }
 
 /** Each roof's sunlight worked out off the page's thread where the host has a worker. */

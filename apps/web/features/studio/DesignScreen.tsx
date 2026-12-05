@@ -42,6 +42,7 @@ import './studio-motion.css';
 import './studio-tools.css';
 import './studio-foot-note.css';
 import './studio-view.css';
+import './studio-objects.css';
 import './studio-sun.css';
 import './studio-time-shade.css';
 import './studio-time-strip.css';

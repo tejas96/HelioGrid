@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { type HeightGrid, heightAt } from '../../src/studio/site-grid';
+import { skyLightOf } from '../../src/studio/site-sky-light';
 import { SUN_REACH_M, skylineAt, skylineAtBearing } from '../../src/studio/site-skyline';
 import {
   chartEyeOf,
   roofEyeAt,
   SUN_EYE_M,
-  skyLightOf,
   sunBlockersOf,
 } from '../../src/studio/site-sun-blockers';
 import { sunChartOf } from '../../src/studio/site-sun-chart';
 import { roofSunlightOf, sunShareOf, yearSunSamples } from '../../src/studio/site-sunlight';
-import { blockersOver, boxOf, gridOf, inBox } from './site-support';
+import { blockersOver, boxOf, flatRoofPrism, gridOf, inBox } from './site-support';
 
 /**
  * The one shade model (`T-M05-002`, roof step S1): the chart and Sunlight read one model from one
@@ -178,5 +178,51 @@ describe('the map the model reads', () => {
     if (layer === undefined) throw new Error('no layer');
     expect(layer.stepM).toBeCloseTo(0.3, 9);
     expect(Math.max(...layer.heights)).toBe(3);
+  });
+});
+
+describe('a thing that lets some sun through (`T-M05-003`)', () => {
+  /** H1's wall as a thing's shade shape: 10 m high, 6 m to 9 m south of a 3 m deck. */
+  const shapeSouth = (opacity: number | null) => ({
+    roof: -1,
+    part: 'body' as const,
+    outer: boxOf(-20, -9, 20, -6),
+    holes: [],
+    footM: 0,
+    topM: 10,
+    top: 'plain' as const,
+    ...(opacity === null ? {} : { opacity }),
+  });
+  /** The direct share a spot on the deck keeps: the sky's light left out, so only the sun counts. */
+  const directWith = (opacity: number | null | 'none') => {
+    const roof = flatRoofPrism(0, square, 3);
+    const blockers = sunBlockersOf({
+      areas: [{ grid: gridOf(80, 0.5, () => 0), surround: gridOf(80, 0.5, () => 0) }],
+      lineUp: { east: 0, north: 0, lift: 0 },
+      cuts: [{ outline: square, topM: 3 }],
+      drawn: { prisms: opacity === 'none' ? [roof] : [roof, shapeSouth(opacity)], faces: [] },
+      far: null,
+      sky: { share: 0, tier: 'assumed' },
+    });
+    const eye = roofEyeAt(blockers, 0, { east: 0.5, north: 0.5 });
+    if (eye === null) throw new Error('no eye');
+    return sunShareOf(skylineAt(blockers, eye), samples, 0);
+  };
+
+  it('a 0.75 crown passes 25 % of the sun a solid one stops', () => {
+    const open = directWith('none');
+    const solid = directWith(null);
+    const crown = directWith(0.75);
+    expect(solid).toBeLessThan(open);
+    expect(crown - solid).toBeCloseTo(0.25 * (open - solid), 6);
+  });
+
+  it.each([
+    ['a shape that stops it all', 1, 0],
+    ['a fence that stops a third', 1 / 3, 2 / 3],
+  ])('%s lets through what it does not stop', (_shape, opacity, passes) => {
+    const open = directWith('none');
+    const solid = directWith(null);
+    expect(directWith(opacity) - solid).toBeCloseTo(passes * (open - solid), 6);
   });
 });

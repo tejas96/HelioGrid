@@ -1,10 +1,11 @@
-import type { ProvenanceTier } from '../format/qualified';
 import type { GroundBox, GroundPoint } from './ground';
 import type { ModelPoint, RoofScene, SceneFace, ScenePrism } from './roof-scene';
 import { pointInside } from './roof-shape';
 import type { HeightGrid, SiteLineUp } from './site-data';
 import { gridCoarsened, ringBox } from './site-grid';
 import { CUT_CELL_M, mapCutsOf, placedCellsOf, type RoofCut, roofCutsOf } from './site-map-cut';
+import { opacityOf, seeThroughOf } from './site-see-through';
+import { type SkyLight, skyLightOf } from './site-sky-light';
 import { type Eye, layerAt, type Skyline, type SkylineGround } from './site-skyline';
 
 /**
@@ -17,22 +18,6 @@ import { type Eye, layerAt, type Skyline, type SkylineGround } from './site-skyl
 
 /** A panel lies a little over the deck: every eye stands this high over the roof as drawn. */
 export const SUN_EYE_M = 0.3;
-/** The sky's share of a level roof's light where PVGIS gave none for the place. */
-export const SKY_SHARE_ASSUMED = 0.2;
-
-/** The share of a level roof's light that comes from the sky, not the sun's disc, and its tier. */
-export interface SkyLight {
-  readonly share: number;
-  readonly tier: ProvenanceTier;
-}
-
-/** The place's sky light from the site data: PVGIS's split, else 20 %, assumed. */
-export function skyLightOf(share: number | undefined): SkyLight {
-  return share === undefined
-    ? { share: SKY_SHARE_ASSUMED, tier: 'assumed' }
-    : { share, tier: 'derived' };
-}
-
 /** The drawn roofs as the 3D model stands them: their solids and their sloped faces. */
 export type DrawnRoofs = Pick<RoofScene, 'prisms' | 'faces'>;
 
@@ -128,10 +113,10 @@ function drawnTopAt(
   return top;
 }
 
-/** The plan boxes of the drawn parts that cast, each with its own top. */
+/** The plan boxes of the drawn parts that cast, each with its own top; see-through things apart. */
 function drawnCastersOf(drawn: DrawnRoofs) {
   const prisms = drawn.prisms
-    .filter((prism) => !SEE_THROUGH.has(prism.part))
+    .filter((prism) => !SEE_THROUGH.has(prism.part) && opacityOf(prism) >= 1)
     .map((prism) => ({
       box: ringBox(prism.outer, 0),
       topAt: (at: GroundPoint) => prismTopAt(prism, at),
@@ -250,7 +235,9 @@ export function sunBlockersOf(input: {
   for (const layer of layers) {
     for (const h of layer.heights) if (h > topM) topM = h;
   }
-  return { layers, topM, drawn: input.drawn, far: input.far, sky: input.sky };
+  // A thing that lets some sun through — a tree's crown — stands on layers of its own (`T-M05-003`).
+  const see = seeThroughOf(input.drawn.prisms, layers, prismTopAt);
+  return { layers, topM, drawn: input.drawn, far: input.far, sky: input.sky, see };
 }
 
 /**
@@ -321,12 +308,14 @@ export function siteBlockersOf(
     readonly lineUp: SiteLineUp;
     readonly far: Skyline | null;
     readonly skyShare: number | undefined;
+    /** Where the things cut the scan's shade (`objectShadeOf`, `T-M05-003`). */
+    readonly cuts?: readonly RoofCut[];
   },
 ): SunBlockers {
   return sunBlockersOf({
     areas,
     lineUp: input.lineUp,
-    cuts: roofCutsOf(input.roofs, input.scene.levels),
+    cuts: [...roofCutsOf(input.roofs, input.scene.levels), ...(input.cuts ?? [])],
     drawn: input.scene,
     far: input.far,
     sky: skyLightOf(input.skyShare),

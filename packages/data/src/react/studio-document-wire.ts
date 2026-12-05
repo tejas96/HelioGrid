@@ -1,3 +1,4 @@
+import { REQUEST_BODY_MAX_BYTES } from '@heliogrid/contracts';
 import { objectToCentimetre, roofToCentimetre, type StudioDocument } from '@heliogrid/domain';
 
 /**
@@ -35,4 +36,16 @@ function wireRoof(drawn: StudioDocument['roofs'][number]) {
 function wireShape({ faces, ...shape }: NonNullable<StudioDocument['roofs'][number]['shape']>) {
   if (faces === undefined) return shape;
   return { ...shape, faces: faces.map((face) => ({ ...face, corners: [...face.corners] })) };
+}
+
+/** The room a save takes beside its document: the version it started from and its opening. */
+const SAVE_ROOM_BYTES = 256;
+
+/**
+ * The document's save stays under the api's size limit (`T-M05-003`): roofs and things each fit at
+ * their caps, but not both at once, so a change past it is refused before it is sent.
+ */
+export function fitsSave(document: StudioDocument): boolean {
+  const bytes = new TextEncoder().encode(JSON.stringify(wireDocument(document))).length;
+  return bytes + SAVE_ROOM_BYTES <= REQUEST_BODY_MAX_BYTES;
 }

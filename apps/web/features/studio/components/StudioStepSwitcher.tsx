@@ -1,5 +1,5 @@
 'use client';
-import type { StepPlace, StudioStep } from '@heliogrid/domain';
+import type { StepInHand, StepPlace, StudioStep } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, Menu, type MenuItem, ShellGlyph } from '@heliogrid/ui';
 import { standingsOf } from './StudioStepLine';
@@ -18,6 +18,7 @@ export function StudioStepSwitcher({
   onSite,
   siteWaits,
   onLeave,
+  onStep,
   numbered,
 }: {
   /** The step in hand shows its number; a phone shows its name alone, the top line says how far. */
@@ -30,6 +31,8 @@ export function StudioStepSwitcher({
   siteWaits: boolean;
   /** Out of the studio: where the step before the roof leads a reader who cannot open the site. */
   onLeave: () => void;
+  /** Into the Roof or the Objects step (`T-M05-003`). */
+  onStep: (step: StepInHand) => void;
 }) {
   const standings = standingsOf(rail);
   const hereAt = standings.indexOf('here');
@@ -41,7 +44,8 @@ export function StudioStepSwitcher({
   /** What a press on a step does, or why it does nothing; `null` for the step in hand. */
   const reach = (step: StudioStep, lock: StepPlace['lock']) => {
     if (lock !== null) return { reason: words.stepLock(lock) } as const;
-    // An open step after the roof is not built yet: it says so, never a silent grey press.
+    if (step === 'roof' || step === 'objects') return { open: () => onStep(step) } as const;
+    // An open step after the objects is not built yet: it says so, never a silent grey press.
     if (step !== 'site') return { reason: words.stepComing } as const;
     if (onSite === null) return null;
     return siteWaits ? ({ reason: words.siteWaitsForSave } as const) : ({ open: onSite } as const);

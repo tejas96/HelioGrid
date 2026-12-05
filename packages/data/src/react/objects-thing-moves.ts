@@ -1,0 +1,114 @@
+import {
+  type ObjectKind,
+  type ObjectNumber,
+  type ObjectsStepEvent,
+  type ObjectsStepState,
+  objectKindOf,
+  objectNumberReset,
+  objectReseated,
+  objectSized,
+  objectSwitched,
+  objectsAdded,
+  objectsRemoved,
+  objectsSettled,
+  objectTurned,
+  objectTyped,
+  type SiteObject,
+  type StudioDocument,
+} from '@heliogrid/domain';
+import { aKey } from '../client/creation-key';
+import { COPY_GAP_M, derived, type FoundRead, type HeldNumber, turned } from './objects-screen-of';
+
+/** Turn 90°, the bar's own turn (owner 2026-12-05: a thing turns from beside it). */
+const QUARTER_TURN_DEG = 90;
+
+/**
+ * The picked thing's own acts (`T-M05-003`, frames 10 and 11): Copy, Delete, and the sheet's numbers
+ * and switches — a number held on its slider is kept once, one Undo step each.
+ */
+export interface ThingContext {
+  readonly present: () => StudioDocument | null;
+  readonly commit: (next: StudioDocument | null) => boolean;
+  readonly dispatch: (event: ObjectsStepEvent) => void;
+  readonly state: ObjectsStepState;
+  /** The placed thing picked, as the design holds it now. */
+  readonly picked: () => SiteObject | null;
+  readonly removeFound: () => void;
+  readonly held: HeldNumber | null;
+  readonly setHeld: (held: HeldNumber | null) => void;
+  readonly found: FoundRead;
+}
+
+export function thingMoves(context: ThingContext) {
+  const { present, commit, dispatch, state, held, setHeld, found } = context;
+  const pickedObject = context.picked;
+  const withPicked = (next: (doc: StudioDocument, object: SiteObject) => StudioDocument) => {
+    const doc = present();
+    const object = pickedObject();
+    if (doc === null || object === null) return;
+    // A change that changes nothing is no Undo step.
+    const after = next(doc, object);
+    if (after !== doc) commit(after);
+  };
+  return {
+    copy: () => {
+      const doc = present();
+      const object = pickedObject();
+      if (doc === null || object === null) return;
+      const step = turned(object.width.metres + COPY_GAP_M, 0, object.turnDeg);
+      const { found: _key, ...plain } = object;
+      const copy = objectReseated(doc, {
+        ...plain,
+        id: aKey(),
+        at: { east: object.at.east + step.east, north: object.at.north + step.north },
+      });
+      if (commit(objectsAdded(doc, [copy]))) {
+        dispatch({ type: 'placed', id: copy.id, kind: objectKindOf(copy.kind) });
+      }
+    },
+    remove: () => {
+      const doc = present();
+      const pick = state.picked;
+      if (doc === null || pick === null) return;
+      if (pick.kind === 'found') {
+        context.removeFound();
+        return;
+      }
+      const object = pickedObject();
+      if (object === null) return;
+      const without = objectsRemoved(doc, [object.id]);
+      // A found thing a person removed never comes back when the scan is read again.
+      const next = object.found === undefined ? without : objectsSettled(without, [object.found]);
+      if (commit(next)) dispatch({ type: 'pick', pick: null });
+    },
+    openSheet: () => dispatch({ type: 'open_sheet' }),
+    slide: (number: ObjectNumber, metres: number) => setHeld({ number, metres }),
+    slideTurn: (degrees: number) => setHeld({ number: 'turn', degrees }),
+    dropHeld: () => setHeld(null),
+    keep: () => {
+      if (held !== null)
+        withPicked((doc, object) =>
+          'degrees' in held
+            ? objectTurned(doc, object.id, held.degrees)
+            : objectSized(doc, object.id, held.number, held.metres),
+        );
+      setHeld(null);
+    },
+    set: (number: ObjectNumber, metres: number) =>
+      withPicked((doc, object) => objectSized(doc, object.id, number, metres)),
+    setTurn: (degrees: number) =>
+      withPicked((doc, object) => objectTurned(doc, object.id, degrees)),
+    setType: (kind: ObjectKind) => withPicked((doc, object) => objectTyped(doc, object.id, kind)),
+    turnQuarter: () =>
+      withPicked((doc, object) => objectTurned(doc, object.id, object.turnDeg + QUARTER_TURN_DEG)),
+    reset: (number: ObjectNumber) =>
+      withPicked((doc, object) => {
+        const scan =
+          found.kind === 'ready' ? found.value.find((t) => t.key === object.found) : undefined;
+        const system = number === 'keepClear' || scan === undefined ? null : derived(scan[number]);
+        return objectNumberReset(doc, object.id, number, system);
+      }),
+    switchTo: (name: Parameters<typeof objectSwitched>[2], on: boolean) =>
+      withPicked((doc, object) => objectSwitched(doc, object.id, name, on)),
+  };
+}

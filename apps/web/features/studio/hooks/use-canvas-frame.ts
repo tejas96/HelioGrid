@@ -1,6 +1,7 @@
 'use client';
 import { type FootHolder, type StudioScreen, useRoadSight } from '@heliogrid/data/react';
 import { useEffect, useMemo } from 'react';
+import type { GroundBox } from '../components/camera-poses';
 import { panelFrames } from '../components/canvas-foot';
 import type { ChromeRoom } from './use-chrome-room';
 import { useFacesFrame } from './use-faces-frame';
@@ -12,8 +13,8 @@ import { useFrameFit } from './use-studio-slices';
  * room between the bars, with the camera kept in the top view, where its lengths are set next; a
  * roof's sheet, Roofs or the picker frames the roofs above it; the size card frames its rectangle
  * once; a landing frames its own box; the road view in 3D frames the house with the photo's
- * camera, for the camera alone (`rigFit`): the sun's path and the roofs' picture keep the roofs'
- * own `fit`. The newest ask wins.
+ * camera, and Check one by one each thing it goes to, for the camera alone (`rigFit`): the sun's
+ * path and the roofs' picture keep the roofs' own `fit`. The newest ask wins.
  */
 export function useCanvasFrame(studio: StudioScreen, footHolder: FootHolder, room: ChromeRoom) {
   const { roofStep, arrowHeld } = studio;
@@ -28,6 +29,7 @@ export function useCanvasFrame(studio: StudioScreen, footHolder: FootHolder, roo
   // The newest ask for a frame: a landing's own box is framed only while the landing is it.
   const facesFrame = useFacesFrame(roofStep, room);
   const sight = useRoadSight(studio.road, studio.view);
+  const check = useCheckFrame(studio);
   const frameOn = useNewestFrame([
     sheetFraming,
     typingFrame,
@@ -35,6 +37,7 @@ export function useCanvasFrame(studio: StudioScreen, footHolder: FootHolder, roo
     closed,
     studio.own.landed,
     sight?.ask ?? null,
+    check?.ask ?? null,
   ]);
   // A later frame ends the landing, so the camera never flies back to it when that frame clears.
   const { landed } = studio.own;
@@ -43,8 +46,44 @@ export function useCanvasFrame(studio: StudioScreen, footHolder: FootHolder, roo
     if (landed !== null && frameOn !== landed) landingDone();
   }, [frameOn, landed, landingDone]);
   const [fit, reveal] = useFrameFit(studio, frameOn, [closed, sheetFraming]);
-  const { fitUpM } = studio;
-  const box = sight !== null && frameOn === sight.ask ? sight.box : null;
-  const rigFit = useMemo(() => (box === null ? fit : { ...box, upM: fitUpM }), [box, fit, fitUpM]);
+  // In the Objects step the aim rises to the tallest roof's top, where the things stand.
+  const fitUpM = studio.objects.here
+    ? Math.max(0, ...studio.scene.levels.map((level) => level.topM))
+    : studio.fitUpM;
+  const checked = check !== null && frameOn === check.ask ? check : null;
+  const box = sight !== null && frameOn === sight.ask ? sight.box : (checked?.box ?? null);
+  // A thing checked is looked at its middle height; every other frame at the roofs' top.
+  const upM = checked?.upM ?? fitUpM;
+  const near = studio.objects.here;
+  const rigFit = useMemo(() => {
+    const framed = box === null ? fit : { ...box, upM };
+    return framed === null || !near ? framed : { ...framed, upM, near };
+  }, [box, fit, upM, near]);
   return { fit, rigFit, reveal, frameOn };
+}
+
+/** The least ground round a checked thing the camera frames, each way from its middle. */
+const CHECK_ROOM_M = 6;
+
+/**
+ * Check one by one goes to each thing (`T-M05-003`, frame 3): a new ask for each thing in hand,
+ * its box with room round it, looked at its middle height, so a tree on the ground stands in the
+ * middle of the view; `null` while nothing is checked. Once checking ends, the look glides back
+ * to the roofs' top.
+ */
+function useCheckFrame(studio: StudioScreen): { ask: object; box: GroundBox; upM: number } | null {
+  const { note, picked } = studio.objects;
+  const id = note?.kind === 'checking' ? (picked?.id ?? null) : null;
+  const thing = id === null ? undefined : studio.objectsDrawn.shown.find((each) => each.id === id);
+  const ask = useMemo(() => (id === null ? null : {}), [id]);
+  const east = thing?.at.east ?? 0;
+  const north = thing?.at.north ?? 0;
+  const half = Math.max(CHECK_ROOM_M, (thing?.width ?? 0) / 2, (thing?.depth ?? 0) / 2);
+  const upM = (thing?.footM ?? 0) + (thing?.height ?? 0) / 2;
+  const box = useMemo(
+    () => ({ west: east - half, east: east + half, south: north - half, north: north + half }),
+    [east, north, half],
+  );
+  const found = thing !== undefined;
+  return useMemo(() => (ask === null || !found ? null : { ask, box, upM }), [ask, found, box, upM]);
 }

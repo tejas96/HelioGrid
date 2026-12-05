@@ -17,6 +17,8 @@ export interface StudioDrive {
   groundAt(clientX: number, clientY: number, height: number): GroundPoint | null;
   /** While a finger aims a corner, the map holds still under it. */
   hold(still: boolean): void;
+  /** The map's middle on the page, in client pixels: where a phone's copy waits to be placed. */
+  middle(): { readonly x: number; readonly y: number };
   /**
    * The scene round a point of the page, drawn again into `into` at its own size: `span` CSS
    * pixels of the page across the whole of it. The loupe's picture — drawn for it, sharper than
@@ -25,6 +27,8 @@ export interface StudioDrive {
   drawRound(clientX: number, clientY: number, span: number, into: HTMLCanvasElement): void;
   /** The view's middle to a point of the model, and two steps nearer: close pins part (L32). */
   zoomInOn(at: { readonly east: number; readonly north: number; readonly height: number }): void;
+  /** The top view: everything lies flat on the ground there, the things too (`T-M05-003`). */
+  readonly flat: boolean;
 }
 
 /** Each press of Zoom in or Zoom out moves the camera this many times nearer or farther. */
@@ -49,6 +53,8 @@ interface DriveParts {
     square: { readonly left: number; readonly top: number; readonly side: number },
     into: HTMLCanvasElement,
   ) => void;
+  /** The top view: everything lies flat on the ground there. */
+  readonly flat: boolean;
 }
 
 /** The page's own controls on the camera: each moves it as a gesture would, inside its limits. */
@@ -70,6 +76,7 @@ export function driveOf(parts: DriveParts): StudioDrive {
     fadeIfMoved(rig, before);
   };
   return {
+    flat: parts.flat,
     zoomIn: () => zoomBy(1 / ZOOM_STEP),
     zoomOut: () => zoomBy(ZOOM_STEP),
     nudge: (east, north) => {
@@ -94,6 +101,10 @@ export function driveOf(parts: DriveParts): StudioDrive {
       return hit === null ? null : { east: hit.x, north: -hit.z };
     },
     hold: parts.hold,
+    middle: () => {
+      const box = map.getBoundingClientRect();
+      return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    },
     zoomInOn: (at) => {
       const rig = parts.rig();
       if (rig === null) return;

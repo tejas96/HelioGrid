@@ -101,11 +101,14 @@ export function StudioLidarScan({
   shown,
   palette,
   seeThrough,
+  shadeCuts,
 }: {
   shown: LidarScanShown;
   palette: ThemePalette;
   /** A little see-through over the dim photo; solid on a device that cannot keep up (L9). */
   seeThrough: boolean;
+  /** Where the scan casts no shadow: each found thing a person turned to cast none (`T-M05-003`). */
+  shadeCuts: readonly (readonly GroundPoint[])[];
 }) {
   const invalidate = useThree((three) => three.invalidate);
   const uniforms = useMemo(() => scanUniformsOf(palette), [palette]);
@@ -118,6 +121,8 @@ export function StudioLidarScan({
   const geometry = useMemo(() => geometryOf(shown.mesh), [shown.mesh]);
   const cutCanvas = useMemo(() => document.createElement('canvas'), []);
   const cutTexture = useMemo(() => new CanvasTexture(cutCanvas), [cutCanvas]);
+  const shadeCanvas = useMemo(() => document.createElement('canvas'), []);
+  const shadeTexture = useMemo(() => new CanvasTexture(shadeCanvas), [shadeCanvas]);
   const roofsCanvas = useMemo(() => document.createElement('canvas'), []);
   const roofsTexture = useMemo(() => new CanvasTexture(roofsCanvas), [roofsCanvas]);
   const photo = usePhoto(shown.photo);
@@ -134,11 +139,12 @@ export function StudioLidarScan({
       twin.dispose();
       floor.dispose();
       cutTexture.dispose();
+      shadeTexture.dispose();
       roofsTexture.dispose();
       uniforms.uRamp.value.dispose();
       uniforms.uSunRamp.value.dispose();
     },
-    [material, shadow, twin, floor, cutTexture, roofsTexture, uniforms],
+    [material, shadow, twin, floor, cutTexture, shadeTexture, roofsTexture, uniforms],
   );
 
   // The cut covers the scan's own ground, where the drawn roofs stand in the world.
@@ -158,10 +164,18 @@ export function StudioLidarScan({
     cutTexture.needsUpdate = true;
     uniforms.uCut.value = cutTexture;
     uniforms.uCutBox.value.set(ground.west, ground.south, ground.east, ground.north);
+    // On the same box: where a found thing turned to cast none stands, the scan casts no shadow.
+    cutOf(shadeCuts, ground, shadeCanvas, palette['scene-mark']);
+    shadeTexture.needsUpdate = true;
+    uniforms.uShadeCut.value = shadeTexture;
+    uniforms.uShadeCutOn.value = shadeCuts.length === 0 ? 0 : 1;
     invalidate();
   }, [
     box,
     cutKey,
+    shadeCuts,
+    shadeCanvas,
+    shadeTexture,
     lineUp.east,
     lineUp.north,
     cutCanvas,

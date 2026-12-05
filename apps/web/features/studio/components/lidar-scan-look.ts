@@ -80,6 +80,12 @@ export interface ScanUniforms {
   readonly uFloor: { value: number };
   /** 1 the scan is pressed flat under the drawn roofs; 0 on Compare's scan side, the scan whole. */
   readonly uCutOn: { value: number };
+  /**
+   * Where the scan casts no shadow: under each found thing a person turned to cast none
+   * (`T-M05-003`), on the cut's box; `uShadeCutOn` 0 with none.
+   */
+  readonly uShadeCut: { value: Texture | null };
+  readonly uShadeCutOn: { value: number };
   /** Sunlight on the street (S2.6): its shares, their box on the ground, the key's ramp and ends. */
   readonly uStreet: { value: Texture | null };
   readonly uStreetOn: { value: number };
@@ -106,6 +112,8 @@ export function scanUniformsOf(palette: ThemePalette): ScanUniforms {
     uCutBox: { value: new Vector4(-1, -1, 1, 1) },
     uFloor: { value: 0 },
     uCutOn: { value: 1 },
+    uShadeCut: { value: null },
+    uShadeCutOn: { value: 0 },
     uStreet: { value: null },
     uStreetOn: { value: 0 },
     uStreetBox: { value: new Vector4(-1, -1, 1, 1) },
@@ -236,7 +244,19 @@ uniform sampler2D uRoofs; uniform vec4 uRoofBox;`,
   return material;
 }
 
-/** The shadow the scan casts, pressed flat where a roof is drawn, as the scan is. */
+/** Whether a point of the scan lies under a found thing turned to cast none: 1 there, 0 elsewhere. */
+const SHADE_CUT_OF = `
+uniform sampler2D uShadeCut; uniform float uShadeCutOn;
+float shadeCutOf(vec3 local) {
+  vec2 at = ((modelMatrix * vec4(local, 1.0)).xz * vec2(1.0, -1.0) - uCutBox.xy) / (uCutBox.zw - uCutBox.xy);
+  float inside = step(0.0, at.x) * step(at.x, 1.0) * step(0.0, at.y) * step(at.y, 1.0);
+  return uShadeCutOn * inside * step(0.5, texture2D(uShadeCut, at).r);
+}`;
+
+/**
+ * The shadow the scan casts, pressed flat where a roof is drawn, as the scan is, and where a found
+ * thing is turned to cast none (`T-M05-003`): the scan still shows it, its shadow is gone.
+ */
 export function scanShadowOf(uniforms: ScanUniforms): MeshDepthMaterial {
   const material = new MeshDepthMaterial({ depthPacking: RGBADepthPacking, side: DoubleSide });
   material.onBeforeCompile = (shader) => {
@@ -245,12 +265,14 @@ export function scanShadowOf(uniforms: ScanUniforms): MeshDepthMaterial {
       uCutBox: uniforms.uCutBox,
       uFloor: uniforms.uFloor,
       uCutOn: uniforms.uCutOn,
+      uShadeCut: uniforms.uShadeCut,
+      uShadeCutOn: uniforms.uShadeCutOn,
     });
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>${PAD_OF}`)
+      .replace('#include <common>', `#include <common>${PAD_OF}${SHADE_CUT_OF}`)
       .replace(
         '#include <begin_vertex>',
-        `#include <begin_vertex>\nfloat pad = padOf(position);\n${PAD_HEIGHT}`,
+        `#include <begin_vertex>\nfloat pad = max(padOf(position), shadeCutOf(position));\n${PAD_HEIGHT}`,
       );
   };
   material.customProgramCacheKey = () => 'lidar-scan-shadow';

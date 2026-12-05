@@ -1,0 +1,20 @@
+import type { TranslatedText } from '@heliogrid/contracts';
+import type { Translator } from '../runtime';
+import { shownAsSent } from './assembled';
+
+type T = Translator['t'];
+
+const LIST = {
+  two: /*i18n*/ { id: '{first} and {second}' },
+  three: /*i18n*/ { id: '{first}, {second} and {third}' },
+  four: /*i18n*/ { id: '{first}, {second}, {third} and {fourth}' },
+} as const;
+
+/** A few things as one phrase in the reader's own way of listing — at most the four there are. */
+export function listOf(t: T, items: readonly TranslatedText[]): TranslatedText {
+  const [first = '', second = '', third = '', fourth = ''] = items;
+  if (items.length <= 1) return shownAsSent(first);
+  if (items.length === 2) return t(LIST.two, { first, second });
+  if (items.length === 3) return t(LIST.three, { first, second, third });
+  return t(LIST.four, { first, second, third, fourth });
+}

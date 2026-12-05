@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { HeightGrid } from '../../src/studio/site-data';
+import { skyLightOf } from '../../src/studio/site-sky-light';
 import { roofCellsOf, streetBoxOf, streetSunlightOf } from '../../src/studio/site-street-sunlight';
-import { SUN_EYE_M, skyLightOf, sunBlockersOf } from '../../src/studio/site-sun-blockers';
+import { SUN_EYE_M, sunBlockersOf } from '../../src/studio/site-sun-blockers';
 import { sunSharesOf, yearSunSamples } from '../../src/studio/site-sunlight';
 
 /**

@@ -1,0 +1,114 @@
+'use client';
+import type { TranslatedText } from '@heliogrid/contracts';
+import type { SteadyStudio } from '@heliogrid/data/react';
+import { OBJECT_ROWS_GAP_MAX_M, OBJECT_ROWS_MAX } from '@heliogrid/domain';
+import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
+import { useTranslate } from '@heliogrid/i18n/react';
+import { Button, IconButton, ShellGlyph, Slider, useFormat } from '@heliogrid/ui';
+import { StudioObjectBar } from './StudioObjectBar';
+
+/**
+ * The Objects step's foot (`T-M05-003`): the picked thing's small bar, or the slim pill of the job
+ * in hand — a kind to place, Mirror's tap, Best spot's glass copy, or Rows' numbers — each with its
+ * one act and ×.
+ */
+export function objectsPillOf(studio: SteadyStudio, words: StudioCanvasWords) {
+  const { objects } = studio;
+  const editable = studio.editing.kind === 'editor';
+  const { state } = objects;
+  const job = state.job?.kind;
+  if (editable && (job === 'mirror' || job === 'best')) return jobPill(studio, words, job);
+  if (editable && state.panel === 'rows') return <RowsPill studio={studio} words={words} />;
+  // The picked thing's bar stands beside it (`objectBarBeside`); the foot keeps the kind waiting.
+  if (state.job === null) return null;
+  return (
+    <StudioObjectBar objects={objects} units={studio.units} editable={editable} words={words} />
+  );
+}
+
+/**
+ * The picked thing's bar stands beside it on the map (owner 2026-12-05: its controls open next to
+ * it): a thing picked with no job in hand and no Rows open. A note about the found thing picked —
+ * checked one by one, a roof part, a bump a tap named — holds the foot with its own acts (frames
+ * 3, 5 and 8): the thing's bar steps aside for it.
+ */
+export function objectBarBeside(studio: Pick<SteadyStudio, 'objects' | 'editing'>): boolean {
+  const { objects } = studio;
+  const { state } = objects;
+  if (objects.picked === null || state.job !== null) return false;
+  if (studio.editing.kind === 'editor' && state.panel === 'rows') return false;
+  return objects.note === null || !NOTES_ON_THE_PICKED.has(objects.note.kind);
+}
+
+/** The notes that speak about the found thing picked, and carry its acts. */
+const NOTES_ON_THE_PICKED: ReadonlySet<string> = new Set(['checking', 'roof_part', 'bump']);
+
+/** Mirror's and Best spot's slim pill: what to tap, or Place / Move it here, and ×. */
+function jobPill(studio: SteadyStudio, words: StudioCanvasWords, job: 'mirror' | 'best') {
+  const { moves, previewCount } = studio.objects;
+  const waits = previewCount === 0;
+  const line = job === 'mirror' ? words.objectsMirrorTap : words.objectsBestNone;
+  return (
+    <span className="hg-studio-object-bar">
+      {waits ? (
+        <span className="hg-studio-object-bar-name">{line}</span>
+      ) : (
+        <Button variant="primary" size="sm" onClick={moves.placePreview}>
+          {job === 'mirror' ? words.objectsPlace : words.objectsMoveHere}
+        </Button>
+      )}
+      <IconButton label={words.objectClose} onClick={moves.stop}>
+        <ShellGlyph name="close" size="md" />
+      </IconButton>
+    </span>
+  );
+}
+
+/** Rows (frame 12): how many across and down, and the gap; the copies show as glass meanwhile. */
+function RowsPill({ studio, words }: { studio: SteadyStudio; words: StudioCanvasWords }) {
+  const format = useFormat();
+  const t = useTranslate();
+  const { rows, moves } = studio.objects;
+  const { decrease: less, increase: more } = sliderWords(t);
+  const count = (label: TranslatedText, value: number, set: (value: number) => void) => (
+    <span className="hg-studio-object-count">
+      <span className="hg-studio-object-bar-name">{label}</span>
+      <IconButton label={less(label)} disabled={value <= 1} onClick={() => set(value - 1)}>
+        <ShellGlyph name="minus" size="md" />
+      </IconButton>
+      <span className="hg-studio-object-count-value">{format.number(value)}</span>
+      <IconButton
+        label={more(label)}
+        disabled={value >= OBJECT_ROWS_MAX}
+        onClick={() => set(value + 1)}
+      >
+        <ShellGlyph name="plus" size="md" />
+      </IconButton>
+    </span>
+  );
+  const copies = Math.max(0, rows.across * rows.down - 1);
+  return (
+    <span className="hg-studio-object-bar" data-rows>
+      {count(words.objectRowsAcross, rows.across, (across) => moves.setRows({ ...rows, across }))}
+      {count(words.objectRowsDown, rows.down, (down) => moves.setRows({ ...rows, down }))}
+      <span className="hg-studio-object-gap">
+        <Slider
+          value={rows.gapM}
+          min={0}
+          max={OBJECT_ROWS_GAP_MAX_M}
+          step={0.1}
+          label={words.objectRowsGap}
+          format={(value) => format.roofHeight(value, studio.units)}
+          words={sliderWords(t)}
+          onInput={(gapM) => moves.setRows({ ...rows, gapM })}
+        />
+      </span>
+      <Button variant="primary" size="sm" disabled={copies === 0} onClick={moves.placeRows}>
+        {words.objectRowsPlace(copies)}
+      </Button>
+      <IconButton label={words.objectClose} onClick={moves.closePanel}>
+        <ShellGlyph name="close" size="md" />
+      </IconButton>
+    </span>
+  );
+}

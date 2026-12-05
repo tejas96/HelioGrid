@@ -16,6 +16,7 @@ import {
 } from '@heliogrid/domain';
 import {
   chartEyeOf,
+  objectShadeOf,
   roofDayShadeOf,
   roofGroundsOf,
   roofSceneOf,
@@ -110,7 +111,43 @@ export function sunRoofsAt(
   const grounds = grids === null ? [] : roofGroundsOf(straightRoofs, grids, lineUp ?? undefined);
   const scene = roofSceneOf(straight, facts, roofsWorked(straight, facts, latitude), grounds);
   const roofs = straightRoofs.map(({ id, corners }) => ({ id, corners }));
-  return { roofs, scene, lineUp: lineUp ?? { east: 0, north: 0, lift: 0 } };
+  // The things join the one shade model: hand-added ones cast, found ones turned off cut the scan,
+  // each on its roof at the roof's straight-down place.
+  const things = objectShadeOf(objectsWithRoofs(document, straight), scene);
+  return {
+    roofs,
+    scene: { ...scene, prisms: [...scene.prisms, ...things.prisms] },
+    lineUp: lineUp ?? { east: 0, north: 0, lift: 0 },
+    cuts: things.cuts,
+  };
+}
+
+/** The design's things moved with their roofs onto another set of the same roofs' places. */
+function objectsWithRoofs(document: StudioDocument, moved: StudioDocument): StudioDocument {
+  const shifts = new Map(
+    document.roofs.flatMap((roof) => {
+      const from = roof.corners[0];
+      const to = moved.roofs.find((each) => each.id === roof.id)?.corners[0];
+      return from === undefined || to === undefined
+        ? []
+        : [[roof.id, { east: to.east - from.east, north: to.north - from.north }] as const];
+    }),
+  );
+  const by = (shift: GroundPoint) => (p: GroundPoint) => ({
+    east: p.east + shift.east,
+    north: p.north + shift.north,
+  });
+  const objects = (document.objects ?? []).map((object) => {
+    const shift = object.on === undefined ? undefined : shifts.get(object.on);
+    if (shift === undefined) return object;
+    const at = by(shift);
+    return {
+      ...object,
+      at: at(object.at),
+      ...(object.outline === undefined ? {} : { outline: object.outline.map(at) }),
+    };
+  });
+  return { ...moved, objects };
 }
 
 /** The site's shade model over the site data and the drawn roofs; `null` without either. */

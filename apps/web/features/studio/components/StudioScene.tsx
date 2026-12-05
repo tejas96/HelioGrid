@@ -14,10 +14,14 @@ import { deviceHintsNow } from '../hooks/use-device-hints';
 import type { SunSkyShown } from '../hooks/use-sun-sky';
 import type { SceneFit } from './camera-poses';
 import type { Reveal } from './camera-reveal';
+import type { ObjectsInScene } from './objects-bar-note';
+import { ObjectsFollower } from './objects-follower';
 import type { RoofTopPicture } from './photo-reader';
 import { StudioCameraRig, type StudioDrive } from './StudioCameraRig';
 import { type LidarLayerShown, StudioLidarLayer } from './StudioLidarLayer';
 import { type MatchCorner, StudioLineUpMarks } from './StudioLineUpMarks';
+import { StudioObjects } from './StudioObjects';
+import { StudioObjectsFlat } from './StudioObjectsFlat';
 import { StudioPlanLines } from './StudioPlanLines';
 import { type RoadMarkShown, StudioRoadMark } from './StudioRoadMark';
 import { type RoofMarksHandle, type RoofRise, StudioRoofs } from './StudioRoofs';
@@ -52,6 +56,8 @@ export interface StudioSceneProps {
   /** The scene's light (`SceneLightView`): where it comes from, how strong, how warm. */
   light: SceneLightView;
   palette: ThemePalette;
+  /** What stands on and round the roof (`T-M05-003`), and the picked thing's Sun label. */
+  objects: ObjectsInScene;
   /** The room the bars take at the top and the foot, in CSS pixels: the view frames the rest. */
   free: { readonly top: number; readonly bottom: number };
   still: boolean;
@@ -129,6 +135,7 @@ export function StudioScene({
   view,
   light,
   palette,
+  objects,
   free,
   still,
   heldView,
@@ -279,6 +286,20 @@ export function StudioScene({
               screen={screen}
               motion={roofMotion}
             />
+            {objects.flat ? (
+              <StudioObjectsFlat objects={objects} palette={palette} />
+            ) : (
+              <StudioObjects
+                things={objects.shown}
+                palette={palette}
+                sunLabel={objects.sunLabel}
+                lengths={objects.lengths}
+                openLength={objects.openLength}
+                guides={objects.guides}
+                guidesUpM={objects.guidesUpM}
+              />
+            )}
+            <ObjectsFollower nodes={objects.nodes} objects={objects} screen={screen} free={free} />
             <StudioLineUpMarks {...lineUp.marks} />
             {/* In the top view and the 3D view alike (board frames 2 and 21): the road view lives in both. */}
             {road === null ? null : <StudioRoadMark road={road} screen={screen} />}

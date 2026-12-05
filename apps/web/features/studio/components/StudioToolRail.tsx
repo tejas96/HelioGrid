@@ -13,6 +13,7 @@ import { memo, type ReactNode, useCallback, useEffect, useRef } from 'react';
 import { useFocusBack } from '../hooks/use-focus-back';
 import { MagnetSwitch } from './StudioBarPills';
 import { LidarButton } from './StudioLidar';
+import { StudioObjectsTools } from './StudioObjectsTools';
 import { StudioPencil } from './StudioPencil';
 import { StudioRoofsButton } from './StudioRoofsButton';
 import { Shown } from './StudioShown';
@@ -22,7 +23,7 @@ import { StudioZoomPill } from './StudioZoomPill';
 /** What the tools read of the studio: none of it moves while a height or a number slides. */
 export type ToolsStudio = Pick<
   StudioScreen,
-  'moves' | 'lidar' | 'magnet' | 'pencil' | 'panel' | 'viewOpen'
+  'moves' | 'lidar' | 'magnet' | 'pencil' | 'panel' | 'viewOpen' | 'objects'
 > & {
   /** A roof is picked in Roofs' bar: the magnet stands for the drags to come. */
   readonly roofPicked: boolean;
@@ -195,6 +196,12 @@ export const StudioToolRail = memo(function StudioToolRail({
   return (
     <>
       <div className="hg-studio-tools" data-side="left">
+        <StudioObjectsTools
+          objects={studio.objects}
+          editable={editable}
+          words={words}
+          foot={foot}
+        />
         <Shown when={roofCount > 0 && parts.roofs === 'shown'} focusTo={pencil}>
           <StudioRoofsButton
             studio={studio}
