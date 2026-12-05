@@ -30,6 +30,8 @@ export interface LidarLayerShown {
   readonly ground: ClearGround | null;
   /** Compare's scan side while its line is in view or the scan stands alone; `null` at 100 (drawn). */
   readonly compare: { readonly share: number; readonly roofs: readonly CompareRoof[] } | null;
+  /** Where the scan casts no shadow: each found thing a person turned to cast none (`T-M05-003`). */
+  readonly shadeCuts: readonly (readonly GroundPoint[])[];
 }
 
 /** A picked roof's line stands this far over its top, and this wide in CSS pixels. */
@@ -43,6 +45,7 @@ export const StudioLidarLayer = memo(function StudioLidarLayer({
   pins,
   picked,
   compare,
+  shadeCuts,
   screen,
   palette,
   seeThrough,
@@ -54,7 +57,12 @@ export const StudioLidarLayer = memo(function StudioLidarLayer({
   // The scan is drawn wherever the layer holds one; the stage, the sunlight and the pins are LiDAR's.
   const scanShown =
     scan === null ? null : (
-      <StudioLidarScan shown={scan} palette={palette} seeThrough={seeThrough} />
+      <StudioLidarScan
+        shown={scan}
+        palette={palette}
+        seeThrough={seeThrough}
+        shadeCuts={shadeCuts}
+      />
     );
   if (!on) return scanShown;
   return (
