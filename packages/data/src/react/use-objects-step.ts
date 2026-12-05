@@ -22,10 +22,9 @@ import {
 import { useEffect, useMemo, useReducer, useState } from 'react';
 import { copiesMoves, useObjectsReads } from './objects-copies-moves';
 import { foundMoves } from './objects-found-moves';
-import { handMoves } from './objects-hand-moves';
+import { handMoves, useDragHeld } from './objects-hand-moves';
 import { objectGuidesOf, objectLengthsOf } from './objects-lengths';
 import {
-  type DragSpot,
   type FoundRead,
   type HeldNumber,
   type HoverSpot,
@@ -86,7 +85,7 @@ export function useObjectsStep(input: ObjectsInput): {
   const { document, latest, change, editable, here, scene, shownRoofs, found } = input;
   const [state, dispatch] = useReducer(objectsStepAfter, OBJECTS_STEP_START);
   const [hover, setHover] = useState<HoverSpot | null>(null);
-  const [drag, setDrag] = useState<DragSpot | null>(null);
+  const { drag, dragNow, setDrag } = useDragHeld();
   const [held, setHeld] = useState<HeldNumber | null>(null);
   const [full, setFull] = useState(false);
   const [rows, setRows] = useState<ObjectRows>(OBJECT_ROWS_START);
@@ -115,7 +114,7 @@ export function useObjectsStep(input: ObjectsInput): {
     setDrag(null);
     setPreview([]);
     dispatch({ type: 'pick', pick: null });
-  }, [pickedGone]);
+  }, [pickedGone, setDrag]);
 
   const { groundAt } = input;
   const shown = useMemo(
@@ -169,7 +168,7 @@ export function useObjectsStep(input: ObjectsInput): {
 
   const hand = handMoves({
     ...{ present, commit, dispatch, state, here, editable, scene, shownRoofs, shown },
-    ...{ hover, setHover, drag, setDrag, lengths, buildingAt: input.buildingAt },
+    ...{ hover, setHover, drag: dragNow, setDrag, lengths, buildingAt: input.buildingAt },
   });
   const copies = copiesMoves({
     ...{ present, picked: pickedObject, commit, dispatch, rows, setRows, preview, setPreview },

@@ -275,8 +275,8 @@ export function useDrawPress(
     onPointerDown,
     onPointerMove,
     onPointerUp,
-    onPointerCancel: () => {
-      thingDrag.cancel();
+    onPointerCancel: (event?: PointerEvent<HTMLDivElement>) => {
+      thingDrag.cancel(event);
       fingers.current.clear();
       pinched.current = false;
       press.current = null;

@@ -85,6 +85,20 @@ describe('dragging a thing', () => {
     expect(view.result.current.document?.objects?.[0]?.at).toEqual({ east: 4, north: 3 });
   });
 
+  it('a quick flick — its last move and its release before the studio draws again — is kept', async () => {
+    const view = await withATank();
+    act(() => {
+      view.result.current.objects.moves.grab(down(4, 3));
+    });
+    act(() => {
+      view.result.current.objects.moves.dragTo(down(6, 5));
+      view.result.current.objects.moves.drop();
+    });
+    await waitFor(() =>
+      expect(stored.saves.at(-1)?.objects?.[0]?.at).toEqual({ east: 6, north: 5 }),
+    );
+  });
+
   it('a drag that only crossed what nothing stands on — a wall, the sky — keeps no step', async () => {
     const view = await withATank();
     const saves = stored.saves.length;

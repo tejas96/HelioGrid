@@ -181,8 +181,13 @@ export function useObjectsDrag(
       else moves.dropCancel();
       return press.moved;
     },
-    cancel: () => {
-      if (held.current === null) return;
+    /**
+     * The system took a press away: the drag ends when it was the drag's own finger, or when
+     * another part takes the whole press (no event).
+     */
+    cancel: (event?: PointerEvent<HTMLDivElement>) => {
+      const press = held.current;
+      if (press === null || (event !== undefined && event.pointerId !== press.pointer)) return;
       letGo();
       moves.dropCancel();
     },

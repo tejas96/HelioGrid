@@ -14,6 +14,7 @@ import {
   type StudioDocument,
   snapReachM,
 } from '@heliogrid/domain';
+import { useCallback, useRef, useState } from 'react';
 import { aKey } from '../client/creation-key';
 import { spotPulled } from './objects-lengths';
 import { type DragSpot, type HoverSpot, hitOf, objectOfFound, shiftsOf } from './objects-screen-of';
@@ -42,7 +43,8 @@ export interface HandContext {
   readonly setHover: (hover: HoverSpot | null) => void;
   /** The lengths of the thing in hand, as drawn now. */
   readonly lengths: readonly ObjectLengthShown[];
-  readonly drag: DragSpot | null;
+  /** The drag as the hand has it now, set in the same event as the state. */
+  readonly drag: { readonly current: DragSpot | null };
   readonly setDrag: (drag: DragSpot | null) => void;
 }
 
@@ -56,12 +58,26 @@ const straightDown =
 const roofIdOf = (document: StudioDocument, roof: number | null): string | null =>
   roof === null ? null : (document.roofs[roof]?.id ?? null);
 
+/**
+ * The thing a drag holds: drawn from the state, read by the moves from a ref set in the same
+ * event — a quick flick's last move and its release can come before React draws again.
+ */
+export function useDragHeld() {
+  const [drag, setShown] = useState<DragSpot | null>(null);
+  const dragNow = useRef<DragSpot | null>(null);
+  const setDrag = useCallback((next: DragSpot | null) => {
+    dragNow.current = next;
+    setShown(next);
+  }, []);
+  return { drag, dragNow, setDrag };
+}
+
 /** The pull's reach where the pointer is: none where it is not known. */
 const reachOf = (scale: PointerScale | undefined) =>
   scale === undefined ? 0 : snapReachM(scale.metresPerPixel, scale.touch);
 
 export function handMoves(context: HandContext) {
-  const { present, commit, dispatch, state, scene, shown, drag, setDrag, hover } = context;
+  const { present, commit, dispatch, state, scene, shown, setDrag, hover } = context;
   /** A place on screen, back at its place in the design: off its roof's shift on the picture. */
   const placeOf = (document: StudioDocument, at: GroundPoint, roof: number | null) => {
     const on = roofIdOf(document, roof);
@@ -155,6 +171,7 @@ export function handMoves(context: HandContext) {
       return true;
     },
     dragTo: (sight: SightAt, scale?: PointerScale) => {
+      const drag = context.drag.current;
       if (drag === null) return;
       const under = objectSpotAt(scene, sight);
       if (under === null) return;
@@ -169,6 +186,7 @@ export function handMoves(context: HandContext) {
     },
     drop: () => {
       const document = present();
+      const drag = context.drag.current;
       if (drag === null || document === null) return;
       setDrag(null);
       // A drag that only crossed what nothing stands on (a wall, the sky) changes nothing.
