@@ -1,4 +1,5 @@
 import {
+  type ObjectNumber,
   type ObjectsStepEvent,
   type ObjectsStepState,
   objectKindOf,
@@ -9,6 +10,7 @@ import {
   objectsAdded,
   objectsRemoved,
   objectsSettled,
+  objectTurned,
   type SiteObject,
   type StudioDocument,
 } from '@heliogrid/domain';
@@ -72,15 +74,22 @@ export function thingMoves(context: ThingContext) {
       if (commit(next)) dispatch({ type: 'pick', pick: null });
     },
     openSheet: () => dispatch({ type: 'open_sheet' }),
-    slide: (number: HeldNumber['number'], metres: number) => setHeld({ number, metres }),
+    slide: (number: ObjectNumber, metres: number) => setHeld({ number, metres }),
+    slideTurn: (degrees: number) => setHeld({ number: 'turn', degrees }),
     keep: () => {
       if (held !== null)
-        withPicked((doc, object) => objectSized(doc, object.id, held.number, held.metres));
+        withPicked((doc, object) =>
+          'degrees' in held
+            ? objectTurned(doc, object.id, held.degrees)
+            : objectSized(doc, object.id, held.number, held.metres),
+        );
       setHeld(null);
     },
-    set: (number: HeldNumber['number'], metres: number) =>
+    set: (number: ObjectNumber, metres: number) =>
       withPicked((doc, object) => objectSized(doc, object.id, number, metres)),
-    reset: (number: HeldNumber['number']) =>
+    setTurn: (degrees: number) =>
+      withPicked((doc, object) => objectTurned(doc, object.id, degrees)),
+    reset: (number: ObjectNumber) =>
       withPicked((doc, object) => {
         const scan =
           found.kind === 'ready' ? found.value.find((t) => t.key === object.found) : undefined;

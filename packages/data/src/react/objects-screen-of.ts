@@ -13,6 +13,7 @@ import {
   objectKeepClearOf,
   objectKindOf,
   objectOfKind,
+  objectRoundInPlan,
   objectSlideEnds,
   objectSwitchOf,
   objectsOf,
@@ -37,11 +38,10 @@ import type { ObjectPicked, ObjectShown, ObjectsNote } from './objects-screen-vi
  */
 export type FoundRead = Exclude<Read<readonly FoundObject[]>, { readonly kind: 'failed' }>;
 
-/** A number held on its slider, before it is kept. */
-export interface HeldNumber {
-  readonly number: ObjectNumber;
-  readonly metres: number;
-}
+/** A number held on its slider, before it is kept: a size in metres, or the turn in degrees. */
+export type HeldNumber =
+  | { readonly number: ObjectNumber; readonly metres: number }
+  | { readonly number: 'turn'; readonly degrees: number };
 
 /**
  * Where the copy waiting for a tap stands, and the walls and edges it is pulled flush to; for a
@@ -183,6 +183,8 @@ export function pickedOf(
       depth: derived(thing.depth),
       height: derived(thing.height),
       keepClear: { metres: facts.keepClearM, setBy: 'system' },
+      turnDeg: 0,
+      turnable: false,
       castsShadow: facts.castsShadow,
       blocksPanels: facts.blocksPanels,
       roofPart: facts.inRoofStep === true,
@@ -193,7 +195,9 @@ export function pickedOf(
   if (object === undefined) return null;
   const facts = objectFactsOf(object);
   const sized = (number: ObjectNumber, set: SetMetres): SetMetres =>
-    held?.number === number ? { metres: held.metres, setBy: 'person' } : set;
+    held !== null && held.number === number && 'metres' in held
+      ? { metres: held.metres, setBy: 'person' }
+      : set;
   return {
     id: object.id,
     kind: objectKindOf(object.kind),
@@ -207,6 +211,8 @@ export function pickedOf(
       'keepClear',
       object.keepClear ?? { metres: objectKeepClearOf(object), setBy: 'system' },
     ),
+    turnDeg: held?.number === 'turn' ? held.degrees : object.turnDeg,
+    turnable: !objectRoundInPlan(objectKindOf(object.kind)) && object.outline === undefined,
     castsShadow: objectSwitchOf(object, 'castsShadow'),
     blocksPanels: objectSwitchOf(object, 'blocksPanels'),
     roofPart: false,

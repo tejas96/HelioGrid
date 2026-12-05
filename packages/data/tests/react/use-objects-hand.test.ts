@@ -220,3 +220,45 @@ describe('a neighbour by hand', () => {
     expect(block?.height.tier).toBe('assumed');
   });
 });
+
+describe('turning a thing', () => {
+  it('a thing round in plan has no turn to set; one with sides has', async () => {
+    const view = await withATank();
+    expect(view.result.current.objects.picked?.turnable).toBe(false);
+    act(() => view.result.current.objects.moves.pickKind('water_tank_stand'));
+    act(() => {
+      view.result.current.objects.moves.tapAt(down(7, 5));
+    });
+    await waitFor(() => expect(stored.saves.at(-1)?.objects).toHaveLength(2));
+    expect(view.result.current.objects.picked?.kind).toBe('water_tank_stand');
+    expect(view.result.current.objects.picked?.turnable).toBe(true);
+  });
+
+  const shownTurn = (view: Awaited<ReturnType<typeof withATank>>) =>
+    view.result.current.objectsDrawn.shown.find((t) => t.ring === 'picked')?.turnDeg;
+
+  it('a turn held on its slider shows at once and is kept as one save; one Undo takes it back', async () => {
+    const view = await withATank();
+    const saves = stored.saves.length;
+    act(() => view.result.current.objects.moves.slideTurn(30));
+    expect(shownTurn(view)).toBe(30);
+    expect(view.result.current.objects.picked?.turnDeg).toBe(30);
+    expect(stored.saves).toHaveLength(saves);
+    act(() => view.result.current.objects.moves.keep());
+    await waitFor(() => expect(stored.saves.at(-1)?.objects?.[0]?.turnDeg).toBe(30));
+    expect(stored.saves).toHaveLength(saves + 1);
+    act(() => view.result.current.moves.undo());
+    expect(shownTurn(view)).toBe(0);
+    await waitFor(() => expect(stored.saves.at(-1)?.objects?.[0]?.turnDeg).toBe(0));
+  });
+
+  it.each([
+    [200, -160],
+    [-180, 180],
+    [360, 0],
+  ])('a turn typed as %s° is kept as %s°', async (typed, kept) => {
+    const view = await withATank();
+    act(() => view.result.current.objects.moves.setTurn(typed));
+    await waitFor(() => expect(stored.saves.at(-1)?.objects?.[0]?.turnDeg).toBe(kept));
+  });
+});

@@ -9,6 +9,7 @@ import {
   objectKeepClearOf,
   objectKindOf,
   objectKindsOn,
+  objectRoundInPlan,
   objectSwitchOf,
   objectsTurnedOff,
   objectToCentimetre,
@@ -117,5 +118,19 @@ describe('a stored thing', () => {
     expect(foundKeyOf('tree', { east: 12.4, north: -3.1 })).not.toBe(
       foundKeyOf('tree', { east: 13.4, north: -3.1 }),
     );
+  });
+});
+
+describe('the kinds round in plan (the flat top view)', () => {
+  it.each([
+    ['a tree', 'tree', true],
+    ['a round plastic tank', 'water_tank', true],
+    ['a plain round', 'other_round', true],
+    ['a tank on a square stand', 'water_tank_stand', false],
+    ['an AC unit', 'ac_unit', false],
+    ['a plain box', 'other_box', false],
+    ['a neighbour', 'neighbour', false],
+  ] as const)('%s: %s', (_, kind, round) => {
+    expect(objectRoundInPlan(kind)).toBe(round);
   });
 });

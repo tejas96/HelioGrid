@@ -288,6 +288,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   // The page's own controls: each moves the camera as a gesture would, inside the same limits.
   useEffect(() => {
     drive.current = driveOf({
+      flat: view === 'top',
       rig: () => controls.current,
       camera,
       map,

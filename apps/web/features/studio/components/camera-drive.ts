@@ -27,6 +27,8 @@ export interface StudioDrive {
   drawRound(clientX: number, clientY: number, span: number, into: HTMLCanvasElement): void;
   /** The view's middle to a point of the model, and two steps nearer: close pins part (L32). */
   zoomInOn(at: { readonly east: number; readonly north: number; readonly height: number }): void;
+  /** The top view: everything lies flat on the ground there, the things too (`T-M05-003`). */
+  readonly flat: boolean;
 }
 
 /** Each press of Zoom in or Zoom out moves the camera this many times nearer or farther. */
@@ -51,6 +53,8 @@ interface DriveParts {
     square: { readonly left: number; readonly top: number; readonly side: number },
     into: HTMLCanvasElement,
   ) => void;
+  /** The top view: everything lies flat on the ground there. */
+  readonly flat: boolean;
 }
 
 /** The page's own controls on the camera: each moves it as a gesture would, inside its limits. */
@@ -72,6 +76,7 @@ export function driveOf(parts: DriveParts): StudioDrive {
     fadeIfMoved(rig, before);
   };
   return {
+    flat: parts.flat,
     zoomIn: () => zoomBy(1 / ZOOM_STEP),
     zoomOut: () => zoomBy(ZOOM_STEP),
     nudge: (east, north) => {

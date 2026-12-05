@@ -6,10 +6,11 @@ import type {
   SteadyStudio,
   StudioScreen,
 } from '@heliogrid/data/react';
-import type { GuideSpan } from '@heliogrid/domain';
+import type { GroundPoint, GuideSpan } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, useFormat } from '@heliogrid/ui';
 import { type ReactNode, useMemo } from 'react';
+import { turnHandleOf } from './objects-turn-handle';
 
 /** One note as the foot's bar takes it (`StudioBarViews.tsx`'s candidate). */
 export interface ObjectsNoteCandidate {
@@ -111,6 +112,10 @@ export interface ObjectsInScene {
   /** The walls and edges the thing in hand is pulled flush to, and the height they are drawn at. */
   readonly guides: readonly GuideSpan[];
   readonly guidesUpM: number;
+  /** The top view: every thing lies flat on the plan, a 2D shape as in Reslink, never a model. */
+  readonly flat: boolean;
+  /** The picked thing's turn handle in the top view; `null` where it has none or for a reader. */
+  readonly turn: { readonly handle: GroundPoint; readonly middle: GroundPoint } | null;
 }
 
 /** A length as the scene draws it, its figure written out. */
@@ -127,7 +132,7 @@ const percentOf = (share: number) =>
   share > 0 && share * PERCENT < 1 / 2 ? '<1%' : `${Math.round(share * PERCENT)}%`;
 
 export function useObjectsInScene(
-  studio: Pick<StudioScreen, 'objects' | 'objectsDrawn' | 'units' | 'editing'>,
+  studio: Pick<StudioScreen, 'objects' | 'objectsDrawn' | 'units' | 'editing' | 'view'>,
   words: StudioCanvasWords,
 ): ObjectsInScene {
   const format = useFormat();
@@ -141,21 +146,41 @@ export function useObjectsInScene(
       : picked?.castsShadow === false
         ? words.objectSunGained(percentOf(sunShare))
         : words.objectSunShare(percentOf(sunShare));
-  // A reader's lengths are only read.
-  const openLength = studio.editing.kind === 'editor' ? moves.openLength : null;
-  const guidesUpM = lengths[0]?.upM ?? shown.find((thing) => thing.id === 'ghost')?.footM ?? 0;
-  return useMemo(
-    () => ({
-      shown,
+  // A reader's lengths are only read, and a reader turns nothing.
+  const editable = studio.editing.kind === 'editor';
+  const openLength = editable ? moves.openLength : null;
+  // The top view lies flat (owner 2026-12-05): every thing, its marks and its lengths on the plan.
+  const flat = studio.view === 'top';
+  const guidesUpM = flat
+    ? 0
+    : (lengths[0]?.upM ?? shown.find((thing) => thing.id === 'ghost')?.footM ?? 0);
+  return useMemo(() => {
+    const laid = flat ? shown.map((thing) => ({ ...thing, footM: 0 })) : shown;
+    return {
+      shown: laid,
       sunLabel,
       lengths: lengths.map((length) => {
         const text = format.roofLength(length.metres, units, false);
-        return { ...length, text, label: words.objectGapEdit(text) };
+        const upM = flat ? 0 : length.upM;
+        return { ...length, upM, text, label: words.objectGapEdit(text) };
       }),
       openLength,
       guides,
       guidesUpM,
-    }),
-    [shown, sunLabel, lengths, format, units, words, openLength, guides, guidesUpM],
-  );
+      flat,
+      turn: flat && editable ? turnHandleOf(laid) : null,
+    };
+  }, [
+    shown,
+    sunLabel,
+    lengths,
+    format,
+    units,
+    words,
+    openLength,
+    guides,
+    guidesUpM,
+    flat,
+    editable,
+  ]);
 }

@@ -20,6 +20,7 @@ import { StudioCameraRig, type StudioDrive } from './StudioCameraRig';
 import { type LidarLayerShown, StudioLidarLayer } from './StudioLidarLayer';
 import { type MatchCorner, StudioLineUpMarks } from './StudioLineUpMarks';
 import { StudioObjects } from './StudioObjects';
+import { StudioObjectsFlat } from './StudioObjectsFlat';
 import { StudioPlanLines } from './StudioPlanLines';
 import { type RoadMarkShown, StudioRoadMark } from './StudioRoadMark';
 import { type RoofMarksHandle, type RoofRise, StudioRoofs } from './StudioRoofs';
@@ -284,15 +285,19 @@ export function StudioScene({
               screen={screen}
               motion={roofMotion}
             />
-            <StudioObjects
-              things={objects.shown}
-              palette={palette}
-              sunLabel={objects.sunLabel}
-              lengths={objects.lengths}
-              openLength={objects.openLength}
-              guides={objects.guides}
-              guidesUpM={objects.guidesUpM}
-            />
+            {objects.flat ? (
+              <StudioObjectsFlat objects={objects} palette={palette} />
+            ) : (
+              <StudioObjects
+                things={objects.shown}
+                palette={palette}
+                sunLabel={objects.sunLabel}
+                lengths={objects.lengths}
+                openLength={objects.openLength}
+                guides={objects.guides}
+                guidesUpM={objects.guidesUpM}
+              />
+            )}
             <StudioLineUpMarks {...lineUp.marks} />
             {/* In the top view and the 3D view alike (board frames 2 and 21): the road view lives in both. */}
             {road === null ? null : <StudioRoadMark road={road} screen={screen} />}

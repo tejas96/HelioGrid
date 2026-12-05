@@ -10,10 +10,10 @@ import {
   Pressable,
   ShellGlyph,
   Slider,
-  Switch,
   useFormat,
 } from '@heliogrid/ui';
 import { useState } from 'react';
+import { SheetSwitches, TurnLine } from './StudioObjectSheetRows';
 import { StudioPanelHead } from './StudioPanelHead';
 
 /**
@@ -248,7 +248,7 @@ export function StudioObjectSheet({
   /** Each number's slider or box, as the person picked last. */
   entry: Entry;
 }) {
-  const [open, setOpen] = useState<ObjectNumber | null>(null);
+  const [open, setOpen] = useState<ObjectNumber | 'turn' | null>(null);
   const { moves } = objects;
   const line = (number: ObjectNumber, label: string, set: SetMetres) => (
     <NumberLine
@@ -282,20 +282,15 @@ export function StudioObjectSheet({
       {picked.round ? null : line('depth', words.objectDepth, picked.depth)}
       {line('height', words.objectHeight, picked.height)}
       {line('keepClear', words.objectKeepClear, picked.keepClear)}
-      <div className="hg-studio-object-switches">
-        <Switch
-          checked={picked.castsShadow}
-          label={words.objectCastsShadow}
-          toggleAt="end"
-          onChange={(on) => moves.switchTo('castsShadow', on)}
+      {/* A thing round in plan looks the same at any turn, and a find is turned by the scan. */}
+      {picked.turnable ? (
+        <TurnLine
+          {...{ picked, objects, entry, words }}
+          open={open === 'turn'}
+          onOpen={() => setOpen(open === 'turn' ? null : 'turn')}
         />
-        <Switch
-          checked={picked.blocksPanels}
-          label={words.objectBlocksPanels}
-          toggleAt="end"
-          onChange={(on) => moves.switchTo('blocksPanels', on)}
-        />
-      </div>
+      ) : null}
+      <SheetSwitches picked={picked} objects={objects} words={words} />
     </div>
   );
 }

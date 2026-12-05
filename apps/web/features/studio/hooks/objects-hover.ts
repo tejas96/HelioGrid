@@ -4,6 +4,7 @@ import type { GroundPoint } from '@heliogrid/domain';
 import { useDesktopShell } from '@heliogrid/ui';
 import { type PointerEvent, type RefObject, useEffect, useRef } from 'react';
 import type { StudioDrive } from '../components/camera-drive';
+import { onTurnHandle, turnHandleOf, turnTowards } from '../components/objects-turn-handle';
 import { pointerScaleAt } from '../snap-reach';
 
 interface Press {
@@ -14,10 +15,13 @@ interface Press {
 export const onObjectMark = (target: EventTarget | null) =>
   target instanceof Element && target.closest('[data-object-mark]') !== null;
 
-/** The line of sight through a point of the page, at each height. */
+/**
+ * The line of sight through a point of the page, at each height; in the top view, where the things
+ * lie flat as the roofs do, the same point of the ground at every height.
+ */
 const sightThrough =
   (drive: RefObject<StudioDrive | null>, x: number, y: number) => (heightM: number) =>
-    drive.current?.groundAt(x, y, heightM) ?? null;
+    drive.current?.groundAt(x, y, drive.current.flat ? 0 : heightM) ?? null;
 
 /**
  * While a kind waits to be placed (`T-M05-003`, frame 7), a mouse over the model carries its glass
@@ -130,11 +134,18 @@ const DRAG_PX = 6;
  * press that never moves is a tap. Each part returns `true` when the press was the drag's.
  */
 export function useObjectsDrag(
-  studio: Pick<StudioScreen, 'objects'>,
+  studio: Pick<StudioScreen, 'objects' | 'objectsDrawn' | 'editing'>,
   drive: RefObject<StudioDrive | null>,
 ) {
-  // The press held, and the finger or mouse that holds it: another finger is the camera's.
-  const held = useRef<{ x: number; y: number; moved: boolean; pointer: number } | null>(null);
+  // The press held, and the finger or mouse that holds it: another finger is the camera's. A
+  // press on the turn handle turns the thing round its middle instead of moving it.
+  const held = useRef<{
+    x: number;
+    y: number;
+    moved: boolean;
+    pointer: number;
+    turn: { readonly middle: GroundPoint } | null;
+  } | null>(null);
   const { moves, here } = studio.objects;
   const sightOf = (x: number, y: number) => sightThrough(drive, x, y);
   const letGo = () => {
@@ -144,12 +155,16 @@ export function useObjectsDrag(
   return {
     down: (event: PointerEvent<HTMLDivElement>): boolean => {
       const own = !here || !event.nativeEvent.isTrusted || event.button !== 0;
-      if (own || !event.isPrimary || onObjectMark(event.target)) return false;
-      if (!moves.grab(sightOf(event.clientX, event.clientY))) return false;
+      if (own || !event.isPrimary) return false;
+      // The turn handle wins over a length's figure, whose finger target may reach over it.
+      const turn = turnPressed(studio, drive.current, event);
+      if (turn === null && onObjectMark(event.target)) return false;
+      if (turn === null && !moves.grab(sightOf(event.clientX, event.clientY))) return false;
       // Before the camera hears the press: it holds still, and the holder keeps the pointer.
       drive.current?.hold(true);
       event.currentTarget.setPointerCapture(event.pointerId);
-      held.current = { x: event.clientX, y: event.clientY, moved: false, pointer: event.pointerId };
+      const { clientX: x, clientY: y, pointerId: pointer } = event;
+      held.current = { x, y, moved: false, pointer, turn };
       return true;
     },
     move: (event: PointerEvent<HTMLDivElement>): boolean => {
@@ -158,7 +173,10 @@ export function useObjectsDrag(
       if (!press.moved && Math.hypot(event.clientX - press.x, event.clientY - press.y) > DRAG_PX) {
         press.moved = true;
       }
-      if (press.moved) {
+      if (press.moved && press.turn !== null) {
+        const at = drive.current?.groundAt(event.clientX, event.clientY, 0) ?? null;
+        if (at !== null) moves.slideTurn(turnTowards(press.turn.middle, at, event.shiftKey));
+      } else if (press.moved) {
         const { clientX: x, clientY: y } = event;
         moves.dragTo(
           sightOf(x, y),
@@ -177,9 +195,11 @@ export function useObjectsDrag(
       // Another finger lifting while one holds the thing: the drag goes on.
       if (event.pointerId !== press.pointer) return true;
       letGo();
-      if (press.moved) moves.drop();
+      // A turn is kept as it was let go, one Undo step; a press on the handle is never a tap.
+      if (press.turn !== null) moves.keep();
+      else if (press.moved) moves.drop();
       else moves.dropCancel();
-      return press.moved;
+      return press.moved || press.turn !== null;
     },
     /**
      * The system took a press away: the drag ends when it was the drag's own finger, or when
@@ -189,9 +209,29 @@ export function useObjectsDrag(
       const press = held.current;
       if (press === null || (event !== undefined && event.pointerId !== press.pointer)) return;
       letGo();
-      moves.dropCancel();
+      if (press.turn !== null) moves.keep();
+      else moves.dropCancel();
     },
   };
+}
+
+/**
+ * A press on the picked thing's turn handle, in the top view, by a person who may change the
+ * design: the thing's middle it turns round; `null` for any other press.
+ */
+function turnPressed(
+  studio: Pick<StudioScreen, 'objectsDrawn' | 'editing'>,
+  drive: StudioDrive | null,
+  event: PointerEvent<HTMLDivElement>,
+): { readonly middle: GroundPoint } | null {
+  if (drive === null || !drive.flat || studio.editing.kind !== 'editor') return null;
+  const turn = turnHandleOf(studio.objectsDrawn.shown);
+  const { clientX: x, clientY: y } = event;
+  const touch = event.pointerType !== 'mouse';
+  const at = drive.groundAt(x, y, 0);
+  const scale = pointerScaleAt(drive, x, y, touch);
+  if (turn === null || at === null || scale === undefined) return null;
+  return onTurnHandle(turn.handle, at, scale.metresPerPixel, touch) ? turn : null;
 }
 
 /** Whether a key comes from a field, where it is the field's. */

@@ -48,6 +48,34 @@ export type ObjectKind = keyof typeof ROOF_KINDS | keyof typeof ROUND_KINDS;
 /** Every kind, in the + list's order: the roof's, then near the roof, then the ground's. */
 export const OBJECT_KINDS = Object.keys(OBJECT_KIND_FACTS) as readonly ObjectKind[];
 
+/** The models round in plan: a tree's crown, a round tank, a pole, a vent, a well. */
+const ROUND_IN_PLAN: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
+  'tree',
+  'palm',
+  'bush',
+  'electric_pole',
+  'street_light',
+  'water_tower',
+  'wind_turbine',
+  'well',
+  'borewell',
+  'pond',
+  'water_tank',
+  'dish',
+  'turbo_vent',
+  'vent_pipe',
+  'lightning_arrester',
+  'flag_pole',
+]);
+
+/**
+ * A kind lies as a circle in the flat top view (`T-M05-003`; owner 2026-12-05, as Reslink draws a
+ * tree): a plain round, or a model round in plan. A circle looks the same at every turn, so a thing
+ * of such a kind has no turn to set.
+ */
+export const objectRoundInPlan = (kind: ObjectKind): boolean =>
+  OBJECT_KIND_FACTS[kind].form === 'round' || ROUND_IN_PLAN.has(kind);
+
 /** A switch with who set it; absent on a thing, the kind's own value holds. */
 export interface SetSwitch {
   readonly on: boolean;

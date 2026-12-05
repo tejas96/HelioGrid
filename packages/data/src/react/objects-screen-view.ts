@@ -28,6 +28,8 @@ export interface ObjectShown {
   readonly id: string;
   readonly kind: ObjectKind;
   readonly form: ObjectForm;
+  /** It lies as a circle in the flat top view (`objectRoundInPlan`): a crown, a round tank. */
+  readonly roundInPlan: boolean;
   /** Its model's file name, without its level; `null` for a plain form. */
   readonly model: string | null;
   /** The model's own size, which the thing's size stretches: the kind's usual size. */
@@ -72,6 +74,10 @@ export interface ObjectPicked {
   readonly depth: SetMetres;
   readonly height: SetMetres;
   readonly keepClear: SetMetres;
+  /** Its turn, in degrees clockwise from north, in (-180, 180]; a held turn shows here. */
+  readonly turnDeg: number;
+  /** A person may turn it: added by hand, with sides to turn (not round in plan, no outline). */
+  readonly turnable: boolean;
   readonly castsShadow: boolean;
   readonly blocksPanels: boolean;
   /** A stair or lift room found by the scan: the Roof step's, never a thing here. */
@@ -165,6 +171,10 @@ export interface ObjectsMoves {
   /** The number held is kept: one Undo step. */
   readonly keep: () => void;
   readonly set: (number: ObjectNumber, metres: number) => void;
+  /** The turn held on its slider, shown before it is kept (`keep`). */
+  readonly slideTurn: (degrees: number) => void;
+  /** The turn typed: one Undo step. */
+  readonly setTurn: (degrees: number) => void;
   readonly reset: (number: ObjectNumber) => void;
   readonly switchTo: (name: ObjectSwitch, on: boolean) => void;
   readonly addAll: () => void;

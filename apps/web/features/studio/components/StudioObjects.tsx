@@ -21,7 +21,7 @@ import {
 } from 'three';
 import { type ModelPart, modelFileOf, useModelParts } from './object-models';
 import type { ObjectLengthInScene } from './objects-bar-note';
-import { KeepClearBand, PullGuides, Ring, SideLengths, SunLabel } from './StudioObjectMarks';
+import { Ring, ThingMarks } from './StudioObjectMarks';
 
 /**
  * What stands on and round the roof, in 3D (`T-M05-003`): each kind's real model, one instanced
@@ -294,14 +294,7 @@ export const StudioObjects = memo(function StudioObjects({
           <Ring key={`ring:${thing.id}`} thing={thing} palette={palette} />
         ),
       )}
-      {things.map((thing) =>
-        thing.keepClearM === null ? null : (
-          <KeepClearBand key={`band:${thing.id}`} thing={thing} palette={palette} />
-        ),
-      )}
-      <SunLabel things={things} label={sunLabel} />
-      <SideLengths lengths={lengths} palette={palette} onOpen={openLength} />
-      <PullGuides guides={guides} upM={guidesUpM} palette={palette} />
+      <ThingMarks {...{ things, palette, sunLabel, lengths, openLength, guides, guidesUpM }} />
     </group>
   );
 });

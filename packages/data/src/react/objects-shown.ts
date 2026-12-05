@@ -10,6 +10,7 @@ import {
   objectFootAt,
   objectKeepClearOf,
   objectKindOf,
+  objectRoundInPlan,
   objectSwitchOf,
   type Roof,
   type RoofScene,
@@ -58,11 +59,12 @@ function placedShown(object: SiteObject, context: PlacedContext): ObjectShown {
   const isPicked = pickedId === object.id;
   const inHand = isPicked ? held : null;
   const size = (number: ObjectNumber, set: number) =>
-    inHand?.number === number ? inHand.metres : set;
+    inHand !== null && inHand.number === number && 'metres' in inHand ? inHand.metres : set;
   return {
     id: object.id,
     kind: objectKindOf(object.kind),
     form: facts.form,
+    roundInPlan: objectRoundInPlan(objectKindOf(object.kind)),
     model: facts.model,
     modelSize: facts.size,
     drawn: plan.get(object.id) ?? 'lod0',
@@ -74,7 +76,7 @@ function placedShown(object: SiteObject, context: PlacedContext): ObjectShown {
     width: size('width', object.width.metres),
     depth: size('depth', facts.form === 'round' ? object.width.metres : object.depth.metres),
     height: size('height', object.height.metres),
-    turnDeg: object.turnDeg,
+    turnDeg: inHand?.number === 'turn' ? inHand.degrees : object.turnDeg,
     outline:
       object.outline?.map((p) => ({ east: p.east + s.east, north: p.north + s.north })) ?? null,
     look: on ? 'real' : 'glass',
@@ -117,6 +119,7 @@ function foundShown(
     id,
     kind: thing.kind,
     form: facts.form,
+    roundInPlan: objectRoundInPlan(thing.kind),
     model: facts.model,
     modelSize: facts.size,
     drawn: plan.get(id) ?? 'lod0',
@@ -145,6 +148,7 @@ function ghostShown(state: ObjectsStepState, hover: HoverSpot | null): ObjectSho
     id: 'ghost',
     kind: job.what,
     form: facts.form,
+    roundInPlan: objectRoundInPlan(job.what),
     model: facts.model,
     modelSize: facts.size,
     drawn: 'lod0',

@@ -253,3 +253,35 @@ export function PullGuides({
     />
   ));
 }
+
+/** The marks round the thing in hand, in 3D and flat alike: its band, its Sun label, its lengths and guides. */
+export function ThingMarks({
+  things,
+  palette,
+  sunLabel,
+  lengths,
+  openLength,
+  guides,
+  guidesUpM,
+}: {
+  things: readonly ObjectShown[];
+  palette: ThemePalette;
+  sunLabel: TranslatedText | null;
+  lengths: readonly ObjectLengthInScene[];
+  openLength: ((side: number) => void) | null;
+  guides: readonly GuideSpan[];
+  guidesUpM: number;
+}) {
+  return (
+    <>
+      {things.map((thing) =>
+        thing.keepClearM === null ? null : (
+          <KeepClearBand key={`band:${thing.id}`} thing={thing} palette={palette} />
+        ),
+      )}
+      <SunLabel things={things} label={sunLabel} />
+      <SideLengths lengths={lengths} palette={palette} onOpen={openLength} />
+      <PullGuides guides={guides} upM={guidesUpM} palette={palette} />
+    </>
+  );
+}
