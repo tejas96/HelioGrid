@@ -1,11 +1,12 @@
 'use client';
-import type { ObjectPicked, ObjectsScreen } from '@heliogrid/data/react';
-import type { MeasurementSystem, ObjectNumber, SetMetres } from '@heliogrid/domain';
-import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
+import { type ObjectPicked, type ObjectsScreen, objectNumberTyped } from '@heliogrid/data/react';
+import type { MeasurementSystem, NumberEntry, ObjectNumber, SetMetres } from '@heliogrid/domain';
+import { numberFieldWords, type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
 import {
   Button,
   IconButton,
+  NumberField,
   Pressable,
   ShellGlyph,
   Slider,
@@ -129,7 +130,16 @@ export function StudioObjectBar({
   );
 }
 
-/** One number's row: its name and value; a tap opens its slider with − and +. */
+/** Slider or box, as the person picked last (`T-M05-002` *Values*), and how to change it. */
+interface Entry {
+  readonly entry: NumberEntry;
+  readonly choose: (entry: NumberEntry) => void;
+}
+
+/**
+ * One number's row: its name and value; a tap opens it — the slider first, with − and +, and the
+ * small switch beside it that turns it into a box to type, and back (`T-M05-002` *Values*).
+ */
 function NumberLine({
   label,
   number,
@@ -139,6 +149,8 @@ function NumberLine({
   onOpen,
   objects,
   units,
+  entry,
+  words,
 }: {
   label: string;
   number: ObjectNumber;
@@ -149,10 +161,16 @@ function NumberLine({
   onOpen: () => void;
   objects: ObjectsScreen;
   units: MeasurementSystem;
+  entry: Entry;
+  words: StudioCanvasWords;
 }) {
   const format = useFormat();
   const t = useTranslate();
   const text = (metres: number) => format.roofHeight(metres, units);
+  // A value past the slider's ends is typed: the slider would cut it to an end.
+  const outside = set.metres < ends[0] || set.metres > ends[1];
+  const typing = entry.entry === 'box' || outside;
+  const typed = objectNumberTyped(number, set.metres, units);
   return (
     <div className="hg-studio-object-row" data-open={open}>
       <Pressable
@@ -164,18 +182,45 @@ function NumberLine({
         <span className="hg-sheet-row-value">{text(set.metres)}</span>
       </Pressable>
       {open ? (
-        <Slider
-          value={set.metres}
-          min={ends[0]}
-          max={ends[1]}
-          step={0.05}
-          label={label as never}
-          labelSpokenOnly
-          format={text}
-          words={sliderWords(t)}
-          onInput={(value) => objects.moves.slide(number, value)}
-          onCommit={() => objects.moves.keep()}
-        />
+        <div className="hg-studio-object-row-body">
+          {typing ? (
+            <NumberField
+              label={label as never}
+              labelSpokenOnly
+              value={typed.value}
+              min={typed.min}
+              max={typed.max}
+              step={typed.step}
+              unit={typed.unit}
+              density="functional"
+              words={numberFieldWords(t)}
+              focusRequest={1}
+              onCommit={(value) => objects.moves.set(number, typed.back(value))}
+            />
+          ) : (
+            <Slider
+              value={set.metres}
+              min={ends[0]}
+              max={ends[1]}
+              step={0.05}
+              label={label as never}
+              labelSpokenOnly
+              format={text}
+              words={sliderWords(t)}
+              onInput={(value) => objects.moves.slide(number, value)}
+              onCommit={() => objects.moves.keep()}
+            />
+          )}
+          <IconButton
+            label={typing ? words.slideLength : words.typeLength}
+            variant="ghost"
+            pressed={typing}
+            disabled={outside}
+            onClick={() => entry.choose(typing ? 'slider' : 'box')}
+          >
+            <ShellGlyph name="keyboard" size="md" />
+          </IconButton>
+        </div>
       ) : null}
     </div>
   );
@@ -192,12 +237,15 @@ export function StudioObjectSheet({
   units,
   words,
   phone,
+  entry,
 }: {
   picked: ObjectPicked;
   objects: ObjectsScreen;
   units: MeasurementSystem;
   words: StudioCanvasWords;
   phone: boolean;
+  /** Each number's slider or box, as the person picked last. */
+  entry: Entry;
 }) {
   const [open, setOpen] = useState<ObjectNumber | null>(null);
   const { moves } = objects;
@@ -212,6 +260,8 @@ export function StudioObjectSheet({
       onOpen={() => setOpen(open === number ? null : number)}
       objects={objects}
       units={units}
+      entry={entry}
+      words={words}
     />
   );
   return (

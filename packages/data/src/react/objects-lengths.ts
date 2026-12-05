@@ -5,9 +5,11 @@ import {
   lengthTyped,
   type MeasurementSystem,
   type ObjectBox,
+  type ObjectNumber,
   type ObjectSide,
   type ObjectSideLength,
   type ObjectSpot,
+  objectNumberEnds,
   objectPulled,
   objectSideLengths,
   objectSpotAt,
@@ -110,4 +112,14 @@ export function objectGapSlide(metres: number) {
 /** A gap as its box takes it: in metres, or feet where feet are used. */
 export function objectGapTyped(metres: number, units: MeasurementSystem): RoofNumberTyped {
   return lengthTyped(metres, { min: 0, max: GAP_TYPED_MAX_M }, units);
+}
+
+/** A sheet number as its box takes it (`T-M05-002` *Values*): in metres or feet, inside what the wire takes. */
+export function objectNumberTyped(
+  number: ObjectNumber,
+  metres: number,
+  units: MeasurementSystem,
+): RoofNumberTyped {
+  const [min, max] = objectNumberEnds(number);
+  return lengthTyped(metres, { min, max }, units);
 }

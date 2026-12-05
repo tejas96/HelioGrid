@@ -45,6 +45,7 @@ export function StudioFootSheet({
         units={studio.units}
         words={words}
         phone={phone}
+        entry={{ entry: studio.numberEntry, choose: studio.moves.chooseNumberEntry }}
       />
     );
   }

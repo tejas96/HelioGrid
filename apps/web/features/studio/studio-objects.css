@@ -187,3 +187,15 @@
 .hg-studio-object-gap-row {
   justify-content: flex-end;
 }
+
+/* An open number: its slider (or its box) and the small switch between them, in one row. */
+.hg-studio-object-row-body {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.hg-studio-object-row-body > :first-child {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}

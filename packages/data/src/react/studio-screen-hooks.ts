@@ -9,7 +9,13 @@ export type {
   LidarSheet,
 } from './lidar-view';
 export type { LineUpMoves, LineUpScreen } from './line-up-view';
-export { type ObjectLengthShown, objectGapSlide, objectGapTyped } from './objects-lengths';
+export { objectsEnterOf } from './objects-keys';
+export {
+  type ObjectLengthShown,
+  objectGapSlide,
+  objectGapTyped,
+  objectNumberTyped,
+} from './objects-lengths';
 export type {
   FoundCounts,
   ObjectListed,

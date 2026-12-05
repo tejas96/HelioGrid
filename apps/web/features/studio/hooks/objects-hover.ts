@@ -1,5 +1,5 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
+import { objectsEnterOf, type StudioScreen } from '@heliogrid/data/react';
 import type { GroundPoint } from '@heliogrid/domain';
 import { useDesktopShell } from '@heliogrid/ui';
 import { type PointerEvent, type RefObject, useEffect, useRef } from 'react';
@@ -190,6 +190,46 @@ const inField = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
 
+/** A control that answers Enter itself: a button, a link, a box to type in; a slider does not. */
+const ownsEnter = (target: EventTarget | null) =>
+  target instanceof HTMLElement &&
+  (target.closest('button, a, [role="button"], [role="radio"], [role="tab"]') !== null ||
+    (inField(target) && !(target instanceof HTMLInputElement && target.type === 'range')));
+
+/** Enter runs the main act of what is in hand, unless the control it was pressed on answers it. */
+function enterPressed(event: KeyboardEvent, enter: (() => void) | null): void {
+  // A button's Enter is its own, and a typed number's; a slider's is the act's.
+  if (enter === null || ownsEnter(event.target)) return;
+  event.preventDefault();
+  enter();
+}
+
+/** What the step's keys read as they are now. */
+interface KeysNow {
+  readonly enter: (() => void) | null;
+  readonly panel: boolean;
+  readonly job: boolean;
+  readonly picked: boolean;
+  readonly editable: boolean;
+  readonly moves: StudioScreen['objects']['moves'];
+}
+
+/** A key pressed in the Objects step: Enter, Esc, Delete or Backspace, each as `keyAct` says. */
+function objectsKeyed(event: KeyboardEvent, now: KeysNow): void {
+  if (event.defaultPrevented) return;
+  if (event.key === 'Enter') {
+    enterPressed(event, now.enter);
+    return;
+  }
+  if (inField(event.target) || now.panel) return;
+  const act = keyAct(event.key, now);
+  if (act === null) return;
+  event.preventDefault();
+  if (act === 'stop') now.moves.stop();
+  else if (act === 'let_go') now.moves.pick(null);
+  else now.moves.remove();
+}
+
 /** What a key does in the Objects step, or `null`. */
 function keyAct(
   key: string,
@@ -209,18 +249,13 @@ export function useObjectsKeys(objects: StudioScreen['objects'], editable: boole
   const job = state.job !== null;
   const picked = state.picked !== null;
   const panel = state.panel !== null;
+  // Enter: the main act of what is in hand (`objectsEnterOf`): Place, Move it here, Keep.
+  const enter = objectsEnterOf(objects, editable);
   useEffect(() => {
     if (!here) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || inField(event.target) || panel) return;
-      const act = keyAct(event.key, { job, picked, editable });
-      if (act === null) return;
-      event.preventDefault();
-      if (act === 'stop') moves.stop();
-      else if (act === 'let_go') moves.pick(null);
-      else moves.remove();
-    };
+    const onKey = (event: KeyboardEvent) =>
+      objectsKeyed(event, { enter, panel, job, picked, editable, moves });
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [here, moves, job, picked, panel, editable]);
+  }, [here, moves, job, picked, panel, editable, enter]);
 }
