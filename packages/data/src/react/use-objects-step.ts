@@ -258,7 +258,8 @@ export function useObjectsStep(input: ObjectsInput): {
       }),
     [state, offered, found, full, input.designFull, picked, checkTotal, bump],
   );
-  const { kinds, shadeCuts, sunShare } = useObjectsReads(state, document, scene, input);
+  const reads = { ...input, shown, pickedId: picked?.id ?? null };
+  const { kinds, shadeCuts, sunShare } = useObjectsReads(state, document, scene, reads);
   const count = objects.length;
   const previewCount = preview.length;
   const aimed = state.job?.kind === 'placing' && hover !== null;

@@ -1,7 +1,6 @@
 import {
   type GroundPoint,
   mirroredOf,
-  type ObjectPick,
   type ObjectRows,
   type ObjectsStepEvent,
   type ObjectsStepState,
@@ -11,7 +10,7 @@ import {
   objectReseated,
   objectSpotAt,
   objectsAdded,
-  objectsOf,
+  type Roof,
   type RoofScene,
   rowsCount,
   rowsOf,
@@ -19,7 +18,7 @@ import {
   type SiteObject,
   type StudioDocument,
 } from '@heliogrid/domain';
-import { bestSpotOf, objectShadeOf, sunTakenOf } from '@heliogrid/domain/studio-kernel';
+import { bestSpotOf, objectShadeOf, sunTakenMostOf } from '@heliogrid/domain/studio-kernel';
 import { useMemo } from 'react';
 import { aKey } from '../client/creation-key';
 import type { ObjectShadeCut } from './site-layer';
@@ -124,28 +123,45 @@ export function copiesMoves(context: CopiesContext) {
   };
 }
 
-/** The share of its roof's yearly sun the picked thing takes, worked out once per change. */
+/** A thing as the scene shows it: where it stands, its size, its foot above the datum. */
+interface ThingStanding {
+  readonly id: string;
+  readonly at: GroundPoint;
+  readonly width: number;
+  readonly depth: number;
+  readonly height: number;
+  readonly footM: number;
+}
+
+/**
+ * The most of one roof's yearly sun the picked thing takes, wherever it stands — on its roof, on
+ * the ground beside one, found by the scan (frames 14, 15): worked out once per change of it.
+ */
 export function useSunTaken(
-  pick: ObjectPick | null,
-  document: StudioDocument | null,
+  pickedId: string | null,
+  shown: readonly ThingStanding[],
+  roofs: { readonly shown: readonly Roof[]; readonly levels: RoofScene['levels'] },
   place: { readonly latitude: number; readonly longitude: number } | null,
 ): number | null {
+  const thing = pickedId === null ? undefined : shown.find((each) => each.id === pickedId);
+  const found = thing !== undefined;
+  const east = thing?.at.east ?? 0;
+  const north = thing?.at.north ?? 0;
+  const halfWidth = (thing?.width ?? 0) / 2;
+  const halfDepth = (thing?.depth ?? 0) / 2;
+  const topM = (thing?.footM ?? 0) + (thing?.height ?? 0);
+  const { shown: drawn, levels } = roofs;
   return useMemo(() => {
-    if (pick?.kind !== 'placed' || document === null || place === null) return null;
-    const object = objectsOf(document).find((thing) => thing.id === pick.id);
-    const roof = document.roofs.find((each) => each.id === object?.on);
-    if (object === undefined || roof === undefined) return null;
-    return sunTakenOf({
-      at: object.at,
-      halfWidth: object.width.metres / 2,
-      halfDepth: object.depth.metres / 2,
-      heightM: object.height.metres,
-      keepClearM: 0,
-      roof: roof.corners,
-      place,
+    if (!found || place === null) return null;
+    return sunTakenMostOf({
+      ...{ at: { east, north }, halfWidth, halfDepth, topM, place },
+      roofs: drawn.map((roof, i) => ({
+        outline: roof.corners,
+        topM: levels[i]?.topM ?? Number.POSITIVE_INFINITY,
+      })),
       year: new Date().getUTCFullYear(),
     });
-  }, [pick, document, place]);
+  }, [found, east, north, halfWidth, halfDepth, topM, drawn, levels, place]);
 }
 
 /** No cut: one list for every render. */
@@ -159,6 +175,10 @@ export function useObjectsReads(
   input: {
     readonly sunOpen: boolean;
     readonly place: { readonly latitude: number; readonly longitude: number } | null;
+    readonly shownRoofs: readonly Roof[];
+    /** The things as the scene shows them, and the picked one's id. */
+    readonly shown: readonly ThingStanding[];
+    readonly pickedId: string | null;
   },
 ) {
   const kinds = useMemo(() => {
@@ -174,6 +194,15 @@ export function useObjectsReads(
         : objectShadeOf(document, scene).cuts,
     [document, objects, scene],
   );
-  const sunShare = useSunTaken(input.sunOpen ? state.picked : null, document, input.place);
+  const roofs = useMemo(
+    () => ({ shown: input.shownRoofs, levels: scene.levels }),
+    [input.shownRoofs, scene.levels],
+  );
+  const sunShare = useSunTaken(
+    input.sunOpen ? input.pickedId : null,
+    input.shown,
+    roofs,
+    input.place,
+  );
   return { kinds, shadeCuts, sunShare };
 }

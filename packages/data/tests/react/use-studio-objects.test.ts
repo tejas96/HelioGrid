@@ -13,6 +13,7 @@ import {
   mountedOver,
   origin,
   READS_ONLY_ROLE,
+  SANGLI,
 } from './studio-origin';
 
 /**
@@ -122,7 +123,7 @@ describe('the Objects step', () => {
         view.result.current.objects.moves.tapAt(down(-5 - i * 6, -5));
       });
     }
-    await waitFor(() => expect(view.result.current.objects.count).toBe(7));
+    await waitFor(() => expect(stored.saves.at(-1)?.objects).toHaveLength(7));
     act(() => view.result.current.objects.moves.pick(null));
     const trees = () => view.result.current.objectsDrawn.shown.filter((t) => t.kind === 'tree');
     const farthest = [...trees()].sort((a, b) => a.at.east - b.at.east)[0];
@@ -130,5 +131,25 @@ describe('the Objects step', () => {
     act(() => view.result.current.objects.moves.pick(farthest?.id ?? null));
     expect(trees().find((t) => t.id === farthest?.id)?.drawn).toBe('lod0');
     expect(trees().filter((t) => t.drawn === 'shade')).toHaveLength(1);
+  });
+
+  it('with the Sun open, a thing on the ground takes the roof’s sun only where it stands over the roof', async () => {
+    origin.site = { ...origin.site, pin: SANGLI.pin };
+    const view = await opened();
+    act(() => view.result.current.moves.openSun());
+    const at = (kind: 'tree' | 'bush', east: number) => {
+      act(() => view.result.current.objects.moves.pickKind(kind));
+      act(() => {
+        view.result.current.objects.moves.tapAt(down(east, -2));
+      });
+    };
+    // South of the roof, where the sun stands most of the year: a tree over the roof's top.
+    at('tree', 5);
+    await waitFor(() => expect(view.result.current.objects.count).toBe(1));
+    expect(view.result.current.objects.sunShare).toBeGreaterThan(0);
+    // A bush lower than the roof's top takes none.
+    at('bush', 2);
+    await waitFor(() => expect(stored.saves.at(-1)?.objects).toHaveLength(2));
+    expect(view.result.current.objects.sunShare).toBe(0);
   });
 });

@@ -115,3 +115,32 @@ export function sunTakenOf(input: BestSpotInput): number {
   if (cells === 0 || suns.length === 0) return 0;
   return Math.min(1, shadeOn(input.at, input, suns) / (cells * suns.length));
 }
+
+/** A thing anywhere — on its roof, on the ground beside one, found by the scan — and the roofs. */
+export interface SunTakenInput {
+  readonly at: GroundPoint;
+  readonly halfWidth: number;
+  readonly halfDepth: number;
+  /** Its top, above the datum the roofs' tops are measured from. */
+  readonly topM: number;
+  /** Each roof: its outline and its top above the datum. */
+  readonly roofs: readonly { readonly outline: readonly GroundPoint[]; readonly topM: number }[];
+  readonly place: Coordinate;
+  readonly year: number;
+}
+
+/**
+ * The Sun label's share (`T-M05-003`, frames 14 and 15): the most of any one roof's yearly sun the
+ * thing takes. Only the part of it above a roof's top can shade that roof, so a thing on its roof
+ * takes what its height casts there, and a tree no taller than a roof takes none of it.
+ */
+export function sunTakenMostOf(input: SunTakenInput): number {
+  let most = 0;
+  for (const roof of input.roofs) {
+    const heightM = input.topM - roof.topM;
+    if (heightM <= 0) continue;
+    const share = sunTakenOf({ ...input, heightM, keepClearM: 0, roof: roof.outline });
+    most = Math.max(most, share);
+  }
+  return most;
+}

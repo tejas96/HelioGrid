@@ -131,10 +131,16 @@ export function useObjectsInScene(
   words: StudioCanvasWords,
 ): ObjectsInScene {
   const format = useFormat();
-  const { sunShare, moves } = studio.objects;
+  const { sunShare, picked, moves } = studio.objects;
   const { shown, lengths, guides } = studio.objectsDrawn;
   const { units } = studio;
-  const sunLabel = sunShare === null ? null : words.objectSunShare(percentOf(sunShare));
+  // Turned to cast no shadow, the label says what the roof gains (frame 15).
+  const sunLabel =
+    sunShare === null
+      ? null
+      : picked?.castsShadow === false
+        ? words.objectSunGained(percentOf(sunShare))
+        : words.objectSunShare(percentOf(sunShare));
   // A reader's lengths are only read.
   const openLength = studio.editing.kind === 'editor' ? moves.openLength : null;
   const guidesUpM = lengths[0]?.upM ?? shown.find((thing) => thing.id === 'ghost')?.footM ?? 0;
