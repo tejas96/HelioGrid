@@ -12,7 +12,12 @@ import {
 import type { StudioDrive } from '../components/StudioCameraRig';
 import { pointerScaleAt } from '../snap-reach';
 import { keyFieldOf } from './key-field';
-import { objectsTookTap, useObjectsDrag, withObjectsHover } from './objects-hover';
+import {
+  objectsTookTap,
+  useObjectsDrag,
+  useObjectsMiddleAim,
+  withObjectsHover,
+} from './objects-hover';
 
 /** A press that moves less than this, in CSS pixels, is a tap; more moves the map. */
 const TAP_PX = 6;
@@ -136,6 +141,7 @@ export function useDrawPress(
   const [aim, setAim] = useState<{ x: number; y: number } | null>(null);
   // A press on the picked thing in the Objects step drags it (`T-M05-003`, frame 10).
   const thingDrag = useObjectsDrag(studio, drive);
+  useObjectsMiddleAim(studio, drive);
   // While drawing, a spot near the plan lies on its corner or its line (`T-M05-002d`, board 4.6).
   const magnet = studio.bar?.kind === 'drawing' && studio.bar.magnet;
   const groundAt = (x: number, y: number): GroundPoint | null => {
@@ -210,7 +216,7 @@ export function useDrawPress(
     }
   };
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
-    if (thingDrag.up()) {
+    if (thingDrag.up(event)) {
       press.current = null;
       return;
     }
@@ -222,7 +228,8 @@ export function useDrawPress(
     stopAiming();
     // Two fingers moved the map: nothing is placed when they lift.
     if (wasPinched || held === null || (held.moved && !aimed)) return;
-    if (!drawing && objectsTookTap(studio, drive, event.clientX, event.clientY)) return;
+    const touch = event.pointerType !== 'mouse';
+    if (!drawing && objectsTookTap(studio, drive, event.clientX, event.clientY, touch)) return;
     if (!drawing) onTapAt(event.clientX, event.clientY);
     // In 3D a tap is the roofs' own (their sheet): the ground under it is not what was tapped.
     if (studio.view !== 'top') return;

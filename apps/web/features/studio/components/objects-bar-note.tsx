@@ -6,6 +6,7 @@ import type {
   SteadyStudio,
   StudioScreen,
 } from '@heliogrid/data/react';
+import type { GuideSpan } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, useFormat } from '@heliogrid/ui';
 import { type ReactNode, useMemo } from 'react';
@@ -86,11 +87,18 @@ export interface ObjectsInScene {
   readonly sunLabel: TranslatedText | null;
   /** The lengths to the two nearest sides of the thing in hand, each with its words. */
   readonly lengths: readonly ObjectLengthInScene[];
+  /** A tap on a length opens its box; `null` for a reader and while a drag holds the thing. */
+  readonly openLength: ((side: number) => void) | null;
+  /** The walls and edges the thing in hand is pulled flush to, and the height they are drawn at. */
+  readonly guides: readonly GuideSpan[];
+  readonly guidesUpM: number;
 }
 
 /** A length as the scene draws it, its figure written out. */
 export interface ObjectLengthInScene extends ObjectLengthShown {
   readonly text: string;
+  /** Its spoken name as a control: the gap now, and that a tap changes it. */
+  readonly label: TranslatedText;
 }
 
 const PERCENT = 100;
@@ -100,23 +108,29 @@ const percentOf = (share: number) =>
   share > 0 && share * PERCENT < 1 / 2 ? '<1%' : `${Math.round(share * PERCENT)}%`;
 
 export function useObjectsInScene(
-  studio: Pick<StudioScreen, 'objects' | 'objectsDrawn' | 'units'>,
+  studio: Pick<StudioScreen, 'objects' | 'objectsDrawn' | 'units' | 'editing'>,
   words: StudioCanvasWords,
 ): ObjectsInScene {
   const format = useFormat();
-  const { sunShare } = studio.objects;
-  const { shown, lengths } = studio.objectsDrawn;
+  const { sunShare, moves } = studio.objects;
+  const { shown, lengths, guides } = studio.objectsDrawn;
   const { units } = studio;
   const sunLabel = sunShare === null ? null : words.objectSunShare(percentOf(sunShare));
+  // A reader's lengths are only read.
+  const openLength = studio.editing.kind === 'editor' ? moves.openLength : null;
+  const guidesUpM = lengths[0]?.upM ?? shown.find((thing) => thing.id === 'ghost')?.footM ?? 0;
   return useMemo(
     () => ({
       shown,
       sunLabel,
-      lengths: lengths.map((length) => ({
-        ...length,
-        text: format.roofLength(length.metres, units, false),
-      })),
+      lengths: lengths.map((length) => {
+        const text = format.roofLength(length.metres, units, false);
+        return { ...length, text, label: words.objectGapEdit(text) };
+      }),
+      openLength,
+      guides,
+      guidesUpM,
     }),
-    [shown, sunLabel, lengths, format, units],
+    [shown, sunLabel, lengths, format, units, words, openLength, guides, guidesUpM],
   );
 }

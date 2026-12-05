@@ -1,8 +1,10 @@
 import {
   type FoundObject,
   type GroundPoint,
+  OBJECT_KIND_FACTS,
   type ObjectsStepEvent,
   type ObjectsStepState,
+  objectGapSet,
   objectMoved,
   objectOfKind,
   objectSpotAt,
@@ -11,10 +13,13 @@ import {
   type RoofScene,
   type SightAt,
   type StudioDocument,
+  snapReachM,
 } from '@heliogrid/domain';
 import { aKey } from '../client/creation-key';
+import { type ObjectLengthShown, spotPulled } from './objects-lengths';
 import { type DragSpot, type HoverSpot, hitOf, neighbourAt, shiftsOf } from './objects-screen-of';
 import type { ObjectShown } from './objects-screen-view';
+import type { PointerScale } from './roof-step-view';
 
 /**
  * What the hand does on the model in the Objects step (`T-M05-003`, frames 7 and 10): the copy that
@@ -32,7 +37,10 @@ export interface HandContext {
   readonly shownRoofs: readonly Roof[];
   readonly shown: readonly ObjectShown[];
   readonly offered: readonly FoundObject[];
+  readonly hover: HoverSpot | null;
   readonly setHover: (hover: HoverSpot | null) => void;
+  /** The lengths of the thing in hand, as drawn now. */
+  readonly lengths: readonly ObjectLengthShown[];
   readonly drag: DragSpot | null;
   readonly setDrag: (drag: DragSpot | null) => void;
 }
@@ -47,36 +55,73 @@ const straightDown =
 const roofIdOf = (document: StudioDocument, roof: number | null): string | null =>
   roof === null ? null : (document.roofs[roof]?.id ?? null);
 
+/** The pull's reach where the pointer is: none where it is not known. */
+const reachOf = (scale: PointerScale | undefined) =>
+  scale === undefined ? 0 : snapReachM(scale.metresPerPixel, scale.touch);
+
 export function handMoves(context: HandContext) {
-  const { present, commit, dispatch, state, scene, shown, drag, setDrag } = context;
+  const { present, commit, dispatch, state, scene, shown, drag, setDrag, hover } = context;
   /** A place on screen, back at its place in the design: off its roof's shift on the picture. */
   const placeOf = (document: StudioDocument, at: GroundPoint, roof: number | null) => {
     const on = roofIdOf(document, roof);
     const shift = shiftsOf(document, context.shownRoofs)(on);
     return { at: { east: at.east - shift.east, north: at.north - shift.north }, on };
   };
+  /** Where the kind waiting would stand under a sight, pulled to the walls and edges near it. */
+  const placingSpot = (sight: SightAt, scale?: PointerScale): HoverSpot | null => {
+    if (state.job?.kind !== 'placing') return null;
+    const spot = objectSpotAt(scene, sight);
+    const { width, depth } = OBJECT_KIND_FACTS[state.job.what].size;
+    const box = { halfWidth: width / 2, halfDepth: depth / 2, turnDeg: 0 };
+    return spot === null ? null : spotPulled(scene, spot, box, reachOf(scale));
+  };
+  const place = (document: StudioDocument, spot: HoverSpot) => {
+    if (state.job?.kind !== 'placing') return;
+    const kind = state.job.what;
+    const at = placeOf(document, spot, spot.roof);
+    const object = neighbourAt(kind, at.at, context.offered) ?? objectOfKind(aKey(), kind, at);
+    if (!commit(objectsAdded(document, [object]))) return;
+    context.setHover(null);
+    dispatch({ type: 'placed', id: object.id, kind });
+  };
+  /** The length whose box is open, as drawn now. */
+  const lengthOpen = () => context.lengths.find((length) => length.side === state.length?.side);
   return {
-    /** The pointer over the model, while a kind waits: its glass copy stands under it. */
-    hoverAt: (sight: SightAt | null) => {
-      if (sight === null || state.job?.kind !== 'placing') {
-        context.setHover(null);
-        return;
-      }
-      const spot = objectSpotAt(scene, sight);
-      context.setHover(spot === null ? null : { ...spot.at, roof: spot.roof, up: spot.upM });
+    /** The pointer over the model, while a kind waits: its glass copy stands under it, pulled. */
+    hoverAt: (sight: SightAt | null, scale?: PointerScale): boolean => {
+      if (sight === null) return false;
+      const spot = placingSpot(sight, scale);
+      if (spot !== null) context.setHover(spot);
+      return spot !== null;
     },
     /** A tap while a kind waits: it lands where the tap meets a roof, a face or the ground. */
-    placeAt: (document: StudioDocument, sight: SightAt) => {
-      if (state.job?.kind !== 'placing') return;
-      const kind = state.job.what;
-      const spot = objectSpotAt(scene, sight);
+    placeAt: (document: StudioDocument, sight: SightAt, scale?: PointerScale) => {
+      const spot = placingSpot(sight, scale);
+      if (spot !== null) place(document, spot);
+    },
+    /** The slim pill's act: the copy waiting is placed where it stands. */
+    placeHere: () => {
+      const document = present();
+      if (document !== null && hover !== null) place(document, hover);
+    },
+    openLength: (side: number) => {
+      const length = context.lengths.find((each) => each.side === side);
+      if (length !== undefined) dispatch({ type: 'open_length', side, metres: length.metres });
+    },
+    /** A gap typed: the copy waiting, or the thing picked, moves until its gap is that length. */
+    setLength: (metres: number) => {
+      const document = present();
+      const length = lengthOpen();
+      const thing = shown.find((each) => each.id === 'ghost') ?? pickedThing(shown);
+      if (document === null || length === undefined || thing === undefined) return;
+      const spot = objectSpotAt(scene, straightDown(objectGapSet(thing.at, length, metres)));
+      dispatch({ type: 'close_panel' });
       if (spot === null) return;
-      const place = placeOf(document, spot.at, spot.roof);
-      const object =
-        neighbourAt(kind, place.at, context.offered) ?? objectOfKind(aKey(), kind, place);
-      if (!commit(objectsAdded(document, [object]))) return;
-      context.setHover(null);
-      dispatch({ type: 'placed', id: object.id, kind });
+      if (thing.id === 'ghost') {
+        context.setHover({ ...spot.at, roof: spot.roof, up: spot.upM, guides: [] });
+        return;
+      }
+      commit(objectMoved(document, thing.id, placeOf(document, spot.at, spot.roof)));
     },
     grab: (sight: SightAt): boolean => {
       const pick = state.picked;
@@ -96,11 +141,13 @@ export function handMoves(context: HandContext) {
         north: thing.at.north,
         roof: thing.roof,
         up: thing.footM,
+        guides: [],
         grip: { east: thing.at.east - under.east, north: thing.at.north - under.north },
+        box: { halfWidth: thing.width / 2, halfDepth: thing.depth / 2, turnDeg: thing.turnDeg },
       });
       return true;
     },
-    dragTo: (sight: SightAt) => {
+    dragTo: (sight: SightAt, scale?: PointerScale) => {
       if (drag === null) return;
       const under = objectSpotAt(scene, sight);
       if (under === null) return;
@@ -108,10 +155,10 @@ export function handMoves(context: HandContext) {
         east: under.at.east + drag.grip.east,
         north: under.at.north + drag.grip.north,
       };
-      // It stands on what is under its middle: a roof's top, a face, or the ground.
+      // It stands on what is under its middle — a roof's top, a face, or the ground — pulled.
       const spot = objectSpotAt(scene, straightDown(middle));
       if (spot === null) return;
-      setDrag({ ...drag, ...spot.at, roof: spot.roof, up: spot.upM });
+      setDrag({ ...drag, ...spotPulled(scene, spot, drag.box, reachOf(scale)) });
     },
     drop: () => {
       const document = present();
@@ -122,3 +169,7 @@ export function handMoves(context: HandContext) {
     dropCancel: () => setDrag(null),
   };
 }
+
+/** The placed thing picked, as drawn. */
+const pickedThing = (shown: readonly ObjectShown[]) =>
+  shown.find((thing) => thing.ring === 'picked' && !thing.id.startsWith('found:'));

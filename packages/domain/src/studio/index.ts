@@ -129,7 +129,7 @@ export {
   stepRefused,
   tracedLength,
 } from './roof-entry';
-export { type GuideSpan, guideSpansOf } from './roof-guide-spans';
+export { fullSpanOf, type GuideSpan, guideSpansOf } from './roof-guide-spans';
 export * from './roof-hand-faces';
 export {
   groundRoofHeightM,

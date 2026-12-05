@@ -150,7 +150,8 @@ function ghostShown(state: ObjectsStepState, hover: HoverSpot | null): ObjectSho
       turnDeg: 0,
       outline: null,
       look: 'glass',
-      ring: null,
+      // The copy in hand wears the picked ring (frame 7).
+      ring: 'picked',
       keepClearM: null,
       casts: false,
     };

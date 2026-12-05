@@ -11,8 +11,11 @@ export type ObjectPick =
   | { readonly kind: 'placed'; readonly id: string }
   | { readonly kind: 'found'; readonly key: string };
 
-/** The one part open beside the model: the + list, the Objects list, a picked thing's sheet or its rows. */
-export type ObjectsPanel = 'kinds' | 'list' | 'sheet' | 'rows';
+/**
+ * The one part open beside the model: the + list, the Objects list, a picked thing's sheet or its
+ * rows, or the box that types a gap to a side.
+ */
+export type ObjectsPanel = 'kinds' | 'list' | 'sheet' | 'rows' | 'length';
 
 /** A job in hand that waits for a tap or a choice: placing a kind, mirroring, the best spot. */
 export type ObjectsJob =
@@ -31,6 +34,8 @@ export interface ObjectsStepState {
   readonly checking: number | null;
   /** The Found note was answered or closed: it shows once. */
   readonly foundSeen: boolean;
+  /** The gap the length box types: its side, by its place in the thing's sides, and its length. */
+  readonly length: { readonly side: number; readonly metres: number } | null;
 }
 
 export const OBJECTS_STEP_START: ObjectsStepState = {
@@ -41,6 +46,7 @@ export const OBJECTS_STEP_START: ObjectsStepState = {
   recent: [],
   checking: null,
   foundSeen: false,
+  length: null,
 };
 
 /** How many kinds the + list keeps as last used. */
@@ -52,6 +58,8 @@ export type ObjectsStepEvent =
   | { readonly type: 'open_list' }
   | { readonly type: 'open_sheet' }
   | { readonly type: 'open_rows' }
+  /** A tap on a length: its box types the gap; the job in hand and the thing picked stay. */
+  | { readonly type: 'open_length'; readonly side: number; readonly metres: number }
   | { readonly type: 'close_panel' }
   | { readonly type: 'tab'; readonly tab: ObjectTab }
   | { readonly type: 'pick_kind'; readonly kind: ObjectKind }
@@ -77,8 +85,10 @@ function panelAfter(state: ObjectsStepState, event: ObjectsStepEvent): ObjectsSt
       return state.picked?.kind === 'placed' ? { ...state, panel: 'sheet' } : state;
     case 'open_rows':
       return state.picked?.kind === 'placed' ? { ...state, panel: 'rows', job: null } : state;
+    case 'open_length':
+      return { ...state, panel: 'length', length: { side: event.side, metres: event.metres } };
     case 'close_panel':
-      return state.panel === null ? state : { ...state, panel: null };
+      return state.panel === null ? state : { ...state, panel: null, length: null };
     case 'tab':
       return { ...state, tab: event.tab };
     default:

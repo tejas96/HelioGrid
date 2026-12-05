@@ -1,5 +1,6 @@
 import type {
   GroundPoint,
+  GuideSpan,
   ObjectDrawn,
   ObjectForm,
   ObjectFoundGroup,
@@ -13,6 +14,7 @@ import type {
   SightAt,
 } from '@heliogrid/domain';
 import type { ObjectLengthShown } from './objects-lengths';
+import type { PointerScale } from './roof-step-view';
 import type { ObjectShadeCut } from './site-layer';
 
 /**
@@ -111,18 +113,31 @@ export interface ObjectsMoves {
   readonly pickKind: (kind: ObjectKind) => void;
   /** Stops a job in hand: placing, mirror, best spot. */
   readonly stop: () => void;
-  /** A tap on the model: places, picks or lets go. `true` when the step used it. */
-  readonly tapAt: (sight: SightAt) => boolean;
-  /** The pointer over the model, for the copy that waits to be placed. */
-  readonly hoverAt: (sight: SightAt | null) => void;
+  /**
+   * A tap on the model: places, picks or lets go. `true` when the step used it. `scale`: what the
+   * pointer sees of the ground there, for the pull's reach.
+   */
+  readonly tapAt: (sight: SightAt, scale?: PointerScale) => boolean;
+  /**
+   * The copy that waits to be placed stands where this sight meets the model, pulled to the walls
+   * and edges near it: the pointer's, or the screen's middle on a phone. `null` leaves it. `true`
+   * when it stands there; `false` where nothing can stand (a wall, the sky).
+   */
+  readonly hoverAt: (sight: SightAt | null, scale?: PointerScale) => boolean;
+  /** The slim pill's act: the copy waiting is placed where it stands. */
+  readonly placeHere: () => void;
+  /** A tap on a length: its box opens, to type the gap to that side. */
+  readonly openLength: (side: number) => void;
+  /** The gap typed: the thing moves until its gap to that side is this length, one Undo step. */
+  readonly setLength: (metres: number) => void;
   readonly pick: (id: string | null) => void;
   /**
    * A press on the picked thing takes hold of it, to drag (frame 10): `true` when it did, and the
    * camera then holds still. A press anywhere else is the camera's.
    */
   readonly grab: (sight: SightAt) => boolean;
-  /** The thing held follows the pointer, standing on what is under it. */
-  readonly dragTo: (sight: SightAt) => void;
+  /** The thing held follows the pointer, standing on what is under it, pulled to walls and edges. */
+  readonly dragTo: (sight: SightAt, scale?: PointerScale) => void;
   /** Let go: the thing stays where it was dragged, one Undo step. */
   readonly drop: () => void;
   /** The drag taken away (a call, an edge swipe, a press that never moved): the thing stays put. */
@@ -173,6 +188,8 @@ export interface ObjectsDrawn {
   readonly shadeCuts: readonly ObjectShadeCut[];
   /** The lengths to the two nearest sides of the thing in hand: placing, dragged or picked. */
   readonly lengths: readonly ObjectLengthShown[];
+  /** The walls and edges the thing in hand is pulled flush to, right across the map. */
+  readonly guides: readonly GuideSpan[];
 }
 
 export interface ObjectsScreen {
@@ -190,6 +207,8 @@ export interface ObjectsScreen {
   readonly rows: ObjectRows;
   /** The glass copies shown before they are placed. */
   readonly previewCount: number;
+  /** A kind waits to be placed and its glass copy stands on the model: the pill's act may place it. */
+  readonly aimed: boolean;
   /** With the Sun on, the share of its roof's yearly sun the picked thing takes; else `null`. */
   readonly sunShare: number | null;
   readonly moves: ObjectsMoves;

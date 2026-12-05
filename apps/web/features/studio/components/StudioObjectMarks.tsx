@@ -1,10 +1,11 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
 import type { ObjectShown } from '@heliogrid/data/react';
+import type { GuideSpan } from '@heliogrid/domain';
 import type { ThemePalette } from '@heliogrid/theme';
 import { Html, Line } from '@react-three/drei';
-import { useEffect, useMemo } from 'react';
-import { DoubleSide, Path, Shape, ShapeGeometry } from 'three';
+import { useEffect, useMemo, useRef } from 'react';
+import { type Camera, DoubleSide, type Object3D, Path, Shape, ShapeGeometry, Vector3 } from 'three';
 import type { ObjectLengthInScene } from './objects-bar-note';
 import { StudioLengthLabel } from './StudioLengthLabel';
 
@@ -119,6 +120,34 @@ export function SunLabel({
 const LENGTH_LIFT_M = 0.08;
 const LENGTH_WIDTH_PX = 2;
 const LENGTH_ORDER = 5;
+/** A gap's figure stands at least this far out from the thing's edge. */
+const LABEL_OUT_M = 1;
+/** Two figures closer than this on the screen, across or down, would cover each other. */
+const LABEL_CLEAR_PX = { across: 64, down: 28 } as const;
+
+const projected = new Vector3();
+/** Where a point of the scene falls on the screen, in the canvas's pixels. */
+function screenOf(el: Object3D, camera: Camera, size: { width: number; height: number }) {
+  projected.setFromMatrixPosition(el.matrixWorld).project(camera);
+  return [(projected.x + 1) * (size.width / 2), (1 - projected.y) * (size.height / 2)] as const;
+}
+
+/**
+ * The second figure stands clear of the first on the screen: where they would cover each other it
+ * is pushed out the way it already lies from the first, just far enough.
+ */
+function clearOf(first: readonly [number, number], at: readonly [number, number]): number[] {
+  const dx = at[0] - first[0];
+  const dy = at[1] - first[1];
+  if (Math.abs(dx) >= LABEL_CLEAR_PX.across || Math.abs(dy) >= LABEL_CLEAR_PX.down) return [...at];
+  const far = Math.hypot(dx, dy);
+  const [ux, uy] = far < 1 ? [0, 1] : [dx / far, dy / far];
+  const reach = Math.min(
+    ux === 0 ? Number.POSITIVE_INFINITY : LABEL_CLEAR_PX.across / Math.abs(ux),
+    uy === 0 ? Number.POSITIVE_INFINITY : LABEL_CLEAR_PX.down / Math.abs(uy),
+  );
+  return [first[0] + ux * reach, first[1] + uy * reach];
+}
 /** A length's figure sits over the Sun label's (2), under the page's own parts. */
 const LENGTH_ABOVE = 3;
 const LENGTH_Z: [number, number] = [LENGTH_ABOVE, 0];
@@ -130,15 +159,27 @@ const LENGTH_Z: [number, number] = [LENGTH_ABOVE, 0];
 export function SideLengths({
   lengths,
   palette,
+  onOpen,
 }: {
   lengths: readonly ObjectLengthInScene[];
   palette: ThemePalette;
+  /** A tap on a length opens its box to type the gap; `null` for a reader. */
+  onOpen: ((side: number) => void) | null;
 }) {
-  return lengths.map((length) => {
+  // Where the first figure stood on the frame being drawn: the second keeps clear of it.
+  const first = useRef<readonly [number, number] | null>(null);
+  return lengths.map((length, index) => {
     const up = length.upM + LENGTH_LIFT_M;
     const from: [number, number, number] = [length.from.east, up, -length.from.north];
     const to: [number, number, number] = [length.to.east, up, -length.to.north];
-    const middle: [number, number, number] = [(from[0] + to[0]) / 2, up, (from[2] + to[2]) / 2];
+    // The figure stands half way along, and never nearer the thing than a metre: two short gaps
+    // at a corner keep their figures apart, each out the way it measures.
+    const out = Math.max(length.metres / 2, LABEL_OUT_M);
+    const middle: [number, number, number] = [
+      length.from.east + length.way.east * out,
+      up,
+      -(length.from.north + length.way.north * out),
+    ];
     return (
       <group key={length.side}>
         <Line
@@ -148,10 +189,67 @@ export function SideLengths({
           depthTest={false}
           renderOrder={LENGTH_ORDER}
         />
-        <Html position={middle} center zIndexRange={LENGTH_Z}>
-          <StudioLengthLabel text={length.text} kind="traced" live />
+        <Html
+          position={middle}
+          center
+          zIndexRange={LENGTH_Z}
+          calculatePosition={(el, camera, size) => {
+            const at = screenOf(el, camera, size);
+            if (index === 0) {
+              first.current = at;
+              return [...at];
+            }
+            return first.current === null ? [...at] : clearOf(first.current, at);
+          }}
+        >
+          {/* A press on a length is its own: the map under it never takes it (`onObjectMark`). */}
+          <span data-object-mark>
+            <StudioLengthLabel
+              text={length.text}
+              kind="traced"
+              live
+              label={length.label}
+              onOpen={onOpen === null ? null : () => onOpen(length.side)}
+            />
+          </span>
         </Html>
       </group>
     );
   });
+}
+
+const GUIDE_DASH_M = 0.6;
+const GUIDE_GAP_M = 0.4;
+const GUIDE_WIDTH_PX = 1.5;
+
+/**
+ * The walls and edges the thing in hand is pulled flush to (frame 7): each a dashed line right
+ * across the map, the roof step's guides, so the thing lines up with what is far.
+ */
+export function PullGuides({
+  guides,
+  upM,
+  palette,
+}: {
+  guides: readonly GuideSpan[];
+  upM: number;
+  palette: ThemePalette;
+}) {
+  const up = upM + LENGTH_LIFT_M;
+  return guides.map((guide) => (
+    <Line
+      key={`${guide.from.east}:${guide.from.north}:${guide.to.east}:${guide.to.north}`}
+      points={[
+        [guide.from.east, up, -guide.from.north],
+        [guide.to.east, up, -guide.to.north],
+      ]}
+      color={palette['scene-line']}
+      lineWidth={GUIDE_WIDTH_PX}
+      dashed
+      dashSize={GUIDE_DASH_M}
+      gapSize={GUIDE_GAP_M}
+      depthTest={false}
+      renderOrder={LENGTH_ORDER}
+    />
+  ));
 }

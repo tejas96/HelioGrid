@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import type { StudioDocumentWire } from '@heliogrid/contracts';
-import { IN_FORMATS } from '@heliogrid/domain';
+import { IN_FORMATS, OBJECT_KIND_FACTS } from '@heliogrid/domain';
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { useStudioScreen } from '../../src/react/use-studio-screen';
@@ -106,3 +106,59 @@ describe('dragging a thing', () => {
     expect(stored.saves).toHaveLength(saves);
   });
 });
+
+describe('placing and typing a gap', () => {
+  /** What the pointer sees of the ground where it is: 5 cm a pixel, a mouse. */
+  const MOUSE = { metresPerPixel: 0.05, touch: false };
+
+  it('the copy waiting is pulled flush to a wall near it, and the pill places it there', async () => {
+    const view = await withATank();
+    act(() => view.result.current.objects.moves.pickKind('dish'));
+    let stands = false;
+    act(() => {
+      stands = view.result.current.objects.moves.hoverAt(down(1, 4), MOUSE);
+    });
+    expect(stands).toBe(true);
+    const ghost = view.result.current.objectsDrawn.shown.find((thing) => thing.id === 'ghost');
+    // A dish about 0.6 m wide, some 0.5 m from the west side's face: within the mouse's 0.6 m
+    // reach — 12 pixels at 5 cm — it stands flush to it.
+    const half = OBJECT_KIND_FACTS.dish.size.width / 2;
+    expect(ghost?.at.east).toBeCloseTo(half + wallOf(view));
+    expect(view.result.current.objectsDrawn.guides).toHaveLength(1);
+    expect(view.result.current.objects.aimed).toBe(true);
+    act(() => view.result.current.objects.moves.placeHere());
+    await waitFor(() => expect(stored.saves.at(-1)?.objects).toHaveLength(2));
+    expect(stored.saves.at(-1)?.objects?.[1]?.at.east).toBeCloseTo(half + wallOf(view), 2);
+  });
+
+  it('a gap typed moves the picked thing until that gap is the length: one save, one Undo', async () => {
+    const view = await withATank();
+    const [first] = view.result.current.objectsDrawn.lengths;
+    if (first === undefined) throw new Error('no length');
+    act(() => view.result.current.objects.moves.openLength(first.side));
+    expect(view.result.current.objects.state.length).toEqual({
+      side: first.side,
+      metres: first.metres,
+    });
+    act(() => view.result.current.objects.moves.setLength(1));
+    await waitFor(() =>
+      expect(
+        view.result.current.objectsDrawn.lengths.find((l) => l.side === first.side)?.metres,
+      ).toBeCloseTo(1),
+    );
+    expect(view.result.current.objects.state.panel).toBeNull();
+    act(() => view.result.current.moves.undo());
+    expect(view.result.current.document?.objects?.[0]?.at).toEqual({ east: 4, north: 3 });
+  });
+});
+
+/** The west side's inner face: the roof's own edge, or its wall's inner face where it has one. */
+function wallOf(view: {
+  result: {
+    current: { scene: { prisms: readonly { part: string; outer: readonly { east: number }[] }[] } };
+  };
+}) {
+  const walls = view.result.current.scene.prisms.filter((prism) => prism.part === 'parapet');
+  const west = walls.map((wall) => Math.max(...wall.outer.map((p) => p.east))).filter((e) => e < 1);
+  return west.length === 0 ? 0 : Math.max(...west);
+}

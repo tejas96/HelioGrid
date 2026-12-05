@@ -8,14 +8,7 @@ import {
   OBJECTS_STEP_START,
   type ObjectRows,
   objectKindOf,
-  objectNumberReset,
-  objectReseated,
-  objectSized,
-  objectSwitched,
-  objectsAdded,
   objectsOf,
-  objectsRemoved,
-  objectsSettled,
   objectsStepAfter,
   type Roof,
   type RoofScene,
@@ -23,15 +16,12 @@ import {
   type StudioDocument,
 } from '@heliogrid/domain';
 import { useEffect, useMemo, useReducer, useState } from 'react';
-import { aKey } from '../client/creation-key';
 import { copiesMoves, useObjectsReads } from './objects-copies-moves';
 import { foundMoves } from './objects-found-moves';
 import { handMoves } from './objects-hand-moves';
-import { objectLengthsOf } from './objects-lengths';
+import { objectGuidesOf, objectLengthsOf } from './objects-lengths';
 import {
-  COPY_GAP_M,
   type DragSpot,
-  derived,
   type FoundRead,
   type HeldNumber,
   type HoverSpot,
@@ -39,10 +29,10 @@ import {
   noteOf,
   offeredOf,
   pickedOf,
-  turned,
 } from './objects-screen-of';
 import type { ObjectsDrawn, ObjectsMoves, ObjectsScreen } from './objects-screen-view';
 import { shownOf } from './objects-shown';
+import { thingMoves } from './objects-thing-moves';
 import { useStableMoves } from './stable-moves';
 
 export interface ObjectsInput {
@@ -109,6 +99,7 @@ export function useObjectsStep(input: ObjectsInput): {
           }),
     [document, shownRoofs, scene, objects, offered, state, held, hover, preview, drag],
   );
+  const lengths = useMemo(() => objectLengthsOf(shown, scene), [shown, scene]);
   const picked = useMemo(
     () => pickedOf(state.picked, objects, offered, held),
     [state.picked, objects, offered, held],
@@ -133,26 +124,26 @@ export function useObjectsStep(input: ObjectsInput): {
     if (doc === null || pick?.kind !== 'placed') return null;
     return objectsOf(doc).find((object) => object.id === pick.id) ?? null;
   };
-  const withPicked = (next: (doc: StudioDocument, object: SiteObject) => StudioDocument) => {
-    const doc = present();
-    const object = pickedObject();
-    if (doc !== null && object !== null) commit(next(doc, object));
-  };
 
   const hand = handMoves({
     ...{ present, commit, dispatch, state, here, editable, scene, shownRoofs, shown, offered },
-    ...{ setHover, drag, setDrag },
+    ...{ hover, setHover, drag, setDrag, lengths },
   });
   const copies = copiesMoves({
     ...{ present, picked: pickedObject, commit, dispatch, rows, setRows, preview, setPreview },
     ...{ scene, place: input.place },
   });
   const finds = foundMoves({ present, commit, dispatch, state, offered, setCheckTotal });
+  const things = thingMoves({
+    ...{ present, commit, dispatch, state, picked: pickedObject },
+    ...{ removeFound: finds.removeFound, held, setHeld, found },
+  });
   const { placeAt, ...handOwn } = hand;
   const moves: ObjectsMoves = useStableMoves({
     ...copies,
     ...finds,
     ...handOwn,
+    ...things,
     open: () => {
       input.closeOthers();
       input.setHere(true);
@@ -178,21 +169,25 @@ export function useObjectsStep(input: ObjectsInput): {
       dispatch({ type: 'close_panel' });
     },
     tab: (tab) => dispatch({ type: 'tab', tab }),
-    // A stair or lift room is the Roof step's (owner ruling): its tile goes there.
-    pickKind: (kind) =>
-      OBJECT_KIND_FACTS[kind].inRoofStep === true
-        ? input.setHere(false)
-        : dispatch({ type: 'pick_kind', kind }),
+    pickKind: (kind) => {
+      // A stair or lift room is the Roof step's (owner ruling): its tile goes there.
+      if (OBJECT_KIND_FACTS[kind].inRoofStep === true) {
+        input.setHere(false);
+        return;
+      }
+      setHover(null);
+      dispatch({ type: 'pick_kind', kind });
+    },
     stop: () => {
       setHover(null);
       setPreview([]);
       dispatch({ type: 'stop' });
     },
-    tapAt: (sight) => {
+    tapAt: (sight, scale) => {
       if (!here) return false;
       const doc = present();
       if (doc === null) return true;
-      if (state.job?.kind === 'placing' && editable) placeAt(doc, sight);
+      if (state.job?.kind === 'placing' && editable) placeAt(doc, sight, scale);
       else if (state.job?.kind === 'mirror') copies.mirrorAt(sight);
       else {
         setPreview([]);
@@ -204,53 +199,6 @@ export function useObjectsStep(input: ObjectsInput): {
       setPreview([]);
       dispatch({ type: 'pick', pick: id === null ? null : { kind: 'placed', id } });
     },
-    copy: () => {
-      const doc = present();
-      const object = pickedObject();
-      if (doc === null || object === null) return;
-      const step = turned(object.width.metres + COPY_GAP_M, 0, object.turnDeg);
-      const { found: _key, ...plain } = object;
-      const copy = objectReseated(doc, {
-        ...plain,
-        id: aKey(),
-        at: { east: object.at.east + step.east, north: object.at.north + step.north },
-      });
-      if (commit(objectsAdded(doc, [copy]))) {
-        dispatch({ type: 'placed', id: copy.id, kind: objectKindOf(copy.kind) });
-      }
-    },
-    remove: () => {
-      const doc = present();
-      const pick = state.picked;
-      if (doc === null || pick === null) return;
-      if (pick.kind === 'found') {
-        finds.removeFound();
-        return;
-      }
-      const object = pickedObject();
-      if (object === null) return;
-      const without = objectsRemoved(doc, [object.id]);
-      // A found thing a person removed never comes back when the scan is read again.
-      const next = object.found === undefined ? without : objectsSettled(without, [object.found]);
-      if (commit(next)) dispatch({ type: 'pick', pick: null });
-    },
-    openSheet: () => dispatch({ type: 'open_sheet' }),
-    slide: (number, metres) => setHeld({ number, metres }),
-    keep: () => {
-      if (held !== null)
-        withPicked((doc, object) => objectSized(doc, object.id, held.number, held.metres));
-      setHeld(null);
-    },
-    set: (number, metres) =>
-      withPicked((doc, object) => objectSized(doc, object.id, number, metres)),
-    reset: (number) =>
-      withPicked((doc, object) => {
-        const scan =
-          found.kind === 'ready' ? found.value.find((t) => t.key === object.found) : undefined;
-        const system = number === 'keepClear' || scan === undefined ? null : derived(scan[number]);
-        return objectNumberReset(doc, object.id, number, system);
-      }),
-    switchTo: (name, on) => withPicked((doc, object) => objectSwitched(doc, object.id, name, on)),
     closeNote: () => {
       setFull(false);
       dispatch({ type: 'found_seen' });
@@ -264,6 +212,7 @@ export function useObjectsStep(input: ObjectsInput): {
   const { kinds, shadeCuts, sunShare } = useObjectsReads(state, document, scene, input);
   const count = objects.length;
   const previewCount = preview.length;
+  const aimed = state.job?.kind === 'placing' && hover !== null;
   const list = useMemo(
     () => objects.map(({ id, kind }) => ({ id, kind: objectKindOf(kind) })),
     [objects],
@@ -278,13 +227,18 @@ export function useObjectsStep(input: ObjectsInput): {
     note,
     rows,
     previewCount,
+    aimed,
     sunShare,
     moves,
   };
   // The same object while each of its parts is, so the studio's memoised parts stay put.
   // biome-ignore lint/correctness/useExhaustiveDependencies: every part of the screen is a dependency
   const screen = useMemo(() => parts, Object.values(parts));
-  const lengths = useMemo(() => objectLengthsOf(shown, scene), [shown, scene]);
-  const drawn = useMemo(() => ({ shown, shadeCuts, lengths }), [shown, shadeCuts, lengths]);
+  const inHand = drag ?? (state.job?.kind === 'placing' ? hover : null);
+  const guides = useMemo(() => objectGuidesOf(inHand), [inHand]);
+  const drawn = useMemo(
+    () => ({ shown, shadeCuts, lengths, guides }),
+    [shown, shadeCuts, lengths, guides],
+  );
   return { screen, drawn };
 }

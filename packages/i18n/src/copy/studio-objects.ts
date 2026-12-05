@@ -37,6 +37,10 @@ const OBJECTS = {
     id: 'This place has no height data, so nothing can be found. Add things with +.',
   },
   placing: /*i18n*/ { id: 'Tap where the {kind} stands' },
+  placeKind: /*i18n*/ { id: 'Place the {kind}' },
+  gapTitle: /*i18n*/ { id: 'Gap to the side' },
+  gapEdit: /*i18n*/ { id: 'Change the gap to this side, now {length}' },
+  gapClose: /*i18n*/ { id: 'Close, and keep the old gap' },
   full: /*i18n*/ { id: 'This design is full. Remove a thing to add another.' },
   size: /*i18n*/ { id: 'Size' },
   copy: /*i18n*/ { id: 'Copy' },
@@ -132,6 +136,15 @@ export interface FoundCounts {
 export function studioObjectsWords(t: T) {
   const list = (items: readonly TranslatedText[]) => listOf(t, items);
   const kindName = (kind: ObjectKind): TranslatedText => t(KINDS[kind]);
+  /**
+   * A kind's name inside a sentence: its first letter small where the name reads as a common word
+   * ("water tank"), kept where it is a short form ("AC unit"); a script with no capitals is as it is.
+   */
+  const kindInLine = (kind: ObjectKind): string => {
+    const name = kindName(kind);
+    const [first = '', second = ''] = name;
+    return second !== second.toLocaleUpperCase() ? first.toLocaleLowerCase() + name.slice(1) : name;
+  };
   return {
     objectsAdd: t(OBJECTS.add),
     objectsList: t(OBJECTS.list),
@@ -163,11 +176,15 @@ export function studioObjectsWords(t: T) {
     objectsKeep: t(OBJECTS.keep),
     objectsRemove: t(OBJECTS.remove),
     objectsChangeKind: t(OBJECTS.changeKind),
-    objectsRoofPart: (kind: ObjectKind) => t(OBJECTS.roofPart, { kind: kindName(kind) }),
+    objectsRoofPart: (kind: ObjectKind) => t(OBJECTS.roofPart, { kind: kindInLine(kind) }),
     objectsToRoof: t(OBJECTS.toRoof),
     objectsNothing: t(OBJECTS.nothing),
     objectsNoData: t(OBJECTS.noData),
-    objectsPlacing: (kind: ObjectKind) => t(OBJECTS.placing, { kind: kindName(kind) }),
+    objectsPlacing: (kind: ObjectKind) => t(OBJECTS.placing, { kind: kindInLine(kind) }),
+    objectsPlaceKind: (kind: ObjectKind) => t(OBJECTS.placeKind, { kind: kindInLine(kind) }),
+    objectGapTitle: t(OBJECTS.gapTitle),
+    objectGapEdit: (length: string) => t(OBJECTS.gapEdit, { length }),
+    objectGapClose: t(OBJECTS.gapClose),
     objectsFull: t(OBJECTS.full),
     objectSize: t(OBJECTS.size),
     objectCopy: t(OBJECTS.copy),

@@ -12,6 +12,7 @@ import { LidarHeadStart, LidarHint, LidarLooks, lidarShown } from './StudioLidar
 import { StudioLidarRows } from './StudioLidarRows';
 import type { ChipLineUp } from './StudioLineUpTag';
 import { useMoving } from './StudioMoving';
+import { StudioObjectLength } from './StudioObjectLength';
 import { StudioPictureCards } from './StudioPictureCards';
 import { StudioPictureChip } from './StudioPictureChip';
 import { pictureDataOf } from './StudioPictureData';
@@ -199,6 +200,8 @@ export const StudioCanvasHead = memo(function StudioCanvasHead({
 /** The length's box while a length is in hand, from the move as it is now (`StudioMoving`). */
 function HeadLengthBox({ studio, words }: { studio: SteadyStudio; words: StudioCanvasWords }) {
   const { sizing } = useMoving();
+  // The Objects step's gap box stands where the roof's length box does (`T-M05-003`, frame 7).
+  if (studio.objects.here) return <StudioObjectLength studio={studio} words={words} />;
   if (sizing === null) return null;
   return <StudioLengthBox sizing={sizing} studio={studio} units={studio.units} words={words} />;
 }

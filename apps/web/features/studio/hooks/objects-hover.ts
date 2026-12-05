@@ -1,16 +1,29 @@
 'use client';
 import type { StudioScreen } from '@heliogrid/data/react';
+import type { GroundPoint } from '@heliogrid/domain';
+import { useDesktopShell } from '@heliogrid/ui';
 import { type PointerEvent, type RefObject, useEffect, useRef } from 'react';
 import type { StudioDrive } from '../components/camera-drive';
+import { pointerScaleAt } from '../snap-reach';
 
 interface Press {
   readonly onPointerMove: (event: PointerEvent<HTMLDivElement>) => void;
-  readonly onPointerLeave: (event: PointerEvent<HTMLDivElement>) => void;
 }
 
+/** A press on a thing's mark — a length's figure — is the mark's own, never the map's. */
+export const onObjectMark = (target: EventTarget | null) =>
+  target instanceof Element && target.closest('[data-object-mark]') !== null;
+
+/** The line of sight through a point of the page, at each height. */
+const sightThrough =
+  (drive: RefObject<StudioDrive | null>, x: number, y: number) => (heightM: number) =>
+    drive.current?.groundAt(x, y, heightM) ?? null;
+
 /**
- * While a kind waits to be placed (`T-M05-003`, frame 7), the pointer over the model carries its
- * glass copy, standing on what is under it; off the model the copy goes.
+ * While a kind waits to be placed (`T-M05-003`, frame 7), a mouse over the model carries its glass
+ * copy, standing on what is under it, pulled to the walls and edges near it; off the model the copy
+ * stays where it was, so the pill's act can place it. A finger moves the map: on a phone the copy
+ * waits at the map's middle (`useObjectsMiddleAim`).
  */
 export function withObjectsHover<P extends Press>(
   studio: Pick<StudioScreen, 'objects'>,
@@ -23,14 +36,73 @@ export function withObjectsHover<P extends Press>(
     ...press,
     onPointerMove: (event: PointerEvent<HTMLDivElement>) => {
       press.onPointerMove(event);
-      const { clientX, clientY } = event;
-      moves.hoverAt((heightM) => drive.current?.groundAt(clientX, clientY, heightM) ?? null);
-    },
-    onPointerLeave: (event: PointerEvent<HTMLDivElement>) => {
-      press.onPointerLeave(event);
-      moves.hoverAt(null);
+      if (event.pointerType !== 'mouse') return;
+      const { clientX: x, clientY: y } = event;
+      moves.hoverAt(sightThrough(drive, x, y), pointerScaleAt(drive.current, x, y, false));
     },
   };
+}
+
+/** The copy at the map's middle moves when the map has moved this far, and this often at most. */
+const AIM_STEP_M = 0.05;
+const AIM_EVERY_MS = 80;
+/** Where the middle meets a wall, the copy is tried this many pixels higher, up to half the map. */
+const AIM_TRY_PX = 16;
+
+/**
+ * The copy to the map's middle, where the map has moved since `last`: the middle, or the nearest
+ * point above it where a thing can stand — a tall house's wall may fill the middle, its roof just
+ * over it. Returns what it aimed at.
+ */
+function aimAtMiddle(
+  drive: RefObject<StudioDrive | null>,
+  moves: StudioScreen['objects']['moves'],
+  phone: boolean,
+  last: { at: GroundPoint; time: number } | null,
+  time: number,
+): { at: GroundPoint; time: number } | null {
+  const middle = drive.current?.middle();
+  const at = middle === undefined ? null : (drive.current?.groundAt(middle.x, middle.y, 0) ?? null);
+  if (middle === undefined || at === null) return last;
+  const still =
+    last !== null &&
+    (time - last.time < AIM_EVERY_MS ||
+      Math.hypot(at.east - last.at.east, at.north - last.at.north) <= AIM_STEP_M);
+  if (still) return last;
+  const { x, y } = middle;
+  for (let up = 0; up <= y / 2; up += AIM_TRY_PX) {
+    if (
+      moves.hoverAt(sightThrough(drive, x, y - up), pointerScaleAt(drive.current, x, y - up, phone))
+    )
+      break;
+  }
+  return { at, time };
+}
+
+/**
+ * Where a kind waits to be placed, its glass copy first stands at the map's middle (`T-M05-003`,
+ * frame 7). On a phone it stays there while the map moves under it, and the slim pill's act places
+ * it; on a desktop the mouse takes it from there.
+ */
+export function useObjectsMiddleAim(
+  studio: Pick<StudioScreen, 'objects'>,
+  drive: RefObject<StudioDrive | null>,
+) {
+  const phone = useDesktopShell() === false;
+  const placing = studio.objects.state.job?.kind === 'placing';
+  const { moves } = studio.objects;
+  useEffect(() => {
+    if (!placing) return;
+    let frame = 0;
+    let last: { at: GroundPoint; time: number } | null = null;
+    const aim = (time: number) => {
+      last = aimAtMiddle(drive, moves, phone, last, time);
+      // A loop only on a phone, and only while a kind waits: it ends with the job.
+      if (phone) frame = requestAnimationFrame(aim);
+    };
+    frame = requestAnimationFrame(aim);
+    return () => cancelAnimationFrame(frame);
+  }, [placing, phone, moves, drive]);
 }
 
 /**
@@ -42,8 +114,10 @@ export function objectsTookTap(
   drive: RefObject<StudioDrive | null>,
   x: number,
   y: number,
+  touch: boolean,
 ): boolean {
-  return studio.objects.moves.tapAt((heightM) => drive.current?.groundAt(x, y, heightM) ?? null);
+  const scale = pointerScaleAt(drive.current, x, y, touch);
+  return studio.objects.moves.tapAt(sightThrough(drive, x, y), scale);
 }
 
 /** A press that moves less than this, in CSS pixels, is a tap; more drags the thing held. */
@@ -60,17 +134,15 @@ export function useObjectsDrag(
 ) {
   const held = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const { moves, here } = studio.objects;
-  const sightOf = (x: number, y: number) => (heightM: number) =>
-    drive.current?.groundAt(x, y, heightM) ?? null;
+  const sightOf = (x: number, y: number) => sightThrough(drive, x, y);
   const letGo = () => {
     held.current = null;
     drive.current?.hold(false);
   };
   return {
     down: (event: PointerEvent<HTMLDivElement>): boolean => {
-      if (!here || !event.nativeEvent.isTrusted || event.button !== 0 || !event.isPrimary) {
-        return false;
-      }
+      const own = !here || !event.nativeEvent.isTrusted || event.button !== 0;
+      if (own || !event.isPrimary || onObjectMark(event.target)) return false;
       if (!moves.grab(sightOf(event.clientX, event.clientY))) return false;
       // Before the camera hears the press: it holds still, and the holder keeps the pointer.
       drive.current?.hold(true);
@@ -84,13 +156,22 @@ export function useObjectsDrag(
       if (!press.moved && Math.hypot(event.clientX - press.x, event.clientY - press.y) > DRAG_PX) {
         press.moved = true;
       }
-      if (press.moved) moves.dragTo(sightOf(event.clientX, event.clientY));
+      if (press.moved) {
+        const { clientX: x, clientY: y } = event;
+        moves.dragTo(
+          sightOf(x, y),
+          pointerScaleAt(drive.current, x, y, event.pointerType !== 'mouse'),
+        );
+      }
       return true;
     },
-    /** `true` when a drag ended here; a press that never moved goes on as a tap. */
-    up: (): boolean => {
+    /**
+     * `true` when the press was the step's own — a drag ended here, or a press on a mark; a press
+     * that never moved goes on as a tap.
+     */
+    up: (event: PointerEvent<HTMLDivElement>): boolean => {
       const press = held.current;
-      if (press === null) return false;
+      if (press === null) return onObjectMark(event.target);
       letGo();
       if (press.moved) moves.drop();
       else moves.dropCancel();

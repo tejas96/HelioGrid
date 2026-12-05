@@ -35,13 +35,22 @@ export function StudioObjectBar({
   const format = useFormat();
   const { picked, moves, state } = objects;
   if (state.job?.kind === 'placing') {
+    // The slim pill and its one act (frame 7): the copy waiting is placed where it stands.
     return (
-      <span className="hg-studio-object-bar">
-        <span className="hg-studio-object-bar-name">{words.objectsPlacing(state.job.what)}</span>
+      <fieldset className="hg-studio-object-bar" aria-label={words.objectsPlacing(state.job.what)}>
         <IconButton label={words.objectClose} onClick={moves.stop}>
           <ShellGlyph name="close" size="md" />
         </IconButton>
-      </span>
+        <Button
+          variant="primary"
+          size="sm"
+          disabled={!objects.aimed}
+          icon={<ShellGlyph name="check" size="sm" />}
+          onClick={moves.placeHere}
+        >
+          {words.objectsPlaceKind(state.job.what)}
+        </Button>
+      </fieldset>
     );
   }
   if (picked === null) return null;

@@ -1,6 +1,7 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
 import type { ObjectShown } from '@heliogrid/data/react';
+import type { GuideSpan } from '@heliogrid/domain';
 import type { ThemePalette } from '@heliogrid/theme';
 
 import { useThree } from '@react-three/fiber';
@@ -20,7 +21,7 @@ import {
 } from 'three';
 import { type ModelPart, modelFileOf, useModelParts } from './object-models';
 import type { ObjectLengthInScene } from './objects-bar-note';
-import { KeepClearBand, Ring, SideLengths, SunLabel } from './StudioObjectMarks';
+import { KeepClearBand, PullGuides, Ring, SideLengths, SunLabel } from './StudioObjectMarks';
 
 /**
  * What stands on and round the roof, in 3D (`T-M05-003`): each kind's real model, one instanced
@@ -226,6 +227,9 @@ export const StudioObjects = memo(function StudioObjects({
   palette,
   sunLabel,
   lengths,
+  openLength,
+  guides,
+  guidesUpM,
 }: {
   things: readonly ObjectShown[];
   palette: ThemePalette;
@@ -233,6 +237,11 @@ export const StudioObjects = memo(function StudioObjects({
   sunLabel: TranslatedText | null;
   /** The lengths to the two nearest sides of the thing in hand (frames 7, 10). */
   lengths: readonly ObjectLengthInScene[];
+  /** A tap on a length opens its box; `null` for a reader. */
+  openLength: ((side: number) => void) | null;
+  /** The walls and edges the thing in hand is pulled flush to, drawn at its foot. */
+  guides: readonly GuideSpan[];
+  guidesUpM: number;
 }) {
   const glass = useGlass(palette);
   const plain = useMemo(
@@ -291,7 +300,8 @@ export const StudioObjects = memo(function StudioObjects({
         ),
       )}
       <SunLabel things={things} label={sunLabel} />
-      <SideLengths lengths={lengths} palette={palette} />
+      <SideLengths lengths={lengths} palette={palette} onOpen={openLength} />
+      <PullGuides guides={guides} upM={guidesUpM} palette={palette} />
     </group>
   );
 });

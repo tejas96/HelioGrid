@@ -1,4 +1,5 @@
 import type { GroundPoint } from './ground';
+import { type Guide, guideOf } from './roof-snap';
 
 /**
  * A thing's lengths to the sides near it (`T-M05-003`, frames 7, 10 and 22): the clear gap from
@@ -32,6 +33,8 @@ export interface ObjectSideLength {
   readonly to: GroundPoint;
   /** The clear gap; 0 where the thing touches or passes the side. */
   readonly metres: number;
+  /** The gap as it is: under 0 where the thing passes the side by that much. */
+  readonly clearM: number;
 }
 
 /** The second length's way turns at least this far from the first's (cos 45°). */
@@ -58,27 +61,26 @@ export function objectReach(box: ObjectBox, way: GroundPoint): number {
   );
 }
 
-/** The point of a side nearest `p`. */
-function nearestOn(side: ObjectSide, p: GroundPoint): GroundPoint {
+/** The foot of the square from `p` to a side; `null` where it falls past the side's ends. */
+function footOn(side: ObjectSide, p: GroundPoint): GroundPoint | null {
   const de = side.to.east - side.from.east;
   const dn = side.to.north - side.from.north;
-  const long = de * de + dn * dn;
   const t =
-    long === 0
-      ? 0
-      : Math.max(
-          0,
-          Math.min(1, ((p.east - side.from.east) * de + (p.north - side.from.north) * dn) / long),
-        );
+    ((p.east - side.from.east) * de + (p.north - side.from.north) * dn) / (de * de + dn * dn);
+  if (t < 0 || t > 1) return null;
   return { east: side.from.east + t * de, north: side.from.north + t * dn };
 }
 
-/** The length from the box to one side; `null` where its middle lies on the side. */
+/**
+ * The length from the box to one side, square to it; `null` where the thing does not stand beside
+ * it (the square falls past its ends) or its middle lies on it.
+ */
 function lengthTo(box: ObjectBox, side: ObjectSide, index: number): ObjectSideLength | null {
   if (Math.hypot(side.to.east - side.from.east, side.to.north - side.from.north) < SIDE_MIN_M) {
     return null;
   }
-  const to = nearestOn(side, box.at);
+  const to = footOn(side, box.at);
+  if (to === null) return null;
   const far = Math.hypot(to.east - box.at.east, to.north - box.at.north);
   if (far < SIDE_MIN_M) return null;
   const way = { east: (to.east - box.at.east) / far, north: (to.north - box.at.north) / far };
@@ -89,6 +91,7 @@ function lengthTo(box: ObjectBox, side: ObjectSide, index: number): ObjectSideLe
     from: { east: box.at.east + way.east * reach, north: box.at.north + way.north * reach },
     to,
     metres: Math.max(0, far - objectReach(box, way)),
+    clearM: far - objectReach(box, way),
   };
 }
 
@@ -100,7 +103,7 @@ export function objectSideLengths(
   const all = sides
     .map((side, i) => lengthTo(box, side, i))
     .filter((length): length is ObjectSideLength => length !== null)
-    .sort((a, b) => a.metres - b.metres);
+    .sort((a, b) => a.clearM - b.clearM);
   const [first] = all;
   if (first === undefined) return [];
   const other = all.find(
@@ -114,9 +117,42 @@ export function objectSideLengths(
 /** Where the thing's middle goes so its gap along `length` is `metres`. */
 export function objectGapSet(
   at: GroundPoint,
-  length: Pick<ObjectSideLength, 'way' | 'metres'>,
+  length: Pick<ObjectSideLength, 'way' | 'clearM'>,
   metres: number,
 ): GroundPoint {
-  const by = length.metres - metres;
+  const by = length.clearM - metres;
   return { east: at.east + length.way.east * by, north: at.north + length.way.north * by };
+}
+
+/** Where a thing is pulled to, and the sides it was pulled flush to, as guides across the map. */
+export interface ObjectPull {
+  readonly at: GroundPoint;
+  readonly guides: readonly Guide[];
+}
+
+/**
+ * The pull of the walls and edges (`T-M05-003`, frame 7; there is no Magnet button in this step):
+ * a thing whose gap to one of its two nearest sides is within `reachM`, or that passes the side,
+ * stands flush to it, and that side shows as a guide right across the map. Past the reach it stays
+ * where it is.
+ */
+export function objectPulled(
+  box: ObjectBox,
+  sides: readonly ObjectSide[],
+  reachM: number,
+): ObjectPull {
+  let at = box.at;
+  const guides: Guide[] = [];
+  for (const length of objectSideLengths(box, sides)) {
+    const side = sides[length.side];
+    if (side === undefined || length.clearM > reachM) continue;
+    at = objectGapSet(at, length, 0);
+    guides.push(
+      guideOf(side.from, {
+        east: side.to.east - side.from.east,
+        north: side.to.north - side.from.north,
+      }),
+    );
+  }
+  return { at, guides };
 }

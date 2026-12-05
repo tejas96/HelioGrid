@@ -17,6 +17,8 @@ export interface StudioDrive {
   groundAt(clientX: number, clientY: number, height: number): GroundPoint | null;
   /** While a finger aims a corner, the map holds still under it. */
   hold(still: boolean): void;
+  /** The map's middle on the page, in client pixels: where a phone's copy waits to be placed. */
+  middle(): { readonly x: number; readonly y: number };
   /**
    * The scene round a point of the page, drawn again into `into` at its own size: `span` CSS
    * pixels of the page across the whole of it. The loupe's picture — drawn for it, sharper than
@@ -94,6 +96,10 @@ export function driveOf(parts: DriveParts): StudioDrive {
       return hit === null ? null : { east: hit.x, north: -hit.z };
     },
     hold: parts.hold,
+    middle: () => {
+      const box = map.getBoundingClientRect();
+      return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    },
     zoomInOn: (at) => {
       const rig = parts.rig();
       if (rig === null) return;

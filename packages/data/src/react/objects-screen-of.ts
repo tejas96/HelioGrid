@@ -1,7 +1,9 @@
 import {
   type FoundObject,
   type GroundPoint,
+  type Guide,
   OBJECT_KIND_FACTS,
+  type ObjectBox,
   type ObjectKind,
   type ObjectNumber,
   type ObjectPick,
@@ -41,11 +43,19 @@ export interface HeldNumber {
   readonly metres: number;
 }
 
-/** Where the copy waiting for a tap stands. */
-export type HoverSpot = GroundPoint & { readonly roof: number | null; readonly up: number };
+/** Where the copy waiting for a tap stands, and the walls and edges it is pulled flush to. */
+export type HoverSpot = GroundPoint & {
+  readonly roof: number | null;
+  readonly up: number;
+  readonly guides: readonly Guide[];
+};
 
-/** Where a drag has the thing it holds, on screen, and where on it the pointer holds it. */
-export type DragSpot = HoverSpot & { readonly id: string; readonly grip: GroundPoint };
+/** Where a drag has the thing it holds, on screen, where on it the pointer holds it, and its box. */
+export type DragSpot = HoverSpot & {
+  readonly id: string;
+  readonly grip: GroundPoint;
+  readonly box: Omit<ObjectBox, 'at'>;
+};
 
 /** A finger's reach round a thing, in metres, so a small thing is easy to hit. */
 const REACH_M = 0.3;

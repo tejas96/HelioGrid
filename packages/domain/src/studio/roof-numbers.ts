@@ -187,6 +187,25 @@ export interface RoofNumberTyped {
 }
 
 const PERCENT = 100;
+const keep = (value: number) => Math.round(value * PERCENT) / PERCENT;
+
+/** A length as its box takes it: in metres, or in feet where feet are used, with its ends. */
+export function lengthTyped(
+  metres: number,
+  ends: { readonly min: number; readonly max: number },
+  system: MeasurementSystem,
+): RoofNumberTyped {
+  const feet = system === 'imperial';
+  const by = feet ? 1 / METRES_PER_FOOT : 1;
+  return {
+    value: keep(metres * by),
+    min: keep(ends.min * by),
+    max: keep(ends.max * by),
+    step: feet ? 0.1 : 0.01,
+    unit: feet ? 'ft' : 'm',
+    back: (value) => value / by,
+  };
+}
 
 /**
  * The box a number is typed in: a length in metres, or in feet where feet are used; a slope in
@@ -197,19 +216,7 @@ export function roofNumberTyped(
   system: MeasurementSystem,
 ): RoofNumberTyped {
   const { unit, typed, slide } = shown;
-  const keep = (value: number) => Math.round(value * PERCENT) / PERCENT;
-  if (unit === 'metres') {
-    const feet = system === 'imperial';
-    const by = feet ? 1 / METRES_PER_FOOT : 1;
-    return {
-      value: keep(shown.value * by),
-      min: keep(typed.min * by),
-      max: keep(typed.max * by),
-      step: feet ? 0.1 : 0.01,
-      unit: feet ? 'ft' : 'm',
-      back: (value) => value / by,
-    };
-  }
+  if (unit === 'metres') return lengthTyped(shown.value, typed, system);
   if (unit === 'share') {
     return {
       value: keep(shown.value * PERCENT),

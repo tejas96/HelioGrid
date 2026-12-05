@@ -289,6 +289,9 @@ export function StudioScene({
               palette={palette}
               sunLabel={objects.sunLabel}
               lengths={objects.lengths}
+              openLength={objects.openLength}
+              guides={objects.guides}
+              guidesUpM={objects.guidesUpM}
             />
             <StudioLineUpMarks {...lineUp.marks} />
             {/* In the top view and the 3D view alike (board frames 2 and 21): the road view lives in both. */}

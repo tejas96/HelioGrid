@@ -56,6 +56,17 @@ describe('objectsStepAfter', () => {
     expect(objectsStepAfter(placed, { type: 'start', job: 'best' }).job).toEqual({ kind: 'best' });
   });
 
+  it('a tap on a length opens its box and keeps the copy waiting; closing it forgets the side', () => {
+    const typing = objectsStepAfter(placing, { type: 'open_length', side: 2, metres: 1.5 });
+    expect(typing.panel).toBe('length');
+    expect(typing.length).toEqual({ side: 2, metres: 1.5 });
+    expect(typing.job).toEqual(placing.job);
+    const closed = objectsStepAfter(typing, { type: 'close_panel' });
+    expect(closed.panel).toBeNull();
+    expect(closed.length).toBeNull();
+    expect(closed.job).toEqual(placing.job);
+  });
+
   it('leaving keeps the tab, the last used kinds and the Found note said once', () => {
     const seen = objectsStepAfter(objectsStepAfter(placing, { type: 'tab', tab: 'ground' }), {
       type: 'found_seen',
