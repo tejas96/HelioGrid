@@ -1,6 +1,7 @@
 'use client';
 import {
   type Coordinate,
+  type FoundObject,
   type History,
   historyAfter,
   OBJECT_KIND_FACTS,
@@ -8,10 +9,12 @@ import {
   OBJECTS_STEP_START,
   type ObjectRows,
   objectKindOf,
+  objectSpotAt,
   objectsOf,
   objectsStepAfter,
   type Roof,
   type RoofScene,
+  type SightAt,
   type SiteObject,
   type StudioDocument,
 } from '@heliogrid/domain';
@@ -34,6 +37,7 @@ import type { ObjectsDrawn, ObjectsMoves, ObjectsScreen } from './objects-screen
 import { shownOf } from './objects-shown';
 import { thingMoves } from './objects-thing-moves';
 import { useStableMoves } from './stable-moves';
+import type { BumpReader } from './use-found-objects';
 
 export interface ObjectsInput {
   readonly document: StudioDocument | null;
@@ -47,6 +51,8 @@ export interface ObjectsInput {
   readonly scene: RoofScene;
   readonly shownRoofs: readonly Roof[];
   readonly found: FoundRead;
+  /** What the scan shows raised at a point on screen (tap a bump); `null` with no height data. */
+  readonly bumpAt: BumpReader | null;
   /** Into the 3D view: the step opens there. */
   readonly toThreeD: () => void;
   /** The Roof step's open parts close: its sheet, its panels, LiDAR. */
@@ -76,12 +82,24 @@ export function useObjectsStep(input: ObjectsInput): {
   const [rows, setRows] = useState<ObjectRows>(OBJECT_ROWS_START);
   const [preview, setPreview] = useState<readonly SiteObject[]>([]);
   const [checkTotal, setCheckTotal] = useState(0);
-  const offered = useMemo(() => offeredOf(document, found), [document, found]);
   const objects = useMemo(() => (document === null ? NO_THINGS : objectsOf(document)), [document]);
+  // A bump a tap named (frame 8) stands with the finds, glass, until it is added or let go: a
+  // person's own tap names it even where a find there was removed before.
+  const [bump, setBump] = useState<FoundObject | null>(null);
+  const offered = useMemo(() => {
+    const finds = offeredOf(document, found);
+    if (bump === null || finds.some((thing) => thing.key === bump.key)) return finds;
+    return objects.some((object) => object.found === bump.key) ? finds : [...finds, bump];
+  }, [document, found, bump, objects]);
 
   // A thing taken away by Undo, or by a roof that went, is no longer picked.
   const pick = state.picked;
   const pickedGone = pick?.kind === 'placed' && !objects.some((object) => object.id === pick.id);
+  // The bump goes once something else is picked, or once it is answered.
+  const bumpLetGo = bump !== null && (pick?.kind !== 'found' || pick.key !== bump.key);
+  useEffect(() => {
+    if (bumpLetGo) setBump(null);
+  }, [bumpLetGo]);
   useEffect(() => {
     if (!pickedGone) return;
     setDrag(null);
@@ -118,6 +136,19 @@ export function useObjectsStep(input: ObjectsInput): {
     return true;
   };
   const present = () => latest.current?.present ?? null;
+  /** A tap with nothing in hand: the thing it meets, else the bump the scan shows there, picked. */
+  const pickAt = (sight: SightAt) => {
+    setPreview([]);
+    const hit = hitOf(shown, sight);
+    const named = hit === null && editable ? bumpUnder(sight) : null;
+    if (named !== null) setBump(named);
+    dispatch({ type: 'pick', pick: named === null ? hit : { kind: 'found', key: named.key } });
+  };
+  /** The bump the scan shows raised on a roof under a tap; `null` off the roofs or with none. */
+  const bumpUnder = (sight: SightAt): FoundObject | null => {
+    const spot = input.bumpAt === null ? null : objectSpotAt(scene, sight);
+    return spot === null || spot.roof === null ? null : (input.bumpAt?.(spot.at) ?? null);
+  };
   const pickedObject = (): SiteObject | null => {
     const doc = present();
     const pick = state.picked;
@@ -189,10 +220,7 @@ export function useObjectsStep(input: ObjectsInput): {
       if (doc === null) return true;
       if (state.job?.kind === 'placing' && editable) placeAt(doc, sight, scale);
       else if (state.job?.kind === 'mirror') copies.mirrorAt(sight);
-      else {
-        setPreview([]);
-        dispatch({ type: 'pick', pick: hitOf(shown, sight) });
-      }
+      else pickAt(sight);
       return true;
     },
     pick: (id) => {
@@ -206,8 +234,8 @@ export function useObjectsStep(input: ObjectsInput): {
   });
 
   const note = useMemo(
-    () => noteOf({ state, offered, found, full, picked, checkTotal }),
-    [state, offered, found, full, picked, checkTotal],
+    () => noteOf({ state, offered, found, full, picked, checkTotal, bumpKey: bump?.key ?? null }),
+    [state, offered, found, full, picked, checkTotal, bump],
   );
   const { kinds, shadeCuts, sunShare } = useObjectsReads(state, document, scene, input);
   const count = objects.length;

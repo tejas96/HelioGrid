@@ -230,12 +230,17 @@ function noteInHand(
   full: boolean,
   picked: ObjectPicked | null,
   checkTotal: number,
+  bumpKey: string | null,
 ): ObjectsNote | null {
   if (full) return { kind: 'full' };
   if (state.job?.kind === 'placing') return { kind: 'placing', what: state.job.what };
   if (picked?.found !== true) return null;
   if (OBJECT_KIND_FACTS[picked.kind].inRoofStep === true) {
     return { kind: 'roof_part', what: picked.kind };
+  }
+  if (bumpKey !== null && picked.id === `found:${bumpKey}`) {
+    const { kind, width, height } = picked;
+    return { kind: 'bump', what: kind, widthM: width.metres, heightM: height.metres };
   }
   if (state.checking === null) return null;
   const thing = offered.find((each) => `found:${each.key}` === picked.id);
@@ -266,9 +271,15 @@ export function noteOf(input: {
   picked: ObjectPicked | null;
   /** How many found things Check one by one started with. */
   checkTotal: number;
+  /** The finder's key of the bump a tap named (frame 8); `null` with none. */
+  bumpKey: string | null;
 }): ObjectsNote | null {
-  const { state, offered, found, full, picked, checkTotal } = input;
-  const inHand = noteInHand(state, offered, full, picked, checkTotal);
+  const { state, offered, found, full, picked, checkTotal, bumpKey } = input;
+  const inHand = noteInHand(state, offered, full, picked, checkTotal, bumpKey);
   if (inHand !== null || state.foundSeen) return inHand;
-  return noteOfFinds(offered, found);
+  // The Found note counts what the finder found: a bump a tap named is not among it.
+  return noteOfFinds(
+    offered.filter((thing) => thing.key !== bumpKey),
+    found,
+  );
 }

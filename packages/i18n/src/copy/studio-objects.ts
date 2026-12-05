@@ -38,6 +38,10 @@ const OBJECTS = {
   },
   placing: /*i18n*/ { id: 'Tap where the {kind} stands' },
   placeKind: /*i18n*/ { id: 'Place the {kind}' },
+  bump: /*i18n*/ { id: 'This looks like a {kind}: {width} wide, {height} tall.' },
+  bumpOther: /*i18n*/ { id: 'Something raised stands here: {width} wide, {height} tall.' },
+  anotherKind: /*i18n*/ { id: 'Another kind' },
+  addOne: /*i18n*/ { id: 'Add' },
   gapTitle: /*i18n*/ { id: 'Gap to the side' },
   gapEdit: /*i18n*/ { id: 'Change the gap to this side, now {length}' },
   gapClose: /*i18n*/ { id: 'Close, and keep the old gap' },
@@ -182,6 +186,13 @@ export function studioObjectsWords(t: T) {
     objectsNoData: t(OBJECTS.noData),
     objectsPlacing: (kind: ObjectKind) => t(OBJECTS.placing, { kind: kindInLine(kind) }),
     objectsPlaceKind: (kind: ObjectKind) => t(OBJECTS.placeKind, { kind: kindInLine(kind) }),
+    /** Tap a bump (frame 8): what the scan shows raised there, and its true size. */
+    objectsBump: (kind: ObjectKind, width: string, height: string) =>
+      kind === 'other_box' || kind === 'other_round'
+        ? t(OBJECTS.bumpOther, { width, height })
+        : t(OBJECTS.bump, { kind: kindInLine(kind), width, height }),
+    objectsAnotherKind: t(OBJECTS.anotherKind),
+    objectsAddOne: t(OBJECTS.addOne),
     objectGapTitle: t(OBJECTS.gapTitle),
     objectGapEdit: (length: string) => t(OBJECTS.gapEdit, { length }),
     objectGapClose: t(OBJECTS.gapClose),

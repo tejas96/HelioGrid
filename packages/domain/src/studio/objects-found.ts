@@ -194,6 +194,66 @@ function bumpsOf(input: FinderInput): FoundObject[] {
   return input.roofs.flatMap((roof) => input.areas.flatMap(({ grid }) => bumpsOn(grid, roof)));
 }
 
+/** A tap names what stands this far over its roof's deck: lower than the finder's own reach. */
+const TAP_BUMP_M = 0.3;
+/** A tap a little off a bump still finds it, this many cells away at most. */
+const TAP_CELLS = 2;
+
+/** The cell under a point, and whether the grid holds it. */
+function cellAt(grid: HeightGrid, p: GroundPoint): number | null {
+  const c = Math.floor((p.east - grid.west) / grid.stepM);
+  const r = Math.floor((p.north - grid.south) / grid.stepM);
+  return c < 0 || r < 0 || c >= grid.cols || r >= grid.rows ? null : r * grid.cols + c;
+}
+
+/** The marked cell nearest the tap's, within a few cells; `null` with none. */
+function seedNear(mask: Uint8Array, grid: HeightGrid, tapped: number): number | null {
+  const c0 = tapped % grid.cols;
+  const r0 = (tapped - c0) / grid.cols;
+  let best: { k: number; far: number } | null = null;
+  for (let dr = -TAP_CELLS; dr <= TAP_CELLS; dr += 1) {
+    for (let dc = -TAP_CELLS; dc <= TAP_CELLS; dc += 1) {
+      const c = c0 + dc;
+      const r = r0 + dr;
+      const k = r * grid.cols + c;
+      if (c < 0 || r < 0 || c >= grid.cols || r >= grid.rows || mask[k] !== 1) continue;
+      const far = Math.hypot(dc, dr);
+      if (best === null || far < best.far) best = { k, far };
+    }
+  }
+  return best?.k ?? null;
+}
+
+/**
+ * Tap a bump (`T-M05-003`, frame 8): what the scan shows raised on a roof where a tap lands — its
+ * kind by its size and its true size, read as the finder reads a bump, from a lower rise; `null` off
+ * every roof, on the flat deck, or with no height data there.
+ */
+export function bumpAt(
+  input: Pick<FinderInput, 'areas' | 'roofs'>,
+  point: GroundPoint,
+): FoundObject | null {
+  const roof = input.roofs.find((each) => pointInside(point, each.corners));
+  if (roof === undefined) return null;
+  for (const { grid } of input.areas) {
+    const tapped = cellAt(grid, point);
+    if (tapped === null) continue;
+    const mask = new Uint8Array(grid.heights.length);
+    for (const i of roofCells(grid, roof)) {
+      const rise = (grid.heights[i] as number) - roof.topM;
+      if (rise > TAP_BUMP_M && rise < BUMP_TOP_M) mask[i] = 1;
+    }
+    const seed = seedNear(mask, grid, tapped);
+    if (seed === null) continue;
+    const seedCell = { c: seed % grid.cols, r: Math.floor(seed / grid.cols) };
+    const part = partsOf(mask, grid.cols, grid.rows).find((each) =>
+      each.some((cell) => cell.c === seedCell.c && cell.r === seedCell.r),
+    );
+    if (part !== undefined) return bumpOf(grid, part, roof.topM, roof);
+  }
+  return null;
+}
+
 /** Every thing found that can shade the roofs, in the order trees, neighbours, then bumps. */
 export function foundObjectsOf(input: FinderInput): readonly FoundObject[] {
   if (input.areas.length === 0 || input.roofs.length === 0) return [];

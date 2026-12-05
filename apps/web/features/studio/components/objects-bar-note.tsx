@@ -30,6 +30,8 @@ export interface ObjectsNoteCandidate {
 export function objectsCandidate(
   studio: SteadyStudio,
   words: StudioCanvasWords,
+  /** A size written in the person's units. */
+  length: (metres: number) => string,
 ): ObjectsNoteCandidate | null {
   const { note, moves } = studio.objects;
   if (note === null) return null;
@@ -68,6 +70,18 @@ export function objectsCandidate(
         tone: 'info',
         line: words.objectsRoofPart(note.what),
         act: { label: words.objectsToRoof, onPress: moves.leave },
+      };
+    case 'bump':
+      return {
+        tone: 'info',
+        line: words.objectsBump(note.what, length(note.widthM), length(note.heightM)),
+        act: { label: words.objectsAddOne, onPress: moves.keepFound },
+        chips: (
+          <Button variant="secondary" size="sm" onClick={moves.changeKind}>
+            {words.objectsAnotherKind}
+          </Button>
+        ),
+        onClose: () => moves.pick(null),
       };
     case 'nothing_found':
       return { tone: 'info', line: words.objectsNothing, onClose: moves.closeNote };

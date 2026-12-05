@@ -268,8 +268,10 @@ function wordsOnly(messages: readonly BarView[]): BarView[] {
 }
 
 /** The Objects step's one note (`objects-bar-note.tsx`), or none. */
-function objectsMessage(studio: SteadyStudio, words: StudioCanvasWords): BarView | null {
-  const candidate = objectsCandidate(studio, words);
+function objectsMessage(facts: BarFacts): BarView | null {
+  const candidate = objectsCandidate(facts.studio, facts.words, (metres) =>
+    facts.format.roofHeight(metres, facts.units),
+  );
   return candidate === null ? null : message('objects', candidate);
 }
 
@@ -287,7 +289,7 @@ export function barMessagesOf(editing: StudioEditing, facts: BarFacts): BarView[
     say !== null
       ? message('own', { tone: 'info', line: words.ownSay(say), fades: !sayWaits })
       : studio.objects.here
-        ? objectsMessage(studio, words)
+        ? objectsMessage(facts)
         : bar?.kind === 'roofs'
           ? roofsMessage(bar, facts)
           : startMessage(facts, editing.kind === 'editor');

@@ -20,10 +20,16 @@ export function objectsPillOf(studio: SteadyStudio, words: StudioCanvasWords) {
   if (editable && (job === 'mirror' || job === 'best')) return jobPill(studio, words, job);
   if (editable && state.panel === 'rows') return <RowsPill studio={studio} words={words} />;
   if (state.job === null && objects.picked === null) return null;
+  // A note about the found thing picked — checked one by one, a roof part, a bump a tap named —
+  // holds the foot with its own acts (frames 3, 5 and 8): the thing's bar steps aside for it.
+  if (objects.note !== null && NOTES_ON_THE_PICKED.has(objects.note.kind)) return null;
   return (
     <StudioObjectBar objects={objects} units={studio.units} editable={editable} words={words} />
   );
 }
+
+/** The notes that speak about the found thing picked, and carry its acts. */
+const NOTES_ON_THE_PICKED: ReadonlySet<string> = new Set(['checking', 'roof_part', 'bump']);
 
 /** Mirror's and Best spot's slim pill: what to tap, or Place / Move it here, and ×. */
 function jobPill(studio: SteadyStudio, words: StudioCanvasWords, job: 'mirror' | 'best') {

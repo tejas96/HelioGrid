@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GroundPoint } from '../../src/studio/ground';
-import { foundObjectsOf } from '../../src/studio/objects-found';
+import { bumpAt, foundObjectsOf } from '../../src/studio/objects-found';
 import type { FinderInput } from '../../src/studio/objects-found-reads';
 import type { HeightGrid } from '../../src/studio/site-data';
 
@@ -109,5 +109,31 @@ describe('foundObjectsOf', () => {
   it('a tree too low for its shadow to reach the roof on any of the checked hours is not offered', () => {
     const low = foundObjectsOf(input(true, 8)).filter((thing) => thing.kind === 'tree');
     expect(low).toEqual([]);
+  });
+});
+
+describe('bumpAt', () => {
+  it('a tap on the tank names it and gives its true size from the scan', () => {
+    const bump = bumpAt(input(), { east: 2, north: 2.2 });
+    expect(bump?.kind).toBe('water_tank');
+    expect(bump?.roof).toBe('roof-1');
+    expect(bump?.height).toBeCloseTo(1.5);
+    expect(bump?.width).toBeGreaterThanOrEqual(1);
+    expect(bump?.width).toBeLessThan(1.6);
+  });
+
+  it('a tap a cell off the tank still finds it', () => {
+    expect(bumpAt(input(), { east: 2.8, north: 2 })?.kind).toBe('water_tank');
+  });
+
+  it.each([
+    ['on the flat deck', { east: -3, north: -3 }],
+    ['off every roof', { east: 8, north: 8 }],
+  ])('a tap %s names nothing', (_where, point) => {
+    expect(bumpAt(input(), point)).toBeNull();
+  });
+
+  it('with no height data a tap names nothing', () => {
+    expect(bumpAt({ ...input(), areas: [] }, { east: 2, north: 2 })).toBeNull();
   });
 });

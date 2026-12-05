@@ -14,6 +14,15 @@ describe('a kind named in a sentence', async () => {
     expect(words.objectsPlaceKind(kind)).toBe(line);
   });
 
+  it('a bump of no kind is something raised, never "a other, a box"', () => {
+    expect(words.objectsBump('other_box', '4.0 m', '6.0 m')).toBe(
+      'Something raised stands here: 4.0 m wide, 6.0 m tall.',
+    );
+    expect(words.objectsBump('water_tank', '1.1 m', '1.4 m')).toBe(
+      'This looks like a water tank: 1.1 m wide, 1.4 m tall.',
+    );
+  });
+
   it('a list keeps the name as it stands alone', () => {
     expect(words.objectKind('water_tank')).toBe('Water tank');
   });

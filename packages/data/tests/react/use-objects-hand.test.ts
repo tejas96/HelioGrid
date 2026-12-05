@@ -162,3 +162,15 @@ function wallOf(view: {
   const west = walls.map((wall) => Math.max(...wall.outer.map((p) => p.east))).filter((e) => e < 1);
   return west.length === 0 ? 0 : Math.max(...west);
 }
+
+describe('tap a bump', () => {
+  it('with no height data, a tap on the roof that meets no thing names nothing', async () => {
+    const view = await withATank();
+    act(() => view.result.current.objects.moves.pick(null));
+    act(() => {
+      view.result.current.objects.moves.tapAt(down(8, 6));
+    });
+    expect(view.result.current.objects.picked).toBeNull();
+    expect(view.result.current.objects.note).toBeNull();
+  });
+});

@@ -84,8 +84,9 @@ function ObjectKinds({
   const title = useId();
   useRadioPanel(panel, open, moves.closePanel, opener, '.hg-studio-objects-add');
   if (!open) return null;
-  // Change kind, while one found thing is checked: the pick keeps it as that kind.
-  const changing = state.checking !== null && state.picked?.kind === 'found';
+  // Change kind — a found thing checked one by one, or a bump a tap named — keeps it picked while
+  // the list is open (`+` lets it go): the pick keeps it as that kind.
+  const changing = state.picked?.kind === 'found';
   const pick = (kind: ObjectKind) => (changing ? moves.keepFoundAs(kind) : moves.pickKind(kind));
   const { kinds } = objects;
   const body = (
