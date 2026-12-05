@@ -30,6 +30,8 @@ export interface ObjectShown {
   readonly form: ObjectForm;
   /** It lies as a circle in the flat top view (`objectRoundInPlan`): a crown, a round tank. */
   readonly roundInPlan: boolean;
+  /** A person may turn it (`objectTurnable`); a find and the copy waiting for a tap may not. */
+  readonly turnable: boolean;
   /** Its model's file name, without its level; `null` for a plain form. */
   readonly model: string | null;
   /** The model's own size, which the thing's size stretches: the kind's usual size. */
@@ -175,6 +177,8 @@ export interface ObjectsMoves {
   readonly slideTurn: (degrees: number) => void;
   /** The turn typed: one Undo step. */
   readonly setTurn: (degrees: number) => void;
+  /** The number or turn held is let go unkept: the system took the press away. */
+  readonly dropHeld: () => void;
   readonly reset: (number: ObjectNumber) => void;
   readonly switchTo: (name: ObjectSwitch, on: boolean) => void;
   readonly addAll: () => void;

@@ -76,6 +76,7 @@ export function thingMoves(context: ThingContext) {
     openSheet: () => dispatch({ type: 'open_sheet' }),
     slide: (number: ObjectNumber, metres: number) => setHeld({ number, metres }),
     slideTurn: (degrees: number) => setHeld({ number: 'turn', degrees }),
+    dropHeld: () => setHeld(null),
     keep: () => {
       if (held !== null)
         withPicked((doc, object) =>

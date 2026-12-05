@@ -20,12 +20,9 @@ const FULL_TURN_DEG = 360;
 const SNAP_DEG = 15;
 
 /** The picked thing's turn handle and the thing's middle; `null` where it has none. */
-export function turnHandleOf(
-  shown: readonly ObjectShown[],
-): { readonly handle: GroundPoint; readonly middle: GroundPoint } | null {
+export function turnHandleOf(shown: readonly ObjectShown[]): TurnHandle | null {
   const thing = shown.find((each) => each.ring === 'picked');
-  if (thing === undefined || thing.id === 'ghost' || thing.id.startsWith('found:')) return null;
-  if (thing.roundInPlan || thing.outline !== null) return null;
+  if (thing === undefined || !thing.turnable) return null;
   const out = thing.depth * HALF + HANDLE_OUT_M;
   const rad = (thing.turnDeg * Math.PI) / HALF_TURN_DEG;
   return {
@@ -34,7 +31,27 @@ export function turnHandleOf(
       north: thing.at.north + out * Math.cos(rad),
     },
     middle: thing.at,
+    half: { width: thing.width * HALF, depth: thing.depth * HALF },
+    turnDeg: thing.turnDeg,
   };
+}
+
+/** The handle, the thing's middle it turns round, and the thing's half sizes and turn. */
+export interface TurnHandle {
+  readonly handle: GroundPoint;
+  readonly middle: GroundPoint;
+  readonly half: { readonly width: number; readonly depth: number };
+  readonly turnDeg: number;
+}
+
+/** Whether a point of the ground lies on the thing itself: a press there moves it. */
+export function onThing(turn: TurnHandle, at: GroundPoint): boolean {
+  const rad = (-turn.turnDeg * Math.PI) / HALF_TURN_DEG;
+  const e = at.east - turn.middle.east;
+  const n = at.north - turn.middle.north;
+  const across = e * Math.cos(rad) + n * Math.sin(rad);
+  const along = -e * Math.sin(rad) + n * Math.cos(rad);
+  return Math.abs(across) <= turn.half.width && Math.abs(along) <= turn.half.depth;
 }
 
 /** Whether a press at this point of the ground takes the handle. */

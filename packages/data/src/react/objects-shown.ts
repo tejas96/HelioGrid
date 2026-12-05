@@ -17,7 +17,13 @@ import {
   type SiteObject,
   type StudioDocument,
 } from '@heliogrid/domain';
-import { type DragSpot, type HeldNumber, type HoverSpot, shiftsOf } from './objects-screen-of';
+import {
+  type DragSpot,
+  type HeldNumber,
+  type HoverSpot,
+  objectTurnable,
+  shiftsOf,
+} from './objects-screen-of';
 import type { ObjectShown } from './objects-screen-view';
 
 /**
@@ -65,6 +71,7 @@ function placedShown(object: SiteObject, context: PlacedContext): ObjectShown {
     kind: objectKindOf(object.kind),
     form: facts.form,
     roundInPlan: objectRoundInPlan(objectKindOf(object.kind)),
+    turnable: objectTurnable(object),
     model: facts.model,
     modelSize: facts.size,
     drawn: plan.get(object.id) ?? 'lod0',
@@ -120,6 +127,7 @@ function foundShown(
     kind: thing.kind,
     form: facts.form,
     roundInPlan: objectRoundInPlan(thing.kind),
+    turnable: false,
     model: facts.model,
     modelSize: facts.size,
     drawn: plan.get(id) ?? 'lod0',
@@ -149,6 +157,7 @@ function ghostShown(state: ObjectsStepState, hover: HoverSpot | null): ObjectSho
     kind: job.what,
     form: facts.form,
     roundInPlan: objectRoundInPlan(job.what),
+    turnable: false,
     model: facts.model,
     modelSize: facts.size,
     drawn: 'lod0',

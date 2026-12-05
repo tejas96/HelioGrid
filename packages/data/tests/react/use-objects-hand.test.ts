@@ -252,6 +252,16 @@ describe('turning a thing', () => {
     await waitFor(() => expect(stored.saves.at(-1)?.objects?.[0]?.turnDeg).toBe(0));
   });
 
+  it('a turn the system takes away is let go unkept: nothing saved, the thing as it was', async () => {
+    const view = await withATank();
+    const saves = stored.saves.length;
+    act(() => view.result.current.objects.moves.slideTurn(45));
+    expect(shownTurn(view)).toBe(45);
+    act(() => view.result.current.objects.moves.dropHeld());
+    expect(shownTurn(view)).toBe(0);
+    expect(stored.saves).toHaveLength(saves);
+  });
+
   it.each([
     [200, -160],
     [-180, 180],

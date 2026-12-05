@@ -212,7 +212,7 @@ export function pickedOf(
       object.keepClear ?? { metres: objectKeepClearOf(object), setBy: 'system' },
     ),
     turnDeg: held?.number === 'turn' ? held.degrees : object.turnDeg,
-    turnable: !objectRoundInPlan(objectKindOf(object.kind)) && object.outline === undefined,
+    turnable: objectTurnable(object),
     castsShadow: objectSwitchOf(object, 'castsShadow'),
     blocksPanels: objectSwitchOf(object, 'blocksPanels'),
     roofPart: false,
@@ -224,6 +224,10 @@ export function pickedOf(
     ),
   };
 }
+
+/** A thing added by hand with sides to turn: not round in plan, and no neighbour's outline. */
+export const objectTurnable = (object: SiteObject): boolean =>
+  !objectRoundInPlan(objectKindOf(object.kind)) && object.outline === undefined;
 
 /** Each number's slider ends round its value now. */
 const endsOf = (width: number, depth: number, height: number, keepClear: number) => ({

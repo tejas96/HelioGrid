@@ -4,8 +4,9 @@ import type { GroundPoint } from '@heliogrid/domain';
 import type { ThemePalette } from '@heliogrid/theme';
 import { Line } from '@react-three/drei';
 import { memo, useEffect, useMemo } from 'react';
-import { Shape, ShapeGeometry } from 'three';
+import { type BufferGeometry, Shape, ShapeGeometry } from 'three';
 import type { ObjectsInScene } from './objects-bar-note';
+import { drawnKeyOf, edgeSegments, footprintOf, mergedFills } from './objects-flat-shapes';
 import { ThingMarks } from './StudioObjectMarks';
 
 /**
@@ -28,37 +29,91 @@ const EDGE_PX = 1.5;
 const PICKED_EDGE_PX = 2.5;
 const DASH_M = 0.35;
 const DASH_GAP_M = 0.25;
-const CIRCLE_SIDES = 40;
-const HALF = 0.5;
-const HALF_TURN_DEG = 180;
-/** An outline needs three corners to hold an area. */
-const AREA_CORNERS = 3;
 
-/** Its footprint on the plan: a neighbour's outline, a round's circle, else its turned rectangle. */
-function footprintOf(thing: ObjectShown): GroundPoint[] {
-  const { at } = thing;
-  if (thing.outline !== null && thing.outline.length >= AREA_CORNERS) return [...thing.outline];
-  if (thing.roundInPlan) {
-    const radius = thing.width * HALF;
-    return Array.from({ length: CIRCLE_SIDES }, (_, i) => {
-      const a = (2 * Math.PI * i) / CIRCLE_SIDES;
-      return { east: at.east + radius * Math.cos(a), north: at.north + radius * Math.sin(a) };
-    });
-  }
-  // Turned clockwise from north, as its model is (`StudioObjects`' `matrixOf`).
-  const rad = (-thing.turnDeg * Math.PI) / HALF_TURN_DEG;
-  const w = thing.width * HALF;
-  const d = thing.depth * HALF;
-  return [
-    [-w, -d],
-    [w, -d],
-    [w, d],
-    [-w, d],
-  ].map(([e = 0, n = 0]) => ({
-    east: at.east + e * Math.cos(rad) - n * Math.sin(rad),
-    north: at.north + e * Math.sin(rad) + n * Math.cos(rad),
-  }));
-}
+/**
+ * Every thing not in hand, merged: their fills in two draws (added, and found waiting) and their
+ * edges in two (sure, and dashed to check), worked again only when one of them changes — never on
+ * a pointer move that changes only the thing in hand. 500 things cost four draws.
+ */
+const SteadyThings = memo(function SteadyThings({
+  things,
+  palette,
+}: {
+  things: readonly ObjectShown[];
+  palette: ThemePalette;
+}) {
+  const key = things.map(drawnKeyOf).join(';');
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the key holds what these are made of
+  const drawn = useMemo(() => {
+    const laid = things.map((thing) => ({ thing, corners: footprintOf(thing) }));
+    const of = (keep: (thing: ObjectShown) => boolean) =>
+      laid.filter((each) => keep(each.thing)).map((each) => each.corners);
+    return {
+      added: mergedFills(of((t) => t.look !== 'glass')),
+      found: mergedFills(of((t) => t.look === 'glass')),
+      sure: edgeSegments(
+        of((t) => t.ring !== 'check'),
+        EDGE_LIFT_M,
+      ),
+      check: edgeSegments(
+        of((t) => t.ring === 'check'),
+        EDGE_LIFT_M,
+      ),
+    };
+  }, [key]);
+  useEffect(
+    () => () => {
+      drawn.added.dispose();
+      drawn.found.dispose();
+    },
+    [drawn],
+  );
+  const fill = (geometry: BufferGeometry, opacity: number) => (
+    <mesh
+      geometry={geometry}
+      position-y={FILL_LIFT_M}
+      rotation-x={-Math.PI / 2}
+      renderOrder={FILL_ORDER}
+    >
+      <meshBasicMaterial
+        color={palette['scene-shade']}
+        transparent
+        opacity={opacity}
+        depthWrite={false}
+        depthTest={false}
+      />
+    </mesh>
+  );
+  return (
+    <group>
+      {fill(drawn.added, FILL_OPACITY)}
+      {fill(drawn.found, FOUND_OPACITY)}
+      {drawn.sure.length === 0 ? null : (
+        <Line
+          points={drawn.sure}
+          segments
+          color={palette['scene-mark']}
+          lineWidth={EDGE_PX}
+          depthTest={false}
+          renderOrder={EDGE_ORDER}
+        />
+      )}
+      {drawn.check.length === 0 ? null : (
+        <Line
+          points={drawn.check}
+          segments
+          color={palette['scene-sun-gold']}
+          lineWidth={EDGE_PX}
+          dashed
+          dashSize={DASH_M}
+          gapSize={DASH_GAP_M}
+          depthTest={false}
+          renderOrder={EDGE_ORDER}
+        />
+      )}
+    </group>
+  );
+});
 
 const FlatThing = memo(function FlatThing({
   thing,
@@ -201,9 +256,13 @@ export const FlatThings = memo(function FlatThings({
   palette: ThemePalette;
   turn: { readonly handle: GroundPoint; readonly middle: GroundPoint } | null;
 }) {
+  // The thing in hand (picked, or the copy waiting for a tap) moves with the pointer: drawn alone.
+  const inHand = things.filter((thing) => thing.ring === 'picked' || thing.id === 'ghost');
+  const steady = things.filter((thing) => thing.ring !== 'picked' && thing.id !== 'ghost');
   return (
     <group>
-      {things.map((thing) => (
+      <SteadyThings things={steady} palette={palette} />
+      {inHand.map((thing) => (
         <FlatThing key={thing.id} thing={thing} palette={palette} />
       ))}
       {turn === null ? null : (

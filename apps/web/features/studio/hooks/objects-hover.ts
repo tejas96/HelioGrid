@@ -4,7 +4,12 @@ import type { GroundPoint } from '@heliogrid/domain';
 import { useDesktopShell } from '@heliogrid/ui';
 import { type PointerEvent, type RefObject, useEffect, useRef } from 'react';
 import type { StudioDrive } from '../components/camera-drive';
-import { onTurnHandle, turnHandleOf, turnTowards } from '../components/objects-turn-handle';
+import {
+  onThing,
+  onTurnHandle,
+  turnHandleOf,
+  turnTowards,
+} from '../components/objects-turn-handle';
 import { pointerScaleAt } from '../snap-reach';
 
 interface Press {
@@ -209,7 +214,7 @@ export function useObjectsDrag(
       const press = held.current;
       if (press === null || (event !== undefined && event.pointerId !== press.pointer)) return;
       letGo();
-      if (press.turn !== null) moves.keep();
+      if (press.turn !== null) moves.dropHeld();
       else moves.dropCancel();
     },
   };
@@ -231,6 +236,8 @@ function turnPressed(
   const at = drive.groundAt(x, y, 0);
   const scale = pointerScaleAt(drive, x, y, touch);
   if (turn === null || at === null || scale === undefined) return null;
+  // A press on the thing itself moves it, however far out the handle's reach goes when zoomed out.
+  if (onThing(turn, at)) return null;
   return onTurnHandle(turn.handle, at, scale.metresPerPixel, touch) ? turn : null;
 }
 
