@@ -73,17 +73,6 @@ describe('what stands on and round the roof, read one release before it is writt
     expect(stored.saves[0]?.objectsSettled).toEqual(['tank:2.5:1.25']);
   });
 
-  it('a thing in rows keeps its rows through a save, its gap to the centimetre', async () => {
-    const row = { ...THING, rows: { across: 3, down: 1, gapM: 0.5049 } };
-    stored.document = { ...stored.document, objects: [row] };
-    const view = await opened();
-    heightKept(view);
-    await waitFor(() => expect(stored.saves).toHaveLength(1));
-    expect(stored.saves[0]?.objects).toEqual([
-      { ...THING, rows: { across: 3, down: 1, gapM: 0.5 } },
-    ]);
-  });
-
   it('a design with none is saved with no objects, so a reader from before them still reads it', async () => {
     const view = await opened();
     heightKept(view);

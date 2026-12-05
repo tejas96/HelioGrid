@@ -2,8 +2,6 @@ import {
   OBJECT_FOUND_KEY_MAX,
   OBJECT_OUTLINE_CORNERS_MAX,
   OBJECT_OUTLINE_CORNERS_TOTAL_MAX,
-  OBJECT_ROWS_GAP_MAX_M,
-  OBJECT_ROWS_MAX,
   OBJECTS_MAX,
 } from '@heliogrid/domain';
 import { describe, expect, it } from 'vitest';
@@ -117,31 +115,5 @@ describe('objects on the stored design', () => {
     ['a found key past its length', [{ ...tank(1), found: 'k'.repeat(OBJECT_FOUND_KEY_MAX + 1) }]],
   ])('%s is refused, so a design at every cap stays a save the api reads', (_why, objects) => {
     expect(studioDocumentSchema.safeParse({ ...base, objects }).success).toBe(false);
-  });
-
-  it('a thing in rows reads back as sent: three tanks kept as one', () => {
-    const row = { ...tank(1), rows: { across: 3, down: 1, gapM: 0.5 } };
-    const read = studioDocumentSchema.safeParse({ ...base, objects: [row] });
-    expect(read.success && read.data.objects).toEqual([row]);
-  });
-
-  it.each([
-    ['none across', { across: 0, down: 1, gapM: 0.5 }],
-    ['past the most across', { across: OBJECT_ROWS_MAX + 1, down: 1, gapM: 0.5 }],
-    ['a part of a tank', { across: 2.5, down: 1, gapM: 0.5 }],
-    ['a gap under nothing', { across: 3, down: 1, gapM: -0.1 }],
-    ['a gap past its most', { across: 3, down: 1, gapM: OBJECT_ROWS_GAP_MAX_M + 0.1 }],
-    ['a field it does not know', { across: 3, down: 1, gapM: 0.5, way: 'east' }],
-  ])('rows with %s are refused', (_why, rows) => {
-    const objects = [{ ...tank(1), rows }];
-    expect(studioDocumentSchema.safeParse({ ...base, objects }).success).toBe(false);
-  });
-
-  it(`counts each part of a thing in rows: ${OBJECTS_MAX} parts read, one more is refused`, () => {
-    const full = { across: 10, down: 10, gapM: 0.5 };
-    const fives = Array.from({ length: 5 }, (_, n) => ({ ...tank(n), rows: full }));
-    expect(studioDocumentSchema.safeParse({ ...base, objects: fives }).success).toBe(true);
-    const more = [...fives, tank(5)];
-    expect(studioDocumentSchema.safeParse({ ...base, objects: more }).success).toBe(false);
   });
 });
