@@ -5,6 +5,7 @@ import { gridToWire } from '@heliogrid/domain/studio-kernel';
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { box, opened } from './lidar-origin';
+import { stored } from './studio-document-origin';
 import { origin } from './studio-origin';
 
 /**
@@ -17,6 +18,8 @@ const HOUSE = box(3, 2, 13, 10);
 const ROOM = box(6, 5, 9, 8);
 /** A tank on the roof: 1 m square, 1.5 m over the deck. */
 const TANK = box(10.5, 3.5, 11.5, 4.5);
+/** A neighbour west of the house, 8 m tall on ground 2 m up a slope. */
+const NEIGHBOUR = box(-12, -6, -4, 6);
 const DECK_M = 9;
 
 const inside = (east: number, north: number, [sw, , ne]: { east: number; north: number }[]) =>
@@ -26,6 +29,14 @@ const inside = (east: number, north: number, [sw, , ne]: { east: number; north: 
   east < ne.east &&
   north > sw.north &&
   north < ne.north;
+
+/** What the scan shows at a point: the stair room or the tank on the deck, the house, the neighbour. */
+function heightOn(east: number, north: number): number {
+  if (inside(east, north, ROOM)) return DECK_M + 2.8;
+  if (inside(east, north, TANK)) return DECK_M + 1.5;
+  if (inside(east, north, HOUSE)) return DECK_M;
+  return inside(east, north, NEIGHBOUR) ? 10 : 0;
+}
 
 /** The scan: the house, the stair room and the tank on it, flat ground round them. */
 function scan(): SiteDataWire {
@@ -37,14 +48,7 @@ function scan(): SiteDataWire {
     for (let col = 0; col < cols; col += 1) {
       const east = -size / 2 + (col + 0.5) * stepM;
       const north = -size / 2 + (row + 0.5) * stepM;
-      const up = inside(east, north, ROOM)
-        ? DECK_M + 2.8
-        : inside(east, north, TANK)
-          ? DECK_M + 1.5
-          : inside(east, north, HOUSE)
-            ? DECK_M
-            : 0;
-      heights[row * cols + col] = up;
+      heights[row * cols + col] = heightOn(east, north);
     }
   }
   const grid = gridToWire({ west: -size / 2, south: -size / 2, stepM, cols, rows: cols, heights });
@@ -53,7 +57,10 @@ function scan(): SiteDataWire {
     quality: 'base',
     dataOn: '2025-10-17',
     areas: [{ grid, surround: grid }],
-    buildings: [{ outline: HOUSE, groundM: 0, heightM: null, floorsAbove: null }],
+    buildings: [
+      { outline: HOUSE, groundM: 0, heightM: null, floorsAbove: null },
+      { outline: NEIGHBOUR, groundM: 2, heightM: 8, floorsAbove: null },
+    ],
     eaves: [],
     faces: [],
     straightDown: null,
@@ -75,10 +82,10 @@ const ROOF: StudioDocumentWire['roofs'][number] = {
 /** A tap straight down on a point of the plan. */
 const down = (east: number, north: number) => () => ({ east, north });
 
-async function inTheStep() {
+async function inTheStep(roof = ROOF) {
   // The finder reads the sun at the site's pin.
   origin.site = { ...origin.site, pin: { latitude: 18.52, longitude: 73.86 } };
-  const view = await opened(true, scan(), undefined, ROOF);
+  const view = await opened(true, scan(), undefined, roof);
   act(() => view.result.current.objects.moves.open());
   await waitFor(() => expect(view.result.current.objects.note?.kind).toBe('found'));
   return view;
@@ -109,5 +116,40 @@ describe('a found stair room', () => {
     expect(view.result.current.objects.here).toBe(false);
     const step = view.result.current.roofStep;
     expect(step.kind === 'drawing' && step.corners).toEqual([]);
+  });
+});
+
+describe('where the finder reads', () => {
+  it('a roof drawn leaning on the picture is read at its straight-down place, its finds moved back onto it', async () => {
+    // On the sky picture the roof stands 3 m west of the house the scan sees; straight down, on it.
+    const leaning = { ...ROOF, corners: box(0, 2, 10, 10) };
+    stored.document = {
+      ...stored.document,
+      shiftBy: { straight_down: { [ROOF.id]: { east: 3, north: 0 } } },
+      truePlaceBy: { [ROOF.id]: 'person' },
+    };
+    const view = await inTheStep(leaning);
+    const room = view.result.current.objectsDrawn.shown.find(
+      (thing) => thing.kind === 'stair_room',
+    );
+    const tank = view.result.current.objectsDrawn.shown.find(
+      (thing) => thing.kind === 'water_tank',
+    );
+    // Found on the scan at (7.5, 6.5) and (11, 4); shown 3 m west, with the roof on screen.
+    expect(room?.at.east).toBeCloseTo(4.5, 0);
+    expect(room?.at.north).toBeCloseTo(6.5, 0);
+    expect(tank?.at.east).toBeCloseTo(8, 0);
+  });
+
+  it('a found neighbour added stands on its scan ground, never on the datum', async () => {
+    const view = await inTheStep();
+    act(() => view.result.current.objects.moves.addAll());
+    await waitFor(() =>
+      expect(stored.saves.at(-1)?.objects?.some((thing) => thing.kind === 'neighbour')).toBe(true),
+    );
+    const block = view.result.current.objectsDrawn.shown.find(
+      (thing) => thing.kind === 'neighbour',
+    );
+    expect(block?.footM).toBeCloseTo(2);
   });
 });

@@ -39,7 +39,7 @@ import type { ObjectsDrawn, ObjectsMoves, ObjectsScreen } from './objects-screen
 import { shownOf } from './objects-shown';
 import { thingMoves } from './objects-thing-moves';
 import { useStableMoves } from './stable-moves';
-import type { BuildingReader, BumpReader } from './use-found-objects';
+import type { BuildingReader, BumpReader, GroundReader } from './use-found-objects';
 
 export interface ObjectsInput {
   readonly document: StudioDocument | null;
@@ -58,6 +58,8 @@ export interface ObjectsInput {
   readonly bumpAt: BumpReader | null;
   /** The scan building a sight meets (a neighbour by hand); `null` with no height data. */
   readonly buildingAt: BuildingReader | null;
+  /** The scan's ground at a point on screen: where a neighbour's block stands. */
+  readonly groundAt: GroundReader;
   /** Into the 3D view: the step opens there. */
   readonly toThreeD: () => void;
   /** Into the Roof step, drawing a roof — from these corners, ready for Close shape, if any. */
@@ -115,15 +117,16 @@ export function useObjectsStep(input: ObjectsInput): {
     dispatch({ type: 'pick', pick: null });
   }, [pickedGone]);
 
+  const { groundAt } = input;
   const shown = useMemo(
     () =>
       document === null
         ? []
         : shownOf({
             ...{ document, shownRoofs, scene, objects, offered, state },
-            ...{ held, hover, preview, drag },
+            ...{ held, hover, preview, drag, groundAt },
           }),
-    [document, shownRoofs, scene, objects, offered, state, held, hover, preview, drag],
+    [document, shownRoofs, scene, objects, offered, state, held, hover, preview, drag, groundAt],
   );
   const lengths = useMemo(() => objectLengthsOf(shown, scene), [shown, scene]);
   const picked = useMemo(

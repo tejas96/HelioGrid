@@ -33,6 +33,8 @@ interface PlacedContext {
   readonly held: HeldNumber | null;
   /** The thing a drag holds, where the pointer has it. */
   readonly drag: DragSpot | null;
+  /** The scan's ground at a point on screen: where a neighbour's block stands. */
+  readonly groundAt: (at: GroundPoint) => number;
 }
 
 /** Where a thing shows: where a drag has it, else at its place on screen, on its roof there. */
@@ -48,7 +50,7 @@ function whereShown(object: SiteObject, { shift, roofIndex, drag }: PlacedContex
 
 /** A thing on the design, as drawn: on screen, on its roof's top there, a number in hand shown. */
 function placedShown(object: SiteObject, context: PlacedContext): ObjectShown {
-  const { shift, scene, plan, pickedId, held } = context;
+  const { shift, scene, plan, pickedId, held, groundAt } = context;
   const s = shift(object.on);
   const { at, roof, dragged } = whereShown(object, context);
   const facts = objectFactsOf(object);
@@ -65,7 +67,9 @@ function placedShown(object: SiteObject, context: PlacedContext): ObjectShown {
     modelSize: facts.size,
     drawn: plan.get(object.id) ?? 'lod0',
     at,
-    footM: object.outline === undefined ? (dragged?.up ?? objectFootAt(scene, roof, at)) : 0,
+    // A neighbour's block stands on the scan's ground there, never the datum.
+    footM:
+      object.outline === undefined ? (dragged?.up ?? objectFootAt(scene, roof, at)) : groundAt(at),
     roof,
     width: size('width', object.width.metres),
     depth: size('depth', facts.form === 'round' ? object.width.metres : object.depth.metres),
@@ -173,6 +177,7 @@ export function shownOf(input: {
   /** Glass copies Rows, Mirror or Best spot show before they are placed. */
   preview: readonly SiteObject[];
   drag: DragSpot | null;
+  groundAt: (at: GroundPoint) => number;
 }): readonly ObjectShown[] {
   const { document, shownRoofs, scene, objects, offered, state, held, hover, preview, drag } =
     input;
@@ -198,7 +203,7 @@ export function shownOf(input: {
     })),
   ]);
   const pickedId = pickedIdOf(state);
-  const context = { shift, roofIndex, scene, plan, pickedId, held, drag };
+  const context = { shift, roofIndex, scene, plan, pickedId, held, drag, groundAt: input.groundAt };
   const things: ObjectShown[] = objects.map((object) => placedShown(object, context));
   for (const copy of preview) {
     things.push({

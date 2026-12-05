@@ -12,7 +12,7 @@ import type {
   StepPlace,
   StudioDocument,
 } from '@heliogrid/domain';
-import { stepRail } from '@heliogrid/domain';
+import { roofsOn, stepRail } from '@heliogrid/domain';
 import type { SiteGrids } from '@heliogrid/domain/studio-kernel';
 import { useMemo, useState } from 'react';
 import type { ObjectsDrawn, ObjectsScreen } from './objects-screen-view';
@@ -61,12 +61,18 @@ export function useStudioObjects(input: {
   const here = step === 'objects';
   const rail = useMemo(() => stepRail(input.roofClosed, step), [input.roofClosed, step]);
   const shownRoofs = input.shown?.roofs ?? NO_ROOFS;
-  const { found, bumpAt, buildingAt } = useFoundObjects({
+  const { document } = input;
+  const straight = useMemo(
+    () => (document === null ? NO_ROOFS : roofsOn(document, 'straight_down')),
+    [document],
+  );
+  const { found, bumpAt, buildingAt, groundAt } = useFoundObjects({
     here,
     read: input.site.read,
     grids: input.site.grids,
     lineUp: input.site.lineUp,
     roofs: shownRoofs,
+    straight,
     scene: input.scene,
     pin: input.pin,
   });
@@ -82,6 +88,7 @@ export function useStudioObjects(input: {
     found,
     bumpAt,
     buildingAt,
+    groundAt,
     toThreeD: input.toThreeD,
     closeOthers: input.closeOthers,
     toRoof: (corners) => {
