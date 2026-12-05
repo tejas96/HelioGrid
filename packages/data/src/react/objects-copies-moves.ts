@@ -154,21 +154,24 @@ export function useSunTaken(
   const footM = thing?.footM ?? 0;
   const heightM = thing?.height ?? 0;
   const on = thing?.roof ?? null;
+  const id = found ? pickedId : null;
   const standing = useMemo(
-    () => (found ? { at: { east, north }, width, depth, footM, heightM, on } : null),
-    [found, east, north, width, depth, footM, heightM, on],
+    () => (id === null ? null : { id, at: { east, north }, width, depth, footM, heightM, on }),
+    [id, east, north, width, depth, footM, heightM, on],
   );
   const later = useDeferredValue(standing);
   const { shown: drawn, levels } = roofs;
-  return useMemo(() => {
+  const share = useMemo(() => {
     if (later === null || place === null) return null;
-    const { width: w, depth: d, ...rest } = later;
+    const { id: _, width: w, depth: d, ...rest } = later;
     return sunTakenMostOf({
       ...rest,
       ...{ halfWidth: w / 2, halfDepth: d / 2, roofs: drawn, levels, place },
       year: new Date().getUTCFullYear(),
     });
   }, [later, drawn, levels, place]);
+  // Only the thing picked now: a share still worked for the one before is never shown on it.
+  return standing === null || later?.id !== standing.id ? null : share;
 }
 
 /** No cut: one list for every render. */

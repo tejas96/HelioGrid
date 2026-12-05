@@ -148,7 +148,8 @@ describe('the Objects step', () => {
     await waitFor(() => expect(stored.saves.at(-1)?.objects).toHaveLength(1));
     const taken = view.result.current.objects.sunShare ?? 0;
     expect(taken).toBeGreaterThan(0);
-    // Casts shadow off (frame 15): the same share is what the roof gains, and the label says so.
+    // Casts shadow off (frame 15): the same share is what the roof gains; the picked thing says
+    // it is off, which picks the label's words (`objects-bar-note.tsx`, proven on the running app).
     act(() => view.result.current.objects.moves.switchTo('castsShadow', false));
     await waitFor(() => expect(stored.saves.at(-1)?.objects?.[0]?.castsShadow?.on).toBe(false));
     expect(view.result.current.objects.picked?.castsShadow).toBe(false);

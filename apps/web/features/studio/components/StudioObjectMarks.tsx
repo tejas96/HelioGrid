@@ -108,9 +108,9 @@ export function SunLabel({
   return (
     <Html
       position={[picked.at.east, picked.footM + picked.height + LABEL_LIFT_M, -picked.at.north]}
-      center
       zIndexRange={[2, 0]}
     >
+      {/* Its foot over the thing's top, a step up the screen: clear of the lengths at its foot. */}
       <span className="hg-studio-glass hg-studio-object-sun">{label}</span>
     </Html>
   );
