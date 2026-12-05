@@ -1,4 +1,5 @@
 import {
+  type GroundPoint,
   type History,
   historyAfter,
   historyWithObjectsRiding,
@@ -60,17 +61,23 @@ export function pictureUpdatedFor(
 /**
  * Drawing happens in the top view only: the camera flies there first. A roof's sheet is the 3D
  * view's: its height is kept and it closes, as when the top view is picked; a height that is
- * refused keeps the sheet, and nothing is drawn.
+ * refused keeps the sheet, and nothing is drawn. With `corners` the drawing starts from them,
+ * ready for Close shape: a stair or lift room the Objects step found (`T-M05-003`, owner ruling).
  */
 export function drawOf(
   sheet: { readonly moves: { readonly done: () => boolean } },
   setView: (next: StudioView) => void,
-  draw: () => void,
-): () => void {
-  return () => {
+  moves: {
+    readonly draw: () => void;
+    readonly drawFrom: (corners: readonly GroundPoint[]) => void;
+  },
+): (corners?: readonly GroundPoint[] | null) => void {
+  return (corners) => {
     if (!sheet.moves.done()) return;
     setView('top');
-    draw();
+    // Only a list of corners starts from them: a press handed in (an event) draws as the pencil.
+    if (Array.isArray(corners)) moves.drawFrom(corners);
+    else moves.draw();
   };
 }
 

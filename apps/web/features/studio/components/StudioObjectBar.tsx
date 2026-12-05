@@ -76,7 +76,7 @@ export function StudioObjectBar({
             <Button
               variant="primary"
               size="sm"
-              onClick={picked.roofPart ? moves.leave : moves.keepFound}
+              onClick={picked.roofPart ? moves.toRoof : moves.keepFound}
             >
               {picked.roofPart ? words.objectsToRoof : words.objectsKeep}
             </Button>

@@ -111,6 +111,8 @@ export interface ObjectsMoves {
   readonly open: () => void;
   /** Back to the Roof step. */
   readonly leave: () => void;
+  /** Go to Roof: a found stair or lift room is drawn there from its outline, ready to add. */
+  readonly toRoof: () => void;
   readonly openKinds: () => void;
   /** Change kind, for the found thing being checked: the + list, the thing kept picked. */
   readonly changeKind: () => void;

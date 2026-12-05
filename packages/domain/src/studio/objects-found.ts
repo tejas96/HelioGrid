@@ -213,10 +213,29 @@ function bumpsOn(grid: HeightGrid, roof: FinderRoof): FoundObject[] {
   );
 }
 
-/** The bumps on each roof: what stands above its deck, its parapet left out. */
+/**
+ * The bumps on each roof: what stands above its deck, its parapet left out. A bump another roof is
+ * drawn over — a stair room taken to the Roof step — is that roof's, never offered again.
+ */
 function bumpsOf(input: FinderInput): FoundObject[] {
-  return input.roofs.flatMap((roof) => input.areas.flatMap(({ grid }) => bumpsOn(grid, roof)));
+  return input.roofs.flatMap((roof) =>
+    input.areas.flatMap(({ grid }) =>
+      bumpsOn(grid, roof).filter(
+        (bump) =>
+          !input.roofs.some((other) => other !== roof && pointInside(bump.at, other.corners)),
+      ),
+    ),
+  );
 }
+
+/** The roof a point lies on: the highest whose outline holds it, a stair room over its roof. */
+const roofUnder = (roofs: readonly FinderRoof[], point: GroundPoint) =>
+  roofs
+    .filter((roof) => pointInside(point, roof.corners))
+    .reduce<FinderRoof | undefined>(
+      (top, roof) => (top === undefined || roof.topM > top.topM ? roof : top),
+      undefined,
+    );
 
 /** A tap names what stands this far over its roof's deck: lower than the finder's own reach. */
 const TAP_BUMP_M = 0.3;
@@ -257,7 +276,7 @@ export function bumpAt(
   input: Pick<FinderInput, 'areas' | 'roofs'>,
   point: GroundPoint,
 ): FoundObject | null {
-  const roof = input.roofs.find((each) => pointInside(point, each.corners));
+  const roof = roofUnder(input.roofs, point);
   if (roof === undefined) return null;
   for (const { grid } of input.areas) {
     const tapped = cellAt(grid, point);

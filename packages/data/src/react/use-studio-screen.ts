@@ -193,14 +193,15 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   });
   const here = roadViewHasPlace(view, lidarView.on);
   const road = useRoadView({ document, latest, change, editable, here, picture, pin, site, model });
+  const draw = drawOf(sheet, toView, roof.moves);
   const objects = useStudioObjects({
     ...{ roofClosed, document, latest, change, editable, site, pin, shown, scene: model.scene },
     ...{ toThreeD: () => see('3d'), closeOthers: () => allClosed(panel, sheet) && lidarAct(OFF) },
+    toRoof: draw,
     sunOpen: sun.view.sunBar.view !== null,
   });
   const skyFacts = useMemo(() => skyFactsOf(opening.plainSky.read), [opening.plainSky.read]);
   const place = roofPlaceMoves({ latest, step, act, facts });
-  const draw = drawOf(sheet, toView, roof.moves.draw);
   const faces = studioFacesMoves({
     ...{ latest, change, editable, step, act, closeSheet: sheet.moves.done, sheet: roofSheet },
     ...{

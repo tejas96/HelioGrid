@@ -2,6 +2,7 @@
 import {
   type Coordinate,
   type FoundObject,
+  type GroundPoint,
   type History,
   historyAfter,
   OBJECT_KIND_FACTS,
@@ -31,6 +32,7 @@ import {
   hitOf,
   noteOf,
   offeredOf,
+  outlineOfFound,
   pickedOf,
 } from './objects-screen-of';
 import type { ObjectsDrawn, ObjectsMoves, ObjectsScreen } from './objects-screen-view';
@@ -57,6 +59,8 @@ export interface ObjectsInput {
   readonly buildingAt: BuildingReader | null;
   /** Into the 3D view: the step opens there. */
   readonly toThreeD: () => void;
+  /** Into the Roof step, drawing a roof — from these corners, ready for Close shape, if any. */
+  readonly toRoof: (corners: readonly GroundPoint[] | null) => void;
   /** The Roof step's open parts close: its sheet, its panels, LiDAR. */
   readonly closeOthers: () => void;
   /** The save would still be under the api's size limit. */
@@ -203,9 +207,9 @@ export function useObjectsStep(input: ObjectsInput): {
     },
     tab: (tab) => dispatch({ type: 'tab', tab }),
     pickKind: (kind) => {
-      // A stair or lift room is the Roof step's (owner ruling): its tile goes there.
+      // A stair or lift room is the Roof step's (owner ruling): its tile starts drawing it there.
       if (OBJECT_KIND_FACTS[kind].inRoofStep === true) {
-        input.setHere(false);
+        input.toRoof(null);
         return;
       }
       setHover(null);
@@ -224,6 +228,12 @@ export function useObjectsStep(input: ObjectsInput): {
       else if (state.job?.kind === 'mirror') copies.mirrorAt(sight);
       else pickAt(sight);
       return true;
+    },
+    // Go to Roof: a found stair or lift room is drawn there from its outline, ready to add.
+    toRoof: () => {
+      const pick = state.picked;
+      const thing = pick?.kind === 'found' ? offered.find((t) => t.key === pick.key) : undefined;
+      input.toRoof(thing === undefined ? null : outlineOfFound(thing));
     },
     pick: (id) => {
       setPreview([]);

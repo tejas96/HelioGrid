@@ -69,7 +69,12 @@ export function objectsCandidate(
       return {
         tone: 'info',
         line: words.objectsRoofPart(note.what),
-        act: { label: words.objectsToRoof, onPress: moves.leave },
+        act: { label: words.objectsToRoof, onPress: moves.toRoof },
+        chips: (
+          <Button variant="secondary" size="sm" onClick={moves.removeFound}>
+            {words.objectsRemove}
+          </Button>
+        ),
       };
     case 'bump':
       return {

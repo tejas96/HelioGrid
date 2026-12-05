@@ -133,6 +133,13 @@ describe('bumpAt', () => {
     expect(bumpAt(input(), point)).toBeNull();
   });
 
+  it('a raised part drawn as a roof over its roof is that roof’s: not offered, and a tap names nothing', () => {
+    const room = { id: 'room', corners: box(1.2, 1.2, 2.8, 2.8), topM: 7.5 };
+    const drawn = { ...input(), roofs: [...input().roofs, room] };
+    expect(foundObjectsOf(drawn).some((thing) => thing.roof === 'roof-1')).toBe(false);
+    expect(bumpAt(drawn, { east: 2, north: 2 })).toBeNull();
+  });
+
   it('with no height data a tap names nothing', () => {
     expect(bumpAt({ ...input(), areas: [] }, { east: 2, north: 2 })).toBeNull();
   });

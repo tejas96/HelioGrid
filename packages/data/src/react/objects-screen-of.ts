@@ -118,6 +118,20 @@ export function objectOfFound(thing: FoundObject, kind: ObjectKind = thing.kind)
   };
 }
 
+/** A found thing's outline on the plan: the scan's, or its box, anticlockwise from above. */
+export function outlineOfFound(thing: FoundObject): readonly GroundPoint[] {
+  if (thing.outline !== null) return thing.outline;
+  const w = thing.width / 2;
+  const d = thing.depth / 2;
+  const { east, north } = thing.at;
+  return [
+    { east: east - w, north: north - d },
+    { east: east + w, north: north - d },
+    { east: east + w, north: north + d },
+    { east: east - w, north: north + d },
+  ];
+}
+
 /** Where a sight line meets a thing's box first, as its height; `null` when it misses. */
 function hitHeight(thing: ObjectShown, sight: SightAt): number | null {
   const halfW = thing.width / 2 + REACH_M;

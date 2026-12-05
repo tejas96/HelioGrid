@@ -2,6 +2,7 @@
 import type { SiteDataWire } from '@heliogrid/contracts';
 import type {
   Coordinate,
+  GroundPoint,
   History,
   Read,
   Roof,
@@ -44,6 +45,8 @@ export function useStudioObjects(input: {
   readonly toThreeD: () => void;
   readonly sunOpen: boolean;
   readonly closeOthers: () => void;
+  /** Into the Roof step, drawing a roof — from these corners, ready for Close shape, if any. */
+  readonly toRoof: (corners: readonly GroundPoint[] | null) => void;
 }): {
   readonly screen: ObjectsScreen;
   readonly drawn: ObjectsDrawn;
@@ -79,6 +82,10 @@ export function useStudioObjects(input: {
     buildingAt,
     toThreeD: input.toThreeD,
     closeOthers: input.closeOthers,
+    toRoof: (corners) => {
+      setInHand('roof');
+      input.toRoof(corners);
+    },
     fits: fitsSave,
     place: input.pin,
     sunOpen: input.sunOpen,

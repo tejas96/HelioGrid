@@ -192,6 +192,10 @@ export function useRoofStep({
         grid,
       });
     },
+    drawFrom: (corners) => {
+      if (picture.kind === 'waiting') return;
+      act({ kind: 'draw', magnet: magnet(), grid, corners });
+    },
     // A second tap before the redraw flips from the pick last asked for, never from a stale one.
     toggleMagnet: () => {
       const on = !(askedOn.current ?? picked);
