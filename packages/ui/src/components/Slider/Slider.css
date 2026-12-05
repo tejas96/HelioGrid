@@ -8,8 +8,8 @@
 
    The rail and the fill are SPANS behind a transparent-track input, because a vendor pseudo-element
    is not a place to put an edge you have to trust: ::-webkit-slider-runnable-track's box-shadow
-   support is not something a design system should bet a legibility rule on. The input keeps its own
-   pointer events, so click-to-jump and drag are unchanged; only the painting moved. */
+   support is not something a design system should bet a legibility rule on. The track reads the
+   pointer for it (click-to-jump and drag); the input keeps the keyboard, focus and speech. */
 
 .hg-slider-head {
   display: flex;
@@ -81,6 +81,14 @@
   flex: 1;
   min-width: 0;
   height: 44px;
+  /* The track reads the pointer (Slider.tsx): a sideways move is the slider's from its first
+     pixel; an up-and-down move still scrolls the box that holds it, and gives the value back. */
+  touch-action: pan-y;
+  cursor: pointer;
+}
+
+.hg-slider-track[data-disabled="true"] {
+  cursor: not-allowed;
 }
 
 .hg-slider-rail,
@@ -122,10 +130,8 @@
   height: 44px;
   background: transparent;
   margin: 0;
-  /* A sideways move is the slider's from its first pixel: in a box that scrolls, the browser
-     otherwise waits to see whether the touch is a scroll, and the thumb lags the finger. An
-     up-and-down move still scrolls the box. */
-  touch-action: pan-y;
+  /* The track under it reads the pointer; the input keeps the keyboard, focus and speech. */
+  pointer-events: none;
 }
 
 .hg-slider-range:focus {
@@ -156,7 +162,6 @@
   box-shadow:
     var(--e3),
     0 0 0 1.5px var(--accent) inset;
-  cursor: grab;
 }
 
 .hg-slider-range::-moz-range-thumb {
@@ -169,7 +174,6 @@
   box-shadow:
     var(--e3),
     0 0 0 1.5px var(--accent) inset;
-  cursor: grab;
 }
 
 .hg-slider-range:focus-visible::-webkit-slider-thumb {
@@ -188,14 +192,12 @@
   box-shadow:
     var(--e1),
     0 0 0 1.5px var(--text-disabled) inset;
-  cursor: not-allowed;
 }
 
 .hg-slider-range:disabled::-moz-range-thumb {
   box-shadow:
     var(--e1),
     0 0 0 1.5px var(--text-disabled) inset;
-  cursor: not-allowed;
 }
 
 .hg-slider-provenance,

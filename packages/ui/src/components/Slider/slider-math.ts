@@ -12,6 +12,24 @@ export function clampToRange(value: number, min: number, max: number, step: numb
   return Math.min(max, Math.max(min, roundToStep(value, step)));
 }
 
+/**
+ * The value under a point of the track: `start` and `length` are the track's, `inset` how far the
+ * knob's centre stands from each end at the ends of the range (its half width; none where the
+ * knob may reach the edge). Past either end it holds at that end.
+ */
+export function valueAtPoint(
+  point: number,
+  start: number,
+  length: number,
+  inset: number,
+  range: { readonly min: number; readonly max: number; readonly step: number },
+): number {
+  const { min, max, step } = range;
+  const span = length - 2 * inset;
+  const share = span <= 0 ? 0 : Math.max(0, Math.min(1, (point - start - inset) / span));
+  return clampToRange(min + share * (max - min), min, max, step);
+}
+
 /** How much of the track is filled, 0–100. A degenerate range reads as empty, never as NaN. */
 export function fillPercent(value: number, min: number, max: number): number {
   const span = max - min;

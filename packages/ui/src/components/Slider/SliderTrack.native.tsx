@@ -4,7 +4,7 @@ import type { GestureResponderEvent } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 import { colors } from '../../primitives/Color/colors';
 import { useGround } from '../../primitives/Ground/Ground.native';
-import { clampToRange } from './slider-math';
+import { valueAtPoint } from './slider-math';
 
 const THUMB = 22;
 
@@ -68,8 +68,7 @@ export function SliderTrack({
     if (width <= 0) {
       return;
     }
-    const ratio = Math.max(0, Math.min(1, event.nativeEvent.locationX / width));
-    const next = clampToRange(min + ratio * (max - min), min, max, step);
+    const next = valueAtPoint(event.nativeEvent.locationX, 0, width, 0, { min, max, step });
     lastRef.current = next;
     onLive(next);
   };
