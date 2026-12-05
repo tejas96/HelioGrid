@@ -41,20 +41,26 @@ function drawingMovedBy(document: StudioDocument, shift: GroundPoint): StudioDoc
   const stepOf = (place: PicturePlace): GroundPoint =>
     place === 'straight_down' ? shift : { east, north };
   const shown = stepOf(placesShownOf(document));
-  const roofs = document.roofs.map((roof) =>
-    roofPlaced(roof, (c) => ({ east: c.east - shown.east, north: c.north - shown.north })),
-  );
-  const outside = roofs.some((roof) =>
-    roof.corners.some(
-      (c) => Math.abs(c.east) > GROUND_REACH_M || Math.abs(c.north) > GROUND_REACH_M,
-    ),
-  );
+  const stepped = (c: GroundPoint) => ({ east: c.east - shown.east, north: c.north - shown.north });
+  const roofs = document.roofs.map((roof) => roofPlaced(roof, stepped));
+  // What stands on and round the roofs lies in the roofs' places: it goes back with them.
+  const objects = document.objects?.map((object) => ({
+    ...object,
+    at: stepped(object.at),
+    ...(object.outline === undefined ? {} : { outline: object.outline.map(stepped) }),
+  }));
+  const beyond = (c: GroundPoint) =>
+    Math.abs(c.east) > GROUND_REACH_M || Math.abs(c.north) > GROUND_REACH_M;
+  const outside =
+    roofs.some((roof) => roof.corners.some(beyond)) ||
+    (objects ?? []).some((object) => beyond(object.at) || (object.outline ?? []).some(beyond));
   if (outside) return null;
   // A laid photo and plan lie on the same stretched ground as the roofs: they go back with them.
   const { ownPicture, plan } = document;
   return {
     ...document,
     roofs,
+    ...(objects === undefined ? {} : { objects }),
     // Each picture's places go back by its own step: a new `shiftBy`, so they are not kept.
     ...(document.shiftBy === undefined
       ? {}
@@ -89,9 +95,10 @@ const drawingCleared = (document: StudioDocument): StudioDocument => ({
   ...(document.flatRoofs === undefined ? {} : { flatRoofs: document.flatRoofs }),
 });
 
-/** A design holds something of its place: a roof, a laid photo or plan, or the site's answers. */
+/** A design holds something of its place: a roof, a thing, a laid photo or plan, or the site's answers. */
 const holdsPlace = (document: StudioDocument) =>
   document.roofs.length > 0 ||
+  (document.objects?.length ?? 0) > 0 ||
   document.ownPicture != null ||
   document.plan != null ||
   document.site !== undefined ||

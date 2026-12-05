@@ -20,6 +20,7 @@ import {
 import { z } from 'zod';
 import { extensibleEnum, memberRefSchema, uuidSchema } from '../common';
 import { errorEnvelopeWithFacts } from '../error';
+import { objectsSettledSchema, siteObjectsSchema } from './objects';
 import { cornersIn, groundPointSchema, roofLinkFaults, roofSchema } from './roof';
 import { siteDataKeptSchema } from './site-data';
 
@@ -101,6 +102,10 @@ export const studioDocumentSchema = z
         message: 'The design names whose place it is for more roofs than it keeps.',
       })
       .optional(),
+    // What stands on and round the roof (`T-M05-003`): read one release before a studio writes it
+    // (`CLAUDE.md` §8). Absent: none, and no found thing answered.
+    objects: siteObjectsSchema.optional(),
+    objectsSettled: objectsSettledSchema.optional(),
   })
   .strict()
   .refine((document) => cornersIn(document.roofs) <= CORNERS_READ_MAX, {

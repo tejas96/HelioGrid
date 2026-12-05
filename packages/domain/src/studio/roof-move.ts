@@ -1,5 +1,5 @@
 import type { Roof, StudioDocument } from './document';
-import type { GroundPoint } from './ground';
+import { type GroundPoint, toCentimetre } from './ground';
 import { type DragResult, type EditRefusal, faultOf, roofAt, type TurnResult } from './roof-check';
 import { roofWithItsParts } from './roof-kind';
 import { between, cornerAfter, roofMiddle } from './roof-shape';
@@ -39,13 +39,6 @@ export function roofPlaced(roof: Roof, place: (corner: GroundPoint) => GroundPoi
         };
   return { ...roof, corners: roof.corners.map(place), ...(shape === undefined ? {} : { shape }) };
 }
-
-/** A stored corner is kept to the centimetre (E032): the stored design stays small at the cap. */
-const CM = 100;
-const toCentimetre = (corner: GroundPoint): GroundPoint => ({
-  east: Math.round(corner.east * CM) / CM,
-  north: Math.round(corner.north * CM) / CM,
-});
 
 /** A roof as it is stored: its corners, and the faces drawn on it, kept to the centimetre. */
 export function roofToCentimetre(roof: Roof): Roof {

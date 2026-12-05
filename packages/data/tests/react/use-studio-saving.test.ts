@@ -51,6 +51,37 @@ describe('whose place each roof is, read one release before it is written (A11)'
   });
 });
 
+describe('what stands on and round the roof, read one release before it is written (T-M05-003)', () => {
+  const THING = {
+    id: '01a50000-0000-7000-8000-000000000932',
+    kind: 'water_tank',
+    at: { east: 2.5, north: 1.25 },
+    turnDeg: 0,
+    on: RECTANGLE.id,
+    width: { metres: 1.16, setBy: 'system', tier: 'assumed' },
+    depth: { metres: 1.31, setBy: 'system', tier: 'assumed' },
+    height: { metres: 1.54, setBy: 'system', tier: 'derived' },
+  } as const;
+
+  it('a design that holds things is saved with them, kept to the centimetre', async () => {
+    const off = { ...THING, at: { east: 2.504, north: 1.2549 } };
+    stored.document = { ...stored.document, objects: [off], objectsSettled: ['tank:2.5:1.25'] };
+    const view = await opened();
+    heightKept(view);
+    await waitFor(() => expect(stored.saves).toHaveLength(1));
+    expect(stored.saves[0]?.objects).toEqual([THING]);
+    expect(stored.saves[0]?.objectsSettled).toEqual(['tank:2.5:1.25']);
+  });
+
+  it('a design with none is saved with no objects, so a reader from before them still reads it', async () => {
+    const view = await opened();
+    heightKept(view);
+    await waitFor(() => expect(stored.saves).toHaveLength(1));
+    expect(stored.saves[0]).not.toHaveProperty('objects');
+    expect(stored.saves[0]).not.toHaveProperty('objectsSettled');
+  });
+});
+
 describe('saving never loses work silently', () => {
   it('counts a save in flight as unsent, until it lands', async () => {
     stored.savesHeld = true;

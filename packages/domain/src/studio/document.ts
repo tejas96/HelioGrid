@@ -15,6 +15,7 @@ import type {
   ValueSetter,
 } from './roof-parts';
 import type { SiteDataKept } from './site-data';
+import type { SiteObject } from './site-objects';
 
 /**
  * The design document: everything a person makes in the studio, stored whole, one per design. It
@@ -222,6 +223,16 @@ export interface StudioDocument {
    * (`truePlaceByOf`).
    */
   readonly truePlaceBy?: Readonly<Record<string, ValueSetter>>;
+  /**
+   * What stands on and round the roof (`T-M05-003`): tanks, trees, neighbours. Absent on a design
+   * from before the Objects step: none.
+   */
+  readonly objects?: readonly SiteObject[];
+  /**
+   * The finder's keys of the found things a person answered — added, kept or removed — so a
+   * removed one never comes back and a later read offers only what is new. Absent: none answered.
+   */
+  readonly objectsSettled?: readonly string[];
 }
 
 /** A design no one has changed yet. */

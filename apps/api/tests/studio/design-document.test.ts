@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { DesignDocumentWire } from '@heliogrid/contracts';
+import { type DesignDocumentWire, studioDocumentSchema } from '@heliogrid/contracts';
 import { designDocument } from '@heliogrid/db';
 import { EMPTY_STUDIO_DOCUMENT, FOUNDER_ROLE } from '@heliogrid/domain';
 import { HttpStatus } from '@nestjs/common';
@@ -76,7 +76,7 @@ describe.skipIf(skip)('The design document, over HTTP against a migrated databas
     const read = await documentOf(owner(), designId);
     expect(read.status).toBe(HttpStatus.OK);
     expect(read.body).toEqual<DesignDocumentWire>({
-      document: { ...EMPTY_STUDIO_DOCUMENT, roofs: [] },
+      document: studioDocumentSchema.parse(EMPTY_STUDIO_DOCUMENT),
       version: 0,
       savedAt: null,
       savedBy: null,

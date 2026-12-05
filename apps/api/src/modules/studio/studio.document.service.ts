@@ -79,7 +79,7 @@ export class StudioDocumentService {
     if (row === null) {
       return {
         // The wire's lists are its own: the shared empty document's are never handed out.
-        document: { ...EMPTY_STUDIO_DOCUMENT, roofs: [] },
+        document: studioDocumentSchema.parse(EMPTY_STUDIO_DOCUMENT),
         version: 0,
         savedAt: null,
         savedBy: null,
