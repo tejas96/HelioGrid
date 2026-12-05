@@ -20,11 +20,12 @@ import {
   type Read,
   type Roof,
   type SetMetres,
+  type SightAt,
   type SiteObject,
   type StudioDocument,
 } from '@heliogrid/domain';
 import { aKey } from '../client/creation-key';
-import type { ObjectPicked, ObjectsNote } from './objects-screen-view';
+import type { ObjectPicked, ObjectShown, ObjectsNote } from './objects-screen-view';
 
 /**
  * The Objects step's pure builders (`T-M05-003`): what the 3D view draws, what is picked, what the
@@ -62,6 +63,8 @@ export type DragSpot = HoverSpot & {
   readonly moved: boolean;
 };
 
+/** A finger's reach round a thing, in metres, so a small thing is easy to hit. */
+const REACH_M = 0.3;
 /** A copy lands beside the thing, this far past its width. */
 export const COPY_GAP_M = 0.3;
 
@@ -131,6 +134,34 @@ export function outlineOfFound(thing: FoundObject): readonly GroundPoint[] {
   ];
 }
 
+/** Where a sight line meets a thing's box first, as its height; `null` when it misses. */
+function hitHeight(thing: ObjectShown, sight: SightAt): number | null {
+  const halfW = thing.width / 2 + REACH_M;
+  const halfD = thing.depth / 2 + REACH_M;
+  for (let k = 8; k >= 0; k -= 1) {
+    const up = thing.footM + (thing.height * k) / 8;
+    const p = sight(up);
+    if (p === null) continue;
+    const local = turned(p.east - thing.at.east, p.north - thing.at.north, -thing.turnDeg);
+    if (Math.abs(local.east) <= halfW && Math.abs(local.north) <= halfD) return up;
+  }
+  return null;
+}
+
+export function hitOf(shown: readonly ObjectShown[], sight: SightAt): ObjectPick | null {
+  let best: { pick: ObjectPick; up: number } | null = null;
+  for (const thing of shown) {
+    if (thing.id === 'ghost') continue;
+    const up = hitHeight(thing, sight);
+    if (up === null || (best !== null && up <= best.up)) continue;
+    const pick: ObjectPick = thing.id.startsWith('found:')
+      ? { kind: 'found', key: thing.id.slice('found:'.length) }
+      : { kind: 'placed', id: thing.id };
+    best = { pick, up };
+  }
+  return best?.pick ?? null;
+}
+
 export function pickedOf(
   pick: ObjectPick | null,
   objects: readonly SiteObject[],
@@ -146,7 +177,6 @@ export function pickedOf(
       id: `found:${thing.key}`,
       kind: thing.kind,
       found: true,
-      rows: null,
       canMove: false,
       round: facts.form === 'round',
       width: derived(thing.width),
@@ -172,7 +202,6 @@ export function pickedOf(
     id: object.id,
     kind: objectKindOf(object.kind),
     found: false,
-    rows: object.rows ?? null,
     canMove: facts.canMove,
     round: facts.form === 'round',
     width: sized('width', object.width),
@@ -198,9 +227,7 @@ export function pickedOf(
 
 /** A thing added by hand with sides to turn: not round in plan, and no neighbour's outline. */
 export const objectTurnable = (object: SiteObject): boolean =>
-  // A row of round tanks still runs one way: it turns.
-  (object.rows !== undefined || !objectRoundInPlan(objectKindOf(object.kind))) &&
-  object.outline === undefined;
+  !objectRoundInPlan(objectKindOf(object.kind)) && object.outline === undefined;
 
 /** Each number's slider ends round its value now. */
 const endsOf = (width: number, depth: number, height: number, keepClear: number) => ({

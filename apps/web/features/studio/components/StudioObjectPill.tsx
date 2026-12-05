@@ -56,7 +56,7 @@ function jobPill(studio: SteadyStudio, words: StudioCanvasWords, job: 'mirror' |
 function RowsPill({ studio, words }: { studio: SteadyStudio; words: StudioCanvasWords }) {
   const format = useFormat();
   const t = useTranslate();
-  const { rows, moves, picked } = studio.objects;
+  const { rows, moves } = studio.objects;
   const { decrease: less, increase: more } = sliderWords(t);
   const count = (label: TranslatedText, value: number, set: (value: number) => void) => (
     <span className="hg-studio-object-count">
@@ -74,13 +74,7 @@ function RowsPill({ studio, words }: { studio: SteadyStudio; words: StudioCanvas
       </IconButton>
     </span>
   );
-  // Kept as so many together; the act waits until the numbers change what is kept.
-  const total = rows.across * rows.down;
-  const kept = picked?.rows ?? null;
-  const same =
-    kept === null
-      ? total === 1
-      : kept.across === rows.across && kept.down === rows.down && kept.gapM === rows.gapM;
+  const copies = Math.max(0, rows.across * rows.down - 1);
   return (
     <span className="hg-studio-object-bar" data-rows>
       {count(words.objectRowsAcross, rows.across, (across) => moves.setRows({ ...rows, across }))}
@@ -97,8 +91,8 @@ function RowsPill({ studio, words }: { studio: SteadyStudio; words: StudioCanvas
           onInput={(gapM) => moves.setRows({ ...rows, gapM })}
         />
       </span>
-      <Button variant="primary" size="sm" disabled={same} onClick={moves.placeRows}>
-        {words.objectRowsKeep(total)}
+      <Button variant="primary" size="sm" disabled={copies === 0} onClick={moves.placeRows}>
+        {words.objectRowsPlace(copies)}
       </Button>
       <IconButton label={words.objectClose} onClick={moves.closePanel}>
         <ShellGlyph name="close" size="md" />

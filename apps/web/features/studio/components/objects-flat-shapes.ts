@@ -16,15 +16,15 @@ const AREA_CORNERS = 3;
 const AXES = 3;
 
 /**
- * Its footprints on the plan: a neighbour's outline; else each part's (one for a thing alone) at a
- * part's width by its depth, turned as its model is (`StudioObjects`' `matricesOf`) — an ellipse
- * for a kind round in plan, else a rectangle.
+ * Its footprint on the plan: a neighbour's outline; else its width by its depth, turned as its
+ * model is (`StudioObjects`' `matrixOf`) — an ellipse for a kind round in plan, else a rectangle.
  */
-export function footprintsOf(thing: ObjectShown): GroundPoint[][] {
-  if (thing.outline !== null && thing.outline.length >= AREA_CORNERS) return [[...thing.outline]];
+export function footprintOf(thing: ObjectShown): GroundPoint[] {
+  const { at } = thing;
+  if (thing.outline !== null && thing.outline.length >= AREA_CORNERS) return [...thing.outline];
   const rad = (-thing.turnDeg * Math.PI) / HALF_TURN_DEG;
-  const w = thing.part.width * HALF;
-  const d = thing.part.depth * HALF;
+  const w = thing.width * HALF;
+  const d = thing.depth * HALF;
   const local: [number, number][] = thing.roundInPlan
     ? Array.from({ length: CIRCLE_SIDES }, (_, i) => {
         const a = (2 * Math.PI * i) / CIRCLE_SIDES;
@@ -36,12 +36,10 @@ export function footprintsOf(thing: ObjectShown): GroundPoint[][] {
         [w, d],
         [-w, d],
       ];
-  return thing.parts.map(({ at }) =>
-    local.map(([e, n]) => ({
-      east: at.east + e * Math.cos(rad) - n * Math.sin(rad),
-      north: at.north + e * Math.sin(rad) + n * Math.cos(rad),
-    })),
-  );
+  return local.map(([e, n]) => ({
+    east: at.east + e * Math.cos(rad) - n * Math.sin(rad),
+    north: at.north + e * Math.sin(rad) + n * Math.cos(rad),
+  }));
 }
 
 /** Every footprint of one look in one geometry: one draw for them all, however many there are. */
@@ -87,6 +85,5 @@ export const drawnKeyOf = (t: ObjectShown): string => {
   const outline =
     t.outline === null ? [] : [t.outline.length, t.outline[0]?.east, t.outline[0]?.north];
   const parts = [t.id, t.at.east, t.at.north, t.width, t.depth, t.turnDeg, t.roundInPlan, t.look];
-  const many = [t.parts.length, t.part.width, t.part.depth];
-  return [...parts, ...many, t.ring, ...outline].join(',');
+  return [...parts, t.ring, ...outline].join(',');
 };

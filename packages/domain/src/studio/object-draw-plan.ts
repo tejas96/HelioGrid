@@ -30,8 +30,6 @@ export interface ObjectToDraw {
   readonly rank: number;
   /** A neighbour's outline corners; absent, its block is a box. */
   readonly corners?: number;
-  /** The parts of a thing kept in rows, each drawn; absent, one. */
-  readonly parts?: number;
 }
 
 /** What a plan costs. */
@@ -71,12 +69,12 @@ export function objectDrawCostOf(
     if (look === 'box' || facts.cost === null) {
       const plain = plainCost(facts.cost === null ? facts.form : 'box', thing.corners);
       groups.set(plain.group, 1);
-      triangles += plain.triangles * (thing.parts ?? 1);
+      triangles += plain.triangles;
       continue;
     }
     const level = LEVELS.indexOf(look);
     groups.set(`${facts.model}:${look}`, facts.cost.parts);
-    triangles += (facts.cost.triangles[level] ?? 0) * (thing.parts ?? 1);
+    triangles += facts.cost.triangles[level] ?? 0;
   }
   let calls = 0;
   for (const parts of groups.values()) calls += parts;
@@ -90,10 +88,8 @@ function firstLooks(order: readonly ObjectToDraw[]): Map<string, ObjectDrawn> {
   for (const thing of order) {
     const kind = objectKindOf(thing.kind);
     if (TREES.has(kind)) {
-      // A row of trees is drawn whole or not at all: its parts count among the full ones.
-      const parts = thing.parts ?? 1;
-      drawn.set(thing.id, trees + parts <= OBJECT_TREES_FULL ? 'lod0' : 'shade');
-      trees += parts;
+      drawn.set(thing.id, trees < OBJECT_TREES_FULL ? 'lod0' : 'shade');
+      trees += 1;
     } else {
       drawn.set(thing.id, OBJECT_KIND_FACTS[kind].cost === null ? 'box' : 'lod0');
     }

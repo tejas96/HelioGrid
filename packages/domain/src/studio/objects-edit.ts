@@ -14,7 +14,6 @@ import {
   type ObjectKind,
   type ObjectSwitch,
   objectFactsOf,
-  objectPartsCount,
   type SiteObject,
 } from './site-objects';
 
@@ -62,18 +61,13 @@ function withObjects(document: StudioDocument, objects: readonly SiteObject[]): 
   return { ...document, objects };
 }
 
-/**
- * The design with more things, or `null` when they would pass the cap (`OBJECTS_MAX`), a thing
- * in rows counting each of its parts.
- */
+/** The design with more things, or `null` when they would pass the cap (`OBJECTS_MAX`). */
 export function objectsAdded(
   document: StudioDocument,
   added: readonly SiteObject[],
 ): StudioDocument | null {
   const objects = objectsOf(document);
-  const parts = (list: readonly SiteObject[]) =>
-    list.reduce((sum, object) => sum + objectPartsCount(object), 0);
-  if (parts(objects) + parts(added) > OBJECTS_MAX) return null;
+  if (objects.length + added.length > OBJECTS_MAX) return null;
   return withObjects(document, [...objects, ...added]);
 }
 

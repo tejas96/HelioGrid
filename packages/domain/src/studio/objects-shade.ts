@@ -1,7 +1,6 @@
 import type { StudioDocument } from './document';
 import type { GroundPoint } from './ground';
 import { objectsOf } from './objects-edit';
-import { partsOfObject } from './objects-rows';
 import { objectFootAt } from './objects-spot';
 import type { RoofScene, ScenePrism } from './roof-scene';
 import type { RoofCut } from './site-map-cut';
@@ -77,27 +76,13 @@ export function objectShadeOf(
   const cuts: RoofCut[] = [];
   for (const object of objectsOf(document)) {
     const roof = object.on === undefined ? null : (roofIndex.get(object.on) ?? null);
+    const footM = objectFootAt({ ...scene, walls: [], skins: [] }, roof, object.at);
     const casts = objectSwitchOf(object, 'castsShadow');
-    // A thing in rows casts from each of its parts; a part past its roof's edge stands on the ground.
-    const offRoof = object.rows === undefined ? undefined : 0;
-    for (const at of partsOfObject(object)) {
-      const footM = objectFootAt({ ...scene, walls: [], skins: [] }, roof, at, offRoof);
-      partShade({ ...object, at }, footM, casts, { prisms, cuts });
+    if (object.found === undefined) {
+      if (casts) prisms.push(...castersOf(object, footM));
+    } else if (!casts) {
+      cuts.push({ outline: footprintOf(object), topM: footM + object.height.metres });
     }
   }
   return { prisms, cuts };
-}
-
-/** One part's share: a hand-added part casts; a found one turned to cast none cuts the scan. */
-function partShade(
-  part: SiteObject,
-  footM: number,
-  casts: boolean,
-  into: { prisms: ScenePrism[]; cuts: RoofCut[] },
-): void {
-  if (part.found === undefined) {
-    if (casts) into.prisms.push(...castersOf(part, footM));
-  } else if (!casts) {
-    into.cuts.push({ outline: footprintOf(part), topM: footM + part.height.metres });
-  }
 }

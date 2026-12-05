@@ -60,7 +60,7 @@ export function StudioObjectBar({
   const size = `${format.roofHeight(picked.width.metres, units)} × ${format.roofHeight(picked.height.metres, units)}`;
   const name = (
     <span className="hg-studio-object-bar-name">
-      {words.objectKindCount(picked.kind, partsOf(picked))}
+      {words.objectKind(picked.kind)}
       <span className="hg-studio-object-bar-size">{size}</span>
     </span>
   );
@@ -89,11 +89,7 @@ export function StudioObjectBar({
   if (!editable) return <span className="hg-studio-object-bar">{name}</span>;
   // The group says the thing's name: a phone shows only its six acts (frame 10), the name unseen.
   return (
-    <fieldset
-      className="hg-studio-object-bar"
-      aria-label={words.objectKindCount(picked.kind, partsOf(picked))}
-      data-acts
-    >
+    <fieldset className="hg-studio-object-bar" aria-label={words.objectKind(picked.kind)} data-acts>
       {name}
       <IconButton
         label={words.objectSize}
@@ -134,10 +130,6 @@ export function StudioObjectBar({
     </fieldset>
   );
 }
-
-/** How many the picked thing stands as: its rows' count, else one. */
-const partsOf = (picked: ObjectPicked) =>
-  picked.rows === null ? 1 : picked.rows.across * picked.rows.down;
 
 /** Slider or box, as the person picked last (`T-M05-002` *Values*), and how to change it. */
 interface Entry {
@@ -282,7 +274,7 @@ export function StudioObjectSheet({
     >
       <StudioPanelHead
         id="hg-object-sheet"
-        title={words.objectKindCount(picked.kind, partsOf(picked))}
+        title={words.objectKind(picked.kind)}
         closeLabel={words.objectClose}
         onClose={moves.closePanel}
       />

@@ -109,14 +109,8 @@ export function objectSpotAt(scene: RoofScene, sight: SightAt): ObjectSpot | nul
  * A thing's foot on the roof it stands on, at its place: the top of the roof's flat part there, or
  * its face's height there; off them, the roof's top. On the ground, 0.
  */
-export function objectFootAt(
-  scene: RoofScene,
-  roof: number | null,
-  at: GroundPoint,
-  /** Where a part of a thing in rows stands past its roof's edge: on the ground, never in the air. */
-  offRoof?: number,
-): number {
-  if (roof === null) return offRoof ?? 0;
+export function objectFootAt(scene: RoofScene, roof: number | null, at: GroundPoint): number {
+  if (roof === null) return 0;
   const { flat, faces } = tops(scene);
   let up: number | null = null;
   for (const prism of flat) {
@@ -128,5 +122,5 @@ export function objectFootAt(
     const there = faceUpAt(face.corners, at);
     if (there !== null) up = Math.max(up ?? there, there);
   }
-  return up ?? offRoof ?? scene.levels[roof]?.topM ?? 0;
+  return up ?? scene.levels[roof]?.topM ?? 0;
 }

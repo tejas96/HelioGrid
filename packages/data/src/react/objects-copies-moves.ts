@@ -8,13 +8,12 @@ import {
   objectKindsOn,
   objectMoved,
   objectReseated,
-  objectRowsKept,
-  objectSpanOf,
   objectSpotAt,
   objectsAdded,
-  objectWithRows,
   type Roof,
   type RoofScene,
+  rowsCount,
+  rowsOf,
   type SightAt,
   type SiteObject,
   type StudioDocument,
@@ -41,9 +40,13 @@ export interface CopiesContext {
   readonly place: { readonly latitude: number; readonly longitude: number } | null;
 }
 
-/** The thing as Rows would keep it now, as glass (`objectWithRows`). */
+/** The copies rows would make now, as glass. */
 export function rowsPreview(object: SiteObject, rows: ObjectRows): SiteObject[] {
-  return [{ ...objectWithRows(object, rows), id: 'ghost:rows' }];
+  return rowsOf(
+    object,
+    rows,
+    Array.from({ length: rowsCount(rows) }, (_, i) => `ghost:${i}`),
+  );
 }
 
 export function copiesMoves(context: CopiesContext) {
@@ -54,23 +57,21 @@ export function copiesMoves(context: CopiesContext) {
     openRows: () => {
       const object = picked();
       if (object === null) return;
-      // A row opens on its own numbers; a thing alone on the last ones used.
-      const rows = object.rows ?? context.rows;
-      context.setRows(rows);
       dispatch({ type: 'open_rows' });
-      setPreview(rowsPreview(object, rows));
+      setPreview(rowsPreview(object, context.rows));
     },
     setRows: (rows: ObjectRows) => {
       const object = picked();
       context.setRows(rows);
       if (object !== null) setPreview(rowsPreview(object, rows));
     },
-    /** Rows kept on the thing: one thing, so many as one, one Undo step. */
     placeRows: () => {
       const doc = present();
       const object = picked();
       if (doc === null || object === null) return;
-      if (commit(objectRowsKept(doc, object.id, context.rows))) {
+      const ids = Array.from({ length: rowsCount(context.rows) }, () => aKey());
+      const copies = rowsOf(object, context.rows, ids).map((copy) => objectReseated(doc, copy));
+      if (commit(objectsAdded(doc, copies))) {
         setPreview([]);
         dispatch({ type: 'close_panel' });
       }
@@ -92,15 +93,10 @@ export function copiesMoves(context: CopiesContext) {
       const corners = object === null ? null : roofOf(object);
       if (object === null || corners === null || context.place === null) return;
       dispatch({ type: 'start', job: 'best' });
-      // A row moves whole: its spot is worked for the whole of it.
-      const span = objectSpanOf(
-        { width: object.width.metres, depth: object.depth.metres },
-        object.rows,
-      );
       const best = bestSpotOf({
         at: object.at,
-        halfWidth: span.width / 2,
-        halfDepth: span.depth / 2,
+        halfWidth: object.width.metres / 2,
+        halfDepth: object.depth.metres / 2,
         heightM: object.height.metres,
         keepClearM: objectKeepClearOf(object),
         roof: corners,

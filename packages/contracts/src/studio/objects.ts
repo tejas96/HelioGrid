@@ -5,13 +5,10 @@ import {
   OBJECT_KEEP_CLEAR_MAX_M,
   OBJECT_OUTLINE_CORNERS_MAX,
   OBJECT_OUTLINE_CORNERS_TOTAL_MAX,
-  OBJECT_ROWS_GAP_MAX_M,
-  OBJECT_ROWS_MAX,
   OBJECT_SIZE_MAX_M,
   OBJECT_SIZE_MIN_M,
   OBJECTS_READ_MAX,
   OBJECTS_SETTLED_MAX,
-  objectPartsTotal,
   VALUE_SETTERS,
 } from '@heliogrid/domain';
 import { z } from 'zod';
@@ -26,15 +23,6 @@ import { groundPointSchema, setMetres, storedName } from './roof';
 
 const setSwitch = z.object({ on: z.boolean(), setBy: z.enum(VALUE_SETTERS) }).strict();
 const objectSize = setMetres(OBJECT_SIZE_MIN_M, OBJECT_SIZE_MAX_M);
-/** Many of one thing kept as one: whole counts across and down, and the gap between them. */
-const rowsCount = z.number().int().min(1).max(OBJECT_ROWS_MAX);
-const objectRows = z
-  .object({
-    across: rowsCount,
-    down: rowsCount,
-    gapM: z.number().min(0).max(OBJECT_ROWS_GAP_MAX_M),
-  })
-  .strict();
 /** The finder's key of a found thing: its kind and where it stands, made in the browser. */
 const foundKey = z
   .string()
@@ -55,22 +43,15 @@ export const siteObjectSchema = z
     castsShadow: setSwitch.optional(),
     blocksPanels: setSwitch.optional(),
     outline: z.array(groundPointSchema).min(3).max(OBJECT_OUTLINE_CORNERS_MAX).optional(),
-    rows: objectRows.optional(),
     found: foundKey.optional(),
   })
   .strict();
 export type SiteObjectWire = z.infer<typeof siteObjectSchema>;
 
-/**
- * The things a design holds: up to `OBJECTS_READ_MAX` parts in all (a thing in rows counts each
- * of them), each id once, their outlines within the total.
- */
+/** The things a design holds: up to `OBJECTS_READ_MAX`, each id once, their outlines within the total. */
 export const siteObjectsSchema = z
   .array(siteObjectSchema)
   .max(OBJECTS_READ_MAX)
-  .refine((objects) => objectPartsTotal(objects) <= OBJECTS_READ_MAX, {
-    message: 'The things stand as more parts than a design keeps.',
-  })
   .refine((objects) => new Set(objects.map((object) => object.id)).size === objects.length, {
     message: 'Each thing on the design has its own id.',
   })

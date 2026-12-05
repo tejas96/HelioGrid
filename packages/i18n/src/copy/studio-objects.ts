@@ -75,8 +75,7 @@ const OBJECTS = {
   across: /*i18n*/ { id: 'Across' },
   down: /*i18n*/ { id: 'Down' },
   gap: /*i18n*/ { id: 'Gap' },
-  rowsKeep: /*i18n*/ { id: '{count, plural, one {Keep it alone} other {Keep # together}}' },
-  kindCount: /*i18n*/ { id: '{kind} × {count}' },
+  rowsPlace: /*i18n*/ { id: '{count, plural, one {Place # copy} other {Place # copies}}' },
 } as const;
 
 const TABS = {
@@ -237,10 +236,6 @@ export function studioObjectsWords(t: T) {
     objectRowsAcross: t(OBJECTS.across),
     objectRowsDown: t(OBJECTS.down),
     objectRowsGap: t(OBJECTS.gap),
-    /** Rows' act: the thing kept as so many together, or alone again (owner 2026-12-05). */
-    objectRowsKeep: (count: number) => t(OBJECTS.rowsKeep, { count }),
-    /** A thing's name, with how many it stands as when it is kept in rows: "Water tank × 3". */
-    objectKindCount: (kind: ObjectKind, count: number) =>
-      count > 1 ? t(OBJECTS.kindCount, { kind: kindName(kind), count }) : kindName(kind),
+    objectRowsPlace: (count: number) => t(OBJECTS.rowsPlace, { count }),
   };
 }

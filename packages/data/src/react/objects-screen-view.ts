@@ -42,14 +42,9 @@ export interface ObjectShown {
   readonly footM: number;
   /** The roof it stands on, by its place in the design; `null` on the ground. */
   readonly roof: number | null;
-  /** Its whole box: a thing in rows spans all its parts, the gaps between them too. */
   readonly width: number;
   readonly depth: number;
   readonly height: number;
-  /** One part's size, which its model is drawn at; a thing alone, its own. */
-  readonly part: { readonly width: number; readonly depth: number };
-  /** Where each part stands and its foot there; a thing alone, at its own place. */
-  readonly parts: readonly { readonly at: GroundPoint; readonly footM: number }[];
   readonly turnDeg: number;
   /** A neighbour's outline from the scan, on screen; `null` for every other thing. */
   readonly outline: readonly GroundPoint[] | null;
@@ -74,8 +69,6 @@ export interface ObjectPicked {
   readonly kind: ObjectKind;
   /** Still glass: found, not yet added — its bar offers Keep and Remove. */
   readonly found: boolean;
-  /** Kept in rows, so many as one (`ObjectRows`); `null` for a thing alone. */
-  readonly rows: ObjectRows | null;
   readonly canMove: boolean;
   /** A round thing has one width. */
   readonly round: boolean;
@@ -212,8 +205,6 @@ export interface ObjectsMoves {
 export interface ObjectListed {
   readonly id: string;
   readonly kind: ObjectKind;
-  /** How many it stands as: a thing kept in rows counts its parts. */
-  readonly count: number;
 }
 
 /**

@@ -4,9 +4,9 @@ import type { GroundPoint } from '@heliogrid/domain';
 import type { ThemePalette } from '@heliogrid/theme';
 import { Line } from '@react-three/drei';
 import { memo, useEffect, useMemo } from 'react';
-import type { BufferGeometry } from 'three';
+import { type BufferGeometry, Shape, ShapeGeometry } from 'three';
 import type { ObjectsInScene } from './objects-bar-note';
-import { drawnKeyOf, edgeSegments, footprintsOf, mergedFills } from './objects-flat-shapes';
+import { drawnKeyOf, edgeSegments, footprintOf, mergedFills } from './objects-flat-shapes';
 import { ThingMarks } from './StudioObjectMarks';
 
 /**
@@ -45,9 +45,7 @@ const SteadyThings = memo(function SteadyThings({
   const key = things.map(drawnKeyOf).join(';');
   // biome-ignore lint/correctness/useExhaustiveDependencies: the key holds what these are made of
   const drawn = useMemo(() => {
-    const laid = things.flatMap((thing) =>
-      footprintsOf(thing).map((corners) => ({ thing, corners })),
-    );
+    const laid = things.map((thing) => ({ thing, corners: footprintOf(thing) }));
     const of = (keep: (thing: ObjectShown) => boolean) =>
       laid.filter((each) => keep(each.thing)).map((each) => each.corners);
     return {
@@ -124,13 +122,29 @@ const FlatThing = memo(function FlatThing({
   thing: ObjectShown;
   palette: ThemePalette;
 }) {
-  // Its footprints (one per part), worked again only when what makes them changes.
-  const key = drawnKeyOf(thing);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the key holds what these are made of
-  const footprints = useMemo(() => footprintsOf(thing), [key]);
-  const geometry = useMemo(() => mergedFills(footprints), [footprints]);
+  const { at, width, depth, turnDeg, outline, roundInPlan } = thing;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the footprint is what these make
+  const corners = useMemo(
+    () => footprintOf(thing),
+    [at, width, depth, turnDeg, outline, roundInPlan],
+  );
+  const geometry = useMemo(() => {
+    const shape = new Shape();
+    corners.forEach((p, i) => {
+      if (i === 0) shape.moveTo(p.east, p.north);
+      else shape.lineTo(p.east, p.north);
+    });
+    shape.closePath();
+    return new ShapeGeometry(shape);
+  }, [corners]);
   useEffect(() => () => geometry.dispose(), [geometry]);
-  const edge = useMemo(() => edgeSegments(footprints, EDGE_LIFT_M), [footprints]);
+  const edge = useMemo(
+    () =>
+      [...corners, corners[0] as GroundPoint].map(
+        (p) => [p.east, EDGE_LIFT_M, -p.north] as [number, number, number],
+      ),
+    [corners],
+  );
   const found = thing.look === 'glass';
   const tone =
     thing.ring === 'picked'
@@ -157,7 +171,6 @@ const FlatThing = memo(function FlatThing({
       </mesh>
       <Line
         points={edge}
-        segments
         color={tone}
         lineWidth={thing.ring === 'picked' ? PICKED_EDGE_PX : EDGE_PX}
         dashed={thing.ring === 'check'}
