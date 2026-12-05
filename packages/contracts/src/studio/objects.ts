@@ -11,6 +11,7 @@ import {
   OBJECT_SIZE_MIN_M,
   OBJECTS_READ_MAX,
   OBJECTS_SETTLED_MAX,
+  objectPartsTotal,
   VALUE_SETTERS,
 } from '@heliogrid/domain';
 import { z } from 'zod';
@@ -67,14 +68,9 @@ export type SiteObjectWire = z.infer<typeof siteObjectSchema>;
 export const siteObjectsSchema = z
   .array(siteObjectSchema)
   .max(OBJECTS_READ_MAX)
-  .refine(
-    (objects) =>
-      objects.reduce(
-        (sum, o) => sum + (o.rows === undefined ? 1 : o.rows.across * o.rows.down),
-        0,
-      ) <= OBJECTS_READ_MAX,
-    { message: 'The things stand as more parts than a design keeps.' },
-  )
+  .refine((objects) => objectPartsTotal(objects) <= OBJECTS_READ_MAX, {
+    message: 'The things stand as more parts than a design keeps.',
+  })
   .refine((objects) => new Set(objects.map((object) => object.id)).size === objects.length, {
     message: 'Each thing on the design has its own id.',
   })

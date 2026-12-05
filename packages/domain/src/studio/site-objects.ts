@@ -186,6 +186,10 @@ export function objectToCentimetre(object: SiteObject): SiteObject {
 export const objectPartsCount = (object: Pick<SiteObject, 'rows'>): number =>
   object.rows === undefined ? 1 : object.rows.across * object.rows.down;
 
+/** How many parts these things stand as in all: the count a design's cap is kept against. */
+export const objectPartsTotal = (objects: readonly Pick<SiteObject, 'rows'>[]): number =>
+  objects.reduce((sum, object) => sum + objectPartsCount(object), 0);
+
 /** How much of a kind's name a found thing's key keeps. */
 const KEY_KIND_CHARS = 6;
 
