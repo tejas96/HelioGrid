@@ -44,7 +44,8 @@ import type { BuildingReader, BumpReader } from './use-found-objects';
 export interface ObjectsInput {
   readonly document: StudioDocument | null;
   readonly latest: { readonly current: History<StudioDocument> | null };
-  readonly change: (next: History<StudioDocument>) => void;
+  /** One change of the design; `false` where it was refused (a reader, or the save's size). */
+  readonly change: (next: History<StudioDocument>) => boolean;
   readonly editable: boolean;
   /** The Objects step is in hand, and how to change it. */
   readonly here: boolean;
@@ -63,8 +64,9 @@ export interface ObjectsInput {
   readonly toRoof: (corners: readonly GroundPoint[] | null) => void;
   /** The Roof step's open parts close: its sheet, its panels, LiDAR. */
   readonly closeOthers: () => void;
-  /** The save would still be under the api's size limit. */
-  readonly fits: (document: StudioDocument) => boolean;
+  /** A change was refused for the save's size: the design is full; and that note put away. */
+  readonly designFull: boolean;
+  readonly closeFull: () => void;
   /** The site's place, for the sun Best spot reads. */
   readonly place: Coordinate | null;
   /** The time strip is open: the picked thing's Sun label shows. */
@@ -79,7 +81,7 @@ export function useObjectsStep(input: ObjectsInput): {
   readonly screen: ObjectsScreen;
   readonly drawn: ObjectsDrawn;
 } {
-  const { document, latest, change, editable, here, scene, shownRoofs, found, fits } = input;
+  const { document, latest, change, editable, here, scene, shownRoofs, found } = input;
   const [state, dispatch] = useReducer(objectsStepAfter, OBJECTS_STEP_START);
   const [hover, setHover] = useState<HoverSpot | null>(null);
   const [drag, setDrag] = useState<DragSpot | null>(null);
@@ -129,17 +131,15 @@ export function useObjectsStep(input: ObjectsInput): {
     [state.picked, objects, offered, held],
   );
 
-  /** One change of the design: refused for a reader, past the cap or past the save's size. */
+  /**
+   * One change of the design: refused for a reader, past the cap on things, or past the save's size
+   * (the studio's change path, `changeOf`).
+   */
   const commit = (next: StudioDocument | null): boolean => {
     const now = latest.current;
     if (!editable || now === null) return false;
-    if (next === null || !fits(next)) {
-      setFull(true);
-      return false;
-    }
-    setFull(false);
-    change(historyAfter(now, next));
-    return true;
+    setFull(next === null);
+    return next !== null && change(historyAfter(now, next));
   };
   const present = () => latest.current?.present ?? null;
   /** A tap with nothing in hand: the thing it meets, else the bump the scan shows there, picked. */
@@ -241,13 +241,18 @@ export function useObjectsStep(input: ObjectsInput): {
     },
     closeNote: () => {
       setFull(false);
+      input.closeFull();
       dispatch({ type: 'found_seen' });
     },
   });
 
   const note = useMemo(
-    () => noteOf({ state, offered, found, full, picked, checkTotal, bumpKey: bump?.key ?? null }),
-    [state, offered, found, full, picked, checkTotal, bump],
+    () =>
+      noteOf({
+        ...{ state, offered, found, picked, checkTotal },
+        ...{ full: full || input.designFull, bumpKey: bump?.key ?? null },
+      }),
+    [state, offered, found, full, input.designFull, picked, checkTotal, bump],
   );
   const { kinds, shadeCuts, sunShare } = useObjectsReads(state, document, scene, input);
   const count = objects.length;

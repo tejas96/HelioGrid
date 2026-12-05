@@ -232,6 +232,9 @@ function noteMessages(facts: BarFacts): BarView[] {
     // × only puts it away: the head's mark still says the design is view only (owner, 29 Nov).
     notes.push(message('closed', { tone: 'warning', line: words.closed }));
   }
+  // A change refused for the save's size, in the Roof step (the Objects step says it in its note).
+  const full = { tone: 'warning', line: words.designFull, onClose: moves.closeFull } as const;
+  if (studio.designFull && !studio.objects.here) notes.push(message('design-full', full));
   if (studio.pictureUpdated) {
     // Closing it is the Checked it held.
     notes.push(

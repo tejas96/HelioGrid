@@ -47,6 +47,9 @@ const OBJECTS = {
   gapEdit: /*i18n*/ { id: 'Change the gap to this side, now {length}' },
   gapClose: /*i18n*/ { id: 'Close, and keep the old gap' },
   full: /*i18n*/ { id: 'This design is full. Remove a thing to add another.' },
+  designFull: /*i18n*/ {
+    id: 'This design is full, so that change was not kept. Remove a roof or a thing to make room.',
+  },
   size: /*i18n*/ { id: 'Size' },
   copy: /*i18n*/ { id: 'Copy' },
   rows: /*i18n*/ { id: 'Rows' },
@@ -200,6 +203,8 @@ export function studioObjectsWords(t: T) {
     objectGapEdit: (length: string) => t(OBJECTS.gapEdit, { length }),
     objectGapClose: t(OBJECTS.gapClose),
     objectsFull: t(OBJECTS.full),
+    /** A change refused in any step: its save would pass the size a design may have. */
+    designFull: t(OBJECTS.designFull),
     objectSize: t(OBJECTS.size),
     objectCopy: t(OBJECTS.copy),
     objectRows: t(OBJECTS.rows),

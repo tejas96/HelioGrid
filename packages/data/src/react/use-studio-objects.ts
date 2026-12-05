@@ -16,7 +16,6 @@ import { stepRail } from '@heliogrid/domain';
 import type { SiteGrids } from '@heliogrid/domain/studio-kernel';
 import { useMemo, useState } from 'react';
 import type { ObjectsDrawn, ObjectsScreen } from './objects-screen-view';
-import { fitsSave } from './studio-document-wire';
 import { useFoundObjects } from './use-found-objects';
 import { useObjectsStep } from './use-objects-step';
 
@@ -31,7 +30,10 @@ export function useStudioObjects(input: {
   readonly roofClosed: boolean;
   readonly document: StudioDocument | null;
   readonly latest: { readonly current: History<StudioDocument> | null };
-  readonly change: (next: History<StudioDocument>) => void;
+  readonly change: (next: History<StudioDocument>) => boolean;
+  /** A change was refused for the save's size: the design is full; and that note put away. */
+  readonly designFull: boolean;
+  readonly closeFull: () => void;
   readonly editable: boolean;
   readonly scene: RoofScene;
   /** The design as the screen shows it: its roofs at the places on screen. */
@@ -86,7 +88,8 @@ export function useStudioObjects(input: {
       setInHand('roof');
       input.toRoof(corners);
     },
-    fits: fitsSave,
+    designFull: input.designFull,
+    closeFull: input.closeFull,
     place: input.pin,
     sunOpen: input.sunOpen,
   });

@@ -71,6 +71,8 @@ export interface StudioMoves
   retry(): void;
   /** The "Picture updated · check the outline" note, seen. */
   pictureChecked(): void;
+  /** The "design is full" note put away. */
+  closeFull(): void;
   /** The camera's view of the model: the top, the 3D view or a side. */
   see(view: StudioView): void;
   /** The three pictures shown or put away. */
@@ -179,6 +181,11 @@ export interface StudioScreen
   readonly sunShadeFar: SunShadeFar | null;
   readonly editing: StudioEditing;
   readonly saving: StudioSaveState;
+  /**
+   * A person's change was refused: its save would pass the api's size limit (`T-M05-003`). Until
+   * the next change is kept, or the note is put away.
+   */
+  readonly designFull: boolean;
   /** A change waits, not sent: no connection, or the api did not save it. Leaving loses it. */
   readonly unsent: boolean;
   readonly units: MeasurementSystem;

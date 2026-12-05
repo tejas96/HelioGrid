@@ -90,7 +90,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   );
   const editable = editing.kind === 'editor' && saving.kind !== 'saved-first';
 
-  const { change, system } = useStudioChanges(editable, latest, setHistory, queue);
+  const { change, system, full, closeFull } = useStudioChanges(editable, latest, setHistory, queue);
 
   const document = history?.present ?? null;
   const skyRead = useRead(skyQuery);
@@ -197,6 +197,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const objects = useStudioObjects({
     ...{ roofClosed, document, latest, change, editable, site, pin, shown, scene: model.scene },
     ...{ toThreeD: () => see('3d'), closeOthers: () => allClosed(panel, sheet) && lidarAct(OFF) },
+    ...{ designFull: full, closeFull },
     toRoof: draw,
     sunOpen: sun.view.sunBar.view !== null,
   });
@@ -224,7 +225,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const see = seeOf({ views, step, act, sheet, setView: toView, setSeen3d, lidarAct });
   const moves = useStudioScreenMoves({
     ...{ roof, sheet, place, panel, stairs, sun, numbers, latest, change, faces, undoRedo, lidar },
-    ...{ session, documentQuery, queue, see, draw, step, act, roofSheet, road },
+    ...{ session, documentQuery, queue, see, draw, step, act, roofSheet, road, closeFull },
     ...{ setPictureSeen, picturesOpen, setPicturesOpen, viewOpen, setViewOpen, lineUp, view, own },
   });
   const ownMoves = useStableMoves(own.moves);
@@ -267,6 +268,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     ...shade,
     editing,
     saving,
+    designFull: full,
     // A save in flight is unsent too: leaving now would lose it.
     unsent: saving.kind === 'offline' || saving.kind === 'failed' || saving.kind === 'saving',
     units,
