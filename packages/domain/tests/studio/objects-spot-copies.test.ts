@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { GroundPoint } from '../../src/studio/ground';
-import { mirroredOf, rowsOf } from '../../src/studio/objects-copies';
+import { mirroredOf } from '../../src/studio/objects-copies';
 import { objectOfKind } from '../../src/studio/objects-edit';
+import { objectWithRows, partsOfObject } from '../../src/studio/objects-rows';
 import { objectFootAt, objectSpotAt } from '../../src/studio/objects-spot';
 import type { RoofScene } from '../../src/studio/roof-scene';
 
@@ -73,19 +74,22 @@ describe('rows and mirror', () => {
   const vent = objectOfKind('v', 'turbo_vent', { at: { east: 2, north: 2 }, on: 'r' });
   const width = vent.width.metres;
 
-  it('rows of 3 across and 2 down make 5 copies, a gap apart, the picked thing first', () => {
-    const copies = rowsOf(vent, { across: 3, down: 2, gapM: 0.5 }, ['a', 'b', 'c', 'd', 'e']);
-    expect(copies.map((copy) => copy.id)).toEqual(['a', 'b', 'c', 'd', 'e']);
-    expect(copies[0]?.at.east).toBeCloseTo(2 + width + 0.5);
-    expect(copies[2]?.at.north).toBeCloseTo(2 - vent.depth.metres - 0.5);
-    expect(copies.every((copy) => copy.found === undefined && copy.on === 'r')).toBe(true);
+  it('rows of 3 across and 2 down: the picked thing first, the rest a gap apart, kept as one', () => {
+    const row = objectWithRows(vent, { across: 3, down: 2, gapM: 0.5 });
+    const parts = partsOfObject(row);
+    expect(row.id).toBe('v');
+    expect(parts).toHaveLength(6);
+    expect(parts[0]?.east).toBeCloseTo(2);
+    expect(parts[1]?.east).toBeCloseTo(2 + width + 0.5);
+    expect(parts[3]?.north).toBeCloseTo(2 - vent.depth.metres - 0.5);
   });
 
   it('a turned thing’s rows run along its own sides', () => {
-    const turned = { ...vent, turnDeg: 90 };
-    const [first] = rowsOf(turned, { across: 2, down: 1, gapM: 0 }, ['a']);
-    expect(first?.at.east).toBeCloseTo(2);
-    expect(first?.at.north).toBeCloseTo(2 - width);
+    const parts = partsOfObject(
+      objectWithRows({ ...vent, turnDeg: 90 }, { across: 2, down: 1, gapM: 0 }),
+    );
+    expect(parts[1]?.east).toBeCloseTo(2);
+    expect(parts[1]?.north).toBeCloseTo(2 - width);
   });
 
   it('mirror across the middle line along the side tapped puts the copy on the other side', () => {

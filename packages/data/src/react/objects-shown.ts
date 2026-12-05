@@ -10,7 +10,10 @@ import {
   objectFootAt,
   objectKeepClearOf,
   objectKindOf,
+  objectPartsAt,
+  objectPartsCount,
   objectRoundInPlan,
+  objectSpanOf,
   objectSwitchOf,
   type Roof,
   type RoofScene,
@@ -66,6 +69,23 @@ function placedShown(object: SiteObject, context: PlacedContext): ObjectShown {
   const inHand = isPicked ? held : null;
   const size = (number: ObjectNumber, set: number) =>
     inHand !== null && inHand.number === number && 'metres' in inHand ? inHand.metres : set;
+  const part = {
+    width: size('width', object.width.metres),
+    depth: size('depth', facts.form === 'round' ? object.width.metres : object.depth.metres),
+  };
+  const turnDeg = inHand?.number === 'turn' ? inHand.degrees : object.turnDeg;
+  // A neighbour's block stands on the scan's ground there, never the datum.
+  const footM =
+    object.outline === undefined ? (dragged?.up ?? objectFootAt(scene, roof, at)) : groundAt(at);
+  // A thing in rows: each part on its roof's top there, or on the ground past the roof's edge.
+  const parts =
+    object.rows === undefined
+      ? [{ at, footM }]
+      : objectPartsAt(at, turnDeg, part, object.rows).map((p) => ({
+          at: p,
+          footM: dragged?.up ?? objectFootAt(scene, roof, p, groundAt(p)),
+        }));
+  const span = objectSpanOf(part, object.rows);
   return {
     id: object.id,
     kind: objectKindOf(object.kind),
@@ -76,14 +96,14 @@ function placedShown(object: SiteObject, context: PlacedContext): ObjectShown {
     modelSize: facts.size,
     drawn: plan.get(object.id) ?? 'lod0',
     at,
-    // A neighbour's block stands on the scan's ground there, never the datum.
-    footM:
-      object.outline === undefined ? (dragged?.up ?? objectFootAt(scene, roof, at)) : groundAt(at),
+    footM,
     roof,
-    width: size('width', object.width.metres),
-    depth: size('depth', facts.form === 'round' ? object.width.metres : object.depth.metres),
+    width: span.width,
+    depth: span.depth,
     height: size('height', object.height.metres),
-    turnDeg: inHand?.number === 'turn' ? inHand.degrees : object.turnDeg,
+    part,
+    parts,
+    turnDeg,
     outline:
       object.outline?.map((p) => ({ east: p.east + s.east, north: p.north + s.north })) ?? null,
     look: on ? 'real' : 'glass',
@@ -137,6 +157,8 @@ function foundShown(
     width: thing.width,
     depth: thing.depth,
     height: thing.height,
+    part: { width: thing.width, depth: thing.depth },
+    parts: [{ at: thing.at, footM: thing.footM }],
     turnDeg: 0,
     outline: thing.outline,
     look: 'glass',
@@ -152,6 +174,8 @@ function ghostShown(state: ObjectsStepState, hover: HoverSpot | null): ObjectSho
   if (job?.kind !== 'placing' || hover === null) return null;
   const facts = OBJECT_KIND_FACTS[job.what];
   const { block } = hover;
+  const size = block === undefined ? facts.size : block;
+  const at = { east: hover.east, north: hover.north };
   return {
     id: 'ghost',
     kind: job.what,
@@ -161,12 +185,14 @@ function ghostShown(state: ObjectsStepState, hover: HoverSpot | null): ObjectSho
     model: facts.model,
     modelSize: facts.size,
     drawn: 'lod0',
-    at: { east: hover.east, north: hover.north },
+    at,
     footM: hover.up,
     roof: hover.roof,
-    ...(block === undefined
-      ? facts.size
-      : { width: block.width, depth: block.depth, height: block.height }),
+    width: size.width,
+    depth: size.depth,
+    height: size.height,
+    part: { width: size.width, depth: size.depth },
+    parts: [{ at, footM: hover.up }],
     turnDeg: 0,
     // A neighbour over a scan building shows that building's block (frame 9).
     outline: block?.outline ?? null,
@@ -210,6 +236,7 @@ export function shownOf(input: {
       kind: o.kind,
       rank: rank(o.id, o.at),
       corners: o.outline?.length,
+      parts: objectPartsCount(o),
     })),
     ...offered.map((t) => ({
       id: `found:${t.key}`,

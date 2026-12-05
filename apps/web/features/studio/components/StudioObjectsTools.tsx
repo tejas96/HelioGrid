@@ -179,7 +179,9 @@ function ObjectsList({
               accessibilityState={{ checked: picked?.id === thing.id }}
               onPress={() => moves.pick(thing.id)}
             >
-              <span className="hg-studio-view-word">{words.objectKind(thing.kind)}</span>
+              <span className="hg-studio-view-word">
+                {words.objectKindCount(thing.kind, thing.count)}
+              </span>
               {picked?.id === thing.id ? (
                 <ShellGlyph name="check" size="sm" />
               ) : (

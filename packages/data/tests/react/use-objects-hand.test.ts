@@ -1,48 +1,16 @@
 // @vitest-environment happy-dom
 
-import type { StudioDocumentWire } from '@heliogrid/contracts';
-import { IN_FORMATS, OBJECT_KIND_FACTS } from '@heliogrid/domain';
+import { OBJECT_KIND_FACTS } from '@heliogrid/domain';
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { useStudioScreen } from '../../src/react/use-studio-screen';
+import { down, withATank } from './objects-hand-origin';
 import { stored } from './studio-document-origin';
-import { aDesign, DESIGNS_ROLE, designId, mountedOver, origin } from './studio-origin';
 
 /**
  * The hand on a thing in the Objects step (`T-M05-003`, frames 7 and 10), through the studio's own
  * hook: a press on the picked thing takes hold of it, the thing follows the drag with its lengths to
  * the two nearest sides, and one release is one save and one Undo step.
  */
-const ROOF: StudioDocumentWire['roofs'][number] = {
-  id: '01a50000-0000-7000-8000-000000000951',
-  corners: [
-    { east: 0, north: 0 },
-    { east: 10, north: 0 },
-    { east: 10, north: 8 },
-    { east: 0, north: 8 },
-  ],
-  edges: ['traced', 'traced', 'traced', 'traced'],
-  tracedOn: 'sky',
-  height: null,
-};
-/** A press straight down on a point of the plan. */
-const down = (east: number, north: number) => () => ({ east, north });
-
-/** The step open with one tank placed at (4, 3) and picked. */
-async function withATank() {
-  origin.roles = [DESIGNS_ROLE];
-  origin.designs = [aDesign(1)];
-  stored.document = { ...stored.document, roofs: [ROOF], objects: [] };
-  const view = mountedOver(() => useStudioScreen(designId(1), IN_FORMATS));
-  await waitFor(() => expect(view.result.current.editing.kind).toBe('editor'));
-  act(() => view.result.current.objects.moves.open());
-  act(() => view.result.current.objects.moves.pickKind('water_tank'));
-  act(() => {
-    view.result.current.objects.moves.tapAt(down(4, 3));
-  });
-  await waitFor(() => expect(stored.saves.at(-1)?.objects).toHaveLength(1));
-  return view;
-}
 
 describe('dragging a thing', () => {
   it('a press off the picked thing is the camera’s; on it, the thing is held', async () => {

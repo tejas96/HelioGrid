@@ -171,16 +171,25 @@
 
   /* The picked thing's six acts fill a phone's width (frame 10): its name and size move to a row
      of their own above them. */
-  .hg-studio-object-bar[data-acts] {
+  .hg-studio-object-bar:is([data-acts], [data-rows]) {
     flex-wrap: wrap;
     justify-content: center;
   }
 
   /* The pill's width is the foot's middle column: the bar and its holder shrink to it and wrap. */
-  .hg-studio-bar[data-kind="pill"]:has(.hg-studio-object-bar[data-acts]) .hg-studio-bar-acts,
-  .hg-studio-bar[data-kind="pill"] .hg-studio-bar-acts > .hg-studio-object-bar[data-acts] {
+  .hg-studio-bar[data-kind="pill"]:has(.hg-studio-object-bar:is([data-acts], [data-rows]))
+  .hg-studio-bar-acts,
+  .hg-studio-bar[data-kind="pill"]
+    .hg-studio-bar-acts
+    > .hg-studio-object-bar:is([data-acts], [data-rows]) {
     flex: 1 1 auto;
     min-inline-size: 0;
+  }
+
+  /* Rows' numbers on one row, its gap on the next across the width, its act and × under them. */
+  .hg-studio-object-bar[data-rows] .hg-studio-object-gap {
+    flex-basis: 100%;
+    inline-size: auto;
   }
 
   .hg-studio-object-bar[data-acts] .hg-studio-object-bar-name {

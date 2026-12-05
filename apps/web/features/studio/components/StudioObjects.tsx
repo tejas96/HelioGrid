@@ -40,18 +40,19 @@ const ROUND_SIDES = 32;
 const HALF = 0.5;
 const DEGREES = 180;
 
-/** Where an instance stands: its place, its turn and its size against the model's own. */
-function matrixOf(thing: ObjectShown): Matrix4 {
+/**
+ * Where each instance of a thing stands: each of its parts (one for a thing alone), turned with it,
+ * at one part's size against the model's own.
+ */
+function matricesOf(thing: ObjectShown): Matrix4[] {
   const turn = new Quaternion().setFromAxisAngle(UP, (-thing.turnDeg * Math.PI) / DEGREES);
   const scale = new Vector3(
-    thing.width / thing.modelSize.width,
+    thing.part.width / thing.modelSize.width,
     thing.height / thing.modelSize.height,
-    thing.depth / thing.modelSize.depth,
+    thing.part.depth / thing.modelSize.depth,
   );
-  return new Matrix4().compose(
-    new Vector3(thing.at.east, thing.footM, -thing.at.north),
-    turn,
-    scale,
+  return thing.parts.map(({ at, footM }) =>
+    new Matrix4().compose(new Vector3(at.east, footM, -at.north), turn, scale),
   );
 }
 
@@ -87,8 +88,9 @@ const PartInstances = memo(function PartInstances({
   useLayoutEffect(() => {
     const node = mesh.current;
     if (node === null) return;
-    for (const [i, thing] of things.entries()) node.setMatrixAt(i, matrixOf(thing));
-    node.count = things.length;
+    const matrices = things.flatMap(matricesOf);
+    for (const [i, matrix] of matrices.entries()) node.setMatrixAt(i, matrix);
+    node.count = matrices.length;
     node.instanceMatrix.needsUpdate = true;
     node.computeBoundingSphere();
     invalidate();
@@ -97,13 +99,17 @@ const PartInstances = memo(function PartInstances({
   return (
     <instancedMesh
       ref={mesh}
-      args={[part.geometry, glass ?? part.material, Math.max(1, things.length)]}
+      args={[part.geometry, glass ?? part.material, Math.max(1, partsCount(things))]}
       castShadow={casts}
       receiveShadow={glass === null}
       frustumCulled={false}
     />
   );
 });
+
+/** How many instances these things stand as: each part of a thing in rows. */
+const partsCount = (things: readonly ObjectShown[]) =>
+  things.reduce((sum, thing) => sum + thing.parts.length, 0);
 
 /** A unit shape's own size: each plain thing stretches it to its width, height and depth. */
 const METRE = 1;

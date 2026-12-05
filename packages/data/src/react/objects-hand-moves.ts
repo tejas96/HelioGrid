@@ -16,8 +16,9 @@ import {
 } from '@heliogrid/domain';
 import { useCallback, useRef, useState } from 'react';
 import { aKey } from '../client/creation-key';
+import { hitOf } from './objects-hits';
 import { spotPulled } from './objects-lengths';
-import { type DragSpot, type HoverSpot, hitOf, objectOfFound, shiftsOf } from './objects-screen-of';
+import { type DragSpot, type HoverSpot, objectOfFound, shiftsOf } from './objects-screen-of';
 import type { ObjectLengthShown, ObjectShown } from './objects-screen-view';
 import type { PointerScale } from './roof-step-view';
 import type { BuildingReader } from './use-found-objects';

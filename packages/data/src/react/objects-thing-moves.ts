@@ -6,6 +6,7 @@ import {
   objectNumberReset,
   objectReseated,
   objectSized,
+  objectSpanOf,
   objectSwitched,
   objectsAdded,
   objectsRemoved,
@@ -47,7 +48,12 @@ export function thingMoves(context: ThingContext) {
       const doc = present();
       const object = pickedObject();
       if (doc === null || object === null) return;
-      const step = turned(object.width.metres + COPY_GAP_M, 0, object.turnDeg);
+      // A copy lands beside the whole of it: a row's copy beside the row.
+      const across = objectSpanOf(
+        { width: object.width.metres, depth: object.depth.metres },
+        object.rows,
+      ).width;
+      const step = turned(across + COPY_GAP_M, 0, object.turnDeg);
       const { found: _key, ...plain } = object;
       const copy = objectReseated(doc, {
         ...plain,

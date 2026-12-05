@@ -10,6 +10,7 @@ import {
   OBJECTS_STEP_START,
   type ObjectRows,
   objectKindOf,
+  objectPartsCount,
   objectSpotAt,
   objectsOf,
   objectsStepAfter,
@@ -23,12 +24,12 @@ import { useEffect, useMemo, useReducer, useState } from 'react';
 import { copiesMoves, useObjectsReads } from './objects-copies-moves';
 import { foundMoves } from './objects-found-moves';
 import { handMoves, useDragHeld } from './objects-hand-moves';
+import { hitOf } from './objects-hits';
 import { objectGuidesOf, objectLengthsOf } from './objects-lengths';
 import {
   type FoundRead,
   type HeldNumber,
   type HoverSpot,
-  hitOf,
   noteOf,
   offeredOf,
   outlineOfFound,
@@ -265,7 +266,12 @@ export function useObjectsStep(input: ObjectsInput): {
   const aimed = state.job?.kind === 'placing' && hover !== null;
   const aimedBlockM = aimed ? (hover?.block?.height ?? null) : null;
   const list = useMemo(
-    () => objects.map(({ id, kind }) => ({ id, kind: objectKindOf(kind) })),
+    () =>
+      objects.map((object) => ({
+        id: object.id,
+        kind: objectKindOf(object.kind),
+        count: objectPartsCount(object),
+      })),
     [objects],
   );
   const parts = {
