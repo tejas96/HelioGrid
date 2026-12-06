@@ -127,4 +127,20 @@ describe('turning a thing', () => {
     });
     expect(held).toBe(true);
   });
+
+  it('a round tank made a box is a plain box that may be turned; its own shape again is the model', async () => {
+    const view = await withATank();
+    const shown = () => view.result.current.objectsDrawn.shown.find((t) => t.ring === 'picked');
+    expect(view.result.current.objects.picked?.shape).toBe('round');
+    act(() => view.result.current.objects.moves.setShape('box'));
+    await waitFor(() => expect(stored.saves.at(-1)?.objects?.[0]?.shape).toBe('box'));
+    expect(shown()?.form).toBe('box');
+    expect(shown()?.model).toBeNull();
+    expect(shown()?.roundInPlan).toBe(false);
+    expect(view.result.current.objects.picked?.turnable).toBe(true);
+    act(() => view.result.current.objects.moves.setShape('round'));
+    await waitFor(() => expect(stored.saves.at(-1)?.objects?.[0]).not.toHaveProperty('shape'));
+    expect(shown()?.model).not.toBeNull();
+    expect(shown()?.roundInPlan).toBe(true);
+  });
 });

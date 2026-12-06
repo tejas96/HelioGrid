@@ -1,5 +1,5 @@
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { ObjectKind, ObjectTab } from '@heliogrid/domain';
+import type { ObjectKind, ObjectShape, ObjectTab } from '@heliogrid/domain';
 import type { Translator } from '../runtime';
 import { listOf } from './list-of';
 
@@ -55,6 +55,9 @@ const OBJECTS = {
   size: /*i18n*/ { id: 'Size' },
   settings: /*i18n*/ { id: 'Settings' },
   lock: /*i18n*/ { id: 'Lock' },
+  shape: /*i18n*/ { id: 'Shape' },
+  shapeBox: /*i18n*/ { id: 'Rectangle' },
+  shapeRound: /*i18n*/ { id: 'Round' },
   copy: /*i18n*/ { id: 'Copy' },
   rows: /*i18n*/ { id: 'Rows' },
   mirror: /*i18n*/ { id: 'Mirror' },
@@ -230,6 +233,9 @@ export function studioObjectsWords(t: T) {
     objectSize: t(OBJECTS.size),
     objectSettings: t(OBJECTS.settings),
     objectLock: t(OBJECTS.lock),
+    objectShape: t(OBJECTS.shape),
+    objectShapeName: (shape: ObjectShape): TranslatedText =>
+      t(shape === 'round' ? OBJECTS.shapeRound : OBJECTS.shapeBox),
     objectCopy: t(OBJECTS.copy),
     objectRows: t(OBJECTS.rows),
     objectMirror: t(OBJECTS.mirror),

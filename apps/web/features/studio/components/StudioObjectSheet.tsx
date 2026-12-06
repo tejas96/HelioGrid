@@ -13,7 +13,7 @@ import {
   useFormat,
 } from '@heliogrid/ui';
 import { type KeyboardEvent, type Ref, useEffect, useRef, useState } from 'react';
-import { SheetSwitches, TurnLine, TypeLine } from './StudioObjectSheetRows';
+import { ShapeLine, SheetSwitches, TurnLine, TypeLine } from './StudioObjectSheetRows';
 
 /** Slider or box, as the person picked last (`T-M05-002` *Values*), and how to change it. */
 export interface Entry {
@@ -114,8 +114,8 @@ function NumberLine({
 /**
  * The picked thing's sheet (`T-M05-003`; owner 2026-12-05: the POC's sheets, every number in
  * sight): the roof's sheet — at the foot on every screen, sliding up, at most 40 % of the screen
- * high, its rows scrolling inside. As in the POC the bar opens it as Size — a tank's Stands on, then
- * Width, Depth, Height and Turn, each slider shown without a tap, two to a line where the screen is
+ * high, its rows scrolling inside. As in the POC the bar opens it as Size — a tank's Stands on, its Shape,
+ * then Width, Depth, Height and Turn, each slider shown without a tap, two to a line where the screen is
  * wide — or as Settings: Keep clear, and the two switches, Casts shadow and Blocks panels. The
  * camera frames above it.
  */
@@ -204,7 +204,10 @@ export function StudioObjectSheet({
         </div>
       ) : (
         <div key={picked.id} className="hg-roof-sheet-rows" data-part="object">
-          <TypeLine picked={picked} objects={objects} words={words} />
+          <div className="hg-studio-object-choices">
+            <TypeLine picked={picked} objects={objects} words={words} />
+            <ShapeLine picked={picked} objects={objects} words={words} />
+          </div>
           <div className="hg-studio-object-numbers">
             {line('width', words.objectWidth, picked.width)}
             {picked.round ? null : line('depth', words.objectDepth, picked.depth)}

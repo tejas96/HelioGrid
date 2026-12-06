@@ -8,6 +8,7 @@ import type {
   ObjectKind,
   ObjectNumber,
   ObjectRows,
+  ObjectShape,
   ObjectSideLength,
   ObjectSwitch,
   ObjectsStepState,
@@ -77,6 +78,8 @@ export interface ObjectPicked {
   readonly canMove: boolean;
   /** A person locked it (the POC's Lock): the bar's Lock shows pressed. */
   readonly locked: boolean;
+  /** Its shape in plan (the POC's Shape): a person's, else its kind's; `null` where the scan sets it. */
+  readonly shape: ObjectShape | null;
   /** A round thing has one width. */
   readonly round: boolean;
   readonly width: SetMetres;
@@ -189,6 +192,8 @@ export interface ObjectsMoves {
   readonly openSettings: () => void;
   /** A number held on its slider, shown before it is kept. */
   readonly slide: (number: ObjectNumber, metres: number) => void;
+  /** The picked thing made a box or round: one Undo step. */
+  readonly setShape: (shape: ObjectShape) => void;
   /** The picked thing locked, or freed: one Undo step. */
   readonly lock: (locked: boolean) => void;
   /**

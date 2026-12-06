@@ -13,10 +13,11 @@ import {
   objectKeepClearOf,
   objectKindOf,
   objectOfKind,
-  objectRoundInPlan,
+  objectShapeOf,
   objectSlideEnds,
   objectSwitchOf,
   objectsOf,
+  objectTurnable,
   objectTypesOf,
   type Read,
   type Roof,
@@ -169,6 +170,7 @@ export function pickedOf(
       found: true,
       canMove: false,
       locked: false,
+      shape: null,
       round: facts.form === 'round',
       width: derived(thing.width),
       depth: derived(thing.depth),
@@ -196,6 +198,7 @@ export function pickedOf(
     found: false,
     canMove: facts.canMove && object.locked !== true,
     locked: object.locked === true,
+    shape: object.outline === undefined ? objectShapeOf(object) : null,
     round: facts.form === 'round',
     width: sized('width', object.width),
     depth: sized('depth', object.depth),
@@ -218,10 +221,6 @@ export function pickedOf(
     ),
   };
 }
-
-/** A thing added by hand with sides to turn: not round in plan, and no neighbour's outline. */
-export const objectTurnable = (object: SiteObject): boolean =>
-  !objectRoundInPlan(objectKindOf(object.kind)) && object.outline === undefined;
 
 /** Each number's slider ends round its value now. */
 const endsOf = (width: number, depth: number, height: number, keepClear: number) => ({

@@ -12,9 +12,12 @@ import {
   OBJECTS_MAX,
   OBJECTS_SETTLED_MAX,
   type ObjectKind,
+  type ObjectShape,
   type ObjectSwitch,
   objectFactsOf,
   objectKindOf,
+  objectKindShape,
+  objectShapeOf,
   objectTypesOf,
   type SiteObject,
 } from './site-objects';
@@ -208,6 +211,24 @@ export function objectSwitched(
   on: boolean,
 ): StudioDocument {
   return objectChanged(document, id, (object) => ({ ...object, [name]: { on, setBy: 'person' } }));
+}
+
+/**
+ * A thing's shape in plan as a person sets it (the POC's Shape): its kind's own leaves no field
+ * behind; a thing made round keeps one width across. The same design when the shape is already so.
+ */
+export function objectShaped(
+  document: StudioDocument,
+  id: string,
+  shape: ObjectShape,
+): StudioDocument {
+  const thing = objectsOf(document).find((object) => object.id === id);
+  if (thing === undefined || objectShapeOf(thing) === shape) return document;
+  return objectChanged(document, id, ({ shape: _was, ...object }) => {
+    const own = objectKindShape(objectKindOf(object.kind));
+    const next = shape === own ? object : { ...object, shape };
+    return objectFactsOf(next).form === 'round' ? { ...next, depth: next.width } : next;
+  });
 }
 
 /** A thing locked by a person, or freed: a free thing carries no `locked` at all. */

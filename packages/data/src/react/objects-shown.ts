@@ -11,7 +11,9 @@ import {
   objectKeepClearOf,
   objectKindOf,
   objectRoundInPlan,
+  objectShapeOf,
   objectSwitchOf,
+  objectTurnable,
   type Roof,
   type RoofScene,
   type SiteObject,
@@ -22,7 +24,6 @@ import {
   type HeldNumber,
   type HoverSpot,
   heldSize,
-  objectTurnable,
   shiftsOf,
 } from './objects-screen-of';
 import type { ObjectShown } from './objects-screen-view';
@@ -75,7 +76,7 @@ function placedShown(object: SiteObject, context: PlacedContext): ObjectShown {
     id: object.id,
     kind: objectKindOf(object.kind),
     form: facts.form,
-    roundInPlan: objectRoundInPlan(objectKindOf(object.kind)),
+    roundInPlan: objectShapeOf(object) === 'round',
     turnable: objectTurnable(object),
     locked: object.locked === true,
     model: facts.model,

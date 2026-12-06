@@ -1,6 +1,6 @@
 'use client';
 import type { ObjectPicked, ObjectsScreen } from '@heliogrid/data/react';
-import type { NumberEntry } from '@heliogrid/domain';
+import { type NumberEntry, OBJECT_SHAPES } from '@heliogrid/domain';
 import { numberFieldWords, type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
 import {
@@ -43,6 +43,36 @@ export function TypeLine({
         onChange={(value) => {
           const kind = types.find((each) => each === value);
           if (kind !== undefined) objects.moves.setType(kind);
+        }}
+      />
+    </div>
+  );
+}
+
+/**
+ * Shape, the POC's Rectangle or Round (owner 2026-12-05): a shape other than the kind's draws a
+ * plain block of that shape; its own shape again brings its model back. One Undo step.
+ */
+export function ShapeLine({
+  picked,
+  objects,
+  words,
+}: {
+  picked: ObjectPicked;
+  objects: ObjectsScreen;
+  words: StudioCanvasWords;
+}) {
+  const { shape } = picked;
+  if (shape === null) return null;
+  return (
+    <div className="hg-studio-object-type">
+      <SegmentedControl
+        label={words.objectShape}
+        options={OBJECT_SHAPES.map((each) => ({ value: each, label: words.objectShapeName(each) }))}
+        value={shape}
+        onChange={(value) => {
+          const next = OBJECT_SHAPES.find((each) => each === value);
+          if (next !== undefined) objects.moves.setShape(next);
         }}
       />
     </div>

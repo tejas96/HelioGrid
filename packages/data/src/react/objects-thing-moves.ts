@@ -3,6 +3,7 @@ import {
   type HandleCorner,
   type ObjectKind,
   type ObjectNumber,
+  type ObjectShape,
   type ObjectsStepEvent,
   type ObjectsStepState,
   objectKindOf,
@@ -10,6 +11,7 @@ import {
   objectNumberReset,
   objectReseated,
   objectResized,
+  objectShaped,
   objectSized,
   objectSwitched,
   objectsAdded,
@@ -123,6 +125,8 @@ export function thingMoves(context: ThingContext) {
         const system = number === 'keepClear' || scan === undefined ? null : derived(scan[number]);
         return objectNumberReset(doc, object.id, number, system);
       }),
+    setShape: (shape: ObjectShape) =>
+      withPicked((doc, object) => objectShaped(doc, object.id, shape)),
     lock: (locked: boolean) => withPicked((doc, object) => objectLocked(doc, object.id, locked)),
     switchTo: (name: Parameters<typeof objectSwitched>[2], on: boolean) =>
       withPicked((doc, object) => objectSwitched(doc, object.id, name, on)),

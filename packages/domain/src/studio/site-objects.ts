@@ -1,6 +1,6 @@
 import type { ProvenanceTier } from '../format/qualified';
 import { type GroundPoint, toCentimetre } from './ground';
-import type { ObjectKindFacts, ObjectTab } from './object-kind-facts';
+import { type ObjectKindFacts, type ObjectTab, PLAIN_SHADE } from './object-kind-facts';
 import { ROOF_KINDS } from './object-kinds-roof';
 import { ROUND_KINDS } from './object-kinds-round';
 import type { SetMetres, ValueSetter } from './roof-parts';
@@ -130,9 +130,29 @@ export function objectKindOf(stored: string): ObjectKind {
 }
 
 /** The facts of a thing's kind. */
-export function objectFactsOf(object: Pick<SiteObject, 'kind'>): ObjectKindFacts {
-  return OBJECT_KIND_FACTS[objectKindOf(object.kind)];
+export function objectFactsOf(object: Pick<SiteObject, 'kind' | 'shape'>): ObjectKindFacts {
+  const kind = objectKindOf(object.kind);
+  const facts = OBJECT_KIND_FACTS[kind];
+  if (object.shape === undefined || object.shape === objectKindShape(kind)) return facts;
+  // A shape other than its kind's (the POC's Shape): a plain block of that shape, its model aside.
+  const form = object.shape === 'round' ? 'round' : 'box';
+  return { ...facts, form, model: null, cost: null, shade: PLAIN_SHADE };
 }
+
+/** A kind's own shape in plan. */
+export const objectKindShape = (kind: ObjectKind): ObjectShape =>
+  objectRoundInPlan(kind) ? 'round' : 'box';
+
+/** A thing's shape in plan: a person's, else its kind's. */
+export const objectShapeOf = (object: Pick<SiteObject, 'kind' | 'shape'>): ObjectShape =>
+  object.shape ?? objectKindShape(objectKindOf(object.kind));
+
+/**
+ * A thing a person may turn: not round in plan (a circle looks the same at any turn), and no
+ * neighbour's outline (the scan sets it).
+ */
+export const objectTurnable = (object: SiteObject): boolean =>
+  objectShapeOf(object) !== 'round' && object.outline === undefined;
 
 /** A switch as it stands: a person's or the system's value, else the kind's. */
 export function objectSwitchOf(object: SiteObject, name: ObjectSwitch): boolean {

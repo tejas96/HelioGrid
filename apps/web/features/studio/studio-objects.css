@@ -263,12 +263,14 @@
   inline-size: min(100%, calc(var(--sp-24) * 7.5));
 }
 
-.hg-studio-object-numbers {
+.hg-studio-object-numbers,
+.hg-studio-object-choices {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   column-gap: var(--sp-4);
 }
 
-.hg-studio-object-sheet[data-room="desktop"] .hg-studio-object-numbers {
+.hg-studio-object-sheet[data-room="desktop"]
+  :is(.hg-studio-object-numbers, .hg-studio-object-choices) {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
