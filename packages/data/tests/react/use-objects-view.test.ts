@@ -64,4 +64,41 @@ describe('the view tools', () => {
     // A round tank's rim, as eight corners.
     expect(step.kind === 'drawing' && step.corners).toHaveLength(8);
   });
+
+  it('the Roof step draws none of the things and cuts no shade; the Objects step brings them back', async () => {
+    const view = await withATank();
+    const saves = stored.saves.length;
+    act(() => view.result.current.objects.moves.leave());
+    expect(view.result.current.objects.here).toBe(false);
+    expect(view.result.current.objectsDrawn.shown).toHaveLength(0);
+    expect(view.result.current.objectsDrawn.shadeCuts).toHaveLength(0);
+    act(() => view.result.current.objects.moves.open());
+    expect(view.result.current.objectsDrawn.shown).toHaveLength(1);
+    // Kept unseen: nothing was saved, nothing removed.
+    expect(stored.saves).toHaveLength(saves);
+  });
+
+  it('Undo in the Roof step stops at a thing the Objects step added, says where; the Objects step undoes it', async () => {
+    const view = await withATank();
+    const saves = stored.saves.length;
+    act(() => view.result.current.objects.moves.leave());
+    // Pressable, so a press can say why: nothing is undone, the bar names the step that holds it.
+    expect(view.result.current.canUndo).toBe(true);
+    act(() => view.result.current.moves.undo());
+    expect(stored.saves).toHaveLength(saves);
+    expect(view.result.current.roofStep).toMatchObject({
+      said: { kind: 'walk_waits', undone: true, step: 'objects' },
+    });
+    act(() => view.result.current.objects.moves.open());
+    act(() => view.result.current.moves.undo());
+    await waitFor(() => expect(stored.saves.at(-1)?.objects).toHaveLength(0));
+    // Undone there, Redo in the Roof step says where it waits, and brings nothing back.
+    act(() => view.result.current.objects.moves.leave());
+    const after = stored.saves.length;
+    act(() => view.result.current.moves.redo());
+    expect(stored.saves).toHaveLength(after);
+    expect(view.result.current.roofStep).toMatchObject({
+      said: { kind: 'walk_waits', undone: false, step: 'objects' },
+    });
+  });
 });

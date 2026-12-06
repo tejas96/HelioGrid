@@ -72,13 +72,15 @@ export function drawOf(
     readonly draw: () => void;
     readonly drawFrom: (corners: readonly GroundPoint[]) => void;
   },
-): (corners?: readonly GroundPoint[] | null) => void {
+): (corners?: readonly GroundPoint[] | null) => boolean {
   return (corners) => {
-    if (!sheet.moves.done()) return;
+    // A sheet that will not close keeps the drawing from starting: `false`.
+    if (!sheet.moves.done()) return false;
     setView('top');
     // Only a list of corners starts from them: a press handed in (an event) draws as the pencil.
     if (Array.isArray(corners)) moves.drawFrom(corners);
     else moves.draw();
+    return true;
   };
 }
 

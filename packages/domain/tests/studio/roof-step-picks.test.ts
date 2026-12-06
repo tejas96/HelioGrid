@@ -136,6 +136,23 @@ describe('Undo and Redo: the bar names them, the roof stays picked (T-M05-002)',
     );
     expect(state).toEqual({ kind: 'idle', roof: 0, picked: null, said: { kind, change: 'shape' } });
   });
+
+  it('a walk that waits in a later step changes nothing, and the bar says where; the roof stays picked', () => {
+    const { state, commits } = run(
+      [
+        { kind: 'tap', at: p(4, 3), system: 'metric' },
+        { kind: 'walk_waits', undone: true, step: 'objects' },
+      ],
+      drawn,
+    );
+    expect(state).toEqual({
+      kind: 'idle',
+      roof: 0,
+      picked: null,
+      said: { kind: 'walk_waits', undone: true, step: 'objects' },
+    });
+    expect(commits).toBe(0);
+  });
 });
 
 describe('Undo and Redo keep the picked roof by its id, never by its number (T-M05-002)', () => {

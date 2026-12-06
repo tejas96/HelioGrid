@@ -269,4 +269,22 @@ describe('a tap on a stair room drawn over its roof', () => {
     expect(view.result.current.objects.note?.kind).toBe('bump');
     expect(view.result.current.objects.picked?.height.metres).toBeCloseTo(0.45, 1);
   });
+
+  it('a found thing turned to cast no shadow cuts the scan’s shade in the Objects step only', async () => {
+    const view = await inTheStep();
+    act(() => view.result.current.objects.moves.addAll());
+    await waitFor(() => expect(stored.saves.at(-1)?.objects?.length ?? 0).toBeGreaterThan(0));
+    const found = stored.saves.at(-1)?.objects?.find((thing) => thing.found !== undefined);
+    if (found === undefined) throw new Error('a found thing kept');
+    act(() => view.result.current.objects.moves.pick(found.id));
+    act(() => view.result.current.objects.moves.switchTo('castsShadow', false));
+    await waitFor(() =>
+      expect(view.result.current.objectsDrawn.shadeCuts.length).toBeGreaterThan(0),
+    );
+    // Back in the Roof step the scan's shade is as it was; the Objects step cuts it again.
+    act(() => view.result.current.objects.moves.leave());
+    expect(view.result.current.objectsDrawn.shadeCuts).toHaveLength(0);
+    act(() => view.result.current.objects.moves.open());
+    expect(view.result.current.objectsDrawn.shadeCuts.length).toBeGreaterThan(0);
+  });
 });

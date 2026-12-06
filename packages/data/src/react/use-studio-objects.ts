@@ -12,7 +12,7 @@ import type {
   StepPlace,
   StudioDocument,
 } from '@heliogrid/domain';
-import { roofsOn, stepRail } from '@heliogrid/domain';
+import { roofsOn, stepRail, stepShows } from '@heliogrid/domain';
 import type { SiteGrids } from '@heliogrid/domain/studio-kernel';
 import { useMemo, useState } from 'react';
 import type { ObjectsDrawn, ObjectsScreen } from './objects-screen-view';
@@ -48,16 +48,17 @@ export function useStudioObjects(input: {
   readonly sunOpen: boolean;
   readonly closeOthers: () => void;
   /** Into the Roof step, drawing a roof — from these corners, ready for Close shape, if any. */
-  readonly toRoof: (corners: readonly GroundPoint[] | null) => void;
+  /** `false` when the Roof step could not start drawing (a sheet that would not close). */
+  readonly toRoof: (corners: readonly GroundPoint[] | null) => boolean;
+  /** The step a person is in (`useStepInHand`), which the studio's shade model reads too. */
+  readonly steps: StepsInHand;
 }): {
   readonly screen: ObjectsScreen;
   readonly drawn: ObjectsDrawn;
   readonly rail: readonly StepPlace[];
   readonly step: StepInHand;
 } {
-  const [inHand, setInHand] = useState<StepInHand>('roof');
-  // With every roof gone the Objects step has nothing to stand on: the Roof step is in hand.
-  const step: StepInHand = input.roofClosed ? inHand : 'roof';
+  const { step, setInHand } = input.steps;
   const here = step === 'objects';
   const rail = useMemo(() => stepRail(input.roofClosed, step), [input.roofClosed, step]);
   const shownRoofs = input.shown?.roofs ?? NO_ROOFS;
@@ -82,6 +83,7 @@ export function useStudioObjects(input: {
     change: input.change,
     editable: input.editable,
     here,
+    shows: input.steps.withThings,
     setHere: (on) => setInHand(on ? 'objects' : 'roof'),
     scene: input.scene,
     shownRoofs,
@@ -92,8 +94,9 @@ export function useStudioObjects(input: {
     toThreeD: input.toThreeD,
     closeOthers: input.closeOthers,
     toRoof: (corners) => {
+      if (!input.toRoof(corners)) return false;
       setInHand('roof');
-      input.toRoof(corners);
+      return true;
     },
     designFull: input.designFull,
     closeFull: input.closeFull,
@@ -101,4 +104,23 @@ export function useStudioObjects(input: {
     sunOpen: input.sunOpen,
   });
   return { screen, drawn, rail, step };
+}
+
+/** The step a person is in, and whether it shows the things (`stepShows`). */
+export interface StepsInHand {
+  readonly step: StepInHand;
+  readonly setInHand: (step: StepInHand) => void;
+  /** The Objects step and every later one show the things; the Roof step shows none. */
+  readonly withThings: boolean;
+}
+
+/**
+ * The step a person is in, held by the studio: the Objects step's view and the site's shade model
+ * both read it, so a step never shows a later step's work.
+ */
+export function useStepInHand(roofClosed: boolean): StepsInHand {
+  const [inHand, setInHand] = useState<StepInHand>('roof');
+  // With every roof gone the Objects step has nothing to stand on: the Roof step is in hand.
+  const step: StepInHand = roofClosed ? inHand : 'roof';
+  return { step, setInHand, withThings: stepShows(step, 'objects') };
 }

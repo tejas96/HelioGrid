@@ -261,6 +261,7 @@ export * from './site-sun-play';
 export * from './site-sun-shown';
 export * from './site-view';
 export { boxWithoutStrip, creditStripOf } from './sky-picture-credit';
+export { changeStepOf, type StepWalks, undoRedoIn } from './step-history';
 export {
   STEP_LOCKS,
   STUDIO_STEPS,
@@ -269,6 +270,7 @@ export {
   type StepPlace,
   type StudioStep,
   stepRail,
+  stepShows,
 } from './steps';
 export { STUDIO_CHANGES, type StudioChange, studioChangeOf } from './studio-change';
 export { type SunPosition, sceneSunAt, sunAt, towardSunOf } from './sun';

@@ -38,7 +38,7 @@ import { unclearReadsOf, useModelDrawn } from './studio-model-drawn';
 import { useStudioFocus } from './studio-screen-focus';
 import { useStudioScreenMoves } from './studio-screen-moves';
 import type { StudioScreen } from './studio-screen-view';
-import { undoRedoMoves, undoRedoOf, useUndoSlots } from './studio-undo-back';
+import { undoRedoMoves, useUndoRedo, useUndoSlots } from './studio-undo-back';
 import { allClosed, drawOf, pictureUpdatedFor, seeOf, useStudioChanges } from './studio-views';
 import { useStudioPicture } from './use-design-picture';
 import { useDesignScreen } from './use-design-screen';
@@ -50,7 +50,7 @@ import { useRoofStep } from './use-roof-step';
 import { useRoofsPanel } from './use-roofs-panel';
 import { useSession } from './use-session';
 import { useSiteHeights } from './use-site-heights';
-import { useStudioObjects } from './use-studio-objects';
+import { useStepInHand, useStudioObjects } from './use-studio-objects';
 import { useStudioSheet } from './use-studio-sheet';
 import { useStudioStairs } from './use-studio-stairs';
 import { useSunBar, viewSetterOf } from './use-sun-bar';
@@ -101,9 +101,9 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
 
   const facts = useMemo(() => roofFactsOf(formats), [formats]);
   const [lidarView, lidarAct] = useReducer(lidarViewAfter, LIDAR_START); // this opening's
-  const sunlightOn = lidarView.on && lidarView.look === 'sunlight';
+  const steps = useStepInHand(roofClosed);
   const site = useSiteHeights({
-    ...{ ...opening, designId, ready, facts, change, pin, sunlightOn, editable },
+    ...{ ...opening, designId, ready, facts, change, pin, editable, steps, lidarView },
   });
   const stamp = drawnStampOf(stampOf(picture), opening.plainSky.stamp, document, site.automatic);
   const own = useOwnPictureScreen({ designId, document, picture, latest, change, editable, stamp });
@@ -199,7 +199,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     ...{ toThreeD: () => see('3d'), closeOthers: () => allClosed(panel, sheet) && lidarAct(OFF) },
     ...{ designFull: full, closeFull },
     toRoof: draw,
-    sunOpen: sun.view.sunBar.view !== null,
+    ...{ sunOpen: sun.view.sunBar.view !== null, steps },
   });
   const skyFacts = useMemo(() => skyFactsOf(opening.plainSky.read), [opening.plainSky.read]);
   const place = roofPlaceMoves({ latest, step, act, facts });
@@ -220,7 +220,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
 
   const slots = useSameData(useUndoSlots(editable, roofStep, history));
   const dropInHand = () => sheet.dropInHand() || own.moves.dropInHand();
-  const undoRedo = undoRedoMoves({ dropInHand, step, act, walk: faces.walk });
+  const undoRedo = undoRedoMoves({ dropInHand, step, act, latest, steps, walk: faces.walk });
   // A view that waits for a roof is not taken, whoever asks for it.
   const see = seeOf({ views, step, act, sheet, setView: toView, setSeen3d, lidarAct });
   const moves = useStudioScreenMoves({
@@ -297,7 +297,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     picturesOpen,
     viewOpen,
     ...sun.view,
-    ...undoRedoOf(editable, roofStep, history),
+    ...useUndoRedo(editable, roofStep, history, steps.step),
     focus,
     moves,
   };

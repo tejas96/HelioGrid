@@ -176,7 +176,7 @@ export function useSunTaken(
 }
 
 /** No cut: one list for every render. */
-const NO_CUTS: readonly ObjectShadeCut[] = [];
+export const NO_CUTS: readonly ObjectShadeCut[] = [];
 
 /** What the step reads off the design each change: the + list's kinds, the shade cuts, the Sun label. */
 export function useObjectsReads(

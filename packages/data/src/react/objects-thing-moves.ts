@@ -51,7 +51,8 @@ export interface ThingContext {
   /** The things as shown: the picked one's place and size, as the person sees it. */
   readonly shown: readonly ObjectShown[];
   /** Into the Roof step, drawing a roof from these corners, ready for Close shape. */
-  readonly toRoof: (corners: readonly GroundPoint[] | null) => void;
+  /** `false` when the Roof step could not start drawing (a sheet that would not close). */
+  readonly toRoof: (corners: readonly GroundPoint[] | null) => boolean;
 }
 
 export function thingMoves(context: ThingContext) {
@@ -137,9 +138,10 @@ export function thingMoves(context: ThingContext) {
         depth: thing.depth,
         turnDeg: thing.turnDeg,
       };
+      // The drawing starts first: a thing is never taken away for a roof that cannot be drawn.
+      if (!context.toRoof(thingOutline(frame, thing.roundInPlan))) return false;
       if (!commit(objectsRemoved(doc, [object.id]))) return false;
       dispatch({ type: 'pick', pick: null });
-      context.toRoof(thingOutline(frame, thing.roundInPlan));
       return true;
     },
     lock: (locked: boolean) => withPicked((doc, object) => objectLocked(doc, object.id, locked)),

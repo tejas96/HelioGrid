@@ -19,7 +19,8 @@ export interface KindsContext {
   readonly clearPreview: () => void;
   /** Lets go of where a copy waited for a tap. */
   readonly clearHover: () => void;
-  readonly toRoof: (corners: readonly GroundPoint[] | null) => void;
+  /** `false` when the Roof step could not start drawing (a sheet that would not close). */
+  readonly toRoof: (corners: readonly GroundPoint[] | null) => boolean;
   /** Change kind: the found thing being checked is kept as this kind. */
   readonly keepFoundAs: (kind: ObjectKind) => void;
 }

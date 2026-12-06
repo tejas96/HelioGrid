@@ -18,6 +18,7 @@ import { studioSheetWords } from './studio-sheet';
 import { studioSiteWords } from './studio-site';
 import { studioSizeWords } from './studio-size';
 import { studioStairsWords } from './studio-stairs';
+import { STEP_NAME } from './studio-step-names';
 import { studioSunWords } from './studio-sun';
 
 type T = Translator['t'];
@@ -40,16 +41,10 @@ const CANVAS = {
   closed: /*i18n*/ { id: 'This lead is closed. Changes are not saved.' },
   opening: /*i18n*/ { id: 'Opening the studio' },
 
-  site: /*i18n*/ { id: 'Site' },
   changeSite: /*i18n*/ { id: 'Site: change the place and details' },
   siteWaitsForSave: /*i18n*/ {
     id: 'Your last change is not saved yet. Site details open once it is.',
   },
-  roof: /*i18n*/ { id: 'Roof' },
-  objects: /*i18n*/ { id: 'Objects' },
-  panels: /*i18n*/ { id: 'Panels' },
-  wiring: /*i18n*/ { id: 'Wiring' },
-  result: /*i18n*/ { id: 'Result' },
   steps: /*i18n*/ { id: 'Steps' },
   stepNumbered: /*i18n*/ { id: '{number} · {step}' },
   nextStep: /*i18n*/ { id: 'Next step: {step}' },
@@ -108,15 +103,6 @@ const CANVAS = {
   drawRoof: /*i18n*/ { id: 'Draw a roof' },
   noScene: /*i18n*/ { id: 'The 3D view cannot start on this device. Try another browser.' },
 } as const;
-
-const STEP_NAME = {
-  site: CANVAS.site,
-  roof: CANVAS.roof,
-  objects: CANVAS.objects,
-  panels: CANVAS.panels,
-  wiring: CANVAS.wiring,
-  result: CANVAS.result,
-} as const satisfies Record<StudioStep, unknown>;
 
 const STEP_LOCK = {
   needs_roof: CANVAS.needsRoof,

@@ -11,7 +11,7 @@ import {
 import type { Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import { studioFacesWords } from './studio-faces';
-import { historyLine } from './studio-history';
+import { historyLine, historyWaitsLine } from './studio-history';
 import { drawRefusalOf, studioRoofDrawWords } from './studio-roof-draw';
 import { kindLineWords, roofPlaceLine, roofTopWords } from './studio-roof-kinds';
 import { studioRoofLinesWords } from './studio-roof-lines';
@@ -184,6 +184,8 @@ function roofSaidLine(t: T, said: RoofSaid, shown: RoofWordsShown): TranslatedTe
       return historyLine(t, true, said.change);
     case 'redone':
       return historyLine(t, false, said.change);
+    case 'walk_waits':
+      return historyWaitsLine(t, said.undone, said.step);
     case 'roof_picked':
       // The picked roof is ringed on the model, and Roofs and its sheet name it.
       return null;

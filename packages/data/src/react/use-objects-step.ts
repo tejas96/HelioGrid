@@ -19,7 +19,7 @@ import {
   type StudioDocument,
 } from '@heliogrid/domain';
 import { useEffect, useMemo, useReducer, useState } from 'react';
-import { copiesMoves, useObjectsReads } from './objects-copies-moves';
+import { copiesMoves, NO_CUTS, useObjectsReads } from './objects-copies-moves';
 import { foundMoves } from './objects-found-moves';
 import { handMoves, useDragHeld } from './objects-hand-moves';
 import { hitOf } from './objects-hits';
@@ -49,6 +49,11 @@ export interface ObjectsInput {
   readonly editable: boolean;
   /** The Objects step is in hand, and how to change it. */
   readonly here: boolean;
+  /**
+   * The step in hand shows the things (`stepShows`): the Objects step and every later one. The Roof
+   * step draws none and cuts no shade for them; they stay on the design, unseen.
+   */
+  readonly shows: boolean;
   readonly setHere: (here: boolean) => void;
   /** The 3D model as drawn, at the places on screen. */
   readonly scene: RoofScene;
@@ -63,7 +68,8 @@ export interface ObjectsInput {
   /** Into the 3D view: the step opens there. */
   readonly toThreeD: () => void;
   /** Into the Roof step, drawing a roof — from these corners, ready for Close shape, if any. */
-  readonly toRoof: (corners: readonly GroundPoint[] | null) => void;
+  /** `false` when the Roof step could not start drawing (a sheet that would not close). */
+  readonly toRoof: (corners: readonly GroundPoint[] | null) => boolean;
   /** The Roof step's open parts close: its sheet, its panels, LiDAR. */
   readonly closeOthers: () => void;
   /** A change was refused for the save's size: the design is full; and that note put away. */
@@ -123,13 +129,14 @@ export function useObjectsStep(input: ObjectsInput): {
   const { groundAt } = input;
   const shown = useMemo(
     () =>
-      document === null || state.hidden
+      document === null || state.hidden || !input.shows
         ? []
         : shownOf({
             ...{ document, shownRoofs, scene, objects, offered, state },
             ...{ held, hover, preview, drag, groundAt },
           }),
-    [document, shownRoofs, scene, objects, offered, state, held, hover, preview, drag, groundAt],
+    // biome-ignore format: one line per group of what the drawing reads
+    [document, shownRoofs, scene, objects, offered, state, held, hover, preview, drag, groundAt, input.shows],
   );
   const lengths = useMemo(() => objectLengthsOf(shown, scene), [shown, scene]);
   const picked = useMemo(
@@ -257,7 +264,9 @@ export function useObjectsStep(input: ObjectsInput): {
     [state, offered, found, full, input.designFull, picked, checkTotal, bump],
   );
   const reads = { ...input, shown, pickedId: picked?.id ?? null };
-  const { kinds, shadeCuts, sunShare } = useObjectsReads(state, document, scene, reads);
+  const { kinds, shadeCuts: cuts, sunShare } = useObjectsReads(state, document, scene, reads);
+  // No shade cut in a step that shows no thing: the Roof step shows the scan's shade as it is.
+  const shadeCuts = input.shows ? cuts : NO_CUTS;
   const count = objects.length;
   const previewCount = preview.length;
   const aimed = state.job?.kind === 'placing' && hover !== null;

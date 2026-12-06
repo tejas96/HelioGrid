@@ -38,3 +38,12 @@ export function stepRail(roofClosed: boolean, inHand: StepInHand = 'roof'): read
     return { step, here: false, lock: 'needs_earlier_step' };
   });
 }
+
+/**
+ * Whether the step in hand shows a step's work: its own and every step's before it, never a later
+ * step's — back in the Roof step the roof shows as it was, with no thing the Objects step added.
+ * What a later step made is kept, unseen, until that step is opened again.
+ */
+export function stepShows(here: StudioStep, work: StudioStep): boolean {
+  return STUDIO_STEPS.indexOf(work) <= STUDIO_STEPS.indexOf(here);
+}

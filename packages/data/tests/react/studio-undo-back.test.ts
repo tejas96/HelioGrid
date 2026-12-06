@@ -256,6 +256,31 @@ describe('what Undo and Redo can do now (T-M05-002)', () => {
       true,
     ],
   ] as const)('%s', (_why, step, history, canUndo, canRedo) => {
-    expect(undoRedoOf(true, step, history)).toEqual({ canUndo, canRedo });
+    // Every change here is the Roof step's: the step walks it all.
+    const walks = {
+      undo: history.past.length > 0,
+      redo: history.future.length > 0,
+      undoWaitsIn: null,
+      redoWaitsIn: null,
+    };
+    expect(undoRedoOf(true, step, walks)).toEqual({ canUndo, canRedo });
+  });
+
+  it.each([
+    [
+      'with nothing in hand, a change a later step made keeps Undo pressable, to say where',
+      'idle',
+      true,
+    ],
+    ['between faces drawn by hand it does not: the drawing in hand stays', 'between', false],
+  ] as const)('%s', (_why, at, canUndo) => {
+    const walks = {
+      undo: false,
+      redo: false,
+      undoWaitsIn: 'objects',
+      redoWaitsIn: 'objects',
+    } as const;
+    const step = at === 'idle' ? IDLE : BETWEEN;
+    expect(undoRedoOf(true, step, walks)).toEqual({ canUndo, canRedo: canUndo });
   });
 });
