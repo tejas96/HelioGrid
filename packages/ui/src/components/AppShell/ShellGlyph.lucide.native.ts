@@ -100,6 +100,7 @@ export { default as PlusIcon } from 'lucide-react-native/icons/plus';
 export { default as Redo2Icon } from 'lucide-react-native/icons/redo-2';
 export { default as RotateCwIcon } from 'lucide-react-native/icons/rotate-cw';
 export { default as RulerIcon } from 'lucide-react-native/icons/ruler';
+export { default as RulerDimensionLineIcon } from 'lucide-react-native/icons/ruler-dimension-line';
 export { default as SatelliteDishIcon } from 'lucide-react-native/icons/satellite-dish';
 export { default as ScaleIcon } from 'lucide-react-native/icons/scale';
 export { default as SearchIcon } from 'lucide-react-native/icons/search';

@@ -197,6 +197,14 @@ export function figureOf(
 const LENGTH_ABOVE = 3;
 const LENGTH_Z: [number, number] = [LENGTH_ABOVE, 0];
 
+/** How a length is drawn, for Measure's line to be drawn the same (`StudioMeasureMark`). */
+export const lengthLook = {
+  liftM: LENGTH_LIFT_M,
+  widthPx: LENGTH_WIDTH_PX,
+  order: LENGTH_ORDER,
+  z: LENGTH_Z,
+} as const;
+
 /**
  * The lengths from the thing in hand to the two nearest sides (frames 7 and 10): a thin line from
  * its edge to the side, its figure at the line's middle, as the roof's own lengths are written.

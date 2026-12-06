@@ -37,6 +37,8 @@ export interface StudioFocusFacts {
   readonly road: 'closed' | 'beside' | 'big' | null;
   /** The step in hand: the Objects step keeps only its own tools (`T-M05-003`). */
   readonly step: StepInHand;
+  /** The Objects step shows the roofs' edge lengths (Dims). */
+  readonly objectsLengths: boolean;
 }
 
 /**
@@ -64,6 +66,7 @@ export function studioFocusOf(input: StudioFocusFacts): (phone: boolean) => Focu
       lidarFoot: input.lidarFoot,
       road: input.road,
       step: input.step,
+      objectsLengths: input.objectsLengths,
       saveAsks: saving.kind !== 'saved' && saving.kind !== 'saving',
     });
 }
@@ -71,7 +74,7 @@ export function studioFocusOf(input: StudioFocusFacts): (phone: boolean) => Focu
 /** The studio's focus, the same function while none of its facts changed. */
 export function useStudioFocus(facts: StudioFocusFacts): (phone: boolean) => FocusParts {
   const { job, open, view, canEdit, hasRoof, saving, slots, lidar, sunOpen, sunHeld } = facts;
-  const { lidarFoot, road, step } = facts;
+  const { lidarFoot, road, step, objectsLengths } = facts;
   const { roofs, sheet, picture, menu, lining } = open;
   return useMemo(
     () =>
@@ -89,8 +92,10 @@ export function useStudioFocus(facts: StudioFocusFacts): (phone: boolean) => Foc
         lidarFoot,
         road,
         step,
+        objectsLengths,
       }),
     [
+      objectsLengths,
       job,
       roofs,
       sheet,

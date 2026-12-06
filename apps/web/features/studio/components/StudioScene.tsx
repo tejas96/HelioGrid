@@ -297,6 +297,7 @@ export function StudioScene({
                 openLength={objects.openLength}
                 guides={objects.guides}
                 guidesUpM={objects.guidesUpM}
+                measure={objects.measure}
               />
             )}
             <ObjectsFollower nodes={objects.nodes} objects={objects} screen={screen} free={free} />

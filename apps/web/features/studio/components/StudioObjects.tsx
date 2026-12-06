@@ -20,7 +20,8 @@ import {
   Vector3,
 } from 'three';
 import { type ModelPart, modelFileOf, useModelParts } from './object-models';
-import type { ObjectLengthInScene } from './objects-bar-note';
+import type { MeasureInScene, ObjectLengthInScene } from './objects-bar-note';
+import { MeasureMark } from './StudioMeasureMark';
 import { Ring, ThingMarks } from './StudioObjectMarks';
 
 /**
@@ -230,6 +231,7 @@ export const StudioObjects = memo(function StudioObjects({
   openLength,
   guides,
   guidesUpM,
+  measure,
 }: {
   things: readonly ObjectShown[];
   palette: ThemePalette;
@@ -242,6 +244,8 @@ export const StudioObjects = memo(function StudioObjects({
   /** The walls and edges the thing in hand is pulled flush to, drawn at its foot. */
   guides: readonly GuideSpan[];
   guidesUpM: number;
+  /** Measure's points and its length (the POC's Dist). */
+  measure: MeasureInScene | null;
 }) {
   const glass = useGlass(palette);
   const plain = useMemo(
@@ -295,6 +299,7 @@ export const StudioObjects = memo(function StudioObjects({
         ),
       )}
       <ThingMarks {...{ things, palette, sunLabel, lengths, openLength, guides, guidesUpM }} />
+      <MeasureMark measure={measure} upM={guidesUpM} palette={palette} />
     </group>
   );
 });

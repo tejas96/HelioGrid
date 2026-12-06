@@ -186,6 +186,8 @@ export const SHELL_GLYPHS = {
   retry: Lucide.RotateCwIcon,
   ring: Lucide.CircleIcon,
   ruler: Lucide.RulerIcon,
+  /** A length between two points: Measure. */
+  measure: Lucide.RulerDimensionLineIcon,
   rupee: Lucide.IndianRupeeIcon,
   /** A dish on its arm: a satellite dish's mark on the studio's plan. */
   'satellite-dish': Lucide.SatelliteDishIcon,

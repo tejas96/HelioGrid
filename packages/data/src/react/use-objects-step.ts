@@ -37,6 +37,7 @@ import {
 import type { ObjectsDrawn, ObjectsMoves, ObjectsScreen } from './objects-screen-view';
 import { shownOf } from './objects-shown';
 import { thingMoves } from './objects-thing-moves';
+import { measureShownOf, viewMoves } from './objects-view-moves';
 import { useStableMoves } from './stable-moves';
 import type { BuildingReader, BumpReader, GroundReader } from './use-found-objects';
 
@@ -119,7 +120,7 @@ export function useObjectsStep(input: ObjectsInput): {
   const { groundAt } = input;
   const shown = useMemo(
     () =>
-      document === null
+      document === null || state.hidden
         ? []
         : shownOf({
             ...{ document, shownRoofs, scene, objects, offered, state },
@@ -180,6 +181,7 @@ export function useObjectsStep(input: ObjectsInput): {
     ...{ removeFound: finds.removeFound, held, setHeld, found },
   });
   const { placeAt, ...handOwn } = hand;
+  const { measureAt, ...view } = viewMoves({ dispatch, scene });
   const listMoves = kindsMoves({
     ...{ state, dispatch, toRoof: input.toRoof, keepFoundAs: finds.keepFoundAs },
     clearPreview: () => setPreview([]),
@@ -191,6 +193,7 @@ export function useObjectsStep(input: ObjectsInput): {
     ...handOwn,
     ...things,
     ...listMoves,
+    ...view,
     open: () => {
       input.closeOthers();
       input.setHere(true);
@@ -219,7 +222,8 @@ export function useObjectsStep(input: ObjectsInput): {
       if (!here) return false;
       const doc = present();
       if (doc === null) return true;
-      if (state.job?.kind === 'placing' && editable) placeAt(doc, sight, scale);
+      if (state.job?.kind === 'measure') measureAt(sight);
+      else if (state.job?.kind === 'placing' && editable) placeAt(doc, sight, scale);
       else if (state.job?.kind === 'mirror') copies.mirrorAt(sight);
       else pickAt(sight);
       return true;
@@ -279,9 +283,10 @@ export function useObjectsStep(input: ObjectsInput): {
   const screen = useMemo(() => parts, Object.values(parts));
   const inHand = drag ?? (state.job?.kind === 'placing' ? hover : null);
   const guides = useMemo(() => objectGuidesOf(inHand), [inHand]);
+  const measure = useMemo(() => measureShownOf(state), [state]);
   const drawn = useMemo(
-    () => ({ shown, shadeCuts, lengths, guides }),
-    [shown, shadeCuts, lengths, guides],
+    () => ({ shown, shadeCuts, lengths, guides, measure }),
+    [shown, shadeCuts, lengths, guides, measure],
   );
   return { screen, drawn };
 }

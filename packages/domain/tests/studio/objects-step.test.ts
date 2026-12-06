@@ -145,7 +145,62 @@ describe('the step rail and its tools', () => {
     expect(parts.undo).toBe('shown');
   });
 
+  it('the roofs’ edge lengths show in the Objects step only on a person’s ask (Dims)', () => {
+    expect(focusOf({ ...facts, step: 'objects' }).lengthLabels).toBe('hidden');
+    expect(focusOf({ ...facts, step: 'objects', objectsLengths: true }).lengthLabels).toBe('read');
+    expect(focusOf({ ...facts, step: 'objects', objectsLengths: true }).otherHandles).toBe(
+      'hidden',
+    );
+  });
+
   it('the Roof step keeps its own', () => {
     expect(focusOf({ ...facts, step: 'roof' }).lidar).toBe('shown');
+  });
+
+  it('Hide lets go of what is picked and in hand; a thing picked from the list shows them again', () => {
+    const picked = objectsStepAfter(OBJECTS_STEP_START, {
+      type: 'pick',
+      pick: { kind: 'placed', id: 'a' },
+    });
+    const hidden = objectsStepAfter(picked, { type: 'toggle_hidden' });
+    expect(hidden).toMatchObject({ hidden: true, picked: null, job: null, panel: null });
+    expect(objectsStepAfter(hidden, { type: 'toggle_hidden' }).hidden).toBe(false);
+    const again = objectsStepAfter(hidden, { type: 'pick', pick: { kind: 'placed', id: 'a' } });
+    expect(again.hidden).toBe(false);
+    expect(objectsStepAfter(hidden, { type: 'pick_kind', kind: 'dish' }).hidden).toBe(false);
+  });
+
+  it('the edge lengths stay as set when the step is left and opened again', () => {
+    const on = objectsStepAfter(OBJECTS_STEP_START, { type: 'toggle_lengths' });
+    expect(on.lengths).toBe(true);
+    expect(objectsStepAfter(on, { type: 'reset' }).lengths).toBe(true);
+    expect(objectsStepAfter(on, { type: 'toggle_lengths' }).lengths).toBe(false);
+  });
+
+  it.each([
+    ['the first tap is one point', 1, [{ east: 1, north: 1 }]],
+    [
+      'the second is the length',
+      2,
+      [
+        { east: 1, north: 1 },
+        { east: 2, north: 2 },
+      ],
+    ],
+    ['a third starts a new length', 3, [{ east: 3, north: 3 }]],
+  ])('Measure: %s', (_name, taps, points) => {
+    let state = objectsStepAfter(OBJECTS_STEP_START, { type: 'measure' });
+    for (let n = 1; n <= taps; n += 1) {
+      state = objectsStepAfter(state, { type: 'measure_at', at: { east: n, north: n } });
+    }
+    expect(state.measure).toEqual(points);
+    expect(objectsStepAfter(state, { type: 'stop' })).toMatchObject({ job: null, measure: [] });
+  });
+
+  it('a tap with no Measure running measures nothing', () => {
+    const at = { east: 1, north: 1 };
+    expect(objectsStepAfter(OBJECTS_STEP_START, { type: 'measure_at', at })).toBe(
+      OBJECTS_STEP_START,
+    );
   });
 });

@@ -94,6 +94,7 @@ export {
   PlusIcon,
   Redo2Icon,
   RotateCwIcon,
+  RulerDimensionLineIcon,
   RulerIcon,
   SatelliteDishIcon,
   ScaleIcon,

@@ -1,7 +1,7 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
 import type { StudioScreen, SunlessStudio } from '@heliogrid/data/react';
-import type { HeldCircle, MeasurementSystem, StudioView } from '@heliogrid/domain';
+import type { MeasurementSystem, StudioView } from '@heliogrid/domain';
 import type { RoofWordsShown, StudioCanvasWords } from '@heliogrid/i18n';
 import { type FocusAfter, useFormat } from '@heliogrid/ui';
 import {
@@ -14,6 +14,7 @@ import {
   useState,
 } from 'react';
 import { useRoofPress } from '../hooks/use-roof-press';
+import { circlePoints } from './held-circle-points';
 import { placeLabels } from './roof-labels-place';
 import { placeRoofMarks, pointText } from './roof-marks-place';
 import { roofWordsShown } from './roof-words-shown';
@@ -88,18 +89,6 @@ function SnapMark({ mark }: { mark: StudioScreen['snapMark'] | StudioScreen['gho
   );
 }
 
-/** A held length's circle as a closed line of ground points, fine enough to read as round. */
-const CIRCLE_STEPS = 72;
-function circlePoints({ centre, metres }: HeldCircle): string {
-  return Array.from({ length: CIRCLE_STEPS }, (_, i) => {
-    const turn = (i / CIRCLE_STEPS) * 2 * Math.PI;
-    return pointText({
-      east: centre.east + metres * Math.cos(turn),
-      north: centre.north + metres * Math.sin(turn),
-    });
-  }).join(';');
-}
-
 /**
  * Each roof's sides, red and dashed for a drag that would be refused; the roof as it stood under a
  * move, a turn or a refused drag; the circle a held length keeps a dragged corner on; and the
@@ -140,6 +129,9 @@ function RoofLines({ studio, drawing }: { studio: SunlessStudio; drawing: boolea
 }
 
 /** What the marks lie on: on the bare grid a side is ink, with no picture to stand out from. */
+/** The roofs' lengths are drawn: the Roof step's, or every edge to read (the Objects step's Dims). */
+const LENGTHS_DRAWN: ReadonlySet<string> = new Set(['all', 'read']);
+
 const groundOf = (studio: SunlessStudio) => (studio.picture.kind === 'none' ? 'grid' : 'picture');
 
 /**
@@ -184,7 +176,7 @@ export const StudioRoofMarks = memo(function StudioRoofMarks({
   /** A finger aims a corner: its loupe shows the live length and the tag, so the page does not. */
   aiming: boolean;
   /** Focus mode: the roofs' lengths show, or only the draft's while drawing, or none. */
-  lengths: 'all' | 'draft' | 'hidden';
+  lengths: 'all' | 'draft' | 'hidden' | 'read';
   /** Focus mode: every roof's corners and handles, or only the roof the job holds. */
   handles: 'picked' | 'hidden';
   /** The camera, which tells a drag on a mark where on the ground it is. */
@@ -265,13 +257,14 @@ export const StudioRoofMarks = memo(function StudioRoofMarks({
   return (
     <div ref={layer} className="hg-roof-marks" data-view={view} data-ground={groundOf(studio)}>
       <RoofLines studio={studio} drawing={drawing} />
-      {lengths === 'all' ? (
+      {LENGTHS_DRAWN.has(lengths) ? (
         <StudioRoofLengths
           roofs={roofMarks}
           studio={studio}
           units={units}
           words={words}
           revealed={revealed}
+          read={lengths === 'read'}
         />
       ) : null}
       {roofMarks.map((roof, index) =>

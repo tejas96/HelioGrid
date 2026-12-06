@@ -248,6 +248,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     lidarFoot: lidarHoldsFoot(lidarView, lidarScanWaits(lidar.screen.scan)),
     road: road.focus,
     step: objects.step,
+    objectsLengths: objects.screen.state.lengths,
   });
   const heldView = useHeldView(fit, roofStep, panel.view.panel, sheetOpen);
   return {

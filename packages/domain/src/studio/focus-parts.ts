@@ -43,7 +43,11 @@ export interface FocusParts {
   /** The corner dots, + dots and handles of the roofs not being changed: the picked roof's only. */
   readonly otherHandles: 'picked' | 'hidden';
   /** Which length labels show: all, the draft's, every one live, or none. */
-  readonly lengthLabels: 'all' | 'draft' | 'hidden';
+  /**
+   * The roofs' lengths: all (the picked roof's from the picture), only the draft's, none, or —
+   * the Objects step's Dims — every edge of every roof, to read.
+   */
+  readonly lengthLabels: 'all' | 'draft' | 'hidden' | 'read';
   /** The bottom bar: status and main button, the slim pill (drawing or typing), the status alone, or none. */
   readonly bottomBar: 'main' | 'drawing' | 'status' | 'hidden';
   /** The LiDAR button in the right column, once a roof stands; LiDAR's own × leaves LiDAR. */
@@ -97,4 +101,6 @@ export interface FocusFacts {
   readonly saveAsks: boolean;
   /** The step in hand; absent, the roof's. */
   readonly step?: StepInHand;
+  /** The Objects step shows the roofs' edge lengths (the POC's Dims); absent, it does not. */
+  readonly objectsLengths?: boolean;
 }

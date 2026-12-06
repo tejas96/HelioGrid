@@ -1,3 +1,4 @@
+import type { GroundPoint } from './ground';
 import type { ObjectTab } from './object-kind-facts';
 import { type ObjectKind, objectTileOf } from './site-objects';
 
@@ -17,11 +18,15 @@ export type ObjectPick =
  */
 export type ObjectsPanel = 'kinds' | 'list' | 'sheet' | 'settings' | 'rows' | 'length';
 
-/** A job in hand that waits for a tap or a choice: placing a kind, mirroring, the best spot. */
+/**
+ * A job in hand that waits for a tap or a choice: placing a kind, mirroring, the best spot, or
+ * measuring between two taps (the POC's Dist).
+ */
 export type ObjectsJob =
   | { readonly kind: 'placing'; readonly what: ObjectKind }
   | { readonly kind: 'mirror' }
-  | { readonly kind: 'best' };
+  | { readonly kind: 'best' }
+  | { readonly kind: 'measure' };
 
 export interface ObjectsStepState {
   readonly picked: ObjectPick | null;
@@ -38,6 +43,12 @@ export interface ObjectsStepState {
   readonly foundSeen: boolean;
   /** The gap the length box types: its side, by its place in the thing's sides, and its length. */
   readonly length: { readonly side: number; readonly metres: number } | null;
+  /** The things are hidden from the plan and the 3D view (the POC's Hide): the roof alone shows. */
+  readonly hidden: boolean;
+  /** The roofs' edge lengths show (the POC's Dims). */
+  readonly lengths: boolean;
+  /** Measure's taps: none, its first point, or the two its length runs between. */
+  readonly measure: readonly GroundPoint[];
 }
 
 export const OBJECTS_STEP_START: ObjectsStepState = {
@@ -50,6 +61,9 @@ export const OBJECTS_STEP_START: ObjectsStepState = {
   checking: null,
   foundSeen: false,
   length: null,
+  hidden: false,
+  lengths: false,
+  measure: [],
 };
 
 /** How many kinds the + list keeps as last used. */
@@ -75,6 +89,13 @@ export type ObjectsStepEvent =
   | { readonly type: 'stop' }
   | { readonly type: 'check'; readonly at: number | null }
   | { readonly type: 'found_seen' }
+  /** Hide or show the things; hidden, nothing is picked or in hand. */
+  | { readonly type: 'toggle_hidden' }
+  /** Show or hide the roofs' edge lengths. */
+  | { readonly type: 'toggle_lengths' }
+  /** Measure starts; a tap while it runs adds a point, a third starts a new length. */
+  | { readonly type: 'measure' }
+  | { readonly type: 'measure_at'; readonly at: GroundPoint }
   /** The step left, or Undo took the picked thing away: nothing is picked or open. */
   | { readonly type: 'reset' };
 
@@ -116,13 +137,50 @@ export function objectsStepAfter(
   return next.panel === 'kinds' || next.types === null ? next : { ...next, types: null };
 }
 
+/** The view's own tools — Hide, the edge lengths and Measure — which change nothing on the design. */
+function viewAfter(state: ObjectsStepState, event: ObjectsStepEvent): ObjectsStepState | null {
+  switch (event.type) {
+    case 'toggle_hidden':
+      return state.hidden
+        ? { ...state, hidden: false }
+        : {
+            ...state,
+            hidden: true,
+            picked: null,
+            panel: null,
+            job: null,
+            checking: null,
+            measure: [],
+          };
+    case 'toggle_lengths':
+      return { ...state, lengths: !state.lengths };
+    case 'measure':
+      return { ...state, job: { kind: 'measure' }, picked: null, panel: null, measure: [] };
+    case 'measure_at':
+      if (state.job?.kind !== 'measure') return state;
+      return {
+        ...state,
+        measure: state.measure.length === 1 ? [...state.measure, event.at] : [event.at],
+      };
+    default:
+      return null;
+  }
+}
+
 function stepAfter(state: ObjectsStepState, event: ObjectsStepEvent): ObjectsStepState {
-  const panel = panelAfter(state, event);
+  const panel = panelAfter(state, event) ?? viewAfter(state, event);
   if (panel !== null) return panel;
   switch (event.type) {
     case 'pick_kind':
       // A kind picked closes the list and waits for the tap that places it (3 taps: +, kind, place).
-      return { ...state, panel: null, job: { kind: 'placing', what: event.kind }, picked: null };
+      return {
+        ...state,
+        panel: null,
+        job: { kind: 'placing', what: event.kind },
+        picked: null,
+        hidden: false,
+        measure: [],
+      };
     case 'placed': {
       const tile = objectTileOf(event.kind);
       const recent = [tile, ...state.recent.filter((kind) => kind !== tile)];
@@ -134,18 +192,21 @@ function stepAfter(state: ObjectsStepState, event: ObjectsStepEvent): ObjectsSte
       };
     }
     case 'pick':
+      // A thing picked from the list shows the things again.
       return {
         ...state,
         picked: event.pick,
         job: null,
         panel: state.panel === 'list' ? 'list' : null,
+        measure: [],
+        hidden: event.pick === null ? state.hidden : false,
       };
     case 'start':
       return state.picked?.kind === 'placed'
         ? { ...state, job: { kind: event.job }, panel: null }
         : state;
     case 'stop':
-      return state.job === null ? state : { ...state, job: null };
+      return state.job === null ? state : { ...state, job: null, measure: [] };
     case 'check':
       return { ...state, checking: event.at, foundSeen: true, panel: null, job: null };
     case 'found_seen':
@@ -156,6 +217,7 @@ function stepAfter(state: ObjectsStepState, event: ObjectsStepEvent): ObjectsSte
         tab: state.tab,
         recent: state.recent,
         foundSeen: state.foundSeen,
+        lengths: state.lengths,
       };
   }
 }

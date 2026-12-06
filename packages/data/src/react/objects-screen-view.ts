@@ -192,6 +192,12 @@ export interface ObjectsMoves {
   readonly openSettings: () => void;
   /** A number held on its slider, shown before it is kept. */
   readonly slide: (number: ObjectNumber, metres: number) => void;
+  /** Hide or show the things (the POC's Hide): nothing on the design changes. */
+  readonly toggleHidden: () => void;
+  /** Show or hide the roofs' edge lengths (the POC's Dims). */
+  readonly toggleLengths: () => void;
+  /** Measure between two taps (the POC's Dist); Stop ends it. */
+  readonly measure: () => void;
   /** The picked thing made a box or round: one Undo step. */
   readonly setShape: (shape: ObjectShape) => void;
   /** The picked thing locked, or freed: one Undo step. */
@@ -246,6 +252,12 @@ export interface ObjectListed {
  * What the 3D scene draws of the step, which moves with the model (a roof's height in hand): its
  * own fields of the studio, so the step's view stays one object through a slide.
  */
+/** Measure as the plan draws it (the POC's Dist): its points, and the length between two. */
+export interface MeasureShown {
+  readonly points: readonly GroundPoint[];
+  readonly metres: number | null;
+}
+
 export interface ObjectsDrawn {
   readonly shown: readonly ObjectShown[];
   /** Where the scan's shade is cut in 3D: each found thing turned to cast none. */
@@ -254,6 +266,8 @@ export interface ObjectsDrawn {
   readonly lengths: readonly ObjectLengthShown[];
   /** The walls and edges the thing in hand is pulled flush to, right across the map. */
   readonly guides: readonly GuideSpan[];
+  /** Measure's points and its length (the POC's Dist); `null` while it is not running. */
+  readonly measure: MeasureShown | null;
 }
 
 export interface ObjectsScreen {

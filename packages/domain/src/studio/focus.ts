@@ -316,5 +316,11 @@ export function focusOf(facts: FocusFacts): FocusParts {
   const own = facts.canEdit ? slotted : { ...slotted, ...EDIT_PARTS, pencil: 'hidden' as const };
   const stepSwitcher = own.stepSwitcher === 'hidden' && facts.saveAsks ? 'mark' : own.stepSwitcher;
   const shown = { ...own, stepSwitcher };
-  return facts.step === 'objects' ? { ...shown, ...OBJECTS_STEP } : shown;
+  return facts.step === 'objects' ? objectsStepParts(shown, facts) : shown;
+}
+
+/** The Objects step's parts: its own tools; the roofs' lengths only on a person's ask (Dims), to read. */
+function objectsStepParts(shown: FocusParts, facts: FocusFacts): FocusParts {
+  const lengthLabels = facts.objectsLengths === true ? 'read' : 'hidden';
+  return { ...shown, ...OBJECTS_STEP, lengthLabels };
 }
