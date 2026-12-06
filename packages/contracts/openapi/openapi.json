@@ -248627,6 +248627,16 @@
                                 "type": "string",
                                 "maxLength": 24,
                                 "pattern": "^[a-z0-9:._-]+$"
+                              },
+                              "locked": {
+                                "type": "boolean"
+                              },
+                              "shape": {
+                                "type": "string",
+                                "enum": [
+                                  "box",
+                                  "round"
+                                ]
                               }
                             },
                             "required": [
@@ -250521,6 +250531,16 @@
                               "type": "string",
                               "maxLength": 24,
                               "pattern": "^[a-z0-9:._-]+$"
+                            },
+                            "locked": {
+                              "type": "boolean"
+                            },
+                            "shape": {
+                              "type": "string",
+                              "enum": [
+                                "box",
+                                "round"
+                              ]
                             }
                           },
                           "required": [
