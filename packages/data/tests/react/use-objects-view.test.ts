@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { act } from '@testing-library/react';
+import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { down, withATank } from './objects-tank';
 import { stored } from './studio-document-origin';
@@ -44,5 +44,24 @@ describe('the view tools', () => {
     expect(view.result.current.objects.state.lengths).toBe(true);
     act(() => view.result.current.objects.moves.toggleLengths());
     expect(view.result.current.objects.state.lengths).toBe(false);
+  });
+
+  it('the picked thing says where it stands: on the roof, its base and its top', async () => {
+    const view = await withATank();
+    const stands = view.result.current.objects.stands;
+    const thing = view.result.current.objectsDrawn.shown.find((t) => t.ring === 'picked');
+    expect(stands?.onRoof).toBe(true);
+    expect(stands?.topM).toBeCloseTo((thing?.footM ?? 0) + (thing?.height ?? 0), 9);
+  });
+
+  it('Make it a roof takes the thing away, one save, and opens the Roof step on its outline', async () => {
+    const view = await withATank();
+    act(() => view.result.current.objects.moves.makeRoof());
+    await waitFor(() => expect(stored.saves.at(-1)?.objects).toHaveLength(0));
+    expect(view.result.current.objects.here).toBe(false);
+    const step = view.result.current.roofStep;
+    expect(step.kind).toBe('drawing');
+    // A round tank's rim, as eight corners.
+    expect(step.kind === 'drawing' && step.corners).toHaveLength(8);
   });
 });

@@ -62,6 +62,12 @@ const OBJECTS = {
   lengths: /*i18n*/ { id: 'Lengths' },
   measure: /*i18n*/ { id: 'Measure' },
   measureAsk: /*i18n*/ { id: 'Tap two points to measure' },
+  standsRoof: /*i18n*/ { id: 'On the roof · base {base} · top {top}' },
+  standsGround: /*i18n*/ { id: 'On the ground · top {top}' },
+  makeRoof: /*i18n*/ { id: 'Make it a roof' },
+  makeRoofWhy: /*i18n*/ {
+    id: 'Its top becomes a roof for panels. An engineer checks it can carry them.',
+  },
   copy: /*i18n*/ { id: 'Copy' },
   rows: /*i18n*/ { id: 'Rows' },
   mirror: /*i18n*/ { id: 'Mirror' },
@@ -242,6 +248,10 @@ export function studioObjectsWords(t: T) {
     objectsLengths: t(OBJECTS.lengths),
     objectsMeasure: t(OBJECTS.measure),
     objectsMeasureAsk: t(OBJECTS.measureAsk),
+    objectStands: (onRoof: boolean, base: string, top: string): TranslatedText =>
+      onRoof ? t(OBJECTS.standsRoof, { base, top }) : t(OBJECTS.standsGround, { top }),
+    objectMakeRoof: t(OBJECTS.makeRoof),
+    objectMakeRoofWhy: t(OBJECTS.makeRoofWhy),
     objectShapeName: (shape: ObjectShape): TranslatedText =>
       t(shape === 'round' ? OBJECTS.shapeRound : OBJECTS.shapeBox),
     objectCopy: t(OBJECTS.copy),

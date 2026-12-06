@@ -8,6 +8,7 @@ import {
   resizedFromCorner,
   resizedFromRim,
   sizeHandlesAt,
+  thingOutline,
 } from '../../src/studio/objects-resize';
 import { OBJECT_SIZE_MAX_M, OBJECT_SIZE_MIN_M } from '../../src/studio/site-objects';
 
@@ -114,6 +115,20 @@ describe('sizeHandlesAt and resizedBy', () => {
     expect(got.depth).toBeCloseTo(want.depth, 9);
     expect(got.moved.east).toBeCloseTo(want.moved.east, 9);
     expect(got.moved.north).toBeCloseTo(want.moved.north, 9);
+  });
+});
+
+describe('thingOutline', () => {
+  it('a box is its four corners, as its handles stand', () => {
+    expect(thingOutline(box, false)).toEqual(sizeHandlesAt(box, false).map((h) => h.at));
+  });
+
+  it('a round thing is corners round its rim, each half its width from its middle', () => {
+    const rim = thingOutline({ ...box, depth: 2 }, true);
+    expect(rim).toHaveLength(8);
+    for (const p of rim) {
+      expect(Math.hypot(p.east - box.at.east, p.north - box.at.north)).toBeCloseTo(1, 9);
+    }
   });
 });
 

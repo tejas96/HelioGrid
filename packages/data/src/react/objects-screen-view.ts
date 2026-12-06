@@ -198,6 +198,11 @@ export interface ObjectsMoves {
   readonly toggleLengths: () => void;
   /** Measure between two taps (the POC's Dist); Stop ends it. */
   readonly measure: () => void;
+  /**
+   * The picked thing becomes a roof on its top (the POC's Convert to rooftop platform): it goes,
+   * one Undo step, and the Roof step opens with its outline ready to close.
+   */
+  readonly makeRoof: () => void;
   /** The picked thing made a box or round: one Undo step. */
   readonly setShape: (shape: ObjectShape) => void;
   /** The picked thing locked, or freed: one Undo step. */
@@ -252,6 +257,16 @@ export interface ObjectListed {
  * What the 3D scene draws of the step, which moves with the model (a roof's height in hand): its
  * own fields of the studio, so the step's view stays one object through a slide.
  */
+/**
+ * Where the picked thing stands (the POC's Height info): on a roof or the ground, its base over the
+ * ground, and its top.
+ */
+export interface ObjectStands {
+  readonly onRoof: boolean;
+  readonly baseM: number;
+  readonly topM: number;
+}
+
 /** Measure as the plan draws it (the POC's Dist): its points, and the length between two. */
 export interface MeasureShown {
   readonly points: readonly GroundPoint[];
@@ -281,6 +296,8 @@ export interface ObjectsScreen {
   /** The + list's kinds in the tab in hand, the last used first. */
   readonly kinds: readonly ObjectKind[];
   readonly picked: ObjectPicked | null;
+  /** Where the picked thing stands; `null` with nothing picked. */
+  readonly stands: ObjectStands | null;
   readonly note: ObjectsNote | null;
   readonly rows: ObjectRows;
   /** The glass copies shown before they are placed. */

@@ -37,7 +37,7 @@ import {
 import type { ObjectsDrawn, ObjectsMoves, ObjectsScreen } from './objects-screen-view';
 import { shownOf } from './objects-shown';
 import { thingMoves } from './objects-thing-moves';
-import { measureShownOf, viewMoves } from './objects-view-moves';
+import { measureShownOf, standsOf, viewMoves } from './objects-view-moves';
 import { useStableMoves } from './stable-moves';
 import type { BuildingReader, BumpReader, GroundReader } from './use-found-objects';
 
@@ -178,7 +178,7 @@ export function useObjectsStep(input: ObjectsInput): {
   const finds = foundMoves({ present, commit, dispatch, state, offered, setCheckTotal });
   const things = thingMoves({
     ...{ present, commit, dispatch, state, picked: pickedObject },
-    ...{ removeFound: finds.removeFound, held, setHeld, found },
+    ...{ removeFound: finds.removeFound, held, setHeld, found, shown, toRoof: input.toRoof },
   });
   const { placeAt, ...handOwn } = hand;
   const { measureAt, ...view } = viewMoves({ dispatch, scene });
@@ -263,6 +263,7 @@ export function useObjectsStep(input: ObjectsInput): {
     () => objects.map(({ id, kind }) => ({ id, kind: objectKindOf(kind) })),
     [objects],
   );
+  const stands = useMemo(() => standsOf(shown), [shown]);
   const parts = {
     here,
     list,
@@ -270,6 +271,7 @@ export function useObjectsStep(input: ObjectsInput): {
     state,
     kinds,
     picked,
+    stands,
     note,
     rows,
     previewCount,

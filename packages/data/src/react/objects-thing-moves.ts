@@ -23,9 +23,11 @@ import {
   type SiteObject,
   type StudioDocument,
   type ThingFrame,
+  thingOutline,
 } from '@heliogrid/domain';
 import { aKey } from '../client/creation-key';
 import { COPY_GAP_M, derived, type FoundRead, type HeldNumber, turned } from './objects-screen-of';
+import type { ObjectShown } from './objects-screen-view';
 
 /** Turn 90°, the bar's own turn (owner 2026-12-05: a thing turns from beside it). */
 const QUARTER_TURN_DEG = 90;
@@ -45,6 +47,10 @@ export interface ThingContext {
   readonly held: HeldNumber | null;
   readonly setHeld: (held: HeldNumber | null) => void;
   readonly found: FoundRead;
+  /** The things as shown: the picked one's place and size, as the person sees it. */
+  readonly shown: readonly ObjectShown[];
+  /** Into the Roof step, drawing a roof from these corners, ready for Close shape. */
+  readonly toRoof: (corners: readonly GroundPoint[] | null) => void;
 }
 
 export function thingMoves(context: ThingContext) {
@@ -127,6 +133,21 @@ export function thingMoves(context: ThingContext) {
       }),
     setShape: (shape: ObjectShape) =>
       withPicked((doc, object) => objectShaped(doc, object.id, shape)),
+    makeRoof: () => {
+      const doc = present();
+      const object = pickedObject();
+      const thing = context.shown.find((each) => each.ring === 'picked');
+      if (doc === null || object === null || thing === undefined || thing.outline !== null) return;
+      const frame = {
+        at: thing.at,
+        width: thing.width,
+        depth: thing.depth,
+        turnDeg: thing.turnDeg,
+      };
+      if (!commit(objectsRemoved(doc, [object.id]))) return;
+      dispatch({ type: 'pick', pick: null });
+      context.toRoof(thingOutline(frame, thing.roundInPlan));
+    },
     lock: (locked: boolean) => withPicked((doc, object) => objectLocked(doc, object.id, locked)),
     switchTo: (name: Parameters<typeof objectSwitched>[2], on: boolean) =>
       withPicked((doc, object) => objectSwitched(doc, object.id, name, on)),

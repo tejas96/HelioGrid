@@ -274,3 +274,27 @@
   :is(.hg-studio-object-numbers, .hg-studio-object-choices) {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+
+/* Its two switches side by side too, so Settings shows whole. */
+.hg-studio-object-sheet[data-room="desktop"] .hg-studio-object-switches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--sp-4);
+}
+
+/* Where the thing stands, and Make it a roof under it with its engineer's note. */
+.hg-studio-object-stands {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-1);
+  box-shadow: inset 0 var(--hg-studio-line) 0 var(--line-soft);
+}
+
+.hg-studio-object-stands-line,
+.hg-studio-object-stands-why {
+  margin: 0;
+  font-size: var(--fs-body-sm);
+  color: var(--text-secondary);
+}

@@ -13,7 +13,7 @@ import {
   useFormat,
 } from '@heliogrid/ui';
 import { type KeyboardEvent, type Ref, useEffect, useRef, useState } from 'react';
-import { ShapeLine, SheetSwitches, TurnLine, TypeLine } from './StudioObjectSheetRows';
+import { ShapeLine, SheetSwitches, StandsLine, TurnLine, TypeLine } from './StudioObjectSheetRows';
 
 /** Slider or box, as the person picked last (`T-M05-002` *Values*), and how to change it. */
 export interface Entry {
@@ -116,7 +116,8 @@ function NumberLine({
  * sight): the roof's sheet — at the foot on every screen, sliding up, at most 40 % of the screen
  * high, its rows scrolling inside. As in the POC the bar opens it as Size — a tank's Stands on, its Shape,
  * then Width, Depth, Height and Turn, each slider shown without a tap, two to a line where the screen is
- * wide — or as Settings: Keep clear, and the two switches, Casts shadow and Blocks panels. The
+ * wide — or as Settings: Keep clear, the two switches, Casts shadow and Blocks panels, where it stands, and
+ * Make it a roof. The
  * camera frames above it.
  */
 export function StudioObjectSheet({
@@ -201,6 +202,7 @@ export function StudioObjectSheet({
         <div key={`${picked.id}-settings`} className="hg-roof-sheet-rows" data-part="settings">
           {line('keepClear', words.objectKeepClear, picked.keepClear)}
           <SheetSwitches picked={picked} objects={objects} words={words} />
+          <StandsLine objects={objects} units={units} words={words} />
         </div>
       ) : (
         <div key={picked.id} className="hg-roof-sheet-rows" data-part="object">

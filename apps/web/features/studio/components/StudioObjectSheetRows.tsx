@@ -1,9 +1,10 @@
 'use client';
 import type { ObjectPicked, ObjectsScreen } from '@heliogrid/data/react';
-import { type NumberEntry, OBJECT_SHAPES } from '@heliogrid/domain';
+import { type MeasurementSystem, type NumberEntry, OBJECT_SHAPES } from '@heliogrid/domain';
 import { numberFieldWords, type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
 import {
+  Button,
   IconButton,
   NumberField,
   SegmentedControl,
@@ -186,6 +187,42 @@ export function SheetSwitches({
         toggleAt="end"
         onChange={(on) => moves.switchTo('blocksPanels', on)}
       />
+    </div>
+  );
+}
+
+/**
+ * Where the thing stands, and Make it a roof (the POC's Height info and Convert to rooftop
+ * platform; owner 2026-12-05): its base and its top over the ground; its top a roof for panels,
+ * which an engineer checks can carry them — never worked out here.
+ */
+export function StandsLine({
+  objects,
+  units,
+  words,
+}: {
+  objects: ObjectsScreen;
+  units: MeasurementSystem;
+  words: StudioCanvasWords;
+}) {
+  const format = useFormat();
+  const { stands, picked, moves } = objects;
+  if (stands === null || picked === null) return null;
+  const metres = (value: number) => format.roofHeight(value, units);
+  return (
+    <div className="hg-studio-object-stands">
+      <p className="hg-studio-object-stands-line">
+        {words.objectStands(stands.onRoof, metres(stands.baseM), metres(stands.topM))}
+      </p>
+      {/* A neighbour's block (its shape the scan's) is not a top to stand panels on. */}
+      {picked.shape !== null ? (
+        <>
+          <Button variant="secondary" size="md" onClick={moves.makeRoof}>
+            {words.objectMakeRoof}
+          </Button>
+          <p className="hg-studio-object-stands-why">{words.objectMakeRoofWhy}</p>
+        </>
+      ) : null}
     </div>
   );
 }

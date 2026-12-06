@@ -5,7 +5,7 @@ import {
   type RoofScene,
   type SightAt,
 } from '@heliogrid/domain';
-import type { MeasureShown } from './objects-screen-view';
+import type { MeasureShown, ObjectShown, ObjectStands } from './objects-screen-view';
 
 /**
  * The Objects step's view tools (owner 2026-12-05, the POC's Hide, Dims and Dist): they change
@@ -39,4 +39,11 @@ export function measureShownOf(state: ObjectsStepState): MeasureShown | null {
       ? null
       : Math.hypot(to.east - from.east, to.north - from.north);
   return { points: state.measure, metres };
+}
+
+/** Where the picked thing stands as the scene draws it: its base over the ground, and its top. */
+export function standsOf(shown: readonly ObjectShown[]): ObjectStands | null {
+  const thing = shown.find((each) => each.ring === 'picked');
+  if (thing === undefined) return null;
+  return { onRoof: thing.roof !== null, baseM: thing.footM, topM: thing.footM + thing.height };
 }

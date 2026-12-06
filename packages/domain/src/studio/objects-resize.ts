@@ -99,6 +99,22 @@ export function sizeHandlesAt(thing: ThingFrame, round: boolean): readonly SizeH
   }));
 }
 
+/** A round thing's outline, when it becomes a roof: this many corners round its rim. */
+const ROUND_OUTLINE_CORNERS = 8;
+
+/**
+ * A thing's outline on the ground, to draw a roof on its top (the POC's Convert to rooftop
+ * platform): its four corners at its turn, or corners round a round thing's rim.
+ */
+export function thingOutline(thing: ThingFrame, round: boolean): readonly GroundPoint[] {
+  if (!round) return sizeHandlesAt(thing, false).map((handle) => handle.at);
+  const { toGround } = sidesOf(thing);
+  return Array.from({ length: ROUND_OUTLINE_CORNERS }, (_, i) => {
+    const turn = (2 * Math.PI * i) / ROUND_OUTLINE_CORNERS;
+    return toGround(thing.width * HALF * Math.cos(turn), thing.depth * HALF * Math.sin(turn));
+  });
+}
+
 /** What a handle held at this point asks for: the size, and how far the thing's middle moves. */
 export function resizedBy(
   thing: ThingFrame,
