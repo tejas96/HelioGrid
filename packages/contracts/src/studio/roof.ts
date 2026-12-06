@@ -42,11 +42,11 @@ export const groundPointSchema = z
  * Where a value came from (domain's `ValueSource`): who set it, and its tier where that is not the
  * setter's usual one. No studio writes a tier yet; every reader takes one first.
  */
-const valueSource = {
+export const valueSource = {
   setBy: z.enum(VALUE_SETTERS),
   tier: z.enum(PROVENANCE_TIERS).optional(),
 };
-const setMetres = (min: number, max: number) =>
+export const setMetres = (min: number, max: number) =>
   z.object({ metres: z.number().min(min).max(max), ...valueSource }).strict();
 const setDegrees = z
   .object({ degrees: z.number().min(0).max(SLOPE_MAX_DEG), ...valueSource })
@@ -59,7 +59,7 @@ const roofHeightSchema = setMetres(ROOF_HEIGHT_MIN_M, ROOF_HEIGHT_MAX_M);
  * later studio may add. It is stored and sent back as it came, and domain reads one it does not
  * know as the set's plain member (`roofKindOf`, `roofMaterialOf`).
  */
-const storedName = z.string().regex(/^[a-z][a-z0-9_]{0,39}$/);
+export const storedName = z.string().regex(/^[a-z][a-z0-9_]{0,39}$/);
 
 const parapetHeight = z.number().min(PARAPET_HEIGHT_MIN_M).max(PARAPET_HEIGHT_MAX_M);
 const setbackSchema = setMetres(0, SETBACK_MAX_M);

@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { REQUEST_BODY_MAX_BYTES, saveDocumentSchema, studioDocumentSchema } from '../src';
+import {
+  FULL_SIDE,
+  fullRoof,
+  ID,
+  PERSON,
+  ring,
+  roofAt,
+  SYSTEM,
+  square,
+  withRoofs,
+} from './studio-document-support';
 
 /**
  * What part e stores on a roof (`T-M05-002`, part e), read one release before any studio writes
@@ -7,81 +18,6 @@ import { REQUEST_BODY_MAX_BYTES, saveDocumentSchema, studioDocumentSchema } from
  * them as it found them; a design from before them carries none; a link in a ring is never stored;
  * and a link to a roof that is gone, or a side list that no longer matches, is kept and forgiven.
  */
-const OLD = { schemaVersion: 1, picture: null, drawnOn: null, pictureScale: 1 };
-const ID = (n: number) => `6f1e8c2a-0b7d-4c35-9a51-${String(n).padStart(12, '0')}`;
-const square = (west: number, south: number, side: number) => [
-  { east: west, north: south },
-  { east: west + side, north: south },
-  { east: west + side, north: south + side },
-  { east: west, north: south + side },
-];
-const roofAt = (n: number, west = 0, south = 0, side = 8) => ({
-  id: ID(n),
-  corners: square(west, south, side),
-  edges: ['traced', 'traced', 'traced', 'traced'],
-  tracedOn: 'sky',
-  height: null,
-});
-const PERSON = { setBy: 'person' };
-const SYSTEM = { setBy: 'system' };
-
-/** Everything one side can hold of its own. */
-const FULL_SIDE = {
-  parapet: true,
-  parapetM: 1.55,
-  parapetBuild: 'railing',
-  setbackM: 0.25,
-  slopeDeg: 22.5,
-  eaveM: 3.25,
-  end: 'hip',
-  overhangM: 0.45,
-  tier: 'measured',
-  low: 'system',
-  glass: 'person',
-  stairsAt: 1.25,
-  stairsBy: 'system',
-};
-
-/** A roof holding every field part e stores. */
-const fullRoof = (n: number, on: number) => ({
-  ...roofAt(n, 2, 2, 3),
-  height: { metres: 3, ...SYSTEM, tier: 'derived' },
-  kind: { is: 'stair_room', ...SYSTEM },
-  on: ID(on),
-  partOf: ID(on),
-  material: {
-    type: 'other',
-    name: 'Kota stone on steel',
-    fixedLike: 'metal',
-    ...PERSON,
-    confirmed: true,
-  },
-  shape: {
-    is: 'mansard',
-    ...PERSON,
-    turned: true,
-    teeth: { count: 4, ...PERSON },
-    upperSlope: { degrees: 25, ...PERSON },
-    breakIn: { metres: 0.6, ...SYSTEM },
-    raisedHeight: { metres: 1.2, ...SYSTEM },
-    raisedWidth: { metres: 2, ...SYSTEM },
-    valleyAt: { share: 0.5, ...SYSTEM },
-  },
-  slope: { degrees: 60, ...PERSON },
-  overhang: { metres: 0.5, ...SYSTEM },
-  parapet: {
-    allRound: true,
-    metres: 1,
-    ...SYSTEM,
-    build: 'wall',
-    thickness: { metres: 0.23, ...SYSTEM },
-    lengthsMeasured: 'inside',
-  },
-  setback: { metres: 0.5, ...SYSTEM },
-  sides: [FULL_SIDE, {}, {}, { parapet: false }],
-});
-
-const withRoofs = (...roofs: unknown[]) => ({ ...OLD, roofs });
 const reads = (document: unknown) => studioDocumentSchema.safeParse(document).success;
 
 describe('what part e stores on a roof, on the wire', () => {
@@ -191,20 +127,6 @@ describe('what part e stores on a roof, on the wire', () => {
       roofAt(i + 1, (i % 20) * 10, Math.floor(i / 20) * 10),
     );
     expect(reads(withRoofs(...roofs))).toBe(ok);
-  });
-
-  /** A ring of corners round a circle, in order: its edges never cross. */
-  const ring = (n: number, count: number, sides: unknown) => ({
-    id: ID(n),
-    corners: Array.from({ length: count }, (_, i) => ({
-      // To the centimetre, at the far edge of the site's reach: the longest a corner is written.
-      east: -1_900 + Math.round(1_000 * Math.cos((2 * Math.PI * i) / count)) / 100 - 0.01,
-      north: -1_900 + Math.round(1_000 * Math.sin((2 * Math.PI * i) / count)) / 100 - 0.01,
-    })),
-    edges: Array.from({ length: count }, () => 'measured'),
-    tracedOn: 'none',
-    height: null,
-    ...(sides === null ? {} : { sides: Array.from({ length: count }, () => sides) }),
   });
 
   it.each([

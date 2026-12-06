@@ -252,15 +252,9 @@ every roof says how many panels it holds and where; a person then changes what t
 person can keep part of a terrace free (for drying clothes, or a floor to be added later), and a
 raised frame keeps the terrace under it usable. Each roof that stands on another (a stair room, an open shed) says whether panels go on top of it or keep clear of it, as Reslink's structures do.
 
-**For the Objects step's task, when it is written** (moved from part g, owner ruling 2026-11-26: what stands on or round the roof is the Objects step's, so each thing is changed only in its own step; it reads part g's site data, with no new call): neighbours and trees found from the height map, set, moved and deleted there; the trees and other models come from the model library in `/Volumes/works-space/3d-model` (its `Shade_Proxy` shapes carry the shade); the objects part h's AI finds on a roof are placed there for review.
-- Found things (owner ruling 2026-11-26): while the roof is drawn, the site data job finds the trees, neighbours and roof objects that can shade the roof, from the same cached data, with no new call, and adds nothing. When the Objects step opens, they show see-through on the model with one card, "Found 4 trees, 2 neighbours and 1 tank that can shade your roof": Add all (the main act) makes them real in one tap; Check one by one flies to each with Keep and Remove; a tap on one see-through thing gives Keep, Remove and its size. The card shows once; a removed thing never comes back when the data is read again; a later roof change offers only what is new ("1 new tree"); with nothing found or no data there is no card; a person who may only view sees them with no acts. The card is the same review as part h's AI setup, one pattern for both. Part g builds the data job so this search plugs into it.
-- The one shade model (moved from the roof step's sun work, 2026-12-01: no object exists before this step): every object placed here joins the sun's one list of blockers (`SunBlockers`), so its shadow, the Sunlight number and the sun chart change together at once, and a delete or Undo takes all three back. The Objects step shows the same Sun button, time bar, paths and play as the roof step.
-- Neighbour buildings are plain blocks at their measured height, drawn only when they can shade the roof: the sun is checked on 21 Dec, 21 Mar and 21 Jun, every hour from 8:00 to 17:00, at the site's latitude. Trees are real models at their measured height: the 6 that shade most in full, the rest by their shadow only. Nothing else is drawn.
+**The Objects step** is `T-M05-003`, below; the notes this task kept for it are folded into it.
 
-**For the Objects step's task, when it is written:** the see-through strips in a factory's sheet
-roof take no panels and are fragile.
-
-**Not in this task:** the Objects, Panels, Wiring and Result steps; the block-8 tasks parked for the
+**Not in this task:** the Objects step (`T-M05-003`), the Panels, Wiring and Result steps; the block-8 tasks parked for the
 studio and the `M08-41` and `F6-10` proofs (they need panels and wiring); ground-mount designs;
 the laser meter (a button only if the Bosch or Leica kit lets an app read the length); the 100 MW
 scale test, the shade numbers, the planned panels in the road view, and the panels an edit cuts
@@ -268,3 +262,77 @@ scale test, the shade numbers, the planned panels in the road view, and the pane
 how a design reaches its engineer (a person who holds the Design Engineer preset alone reaches no
 lead today: `F2.M02.lead-visibility`, `F2.M05.approve-designs`). A second map beside Google's
 (Apple's) joins later, after its own sample and the owner's Apple Maps keys.
+
+---
+
+### T-M05-003 · The Objects step — what stands on and round the roof, found by the scan and checked by a person
+**Type:** screen · **Tier:** P0
+**Status:** planned
+**PRD rows:** M04-07 (P0) — the remote design's ten-minute path; the shade the objects cast feeds the Panels and Result steps
+**DESIGN:** SCR-M05-03
+**Why:** a rep, often on a phone in a hurry, gets every thing that can shade the roof — trees, neighbours, tanks — onto the model with no typing: the scan finds them, one tap adds them, and a person fixes what is wrong, so the Panels step places panels where the sun really falls.
+**Sample:** the Objects step board, <https://claude.ai/artifact/BPbRRTSuKA2z5YHQWS8Vtu> — 22 frames, phone and desktop, light and dark, approved by the owner on 2026-12-05 with this plan.
+**Depends on:** `T-M05-002` (the roof step, part g's site data and the one shade model).
+
+#### Owner rulings (2026-12-04 and 2026-12-05)
+- **Kinds:** all of the model library's models (`/Volumes/works-space/3d-model`), in three tabs: On the roof, Near the roof, Ground. "Other" is a plain box or a plain round only, never a drawn outline. The last-used kinds come first.
+- **Stair and lift rooms stay in the Roof step.** A found one says "Go to Roof", which opens the Roof step with the shape ready to add; in the + list their tiles do the same.
+- **A neighbour by hand:** pick Neighbour, tap the building; the block takes the scan's outline and height. With no scan, a box lands and the person sets its size.
+- **The step opens in 3D.** Found things stand as see-through (glass) models with a ring: plain = sure, dashed amber = check. The Found message is the foot's one note, with Add all (the main act) and Check one by one (Keep, Remove, Change kind).
+- **Tools in this step only:** +, the Objects list, Undo, Redo, Sun, View and zoom. No Draw a roof, Clear corners, Roofs, LiDAR, Road view and no Magnet button: the pull is always on, and a typed length places exactly.
+- **A picked thing has one small bar at the foot:** its name with Size, Copy, Rows, Mirror, Best spot and Delete — never floating buttons or a More menu ("keep simple like Reslink, easily visible, small and proper"). On a phone it stands alone at the foot, each act an icon without its word, each a full 44 px target.
+- **The sheet:** Width, Height and Keep clear (a tap on a row opens its slider, `T-M05-002` *Values*) and two switches, Casts shadow and Blocks panels, as Reslink has them. The kind sets the switches at the start; Keep clear starts from the market rule, or 0.5 m.
+- **Sun thief:** with the Sun on, a picked thing shows a small label with the share of the roof's sun in a year it takes, as a percent.
+- **No tier word in the studio** (`T-M05-002` *Values*): each size and height stores its source tier — the scan's `derived`, the kind's `assumed`, a person's `estimated` — and the studio shows none.
+
+#### Review fixes the owner accepted (2026-12-04)
+- **One shade model, nothing counted twice.** A found thing keeps the scan's own shade (its true shape, never a stand-in); its model is for seeing, naming and the keep-clear gap. Only a thing added by hand casts from its model, through its hidden shade shapes (`Shade_Proxy…`), and joins the one list of blockers (`SunBlockers`), so its shadow, the Sunlight number and the sun chart change together and a delete or Undo takes all three back. Casts shadow off on a found thing also cuts the scan's shade at its place. A tree lets some light through (its crown's `shade_opacity`).
+- **Honesty:** a switch a person turns off is recorded, and the Result step and the sign-off show it ("2 things changed by a person").
+- **A thing rides with its roof:** a roof moved, raised or deleted takes its things with it, in the same Undo step; a moved site pin moves nothing on the ground relative to the house.
+- **A cap and a speed budget:** at most 500 things on a design; the things together keep under 150 draw calls and 300,000 triangles — the 6 trees that shade most drawn in full, the rest by their shade only.
+- **A tank is 3 taps:** +, the kind, the place.
+
+#### Chunks — two PRs
+
+**PR 1 (no new screen): the document reads objects, and the models are ready.** The design document's schema is `.strict()`, so every reader takes `objects` one release before any studio writes it (`CLAUDE.md` §8).
+
+DONE WHEN — PR 1:
+- The design document reads an optional `objects` list (domain `SiteObject`: id, kind, place, turn, the roof it stands on, width, depth and height each with who set it and its tier, keep clear, the two switches with who set them, a neighbour's outline, the finder's key) and an optional `objectsSettled` list of found things a person answered. A design from before reads with none; a design with things reads back as sent; 501 things, a repeated id or a field it does not know is refused. The save sends a design's things to the centimetre and sends no `objects` key when it has none, so a reader from before still reads every design this release saves.
+- A typed kind list in domain names, for every kind: its tab, its form (model, box, round, block), its model file, its usual size, its keep-clear gap, Casts shadow, Blocks panels, Can move, its shade shapes with their opacity, and its cost to draw. A test proves each model file is served at 3 detail levels with the size, shade and cost the export measured.
+- The models are exported again from Blender with their true colours (the old `.glb` files held none), one mesh per model with one draw call per material, 3 detail levels (12,000 / 3,000 / 800 triangles at most), Draco-compressed, and served by the web app with its own Draco reader (no outside address). The neighbour buildings are plain blocks (no model); the stair and lift rooms are the Roof step's.
+- A draw plan keeps any design of up to 500 things inside the budget: proven by a test on 500 of every kind, 500 tanks, 500 trees and 500 of the costliest models.
+
+**PR 2: the step**, a commit per chunk; its branch stacks on PR 1's, and it merges after PR 1 is released.
+
+DONE WHEN — chunk 2, Place:
+- The Objects step opens from the step rail once a roof is closed, in 3D, with only its own tools (above). The top (2D) view shows the same step from above: the head reads "3 · Objects", the roof's own handles, dots and lengths are not shown, and each thing shows at its true place and size.
+- The + list opens beside + (alone at the foot on a phone): three tabs, the kinds as small pictures of the real models, the last-used first.
+- After a kind is picked, a glass copy waits under the pointer (the screen's centre on a phone), standing on what is under it — a flat roof, a sloped roof or the ground — with the live lengths to the two nearest sides; a tap places it. It pulls to walls and edges by itself; a tap on a length types it. The foot is the slim pill with its one act.
+- A picked thing: a blue ring, the orange keep-clear band in its true shape, the one small bar, the lengths to the two nearest sides; a drag moves it; Copy, Delete; the sheet (Width, Height, Keep clear, Casts shadow, Blocks panels) with the studio's sliders; every act is one Undo step, and Redo walks them back.
+- The camera rule of this step lets the aim rise to the roof top and come closer than the roof step's limit, so a thing on the roof can be seen close.
+- A thing on a roof rides with it (move, height, delete), in the same Undo step.
+- A site pin fixed by a few metres carries every thing back with the roofs, so each stays on its house (`drawingsAfterPinMove`).
+- A change whose save would pass the api's size limit is refused, and the bar says the design is full: the caps on things and roofs each fit, but a design at both caps would not.
+
+DONE WHEN — chunk 3, Shade:
+- A hand-added thing casts from its shade shapes in 3D and in the one shade model: its shadow, the Sunlight number and the sun chart change together; a delete or Undo takes all three back. A tree's crown lets some light through.
+- A found thing keeps the scan's shade and casts nothing of its own. Casts shadow off on it cuts the scan's shade at its place, in 3D and in the numbers; off on a hand-added thing, it casts nothing and turns to glass.
+- With the Sun on, the picked thing's label says the share of the roof's yearly sun it takes, as a percent; the time strip holds the foot, so the bar does not show then.
+- A switch a person turned off is listed by `objectsTurnedOff` for the Result step and the sign-off.
+
+DONE WHEN — chunk 4, Found things:
+- The finder reads the site data the design already has (no new paid call): trees and neighbours round the roof that can shade it (the sun checked on 21 Dec, 21 Mar and 21 Jun, every hour from 8:00 to 17:00), and the bumps on each roof above its plane (tanks, stair rooms), each with its true size from the scan and a ring: sure or check.
+- When the step opens they stand as glass with the Found note: Add all makes them real in one tap and one Undo; Check one by one flies to each, says which (4 of 10), what it is and why it needs a look, with Keep, Remove and Change kind, and goes to the next by itself; a tap on one glass thing picks it, with its size, Remove and Keep.
+- A found stair or lift room says "Go to Roof" and never becomes a thing of this step. A removed thing never comes back when the scan is read again; a later read offers only what is new. With nothing found, one passing message and Continue stays on; with no height data, the step says why once, and every tool still works (a thing lands at its usual size). A person who may only view sees the things, the Sun and the View, with no +, no Undo and no acts.
+- Tap a bump: with no kind picked, a tap on a raised part of the scan names it and gives its true size, with Add as the main act.
+
+DONE WHEN — chunk 5, Rows, Mirror, Best spot:
+- Rows: copies in rows and columns with a gap, shown as glass while the numbers change; one act places them, one Undo takes them back.
+- Mirror: tap a roof side or the roof's middle line; a glass copy shows on the other side; the slim pill places it.
+- Best spot (a thing that can move): a glass copy where it shades the roof least; the slim pill moves it; × keeps it where it is.
+
+DONE WHEN — chunk 6, every state:
+- Every frame of the board at 1536 × 864 and 375 × 812, light and dark; Hindi and Marathi words in the catalog (for a native review); every target 44 px; Esc closes the newest open part; Enter keeps; the keyboard reaches every act; motion from the studio's motion tokens, and a fade when the device asks for less motion.
+- The roof step's own flows still work: draw, edit, Sun, LiDAR, Road view.
+
+**Not in this task:** panels kept off the keep-clear bands and the things that block panels (the Panels step reads them); the Result step's list of switches a person turned off (it reads `objectsTurnedOff`); the AI setup's own object finds (part h); a see-through strip in a factory's sheet roof is placed here as a Skylight row and marked fragile for the installer packet when that packet is written.

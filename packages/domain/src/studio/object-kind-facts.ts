@@ -1,0 +1,116 @@
+/**
+ * How each kind of thing is before a person changes it (`T-M05-003`), and the two makers the kind
+ * tables (`object-kinds-roof.ts`, `object-kinds-round.ts`) are written with. The numbers come from
+ * the model library's `manifest.json` (built by its `_common/web_export.py`); a test checks them.
+ */
+
+/** Where a kind is offered in the + list: on the roof, near the roof, or on the ground. */
+export const OBJECT_TABS = ['roof', 'near', 'ground'] as const;
+export type ObjectTab = (typeof OBJECT_TABS)[number];
+
+/**
+ * How a kind is drawn: one of the model library's real models, a plain box, a plain round (the
+ * "Other" kinds, owner ruling 2026-12-04: never a drawn outline), or a plain block on an outline
+ * (a neighbour's building: shade, not looks).
+ */
+export const OBJECT_FORMS = ['model', 'box', 'round', 'block'] as const;
+export type ObjectForm = (typeof OBJECT_FORMS)[number];
+
+/** The keep-clear gap a kind starts with when its model names none (`T-M05-003`, frame 11). */
+export const OBJECT_KEEP_CLEAR_M = 0.5;
+
+/**
+ * One box of a model's hidden shade shapes (`Shade_Proxy…` in the model library), as fractions of
+ * the thing's width (east), depth (north) and height (up), from the centre of its base before it
+ * turns. `opacity` is how much sun it stops: a tree's crown lets some through.
+ */
+export interface ObjectShadeBox {
+  readonly from: readonly [number, number, number];
+  readonly to: readonly [number, number, number];
+  readonly opacity: number;
+}
+
+/** What a model costs to draw: its materials (one draw call each) and its triangles per detail level. */
+export interface ObjectModelCost {
+  readonly parts: number;
+  readonly triangles: readonly [number, number, number];
+}
+
+/** What a kind is before a person changes it. */
+export interface ObjectKindFacts {
+  readonly tab: ObjectTab;
+  readonly form: ObjectForm;
+  /** The model's file name in the studio's model folder, without its level; `null` for a plain form. */
+  readonly model: string | null;
+  /** Its usual size in metres, from the model library. */
+  readonly size: { readonly width: number; readonly depth: number; readonly height: number };
+  readonly keepClearM: number;
+  readonly castsShadow: boolean;
+  readonly blocksPanels: boolean;
+  /** A thing a person can move to a better spot (Best spot): a tank, a dish, an AC unit. */
+  readonly canMove: boolean;
+  /** A stair or lift room is a part of the roof: it is changed only in the Roof step. */
+  readonly inRoofStep?: true;
+  readonly shade: readonly ObjectShadeBox[];
+  readonly cost: ObjectModelCost | null;
+}
+
+/** What a kind does at the start: casts shadow, blocks panels, can move. */
+type KindFlag = 'cast' | 'block' | 'move';
+/** One shade box as written in a table: from east, north, up, to east, north, up, opacity. */
+type ShadeRow = readonly [number, number, number, number, number, number, number];
+type Size = readonly [width: number, depth: number, height: number];
+
+const flagsOf = (flags: readonly KindFlag[]) => ({
+  castsShadow: flags.includes('cast'),
+  blocksPanels: flags.includes('block'),
+  canMove: flags.includes('move'),
+});
+const sizeOf = ([width, depth, height]: Size) => ({ width, depth, height });
+
+/** A kind drawn as one of the model library's models. */
+export function modelKind(
+  tab: ObjectTab,
+  model: string,
+  size: Size,
+  flags: readonly KindFlag[],
+  [parts, ...triangles]: readonly [number, number, number, number],
+  shade: readonly ShadeRow[],
+  keepClearM = OBJECT_KEEP_CLEAR_M,
+): ObjectKindFacts {
+  return {
+    tab,
+    form: 'model',
+    model,
+    size: sizeOf(size),
+    keepClearM,
+    ...flagsOf(flags),
+    shade: shade.map(([e0, n0, u0, e1, n1, u1, opacity]) => ({
+      from: [e0, n0, u0],
+      to: [e1, n1, u1],
+      opacity,
+    })),
+    cost: { parts, triangles: triangles as unknown as readonly [number, number, number] },
+  };
+}
+
+/** A kind drawn as a plain form: a box, a round or a neighbour's block. Its shade is its whole shape. */
+export function plainKind(
+  tab: ObjectTab,
+  form: Exclude<ObjectForm, 'model'>,
+  size: Size,
+  flags: readonly KindFlag[],
+  inRoofStep = false,
+): ObjectKindFacts {
+  return {
+    tab,
+    form,
+    model: null,
+    size: sizeOf(size),
+    keepClearM: OBJECT_KEEP_CLEAR_M,
+    ...flagsOf(flags),
+    ...(inRoofStep ? { inRoofStep: true as const } : {}),
+    shade: [{ from: [-0.5, -0.5, 0], to: [0.5, 0.5, 1], opacity: 1 }],
+    cost: null,
+  };
+}

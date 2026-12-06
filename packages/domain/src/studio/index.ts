@@ -60,6 +60,17 @@ export * from './lidar-say';
 export * from './line-up-sheet';
 export * from './many-roofs';
 export * from './map-systems';
+export * from './object-draw-plan';
+export {
+  OBJECT_FORMS,
+  OBJECT_KEEP_CLEAR_M,
+  OBJECT_TABS,
+  type ObjectForm,
+  type ObjectKindFacts,
+  type ObjectModelCost,
+  type ObjectShadeBox,
+  type ObjectTab,
+} from './object-kind-facts';
 export { outlineCorners } from './outline-corners';
 export * from './own-picture';
 export * from './own-picture-acts';
@@ -239,6 +250,7 @@ export * from './site-data';
 export * from './site-form';
 export * from './site-heights';
 export { type DrawingsAfterPinMove, drawingsAfterPinMove, PIN_FIX_REACH_M } from './site-moved';
+export * from './site-objects';
 export * from './site-say';
 export * from './site-shadow-box';
 export * from './site-sun';
