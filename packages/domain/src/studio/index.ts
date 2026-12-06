@@ -71,6 +71,7 @@ export {
   type ObjectShadeBox,
   type ObjectTab,
 } from './object-kind-facts';
+export * from './objects';
 export { outlineCorners } from './outline-corners';
 export * from './own-picture';
 export * from './own-picture-acts';
@@ -123,7 +124,7 @@ export {
   stepRefused,
   tracedLength,
 } from './roof-entry';
-export { type GuideSpan, guideSpansOf } from './roof-guide-spans';
+export { fullSpanOf, type GuideSpan, guideSpansOf } from './roof-guide-spans';
 export * from './roof-hand-faces';
 export {
   groundRoofHeightM,
@@ -260,13 +261,16 @@ export * from './site-sun-play';
 export * from './site-sun-shown';
 export * from './site-view';
 export { boxWithoutStrip, creditStripOf } from './sky-picture-credit';
+export { changeStepOf, type StepWalks, undoRedoIn } from './step-history';
 export {
   STEP_LOCKS,
   STUDIO_STEPS,
+  type StepInHand,
   type StepLock,
   type StepPlace,
   type StudioStep,
   stepRail,
+  stepShows,
 } from './steps';
 export { STUDIO_CHANGES, type StudioChange, studioChangeOf } from './studio-change';
 export { type SunPosition, sceneSunAt, sunAt, towardSunOf } from './sun';

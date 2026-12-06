@@ -21,6 +21,8 @@ export function fieldOfView(): number {
 const DISTANCE_MAX = 600;
 /** A floor under every other bound, so the camera never stands in the ground. */
 const DISTANCE_MIN = 4;
+/** In the Objects step the camera comes this much nearer than the picture's sharpness allows. */
+const NEAR_SHARE = 0.3;
 /**
  * The closest the camera comes to a picture: one of its pixels at most this many screen pixels.
  * Nearer, the picture only blurs; the true size comes from typed lengths, not from more zoom.
@@ -152,6 +154,7 @@ export function lookRoom(
   distance: number,
   tilt: number,
   whole: boolean,
+  near = false,
 ): Box3 {
   const { upM } = clear;
   const shown = shownPerMetre(seen, tilt);
@@ -160,7 +163,8 @@ export function lookRoom(
   const across = keep * Math.min(shown.across * distance, (clear.east - clear.west) / 2);
   const along = keep * Math.min(shown.along * distance, (clear.north - clear.south) / 2);
   return new Box3(
-    new Vector3(clear.west + across, upM - 1, -(clear.north - along)),
+    // Near (the Objects step), the aim may sink to the ground or rise to the roof's top.
+    new Vector3(clear.west + across, near ? 0 : upM - 1, -(clear.north - along)),
     new Vector3(clear.east - across, upM + 1, -(clear.south + along)),
   );
 }
@@ -176,10 +180,13 @@ export function reachOf(
   free: { readonly top: number; readonly bottom: number },
   tilt: number,
   whole: boolean,
+  near = false,
 ): { readonly nearest: number; readonly farthest: number } {
   const farthest =
     clear === null ? DISTANCE_MAX : farthestOver(clear, seenPerMetre(size, free), tilt, whole);
-  return { nearest: Math.min(closestOver(metresPerPixel, size), farthest), farthest };
+  const closest = closestOver(metresPerPixel, size);
+  const nearest = near ? Math.max(DISTANCE_MIN, closest * NEAR_SHARE) : closest;
+  return { nearest: Math.min(nearest, farthest), farthest };
 }
 
 /** The ground one screen pixel covers, looking straight down from this far up. */

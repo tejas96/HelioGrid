@@ -14,6 +14,7 @@ import type { RoofKind } from './roof-parts';
 import type { RoofPlacing, RoofSaid } from './roof-said';
 import type { Snapped, SnapTargets } from './roof-snap';
 import type { TypedSize } from './roof-type';
+import type { StudioStep } from './steps';
 import type { StudioChange } from './studio-change';
 
 export type { RoofGrip } from './roof-grip';
@@ -124,6 +125,11 @@ export type RoofStepEvent =
       readonly kind: 'draw';
       readonly magnet: boolean;
       readonly grid?: boolean;
+      /**
+       * A drawing that starts with these corners, ready for Close shape: a stair or lift room the
+       * Objects step found, its outline from the scan (`T-M05-003`, owner ruling).
+       */
+      readonly corners?: readonly GroundPoint[];
     }
   /** Draw the faces of an Any-shape roof by hand: the next face of roof `roof` starts. */
   | { readonly kind: 'draw_faces'; readonly roof: number; readonly magnet: boolean }
@@ -262,6 +268,8 @@ export type RoofStepEvent =
   | { readonly kind: 'drag'; readonly at: GroundPoint; readonly reach?: number }
   | { readonly kind: 'release' }
   | { readonly kind: 'pick_corner'; readonly corner: CornerRef | null }
+  /** Undo or Redo would change a later step's work: nothing changes, and the bar says where it waits. */
+  | { readonly kind: 'walk_waits'; readonly undone: boolean; readonly step: StudioStep }
   /** Undo or Redo with nothing in hand: the design steps back or on. */
   | {
       readonly kind: 'history';

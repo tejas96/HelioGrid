@@ -118,6 +118,9 @@ export function useCanvasLidar(
     () => (lidar.pins.length === 0 ? NONE : pinAnchorsOf(lidar.pins, levels)),
     [lidar.pins, levels],
   );
+  // Under a found thing a person turned to cast none, the scan casts no shadow (`T-M05-003`).
+  const cuts = studio.objectsDrawn.shadeCuts;
+  const shadeCuts = useMemo(() => cuts.map((cut) => cut.outline), [cuts]);
   // What the scene draws of LiDAR: the same object while nothing in it changes.
   const layer = useMemo(
     (): LidarLayerShown => ({
@@ -129,8 +132,10 @@ export function useCanvasLidar(
       ground: street ? ground : null,
       pins: { holder: pinsHolder, anchors, layPins: lidar.layPins, onJoined },
       compare,
+      shadeCuts,
     }),
     [
+      shadeCuts,
       shown,
       picked,
       scan,

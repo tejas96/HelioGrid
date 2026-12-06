@@ -250,7 +250,7 @@ source the scene uses shows its credit line.
 roof matched to Google's roof faces for it, with Google's panel layout and sun as the start — so
 every roof says how many panels it holds and where; a person then changes what they want. A
 person can keep part of a terrace free (for drying clothes, or a floor to be added later), and a
-raised frame keeps the terrace under it usable. Each roof that stands on another (a stair room, an open shed) says whether panels go on top of it or keep clear of it, as Reslink's structures do.
+raised frame keeps the terrace under it usable. Each roof that stands on another (a stair room, an open shed) says whether panels go on top of it or keep clear of it, as Reslink's structures do. A thing that blocks panels may let a raised frame bridge over it (the POC's Bridging: Panels may bridge above, Must stay open to the sky, the clearance above it), flagged for the engineer; the Objects step's Make it a roof turns a thing's outline into a roof of its own, its height set in the Roof step.
 
 **The Objects step** is `T-M05-003`, below; the notes this task kept for it are folded into it.
 

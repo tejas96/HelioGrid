@@ -7,6 +7,7 @@ import type { HoleFitter, MeetChoice, RoofMeeting, RoofPlace } from './roof-meet
 import type { RoofName } from './roof-names';
 import type { RoofKind } from './roof-parts';
 import type { RoofSnap } from './roof-snap';
+import type { StudioStep } from './steps';
 import type { StudioChange } from './studio-change';
 
 /**
@@ -81,6 +82,8 @@ export type RoofSaid =
   /** Undo or Redo walked the design's history: the bar names it, and what it changed. */
   | { readonly kind: 'undone'; readonly change: StudioChange }
   | { readonly kind: 'redone'; readonly change: StudioChange }
+  /** Undo or Redo would change what a later step made, which this step does not show: it waits there. */
+  | { readonly kind: 'walk_waits'; readonly undone: boolean; readonly step: StudioStep }
   /** A roof picked from its 3D sheet, to fix its outline here: its height, in metres. */
   | {
       readonly kind: 'roof_picked';

@@ -15,6 +15,16 @@
  * phone app needs.
  */
 
+export {
+  type BestSpotInput,
+  bestSpotOf,
+  type SunTakenInput,
+  sunTakenMostOf,
+  sunTakenOf,
+} from './studio/objects-best-spot';
+export { buildingAt, bumpAt, foundObjectsOf } from './studio/objects-found';
+export type { FinderInput, FinderRoof } from './studio/objects-found-reads';
+export { OBJECT_PRISM_ROOF, type ObjectShade, objectShadeOf } from './studio/objects-shade';
 export { roadSees, roofEdgePoints, streetLevelAt } from './studio/road-sight';
 export { ridgePullOf, wallPullOf } from './studio/roof-arrow-magnet';
 export {
@@ -239,6 +249,7 @@ export {
   SHIFT_REACH_M,
   SHIFT_STEP_M,
 } from './studio/site-shift';
+export { SKY_SHARE_ASSUMED, type SkyLight, skyLightOf } from './studio/site-sky-light';
 export {
   type Eye,
   layerAt,
@@ -263,12 +274,9 @@ export {
   chartEyeOf,
   type DrawnRoofs,
   roofEyeAt,
-  SKY_SHARE_ASSUMED,
-  type SkyLight,
   SUN_EYE_M,
   type SunBlockers,
   siteBlockersOf,
-  skyLightOf,
   sunBlockersOf,
 } from './studio/site-sun-blockers';
 export { sunChartOf, sunDayShadeOf } from './studio/site-sun-chart';

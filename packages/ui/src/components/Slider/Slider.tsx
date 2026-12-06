@@ -1,5 +1,5 @@
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, PointerEvent } from 'react';
 import { useId, useRef } from 'react';
 import { classNames } from '../../primitives/class-names';
 import { useFocusRequest } from '../../primitives/use-focus-request';
@@ -16,6 +16,7 @@ import {
   stepperOff,
   tickNudged,
   ticksOnTrack,
+  valueAtPoint,
 } from './slider-math';
 import { useHeldValue } from './use-held-value';
 
@@ -23,6 +24,9 @@ interface WebSliderProps extends SliderProps {
   className?: string;
   style?: CSSProperties;
 }
+
+/** Half the knob's width (`Slider.css`, the thumb's 22px): its centre's inset at either end. */
+const KNOB_HALF_PX = 11;
 
 interface StepButtonProps {
   disabled: boolean;
@@ -92,6 +96,70 @@ export function Slider({
     held.let();
     onCommit?.(clampToRange(next, min, max, step));
   };
+  /* The track reads the pointer itself, from its first pixel. A native range waits until a finger
+     has travelled the browser's touch slop (about 15px) before it moves, so the knob stood still
+     under the finger, then jumped. The input keeps the keyboard, the focus and what is spoken. A
+     mouse press jumps at once; a finger moves the value from its first move, or on a tap's lift, so
+     a touch the browser takes back for a scroll has asked nothing of the caller. */
+  const pressed = useRef<{
+    readonly pointer: number;
+    readonly x: number;
+    readonly y: number;
+    moved: boolean;
+  } | null>(null);
+  const under = (event: PointerEvent<HTMLDivElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    return valueAtPoint(event.clientX, box.left, box.width, KNOB_HALF_PX, { min, max, step });
+  };
+  const take = (event: PointerEvent<HTMLDivElement>) => {
+    const press = pressed.current;
+    if (press !== null && !press.moved) {
+      press.moved = true;
+      range.current?.focus({ preventScroll: true });
+    }
+    live(under(event));
+  };
+  /* A finger's first move is the slider's only when it goes more sideways than up or down: the
+     start of a scroll asks nothing of the caller before the browser takes the touch back. */
+  const sideways = (event: PointerEvent<HTMLDivElement>) => {
+    const press = pressed.current;
+    if (press === null || press.moved || event.pointerType === 'mouse') return true;
+    return Math.abs(event.clientX - press.x) > Math.abs(event.clientY - press.y);
+  };
+  const onPress = (event: PointerEvent<HTMLDivElement>) => {
+    if (disabled || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    pressed.current = {
+      pointer: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      moved: false,
+    };
+    if (event.pointerType === 'mouse') take(event);
+  };
+  const onDrag = (event: PointerEvent<HTMLDivElement>) => {
+    if (pressed.current?.pointer === event.pointerId && sideways(event)) take(event);
+  };
+  const onLift = (event: PointerEvent<HTMLDivElement>) => {
+    if (pressed.current?.pointer !== event.pointerId) return;
+    // A tap that never moved jumps where it lifted.
+    if (!pressed.current.moved) take(event);
+    pressed.current = null;
+    commit(under(event));
+  };
+  // A touch the browser took back (a scroll) saves nothing: the given value shows again, and a
+  // caller that showed a held value live is handed the given one back — only when the touch moved
+  // it, so a caller is never sent a value it did not ask for.
+  const onTakenBack = (event: PointerEvent<HTMLDivElement>) => {
+    const press = pressed.current;
+    if (press?.pointer !== event.pointerId) return;
+    pressed.current = null;
+    if (!press.moved) return;
+    const was = held.shown;
+    held.let();
+    if (was !== value) onInput?.(value);
+  };
   const stepped = (direction: -1 | 1) =>
     ticks === undefined || ticks.length === 0
       ? nudged(value, direction, min, max, step)
@@ -135,7 +203,14 @@ export function Slider({
             onPress={() => nudge(-1)}
           />
         ) : null}
-        <div className="hg-slider-track">
+        <div
+          className="hg-slider-track"
+          data-disabled={disabled}
+          onPointerDown={onPress}
+          onPointerMove={onDrag}
+          onPointerUp={onLift}
+          onPointerCancel={onTakenBack}
+        >
           {/* The unfilled rail carries --track-edge: an OUTSET hairline in field mode, `none`
               otherwise. Not the inset --control-edge — on 6px that reads as a filled track. */}
           <span className="hg-slider-rail" aria-hidden="true" />
@@ -168,15 +243,6 @@ export function Slider({
             disabled={disabled}
             aria-valuetext={shown}
             onChange={(event) => live(Number(event.target.value))}
-            onPointerUp={(event) => commit(Number(event.currentTarget.value))}
-            // A touch the browser took back (a scroll) saves nothing: the given value shows again,
-            // and a caller that showed a held value live is handed the given one back — only when
-            // it moved, so a caller that saves live is never sent the value it already has.
-            onPointerCancel={() => {
-              const was = held.shown;
-              held.let();
-              if (was !== value) onInput?.(value);
-            }}
             onKeyUp={(event) => commit(Number(event.currentTarget.value))}
             onBlur={(event) => commit(Number(event.currentTarget.value))}
           />

@@ -24,6 +24,8 @@ export type { GroundBox };
 /** What the camera frames: a ground box, looked at `upM` above the ground (the open roof's top). */
 export interface SceneFit extends GroundBox {
   readonly upM?: number;
+  /** The Objects step: the camera comes nearer, the aim up to the roof's top (`T-M05-003`). */
+  readonly near?: boolean;
 }
 
 /** Where the camera looks for a frame: the box's middle, `upM` above the ground; the pin with none. */

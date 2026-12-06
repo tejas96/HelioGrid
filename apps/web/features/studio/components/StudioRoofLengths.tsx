@@ -96,6 +96,7 @@ function EdgeLength({
   units,
   words,
   revealed,
+  read,
 }: {
   edge: EdgeView;
   roof: number;
@@ -105,10 +106,12 @@ function EdgeLength({
   words: StudioCanvasWords;
   /** A tap on its edge brought it back after it gave way. */
   revealed: boolean;
+  /** Only to read: no tap opens it, and it never pulses for one. */
+  read: boolean;
 }) {
   const format = useFormat();
   const step = studio.roofStep;
-  const editable = studio.editing.kind === 'editor';
+  const editable = studio.editing.kind === 'editor' && !read;
   const live =
     step.kind === 'dragging' && (step.grip.kind === 'corner' || step.grip.kind === 'plus');
   const text = format.roofLength(edge.metres, units, edge.about);
@@ -156,6 +159,7 @@ export function StudioRoofLengths({
   units,
   words,
   revealed,
+  read = false,
 }: {
   roofs: readonly RoofMarksView[];
   studio: SunlessStudio;
@@ -163,12 +167,14 @@ export function StudioRoofLengths({
   words: StudioCanvasWords;
   /** The edge a tap on the map last landed on: its length shows even where it gave way. */
   revealed: Revealed;
+  /** Every edge of every roof, only to read (the Objects step's Dims): no tap opens a length. */
+  read?: boolean;
 }) {
   // With more than one roof, only the picked roof shows its lengths from the picture: the others
   // show the lengths a person set or measured.
   // A side of a round side says no length of its own: the curve says one (`StudioRoofCurves`).
   const quiet = (index: number, edge: EdgeView) =>
-    edge.inCurve || (roofs.length > 1 && index !== studio.handlesRoof && edge.about);
+    edge.inCurve || (!read && roofs.length > 1 && index !== studio.handlesRoof && edge.about);
   return (
     <>
       <svg className="hg-roof-lines hg-roof-edge-taps" aria-hidden="true">
@@ -210,6 +216,7 @@ export function StudioRoofLengths({
               units={units}
               words={words}
               revealed={revealed !== null && revealed.roof === index && revealed.edge === i}
+              read={read}
             />
           ),
         ),

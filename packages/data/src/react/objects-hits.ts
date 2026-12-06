@@ -1,0 +1,39 @@
+import type { ObjectPick, SightAt } from '@heliogrid/domain';
+import { turned } from './objects-screen-of';
+import type { ObjectShown } from './objects-screen-view';
+
+/**
+ * Which thing a tap meets (`T-M05-003`): the highest box a sight line meets first, a finger's reach
+ * round each, so a small thing is easy to hit.
+ */
+
+/** A finger's reach round a thing, in metres, so a small thing is easy to hit. */
+const REACH_M = 0.3;
+
+/** Where a sight line meets a thing's box first, as its height; `null` when it misses. */
+function hitHeight(thing: ObjectShown, sight: SightAt): number | null {
+  const halfW = thing.width / 2 + REACH_M;
+  const halfD = thing.depth / 2 + REACH_M;
+  for (let k = 8; k >= 0; k -= 1) {
+    const up = thing.footM + (thing.height * k) / 8;
+    const p = sight(up);
+    if (p === null) continue;
+    const local = turned(p.east - thing.at.east, p.north - thing.at.north, -thing.turnDeg);
+    if (Math.abs(local.east) <= halfW && Math.abs(local.north) <= halfD) return up;
+  }
+  return null;
+}
+
+export function hitOf(shown: readonly ObjectShown[], sight: SightAt): ObjectPick | null {
+  let best: { pick: ObjectPick; up: number } | null = null;
+  for (const thing of shown) {
+    if (thing.id === 'ghost') continue;
+    const up = hitHeight(thing, sight);
+    if (up === null || (best !== null && up <= best.up)) continue;
+    const pick: ObjectPick = thing.id.startsWith('found:')
+      ? { kind: 'found', key: thing.id.slice('found:'.length) }
+      : { kind: 'placed', id: thing.id };
+    best = { pick, up };
+  }
+  return best?.pick ?? null;
+}

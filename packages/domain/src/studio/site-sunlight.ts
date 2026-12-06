@@ -2,13 +2,7 @@ import type { Coordinate } from '../format/areas';
 import type { GroundPoint } from './ground';
 import { pointInside } from './roof-shape';
 import { percentile, ringBox } from './site-grid';
-import {
-  type Eye,
-  type Skyline,
-  skylineAt,
-  skylineAtBearing,
-  skylinesJoined,
-} from './site-skyline';
+import { type Eye, type Skyline, skylineAt, skylinesJoined, sunPassOf } from './site-skyline';
 import { roofEyeAt, type SunBlockers } from './site-sun-blockers';
 import type { RoofSunlight } from './site-sun-shown';
 import { sunAt } from './sun';
@@ -75,7 +69,8 @@ export function sunShareOf(
   let kept = 0;
   for (const sample of samples) {
     all += sample.weight;
-    if (sample.elevationDeg >= skylineAtBearing(skyline, sample.azimuthDeg)) kept += sample.weight;
+    // A blocked sample keeps what a see-through solid lets through: a quarter behind a 0.75 crown.
+    kept += sample.weight * sunPassOf(skyline, sample.elevationDeg, sample.azimuthDeg);
   }
   const direct = all === 0 ? 1 : kept / all;
   return (1 - skyShare) * direct + skyShare * skyViewOf(skyline);

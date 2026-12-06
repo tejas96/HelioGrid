@@ -53,7 +53,9 @@ export interface StudioMovesParts {
   readonly sun: ReturnType<typeof useSunBar>;
   readonly numbers: ReturnType<RoofStep['numbersNow']>;
   readonly latest: RefObject<History<StudioDocument> | null>;
-  readonly change: (next: History<StudioDocument>) => void;
+  readonly change: (next: History<StudioDocument>) => boolean;
+  /** The "design is full" note put away. */
+  readonly closeFull: () => void;
   readonly faces: ReturnType<typeof studioFacesMoves>;
   readonly undoRedo: ReturnType<typeof undoRedoMoves>;
   readonly lidar: ReturnType<typeof useLidar>;
@@ -107,7 +109,7 @@ export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
   );
   const { roof, sheet, place, panel, stairs, sun, numbers, latest, change, faces, undoRedo } =
     parts;
-  const { lidar, session, documentQuery, queue, see, draw, step, act } = parts;
+  const { lidar, session, documentQuery, queue, see, draw, step, act, closeFull } = parts;
   const { setPictureSeen, setPicturesOpen, setViewOpen } = parts;
   return useStableMoves<StudioMoves>({
     ...roof.moves,
@@ -130,6 +132,7 @@ export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
     openTheirs: () => void documentQuery.refetch(),
     retry: () => void queue.flush(),
     pictureChecked: () => setPictureSeen(true),
+    closeFull,
     see,
     draw,
     showPictures: setPicturesOpen,

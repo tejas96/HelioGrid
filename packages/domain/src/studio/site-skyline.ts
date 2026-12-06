@@ -1,5 +1,6 @@
 import type { GroundPoint } from './ground';
 import { gridHolds, type HeightGrid, heightAt } from './site-grid';
+import { type SeeThroughGround, seeAlong } from './site-see-through';
 import type { SunPathPoint } from './site-sun';
 
 /**
@@ -14,6 +15,11 @@ import type { SunPathPoint } from './site-sun';
 export interface Skyline {
   readonly stepDeg: number;
   readonly elevationsDeg: readonly number[];
+  /**
+   * What lets some sun through over the solid skyline — a tree's crown: its angle at each bearing
+   * and the share of the sun it lets through there (`site-see-through.ts`). Absent with none.
+   */
+  readonly see?: { readonly elevationsDeg: readonly number[]; readonly passes: readonly number[] };
 }
 
 export interface Eye extends GroundPoint {
@@ -40,18 +46,53 @@ const TURN = 360;
 export interface SkylineGround {
   readonly layers: readonly HeightGrid[];
   readonly topM: number;
+  /** What lets some sun through, on layers of its own; absent or `null` with none. */
+  readonly see?: SeeThroughGround | null;
 }
 
 /** The skyline from an eye: the steepest cell along each bearing, out to `SUN_REACH_M`. */
 export function skylineAt(ground: SkylineGround, eye: Eye, stepDeg = SKYLINE_STEP_DEG): Skyline {
   const bearings = Math.round(TURN / stepDeg);
   const elevationsDeg: number[] = [];
+  const see = ground.see ?? null;
+  const seeDeg: number[] = [];
+  const passes: number[] = [];
+  const march = { startM: START_M, reachM: SUN_REACH_M, stridePerM: STRIDE_PER_M };
   for (let i = 0; i < bearings; i += 1) {
     const bearing = i * stepDeg * RADIANS;
     const way = { east: Math.sin(bearing), north: Math.cos(bearing) };
     elevationsDeg.push(Math.atan(steepestAlong(ground, eye, way)) * DEGREES);
+    if (see === null) continue;
+    const through = seeAlong(see, eye, way, march);
+    seeDeg.push(Math.atan(through.slope) * DEGREES);
+    passes.push(through.pass);
   }
-  return { stepDeg, elevationsDeg };
+  return see === null
+    ? { stepDeg, elevationsDeg }
+    : { stepDeg, elevationsDeg, see: { elevationsDeg: seeDeg, passes } };
+}
+
+/** A spot is in shade, for the shade times and the chart, where it keeps under half the sun. */
+const SHADED_UNDER = 0.5;
+
+/** The spot is in shade at this point of the sun's path: it keeps under half the sun. */
+export const shadedAt = (skyline: Skyline, elevationDeg: number, azimuthDeg: number) =>
+  sunPassOf(skyline, elevationDeg, azimuthDeg) < SHADED_UNDER;
+
+/**
+ * The share of the sun a spot keeps from a point of the sun's path: none behind the solid skyline,
+ * what a see-through solid lets through behind it alone — a quarter behind a crown that stops three
+ * quarters — else all of it.
+ */
+export function sunPassOf(skyline: Skyline, elevationDeg: number, azimuthDeg: number): number {
+  if (elevationDeg < skylineAtBearing(skyline, azimuthDeg)) return 0;
+  const { see } = skyline;
+  if (see === undefined) return 1;
+  const over = { stepDeg: skyline.stepDeg, elevationsDeg: see.elevationsDeg };
+  if (elevationDeg >= skylineAtBearing(over, azimuthDeg)) return 1;
+  const count = see.passes.length;
+  const nearest = Math.round((((azimuthDeg % TURN) + TURN) % TURN) / skyline.stepDeg) % count;
+  return see.passes[nearest] ?? 1;
 }
 
 /** The ground's first layer that holds a point — the sharpest; `null` past them all. */
@@ -100,7 +141,7 @@ export function skylineAtBearing(skyline: Skyline, bearingDeg: number): number {
 export function skylinesJoined(near: Skyline, far: Skyline | null): Skyline {
   if (far === null) return near;
   return {
-    stepDeg: near.stepDeg,
+    ...near,
     elevationsDeg: near.elevationsDeg.map((angle, i) =>
       Math.max(angle, skylineAtBearing(far, i * near.stepDeg)),
     ),
@@ -148,9 +189,8 @@ export function shadeStretches(
   path: readonly SunPathPoint[],
   skyline: Skyline,
 ): { fromMs: number; toMs: number }[] {
-  return shadeStretchesBy(
-    path,
-    (point) => point.elevationDegrees < skylineAtBearing(skyline, point.azimuthDegrees),
+  return shadeStretchesBy(path, (point) =>
+    shadedAt(skyline, point.elevationDegrees, point.azimuthDegrees),
   );
 }
 

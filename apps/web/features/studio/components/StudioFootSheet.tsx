@@ -3,8 +3,10 @@ import type { SteadyStudio, StudioScreen } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import type { FocusAfter } from '@heliogrid/ui';
 import type { Ref } from 'react';
+import { objectSheetOpen } from './canvas-foot';
 import { lidarShown } from './StudioLidar';
 import { StudioLidarSheet } from './StudioLidarSheet';
+import { StudioObjectSheet } from './StudioObjectSheet';
 import { StudioRoofSheet } from './StudioRoofSheet';
 
 /**
@@ -33,6 +35,23 @@ export function StudioFootSheet({
   /** The view's turn from north up, in radians: an arrow's way on the ground. */
   turnOf: () => number;
 }) {
+  // The Objects step's sheet is the roof's sheet, at the foot on every screen (`T-M05-003`).
+  if (studio.objects.here) {
+    const { picked } = studio.objects;
+    if (!objectSheetOpen(studio) || picked === null) return null;
+    return (
+      <StudioObjectSheet
+        footRef={footRef}
+        map={map}
+        picked={picked}
+        objects={studio.objects}
+        units={studio.units}
+        words={words}
+        phone={phone}
+        entry={{ entry: studio.numberEntry, choose: studio.moves.chooseNumberEntry }}
+      />
+    );
+  }
   if (studio.roofSheet === null) return null;
   if (lidarShown(studio)) {
     return (

@@ -9,10 +9,13 @@ import {
   NOTHING_SEEN,
   type RoofStepEvent,
   type RoofStepState,
+  type StepInHand,
+  type StepWalks,
   type StudioChange,
   type StudioDocument,
   studioChangeOf,
   type UndoSlots,
+  undoRedoIn,
   undoSlotsOf,
 } from '@heliogrid/domain';
 import { useMemo, useState } from 'react';
@@ -90,14 +93,48 @@ export function menusBack(
 }
 
 /**
+ * What Undo and Redo can do now in the step in hand: a walk through the history stops at a change
+ * a later step made, which the step does not show (`undoRedoIn`).
+ */
+export function useUndoRedo(
+  editable: boolean,
+  roofStep: RoofStepState,
+  history: History<StudioDocument> | null,
+  here: StepInHand,
+): { canUndo: boolean; canRedo: boolean } {
+  const walks = useMemo(
+    () => (history === null ? NO_WALKS : undoRedoIn(here, history)),
+    [history, here],
+  );
+  return undoRedoOf(editable, roofStep, walks);
+}
+
+/**
+ * Whether Undo and Redo may press through the history: with nothing in hand, a change a later step
+ * made keeps them pressable, and a press says where it waits; a drawing in hand (faces, lines) has
+ * its own Undo, and waits for none.
+ */
+function historyWalks(roofStep: RoofStepState, walks: StepWalks) {
+  const says = roofStep.kind === 'idle';
+  return {
+    undoes: walks.undo || (says && walks.undoWaitsIn !== null),
+    redoesAt: walks.redo || (says && walks.redoWaitsIn !== null),
+  };
+}
+
+const NO_WALKS: StepWalks = { undo: false, redo: false, undoWaitsIn: null, redoWaitsIn: null };
+
+/**
  * What Undo and Redo can do now: while drawing, Undo takes the last corner off; with nothing in
- * hand, they walk the design's history; Redo waits while a roof is drawn, sized or dragged.
+ * hand, they walk the design's history as far as the step in hand may (`walks`); Redo waits while
+ * a roof is drawn, sized or dragged.
  */
 export function undoRedoOf(
   editable: boolean,
   roofStep: RoofStepState,
-  history: History<StudioDocument> | null,
+  walks: StepWalks,
 ): { canUndo: boolean; canRedo: boolean } {
+  const { undoes, redoesAt } = historyWalks(roofStep, walks);
   // The size card's rectangle is not in the history: Undo has nothing to take while it is open.
   if (!editable || roofStep.kind === 'typing') return { canUndo: false, canRedo: false };
   // While drawing, Undo takes a corner off or brings wiped ones back; just after a stop, it takes
@@ -105,20 +142,20 @@ export function undoRedoOf(
   // Between the faces drawn by hand, with no corner in hand, they walk the history: Undo takes the
   // last face back, and drawing goes on.
   // So do they between lines traced on a roof: Undo takes the last cut back.
-  const walks = roofStep.kind === 'idle' || facesBetween(roofStep) || linesBetween(roofStep);
+  const walking = roofStep.kind === 'idle' || facesBetween(roofStep) || linesBetween(roofStep);
   // A length in the box or a drag in hand: Undo puts it back, with or without a past.
   const inHand = roofStep.kind === 'sizing' || roofStep.kind === 'dragging';
   const back =
     inHand ||
-    (roofStep.kind === 'drawing' && !walks
+    (roofStep.kind === 'drawing' && !walking
       ? roofStep.corners.length > 0 ||
         roofStep.wiped !== null ||
         (roofStep.lines !== undefined && !linesWalk(roofStep.lines))
-      : (roofStep.kind === 'idle' && Boolean(roofStep.left)) || (history?.past.length ?? 0) > 0);
+      : (roofStep.kind === 'idle' && Boolean(roofStep.left)) || undoes);
   // While lines are traced, Redo waits for a cut Undo took back: a loose line since drops it.
   const redoes =
     roofStep.kind !== 'drawing' || roofStep.lines === undefined || linesRedo(roofStep.lines);
-  return { canUndo: back, canRedo: walks && redoes && (history?.future.length ?? 0) > 0 };
+  return { canUndo: back, canRedo: walking && redoes && redoesAt };
 }
 
 /**
@@ -194,8 +231,23 @@ export function undoRedoMoves(args: {
   step: { readonly current: RoofStepState };
   act: (event: RoofStepEvent) => void;
   walk: (undone: boolean) => void;
+  latest: { readonly current: History<StudioDocument> | null };
+  /** The step in hand: a walk never changes what it does not show (`undoRedoIn`). */
+  steps: { readonly step: StepInHand };
 }) {
-  const { step, act, walk } = args;
+  const { step, act } = args;
+  // A change a later step made is never walked from here: the bar says which step holds it.
+  const walk = (undone: boolean) => {
+    const at = args.latest.current;
+    if (at === null) return;
+    const may = undoRedoIn(args.steps.step, at);
+    if (undone ? may.undo : may.redo) {
+      args.walk(undone);
+      return;
+    }
+    const step = undone ? may.undoWaitsIn : may.redoWaitsIn;
+    if (step !== null) act({ kind: 'walk_waits', undone, step });
+  };
   return {
     undo: () => {
       if (args.dropInHand()) return;

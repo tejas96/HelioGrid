@@ -25,7 +25,7 @@ export function sceneShadeFieldOf(
   const field = siteShadeFieldOf({
     areas: grids.areas,
     lineUp,
-    cuts: roofCutsOf(drawn.roofs, drawn.levels),
+    cuts: [...roofCutsOf(drawn.roofs, drawn.levels), ...(drawn.extra ?? [])],
     own: ownBuildingsOf(grids, drawn.roofs, lineUp),
   });
   if (field === null) return null;

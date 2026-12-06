@@ -20,15 +20,30 @@ export interface StepPlace {
   readonly lock: StepLock | null;
 }
 
+/** The steps a person works in today: the roof, then what stands on and round it (`T-M05-003`). */
+export type StepInHand = Extract<StudioStep, 'roof' | 'objects'>;
+
 /**
- * The step rail: the site done and always open to change, the roof in hand, each step after it
- * locked with its reason.
+ * The step rail: the site done and always open to change, the step in hand — the roof, or the
+ * objects once a roof is closed — and each step after them locked with its reason.
  */
-export function stepRail(roofClosed: boolean): readonly StepPlace[] {
+export function stepRail(roofClosed: boolean, inHand: StepInHand = 'roof'): readonly StepPlace[] {
+  const objectsHere = inHand === 'objects' && roofClosed;
   return STUDIO_STEPS.map((step) => {
     if (step === 'site') return { step, here: false, lock: null };
-    if (step === 'roof') return { step, here: true, lock: null };
-    if (step === 'objects') return { step, here: false, lock: roofClosed ? null : 'needs_roof' };
+    if (step === 'roof') return { step, here: !objectsHere, lock: null };
+    if (step === 'objects') {
+      return { step, here: objectsHere, lock: roofClosed ? null : 'needs_roof' };
+    }
     return { step, here: false, lock: 'needs_earlier_step' };
   });
+}
+
+/**
+ * Whether the step in hand shows a step's work: its own and every step's before it, never a later
+ * step's — back in the Roof step the roof shows as it was, with no thing the Objects step added.
+ * What a later step made is kept, unseen, until that step is opened again.
+ */
+export function stepShows(here: StudioStep, work: StudioStep): boolean {
+  return STUDIO_STEPS.indexOf(work) <= STUDIO_STEPS.indexOf(here);
 }

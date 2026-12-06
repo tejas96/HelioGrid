@@ -8,10 +8,15 @@ import {
   OBJECT_KINDS,
   objectKeepClearOf,
   objectKindOf,
+  objectKindsListed,
   objectKindsOn,
+  objectRoundInPlan,
   objectSwitchOf,
   objectsTurnedOff,
+  objectTileOf,
   objectToCentimetre,
+  objectTypeByHeight,
+  objectTypesOf,
   type SiteObject,
 } from '../../src/studio/site-objects';
 
@@ -35,6 +40,45 @@ describe('the kind list', () => {
     const all = OBJECT_TABS.flatMap((tab) => objectKindsOn(tab));
     expect(new Set(all).size).toBe(OBJECT_KINDS.length);
     for (const tab of OBJECT_TABS) expect(objectKindsOn(tab).length).toBeGreaterThan(5);
+  });
+
+  it('the + list shows one Water tank; its three types are asked after (owner 2026-12-05)', () => {
+    const roof = objectKindsListed('roof', []);
+    expect(roof.filter((kind) => kind.startsWith('water_tank'))).toEqual(['water_tank']);
+    expect(objectTypesOf('water_tank')).toEqual([
+      'water_tank',
+      'water_tank_stand',
+      'water_tank_rcc',
+    ]);
+    expect(objectTypesOf('water_tank_rcc')).toEqual(objectTypesOf('water_tank'));
+    expect(objectTypesOf('dish')).toBeNull();
+    // Every kind is still reached: a tile, or a type behind one.
+    const reached = OBJECT_TABS.flatMap((tab) =>
+      objectKindsListed(tab, []).flatMap((kind) => objectTypesOf(kind) ?? [kind]),
+    );
+    expect(new Set(reached).size).toBe(OBJECT_KINDS.length);
+  });
+
+  it('the Water tank tile placed last comes first, once', () => {
+    const roof = objectKindsListed('roof', ['water_tank', 'dish']);
+    expect(roof.slice(0, 2)).toEqual(['water_tank', 'dish']);
+    expect(roof.filter((kind) => kind === 'water_tank')).toHaveLength(1);
+    expect(objectTileOf('water_tank_rcc')).toBe('water_tank');
+    expect(objectTileOf('dish')).toBe('dish');
+    // A kind of another tab placed last stays in its own tab.
+    expect(objectKindsListed('ground', ['water_tank'])[0]).not.toBe('water_tank');
+  });
+
+  it.each([
+    [1.5, 'water_tank'],
+    [2.1, 'water_tank_rcc'],
+    [3, 'water_tank_stand'],
+  ] as const)('a found tank %s m tall is the type whose model stands nearest: %s', (m, kind) => {
+    expect(objectTypeByHeight('water_tank', m)).toBe(kind);
+  });
+
+  it('a kind with no types keeps its kind whatever its height', () => {
+    expect(objectTypeByHeight('dish', 3)).toBe('dish');
   });
 
   it('a tree lets some light through; a tank stops it all', () => {
@@ -117,5 +161,19 @@ describe('a stored thing', () => {
     expect(foundKeyOf('tree', { east: 12.4, north: -3.1 })).not.toBe(
       foundKeyOf('tree', { east: 13.4, north: -3.1 }),
     );
+  });
+});
+
+describe('the kinds round in plan (the flat top view)', () => {
+  it.each([
+    ['a tree', 'tree', true],
+    ['a round plastic tank', 'water_tank', true],
+    ['a plain round', 'other_round', true],
+    ['a tank on a square stand', 'water_tank_stand', false],
+    ['an AC unit', 'ac_unit', false],
+    ['a plain box', 'other_box', false],
+    ['a neighbour', 'neighbour', false],
+  ] as const)('%s: %s', (_, kind, round) => {
+    expect(objectRoundInPlan(kind)).toBe(round);
   });
 });

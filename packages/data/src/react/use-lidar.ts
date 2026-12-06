@@ -116,7 +116,14 @@ export function useLidar(input: LidarInput): {
   // it: each roof at its straight-down place, where the scan lies.
   const present = history?.present ?? null;
   const document = useMemo(() => (present === null ? null : onStraightDown(present)), [present]);
-  const buildings = useMemo(() => (document === null ? [] : buildingsOf(document)), [document]);
+  // The buildings read only the roofs and where they lie (each roof pair is tried, so a design of
+  // many big roofs takes seconds): a change to a thing on them leaves the buildings as they were.
+  const { roofs, shiftBy, linesOf, picture } = present ?? {};
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the roofs and their places are all `buildingsOf` reads of the design
+  const buildings = useMemo(
+    () => (document === null ? [] : buildingsOf(document)),
+    [roofs, shiftBy, linesOf, picture],
+  );
   // The scan is LiDAR's alone (the owner's audit, C1): it is built, and each roof drawn at its
   // true place on it, only while LiDAR is on — the plain 3D view keeps the picture and its places,
   // so one thing shows in one place and a phone builds a scan only where a person opens it.

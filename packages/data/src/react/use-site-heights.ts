@@ -7,6 +7,7 @@ import {
   type History,
   historyAfter,
   historyWithSiteHeights,
+  type LidarView,
   linedUp,
   lineUpCleared,
   lineUpDragged,
@@ -40,6 +41,7 @@ import { useSiteLayers } from './use-site-layers';
 import { useSiteSunReads } from './use-site-sun-reads';
 import { useSiteSunlight } from './use-site-sunlight';
 import { useStreetSunlight } from './use-street-sunlight';
+import type { StepsInHand } from './use-studio-objects';
 
 /**
  * The site data, and each drawn roof standing at the height map's height: laid into every state of
@@ -68,8 +70,13 @@ export function useSiteHeights(input: {
    * where there is none.
    */
   readonly plainSky: { readonly pieces: readonly SkyPicturePiece[] | null };
-  /** LiDAR shows the year's sunlight on the roofs. */
-  readonly sunlightOn: boolean;
+  /** LiDAR, on with its Sunlight look: the year's sunlight shows on the roofs. */
+  readonly lidarView: Pick<LidarView, 'on' | 'look'>;
+  /**
+   * The step in hand (`useStepInHand`): from the Objects step on the things cast in the shade
+   * model; the Roof step's sun is the roofs' as they were, with none of them (`stepShows`).
+   */
+  readonly steps: Pick<StepsInHand, 'withThings'>;
 }) {
   const { history, latest, setHistory, facts } = input;
   const readers = useContext(SiteReaderContext);
@@ -151,10 +158,20 @@ export function useSiteHeights(input: {
   // The drawn roofs where the map is lined up — their Straight-down places — as the shade model
   // reads them, with each roof's chart and its shade on a day: worked only once they are asked.
   const { pin } = input;
+  const { withThings } = input.steps;
+  const sunDocument = useMemo(
+    // Nothing to leave out keeps the design as it is: the shade model is not built again.
+    () =>
+      withThings || document === null || (document.objects?.length ?? 0) === 0
+        ? document
+        : { ...document, objects: [] },
+    [document, withThings],
+  );
   const { sunRoofsOf, chartOf, shadeOf } = useSiteSunReads({
-    ...{ document, straightRoofs, facts, lineUp, grids, data, pin },
+    ...{ document: sunDocument, straightRoofs, facts, lineUp, grids, data, pin },
   });
-  const asked = { on: input.sunlightOn, data, drawn: input.sunlightOn ? sunRoofsOf() : null, pin };
+  const sunlightOn = input.lidarView.on && input.lidarView.look === 'sunlight';
+  const asked = { on: sunlightOn, data, drawn: sunlightOn ? sunRoofsOf() : null, pin };
   const sunlight = useSiteSunlight({ ...asked, reader: readers.sunlight });
   const street = useStreetSunlight({ ...asked, grids, readers });
   // The key, once every roof cell is in (L21): it and the colours never move while cells come.
@@ -175,7 +192,7 @@ export function useSiteHeights(input: {
     [sunlightKey, yieldPerKwp],
   );
   // Sunlight asked, and its roof cells still on their way: the key shows its unit and a loading mark.
-  const sunlightComing = input.sunlightOn && (street === null || street.rowsDone < street.box.rows);
+  const sunlightComing = sunlightOn && (street === null || street.rowsDone < street.box.rows);
   const sunlightByPvgis = data?.skyShare !== undefined;
   // One object while what it shows and acts on stays: a slider elsewhere leaves the parts that
   // show the site as they were. Its moves read the newest design through `latest` as they run.

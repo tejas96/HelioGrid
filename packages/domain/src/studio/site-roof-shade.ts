@@ -2,7 +2,7 @@ import type { Coordinate } from '../format/areas';
 import type { GroundPoint } from './ground';
 import { pointInside } from './roof-shape';
 import { ringBox } from './site-grid';
-import { type Eye, type Skyline, skylineAtBearing } from './site-skyline';
+import { type Eye, type Skyline, shadedAt } from './site-skyline';
 import type { CalendarDay, SunPathPoint } from './site-sun';
 import { roofEyeAt, type SunBlockers } from './site-sun-blockers';
 import { sunDayShadeBy } from './site-sun-chart';
@@ -73,7 +73,7 @@ export function roofDayShadeOf(input: {
     if (count === undefined) {
       count = 0;
       for (const skyline of skylines) {
-        if (point.elevationDegrees < skylineAtBearing(skyline, point.azimuthDegrees)) count += 1;
+        if (shadedAt(skyline, point.elevationDegrees, point.azimuthDegrees)) count += 1;
       }
       hidden.set(point.atMs, count);
     }

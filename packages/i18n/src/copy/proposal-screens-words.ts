@@ -15,6 +15,7 @@ import type { MessageRef, Translator } from '../runtime';
 import { attemptFailureMessageId } from './api-error';
 import { assembled, shownAsSent } from './assembled';
 import { lastContactWord } from './lead-marks';
+import { listOf } from './list-of';
 
 /**
  * The proposal screens' own words (`SCR-M06-16`…`SCR-M06-20`): the page heads, what an act that
@@ -235,21 +236,6 @@ const PROJECT = {
   factLead: /*i18n*/ { id: 'the crew lead' },
   factCrew: /*i18n*/ { id: 'the crew' },
 } as const;
-
-const LIST = {
-  two: /*i18n*/ { id: '{first} and {second}' },
-  three: /*i18n*/ { id: '{first}, {second} and {third}' },
-  four: /*i18n*/ { id: '{first}, {second}, {third} and {fourth}' },
-} as const;
-
-/** The missing facts as one phrase in the reader's own way of listing — at most the four there are. */
-function listOf(t: T, items: readonly TranslatedText[]): TranslatedText {
-  const [first = '', second = '', third = '', fourth = ''] = items;
-  if (items.length <= 1) return shownAsSent(first);
-  if (items.length === 2) return t(LIST.two, { first, second });
-  if (items.length === 3) return t(LIST.three, { first, second, third });
-  return t(LIST.four, { first, second, third, fourth });
-}
 
 const CREW_FACT = {
   start_time: PROJECT.factStart,

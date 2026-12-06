@@ -60,9 +60,14 @@
 
 /* A pill with no round tool and nothing to read keeps no glass: its worded buttons stand on the map
    as buttons (Type the size, Close shape), and between a drawing's corners only its live region
-   is left. */
+   is left. A picked thing's name is something to read (a found thing's Remove and Keep). */
 .hg-studio-bar[data-kind="pill"]:not(
-  :has(.hg-icon-button, .hg-studio-pill-text:not(:empty), .hg-studio-pill-refused)
+  :has(
+    .hg-icon-button,
+    .hg-studio-pill-text:not(:empty),
+    .hg-studio-pill-refused,
+    .hg-studio-object-bar-name
+  )
 ) {
   padding: 0;
   background: none;

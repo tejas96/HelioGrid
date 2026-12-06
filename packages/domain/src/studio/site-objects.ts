@@ -1,6 +1,6 @@
 import type { ProvenanceTier } from '../format/qualified';
 import { type GroundPoint, toCentimetre } from './ground';
-import type { ObjectKindFacts, ObjectTab } from './object-kind-facts';
+import { type ObjectKindFacts, type ObjectTab, PLAIN_SHADE } from './object-kind-facts';
 import { ROOF_KINDS } from './object-kinds-roof';
 import { ROUND_KINDS } from './object-kinds-round';
 import type { SetMetres, ValueSetter } from './roof-parts';
@@ -50,6 +50,34 @@ export const OBJECT_KIND_FACTS: Readonly<Record<ObjectKind, ObjectKindFacts>> = 
 export type ObjectKind = keyof typeof ROOF_KINDS | keyof typeof ROUND_KINDS;
 /** Every kind, in the + list's order: the roof's, then near the roof, then the ground's. */
 export const OBJECT_KINDS = Object.keys(OBJECT_KIND_FACTS) as readonly ObjectKind[];
+
+/** The models round in plan: a tree's crown, a round tank, a pole, a vent, a well. */
+const ROUND_IN_PLAN: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
+  'tree',
+  'palm',
+  'bush',
+  'electric_pole',
+  'street_light',
+  'water_tower',
+  'wind_turbine',
+  'well',
+  'borewell',
+  'pond',
+  'water_tank',
+  'dish',
+  'turbo_vent',
+  'vent_pipe',
+  'lightning_arrester',
+  'flag_pole',
+]);
+
+/**
+ * A kind lies as a circle in the flat top view (`T-M05-003`; owner 2026-12-05, as Reslink draws a
+ * tree): a plain round, or a model round in plan. A circle looks the same at every turn, so a thing
+ * of such a kind has no turn to set.
+ */
+export const objectRoundInPlan = (kind: ObjectKind): boolean =>
+  OBJECT_KIND_FACTS[kind].form === 'round' || ROUND_IN_PLAN.has(kind);
 
 /** A switch with who set it; absent on a thing, the kind's own value holds. */
 export interface SetSwitch {
@@ -102,9 +130,29 @@ export function objectKindOf(stored: string): ObjectKind {
 }
 
 /** The facts of a thing's kind. */
-export function objectFactsOf(object: Pick<SiteObject, 'kind'>): ObjectKindFacts {
-  return OBJECT_KIND_FACTS[objectKindOf(object.kind)];
+export function objectFactsOf(object: Pick<SiteObject, 'kind' | 'shape'>): ObjectKindFacts {
+  const kind = objectKindOf(object.kind);
+  const facts = OBJECT_KIND_FACTS[kind];
+  if (object.shape === undefined || object.shape === objectKindShape(kind)) return facts;
+  // A shape other than its kind's (the POC's Shape): a plain block of that shape, its model aside.
+  const form = object.shape === 'round' ? 'round' : 'box';
+  return { ...facts, form, model: null, cost: null, shade: PLAIN_SHADE };
 }
+
+/** A kind's own shape in plan. */
+export const objectKindShape = (kind: ObjectKind): ObjectShape =>
+  objectRoundInPlan(kind) ? 'round' : 'box';
+
+/** A thing's shape in plan: a person's, else its kind's. */
+export const objectShapeOf = (object: Pick<SiteObject, 'kind' | 'shape'>): ObjectShape =>
+  object.shape ?? objectKindShape(objectKindOf(object.kind));
+
+/**
+ * A thing a person may turn: not round in plan (a circle looks the same at any turn), and no
+ * neighbour's outline (the scan sets it).
+ */
+export const objectTurnable = (object: SiteObject): boolean =>
+  objectShapeOf(object) !== 'round' && object.outline === undefined;
 
 /** A switch as it stands: a person's or the system's value, else the kind's. */
 export function objectSwitchOf(object: SiteObject, name: ObjectSwitch): boolean {
@@ -147,6 +195,48 @@ export function objectKindsOn(tab: ObjectTab): readonly ObjectKind[] {
   return OBJECT_KINDS.filter((kind) => OBJECT_KIND_FACTS[kind].tab === tab);
 }
 
+/**
+ * Kinds with types (`T-M05-003`; owner 2026-12-05: "we will ask user to select when user select
+ * water tank"). The + list shows one tile for them, and picking it asks which type; the picked
+ * thing's sheet switches between them (`objectTyped`). A water tank stands flat on the roof, on a
+ * steel stand or on a concrete base.
+ */
+const TYPES: readonly (readonly ObjectKind[])[] = [
+  ['water_tank', 'water_tank_stand', 'water_tank_rcc'],
+];
+
+/** The types a kind is one of, the + list's tile first; `null` for a kind with no types. */
+export function objectTypesOf(kind: ObjectKind): readonly ObjectKind[] | null {
+  return TYPES.find((types) => types.includes(kind)) ?? null;
+}
+
+/** The + list's tile for a kind: the first of its types, or the kind itself. */
+export const objectTileOf = (kind: ObjectKind): ObjectKind => objectTypesOf(kind)?.[0] ?? kind;
+
+/**
+ * The + list's tiles on one tab: a kind with types once, as its first; the tiles placed last first
+ * (`ObjectsStepState.recent` keeps tiles, `objectTileOf`).
+ */
+export function objectKindsListed(
+  tab: ObjectTab,
+  recent: readonly ObjectKind[],
+): readonly ObjectKind[] {
+  const tiles = objectKindsOn(tab).filter((kind) => objectTileOf(kind) === kind);
+  const first = recent.filter((kind) => tiles.includes(kind));
+  return [...first, ...tiles.filter((kind) => !first.includes(kind))];
+}
+
+/**
+ * The type a found thing most likely is, by its height from the scan: the one whose model stands
+ * nearest that height (a tank 3 m tall is on a stand).
+ */
+export function objectTypeByHeight(kind: ObjectKind, heightM: number): ObjectKind {
+  const types = objectTypesOf(kind);
+  if (types === null) return kind;
+  const off = (each: ObjectKind) => Math.abs(OBJECT_KIND_FACTS[each].size.height - heightM);
+  return types.reduce((best, each) => (off(each) < off(best) ? each : best));
+}
+
 const centimetre = (metres: number) => Math.round(metres * 100) / 100;
 const sizeToCentimetre = (size: SetMetres): SetMetres => ({
   ...size,
@@ -179,4 +269,41 @@ const KEY_KIND_CHARS = 6;
 export function foundKeyOf(kind: ObjectKind, at: GroundPoint): string {
   const half = (metres: number) => Math.round(metres * 2) / 2;
   return `${kind.slice(0, KEY_KIND_CHARS)}:${half(at.east)}:${half(at.north)}`;
+}
+
+/** A thing the finder found in the site data (`objects-found.ts`, on the studio kernel). */
+export interface FoundObject {
+  /** The finder's key: its kind and its place to half a metre, the same on every read of the same data. */
+  readonly key: string;
+  readonly kind: ObjectKind;
+  readonly at: GroundPoint;
+  readonly width: number;
+  readonly depth: number;
+  readonly height: number;
+  /** Where its base stands, above the datum. */
+  readonly footM: number;
+  /** A neighbour's outline; `null` for every other thing. */
+  readonly outline: readonly GroundPoint[] | null;
+  /** The roof it stands on, by id; `null` off every roof. */
+  readonly roof: string | null;
+  readonly sure: boolean;
+}
+
+/** How the Found note counts a kind: as a tree, a neighbour, a tank, or another thing. */
+export type ObjectFoundGroup = 'trees' | 'neighbours' | 'tanks' | 'others';
+
+const FOUND_GROUPS: Partial<Readonly<Record<ObjectKind, ObjectFoundGroup>>> = {
+  tree: 'trees',
+  palm: 'trees',
+  bush: 'trees',
+  neighbour: 'neighbours',
+  water_tank: 'tanks',
+  water_tank_stand: 'tanks',
+  water_tank_rcc: 'tanks',
+  solar_heater: 'tanks',
+};
+
+/** The group the Found note counts a kind in. */
+export function objectFoundGroup(kind: ObjectKind): ObjectFoundGroup {
+  return FOUND_GROUPS[kind] ?? 'others';
 }

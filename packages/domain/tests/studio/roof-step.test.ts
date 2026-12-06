@@ -26,6 +26,16 @@ describe('the roof step: drawing', () => {
     expect(document.roofs[0]?.corners).toHaveLength(4);
   });
 
+  it('a drawing started from corners — a found stair room — is one Close shape from its roof', () => {
+    const corners = [p(2, 2), p(5, 2), p(5, 4.5), p(2, 4.5)];
+    const ready = run([{ kind: 'draw', magnet: true, corners }]);
+    expect(ready.state.kind === 'drawing' && ready.state.corners).toEqual(corners);
+    expect(ready.commits).toBe(0);
+    const { document, commits } = run([{ kind: 'draw', magnet: true, corners }, CLOSE]);
+    expect(commits).toBe(1);
+    expect(document.roofs[0]?.corners).toEqual(corners);
+  });
+
   it('a second roof keeps the first roof’s picture date', () => {
     const shed = [
       { kind: 'draw', magnet: true },

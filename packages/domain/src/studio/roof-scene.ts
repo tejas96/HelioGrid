@@ -41,6 +41,11 @@ export interface ScenePrism {
    * corner of `outer`, added to its foot and its top there. Absent, it stands level.
    */
   readonly rise?: readonly number[];
+  /**
+   * How much of the sun it stops, 0 to 1: a thing's shade shape that lets some through — a tree's
+   * crown (`T-M05-003`). Absent, all of it.
+   */
+  readonly opacity?: number;
 }
 
 /** A point of the model: on the ground's plan, and its height above the ground. */

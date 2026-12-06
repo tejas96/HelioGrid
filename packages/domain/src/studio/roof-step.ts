@@ -74,8 +74,10 @@ function inState<K extends RoofStepState['kind']>(
 }
 
 const ON: Handlers = {
-  draw: (state, { magnet, grid }) =>
-    state.kind === 'drawing' ? stay(state) : stay(drawing(magnet, [], grid ?? false)),
+  draw: (state, { magnet, grid, corners }) =>
+    state.kind === 'drawing' && corners === undefined
+      ? stay(state)
+      : stay(drawing(magnet, corners ?? [], grid ?? false)),
   draw_faces: facesDrawn,
   type_size: typingOpened,
   type_entry: (state, event) => inState(state, 'typing', (typing) => typingEntered(typing, event)),
@@ -189,6 +191,10 @@ const ON: Handlers = {
   },
   pick_line: linePicked,
   remove_line: lineGone,
+  walk_waits: (state, { undone, step }) =>
+    inState(state, 'idle', (looking) =>
+      stay(idle({ kind: 'walk_waits', undone, step }, looking.roof)),
+    ),
   // The picked roof is found again by its id: a roof that went before it moves its number.
   history: (state, { undone, change, after }, document) =>
     state.kind === 'drawing'

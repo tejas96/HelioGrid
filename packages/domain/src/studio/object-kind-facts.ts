@@ -95,6 +95,11 @@ export function modelKind(
 }
 
 /** A kind drawn as a plain form: a box, a round or a neighbour's block. Its shade is its whole shape. */
+/** A plain form's shade: its whole block, as solid as it looks. */
+export const PLAIN_SHADE: readonly ObjectShadeBox[] = [
+  { from: [-0.5, -0.5, 0], to: [0.5, 0.5, 1], opacity: 1 },
+];
+
 export function plainKind(
   tab: ObjectTab,
   form: Exclude<ObjectForm, 'model'>,
@@ -110,7 +115,7 @@ export function plainKind(
     keepClearM: OBJECT_KEEP_CLEAR_M,
     ...flagsOf(flags),
     ...(inRoofStep ? { inRoofStep: true as const } : {}),
-    shade: [{ from: [-0.5, -0.5, 0], to: [0.5, 0.5, 1], opacity: 1 }],
+    shade: PLAIN_SHADE,
     cost: null,
   };
 }

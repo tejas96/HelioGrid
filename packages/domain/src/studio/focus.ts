@@ -266,6 +266,25 @@ function threeDPartsOf(
   };
 }
 
+/**
+ * The Objects step keeps only its own tools (`T-M05-003`, owner ruling 2026-12-04): +, the Objects
+ * list, Undo, Redo, Sun, View and zoom. The roof's tools — the pencil, Roofs, the magnet, LiDAR and
+ * Road view — and the roof's own handles and lengths are the Roof step's; the picture is too.
+ */
+const OBJECTS_STEP: Partial<FocusParts> = {
+  pictureChip: 'hidden',
+  pencil: 'hidden',
+  roofs: 'hidden',
+  magnet: 'hidden',
+  wipe: 'hidden',
+  otherHandles: 'hidden',
+  lengthLabels: 'hidden',
+  lidar: 'hidden',
+  road: 'hidden',
+  roadSun: 'hidden',
+  roadDesign: 'hidden',
+};
+
 /** Which parts the studio shows for the job in hand. */
 export function focusOf(facts: FocusFacts): FocusParts {
   const parts = partsOfJob(facts);
@@ -296,5 +315,12 @@ export function focusOf(facts: FocusFacts): FocusParts {
   };
   const own = facts.canEdit ? slotted : { ...slotted, ...EDIT_PARTS, pencil: 'hidden' as const };
   const stepSwitcher = own.stepSwitcher === 'hidden' && facts.saveAsks ? 'mark' : own.stepSwitcher;
-  return { ...own, stepSwitcher };
+  const shown = { ...own, stepSwitcher };
+  return facts.step === 'objects' ? objectsStepParts(shown, facts) : shown;
+}
+
+/** The Objects step's parts: its own tools; the roofs' lengths only on a person's ask (Dims), to read. */
+function objectsStepParts(shown: FocusParts, facts: FocusFacts): FocusParts {
+  const lengthLabels = facts.objectsLengths === true ? 'read' : 'hidden';
+  return { ...shown, ...OBJECTS_STEP, lengthLabels };
 }

@@ -6,9 +6,19 @@ import {
 } from '@heliogrid/data/react';
 import type { RefObject } from 'react';
 
+/** The picked thing's sheet is open: it holds the foot as a roof's sheet does (`T-M05-003`). */
+export function objectSheetOpen(studio: StudioScreen): boolean {
+  const { here, picked, state } = studio.objects;
+  const sheet = state.panel === 'sheet' || state.panel === 'settings';
+  return here && sheet && picked !== null && !picked.found;
+}
+
 /** What is open over the studio, as the one list reads it (`studioOnTop`). */
 export function studioOpenNow(studio: StudioScreen) {
-  return studioOpenOf({ ...studio, sheetOpen: studio.roofSheet !== null });
+  return studioOpenOf({
+    ...studio,
+    sheetOpen: studio.roofSheet !== null || objectSheetOpen(studio),
+  });
 }
 
 /** Which part holds the foot, where the camera's room ends: the one list's highest foot holder. */

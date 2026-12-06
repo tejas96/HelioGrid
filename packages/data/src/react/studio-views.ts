@@ -1,6 +1,8 @@
 import {
+  type GroundPoint,
   type History,
   historyAfter,
+  historyWithObjectsRiding,
   historyWithPlacesKept,
   type LidarEvent,
   type PictureChoice,
@@ -13,8 +15,9 @@ import {
   type StudioView,
   type ViewPlace,
 } from '@heliogrid/domain';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import type { StudioPicture } from './studio-document-state';
+import { fitsSave } from './studio-document-wire';
 
 /**
  * The camera's view picked (`T-M05-002`, part a): a view that waits for a roof is not taken,
@@ -59,17 +62,25 @@ export function pictureUpdatedFor(
 /**
  * Drawing happens in the top view only: the camera flies there first. A roof's sheet is the 3D
  * view's: its height is kept and it closes, as when the top view is picked; a height that is
- * refused keeps the sheet, and nothing is drawn.
+ * refused keeps the sheet, and nothing is drawn. With `corners` the drawing starts from them,
+ * ready for Close shape: a stair or lift room the Objects step found (`T-M05-003`, owner ruling).
  */
 export function drawOf(
   sheet: { readonly moves: { readonly done: () => boolean } },
   setView: (next: StudioView) => void,
-  draw: () => void,
-): () => void {
-  return () => {
-    if (!sheet.moves.done()) return;
+  moves: {
+    readonly draw: () => void;
+    readonly drawFrom: (corners: readonly GroundPoint[]) => void;
+  },
+): (corners?: readonly GroundPoint[] | null) => boolean {
+  return (corners) => {
+    // A sheet that will not close keeps the drawing from starting: `false`.
+    if (!sheet.moves.done()) return false;
     setView('top');
-    draw();
+    // Only a list of corners starts from them: a press handed in (an event) draws as the pencil.
+    if (Array.isArray(corners)) moves.drawFrom(corners);
+    else moves.draw();
+    return true;
   };
 }
 
@@ -82,12 +93,26 @@ export function changeOf(
   latest: { readonly current: History<StudioDocument> | null },
   setHistory: (next: History<StudioDocument>) => void,
   queue: { readonly put: (document: StudioDocument) => void },
-): (next: History<StudioDocument>) => void {
+  /** Told whether the design is full: a change whose save would pass the api's size limit. */
+  full: (on: boolean) => void,
+): (next: History<StudioDocument>) => boolean {
   return (next) => {
-    if (!editable || next === latest.current) return;
-    const kept = historyWithPlacesKept(latest.current, next);
+    if (!editable || next === latest.current) return false;
+    // A thing rides with its roof in the same step (`T-M05-003`), so one Undo brings both back.
+    const kept = historyWithObjectsRiding(
+      latest.current,
+      historyWithPlacesKept(latest.current, next),
+    );
+    // Roofs and things each fit at their caps, but not both at once: a change whose save would pass
+    // the api's size limit is refused here, for every step, and the bar says the design is full.
+    if (!fitsSave(kept.present)) {
+      full(true);
+      return false;
+    }
+    full(false);
     setHistory(kept);
     queue.put(kept.present);
+    return true;
   };
 }
 
@@ -98,15 +123,17 @@ export function useStudioChanges(
   setHistory: (next: History<StudioDocument>) => void,
   queue: { readonly put: (document: StudioDocument) => void },
 ) {
+  // A change refused for the save's size: the bar says so until the next change is kept, or ×.
+  const [full, setFull] = useState(false);
   const change = useMemo(
-    () => changeOf(editable, latest, setHistory, queue),
+    () => changeOf(editable, latest, setHistory, queue, setFull),
     [editable, latest, setHistory, queue],
   );
   const system = useMemo(
     () => systemChangeOf(editable, setHistory, queue),
     [editable, setHistory, queue],
   );
-  return { change, system };
+  return { change, system, full, closeFull: () => setFull(false) };
 }
 
 /**

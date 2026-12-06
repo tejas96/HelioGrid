@@ -275,6 +275,14 @@
 }
 
 /* A phone, upright or held sideways. */
+/* A phone: words followed by two or more acts (Keep, Remove, Change kind) take the first row whole,
+   and the acts the row under them, so no word is squeezed into a narrow column. */
+@media (width < 968px) {
+  .hg-studio-bar-body:has(> .hg-button ~ .hg-button) > .hg-studio-bar-line {
+    flex-basis: 100%;
+  }
+}
+
 @media (width < 968px) {
   /* The chip row fades at its end, so it reads as one that scrolls. */
   .hg-studio-kind-chips {

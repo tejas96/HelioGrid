@@ -2,7 +2,6 @@
 import { type StudioScreen, sceneLightViewOf } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { ShellGlyph, useDesktopShell, usePalette, useReducedMotion } from '@heliogrid/ui';
-import dynamic from 'next/dynamic';
 import { useMemo, useRef, useState } from 'react';
 import { GOOGLE_MAPS_KEY } from '../../../lib/env';
 import { useCanvasFrame } from '../hooks/use-canvas-frame';
@@ -22,6 +21,7 @@ import { useStudioSlices } from '../hooks/use-studio-slices';
 import { useSunSky } from '../hooks/use-sun-sky';
 import { useUpright } from '../hooks/use-upright';
 import { footHolderNow, footRefsOf } from './canvas-foot';
+import { useObjectsInScene } from './objects-bar-note';
 import { StudioBottomBar } from './StudioBottomBar';
 import type { StudioDrive } from './StudioCameraRig';
 import { StudioCanvasHead } from './StudioCanvasHead';
@@ -34,6 +34,7 @@ import { StudioLidarWipe } from './StudioLidarWipe';
 import { StudioLineUpSheet } from './StudioLineUpSheet';
 import { StudioLoupe } from './StudioLoupe';
 import { StudioMaterialPicker } from './StudioMaterialPicker';
+import { StudioObjectsOverlay } from './StudioObjectsOverlay';
 import { StudioRoad } from './StudioRoad';
 import { roadSunOf } from './StudioRoadSun';
 import { StudioRoofMarks } from './StudioRoofMarks';
@@ -41,16 +42,10 @@ import type { RoofMarksHandle } from './StudioRoofs';
 import { StudioRoofsList } from './StudioRoofsList';
 import { StudioSunFoot } from './StudioSunChart';
 import { StudioToolRail } from './StudioToolRail';
+import { StudioScene } from './studio-scene-loading';
 
 /** The sun the scene is lit by before the site's own is known: high, so nothing waits on it. */
 const NOON_OVERHEAD = sceneLightViewOf({ azimuthDegrees: 180, elevationDegrees: 60 });
-
-// The 3D library loads after the bars: the studio's own parts show first, the scene a beat later.
-// Until it comes, a dark stage holds its place, so the head's white marks read from the first frame.
-const StudioScene = dynamic(() => import('./StudioScene').then((scene) => scene.StudioScene), {
-  ssr: false,
-  loading: () => <div className="hg-studio-scene-wait" aria-hidden="true" />,
-});
 
 /**
  * The studio's canvas (`T-M05-002a`, `T-M05-002b`): the scene on the whole screen and the thin
@@ -84,7 +79,7 @@ export function StudioCanvas({
   useKeyboardRoom(frame);
   // A phone held sideways lays its panels and tools out as a desktop does.
   const upright = useUpright(frame);
-  const { road } = studio;
+  const { picture, editing, moves, view, light, roofStep, road } = studio;
   // An upright phone's street photo holds the foot: the map is framed above it.
   const roadBox = desktop === false && upright && road.view.open === 'beside';
   const foot = useMemo(
@@ -101,7 +96,6 @@ export function StudioCanvas({
   const rise = useRef(0);
   const onKeyDown = useMapKeys(drive, studio.lidar, lidar.turnOf);
   const lineUp = useLineUpPress(studio, drive, lidar.turnOf);
-  const { picture, editing, moves, view, light, roofStep } = studio;
   const editable = editing.kind === 'editor';
   const drawing = roofStep.kind === 'drawing';
   const roofs = studio.shown?.roofs ?? [];
@@ -115,9 +109,8 @@ export function StudioCanvas({
     [steady, words, desktop],
   );
   const sunSky = useSunSky(studio, phoneFoot);
-
-  // A tap on the map: in the top view it is the plan's, or it shows a length that gave way; in 3D
-  // it opens the roof it lands on, met at each roof's own height.
+  const objectsScene = useObjectsInScene(studio, words);
+  // A tap on the map: the plan's, or a length's, in the top view; in 3D the roof it lands on.
   useStudioHaptics(studio);
   const { aim, aimAt, handlers } = useDrawPress(studio, drive, (x, y) => {
     studio.lidar.moves.why(false);
@@ -166,6 +159,7 @@ export function StudioCanvas({
             view={view}
             light={light ?? NOON_OVERHEAD}
             palette={palette}
+            objects={objectsScene}
             free={room}
             still={still}
             heldView={studio.heldView}
@@ -206,6 +200,12 @@ export function StudioCanvas({
           onAim={aimAt}
           onCrowded={setCrowded}
           map={scene}
+        />
+        <StudioObjectsOverlay
+          studio={steady}
+          scene={objectsScene}
+          words={words}
+          onAway={told.toMap}
         />
         {aim !== null ? (
           <StudioLoupe at={aim} studio={studio} units={studio.units} drive={drive} />

@@ -1,6 +1,7 @@
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { StudioChange } from '@heliogrid/domain';
+import type { StudioChange, StudioStep } from '@heliogrid/domain';
 import type { Translator } from '../runtime';
+import { STEP_NAME } from './studio-step-names';
 
 type T = Translator['t'];
 
@@ -10,6 +11,8 @@ const HISTORY = {
   redone: /*i18n*/ { id: 'Redone. Undo takes it back.' },
   undoneWhat: /*i18n*/ { id: 'Undone: {what}. Redo puts it back.' },
   redoneWhat: /*i18n*/ { id: 'Redone: {what}. Undo takes it back.' },
+  undoWaits: /*i18n*/ { id: 'That change was made in {step}. Undo it there.' },
+  redoWaits: /*i18n*/ { id: 'That change was made in {step}. Redo it there.' },
   changeRoofAdded: /*i18n*/ { id: 'the new roof' },
   changeRoofDeleted: /*i18n*/ { id: 'the deleted roof' },
   changePicture: /*i18n*/ { id: 'the picture change' },
@@ -33,4 +36,12 @@ export function historyLine(t: T, undone: boolean, change: StudioChange): Transl
   if (change === 'other') return t(undone ? HISTORY.undone : HISTORY.redone);
   const what = CHANGE_WORD[change](t);
   return t(undone ? HISTORY.undoneWhat : HISTORY.redoneWhat, { what });
+}
+
+/**
+ * The bar's line when Undo (`undone`) or Redo would change what a later step made, which this step
+ * does not show: nothing changed, and where to go to do it.
+ */
+export function historyWaitsLine(t: T, undone: boolean, step: StudioStep): TranslatedText {
+  return t(undone ? HISTORY.undoWaits : HISTORY.redoWaits, { step: t(STEP_NAME[step]) });
 }

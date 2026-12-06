@@ -9,6 +9,20 @@ export type {
   LidarSheet,
 } from './lidar-view';
 export type { LineUpMoves, LineUpScreen } from './line-up-view';
+export { objectsEnterOf } from './objects-keys';
+export { objectGapSlide, objectGapTyped, objectNumberTyped } from './objects-lengths';
+export type {
+  FoundCounts,
+  ObjectLengthShown,
+  ObjectListed,
+  ObjectPicked,
+  ObjectShown,
+  ObjectsDrawn,
+  ObjectsMoves,
+  ObjectsNote,
+  ObjectsScreen,
+} from './objects-screen-view';
+export { objectSizeHandles } from './objects-size';
 export type { PlanShown, UnitCard } from './own-picture-view';
 export { type RoadSight, roadCameraOnDesign, useRoadSight } from './road-frame';
 export type {
