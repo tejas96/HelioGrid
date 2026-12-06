@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EMPTY_STUDIO_DOCUMENT } from '../../src/studio/document';
+import { EMPTY_STUDIO_DOCUMENT, type Roof } from '../../src/studio/document';
 import { objectOfKind, objectsAdded, objectsOf } from '../../src/studio/objects-edit';
 import {
   type HandleCorner,
@@ -157,5 +157,30 @@ describe('objectResized', () => {
     const thing = objectsOf(after).find((o) => o.id === 't1');
     expect(thing?.width.metres).toBe(OBJECT_SIZE_MIN_M);
     expect(thing?.depth.metres).toBe(OBJECT_SIZE_MAX_M);
+  });
+
+  it('a middle moved off its roof stands where it now is, as a drag leaves it', () => {
+    const square = (id: string, east: number): Roof => ({
+      id,
+      corners: [
+        { east, north: 0 },
+        { east: east + 4, north: 0 },
+        { east: east + 4, north: 4 },
+        { east, north: 4 },
+      ],
+      edges: ['traced', 'traced', 'traced', 'traced'],
+      tracedOn: 'sky',
+      height: null,
+    });
+    const onA = objectOfKind('s1', 'ac_unit', { at: { east: 1, north: 1 }, on: 'a' });
+    const twoRoofs = objectsAdded(
+      { ...EMPTY_STUDIO_DOCUMENT, roofs: [square('a', 0), square('b', 10)] },
+      [onA],
+    );
+    if (twoRoofs === null) throw new Error('fits');
+    const onB = objectResized(twoRoofs, 's1', { width: 1, depth: 1, at: { east: 11, north: 1 } });
+    expect(objectsOf(onB)[0]?.on).toBe('b');
+    const ground = objectResized(twoRoofs, 's1', { width: 1, depth: 1, at: { east: 7, north: 1 } });
+    expect(objectsOf(ground)[0]).not.toHaveProperty('on');
   });
 });

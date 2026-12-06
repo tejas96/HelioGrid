@@ -178,27 +178,27 @@ describe('the step rail and its tools', () => {
   });
 
   it.each([
-    ['the first tap is one point', 1, [{ east: 1, north: 1 }]],
+    ['the first tap is one point', 1, [{ east: 1, north: 1, upM: 1 }]],
     [
-      'the second is the length',
+      'the second is the length, each point at its height',
       2,
       [
-        { east: 1, north: 1 },
-        { east: 2, north: 2 },
+        { east: 1, north: 1, upM: 1 },
+        { east: 2, north: 2, upM: 2 },
       ],
     ],
-    ['a third starts a new length', 3, [{ east: 3, north: 3 }]],
+    ['a third starts a new length', 3, [{ east: 3, north: 3, upM: 3 }]],
   ])('Measure: %s', (_name, taps, points) => {
     let state = objectsStepAfter(OBJECTS_STEP_START, { type: 'measure' });
     for (let n = 1; n <= taps; n += 1) {
-      state = objectsStepAfter(state, { type: 'measure_at', at: { east: n, north: n } });
+      state = objectsStepAfter(state, { type: 'measure_at', at: { east: n, north: n, upM: n } });
     }
     expect(state.measure).toEqual(points);
     expect(objectsStepAfter(state, { type: 'stop' })).toMatchObject({ job: null, measure: [] });
   });
 
   it('a tap with no Measure running measures nothing', () => {
-    const at = { east: 1, north: 1 };
+    const at = { east: 1, north: 1, upM: 0 };
     expect(objectsStepAfter(OBJECTS_STEP_START, { type: 'measure_at', at })).toBe(
       OBJECTS_STEP_START,
     );

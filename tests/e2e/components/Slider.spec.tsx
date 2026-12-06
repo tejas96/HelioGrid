@@ -52,3 +52,44 @@ test('a mouse press on the track jumps there and a drag follows it', async ({ mo
   await page.mouse.up();
   await expect(frame).toHaveAttribute('data-commits', '1');
 });
+
+test('a touch the browser takes back for a scroll changes nothing and commits nothing', async ({
+  mount,
+  page,
+}) => {
+  const frame = await mount(<HeldSlider label={LABEL} initial={50} min={0} max={100} step={1} />);
+  const box = await settledBox(frame.locator('.hg-slider-track'));
+  // A finger down far from the knob, then the browser takes the touch for a scroll.
+  const x = box.x + box.width * 0.9;
+  const y = box.y + box.height / 2;
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  // Nothing was asked of the caller: no value in hand to keep or to give back.
+  await expect(frame).toHaveAttribute('data-value', '50');
+  await expect(frame).toHaveAttribute('data-inputs', '0');
+  await expect(frame).toHaveAttribute('data-commits', '0');
+});
+
+test('a scroll that starts on the slider changes nothing before the browser takes it', async ({
+  mount,
+  page,
+}) => {
+  const frame = await mount(<HeldSlider label={LABEL} initial={50} min={0} max={100} step={1} />);
+  const box = await settledBox(frame.locator('.hg-slider-track'));
+  const x = box.x + box.width * 0.9;
+  const y = box.y + box.height / 2;
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  // A few pixels up the screen, as a scroll begins, then the browser takes the touch.
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchMove',
+    touchPoints: [{ x: x + 1, y: y - 3 }],
+  });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await expect(frame).toHaveAttribute('data-value', '50');
+  await expect(frame).toHaveAttribute('data-inputs', '0');
+  await expect(frame).toHaveAttribute('data-commits', '0');
+});

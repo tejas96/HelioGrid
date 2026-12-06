@@ -128,6 +128,8 @@ export function handMoves(context: HandContext) {
       if (document !== null && hover !== null) place(document, hover);
     },
     openLength: (side: number) => {
+      // A thing a person locked stays put: its gaps are read, never typed.
+      if (pickedThing(shown)?.locked === true) return;
       const length = context.lengths.find((each) => each.side === side);
       if (length !== undefined) dispatch({ type: 'open_length', side, metres: length.metres });
     },
@@ -136,7 +138,7 @@ export function handMoves(context: HandContext) {
       const document = present();
       const length = lengthOpen();
       const thing = shown.find((each) => each.id === 'ghost') ?? pickedThing(shown);
-      if (document === null || length === undefined || thing === undefined) return;
+      if (document === null || length === undefined || thing === undefined || thing.locked) return;
       const spot = objectSpotAt(scene, straightDown(objectGapSet(thing.at, length, metres)));
       dispatch({ type: 'close_panel' });
       if (spot === null) return;

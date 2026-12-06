@@ -66,7 +66,7 @@ const OBJECTS = {
   standsGround: /*i18n*/ { id: 'On the ground · top {top}' },
   makeRoof: /*i18n*/ { id: 'Make it a roof' },
   makeRoofWhy: /*i18n*/ {
-    id: 'Its top becomes a roof for panels. An engineer checks it can carry them.',
+    id: 'Its outline becomes a roof in the Roof step, where you set its height. An engineer checks it can carry panels.',
   },
   copy: /*i18n*/ { id: 'Copy' },
   rows: /*i18n*/ { id: 'Rows' },

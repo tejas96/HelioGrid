@@ -6,6 +6,7 @@ import {
   type ObjectShape,
   type ObjectsStepEvent,
   type ObjectsStepState,
+  objectKeepClearOf,
   objectKindOf,
   objectLocked,
   objectNumberReset,
@@ -104,17 +105,7 @@ export function thingMoves(context: ThingContext) {
       setHeld({ number: 'size', ...resizedBy(frame, corner, at) }),
     dropHeld: () => setHeld(null),
     keep: () => {
-      if (held !== null)
-        withPicked((doc, object) => {
-          if (held.number === 'size') {
-            const { width, depth, moved } = held;
-            const at = { east: object.at.east + moved.east, north: object.at.north + moved.north };
-            return objectResized(doc, object.id, { width, depth, at });
-          }
-          return 'degrees' in held
-            ? objectTurned(doc, object.id, held.degrees)
-            : objectSized(doc, object.id, held.number, held.metres);
-        });
+      if (held !== null) withPicked((doc, object) => keptOf(doc, object, held));
       setHeld(null);
     },
     set: (number: ObjectNumber, metres: number) =>
@@ -133,23 +124,41 @@ export function thingMoves(context: ThingContext) {
       }),
     setShape: (shape: ObjectShape) =>
       withPicked((doc, object) => objectShaped(doc, object.id, shape)),
-    makeRoof: () => {
+    makeRoof: (): boolean => {
       const doc = present();
       const object = pickedObject();
       const thing = context.shown.find((each) => each.ring === 'picked');
-      if (doc === null || object === null || thing === undefined || thing.outline !== null) return;
+      if (doc === null || object === null || thing === undefined || thing.outline !== null) {
+        return false;
+      }
       const frame = {
         at: thing.at,
         width: thing.width,
         depth: thing.depth,
         turnDeg: thing.turnDeg,
       };
-      if (!commit(objectsRemoved(doc, [object.id]))) return;
+      if (!commit(objectsRemoved(doc, [object.id]))) return false;
       dispatch({ type: 'pick', pick: null });
       context.toRoof(thingOutline(frame, thing.roundInPlan));
+      return true;
     },
     lock: (locked: boolean) => withPicked((doc, object) => objectLocked(doc, object.id, locked)),
     switchTo: (name: Parameters<typeof objectSwitched>[2], on: boolean) =>
       withPicked((doc, object) => objectSwitched(doc, object.id, name, on)),
   };
+}
+
+/**
+ * The design with what was held kept: a handle's size and middle, a turn, or a number — one let go
+ * where it stood keeps nothing, so the size stays who set it.
+ */
+function keptOf(doc: StudioDocument, object: SiteObject, held: HeldNumber): StudioDocument {
+  if (held.number === 'size') {
+    const { width, depth, moved } = held;
+    const at = { east: object.at.east + moved.east, north: object.at.north + moved.north };
+    return objectResized(doc, object.id, { width, depth, at });
+  }
+  if ('degrees' in held) return objectTurned(doc, object.id, held.degrees);
+  const now = held.number === 'keepClear' ? objectKeepClearOf(object) : object[held.number].metres;
+  return held.metres === now ? doc : objectSized(doc, object.id, held.number, held.metres);
 }

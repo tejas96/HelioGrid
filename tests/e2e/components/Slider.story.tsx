@@ -8,7 +8,7 @@ const words = sliderWords(en.t);
 
 /**
  * A slider as a screen holds it: the value lives here and moves on every `onInput`; the live
- * value and the count of commits are written on the frame, where a spec reads them.
+ * value and the counts of inputs and commits are written on the frame, where a spec reads them.
  */
 export function HeldSlider({
   label,
@@ -25,8 +25,9 @@ export function HeldSlider({
 }) {
   const [value, setValue] = useState(initial);
   const [commits, setCommits] = useState(0);
+  const [inputs, setInputs] = useState(0);
   return (
-    <div data-value={value} data-commits={commits} style={{ inlineSize: 320 }}>
+    <div data-value={value} data-commits={commits} data-inputs={inputs} style={{ inlineSize: 320 }}>
       <Slider
         label={label}
         value={value}
@@ -34,7 +35,10 @@ export function HeldSlider({
         max={max}
         step={step}
         words={words}
-        onInput={setValue}
+        onInput={(next) => {
+          setValue(next);
+          setInputs((count) => count + 1);
+        }}
         onCommit={(next) => {
           setValue(next);
           setCommits((count) => count + 1);

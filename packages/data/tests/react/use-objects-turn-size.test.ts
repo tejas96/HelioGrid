@@ -118,6 +118,9 @@ describe('turning a thing', () => {
     expect(view.result.current.objects.picked?.canMove).toBe(false);
     expect(handles()).toBeNull();
     expect(view.result.current.objects.moves.grab(down(4, 3))).toBe(false);
+    // Its gap figures are read, never typed: no box opens.
+    act(() => view.result.current.objects.moves.openLength(0));
+    expect(view.result.current.objects.state.panel).toBeNull();
     act(() => view.result.current.objects.moves.lock(false));
     await waitFor(() => expect(stored.saves.at(-1)?.objects?.[0]).not.toHaveProperty('locked'));
     expect(handles()).not.toBeNull();
@@ -142,5 +145,16 @@ describe('turning a thing', () => {
     await waitFor(() => expect(stored.saves.at(-1)?.objects?.[0]).not.toHaveProperty('shape'));
     expect(shown()?.model).not.toBeNull();
     expect(shown()?.roundInPlan).toBe(true);
+  });
+
+  it('a slider let go where the size stood keeps nothing: no save, the size stays the system’s', async () => {
+    const view = await withATank();
+    const saves = stored.saves.length;
+    const width = view.result.current.objects.picked?.width;
+    if (width === undefined) throw new Error('a tank picked');
+    act(() => view.result.current.objects.moves.slide('width', width.metres));
+    act(() => view.result.current.objects.moves.keep());
+    expect(stored.saves).toHaveLength(saves);
+    expect(view.result.current.objects.picked?.width.setBy).toBe('system');
   });
 });

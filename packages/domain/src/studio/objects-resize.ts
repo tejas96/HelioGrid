@@ -1,6 +1,6 @@
 import type { StudioDocument } from './document';
 import type { GroundPoint } from './ground';
-import { objectChanged } from './objects-edit';
+import { objectChanged, objectReseated } from './objects-edit';
 import { OBJECT_SIZE_MAX_M, OBJECT_SIZE_MIN_M, objectFactsOf } from './site-objects';
 
 /**
@@ -135,7 +135,7 @@ export function resizedBy(
 
 /**
  * The thing at its new size and middle, both sizes set by a person, each held inside its ends; a
- * round thing keeps one width across.
+ * round thing keeps one width across, and a middle moved off its roof stands where it now is.
  */
 export function objectResized(
   document: StudioDocument,
@@ -145,11 +145,12 @@ export function objectResized(
   return objectChanged(document, id, (object) => {
     const across = { metres: held(width), setBy: 'person' as const };
     const round = objectFactsOf(object).form === 'round';
-    return {
+    // A middle moved off its roof stands where it now is, as a drag leaves it.
+    return objectReseated(document, {
       ...object,
       at,
       width: across,
       depth: round ? across : { metres: held(depth), setBy: 'person' as const },
-    };
+    });
   });
 }

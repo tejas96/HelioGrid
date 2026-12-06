@@ -202,7 +202,15 @@ export function StudioObjectSheet({
         <div key={`${picked.id}-settings`} className="hg-roof-sheet-rows" data-part="settings">
           {line('keepClear', words.objectKeepClear, picked.keepClear)}
           <SheetSwitches picked={picked} objects={objects} words={words} />
-          <StandsLine objects={objects} units={units} words={words} />
+          <StandsLine
+            objects={objects}
+            units={units}
+            words={words}
+            onMakeRoof={() => {
+              // The sheet and the step go: the focus goes to the map, where the roof is drawn.
+              if (moves.makeRoof()) landFocusOn(map);
+            }}
+          />
         </div>
       ) : (
         <div key={picked.id} className="hg-roof-sheet-rows" data-part="object">

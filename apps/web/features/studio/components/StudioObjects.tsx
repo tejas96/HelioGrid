@@ -299,7 +299,7 @@ export const StudioObjects = memo(function StudioObjects({
         ),
       )}
       <ThingMarks {...{ things, palette, sunLabel, lengths, openLength, guides, guidesUpM }} />
-      <MeasureMark measure={measure} upM={guidesUpM} palette={palette} />
+      <MeasureMark measure={measure} palette={palette} />
     </group>
   );
 });

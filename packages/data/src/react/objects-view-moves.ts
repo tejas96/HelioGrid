@@ -25,7 +25,7 @@ export function viewMoves({
     /** A tap while Measure runs: the point under it, on a roof's top or the ground. */
     measureAt: (sight: SightAt) => {
       const spot = objectSpotAt(scene, sight);
-      if (spot !== null) dispatch({ type: 'measure_at', at: spot.at });
+      if (spot !== null) dispatch({ type: 'measure_at', at: { ...spot.at, upM: spot.upM } });
     },
   };
 }

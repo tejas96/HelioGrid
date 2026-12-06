@@ -2,6 +2,7 @@ import type {
   GroundPoint,
   GuideSpan,
   HandleCorner,
+  MeasurePoint,
   ObjectDrawn,
   ObjectForm,
   ObjectFoundGroup,
@@ -200,9 +201,10 @@ export interface ObjectsMoves {
   readonly measure: () => void;
   /**
    * The picked thing becomes a roof on its top (the POC's Convert to rooftop platform): it goes,
-   * one Undo step, and the Roof step opens with its outline ready to close.
+   * one Undo step, and the Roof step opens with its outline ready to close; `false` when it was
+   * refused (a reader, the design full) and nothing changed.
    */
-  readonly makeRoof: () => void;
+  readonly makeRoof: () => boolean;
   /** The picked thing made a box or round: one Undo step. */
   readonly setShape: (shape: ObjectShape) => void;
   /** The picked thing locked, or freed: one Undo step. */
@@ -269,7 +271,7 @@ export interface ObjectStands {
 
 /** Measure as the plan draws it (the POC's Dist): its points, and the length between two. */
 export interface MeasureShown {
-  readonly points: readonly GroundPoint[];
+  readonly points: readonly MeasurePoint[];
   readonly metres: number | null;
 }
 

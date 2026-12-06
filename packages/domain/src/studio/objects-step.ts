@@ -28,6 +28,9 @@ export type ObjectsJob =
   | { readonly kind: 'best' }
   | { readonly kind: 'measure' };
 
+/** A point Measure was tapped at: on the ground, at the height of what it landed on. */
+export type MeasurePoint = GroundPoint & { readonly upM: number };
+
 export interface ObjectsStepState {
   readonly picked: ObjectPick | null;
   readonly panel: ObjectsPanel | null;
@@ -47,8 +50,8 @@ export interface ObjectsStepState {
   readonly hidden: boolean;
   /** The roofs' edge lengths show (the POC's Dims). */
   readonly lengths: boolean;
-  /** Measure's taps: none, its first point, or the two its length runs between. */
-  readonly measure: readonly GroundPoint[];
+  /** Measure's taps: none, its first point, or the two its length runs between, each at its height. */
+  readonly measure: readonly MeasurePoint[];
 }
 
 export const OBJECTS_STEP_START: ObjectsStepState = {
@@ -95,7 +98,7 @@ export type ObjectsStepEvent =
   | { readonly type: 'toggle_lengths' }
   /** Measure starts; a tap while it runs adds a point, a third starts a new length. */
   | { readonly type: 'measure' }
-  | { readonly type: 'measure_at'; readonly at: GroundPoint }
+  | { readonly type: 'measure_at'; readonly at: MeasurePoint }
   /** The step left, or Undo took the picked thing away: nothing is picked or open. */
   | { readonly type: 'reset' };
 

@@ -6,7 +6,7 @@ import type {
   SteadyStudio,
   StudioScreen,
 } from '@heliogrid/data/react';
-import type { GroundPoint, GuideSpan } from '@heliogrid/domain';
+import type { GuideSpan, MeasurePoint } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, useFormat } from '@heliogrid/ui';
 import { type ReactNode, useMemo, useState } from 'react';
@@ -124,7 +124,7 @@ export interface ObjectsInScene {
 
 /** Measure as the scene draws it: its points, and its length once it has two. */
 export interface MeasureInScene {
-  readonly points: readonly GroundPoint[];
+  readonly points: readonly MeasurePoint[];
   readonly text: string | null;
 }
 
@@ -158,7 +158,8 @@ export function useObjectsInScene(
         : words.objectSunShare(percentOf(sunShare));
   // A reader's lengths are only read, and a reader turns nothing.
   const editable = studio.editing.kind === 'editor';
-  const openLength = editable ? moves.openLength : null;
+  // A locked thing's gaps are read, never typed: it stays put.
+  const openLength = editable && picked?.locked !== true ? moves.openLength : null;
   // The top view lies flat (owner 2026-12-05): every thing, its marks and its lengths on the plan.
   const flat = studio.view === 'top';
   const [nodes] = useState(objectsOverlayNodes);
@@ -185,7 +186,8 @@ export function useObjectsInScene(
         measured === null
           ? null
           : {
-              points: measured.points,
+              // The top view lies flat: every point on the plan.
+              points: flat ? measured.points.map((p) => ({ ...p, upM: 0 })) : measured.points,
               text:
                 measured.metres === null ? null : format.roofLength(measured.metres, units, false),
             },

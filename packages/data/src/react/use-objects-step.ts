@@ -110,6 +110,9 @@ export function useObjectsStep(input: ObjectsInput): {
   useEffect(() => {
     if (bumpLetGo) setBump(null);
   }, [bumpLetGo]);
+  // A value held on a slider or a handle belongs to the thing it was held on.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new pick is the reason to let go
+  useEffect(() => setHeld(null), [state.picked]);
   useEffect(() => {
     if (!pickedGone) return;
     setDrag(null);

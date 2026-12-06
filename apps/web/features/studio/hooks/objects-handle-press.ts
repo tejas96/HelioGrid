@@ -32,6 +32,9 @@ export function turnPressed(
   return onTurnHandle(turn.handle, at, scale.metresPerPixel, touch) ? turn : null;
 }
 
+/** Inside the thing, a press within its smaller side over this many from a corner takes the handle. */
+const CORNER_PARTS = 3;
+
 /** A size handle held: the thing as it stood when pressed, and which corner (`null`: the rim). */
 export interface SizePress {
   readonly frame: ThingFrame;
@@ -56,8 +59,23 @@ export function sizePressed(
   const scale = pointerScaleAt(drive, x, y, touch);
   const sizes = objectSizeHandles(studio.objectsDrawn.shown);
   if (at === null || scale === undefined || sizes === null) return null;
-  const handle = sizes.handles.find((each) =>
-    onTurnHandle(each.at, at, scale.metresPerPixel, touch),
+  const { frame } = sizes;
+  // On the thing itself a press is the thing's (a drag), save right at a corner: a small thing a
+  // handle's reach would cover whole stays a thing to drag.
+  const inside = onThing(
+    {
+      handle: frame.at,
+      middle: frame.at,
+      half: { width: frame.width / 2, depth: frame.depth / 2 },
+      turnDeg: frame.turnDeg,
+    },
+    at,
   );
-  return handle === undefined ? null : { frame: sizes.frame, corner: handle.corner };
+  const corner = Math.min(frame.width, frame.depth) / CORNER_PARTS;
+  const handle = sizes.handles.find(
+    (each) =>
+      onTurnHandle(each.at, at, scale.metresPerPixel, touch) &&
+      (!inside || Math.hypot(at.east - each.at.east, at.north - each.at.north) <= corner),
+  );
+  return handle === undefined ? null : { frame, corner: handle.corner };
 }

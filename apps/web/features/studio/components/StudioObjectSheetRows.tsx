@@ -193,20 +193,24 @@ export function SheetSwitches({
 
 /**
  * Where the thing stands, and Make it a roof (the POC's Height info and Convert to rooftop
- * platform; owner 2026-12-05): its base and its top over the ground; its top a roof for panels,
- * which an engineer checks can carry them — never worked out here.
+ * platform; owner 2026-12-05): its base and its top over the ground; its outline drawn as a roof in
+ * the Roof step, where its height is set, and an engineer checks it can carry panels — never worked
+ * out here.
  */
 export function StandsLine({
   objects,
   units,
   words,
+  onMakeRoof,
 }: {
   objects: ObjectsScreen;
   units: MeasurementSystem;
   words: StudioCanvasWords;
+  /** Make it a roof, with the focus moved on: the sheet goes with the thing. */
+  onMakeRoof: () => void;
 }) {
   const format = useFormat();
-  const { stands, picked, moves } = objects;
+  const { stands, picked } = objects;
   if (stands === null || picked === null) return null;
   const metres = (value: number) => format.roofHeight(value, units);
   return (
@@ -217,7 +221,7 @@ export function StandsLine({
       {/* A neighbour's block (its shape the scan's) is not a top to stand panels on. */}
       {picked.shape !== null ? (
         <>
-          <Button variant="secondary" size="md" onClick={moves.makeRoof}>
+          <Button variant="secondary" size="md" onClick={onMakeRoof}>
             {words.objectMakeRoof}
           </Button>
           <p className="hg-studio-object-stands-why">{words.objectMakeRoofWhy}</p>
