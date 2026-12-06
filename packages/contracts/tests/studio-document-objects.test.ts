@@ -48,6 +48,8 @@ describe('objects on the stored design', () => {
         { east: 4, north: 3 },
       ],
       found: 'tree:12.5:-3.0',
+      locked: true,
+      shape: 'round',
     };
     const read = studioDocumentSchema.safeParse({
       ...base,
@@ -56,6 +58,14 @@ describe('objects on the stored design', () => {
     });
     expect(read.success && read.data.objects).toEqual([thing]);
     expect(read.success && read.data.objectsSettled).toEqual(['tree:12.5:-3.0']);
+  });
+
+  it('a shape it does not know is refused', () => {
+    const read = studioDocumentSchema.safeParse({
+      ...base,
+      objects: [{ ...tank(1), shape: 'star' }],
+    });
+    expect(read.success).toBe(false);
   });
 
   it('outlines up to the design’s total read', () => {

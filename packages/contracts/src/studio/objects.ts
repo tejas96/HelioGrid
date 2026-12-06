@@ -5,6 +5,7 @@ import {
   OBJECT_KEEP_CLEAR_MAX_M,
   OBJECT_OUTLINE_CORNERS_MAX,
   OBJECT_OUTLINE_CORNERS_TOTAL_MAX,
+  OBJECT_SHAPES,
   OBJECT_SIZE_MAX_M,
   OBJECT_SIZE_MIN_M,
   OBJECTS_READ_MAX,
@@ -44,6 +45,8 @@ export const siteObjectSchema = z
     blocksPanels: setSwitch.optional(),
     outline: z.array(groundPointSchema).min(3).max(OBJECT_OUTLINE_CORNERS_MAX).optional(),
     found: foundKey.optional(),
+    locked: z.boolean().optional(),
+    shape: z.enum(OBJECT_SHAPES).optional(),
   })
   .strict();
 export type SiteObjectWire = z.infer<typeof siteObjectSchema>;

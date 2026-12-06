@@ -23,6 +23,9 @@ export const OBJECTS_READ_MAX = 500;
 export const OBJECTS_SETTLED_MAX = 500;
 /** A found thing's key: its kind and its place, short enough for the save's size limit (`foundKeyOf`). */
 export const OBJECT_FOUND_KEY_MAX = 24;
+/** A thing's shape in plan, as a person sets it (the POC's Shape): a box, or round. */
+export const OBJECT_SHAPES = ['box', 'round'] as const;
+export type ObjectShape = (typeof OBJECT_SHAPES)[number];
 /** A thing's width or depth: a thin pipe up to a transmission line's span. */
 export const OBJECT_SIZE_MIN_M = 0.05;
 export const OBJECT_SIZE_MAX_M = 200;
@@ -108,6 +111,10 @@ export interface SiteObject {
   readonly blocksPanels?: SetSwitch;
   /** A neighbour's outline from the scan; absent, its width and depth make a box. */
   readonly outline?: readonly GroundPoint[];
+  /** A person locked it: it is not moved, resized or turned on the map. Absent, it is free. */
+  readonly locked?: boolean;
+  /** Its shape in plan as a person set it; absent, its kind's own. */
+  readonly shape?: ObjectShape;
   /**
    * The finder's key when it came from the scan: such a thing keeps the scan's own shade, and its
    * model is for seeing, naming and the keep-clear gap, so nothing is counted twice.
