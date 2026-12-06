@@ -6,6 +6,7 @@ import {
   type ObjectsStepEvent,
   type ObjectsStepState,
   objectKindOf,
+  objectLocked,
   objectNumberReset,
   objectReseated,
   objectResized,
@@ -122,6 +123,7 @@ export function thingMoves(context: ThingContext) {
         const system = number === 'keepClear' || scan === undefined ? null : derived(scan[number]);
         return objectNumberReset(doc, object.id, number, system);
       }),
+    lock: (locked: boolean) => withPicked((doc, object) => objectLocked(doc, object.id, locked)),
     switchTo: (name: Parameters<typeof objectSwitched>[2], on: boolean) =>
       withPicked((doc, object) => objectSwitched(doc, object.id, name, on)),
   };

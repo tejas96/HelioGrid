@@ -2,6 +2,7 @@
 
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { objectSizeHandles } from '../../src/react/objects-size';
 import { down, withATank } from './objects-tank';
 import { stored } from './studio-document-origin';
 
@@ -105,5 +106,25 @@ describe('turning a thing', () => {
     const view = await withATank();
     act(() => view.result.current.objects.moves.setTurn(typed));
     await waitFor(() => expect(stored.saves.at(-1)?.objects?.[0]?.turnDeg).toBe(kept));
+  });
+
+  it('a locked thing is not dragged and has no size handles; freed, it is again', async () => {
+    const view = await withATank();
+    const handles = () => objectSizeHandles(view.result.current.objectsDrawn.shown);
+    expect(handles()).not.toBeNull();
+    act(() => view.result.current.objects.moves.lock(true));
+    await waitFor(() => expect(stored.saves.at(-1)?.objects?.[0]?.locked).toBe(true));
+    expect(view.result.current.objects.picked?.locked).toBe(true);
+    expect(view.result.current.objects.picked?.canMove).toBe(false);
+    expect(handles()).toBeNull();
+    expect(view.result.current.objects.moves.grab(down(4, 3))).toBe(false);
+    act(() => view.result.current.objects.moves.lock(false));
+    await waitFor(() => expect(stored.saves.at(-1)?.objects?.[0]).not.toHaveProperty('locked'));
+    expect(handles()).not.toBeNull();
+    let held = false;
+    act(() => {
+      held = view.result.current.objects.moves.grab(down(4, 3));
+    });
+    expect(held).toBe(true);
   });
 });

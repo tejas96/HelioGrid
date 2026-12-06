@@ -153,9 +153,9 @@ export function handMoves(context: HandContext) {
       }
       const hit = hitOf(shown, sight);
       const thing = shown.find((each) => each.id === pick.id);
-      // A neighbour's block stands on its scan outline: it is not dragged.
       if (hit?.kind !== 'placed' || hit.id !== pick.id || thing === undefined) return false;
-      if (thing.outline !== null) return false;
+      // A neighbour's block stands on its outline, and a thing a person locked stays put.
+      if (thing.outline !== null || thing.locked) return false;
       // Where the pointer holds it, so the thing never jumps to sit its middle under the pointer.
       const under = objectSpotAt(scene, sight)?.at ?? thing.at;
       setDrag({

@@ -6,7 +6,7 @@ import { Button, IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
 
 /**
  * The picked thing's one small bar (`T-M05-003`, frame 10): its name and size, then Size, Settings, Turn 90°,
- * Copy, Rows, Mirror, Best spot and Delete — every act shows, nothing is in a menu, each its icon
+ * Copy, Rows, Mirror, Best spot, Lock and Delete — every act shows, nothing is in a menu, each its icon
  * alone, a full 44 px target. It stands beside the thing (owner 2026-12-05: its controls open next
  * to it; `StudioObjectsOverlay`). A found thing still glass offers Remove and Keep. While a kind
  * waits to be placed, the slim pill at the foot names it, with ×.
@@ -109,6 +109,14 @@ export function StudioObjectBar({
           <ShellGlyph name="spark" size="md" />
         </IconButton>
       ) : null}
+      {/* The POC's Lock: a locked thing stays put on the map; the sheet still sets its numbers. */}
+      <IconButton
+        label={words.objectLock}
+        pressed={picked.locked}
+        onClick={() => moves.lock(!picked.locked)}
+      >
+        <ShellGlyph name="lock" size="md" />
+      </IconButton>
       <IconButton label={words.objectDelete} onClick={moves.remove}>
         <ShellGlyph name="trash" size="md" />
       </IconButton>

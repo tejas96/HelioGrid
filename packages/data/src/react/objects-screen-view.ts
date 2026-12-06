@@ -34,6 +34,8 @@ export interface ObjectShown {
   readonly roundInPlan: boolean;
   /** A person may turn it (`objectTurnable`); a find and the copy waiting for a tap may not. */
   readonly turnable: boolean;
+  /** A person locked it: no drag, no handle and no knob on the map. */
+  readonly locked: boolean;
   /** Its model's file name, without its level; `null` for a plain form. */
   readonly model: string | null;
   /** The model's own size, which the thing's size stretches: the kind's usual size. */
@@ -71,7 +73,10 @@ export interface ObjectPicked {
   readonly kind: ObjectKind;
   /** Still glass: found, not yet added — its bar offers Keep and Remove. */
   readonly found: boolean;
+  /** Its kind may move, and a person has not locked it. */
   readonly canMove: boolean;
+  /** A person locked it (the POC's Lock): the bar's Lock shows pressed. */
+  readonly locked: boolean;
   /** A round thing has one width. */
   readonly round: boolean;
   readonly width: SetMetres;
@@ -184,6 +189,8 @@ export interface ObjectsMoves {
   readonly openSettings: () => void;
   /** A number held on its slider, shown before it is kept. */
   readonly slide: (number: ObjectNumber, metres: number) => void;
+  /** The picked thing locked, or freed: one Undo step. */
+  readonly lock: (locked: boolean) => void;
   /**
    * A size handle held at this point of the ground (`objectSizeHandles`): the thing as it stood when
    * pressed, and the handle's corner (`null`: a round thing's rim). Shown at once, kept by `keep`.

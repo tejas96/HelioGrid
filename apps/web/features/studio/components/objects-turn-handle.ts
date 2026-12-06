@@ -5,8 +5,8 @@ import type { GroundPoint } from '@heliogrid/domain';
  * The turn handle of the picked thing in the top view (`T-M05-003`; owner 2026-12-05: a thing can
  * be turned, and its controls stand next to it): a round knob past the thing's north side, as it is
  * turned; a drag round the thing turns it, in whole degrees, or in 15° steps with Shift held. Only
- * a thing added by hand that has sides to turn has one: not a round, a neighbour's outline or a
- * find. The knob is drawn on the page (`StudioObjectsOverlay`) where this puts it on the ground.
+ * a thing added by hand that has sides to turn has one: not a round, a neighbour's outline, a
+ * find or a thing a person locked. The knob is drawn on the page (`StudioObjectsOverlay`) where this puts it on the ground.
  */
 
 /**
@@ -33,7 +33,7 @@ export function turnHandleOf(
   metresPerPixel: number,
 ): TurnHandle | null {
   const thing = shown.find((each) => each.ring === 'picked');
-  if (thing === undefined || !thing.turnable) return null;
+  if (thing === undefined || !thing.turnable || thing.locked) return null;
   const out = thing.depth * HALF + Math.max(HANDLE_OUT_M, HANDLE_OUT_PX * metresPerPixel);
   const rad = (thing.turnDeg * Math.PI) / HALF_TURN_DEG;
   return {

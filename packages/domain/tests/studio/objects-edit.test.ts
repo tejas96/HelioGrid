@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_STUDIO_DOCUMENT } from '../../src/studio/document';
 import {
+  objectLocked,
   objectMoved,
   objectNumberReset,
   objectOfKind,
@@ -125,5 +126,13 @@ describe('Stands on: a water tank as another of its types (owner 2026-12-05)', (
     expect(objectTyped(withTank, 't1', 'water_tank')).toBe(withTank);
     expect(objectTyped(withTank, 't1', 'dish')).toBe(withTank);
     expect(objectTyped(withTank, 'nope', 'water_tank_stand')).toBe(withTank);
+  });
+
+  it('a lock is kept on the thing, and taken off leaves no field behind', () => {
+    const locked = objectLocked(withTank, 't1', true);
+    expect(objectsOf(locked)[0]?.locked).toBe(true);
+    const free = objectLocked(locked, 't1', false);
+    expect(objectsOf(free)[0]).not.toHaveProperty('locked');
+    expect(objectLocked(withTank, 'nobody', true)).toBe(withTank);
   });
 });

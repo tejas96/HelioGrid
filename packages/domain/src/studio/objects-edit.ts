@@ -210,6 +210,17 @@ export function objectSwitched(
   return objectChanged(document, id, (object) => ({ ...object, [name]: { on, setBy: 'person' } }));
 }
 
+/** A thing locked by a person, or freed: a free thing carries no `locked` at all. */
+export function objectLocked(
+  document: StudioDocument,
+  id: string,
+  locked: boolean,
+): StudioDocument {
+  return objectChanged(document, id, ({ locked: _was, ...object }) =>
+    locked ? { ...object, locked: true } : object,
+  );
+}
+
 /** The found things a person answered, by the finder's key, each once, newest kept past the cap. */
 export function objectsSettled(document: StudioDocument, keys: readonly string[]): StudioDocument {
   const settled = [...new Set([...(document.objectsSettled ?? []), ...keys])];
