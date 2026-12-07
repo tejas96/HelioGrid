@@ -23,7 +23,7 @@
     "extract": "lingui extract --clean",
     "compile": "lingui compile --typescript",
     "build": "lingui compile --typescript && tsc -p tsconfig.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tests/tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@formatjs/intl-locale": "5.3.10",

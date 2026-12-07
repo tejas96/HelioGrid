@@ -521,7 +521,7 @@ module.exports = {
       name: 'no-tests-outside-the-tests-tree',
       severity: 'error',
       comment:
-        'One name, one place (.claude/rules/testing.md). A unit test is `*.test.*` under `<package>/tests/` of a package named in packages/config/unit-test-packages.json — anywhere else it is testing a layer this repo proves by running, or sitting inside src/ where the package build compiles it into dist/. A `*.spec.*` is the regression suite\'s, at tests/e2e/web/*.spec.ts or tests/e2e/components/*.spec.tsx, where its two runners read it, so a spec anywhere else never runs. `__tests__/` and `__mocks__/` are conventions this repo does not use. The rule judges the FILE, whatever it imports: a dependency-cruiser rule selects every module on a path by its dependents count, and "fewer than 100" is every test file, which nothing imports.',
+        'One name, one place. A unit test is `*.test.*` under `<package>/tests/` of a package named in packages/config/unit-test-packages.json — anywhere else it is testing a layer this repo proves by running, or sitting inside src/ where the package build compiles it into dist/. A `*.spec.*` is the regression suite\'s, at tests/e2e/web/*.spec.ts or tests/e2e/components/*.spec.tsx, where its two runners read it, so a spec anywhere else never runs. `__tests__/` and `__mocks__/` are conventions this repo does not use. The rule judges the FILE, whatever it imports: a dependency-cruiser rule selects every module on a path by its dependents count, and "fewer than 100" is every test file, which nothing imports.',
       module: {
         path: MISPLACED_TEST,
         pathNot: '(^|/)(node_modules|dist|\\.next|ios|android)/',

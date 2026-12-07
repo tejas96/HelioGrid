@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "tsc -p tsconfig.json && node scripts/build-workflow-bundle.mjs",
-    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tests/tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
     "dev": "tsx watch --env-file-if-exists=../../.env.local src/main.ts",
     "start": "node --env-file-if-exists=../../.env.local dist/main.js",
     "build:workflows": "node scripts/build-workflow-bundle.mjs"

@@ -315,33 +315,14 @@ Owns: executable invariants — the locked set `tests/invariants/src/run.ts` run
 locally without DATABASE_URL. Allowed deps: contracts, domain, db, env, config — importing both
 the wire and the schema is the POINT: an invariant proves the seam between them. Platform
 scope: backend only (a Node tsx runner). Belongs: a new invariant when a rule can be proven
-mechanically against the live schema or contracts. Never: a UNIT test — one lives at
-`<package>/tests/**/*.test.ts` beside the package it proves (owner ruling 2026-09-03), and
-proves one DECISION at its edges where an invariant proves a property of the SYSTEM against
-real state; anything needing a mock. Extension point: one file per invariant + a run.ts call.
+mechanically against the live schema or contracts. Never: a unit test, or anything needing a
+mock. Extension point: one file per invariant + a run.ts call.
 
-### tests/e2e — the regression suite
-Owns: the shipped flows, driven as a person drives them — `web/<route>.spec.ts` (Playwright, against
-the built api and web), `components/<Name>.spec.tsx` (Playwright component tests of the real
-`packages/ui` web halves, mounted with the app's stylesheets) and `mobile/<screen>.yaml` (Maestro, on
-the simulator and the emulator). Allowed deps: contracts, domain, i18n, theme, ui, config — the words a
-spec expects come from `i18n` and the colours from `theme`, never typed. Platform scope: a Node runner
-and the devices. Belongs: one flow per web route and per phone screen (invariant `e2e-flow-per-screen`). Never: a unit test, a
-mock of anything this repo owns, a server or a device started by a spec itself outside the runner's
-own `webServer` (the QA seed is no flow: `tests/e2e/CLAUDE.md`). Extension point: a spec or a flow per
-new route or screen, named for it.
-
-### `<package>/tests/` — unit tests, beside the package they prove
-Owns: `*.test.ts` for the LOGIC layers only — the set `packages/config/unit-test-packages.json`
-holds (`.claude/rules/testing.md`) — run by `pnpm test:unit`. Outside `src/`, so the
-package's own build never compiles a test into `dist/`. Allowed deps: the package's own `src/`,
-by RELATIVE path — `@heliogrid/<pkg>` resolves to built `dist/` and would test the last build.
-Platform scope: shared. Belongs: the boundary value, the one either side of it, the empty, the
-negative. A seed two suites share is `tests/support/<what>.ts`: it asserts nothing, so proofs of
-one real state cannot drift. Never: a frontend package (proven by running it), or a mock of
-something this repo owns (`.claude/rules/testing.md` says what an origin for `packages/data` is).
-Extension point: a
-per-glob coverage threshold in `vitest.config.mts`, landing with the slice it covers.
+### tests/e2e and `<package>/tests/` — frozen
+The web specs, component tests and phone flows in `tests/e2e/`, and the unit tests in each
+`<package>/tests/`, stay in the repo, but no check runs or type-checks them and no new one is
+written (`CLAUDE.md` §3). `tests/e2e/web/qa-seed.setup.ts` still seeds the QA companies
+(`tests/e2e/CLAUDE.md`).
 
 ## §3 Platform rules — React Native · Next.js · shared
 

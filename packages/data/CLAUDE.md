@@ -32,12 +32,8 @@
 
 ## Done means
 
-Consumed by both platforms; transport, error and retry behaviour proven by driving the real client
-against a controllable origin (malformed body, unknown status, non-envelope, timeout, cancellation,
-refused connection). A hook's answers are tested the same way, in `tests/react/<hook>.test.ts`,
-write bodies read through `tests/react/origin-wire.ts`'s `writeBodyOf`, which refuses what the
-route's contract refuses — `tests/react/use-assign-roles.test.ts` is the pattern; no mock
-(`.claude/rules/testing.md`).
+Consumed by both platforms; transport, error and retry behaviour checked on the running app
+(malformed body, unknown status, non-envelope, timeout, cancellation, refused connection).
 
 ## Traps
 

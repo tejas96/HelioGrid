@@ -1,6 +1,6 @@
 # @heliogrid/config — shared build config: tsconfig presets and Biome plugins
 
-- `unit-test-packages.json`: see `.claude/rules/testing.md`.
+- `unit-test-packages.json`: where the frozen unit tests may live (dependency-cruiser and `vitest.config.mts` read it).
 - A preset is strict JSON (Biome refuses a comment), so a preset's reasons go in this file.
 - `tsconfig/node-package.json` — a library package (composite, emits dist and d.ts). `tsconfig/nest-app.json` — a
   NestJS app (decorators, metadata, no composite).

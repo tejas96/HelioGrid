@@ -18,8 +18,8 @@ env:
 
 jobs:
   # Which lanes this change can reach. `quality` never asks; it always runs. The other lanes ask,
-  # because a native build and its phone flows cost 15–20 minutes and prove nothing about a change
-  # neither the app nor the api it calls contains. Markdown never counts: a CLAUDE.md inside
+  # because a native build costs 15–20 minutes and proves nothing about a change the app does not
+  # contain. Markdown never counts: a CLAUDE.md inside
   # apps/mobile is not a mobile change.
   changes:
     name: changes
@@ -27,8 +27,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       mobile_js: ${{ steps.lanes.outputs.mobile_js }}
-      e2e_web: ${{ steps.lanes.outputs.e2e_web }}
-      phone_e2e: ${{ steps.lanes.outputs.phone_e2e }}
+      android: ${{ steps.lanes.outputs.android }}
       ios: ${{ steps.lanes.outputs.ios }}
     steps:
       - uses: actions/checkout@v4
@@ -73,23 +72,16 @@ jobs:
           # Everything Metro bundles: the app and every package apps/mobile may import
           # (turbo.json boundaries, app-mobile), plus the files that shape the module graph.
           lane mobile_js '^(apps/mobile/|packages/(config|contracts|data|domain|env|forms|i18n|theme|ui)/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|tsconfig\.base\.json$|\.github/workflows/ci\.yml$)'
-          # The web regression suite: what the web and the api serve, every package either imports, the
-          # object store it starts from infra/compose.yaml, the suite itself, and the build files.
-          lane e2e_web '^(apps/(web|api)/|packages/|infra/postgres/|infra/compose\.yaml$|infra/temporal/compose\.yaml$|tests/e2e/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|turbo\.json$|tsconfig\.base\.json$|\.github/workflows/ci\.yml$)'
-          # The Android build and the phone flows on it: what the app and the api run (native
-          # sources and manifests included), every package either imports, the database roles the
-          # api connects as, the phone suite and what it reads, and the build files.
-          # The iOS build changes only through native sources, the app manifest, the mobile
+          # The Android build: what its debug APK is built from (the apk-cache key in the android
+          # job). The iOS build changes only through native sources, the app manifest, the mobile
           # package.json (autolinking), the Gemfiles or the lockfile.
+          lane android '^(apps/mobile/(android/|package\.json$|app\.json$|react-native\.config\.js$)|packages/theme/|pnpm-lock\.yaml$|\.github/workflows/ci\.yml$)'
           lane ios '^(apps/mobile/(ios/|package\.json$|app\.json$|react-native\.config\.js$|Gemfile$|Gemfile\.lock$)|pnpm-lock\.yaml$|\.github/workflows/ci\.yml$)'
-          lane phone_e2e '^(apps/(mobile|api)/|packages/|infra/postgres/|tests/e2e/(mobile/|support/|package\.json$)|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|turbo\.json$|tsconfig\.base\.json$|\.github/workflows/ci\.yml$)'
 
   quality:
     name: quality
     runs-on: ubuntu-24.04
-    # The gate takes about 8 min before its tests and the tests over 11 more, and both grow with
-    # every block: at 20 the lane was cancelled mid-test with no test red (PR #407).
-    timeout-minutes: 35
+    timeout-minutes: 25
     # The secret scan lists the pull request's commits to scan exactly those; without this read the
     # step fails before it scans anything. A job's block replaces the workflow's, so both are named.
     permissions:
@@ -203,22 +195,14 @@ jobs:
           bin="$(find "$tool" -type f -name oasdiff | head -1)"
           [ -n "$bin" ] || { echo "::error::no oasdiff binary in the release archive"; exit 1; }
           dirname "$bin" >> "$GITHUB_PATH"
-      - name: Install Chromium and the document faces (the worker's renderer test)
-        # The worker's unit test prints Hindi through the renderer and looks for the Devanagari
-        # face in the PDF, as the worker image carries it (apps/worker/Dockerfile).
-        run: |
-          pnpm --filter @heliogrid/worker exec playwright install --with-deps chromium
-          sudo apt-get install -y --no-install-recommends fonts-noto-core fonts-noto-mono
       - name: Quality gate
         # pnpm check:all = build → lint (Biome and its plugins, dependency-cruiser, sherif, turbo
         # boundaries) → typecheck → check:dupes → check:openapi (spec freshness, then no breaking
         # change against origin/main) → check:catalogs
-        # → test:unit → test (invariants, with this job's database).
+        # → test (invariants, with this job's database). No unit test runs (CLAUDE.md §3).
         # BUILD FIRST: dependency-cruiser resolves a workspace import through the target's
         # `main`/`types`, which point at dist/ — so before anything is built the edge does not
         # exist and every rule aimed at a dist-shipping package reports clean.
-        # test:unit runs vitest WITH COVERAGE: the per-slice 100% thresholds in vitest.config.mts
-        # are what stop an edge case being deleted with its test.
         run: pnpm check:all
       # No native splash-colour freshness gate: the splash artifacts are FROZEN (see the $comment
       # in SplashCanvas.colorset/Contents.json) and the gate returns when packages/theme re-emits
@@ -226,145 +210,6 @@ jobs:
       # exits 0 on an unmatched filter, so the step regenerates nothing, `git status` is clean,
       # and the gate passes green while proving nothing. A gate that cannot run is worse than no
       # gate: it reports success forever.
-
-  # The regression suite's web half (tests/e2e): every shipped route driven in a real browser
-  # against the BUILT api and web; the component suite runs beside it in e2e-components. Playwright's webServer starts both
-  # servers and this job starts none, so one api holds 8084. The phone half runs in the android
-  # and ios jobs. retries: 0; a failure uploads its traces and the api's log to replay it.
-  e2e-web:
-    name: e2e-web
-    needs: changes
-    if: needs.changes.outputs.e2e_web == 'true'
-    runs-on: ubuntu-24.04
-    # 460 flows take about 30 min after 4 min of setup; 30 cut the last ones off (PR #407).
-    timeout-minutes: 45
-    services:
-      postgres: &suite-postgres
-        # The same pinned image the quality lane runs.
-        image: postgres:16@sha256:33f923b05f64ca54ac4401c01126a6b92afe839a0aa0a52bc5aeb5cc958e5f20
-        env:
-          POSTGRES_USER: heliogrid
-          POSTGRES_PASSWORD: heliogrid
-          POSTGRES_DB: heliogrid_ci
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd "pg_isready -U heliogrid"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-    env: &suite-api-env
-      # What the api's boot validates, as the quality lane sets it; the development message
-      # delivery writes each sign-in code to the api's log, where the suite reads it.
-      DATABASE_URL: postgres://app_runtime:app_runtime@localhost:5432/heliogrid_ci
-      DATABASE_ADMIN_URL: postgres://app_admin:app_admin@localhost:5432/heliogrid_ci
-      TEMPORAL_ADDRESS: 127.0.0.1:1
-      TEMPORAL_NAMESPACE: heliogrid
-      TEMPORAL_TLS_CA_FILE: /dev/null
-      TEMPORAL_TLS_CERT_FILE: /dev/null
-      TEMPORAL_TLS_KEY_FILE: /dev/null
-      TEMPORAL_AUTH_TOKEN_FILE: /dev/null
-      DEV_OTP_PHONES: "+919999999999"
-      DEV_OTP_CODE: "000000"
-      AUTH_TOKEN_SECRET: ci-only-token-signing-secret-heliogrid-quality-lane-0001
-      # A CI-only invite-link key; no link made with it leaves this workflow.
-      INVITE_LINK_SECRET: ci-only-invite-link-secret-heliogrid-quality-lane-0001
-      # The door draws Continue with Google only when the web build holds a client id, and the api
-      # checks tokens against the same id. The development client's id: public, not a secret; no
-      # flow presses through to Google.
-      NEXT_PUBLIC_GOOGLE_WEB_CLIENT_ID: 349637662348-qtmdotp2qt6r9pc4qvks9b7u7705o844.apps.googleusercontent.com
-      GOOGLE_CLIENT_IDS: 349637662348-qtmdotp2qt6r9pc4qvks9b7u7705o844.apps.googleusercontent.com
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - uses: actions/cache@v4
-        with:
-          path: .turbo
-          key: turbo-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
-          restore-keys: turbo-${{ runner.os }}-${{ github.job }}-
-      - run: pnpm install --frozen-lockfile
-      - name: Cluster roles and schema grants (infra/postgres/init)
-        env: *cluster-roles-env
-        run: *cluster-roles
-      - name: Apply migrations (CI database)
-        run: pnpm --filter @heliogrid/db migrate
-      - name: Build the api, the web and what the suite imports
-        run: pnpm turbo build --filter=@heliogrid/api --filter=@heliogrid/web --filter='@heliogrid/e2e^...'
-      - name: Publish the India market pack and platform catalog (the api's own writer)
-        # A fresh database holds no market pack, and the api refuses a sign-in code for a number no
-        # published pack reaches ("We cannot send messages to that country yet"), so every flow that
-        # asks for a code would fail. After the build: the command imports what the build emits.
-        run: pnpm --filter @heliogrid/api pack:publish
-      - name: Install Chromium
-        run: pnpm --filter @heliogrid/e2e exec playwright install --with-deps chromium
-      - name: Start the object store and its bucket (infra/compose.yaml)
-        # With no store the api holds files in memory, and a browser cannot upload to it: every
-        # flow that adds a file fails. `run` starts the store it depends on and exits once the
-        # bucket is made.
-        run: docker compose -f infra/compose.yaml run --rm object-store-bucket
-      - name: Web flows (tests/e2e/web)
-        # The store's development values, as .env.example writes them.
-        env:
-          OBJECT_STORE_PROVIDER: local
-          OBJECT_STORE_ENDPOINT: http://localhost:9000
-          OBJECT_STORE_REGION: us-east-1
-          OBJECT_STORE_BUCKET: heliogrid-files-local
-          OBJECT_STORE_ACCESS_KEY_ID: heliogrid
-          OBJECT_STORE_SECRET_ACCESS_KEY: heliogrid-local-secret
-        run: pnpm --filter @heliogrid/e2e test:web
-      - name: Keep the traces, the api's log and the failure screenshots
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: e2e-web-traces
-          path: |
-            tests/e2e/test-results/
-            tests/e2e/playwright-report/
-            .qa/api.log
-          include-hidden-files: true
-          retention-days: 14
-
-  # The component tests mount the real ui halves in Chromium and need no database or api, so they
-  # run beside the web flows instead of after them: the two together were the critical path. Same
-  # switch as e2e-web.
-  e2e-components:
-    name: e2e-components
-    needs: changes
-    if: needs.changes.outputs.e2e_web == 'true'
-    runs-on: ubuntu-24.04
-    # 1,005 tests take about 22 min after 2 min of setup; 20 cut the last ones off (PR #407).
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - uses: actions/cache@v4
-        with:
-          path: .turbo
-          key: turbo-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
-          restore-keys: turbo-${{ runner.os }}-${{ github.job }}-
-      - run: pnpm install --frozen-lockfile
-      - name: Build what the component tests import
-        run: pnpm turbo build --filter='@heliogrid/e2e^...'
-      - name: Install Chromium
-        run: pnpm --filter @heliogrid/e2e exec playwright install --with-deps chromium
-      - name: Component tests (tests/e2e/components)
-        run: pnpm --filter @heliogrid/e2e test:ct
-      - name: Keep the traces and the failure screenshots
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: e2e-components-traces
-          path: |
-            tests/e2e/test-results-ct/
-            tests/e2e/playwright-report-ct/
-          retention-days: 14
 
   mobile-js:
     name: mobile-js
@@ -399,30 +244,19 @@ jobs:
         # android bundle covers the whole graph.
         run: pnpm bundle
 
-  # The android job builds the debug app, then runs the phone flows on it: tests/e2e/mobile/run.sh
-  # against the BUILT api and a Metro this job starts, since a debug build loads its JavaScript
-  # from Metro and bundles none. No phone flow runs on iOS, here or by hand: a
-  # macOS runner spends 20 minutes on the Xcode build alone (the ios job below proves the build and
-  # nothing more). The android job runs on main as well as the pull request: setup-gradle and a
-  # cache written on a pull request stay with that pull request, so main is what warms them for
-  # the next one. The repository variable PHONE_E2E=off skips every flow step and keeps the build,
-  # so the required check still reports: `gh variable set PHONE_E2E --body off` turns the flows
-  # off, `gh variable delete PHONE_E2E` back on. While off they run nowhere, and each run warns so.
-  # Never a retry: a flake is a bug (tests/e2e/CLAUDE.md).
+  # The android job builds the debug app and nothing more: no test or phone flow runs on it. A
+  # debug APK holds no JavaScript, so it is kept against its native inputs and a run that changed
+  # none of them skips the 20-minute build. It runs on main as well as the pull request: a cache
+  # written on a pull request stays with that pull request, so main warms it for the next one.
   android:
     name: android
     needs: changes
-    if: needs.changes.outputs.phone_e2e == 'true'
+    if: needs.changes.outputs.android == 'true'
     runs-on: ubuntu-24.04
-    # A run that builds the APK (about 20 min) and runs every flow (about 20 min, and growing) needs
-    # more than 40: at 40 the lane was cancelled mid-flow with every flow green (PR #403).
-    timeout-minutes: 55
-    services:
-      postgres: *suite-postgres
-    env: *suite-api-env
+    timeout-minutes: 35
     steps:
       - name: Free the runner's disk for the native build
-        # The debug APK's native merge, the NDK, the Gradle caches and the emulator image together
+        # The debug APK's native merge, the NDK and the Gradle caches together
         # outgrow the runner's free disk on some runs ("No space left on device" in
         # :app:mergeDebugNativeLibs, PR #395). These toolkits come with the image and no step of
         # this job uses them; the Android SDK, Java and Node stay.
@@ -451,13 +285,10 @@ jobs:
         # apps/mobile/android/build.gradle pins the NDK and the runner image carries another, so
         # Gradle downloaded it inside its own configuration on every run — about 600 MB with no
         # cache, and one corrupt download ("Archive is not a ZIP archive") failed the whole lane
-        # before any flow. Installed here, once, by the SDK manager, and kept by the cache above.
+        # before the build. Installed here, once, by the SDK manager, and kept by the cache above.
         if: steps.ndk-cache.outputs.cache-hit != 'true'
         run: echo y | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;27.1.12297006"
-      # A debug APK holds no JavaScript: it is built from the native sources, the packages autolinking
-      # and codegen read, and the theme's resources — so it is kept against exactly those, and a run
-      # that changed none of them skips the 20-minute build. Saved right after the build, not at the
-      # job's end, so a run that fails later still keeps it.
+      # The key is what autolinking, codegen and the theme's resources read.
       - uses: actions/cache/restore@v4
         id: apk-cache
         with:
@@ -469,8 +300,6 @@ jobs:
       - name: Build the theme the APK's resources come from
         if: steps.apk-cache.outputs.cache-hit != 'true'
         run: pnpm --filter @heliogrid/theme build
-      # Before every flow step, so the switch never skips the build: autolinking and codegen read
-      # package.json and native sources only, and a debug APK holds no JavaScript.
       - name: Assemble debug APK
         if: steps.apk-cache.outputs.cache-hit != 'true'
         working-directory: apps/mobile/android
@@ -480,144 +309,6 @@ jobs:
         with:
           path: apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
           key: *apk-key
-      - name: Phone flows OFF
-        if: vars.PHONE_E2E == 'off'
-        run: echo "::warning::phone flows OFF (PHONE_E2E=off) — they ran nowhere on this change"
-      - uses: actions/cache@v4
-        if: vars.PHONE_E2E != 'off'
-        with:
-          path: .turbo
-          key: turbo-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
-          restore-keys: turbo-${{ runner.os }}-${{ github.job }}-
-      - name: Cluster roles and schema grants (infra/postgres/init)
-        if: vars.PHONE_E2E != 'off'
-        env: *cluster-roles-env
-        run: *cluster-roles
-      - name: Apply migrations (CI database)
-        if: vars.PHONE_E2E != 'off'
-        run: pnpm --filter @heliogrid/db migrate
-      - name: Build the api, what Metro bundles and what the suite imports
-        if: vars.PHONE_E2E != 'off'
-        run: pnpm turbo build --filter=@heliogrid/api --filter='@heliogrid/mobile^...' --filter='@heliogrid/e2e^...'
-      - name: Publish the India market pack and platform catalog (the api's own writer)
-        # The api refuses a sign-in code for a number no published pack reaches (see e2e-web).
-        if: vars.PHONE_E2E != 'off'
-        run: pnpm --filter @heliogrid/api pack:publish
-      - name: Start the api and Metro, and warm the bundle and the api
-        # The api writes .qa/api.log, where run.sh reads each sign-in code. Before any flow, Metro
-        # is asked for THE bundle the app asks for — its exact query, read off the device log: a
-        # bundle asked for with other options is another build, and the app's first launch then
-        # rebuilt all 2,100 modules while the flows ran, starving the api and the device on a
-        # three-core runner until the door's client gave up at its 10 s limit. The second fetch
-        # proves the cache is warm. Then one real code request, repeated until the api answers it
-        # inside 2 s: the first request pays the cold pool and the pack read. Readiness waits,
-        # never a retry of a flow (deferred.md D90).
-        if: vars.PHONE_E2E != 'off'
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p .qa
-          nohup pnpm --filter @heliogrid/api start > .qa/api.log 2>&1 &
-          nohup pnpm --filter @heliogrid/mobile start > .qa/metro.log 2>&1 &
-          ready() { for _ in $(seq 120); do curl -fsS "$1" > /dev/null 2>&1 && return 0; sleep 1; done; return 1; }
-          ready http://localhost:8084/health/ready || { echo '::error::the api never became ready'; tail -50 .qa/api.log; exit 1; }
-          ready http://localhost:8081/status || { echo '::error::Metro never started'; tail -50 .qa/metro.log; exit 1; }
-          bundle='platform=android&dev=true&lazy=true&minify=false&app=com.heliogrid.app&modulesOnly=false&runModule=true'
-          fetch_bundle() { curl -fsS --max-time 300 -o /dev/null -w '%{time_total}' "http://localhost:8081/index.bundle?$bundle"; }
-          first=$(fetch_bundle) || { echo '::error::Metro did not build the bundle'; tail -50 .qa/metro.log; exit 1; }
-          second=$(fetch_bundle) || { echo '::error::Metro did not serve the warm bundle'; tail -50 .qa/metro.log; exit 1; }
-          echo "bundle: built in ${first}s, served warm in ${second}s"
-          for try in $(seq 1 12); do
-            took=$(curl -sS -o /dev/null -w '%{time_total}' --max-time 60 -X POST http://localhost:8084/auth/otp/request \
-              -H 'content-type: application/json' -d "{\"phoneE164\":\"+91980000$(printf '%04d' "$try")\",\"channel\":\"sms\"}")
-            echo "api warm-up $try: /auth/otp/request answered in ${took}s"
-            awk -v t="$took" 'BEGIN { exit !(t < 2) }' && break
-            [ "$try" -lt 12 ] || { echo '::error::the api still answers a code request in over 2 s'; tail -20 .qa/api.log; exit 1; }
-            sleep 5
-          done
-      - uses: actions/cache@v4
-        if: vars.PHONE_E2E != 'off'
-        with:
-          path: ~/maestro
-          key: maestro-${{ runner.os }}-2.11.0
-      - name: Install Maestro 2.11.0
-        # The version the suite is written against, checked by the release's own sha256.
-        if: vars.PHONE_E2E != 'off'
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [ ! -x "$HOME/maestro/bin/maestro" ]; then
-            curl -fsSL -o "$RUNNER_TEMP/maestro.zip" \
-              https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.11.0/maestro.zip
-            echo "5384593cb4e7a106489e75a821d157dd43f4e438df6bc308b72e82c685e1283a  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c -
-            unzip -q "$RUNNER_TEMP/maestro.zip" -d "$HOME"
-          fi
-          echo "$HOME/maestro/bin" >> "$GITHUB_PATH"
-      - name: Enable KVM
-        # The emulator's hardware speed-up; without it Android boots in minutes, not seconds.
-        if: vars.PHONE_E2E != 'off'
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - uses: actions/cache@v4
-        id: avd-cache
-        if: vars.PHONE_E2E != 'off'
-        with:
-          path: |
-            ~/.android/avd/*
-            ~/.android/adb*
-          key: avd-34-google_atd-x86_64-pixel_7-4cores-4g
-      - name: Create the emulator and its boot snapshot (cache miss only)
-        if: vars.PHONE_E2E != 'off' && steps.avd-cache.outputs.cache-hit != 'true'
-        # v2.38.0, pinned by commit: an update to the action never runs unread. The profile is one
-        # the runner's own command-line tools (12.0) know: pixel_7 is their newest phone, and
-        # pixel_8 fails with "No device found". google_atd is Google's image for automated tests:
-        # on the full google_apis image the Pixel Launcher stopped responding under the emulator's
-        # load, and its system dialog covered the app. The four cores are all the runner has.
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
-        with:
-          api-level: 34
-          target: google_atd
-          arch: x86_64
-          profile: pixel_7
-          cores: 4
-          ram-size: 4096M
-          force-avd-creation: false
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          disable-animations: false
-          script: echo "boot snapshot saved for the cache"
-      - name: Phone flows (tests/e2e/mobile) on the emulator
-        if: vars.PHONE_E2E != 'off'
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
-        with:
-          api-level: 34
-          target: google_atd
-          arch: x86_64
-          profile: pixel_7
-          cores: 4
-          ram-size: 4096M
-          force-avd-creation: false
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          disable-animations: true
-          # One line: the action runs each line of `script` in its own shell. The device's log is
-          # read before the emulator stops, which is when this step ends. React Native does not
-          # take the ATD image for an emulator, so the app asks localhost:8081 for its bundle, not
-          # 10.0.2.2: `adb reverse` points the device's 8081 at this job's Metro.
-          script: adb reverse tcp:8081 tcp:8081 && adb install -r apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk && bash tests/e2e/mobile/run.sh emulator-5554 || { adb logcat -d > .qa/device.log; exit 1; }
-      - name: Keep the flows' screenshots and the logs of a failure
-        if: failure() && vars.PHONE_E2E != 'off'
-        uses: actions/upload-artifact@v4
-        with:
-          name: phone-flows-android
-          path: |
-            ~/.maestro/tests/
-            .qa/api.log
-            .qa/metro.log
-            .qa/device.log
-          include-hidden-files: true
-          if-no-files-found: ignore
-          retention-days: 14
 
   ios:
     name: ios

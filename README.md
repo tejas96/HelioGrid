@@ -64,7 +64,7 @@ authoritative doc for that layer; this table is only the index.
 | `packages/theme` | Tokens, semantic layer and the RN theme object — GENERATED from the live design system, never hand-edited | — |
 | `packages/ui` | The design system, BOTH platforms: one folder per component as `<Name>.tsx` (web) + `<Name>.native.tsx` (RN) over one shared `<Name>.types.ts` | — |
 | `tests/invariants` | Cross-cutting invariant checks (tenancy, enum parity, schema parity, format rendering) against real state | [tests/invariants/CLAUDE.md](tests/invariants/CLAUDE.md) |
-| `<package>/tests` | Unit tests for the logic layers only — the set in `packages/config/unit-test-packages.json` (`pnpm test:unit`) | [testing law](.claude/rules/testing.md) |
+| `<package>/tests` | Unit tests, frozen: kept, never run by a check, none added | [architecture](docs/engineering/architecture.md) |
 | `docs/` | How THIS REPO is built — architecture, tech stack, gates, ADRs | — |
 | `docs/prd/` | **What the product does** — product overview, personas, journey, 8 foundations, 13 modules, and the screens register | — |
 | `docs/tasks/` | Per-module build tasks, written to as work completes | — |
@@ -117,7 +117,7 @@ pnpm --filter @heliogrid/db migrate       # schema: 0001 is the market pack
 pnpm --filter @heliogrid/api pack:publish # seeds the India pack as revision 1 and the India platform catalog
 brew install gitleaks                      # the pre-commit secret scan needs it; the hook refuses to run without it
 # Sign in locally with any +91 number: the code is in the api log (`Message for +91…`), no SMS.
-pnpm check:all                            # build · lint · typecheck · duplication · freshness · unit tests · invariants (needs oasdiff, Prerequisites)
+pnpm check:all                            # build · lint · typecheck · duplication · freshness · invariants (needs oasdiff, Prerequisites)
 ```
 
 This block is the full cold start; the header of `.env.example` is its short form.
@@ -221,12 +221,11 @@ All run from the repo root unless noted. Per-package equivalents: `pnpm --filter
 | `pnpm turbo build` | Build every package (respects the dependency graph — safe to run anytime) |
 | `pnpm typecheck` | `turbo run typecheck` across every package |
 | `pnpm test` | `turbo run test` — runs `tests/invariants/` against real state |
-| `pnpm test:unit` | vitest over `<package>/tests/**/*.test.ts` — the LOGIC layers only, never the frontend (owner ruling 2026-09-03) |
-| `pnpm test:coverage` | the same with a coverage report — read it to find the edge cases you missed |
+| `pnpm test:unit` | vitest over the frozen `<package>/tests/**/*.test.ts` — no check runs it (`CLAUDE.md` §3) |
 | `pnpm lint` | Biome with its plugins (zero warnings, zero errors), dependency-cruiser, sherif and `turbo boundaries` (the package-tag dependency allowlists) |
 | `pnpm lint:fix` | `biome check --write .` — formats and auto-fixes what Biome can fix |
 | `pnpm check` | **While building**, after each change — what it runs is `CLAUDE.md` §5. Fast, and never the proof |
-| `pnpm check:all` | **CI's `quality` job** (locally only to reproduce a red `quality` job): build → lint → typecheck → `check:dupes` → `check:openapi` → `check:catalogs` → `test:unit` → `test` (the invariants; the database ones skip loudly without `DATABASE_URL`). Build runs first — dependency-cruiser resolves workspace edges through `dist/`, so linting an unbuilt checkout is partially blind. |
+| `pnpm check:all` | **CI's `quality` job** (locally only to reproduce a red `quality` job): build → lint → typecheck → `check:dupes` → `check:openapi` → `check:catalogs` → `test` (the invariants; the database ones skip loudly without `DATABASE_URL`). Build runs first — dependency-cruiser resolves workspace edges through `dist/`, so linting an unbuilt checkout is partially blind. |
 | `pnpm precommit` | What the git hook runs automatically: Biome on the staged files (zero warnings), gitleaks on the staged change (fails closed without gitleaks), and a typecheck of the packages the commit changes |
 | `pnpm check:openapi` | Re-emits `packages/contracts/openapi/openapi.json` and fails when it changed, then judges it with oasdiff (the version CI pins) against the branch's base on `origin/main` and fails on a breaking change — commit the fresh spec |
 | `pnpm check:catalogs` | Re-extracts the i18n catalogs and fails when they changed — commit the fresh catalogs |
@@ -236,10 +235,9 @@ CI (`.github/workflows/ci.yml`) has one job that always runs, `quality`: a Gitle
 scan, the append-only migration guard, the cluster roles and migrations applied to a real CI
 Postgres, the pinned `oasdiff` (by version and sha256), then `pnpm check:all`, whose
 `check:openapi` runs the breaking-change judge. A `changes` job switches the other lanes on by path:
-`e2e-web` (the web flows) and `e2e-components` (the component tests), side by side, whenever the
-web, the api, a package or the suite changes, `mobile-js` (the Metro bundle, whenever `apps/mobile` or a package mobile bundles
-changes), `android` (the native build and the phone flows on an emulator, whenever native files, the
-api, a package, `infra/postgres` or the phone flows change) and `ios` (the native build on pull
+`mobile-js` (the Metro bundle, whenever `apps/mobile` or a package mobile bundles
+changes), `android` (the native build, whenever its native files, the mobile `package.json`, the
+theme or the lockfile change) and `ios` (the native build on pull
 requests, only when native files, the mobile `package.json` or the lockfile change). Markdown never counts. A skipped lane reports success, so
 every lane is safe to require on `main`.
 
