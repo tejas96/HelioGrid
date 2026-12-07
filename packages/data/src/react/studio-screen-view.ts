@@ -24,7 +24,6 @@ import type {
   SunlightKey,
   SunShadeFar,
   SunShadeShown,
-  ViewPlace,
 } from '@heliogrid/domain';
 import type { LidarScreen } from './lidar-view';
 import type { LineUpScreen } from './line-up-view';
@@ -34,7 +33,7 @@ import type { RoofModelShown } from './roof-model-shown';
 import type { RoofSheetRowMoves, RoofSheetRowsState } from './roof-sheet-rows-view';
 import type { RoofMoves, RoofPlaceMoves, RoofStepView } from './roof-step-view';
 import type { RoofsPanelMoves, RoofsPanelView } from './roofs-panel-view';
-import type { DrawnCuts, HeightLayer, SceneShadeField } from './site-layer';
+import type { HeightLayer } from './site-layer';
 import type { StreetSunlight } from './street-sunlight-view';
 import type { SkyFacts, StudioEditing, StudioPicture } from './studio-document-state';
 import type { HeldView } from './studio-held-view';
@@ -77,8 +76,6 @@ export interface StudioMoves
   see(view: StudioView): void;
   /** The three pictures shown or put away. */
   showPictures(open: boolean): void;
-  /** The View panel (the views, metres or feet) shown or put away. */
-  showView(open: boolean): void;
   /** The phone's system back (`studioBack`): `false` with nothing open to close. */
   back(): boolean;
 }
@@ -115,13 +112,8 @@ export interface StudioScreen
     readonly say: SiteSay | null;
     /** Asks the site data again, after a source did not answer. */
     readonly retry: () => void;
-    /** Every area's grids: the scan and the height map's shadows are built from them. */
+    /** Every area's grids: the scan is built from them. */
     readonly layers: readonly HeightLayer[];
-    /**
-     * The height map as what casts the 3D view's shadows, cut under the roofs given (I4); `null`
-     * until the site's grids come. The same maker while the grids and the line-up stay.
-     */
-    readonly shadeFieldOf: (drawn: DrawnCuts) => SceneShadeField | null;
     /** The Heights key's two ends, in metres above the ground; `null` with no heights. */
     readonly key: { readonly lowM: number; readonly highM: number } | null;
     /** The studio's own line-up of the map; `null` where it found none. */
@@ -194,12 +186,8 @@ export interface StudioScreen
   readonly canRedo: boolean;
   /** How the model is seen now; the studio opens on the flat top view. */
   readonly view: StudioView;
-  /** The views on offer, each open or waiting with its reason. */
-  readonly views: readonly ViewPlace[];
   /** The three pictures are open to pick from. */
   readonly picturesOpen: boolean;
-  /** The View panel is open. */
-  readonly viewOpen: boolean;
   /**
    * The scene's light: the true sun at the bar's moment, up or down, else the real sun for the site
    * now, or its noon after dark; `null` before the site is placed.

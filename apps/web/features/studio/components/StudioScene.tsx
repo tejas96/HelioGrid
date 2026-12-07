@@ -31,7 +31,6 @@ import { StudioSunLight, useShadowBox } from './StudioSceneLight';
 import { SceneSun } from './StudioSceneSun';
 import { StageColour, StudioSceneSky, stageColourOf } from './StudioSkyDome';
 import { useSunPath } from './StudioSunSky';
-import { ScanShadeContext, scanShadeValues } from './scan-shade';
 import { SceneCannotStart } from './scene-cannot-start';
 import { ContextKept } from './scene-context-kept';
 import { FrameClock, PinFollower } from './scene-followers';
@@ -127,8 +126,8 @@ export interface StudioSceneProps {
 
 /**
  * The studio's one canvas (`T-M05-002a`): the site's ground with its picture, the pin, the real sun
- * for the place and the hour, and a camera that flies between the top view, the 3D view and the
- * side views. It draws only when something changes, and as much detail as the device keeps smooth.
+ * for the place and the hour, and a camera that flies between the top view and the 3D view. It
+ * draws only when something changes, and as much detail as the device keeps smooth.
  */
 export function StudioScene({
   picture,
@@ -196,8 +195,6 @@ export function StudioScene({
   // The same room while the picture, its stretch and the scan's ground stay.
   const scanGround = lidar.ground;
   const sharpness = useMemo(() => sharpnessOf(picture, pictureScale), [picture, pictureScale]);
-  // The height map's shade, as every material of this scene reads it: one set for the canvas.
-  const scanShade = useMemo(scanShadeValues, []);
   const clear = useMemo(
     () => cameraRoomOf(scanGround, picture, pictureScale),
     [scanGround, picture, pictureScale],
@@ -228,107 +225,104 @@ export function StudioScene({
         {/* The far ground fades into the page; the camera rig sets how far, from its own distance. */}
         <fog attach="fog" args={[stageStart, CAMERA_START.far, CAMERA_START.far]} />
         <StageColour colour={stage} />
-        <ScanShadeContext value={scanShade}>
-          <StudioSunLight
-            key={look.shadowMapPx}
-            light={light}
+        <StudioSunLight
+          key={look.shadowMapPx}
+          light={light}
+          palette={palette}
+          shadowMapPx={look.shadowMapPx}
+          room={shadowRoom}
+          sunOpen={sunSky !== null}
+          lidar={lidar.on}
+        />
+        <StudioSceneSky shown={skyShown} sky={daySky} palette={palette} />
+        <SceneSun
+          sunSky={sunSky}
+          path={sunPath}
+          free={free}
+          clear={clear}
+          palette={palette}
+          scanShown={lidar.scan !== null}
+        />
+        <StudioScaleTween scale={readScale} still={still} factor={sizing}>
+          <StudioGround
+            picture={picture}
+            pictureScale={pictureScale}
             palette={palette}
-            shadowMapPx={look.shadowMapPx}
-            room={shadowRoom}
-            sunOpen={sunSky !== null}
-            lidar={lidar.on}
+            hidden={scanGround !== null}
+            dim={lidar.on}
+            onSharp={setSharp}
+            onAround={setAround}
+            onOwnTop={setOwnTop}
+            shift={shift}
+            under={lineUp.under}
+            see={lineUp.see}
+            underScale={designScale}
+            glide={lineUp.glide}
           />
-          <StudioSceneSky shown={skyShown} sky={daySky} palette={palette} />
-          <SceneSun
-            sunSky={sunSky}
-            light={light}
-            path={sunPath}
-            free={free}
-            clear={clear}
-            palette={palette}
-            scanShown={lidar.scan !== null}
-          />
-          <StudioScaleTween scale={readScale} still={still} factor={sizing}>
-            <StudioGround
-              picture={picture}
-              pictureScale={pictureScale}
-              palette={palette}
-              hidden={scanGround !== null}
-              dim={lidar.on}
-              onSharp={setSharp}
-              onAround={setAround}
-              onOwnTop={setOwnTop}
-              shift={shift}
-              under={lineUp.under}
-              see={lineUp.see}
-              underScale={designScale}
-              glide={lineUp.glide}
+          {plan !== null && view === 'top' ? (
+            <StudioPlanLines
+              plan={plan}
+              ink={picture.kind === 'none' ? palette['text-primary'] : palette['scene-mark']}
+              halo={picture.kind === 'none' ? null : palette['scene-shade']}
+              glow={palette['scene-line']}
             />
-            {plan !== null && view === 'top' ? (
-              <StudioPlanLines
-                plan={plan}
-                ink={picture.kind === 'none' ? palette['text-primary'] : palette['scene-mark']}
-                halo={picture.kind === 'none' ? null : palette['scene-shade']}
-                glow={palette['scene-line']}
-              />
-            ) : null}
-            <PinFollower label={pinLabel} screen={screen} />
-            <StudioRoofs
-              scene={roofScene}
-              view={view}
-              still={still}
-              palette={palette}
-              top={roofTop}
-              pictureComing={roofsPictureComing(picture, { sharp, around }, ownTop, onSharp)}
-              rise={rise}
-              sizing={sizing}
-              marks={roofMarks}
-              screen={screen}
-              motion={roofMotion}
-            />
-            {objects.flat ? (
-              <StudioObjectsFlat objects={objects} palette={palette} />
-            ) : (
-              <StudioObjects
-                things={objects.shown}
-                palette={palette}
-                sunLabel={objects.sunLabel}
-                lengths={objects.lengths}
-                openLength={objects.openLength}
-                guides={objects.guides}
-                guidesUpM={objects.guidesUpM}
-                measure={objects.measure}
-              />
-            )}
-            <ObjectsFollower nodes={objects.nodes} objects={objects} screen={screen} free={free} />
-            <StudioLineUpMarks {...lineUp.marks} />
-            {/* In the top view and the 3D view alike (board frames 2 and 21): the road view lives in both. */}
-            {road === null ? null : <StudioRoadMark road={road} screen={screen} />}
-          </StudioScaleTween>
-          <StudioLidarLayer
-            {...lidar}
-            screen={screen}
-            palette={palette}
-            seeThrough={look.seeThroughScan}
-          />
-          <StudioCameraRig
+          ) : null}
+          <PinFollower label={pinLabel} screen={screen} />
+          <StudioRoofs
+            scene={roofScene}
             view={view}
-            free={free}
             still={still}
-            heldView={heldView}
-            clear={clear}
-            sharpness={sharpness}
-            drive={drive}
-            onTurn={onTurn}
-            onZoomEnds={onZoomEnds}
-            fit={rigFit}
-            frameOn={frameOn}
-            reveal={reveal}
-            arrowHeld={arrowHeld}
-            lidar={lidar.on}
-            sun={sunPath.frame}
+            palette={palette}
+            top={roofTop}
+            pictureComing={roofsPictureComing(picture, { sharp, around }, ownTop, onSharp)}
+            rise={rise}
+            sizing={sizing}
+            marks={roofMarks}
+            screen={screen}
+            motion={roofMotion}
           />
-        </ScanShadeContext>
+          {objects.flat ? (
+            <StudioObjectsFlat objects={objects} palette={palette} />
+          ) : (
+            <StudioObjects
+              things={objects.shown}
+              palette={palette}
+              sunLabel={objects.sunLabel}
+              lengths={objects.lengths}
+              openLength={objects.openLength}
+              guides={objects.guides}
+              guidesUpM={objects.guidesUpM}
+              measure={objects.measure}
+            />
+          )}
+          <ObjectsFollower nodes={objects.nodes} objects={objects} screen={screen} free={free} />
+          <StudioLineUpMarks {...lineUp.marks} />
+          {/* In the top view and the 3D view alike (board frames 2 and 21): the road view lives in both. */}
+          {road === null ? null : <StudioRoadMark road={road} screen={screen} />}
+        </StudioScaleTween>
+        <StudioLidarLayer
+          {...lidar}
+          screen={screen}
+          palette={palette}
+          seeThrough={look.seeThroughScan}
+        />
+        <StudioCameraRig
+          view={view}
+          free={free}
+          still={still}
+          heldView={heldView}
+          clear={clear}
+          sharpness={sharpness}
+          drive={drive}
+          onTurn={onTurn}
+          onZoomEnds={onZoomEnds}
+          fit={rigFit}
+          frameOn={frameOn}
+          reveal={reveal}
+          arrowHeld={arrowHeld}
+          lidar={lidar.on}
+          sun={sunPath.frame}
+        />
       </Canvas>
     </SceneCannotStart>
   );

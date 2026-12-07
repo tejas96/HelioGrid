@@ -78,7 +78,6 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const units = session.user?.unitPreference ?? 'metric';
   const [seen3d, setSeen3d] = useState(false);
   const [picturesOpen, setPicturesOpen] = useState(false);
-  const [viewOpen, setViewOpen] = useState(false);
   const pin = opened === null ? null : opened.site.pin;
   const turn = useEditTurn(canEdit, designId, queue, documentQuery.refetch);
   useSaveRetries(queue, saving);
@@ -196,7 +195,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const draw = drawOf(sheet, toView, roof.moves);
   const objects = useStudioObjects({
     ...{ roofClosed, document, latest, change, editable, site, pin, shown, scene: model.scene },
-    ...{ toThreeD: () => see('3d'), closeOthers: () => allClosed(panel, sheet) && lidarAct(OFF) },
+    ...{ toTop: () => see('top'), closeOthers: () => allClosed(panel, sheet) && lidarAct(OFF) },
     ...{ designFull: full, closeFull },
     toRoof: draw,
     ...{ sunOpen: sun.view.sunBar.view !== null, steps },
@@ -226,17 +225,16 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const moves = useStudioScreenMoves({
     ...{ roof, sheet, place, panel, stairs, sun, numbers, latest, change, faces, undoRedo, lidar },
     ...{ session, documentQuery, queue, see, draw, step, act, roofSheet, road, closeFull },
-    ...{ setPictureSeen, picturesOpen, setPicturesOpen, viewOpen, setViewOpen, lineUp, view, own },
+    ...{ setPictureSeen, picturesOpen, setPicturesOpen, lineUp, view, own },
   });
   const ownMoves = useStableMoves(own.moves);
   const roofsOpen = panel.view.panel.open === 'roofs' || panel.view.panel.open === 'picker';
   const sheetOpen = roofSheet !== null;
   const { cardOpen } = own.view;
-  const menuOpen = picturesOpen || viewOpen;
   const lining = lineUpJobOf(lineUp.sheet);
   const focus = useStudioFocus({
     job: roof.view.job,
-    open: { roofs: roofsOpen, sheet: sheetOpen, picture: cardOpen, menu: menuOpen, lining },
+    open: { roofs: roofsOpen, sheet: sheetOpen, picture: cardOpen, menu: picturesOpen, lining },
     view,
     canEdit: editable,
     hasRoof: roofClosed,
@@ -275,7 +273,6 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     units,
     rail: objects.rail,
     view,
-    views,
     ...roof.view,
     shown,
     ...sheet.state,
@@ -295,7 +292,6 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     heldView,
     roofNames,
     picturesOpen,
-    viewOpen,
     ...sun.view,
     ...useUndoRedo(editable, roofStep, history, steps.step),
     focus,

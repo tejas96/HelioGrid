@@ -6,6 +6,7 @@ import type {
   ObjectDrawn,
   ObjectForm,
   ObjectFoundGroup,
+  ObjectGroup,
   ObjectKind,
   ObjectNumber,
   ObjectRows,
@@ -249,12 +250,6 @@ export interface ObjectsMoves {
   readonly placePreview: () => void;
 }
 
-/** One thing in the Objects list. */
-export interface ObjectListed {
-  readonly id: string;
-  readonly kind: ObjectKind;
-}
-
 /**
  * What the 3D scene draws of the step, which moves with the model (a roof's height in hand): its
  * own fields of the studio, so the step's view stays one object through a slide.
@@ -290,8 +285,8 @@ export interface ObjectsDrawn {
 export interface ObjectsScreen {
   /** The Objects step is in hand. */
   readonly here: boolean;
-  /** The things on the design, by name, for the Objects list: the same while none changes. */
-  readonly list: readonly ObjectListed[];
+  /** The Objects list by kind (`objectGroupsOf`): the same while the design does not change. */
+  readonly groups: readonly ObjectGroup[];
   /** The things on the design. */
   readonly count: number;
   readonly state: ObjectsStepState;

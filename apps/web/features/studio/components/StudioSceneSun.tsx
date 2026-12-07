@@ -1,20 +1,18 @@
 'use client';
-import type { SceneLightView } from '@heliogrid/data/react';
 import type { ThemePalette } from '@heliogrid/theme';
 import type { SunSkyShown } from '../hooks/use-sun-sky';
 import type { ClearGround } from './camera-limits';
-import { StudioSiteShade } from './StudioSiteShade';
+import { StudioShadeCatcher } from './StudioShadeCatcher';
 import { StudioSunDay, StudioSunNow, type useSunPath, useSunRound } from './StudioSunSky';
 
 /**
  * The sun's part of the scene while the time strip is open: the day's path, ghosts and hour dots,
  * drawn once for the day; the sun's disc with its time, which alone moves with a play; and — where
- * no scan stands round the roofs to cast its own — the height map's shadows, so nothing is shaded
- * twice.
+ * no scan stands round the roofs — the model's shadows caught on the picture. In LiDAR the scan
+ * catches them itself, with the neighbours' and the trees'.
  */
 export function SceneSun({
   sunSky,
-  light,
   path,
   free,
   clear,
@@ -22,7 +20,6 @@ export function SceneSun({
   scanShown,
 }: {
   sunSky: SunSkyShown | null;
-  light: SceneLightView;
   path: ReturnType<typeof useSunPath>;
   free: { readonly top: number; readonly bottom: number };
   clear: ClearGround | null;
@@ -44,7 +41,7 @@ export function SceneSun({
           palette={palette}
         />
       )}
-      {scanShown ? null : <StudioSiteShade shade={sunSky.shade} light={light} clear={clear} />}
+      {scanShown ? null : <StudioShadeCatcher clear={clear} />}
     </>
   );
 }

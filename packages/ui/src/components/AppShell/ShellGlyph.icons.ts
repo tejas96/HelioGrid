@@ -194,6 +194,7 @@ export const SHELL_GLYPHS = {
   scales: Lucide.ScaleIcon,
   search: Lucide.SearchIcon,
   send: Lucide.SendIcon,
+  shapes: Lucide.ShapesIcon,
   shield: Lucide.ShieldIcon,
   'shield-check': Lucide.ShieldCheckIcon,
   sidebar: Lucide.PanelLeftIcon,

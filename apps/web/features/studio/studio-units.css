@@ -1,0 +1,36 @@
+/* Metres or feet in the head's end (`StudioUnitsSwitch`): a small pill, its two short words close
+   in, a step clear of the steps. Scoped under `.hg-studio`, so it wins over the studio's own segment
+   size (`studio-lidar.css`) whatever the import order. */
+.hg-studio-units {
+  --hg-units-size: var(--studio-tool);
+  margin-inline-start: var(--sp-1);
+}
+
+.hg-studio .hg-studio-units .hg-segmented-control-segment {
+  height: var(--hg-units-size);
+  min-width: var(--hg-units-size);
+  padding-inline: var(--sp-2);
+}
+
+/* The 44 px target grows up and down only: across, a segment's target ends where its neighbour's
+   starts, and the pill's own start reaches no further than its step clear of the steps. */
+.hg-studio .hg-studio-units .hg-segmented-control-segment::before {
+  inset-block: min(0px, calc((var(--hg-units-size) - var(--touch-min)) / 2));
+  inset-inline: 0;
+}
+
+.hg-studio .hg-studio-units .hg-segmented-control-segment:first-of-type::before {
+  inset-inline-start: calc(-1 * var(--sp-1));
+}
+
+/* A phone: a step smaller than the compass, its words a caption. */
+@media (width < 968px) {
+  .hg-studio-units {
+    --hg-units-size: calc(var(--studio-tool) - var(--sp-1));
+  }
+
+  .hg-studio .hg-studio-units .hg-segmented-control-segment {
+    padding-inline: var(--sp-1);
+    font-size: var(--fs-caption);
+  }
+}

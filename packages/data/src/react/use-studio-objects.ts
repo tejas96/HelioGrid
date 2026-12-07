@@ -44,7 +44,8 @@ export function useStudioObjects(input: {
     readonly lineUp: SiteLineUp;
   };
   readonly pin: Coordinate | null;
-  readonly toThreeD: () => void;
+  /** Into the top view, where every step change lands. */
+  readonly toTop: () => void;
   readonly sunOpen: boolean;
   readonly closeOthers: () => void;
   /** Into the Roof step, drawing a roof — from these corners, ready for Close shape, if any. */
@@ -84,14 +85,16 @@ export function useStudioObjects(input: {
     editable: input.editable,
     here,
     shows: input.steps.withThings,
-    setHere: (on) => setInHand(on ? 'objects' : 'roof'),
+    setHere: (on) => {
+      setInHand(on ? 'objects' : 'roof');
+      input.toTop();
+    },
     scene: input.scene,
     shownRoofs,
     found,
     bumpAt,
     buildingAt,
     groundAt,
-    toThreeD: input.toThreeD,
     closeOthers: input.closeOthers,
     toRoof: (corners) => {
       if (!input.toRoof(corners)) return false;

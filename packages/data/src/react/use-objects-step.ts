@@ -8,7 +8,7 @@ import {
   OBJECT_ROWS_START,
   OBJECTS_STEP_START,
   type ObjectRows,
-  objectKindOf,
+  objectGroupsOf,
   objectSpotAt,
   objectsOf,
   objectsStepAfter,
@@ -54,6 +54,7 @@ export interface ObjectsInput {
    * step draws none and cuts no shade for them; they stay on the design, unseen.
    */
   readonly shows: boolean;
+  /** Into or out of the step: every step change lands in the top view; 3D waits to be asked. */
   readonly setHere: (here: boolean) => void;
   /** The 3D model as drawn, at the places on screen. */
   readonly scene: RoofScene;
@@ -65,8 +66,6 @@ export interface ObjectsInput {
   readonly buildingAt: BuildingReader | null;
   /** The scan's ground at a point on screen: where a neighbour's block stands. */
   readonly groundAt: GroundReader;
-  /** Into the 3D view: the step opens there. */
-  readonly toThreeD: () => void;
   /** Into the Roof step, drawing a roof — from these corners, ready for Close shape, if any. */
   /** `false` when the Roof step could not start drawing (a sheet that would not close). */
   readonly toRoof: (corners: readonly GroundPoint[] | null) => boolean;
@@ -207,7 +206,6 @@ export function useObjectsStep(input: ObjectsInput): {
     open: () => {
       input.closeOthers();
       input.setHere(true);
-      input.toThreeD();
       dispatch({ type: 'reset' });
     },
     leave: () => {
@@ -271,14 +269,11 @@ export function useObjectsStep(input: ObjectsInput): {
   const previewCount = preview.length;
   const aimed = state.job?.kind === 'placing' && hover !== null;
   const aimedBlockM = aimed ? (hover?.block?.height ?? null) : null;
-  const list = useMemo(
-    () => objects.map(({ id, kind }) => ({ id, kind: objectKindOf(kind) })),
-    [objects],
-  );
+  const groups = useMemo(() => objectGroupsOf(document), [document]);
   const stands = useMemo(() => standsOf(shown), [shown]);
   const parts = {
     here,
-    list,
+    groups,
     count,
     state,
     kinds,

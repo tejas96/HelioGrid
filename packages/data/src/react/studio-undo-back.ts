@@ -31,7 +31,6 @@ export interface StudioBackFacts extends StudioOpenFacts {
   closeLidar(): void;
   closePanel(): void;
   closePictures(): void;
-  closeView(): void;
   closeSunCalendar(): void;
   closeSunChart(): void;
   closeSun(): void;
@@ -61,7 +60,6 @@ export function studioBack(facts: StudioBackFacts): boolean {
     picker: facts.closePanel,
     roofs: facts.closePanel,
     pictures: facts.closePictures,
-    view: facts.closeView,
     own: facts.closeOwnPicture,
     // A height the sheet refuses keeps it open, as Done does.
     sheet: facts.closeSheet,
@@ -82,14 +80,6 @@ export function studioBack(facts: StudioBackFacts): boolean {
   };
   close[top]();
   return true;
-}
-
-/** The acts that close the pictures and the View panel, for the way back. */
-export function menusBack(
-  showPictures: (open: boolean) => void,
-  showView: (open: boolean) => void,
-): Pick<StudioBackFacts, 'closePictures' | 'closeView'> {
-  return { closePictures: () => showPictures(false), closeView: () => showView(false) };
 }
 
 /**

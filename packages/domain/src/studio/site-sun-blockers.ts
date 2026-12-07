@@ -204,18 +204,6 @@ function shadeGridsOf(
 }
 
 /**
- * The model's map alone: its layers moved and cut as the model's are, with no drawn roof laid in —
- * what the 3D view's shadows are cast from, the drawn roofs casting their own (`site-shade-field.ts`).
- */
-export function mapLayersOf(
-  areas: readonly { readonly grid: HeightGrid; readonly surround: HeightGrid }[],
-  lineUp: SiteLineUp,
-  cuts: readonly RoofCut[],
-): HeightGrid[] {
-  return shadeGridsOf(areas).map((grid) => layerOf(grid, lineUp, cuts, []));
-}
-
-/**
  * The site's shade model: each area's sharp grid, then its metre one, made into the model's
  * layers; the drawn roofs; the far hills; the place's sky light.
  */

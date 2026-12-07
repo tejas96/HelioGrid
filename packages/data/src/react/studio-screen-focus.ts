@@ -17,7 +17,7 @@ export interface StudioFocusFacts {
     readonly roofs: boolean;
     readonly sheet: boolean;
     readonly picture: boolean;
-    /** The picture panel or the View panel: on a phone it opens at the foot. */
+    /** The picture panel: on a phone it opens at the foot. */
     readonly menu: boolean;
     /** The line-up sheet, or its Match a corner; `null` while closed. */
     readonly lining: 'sheet' | 'match' | null;

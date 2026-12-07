@@ -207,13 +207,13 @@ function atTheFoot(job: FocusJob, phone: boolean): Partial<FocusParts> {
 /** A job's parts in the 3D view, off LiDAR: the looking ones, less what 3D never holds. */
 function partsIn3d(facts: FocusFacts, job: FocusJob, roofs: Partial<FocusParts>): JobParts {
   const sheet: Partial<FocusParts> =
-    job === 'sheet' ? { layers: 'switch', lidar: 'hidden', bottomBar: 'hidden' } : {};
+    job === 'sheet' ? { layers: 'shown', lidar: 'hidden', bottomBar: 'hidden' } : {};
   // The street photo big is its own screen here too (board frame 22).
   if (facts.road === 'big') return { ...LOOKING_TOP, ...ROAD_BIG };
   // The strip, or the street photo beside the design on a phone (board frame 20), takes the tools'
   // place as a sheet does, but the 3D view's × stays with it.
   const alone = (stripAlone(facts) || roadBesideAlone(facts)) && job === 'looking';
-  const strip: Partial<FocusParts> = alone ? { ...ROOFS_ON_PHONE, layers: 'switch' } : {};
+  const strip: Partial<FocusParts> = alone ? { ...ROOFS_ON_PHONE, layers: 'shown' } : {};
   return { ...LOOKING_TOP, ...IN_3D, ...sheet, ...roofs, ...strip };
 }
 
@@ -246,8 +246,8 @@ function partsOfJob(facts: FocusFacts): JobParts {
 }
 
 /**
- * The 3D view draws nothing: no pencil. Its × at the head's start takes the 2D switch's place, so
- * the View menu alone stays; LiDAR has its own ×, which closes LiDAR first. The × follows the
+ * The 3D view draws nothing: no pencil. Its × at the head's start takes the 2D switch's place;
+ * LiDAR has its own ×, which closes LiDAR first. The × follows the
  * switch the job gives, `jobLayers`: with every roof gone the switch to 3D waits, but the way back
  * out of 3D never does.
  */
@@ -258,17 +258,17 @@ function threeDPartsOf(
   inLidar: boolean,
 ): Pick<FocusParts, 'pencil' | 'layers' | 'closeThreeD'> {
   if (facts.view === 'top') return { pencil, layers, closeThreeD: 'hidden' };
-  const withSwitch = jobLayers === 'shown' || jobLayers === 'switch';
+  const withSwitch = jobLayers === 'shown';
   return {
     pencil: 'hidden',
-    layers: layers === 'shown' ? 'menu' : layers === 'switch' ? 'hidden' : layers,
+    layers: 'hidden',
     closeThreeD: withSwitch && !inLidar ? 'shown' : 'hidden',
   };
 }
 
 /**
  * The Objects step keeps only its own tools (`T-M05-003`, owner ruling 2026-12-04): +, the Objects
- * list, Undo, Redo, Sun, View and zoom. The roof's tools — the pencil, Roofs, the magnet, LiDAR and
+ * list, Undo, Redo, Sun and zoom. The roof's tools — the pencil, Roofs, the magnet, LiDAR and
  * Road view — and the roof's own handles and lengths are the Roof step's; the picture is too.
  */
 const OBJECTS_STEP: Partial<FocusParts> = {
@@ -290,11 +290,11 @@ export function focusOf(facts: FocusFacts): FocusParts {
   const parts = partsOfJob(facts);
   // Roofs has nothing to open until a roof stands. A reader draws nothing, and opens Roofs.
   const roofs = facts.hasRoof ? parts.roofs : 'hidden';
-  // 3D has nothing to show before a roof stands: the view menu stays, the switch waits.
-  const layers = facts.hasRoof || parts.layers !== 'shown' ? parts.layers : 'menu';
+  // 3D has nothing to show before a roof stands: the switch waits.
+  const layers = facts.hasRoof ? parts.layers : 'hidden';
   // LiDAR opens on the 3D of the roofs: it waits for a roof too.
   const lidar = facts.hasRoof ? parts.lidar : 'hidden';
-  const withSwitch = layers === 'shown' || layers === 'switch';
+  const withSwitch = layers === 'shown';
   const inLidar = facts.lidar && facts.view !== 'top';
   // The street photo beside the design holds a phone's foot: the Sun tool waits with the others.
   const sun: FocusParts['sun'] =

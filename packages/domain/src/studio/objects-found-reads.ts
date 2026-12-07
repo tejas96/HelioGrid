@@ -34,7 +34,7 @@ export const heightOf = (grid: HeightGrid, c: number, r: number) =>
   grid.heights[r * grid.cols + c] ?? Number.NaN;
 
 /** The cells round one, side or corner, inside the grid. */
-function cellsRound(k: number, cols: number, rows: number): number[] {
+export function cellsRound(k: number, cols: number, rows: number): number[] {
   const c = k % cols;
   const r = (k - c) / cols;
   const round: number[] = [];

@@ -13,7 +13,7 @@ import type { SunBarState } from './use-sun-bar';
 /**
  * What can be open over the studio, top first: the one order the way back (the phone's back, Esc)
  * closes in and the foot is held in (`T-M05-002`). Match a corner, then the line-up sheet; the
- * material picker, Roofs; the pictures and the View panel; a Your picture card or a
+ * material picker, Roofs; the pictures; a Your picture card or a
  * file being read; a roof's sheet; the strip's calendar, the sun chart,
  * then the time strip; LiDAR; the road view; placing the stairs; the job in hand; a picked corner;
  * a picked roof. The road view's own line-up sheet stands over everything, as the picture's does;
@@ -27,7 +27,6 @@ export const STUDIO_ON_TOP = [
   'picker',
   'roofs',
   'pictures',
-  'view',
   'own',
   'sheet',
   'rows',
@@ -65,7 +64,6 @@ export interface StudioOpenFacts {
   readonly rows: boolean;
   readonly panel: 'none' | 'roofs' | 'picker';
   readonly picturesOpen: boolean;
-  readonly viewOpen: boolean;
   /** A roof's sheet. */
   readonly sheetOpen: boolean;
   /** The time strip, and its chart above it. */
@@ -89,7 +87,6 @@ export interface StudioOpenParts {
   readonly lidar: Pick<LidarScreen, 'view'>;
   readonly panel: RoofsPanelView['panel'];
   readonly picturesOpen: boolean;
-  readonly viewOpen: boolean;
   readonly sheetOpen: boolean;
   readonly sunBar: SunBarState;
   readonly stairsPlacing: boolean;
@@ -113,7 +110,6 @@ export function studioOpenOf(parts: StudioOpenParts): StudioOpenFacts {
     rows: lidarOn && view.rows,
     panel: parts.panel.open,
     picturesOpen: parts.picturesOpen,
-    viewOpen: parts.viewOpen,
     sheetOpen: parts.sheetOpen,
     sun: parts.sunBar.view === null ? 'closed' : parts.sunBar.chart ? 'chart' : 'bar',
     sunHeld: lidarOn && lidarHoldsStrip(view),
@@ -143,7 +139,6 @@ export function studioOnTop(facts: StudioOpenFacts): readonly StudioOnTop[] {
     picker: facts.panel === 'picker',
     roofs: facts.panel === 'roofs',
     pictures: facts.picturesOpen,
-    view: facts.viewOpen,
     own: facts.ownPicture !== 'none',
     sheet: facts.sheetOpen,
     rows: facts.rows,

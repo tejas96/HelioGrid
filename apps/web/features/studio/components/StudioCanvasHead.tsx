@@ -22,6 +22,7 @@ import { StudioSizeCard } from './StudioSizeCard';
 import { StudioStepLine } from './StudioStepLine';
 import { StudioStepSwitcher } from './StudioStepSwitcher';
 import { StudioSunBearing } from './StudioSunBearing';
+import { StudioUnitsSwitch } from './StudioUnitsSwitch';
 
 /**
  * The head's middle: the steps, while no job keeps them aside. While another person edits, the place
@@ -69,7 +70,8 @@ function HeadSteps({
  * save mark and the compass, which keep the last two places. Room at the end, a ⋯ included: five on
  * a laptop, four on a tablet or a phone held sideways, one on an upright phone; the options past it
  * wait behind one ⋯ in their rank's order, and when they all fit there is no ⋯. A tool that changes
- * the model belongs to the tool columns, a setting to View, a step's main act to the foot.
+ * the model belongs to the tool columns, a step's main act to the foot. Metres or feet stand
+ * first, as a small pill.
  */
 function HeadEnd({
   studio,
@@ -86,8 +88,18 @@ function HeadEnd({
 }) {
   const { editing, saving, moves } = studio;
   const marked = parts.stepSwitcher !== 'hidden';
+  const stepsShown = parts.stepSwitcher === 'shown';
   return (
     <div className="hg-studio-head-end">
+      {/* Metres or feet step aside with the steps: a save that needs the person keeps its mark alone. */}
+      <div className="hg-studio-head-part" data-hidden={!stepsShown} inert={!stepsShown}>
+        <StudioUnitsSwitch
+          className="hg-studio-units"
+          units={studio.units}
+          words={words}
+          onUnits={moves.chooseUnits}
+        />
+      </div>
       <div className="hg-studio-head-part" data-hidden={!marked} inert={!marked}>
         <StudioSaveMark
           editing={editing}

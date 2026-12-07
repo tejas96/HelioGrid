@@ -14,6 +14,13 @@ const OBJECTS = {
   list: /*i18n*/ { id: 'Objects' },
   listCount: /*i18n*/ { id: '{count, plural, one {# object} other {# objects}}' },
   listEmpty: /*i18n*/ { id: 'No objects yet. Add one with +.' },
+  // The list by kind: a kind's row, a thing by its kind's number, and the search past 12 things.
+  listGroup: /*i18n*/ { id: '{kind}, {count, plural, one {# object} other {# objects}}' },
+  listNumbered: /*i18n*/ { id: '{kind} {number}' },
+  listSpoken: /*i18n*/ { id: '{name}, {where}' },
+  listFind: /*i18n*/ { id: 'Find an object' },
+  listFindClear: /*i18n*/ { id: 'Clear the search' },
+  listNoMatch: /*i18n*/ { id: 'Nothing matches. Try another word.' },
   tabRoof: /*i18n*/ { id: 'On the roof' },
   tabNear: /*i18n*/ { id: 'Near the roof' },
   tabGround: /*i18n*/ { id: 'Ground' },
@@ -186,6 +193,17 @@ export function studioObjectsWords(t: T) {
     objectsList: t(OBJECTS.list),
     objectsCount: (count: number) => t(OBJECTS.listCount, { count }),
     objectsEmpty: t(OBJECTS.listEmpty),
+    objectsGroup: (kind: ObjectKind, count: number) =>
+      t(OBJECTS.listGroup, { kind: kindName(kind), count }),
+    /** A thing in the list: its kind and its number in the order they were added. */
+    objectNumbered: (kind: ObjectKind, number: number) =>
+      t(OBJECTS.listNumbered, { kind: kindName(kind), number }),
+    /** A thing's row as a screen reader says it: its name, then where it stands and how tall. */
+    objectListedSpoken: (name: string, where: string) => t(OBJECTS.listSpoken, { name, where }),
+    objectsOnGround: t(OBJECTS.tabGround),
+    objectsFind: t(OBJECTS.listFind),
+    objectsFindClear: t(OBJECTS.listFindClear),
+    objectsNoMatch: t(OBJECTS.listNoMatch),
     objectsTab: (tab: ObjectTab) => t(TABS[tab]),
     objectKind: kindName,
     objectsFound: ({ trees, neighbours, tanks, others }: FoundCounts) =>

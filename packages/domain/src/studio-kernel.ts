@@ -192,7 +192,6 @@ export {
   type PlacedCells,
   placedCellsOf,
   type RoofCut,
-  roofCutsOf,
 } from './studio/site-map-cut';
 export { buildingOutlinesOf, squaredRing } from './studio/site-outline';
 export {
@@ -235,8 +234,6 @@ export {
   scanMeshOf,
   scanThinning,
 } from './studio/site-scan-mesh';
-export { SHADE_MARCH, siteShadeFieldOf } from './studio/site-shade-field';
-export { shadeHighestOf } from './studio/site-shade-light';
 export {
   automaticLineUpOf,
   greyOnGrid,

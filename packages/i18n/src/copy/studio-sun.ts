@@ -53,6 +53,8 @@ const SUN = {
   shadePartAll: /*i18n*/ { id: 'Part in shade {part} · all of it {all}' },
   // The time strip's shade line: whose shade it is, then when (`Roof 2 · Shade 07:00–07:50`).
   shadeOf: /*i18n*/ { id: '{roof} · {shade}' },
+  // Under the shade line in the 3D view: the times count what the screen does not draw there.
+  shadeNearby: /*i18n*/ { id: 'Counts nearby buildings and trees · see them in LiDAR' },
   chartClose: /*i18n*/ { id: 'Close the sun path' },
 } as const;
 
@@ -139,6 +141,8 @@ export function studioSunWords(t: T) {
             : t(SUN.shadePartAll, { part: times, all: joined(all) }),
       });
     },
+    /** Under the shade line in the 3D view, where the height map's neighbours and trees are not drawn. */
+    sunShadeNearby: t(SUN.shadeNearby),
     sunPvgisCredit: shownAsSent(PVGIS_CREDIT),
   };
 }

@@ -35,8 +35,8 @@ const FLAT_TILT = 0.001;
 /**
  * How deep the ground in view is counted once the camera tilts, in camera distances: the haze
  * starts at the point looked at and has taken most of the ground by here, and the haze's end is
- * kept before the picture's edge (`hazeOf`). A side view, which looks over the horizon, keeps the
- * house framed whole at this depth.
+ * kept before the picture's edge (`hazeOf`). A low 3D camera, which looks over the horizon, keeps
+ * the house framed whole at this depth.
  */
 const CLEAR_DEPTH = 1.3;
 /** The haze, as shares of the camera's distance: it starts at the point looked at. */
@@ -255,7 +255,7 @@ export function hazeOf(
   // Measured from the ground in the middle of the view: the point looked at may stand up on the
   // roofs, and the ground lies on past it along the view — measured from the point itself, a tall
   // roof put the ground in the haze and the picture went dark.
-  // Never past the picture's edge, which the haze is there to hide (a side view over a tall roof).
+  // Never past the picture's edge, which the haze is there to hide (a low camera over a tall roof).
   const ground = Math.min(
     distance + Math.max(0, looked.y) / Math.max(Math.cos(tilt), LOWEST_COS),
     edge ?? Number.POSITIVE_INFINITY,

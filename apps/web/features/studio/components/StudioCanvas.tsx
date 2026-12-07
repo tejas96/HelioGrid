@@ -237,8 +237,6 @@ export function StudioCanvas({
           roofCount={studio.roofList.count}
           roofsWaiting={studio.roofList.waiting}
           view={view}
-          views={studio.views}
-          units={studio.units}
           editable={editable}
           canUndo={studio.canUndo}
           canRedo={studio.canRedo}
@@ -253,7 +251,6 @@ export function StudioCanvas({
           onWipe={moves.wipe}
           words={words}
           onView={moves.see}
-          onUnits={moves.chooseUnits}
           onUndo={moves.undo}
           onRedo={moves.redo}
           onZoomIn={zoomIn}

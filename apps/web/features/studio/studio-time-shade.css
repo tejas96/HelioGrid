@@ -118,3 +118,9 @@
   flex: 1;
   min-inline-size: 0;
 }
+
+/* The 3D view's note under the times: what they count that this view does not draw. */
+.hg-time-shade-near {
+  display: block;
+  opacity: 0.8;
+}

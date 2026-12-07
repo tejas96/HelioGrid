@@ -29,11 +29,8 @@ export interface FocusParts {
   readonly redo: 'shown' | 'hidden';
   /** The trash beside Undo that wipes every corner of the drawing. */
   readonly wipe: 'shown' | 'hidden';
-  /**
-   * The view menu and the 2D/3D switch; the switch alone; or the menu alone, before a roof stands,
-   * when 3D has nothing to show.
-   */
-  readonly layers: 'shown' | 'switch' | 'menu' | 'hidden';
+  /** The 2D/3D switch: it waits for a roof, as 3D has nothing to show before one stands. */
+  readonly layers: 'shown' | 'hidden';
   /** The × at the head's start that closes the 3D view, standing in the 2D switch's stead there. */
   readonly closeThreeD: 'shown' | 'hidden';
   /** Zoom in and Zoom out. */

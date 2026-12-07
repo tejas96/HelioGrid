@@ -1,12 +1,6 @@
 'use client';
 import type { StudioScreen } from '@heliogrid/data/react';
-import type {
-  FocusParts,
-  MeasurementSystem,
-  StudioView,
-  ViewPlace,
-  ZoomEnds,
-} from '@heliogrid/domain';
+import type { FocusParts, StudioView, ZoomEnds } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { IconButton, ShellGlyph } from '@heliogrid/ui';
 import { memo, type ReactNode, useCallback, useEffect, useRef } from 'react';
@@ -17,13 +11,12 @@ import { StudioObjectsTools } from './StudioObjectsTools';
 import { StudioPencil } from './StudioPencil';
 import { StudioRoofsButton } from './StudioRoofsButton';
 import { Shown } from './StudioShown';
-import { StudioViewPanel } from './StudioViewPanel';
 import { StudioZoomPill } from './StudioZoomPill';
 
 /** What the tools read of the studio: none of it moves while a height or a number slides. */
 export type ToolsStudio = Pick<
   StudioScreen,
-  'moves' | 'lidar' | 'magnet' | 'pencil' | 'panel' | 'viewOpen' | 'objects'
+  'moves' | 'lidar' | 'magnet' | 'pencil' | 'panel' | 'objects' | 'units'
 > & {
   /** A roof is picked in Roofs' bar: the magnet stands for the drags to come. */
   readonly roofPicked: boolean;
@@ -43,7 +36,7 @@ function magnetShown(part: FocusParts['magnet'], studio: ToolsStudio): boolean {
  * while drawing), which keeps the bottom place. The right column holds Zoom in over Zoom out in one
  * pill. Every other tool stands in one row along the foot from the pencil's side: Undo, Redo, the
  * trash that clears every corner of the drawing, the magnet while a corner is drawn or a roof is
- * picked — what changes the model — then the sun (3D only; in LiDAR's column on a phone), View (`StudioViewPanel`), LiDAR
+ * picked — what changes the model — then the sun (3D only; in LiDAR's column on a phone), LiDAR
  * (`T-M05-002g`), the 2D and 3D switch once a roof stands and Road view (part i) — how it is seen. A tool comes only once
  * it can act and takes no place before; a tool coming moves only the ones after it. Undo and Redo
  * keep the place they took (`undoSlotsOf`), dim while they cannot act.
@@ -53,8 +46,6 @@ export const StudioToolRail = memo(function StudioToolRail({
   roofCount,
   roofsWaiting,
   view,
-  views,
-  units,
   editable,
   canUndo,
   canRedo,
@@ -68,7 +59,6 @@ export const StudioToolRail = memo(function StudioToolRail({
   onRoad,
   words,
   onView,
-  onUnits,
   onUndo,
   onRedo,
   onWipe,
@@ -82,8 +72,6 @@ export const StudioToolRail = memo(function StudioToolRail({
   roofCount: number;
   roofsWaiting: number;
   view: StudioView;
-  views: readonly ViewPlace[];
-  units: MeasurementSystem;
   editable: boolean;
   canUndo: boolean;
   canRedo: boolean;
@@ -93,7 +81,7 @@ export const StudioToolRail = memo(function StudioToolRail({
   parts: FocusParts;
   /** Two corners or more are drawn: the trash can clear them, which one Undo would not. */
   canWipe: boolean;
-  /** On a phone, the canvas's foot, where the View panel opens; `null` on a wide screen. */
+  /** On a phone, the canvas's foot, where the Objects panels open; `null` on a wide screen. */
   foot: HTMLElement | null;
   /** A phone-width screen: LiDAR opens with its card folded. */
   phone: boolean;
@@ -107,7 +95,6 @@ export const StudioToolRail = memo(function StudioToolRail({
   onWipe: () => void;
   words: StudioCanvasWords;
   onView: (view: StudioView) => void;
-  onUnits: (units: MeasurementSystem) => void;
   onUndo: () => void;
   onRedo: () => void;
   onZoomIn: () => void;
@@ -116,8 +103,7 @@ export const StudioToolRail = memo(function StudioToolRail({
   zoomEnds: ZoomEnds;
 }) {
   const pencil = useRef<HTMLSpanElement>(null);
-  const opener = useRef<HTMLSpanElement>(null);
-  const { viewOpen, moves } = studio;
+  const { moves } = studio;
   // LiDAR has its own column under its × (the head's start): the folded card's button, the Sun
   // tool where LiDAR does not hold the time strip open (a phone), then Undo and Redo.
   const lidarOn = studio.lidar.view.on && view !== 'top';
@@ -198,6 +184,7 @@ export const StudioToolRail = memo(function StudioToolRail({
       <div className="hg-studio-tools" data-side="left">
         <StudioObjectsTools
           objects={studio.objects}
+          units={studio.units}
           editable={editable}
           words={words}
           foot={foot}
@@ -228,33 +215,10 @@ export const StudioToolRail = memo(function StudioToolRail({
           <MagnetSwitch studio={studio} words={words} />
         </Shown>
         {sunTool}
-        <Shown when={parts.layers === 'shown' || parts.layers === 'menu'}>
-          <span ref={opener} className="hg-studio-view-opener">
-            <IconButton
-              label={words.view}
-              pressed={viewOpen}
-              onClick={() => moves.showView(!viewOpen)}
-            >
-              <ShellGlyph name="sliders" size="md" />
-            </IconButton>
-            <StudioViewPanel
-              open={viewOpen}
-              view={view}
-              views={views}
-              units={units}
-              words={words}
-              opener={opener}
-              foot={foot}
-              onView={onView}
-              onUnits={onUnits}
-              onClose={() => moves.showView(false)}
-            />
-          </span>
-        </Shown>
         <Shown when={parts.lidar === 'shown'}>
           <LidarButton studio={studio} words={words} phone={phone} />
         </Shown>
-        <Shown when={parts.layers === 'shown' || parts.layers === 'switch'}>
+        <Shown when={parts.layers === 'shown'}>
           <span className="hg-studio-tool-new" data-new={newView}>
             <IconButton
               label={view === 'top' ? words.threeDView : words.topView}

@@ -1,4 +1,5 @@
 import type { GroundPoint } from './ground';
+import { oneEach, runsOff } from './objects-found-bump-checks';
 import {
   at,
   boxOf,
@@ -212,9 +213,11 @@ function bumpsOn(grid: HeightGrid, roof: FinderRoof): FoundObject[] {
     const rise = (grid.heights[i] as number) - roof.topM;
     if (rise > BUMP_M && rise < BUMP_TOP_M) mask[i] = 1;
   }
-  return partsOf(mask, grid.cols, grid.rows).flatMap(
-    (part) => bumpOf(grid, part, roof.topM, roof) ?? [],
-  );
+  // A raised part that runs on past the roof is a neighbour's wall it meets, never a thing on it.
+  return partsOf(mask, grid.cols, grid.rows).flatMap((part) => {
+    const bump = bumpOf(grid, part, roof.topM, roof);
+    return bump === null || runsOff(grid, part, roof) ? [] : [bump];
+  });
 }
 
 /**
@@ -223,14 +226,16 @@ function bumpsOn(grid: HeightGrid, roof: FinderRoof): FoundObject[] {
  * standing on that stair room is the room's own bump.
  */
 function bumpsOf(input: FinderInput): FoundObject[] {
-  return input.roofs.flatMap((roof) =>
-    input.areas.flatMap(({ grid }) =>
-      bumpsOn(grid, roof).filter(
-        (bump) =>
-          !input.roofs.some(
-            (other) =>
-              other !== roof && other.topM > roof.topM && pointInside(bump.at, other.corners),
-          ),
+  return oneEach(
+    input.roofs.flatMap((roof) =>
+      input.areas.flatMap(({ grid }) =>
+        bumpsOn(grid, roof).filter(
+          (bump) =>
+            !input.roofs.some(
+              (other) =>
+                other !== roof && other.topM > roof.topM && pointInside(bump.at, other.corners),
+            ),
+        ),
       ),
     ),
   );
