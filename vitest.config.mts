@@ -8,7 +8,7 @@ const { packages: UNIT_TEST_PACKAGES, coverage: COVERED_SOURCES } = JSON.parse(
   readFileSync(new URL('./packages/config/unit-test-packages.json', import.meta.url), 'utf8'),
 ) as { packages: string[]; coverage: string[] };
 
-/** Every line, branch and function: the bar each glob below lands at (`.claude/rules/testing.md`). */
+/** Every line, branch and function: the bar each glob below lands at. */
 const COMPLETE = { statements: 100, branches: 100, functions: 100, lines: 100 };
 
 /**
@@ -103,20 +103,18 @@ export default defineConfig({
      */
     coverage: {
       provider: 'v8',
-      /* A SUMMARY by default, because `test:unit` runs on every `check:all` and a 200-row
-         table teaches people to scroll past it. `pnpm test:coverage` adds the full table and
-         the browsable report — that is the one you read when hunting a missed edge case. */
+      /* A SUMMARY by default: a 200-row table teaches people to scroll past it. */
       reporter: ['text-summary'],
       /* `all` counts an untested file as 0% rather than omitting it — a file with no test is
          the gap you are looking for, and a report that hides it is worse than no report. */
       all: true,
       /* The same one list. `packages/i18n` contributes `runtime.ts` alone: the provider, the
-         loaders and the polyfills are proven by running (testing.md), and a bar over them would
+         loaders and the polyfills are proven by running, and a bar over them would
          buy an import-only test. */
       include: COVERED_SOURCES,
       exclude: ['**/index.ts', '**/*.d.ts', 'packages/contracts/src/scripts/**'],
       /*
-       * A bar only where a wrong number costs money or leaks data (`.claude/rules/testing.md`).
+       * A bar only where a wrong number costs money or leaks data.
        * Everywhere else coverage is REPORTED, never failing: `all: true` still scores every source
        * file, so a gap is visible without a red run behind it.
        */

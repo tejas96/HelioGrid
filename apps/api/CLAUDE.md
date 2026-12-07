@@ -51,9 +51,7 @@ curl localhost:8084/health                               # liveness · /health/r
 - **A create route** takes `createHeadersSchema` (`@heliogrid/contracts`) and resolves its retry
   through `creationKeyOf` (`common/creation-key.ts`), so the same idempotency key returns the first
   answer (`F4-07`).
-- **An audited `PUT` or `PATCH` sent again with what is stored** writes, records and moves nothing;
-  `tests/settings/unchanged-replace.test.ts` fails a new such route that is neither proven nor
-  listed there.
+- **An audited `PUT` or `PATCH` sent again with what is stored** writes, records and moves nothing.
 - **Start workflows through `TemporalGateway`** with the contract from
   `@heliogrid/contracts/workflows`. The durable handoff is an outbox row in the SAME transaction:
   the repository calls `recordOutboxEvent(tx, …)` inside its tenant transaction, and the service
@@ -73,20 +71,16 @@ curl localhost:8084/health                               # liveness · /health/r
 
 ## Done means
 
-Contract implemented AND proven by its HTTP suite in `tests/` · the FAILURE paths driven, not read:
+Contract implemented AND checked against the running api · the FAILURE paths driven, not read:
 a malformed request returns field-addressable `details[]`, a contract-violating response returns
 opaque INTERNAL, and the response's request id matches the log with no PII.
 
 ## Traps
 
-- Every api HTTP suite signs in with the ONE development number, so a suite that DELETES a company breaks other suites' sign-in (`session_active_tenant_id_tenant_id_fk` in an unrelated file) → a suite deletes only the rows it wrote and never a company; a session whose company is removed is unbound (`active_tenant_id = null`), never deleted.
 - `app_user` holds SELECT on `tenant` and a `FOR SELECT` policy, so an UPDATE to a tenant column neither errors nor happens: RLS matches no row and `returning()` comes back empty, which reads like "nothing to change", and a column-level GRANT does not fix it → a tenant-editable setting gets its own tenant-scoped table with a `FOR ALL` policy; the `tenant` row keeps the founding facts.
 - `pnpm dev` runs tsx (esbuild), which emits no decorator metadata, so an implicit constructor parameter fails at boot while every HTTP test, whose transform does emit it, stays green → explicit `@Inject(Token)` on EVERY parameter (`Reflector`, class providers and factory-built classes included), then boot it once (`curl localhost:8084/health`) before believing a service works.
 - A route declaring a NON-base error code silently ships the wrong code: the envelope filter maps the status back to a code, and both sides compile → throw `ContractException` with that literal code AND an explicit `HttpStatus`.
-- The root `vitest.config.mts` loads the developer's `.env.local`, so a suite that leans on an OPTIONAL variable (`GOOGLE_CLIENT_IDS`) passes on the machine that has it and goes red in CI, which sets none → a suite takes an optional value from a `vi.mock('../../src/config/env')` over the real `ENV`, never from the file.
 - A local database left behind on migrations or on the market pack answers every new sign-in and every real number's code with an opaque `INTERNAL` (`RangeError: the stored IN pack … is malformed`), which reads like a bug in the screen → after pulling, run `pnpm db:migrate`, then `pnpm --filter @heliogrid/api pack:publish`, on `heliogrid_test` with the test-database prefix (`CLAUDE.md` §5); `heliogrid_dev` is the owner's — tell them it lags.
-- Two writes that take the same rows' locks in opposite orders deadlock, and the database kills one as an opaque 500 that no sequential test sees → a CRM write locks leads first, then customers, each in id order — `lockLead` (`crm.lead-lock.repository.ts`) or `lockCustomers` — reads what it acts on after the lock, and proves a new overlap with `tests/support/held-lock.ts`.
-- The HTTP suites run in parallel against one database, so a count over a whole table (`select count(*) from user_account`) moves under another suite's signup and the assertion flakes → count only the rows the case owns (`where phone_e164 = …`).
+- Two writes that take the same rows' locks in opposite orders deadlock, and the database kills one as an opaque 500 that no sequential test sees → a CRM write locks leads first, then customers, each in id order — `lockLead` (`crm.lead-lock.repository.ts`) or `lockCustomers` — and reads what it acts on after the lock.
 - A condition on another table inside a `FOR UPDATE` statement is checked against the snapshot taken BEFORE the lock wait, so after a race it cannot see the winner's new row → lock first (`lockLead`, `lockLeads`), then read the scope in a separate statement.
 - Deactivating a member leaves their name on the leads they owned, so work raised for "the lead's owner" lands on a person who can no longer open it, and no one sees it → a write that hands work to a stored person checks `activeMemberOf` first and falls back to the actor, as `crm.tasks.repository.ts` and `nextStepAfterReopen` do.
-- A proof that reads a shared reference cache (`energy_estimate`) passes alone and fails once live QA or another run kept a real answer for the same point → forget the proof's own rows first (`forgetEnergyAnswersAt`, `tests/proposals/energy-support.ts`).

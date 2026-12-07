@@ -24,29 +24,25 @@ it invites a person of its own first. A check that needs an empty list uses a ne
 
 **The api** (no screen): sign in to `api` and to `api-second`, the owner and each member, with
 `curl` against `http://localhost:8084` the way `apps/api/tests/support/http.ts` signs in, each
-person's cookies in `.qa/api-<phone>.cookies`. The api tests already drive every route over real
-HTTP; you check what only the running stack shows, and what they leave out. For each route the
-change adds or changes:
+person's cookies in `.qa/api-<phone>.cookies`. No test proves a route (`CLAUDE.md` §3), so you
+are its proof. For each route the change adds or changes:
 
 1. one allowed call answers its contract (`packages/contracts/src/`), and a workflow it starts
    finishes (`.qa/worker.log`);
 2. since you began, no error in `.qa/api.log` or `.qa/worker.log`, and no phone number, code or
    token in either;
-3. of these, each one its tests in `apps/api/tests/` do not already prove: each role (allowed, or
-   403 with its declared code); from `api-second`, 404 for every id `api` holds; signed out, 401;
-   a missing field, a wrong type and a value at and past each limit (400 in the error envelope,
-   naming the field); a create sent twice with one `idempotency-key` makes one record. Name the
-   test that proves each one you skip.
+3. each role (allowed, or 403 with its declared code); from `api-second`, 404 for every id `api`
+   holds; signed out, 401; a missing field, a wrong type and a value at and past each limit (400 in
+   the error envelope, naming the field); a create sent twice with one `idempotency-key` makes one
+   record.
 
-Two calls fired together mostly run one after the other, so a race is the tests' to force, never
-yours. Each check names the request, and the status and body you saw.
+Each check names the request, and the status and body you saw.
 
-**A screen.** You run no phone suite (`tests/e2e/CLAUDE.md` says who does). On iOS, first `attach`
+**A screen.** You run no test suite. On iOS, first `attach`
 the simulator panel so the owner can watch. On each changed screen, check what its `DONE WHEN`
 lines say, acting by hand (below); a re-check repeats only the checks it is given. Then look once
 at each changed screen in Hindi (Marathi on Android): its longer words show a clip or a wrap that
-English hides, while the web specs (both widths, labels, the 44 floor, sideways scroll) check
-English. Switch the language once on the app's Profile screen, look at every screen, and set it
+English hides; check both widths, labels, the 44 floor and sideways scroll in English too. Switch the language once on the app's Profile screen, look at every screen, and set it
 back after. Read a screen with:
 
 - Phone: `maestro --device <udid or serial> hierarchy --compact` for every element's label and

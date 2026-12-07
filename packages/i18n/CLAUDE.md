@@ -60,8 +60,8 @@ pnpm --filter @heliogrid/i18n extract | build | typecheck   # extract sweeps web
 
 ## Adding a language
 
-Follow `docs/engineering/adding-a-language.md`; the typecheck, `check:catalogs`, the
-`language-fonts` invariant and `tests/plural-forms.test.ts` refuse a half-added one.
+Follow `docs/engineering/adding-a-language.md`; the typecheck, `check:catalogs` and the
+`language-fonts` invariant refuse a half-added one.
 
 ## Done means
 

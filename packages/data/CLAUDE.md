@@ -32,12 +32,8 @@
 
 ## Done means
 
-Consumed by both platforms; transport, error and retry behaviour proven by driving the real client
-against a controllable origin (malformed body, unknown status, non-envelope, timeout, cancellation,
-refused connection). A hook's answers are tested the same way, in `tests/react/<hook>.test.ts`,
-write bodies read through `tests/react/origin-wire.ts`'s `writeBodyOf`, which refuses what the
-route's contract refuses — `tests/react/use-assign-roles.test.ts` is the pattern; no mock
-(`.claude/rules/testing.md`).
+Consumed by both platforms; transport, error and retry behaviour checked on the running app
+(malformed body, unknown status, non-envelope, timeout, cancellation, refused connection).
 
 ## Traps
 
@@ -48,4 +44,3 @@ route's contract refuses — `tests/react/use-assign-roles.test.ts` is the patte
 - iOS CFNetwork merges its own cookie copy into our header and the server answers 401 → React Native sends `credentials: 'omit'`, set in the transport, never per client.
 - A step's answer is a write that replaces the one before, so a second way out pressed while the first answer is out stores the wrong answer (a skip over a sent invite) → hold the answer in flight and hand it to every other way out (`use-setup-invite.ts`).
 - A phone switch reports the opposite of its drawn value, so a second tap that lands before the redraw asks for the same value again and the switch ends reversed → a hook that writes a toggle flips from the last value it asked for, held in a ref, never from a value the control hands back (`use-push-preferences.ts`).
-- A settings page's `read` (`pageRead`) is `ready` once its own reads answer, while its other reads still fill parts of it, so a test that reads such a part (a cover, a count) the moment the page is ready reads `null` on a slow runner → `waitFor` the part itself (`tests/react/use-proposal-template.test.ts`).

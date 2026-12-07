@@ -16,8 +16,7 @@ flowchart LR
 
 ## Proof
 
-<!-- One line per DONE WHEN line: ✓ and its test by name, or the live check that ran; a test
-     seen failing on purpose adds its red line. -->
+<!-- One line per DONE WHEN line: ✓ and the live check that ran on the running app. -->
 
 ## Notes
 

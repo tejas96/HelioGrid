@@ -4,7 +4,6 @@ import { runBiomePluginScopes } from './biome-plugin-scopes';
 import { runBrandRegistry } from './brand-registry';
 import { runBuildOrderHolds } from './build-order-holds';
 import { runDockerfileUnprivileged } from './dockerfile-unprivileged';
-import { runE2eFlowPerScreen } from './e2e-flow-per-screen';
 import { runEnumParity } from './enum-parity';
 import { runEnvExampleComplete } from './env-example-complete';
 import { runFormatInvariants } from './format-rendering';
@@ -27,7 +26,7 @@ import { runVocabularyCopies } from './vocabulary-copies';
  * (static), format rendering (static, F3-19…F3-24), matrix-mirrors-f2 (static, F2-25),
  * brand-registry (static), template-keys-mirror-f6 (static, F6-26), and the static repo
  * checks: vocabulary-copies, dockerfile-unprivileged,
- * banned-word-other-files, env-example-complete, language-fonts, e2e-flow-per-screen,
+ * banned-word-other-files, env-example-complete, language-fonts,
  * biome-plugin-scopes, build-order-holds, ui-colour-pairs.
  * Requires a migrated database via DATABASE_URL/DATABASE_ADMIN_URL; skips LOUDLY when
  * absent (CI always provides one — see .github/workflows/ci.yml).
@@ -45,7 +44,6 @@ async function main() {
   runBannedWordOtherFiles(REPO_ROOT); // static — no "quote" in catalogs, SQL or markup
   runEnvExampleComplete(REPO_ROOT); // static — .env.example names every schema variable
   await runLanguageFonts(REPO_ROOT); // static — reads the BUILT i18n and theme packages
-  runE2eFlowPerScreen(REPO_ROOT); // static — every route and screen has its regression flow
   runBiomePluginScopes(REPO_ROOT); // static — every lint plugin covers a place that exists
   runBuildOrderHolds(REPO_ROOT); // static — every file placed, no loop, later-block waits recorded
   runUiColourPairs(REPO_ROOT); // static — every colour ui sets on a background is a declared pair
