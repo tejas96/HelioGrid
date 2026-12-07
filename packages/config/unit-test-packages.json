@@ -1,5 +1,5 @@
 {
-  "comment": "The layers a unit test may live in, written ONCE. The test runner collects from here, and dependency-cruiser's `no-tests-outside-the-tests-tree` rule fences tests by it. Which layers and why is `.claude/rules/testing.md`; changing the set is changing that rule, and this file is how both readers agree with it.",
+  "comment": "The layers a unit test may live in, written ONCE. The test runner collects from here, and dependency-cruiser's `no-tests-outside-the-tests-tree` rule fences tests by it. The tests here are frozen: kept, never run by a check, none added (`CLAUDE.md` §3).",
   "packages": [
     "packages/theme",
     "packages/domain",

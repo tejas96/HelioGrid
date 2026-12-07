@@ -147,7 +147,7 @@ Or from inside the app's own directory, plain `pnpm dev`/`pnpm start` works the 
 **A server never kills what is already on its port.** A running HelioGrid server is reused as it
 is. A launch configuration that finds its port busy refuses to start and says so — it never kills
 the listener and never moves to another port (`next dev` would otherwise drift to 3003). A stale or
-foreign listener on 3002, 8084, 8081 or 3100 is freed on purpose, by you, with the `clean-dev-ports`
+foreign listener on 3002, 8084 or 8081 is freed on purpose, by you, with the `clean-dev-ports`
 launch configuration in `.claude/launch.json` — the one command allowed to stop them. The launch
 configurations append their output to `.qa/api.log`, `.qa/web.log` and `.qa/metro.log` and never
 truncate them.
@@ -162,7 +162,7 @@ own port, only a `--port` flag, so this is the standard convention almost every 
 
 **A port here is dedicated and never reassigned** (`CLAUDE.md` §5): a busy one is reused when it is
 a healthy HelioGrid service, else freed with `clean-dev-ports` — never a reason to move to another.
-The full list, the object store `9000` and component tests `3100` included,
+The full list, the object store `9000` included,
 is `CLAUDE.md` §5. The table says where each is set, for when you are
 chasing one down — not as an invitation to change it.
 
