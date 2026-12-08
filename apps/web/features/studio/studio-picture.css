@@ -153,6 +153,15 @@
   background: var(--fill);
 }
 
+/* The tick of the picture in force, at the row's end; its room is kept on every row. */
+.hg-studio-picker-tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--sp-5);
+  margin-inline-start: auto;
+}
+
 /* The straight-down picture, picked: one card holds its row and Line up under its words. */
 .hg-studio-picker-card[data-checked="true"] {
   border-radius: var(--r-md);

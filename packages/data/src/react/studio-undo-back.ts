@@ -4,6 +4,7 @@ import {
   historyRedone,
   historySeenAfter,
   historyUndone,
+  type LidarEvent,
   linesRedo,
   linesWalk,
   NOTHING_SEEN,
@@ -20,6 +21,7 @@ import {
 } from '@heliogrid/domain';
 import { useMemo, useState } from 'react';
 import { type StudioOnTop, type StudioOpenFacts, studioOnTop } from './studio-on-top';
+import { allClosed } from './studio-views';
 
 /** What stepping back does in the studio: Undo and Redo, and the phone's system back. */
 
@@ -255,4 +257,18 @@ export function undoRedoMoves(args: {
       if (now.kind === 'idle' || facesBetween(now) || (lines && linesRedo(now.lines))) walk(false);
     },
   };
+}
+
+/**
+ * Into another step: the Roof step's parts close and its job ends, so Undo there never takes the
+ * Roof step's stopped drawing up again.
+ */
+export function roofStepLeft(input: {
+  readonly act: (event: RoofStepEvent) => void;
+  readonly panel: Parameters<typeof allClosed>[0];
+  readonly sheet: Parameters<typeof allClosed>[1];
+  readonly lidarAct: (event: LidarEvent) => void;
+}): void {
+  input.act({ kind: 'step_left' });
+  if (allClosed(input.panel, input.sheet)) input.lidarAct({ kind: 'off' });
 }

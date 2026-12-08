@@ -1,5 +1,5 @@
 /* The sun chart (board frame 7): a sheet, only when asked — the shade line of the time strip opens
-   it. The strip stays, so its handle still moves the chart's dot. */
+   it. Beside the tools the strip stays, so its handle still moves the chart's dot. */
 /* On a wide screen it stands at the side, over the zoom buttons at the foot's end, so the model
    stays in view in the middle. */
 .hg-studio .hg-roof-sheet.hg-sun-chart {
@@ -11,12 +11,12 @@
   overflow-y: auto;
 }
 
-/* On an upright phone it stands above the strip, across the foot: its foot is the strip's top
-   (`--hg-foot-room`, the strip measured). */
+/* On an upright phone it stands alone at the foot, across it, in the strip's place: one thing at
+   the foot at a time. It is the foot the camera measures, so it takes no room of its own below. */
 .hg-studio .hg-roof-sheet.hg-sun-chart[data-room="phone"] {
   justify-self: center;
   inline-size: 100%;
-  --hg-sun-chart-foot: calc(var(--hg-foot-room, 0px) + var(--studio-gap));
+  --hg-sun-chart-foot: 0px;
 }
 
 .hg-sun-chart-svg {

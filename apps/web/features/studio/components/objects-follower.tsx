@@ -3,12 +3,11 @@ import { type ObjectShown, objectSizeHandles } from '@heliogrid/data/react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import { type Group, Vector3 } from 'three';
+import { clearOfKnob, figureOf, outFrom } from './object-gap-figures';
 import type { ObjectsInScene } from './objects-bar-note';
 import { footprintOf } from './objects-flat-shapes';
 import type { ObjectsOverlayNodes } from './objects-overlay-nodes';
-
 import { turnHandleOf } from './objects-turn-handle';
-import { figureOf, outFrom } from './StudioObjectMarks';
 import { type SceneScreen, screenOfFrame } from './scene-screen';
 
 /**
@@ -115,8 +114,10 @@ export function ObjectsFollower({
     const picked = now.shown.find((thing) => thing.ring === 'picked');
     const knob = picked === undefined || nodes.knob === null ? null : knobAt(now, picked, at);
     if (nodes.knob !== null) standAt(nodes.knob, knob);
+    // The gap figures read it to keep clear of it (`SideLengths`).
+    nodes.knobAt = knob;
     placeSizes(nodes.sizes, now, at);
-    const figures = figuresOf(now, at);
+    const figures = figuresOf(now, at, knob);
     const taken: Box[] = figures.map((figure) => ({
       ...figure,
       halfX: FIGURE_HALF_PX.across,
@@ -180,13 +181,15 @@ function placeBar(
 }
 
 /** The gap figures on the page, where `SideLengths` stands them. */
-function figuresOf(objects: ObjectsInScene, at: At): Point[] {
+function figuresOf(objects: ObjectsInScene, at: At, knob: Point | null): Point[] {
   return objects.lengths.flatMap((length) => {
     const [east, up, south] = figureOf(length, length.upM);
     const middle = at(east, up, -south);
     const edge = at(length.from.east, length.upM, length.from.north);
     if (middle === null || edge === null) return [];
-    const [x, y] = outFrom([edge.x, edge.y], [middle.x, middle.y]);
+    const out = outFrom([edge.x, edge.y], [middle.x, middle.y]);
+    // As `SideLengths` stands it: out from under the turn knob.
+    const [x, y] = knob === null ? out : clearOfKnob(knob, out);
     return [{ x, y }];
   });
 }

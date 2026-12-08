@@ -13,7 +13,7 @@ import { type ReactNode, type RefObject, useMemo, useRef, useState } from 'react
 import { deviceHintsNow } from '../hooks/use-device-hints';
 import type { SunSkyShown } from '../hooks/use-sun-sky';
 import type { SceneFit } from './camera-poses';
-import type { Reveal } from './camera-reveal';
+import type { FrameKept, Reveal } from './camera-reveal';
 import type { ObjectsInScene } from './objects-bar-note';
 import { ObjectsFollower } from './objects-follower';
 import type { RoofTopPicture } from './photo-reader';
@@ -85,6 +85,8 @@ export interface StudioSceneProps {
   rigFit: SceneFit | null;
   /** A roof closed: the camera frames the roofs once for each new value. */
   frameOn: object | null;
+  /** The size card's frame, and the camera given back as it is left (`camera-reveal.ts`). */
+  kept: FrameKept;
   /** A roof just closed, kept in view by the smallest move (`camera-reveal.ts`). */
   reveal: Reveal | null;
   /** An arrow on the model is held: the camera holds still until it is let go. */
@@ -149,6 +151,7 @@ export function StudioScene({
   fit,
   rigFit,
   frameOn,
+  kept,
   reveal,
   arrowHeld,
   rise,
@@ -318,6 +321,7 @@ export function StudioScene({
           onZoomEnds={onZoomEnds}
           fit={rigFit}
           frameOn={frameOn}
+          kept={kept}
           reveal={reveal}
           arrowHeld={arrowHeld}
           lidar={lidar.on}

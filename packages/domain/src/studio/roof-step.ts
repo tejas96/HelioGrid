@@ -6,7 +6,15 @@ import { roofMadeRound, roundOfferOf } from './roof-round';
 import { ROOF_CORNERS_MAX } from './roof-shape';
 import { copied, deleted } from './roof-step-copy';
 import { dragged, grabbed, placeSaid, released } from './roof-step-drag';
-import { cornerUndone, drawing, drawTargetsOf, spotAt, stopped, tapped } from './roof-step-draw';
+import {
+  cornerUndone,
+  drawing,
+  drawTargetsOf,
+  roofHeld,
+  spotAt,
+  stopped,
+  tapped,
+} from './roof-step-draw';
 import { faceClosed, facesDrawn } from './roof-step-faces';
 import {
   committedLength,
@@ -113,6 +121,9 @@ const ON: Handlers = {
   side_wall: sideWalled,
   material: materialSet,
   cancel: stopped,
+  // Undo in another step walks that step's history: it never takes this step's stopped drawing up
+  // again. A drawing or a size card in hand is kept as it is, for the step's return.
+  step_left: (state) => inState(state, 'idle', (held) => stay(idle(null, roofHeld(held)))),
   // A stopped drawing Undo can take up again is kept.
   let_go: (state) =>
     inState(state, 'idle', (held) => stay({ ...held, roof: null, picked: null, said: null })),

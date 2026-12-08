@@ -4,6 +4,7 @@ import {
   type RoofHeightShown,
   type RoofHeightSlide,
   roofHeightOf,
+  roofHeightRefusal,
   roofHeightSlide,
 } from './roof-height';
 import { roofKindOf } from './roof-kind';
@@ -34,7 +35,11 @@ export interface RoofSheetView {
   readonly outside: boolean;
 }
 
-/** The sheet of roof `index`, its height in hand shown; `null` when there is no such roof. */
+/**
+ * The sheet of roof `index`, its height in hand shown; `null` when there is no such roof. A height
+ * in hand that cannot stand (typed past a tower's) is never drawn: the roof stays where it stands
+ * while the box shows the typing and why it is refused.
+ */
 export function roofSheetOf(
   document: StudioDocument,
   index: number,
@@ -46,7 +51,9 @@ export function roofSheetOf(
   if (roof === undefined) return null;
   const stands = roofHeightOf(roof, startHeightM);
   const height: RoofHeightShown =
-    inHand === null ? stands : { metres: inHand, setBy: 'person', tier: 'estimated' };
+    inHand === null || roofHeightRefusal(inHand) !== null
+      ? stands
+      : { metres: inHand, setBy: 'person', tier: 'estimated' };
   const slide = roofHeightSlide(stands.metres, floors);
   return {
     roof: index,

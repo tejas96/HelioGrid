@@ -17,6 +17,7 @@ import { roofsMoment } from './roof-bar-status';
 import { roofWordsShown } from './roof-words-shown';
 import { StudioKindChips } from './StudioKindChips';
 import { RoundChip } from './StudioRoofCurves';
+import { saidId } from './said-id';
 import { siteBarMessage } from './site-bar-message';
 
 /** The message's one act, when it has its own: an act already on the screen is never repeated. */
@@ -70,23 +71,9 @@ type Candidate = Pick<BarView, 'tone' | 'line'> &
      * on a line with an act: the act is also on the screen elsewhere, so the line goes by itself.
      */
     readonly fades?: boolean;
+    /** What an act just did (`PassingMessage.once`): shown once, when it happens. */
+    readonly once?: boolean;
   };
-
-/**
- * Each thing said is a new object from the studio, so the same words said again — the same
- * refusal after × — are a new message and show again.
- */
-const SAID_AT = new WeakMap<object, number>();
-let saidCount = 0;
-
-function saidId(said: object | null): number {
-  if (said === null) return 0;
-  const known = SAID_AT.get(said);
-  if (known !== undefined) return known;
-  saidCount += 1;
-  SAID_AT.set(said, saidCount);
-  return saidCount;
-}
 
 function message(tag: string, candidate: Candidate): BarView {
   const act = candidate.act ?? null;
@@ -104,6 +91,7 @@ function message(tag: string, candidate: Candidate): BarView {
     asks: act !== null || chips !== null,
     stays: candidate.fades === false,
     actElsewhere: candidate.fades === true,
+    once: candidate.once === true,
   };
 }
 
@@ -179,6 +167,7 @@ function roofsMessage(bar: Extract<RoofBar, { kind: 'roofs' }>, facts: BarFacts)
     tone: bar.bad || bar.live !== null ? 'error' : 'info',
     line: moment,
     fades: !inHand && !bar.bad,
+    once: bar.said !== null && !inHand && !bar.bad && bar.live === null,
   });
 }
 
@@ -196,7 +185,9 @@ function startMessage(facts: BarFacts, editor: boolean): BarView | null {
       false,
       roofWordsShown(format, units, studio.startHeightM, studio.roofNames),
     );
-    if (deleted !== null) return message(`start-${saidId(said)}`, { tone: 'info', line: deleted });
+    if (deleted !== null) {
+      return message(`start-${saidId(said)}`, { tone: 'info', line: deleted, once: true });
+    }
   }
   if (picture.kind !== 'none') {
     // An empty design: the pencil alone does not say what to do. Its own act is on the screen, so

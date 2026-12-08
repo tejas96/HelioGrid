@@ -1,6 +1,6 @@
 import type { ProvenanceTier } from '../format/qualified';
 import type { Roof, StudioDocument } from './document';
-import { type EditResult, roofAt, withRoof } from './roof-check';
+import { type EditRefusal, type EditResult, roofAt, withRoof } from './roof-check';
 import { tierOf } from './roof-kind';
 import type { RoofHeight, ValueSetter } from './roof-parts';
 
@@ -85,12 +85,16 @@ export function roofHeightOf(roof: Roof, startHeightM: number): RoofHeightShown 
   return { metres: height.metres, setBy: height.setBy, tier: tierOf(height) };
 }
 
+/** Why a height cannot stand — below a low wall or above a tall tower — else `null`. */
+export function roofHeightRefusal(metres: number): EditRefusal | null {
+  if (!Number.isFinite(metres) || metres < ROOF_HEIGHT_MIN_M) return 'too_short';
+  return metres > ROOF_HEIGHT_MAX_M ? 'too_long' : null;
+}
+
 /** A person sets the roof's height: typed, slid or dragged. */
 export function roofHeightSet(document: StudioDocument, index: number, metres: number): EditResult {
-  if (!Number.isFinite(metres) || metres < ROOF_HEIGHT_MIN_M) {
-    return { kind: 'refused', refusal: 'too_short' };
-  }
-  if (metres > ROOF_HEIGHT_MAX_M) return { kind: 'refused', refusal: 'too_long' };
+  const refusal = roofHeightRefusal(metres);
+  if (refusal !== null) return { kind: 'refused', refusal };
   const roof = roofAt(document, index);
   const height = { metres: toCentimetre(metres), setBy: 'person' } as const;
   return { kind: 'done', document: withRoof(document, index, { ...roof, height }) };

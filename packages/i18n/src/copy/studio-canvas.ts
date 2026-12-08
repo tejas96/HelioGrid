@@ -10,6 +10,7 @@ import { studioLengthWords } from './studio-length';
 import { studioLidarWords } from './studio-lidar';
 import { studioLineUpWords } from './studio-line-up';
 import { studioObjectsWords } from './studio-objects';
+import { studioObjectsListWords } from './studio-objects-list';
 import { studioPictureWords } from './studio-picture';
 import { studioRoadWords } from './studio-road';
 import { studioRoofWords } from './studio-roof';
@@ -110,6 +111,7 @@ const NO_PICTURE = {
 
 /** The studio's canvas (`T-M05-002a`): its bar, step rail, picture chip, tools and states. */
 export function studioCanvasWords(t: T) {
+  const objects = studioObjectsWords(t);
   return {
     /** The studio's title: the site's own name as the company wrote it, else "Design 2". */
     designName: (siteName: string | null, ordinal: number): TranslatedText =>
@@ -195,7 +197,8 @@ export function studioCanvasWords(t: T) {
     ...studioSizeWords(t),
     ...studioSheetWords(t),
     ...studioStairsWords(t),
-    ...studioObjectsWords(t),
+    ...objects,
+    ...studioObjectsListWords(t, objects.objectKind, objects.objectsTab('ground')),
     ...studioFacesWords(t),
     ...studioHeightWords(t),
     ...studioPictureWords(t),

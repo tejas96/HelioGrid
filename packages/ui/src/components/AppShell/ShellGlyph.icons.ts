@@ -55,6 +55,25 @@ const OpeningIcon = Lucide.createLucideIcon({
   ],
 });
 
+/** A roof of points under a scan line, inside a scanner's corners: a height scan. */
+const ScanRoofIcon = Lucide.createLucideIcon({
+  name: 'scan-roof',
+  node: [
+    ['path', { d: 'M3 7V5a2 2 0 0 1 2-2h2', key: 'corner-top-left' }],
+    ['path', { d: 'M17 3h2a2 2 0 0 1 2 2v2', key: 'corner-top-right' }],
+    ['path', { d: 'M21 17v2a2 2 0 0 1-2 2h-2', key: 'corner-bottom-right' }],
+    ['path', { d: 'M7 21H5a2 2 0 0 1-2-2v-2', key: 'corner-bottom-left' }],
+    [
+      'path',
+      {
+        d: 'M8 11.5h.01M10 9.5h.01M12 7.5h.01M14 9.5h.01M16 11.5h.01M8 16h.01M12 16h.01M16 16h.01',
+        key: 'points',
+      },
+    ],
+    ['path', { d: 'M6 13.5h12', key: 'scan-line' }],
+  ],
+});
+
 /** One box on another, set back: an upper floor. */
 const StoreysIcon = Lucide.createLucideIcon({
   name: 'storeys',
@@ -192,6 +211,7 @@ export const SHELL_GLYPHS = {
   /** A dish on its arm: a satellite dish's mark on the studio's plan. */
   'satellite-dish': Lucide.SatelliteDishIcon,
   scales: Lucide.ScaleIcon,
+  'scan-roof': ScanRoofIcon,
   search: Lucide.SearchIcon,
   send: Lucide.SendIcon,
   shapes: Lucide.ShapesIcon,

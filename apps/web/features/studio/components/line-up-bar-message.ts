@@ -4,6 +4,7 @@ import type { SteadyStudio, StudioEditing } from '@heliogrid/data/react';
 import type { MessageTone } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import type { ShellGlyphName } from '@heliogrid/ui';
+import { saidId } from './said-id';
 
 /** What the foot's mark shows in place of the tone's glyph: a check, or Match a corner's step. */
 export type FootSign = ShellGlyphName | 1 | 2;
@@ -21,17 +22,6 @@ export interface LineUpNote {
   readonly fades: boolean;
 }
 
-/** Each Match a corner is its own pair of notes: × on one never hides the next one's. */
-const MATCH_AT = new WeakMap<object, number>();
-let matchCount = 0;
-const matchId = (match: object) => {
-  const known = MATCH_AT.get(match);
-  if (known !== undefined) return known;
-  matchCount += 1;
-  MATCH_AT.set(match, matchCount);
-  return matchCount;
-};
-
 /**
  * The foot's line-up notes (board v7, frames 1, 3, 6, 7, 11, 12): said on each pick of the
  * straight-down picture — lined up with Adjust, not lined up with Match a corner, a roof first,
@@ -48,7 +38,8 @@ export function lineUpNote(
   if (match !== null) {
     const second = match.step === 'lines';
     return {
-      tag: `line-up-match-${matchId(sheet.match ?? match)}-${match.step}`,
+      // Each Match a corner is its own pair of notes: × on one never hides the next one's.
+      tag: `line-up-match-${saidId(sheet.match ?? match)}-${match.step}`,
       tone: 'info',
       line: words.lineUpMatchStep(match.step),
       sign: second ? 2 : 1,

@@ -71,6 +71,12 @@
   border: 0;
 }
 
+/* A slim pill's × and its worded act each keep a 44 px target the other never covers: the act,
+   drawn later, would win the overlap, and a finger on × would place the thing it meant to drop. */
+.hg-studio-object-bar:not([data-acts], [data-rows]) {
+  gap: max(var(--sp-1), calc(var(--touch-min) - (var(--studio-tool) + var(--studio-bar)) / 2));
+}
+
 .hg-studio-object-bar-name {
   display: flex;
   flex-direction: column;

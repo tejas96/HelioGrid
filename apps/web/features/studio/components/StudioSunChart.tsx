@@ -2,8 +2,8 @@
 import { type StudioScreen, sunChartAxisOf } from '@heliogrid/data/react';
 import type { SkylineAngles, SunChart, SunChartDay } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
-import { type Ref, useRef } from 'react';
+import { Button, IconButton, landFocusOn, ShellGlyph, useFormat } from '@heliogrid/ui';
+import { type Ref, useEffect, useRef } from 'react';
 import { useFocusBack } from '../hooks/use-focus-back';
 import { usePauseWhenHidden } from '../hooks/use-pause-hidden';
 import { StudioMapHeightFar } from './StudioMapHeightFar';
@@ -78,7 +78,7 @@ function dayPath(curve: SunChart['days'][number]['curve'], round: Round): string
  * The sun chart (`T-M05-002`, part g, board G10): the skyline the roof sees from its middle, in
  * grey, the far hills dashed, three days' sun over it with their hours, today's sun as a ring, and
  * each day's shade in clock words below. It is a sheet the time strip's shade line opens: at the
- * side on a wide screen, above the strip on a phone (board frame 7).
+ * side on a wide screen, alone at the foot in the strip's place on a phone.
  */
 export function StudioSunChart({
   studio,
@@ -94,6 +94,11 @@ export function StudioSunChart({
   const format = useFormat();
   const months = format.monthNames('short');
   const heading = useRef<HTMLSpanElement>(null);
+  // On a phone the chart takes the strip's place, the pressed shade line with it: the focus lands
+  // on the chart's heading.
+  useEffect(() => {
+    if (phone) landFocusOn(heading);
+  }, [phone]);
   const roof = studio.sunChartRoof;
   const chart = studio.site.sunChartOf(roof);
   const name = studio.topMarks[roof]?.name;
@@ -250,21 +255,30 @@ function ChartWait({
 
 const shadeLine = () => document.querySelector<HTMLElement>('button.hg-time-shade-line');
 
-/** The sun at the foot: the time strip, and the chart above it while open — the strip stays. */
+/**
+ * The sun at the foot: the time strip, and the chart while open. Where the tools stand beside it
+ * the strip stays under the chart, its handle moving the chart's dot; on an upright phone the foot
+ * holds one thing at a time (the owner's rule), so the chart stands there alone with its ×, and the
+ * strip comes back as it closes.
+ */
 export function StudioSunFoot(props: Parameters<typeof StudioSunChart>[0]) {
   usePauseWhenHidden(props.studio.sunBar.playing, props.studio.moves.pauseSun);
+  const { chart } = props.studio.sunBar;
   // The chart closed while it held the focus: the focus goes back to the shade line that opened it.
-  useFocusBack(props.studio.sunBar.chart, shadeLine);
+  useFocusBack(chart, shadeLine);
+  const alone = props.phone && chart;
   return (
     <>
-      <StudioTimeStrip
-        studio={props.studio}
-        words={props.words}
-        alone={props.phone}
-        footRef={props.footRef}
-      />
+      {alone ? null : (
+        <StudioTimeStrip
+          studio={props.studio}
+          words={props.words}
+          alone={props.phone}
+          footRef={props.footRef}
+        />
+      )}
       {/* After the strip, so the keyboard goes from the shade line that opened it into the chart. */}
-      {props.studio.sunBar.chart ? <StudioSunChart {...props} footRef={null} /> : null}
+      {chart ? <StudioSunChart {...props} footRef={alone ? props.footRef : null} /> : null}
     </>
   );
 }

@@ -11,14 +11,13 @@ export type {
 export type { LineUpMoves, LineUpScreen } from './line-up-view';
 export { objectsEnterOf } from './objects-keys';
 export { objectGapSlide, objectGapTyped, objectNumberTyped } from './objects-lengths';
+export type { FoundCounts, ObjectsNote } from './objects-note-view';
 export type {
-  FoundCounts,
   ObjectLengthShown,
   ObjectPicked,
   ObjectShown,
   ObjectsDrawn,
   ObjectsMoves,
-  ObjectsNote,
   ObjectsScreen,
 } from './objects-screen-view';
 export { objectSizeHandles } from './objects-size';

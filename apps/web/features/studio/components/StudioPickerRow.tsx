@@ -44,6 +44,10 @@ export function StudioPickerRow({
         <span className="hg-studio-picker-title">{option.title}</span>
         <span className="hg-studio-picker-line">{option.off ?? option.line}</span>
       </span>
+      {/* The picture in force carries the tick, as the studio's other choice rows do. */}
+      <span className="hg-studio-picker-tick" aria-hidden>
+        {checked ? <ShellGlyph name="check" size="sm" /> : null}
+      </span>
     </Pressable>
   );
   if (lineUp === null) return row;

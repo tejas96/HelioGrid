@@ -16,7 +16,10 @@ const NONE: ChromeRoom = { top: 0, bottom: 0 };
  * resize.
  */
 export function useChromeRoom(
-  /** Which part holds the foot (the bar, or a panel in its place): each new value measures again. */
+  /**
+   * Which part holds the foot (the bar, or a panel in its place), and what stands over it: each new
+   * value measures again.
+   */
   holder: string,
 ): {
   readonly frame: RefObject<HTMLDivElement | null>;
@@ -51,9 +54,13 @@ export function useChromeRoom(
       if (box === null) return;
       const upper = top.current;
       const lower = bottom.current;
+      // A part standing on the foot's top edge, over the map (the height map's line over a roof's
+      // sheet), is the foot's too: the roof is framed above it, never under it.
+      const over = lower?.querySelector<HTMLElement>(':scope > [data-over-foot]') ?? null;
+      const footTop = lower === null ? 0 : lower.offsetTop + Math.min(0, over?.offsetTop ?? 0);
       const next = {
         top: upper === null ? 0 : upper.offsetTop + upper.offsetHeight,
-        bottom: lower === null ? 0 : box.offsetHeight - lower.offsetTop,
+        bottom: lower === null ? 0 : box.offsetHeight - footTop,
       };
       setRoom((was) => (was.top === next.top && was.bottom === next.bottom ? was : next));
       // The part at the foot's height above the frame's own padding, for a message that must stand

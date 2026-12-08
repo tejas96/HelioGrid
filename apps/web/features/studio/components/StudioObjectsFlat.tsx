@@ -216,12 +216,13 @@ export const StudioObjectsFlat = memo(function StudioObjectsFlat({
   objects: ObjectsInScene;
   palette: ThemePalette;
 }) {
-  const { shown, sunLabel, lengths, openLength, guides, guidesUpM, measure } = objects;
+  const { shown, sunLabel, lengths, openLength, guides, guidesUpM, measure, nodes } = objects;
   return (
     <group>
       <FlatThings things={shown} palette={palette} />
       <ThingMarks
         {...{ things: shown, palette, sunLabel, lengths, openLength, guides, guidesUpM }}
+        knobAt={() => nodes.knobAt}
       />
       <MeasureMark measure={measure} palette={palette} />
     </group>

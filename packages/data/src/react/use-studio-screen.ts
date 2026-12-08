@@ -21,6 +21,7 @@ import { drawnStampOf } from './plain-sky';
 import { useRead } from './read';
 import { closingOf, lineActsOf, roofPlaceMoves } from './roof-place-moves';
 import { type RoofModelSeen, sheetHeightsWith } from './roof-scene-view';
+import { roofViewIn } from './roof-step-view-of';
 import { useSameData } from './same-data';
 import { arrivalOf, framedWithCard, useSizeCardOpens } from './size-card';
 import { useStableMoves } from './stable-moves';
@@ -38,7 +39,7 @@ import { unclearReadsOf, useModelDrawn } from './studio-model-drawn';
 import { useStudioFocus } from './studio-screen-focus';
 import { useStudioScreenMoves } from './studio-screen-moves';
 import type { StudioScreen } from './studio-screen-view';
-import { undoRedoMoves, useUndoRedo, useUndoSlots } from './studio-undo-back';
+import { roofStepLeft, undoRedoMoves, useUndoRedo, useUndoSlots } from './studio-undo-back';
 import { allClosed, drawOf, pictureUpdatedFor, seeOf, useStudioChanges } from './studio-views';
 import { useStudioPicture } from './use-design-picture';
 import { useDesignScreen } from './use-design-screen';
@@ -61,9 +62,6 @@ import { useSunShade } from './use-sun-shade';
  * change saved the moment it is made, one editor at a time, Undo and Redo through every change
  * since the design opened; the reader's metres or feet.
  */
-/** LiDAR off, as its × does. */
-const OFF = { kind: 'off' } as const;
-
 export function useStudioScreen(designId: string, formats: FormatPack): StudioScreen {
   const session = useSession();
   const { read } = useDesignScreen(designId);
@@ -155,7 +153,6 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     date: sun.view.sunBar.view?.date ?? null,
     heights: roof.view.heights,
   });
-  const numbers = roof.numbersNow(roofSheet, sheet.state.sheetPart);
   const lidar = useLidar({
     ...{ designId, history, latest, change, system, editable, facts, site },
     view: lidarView,
@@ -195,11 +192,14 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const draw = drawOf(sheet, toView, roof.moves);
   const objects = useStudioObjects({
     ...{ roofClosed, document, latest, change, editable, site, pin, shown, scene: model.scene },
-    ...{ toTop: () => see('top'), closeOthers: () => allClosed(panel, sheet) && lidarAct(OFF) },
+    toTop: () => see('top'),
+    closeOthers: () => roofStepLeft({ act, panel, sheet, lidarAct }),
     ...{ designFull: full, closeFull },
     toRoof: draw,
     ...{ sunOpen: sun.view.sunBar.view !== null, steps },
   });
+  const objectsInHand = objects.step === 'objects' ? objects.screen.state : null;
+  const numbers = roof.numbersNow(roofSheet, sheet.state.sheetPart, objectsInHand);
   const skyFacts = useMemo(() => skyFactsOf(opening.plainSky.read), [opening.plainSky.read]);
   const place = roofPlaceMoves({ latest, step, act, facts });
   const faces = studioFacesMoves({
@@ -212,6 +212,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   });
   const panel = useRoofsPanel({
     ...{ document, facts, act, draw, sheet: roofSheet, bar: roof.view.bar },
+    heights: roof.view.heights,
     drawing: roofStep.kind === 'drawing',
     ...{ stopDrawing: roof.moves.cancel, openSheet: sheet.moves.openRoof },
     ...{ closeSheet: sheet.moves.done, copyRoof: place.copyRoof, deleteRoof: place.deleteRoofAt },
@@ -227,7 +228,6 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     ...{ session, documentQuery, queue, see, draw, step, act, roofSheet, road, closeFull },
     ...{ setPictureSeen, picturesOpen, setPicturesOpen, lineUp, view, own },
   });
-  const ownMoves = useStableMoves(own.moves);
   const roofsOpen = panel.view.panel.open === 'roofs' || panel.view.panel.open === 'picker';
   const sheetOpen = roofSheet !== null;
   const { cardOpen } = own.view;
@@ -248,14 +248,14 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     step: objects.step,
     objectsLengths: objects.screen.state.lengths,
   });
-  const heldView = useHeldView(fit, roofStep, panel.view.panel, sheetOpen);
+  const heldView = useHeldView(fit, roofStep, panel.view.panel, sheetOpen, objectsInHand);
   return {
     read,
     document,
     // As the ground shows it: a held Turn slider turns your picture before it is kept.
     picture: own.picture,
     own: own.view,
-    ownMoves,
+    ownMoves: useStableMoves(own.moves),
     pictureUpdated: !pictureSeen && pictureUpdatedFor(document, sky, picture),
     skyFacts,
     site,
@@ -273,7 +273,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     units,
     rail: objects.rail,
     view,
-    ...roof.view,
+    ...roofViewIn(roof.view, objects.screen.here),
     shown,
     ...sheet.state,
     ...model,

@@ -139,6 +139,7 @@ export {
   roofHeightDragged,
   roofHeightKept,
   roofHeightOf,
+  roofHeightRefusal,
   roofHeightReset,
   roofHeightSet,
   roofHeightSlide,

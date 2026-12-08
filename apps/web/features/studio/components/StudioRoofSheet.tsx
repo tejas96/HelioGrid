@@ -91,6 +91,9 @@ export function StudioRoofSheet({
         aria-label={heading.title}
         onKeyDown={onKeyDown}
       >
+        {part.kind === 'roof' ? (
+          <SheetMapFar studio={studio} sheet={sheet} words={words} after={title} />
+        ) : null}
         <div className="hg-roof-sheet-head">
           {back === null ? null : (
             <IconButton label={words.sheetBack} variant="ghost" onClick={back}>
@@ -114,9 +117,6 @@ export function StudioRoofSheet({
         </div>
         {/* A side's sheet, a face's or the roof's: each slides in when it takes the place. */}
         <div key={partKeyOf(part)} className="hg-roof-sheet-rows" data-part={part.kind}>
-          {part.kind === 'roof' ? (
-            <SheetMapFar studio={studio} sheet={sheet} words={words} after={title} />
-          ) : null}
           <PartRows facts={facts} studio={studio} rows={rows} sheet={sheet} />
           {waits ? (
             <p className="hg-sheet-check">

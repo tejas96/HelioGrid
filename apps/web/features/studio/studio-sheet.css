@@ -299,11 +299,3 @@
 .hg-studio[data-keyboard="true"] .hg-roof-sheet {
   max-block-size: 100%;
 }
-
-/* A phone held sideways, a short screen: 40 % would leave one row, so the sheet may grow to 70 %;
-   it stands between the tool columns, and the map stays seen on either side. */
-@media (width < 968px) {
-  .hg-studio[data-upright="false"] .hg-roof-sheet {
-    max-block-size: min(100%, 70dvh);
-  }
-}

@@ -1,6 +1,6 @@
 'use client';
 import type { ObjectsScreen } from '@heliogrid/data/react';
-import { type MeasurementSystem, OBJECT_TABS } from '@heliogrid/domain';
+import { type MeasurementSystem, OBJECT_TABS, OBJECTS_MAX } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Chip, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { useEffect, useId, useRef } from 'react';
@@ -38,7 +38,8 @@ export function StudioObjectsTools({
   if (!objects.here) return null;
   return (
     <>
-      {editable ? (
+      {/* A full design offers no +: a thing added there could only be refused. */}
+      {editable && !objects.atCap ? (
         <span ref={addAt} className="hg-studio-view-opener hg-studio-objects-add">
           <IconButton
             label={words.objectsAdd}
@@ -52,7 +53,9 @@ export function StudioObjectsTools({
       ) : null}
       <span ref={listAt} className="hg-studio-view-opener hg-studio-roofs-button">
         <IconButton
-          label={words.objectsCount(count)}
+          label={
+            objects.atCap ? words.objectsFullCount(count, OBJECTS_MAX) : words.objectsCount(count)
+          }
           pressed={state.panel === 'list'}
           onClick={() => (state.panel === 'list' ? moves.closePanel() : moves.openList())}
         >

@@ -5,8 +5,11 @@ import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { useFormat } from '@heliogrid/ui';
 import { memo, type Ref, useEffect, useRef } from 'react';
 import { pillOf } from './StudioBarPills';
-import { alertMessagesOf, barMessagesOf } from './StudioBarViews';
+import { alertMessagesOf, type BarView, barMessagesOf } from './StudioBarViews';
 import { StudioFootNote } from './StudioFootNote';
+
+/** A note that went by itself is closed as × closes it: what said it is put away (said once). */
+const closeGone = (message: BarView) => message.onClose?.();
 
 /**
  * The one bottom bar of the studio (`T-M05-002`). It is there only when there is something to
@@ -67,6 +70,7 @@ export const StudioBottomBar = memo(function StudioBottomBar({
     barMessagesOf(editing, { ...facts, part: part === 'hidden' ? 'main' : part }),
     // One note at a time (N15, L11): while LiDAR says why it is off, the bar's note steps aside.
     (message) => !studio.lidar.view.why && (!job || urgent.has(message.key)),
+    closeGone,
   );
   const actsHolder = useRef<HTMLSpanElement>(null);
   const noteHolder = useRef<HTMLDivElement>(null);

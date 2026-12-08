@@ -3,6 +3,7 @@ import type { TranslatedText } from '@heliogrid/contracts';
 import { type ObjectsScreen, useObjectsListSearch } from '@heliogrid/data/react';
 import {
   type MeasurementSystem,
+  OBJECTS_MAX,
   OBJECTS_SEARCH_FROM,
   type ObjectGroup,
   type ObjectKind,
@@ -125,6 +126,11 @@ function ListBody({
         ) : null}
       </div>
       {count === 0 ? <p className="hg-studio-view-word">{words.objectsEmpty}</p> : null}
+      {objects.atCap ? (
+        <p className="hg-studio-view-word hg-objects-list-none" role="status">
+          {words.objectsFullCount(count, OBJECTS_MAX)}
+        </p>
+      ) : null}
       {count > 0 && shown.length === 0 ? (
         <p className="hg-studio-view-word hg-objects-list-none">{words.objectsNoMatch}</p>
       ) : null}
@@ -152,10 +158,10 @@ function ListBody({
                   <ThingRow
                     key={thing.id}
                     name={words.objectNumbered(thing.kind, thing.number)}
-                    where={`${placeOf(thing)} · ${height(thing)}`}
+                    where={words.objectStandsTall(placeOf(thing), height(thing))}
                     spoken={words.objectListedSpoken(
                       words.objectNumbered(thing.kind, thing.number),
-                      `${placeOf(thing)} · ${height(thing)}`,
+                      words.objectStandsTall(placeOf(thing), height(thing)),
                     )}
                     picked={picked?.id === thing.id}
                     branch={row === group.things.length - 1 ? 'last' : 'mid'}

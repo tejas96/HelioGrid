@@ -10,6 +10,7 @@ import {
   lengthSlide,
   type MeasurementSystem,
   type NumberEntry,
+  type ObjectsStepState,
   pairOf,
   type RoofSheetView,
   type RoofStepEvent,
@@ -213,9 +214,21 @@ function sheetHolderOf(sheet: RoofSheetView, part: SheetPart): string {
 }
 
 /**
+ * What holds a number in the Objects step: the picked thing's Size or Settings sheet, its Rows, or
+ * the box that types its gap to a side — each its own, so a pick made on one thing is not another's.
+ */
+function objectsHolderOf(objects: ObjectsStepState | null): string | null {
+  if (objects === null || objects.panel === null) return null;
+  const { picked, panel, length } = objects;
+  const thing = picked === null ? '' : picked.kind === 'placed' ? picked.id : picked.key;
+  return `objects:${thing}:${panel}:${length?.side ?? ''}`;
+}
+
+/**
  * Slider or box, for the one thing open that holds a number (`T-M05-002`): every number opens on
  * its slider; the box is picked on demand and holds only while what holds the number stays open —
- * a roof's sheet, a side's or a face's, a length's box, the size card. Once something else holds
+ * a roof's sheet, a side's or a face's, a length's box, the size card, a thing's sheet or its gap's
+ * box in the Objects step. Once something else holds
  * the number, or nothing does, the pick is gone. It is never kept on the account.
  */
 export function useNumberEntry(roofStep: RoofStepState) {
@@ -232,9 +245,17 @@ export function useNumberEntry(roofStep: RoofStepState) {
     /** The roof step's own numbers: the size card's and a length's box. */
     step: entryFor(step),
     chooseStep: choose(step),
-    /** Once the sheet is known: what holds a number now, its slider or box, and its pick. */
-    numbersNow: (sheet: RoofSheetView | null, part: SheetPart) => {
-      const holder = sheet === null ? step : sheetHolderOf(sheet, part);
+    /**
+     * Once the sheet and the Objects step are known: what holds a number now, its slider or box,
+     * and its pick. `objects` is the Objects step's state while that step is in hand, else `null`.
+     */
+    numbersNow: (
+      sheet: RoofSheetView | null,
+      part: SheetPart,
+      objects: ObjectsStepState | null,
+    ) => {
+      const holder =
+        sheet !== null ? sheetHolderOf(sheet, part) : (objectsHolderOf(objects) ?? step);
       // A pick made for anything else is dropped before the paint.
       if (held !== null && held.holder !== holder) setHeld(null);
       return { numberEntry: entryFor(holder), chooseNumberEntry: choose(holder) };

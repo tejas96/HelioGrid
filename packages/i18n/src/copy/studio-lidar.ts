@@ -55,8 +55,8 @@ const LIDAR = {
   noScanRoof: /*i18n*/ { id: 'No scan roof here' },
   keyHeights: /*i18n*/ { id: 'Height above the street' },
   keySun: /*i18n*/ { id: 'Sun each roof keeps' },
-  hintOpen: /*i18n*/ { id: 'Tap a roof to check its height.' },
-  hintReader: /*i18n*/ { id: 'Tap a roof to see its height.' },
+  hintOpen: /*i18n*/ { id: 'Tap your roof to check its height.' },
+  hintReader: /*i18n*/ { id: 'Tap your roof to see its height.' },
   hintNowDrag: /*i18n*/ { id: 'Now drag.' },
   hintMoving: /*i18n*/ { id: 'Moving {distance}' },
   hintOnScan: /*i18n*/ { id: 'On the scan' },
@@ -76,13 +76,13 @@ const LIDAR = {
   /** Sunlight on a small device: the street stays uncoloured (S2.6). */
   footRoofsOnly: /*i18n*/ { id: 'This device shows Sunlight on your roofs only' },
   /** A roof's sun a year, before system losses: kWh/kWp is never translated. */
-  sunKwh: /*i18n*/ { id: '{kwh} kWh/kWp' },
+  sunKwh: /*i18n*/ { id: '{kwh} kWh/kWp a year' },
   /**
    * What the yearly figure is (D2): the place's yield at the best tilt, less this roof's shade,
    * before system losses — never the yield of a panel laid on the roof's own plane.
    */
   sunBeforeLosses: /*i18n*/ { id: 'Sun on this roof at the best tilt, before system losses' },
-  sunKwhShare: /*i18n*/ { id: '{kwh} kWh/kWp · {share}' },
+  sunKwhShare: /*i18n*/ { id: '{kwh} kWh/kWp a year · {share}' },
   /** A tap on Sunlight's key (L5): what its number means, for the whole view. */
   sunKeySays: /*i18n*/ { id: 'Sun at the best tilt, before system losses' },
   /** Close pins joined into one mark (L6): a tap zooms in until they part. */

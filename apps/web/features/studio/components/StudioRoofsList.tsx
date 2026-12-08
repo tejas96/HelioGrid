@@ -140,6 +140,8 @@ export function StudioRoofsList({
       className="hg-studio-glass hg-roofs-panel"
       role="dialog"
       aria-label={words.roofsName}
+      // Its rows take no letter: R closes it and D starts drawing from inside it.
+      data-studio-keys
     >
       <StudioPanelHead
         id={title}

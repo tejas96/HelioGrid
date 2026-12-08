@@ -29,7 +29,7 @@ import {
   type SunFrame,
   sunViewIn,
 } from './camera-poses';
-import { type Reveal, useFrameOn } from './camera-reveal';
+import { type FrameKept, type Reveal, useFrameKept, useFrameOn } from './camera-reveal';
 import { SceneLens } from './scene-lens';
 
 export type { StudioDrive } from './camera-drive';
@@ -59,6 +59,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   onZoomEnds,
   fit,
   frameOn,
+  kept,
   reveal,
   arrowHeld,
   lidar,
@@ -76,6 +77,8 @@ export const StudioCameraRig = memo(function StudioCameraRig({
    * new roof is in it. The camera stays in its view.
    */
   frameOn: object | null;
+  /** The size card's frame: left with no roof placed, the camera goes back where it stood. */
+  kept: FrameKept;
   /** A roof just closed: kept in view by the smallest move, the zoom kept; `null` with none. */
   reveal: Reveal | null;
   /** The picture's sharp ground: the camera never shows past it. `null`: the grid, or no picture yet. */
@@ -195,6 +198,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   useStudioWheel(controls, map, drive, still, invalidate, touched);
   useCameraHands(controls, map, view === 'top');
 
+  useFrameKept(kept, controls, still, invalidate);
   useFrameOn(frameOn, reveal, controls, { camera, size, free, still, invalidate }, () =>
     poseFor(view, !still, true, false),
   );

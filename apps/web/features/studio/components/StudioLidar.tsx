@@ -29,7 +29,7 @@ export const lidarShown = (studio: Pick<SteadyStudio, 'lidar' | 'view'>) =>
   studio.lidar.view.on && studio.view !== 'top';
 
 /**
- * The right column's LiDAR button (glyph `building`): pressed while on. Where the place has no
+ * The right column's LiDAR button (glyph `scan-roof`): pressed while on. Where the place has no
  * height data it stays, dimmed, and a tap says why.
  */
 export function LidarButton({
@@ -51,7 +51,7 @@ export function LidarButton({
       aria-disabled={none ? true : undefined}
       onClick={none ? () => lidar.moves.why(!lidar.view.why) : () => lidar.moves.toggle(phone)}
     >
-      <ShellGlyph name="building" size="md" />
+      <ShellGlyph name="scan-roof" size="md" />
     </IconButton>
   );
 }
