@@ -20,14 +20,9 @@ import {
   type SiteObject,
   type StudioDocument,
 } from '@heliogrid/domain';
-import {
-  type DragSpot,
-  type HeldNumber,
-  type HoverSpot,
-  heldSize,
-  shiftsOf,
-} from './objects-screen-of';
+import { type DragSpot, type HeldNumber, type HoverSpot, heldSize } from './objects-screen-of';
 import type { ObjectShown } from './objects-screen-view';
+import { type GroundShift, shiftsOf } from './objects-shifts';
 
 /**
  * What the 3D view draws in the Objects step (`T-M05-003`): each thing at its place on screen, on
@@ -35,7 +30,7 @@ import type { ObjectShown } from './objects-screen-view';
  * The draw plan keeps them all inside the frame budget.
  */
 interface PlacedContext {
-  readonly shift: (roofId: string | null | undefined) => GroundPoint;
+  readonly shift: ReturnType<typeof shiftsOf>;
   readonly roofIndex: ReadonlyMap<string, number>;
   readonly scene: RoofScene;
   readonly plan: ReadonlyMap<string, ObjectDrawn>;
@@ -52,7 +47,7 @@ function whereShown(object: SiteObject, { shift, roofIndex, drag }: PlacedContex
   if (drag?.id === object.id) {
     return { at: { east: drag.east, north: drag.north }, roof: drag.roof, dragged: drag };
   }
-  const s = shift(object.on);
+  const s = shift(object.on, object.id, object.height.metres);
   const roof = object.on === undefined ? null : (roofIndex.get(object.on) ?? null);
   const at = { east: object.at.east + s.east, north: object.at.north + s.north };
   return { at, roof, dragged: null };
@@ -61,7 +56,7 @@ function whereShown(object: SiteObject, { shift, roofIndex, drag }: PlacedContex
 /** A thing on the design, as drawn: on screen, on its roof's top there, a number in hand shown. */
 function placedShown(object: SiteObject, context: PlacedContext): ObjectShown {
   const { shift, scene, plan, pickedId, held, groundAt } = context;
-  const s = shift(object.on);
+  const s = shift(object.on, object.id, object.height.metres);
   const { at, roof, dragged } = whereShown(object, context);
   const facts = objectFactsOf(object);
   const on = objectSwitchOf(object, 'castsShadow');
@@ -193,6 +188,8 @@ function ghostShown(state: ObjectsStepState, hover: HoverSpot | null): ObjectSho
 export function shownOf(input: {
   document: StudioDocument;
   shownRoofs: readonly Roof[];
+  /** Where a thing on the ground shows on the picture on screen (LiDAR: Straight-down). */
+  ground: GroundShift;
   scene: RoofScene;
   objects: readonly SiteObject[];
   offered: readonly FoundObject[];
@@ -209,7 +206,7 @@ export function shownOf(input: {
   if (nothingToShow(objects, offered, preview, state.job?.kind === 'placing' && hover !== null)) {
     return NOTHING_SHOWN;
   }
-  const shift = shiftsOf(document, shownRoofs);
+  const shift = shiftsOf(document, shownRoofs, input.ground);
   const roofIndex = new Map(document.roofs.map((roof, i) => [roof.id, i]));
   const middle = scene.prisms[0]?.outer[0] ?? { east: 0, north: 0 };
   const pickedId = pickedIdOf(state);

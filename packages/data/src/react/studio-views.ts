@@ -2,12 +2,14 @@ import {
   type GroundPoint,
   type History,
   historyAfter,
+  historyWithObjectPlaces,
   historyWithObjectsRiding,
   historyWithPlacesKept,
   type LidarEvent,
   type PictureChoice,
   pictureSwitched,
   pictureUpdatedOver,
+  type RoofFacts,
   type RoofStepEvent,
   type RoofStepState,
   type SkyPictureRead,
@@ -95,13 +97,16 @@ export function changeOf(
   queue: { readonly put: (document: StudioDocument) => void },
   /** Told whether the design is full: a change whose save would pass the api's size limit. */
   full: (on: boolean) => void,
+  facts: RoofFacts,
 ): (next: History<StudioDocument>) => boolean {
   return (next) => {
     if (!editable || next === latest.current) return false;
-    // A thing rides with its roof in the same step (`T-M05-003`), so one Undo brings both back.
-    const kept = historyWithObjectsRiding(
+    // A thing rides with its roof in the same step (`T-M05-003`), so one Undo brings both back;
+    // a thing on the ground goes to its place on a picture switched to, in the same step too.
+    const kept = historyWithObjectPlaces(
       latest.current,
-      historyWithPlacesKept(latest.current, next),
+      historyWithObjectsRiding(latest.current, historyWithPlacesKept(latest.current, next)),
+      facts,
     );
     // Roofs and things each fit at their caps, but not both at once: a change whose save would pass
     // the api's size limit is refused here, for every step, and the bar says the design is full.
@@ -122,12 +127,13 @@ export function useStudioChanges(
   latest: { readonly current: History<StudioDocument> | null },
   setHistory: (next: History<StudioDocument>) => void,
   queue: { readonly put: (document: StudioDocument) => void },
+  facts: RoofFacts,
 ) {
   // A change refused for the save's size: the bar says so until the next change is kept, or ×.
   const [full, setFull] = useState(false);
   const change = useMemo(
-    () => changeOf(editable, latest, setHistory, queue, setFull),
-    [editable, latest, setHistory, queue],
+    () => changeOf(editable, latest, setHistory, queue, setFull, facts),
+    [editable, latest, setHistory, queue, facts],
   );
   const system = useMemo(
     () => systemChangeOf(editable, setHistory, queue),

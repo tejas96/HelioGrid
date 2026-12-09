@@ -20,7 +20,8 @@ import { roofPlaced, roofToCentimetre } from './roof-move';
 /** What the Picture menu picks: a picture the design keeps, or its straight-down view. */
 export type PicturePick = PictureChoice | 'straight_down';
 
-const NO_SHIFT: GroundPoint = { east: 0, north: 0 };
+/** No shift: a place where it is. */
+export const NO_SHIFT: GroundPoint = { east: 0, north: 0 };
 const CM = 100;
 const toCm = (metres: number) => Math.round(metres * CM) / CM;
 /** Corners each kept to the centimetre may differ from one step by up to a centimetre. */

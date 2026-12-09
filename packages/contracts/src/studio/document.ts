@@ -58,8 +58,8 @@ const roofShiftsSchema = z
 
 /**
  * Each ground thing's shift from its place in `objects` on one picture not on screen, by object id
- * (`T-M05-003`): a thing on the ground keeps its own place per picture, as a roof does. A shift for
- * a thing that is gone is kept and ignored.
+ * (`T-M05-003`): a thing on the ground keeps its own place per picture, as a roof does. A reader
+ * ignores a shift for a thing that is gone; the next change drops it.
  */
 const objectShiftsSchema = z
   .record(uuidSchema, groundPointSchema)
@@ -119,7 +119,7 @@ export const studioDocumentSchema = z
     objects: siteObjectsSchema.optional(),
     objectsSettled: objectsSettledSchema.optional(),
     // Each ground thing's place per picture: read one release before a studio writes it
-    // (`CLAUDE.md` §8). Absent: a ground thing stands on every picture where `objects` has it.
+    // (`CLAUDE.md` §8). Absent for a thing: it stands where the roofs say that picture lies.
     objectShiftBy: z.record(z.enum(PICTURE_PLACES), objectShiftsSchema).optional(),
   })
   .strict()

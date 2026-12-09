@@ -8,21 +8,24 @@ import type {
 } from '@heliogrid/contracts';
 import {
   EDIT_TURN_RENEW_SECONDS,
+  type FormatPack,
   type History,
   historyOf,
   type LaidPicture,
   type NoPictureReason,
+  objectPlacesAfter,
   objectsRiding,
   type PictureChoice,
   type PictureStamp,
   placesAligned,
   type Read,
+  roofFactsOf,
   type ShownPicture,
   type StudioDocument,
   straightDownShown,
 } from '@heliogrid/domain';
 import { onlineManager, useQuery } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useInsertionEffect, useMemo, useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';
 import { DesignActRefusedError } from '../studio/studio-repository';
 import { useRepositories } from './context';
@@ -248,7 +251,7 @@ export function useSaveRetries(queue: StudioSaveQueue, saving: StudioSaveState):
  * change since, and the one queue that saves each change. The sky picture is read beside it,
  * fetched for this opening and dropped with it — never kept (`T-M05-002a`).
  */
-export function useStudioDocument(designId: string, ready: boolean) {
+export function useStudioDocument(designId: string, ready: boolean, formats: FormatPack) {
   const repositories = useRepositories();
   const tenantId = useTenantId();
   const designKey = queryKeys.studio.design(tenantId, designId);
@@ -288,11 +291,21 @@ export function useStudioDocument(designId: string, ready: boolean) {
 
   // A document read — the first, or the one "Open theirs" asks for — starts the history and the queue.
   const { data: stored } = documentQuery;
+  // The roof facts the studio reads its roofs' heights with, and a read is placed with: read when it
+  // lands, never a reason to read it again.
+  const facts = useMemo(() => roofFactsOf(formats), [formats]);
+  const factsNow = useRef(facts);
+  useInsertionEffect(() => {
+    factsNow.current = facts;
+  }, [facts]);
   useEffect(() => {
     if (stored === undefined) return;
-    // A design whose roofs are put back on the picture it shows takes its things on them along.
-    setHistory(historyOf(objectsRiding(stored.document, placesAligned(stored.document))));
+    // A design whose roofs are put back on the picture it shows takes its things on them along,
+    // and each thing on the ground to its place there.
+    const read = stored.document;
+    const aligned = objectsRiding(read, placesAligned(read));
+    setHistory(historyOf(objectPlacesAfter(read, aligned, factsNow.current)));
     queue.start(stored.version);
   }, [stored, queue, setHistory]);
-  return { documentQuery, ...sky, history, latest, setHistory, saving, queue };
+  return { documentQuery, ...sky, history, latest, setHistory, saving, queue, facts };
 }

@@ -1,12 +1,9 @@
 import type { Coordinate } from '../format/areas';
-import {
-  EMPTY_STUDIO_DOCUMENT,
-  GROUND_REACH_M,
-  type PicturePlace,
-  type StudioDocument,
-} from './document';
+import { EMPTY_STUDIO_DOCUMENT, type PicturePlace, type StudioDocument } from './document';
 import { type GroundPoint, groundOf } from './ground';
+import { objectShiftsStepped } from './object-places';
 import { placesShownOf, shiftsStepped, straightDownShown } from './picture-places';
+import { pastReach } from './roof-check';
 import { roofPlaced } from './roof-move';
 
 /**
@@ -49,11 +46,11 @@ function drawingMovedBy(document: StudioDocument, shift: GroundPoint): StudioDoc
     at: stepped(object.at),
     ...(object.outline === undefined ? {} : { outline: object.outline.map(stepped) }),
   }));
-  const beyond = (c: GroundPoint) =>
-    Math.abs(c.east) > GROUND_REACH_M || Math.abs(c.north) > GROUND_REACH_M;
   const outside =
-    roofs.some((roof) => roof.corners.some(beyond)) ||
-    (objects ?? []).some((object) => beyond(object.at) || (object.outline ?? []).some(beyond));
+    roofs.some((roof) => roof.corners.some(pastReach)) ||
+    (objects ?? []).some(
+      (object) => pastReach(object.at) || (object.outline ?? []).some(pastReach),
+    );
   if (outside) return null;
   // A laid photo and plan lie on the same stretched ground as the roofs: they go back with them.
   const { ownPicture, plan } = document;
@@ -75,6 +72,15 @@ function drawingMovedBy(document: StudioDocument, shift: GroundPoint): StudioDoc
             }),
             (place) => document.shiftBy?.[place] !== undefined,
           ),
+        }),
+    // A thing's shift points from its place on screen, gone back by `shown`; each picture by its own.
+    ...(document.objectShiftBy === undefined
+      ? {}
+      : {
+          objectShiftBy: objectShiftsStepped(document, (place) => ({
+            east: stepOf(place).east - shown.east,
+            north: stepOf(place).north - shown.north,
+          })).objectShiftBy,
         }),
     ...(ownPicture == null ? {} : { ownPicture: { ...ownPicture, at: back(ownPicture.at) } }),
     ...(plan == null ? {} : { plan: { ...plan, at: back(plan.at) } }),

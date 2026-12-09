@@ -9,7 +9,6 @@ import {
   lineUpJobOf,
   OPENING_VIEW,
   roadViewHasPlace,
-  roofFactsOf,
   roofsWithSheet,
   type StudioView,
   viewsOffered,
@@ -70,8 +69,8 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const opened = ready ? read.value : null;
   const canEdit = opened?.canEdit === true;
 
-  const opening = useStudioDocument(designId, ready);
-  const { documentQuery, skyQuery, history, latest, setHistory, saving, queue } = opening;
+  const opening = useStudioDocument(designId, ready, formats);
+  const { documentQuery, skyQuery, history, latest, setHistory, saving, queue, facts } = opening;
   const [pictureSeen, setPictureSeen] = useState(false);
   const [view, setView] = useState<StudioView>(OPENING_VIEW);
   const units = session.user?.unitPreference ?? 'metric';
@@ -88,7 +87,8 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   );
   const editable = editing.kind === 'editor' && saving.kind !== 'saved-first';
 
-  const { change, system, full, closeFull } = useStudioChanges(editable, latest, setHistory, queue);
+  const changes = useStudioChanges(editable, latest, setHistory, queue, facts);
+  const { change, system, full, closeFull } = changes;
 
   const document = history?.present ?? null;
   const skyRead = useRead(skyQuery);
@@ -97,7 +97,6 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const roofClosed = (document?.roofs.length ?? 0) > 0;
   const views = useMemo(() => viewsOffered(roofClosed), [roofClosed]);
 
-  const facts = useMemo(() => roofFactsOf(formats), [formats]);
   const [lidarView, lidarAct] = useReducer(lidarViewAfter, LIDAR_START); // this opening's
   const steps = useStepInHand(roofClosed);
   const site = useSiteHeights({
@@ -192,10 +191,10 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const road = useRoadView({ document, latest, change, editable, here, picture, pin, site, model });
   const draw = drawOf(sheet, toView, roof.moves);
   const objects = useStudioObjects({
-    ...{ roofClosed, document, latest, change, editable, site, pin, shown, scene: model.scene },
+    ...{ roofClosed, document, latest, change, editable, site, pin, shown, facts },
     toTop: () => see('top'),
     closeOthers: () => roofStepLeft({ act, panel, sheet, lidarAct }),
-    ...{ designFull: full, closeFull },
+    ...{ designFull: full, closeFull, scene: model.scene },
     toRoof: draw,
     ...{ sunOpen: sun.view.sunBar.view !== null, steps },
   });

@@ -6,16 +6,18 @@ import type {
   History,
   Read,
   Roof,
+  RoofFacts,
   RoofScene,
   SiteLineUp,
   StepInHand,
   StepPlace,
   StudioDocument,
 } from '@heliogrid/domain';
-import { roofsOn, stepRail, stepShows } from '@heliogrid/domain';
+import { placesShownOf, roofsOn, stepRail, stepShows } from '@heliogrid/domain';
 import type { SiteGrids } from '@heliogrid/domain/studio-kernel';
 import { useMemo, useState } from 'react';
 import type { ObjectsDrawn, ObjectsScreen } from './objects-screen-view';
+import { groundShiftOf } from './objects-shifts';
 import { useFoundObjects } from './use-found-objects';
 import { useObjectsStep } from './use-objects-step';
 
@@ -38,6 +40,7 @@ export function useStudioObjects(input: {
   readonly scene: RoofScene;
   /** The design as the screen shows it: its roofs at the places on screen. */
   readonly shown: StudioDocument | null;
+  readonly facts: RoofFacts;
   readonly site: {
     readonly read: Read<SiteDataWire>;
     readonly grids: SiteGrids | null;
@@ -64,6 +67,12 @@ export function useStudioObjects(input: {
   const rail = useMemo(() => stepRail(input.roofClosed, step), [input.roofClosed, step]);
   const shownRoofs = input.shown?.roofs ?? NO_ROOFS;
   const { document } = input;
+  // LiDAR draws Straight-down whichever picture the design shows: a ground thing at its place there.
+  const shownPlace = input.shown === null ? null : placesShownOf(input.shown);
+  const ground = useMemo(
+    () => groundShiftOf(document, shownPlace, input.facts),
+    [document, shownPlace, input.facts],
+  );
   const straight = useMemo(
     () => (document === null ? NO_ROOFS : roofsOn(document, 'straight_down')),
     [document],
@@ -91,6 +100,7 @@ export function useStudioObjects(input: {
     },
     scene: input.scene,
     shownRoofs,
+    ground,
     found,
     bumpAt,
     buildingAt,
