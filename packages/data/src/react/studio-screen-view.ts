@@ -25,7 +25,7 @@ import type {
   SunShadeFar,
   SunShadeShown,
 } from '@heliogrid/domain';
-import type { LidarScreen } from './lidar-view';
+import type { LidarCuts, LidarScreen } from './lidar-view';
 import type { LineUpScreen } from './line-up-view';
 import type { ObjectsDrawn, ObjectsScreen } from './objects-screen-view';
 import type { RoadScreen } from './road-screen-view';
@@ -162,6 +162,8 @@ export interface StudioScreen
   readonly objectsDrawn: ObjectsDrawn;
   /** LiDAR in the 3D view (`T-M05-002g`). */
   readonly lidar: LidarScreen;
+  /** Where LiDAR's scan is pressed flat: by the same cut the shade numbers make. */
+  readonly lidarCuts: LidarCuts;
   /**
    * The roof the shade line and the sun chart are read for: the roof whose sheet was opened last
    * while it still stands, else the first.

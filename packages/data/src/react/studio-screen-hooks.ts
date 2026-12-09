@@ -1,6 +1,8 @@
 /** The design studio's view models (block 9): one per screen pair, the web's and the phone's alike. */
 
 export type {
+  LidarCut,
+  LidarCuts,
   LidarMesh,
   LidarMoves,
   LidarPin,

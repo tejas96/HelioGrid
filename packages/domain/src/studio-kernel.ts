@@ -187,11 +187,14 @@ export { groundUnder } from './studio/site-ground';
 export { CALL_RADIUS_MAX_M, type RoofGroup, roofGroupsOf } from './studio/site-groups';
 export {
   CUT_CELL_M,
+  cutsWithGround,
   mapCutOf,
   mapCutsOf,
+  mapCutTopOf,
   type PlacedCells,
   placedCellsOf,
   type RoofCut,
+  roofCutsOf,
 } from './studio/site-map-cut';
 export { buildingOutlinesOf, squaredRing } from './studio/site-outline';
 export {

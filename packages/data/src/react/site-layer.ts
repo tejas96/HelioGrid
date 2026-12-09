@@ -28,4 +28,5 @@ export type GroundOutline = readonly { readonly east: number; readonly north: nu
 export interface ObjectShadeCut {
   readonly outline: GroundOutline;
   readonly topM: number;
+  readonly marginM: number;
 }

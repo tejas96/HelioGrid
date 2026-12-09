@@ -44,6 +44,7 @@ import { allClosed, drawOf, pictureUpdatedFor, seeOf, useStudioChanges } from '.
 import { useStudioPicture } from './use-design-picture';
 import { useDesignScreen } from './use-design-screen';
 import { useLidar } from './use-lidar';
+import { useLidarCuts } from './use-lidar-cuts';
 import { useLineUpSheet } from './use-line-up-sheet';
 import { useOwnPictureScreen } from './use-own-picture-screen';
 import { useRoadView } from './use-road-view';
@@ -264,6 +265,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     objects: objects.screen,
     objectsDrawn: objects.drawn,
     lidar: lidar.screen,
+    lidarCuts: useLidarCuts(shown, model.scene, site, objects.drawn, lidar.screen),
     ...shade,
     editing,
     saving,

@@ -1,6 +1,6 @@
 'use client';
 import type { SkyPicturePiece } from '@heliogrid/contracts';
-import type { LidarMesh } from '@heliogrid/data/react';
+import type { LidarCut, LidarMesh } from '@heliogrid/data/react';
 import type { GroundPoint, LidarLook, SiteLineUp } from '@heliogrid/domain';
 import type { ThemePalette } from '@heliogrid/theme';
 import { useThree } from '@react-three/fiber';
@@ -9,13 +9,14 @@ import {
   BufferAttribute,
   BufferGeometry,
   CanvasTexture,
+  NearestFilter,
   SRGBColorSpace,
   type Texture,
   TextureLoader,
 } from 'three';
 import type { StreetTexture } from '../hooks/use-street-texture';
+import { cutOf } from './lidar-scan-cut';
 import {
-  cutOf,
   floorMaterialOf,
   roofsOf,
   scanDepthOnlyOf,
@@ -33,8 +34,8 @@ export interface LidarScanShown {
   readonly look: LidarLook;
   /** Where the map is moved onto the picture: the scan moves with it. */
   readonly lineUp: SiteLineUp;
-  /** The drawn roofs' outlines: the scan is left out under them. */
-  readonly cut: readonly (readonly GroundPoint[])[];
+  /** Where the scan is pressed flat under the drawn roofs: the shade numbers' own cut. */
+  readonly cut: readonly LidarCut[];
   /** The Heights key's low and high, metres above the ground. */
   readonly key: { readonly lowM: number; readonly highM: number };
   /** Sunlight on the street as it fills in (S2.6); `null` until its first band. */
@@ -63,6 +64,15 @@ function geometryOf(mesh: LidarMesh): BufferGeometry {
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
   return geometry;
+}
+
+/** A cut's canvas as a texture read nearest: the heights it holds are never blended. */
+function cutTextureOf(canvas: HTMLCanvasElement): CanvasTexture {
+  const texture = new CanvasTexture(canvas);
+  texture.minFilter = NearestFilter;
+  texture.magFilter = NearestFilter;
+  texture.generateMipmaps = false;
+  return texture;
 }
 
 /** The photo's texture, loaded once for its image; `null` until it is drawn. */
@@ -108,7 +118,7 @@ export function StudioLidarScan({
   /** A little see-through over the dim photo; solid on a device that cannot keep up (L9). */
   seeThrough: boolean;
   /** Where the scan casts no shadow: each found thing a person turned to cast none (`T-M05-003`). */
-  shadeCuts: readonly (readonly GroundPoint[])[];
+  shadeCuts: readonly LidarCut[];
 }) {
   const invalidate = useThree((three) => three.invalidate);
   const uniforms = useMemo(() => scanUniformsOf(palette), [palette]);
@@ -120,9 +130,9 @@ export function StudioLidarScan({
   const cutOn = useMemo(() => ({ compareCut: uniforms.uCutOn }), [uniforms]);
   const geometry = useMemo(() => geometryOf(shown.mesh), [shown.mesh]);
   const cutCanvas = useMemo(() => document.createElement('canvas'), []);
-  const cutTexture = useMemo(() => new CanvasTexture(cutCanvas), [cutCanvas]);
+  const cutTexture = useMemo(() => cutTextureOf(cutCanvas), [cutCanvas]);
   const shadeCanvas = useMemo(() => document.createElement('canvas'), []);
-  const shadeTexture = useMemo(() => new CanvasTexture(shadeCanvas), [shadeCanvas]);
+  const shadeTexture = useMemo(() => cutTextureOf(shadeCanvas), [shadeCanvas]);
   const roofsCanvas = useMemo(() => document.createElement('canvas'), []);
   const roofsTexture = useMemo(() => new CanvasTexture(roofsCanvas), [roofsCanvas]);
   const photo = usePhoto(shown.photo);
@@ -160,12 +170,12 @@ export function StudioLidarScan({
       south: -box.max.z + lineUp.north,
       north: -box.min.z + lineUp.north,
     };
-    cutOf(cut, ground, cutCanvas, palette['scene-mark']);
+    cutOf(cut, ground, cutCanvas);
     cutTexture.needsUpdate = true;
     uniforms.uCut.value = cutTexture;
     uniforms.uCutBox.value.set(ground.west, ground.south, ground.east, ground.north);
     // On the same box: where a found thing turned to cast none stands, the scan casts no shadow.
-    cutOf(shadeCuts, ground, shadeCanvas, palette['scene-mark']);
+    cutOf(shadeCuts, ground, shadeCanvas);
     shadeTexture.needsUpdate = true;
     uniforms.uShadeCut.value = shadeTexture;
     uniforms.uShadeCutOn.value = shadeCuts.length === 0 ? 0 : 1;
