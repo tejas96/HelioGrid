@@ -48,7 +48,7 @@ export interface LidarScreenFacts {
 }
 
 /** LiDAR's screen but its moves, from what it is built from alone: the same facts, the same screen. */
-export function lidarScreenOf(at: LidarScreenFacts): Omit<LidarScreen, 'moves'> {
+export function lidarScreenOf(at: LidarScreenFacts): Omit<LidarScreen, 'moves' | 'scanCard'> {
   const { view, editable, document, buildings, picks } = at;
   const { picked } = picks;
   const roofs = document?.roofs ?? [];

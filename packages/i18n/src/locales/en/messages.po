@@ -784,7 +784,7 @@ msgid "{count, plural, one {# roof stands where the scan sees it} other {# roofs
 msgstr "{count, plural, one {# roof stands where the scan sees it} other {# roofs stand where the scan sees them}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:89
+#: src/copy/studio-lidar.ts:91
 msgid "{count, plural, one {# roof} other {# roofs}}"
 msgstr "{count, plural, one {# roof} other {# roofs}}"
 
@@ -1700,12 +1700,12 @@ msgid "{kind}, {count, plural, one {# object} other {# objects}}"
 msgstr "{kind}, {count, plural, one {# object} other {# objects}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:79
+#: src/copy/studio-lidar.ts:81
 msgid "{kwh} kWh/kWp a year"
 msgstr "{kwh} kWh/kWp a year"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:85
+#: src/copy/studio-lidar.ts:87
 msgid "{kwh} kWh/kWp a year · {share}"
 msgstr "{kwh} kWh/kWp a year · {share}"
 
@@ -3885,6 +3885,11 @@ msgstr "A bigger system"
 #: src/copy/lead-import-rows.ts:77
 msgid "A bill that is not an amount, a type that is not Home or Business, or a name or city that is too long."
 msgstr "A bill that is not an amount, a type that is not Home or Business, or a name or city that is too long."
+
+#. js-lingui-explicit-id
+#: src/copy/studio-lidar.ts:77
+msgid "A building on the scan"
+msgstr "A building on the scan"
 
 #. js-lingui-explicit-id
 #: src/copy/lead-detail-sheets.ts:89
@@ -23693,7 +23698,7 @@ msgid "Sun"
 msgstr "Sun"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:87
+#: src/copy/studio-lidar.ts:89
 msgid "Sun at the best tilt, before system losses"
 msgstr "Sun at the best tilt, before system losses"
 
@@ -23703,7 +23708,7 @@ msgid "Sun each roof keeps"
 msgstr "Sun each roof keeps"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:84
+#: src/copy/studio-lidar.ts:86
 msgid "Sun on this roof at the best tilt, before system losses"
 msgstr "Sun on this roof at the best tilt, before system losses"
 
@@ -25995,7 +26000,7 @@ msgid "This design is on your own picture, so the street view opens big."
 msgstr "This design is on your own picture, so the street view opens big."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:77
+#: src/copy/studio-lidar.ts:79
 msgid "This device shows Sunlight on your roofs only"
 msgstr "This device shows Sunlight on your roofs only"
 

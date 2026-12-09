@@ -23,6 +23,7 @@ import { buildingsOf, roofsMoved, type SiteGrids } from '@heliogrid/domain/studi
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { lidarMovesOf } from './lidar-moves';
 import { lidarPicksOf } from './lidar-picks';
+import { useLidarScanTap } from './lidar-scan-tap';
 import { lidarScreenOf } from './lidar-screen-of';
 import type { LidarScreen } from './lidar-view';
 import type { HeightLayer } from './site-layer';
@@ -167,6 +168,7 @@ export function useLidar(input: LidarInput): {
   }, [site.reads]);
   const readAt = site.reads === null ? liftNow : readLift;
   const placed = useSystemPlaces({ ...input, buildings, fits });
+  const scanTap = useLidarScanTap(view.on && scan === 'in', site, document);
   useTimeBarHeld(lidarHoldsStrip(view), input.sun);
 
   const picks = useMemo(
@@ -191,6 +193,8 @@ export function useLidar(input: LidarInput): {
     dragBase,
     setMovedM,
     setMapDrag,
+    scanAt: scanTap.scanAt,
+    setScanCard: scanTap.setCard,
   });
   const preview = useMemo(() => previewOf({ base, roots, drag }), [base, roots, drag]);
   const { held } = input;
@@ -252,6 +256,7 @@ export function useLidar(input: LidarInput): {
       // A sheet whose height in hand is refused stays open, and LiDAR waits for it.
       if (!input.closeOpen()) return;
       if (!view.on && input.topView) input.see('3d');
+      scanTap.setCard(null);
       moves.toggle(rowsAtFoot);
     },
     off: () => {
@@ -259,7 +264,11 @@ export function useLidar(input: LidarInput): {
       moves.off();
     },
   });
-  const screen = useMemo(() => ({ ...shown, moves: screenMoves }), [shown, screenMoves]);
+  const scanCard = scanTap.card;
+  const screen = useMemo(
+    () => ({ ...shown, scanCard, moves: screenMoves }),
+    [shown, scanCard, screenMoves],
+  );
   return {
     shown: drawn,
     grounds,

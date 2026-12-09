@@ -784,7 +784,7 @@ msgid "{count, plural, one {# roof stands where the scan sees it} other {# roofs
 msgstr "{count, plural, one {# छत वहीं है जहाँ स्कैन उसे देखता है} other {# छतें वहीं हैं जहाँ स्कैन उन्हें देखता है}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:89
+#: src/copy/studio-lidar.ts:91
 msgid "{count, plural, one {# roof} other {# roofs}}"
 msgstr "{count, plural, one {# छत} other {# छतें}}"
 
@@ -1700,12 +1700,12 @@ msgid "{kind}, {count, plural, one {# object} other {# objects}}"
 msgstr "{kind}, {count, plural, one {# चीज़} other {# चीज़ें}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:79
+#: src/copy/studio-lidar.ts:81
 msgid "{kwh} kWh/kWp a year"
 msgstr "साल में {kwh} kWh/kWp"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:85
+#: src/copy/studio-lidar.ts:87
 msgid "{kwh} kWh/kWp a year · {share}"
 msgstr "साल में {kwh} kWh/kWp · {share}"
 
@@ -3885,6 +3885,11 @@ msgstr "बड़ा सिस्टम"
 #: src/copy/lead-import-rows.ts:77
 msgid "A bill that is not an amount, a type that is not Home or Business, or a name or city that is too long."
 msgstr "बिल कोई रक़म नहीं है, प्रकार घर या व्यवसाय नहीं है, या नाम या शहर बहुत लंबा है।"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-lidar.ts:77
+msgid "A building on the scan"
+msgstr "स्कैन पर एक इमारत"
 
 #. js-lingui-explicit-id
 #: src/copy/lead-detail-sheets.ts:89
@@ -23693,7 +23698,7 @@ msgid "Sun"
 msgstr "सूरज"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:87
+#: src/copy/studio-lidar.ts:89
 msgid "Sun at the best tilt, before system losses"
 msgstr "सबसे अच्छे झुकाव पर धूप, सिस्टम के नुकसान से पहले"
 
@@ -23703,7 +23708,7 @@ msgid "Sun each roof keeps"
 msgstr "हर छत पर मिलने वाली धूप"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:84
+#: src/copy/studio-lidar.ts:86
 msgid "Sun on this roof at the best tilt, before system losses"
 msgstr "इस छत पर धूप, सबसे अच्छे झुकाव पर, सिस्टम के नुकसान से पहले"
 
@@ -25995,7 +26000,7 @@ msgid "This design is on your own picture, so the street view opens big."
 msgstr "यह डिज़ाइन आपकी अपनी तस्वीर पर है, इसलिए सड़क का दृश्य बड़ा खुलता है।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:77
+#: src/copy/studio-lidar.ts:79
 msgid "This device shows Sunlight on your roofs only"
 msgstr "यह डिवाइस धूप केवल आपकी छतों पर दिखाता है"
 

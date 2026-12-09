@@ -73,6 +73,8 @@ const LIDAR = {
   cardHeight: /*i18n*/ { id: 'Height from the ground' },
   cardScan: /*i18n*/ { id: 'The scan' },
   cardNoRoof: /*i18n*/ { id: 'No roof here' },
+  /** A scan building no roof is drawn on, tapped in LiDAR: its card's title. */
+  scanBuilding: /*i18n*/ { id: 'A building on the scan' },
   /** Sunlight on a small device: the street stays uncoloured (S2.6). */
   footRoofsOnly: /*i18n*/ { id: 'This device shows Sunlight on your roofs only' },
   /** A roof's sun a year, before system losses: kWh/kWp is never translated. */
@@ -190,6 +192,7 @@ export function studioLidarWords(t: T) {
     lidarCardHeight: t(LIDAR.cardHeight),
     lidarCardScan: t(LIDAR.cardScan),
     lidarCardNoRoof: t(LIDAR.cardNoRoof),
+    lidarScanBuilding: t(LIDAR.scanBuilding),
     /** A roof's sun on its pin, in kWh per kWp a year, `kwh` already formatted. */
     lidarSunKwh: (kwh: string) => t(LIDAR.sunKwh, { kwh }),
     lidarSunBeforeLosses: t(LIDAR.sunBeforeLosses),

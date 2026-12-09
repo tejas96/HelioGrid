@@ -283,3 +283,8 @@ export const siteFarLineOf = (fit: SiteFit | null): SiteFarLine | null => {
   const line = siteFitLineOf(fit);
   return line === 'unclear' ? null : line;
 };
+
+/** A scan building's height from its ground, as LiDAR's card says it: one, or its low and high. */
+export type ScanHeightRead =
+  | { readonly kind: 'height'; readonly heightM: number }
+  | { readonly kind: 'range'; readonly lowM: number; readonly highM: number };

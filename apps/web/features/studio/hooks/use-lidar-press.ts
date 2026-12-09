@@ -140,6 +140,16 @@ export function useLidarPress(studio: StudioScreen, drive: RefObject<StudioDrive
         : { east: now.east - held.from.east, north: now.north - held.from.north };
     lidar.moves.holding(false);
     lidar.moves.drag(by, true);
+    // A mouse takes the building at once: a click that never moved is a tap, so another roof of the
+    // building opens its sheet as a finger's quick tap does.
+    const still =
+      Math.hypot(event.clientX - held.finger.x, event.clientY - held.finger.y) <= SWIPE_PX;
+    if (event.pointerType !== 'touch' && still) {
+      lidar.moves.tapAt(
+        (h) => at(event, h),
+        (h) => drive.current?.groundAt(event.clientX + FINGER_PX, event.clientY, h) ?? null,
+      );
+    }
     return true;
   };
 

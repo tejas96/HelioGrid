@@ -221,7 +221,9 @@ export {
   roofDataReadsOf,
   roofGroundsOf,
   roofsSunlightOf,
+  type ScanTapped,
   type SiteGrids,
+  scanTappedOf,
   siteGridsOf,
 } from './studio/site-roof-reads';
 export {

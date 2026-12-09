@@ -7,6 +7,7 @@ export type {
   LidarMoves,
   LidarPin,
   LidarScan,
+  LidarScanCard,
   LidarScreen,
   LidarSheet,
 } from './lidar-view';

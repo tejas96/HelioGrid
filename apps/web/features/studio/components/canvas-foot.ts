@@ -17,7 +17,8 @@ export function objectSheetOpen(studio: StudioScreen): boolean {
 export function studioOpenNow(studio: StudioScreen) {
   return studioOpenOf({
     ...studio,
-    sheetOpen: studio.roofSheet !== null || objectSheetOpen(studio),
+    sheetOpen:
+      studio.roofSheet !== null || objectSheetOpen(studio) || studio.lidar.scanCard !== null,
   });
 }
 

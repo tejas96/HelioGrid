@@ -784,7 +784,7 @@ msgid "{count, plural, one {# roof stands where the scan sees it} other {# roofs
 msgstr "{count, plural, one {# छत स्कॅनला जिथे दिसते तिथेच आहे} other {# छते स्कॅनला जिथे दिसतात तिथेच आहेत}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:89
+#: src/copy/studio-lidar.ts:91
 msgid "{count, plural, one {# roof} other {# roofs}}"
 msgstr "{count, plural, one {# छत} other {# छते}}"
 
@@ -1700,12 +1700,12 @@ msgid "{kind}, {count, plural, one {# object} other {# objects}}"
 msgstr "{kind}, {count, plural, one {# वस्तू} other {# वस्तू}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:79
+#: src/copy/studio-lidar.ts:81
 msgid "{kwh} kWh/kWp a year"
 msgstr "वर्षाला {kwh} kWh/kWp"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:85
+#: src/copy/studio-lidar.ts:87
 msgid "{kwh} kWh/kWp a year · {share}"
 msgstr "वर्षाला {kwh} kWh/kWp · {share}"
 
@@ -3885,6 +3885,11 @@ msgstr "मोठी सिस्टम"
 #: src/copy/lead-import-rows.ts:77
 msgid "A bill that is not an amount, a type that is not Home or Business, or a name or city that is too long."
 msgstr "बिल ही रक्कम नाही, प्रकार घर किंवा व्यवसाय नाही, किंवा नाव किंवा शहर खूप लांब आहे."
+
+#. js-lingui-explicit-id
+#: src/copy/studio-lidar.ts:77
+msgid "A building on the scan"
+msgstr "स्कॅनवरील एक इमारत"
 
 #. js-lingui-explicit-id
 #: src/copy/lead-detail-sheets.ts:89
@@ -23693,7 +23698,7 @@ msgid "Sun"
 msgstr "सूर्य"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:87
+#: src/copy/studio-lidar.ts:89
 msgid "Sun at the best tilt, before system losses"
 msgstr "सर्वोत्तम उतारावरील ऊन, सिस्टमच्या तोट्याआधी"
 
@@ -23703,7 +23708,7 @@ msgid "Sun each roof keeps"
 msgstr "प्रत्येक छताला मिळणारे ऊन"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:84
+#: src/copy/studio-lidar.ts:86
 msgid "Sun on this roof at the best tilt, before system losses"
 msgstr "या छतावरील ऊन, सर्वोत्तम उतारावर, सिस्टमच्या तोट्याआधी"
 
@@ -25995,7 +26000,7 @@ msgid "This design is on your own picture, so the street view opens big."
 msgstr "हे डिझाइन तुमच्या स्वतःच्या चित्रावर आहे, म्हणून रस्त्यावरील दृश्य मोठे उघडते."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:77
+#: src/copy/studio-lidar.ts:79
 msgid "This device shows Sunlight on your roofs only"
 msgstr "हे डिव्हाइस ऊन फक्त तुमच्या छतांवर दाखवते"
 

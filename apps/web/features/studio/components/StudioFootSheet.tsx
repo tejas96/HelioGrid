@@ -5,6 +5,7 @@ import type { FocusAfter } from '@heliogrid/ui';
 import type { Ref } from 'react';
 import { objectSheetOpen } from './canvas-foot';
 import { lidarShown } from './StudioLidar';
+import { StudioLidarScanCard } from './StudioLidarScanCard';
 import { StudioLidarSheet } from './StudioLidarSheet';
 import { StudioObjectSheet } from './StudioObjectSheet';
 import { StudioRoofSheet } from './StudioRoofSheet';
@@ -52,7 +53,19 @@ export function StudioFootSheet({
       />
     );
   }
-  if (studio.roofSheet === null) return null;
+  const { scanCard } = studio.lidar;
+  if (studio.roofSheet === null) {
+    if (scanCard === null || !lidarShown(studio)) return null;
+    return (
+      <StudioLidarScanCard
+        footRef={footRef}
+        card={scanCard}
+        studio={studio}
+        words={words}
+        map={map}
+      />
+    );
+  }
   if (lidarShown(studio)) {
     return (
       <StudioLidarSheet
