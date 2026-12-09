@@ -65,15 +65,27 @@ export function cutOf(
   };
   pen.clearRect(0, 0, CUT_PX, CUT_PX);
   pen.lineJoin = 'round';
-  for (const cut of [...cuts].sort((a, b) => a.keepUpToM - b.keepUpToM)) {
+  const reach = (cut: LidarCut) => {
     pen.strokeStyle = colourOf(RED_REACH, cut.keepUpToM);
     pen.fillStyle = pen.strokeStyle;
     pen.lineWidth = ((2 * cut.reachM) / (box.east - box.west)) * CUT_PX;
     trace(cut.outline);
     pen.fill();
     pen.stroke();
+  };
+  const sorted = [...cuts].sort((a, b) => a.keepUpToM - b.keepUpToM);
+  // A found crown's cut first, its buildings then taken back out of it; every other cut over it.
+  const sparing = sorted.filter((cut) => cut.spares.length > 0);
+  for (const cut of sparing) reach(cut);
+  pen.globalCompositeOperation = 'destination-out';
+  for (const outline of sparing.flatMap((cut) => cut.spares)) {
+    trace(outline);
+    pen.fill();
   }
+  pen.globalCompositeOperation = 'source-over';
+  for (const cut of sorted) if (cut.spares.length === 0) reach(cut);
   for (const cut of cuts) {
+    if (!cut.allInside) continue;
     pen.fillStyle = colourOf(RED_INSIDE, cut.keepUpToM);
     trace(cut.outline);
     pen.fill();

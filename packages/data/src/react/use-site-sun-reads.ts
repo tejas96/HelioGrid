@@ -51,14 +51,16 @@ export function useSiteSunReads(input: {
       return made;
     };
   }, [sunRoofsOf, data, grids]);
-  // Each roof's chart, and what each of its eyes sees, are worked once for the model asked.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: new maps each time the model changes
+  // Each roof's chart, what each of its eyes sees, and its shade on a day are worked once for the
+  // model and the place asked: a chart drawn again as the sun moves reads them, never works them.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: new maps each time the model or the place changes
   const worked = useMemo(
     () => ({
       charts: new Map<number, SunChart | null>(),
       skylines: new Map<number, readonly SkylineAngles[]>(),
+      shades: new Map<string, RoofDayShade | null>(),
     }),
-    [blockersOf],
+    [blockersOf, pin],
   );
   const chartOf = useCallback(
     (roof: number) => {
@@ -86,8 +88,15 @@ export function useSiteSunReads(input: {
           blockers === null ? [] : roofSkylinesFor(blockers, roof, corners),
         );
       }
-      const skylines = worked.skylines.get(roof) ?? [];
-      return skylines.length === 0 ? null : roofShadeFor(skylines, data, pin, on);
+      const key = `${roof}:${on.year}-${on.month}-${on.day}`;
+      if (!worked.shades.has(key)) {
+        const skylines = worked.skylines.get(roof) ?? [];
+        worked.shades.set(
+          key,
+          skylines.length === 0 ? null : roofShadeFor(skylines, data, pin, on),
+        );
+      }
+      return worked.shades.get(key) ?? null;
     },
     [worked, blockersOf, straightRoofs, data, pin],
   );

@@ -13,9 +13,24 @@ import { gridHolds, type HeightGrid, heightAt, ringBox } from './site-grid';
 export interface SeeThroughGround {
   /** Each grid of the model, its cells the see-through solids' tops; `NaN` where none stands. */
   readonly layers: readonly HeightGrid[];
+  /**
+   * For each layer, the lowest any see-through solid starts in each cell: a crown stands off the
+   * ground on its trunk, and the sun under it is not behind it.
+   */
+  readonly bottoms: readonly Float32Array[];
   /** For each layer, the share of the sun each cell lets through. */
   readonly passes: readonly Float32Array[];
   readonly topM: number;
+}
+
+/**
+ * A band of sky a see-through solid stands in along one way from an eye: from the angle of its
+ * bottom to that of its top, as slopes (rise over run), and the share of the sun it lets through.
+ */
+export interface SeeBand {
+  readonly low: number;
+  readonly high: number;
+  readonly pass: number;
 }
 
 /** A solid stops all the sun, unless it says how much it stops. */
@@ -25,12 +40,15 @@ export const opacityOf = (prism: ScenePrism) => prism.opacity ?? 1;
 type TopAt = (prism: ScenePrism, at: GroundPoint) => number;
 type Frame = Pick<HeightGrid, 'west' | 'south' | 'stepM' | 'cols' | 'rows'>;
 
-/** One solid laid on one grid: in each cell under it, the higher top, and the least let through. */
+/**
+ * One solid laid on one grid: in each cell under it, the higher top, the lower bottom, and the
+ * least let through.
+ */
 function laidOn(
   frame: Frame,
   prism: ScenePrism,
   topAt: TopAt,
-  into: { heights: Float32Array; pass: Float32Array },
+  into: { heights: Float32Array; bottoms: Float32Array; pass: Float32Array },
 ): number {
   const through = 1 - opacityOf(prism);
   const b = ringBox(prism.outer, 0);
@@ -49,6 +67,7 @@ function laidOn(
       if (Number.isNaN(top)) continue;
       const i = r * frame.cols + c;
       if (!(top <= (into.heights[i] as number))) into.heights[i] = top;
+      if (!(prism.footM >= (into.bottoms[i] as number))) into.bottoms[i] = prism.footM;
       into.pass[i] = Math.min(into.pass[i] as number, through);
       highest = Math.max(highest, top);
     }
@@ -70,17 +89,20 @@ export function seeThroughOf(
   if (solids.length === 0) return null;
   let topM = Number.NEGATIVE_INFINITY;
   const layers: HeightGrid[] = [];
+  const bottoms: Float32Array[] = [];
   const passes: Float32Array[] = [];
   for (const frame of frames) {
     const into = {
       heights: new Float32Array(frame.cols * frame.rows).fill(Number.NaN),
+      bottoms: new Float32Array(frame.cols * frame.rows).fill(Number.NaN),
       pass: new Float32Array(frame.cols * frame.rows).fill(1),
     };
     for (const prism of solids) topM = Math.max(topM, laidOn(frame, prism, topAt, into));
     layers.push({ ...frame, heights: into.heights });
+    bottoms.push(into.bottoms);
     passes.push(into.pass);
   }
-  return { layers, passes, topM };
+  return { layers, bottoms, passes, topM };
 }
 
 /** The see-through layer holding a spot, the sharpest first, and its index. */
@@ -88,39 +110,69 @@ function seeLayerAt(see: SeeThroughGround, p: GroundPoint): number {
   return see.layers.findIndex((layer) => gridHolds(layer, p));
 }
 
-/** The share of the sun a see-through cell lets through, at a spot of its layer. */
-function passAt(see: SeeThroughGround, index: number, p: GroundPoint): number {
+/** A see-through cell at a spot of its layer: its bottom and the share of the sun it lets through. */
+function cellAt(
+  see: SeeThroughGround,
+  index: number,
+  p: GroundPoint,
+): { readonly bottom: number; readonly pass: number } {
   const layer = see.layers[index] as HeightGrid;
   const c = Math.floor((p.east - layer.west) / layer.stepM);
   const r = Math.floor((p.north - layer.south) / layer.stepM);
-  return see.passes[index]?.[r * layer.cols + c] ?? 1;
+  const i = r * layer.cols + c;
+  return { bottom: see.bottoms[index]?.[i] ?? Number.NaN, pass: see.passes[index]?.[i] ?? 1 };
+}
+
+/** Under this angle a band is under the sun's lowest: the march stops there. */
+const LOWEST_SLOPE = Math.tan((0.5 * Math.PI) / 180);
+
+/**
+ * A band laid into a way's bands: one that meets another letting the same share through joins it;
+ * the others stay apart, so a ray through a crown's thin edge alone keeps the edge's share.
+ */
+function bandsWith(bands: SeeBand[], band: SeeBand): SeeBand[] {
+  let merged = band;
+  const apart: SeeBand[] = [];
+  for (const one of bands) {
+    if (one.pass !== merged.pass || one.high < merged.low || one.low > merged.high) apart.push(one);
+    else
+      merged = {
+        low: Math.min(one.low, merged.low),
+        high: Math.max(one.high, merged.high),
+        pass: merged.pass,
+      };
+  }
+  apart.push(merged);
+  return apart;
 }
 
 /**
- * The steepest see-through solid along one way from the eye, and the share of the sun it lets
- * through: read as the solid map is (`site-skyline.ts`), out to `reachM`.
+ * The bands of sky the see-through solids stand in along one way from the eye — each crown from
+ * its bottom to its top, the sun under it free — and the share of the sun each lets through: read
+ * as the solid map is (`site-skyline.ts`), out to `reachM`, or to where all they could stand in is
+ * under the sun's lowest.
  */
 export function seeAlong(
   see: SeeThroughGround,
   eye: GroundPoint & { readonly height: number },
   way: GroundPoint,
   march: { readonly startM: number; readonly reachM: number; readonly stridePerM: number },
-): { readonly slope: number; readonly pass: number } {
+): readonly SeeBand[] {
   const rise = see.topM - eye.height;
-  let slope = 0;
-  let pass = 1;
+  let bands: SeeBand[] = [];
   let d = march.startM;
-  while (d <= march.reachM && rise / d > slope) {
+  while (d <= march.reachM && rise / d > LOWEST_SLOPE) {
     const spot = { east: eye.east + way.east * d, north: eye.north + way.north * d };
     const index = seeLayerAt(see, spot);
     if (index < 0) break;
     const layer = see.layers[index] as HeightGrid;
-    const here = (heightAt(layer, spot) - eye.height) / d;
-    if (here > slope) {
-      slope = here;
-      pass = passAt(see, index, spot);
+    const top = heightAt(layer, spot);
+    if (!Number.isNaN(top)) {
+      const { bottom, pass } = cellAt(see, index, spot);
+      const low = Number.isNaN(bottom) ? Number.NEGATIVE_INFINITY : (bottom - eye.height) / d;
+      bands = bandsWith(bands, { low, high: (top - eye.height) / d, pass });
     }
     d += Math.max(layer.stepM / 2, d / march.stridePerM);
   }
-  return { slope, pass };
+  return bands;
 }

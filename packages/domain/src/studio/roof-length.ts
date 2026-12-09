@@ -42,16 +42,14 @@ export function onPicture(roof: Roof): boolean {
 
 /**
  * Whether a picture keeps an unsized scale and no length of a roof traced on it is typed or
- * measured yet: the next one set on such a roof sizes the picture and every roof traced on it. A
- * picture once sized stays sized, though the length that sized it is split or deleted away. The sky
- * picture is unsized at its own scale; a picture of the company's own while its size is our guess
- * (`T-M05-002d`) — a drone map's own scale is true, and never sized again.
+ * measured yet: the next one set on such a roof sizes the picture and every roof traced on it. Only
+ * a picture of the company's own while its size is our guess (`T-M05-002d`) is unsized. The sky
+ * picture comes at the map's own scale, true like the scan and the straight-down picture it lines
+ * up with: a length set on it sets that edge alone (owner ruling). A drone map's own scale is true
+ * too, and a picture once sized stays sized, though the length that sized it is split or deleted.
  */
-export function lengthIsFirst(document: StudioDocument, on: PictureChoice = 'sky'): boolean {
-  const unsized =
-    on === 'sky'
-      ? document.pictureScale === 1
-      : on === 'own' && document.ownPicture?.scaleFrom === 'guess';
+export function lengthIsFirst(document: StudioDocument, on: PictureChoice): boolean {
+  const unsized = on === 'own' && document.ownPicture?.scaleFrom === 'guess';
   return (
     unsized &&
     document.roofs

@@ -15,6 +15,45 @@ export interface RoofCut {
   readonly outline: readonly GroundPoint[];
   readonly topM: number;
   readonly marginM: number;
+  /**
+   * A found crown's cut: inside its round too, only what stands no higher than its own top — a
+   * crown over a taller wall, or a round a little off the scan, never takes a building with it.
+   */
+  readonly upToTop?: true;
+  /**
+   * With `upToTop`: the scan's buildings by it, where the line-up puts them, whose cells it never
+   * cuts — a found round moved, or a little off the scan, never takes a low roof beside it.
+   */
+  readonly spares?: readonly (readonly GroundPoint[])[];
+}
+
+/**
+ * The cuts with each found crown's buildings to spare (`RoofCut.spares`): the scan's buildings whose
+ * outline meets the crown's box, its margin in, where the line-up puts them now.
+ */
+export function cutsSparingBuildings(
+  cuts: readonly RoofCut[],
+  buildings: readonly { readonly outline: readonly GroundPoint[] }[],
+  lineUp: SiteLineUp,
+): RoofCut[] {
+  return cuts.map((cut) => {
+    if (cut.upToTop !== true) return cut;
+    const box = ringBox(cut.outline, cut.marginM);
+    const spares = buildings
+      .map((building) =>
+        building.outline.map((p) => ({
+          east: p.east + lineUp.east,
+          north: p.north + lineUp.north,
+        })),
+      )
+      .filter((outline) => {
+        const b = ringBox(outline, 0);
+        return (
+          b.west <= box.east && b.east >= box.west && b.south <= box.north && b.north >= box.south
+        );
+      });
+    return spares.length === 0 ? cut : { ...cut, spares };
+  });
 }
 
 /** Each drawn roof's cut: its outline and its top, in the design's order. */
@@ -106,6 +145,7 @@ function mapTopInside(cells: PlacedCells, outline: readonly GroundPoint[]): numb
  * well), whichever is higher, and a little more; a taller cell is a neighbour's wall and stays.
  */
 export function mapCutTopOf(cut: RoofCut, cells: PlacedCells): number {
+  if (cut.upToTop === true) return cut.topM + TALLER_M;
   return Math.max(cut.topM, mapTopInside(cells, cut.outline)) + TALLER_M;
 }
 
@@ -128,7 +168,11 @@ export function mapCutsOf(
       at.east <= box.east &&
       at.north >= box.south &&
       at.north <= box.north &&
-      (pointInside(at, outline) || (highM <= ownTopM && distanceToRing(at, outline) <= marginM));
+      (roofCut.upToTop === true
+        ? highM <= ownTopM &&
+          (pointInside(at, outline) || distanceToRing(at, outline) <= marginM) &&
+          !(roofCut.spares ?? []).some((spare) => pointInside(at, spare))
+        : pointInside(at, outline) || (highM <= ownTopM && distanceToRing(at, outline) <= marginM));
     return { box, cut };
   });
 }

@@ -17,6 +17,7 @@ import {
 } from '@heliogrid/domain';
 import {
   chartEyeOf,
+  cutsSparingBuildings,
   objectShadeOf,
   roofDayShadeOf,
   roofGroundsOf,
@@ -112,14 +113,19 @@ export function sunRoofsAt(
   const grounds = grids === null ? [] : roofGroundsOf(straightRoofs, grids, lineUp ?? undefined);
   const scene = roofSceneOf(straight, facts, roofsWorked(straight, facts, latitude), grounds);
   const roofs = straightRoofs.map(({ id, corners }) => ({ id, corners }));
-  // The things join the one shade model: hand-added ones cast, found ones turned off cut the scan,
+  // The things join the one shade model: hand-added ones and found crowns cast, found crowns and
+  // found ones turned off cut the scan,
   // each on its roof at the roof's straight-down place.
   const things = objectShadeOf(objectsAtPlaces(document, straight, facts), scene);
   return {
     roofs,
     scene: { ...scene, prisms: [...scene.prisms, ...things.prisms] },
     lineUp: lineUp ?? { east: 0, north: 0, lift: 0 },
-    cuts: things.cuts,
+    cuts: cutsSparingBuildings(
+      things.cuts,
+      grids?.buildings ?? [],
+      lineUp ?? { east: 0, north: 0, lift: 0 },
+    ),
   };
 }
 

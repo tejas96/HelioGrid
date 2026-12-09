@@ -187,6 +187,7 @@ export { groundUnder } from './studio/site-ground';
 export { CALL_RADIUS_MAX_M, type RoofGroup, roofGroupsOf } from './studio/site-groups';
 export {
   CUT_CELL_M,
+  cutsSparingBuildings,
   cutsWithGround,
   mapCutOf,
   mapCutsOf,
@@ -221,7 +222,10 @@ export {
   roofDataReadsOf,
   roofGroundsOf,
   roofsSunlightOf,
+  type ScanTapped,
   type SiteGrids,
+  scanBuildingReadOf,
+  scanTappedOf,
   siteGridsOf,
 } from './studio/site-roof-reads';
 export {
@@ -279,7 +283,7 @@ export {
   siteBlockersOf,
   sunBlockersOf,
 } from './studio/site-sun-blockers';
-export { sunChartOf, sunDayShadeOf } from './studio/site-sun-chart';
+export { sunChartOf } from './studio/site-sun-chart';
 export {
   roofSunlightOf,
   type SunSample,

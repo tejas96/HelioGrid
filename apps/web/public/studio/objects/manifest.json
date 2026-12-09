@@ -168,15 +168,15 @@
     },
     "lods": [
       {
-        "bytes": 31792,
+        "bytes": 31812,
         "triangles": 5136
       },
       {
-        "bytes": 30132,
+        "bytes": 30152,
         "triangles": 3000
       },
       {
-        "bytes": 17540,
+        "bytes": 17560,
         "triangles": 799
       }
     ],
@@ -186,7 +186,7 @@
         "max": [0.7, 0.5, 1.6],
         "min": [-1.0, -0.3, 0.0],
         "name": "Shade_Proxy",
-        "opacity": 1.0
+        "opacity": 0.2
       }
     ],
     "size": {
@@ -704,15 +704,15 @@
     },
     "lods": [
       {
-        "bytes": 23424,
+        "bytes": 23444,
         "triangles": 5224
       },
       {
-        "bytes": 20616,
+        "bytes": 20636,
         "triangles": 3000
       },
       {
-        "bytes": 13168,
+        "bytes": 13188,
         "triangles": 800
       }
     ],
@@ -722,7 +722,7 @@
         "max": [1.5, 1.5, 2.75],
         "min": [-1.5, -1.5, 0.0],
         "name": "Shade_Proxy",
-        "opacity": 1.0
+        "opacity": 0.4
       }
     ],
     "size": {
@@ -1331,15 +1331,15 @@
     },
     "lods": [
       {
-        "bytes": 116896,
+        "bytes": 116916,
         "triangles": 12000
       },
       {
-        "bytes": 51300,
+        "bytes": 51320,
         "triangles": 3000
       },
       {
-        "bytes": 29424,
+        "bytes": 29444,
         "triangles": 800
       }
     ],
@@ -1355,7 +1355,7 @@
         "max": [1.0, 1.0, 13.0],
         "min": [-1.0, -1.0, 11.9],
         "name": "Shade_Proxy_Platform",
-        "opacity": 1.0
+        "opacity": 0.35
       },
       {
         "max": [1.2, 1.2, 14.9],
@@ -1484,15 +1484,15 @@
     },
     "lods": [
       {
-        "bytes": 31804,
+        "bytes": 31824,
         "triangles": 12000
       },
       {
-        "bytes": 23104,
+        "bytes": 23124,
         "triangles": 3000
       },
       {
-        "bytes": 12384,
+        "bytes": 12404,
         "triangles": 800
       }
     ],
@@ -1502,7 +1502,7 @@
         "max": [8.05, 5.175, 1.0],
         "min": [-8.05, -5.175, 0.0],
         "name": "Shade_Proxy_Reeds",
-        "opacity": 1.0
+        "opacity": 0.05
       }
     ],
     "size": {
@@ -3186,15 +3186,15 @@
     },
     "lods": [
       {
-        "bytes": 42436,
+        "bytes": 42460,
         "triangles": 8832
       },
       {
-        "bytes": 30216,
+        "bytes": 30240,
         "triangles": 2999
       },
       {
-        "bytes": 17028,
+        "bytes": 17048,
         "triangles": 800
       }
     ],
@@ -3204,7 +3204,7 @@
         "max": [3.25, 3.25, 12.0],
         "min": [-3.25, -3.25, 0.0],
         "name": "Shade_Proxy_Staging",
-        "opacity": 1.0
+        "opacity": 0.18
       },
       {
         "max": [4.35, 4.35, 17.9],

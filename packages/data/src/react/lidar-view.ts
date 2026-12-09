@@ -9,6 +9,7 @@ import type {
   LidarView,
   lidarPinsLaidOf,
   RoofName,
+  ScanHeightRead,
   SightAt,
   SiteLineUp,
   SunFigure,
@@ -56,8 +57,13 @@ export interface LidarMoves {
   rowsPlace(atFoot: boolean): void;
   /** A tap on drawn roof `index` in the 3D view: the studio's own roof sheet opens on it. */
   tapRoof(index: number): void;
-  /** A tap on the 3D, its line of sight read at any height (`SightAt`): the roof it meets, if any. */
+  /**
+   * A tap on the 3D, its line of sight read at any height (`SightAt`): the roof it meets opens its
+   * sheet; a scan building a roof stands on opens that roof's; one with no roof drawn shows its card.
+   */
   tapAt(at: SightAt, beside: SightAt): void;
+  /** The scan building's card closes. */
+  closeScan(): void;
   /** The lit roof under a press, which a drag then moves with its building; `null` for none. */
   pickedAt(at: SightAt, beside: SightAt): number | null;
   /** The first press on the view. */
@@ -100,6 +106,10 @@ export interface LidarCut {
   readonly outline: readonly GroundPoint[];
   readonly reachM: number;
   readonly keepUpToM: number;
+  /** Everything inside the outline goes; else, inside it too, only what stands to `keepUpToM`. */
+  readonly allInside: boolean;
+  /** The scan's buildings it never cuts, where the scan lies now (`RoofCut.spares`). */
+  readonly spares: readonly (readonly GroundPoint[])[];
 }
 
 /** The scan's cuts: under the drawn roofs, and under each found thing turned to cast no shade. */
@@ -122,12 +132,20 @@ export interface LidarScreen {
   readonly picked: readonly number[];
   /** The roof whose sheet is open, against the scan; `null` with none open. */
   readonly sheet: LidarSheet | null;
+  /** A scan building tapped that no roof is drawn on; `null` with none. */
+  readonly scanCard: LidarScanCard | null;
   readonly hint: LidarHint | null;
   readonly foot: LidarFoot | null;
   readonly pins: readonly LidarPin[];
   /** Where the pins stand on the screen (L6): the screen measures, this decides. */
   readonly layPins: typeof lidarPinsLaidOf;
   readonly moves: LidarMoves;
+}
+
+/** A scan building no roof is drawn on, tapped: its height from the ground as the scan reads it. */
+export interface LidarScanCard {
+  /** `null` where the scan reads no roof on it. */
+  readonly read: ScanHeightRead | null;
 }
 
 /** The roof whose sheet is open, against the scan: what LiDAR's sheet says beside its rows. */

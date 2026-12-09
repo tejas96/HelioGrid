@@ -1,6 +1,6 @@
 import type { GroundPoint } from './ground';
 import { gridHolds, type HeightGrid, heightAt } from './site-grid';
-import { type SeeThroughGround, seeAlong } from './site-see-through';
+import { type SeeBand, type SeeThroughGround, seeAlong } from './site-see-through';
 import type { SunPathPoint } from './site-sun';
 
 /**
@@ -16,11 +16,25 @@ export interface Skyline {
   readonly stepDeg: number;
   readonly elevationsDeg: readonly number[];
   /**
-   * What lets some sun through over the solid skyline — a tree's crown: its angle at each bearing
-   * and the share of the sun it lets through there (`site-see-through.ts`). Absent with none.
+   * What lets some sun through over the solid skyline — a tree's crown: at each bearing, the bands
+   * of sky it stands in, from its bottom's angle to its top's, and the share of the sun each lets
+   * through (`site-see-through.ts`). The sun under a crown is free. Absent with none.
    */
-  readonly see?: { readonly elevationsDeg: readonly number[]; readonly passes: readonly number[] };
+  readonly see?: { readonly bands: readonly (readonly SeeBandDeg[])[] };
 }
+
+/** A band of sky a see-through solid stands in, as angles above the horizon. */
+export interface SeeBandDeg {
+  readonly lowDeg: number;
+  readonly highDeg: number;
+  readonly pass: number;
+}
+
+const bandDeg = (band: SeeBand): SeeBandDeg => ({
+  lowDeg: Math.atan(band.low) * DEGREES,
+  highDeg: Math.atan(band.high) * DEGREES,
+  pass: band.pass,
+});
 
 export interface Eye extends GroundPoint {
   /** Metres above the grid's datum. */
@@ -55,21 +69,16 @@ export function skylineAt(ground: SkylineGround, eye: Eye, stepDeg = SKYLINE_STE
   const bearings = Math.round(TURN / stepDeg);
   const elevationsDeg: number[] = [];
   const see = ground.see ?? null;
-  const seeDeg: number[] = [];
-  const passes: number[] = [];
+  const bands: SeeBandDeg[][] = [];
   const march = { startM: START_M, reachM: SUN_REACH_M, stridePerM: STRIDE_PER_M };
   for (let i = 0; i < bearings; i += 1) {
     const bearing = i * stepDeg * RADIANS;
     const way = { east: Math.sin(bearing), north: Math.cos(bearing) };
     elevationsDeg.push(Math.atan(steepestAlong(ground, eye, way)) * DEGREES);
     if (see === null) continue;
-    const through = seeAlong(see, eye, way, march);
-    seeDeg.push(Math.atan(through.slope) * DEGREES);
-    passes.push(through.pass);
+    bands.push(seeAlong(see, eye, way, march).map(bandDeg));
   }
-  return see === null
-    ? { stepDeg, elevationsDeg }
-    : { stepDeg, elevationsDeg, see: { elevationsDeg: seeDeg, passes } };
+  return see === null ? { stepDeg, elevationsDeg } : { stepDeg, elevationsDeg, see: { bands } };
 }
 
 /** A spot is in shade, for the shade times and the chart, where it keeps under half the sun. */
@@ -81,18 +90,21 @@ export const shadedAt = (skyline: Skyline, elevationDeg: number, azimuthDeg: num
 
 /**
  * The share of the sun a spot keeps from a point of the sun's path: none behind the solid skyline,
- * what a see-through solid lets through behind it alone — a quarter behind a crown that stops three
- * quarters — else all of it.
+ * what a see-through solid lets through where the sun stands in its band — a quarter behind a
+ * crown that stops three quarters, all of it under the crown — else all of it.
  */
 export function sunPassOf(skyline: Skyline, elevationDeg: number, azimuthDeg: number): number {
   if (elevationDeg < skylineAtBearing(skyline, azimuthDeg)) return 0;
   const { see } = skyline;
-  if (see === undefined) return 1;
-  const over = { stepDeg: skyline.stepDeg, elevationsDeg: see.elevationsDeg };
-  if (elevationDeg >= skylineAtBearing(over, azimuthDeg)) return 1;
-  const count = see.passes.length;
+  if (see === undefined || see.bands.length === 0) return 1;
+  const count = see.bands.length;
   const nearest = Math.round((((azimuthDeg % TURN) + TURN) % TURN) / skyline.stepDeg) % count;
-  return see.passes[nearest] ?? 1;
+  let pass = 1;
+  for (const band of see.bands[nearest] ?? []) {
+    if (elevationDeg >= band.lowDeg && elevationDeg < band.highDeg)
+      pass = Math.min(pass, band.pass);
+  }
+  return pass;
 }
 
 /** The ground's first layer that holds a point — the sharpest; `null` past them all. */

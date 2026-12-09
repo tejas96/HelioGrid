@@ -10,6 +10,7 @@ import {
   type LidarView,
   roofHeightReset,
   type SightAt,
+  type SiteBuilding,
   type SiteLineUp,
   type StudioDocument,
   truePlacesGivenBack,
@@ -20,6 +21,7 @@ import {
   type DrawnBuilding,
   draggedOntoScan,
   roofsMoved,
+  type ScanTapped,
 } from '@heliogrid/domain/studio-kernel';
 import type { LidarMoves } from './lidar-view';
 
@@ -75,6 +77,10 @@ export interface LidarHands {
   readonly undo: () => void;
   /** The roof a line of sight meets on the model. */
   readonly hitAt: (at: SightAt, beside: SightAt) => number | null;
+  /** What a line of sight meets on the scan where no drawn roof stands. */
+  readonly scanAt: (at: SightAt) => ScanTapped | null;
+  /** The scan building whose card shows, or none. */
+  readonly setScanTapped: (building: SiteBuilding | null) => void;
 }
 
 export function lidarMovesOf(hands: LidarHands): Omit<LidarMoves, 'retryScan'> {
@@ -115,6 +121,7 @@ export function lidarMovesOf(hands: LidarHands): Omit<LidarMoves, 'retryScan'> {
   };
   // A roof tapped opens its sheet; on a phone the rows at the foot close for it.
   const tapRoof = (index: number) => {
+    hands.setScanTapped(null);
     if (!hands.buildings.some((one) => one.members.includes(index))) return;
     dispatch({ kind: 'roof_tapped' });
     hands.openRoof(index);
@@ -131,12 +138,20 @@ export function lidarMovesOf(hands: LidarHands): Omit<LidarMoves, 'retryScan'> {
     },
     rowsPlace: (atFoot) => dispatch({ kind: 'rows_place', atFoot }),
     tapRoof,
-    // A tap on a roof opens its sheet; a tap on open ground puts the sheet away.
+    // A tap on a roof opens its sheet, as does one on the scan's building a roof stands on; one on
+    // a scan building with no roof drawn shows its card; a tap on open ground puts both away.
     tapAt: (at, beside) => {
       const index = hands.hitAt(at, beside);
-      if (index !== null) tapRoof(index);
-      else hands.closeRoof();
+      const scan = index === null ? hands.scanAt(at) : null;
+      const roof = index ?? (scan?.kind === 'roof' ? scan.index : null);
+      if (roof !== null) {
+        tapRoof(roof);
+        return;
+      }
+      hands.closeRoof();
+      hands.setScanTapped(scan?.kind === 'building' ? scan.building : null);
     },
+    closeScan: () => hands.setScanTapped(null),
     pickedAt: (at, beside) => {
       const index = hands.hitAt(at, beside);
       return index !== null && picked.includes(index) ? index : null;

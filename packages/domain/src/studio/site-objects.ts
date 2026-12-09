@@ -117,7 +117,8 @@ export interface SiteObject {
   readonly shape?: ObjectShape;
   /**
    * The finder's key when it came from the scan: such a thing keeps the scan's own shade, and its
-   * model is for seeing, naming and the keep-clear gap, so nothing is counted twice.
+   * model is for seeing, naming and the keep-clear gap, so nothing is counted twice — save a crown,
+   * which casts from its model where the scan is cut (`castsFromModel`).
    */
   readonly found?: string;
 }
@@ -127,6 +128,17 @@ const KNOWN = new Set<string>(OBJECT_KINDS);
 /** A stored kind as this studio reads it: one it does not know is a plain box. */
 export function objectKindOf(stored: string): ObjectKind {
   return KNOWN.has(stored) ? (stored as ObjectKind) : 'other_box';
+}
+
+/**
+ * Whether a thing casts from its own model: every hand-added one, and a found crown — a tree, a
+ * palm, a bush — whose leaves let the sun through as the scan's solid top cannot. The scan's shade
+ * is cut where a found crown stands, so nothing is counted twice.
+ */
+export function castsFromModel(object: Pick<SiteObject, 'kind' | 'shape' | 'found'>): boolean {
+  return (
+    object.found === undefined || objectFactsOf(object).shade.some((box) => box.round === true)
+  );
 }
 
 /** The facts of a thing's kind. */

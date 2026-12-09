@@ -163,7 +163,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     ...{ openRoof: sheet.moves.openRoof, closeRoof: sheet.moves.closeRoof },
     undo: () => undoRedo.undo(),
     see: (to) => see(to),
-    topView: view === 'top',
+    ...{ topView: view === 'top', roofStep: steps.step === 'roof' },
     held: roof.view.shown,
     sun: { open: sun.view.sunBar.view !== null, ...sun.moves },
     closeOpen: () => allClosed(panel, sheet),

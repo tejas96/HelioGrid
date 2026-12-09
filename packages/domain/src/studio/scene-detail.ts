@@ -12,7 +12,10 @@ export type SceneDetail = (typeof SCENE_DETAILS)[number];
 /**
  * What each detail draws: the most pixels per CSS pixel, the sun's shadow map, soft shadow edges,
  * and LiDAR's scan see-through (two draws of it) or solid (one) — a device that cannot keep up
- * keeps the scan solid (the LiDAR board, L9).
+ * keeps the scan solid (the LiDAR board, L9). The shadow map is never under 1024: at 512 a map
+ * pixel is 7–25 cm as the view fits the map, and roof shadows matched the true shadow 79–87%
+ * against 89–93% at 1024. `lighter` already draws 1024 on every small device, so `light` never
+ * needs more memory than it opened with.
  */
 export interface SceneDetailLook {
   readonly maxPixelRatio: number;
@@ -24,7 +27,7 @@ export interface SceneDetailLook {
 export const SCENE_DETAIL_LOOK: Record<SceneDetail, SceneDetailLook> = {
   full: { maxPixelRatio: 2, shadowMapPx: 2048, softShadows: true, seeThroughScan: true },
   lighter: { maxPixelRatio: 1.5, shadowMapPx: 1024, softShadows: true, seeThroughScan: true },
-  light: { maxPixelRatio: 1, shadowMapPx: 512, softShadows: false, seeThroughScan: false },
+  light: { maxPixelRatio: 1, shadowMapPx: 1024, softShadows: false, seeThroughScan: false },
 };
 
 /** What the device says of itself, where it says it: its processor cores and its memory. */

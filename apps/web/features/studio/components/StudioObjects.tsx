@@ -13,13 +13,14 @@ import {
   type InstancedMesh,
   type Material,
   Matrix4,
+  MeshBasicMaterial,
   MeshStandardMaterial,
   Quaternion,
   Shape,
   Vector2,
   Vector3,
 } from 'three';
-import { type ModelPart, modelFileOf, useModelParts } from './object-models';
+import { type ModelPart, modelGroupsOf, shownFileOf, useModelParts } from './object-models';
 import type { MeasureInScene, ObjectLengthInScene } from './objects-bar-note';
 import { MeasureMark } from './StudioMeasureMark';
 import { Ring, ThingMarks } from './StudioObjectMarks';
@@ -31,8 +32,6 @@ import { Ring, ThingMarks } from './StudioObjectMarks';
  * the picked one. Scene space: x east, y up, z south.
  */
 
-/** A level's file, or `null` for a thing drawn as a plain shape or by its shade only. */
-const LEVEL = { lod0: 0, lod1: 1, lod2: 2 } as const;
 const UP = new Vector3(0, 1, 0);
 /** Glass lets the model and the picture through. */
 const GLASS_OPACITY = 0.38;
@@ -78,10 +77,13 @@ const PartInstances = memo(function PartInstances({
   part,
   things,
   glass,
+  shadowOnly = null,
 }: {
   part: ModelPart;
   things: readonly ObjectShown[];
   glass: Material | null;
+  /** A thing drawn by its shade only: it casts, through a material that draws nothing. */
+  shadowOnly?: Material | null;
 }) {
   const mesh = useRef<InstancedMesh>(null);
   const invalidate = useThree((state) => state.invalidate);
@@ -98,9 +100,9 @@ const PartInstances = memo(function PartInstances({
   return (
     <instancedMesh
       ref={mesh}
-      args={[part.geometry, glass ?? part.material, Math.max(1, things.length)]}
+      args={[part.geometry, shadowOnly ?? glass ?? part.material, Math.max(1, things.length)]}
       castShadow={casts}
-      receiveShadow={glass === null}
+      receiveShadow={glass === null && shadowOnly === null}
       frustumCulled={false}
     />
   );
@@ -253,28 +255,20 @@ export const StudioObjects = memo(function StudioObjects({
     [palette],
   );
   useEffect(() => () => plain.dispose(), [plain]);
-  const groups = useMemo(() => {
-    const byFile = new Map<string, ObjectShown[]>();
-    for (const thing of things) {
-      if (thing.model === null || !(thing.drawn in LEVEL)) continue;
-      const file = modelFileOf(thing.model, LEVEL[thing.drawn as keyof typeof LEVEL]);
-      const key = `${file}#${thing.look}`;
-      byFile.set(key, [...(byFile.get(key) ?? []), thing]);
-    }
-    return byFile;
-  }, [things]);
+  const groups = useMemo(() => modelGroupsOf(things), [things]);
+  const shadowOnly = useMemo(
+    () => new MeshBasicMaterial({ colorWrite: false, depthWrite: false }),
+    [],
+  );
+  useEffect(() => () => shadowOnly.dispose(), [shadowOnly]);
   const files = useMemo(
     () => [...new Set([...groups.keys()].map((key) => key.split('#')[0] ?? ''))],
     [groups],
   );
   const { come: parts, failed } = useModelParts(files);
   // A thing whose model could not be read is still drawn: as its plain box.
-  const fileOf = (thing: ObjectShown) =>
-    thing.model === null || !(thing.drawn in LEVEL)
-      ? null
-      : modelFileOf(thing.model, LEVEL[thing.drawn as keyof typeof LEVEL]);
   const plainThings = things.filter((thing) => {
-    const file = fileOf(thing);
+    const file = shownFileOf(thing);
     return thing.model === null || thing.drawn === 'box' || (file !== null && failed.has(file));
   });
   return (
@@ -289,6 +283,7 @@ export const StudioObjects = memo(function StudioObjects({
             part={part}
             things={group}
             glass={look === 'glass' ? glass : null}
+            shadowOnly={look === 'shade' ? shadowOnly : null}
           />
         ));
       })}

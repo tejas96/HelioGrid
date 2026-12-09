@@ -23,11 +23,16 @@ export const OBJECT_KEEP_CLEAR_M = 0.5;
  * One box of a model's hidden shade shapes (`Shade_Proxy…` in the model library), as fractions of
  * the thing's width (east), depth (north) and height (up), from the centre of its base before it
  * turns. `opacity` is how much sun it stops: a tree's crown lets some through.
+ *
+ * A crown is a stack of `round` slices, measured from the model's leaves: each slice the round its
+ * box holds, a thin edge and a dense middle, so the shade numbers stop what the drawn crown stops.
  */
 export interface ObjectShadeBox {
   readonly from: readonly [number, number, number];
   readonly to: readonly [number, number, number];
   readonly opacity: number;
+  /** The round inside the box, not the box. */
+  readonly round?: true;
 }
 
 /** What a model costs to draw: its materials (one draw call each) and its triangles per detail level. */
@@ -57,8 +62,13 @@ export interface ObjectKindFacts {
 
 /** What a kind does at the start: casts shadow, blocks panels, can move. */
 type KindFlag = 'cast' | 'block' | 'move';
-/** One shade box as written in a table: from east, north, up, to east, north, up, opacity. */
-type ShadeRow = readonly [number, number, number, number, number, number, number];
+/**
+ * One shade box as written in a table: from east, north, up, to east, north, up, opacity, and a
+ * last `1` for the round inside it.
+ */
+type ShadeRow =
+  | readonly [number, number, number, number, number, number, number]
+  | readonly [number, number, number, number, number, number, number, 1];
 type Size = readonly [width: number, depth: number, height: number];
 
 const flagsOf = (flags: readonly KindFlag[]) => ({
@@ -85,10 +95,11 @@ export function modelKind(
     size: sizeOf(size),
     keepClearM,
     ...flagsOf(flags),
-    shade: shade.map(([e0, n0, u0, e1, n1, u1, opacity]) => ({
+    shade: shade.map(([e0, n0, u0, e1, n1, u1, opacity, round]) => ({
       from: [e0, n0, u0],
       to: [e1, n1, u1],
       opacity,
+      ...(round === 1 ? { round: true as const } : {}),
     })),
     cost: { parts, triangles: triangles as unknown as readonly [number, number, number] },
   };

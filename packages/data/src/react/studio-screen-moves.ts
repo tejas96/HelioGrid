@@ -81,7 +81,8 @@ function openOf(parts: StudioMovesParts, roofStep: RoofStepState) {
   return studioOpenOf({
     ...{ view: parts.view, lineUp: parts.lineUp, lidar: parts.lidar.screen },
     ...{ panel: parts.panel.view.panel, picturesOpen: parts.picturesOpen },
-    ...{ sheetOpen: parts.roofSheet !== null, roofStep },
+    // LiDAR's card of a scan building holds the foot as a roof's sheet does.
+    ...{ sheetOpen: parts.roofSheet !== null || parts.lidar.screen.scanCard !== null, roofStep },
     ...{ sunBar: parts.sun.view.sunBar, stairsPlacing: parts.stairs.view.stairsPlacing },
     own: parts.own.view,
     road: parts.road,
@@ -143,8 +144,13 @@ export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
         closePanel: panel.moves.closePanel,
         closePictures: () => setPicturesOpen(false),
         ...sunBackOf(sun.moves),
-        // A side's sheet and a face's go back to the roof's; the roof's sheet closes.
-        closeSheet: sheet.back,
+        // A side's sheet and a face's go back to the roof's; the roof's sheet closes, else
+        // LiDAR's card of a scan building.
+        closeSheet: () => {
+          if (parts.roofSheet !== null) return sheet.back();
+          parts.lidar.screen.moves.closeScan();
+          return true;
+        },
         stopStairs: () => void stairs.moves.stopPlacingStairs(),
         closeOwnPicture: () => ownPictureBack(parts.own),
         roadBack: parts.road.moves.back,

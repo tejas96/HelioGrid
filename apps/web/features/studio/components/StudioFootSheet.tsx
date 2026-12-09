@@ -5,6 +5,7 @@ import type { FocusAfter } from '@heliogrid/ui';
 import type { Ref } from 'react';
 import { objectSheetOpen } from './canvas-foot';
 import { lidarShown } from './StudioLidar';
+import { StudioLidarScanCard } from './StudioLidarScanCard';
 import { StudioLidarSheet } from './StudioLidarSheet';
 import { StudioObjectSheet } from './StudioObjectSheet';
 import { StudioRoofSheet } from './StudioRoofSheet';
@@ -35,6 +36,18 @@ export function StudioFootSheet({
   /** The view's turn from north up, in radians: an arrow's way on the ground. */
   turnOf: () => number;
 }) {
+  const { scanCard } = studio.lidar;
+  // LiDAR's card of a scan building, read only, where no roof's sheet stands at the foot.
+  const card =
+    scanCard === null || !lidarShown(studio) ? null : (
+      <StudioLidarScanCard
+        footRef={footRef}
+        card={scanCard}
+        studio={studio}
+        words={words}
+        map={map}
+      />
+    );
   // The Objects step's sheet is the roof's sheet, at the foot on every screen (`T-M05-003`).
   if (studio.objects.here) {
     const { picked } = studio.objects;
@@ -52,7 +65,7 @@ export function StudioFootSheet({
       />
     );
   }
-  if (studio.roofSheet === null) return null;
+  if (studio.roofSheet === null) return card;
   if (lidarShown(studio)) {
     return (
       <StudioLidarSheet

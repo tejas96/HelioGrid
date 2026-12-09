@@ -1,8 +1,21 @@
 'use client';
 import { type StudioScreen, sunChartAxisOf } from '@heliogrid/data/react';
-import type { SkylineAngles, SunChart, SunChartDay } from '@heliogrid/domain';
+import type {
+  CalendarDay,
+  SkylineAngles,
+  SunChart,
+  SunChartDay,
+  SunShade,
+} from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, landFocusOn, ShellGlyph, useFormat } from '@heliogrid/ui';
+import {
+  Button,
+  IconButton,
+  landFocusOn,
+  ShellGlyph,
+  useDesktopShell,
+  useFormat,
+} from '@heliogrid/ui';
 import { type Ref, useEffect, useRef } from 'react';
 import { useFocusBack } from '../hooks/use-focus-back';
 import { usePauseWhenHidden } from '../hooks/use-pause-hidden';
@@ -105,6 +118,16 @@ export function StudioSunChart({
   const sun = studio.sunBar.view?.sun ?? null;
   const shown = (day: SunChartDay) => `var(--scene-day-${day})`;
   const axis = sunChartAxisOf(chart);
+  // Each day's shade over the whole roof, as the time strip's line reads it: the picture alone is
+  // seen from the roof's middle.
+  const timesOf = (stretches: readonly SunShade[]) =>
+    stretches.map((stretch) => `${format.time(stretch.from.hhmm)}–${format.time(stretch.to.hhmm)}`);
+  const shadeOn = (on: CalendarDay) => {
+    const shade = studio.site.sunShadeOf(roof, on);
+    return shade === null
+      ? words.sunChartWait('none')
+      : words.sunShadeIn(timesOf(shade.part), timesOf(shade.whole));
+  };
   const x = (azimuth: number) => xRound(axis.round(azimuth));
   const ticks = axis.points.map((point, i) => ({ point, round: i * QUARTER }));
   return (
@@ -214,11 +237,7 @@ export function StudioSunChart({
               <li key={day.key}>
                 <i className="hg-sun-chart-key" data-day={day.key} aria-hidden="true" />
                 <b>{words.sunDate(day.on.day, months[day.on.month - 1] ?? '')}</b>
-                <span>
-                  {words.sunShade(
-                    day.shade.map((s) => `${format.time(s.from.hhmm)}–${format.time(s.to.hhmm)}`),
-                  )}
-                </span>
+                <span>{shadeOn(day.on)}</span>
               </li>
             ))}
           </ul>
@@ -257,19 +276,22 @@ const shadeLine = () => document.querySelector<HTMLElement>('button.hg-time-shad
 
 /**
  * The sun at the foot: the time strip, and the chart while open. Where the tools stand beside it
- * the strip stays under the chart, its handle moving the chart's dot; on an upright phone the foot
- * holds one thing at a time (the owner's rule), so the chart stands there alone with its ×, and the
- * strip comes back as it closes.
+ * the strip stays under the chart, its handle moving the chart's dot; on a phone the foot holds one
+ * thing at a time (the owner's rule), so while the chart is open the strip steps aside and comes
+ * back as it closes — upright, where the chart takes the foot, and sideways too, where the two
+ * would else meet.
  */
 export function StudioSunFoot(props: Parameters<typeof StudioSunChart>[0]) {
   usePauseWhenHidden(props.studio.sunBar.playing, props.studio.moves.pauseSun);
   const { chart } = props.studio.sunBar;
   // The chart closed while it held the focus: the focus goes back to the shade line that opened it.
   useFocusBack(chart, shadeLine);
+  // A phone either way up: its foot is too small for the strip and the chart together.
+  const onPhone = useDesktopShell() === false;
   const alone = props.phone && chart;
   return (
     <>
-      {alone ? null : (
+      {chart && onPhone ? null : (
         <StudioTimeStrip
           studio={props.studio}
           words={props.words}

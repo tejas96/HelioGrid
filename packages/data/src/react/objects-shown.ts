@@ -1,4 +1,5 @@
 import {
+  castsFromModel,
   type FoundObject,
   type GroundPoint,
   OBJECT_KIND_FACTS,
@@ -98,8 +99,8 @@ function placedShown(object: SiteObject, context: PlacedContext): ObjectShown {
     look: on ? 'real' : 'glass',
     ring: isPicked ? 'picked' : null,
     keepClearM: isPicked ? size('keepClear', objectKeepClearOf(object)) : null,
-    // A found thing keeps the scan's own shade: only a thing added by hand casts from its model.
-    casts: on && object.found === undefined,
+    // A found thing keeps the scan's own shade, save a crown: the rest cast from their models.
+    casts: on && castsFromModel(object),
   };
 }
 
