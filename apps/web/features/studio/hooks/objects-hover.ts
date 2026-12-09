@@ -6,7 +6,7 @@ import { type PointerEvent, type RefObject, useEffect, useRef } from 'react';
 import type { StudioDrive } from '../components/camera-drive';
 import { turnTowards } from '../components/objects-turn-handle';
 import { pointerScaleAt } from '../snap-reach';
-import { type SizePress, sizePressed, turnPressed } from './objects-handle-press';
+import { type SizePress, sizePressed, turnPressed, useThingCursor } from './objects-handle-press';
 
 interface Press {
   readonly onPointerMove: (event: PointerEvent<HTMLDivElement>) => void;
@@ -135,7 +135,7 @@ const DRAG_PX = 6;
  * press that never moves is a tap. Each part returns `true` when the press was the drag's.
  */
 export function useObjectsDrag(
-  studio: Pick<StudioScreen, 'objects' | 'objectsDrawn' | 'editing'>,
+  studio: Pick<StudioScreen, 'objects' | 'objectsDrawn' | 'editing' | 'view'>,
   drive: RefObject<StudioDrive | null>,
 ) {
   // The press held, and the finger or mouse that holds it: another finger is the camera's. A
@@ -150,9 +150,11 @@ export function useObjectsDrag(
   } | null>(null);
   const { moves, here } = studio.objects;
   const sightOf = (x: number, y: number) => sightThrough(drive, x, y);
+  const cursor = useThingCursor(studio, drive);
   const letGo = () => {
     held.current = null;
     drive.current?.hold(false);
+    cursor.clear();
   };
   // A handle held to a point of the ground: a size handle resizes, the turn knob turns.
   const handleTo = (
@@ -184,10 +186,12 @@ export function useObjectsDrag(
       event.currentTarget.setPointerCapture(event.pointerId);
       const { clientX: x, clientY: y, pointerId: pointer } = event;
       held.current = { x, y, moved: false, pointer, turn, size };
+      cursor.held(event, turn !== null);
       return true;
     },
     move: (event: PointerEvent<HTMLDivElement>): boolean => {
       const press = held.current;
+      if (press === null) cursor.hover(event);
       if (press === null || event.pointerId !== press.pointer) return false;
       if (!press.moved && Math.hypot(event.clientX - press.x, event.clientY - press.y) > DRAG_PX) {
         press.moved = true;
@@ -214,6 +218,8 @@ export function useObjectsDrag(
       // Another finger lifting while one holds the thing: the drag goes on.
       if (event.pointerId !== press.pointer) return true;
       letGo();
+      // The mouse rests where it let go: its cursor says what a press there does now.
+      cursor.hover(event);
       // A turn or a size is kept as it was let go, one Undo step; a press on a handle is never a tap.
       const handle = press.turn !== null || press.size !== null;
       if (handle) moves.keep();
