@@ -1,4 +1,5 @@
 'use client';
+import type { ObjectShown } from '@heliogrid/data/react';
 import { useEffect, useState } from 'react';
 import type { BufferGeometry, Material, Mesh, Object3D } from 'three';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
@@ -33,6 +34,33 @@ function partsOf(scene: Object3D): ModelPart[] {
     parts.push({ geometry, material: mesh.material as Material });
   });
   return parts;
+}
+
+/** A level's file, or `null` for a thing drawn as a plain shape or by its shade only. */
+const LEVEL = { lod0: 0, lod1: 1, lod2: 2 } as const;
+
+/** The model file a thing is drawn from at its level; `null` for one drawn plain or by its shade only. */
+export function shownFileOf(thing: ObjectShown): string | null {
+  return thing.model === null || !(thing.drawn in LEVEL)
+    ? null
+    : modelFileOf(thing.model, LEVEL[thing.drawn as keyof typeof LEVEL]);
+}
+
+/**
+ * The things drawn as models, by file and look: one instanced mesh each. A tree past the ones
+ * drawn in full is drawn by its shade only: its lightest model casts, and nothing is drawn.
+ */
+export function modelGroupsOf(things: readonly ObjectShown[]): Map<string, ObjectShown[]> {
+  const byFile = new Map<string, ObjectShown[]>();
+  for (const thing of things) {
+    if (thing.model === null) continue;
+    const shadeOnly = thing.drawn === 'shade';
+    if (shadeOnly ? !thing.casts : !(thing.drawn in LEVEL)) continue;
+    const level = shadeOnly ? LEVEL.lod2 : LEVEL[thing.drawn as keyof typeof LEVEL];
+    const key = `${modelFileOf(thing.model, level)}#${shadeOnly ? 'shade' : thing.look}`;
+    byFile.set(key, [...(byFile.get(key) ?? []), thing]);
+  }
+  return byFile;
 }
 
 /** The file of a model at a detail level. */
