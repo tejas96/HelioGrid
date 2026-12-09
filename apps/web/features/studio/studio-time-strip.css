@@ -233,7 +233,7 @@
 }
 
 .hg-time-strip[data-alone="true"] .hg-time-chip {
-  padding-inline: calc(var(--sp-1) + var(--sp-0-5));
+  padding-inline: calc(var(--sp-1) + var(--sp-0-5) / 2);
 }
 
 .hg-time-date {

@@ -56,29 +56,89 @@
   border-end-end-radius: var(--r-pill);
 }
 
-/* Row 3: one pill of words with the chart's mark at its end; a tap opens the sun chart. */
+/* The two shade buttons at the row's end: the sun path, then the shade times. Round and small,
+   their 44 px target kept round them; gold while what each opens is open. */
+.hg-time-chip.hg-time-icon {
+  justify-content: center;
+  inline-size: var(--studio-piece);
+  padding-inline: 0;
+}
+
+.hg-time-icon > svg {
+  flex-shrink: 0;
+}
+
+.hg-time-strip[data-alone="true"] .hg-time-chip.hg-time-icon {
+  padding-inline: 0;
+}
+
+/* Its 44 px target kept above and below, as the chips' are: beside it, the next button's own. */
+.hg-time-icon::before {
+  content: "";
+  position: absolute;
+  inset-block: min(0px, calc((var(--studio-piece) - var(--touch-min)) / 2));
+  inset-inline: 0;
+}
+
+.hg-time-icon[aria-expanded="true"] {
+  color: var(--scene-sun-ink);
+  background: var(--scene-sun-gold);
+}
+
+/* The shade is in doubt (D3): a small amber dot on the info button until its times are seen. */
+.hg-time-doubt {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  inline-size: var(--sp-2);
+  block-size: var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--warning);
+}
+
+/* The shade times on demand: a small popover over the strip's end, under which the info button
+   stands; it rises in as a sheet does. */
+.hg-time-tip {
+  position: absolute;
+  z-index: 3;
+  inset-block-end: calc(100% + var(--studio-gap));
+  inset-inline-end: 0;
+  inline-size: max-content;
+  max-inline-size: min(100%, calc(var(--sp-24) * 4));
+  animation: hg-sheet-up var(--dur-emphasised) var(--ease-enter) 1 both;
+}
+
+/* Its point, down at the info button's middle. */
+.hg-time-tip::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-end: calc(var(--studio-piece) / 2 - calc(var(--sp-1) + var(--sp-0-5)));
+  border: calc(var(--sp-1) + var(--sp-0-5)) solid transparent;
+  border-block-start-color: color-mix(in srgb, var(--scene-sun-glass) 88%, transparent);
+}
+
+/* The popover's card: the strip's dark glass, its words in two short lines. */
 .hg-time-shade-line {
-  grid-column: 1 / -1;
-  grid-row: 3;
-  justify-self: center;
   position: relative;
   display: flex;
   align-items: center;
   gap: var(--sp-2);
   min-block-size: var(--studio-piece);
-  max-inline-size: 100%;
   min-inline-size: 0;
   box-sizing: border-box;
-  padding-inline: var(--sp-3) var(--sp-2);
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
   font-size: var(--fs-caption);
   text-align: start;
   color: var(--scene-mark);
-  border-radius: calc(var(--studio-piece) / 2);
-  background: var(--hg-time-fill);
+  border-radius: var(--r-card-functional);
+  background: color-mix(in srgb, var(--scene-sun-glass) 88%, transparent);
+  box-shadow: var(--e2);
 }
 
-/* Its 44 px target, kept above and below the thin row. */
-.hg-time-shade-line::before {
+/* A retry's 44 px target, kept above and below the thin row. */
+button.hg-time-shade-line::before {
   content: "";
   position: absolute;
   inset-block: min(0px, calc((var(--studio-piece) - var(--touch-min)) / 2));
@@ -89,10 +149,6 @@
   flex: 1;
   min-inline-size: 0;
   font-variant-numeric: tabular-nums;
-}
-
-.hg-time-shade-line[aria-expanded="true"] > svg {
-  color: var(--scene-sun-gold);
 }
 
 /* Shade times on their way: one quiet line, never an empty row; a press does nothing yet. */
