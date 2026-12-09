@@ -17,6 +17,7 @@ import {
 } from '@heliogrid/domain';
 import {
   chartEyeOf,
+  cutsSparingBuildings,
   objectShadeOf,
   roofDayShadeOf,
   roofGroundsOf,
@@ -120,7 +121,11 @@ export function sunRoofsAt(
     roofs,
     scene: { ...scene, prisms: [...scene.prisms, ...things.prisms] },
     lineUp: lineUp ?? { east: 0, north: 0, lift: 0 },
-    cuts: things.cuts,
+    cuts: cutsSparingBuildings(
+      things.cuts,
+      grids?.buildings ?? [],
+      lineUp ?? { east: 0, north: 0, lift: 0 },
+    ),
   };
 }
 

@@ -1,7 +1,6 @@
 'use client';
 import type { SiteDataWire } from '@heliogrid/contracts';
 import {
-  documentOn,
   type GroundBox,
   type GroundPoint,
   type History,
@@ -19,8 +18,9 @@ import {
   type SiteReads,
   type StudioDocument,
 } from '@heliogrid/domain';
-import { buildingsOf, roofsMoved, type SiteGrids } from '@heliogrid/domain/studio-kernel';
+import { buildingsOf, type SiteGrids } from '@heliogrid/domain/studio-kernel';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { onStraightDown, previewOf } from './lidar-drawn';
 import { lidarMovesOf } from './lidar-moves';
 import { lidarPicksOf } from './lidar-picks';
 import { useLidarScanTap } from './lidar-scan-tap';
@@ -78,6 +78,8 @@ interface LidarInput {
   readonly undo: () => void;
   /** The camera is in the top view: LiDAR, which is 3D only, turns the view to 3D first. */
   readonly topView: boolean;
+  /** The Roof step is in hand: a tap reaches LiDAR's scan card there alone. */
+  readonly roofStep: boolean;
   /** The design as the studio shows it, held values in: LiDAR draws it at its straight-down places. */
   readonly held: StudioDocument | null;
   /** The time bar: always open in LiDAR (R3); closed again with LiDAR when LiDAR opened it. */
@@ -168,7 +170,11 @@ export function useLidar(input: LidarInput): {
   }, [site.reads]);
   const readAt = site.reads === null ? liftNow : readLift;
   const placed = useSystemPlaces({ ...input, buildings, fits });
-  const scanTap = useLidarScanTap(view.on && scan === 'in' && !input.topView, site, document);
+  const scanTap = useLidarScanTap(
+    view.on && scan === 'in' && !input.topView && input.roofStep,
+    site,
+    document,
+  );
   useTimeBarHeld(lidarHoldsStrip(view), input.sun);
 
   const picks = useMemo(
@@ -280,34 +286,4 @@ export function useLidar(input: LidarInput): {
     },
     screen,
   };
-}
-
-/** The design as LiDAR shows it while a drag holds the building; `null` when nothing is held. */
-function previewOf(held: {
-  readonly base: History<StudioDocument> | null;
-  readonly roots: Parameters<typeof roofsMoved>[1];
-  readonly drag: GroundPoint | null;
-}): StudioDocument | null {
-  const { base, drag } = held;
-  // At the straight-down places, where LiDAR draws the roofs and a LiDAR move writes them.
-  return drag !== null && base !== null
-    ? roofsMoved(onStraightDown(base.present), held.roots, drag).document
-    : null;
-}
-
-/**
- * The design as LiDAR draws it: every roof at its straight-down place, the true one, and read as
- * the straight-down picture shown, so nothing reads a shift onto it twice. It is drawn, never kept.
- */
-function onStraightDown(document: StudioDocument, rise = 0): StudioDocument {
-  const { shiftBy: _shifts, ...rest } = documentOn(document, 'straight_down');
-  if (rise === 0) return { ...rest, linesOf: 'straight_down' };
-  // A roof on the ground at the system's height rises with the scan held; what stands on it with it.
-  const roofs = rest.roofs.map((roof) => {
-    const onGround = roof.on === undefined && roof.partOf === undefined;
-    const { height } = roof;
-    if (!onGround || height === null || height.setBy === 'person') return roof;
-    return { ...roof, height: { ...height, metres: height.metres + rise } };
-  });
-  return { ...rest, roofs, linesOf: 'straight_down' };
 }

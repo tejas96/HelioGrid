@@ -1,6 +1,7 @@
 import type { GroundPoint, RoofScene, SiteLineUp } from '@heliogrid/domain';
 import {
   CUT_CELL_M,
+  cutsSparingBuildings,
   cutsWithGround,
   mapCutTopOf,
   placedCellsOf,
@@ -26,6 +27,7 @@ function lidarCutsOf(
     reachM: cut.marginM,
     keepUpToM: Math.max(cut.topM, ...cells.map((placed) => mapCutTopOf(cut, placed))),
     allInside: cut.upToTop !== true,
+    spares: cut.spares ?? [],
   }));
 }
 
@@ -49,7 +51,11 @@ export function useLidarCuts(
   return useMemo(
     () => ({
       roofs: lidarCutsOf(roofCutsOf(roofs ?? [], levels), grids, lineUp),
-      shade: lidarCutsOf(shade, grids, lineUp),
+      shade: lidarCutsOf(
+        cutsSparingBuildings(shade, grids?.buildings ?? [], lineUp),
+        grids,
+        lineUp,
+      ),
     }),
     [roofs, levels, shade, grids, lineUp],
   );

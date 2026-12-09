@@ -37,7 +37,7 @@ export function StudioFootSheet({
   turnOf: () => number;
 }) {
   const { scanCard } = studio.lidar;
-  // LiDAR's card of a scan building, read only, where no sheet stands at the foot.
+  // LiDAR's card of a scan building, read only, where no roof's sheet stands at the foot.
   const card =
     scanCard === null || !lidarShown(studio) ? null : (
       <StudioLidarScanCard
@@ -51,7 +51,7 @@ export function StudioFootSheet({
   // The Objects step's sheet is the roof's sheet, at the foot on every screen (`T-M05-003`).
   if (studio.objects.here) {
     const { picked } = studio.objects;
-    if (!objectSheetOpen(studio) || picked === null) return card;
+    if (!objectSheetOpen(studio) || picked === null) return null;
     return (
       <StudioObjectSheet
         footRef={footRef}
