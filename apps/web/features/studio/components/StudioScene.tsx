@@ -45,6 +45,7 @@ import {
   sharpnessOf,
 } from './scene-pictures';
 import type { SceneScreen } from './scene-screen';
+import { softenSunShadows } from './sun-shadow-filter';
 
 /** The camera before its first view is set: the rig flies it from here. */
 const CAMERA_START = { near: 0.5, far: 3_000, position: [0, 60, 60] as [number, number, number] };
@@ -209,13 +210,14 @@ export function StudioScene({
   return (
     <SceneCannotStart fallback={fallback}>
       <Canvas
-        onCreated={() => setStarted(true)}
+        onCreated={() => {
+          softenSunShadows();
+          setStarted(true);
+        }}
         frameloop="demand"
-        // Soft edges are variance shadows: on the iOS simulator's web view (iOS 26.5), three.js's
-        // 'soft' depth-comparison read drew dark squares turning with the sun across LiDAR's scan;
-        // a variance map read right there and on Chrome. A mesh that only receives shade casts
-        // none (`RECEIVE_ONLY_DEPTH`), since a variance map draws receivers too.
-        shadows={look.softShadows ? 'variance' : 'basic'}
+        // The plain depth map, read soft by `sun-shadow-filter`: three.js's own soft shadows read
+        // every point shaded in the iOS web view, and its variance shadows turn leaves to specks.
+        shadows="basic"
         dpr={[1, look.maxPixelRatio]}
         camera={CAMERA_START}
         fallback={started ? null : fallback}
@@ -233,6 +235,7 @@ export function StudioScene({
           light={light}
           palette={palette}
           shadowMapPx={look.shadowMapPx}
+          soft={look.softShadows}
           room={shadowRoom}
           sunOpen={sunSky !== null}
           lidar={lidar.on}

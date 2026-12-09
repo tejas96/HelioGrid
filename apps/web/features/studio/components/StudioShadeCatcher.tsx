@@ -3,7 +3,6 @@ import { memo, useMemo } from 'react';
 import type { WebGLProgramParametersWithUniforms } from 'three';
 import type { ClearGround } from './camera-limits';
 import { PictureShadeMaterial } from './PictureShadeMaterial';
-import { RECEIVE_ONLY_DEPTH } from './shadow-receive-only';
 
 /** The catcher's reach each way from the pin, and its lift over the picture. */
 const CATCHER_REACH_M = 120;
@@ -61,13 +60,7 @@ export const StudioShadeCatcher = memo(function StudioShadeCatcher({
   const edge = clear === null ? 'none' : [clear.west, clear.south, clear.east, clear.north].join();
   const patch = useMemo(() => (clear === null ? undefined : fadedAtEdge(clear)), [clear]);
   return (
-    <mesh
-      rotation-x={-Math.PI / 2}
-      position-y={CATCHER_LIFT_M}
-      receiveShadow
-      customDepthMaterial={RECEIVE_ONLY_DEPTH}
-      frustumCulled={false}
-    >
+    <mesh rotation-x={-Math.PI / 2} position-y={CATCHER_LIFT_M} receiveShadow frustumCulled={false}>
       <planeGeometry args={[CATCHER_REACH_M * 2, CATCHER_REACH_M * 2]} />
       <PictureShadeMaterial
         key={edge}

@@ -12,17 +12,23 @@ import { memo, useMemo, useState } from 'react';
 import { type Camera, Color, Object3D, Vector3 } from 'three';
 import { groundShownPerMetre } from './camera-limits';
 
+/** One of the shadow map's pixels on the ground, in metres. */
+const texelOf = (halfM: number, shadowMapPx: number) => (2 * halfM) / shadowMapPx;
 /**
- * How far a shadow's test is pushed off the face it lies on, in metres: no wavy band on a wall. At
- * least one of the shadow map's pixels on the ground, so a coarse map (a weak phone's 512 px over
- * 120 m) does not speckle every roof with its own shade; and at least the grain of the map's depth,
- * which a map fitted tight round one roof still has over its whole reach toward the sun (C7).
+ * How far a shadow's test is pushed off the face it lies on: a map pixel, and one more for a soft
+ * edge's reach, so a face never shades itself in stripes under a low sun, and no more, so a
+ * tank's or a panel's shadow still meets its foot.
  */
-const SHADOW_NORMAL_BIAS = 0.03;
-/** The shadow map tells this many depths apart over its reach. */
-const DEPTH_STEPS = 4096;
-const normalBiasOf = (halfM: number, shadowMapPx: number, depthM: number) =>
-  Math.max(SHADOW_NORMAL_BIAS, (2 * halfM) / shadowMapPx, depthM / DEPTH_STEPS);
+const SHADOW_NORMAL_BIAS_SOFT_PX = 2;
+const SHADOW_NORMAL_BIAS_MIN_M = 0.01;
+/** How far a shadow's test is pushed toward the sun, in metres: the depth map's own grain. */
+const SHADOW_DEPTH_BIAS_M = 0.02;
+/**
+ * The width of a shadow's soft edge, in metres. The sun is 0.53° across, so a real edge widens
+ * about 9 mm for each metre between what casts and what it falls on: a parapet or a tank on its
+ * roof a few centimetres, a tall neighbour's wall a few tens. The map's own pixel is the floor.
+ */
+const SHADOW_SOFT_M = 0.05;
 
 /**
  * Where the shadows fall (S2.5, H14): over the scan's ground while the scan shows, in LiDAR, with
@@ -73,6 +79,7 @@ export const StudioSunLight = memo(function StudioSunLight({
   light,
   palette,
   shadowMapPx,
+  soft,
   room,
   sunOpen,
   lidar,
@@ -80,6 +87,8 @@ export const StudioSunLight = memo(function StudioSunLight({
   light: SceneLightView;
   palette: ThemePalette;
   shadowMapPx: number;
+  /** A soft shadow edge; a weak device reads the map once, hard. */
+  soft: boolean;
   /** Where the roofs stand and how far round them their shadows fall. */
   room: ShadowBox;
   /**
@@ -112,6 +121,7 @@ export const StudioSunLight = memo(function StudioSunLight({
   // shadows reach come from the box, so the corners of a wide site are never cut and a far
   // neighbour toward the sun still casts.
   const half = box.halfM * Math.SQRT2;
+  const texel = texelOf(half, shadowMapPx);
   const colour = new Color(palette['scene-mark']).lerp(
     new Color(palette[light.up ? 'scene-sun-dawn' : 'scene-sun-dusk']),
     light.warmth,
@@ -140,8 +150,12 @@ export const StudioSunLight = memo(function StudioSunLight({
         shadow-camera-bottom={-half}
         shadow-camera-near={map.nearM}
         shadow-camera-far={map.farM}
-        shadow-bias={-0.0004}
-        shadow-normalBias={normalBiasOf(half, shadowMapPx, map.farM - map.nearM)}
+        shadow-bias={-SHADOW_DEPTH_BIAS_M / (map.farM - map.nearM)}
+        shadow-normalBias={Math.max(
+          SHADOW_NORMAL_BIAS_MIN_M,
+          texel * (soft ? SHADOW_NORMAL_BIAS_SOFT_PX : 1),
+        )}
+        shadow-radius={soft ? Math.max(1, SHADOW_SOFT_M / texel) : 0}
       />
     </>
   );
