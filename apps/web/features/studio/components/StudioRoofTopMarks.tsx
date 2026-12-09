@@ -38,8 +38,10 @@ export function RoofSideLines({
   }
   return (
     <>
-      {/* A dark line under the sides keeps them seen on any picture; under the picked roof, its glow. */}
+      {/* The roof's own glow under its sides; under the picked roof, its blue. */}
       <path className="hg-roof-under" data-pts={pts} data-closed="true" data-picked={picked} />
+      {/* A thin dark line between glow and sides keeps the white sides seen on a pale glow. */}
+      <path className="hg-roof-edge" data-pts={pts} data-closed="true" />
       <path
         className="hg-roof-fill"
         data-pts={pts}

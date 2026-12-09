@@ -4,6 +4,7 @@ import type { MeasurementSystem, RoofRow } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { IconButton, Pressable, ShellGlyph, type ShellGlyphName, useFormat } from '@heliogrid/ui';
 import { type RefObject, useEffect, useId, useRef } from 'react';
+import { roofTintStyle } from '../constants';
 import { usePressAway } from '../hooks/use-press-away';
 import { ROOF_KIND_GLYPH } from './roof-kind-glyph';
 import { StudioPanelHead } from './StudioPanelHead';
@@ -52,7 +53,12 @@ function RoofsRow({
         accessibilityState={{ selected: lit }}
         onPress={() => moves.pickRow(row.roof)}
       />
-      <span className="hg-roofs-row-glyph" data-waits={row.waits} aria-hidden>
+      <span
+        className="hg-roofs-row-glyph"
+        data-waits={row.waits}
+        style={roofTintStyle(row.roof)}
+        aria-hidden
+      >
         <ShellGlyph name={glyphOf(row)} size="sm" />
       </span>
       <span className="hg-roofs-row-words">

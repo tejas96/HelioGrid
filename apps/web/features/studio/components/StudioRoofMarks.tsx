@@ -13,6 +13,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { roofTintStyle } from '../constants';
 import { useRoofPress } from '../hooks/use-roof-press';
 import { circlePoints } from './held-circle-points';
 import { placeLabels } from './roof-labels-place';
@@ -102,7 +103,7 @@ function RoofLines({ studio, drawing }: { studio: SunlessStudio; drawing: boolea
     <svg className="hg-roof-lines" aria-hidden="true">
       <RoofSlopeTip />
       {studio.roofMarks.map((roof, index) => (
-        <g key={roof.id} data-quiet={drawing}>
+        <g key={roof.id} data-quiet={drawing} style={roofTintStyle(index)}>
           <RoofSideLines studio={studio} index={index} bad={bad === index} />
         </g>
       ))}
