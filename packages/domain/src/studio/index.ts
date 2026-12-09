@@ -78,6 +78,7 @@ export * from './own-picture';
 export * from './own-picture-acts';
 export * from './own-picture-lay';
 export * from './pdf-page-pick';
+export * from './picture-lean';
 export * from './picture-places';
 export * from './plan-lines';
 export * from './plan-outline';
