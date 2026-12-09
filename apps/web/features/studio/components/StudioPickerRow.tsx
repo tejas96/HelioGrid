@@ -15,21 +15,29 @@ export interface PictureOption {
   readonly off: TranslatedText | null;
 }
 
+/** A row's one act, under its words: Line up on the straight-down picture, Remove on yours. */
+export interface PickerRowAct {
+  readonly label: TranslatedText;
+  readonly glyph: 'move' | 'trash';
+  readonly onPress: () => void;
+}
+
 /**
- * One picture in the Picture panel, picked by a tap. The straight-down picture, picked, carries
- * Line up in its card, under its words: a button beside the radio, never inside it.
+ * One picture in the Picture panel, picked by a tap. A row with an act — the straight-down picture
+ * picked carries Line up, your picture laid carries Remove — holds it in its card, under its words:
+ * a button beside the radio, never inside it.
  */
 export function StudioPickerRow({
   option,
   checked,
   onPress,
-  lineUp = null,
+  act = null,
 }: {
   option: PictureOption;
   checked: boolean;
   onPress: () => void;
-  /** Line up in the card; `null` where the row carries none. */
-  lineUp?: { readonly label: TranslatedText; readonly onPress: () => void } | null;
+  /** The act in the card; `null` where the row carries none. */
+  act?: PickerRowAct | null;
 }) {
   const row = (
     <Pressable
@@ -50,7 +58,7 @@ export function StudioPickerRow({
       </span>
     </Pressable>
   );
-  if (lineUp === null) return row;
+  if (act === null) return row;
   return (
     <div className="hg-studio-picker-card" data-checked={checked}>
       {row}
@@ -58,10 +66,10 @@ export function StudioPickerRow({
         <Button
           variant="secondary"
           size="sm"
-          icon={<ShellGlyph name="move" size="sm" tone="current" />}
-          onClick={lineUp.onPress}
+          icon={<ShellGlyph name={act.glyph} size="sm" tone="current" />}
+          onClick={act.onPress}
         >
-          {lineUp.label}
+          {act.label}
         </Button>
       </div>
     </div>

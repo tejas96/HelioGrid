@@ -162,7 +162,8 @@
   margin-inline-start: auto;
 }
 
-/* The straight-down picture, picked: one card holds its row and Line up under its words. */
+/* A row with an act — Line up on the straight-down picture, Remove on yours — holds it under its
+   words. */
 .hg-studio-picker-card[data-checked="true"] {
   border-radius: var(--r-md);
   background: var(--fill);

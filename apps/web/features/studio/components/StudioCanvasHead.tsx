@@ -270,6 +270,7 @@ function HeadPicture({
       ownLine={ownLineOf(picture, words, format, studio.units)}
       onPickFile={pickFile}
       ownLaid={studio.document?.ownPicture != null}
+      onRemoveOwn={studio.ownMoves.removePicture}
       planRow={<StudioPlanRow plan={studio.own.plan} studio={studio} words={words} />}
       {...pictureDataOf(studio, words, format)}
       foot={foot}
