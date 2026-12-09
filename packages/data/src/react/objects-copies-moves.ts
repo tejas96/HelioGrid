@@ -1,6 +1,11 @@
 import {
   type GroundPoint,
+  type GuideSpan,
+  type MirrorRefusal,
   mirroredOf,
+  mirrorLinesOf,
+  mirrorRefusalOf,
+  mirrorRoofAt,
   type ObjectRows,
   type ObjectsStepEvent,
   type ObjectsStepState,
@@ -10,11 +15,13 @@ import {
   objectReseated,
   objectSpotAt,
   objectsAdded,
+  objectsOf,
   objectTypesOf,
   type Roof,
   type RoofScene,
   rowsCount,
   rowsOf,
+  rowsUntaken,
   type SightAt,
   type SiteObject,
   type StudioDocument,
@@ -37,17 +44,20 @@ export interface CopiesContext {
   readonly setRows: (rows: ObjectRows) => void;
   readonly preview: readonly SiteObject[];
   readonly setPreview: (preview: readonly SiteObject[]) => void;
+  /** Mirror's tap refused, and why; `null` lets go of it. */
+  readonly setRefused: (refused: MirrorRefusal | null) => void;
   readonly scene: RoofScene;
   readonly place: { readonly latitude: number; readonly longitude: number } | null;
 }
 
-/** The copies rows would make now, as glass. */
-export function rowsPreview(object: SiteObject, rows: ObjectRows): SiteObject[] {
-  return rowsOf(
-    object,
-    rows,
-    Array.from({ length: rowsCount(rows) }, (_, i) => `ghost:${i}`),
-  );
+/** The copies rows would make now, as glass: none where a thing of its kind already stands. */
+export function rowsPreview(
+  object: SiteObject,
+  rows: ObjectRows,
+  document: StudioDocument | null,
+): SiteObject[] {
+  const ids = Array.from({ length: rowsCount(rows) }, (_, i) => `ghost:${i}`);
+  return rowsUntaken(rowsOf(object, rows, ids), document === null ? [] : objectsOf(document));
 }
 
 export function copiesMoves(context: CopiesContext) {
@@ -59,19 +69,22 @@ export function copiesMoves(context: CopiesContext) {
       const object = picked();
       if (object === null) return;
       dispatch({ type: 'open_rows' });
-      setPreview(rowsPreview(object, context.rows));
+      setPreview(rowsPreview(object, context.rows, present()));
     },
     setRows: (rows: ObjectRows) => {
       const object = picked();
       context.setRows(rows);
-      if (object !== null) setPreview(rowsPreview(object, rows));
+      if (object !== null) setPreview(rowsPreview(object, rows, present()));
     },
     placeRows: () => {
       const doc = present();
       const object = picked();
       if (doc === null || object === null) return;
       const ids = Array.from({ length: rowsCount(context.rows) }, () => aKey());
-      const copies = rowsOf(object, context.rows, ids).map((copy) => objectReseated(doc, copy));
+      const copies = rowsUntaken(rowsOf(object, context.rows, ids), objectsOf(doc)).map((copy) =>
+        objectReseated(doc, copy),
+      );
+      if (copies.length === 0) return;
       if (commit(objectsAdded(doc, copies))) {
         setPreview([]);
         dispatch({ type: 'close_panel' });
@@ -79,15 +92,27 @@ export function copiesMoves(context: CopiesContext) {
     },
     mirror: () => {
       setPreview([]);
+      context.setRefused(null);
       dispatch({ type: 'start', job: 'mirror' });
     },
-    /** While Mirror waits: a tap on a roof side or the middle line shows the glass copy. */
+    /**
+     * While Mirror waits: a tap on a roof side or a middle line shows the glass copy — across the
+     * thing's own roof, or for a thing on the ground the roof tapped or nearest. A copy that would
+     * not stand where the thing does is refused, and the pill says why.
+     */
     mirrorAt: (sight: SightAt) => {
+      const doc = present();
       const object = picked();
-      const corners = object === null ? null : roofOf(object);
       const spot = objectSpotAt(context.scene, sight);
-      if (object === null || corners === null || spot === null) return;
-      setPreview([mirroredOf(object, corners, spot.at, 'ghost:mirror')]);
+      if (doc === null || object === null || spot === null) return;
+      const own = roofOf(object);
+      const roofs = doc.roofs.map((roof) => roof.corners);
+      const across = own ?? roofs[mirrorRoofAt(roofs, spot.at) ?? -1] ?? null;
+      if (across === null) return;
+      const copy = mirroredOf(object, across, spot.at, 'ghost:mirror');
+      const refused = mirrorRefusalOf(copy, own, roofs);
+      context.setRefused(refused);
+      setPreview(refused === null ? [copy] : []);
     },
     bestSpot: () => {
       const object = picked();
@@ -118,10 +143,30 @@ export function copiesMoves(context: CopiesContext) {
           : objectsAdded(doc, [objectReseated(doc, { ...first, id: aKey() })]);
       if (commit(next)) {
         setPreview([]);
+        context.setRefused(null);
         dispatch({ type: 'stop' });
       }
     },
   };
+}
+
+/** No line to draw: one list for every render. */
+const NO_LINES: readonly GuideSpan[] = [];
+
+/**
+ * What Mirror can be tapped on while it waits: the middle lines of the thing's own roof, or of every
+ * roof for a thing on the ground.
+ */
+export function mirrorGuidesOf(
+  document: StudioDocument | null,
+  state: ObjectsStepState,
+): readonly GuideSpan[] {
+  const pick = state.picked;
+  if (document === null || state.job?.kind !== 'mirror' || pick?.kind !== 'placed') return NO_LINES;
+  const object = objectsOf(document).find((each) => each.id === pick.id);
+  if (object === undefined) return NO_LINES;
+  const roofs = document.roofs.filter((roof) => object.on === undefined || roof.id === object.on);
+  return roofs.flatMap((roof) => mirrorLinesOf(roof.corners));
 }
 
 /** A thing as the scene shows it: where it stands, its size, its foot above the datum, its roof. */

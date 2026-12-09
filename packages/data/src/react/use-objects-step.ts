@@ -5,37 +5,37 @@ import {
   type GroundPoint,
   type History,
   historyAfter,
+  type MirrorRefusal,
   OBJECT_ROWS_START,
+  OBJECTS_MAX,
   OBJECTS_STEP_START,
   type ObjectRows,
-  objectKindOf,
-  objectSpotAt,
+  objectGroupsOf,
   objectsOf,
   objectsStepAfter,
   type Roof,
   type RoofScene,
-  type SightAt,
   type SiteObject,
   type StudioDocument,
 } from '@heliogrid/domain';
 import { useEffect, useMemo, useReducer, useState } from 'react';
-import { copiesMoves, NO_CUTS, useObjectsReads } from './objects-copies-moves';
+import { copiesMoves, mirrorGuidesOf, NO_CUTS, useObjectsReads } from './objects-copies-moves';
 import { foundMoves } from './objects-found-moves';
-import { handMoves, useDragHeld } from './objects-hand-moves';
-import { hitOf } from './objects-hits';
+import { handMoves, useHeldNow } from './objects-hand-moves';
 import { kindsMoves } from './objects-kinds-moves';
 import { objectGuidesOf, objectLengthsOf } from './objects-lengths';
 import {
+  type DragSpot,
   type FoundRead,
   type HeldNumber,
   type HoverSpot,
   noteOf,
   offeredOf,
-  outlineOfFound,
   pickedOf,
 } from './objects-screen-of';
 import type { ObjectsDrawn, ObjectsMoves, ObjectsScreen } from './objects-screen-view';
 import { shownOf } from './objects-shown';
+import { stepMoves } from './objects-step-moves';
 import { thingMoves } from './objects-thing-moves';
 import { measureShownOf, standsOf, viewMoves } from './objects-view-moves';
 import { useStableMoves } from './stable-moves';
@@ -54,6 +54,7 @@ export interface ObjectsInput {
    * step draws none and cuts no shade for them; they stay on the design, unseen.
    */
   readonly shows: boolean;
+  /** Into or out of the step: every step change lands in the top view; 3D waits to be asked. */
   readonly setHere: (here: boolean) => void;
   /** The 3D model as drawn, at the places on screen. */
   readonly scene: RoofScene;
@@ -65,8 +66,6 @@ export interface ObjectsInput {
   readonly buildingAt: BuildingReader | null;
   /** The scan's ground at a point on screen: where a neighbour's block stands. */
   readonly groundAt: GroundReader;
-  /** Into the 3D view: the step opens there. */
-  readonly toThreeD: () => void;
   /** Into the Roof step, drawing a roof — from these corners, ready for Close shape, if any. */
   /** `false` when the Roof step could not start drawing (a sheet that would not close). */
   readonly toRoof: (corners: readonly GroundPoint[] | null) => boolean;
@@ -92,11 +91,12 @@ export function useObjectsStep(input: ObjectsInput): {
   const { document, latest, change, editable, here, scene, shownRoofs, found } = input;
   const [state, dispatch] = useReducer(objectsStepAfter, OBJECTS_STEP_START);
   const [hover, setHover] = useState<HoverSpot | null>(null);
-  const { drag, dragNow, setDrag } = useDragHeld();
-  const [held, setHeld] = useState<HeldNumber | null>(null);
+  const { shown: drag, now: dragNow, set: setDrag } = useHeldNow<DragSpot>();
+  const { shown: held, now: heldNow, set: setHeld } = useHeldNow<HeldNumber>();
   const [full, setFull] = useState(false);
   const [rows, setRows] = useState<ObjectRows>(OBJECT_ROWS_START);
   const [preview, setPreview] = useState<readonly SiteObject[]>([]);
+  const [refused, setRefused] = useState<MirrorRefusal | null>(null);
   const [checkTotal, setCheckTotal] = useState(0);
   const objects = useMemo(() => (document === null ? NO_THINGS : objectsOf(document)), [document]);
   // A bump a tap named (frame 8) stands with the finds, glass, until it is added or let go: a
@@ -155,21 +155,6 @@ export function useObjectsStep(input: ObjectsInput): {
     return next !== null && change(historyAfter(now, next));
   };
   const present = () => latest.current?.present ?? null;
-  /** A tap with nothing in hand: the thing it meets, else the bump the scan shows there, picked. */
-  const pickAt = (sight: SightAt) => {
-    setPreview([]);
-    const hit = hitOf(shown, sight);
-    const named = hit === null && editable ? bumpUnder(sight) : null;
-    if (named !== null) setBump(named);
-    dispatch({ type: 'pick', pick: named === null ? hit : { kind: 'found', key: named.key } });
-  };
-  /** The bump the scan shows raised on a roof under a tap; `null` off the roofs or with none. */
-  const bumpUnder = (sight: SightAt): FoundObject | null => {
-    const spot = input.bumpAt === null ? null : objectSpotAt(scene, sight);
-    return spot === null || spot.roof === null
-      ? null
-      : (input.bumpAt?.(spot.at, spot.roof) ?? null);
-  };
   const pickedObject = (): SiteObject | null => {
     const doc = present();
     const pick = state.picked;
@@ -183,12 +168,20 @@ export function useObjectsStep(input: ObjectsInput): {
   });
   const copies = copiesMoves({
     ...{ present, picked: pickedObject, commit, dispatch, rows, setRows, preview, setPreview },
+    setRefused,
     ...{ scene, place: input.place },
   });
   const finds = foundMoves({ present, commit, dispatch, state, offered, setCheckTotal });
   const things = thingMoves({
     ...{ present, commit, dispatch, state, picked: pickedObject },
-    ...{ removeFound: finds.removeFound, held, setHeld, found, shown, toRoof: input.toRoof },
+    ...{
+      removeFound: finds.removeFound,
+      held: heldNow,
+      setHeld,
+      found,
+      shown,
+      toRoof: input.toRoof,
+    },
   });
   const { placeAt, ...handOwn } = hand;
   const { measureAt, ...view } = viewMoves({ dispatch, scene });
@@ -197,6 +190,15 @@ export function useObjectsStep(input: ObjectsInput): {
     clearPreview: () => setPreview([]),
     clearHover: () => setHover(null),
   });
+  const own = stepMoves({
+    ...{ state, dispatch, here, editable, scene, shown, offered, present, setBump },
+    ...{ placeAt, measureAt, mirrorAt: copies.mirrorAt, bumpAt: input.bumpAt },
+    ...{ closeOthers: input.closeOthers, setHere: input.setHere, toRoof: input.toRoof },
+    clearPreview: () => setPreview([]),
+    clearHover: () => setHover(null),
+    clearFull: () => setFull(false),
+    closeFull: input.closeFull,
+  });
   const moves: ObjectsMoves = useStableMoves({
     ...copies,
     ...finds,
@@ -204,64 +206,18 @@ export function useObjectsStep(input: ObjectsInput): {
     ...things,
     ...listMoves,
     ...view,
-    open: () => {
-      input.closeOthers();
-      input.setHere(true);
-      input.toThreeD();
-      dispatch({ type: 'reset' });
-    },
-    leave: () => {
-      input.setHere(false);
-      setHover(null);
-      dispatch({ type: 'reset' });
-    },
-    openList: () => {
-      setPreview([]);
-      dispatch({ type: 'open_list' });
-    },
-    closePanel: () => {
-      setPreview([]);
-      dispatch({ type: 'close_panel' });
-    },
-    stop: () => {
-      setHover(null);
-      setPreview([]);
-      dispatch({ type: 'stop' });
-    },
-    tapAt: (sight, scale) => {
-      if (!here) return false;
-      const doc = present();
-      if (doc === null) return true;
-      if (state.job?.kind === 'measure') measureAt(sight);
-      else if (state.job?.kind === 'placing' && editable) placeAt(doc, sight, scale);
-      else if (state.job?.kind === 'mirror') copies.mirrorAt(sight);
-      else pickAt(sight);
-      return true;
-    },
-    // Go to Roof: a found stair or lift room is drawn there from its outline, ready to add.
-    toRoof: () => {
-      const pick = state.picked;
-      const thing = pick?.kind === 'found' ? offered.find((t) => t.key === pick.key) : undefined;
-      input.toRoof(thing === undefined ? null : outlineOfFound(thing));
-    },
-    pick: (id) => {
-      setPreview([]);
-      dispatch({ type: 'pick', pick: id === null ? null : { kind: 'placed', id } });
-    },
-    closeNote: () => {
-      setFull(false);
-      input.closeFull();
-      dispatch({ type: 'found_seen' });
-    },
+    ...own,
   });
 
+  // As many things as a design holds: every act that adds one is put away, never offered to fail.
+  const atCap = objects.length >= OBJECTS_MAX;
   const note = useMemo(
     () =>
       noteOf({
         ...{ state, offered, found, picked, checkTotal },
-        ...{ full: full || input.designFull, bumpKey: bump?.key ?? null },
+        ...{ full: full || input.designFull, bumpKey: bump?.key ?? null, atCap },
       }),
-    [state, offered, found, full, input.designFull, picked, checkTotal, bump],
+    [state, offered, found, full, input.designFull, picked, checkTotal, bump, atCap],
   );
   const reads = { ...input, shown, pickedId: picked?.id ?? null };
   const { kinds, shadeCuts: cuts, sunShare } = useObjectsReads(state, document, scene, reads);
@@ -271,15 +227,13 @@ export function useObjectsStep(input: ObjectsInput): {
   const previewCount = preview.length;
   const aimed = state.job?.kind === 'placing' && hover !== null;
   const aimedBlockM = aimed ? (hover?.block?.height ?? null) : null;
-  const list = useMemo(
-    () => objects.map(({ id, kind }) => ({ id, kind: objectKindOf(kind) })),
-    [objects],
-  );
+  const groups = useMemo(() => objectGroupsOf(document), [document]);
   const stands = useMemo(() => standsOf(shown), [shown]);
   const parts = {
     here,
-    list,
+    groups,
     count,
+    atCap,
     state,
     kinds,
     picked,
@@ -287,6 +241,7 @@ export function useObjectsStep(input: ObjectsInput): {
     note,
     rows,
     previewCount,
+    mirrorRefused: state.job?.kind === 'mirror' ? refused : null,
     aimed,
     aimedBlockM,
     sunShare,
@@ -296,7 +251,11 @@ export function useObjectsStep(input: ObjectsInput): {
   // biome-ignore lint/correctness/useExhaustiveDependencies: every part of the screen is a dependency
   const screen = useMemo(() => parts, Object.values(parts));
   const inHand = drag ?? (state.job?.kind === 'placing' ? hover : null);
-  const guides = useMemo(() => objectGuidesOf(inHand), [inHand]);
+  // While Mirror waits, the lines it can be tapped on; else the guides the thing in hand is pulled to.
+  const guides = useMemo(
+    () => (state.job?.kind === 'mirror' ? mirrorGuidesOf(document, state) : objectGuidesOf(inHand)),
+    [state, document, inHand],
+  );
   const measure = useMemo(() => measureShownOf(state), [state]);
   const drawn = useMemo(
     () => ({ shown, shadeCuts, lengths, guides, measure }),

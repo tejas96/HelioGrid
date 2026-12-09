@@ -13,6 +13,12 @@ import { objectFactsOf, objectSwitchOf, type SiteObject } from './site-objects';
  * cuts the scan's shade at its place. A shape that lets some of the sun through — a tree's crown, a
  * fence, a lattice mast — casts with its opacity, so the spots behind it keep what it lets through.
  */
+/**
+ * How far past a found thing's footprint the scan's shade is cut when it is turned to cast none:
+ * its crown or its edge as the map spreads it, and no further, so a wall beside it still shades.
+ */
+const THING_CUT_MARGIN_M = 1;
+
 /** Not a roof of the design: a thing's solid is never read as a roof's own part. */
 export const OBJECT_PRISM_ROOF = -1;
 
@@ -81,7 +87,11 @@ export function objectShadeOf(
     if (object.found === undefined) {
       if (casts) prisms.push(...castersOf(object, footM));
     } else if (!casts) {
-      cuts.push({ outline: footprintOf(object), topM: footM + object.height.metres });
+      cuts.push({
+        outline: footprintOf(object),
+        topM: footM + object.height.metres,
+        marginM: THING_CUT_MARGIN_M,
+      });
     }
   }
   return { prisms, cuts };

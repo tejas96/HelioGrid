@@ -91,6 +91,23 @@ export interface LidarMesh {
   readonly indices: Uint32Array;
 }
 
+/**
+ * Where the scan is pressed flat to the model's ground (domain's map cut, the one rule the shade
+ * numbers cut by): inside `outline`, and within `reachM` of it where it stands no higher than
+ * `keepUpToM`, metres over the model's ground; a taller neighbour there stays.
+ */
+export interface LidarCut {
+  readonly outline: readonly GroundPoint[];
+  readonly reachM: number;
+  readonly keepUpToM: number;
+}
+
+/** The scan's cuts: under the drawn roofs, and under each found thing turned to cast no shade. */
+export interface LidarCuts {
+  readonly roofs: readonly LidarCut[];
+  readonly shade: readonly LidarCut[];
+}
+
 export interface LidarScreen {
   readonly view: LidarView;
   readonly scan: LidarScan;

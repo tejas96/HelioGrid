@@ -10,10 +10,11 @@ import { distanceToRing, ringBox } from './site-grid';
  * the drawn roofs stands in for what is cut.
  */
 
-/** A drawn roof as the map is cut for it: its outline and its top. */
+/** A drawn roof as the map is cut for it: its outline, its top and how far past its walls. */
 export interface RoofCut {
   readonly outline: readonly GroundPoint[];
   readonly topM: number;
+  readonly marginM: number;
 }
 
 /** Each drawn roof's cut: its outline and its top, in the design's order. */
@@ -21,14 +22,20 @@ export function roofCutsOf(
   roofs: readonly { readonly corners: readonly GroundPoint[] }[],
   levels: RoofScene['levels'],
 ): RoofCut[] {
-  return roofs.map((roof, index) => ({ outline: roof.corners, topM: levels[index]?.topM ?? 0 }));
+  return roofs.map((roof, index) => ({
+    outline: roof.corners,
+    topM: levels[index]?.topM ?? 0,
+    marginM: CUT_MARGIN_M,
+  }));
 }
 
 /**
  * The map's cells this near a drawn roof's outline are its own wall, a cell astride it or the
- * map's offset from the picture: left in, they throw jagged shade down the model's own walls.
+ * map's offset from the picture: left in, they throw jagged shade down the model's own walls and
+ * stand as spikes in front of them in LiDAR. A map's edge spreads up to about 1.5 m past the wall
+ * it reads.
  */
-const CUT_MARGIN_M = 1;
+const CUT_MARGIN_M = 2;
 /** A cell by the wall this much over the roof's top is a taller neighbour's wall: it stays. */
 const TALLER_M = 0.5;
 /**
@@ -38,6 +45,10 @@ const TALLER_M = 0.5;
 export const CUT_CELL_M = 0.5;
 /** An outline of fewer corners holds no ground. */
 const OUTLINE_MIN = 3;
+
+/** The cuts that hold ground: an outline of fewer corners cuts nothing. */
+export const cutsWithGround = (cuts: readonly RoofCut[]): RoofCut[] =>
+  cuts.filter((cut) => cut.outline.length >= OUTLINE_MIN);
 
 /**
  * A height map read a cell `step` a side, standing where the person lined it up: cell (c, r)'s
@@ -90,6 +101,15 @@ function mapTopInside(cells: PlacedCells, outline: readonly GroundPoint[]): numb
 }
 
 /**
+ * The highest a cell against a drawn roof's walls may stand and still be cut as that roof's own:
+ * the roof's top or the highest the map reads inside it (a ridge or a parapet the model draws as
+ * well), whichever is higher, and a little more; a taller cell is a neighbour's wall and stays.
+ */
+export function mapCutTopOf(cut: RoofCut, cells: PlacedCells): number {
+  return Math.max(cut.topM, mapTopInside(cells, cut.outline)) + TALLER_M;
+}
+
+/**
  * The cut of the map under each drawn roof, with the box past which it cuts nothing: whether a
  * cell placed at `at`, standing `highM` (lifted), is that roof's own — inside it, or against its walls and no taller than the highest the map
  * reads inside the roof (a ridge or a parapet the model draws as well) by more than a taller
@@ -99,20 +119,18 @@ export function mapCutsOf(
   cuts: readonly RoofCut[],
   cells: PlacedCells,
 ): { readonly box: GroundBox; readonly cut: (at: GroundPoint, highM: number) => boolean }[] {
-  return cuts
-    .filter((cut) => cut.outline.length >= OUTLINE_MIN)
-    .map(({ outline, topM }) => {
-      const box = ringBox(outline, CUT_MARGIN_M);
-      const ownTopM = Math.max(topM, mapTopInside(cells, outline)) + TALLER_M;
-      const cut = (at: GroundPoint, highM: number) =>
-        at.east >= box.west &&
-        at.east <= box.east &&
-        at.north >= box.south &&
-        at.north <= box.north &&
-        (pointInside(at, outline) ||
-          (highM <= ownTopM && distanceToRing(at, outline) <= CUT_MARGIN_M));
-      return { box, cut };
-    });
+  return cutsWithGround(cuts).map((roofCut) => {
+    const { outline, marginM } = roofCut;
+    const box = ringBox(outline, marginM);
+    const ownTopM = mapCutTopOf(roofCut, cells);
+    const cut = (at: GroundPoint, highM: number) =>
+      at.east >= box.west &&
+      at.east <= box.east &&
+      at.north >= box.south &&
+      at.north <= box.north &&
+      (pointInside(at, outline) || (highM <= ownTopM && distanceToRing(at, outline) <= marginM));
+    return { box, cut };
+  });
 }
 
 /** The cut as one test: whether any drawn roof cuts a cell placed at `at`, standing `highM`. */

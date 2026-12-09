@@ -27,6 +27,16 @@ export function footHolderNow(studio: StudioScreen): FootHolder {
 }
 
 /**
+ * What the camera's room is measured again for: the part that holds the foot, and the height map's
+ * line standing over a roof's sheet, which is foot too.
+ */
+export function footRoomKey(studio: StudioScreen, holder: FootHolder): string {
+  const sheet = studio.roofSheet;
+  const far = sheet !== null && studio.sunShadeFar?.roof === sheet.roof;
+  return far ? `${holder}:far` : holder;
+}
+
+/**
  * A roof's sheet with its roof to frame asks the camera to fly to it. Roofs and the picker only
  * move the view's middle up by their measured room: the person's own view is kept.
  */

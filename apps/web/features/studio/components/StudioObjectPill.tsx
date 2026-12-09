@@ -56,9 +56,14 @@ const NOTES_ON_THE_PICKED: ReadonlySet<string> = new Set(['checking', 'roof_part
 
 /** Mirror's and Best spot's slim pill: what to tap, or Place / Move it here, and ×. */
 function jobPill(studio: SteadyStudio, words: StudioCanvasWords, job: 'mirror' | 'best') {
-  const { moves, previewCount } = studio.objects;
+  const { moves, previewCount, mirrorRefused } = studio.objects;
   const waits = previewCount === 0;
-  const line = job === 'mirror' ? words.objectsMirrorTap : words.objectsBestNone;
+  // A refused tap says why, in the line that asked for it.
+  const mirrorLine =
+    mirrorRefused === null
+      ? words.objectsMirrorTap
+      : words.objectsMirrorRefused(mirrorRefused === 'off_roof');
+  const line = job === 'mirror' ? mirrorLine : words.objectsBestNone;
   return (
     <span className="hg-studio-object-bar">
       {waits ? (
@@ -79,7 +84,7 @@ function jobPill(studio: SteadyStudio, words: StudioCanvasWords, job: 'mirror' |
 function RowsPill({ studio, words }: { studio: SteadyStudio; words: StudioCanvasWords }) {
   const format = useFormat();
   const t = useTranslate();
-  const { rows, moves } = studio.objects;
+  const { rows, moves, previewCount } = studio.objects;
   const { decrease: less, increase: more } = sliderWords(t);
   const count = (label: TranslatedText, value: number, set: (value: number) => void) => (
     <span className="hg-studio-object-count">
@@ -97,7 +102,8 @@ function RowsPill({ studio, words }: { studio: SteadyStudio; words: StudioCanvas
       </IconButton>
     </span>
   );
-  const copies = Math.max(0, rows.across * rows.down - 1);
+  // What Place adds: the glass copies, never a spot a thing of its kind already holds.
+  const copies = previewCount;
   return (
     <span className="hg-studio-object-bar" data-rows>
       {count(words.objectRowsAcross, rows.across, (across) => moves.setRows({ ...rows, across }))}

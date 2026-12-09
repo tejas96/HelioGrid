@@ -45,7 +45,8 @@ export interface ThingContext {
   /** The placed thing picked, as the design holds it now. */
   readonly picked: () => SiteObject | null;
   readonly removeFound: () => void;
-  readonly held: HeldNumber | null;
+  /** The number held now, set in the same event as the slide: a stepper slides and keeps in one press. */
+  readonly held: { readonly current: HeldNumber | null };
   readonly setHeld: (held: HeldNumber | null) => void;
   readonly found: FoundRead;
   /** The things as shown: the picked one's place and size, as the person sees it. */
@@ -106,7 +107,8 @@ export function thingMoves(context: ThingContext) {
       setHeld({ number: 'size', ...resizedBy(frame, corner, at) }),
     dropHeld: () => setHeld(null),
     keep: () => {
-      if (held !== null) withPicked((doc, object) => keptOf(doc, object, held));
+      const now = held.current;
+      if (now !== null) withPicked((doc, object) => keptOf(doc, object, now));
       setHeld(null);
     },
     set: (number: ObjectNumber, metres: number) =>

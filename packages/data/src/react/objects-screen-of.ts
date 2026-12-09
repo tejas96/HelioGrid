@@ -26,7 +26,8 @@ import {
   type StudioDocument,
 } from '@heliogrid/domain';
 import { aKey } from '../client/creation-key';
-import type { ObjectPicked, ObjectsNote } from './objects-screen-view';
+import type { ObjectsNote } from './objects-note-view';
+import type { ObjectPicked } from './objects-screen-view';
 
 /**
  * The Objects step's pure builders (`T-M05-003`): what the 3D view draws, what is picked, what the
@@ -290,13 +291,19 @@ export function noteOf(input: {
   checkTotal: number;
   /** The finder's key of the bump a tap named (frame 8); `null` with none. */
   bumpKey: string | null;
+  /** The design holds as many things as it can (`OBJECTS_MAX`): nothing found is offered to add. */
+  atCap: boolean;
 }): ObjectsNote | null {
-  const { state, offered, found, full, picked, checkTotal, bumpKey } = input;
-  const inHand = noteInHand(state, offered, full, picked, checkTotal, bumpKey);
+  const { state, offered, found, full, picked, checkTotal, bumpKey, atCap } = input;
+  // At the cap a found thing picked says so at once, never offering a Keep that cannot keep.
+  const fullNow = full || (atCap && picked?.found === true);
+  const inHand = noteInHand(state, offered, fullNow, picked, checkTotal, bumpKey);
   if (inHand !== null || state.foundSeen) return inHand;
-  // The Found note counts what the finder found: a bump a tap named is not among it.
-  return noteOfFinds(
+  // The Found note counts what the finder found: a bump a tap named is not among it. At the cap
+  // the note says the design is full in its place, so Add all is never offered to fail.
+  const finds = noteOfFinds(
     offered.filter((thing) => thing.key !== bumpKey),
     found,
   );
+  return atCap && finds?.kind === 'found' ? { kind: 'full' } : finds;
 }

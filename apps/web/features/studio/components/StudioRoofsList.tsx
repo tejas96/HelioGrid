@@ -2,18 +2,12 @@
 import type { StudioScreen } from '@heliogrid/data/react';
 import type { MeasurementSystem, RoofRow } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import {
-  IconButton,
-  Pressable,
-  SegmentedControl,
-  ShellGlyph,
-  type ShellGlyphName,
-  useFormat,
-} from '@heliogrid/ui';
+import { IconButton, Pressable, ShellGlyph, type ShellGlyphName, useFormat } from '@heliogrid/ui';
 import { type RefObject, useEffect, useId, useRef } from 'react';
 import { usePressAway } from '../hooks/use-press-away';
 import { ROOF_KIND_GLYPH } from './roof-kind-glyph';
 import { StudioPanelHead } from './StudioPanelHead';
+import { StudioUnitsSwitch } from './StudioUnitsSwitch';
 
 /** A row's picture: what the roof is; a building that is not the main roof is drawn as one more. */
 function glyphOf(row: RoofRow): ShellGlyphName {
@@ -112,7 +106,7 @@ function RoofsRow({
  * roof and opens its sheet in the list's place; what a roof is made of opens the picker; Copy and
  * Delete are on each row. A person who may only view sees the same rows with nothing to change.
  * Metres or feet sits at the end of its title, for anyone, editor or not: it is the person's own
- * pick, the one the View menu holds, so a flip there shows here and on every device.
+ * pick, the one the head's pill holds, so a flip there shows here and on every device.
  */
 export function StudioRoofsList({
   footRef,
@@ -146,6 +140,8 @@ export function StudioRoofsList({
       className="hg-studio-glass hg-roofs-panel"
       role="dialog"
       aria-label={words.roofsName}
+      // Its rows take no letter: R closes it and D starts drawing from inside it.
+      data-studio-keys
     >
       <StudioPanelHead
         id={title}
@@ -153,17 +149,12 @@ export function StudioRoofsList({
         closeLabel={words.roofsClose}
         onClose={moves.closePanel}
       >
-        <span className="hg-roofs-units">
-          <SegmentedControl
-            ariaLabel={words.units}
-            value={units}
-            options={[
-              { value: 'metric', label: words.unitMetres },
-              { value: 'imperial', label: words.unitFeet },
-            ]}
-            onChange={(next) => moves.chooseUnits(next === 'imperial' ? 'imperial' : 'metric')}
-          />
-        </span>
+        <StudioUnitsSwitch
+          className="hg-roofs-units"
+          units={units}
+          words={words}
+          onUnits={moves.chooseUnits}
+        />
       </StudioPanelHead>
       <ul className="hg-roofs-rows">
         {roofList.rows.map((row, at) => (

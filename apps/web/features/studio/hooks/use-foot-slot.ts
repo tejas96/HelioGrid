@@ -2,7 +2,7 @@
 import { useState } from 'react';
 
 /**
- * The canvas's foot as a node (a platform adapter): on a phone the View and picture panels open
+ * The canvas's foot as a node (a platform adapter): on a phone the picture and Objects panels open
  * there, where the thumb is, in the tools' and the bar's place. `node` is `null` on a wide screen,
  * where they open beside their buttons.
  */

@@ -1,4 +1,4 @@
-import type { GroundBox, RoofStepState, RoofsPanel } from '@heliogrid/domain';
+import type { GroundBox, ObjectsStepState, RoofStepState, RoofsPanel } from '@heliogrid/domain';
 import { useMemo } from 'react';
 import { useSameData } from './same-data';
 
@@ -13,7 +13,7 @@ export interface HeldView {
  * map never moves for a bar's message coming or going — not even with a corner off a zoomed-in
  * screen or under a bar — or the next corner lands off the spot the person aimed at; they move
  * the map themselves. A roof's sheet never moves the view either (A6): the camera keeps its roof
- * out from under the sheet by the smallest move. Roofs and the picker keep the person's own view
+ * out from under the sheet by the smallest move; so does a picked thing's sheet, for its thing. Roofs and the picker keep the person's own view
  * while the roofs stay clear. `null`: the view settles in the middle of the room.
  */
 export function heldViewOf(
@@ -28,13 +28,18 @@ export function heldViewOf(
   return panel.open === 'none' ? null : { clear: fit };
 }
 
-/** `heldViewOf`, the same object while nothing it reads changed. */
+/**
+ * `heldViewOf`, the same object while nothing it reads changed. `objects`: the Objects step's state
+ * while it is in hand, whose thing's sheet holds the view as a roof's does.
+ */
 export function useHeldView(
   fit: GroundBox | null,
   step: RoofStepState,
   panel: RoofsPanel,
-  sheetOpen: boolean,
+  roofSheet: boolean,
+  objects: ObjectsStepState | null,
 ): HeldView | null {
+  const sheetOpen = roofSheet || objects?.panel === 'sheet' || objects?.panel === 'settings';
   return useSameData(
     useMemo(() => heldViewOf(fit, step, panel, sheetOpen), [fit, step, panel, sheetOpen]),
   );

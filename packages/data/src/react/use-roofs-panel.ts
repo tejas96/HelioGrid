@@ -5,6 +5,7 @@ import {
   ROOFS_PANEL_START,
   type RoofBar,
   type RoofFacts,
+  type RoofHeightShown,
   type RoofSheetView,
   type RoofStepEvent,
   type RoofsPanel,
@@ -26,6 +27,7 @@ export function useRoofsPanel({
   drawing,
   sheet,
   bar,
+  heights,
   act,
   draw,
   stopDrawing,
@@ -41,6 +43,8 @@ export function useRoofsPanel({
   sheet: RoofSheetView | null;
   /** The roof step's bar, which knows the roof picked on the model. */
   bar: RoofBar | null;
+  /** Each roof's height as it stands, in the design's order (the roof step's view). */
+  heights: readonly RoofHeightShown[];
   act: (event: RoofStepEvent) => void;
   draw: () => void;
   stopDrawing: () => void;
@@ -87,9 +91,13 @@ export function useRoofsPanel({
       },
       tapRoofs: () => send({ kind: 'roofs' }),
       closePanel: () => send({ kind: 'close' }),
+      // A row picks its roof, as a tap on the model does: only that roof shows its handles, and
+      // Back to the list comes back to its row lit with the roof still picked.
       pickRow: (roof) => {
         send({ kind: 'close_all' });
         setFromRoofs(true);
+        const height = heights[roof];
+        if (height !== undefined) act({ kind: 'pick_roof', roof, metres: height.metres });
         openSheet(roof);
       },
       backToRoofs: () => {

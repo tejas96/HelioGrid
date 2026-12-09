@@ -73,15 +73,16 @@
   white-space: nowrap;
 }
 
-/* An upright phone: the chip names the picture alone, so the head stays low over the map; each
-   picture's source and sharpness are in the Picture menu (owner, 30 Nov). */
+/* An upright phone: the chip is its thumb and arrow alone, so the head has room for metres or feet;
+   the button still names the picture, and the Picture menu holds each one's name, source and
+   sharpness. */
 @media (width < 968px) {
-  .hg-studio[data-upright="true"] .hg-studio-chip-source {
+  .hg-studio[data-upright="true"] .hg-studio-chip-words {
     display: none;
   }
 }
 
-/* The picture's name is never cut: where the head is narrow (a phone) it wraps to a second line. */
+/* The picture's name is never cut: where the head is narrow it wraps to a second line. */
 .hg-studio-chip-title {
   font-size: var(--fs-body-sm);
   font-weight: var(--fw-medium);
@@ -150,6 +151,15 @@
 
 .hg-studio-picker-row[aria-checked="true"] {
   background: var(--fill);
+}
+
+/* The tick of the picture in force, at the row's end; its room is kept on every row. */
+.hg-studio-picker-tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--sp-5);
+  margin-inline-start: auto;
 }
 
 /* The straight-down picture, picked: one card holds its row and Line up under its words. */

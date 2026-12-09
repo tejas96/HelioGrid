@@ -1,7 +1,7 @@
 'use client';
 import type { GroundBox } from '@heliogrid/domain';
 import type CameraControlsImpl from 'camera-controls';
-import { type RefObject, useEffect } from 'react';
+import { type RefObject, useEffect, useRef } from 'react';
 import { type Camera, Plane, Raycaster, Vector2, Vector3 } from 'three';
 
 /** A new roof is kept this far inside the free part of the screen, in CSS pixels. */
@@ -12,6 +12,20 @@ export interface Reveal {
   readonly on: object;
   readonly box: GroundBox;
   readonly upM: number;
+  /**
+   * More room the box keeps clear of, read as the camera moves: the tool columns at each side, and
+   * a bar that stands over the box. None by default.
+   */
+  readonly room?: () => RevealRoom;
+}
+
+/** The room a reveal keeps clear at the screen's sides, at its foot and over the box, in CSS pixels. */
+export interface RevealRoom {
+  readonly left: number;
+  readonly right: number;
+  /** A panel at the foot the bars' own room does not count, from the screen's bottom. */
+  readonly under: number;
+  readonly over: number;
 }
 
 const ray = new Raycaster();
@@ -47,10 +61,11 @@ export function revealShift(
   ].map(([east = 0, north = 0]) => new Vector3(east, upM, -north).project(camera));
   const xs = corners.map((at) => ((at.x + 1) / 2) * size.width);
   const ys = corners.map((at) => ((1 - at.y) / 2) * size.height);
-  const left = REVEAL_ROOM_PX;
-  const right = size.width - REVEAL_ROOM_PX;
-  const top = free.top + REVEAL_ROOM_PX;
-  const bottom = size.height - free.bottom - REVEAL_ROOM_PX;
+  const more = reveal.room?.() ?? { left: 0, right: 0, under: 0, over: 0 };
+  const left = more.left + REVEAL_ROOM_PX;
+  const right = size.width - more.right - REVEAL_ROOM_PX;
+  const top = free.top + more.over + REVEAL_ROOM_PX;
+  const bottom = size.height - Math.max(free.bottom, more.under) - REVEAL_ROOM_PX;
   const [minX, maxX, minY, maxY] = [
     Math.min(...xs),
     Math.max(...xs),
@@ -103,4 +118,41 @@ export function useFrameOn(
     void rig.moveTo(at.x, at.y, at.z, !view.still);
     view.invalidate();
   }, [frameOn]);
+}
+
+/**
+ * A frame the person may leave with nothing done (the size card): `keep` is its ask, and where the
+ * camera stood as it came is kept; `back`, made as the card is left with no roof placed (Esc, ×),
+ * puts the camera there again, so leaving the card leaves the map as it was.
+ */
+export interface FrameKept {
+  readonly keep: object | null;
+  readonly back: { readonly from: object } | null;
+}
+
+/** The camera kept for a frame and given back (`FrameKept`); called before `useFrameOn`, so it reads where the camera stood. */
+export function useFrameKept(
+  kept: FrameKept,
+  controls: RefObject<CameraControlsImpl | null>,
+  still: boolean,
+  invalidate: () => void,
+): void {
+  const before = useRef<{ on: object; position: Vector3; target: Vector3 } | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new frame to keep is what reads the camera
+  useEffect(() => {
+    const rig = controls.current;
+    if (kept.keep === null || rig === null) return;
+    const position = rig.getPosition(new Vector3());
+    before.current = { on: kept.keep, position, target: rig.getTarget(new Vector3()) };
+  }, [kept.keep]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new ask to go back is what moves it
+  useEffect(() => {
+    const was = before.current;
+    const rig = controls.current;
+    if (kept.back === null || was === null || rig === null || kept.back.from !== was.on) return;
+    before.current = null;
+    const { position: p, target: t } = was;
+    void rig.setLookAt(p.x, p.y, p.z, t.x, t.y, t.z, !still);
+    invalidate();
+  }, [kept.back]);
 }

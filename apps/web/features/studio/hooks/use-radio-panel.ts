@@ -3,7 +3,7 @@ import { type RefObject, useEffect, useInsertionEffect, useRef } from 'react';
 import { usePressAway } from './use-press-away';
 
 /**
- * A panel of choices opened from a button (the picture panel, the View panel) — the web's platform
+ * A panel of choices opened from a button (the picture panel, the Objects step's lists) — the web's platform
  * adapter: it opens on the choice in force, as a radio group does, the arrows walk its choices, Esc
  * or a press outside closes it, and the button takes the focus back. The Esc is the
  * panel's: the studio's own Esc leaves the job in hand alone.

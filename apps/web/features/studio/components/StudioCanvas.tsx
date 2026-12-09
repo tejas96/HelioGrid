@@ -20,7 +20,7 @@ import { useStudioHaptics } from '../hooks/use-studio-haptics';
 import { useStudioSlices } from '../hooks/use-studio-slices';
 import { useSunSky } from '../hooks/use-sun-sky';
 import { useUpright } from '../hooks/use-upright';
-import { footHolderNow, footRefsOf } from './canvas-foot';
+import { footHolderNow, footRefsOf, footRoomKey } from './canvas-foot';
 import { useObjectsInScene } from './objects-bar-note';
 import { StudioBottomBar } from './StudioBottomBar';
 import type { StudioDrive } from './StudioCameraRig';
@@ -75,7 +75,7 @@ export function StudioCanvas({
   const still = useReducedMotion();
   const desktop = useDesktopShell();
   const footHolder = footHolderNow(studio);
-  const { frame, top, bottom, room } = useChromeRoom(footHolder);
+  const { frame, top, bottom, room } = useChromeRoom(footRoomKey(studio, footHolder));
   useKeyboardRoom(frame);
   // A phone held sideways lays its panels and tools out as a desktop does.
   const upright = useUpright(frame);
@@ -129,7 +129,7 @@ export function StudioCanvas({
     if (spot !== null && studio.ownMoves.tapPlan(spot)) return;
     roofMarks.current?.revealAt(x, y);
   });
-  const { fit, rigFit, reveal, frameOn } = useCanvasFrame(studio, footHolder, room);
+  const { fit, rigFit, reveal, frameOn, kept } = useCanvasFrame(studio, footHolder, room, frame);
   const footSlot = useFootSlot(phoneFoot);
 
   return (
@@ -174,6 +174,7 @@ export function StudioCanvas({
             fit={fit}
             rigFit={rigFit}
             frameOn={frameOn}
+            kept={kept}
             reveal={reveal}
             arrowHeld={studio.arrowHeld}
             rise={rise}
@@ -237,8 +238,6 @@ export function StudioCanvas({
           roofCount={studio.roofList.count}
           roofsWaiting={studio.roofList.waiting}
           view={view}
-          views={studio.views}
-          units={studio.units}
           editable={editable}
           canUndo={studio.canUndo}
           canRedo={studio.canRedo}
@@ -253,7 +252,6 @@ export function StudioCanvas({
           onWipe={moves.wipe}
           words={words}
           onView={moves.see}
-          onUnits={moves.chooseUnits}
           onUndo={moves.undo}
           onRedo={moves.redo}
           onZoomIn={zoomIn}

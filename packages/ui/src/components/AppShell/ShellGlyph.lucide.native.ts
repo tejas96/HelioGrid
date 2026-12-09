@@ -106,6 +106,7 @@ export { default as ScaleIcon } from 'lucide-react-native/icons/scale';
 export { default as SearchIcon } from 'lucide-react-native/icons/search';
 export { default as SendIcon } from 'lucide-react-native/icons/send';
 export { default as SettingsIcon } from 'lucide-react-native/icons/settings';
+export { default as ShapesIcon } from 'lucide-react-native/icons/shapes';
 export { default as SheetIcon } from 'lucide-react-native/icons/sheet';
 export { default as ShieldIcon } from 'lucide-react-native/icons/shield';
 export { default as ShieldCheckIcon } from 'lucide-react-native/icons/shield-check';

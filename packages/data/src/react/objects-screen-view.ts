@@ -3,9 +3,10 @@ import type {
   GuideSpan,
   HandleCorner,
   MeasurePoint,
+  MirrorRefusal,
   ObjectDrawn,
   ObjectForm,
-  ObjectFoundGroup,
+  ObjectGroup,
   ObjectKind,
   ObjectNumber,
   ObjectRows,
@@ -18,6 +19,7 @@ import type {
   SightAt,
   ThingFrame,
 } from '@heliogrid/domain';
+import type { ObjectsNote } from './objects-note-view';
 import type { PointerScale } from './roof-step-view';
 import type { ObjectShadeCut } from './site-layer';
 
@@ -100,38 +102,6 @@ export interface ObjectPicked {
   /** Each number's slider ends round its value; past them it is typed. */
   readonly ends: Readonly<Record<ObjectNumber, readonly [number, number]>>;
 }
-
-/** What the foot's one note says in this step. */
-export type ObjectsNote =
-  /** Found things wait as glass: Add all, Check one by one. */
-  | { readonly kind: 'found'; readonly counts: FoundCounts }
-  /** Check one by one: which, of how many, how tall, and why it needs a look. */
-  | {
-      readonly kind: 'checking';
-      readonly at: number;
-      readonly of: number;
-      readonly what: ObjectKind;
-      readonly heightM: number;
-      readonly check: boolean;
-    }
-  /** A found stair or lift room: it is the Roof step's. */
-  | { readonly kind: 'roof_part'; readonly what: ObjectKind }
-  /** Tap a bump: what the scan shows raised where the tap landed, and its true size. */
-  | {
-      readonly kind: 'bump';
-      readonly what: ObjectKind;
-      readonly widthM: number;
-      readonly heightM: number;
-    }
-  | { readonly kind: 'nothing_found' }
-  | { readonly kind: 'no_height_data' }
-  /** A kind is picked: the next tap places it. */
-  | { readonly kind: 'placing'; readonly what: ObjectKind }
-  /** The design holds all it can: the add was refused. */
-  | { readonly kind: 'full' };
-
-/** What the Found note counts, by its groups (domain's `objectFoundGroup`). */
-export type FoundCounts = Readonly<Record<ObjectFoundGroup, number>>;
 
 export interface ObjectsMoves {
   /** Into the Objects step: it opens in 3D. */
@@ -249,12 +219,6 @@ export interface ObjectsMoves {
   readonly placePreview: () => void;
 }
 
-/** One thing in the Objects list. */
-export interface ObjectListed {
-  readonly id: string;
-  readonly kind: ObjectKind;
-}
-
 /**
  * What the 3D scene draws of the step, which moves with the model (a roof's height in hand): its
  * own fields of the studio, so the step's view stays one object through a slide.
@@ -290,10 +254,12 @@ export interface ObjectsDrawn {
 export interface ObjectsScreen {
   /** The Objects step is in hand. */
   readonly here: boolean;
-  /** The things on the design, by name, for the Objects list: the same while none changes. */
-  readonly list: readonly ObjectListed[];
+  /** The Objects list by kind (`objectGroupsOf`): the same while the design does not change. */
+  readonly groups: readonly ObjectGroup[];
   /** The things on the design. */
   readonly count: number;
+  /** The design holds as many things as it can (`OBJECTS_MAX`): no act that adds one is offered. */
+  readonly atCap: boolean;
   readonly state: ObjectsStepState;
   /** The + list's kinds in the tab in hand, the last used first. */
   readonly kinds: readonly ObjectKind[];
@@ -304,6 +270,8 @@ export interface ObjectsScreen {
   readonly rows: ObjectRows;
   /** The glass copies shown before they are placed. */
   readonly previewCount: number;
+  /** Mirror's last tap was refused, and why: its copy would not stand where the thing does. */
+  readonly mirrorRefused: MirrorRefusal | null;
   /** A kind waits to be placed and its glass copy stands on the model: the pill's act may place it. */
   readonly aimed: boolean;
   /** A neighbour waits over a scan building: that building's height, which its pill says. */

@@ -101,6 +101,7 @@
    a person reads rows in them, so nothing of the map shows through, and nothing behind them is
    redrawn as the map moves. */
 .hg-studio-glass.hg-roof-sheet,
+.hg-studio-glass.hg-roof-sheet-far,
 .hg-studio-glass.hg-roofs-panel,
 .hg-studio-glass.hg-studio-bar[data-kind="note"],
 .hg-studio-glass.hg-studio-view-panel,
@@ -280,11 +281,18 @@
   block-size: var(--studio-glyph);
 }
 
-/* A phone: the middle and the end take only their own room, and the picture keeps the rest. */
+/* A phone: the middle and the end take only their own room, and the picture keeps the rest, never
+   less than its thumb (where the end wraps: `studio-units.css`). Each part stands where it stood
+   centred on the thumb, so a wrapped end moves nothing in the row. */
 @media (width < 968px) {
   .hg-studio-canvas-head {
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(min-content, 1fr) auto auto;
+    align-items: start;
     gap: var(--sp-2) 0;
+  }
+
+  .hg-studio-canvas-head > :is(.hg-studio-head-steps, .hg-studio-head-end) {
+    margin-block-start: calc((var(--touch-min) - var(--studio-tool)) / 2);
   }
 
   .hg-studio-steps .hg-button {

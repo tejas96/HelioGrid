@@ -72,11 +72,13 @@ export {
   type ObjectTab,
 } from './object-kind-facts';
 export * from './objects';
+export * from './objects-list';
 export { outlineCorners } from './outline-corners';
 export * from './own-picture';
 export * from './own-picture-acts';
 export * from './own-picture-lay';
 export * from './pdf-page-pick';
+export * from './picture-lean';
 export * from './picture-places';
 export * from './plan-lines';
 export * from './plan-outline';
@@ -138,6 +140,7 @@ export {
   roofHeightDragged,
   roofHeightKept,
   roofHeightOf,
+  roofHeightRefusal,
   roofHeightReset,
   roofHeightSet,
   roofHeightSlide,
@@ -245,7 +248,6 @@ export {
 } from './roof-type';
 export * from './scene-detail';
 export * from './screen-point';
-export * from './shade-field';
 export * from './site';
 export * from './site-data';
 export * from './site-form';

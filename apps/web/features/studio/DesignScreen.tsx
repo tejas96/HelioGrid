@@ -26,6 +26,7 @@ import { useStudioSubject } from './use-studio-subject';
 
 import './studio.css';
 import './studio-canvas.css';
+import './studio-units.css';
 import './studio-picture.css';
 import './studio-roof.css';
 import './studio-roof-sides.css';
@@ -43,6 +44,7 @@ import './studio-tools.css';
 import './studio-foot-note.css';
 import './studio-view.css';
 import './studio-objects.css';
+import './studio-objects-list.css';
 import './studio-sun.css';
 import './studio-time-shade.css';
 import './studio-time-strip.css';

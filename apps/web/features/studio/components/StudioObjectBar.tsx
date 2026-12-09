@@ -2,7 +2,8 @@
 import type { ObjectsScreen } from '@heliogrid/data/react';
 import type { MeasurementSystem, ObjectKind } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
+import { Button, IconButton, landFocusOn, ShellGlyph, useFormat } from '@heliogrid/ui';
+import { type ReactNode, useRef } from 'react';
 
 /**
  * The picked thing's one small bar (`T-M05-003`, frame 10): its name and size, then Size, Settings, Turn 90°,
@@ -23,12 +24,21 @@ export function StudioObjectBar({
   words: StudioCanvasWords;
 }) {
   const format = useFormat();
+  const bar = useRef<HTMLFieldSetElement>(null);
+  // The copy that fills the design takes Copy away with it: the focus lands on the bar's first act.
+  const firstAct = useRef({
+    focus: (options?: { preventScroll?: boolean }) =>
+      bar.current?.querySelector('button')?.focus(options),
+  });
   const { picked, moves, state } = objects;
   if (state.job?.kind === 'placing') {
     return <PlacingPill objects={objects} what={state.job.what} units={units} words={words} />;
   }
   if (picked === null) return null;
-  const size = `${format.roofHeight(picked.width.metres, units)} × ${format.roofHeight(picked.height.metres, units)}`;
+  const size = words.objectWideTall(
+    format.roofHeight(picked.width.metres, units),
+    format.roofHeight(picked.height.metres, units),
+  );
   const name = (
     <span className="hg-studio-object-bar-name">
       {words.objectKind(picked.kind)}
@@ -36,31 +46,17 @@ export function StudioObjectBar({
     </span>
   );
   if (picked.found) {
-    // A found stair or lift room is the Roof step's: Go to Roof, never Keep.
-    return (
-      <span className="hg-studio-object-bar">
-        {name}
-        {editable ? (
-          <>
-            <Button variant="secondary" size="sm" onClick={moves.removeFound}>
-              {words.objectsRemove}
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={picked.roofPart ? moves.toRoof : moves.keepFound}
-            >
-              {picked.roofPart ? words.objectsToRoof : words.objectsKeep}
-            </Button>
-          </>
-        ) : null}
-      </span>
-    );
+    return <FoundBar objects={objects} editable={editable} words={words} name={name} />;
   }
   if (!editable) return <span className="hg-studio-object-bar">{name}</span>;
   // The group says the thing's name: a phone shows only its six acts (frame 10), the name unseen.
   return (
-    <fieldset className="hg-studio-object-bar" aria-label={words.objectKind(picked.kind)} data-acts>
+    <fieldset
+      ref={bar}
+      className="hg-studio-object-bar"
+      aria-label={words.objectKind(picked.kind)}
+      data-acts
+    >
       {name}
       <IconButton
         label={words.objectSize}
@@ -83,23 +79,34 @@ export function StudioObjectBar({
           <ShellGlyph name="turn" size="md" />
         </IconButton>
       ) : null}
-      <IconButton label={words.objectCopy} onClick={moves.copy}>
-        <ShellGlyph name="copy" size="md" />
-      </IconButton>
-      <IconButton
-        label={words.objectRows}
-        pressed={state.panel === 'rows'}
-        onClick={moves.openRows}
-      >
-        <ShellGlyph name="columns" size="md" />
-      </IconButton>
-      <IconButton
-        label={words.objectMirror}
-        pressed={state.job?.kind === 'mirror'}
-        onClick={moves.mirror}
-      >
-        <ShellGlyph name="flip" size="md" />
-      </IconButton>
+      {/* Copy, Rows and Mirror each add things: a full design offers none of them. */}
+      {objects.atCap ? null : (
+        <>
+          <IconButton
+            label={words.objectCopy}
+            onClick={() => {
+              moves.copy();
+              landFocusOn(firstAct);
+            }}
+          >
+            <ShellGlyph name="copy" size="md" />
+          </IconButton>
+          <IconButton
+            label={words.objectRows}
+            pressed={state.panel === 'rows'}
+            onClick={moves.openRows}
+          >
+            <ShellGlyph name="columns" size="md" />
+          </IconButton>
+          <IconButton
+            label={words.objectMirror}
+            pressed={state.job?.kind === 'mirror'}
+            onClick={moves.mirror}
+          >
+            <ShellGlyph name="flip" size="md" />
+          </IconButton>
+        </>
+      )}
       {picked.canMove ? (
         <IconButton
           label={words.objectBestSpot}
@@ -155,5 +162,42 @@ function PlacingPill({
           : words.objectsAddBuilding(format.roofHeight(aimedBlockM, units))}
       </Button>
     </fieldset>
+  );
+}
+
+/**
+ * A found thing still glass: Remove and Keep. A found stair or lift room is the Roof step's: Go to
+ * Roof, never Keep. A full design keeps no more: Keep is put away, Go to Roof stays.
+ */
+function FoundBar({
+  objects,
+  editable,
+  words,
+  name,
+}: {
+  objects: ObjectsScreen;
+  editable: boolean;
+  words: StudioCanvasWords;
+  name: ReactNode;
+}) {
+  const { picked, moves } = objects;
+  const roofPart = picked?.roofPart === true;
+  const offerKeep = roofPart || !objects.atCap;
+  return (
+    <span className="hg-studio-object-bar">
+      {name}
+      {editable ? (
+        <>
+          <Button variant="secondary" size="sm" onClick={moves.removeFound}>
+            {words.objectsRemove}
+          </Button>
+          {offerKeep ? (
+            <Button variant="primary" size="sm" onClick={roofPart ? moves.toRoof : moves.keepFound}>
+              {roofPart ? words.objectsToRoof : words.objectsKeep}
+            </Button>
+          ) : null}
+        </>
+      ) : null}
+    </span>
   );
 }

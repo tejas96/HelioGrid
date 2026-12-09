@@ -13,7 +13,6 @@ import {
   type Texture,
   TextureLoader,
 } from 'three';
-import { useScanShade } from '../hooks/use-scan-shade';
 import { PictureShadeMaterial } from './PictureShadeMaterial';
 import { photoReaderOf, type RoofTopPicture } from './photo-reader';
 import {
@@ -22,7 +21,6 @@ import {
   type RoofGeometries,
   roofGeometries,
 } from './roof-dressed-mesh';
-import { RECEIVE_ONLY_DEPTH } from './shadow-receive-only';
 
 /**
  * The roofs' meshes in what each wears (`T-M05-002`, part e, roof looks): plaster walls and the
@@ -134,14 +132,8 @@ function LookMesh({
   fades: boolean;
 }) {
   const clear = look.seeThrough;
-  const scan = useScanShade();
   return (
-    <mesh
-      geometry={look.geometry}
-      castShadow={!clear}
-      receiveShadow
-      {...(clear ? { customDepthMaterial: RECEIVE_ONLY_DEPTH } : {})}
-    >
+    <mesh geometry={look.geometry} castShadow={!clear} receiveShadow>
       {/* three.js builds a material's shader once, for the maps it has then: the maps arriving
           later are a new material, or the look stays its plain colour. */}
       <meshStandardMaterial
@@ -156,7 +148,6 @@ function LookMesh({
         side={DoubleSide}
         transparent={clear || fades}
         depthWrite={!clear}
-        {...scan?.lit}
       />
     </mesh>
   );
@@ -180,8 +171,6 @@ export function StudioRoofLooks({
 }) {
   const families = useMemo(() => model.looks.map((look) => look.family), [model]);
   const maps = useLookMaps(families);
-  // The height map's shade falls on the walls and the tops as it does on the picture.
-  const scan = useScanShade();
   return (
     <>
       <mesh geometry={model.walls} castShadow receiveShadow>
@@ -190,10 +179,9 @@ export function StudioRoofLooks({
           color={palette['scene-wall']}
           roughness={PLASTER_ROUGHNESS}
           transparent={fades}
-          {...scan?.lit}
         />
       </mesh>
-      <mesh geometry={model.undersides} receiveShadow customDepthMaterial={RECEIVE_ONLY_DEPTH}>
+      <mesh geometry={model.undersides} receiveShadow>
         <meshStandardMaterial
           ref={keep}
           color={palette['scene-wall']}
@@ -210,7 +198,6 @@ export function StudioRoofLooks({
             side={FrontSide}
             shadowSide={DoubleSide}
             transparent={fades}
-            {...scan?.lit}
           />
         ) : (
           <meshBasicMaterial
@@ -228,14 +215,13 @@ export function StudioRoofLooks({
           film on the top, which has its depth already: it writes none, so what lies just over the
           top — Sunlight's colours — still shows. */}
       {photo === null ? null : (
-        <mesh geometry={model.photo} receiveShadow customDepthMaterial={RECEIVE_ONLY_DEPTH}>
+        <mesh geometry={model.photo} receiveShadow>
           <PictureShadeMaterial
             side={FrontSide}
             depthWrite={false}
             polygonOffset
             polygonOffsetFactor={-1}
             polygonOffsetUnits={-1}
-            {...scan?.shade}
           />
         </mesh>
       )}
@@ -260,7 +246,7 @@ export function StudioRoofLooks({
           fades={fades}
         />
       ))}
-      <mesh geometry={model.glass} receiveShadow customDepthMaterial={RECEIVE_ONLY_DEPTH}>
+      <mesh geometry={model.glass} receiveShadow>
         <meshStandardMaterial
           ref={keep}
           color={palette['scene-roof-glass']}

@@ -12,6 +12,7 @@ import {
   Vector2,
   Vector4,
 } from 'three';
+import { CUT_AT } from './lidar-scan-cut';
 
 /**
  * LiDAR's look on the scan (`T-M05-002`, the LiDAR board, frames 1–3; I2, I3): one lit standard
@@ -125,12 +126,10 @@ export function scanUniformsOf(palette: ThemePalette): ScanUniforms {
 }
 
 /** How much a point of the scan lies under a drawn roof: 1 there, 0 elsewhere. */
-const PAD_OF = `
-uniform sampler2D uCut; uniform vec4 uCutBox; uniform float uFloor; uniform float uCutOn;
+const PAD_OF = `${CUT_AT}
+uniform sampler2D uCut; uniform float uCutOn;
 float padOf(vec3 local) {
-  vec2 at = ((modelMatrix * vec4(local, 1.0)).xz * vec2(1.0, -1.0) - uCutBox.xy) / (uCutBox.zw - uCutBox.xy);
-  float inside = step(0.0, at.x) * step(at.x, 1.0) * step(0.0, at.y) * step(at.y, 1.0);
-  return uCutOn * inside * step(0.5, texture2D(uCut, at).r);
+  return uCutOn * cutAt(uCut, local);
 }`;
 const PAD_HEIGHT = 'transformed.y = mix(transformed.y, min(transformed.y, uFloor), pad);';
 
@@ -248,9 +247,7 @@ uniform sampler2D uRoofs; uniform vec4 uRoofBox;`,
 const SHADE_CUT_OF = `
 uniform sampler2D uShadeCut; uniform float uShadeCutOn;
 float shadeCutOf(vec3 local) {
-  vec2 at = ((modelMatrix * vec4(local, 1.0)).xz * vec2(1.0, -1.0) - uCutBox.xy) / (uCutBox.zw - uCutBox.xy);
-  float inside = step(0.0, at.x) * step(at.x, 1.0) * step(0.0, at.y) * step(at.y, 1.0);
-  return uShadeCutOn * inside * step(0.5, texture2D(uShadeCut, at).r);
+  return uShadeCutOn * cutAt(uShadeCut, local);
 }`;
 
 /**
@@ -310,49 +307,6 @@ export function floorMaterialOf(palette: ThemePalette): MeshBasicMaterial {
   });
   material.fog = false;
   return material;
-}
-
-/** How far a drawn roof's pad reaches past its outline: the scan's soft wall round it goes too. */
-const CUT_RIM_M = 1;
-const CUT_PX = 1024;
-
-/**
- * The ground under the drawn roofs, white on a canvas covering `box`: the scan is left out there.
- * `outlines` in metres east and north.
- */
-export function cutOf(
-  outlines: readonly (readonly { readonly east: number; readonly north: number }[])[],
-  box: {
-    readonly west: number;
-    readonly south: number;
-    readonly east: number;
-    readonly north: number;
-  },
-  into: HTMLCanvasElement,
-  /** The cut's ink: any light colour, read by its red. */
-  ink: string,
-): void {
-  into.width = CUT_PX;
-  into.height = CUT_PX;
-  const pen = into.getContext('2d');
-  if (pen === null) return;
-  const x = (east: number) => ((east - box.west) / (box.east - box.west)) * CUT_PX;
-  const y = (north: number) => ((box.north - north) / (box.north - box.south)) * CUT_PX;
-  pen.clearRect(0, 0, CUT_PX, CUT_PX);
-  pen.fillStyle = ink;
-  pen.strokeStyle = ink;
-  pen.lineJoin = 'round';
-  pen.lineWidth = ((2 * CUT_RIM_M) / (box.east - box.west)) * CUT_PX;
-  for (const outline of outlines) {
-    pen.beginPath();
-    for (const [i, p] of outline.entries()) {
-      if (i === 0) pen.moveTo(x(p.east), y(p.north));
-      else pen.lineTo(x(p.east), y(p.north));
-    }
-    pen.closePath();
-    pen.fill();
-    pen.stroke();
-  }
 }
 
 const ROOFS_PX = 1024;

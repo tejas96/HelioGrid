@@ -241,6 +241,8 @@ export type RoofStepEvent =
   | { readonly kind: 'cancel' }
   /** The way back (the phone's back, Esc) with nothing else open: the picked roof is let go. */
   | { readonly kind: 'let_go' }
+  /** Another step is taken: the job in hand ends, and a stopped drawing is not kept for Undo. */
+  | { readonly kind: 'step_left' }
   | { readonly kind: 'undo_corner' }
   | {
       readonly kind: 'pick_length';

@@ -16,7 +16,7 @@ import type { useStudioDocument } from './studio-document-state';
 import type { studioFacesMoves } from './studio-faces-moves';
 import { footHolderOf, studioOpenOf } from './studio-on-top';
 import type { StudioMoves, StudioScreen } from './studio-screen-view';
-import { menusBack, studioBack, type undoRedoMoves } from './studio-undo-back';
+import { studioBack, type undoRedoMoves } from './studio-undo-back';
 import { pickPictureOf } from './studio-views';
 import type { useLidar } from './use-lidar';
 import type { useRoofStep } from './use-roof-step';
@@ -70,8 +70,6 @@ export interface StudioMovesParts {
   readonly setPictureSeen: (seen: boolean) => void;
   readonly picturesOpen: boolean;
   readonly setPicturesOpen: (open: boolean) => void;
-  readonly viewOpen: boolean;
-  readonly setViewOpen: (open: boolean) => void;
   readonly lineUp: LineUpScreen;
   readonly view: StudioView;
   readonly own: { readonly view: OwnPictureView; readonly moves: OwnPictureMoves };
@@ -83,7 +81,7 @@ function openOf(parts: StudioMovesParts, roofStep: RoofStepState) {
   return studioOpenOf({
     ...{ view: parts.view, lineUp: parts.lineUp, lidar: parts.lidar.screen },
     ...{ panel: parts.panel.view.panel, picturesOpen: parts.picturesOpen },
-    ...{ viewOpen: parts.viewOpen, sheetOpen: parts.roofSheet !== null, roofStep },
+    ...{ sheetOpen: parts.roofSheet !== null, roofStep },
     ...{ sunBar: parts.sun.view.sunBar, stairsPlacing: parts.stairs.view.stairsPlacing },
     own: parts.own.view,
     road: parts.road,
@@ -110,7 +108,7 @@ export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
   const { roof, sheet, place, panel, stairs, sun, numbers, latest, change, faces, undoRedo } =
     parts;
   const { lidar, session, documentQuery, queue, see, draw, step, act, closeFull } = parts;
-  const { setPictureSeen, setPicturesOpen, setViewOpen } = parts;
+  const { setPictureSeen, setPicturesOpen } = parts;
   return useStableMoves<StudioMoves>({
     ...roof.moves,
     ...sheet.moves,
@@ -136,7 +134,6 @@ export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
     see,
     draw,
     showPictures: setPicturesOpen,
-    showView: setViewOpen,
     back: () =>
       // The top thing open closes, in the one order the foot is held in (`studioOnTop`).
       studioBack({
@@ -144,7 +141,7 @@ export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
         closeLineUp: () => lineUpBack(parts.lineUp),
         closeLidar: () => void lidar.back(),
         closePanel: panel.moves.closePanel,
-        ...menusBack(setPicturesOpen, setViewOpen),
+        closePictures: () => setPicturesOpen(false),
         ...sunBackOf(sun.moves),
         // A side's sheet and a face's go back to the roof's; the roof's sheet closes.
         closeSheet: sheet.back,

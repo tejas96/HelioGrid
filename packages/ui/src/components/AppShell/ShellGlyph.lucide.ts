@@ -101,6 +101,7 @@ export {
   SearchIcon,
   SendIcon,
   SettingsIcon,
+  ShapesIcon,
   SheetIcon,
   ShieldCheckIcon,
   ShieldIcon,

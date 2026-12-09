@@ -22,11 +22,12 @@ export function roadViewHasPlace(view: StudioView, lidar: boolean): boolean {
 
 /**
  * The road view asks the camera for one frame of the house with the photo's camera, so the camera
- * is in sight to drag (board frame 20): in the 3D view, while it is open. The top view keeps its
- * own frame.
+ * and its cone are in sight to drag (board frame 20): in the top view and in 3D, while it is open,
+ * on its opening and on each photo walked to: a camera off the house can stand under the photo's
+ * box or past the screen's edge, in either view.
  */
 export function roadSightAsked(view: StudioView, open: 'closed' | 'beside' | 'big'): boolean {
-  return view === '3d' && open !== 'closed';
+  return (view === '3d' || view === 'top') && open !== 'closed';
 }
 
 /**

@@ -36,8 +36,15 @@ function historyKey(
   if (!redo && can.undo) moves.undo();
 }
 
-/** The parts that keep a letter or Delete typed in them: a menu, a list of options, a sheet. */
+/**
+ * The parts that keep a letter or Delete typed in them: a menu, a list of options, a sheet. A panel
+ * marked `data-studio-keys` (Roofs) keeps none: the studio's letters work from inside it.
+ */
 const OWN_KEYS = '[role="dialog"], [role="menu"], [role="listbox"], [contenteditable="true"]';
+const keysOwnedAt = (target: EventTarget | null) => {
+  const owner = target instanceof Element ? target.closest(OWN_KEYS) : null;
+  return owner !== null && !owner.hasAttribute('data-studio-keys');
+};
 
 /**
  * The desktop's roof keys, with nothing in hand: R opens or closes Roofs for anyone once a roof
@@ -52,9 +59,10 @@ function roofKey(event: KeyboardEvent, studio: StudioScreen): void {
     studio.moves.tapRoofs();
   }
   if (studio.editing.kind !== 'editor') return;
+  // D is the pencil's press: whatever panel is open (Roofs) closes, and drawing starts at once.
   if (key === 'd') {
     event.preventDefault();
-    studio.moves.draw();
+    studio.moves.tapPencil();
   }
   if (deletesPickedRoof(event.key) && studio.view === 'top') {
     event.preventDefault();
@@ -85,8 +93,7 @@ function drawKey(
   }
   if (!typing) historyKey(event, can, moves);
   // A key typed in a field, a menu or a sheet is that part's own.
-  const held = target instanceof Element && target.closest(OWN_KEYS) !== null;
-  if (!typing && !held) roofKey(event, studio);
+  if (!typing && !keysOwnedAt(target)) roofKey(event, studio);
   // Esc is the phone's system back: the top thing open closes.
   // A part that took the Esc itself (a card, a field, a dialog) has had it.
   if (event.key === 'Escape' && !event.defaultPrevented) moves.back();

@@ -19,7 +19,7 @@ export const FOCUS_JOBS = [
   /** Roofs or the material picker is open (`T-M05-002`, part e); a reader may open them too. */
   'roofs',
   /**
-   * The View panel or the picture panel is open: on a phone it opens at the foot, in the tools' and
+   * The picture panel is open: on a phone it opens at the foot, in the tools' and
    * the bar's place; on a wider screen beside its button, and nothing else moves. A reader may open it.
    */
   'menu',
@@ -58,7 +58,7 @@ export function studioJobOf(
     readonly roofs: boolean;
     readonly sheet: boolean;
     readonly picture: boolean;
-    /** The View panel or the picture panel: opened over everything else, so it comes first. */
+    /** The picture panel: opened over everything else, so it comes first. */
     readonly menu: boolean;
     /** The line-up sheet, or its Match a corner; `null` while closed. */
     readonly lineUp?: 'sheet' | 'match' | null;

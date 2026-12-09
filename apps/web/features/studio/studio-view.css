@@ -1,7 +1,6 @@
-/* The View panel and a phone's foot slot (the studio tools board, round 4). */
-/* The View panel (`StudioViewPanel.tsx`): beside its button on a wide screen, growing up from its
-   foot so it never runs past the screen's bottom; at the foot on a phone. Its rows are the picture
-   panel's: a chosen row is the control fill, with a tick. */
+/* The tools' small panels and a phone's foot slot (the studio tools board, round 4). A panel
+   (the Objects step's lists, LiDAR's move card) stands beside its button on a wide screen, growing
+   up from its foot so it never runs past the screen's bottom; at the foot on a phone. */
 .hg-studio-view-opener {
   position: relative;
   display: inline-flex;
@@ -28,55 +27,13 @@
   max-block-size: calc(100dvh - var(--studio-tool) * 4);
 }
 
-/* From the row at the foot, the panel opens upward from its button, along the row. */
-.hg-studio-tools[data-side="row"] .hg-studio-view-panel[data-at="beside"] {
-  inset-block-end: calc(100% + var(--sp-2));
-  inset-inline: 0 auto;
-}
-
-.hg-studio-view-group {
-  display: flex;
-  flex-direction: column;
-}
-
-.hg-studio-view-group + .hg-studio-view-group {
-  padding-block-start: var(--sp-1);
-  border-block-start: var(--hg-studio-line) solid var(--line-soft);
-}
-
-.hg-studio-view-row {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  inline-size: 100%;
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-md);
-  text-align: start;
-  color: var(--text-primary);
-}
-
-.hg-studio-view-row[aria-checked="true"] {
-  background: var(--fill);
-  font-weight: var(--fw-medium);
-}
-
 .hg-studio-view-word {
   flex: 1;
   min-inline-size: 0;
   font-size: var(--fs-body-sm);
 }
 
-.hg-studio-view-meta {
-  font-family: var(--font-mono);
-  font-size: var(--fs-caption);
-  color: var(--text-secondary);
-}
-
-.hg-studio-view-tick {
-  inline-size: var(--sp-4);
-}
-
-/* A phone's foot: the View and picture panels open here, where the thumb is, in the tools' and the
+/* A phone's foot: the tools' and the picture panels open here, where the thumb is, in the tools' and the
    bar's place (`focus.ts`, the menu job), as Roofs opens. Empty, it is nothing. */
 .hg-studio-foot-slot {
   grid-row: 2 / -1;
@@ -94,15 +51,11 @@
 
 .hg-studio-foot-slot > * {
   pointer-events: auto;
-  max-block-size: min(100%, 50dvh);
+  /* Half the screen it sees: the slot's own height comes from what it holds, so a share of it
+     never resolved and a long list ran off the screen. With the keyboard up, half what shows. */
+  max-block-size: calc(var(--hg-seen-height, 100dvh) / 2);
   border-radius: var(--r-xl);
   animation: hg-sheet-up var(--dur-emphasised) var(--ease-enter) 1 both;
-}
-
-/* At a phone's foot the views stand in two columns: the panel stays short. */
-.hg-studio-foot-slot .hg-studio-view-group {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 /* The panel's × is a bare ghost, not one of the column's round glass tools it stands among. */

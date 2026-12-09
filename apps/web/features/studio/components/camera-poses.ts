@@ -1,7 +1,7 @@
 'use client';
 import type { GroundBox, StudioView } from '@heliogrid/domain';
 // biome-ignore lint/plugin: the web's three.js camera alone carries out its own poses; the phone opens the studio in its web view
-import { sunViewOf, VIEW_TILT_3D, VIEW_TILT_LOWEST, VIEW_TILT_MAX } from '@heliogrid/domain';
+import { sunViewOf, VIEW_TILT_3D, VIEW_TILT_LOWEST } from '@heliogrid/domain';
 import CameraControlsImpl from 'camera-controls';
 import { MathUtils } from 'three';
 import { fieldOfView, seenPerMetre } from './camera-limits';
@@ -55,16 +55,11 @@ export function fitSpreadLeast(fit: GroundBox): number {
 }
 
 /**
- * The camera's pose for each view: its tilt from straight down and its compass turn. A side view
- * opens at `VIEW_TILT_MAX`; a person may tilt it lower, to `VIEW_TILT_LOWEST`.
+ * The camera's pose for each view: its tilt from straight down and its compass turn.
  */
 export const POSE: Record<StudioView, { readonly tilt: number; readonly turn: number }> = {
   top: { tilt: 0, turn: 0 },
   '3d': { tilt: VIEW_TILT_3D, turn: TURN_3D },
-  north: { tilt: VIEW_TILT_MAX, turn: Math.PI },
-  east: { tilt: VIEW_TILT_MAX, turn: Math.PI / 2 },
-  south: { tilt: VIEW_TILT_MAX, turn: 0 },
-  west: { tilt: VIEW_TILT_MAX, turn: -Math.PI / 2 },
 };
 
 /**

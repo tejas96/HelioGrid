@@ -224,6 +224,7 @@ function DayLine({
 const ShadeLine = memo(function ShadeLine({
   shade,
   doubt,
+  nearby,
   roof,
   chart,
   words,
@@ -233,6 +234,8 @@ const ShadeLine = memo(function ShadeLine({
   shade: Exclude<SunShadeShown, { kind: 'none' }>;
   /** The height map stands far from the roof: what the sheet says of it, spoken here; else `null`. */
   doubt: TranslatedText | null;
+  /** The times count neighbours and trees this view does not draw: the line says so; else `false`. */
+  nearby: boolean;
   /** The roof the shade is read for, as its sheet names it. */
   roof: TranslatedText;
   chart: boolean;
@@ -274,6 +277,9 @@ const ShadeLine = memo(function ShadeLine({
       <span className="hg-time-shade-words">
         {words.sunShadeOf(roof, timesOf(shade.part), timesOf(shade.whole))}
         {doubt === null ? null : <span className="hg-spoken-only">{doubt}</span>}
+        {nearby && shade.part.length > 0 ? (
+          <span className="hg-time-shade-near">{words.sunShadeNearby}</span>
+        ) : null}
       </span>
       <ShellGlyph name="bar-chart" size="sm" tone="current" />
     </Pressable>
@@ -348,6 +354,8 @@ export function StudioTimeStrip({
         <ShadeLine
           shade={sunShade}
           doubt={doubt}
+          // The 3D view draws no neighbour or tree; LiDAR does, and the top view shows no sun.
+          nearby={studio.view !== 'top' && !studio.lidar.view.on && studio.site.layers.length > 0}
           roof={words.sheetRoof(roof)}
           chart={chart}
           words={words}

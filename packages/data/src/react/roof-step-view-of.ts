@@ -124,3 +124,14 @@ export function roofStepViewOf(at: RoofStepViewFacts): Omit<RoofStepView, keyof 
     handlesRoof: document === null ? null : handlesRoofOf(roofStep, document),
   };
 }
+
+/**
+ * The roof step's view as the step in hand shows it: the Objects step shows no roof's handles, dots
+ * or turn (`T-M05-003`), and the roof picked waits for the Roof step.
+ */
+export function roofViewIn<V extends { readonly handlesRoof: number | null }>(
+  view: V,
+  objectsHere: boolean,
+): V {
+  return objectsHere && view.handlesRoof !== null ? { ...view, handlesRoof: null } : view;
+}

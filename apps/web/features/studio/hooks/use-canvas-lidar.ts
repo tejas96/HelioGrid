@@ -30,7 +30,7 @@ export function useCanvasLidar(
   const { view, mesh } = lidar;
   const roofs = studio.shown?.roofs;
   const levels = studio.scene.levels;
-  const cut = useMemo(() => (roofs ?? []).map((roof) => roof.corners), [roofs]);
+  const cut = studio.lidarCuts.roofs;
   const shown = view.on && studio.view !== 'top';
   // The scan shows in LiDAR alone: the plain 3D view keeps the picture (the owner's audit, C1).
   const street = shown && mesh !== null;
@@ -119,8 +119,7 @@ export function useCanvasLidar(
     [lidar.pins, levels],
   );
   // Under a found thing a person turned to cast none, the scan casts no shadow (`T-M05-003`).
-  const cuts = studio.objectsDrawn.shadeCuts;
-  const shadeCuts = useMemo(() => cuts.map((cut) => cut.outline), [cuts]);
+  const shadeCuts = studio.lidarCuts.shade;
   // What the scene draws of LiDAR: the same object while nothing in it changes.
   const layer = useMemo(
     (): LidarLayerShown => ({

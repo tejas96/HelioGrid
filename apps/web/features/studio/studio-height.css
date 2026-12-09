@@ -131,3 +131,18 @@
 .hg-sheet-row-value:has(> .hg-sheet-number-value) {
   flex: 1 0 auto;
 }
+
+/* On a desktop 40 % (`studio-sheet.css`) left a row or two between the head and Done, scrolled a little at a time: the
+   sheet grows with its rows to half the screen. Past it the camera's limits can no longer frame the
+   roof in the room above, and it stays hidden under the sheet. */
+.hg-roof-sheet[data-room="desktop"] {
+  max-block-size: min(100%, 52dvh);
+}
+
+/* A phone held sideways, a short screen: 40 % would leave one row, so the sheet may grow to 70 %;
+   it stands between the tool columns, and the map stays seen on either side. */
+@media (width < 968px) {
+  .hg-studio[data-upright="false"] .hg-roof-sheet {
+    max-block-size: min(100%, 70dvh);
+  }
+}

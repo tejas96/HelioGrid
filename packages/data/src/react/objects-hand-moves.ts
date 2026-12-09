@@ -60,17 +60,18 @@ const roofIdOf = (document: StudioDocument, roof: number | null): string | null 
   roof === null ? null : (document.roofs[roof]?.id ?? null);
 
 /**
- * The thing a drag holds: drawn from the state, read by the moves from a ref set in the same
- * event — a quick flick's last move and its release can come before React draws again.
+ * What a hand holds — a drag, a number on its slider: drawn from the state, read by the moves from
+ * a ref set in the same event. A quick flick's last move and its release, or a stepper's slide and
+ * its keep in one press, come before React draws again.
  */
-export function useDragHeld() {
-  const [drag, setShown] = useState<DragSpot | null>(null);
-  const dragNow = useRef<DragSpot | null>(null);
-  const setDrag = useCallback((next: DragSpot | null) => {
-    dragNow.current = next;
+export function useHeldNow<Held>() {
+  const [shown, setShown] = useState<Held | null>(null);
+  const now = useRef<Held | null>(null);
+  const set = useCallback((next: Held | null) => {
+    now.current = next;
     setShown(next);
   }, []);
-  return { drag, dragNow, setDrag };
+  return { shown, now, set };
 }
 
 /** The pull's reach where the pointer is: none where it is not known. */

@@ -187,8 +187,10 @@ export { groundUnder } from './studio/site-ground';
 export { CALL_RADIUS_MAX_M, type RoofGroup, roofGroupsOf } from './studio/site-groups';
 export {
   CUT_CELL_M,
+  cutsWithGround,
   mapCutOf,
   mapCutsOf,
+  mapCutTopOf,
   type PlacedCells,
   placedCellsOf,
   type RoofCut,
@@ -235,8 +237,6 @@ export {
   scanMeshOf,
   scanThinning,
 } from './studio/site-scan-mesh';
-export { SHADE_MARCH, siteShadeFieldOf } from './studio/site-shade-field';
-export { shadeHighestOf } from './studio/site-shade-light';
 export {
   automaticLineUpOf,
   greyOnGrid,

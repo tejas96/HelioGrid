@@ -15,6 +15,7 @@ import {
   roofHeightDragged,
   roofHeightKept,
   roofHeightOf,
+  roofHeightRefusal,
   roofHeightReset,
   roofHeightStepped,
   roofSheetOf,
@@ -243,7 +244,13 @@ export function useRoofSheet({
         if (editable && roof !== null) hold(metres);
       },
       typeHeight: (entry) => {
-        if (editable && roof !== null) hold(entryMetres(entry, units), entry);
+        if (!editable || roof === null) return;
+        const metres = entryMetres(entry, units);
+        hold(metres, entry);
+        // Typed past a tower's height: it says so as it is typed, and is never drawn. A height
+        // typed short is said at Done, since every height is short while its first digit is typed.
+        const refusal = metres === null ? null : roofHeightRefusal(metres);
+        if (refusal === 'too_long') setRefusal(refusal);
       },
       stepHeight: (by) => {
         const now = hand.current ?? standing();

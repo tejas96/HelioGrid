@@ -1,6 +1,8 @@
 /** The design studio's view models (block 9): one per screen pair, the web's and the phone's alike. */
 
 export type {
+  LidarCut,
+  LidarCuts,
   LidarMesh,
   LidarMoves,
   LidarPin,
@@ -11,15 +13,13 @@ export type {
 export type { LineUpMoves, LineUpScreen } from './line-up-view';
 export { objectsEnterOf } from './objects-keys';
 export { objectGapSlide, objectGapTyped, objectNumberTyped } from './objects-lengths';
+export type { FoundCounts, ObjectsNote } from './objects-note-view';
 export type {
-  FoundCounts,
   ObjectLengthShown,
-  ObjectListed,
   ObjectPicked,
   ObjectShown,
   ObjectsDrawn,
   ObjectsMoves,
-  ObjectsNote,
   ObjectsScreen,
 } from './objects-screen-view';
 export { objectSizeHandles } from './objects-size';
@@ -50,12 +50,7 @@ export type {
 } from './roof-step-view';
 export type { RoofsPanelMoves, RoofsPanelView } from './roofs-panel-view';
 export { type SceneShadowMap, sceneShadowBoxOf, sceneShadowMapOf } from './scene-shadow-box';
-export type {
-  DrawnCuts,
-  GroundSpan,
-  HeightLayer,
-  SceneShadeField,
-} from './site-layer';
+export type { GroundSpan, HeightLayer } from './site-layer';
 export { useStableMoves } from './stable-moves';
 export type { SteadyStudio, SunlessStudio } from './steady-studio';
 export { STUDIO_HELD_FIELDS, useSteadyStudio, useSunlessStudio } from './steady-studio';
@@ -86,6 +81,7 @@ export type {
 } from './use-lead-designs-section';
 export { useLeadDesignsSection } from './use-lead-designs-section';
 export { useLendToken } from './use-lend-token';
+export { useObjectsListSearch } from './use-objects-list-search';
 export type { OwnPictureJob, PictureFile } from './use-own-picture';
 export type { OwnPictureMoves, OwnPictureView } from './use-own-picture-screen';
 export type { PassingMessage, PassingMessageView } from './use-passing-message';

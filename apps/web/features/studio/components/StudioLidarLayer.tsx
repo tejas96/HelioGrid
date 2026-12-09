@@ -1,4 +1,5 @@
 'use client';
+import type { LidarCut } from '@heliogrid/data/react';
 import type { GroundPoint } from '@heliogrid/domain';
 import type { ThemePalette } from '@heliogrid/theme';
 import { Line } from '@react-three/drei';
@@ -31,7 +32,7 @@ export interface LidarLayerShown {
   /** Compare's scan side while its line is in view or the scan stands alone; `null` at 100 (drawn). */
   readonly compare: { readonly share: number; readonly roofs: readonly CompareRoof[] } | null;
   /** Where the scan casts no shadow: each found thing a person turned to cast none (`T-M05-003`). */
-  readonly shadeCuts: readonly (readonly GroundPoint[])[];
+  readonly shadeCuts: readonly LidarCut[];
 }
 
 /** A picked roof's line stands this far over its top, and this wide in CSS pixels. */

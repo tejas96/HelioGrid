@@ -13,7 +13,7 @@ import { type ReactNode, type RefObject, useMemo, useRef, useState } from 'react
 import { deviceHintsNow } from '../hooks/use-device-hints';
 import type { SunSkyShown } from '../hooks/use-sun-sky';
 import type { SceneFit } from './camera-poses';
-import type { Reveal } from './camera-reveal';
+import type { FrameKept, Reveal } from './camera-reveal';
 import type { ObjectsInScene } from './objects-bar-note';
 import { ObjectsFollower } from './objects-follower';
 import type { RoofTopPicture } from './photo-reader';
@@ -31,7 +31,6 @@ import { StudioSunLight, useShadowBox } from './StudioSceneLight';
 import { SceneSun } from './StudioSceneSun';
 import { StageColour, StudioSceneSky, stageColourOf } from './StudioSkyDome';
 import { useSunPath } from './StudioSunSky';
-import { ScanShadeContext, scanShadeValues } from './scan-shade';
 import { SceneCannotStart } from './scene-cannot-start';
 import { ContextKept } from './scene-context-kept';
 import { FrameClock, PinFollower } from './scene-followers';
@@ -46,6 +45,7 @@ import {
   sharpnessOf,
 } from './scene-pictures';
 import type { SceneScreen } from './scene-screen';
+import { softenSunShadows } from './sun-shadow-filter';
 
 /** The camera before its first view is set: the rig flies it from here. */
 const CAMERA_START = { near: 0.5, far: 3_000, position: [0, 60, 60] as [number, number, number] };
@@ -86,6 +86,8 @@ export interface StudioSceneProps {
   rigFit: SceneFit | null;
   /** A roof closed: the camera frames the roofs once for each new value. */
   frameOn: object | null;
+  /** The size card's frame, and the camera given back as it is left (`camera-reveal.ts`). */
+  kept: FrameKept;
   /** A roof just closed, kept in view by the smallest move (`camera-reveal.ts`). */
   reveal: Reveal | null;
   /** An arrow on the model is held: the camera holds still until it is let go. */
@@ -127,8 +129,8 @@ export interface StudioSceneProps {
 
 /**
  * The studio's one canvas (`T-M05-002a`): the site's ground with its picture, the pin, the real sun
- * for the place and the hour, and a camera that flies between the top view, the 3D view and the
- * side views. It draws only when something changes, and as much detail as the device keeps smooth.
+ * for the place and the hour, and a camera that flies between the top view and the 3D view. It
+ * draws only when something changes, and as much detail as the device keeps smooth.
  */
 export function StudioScene({
   picture,
@@ -150,6 +152,7 @@ export function StudioScene({
   fit,
   rigFit,
   frameOn,
+  kept,
   reveal,
   arrowHeld,
   rise,
@@ -196,8 +199,6 @@ export function StudioScene({
   // The same room while the picture, its stretch and the scan's ground stay.
   const scanGround = lidar.ground;
   const sharpness = useMemo(() => sharpnessOf(picture, pictureScale), [picture, pictureScale]);
-  // The height map's shade, as every material of this scene reads it: one set for the canvas.
-  const scanShade = useMemo(scanShadeValues, []);
   const clear = useMemo(
     () => cameraRoomOf(scanGround, picture, pictureScale),
     [scanGround, picture, pictureScale],
@@ -209,13 +210,14 @@ export function StudioScene({
   return (
     <SceneCannotStart fallback={fallback}>
       <Canvas
-        onCreated={() => setStarted(true)}
+        onCreated={() => {
+          softenSunShadows();
+          setStarted(true);
+        }}
         frameloop="demand"
-        // Soft edges are variance shadows: on the iOS simulator's web view (iOS 26.5), three.js's
-        // 'soft' depth-comparison read drew dark squares turning with the sun across LiDAR's scan;
-        // a variance map read right there and on Chrome. A mesh that only receives shade casts
-        // none (`RECEIVE_ONLY_DEPTH`), since a variance map draws receivers too.
-        shadows={look.softShadows ? 'variance' : 'basic'}
+        // The plain depth map, read soft by `sun-shadow-filter`: three.js's own soft shadows read
+        // every point shaded in the iOS web view, and its variance shadows turn leaves to specks.
+        shadows="basic"
         dpr={[1, look.maxPixelRatio]}
         camera={CAMERA_START}
         fallback={started ? null : fallback}
@@ -228,107 +230,106 @@ export function StudioScene({
         {/* The far ground fades into the page; the camera rig sets how far, from its own distance. */}
         <fog attach="fog" args={[stageStart, CAMERA_START.far, CAMERA_START.far]} />
         <StageColour colour={stage} />
-        <ScanShadeContext value={scanShade}>
-          <StudioSunLight
-            key={look.shadowMapPx}
-            light={light}
+        <StudioSunLight
+          key={look.shadowMapPx}
+          light={light}
+          palette={palette}
+          shadowMapPx={look.shadowMapPx}
+          soft={look.softShadows}
+          room={shadowRoom}
+          sunOpen={sunSky !== null}
+          lidar={lidar.on}
+        />
+        <StudioSceneSky shown={skyShown} sky={daySky} palette={palette} />
+        <SceneSun
+          sunSky={sunSky}
+          path={sunPath}
+          free={free}
+          clear={clear}
+          palette={palette}
+          scanShown={lidar.scan !== null}
+        />
+        <StudioScaleTween scale={readScale} still={still} factor={sizing}>
+          <StudioGround
+            picture={picture}
+            pictureScale={pictureScale}
             palette={palette}
-            shadowMapPx={look.shadowMapPx}
-            room={shadowRoom}
-            sunOpen={sunSky !== null}
-            lidar={lidar.on}
+            hidden={scanGround !== null}
+            dim={lidar.on}
+            onSharp={setSharp}
+            onAround={setAround}
+            onOwnTop={setOwnTop}
+            shift={shift}
+            under={lineUp.under}
+            see={lineUp.see}
+            underScale={designScale}
+            glide={lineUp.glide}
           />
-          <StudioSceneSky shown={skyShown} sky={daySky} palette={palette} />
-          <SceneSun
-            sunSky={sunSky}
-            light={light}
-            path={sunPath}
-            free={free}
-            clear={clear}
-            palette={palette}
-            scanShown={lidar.scan !== null}
-          />
-          <StudioScaleTween scale={readScale} still={still} factor={sizing}>
-            <StudioGround
-              picture={picture}
-              pictureScale={pictureScale}
-              palette={palette}
-              hidden={scanGround !== null}
-              dim={lidar.on}
-              onSharp={setSharp}
-              onAround={setAround}
-              onOwnTop={setOwnTop}
-              shift={shift}
-              under={lineUp.under}
-              see={lineUp.see}
-              underScale={designScale}
-              glide={lineUp.glide}
+          {plan !== null && view === 'top' ? (
+            <StudioPlanLines
+              plan={plan}
+              ink={picture.kind === 'none' ? palette['text-primary'] : palette['scene-mark']}
+              halo={picture.kind === 'none' ? null : palette['scene-shade']}
+              glow={palette['scene-line']}
             />
-            {plan !== null && view === 'top' ? (
-              <StudioPlanLines
-                plan={plan}
-                ink={picture.kind === 'none' ? palette['text-primary'] : palette['scene-mark']}
-                halo={picture.kind === 'none' ? null : palette['scene-shade']}
-                glow={palette['scene-line']}
-              />
-            ) : null}
-            <PinFollower label={pinLabel} screen={screen} />
-            <StudioRoofs
-              scene={roofScene}
-              view={view}
-              still={still}
-              palette={palette}
-              top={roofTop}
-              pictureComing={roofsPictureComing(picture, { sharp, around }, ownTop, onSharp)}
-              rise={rise}
-              sizing={sizing}
-              marks={roofMarks}
-              screen={screen}
-              motion={roofMotion}
-            />
-            {objects.flat ? (
-              <StudioObjectsFlat objects={objects} palette={palette} />
-            ) : (
-              <StudioObjects
-                things={objects.shown}
-                palette={palette}
-                sunLabel={objects.sunLabel}
-                lengths={objects.lengths}
-                openLength={objects.openLength}
-                guides={objects.guides}
-                guidesUpM={objects.guidesUpM}
-                measure={objects.measure}
-              />
-            )}
-            <ObjectsFollower nodes={objects.nodes} objects={objects} screen={screen} free={free} />
-            <StudioLineUpMarks {...lineUp.marks} />
-            {/* In the top view and the 3D view alike (board frames 2 and 21): the road view lives in both. */}
-            {road === null ? null : <StudioRoadMark road={road} screen={screen} />}
-          </StudioScaleTween>
-          <StudioLidarLayer
-            {...lidar}
-            screen={screen}
-            palette={palette}
-            seeThrough={look.seeThroughScan}
-          />
-          <StudioCameraRig
+          ) : null}
+          <PinFollower label={pinLabel} screen={screen} />
+          <StudioRoofs
+            scene={roofScene}
             view={view}
-            free={free}
             still={still}
-            heldView={heldView}
-            clear={clear}
-            sharpness={sharpness}
-            drive={drive}
-            onTurn={onTurn}
-            onZoomEnds={onZoomEnds}
-            fit={rigFit}
-            frameOn={frameOn}
-            reveal={reveal}
-            arrowHeld={arrowHeld}
-            lidar={lidar.on}
-            sun={sunPath.frame}
+            palette={palette}
+            top={roofTop}
+            pictureComing={roofsPictureComing(picture, { sharp, around }, ownTop, onSharp)}
+            rise={rise}
+            sizing={sizing}
+            marks={roofMarks}
+            screen={screen}
+            motion={roofMotion}
           />
-        </ScanShadeContext>
+          {objects.flat ? (
+            <StudioObjectsFlat objects={objects} palette={palette} />
+          ) : (
+            <StudioObjects
+              things={objects.shown}
+              palette={palette}
+              sunLabel={objects.sunLabel}
+              lengths={objects.lengths}
+              openLength={objects.openLength}
+              guides={objects.guides}
+              guidesUpM={objects.guidesUpM}
+              measure={objects.measure}
+            />
+          )}
+          <ObjectsFollower nodes={objects.nodes} objects={objects} screen={screen} free={free} />
+          <StudioLineUpMarks {...lineUp.marks} />
+          {/* In the top view and the 3D view alike (board frames 2 and 21): the road view lives in both. */}
+          {road === null ? null : <StudioRoadMark road={road} screen={screen} />}
+        </StudioScaleTween>
+        <StudioLidarLayer
+          {...lidar}
+          screen={screen}
+          palette={palette}
+          seeThrough={look.seeThroughScan}
+        />
+        <StudioCameraRig
+          view={view}
+          free={free}
+          still={still}
+          heldView={heldView}
+          clear={clear}
+          sharpness={sharpness}
+          drive={drive}
+          onTurn={onTurn}
+          onZoomEnds={onZoomEnds}
+          fit={rigFit}
+          frameOn={frameOn}
+          kept={kept}
+          reveal={reveal}
+          arrowHeld={arrowHeld}
+          lidar={lidar.on}
+          sun={sunPath.frame}
+        />
       </Canvas>
     </SceneCannotStart>
   );

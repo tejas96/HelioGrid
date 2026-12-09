@@ -87,6 +87,9 @@ const OBJECTS = {
   turnType: /*i18n*/ { id: 'Type the turn' },
   turnQuarter: /*i18n*/ { id: 'Turn 90°' },
   mirrorTap: /*i18n*/ { id: 'Tap a roof side or its middle line' },
+  mirrorOffRoof: /*i18n*/ { id: 'Its mirror would stand off the roof. Tap another line.' },
+  mirrorOnRoof: /*i18n*/ { id: 'Its mirror would stand on a roof. Tap another line.' },
+  sizeWideTall: /*i18n*/ { id: '{width} wide · {height} tall' },
   place: /*i18n*/ { id: 'Place' },
   moveHere: /*i18n*/ { id: 'Move it here' },
   bestNone: /*i18n*/ { id: 'It already stands where it shades the roof least.' },
@@ -276,6 +279,11 @@ export function studioObjectsWords(t: T) {
     /** With Casts shadow off, what the roof gains (frame 15). */
     objectSunGained: (share: string) => t(OBJECTS.sunGained, { share }),
     objectsMirrorTap: t(OBJECTS.mirrorTap),
+    /** Mirror refused a tap: its copy would not stand where the thing does. */
+    objectsMirrorRefused: (offRoof: boolean): TranslatedText =>
+      t(offRoof ? OBJECTS.mirrorOffRoof : OBJECTS.mirrorOnRoof),
+    /** The picked thing's bar: what its two numbers are. */
+    objectWideTall: (width: string, height: string) => t(OBJECTS.sizeWideTall, { width, height }),
     objectsPlace: t(OBJECTS.place),
     objectsMoveHere: t(OBJECTS.moveHere),
     objectsBestNone: t(OBJECTS.bestNone),

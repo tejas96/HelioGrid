@@ -6,6 +6,7 @@ import type { ThemePalette } from '@heliogrid/theme';
 import { Html, Line } from '@react-three/drei';
 import { useEffect, useMemo, useRef } from 'react';
 import { type Camera, DoubleSide, type Object3D, Path, Shape, ShapeGeometry, Vector3 } from 'three';
+import { clearOf, clearOfKnob, figureOf, outFrom } from './object-gap-figures';
 import type { ObjectLengthInScene } from './objects-bar-note';
 import { StudioLengthLabel } from './StudioLengthLabel';
 
@@ -120,17 +121,6 @@ export function SunLabel({
 const LENGTH_LIFT_M = 0.08;
 const LENGTH_WIDTH_PX = 2;
 const LENGTH_ORDER = 5;
-/** A gap's figure stands at least this far out from the thing's edge. */
-const LABEL_OUT_M = 1;
-/** Two figures closer than this on the screen, across or down, would cover each other. */
-const LABEL_CLEAR_PX = { across: 64, down: 28 } as const;
-/**
- * A gap's figure stands at least this far out from the thing's edge on the screen too: past the
- * magnet's reach (12 px) and the figure's own half width, so the copy pulled flush to a wall never
- * puts a figure under the pointer, where a click meant to place it would type the gap instead.
- */
-const LABEL_OUT_PX = 44;
-
 const projected = new Vector3();
 /** Where a point of the scene falls on the screen, in the canvas's pixels. */
 function screenOf(el: Object3D, camera: Camera, size: { width: number; height: number }) {
@@ -149,48 +139,6 @@ function screenOfPoint(
   if (el.parent !== null) projected.applyMatrix4(el.parent.matrixWorld);
   projected.project(camera);
   return [(projected.x + 1) * (size.width / 2), (1 - projected.y) * (size.height / 2)] as const;
-}
-
-/** The figure pushed out from the edge along its own line until it stands `LABEL_OUT_PX` clear. */
-export function outFrom(edge: readonly [number, number], at: readonly [number, number]) {
-  const dx = at[0] - edge[0];
-  const dy = at[1] - edge[1];
-  const far = Math.hypot(dx, dy);
-  if (far >= LABEL_OUT_PX || far < 1) return at;
-  return [edge[0] + (dx / far) * LABEL_OUT_PX, edge[1] + (dy / far) * LABEL_OUT_PX] as const;
-}
-
-/**
- * The second figure stands clear of the first on the screen: where they would cover each other it
- * is pushed out the way it already lies from the first, just far enough.
- */
-function clearOf(first: readonly [number, number], at: readonly [number, number]): number[] {
-  const dx = at[0] - first[0];
-  const dy = at[1] - first[1];
-  if (Math.abs(dx) >= LABEL_CLEAR_PX.across || Math.abs(dy) >= LABEL_CLEAR_PX.down) return [...at];
-  const far = Math.hypot(dx, dy);
-  const [ux, uy] = far < 1 ? [0, 1] : [dx / far, dy / far];
-  const reach = Math.min(
-    ux === 0 ? Number.POSITIVE_INFINITY : LABEL_CLEAR_PX.across / Math.abs(ux),
-    uy === 0 ? Number.POSITIVE_INFINITY : LABEL_CLEAR_PX.down / Math.abs(uy),
-  );
-  return [first[0] + ux * reach, first[1] + uy * reach];
-}
-/**
- * Where a gap's figure stands in the scene: half way along its line, and never nearer the thing than
- * a metre — two short gaps at a corner keep their figures apart, each out the way it measures. The
- * Objects layer keeps the bar clear of it (`ObjectsFollower`).
- */
-export function figureOf(
-  length: Pick<ObjectLengthInScene, 'from' | 'way' | 'metres'>,
-  up: number,
-): [number, number, number] {
-  const out = Math.max(length.metres / 2, LABEL_OUT_M);
-  return [
-    length.from.east + length.way.east * out,
-    up,
-    -(length.from.north + length.way.north * out),
-  ];
 }
 
 /** A length's figure sits over the Sun label's (2), under the page's own parts. */
@@ -213,11 +161,14 @@ export function SideLengths({
   lengths,
   palette,
   onOpen,
+  knobAt,
 }: {
   lengths: readonly ObjectLengthInScene[];
   palette: ThemePalette;
   /** A tap on a length opens its box to type the gap; `null` for a reader. */
   onOpen: ((side: number) => void) | null;
+  /** Where the turn knob stands on the screen this frame, in the top view. */
+  knobAt?: () => { readonly x: number; readonly y: number } | null;
 }) {
   // Where the first figure stood on the frame being drawn: the second keeps clear of it.
   const first = useRef<readonly [number, number] | null>(null);
@@ -240,12 +191,14 @@ export function SideLengths({
           center
           zIndexRange={LENGTH_Z}
           calculatePosition={(el, camera, size) => {
-            const at = outFrom(screenOfPoint(el, from, camera, size), screenOf(el, camera, size));
-            if (index === 0) {
-              first.current = at;
-              return [...at];
-            }
-            return first.current === null ? [...at] : clearOf(first.current, at);
+            const out = outFrom(screenOfPoint(el, from, camera, size), screenOf(el, camera, size));
+            const beside =
+              index === 0 || first.current === null ? out : clearOf(first.current, out);
+            // The turn knob stands past the thing's side: a figure there moves out from under it.
+            const knob = knobAt?.() ?? null;
+            const at = knob === null ? beside : clearOfKnob(knob, beside);
+            if (index === 0) first.current = at;
+            return [at[0], at[1]];
           }}
         >
           {/* A press on a length is its own: the map under it never takes it (`onObjectMark`). */}
@@ -309,6 +262,7 @@ export function ThingMarks({
   openLength,
   guides,
   guidesUpM,
+  knobAt,
 }: {
   things: readonly ObjectShown[];
   palette: ThemePalette;
@@ -317,6 +271,8 @@ export function ThingMarks({
   openLength: ((side: number) => void) | null;
   guides: readonly GuideSpan[];
   guidesUpM: number;
+  /** Where the turn knob stands on the screen this frame, in the top view. */
+  knobAt?: () => { readonly x: number; readonly y: number } | null;
 }) {
   return (
     <>
@@ -326,7 +282,7 @@ export function ThingMarks({
         ),
       )}
       <SunLabel things={things} label={sunLabel} />
-      <SideLengths lengths={lengths} palette={palette} onOpen={openLength} />
+      <SideLengths lengths={lengths} palette={palette} onOpen={openLength} knobAt={knobAt} />
       <PullGuides guides={guides} upM={guidesUpM} palette={palette} />
     </>
   );

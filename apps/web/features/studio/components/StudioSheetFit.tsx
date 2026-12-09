@@ -33,9 +33,11 @@ export function StudioSheetFit({
 }
 
 /**
- * Where the map stands far above or below the roof as it stands (D3): said first in the roof's
- * sheet, over its rows, where an open row never pushes it out of sight — with the way to take the
- * map's height. By the height kept, so a slide in hand never adds the line under the finger.
+ * Where the map stands far above or below the roof as it stands (D3): said first, on the roof's
+ * sheet's top edge, where an open row never pushes it out of sight — with the way to take the
+ * map's height. It stands over the sheet, never in it: it comes after a − or + is kept, and in the
+ * sheet it pushed the next press's − and + from under the finger. By the height kept, so a slide in
+ * hand never adds the line under the finger.
  */
 export function SheetMapFar({
   studio,
@@ -51,6 +53,9 @@ export function SheetMapFar({
 }) {
   const far = studio.sunShadeFar?.roof === sheet.roof ? studio.sunShadeFar : null;
   return far === null ? null : (
-    <StudioMapHeightFar studio={studio} far={far} words={words} after={after} />
+    // On the sheet's top edge, over the map: the camera's room counts it as the foot's (`use-chrome-room.ts`).
+    <div className="hg-studio-glass hg-roof-sheet-far" data-over-foot>
+      <StudioMapHeightFar studio={studio} far={far} words={words} after={after} />
+    </div>
   );
 }

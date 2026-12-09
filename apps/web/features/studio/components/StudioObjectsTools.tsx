@@ -1,12 +1,13 @@
 'use client';
 import type { ObjectsScreen } from '@heliogrid/data/react';
-import { OBJECT_TABS } from '@heliogrid/domain';
+import { type MeasurementSystem, OBJECT_TABS, OBJECTS_MAX } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Chip, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useObjectsKeys } from '../hooks/objects-hover';
 import { useRadioPanel } from '../hooks/use-radio-panel';
+import { StudioObjectsList } from './StudioObjectsList';
 import { StudioPanelHead } from './StudioPanelHead';
 
 /**
@@ -16,11 +17,13 @@ import { StudioPanelHead } from './StudioPanelHead';
  */
 export function StudioObjectsTools({
   objects,
+  units,
   editable,
   words,
   foot,
 }: {
   objects: ObjectsScreen;
+  units: MeasurementSystem;
   editable: boolean;
   words: StudioCanvasWords;
   /** On a phone, the canvas's foot, where a panel opens; `null` beside its button. */
@@ -35,7 +38,8 @@ export function StudioObjectsTools({
   if (!objects.here) return null;
   return (
     <>
-      {editable ? (
+      {/* A full design offers no +: a thing added there could only be refused. */}
+      {editable && !objects.atCap ? (
         <span ref={addAt} className="hg-studio-view-opener hg-studio-objects-add">
           <IconButton
             label={words.objectsAdd}
@@ -49,18 +53,27 @@ export function StudioObjectsTools({
       ) : null}
       <span ref={listAt} className="hg-studio-view-opener hg-studio-roofs-button">
         <IconButton
-          label={words.objectsCount(count)}
+          label={
+            objects.atCap ? words.objectsFullCount(count, OBJECTS_MAX) : words.objectsCount(count)
+          }
           pressed={state.panel === 'list'}
           onClick={() => (state.panel === 'list' ? moves.closePanel() : moves.openList())}
         >
-          <ShellGlyph name="box" size="md" />
+          {/* Shapes, never the 3D switch's box: the two stand in the same column. */}
+          <ShellGlyph name="shapes" size="md" />
         </IconButton>
         {count > 0 ? (
           <span className="hg-studio-roofs-count" aria-hidden>
             {format.number(count)}
           </span>
         ) : null}
-        <ObjectsList objects={objects} words={words} opener={listAt} foot={foot} />
+        <StudioObjectsList
+          objects={objects}
+          units={units}
+          words={words}
+          opener={listAt}
+          foot={foot}
+        />
       </span>
       {/* The POC's view tools: Hide, the roofs' edge lengths, and Measure; none changes the design. */}
       <IconButton label={words.objectsHide} pressed={state.hidden} onClick={moves.toggleHidden}>
@@ -174,65 +187,6 @@ function ObjectKinds({
           </Pressable>
         ))}
       </div>
-    </div>
-  );
-  return foot === null ? body : createPortal(body, foot);
-}
-
-/** The Objects list: every thing on the design by its name; a tap picks it. */
-function ObjectsList({
-  objects,
-  words,
-  opener,
-  foot,
-}: {
-  objects: ObjectsScreen;
-  words: StudioCanvasWords;
-  opener: React.RefObject<HTMLElement | null>;
-  foot: HTMLElement | null;
-}) {
-  const { state, moves, list, picked } = objects;
-  const open = state.panel === 'list';
-  const panel = useRef<HTMLDivElement>(null);
-  const title = useId();
-  useRadioPanel(panel, open, moves.closePanel, opener, '.hg-studio-roofs-button');
-  if (!open) return null;
-  const body = (
-    <div
-      ref={panel}
-      className="hg-studio-glass hg-studio-view-panel"
-      data-at={foot === null ? 'beside' : 'foot'}
-      role="dialog"
-      aria-labelledby={title}
-    >
-      <StudioPanelHead
-        id={title}
-        title={words.objectsList}
-        closeLabel={words.objectClose}
-        onClose={moves.closePanel}
-      />
-      {list.length === 0 ? (
-        <p className="hg-studio-view-word">{words.objectsEmpty}</p>
-      ) : (
-        <div className="hg-studio-view-group" role="radiogroup" aria-labelledby={title}>
-          {list.map((thing) => (
-            <Pressable
-              key={thing.id}
-              className="hg-studio-view-row"
-              accessibilityRole="radio"
-              accessibilityState={{ checked: picked?.id === thing.id }}
-              onPress={() => moves.pick(thing.id)}
-            >
-              <span className="hg-studio-view-word">{words.objectKind(thing.kind)}</span>
-              {picked?.id === thing.id ? (
-                <ShellGlyph name="check" size="sm" />
-              ) : (
-                <span className="hg-studio-view-tick" />
-              )}
-            </Pressable>
-          ))}
-        </div>
-      )}
     </div>
   );
   return foot === null ? body : createPortal(body, foot);

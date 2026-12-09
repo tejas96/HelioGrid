@@ -1,12 +1,14 @@
 'use client';
 import { type FootHolder, type StudioScreen, useRoadSight } from '@heliogrid/data/react';
-import { useEffect, useMemo } from 'react';
+import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import type { GroundBox } from '../components/camera-poses';
+import type { FrameKept } from '../components/camera-reveal';
 import { panelFrames } from '../components/canvas-foot';
 import type { ChromeRoom } from './use-chrome-room';
 import { useFacesFrame } from './use-faces-frame';
 import { useNewestFrame, useSheetFraming } from './use-newest-frame';
 import { useFrameFit } from './use-studio-slices';
+import { useThingReveal } from './use-thing-reveal';
 
 /**
  * What the canvas asks the camera to frame (`StudioCanvas`): a roof that closes is framed in the
@@ -16,7 +18,12 @@ import { useFrameFit } from './use-studio-slices';
  * camera, and Check one by one each thing it goes to, for the camera alone (`rigFit`): the sun's
  * path and the roofs' picture keep the roofs' own `fit`. The newest ask wins.
  */
-export function useCanvasFrame(studio: StudioScreen, footHolder: FootHolder, room: ChromeRoom) {
+export function useCanvasFrame(
+  studio: StudioScreen,
+  footHolder: FootHolder,
+  room: ChromeRoom,
+  frame: RefObject<HTMLElement | null>,
+) {
   const { roofStep, arrowHeld } = studio;
   const said = roofStep.kind === 'idle' ? roofStep.said : null;
   // A roof's sheet, Roofs or the picker frames the roofs above it; a held arrow's frame waits.
@@ -26,10 +33,13 @@ export function useCanvasFrame(studio: StudioScreen, footHolder: FootHolder, roo
   // The size card opening frames its rectangle with the roofs, once: sliding then never moves the map.
   const typing = roofStep.kind === 'typing';
   const typingFrame = useMemo(() => (typing ? {} : null), [typing]);
+  // A step change takes the camera on to its own view: the card's old place is never flown back to.
+  const kept = useCardKept(typingFrame, said?.kind === 'placed' || studio.objects.here);
   // The newest ask for a frame: a landing's own box is framed only while the landing is it.
   const facesFrame = useFacesFrame(roofStep, room);
   const sight = useRoadSight(studio.road, studio.view);
   const check = useCheckFrame(studio);
+  const thing = useThingReveal(studio, frame, room.bottom);
   const frameOn = useNewestFrame([
     sheetFraming,
     typingFrame,
@@ -38,6 +48,7 @@ export function useCanvasFrame(studio: StudioScreen, footHolder: FootHolder, roo
     studio.own.landed,
     sight?.ask ?? null,
     check?.ask ?? null,
+    thing?.on ?? null,
   ]);
   // A later frame ends the landing, so the camera never flies back to it when that frame clears.
   const { landed } = studio.own;
@@ -45,7 +56,8 @@ export function useCanvasFrame(studio: StudioScreen, footHolder: FootHolder, roo
   useEffect(() => {
     if (landed !== null && frameOn !== landed) landingDone();
   }, [frameOn, landed, landingDone]);
-  const [fit, reveal] = useFrameFit(studio, frameOn, [closed, sheetFraming]);
+  const [fit, roofReveal] = useFrameFit(studio, frameOn, [closed, sheetFraming]);
+  const reveal = thing !== null && frameOn === thing.on ? thing : roofReveal;
   // In the Objects step the aim rises to the tallest roof's top, where the things stand.
   const fitUpM = studio.objects.here
     ? Math.max(0, ...studio.scene.levels.map((level) => level.topM))
@@ -59,7 +71,27 @@ export function useCanvasFrame(studio: StudioScreen, footHolder: FootHolder, roo
     const framed = box === null ? fit : { ...box, upM };
     return framed === null || !near ? framed : { ...framed, upM, near };
   }, [box, fit, upM, near]);
-  return { fit, rigFit, reveal, frameOn };
+  return { fit, rigFit, reveal, frameOn, kept };
+}
+
+/**
+ * The size card's frame, and the ask to give the camera back once the card is left with no roof
+ * placed (Esc, ×): the map is left as it was before the card framed its rectangle.
+ */
+function useCardKept(card: object | null, placed: boolean): FrameKept {
+  const open = useRef<object | null>(null);
+  const [back, setBack] = useState<FrameKept['back']>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the card opening or closing is what asks
+  useEffect(() => {
+    if (card !== null) {
+      open.current = card;
+      return;
+    }
+    const from = open.current;
+    open.current = null;
+    if (from !== null && !placed) setBack({ from });
+  }, [card]);
+  return useMemo(() => ({ keep: card, back }), [card, back]);
 }
 
 /** The least ground round a checked thing the camera frames, each way from its middle. */

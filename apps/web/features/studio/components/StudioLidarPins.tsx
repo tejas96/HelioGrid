@@ -188,7 +188,8 @@ function usePinWords(studio: SunlessStudio, words: StudioCanvasWords) {
       };
     }
     if (view.look !== 'sunlight') return { text: height, level: false };
-    return { text: pin.sun === null ? '' : sun.bare(pin.sun), level: false };
+    // Each roof's figure carries its unit: a bare number on the map says nothing.
+    return { text: pin.sun === null ? '' : sun.said(pin.sun), level: false };
   };
 }
 
