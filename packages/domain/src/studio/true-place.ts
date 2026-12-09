@@ -3,6 +3,7 @@ import type { GroundPoint } from './ground';
 import type { History } from './history';
 import { objectsRiding } from './objects-ride';
 import {
+  NO_SHIFT,
   placesKept,
   placesShownOf,
   roofOn,
@@ -21,8 +22,6 @@ import { sameCorners } from './roof-scene-motion';
  * a person's whole move of it makes it theirs. Every person's change keeps each roof's place on the
  * other pictures (`historyWithPlacesKept`).
  */
-
-const NO_SHIFT: GroundPoint = { east: 0, north: 0 };
 
 /**
  * The record with `ids` set to `by`, and only roofs that stand kept: a deleted roof's entry goes,

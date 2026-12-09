@@ -20,7 +20,6 @@ import {
   objectTurnable,
   objectTypesOf,
   type Read,
-  type Roof,
   type SetMetres,
   type SiteObject,
   type StudioDocument,
@@ -95,18 +94,6 @@ export const turned = (east: number, north: number, turnDeg: number): GroundPoin
     north: east * Math.sin(rad) + north * Math.cos(rad),
   };
 };
-
-/** The shift of a roof on screen from its place in the document; none on the ground. */
-export function shiftsOf(document: StudioDocument, shown: readonly Roof[]) {
-  const there = new Map(shown.map((roof) => [roof.id, roof.corners[0]]));
-  return (roofId: string | null | undefined): GroundPoint => {
-    if (roofId === null || roofId === undefined) return { east: 0, north: 0 };
-    const own = document.roofs.find((roof) => roof.id === roofId)?.corners[0];
-    const seen = there.get(roofId);
-    if (own === undefined || seen === undefined) return { east: 0, north: 0 };
-    return { east: seen.east - own.east, north: seen.north - own.north };
-  };
-}
 
 /** The found things still offered: not added, not removed. */
 export function offeredOf(

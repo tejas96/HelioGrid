@@ -58,13 +58,13 @@ export function roofAt(document: StudioDocument, index: number): Roof {
   return roof;
 }
 
+/** A point past the site's reach about the pin, where no stored point may lie. */
+export const pastReach = (c: GroundPoint): boolean =>
+  Math.abs(c.east) > GROUND_REACH_M || Math.abs(c.north) > GROUND_REACH_M;
+
 /** What is wrong with a roof standing on these corners: its own shape, and the site's reach. */
 export function faultOf(corners: readonly GroundPoint[]): EditRefusal | null {
-  if (
-    corners.some((c) => Math.abs(c.east) > GROUND_REACH_M || Math.abs(c.north) > GROUND_REACH_M)
-  ) {
-    return 'too_far';
-  }
+  if (corners.some(pastReach)) return 'too_far';
   if (edgesCross(corners)) return 'would_cross';
   if (corners.some((c, i) => corners.some((d, j) => j > i && between(c, d) < CORNER_GAP_M))) {
     return 'too_close';

@@ -235,7 +235,8 @@ export interface StudioDocument {
   readonly objectsSettled?: readonly string[];
   /**
    * For each picture not on screen, each ground thing's shift from its place in `objects`, by
-   * object id. Absent: a ground thing stands on every picture where `objects` has it.
+   * object id (`object-places.ts`). Absent for a thing: it stands where the roofs say that picture
+   * lies.
    */
   readonly objectShiftBy?: Partial<Record<PicturePlace, Readonly<Record<string, GroundPoint>>>>;
 }

@@ -6,11 +6,14 @@ import {
   objectGapSet,
   objectMoved,
   objectOfKind,
+  objectShiftKept,
   objectSpotAt,
   objectsAdded,
+  objectsOf,
   type Roof,
   type RoofScene,
   type SightAt,
+  type SiteObject,
   type StudioDocument,
   snapReachM,
 } from '@heliogrid/domain';
@@ -18,8 +21,9 @@ import { useCallback, useRef, useState } from 'react';
 import { aKey } from '../client/creation-key';
 import { hitOf } from './objects-hits';
 import { spotPulled } from './objects-lengths';
-import { type DragSpot, type HoverSpot, objectOfFound, shiftsOf } from './objects-screen-of';
+import { type DragSpot, type HoverSpot, objectOfFound } from './objects-screen-of';
 import type { ObjectLengthShown, ObjectShown } from './objects-screen-view';
+import { type GroundShift, shiftsOf } from './objects-shifts';
 import type { PointerScale } from './roof-step-view';
 import type { BuildingReader } from './use-found-objects';
 
@@ -37,6 +41,8 @@ export interface HandContext {
   readonly editable: boolean;
   readonly scene: RoofScene;
   readonly shownRoofs: readonly Roof[];
+  /** Where a thing on the ground shows on the picture on screen (LiDAR: Straight-down). */
+  readonly ground: GroundShift;
   readonly shown: readonly ObjectShown[];
   /** The scan building a sight meets, for a neighbour by hand; `null` with no scan. */
   readonly buildingAt: BuildingReader | null;
@@ -80,11 +86,37 @@ const reachOf = (scale: PointerScale | undefined) =>
 
 export function handMoves(context: HandContext) {
   const { present, commit, dispatch, state, scene, shown, setDrag, hover } = context;
-  /** A place on screen, back at its place in the design: off its roof's shift on the picture. */
-  const placeOf = (document: StudioDocument, at: GroundPoint, roof: number | null) => {
+  /**
+   * A place on screen, back at its place in the design: off its roof's shift on the picture, or on
+   * the ground off the thing's own — `id`'s, else a new one of the kind waiting's height.
+   */
+  const placeOf = (
+    document: StudioDocument,
+    at: GroundPoint,
+    roof: number | null,
+    id: string | null,
+  ) => {
     const on = roofIdOf(document, roof);
-    const shift = shiftsOf(document, context.shownRoofs)(on);
-    return { at: { east: at.east - shift.east, north: at.north - shift.north }, on };
+    const was = id === null ? undefined : objectsOf(document).find((object) => object.id === id);
+    const heightM =
+      was?.height.metres ??
+      (state.job?.kind === 'placing' ? OBJECT_KIND_FACTS[state.job.what].size.height : 0);
+    const shift = shiftsOf(document, context.shownRoofs, context.ground)(on, id, heightM);
+    return { at: { east: at.east - shift.east, north: at.north - shift.north }, on, shift };
+  };
+  /**
+   * The change made where a person put a ground thing on the picture on screen when it is not the
+   * design's (LiDAR's Straight-down): that place is kept, so the roofs' guess never moves it after.
+   */
+  const keptThere = (
+    next: StudioDocument | null,
+    id: string,
+    { on, shift }: ReturnType<typeof placeOf>,
+  ) => {
+    const place = context.ground.place;
+    return next === null || on !== null || place === null
+      ? next
+      : objectShiftKept(next, id, place, shift);
   };
   /** Where the kind waiting would stand under a sight, pulled to the walls and edges near it. */
   const placingSpot = (sight: SightAt, scale?: PointerScale): HoverSpot | null => {
@@ -100,11 +132,17 @@ export function handMoves(context: HandContext) {
   const place = (document: StudioDocument, spot: HoverSpot) => {
     if (state.job?.kind !== 'placing') return;
     const kind = state.job.what;
-    const object =
-      spot.block === undefined
-        ? objectOfKind(aKey(), kind, placeOf(document, spot, spot.roof))
-        : objectOfFound(spot.block);
-    if (!commit(objectsAdded(document, [object]))) return;
+    let object: SiteObject;
+    let next: StudioDocument | null;
+    if (spot.block === undefined) {
+      const where = placeOf(document, spot, spot.roof, null);
+      object = objectOfKind(aKey(), kind, where);
+      next = keptThere(objectsAdded(document, [object]), object.id, where);
+    } else {
+      object = objectOfFound(spot.block);
+      next = objectsAdded(document, [object]);
+    }
+    if (!commit(next)) return;
     context.setHover(null);
     dispatch({ type: 'placed', id: object.id, kind });
   };
@@ -147,7 +185,8 @@ export function handMoves(context: HandContext) {
         context.setHover({ ...spot.at, roof: spot.roof, up: spot.upM, guides: [] });
         return;
       }
-      commit(objectMoved(document, thing.id, placeOf(document, spot.at, spot.roof)));
+      const where = placeOf(document, spot.at, spot.roof, thing.id);
+      commit(keptThere(objectMoved(document, thing.id, where), thing.id, where));
     },
     grab: (sight: SightAt): boolean => {
       const pick = state.picked;
@@ -194,7 +233,10 @@ export function handMoves(context: HandContext) {
       if (drag === null || document === null) return;
       setDrag(null);
       // A drag that only crossed what nothing stands on (a wall, the sky) changes nothing.
-      if (drag.moved) commit(objectMoved(document, drag.id, placeOf(document, drag, drag.roof)));
+      if (drag.moved) {
+        const where = placeOf(document, drag, drag.roof, drag.id);
+        commit(keptThere(objectMoved(document, drag.id, where), drag.id, where));
+      }
     },
     dropCancel: () => setDrag(null),
   };

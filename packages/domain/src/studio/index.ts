@@ -71,6 +71,7 @@ export {
   type ObjectShadeBox,
   type ObjectTab,
 } from './object-kind-facts';
+export * from './object-places';
 export * from './objects';
 export * from './objects-list';
 export { outlineCorners } from './outline-corners';

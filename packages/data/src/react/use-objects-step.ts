@@ -34,6 +34,7 @@ import {
   pickedOf,
 } from './objects-screen-of';
 import type { ObjectsDrawn, ObjectsMoves, ObjectsScreen } from './objects-screen-view';
+import type { GroundShift } from './objects-shifts';
 import { shownOf } from './objects-shown';
 import { stepMoves } from './objects-step-moves';
 import { thingMoves } from './objects-thing-moves';
@@ -59,6 +60,8 @@ export interface ObjectsInput {
   /** The 3D model as drawn, at the places on screen. */
   readonly scene: RoofScene;
   readonly shownRoofs: readonly Roof[];
+  /** Where a thing on the ground shows on the picture on screen (LiDAR: Straight-down). */
+  readonly ground: GroundShift;
   readonly found: FoundRead;
   /** What the scan shows raised at a point on screen (tap a bump); `null` with no height data. */
   readonly bumpAt: BumpReader | null;
@@ -126,17 +129,17 @@ export function useObjectsStep(input: ObjectsInput): {
     dispatch({ type: 'pick', pick: null });
   }, [pickedGone, setDrag]);
 
-  const { groundAt } = input;
+  const { groundAt, ground } = input;
   const shown = useMemo(
     () =>
       document === null || state.hidden || !input.shows
         ? []
         : shownOf({
             ...{ document, shownRoofs, scene, objects, offered, state },
-            ...{ held, hover, preview, drag, groundAt },
+            ...{ held, hover, preview, drag, groundAt, ground },
           }),
     // biome-ignore format: one line per group of what the drawing reads
-    [document, shownRoofs, scene, objects, offered, state, held, hover, preview, drag, groundAt, input.shows],
+    [document, shownRoofs, ground, scene, objects, offered, state, held, hover, preview, drag, groundAt, input.shows],
   );
   const lengths = useMemo(() => objectLengthsOf(shown, scene), [shown, scene]);
   const picked = useMemo(
@@ -163,7 +166,7 @@ export function useObjectsStep(input: ObjectsInput): {
   };
 
   const hand = handMoves({
-    ...{ present, commit, dispatch, state, here, editable, scene, shownRoofs, shown },
+    ...{ present, commit, dispatch, state, here, editable, scene, shownRoofs, ground, shown },
     ...{ hover, setHover, drag: dragNow, setDrag, lengths, buildingAt: input.buildingAt },
   });
   const copies = copiesMoves({
