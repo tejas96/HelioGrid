@@ -12,6 +12,7 @@ import {
   historyOf,
   type LaidPicture,
   type NoPictureReason,
+  objectsRiding,
   type PictureChoice,
   type PictureStamp,
   placesAligned,
@@ -289,7 +290,8 @@ export function useStudioDocument(designId: string, ready: boolean) {
   const { data: stored } = documentQuery;
   useEffect(() => {
     if (stored === undefined) return;
-    setHistory(historyOf(placesAligned(stored.document)));
+    // A design whose roofs are put back on the picture it shows takes its things on them along.
+    setHistory(historyOf(objectsRiding(stored.document, placesAligned(stored.document))));
     queue.start(stored.version);
   }, [stored, queue, setHistory]);
   return { documentQuery, ...sky, history, latest, setHistory, saving, queue };
