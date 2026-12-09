@@ -1,20 +1,23 @@
 import type { StudioDocument } from './document';
 import type { GroundPoint } from './ground';
+import type { ObjectShadeBox } from './object-kind-facts';
 import { objectsOf } from './objects-edit';
 import { objectFootAt } from './objects-spot';
 import type { RoofScene, ScenePrism } from './roof-scene';
 import type { RoofCut } from './site-map-cut';
-import { objectFactsOf, objectSwitchOf, type SiteObject } from './site-objects';
+import { castsFromModel, objectFactsOf, objectSwitchOf, type SiteObject } from './site-objects';
 
 /**
  * What the things add to the one shade model (`T-M05-003`, review fix): a thing added by hand casts
- * from its hidden shade shapes, as solids beside the roofs; a found thing keeps the scan's own shade
- * and casts nothing of its own, so nothing is counted twice; a found thing with Casts shadow off
- * cuts the scan's shade at its place. A shape that lets some of the sun through — a tree's crown, a
+ * from its hidden shade shapes, as solids beside the roofs; a found crown does the same, the scan's
+ * shade cut at its place; any other found thing keeps the scan's own shade and casts nothing of its
+ * own, so nothing is counted twice; a found thing with Casts shadow off cuts the scan's shade at its
+ * place. A shape that lets some of the sun through — a tree's crown, a
  * fence, a lattice mast — casts with its opacity, so the spots behind it keep what it lets through.
  */
 /**
- * How far past a found thing's footprint the scan's shade is cut when it is turned to cast none:
+ * How far past a found thing's footprint the scan's shade is cut, when it is turned to cast none or
+ * casts from its model:
  * its crown or its edge as the map spreads it, and no further, so a wall beside it still shades.
  */
 const THING_CUT_MARGIN_M = 1;
@@ -43,19 +46,56 @@ function footprintOf(object: SiteObject): GroundPoint[] {
   ];
 }
 
+/** A round shade slice's corners: enough that its edge strays under a grid cell from the true round. */
+const ROUND_CORNERS = 16;
+
+/** A shade box's outline, as fractions: its four corners, or the round it holds. */
+function outlineOf(box: ObjectShadeBox): readonly (readonly [number, number])[] {
+  const [e0, n0] = box.from;
+  const [e1, n1] = box.to;
+  if (box.round !== true) {
+    return [
+      [e0, n0],
+      [e1, n0],
+      [e1, n1],
+      [e0, n1],
+    ];
+  }
+  const [e, n, re, rn] = [(e0 + e1) / 2, (n0 + n1) / 2, (e1 - e0) / 2, (n1 - n0) / 2];
+  return Array.from({ length: ROUND_CORNERS }, (_, i) => {
+    const turn = (2 * Math.PI * i) / ROUND_CORNERS;
+    return [e + re * Math.cos(turn), n + rn * Math.sin(turn)] as const;
+  });
+}
+
+/** Where the scan is cut for a found thing: a crown's round, else its outline or box. */
+function cutOutlineOf(object: SiteObject): GroundPoint[] {
+  if (object.outline !== undefined || !castsFromModel(object)) return footprintOf(object);
+  const round: ObjectShadeBox = {
+    from: [-0.5, -0.5, 0],
+    to: [0.5, 0.5, 1],
+    opacity: 1,
+    round: true,
+  };
+  return outlineOf(round).map(([e, n]) =>
+    turned(object, e * object.width.metres, n * object.depth.metres),
+  );
+}
+
 /** A hand-added thing's solids: each shade shape, sized and turned as the thing is, its opacity kept. */
 function castersOf(object: SiteObject, footM: number): ScenePrism[] {
   const { width, depth, height } = object;
   return objectFactsOf(object)
     .shade.filter((box) => box.opacity > 0)
     .map((box) => {
-      const [e0, n0, u0] = box.from;
-      const [e1, n1, u1] = box.to;
-      const at = (e: number, n: number) => turned(object, e * width.metres, n * depth.metres);
+      const [, , u0] = box.from;
+      const [, , u1] = box.to;
+      const at = ([e, n]: readonly [number, number]) =>
+        turned(object, e * width.metres, n * depth.metres);
       return {
         roof: OBJECT_PRISM_ROOF,
         part: 'body' as const,
-        outer: [at(e0, n0), at(e1, n0), at(e1, n1), at(e0, n1)],
+        outer: outlineOf(box).map(at),
         holes: [],
         footM: footM + u0 * height.metres,
         topM: footM + u1 * height.metres,
@@ -68,7 +108,7 @@ function castersOf(object: SiteObject, footM: number): ScenePrism[] {
 export interface ObjectShade {
   /** The hand-added things' solids, cast beside the roofs. */
   readonly prisms: readonly ScenePrism[];
-  /** Where the scan's shade is cut: each found thing a person turned to cast none. */
+  /** Where the scan's shade is cut: each found crown, and each found thing turned to cast none. */
   readonly cuts: readonly RoofCut[];
 }
 
@@ -84,11 +124,11 @@ export function objectShadeOf(
     const roof = object.on === undefined ? null : (roofIndex.get(object.on) ?? null);
     const footM = objectFootAt({ ...scene, walls: [], skins: [] }, roof, object.at);
     const casts = objectSwitchOf(object, 'castsShadow');
-    if (object.found === undefined) {
-      if (casts) prisms.push(...castersOf(object, footM));
-    } else if (!casts) {
+    const fromModel = castsFromModel(object);
+    if (casts && fromModel) prisms.push(...castersOf(object, footM));
+    if (object.found !== undefined && (fromModel || !casts)) {
       cuts.push({
-        outline: footprintOf(object),
+        outline: cutOutlineOf(object),
         topM: footM + object.height.metres,
         marginM: THING_CUT_MARGIN_M,
       });
