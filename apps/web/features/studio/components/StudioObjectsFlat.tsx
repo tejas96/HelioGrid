@@ -1,43 +1,52 @@
 'use client';
 import type { ObjectShown } from '@heliogrid/data/react';
-import type { GroundPoint } from '@heliogrid/domain';
+import { type GroundPoint, OBJECT_FAMILIES, OBJECT_KIND_FAMILY } from '@heliogrid/domain';
 import type { ThemePalette } from '@heliogrid/theme';
 import { Line } from '@react-three/drei';
 import { memo, useEffect, useMemo } from 'react';
 import { type BufferGeometry, Shape, ShapeGeometry } from 'three';
 import type { ObjectsInScene } from './objects-bar-note';
-import { drawnKeyOf, edgeSegments, footprintOf, mergedFills } from './objects-flat-shapes';
+import { drawnKeyOf, edgeSegments, flatFootprintOf, mergedFills } from './objects-flat-shapes';
 import { MeasureMark } from './StudioMeasureMark';
 import { ThingMarks } from './StudioObjectMarks';
 
 /**
  * The things in the top view (`T-M05-003`; owner 2026-12-05: "a 2D view like Reslink's, no 3D
- * thing in it"): each lies flat on the picture as its footprint, as every roof does there — a
- * round thing and a tree a circle, every other thing a rectangle at its turn, a neighbour its own
- * outline — see-through and edged in white, as Reslink draws them, so the picture under it still
- * shows; a found thing not yet added is lighter, its edge sure or dashed to check, and the picked
- * one is tinted and edged in the picked blue. Each carries its kind's tag on the page
- * (`StudioObjectsOverlay`).
+ * thing in it"; owner 2026-12-09: one shape per thing, its edge in its family's colour): each lies
+ * flat on the picture as its footprint, as every roof does there — a round thing and a tree a
+ * circle, every other thing a rectangle at its turn, a neighbour its own outline — on the same see-
+ * through dark glass, edged in its family's colour, its kind's icon in its middle
+ * (`StudioObjectsOverlay`). A found thing not yet added is lighter and dashed; the picked one is
+ * tinted and edged in the picked blue. A pole is its small base, and its line's wires one line
+ * through its poles (`objectLinesOf`).
  */
 
 /** Its fill and its edge lie a hair over the picture, under every mark (ring, band, length). */
 const FILL_LIFT_M = 0.03;
 const EDGE_LIFT_M = 0.04;
+const LINE_LIFT_M = 0.035;
 const FILL_ORDER = 2;
 const EDGE_ORDER = 3;
-/** See-through, as Reslink fills a placed obstruction; a find waiting for an answer lighter still. */
-const FILL_OPACITY = 0.4;
-const FOUND_OPACITY = 0.2;
+/** The shared glass under every thing; a find waiting for an answer lighter still. */
+const FILL_OPACITY = 0.5;
+const FOUND_OPACITY = 0.3;
 const PICKED_OPACITY = 0.3;
-const EDGE_PX = 1.5;
+const EDGE_PX = 2;
 const PICKED_EDGE_PX = 2.5;
 const DASH_M = 0.35;
 const DASH_GAP_M = 0.25;
+/** A power line: its wire, and the soft glow round it. */
+const WIRE_PX = 1.8;
+const WIRE_GLOW_PX = 6;
+const WIRE_GLOW_OPACITY = 0.22;
+
+const familyColour = (palette: ThemePalette, thing: ObjectShown) =>
+  palette[`scene-kind-${OBJECT_KIND_FAMILY[thing.kind]}`];
 
 /**
  * Every thing not in hand, merged: their fills in two draws (added, and found waiting) and their
- * edges in two (sure, and dashed to check), worked again only when one of them changes — never on
- * a pointer move that changes only the thing in hand. 500 things cost four draws.
+ * edges in one draw per family and look (sure, or dashed while found), worked again only when one
+ * of them changes — never on a pointer move that changes only the thing in hand.
  */
 const SteadyThings = memo(function SteadyThings({
   things,
@@ -49,20 +58,23 @@ const SteadyThings = memo(function SteadyThings({
   const key = things.map(drawnKeyOf).join(';');
   // biome-ignore lint/correctness/useExhaustiveDependencies: the key holds what these are made of
   const drawn = useMemo(() => {
-    const laid = things.map((thing) => ({ thing, corners: footprintOf(thing) }));
+    const laid = things.map((thing) => ({ thing, corners: flatFootprintOf(thing) }));
     const of = (keep: (thing: ObjectShown) => boolean) =>
       laid.filter((each) => keep(each.thing)).map((each) => each.corners);
+    const edges = OBJECT_FAMILIES.flatMap((family) =>
+      [false, true].map((dashed) => ({
+        family,
+        dashed,
+        points: edgeSegments(
+          of((t) => OBJECT_KIND_FAMILY[t.kind] === family && (t.look === 'glass') === dashed),
+          EDGE_LIFT_M,
+        ),
+      })),
+    ).filter((edge) => edge.points.length > 0);
     return {
       added: mergedFills(of((t) => t.look !== 'glass')),
       found: mergedFills(of((t) => t.look === 'glass')),
-      sure: edgeSegments(
-        of((t) => t.ring !== 'check'),
-        EDGE_LIFT_M,
-      ),
-      check: edgeSegments(
-        of((t) => t.ring === 'check'),
-        EDGE_LIFT_M,
-      ),
+      edges,
     };
   }, [key]);
   useEffect(
@@ -80,7 +92,7 @@ const SteadyThings = memo(function SteadyThings({
       renderOrder={FILL_ORDER}
     >
       <meshBasicMaterial
-        color={palette['scene-shade']}
+        color={palette['scene-sun-glass']}
         transparent
         opacity={opacity}
         depthWrite={false}
@@ -92,29 +104,20 @@ const SteadyThings = memo(function SteadyThings({
     <group>
       {fill(drawn.added, FILL_OPACITY)}
       {fill(drawn.found, FOUND_OPACITY)}
-      {drawn.sure.length === 0 ? null : (
+      {drawn.edges.map((edge) => (
         <Line
-          points={drawn.sure}
+          key={`${edge.family}:${edge.dashed}`}
+          points={edge.points}
           segments
-          color={palette['scene-mark']}
+          color={palette[`scene-kind-${edge.family}`]}
           lineWidth={EDGE_PX}
-          depthTest={false}
-          renderOrder={EDGE_ORDER}
-        />
-      )}
-      {drawn.check.length === 0 ? null : (
-        <Line
-          points={drawn.check}
-          segments
-          color={palette['scene-sun-gold']}
-          lineWidth={EDGE_PX}
-          dashed
+          dashed={edge.dashed}
           dashSize={DASH_M}
           gapSize={DASH_GAP_M}
           depthTest={false}
           renderOrder={EDGE_ORDER}
         />
-      )}
+      ))}
     </group>
   );
 });
@@ -126,11 +129,11 @@ const FlatThing = memo(function FlatThing({
   thing: ObjectShown;
   palette: ThemePalette;
 }) {
-  const { at, width, depth, turnDeg, outline, roundInPlan } = thing;
+  const { at, width, depth, turnDeg, outline, roundInPlan, kind } = thing;
   // biome-ignore lint/correctness/useExhaustiveDependencies: the footprint is what these make
   const corners = useMemo(
-    () => footprintOf(thing),
-    [at, width, depth, turnDeg, outline, roundInPlan],
+    () => flatFootprintOf(thing),
+    [at, width, depth, turnDeg, outline, roundInPlan, kind],
   );
   const geometry = useMemo(() => {
     const shape = new Shape();
@@ -150,12 +153,7 @@ const FlatThing = memo(function FlatThing({
     [corners],
   );
   const found = thing.look === 'glass';
-  const tone =
-    thing.ring === 'picked'
-      ? palette['scene-line']
-      : thing.ring === 'check'
-        ? palette['scene-sun-gold']
-        : palette['scene-mark'];
+  const picked = thing.ring === 'picked';
   return (
     <group>
       {/* The plan's own plane: east along x, north along −z. */}
@@ -166,18 +164,18 @@ const FlatThing = memo(function FlatThing({
         renderOrder={FILL_ORDER}
       >
         <meshBasicMaterial
-          color={thing.ring === 'picked' ? palette['scene-line'] : palette['scene-shade']}
+          color={picked ? palette['scene-line'] : palette['scene-sun-glass']}
           transparent
-          opacity={thing.ring === 'picked' ? PICKED_OPACITY : found ? FOUND_OPACITY : FILL_OPACITY}
+          opacity={picked ? PICKED_OPACITY : found ? FOUND_OPACITY : FILL_OPACITY}
           depthWrite={false}
           depthTest={false}
         />
       </mesh>
       <Line
         points={edge}
-        color={tone}
-        lineWidth={thing.ring === 'picked' ? PICKED_EDGE_PX : EDGE_PX}
-        dashed={thing.ring === 'check'}
+        color={picked ? palette['scene-line'] : familyColour(palette, thing)}
+        lineWidth={picked ? PICKED_EDGE_PX : EDGE_PX}
+        dashed={!picked && found}
         dashSize={DASH_M}
         gapSize={DASH_GAP_M}
         depthTest={false}
@@ -187,12 +185,57 @@ const FlatThing = memo(function FlatThing({
   );
 });
 
+/** The power lines: one wire through each line's poles, with a soft glow, in power's colour. */
+const PowerLines = memo(function PowerLines({
+  wires,
+  palette,
+}: {
+  wires: readonly (readonly GroundPoint[])[];
+  palette: ThemePalette;
+}) {
+  const lines = useMemo(
+    () =>
+      wires.map((line) =>
+        line.map((p) => [p.east, LINE_LIFT_M, -p.north] as [number, number, number]),
+      ),
+    [wires],
+  );
+  const colour = palette['scene-kind-power'];
+  return (
+    <group>
+      {lines.map((points, index) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: a line is its place among the lines; its points move
+        <group key={index}>
+          <Line
+            points={points}
+            color={colour}
+            lineWidth={WIRE_GLOW_PX}
+            transparent
+            opacity={WIRE_GLOW_OPACITY}
+            depthTest={false}
+            renderOrder={EDGE_ORDER}
+          />
+          <Line
+            points={points}
+            color={colour}
+            lineWidth={WIRE_PX}
+            depthTest={false}
+            renderOrder={EDGE_ORDER}
+          />
+        </group>
+      ))}
+    </group>
+  );
+});
+
 /** Every thing flat on the plan — the ghost waiting for a tap and the glass copies too. */
 export const FlatThings = memo(function FlatThings({
   things,
+  wires,
   palette,
 }: {
   things: readonly ObjectShown[];
+  wires: readonly (readonly GroundPoint[])[];
   palette: ThemePalette;
 }) {
   // The thing in hand (picked, or the copy waiting for a tap) moves with the pointer: drawn alone.
@@ -200,6 +243,7 @@ export const FlatThings = memo(function FlatThings({
   const steady = things.filter((thing) => thing.ring !== 'picked' && thing.id !== 'ghost');
   return (
     <group>
+      <PowerLines wires={wires} palette={palette} />
       <SteadyThings things={steady} palette={palette} />
       {inHand.map((thing) => (
         <FlatThing key={thing.id} thing={thing} palette={palette} />
@@ -216,10 +260,11 @@ export const StudioObjectsFlat = memo(function StudioObjectsFlat({
   objects: ObjectsInScene;
   palette: ThemePalette;
 }) {
-  const { shown, sunLabel, lengths, openLength, guides, guidesUpM, measure, nodes } = objects;
+  const { shown, sunLabel, lengths, openLength, guides, guidesUpM, measure, nodes, wires } =
+    objects;
   return (
     <group>
-      <FlatThings things={shown} palette={palette} />
+      <FlatThings things={shown} wires={wires} palette={palette} />
       <ThingMarks
         {...{ things: shown, palette, sunLabel, lengths, openLength, guides, guidesUpM }}
         knobAt={() => nodes.knobAt}

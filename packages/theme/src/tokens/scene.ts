@@ -94,6 +94,13 @@ export const DAYLIGHT = {
   'scene-tint-4': '#C8E06B',
   'scene-tint-5': '#8FA8FF',
   'scene-tint-6': '#E9C79A',
+  // What a thing is, on its edge in the top view: trees, water, power, buildings, roof fixtures.
+  // Art over the picture, never words; each sits on the same dark glass (`scene-sun-glass`).
+  'scene-kind-nature': '#4ADE80',
+  'scene-kind-water': '#38BDF8',
+  'scene-kind-power': '#FACC15',
+  'scene-kind-building': '#E2E8F0',
+  'scene-kind-fixture': '#FDBA74',
 } as const;
 
 /** The roofs' glows, in the order roofs take them. */

@@ -53,6 +53,8 @@ export interface ObjectShown {
   readonly width: number;
   readonly depth: number;
   readonly height: number;
+  /** Its size in plan, where a press meets it and its gap is kept (`objectPlanSize`): a pole's base. */
+  readonly plan: { readonly width: number; readonly depth: number };
   readonly turnDeg: number;
   /** A neighbour's outline from the scan, on screen; `null` for every other thing. */
   readonly outline: readonly GroundPoint[] | null;
@@ -249,6 +251,8 @@ export interface ObjectsDrawn {
   readonly guides: readonly GuideSpan[];
   /** Measure's points and its length (the POC's Dist); `null` while it is not running. */
   readonly measure: MeasureShown | null;
+  /** The power lines in the top view: each a run of points through its poles (`objectLinesOf`). */
+  readonly wires: readonly (readonly GroundPoint[])[];
 }
 
 export interface ObjectsScreen {

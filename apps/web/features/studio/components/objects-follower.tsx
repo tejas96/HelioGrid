@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 import { type Group, Vector3 } from 'three';
 import { clearOfKnob, figureOf, outFrom } from './object-gap-figures';
 import type { ObjectsInScene } from './objects-bar-note';
-import { footprintOf } from './objects-flat-shapes';
+import { flatFootprintOf, footprintOf } from './objects-flat-shapes';
 import type { ObjectsOverlayNodes } from './objects-overlay-nodes';
 import { turnHandleOf } from './objects-turn-handle';
 import { type SceneScreen, screenOfFrame } from './scene-screen';
@@ -151,7 +151,8 @@ function placeBar(
 ) {
   const { picked, flat, knob } = facts;
   const ups = flat ? [0] : [picked.footM, picked.footM + picked.height];
-  const points = footprintOf(picked).flatMap((corner) =>
+  // Flat, a pole's bar stands over its base, never its wires' span.
+  const points = (flat ? flatFootprintOf(picked) : footprintOf(picked)).flatMap((corner) =>
     ups.map((up) => facts.at(corner.east, up, corner.north)),
   );
   const seen = points.filter((point): point is Point => point !== null);
@@ -216,17 +217,20 @@ function placeTags(
   }
 }
 
-/** Where a thing's tag stands: over the middle of its footprint's top on the page. */
+/**
+ * Where a thing's tag stands: in the top view, in the middle of its flat shape (owner 2026-12-09);
+ * in 3D, over the middle of its top on the page.
+ */
 function tagPointOf(thing: ObjectShown, facts: { flat: boolean; at: At }): Point | null {
   const up = facts.flat ? 0 : thing.footM + thing.height;
   const corners = footprintOf(thing).map((corner) => facts.at(corner.east, up, corner.north));
   const seen = corners.filter((point): point is Point => point !== null);
   if (seen.length === 0) return null;
   const xs = seen.map((point) => point.x);
-  return {
-    x: (Math.min(...xs) + Math.max(...xs)) / 2,
-    y: Math.min(...seen.map((point) => point.y)) - TAG_HALF_PX - TAG_GAP_PX,
-  };
+  const ys = seen.map((point) => point.y);
+  const x = (Math.min(...xs) + Math.max(...xs)) / 2;
+  if (facts.flat) return { x, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
+  return { x, y: Math.min(...ys) - TAG_HALF_PX - TAG_GAP_PX };
 }
 
 /** The picked thing's size handles on the page: where `sizeHandlesOf` puts them on the ground. */

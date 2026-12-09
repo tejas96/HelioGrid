@@ -11,6 +11,7 @@ import {
   objectFootAt,
   objectKeepClearOf,
   objectKindOf,
+  objectPlanSize,
   objectRoundInPlan,
   objectShapeOf,
   objectSwitchOf,
@@ -63,6 +64,8 @@ function placedShown(object: SiteObject, context: PlacedContext): ObjectShown {
   const isPicked = pickedId === object.id;
   const inHand = isPicked ? held : null;
   const size = (number: ObjectNumber, set: number) => heldSize(inHand, number, set);
+  const width = size('width', object.width.metres);
+  const depth = size('depth', facts.form === 'round' ? object.width.metres : object.depth.metres);
   // A handle held moves the thing's middle as it resizes it: the corner across holds.
   const shownAt =
     inHand?.number === 'size'
@@ -85,8 +88,9 @@ function placedShown(object: SiteObject, context: PlacedContext): ObjectShown {
         ? (dragged?.up ?? objectFootAt(scene, roof, shownAt))
         : groundAt(shownAt),
     roof,
-    width: size('width', object.width.metres),
-    depth: size('depth', facts.form === 'round' ? object.width.metres : object.depth.metres),
+    width,
+    depth,
+    plan: objectPlanSize({ kind: objectKindOf(object.kind), width, depth }),
     height: size('height', object.height.metres),
     turnDeg: inHand?.number === 'turn' ? inHand.degrees : object.turnDeg,
     outline:
@@ -142,6 +146,7 @@ function foundShown(
     roof: thing.roof === null ? null : (roofIndex.get(thing.roof) ?? null),
     width: thing.width,
     depth: thing.depth,
+    plan: objectPlanSize(thing),
     height: thing.height,
     turnDeg: 0,
     outline: thing.outline,
@@ -174,6 +179,7 @@ function ghostShown(state: ObjectsStepState, hover: HoverSpot | null): ObjectSho
     ...(block === undefined
       ? facts.size
       : { width: block.width, depth: block.depth, height: block.height }),
+    plan: objectPlanSize({ kind: job.what, ...(block ?? facts.size) }),
     turnDeg: 0,
     // A neighbour over a scan building shows that building's block (frame 9).
     outline: block?.outline ?? null,

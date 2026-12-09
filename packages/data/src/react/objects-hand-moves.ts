@@ -6,6 +6,7 @@ import {
   objectGapSet,
   objectMoved,
   objectOfKind,
+  objectPlanSize,
   objectShiftKept,
   objectSpotAt,
   objectsAdded,
@@ -125,7 +126,11 @@ export function handMoves(context: HandContext) {
     const block = state.job.what === 'neighbour' ? (context.buildingAt?.(sight) ?? null) : null;
     if (block !== null) return { ...block.at, roof: null, up: block.footM, guides: [], block };
     const spot = objectSpotAt(scene, sight);
-    const { width, depth } = OBJECT_KIND_FACTS[state.job.what].size;
+    // A pole snaps by its base, never its wires' span.
+    const { width, depth } = objectPlanSize({
+      kind: state.job.what,
+      ...OBJECT_KIND_FACTS[state.job.what].size,
+    });
     const box = { halfWidth: width / 2, halfDepth: depth / 2, turnDeg: 0 };
     return spot === null ? null : spotPulled(scene, spot, box, reachOf(scale));
   };
@@ -208,7 +213,11 @@ export function handMoves(context: HandContext) {
         up: thing.footM,
         guides: [],
         grip: { east: thing.at.east - under.east, north: thing.at.north - under.north },
-        box: { halfWidth: thing.width / 2, halfDepth: thing.depth / 2, turnDeg: thing.turnDeg },
+        box: {
+          halfWidth: thing.plan.width / 2,
+          halfDepth: thing.plan.depth / 2,
+          turnDeg: thing.turnDeg,
+        },
         moved: false,
       });
       return true;

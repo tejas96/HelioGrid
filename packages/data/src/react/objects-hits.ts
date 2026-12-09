@@ -1,4 +1,4 @@
-import type { ObjectPick, SightAt } from '@heliogrid/domain';
+import { type ObjectPick, objectPlanSize, type SightAt } from '@heliogrid/domain';
 import { turned } from './objects-screen-of';
 import type { ObjectShown } from './objects-screen-view';
 
@@ -12,8 +12,10 @@ const REACH_M = 0.3;
 
 /** Where a sight line meets a thing's box first, as its height; `null` when it misses. */
 function hitHeight(thing: ObjectShown, sight: SightAt): number | null {
-  const halfW = thing.width / 2 + REACH_M;
-  const halfD = thing.depth / 2 + REACH_M;
+  // A pole is met at its base: its depth is its wires' span.
+  const plan = objectPlanSize(thing);
+  const halfW = plan.width / 2 + REACH_M;
+  const halfD = plan.depth / 2 + REACH_M;
   for (let k = 8; k >= 0; k -= 1) {
     const up = thing.footM + (thing.height * k) / 8;
     const p = sight(up);

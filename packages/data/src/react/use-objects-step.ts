@@ -6,11 +6,13 @@ import {
   type History,
   historyAfter,
   type MirrorRefusal,
+  OBJECT_LINE_KINDS,
   OBJECT_ROWS_START,
   OBJECTS_MAX,
   OBJECTS_STEP_START,
   type ObjectRows,
   objectGroupsOf,
+  objectLinesOf,
   objectsOf,
   objectsStepAfter,
   type Roof,
@@ -260,9 +262,17 @@ export function useObjectsStep(input: ObjectsInput): {
     [state, document, inHand],
   );
   const measure = useMemo(() => measureShownOf(state), [state]);
+  // The power lines through their poles, as the top view draws them (`objectLinesOf`).
+  // Worked again only when a pole moves: a drag of anything else keeps the same lines.
+  const polesKey = shown
+    .filter((thing) => OBJECT_LINE_KINDS.has(thing.kind))
+    .map((t) => `${t.kind},${t.at.east},${t.at.north},${t.turnDeg},${t.depth}`)
+    .join(';');
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the key holds what the lines are made of
+  const wires = useMemo(() => objectLinesOf(shown), [polesKey]);
   const drawn = useMemo(
-    () => ({ shown, shadeCuts, lengths, guides, measure }),
-    [shown, shadeCuts, lengths, guides, measure],
+    () => ({ shown, shadeCuts, lengths, guides, measure, wires }),
+    [shown, shadeCuts, lengths, guides, measure, wires],
   );
   return { screen, drawn };
 }

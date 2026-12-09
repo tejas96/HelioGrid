@@ -61,6 +61,7 @@ export * from './line-up-sheet';
 export * from './many-roofs';
 export * from './map-systems';
 export * from './object-draw-plan';
+export * from './object-families';
 export {
   OBJECT_FORMS,
   OBJECT_KEEP_CLEAR_M,
@@ -287,13 +288,7 @@ export * from './sun-light';
 export { type SunViewAsk, type SunViewPose, sunViewOf } from './sun-view';
 export { topTagSpot, topTagSpotsOf } from './top-tag-spot';
 export * from './true-place';
-export {
-  type HistorySeen,
-  historySeenAfter,
-  NOTHING_SEEN,
-  type UndoSlots,
-  undoSlotsOf,
-} from './undo-slots';
+export * from './undo-slots';
 export * from './view-moves';
 export { edgeDepthAhead, groundReachPerMetre, type ViewSpread } from './view-reach';
 export * from './views';
