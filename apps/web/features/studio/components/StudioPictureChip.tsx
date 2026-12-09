@@ -150,10 +150,9 @@ function lineOf(
 /**
  * The picture button, at the head's start, straight on the map: its thumb, which picture the ground
  * shows, who gave it and how sharp it is, and the arrow; its thumb alone while a job is in hand. A
- * tap opens the picture panel, whose last line is the provider's credit, under its title
- * row with its × (at the foot on a phone): the three pictures — the sky
- * picture (picked by itself), your own — a tap opens the file picker, and a newer file replaces the
- * one laid (`T-M05-002d`) — or none; and the plan's row, when a plan is laid.
+ * tap opens the picture panel (at the foot on a phone), its × in the title, the credit last: the sky
+ * picture; your own — a tap opens the file picker, a newer file replaces the one laid, Remove takes
+ * it off (`T-M05-002d`); none; and the plan's row, when a plan is laid.
  */
 export function StudioPictureChip({
   picture,
@@ -170,6 +169,7 @@ export function StudioPictureChip({
   ownLine,
   onPickFile,
   ownLaid,
+  onRemoveOwn,
   planRow,
   dataCredits,
   straight,
@@ -208,6 +208,8 @@ export function StudioPictureChip({
   onPickFile: () => void;
   /** A picture of your own is laid: Your picture shows it again before it asks for a file. */
   ownLaid: boolean;
+  /** Your picture taken off: the sky picture shows, each roof and ground thing at its place there. */
+  onRemoveOwn: () => void;
   /** The plan's row under the pictures: its name, its page, its eye and its lock. */
   planRow: ReactNode;
   /** The site data's credits, beside the picture's at the foot, never covered. */
@@ -237,6 +239,23 @@ export function StudioPictureChip({
   const onLineUp = straight?.onLineUp;
   const checked = (choice: PanelChoice) =>
     straight?.on === true && shown === 'sky' ? choice === 'straight_down' : choice === shown;
+  const closedThen = (act: () => void) => () => {
+    setOpen(false);
+    act();
+  };
+  const rowActOf = (choice: PanelChoice) => {
+    if (choice === 'straight_down' && checked(choice) && onLineUp != null) {
+      return { label: words.lineUpFromMenu, glyph: 'move' as const, onPress: closedThen(onLineUp) };
+    }
+    if (choice === 'own' && ownLaid) {
+      return {
+        label: words.removePicture,
+        glyph: 'trash' as const,
+        onPress: closedThen(onRemoveOwn),
+      };
+    }
+    return null;
+  };
 
   return (
     <div
@@ -282,17 +301,7 @@ export function StudioPictureChip({
                   key={option.choice}
                   option={option}
                   checked={checked(option.choice)}
-                  lineUp={
-                    option.choice === 'straight_down' && checked(option.choice) && onLineUp != null
-                      ? {
-                          label: words.lineUpFromMenu,
-                          onPress: () => {
-                            setOpen(false);
-                            onLineUp();
-                          },
-                        }
-                      : null
-                  }
+                  act={rowActOf(option.choice)}
                   onPress={() => {
                     setOpen(false);
                     // One pick, one change: each roof moves to its place on the picture picked.
