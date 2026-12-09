@@ -9,7 +9,8 @@
   grid-column: 1 / -1;
   justify-self: center;
   align-self: end;
-  z-index: 2;
+  /* Over the Objects layer's tags (3, earlier in the page), which stand over things in 3D. */
+  z-index: 3;
   position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;

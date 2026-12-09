@@ -145,7 +145,8 @@
 
 /* The Objects layer over the map (owner 2026-12-05): each thing's tag in the top view, the picked
    thing's turn knob and its bar beside it, each stood on its point by the scene every frame. Over
-   the gap figures (which reach 3), under the sheet, which comes later in the page at the same 3. */
+   the gap figures (which reach 3), under the sheets and the time strip, which come later in the
+   page at the same 3. */
 .hg-studio-objects-layer {
   position: absolute;
   z-index: 3;
