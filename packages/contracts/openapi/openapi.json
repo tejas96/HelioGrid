@@ -248660,6 +248660,32 @@
                             "pattern": "^[a-z0-9:._-]+$"
                           },
                           "maxItems": 500
+                        },
+                        "objectShiftBy": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "object",
+                              "properties": {
+                                "east": {
+                                  "type": "number",
+                                  "minimum": -2000,
+                                  "maximum": 2000
+                                },
+                                "north": {
+                                  "type": "number",
+                                  "minimum": -2000,
+                                  "maximum": 2000
+                                }
+                              },
+                              "required": [
+                                "east",
+                                "north"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
                         }
                       },
                       "required": [
@@ -250564,6 +250590,32 @@
                           "pattern": "^[a-z0-9:._-]+$"
                         },
                         "maxItems": 500
+                      },
+                      "objectShiftBy": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "object",
+                            "properties": {
+                              "east": {
+                                "type": "number",
+                                "minimum": -2000,
+                                "maximum": 2000
+                              },
+                              "north": {
+                                "type": "number",
+                                "minimum": -2000,
+                                "maximum": 2000
+                              }
+                            },
+                            "required": [
+                              "east",
+                              "north"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
                       }
                     },
                     "required": [

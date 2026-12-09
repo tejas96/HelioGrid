@@ -233,6 +233,11 @@ export interface StudioDocument {
    * removed one never comes back and a later read offers only what is new. Absent: none answered.
    */
   readonly objectsSettled?: readonly string[];
+  /**
+   * For each picture not on screen, each ground thing's shift from its place in `objects`, by
+   * object id. Absent: a ground thing stands on every picture where `objects` has it.
+   */
+  readonly objectShiftBy?: Partial<Record<PicturePlace, Readonly<Record<string, GroundPoint>>>>;
 }
 
 /** A design no one has changed yet. */

@@ -1,6 +1,7 @@
 import {
   CORNERS_READ_MAX,
   FLAT_ROOF_WEARS,
+  OBJECTS_READ_MAX,
   PICTURE_CHOICES,
   PICTURE_METRES_PER_UNIT_MAX,
   PICTURE_METRES_PER_UNIT_MIN,
@@ -55,6 +56,17 @@ const roofShiftsSchema = z
     message: 'A picture holds a shift for more roofs than a design keeps.',
   });
 
+/**
+ * Each ground thing's shift from its place in `objects` on one picture not on screen, by object id
+ * (`T-M05-003`): a thing on the ground keeps its own place per picture, as a roof does. A shift for
+ * a thing that is gone is kept and ignored.
+ */
+const objectShiftsSchema = z
+  .record(uuidSchema, groundPointSchema)
+  .refine((shifts) => Object.keys(shifts).length <= OBJECTS_READ_MAX, {
+    message: 'A picture holds a shift for more things than a design keeps.',
+  });
+
 export const laidPictureSchema = z.object(laidPictureShape).strict();
 export const laidPlanSchema = z
   .object({
@@ -106,6 +118,9 @@ export const studioDocumentSchema = z
     // (`CLAUDE.md` §8). Absent: none, and no found thing answered.
     objects: siteObjectsSchema.optional(),
     objectsSettled: objectsSettledSchema.optional(),
+    // Each ground thing's place per picture: read one release before a studio writes it
+    // (`CLAUDE.md` §8). Absent: a ground thing stands on every picture where `objects` has it.
+    objectShiftBy: z.record(z.enum(PICTURE_PLACES), objectShiftsSchema).optional(),
   })
   .strict()
   .refine((document) => cornersIn(document.roofs) <= CORNERS_READ_MAX, {
