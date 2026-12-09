@@ -1,6 +1,12 @@
 'use client';
 import { type StudioScreen, sunChartAxisOf } from '@heliogrid/data/react';
-import type { SkylineAngles, SunChart, SunChartDay } from '@heliogrid/domain';
+import type {
+  CalendarDay,
+  SkylineAngles,
+  SunChart,
+  SunChartDay,
+  SunShade,
+} from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import {
   Button,
@@ -112,6 +118,16 @@ export function StudioSunChart({
   const sun = studio.sunBar.view?.sun ?? null;
   const shown = (day: SunChartDay) => `var(--scene-day-${day})`;
   const axis = sunChartAxisOf(chart);
+  // Each day's shade over the whole roof, as the time strip's line reads it: the picture alone is
+  // seen from the roof's middle.
+  const timesOf = (stretches: readonly SunShade[]) =>
+    stretches.map((stretch) => `${format.time(stretch.from.hhmm)}–${format.time(stretch.to.hhmm)}`);
+  const shadeOn = (on: CalendarDay) => {
+    const shade = studio.site.sunShadeOf(roof, on);
+    return shade === null
+      ? words.sunChartWait('none')
+      : words.sunShadeIn(timesOf(shade.part), timesOf(shade.whole));
+  };
   const x = (azimuth: number) => xRound(axis.round(azimuth));
   const ticks = axis.points.map((point, i) => ({ point, round: i * QUARTER }));
   return (
@@ -221,11 +237,7 @@ export function StudioSunChart({
               <li key={day.key}>
                 <i className="hg-sun-chart-key" data-day={day.key} aria-hidden="true" />
                 <b>{words.sunDate(day.on.day, months[day.on.month - 1] ?? '')}</b>
-                <span>
-                  {words.sunShade(
-                    day.shade.map((s) => `${format.time(s.from.hhmm)}–${format.time(s.to.hhmm)}`),
-                  )}
-                </span>
+                <span>{shadeOn(day.on)}</span>
               </li>
             ))}
           </ul>

@@ -28,8 +28,6 @@ export interface SunChartDayLine {
   readonly on: CalendarDay;
   /** The sun over the horizon that day, a point each 5 minutes. */
   readonly curve: readonly SunChartCurvePoint[];
-  /** When the roof is in shade, from and to. */
-  readonly shade: readonly { readonly from: SunClock; readonly to: SunClock }[];
 }
 
 /**

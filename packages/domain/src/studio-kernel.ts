@@ -279,7 +279,7 @@ export {
   siteBlockersOf,
   sunBlockersOf,
 } from './studio/site-sun-blockers';
-export { sunChartOf, sunDayShadeOf } from './studio/site-sun-chart';
+export { sunChartOf } from './studio/site-sun-chart';
 export {
   roofSunlightOf,
   type SunSample,

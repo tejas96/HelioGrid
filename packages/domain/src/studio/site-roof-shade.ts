@@ -13,7 +13,8 @@ import { seenFrom } from './site-sunlight';
  * A roof's shade on one day, read over the whole roof (`T-M05-002`, roof step S1): when any part of
  * it is in shade, and when all of it is. The roof's middle alone misses the shade a corner has for
  * hours. Every eye is the shade model's own (`roofEyeAt`) and sees by the chart's own rule
- * (`seenFrom`), so the line agrees with the chart at the middle and with Sunlight on every metre.
+ * (`seenFrom`): the time strip's line and the sun chart's rows read the same times, and Sunlight
+ * agrees on every metre. The chart's picture alone is drawn from the roof's middle.
  */
 
 /** A roof's shade is read every metre, as Sunlight is. */

@@ -1,5 +1,5 @@
 import type { Coordinate } from '../format/areas';
-import { type Eye, type Skyline, shadedAt, shadeStretchesBy } from './site-skyline';
+import { type Eye, shadeStretchesBy } from './site-skyline';
 import {
   type CalendarDay,
   type SunPathPoint,
@@ -44,30 +44,13 @@ function dayOf(key: SunChartDay, year: number): CalendarDay {
 }
 
 /**
- * A roof's shade on one day of the site's calendar, from the skyline it sees (the time strip's row
- * 3, and the chart's three days): the stretches of the day's own line — its sunrise to the sunset
- * after it, past midnight where it sets so late — that the sun is behind the skyline, a sample
- * each 5 minutes of the site's clock, as clock times and as shares of the line. A stretch that
- * begins at the day's first sun, or is still in shade at its last, runs to the line's own end: the
- * sun rose, or set, behind the skyline. None on a day with no line.
- */
-export function sunDayShadeOf(input: {
-  readonly skyline: Skyline;
-  readonly place: Coordinate;
-  readonly timeZone: string;
-  readonly on: CalendarDay;
-}): SunShade[] {
-  const { skyline } = input;
-  return sunDayShadeBy({
-    ...input,
-    shaded: (point) => shadedAt(skyline, point.elevationDegrees, point.azimuthDegrees),
-  });
-}
-
-/**
- * A day's shade by any test of a moment of its sun — a skyline's, or a whole roof's on the shade
- * field: the stretches of the day's own line for which `shaded` holds, a sample each 5 minutes of
- * the site's clock, as clock times and as shares of the line.
+ * A day's shade by any test of a moment of its sun — a whole roof's, read by its eyes: the
+ * stretches of the day's own line — its sunrise to the sunset after it, past midnight where it sets
+ * so late — for which `shaded` holds, a sample each 5 minutes of the site's clock, as clock times and
+ * as shares of the line. A stretch that begins at the day's first sun, or is still in shade at its
+ * last, runs to the line's own end: the sun rose, or set, behind the skyline. Two stretches with
+ * one sample of sun between them are one: a 5-minute gap is the sampling's own grain, never a
+ * shade to read apart. None on a day with no line.
  */
 export function sunDayShadeBy(input: {
   readonly place: Coordinate;
@@ -91,7 +74,7 @@ export function sunDayShadeBy(input: {
   const share = (atMs: number) =>
     Math.min(1, Math.max(0, (atMs - line.fromMs) / (line.toMs - line.fromMs)));
   return (
-    shadeStretchesBy(up, shaded)
+    joinedOverOneSample(shadeStretchesBy(up, shaded))
       // Shade at the day's last moment alone has no length: it is no stretch to say.
       .filter((stretch) => stretch.toMs > stretch.fromMs)
       .map((stretch) => ({
@@ -101,6 +84,19 @@ export function sunDayShadeBy(input: {
         toShare: setsInShade && stretch.toMs === sunset.atMs ? 1 : share(stretch.toMs),
       }))
   );
+}
+
+/** Stretches whose gap is one sample of sun, joined: a stretch ends at its first sunny sample. */
+function joinedOverOneSample(
+  stretches: readonly { fromMs: number; toMs: number }[],
+): { fromMs: number; toMs: number }[] {
+  const joined: { fromMs: number; toMs: number }[] = [];
+  for (const stretch of stretches) {
+    const last = joined[joined.length - 1];
+    if (last !== undefined && stretch.fromMs - last.toMs <= STEP_MS) last.toMs = stretch.toMs;
+    else joined.push({ ...stretch });
+  }
+  return joined;
 }
 
 /**
@@ -128,7 +124,7 @@ export function sunChartOf(input: {
         elevationDegrees,
         onHour: siteClockOf(timeZone, atMs).minute === 0,
       }));
-    return { key, on, curve, shade: sunDayShadeOf({ skyline, place, timeZone, on }) };
+    return { key, on, curve };
   });
   return { skyline, far: blockers.far, days };
 }

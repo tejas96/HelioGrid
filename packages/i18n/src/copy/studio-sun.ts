@@ -83,6 +83,19 @@ export function studioSunWords(t: T) {
     times.reduce((first, second) => t(SUN.shadeAnd, { first, second }));
   const shade = (times: readonly string[]): TranslatedText =>
     times.length === 0 ? t(SUN.noShade) : t(SUN.shade, { times: joined(times) });
+  /**
+   * A roof's shade read over the whole roof — `part` the times some of it is in shade, `all` the
+   * times all of it is. One and the same times: the roof's shade, plainly. No time of all of it:
+   * only the part's.
+   */
+  const roofShade = (part: readonly string[], all: readonly string[]): TranslatedText => {
+    const whole = part.length === all.length && part.every((time, i) => time === all[i]);
+    if (whole || part.length === 0) return shade(part);
+    const times = joined(part);
+    return all.length === 0
+      ? t(SUN.shadePart, { times })
+      : t(SUN.shadePartAll, { part: times, all: joined(all) });
+  };
   return {
     sun: t(SUN.sun),
     sunDays: t(SUN.days),
@@ -119,28 +132,14 @@ export function studioSunWords(t: T) {
       t(
         why === 'loading' ? SUN.chartLoading : why === 'failed' ? SUN.chartFailed : SUN.chartNoData,
       ),
-    sunShade: shade,
-    /**
-     * The time strip's shade line: the roof it is read for, then its shade on the day picked, read
-     * over the whole roof — `part` the times some of it is in shade, `all` the times all of it is.
-     * One and the same times: the roof's shade, plainly. No time of all of it: only the part's.
-     */
+    /** The time strip's shade line: the roof it is read for, then its shade on the day picked. */
     sunShadeOf: (
       roof: TranslatedText,
       part: readonly string[],
       all: readonly string[],
-    ): TranslatedText => {
-      const whole = part.length === all.length && part.every((time, i) => time === all[i]);
-      if (whole || part.length === 0) return t(SUN.shadeOf, { roof, shade: shade(part) });
-      const times = joined(part);
-      return t(SUN.shadeOf, {
-        roof,
-        shade:
-          all.length === 0
-            ? t(SUN.shadePart, { times })
-            : t(SUN.shadePartAll, { part: times, all: joined(all) }),
-      });
-    },
+    ): TranslatedText => t(SUN.shadeOf, { roof, shade: roofShade(part, all) }),
+    /** A day's shade over the whole roof, as the shade line says it: the sun chart's rows. */
+    sunShadeIn: roofShade,
     /** Under the shade line in the 3D view, where the height map's neighbours and trees are not drawn. */
     sunShadeNearby: t(SUN.shadeNearby),
     sunPvgisCredit: shownAsSent(PVGIS_CREDIT),
