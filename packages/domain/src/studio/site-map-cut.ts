@@ -15,6 +15,11 @@ export interface RoofCut {
   readonly outline: readonly GroundPoint[];
   readonly topM: number;
   readonly marginM: number;
+  /**
+   * A found crown's cut: inside its round too, only what stands no higher than its own top — a
+   * crown over a taller wall, or a round a little off the scan, never takes a building with it.
+   */
+  readonly upToTop?: true;
 }
 
 /** Each drawn roof's cut: its outline and its top, in the design's order. */
@@ -106,6 +111,7 @@ function mapTopInside(cells: PlacedCells, outline: readonly GroundPoint[]): numb
  * well), whichever is higher, and a little more; a taller cell is a neighbour's wall and stays.
  */
 export function mapCutTopOf(cut: RoofCut, cells: PlacedCells): number {
+  if (cut.upToTop === true) return cut.topM + TALLER_M;
   return Math.max(cut.topM, mapTopInside(cells, cut.outline)) + TALLER_M;
 }
 
@@ -128,7 +134,9 @@ export function mapCutsOf(
       at.east <= box.east &&
       at.north >= box.south &&
       at.north <= box.north &&
-      (pointInside(at, outline) || (highM <= ownTopM && distanceToRing(at, outline) <= marginM));
+      (roofCut.upToTop === true
+        ? highM <= ownTopM && (pointInside(at, outline) || distanceToRing(at, outline) <= marginM)
+        : pointInside(at, outline) || (highM <= ownTopM && distanceToRing(at, outline) <= marginM));
     return { box, cut };
   });
 }

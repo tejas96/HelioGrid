@@ -25,6 +25,7 @@ function lidarCutsOf(
     outline: cut.outline,
     reachM: cut.marginM,
     keepUpToM: Math.max(cut.topM, ...cells.map((placed) => mapCutTopOf(cut, placed))),
+    allInside: cut.upToTop !== true,
   }));
 }
 

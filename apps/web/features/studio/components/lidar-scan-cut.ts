@@ -74,6 +74,7 @@ export function cutOf(
     pen.stroke();
   }
   for (const cut of cuts) {
+    if (!cut.allInside) continue;
     pen.fillStyle = colourOf(RED_INSIDE, cut.keepUpToM);
     trace(cut.outline);
     pen.fill();

@@ -36,10 +36,22 @@ export function StudioFootSheet({
   /** The view's turn from north up, in radians: an arrow's way on the ground. */
   turnOf: () => number;
 }) {
+  const { scanCard } = studio.lidar;
+  // LiDAR's card of a scan building, read only, where no sheet stands at the foot.
+  const card =
+    scanCard === null || !lidarShown(studio) ? null : (
+      <StudioLidarScanCard
+        footRef={footRef}
+        card={scanCard}
+        studio={studio}
+        words={words}
+        map={map}
+      />
+    );
   // The Objects step's sheet is the roof's sheet, at the foot on every screen (`T-M05-003`).
   if (studio.objects.here) {
     const { picked } = studio.objects;
-    if (!objectSheetOpen(studio) || picked === null) return null;
+    if (!objectSheetOpen(studio) || picked === null) return card;
     return (
       <StudioObjectSheet
         footRef={footRef}
@@ -53,19 +65,7 @@ export function StudioFootSheet({
       />
     );
   }
-  const { scanCard } = studio.lidar;
-  if (studio.roofSheet === null) {
-    if (scanCard === null || !lidarShown(studio)) return null;
-    return (
-      <StudioLidarScanCard
-        footRef={footRef}
-        card={scanCard}
-        studio={studio}
-        words={words}
-        map={map}
-      />
-    );
-  }
+  if (studio.roofSheet === null) return card;
   if (lidarShown(studio)) {
     return (
       <StudioLidarSheet

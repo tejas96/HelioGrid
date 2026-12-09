@@ -258,7 +258,7 @@ export function ownBuildingsOf(
  */
 export type ScanTapped =
   | { readonly kind: 'roof'; readonly index: number }
-  | { readonly kind: 'building'; readonly read: ScanHeightRead | null };
+  | { readonly kind: 'building'; readonly building: SiteBuilding };
 
 /** The line of sight is read from this high down to this low, this far apart. */
 const SIGHT_TOP_M = 150;
@@ -297,15 +297,21 @@ export function scanTappedOf(
         ),
       ) === building,
   );
-  if (index >= 0) return { kind: 'roof', index };
+  return index >= 0 ? { kind: 'roof', index } : { kind: 'building', building };
+}
+
+/** A scan building's height from its ground, read where the line-up puts the map now. */
+export function scanBuildingReadOf(
+  site: SiteGrids,
+  building: SiteBuilding,
+  lineUp: SiteLineUp,
+): ScanHeightRead | null {
   const corners = building.outline.map((c) => ({
     east: c.east + lineUp.east,
     north: c.north + lineUp.north,
   }));
   const read = roofDataReadsOf([{ id: 'tapped', corners }], site, lineUp).tapped;
-  if (read?.kind === 'roof' && read.clear) {
-    return { kind: 'building', read: { kind: 'height', heightM: read.heightM } };
-  }
+  if (read?.kind === 'roof' && read.clear) return { kind: 'height', heightM: read.heightM };
   const range = roofScanRangeOf(corners, site, lineUp);
-  return { kind: 'building', read: range === null ? null : { kind: 'range', ...range } };
+  return range === null ? null : { kind: 'range', ...range };
 }

@@ -168,7 +168,7 @@ export function useLidar(input: LidarInput): {
   }, [site.reads]);
   const readAt = site.reads === null ? liftNow : readLift;
   const placed = useSystemPlaces({ ...input, buildings, fits });
-  const scanTap = useLidarScanTap(view.on && scan === 'in', site, document);
+  const scanTap = useLidarScanTap(view.on && scan === 'in' && !input.topView, site, document);
   useTimeBarHeld(lidarHoldsStrip(view), input.sun);
 
   const picks = useMemo(
@@ -194,7 +194,7 @@ export function useLidar(input: LidarInput): {
     setMovedM,
     setMapDrag,
     scanAt: scanTap.scanAt,
-    setScanCard: scanTap.setCard,
+    setScanTapped: scanTap.setTapped,
   });
   const preview = useMemo(() => previewOf({ base, roots, drag }), [base, roots, drag]);
   const { held } = input;
@@ -256,7 +256,7 @@ export function useLidar(input: LidarInput): {
       // A sheet whose height in hand is refused stays open, and LiDAR waits for it.
       if (!input.closeOpen()) return;
       if (!view.on && input.topView) input.see('3d');
-      scanTap.setCard(null);
+      scanTap.setTapped(null);
       moves.toggle(rowsAtFoot);
     },
     off: () => {

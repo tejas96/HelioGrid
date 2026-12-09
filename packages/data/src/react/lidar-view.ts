@@ -106,6 +106,8 @@ export interface LidarCut {
   readonly outline: readonly GroundPoint[];
   readonly reachM: number;
   readonly keepUpToM: number;
+  /** Everything inside the outline goes; else, inside it too, only what stands to `keepUpToM`. */
+  readonly allInside: boolean;
 }
 
 /** The scan's cuts: under the drawn roofs, and under each found thing turned to cast no shade. */

@@ -131,6 +131,7 @@ export function objectShadeOf(
         outline: cutOutlineOf(object),
         topM: footM + object.height.metres,
         marginM: THING_CUT_MARGIN_M,
+        ...(fromModel ? { upToTop: true as const } : {}),
       });
     }
   }

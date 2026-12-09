@@ -10,6 +10,7 @@ import {
   type LidarView,
   roofHeightReset,
   type SightAt,
+  type SiteBuilding,
   type SiteLineUp,
   type StudioDocument,
   truePlacesGivenBack,
@@ -22,7 +23,7 @@ import {
   roofsMoved,
   type ScanTapped,
 } from '@heliogrid/domain/studio-kernel';
-import type { LidarMoves, LidarScanCard } from './lidar-view';
+import type { LidarMoves } from './lidar-view';
 
 /**
  * LiDAR's moves (`T-M05-002`, LiDAR made simple): the view's events, and a roof's building moved
@@ -78,8 +79,8 @@ export interface LidarHands {
   readonly hitAt: (at: SightAt, beside: SightAt) => number | null;
   /** What a line of sight meets on the scan where no drawn roof stands. */
   readonly scanAt: (at: SightAt) => ScanTapped | null;
-  /** The scan building's card, shown or put away. */
-  readonly setScanCard: (card: LidarScanCard | null) => void;
+  /** The scan building whose card shows, or none. */
+  readonly setScanTapped: (building: SiteBuilding | null) => void;
 }
 
 export function lidarMovesOf(hands: LidarHands): Omit<LidarMoves, 'retryScan'> {
@@ -120,8 +121,8 @@ export function lidarMovesOf(hands: LidarHands): Omit<LidarMoves, 'retryScan'> {
   };
   // A roof tapped opens its sheet; on a phone the rows at the foot close for it.
   const tapRoof = (index: number) => {
+    hands.setScanTapped(null);
     if (!hands.buildings.some((one) => one.members.includes(index))) return;
-    hands.setScanCard(null);
     dispatch({ kind: 'roof_tapped' });
     hands.openRoof(index);
   };
@@ -148,9 +149,9 @@ export function lidarMovesOf(hands: LidarHands): Omit<LidarMoves, 'retryScan'> {
         return;
       }
       hands.closeRoof();
-      hands.setScanCard(scan?.kind === 'building' ? { read: scan.read } : null);
+      hands.setScanTapped(scan?.kind === 'building' ? scan.building : null);
     },
-    closeScan: () => hands.setScanCard(null),
+    closeScan: () => hands.setScanTapped(null),
     pickedAt: (at, beside) => {
       const index = hands.hitAt(at, beside);
       return index !== null && picked.includes(index) ? index : null;

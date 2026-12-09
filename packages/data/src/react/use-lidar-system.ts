@@ -1,6 +1,5 @@
 import {
   type History,
-  historyWithObjectsRiding,
   historyWithTruePlaces,
   type LidarView,
   MESSAGE_DWELL_MS,
@@ -64,7 +63,7 @@ export function useSystemPlaces(input: {
     if (!view.on || fits === null || now === null) return;
     const moves = sureMovesOf(now.present, buildings, fits);
     // The things on a roof the system places ride with it, as on any person's move.
-    const next = historyWithObjectsRiding(now, historyWithTruePlaces(now, moves));
+    const next = historyWithTruePlaces(now, moves);
     if (next === now) return;
     const steps = truePlaceStepsOf(now.present, moves);
     const count = buildings
