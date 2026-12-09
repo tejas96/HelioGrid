@@ -2,7 +2,14 @@
 import { type StudioScreen, sunChartAxisOf } from '@heliogrid/data/react';
 import type { SkylineAngles, SunChart, SunChartDay } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, landFocusOn, ShellGlyph, useFormat } from '@heliogrid/ui';
+import {
+  Button,
+  IconButton,
+  landFocusOn,
+  ShellGlyph,
+  useDesktopShell,
+  useFormat,
+} from '@heliogrid/ui';
 import { type Ref, useEffect, useRef } from 'react';
 import { useFocusBack } from '../hooks/use-focus-back';
 import { usePauseWhenHidden } from '../hooks/use-pause-hidden';
@@ -257,19 +264,22 @@ const shadeLine = () => document.querySelector<HTMLElement>('button.hg-time-shad
 
 /**
  * The sun at the foot: the time strip, and the chart while open. Where the tools stand beside it
- * the strip stays under the chart, its handle moving the chart's dot; on an upright phone the foot
- * holds one thing at a time (the owner's rule), so the chart stands there alone with its ×, and the
- * strip comes back as it closes.
+ * the strip stays under the chart, its handle moving the chart's dot; on a phone the foot holds one
+ * thing at a time (the owner's rule), so while the chart is open the strip steps aside and comes
+ * back as it closes — upright, where the chart takes the foot, and sideways too, where the two
+ * would else meet.
  */
 export function StudioSunFoot(props: Parameters<typeof StudioSunChart>[0]) {
   usePauseWhenHidden(props.studio.sunBar.playing, props.studio.moves.pauseSun);
   const { chart } = props.studio.sunBar;
   // The chart closed while it held the focus: the focus goes back to the shade line that opened it.
   useFocusBack(chart, shadeLine);
+  // A phone either way up: its foot is too small for the strip and the chart together.
+  const onPhone = useDesktopShell() === false;
   const alone = props.phone && chart;
   return (
     <>
-      {alone ? null : (
+      {chart && onPhone ? null : (
         <StudioTimeStrip
           studio={props.studio}
           words={props.words}

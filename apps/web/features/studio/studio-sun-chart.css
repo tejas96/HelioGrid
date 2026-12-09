@@ -17,6 +17,8 @@
   justify-self: center;
   inline-size: 100%;
   --hg-sun-chart-foot: 0px;
+  /* As every panel at a phone's foot: half the screen it sees, with the keyboard up half what shows. */
+  max-block-size: calc(var(--hg-seen-height, 100dvh) / 2);
 }
 
 .hg-sun-chart-svg {

@@ -26,6 +26,9 @@
   --hg-time-shadow: 0 var(--hg-studio-line) var(--sp-0-5)
     color-mix(in srgb, var(--scene-shade) 70%, transparent);
   isolation: isolate;
+  /* The bottom row's 44 px tap reaches past its pill: the strip stands that much and a little more
+     above the foot's edge, so the whole tap stays clear of a phone's home bar. */
+  margin-block-end: calc(max(0px, (var(--touch-min) - var(--studio-piece)) / 2) + var(--sp-1));
   /* Only its parts take a press: the scene between them stays the scene's. */
   pointer-events: none;
   animation: hg-sheet-up var(--dur-emphasised) var(--ease-enter) 1 both;
