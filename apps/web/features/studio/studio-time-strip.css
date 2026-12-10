@@ -16,8 +16,9 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   column-gap: var(--sp-2);
-  /* A little room between the rows, so a chip never touches the row under it. */
-  row-gap: calc(var(--sp-1) + var(--sp-0-5));
+  /* Room between the rows for both rows' 44 px targets: each reaches half a target's spare room
+     past its piece, so a press just under a chip is never the row under it. */
+  row-gap: calc(var(--touch-min) - var(--studio-piece));
   inline-size: min(100%, calc(var(--sp-24) * 5));
   min-inline-size: 0;
   box-sizing: border-box;
@@ -192,6 +193,13 @@
   margin-block: calc((var(--studio-piece) - var(--touch-min)) / 2);
 }
 
+/* An upright phone's row reaches into the studio's edge room, its pieces where they were, so the
+   row that scrolls does not cut off the last button's target. */
+.hg-time-strip[data-alone="true"] .hg-time-days {
+  margin-inline: calc(var(--studio-edge) * -1);
+  padding-inline: var(--studio-edge);
+}
+
 /* Between and beside the chips, the scene takes the press. */
 .hg-time-strip > .hg-time-days {
   pointer-events: none;
@@ -264,7 +272,8 @@
 .hg-time-calendar {
   position: absolute;
   z-index: 3;
-  inset-block-end: calc(100% + var(--studio-gap));
+  /* Clear of the day chips' targets, which reach half a target's spare room over the strip. */
+  inset-block-end: calc(100% + (var(--touch-min) - var(--studio-piece)) / 2);
   inset-inline-start: 50%;
   transform: translateX(-50%);
   padding: var(--sp-2);

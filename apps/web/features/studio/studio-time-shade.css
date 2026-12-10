@@ -89,19 +89,10 @@
   margin-inline-start: calc(var(--touch-min) - var(--studio-piece) - var(--sp-1));
 }
 
-/* The phone's row has no room for that spacing: the two buttons keep the row's gap, each target
-   reaching half of it toward a neighbour (the info button's its full spare room at the row's end),
-   so no target lies over the date chip or the other button. */
-.hg-time-strip[data-alone="true"] .hg-time-icon {
-  margin-inline-start: 0;
-}
-
-.hg-time-strip[data-alone="true"] .hg-time-chart::before {
-  inset-inline: calc(var(--sp-1) / -2);
-}
-
-.hg-time-strip[data-alone="true"] .hg-time-info::before {
-  inset-inline-start: calc(var(--sp-1) / -2);
+/* An upright phone's row has room for that spacing only with the date chip's date alone: its
+   calendar glyph is left out there, and the chip still opens the calendar. */
+.hg-time-strip[data-alone="true"] .hg-time-date > svg {
+  display: none;
 }
 
 .hg-time-icon[aria-expanded="true"] {
@@ -122,11 +113,12 @@
 }
 
 /* The shade times on demand: a small popover over the strip's end, under which the info button
-   stands; it rises in as a sheet does. */
+   stands; it rises in as a sheet does. It stands clear of the day chips' targets, which reach half
+   a target's spare room over the strip. */
 .hg-time-tip {
   position: absolute;
   z-index: 3;
-  inset-block-end: calc(100% + var(--studio-gap));
+  inset-block-end: calc(100% + (var(--touch-min) - var(--studio-piece)) / 2);
   inset-inline-end: 0;
   inline-size: max-content;
   max-inline-size: min(100%, calc(var(--sp-24) * 4));
@@ -141,6 +133,8 @@
   inset-inline-end: calc(var(--studio-piece) / 2 - calc(var(--sp-1) + var(--sp-0-5)));
   border: calc(var(--sp-1) + var(--sp-0-5)) solid transparent;
   border-block-start-color: color-mix(in srgb, var(--scene-sun-glass) 88%, transparent);
+  /* Its clear lower half hangs over the info button: a press there is the button's. */
+  pointer-events: none;
 }
 
 /* The popover's card: the strip's dark glass, its words in two short lines. */
@@ -162,11 +156,11 @@
   box-shadow: var(--e2);
 }
 
-/* A retry's 44 px target, kept above and below the thin row. */
+/* A retry's 44 px target, kept above the thin row: under it stand the day chips' own. */
 button.hg-time-shade-line::before {
   content: "";
   position: absolute;
-  inset-block: min(0px, calc((var(--studio-piece) - var(--touch-min)) / 2));
+  inset-block: min(0px, calc(var(--studio-piece) - var(--touch-min))) 0;
   inset-inline: 0;
 }
 
