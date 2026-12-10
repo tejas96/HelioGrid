@@ -23,10 +23,8 @@
   min-inline-size: 0;
   box-sizing: border-box;
   color: var(--scene-mark);
-  /* The fill of a part that holds words, and the soft shade under a mark that stands bare. */
+  /* The fill of every part that holds words. */
   --hg-time-fill: color-mix(in srgb, var(--scene-sun-glass) 64%, transparent);
-  --hg-time-shadow: 0 var(--hg-studio-line) var(--sp-0-5)
-    color-mix(in srgb, var(--scene-shade) 70%, transparent);
   isolation: isolate;
   /* The bottom row's 44 px tap reaches past its pill: the strip stands that much and a little more
      above the foot's edge, so the whole tap stays clear of a phone's home bar. */
@@ -146,14 +144,20 @@
     0 0 var(--sp-4) var(--scene-sun-noon);
 }
 
-/* Sunrise and sunset at the line's two ends, where there is room. */
+/* First and last light at the line's two ends, where there is room. */
 .hg-time-end {
   flex-shrink: 0;
   font-size: var(--fs-caption);
   font-weight: var(--fw-medium);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  text-shadow: var(--hg-time-shadow);
+  /* Words on the strip's own small glass, as the time's, so they read over the brightest scene. */
+  display: inline-flex;
+  align-items: center;
+  block-size: var(--studio-piece);
+  padding-inline: var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--hg-time-fill);
 }
 
 /* The time: fixed at the line's end, so it never jumps as the sun moves. */
@@ -176,28 +180,19 @@
 }
 
 /* Row 1: the days, always in view, one tap each; the last chip is the date of the day picked.
-   Where the words are long (Hindi, Marathi on a phone) the row scrolls sideways; no word clips. */
+   Where the room is narrow (English, 360 px or less), the two round buttons move up a line,
+   under their popovers. Lines and ends keep a target's spare room, so every target stays whole. */
 .hg-time-days {
   grid-column: 1 / -1;
   grid-row: 1;
   display: flex;
+  flex-wrap: wrap-reverse;
   align-items: center;
   justify-content: safe center;
-  gap: var(--sp-1);
+  column-gap: var(--sp-1);
+  row-gap: calc(var(--touch-min) - var(--studio-piece));
   min-inline-size: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-  /* A row that scrolls clips what reaches past it, so its box is a tap high and pulled back to a
-     piece: the chips' 44 px targets stay whole, and the rows keep their places. */
-  padding-block: calc((var(--touch-min) - var(--studio-piece)) / 2);
-  margin-block: calc((var(--studio-piece) - var(--touch-min)) / 2);
-}
-
-/* An upright phone's row reaches into the studio's edge room, its pieces where they were, so the
-   row that scrolls does not cut off the last button's target. */
-.hg-time-strip[data-alone="true"] .hg-time-days {
-  margin-inline: calc(var(--studio-edge) * -1);
-  padding-inline: var(--studio-edge);
+  padding-inline: max(0px, calc((var(--touch-min) - var(--studio-piece)) / 2 - var(--studio-edge)));
 }
 
 /* Between and beside the chips, the scene takes the press. */

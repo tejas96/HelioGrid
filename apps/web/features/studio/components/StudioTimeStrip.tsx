@@ -90,7 +90,7 @@ const Days = memo(function Days({
         {dateOf(date)}
       </Pressable>
       {shade ? (
-        <>
+        <span className="hg-time-tools">
           <Pressable
             className="hg-time-chip hg-time-icon hg-time-chart"
             accessibilityRole="button"
@@ -119,7 +119,7 @@ const Days = memo(function Days({
               </>
             )}
           </Pressable>
-        </>
+        </span>
       ) : null}
     </div>
   );
