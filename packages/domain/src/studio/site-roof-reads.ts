@@ -16,7 +16,8 @@ import {
   ringBox,
 } from './site-grid';
 import type { RoofDataRead, ScanHeightRead } from './site-heights';
-import { roofFitOf } from './site-roof-fit';
+import { outlinesOf, shareOnOutlines } from './site-outline-cover';
+import { EDGE_INSET_M, roofFitOf } from './site-roof-fit';
 import type { SunBlockers } from './site-sun-blockers';
 import type { RoofSunlight } from './site-sun-shown';
 import { roofSunlightOf, yearSunSamples } from './site-sunlight';
@@ -171,6 +172,7 @@ export function roofDataReadsOf(
 ): Record<string, RoofDataRead> {
   const shift = lineUp ?? { east: 0, north: 0, lift: 0 };
   const reads: Record<string, RoofDataRead> = {};
+  const outlines = outlinesOf(site.buildings.map((building) => building.outline));
   for (const roof of roofs) {
     // The map moved by the line-up: a spot of the roof reads the map where it lay before the move.
     const corners = roof.corners.map((c) => ({
@@ -191,6 +193,7 @@ export function roofDataReadsOf(
             slopeDeg: fit.slopeDeg,
             facingDeg: fit.facingDeg,
             clear: fit.clear,
+            onBuilding: shareOnOutlines(corners, outlines, EDGE_INSET_M),
           };
   }
   return reads;

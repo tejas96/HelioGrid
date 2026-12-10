@@ -74,6 +74,11 @@ export interface StudioMoves
   closeFull(): void;
   /** The camera's view of the model: the top, the 3D view or a side. */
   see(view: StudioView): void;
+  /**
+   * Match a corner, from a roof's sheet that says its height may be off: the sheet closes, then the
+   * top view, the straight-down picture, and Match a corner's first tap.
+   */
+  matchCorner(): void;
   /** The three pictures shown or put away. */
   showPictures(open: boolean): void;
   /** The phone's system back (`studioBack`): `false` with nothing open to close. */

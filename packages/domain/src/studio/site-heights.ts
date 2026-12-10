@@ -1,5 +1,6 @@
 import type { Roof, StudioDocument } from './document';
 import type { History } from './history';
+import { lineUpAppliesTo } from './line-up-sheet';
 import { roofOn } from './picture-places';
 import { ROOF_HEIGHT_STEP_M } from './roof-height';
 import { roofKindOf, standsOn } from './roof-kind';
@@ -25,8 +26,27 @@ export type RoofDataRead =
       readonly slopeDeg: number;
       readonly facingDeg: number | null;
       readonly clear: boolean;
+      /** How much of the roof lies on the map's building outlines, 0 to 1, where it is read. */
+      readonly onBuilding: number;
     }
   | { readonly kind: 'no_building' };
+
+/**
+ * A roof with less than this share on the map's buildings, inside its edge band, is read off its
+ * building: the sky picture leans, or the map is not lined up. Its height is in doubt — the cells
+ * off the building pull the read down, and a slope is read across the building's edge (a roof
+ * 73 % on its building read 0 m). On ten sites' roofs, those on a map lined up to them stood at
+ * 97 % and more; those partly off at 65 to 83 %.
+ */
+export const ON_BUILDING_MIN = 0.9;
+
+/**
+ * The read stands partly off the map's buildings: its height is in doubt, whatever it says. One
+ * with none of it on a building is not: the map holds no building there — a shed or a carport it
+ * missed — or reads it off any building, which the unclear and no-building lines already say.
+ */
+export const readOffBuilding = (read: RoofDataRead | undefined): boolean =>
+  read?.kind === 'roof' && read.onBuilding > 0 && read.onBuilding < ON_BUILDING_MIN;
 
 /**
  * The height map's reads of a design's roofs, by roof id, the corners each was read at, and the
@@ -153,6 +173,11 @@ export interface SiteFit {
   readonly clear: boolean;
   /** The read is a flat deck's level: its height stands even where the fit was unclear. */
   readonly level: boolean;
+  /**
+   * The roof lies mostly off the map's buildings where a line-up moves the map under it: the map
+   * reads it off its building, and lining up the picture is the way to its height.
+   */
+  readonly off: boolean;
 }
 
 /** The fit of the map against roof `index` standing at `metres`; `null` with no read of it. */
@@ -167,22 +192,29 @@ export function siteFitOf(
   const roof = document.roofs[index];
   const read = roof === undefined || reads === null ? undefined : readOf(document, roof, reads);
   if (mapM === null || read?.kind !== 'roof') return null;
-  return fitOf(read, mapM, metres);
+  return fitOf(read, mapM, metres, readOffBuilding(read) && lineUpAppliesTo(document));
 }
 
 const fitOf = (
   read: Extract<RoofDataRead, { kind: 'roof' }>,
   mapM: number,
   metres: number,
-): SiteFit => ({ mapM, byM: toCm(mapM - metres), clear: read.clear, level: read.slopeDeg === 0 });
+  off: boolean,
+): SiteFit => ({
+  mapM,
+  byM: toCm(mapM - metres),
+  clear: read.clear,
+  level: read.slopeDeg === 0,
+  off,
+});
 
 /**
  * The fit of one read against a roof on the ground standing at `metres` — LiDAR's own read of a
  * roof where the scan sees it, judged as the map's read is: by the height slider's step. `null`
- * where it reads no roof.
+ * where it reads no roof. Where the scan stands against the roof is LiDAR's own to say.
  */
 export function readFitOf(read: RoofDataRead | undefined, metres: number): SiteFit | null {
-  return read?.kind === 'roof' ? fitOf(read, toStep(read.heightM), metres) : null;
+  return read?.kind === 'roof' ? fitOf(read, toStep(read.heightM), metres, false) : null;
 }
 
 /** How many roofs a roof stands on, down to the ground. */
@@ -258,19 +290,21 @@ function sameBut(a: object, b: object, but: readonly string[]): boolean {
 export const FAR_FROM_MAP_M = 1.5;
 
 /**
- * The one line the roof's sheet says of the map (board G21): its read unclear, or the map far
- * above or below the roof.
+ * The one line the roof's sheet says of the map (board G21): the roof off the map's building, its
+ * read unclear, or the map far above or below the roof.
  */
-export type SiteFitLine = 'unclear' | 'above' | 'below';
+export type SiteFitLine = 'off' | 'unclear' | 'above' | 'below';
 
 /**
- * The map far above or below the roof is said first, with the map's height to use — where that
- * height is one to trust: a clear read, or a flat deck's level. Else an unclear read is said. How
- * far the scan sits from a roof near it is LiDAR's to show, where the two stand together
- * (`T-M05-002g`).
+ * A roof off the map's building is said first, with the way to line the picture up: the map's
+ * height there is not the roof's, so it is never offered. Then the map far above or below the roof,
+ * with the map's height to use — where that height is one to trust: a clear read, or a flat deck's
+ * level. Else an unclear read is said. How far the scan sits from a roof near it is LiDAR's to
+ * show, where the two stand together (`T-M05-002g`).
  */
 export function siteFitLineOf(fit: SiteFit | null): SiteFitLine | null {
   if (fit === null) return null;
+  if (fit.off) return 'off';
   if ((fit.clear || fit.level) && Math.abs(fit.byM) >= FAR_FROM_MAP_M) {
     return fit.byM > 0 ? 'above' : 'below';
   }
@@ -278,11 +312,28 @@ export function siteFitLineOf(fit: SiteFit | null): SiteFitLine | null {
 }
 
 /** The lines that say the map stands far from the roof: the roof's shade is in doubt. */
-export type SiteFarLine = Exclude<SiteFitLine, 'unclear'>;
+export type SiteFarLine = Exclude<SiteFitLine, 'off' | 'unclear'>;
 export const siteFarLineOf = (fit: SiteFit | null): SiteFarLine | null => {
   const line = siteFitLineOf(fit);
-  return line === 'unclear' ? null : line;
+  return line === 'above' || line === 'below' ? line : null;
 };
+
+/**
+ * The roofs the map reads off their buildings where a line-up moves the map under them, by id: each
+ * as it stands, its read made at its own corners. A hole or a dormer never takes the map's height,
+ * so its read says nothing here.
+ */
+export function roofsOffBuildingOf(
+  document: StudioDocument,
+  reads: SiteReads | null,
+): readonly string[] {
+  if (reads === null || !lineUpAppliesTo(document)) return [];
+  return document.roofs.flatMap((roof) => {
+    const kind = roofKindOf(roof);
+    if (kind === 'hole' || kind === 'dormer') return [];
+    return readOffBuilding(readOf(document, roof, reads)) ? [roof.id] : [];
+  });
+}
 
 /** A scan building's height from its ground, as LiDAR's card says it: one, or its low and high. */
 export type ScanHeightRead =

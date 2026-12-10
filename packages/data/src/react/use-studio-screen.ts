@@ -182,7 +182,10 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
       return closed;
     },
   });
-  const unclear = useMemo(() => unclearReadsOf(site.reads), [site.reads]);
+  const unclear = useMemo(
+    () => unclearReadsOf(site.reads, site.roofsOff),
+    [site.reads, site.roofsOff],
+  );
   const { model, stairsMoment, roofNames } = useModelDrawn({
     ...{ shown, facts, pin, sheet, stairs, seen, units, unclear, grounds: lidar.grounds },
     unchanged: (history?.past.length ?? 0) === 0,

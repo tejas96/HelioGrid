@@ -1,9 +1,8 @@
 import type { Roof } from './document';
 import type { GroundPoint } from './ground';
 import type { BuildingScanFit } from './roof-buildings';
-import { pointInside } from './roof-shape';
 import type { SiteBuilding, SiteLineUp } from './site-data';
-import { ringBox } from './site-grid';
+import { coverAt, type Outline, outlinesOf, samplesOf } from './site-outline-cover';
 import { roofDataReadsOf, roofScanRangeOf, type SiteGrids } from './site-roof-reads';
 
 /**
@@ -19,58 +18,10 @@ import { roofDataReadsOf, roofScanRangeOf, type SiteGrids } from './site-roof-re
 export const SCAN_REACH_M = 5;
 const COARSE_STEP_M = 0.5;
 const FINE_STEP_M = 0.1;
-/** The roofs are sampled on a grid this fine. */
-const SAMPLE_M = 0.5;
 /** A shift must cover this much more than where it stands, and move it this far, to be one. */
 const BETTER_BY = 1.05;
 const MOVE_MIN_M = 0.1;
 const CM = 100;
-
-interface Outline {
-  readonly ring: readonly GroundPoint[];
-  readonly west: number;
-  readonly east: number;
-  readonly south: number;
-  readonly north: number;
-}
-
-/** The sample points inside a building's roofs. */
-function samplesOf(roofs: readonly Pick<Roof, 'corners'>[]): GroundPoint[] {
-  const points: GroundPoint[] = [];
-  for (const { corners } of roofs) {
-    const box = ringBox(corners);
-    for (let east = box.west + SAMPLE_M / 2; east < box.east; east += SAMPLE_M) {
-      for (let north = box.south + SAMPLE_M / 2; north < box.north; north += SAMPLE_M) {
-        const point = { east, north };
-        if (pointInside(point, corners)) points.push(point);
-      }
-    }
-  }
-  return points;
-}
-
-/** How many of the points, moved by `shift`, fall on the scan's buildings. */
-function coverAt(points: readonly GroundPoint[], outlines: readonly Outline[], shift: GroundPoint) {
-  let count = 0;
-  for (const point of points) {
-    const east = point.east + shift.east;
-    const north = point.north + shift.north;
-    for (const outline of outlines) {
-      if (
-        east < outline.west ||
-        east > outline.east ||
-        north < outline.south ||
-        north > outline.north
-      )
-        continue;
-      if (pointInside({ east, north }, outline.ring)) {
-        count += 1;
-        break;
-      }
-    }
-  }
-  return count;
-}
 
 const toCm = (metres: number) => Math.round(metres * CM) / CM;
 
@@ -190,13 +141,7 @@ export function scanFitsOf(input: {
   readonly lineUp: SiteLineUp;
 }): BuildingScanFit[] {
   const { lineUp } = input;
-  const outlines: Outline[] = input.outlines.map((outline) => {
-    const ring = outline.map((p) => ({
-      east: p.east + lineUp.east,
-      north: p.north + lineUp.north,
-    }));
-    return { ring, ...ringBox(ring) };
-  });
+  const outlines = outlinesOf(input.outlines, lineUp);
   return input.buildings.map((building) => {
     const { shift, beyondReach, cover } =
       outlines.length === 0 ? NO_FIT : scanShiftOf(samplesOf(building.ground), outlines);

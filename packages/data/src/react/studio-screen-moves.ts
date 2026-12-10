@@ -133,6 +133,15 @@ export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
     pictureChecked: () => setPictureSeen(true),
     closeFull,
     see,
+    matchCorner: () => {
+      // The roof's sheet closes — Match a corner's steps are said in the foot it held — and the
+      // top view is taken. Its roof is let go after both, as the top view picks the sheet's roof:
+      // a tap on a corner is the match's, never a grip on the roof.
+      if (parts.roofSheet !== null && !sheet.moves.done()) return;
+      see('top');
+      act({ kind: 'let_go' });
+      parts.lineUp.moves.lineUp(true);
+    },
     draw,
     showPictures: setPicturesOpen,
     back: () =>

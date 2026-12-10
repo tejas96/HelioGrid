@@ -5,6 +5,7 @@ import {
   studioOpenOf,
 } from '@heliogrid/data/react';
 import type { RefObject } from 'react';
+import { sheetCardOf } from './StudioSheetFit';
 
 /** The picked thing's sheet is open: it holds the foot as a roof's sheet does (`T-M05-003`). */
 export function objectSheetOpen(studio: StudioScreen): boolean {
@@ -33,8 +34,8 @@ export function footHolderNow(studio: StudioScreen): FootHolder {
  */
 export function footRoomKey(studio: StudioScreen, holder: FootHolder): string {
   const sheet = studio.roofSheet;
-  const far = sheet !== null && studio.sunShadeFar?.roof === sheet.roof;
-  return far ? `${holder}:far` : holder;
+  const card = sheet === null ? null : sheetCardOf(studio, sheet);
+  return card === null ? holder : `${holder}:${card}`;
 }
 
 /**

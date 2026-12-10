@@ -34,6 +34,7 @@ import { useContext, useEffect, useMemo, useState } from 'react';
 import { SiteReaderContext } from './site-readers';
 import type { StudioSaveState } from './studio-save-queue';
 import { useAutomaticLineUp } from './use-automatic-line-up';
+import { useRoofsOff } from './use-roofs-off';
 import { useSiteData } from './use-site-data';
 import { useSiteLayers } from './use-site-layers';
 import { useSiteSunReads } from './use-site-sun-reads';
@@ -190,6 +191,8 @@ export function useSiteHeights(input: {
   // One object while what it shows and acts on stays: a slider elsewhere leaves the parts that
   // show the site as they were. Its moves read the newest design through `latest` as they run.
   const { change, straightDown, editable } = input;
+  // The roofs the map reads off their buildings: the foot's line-up note says so.
+  const roofsOff = useRoofsOff(document, site);
   const view = useMemo(() => {
     const edit = (made: (now: StudioDocument) => StudioDocument) => {
       const now = latest.current;
@@ -215,6 +218,11 @@ export function useSiteHeights(input: {
         const line = siteFitLineOf(fit);
         return fit === null || line === null ? null : { ...fit, line };
       },
+      /**
+       * The roofs the map reads off their buildings, by id: a line-up would bring them on. `null`
+       * until the map has read the roofs once.
+       */
+      roofsOff,
       /** How far the map is moved onto the picture: what the map draws or casts follows it. */
       lineUp: lineUp ?? NO_SHIFT,
       /** The studio's own line-up; `null` where it found none, or has not yet. */
@@ -253,6 +261,8 @@ export function useSiteHeights(input: {
       mapBack: () => edit(lineUpCleared),
       /** Google's straight-down picture shows; it is a sky picture of Google's. */
       straightDown,
+      /** Google gave a straight-down picture for the site: the one a line-up is made on. */
+      hasStraightDown: grid !== null,
       /** The straight-down picture picked, or the sky picture: each roof at its place there. */
       showStraightDown: (on: boolean) => {
         if (!editable) return;
@@ -265,6 +275,7 @@ export function useSiteHeights(input: {
     say,
     facts,
     document,
+    roofsOff,
     lineUp,
     automatic,
     automaticRead,
@@ -283,6 +294,7 @@ export function useSiteHeights(input: {
     latest,
     change,
     straightDown,
+    grid,
     editable,
   ]);
   return view;

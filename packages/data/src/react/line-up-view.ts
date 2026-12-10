@@ -40,6 +40,11 @@ export interface LineUpScreen {
   readonly tagShown: boolean;
   /** The Picture menu offers Line up: an editor, in the top view, with a roof to line up to. */
   readonly canLineUp: boolean;
+  /**
+   * An editor may line the roofs up from any view — a roof's sheet offers Match a corner — where a
+   * line-up moves the map under them.
+   */
+  readonly mayLineUp: boolean;
   readonly moves: LineUpMoves;
 }
 
@@ -48,8 +53,11 @@ export interface LineUpMoves {
   open(match: boolean): void;
   /** Done, × or Esc: what was moved stays, and Undo takes it back. */
   close(): void;
-  /** Line up, from the Picture menu: the straight-down picture, then the sheet. */
-  lineUp(): void;
+  /**
+   * Line up, from the Picture menu, or Match a corner (`match`) from a roof's sheet: the
+   * straight-down picture, then the sheet once it shows in the top view.
+   */
+  lineUp(match: boolean): void;
   compare(share: number): void;
   /**
    * An arrow, `screenEast` and `screenNorth` as it points on a view turned `turn` radians: 10 cm
