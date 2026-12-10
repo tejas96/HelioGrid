@@ -7,6 +7,7 @@ import {
   type SunPosition,
   sceneLightOf,
   sceneSkyOf,
+  sunMorningOf,
   towardSunOf,
 } from '@heliogrid/domain';
 
@@ -44,6 +45,8 @@ export interface SunSkyNow {
   } | null;
   /** The sky by the true sun's height (R17); `null` in LiDAR, which stays dark. */
   readonly sky: SceneSky | null;
+  /** Level on the horizon toward the true sun, up or down: where the sky's sunrise bloom stands. */
+  readonly side: TowardSun | null;
 }
 
 /** The scene's light: where it comes from, and the domain's shares of it (S2.3). */
@@ -71,7 +74,7 @@ const drawnToward = (sun: SunPosition): TowardSun =>
   towardSunOf({ ...sun, elevationDegrees: Math.max(0, sun.elevationDegrees) });
 
 const NO_DAY: SunSkyDay = { path: [], noon: null, ghosts: [], dots: [] };
-const NO_SUN: SunSkyNow = { sun: null, sky: null };
+const NO_SUN: SunSkyNow = { sun: null, sky: null, side: null };
 
 /** The day's part for the strip's day; LiDAR stays dark (R11): its light alone, nothing drawn. */
 export function sunSkyDayOf(
@@ -112,6 +115,8 @@ export function sunSkyNowOf(
             warmth: sceneLightOf(sun.elevationDegrees).warmth,
             at: line.at,
           },
-    sky: sceneSkyOf(view.trueSun.elevationDegrees),
+    // Morning's sky or evening's, by the side of the sky the sun stands on.
+    sky: sceneSkyOf(view.trueSun.elevationDegrees, sunMorningOf(view.trueSun.azimuthDegrees)),
+    side: towardSunOf({ ...view.trueSun, elevationDegrees: 0 }),
   };
 }

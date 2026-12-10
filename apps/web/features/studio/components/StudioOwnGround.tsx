@@ -2,6 +2,7 @@
 import type { StudioPicture } from '@heliogrid/data/react';
 import { useEffect, useState } from 'react';
 import { CanvasTexture, Matrix3, SRGBColorSpace } from 'three';
+import { useGroundTinted } from './ground-tint';
 import type { RoofTopPicture } from './photo-reader';
 
 /**
@@ -154,6 +155,8 @@ export function StudioOwnGround({
     onTop(built === null ? null : roofTopOf(built, laid));
     return () => onTop(null);
   }, [built, laid, onTop]);
+  // Your picture takes the hour's tint as the sky picture does (`GroundTint`).
+  const tinted = useGroundTinted();
   if (built === null) return null;
   return (
     <group
@@ -168,6 +171,7 @@ export function StudioOwnGround({
       >
         <planeGeometry args={[built.east - built.west, built.north - built.south]} />
         <meshBasicMaterial
+          ref={tinted}
           map={built.texture}
           // A drone map's ragged edge is cut away, so the ground under it shows, never black; cut,
           // not blended, so the picture stays under the roofs, drawn in the same pass as them; it

@@ -7,6 +7,7 @@ import {
   OneMinusSrcAlphaFactor,
   SrcAlphaFactor,
 } from 'three';
+import { useGroundTinted } from './ground-tint';
 
 /** The picture laid on one canvas, in metres east and north of the pin, and the ground around it. */
 export interface GroundPicture {
@@ -31,6 +32,8 @@ export function GroundLayer({
   /** How bright the picture is drawn: 1 as taken; under 1 darker, still solid (LiDAR's wait). */
   light?: number;
 }) {
+  // The hour's tint over the picture (`GroundTint`), over its own brightness.
+  const tinted = useGroundTinted(light);
   return (
     <mesh
       renderOrder={order}
@@ -41,8 +44,8 @@ export function GroundLayer({
       {/* Drawn with the solid parts, in its order: its faded edge blends over the layer under it,
           and it writes no depth, so whatever stands on the ground is drawn over it. */}
       <meshBasicMaterial
+        ref={tinted}
         map={ground.texture}
-        color={[light, light, light]}
         toneMapped={false}
         blending={CustomBlending}
         blendSrc={SrcAlphaFactor}

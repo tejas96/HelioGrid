@@ -56,6 +56,29 @@
   border-end-end-radius: var(--r-pill);
 }
 
+/* The dawn and the dusk on the line: the night's dark before sunrise and after sunset, over the
+   line's warm ends and under the shade, with a thin light mark where the sun rises and sets. */
+.hg-time-twilight {
+  --hg-time-dim: color-mix(in srgb, var(--scene-sky-night-zenith) 72%, transparent);
+}
+
+.hg-time-twilight .hg-time-twilight-mark {
+  fill: var(--scene-sun-disc);
+}
+
+/* The sun under the horizon, in the dawn and the dusk: a dim sun with no glow, its bright rim
+   keeping the handle clear over the line's dark ends. The handle's own look is in
+   `studio-time-strip.css`. */
+.hg-time-rail[data-down="true"] .hg-slider-range::-webkit-slider-thumb {
+  background: color-mix(in srgb, var(--scene-sun-disc) 35%, var(--scene-sky-night-zenith));
+  box-shadow: 0 0 0 var(--sp-1) color-mix(in srgb, var(--scene-sun-disc) 75%, transparent);
+}
+
+.hg-time-rail[data-down="true"] .hg-slider-range::-moz-range-thumb {
+  background: color-mix(in srgb, var(--scene-sun-disc) 35%, var(--scene-sky-night-zenith));
+  box-shadow: 0 0 0 var(--sp-1) color-mix(in srgb, var(--scene-sun-disc) 75%, transparent);
+}
+
 /* The two shade buttons at the row's end: the sun path, then the shade times. Round and small,
    their 44 px target kept round them on every side; gold while what each opens is open. */
 .hg-time-chip.hg-time-icon {
@@ -216,4 +239,10 @@ button.hg-time-shade-line::before {
 .hg-time-shade-near {
   display: block;
   opacity: 0.8;
+}
+
+/* A polar night with a twilight: under its dark line, the words that the sun stays down. */
+.hg-time-down[data-row="3"] {
+  grid-row: 3;
+  grid-column: 1 / -1;
 }

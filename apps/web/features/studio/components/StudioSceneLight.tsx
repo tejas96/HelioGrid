@@ -83,8 +83,11 @@ export const StudioSunLight = memo(function StudioSunLight({
   room,
   sunOpen,
   lidar,
+  skyColour,
 }: {
   light: SceneLightView;
+  /** The sky's light colour: the hour's sky with the sun shown in 3D (`hourSkyLightOf`); else `scene-sky`. */
+  skyColour: Color;
   palette: ThemePalette;
   shadowMapPx: number;
   /** A soft shadow edge; a weak device reads the map once, hard. */
@@ -129,7 +132,9 @@ export const StudioSunLight = memo(function StudioSunLight({
   return (
     <>
       <hemisphereLight
-        args={[palette['scene-sky'], palette['scene-ground'], SKY_LIGHT * light.sky]}
+        color={skyColour}
+        groundColor={palette['scene-ground']}
+        intensity={SKY_LIGHT * light.sky}
       />
       <primitive object={target} position={[box.east, 0, -box.north]} />
       <directionalLight
