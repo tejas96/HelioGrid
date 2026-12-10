@@ -42,6 +42,16 @@ export function footprintOf(thing: ObjectShown): GroundPoint[] {
   }));
 }
 
+/**
+ * Its footprint in the flat top view: a pole's small base, for its depth is the span of its wires
+ * (drawn as one line through its line's poles); every other thing its footprint.
+ */
+export function flatFootprintOf(thing: ObjectShown): GroundPoint[] {
+  const { plan } = thing;
+  if (plan.width === thing.width && plan.depth === thing.depth) return footprintOf(thing);
+  return footprintOf({ ...thing, ...plan, roundInPlan: true, outline: null });
+}
+
 /** Every footprint of one look in one geometry: one draw for them all, however many there are. */
 export function mergedFills(footprints: readonly (readonly GroundPoint[])[]): BufferGeometry {
   const positions: number[] = [];
@@ -84,6 +94,16 @@ export function edgeSegments(
 export const drawnKeyOf = (t: ObjectShown): string => {
   const outline =
     t.outline === null ? [] : [t.outline.length, t.outline[0]?.east, t.outline[0]?.north];
-  const parts = [t.id, t.at.east, t.at.north, t.width, t.depth, t.turnDeg, t.roundInPlan, t.look];
+  const parts = [
+    t.id,
+    t.kind,
+    t.at.east,
+    t.at.north,
+    t.width,
+    t.depth,
+    t.turnDeg,
+    t.roundInPlan,
+    t.look,
+  ];
   return [...parts, t.ring, ...outline].join(',');
 };

@@ -34,7 +34,8 @@ export function turnHandleOf(
 ): TurnHandle | null {
   const thing = shown.find((each) => each.ring === 'picked');
   if (thing === undefined || !thing.turnable || thing.locked) return null;
-  const out = thing.depth * HALF + Math.max(HANDLE_OUT_M, HANDLE_OUT_PX * metresPerPixel);
+  const { plan } = thing;
+  const out = plan.depth * HALF + Math.max(HANDLE_OUT_M, HANDLE_OUT_PX * metresPerPixel);
   const rad = (thing.turnDeg * Math.PI) / HALF_TURN_DEG;
   return {
     handle: {
@@ -42,7 +43,7 @@ export function turnHandleOf(
       north: thing.at.north + out * Math.cos(rad),
     },
     middle: thing.at,
-    half: { width: thing.width * HALF, depth: thing.depth * HALF },
+    half: { width: plan.width * HALF, depth: plan.depth * HALF },
     turnDeg: thing.turnDeg,
   };
 }

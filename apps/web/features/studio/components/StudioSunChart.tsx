@@ -16,7 +16,7 @@ import {
   useDesktopShell,
   useFormat,
 } from '@heliogrid/ui';
-import { type Ref, useEffect, useRef } from 'react';
+import { type Ref, useEffect, useRef, useState } from 'react';
 import { useFocusBack } from '../hooks/use-focus-back';
 import { usePauseWhenHidden } from '../hooks/use-pause-hidden';
 import { StudioMapHeightFar } from './StudioMapHeightFar';
@@ -272,7 +272,8 @@ function ChartWait({
   );
 }
 
-const shadeLine = () => document.querySelector<HTMLElement>('button.hg-time-shade-line');
+/** The sun path button on the day chips' row, which opened the chart: the focus goes back to it. */
+const chartButton = () => document.querySelector<HTMLElement>('button.hg-time-chart');
 
 /**
  * The sun at the foot: the time strip, and the chart while open. Where the tools stand beside it
@@ -284,11 +285,14 @@ const shadeLine = () => document.querySelector<HTMLElement>('button.hg-time-shad
 export function StudioSunFoot(props: Parameters<typeof StudioSunChart>[0]) {
   usePauseWhenHidden(props.studio.sunBar.playing, props.studio.moves.pauseSun);
   const { chart } = props.studio.sunBar;
-  // The chart closed while it held the focus: the focus goes back to the shade line that opened it.
-  useFocusBack(chart, shadeLine);
+  // The chart closed while it held the focus: the focus goes back to the button that opened it.
+  useFocusBack(chart, chartButton);
   // A phone either way up: its foot is too small for the strip and the chart together.
   const onPhone = useDesktopShell() === false;
   const alone = props.phone && chart;
+  // The shade times are on demand: shown from the strip's info button, they stay until it hides
+  // them, also while a phone's strip steps aside for the chart.
+  const [info, setInfo] = useState(false);
   return (
     <>
       {chart && onPhone ? null : (
@@ -296,10 +300,12 @@ export function StudioSunFoot(props: Parameters<typeof StudioSunChart>[0]) {
           studio={props.studio}
           words={props.words}
           alone={props.phone}
+          info={info}
+          onInfo={setInfo}
           footRef={props.footRef}
         />
       )}
-      {/* After the strip, so the keyboard goes from the shade line that opened it into the chart. */}
+      {/* After the strip, so the keyboard goes from the button that opened it into the chart. */}
       {chart ? <StudioSunChart {...props} footRef={alone ? props.footRef : null} /> : null}
     </>
   );

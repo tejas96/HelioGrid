@@ -196,6 +196,11 @@
   color: var(--text-secondary);
 }
 
+/* A roof's row wears its roof's own glow; the Objects list keeps the quiet ring. */
+.hg-roofs-row-glyph[data-tint] {
+  box-shadow: inset 0 0 0 var(--sp-0-5) var(--hg-roof-tint);
+}
+
 .hg-roofs-row-words {
   display: flex;
   flex: 1;

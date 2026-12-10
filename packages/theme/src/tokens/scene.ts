@@ -85,7 +85,33 @@ export const DAYLIGHT = {
   'scene-day-june': '#F59E0B',
   'scene-day-march': '#10B5A5',
   'scene-day-december': '#6D7CFF',
+  // Each roof's own soft glow on the picture, so many roofs are told apart at a glance: art, never
+  // words. None is the picked roof's blue, a check's amber, a refusal's red, the setback's orange
+  // or the clear strip's green.
+  'scene-tint-1': '#6FD6B8',
+  'scene-tint-2': '#B39DF5',
+  'scene-tint-3': '#F49AC1',
+  'scene-tint-4': '#C8E06B',
+  'scene-tint-5': '#8FA8FF',
+  'scene-tint-6': '#E9C79A',
+  // What a thing is, on its edge in the top view: trees, water, power, buildings, roof fixtures.
+  // Art over the picture, never words; each sits on the same dark glass (`scene-sun-glass`).
+  'scene-kind-nature': '#4ADE80',
+  'scene-kind-water': '#38BDF8',
+  'scene-kind-power': '#FACC15',
+  'scene-kind-building': '#E2E8F0',
+  'scene-kind-fixture': '#FDBA74',
 } as const;
+
+/** The roofs' glows, in the order roofs take them. */
+export const ROOF_TINTS = [
+  'scene-tint-1',
+  'scene-tint-2',
+  'scene-tint-3',
+  'scene-tint-4',
+  'scene-tint-5',
+  'scene-tint-6',
+] as const satisfies readonly (keyof typeof DAYLIGHT)[];
 
 /** The sky's colours, each a horizon and a zenith for one light of the day. */
 export const SKY_TOKENS = [

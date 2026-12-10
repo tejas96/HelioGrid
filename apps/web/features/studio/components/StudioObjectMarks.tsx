@@ -62,9 +62,11 @@ export function Ring({ thing, palette }: { thing: ObjectShown; palette: ThemePal
 /** The keep-clear gap round the picked thing, in its true shape: panels stay out of it. */
 export function KeepClearBand({ thing, palette }: { thing: ObjectShown; palette: ThemePalette }) {
   const gap = thing.keepClearM ?? 0;
+  // A pole keeps its gap round its base: its depth is its wires' span.
+  const { plan } = thing;
   const geometry = useMemo(() => {
-    const w = thing.width * HALF;
-    const d = thing.depth * HALF;
+    const w = plan.width * HALF;
+    const d = plan.depth * HALF;
     const outer = new Shape();
     outer
       .moveTo(-w - gap, -d - gap)
@@ -75,7 +77,7 @@ export function KeepClearBand({ thing, palette }: { thing: ObjectShown; palette:
     inner.moveTo(-w, -d).lineTo(-w, d).lineTo(w, d).lineTo(w, -d);
     outer.holes.push(inner);
     return new ShapeGeometry(outer);
-  }, [thing.width, thing.depth, gap]);
+  }, [plan.width, plan.depth, gap]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   if (gap <= 0) return null;
   return (

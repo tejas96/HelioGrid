@@ -183,3 +183,33 @@
 .hg-roof-lines .hg-stairs-strip {
   animation: hg-fade-in var(--dur-emphasised) var(--ease-enter) backwards;
 }
+
+/* Over the picked thing, in the top view, the pointer says what a press does (`thingCursorAt`):
+   the thing moves, a size handle resizes along its line, the turn knob turns. */
+[data-thing="move"] {
+  cursor: move;
+}
+
+[data-thing="turn"] {
+  cursor: grab;
+}
+
+[data-thing="turning"] {
+  cursor: grabbing;
+}
+
+[data-thing="ew"] {
+  cursor: ew-resize;
+}
+
+[data-thing="ns"] {
+  cursor: ns-resize;
+}
+
+[data-thing="nesw"] {
+  cursor: nesw-resize;
+}
+
+[data-thing="nwse"] {
+  cursor: nwse-resize;
+}

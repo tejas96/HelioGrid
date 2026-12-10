@@ -9,6 +9,7 @@ import {
   type ObjectSide,
   type ObjectSpot,
   objectNumberEnds,
+  objectPlanSize,
   objectPulled,
   objectSideLengths,
   objectSpotAt,
@@ -55,10 +56,11 @@ export function objectLengthsOf(
   const thing = inHandOf(shown);
   // A neighbour's block stands on its own outline: it has no gap to measure.
   if (thing === undefined || thing.outline !== null) return NO_LENGTHS;
+  const plan = objectPlanSize(thing);
   const box = {
     at: thing.at,
-    halfWidth: thing.width / 2,
-    halfDepth: thing.depth / 2,
+    halfWidth: plan.width / 2,
+    halfDepth: plan.depth / 2,
     turnDeg: thing.turnDeg,
   };
   return objectSideLengths(box, objectSidesOf(scene, thing.roof)).map((length) => ({

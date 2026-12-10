@@ -22391,6 +22391,11 @@ msgid "Shade {times}"
 msgstr "सावली {times}"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-sun.ts:60
+msgid "Shade times"
+msgstr "सावलीच्या वेळा"
+
+#. js-lingui-explicit-id
 #: src/copy/studio-lidar.ts:32
 msgid "Shade times and Sunlight change with it."
 msgstr "यासोबत सावलीच्या वेळा आणि ऊन बदलते."

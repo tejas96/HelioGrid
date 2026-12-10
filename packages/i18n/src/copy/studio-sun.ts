@@ -56,6 +56,8 @@ const SUN = {
   // Under the shade line in the 3D view: the times count what the screen does not draw there.
   shadeNearby: /*i18n*/ { id: 'Counts nearby buildings and trees · see them in LiDAR' },
   chartClose: /*i18n*/ { id: 'Close the sun path' },
+  // The small button at the end of the day chips that shows or hides the roof's shade times.
+  shadeTimes: /*i18n*/ { id: 'Shade times' },
 } as const;
 
 /** The four main points' letters, which the road view's sides use too (`studio-road.ts`). */
@@ -127,6 +129,7 @@ export function studioSunWords(t: T) {
     sunChartFrom: (roof: string): TranslatedText => t(SUN.chartFrom, { roof }),
     sunChartPicture: t(SUN.chartPicture),
     sunChartClose: t(SUN.chartClose),
+    sunShadeTimes: t(SUN.shadeTimes),
     /** Why the chart is not drawn yet: its data loading, failed, or none for this roof. */
     sunChartWait: (why: 'loading' | 'failed' | 'none') =>
       t(

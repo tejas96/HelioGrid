@@ -1,13 +1,7 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
 import type { StudioScreen } from '@heliogrid/data/react';
-import type {
-  RoofShadeDrawn,
-  SunBarView,
-  SunDayLine,
-  SunShade,
-  SunShadeShown,
-} from '@heliogrid/domain';
+import type { RoofShadeDrawn, SunBarView, SunDayLine, SunShade } from '@heliogrid/domain';
 import { calendarWords, type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
 import {
@@ -22,28 +16,43 @@ import {
 import { memo, type Ref, useRef } from 'react';
 import { useFocusBack } from '../hooks/use-focus-back';
 import { usePressAway } from '../hooks/use-press-away';
+import { ShadeLine, ShadeTip } from './StudioShadeTip';
 
 type Moves = StudioScreen['moves'];
 const NO_SHADE: RoofShadeDrawn = { part: [], whole: [], partOnly: [] };
-/** The row while its times are on their way: it stays in its place, and a press does nothing. */
-const NOTHING = () => {};
 /** The day line in the shade layer's own units: sunrise at 0, sunset at 1, and as high. */
 const LINE = 1;
 
 /**
  * Row 1: the four days, always in view, and the date of the day picked — a chip that opens the
- * calendar, for a date of the person's own (board frame 6). It stays as it is through a slide and
- * a play: only a new day draws it again.
+ * calendar, for a date of the person's own (board frame 6); at its end, two small buttons for a
+ * roof's shade: the sun path, and its shade times, shown only on demand. It stays as it is through
+ * a slide and a play: only a new day or a press draws it again.
  */
 const Days = memo(function Days({
   chips,
   day,
   date,
   calendar,
+  shade,
+  chart,
+  info,
+  doubt,
+  onInfo,
   words,
   moves,
 }: Pick<SunBarView, 'chips' | 'day' | 'date'> & {
   calendar: boolean;
+  /** A roof's shade can be read this day: the two shade buttons stand at the row's end. */
+  shade: boolean;
+  chart: boolean;
+  info: boolean;
+  /**
+   * Why the shade is in doubt (D3), or `null`: the info button carries a warning mark until its
+   * times are seen, and speaks the reason after its name.
+   */
+  doubt: TranslatedText | null;
+  onInfo: (open: boolean) => void;
   words: StudioCanvasWords;
   moves: Moves;
 }) {
@@ -75,11 +84,44 @@ const Days = memo(function Days({
         <ShellGlyph name="calendar" size="sm" tone="current" />
         {dateOf(date)}
       </Pressable>
+      {shade ? (
+        <>
+          <Pressable
+            className="hg-time-chip hg-time-icon hg-time-chart"
+            accessibilityRole="button"
+            accessibilityLabel={words.sunChartTitle}
+            accessibilityState={{ expanded: chart }}
+            onPress={() => moves.showSunChart(!chart)}
+          >
+            <ShellGlyph name="bar-chart" size="sm" tone="current" />
+          </Pressable>
+          <Pressable
+            className="hg-time-chip hg-time-icon hg-time-info"
+            accessibilityRole="button"
+            accessibilityState={{ expanded: info }}
+            onPress={() => onInfo(!info)}
+          >
+            <ShellGlyph name="info" size="sm" tone="current" />
+            <span className="hg-spoken-only">{words.sunShadeTimes}</span>
+            {doubt === null ? null : (
+              <>
+                {info ? null : (
+                  <span className="hg-time-doubt">
+                    <ShellGlyph name="alert-triangle" size="xs" tone="current" />
+                  </span>
+                )}
+                <span className="hg-spoken-only">{doubt}</span>
+              </>
+            )}
+          </Pressable>
+        </>
+      ) : null}
     </div>
   );
 });
 
 const dateChip = () => document.querySelector<HTMLElement>('button.hg-time-date');
+const infoButton = () => document.querySelector<HTMLElement>('button.hg-time-info');
 
 /**
  * The app's own calendar over the strip (board frame 6): a tap on a date picks it and closes the
@@ -217,76 +259,6 @@ function DayLine({
 }
 
 /**
- * Row 3, the shade line (board frames 3, 8 and 9): whose shade it is and when, on the day picked,
- * and a tap opens the sun chart. While the site data is on its way it says so, never an empty row;
- * where the data did not come, a tap asks again.
- */
-const ShadeLine = memo(function ShadeLine({
-  shade,
-  doubt,
-  nearby,
-  roof,
-  chart,
-  words,
-  onChart,
-  onRetry,
-}: {
-  shade: Exclude<SunShadeShown, { kind: 'none' }>;
-  /** The height map stands far from the roof: what the sheet says of it, spoken here; else `null`. */
-  doubt: TranslatedText | null;
-  /** The times count neighbours and trees this view does not draw: the line says so; else `false`. */
-  nearby: boolean;
-  /** The roof the shade is read for, as its sheet names it. */
-  roof: TranslatedText;
-  chart: boolean;
-  words: StudioCanvasWords;
-  onChart: (open: boolean) => void;
-  onRetry: () => void;
-}) {
-  const format = useFormat();
-  // One button through every state, so the keyboard's focus stays on the row when a retry turns it
-  // to loading and then to the shade times.
-  if (shade.kind !== 'known') {
-    const failed = shade.kind === 'failed';
-    return (
-      <Pressable
-        className="hg-time-shade-line"
-        accessibilityRole="button"
-        accessibilityState={failed ? {} : { busy: true, disabled: true }}
-        onPress={failed ? onRetry : NOTHING}
-      >
-        <span className="hg-time-shade-words">
-          {words.sunChartWait(shade.kind)}
-          {failed ? <span className="hg-spoken-only">{words.tryAgain}</span> : null}
-        </span>
-        {failed ? <ShellGlyph name="retry" size="sm" tone="current" /> : null}
-      </Pressable>
-    );
-  }
-  const timesOf = (stretches: readonly SunShade[]) =>
-    stretches.map((stretch) => `${format.time(stretch.from.hhmm)}–${format.time(stretch.to.hhmm)}`);
-  return (
-    <Pressable
-      className="hg-time-shade-line"
-      accessibilityRole="button"
-      accessibilityState={{ expanded: chart }}
-      onPress={() => onChart(!chart)}
-    >
-      {/* The height map stands far from this roof (D3): the shade is in doubt, and the chart says why. */}
-      {doubt === null ? null : <ShellGlyph name="alert-triangle" size="sm" tone="current" />}
-      <span className="hg-time-shade-words">
-        {words.sunShadeOf(roof, timesOf(shade.part), timesOf(shade.whole))}
-        {doubt === null ? null : <span className="hg-spoken-only">{doubt}</span>}
-        {nearby && shade.part.length > 0 ? (
-          <span className="hg-time-shade-near">{words.sunShadeNearby}</span>
-        ) : null}
-      </span>
-      <ShellGlyph name="bar-chart" size="sm" tone="current" />
-    </Pressable>
-  );
-});
-
-/**
  * The one time strip (board frames 1 to 15), the same in the 3D view and in LiDAR: three thin rows
  * with no card behind them, so the scene shows between its parts. Row 1 the days and the date,
  * which opens the calendar; row
@@ -299,20 +271,29 @@ export function StudioTimeStrip({
   studio,
   words,
   alone,
+  info,
+  onInfo,
   footRef,
 }: {
   studio: StudioScreen;
   words: StudioCanvasWords;
   /** An upright phone: the strip has the foot alone, with its own ×. */
   alone: boolean;
+  /** The shade times are shown, from the info button. */
+  info: boolean;
+  onInfo: (open: boolean) => void;
   /** The strip holds the foot: the camera frames above it. */
   footRef: Ref<HTMLElement> | null;
 }) {
   const { view, playing, chart, calendar, date } = studio.sunBar;
   const { moves, sunShade } = studio;
   const format = useFormat();
-  if (view === null) return null;
   const roof = studio.topMarks[studio.sunChartRoof]?.name;
+  const shade =
+    view !== null && view.line !== null && sunShade.kind !== 'none' && roof !== undefined;
+  // The shade card went while its retry held the focus: the focus goes to the info button.
+  useFocusBack(shade && (info || sunShade.kind === 'failed'), infoButton);
+  if (view === null) return null;
   const far = studio.sunShadeFar;
   const height = (metres: number) => format.roofHeight(metres, studio.units);
   const doubt =
@@ -324,6 +305,11 @@ export function StudioTimeStrip({
         day={view.day}
         date={view.date}
         calendar={calendar}
+        shade={shade}
+        chart={chart}
+        info={info}
+        doubt={doubt}
+        onInfo={onInfo}
         words={words}
         moves={moves}
       />
@@ -350,18 +336,19 @@ export function StudioTimeStrip({
           </IconButton>
         </span>
       ) : null}
-      {view.line === null || sunShade.kind === 'none' || roof === undefined ? null : (
-        <ShadeLine
-          shade={sunShade}
-          doubt={doubt}
-          // The 3D view draws no neighbour or tree; LiDAR does, and the top view shows no sun.
-          nearby={studio.view !== 'top' && !studio.lidar.view.on && studio.site.layers.length > 0}
-          roof={words.sheetRoof(roof)}
-          chart={chart}
-          words={words}
-          onChart={moves.showSunChart}
-          onRetry={studio.site.retry}
-        />
+      {/* On demand; a read that failed shows anyway, with its retry. */}
+      {!shade || !(info || sunShade.kind === 'failed') ? null : (
+        <ShadeTip open={info} onAway={() => onInfo(false)}>
+          <ShadeLine
+            shade={sunShade}
+            doubt={doubt}
+            // The 3D view draws no neighbour or tree; LiDAR does, and the top view shows no sun.
+            nearby={studio.view !== 'top' && !studio.lidar.view.on && studio.site.layers.length > 0}
+            roof={words.sheetRoof(roof)}
+            words={words}
+            onRetry={studio.site.retry}
+          />
+        </ShadeTip>
       )}
     </section>
   );
