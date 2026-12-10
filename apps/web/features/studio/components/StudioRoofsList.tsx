@@ -56,6 +56,7 @@ function RoofsRow({
       <span
         className="hg-roofs-row-glyph"
         data-waits={row.waits}
+        data-tint
         style={roofTintStyle(row.roof)}
         aria-hidden
       >

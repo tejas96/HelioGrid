@@ -1,4 +1,5 @@
 'use client';
+import type { TranslatedText } from '@heliogrid/contracts';
 import type { StudioScreen } from '@heliogrid/data/react';
 import type { RoofShadeDrawn, SunBarView, SunDayLine, SunShade } from '@heliogrid/domain';
 import { calendarWords, type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
@@ -46,8 +47,11 @@ const Days = memo(function Days({
   shade: boolean;
   chart: boolean;
   info: boolean;
-  /** The shade is in doubt: the info button carries an amber dot until its times are seen. */
-  doubt: boolean;
+  /**
+   * Why the shade is in doubt (D3), or `null`: the info button carries a warning mark until its
+   * times are seen, and speaks the reason after its name.
+   */
+  doubt: TranslatedText | null;
   onInfo: (open: boolean) => void;
   words: StudioCanvasWords;
   moves: Moves;
@@ -94,12 +98,21 @@ const Days = memo(function Days({
           <Pressable
             className="hg-time-chip hg-time-icon hg-time-info"
             accessibilityRole="button"
-            accessibilityLabel={words.sunShadeTimes}
             accessibilityState={{ expanded: info }}
             onPress={() => onInfo(!info)}
           >
             <ShellGlyph name="info" size="sm" tone="current" />
-            {doubt && !info ? <span className="hg-time-doubt" aria-hidden="true" /> : null}
+            <span className="hg-spoken-only">{words.sunShadeTimes}</span>
+            {doubt === null ? null : (
+              <>
+                {info ? null : (
+                  <span className="hg-time-doubt">
+                    <ShellGlyph name="alert-triangle" size="xs" tone="current" />
+                  </span>
+                )}
+                <span className="hg-spoken-only">{doubt}</span>
+              </>
+            )}
           </Pressable>
         </>
       ) : null}
@@ -295,7 +308,7 @@ export function StudioTimeStrip({
         shade={shade}
         chart={chart}
         info={info}
-        doubt={doubt !== null}
+        doubt={doubt}
         onInfo={onInfo}
         words={words}
         moves={moves}

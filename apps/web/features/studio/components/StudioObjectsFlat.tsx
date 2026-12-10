@@ -16,9 +16,9 @@ import { ThingMarks } from './StudioObjectMarks';
  * flat on the picture as its footprint, as every roof does there — a round thing and a tree a
  * circle, every other thing a rectangle at its turn, a neighbour its own outline — on the same see-
  * through dark glass, edged in its family's colour, its kind's icon in its middle
- * (`StudioObjectsOverlay`). A found thing not yet added is lighter and dashed; the picked one is
- * tinted and edged in the picked blue. A pole is its small base, and its line's wires one line
- * through its poles (`objectLinesOf`).
+ * (`StudioObjectsOverlay`). A found thing not yet added is lighter, its edge sure or dashed to
+ * check; the picked one is tinted and edged in the picked blue. A pole is its small base, and its
+ * line's wires one line through its poles (`objectLinesOf`).
  */
 
 /** Its fill and its edge lie a hair over the picture, under every mark (ring, band, length). */
@@ -45,7 +45,7 @@ const familyColour = (palette: ThemePalette, thing: ObjectShown) =>
 
 /**
  * Every thing not in hand, merged: their fills in two draws (added, and found waiting) and their
- * edges in one draw per family and look (sure, or dashed while found), worked again only when one
+ * edges in one draw per family and look (sure, or dashed to check), worked again only when one
  * of them changes — never on a pointer move that changes only the thing in hand.
  */
 const SteadyThings = memo(function SteadyThings({
@@ -66,7 +66,7 @@ const SteadyThings = memo(function SteadyThings({
         family,
         dashed,
         points: edgeSegments(
-          of((t) => OBJECT_KIND_FAMILY[t.kind] === family && (t.look === 'glass') === dashed),
+          of((t) => OBJECT_KIND_FAMILY[t.kind] === family && (t.ring === 'check') === dashed),
           EDGE_LIFT_M,
         ),
       })),
@@ -175,7 +175,7 @@ const FlatThing = memo(function FlatThing({
         points={edge}
         color={picked ? palette['scene-line'] : familyColour(palette, thing)}
         lineWidth={picked ? PICKED_EDGE_PX : EDGE_PX}
-        dashed={!picked && found}
+        dashed={!picked && thing.ring === 'check'}
         dashSize={DASH_M}
         gapSize={DASH_GAP_M}
         depthTest={false}

@@ -99,36 +99,92 @@ export interface ObjectPole {
   readonly depth: number;
 }
 
+/** A pole stands on a line when it lies this share of a span or less off the line's axis. */
+const ON_LINE_SHARE = 0.15;
+/** A line's axis is tried from each pole to its nearest few neighbours only, so a crowd stays quick. */
+const AXIS_TRIES = 4;
+
 /**
  * The power lines through the poles, each a run of points on the ground: poles of one kind a span
- * or less apart stand on one line, in their order along it; a pole on its own carries its wires
- * along its turn. Each line runs on past its end poles a quarter of a span.
+ * or less apart AND near one straight axis stand on one line, in their order along it, so two rows
+ * of poles on close streets stay two lines, never one wire zig-zagging between them. The line that
+ * takes the most poles not yet on a line is drawn first; it may end on a pole an earlier line
+ * passed, as a turn at a corner does, and runs on no further there. A pole on its own carries its
+ * wires along its turn. Each line runs on past its other end poles a quarter of a span.
  */
 export function objectLinesOf(poles: readonly ObjectPole[]): GroundPoint[][] {
+  const all = poles.filter((pole) => OBJECT_LINE_KINDS.has(pole.kind));
+  const near = new Map(
+    all.map((a) => [
+      a,
+      all
+        .filter((b) => a !== b && joins(a, b))
+        .sort((b, c) => apart(a.at, b.at) - apart(a.at, c.at)),
+    ]),
+  );
+  const left = new Set(all);
   const lines: GroundPoint[][] = [];
-  const left = poles.filter((pole) => OBJECT_LINE_KINDS.has(pole.kind));
-  while (left.length > 0) {
-    const group = [left.shift() as ObjectPole];
-    for (let i = 0; i < group.length; i++) {
-      const from = group[i] as ObjectPole;
-      for (let j = left.length - 1; j >= 0; j--) {
-        const to = left[j] as ObjectPole;
-        // Within the longer of the two spans: the same poles join whichever is met first.
-        if (to.kind === from.kind && apart(from.at, to.at) <= Math.max(from.depth, to.depth)) {
-          group.push(to);
-          left.splice(j, 1);
+  while (left.size > 0) {
+    let best: ObjectPole[] = [left.values().next().value as ObjectPole];
+    let bestNew = 1;
+    for (const a of left) {
+      // Two poles on one spot give no axis; the second joins through the chain.
+      const axes = (near.get(a) ?? []).filter((b) => apart(a.at, b.at) > 0).slice(0, AXIS_TRIES);
+      for (const b of axes) {
+        const group = gatherOnAxis(a, b, near, left);
+        const fresh = group.filter((pole) => left.has(pole)).length;
+        if (fresh > bestNew || (fresh === bestNew && group.length > best.length)) {
+          best = group;
+          bestNew = fresh;
         }
       }
     }
-    lines.push(lineThrough(group));
+    lines.push(lineThrough(best, left));
+    for (const pole of best) left.delete(pole);
   }
   return lines;
 }
 
+/** Two poles of one kind within the longer of their two spans. */
+const joins = (a: ObjectPole, b: ObjectPole) =>
+  a.kind === b.kind && apart(a.at, b.at) <= Math.max(a.depth, b.depth);
+
+/**
+ * The poles a span apart along the line through `a` and `b`, chained, that lie near its axis. A
+ * pole already on a line may end it but is never chained on from, so a line takes back no stretch
+ * of another.
+ */
+function gatherOnAxis(
+  a: ObjectPole,
+  b: ObjectPole,
+  near: ReadonlyMap<ObjectPole, readonly ObjectPole[]>,
+  left: ReadonlySet<ObjectPole>,
+): ObjectPole[] {
+  const far = apart(a.at, b.at);
+  const dir = { east: (b.at.east - a.at.east) / far, north: (b.at.north - a.at.north) / far };
+  const off = (p: ObjectPole) =>
+    Math.abs((p.at.east - a.at.east) * dir.north - (p.at.north - a.at.north) * dir.east);
+  const group = [a, b];
+  const taken = new Set(group);
+  for (let i = 0; i < group.length; i++) {
+    const from = group[i] as ObjectPole;
+    if (!left.has(from)) continue;
+    for (const to of near.get(from) ?? []) {
+      if (taken.has(to) || off(to) > ON_LINE_SHARE * Math.max(from.depth, to.depth)) continue;
+      taken.add(to);
+      group.push(to);
+    }
+  }
+  return group;
+}
+
 const apart = (a: GroundPoint, b: GroundPoint) => Math.hypot(a.east - b.east, a.north - b.north);
 
-/** One line through a group of poles: along its two farthest poles, or a lone pole's turn. */
-function lineThrough(group: readonly ObjectPole[]): GroundPoint[] {
+/**
+ * One line through a group of poles: along its two farthest poles, or a lone pole's turn. An end
+ * on a pole no longer `left` (an earlier line passed it) stops there, as a wire turning does.
+ */
+function lineThrough(group: readonly ObjectPole[], left: ReadonlySet<ObjectPole>): GroundPoint[] {
   const first = group[0] as ObjectPole;
   let ends: [ObjectPole, ObjectPole] = [first, first];
   for (const a of group) {
@@ -148,11 +204,16 @@ function lineThrough(group: readonly ObjectPole[]): GroundPoint[] {
   const along = (pole: ObjectPole) => pole.at.east * dir.east + pole.at.north * dir.north;
   const sorted = [...group].sort((a, b) => along(a) - along(b));
   const out = first.depth * (far === 0 ? 1 / 2 : LINE_RUN_ON);
-  const start = (sorted[0] as ObjectPole).at;
-  const end = (sorted[sorted.length - 1] as ObjectPole).at;
-  return [
-    { east: start.east - dir.east * out, north: start.north - dir.north * out },
-    ...sorted.map((pole) => pole.at),
-    { east: end.east + dir.east * out, north: end.north + dir.north * out },
-  ];
+  const start = sorted[0] as ObjectPole;
+  const end = sorted[sorted.length - 1] as ObjectPole;
+  const runOn = (pole: ObjectPole, sign: number): GroundPoint[] =>
+    left.has(pole)
+      ? [
+          {
+            east: pole.at.east + sign * dir.east * out,
+            north: pole.at.north + sign * dir.north * out,
+          },
+        ]
+      : [];
+  return [...runOn(start, -1), ...sorted.map((pole) => pole.at), ...runOn(end, 1)];
 }
