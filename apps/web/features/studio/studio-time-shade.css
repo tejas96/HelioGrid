@@ -104,7 +104,14 @@
 
 /* The day chips' gap, widened to half a target's spare room before the first button and a whole
    one between the two, so no target lies over its neighbour's. */
-.hg-time-date + .hg-time-icon {
+/* The two round buttons stay together: on the narrowest phones they move up a line as one. */
+.hg-time-tools {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--sp-1);
+}
+
+.hg-time-date + .hg-time-tools {
   margin-inline-start: calc((var(--touch-min) - var(--studio-piece)) / 2 - var(--sp-1));
 }
 

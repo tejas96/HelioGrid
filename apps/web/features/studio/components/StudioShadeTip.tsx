@@ -69,6 +69,15 @@ export const ShadeLine = memo(function ShadeLine({
   );
 });
 
+/** Lines the tip's end up with the info button's, so its point marks the button. */
+function placeOverInfo(tip: HTMLElement): void {
+  const strip = tip.offsetParent;
+  const info = strip?.querySelector('.hg-time-info');
+  if (!(strip instanceof HTMLElement) || !(info instanceof HTMLElement)) return;
+  const off = strip.getBoundingClientRect().right - info.getBoundingClientRect().right;
+  tip.style.insetInlineEnd = `${Math.max(0, off)}px`;
+}
+
 /**
  * The shade times as a small popover over the info button: a press outside it, Esc, or the info
  * button again puts it away; a press on the scene only puts it away. A read that failed shows here
@@ -84,27 +93,18 @@ export function ShadeTip({
   children: ReactNode;
 }) {
   const box = useRef<HTMLDivElement>(null);
-  // It stands over the info button: its end lines up with the button's, so its point marks it,
-  // again as the strip resizes and as the day chips' row scrolls.
+  // It stands over the info button, its point on it: placed again after every render (another
+  // day's words move the button) and as the strip resizes.
+  useLayoutEffect(() => {
+    if (box.current !== null) placeOverInfo(box.current);
+  });
   useLayoutEffect(() => {
     const tip = box.current;
     const strip = tip?.offsetParent;
-    const days = strip?.querySelector('.hg-time-days');
-    if (tip === null || !(strip instanceof HTMLElement) || !(days instanceof HTMLElement)) return;
-    const place = () => {
-      const info = strip.querySelector('.hg-time-info');
-      if (!(info instanceof HTMLElement)) return;
-      const off = strip.getBoundingClientRect().right - info.getBoundingClientRect().right;
-      tip.style.insetInlineEnd = `${Math.max(0, off)}px`;
-    };
-    place();
-    const sized = new ResizeObserver(place);
+    if (tip === null || !(strip instanceof HTMLElement)) return;
+    const sized = new ResizeObserver(() => placeOverInfo(tip));
     sized.observe(strip);
-    days.addEventListener('scroll', place, { passive: true });
-    return () => {
-      sized.disconnect();
-      days.removeEventListener('scroll', place);
-    };
+    return () => sized.disconnect();
   }, []);
   usePressAway(box, open, onAway, '.hg-time-info', '.hg-studio-scene');
   // Esc in the strip puts away the popover alone: marked as taken, the studio's own Esc (which
