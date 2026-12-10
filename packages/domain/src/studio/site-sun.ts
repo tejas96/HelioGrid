@@ -141,19 +141,28 @@ export type SunDayLight =
   | { readonly kind: 'polar_night' }
   | { readonly kind: 'midnight_sun'; readonly fromMs: number; readonly toMs: number };
 
-const up = (place: Coordinate, atMs: number) => sunIsUp(sunAt(place, atMs).elevationDegrees);
+/**
+ * First and last light: the sun's middle 6° under the horizon, where the civil
+ * dawn begins and the dusk ends. The day line runs between them; the sun is up only past the one
+ * horizon (`sunIsUp`).
+ */
+export const FIRST_LIGHT_DEG = -6;
+
+/** The sun is over a height (the one horizon, or first light's) at an instant. */
+const over = (place: Coordinate, atMs: number, deg: number) =>
+  sunAt(place, atMs).elevationDegrees > deg;
 
 /**
  * The crossing between two instants, on its up side: the first whole millisecond the sun is up at
  * a sunrise, the last at a sunset — so the sun is up at both ends of the day line.
  */
-function crossing(place: Coordinate, fromMs: number, toMs: number): number {
+function crossing(place: Coordinate, fromMs: number, toMs: number, deg: number): number {
   let low = fromMs;
   let high = toMs;
-  const rising = !up(place, fromMs);
+  const rising = !over(place, fromMs, deg);
   for (let i = 0; i < BISECTIONS; i += 1) {
     const middle = (low + high) / 2;
-    if (up(place, middle) === rising) high = middle;
+    if (over(place, middle, deg) === rising) high = middle;
     else low = middle;
   }
   return rising ? Math.ceil(high) : Math.floor(low);
@@ -165,13 +174,14 @@ function nextCrossing(
   fromMs: number,
   spanMs: number,
   rising: boolean,
+  deg: number = SUN_HORIZON_DEG,
 ): number | null {
   const to = fromMs + spanMs;
-  let was = up(place, fromMs);
+  let was = over(place, fromMs, deg);
   for (let at = fromMs; at < to; at += SEARCH_STEP_MS) {
     const next = Math.min(to, at + SEARCH_STEP_MS);
-    const now = up(place, next);
-    if (rising ? !was && now : was && !now) return crossing(place, at, next);
+    const now = over(place, next, deg);
+    if (rising ? !was && now : was && !now) return crossing(place, at, next, deg);
     was = now;
   }
   return null;
@@ -194,9 +204,68 @@ export function sunDayLightOf(place: Coordinate, timeZone: string, on: CalendarD
   }
   const sunset = nextCrossing(place, start, MS_PER_DAY, false);
   if (sunset !== null) return { kind: 'midnight_sun', fromMs: start, toMs: sunset };
-  return up(place, start)
+  return over(place, start, SUN_HORIZON_DEG)
     ? { kind: 'midnight_sun', fromMs: start, toMs: end }
     : { kind: 'polar_night' };
+}
+
+/** The instant the sun stands lowest between two instants: a white night's darkest moment. */
+function lowestSunOf(place: Coordinate, fromMs: number, toMs: number): number {
+  const height = (atMs: number) => sunAt(place, atMs).elevationDegrees;
+  let best = fromMs;
+  let bestHeight = height(fromMs);
+  for (let at = fromMs + SEARCH_STEP_MS; at <= toMs; at += SEARCH_STEP_MS) {
+    const here = height(at);
+    if (here < bestHeight) {
+      best = at;
+      bestHeight = here;
+    }
+  }
+  let low = Math.max(fromMs, best - SEARCH_STEP_MS);
+  let high = Math.min(toMs, best + SEARCH_STEP_MS);
+  for (let i = 0; i < BISECTIONS; i += 1) {
+    const early = low + (high - low) / 3;
+    const late = high - (high - low) / 3;
+    if (height(early) < height(late)) high = late;
+    else low = early;
+  }
+  return Math.round((low + high) / 2);
+}
+
+/**
+ * The span the day line runs: first light to last light, so dawn and dusk can be shown, always
+ * holding the day's sunrise and sunset, even one after midnight. Where the sun never goes 6° under
+ * (a white night) an end is the lowest sun before sunrise or after sunset. The whole day under the
+ * midnight sun; the twilight alone in a polar night that has one; none where the sky stays dark.
+ */
+export function sunLineSpanOf(
+  place: Coordinate,
+  timeZone: string,
+  on: CalendarDay,
+): { fromMs: number; toMs: number } | null {
+  const start = siteMidnightMs(timeZone, on);
+  const end = start + MS_PER_DAY;
+  const light = sunDayLightOf(place, timeZone, on);
+  if (light.kind === 'day') {
+    const { sunriseMs, sunsetMs } = light;
+    const night = MS_PER_DAY / 2;
+    return {
+      fromMs:
+        nextCrossing(place, start, sunriseMs - start, true, FIRST_LIGHT_DEG) ??
+        lowestSunOf(place, start, sunriseMs),
+      toMs:
+        nextCrossing(place, sunsetMs, night, false, FIRST_LIGHT_DEG) ??
+        lowestSunOf(place, sunsetMs, sunsetMs + night),
+    };
+  }
+  const first = nextCrossing(place, start, MS_PER_DAY, true, FIRST_LIGHT_DEG);
+  if (first !== null) {
+    const last = nextCrossing(place, first, MS_PER_DAY, false, FIRST_LIGHT_DEG);
+    return { fromMs: first, toMs: last ?? end };
+  }
+  const last = nextCrossing(place, start, MS_PER_DAY, false, FIRST_LIGHT_DEG);
+  if (last !== null) return { fromMs: start, toMs: last };
+  return over(place, start, FIRST_LIGHT_DEG) ? { fromMs: start, toMs: end } : null;
 }
 
 /** The span the line runs: sunrise to sunset, the whole day under the midnight sun, or none. */

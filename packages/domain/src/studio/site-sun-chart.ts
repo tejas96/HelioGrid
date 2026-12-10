@@ -7,6 +7,7 @@ import {
   siteDayOf,
   siteMidnightMs,
   sunDayLightOf,
+  sunLineSpanOf,
   sunPathOf,
   sunSpanOf,
 } from './site-sun';
@@ -59,12 +60,14 @@ export function sunDayShadeBy(input: {
   readonly shaded: (point: SunPathPoint) => boolean;
 }): SunShade[] {
   const { place, timeZone, on, shaded } = input;
-  const line = sunSpanOf(sunDayLightOf(place, timeZone, on));
-  if (line === null) return [];
+  // The sun's day, and the line it is drawn on (first to last light): shares are the line's.
+  const sunDay = sunSpanOf(sunDayLightOf(place, timeZone, on));
+  const line = sunLineSpanOf(place, timeZone, on);
+  if (sunDay === null || line === null) return [];
   // The clock's 5-minute marks that lie on the line, counted from the day's midnight.
   const midnight = siteMidnightMs(timeZone, on);
-  const first = midnight + Math.ceil((line.fromMs - midnight) / STEP_MS) * STEP_MS;
-  const last = midnight + Math.floor((line.toMs - midnight) / STEP_MS) * STEP_MS;
+  const first = midnight + Math.ceil((sunDay.fromMs - midnight) / STEP_MS) * STEP_MS;
+  const last = midnight + Math.floor((sunDay.toMs - midnight) / STEP_MS) * STEP_MS;
   if (last < first) return [];
   const up = sunPathOf(place, first, last, STEP_MS).filter((point) => point.elevationDegrees > 0);
   const sunrise = up[0];
@@ -80,8 +83,9 @@ export function sunDayShadeBy(input: {
       .map((stretch) => ({
         from: clockOf(timeZone, stretch.fromMs),
         to: clockOf(timeZone, stretch.toMs),
-        fromShare: stretch.fromMs === sunrise.atMs ? 0 : share(stretch.fromMs),
-        toShare: setsInShade && stretch.toMs === sunset.atMs ? 1 : share(stretch.toMs),
+        // A stretch from sunrise or to sunset reaches the sun's own crossing on the line.
+        fromShare: share(stretch.fromMs === sunrise.atMs ? sunDay.fromMs : stretch.fromMs),
+        toShare: share(setsInShade && stretch.toMs === sunset.atMs ? sunDay.toMs : stretch.toMs),
       }))
   );
 }

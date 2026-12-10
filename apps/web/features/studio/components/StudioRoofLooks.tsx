@@ -3,16 +3,18 @@ import { useRoofDresses } from '@heliogrid/data/react/studio';
 import { type LookFamily, ROOF_SWATCHES, type RoofScene, type RoofSwatch } from '@heliogrid/domain';
 import type { ThemePalette } from '@heliogrid/theme';
 import { useThree } from '@react-three/fiber';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   DoubleSide,
   FrontSide,
   type Material,
+  type MeshBasicMaterial,
   RepeatWrapping,
   SRGBColorSpace,
   type Texture,
   TextureLoader,
 } from 'three';
+import { useGroundTinted } from './ground-tint';
 import { PictureShadeMaterial } from './PictureShadeMaterial';
 import { photoReaderOf, type RoofTopPicture } from './photo-reader';
 import {
@@ -171,6 +173,15 @@ export function StudioRoofLooks({
 }) {
   const families = useMemo(() => model.looks.map((look) => look.family), [model]);
   const maps = useLookMaps(families);
+  // A top wearing the photo takes the hour's tint as the ground's photo does (`GroundTint`).
+  const tinted = useGroundTinted();
+  const photoRef = useCallback(
+    (material: MeshBasicMaterial | null) => {
+      keep(material);
+      tinted(material);
+    },
+    [keep, tinted],
+  );
   return (
     <>
       <mesh geometry={model.walls} castShadow receiveShadow>
@@ -201,7 +212,7 @@ export function StudioRoofLooks({
           />
         ) : (
           <meshBasicMaterial
-            ref={keep}
+            ref={photoRef}
             map={photo}
             toneMapped={false}
             side={FrontSide}

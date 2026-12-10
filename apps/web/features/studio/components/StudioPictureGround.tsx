@@ -3,6 +3,7 @@ import type { SkyPicturePiece } from '@heliogrid/contracts';
 import { useEffect, useState } from 'react';
 import { CanvasTexture, Color, SRGBColorSpace } from 'three';
 import { groundSide } from './camera-limits';
+import { useGroundTinted } from './ground-tint';
 import { fadeShare } from './picture-ground-room';
 import { GroundLayer, type GroundPicture } from './StudioGroundLayer';
 
@@ -248,6 +249,8 @@ export function StudioPictureGround({
   // The plain ground lies under the surround, or under the sharp picture while the surround is not
   // built — or never is: the sharp picture's see-through edge never shows the bare stage.
   const under = (ringed ? outer : null) ?? sharp;
+  // The plain ground takes the hour's tint as the picture does (`GroundTint`).
+  const surround = useGroundTinted(under?.edge ?? 1);
   if (sharp === null && under === null) return null;
   // A picture laid under another is drawn first, in its own three places.
   const at = (order: number) => order - (lower ? LAYERS : 0);
@@ -259,7 +262,7 @@ export function StudioPictureGround({
         <mesh rotation-x={-Math.PI / 2} renderOrder={at(LAYER_ORDER.ground)}>
           <planeGeometry args={[groundSide(), groundSide()]} />
           <meshBasicMaterial
-            color={under.edge}
+            ref={surround}
             toneMapped={false}
             depthTest={false}
             depthWrite={false}

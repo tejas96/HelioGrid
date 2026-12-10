@@ -1,8 +1,9 @@
 'use client';
+import type { TowardSun } from '@heliogrid/data/react';
 import type { ThemePalette } from '@heliogrid/theme';
 import { useThree } from '@react-three/fiber';
 import { memo, useLayoutEffect, useMemo } from 'react';
-import { BackSide, Color } from 'three';
+import { BackSide, Color, Vector3 } from 'three';
 import type { SunSkyShown } from '../hooks/use-sun-sky';
 
 /**
@@ -18,7 +19,8 @@ const SKY_ORDER = -10;
  * ground fades into its horizon colour (the haze's), so ground and sky meet with no edge.
  */
 const ZENITH_TO_LINE = 0.45;
-const SKY_TO_PAGE = 0.35;
+/** The calm sky leans this far to the page's colour: enough to sit beside it, still a sky. */
+const SKY_TO_PAGE = 0.15;
 export function calmSkyOf(palette: ThemePalette): {
   readonly horizon: Color;
   readonly zenith: Color;
@@ -33,8 +35,19 @@ export function calmSkyOf(palette: ThemePalette): {
 
 /** The sky's dome: a gradient up from the horizon, drawn first and under everything. */
 const CALM_SKY_SEGMENTS = 32;
-/** How high above the horizon, as the sine of the angle, the sky reaches its zenith colour. */
-const CALM_SKY_RISE = 0.6;
+/**
+ * How high above the horizon, as the sine of the angle, the sky reaches its zenith colour: about
+ * 10°, so a camera looking out over the roofs — which sees only the sky's first few degrees — sees
+ * the sky's own blue, not only its pale horizon.
+ */
+const CALM_SKY_RISE = 0.18;
+/**
+ * The sunrise and sunset bloom: how far round from the sun's bearing it spreads (the power of the
+ * cosine), how high it reaches (sine), and how far it leans to the sun's warm colour at most.
+ */
+const GLOW_SPREAD = 6;
+const GLOW_RISE = 0.14;
+const GLOW_SHARE = 0.5;
 const CALM_SKY_VERTEX = `
 varying vec3 vSeen;
 void main() {
@@ -46,10 +59,21 @@ const CALM_SKY_FRAGMENT = `
 uniform vec3 uHorizon;
 uniform vec3 uZenith;
 uniform float uRise;
+uniform vec3 uSide;
+uniform float uGlow;
+uniform vec3 uWarm;
 varying vec3 vSeen;
 void main() {
-  float up = clamp(normalize(vSeen).y / uRise, 0.0, 1.0);
-  gl_FragColor = vec4(mix(uHorizon, uZenith, smoothstep(0.0, 1.0, up)), 1.0);
+  vec3 seen = normalize(vSeen);
+  float up = clamp(seen.y / uRise, 0.0, 1.0);
+  // The horizon's colour is a thin band low down, the zenith's above it, as a real sky is.
+  vec3 sky = mix(uHorizon, uZenith, smoothstep(0.0, 1.0, sqrt(up)));
+  // The bloom of sunrise and sunset: warm low on the sun's side, none on the far side, and none
+  // under the horizon, where the far ground fades into the plain horizon colour.
+  float toward = max(0.0, dot(normalize(vec3(seen.x, 0.0, seen.z) + 1e-6), uSide));
+  float low = smoothstep(-0.02, 0.0, seen.y) * (1.0 - smoothstep(0.0, ${GLOW_RISE.toFixed(2)}, seen.y));
+  float bloom = uGlow * pow(toward, ${GLOW_SPREAD.toFixed(1)}) * low * ${GLOW_SHARE.toFixed(2)};
+  gl_FragColor = vec4(mix(sky, uWarm, bloom), 1.0);
   #include <colorspace_fragment>
 }`;
 
@@ -57,21 +81,38 @@ void main() {
  * The sky's dome from its horizon colour up to its zenith colour, drawn first and under everything.
  * Its colours are set in place: a sky that changes with the sun never makes a new material (B2).
  */
-function SkyDome({ horizon, zenith }: { horizon: Color; zenith: Color }) {
+function SkyDome({
+  horizon,
+  zenith,
+  bloom = null,
+}: {
+  horizon: Color;
+  zenith: Color;
+  /** The sunrise or sunset bloom: level toward the sun, how strong, its warm colour; none by day. */
+  bloom?: { readonly side: TowardSun; readonly glow: number; readonly warm: Color } | null;
+}) {
   const invalidate = useThree((three) => three.invalidate);
   const uniforms = useMemo(
     () => ({
       uHorizon: { value: new Color() },
       uZenith: { value: new Color() },
       uRise: { value: CALM_SKY_RISE },
+      uSide: { value: new Vector3(0, 0, -1) },
+      uGlow: { value: 0 },
+      uWarm: { value: new Color() },
     }),
     [],
   );
   useLayoutEffect(() => {
     uniforms.uHorizon.value.copy(horizon);
     uniforms.uZenith.value.copy(zenith);
+    uniforms.uGlow.value = bloom?.glow ?? 0;
+    if (bloom !== null) {
+      uniforms.uSide.value.set(bloom.side[0], 0, bloom.side[2]).normalize();
+      uniforms.uWarm.value.copy(bloom.warm);
+    }
     invalidate();
-  }, [uniforms, horizon, zenith, invalidate]);
+  }, [uniforms, horizon, zenith, bloom, invalidate]);
   return (
     <mesh renderOrder={SKY_ORDER} frustumCulled={false}>
       <sphereGeometry args={[SKY_DISTANCE, CALM_SKY_SEGMENTS, CALM_SKY_SEGMENTS]} />
@@ -101,23 +142,69 @@ export function daySkyOf(
   sky: NonNullable<SunSkyShown['now']['sky']>,
   palette: ThemePalette,
 ): { readonly horizon: Color; readonly zenith: Color } {
+  // The low sky: dawn's in the morning, dusk's in the evening, blended by the sun's side.
+  const low = (part: 'horizon' | 'zenith') =>
+    new Color(palette[`scene-sky-dusk-${part}`]).lerp(
+      new Color(palette[`scene-sky-dawn-${part}`]),
+      sky.morning,
+    );
+  // The zenith runs ahead of the horizon (`high`): blue overhead while the horizon is still warm.
   const at = (part: 'horizon' | 'zenith') =>
-    new Color(palette[`scene-sky-${sky.from}-${part}`]).lerp(
+    low(part).lerp(
       new Color(palette[`scene-sky-${sky.to}-${part}`]),
-      sky.share,
+      part === 'zenith' ? sky.high : sky.share,
     );
   return { horizon: at('horizon'), zenith: at('zenith') };
 }
 
+/** How saturated the sky's light may be at most: a tint on the walls, never a colour cast. */
+const SKY_LIGHT_SATURATION = 0.45;
+
+/**
+ * The sky's light by the hour: the hue of the hour's horizon — warm at sunrise,
+ * cool at dusk — at the steady sky's own lightness, so the walls warm and cool with the hour and the
+ * scene is never darker for it (the light's floor stays the domain's).
+ */
+export function hourSkyLightOf(
+  sky: NonNullable<SunSkyShown['now']['sky']> | null,
+  palette: ThemePalette,
+): Color {
+  const steady = new Color(palette['scene-sky']);
+  if (sky === null) return steady;
+  const own = { h: 0, s: 0, l: 0 };
+  steady.getHSL(own);
+  const hour = { h: 0, s: 0, l: 0 };
+  daySkyOf(sky, palette).horizon.getHSL(hour);
+  return new Color().setHSL(hour.h, Math.min(hour.s, SKY_LIGHT_SATURATION), own.l);
+}
+
 export const StudioDaySky = memo(function StudioDaySky({
   sky,
+  side,
   palette,
 }: {
   sky: NonNullable<SunSkyShown['now']['sky']>;
+  /** Level toward the true sun, where its bloom stands; `null` with no sun. */
+  side: TowardSun | null;
   palette: ThemePalette;
 }) {
   const { horizon, zenith } = useMemo(() => daySkyOf(sky, palette), [sky, palette]);
-  return <SkyDome horizon={horizon} zenith={zenith} />;
+  // Dawn's warm colour in the morning, dusk's in the evening, blended by the sun's side.
+  const bloom = useMemo(
+    () =>
+      side === null || sky.glow === 0
+        ? null
+        : {
+            side,
+            glow: sky.glow,
+            warm: new Color(palette['scene-sun-dusk']).lerp(
+              new Color(palette['scene-sun-dawn']),
+              sky.morning,
+            ),
+          },
+    [side, sky, palette],
+  );
+  return <SkyDome horizon={horizon} zenith={zenith} bloom={bloom} />;
 });
 
 /**
@@ -127,17 +214,19 @@ export const StudioDaySky = memo(function StudioDaySky({
 export function StudioSceneSky({
   shown,
   sky,
+  side,
   palette,
 }: {
   shown: boolean;
   sky: SunSkyShown['now']['sky'] | null;
+  side: TowardSun | null;
   palette: ThemePalette;
 }) {
   if (!shown) return null;
   return sky === null ? (
     <StudioCalmSky palette={palette} />
   ) : (
-    <StudioDaySky sky={sky} palette={palette} />
+    <StudioDaySky sky={sky} side={side} palette={palette} />
   );
 }
 

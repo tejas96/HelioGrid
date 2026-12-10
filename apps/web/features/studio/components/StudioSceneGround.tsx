@@ -4,6 +4,7 @@ import type { ThemePalette } from '@heliogrid/theme';
 import { Grid } from '@react-three/drei';
 import { memo } from 'react';
 import { groundSide } from './camera-limits';
+import { useGroundTinted } from './ground-tint';
 import type { RoofTopPicture } from './photo-reader';
 import type { GroundPicture } from './StudioGroundLayer';
 import { StudioGroundShift } from './StudioGroundShift';
@@ -63,6 +64,8 @@ export const StudioGround = memo(function StudioGround({
   onAround: (picture: GroundPicture | null) => void;
   onOwnTop: (top: RoofTopPicture | null) => void;
 }) {
+  // The bare ground takes the hour's tint as a picture does (`GroundTint`).
+  const bare = useGroundTinted(palette['canvas-sunken']);
   return (
     <group visible={!hidden}>
       {picture.kind === 'sky' ? (
@@ -85,7 +88,7 @@ export const StudioGround = memo(function StudioGround({
       ) : (
         <mesh rotation-x={-Math.PI / 2}>
           <planeGeometry args={[groundSide(), groundSide()]} />
-          <meshBasicMaterial color={palette['canvas-sunken']} toneMapped={false} />
+          <meshBasicMaterial ref={bare} toneMapped={false} />
         </mesh>
       )}
       {under?.kind === 'sky' ? (

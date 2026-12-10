@@ -5,9 +5,12 @@ import { useThree } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { AdditiveBlending, Color, type MeshBasicMaterial } from 'three';
 
-/** The sun's disc, and its glow round it, as shares of the path's radius. */
+/**
+ * The sun's disc, and its glow round it, as shares of the path's radius: a small glow, so the sky
+ * round the sun stays blue.
+ */
 const DISC = 0.035;
-const GLOW = 0.62;
+const GLOW = 0.22;
 const DISC_SEGMENTS = 24;
 /**
  * The glow: a soft round fade, brightest at the middle and gone at its edge, tinted by the sun's
@@ -24,9 +27,9 @@ uniform vec3 uColour;
 varying vec2 vAt;
 void main() {
   float out_ = length(vAt);
-  float core = 1.0 - smoothstep(0.0, 0.2, out_);
-  float halo = pow(max(0.0, 1.0 - out_), 2.6);
-  gl_FragColor = vec4(uColour * (0.9 * core + 0.75 * halo), 1.0);
+  float core = 1.0 - smoothstep(0.0, 0.32, out_);
+  float halo = pow(max(0.0, 1.0 - out_), 2.2);
+  gl_FragColor = vec4(uColour * (0.95 * core + 0.6 * halo), 1.0);
   #include <colorspace_fragment>
 }`;
 

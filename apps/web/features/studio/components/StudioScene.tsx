@@ -14,6 +14,7 @@ import { deviceHintsNow } from '../hooks/use-device-hints';
 import type { SunSkyShown } from '../hooks/use-sun-sky';
 import type { SceneFit } from './camera-poses';
 import type { FrameKept, Reveal } from './camera-reveal';
+import { GroundTint } from './ground-tint';
 import type { ObjectsInScene } from './objects-bar-note';
 import { ObjectsFollower } from './objects-follower';
 import type { RoofTopPicture } from './photo-reader';
@@ -29,7 +30,7 @@ import { StudioScaleTween } from './StudioScaleTween';
 import { StudioGround } from './StudioSceneGround';
 import { StudioSunLight, useShadowBox } from './StudioSceneLight';
 import { SceneSun } from './StudioSceneSun';
-import { StageColour, StudioSceneSky, stageColourOf } from './StudioSkyDome';
+import { StageColour, StudioSceneSky } from './StudioSkyDome';
 import { useSunPath } from './StudioSunSky';
 import { SceneCannotStart } from './scene-cannot-start';
 import { ContextKept } from './scene-context-kept';
@@ -45,6 +46,7 @@ import {
   sharpnessOf,
 } from './scene-pictures';
 import type { SceneScreen } from './scene-screen';
+import { useSceneSky } from './scene-sky-hour';
 import { softenSunShadows } from './sun-shadow-filter';
 
 /** The camera before its first view is set: the rig flies it from here. */
@@ -186,13 +188,8 @@ export function StudioScene({
   // the picture comes the stage is dark too, so the head's white marks read over it; out of the top
   // view the calm sky stands over the ground, and the far ground fades into its horizon.
   const waiting = pictureComing(picture.kind, sharp, ownTop) || picture.kind === 'waiting';
-  const skyShown = view !== 'top' && !lidar.on;
-  // The sky by the hour while the sun shows (R17); the calm sky every other 3D view shares.
-  const daySky = sunSky?.now.sky ?? null;
-  const stage = useMemo(
-    () => stageColourOf(palette, lidar.on || waiting, view === 'top', daySky),
-    [palette, lidar.on, waiting, view, daySky],
-  );
+  const sky = useSceneSky({ palette, view, lidar: lidar.on, waiting, sunSky, light });
+  const { stage } = sky;
   // The colour the stage is made with; from then on it is set in place.
   const [stageStart] = useState(stage);
   const sunPath = useSunPath(fit, sunSky);
@@ -239,8 +236,9 @@ export function StudioScene({
           room={shadowRoom}
           sunOpen={sunSky !== null}
           lidar={lidar.on}
+          skyColour={sky.skyLight}
         />
-        <StudioSceneSky shown={skyShown} sky={daySky} palette={palette} />
+        <StudioSceneSky shown={sky.shown} sky={sky.day} side={sky.side} palette={palette} />
         <SceneSun
           sunSky={sunSky}
           path={sunPath}
@@ -249,63 +247,65 @@ export function StudioScene({
           palette={palette}
           scanShown={lidar.scan !== null}
         />
-        <StudioScaleTween scale={readScale} still={still} factor={sizing}>
-          <StudioGround
-            picture={picture}
-            pictureScale={pictureScale}
-            palette={palette}
-            hidden={scanGround !== null}
-            dim={lidar.on}
-            onSharp={setSharp}
-            onAround={setAround}
-            onOwnTop={setOwnTop}
-            shift={shift}
-            under={lineUp.under}
-            see={lineUp.see}
-            underScale={designScale}
-            glide={lineUp.glide}
-          />
-          {plan !== null && view === 'top' ? (
-            <StudioPlanLines
-              plan={plan}
-              ink={picture.kind === 'none' ? palette['text-primary'] : palette['scene-mark']}
-              halo={picture.kind === 'none' ? null : palette['scene-shade']}
-              glow={palette['scene-line']}
-            />
-          ) : null}
-          <PinFollower label={pinLabel} screen={screen} />
-          <StudioRoofs
-            scene={roofScene}
-            view={view}
-            still={still}
-            palette={palette}
-            top={roofTop}
-            pictureComing={roofsPictureComing(picture, { sharp, around }, ownTop, onSharp)}
-            rise={rise}
-            sizing={sizing}
-            marks={roofMarks}
-            screen={screen}
-            motion={roofMotion}
-          />
-          {objects.flat ? (
-            <StudioObjectsFlat objects={objects} palette={palette} />
-          ) : (
-            <StudioObjects
-              things={objects.shown}
+        <GroundTint tint={sky.groundTint}>
+          <StudioScaleTween scale={readScale} still={still} factor={sizing}>
+            <StudioGround
+              picture={picture}
+              pictureScale={pictureScale}
               palette={palette}
-              sunLabel={objects.sunLabel}
-              lengths={objects.lengths}
-              openLength={objects.openLength}
-              guides={objects.guides}
-              guidesUpM={objects.guidesUpM}
-              measure={objects.measure}
+              hidden={scanGround !== null}
+              dim={lidar.on}
+              onSharp={setSharp}
+              onAround={setAround}
+              onOwnTop={setOwnTop}
+              shift={shift}
+              under={lineUp.under}
+              see={lineUp.see}
+              underScale={designScale}
+              glide={lineUp.glide}
             />
-          )}
-          <ObjectsFollower nodes={objects.nodes} objects={objects} screen={screen} free={free} />
-          <StudioLineUpMarks {...lineUp.marks} />
-          {/* In the top view and the 3D view alike (board frames 2 and 21): the road view lives in both. */}
-          {road === null ? null : <StudioRoadMark road={road} screen={screen} />}
-        </StudioScaleTween>
+            {plan !== null && view === 'top' ? (
+              <StudioPlanLines
+                plan={plan}
+                ink={picture.kind === 'none' ? palette['text-primary'] : palette['scene-mark']}
+                halo={picture.kind === 'none' ? null : palette['scene-shade']}
+                glow={palette['scene-line']}
+              />
+            ) : null}
+            <PinFollower label={pinLabel} screen={screen} />
+            <StudioRoofs
+              scene={roofScene}
+              view={view}
+              still={still}
+              palette={palette}
+              top={roofTop}
+              pictureComing={roofsPictureComing(picture, { sharp, around }, ownTop, onSharp)}
+              rise={rise}
+              sizing={sizing}
+              marks={roofMarks}
+              screen={screen}
+              motion={roofMotion}
+            />
+            {objects.flat ? (
+              <StudioObjectsFlat objects={objects} palette={palette} />
+            ) : (
+              <StudioObjects
+                things={objects.shown}
+                palette={palette}
+                sunLabel={objects.sunLabel}
+                lengths={objects.lengths}
+                openLength={objects.openLength}
+                guides={objects.guides}
+                guidesUpM={objects.guidesUpM}
+                measure={objects.measure}
+              />
+            )}
+            <ObjectsFollower nodes={objects.nodes} objects={objects} screen={screen} free={free} />
+            <StudioLineUpMarks {...lineUp.marks} />
+            {/* In the top view and the 3D view alike (board frames 2 and 21): the road view lives in both. */}
+            {road === null ? null : <StudioRoadMark road={road} screen={screen} />}
+          </StudioScaleTween>
+        </GroundTint>
         <StudioLidarLayer
           {...lidar}
           screen={screen}

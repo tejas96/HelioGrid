@@ -29,6 +29,9 @@ const SUN = {
   close: /*i18n*/ { id: 'Close the sun' },
   down: /*i18n*/ { id: 'The sun stays down that day.' },
   sunrise: /*i18n*/ { id: 'Sunrise {time}' },
+  // The day line's two ends: the sky's first light before sunrise and its last after sunset.
+  firstLight: /*i18n*/ { id: 'First light {time}' },
+  lastLight: /*i18n*/ { id: 'Last light {time}' },
   sunset: /*i18n*/ { id: 'Sunset {time}' },
   // Where the sun stands, as two short lines under the compass: its direction, then its height.
   standsAt: /*i18n*/ { id: '{degrees}° {point}' },
@@ -119,6 +122,8 @@ export function studioSunWords(t: T) {
     /** The date chip's spoken name, with the date it shows. */
     sunPickDate: (date: TranslatedText): TranslatedText => t(SUN.pickDate, { date }),
     sunrise: (time: string): TranslatedText => t(SUN.sunrise, { time }),
+    sunFirstLight: (time: string): TranslatedText => t(SUN.firstLight, { time }),
+    sunLastLight: (time: string): TranslatedText => t(SUN.lastLight, { time }),
     sunset: (time: string): TranslatedText => t(SUN.sunset, { time }),
     /** The sun's direction, `127° SE`, and under it its height, `25° up`. */
     sunStandsAt: (degrees: number, point: CompassPoint): TranslatedText =>

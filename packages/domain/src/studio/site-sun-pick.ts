@@ -3,13 +3,13 @@ import {
   type CalendarDay,
   type SunDay,
   type SunDayChip,
-  type SunDayLight,
   sameCalendarDay,
   siteDayOf,
   siteMidnightMs,
   sunChipDay,
   sunDayChips,
   sunDayLightOf,
+  sunLineSpanOf,
   sunSpanOf,
 } from './site-sun';
 
@@ -51,22 +51,23 @@ function intoDayOf(pick: SunPick, chips: readonly SunDayChip[], timeZone: string
 const middayOf = (timeZone: string, on: CalendarDay) =>
   siteMidnightMs(timeZone, on) + MS_PER_DAY / 2;
 
-/** A moment kept on the day's line: on it, or at its nearer end. */
-function onLine(atMs: number, light: SunDayLight, timeZone: string, on: CalendarDay): number {
-  const span = sunSpanOf(light);
+/** A moment kept on the day's line (first to last light): on it, or at its nearer end. */
+function onLine(atMs: number, place: Coordinate, timeZone: string, on: CalendarDay): number {
+  const span = sunLineSpanOf(place, timeZone, on);
   if (span === null) return middayOf(timeZone, on);
   return Math.min(span.toMs, Math.max(span.fromMs, atMs));
 }
 
 /**
- * The bar as it opens: today, at the site's now — or, before sunrise and after sunset, at the
- * middle of today's sun.
+ * The bar as it opens: today, at the site's now — or, before first light and after last light, at
+ * the middle of today's sun.
  */
 export function sunPickOpened(place: Coordinate, timeZone: string, nowMs: number): SunPick {
   const today = siteDayOf(timeZone, nowMs);
-  const light = sunDayLightOf(place, timeZone, today);
-  const span = sunSpanOf(light);
-  const inside = span !== null && nowMs >= span.fromMs && nowMs <= span.toMs;
+  // On the line (first to last light) it opens at now; in the dark, at the middle of the sun's day.
+  const line = sunLineSpanOf(place, timeZone, today);
+  const span = sunSpanOf(sunDayLightOf(place, timeZone, today)) ?? line;
+  const inside = line !== null && nowMs >= line.fromMs && nowMs <= line.toMs;
   const atMs = span === null ? middayOf(timeZone, today) : (span.fromMs + span.toMs) / 2;
   return { day: 'today', atMs: inside ? nowMs : Math.round(atMs) };
 }
@@ -79,8 +80,7 @@ function pickOn(
   place: Coordinate,
   timeZone: string,
 ): SunPick {
-  const light = sunDayLightOf(place, timeZone, on);
-  const atMs = onLine(siteMidnightMs(timeZone, on) + intoDayMs, light, timeZone, on);
+  const atMs = onLine(siteMidnightMs(timeZone, on) + intoDayMs, place, timeZone, on);
   return day === 'date' ? { day, on, atMs } : { day, atMs };
 }
 
@@ -124,7 +124,7 @@ export function sunPickOnLine(
 ): SunPick {
   const on = dateOf(pick, sunDayChips(place.latitude, siteDayOf(timeZone, nowMs)));
   if (on === null) return pick;
-  const atMs = onLine(pick.atMs, sunDayLightOf(place, timeZone, on), timeZone, on);
+  const atMs = onLine(pick.atMs, place, timeZone, on);
   return atMs === pick.atMs ? pick : { ...pick, atMs };
 }
 

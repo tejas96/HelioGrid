@@ -1,7 +1,13 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
 import type { StudioScreen } from '@heliogrid/data/react';
-import type { RoofShadeDrawn, SunBarView, SunDayLine, SunShade } from '@heliogrid/domain';
+import type {
+  RoofName,
+  RoofShadeDrawn,
+  SunBarView,
+  SunDayLine,
+  SunShadeShown,
+} from '@heliogrid/domain';
 import { calendarWords, type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
 import {
@@ -17,11 +23,10 @@ import { memo, type Ref, useRef } from 'react';
 import { useFocusBack } from '../hooks/use-focus-back';
 import { usePressAway } from '../hooks/use-press-away';
 import { ShadeLine, ShadeTip } from './StudioShadeTip';
+import { ShadeOnLine, TwilightOnLine } from './StudioTimeLineMarks';
 
 type Moves = StudioScreen['moves'];
 const NO_SHADE: RoofShadeDrawn = { part: [], whole: [], partOnly: [] };
-/** The day line in the shade layer's own units: sunrise at 0, sunset at 1, and as high. */
-const LINE = 1;
 
 /**
  * Row 1: the four days, always in view, and the date of the day picked — a chip that opens the
@@ -150,47 +155,14 @@ function DateCalendar({ open, date, moves }: { open: boolean; date: string; move
 }
 
 /**
- * The roof's shade on the day line: dim where all of the roof is in shade, half as dim where only
- * part of it is, the line's own bright where it has sun. A stretch that runs to sunrise or sunset
- * dims the line's rounded end too.
- */
-const ShadeOnLine = memo(function ShadeOnLine({ part, whole, partOnly }: RoofShadeDrawn) {
-  if (part.length === 0) return null;
-  /** Which shade reaches an end of the line, the deeper first. */
-  const reaches = (at: (shade: readonly SunShade[]) => boolean) => {
-    if (at(whole)) return 'whole';
-    return at(part) ? 'part' : undefined;
-  };
-  const rect = (stretch: SunShade, tone: 'part' | 'whole') => (
-    <rect
-      key={`${tone}:${stretch.fromShare}`}
-      className={tone === 'part' ? 'hg-time-shade-part' : undefined}
-      x={stretch.fromShare * LINE}
-      width={(stretch.toShare - stretch.fromShare) * LINE}
-      height={LINE}
-    />
-  );
-  return (
-    <span
-      className="hg-time-shades"
-      data-from-rise={reaches((shade) => shade[0]?.fromShare === 0)}
-      data-to-set={reaches((shade) => shade[shade.length - 1]?.toShare === 1)}
-    >
-      <svg viewBox={`0 0 ${LINE} ${LINE}`} preserveAspectRatio="none" aria-hidden="true">
-        {partOnly.map((stretch) => rect(stretch, 'part'))}
-        {whole.map((stretch) => rect(stretch, 'whole'))}
-      </svg>
-    </span>
-  );
-});
-
-/**
- * Row 2: Play, the day as one line from sunrise to sunset with the sun as its handle, and the time
- * in a fixed place. Where there is room the line's two ends read sunrise and sunset; on a phone
- * they are spoken, and the handle reads them at its two ends.
+ * Row 2: Play, the day as one line from first light to last light with the sun as its handle,
+ * sunrise and sunset marked on it, and the time in a fixed place. Where there is room the line's two
+ * ends read first and last light; on a phone they are spoken, and the handle reads them at its ends.
  */
 function DayLine({
   line,
+  dark,
+  down,
   shade,
   wide,
   playing,
@@ -198,6 +170,10 @@ function DayLine({
   moves,
 }: {
   line: SunDayLine;
+  /** A polar night's twilight: the sun stays down all along the line. */
+  dark: boolean;
+  /** The sun is under the horizon at the handle: in the dawn, the dusk or a polar night. */
+  down: boolean;
   /** When the roof is in shade that day; none while it is not known: the line is all bright. */
   shade: RoofShadeDrawn;
   wide: boolean;
@@ -208,11 +184,16 @@ function DayLine({
   const t = useTranslate();
   const format = useFormat();
   const still = useReducedMotion();
-  const rise = words.sunrise(format.time(line.rise.hhmm));
-  const set = words.sunset(format.time(line.set.hhmm));
+  const first = words.sunFirstLight(format.time(line.first.hhmm));
+  const last = words.sunLastLight(format.time(line.last.hhmm));
   const now = format.time(line.at.hhmm);
-  // At its two ends the handle reads sunrise and sunset, which a phone has no room to show.
-  const spoken = line.minutes <= 0 ? rise : line.minutes >= line.spanMinutes ? set : now;
+  // At its two ends the handle reads first and last light, which a phone has no room to show.
+  const spoken = line.minutes <= 0 ? first : line.minutes >= line.spanMinutes ? last : now;
+  const shareOf = (mark: SunDayLine['rise']) =>
+    mark === null ? null : mark.minutes / line.spanMinutes;
+  // Sunrise and sunset are marks on the line: their times are spoken with the line's ends.
+  const rise = line.rise === null ? null : words.sunrise(format.time(line.rise.at.hhmm));
+  const set = line.set === null ? null : words.sunset(format.time(line.set.at.hhmm));
   return (
     <>
       <span className="hg-time-play">
@@ -226,10 +207,12 @@ function DayLine({
       </span>
       <div className="hg-time-line">
         <span className={wide ? 'hg-time-end' : 'hg-spoken-only'}>
-          {wide ? <span aria-hidden="true">{format.time(line.rise.hhmm)}</span> : null}
-          <span className="hg-spoken-only">{rise}</span>
+          {wide ? <span aria-hidden="true">{format.time(line.first.hhmm)}</span> : null}
+          <span className="hg-spoken-only">{first}</span>
+          {rise === null ? null : <span className="hg-spoken-only">{rise}</span>}
         </span>
-        <div className="hg-time-rail">
+        <div className="hg-time-rail" data-down={down}>
+          <TwilightOnLine rise={shareOf(line.rise)} set={shareOf(line.set)} dark={dark} />
           <ShadeOnLine part={shade.part} whole={shade.whole} partOnly={shade.partOnly} />
           <Slider
             value={line.minutes}
@@ -245,8 +228,9 @@ function DayLine({
           />
         </div>
         <span className={wide ? 'hg-time-end' : 'hg-spoken-only'}>
-          {wide ? <span aria-hidden="true">{format.time(line.set.hhmm)}</span> : null}
-          <span className="hg-spoken-only">{set}</span>
+          {wide ? <span aria-hidden="true">{format.time(line.last.hhmm)}</span> : null}
+          {set === null ? null : <span className="hg-spoken-only">{set}</span>}
+          <span className="hg-spoken-only">{last}</span>
         </span>
       </div>
       {/* Drawn for the eye alone: the handle speaks the time, and a live region here would read it
@@ -259,11 +243,26 @@ function DayLine({
 }
 
 /**
- * The one time strip (board frames 1 to 15), the same in the 3D view and in LiDAR: three thin rows
- * with no card behind them, so the scene shows between its parts. Row 1 the days and the date,
- * which opens the calendar; row
- * 2 Play, the day line — bright where the roof has sun, dim where it is in shade — and the time;
- * row 3 the roof's shade times, which open the sun chart. On an upright phone it has the foot alone
+ * The roof's shade, read and named, for its buttons and its times: none while there is no line or
+ * no roof, and none on a polar night, which has no sun on the roof to shade — its line says the
+ * sun stays down instead.
+ */
+function shadeShownOf(
+  view: SunBarView | null,
+  shade: SunShadeShown,
+  roof: RoofName | undefined,
+): { readonly shade: Exclude<SunShadeShown, { kind: 'none' }>; readonly roof: RoofName } | null {
+  if (view === null || view.line === null || view.light === 'polar_night') return null;
+  if (shade.kind === 'none' || roof === undefined) return null;
+  return { shade, roof };
+}
+
+/**
+ * The one time strip (board frames 1 to 15), the same in the 3D view and in LiDAR: thin rows with
+ * no card behind them, so the scene shows between its parts. Row 1 the days and the date, which
+ * opens the calendar, and the roof's shade buttons; row 2 Play, the day line — bright where the roof
+ * has sun, dim where it is in shade — and the time; on a polar night with a twilight, row 3 says
+ * the sun stays down. On an upright phone it has the foot alone
  * and carries its own ×; where the tools stand beside it, the Sun tool closes it. The sky is the
  * same in light and dark, so the strip is too.
  */
@@ -289,8 +288,8 @@ export function StudioTimeStrip({
   const { moves, sunShade } = studio;
   const format = useFormat();
   const roof = studio.topMarks[studio.sunChartRoof]?.name;
-  const shade =
-    view !== null && view.line !== null && sunShade.kind !== 'none' && roof !== undefined;
+  const shown = shadeShownOf(view, sunShade, roof);
+  const shade = shown !== null;
   // The shade card went while its retry held the focus: the focus goes to the info button.
   useFocusBack(shade && (info || sunShade.kind === 'failed'), infoButton);
   if (view === null) return null;
@@ -298,6 +297,7 @@ export function StudioTimeStrip({
   const height = (metres: number) => format.roofHeight(metres, studio.units);
   const doubt =
     far === null ? null : words.siteFit(far.line, height(far.mapM), height(Math.abs(far.byM)));
+  const polarTwilight = view.light === 'polar_night' && view.line !== null;
   return (
     <section ref={footRef} className="hg-time-strip" data-alone={alone} aria-label={words.sun}>
       <Days
@@ -322,6 +322,8 @@ export function StudioTimeStrip({
       ) : (
         <DayLine
           line={view.line}
+          dark={polarTwilight}
+          down={view.sun === null}
           shade={sunShade.kind === 'known' ? sunShade : NO_SHADE}
           wide={!alone}
           playing={playing}
@@ -336,15 +338,22 @@ export function StudioTimeStrip({
           </IconButton>
         </span>
       ) : null}
+      {/* A polar night with a twilight: its line, and the words that the sun stays down. */}
+      {polarTwilight ? (
+        <p className="hg-time-down" data-row="3">
+          <ShellGlyph name="moon" size="sm" tone="current" />
+          {words.sunDown}
+        </p>
+      ) : null}
       {/* On demand; a read that failed shows anyway, with its retry. */}
-      {!shade || !(info || sunShade.kind === 'failed') ? null : (
+      {shown === null || !(info || shown.shade.kind === 'failed') ? null : (
         <ShadeTip open={info} onAway={() => onInfo(false)}>
           <ShadeLine
-            shade={sunShade}
+            shade={shown.shade}
             doubt={doubt}
             // The 3D view draws no neighbour or tree; LiDAR does, and the top view shows no sun.
             nearby={studio.view !== 'top' && !studio.lidar.view.on && studio.site.layers.length > 0}
-            roof={words.sheetRoof(roof)}
+            roof={words.sheetRoof(shown.roof)}
             words={words}
             onRetry={studio.site.retry}
           />

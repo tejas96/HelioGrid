@@ -12,6 +12,8 @@ import {
   sunDayChips,
   sunDayLightOf,
   sunDayTicks,
+  sunIsUp,
+  sunLineSpanOf,
   sunPathOf,
   sunSpanOf,
 } from './site-sun';
@@ -45,16 +47,23 @@ export interface SunStands {
   readonly upDegrees: number;
 }
 
-/** The day line: sunrise to sunset, the handle on it, and its hour ticks. */
+/**
+ * The day line: first light to last light, the handle on it, sunrise and sunset
+ * marked on it, and its hour ticks.
+ */
 export interface SunDayLine {
   readonly fromMs: number;
   readonly toMs: number;
-  /** Minutes from sunrise to the handle, and to sunset: the line's value and its end. */
+  /** Minutes from first light to the handle, and to last light: the line's value and its end. */
   readonly minutes: number;
   readonly spanMinutes: number;
   readonly at: SunClock;
-  readonly rise: SunClock;
-  readonly set: SunClock;
+  /** The line's two ends: first light and last light. */
+  readonly first: SunClock;
+  readonly last: SunClock;
+  /** Sunrise and sunset on the line, as minutes from first light; `null` where the day has none. */
+  readonly rise: { readonly minutes: number; readonly at: SunClock } | null;
+  readonly set: { readonly minutes: number; readonly at: SunClock } | null;
   /** Each whole hour the line marks, as minutes from sunrise. */
   readonly ticks: readonly { readonly minutes: number; readonly at: SunClock }[];
 }
@@ -166,7 +175,8 @@ export function sunBarDayOf(
   const date =
     typeof picked === 'string' ? (sunChipDay(chips, picked) ?? siteDayOf(timeZone, nowMs)) : picked;
   const light = sunDayLightOf(place, timeZone, date);
-  const range = sunSpanOf(light);
+  const range = sunLineSpanOf(place, timeZone, date);
+  const sunUp = sunSpanOf(light);
   const ghosts = ghostsOf(chips, date, place, timeZone);
   if (range === null)
     return { chips, day, date, light: light.kind, span: null, path: [], hours: [], ghosts };
@@ -174,16 +184,26 @@ export function sunBarDayOf(
     minutes: minutesBetween(range.fromMs, tick),
     at: clockOf(timeZone, tick),
   }));
-  const hours = ticks.map((tick) => {
-    const atMs = range.fromMs + tick.minutes * MS_PER_MINUTE;
-    return { atMs, at: tick.at, ...sunAt(place, atMs) };
-  });
-  const path = sunPathOf(place, range.fromMs, range.toMs, PATH_STEP_MS);
+  // The path and its hours are the sun's over the horizon: none under it, in the dawn or the dusk.
+  const hours = ticks
+    .map((tick) => {
+      const atMs = range.fromMs + tick.minutes * MS_PER_MINUTE;
+      return { atMs, at: tick.at, ...sunAt(place, atMs) };
+    })
+    .filter((hour) => sunUp !== null && hour.atMs >= sunUp.fromMs && hour.atMs <= sunUp.toMs);
+  const path = sunUp === null ? [] : sunPathOf(place, sunUp.fromMs, sunUp.toMs, PATH_STEP_MS);
+  // A sunrise or a sunset the day truly has: the midnight sun's line from midnight has no sunrise.
+  const mark = (atMs: number | null) =>
+    atMs === null || atMs <= range.fromMs || atMs >= range.toMs
+      ? null
+      : { minutes: minutesBetween(range.fromMs, atMs), at: clockOf(timeZone, atMs) };
   const span = {
     ...range,
     spanMinutes: minutesBetween(range.fromMs, range.toMs),
-    rise: clockOf(timeZone, range.fromMs),
-    set: clockOf(timeZone, range.toMs),
+    first: clockOf(timeZone, range.fromMs),
+    last: clockOf(timeZone, range.toMs),
+    rise: mark(sunUp?.fromMs ?? null),
+    set: mark(sunUp?.toMs ?? null),
     ticks,
   };
   return { chips, day, date, light: light.kind, span, path, hours, ghosts };
@@ -198,8 +218,9 @@ export function sunBarAt(
 ): SunBarView {
   const { span, ...rest } = day;
   const sun = sunAt(place, atMs);
-  // On the line the sun is up, its ends included: they are the one horizon's crossings.
-  const up = span !== null && atMs >= span.fromMs && atMs <= span.toMs;
+  // On the line from first to last light; the sun itself only over the one horizon.
+  const up =
+    span !== null && atMs >= span.fromMs && atMs <= span.toMs && sunIsUp(sun.elevationDegrees);
   const line =
     span === null
       ? null
