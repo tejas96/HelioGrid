@@ -46,7 +46,7 @@ export function pictureDataOf(
           line: words.siteStraightDownLine(words.source('google_solar'), sharpness, date),
           on: site.straightDown,
           onPick: site.showStraightDown,
-          onLineUp: studio.lineUp.canLineUp ? studio.lineUp.moves.lineUp : null,
+          onLineUp: studio.lineUp.canLineUp ? () => studio.lineUp.moves.lineUp(false) : null,
         }
       : null;
   return {

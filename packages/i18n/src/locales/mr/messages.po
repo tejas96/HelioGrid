@@ -11328,6 +11328,11 @@ msgid "Height from the ground"
 msgstr "जमिनीपासून उंची"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-site.ts:40
+msgid "Height may be off: line up the picture"
+msgstr "उंची चुकीची असू शकते: चित्र जुळवा"
+
+#. js-lingui-explicit-id
 #: src/copy/studio-sheet.ts:33
 msgid "Height of low edge"
 msgstr "खालच्या कडेची उंची"
@@ -14031,12 +14036,12 @@ msgid "Mansard"
 msgstr "मॅनसार्ड"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:42
+#: src/copy/studio-site.ts:44
 msgid "Map {by} above"
 msgstr "नकाशा {by} वर"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:43
+#: src/copy/studio-site.ts:45
 msgid "Map {by} below"
 msgstr "नकाशा {by} खाली"
 
@@ -24940,17 +24945,17 @@ msgid "The height map is unclear here. Slide it if it looks wrong."
 msgstr "इथे उंचीचा नकाशा स्पष्ट नाही. चुकीचे वाटल्यास ते सरकवा."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:39
+#: src/copy/studio-site.ts:41
 msgid "The height map reads {map} here: {by} above this roof."
 msgstr "इथे उंचीचा नकाशा {map} दाखवतो: या छतापेक्षा {by} वर."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:40
+#: src/copy/studio-site.ts:42
 msgid "The height map reads {map} here: {by} below this roof."
 msgstr "इथे उंचीचा नकाशा {map} दाखवतो: या छतापेक्षा {by} खाली."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:41
+#: src/copy/studio-site.ts:43
 msgid "The height map reads {map} here: level with this roof."
 msgstr "इथे उंचीचा नकाशा {map} दाखवतो: या छताच्या बरोबरीने."
 
@@ -27498,7 +27503,7 @@ msgid "Use {number} for another lead"
 msgstr "{number} दुसऱ्या लीडसाठी वापरा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:45
+#: src/copy/studio-site.ts:47
 msgid "Use {value}"
 msgstr "{value} वापरा"
 

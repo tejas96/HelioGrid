@@ -10,6 +10,7 @@ import {
   type StudioDocument,
   type SunShadeFar,
   type SunShadeShown,
+  siteFarLineOf,
   sunChartRoofOf,
   sunShadeShownOf,
 } from '@heliogrid/domain';
@@ -57,9 +58,10 @@ export function useSunShade(input: {
   const standsM = input.heights[sunChartRoof]?.metres;
   const sunShadeFar = useMemo(() => {
     const fit = standsM === undefined ? null : fitOf(sunChartRoof, standsM);
-    return fit === null || fit.line === 'unclear'
+    const line = siteFarLineOf(fit);
+    return fit === null || line === null
       ? null
-      : { roof: sunChartRoof, line: fit.line, mapM: fit.mapM, byM: fit.byM };
+      : { roof: sunChartRoof, line, mapM: fit.mapM, byM: fit.byM };
   }, [fitOf, sunChartRoof, standsM]);
   const heightFar = sunShadeFar?.line ?? null;
   const sunShade = useMemo(() => {

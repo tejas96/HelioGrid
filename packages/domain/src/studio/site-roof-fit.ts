@@ -33,7 +33,7 @@ export const FIT_CLEAR_RMSE_M = 0.35;
 /** A slope under this is a flat deck: concrete drains at 1 to 3°, and edge cells add a degree. */
 const FLAT_SLOPE_MAX_DEG = 5;
 /** Parapets and edge cells stand in this band: a flat deck is read inside it. */
-const EDGE_INSET_M = 0.5;
+export const EDGE_INSET_M = 0.5;
 /** A cell this far above a flat deck is a tank or a stair room on it, never the deck. */
 const BUMP_M = 0.6;
 /** A roof whose middle stands under this above the ground has no building under it. */

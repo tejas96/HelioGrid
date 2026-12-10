@@ -36,6 +36,8 @@ const SITE = {
   mapRight: /*i18n*/ { id: 'Move the map right' },
   mapBack: /*i18n*/ { id: 'Back to automatic' },
   fitUnclear: /*i18n*/ { id: 'The height map is unclear here. Slide it if it looks wrong.' },
+  /** The roof off the map's building: its act is Match a corner. */
+  fitOff: /*i18n*/ { id: 'Height may be off: line up the picture' },
   fitAbove: /*i18n*/ { id: 'The height map reads {map} here: {by} above this roof.' },
   fitBelow: /*i18n*/ { id: 'The height map reads {map} here: {by} below this roof.' },
   fitLevel: /*i18n*/ { id: 'The height map reads {map} here: level with this roof.' },
@@ -46,6 +48,7 @@ const SITE = {
 } as const;
 
 const FIT_LINE = {
+  off: SITE.fitOff,
   unclear: SITE.fitUnclear,
   above: SITE.fitAbove,
   below: SITE.fitBelow,

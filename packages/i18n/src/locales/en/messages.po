@@ -11328,6 +11328,11 @@ msgid "Height from the ground"
 msgstr "Height from the ground"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-site.ts:40
+msgid "Height may be off: line up the picture"
+msgstr "Height may be off: line up the picture"
+
+#. js-lingui-explicit-id
 #: src/copy/studio-sheet.ts:33
 msgid "Height of low edge"
 msgstr "Height of low edge"
@@ -14031,12 +14036,12 @@ msgid "Mansard"
 msgstr "Mansard"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:42
+#: src/copy/studio-site.ts:44
 msgid "Map {by} above"
 msgstr "Map {by} above"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:43
+#: src/copy/studio-site.ts:45
 msgid "Map {by} below"
 msgstr "Map {by} below"
 
@@ -24940,17 +24945,17 @@ msgid "The height map is unclear here. Slide it if it looks wrong."
 msgstr "The height map is unclear here. Slide it if it looks wrong."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:39
+#: src/copy/studio-site.ts:41
 msgid "The height map reads {map} here: {by} above this roof."
 msgstr "The height map reads {map} here: {by} above this roof."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:40
+#: src/copy/studio-site.ts:42
 msgid "The height map reads {map} here: {by} below this roof."
 msgstr "The height map reads {map} here: {by} below this roof."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:41
+#: src/copy/studio-site.ts:43
 msgid "The height map reads {map} here: level with this roof."
 msgstr "The height map reads {map} here: level with this roof."
 
@@ -27498,7 +27503,7 @@ msgid "Use {number} for another lead"
 msgstr "Use {number} for another lead"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-site.ts:45
+#: src/copy/studio-site.ts:47
 msgid "Use {value}"
 msgstr "Use {value}"
 

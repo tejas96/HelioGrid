@@ -3,6 +3,7 @@ import type { StudioScreen } from '@heliogrid/data/react';
 import type { RoofSheetView } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import type { FocusAfter } from '@heliogrid/ui';
+import { StudioCheckLine } from './StudioCheckLine';
 import { StudioMapHeightFar } from './StudioMapHeightFar';
 
 /**
@@ -33,11 +34,12 @@ export function StudioSheetFit({
 }
 
 /**
- * Where the map stands far above or below the roof as it stands (D3): said first, on the roof's
- * sheet's top edge, where an open row never pushes it out of sight — with the way to take the
- * map's height. It stands over the sheet, never in it: it comes after a − or + is kept, and in the
- * sheet it pushed the next press's − and + from under the finger. By the height kept, so a slide in
- * hand never adds the line under the finger.
+ * Where the map stands far above or below the roof as it stands (D3), or the roof stands off the
+ * map's building: said first, on the roof's sheet's top edge, where an open row never pushes it
+ * out of sight — with the way to take the map's height, or Match a corner for an editor, from any
+ * view, which takes the top. It stands over the sheet, never in it: it comes after a − or + is
+ * kept, and in the sheet it pushed the next press's − and + from under the finger. By the height
+ * kept, so a slide in hand never adds the line under the finger.
  */
 export function SheetMapFar({
   studio,
@@ -51,11 +53,32 @@ export function SheetMapFar({
   /** The sheet's heading: where focus lands once "Use" has taken the line away. */
   after: FocusAfter;
 }) {
-  const far = studio.sunShadeFar?.roof === sheet.roof ? studio.sunShadeFar : null;
-  return far === null ? null : (
+  const card = sheetCardOf(studio, sheet);
+  const far = studio.sunShadeFar;
+  if (card === null) return null;
+  const { lineUp, moves } = studio;
+  const match = lineUp.mayLineUp ? { label: words.lineUpMatch, onPress: moves.matchCorner } : null;
+  return (
     // On the sheet's top edge, over the map: the camera's room counts it as the foot's (`use-chrome-room.ts`).
     <div className="hg-studio-glass hg-roof-sheet-far" data-over-foot>
-      <StudioMapHeightFar studio={studio} far={far} words={words} after={after} />
+      {card === 'off' || far === null ? (
+        <StudioCheckLine line={words.siteFit('off')} act={match} />
+      ) : (
+        <StudioMapHeightFar studio={studio} far={far} words={words} after={after} />
+      )}
     </div>
   );
+}
+
+/**
+ * The line standing on the roof's sheet's top edge: the map far from the roof as it stands, or the
+ * roof off the map's building; `null` with none. The camera's room counts it as the foot's.
+ */
+export function sheetCardOf(
+  studio: StudioScreen,
+  sheet: Pick<RoofSheetView, 'roof' | 'hasHeight' | 'height'>,
+): 'far' | 'off' | null {
+  if (studio.sunShadeFar?.roof === sheet.roof) return 'far';
+  const off = sheet.hasHeight && studio.site.fitOf(sheet.roof, sheet.height.metres)?.line === 'off';
+  return off ? 'off' : null;
 }

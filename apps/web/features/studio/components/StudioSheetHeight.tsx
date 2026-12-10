@@ -60,6 +60,8 @@ export function HeightRow({
     moves.startNumber('height', null);
     moves.typeHeight({ main: digit, inches: '', measured: false });
   });
+  // The read in doubt — unclear, or off the building — leaves the height to check.
+  const fitLine = studio.site.fitOf(sheet.roof, metres)?.line;
   const back =
     (reset?.shown ?? sheet.height.setBy === 'person') ? (
       <span className="hg-sheet-reset">
@@ -74,7 +76,7 @@ export function HeightRow({
       rowKey="height"
       label={label}
       value={value}
-      waits={studio.site.fitOf(sheet.roof, metres)?.line === 'unclear'}
+      waits={fitLine === 'unclear' || fitLine === 'off'}
       always
       openValue={head}
     >

@@ -99,13 +99,15 @@ function message(tag: string, candidate: Candidate): BarView {
 function stairsMessage(bar: Extract<RoofBar, { kind: 'roofs' }>, facts: BarFacts): BarView | null {
   const { studio, words } = facts;
   const moment = studio.stairsMoment;
-  // The question waits until nothing is in hand: no drag, no length, no roof picked.
+  // The question waits until nothing is in hand: no drag, no length, no roof picked, and the
+  // picture not being lined up — it asks, so it would cover Match a corner's steps.
   const quiet =
     bar.said === null &&
     bar.live === null &&
     !bar.sizing &&
     bar.picked === null &&
-    studio.job === 'looking';
+    studio.job === 'looking' &&
+    !studio.lineUp.sheet.open;
   if (moment === null || !quiet || facts.view !== 'top') return null;
   if (moment === 'ask') {
     return message('stairs', {

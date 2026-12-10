@@ -36,8 +36,11 @@ export interface LineUpSheet {
   readonly hand: LineUpHand | null;
   /** The foot's note is put away, until the straight-down picture is picked again. */
   readonly noteShut: boolean;
-  /** Line up from the Picture menu: the sheet opens once the straight-down photo shows. */
-  readonly opening: boolean;
+  /**
+   * Line up from the Picture menu, or Match a corner from a roof's sheet: the sheet opens — on Match
+   * a corner for `match` — once the straight-down photo shows; `null` while nothing waits to open.
+   */
+  readonly opening: 'sheet' | 'match' | null;
 }
 
 export const LINE_UP_SHEET_START: LineUpSheet = {
@@ -46,7 +49,7 @@ export const LINE_UP_SHEET_START: LineUpSheet = {
   match: null,
   hand: null,
   noteShut: false,
-  opening: false,
+  opening: null,
 };
 
 /** Compare's step, as a share. */
@@ -57,8 +60,8 @@ export type LineUpSheetEvent =
   | { readonly kind: 'open'; readonly match: boolean }
   /** Done, ×, Esc, the edit turn lost, the photo gone: what was moved stays. */
   | { readonly kind: 'close' }
-  /** Line up, from the Picture menu: open once the photo shows. */
-  | { readonly kind: 'line_up' }
+  /** Line up, from the Picture menu, or Match a corner from a roof's sheet: open once the photo shows. */
+  | { readonly kind: 'line_up'; readonly match: boolean }
   /** The straight-down picture went before it showed: the wish to open goes with it. */
   | { readonly kind: 'line_up_cancel' }
   | { readonly kind: 'compare'; readonly share: number }
@@ -88,12 +91,15 @@ const ON: { readonly [K in LineUpSheetEvent['kind']]: On<K> } = {
     open: true,
     noteShut: true,
     match: event.match ? { step: 'photo' } : null,
-    opening: false,
+    opening: null,
   }),
   close: (sheet) =>
     sheet.open ? { ...sheet, open: false, match: null, compare: 1, hand: null } : sheet,
-  line_up: (sheet) => (sheet.open || sheet.opening ? sheet : { ...sheet, opening: true }),
-  line_up_cancel: (sheet) => (sheet.opening ? { ...sheet, opening: false } : sheet),
+  line_up: (sheet, event) =>
+    sheet.open || sheet.opening !== null
+      ? sheet
+      : { ...sheet, opening: event.match ? 'match' : 'sheet' },
+  line_up_cancel: (sheet) => (sheet.opening === null ? sheet : { ...sheet, opening: null }),
   compare: (sheet, event) => {
     const share = Math.min(1, Math.max(0, event.share));
     return share === sheet.compare ? sheet : { ...sheet, compare: share };
@@ -109,12 +115,20 @@ const ON: { readonly [K in LineUpSheetEvent['kind']]: On<K> } = {
   back: (sheet) => (sheet.hand === null ? sheet : { ...sheet, hand: null }),
   shut_note: (sheet) => (sheet.noteShut ? sheet : { ...sheet, noteShut: true }),
   picked: (sheet) =>
-    sheet.open || sheet.opening || !sheet.noteShut ? sheet : { ...sheet, noteShut: false },
+    sheet.open || sheet.opening !== null || !sheet.noteShut ? sheet : { ...sheet, noteShut: false },
 };
 
 /** The sheet after one event; the same object when the event changes nothing. */
 export function lineUpSheetAfter(sheet: LineUpSheet, event: LineUpSheetEvent): LineUpSheet {
   return (ON[event.kind] as On<typeof event.kind>)(sheet, event as never);
+}
+
+/**
+ * A line-up moves the map under the roofs: they were drawn on a picture other than Google's
+ * straight-down one, which lies on the map already.
+ */
+export function lineUpAppliesTo(document: Pick<StudioDocument, 'drawnOn'> | null): boolean {
+  return document?.drawnOn?.source !== 'google_solar';
 }
 
 /** The line-up the studio's own read gives; `null` until it is sure. */
@@ -142,8 +156,9 @@ export type LineUpNote = 'lined_up' | 'not_lined_up' | 'no_roofs' | 'view_only';
 
 /**
  * The foot's note, said once while the straight-down picture shows in the top view: who edits, for
- * a reader; a roof first, with none drawn; else lined up, or not. None while the line-up is still
- * read, while the sheet is open, or once it was put away.
+ * a reader; a roof first, with none drawn; else lined up, or not. A line-up in force that leaves a
+ * roof off the map's buildings is not one: it says so, with Match a corner. None while the line-up
+ * or the roofs are still read, while the sheet is open, or once it was put away.
  */
 export function lineUpNoteOf(facts: {
   readonly status: LineUpStatus | null;
@@ -151,13 +166,17 @@ export function lineUpNoteOf(facts: {
   readonly topView: boolean;
   readonly editor: boolean;
   readonly hasRoof: boolean;
+  /** A roof the map reads off its building (`roofsOffBuildingOf`); `null` until it has read them. */
+  readonly roofOff: boolean | null;
 }): LineUpNote | null {
   const { status, sheet } = facts;
   if (status === null || status === 'pending' || sheet.open || sheet.noteShut) return null;
   if (!facts.topView) return null;
   if (!facts.editor) return 'view_only';
   if (!facts.hasRoof) return 'no_roofs';
-  return status === 'not_lined_up' ? 'not_lined_up' : 'lined_up';
+  if (status === 'not_lined_up') return 'not_lined_up';
+  if (facts.roofOff === null) return null;
+  return facts.roofOff ? 'not_lined_up' : 'lined_up';
 }
 
 /** What the sheet holds for the studio's focus: the sheet, Match a corner, or nothing open. */

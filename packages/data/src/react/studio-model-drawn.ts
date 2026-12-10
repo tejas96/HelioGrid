@@ -53,12 +53,17 @@ export function useModelDrawn(args: {
   return { model: { ...model, roofList }, stairsMoment, roofNames };
 }
 
-/** The roofs the height map reads unclearly, by id; none until it reads. */
+/**
+ * The roofs the height map reads unclearly, by id, with those it reads off their buildings
+ * (`roofsOffBuildingOf`, the sheet's own rule); none until it reads.
+ */
 export function unclearReadsOf(
   reads: { readonly roofs: Readonly<Record<string, RoofDataRead>> } | null,
+  off: readonly string[] | null,
 ): ReadonlySet<string> {
-  const ids = Object.entries(reads?.roofs ?? {}).flatMap(([id, read]) =>
+  const unclear = Object.entries(reads?.roofs ?? {}).flatMap(([id, read]) =>
     read.kind === 'roof' && !read.clear ? [id] : [],
   );
+  const ids = [...unclear, ...(off ?? [])];
   return new Set(ids);
 }

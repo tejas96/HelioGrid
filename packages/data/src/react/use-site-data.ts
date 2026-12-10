@@ -49,6 +49,8 @@ export function useSiteData(input: {
 }): {
   read: Read<SiteDataWire>;
   reads: SiteReads | null;
+  /** The reads were made at the roofs' shapes and the line-up as they stand now. */
+  readsCurrent: boolean;
   retry: () => void;
   shape: readonly RoofShape[];
 } {
@@ -66,6 +68,9 @@ export function useSiteData(input: {
   });
   const data = query.data;
   const [reads, setReads] = useState<SiteReads | null>(null);
+  // What the reads were made at — the shapes and the line-up — beside them: reads at an old line-up
+  // stand until the new ones come, and are known for what they are.
+  const [readAt, setReadAt] = useState<string | null>(null);
   // The roofs' shapes, the same object while no corner moves: a height laid in changes nothing here.
   const shapeKey = JSON.stringify((roofs ?? []).map(({ id, corners }) => ({ id, corners })));
   const shape = useMemo(() => JSON.parse(shapeKey) as RoofShape[], [shapeKey]);
@@ -76,6 +81,7 @@ export function useSiteData(input: {
   useEffect(() => {
     if (data === undefined || data.source !== 'google_solar') {
       setReads(null);
+      setReadAt(null);
       return;
     }
     let live = true;
@@ -86,6 +92,7 @@ export function useSiteData(input: {
         if (!live) return;
         const stamp = { source: 'google_solar', quality, dataOn: data.dataOn } as const;
         setReads({ stamp, roofs: read, shape });
+        setReadAt(`${shapeKey}|${lineUpKey}`);
       },
     );
     return () => {
@@ -94,8 +101,9 @@ export function useSiteData(input: {
   }, [data, shapeKey, lineUpKey, reader]);
   const read = useRead(query);
   const { refetch } = query;
+  const readsCurrent = readAt === `${shapeKey}|${lineUpKey}`;
   return useMemo(
-    () => ({ read, reads, retry: () => void refetch(), shape }),
-    [read, reads, refetch, shape],
+    () => ({ read, reads, readsCurrent, retry: () => void refetch(), shape }),
+    [read, reads, readsCurrent, refetch, shape],
   );
 }

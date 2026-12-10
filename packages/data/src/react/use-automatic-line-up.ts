@@ -1,6 +1,6 @@
 'use client';
 import type { SiteDataWire, SkyPicturePiece } from '@heliogrid/contracts';
-import type { AutomaticLineUp, StudioDocument } from '@heliogrid/domain';
+import { type AutomaticLineUp, lineUpAppliesTo, type StudioDocument } from '@heliogrid/domain';
 import { useEffect, useState } from 'react';
 import type { SiteLineUpReader } from './site-readers';
 
@@ -25,7 +25,7 @@ export function useAutomaticLineUp(input: {
 }): AutomaticLineUp {
   const [automatic, setAutomatic] = useState<AutomaticLineUp>(PENDING);
   const { sky, straightDown, reader, siteRead } = input;
-  const drawnOnSky = input.document?.drawnOn?.source !== 'google_solar';
+  const drawnOnSky = lineUpAppliesTo(input.document);
   const ownPicture = input.document?.picture === 'own';
   const scale = input.document?.pictureScale ?? 1;
   useEffect(() => {
