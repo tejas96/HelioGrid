@@ -1,8 +1,10 @@
 import type { SiteDataWire, SkyPictureWire } from '@heliogrid/contracts';
 import { type BuildingAnswer, ROOF_DATA_PORT, type RoofDataPort } from '@heliogrid/contracts';
-import type { Coordinate, SiteDataGap } from '@heliogrid/domain';
+import type { Coordinate, GroundPoint, SiteDataGap } from '@heliogrid/domain';
 import {
   CALL_RADIUS_MAX_M,
+  PLAIN_RADIUS_MAX_M,
+  RADIUS_STEP_M,
   SKYLINE_STEP_DEG,
   skylineFromSouthBearings,
 } from '@heliogrid/domain/studio-kernel';
@@ -11,6 +13,7 @@ import { PinoLogger } from 'nestjs-pino';
 import { z } from 'zod';
 import type { LeadReader } from '../crm/crm.public';
 import { FileCacheService } from '../file/file.public';
+import { AskOnce } from './internal/ask-once';
 import { PerMinuteCap } from './internal/per-minute-cap';
 import { type HeightsAnswer, noHeights, outlinesAnswerOf } from './internal/site-data-answer';
 import {
@@ -84,11 +87,16 @@ export class StudioSiteSources {
   private readonly store: SiteDataStore;
 
   /**
-   * Google's straight-down picture round the pin, from the height map kept for the pin's call;
-   * none where no map with a picture is kept — it is never asked for on its own.
+   * Google's straight-down picture round the pin, from the height map kept for the pin's call, as
+   * far as the site shows round `roofs`; none where no map with a picture is kept — it is never
+   * asked for on its own.
    */
-  straightDownAt(pin: Coordinate, now: number): Promise<SkyPictureWire> {
-    return keptStraightDownAt(this.store, pin, now);
+  straightDownAt(
+    pin: Coordinate,
+    now: number,
+    roofs: readonly (readonly GroundPoint[])[],
+  ): Promise<SkyPictureWire> {
+    return keptStraightDownAt(this.store, pin, now, roofs);
   }
 
   /** Notes which kept map covers the pin, for its straight-down picture. */
@@ -102,6 +110,8 @@ export class StudioSiteSources {
 
   private readonly openings = new PerMinuteCap(OPENINGS_PER_MINUTE);
 
+  private readonly asked = new AskOnce();
+
   /** Whether this opening may ask Google: decided at its first ask, the same for every other. */
   private mayAsk(call: CallFacts): boolean {
     if (call.mayAsk === undefined) call.mayAsk = this.openings.take(call.reader.actorId, call.now);
@@ -113,8 +123,16 @@ export class StudioSiteSources {
    * Google's building at a point: kept for this point, else kept for another point on the same
    * building, else asked, else `null` (said in the gaps).
    */
-  async buildingAt(at: Coordinate, call: CallFacts): Promise<BuildingAnswer | null> {
+  buildingAt(at: Coordinate, call: CallFacts): Promise<BuildingAnswer | null> {
     const key = keys.building(at);
+    return this.asked.run(key, call.gaps, () => this.buildingFor(key, at, call));
+  }
+
+  private async buildingFor(
+    key: string,
+    at: Coordinate,
+    call: CallFacts,
+  ): Promise<BuildingAnswer | null> {
     const kept = await this.store.read(key, keptBuildingSchema);
     if (kept !== null && fresh(kept, call.now)) {
       if (kept.answer === null) return null;
@@ -149,17 +167,23 @@ export class StudioSiteSources {
 
   /**
    * Google's height map for a group, and the key it is kept under: the map kept for today's call;
-   * else, for a group not round the pin, one kept for the same middle asked wider, or one kept
-   * nearby that holds the call's whole area; else asked (wide, away from the pin), read and kept.
+   * else one kept for the same middle asked wider, or one kept nearby that holds the call's whole
+   * area — whatever its size, so a design never pays twice for ground it holds; else asked (wide,
+   * away from the pin), read and kept.
    */
   async heightMapFor(
     call: MapCall,
     facts: CallFacts,
   ): Promise<{ key: string; map: KeptHeightMap } | null> {
-    // Google bills a call, not its size: a far group's map is asked as wide as one call holds at
-    // its detail, so a roof moved or drawn further off is still inside it. The pin's map keeps
-    // today's size, as the site's datum moves with it; a sharp map stays at its 60 m.
-    const wideM = call.sharpest || call.ownMiddle ? call.radiusM : CALL_RADIUS_MAX_M;
+    // Google bills a call, not its size: a far group's map is asked at least 100 m wide, so a roof
+    // moved or drawn further off is still inside it; the pin's plain map a step wider than it needs,
+    // so the next roof drawn outward is still inside it too. A sharp map stays at its 60 m. The
+    // site's datum is the pin's building's ground (`siteDatumOf`), so no map's size moves it.
+    const wideM = call.sharpest
+      ? call.radiusM
+      : call.ownMiddle
+        ? Math.min(call.radiusM + RADIUS_STEP_M, PLAIN_RADIUS_MAX_M)
+        : Math.max(call.radiusM, CALL_RADIUS_MAX_M);
     let none = false;
     for (const radiusM of new Set([call.radiusM, wideM])) {
       const key = keys.heightMap(call.at, radiusM, call.sharpest);
@@ -169,27 +193,27 @@ export class StudioSiteSources {
         none = true;
         continue;
       }
-      if (!call.ownMiddle) {
-        await this.store.listMap(key, kept, { radiusM, sharpest: call.sharpest }, facts);
-      }
+      await this.store.listMap(key, kept, { radiusM, sharpest: call.sharpest }, facts);
       return { key, map: kept };
     }
     if (none) {
       facts.gaps.add('heights_not_covered');
       return null;
     }
-    if (!call.ownMiddle) {
-      const near = await this.store.mapNear(call, facts);
-      if (near !== null) {
-        facts.nearby.calls += 1;
-        return near;
-      }
+    const near = await this.store.mapNear(call, facts);
+    if (near !== null) {
+      facts.nearby.calls += 1;
+      return near;
     }
     const key = keys.heightMap(call.at, wideM, call.sharpest);
-    const map = await this.heightMapAt(call.at, wideM, call.sharpest, key, facts);
-    if (map === null) return null;
-    await this.store.listMap(key, map, { radiusM: wideM, sharpest: call.sharpest }, facts);
-    return { key, map };
+    const map = await this.asked.run(key, facts.gaps, async () => {
+      const read = await this.heightMapAt(call.at, wideM, call.sharpest, key, facts);
+      if (read !== null) {
+        await this.store.listMap(key, read, { radiusM: wideM, sharpest: call.sharpest }, facts);
+      }
+      return read;
+    });
+    return map === null ? null : { key, map };
   }
 
   /** Google's height map round a call's middle, asked, read and kept; else `null`. */

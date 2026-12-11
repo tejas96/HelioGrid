@@ -3,7 +3,14 @@ import { coordinateOf, type GroundBox, type GroundPoint } from './ground';
 import { pointInside } from './roof-shape';
 import type { SiteBuilding, SiteEave } from './site-data';
 import { eavesOf } from './site-eaves';
-import { gridCoarsened, gridCut, type HeightGrid, type MaskGrid, median } from './site-grid';
+import {
+  distanceToRing,
+  gridCoarsened,
+  gridCut,
+  type HeightGrid,
+  type MaskGrid,
+  median,
+} from './site-grid';
 import { groundUnder } from './site-ground';
 import { buildingOutlinesOf } from './site-outline';
 import type { PictureGrid } from './site-shift';
@@ -275,4 +282,25 @@ export function siteReadOf(input: {
     eaves,
     picture,
   };
+}
+
+/** A building this near the pin, with none under it, is the pin's: a pin dropped on its yard. */
+const PIN_BUILDING_REACH_M = 30;
+
+/**
+ * The pin's building on a map: the one under `pin`, else the nearest within 30 m; `null` with
+ * none. Its ground is the site's datum: a map's own datum is read at its call's middle — snapped
+ * off the pin — and, with no building there, is the median of every building it holds, so it
+ * moves with the map's size; this building's ground does not, while it is whole on the map.
+ */
+export function pinBuildingOf(
+  buildings: readonly SiteBuilding[],
+  pin: GroundPoint,
+): SiteBuilding | null {
+  let best: { readonly building: SiteBuilding; readonly far: number } | null = null;
+  for (const building of buildings) {
+    const far = pointInside(pin, building.outline) ? 0 : distanceToRing(pin, building.outline);
+    if (far <= PIN_BUILDING_REACH_M && (best === null || far < best.far)) best = { building, far };
+  }
+  return best?.building ?? null;
 }

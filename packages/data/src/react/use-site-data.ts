@@ -5,13 +5,12 @@ import {
   type HeightDataQuality,
   type Read,
   type Roof,
-  roofMiddle,
   type SiteLineUp,
   type SiteReads,
 } from '@heliogrid/domain';
-import { roofGroupsOf } from '@heliogrid/domain/studio-kernel';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
+import { roofGroupsOf, snappedRadius } from '@heliogrid/domain/studio-kernel';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';
 import { useRepositories } from './context';
 import { useRead } from './read';
@@ -26,15 +25,26 @@ import { useTenantId } from './use-tenant-id';
 
 type RoofShape = Pick<Roof, 'id' | 'corners'>;
 
-/** Where the calls for these roofs stand: a roof drawn in a new place asks for a new call. */
+/**
+ * Where the calls for these roofs stand, in the api's own steps: a roof drawn or stretched past
+ * them asks again; a corner moved a metre inside them does not.
+ */
 function coverageOf(roofs: readonly Roof[]): string {
   const standing = roofs.filter((roof) => roof.on === undefined && roof.partOf === undefined);
-  return roofGroupsOf(standing.map((roof) => roofMiddle(roof.corners)))
+  return roofGroupsOf(standing.map((roof) => roof.corners))
     .map(
       (group) =>
-        `${Math.round(group.middle.east)},${Math.round(group.middle.north)},${group.radiusM}`,
+        `${Math.round(group.middle.east)},${Math.round(group.middle.north)},${snappedRadius(group.radiusM)}`,
     )
     .join(';');
+}
+
+/** What of the site LiDAR shows: the pin's scan's edge, which the straight-down photo is cut to. */
+function shownOf(data: SiteDataWire): string | null {
+  const surround = data.areas[0]?.surround;
+  return surround === undefined
+    ? null
+    : `${surround.west},${surround.south},${surround.cols},${surround.rows}`;
 }
 
 export function useSiteData(input: {
@@ -67,6 +77,20 @@ export function useSiteData(input: {
     placeholderData: keepPreviousData,
   });
   const data = query.data;
+  // A scan that came back wider or narrower — a roof drawn past the last — takes a new photo: the
+  // straight-down photo is cut to the scan's edge from the stored roofs, as this answer was.
+  const queryClient = useQueryClient();
+  const shown = data === undefined ? null : shownOf(data);
+  const shownBefore = useRef<string | null>(null);
+  useEffect(() => {
+    if (shown === null) return;
+    if (shownBefore.current !== null && shownBefore.current !== shown) {
+      void queryClient.invalidateQueries({
+        queryKey: [...queryKeys.studio.design(tenantId, input.designId), 'sky-picture', true],
+      });
+    }
+    shownBefore.current = shown;
+  }, [shown, queryClient, tenantId, input.designId]);
   const [reads, setReads] = useState<SiteReads | null>(null);
   // What the reads were made at — the shapes and the line-up — beside them: reads at an old line-up
   // stand until the new ones come, and are known for what they are.

@@ -11,12 +11,7 @@ import {
   HEIGHT_DATA_KEEP_DAYS,
   HEIGHT_DATA_QUALITIES,
 } from '@heliogrid/domain';
-import {
-  CALL_RADIUS_MAX_M,
-  gridToWire,
-  pictureToWire,
-  siteReadOf,
-} from '@heliogrid/domain/studio-kernel';
+import { gridToWire, pictureToWire, siteReadOf } from '@heliogrid/domain/studio-kernel';
 import { z } from 'zod';
 import { bandsOf } from './geotiff-read';
 
@@ -32,26 +27,11 @@ const KEEP_MS = HEIGHT_DATA_KEEP_DAYS * DAY_MS;
 
 /** A call's middle, snapped to a grid about 22 m a side, so neighbours' pins share one call. */
 const SNAP_DEG = 0.0002;
-/** A snapped call reaches this much further, so it still covers what the pin's call would. */
-const SNAP_MARGIN_M = 16;
-/**
- * A call's radius is a whole number of these, at least the smallest: so a roof edit that grows a
- * group by a metre still finds the map kept for it, as the radius is part of the kept key.
- */
-const RADIUS_STEP_M = 25;
-const RADIUS_MIN_M = 50;
 
 export const snapped = (point: Coordinate): Coordinate => ({
   latitude: Math.round(point.latitude / SNAP_DEG) * SNAP_DEG,
   longitude: Math.round(point.longitude / SNAP_DEG) * SNAP_DEG,
 });
-
-/** A call's radius from its snapped middle: its group's, the snap's margin more, within Google's. */
-export const snappedRadius = (radiusM: number): number =>
-  Math.min(
-    CALL_RADIUS_MAX_M,
-    Math.max(RADIUS_MIN_M, Math.ceil((radiusM + SNAP_MARGIN_M) / RADIUS_STEP_M) * RADIUS_STEP_M),
-  );
 
 /** Four decimals of a degree, about 10 m: the snap's grid is coarser. */
 const KEY_DIGITS = 4;

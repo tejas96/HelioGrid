@@ -184,7 +184,15 @@ export {
   percentile,
 } from './studio/site-grid';
 export { groundUnder } from './studio/site-ground';
-export { CALL_RADIUS_MAX_M, type RoofGroup, roofGroupsOf } from './studio/site-groups';
+export {
+  CALL_RADIUS_MAX_M,
+  PLAIN_RADIUS_MAX_M,
+  RADIUS_STEP_M,
+  type RoofGroup,
+  roofGroupsOf,
+  siteShownBoxOf,
+  snappedRadius,
+} from './studio/site-groups';
 export {
   CUT_CELL_M,
   cutsSparingBuildings,
@@ -209,6 +217,7 @@ export {
 export {
   greyOf,
   nearBoxOf,
+  pinBuildingOf,
   rasterBox,
   rasterOnGround,
   type SiteRead,

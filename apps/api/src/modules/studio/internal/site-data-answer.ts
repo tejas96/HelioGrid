@@ -1,6 +1,7 @@
 import type { BuildingAnswer, SiteDataWire } from '@heliogrid/contracts';
 import {
   type Coordinate,
+  type GroundBox,
   type GroundPoint,
   groundOf,
   type Roof,
@@ -8,22 +9,25 @@ import {
   type SiteBuilding,
 } from '@heliogrid/domain';
 import {
+  CALL_RADIUS_MAX_M,
   gridCoarsened,
   gridCut,
   gridFromWire,
   gridToWire,
   type HeightGrid,
   nearBoxOf,
+  pinBuildingOf,
   type RoofGroup,
+  siteShownBoxOf,
 } from '@heliogrid/domain/studio-kernel';
 import type { KeptHeightMap } from './site-data-kept';
 import type { MappedBuilding } from './site-surrounds';
 
 /**
  * The site data's heights as the studio reads them (`T-M05-002`, part g): each kept height map,
- * read round its own call's middle and datum, laid on the design's pin and the datum of the pin's
- * call — the sharp heights cut to its roofs, a metre a cell to its edge — with its buildings,
- * eaves and Google's faces; or, where Google has none, OpenStreetMap's buildings.
+ * read round its own call's middle and datum, laid on the design's pin and the site's datum — the
+ * ground of the pin's building — the sharp heights cut to its roofs, a metre a cell to its edge,
+ * with its buildings, eaves and Google's faces; or, where Google has none, OpenStreetMap's buildings.
  */
 
 export type HeightsAnswer = Omit<SiteDataWire, 'farHorizon' | 'timeZone' | 'credits' | 'gaps'>;
@@ -63,15 +67,20 @@ function onPinGround(grid: HeightGrid, by: GroundPoint, lift: number): HeightGri
   return { ...grid, west: grid.west + by.east, south: grid.south + by.north, heights };
 }
 
-/** One group's heights on the pin's ground: its sharp grid round its roofs, its metre grid. */
+/**
+ * One group's heights on the pin's ground: its sharp grid round its roofs, its metre grid to its
+ * edge — the pin's group's only as far as the site shows (`siteShownBoxOf`).
+ */
 function areaOf(
   full: HeightGrid,
   corners: readonly GroundPoint[],
+  shown: GroundBox | null,
 ): SiteDataWire['areas'][number] | null {
   const near = gridCut(full, nearBoxOf(corners)) ?? gridCut(full, nearBoxOf([]));
   if (near === null) return null;
   const factor = Math.max(1, Math.round(1 / full.stepM));
-  return { grid: gridToWire(near), surround: gridToWire(gridCoarsened(full, factor)) };
+  const around = shown === null ? full : (gridCut(full, shown) ?? full);
+  return { grid: gridToWire(near), surround: gridToWire(gridCoarsened(around, factor)) };
 }
 
 /** The buildings of every call on the pin's ground, a building two calls saw kept once. */
@@ -115,7 +124,37 @@ function facesOf(
   return [...faces.values()];
 }
 
-/** Google's heights for the design, on the datum of the first call; `null` with no map at all. */
+/** The pin's building on a kept map (`pinBuildingOf`); `null` with none near the pin. */
+const pinBuildingOnMap = (map: KeptHeightMap, pin: Coordinate): SiteBuilding | null =>
+  pinBuildingOf(map.buildings, groundOf(map.middle, pin));
+
+/**
+ * The site's datum, in metres above sea level: the ground of the pin's building on the first map,
+ * else that map's own datum. A saved line-up's lift counts from it, so it never follows the map's
+ * size: a map read round a snapped middle, or holding more buildings, gives the same.
+ */
+function siteDatumOf(map: KeptHeightMap, pin: Coordinate): number {
+  return map.datumM + (pinBuildingOnMap(map, pin)?.groundM ?? 0);
+}
+
+/**
+ * What of the pin's map the studio shows (`siteShownBoxOf`), on the pin's ground: the scan's
+ * surround and the straight-down photo both end there, so the photo covers the scan exactly.
+ * `null` — all of it — for a map no wider than 100 m round its middle, as every map was before.
+ */
+export function siteShownOf(
+  map: KeptHeightMap,
+  pin: Coordinate,
+  roofs: readonly (readonly GroundPoint[])[],
+): GroundBox | null {
+  const { stepM, cols, rows } = map.grid;
+  if ((Math.max(cols, rows) * stepM) / 2 <= CALL_RADIUS_MAX_M + stepM) return null;
+  const by = groundOf(pin, map.middle);
+  const outline = (pinBuildingOnMap(map, pin)?.outline ?? []).map((corner) => moved(corner, by));
+  return siteShownBoxOf(roofs, outline);
+}
+
+/** Google's heights for the design, on the site's datum; `null` with no map at all. */
 export function heightsAnswerOf(input: {
   readonly pin: Coordinate;
   readonly standing: readonly Roof[];
@@ -126,7 +165,12 @@ export function heightsAnswerOf(input: {
   const { pin, standing, groups, maps } = input;
   const first = maps[0];
   if (first === undefined) return null;
-  const datum = first.map.datumM;
+  const datum = siteDatumOf(first.map, pin);
+  const shown = siteShownOf(
+    first.map,
+    pin,
+    standing.map((roof) => roof.corners),
+  );
   const areas: SiteDataWire['areas'] = [];
   const eaves: SiteDataWire['eaves'] = [];
   for (const { group, map } of maps) {
@@ -136,7 +180,11 @@ export function heightsAnswerOf(input: {
     const corners = (groups[group]?.members ?? []).flatMap(
       (index) => standing[index]?.corners ?? [],
     );
-    const area = areaOf(onPinGround(kept, by, map.datumM - datum), corners);
+    const area = areaOf(
+      onPinGround(kept, by, map.datumM - datum),
+      corners,
+      map === first.map ? shown : null,
+    );
     if (area !== null) areas.push(area);
     for (const eave of map.eaves) {
       eaves.push({ ...eave, from: moved(eave.from, by), to: moved(eave.to, by) });

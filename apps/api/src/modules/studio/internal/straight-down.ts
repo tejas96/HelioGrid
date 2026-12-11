@@ -1,8 +1,15 @@
 import type { SkyPictureWire } from '@heliogrid/contracts';
-import { type Coordinate, groundOf } from '@heliogrid/domain';
-import { CALL_RADIUS_MAX_M, rasterOnGround, roofGroupsOf } from '@heliogrid/domain/studio-kernel';
+import { type Coordinate, type GroundPoint, groundOf } from '@heliogrid/domain';
+import {
+  PLAIN_RADIUS_MAX_M,
+  RADIUS_STEP_M,
+  rasterOnGround,
+  roofGroupsOf,
+  snappedRadius,
+} from '@heliogrid/domain/studio-kernel';
 import { bandsOf } from './geotiff-read';
 import { pngOf } from './png-encode';
+import { siteShownOf } from './site-data-answer';
 import {
   fresh,
   type KeptHeightMap,
@@ -10,7 +17,6 @@ import {
   keptPinMapSchema,
   keys,
   snapped,
-  snappedRadius,
 } from './site-data-kept';
 import type { SiteDataStore } from './site-data-near';
 
@@ -21,33 +27,42 @@ import type { SiteDataStore } from './site-data-near';
  */
 
 /**
- * The picture reaches as far round the pin as the height map it came with, so LiDAR's scan wears it
- * out to the scan's own edge.
+ * The picture reaches as far round the pin as the height map it came with, within what the site
+ * shows (`siteShownOf`), so LiDAR's scan wears it out to the scan's own edge.
  */
 const STEP_M = 0.25;
 const RGB = 3;
 const CREDIT = 'Imagery © Google';
 
-/** The map's own ground round the pin. */
-function reachOf(kept: KeptHeightMap, pin: Coordinate) {
+/** The map's own ground round the pin, within what the site shows. */
+function reachOf(kept: KeptHeightMap, pin: Coordinate, roofs: readonly (readonly GroundPoint[])[]) {
   const by = groundOf(pin, kept.middle);
   const { west, south, stepM, cols, rows } = kept.grid;
-  return {
+  const whole = {
     west: west + by.east,
     east: west + cols * stepM + by.east,
     south: south + by.north,
     north: south + rows * stepM + by.north,
+  };
+  const shown = siteShownOf(kept, pin, roofs);
+  if (shown === null) return whole;
+  return {
+    west: Math.max(whole.west, shown.west),
+    east: Math.min(whole.east, shown.east),
+    south: Math.max(whole.south, shown.south),
+    north: Math.min(whole.north, shown.north),
   };
 }
 
 export async function straightDownOf(
   kept: KeptHeightMap,
   pin: Coordinate,
+  roofs: readonly (readonly GroundPoint[])[],
 ): Promise<SkyPictureWire | null> {
   if (kept.files.picture === null) return null;
   const bands = await bandsOf(Buffer.from(kept.files.picture, 'base64'));
   if (bands.length < RGB) return null;
-  const box = reachOf(kept, pin);
+  const box = reachOf(kept, pin, roofs);
   const [red, green, blue] = bands
     .slice(0, RGB)
     .map((band) => rasterOnGround(band, pin, box, STEP_M, true));
@@ -83,8 +98,12 @@ export async function straightDownOf(
   };
 }
 
-/** The radii the pin's call is kept at: a house's, and a house with roofs drawn far round it. */
-const PIN_CALL_RADII = [snappedRadius(roofGroupsOf([])[0]?.radiusM ?? 0), CALL_RADIUS_MAX_M];
+/** The radii the pin's plain call is kept at: from a house's, step by step, to Google's widest. */
+const SMALLEST_PIN_CALL_M = snappedRadius(roofGroupsOf([])[0]?.radiusM ?? 0);
+const PIN_CALL_RADII = Array.from(
+  { length: (PLAIN_RADIUS_MAX_M - SMALLEST_PIN_CALL_M) / RADIUS_STEP_M + 1 },
+  (_, i) => SMALLEST_PIN_CALL_M + i * RADIUS_STEP_M,
+);
 
 /**
  * Google's straight-down picture round the pin, from the height map kept for the pin's call;
@@ -94,6 +113,7 @@ export async function keptStraightDownAt(
   store: Pick<SiteDataStore, 'read'>,
   pin: Coordinate,
   now: number,
+  roofs: readonly (readonly GroundPoint[])[],
 ): Promise<SkyPictureWire> {
   // The map the site data kept for the pin — the sharpest one, or one called where the roofs
   // are — then the pin's own snapped calls.
@@ -106,7 +126,7 @@ export async function keptStraightDownAt(
   for (const key of tried) {
     const kept = await store.read(key, keptHeightMapSchema);
     if (kept === null || !fresh(kept, now)) continue;
-    const picture = await straightDownOf(kept, pin);
+    const picture = await straightDownOf(kept, pin, roofs);
     if (picture !== null) return picture;
   }
   return { kind: 'none', gap: 'not_covered' };
