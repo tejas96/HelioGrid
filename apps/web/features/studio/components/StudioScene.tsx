@@ -246,7 +246,8 @@ export function StudioScene({
               glide={lineUp.glide}
               plan={{
                 room,
-                top: view === 'top',
+                // No view tiles while LiDAR's scan hides the ground: none would be seen.
+                top: view === 'top' && lidar.ground === null,
                 small: detail.detail !== 'full',
                 still,
                 roofs: fit,

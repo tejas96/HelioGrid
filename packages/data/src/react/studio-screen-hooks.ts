@@ -105,7 +105,9 @@ export { useSiteDetailsScreen } from './use-site-details-screen';
 export {
   type GroundTile,
   groundCreditOf,
+  groundRoomOf,
   loupeTilesOfGround,
+  patchHolds,
   roofPatchOfGround,
   type SkyGroundLaid,
   viewTilesOfGround,

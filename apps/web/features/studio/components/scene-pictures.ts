@@ -1,4 +1,4 @@
-import type { StudioPicture } from '@heliogrid/data/react';
+import { groundRoomOf, type StudioPicture } from '@heliogrid/data/react';
 import type { Sharpness } from './camera-limits';
 import type { SceneFit } from './camera-poses';
 import type { RoofTopPicture } from './photo-reader';
@@ -101,15 +101,7 @@ export function cameraRoomOf(
 ): ClearGround | null {
   if (scanGround !== null) return scanGround;
   if (picture.kind === 'sky' && picture.ground !== null) {
-    // Never past the wider picture either: a thin strip of plain ground there would cost tiles.
-    const { plan, wider } = picture.ground;
-    const room = {
-      west: Math.max(plan.reach.west, wider.west),
-      east: Math.min(plan.reach.east, wider.east),
-      south: Math.max(plan.reach.south, wider.south),
-      north: Math.min(plan.reach.north, wider.north),
-    };
-    return scaledBox(room, designScale);
+    return scaledBox(groundRoomOf(picture.ground), designScale);
   }
   return scaledBox(clearGroundOf(picture), pictureScale);
 }

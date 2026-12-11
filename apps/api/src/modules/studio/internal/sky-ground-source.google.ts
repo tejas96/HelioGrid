@@ -1,5 +1,6 @@
 import type { SkyGround } from '@heliogrid/contracts';
 import {
+  boxHolds,
   type Coordinate,
   cornersOf,
   type DesignMount,
@@ -54,12 +55,9 @@ async function answerOf<T>(address: string, init: RequestInit, service: string):
   return (await answer.json()) as T;
 }
 
+/** Whether one area says all another does: as sharp, and over all its ground. */
 const holds = (outer: ZoomArea, inner: ZoomArea) =>
-  outer.zoom >= inner.zoom &&
-  outer.west <= inner.west &&
-  outer.east >= inner.east &&
-  outer.south <= inner.south &&
-  outer.north >= inner.north;
+  outer.zoom >= inner.zoom && boxHolds(outer, inner);
 
 /**
  * Google's rectangles as areas of the site's ground, cut to the box they were asked for; an area

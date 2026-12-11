@@ -71,7 +71,12 @@ export function useGoogleCredit(
       loupeEast === null || loupeNorth === null ? null : { east: loupeEast, north: loupeNorth },
     [loupeEast, loupeNorth],
   );
-  const ground = studio.picture.kind === 'sky' ? studio.picture.ground : null;
+  // The plan's layers show under your own picture in Compare too: their credit shows with them.
+  const { picture } = studio;
+  const under = studio.lineUp.under;
+  const ground =
+    (picture.kind === 'sky' ? picture.ground : null) ??
+    (under?.kind === 'sky' ? under.ground : null);
   const credit = useMemo(
     () => <StudioGoogleCredit ground={ground} zooms={zooms} words={words} />,
     [ground, zooms, words],

@@ -2,6 +2,7 @@
 import {
   type GroundTile,
   loupeTilesOfGround,
+  patchHolds,
   roofPatchOfGround,
   type SkyGroundLaid,
   viewTilesOfGround,
@@ -18,20 +19,6 @@ import { StudioPictureGround, sharpOrderOf } from './StudioPictureGround';
 const NO_TILES: readonly GroundTile[] = [];
 /** The roof patch draws over every view tile. */
 const PATCH_ORDER_STEP = 0.5;
-
-const holds = (outer: GroundBox, inner: GroundBox) =>
-  outer.west <= inner.west &&
-  outer.east >= inner.east &&
-  outer.south <= inner.south &&
-  outer.north >= inner.north;
-
-/** The ground a patch's tiles cover. */
-const patchBoxOf = (tiles: readonly GroundTile[]): GroundBox => ({
-  west: Math.min(...tiles.map((tile) => tile.west)),
-  east: Math.max(...tiles.map((tile) => tile.east)),
-  south: Math.min(...tiles.map((tile) => tile.south)),
-  north: Math.max(...tiles.map((tile) => tile.north)),
-});
 
 /**
  * The 3D view's sharp patch round the standing roofs (Reslink's rule, `roofPatchOfGround`): at
@@ -58,11 +45,7 @@ function RoofPatch({
   const [tiles, setTiles] = useState<readonly GroundTile[]>(NO_TILES);
   // biome-ignore lint/correctness/useExhaustiveDependencies: the roofs' edges are what moves it
   useEffect(() => {
-    setTiles((now) =>
-      now.length > 0 && roofs !== null && holds(patchBoxOf(now), roofs)
-        ? now
-        : roofPatchOfGround(laid, roofs),
-    );
+    setTiles((now) => (patchHolds(now, roofs) ? now : roofPatchOfGround(laid, roofs)));
   }, [laid, roofs?.west, roofs?.east, roofs?.south, roofs?.north]);
   const [patch, setPatch] = useState<GroundPicture | null>(null);
   useEffect(() => {
@@ -112,6 +95,7 @@ export const StudioSkyGround = memo(function StudioSkyGround({
   onPatch,
   roofs,
   loupe,
+  over,
 }: {
   laid: SkyGroundLaid;
   scale: number;
@@ -136,6 +120,8 @@ export const StudioSkyGround = memo(function StudioSkyGround({
   roofs: GroundBox | null;
   /** The loupe's spot, in the scene's metres: the 4 tiles round it load one zoom sharper. */
   loupe: GroundPoint | null;
+  /** The solid part of a picture over this ground (the straight-down one), in its own metres. */
+  over: GroundBox | null;
 }) {
   const view = useGroundView(top, scale);
   // The wider picture is one more Google picture: asked only once ground past the wide one shows,
@@ -150,13 +136,13 @@ export const StudioSkyGround = memo(function StudioSkyGround({
   const around = useMemo(() => (widerShown ? [laid.wider] : []), [laid, widerShown]);
   const tiles = useMemo(() => {
     if (view === null) return NO_TILES;
-    const seen = viewTilesOfGround(laid, view);
+    const seen = viewTilesOfGround(laid, view, over);
     if (loupe === null) return seen;
     // The loupe magnifies the view: the 4 tiles round its spot one zoom sharper than the view's.
     const viewZoom = Math.max(laid.plan.wide.zoom, ...seen.map((tile) => tile.zoom));
     const spot = { east: loupe.east / scale, north: loupe.north / scale };
     return [...seen, ...loupeTilesOfGround(laid, spot, Math.min(viewZoom + 1, TILE_ZOOM_MAX))];
-  }, [laid, view, loupe, scale]);
+  }, [laid, view, loupe, scale, over]);
   const [sharpest, setSharpest] = useState<number | null>(null);
   const widerZoom = wanted && widerShown ? laid.plan.wider.zoom : null;
   useEffect(() => {

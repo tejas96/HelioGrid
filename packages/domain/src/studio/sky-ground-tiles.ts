@@ -1,5 +1,12 @@
 import type { Coordinate } from '../format/areas';
-import { coordinateOf, type GroundBox, type GroundPoint } from './ground';
+import {
+  boxHolds,
+  boxShared,
+  coordinateOf,
+  type GroundBox,
+  type GroundPoint,
+  ringBox,
+} from './ground';
 import {
   metresPerPixelAt,
   sharpestAt,
@@ -41,6 +48,8 @@ export interface TileGround {
   readonly reach: GroundBox;
   readonly areas: readonly ZoomArea[];
   readonly under: readonly GroundUnder[];
+  /** Pictures lying over the ground (the straight-down one): no tile is asked under them. */
+  readonly over?: readonly GroundBox[];
 }
 
 /** The view the tiles are picked for. */
@@ -119,33 +128,22 @@ export function tilesRound(
   return tiles;
 }
 
-/** The zoom whose pixel covers `metres` of ground: one tile pixel to one screen pixel. */
+/**
+ * A picture is stretched past this many screen pixels a pixel before the next zoom is asked
+ * (Reslink's 1.5×): the zoom for `metres` of ground a pixel is the sharpest one stretched so far.
+ */
+const STRETCH_START = 1.5;
+
+/** The zoom asked where a pixel shows `metres` of ground: the next one once a pixel spans 1.5. */
 function zoomFor(pin: Coordinate, metres: number): number {
-  const zoom = Math.round(Math.log2(metresPerPixelAt(pin.latitude, 0) / metres));
+  const stretch = Math.log2(metresPerPixelAt(pin.latitude, 0) / metres);
+  const zoom = Math.floor(stretch - Math.log2(STRETCH_START)) + 1;
   return Math.max(0, Math.min(zoom, TILE_ZOOM_MAX));
 }
 
-/** The box two boxes share; `null` where they do not meet. */
-function shared(a: GroundBox, b: GroundBox): GroundBox | null {
-  const box = {
-    west: Math.max(a.west, b.west),
-    east: Math.min(a.east, b.east),
-    south: Math.max(a.south, b.south),
-    north: Math.min(a.north, b.north),
-  };
-  return box.west < box.east && box.south < box.north ? box : null;
-}
-
-const boxRoundOf = (ring: readonly GroundPoint[]): GroundBox => ({
-  west: Math.min(...ring.map((p) => p.east)),
-  east: Math.max(...ring.map((p) => p.east)),
-  south: Math.min(...ring.map((p) => p.north)),
-  north: Math.max(...ring.map((p) => p.north)),
-});
-
 /** Whether a box and a convex ring of ground meet (their shadows meet on every edge's normal). */
 function meets(box: GroundBox, ring: readonly GroundPoint[]): boolean {
-  if (shared(box, boxRoundOf(ring)) === null) return false;
+  if (boxShared(box, ringBox(ring)) === null) return false;
   const corners: GroundPoint[] = [
     { east: box.west, north: box.south },
     { east: box.east, north: box.south },
@@ -165,20 +163,14 @@ function meets(box: GroundBox, ring: readonly GroundPoint[]): boolean {
   });
 }
 
-/** Whether `outer` holds `inner`, give or take `slack` metres: a sliver past its edge is held. */
-const holds = (outer: GroundBox, inner: GroundBox, slack: number) =>
-  outer.west <= inner.west + slack &&
-  outer.east >= inner.east - slack &&
-  outer.south <= inner.south + slack &&
-  outer.north >= inner.north - slack;
-
 /**
  * The sharpest picture already under a box; `-Infinity` where none lies under all of it. A
  * sliver of a screen point past a picture's edge counts as under it.
  */
 function underZoomOf(under: readonly GroundUnder[], box: GroundBox, slack: number): number {
   return under.reduce(
-    (sharpest, layer) => (holds(layer.box, box, slack) ? Math.max(sharpest, layer.zoom) : sharpest),
+    (sharpest, layer) =>
+      boxHolds(layer.box, box, slack) ? Math.max(sharpest, layer.zoom) : sharpest,
     Number.NEGATIVE_INFINITY,
   );
 }
@@ -211,7 +203,8 @@ function tilesAt(
     const fitted = sharpest >= zoom ? tile : holderAt(ground.pin, tile, sharpest);
     // What lies under the part of it on screen: a tile half past the picture's edge, its outer half
     // off screen, is not needed there.
-    const onScreen = shared(fitted.box, seen) ?? fitted.box;
+    const onScreen = boxShared(fitted.box, seen) ?? fitted.box;
+    if ((ground.over ?? []).some((box) => boxHolds(box, onScreen, view.metresPerPoint))) continue;
     const under = underZoomOf(ground.under, onScreen, view.metresPerPoint);
     if (start <= under || fitted.zoom <= under) continue;
     picked.set(tileKeyOf(fitted), fitted);
@@ -224,7 +217,8 @@ function tilesAt(
  * screen points a pixel or more (Reslink's rule, counted in screen points so a sharper screen does
  * not start them at the opening view), and wherever nothing as sharp lies under the ground shown.
  * Each is one tile pixel to a pixel the canvas draws, up to Google's sharpest there; over the
- * budget, one zoom coarser, never coarser than one tile pixel a screen point.
+ * budget, one zoom coarser, never coarser than one tile pixel a screen point — and there, the
+ * budget's worth nearest the view's middle.
  */
 export function viewTilesOf(
   ground: TileGround,
@@ -232,7 +226,7 @@ export function viewTilesOf(
   budget = VIEW_TILE_BUDGET,
 ): readonly LaidTile[] {
   if (view.corners.length < 3 || !(view.metresPerPoint > 0)) return [];
-  const seen = shared(boxRoundOf(view.corners), ground.reach);
+  const seen = boxShared(ringBox(view.corners), ground.reach);
   if (seen === null) return [];
   const coarsest = zoomFor(ground.pin, view.metresPerPoint);
   const finest = Math.max(coarsest, zoomFor(ground.pin, view.metresPerPoint / view.pixelRatio));
@@ -241,7 +235,13 @@ export function viewTilesOf(
     picked = tilesAt(ground, view, seen, zoom, coarsest);
     if (picked.length <= budget) return picked;
   }
-  return picked;
+  // Still over at one tile pixel a screen point (a very big screen): the tiles nearest the middle.
+  const middle = centreOf(ringBox(view.corners));
+  const off = (tile: LaidTile) => {
+    const at = centreOf(tile.box);
+    return Math.hypot(at.east - middle.east, at.north - middle.north);
+  };
+  return picked.sort((a, b) => off(a) - off(b)).slice(0, budget);
 }
 
 /**

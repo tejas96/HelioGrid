@@ -30,6 +30,27 @@ export function ringBox(ring: readonly GroundPoint[], marginM = 0): GroundBox {
   };
 }
 
+/** Whether `outer` holds `inner`, give or take `slack` metres on each side. */
+export function boxHolds(outer: GroundBox, inner: GroundBox, slack = 0): boolean {
+  return (
+    outer.west <= inner.west + slack &&
+    outer.east >= inner.east - slack &&
+    outer.south <= inner.south + slack &&
+    outer.north >= inner.north - slack
+  );
+}
+
+/** The box two boxes share; `null` where they do not meet. */
+export function boxShared(a: GroundBox, b: GroundBox): GroundBox | null {
+  const box = {
+    west: Math.max(a.west, b.west),
+    east: Math.min(a.east, b.east),
+    south: Math.max(a.south, b.south),
+    north: Math.min(a.north, b.north),
+  };
+  return box.west < box.east && box.south < box.north ? box : null;
+}
+
 /** WGS 84's equator radius, the one Web Mercator tiles are cut by. */
 const EARTH_RADIUS_M = 6_378_137;
 const RADIANS = Math.PI / 180;

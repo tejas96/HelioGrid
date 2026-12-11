@@ -6,6 +6,8 @@ import type {
   SkyPictureWire,
 } from '@heliogrid/contracts';
 import {
+  boxHolds,
+  boxShared,
   boxWithoutStrip,
   creditAt,
   creditStripOf,
@@ -14,6 +16,7 @@ import {
   type LaidTile,
   metresPerPixelAt,
   type Read,
+  ringBox,
   roofPatchOf,
   type TileView,
   tileAddressOf,
@@ -156,49 +159,37 @@ const groundTileOf = (laid: SkyGroundLaid, tile: LaidTile): GroundTile => ({
   ...tilePieceOf(laid.plan, tile),
 });
 
-const holdsBox = (outer: GroundBox, inner: GroundBox) =>
-  outer.west <= inner.west &&
-  outer.east >= inner.east &&
-  outer.south <= inner.south &&
-  outer.north >= inner.north;
-
-/** The ground a view shows, as a box round its corners. */
-function viewBoxOf(view: TileView): GroundBox {
-  const easts = view.corners.map((corner) => corner.east);
-  const norths = view.corners.map((corner) => corner.north);
-  return {
-    west: Math.min(...easts),
-    east: Math.max(...easts),
-    south: Math.min(...norths),
-    north: Math.max(...norths),
-  };
-}
-
 /**
  * Whether the view shows ground past the wide picture, inside the reach: only then is the wider
  * picture loaded (a Google picture of its own, bought only when zoomed out).
  */
 export function widerWantedFor(laid: SkyGroundLaid, view: TileView): boolean {
   if (view.corners.length < 3) return false;
-  const seen = viewBoxOf(view);
-  const { reach } = laid.plan;
-  const inReach = {
-    west: Math.max(seen.west, reach.west),
-    east: Math.min(seen.east, reach.east),
-    south: Math.max(seen.south, reach.south),
-    north: Math.min(seen.north, reach.north),
-  };
-  return !holdsBox(laid.wide, inReach);
+  const inReach = boxShared(ringBox(view.corners), laid.plan.reach);
+  return inReach !== null && !boxHolds(laid.wide, inReach);
 }
 
-/** The tiles a view loads (domain's `viewTilesOf`), over the wide and wider pictures as laid. */
-export function viewTilesOfGround(laid: SkyGroundLaid, view: TileView): readonly GroundTile[] {
+/**
+ * The tiles a view loads (domain's `viewTilesOf`), over the wide and wider pictures as laid; none
+ * under a picture lying over the ground (`over`, the straight-down one).
+ */
+export function viewTilesOfGround(
+  laid: SkyGroundLaid,
+  view: TileView,
+  over: GroundBox | null,
+): readonly GroundTile[] {
   const { plan } = laid;
   const under = [laid.wider, laid.wide].map(({ west, south, east, north }, i) => ({
     zoom: i === 0 ? plan.wider.zoom : plan.wide.zoom,
     box: { west, south, east, north },
   }));
-  const ground = { pin: plan.pin, reach: plan.reach, areas: plan.zoomAreas, under };
+  const ground = {
+    pin: plan.pin,
+    reach: plan.reach,
+    areas: plan.zoomAreas,
+    under,
+    over: over === null ? [] : [over],
+  };
   return viewTilesOf(ground, view).map((tile) => groundTileOf(laid, tile));
 }
 
@@ -250,3 +241,21 @@ export function groundCreditOf(laid: SkyGroundLaid, zooms: readonly number[]): s
 
 /** Google's line: its opening ("Imagery ©2026"), then its owners, comma separated. */
 const CREDIT_LINE = /^(.*?©\s*\d{4})\s+(.*)$/;
+
+/**
+ * The ground the camera keeps to on the plan: the site's reach — about 1.5 km across for a roof
+ * design, 3 km for ground (the owner's ruling of 11 Dec 2026) — and never past the wider picture,
+ * where a thin strip of plain ground would cost tiles.
+ */
+export const groundRoomOf = (laid: SkyGroundLaid): GroundBox =>
+  boxShared(laid.plan.reach, laid.wider) ?? laid.plan.reach;
+
+/** Whether a roof patch's tiles still cover the standing roofs: else it is built again. */
+export function patchHolds(tiles: readonly GroundTile[], roofs: GroundBox | null): boolean {
+  if (tiles.length === 0 || roofs === null) return false;
+  const corners = tiles.flatMap((tile) => [
+    { east: tile.west, north: tile.south },
+    { east: tile.east, north: tile.north },
+  ]);
+  return boxHolds(ringBox(corners), roofs);
+}

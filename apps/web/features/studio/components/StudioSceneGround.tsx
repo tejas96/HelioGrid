@@ -6,11 +6,13 @@ import { Grid } from '@react-three/drei';
 import { memo } from 'react';
 import { useGroundTinted } from './ground-tint';
 import type { RoofTopPicture } from './photo-reader';
+import { clearOf } from './picture-ground-room';
 import type { GroundPicture } from './StudioGroundLayer';
 import { StudioGroundShift } from './StudioGroundShift';
 import { StudioOwnGround } from './StudioOwnGround';
 import { StudioPictureGround } from './StudioPictureGround';
 import { StudioSkyGround } from './StudioSkyGround';
+import { scaledBox } from './scene-pictures';
 import type { SceneRoom } from './scene-room';
 
 /** Compare's sky picture lays no roof top: the roofs wear the photo over it. */
@@ -60,6 +62,7 @@ function GroundPlanBand({
   onAround,
   onPatch,
   told,
+  over,
 }: {
   ground: SkyGroundLaid | null;
   shown: boolean;
@@ -71,6 +74,8 @@ function GroundPlanBand({
   onAround: (picture: GroundPicture | null) => void;
   onPatch: (picture: GroundPicture | null) => void;
   told: GroundTold;
+  /** The solid part of the straight-down picture over it, in its own metres; `null` with none. */
+  over: GroundBox | null;
 }) {
   if (ground === null) return null;
   return (
@@ -92,6 +97,7 @@ function GroundPlanBand({
         onFailed={told.onFailed}
         onShownZooms={told.onShownZooms}
         loupe={told.loupe}
+        over={over}
       />
     </group>
   );
@@ -185,6 +191,12 @@ export const StudioGround = memo(function StudioGround({
         onAround={onAround}
         onPatch={onPatch}
         told={told}
+        // No tile is asked under the straight-down picture's solid part: it hides the ground.
+        over={
+          picture.kind === 'sky' && grounds.onGround
+            ? scaledBox(clearOf(picture.laid.pieces), 1 / underScale)
+            : null
+        }
       />
       {groundShown ? null : picture.kind === 'sky' ? (
         // The first true length stretches the picture about the pin with every roof on it; the
