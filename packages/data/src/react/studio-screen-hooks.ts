@@ -111,6 +111,7 @@ export {
   roofPatchOfGround,
   type SkyGroundLaid,
   viewTilesOfGround,
+  viewZoomOfGround,
   widerWantedFor,
 } from './use-sky-ground';
 export { sunChartAxisOf } from './use-sun-bar';

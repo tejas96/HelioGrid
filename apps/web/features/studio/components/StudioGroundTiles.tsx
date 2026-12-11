@@ -119,6 +119,7 @@ export const StudioGroundTiles = memo(function StudioGroundTiles({
   session,
   wideZoom,
   sharpOrder,
+  viewZoom,
   opacity = 1,
   light = 1,
   small,
@@ -133,6 +134,12 @@ export const StudioGroundTiles = memo(function StudioGroundTiles({
   wideZoom: number;
   /** The draw order of the wide picture (`sharpOrderOf`); its wider picture's is one less. */
   sharpOrder: number;
+  /**
+   * The zoom the view draws tiles at; `null` outside the top view. A kept tile more than one zoom
+   * sharper is not drawn: zoomed far out, Google's sharpest photos — often another capture, in
+   * another tone — would show as a patch.
+   */
+  viewZoom: number | null;
   opacity?: number;
   light?: number;
   /** A device the scene treats as small keeps half as many tiles. */
@@ -217,8 +224,12 @@ export const StudioGroundTiles = memo(function StudioGroundTiles({
     };
   }, []);
 
-  const drawn = [...kept.current.values()].filter((each) => each.texture !== null);
   const wantedKeys = new Set(tiles.map((tile) => tile.key));
+  const drawn = [...kept.current.values()].filter(
+    (each) =>
+      each.texture !== null &&
+      (wantedKeys.has(each.tile.key) || (viewZoom !== null && each.tile.zoom <= viewZoom + 1)),
+  );
   const sharpest = drawn.reduce<number | null>(
     (best, each) =>
       wantedKeys.has(each.tile.key) && (best === null || each.tile.zoom > best)

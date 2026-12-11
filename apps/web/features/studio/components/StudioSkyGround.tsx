@@ -6,6 +6,7 @@ import {
   roofPatchOfGround,
   type SkyGroundLaid,
   viewTilesOfGround,
+  viewZoomOfGround,
   widerWantedFor,
 } from '@heliogrid/data/react';
 import { type GroundBox, type GroundPoint, TILE_ZOOM_MAX } from '@heliogrid/domain';
@@ -187,6 +188,7 @@ export const StudioSkyGround = memo(function StudioSkyGround({
         session={laid.plan.tiles.address}
         wideZoom={laid.plan.wide.zoom}
         sharpOrder={sharpOrderOf(under)}
+        viewZoom={view === null ? null : viewZoomOfGround(laid, view)}
         light={light}
         small={small}
         still={still}

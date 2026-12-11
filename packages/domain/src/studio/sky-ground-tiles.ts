@@ -212,6 +212,11 @@ function tilesAt(
   return [...picked.values()];
 }
 
+/** The zoom a view draws its tiles at: one tile pixel to a pixel the canvas draws. */
+export function viewZoomOf(pin: Coordinate, view: TileView): number {
+  return zoomFor(pin, view.metresPerPoint / view.pixelRatio);
+}
+
 /**
  * The tiles a view loads. They start where the view stretches the picture under them to 1.5
  * screen points a pixel or more (Reslink's rule, counted in screen points so a sharper screen does

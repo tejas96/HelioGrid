@@ -24,6 +24,7 @@ import {
   tilesCovering,
   tilesRound,
   viewTilesOf,
+  viewZoomOf,
 } from '@heliogrid/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useRepositories } from './context';
@@ -259,3 +260,7 @@ export function patchHolds(tiles: readonly GroundTile[], roofs: GroundBox | null
   ]);
   return boxHolds(ringBox(corners), roofs);
 }
+
+/** The zoom the view draws tiles at: a kept tile much sharper than it is not drawn. */
+export const viewZoomOfGround = (laid: SkyGroundLaid, view: TileView): number =>
+  viewZoomOf(laid.plan.pin, view);
