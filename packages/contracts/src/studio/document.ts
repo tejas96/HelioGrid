@@ -192,8 +192,9 @@ export const designSaveConflictEnvelope = z.union([
 
 /**
  * One piece of a sky picture and the ground it covers, in metres east and north of the pin. The
- * picture is fetched each time a design opens and lives only in the reader's memory: it is never
- * stored or put in a file, so it travels as the image itself.
+ * fallback's picture is fetched by the api for one opening and travels as the image itself, so no
+ * browser keeps it; only the ground plan's pictures, which the browser loads from Google, are kept
+ * there, for the 24 hours Google allows (the owner's ruling of 11 Dec 2026, `skyGroundSchema`).
  */
 export const skyPicturePieceSchema = z.object({
   image: z.string().startsWith('data:image/'),

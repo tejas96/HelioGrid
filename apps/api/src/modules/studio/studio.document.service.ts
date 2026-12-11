@@ -6,6 +6,7 @@ import {
   type EditTurnWire,
   type SaveDocument,
   type SavedDocument,
+  type SkyGroundWire,
   type SkyPictureQuery,
   type SkyPictureWire,
   studioDocumentSchema,
@@ -18,6 +19,7 @@ import { refusalWithFacts } from '../../common/errors/contract-exception';
 import { type LeadReader, memberRefOf } from '../crm/crm.public';
 import { refusedAct } from './internal/design-wire';
 import { PerMinuteCap } from './internal/per-minute-cap';
+import { SKY_GROUND_SOURCE, type SkyGroundSource } from './internal/sky-ground-source';
 import {
   SKY_PICTURE_SOURCE,
   type SkyPictureSource,
@@ -40,9 +42,9 @@ const wirePiece = ({ bytes, mediaType, ...ground }: SourcePiece) => ({
 });
 
 /**
- * The openings a person may fetch the sky picture for in a minute. Each fetch is billable at the
- * provider, so a reload loop is capped: past it the studio opens on its grid and says the picture
- * did not load.
+ * The openings a person may ask the site's ground for in a minute — the ground plan and the sky
+ * picture share it. Each is billable at the provider, so a reload loop is capped: past it the
+ * studio opens on its grid and says the picture did not load.
  */
 const PICTURES_PER_MINUTE = 12;
 
@@ -55,8 +57,9 @@ function turnOf(editor: DocumentEditor | null, reader: LeadReader, now: number):
 
 /**
  * The design document (`T-M05-002a`): read by whoever may read the design's lead, saved whole by
- * the one editor whose turn it is, and the sky picture its studio opens on — fetched for each
- * opening and never stored.
+ * the one editor whose turn it is, and the ground its studio opens on — the ground plan, whose
+ * pictures the browser loads from Google, or the sky picture fetched for one opening — never
+ * stored by us.
  */
 @Injectable()
 export class StudioDocumentService {
@@ -65,6 +68,7 @@ export class StudioDocumentService {
     @Inject(StudioDocumentRepository) private readonly documents: StudioDocumentRepository,
     @Inject(StudioRepository) private readonly designs: StudioRepository,
     @Inject(SKY_PICTURE_SOURCE) private readonly pictures: SkyPictureSource,
+    @Inject(SKY_GROUND_SOURCE) private readonly grounds: SkyGroundSource,
     @Inject(StudioSiteSources) private readonly siteSources: StudioSiteSources,
     @Inject(PinoLogger) private readonly logger: PinoLogger,
   ) {
@@ -142,6 +146,37 @@ export class StudioDocumentService {
   async giveTurn(reader: LeadReader, designId: string, act: Act): Promise<void> {
     if (!(await this.documents.giveTurn(reader, designId, act))) {
       throw new NotFoundException('No such design.');
+    }
+  }
+
+  /**
+   * The ground plan of the design's site (`T-M05-002`, the owner's plan of 11 Dec 2026), sized by
+   * the design's mount. A provider that does not answer is a state, never an error page: the studio
+   * falls back to the sky picture route.
+   */
+  async skyGround(reader: LeadReader, designId: string): Promise<SkyGroundWire> {
+    const facts = await this.designs.factsOf(reader, designId);
+    if (facts === null) throw new NotFoundException('No such design.');
+    const pin = facts.site.pin;
+    if (pin === null) return { kind: 'none', gap: 'not_covered' };
+    if (!this.grounds.setUp) return { kind: 'none', gap: 'not_set_up' };
+    const now = Date.now();
+    if (!this.fetches.take(reader.actorId, now)) {
+      this.logger.warn({ designId }, 'the sky picture cap was reached for a person');
+      return { kind: 'none', gap: 'not_answered' };
+    }
+    try {
+      return (
+        (await this.grounds.groundAt(pin, facts.design.mount, now)) ?? {
+          kind: 'none',
+          gap: 'not_covered',
+        }
+      );
+    } catch (error) {
+      // The message alone: a request to the provider can carry its key, which is never logged.
+      const reason = error instanceof Error ? error.message : 'unknown';
+      this.logger.warn({ reason }, 'the ground plan source did not answer');
+      return { kind: 'none', gap: 'not_answered' };
     }
   }
 

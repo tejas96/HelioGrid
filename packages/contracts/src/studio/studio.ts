@@ -36,6 +36,7 @@ import {
 } from './places';
 import { saveSiteSchema } from './site';
 import { siteDataSchema } from './site-data';
+import { skyGroundSchema } from './sky-ground';
 
 const c = initContract();
 
@@ -190,6 +191,14 @@ export const studioContract = c.router({
     summary:
       'The sky picture of the design’s site, fetched now and never stored — or why there is none; `view=straight_down` asks for Google’s straight-down picture from the site’s height data',
     responses: { 200: skyPictureSchema, 401: unauthenticatedEnvelope, 404: notFound },
+  },
+  skyGround: {
+    method: 'GET',
+    path: '/designs/:id/sky-ground',
+    pathParams: designParamsSchema,
+    summary:
+      'The site’s ground plan: signed addresses of Google’s wide pictures and its tiles, which the browser loads from Google itself — or why there is none',
+    responses: { 200: skyGroundSchema, 401: unauthenticatedEnvelope, 404: notFound },
   },
   siteData: {
     method: 'GET',

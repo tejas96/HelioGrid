@@ -55,6 +55,7 @@ export class StudioController {
     takeEditTurn: DESIGN,
     giveEditTurn: DESIGN,
     skyPicture: 'member',
+    skyGround: 'member',
     siteData: 'member',
     addPicture: DESIGN,
     addCadPlan: DESIGN,
@@ -101,9 +102,16 @@ export class StudioController {
         return ok(await this.pictures.picture(reader, params.id, params.pictureId, Date.now()));
       },
       skyPicture: async ({ params, query }) => {
-        // Google's picture is never stored, nor put in a file — a cache on disk included.
+        // Google's picture is never stored by us: no browser or web view keeps this answer. Only
+        // the pictures the browser loads from Google itself are kept, for the 24 hours Google
+        // allows (the owner's ruling of 11 Dec 2026).
         responseOf(req).setHeader('Cache-Control', 'no-store');
         return ok(await this.documents.skyPicture(reader, params.id, query.view));
+      },
+      skyGround: async ({ params }) => {
+        // Its tile session ends: the studio asks again before then, never from a kept answer.
+        responseOf(req).setHeader('Cache-Control', 'no-store');
+        return ok(await this.documents.skyGround(reader, params.id));
       },
       siteData: async ({ params }) => {
         // Made from Google's data, kept on the server for 30 days: no device keeps the answer.

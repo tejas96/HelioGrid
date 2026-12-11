@@ -18,6 +18,10 @@ import { GoogleRoofData } from './internal/roof-data.google';
 import { MemoryRoofData } from './internal/roof-data.memory';
 import { BUILDING_OUTLINE_SOURCE, FAR_HORIZON_SOURCE } from './internal/site-surrounds';
 import { MemoryBuildingOutlines, MemoryFarHorizon } from './internal/site-surrounds.memory';
+import { SKY_GROUND_SOURCE } from './internal/sky-ground-source';
+import { AbsentSkyGroundSource } from './internal/sky-ground-source.absent';
+import { GoogleSkyGroundSource } from './internal/sky-ground-source.google';
+import { MemorySkyGroundSource } from './internal/sky-ground-source.memory';
 import { SKY_PICTURE_SOURCE } from './internal/sky-picture-source';
 import { AbsentSkyPictureSource } from './internal/sky-picture-source.absent';
 import { GoogleSkyPictureSource } from './internal/sky-picture-source.google';
@@ -64,6 +68,25 @@ const skyPictureSourceProvider: Provider = {
     return key === undefined
       ? new AbsentSkyPictureSource()
       : new GoogleSkyPictureSource(key, ENV.GOOGLE_MAPS_SIGNING_SECRET);
+  },
+};
+
+/**
+ * Where the studio's ground plan comes from (`T-M05-002`, the owner's plan of 11 Dec 2026). Under
+ * TEST the memory source stands in. Elsewhere it is Google, which needs both keys: the server key
+ * makes the tile session, and the browser key — locked to our sites in Google's console — goes
+ * into every address the browser loads. Without either it is absent and the studio falls back to
+ * the sky picture route.
+ */
+const skyGroundSourceProvider: Provider = {
+  provide: SKY_GROUND_SOURCE,
+  useFactory: () => {
+    if (ENV.NODE_ENV === 'test') return new MemorySkyGroundSource();
+    const serverKey = ENV.GOOGLE_MAPS_API_KEY;
+    const browserKey = ENV.GOOGLE_MAPS_BROWSER_KEY;
+    return serverKey === undefined || browserKey === undefined
+      ? new AbsentSkyGroundSource()
+      : new GoogleSkyGroundSource(serverKey, browserKey, ENV.GOOGLE_MAPS_SIGNING_SECRET);
   },
 };
 
@@ -119,6 +142,7 @@ const buildingOutlineProvider: Provider = {
     farHorizonProvider,
     placeSourceProvider,
     roofDataProvider,
+    skyGroundSourceProvider,
     skyPictureSourceProvider,
     StudioDocumentRepository,
     StudioDocumentService,

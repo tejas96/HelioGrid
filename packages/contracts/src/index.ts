@@ -154,6 +154,7 @@ export * from './studio/places';
 export * from './studio/site';
 export * from './studio/site-data';
 export * from './studio/site-map-bridge';
+export * from './studio/sky-ground';
 export * from './studio/studio';
 export * from './studio/vocabulary';
 export * from './studio/web-view-bridge';

@@ -1,8 +1,7 @@
-import { createHmac } from 'node:crypto';
-import { type Coordinate, groundOf } from '@heliogrid/domain';
+import { type Coordinate, staticPictureOf } from '@heliogrid/domain';
 import type { SkyPictureSource, SourcePicture } from './sky-picture-source';
+import { staticMapsAddressOf } from './static-maps-address';
 
-const STATIC_MAPS = 'https://maps.googleapis.com/maps/api/staticmap';
 /**
  * The sharp centre's zoom. At 1,280 px a side it covers about 91 m, with 3–6× the fine detail of
  * zoom 19 enlarged (measured in Sangli, Pune, Delhi and Bengaluru): the same picture Reslink shows.
@@ -17,40 +16,12 @@ const ZOOM_SHARP_NEXT = 19;
 const ZOOM_SURROUND = 18;
 /** The coarsest zoom tried where Google holds no sharper picture: still a street's houses. */
 const ZOOM_COARSEST = 17;
-/** Google's largest picture without a premium plan: 640 a side, doubled by `scale`. */
-const SIDE = 640;
-const SCALE = 2;
 /**
  * Where Google holds no picture it answers 200 with a flat grey one of 14–18 KB; the barest real
  * picture measured (mountain rock, Ladakh) was 80 KB. Under this, the zoom is not covered.
  */
 const NO_IMAGERY_BYTES = 40_000;
 const TIMEOUT_MS = 8_000;
-const EQUATOR_METRES_PER_PIXEL_AT_ZOOM_0 = 156_543.033_92;
-/** The pixels a side of Google's world at zoom 0, which each zoom doubles. */
-const WORLD_PX_AT_ZOOM_0 = 256;
-const HALF_TURN = 180;
-const TURN = 360;
-const RADIANS = Math.PI / HALF_TURN;
-
-const worldX = (longitude: number, world: number) => ((longitude + HALF_TURN) / TURN) * world;
-const worldY = (latitude: number, world: number) => {
-  const phi = latitude * RADIANS;
-  return ((1 - Math.log(Math.tan(phi) + 1 / Math.cos(phi)) / Math.PI) / 2) * world;
-};
-const longitudeAt = (x: number, world: number) => (x / world) * TURN - HALF_TURN;
-const latitudeAt = (y: number, world: number) =>
-  Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / world))) / RADIANS;
-
-/** Google's URL signature: HMAC-SHA1 of the path and query under the decoded secret, URL-safe. */
-function signatureOf(pathAndQuery: string, secret: string): string {
-  const key = Buffer.from(secret.replaceAll('-', '+').replaceAll('_', '/'), 'base64');
-  return createHmac('sha1', key)
-    .update(pathAndQuery)
-    .digest('base64')
-    .replaceAll('+', '-')
-    .replaceAll('/', '_');
-}
 
 /** One zoom's answer: its bytes where Google holds a picture there, `null` where it holds none. */
 type ZoomAnswer = Buffer | null;
@@ -61,10 +32,9 @@ type ZoomAnswer = Buffer | null;
  * JPEG; Google keeps this imagery as JPEG, so its PNG holds no more detail, only fewer colours at
  * eight times the bytes (measured in 7 Indian places). Where zoom 20 is missing, zoom 19 is asked
  * for the centre; where one picture is missing the other shows alone; where none is, coarser zooms
- * are tried in turn. Static Maps takes the key in the address
- * only, so no address is ever put in an error or a log. With a signing secret every ask is
- * signed, which Google requires for its higher daily quota. The pictures are fetched for the one
- * opening that asked and handed on, never kept.
+ * are tried in turn (`staticMapsAddressOf`: the key is in the address, which is never logged). It
+ * is the studio's fallback where the ground plan (`GoogleSkyGroundSource`) cannot be drawn, and
+ * its pictures are fetched for the one opening that asked and handed on, never kept.
  */
 export class GoogleSkyPictureSource implements SkyPictureSource {
   readonly setUp = true;
@@ -74,28 +44,11 @@ export class GoogleSkyPictureSource implements SkyPictureSource {
     private readonly signingSecret?: string,
   ) {}
 
-  private addressOf(pin: Coordinate, zoom: number): string {
-    const query = new URLSearchParams({
-      center: `${pin.latitude},${pin.longitude}`,
-      zoom: String(zoom),
-      size: `${SIDE}x${SIDE}`,
-      scale: String(SCALE),
-      maptype: 'satellite',
-      format: 'jpg',
-      key: this.key,
-    });
-    const address = `${STATIC_MAPS}?${query}`;
-    if (this.signingSecret === undefined) return address;
-    const signed = `${new URL(STATIC_MAPS).pathname}?${query}`;
-    return `${address}&signature=${signatureOf(signed, this.signingSecret)}`;
-  }
-
   /** One zoom's picture; rejects when Google does not answer, without the key in its message. */
   private async answerAt(pin: Coordinate, zoom: number): Promise<ZoomAnswer> {
+    const address = staticMapsAddressOf(pin, zoom, this.key, this.signingSecret);
     // biome-ignore lint/style/noRestrictedGlobals: the ban is on calling OUR wire, which is packages/data's; this is an outbound call to the map service and no typed client exists for it
-    const answer = await fetch(this.addressOf(pin, zoom), {
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
+    const answer = await fetch(address, { signal: AbortSignal.timeout(TIMEOUT_MS) });
     if (!answer.ok) throw new Error(`Static Maps answered ${answer.status}`);
     const bytes = Buffer.from(await answer.arrayBuffer());
     return bytes.length < NO_IMAGERY_BYTES ? null : bytes;
@@ -130,30 +83,8 @@ export class GoogleSkyPictureSource implements SkyPictureSource {
 
 /** A picture's ground in metres from the pin, and the ground one of its pixels covers. */
 function laidAt(pin: Coordinate, { bytes, zoom }: { bytes: Buffer; zoom: number }) {
-  const world = WORLD_PX_AT_ZOOM_0 * 2 ** zoom;
-  const half = SIDE / 2;
-  const x = worldX(pin.longitude, world);
-  const y = worldY(pin.latitude, world);
-  const northWest = groundOf(pin, {
-    latitude: latitudeAt(y - half, world),
-    longitude: longitudeAt(x - half, world),
-  });
-  const southEast = groundOf(pin, {
-    latitude: latitudeAt(y + half, world),
-    longitude: longitudeAt(x + half, world),
-  });
-  return {
-    piece: {
-      bytes,
-      mediaType: 'image/jpeg' as const,
-      west: northWest.east,
-      north: northWest.north,
-      east: southEast.east,
-      south: southEast.north,
-    },
-    metresPerPixel:
-      (EQUATOR_METRES_PER_PIXEL_AT_ZOOM_0 * Math.cos(pin.latitude * RADIANS)) / 2 ** zoom / SCALE,
-  };
+  const { box, metresPerPixel } = staticPictureOf(pin, zoom);
+  return { piece: { bytes, mediaType: 'image/jpeg' as const, ...box }, metresPerPixel };
 }
 
 /** The sharp picture, with the surround round it where there is one. */
