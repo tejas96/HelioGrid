@@ -114,13 +114,19 @@ export class MemoryRoofData implements RoofDataPort {
   async buildingAt(point: Coordinate, billed: Billed): Promise<BuildingAnswer | null> {
     if (!this.check(point)) return null;
     billed();
+    const box = {
+      southWest: coordinateOf(point, { east: HOUSE.west, north: HOUSE.south }),
+      northEast: coordinateOf(point, { east: HOUSE.east, north: HOUSE.north }),
+    };
     return {
       quality: Math.abs(point.longitude - sharpestLongitude) < HUNDREDTH ? 'high' : 'base',
       dataOn: '2025-10-17',
       middle: point,
+      box,
       faces: [
         {
           middle: point,
+          box,
           slopeDeg: 1,
           facingDeg: 180,
           areaM2: 120,

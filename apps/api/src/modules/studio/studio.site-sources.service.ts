@@ -3,7 +3,6 @@ import { type BuildingAnswer, ROOF_DATA_PORT, type RoofDataPort } from '@heliogr
 import type { Coordinate, SiteDataGap } from '@heliogrid/domain';
 import {
   CALL_RADIUS_MAX_M,
-  roofGroupsOf,
   SKYLINE_STEP_DEG,
   skylineFromSouthBearings,
 } from '@heliogrid/domain/studio-kernel';
@@ -24,20 +23,19 @@ import {
   keptHeightMapSchema,
   keptHorizonSchema,
   keptNoMapSchema,
-  keptPinMapSchema,
   keptSkyShareSchema,
   keptVersion,
   keys,
   snapped,
-  snappedRadius,
 } from './internal/site-data-kept';
+import { answerOf, type MapCall, SiteDataStore } from './internal/site-data-near';
 import {
   BUILDING_OUTLINE_SOURCE,
   type BuildingOutlineSource,
   FAR_HORIZON_SOURCE,
   type FarHorizonSource,
 } from './internal/site-surrounds';
-import { straightDownOf } from './internal/straight-down';
+import { keptStraightDownAt } from './internal/straight-down';
 
 /**
  * The openings one person may ask Google for in a minute. Each opening of a new place is billed,
@@ -49,8 +47,6 @@ const OPENINGS_PER_MINUTE = 12;
 /** OpenStreetMap's buildings are asked this far round the pin. */
 const OUTLINES_RADIUS_M = 100;
 const TENTHS = 10;
-/** The radii the pin's call is kept at: a house's, and a house with roofs drawn far round it. */
-const PIN_CALL_RADII = [snappedRadius(roofGroupsOf([])[0]?.radiusM ?? 0), CALL_RADIUS_MAX_M];
 
 /** One opening's facts every source call reads and adds to. */
 export interface CallFacts {
@@ -58,14 +54,17 @@ export interface CallFacts {
   readonly now: number;
   readonly gaps: Set<SiteDataGap>;
   readonly billed: { calls: number };
+  /** The answers served from what was kept for another point or another call. */
+  readonly nearby: { calls: number };
   /** Whether this opening may ask Google; unset until its first ask. */
   mayAsk?: boolean;
 }
 
 /**
  * Each source of a site's data, read through the place's kept answers (`T-M05-002`, part g): a
- * kept answer under 30 days old is served and costs nothing; otherwise the source is asked — a
- * billed one only within the person's cap — and its answer kept. A source that does not answer
+ * kept answer under 30 days old is served and costs nothing — the one kept for this point or call,
+ * else one kept nearby that Google would answer the same; otherwise the source is asked — a billed
+ * one only within the person's cap — and its answer kept and listed. A source that does not answer
  * adds its gap and answers nothing; no opening ever waits on one.
  */
 @Injectable()
@@ -75,37 +74,26 @@ export class StudioSiteSources {
     @Inject(ROOF_DATA_PORT) private readonly roofData: RoofDataPort,
     @Inject(FAR_HORIZON_SOURCE) private readonly horizons: FarHorizonSource,
     @Inject(BUILDING_OUTLINE_SOURCE) private readonly outlines: BuildingOutlineSource,
-    @Inject(FileCacheService) private readonly kept: FileCacheService,
+    @Inject(FileCacheService) kept: FileCacheService,
     @Inject(PinoLogger) private readonly logger: PinoLogger,
   ) {
     this.logger.setContext(StudioSiteSources.name);
+    this.store = new SiteDataStore(kept, logger);
   }
+
+  private readonly store: SiteDataStore;
 
   /**
    * Google's straight-down picture round the pin, from the height map kept for the pin's call;
    * none where no map with a picture is kept — it is never asked for on its own.
    */
-  async straightDownAt(pin: Coordinate, now: number): Promise<SkyPictureWire> {
-    // The map the site data kept for the pin — the sharpest one, or one called where the roofs
-    // are — then the pin's own snapped calls.
-    const noted = await this.keptOf(keys.pinMap(pin), keptPinMapSchema);
-    const at = snapped(pin);
-    const tried = [
-      ...(noted !== null && fresh(noted, now) ? [noted.key] : []),
-      ...PIN_CALL_RADII.map((radiusM) => keys.heightMap(at, radiusM, false)),
-    ];
-    for (const key of tried) {
-      const kept = await this.keptOf(key, keptHeightMapSchema);
-      if (kept === null || !fresh(kept, now)) continue;
-      const picture = await straightDownOf(kept, pin);
-      if (picture !== null) return picture;
-    }
-    return { kind: 'none', gap: 'not_covered' };
+  straightDownAt(pin: Coordinate, now: number): Promise<SkyPictureWire> {
+    return keptStraightDownAt(this.store, pin, now);
   }
 
   /** Notes which kept map covers the pin, for its straight-down picture. */
   async notePinMap(pin: Coordinate, key: string, now: number): Promise<void> {
-    await this.keep(keys.pinMap(pin), { v: keptVersion, keptAt: now, key });
+    await this.store.keep(keys.pinMap(pin), { v: keptVersion, keptAt: now, key });
   }
 
   get heightsSetUp(): boolean {
@@ -122,46 +110,32 @@ export class StudioSiteSources {
   }
 
   /**
-   * A kept answer read and checked against its shape, or `null`: none kept, another version, or an
-   * outage of the store — a miss, never an error page.
+   * Google's building at a point: kept for this point, else kept for another point on the same
+   * building, else asked, else `null` (said in the gaps).
    */
-  private async keptOf<T>(key: string, schema: z.ZodType<T>): Promise<T | null> {
-    try {
-      const read = schema.safeParse(await this.kept.read(key));
-      return read.success ? read.data : null;
-    } catch (error) {
-      this.logger.warn(
-        { reason: (error as Error).message },
-        'the kept site data could not be read',
-      );
-      return null;
-    }
-  }
-
-  private async keep(key: string, value: unknown): Promise<void> {
-    try {
-      await this.kept.keep(key, value);
-    } catch (error) {
-      this.logger.warn({ reason: (error as Error).message }, 'the site data could not be kept');
-    }
-  }
-
-  /** Google's building at a point: kept, else asked, else `null` (said in the gaps). */
   async buildingAt(at: Coordinate, call: CallFacts): Promise<BuildingAnswer | null> {
     const key = keys.building(at);
-    const kept = await this.keptOf(key, keptBuildingSchema);
+    const kept = await this.store.read(key, keptBuildingSchema);
     if (kept !== null && fresh(kept, call.now)) {
-      return kept.answer === null ? null : { ...kept.answer, reply: kept.answer.reply ?? null };
+      if (kept.answer === null) return null;
+      await this.store.listBuilding(key, kept.answer, kept.keptAt, call);
+      return answerOf(kept.answer);
+    }
+    const near = await this.store.buildingNear(at, call);
+    if (near !== null) {
+      call.nearby.calls += 1;
+      return answerOf(near.answer);
     }
     if (!this.mayAsk(call)) return null;
     try {
       const answer = await this.roofData.buildingAt(at, billedTo(call));
       const keptAnswer = answer === null ? null : { ...answer, faces: [...answer.faces] };
-      await this.keep(key, {
+      await this.store.keep(key, {
         v: keptVersion,
         keptAt: call.now,
         answer: keptAnswer,
       } satisfies KeptBuilding);
+      if (keptAnswer !== null) await this.store.listBuilding(key, keptAnswer, call.now, call);
       return answer;
     } catch (error) {
       this.logger.warn(
@@ -173,28 +147,65 @@ export class StudioSiteSources {
     }
   }
 
-  /** Google's height map round a call's middle: kept, else asked and read, else `null`. */
-  async heightMapAt(
+  /**
+   * Google's height map for a group, and the key it is kept under: the map kept for today's call;
+   * else, for a group not round the pin, one kept for the same middle asked wider, or one kept
+   * nearby that holds the call's whole area; else asked (wide, away from the pin), read and kept.
+   */
+  async heightMapFor(
+    call: MapCall,
+    facts: CallFacts,
+  ): Promise<{ key: string; map: KeptHeightMap } | null> {
+    // Google bills a call, not its size: a far group's map is asked as wide as one call holds at
+    // its detail, so a roof moved or drawn further off is still inside it. The pin's map keeps
+    // today's size, as the site's datum moves with it; a sharp map stays at its 60 m.
+    const wideM = call.sharpest || call.ownMiddle ? call.radiusM : CALL_RADIUS_MAX_M;
+    let none = false;
+    for (const radiusM of new Set([call.radiusM, wideM])) {
+      const key = keys.heightMap(call.at, radiusM, call.sharpest);
+      const kept = await this.store.read(key, z.union([keptNoMapSchema, keptHeightMapSchema]));
+      if (kept === null || !fresh(kept, facts.now)) continue;
+      if ('none' in kept) {
+        none = true;
+        continue;
+      }
+      if (!call.ownMiddle) {
+        await this.store.listMap(key, kept, { radiusM, sharpest: call.sharpest }, facts);
+      }
+      return { key, map: kept };
+    }
+    if (none) {
+      facts.gaps.add('heights_not_covered');
+      return null;
+    }
+    if (!call.ownMiddle) {
+      const near = await this.store.mapNear(call, facts);
+      if (near !== null) {
+        facts.nearby.calls += 1;
+        return near;
+      }
+    }
+    const key = keys.heightMap(call.at, wideM, call.sharpest);
+    const map = await this.heightMapAt(call.at, wideM, call.sharpest, key, facts);
+    if (map === null) return null;
+    await this.store.listMap(key, map, { radiusM: wideM, sharpest: call.sharpest }, facts);
+    return { key, map };
+  }
+
+  /** Google's height map round a call's middle, asked, read and kept; else `null`. */
+  private async heightMapAt(
     at: Coordinate,
     radiusM: number,
     sharpest: boolean,
+    key: string,
     call: CallFacts,
   ): Promise<KeptHeightMap | null> {
-    const key = keys.heightMap(at, radiusM, sharpest);
-    const kept = await this.keptOf(key, z.union([keptNoMapSchema, keptHeightMapSchema]));
-    if (kept !== null && fresh(kept, call.now)) {
-      if ('none' in kept) {
-        call.gaps.add('heights_not_covered');
-        return null;
-      }
-      return kept;
-    }
     if (!this.mayAsk(call)) return null;
     try {
       const answer = await this.roofData.heightMapAt(at, radiusM, sharpest, billedTo(call));
       if (answer === null) {
         call.gaps.add('heights_not_covered');
-        await this.keep(key, { v: keptVersion, keptAt: call.now, none: true });
+        await this.store.keep(key, { v: keptVersion, keptAt: call.now, none: true });
         return null;
       }
       const started = Date.now();
@@ -202,10 +213,10 @@ export class StudioSiteSources {
       this.logger.info({ readMs: Date.now() - started, radiusM }, 'a height map was read');
       if (read === null) {
         call.gaps.add('heights_not_covered');
-        await this.keep(key, { v: keptVersion, keptAt: call.now, none: true });
+        await this.store.keep(key, { v: keptVersion, keptAt: call.now, none: true });
         return null;
       }
-      await this.keep(key, read);
+      await this.store.keep(key, read);
       return read;
     } catch (error) {
       this.logger.warn({ reason: (error as Error).message }, 'Google’s height map did not answer');
@@ -237,12 +248,12 @@ export class StudioSiteSources {
   ): Promise<SiteDataWire['farHorizon']> {
     const at = snapped(pin);
     const key = keys.horizon(at);
-    let kept = await this.keptOf(key, keptHorizonSchema);
+    let kept = await this.store.read(key, keptHorizonSchema);
     if (kept === null || !fresh(kept, now)) {
       try {
         const points = await this.horizons.horizonAt(at);
         kept = { v: keptVersion, keptAt: now, points: points === null ? null : [...points] };
-        await this.keep(key, kept);
+        await this.store.keep(key, kept);
       } catch (error) {
         this.logger.warn({ reason: (error as Error).message }, 'the far horizon did not answer');
         gaps.add('horizon_not_answered');
@@ -266,11 +277,11 @@ export class StudioSiteSources {
    */
   async skyShareOf(pin: Coordinate, now: number): Promise<number | null> {
     const key = keys.skyShare(snapped(pin));
-    const kept = await this.keptOf(key, keptSkyShareSchema);
+    const kept = await this.store.read(key, keptSkyShareSchema);
     if (kept !== null && fresh(kept, now)) return kept.share;
     try {
       const share = await this.horizons.skyShareAt(snapped(pin));
-      await this.keep(key, { v: keptVersion, keptAt: now, share } satisfies KeptSkyShare);
+      await this.store.keep(key, { v: keptVersion, keptAt: now, share } satisfies KeptSkyShare);
       return share;
     } catch (error) {
       this.logger.warn({ reason: (error as Error).message }, 'PVGIS’s sky share did not answer');

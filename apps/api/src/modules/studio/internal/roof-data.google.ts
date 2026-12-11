@@ -1,6 +1,7 @@
 import type {
   Billed,
   BuildingAnswer,
+  CoordinateBox,
   HeightMapAnswer,
   RoofDataPort,
   RoofFaceAnswer,
@@ -28,10 +29,18 @@ const dateSchema = z
   .partial()
   .optional();
 const pointSchema = z.object({ latitude: z.number(), longitude: z.number() });
+const boxSchema = z.object({ sw: pointSchema, ne: pointSchema }).optional();
+
+/** Google's box, else the one point it surely holds: a box it left out is never guessed wider. */
+const boxOf = (box: z.infer<typeof boxSchema>, at: z.infer<typeof pointSchema>): CoordinateBox => ({
+  southWest: box?.sw ?? at,
+  northEast: box?.ne ?? at,
+});
 
 /** The part of Building Insights' reply the studio reads; the whole reply is kept as it came. */
 const buildingSchema = z.object({
   center: pointSchema,
+  boundingBox: boxSchema,
   imageryDate: dateSchema,
   imageryQuality: z.string(),
   solarPotential: z
@@ -46,6 +55,7 @@ const buildingSchema = z.object({
               .partial()
               .default({}),
             center: pointSchema,
+            boundingBox: boxSchema,
             planeHeightAtCenterMeters: z.number().default(0),
           }),
         )
@@ -133,6 +143,7 @@ export class GoogleRoofData implements RoofDataPort {
     const read = buildingSchema.parse(reply);
     const faces: RoofFaceAnswer[] = (read.solarPotential.roofSegmentStats ?? []).map((face) => ({
       middle: face.center,
+      box: boxOf(face.boundingBox, face.center),
       slopeDeg: face.pitchDegrees,
       facingDeg: ((face.azimuthDegrees % TURN) + TURN) % TURN,
       areaM2: face.stats.areaMeters2 ?? 0,
@@ -142,6 +153,7 @@ export class GoogleRoofData implements RoofDataPort {
       quality: qualityOf(read.imageryQuality),
       dataOn: dayOf(read.imageryDate),
       middle: read.center,
+      box: boxOf(read.boundingBox, read.center),
       faces,
       reply,
     };

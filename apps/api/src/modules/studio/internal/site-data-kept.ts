@@ -65,6 +65,20 @@ const pointOf = (point: Coordinate) =>
 const placeOf = (point: Coordinate) =>
   `${point.latitude.toFixed(KEY_DIGITS)}_${point.longitude.toFixed(KEY_DIGITS)}`;
 
+/** A place list covers a square a thousandth of a degree a side: about 110 m north to south. */
+const SQUARES_PER_DEGREE = 1000;
+
+/** A square of the place lists, by its south-west corner in thousandths of a degree. */
+export interface Square {
+  readonly north: number;
+  readonly east: number;
+}
+
+export const squareOf = (point: Coordinate): Square => ({
+  north: Math.floor(point.latitude * SQUARES_PER_DEGREE),
+  east: Math.floor(point.longitude * SQUARES_PER_DEGREE),
+});
+
 export const keys = {
   heightMap: (call: Coordinate, radiusM: number, sharpest: boolean) =>
     `solar/height-map/${placeOf(call)}_${Math.round(radiusM)}${sharpest ? '_sharpest' : ''}.json`,
@@ -73,6 +87,8 @@ export const keys = {
   skyShare: (call: Coordinate) => `pvgis/sky-share/${placeOf(call)}.json`,
   /** Which kept height map covers a pin: its own call's, wherever its roofs put that call. */
   pinMap: (pin: Coordinate) => `solar/pin-map/${pointOf(pin)}.json`,
+  /** The place list of a square: the keys of the answers kept near it. */
+  near: (square: Square) => `solar/near/${square.north}_${square.east}.json`,
 };
 
 /**
@@ -110,6 +126,8 @@ export const keptPinMapSchema = z.object({ ...keptSchema, key: z.string().min(1)
 export const keptNoMapSchema = z.object({ ...keptSchema, none: z.literal(true) });
 
 const pointSchema = z.object({ latitude: z.number(), longitude: z.number() });
+/** Absent from an answer kept before boxes were kept: such an answer serves only its own point. */
+const boxSchema = z.object({ southWest: pointSchema, northEast: pointSchema }).optional();
 
 /** Google's building nearest a point; `null` where it holds none, kept the same way. */
 export const keptBuildingSchema = z.object({
@@ -119,9 +137,11 @@ export const keptBuildingSchema = z.object({
       quality: z.enum(HEIGHT_DATA_QUALITIES),
       dataOn: dataOnSchema,
       middle: pointSchema,
+      box: boxSchema,
       faces: z.array(
         z.object({
           middle: pointSchema,
+          box: boxSchema,
           slopeDeg: z.number(),
           facingDeg: z.number(),
           areaM2: z.number(),
@@ -133,6 +153,29 @@ export const keptBuildingSchema = z.object({
     .nullable(),
 });
 export type KeptBuilding = z.infer<typeof keptBuildingSchema>;
+
+/**
+ * What is kept near a square: each kept answer's key and when it was kept, and for a height map
+ * where it was asked and how far — our own asks, never Google's content. An answer is listed in
+ * every square it can serve, so a reader reads one square.
+ */
+export const keptNearSchema = z.object({
+  v: z.literal(keptVersion),
+  lines: z.array(
+    z.discriminatedUnion('kind', [
+      z.object({ kind: z.literal('building'), key: z.string().min(1), keptAt: z.number() }),
+      z.object({
+        kind: z.literal('map'),
+        key: z.string().min(1),
+        keptAt: z.number(),
+        middle: pointSchema,
+        radiusM: z.number().positive(),
+        sharpest: z.boolean(),
+      }),
+    ]),
+  ),
+});
+export type NearLine = z.infer<typeof keptNearSchema>['lines'][number];
 
 export const keptHorizonSchema = z.object({
   ...keptSchema,
