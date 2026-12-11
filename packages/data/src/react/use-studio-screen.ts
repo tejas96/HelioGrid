@@ -137,7 +137,6 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     editable,
     facts,
     units,
-    pin,
     ...sheetHeightsWith(facts, roof.magnetNow, site),
     hitAt: (at, beside, open) => seen.current(at, beside, open),
     magnetOn: roof.magnetNow,

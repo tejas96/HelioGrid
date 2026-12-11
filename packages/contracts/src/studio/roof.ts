@@ -92,6 +92,7 @@ const roofShapeSchema = z
   .object({
     is: storedName,
     setBy: z.enum(VALUE_SETTERS),
+    /** Written by an older release, which let a tap turn a gable's ridge; read as not there. */
     turned: z.boolean().optional(),
     teeth: z
       .object({ count: z.number().int().min(1).max(ROOF_TEETH_MAX), ...valueSource })

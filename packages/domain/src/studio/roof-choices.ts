@@ -19,8 +19,7 @@ const withRoof = (document: StudioDocument, index: number, roof: Roof): StudioDo
 
 /** What each shape keeps of a shape record beyond its name: the rest belongs to another shape. */
 const KEEPS: Partial<Record<RoofShape, readonly (keyof RoofShapeSet)[]>> = {
-  gable: ['turned'],
-  gambrel: ['turned', 'upperSlope', 'breakIn'],
+  gambrel: ['upperSlope', 'breakIn'],
   mansard: ['upperSlope', 'breakIn'],
   sawtooth: ['teeth'],
   monitor: ['raisedHeight', 'raisedWidth'],
@@ -146,22 +145,4 @@ export function roofSideEnded(
   return withSideOf(document, index, side, (roof) =>
     roofWithSide(roof, side, (held) => ({ ...held, end })),
   );
-}
-
-/** A gable's ridge turned 90°, or turned back: its gable ends and its eaves swap. */
-export function roofRidgeTurned(
-  document: StudioDocument,
-  index: number,
-  facts: RoofFacts,
-  /** The way the ridge runs now where the roof stores none (`gableTurnedFor`). */
-  turnedNow: boolean,
-): StudioDocument {
-  const roof = document.roofs[index];
-  if (roof === undefined) return document;
-  const shape: RoofShapeSet = roof.shape ?? { is: roofShapeNow(roof, facts), setBy: 'system' };
-  const turned = !(shape.turned ?? turnedNow);
-  // The ends a person set were ends of the ridge as it ran: turned, they are sides of it.
-  const sides = roofSidesOf(roof).map(({ end: _end, ...rest }) => rest);
-  const cleared = roof.sides === undefined ? {} : { sides };
-  return withRoof(document, index, { ...roof, ...cleared, shape: { ...shape, turned } });
 }

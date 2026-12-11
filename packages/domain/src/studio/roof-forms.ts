@@ -186,7 +186,9 @@ function sidesOf(corners: readonly GroundPoint[], form: RoofForm): SideShape[] {
     : undefined;
   return corners.map((_, side) => {
     const own = form.sides?.[side] ?? {};
-    const gable = own.end === undefined ? ends.includes(side) : own.end === 'gable';
+    // A gable's ends are the ridge's: an end stored on another side (set while an older release
+    // had the ridge turned) leaves it an eave.
+    const gable = gabled ? ends.includes(side) && own.end !== 'hip' : own.end === 'gable';
     const shape = { gable, slopeDeg: own.slopeDeg ?? form.slopeDeg, eaveM: own.eaveM ?? 0 };
     return upper === undefined ? shape : { ...shape, upper };
   });

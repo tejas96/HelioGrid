@@ -75,8 +75,9 @@ export interface FormPicks {
 }
 
 /**
- * The form a stored roof is built in. What the roof stores wins over the studio's picks. A roof of
- * faces drawn by hand is built flat until its faces are stored.
+ * The form a stored roof is built in. What the roof stores wins over the studio's picks, save the
+ * way a ridge runs: that is always the studio's pick, and a `turned` an older release stored is
+ * read as not there. A roof of faces drawn by hand is built flat until its faces are stored.
  */
 export function roofFormOf(roof: Roof, facts: RoofFacts, picks: FormPicks = {}): RoofForm {
   const shape = roofShapeNow(roof, facts);
@@ -86,7 +87,7 @@ export function roofFormOf(roof: Roof, facts: RoofFacts, picks: FormPicks = {}):
   const owns = sides.map(ownOf);
   const stored = roof.shape;
   const from = marked >= 0 ? marked : picks.side;
-  const turned = stored?.turned ?? picks.turned;
+  const turned = picks.turned;
   return {
     shape,
     slopeDeg: roofSlopeDeg(roof, facts),

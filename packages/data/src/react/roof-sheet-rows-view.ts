@@ -88,10 +88,6 @@ export interface RoofSheetRowMoves {
   setFaceLow(side: number): void;
   /** The open end made a gable end or a hip. */
   endSide(end: 'gable' | 'hip'): void;
-  /** A gable's ridge turned 90°, or back. */
-  turnRidge(): void;
-  /** A tap on a roof's ridge: a gable's turns; `false` where the ridge does not turn. */
-  turnRidgeOf(roof: number): boolean;
   /** The open side's wall arrow taken, its parapet height as it stands. */
   grabWall(metres: number): void;
   /**
