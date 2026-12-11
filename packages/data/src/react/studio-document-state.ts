@@ -33,6 +33,7 @@ import type { SkyLaid } from './sky-picture-laid';
 import { skyLaidOf } from './sky-picture-laid';
 import { wireDocument } from './studio-document-wire';
 import { StudioSaveQueue, type StudioSaveState } from './studio-save-queue';
+import type { SkyGroundLaid } from './use-sky-ground';
 import { useSkyPicture } from './use-sky-picture';
 import { useTenantId } from './use-tenant-id';
 
@@ -57,6 +58,12 @@ export type StudioPicture =
        * provider's credit, cut off, and the pieces' boxes without it. `pieces` stay as sent.
        */
       readonly laid: SkyLaid;
+      /**
+       * The site's ground plan where the ground is drawn from it (`useSkyGround`): the wide and
+       * wider pictures and the tiles, which the browser loads from Google. They lie at the sky
+       * picture's place under the straight-down picture too. `null` on the fallback.
+       */
+      readonly ground: SkyGroundLaid | null;
     }
   /**
    * The company's own photo or drone map (`T-M05-002d`): its pieces in the picture's own units,
@@ -122,11 +129,12 @@ export function pictureOf(
   sky: Read<SkyPictureWire>,
   own: { readonly read: Read<DesignPictureWire>; readonly laid: LaidPicture | null },
   skyLaid: SkyLaid | null,
+  ground: SkyGroundLaid | null,
 ): StudioPicture {
   if (shown.kind === 'none') return shown;
   if (shown.kind === 'sky' && sky.kind === 'ready' && sky.value.kind === 'picture') {
     const { kind: _picture, around = [], ...facts } = sky.value;
-    return { kind: 'sky', ...facts, around, laid: skyLaid ?? skyLaidOf(sky.value) };
+    return { kind: 'sky', ...facts, around, laid: skyLaid ?? skyLaidOf(sky.value), ground };
   }
   if (shown.kind === 'own' && own.read.kind === 'ready' && own.laid !== null) {
     const picture = own.read.value;

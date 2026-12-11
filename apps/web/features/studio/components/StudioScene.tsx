@@ -27,7 +27,7 @@ import { StudioPlanLines } from './StudioPlanLines';
 import { type RoadMarkShown, StudioRoadMark } from './StudioRoadMark';
 import { type RoofMarksHandle, type RoofRise, StudioRoofs } from './StudioRoofs';
 import { StudioScaleTween } from './StudioScaleTween';
-import { StudioGround } from './StudioSceneGround';
+import { type GroundTold, StudioGround } from './StudioSceneGround';
 import { StudioSunLight, useShadowBox } from './StudioSceneLight';
 import { SceneSun } from './StudioSceneSun';
 import { StageColour, StudioSceneSky } from './StudioSkyDome';
@@ -35,15 +35,14 @@ import { useSunPath } from './StudioSunSky';
 import { SceneCannotStart } from './scene-cannot-start';
 import { ContextKept } from './scene-context-kept';
 import { FrameClock, PinFollower } from './scene-followers';
+import { useSceneGround } from './scene-ground-room';
 import {
-  cameraRoomOf,
   type GroundShift,
   groundScaleOf,
   pictureComing,
   roofsOnSharpIn,
   roofsPictureComing,
   roofTopIn,
-  sharpnessOf,
 } from './scene-pictures';
 import type { SceneScreen } from './scene-screen';
 import { useSceneSky } from './scene-sky-hour';
@@ -115,6 +114,8 @@ export interface StudioSceneProps {
    * Line up the picture: the straight-down picture's move, laid at its true size (`null`: the
    * picture lies at its own place), and Compare's sky picture under it with the photo's share.
    */
+  /** What the ground plan's layers tell the page (`GroundTold`). */
+  groundTold: GroundTold;
   lineUp: {
     readonly shift: GroundShift | null;
     readonly under: StudioPicture | null;
@@ -165,6 +166,7 @@ export function StudioScene({
   lidar,
   sunSky,
   lineUp,
+  groundTold,
 }: StudioSceneProps) {
   const [sharp, setSharp] = useState<RoofTopPicture | null>(null);
   const [around, setAround] = useState<RoofTopPicture | null>(null);
@@ -194,13 +196,8 @@ export function StudioScene({
   const [stageStart] = useState(stage);
   const sunPath = useSunPath(fit, sunSky);
   // The same room while the picture, its stretch and the scan's ground stay.
-  const scanGround = lidar.ground;
-  const sharpness = useMemo(() => sharpnessOf(picture, pictureScale), [picture, pictureScale]);
-  const clear = useMemo(
-    () => cameraRoomOf(scanGround, picture, pictureScale),
-    [scanGround, picture, pictureScale],
-  );
-  const shadowRoom = useShadowBox(roofScene, designScale, scanGround);
+  const { sharpness, clear, room } = useSceneGround(picture, pictureScale, designScale, lidar);
+  const shadowRoom = useShadowBox(roofScene, designScale, lidar.ground);
   // The words for a 3D that cannot start are in the page only until it starts: a screen reader
   // never reads them over a running map.
   const [started, setStarted] = useState(false);
@@ -238,7 +235,9 @@ export function StudioScene({
           lidar={lidar.on}
           skyColour={sky.skyLight}
         />
-        <StudioSceneSky shown={sky.shown} sky={sky.day} side={sky.side} palette={palette} />
+        <StudioSceneSky
+          {...{ shown: sky.shown, sky: sky.day, side: sky.side, palette, radius: room.skyRadius }}
+        />
         <SceneSun
           sunSky={sunSky}
           path={sunPath}
@@ -253,7 +252,7 @@ export function StudioScene({
               picture={picture}
               pictureScale={pictureScale}
               palette={palette}
-              hidden={scanGround !== null}
+              hidden={lidar.ground !== null}
               dim={lidar.on}
               onSharp={setSharp}
               onAround={setAround}
@@ -263,6 +262,8 @@ export function StudioScene({
               see={lineUp.see}
               underScale={designScale}
               glide={lineUp.glide}
+              plan={{ room, top: view === 'top', small: detail.detail !== 'full', still }}
+              told={groundTold}
             />
             {plan !== null && view === 'top' ? (
               <StudioPlanLines
@@ -319,6 +320,7 @@ export function StudioScene({
           heldView={heldView}
           clear={clear}
           sharpness={sharpness}
+          room={room}
           drive={drive}
           onTurn={onTurn}
           onZoomEnds={onZoomEnds}

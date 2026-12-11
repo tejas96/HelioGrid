@@ -2,7 +2,7 @@ import type { StudioPicture } from '@heliogrid/data/react';
 import type { Sharpness } from './camera-limits';
 import type { SceneFit } from './camera-poses';
 import type { RoofTopPicture } from './photo-reader';
-import { clearGroundOf, roofsOnSharp } from './picture-ground-room';
+import { clearGroundOf, clearOf, roofsOnSharp } from './picture-ground-room';
 import type { ClearGround } from './StudioCameraRig';
 
 /**
@@ -88,14 +88,29 @@ export const roofsPictureComing = (
 
 /**
  * The camera's room: the scan's ground while the scan shows in place of the picture, in LiDAR;
- * else the sky picture's sharp ground.
+ * on the ground plan, the site's reach — out to about 1.5 km across for a roof design and 3 km for
+ * ground (the owner's ruling of 11 Dec 2026), the wider picture and the tiles showing past the wide
+ * one — inside the wider picture; else the sky picture's sharp ground. The plan lies at the sky picture's place, stretched by
+ * the design's own scale (`designScale`) whichever picture shows.
  */
 export function cameraRoomOf(
   scanGround: ClearGround | null,
   picture: Parameters<typeof clearGroundOf>[0],
   pictureScale: number,
+  designScale: number,
 ): ClearGround | null {
   if (scanGround !== null) return scanGround;
+  if (picture.kind === 'sky' && picture.ground !== null) {
+    // Never past the wider picture either: a thin strip of plain ground there would cost tiles.
+    const { plan, wider } = picture.ground;
+    const room = {
+      west: Math.max(plan.reach.west, wider.west),
+      east: Math.min(plan.reach.east, wider.east),
+      south: Math.max(plan.reach.south, wider.south),
+      north: Math.min(plan.reach.north, wider.north),
+    };
+    return scaledBox(room, designScale);
+  }
   return scaledBox(clearGroundOf(picture), pictureScale);
 }
 
@@ -105,11 +120,16 @@ export function cameraRoomOf(
  * the surround's where there is one, so a new design opens on the whole site round the pin, a big
  * one included, as Reslink's first view does; a house is one zoom in away (owner).
  */
-export function sharpnessOf(picture: StudioPicture, scale: number): Sharpness {
-  if (picture.kind !== 'sky') return { metresPerPixel: null, openingMetresPerPixel: null };
+export function sharpnessOf(picture: StudioPicture, scale: number, designScale: number): Sharpness {
+  if (picture.kind !== 'sky') {
+    return { metresPerPixel: null, openingMetresPerPixel: null, openingClear: null };
+  }
+  // On the ground plan the first view stays on the wide picture: one picture, no tile.
+  const { ground } = picture;
   return {
     metresPerPixel: (picture.closestMetresPerPixel ?? picture.metresPerPixel) * scale,
     openingMetresPerPixel: (picture.aroundMetresPerPixel ?? picture.metresPerPixel) * scale,
+    openingClear: ground === null ? null : scaledBox(clearOf([ground.wide]), designScale),
   };
 }
 

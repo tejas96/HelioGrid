@@ -2,6 +2,7 @@
 // biome-ignore lint/plugin: the web's three.js camera alone works out its reach; the phone opens the studio in its web view
 import { edgeDepthAhead, groundReachPerMetre } from '@heliogrid/domain';
 import { Box3, MathUtils, Vector3 } from 'three';
+import { groundSideLeast } from './scene-room';
 
 const RADIANS = MathUtils.DEG2RAD;
 /** The field of view, kept narrow: a roof reads true, with little bend at the edges. */
@@ -52,17 +53,12 @@ const HAZE_TO_LEAST = 1.15;
 const WHOLE_ROOM = 1.2;
 /** A view tilted nearer level than this counts the ground behind the point looked at no farther. */
 const LOWEST_COS = 0.1;
-/** The ground plane round the picture, or the plain ground with none: a square this wide. */
-const GROUND_SIDE_M = 1_200;
-/** The ground plane's side, in metres, which the haze ends before. */
-export function groundSide(): number {
-  return GROUND_SIDE_M;
-}
+
 const NO_PICTURE_GROUND = {
-  west: -GROUND_SIDE_M / 2,
-  east: GROUND_SIDE_M / 2,
-  south: -GROUND_SIDE_M / 2,
-  north: GROUND_SIDE_M / 2,
+  west: -groundSideLeast() / 2,
+  east: groundSideLeast() / 2,
+  south: -groundSideLeast() / 2,
+  north: groundSideLeast() / 2,
 };
 /** The picture's sharp ground, in metres east and north of the pin. */
 export interface ClearGround {
@@ -201,6 +197,30 @@ export function groundPerPixel(distance: number, height: number): number {
 export interface Sharpness {
   readonly metresPerPixel: number | null;
   readonly openingMetresPerPixel: number | null;
+  /**
+   * The ground the first view stays inside, where the camera may go farther: the ground plan's
+   * wide picture, so the studio opens on one picture and loads no tile. `null`: the limits alone.
+   */
+  readonly openingClear: ClearGround | null;
+}
+
+/**
+ * How far the first view stands before a roof: the picture at its own sharpness
+ * (`openingDistance`), else `fallback` — and no farther than keeps it inside the ground it opens
+ * on (`openingClear`, the ground plan's wide picture: one picture, no tile).
+ */
+export function firstViewDistance(
+  sharpness: Sharpness,
+  size: { readonly width: number; readonly height: number },
+  free: { readonly top: number; readonly bottom: number },
+  tilt: number,
+  fallback: number,
+): number {
+  const ratio = window.devicePixelRatio;
+  const distance = openingDistance(sharpness.openingMetresPerPixel, size, ratio) ?? fallback;
+  const clear = sharpness.openingClear;
+  if (clear === null) return distance;
+  return Math.min(distance, farthestOver(clear, seenPerMetre(size, free), tilt, false));
 }
 
 /** The most ground the window's shorter side shows as the studio opens: the house and its neighbours. */

@@ -61,6 +61,8 @@ const CANVAS = {
   noPicture: /*i18n*/ { id: 'No picture' },
   pictureLabel: /*i18n*/ { id: 'Picture: {name}' },
   fromGoogle: /*i18n*/ { id: 'Google' },
+  // Google's own name for its credit: never translated (Google's attribution rules).
+  googleMaps: /*i18n*/ { id: 'Google Maps' },
   pictureLine: /*i18n*/ { id: '{source} · {detail}' },
   skyLoading: /*i18n*/ { id: 'Loading the sky picture' },
   yourLine: /*i18n*/ { id: 'Photo, drone map or plan, from above' },
@@ -161,6 +163,8 @@ export function studioCanvasWords(t: T) {
     /** The provider's name on the chip; one a newer api learned shows as sent. */
     source: (source: string) =>
       source === 'google' || source === 'google_solar' ? t(CANVAS.fromGoogle) : shownAsSent(source),
+    /** Google's logo, as a screen reader says it; never translated. */
+    googleMaps: t(CANVAS.googleMaps),
     /** The line under the picture's name: who gave it and how sharp it is, as "Google · 30 cm". */
     pictureLine: (source: string, detail: string) => t(CANVAS.pictureLine, { source, detail }),
     skyLoading: t(CANVAS.skyLoading),

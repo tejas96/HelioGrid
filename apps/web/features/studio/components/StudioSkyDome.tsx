@@ -8,9 +8,14 @@ import type { SunSkyShown } from '../hooks/use-sun-sky';
 
 /**
  * The sky's dome: inside the camera's far plane (3 km), past the haze. The sky is drawn first and
- * under everything — the picture on the ground writes no depth, so it must come after.
+ * under everything — the picture on the ground writes no depth, so it must come after. A wider
+ * reach (a ground design) stretches it (`sceneRoomOf`).
  */
 const SKY_DISTANCE = 1_500;
+/** The sky's dome's own radius, in metres: a wider scene scales it. */
+export function skyDistance(): number {
+  return SKY_DISTANCE;
+}
 const SKY_ORDER = -10;
 
 /**
@@ -216,17 +221,24 @@ export function StudioSceneSky({
   sky,
   side,
   palette,
+  radius,
 }: {
   shown: boolean;
   sky: SunSkyShown['now']['sky'] | null;
   side: TowardSun | null;
   palette: ThemePalette;
+  /** How far round the pin the dome stands (`sceneRoomOf`): a wider scene stretches it. */
+  radius: number;
 }) {
   if (!shown) return null;
-  return sky === null ? (
-    <StudioCalmSky palette={palette} />
-  ) : (
-    <StudioDaySky sky={sky} side={side} palette={palette} />
+  return (
+    <group scale={radius / SKY_DISTANCE}>
+      {sky === null ? (
+        <StudioCalmSky palette={palette} />
+      ) : (
+        <StudioDaySky sky={sky} side={side} palette={palette} />
+      )}
+    </group>
   );
 }
 

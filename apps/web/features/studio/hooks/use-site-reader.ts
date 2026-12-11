@@ -1,5 +1,9 @@
-import type { SiteReaders } from '@heliogrid/data/react/studio';
+import type { DrawnOnPiece, SiteReaders } from '@heliogrid/data/react/studio';
+import { imageOf } from '../components/ground-picture-build';
 import { deviceHintsNow } from './use-device-hints';
+
+/** A piece of the picture the roofs were drawn on, with its pixels where the page decoded them. */
+export type DecodedPiece = DrawnOnPiece & { readonly bitmap?: ImageBitmap };
 
 /**
  * The web's readers of the site (`T-M05-002`, part g; `T-M05-002g`), each lane on its own Web
@@ -125,11 +129,26 @@ const lineUpLane = lane(false, () => null);
 const scanLane = lane(true, () => null);
 const streetLane = lane(true, () => null);
 
+/**
+ * A piece the worker can read: a `data:` picture as sent, else the page decodes it — Google's
+ * pictures and tiles, loaded with CORS so their pixels may be read — and hands its pixels over as
+ * a bitmap, the same picture with its credit strip in pixels and box alike (`T-M05-002`).
+ */
+async function decodedOf(piece: DrawnOnPiece): Promise<DecodedPiece> {
+  if (piece.image.startsWith('data:')) return piece;
+  try {
+    return { ...piece, bitmap: await createImageBitmap(await imageOf(piece.image)) };
+  } catch {
+    return piece;
+  }
+}
+
 export const workerSiteReaders: SiteReaders = {
   roofs: (input) => roofLane('roofs', input),
   sunlight: (input) => sunlightLane('sunlight', input),
   fits: (input) => fitLane('fits', input),
-  lineUp: (input) => lineUpLane('line_up', input),
+  lineUp: async (input) =>
+    lineUpLane('line_up', { ...input, pieces: await Promise.all(input.pieces.map(decodedOf)) }),
   scan: (layers) => scanLane('scan', layers),
   street: (input) => streetLane('street', input),
   // A small device works Sunlight on the roofs alone (S2.6).

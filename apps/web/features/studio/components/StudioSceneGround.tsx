@@ -1,15 +1,16 @@
 'use client';
-import type { StudioPicture } from '@heliogrid/data/react';
+import type { SkyGroundLaid, StudioPicture } from '@heliogrid/data/react';
 import type { ThemePalette } from '@heliogrid/theme';
 import { Grid } from '@react-three/drei';
 import { memo } from 'react';
-import { groundSide } from './camera-limits';
 import { useGroundTinted } from './ground-tint';
 import type { RoofTopPicture } from './photo-reader';
 import type { GroundPicture } from './StudioGroundLayer';
 import { StudioGroundShift } from './StudioGroundShift';
 import { StudioOwnGround } from './StudioOwnGround';
 import { StudioPictureGround } from './StudioPictureGround';
+import { StudioSkyGround } from './StudioSkyGround';
+import type { SceneRoom } from './scene-room';
 
 /** Compare's sky picture lays no roof top: the roofs wear the photo over it. */
 const NO_TOP = () => undefined;
@@ -26,6 +27,90 @@ const GRID_LIFT_M = 0.02;
 /** How bright the picture is drawn while LiDAR's scan is on its way: dim, as the scan's ground. */
 const WAITING_LIGHT = 0.42;
 
+/**
+ * Which ground is drawn: the ground plan's band (the shown sky picture's, else Compare's), whether
+ * it is the ground itself (`shown`, the sky picture showing), whether the shown picture lies over
+ * it (the straight-down one), and Compare's sky picture where it has no ground plan (the fallback).
+ */
+function groundsOf(picture: StudioPicture, under: StudioPicture | null) {
+  const shownGround = picture.kind === 'sky' ? picture.ground : null;
+  const underSky = under?.kind === 'sky' ? under : null;
+  return {
+    band: shownGround ?? underSky?.ground ?? null,
+    shown: shownGround !== null && picture.kind === 'sky' && picture.source === 'google',
+    onGround: shownGround !== null,
+    oldUnder: underSky !== null && underSky.ground === null ? underSky : null,
+  };
+}
+
+/**
+ * The ground plan's layers (`T-M05-002`): the ground itself while the sky picture shows (`shown`);
+ * else under the straight-down picture, or under your own in Compare, at the sky picture's place,
+ * telling the roofs nothing of its own.
+ */
+function GroundPlanBand({
+  ground,
+  shown,
+  scale,
+  page,
+  plan,
+  light,
+  onSharp,
+  onAround,
+  told,
+}: {
+  ground: SkyGroundLaid | null;
+  shown: boolean;
+  scale: number;
+  page: string;
+  plan: GroundPlanShown;
+  light: number;
+  onSharp: (picture: GroundPicture | null) => void;
+  onAround: (picture: GroundPicture | null) => void;
+  told: GroundTold;
+}) {
+  if (ground === null) return null;
+  return (
+    <group scale={[scale, 1, scale]}>
+      <StudioSkyGround
+        laid={ground}
+        scale={scale}
+        page={page}
+        side={plan.room.groundSide}
+        under={!shown}
+        top={plan.top}
+        small={plan.small}
+        still={plan.still}
+        light={light}
+        onSharp={shown ? onSharp : NO_TOP}
+        onAround={shown ? onAround : NO_TOP}
+        onFailed={told.onFailed}
+        onShownZooms={told.onShownZooms}
+      />
+    </group>
+  );
+}
+
+/** What the ground plan's layers tell the page. */
+export interface GroundTold {
+  /** Google refused the wide picture: the studio falls back for this opening. */
+  readonly onFailed: () => void;
+  /** The zooms on screen past the wide picture's: Google's line follows them. */
+  readonly onShownZooms: (zooms: readonly number[]) => void;
+}
+
+/** How the ground plan is drawn: the scene's size, the view, the device and Reduce Motion. */
+interface GroundPlanShown {
+  /** How big the scene is: the plain ground covers the site's reach. */
+  readonly room: SceneRoom;
+  /** The top view: only it loads the ground plan's tiles for the view. */
+  readonly top: boolean;
+  /** A device the scene treats as small: fewer tiles kept. */
+  readonly small: boolean;
+  /** Reduce Motion: tiles show at once. */
+  readonly still: boolean;
+}
+
 export const StudioGround = memo(function StudioGround({
   picture,
   pictureScale,
@@ -40,7 +125,11 @@ export const StudioGround = memo(function StudioGround({
   see,
   underScale,
   glide,
+  plan,
+  told,
 }: {
+  plan: GroundPlanShown;
+  told: GroundTold;
   /** A move made at once glides the photo there; a drag, or reduced motion, lands at once. */
   glide: boolean;
   picture: StudioPicture;
@@ -66,9 +155,24 @@ export const StudioGround = memo(function StudioGround({
 }) {
   // The bare ground takes the hour's tint as a picture does (`GroundTint`).
   const bare = useGroundTinted(palette['canvas-sunken']);
+  const { room } = plan;
+  const grounds = groundsOf(picture, under);
+  const groundShown = grounds.shown;
+  const light = dim ? WAITING_LIGHT : 1;
   return (
     <group visible={!hidden}>
-      {picture.kind === 'sky' ? (
+      <GroundPlanBand
+        ground={grounds.band}
+        shown={groundShown}
+        scale={underScale}
+        page={palette.canvas}
+        plan={plan}
+        light={light}
+        onSharp={onSharp}
+        onAround={onAround}
+        told={told}
+      />
+      {groundShown ? null : picture.kind === 'sky' ? (
         // The first true length stretches the picture about the pin with every roof on it; the
         // straight-down picture, true already, is moved by the line-up instead.
         <StudioGroundShift shift={shift} glide={glide}>
@@ -81,27 +185,30 @@ export const StudioGround = memo(function StudioGround({
               onSharp={onSharp}
               onAround={onAround}
               opacity={under === null ? 1 : see}
-              light={dim ? WAITING_LIGHT : 1}
+              light={light}
+              side={room.groundSide}
+              onGround={grounds.onGround}
             />
           </group>
         </StudioGroundShift>
       ) : (
         <mesh rotation-x={-Math.PI / 2}>
-          <planeGeometry args={[groundSide(), groundSide()]} />
+          <planeGeometry args={[room.groundSide, room.groundSide]} />
           <meshBasicMaterial ref={bare} toneMapped={false} />
         </mesh>
       )}
-      {under?.kind === 'sky' ? (
+      {grounds.oldUnder !== null ? (
         // Compare: the sky picture under the photo, which tells the roofs nothing of its own.
         <group scale={[underScale, 1, underScale]}>
           <StudioPictureGround
-            pieces={under.laid.pieces}
-            around={under.laid.around}
-            strip={under.laid.creditStrip}
+            pieces={grounds.oldUnder.laid.pieces}
+            around={grounds.oldUnder.laid.around}
+            strip={grounds.oldUnder.laid.creditStrip}
             page={palette.canvas}
             onSharp={NO_TOP}
             onAround={NO_TOP}
             under
+            side={room.groundSide}
           />
         </group>
       ) : null}

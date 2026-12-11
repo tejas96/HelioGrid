@@ -6,12 +6,21 @@ import type {
   SkyPictureWire,
 } from '@heliogrid/contracts';
 import {
+  boxWithoutStrip,
   creditAt,
+  creditStripOf,
+  type GroundBox,
+  type GroundPoint,
   type LaidTile,
   metresPerPixelAt,
   type Read,
+  roofPatchOf,
+  type TileView,
   tileAddressOf,
+  tileKeyOf,
   tilesCovering,
+  tilesRound,
+  viewTilesOf,
 } from '@heliogrid/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useRepositories } from './context';
@@ -116,3 +125,128 @@ export function lineUpPiecesOfGround(plan: SkyGround): readonly SkyPicturePiece[
   const box = { west: -half, south: -half, east: half, north: half };
   return tilesCovering(plan.pin, box, LINE_UP_ZOOM).map((tile) => tilePieceOf(plan, tile));
 }
+
+/**
+ * The ground plan as the ground lays it (`T-M05-002`): the wide and wider pictures as pieces whose
+ * boxes leave out the credit strip Google burns into a Static picture's foot. The strip is cut by
+ * layer: the Static pictures carry it, the tiles none.
+ */
+export interface SkyGroundLaid {
+  readonly plan: SkyGround;
+  readonly creditStrip: number;
+  readonly wide: SkyPicturePiece;
+  readonly wider: SkyPicturePiece;
+}
+
+export function skyGroundLaidOf(plan: SkyGround): SkyGroundLaid {
+  const creditStrip = creditStripOf(plan.source);
+  const laid = (picture: SkyGround['wide']) => boxWithoutStrip(pieceOf(picture), creditStrip);
+  return { plan, creditStrip, wide: laid(plan.wide), wider: laid(plan.wider) };
+}
+
+/** A tile as the ground lays it: its key, its zoom, its address and the ground it covers. */
+export interface GroundTile extends SkyPicturePiece {
+  readonly key: string;
+  readonly zoom: number;
+}
+
+const groundTileOf = (laid: SkyGroundLaid, tile: LaidTile): GroundTile => ({
+  key: tileKeyOf(tile),
+  zoom: tile.zoom,
+  ...tilePieceOf(laid.plan, tile),
+});
+
+const holdsBox = (outer: GroundBox, inner: GroundBox) =>
+  outer.west <= inner.west &&
+  outer.east >= inner.east &&
+  outer.south <= inner.south &&
+  outer.north >= inner.north;
+
+/** The ground a view shows, as a box round its corners. */
+function viewBoxOf(view: TileView): GroundBox {
+  const easts = view.corners.map((corner) => corner.east);
+  const norths = view.corners.map((corner) => corner.north);
+  return {
+    west: Math.min(...easts),
+    east: Math.max(...easts),
+    south: Math.min(...norths),
+    north: Math.max(...norths),
+  };
+}
+
+/**
+ * Whether the view shows ground past the wide picture, inside the reach: only then is the wider
+ * picture loaded (a Google picture of its own, bought only when zoomed out).
+ */
+export function widerWantedFor(laid: SkyGroundLaid, view: TileView): boolean {
+  if (view.corners.length < 3) return false;
+  const seen = viewBoxOf(view);
+  const { reach } = laid.plan;
+  const inReach = {
+    west: Math.max(seen.west, reach.west),
+    east: Math.min(seen.east, reach.east),
+    south: Math.max(seen.south, reach.south),
+    north: Math.min(seen.north, reach.north),
+  };
+  return !holdsBox(laid.wide, inReach);
+}
+
+/** The tiles a view loads (domain's `viewTilesOf`), over the wide and wider pictures as laid. */
+export function viewTilesOfGround(laid: SkyGroundLaid, view: TileView): readonly GroundTile[] {
+  const { plan } = laid;
+  const under = [laid.wider, laid.wide].map(({ west, south, east, north }, i) => ({
+    zoom: i === 0 ? plan.wider.zoom : plan.wide.zoom,
+    box: { west, south, east, north },
+  }));
+  const ground = { pin: plan.pin, reach: plan.reach, areas: plan.zoomAreas, under };
+  return viewTilesOf(ground, view).map((tile) => groundTileOf(laid, tile));
+}
+
+/**
+ * The 3D view's sharp patch round the standing roofs (domain's `roofPatchOf`), no coarser than one
+ * zoom sharper than the wide picture; with no roof, round the pin.
+ */
+export function roofPatchOfGround(
+  laid: SkyGroundLaid,
+  roofs: GroundBox | null,
+): readonly GroundTile[] {
+  const { plan } = laid;
+  return roofPatchOf(plan.pin, plan.zoomAreas, roofs, plan.wide.zoom + 1).map((tile) =>
+    groundTileOf(laid, tile),
+  );
+}
+
+/** The loupe's 2 × 2 tiles round a spot at a zoom (it magnifies, so one zoom sharper is asked). */
+export function loupeTilesOfGround(
+  laid: SkyGroundLaid,
+  spot: GroundPoint,
+  zoom: number,
+): readonly GroundTile[] {
+  return tilesRound(laid.plan.pin, spot, zoom, 2).map((tile) => groundTileOf(laid, tile));
+}
+
+/**
+ * Google's credit for what shows, in full (Google's rule): the line of each zoom on screen — the
+ * wide picture's, the wider one's where it shows, the sharpest tiles' — once each.
+ */
+export function groundCreditOf(laid: SkyGroundLaid, zooms: readonly number[]): string {
+  const lines = [laid.plan.wide.zoom, ...zooms].map((zoom) => creditAt(laid.plan.credits, zoom));
+  // Lines that open alike ("Imagery ©2026") name their owners once, in one line.
+  const opened = new Map<string, string[]>();
+  for (const line of lines) {
+    const [, opening = line, owners = ''] = CREDIT_LINE.exec(line) ?? [];
+    const known = opened.get(opening) ?? [];
+    for (const owner of owners.split(', '))
+      if (owner !== '' && !known.includes(owner)) known.push(owner);
+    opened.set(opening, known);
+  }
+  return [...opened]
+    .filter(([opening]) => opening !== '')
+    .map(([opening, owners]) =>
+      [opening, owners.join(', ')].filter((part) => part !== '').join(' '),
+    )
+    .join(' · ');
+}
+
+/** Google's line: its opening ("Imagery ©2026"), then its owners, comma separated. */
+const CREDIT_LINE = /^(.*?©\s*\d{4})\s+(.*)$/;
