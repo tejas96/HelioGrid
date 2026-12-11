@@ -64,6 +64,8 @@ export interface LidarHands {
   readonly setOnScan: (on: boolean) => void;
   /** The studio's magnet is on: a drag near where the scan sees the building is pulled there. */
   readonly magnet: () => boolean;
+  /** The Roof step is in hand; else the Objects step, whose own opening hint a press puts away. */
+  readonly roofStep: boolean;
   readonly dragBase: { current: History<StudioDocument> | null };
   /** The last drag's move, and the design it made: said only while that design stands. */
   readonly setMovedM: (
@@ -156,7 +158,7 @@ export function lidarMovesOf(hands: LidarHands): Omit<LidarMoves, 'retryScan'> {
       const index = hands.hitAt(at, beside);
       return index !== null && picked.includes(index) ? index : null;
     },
-    pressed: () => dispatch({ kind: 'pressed' }),
+    pressed: () => dispatch({ kind: 'pressed', things: !hands.roofStep }),
     why: (shown) => dispatch({ kind: 'why', shown }),
     arrow: (screenEast, screenNorth, turn) => {
       if (!editable || picked.length === 0) return false;

@@ -16,7 +16,7 @@ import type { useStudioDocument } from './studio-document-state';
 import type { studioFacesMoves } from './studio-faces-moves';
 import { footHolderOf, studioOpenOf } from './studio-on-top';
 import type { StudioMoves, StudioScreen } from './studio-screen-view';
-import { studioBack, type undoRedoMoves } from './studio-undo-back';
+import { stripOnTop, studioBack, type undoRedoMoves } from './studio-undo-back';
 import { pickPictureOf } from './studio-views';
 import type { useLidar } from './use-lidar';
 import type { useRoofStep } from './use-roof-step';
@@ -74,6 +74,8 @@ export interface StudioMovesParts {
   readonly view: StudioView;
   readonly own: { readonly view: OwnPictureView; readonly moves: OwnPictureMoves };
   readonly road: Pick<RoadScreen, 'view' | 'moves'>;
+  /** The Objects step's own way back, before what is open over the studio (`ObjectsMoves['back']`). */
+  readonly objectsBack: () => boolean;
 }
 
 /** What is open over the studio, from its parts (`studioOnTop`). */
@@ -144,10 +146,13 @@ export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
     },
     draw,
     showPictures: setPicturesOpen,
-    back: () =>
+    back: () => {
+      const open = openOf(parts, step.current);
+      // The Objects step's panel, job and pick stand over LiDAR, under the strip's own parts.
+      if (!stripOnTop(open) && parts.objectsBack()) return true;
       // The top thing open closes, in the one order the foot is held in (`studioOnTop`).
-      studioBack({
-        ...openOf(parts, step.current),
+      return studioBack({
+        ...open,
         closeLineUp: () => lineUpBack(parts.lineUp),
         closeLidar: () => void lidar.back(),
         closePanel: panel.moves.closePanel,
@@ -164,6 +169,7 @@ export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
         closeOwnPicture: () => ownPictureBack(parts.own),
         roadBack: parts.road.moves.back,
         act,
-      }),
+      });
+    },
   });
 }

@@ -136,7 +136,8 @@ function ScanHeightRow({ studio, words, phone }: RowsFacts & { readonly phone: b
  * LiDAR's two numbers (the LiDAR board, frames 8 and 9; C6, L10): Compare and Scan height, each one
  * thin row — word, slider, value — with no card, no title and no fold. On a wide screen under the
  * compass; on a phone they hold the foot alone, opened by the sliders tool, with × above them in a
- * row of its own at the end, so each slider has the whole width. A reader has Compare alone.
+ * row of its own at the end, so each slider has the whole width. A reader has Compare alone, and so
+ * does the Objects step.
  */
 export function StudioLidarRows({
   studio,
@@ -175,7 +176,10 @@ export function StudioLidarRows({
           </span>
         ) : null}
         <CompareRow studio={studio} words={words} />
-        {lidar.canEdit ? <ScanHeightRow studio={studio} words={words} phone={atFoot} /> : null}
+        {/* Scan height moves the roofs' heights: a roof edit, the Roof step's alone (owner 2026-12-11). */}
+        {lidar.canEdit && !studio.objects.here ? (
+          <ScanHeightRow studio={studio} words={words} phone={atFoot} />
+        ) : null}
       </section>
     </div>
   );

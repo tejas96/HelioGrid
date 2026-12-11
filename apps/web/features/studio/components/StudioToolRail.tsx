@@ -4,6 +4,7 @@ import type { FocusParts, StudioView, ZoomEnds } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { IconButton, ShellGlyph } from '@heliogrid/ui';
 import { memo, type ReactNode, useCallback, useEffect, useRef } from 'react';
+import { useObjectsKeys } from '../hooks/objects-hover';
 import { useFocusBack } from '../hooks/use-focus-back';
 import { MagnetSwitch } from './StudioBarPills';
 import { LidarButton } from './StudioLidar';
@@ -123,6 +124,8 @@ export const StudioToolRail = memo(function StudioToolRail({
     );
     return () => cancelAnimationFrame(frame);
   }, [lidarOn]);
+  // The Objects step's keys hold inside LiDAR too, where its own tools wait (owner 2026-12-11).
+  useObjectsKeys(studio.objects, editable);
   const redoTool = (
     <Shown when={editable && parts.redo === 'shown'} off={!canRedo} focusTo={focusTo}>
       <IconButton label={words.redo} disabled={!canRedo} onClick={onRedo}>

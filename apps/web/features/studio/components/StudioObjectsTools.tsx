@@ -5,7 +5,6 @@ import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Chip, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { useObjectsKeys } from '../hooks/objects-hover';
 import { useRadioPanel } from '../hooks/use-radio-panel';
 import { StudioObjectsList } from './StudioObjectsList';
 import { StudioPanelHead } from './StudioPanelHead';
@@ -33,7 +32,6 @@ export function StudioObjectsTools({
   const { state, moves, count } = objects;
   const addAt = useRef<HTMLSpanElement>(null);
   const listAt = useRef<HTMLSpanElement>(null);
-  useObjectsKeys(objects, editable);
   // Only in the Objects step: the Roof step keeps its own column.
   if (!objects.here) return null;
   return (

@@ -4,6 +4,7 @@ import type {
   Coordinate,
   GroundPoint,
   History,
+  LidarEvent,
   Read,
   Roof,
   RoofFacts,
@@ -19,6 +20,7 @@ import { useMemo, useState } from 'react';
 import type { ObjectsDrawn, ObjectsScreen } from './objects-screen-view';
 import { groundShiftOf } from './objects-shifts';
 import { useFoundObjects } from './use-found-objects';
+import { useRowsGiveWay } from './use-lidar-system';
 import { useObjectsStep } from './use-objects-step';
 
 /** No roofs on screen, one list for every render. */
@@ -56,6 +58,8 @@ export function useStudioObjects(input: {
   readonly toRoof: (corners: readonly GroundPoint[] | null) => boolean;
   /** The step a person is in (`useStepInHand`), which the studio's shade model reads too. */
   readonly steps: StepsInHand;
+  /** LiDAR's view: a phone's rows give the foot to this step's note (`useRowsGiveWay`). */
+  readonly lidarAct: (event: LidarEvent) => void;
 }): {
   readonly screen: ObjectsScreen;
   readonly drawn: ObjectsDrawn;
@@ -116,6 +120,9 @@ export function useStudioObjects(input: {
     place: input.pin,
     sunOpen: input.sunOpen,
   });
+  // Each new note, by what it says and the thing it speaks of: a second bump is a new note too.
+  const { note, state } = screen;
+  useRowsGiveWay(note === null ? null : JSON.stringify([note, state.picked]), input.lidarAct);
   return { screen, drawn, rail, step };
 }
 

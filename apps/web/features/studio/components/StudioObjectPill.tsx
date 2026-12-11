@@ -5,6 +5,7 @@ import { OBJECT_ROWS_GAP_MAX_M, OBJECT_ROWS_MAX } from '@heliogrid/domain';
 import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
 import { Button, IconButton, ShellGlyph, Slider, useFormat } from '@heliogrid/ui';
+import { lidarShown } from './StudioLidar';
 import { StudioObjectBar } from './StudioObjectBar';
 
 /**
@@ -33,7 +34,13 @@ export function objectsPillOf(studio: SteadyStudio, words: StudioCanvasWords) {
   // The picked thing's bar stands beside it (`objectBarBeside`); the foot keeps the kind waiting.
   if (state.job === null) return null;
   return (
-    <StudioObjectBar objects={objects} units={studio.units} editable={editable} words={words} />
+    <StudioObjectBar
+      objects={objects}
+      units={studio.units}
+      editable={editable}
+      lidar={lidarShown(studio)}
+      words={words}
+    />
   );
 }
 

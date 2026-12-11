@@ -95,8 +95,8 @@ function drawKey(
   // A key typed in a field, a menu or a sheet is that part's own.
   if (!typing && !keysOwnedAt(target)) roofKey(event, studio);
   // Esc is the phone's system back: the top thing open closes.
-  // A part that took the Esc itself (a card, a field, a dialog) has had it.
-  if (event.key === 'Escape' && !event.defaultPrevented) moves.back();
+  // A part that took the Esc itself (a card, a field, a dialog) has had it; one Esc goes back once.
+  if (event.key === 'Escape' && !event.defaultPrevented && moves.back()) event.preventDefault();
 }
 
 /** A finger on the map while drawing: where it came down, and on what. */

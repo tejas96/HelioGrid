@@ -57,6 +57,8 @@ const LIDAR = {
   keySun: /*i18n*/ { id: 'Sun each roof keeps' },
   hintOpen: /*i18n*/ { id: 'Tap your roof to check its height.' },
   hintReader: /*i18n*/ { id: 'Tap your roof to see its height.' },
+  hintThings: /*i18n*/ { id: 'Tap a thing to check its size and place.' },
+  hintThingsReader: /*i18n*/ { id: 'Tap a thing to see its size.' },
   hintNowDrag: /*i18n*/ { id: 'Now drag.' },
   hintMoving: /*i18n*/ { id: 'Moving {distance}' },
   hintOnScan: /*i18n*/ { id: 'On the scan' },
@@ -98,6 +100,10 @@ function hintWord(t: T, hint: LidarHint, distance: string): TranslatedText {
       return t(LIDAR.hintOpen);
     case 'reader':
       return t(LIDAR.hintReader);
+    case 'things':
+      return t(LIDAR.hintThings);
+    case 'things_reader':
+      return t(LIDAR.hintThingsReader);
     case 'now_drag':
       return t(LIDAR.hintNowDrag);
     case 'on_scan':

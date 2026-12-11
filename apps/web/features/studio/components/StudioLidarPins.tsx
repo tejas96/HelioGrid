@@ -19,7 +19,7 @@ export interface PinAnchor {
 
 /**
  * The controls a pin keeps off (L6): the head and what stands under it, the tools, the strip, the
- * rows, the sheets and the notes. A pin whose number would stand on one is not drawn.
+ * rows, the sheets, the notes and the picked thing's bar. A pin whose number would stand on one is not drawn.
  */
 const CONTROLS = [
   '.hg-lidar-head-start',
@@ -34,6 +34,7 @@ const CONTROLS = [
   '.hg-studio-view-panel',
   '.hg-studio-bar',
   '.hg-roof-sheet',
+  '.hg-studio-object-float',
   '.hg-lidar-sheet',
   '.hg-lidar-rows',
   '.hg-lidar-wipe-tag',
@@ -223,6 +224,12 @@ const show = (node: HTMLElement, at: { x: number; y: number } | null) => {
   if (at !== null) node.style.transform = `translate(-50%, -50%) translate(${at.x}px, ${at.y}px)`;
 };
 
+/** How many of the controls stand shown now: read with no layout, so on every frame. */
+const shownControls = () =>
+  [...document.querySelectorAll<HTMLElement>(CONTROLS)].filter(
+    (control) => control.dataset.hidden !== 'true',
+  ).length;
+
 /** Each control's box on the pins' page, where a pin keeps off it. */
 function keepOffOf(page: DOMRect) {
   return [...document.querySelectorAll<HTMLElement>(CONTROLS)].flatMap((control) => {
@@ -276,19 +283,25 @@ export function LidarPinFollower({
   onJoined: (joined: readonly (readonly number[])[]) => void;
 }) {
   const told = useRef('');
-  const controls = useRef<{ at: number; boxes: ReturnType<typeof keepOffOf> }>({
+  const controls = useRef<{ at: number; shown: number; boxes: ReturnType<typeof keepOffOf> }>({
     at: 0,
+    shown: 0,
     boxes: [],
   });
-  useFrame(({ camera, size, clock }) => {
+  useFrame(({ camera, size, clock, invalidate }) => {
     const box = holder.current;
     if (box === null) return;
     const project = screenOfFrame(screen, camera, size);
     // The controls never move with the camera: their boxes are read again only after a while, so a
-    // turning view lays no page out on each frame for them.
+    // turning view lays no page out on each frame for them — or at once when one comes or goes (a
+    // picked thing's bar), with one more frame so the pins move off it while the view stands still.
     const seconds = clock.elapsedTime;
-    if (seconds - controls.current.at > CONTROLS_READ_S || controls.current.boxes.length === 0) {
-      controls.current = { at: seconds, boxes: keepOffOf(box.getBoundingClientRect()) };
+    const shown = shownControls();
+    const came = shown !== controls.current.shown;
+    const stale = seconds - controls.current.at > CONTROLS_READ_S;
+    if (came || stale || controls.current.boxes.length === 0) {
+      controls.current = { at: seconds, shown, boxes: keepOffOf(box.getBoundingClientRect()) };
+      if (came) invalidate();
     }
     const keepOff = controls.current.boxes;
     const widths = new Map<number, number>();

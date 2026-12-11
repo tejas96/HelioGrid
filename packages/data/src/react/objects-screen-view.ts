@@ -130,6 +130,13 @@ export interface ObjectsMoves {
   /** Stops a job in hand: placing, mirror, best spot. */
   readonly stop: () => void;
   /**
+   * The phone's back and Esc: the panel open closes, else the job in hand stops, else the pick is
+   * let go. `false` with none of them, so what is open over the studio goes back next.
+   */
+  readonly back: () => boolean;
+  /** LiDAR opened: the job and the panel in hand close, and the things show (`lidar_opened`). */
+  readonly lidarOpened: () => void;
+  /**
    * A tap on the model: places, picks or lets go. `true` when the step used it. `scale`: what the
    * pointer sees of the ground there, for the pull's reach.
    */

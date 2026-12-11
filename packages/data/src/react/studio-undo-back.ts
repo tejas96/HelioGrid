@@ -46,6 +46,15 @@ export interface StudioBackFacts extends StudioOpenFacts {
 }
 
 /**
+ * The time strip's calendar and chart, and a strip the person opened (not one LiDAR holds), stand
+ * over the Objects step's panel, job and pick: the way back closes them first.
+ */
+export function stripOnTop(facts: StudioOpenFacts): boolean {
+  const top = studioOnTop(facts)[0];
+  return top === 'calendar' || top === 'chart' || (top === 'sun' && !facts.sunHeld);
+}
+
+/**
  * The phone's system back, as Esc is the desktop's: the top thing open closes, in the one order
  * the foot is held in (`studioOnTop`), down to the job in hand, a picked corner and a picked roof.
  * `false` with nothing open: the way back leaves the studio.

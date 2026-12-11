@@ -12,6 +12,9 @@ import type { LidarView } from './site-view';
 export type LidarHint =
   | { readonly kind: 'open' }
   | { readonly kind: 'reader' }
+  /** The Objects step's opening hint: a tap there picks a thing, never a roof. */
+  | { readonly kind: 'things' }
+  | { readonly kind: 'things_reader' }
   | { readonly kind: 'now_drag' }
   | { readonly kind: 'moving'; readonly metres: number }
   /** A drag the magnet holds on the scan: let go, and the building sits where the scan sees it. */
@@ -64,6 +67,8 @@ export interface LidarMoment {
   readonly placed: number | null;
   /** Sunlight is worked on the roofs alone: a small device (S2.6). */
   readonly roofsOnly: boolean;
+  /** The Objects step is in hand: a tap picks a thing, and its own hint is said once. */
+  readonly things: boolean;
 }
 
 /** A move is said to the 10 cm, as its arrows step. */
@@ -72,8 +77,17 @@ const toDm = (metres: number) => Math.round(metres * DM) / DM;
 
 /** The instruction under the head; `null` when the moment needs none. */
 export function lidarHintOf(moment: LidarMoment): LidarHint | null {
+  if (!moment.view.on || !moment.scanIn) return null;
+  return moment.things ? thingsHintOf(moment) : roofHintOf(moment);
+}
+
+/** The Objects step's opening hint, said once on a device: a tap there picks a thing. */
+const thingsHintOf = (moment: LidarMoment): LidarHint | null =>
+  moment.view.thingsTipGone ? null : { kind: moment.canEdit ? 'things' : 'things_reader' };
+
+/** The Roof step's hint: the opening one, said once, or a roof's drag in hand. */
+function roofHintOf(moment: LidarMoment): LidarHint | null {
   const { view } = moment;
-  if (!view.on || !moment.scanIn) return null;
   // Said once, for a reader as for an editor: the device keeps that it was seen (L1).
   if (!moment.canEdit) return moment.sheetOpen || view.tipGone ? null : { kind: 'reader' };
   if (moment.sheetOpen) {

@@ -1,12 +1,21 @@
 'use client';
-import { type SteadyStudio, type StudioEditing, usePassingMessage } from '@heliogrid/data/react';
+import {
+  type FootHolder,
+  type SteadyStudio,
+  type StudioEditing,
+  usePassingMessage,
+} from '@heliogrid/data/react';
 import type { FocusParts, MeasurementSystem, NoWallWhy, StudioView } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { useFormat } from '@heliogrid/ui';
 import { memo, type Ref, useEffect, useRef } from 'react';
+import { lidarNoteShown } from './canvas-foot';
 import { pillOf } from './StudioBarPills';
 import { alertMessagesOf, type BarView, barMessagesOf } from './StudioBarViews';
 import { StudioFootNote } from './StudioFootNote';
+
+/** The Objects step's note, by its key's tag (`objectsMessage`). */
+const OBJECTS_NOTE = 'objects:';
 
 /** A note that went by itself is closed as × closes it: what said it is put away (said once). */
 const closeGone = (message: BarView) => message.onClose?.();
@@ -29,7 +38,7 @@ export const StudioBottomBar = memo(function StudioBottomBar({
   noWall,
   road,
   phone,
-  sheet,
+  holder,
   onAway,
 }: {
   /** The foot the camera measures; `null` while a panel holds the foot (a roof's sheet, Roofs, the picker). */
@@ -49,13 +58,19 @@ export const StudioBottomBar = memo(function StudioBottomBar({
   road: boolean;
   /** A phone-width screen, where the keyboard covers the foot. */
   phone: boolean;
-  /** A panel holds the foot (a roof's sheet, Roofs, the picker): only what must not wait is said, on its top edge. */
-  sheet: boolean;
+  /**
+   * What holds the foot: anything but the bar (a roof's sheet, Roofs, the picker, LiDAR) has only
+   * what must not wait said, on its top edge — and, in LiDAR on the Objects step, the step's note
+   * (`lidarNoteShown`).
+   */
+  holder: FootHolder;
   /** Where focus goes once a message is closed: the map. */
   onAway: () => void;
 }) {
   const format = useFormat();
   const { bar } = studio;
+  const sheet = holder !== 'bar';
+  const lidarNote = lidarNoteShown(studio, holder);
   const pill = sheet ? null : pillOf(studio, words, part === 'hidden', phone);
   // The size card holds Place roof while the phone's keyboard covers the foot: nothing shows there.
   const typing = pill === null && bar?.kind === 'typing';
@@ -69,7 +84,9 @@ export const StudioBottomBar = memo(function StudioBottomBar({
   const { shown, close: hide } = usePassingMessage(
     barMessagesOf(editing, { ...facts, part: part === 'hidden' ? 'main' : part }),
     // One note at a time (N15, L11): while LiDAR says why it is off, the bar's note steps aside.
-    (message) => !studio.lidar.view.why && (!job || urgent.has(message.key)),
+    (message) =>
+      !studio.lidar.view.why &&
+      (!job || urgent.has(message.key) || (lidarNote && message.key.startsWith(OBJECTS_NOTE))),
     closeGone,
   );
   const actsHolder = useRef<HTMLSpanElement>(null);

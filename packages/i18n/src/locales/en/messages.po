@@ -779,12 +779,12 @@ msgid "{count, plural, one {# request to join} other {# requests to join}}"
 msgstr "{count, plural, one {# request to join} other {# requests to join}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:64
+#: src/copy/studio-lidar.ts:66
 msgid "{count, plural, one {# roof stands where the scan sees it} other {# roofs stand where the scan sees them}}"
 msgstr "{count, plural, one {# roof stands where the scan sees it} other {# roofs stand where the scan sees them}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:91
+#: src/copy/studio-lidar.ts:93
 msgid "{count, plural, one {# roof} other {# roofs}}"
 msgstr "{count, plural, one {# roof} other {# roofs}}"
 
@@ -1700,12 +1700,12 @@ msgid "{kind}, {count, plural, one {# object} other {# objects}}"
 msgstr "{kind}, {count, plural, one {# object} other {# objects}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:81
+#: src/copy/studio-lidar.ts:83
 msgid "{kwh} kWh/kWp a year"
 msgstr "{kwh} kWh/kWp a year"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:87
+#: src/copy/studio-lidar.ts:89
 msgid "{kwh} kWh/kWp a year · {share}"
 msgstr "{kwh} kWh/kWp a year · {share}"
 
@@ -3887,7 +3887,7 @@ msgid "A bill that is not an amount, a type that is not Home or Business, or a n
 msgstr "A bill that is not an amount, a type that is not Home or Business, or a name or city that is too long."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:77
+#: src/copy/studio-lidar.ts:79
 msgid "A building on the scan"
 msgstr "A building on the scan"
 
@@ -11318,7 +11318,7 @@ msgid "Height from ground"
 msgstr "Height from ground"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:73
+#: src/copy/studio-lidar.ts:75
 msgid "Height from the ground"
 msgstr "Height from the ground"
 
@@ -11549,7 +11549,7 @@ msgstr "Hidden from pickers"
 
 #. js-lingui-explicit-id
 #: src/copy/catalog-settings.ts:44
-#: src/copy/studio-lidar.ts:67
+#: src/copy/studio-lidar.ts:69
 msgid "Hide"
 msgstr "Hide"
 
@@ -13450,7 +13450,7 @@ msgid "Loading the {kind} specification"
 msgstr "Loading the {kind} specification"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:68
+#: src/copy/studio-lidar.ts:70
 msgid "Loading the 3D scan…"
 msgstr "Loading the 3D scan…"
 
@@ -14806,7 +14806,7 @@ msgid "Moved"
 msgstr "Moved"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:63
+#: src/copy/studio-lidar.ts:65
 msgid "Moved {distance}"
 msgstr "Moved {distance}"
 
@@ -14887,7 +14887,7 @@ msgid "Moves the stage"
 msgstr "Moves the stage"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:61
+#: src/copy/studio-lidar.ts:63
 msgid "Moving {distance}"
 msgstr "Moving {distance}"
 
@@ -15617,7 +15617,7 @@ msgid "No 3D design yet"
 msgstr "No 3D design yet"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:72
+#: src/copy/studio-lidar.ts:74
 msgid "No 3D scan here. Your heights stay."
 msgstr "No 3D scan here. Your heights stay."
 
@@ -15833,7 +15833,7 @@ msgid "No Google heights here. How many floors?"
 msgstr "No Google heights here. How many floors?"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:71
+#: src/copy/studio-lidar.ts:73
 msgid "No height data here"
 msgstr "No height data here"
 
@@ -16223,7 +16223,7 @@ msgid "No role"
 msgstr "No role"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:75
+#: src/copy/studio-lidar.ts:77
 msgid "No roof here"
 msgstr "No roof here"
 
@@ -17336,7 +17336,7 @@ msgid "Now"
 msgstr "Now"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:60
+#: src/copy/studio-lidar.ts:62
 msgid "Now drag."
 msgstr "Now drag."
 
@@ -17569,7 +17569,7 @@ msgid "On the roof · base {base} · top {top}"
 msgstr "On the roof · base {base} · top {top}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:62
+#: src/copy/studio-lidar.ts:64
 msgid "On the scan"
 msgstr "On the scan"
 
@@ -23708,7 +23708,7 @@ msgid "Sun"
 msgstr "Sun"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:89
+#: src/copy/studio-lidar.ts:91
 msgid "Sun at the best tilt, before system losses"
 msgstr "Sun at the best tilt, before system losses"
 
@@ -23718,7 +23718,7 @@ msgid "Sun each roof keeps"
 msgstr "Sun each roof keeps"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:86
+#: src/copy/studio-lidar.ts:88
 msgid "Sun on this roof at the best tilt, before system losses"
 msgstr "Sun on this roof at the best tilt, before system losses"
 
@@ -24013,6 +24013,16 @@ msgstr "Tap a spot where the edges do not cross."
 #: src/copy/leads-list.ts:46
 msgid "Tap a stage to filter"
 msgstr "Tap a stage to filter"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-lidar.ts:60
+msgid "Tap a thing to check its size and place."
+msgstr "Tap a thing to check its size and place."
+
+#. js-lingui-explicit-id
+#: src/copy/studio-lidar.ts:61
+msgid "Tap a thing to see its size."
+msgstr "Tap a thing to see its size."
 
 #. js-lingui-explicit-id
 #: src/copy/studio-picture.ts:52
@@ -24580,7 +24590,7 @@ msgid "The {length} you set would change. Change that length first."
 msgstr "The {length} you set would change. Change that length first."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:70
+#: src/copy/studio-lidar.ts:72
 msgid "The 3D scan did not open."
 msgstr "The 3D scan did not open."
 
@@ -25578,7 +25588,7 @@ msgid "the savings"
 msgstr "the savings"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:74
+#: src/copy/studio-lidar.ts:76
 msgid "The scan"
 msgstr "The scan"
 
@@ -26010,7 +26020,7 @@ msgid "This design is on your own picture, so the street view opens big."
 msgstr "This design is on your own picture, so the street view opens big."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:79
+#: src/copy/studio-lidar.ts:81
 msgid "This device shows Sunlight on your roofs only"
 msgstr "This device shows Sunlight on your roofs only"
 
@@ -29543,7 +29553,7 @@ msgid "You’re clear for today"
 msgstr "You’re clear for today"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:69
+#: src/copy/studio-lidar.ts:71
 msgid "You’re offline. LiDAR needs the internet. Your design is safe."
 msgstr "You’re offline. LiDAR needs the internet. Your design is safe."
 
