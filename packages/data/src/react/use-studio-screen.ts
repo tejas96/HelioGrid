@@ -163,6 +163,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     held: roof.view.shown,
     sun: { open: sun.view.sunBar.view !== null, ...sun.moves },
     closeOpen: () => allClosed(panel, sheet),
+    opened: () => objects.screen.moves.lidarOpened(),
     hitAt: (at, beside) => seen.current(at, beside, null)?.roof ?? null,
     magnet: roof.magnetNow,
   });
@@ -189,14 +190,14 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   });
   const here = roadViewHasPlace(view, lidarView.on);
   const road = useRoadView({ document, latest, change, editable, here, picture, pin, site, model });
-  const draw = drawOf(sheet, toView, roof.moves);
+  const draw = drawOf(sheet, toView, lidarAct, roof.moves);
   const objects = useStudioObjects({
     ...{ roofClosed, document, latest, change, editable, site, pin, shown, facts },
     toTop: () => see('top'),
     closeOthers: () => roofStepLeft({ act, panel, sheet, lidarAct }),
     ...{ designFull: full, closeFull, scene: model.scene },
     toRoof: draw,
-    ...{ sunOpen: sun.view.sunBar.view !== null, steps },
+    ...{ sunOpen: sun.view.sunBar.view !== null, steps, lidarAct },
   });
   const objectsInHand = objects.step === 'objects' ? objects.screen.state : null;
   const numbers = roof.numbersNow(roofSheet, sheet.state.sheetPart, objectsInHand);
@@ -227,6 +228,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     ...{ roof, sheet, place, panel, stairs, sun, numbers, latest, change, faces, undoRedo, lidar },
     ...{ session, documentQuery, queue, see, draw, step, act, roofSheet, road, closeFull },
     ...{ setPictureSeen, picturesOpen, setPicturesOpen, lineUp, view, own },
+    objectsBack: () => objects.screen.moves.back(),
   });
   const roofsOpen = panel.view.panel.open === 'roofs' || panel.view.panel.open === 'picker';
   const sheetOpen = roofSheet !== null;

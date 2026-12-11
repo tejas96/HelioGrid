@@ -267,9 +267,10 @@ function threeDPartsOf(
 }
 
 /**
- * The Objects step keeps only its own tools (`T-M05-003`, owner ruling 2026-12-04): +, the Objects
- * list, Undo, Redo, Sun and zoom. The roof's tools — the pencil, Roofs, the magnet, LiDAR and
- * Road view — and the roof's own handles and lengths are the Roof step's; the picture is too.
+ * The Objects step keeps only its own tools (`T-M05-003`): +, the Objects list, Undo, Redo, Sun,
+ * LiDAR and zoom. The roof's tools — the pencil, Roofs, the magnet and Road view — and the roof's
+ * own handles and lengths are the Roof step's; the picture is too. LiDAR looks at the things on the
+ * scan, and only the Objects step's own acts work inside it (owner ruling 2026-12-11).
  */
 const OBJECTS_STEP: Partial<FocusParts> = {
   pictureChip: 'hidden',
@@ -279,7 +280,6 @@ const OBJECTS_STEP: Partial<FocusParts> = {
   wipe: 'hidden',
   otherHandles: 'hidden',
   lengthLabels: 'hidden',
-  lidar: 'hidden',
   road: 'hidden',
   roadSun: 'hidden',
   roadDesign: 'hidden',

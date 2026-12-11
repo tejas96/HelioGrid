@@ -779,12 +779,12 @@ msgid "{count, plural, one {# request to join} other {# requests to join}}"
 msgstr "{count, plural, one {सामील होण्याची # विनंती} other {सामील होण्याच्या # विनंत्या}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:64
+#: src/copy/studio-lidar.ts:66
 msgid "{count, plural, one {# roof stands where the scan sees it} other {# roofs stand where the scan sees them}}"
 msgstr "{count, plural, one {# छत स्कॅनला जिथे दिसते तिथेच आहे} other {# छते स्कॅनला जिथे दिसतात तिथेच आहेत}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:91
+#: src/copy/studio-lidar.ts:93
 msgid "{count, plural, one {# roof} other {# roofs}}"
 msgstr "{count, plural, one {# छत} other {# छते}}"
 
@@ -1700,12 +1700,12 @@ msgid "{kind}, {count, plural, one {# object} other {# objects}}"
 msgstr "{kind}, {count, plural, one {# वस्तू} other {# वस्तू}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:81
+#: src/copy/studio-lidar.ts:83
 msgid "{kwh} kWh/kWp a year"
 msgstr "वर्षाला {kwh} kWh/kWp"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:87
+#: src/copy/studio-lidar.ts:89
 msgid "{kwh} kWh/kWp a year · {share}"
 msgstr "वर्षाला {kwh} kWh/kWp · {share}"
 
@@ -3887,7 +3887,7 @@ msgid "A bill that is not an amount, a type that is not Home or Business, or a n
 msgstr "बिल ही रक्कम नाही, प्रकार घर किंवा व्यवसाय नाही, किंवा नाव किंवा शहर खूप लांब आहे."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:77
+#: src/copy/studio-lidar.ts:79
 msgid "A building on the scan"
 msgstr "स्कॅनवरील एक इमारत"
 
@@ -11318,7 +11318,7 @@ msgid "Height from ground"
 msgstr "जमिनीपासून उंची"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:73
+#: src/copy/studio-lidar.ts:75
 msgid "Height from the ground"
 msgstr "जमिनीपासून उंची"
 
@@ -11549,7 +11549,7 @@ msgstr "निवड यादींतून लपवलेले"
 
 #. js-lingui-explicit-id
 #: src/copy/catalog-settings.ts:44
-#: src/copy/studio-lidar.ts:67
+#: src/copy/studio-lidar.ts:69
 msgid "Hide"
 msgstr "लपवा"
 
@@ -13450,7 +13450,7 @@ msgid "Loading the {kind} specification"
 msgstr "{kind} चे तपशील लोड होत आहेत"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:68
+#: src/copy/studio-lidar.ts:70
 msgid "Loading the 3D scan…"
 msgstr "3D स्कॅन लोड होत आहे…"
 
@@ -14806,7 +14806,7 @@ msgid "Moved"
 msgstr "हलवले"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:63
+#: src/copy/studio-lidar.ts:65
 msgid "Moved {distance}"
 msgstr "{distance} हलवले"
 
@@ -14887,7 +14887,7 @@ msgid "Moves the stage"
 msgstr "टप्पा पुढे नेते"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:61
+#: src/copy/studio-lidar.ts:63
 msgid "Moving {distance}"
 msgstr "{distance} हलत आहे"
 
@@ -15617,7 +15617,7 @@ msgid "No 3D design yet"
 msgstr "अजून 3D डिझाइन नाही"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:72
+#: src/copy/studio-lidar.ts:74
 msgid "No 3D scan here. Your heights stay."
 msgstr "इथे 3D स्कॅन नाही. तुमची उंची तशीच राहील."
 
@@ -15833,7 +15833,7 @@ msgid "No Google heights here. How many floors?"
 msgstr "इथे Google ची उंची नाही. किती मजले?"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:71
+#: src/copy/studio-lidar.ts:73
 msgid "No height data here"
 msgstr "इथे उंचीचा डेटा नाही"
 
@@ -16223,7 +16223,7 @@ msgid "No role"
 msgstr "भूमिका नाही"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:75
+#: src/copy/studio-lidar.ts:77
 msgid "No roof here"
 msgstr "इथे छत नाही"
 
@@ -17336,7 +17336,7 @@ msgid "Now"
 msgstr "आत्ता"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:60
+#: src/copy/studio-lidar.ts:62
 msgid "Now drag."
 msgstr "आता ओढा."
 
@@ -17569,7 +17569,7 @@ msgid "On the roof · base {base} · top {top}"
 msgstr "छतावर · तळ {base} · वर {top}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:62
+#: src/copy/studio-lidar.ts:64
 msgid "On the scan"
 msgstr "स्कॅनवर"
 
@@ -23708,7 +23708,7 @@ msgid "Sun"
 msgstr "सूर्य"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:89
+#: src/copy/studio-lidar.ts:91
 msgid "Sun at the best tilt, before system losses"
 msgstr "सर्वोत्तम उतारावरील ऊन, सिस्टमच्या तोट्याआधी"
 
@@ -23718,7 +23718,7 @@ msgid "Sun each roof keeps"
 msgstr "प्रत्येक छताला मिळणारे ऊन"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:86
+#: src/copy/studio-lidar.ts:88
 msgid "Sun on this roof at the best tilt, before system losses"
 msgstr "या छतावरील ऊन, सर्वोत्तम उतारावर, सिस्टमच्या तोट्याआधी"
 
@@ -24013,6 +24013,16 @@ msgstr "जिथे कडा एकमेकांना छेदत ना�
 #: src/copy/leads-list.ts:46
 msgid "Tap a stage to filter"
 msgstr "फिल्टर करण्यासाठी टप्प्यावर टॅप करा"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-lidar.ts:60
+msgid "Tap a thing to check its size and place."
+msgstr "आकार आणि जागा तपासण्यासाठी एखाद्या वस्तूवर टॅप करा."
+
+#. js-lingui-explicit-id
+#: src/copy/studio-lidar.ts:61
+msgid "Tap a thing to see its size."
+msgstr "आकार पाहण्यासाठी एखाद्या वस्तूवर टॅप करा."
 
 #. js-lingui-explicit-id
 #: src/copy/studio-picture.ts:52
@@ -24580,7 +24590,7 @@ msgid "The {length} you set would change. Change that length first."
 msgstr "तुम्ही ठरवलेली {length} लांबी बदलेल. आधी ती लांबी बदला."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:70
+#: src/copy/studio-lidar.ts:72
 msgid "The 3D scan did not open."
 msgstr "3D स्कॅन उघडला नाही."
 
@@ -25578,7 +25588,7 @@ msgid "the savings"
 msgstr "बचत"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:74
+#: src/copy/studio-lidar.ts:76
 msgid "The scan"
 msgstr "स्कॅन"
 
@@ -26010,7 +26020,7 @@ msgid "This design is on your own picture, so the street view opens big."
 msgstr "हे डिझाइन तुमच्या स्वतःच्या चित्रावर आहे, म्हणून रस्त्यावरील दृश्य मोठे उघडते."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:79
+#: src/copy/studio-lidar.ts:81
 msgid "This device shows Sunlight on your roofs only"
 msgstr "हे डिव्हाइस ऊन फक्त तुमच्या छतांवर दाखवते"
 
@@ -29543,7 +29553,7 @@ msgid "You’re clear for today"
 msgstr "आजचे सगळे झाले"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:69
+#: src/copy/studio-lidar.ts:71
 msgid "You’re offline. LiDAR needs the internet. Your design is safe."
 msgstr "तुम्ही ऑफलाइन आहात. LiDAR साठी इंटरनेट लागते. तुमचे डिझाइन सुरक्षित आहे."
 

@@ -23,6 +23,20 @@ export function studioOpenNow(studio: StudioScreen) {
   });
 }
 
+/**
+ * LiDAR is on in the Objects step: the step's note (a found thing picked, with Keep, Remove or Add)
+ * is said above LiDAR's foot (owner 2026-12-11). Where LiDAR's rows wait at the foot (a phone) only
+ * over LiDAR's own foot: its rows and the strip each hold the foot alone there.
+ */
+export function lidarNoteShown(
+  studio: Pick<StudioScreen, 'lidar' | 'view' | 'objects'>,
+  holder: FootHolder,
+): boolean {
+  const { view } = studio.lidar;
+  const lidarOn = view.on && studio.view !== 'top';
+  return studio.objects.here && lidarOn && (!view.rowsAtFoot || holder === 'lidar');
+}
+
 /** Which part holds the foot, where the camera's room ends: the one list's highest foot holder. */
 export function footHolderNow(studio: StudioScreen): FootHolder {
   return footHolderOf(studioOpenNow(studio));

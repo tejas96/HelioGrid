@@ -84,6 +84,27 @@ export function stepMoves(context: StepContext) {
       clearPreview();
       dispatch({ type: 'stop' });
     },
+    // The phone's back and Esc, before what is open over the studio: the panel, the job, the pick.
+    back: () => {
+      if (!here) return false;
+      if (state.panel !== null) {
+        clearPreview();
+        dispatch({ type: 'close_panel' });
+      } else if (state.job !== null) {
+        context.clearHover();
+        clearPreview();
+        dispatch({ type: 'stop' });
+      } else if (state.picked !== null) {
+        clearPreview();
+        dispatch({ type: 'pick', pick: null });
+      } else return false;
+      return true;
+    },
+    lidarOpened: () => {
+      context.clearHover();
+      clearPreview();
+      dispatch({ type: 'lidar_opened' });
+    },
     tapAt: (sight: SightAt, scale?: PointerScale) => {
       if (!here) return false;
       const doc = present();

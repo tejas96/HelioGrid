@@ -7,6 +7,7 @@ import { OBJECT_KIND_GLYPH } from './object-kind-glyph';
 import type { ObjectsInScene } from './objects-bar-note';
 import type { ObjectsOverlayNodes } from './objects-overlay-nodes';
 
+import { lidarShown } from './StudioLidar';
 import { StudioObjectBar } from './StudioObjectBar';
 import { objectBarBeside } from './StudioObjectPill';
 
@@ -113,6 +114,7 @@ export function StudioObjectsOverlay({
             objects={objects}
             units={studio.units}
             editable={studio.editing.kind === 'editor'}
+            lidar={lidarShown(studio)}
             words={words}
           />
         </div>

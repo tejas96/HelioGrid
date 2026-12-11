@@ -304,7 +304,7 @@ export function StudioCanvas({
           noWall={noWall}
           road={studio.road.hintShows}
           phone={desktop === false}
-          sheet={footHolder !== 'bar'}
+          holder={footHolder}
           onAway={told.toMap}
         />
         {footHolder === 'sun' ? (

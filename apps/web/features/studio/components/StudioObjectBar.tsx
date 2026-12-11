@@ -8,7 +8,8 @@ import { type ReactNode, useRef } from 'react';
 /**
  * The picked thing's one small bar (`T-M05-003`, frame 10): its name and size, then Size, Settings, Turn 90°,
  * Copy, Rows, Mirror, Best spot, Lock and Delete — every act shows, nothing is in a menu, each its icon
- * alone, a full 44 px target. It stands beside the thing (owner 2026-12-05: its controls open next
+ * alone, a full 44 px target. Inside LiDAR, Rows, Mirror and Best spot wait for its ×: their pill
+ * is the foot's, and LiDAR holds the foot (owner 2026-12-11). It stands beside the thing (owner 2026-12-05: its controls open next
  * to it; `StudioObjectsOverlay`). A found thing still glass offers Remove and Keep. While a kind
  * waits to be placed, the slim pill at the foot names it, with ×.
  */
@@ -16,11 +17,14 @@ export function StudioObjectBar({
   objects,
   units,
   editable,
+  lidar,
   words,
 }: {
   objects: ObjectsScreen;
   units: MeasurementSystem;
   editable: boolean;
+  /** LiDAR is on: the acts whose pill holds the foot wait for its ×. */
+  lidar: boolean;
   words: StudioCanvasWords;
 }) {
   const format = useFormat();
@@ -91,23 +95,27 @@ export function StudioObjectBar({
           >
             <ShellGlyph name="copy" size="md" />
           </IconButton>
-          <IconButton
-            label={words.objectRows}
-            pressed={state.panel === 'rows'}
-            onClick={moves.openRows}
-          >
-            <ShellGlyph name="columns" size="md" />
-          </IconButton>
-          <IconButton
-            label={words.objectMirror}
-            pressed={state.job?.kind === 'mirror'}
-            onClick={moves.mirror}
-          >
-            <ShellGlyph name="flip" size="md" />
-          </IconButton>
+          {lidar ? null : (
+            <>
+              <IconButton
+                label={words.objectRows}
+                pressed={state.panel === 'rows'}
+                onClick={moves.openRows}
+              >
+                <ShellGlyph name="columns" size="md" />
+              </IconButton>
+              <IconButton
+                label={words.objectMirror}
+                pressed={state.job?.kind === 'mirror'}
+                onClick={moves.mirror}
+              >
+                <ShellGlyph name="flip" size="md" />
+              </IconButton>
+            </>
+          )}
         </>
       )}
-      {picked.canMove ? (
+      {picked.canMove && !lidar ? (
         <IconButton
           label={words.objectBestSpot}
           pressed={state.job?.kind === 'best'}

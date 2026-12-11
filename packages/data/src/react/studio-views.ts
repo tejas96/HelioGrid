@@ -66,10 +66,13 @@ export function pictureUpdatedFor(
  * view's: its height is kept and it closes, as when the top view is picked; a height that is
  * refused keeps the sheet, and nothing is drawn. With `corners` the drawing starts from them,
  * ready for Close shape: a stair or lift room the Objects step found (`T-M05-003`, owner ruling).
+ * LiDAR is 3D only: it goes off with the flight, as when the top view is picked (`seeOf`), so Make it
+ * a roof or Go to Roof from inside LiDAR never leaves it on behind the top view.
  */
 export function drawOf(
   sheet: { readonly moves: { readonly done: () => boolean } },
   setView: (next: StudioView) => void,
+  lidarAct: (event: LidarEvent) => void,
   moves: {
     readonly draw: () => void;
     readonly drawFrom: (corners: readonly GroundPoint[]) => void;
@@ -78,6 +81,7 @@ export function drawOf(
   return (corners) => {
     // A sheet that will not close keeps the drawing from starting: `false`.
     if (!sheet.moves.done()) return false;
+    lidarAct({ kind: 'off' });
     setView('top');
     // Only a list of corners starts from them: a press handed in (an event) draws as the pencil.
     if (Array.isArray(corners)) moves.drawFrom(corners);

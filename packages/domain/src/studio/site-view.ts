@@ -37,6 +37,8 @@ export interface LidarView {
   readonly rowsAtFoot: boolean;
   /** The opening hint is gone: pressed once, or seen before on this device. */
   readonly tipGone: boolean;
+  /** The Objects step's own opening hint (a tap picks a thing there) is gone, as `tipGone`. */
+  readonly thingsTipGone: boolean;
   /** Where the place has no height data, a tap on the dimmed button says why until put away. */
   readonly why: boolean;
 }
@@ -49,6 +51,7 @@ export const LIDAR_START: LidarView = {
   rows: false,
   rowsAtFoot: false,
   tipGone: false,
+  thingsTipGone: false,
   why: false,
 };
 
@@ -82,8 +85,8 @@ export type LidarEvent =
   | { readonly kind: 'roof_tapped' }
   /** Esc, or the phone's back, once a roof's sheet is closed: the rows close first, then LiDAR goes off. */
   | { readonly kind: 'back' }
-  /** The first press on the view: the opening hint goes. */
-  | { readonly kind: 'pressed' }
+  /** The first press on the view: the opening hint goes — the Objects step's own, in that step. */
+  | { readonly kind: 'pressed'; readonly things: boolean }
   /** A tap on the dimmed button where the place has no height data: it says why, or stops. */
   | { readonly kind: 'why'; readonly shown: boolean };
 
@@ -116,7 +119,10 @@ const ON: { readonly [K in LidarEvent['kind']]: On<K> } = {
     view.rowsAtFoot === event.atFoot ? view : { ...view, rowsAtFoot: event.atFoot, rows: false },
   roof_tapped: (view) => (view.rows ? { ...view, rows: false } : view),
   back: (view) => (view.rows ? { ...view, rows: false } : off(view)),
-  pressed: (view) => (view.tipGone ? view : { ...view, tipGone: true }),
+  pressed: (view, event) => {
+    if (event.things) return view.thingsTipGone ? view : { ...view, thingsTipGone: true };
+    return view.tipGone ? view : { ...view, tipGone: true };
+  },
   why: (view, event) => (view.why === event.shown ? view : { ...view, why: event.shown }),
 };
 

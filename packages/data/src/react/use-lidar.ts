@@ -91,6 +91,8 @@ interface LidarInput {
   readonly see: (view: '3d') => void;
   /** LiDAR turning on: what is open over the studio (Roofs, a roof's sheet) closes first. */
   readonly closeOpen: () => boolean;
+  /** LiDAR turned on: the Objects step closes its job and panel (`lidarOpened`). */
+  readonly opened: () => void;
   /** The roof a line of sight meets on the model, read when the tap comes. */
   readonly hitAt: (at: SightAt, beside: SightAt) => number | null;
   /** The studio's magnet is on, as its switch and Alt have it now. */
@@ -225,12 +227,13 @@ export function useLidar(input: LidarInput): {
   const grounds = useRoofGrounds(real, site.grids, drawn, siteLineUp);
   const roofsOnly = site.street?.roofsOnly ?? false;
   const yieldPerKwp = site.read.kind === 'ready' ? (site.read.value.yieldPerKwp ?? null) : null;
+  const things = !input.roofStep;
   const shown = useMemo(
     () =>
       lidarScreenOf({
         ...{ view, scan, mesh, photo, editable, document, buildings, picks, siteLineUp },
         ...{ sunlight, drag, holding, onScan, movedM, mapDrag, placed, grounds },
-        ...{ roofsOnly, yieldPerKwp },
+        ...{ roofsOnly, yieldPerKwp, things },
       }),
     [
       view,
@@ -252,6 +255,7 @@ export function useLidar(input: LidarInput): {
       grounds,
       roofsOnly,
       yieldPerKwp,
+      things,
     ],
   );
   const screenMoves = useStableMoves<LidarScreen['moves']>({
@@ -262,6 +266,7 @@ export function useLidar(input: LidarInput): {
       // A sheet whose height in hand is refused stays open, and LiDAR waits for it.
       if (!input.closeOpen()) return;
       if (!view.on && input.topView) input.see('3d');
+      if (!view.on) input.opened();
       scanTap.setTapped(null);
       moves.toggle(rowsAtFoot);
     },

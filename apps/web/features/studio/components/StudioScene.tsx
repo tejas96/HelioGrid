@@ -18,6 +18,7 @@ import { GroundTint } from './ground-tint';
 import type { ObjectsInScene } from './objects-bar-note';
 import { ObjectsFollower } from './objects-follower';
 import { StudioCameraRig, type StudioDrive } from './StudioCameraRig';
+import { drawnSide } from './StudioLidarCompare';
 import { type LidarLayerShown, StudioLidarLayer } from './StudioLidarLayer';
 import { type MatchCorner, StudioLineUpMarks } from './StudioLineUpMarks';
 import { StudioObjects } from './StudioObjects';
@@ -279,16 +280,19 @@ export function StudioScene({
             {objects.flat ? (
               <StudioObjectsFlat objects={objects} palette={palette} />
             ) : (
-              <StudioObjects
-                things={objects.shown}
-                palette={palette}
-                sunLabel={objects.sunLabel}
-                lengths={objects.lengths}
-                openLength={objects.openLength}
-                guides={objects.guides}
-                guidesUpM={objects.guidesUpM}
-                measure={objects.measure}
-              />
+              // The drawn side of LiDAR's Compare: on the scan side the scan shows each thing itself.
+              <group userData={drawnSide}>
+                <StudioObjects
+                  things={objects.shown}
+                  palette={palette}
+                  sunLabel={objects.sunLabel}
+                  lengths={objects.lengths}
+                  openLength={objects.openLength}
+                  guides={objects.guides}
+                  guidesUpM={objects.guidesUpM}
+                  measure={objects.measure}
+                />
+              </group>
             )}
             <ObjectsFollower nodes={objects.nodes} objects={objects} screen={screen} free={free} />
             <StudioLineUpMarks {...lineUp.marks} />

@@ -779,12 +779,12 @@ msgid "{count, plural, one {# request to join} other {# requests to join}}"
 msgstr "{count, plural, one {जुड़ने का # अनुरोध} other {जुड़ने के # अनुरोध}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:64
+#: src/copy/studio-lidar.ts:66
 msgid "{count, plural, one {# roof stands where the scan sees it} other {# roofs stand where the scan sees them}}"
 msgstr "{count, plural, one {# छत वहीं है जहाँ स्कैन उसे देखता है} other {# छतें वहीं हैं जहाँ स्कैन उन्हें देखता है}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:91
+#: src/copy/studio-lidar.ts:93
 msgid "{count, plural, one {# roof} other {# roofs}}"
 msgstr "{count, plural, one {# छत} other {# छतें}}"
 
@@ -1700,12 +1700,12 @@ msgid "{kind}, {count, plural, one {# object} other {# objects}}"
 msgstr "{kind}, {count, plural, one {# चीज़} other {# चीज़ें}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:81
+#: src/copy/studio-lidar.ts:83
 msgid "{kwh} kWh/kWp a year"
 msgstr "साल में {kwh} kWh/kWp"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:87
+#: src/copy/studio-lidar.ts:89
 msgid "{kwh} kWh/kWp a year · {share}"
 msgstr "साल में {kwh} kWh/kWp · {share}"
 
@@ -3887,7 +3887,7 @@ msgid "A bill that is not an amount, a type that is not Home or Business, or a n
 msgstr "बिल कोई रक़म नहीं है, प्रकार घर या व्यवसाय नहीं है, या नाम या शहर बहुत लंबा है।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:77
+#: src/copy/studio-lidar.ts:79
 msgid "A building on the scan"
 msgstr "स्कैन पर एक इमारत"
 
@@ -11318,7 +11318,7 @@ msgid "Height from ground"
 msgstr "ज़मीन से ऊँचाई"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:73
+#: src/copy/studio-lidar.ts:75
 msgid "Height from the ground"
 msgstr "ज़मीन से ऊँचाई"
 
@@ -11549,7 +11549,7 @@ msgstr "चयन सूचियों से छिपा"
 
 #. js-lingui-explicit-id
 #: src/copy/catalog-settings.ts:44
-#: src/copy/studio-lidar.ts:67
+#: src/copy/studio-lidar.ts:69
 msgid "Hide"
 msgstr "छिपाएँ"
 
@@ -13450,7 +13450,7 @@ msgid "Loading the {kind} specification"
 msgstr "{kind} का विवरण लोड हो रहा है"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:68
+#: src/copy/studio-lidar.ts:70
 msgid "Loading the 3D scan…"
 msgstr "3D स्कैन लोड हो रहा है…"
 
@@ -14806,7 +14806,7 @@ msgid "Moved"
 msgstr "खिसकाया गया"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:63
+#: src/copy/studio-lidar.ts:65
 msgid "Moved {distance}"
 msgstr "{distance} खिसकाया"
 
@@ -14887,7 +14887,7 @@ msgid "Moves the stage"
 msgstr "चरण आगे बढ़ाता है"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:61
+#: src/copy/studio-lidar.ts:63
 msgid "Moving {distance}"
 msgstr "{distance} खिसक रहा है"
 
@@ -15617,7 +15617,7 @@ msgid "No 3D design yet"
 msgstr "अभी कोई 3D डिज़ाइन नहीं"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:72
+#: src/copy/studio-lidar.ts:74
 msgid "No 3D scan here. Your heights stay."
 msgstr "यहाँ 3D स्कैन नहीं है। आपकी ऊँचाइयाँ वही रहेंगी।"
 
@@ -15833,7 +15833,7 @@ msgid "No Google heights here. How many floors?"
 msgstr "यहाँ Google की ऊँचाइयाँ नहीं हैं। कितनी मंज़िलें?"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:71
+#: src/copy/studio-lidar.ts:73
 msgid "No height data here"
 msgstr "यहाँ ऊँचाई का डेटा नहीं है"
 
@@ -16223,7 +16223,7 @@ msgid "No role"
 msgstr "कोई भूमिका नहीं"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:75
+#: src/copy/studio-lidar.ts:77
 msgid "No roof here"
 msgstr "यहाँ छत नहीं है"
 
@@ -17336,7 +17336,7 @@ msgid "Now"
 msgstr "अभी"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:60
+#: src/copy/studio-lidar.ts:62
 msgid "Now drag."
 msgstr "अब खींचें।"
 
@@ -17569,7 +17569,7 @@ msgid "On the roof · base {base} · top {top}"
 msgstr "छत पर · नीचे {base} · ऊपर {top}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:62
+#: src/copy/studio-lidar.ts:64
 msgid "On the scan"
 msgstr "स्कैन पर"
 
@@ -23708,7 +23708,7 @@ msgid "Sun"
 msgstr "सूरज"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:89
+#: src/copy/studio-lidar.ts:91
 msgid "Sun at the best tilt, before system losses"
 msgstr "सबसे अच्छे झुकाव पर धूप, सिस्टम के नुकसान से पहले"
 
@@ -23718,7 +23718,7 @@ msgid "Sun each roof keeps"
 msgstr "हर छत पर मिलने वाली धूप"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:86
+#: src/copy/studio-lidar.ts:88
 msgid "Sun on this roof at the best tilt, before system losses"
 msgstr "इस छत पर धूप, सबसे अच्छे झुकाव पर, सिस्टम के नुकसान से पहले"
 
@@ -24013,6 +24013,16 @@ msgstr "ऐसी जगह टैप करें जहाँ किनार�
 #: src/copy/leads-list.ts:46
 msgid "Tap a stage to filter"
 msgstr "फ़िल्टर करने के लिए चरण पर टैप करें"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-lidar.ts:60
+msgid "Tap a thing to check its size and place."
+msgstr "आकार और जगह जाँचने के लिए किसी चीज़ पर टैप करें।"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-lidar.ts:61
+msgid "Tap a thing to see its size."
+msgstr "आकार देखने के लिए किसी चीज़ पर टैप करें।"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-picture.ts:52
@@ -24580,7 +24590,7 @@ msgid "The {length} you set would change. Change that length first."
 msgstr "आपकी तय की गई {length} लंबाई बदल जाएगी। पहले वह लंबाई बदलें।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:70
+#: src/copy/studio-lidar.ts:72
 msgid "The 3D scan did not open."
 msgstr "3D स्कैन नहीं खुला।"
 
@@ -25578,7 +25588,7 @@ msgid "the savings"
 msgstr "बचत"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:74
+#: src/copy/studio-lidar.ts:76
 msgid "The scan"
 msgstr "स्कैन"
 
@@ -26010,7 +26020,7 @@ msgid "This design is on your own picture, so the street view opens big."
 msgstr "यह डिज़ाइन आपकी अपनी तस्वीर पर है, इसलिए सड़क का दृश्य बड़ा खुलता है।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:79
+#: src/copy/studio-lidar.ts:81
 msgid "This device shows Sunlight on your roofs only"
 msgstr "यह डिवाइस धूप केवल आपकी छतों पर दिखाता है"
 
@@ -29543,7 +29553,7 @@ msgid "You’re clear for today"
 msgstr "आज के लिए सब हो गया"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-lidar.ts:69
+#: src/copy/studio-lidar.ts:71
 msgid "You’re offline. LiDAR needs the internet. Your design is safe."
 msgstr "आप ऑफ़लाइन हैं। LiDAR के लिए इंटरनेट चाहिए। आपका डिज़ाइन सुरक्षित है।"
 

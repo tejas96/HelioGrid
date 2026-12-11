@@ -94,6 +94,11 @@ export type ObjectsStepEvent =
   | { readonly type: 'found_seen' }
   /** Hide or show the things; hidden, nothing is picked or in hand. */
   | { readonly type: 'toggle_hidden' }
+  /**
+   * LiDAR opened: it holds only the step's own looking acts, so the job and the panel in hand close
+   * and the things show; the pick and Check one by one stay.
+   */
+  | { readonly type: 'lidar_opened' }
   /** Show or hide the roofs' edge lengths. */
   | { readonly type: 'toggle_lengths' }
   /** Measure starts; a tap while it runs adds a point, a third starts a new length. */
@@ -157,6 +162,10 @@ function viewAfter(state: ObjectsStepState, event: ObjectsStepEvent): ObjectsSte
           };
     case 'toggle_lengths':
       return { ...state, lengths: !state.lengths };
+    case 'lidar_opened':
+      return state.job === null && state.panel === null && !state.hidden
+        ? state
+        : { ...state, job: null, panel: null, length: null, hidden: false, measure: [] };
     case 'measure':
       return { ...state, job: { kind: 'measure' }, picked: null, panel: null, measure: [] };
     case 'measure_at':

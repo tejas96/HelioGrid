@@ -1,6 +1,7 @@
 import {
   type History,
   historyWithTruePlaces,
+  type LidarEvent,
   type LidarView,
   MESSAGE_DWELL_MS,
   type SiteLineUp,
@@ -80,6 +81,16 @@ export function useSystemPlaces(input: {
     return () => clearTimeout(timer);
   }, [placed]);
   return placed;
+}
+
+/**
+ * A new note of the Objects step — a found thing picked inside LiDAR, with Keep, Remove or Add —
+ * holds a phone's foot alone: LiDAR's rows close for it, as for a roof tapped (owner 2026-12-11).
+ */
+export function useRowsGiveWay(note: string | null, act: (event: LidarEvent) => void) {
+  useEffect(() => {
+    if (note !== null) act({ kind: 'rows', open: false });
+  }, [note, act]);
 }
 
 /**

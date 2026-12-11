@@ -102,7 +102,7 @@ export function LidarLooks({ studio, words, phone }: LidarFacts & { readonly pho
 export function LidarHint({ studio, words }: LidarFacts) {
   const format = useFormat();
   const { lidar } = studio;
-  useLidarTipKept(lidar);
+  useLidarTipKept(lidar, studio.objects.here);
   if (!lidarShown(studio) || lidar.scan !== 'in') return null;
   if (lidar.hint === null) {
     return (
