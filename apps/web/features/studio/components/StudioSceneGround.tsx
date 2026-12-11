@@ -38,10 +38,12 @@ const WAITING_LIGHT = 0.42;
 function groundsOf(picture: StudioPicture, under: StudioPicture | null) {
   const shownGround = picture.kind === 'sky' ? picture.ground : null;
   const underSky = under?.kind === 'sky' ? under : null;
+  const shown = shownGround !== null && picture.kind === 'sky' && picture.source === 'google';
   return {
     band: shownGround ?? underSky?.ground ?? null,
-    shown: shownGround !== null && picture.kind === 'sky' && picture.source === 'google',
-    onGround: shownGround !== null,
+    shown,
+    // The shown picture lies over the band (the straight-down one), not the band's own wide picture.
+    onGround: shownGround !== null && !shown,
     oldUnder: underSky !== null && underSky.ground === null ? underSky : null,
   };
 }
