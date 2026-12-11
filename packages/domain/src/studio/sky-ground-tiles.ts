@@ -165,16 +165,20 @@ function meets(box: GroundBox, ring: readonly GroundPoint[]): boolean {
   });
 }
 
-const holds = (outer: GroundBox, inner: GroundBox) =>
-  outer.west <= inner.west &&
-  outer.east >= inner.east &&
-  outer.south <= inner.south &&
-  outer.north >= inner.north;
+/** Whether `outer` holds `inner`, give or take `slack` metres: a sliver past its edge is held. */
+const holds = (outer: GroundBox, inner: GroundBox, slack: number) =>
+  outer.west <= inner.west + slack &&
+  outer.east >= inner.east - slack &&
+  outer.south <= inner.south + slack &&
+  outer.north >= inner.north - slack;
 
-/** The sharpest picture already under a box; `-Infinity` where none lies under all of it. */
-function underZoomOf(under: readonly GroundUnder[], box: GroundBox): number {
+/**
+ * The sharpest picture already under a box; `-Infinity` where none lies under all of it. A
+ * sliver of a screen point past a picture's edge counts as under it.
+ */
+function underZoomOf(under: readonly GroundUnder[], box: GroundBox, slack: number): number {
   return under.reduce(
-    (sharpest, layer) => (holds(layer.box, box) ? Math.max(sharpest, layer.zoom) : sharpest),
+    (sharpest, layer) => (holds(layer.box, box, slack) ? Math.max(sharpest, layer.zoom) : sharpest),
     Number.NEGATIVE_INFINITY,
   );
 }
@@ -185,8 +189,18 @@ function holderAt(pin: Coordinate, tile: Tile, zoom: number): LaidTile {
   return laid(pin, { zoom, x: Math.floor(tile.x / step), y: Math.floor(tile.y / step) });
 }
 
-/** The tiles at one zoom a view needs: on screen, inside the reach, sharper than what lies under. */
-function tilesAt(ground: TileGround, view: TileView, seen: GroundBox, zoom: number): LaidTile[] {
+/**
+ * The tiles at one zoom a view needs: on screen, inside the reach, where the view stretches the
+ * picture under them (`start`, the zoom of one tile pixel a screen point, is sharper than it), and
+ * sharper than it themselves.
+ */
+function tilesAt(
+  ground: TileGround,
+  view: TileView,
+  seen: GroundBox,
+  zoom: number,
+  start: number,
+): LaidTile[] {
   const picked = new Map<string, LaidTile>();
   for (const tile of tilesCovering(ground.pin, seen, zoom)) {
     if (!meets(tile.box, view.corners)) continue;
@@ -195,7 +209,11 @@ function tilesAt(ground: TileGround, view: TileView, seen: GroundBox, zoom: numb
     if (sharpest === null) continue;
     // Never past Google's sharpest in the tile's own area: the coarser tile holding it instead.
     const fitted = sharpest >= zoom ? tile : holderAt(ground.pin, tile, sharpest);
-    if (fitted.zoom <= underZoomOf(ground.under, fitted.box)) continue;
+    // What lies under the part of it on screen: a tile half past the picture's edge, its outer half
+    // off screen, is not needed there.
+    const onScreen = shared(fitted.box, seen) ?? fitted.box;
+    const under = underZoomOf(ground.under, onScreen, view.metresPerPoint);
+    if (start <= under || fitted.zoom <= under) continue;
     picked.set(tileKeyOf(fitted), fitted);
   }
   return [...picked.values()];
@@ -220,7 +238,7 @@ export function viewTilesOf(
   const finest = Math.max(coarsest, zoomFor(ground.pin, view.metresPerPoint / view.pixelRatio));
   let picked: LaidTile[] = [];
   for (let zoom = finest; zoom >= coarsest; zoom -= 1) {
-    picked = tilesAt(ground, view, seen, zoom);
+    picked = tilesAt(ground, view, seen, zoom, coarsest);
     if (picked.length <= budget) return picked;
   }
   return picked;

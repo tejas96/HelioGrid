@@ -42,6 +42,7 @@ export class MemorySkyGroundSource implements SkyGroundSource {
     return {
       kind: 'ground',
       source: 'google',
+      pin: { latitude: pin.latitude, longitude: pin.longitude },
       wide: picture(WIDE),
       wider: picture(WIDER),
       reach,

@@ -192,6 +192,7 @@ export class GoogleSkyGroundSource implements SkyGroundSource {
     return {
       kind: 'ground',
       source: 'google',
+      pin: { latitude: pin.latitude, longitude: pin.longitude },
       wide: this.pictureAt(pin, wideZoom),
       wider: this.pictureAt(pin, widerZoomOf(wideZoom)),
       reach,

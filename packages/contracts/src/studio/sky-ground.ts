@@ -1,6 +1,6 @@
 import { SKY_PICTURE_GAPS, SKY_PICTURE_SOURCES, TILE_ADDRESS_SLOTS } from '@heliogrid/domain';
 import { z } from 'zod';
-import { extensibleEnum } from '../common';
+import { extensibleEnum, geoPointSchema } from '../common';
 
 /** A box of the site's ground, in metres east and north of the pin. */
 const groundBoxShape = {
@@ -49,6 +49,8 @@ export const skyGroundSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('ground'),
     source: extensibleEnum(SKY_PICTURE_SOURCES),
+    /** The pin the plan was made for: every box is in metres from it, and tiles are cut by it. */
+    pin: geoPointSchema,
     wide: skyGroundPictureSchema,
     wider: skyGroundPictureSchema,
     /** The ground the studio may show: its farthest zoom out, round the pin. */
