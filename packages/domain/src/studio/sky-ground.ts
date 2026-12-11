@@ -86,6 +86,15 @@ export function worldBoxOf(
   return { west: nw.east, north: nw.north, east: se.east, south: se.north };
 }
 
+/**
+ * Google lays a Static picture's centre in the middle of its middle pixel, not on a pixel's corner:
+ * the picture lies half a pixel — a quarter point at twice the density — west and north of the
+ * exact centre's square. Measured 11 Dec 2026 against Google's own tiles at 4 places (Kupwad, a
+ * Sangli house, a Pune roof, open land) at zoom 20 and 18: −0.46 px across and −0.54 px down on
+ * average, the rest within a pixel.
+ */
+const CENTRE_PIXEL_SHIFT_POINTS = 0.25;
+
 /** The ground a Static picture centred on the pin covers, and the ground one of its pixels covers. */
 export function staticPictureOf(
   pin: Coordinate,
@@ -93,13 +102,10 @@ export function staticPictureOf(
 ): { readonly box: GroundBox; readonly metresPerPixel: number } {
   const centre = worldPointOf(pin, zoom);
   const half = STATIC_SIDE_POINTS / 2;
+  const x = centre.x - CENTRE_PIXEL_SHIFT_POINTS;
+  const y = centre.y - CENTRE_PIXEL_SHIFT_POINTS;
   return {
-    box: worldBoxOf(
-      pin,
-      { x: centre.x - half, y: centre.y - half },
-      { x: centre.x + half, y: centre.y + half },
-      zoom,
-    ),
+    box: worldBoxOf(pin, { x: x - half, y: y - half }, { x: x + half, y: y + half }, zoom),
     metresPerPixel: metresPerPixelAt(pin.latitude, zoom),
   };
 }
