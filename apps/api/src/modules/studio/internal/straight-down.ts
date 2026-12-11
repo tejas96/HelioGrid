@@ -1,9 +1,18 @@
 import type { SkyPictureWire } from '@heliogrid/contracts';
 import { type Coordinate, groundOf } from '@heliogrid/domain';
-import { rasterOnGround } from '@heliogrid/domain/studio-kernel';
+import { CALL_RADIUS_MAX_M, rasterOnGround, roofGroupsOf } from '@heliogrid/domain/studio-kernel';
 import { bandsOf } from './geotiff-read';
 import { pngOf } from './png-encode';
-import type { KeptHeightMap } from './site-data-kept';
+import {
+  fresh,
+  type KeptHeightMap,
+  keptHeightMapSchema,
+  keptPinMapSchema,
+  keys,
+  snapped,
+  snappedRadius,
+} from './site-data-kept';
+import type { SiteDataStore } from './site-data-near';
 
 /**
  * Google's straight-down picture (`T-M05-002`, part g, board G26): the colour picture from the same
@@ -72,4 +81,33 @@ export async function straightDownOf(
       },
     ],
   };
+}
+
+/** The radii the pin's call is kept at: a house's, and a house with roofs drawn far round it. */
+const PIN_CALL_RADII = [snappedRadius(roofGroupsOf([])[0]?.radiusM ?? 0), CALL_RADIUS_MAX_M];
+
+/**
+ * Google's straight-down picture round the pin, from the height map kept for the pin's call;
+ * none where no map with a picture is kept — it is never asked for on its own.
+ */
+export async function keptStraightDownAt(
+  store: Pick<SiteDataStore, 'read'>,
+  pin: Coordinate,
+  now: number,
+): Promise<SkyPictureWire> {
+  // The map the site data kept for the pin — the sharpest one, or one called where the roofs
+  // are — then the pin's own snapped calls.
+  const noted = await store.read(keys.pinMap(pin), keptPinMapSchema);
+  const at = snapped(pin);
+  const tried = [
+    ...(noted !== null && fresh(noted, now) ? [noted.key] : []),
+    ...PIN_CALL_RADII.map((radiusM) => keys.heightMap(at, radiusM, false)),
+  ];
+  for (const key of tried) {
+    const kept = await store.read(key, keptHeightMapSchema);
+    if (kept === null || !fresh(kept, now)) continue;
+    const picture = await straightDownOf(kept, pin);
+    if (picture !== null) return picture;
+  }
+  return { kind: 'none', gap: 'not_covered' };
 }

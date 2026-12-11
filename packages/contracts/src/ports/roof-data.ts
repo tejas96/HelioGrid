@@ -11,9 +11,17 @@ import type { Coordinate, HeightDataQuality } from '@heliogrid/domain';
  * once a month whoever designs there.
  */
 
+/** A box on the map, by its south-west and north-east corners. */
+export interface CoordinateBox {
+  readonly southWest: Coordinate;
+  readonly northEast: Coordinate;
+}
+
 /** One roof face of a building, as the service measured it. */
 export interface RoofFaceAnswer {
   readonly middle: Coordinate;
+  /** The box round the face: a point inside it lies on this face's part of the building. */
+  readonly box: CoordinateBox;
   readonly slopeDeg: number;
   /** The compass bearing the face slopes down toward. */
   readonly facingDeg: number;
@@ -29,6 +37,8 @@ export interface BuildingAnswer {
   readonly dataOn: string | null;
   /** The building's middle: two answers with the same middle are the same building. */
   readonly middle: Coordinate;
+  /** The box round the whole building. */
+  readonly box: CoordinateBox;
   readonly faces: readonly RoofFaceAnswer[];
   /** The service's reply as it came — the panels step reads its layout from it, with no new call. */
   readonly reply: unknown;

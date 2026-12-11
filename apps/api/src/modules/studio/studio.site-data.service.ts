@@ -74,13 +74,17 @@ export class StudioSiteDataService {
     const now = Date.now();
     const gaps = new Set<SiteDataGap>();
     const billed = { calls: 0 };
-    const call = { reader, now, gaps, billed };
+    const nearby = { calls: 0 };
+    const call = { reader, now, gaps, billed, nearby };
     const [answer, farHorizon, skyShare, yieldPerKwp] = await Promise.all([
       this.heightsOf(pin, roofs, call),
       this.sources.farHorizonOf(pin, now, gaps),
       this.sources.skyShareOf(pin, now),
       this.yearYieldOf(reader.tenantId, facts.site.area),
     ]);
+    if (billed.calls > 0 || nearby.calls > 0) {
+      this.logger.info({ designId, asked: billed.calls, keptNearby: nearby.calls }, 'site data');
+    }
     if (billed.calls > 0) await this.meter(reader.tenantId, designId, billed.calls, now);
     const credits: SiteDataCredit[] = [];
     if (answer.source === 'google_solar') credits.push('google_solar');
@@ -138,15 +142,21 @@ export class StudioSiteDataService {
         // than 60 m; any other is snapped, so neighbouring pins share it.
         const tight = sharpest && group.radiusM <= SHARPEST_RADIUS_M;
         const middle = coordinateOf(pin, group.middle);
-        const at = tight ? middle : snapped(middle);
-        const radiusM = tight ? SHARPEST_RADIUS_M : snappedRadius(group.radiusM);
-        const map = await this.sources.heightMapAt(at, radiusM, tight, call);
-        if (map === null) return null;
+        const served = await this.sources.heightMapFor(
+          {
+            at: tight ? middle : snapped(middle),
+            radiusM: tight ? SHARPEST_RADIUS_M : snappedRadius(group.radiusM),
+            sharpest: tight,
+            ownMiddle: i === 0,
+          },
+          call,
+        );
+        if (served === null) return null;
         // The group about the pin notes its map, where the straight-down picture is read.
         if (Math.hypot(group.middle.east, group.middle.north) <= group.radiusM) {
-          await this.sources.notePinMap(pin, keys.heightMap(at, radiusM, tight), call.now);
+          await this.sources.notePinMap(pin, served.key, call.now);
         }
-        return { group: i, map };
+        return { group: i, map: served.map };
       }),
     );
     const maps = read.filter((one): one is GroupMap => one !== null);
