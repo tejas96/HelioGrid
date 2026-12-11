@@ -445,11 +445,21 @@ No silent degradation on the front door.
 
 ## 13. MapsPort — the sky picture and the road view
 
-**Status: the sky picture is built** (`T-M05-002a`): the studio module's `SkyPictureSource` port,
-with one Google Maps Static satellite picture on the server key (zoom 19, 1,280 px JPEG, about
-±91 m round the pin; zoom 18, then 17, where Google answers its grey no-imagery picture; capped per
-person; signed when `GOOGLE_MAPS_SIGNING_SECRET` is set) in development and production alike, and a
-memory source under test. **The road view is built on the web** (`T-M05-002i`): Google's own
+**Status: the ground plan is built** (`T-M05-002`, the owner's plan of 2026-12-11): the studio
+module's `SkyGroundSource` port answers `GET /designs/:id/sky-ground` with addresses the BROWSER
+loads from Google itself — one wide Static picture sized by the design's mount (zoom 18, 366 m, for
+a roof design; zoom 16, 1.46 km, for ground; never sharper than Google's sharpest at the pin) and
+one two zooms coarser for zooming out, written with the browser key's value
+(`GOOGLE_MAPS_BROWSER_KEY`) and signed when `GOOGLE_MAPS_SIGNING_SECRET` is set; and a Map Tiles
+session made with the server key and kept by the api until a day before it ends, with Google's
+sharpest-zoom areas and its credit line per zoom (viewport asks). The browser loads 512 px JPEG
+tiles only where a person zooms in (`packages/domain` `sky-ground-tiles.ts`) and keeps pictures and
+tiles the 24 hours Google allows (owner ruling 2026-12-11). Both keys are needed; without either,
+or where the plan fails, the studio falls back to the **sky picture** route: the `SkyPictureSource`
+port, two Static pictures on the server key (zoom 20, about ±46 m, and zoom 18, ±183 m; zoom 19,
+then coarser, where Google answers its grey no-imagery picture), fetched for the one opening and
+never stored. Both routes share the per-person cap, and each has a memory source under test.
+**The road view is built on the web** (`T-M05-002i`): Google's own
 street viewer runs in the browser on the browser key (`NEXT_PUBLIC_GOOGLE_MAPS_KEY`, the Maps
 JavaScript API), so it has no server port and no route. The studio asks Google which of its own
 photos stand round the roofs (metadata asks, which cost nothing, and never a passer-by's upload),
@@ -465,9 +475,10 @@ interface MapsPort {
 }
 ```
 
-**v1: `GoogleMapsAdapter`.** Google's satellite picture (the Maps Static API) and its
-Street View photos are fetched again each time a design opens, with their dates and the
-provider's credit line, and are never stored (owner ruling 2026-11-19). The roof is stored in the
+**v1: `GoogleMapsAdapter`.** Google's satellite pictures (the Maps Static API and Map Tiles) and
+its Street View photos are loaded again each time a design opens, with the provider's credit line;
+we store none of them (owner ruling 2026-11-19), and the browser keeps what it loads from Google
+for the 24 hours Google's own answers allow (owner ruling 2026-12-11). The roof is stored in the
 site's ground coordinates, so it keeps its place on every fetch (`M04-10`). A picture the company
 or the customer owns is stored with the design in the object store (`design_picture` in
 `data-model.md`). Interactive map picking uses Maps JS with the public key.
