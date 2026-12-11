@@ -91,7 +91,10 @@ function TileMesh({
         ref={held}
         map={texture}
         toneMapped={false}
-        transparent
+        // Drawn with the solid parts, in its order: three.js draws every see-through mesh after
+        // every solid one, so a see-through tile painted over the straight-down picture laid on it.
+        // Its own blending still fades it in.
+        transparent={false}
         opacity={0}
         // As every ground layer: the canvas stays opaque through the fade (`GroundLayer`).
         blending={CustomBlending}
