@@ -10,13 +10,11 @@ import { roofNameWord } from './studio-roof-kinds';
 type T = Translator['t'];
 
 /**
- * A roof's sheet (`T-M05-002`, parts b and e): its height, the blue arrow and the slider that
- * change it, Done.
+ * A roof's sheet (`T-M05-002`, parts b and e): its height, the slider that changes it, Done.
  */
 const HEIGHT = {
   sheetDone: /*i18n*/ { id: 'Done' },
   sheetClose: /*i18n*/ { id: 'Close' },
-  heightArrow: /*i18n*/ { id: 'Drag to change the height of {name}' },
   heightLow: /*i18n*/ { id: 'A height is at least {height}.' },
   heightHigh: /*i18n*/ { id: 'A height is at most {height}.' },
 } as const;
@@ -28,7 +26,6 @@ export function studioHeightWords(t: T) {
     sheetRoof: (name: RoofName) => roofNameWord(t, name),
     sheetDone: t(HEIGHT.sheetDone),
     sheetClose: t(HEIGHT.sheetClose),
-    heightArrow: (name: RoofName) => t(HEIGHT.heightArrow, { name: roofNameWord(t, name) }),
     /** Why a typed height is not kept: its limit already formatted by `heightOf`. */
     heightRefusal: (refusal: EditRefusal, heightOf: (metres: number) => string) =>
       refusal === 'too_long'
