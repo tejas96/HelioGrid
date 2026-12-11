@@ -1,17 +1,92 @@
 'use client';
 import {
   type GroundTile,
+  loupeTilesOfGround,
+  roofPatchOfGround,
   type SkyGroundLaid,
   viewTilesOfGround,
   widerWantedFor,
 } from '@heliogrid/data/react';
+import { type GroundBox, type GroundPoint, TILE_ZOOM_MAX } from '@heliogrid/domain';
 import { memo, useEffect, useMemo, useState } from 'react';
-import { useGroundView } from '../hooks/use-ground-view';
-import type { GroundPicture } from './StudioGroundLayer';
+import { useGroundView, useSeenPast } from '../hooks/use-ground-view';
+import { groundPictureOf } from './ground-picture-build';
+import { GroundLayer, type GroundPicture } from './StudioGroundLayer';
 import { StudioGroundTiles } from './StudioGroundTiles';
 import { StudioPictureGround, sharpOrderOf } from './StudioPictureGround';
 
 const NO_TILES: readonly GroundTile[] = [];
+/** The roof patch draws over every view tile. */
+const PATCH_ORDER_STEP = 0.5;
+
+const holds = (outer: GroundBox, inner: GroundBox) =>
+  outer.west <= inner.west &&
+  outer.east >= inner.east &&
+  outer.south <= inner.south &&
+  outer.north >= inner.north;
+
+/** The ground a patch's tiles cover. */
+const patchBoxOf = (tiles: readonly GroundTile[]): GroundBox => ({
+  west: Math.min(...tiles.map((tile) => tile.west)),
+  east: Math.max(...tiles.map((tile) => tile.east)),
+  south: Math.min(...tiles.map((tile) => tile.south)),
+  north: Math.max(...tiles.map((tile) => tile.north)),
+});
+
+/**
+ * The 3D view's sharp patch round the standing roofs (Reslink's rule, `roofPatchOfGround`): at
+ * most 16 tiles drawn onto one canvas, laid over the wide picture with a faded edge, and the
+ * picture the roof tops wear. Built once, and again only when a roof stands outside it, so roof
+ * colours never change as the view zooms. No view tiles are asked in 3D: its cost stays flat.
+ */
+function RoofPatch({
+  laid,
+  roofs,
+  page,
+  order,
+  light,
+  onPatch,
+}: {
+  laid: SkyGroundLaid;
+  /** The standing roofs' ground, in the picture's own metres; `null` before a roof. */
+  roofs: GroundBox | null;
+  page: string;
+  order: number;
+  light: number;
+  onPatch: (picture: GroundPicture | null) => void;
+}) {
+  const [tiles, setTiles] = useState<readonly GroundTile[]>(NO_TILES);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the roofs' edges are what moves it
+  useEffect(() => {
+    setTiles((now) =>
+      now.length > 0 && roofs !== null && holds(patchBoxOf(now), roofs)
+        ? now
+        : roofPatchOfGround(laid, roofs),
+    );
+  }, [laid, roofs?.west, roofs?.east, roofs?.south, roofs?.north]);
+  const [patch, setPatch] = useState<GroundPicture | null>(null);
+  useEffect(() => {
+    if (tiles.length === 0) return;
+    let live = true;
+    let made: GroundPicture | null = null;
+    void groundPictureOf(tiles, page, true, 0).then((built) => {
+      made = built;
+      if (live) setPatch(built);
+      else built?.texture.dispose();
+    });
+    return () => {
+      live = false;
+      made?.texture.dispose();
+    };
+  }, [tiles, page]);
+  useEffect(() => {
+    onPatch(patch);
+    return () => onPatch(null);
+  }, [patch, onPatch]);
+  return patch === null ? null : (
+    <GroundLayer ground={patch} order={order} opacity={1} light={light} />
+  );
+}
 
 /**
  * The site's ground from its ground plan (`T-M05-002`, the owner's plan of 11 Dec 2026): Google's
@@ -34,6 +109,9 @@ export const StudioSkyGround = memo(function StudioSkyGround({
   onAround,
   onFailed,
   onShownZooms,
+  onPatch,
+  roofs,
+  loupe,
 }: {
   laid: SkyGroundLaid;
   scale: number;
@@ -52,23 +130,35 @@ export const StudioSkyGround = memo(function StudioSkyGround({
   onFailed: () => void;
   /** Told the zooms on screen past the wide picture's (the wider one's, the sharpest tiles'). */
   onShownZooms: (zooms: readonly number[]) => void;
+  /** Told the 3D roof patch once built (`RoofPatch`); `null` outside 3D. */
+  onPatch: (picture: GroundPicture | null) => void;
+  /** The standing roofs' ground, in the scene's metres (`scale` applied). */
+  roofs: GroundBox | null;
+  /** The loupe's spot, in the scene's metres: the 4 tiles round it load one zoom sharper. */
+  loupe: GroundPoint | null;
 }) {
   const view = useGroundView(top, scale);
   // The wider picture is one more Google picture: asked only once ground past the wide one shows,
   // then kept for the opening.
   const [widerShown, setWiderShown] = useState(false);
-  const wanted = view !== null && widerWantedFor(laid, view);
+  const seenPast = useSeenPast(!top, scale, laid.wide);
+  const wanted = (view !== null && widerWantedFor(laid, view)) || seenPast;
   useEffect(() => {
     if (wanted) setWiderShown(true);
   }, [wanted]);
   const wide = useMemo(() => [laid.wide], [laid]);
   const around = useMemo(() => (widerShown ? [laid.wider] : []), [laid, widerShown]);
-  const tiles = useMemo(
-    () => (view === null ? NO_TILES : viewTilesOfGround(laid, view)),
-    [laid, view],
-  );
+  const tiles = useMemo(() => {
+    if (view === null) return NO_TILES;
+    const seen = viewTilesOfGround(laid, view);
+    if (loupe === null) return seen;
+    // The loupe magnifies the view: the 4 tiles round its spot one zoom sharper than the view's.
+    const viewZoom = Math.max(laid.plan.wide.zoom, ...seen.map((tile) => tile.zoom));
+    const spot = { east: loupe.east / scale, north: loupe.north / scale };
+    return [...seen, ...loupeTilesOfGround(laid, spot, Math.min(viewZoom + 1, TILE_ZOOM_MAX))];
+  }, [laid, view, loupe, scale]);
   const [sharpest, setSharpest] = useState<number | null>(null);
-  const widerZoom = wanted ? laid.plan.wider.zoom : null;
+  const widerZoom = wanted && widerShown ? laid.plan.wider.zoom : null;
   useEffect(() => {
     onShownZooms([widerZoom, sharpest].filter((zoom): zoom is number => zoom !== null));
   }, [widerZoom, sharpest, onShownZooms]);
@@ -87,6 +177,25 @@ export const StudioSkyGround = memo(function StudioSkyGround({
         onAround={onAround}
         onFailed={onFailed}
       />
+      {top ? null : (
+        <RoofPatch
+          laid={laid}
+          roofs={
+            roofs === null
+              ? null
+              : {
+                  west: roofs.west / scale,
+                  east: roofs.east / scale,
+                  south: roofs.south / scale,
+                  north: roofs.north / scale,
+                }
+          }
+          page={page}
+          order={sharpOrderOf(under) + PATCH_ORDER_STEP}
+          light={light}
+          onPatch={onPatch}
+        />
+      )}
       <StudioGroundTiles
         tiles={tiles}
         session={laid.plan.tiles.address}

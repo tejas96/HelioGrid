@@ -1,5 +1,5 @@
 'use client';
-import type { TileView } from '@heliogrid/domain';
+import type { GroundBox, TileView } from '@heliogrid/domain';
 import { useThree } from '@react-three/fiber';
 import type CameraControlsImpl from 'camera-controls';
 import { useEffect, useState } from 'react';
@@ -70,4 +70,35 @@ export function useGroundView(on: boolean, scale: number): TileView | null {
     };
   }, [on, controls, camera, size, gl, scale]);
   return view;
+}
+
+/** How far the 3D view's ground reaches past the point it looks at, in camera distances: its haze's end. */
+const SEEN_PER_DISTANCE = 2.4;
+
+/**
+ * Whether the 3D view's ground reaches past a box (the wide picture, in the picture's own metres):
+ * the point looked at and its haze's end, read when the camera comes to rest. Off in the top view.
+ */
+export function useSeenPast(on: boolean, scale: number, box: GroundBox): boolean {
+  const controls = useThree((three) => three.controls) as CameraControlsImpl | null;
+  const [past, setPast] = useState(false);
+  const { west, east, south, north } = box;
+  useEffect(() => {
+    if (!on || controls === null) return;
+    const looked = new Vector3();
+    const read = () => {
+      controls.getTarget(looked);
+      const reach = (controls.distance * SEEN_PER_DISTANCE) / scale;
+      const [x, y] = [looked.x / scale, -looked.z / scale];
+      setPast(x - reach < west || x + reach > east || y - reach < south || y + reach > north);
+    };
+    read();
+    controls.addEventListener('rest', read);
+    controls.addEventListener('sleep', read);
+    return () => {
+      controls.removeEventListener('rest', read);
+      controls.removeEventListener('sleep', read);
+    };
+  }, [on, controls, scale, west, east, south, north]);
+  return on && past;
 }

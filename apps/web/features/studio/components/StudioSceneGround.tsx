@@ -1,5 +1,6 @@
 'use client';
 import type { SkyGroundLaid, StudioPicture } from '@heliogrid/data/react';
+import type { GroundBox, GroundPoint } from '@heliogrid/domain';
 import type { ThemePalette } from '@heliogrid/theme';
 import { Grid } from '@react-three/drei';
 import { memo } from 'react';
@@ -57,6 +58,7 @@ function GroundPlanBand({
   light,
   onSharp,
   onAround,
+  onPatch,
   told,
 }: {
   ground: SkyGroundLaid | null;
@@ -67,6 +69,7 @@ function GroundPlanBand({
   light: number;
   onSharp: (picture: GroundPicture | null) => void;
   onAround: (picture: GroundPicture | null) => void;
+  onPatch: (picture: GroundPicture | null) => void;
   told: GroundTold;
 }) {
   if (ground === null) return null;
@@ -84,8 +87,11 @@ function GroundPlanBand({
         light={light}
         onSharp={shown ? onSharp : NO_TOP}
         onAround={shown ? onAround : NO_TOP}
+        onPatch={shown ? onPatch : NO_TOP}
+        roofs={plan.roofs}
         onFailed={told.onFailed}
         onShownZooms={told.onShownZooms}
+        loupe={told.loupe}
       />
     </group>
   );
@@ -97,6 +103,8 @@ export interface GroundTold {
   readonly onFailed: () => void;
   /** The zooms on screen past the wide picture's: Google's line follows them. */
   readonly onShownZooms: (zooms: readonly number[]) => void;
+  /** The loupe's spot on the ground, in the scene's metres; `null` with no loupe. */
+  readonly loupe: GroundPoint | null;
 }
 
 /** How the ground plan is drawn: the scene's size, the view, the device and Reduce Motion. */
@@ -109,6 +117,8 @@ interface GroundPlanShown {
   readonly small: boolean;
   /** Reduce Motion: tiles show at once. */
   readonly still: boolean;
+  /** The standing roofs' ground, in the scene's metres: the 3D roof patch lies round them. */
+  readonly roofs: GroundBox | null;
 }
 
 export const StudioGround = memo(function StudioGround({
@@ -120,6 +130,7 @@ export const StudioGround = memo(function StudioGround({
   onSharp,
   onAround,
   onOwnTop,
+  onPatch,
   shift,
   under,
   see,
@@ -152,6 +163,8 @@ export const StudioGround = memo(function StudioGround({
   onSharp: (picture: GroundPicture | null) => void;
   onAround: (picture: GroundPicture | null) => void;
   onOwnTop: (top: RoofTopPicture | null) => void;
+  /** Told the ground plan's 3D roof patch once built; `null` while not, or outside 3D. */
+  onPatch: (picture: GroundPicture | null) => void;
 }) {
   // The bare ground takes the hour's tint as a picture does (`GroundTint`).
   const bare = useGroundTinted(palette['canvas-sunken']);
@@ -170,6 +183,7 @@ export const StudioGround = memo(function StudioGround({
         light={light}
         onSharp={onSharp}
         onAround={onAround}
+        onPatch={onPatch}
         told={told}
       />
       {groundShown ? null : picture.kind === 'sky' ? (

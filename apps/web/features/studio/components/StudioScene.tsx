@@ -9,7 +9,7 @@ import {
 import type { GroundPoint, RoofScene, SceneMotion, StudioView, ZoomEnds } from '@heliogrid/domain';
 import type { ThemePalette } from '@heliogrid/theme';
 import { Canvas } from '@react-three/fiber';
-import { type ReactNode, type RefObject, useMemo, useRef, useState } from 'react';
+import { type ReactNode, type RefObject, useRef, useState } from 'react';
 import { deviceHintsNow } from '../hooks/use-device-hints';
 import type { SunSkyShown } from '../hooks/use-sun-sky';
 import type { SceneFit } from './camera-poses';
@@ -17,7 +17,6 @@ import type { FrameKept, Reveal } from './camera-reveal';
 import { GroundTint } from './ground-tint';
 import type { ObjectsInScene } from './objects-bar-note';
 import { ObjectsFollower } from './objects-follower';
-import type { RoofTopPicture } from './photo-reader';
 import { StudioCameraRig, type StudioDrive } from './StudioCameraRig';
 import { type LidarLayerShown, StudioLidarLayer } from './StudioLidarLayer';
 import { type MatchCorner, StudioLineUpMarks } from './StudioLineUpMarks';
@@ -36,14 +35,8 @@ import { SceneCannotStart } from './scene-cannot-start';
 import { ContextKept } from './scene-context-kept';
 import { FrameClock, PinFollower } from './scene-followers';
 import { useSceneGround } from './scene-ground-room';
-import {
-  type GroundShift,
-  groundScaleOf,
-  pictureComing,
-  roofsOnSharpIn,
-  roofsPictureComing,
-  roofTopIn,
-} from './scene-pictures';
+import { type GroundShift, groundScaleOf } from './scene-pictures';
+import { useRoofTops } from './scene-roof-tops';
 import type { SceneScreen } from './scene-screen';
 import { useSceneSky } from './scene-sky-hour';
 import { softenSunShadows } from './sun-shadow-filter';
@@ -168,19 +161,10 @@ export function StudioScene({
   lineUp,
   groundTold,
 }: StudioSceneProps) {
-  const [sharp, setSharp] = useState<RoofTopPicture | null>(null);
-  const [around, setAround] = useState<RoofTopPicture | null>(null);
-  const [ownTop, setOwnTop] = useState<RoofTopPicture | null>(null);
   const designScale = readScale ?? 1;
   const { shift } = lineUp;
   const pictureScale = groundScaleOf(shift, designScale);
-  // One picture for the roofs while nothing about it changes: a new one rebuilds every roof.
-  // A yes or no, so a roof moved on the sharp centre keeps the same picture and rebuilds nothing.
-  const onSharp = roofsOnSharpIn(sharp, pictureScale, fit, shift);
-  const roofTop = useMemo(
-    () => roofTopIn(picture.kind, { sharp, around }, ownTop, pictureScale, onSharp, shift),
-    [picture.kind, sharp, around, ownTop, pictureScale, onSharp, shift],
-  );
+  const tops = useRoofTops(picture, view, fit, pictureScale, shift);
   // The share of its new size the model stands at while the first length grows it: 1 at rest.
   const sizing = useRef(1);
   // A weak device draws less detail and the same numbers (G034).
@@ -189,7 +173,7 @@ export function StudioScene({
   // LiDAR's dark stage, in every mode (owner ruling 2026-11-26): the scan reads against it. While
   // the picture comes the stage is dark too, so the head's white marks read over it; out of the top
   // view the calm sky stands over the ground, and the far ground fades into its horizon.
-  const waiting = pictureComing(picture.kind, sharp, ownTop) || picture.kind === 'waiting';
+  const waiting = tops.stageWaits;
   const sky = useSceneSky({ palette, view, lidar: lidar.on, waiting, sunSky, light });
   const { stage } = sky;
   // The colour the stage is made with; from then on it is set in place.
@@ -254,15 +238,19 @@ export function StudioScene({
               palette={palette}
               hidden={lidar.ground !== null}
               dim={lidar.on}
-              onSharp={setSharp}
-              onAround={setAround}
-              onOwnTop={setOwnTop}
+              {...tops.told}
               shift={shift}
               under={lineUp.under}
               see={lineUp.see}
               underScale={designScale}
               glide={lineUp.glide}
-              plan={{ room, top: view === 'top', small: detail.detail !== 'full', still }}
+              plan={{
+                room,
+                top: view === 'top',
+                small: detail.detail !== 'full',
+                still,
+                roofs: fit,
+              }}
               told={groundTold}
             />
             {plan !== null && view === 'top' ? (
@@ -279,8 +267,8 @@ export function StudioScene({
               view={view}
               still={still}
               palette={palette}
-              top={roofTop}
-              pictureComing={roofsPictureComing(picture, { sharp, around }, ownTop, onSharp)}
+              top={tops.roofTop}
+              pictureComing={tops.roofsComing}
               rise={rise}
               sizing={sizing}
               marks={roofMarks}

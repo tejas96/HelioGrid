@@ -1,8 +1,13 @@
 'use client';
 import { groundCreditOf, type SkyGroundLaid, type StudioScreen } from '@heliogrid/data/react';
+import type { GroundPoint } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { memo, useMemo, useState } from 'react';
+import { memo, type RefObject, useMemo, useState } from 'react';
+import type { StudioDrive } from './StudioCameraRig';
 import type { GroundTold } from './StudioSceneGround';
+
+/** The loupe's spot is told to the ground in steps this long: its tiles change only when it moves on. */
+const LOUPE_STEP_M = 10;
 
 /** Google's logo file (its attribution assets, drawn at 4×): white with a dark outline, for a busy map. */
 const LOGO = '/studio/google-maps-logo.png';
@@ -44,12 +49,28 @@ export const StudioGoogleCredit = memo(function StudioGoogleCredit({
 });
 
 /**
- * Google's credit for the canvas: the part beside the zoom buttons, and what the ground plan's
- * layers tell it — the zooms on screen, which Google's line follows, and a refused wide picture,
- * which falls back to today's sky picture for this opening.
+ * Google's credit for the canvas: the part beside the zoom buttons, and what the page and the
+ * ground plan's layers tell each other — the zooms on screen, which Google's line follows; a
+ * refused wide picture, which falls back to today's sky picture for this opening; and the loupe's
+ * spot, whose tiles load one zoom sharper.
  */
-export function useGoogleCredit(studio: StudioScreen, words: StudioCanvasWords) {
+export function useGoogleCredit(
+  studio: StudioScreen,
+  words: StudioCanvasWords,
+  aim: { readonly x: number; readonly y: number } | null,
+  drive: RefObject<StudioDrive | null>,
+) {
   const [zooms, setZooms] = useState<readonly number[]>([]);
+  // The loupe's spot on the ground: the 4 tiles round it load one zoom sharper (it magnifies).
+  const spot = aim === null ? null : (drive.current?.groundAt(aim.x, aim.y, 0) ?? null);
+  const step = (metres: number) => Math.round(metres / LOUPE_STEP_M) * LOUPE_STEP_M;
+  const loupeEast = spot === null ? null : step(spot.east);
+  const loupeNorth = spot === null ? null : step(spot.north);
+  const loupe = useMemo<GroundPoint | null>(
+    () =>
+      loupeEast === null || loupeNorth === null ? null : { east: loupeEast, north: loupeNorth },
+    [loupeEast, loupeNorth],
+  );
   const ground = studio.picture.kind === 'sky' ? studio.picture.ground : null;
   const credit = useMemo(
     () => <StudioGoogleCredit ground={ground} zooms={zooms} words={words} />,
@@ -57,8 +78,8 @@ export function useGoogleCredit(studio: StudioScreen, words: StudioCanvasWords) 
   );
   const { refuseGround } = studio;
   const told = useMemo<GroundTold>(
-    () => ({ onFailed: refuseGround, onShownZooms: setZooms }),
-    [refuseGround],
+    () => ({ onFailed: refuseGround, onShownZooms: setZooms, loupe }),
+    [refuseGround, loupe],
   );
   return { credit, told };
 }

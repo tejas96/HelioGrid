@@ -74,7 +74,6 @@ export function StudioCanvas({
   const pins = useRef<HTMLDivElement>(null);
   const lidar = useCanvasLidar(studio, palette, pins);
   const still = useReducedMotion();
-  const google = useGoogleCredit(studio, words);
   const desktop = useDesktopShell();
   const footHolder = footHolderNow(studio);
   const { frame, top, bottom, room } = useChromeRoom(footRoomKey(studio, footHolder));
@@ -129,6 +128,7 @@ export function StudioCanvas({
     roofMarks.current?.revealAt(x, y);
   });
   const { fit, rigFit, reveal, frameOn, kept } = useCanvasFrame(studio, footHolder, room, frame);
+  const google = useGoogleCredit(studio, words, aim, drive);
   const footSlot = useFootSlot(phoneFoot);
 
   return (
