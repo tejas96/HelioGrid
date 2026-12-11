@@ -116,7 +116,7 @@ export function useRoofsPanel({
         copyRoof(roof);
       },
       deleteRow: (roof) => {
-        send({ kind: 'close_all' });
+        send({ kind: 'deleted', left: Math.max(0, (document?.roofs.length ?? 0) - 1) });
         deleteRoof(roof);
       },
     },
