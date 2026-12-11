@@ -52,7 +52,7 @@ export function clearGroundOf(picture: StudioPicture): ClearGround | null {
 }
 
 /** A layer's ground less its faded edges. */
-function clearOf(pieces: readonly GroundBox[]): ClearGround {
+export function clearOf(pieces: readonly GroundBox[]): ClearGround {
   const west = Math.min(...pieces.map((piece) => piece.west));
   const east = Math.max(...pieces.map((piece) => piece.east));
   const south = Math.min(...pieces.map((piece) => piece.south));

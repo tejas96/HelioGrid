@@ -27,6 +27,7 @@ import type { StudioDrive } from './StudioCameraRig';
 import { StudioCanvasHead } from './StudioCanvasHead';
 import { StudioFilePick } from './StudioFilePick';
 import { StudioFootSheet } from './StudioFootSheet';
+import { useGoogleCredit } from './StudioGoogleCredit';
 import { lidarShown, StudioLidarParts } from './StudioLidar';
 import { StudioLidarPins } from './StudioLidarPins';
 import { LidarRowsButton } from './StudioLidarRows';
@@ -81,11 +82,8 @@ export function StudioCanvas({
   const upright = useUpright(frame);
   const { picture, editing, moves, view, light, roofStep, road } = studio;
   // An upright phone's street photo holds the foot: the map is framed above it.
-  const roadBox = desktop === false && upright && road.view.open === 'beside';
-  const foot = useMemo(
-    () => footRefsOf(footHolder, bottom, roadBox),
-    [footHolder, bottom, roadBox],
-  );
+  const boxed = desktop === false && upright && road.view.open === 'beside';
+  const foot = useMemo(() => footRefsOf(footHolder, bottom, boxed), [footHolder, bottom, boxed]);
   const street = useStreetViewer(road, GOOGLE_MAPS_KEY);
   const roadMark = useRoadMark(road, street, words, drive);
   const pin = useRef<HTMLSpanElement>(null);
@@ -130,6 +128,7 @@ export function StudioCanvas({
     roofMarks.current?.revealAt(x, y);
   });
   const { fit, rigFit, reveal, frameOn, kept } = useCanvasFrame(studio, footHolder, room, frame);
+  const google = useGoogleCredit(studio, words, aim, drive);
   const footSlot = useFootSlot(phoneFoot);
 
   return (
@@ -185,6 +184,7 @@ export function StudioCanvas({
             lineUp={lineUp.scene}
             plan={studio.own.plan}
             road={roadMark}
+            groundTold={google.told}
           />
         </div>
         <StudioRoofMarks
@@ -257,6 +257,7 @@ export function StudioCanvas({
           onZoomIn={zoomIn}
           onZoomOut={zoomOut}
           zoomEnds={told.zoomEnds}
+          credit={google.credit}
         />
         <StudioLidarPins studio={sunless} words={words} page={lidar.pinsPage} drive={drive} />
         <StudioLidarWipe studio={steady} words={words} room={room} />

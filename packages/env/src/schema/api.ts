@@ -129,15 +129,26 @@ const apiEnvObject = z.object({
    * The server key for the map service a site's place is found with: address suggestions, a
    * suggested place and the address at a typed point. Held by the api alone — no app carries it.
    * Optional: unset, the place search answers that it is not available, and a person sets the
-   * place with typed coordinates. The studio's sky picture comes from the same key (Maps Static
-   * API); unset, the studio says there is no sky picture.
+   * place with typed coordinates. The studio's ground comes from the same key: it makes the Map
+   * Tiles session, and the fallback sky picture is fetched on it (Maps Static API); unset, the
+   * studio says there is no sky picture.
    */
   GOOGLE_MAPS_API_KEY: z.string().min(1).optional(),
   /**
-   * The server key's URL signing secret: set, every sky picture ask is signed, which Google's
-   * higher daily quota needs. Optional: unset, asks go unsigned and nothing else changes.
+   * The project's URL signing secret: set, every Static picture address is signed — the server's
+   * fallback asks and the browser's wide pictures — which Google's higher daily quota needs and
+   * which stops a copied browser key making pictures without our signature. Optional: unset,
+   * addresses go unsigned and nothing else changes.
    */
   GOOGLE_MAPS_SIGNING_SECRET: z.string().min(1).optional(),
+  /**
+   * The BROWSER key's own value — the web's `NEXT_PUBLIC_GOOGLE_MAPS_KEY`, public by construction
+   * and locked to this site's addresses in Google's console. The api writes it into the studio's
+   * ground addresses (a wide Static picture, signed with the secret above where it is set, and Map
+   * Tiles), which the browser loads from Google itself; the server key never leaves the api.
+   * Optional: unset, the studio falls back to the sky picture the api fetches on the server key.
+   */
+  GOOGLE_MAPS_BROWSER_KEY: z.string().min(1).optional(),
   /**
    * The Overpass server OpenStreetMap's building outlines are asked of where Google has no height
    * map (`T-M05-002`, part g). The public server is not for commercial use: production names a paid

@@ -1,7 +1,6 @@
 /// <reference lib="webworker" />
 
 import type {
-  DrawnOnPiece,
   SiteFitReader,
   SiteLineUpReader,
   SiteRoofReader,
@@ -22,6 +21,7 @@ import {
   streetSunlightOf,
   yearSunSamples,
 } from '@heliogrid/domain/studio-kernel';
+import type { DecodedPiece } from './hooks/use-site-reader';
 
 /**
  * The site's reads off the page's thread (`T-M05-002`, part g; `T-M05-002g`): each drawn roof on
@@ -56,7 +56,9 @@ type Ask =
   | {
       readonly id: number;
       readonly kind: 'line_up';
-      readonly input: Parameters<SiteLineUpReader>[0];
+      readonly input: Omit<Parameters<SiteLineUpReader>[0], 'pieces'> & {
+        readonly pieces: readonly DecodedPiece[];
+      };
     }
   | { readonly id: number; readonly kind: 'scan'; readonly input: Parameters<SiteScanReader>[0] }
   | {
@@ -73,10 +75,13 @@ function blobOf(image: string): Blob {
   return new Blob([bytes], { type });
 }
 
-/** A picture piece decoded to its pixels; `null` where it does not decode. */
-async function pixelsOf(piece: DrawnOnPiece): Promise<PicturePixels | null> {
+/**
+ * A picture piece decoded to its pixels; `null` where it does not decode. A `data:` picture is
+ * decoded here; Google's, which the page loaded, come as the page's bitmap.
+ */
+async function pixelsOf(piece: DecodedPiece): Promise<PicturePixels | null> {
   try {
-    const bitmap = await createImageBitmap(blobOf(piece.image));
+    const bitmap = piece.bitmap ?? (await createImageBitmap(blobOf(piece.image)));
     const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
     const context = canvas.getContext('2d');
     if (context === null) return null;

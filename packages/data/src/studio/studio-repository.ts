@@ -15,6 +15,7 @@ import type {
   SavedDocument,
   SaveSite,
   SiteDataWire,
+  SkyGroundWire,
   SkyPictureQuery,
   SkyPictureWire,
 } from '@heliogrid/contracts';
@@ -102,6 +103,12 @@ export interface StudioRepository {
   takeEditTurn(id: string): Promise<EditTurnWire>;
   /** The turn to edit given back. */
   giveEditTurn(id: string): Promise<void>;
+  /**
+   * The site's ground plan (`T-M05-002`): addresses of Google's pictures and tiles, which the
+   * browser loads from Google itself, or why there is none. An api older than it answers 404, read
+   * as a failure: the studio falls back to the sky picture.
+   */
+  skyGround(id: string, signal?: AbortSignal): Promise<SkyGroundWire>;
   /** The sky picture of the design's site, fetched now, or why there is none. */
   skyPicture(
     id: string,
@@ -195,6 +202,8 @@ export function createStudioRepository(api: ApiClient): StudioRepository {
           }),
         200,
       ),
+    skyGround: (id, signal) =>
+      bodyAt(() => routes.skyGround({ ...at(id), fetchOptions: { signal } }), 200),
     siteData: (id, signal) =>
       bodyAt(() => routes.siteData({ ...at(id), fetchOptions: { signal } }), 200),
     addPicture: async (id, body) => {

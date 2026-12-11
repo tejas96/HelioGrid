@@ -1,26 +1,10 @@
 'use client';
 import type { SkyPicturePiece } from '@heliogrid/contracts';
 import { useEffect, useState } from 'react';
-import { CanvasTexture, Color, SRGBColorSpace } from 'three';
-import { groundSide } from './camera-limits';
+import { groundPictureOf } from './ground-picture-build';
 import { useGroundTinted } from './ground-tint';
-import { fadeShare } from './picture-ground-room';
 import { GroundLayer, type GroundPicture } from './StudioGroundLayer';
 
-/** The texture side the GPU takes on every device we serve. */
-const TEXTURE_MAX_PX = 4_096;
-/** A pixel's red, green, blue and alpha. */
-const PIXEL_BYTES = 4;
-/** The edge colour is the mean of the outer ring of the picture shrunk to this many pixels a side. */
-const EDGE_SAMPLE_PX = 8;
-const CHANNEL_MAX = 255;
-/**
- * How far the ground beyond the picture leans from the picture's own ground colour to the page's:
- * a little, so it still reads as ground, never as an empty page round a card.
- */
-const SURROUND_TO_PAGE = 0.12;
-/** How sharp the picture stays when seen at a slant. */
-const ANISOTROPY = 8;
 /**
  * The order the ground's three layers are drawn in, before anything else in the scene: the plain
  * ground, the softer picture, the sharp one. They lie flat on the ground and are laid by this order
@@ -29,145 +13,9 @@ const ANISOTROPY = 8;
  */
 const LAYER_ORDER = { ground: -3, around: -2, sharp: -1 } as const;
 
-async function imageOf(source: string): Promise<HTMLImageElement> {
-  const image = new Image();
-  image.src = source;
-  await image.decode();
-  return image;
-}
-
-/**
- * The ground beyond the picture: the picture's own colour at its edge, leaning to the page's, so
- * the picture runs on into a calm ground that the haze takes into the page.
- */
-function surroundOf(canvas: HTMLCanvasElement, page: string): Color | null {
-  const small = document.createElement('canvas');
-  small.width = EDGE_SAMPLE_PX;
-  small.height = EDGE_SAMPLE_PX;
-  const context = small.getContext('2d');
-  if (context === null) return null;
-  context.drawImage(canvas, 0, 0, EDGE_SAMPLE_PX, EDGE_SAMPLE_PX);
-  const pixels = context.getImageData(0, 0, EDGE_SAMPLE_PX, EDGE_SAMPLE_PX).data;
-  const last = EDGE_SAMPLE_PX - 1;
-  const sum = [0, 0, 0];
-  let count = 0;
-  for (let y = 0; y <= last; y += 1) {
-    for (let x = 0; x <= last; x += 1) {
-      if (x !== 0 && x !== last && y !== 0 && y !== last) continue;
-      const at = (y * EDGE_SAMPLE_PX + x) * PIXEL_BYTES;
-      sum.forEach((total, channel) => {
-        sum[channel] = total + (pixels[at + channel] ?? 0);
-      });
-      count += 1;
-    }
-  }
-  const [red = 0, green = 0, blue = 0] = sum.map((total) => total / count / CHANNEL_MAX);
-  return new Color()
-    .setRGB(red, green, blue, SRGBColorSpace)
-    .lerp(new Color(page), SURROUND_TO_PAGE);
-}
-
-/**
- * The picture's sides fade into what lies under them: into the ground's colour (`edge`), or, when
- * `seeThrough`, to see-through — so the sharp picture runs on into the softer one under it.
- */
-function fadeEdges(
-  context: CanvasRenderingContext2D,
-  edge: string,
-  width: number,
-  height: number,
-  seeThrough: boolean,
-) {
-  const across = Math.round(width * fadeShare());
-  const along = Math.round(height * fadeShare());
-  const clear = edge.replace('rgb(', 'rgba(').replace(')', ', 0)');
-  // To see-through: each strip takes away what it covers, most at the outer edge.
-  if (seeThrough) context.globalCompositeOperation = 'destination-out';
-  const strips = [
-    { from: [0, 0], to: [across, 0], box: [0, 0, across, height] },
-    { from: [width, 0], to: [width - across, 0], box: [width - across, 0, across, height] },
-    { from: [0, 0], to: [0, along], box: [0, 0, width, along] },
-    { from: [0, height], to: [0, height - along], box: [0, height - along, width, along] },
-  ] as const;
-  for (const { from, to, box } of strips) {
-    const fade = context.createLinearGradient(from[0], from[1], to[0], to[1]);
-    fade.addColorStop(0, edge);
-    fade.addColorStop(1, clear);
-    context.fillStyle = fade;
-    context.fillRect(box[0], box[1], box[2], box[3]);
-  }
-  context.globalCompositeOperation = 'source-over';
-}
-
-/**
- * The pieces drawn onto one canvas at the provider's own pixels — never stretched or sharpened,
- * which would also darken the provider's marks in the photograph — as one texture: one draw call
- * however many pieces the provider sent. `over`: the picture lies over a softer one, so its holes
- * and its outer part are see-through; else they take the ground's colour. `strip`: the share of
- * each image's foot that carries the provider's credit, left off; the pieces' boxes are the ground
- * without it (`StudioPicture`'s `laid`).
- */
-async function groundPictureOf(
-  pieces: readonly SkyPicturePiece[],
-  page: string,
-  over: boolean,
-  strip: number,
-): Promise<GroundPicture | null> {
-  // A piece that does not decode is left out: the rest of the picture still lies on the ground.
-  const decoded = await Promise.allSettled(pieces.map((piece) => imageOf(piece.image)));
-  const kept = pieces.flatMap((piece, at) => {
-    const result = decoded[at];
-    return result?.status === 'fulfilled' ? [{ piece, image: result.value }] : [];
-  });
-  const [firstKept] = kept;
-  if (firstKept === undefined) return null;
-  const { piece: first, image: firstImage } = firstKept;
-  const west = Math.min(...pieces.map((piece) => piece.west));
-  const east = Math.max(...pieces.map((piece) => piece.east));
-  const south = Math.min(...pieces.map((piece) => piece.south));
-  const north = Math.max(...pieces.map((piece) => piece.north));
-  // The pieces are tiles of one grid: each lies at a whole column and row, at whole pixels — never
-  // at a part of a pixel, where every pixel of it would be blended with its neighbour once more.
-  const tileMetres = { across: first.east - first.west, along: first.north - first.south };
-  const columns = Math.round((east - west) / tileMetres.across);
-  const rows = Math.round((north - south) / tileMetres.along);
-  const tilePx = Math.min(
-    firstImage.naturalWidth,
-    Math.floor(TEXTURE_MAX_PX / Math.max(columns, rows)),
-  );
-  // Each piece's own pixels above its credit strip, at the size it is drawn.
-  const tileHighPx = Math.round(tilePx * (1 - Math.max(0, strip)));
-  const width = columns * tilePx;
-  const height = rows * tileHighPx;
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const context = canvas.getContext('2d');
-  if (context === null) return null;
-  context.imageSmoothingQuality = 'high';
-  for (const { piece, image } of kept) {
-    const column = Math.round((piece.west - west) / tileMetres.across);
-    const row = Math.round((north - piece.north) / tileMetres.along);
-    const keptPx = Math.round(image.naturalHeight * (1 - Math.max(0, strip)));
-    const at = [column * tilePx, row * tileHighPx] as const;
-    context.drawImage(image, 0, 0, image.naturalWidth, keptPx, at[0], at[1], tilePx, tileHighPx);
-  }
-  const surround = surroundOf(canvas, page);
-  if (surround === null) return null;
-  const edge = surround.getStyle();
-  if (!over) {
-    // A piece that did not decode leaves a hole: it reads as the ground around the picture.
-    context.globalCompositeOperation = 'destination-over';
-    context.fillStyle = edge;
-    context.fillRect(0, 0, width, height);
-    context.globalCompositeOperation = 'source-over';
-  }
-  fadeEdges(context, edge, width, height, over);
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = ANISOTROPY;
-  return { texture, edge: surround, west, east, south, north };
-}
+/** A layer as built: its picture, not yet, or `failed` where none of its pieces decoded. */
+type Built = GroundPicture | 'failed' | null;
+const pictureIn = (built: Built): GroundPicture | null => (built === 'failed' ? null : built);
 
 /** One layer of picture, built in the browser and given back when its pieces change or it leaves. */
 function useGroundPicture(
@@ -175,8 +23,8 @@ function useGroundPicture(
   page: string,
   over: boolean,
   strip: number,
-): GroundPicture | null {
-  const [ground, setGround] = useState<GroundPicture | null>(null);
+): Built {
+  const [ground, setGround] = useState<Built>(null);
   useEffect(() => {
     if (pieces.length === 0) {
       setGround(null);
@@ -186,7 +34,7 @@ function useGroundPicture(
     let made: GroundPicture | null = null;
     void groundPictureOf(pieces, page, over, strip).then((built) => {
       made = built;
-      if (live) setGround(built);
+      if (live) setGround(built ?? 'failed');
       else built?.texture.dispose();
     });
     return () => {
@@ -199,6 +47,12 @@ function useGroundPicture(
 
 /** How many draw-order places one picture's three layers take. */
 const LAYERS = 3;
+
+/**
+ * The draw order of a picture's sharp layer: the ground plan's tiles are drawn just after it, each
+ * zoom over the coarser ones (`StudioGroundTiles`). Laid under another picture, it is drawn first.
+ */
+export const sharpOrderOf = (under: boolean): number => LAYER_ORDER.sharp - (under ? LAYERS : 0);
 
 /**
  * The sky picture on the site's ground, at its place in metres from the pin: the softer picture
@@ -215,7 +69,25 @@ export function StudioPictureGround({
   light = 1,
   under: lower = false,
   onAround,
+  side,
+  seeThrough = false,
+  onGround = false,
+  onFailed,
 }: {
+  /** The plain ground's side under the picture, in metres: it covers the site's reach. */
+  side: number;
+  /**
+   * The ground plan's wide picture (`T-M05-002`): its edge fades see-through, into the wider
+   * picture once it shows, else into the plain ground.
+   */
+  seeThrough?: boolean;
+  /**
+   * Laid over the ground plan's layers (the straight-down picture): its edge fades into them and
+   * it lays no plain ground of its own.
+   */
+  onGround?: boolean;
+  /** Told when its pieces were given and none of them decoded (Google refused the picture). */
+  onFailed?: () => void;
   /** How much of the picture shows: under 1, the picture below it shows through (Compare). */
   opacity?: number;
   /** How bright it is drawn, still solid: under 1 darker (LiDAR's wait, on its dark stage). */
@@ -235,8 +107,13 @@ export function StudioPictureGround({
   onAround: (picture: GroundPicture | null) => void;
 }) {
   const ringed = around.length > 0;
-  const outer = useGroundPicture(around, page, false, strip);
-  const sharp = useGroundPicture(pieces, page, ringed, strip);
+  const outer = pictureIn(useGroundPicture(around, page, false, strip));
+  const built = useGroundPicture(pieces, page, ringed || seeThrough || onGround, strip);
+  const failed = built === 'failed';
+  const sharp = pictureIn(built);
+  useEffect(() => {
+    if (failed) onFailed?.();
+  }, [failed, onFailed]);
   useEffect(() => {
     onSharp(sharp);
     return () => onSharp(null);
@@ -248,7 +125,7 @@ export function StudioPictureGround({
   }, [laidAround, onAround]);
   // The plain ground lies under the surround, or under the sharp picture while the surround is not
   // built — or never is: the sharp picture's see-through edge never shows the bare stage.
-  const under = (ringed ? outer : null) ?? sharp;
+  const under = onGround ? null : ((ringed ? outer : null) ?? sharp);
   // The plain ground takes the hour's tint as the picture does (`GroundTint`).
   const surround = useGroundTinted(under?.edge ?? 1);
   if (sharp === null && under === null) return null;
@@ -260,7 +137,7 @@ export function StudioPictureGround({
           on LiDAR's dark stage, the stage is the ground beyond. */}
       {under === null || opacity < 1 || light < 1 ? null : (
         <mesh rotation-x={-Math.PI / 2} renderOrder={at(LAYER_ORDER.ground)}>
-          <planeGeometry args={[groundSide(), groundSide()]} />
+          <planeGeometry args={[side, side]} />
           <meshBasicMaterial
             ref={surround}
             toneMapped={false}

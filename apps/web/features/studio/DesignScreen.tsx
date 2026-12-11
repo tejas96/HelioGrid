@@ -41,6 +41,7 @@ import { workerSiteReaders } from './hooks/use-site-reader';
 import './studio-sheet.css';
 import './studio-motion.css';
 import './studio-tools.css';
+import './studio-credit.css';
 import './studio-foot-note.css';
 import './studio-view.css';
 import './studio-objects.css';

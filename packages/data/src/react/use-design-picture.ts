@@ -38,6 +38,7 @@ function skyReadOf(read: Read<SkyPictureWire>): SkyPictureRead {
   return { kind: 'ready', takenOn: read.value.takenOn };
 }
 
+import type { SkyGroundLaid } from './use-sky-ground';
 import { useTenantId } from './use-tenant-id';
 
 /** A design's own picture and its plan's lines, as the studio shows them (`T-M05-002d`). */
@@ -97,10 +98,16 @@ export function usePlanLines(picture: DesignPictureWire | null, page: number): R
 export function useStudioPicture(
   designId: string,
   document: StudioDocument | null,
-  skyRead: Read<SkyPictureWire>,
-  /** The sky picture read whichever shows: the sharpest one sets how close the camera comes. */
-  plainSky: Read<SkyPictureWire>,
+  reads: {
+    readonly skyRead: Read<SkyPictureWire>;
+    /** The sky picture read whichever shows: the sharpest one sets how close the camera comes. */
+    readonly plainSky: { readonly read: Read<SkyPictureWire> };
+    /** The ground plan the sky picture is drawn from, as the ground lays it; `null` on the fallback. */
+    readonly ground: SkyGroundLaid | null;
+  },
 ): { readonly sky: SkyPictureRead; readonly picture: StudioPicture } {
+  const { skyRead, ground } = reads;
+  const plainSky = reads.plainSky.read;
   const sky = useMemo(() => skyReadOf(skyRead), [skyRead]);
   const laid = document?.ownPicture ?? null;
   const read = useDesignPicture(designId, laid?.pictureId ?? null);
@@ -121,10 +128,10 @@ export function useStudioPicture(
     plainSky.kind === 'ready' && plainSky.value.kind === 'picture' ? plainSky.value : null;
   const sharpest = plain?.metresPerPixel ?? null;
   const picture = useMemo(() => {
-    const built = pictureOf(shown, skyRead, { read, laid }, skyLaid);
+    const built = pictureOf(shown, skyRead, { read, laid }, skyLaid, ground);
     if (built.kind === 'own') return { ...built, pieces };
     if (built.kind !== 'sky' || sharpest === null || sharpest >= built.metresPerPixel) return built;
     return { ...built, closestMetresPerPixel: sharpest };
-  }, [shown, skyRead, read, laid, skyLaid, pieces, sharpest]);
+  }, [shown, skyRead, read, laid, skyLaid, pieces, sharpest, ground]);
   return { sky, picture };
 }

@@ -17,7 +17,6 @@ import { useMemo, useReducer, useRef, useState } from 'react';
 import { lidarScanWaits } from './lidar-view';
 import { planOutlinesOf } from './own-picture-view';
 import { drawnStampOf } from './plain-sky';
-import { useRead } from './read';
 import { closingOf, lineActsOf, roofPlaceMoves } from './roof-place-moves';
 import { type RoofModelSeen, sheetHeightsWith } from './roof-scene-view';
 import { roofViewIn } from './roof-step-view-of';
@@ -70,7 +69,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const canEdit = opened?.canEdit === true;
 
   const opening = useStudioDocument(designId, ready, formats);
-  const { documentQuery, skyQuery, history, latest, setHistory, saving, queue, facts } = opening;
+  const { documentQuery, history, latest, setHistory, saving, queue, facts } = opening;
   const [pictureSeen, setPictureSeen] = useState(false);
   const [view, setView] = useState<StudioView>(OPENING_VIEW);
   const units = session.user?.unitPreference ?? 'metric';
@@ -91,8 +90,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const { change, system, full, closeFull } = changes;
 
   const document = history?.present ?? null;
-  const skyRead = useRead(skyQuery);
-  const { sky, picture } = useStudioPicture(designId, document, skyRead, opening.plainSky.read);
+  const { sky, picture } = useStudioPicture(designId, document, opening);
   /** The views and the rail wait for a roof that stands. */
   const roofClosed = (document?.roofs.length ?? 0) > 0;
   const views = useMemo(() => viewsOffered(roofClosed), [roofClosed]);
@@ -257,6 +255,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     document,
     // As the ground shows it: a held Turn slider turns your picture before it is kept.
     picture: own.picture,
+    refuseGround: opening.refuseGround,
     own: own.view,
     ownMoves: useStableMoves(own.moves),
     pictureUpdated: !pictureSeen && pictureUpdatedFor(document, sky, picture),

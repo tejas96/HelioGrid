@@ -26,6 +26,7 @@ import { useEffect, useMemo, useReducer, useRef } from 'react';
 import type { LineUpScreen } from './line-up-view';
 import { useStableMoves } from './stable-moves';
 import { pictureOf, type StudioEditing, type StudioPicture } from './studio-document-state';
+import type { SkyGroundLaid } from './use-sky-ground';
 
 /** Arrow keys pressed this close together are one Undo step (owner ruling, 29 Nov). */
 const KEYS_JOIN_MS = 600;
@@ -63,6 +64,8 @@ export function useLineUpSheet(input: {
   readonly view: StudioView;
   /** The Google sky picture, read for the whole opening: Compare lays it under the photo. */
   readonly plainSky: { readonly read: Read<SkyPictureWire> };
+  /** The ground plan it is drawn from, tiles and all; `null` on the fallback. */
+  readonly ground: SkyGroundLaid | null;
   readonly site: {
     readonly straightDown: boolean;
     readonly automatic: SiteLineUp | null;
@@ -202,9 +205,10 @@ export function useLineUpSheet(input: {
 
   const plainSky = input.plainSky.read;
   const comparing = sheet.open && sheet.compare < 1;
+  const { ground } = input;
   const under = useMemo(
-    () => (comparing ? pictureOf({ kind: 'sky' }, plainSky, NO_OWN, null) : null),
-    [comparing, plainSky],
+    () => (comparing ? pictureOf({ kind: 'sky' }, plainSky, NO_OWN, null, ground) : null),
+    [comparing, plainSky, ground],
   );
   const { shownLineUp } = site;
   const shift = useMemo(

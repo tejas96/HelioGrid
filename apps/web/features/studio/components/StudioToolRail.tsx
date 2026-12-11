@@ -65,7 +65,10 @@ export const StudioToolRail = memo(function StudioToolRail({
   onZoomIn,
   onZoomOut,
   zoomEnds,
+  credit,
 }: {
+  /** Google's logo and line, beside the zoom buttons (`StudioGoogleCredit`). */
+  credit: ReactNode;
   /** The studio, for the pencil and what it opens. */
   studio: ToolsStudio;
   /** The roofs standing and those waiting to be checked, for the Roofs button and the sun. */
@@ -161,6 +164,7 @@ export const StudioToolRail = memo(function StudioToolRail({
   // Zoom in over Zoom out, one pill at the right column's foot: in LiDAR too; grey at a limit.
   const zoomTools = (
     <div className="hg-studio-tools" data-side="right">
+      {credit}
       <Shown when={parts.zoom === 'shown'}>
         <StudioZoomPill ends={zoomEnds} words={words} onZoomIn={onZoomIn} onZoomOut={onZoomOut} />
       </Shown>

@@ -16,7 +16,7 @@ import { useViewMeeting } from '../hooks/use-view-meeting';
 import { driveOf, type StudioDrive } from './camera-drive';
 import { type CameraEnd, cameraEnd, fadeIfMovedFrom, inFlight } from './camera-fade';
 import type { FrameTo } from './camera-framing';
-import { type ClearGround, hazeOf, openingDistance, type Sharpness } from './camera-limits';
+import { type ClearGround, firstViewDistance, hazeOf, type Sharpness } from './camera-limits';
 import { rigZoomEnds } from './camera-moves';
 import {
   bindHands,
@@ -31,6 +31,7 @@ import {
 } from './camera-poses';
 import { type FrameKept, type Reveal, useFrameKept, useFrameOn } from './camera-reveal';
 import { SceneLens } from './scene-lens';
+import { keepPlanes, type SceneRoom } from './scene-room';
 
 export type { StudioDrive } from './camera-drive';
 export type { ClearGround } from './camera-limits';
@@ -53,7 +54,8 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   still,
   heldView,
   clear,
-  sharpness: { metresPerPixel, openingMetresPerPixel },
+  sharpness,
+  room,
   drive,
   onTurn,
   onZoomEnds,
@@ -85,6 +87,8 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   clear: ClearGround | null;
   /** The picture's ground per pixel: how close the camera comes, and what the first view opens on. */
   sharpness: Sharpness;
+  /** How big the scene is: the far plane grows with it (`sceneRoomOf`). */
+  room: SceneRoom;
   /** Filled with what the page's own controls ask of the camera. */
   drive: RefObject<StudioDrive | null>;
   /** Told the view's turn from north up, in radians, each time it changes. */
@@ -102,6 +106,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   sun: SunFrame | null;
 }) {
   const controls = useRef<CameraControlsImpl>(null);
+  const { metresPerPixel } = sharpness;
   const camera = useThree((three) => three.camera) as PerspectiveCamera;
   const size = useThree((three) => three.size);
   const invalidate = useThree((three) => three.invalidate);
@@ -151,11 +156,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
       fog.near = haze.near;
       fog.far = haze.far;
     }
-    const near = rig.distance * NEAR_SHARE;
-    if (camera.near !== near) {
-      camera.near = near;
-      camera.updateProjectionMatrix();
-    }
+    keepPlanes(camera, room, rig.distance, NEAR_SHARE);
     if (told.current !== rig.azimuthAngle) {
       told.current = rig.azimuthAngle;
       onTurn(rig.azimuthAngle);
@@ -248,8 +249,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
     const distance =
       fit !== null
         ? fitDistance(size, free, fitSpread(fit))
-        : (openingDistance(openingMetresPerPixel, size, window.devicePixelRatio) ??
-          fitDistance(size, free));
+        : firstViewDistance(sharpness, size, free, POSE[to].tilt, fitDistance(size, free));
     const { upM, ...middle } = fitMiddle(fit);
     // The picture fills the view where it can, but the camera may always stand far enough to
     // show every roof whole (`framed`): a site's roofs can lie wider than the picture's sharp

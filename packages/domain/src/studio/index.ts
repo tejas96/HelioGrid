@@ -264,6 +264,8 @@ export * from './site-sun-pick';
 export * from './site-sun-play';
 export * from './site-sun-shown';
 export * from './site-view';
+export * from './sky-ground';
+export * from './sky-ground-tiles';
 export { boxWithoutStrip, creditStripOf } from './sky-picture-credit';
 export { changeStepOf, type StepWalks, undoRedoIn } from './step-history';
 export {

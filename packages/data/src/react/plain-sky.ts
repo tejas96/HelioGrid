@@ -1,5 +1,5 @@
 'use client';
-import type { SkyPicturePiece, SkyPictureWire } from '@heliogrid/contracts';
+import type { SkyGround, SkyPicturePiece, SkyPictureWire } from '@heliogrid/contracts';
 import {
   type PictureStamp,
   type Read,
@@ -7,9 +7,8 @@ import {
   type StudioDocument,
   stampDrawnOn,
 } from '@heliogrid/domain';
-import type { UseQueryResult } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { useRead } from './read';
+import { lineUpPiecesOfGround } from './use-sky-ground';
 
 const NO_PIECES: readonly SkyPicturePiece[] = [];
 
@@ -35,26 +34,35 @@ export function lineUpPiecesOf(picture: LineUpSource): readonly SkyPicturePiece[
 
 /**
  * The Google sky picture, read for the whole opening whichever picture shows (`T-M05-002`): the
- * line-up is worked from its pieces, Compare lays it under the photo, and the first roof drawn on
- * the straight-down picture moved by a line-up keeps it as the picture it was drawn on.
+ * line-up is worked from its pieces — from the ground plan, Google's zoom 18, the picture today's
+ * roofs were lined up on — Compare lays it under the photo, and the first roof drawn on the
+ * straight-down picture moved by a line-up keeps it as the picture it was drawn on.
  */
-export function usePlainSky(query: UseQueryResult<SkyPictureWire>): {
+export function usePlainSky(
+  read: Read<SkyPictureWire>,
+  ground: SkyGround | null,
+): {
   readonly read: Read<SkyPictureWire>;
   /** The pieces the line-up reads from it; `null` while it is read, none where there is none. */
   readonly pieces: readonly SkyPicturePiece[] | null;
   readonly stamp: PictureStamp | null;
 } {
-  const read = useRead(query);
   const value = read.kind === 'ready' ? read.value : null;
   const waiting = read.kind === 'loading';
   return useMemo(() => {
     const google = value?.kind === 'picture' && value.source === 'google' ? value : null;
+    const lineUp =
+      ground !== null
+        ? lineUpPiecesOfGround(ground)
+        : google === null
+          ? null
+          : lineUpPiecesOf(google);
     return {
       read,
-      pieces: google !== null ? lineUpPiecesOf(google) : waiting ? null : NO_PIECES,
+      pieces: lineUp ?? (waiting ? null : NO_PIECES),
       stamp: google === null ? null : { source: google.source, takenOn: google.takenOn },
     };
-  }, [read, value, waiting]);
+  }, [read, value, waiting, ground]);
 }
 
 /** The picture the first roof keeps: the sky picture while a line-up moves the straight-down one. */

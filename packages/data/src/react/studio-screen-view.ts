@@ -96,6 +96,11 @@ export interface StudioScreen
   /** `null` until the document is read. */
   readonly document: StudioDocument | null;
   readonly picture: StudioPicture;
+  /**
+   * The browser could not load the ground plan's wide picture (Google refused it): the studio
+   * draws today's sky picture for the rest of this opening.
+   */
+  readonly refuseGround: () => void;
   readonly own: OwnPictureView; // Your picture and the plan (`T-M05-002d`).
   /** The picture the roofs were drawn on is newer now, and the note is not seen yet (board 5.1). */
   readonly pictureUpdated: boolean;
