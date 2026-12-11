@@ -1,5 +1,6 @@
 'use client';
 import type { SkyPicturePiece } from '@heliogrid/contracts';
+import type { GroundBox } from '@heliogrid/domain';
 import { CanvasTexture, Color, SRGBColorSpace } from 'three';
 import { fadeShare } from './picture-ground-room';
 import type { GroundPicture } from './StudioGroundLayer';
@@ -98,19 +99,56 @@ function fadeEdges(
   context.globalCompositeOperation = 'source-over';
 }
 
+/** A box of the ground, in metres east and north of the pin. */
+type Box = GroundBox;
+
+/**
+ * The part of a canvas laid over `box` that lies inside `square` (the square lies inside the
+ * picture: `groundRoomOf`), cut at whole pixels, and the ground that part covers.
+ */
+function cutTo(canvas: HTMLCanvasElement, box: Box, square: Box) {
+  const across = (east: number) =>
+    Math.round(((east - box.west) / (box.east - box.west)) * canvas.width);
+  const down = (north: number) =>
+    Math.round(((box.north - north) / (box.north - box.south)) * canvas.height);
+  const left = Math.max(0, across(square.west));
+  const right = Math.min(canvas.width, across(square.east));
+  const top = Math.max(0, down(square.north));
+  const foot = Math.min(canvas.height, down(square.south));
+  const cut = document.createElement('canvas');
+  cut.width = Math.max(1, right - left);
+  cut.height = Math.max(1, foot - top);
+  cut
+    .getContext('2d')
+    ?.drawImage(canvas, left, top, cut.width, cut.height, 0, 0, cut.width, cut.height);
+  const metresAcross = (box.east - box.west) / canvas.width;
+  const metresDown = (box.north - box.south) / canvas.height;
+  return {
+    canvas: cut,
+    box: {
+      west: box.west + left * metresAcross,
+      east: box.west + (left + cut.width) * metresAcross,
+      north: box.north - top * metresDown,
+      south: box.north - (top + cut.height) * metresDown,
+    },
+  };
+}
+
 /**
  * The pieces drawn onto one canvas at the provider's own pixels — never stretched or sharpened,
  * which would also darken the provider's marks in the photograph — as one texture: one draw call
  * however many pieces the provider sent. `over`: the picture lies over a softer one, so its holes
  * and its outer part are see-through; else they take the ground's colour. `strip`: the share of
  * each image's foot that carries the provider's credit, left off; the pieces' boxes are the ground
- * without it (`StudioPicture`'s `laid`).
+ * without it (`StudioPicture`'s `laid`). `square`: the picture is cut to it, its edge sharp, never
+ * faded (the ground plan's outermost picture in the top view, which shows the square whole).
  */
 export async function groundPictureOf(
   pieces: readonly SkyPicturePiece[],
   page: string,
   over: boolean,
   strip: number,
+  square: Box | null = null,
 ): Promise<GroundPicture | null> {
   // A piece that does not decode is left out: the rest of the picture still lies on the ground.
   const decoded = await Promise.allSettled(pieces.map((piece) => imageOf(piece.image)));
@@ -161,9 +199,13 @@ export async function groundPictureOf(
     context.fillRect(0, 0, width, height);
     context.globalCompositeOperation = 'source-over';
   }
-  fadeEdges(context, edge, width, height, over);
-  const texture = new CanvasTexture(canvas);
+  if (square === null) fadeEdges(context, edge, width, height, over);
+  const laid =
+    square === null
+      ? { canvas, box: { west, east, south, north } }
+      : cutTo(canvas, { west, east, south, north }, square);
+  const texture = new CanvasTexture(laid.canvas);
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = ANISOTROPY;
-  return { texture, edge: surround, west, east, south, north };
+  return { texture, edge: surround, ...laid.box };
 }

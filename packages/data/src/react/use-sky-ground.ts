@@ -148,15 +148,21 @@ export function skyGroundLaidOf(plan: SkyGround): SkyGroundLaid {
   return { plan, creditStrip, wide: laid(plan.wide), wider: laid(plan.wider) };
 }
 
-/** A tile as the ground lays it: its key, its zoom, its address and the ground it covers. */
+/**
+ * A tile as the ground lays it: its key, its zoom, its address, the ground it covers, and the part
+ * of it drawn — inside the ground the camera keeps to (`groundRoomOf`), so a tile across the edge
+ * never shows past it; `null` for a tile wholly outside.
+ */
 export interface GroundTile extends SkyPicturePiece {
   readonly key: string;
   readonly zoom: number;
+  readonly shown: GroundBox | null;
 }
 
 const groundTileOf = (laid: SkyGroundLaid, tile: LaidTile): GroundTile => ({
   key: tileKeyOf(tile),
   zoom: tile.zoom,
+  shown: boxShared(tile.box, groundRoomOf(laid)),
   ...tilePieceOf(laid.plan, tile),
 });
 
@@ -171,8 +177,19 @@ export function widerWantedFor(laid: SkyGroundLaid, view: TileView): boolean {
 }
 
 /**
+ * The ground the camera keeps to on the plan, and the only ground tiles are asked for: the site's
+ * reach — a square 730 m across for a roof design, 3 km for ground (the owner's rulings) — and
+ * never past the wider picture, where a thin strip of plain ground would cost tiles.
+ * Where the wider picture is narrower than the reach — a roof design north of about 17° N, and at
+ * its foot, where Google's credit is cut off — the square is the picture.
+ */
+export const groundRoomOf = (laid: SkyGroundLaid): GroundBox =>
+  boxShared(laid.plan.reach, laid.wider) ?? laid.plan.reach;
+
+/**
  * The tiles a view loads (domain's `viewTilesOf`), over the wide and wider pictures as laid; none
- * under a picture lying over the ground (`over`, the straight-down one).
+ * under a picture lying over the ground (`over`, the straight-down one), and none past the ground
+ * the camera keeps to (`groundRoomOf`), which the top view's farthest shows whole with room round.
  */
 export function viewTilesOfGround(
   laid: SkyGroundLaid,
@@ -186,7 +203,7 @@ export function viewTilesOfGround(
   }));
   const ground = {
     pin: plan.pin,
-    reach: plan.reach,
+    reach: groundRoomOf(laid),
     areas: plan.zoomAreas,
     under,
     over: over === null ? [] : [over],
@@ -208,13 +225,18 @@ export function roofPatchOfGround(
   );
 }
 
-/** The loupe's 2 × 2 tiles round a spot at a zoom (it magnifies, so one zoom sharper is asked). */
+/**
+ * The loupe's 2 × 2 tiles round a spot at a zoom (it magnifies, so one zoom sharper is asked); none
+ * past the ground the camera keeps to.
+ */
 export function loupeTilesOfGround(
   laid: SkyGroundLaid,
   spot: GroundPoint,
   zoom: number,
 ): readonly GroundTile[] {
-  return tilesRound(laid.plan.pin, spot, zoom, 2).map((tile) => groundTileOf(laid, tile));
+  return tilesRound(laid.plan.pin, spot, zoom, 2)
+    .map((tile) => groundTileOf(laid, tile))
+    .filter((tile) => tile.shown !== null);
 }
 
 /**
@@ -242,14 +264,6 @@ export function groundCreditOf(laid: SkyGroundLaid, zooms: readonly number[]): s
 
 /** Google's line: its opening ("Imagery ©2026"), then its owners, comma separated. */
 const CREDIT_LINE = /^(.*?©\s*\d{4})\s+(.*)$/;
-
-/**
- * The ground the camera keeps to on the plan: the site's reach — about 1.5 km across for a roof
- * design, 3 km for ground (the owner's ruling of 11 Dec 2026) — and never past the wider picture,
- * where a thin strip of plain ground would cost tiles.
- */
-export const groundRoomOf = (laid: SkyGroundLaid): GroundBox =>
-  boxShared(laid.plan.reach, laid.wider) ?? laid.plan.reach;
 
 /** Whether a roof patch's tiles still cover the standing roofs: else it is built again. */
 export function patchHolds(tiles: readonly GroundTile[], roofs: GroundBox | null): boolean {

@@ -88,10 +88,10 @@ export const roofsPictureComing = (
 
 /**
  * The camera's room: the scan's ground while the scan shows in place of the picture, in LiDAR;
- * on the ground plan, the site's reach — out to about 1.5 km across for a roof design and 3 km for
- * ground (the owner's ruling of 11 Dec 2026), the wider picture and the tiles showing past the wide
- * one — inside the wider picture; else the sky picture's sharp ground. The plan lies at the sky picture's place, stretched by
- * the design's own scale (`designScale`) whichever picture shows.
+ * on the ground plan, the site's reach — a square 730 m across for a roof design and 3 km for
+ * ground (the owner's rulings), the wider picture and the tiles showing past the wide one — inside
+ * the wider picture; else the sky picture's sharp ground. The plan lies at the sky picture's place,
+ * stretched by the design's own scale (`designScale`) whichever picture shows.
  */
 export function cameraRoomOf(
   scanGround: ClearGround | null,

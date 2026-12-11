@@ -4,8 +4,8 @@ import type { DesignMount } from './vocabulary';
 
 /**
  * The studio's ground (`T-M05-002`, the owner's plan of 11 Dec 2026): one wide Google picture sized
- * by the design's mount, one four times wider for zooming out, and Google's sharp tiles only where
- * a person zooms in. Every zoom here is Google's, drawn at twice the density: a zoom-z picture or
+ * by the design's mount, a wider one for zooming out, and Google's sharp tiles only where a person
+ * zooms in. Every zoom here is Google's, drawn at twice the density: a zoom-z picture or
  * tile holds 512 pixels where Google's zoom-z world holds 256 points, so zoom 20 is about 7 cm a
  * pixel at India's latitudes.
  */
@@ -32,14 +32,18 @@ const RADIANS = Math.PI / HALF_TURN;
  * side), or open land (zoom 16, about 1.46 km).
  */
 const WIDE_ZOOM: Record<DesignMount, number> = { roof: 18, ground: 16 };
-/** The wider picture is this many zooms coarser: four times the land, for zooming out. */
-const WIDER_STEP = 2;
 /**
- * The farthest a person zooms out, as the ground's width across (the owner's ruling of 11 Dec
- * 2026): about 1.5 km for a roof design and 3 km for a ground design. The ground beyond is never
- * shown, so nothing is asked of it.
+ * The wider picture is this many zooms coarser, for zooming out: a roof design's one zoom — zoom 17,
+ * about 730 m a side at 17° N, its reach's width, and narrower farther north (670 m at Delhi), where
+ * the picture bounds the camera (`groundRoomOf`) — and a ground design's two, zoom 14.
  */
-const REACH_ACROSS_M: Record<DesignMount, number> = { roof: 1_500, ground: 3_000 };
+const WIDER_STEP: Record<DesignMount, number> = { roof: 1, ground: 2 };
+/**
+ * The farthest a person zooms out, as the ground's width across (the owner's rulings): a square
+ * 730 m across for a roof design — 365 m each way from the pin — and 3 km for a ground design. The
+ * ground beyond is never shown, so nothing is asked of it.
+ */
+const REACH_ACROSS_M: Record<DesignMount, number> = { roof: 730, ground: 3_000 };
 /** Google's sharpest-zoom areas are asked for the reach and this share more on every side. */
 const AREAS_MARGIN_SHARE = 0.1;
 
@@ -115,8 +119,9 @@ export function wideZoomOf(mount: DesignMount, sharpestAtPin: number): number {
   return Math.min(WIDE_ZOOM[mount], sharpestAtPin);
 }
 
-/** The wider picture's zoom, for zooming out past the wide one. */
-export const widerZoomOf = (wideZoom: number): number => wideZoom - WIDER_STEP;
+/** The wider picture's zoom by the design's mount, for zooming out past the wide one. */
+export const widerZoomOf = (mount: DesignMount, wideZoom: number): number =>
+  wideZoom - WIDER_STEP[mount];
 
 /** The ground a design may show: a square round the pin, as wide as the farthest zoom out. */
 export function reachOf(mount: DesignMount): GroundBox {

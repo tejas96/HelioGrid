@@ -15,12 +15,12 @@ const TEST_HOST = 'https://ground.invalid';
 const TEST_SESSION_MS = 1_209_600_000;
 /** The test pictures' zooms and half-sides in metres: a roof design's wide and wider pictures. */
 const WIDE = { zoom: 18, half: 200 } as const;
-const WIDER = { zoom: 16, half: 800 } as const;
+const WIDER = { zoom: 17, half: 365 } as const;
 /** A test picture's side in pixels. */
 const SIDE_PX = 1_280;
 
 /**
- * The test suites' ground plan: every pin has a wide picture 400 m across and a wider one 1.6 km
+ * The test suites' ground plan: every pin has a wide picture 400 m across and a wider one 730 m
  * across, at test addresses, except one at `uncoveredLatitude`.
  */
 export class MemorySkyGroundSource implements SkyGroundSource {

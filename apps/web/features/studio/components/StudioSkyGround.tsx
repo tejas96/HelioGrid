@@ -1,6 +1,7 @@
 'use client';
 import {
   type GroundTile,
+  groundRoomOf,
   loupeTilesOfGround,
   patchHolds,
   roofPatchOfGround,
@@ -74,10 +75,11 @@ function RoofPatch({
 
 /**
  * The site's ground from its ground plan (`T-M05-002`, the owner's plan of 11 Dec 2026): Google's
- * wide picture, the picture four times wider round it once the view shows ground past the wide
- * one, and Google's sharp tiles where the top view stretches the picture under them. It lies at
- * the sky picture's place, stretched about the pin by the design's own scale (`scale`); laid
- * `under` another picture (the straight-down one, or your own in Compare) it is drawn first.
+ * wide picture, the wider one round it once the view shows ground past the wide one — in the top
+ * view its edge sharp on the page round it, in 3D faded into the plain ground — and Google's sharp
+ * tiles where the top view stretches the picture under them. It lies at the sky picture's place, stretched about the pin by
+ * the design's own scale (`scale`); laid `under` another picture (the straight-down one, or your
+ * own in Compare) it is drawn first.
  */
 export const StudioSkyGround = memo(function StudioSkyGround({
   laid,
@@ -134,6 +136,11 @@ export const StudioSkyGround = memo(function StudioSkyGround({
     if (wanted) setWiderShown(true);
   }, [wanted]);
   const wide = useMemo(() => [laid.wide], [laid]);
+  // The square the camera keeps to: in the top view the wider picture is cut to it, and the tiles
+  // are laid afresh should it change (a design's mount changed), so none keeps an old cut.
+  const { west, south, east, north } = groundRoomOf(laid);
+  const square = useMemo(() => ({ west, south, east, north }), [west, south, east, north]);
+  const squareKey = `${west} ${south} ${east} ${north}`;
   const around = useMemo(() => (widerShown ? [laid.wider] : []), [laid, widerShown]);
   const tiles = useMemo(() => {
     if (view === null) return NO_TILES;
@@ -158,6 +165,7 @@ export const StudioSkyGround = memo(function StudioSkyGround({
         page={page}
         side={side}
         seeThrough
+        pageRound={top ? square : null}
         under={under}
         light={light}
         onSharp={onSharp}
@@ -184,6 +192,7 @@ export const StudioSkyGround = memo(function StudioSkyGround({
         />
       )}
       <StudioGroundTiles
+        key={squareKey}
         tiles={tiles}
         session={laid.plan.tiles.address}
         wideZoom={laid.plan.wide.zoom}

@@ -100,13 +100,14 @@ export const StudioCameraRig = memo(function StudioCameraRig({
    * sheet's room or the roof's height would ask wait for it to be let go.
    */
   arrowHeld: boolean;
-  /** LiDAR is on: the camera may stand out over the scan's whole ground. */
+  /** LiDAR is on: the camera may stand out over the scan's whole ground and look anywhere on it. */
   lidar: boolean;
   /** The time strip is open: its view frames the day's path over the roofs; `null` while closed. */
   sun: SunFrame | null;
 }) {
   const controls = useRef<CameraControlsImpl>(null);
-  const { metresPerPixel } = sharpness;
+  const { metresPerPixel, openingClear } = sharpness;
+  const square = openingClear !== null;
   const camera = useThree((three) => three.camera) as PerspectiveCamera;
   const size = useThree((three) => three.size);
   const invalidate = useThree((three) => three.invalidate);
@@ -119,7 +120,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   const held = clear !== null;
   const box = held ? { west, east, south, north } : null;
   const near = fit?.near === true;
-  const inputs = { clear: box, metresPerPixel, size, free, still, whole: lidar, near };
+  const inputs = { clear: box, metresPerPixel, size, free, still, view, lidar, square, near };
   const framing = useCameraFraming(inputs);
   const { width, height } = size;
   const { top: barTop, bottom: barBottom } = free;
@@ -206,15 +207,15 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   useLookHeight(controls, posed, framing.lookUp, fit?.upM ?? 0, still, arrowHeld, invalidate);
   const holdFor = useCameraHolds(controls, map, arrowHeld);
 
-  // LiDAR's limits are the scan's whole ground, not the picture's: worked afresh either way. Its
-  // tilt is the one every 3D view keeps, so the view stays as the person left it.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: LiDAR or the Objects step turning on or off changes them
+  // LiDAR's limits are the scan's whole ground, and the top view's the whole square: worked afresh
+  // either way. LiDAR's tilt is the one every 3D view keeps, so the view stays as it was left.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: LiDAR, the view, the square or the Objects step changing changes them
   useEffect(() => {
     const rig = controls.current;
     if (rig === null || posed.current === null) return;
     framing.reset(rig);
     invalidate();
-  }, [lidar, near]);
+  }, [lidar, view, square, near]);
 
   // The time strip opened out of the top view frames the day's path; closed, the person has the
   // view they had before it — or, where they moved the sun's view, that one (`viewAfterSun`).

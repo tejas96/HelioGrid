@@ -40,10 +40,10 @@ export const skyGroundCreditSchema = z.object({
 
 /**
  * The site's ground as the studio draws it, or why it cannot: one wide picture sized by the
- * design's mount, one four times wider for zooming out, and the tiles' address, sharpest-zoom
- * areas and credit lines, for the sharp tiles loaded where a person zooms in. Nothing of it is
- * stored by us; the browser loads every picture and tile from Google, which lets it keep them 24
- * hours. A design with no ground plan falls back to the sky picture route.
+ * design's mount, a wider one for zooming out (`widerZoomOf`), and the tiles' address,
+ * sharpest-zoom areas and credit lines, for the sharp tiles loaded where a person zooms in.
+ * Nothing of it is stored by us; the browser loads every picture and tile from Google, which lets
+ * it keep them 24 hours. A design with no ground plan falls back to the sky picture route.
  */
 export const skyGroundSchema = z.discriminatedUnion('kind', [
   z.object({
