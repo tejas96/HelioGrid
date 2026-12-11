@@ -1,14 +1,17 @@
+import type { BuildingAnswer } from '@heliogrid/contracts';
 import { type SiteDataWire, studioDocumentSchema } from '@heliogrid/contracts';
 import {
   type AreaRef,
   type Coordinate,
   coordinateOf,
+  type GroundPoint,
+  groundOf,
   type Roof,
   roofMiddle,
   type SiteDataCredit,
   type SiteDataGap,
 } from '@heliogrid/domain';
-import { roofGroupsOf } from '@heliogrid/domain/studio-kernel';
+import { roofGroupsOf, snappedRadius } from '@heliogrid/domain/studio-kernel';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { PinoLogger } from 'nestjs-pino';
 import { OutboxDispatcher } from '../../common/temporal/outbox.dispatcher';
@@ -21,7 +24,8 @@ import {
   heightsAnswerOf,
   noHeights,
 } from './internal/site-data-answer';
-import { keys, snapped, snappedRadius } from './internal/site-data-kept';
+import { keys, snapped } from './internal/site-data-kept';
+import { boxHolds } from './internal/site-data-near';
 import { siteTimeZoneAt } from './internal/site-time-zone';
 import { StudioDocumentRepository } from './studio.document.repository';
 import { StudioRepository } from './studio.repository';
@@ -30,6 +34,22 @@ import { type CallFacts, StudioSiteSources } from './studio.site-sources.service
 
 /** A group this tight is asked at the sharpest detail: a dormer's and a tank's edges keep. */
 const SHARPEST_RADIUS_M = 60;
+
+/**
+ * The building the pin stands on, as Google boxed it, on the pin's ground; none where the answer
+ * at the pin is a neighbour's — the pin outside its box — or there is none.
+ */
+function pinBuildingOf(pin: Coordinate, answer: BuildingAnswer | null): GroundPoint[] {
+  if (answer === null) return [];
+  const { southWest, northEast } = answer.box;
+  if (!boxHolds(answer.box, pin)) return [];
+  return [
+    southWest,
+    { latitude: southWest.latitude, longitude: northEast.longitude },
+    northEast,
+    { latitude: northEast.latitude, longitude: southWest.longitude },
+  ].map((corner) => groundOf(pin, corner));
+}
 
 /**
  * The site data of a design (`T-M05-002`, part g): read inside the request that opens the studio,
@@ -126,7 +146,6 @@ export class StudioSiteDataService {
     }
     const standing = roofs.filter((roof) => roof.on === undefined && roof.partOf === undefined);
     const middles = standing.map((roof) => roofMiddle(roof.corners));
-    const groups = roofGroupsOf(middles);
     const points = new Map<string, Coordinate>();
     for (const at of [pin, ...middles.map((middle) => coordinateOf(pin, middle))]) {
       // Google answers the one building nearest a point: asked where the roof is, never snapped.
@@ -136,6 +155,13 @@ export class StudioSiteDataService {
       [...points.values()].map((at) => this.sources.buildingAt(at, call)),
     );
     const sharpest = buildings.some((building) => building?.quality === 'high');
+    // One call holds the property and what stands beside it: the pin's building and every roof's
+    // ends, 50 m past them, so the first call is the one the design keeps (owner ruling).
+    const pinBuilding = pinBuildingOf(pin, buildings[0] ?? null);
+    const groups = roofGroupsOf(
+      standing.map((roof) => roof.corners),
+      pinBuilding,
+    );
     const read = await Promise.all(
       groups.map(async (group, i): Promise<GroupMap | null> => {
         // The sharpest map is costly in bytes: asked at its group's own middle, never wider
@@ -152,10 +178,8 @@ export class StudioSiteDataService {
           call,
         );
         if (served === null) return null;
-        // The group about the pin notes its map, where the straight-down picture is read.
-        if (Math.hypot(group.middle.east, group.middle.north) <= group.radiusM) {
-          await this.sources.notePinMap(pin, served.key, call.now);
-        }
+        // The pin's group notes its map, where the straight-down picture is read.
+        if (i === 0) await this.sources.notePinMap(pin, served.key, call.now);
         return { group: i, map: served.map };
       }),
     );

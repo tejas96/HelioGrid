@@ -43,8 +43,9 @@ import { useStreetSunlight } from './use-street-sunlight';
 import type { StepsInHand } from './use-studio-objects';
 
 /**
- * The site data, and each drawn roof standing at the height map's height: laid into every state of
- * the history, never saved for a read alone — the next change saves it with the design (`F4-15`).
+ * The site data, and each drawn roof at the height map's height, laid into every state of the
+ * history. An opening that changed nothing never saves a read alone (`F4-15`: a second copy open is
+ * never refused); one that did saves the heights its change moved, read at the line-up in force.
  */
 export function useSiteHeights(input: {
   readonly designId: string;
@@ -53,6 +54,8 @@ export function useSiteHeights(input: {
   readonly latest: { current: History<StudioDocument> | null };
   readonly setHistory: (next: History<StudioDocument>) => void;
   readonly saving: StudioSaveState;
+  /** The one queue that saves each change. */
+  readonly queue: { readonly put: (document: StudioDocument) => void };
   readonly facts: RoofFacts;
   /** A person's change, saved; refused where the reader may not edit. */
   readonly change: (next: History<StudioDocument>) => void;
@@ -116,7 +119,10 @@ export function useSiteHeights(input: {
     const next = historyWithSiteHeights(history, site.reads, facts);
     if (next === history) return;
     setHistory(next);
-  }, [history, site.reads, facts, setHistory]);
+    const changedHere = history.past.length > 0 || history.future.length > 0; // an Undo or Redo step
+    const moved = next.present !== history.present && changedHere;
+    if (input.editable && site.readsCurrent && moved) input.queue.put(next.present);
+  }, [history, site.reads, site.readsCurrent, facts, setHistory, input.editable, input.queue]);
   // The site's eaves: the heights a roof's height slider pulls to.
   const data = site.read.kind === 'ready' ? site.read.value : null;
   // Moved with the map by the line-up in force, as the roofs' reads are.

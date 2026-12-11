@@ -11,7 +11,7 @@ import {
   type SkyPictureWire,
   studioDocumentSchema,
 } from '@heliogrid/contracts';
-import { EMPTY_STUDIO_DOCUMENT } from '@heliogrid/domain';
+import { EMPTY_STUDIO_DOCUMENT, type GroundPoint } from '@heliogrid/domain';
 import { HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { PinoLogger } from 'nestjs-pino';
 import type { Act } from '../../common/auth/session-context';
@@ -194,7 +194,9 @@ export class StudioDocumentService {
     const pin = facts.site.pin;
     if (pin === null) return { kind: 'none', gap: 'not_covered' };
     // Google's straight-down picture comes from the site's kept height data: no new call.
-    if (view === 'straight_down') return this.siteSources.straightDownAt(pin, Date.now());
+    if (view === 'straight_down') {
+      return this.siteSources.straightDownAt(pin, Date.now(), await this.roofsOf(reader, designId));
+    }
     if (!this.pictures.setUp) return { kind: 'none', gap: 'not_set_up' };
     if (!this.fetches.take(reader.actorId, Date.now())) {
       this.logger.warn({ designId }, 'the sky picture cap was reached for a person');
@@ -221,5 +223,15 @@ export class StudioDocumentService {
       this.logger.warn({ reason }, 'the sky picture source did not answer');
       return { kind: 'none', gap: 'not_answered' };
     }
+  }
+
+  /**
+   * Every roof's corners as stored: the straight-down picture reaches past them. A roof that stands
+   * on another lies inside it, so it never widens the picture.
+   */
+  private async roofsOf(reader: LeadReader, designId: string): Promise<GroundPoint[][]> {
+    const row = await this.documents.documentOf(reader, designId);
+    if (row === null || row === undefined) return [];
+    return studioDocumentSchema.parse(row.body).roofs.map((roof) => [...roof.corners]);
   }
 }

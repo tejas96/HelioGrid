@@ -29,6 +29,8 @@ const BUILDING_REACH_M = 50;
 const SAME_BUILDING_M = 0.5;
 /** A kept map serves a call made elsewhere when it holds the call's whole area, to this inside. */
 const EDGE_M = 1;
+/** Two calls' middles this close are one place: the same snapped point, asked at two sizes. */
+const SAME_PLACE_M = 1;
 
 /** Where today's rule asks a group's height map, and which kept maps may serve it instead. */
 export interface MapCall {
@@ -36,8 +38,8 @@ export interface MapCall {
   readonly radiusM: number;
   readonly sharpest: boolean;
   /**
-   * Only a map asked round this same middle serves it: the pin's group, whose map's middle is the
-   * site's datum — the ground of the building there — that a saved line-up's lift counts from.
+   * The pin's group: asked at its own size, which already holds the property and 50 m round it,
+   * where a far group is asked wider; served only by a map asked round its own place.
    */
   readonly ownMiddle: boolean;
 }
@@ -56,7 +58,7 @@ const metresApart = (a: Coordinate, b: Coordinate) => {
   return Math.hypot(by.east, by.north);
 };
 
-const boxHolds = (box: CoordinateBox, at: Coordinate) =>
+export const boxHolds = (box: CoordinateBox, at: Coordinate) =>
   at.latitude >= box.southWest.latitude &&
   at.latitude <= box.northEast.latitude &&
   at.longitude >= box.southWest.longitude &&
@@ -115,6 +117,12 @@ function buildingAtPoint<T extends { readonly answer: KeptAnswer }>(
 function lineMayHold(line: MapLine, at: Coordinate, reachM: number): boolean {
   const by = groundOf(line.middle, at);
   return Math.abs(by.east) + reachM <= line.radiusM && Math.abs(by.north) + reachM <= line.radiusM;
+}
+
+/** Whether two calls' middles are one place. */
+function samePlace(a: Coordinate, b: Coordinate): boolean {
+  const by = groundOf(a, b);
+  return Math.hypot(by.east, by.north) <= SAME_PLACE_M;
 }
 
 /** Whether a kept map's own grid holds `reachM` round `at`, on every side. */
@@ -206,7 +214,11 @@ export class SiteDataStore {
     return buildingAtPoint(at, known);
   }
 
-  /** A kept map of the same detail whose grid holds all a call would bring; else `null`. */
+  /**
+   * A kept map of the same detail whose grid holds all a call would bring; else `null`. The pin's
+   * call takes only one asked round its own place, whatever its size: the straight-down picture the
+   * studio lines the map up by is read round a map's own middle.
+   */
   async mapNear(
     call: MapCall,
     opening: Opening,
@@ -216,7 +228,8 @@ export class SiteDataStore {
       (line): line is MapLine =>
         line.kind === 'map' &&
         line.sharpest === call.sharpest &&
-        lineMayHold(line, call.at, reachM),
+        lineMayHold(line, call.at, reachM) &&
+        (!call.ownMiddle || samePlace(line.middle, call.at)),
     );
     for (const { key } of lines) {
       const map = await this.once(opening, key, () => this.read(key, keptHeightMapSchema));
