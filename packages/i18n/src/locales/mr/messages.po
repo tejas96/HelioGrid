@@ -4003,12 +4003,12 @@ msgid "A good moment to call. No message delivery is claimed."
 msgstr "कॉल करण्याची चांगली वेळ आहे. संदेश पोहोचल्याचा दावा केला जात नाही."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-height.ts:20
+#: src/copy/studio-height.ts:18
 msgid "A height is at least {height}."
 msgstr "उंची किमान {height} असावी."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-height.ts:21
+#: src/copy/studio-height.ts:19
 msgid "A height is at most {height}."
 msgstr "उंची जास्तीत जास्त {height} असावी."
 
@@ -5377,7 +5377,7 @@ msgid "Any manager"
 msgstr "कोणताही मॅनेजर"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:124
+#: src/copy/studio-sheet.ts:122
 msgid "Any shape"
 msgstr "कोणताही आकार"
 
@@ -6451,7 +6451,7 @@ msgid "Business profile saved"
 msgstr "व्यवसाय प्रोफाइल जतन केली"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:128
+#: src/copy/studio-sheet.ts:126
 msgid "Butterfly"
 msgstr "बटरफ्लाय"
 
@@ -7353,7 +7353,7 @@ msgstr "बंद करा"
 #: src/copy/proposal-defaults-words.ts:66
 #: src/copy/roles-reference.ts:41
 #: src/copy/shell.ts:52
-#: src/copy/studio-height.ts:18
+#: src/copy/studio-height.ts:17
 #: src/copy/studio-objects.ts:83
 #: src/copy/studio-picture.ts:34
 #: src/copy/studio-roof-list.ts:48
@@ -8439,7 +8439,7 @@ msgid "Current plan"
 msgstr "सध्याचा प्लॅन"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:127
+#: src/copy/studio-sheet.ts:125
 msgid "Curved"
 msgstr "वक्र"
 
@@ -9146,7 +9146,7 @@ msgid "Does {name} know someone who wants solar?"
 msgstr "{name} यांच्या ओळखीत कोणाला सोलर हवा आहे का?"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:131
+#: src/copy/studio-sheet.ts:129
 msgid "Dome"
 msgstr "घुमट"
 
@@ -9176,7 +9176,7 @@ msgstr "झाले"
 #: src/copy/proposal-builder-sheets.ts:272
 #: src/copy/proposal-defaults-words.ts:28
 #: src/copy/studio-canvas.ts:53
-#: src/copy/studio-height.ts:17
+#: src/copy/studio-height.ts:16
 #: src/copy/studio-objects.ts:82
 msgid "Done"
 msgstr "झाले"
@@ -9312,21 +9312,6 @@ msgstr "छत ओढून तिच्या इमारतीवर ठे�
 #: src/copy/studio-road.ts:52
 msgid "Drag the roof’s edge"
 msgstr "छताची कड ओढा"
-
-#. js-lingui-explicit-id
-#: src/copy/studio-height.ts:19
-msgid "Drag to change the height of {name}"
-msgstr "{name} ची उंची बदलण्यासाठी ओढा"
-
-#. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:94
-msgid "Drag to change the ridge’s height"
-msgstr "कळसाची उंची बदलण्यासाठी ओढा"
-
-#. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:93
-msgid "Drag to change this side’s parapet height"
-msgstr "या बाजूच्या कठड्याची उंची बदलण्यासाठी ओढा"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-length.ts:17
@@ -9542,7 +9527,7 @@ msgid "Earlier versions are kept as they were sent"
 msgstr "आधीची व्हर्जन पाठवली तशीच ठेवली जातात"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:137
+#: src/copy/studio-sheet.ts:135
 msgid "east"
 msgstr "पूर्व"
 
@@ -9552,7 +9537,7 @@ msgid "East"
 msgstr "पूर्व"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:106
+#: src/copy/studio-sheet.ts:104
 msgid "Eave raised by"
 msgstr "पागोळी किती वर"
 
@@ -10465,7 +10450,7 @@ msgid "Flag pole"
 msgstr "झेंड्याचा खांब"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:120
+#: src/copy/studio-sheet.ts:118
 msgid "Flat"
 msgstr "सपाट"
 
@@ -10770,7 +10755,7 @@ msgid "G+{floor}"
 msgstr "G+{floor}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:122
+#: src/copy/studio-sheet.ts:120
 msgid "Gable"
 msgstr "गेबल"
 
@@ -10780,7 +10765,7 @@ msgid "Gable end"
 msgstr "गेबल टोक"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:130
+#: src/copy/studio-sheet.ts:128
 msgid "Gambrel"
 msgstr "गॅम्ब्रेल"
 
@@ -11605,7 +11590,7 @@ msgstr "कमाल DC व्होल्टेज (V)"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-sheet.ts:87
-#: src/copy/studio-sheet.ts:123
+#: src/copy/studio-sheet.ts:121
 msgid "Hip"
 msgstr "हिप"
 
@@ -14046,7 +14031,7 @@ msgid "Mangalore tile"
 msgstr "मंगलोरी कौल"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:129
+#: src/copy/studio-sheet.ts:127
 msgid "Mansard"
 msgstr "मॅनसार्ड"
 
@@ -14475,7 +14460,7 @@ msgid "Money summary"
 msgstr "रकमेचा सारांश"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:126
+#: src/copy/studio-sheet.ts:124
 msgid "Monitor"
 msgstr "मॉनिटर"
 
@@ -16391,7 +16376,7 @@ msgid "None saved yet. Someone who adds parts can save one."
 msgstr "अजून काहीही जतन केलेले नाही. पार्ट जोडू शकणारी व्यक्ती एक जतन करू शकते."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:135
+#: src/copy/studio-sheet.ts:133
 msgid "north"
 msgstr "उत्तर"
 
@@ -16402,12 +16387,12 @@ msgid "North"
 msgstr "उत्तर"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:136
+#: src/copy/studio-sheet.ts:134
 msgid "north-east"
 msgstr "ईशान्य"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:142
+#: src/copy/studio-sheet.ts:140
 msgid "north-west"
 msgstr "वायव्य"
 
@@ -18207,7 +18192,7 @@ msgid "Overdue"
 msgstr "मुदत संपली"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:105
+#: src/copy/studio-sheet.ts:103
 msgid "Overhang"
 msgstr "छज्जा"
 
@@ -20184,7 +20169,7 @@ msgstr "झटपट मोडने तुमच्या कंपनीची
 
 #. js-lingui-explicit-id
 #: src/copy/studio-objects.ts:128
-#: src/copy/studio-sheet.ts:147
+#: src/copy/studio-sheet.ts:145
 msgid "Railing"
 msgstr "रेलिंग"
 
@@ -20199,12 +20184,12 @@ msgid "Raised frame only"
 msgstr "फक्त उंच फ्रेम"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:102
+#: src/copy/studio-sheet.ts:100
 msgid "Raised middle’s height"
 msgstr "उंचावलेल्या मधल्या भागाची उंची"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:103
+#: src/copy/studio-sheet.ts:101
 msgid "Raised middle’s width"
 msgstr "उंचावलेल्या मधल्या भागाची रुंदी"
 
@@ -21784,7 +21769,7 @@ msgid "Savings pass the net cost after {years} years"
 msgstr "{years} वर्षांनंतर बचत निव्वळ खर्चापेक्षा जास्त होते"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:125
+#: src/copy/studio-sheet.ts:123
 msgid "Sawtooth"
 msgstr "सॉटूथ"
 
@@ -22545,7 +22530,7 @@ msgid "Shares {roof}’s edge"
 msgstr "{roof} सोबत एक कड सामायिक"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:121
+#: src/copy/studio-sheet.ts:119
 msgid "Shed"
 msgstr "शेड"
 
@@ -23227,7 +23212,7 @@ msgid "Source"
 msgstr "स्रोत"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:139
+#: src/copy/studio-sheet.ts:137
 msgid "south"
 msgstr "दक्षिण"
 
@@ -23237,12 +23222,12 @@ msgid "South"
 msgstr "दक्षिण"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:138
+#: src/copy/studio-sheet.ts:136
 msgid "south-east"
 msgstr "आग्नेय"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:140
+#: src/copy/studio-sheet.ts:138
 msgid "south-west"
 msgstr "नैऋत्य"
 
@@ -24228,7 +24213,7 @@ msgid "Technology"
 msgstr "तंत्रज्ञान"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:101
+#: src/copy/studio-sheet.ts:99
 msgid "Teeth"
 msgstr "दाते"
 
@@ -27472,7 +27457,7 @@ msgid "Upper floor"
 msgstr "वरचा मजला"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:99
+#: src/copy/studio-sheet.ts:97
 msgid "Upper slope"
 msgstr "वरचा उतार"
 
@@ -28049,7 +28034,7 @@ msgid "Waking the lead…"
 msgstr "लीड परत आणली जात आहे…"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:146
+#: src/copy/studio-sheet.ts:144
 msgid "Wall"
 msgstr "भिंत"
 
@@ -28343,7 +28328,7 @@ msgid "Went dormant"
 msgstr "निष्क्रिय झाली"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:141
+#: src/copy/studio-sheet.ts:139
 msgid "west"
 msgstr "पश्चिम"
 
@@ -28786,12 +28771,12 @@ msgid "Where the model stops"
 msgstr "मॉडल कुठे थांबते"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:100
+#: src/copy/studio-sheet.ts:98
 msgid "Where the slope breaks"
 msgstr "उतार कुठे बदलतो"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:104
+#: src/copy/studio-sheet.ts:102
 msgid "Where the valley sits"
 msgstr "दरी कुठे आहे"
 

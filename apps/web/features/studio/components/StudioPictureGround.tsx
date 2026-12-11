@@ -1,5 +1,6 @@
 'use client';
 import type { SkyPicturePiece } from '@heliogrid/contracts';
+import type { GroundBox } from '@heliogrid/domain';
 import { useEffect, useState } from 'react';
 import { groundPictureOf } from './ground-picture-build';
 import { useGroundTinted } from './ground-tint';
@@ -23,6 +24,7 @@ function useGroundPicture(
   page: string,
   over: boolean,
   strip: number,
+  square: GroundBox | null = null,
 ): Built {
   const [ground, setGround] = useState<Built>(null);
   useEffect(() => {
@@ -32,7 +34,7 @@ function useGroundPicture(
     }
     let live = true;
     let made: GroundPicture | null = null;
-    void groundPictureOf(pieces, page, over, strip).then((built) => {
+    void groundPictureOf(pieces, page, over, strip, square).then((built) => {
       made = built;
       if (live) setGround(built ?? 'failed');
       else built?.texture.dispose();
@@ -41,8 +43,43 @@ function useGroundPicture(
       live = false;
       made?.texture.dispose();
     };
-  }, [pieces, page, over, strip]);
+  }, [pieces, page, over, strip, square]);
   return ground;
+}
+
+const NO_PIECES: readonly SkyPicturePiece[] = [];
+
+/**
+ * The softer picture round the sharp one, faded into the plain ground — or, `pageRound` (the
+ * ground plan's top view), cut to its `square` and ending sharp on the page. Each is built the
+ * first time it shows and then kept, so a change of view builds nothing again; while one is
+ * built, the other shows.
+ */
+function useOuterPicture(
+  around: readonly SkyPicturePiece[],
+  page: string,
+  strip: number,
+  square: GroundBox | null,
+): GroundPicture | null {
+  const pageRound = square !== null;
+  const [shown, setShown] = useState({ faded: !pageRound, sharp: pageRound });
+  useEffect(() => {
+    setShown((was) => {
+      if (pageRound) return was.sharp ? was : { ...was, sharp: true };
+      return was.faded ? was : { ...was, faded: true };
+    });
+  }, [pageRound]);
+  // The square is kept once the top view gave one: the sharp copy is not built again in 3D.
+  const [kept, setKept] = useState(square);
+  useEffect(() => {
+    if (square !== null) setKept(square);
+  }, [square]);
+  const cut = square ?? kept;
+  const faded = pictureIn(useGroundPicture(shown.faded ? around : NO_PIECES, page, false, strip));
+  const sharp = pictureIn(
+    useGroundPicture(shown.sharp && cut !== null ? around : NO_PIECES, page, false, strip, cut),
+  );
+  return pageRound ? (sharp ?? faded) : (faded ?? sharp);
 }
 
 /** How many draw-order places one picture's three layers take. */
@@ -73,6 +110,7 @@ export function StudioPictureGround({
   seeThrough = false,
   onGround = false,
   onFailed,
+  pageRound = null,
 }: {
   /** The plain ground's side under the picture, in metres: it covers the site's reach. */
   side: number;
@@ -88,6 +126,13 @@ export function StudioPictureGround({
   onGround?: boolean;
   /** Told when its pieces were given and none of them decoded (Google refused the picture). */
   onFailed?: () => void;
+  /**
+   * The ground plan's top view: the square the camera keeps to (`groundRoomOf`). The softer
+   * picture round the sharp one is cut to it, its edge sharp, never faded, and the page lies round
+   * it, with no plain ground — the top view shows the whole square as it is, as Reslink's does.
+   * `null` elsewhere: in 3D its edge fades into the plain ground, which a low camera sees.
+   */
+  pageRound?: GroundBox | null;
   /** How much of the picture shows: under 1, the picture below it shows through (Compare). */
   opacity?: number;
   /** How bright it is drawn, still solid: under 1 darker (LiDAR's wait, on its dark stage). */
@@ -107,7 +152,7 @@ export function StudioPictureGround({
   onAround: (picture: GroundPicture | null) => void;
 }) {
   const ringed = around.length > 0;
-  const outer = pictureIn(useGroundPicture(around, page, false, strip));
+  const outer = useOuterPicture(around, page, strip, pageRound);
   const built = useGroundPicture(pieces, page, ringed || seeThrough || onGround, strip);
   const failed = built === 'failed';
   const sharp = pictureIn(built);
@@ -134,8 +179,9 @@ export function StudioPictureGround({
   return (
     <>
       {/* Seen through, the picture under it is the ground beyond: it lays none of its own. Dimmed
-          on LiDAR's dark stage, the stage is the ground beyond. */}
-      {under === null || opacity < 1 || light < 1 ? null : (
+          on LiDAR's dark stage, the stage is the ground beyond; in the ground plan's top view, the
+          page. */}
+      {under === null || opacity < 1 || light < 1 || pageRound !== null ? null : (
         <mesh rotation-x={-Math.PI / 2} renderOrder={at(LAYER_ORDER.ground)}>
           <planeGeometry args={[side, side]} />
           <meshBasicMaterial

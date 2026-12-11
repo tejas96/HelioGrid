@@ -257,7 +257,9 @@ export function StudioCanvas({
           onZoomIn={zoomIn}
           onZoomOut={zoomOut}
           zoomEnds={told.zoomEnds}
-          credit={google.credit}
+          // Google's logo and line are hidden on the owner's word until their review of Google's
+          // terms, which ask for both wherever Google's imagery shows: `google.credit` draws them.
+          credit={null}
         />
         <StudioLidarPins studio={sunless} words={words} page={lidar.pinsPage} drive={drive} />
         <StudioLidarWipe studio={steady} words={words} room={room} />

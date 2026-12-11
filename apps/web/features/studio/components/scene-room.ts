@@ -26,8 +26,8 @@ export interface SceneRoom {
 }
 
 /**
- * The scene's size for the ground a design may show (the owner's ruling of 11 Dec 2026: about
- * 1.5 km across for a roof design, 3 km for ground). A reach the sky's dome already covers keeps
+ * The scene's size for the ground a design may show (the owner's rulings: a square 730 m across
+ * for a roof design, 3 km for ground). A reach the sky's dome already covers keeps
  * the scene as it was — the pictures cover its far corners; a wider one (a ground design) grows the
  * plain ground, the sky and the far plane with it, so the far land is never cut off.
  */

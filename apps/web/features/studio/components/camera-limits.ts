@@ -1,6 +1,6 @@
 'use client';
 // biome-ignore lint/plugin: the web's three.js camera alone works out its reach; the phone opens the studio in its web view
-import { edgeDepthAhead, groundReachPerMetre } from '@heliogrid/domain';
+import { edgeDepthAhead, groundReachPerMetre, type StudioView } from '@heliogrid/domain';
 import { Box3, MathUtils, Vector3 } from 'three';
 import { groundSideLeast } from './scene-room';
 
@@ -60,6 +60,22 @@ const NO_PICTURE_GROUND = {
   south: -groundSideLeast() / 2,
   north: groundSideLeast() / 2,
 };
+/**
+ * How the ground holds the camera: `fill`, the ground fills the view and its edge never shows (3D);
+ * `whole`, out until the whole ground shows with a little room round it, looking only where the
+ * view stays on it — so at the farthest the view stands still in its middle (the top view, as
+ * Reslink's does); `anywhere`, out until the whole ground shows, looking anywhere on it (LiDAR's
+ * dark stage).
+ */
+type CameraHold = 'fill' | 'whole' | 'anywhere';
+
+/**
+ * The hold for a view: LiDAR's stage, else the top view's whole square where the ground plan holds
+ * the camera (`square`), else the ground filling the view.
+ */
+export const cameraHoldOf = (view: StudioView, lidar: boolean, square: boolean): CameraHold =>
+  lidar ? 'anywhere' : view === 'top' && square ? 'whole' : 'fill';
+
 /** The picture's sharp ground, in metres east and north of the pin. */
 export interface ClearGround {
   readonly west: number;
@@ -108,15 +124,16 @@ function shownPerMetre(seen: ReturnType<typeof seenPerMetre>, tilt: number) {
 }
 
 /**
- * The farthest the camera stands with the picture still filling the room the view shows — or, with
- * `whole`, with all of it in the room and a little round it.
+ * The farthest the camera stands with the picture still filling the room the view shows — or, held
+ * `whole` or `anywhere`, with all of it in the room and a little round it.
  */
 function farthestOver(
   clear: ClearGround,
   seen: ReturnType<typeof seenPerMetre>,
   tilt: number,
-  whole: boolean,
+  hold: CameraHold,
 ): number {
+  const whole = hold !== 'fill';
   // The whole ground in view is counted straight down: tilted, the view only shows more round it.
   const shown = whole ? seen : shownPerMetre(seen, tilt);
   const across = (clear.east - clear.west) / 2 / shown.across;
@@ -140,22 +157,22 @@ function closestOver(
 
 /**
  * Where the camera may look at from this far off, at this tilt: the picture less what the view
- * shows round the point it looks at, so no edge of the picture comes into view. Scene x runs east,
- * y up and z south: it looks within a metre of `upM` above the ground — the ground, or the top of
- * the roof whose sheet is open.
+ * shows round the point it looks at, so no edge of the picture comes into view — once the view is
+ * wider than the picture, its middle alone. Scene x runs east, y up and z south: it looks within a
+ * metre of `upM` above the ground — the ground, or the top of the roof whose sheet is open.
  */
 export function lookRoom(
   clear: ClearGround & { readonly upM: number },
   seen: ReturnType<typeof seenPerMetre>,
   distance: number,
   tilt: number,
-  whole: boolean,
+  hold: CameraHold,
   near = false,
 ): Box3 {
   const { upM } = clear;
   const shown = shownPerMetre(seen, tilt);
-  // With `whole` the edge may show: the camera looks anywhere on the ground.
-  const keep = whole ? 0 : 1;
+  // Held `anywhere`, the edge may show: the camera looks anywhere on the ground.
+  const keep = hold === 'anywhere' ? 0 : 1;
   const across = keep * Math.min(shown.across * distance, (clear.east - clear.west) / 2);
   const along = keep * Math.min(shown.along * distance, (clear.north - clear.south) / 2);
   return new Box3(
@@ -175,11 +192,11 @@ export function reachOf(
   size: { readonly width: number; readonly height: number },
   free: { readonly top: number; readonly bottom: number },
   tilt: number,
-  whole: boolean,
+  hold: CameraHold,
   near = false,
 ): { readonly nearest: number; readonly farthest: number } {
   const farthest =
-    clear === null ? DISTANCE_MAX : farthestOver(clear, seenPerMetre(size, free), tilt, whole);
+    clear === null ? DISTANCE_MAX : farthestOver(clear, seenPerMetre(size, free), tilt, hold);
   const closest = closestOver(metresPerPixel, size);
   const nearest = near ? Math.max(DISTANCE_MIN, closest * NEAR_SHARE) : closest;
   return { nearest: Math.min(nearest, farthest), farthest };
@@ -220,7 +237,7 @@ export function firstViewDistance(
   const distance = openingDistance(sharpness.openingMetresPerPixel, size, ratio) ?? fallback;
   const clear = sharpness.openingClear;
   if (clear === null) return distance;
-  return Math.min(distance, farthestOver(clear, seenPerMetre(size, free), tilt, false));
+  return Math.min(distance, farthestOver(clear, seenPerMetre(size, free), tilt, 'fill'));
 }
 
 /** The most ground the window's shorter side shows as the studio opens: the house and its neighbours. */

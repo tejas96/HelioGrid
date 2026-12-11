@@ -1,5 +1,6 @@
 'use client';
 import type { GroundTile } from '@heliogrid/data/react';
+import type { GroundBox } from '@heliogrid/domain';
 import { theme } from '@heliogrid/theme';
 import { useFrame, useThree } from '@react-three/fiber';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
@@ -46,15 +47,28 @@ interface Kept {
 
 const loader = new TextureLoader().setCrossOrigin('anonymous');
 
-/** One tile, flat on the ground at its place, faded in, tinted with the hour as the picture is. */
+/** The part of its picture a tile draws: its shown part, as shares of its ground (v runs north). */
+function cropTo(texture: Texture, tile: GroundTile, shown: GroundBox) {
+  const across = tile.east - tile.west;
+  const along = tile.north - tile.south;
+  texture.offset.set((shown.west - tile.west) / across, (shown.south - tile.south) / along);
+  texture.repeat.set((shown.east - shown.west) / across, (shown.north - shown.south) / along);
+}
+
+/**
+ * One tile, flat on the ground over its shown part (`GroundTile`), faded in, tinted with the hour
+ * as the picture is.
+ */
 function TileMesh({
   kept,
+  shown,
   order,
   opacity,
   light,
   still,
 }: {
   kept: Kept;
+  shown: GroundBox;
   order: number;
   opacity: number;
   light: number;
@@ -70,7 +84,7 @@ function TileMesh({
     [tinted],
   );
   const invalidate = useThree((three) => three.invalidate);
-  const { tile, texture } = kept;
+  const { texture } = kept;
   useFrame(() => {
     const now = material.current;
     if (now === null) return;
@@ -84,9 +98,9 @@ function TileMesh({
     <mesh
       renderOrder={order}
       rotation-x={-Math.PI / 2}
-      position={[(tile.west + tile.east) / 2, 0, -(tile.south + tile.north) / 2]}
+      position={[(shown.west + shown.east) / 2, 0, -(shown.south + shown.north) / 2]}
     >
-      <planeGeometry args={[tile.east - tile.west, tile.north - tile.south]} />
+      <planeGeometry args={[shown.east - shown.west, shown.north - shown.south]} />
       <meshBasicMaterial
         ref={held}
         map={texture}
@@ -190,6 +204,7 @@ export const StudioGroundTiles = memo(function StudioGroundTiles({
           }
           texture.colorSpace = SRGBColorSpace;
           texture.anisotropy = ANISOTROPY;
+          if (tile.shown !== null) cropTo(texture, tile, tile.shown);
           entry.texture = texture;
           entry.shownAt = performance.now();
           asks.current.loaded += 1;
@@ -244,21 +259,25 @@ export const StudioGroundTiles = memo(function StudioGroundTiles({
 
   return (
     <>
-      {drawn.map((each) => (
-        <TileMesh
-          key={each.tile.key}
-          kept={each}
-          // A tile no sharper than the wide picture lies under it, over the wider one.
-          order={
-            sharpOrder -
-            (each.tile.zoom <= wideZoom ? 1 : 0) +
-            (each.tile.zoom - ZOOM_ORDER_FROM) * ZOOM_ORDER_STEP
-          }
-          opacity={opacity}
-          light={light}
-          still={still}
-        />
-      ))}
+      {drawn.map((each) => {
+        const { shown } = each.tile;
+        return shown === null ? null : (
+          <TileMesh
+            key={each.tile.key}
+            kept={each}
+            shown={shown}
+            // A tile no sharper than the wide picture lies under it, over the wider one.
+            order={
+              sharpOrder -
+              (each.tile.zoom <= wideZoom ? 1 : 0) +
+              (each.tile.zoom - ZOOM_ORDER_FROM) * ZOOM_ORDER_STEP
+            }
+            opacity={opacity}
+            light={light}
+            still={still}
+          />
+        );
+      })}
     </>
   );
 });

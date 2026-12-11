@@ -1,9 +1,9 @@
 'use client';
 // biome-ignore lint/plugin: the web's three.js camera alone keeps its own limits; the phone opens the studio in its web view
-import { frameHoldsAt } from '@heliogrid/domain';
+import { frameHoldsAt, type StudioView } from '@heliogrid/domain';
 import type CameraControlsImpl from 'camera-controls';
 import { type Box3, Spherical, type Vector3 } from 'three';
-import { type ClearGround, lookRoom, reachOf, seenPerMetre } from './camera-limits';
+import { type ClearGround, cameraHoldOf, lookRoom, reachOf, seenPerMetre } from './camera-limits';
 
 /** A tilt changed by less than this, in radians, keeps the camera's limits as they are. */
 const TILT_STEP = 0.005;
@@ -17,10 +17,15 @@ export interface FramingInputs {
   readonly free: { readonly top: number; readonly bottom: number };
   readonly still: boolean;
   /**
-   * LiDAR's dark stage: its edge may show, so the camera goes out until the whole ground fits and
-   * looks anywhere on it; else the ground fills the view and its edge never shows.
+   * The view, LiDAR and whether the ground plan's square holds the camera, which say how the
+   * ground holds it (`cameraHoldOf`): the 3D view's ground fills it; the top view shows the whole
+   * square at its farthest and stands still there; LiDAR's dark stage shows its whole ground and
+   * looks anywhere on it.
    */
-  readonly whole: boolean;
+  readonly view: StudioView;
+  readonly lidar: boolean;
+  /** The ground plan's square holds the camera: only the ground plan opens on its wide picture. */
+  readonly square: boolean;
   /** The Objects step: the camera comes nearer, and the aim rises to a thing on the roof. */
   readonly near?: boolean;
 }
@@ -37,6 +42,13 @@ export interface FrameTo {
   readonly turn: number | null;
   readonly move: boolean;
 }
+
+/** Whether a point of the scene (x east, z south) lies on the ground. */
+const onGround = (clear: ClearGround, point: Vector3) =>
+  point.x >= clear.west &&
+  point.x <= clear.east &&
+  -point.z >= clear.south &&
+  -point.z <= clear.north;
 
 /**
  * How far the studio's camera may come and go, and where it may look (`T-M05-002a`): the picture
@@ -69,9 +81,10 @@ export class CameraFraming {
 
   /** The camera's limits for this tilt: a new limit eases it in or out, never a snap of the view. */
   limitFor(rig: CameraControlsImpl, tilt: number): void {
-    const { clear, metresPerPixel, size, free, still, whole, near } = this.inputs;
+    const { clear, metresPerPixel, size, free, still, view, lidar, square, near } = this.inputs;
     this.limitedAt = tilt;
-    const reach = reachOf(clear, metresPerPixel, size, free, tilt, whole, near);
+    const hold = cameraHoldOf(view, lidar, square);
+    const reach = reachOf(clear, metresPerPixel, size, free, tilt, hold, near);
     // A frame it was flown to holds while the view looks no lower than it did (`frameHoldsAt`).
     const framed = frameHoldsAt(tilt, this.framedTilt) ? this.framed : 0;
     rig.maxDistance = Math.max(reach.farthest, framed);
@@ -88,13 +101,20 @@ export class CameraFraming {
     this.limitFor(rig, this.tiltOf(rig));
   }
 
-  /** The room the camera may look in from `going` off at `tilt`, round the point it was flown to. */
+  /**
+   * The room the camera may look in from `going` off at `tilt`, round the point it was flown to.
+   * Held `whole`, a point on the ground needs no room of its own — the view that keeps to the ground
+   * still shows it, and at the farthest the view stands still in the ground's middle.
+   */
   private roomFor(going: number, tilt: number): Box3 | null {
-    const { clear, size, free, whole, near } = this.inputs;
+    const { clear, size, free, view, lidar, square, near } = this.inputs;
     if (clear === null) return null;
+    const hold = cameraHoldOf(view, lidar, square);
     const at = { ...clear, upM: this.lookUp.current };
-    const next = lookRoom(at, seenPerMetre(size, free), going, tilt, whole, near);
-    return this.posedAt === null ? next : next.expandByPoint(this.posedAt);
+    const next = lookRoom(at, seenPerMetre(size, free), going, tilt, hold, near);
+    const posed = this.posedAt;
+    if (posed === null || (hold === 'whole' && onGround(clear, posed))) return next;
+    return next.expandByPoint(posed);
   }
 
   /**

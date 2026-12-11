@@ -90,8 +90,6 @@ const SHEET = {
   crossSunk: /*i18n*/ { id: 'Below {roof}’s parapet · to check' },
   crossEdge: /*i18n*/ { id: 'Past {roof}’s edge · to check' },
   pickRoof: /*i18n*/ { id: 'Pick {roof}' },
-  wallArrow: /*i18n*/ { id: 'Drag to change this side’s parapet height' },
-  ridgeArrow: /*i18n*/ { id: 'Drag to change the ridge’s height' },
 } as const;
 
 const NUMBER: Record<RoofNumber, (typeof SHEET)[keyof typeof SHEET] | { readonly id: string }> = {
@@ -243,10 +241,8 @@ export function studioSheetWords(t: T) {
     end: (end: 'gable' | 'hip') => t(end === 'gable' ? SHEET.gableEnd : SHEET.hipEnd),
     /** A roof's keyboard stop in the top view, spoken: Enter picks it. */
     pickRoof: (roof: RoofName) => t(SHEET.pickRoof, { roof: roofNameWord(t, roof) }),
-    wallArrow: t(SHEET.wallArrow),
     /** What a changed roof crosses, on the roof it crosses: allowed, and to check. */
     crossing: (crossing: RoofCrossing) =>
       t(CROSS[crossing.kind], { roof: roofNameWord(t, crossing.name) }),
-    ridgeArrow: t(SHEET.ridgeArrow),
   };
 }

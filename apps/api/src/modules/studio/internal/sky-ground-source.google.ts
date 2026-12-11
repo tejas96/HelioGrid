@@ -55,6 +55,10 @@ async function answerOf<T>(address: string, init: RequestInit, service: string):
   return (await answer.json()) as T;
 }
 
+/** The zooms from one to another, both counted; none when the first is past the last. */
+const zoomsFrom = (first: number, last: number): number[] =>
+  Array.from({ length: Math.max(0, last - first + 1) }, (_, i) => first + i);
+
 /** Whether one area says all another does: as sharp, and over all its ground. */
 const holds = (outer: ZoomArea, inner: ZoomArea) =>
   outer.zoom >= inner.zoom && boxHolds(outer, inner);
@@ -88,8 +92,8 @@ function cutAreasOf(pin: Coordinate, rects: readonly ZoomRect[], asked: GroundBo
 
 /**
  * Google's satellite ground plan for a site (`T-M05-002`, the owner's plan of 11 Dec 2026): a
- * wide Static picture sized by the design's mount and one four times wider, addressed with the
- * BROWSER key — which Google locks to our sites — and signed where the api holds the secret; and a
+ * wide Static picture sized by the design's mount and a wider one, addressed with the BROWSER key
+ * — which Google locks to our sites — and signed where the api holds the secret; and a
  * Map Tiles session, made with the server key and kept until it has a day left (Google lets one
  * session serve every browser), with the sharpest zoom Google holds across the site's reach and
  * its credit line at each zoom the studio may show. The server key never leaves the api. Nothing
@@ -170,21 +174,28 @@ export class GoogleSkyGroundSource implements SkyGroundSource {
     const session = await this.sessionAt(now);
     const reach = reachOf(mount);
     const asked = zoomAreasBoxOf(reach);
+    const answersAt = (zooms: readonly number[]) =>
+      Promise.all(zooms.map((zoom) => this.viewportAt(session.token, asked, pin, zoom)));
     // Every zoom the studio may show, from the wider picture's to the sharpest: Google names the
     // imagery's owners per zoom, and each answer also carries the same sharpest-zoom areas.
-    const coarsest = widerZoomOf(wideZoomOf(mount, TILE_ZOOM_MAX));
-    const zooms = Array.from({ length: TILE_ZOOM_MAX - coarsest + 1 }, (_, i) => coarsest + i);
-    const answers = await Promise.all(
-      zooms.map((zoom) => this.viewportAt(session.token, asked, pin, zoom)),
-    );
+    const coarsest = widerZoomOf(mount, wideZoomOf(mount, TILE_ZOOM_MAX));
+    const zooms = zoomsFrom(coarsest, TILE_ZOOM_MAX);
+    const answers = await answersAt(zooms);
     const zoomAreas = areasOf(pin, answers[0]?.maxZoomRects ?? [], asked);
     const sharpestZoom = sharpestAt(zoomAreas, { east: 0, north: 0 });
-    const credits: ZoomCredit[] = answers.flatMap((answer, i) =>
-      answer.copyright ? [{ zoom: zooms[i] as number, line: answer.copyright }] : [],
-    );
-    // No owner named at any zoom, or no area over the pin: Google holds no picture here.
-    if (sharpestZoom === null || credits.length === 0) return null;
+    // No area over the pin: Google holds no picture here.
+    if (sharpestZoom === null) return null;
     const wideZoom = wideZoomOf(mount, sharpestZoom);
+    const widerZoom = widerZoomOf(mount, wideZoom);
+    // Where Google's sharpest at the pin is below the mount's wide zoom, the pictures are coarser
+    // than every zoom asked: their own lines are asked too, never borrowed from another zoom.
+    const coarser = zoomsFrom(widerZoom, coarsest - 1);
+    const all = [...coarser, ...zooms];
+    const credits: ZoomCredit[] = [...(await answersAt(coarser)), ...answers].flatMap(
+      (answer, i) => (answer.copyright ? [{ zoom: all[i] as number, line: answer.copyright }] : []),
+    );
+    // No owner named at any zoom: Google holds no picture here.
+    if (credits.length === 0) return null;
     const { zoom, column, row } = TILE_ADDRESS_SLOTS;
     const tileQuery = new URLSearchParams({ session: session.token, key: this.browserKey });
     return {
@@ -192,7 +203,7 @@ export class GoogleSkyGroundSource implements SkyGroundSource {
       source: 'google',
       pin: { latitude: pin.latitude, longitude: pin.longitude },
       wide: this.pictureAt(pin, wideZoom),
-      wider: this.pictureAt(pin, widerZoomOf(wideZoom)),
+      wider: this.pictureAt(pin, widerZoom),
       reach,
       tiles: {
         address: `${MAP_TILES}/v1/2dtiles/${zoom}/${column}/${row}?${tileQuery}`,
