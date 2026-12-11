@@ -17,19 +17,15 @@ import {
 } from '@heliogrid/domain';
 import {
   edgesOf,
-  formPicksOf,
   handFaceLowSet,
   holeFitOf,
   ridgePullOf,
   riseForSlope,
-  roofFormOf,
   roofLengthsMeasuredTo,
   roofNumberReset,
   roofNumberSet,
   roofParapetAllRound,
   roofParapetBuilt,
-  roofRidgeTurned,
-  roofShapeNow,
   roofShapePicked,
   roofSideEnded,
   roofSideMarked,
@@ -74,7 +70,6 @@ export function useRoofSheetRows({
   act,
   editable,
   facts,
-  latitude,
   units,
   magnetOn,
 }: {
@@ -85,8 +80,6 @@ export function useRoofSheetRows({
   act: (event: RoofStepEvent) => void;
   editable: boolean;
   facts: RoofFacts;
-  /** The site's latitude: which way a one-way slope first faces, and a gable's ridge. */
-  latitude: number;
   units: MeasurementSystem;
   /** The magnet is on, and not held off for a moment. */
   magnetOn: () => boolean;
@@ -151,17 +144,6 @@ export function useRoofSheetRows({
     hand.current = null;
     setInHand(null);
     if (held !== null) apply((design) => roofNumberSet(design, held.at, held.value, facts));
-  };
-  /** A gable's ridge turned 90°, or back; `false` where the roof has no ridge that turns. */
-  const turnRidgeOf = (index: number): boolean => {
-    const at = latest.current;
-    const turning = at?.present.roofs[index];
-    if (!editable || at === null || turning === undefined) return false;
-    if (roofShapeNow(turning, facts) !== 'gable') return false;
-    const picks = formPicksOf(at.present, index, facts, latitude);
-    const turned = roofFormOf(turning, facts, picks).turned === true;
-    change(historyAfter(at, roofRidgeTurned(at.present, index, facts, turned)));
-    return true;
   };
   const onSide = (act: (design: StudioDocument, index: number, at: number) => StudioDocument) =>
     apply((design) => (roof === null || side === null ? design : act(design, roof, side)));
@@ -262,10 +244,6 @@ export function useRoofSheetRows({
           roof === null || face === null ? design : handFaceLowSet(design, roof, face, low),
         ),
       endSide: (end) => onSide((design, index, at) => roofSideEnded(design, index, at, end)),
-      turnRidge: () => {
-        if (roof !== null) turnRidgeOf(roof);
-      },
-      turnRidgeOf,
       grabWall: (metres) => {
         grabbed.current = { metres, runM: 0 };
       },

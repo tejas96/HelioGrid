@@ -21,20 +21,18 @@ import { type RoofSheetMoves, type RoofSheetState, useRoofSheet } from './use-ro
 import { useRoofSheetRows } from './use-roof-sheet-rows';
 
 /**
- * What a tap shows once its roof's sheet is open: a face opens Slope, a side its own sheet, a
- * gable's ridge turns (a hip's ridge does not turn: it opens Slope).
+ * What a tap shows once its roof's sheet is open: a face or a ridge opens Slope, a side its own
+ * sheet. A tap only shows: it never changes the roof.
  */
 function tapped(
   hit: RoofHit,
   showOn: (roof: number, part: SheetPart, row?: SheetRowKey | null) => void,
-  turnRidge: (roof: number) => boolean,
 ) {
   if (hit.kind === 'side') showOn(hit.roof, { kind: 'side', side: hit.side });
   // A face drawn by hand opens its own sheet; any other face, the roof's Slope.
   else if (hit.kind === 'face' && hit.face !== undefined)
     showOn(hit.roof, { kind: 'face', face: hit.face });
-  else if (hit.kind === 'face') showOn(hit.roof, ROOF, 'slope');
-  else if (hit.kind === 'ridge' && !turnRidge(hit.roof)) showOn(hit.roof, ROOF, 'slope');
+  else if (hit.kind === 'face' || hit.kind === 'ridge') showOn(hit.roof, ROOF, 'slope');
   else showOn(hit.roof, ROOF);
 }
 
@@ -52,8 +50,6 @@ export function useStudioSheet(args: {
   editable: boolean;
   facts: RoofFacts;
   units: MeasurementSystem;
-  /** The site's pin: its latitude says which way a one-way slope first faces. */
-  pin: { readonly latitude: number } | null;
   pullOf: (
     design: StudioDocument,
     roof: number,
@@ -83,8 +79,7 @@ export function useStudioSheet(args: {
   /** The phone's back: a side's sheet or a face's back to the roof's, else Done. */
   back(): void;
 } {
-  const { latest, change, act, editable, facts, units, pin } = args;
-  const latitude = pin?.latitude ?? 0;
+  const { latest, change, act, editable, facts, units } = args;
   const sheet = useRoofSheet(args);
   const roof = sheet.state.roofSheet?.roof ?? null;
   const rows = useRoofSheetRows({
@@ -94,7 +89,6 @@ export function useStudioSheet(args: {
     act,
     editable,
     facts,
-    latitude,
     units,
     magnetOn: args.magnetOn,
   });
@@ -166,7 +160,7 @@ export function useStudioSheet(args: {
         const hit = args.hitAt(at, beside, sheet.state.roofSheet?.roof ?? null);
         rows.moves.keepNumber();
         if (!sheet.landOn(hit?.roof ?? null) || hit === null) return;
-        tapped(hit, rows.showOn, rows.moves.turnRidgeOf);
+        tapped(hit, rows.showOn);
       },
     },
     side: part.kind === 'side' ? part.side : null,

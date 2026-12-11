@@ -6,9 +6,9 @@ import { roofMiddle } from './roof-shape';
 /**
  * How the 3D model moves into a change (`T-M05-002`, part e, plan step S18): a new roof rises from
  * the roof it stands on, or grows from the ground; a deleted roof shrinks away, and Undo grows it
- * back; a kind changed fades one into the other; faces fold up from a flat roof; a gable's ridge
- * turned rotates; a parapet taken off sinks, and one put on rises. A roof whose outline moved —
- * a drag, a length — moves with the hand and has no motion of its own.
+ * back; a kind changed fades one into the other; faces fold up from a flat roof; a parapet taken
+ * off sinks, and one put on rises. A roof whose outline moved — a drag, a length — moves with the
+ * hand and has no motion of its own.
  */
 
 export type SceneMoveKind =
@@ -16,7 +16,6 @@ export type SceneMoveKind =
   | 'grow'
   | 'shrink'
   | 'fold'
-  | 'turn'
   | 'fade_in'
   | 'fade_out'
   | 'sink'
@@ -153,9 +152,6 @@ function changed(
     holds: { roof: now, pick: 'top' },
   });
   if (!facesWere && facesNow) found.push(top('fold'));
-  else if (facesNow && old.shape?.turned !== roof.shape?.turned) {
-    found.push(top('turn'));
-  }
   const wallsWere = counts.before.get(was) ?? 0;
   const wallsNow = counts.after.get(now) ?? 0;
   if (wallsNow < wallsWere) {

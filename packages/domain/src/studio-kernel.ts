@@ -41,7 +41,6 @@ export {
   roofLengthsMeasuredTo,
   roofParapetAllRound,
   roofParapetBuilt,
-  roofRidgeTurned,
   roofShapePicked,
   roofSideEnded,
   roofSideMarked,

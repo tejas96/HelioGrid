@@ -48,9 +48,7 @@ const LEAVING: ReadonlySet<SceneMoveKind> = new Set(['shrink', 'sink', 'fade_out
 export const quietKind = (kind: SceneMoveKind): SceneMoveKind =>
   LEAVING.has(kind) ? 'fade_out' : 'fade_in';
 
-const QUARTER_TURN = Math.PI / 2;
-
-/** One move's group, at a share `s` of the way: scaled, turned or faded about its pivot. */
+/** One move's group, at a share `s` of the way: scaled or faded about its pivot. */
 function placeAt(group: Group, move: SceneMove, s: number, materials: readonly Material[]) {
   // In the scene east is x, up is y and north is −z.
   const pivot = { x: move.pivot.east, y: move.pivot.up, z: -move.pivot.north };
@@ -59,7 +57,6 @@ function placeAt(group: Group, move: SceneMove, s: number, materials: readonly M
   const lift = Math.max(at, SMALLEST_SCALE);
   group.scale.set(1, 1, 1);
   group.position.set(0, 0, 0);
-  group.rotation.set(0, 0, 0);
   let opacity = 1;
   switch (move.kind) {
     case 'rise':
@@ -74,19 +71,6 @@ function placeAt(group: Group, move: SceneMove, s: number, materials: readonly M
       group.scale.setScalar(lift);
       group.position.set(pivot.x * (1 - lift), pivot.y * (1 - lift), pivot.z * (1 - lift));
       break;
-    case 'turn': {
-      const angle = -QUARTER_TURN * (1 - at);
-      const cos = Math.cos(angle);
-      const sin = Math.sin(angle);
-      group.rotation.y = angle;
-      // About the pivot's upright line: the group's origin is turned round it.
-      group.position.set(
-        pivot.x - (cos * pivot.x + sin * pivot.z),
-        0,
-        pivot.z - (-sin * pivot.x + cos * pivot.z),
-      );
-      break;
-    }
     default:
       opacity = at;
   }
