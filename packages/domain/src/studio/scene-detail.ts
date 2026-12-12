@@ -1,12 +1,13 @@
 /**
  * How much detail the 3D view draws (`T-M05-002`, *Look and motion*, G034): a weak phone shows less
  * detail and the same numbers. The view starts at full detail, a step lower on a small device, and
- * steps down once more each time it draws slowly while it moves; it never steps back up while it
+ * steps down once more each time it draws slowly while it moves — the models' own motion is the
+ * first thing given up (`still`), before any pixel or shadow; it never steps back up while it
  * is open, so it never flickers between two looks. Only the drawing changes: every value, mark and
  * tag the view shows stays as it is.
  */
 
-export const SCENE_DETAILS = ['full', 'lighter', 'light'] as const;
+export const SCENE_DETAILS = ['full', 'still', 'lighter', 'light'] as const;
 export type SceneDetail = (typeof SCENE_DETAILS)[number];
 
 /**
@@ -22,12 +23,45 @@ export interface SceneDetailLook {
   readonly shadowMapPx: number;
   readonly softShadows: boolean;
   readonly seeThroughScan: boolean;
+  /** The models' own motion plays (a rotor, a fan, leaves): at full detail only. */
+  readonly motion: boolean;
+  /** The ground keeps half as many picture tiles in memory. */
+  readonly fewerTiles: boolean;
 }
 
 export const SCENE_DETAIL_LOOK: Record<SceneDetail, SceneDetailLook> = {
-  full: { maxPixelRatio: 2, shadowMapPx: 2048, softShadows: true, seeThroughScan: true },
-  lighter: { maxPixelRatio: 1.5, shadowMapPx: 1024, softShadows: true, seeThroughScan: true },
-  light: { maxPixelRatio: 1, shadowMapPx: 1024, softShadows: false, seeThroughScan: false },
+  full: {
+    maxPixelRatio: 2,
+    shadowMapPx: 2048,
+    softShadows: true,
+    seeThroughScan: true,
+    motion: true,
+    fewerTiles: false,
+  },
+  still: {
+    maxPixelRatio: 2,
+    shadowMapPx: 2048,
+    softShadows: true,
+    seeThroughScan: true,
+    motion: false,
+    fewerTiles: false,
+  },
+  lighter: {
+    maxPixelRatio: 1.5,
+    shadowMapPx: 1024,
+    softShadows: true,
+    seeThroughScan: true,
+    motion: false,
+    fewerTiles: true,
+  },
+  light: {
+    maxPixelRatio: 1,
+    shadowMapPx: 1024,
+    softShadows: false,
+    seeThroughScan: false,
+    motion: false,
+    fewerTiles: true,
+  },
 };
 
 /** What the device says of itself, where it says it: its processor cores and its memory. */

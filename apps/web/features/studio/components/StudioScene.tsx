@@ -254,7 +254,7 @@ export function StudioScene({
                 room,
                 // No view tiles while LiDAR's scan hides the ground: none would be seen.
                 top: view === 'top' && lidar.ground === null,
-                small: detail.detail !== 'full',
+                small: look.fewerTiles,
                 still,
                 roofs: fit,
               }}
@@ -295,6 +295,8 @@ export function StudioScene({
                   openLength={objects.openLength}
                   guides={objects.guides}
                   guidesUpM={objects.guidesUpM}
+                  moving={look.motion && detail.rested && !still}
+                  skyShare={light.sky}
                 />
               </group>
             )}
