@@ -27,6 +27,7 @@ import type {
 } from '@heliogrid/domain';
 import type { LidarCuts, LidarScreen } from './lidar-view';
 import type { LineUpScreen } from './line-up-view';
+import type { MeasureDrawn, MeasureScreen } from './measure-view';
 import type { ObjectsDrawn, ObjectsScreen } from './objects-screen-view';
 import type { RoadScreen } from './road-screen-view';
 import type { RoofModelShown } from './roof-model-shown';
@@ -170,6 +171,10 @@ export interface StudioScreen
   readonly objects: ObjectsScreen;
   /** What the scene draws of it, which a slide or a drag moves. */
   readonly objectsDrawn: ObjectsDrawn;
+  /** Measure, in every step and view (owner 2026-12-11): its pill and its moves. */
+  readonly measure: MeasureScreen;
+  /** What the scene draws of Measure: its points, and the point a mouse aims at. */
+  readonly measureDrawn: MeasureDrawn;
   /** LiDAR in the 3D view (`T-M05-002g`). */
   readonly lidar: LidarScreen;
   /** Where LiDAR's scan is pressed flat: by the same cut the shade numbers make. */

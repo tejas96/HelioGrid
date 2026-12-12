@@ -230,10 +230,7 @@ export {
   roofDataReadsOf,
   roofGroundsOf,
   roofsSunlightOf,
-  type ScanTapped,
   type SiteGrids,
-  scanBuildingReadOf,
-  scanTappedOf,
   siteGridsOf,
 } from './studio/site-roof-reads';
 export {
@@ -249,6 +246,12 @@ export {
   scanMeshOf,
   scanThinning,
 } from './studio/site-scan-mesh';
+export {
+  type ScanTapped,
+  scanBuildingReadOf,
+  scanPointAt,
+  scanTappedOf,
+} from './studio/site-scan-tap';
 export {
   automaticLineUpOf,
   greyOnGrid,

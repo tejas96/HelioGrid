@@ -54,9 +54,12 @@
   pointer-events: none;
 }
 
+/* Its own layer: what the scene writes on the page (a length's figure, Measure's points) stacks
+   inside it, so the head, the tools and the foot always stay over the map's marks. */
 .hg-studio-scene {
   position: absolute;
   inset: 0;
+  isolation: isolate;
   pointer-events: auto;
   touch-action: none;
 }

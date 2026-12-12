@@ -49,6 +49,7 @@ export const STUDIO_MOVE_FIELDS = {
   ],
   sun: ['light', 'sunBar'],
   roadLine: ['road'],
+  measure: ['measureDrawn'],
 } as const satisfies Record<string, readonly (keyof StudioScreen)[]>;
 
 /** What a held value moves (`STUDIO_MOVE_FIELDS.held`). */

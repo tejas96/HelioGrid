@@ -37,9 +37,8 @@ export interface StepContext {
   readonly setHere: (here: boolean) => void;
   readonly toRoof: (corners: readonly GroundPoint[] | null) => boolean;
   readonly closeFull: () => void;
-  /** The job in hand's own tap: a kind placed, a Measure point, Mirror's line. */
+  /** The job in hand's own tap: a kind placed, Mirror's line. */
   readonly placeAt: (doc: StudioDocument, sight: SightAt, scale?: PointerScale) => void;
-  readonly measureAt: (sight: SightAt) => void;
   readonly mirrorAt: (sight: SightAt) => void;
 }
 
@@ -109,8 +108,7 @@ export function stepMoves(context: StepContext) {
       if (!here) return false;
       const doc = present();
       if (doc === null) return true;
-      if (state.job?.kind === 'measure') context.measureAt(sight);
-      else if (state.job?.kind === 'placing' && editable) context.placeAt(doc, sight, scale);
+      if (state.job?.kind === 'placing' && editable) context.placeAt(doc, sight, scale);
       else if (state.job?.kind === 'mirror') context.mirrorAt(sight);
       else pickAt(sight);
       return true;

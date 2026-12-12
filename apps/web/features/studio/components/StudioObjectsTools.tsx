@@ -73,7 +73,7 @@ export function StudioObjectsTools({
           foot={foot}
         />
       </span>
-      {/* The POC's view tools: Hide, the roofs' edge lengths, and Measure; none changes the design. */}
+      {/* The POC's view tools: Hide and the roofs' edge lengths; neither changes the design. */}
       <IconButton label={words.objectsHide} pressed={state.hidden} onClick={moves.toggleHidden}>
         <ShellGlyph name={state.hidden ? 'eye-off' : 'eye'} size="md" />
       </IconButton>
@@ -83,13 +83,6 @@ export function StudioObjectsTools({
         onClick={moves.toggleLengths}
       >
         <ShellGlyph name="ruler" size="md" />
-      </IconButton>
-      <IconButton
-        label={words.objectsMeasure}
-        pressed={state.job?.kind === 'measure'}
-        onClick={state.job?.kind === 'measure' ? moves.stop : moves.measure}
-      >
-        <ShellGlyph name="measure" size="md" />
       </IconButton>
     </>
   );

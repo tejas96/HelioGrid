@@ -7,7 +7,6 @@ import { memo, useEffect, useMemo } from 'react';
 import { type BufferGeometry, Shape, ShapeGeometry } from 'three';
 import type { ObjectsInScene } from './objects-bar-note';
 import { drawnKeyOf, edgeSegments, flatFootprintOf, mergedFills } from './objects-flat-shapes';
-import { MeasureMark } from './StudioMeasureMark';
 import { ThingMarks } from './StudioObjectMarks';
 
 /**
@@ -260,8 +259,7 @@ export const StudioObjectsFlat = memo(function StudioObjectsFlat({
   objects: ObjectsInScene;
   palette: ThemePalette;
 }) {
-  const { shown, sunLabel, lengths, openLength, guides, guidesUpM, measure, nodes, wires } =
-    objects;
+  const { shown, sunLabel, lengths, openLength, guides, guidesUpM, nodes, wires } = objects;
   return (
     <group>
       <FlatThings things={shown} wires={wires} palette={palette} />
@@ -269,7 +267,6 @@ export const StudioObjectsFlat = memo(function StudioObjectsFlat({
         {...{ things: shown, palette, sunLabel, lengths, openLength, guides, guidesUpM }}
         knobAt={() => nodes.knobAt}
       />
-      <MeasureMark measure={measure} palette={palette} />
     </group>
   );
 });

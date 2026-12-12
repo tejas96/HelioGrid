@@ -28,6 +28,7 @@ export const STUDIO_ON_TOP = [
   'roofs',
   'pictures',
   'own',
+  'measure',
   'sheet',
   'rows',
   'calendar',
@@ -78,6 +79,8 @@ export interface StudioOpenFacts {
   /** The road view (the top view and the 3D view): beside the design, big, or big with its line-up sheet. */
   readonly road: 'closed' | 'open' | 'big' | 'lining';
   readonly step: RoofStepState;
+  /** Measure runs: its pill holds the foot, and the way back closes it before what lies under. */
+  readonly measuring: boolean;
 }
 
 /** The studio's state the list reads: the screen's own, or its hook's while it is being made. */
@@ -93,6 +96,7 @@ export interface StudioOpenParts {
   readonly own: Pick<OwnPictureView, 'cardOpen' | 'job'>;
   readonly road: { readonly view: RoadView };
   readonly roofStep: RoofStepState;
+  readonly measuring: boolean;
 }
 
 /**
@@ -118,6 +122,7 @@ export function studioOpenOf(parts: StudioOpenParts): StudioOpenFacts {
     ownPicture: parts.own.job.kind === 'reading' ? 'reading' : parts.own.cardOpen ? 'card' : 'none',
     road: roadOpenOf(parts.road.view),
     step: parts.roofStep,
+    measuring: parts.measuring,
   };
 }
 
@@ -140,6 +145,7 @@ export function studioOnTop(facts: StudioOpenFacts): readonly StudioOnTop[] {
     roofs: facts.panel === 'roofs',
     pictures: facts.picturesOpen,
     own: facts.ownPicture !== 'none',
+    measure: facts.measuring,
     sheet: facts.sheetOpen,
     rows: facts.rows,
     calendar: facts.sunCalendar && facts.sun !== 'closed',
@@ -162,6 +168,7 @@ export type FootHolder =
   | 'lineup'
   | 'picker'
   | 'roofs'
+  | 'measure'
   | 'sheet'
   | 'rows'
   | 'sun'
@@ -173,6 +180,7 @@ const HOLDS_FOOT: ReadonlySet<StudioOnTop> = new Set([
   'lineup',
   'picker',
   'roofs',
+  'measure',
   'sheet',
   'rows',
   'sun',
