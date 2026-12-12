@@ -17,7 +17,7 @@ import { StudioZoomPill } from './StudioZoomPill';
 /** What the tools read of the studio: none of it moves while a height or a number slides. */
 export type ToolsStudio = Pick<
   StudioScreen,
-  'moves' | 'lidar' | 'magnet' | 'pencil' | 'panel' | 'objects' | 'units'
+  'moves' | 'lidar' | 'magnet' | 'pencil' | 'panel' | 'objects' | 'units' | 'measure'
 > & {
   /** A roof is picked in Roofs' bar: the magnet stands for the drags to come. */
   readonly roofPicked: boolean;
@@ -125,7 +125,21 @@ export const StudioToolRail = memo(function StudioToolRail({
     return () => cancelAnimationFrame(frame);
   }, [lidarOn]);
   // The Objects step's keys hold inside LiDAR too, where its own tools wait (owner 2026-12-11).
-  useObjectsKeys(studio.objects, editable);
+  useObjectsKeys(studio.objects, editable, studio.measure.on);
+  // Measure, in every step and view (owner 2026-12-11): on while its pill is up.
+  const measureTool = (
+    <Shown when={parts.measure === 'shown'} focusTo={focusTo}>
+      <span className="hg-studio-magnet">
+        <IconButton
+          label={words.measureTool}
+          pressed={studio.measure.on}
+          onClick={studio.measure.moves.toggle}
+        >
+          <ShellGlyph name="measure" size="md" tone="current" />
+        </IconButton>
+      </span>
+    </Shown>
+  );
   const redoTool = (
     <Shown when={editable && parts.redo === 'shown'} off={!canRedo} focusTo={focusTo}>
       <IconButton label={words.redo} disabled={!canRedo} onClick={onRedo}>
@@ -181,6 +195,7 @@ export const StudioToolRail = memo(function StudioToolRail({
           {sunTool}
           {undoTool}
           {redoTool}
+          {measureTool}
         </div>
         {zoomTools}
       </>
@@ -189,13 +204,16 @@ export const StudioToolRail = memo(function StudioToolRail({
   return (
     <>
       <div className="hg-studio-tools" data-side="left">
-        <StudioObjectsTools
-          objects={studio.objects}
-          units={studio.units}
-          editable={editable}
-          words={words}
-          foot={foot}
-        />
+        {/* While Measure runs the things' own tools wait, as the roof's do. */}
+        {studio.measure.on ? null : (
+          <StudioObjectsTools
+            objects={studio.objects}
+            units={studio.units}
+            editable={editable}
+            words={words}
+            foot={foot}
+          />
+        )}
         <Shown when={roofCount > 0 && parts.roofs === 'shown'} focusTo={pencil}>
           <StudioRoofsButton
             studio={studio}
@@ -222,6 +240,7 @@ export const StudioToolRail = memo(function StudioToolRail({
           <MagnetSwitch studio={studio} words={words} />
         </Shown>
         {sunTool}
+        {measureTool}
         <Shown when={parts.lidar === 'shown'}>
           <LidarButton studio={studio} words={words} phone={phone} />
         </Shown>

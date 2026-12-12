@@ -185,3 +185,27 @@ export function allClosed(
   panel.moves.closePanel();
   return sheet.moves.done();
 }
+
+/**
+ * Measure turning on (owner 2026-12-11): it is the job in hand, so the Roof step's job ends, Roofs
+ * and a roof's sheet close, a picked roof or thing is let go, and the Objects step's job and panel
+ * close: Measure only looks, and a handle in hand would change the design.
+ */
+export function measureClears(input: {
+  readonly act: (event: RoofStepEvent) => void;
+  readonly panel: Parameters<typeof allClosed>[0];
+  readonly sheet: Parameters<typeof allClosed>[1];
+  readonly objects: {
+    readonly stop: () => void;
+    readonly closePanel: () => void;
+    readonly pick: (id: string | null) => void;
+  };
+}): void {
+  input.act({ kind: 'cancel' });
+  // A picked roof's handles would catch the taps on its corners.
+  input.act({ kind: 'let_go' });
+  allClosed(input.panel, input.sheet);
+  input.objects.stop();
+  input.objects.closePanel();
+  input.objects.pick(null);
+}

@@ -3,11 +3,10 @@ import type { StudioScreen } from '@heliogrid/data/react';
 import type { GroundPoint, SiteLineUp } from '@heliogrid/domain';
 import { type PointerEvent, type RefObject, useEffect, useInsertionEffect, useRef } from 'react';
 import type { StudioDrive } from '../components/StudioCameraRig';
+import { pressMoved } from '../snap-reach';
 import { type Finger, replayDown } from './use-draw-press';
 import { useLineUpScene } from './use-line-up-scene';
 
-/** A press that moves less than this, in CSS pixels, is a tap. */
-const TAP_PX = 6;
 /** The finger's half-width: a drawn corner this near the second tap is the one meant. */
 const FINGER_PX = 22;
 /** Shift and an arrow key: ten 10 cm steps, a metre. */
@@ -159,7 +158,7 @@ export function useLineUpPress(
     if (held === null || pinched.current) return true;
     held.nowX = event.clientX;
     held.nowY = event.clientY;
-    if (Math.hypot(event.clientX - held.x, event.clientY - held.y) > TAP_PX) held.moved = true;
+    if (pressMoved(held, event)) held.moved = true;
     const to = held.moved ? dragTo(event.clientX, event.clientY) : null;
     if (to !== null) lineUp.moves.drag(to, false);
     return true;

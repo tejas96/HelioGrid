@@ -19,17 +19,6 @@ export function objectsPillOf(studio: SteadyStudio, words: StudioCanvasWords) {
   const { state } = objects;
   const job = state.job?.kind;
   if (editable && (job === 'mirror' || job === 'best')) return jobPill(studio, words, job);
-  // Measure is anyone's, a reader's too: what to tap, and × (the POC's Dist).
-  if (job === 'measure') {
-    return (
-      <span className="hg-studio-object-bar">
-        <span className="hg-studio-object-bar-name">{words.objectsMeasureAsk}</span>
-        <IconButton label={words.objectClose} onClick={studio.objects.moves.stop}>
-          <ShellGlyph name="close" size="md" />
-        </IconButton>
-      </span>
-    );
-  }
   if (editable && state.panel === 'rows') return <RowsPill studio={studio} words={words} />;
   // The picked thing's bar stands beside it (`objectBarBeside`); the foot keeps the kind waiting.
   if (state.job === null) return null;

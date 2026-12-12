@@ -20,3 +20,12 @@ export function pointerScaleAt(
   if (a === null || b === null) return undefined;
   return { metresPerPixel: Math.hypot(b.east - a.east, b.north - a.north) / SPAN_PX, touch };
 }
+
+/** A press that moves less than this, in CSS pixels, is a tap; more moves the map. */
+const TAP_PX = 6;
+
+/** A press has moved past a tap: from where it went down to where it is now. */
+export const pressMoved = (
+  from: { x: number; y: number },
+  event: { clientX: number; clientY: number },
+) => Math.hypot(event.clientX - from.x, event.clientY - from.y) > TAP_PX;

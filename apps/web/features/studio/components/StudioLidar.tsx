@@ -104,7 +104,8 @@ export function LidarHint({ studio, words }: LidarFacts) {
   const { lidar } = studio;
   useLidarTipKept(lidar, studio.objects.here);
   if (!lidarShown(studio) || lidar.scan !== 'in') return null;
-  if (lidar.hint === null) {
+  // While Measure runs its own hint says what to tap: LiDAR keeps only its key.
+  if (lidar.hint === null || studio.measure.on) {
     return (
       <div className="hg-lidar-under">
         <LidarKey studio={studio} words={words} />

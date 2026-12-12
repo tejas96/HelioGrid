@@ -11,6 +11,7 @@ import { StudioLengthBox } from './StudioLengthBox';
 import { LidarHeadStart, LidarHint, LidarLooks, lidarShown } from './StudioLidar';
 import { StudioLidarRows } from './StudioLidarRows';
 import type { ChipLineUp } from './StudioLineUpTag';
+import { MeasureHint } from './StudioMeasurePill';
 import { useMoving } from './StudioMoving';
 import { StudioObjectLength } from './StudioObjectLength';
 import { StudioPictureCards } from './StudioPictureCards';
@@ -181,6 +182,7 @@ export const StudioCanvasHead = memo(function StudioCanvasHead({
         {/* Under the head, laid out together so none covers another: the hint in the middle, where
             the sun stands and LiDAR's card stacked at the end — on a phone, under the hint. */}
         <div className="hg-studio-under-head" data-phone={phone}>
+          <MeasureHint studio={studio} words={words} />
           <LidarHint studio={studio} words={words} />
           {studio.lineUp.sheet.open && studio.lineUp.sheet.match === null ? (
             <p className="hg-studio-glass hg-studio-hint" role="status">

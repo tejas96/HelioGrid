@@ -20,6 +20,7 @@ export function studioOpenNow(studio: StudioScreen) {
     ...studio,
     sheetOpen:
       studio.roofSheet !== null || objectSheetOpen(studio) || studio.lidar.scanCard !== null,
+    measuring: studio.measure.on,
   });
 }
 
@@ -83,5 +84,6 @@ export function footRefsOf(
     roadlineup: of('roadlineup'),
     lineup: of('lineup'),
     lidar: of('lidar'),
+    measure: of('measure'),
   };
 }

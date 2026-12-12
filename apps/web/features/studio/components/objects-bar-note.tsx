@@ -6,7 +6,7 @@ import type {
   SteadyStudio,
   StudioScreen,
 } from '@heliogrid/data/react';
-import type { GroundPoint, GuideSpan, MeasurePoint } from '@heliogrid/domain';
+import type { GroundPoint, GuideSpan } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, useFormat } from '@heliogrid/ui';
 import { type ReactNode, useMemo, useState } from 'react';
@@ -118,16 +118,8 @@ export interface ObjectsInScene {
   readonly turns: boolean;
   /** The Objects layer's tags, knob and bar on the page, which the scene places each frame. */
   readonly nodes: ObjectsOverlayNodes;
-  /** Measure's points and its length written out (the POC's Dist); `null` while it is not running. */
-  readonly measure: MeasureInScene | null;
   /** The power lines in the top view, each through its poles. */
   readonly wires: readonly (readonly GroundPoint[])[];
-}
-
-/** Measure as the scene draws it: its points, and its length once it has two. */
-export interface MeasureInScene {
-  readonly points: readonly MeasurePoint[];
-  readonly text: string | null;
 }
 
 /** A length as the scene draws it, its figure written out. */
@@ -149,7 +141,7 @@ export function useObjectsInScene(
 ): ObjectsInScene {
   const format = useFormat();
   const { sunShare, picked, moves } = studio.objects;
-  const { shown, lengths, guides, measure: measured, wires } = studio.objectsDrawn;
+  const { shown, lengths, guides, wires } = studio.objectsDrawn;
   const { units } = studio;
   // Turned to cast no shadow, the label says what the roof gains (frame 15).
   const sunLabel =
@@ -185,19 +177,9 @@ export function useObjectsInScene(
       turns: flat && editable,
       nodes,
       wires,
-      measure:
-        measured === null
-          ? null
-          : {
-              // The top view lies flat: every point on the plan.
-              points: flat ? measured.points.map((p) => ({ ...p, upM: 0 })) : measured.points,
-              text:
-                measured.metres === null ? null : format.roofLength(measured.metres, units, false),
-            },
     };
   }, [
     wires,
-    measured,
     shown,
     sunLabel,
     lengths,

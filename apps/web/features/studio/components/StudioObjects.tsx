@@ -9,8 +9,7 @@ import { type Material, MeshBasicMaterial, MeshStandardMaterial } from 'three';
 import { type ObjectsLook, PartInstances } from './ObjectPartInstances';
 import { modelGroupsOf, shownFileOf, useModelParts } from './object-models';
 import { useObjectSky } from './object-motion-drive';
-import type { MeasureInScene, ObjectLengthInScene } from './objects-bar-note';
-import { MeasureMark } from './StudioMeasureMark';
+import type { ObjectLengthInScene } from './objects-bar-note';
 import { Ring, ThingMarks } from './StudioObjectMarks';
 import { PlainShapes } from './StudioObjectsPlain';
 
@@ -50,7 +49,6 @@ export const StudioObjects = memo(function StudioObjects({
   openLength,
   guides,
   guidesUpM,
-  measure,
   moving,
   skyShare,
 }: {
@@ -65,8 +63,6 @@ export const StudioObjects = memo(function StudioObjects({
   /** The walls and edges the thing in hand is pulled flush to, drawn at its foot. */
   guides: readonly GuideSpan[];
   guidesUpM: number;
-  /** Measure's points and its length (the POC's Dist). */
-  measure: MeasureInScene | null;
   /** The models' own motion plays: the 3D view at full detail, no reduced motion. */
   moving: boolean;
   /** The sky's share of the light now, which the models' sky reflection follows. */
@@ -120,7 +116,6 @@ export const StudioObjects = memo(function StudioObjects({
         ),
       )}
       <ThingMarks {...{ things, palette, sunLabel, lengths, openLength, guides, guidesUpM }} />
-      <MeasureMark measure={measure} palette={palette} />
     </group>
   );
 });

@@ -60,6 +60,7 @@ export * from './lidar-say';
 export * from './line-up-sheet';
 export * from './many-roofs';
 export * from './map-systems';
+export * from './measure';
 export * from './object-draw-plan';
 export * from './object-families';
 export {

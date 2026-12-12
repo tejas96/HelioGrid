@@ -20,7 +20,7 @@ export const onObjectMark = (target: EventTarget | null) =>
  * The line of sight through a point of the page, at each height; in the top view, where the things
  * lie flat as the roofs do, the same point of the ground at every height.
  */
-const sightThrough =
+export const sightThrough =
   (drive: RefObject<StudioDrive | null>, x: number, y: number) => (heightM: number) =>
     drive.current?.groundAt(x, y, drive.current.flat ? 0 : heightM) ?? null;
 
@@ -300,7 +300,12 @@ function keyAct(
  * The Objects step's keys on a desktop (`T-M05-003`, chunk 6): Esc stops the job in hand, else lets
  * go of the picked thing (a panel closes on its own Esc first); Delete or Backspace removes it.
  */
-export function useObjectsKeys(objects: StudioScreen['objects'], editable: boolean): void {
+export function useObjectsKeys(
+  objects: StudioScreen['objects'],
+  editable: boolean,
+  /** Measure runs: its own keys hold, and the things' wait. */
+  measuring: boolean,
+): void {
   const { here, moves, state } = objects;
   const job = state.job !== null;
   const picked = state.picked !== null;
@@ -308,10 +313,10 @@ export function useObjectsKeys(objects: StudioScreen['objects'], editable: boole
   // Enter: the main act of what is in hand (`objectsEnterOf`): Place, Move it here, Keep.
   const enter = objectsEnterOf(objects, editable);
   useEffect(() => {
-    if (!here) return;
+    if (!here || measuring) return;
     const onKey = (event: KeyboardEvent) =>
       objectsKeyed(event, { enter, panel, job, picked, editable, moves });
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [here, moves, job, picked, panel, editable, enter]);
+  }, [here, measuring, moves, job, picked, panel, editable, enter]);
 }

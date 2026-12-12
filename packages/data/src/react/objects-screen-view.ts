@@ -2,7 +2,6 @@ import type {
   GroundPoint,
   GuideSpan,
   HandleCorner,
-  MeasurePoint,
   MirrorRefusal,
   ObjectDrawn,
   ObjectForm,
@@ -176,8 +175,6 @@ export interface ObjectsMoves {
   readonly toggleHidden: () => void;
   /** Show or hide the roofs' edge lengths (the POC's Dims). */
   readonly toggleLengths: () => void;
-  /** Measure between two taps (the POC's Dist); Stop ends it. */
-  readonly measure: () => void;
   /**
    * The picked thing becomes a roof on its top (the POC's Convert to rooftop platform): it goes,
    * one Undo step, and the Roof step opens with its outline ready to close; `false` when it was
@@ -243,11 +240,6 @@ export interface ObjectStands {
 }
 
 /** Measure as the plan draws it (the POC's Dist): its points, and the length between two. */
-export interface MeasureShown {
-  readonly points: readonly MeasurePoint[];
-  readonly metres: number | null;
-}
-
 export interface ObjectsDrawn {
   readonly shown: readonly ObjectShown[];
   /** Where the scan's shade is cut in 3D: each found thing turned to cast none. */
@@ -256,8 +248,6 @@ export interface ObjectsDrawn {
   readonly lengths: readonly ObjectLengthShown[];
   /** The walls and edges the thing in hand is pulled flush to, right across the map. */
   readonly guides: readonly GuideSpan[];
-  /** Measure's points and its length (the POC's Dist); `null` while it is not running. */
-  readonly measure: MeasureShown | null;
   /** The power lines in the top view: each a run of points through its poles (`objectLinesOf`). */
   readonly wires: readonly (readonly GroundPoint[])[];
 }
