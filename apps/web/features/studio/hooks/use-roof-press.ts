@@ -3,10 +3,7 @@ import type { PointerScale } from '@heliogrid/data/react';
 import type { GroundPoint } from '@heliogrid/domain';
 import { type MouseEvent, type PointerEvent, type RefObject, useRef } from 'react';
 import type { StudioDrive } from '../components/StudioCameraRig';
-import { pointerScaleAt } from '../snap-reach';
-
-/** A press that moves less than this, in CSS pixels, is a tap; more is a drag. */
-const TAP_PX = 6;
+import { pointerScaleAt, pressMoved } from '../snap-reach';
 
 export interface PressActs {
   /** Told where on the ground the drag took hold: where the pointer went down, however fast it left. */
@@ -57,7 +54,7 @@ export function useRoofPress(
     onPointerMove: (event: PointerEvent<HTMLElement>) => {
       const held = press.current;
       if (held === null) return;
-      if (!held.dragging && Math.hypot(event.clientX - held.x, event.clientY - held.y) > TAP_PX) {
+      if (!held.dragging && pressMoved(held, event)) {
         held.dragging = true;
         // Where the press went down, not where a fast drag has got to: that picks the corner.
         acts.onDragStart?.(groundAt(held.x, held.y));

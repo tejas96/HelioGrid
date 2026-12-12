@@ -36,6 +36,7 @@ import './studio-roofs.css';
 import './studio-roofs-tree.css';
 import './studio-material.css';
 import './studio-length.css';
+import './studio-measure.css';
 import './studio-height.css';
 import { workerSiteReaders } from './hooks/use-site-reader';
 import './studio-sheet.css';

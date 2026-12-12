@@ -13,6 +13,7 @@ import { useKeyboardRoom } from '../hooks/use-keyboard-room';
 import { useLidarPress, withLidarPress } from '../hooks/use-lidar-press';
 import { useLineUpPress } from '../hooks/use-line-up-press';
 import { useMapKeys } from '../hooks/use-map-keys';
+import { useMapTap } from '../hooks/use-map-tap';
 import { useRoadMark } from '../hooks/use-road-mark';
 import { useSceneTold } from '../hooks/use-scene-told';
 import { useStreetViewer } from '../hooks/use-street-viewer';
@@ -21,6 +22,7 @@ import { useStudioSlices } from '../hooks/use-studio-slices';
 import { useSunSky } from '../hooks/use-sun-sky';
 import { useUpright } from '../hooks/use-upright';
 import { footHolderNow, footRefsOf, footRoomKey } from './canvas-foot';
+import { useMeasureInScene } from './measure-in-scene';
 import { useObjectsInScene } from './objects-bar-note';
 import { StudioBottomBar } from './StudioBottomBar';
 import type { StudioDrive } from './StudioCameraRig';
@@ -35,6 +37,7 @@ import { StudioLidarWipe } from './StudioLidarWipe';
 import { StudioLineUpSheet } from './StudioLineUpSheet';
 import { StudioLoupe } from './StudioLoupe';
 import { StudioMaterialPicker } from './StudioMaterialPicker';
+import { StudioMeasurePill } from './StudioMeasurePill';
 import { StudioObjectsOverlay } from './StudioObjectsOverlay';
 import { StudioRoad } from './StudioRoad';
 import { roadSunOf } from './StudioRoadSun';
@@ -108,25 +111,13 @@ export function StudioCanvas({
   );
   const sunSky = useSunSky(studio, phoneFoot);
   const objectsScene = useObjectsInScene(studio, words);
-  // A tap on the map: the plan's, or a length's, in the top view; in 3D the roof it lands on.
+  const measureScene = useMeasureInScene(studio);
   useStudioHaptics(studio);
-  const { aim, aimAt, handlers } = useDrawPress(studio, drive, (x, y) => {
-    studio.lidar.moves.why(false);
-    if (view !== 'top') {
-      const at = (heightM: number) => drive.current?.groundAt(x, y, heightM) ?? null;
-      const beside = (h: number) => besideAt(x, y, h);
-      // With LiDAR on, a tap picks the roof's building for Move; else it opens the roof's sheet.
-      (lidarShown(studio) ? studio.lidar.moves.tapAt : moves.tapRoof)(at, beside);
-      return;
-    }
-    const spot = drive.current?.groundAt(x, y, 0) ?? null;
-    // Placing the stairs: the tap on an edge is theirs.
-    const beside = besideAt(x, y, 0);
-    if (spot !== null && moves.tapStairs(spot, beside)) return;
-    // The plan takes the tap next: an outline makes its roof (`T-M05-002d`, board 4.3).
-    if (spot !== null && studio.ownMoves.tapPlan(spot)) return;
-    roofMarks.current?.revealAt(x, y);
-  });
+  const { aim, aimAt, handlers } = useDrawPress(
+    studio,
+    drive,
+    useMapTap(studio, drive, besideAt, roofMarks),
+  );
   const { fit, rigFit, reveal, frameOn, kept } = useCanvasFrame(studio, footHolder, room, frame);
   const google = useGoogleCredit(studio, words, aim, drive);
   const footSlot = useFootSlot(phoneFoot);
@@ -159,6 +150,7 @@ export function StudioCanvas({
             light={light ?? NOON_OVERHEAD}
             palette={palette}
             objects={objectsScene}
+            measure={measureScene}
             free={room}
             still={still}
             heldView={studio.heldView}
@@ -292,6 +284,7 @@ export function StudioCanvas({
           phone={desktop === false}
           turnOf={lidar.turnOf}
         />
+        <StudioMeasurePill studio={studio} words={words} footRef={foot.measure} />
         <StudioBottomBar
           barRef={foot.bar}
           studio={steady}

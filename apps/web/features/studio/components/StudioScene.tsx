@@ -15,12 +15,14 @@ import type { SunSkyShown } from '../hooks/use-sun-sky';
 import type { SceneFit } from './camera-poses';
 import type { FrameKept, Reveal } from './camera-reveal';
 import { GroundTint } from './ground-tint';
+import type { MeasureInScene } from './measure-in-scene';
 import type { ObjectsInScene } from './objects-bar-note';
 import { ObjectsFollower } from './objects-follower';
 import { StudioCameraRig, type StudioDrive } from './StudioCameraRig';
 import { drawnSide } from './StudioLidarCompare';
 import { type LidarLayerShown, StudioLidarLayer } from './StudioLidarLayer';
 import { type MatchCorner, StudioLineUpMarks } from './StudioLineUpMarks';
+import { MeasureMark } from './StudioMeasureMark';
 import { StudioObjects } from './StudioObjects';
 import { StudioObjectsFlat } from './StudioObjectsFlat';
 import { StudioPlanLines } from './StudioPlanLines';
@@ -53,6 +55,8 @@ export interface StudioSceneProps {
   palette: ThemePalette;
   /** What stands on and round the roof (`T-M05-003`), and the picked thing's Sun label. */
   objects: ObjectsInScene;
+  /** Measure's marks, in every step and view; `null` while Measure is off. */
+  measure: MeasureInScene | null;
   /** The room the bars take at the top and the foot, in CSS pixels: the view frames the rest. */
   free: { readonly top: number; readonly bottom: number };
   still: boolean;
@@ -135,6 +139,7 @@ export function StudioScene({
   light,
   palette,
   objects,
+  measure,
   free,
   still,
   heldView,
@@ -290,11 +295,11 @@ export function StudioScene({
                   openLength={objects.openLength}
                   guides={objects.guides}
                   guidesUpM={objects.guidesUpM}
-                  measure={objects.measure}
                 />
               </group>
             )}
             <ObjectsFollower nodes={objects.nodes} objects={objects} screen={screen} free={free} />
+            <MeasureMark measure={measure} palette={palette} />
             <StudioLineUpMarks {...lineUp.marks} />
             {/* In the top view and the 3D view alike (board frames 2 and 21): the road view lives in both. */}
             {road === null ? null : <StudioRoadMark road={road} screen={screen} />}

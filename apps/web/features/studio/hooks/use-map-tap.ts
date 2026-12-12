@@ -1,0 +1,36 @@
+'use client';
+import type { StudioScreen } from '@heliogrid/data/react';
+import type { RefObject } from 'react';
+import type { StudioDrive } from '../components/StudioCameraRig';
+import { lidarShown } from '../components/StudioLidar';
+import type { RoofMarksHandle } from '../components/StudioRoofs';
+
+/**
+ * A tap on the map that no mark took: the plan's, or a length's, in the top view; in 3D the roof
+ * it lands on.
+ */
+export function useMapTap(
+  studio: StudioScreen,
+  drive: RefObject<StudioDrive | null>,
+  besideAt: (x: number, y: number, heightM: number) => ReturnType<StudioDrive['groundAt']>,
+  roofMarks: RefObject<RoofMarksHandle | null>,
+) {
+  const { moves, view } = studio;
+  return (x: number, y: number) => {
+    studio.lidar.moves.why(false);
+    if (view !== 'top') {
+      const at = (heightM: number) => drive.current?.groundAt(x, y, heightM) ?? null;
+      const beside = (h: number) => besideAt(x, y, h);
+      // With LiDAR on, a tap picks the roof's building for Move; else it opens the roof's sheet.
+      (lidarShown(studio) ? studio.lidar.moves.tapAt : moves.tapRoof)(at, beside);
+      return;
+    }
+    const spot = drive.current?.groundAt(x, y, 0) ?? null;
+    // Placing the stairs: the tap on an edge is theirs.
+    const beside = besideAt(x, y, 0);
+    if (spot !== null && moves.tapStairs(spot, beside)) return;
+    // The plan takes the tap next: an outline makes its roof (`T-M05-002d`, board 4.3).
+    if (spot !== null && studio.ownMoves.tapPlan(spot)) return;
+    roofMarks.current?.revealAt(x, y);
+  };
+}

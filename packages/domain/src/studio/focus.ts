@@ -1,5 +1,6 @@
 import type { FocusJob } from './focus-job';
 import { LINE_UP_JOBS } from './focus-line-up';
+import { measureToolOf, measuringParts } from './focus-measure';
 import type { FocusFacts, FocusParts } from './focus-parts';
 import { ROAD_BIG, roadBesideAlone, roadSunParts, roadToolShown } from './focus-road';
 import { stripAlone, sunToolShown } from './focus-strip';
@@ -23,7 +24,7 @@ export const SAVED_MARK_MS = 1_500;
 /** A job's parts: the sun, the road view's tool and the 3D view's × follow from them (`focusOf`), never set by a job. */
 type JobParts = Omit<
   FocusParts,
-  'sun' | 'closeThreeD' | 'road' | 'roadSun' | 'roadDesign' | 'sceneSun'
+  'sun' | 'closeThreeD' | 'road' | 'roadSun' | 'roadDesign' | 'sceneSun' | 'measure'
 >;
 
 const LOOKING_TOP: JobParts = {
@@ -315,8 +316,8 @@ export function focusOf(facts: FocusFacts): FocusParts {
   };
   const own = facts.canEdit ? slotted : { ...slotted, ...EDIT_PARTS, pencil: 'hidden' as const };
   const stepSwitcher = own.stepSwitcher === 'hidden' && facts.saveAsks ? 'mark' : own.stepSwitcher;
-  const shown = { ...own, stepSwitcher };
-  return facts.step === 'objects' ? objectsStepParts(shown, facts) : shown;
+  const shown = { ...own, stepSwitcher, measure: measureToolOf(facts) };
+  return measuringParts(facts.step === 'objects' ? objectsStepParts(shown, facts) : shown, facts);
 }
 
 /** The Objects step's parts: its own tools; the roofs' lengths only on a person's ask (Dims), to read. */

@@ -40,7 +40,7 @@ import type { GroundShift } from './objects-shifts';
 import { shownOf } from './objects-shown';
 import { stepMoves } from './objects-step-moves';
 import { thingMoves } from './objects-thing-moves';
-import { measureShownOf, standsOf, viewMoves } from './objects-view-moves';
+import { standsOf, viewMoves } from './objects-view-moves';
 import { useStableMoves } from './stable-moves';
 import type { BuildingReader, BumpReader, GroundReader } from './use-found-objects';
 
@@ -189,7 +189,7 @@ export function useObjectsStep(input: ObjectsInput): {
     },
   });
   const { placeAt, ...handOwn } = hand;
-  const { measureAt, ...view } = viewMoves({ dispatch, scene });
+  const view = viewMoves({ dispatch });
   const listMoves = kindsMoves({
     ...{ state, dispatch, toRoof: input.toRoof, keepFoundAs: finds.keepFoundAs },
     clearPreview: () => setPreview([]),
@@ -197,7 +197,7 @@ export function useObjectsStep(input: ObjectsInput): {
   });
   const own = stepMoves({
     ...{ state, dispatch, here, editable, scene, shown, offered, present, setBump },
-    ...{ placeAt, measureAt, mirrorAt: copies.mirrorAt, bumpAt: input.bumpAt },
+    ...{ placeAt, mirrorAt: copies.mirrorAt, bumpAt: input.bumpAt },
     ...{ closeOthers: input.closeOthers, setHere: input.setHere, toRoof: input.toRoof },
     clearPreview: () => setPreview([]),
     clearHover: () => setHover(null),
@@ -261,7 +261,6 @@ export function useObjectsStep(input: ObjectsInput): {
     () => (state.job?.kind === 'mirror' ? mirrorGuidesOf(document, state) : objectGuidesOf(inHand)),
     [state, document, inHand],
   );
-  const measure = useMemo(() => measureShownOf(state), [state]);
   // The power lines through their poles, as the top view draws them (`objectLinesOf`).
   // Worked again only when a pole moves: a drag of anything else keeps the same lines.
   const polesKey = shown
@@ -271,8 +270,8 @@ export function useObjectsStep(input: ObjectsInput): {
   // biome-ignore lint/correctness/useExhaustiveDependencies: the key holds what the lines are made of
   const wires = useMemo(() => objectLinesOf(shown), [polesKey]);
   const drawn = useMemo(
-    () => ({ shown, shadeCuts, lengths, guides, measure, wires }),
-    [shown, shadeCuts, lengths, guides, measure, wires],
+    () => ({ shown, shadeCuts, lengths, guides, wires }),
+    [shown, shadeCuts, lengths, guides, wires],
   );
   return { screen, drawn };
 }

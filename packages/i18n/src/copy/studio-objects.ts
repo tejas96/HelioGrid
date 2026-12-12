@@ -60,8 +60,6 @@ const OBJECTS = {
   shapeRound: /*i18n*/ { id: 'Round' },
   hide: /*i18n*/ { id: 'Hide objects' },
   lengths: /*i18n*/ { id: 'Lengths' },
-  measure: /*i18n*/ { id: 'Measure' },
-  measureAsk: /*i18n*/ { id: 'Tap two points to measure' },
   standsRoof: /*i18n*/ { id: 'On the roof · base {base} · top {top}' },
   standsGround: /*i18n*/ { id: 'On the ground · top {top}' },
   makeRoof: /*i18n*/ { id: 'Make it a roof' },
@@ -249,8 +247,6 @@ export function studioObjectsWords(t: T) {
     objectShape: t(OBJECTS.shape),
     objectsHide: t(OBJECTS.hide),
     objectsLengths: t(OBJECTS.lengths),
-    objectsMeasure: t(OBJECTS.measure),
-    objectsMeasureAsk: t(OBJECTS.measureAsk),
     objectStands: (onRoof: boolean, base: string, top: string): TranslatedText =>
       onRoof ? t(OBJECTS.standsRoof, { base, top }) : t(OBJECTS.standsGround, { top }),
     objectMakeRoof: t(OBJECTS.makeRoof),

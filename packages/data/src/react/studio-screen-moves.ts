@@ -8,6 +8,7 @@ import {
 } from '@heliogrid/domain';
 import type { RefObject } from 'react';
 import type { LineUpScreen } from './line-up-view';
+import type { MeasureScreen } from './measure-view';
 import type { OwnPictureMoves, OwnPictureView } from './own-picture-screen-view';
 import type { RoadScreen } from './road-screen-view';
 import type { roofPlaceMoves } from './roof-place-moves';
@@ -76,6 +77,8 @@ export interface StudioMovesParts {
   readonly road: Pick<RoadScreen, 'view' | 'moves'>;
   /** The Objects step's own way back, before what is open over the studio (`ObjectsMoves['back']`). */
   readonly objectsBack: () => boolean;
+  /** Measure: while it runs the way back closes it first. */
+  readonly measure: Pick<MeasureScreen, 'on' | 'moves'>;
 }
 
 /** What is open over the studio, from its parts (`studioOnTop`). */
@@ -88,6 +91,7 @@ function openOf(parts: StudioMovesParts, roofStep: RoofStepState) {
     ...{ sunBar: parts.sun.view.sunBar, stairsPlacing: parts.stairs.view.stairsPlacing },
     own: parts.own.view,
     road: parts.road,
+    measuring: parts.measure.on,
   });
 }
 
@@ -149,7 +153,7 @@ export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
     back: () => {
       const open = openOf(parts, step.current);
       // The Objects step's panel, job and pick stand over LiDAR, under the strip's own parts.
-      if (!stripOnTop(open) && parts.objectsBack()) return true;
+      if (!open.measuring && !stripOnTop(open) && parts.objectsBack()) return true;
       // The top thing open closes, in the one order the foot is held in (`studioOnTop`).
       return studioBack({
         ...open,
@@ -168,6 +172,7 @@ export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
         stopStairs: () => void stairs.moves.stopPlacingStairs(),
         closeOwnPicture: () => ownPictureBack(parts.own),
         roadBack: parts.road.moves.back,
+        stopMeasure: parts.measure.moves.stop,
         act,
       });
     },

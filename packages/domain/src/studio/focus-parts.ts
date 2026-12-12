@@ -65,6 +65,11 @@ export interface FocusParts {
    * while the street photo big shows it (board frames 11 and 22).
    */
   readonly sceneSun: 'shown' | 'hidden';
+  /**
+   * Measure's tool (owner 2026-12-11): in every step and view, while nothing else is in hand; on a
+   * phone it steps aside while Measure runs, as its pill holds the foot alone.
+   */
+  readonly measure: 'shown' | 'hidden';
 }
 
 export interface FocusFacts {
@@ -100,4 +105,6 @@ export interface FocusFacts {
   readonly step?: StepInHand;
   /** The Objects step shows the roofs' edge lengths (the POC's Dims); absent, it does not. */
   readonly objectsLengths?: boolean;
+  /** Measure is the job in hand (`measure.ts`); absent, it is not. */
+  readonly measuring?: boolean;
 }
