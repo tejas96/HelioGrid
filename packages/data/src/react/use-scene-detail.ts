@@ -41,23 +41,30 @@ export function useSceneDetail(hints: DeviceHints): SceneDetailView {
     },
     [],
   );
+  // Told once: a state set on every frame renders the scene again on some devices, and that
+  // render asks for the next frame, so the view would never rest.
+  const rest = () => {
+    if (quiet.current !== null) clearTimeout(quiet.current);
+    quiet.current = null;
+    heard.current = { ...heard.current, rested: true };
+    setRested(true);
+  };
   return {
     detail,
     look: SCENE_DETAIL_LOOK[detail],
     rested,
     frameDrawn: (gapMs) => {
+      const wasRested = heard.current.rested;
       const next = sceneDetailHeard(heard.current, gapMs);
       heard.current = next;
       if (next.detail !== detail) setDetail(next.detail);
+      if (wasRested) return;
       if (next.rested) {
-        setRested(true);
+        rest();
         return;
       }
       if (quiet.current !== null) clearTimeout(quiet.current);
-      quiet.current = setTimeout(() => {
-        heard.current = { ...heard.current, rested: true };
-        setRested(true);
-      }, MOVING_FRAME_MAX_MS);
+      quiet.current = setTimeout(rest, MOVING_FRAME_MAX_MS);
     },
   };
 }

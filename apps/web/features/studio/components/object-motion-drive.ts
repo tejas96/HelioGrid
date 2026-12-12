@@ -22,7 +22,7 @@ import {
   type WebGLRenderTarget,
 } from 'three';
 import type { ModelPart } from './object-models';
-import { phaseOf } from './object-motion';
+import { type ModelMotion, phaseOf } from './object-motion';
 import { calmSkyOf } from './StudioSkyDome';
 
 /**
@@ -59,15 +59,29 @@ export function useMotionDrive(
     seen.sphere.copy(node.boundingSphere).applyMatrix4(node.matrixWorld);
     if (!seen.frustum.intersectsSphere(seen.sphere)) return;
     motion.sampleAt(clock.elapsedTime);
-    if (part.waves) {
-      for (const [i, thing] of things.entries()) {
-        seen.weights.morphTargetInfluences = [...motion.weightsAt(phaseOf(thing.id))];
-        node.setMorphAt(i, seen.weights);
-      }
-      if (node.morphTexture !== null) node.morphTexture.needsUpdate = true;
-    }
+    if (part.waves) weighEach(node, things, motion, seen.weights);
     invalidate();
   });
+}
+
+/**
+ * Each thing's shape-key weights, at its phase (at rest when its model has no motion). three's
+ * instanced mesh keeps no weights of its own: drawn before every thing has its own, it throws on
+ * each frame and the frame loop never ends.
+ */
+export function weighEach(
+  node: InstancedMesh,
+  things: readonly ObjectShown[],
+  motion: ModelMotion | null,
+  holder: Mesh = new Mesh(),
+) {
+  const keys = node.geometry.morphAttributes.position?.length ?? 0;
+  for (const [i, thing] of things.entries()) {
+    const weights = motion?.weightsAt(phaseOf(thing.id)) ?? [];
+    holder.morphTargetInfluences = Array.from({ length: keys }, (_, k) => weights[k] ?? 0);
+    node.setMorphAt(i, holder);
+  }
+  if (node.morphTexture !== null) node.morphTexture.needsUpdate = true;
 }
 
 const SKY_SEGMENTS = 32;

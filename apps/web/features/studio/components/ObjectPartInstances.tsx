@@ -16,7 +16,7 @@ import {
 } from 'three';
 import type { ModelPart } from './object-models';
 import { partMaterialOf, phaseOf, turnedDepthOf } from './object-motion';
-import { useMotionDrive } from './object-motion-drive';
+import { useMotionDrive, weighEach } from './object-motion-drive';
 
 /** Scene space: x east, y up, z south. */
 const UP = new Vector3(0, 1, 0);
@@ -132,9 +132,11 @@ export const PartInstances = memo(function PartInstances({
       const phases = Float32Array.from(things, (thing) => phaseOf(thing.id));
       geometry.setAttribute('hgPhase', new InstancedBufferAttribute(phases, 1));
     }
+    // Any part with shape keys, glass too, gets each thing's weights before it is drawn.
+    if (geometry.morphAttributes.position !== undefined) weighEach(node, things, part.motion);
     node.computeBoundingSphere();
     invalidate();
-  }, [things, invalidate, moves, geometry]);
+  }, [things, invalidate, moves, geometry, part.motion]);
   useMotionDrive(mesh, part, things, moves && look?.moving === true);
   const casts = glass === null && things.some((thing) => thing.casts);
   return (
