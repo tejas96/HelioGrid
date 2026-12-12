@@ -3,7 +3,8 @@ import type { ObjectShown } from '@heliogrid/data/react';
 import { useEffect, useState } from 'react';
 import type { BufferGeometry, Material, Mesh, Object3D } from 'three';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { type GLTF, GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { ModelMotion, shapeInPlace } from './object-motion';
 
 /**
  * The Objects step's models (`T-M05-003`): each served file is read once and kept for the page;
@@ -14,24 +15,40 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 export interface ModelPart {
   readonly geometry: BufferGeometry;
   readonly material: Material;
+  /** The model's motion when this part moves with it: by its moving nodes, or by shape keys. */
+  readonly motion: ModelMotion | null;
+  /** Its points ride on the model's moving nodes. */
+  readonly rides: boolean;
+  /** It moves by shape keys (a flag). */
+  readonly waves: boolean;
 }
 
 const ROOT = '/studio/objects';
 const loader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('/studio/draco/'));
 const kept = new Map<string, Promise<readonly ModelPart[]>>();
+/** A part that rides on the model's moving nodes carries, per point, which one (1-based). */
+const MOVE_ATTRIBUTE = '_move';
 
 const isShade = (node: Object3D) =>
   node.userData.heliogrid_role === 'shade_proxy' || node.name.startsWith('Shade_Proxy');
 
-/** A model's drawn parts, its hidden shade shapes left out. */
-function partsOf(scene: Object3D): ModelPart[] {
-  const parts: ModelPart[] = [];
+/**
+ * A model's drawn parts, its hidden shade shapes left out, each at the pose its clips start from.
+ * The parts that move share the model's one motion; a still model has none.
+ */
+function partsOf(gltf: GLTF): ModelPart[] {
+  const { scene } = gltf;
   scene.updateMatrixWorld(true);
+  const motion = ModelMotion.of(gltf);
+  const parts: ModelPart[] = [];
   scene.traverse((node) => {
     const mesh = node as Mesh;
     if (!mesh.isMesh || isShade(mesh) || (mesh.parent !== null && isShade(mesh.parent))) return;
-    const geometry = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
-    parts.push({ geometry, material: mesh.material as Material });
+    const geometry = shapeInPlace(mesh);
+    const rides = motion?.turns === true && geometry.getAttribute(MOVE_ATTRIBUTE) !== undefined;
+    const waves = motion !== null && mesh.morphTargetInfluences !== undefined;
+    const material = mesh.material as Material;
+    parts.push({ geometry, material, motion: rides || waves ? motion : null, rides, waves });
   });
   return parts;
 }
@@ -69,7 +86,7 @@ export const modelFileOf = (model: string, level: 0 | 1 | 2) => `${ROOT}/${model
 function partsAt(file: string): Promise<readonly ModelPart[]> {
   const known = kept.get(file);
   if (known !== undefined) return known;
-  const read = loader.loadAsync(file).then((gltf) => partsOf(gltf.scene));
+  const read = loader.loadAsync(file).then(partsOf);
   // A file that failed is asked for again next time, not kept failed.
   read.catch(() => kept.delete(file));
   kept.set(file, read);

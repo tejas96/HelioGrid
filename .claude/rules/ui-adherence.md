@@ -140,7 +140,10 @@ navigator's, and a 3D scene animates in its own code under the same floors. Buil
   `theme.motion`), transform, opacity or a shader's uniforms only, never carrying information, and
   it costs no frame on a mid-range Android emulator. It pauses off-screen and in the background and
   stops under reduced motion — which Android reports when the animator scale is 0. A local Android
-  check that reads the view tree sets that scale to 0 first.
+  check that reads the view tree sets that scale to 0 first. The one other loop is the 3D view's
+  models playing their own motion (a rotor, a fan, leaves): only while one is in the camera's view,
+  at full detail and with no reduced motion, and the first thing a slow view gives up
+  (`SCENE_DETAIL_LOOK`'s `motion`).
 - **Nothing waits on an animation.** Content renders at once; motion runs over what is already there.
   No `onAnimationEnd` gates a control or the data, and the rows of a list never arrive one by one.
 - **Heavy motion loads late.** A shader, a motion library or a Lottie file loads lazily (`import()` /

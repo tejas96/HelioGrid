@@ -4,26 +4,15 @@ import type { ObjectShown } from '@heliogrid/data/react';
 import type { GuideSpan } from '@heliogrid/domain';
 import type { ThemePalette } from '@heliogrid/theme';
 
-import { useThree } from '@react-three/fiber';
-import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import {
-  BoxGeometry,
-  CylinderGeometry,
-  ExtrudeGeometry,
-  type InstancedMesh,
-  type Material,
-  Matrix4,
-  MeshBasicMaterial,
-  MeshStandardMaterial,
-  Quaternion,
-  Shape,
-  Vector2,
-  Vector3,
-} from 'three';
-import { type ModelPart, modelGroupsOf, shownFileOf, useModelParts } from './object-models';
+import { memo, useEffect, useMemo } from 'react';
+import { type Material, MeshBasicMaterial, MeshStandardMaterial } from 'three';
+import { type ObjectsLook, PartInstances } from './ObjectPartInstances';
+import { modelGroupsOf, shownFileOf, useModelParts } from './object-models';
+import { useObjectSky } from './object-motion-drive';
 import type { MeasureInScene, ObjectLengthInScene } from './objects-bar-note';
 import { MeasureMark } from './StudioMeasureMark';
 import { Ring, ThingMarks } from './StudioObjectMarks';
+import { PlainShapes } from './StudioObjectsPlain';
 
 /**
  * What stands on and round the roof, in 3D (`T-M05-003`): each kind's real model, one instanced
@@ -32,28 +21,8 @@ import { Ring, ThingMarks } from './StudioObjectMarks';
  * the picked one. Scene space: x east, y up, z south.
  */
 
-const UP = new Vector3(0, 1, 0);
 /** Glass lets the model and the picture through. */
 const GLASS_OPACITY = 0.38;
-/** A round's sides. */
-const ROUND_SIDES = 32;
-const HALF = 0.5;
-const DEGREES = 180;
-
-/** Where an instance stands: its place, its turn and its size against the model's own. */
-function matrixOf(thing: ObjectShown): Matrix4 {
-  const turn = new Quaternion().setFromAxisAngle(UP, (-thing.turnDeg * Math.PI) / DEGREES);
-  const scale = new Vector3(
-    thing.width / thing.modelSize.width,
-    thing.height / thing.modelSize.height,
-    thing.depth / thing.modelSize.depth,
-  );
-  return new Matrix4().compose(
-    new Vector3(thing.at.east, thing.footM, -thing.at.north),
-    turn,
-    scale,
-  );
-}
 
 function useGlass(palette: ThemePalette): Material {
   const glass = useMemo(
@@ -72,158 +41,6 @@ function useGlass(palette: ThemePalette): Material {
   return glass;
 }
 
-/** One part of one model at one level and look, for every thing that shows it. */
-const PartInstances = memo(function PartInstances({
-  part,
-  things,
-  glass,
-  shadowOnly = null,
-}: {
-  part: ModelPart;
-  things: readonly ObjectShown[];
-  glass: Material | null;
-  /** A thing drawn by its shade only: it casts, through a material that draws nothing. */
-  shadowOnly?: Material | null;
-}) {
-  const mesh = useRef<InstancedMesh>(null);
-  const invalidate = useThree((state) => state.invalidate);
-  useLayoutEffect(() => {
-    const node = mesh.current;
-    if (node === null) return;
-    for (const [i, thing] of things.entries()) node.setMatrixAt(i, matrixOf(thing));
-    node.count = things.length;
-    node.instanceMatrix.needsUpdate = true;
-    node.computeBoundingSphere();
-    invalidate();
-  }, [things, invalidate]);
-  const casts = glass === null && things.some((thing) => thing.casts);
-  return (
-    <instancedMesh
-      ref={mesh}
-      args={[part.geometry, shadowOnly ?? glass ?? part.material, Math.max(1, things.length)]}
-      castShadow={casts}
-      receiveShadow={glass === null && shadowOnly === null}
-      frustumCulled={false}
-    />
-  );
-});
-
-/** A unit shape's own size: each plain thing stretches it to its width, height and depth. */
-const METRE = 1;
-const UNIT = { width: METRE, depth: METRE, height: METRE } as const;
-
-/**
- * The plain shapes: every box and every round one instanced mesh each per look, so a design full
- * of plain things costs a few draw calls (the draw plan's count); a neighbour's block on its
- * outline is its own shape.
- */
-function PlainShapes({
-  things,
-  glass,
-  plain,
-}: {
-  things: readonly ObjectShown[];
-  glass: Material;
-  plain: Material;
-}) {
-  const box = useMemo(() => new BoxGeometry(1, 1, 1).translate(0, HALF, 0), []);
-  const round = useMemo(
-    () => new CylinderGeometry(HALF, HALF, 1, ROUND_SIDES).translate(0, HALF, 0),
-    [],
-  );
-  useEffect(
-    () => () => {
-      box.dispose();
-      round.dispose();
-    },
-    [box, round],
-  );
-  const blocks = things.filter((thing) => thing.outline !== null);
-  const sets = (['box', 'round'] as const).flatMap((form) =>
-    (['real', 'glass'] as const).map((look) => ({
-      key: `${form}:${look}`,
-      geometry: form === 'round' ? round : box,
-      look,
-      things: things
-        .filter(
-          (thing) => thing.outline === null && (thing.form === 'round') === (form === 'round'),
-        )
-        .filter((thing) => thing.look === look)
-        .map((thing) => ({ ...thing, modelSize: UNIT })),
-    })),
-  );
-  return (
-    <>
-      {sets.map((set) =>
-        set.things.length === 0 ? null : (
-          <PartInstances
-            key={set.key}
-            part={{ geometry: set.geometry, material: plain }}
-            things={set.things}
-            glass={set.look === 'glass' ? glass : null}
-          />
-        ),
-      )}
-      {blocks.map((thing) => (
-        <PlainThing
-          key={thing.id}
-          thing={thing}
-          glass={thing.look === 'glass' ? glass : null}
-          plain={plain}
-        />
-      ))}
-    </>
-  );
-}
-
-/** A plain box, round or neighbour's block: shade, not looks. */
-function PlainThing({
-  thing,
-  glass,
-  plain,
-}: {
-  thing: ObjectShown;
-  glass: Material | null;
-  plain: Material;
-}) {
-  const geometry = useMemo(() => {
-    if (thing.outline !== null) {
-      const shape = new Shape().setFromPoints(
-        thing.outline.map((p) => new Vector2(p.east, p.north)),
-      );
-      return new ExtrudeGeometry(shape, { depth: thing.height, bevelEnabled: false });
-    }
-    return thing.form === 'round'
-      ? new CylinderGeometry(HALF, HALF, 1, ROUND_SIDES).translate(0, HALF, 0)
-      : new BoxGeometry(1, 1, 1).translate(0, HALF, 0);
-  }, [thing.outline, thing.height, thing.form]);
-  useEffect(() => () => geometry.dispose(), [geometry]);
-  if (thing.outline !== null) {
-    // The outline lies on the ground's plan: x east, y north, lifted up z; turned to stand on y.
-    return (
-      <mesh
-        geometry={geometry}
-        material={glass ?? plain}
-        rotation={[-Math.PI / 2, 0, 0]}
-        position={[0, thing.footM, 0]}
-        castShadow={thing.casts}
-        receiveShadow
-      />
-    );
-  }
-  return (
-    <mesh
-      geometry={geometry}
-      material={glass ?? plain}
-      position={[thing.at.east, thing.footM, -thing.at.north]}
-      rotation={[0, (-thing.turnDeg * Math.PI) / DEGREES, 0]}
-      scale={[thing.width, thing.height, thing.depth]}
-      castShadow={thing.casts}
-      receiveShadow
-    />
-  );
-}
-
 /** The things of the Objects step, drawn inside the scene's scale tween. */
 export const StudioObjects = memo(function StudioObjects({
   things,
@@ -234,6 +51,8 @@ export const StudioObjects = memo(function StudioObjects({
   guides,
   guidesUpM,
   measure,
+  moving,
+  skyShare,
 }: {
   things: readonly ObjectShown[];
   palette: ThemePalette;
@@ -248,6 +67,10 @@ export const StudioObjects = memo(function StudioObjects({
   guidesUpM: number;
   /** Measure's points and its length (the POC's Dist). */
   measure: MeasureInScene | null;
+  /** The models' own motion plays: the 3D view at full detail, no reduced motion. */
+  moving: boolean;
+  /** The sky's share of the light now, which the models' sky reflection follows. */
+  skyShare: number;
 }) {
   const glass = useGlass(palette);
   const plain = useMemo(
@@ -255,6 +78,8 @@ export const StudioObjects = memo(function StudioObjects({
     [palette],
   );
   useEffect(() => () => plain.dispose(), [plain]);
+  const sky = useObjectSky(palette);
+  const look = useMemo<ObjectsLook>(() => ({ sky, skyShare, moving }), [sky, skyShare, moving]);
   const groups = useMemo(() => modelGroupsOf(things), [things]);
   const shadowOnly = useMemo(
     () => new MeshBasicMaterial({ colorWrite: false, depthWrite: false }),
@@ -274,7 +99,7 @@ export const StudioObjects = memo(function StudioObjects({
   return (
     <group>
       {[...groups].map(([key, group]) => {
-        const [file = '', look] = key.split('#');
+        const [file = '', kind] = key.split('#');
         const model = parts.get(file);
         return model?.map((part, i) => (
           <PartInstances
@@ -282,8 +107,9 @@ export const StudioObjects = memo(function StudioObjects({
             key={`${key}:${i}`}
             part={part}
             things={group}
-            glass={look === 'glass' ? glass : null}
-            shadowOnly={look === 'shade' ? shadowOnly : null}
+            glass={kind === 'glass' ? glass : null}
+            shadowOnly={kind === 'shade' ? shadowOnly : null}
+            look={look}
           />
         ));
       })}
