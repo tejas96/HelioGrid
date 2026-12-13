@@ -6,11 +6,11 @@ import type { CSSProperties, KeyboardEvent } from 'react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { classNames } from '../../primitives/class-names';
 import { useOverlayLayer } from '../Sheet/use-overlay-dismiss';
-import { actOnChoice, MENU_GAP, menuInSafeOrder } from './Menu.logic';
+import { actOnChoice, MENU_GAP, menuInSafeOrder, shiftIntoView } from './Menu.logic';
 import type { MenuItem, MenuProps } from './Menu.types';
 import { MenuItemRow } from './MenuItemRow';
 import { MenuTrigger } from './MenuTrigger';
-import { menuRowKey, resolveMenuKey, walkableItems } from './menu-walk';
+import { menuRowKey, resolveMenuKey, walkableItems, walkStart } from './menu-walk';
 
 /** The menu's width is a live number; the rest of the geometry stays in Menu.css. */
 type MenuVars = CSSProperties & Record<`--${string}`, string>;
@@ -35,7 +35,8 @@ const FOCUSABLE = 'button,[href],[tabindex]:not([tabindex="-1"])';
  * whatever the shell did.
  *
  * The list drops under its trigger, and rises above it when it would not fit below and there is
- * more room above — the account menu at the rail's foot, as the phone half already does.
+ * more room above — the account menu at the rail's foot, as the phone half already does. One that
+ * would reach past the window's side moves in from it.
  */
 export function Menu({
   items: given = [],
@@ -55,6 +56,7 @@ export function Menu({
   useOverlayLayer(open);
   const [active, setActive] = useState(0);
   const [rises, setRises] = useState(false);
+  const [shift, setShift] = useState(0);
   const wrapRef = useRef<HTMLSpanElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLSpanElement>(null);
@@ -77,12 +79,12 @@ export function Menu({
     }
   };
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the first walkable index is read ONCE, as the menu opens — recomputing it on every items identity would fight the arrow keys.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: where the walk starts is read ONCE, as the menu opens — recomputing it on every items identity would fight the arrow keys.
   useEffect(() => {
     if (!open) {
       return;
     }
-    setActive(entries[0]?.index ?? 0);
+    setActive(walkStart(entries));
     const onDoc = (event: MouseEvent) => {
       const wrap = wrapRef.current;
       if (wrap !== null && !wrap.contains(event.target as Node)) {
@@ -99,13 +101,17 @@ export function Menu({
     const list = listRef.current;
     if (!open || wrap === null || list === null) {
       setRises(false);
+      setShift(0);
       return;
     }
     const trigger = wrap.getBoundingClientRect();
     const below = window.innerHeight - trigger.bottom - MENU_GAP;
     const above = trigger.top - MENU_GAP;
     setRises(below < list.offsetHeight && above > below);
-  }, [open]);
+    // By the trigger and the list's own width: its box is still growing as it opens.
+    const left = align === 'end' ? trigger.right - list.offsetWidth : trigger.left;
+    setShift(shiftIntoView(left, list.offsetWidth, window.innerWidth));
+  }, [open, align]);
 
   useEffect(() => {
     if (open) {
@@ -135,7 +141,7 @@ export function Menu({
     }
   };
 
-  const vars: MenuVars = { '--hg-menu-w': `${width}px` };
+  const vars: MenuVars = { '--hg-menu-w': `${width}px`, '--hg-menu-shift': `${shift}px` };
 
   return (
     <span className={classNames('hg-menu', className)} ref={wrapRef} style={style}>

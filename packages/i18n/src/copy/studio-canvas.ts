@@ -12,6 +12,7 @@ import { studioLineUpWords } from './studio-line-up';
 import { studioMeasureWords } from './studio-measure';
 import { studioObjectsWords } from './studio-objects';
 import { studioObjectsListWords } from './studio-objects-list';
+import { studioPanelsWords } from './studio-panels';
 import { studioPictureWords } from './studio-picture';
 import { studioRoadWords } from './studio-road';
 import { studioRoofWords } from './studio-roof';
@@ -213,6 +214,8 @@ export function studioCanvasWords(t: T) {
     ...studioLidarWords(t),
     ...studioSunWords(t),
     ...studioMeasureWords(t),
+    /** The Panels step's own words. */
+    panel: studioPanelsWords(t),
     noScene: t(CANVAS.noScene),
   };
 }

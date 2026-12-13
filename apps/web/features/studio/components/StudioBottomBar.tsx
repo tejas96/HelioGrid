@@ -9,9 +9,10 @@ import type { FocusParts, MeasurementSystem, NoWallWhy, StudioView } from '@heli
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { useFormat } from '@heliogrid/ui';
 import { memo, type Ref, useEffect, useRef } from 'react';
+import type { BarView } from './bar-view';
 import { lidarNoteShown } from './canvas-foot';
 import { pillOf } from './StudioBarPills';
-import { alertMessagesOf, type BarView, barMessagesOf } from './StudioBarViews';
+import { alertMessagesOf, barMessagesOf } from './StudioBarViews';
 import { StudioFootNote } from './StudioFootNote';
 
 /** The Objects step's note, by its key's tag (`objectsMessage`). */

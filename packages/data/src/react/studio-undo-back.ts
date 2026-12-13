@@ -44,6 +44,8 @@ export interface StudioBackFacts extends StudioOpenFacts {
   roadBack(): void;
   /** Measure stops: its points go, nothing of the design changes. */
   stopMeasure(): void;
+  /** The Panels step's part at the foot goes one step back, or closes. */
+  panelsBack(): void;
   act(event: RoofStepEvent): void;
 }
 
@@ -75,6 +77,7 @@ export function studioBack(facts: StudioBackFacts): boolean {
     pictures: facts.closePictures,
     own: facts.closeOwnPicture,
     measure: facts.stopMeasure,
+    panels: facts.panelsBack,
     // A height the sheet refuses keeps it open, as Done does.
     sheet: facts.closeSheet,
     // A phone's rows close first, then LiDAR goes off: LiDAR's own back.

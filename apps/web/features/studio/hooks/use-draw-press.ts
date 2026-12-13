@@ -45,11 +45,12 @@ const keysOwnedAt = (target: EventTarget | null) => {
 };
 
 /**
- * The desktop's roof keys, with nothing in hand: R opens or closes Roofs for anyone once a roof
+ * The desktop's roof keys, in the Roof step with nothing in hand: R opens or closes Roofs for anyone once a roof
  * stands; for an editor D draws another roof in one press, and Delete removes the roof picked in
  * the top view, with what stands on it.
  */
 function roofKey(event: KeyboardEvent, studio: StudioScreen): void {
+  if (studio.step !== 'roof') return;
   if (studio.roofStep.kind !== 'idle' || event.metaKey || event.ctrlKey || event.altKey) return;
   const key = event.key.toLowerCase();
   if (key === 'r' && studio.roofList.rows.length > 0) {

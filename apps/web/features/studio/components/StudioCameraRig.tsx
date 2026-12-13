@@ -19,6 +19,7 @@ import { type ClearGround, firstViewDistance, hazeOf, type Sharpness } from './c
 import { rigZoomEnds } from './camera-moves';
 import {
   bindHands,
+  closeDistance,
   fitDistance,
   fitMiddle,
   fitSpread,
@@ -236,10 +237,14 @@ export const StudioCameraRig = memo(function StudioCameraRig({
     if (rig === null) return;
     // The roofs framed with room round them; before a roof, the picture at its own sharpness.
     const framed = roofsFrame();
+    const tilt = turn ? POSE[to].tilt : framing.tiltOf(rig);
+    const turned = turn ? POSE[to].turn : rig.azimuthAngle;
     const distance =
-      fit !== null
-        ? fitDistance(size, free, fitSpread(fit))
-        : firstViewDistance(sharpness, size, free, POSE[to].tilt, fitDistance(size, free));
+      fit === null
+        ? firstViewDistance(sharpness, size, free, POSE[to].tilt, fitDistance(size, free))
+        : fit.close === true
+          ? closeDistance(size, free, fit, turned, tilt)
+          : fitDistance(size, free, fitSpread(fit));
     const { upM, ...middle } = fitMiddle(fit);
     // The picture fills the view where it can, but the camera may always stand far enough to
     // show every roof whole (`framed`): a site's roofs can lie wider than the picture's sharp
@@ -248,7 +253,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
       distance: framed,
       going: distance,
       at: new Vector3(middle.east, upM, -middle.north),
-      tilt: turn ? POSE[to].tilt : framing.tiltOf(rig),
+      tilt,
       turn: turn ? POSE[to].turn : null,
       move,
       fade,

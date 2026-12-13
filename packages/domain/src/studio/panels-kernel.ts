@@ -12,6 +12,7 @@ export {
 } from './panel-faults';
 export { holdOn, holdsFor, houseTurnOf, type KnownHold, lowOf } from './panel-holds';
 export { PANEL_LIES, type PanelLie, type RowDraft } from './panel-lay';
+export { rowModelOf } from './panel-model';
 export {
   type OfferInput,
   type OfferWork,
@@ -30,6 +31,7 @@ export {
   roofMountingOf,
 } from './panel-room';
 export type { BlockReason, RoomBlock, RoomInput } from './panel-room-blocks';
+export { type RowSurface, rowSurfaceOf } from './panel-stand';
 export {
   type PanelSun,
   type RowStanding,

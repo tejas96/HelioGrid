@@ -26,6 +26,15 @@ export type {
 } from './objects-screen-view';
 export { objectSizeHandles } from './objects-size';
 export type { PlanShown, UnitCard } from './own-picture-view';
+export type { PanelOffered } from './panel-kind-of';
+export type { PanelLook, PanelRowShown, PanelsDrawn } from './panels-drawn';
+export type {
+  PanelCard,
+  PanelPicker,
+  PanelsMoves,
+  PanelsScreen,
+  PanelsTotal,
+} from './panels-screen-view';
 export { type RoadSight, roadCameraOnDesign, useRoadSight } from './road-frame';
 export type {
   RoadDraw,

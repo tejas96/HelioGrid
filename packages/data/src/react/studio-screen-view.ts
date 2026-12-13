@@ -16,6 +16,7 @@ import type {
   SiteSay,
   SnapTargets,
   StairsMoment,
+  StepInHand,
   StepPlace,
   StudioDocument,
   StudioView,
@@ -29,6 +30,8 @@ import type { LidarCuts, LidarScreen } from './lidar-view';
 import type { LineUpScreen } from './line-up-view';
 import type { MeasureDrawn, MeasureScreen } from './measure-view';
 import type { ObjectsDrawn, ObjectsScreen } from './objects-screen-view';
+import type { PanelsDrawn } from './panels-drawn';
+import type { PanelsScreen } from './panels-screen-view';
 import type { RoadScreen } from './road-screen-view';
 import type { RoofModelShown } from './roof-model-shown';
 import type { RoofSheetRowMoves, RoofSheetRowsState } from './roof-sheet-rows-view';
@@ -56,6 +59,8 @@ export interface StudioMoves
     RoofsPanelMoves,
     StairsMoves,
     SunBarMoves {
+  /** Into another step: what is open in this one closes, and the next starts in the top view. */
+  toStep(step: StepInHand): void;
   pickPicture(choice: PictureChoice): void;
   /**
    * Draw an Any-shape roof's faces by hand, from its Faces row: in the top view, the next face; a
@@ -167,10 +172,16 @@ export interface StudioScreen
   readonly lineUp: LineUpScreen;
   /** The road view: the street photo of the house, with the design drawn on it. */
   readonly road: RoadScreen;
+  /** The step in hand: a part that acts by it answers for each step (`StepInHand`). */
+  readonly step: StepInHand;
   /** The Objects step: what stands on and round the roof (`T-M05-003`). */
   readonly objects: ObjectsScreen;
   /** What the scene draws of it, which a slide or a drag moves. */
   readonly objectsDrawn: ObjectsDrawn;
+  /** The Panels step: its picker, its card and the design's panels in one line (`T-M05-004`). */
+  readonly panels: PanelsScreen;
+  /** What the scene draws of it, which a roof in hand or a dragged row moves. */
+  readonly panelsDrawn: PanelsDrawn;
   /** Measure, in every step and view (owner 2026-12-11): its pill and its moves. */
   readonly measure: MeasureScreen;
   /** What the scene draws of Measure: its points, and the point a mouse aims at. */

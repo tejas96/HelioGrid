@@ -26,24 +26,35 @@ export interface StepPlace {
   readonly here: boolean;
   /** `null`: the step is open. */
   readonly lock: StepLock | null;
+  /** The step a press on it takes in hand; `null` for the site, and for one no person works in yet. */
+  readonly opens: StepInHand | null;
 }
 
-/** The steps a person works in today: the roof, then what stands on and round it (`T-M05-003`). */
-export type StepInHand = Extract<StudioStep, 'roof' | 'objects'>;
+/**
+ * The steps a person works in today: the roof, what stands on and round it (`T-M05-003`), then the
+ * panels (`T-M05-004`). A place that acts by the step in hand answers for each of them in a
+ * `Record<StepInHand, …>`, so a new step does not build until every place has its answer.
+ */
+export const STEPS_IN_HAND = ['roof', 'objects', 'panels'] as const satisfies readonly StudioStep[];
+export type StepInHand = (typeof STEPS_IN_HAND)[number];
+
+/** Whether a step is one a person works in, so a press on it opens it. */
+const isStepInHand = (step: StudioStep): step is StepInHand =>
+  (STEPS_IN_HAND as readonly StudioStep[]).includes(step);
 
 /**
- * The step rail: the site done and always open to change, the step in hand — the roof, or the
- * objects once a roof is closed — and each step after them locked with its reason.
+ * The step rail: the site done and always open to change; the roof; the objects and the panels once
+ * a roof is closed; and each step after them locked with its reason.
  */
 export function stepRail(roofClosed: boolean, inHand: StepInHand = 'roof'): readonly StepPlace[] {
-  const objectsHere = inHand === 'objects' && roofClosed;
+  const here = roofClosed ? inHand : 'roof';
   return STUDIO_STEPS.map((step) => {
-    if (step === 'site') return { step, here: false, lock: null };
-    if (step === 'roof') return { step, here: !objectsHere, lock: null };
-    if (step === 'objects') {
-      return { step, here: objectsHere, lock: roofClosed ? null : 'needs_roof' };
+    if (step === 'site') return { step, here: false, lock: null, opens: null };
+    if (!isStepInHand(step)) {
+      return { step, here: false, lock: 'needs_earlier_step', opens: null };
     }
-    return { step, here: false, lock: 'needs_earlier_step' };
+    const open = step === 'roof' || roofClosed;
+    return { step, here: step === here, lock: open ? null : 'needs_roof', opens: step };
   });
 }
 

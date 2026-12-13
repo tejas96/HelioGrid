@@ -38,8 +38,8 @@ import { useSiteData } from './use-site-data';
 import { useSiteLayers } from './use-site-layers';
 import { useSiteSunReads } from './use-site-sun-reads';
 import { useSiteSunlight } from './use-site-sunlight';
+import type { StepsInHand } from './use-step-in-hand';
 import { useStreetSunlight } from './use-street-sunlight';
-import type { StepsInHand } from './use-studio-objects';
 
 /**
  * The site data, and each drawn roof at the height map's height, laid into every state of the

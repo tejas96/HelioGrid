@@ -7,6 +7,7 @@ import { panelFrames } from '../components/canvas-foot';
 import type { ChromeRoom } from './use-chrome-room';
 import { useFacesFrame } from './use-faces-frame';
 import { useNewestFrame, useSheetFraming } from './use-newest-frame';
+import { usePanelsFrame } from './use-panels-frame';
 import { useFrameFit } from './use-studio-slices';
 import { useThingReveal } from './use-thing-reveal';
 
@@ -25,6 +26,8 @@ export function useCanvasFrame(
   frame: RefObject<HTMLElement | null>,
 ) {
   const { roofStep } = studio;
+  // Past the Roof step the camera looks at what stands on the roofs.
+  const later = studio.step !== 'roof';
   const said = roofStep.kind === 'idle' ? roofStep.said : null;
   // A roof's sheet, Roofs or the picker frames the roofs above it.
   const panelUp = panelFrames(footHolder, studio);
@@ -34,15 +37,17 @@ export function useCanvasFrame(
   const typing = roofStep.kind === 'typing';
   const typingFrame = useMemo(() => (typing ? {} : null), [typing]);
   // A step change takes the camera on to its own view: the card's old place is never flown back to.
-  const kept = useCardKept(typingFrame, said?.kind === 'placed' || studio.objects.here);
+  const kept = useCardKept(typingFrame, said?.kind === 'placed' || later);
   // The newest ask for a frame: a landing's own box is framed only while the landing is it.
   const facesFrame = useFacesFrame(roofStep, room);
   const sight = useRoadSight(studio.road, studio.view);
   const check = useCheckFrame(studio);
   const thing = useThingReveal(studio, frame, room.bottom);
+  const panels = usePanelsFrame(footHolder === 'panels', room.bottom, frame);
   const frameOn = useNewestFrame([
     sheetFraming,
     typingFrame,
+    panels,
     facesFrame,
     closed,
     studio.own.landed,
@@ -58,19 +63,20 @@ export function useCanvasFrame(
   }, [frameOn, landed, landingDone]);
   const [fit, roofReveal] = useFrameFit(studio, frameOn, [closed, sheetFraming]);
   const reveal = thing !== null && frameOn === thing.on ? thing : roofReveal;
-  // In the Objects step the aim rises to the tallest roof's top, where the things stand.
-  const fitUpM = studio.objects.here
+  // There the aim rises to the tallest roof's top, where the things and the panels stand.
+  const fitUpM = later
     ? Math.max(0, ...studio.scene.levels.map((level) => level.topM))
     : studio.fitUpM;
   const checked = check !== null && frameOn === check.ask ? check : null;
   const box = sight !== null && frameOn === sight.ask ? sight.box : (checked?.box ?? null);
   // A thing checked is looked at its middle height; every other frame at the roofs' top.
   const upM = checked?.upM ?? fitUpM;
-  const near = studio.objects.here;
+  const near = later;
+  const close = footHolder === 'panels';
   const rigFit = useMemo(() => {
     const framed = box === null ? fit : { ...box, upM };
-    return framed === null || !near ? framed : { ...framed, upM, near };
-  }, [box, fit, upM, near]);
+    return framed === null || !near ? framed : { ...framed, upM, near, close };
+  }, [box, fit, upM, near, close]);
   return { fit, rigFit, reveal, frameOn, kept };
 }
 

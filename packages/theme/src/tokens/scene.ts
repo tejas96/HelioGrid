@@ -101,6 +101,22 @@ export const DAYLIGHT = {
   'scene-kind-power': '#FACC15',
   'scene-kind-building': '#E2E8F0',
   'scene-kind-fixture': '#FDBA74',
+  // Solar panels (`T-M05-004`): their frame, their glass and its cell lines; the same seen from
+  // straight above, where the matte picture needs a lighter glass; and a panel offered, not placed.
+  'scene-panel-frame': '#E5E7E9',
+  'scene-panel-glass': '#172A50',
+  'scene-panel-cell': '#5D74A6',
+  'scene-panel-top': '#2A3D69',
+  'scene-panel-top-cell': '#566B9B',
+  'scene-panel-offer': '#2F8FE6',
+  // A panel on its card, by how it is made: near black, blue black, blue.
+  'scene-cell-dark': '#0A1428',
+  'scene-cell-mono': '#0F2140',
+  'scene-cell-bifacial': '#14294D',
+  'scene-cell-poly': '#1F3F86',
+  'scene-cell-line': '#3F5378',
+  'scene-cell-line-poly': '#6F8FD0',
+  'scene-cell-frame': '#AEB4BB',
 } as const;
 
 /** The roofs' glows, in the order roofs take them. */

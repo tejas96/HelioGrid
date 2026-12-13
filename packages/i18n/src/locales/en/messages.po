@@ -497,6 +497,11 @@ msgid "{count, plural, one {# finished} other {# finished}}"
 msgstr "{count, plural, one {# finished} other {# finished}}"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:28
+msgid "{count, plural, one {# fits here} other {# fit here}}"
+msgstr "{count, plural, one {# fits here} other {# fit here}}"
+
+#. js-lingui-explicit-id
 #: src/copy/notifications.ts:89
 msgid "{count, plural, one {# follow-up due} other {# follow-ups due}}"
 msgstr "{count, plural, one {# follow-up due} other {# follow-ups due}}"
@@ -664,6 +669,7 @@ msgstr "{count, plural, one {# page} other {# pages}} · {language}"
 
 #. js-lingui-explicit-id
 #: src/copy/proposal-parts.ts:28
+#: src/copy/studio-panels.ts:83
 msgid "{count, plural, one {# panel} other {# panels}}"
 msgstr "{count, plural, one {# panel} other {# panels}}"
 
@@ -875,6 +881,7 @@ msgstr "{count, plural, one {# waiting on others} other {# waiting on others}}"
 
 #. js-lingui-explicit-id
 #: src/copy/catalog-spec-cells.ts:28
+#: src/copy/studio-panels.ts:62
 msgid "{count, plural, one {# year} other {# years}}"
 msgstr "{count, plural, one {# year} other {# years}}"
 
@@ -902,6 +909,11 @@ msgstr "{count, plural, one {day here} other {days here}}"
 #: src/copy/owner-dashboard.ts:93
 msgid "{count, plural, one {expected from # open proposal} other {expected from # open proposals}}"
 msgstr "{count, plural, one {expected from # open proposal} other {expected from # open proposals}}"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:56
+msgid "{count, plural, one {Fill in # missing number} other {Fill in # missing numbers}}"
+msgstr "{count, plural, one {Fill in # missing number} other {Fill in # missing numbers}}"
 
 #. js-lingui-explicit-id
 #: src/copy/finding-list.ts:13
@@ -1123,6 +1135,11 @@ msgstr "{count} MPPT"
 #: src/copy/studio-objects-list.ts:19
 msgid "{count} of {most} objects · this design is full"
 msgstr "{count} of {most} objects · this design is full"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:18
+msgid "{count} of {total} match"
+msgstr "{count} of {total} match"
 
 #. js-lingui-explicit-id
 #: src/copy/filter-panel.ts:14
@@ -1901,6 +1918,16 @@ msgid "{loser} now points to {survivor}."
 msgstr "{loser} now points to {survivor}."
 
 #. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:17
+msgid "{mark} first, for the subsidy"
+msgstr "{mark} first, for the subsidy"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:26
+msgid "{mark} only"
+msgstr "{mark} only"
+
+#. js-lingui-explicit-id
 #: src/copy/billing-home.ts:121
 #: src/copy/pricing.ts:106
 msgid "{market} price list · {date}"
@@ -2436,7 +2463,7 @@ msgid "{name} removed."
 msgstr "{name} removed."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:40
+#: src/copy/studio-canvas.ts:41
 msgid "{name} saved at {time}. Your change is not saved."
 msgstr "{name} saved at {time}. Your change is not saved."
 
@@ -2606,7 +2633,7 @@ msgid "{number} · {place}"
 msgstr "{number} · {place}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:51
+#: src/copy/studio-canvas.ts:52
 msgid "{number} · {step}"
 msgstr "{number} · {step}"
 
@@ -3266,7 +3293,7 @@ msgid "{size} kWh battery"
 msgstr "{size} kWh battery"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:67
+#: src/copy/studio-canvas.ts:68
 msgid "{source} · {detail}"
 msgstr "{source} · {detail}"
 
@@ -3837,7 +3864,7 @@ msgid "3D preview coming soon"
 msgstr "3D preview coming soon"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:86
+#: src/copy/studio-canvas.ts:87
 msgid "3D view"
 msgstr "3D view"
 
@@ -4944,6 +4971,11 @@ msgid "Add the logo"
 msgstr "Add the logo"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:46
+msgid "Add the panel you sell. Its datasheet has every number."
+msgstr "Add the panel you sell. Its datasheet has every number."
+
+#. js-lingui-explicit-id
 #: src/copy/setup-what-you-sell.ts:34
 msgid "Add the size you sell most often."
 msgstr "Add the size you sell most often."
@@ -4972,6 +5004,16 @@ msgstr "Add your first rate"
 #: src/copy/company-logo.ts:18
 msgid "Add your logo"
 msgstr "Add your logo"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:35
+msgid "Add your own"
+msgstr "Add your own"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:34
+msgid "Add your own panel"
+msgstr "Add your own panel"
 
 #. js-lingui-explicit-id
 #: src/copy/payments-screen.ts:77
@@ -5015,7 +5057,7 @@ msgid "Adding {name}"
 msgstr "Adding {name}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:70
+#: src/copy/studio-canvas.ts:71
 msgid "Adding your own picture is coming soon"
 msgstr "Adding your own picture is coming soon"
 
@@ -5368,6 +5410,7 @@ msgstr "Answered — ready to import."
 #. js-lingui-explicit-id
 #: src/copy/catalog-words.ts:51
 #: src/copy/range-field.ts:11
+#: src/copy/studio-panels.ts:25
 msgid "Any"
 msgstr "Any"
 
@@ -5784,6 +5827,11 @@ msgid "At handover"
 msgstr "At handover"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:24
+msgid "At least"
+msgstr "At least"
+
+#. js-lingui-explicit-id
 #: src/copy/studio-faces.ts:21
 msgid "At most {max} faces"
 msgstr "At most {max} faces"
@@ -5851,7 +5899,7 @@ msgstr "Awaiting your decision"
 #: src/copy/lead-import.ts:25
 #: src/copy/project-detail.ts:22
 #: src/copy/proposal-builder-frame.ts:55
-#: src/copy/studio-canvas.ts:29
+#: src/copy/studio-canvas.ts:30
 #: src/copy/studio-objects.ts:46
 #: src/copy/studio-sheet.ts:70
 msgid "Back"
@@ -5873,7 +5921,7 @@ msgid "Back to {name}’s lead"
 msgstr "Back to {name}’s lead"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:53
+#: src/copy/studio-canvas.ts:54
 msgid "Back to {step}"
 msgstr "Back to {step}"
 
@@ -5955,6 +6003,11 @@ msgstr "Back to the lead"
 #: src/copy/notifications.ts:62
 msgid "Back to the list"
 msgstr "Back to the list"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:54
+msgid "Back to the panels"
+msgstr "Back to the panels"
 
 #. js-lingui-explicit-id
 #: src/copy/proposal-screens-words.ts:41
@@ -6341,6 +6394,11 @@ msgstr "Brand colour and logo"
 #: src/copy/proposal-builder-sheets.ts:94
 msgid "Brand is fixed"
 msgstr "Brand is fixed"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:19
+msgid "Brand or watts"
+msgstr "Brand or watts"
 
 #. js-lingui-explicit-id
 #: src/copy/settings.ts:45
@@ -6932,6 +6990,11 @@ msgid "Change the gap to this side, now {length}"
 msgstr "Change the gap to this side, now {length}"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:82
+msgid "Change the panel: {panel}"
+msgstr "Change the panel: {panel}"
+
+#. js-lingui-explicit-id
 #: src/copy/role-card.ts:65
 msgid "Change the price list"
 msgstr "Change the price list"
@@ -7071,6 +7134,11 @@ msgid "Check where it meets another roof"
 msgstr "Check where it meets another roof"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:43
+msgid "Check your connection"
+msgstr "Check your connection"
+
+#. js-lingui-explicit-id
 #: src/copy/my-day.ts:48
 #: src/copy/owner-dashboard.ts:122
 #: src/copy/payments-screen.ts:61
@@ -7083,7 +7151,7 @@ msgid "Check your connection, then try again."
 msgstr "Check your connection, then try again."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:80
+#: src/copy/studio-canvas.ts:81
 msgid "Checked"
 msgstr "Checked"
 
@@ -7270,6 +7338,11 @@ msgid "clean power each year"
 msgstr "clean power each year"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:22
+msgid "Clear"
+msgstr "Clear"
+
+#. js-lingui-explicit-id
 #: src/copy/filter-panel.ts:15
 msgid "Clear all"
 msgstr "Clear all"
@@ -7377,7 +7450,7 @@ msgid "Close"
 msgstr "Close"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:87
+#: src/copy/studio-canvas.ts:88
 msgid "Close 3D view"
 msgstr "Close 3D view"
 
@@ -7402,7 +7475,7 @@ msgid "Close Measure"
 msgstr "Close Measure"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:84
+#: src/copy/studio-canvas.ts:85
 msgid "Close Picture"
 msgstr "Close Picture"
 
@@ -7428,6 +7501,11 @@ msgstr "Close the list"
 #: src/copy/site-details.ts:46
 msgid "Close the map"
 msgstr "Close the map"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:21
+msgid "Close the search"
+msgstr "Close the search"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-roof-draw.ts:32
@@ -8007,6 +8085,11 @@ msgid "Could not copy. Select the message and copy it."
 msgstr "Could not copy. Select the message and copy it."
 
 #. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:41
+msgid "Could not load panels"
+msgstr "Could not load panels"
+
+#. js-lingui-explicit-id
 #: src/copy/proposal-builder-steps-rest.ts:146
 msgid "Could not save these as the company default. Try again."
 msgstr "Could not save these as the company default. Try again."
@@ -8226,6 +8309,11 @@ msgstr "Count unavailable"
 #: src/copy/billing-strip.ts:60
 msgid "Counted from the charge that failed on {date}, which is day 0 of the 7-day grace."
 msgstr "Counted from the charge that failed on {date}, which is day 0 of the 7-day grace."
+
+#. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:29
+msgid "Counting how many fit"
+msgstr "Counting how many fit"
 
 #. js-lingui-explicit-id
 #: src/copy/lead-import.ts:73
@@ -9195,9 +9283,10 @@ msgstr "done"
 #: src/copy/proposal-builder-sheets.ts:245
 #: src/copy/proposal-builder-sheets.ts:272
 #: src/copy/proposal-defaults-words.ts:28
-#: src/copy/studio-canvas.ts:54
+#: src/copy/studio-canvas.ts:55
 #: src/copy/studio-height.ts:16
 #: src/copy/studio-objects.ts:80
+#: src/copy/studio-panels.ts:60
 msgid "Done"
 msgstr "Done"
 
@@ -9344,12 +9433,12 @@ msgid "Drag, or − + for {step}. The first length sizes the whole roof."
 msgstr "Drag, or − + for {step}. The first length sizes the whole roof."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:99
+#: src/copy/studio-canvas.ts:100
 msgid "Draw a roof"
 msgstr "Draw a roof"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:56
+#: src/copy/studio-canvas.ts:57
 msgid "Draw a roof first"
 msgstr "Draw a roof first"
 
@@ -9570,6 +9659,11 @@ msgstr "Eave raised by"
 #: src/copy/studio-roof.ts:74
 msgid "Edge {number}: {length}. Change it"
 msgstr "Edge {number}: {length}. Change it"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-sheet.ts:44
+msgid "Edge gap"
+msgstr "Edge gap"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-roof.ts:39
@@ -10270,6 +10364,16 @@ msgid "Files"
 msgstr "Files"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:59
+msgid "Fill in"
+msgstr "Fill in"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:40
+msgid "Fill in its watts, length and width first"
+msgstr "Fill in its watts, length and width first"
+
+#. js-lingui-explicit-id
 #: src/copy/proposal-builder-findings.ts:54
 #: src/copy/proposal-builder-performance.ts:33
 msgid "Fill it in"
@@ -10307,6 +10411,7 @@ msgstr "Fills the first page"
 
 #. js-lingui-explicit-id
 #: src/copy/proposal-after-list.ts:25
+#: src/copy/studio-panels.ts:23
 msgid "Filter"
 msgstr "Filter"
 
@@ -10415,7 +10520,7 @@ msgid "Finish line"
 msgstr "Finish line"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:57
+#: src/copy/studio-canvas.ts:58
 msgid "Finish the step before first"
 msgstr "Finish the step before first"
 
@@ -11078,7 +11183,7 @@ msgid "Good morning, {name}"
 msgstr "Good morning, {name}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:64
+#: src/copy/studio-canvas.ts:65
 msgid "Google"
 msgstr "Google"
 
@@ -11098,7 +11203,7 @@ msgid "Google height map · {sharpness}"
 msgstr "Google height map · {sharpness}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:66
+#: src/copy/studio-canvas.ts:67
 msgid "Google Maps"
 msgstr "Google Maps"
 
@@ -11869,6 +11974,7 @@ msgstr "Imagery {date}"
 
 #. js-lingui-explicit-id
 #: src/copy/catalog-add-item-fields.ts:18
+#: src/copy/studio-panels.ts:74
 msgid "Imp"
 msgstr "Imp"
 
@@ -12356,6 +12462,7 @@ msgstr "Is the structure rust-proof?"
 
 #. js-lingui-explicit-id
 #: src/copy/catalog-add-item-fields.ts:17
+#: src/copy/studio-panels.ts:73
 msgid "Isc"
 msgstr "Isc"
 
@@ -13073,6 +13180,7 @@ msgstr "Left the warehouse"
 
 #. js-lingui-explicit-id
 #: src/copy/catalog-add-item-fields.ts:11
+#: src/copy/studio-panels.ts:69
 #: src/copy/studio-size.ts:12
 msgid "Length"
 msgstr "Length"
@@ -13093,7 +13201,7 @@ msgid "Length × width"
 msgstr "Length × width"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:88
+#: src/copy/studio-canvas.ts:89
 #: src/copy/studio-objects.ts:62
 msgid "Lengths"
 msgstr "Lengths"
@@ -13565,7 +13673,7 @@ msgid "Loading the rows"
 msgstr "Loading the rows"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:68
+#: src/copy/studio-canvas.ts:69
 msgid "Loading the sky picture"
 msgstr "Loading the sky picture"
 
@@ -14061,7 +14169,7 @@ msgid "Map columns"
 msgstr "Map columns"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:97
+#: src/copy/studio-canvas.ts:98
 msgid "Map. Arrow keys move it, and plus and minus zoom."
 msgstr "Map. Arrow keys move it, and plus and minus zoom."
 
@@ -14253,7 +14361,7 @@ msgid "Measured on site"
 msgstr "Measured on site"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:82
+#: src/copy/studio-canvas.ts:83
 msgid "Measurement units"
 msgstr "Measurement units"
 
@@ -14410,6 +14518,11 @@ msgstr "Mint, label and re-mint a customer link for a named contact"
 #: src/copy/studio-objects.ts:71
 msgid "Mirror"
 msgstr "Mirror"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:55
+msgid "Missing"
+msgstr "Missing"
 
 #. js-lingui-explicit-id
 #: src/copy/billing-records.ts:70
@@ -15556,7 +15669,7 @@ msgid "Next step"
 msgstr "Next step"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:52
+#: src/copy/studio-canvas.ts:53
 msgid "Next step: {step}"
 msgstr "Next step: {step}"
 
@@ -15605,6 +15718,21 @@ msgstr "NMC"
 #: src/copy/proposal-builder-sheets.ts:197
 msgid "No"
 msgstr "No"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:30
+msgid "No {mark} mark"
+msgstr "No {mark} mark"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:48
+msgid "No {mark} mark in your catalog. Net metering needs an {mark} panel, and {mark} cells too from {date}."
+msgstr "No {mark} mark in your catalog. Net metering needs an {mark} panel, and {mark} cells too from {date}."
+
+#. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:51
+msgid "No {mark} mark in your catalog. Net metering needs an {mark} panel."
+msgstr "No {mark} mark in your catalog. Net metering needs an {mark} panel."
 
 #. js-lingui-explicit-id
 #: src/copy/catalog-settings.ts:53
@@ -15738,7 +15866,7 @@ msgid "No connection — your typing stays here"
 msgstr "No connection — your typing stays here"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:32
+#: src/copy/studio-canvas.ts:33
 msgid "No connection · not saved"
 msgstr "No connection · not saved"
 
@@ -15934,6 +16062,11 @@ msgid "No link yet"
 msgstr "No link yet"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:32
+msgid "No longer made"
+msgstr "No longer made"
+
+#. js-lingui-explicit-id
 #: src/copy/map-surface.ts:15
 msgid "No map imagery for this area"
 msgstr "No map imagery for this area"
@@ -16059,8 +16192,24 @@ msgid "No owner yet. Give the lead to someone"
 msgstr "No owner yet. Give the lead to someone"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:45
+msgid "No panel in your catalog"
+msgstr "No panel in your catalog"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:27
+msgid "No panel in your catalog has the {mark} mark"
+msgstr "No panel in your catalog has the {mark} mark"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:47
+msgid "No panel matches"
+msgstr "No panel matches"
+
+#. js-lingui-explicit-id
 #: src/copy/lead-designs.ts:24
 #: src/copy/proposal-after-list.ts:47
+#: src/copy/studio-panels.ts:84
 msgid "No panels yet"
 msgstr "No panels yet"
 
@@ -16106,12 +16255,12 @@ msgid "No photo was taken here."
 msgstr "No photo was taken here."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:62
+#: src/copy/studio-canvas.ts:63
 msgid "No picture"
 msgstr "No picture"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:73
+#: src/copy/studio-canvas.ts:74
 msgid "No picture: type the size, or draw on the grid."
 msgstr "No picture: type the size, or draw on the grid."
 
@@ -16283,7 +16432,7 @@ msgid "No size yet"
 msgstr "No size yet"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:74
+#: src/copy/studio-canvas.ts:75
 msgid "No sky picture is set up yet. Type the size, or draw on the grid."
 msgstr "No sky picture is set up yet. Type the size, or draw on the grid."
 
@@ -16391,7 +16540,7 @@ msgid "north"
 msgstr "north"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:92
+#: src/copy/studio-canvas.ts:93
 #: src/copy/studio-picture.ts:32
 msgid "North"
 msgstr "North"
@@ -16818,7 +16967,7 @@ msgid "Not resolved yet — this period's rollup is still being read."
 msgstr "Not resolved yet — this period's rollup is still being read."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:36
+#: src/copy/studio-canvas.ts:37
 msgid "Not saved"
 msgstr "Not saved"
 
@@ -17386,6 +17535,11 @@ msgid "Numbered list"
 msgstr "Numbered list"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:37
+msgid "Numbers"
+msgstr "Numbers"
+
+#. js-lingui-explicit-id
 #: src/copy/studio-sun.ts:47
 msgid "NW"
 msgstr "NW"
@@ -17948,7 +18102,7 @@ msgid "Open the usage screen and the subscription invoice list"
 msgstr "Open the usage screen and the subscription invoice list"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:42
+#: src/copy/studio-canvas.ts:43
 msgid "Open theirs"
 msgstr "Open theirs"
 
@@ -18042,7 +18196,7 @@ msgid "Opening the report you kept."
 msgstr "Opening the report you kept."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:44
+#: src/copy/studio-canvas.ts:45
 msgid "Opening the studio"
 msgstr "Opening the studio"
 
@@ -18159,6 +18313,11 @@ msgstr "Our team or our crew"
 #: src/copy/freshness.ts:15
 msgid "Out of date: {changes} changed"
 msgstr "Out of date: {changes} changed"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:31
+msgid "Out of stock"
+msgstr "Out of stock"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-stairs.ts:23
@@ -19015,7 +19174,7 @@ msgid "Photo uploading"
 msgstr "Photo uploading"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:69
+#: src/copy/studio-canvas.ts:70
 msgid "Photo, drone map or plan, from above"
 msgstr "Photo, drone map or plan, from above"
 
@@ -19249,22 +19408,22 @@ msgid "Pickers"
 msgstr "Pickers"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:83
+#: src/copy/studio-canvas.ts:84
 msgid "Picture"
 msgstr "Picture"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:79
+#: src/copy/studio-canvas.ts:80
 msgid "Picture updated · check the outline"
 msgstr "Picture updated · check the outline"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:63
+#: src/copy/studio-canvas.ts:64
 msgid "Picture: {name}"
 msgstr "Picture: {name}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:91
+#: src/copy/studio-canvas.ts:92
 msgid "Pin"
 msgstr "Pin"
 
@@ -19439,6 +19598,11 @@ msgid "Please try again in a few minutes."
 msgstr "Please try again in a few minutes."
 
 #. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:76
+msgid "Pmax per °C"
+msgstr "Pmax per °C"
+
+#. js-lingui-explicit-id
 #: src/copy/catalog-add-item-fields.ts:20
 msgid "Pmax temp. coefficient"
 msgstr "Pmax temp. coefficient"
@@ -19517,6 +19681,7 @@ msgstr "Prefer {name}"
 #. js-lingui-explicit-id
 #: src/copy/catalog-editor.ts:77
 #: src/copy/catalog-settings.ts:41
+#: src/copy/studio-panels.ts:33
 msgid "Preferred"
 msgstr "Preferred"
 
@@ -19597,6 +19762,7 @@ msgstr "Previous step"
 #: src/copy/customer-page-sheets.ts:17
 #: src/copy/proposal-after-list.ts:29
 #: src/copy/proposal-after-versions.ts:64
+#: src/copy/studio-panels.ts:61
 msgid "Price"
 msgstr "Price"
 
@@ -20565,7 +20731,7 @@ msgid "Red items stop Generate. Amber items only warn."
 msgstr "Red items stop Generate. Amber items only warn."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:90
+#: src/copy/studio-canvas.ts:91
 msgid "Redo"
 msgstr "Redo"
 
@@ -21619,7 +21785,7 @@ msgstr "Save your company profile and continue setting up HelioGrid"
 #: src/copy/project-toast.ts:23
 #: src/copy/proposal-builder-frame.ts:61
 #: src/copy/proposal-builder-steps.ts:17
-#: src/copy/studio-canvas.ts:30
+#: src/copy/studio-canvas.ts:31
 msgid "Saved"
 msgstr "Saved"
 
@@ -21733,7 +21899,7 @@ msgstr "Saves both; you can change them in your company profile."
 #. js-lingui-explicit-id
 #: src/copy/proposal-builder-frame.ts:62
 #: src/copy/proposal-builder-steps.ts:18
-#: src/copy/studio-canvas.ts:31
+#: src/copy/studio-canvas.ts:32
 msgid "Saving"
 msgstr "Saving"
 
@@ -21865,6 +22031,7 @@ msgstr "SE"
 
 #. js-lingui-explicit-id
 #: src/copy/shell.ts:22
+#: src/copy/studio-panels.ts:20
 msgid "Search"
 msgstr "Search"
 
@@ -21969,6 +22136,11 @@ msgstr "See agent performance"
 #: src/copy/search.ts:40
 msgid "See all {count}"
 msgstr "See all {count}"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:36
+msgid "See all numbers"
+msgstr "See all numbers"
 
 #. js-lingui-explicit-id
 #: src/copy/role-matrix.ts:67
@@ -22370,11 +22542,6 @@ msgid "Set up when you choose a plan"
 msgstr "Set up when you choose a plan"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-sheet.ts:44
-msgid "Setback"
-msgstr "Setback"
-
-#. js-lingui-explicit-id
 #: src/copy/settings.ts:20
 #: src/copy/studio-objects.ts:56
 msgid "Settings"
@@ -22650,6 +22817,11 @@ msgid "Show more of the call"
 msgstr "Show more of the call"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:63
+msgid "Show more panels"
+msgstr "Show more panels"
+
+#. js-lingui-explicit-id
 #: src/copy/price-book.ts:55
 msgid "Show more versions"
 msgstr "Show more versions"
@@ -22878,7 +23050,7 @@ msgid "Site visit"
 msgstr "Site visit"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:46
+#: src/copy/studio-canvas.ts:47
 msgid "Site: change the place and details"
 msgstr "Site: change the place and details"
 
@@ -22925,7 +23097,7 @@ msgid "Skipped during setup · your first proposal needs it"
 msgstr "Skipped during setup · your first proposal needs it"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:60
+#: src/copy/studio-canvas.ts:61
 msgid "Sky picture"
 msgstr "Sky picture"
 
@@ -23127,7 +23299,7 @@ msgid "Someone else"
 msgstr "Someone else"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:41
+#: src/copy/studio-canvas.ts:42
 msgid "Someone else saved at {time}. Your change is not saved."
 msgstr "Someone else saved at {time}. Your change is not saved."
 
@@ -23476,7 +23648,7 @@ msgid "Step {number}"
 msgstr "Step {number}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:55
+#: src/copy/studio-canvas.ts:56
 msgid "Step {number} of {total}"
 msgstr "Step {number} of {total}"
 
@@ -23528,7 +23700,7 @@ msgstr "Step 2 of 2 · read it once, then merge"
 #. js-lingui-explicit-id
 #: src/copy/proposal-builder-frame.ts:52
 #: src/copy/stepper.ts:14
-#: src/copy/studio-canvas.ts:50
+#: src/copy/studio-canvas.ts:51
 msgid "Steps"
 msgstr "Steps"
 
@@ -24611,7 +24783,7 @@ msgid "The 3D scan did not open."
 msgstr "The 3D scan did not open."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:100
+#: src/copy/studio-canvas.ts:101
 msgid "The 3D view cannot start on this device. Try another browser."
 msgstr "The 3D view cannot start on this device. Try another browser."
 
@@ -25264,6 +25436,11 @@ msgid "The page your customer gets · sample customer"
 msgstr "The page your customer gets · sample customer"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:44
+msgid "The panel in this design still works"
+msgstr "The panel in this design still works"
+
+#. js-lingui-explicit-id
 #: src/copy/catalog-add-item.ts:49
 msgid "The panel saves without them. Without the Pmax temp. coefficient, string sizing marks its window estimated. Without bifaciality, the panel's back counts as producing nothing."
 msgstr "The panel saves without them. Without the Pmax temp. coefficient, string sizing marks its window estimated. Without bifaciality, the panel's back counts as producing nothing."
@@ -25369,7 +25546,7 @@ msgid "the picture change"
 msgstr "the picture change"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:72
+#: src/copy/studio-canvas.ts:73
 msgid "The picture is a guide. Lengths you set are the true size."
 msgstr "The picture is a guide. Lengths you set are the true size."
 
@@ -25644,7 +25821,7 @@ msgid "The size you sell most often"
 msgstr "The size you sell most often"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:75
+#: src/copy/studio-canvas.ts:76
 msgid "The sky picture did not load. Type the size, or draw on the grid."
 msgstr "The sky picture did not load. Type the size, or draw on the grid."
 
@@ -25899,7 +26076,7 @@ msgid "There is no open wait."
 msgstr "There is no open wait."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:76
+#: src/copy/studio-canvas.ts:77
 msgid "There is no sky picture of this place. Type the size, or draw on the grid."
 msgstr "There is no sky picture of this place. Type the size, or draw on the grid."
 
@@ -26086,6 +26263,11 @@ msgid "This has to reach {target} before it can be saved."
 msgstr "This has to reach {target} before it can be saved."
 
 #. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:16
+msgid "This home may get the subsidy. {mark} panels come first."
+msgstr "This home may get the subsidy. {mark} panels come first."
+
+#. js-lingui-explicit-id
 #: src/copy/image.ts:12
 msgid "This image didn't load. Try again."
 msgstr "This image didn't load. Try again."
@@ -26176,7 +26358,7 @@ msgid "This lead is already won. Its project is on the board."
 msgstr "This lead is already won. Its project is on the board."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:43
+#: src/copy/studio-canvas.ts:44
 msgid "This lead is closed. Changes are not saved."
 msgstr "This lead is closed. Changes are not saved."
 
@@ -26494,7 +26676,7 @@ msgid "This step did not load"
 msgstr "This step did not load"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:58
+#: src/copy/studio-canvas.ts:59
 msgid "This step is coming soon"
 msgstr "This step is coming soon"
 
@@ -26802,7 +26984,7 @@ msgid "Too many visits right now. Please try again in a few minutes."
 msgstr "Too many visits right now. Please try again in a few minutes."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:85
+#: src/copy/studio-canvas.ts:86
 msgid "Top view"
 msgstr "Top view"
 
@@ -26955,7 +27137,8 @@ msgstr "Try a part of the invoice number."
 #: src/copy/roles-reference.ts:34
 #: src/copy/sign-in.ts:40
 #: src/copy/site-details.ts:80
-#: src/copy/studio-canvas.ts:37
+#: src/copy/studio-canvas.ts:38
+#: src/copy/studio-panels.ts:42
 msgid "Try again"
 msgstr "Try again"
 
@@ -27172,7 +27355,7 @@ msgid "Type the size"
 msgstr "Type the size"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:71
+#: src/copy/studio-canvas.ts:72
 msgid "Type the size instead"
 msgstr "Type the size instead"
 
@@ -27214,7 +27397,7 @@ msgstr "Under your file’s own headers, so each row is easy to find and fix."
 #: src/copy/my-day.ts:54
 #: src/copy/project-toast.ts:17
 #: src/copy/remove-roles.ts:32
-#: src/copy/studio-canvas.ts:89
+#: src/copy/studio-canvas.ts:90
 msgid "Undo"
 msgstr "Undo"
 
@@ -27556,6 +27739,7 @@ msgstr "Use for new proposals"
 
 #. js-lingui-explicit-id
 #: src/copy/brand-colour-field.ts:29
+#: src/copy/studio-panels.ts:39
 #: src/copy/studio-roof-list.ts:60
 msgid "Use it"
 msgstr "Use it"
@@ -27594,6 +27778,11 @@ msgstr "Use this draft for another lead"
 #: src/copy/proposal-after-list.ts:268
 msgid "Use this lead"
 msgstr "Use this lead"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:38
+msgid "Use this panel"
+msgstr "Use this panel"
 
 #. js-lingui-explicit-id
 #: src/copy/site-details.ts:47
@@ -27825,7 +28014,7 @@ msgid "View"
 msgstr "View"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:38
+#: src/copy/studio-canvas.ts:39
 msgid "View only"
 msgstr "View only"
 
@@ -27840,7 +28029,7 @@ msgid "View only — an owner or Operations edits."
 msgstr "View only — an owner or Operations edits."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:39
+#: src/copy/studio-canvas.ts:40
 msgid "View only · {name} is editing"
 msgstr "View only · {name} is editing"
 
@@ -27893,13 +28082,20 @@ msgstr "Visit rescheduled · {date}, {time}"
 
 #. js-lingui-explicit-id
 #: src/copy/catalog-add-item-fields.ts:16
+#: src/copy/studio-panels.ts:72
 msgid "Vmp"
 msgstr "Vmp"
 
 #. js-lingui-explicit-id
 #: src/copy/catalog-add-item-fields.ts:15
+#: src/copy/studio-panels.ts:71
 msgid "Voc"
 msgstr "Voc"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:75
+msgid "Voc per °C"
+msgstr "Voc per °C"
 
 #. js-lingui-explicit-id
 #: src/copy/catalog-add-item-fields.ts:19
@@ -28079,6 +28275,7 @@ msgstr "Wants changes"
 #: src/copy/catalog-add-item-fields.ts:22
 #: src/copy/proposal-builder-sheets.ts:110
 #: src/copy/proposal-builder-sheets.ts:193
+#: src/copy/studio-panels.ts:78
 msgid "Warranty"
 msgstr "Warranty"
 
@@ -28116,6 +28313,11 @@ msgstr "Watt peak"
 #: src/copy/catalog-words.ts:48
 msgid "Wattage"
 msgstr "Wattage"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:68
+msgid "Watts"
+msgstr "Watts"
 
 #. js-lingui-explicit-id
 #: src/copy/payments-screen.ts:139
@@ -28315,6 +28517,7 @@ msgstr "We'll send a code by SMS."
 
 #. js-lingui-explicit-id
 #: src/copy/catalog-add-item-fields.ts:23
+#: src/copy/studio-panels.ts:77
 msgid "Weight"
 msgstr "Weight"
 
@@ -28860,6 +29063,11 @@ msgid "Which pages print"
 msgstr "Which pages print"
 
 #. js-lingui-explicit-id
+#: src/copy/studio-panels.ts:15
+msgid "Which panel?"
+msgstr "Which panel?"
+
+#. js-lingui-explicit-id
 #: src/copy/catalog-import.ts:91
 msgid "Which product is it?"
 msgstr "Which product is it?"
@@ -29006,6 +29214,7 @@ msgstr "Why? You do not have to say."
 #. js-lingui-explicit-id
 #: src/copy/catalog-add-item-fields.ts:12
 #: src/copy/studio-objects.ts:74
+#: src/copy/studio-panels.ts:70
 #: src/copy/studio-size.ts:13
 msgid "Width"
 msgstr "Width"
@@ -29971,12 +30180,12 @@ msgid "Your language was not saved"
 msgstr "Your language was not saved"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:33
+#: src/copy/studio-canvas.ts:34
 msgid "Your last change is not saved yet. If you leave now, it is lost."
 msgstr "Your last change is not saved yet. If you leave now, it is lost."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:47
+#: src/copy/studio-canvas.ts:48
 msgid "Your last change is not saved yet. Site details open once it is."
 msgstr "Your last change is not saved yet. Site details open once it is."
 
@@ -30160,7 +30369,7 @@ msgid "Your photo, language and theme"
 msgstr "Your photo, language and theme"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:61
+#: src/copy/studio-canvas.ts:62
 msgid "Your picture"
 msgstr "Your picture"
 
@@ -30506,11 +30715,11 @@ msgid "Zoom out — level {level}"
 msgstr "Zoom out — level {level}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:94
+#: src/copy/studio-canvas.ts:95
 msgid "Zoomed in as far as the picture stays sharp"
 msgstr "Zoomed in as far as the picture stays sharp"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-canvas.ts:96
+#: src/copy/studio-canvas.ts:97
 msgid "Zoomed out as far as it goes"
 msgstr "Zoomed out as far as it goes"

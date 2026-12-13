@@ -1,9 +1,9 @@
 'use client';
 import type { SteadyStudio } from '@heliogrid/data/react';
-import type { FocusParts, PictureChoice } from '@heliogrid/domain';
+import type { FocusParts, PictureChoice, StepInHand } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
-import { memo, type Ref } from 'react';
+import { memo, type ReactNode, type Ref } from 'react';
 import { DrawHint } from './StudioBarPills';
 import { StudioCompass, type StudioCompassHandle } from './StudioCompass';
 import { useFilePick } from './StudioFilePick';
@@ -57,9 +57,7 @@ function HeadSteps({
         onSite={onSite}
         siteWaits={saving.kind !== 'saved'}
         onLeave={onBack}
-        onStep={(step) =>
-          step === 'objects' ? studio.objects.moves.open() : studio.objects.moves.leave()
-        }
+        onStep={studio.moves.toStep}
         numbered={!phone}
       />
     </div>
@@ -214,10 +212,16 @@ export const StudioCanvasHead = memo(function StudioCanvasHead({
 /** The length's box while a length is in hand, from the move as it is now (`StudioMoving`). */
 function HeadLengthBox({ studio, words }: { studio: SteadyStudio; words: StudioCanvasWords }) {
   const { sizing } = useMoving();
-  // The Objects step's gap box stands where the roof's length box does (`T-M05-003`, frame 7).
-  if (studio.objects.here) return <StudioObjectLength studio={studio} words={words} />;
-  if (sizing === null) return null;
-  return <StudioLengthBox sizing={sizing} studio={studio} units={studio.units} words={words} />;
+  const box: Readonly<Record<StepInHand, () => ReactNode>> = {
+    roof: () =>
+      sizing === null ? null : (
+        <StudioLengthBox sizing={sizing} studio={studio} units={studio.units} words={words} />
+      ),
+    // The Objects step's gap box stands where the roof's length box does (`T-M05-003`, frame 7).
+    objects: () => <StudioObjectLength studio={studio} words={words} />,
+    panels: () => null,
+  };
+  return box[studio.step]();
 }
 
 /** The picture button, or its thumb alone while a job is in hand. */

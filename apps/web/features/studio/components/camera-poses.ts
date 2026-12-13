@@ -26,6 +26,11 @@ export interface SceneFit extends GroundBox {
   readonly upM?: number;
   /** The Objects step: the camera comes nearer, the aim up to the roof's top (`T-M05-003`). */
   readonly near?: boolean;
+  /**
+   * The Panels step's part at the foot: the roofs fill the room over it, each of their sides against
+   * its own, because the picker and the card leave a low, wide room.
+   */
+  readonly close?: boolean;
 }
 
 /** Where the camera looks for a frame: the box's middle, `upM` above the ground; the pin with none. */
@@ -91,6 +96,32 @@ export function fitDistance(
   const freeWidth = Math.max(1, size.width);
   const reach = radius / Math.tan((fieldOfView() / 2) * RADIANS);
   return Math.max(reach / (freeHeight / size.height), reach / (freeWidth / size.height));
+}
+
+/** The room round roofs that fill a low room, as a share of their size. */
+const FIT_ROOM_CLOSE = 1.18;
+/** A card taller than usual never sends the camera past the least useful view: this much room counts. */
+const CLOSE_ROOM_PX = 180;
+
+/**
+ * How far the camera stands for the roofs to fill the room the bars leave free (`SceneFit.close`),
+ * turned by `turn` from north up and tilted by `tilt`: tilted, the ground's depth shows shorter.
+ */
+export function closeDistance(
+  size: { readonly width: number; readonly height: number },
+  free: { readonly top: number; readonly bottom: number },
+  fit: GroundBox,
+  turn: number,
+  tilt: number,
+): number {
+  const [east, north] = [fit.east - fit.west, fit.north - fit.south];
+  const [c, s] = [Math.abs(Math.cos(turn)), Math.abs(Math.sin(turn))];
+  const across = east * c + north * s;
+  const deep = (east * s + north * c) * Math.cos(tilt);
+  const freeHeight = Math.max(CLOSE_ROOM_PX, size.height - free.top - free.bottom);
+  const perMetre = Math.max(deep / freeHeight, across / Math.max(1, size.width));
+  const shown = (perMetre * size.height * FIT_ROOM_CLOSE) / 2;
+  return shown / Math.tan((fieldOfView() / 2) * RADIANS);
 }
 
 /** Where the day's path stands, which the sun's view frames. */

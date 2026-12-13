@@ -1,0 +1,47 @@
+'use client';
+import { type StepInHand, type StepPlace, stepRail, stepShows } from '@heliogrid/domain';
+import { useMemo, useState } from 'react';
+
+/** The step a person is in, and what it shows of the steps before it (`stepShows`). */
+export interface StepsInHand {
+  readonly step: StepInHand;
+  readonly setInHand: (step: StepInHand) => void;
+  readonly rail: readonly StepPlace[];
+  /** The Objects step and every later one show the things; the Roof step shows none. */
+  readonly withThings: boolean;
+  /** The Panels step and every later one show the panels. */
+  readonly withPanels: boolean;
+}
+
+/**
+ * The step a person is in, held by the studio: each step's view and the site's shade model read it,
+ * so a step never shows a later step's work.
+ */
+export function useStepInHand(roofClosed: boolean): StepsInHand {
+  const [inHand, setInHand] = useState<StepInHand>('roof');
+  // With every roof gone nothing else has a place to stand on: the Roof step is in hand.
+  const step: StepInHand = roofClosed ? inHand : 'roof';
+  const rail = useMemo(() => stepRail(roofClosed, step), [roofClosed, step]);
+  return {
+    ...{ step, setInHand, rail },
+    withThings: stepShows(step, 'objects'),
+    withPanels: stepShows(step, 'panels'),
+  };
+}
+
+/**
+ * Into another step: what is open in the step left closes, and the next one starts in the top view,
+ * where 3D waits to be asked.
+ */
+export function stepTaken(
+  steps: Pick<StepsInHand, 'step' | 'setInHand'>,
+  leave: Readonly<Record<StepInHand, () => void>>,
+  toTop: () => void,
+): (next: StepInHand) => void {
+  return (next) => {
+    if (next === steps.step) return;
+    leave[steps.step]();
+    steps.setInHand(next);
+    toTop();
+  };
+}

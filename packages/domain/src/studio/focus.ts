@@ -1,8 +1,10 @@
+import { atTheFoot, ROOFS_ON_PHONE } from './focus-foot';
 import type { FocusJob } from './focus-job';
 import { LINE_UP_JOBS } from './focus-line-up';
 import { measureToolOf, measuringParts } from './focus-measure';
 import type { FocusFacts, FocusParts } from './focus-parts';
 import { ROAD_BIG, roadBesideAlone, roadSunParts, roadToolShown } from './focus-road';
+import { stepParts } from './focus-steps';
 import { stripAlone, sunToolShown } from './focus-strip';
 
 export type { FocusFacts, FocusParts } from './focus-parts';
@@ -164,29 +166,6 @@ const WITH_LIDAR: Partial<FocusParts> = {
   lidar: 'hidden',
 };
 
-/**
- * Roofs, the material picker and a roof's sheet open from the foot on every screen, in the bar's
- * place: the bar steps aside. On a phone the sheet spans the foot, and the tools step aside too
- * (board 6.1); on a desktop it stands between the tool columns, and they stay.
- */
-const ROOFS_ON_PHONE: Partial<FocusParts> = {
-  lidar: 'hidden',
-  magnet: 'hidden',
-  wipe: 'hidden',
-  pencil: 'hidden',
-  roofs: 'hidden',
-  undo: 'hidden',
-  redo: 'hidden',
-  layers: 'hidden',
-  zoom: 'hidden',
-  bottomBar: 'hidden',
-};
-
-const ROOFS_ON_DESKTOP: Partial<FocusParts> = { bottomBar: 'hidden' };
-
-/** The jobs that open from the foot. */
-const AT_THE_FOOT: readonly FocusJob[] = ['roofs', 'sheet'];
-
 const EDIT_PARTS: Partial<FocusParts> = {
   magnet: 'hidden',
   wipe: 'hidden',
@@ -197,13 +176,6 @@ const EDIT_PARTS: Partial<FocusParts> = {
 
 /** The jobs a reader may open too: they only show. */
 const OPEN_TO_READERS: readonly FocusJob[] = ['roofs', 'menu'];
-
-/** What a job that opens at the foot takes from the other parts. */
-function atTheFoot(job: FocusJob, phone: boolean): Partial<FocusParts> {
-  if (AT_THE_FOOT.includes(job)) return phone ? ROOFS_ON_PHONE : ROOFS_ON_DESKTOP;
-  // A menu opens at the foot only on a phone; beside its button nothing else moves.
-  return job === 'menu' && phone ? ROOFS_ON_PHONE : {};
-}
 
 /** A job's parts in the 3D view, off LiDAR: the looking ones, less what 3D never holds. */
 function partsIn3d(facts: FocusFacts, job: FocusJob, roofs: Partial<FocusParts>): JobParts {
@@ -267,25 +239,6 @@ function threeDPartsOf(
   };
 }
 
-/**
- * The Objects step keeps only its own tools (`T-M05-003`): +, the Objects list, Undo, Redo, Sun,
- * LiDAR and zoom. The roof's tools — the pencil, Roofs, the magnet and Road view — and the roof's
- * own handles and lengths are the Roof step's; the picture is too. LiDAR looks at the things on the
- * scan, and only the Objects step's own acts work inside it (owner ruling 2026-12-11).
- */
-const OBJECTS_STEP: Partial<FocusParts> = {
-  pictureChip: 'hidden',
-  pencil: 'hidden',
-  roofs: 'hidden',
-  magnet: 'hidden',
-  wipe: 'hidden',
-  otherHandles: 'hidden',
-  lengthLabels: 'hidden',
-  road: 'hidden',
-  roadSun: 'hidden',
-  roadDesign: 'hidden',
-};
-
 /** Which parts the studio shows for the job in hand. */
 export function focusOf(facts: FocusFacts): FocusParts {
   const parts = partsOfJob(facts);
@@ -317,11 +270,5 @@ export function focusOf(facts: FocusFacts): FocusParts {
   const own = facts.canEdit ? slotted : { ...slotted, ...EDIT_PARTS, pencil: 'hidden' as const };
   const stepSwitcher = own.stepSwitcher === 'hidden' && facts.saveAsks ? 'mark' : own.stepSwitcher;
   const shown = { ...own, stepSwitcher, measure: measureToolOf(facts) };
-  return measuringParts(facts.step === 'objects' ? objectsStepParts(shown, facts) : shown, facts);
-}
-
-/** The Objects step's parts: its own tools; the roofs' lengths only on a person's ask (Dims), to read. */
-function objectsStepParts(shown: FocusParts, facts: FocusFacts): FocusParts {
-  const lengthLabels = facts.objectsLengths === true ? 'read' : 'hidden';
-  return { ...shown, ...OBJECTS_STEP, lengthLabels };
+  return measuringParts(stepParts(shown, facts), facts);
 }

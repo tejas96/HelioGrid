@@ -6,7 +6,9 @@
 export * from './panel-energy';
 export * from './panel-need';
 export { panelsToCentimetre } from './panel-places';
+export * from './panel-row-model';
 export * from './panel-rows';
 export * from './panel-rows-cut';
 export * from './panel-size';
 export * from './panels';
+export * from './panels-step';

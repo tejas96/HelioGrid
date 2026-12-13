@@ -150,6 +150,7 @@ export function StudioCanvas({
             light={light ?? NOON_OVERHEAD}
             palette={palette}
             objects={objectsScene}
+            panels={studio.panelsDrawn}
             measure={measureScene}
             free={room}
             still={still}
@@ -275,6 +276,7 @@ export function StudioCanvas({
         />
         <StudioFootSheet
           footRef={foot.sheet}
+          panelsRef={foot.panels}
           covered={footHolder === 'picker'}
           studio={studio}
           steady={steady}

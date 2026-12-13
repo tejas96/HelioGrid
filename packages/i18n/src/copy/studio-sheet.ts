@@ -41,7 +41,7 @@ const SHEET = {
   apartOneOn: /*i18n*/ { id: 'Only the side facing {way} has one. Tap a side in 3D to change it.' },
   apartMany: /*i18n*/ { id: 'Some sides are set on their own. Tap a side in 3D to change it.' },
   parapetNone: /*i18n*/ { id: 'None' },
-  setback: /*i18n*/ { id: 'Setback' },
+  setback: /*i18n*/ { id: 'Edge gap' },
   thickness: /*i18n*/ { id: 'Thickness' },
   built: /*i18n*/ { id: 'Built as' },
   measuredTitle: /*i18n*/ { id: 'The lengths are measured' },

@@ -1,5 +1,6 @@
 'use client';
 import {
+  type PanelsDrawn,
   type PlanShown,
   type SceneLightView,
   type StudioPicture,
@@ -25,6 +26,7 @@ import { type MatchCorner, StudioLineUpMarks } from './StudioLineUpMarks';
 import { MeasureMark } from './StudioMeasureMark';
 import { StudioObjects } from './StudioObjects';
 import { StudioObjectsFlat } from './StudioObjectsFlat';
+import { StudioPanels } from './StudioPanels';
 import { StudioPlanLines } from './StudioPlanLines';
 import { type RoadMarkShown, StudioRoadMark } from './StudioRoadMark';
 import { type RoofMarksHandle, type RoofRise, StudioRoofs } from './StudioRoofs';
@@ -55,6 +57,8 @@ export interface StudioSceneProps {
   palette: ThemePalette;
   /** What stands on and round the roof (`T-M05-003`), and the picked thing's Sun label. */
   objects: ObjectsInScene;
+  /** The design's panels (`T-M05-004`), placed and offered. */
+  panels: PanelsDrawn;
   /** Measure's marks, in every step and view; `null` while Measure is off. */
   measure: MeasureInScene | null;
   /** The room the bars take at the top and the foot, in CSS pixels: the view frames the rest. */
@@ -137,6 +141,7 @@ export function StudioScene({
   light,
   palette,
   objects,
+  panels,
   measure,
   free,
   still,
@@ -297,6 +302,9 @@ export function StudioScene({
                 />
               </group>
             )}
+            <group userData={objects.flat ? undefined : drawnSide}>
+              <StudioPanels drawn={panels} flat={objects.flat} palette={palette} />
+            </group>
             <ObjectsFollower nodes={objects.nodes} objects={objects} screen={screen} free={free} />
             <MeasureMark measure={measure} palette={palette} />
             <StudioLineUpMarks {...lineUp.marks} />

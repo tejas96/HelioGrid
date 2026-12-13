@@ -4,6 +4,7 @@ import type { GroundPoint } from './ground';
 import { objectsOf } from './objects-edit';
 import { type RoomBlock, type RoomInput, roomBlocksOf } from './panel-room-blocks';
 import { LEVEL_GROUND, type RowGround } from './panel-rows';
+import { groundOf } from './panel-stand';
 import { movedIn, type Plane, planeOf } from './roof-cuts';
 import type { FaceEdge } from './roof-faces';
 import { carvedOutOf, roofKindOf } from './roof-kind';
@@ -55,7 +56,6 @@ export interface RoofRooms {
 }
 
 const RADIANS = Math.PI / 180;
-const FULL_TURN = 360;
 
 /** How panels are fixed on a roof. */
 export function roofMountingOf(roof: Roof): RoofMounting {
@@ -87,15 +87,6 @@ function noPanelsOn(input: RoomInput, index: number, roof: Roof): NoPanels | nul
   // Panels on a stair room are a person's own choice: their card holds it.
   const asked = input.document.panels?.setups.some((setup) => setup.on === roof.id) === true;
   return asked || wallStopsFall(input.worked, index, input.panel) ? null : 'no_wall';
-}
-
-/** The slope and the fall of a plane. */
-function groundOf(deck: Plane): RowGround {
-  const steep = Math.hypot(deck.b, deck.c);
-  return {
-    slopeDeg: Math.atan(steep) / RADIANS,
-    downDeg: (Math.atan2(-deck.b, -deck.c) / RADIANS + FULL_TURN) % FULL_TURN,
-  };
 }
 
 /** How far panels keep from one edge of a side, along the side. */

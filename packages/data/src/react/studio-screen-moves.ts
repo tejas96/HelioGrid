@@ -75,8 +75,12 @@ export interface StudioMovesParts {
   readonly view: StudioView;
   readonly own: { readonly view: OwnPictureView; readonly moves: OwnPictureMoves };
   readonly road: Pick<RoadScreen, 'view' | 'moves'>;
-  /** The Objects step's own way back, before what is open over the studio (`ObjectsMoves['back']`). */
-  readonly objectsBack: () => boolean;
+  /** Into another step. */
+  readonly toStep: StudioMoves['toStep'];
+  /** The way back of the step in hand, before what is open over the studio (`ObjectsMoves['back']`). */
+  readonly stepBack: () => boolean;
+  /** Something of the Panels step stands open at the foot. */
+  readonly panelsOpen: boolean;
   /** Measure: while it runs the way back closes it first. */
   readonly measure: Pick<MeasureScreen, 'on' | 'moves'>;
 }
@@ -92,6 +96,7 @@ function openOf(parts: StudioMovesParts, roofStep: RoofStepState) {
     own: parts.own.view,
     road: parts.road,
     measuring: parts.measure.on,
+    panelsOpen: parts.panelsOpen,
   });
 }
 
@@ -138,6 +143,7 @@ export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
     retry: () => void queue.flush(),
     pictureChecked: () => setPictureSeen(true),
     closeFull,
+    toStep: parts.toStep,
     see,
     matchCorner: () => {
       // The roof's sheet closes — Match a corner's steps are said in the foot it held — and the
@@ -152,8 +158,8 @@ export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
     showPictures: setPicturesOpen,
     back: () => {
       const open = openOf(parts, step.current);
-      // The Objects step's panel, job and pick stand over LiDAR, under the strip's own parts.
-      if (!open.measuring && !stripOnTop(open) && parts.objectsBack()) return true;
+      // The step's own panel, job and pick stand over LiDAR, under the strip's own parts.
+      if (!open.measuring && !stripOnTop(open) && parts.stepBack()) return true;
       // The top thing open closes, in the one order the foot is held in (`studioOnTop`).
       return studioBack({
         ...open,
@@ -173,6 +179,7 @@ export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
         closeOwnPicture: () => ownPictureBack(parts.own),
         roadBack: parts.road.moves.back,
         stopMeasure: parts.measure.moves.stop,
+        panelsBack: () => void parts.stepBack(),
         act,
       });
     },

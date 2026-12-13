@@ -1,0 +1,153 @@
+/* The Panels step at the foot (`T-M05-004`): its cards — the layout, the picker, one part at a time —
+   and the pill that says the design's panels in one line. */
+.hg-panels-card {
+  grid-row: 2 / -1;
+  grid-column: 1 / -1;
+  justify-self: center;
+  align-self: end;
+  /* Over the things' tags and the tools on every screen. */
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  inline-size: min(100%, calc(var(--sp-24) * 8.5));
+  max-block-size: 100%;
+  min-inline-size: 0;
+  box-sizing: border-box;
+  padding-block: var(--sp-3);
+  border-radius: var(--r-xl);
+  animation: hg-sheet-up var(--dur-emphasised) var(--ease-enter) 1 both;
+}
+
+.hg-panels-card[data-part="empty"] {
+  gap: var(--sp-2);
+  padding-inline: var(--sp-3);
+  inline-size: min(100%, calc(var(--sp-24) * 5));
+}
+
+.hg-panels-card[data-page="numbers"],
+.hg-panels-card[data-page="fill"] {
+  inline-size: min(100%, calc(var(--sp-24) * 6.5));
+}
+
+.hg-panels-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-block-size: 0;
+  min-inline-size: 0;
+  padding-inline: var(--sp-3);
+  /* A card taller than its room scrolls inside, its acts at its end. */
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+
+.hg-panels-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-inline-size: 0;
+  padding-inline-start: var(--sp-1);
+}
+
+.hg-panels-names {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sp-0-5);
+  min-inline-size: 0;
+}
+
+.hg-panels-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-card-title);
+  line-height: 1.2;
+  color: var(--text-primary);
+  outline: none;
+}
+
+.hg-panels-line {
+  font-size: var(--fs-caption);
+  line-height: 1.4;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+/* The foot of a card: what a person may add at its start, its acts at its end. */
+.hg-panels-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.hg-panels-acts {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-inline-start: auto;
+}
+
+/* The pill at rest: which panel, how many, what size. On a wide screen it stands on the tools' own
+   line; a phone has no room there, so it stands over them. */
+@media (width >= 968px) {
+  .hg-studio-bar:has(.hg-panels-pill) {
+    grid-row: 2 / -1;
+    align-self: end;
+  }
+}
+
+.hg-panels-pill {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-block-size: var(--studio-piece);
+  padding-inline-end: var(--sp-3);
+  color: var(--text-primary);
+  font-size: var(--fs-body-sm);
+}
+
+.hg-panels-pill-part {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-pill);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hg-panels-pill-part b {
+  font-weight: var(--fw-medium);
+}
+
+.hg-panels-pill-rule {
+  inline-size: var(--hg-studio-line);
+  block-size: var(--sp-5);
+  background: var(--line-strong);
+}
+
+.hg-panels-none {
+  padding-inline: var(--sp-3);
+  font-size: var(--fs-body-sm);
+  color: var(--text-primary);
+}
+
+@media (hover: hover) {
+  button.hg-panels-pill-part:hover {
+    background: var(--fill);
+  }
+}
+
+@media (width < 968px) {
+  .hg-panels-card,
+  .hg-panels-card[data-part="empty"],
+  .hg-panels-card[data-page="numbers"],
+  .hg-panels-card[data-page="fill"] {
+    inline-size: 100%;
+  }
+
+  .hg-panels-pill {
+    gap: var(--sp-1);
+    padding-inline-end: var(--sp-2);
+  }
+}

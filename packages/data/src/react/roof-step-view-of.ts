@@ -25,6 +25,7 @@ import {
   roofMarksOf,
   roofStartHeightM,
   roundOfferOf,
+  type StepInHand,
   type StudioDocument,
   screenProjector,
   snapMarkOf,
@@ -125,13 +126,20 @@ export function roofStepViewOf(at: RoofStepViewFacts): Omit<RoofStepView, keyof 
   };
 }
 
+/** The steps that show a picked roof's handles: its own alone. */
+const SHOWS_HANDLES: Readonly<Record<StepInHand, boolean>> = {
+  roof: true,
+  objects: false,
+  panels: false,
+};
+
 /**
- * The roof step's view as the step in hand shows it: the Objects step shows no roof's handles, dots
- * or turn (`T-M05-003`), and the roof picked waits for the Roof step.
+ * The roof step's view as the step in hand shows it: a later step shows no roof's handles, dots or
+ * turn (`T-M05-003`), and the roof picked waits for the Roof step.
  */
 export function roofViewIn<V extends { readonly handlesRoof: number | null }>(
   view: V,
-  objectsHere: boolean,
+  step: StepInHand,
 ): V {
-  return objectsHere && view.handlesRoof !== null ? { ...view, handlesRoof: null } : view;
+  return SHOWS_HANDLES[step] || view.handlesRoof === null ? view : { ...view, handlesRoof: null };
 }

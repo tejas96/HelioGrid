@@ -8,6 +8,7 @@ import { lidarShown } from './StudioLidar';
 import { StudioLidarScanCard } from './StudioLidarScanCard';
 import { StudioLidarSheet } from './StudioLidarSheet';
 import { StudioObjectSheet } from './StudioObjectSheet';
+import { StudioPanelsFoot } from './StudioPanelsFoot';
 import { StudioRoofSheet } from './StudioRoofSheet';
 
 /**
@@ -16,6 +17,7 @@ import { StudioRoofSheet } from './StudioRoofSheet';
  */
 export function StudioFootSheet({
   footRef,
+  panelsRef,
   covered,
   studio,
   steady,
@@ -25,6 +27,8 @@ export function StudioFootSheet({
   turnOf,
 }: {
   footRef: Ref<HTMLDivElement> | null;
+  /** The foot's measure where the Panels step's own part holds it. */
+  panelsRef: Ref<HTMLDivElement> | null;
   /** The material picker opened from it stands in its place. */
   covered: boolean;
   studio: StudioScreen;
@@ -48,8 +52,11 @@ export function StudioFootSheet({
         map={map}
       />
     );
+  if (studio.step === 'panels') {
+    return <StudioPanelsFoot studio={studio} words={words} phone={phone} footRef={panelsRef} />;
+  }
   // The Objects step's sheet is the roof's sheet, at the foot on every screen (`T-M05-003`).
-  if (studio.objects.here) {
+  if (studio.step === 'objects') {
     const { picked } = studio.objects;
     if (!objectSheetOpen(studio) || picked === null) return null;
     return (

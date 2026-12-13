@@ -24,6 +24,7 @@ export const STUDIO_MOVE_FIELDS = {
     'fit',
     'fitUpM',
     'objectsDrawn',
+    'panelsDrawn',
   ],
   hover: ['roofStep', 'draft', 'guideSpans', 'penCross', 'snapMark', 'ghost', 'heldCircle'],
   drag: [
@@ -46,6 +47,7 @@ export const STUDIO_MOVE_FIELDS = {
     'handlesOf',
     'linesOf',
     'objectsDrawn',
+    'panelsDrawn',
   ],
   sun: ['light', 'sunBar'],
   roadLine: ['road'],

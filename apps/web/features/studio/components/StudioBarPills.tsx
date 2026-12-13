@@ -1,10 +1,12 @@
 'use client';
 import type { SteadyStudio } from '@heliogrid/data/react';
-import type { RoofBar } from '@heliogrid/domain';
+import type { RoofBar, StepInHand } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, ShellGlyph, Text, useFormat } from '@heliogrid/ui';
+import type { ReactNode } from 'react';
 import { roofWordsShown } from './roof-words-shown';
 import { objectsPillOf } from './StudioObjectPill';
+import { StudioPanelsPill } from './StudioPanelsPill';
 import { picturePillOf } from './StudioPicturePills';
 
 interface PillFacts {
@@ -121,11 +123,21 @@ export function pillOf(
   words: StudioCanvasWords,
   off: boolean,
   phone: boolean,
-) {
+): ReactNode {
+  if (off) return null;
+  const pill: Readonly<Record<StepInHand, () => ReactNode>> = {
+    roof: () => roofPillOf(studio, words, phone),
+    // The Objects step has its own foot (`T-M05-003`); a reader sees a picked thing's name there.
+    objects: () => objectsPillOf(studio, words),
+    panels: () => <StudioPanelsPill studio={studio} words={words} phone={phone} />,
+  };
+  return pill[studio.step]();
+}
+
+/** The Roof step's pill: the job in hand's own, for an editor. */
+function roofPillOf(studio: SteadyStudio, words: StudioCanvasWords, phone: boolean): ReactNode {
   const { bar } = studio;
-  // The Objects step has its own foot (`T-M05-003`); a reader sees a picked thing's name there.
-  if (studio.objects.here) return off ? null : objectsPillOf(studio, words);
-  if (off || studio.editing.kind !== 'editor') return null;
+  if (studio.editing.kind !== 'editor') return null;
   const picture = picturePillOf(studio, words);
   if (picture !== null) return picture;
   if (bar?.kind === 'drawing') {

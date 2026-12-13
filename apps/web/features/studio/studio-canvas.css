@@ -221,8 +221,11 @@
   );
 }
 
-:is(.hg-studio-head-steps, .hg-studio-head-end)
-  :is(.hg-icon-button, .hg-button):hover:not(:disabled) {
+/* Over the buttons' own hover, which is a page's: a white ground and dark words. */
+.hg-studio
+  :is(.hg-studio-head-steps, .hg-studio-head-end)
+  :is(.hg-icon-button, .hg-button):hover:not(:disabled):not([aria-disabled="true"]) {
+  color: var(--scene-mark);
   background: color-mix(in srgb, var(--scene-mark) 16%, transparent);
 }
 

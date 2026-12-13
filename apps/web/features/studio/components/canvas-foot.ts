@@ -21,6 +21,7 @@ export function studioOpenNow(studio: StudioScreen) {
     sheetOpen:
       studio.roofSheet !== null || objectSheetOpen(studio) || studio.lidar.scanCard !== null,
     measuring: studio.measure.on,
+    panelsOpen: studio.panels.footOpen,
   });
 }
 
@@ -30,12 +31,12 @@ export function studioOpenNow(studio: StudioScreen) {
  * over LiDAR's own foot: its rows and the strip each hold the foot alone there.
  */
 export function lidarNoteShown(
-  studio: Pick<StudioScreen, 'lidar' | 'view' | 'objects'>,
+  studio: Pick<StudioScreen, 'lidar' | 'view' | 'step'>,
   holder: FootHolder,
 ): boolean {
   const { view } = studio.lidar;
   const lidarOn = view.on && studio.view !== 'top';
-  return studio.objects.here && lidarOn && (!view.rowsAtFoot || holder === 'lidar');
+  return studio.step === 'objects' && lidarOn && (!view.rowsAtFoot || holder === 'lidar');
 }
 
 /** Which part holds the foot, where the camera's room ends: the one list's highest foot holder. */
@@ -85,5 +86,6 @@ export function footRefsOf(
     lineup: of('lineup'),
     lidar: of('lidar'),
     measure: of('measure'),
+    panels: of('panels'),
   };
 }

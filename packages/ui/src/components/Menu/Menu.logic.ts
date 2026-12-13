@@ -24,3 +24,9 @@ export function menuInSafeOrder(items: readonly MenuItem[]): MenuItem[] {
   if (safe.length === 0) return risky;
   return [...safe, { key: 'destructive-gap', separator: true }, ...risky];
 }
+
+/** How far a list moves sideways so that it stands whole in the window, a gap from its side. */
+export function shiftIntoView(left: number, width: number, windowWidth: number): number {
+  const most = windowWidth - MENU_GAP - width;
+  return Math.max(MENU_GAP, Math.min(left, most)) - left;
+}

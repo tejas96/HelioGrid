@@ -1,5 +1,5 @@
 'use client';
-import type { StepInHand, StepPlace, StudioStep } from '@heliogrid/domain';
+import type { StepInHand, StepPlace } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, Menu, type MenuItem, ShellGlyph } from '@heliogrid/ui';
 import { standingsOf } from './StudioStepLine';
@@ -31,7 +31,7 @@ export function StudioStepSwitcher({
   siteWaits: boolean;
   /** Out of the studio: where the step before the roof leads a reader who cannot open the site. */
   onLeave: () => void;
-  /** Into the Roof or the Objects step (`T-M05-003`). */
+  /** Into a step a person works in: the roof, the objects or the panels. */
   onStep: (step: StepInHand) => void;
 }) {
   const standings = standingsOf(rail);
@@ -42,17 +42,17 @@ export function StudioStepSwitcher({
   const after = rail[hereAt + 1];
 
   /** What a press on a step does, or why it does nothing; `null` for the step in hand. */
-  const reach = (step: StudioStep, lock: StepPlace['lock']) => {
+  const reach = ({ step, lock, opens }: StepPlace) => {
     if (lock !== null) return { reason: words.stepLock(lock) } as const;
-    if (step === 'roof' || step === 'objects') return { open: () => onStep(step) } as const;
-    // An open step after the objects is not built yet: it says so, never a silent grey press.
+    if (opens !== null) return { open: () => onStep(opens) } as const;
+    // An open step that is not built yet says so, never a silent grey press.
     if (step !== 'site') return { reason: words.stepComing } as const;
     if (onSite === null) return null;
     return siteWaits ? ({ reason: words.siteWaitsForSave } as const) : ({ open: onSite } as const);
   };
 
   const items: MenuItem[] = rail.map((place, at) => {
-    const go = place.here ? null : reach(place.step, place.lock);
+    const go = place.here ? null : reach(place);
     const standing = standings[at];
     return {
       key: place.step,
@@ -89,7 +89,7 @@ export function StudioStepSwitcher({
         </IconButton>
       );
     }
-    const go = reach(place.step, place.lock);
+    const go = reach(place);
     const label = sideLabel(place, toward);
     return (
       <IconButton
