@@ -2,7 +2,9 @@ import type { FaceEdgeKind } from './roof-scene';
 import {
   crossingAt,
   distance,
+  faceEachOther,
   type MovingLine,
+  NEVER_CROSS,
   PARALLEL,
   type PlanPoint,
   type TimedPoint,
@@ -148,13 +150,15 @@ export function stepWall(run: FrontRun, corner: FrontCorner, node: number): Fron
 /** Whether the front turns inward at a corner: a corner that points into the roof. */
 export function pointsInward(run: FrontRun, corner: FrontCorner): boolean {
   const turn = turnBetween(lineOf(run, corner.inKey), lineOf(run, corner.outKey));
-  return turn < -PARALLEL;
+  return turn < -NEVER_CROSS;
 }
 
 /** What the trail of a corner is, between the two faces it parts. */
 function trailKind(run: FrontRun, corner: FrontCorner, from: TimedPoint, to: TimedPoint) {
-  const still = lineOf(run, corner.inKey).b === 0 || lineOf(run, corner.outKey).b === 0;
-  if (still) return 'gable_end' as const;
+  const line = lineOf(run, corner.inKey);
+  const other = lineOf(run, corner.outKey);
+  if (line.b === 0 || other.b === 0) return 'gable_end' as const;
+  if (faceEachOther(line, other, PARALLEL)) return 'ridge' as const;
   if (pointsInward(run, corner)) return 'valley' as const;
   return Math.abs(to.t - from.t) < SAME_NODE_M ? ('ridge' as const) : ('hip' as const);
 }

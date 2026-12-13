@@ -25,8 +25,14 @@ export interface MovingLine {
   b: number;
 }
 
-/** Two directions this close to one line are parallel: the sine of a hundredth of a degree. */
+/** Two directions this close to one line are named as one: the sine of a hundredth of a degree. */
 export const PARALLEL = 1.7e-4;
+/**
+ * Two lines this close to parallel never cross. Any others do, each place in its own time: two sides
+ * that face each other a hair off parallel meet at one end first, and the front folds over itself
+ * where they are taken to meet all along at once.
+ */
+export const NEVER_CROSS = 1e-7;
 /** Two places this close are one, in metres. */
 export const SAME_PLACE_M = 1e-6;
 /** Two times this close are one. */
@@ -43,6 +49,44 @@ export function lineThrough(from: PlanPoint, to: PlanPoint): MovingLine | null {
   return { nx, ny, a: nx * from.x + ny * from.y, b: 0 };
 }
 
+/** Two sides this close to one line are on it, in metres. */
+const ONE_LINE_M = 1e-4;
+
+/** A side as it is drawn, from one point to the other. */
+export interface DrawnSide {
+  readonly from: PlanPoint;
+  readonly to: PlanPoint;
+}
+
+/** Whether two sides lie on one line and run the same way. */
+function onOneLine(one: DrawnSide, other: DrawnSide): boolean {
+  const first = lineThrough(one.from, one.to);
+  const second = lineThrough(other.from, other.to);
+  if (first === null || second === null) return false;
+  const sameWay = first.nx * second.nx + first.ny * second.ny > 0;
+  const onLine = (point: PlanPoint) =>
+    Math.abs(first.nx * point.x + first.ny * point.y - first.a) < ONE_LINE_M;
+  return sameWay && onLine(other.from) && onLine(other.to);
+}
+
+/**
+ * Each side's key in the front: sides on one line that move alike share one. Kept apart, the corner
+ * between two of them would have no place of its own, and an edge beside it would never be gone.
+ */
+export function keysOf<Side extends DrawnSide>(
+  sides: readonly Side[],
+  alike: (one: Side, other: Side) => boolean,
+): number[] {
+  const keys: number[] = [];
+  sides.forEach((side, i) => {
+    const earlier = sides.findIndex(
+      (other, j) => j < i && alike(other, side) && onOneLine(other, side),
+    );
+    keys.push(earlier < 0 ? i : (keys[earlier] as number));
+  });
+  return keys;
+}
+
 /** The way a line runs, its normal to the left. */
 export function wayOf(line: MovingLine): PlanPoint {
   return { x: line.ny, y: -line.nx };
@@ -53,10 +97,15 @@ export function turnBetween(first: MovingLine, second: MovingLine): number {
   return first.nx * second.ny - first.ny * second.nx;
 }
 
-/** Where two lines cross at a time; `null` when they run the same way. */
+/** Whether two sides face each other, as near to parallel as `within`. */
+export function faceEachOther(one: MovingLine, other: MovingLine, within: number): boolean {
+  return Math.abs(turnBetween(one, other)) < within && one.nx * other.nx + one.ny * other.ny < 0;
+}
+
+/** Where two lines cross at a time; `null` when they are parallel. */
 export function crossingAt(one: MovingLine, other: MovingLine, t: number): PlanPoint | null {
   const det = turnBetween(one, other);
-  if (Math.abs(det) < PARALLEL) return null;
+  if (Math.abs(det) < NEVER_CROSS) return null;
   const c1 = one.a + one.b * t;
   const c2 = other.a + other.b * t;
   return { x: (c1 * other.ny - c2 * one.ny) / det, y: (one.nx * c2 - other.nx * c1) / det };
