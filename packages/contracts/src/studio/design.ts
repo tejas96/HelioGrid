@@ -1,7 +1,9 @@
 import { SITE_ROOF_HINTS } from '@heliogrid/domain';
 import { z } from 'zod';
 import {
+  amountSchema,
   capturedAtSchema,
+  currencyCodeSchema,
   extensibleEnum,
   memberRefSchema,
   phoneE164Schema,
@@ -44,6 +46,26 @@ export const designSubjectSchema = z.object({
    * none. An open set: a hint a later api adds reads as none on a studio that does not know it.
    */
   siteRoof: extensibleEnum(SITE_ROOF_HINTS).nullable().optional(),
+  /*
+   * What the host knows of how many panels the site needs (`T-M05-004`). Each is absent where the
+   * host does not know it, and from an api of before the Panels step. The studio computes no money.
+   */
+  /**
+   * The units of a month the customer's bill pays for, in kWh, read at `tariffPerKwh`: an estimate.
+   * The customer's own tariff may be another, and a home's usually rises with its units.
+   */
+  monthlyUnitsKwh: z.number().nonnegative().optional(),
+  /** The market's usual tariff those units are read at, to be said beside them. */
+  tariffPerKwh: amountSchema.optional(),
+  /** The bill those units are read from; it and its currency travel together, with or without them. */
+  monthlyBill: amountSchema.optional(),
+  currencyCode: currencyCodeSchema.optional(),
+  /** The site is a home. */
+  isHome: z.boolean().optional(),
+  /** The scheme marks a panel carries for this customer to get the incentive: those come first. */
+  marksFirst: z.array(z.string()).optional(),
+  /** The size past which the incentive grows no more, in kW. */
+  incentiveCapKw: z.number().positive().optional(),
 });
 export type DesignSubjectWire = z.infer<typeof designSubjectSchema>;
 

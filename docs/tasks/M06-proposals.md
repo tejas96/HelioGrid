@@ -48,6 +48,7 @@ the specification.
 **Status:** planned
 **Owed by `T-FPLAT-029` (`F8-21`):** every tier this map assigns passes `tierFitsBasis(basis, tier)` from `@heliogrid/domain` — never a second copy of the no-design rule.
 **Owed by `T-FPLAT-027` (`F8-11`, a law):** every shading output the document prints carries the shading model's limit text beside it — beam-only, linear in unshaded area, no bypass-diode cliff, no string mismatch, so partial-shade losses read optimistic — at every scale.
+**Owed by `T-M05-004`:** step 4 takes the design's own kWh a year — its panels' tilt, direction and shade over the proposal's yield for the lead — and never works it out again from the size.
 **PRD rows:** M06-03 (P0), M06-46 (P0), M06-47 (P0), M06-56 (P0), M08-04 (P0), M08-05 (P0), M08-16 (P0)
 **Design:** as T-M06-017
 **Why:** on a designed job every number arrives derived from the real model, the customer sees one recommended system, and a proposal whose design changed says so before anyone sends it.

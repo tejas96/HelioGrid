@@ -48,9 +48,9 @@ export const valueSource = {
 };
 export const setMetres = (min: number, max: number) =>
   z.object({ metres: z.number().min(min).max(max), ...valueSource }).strict();
-const setDegrees = z
-  .object({ degrees: z.number().min(0).max(SLOPE_MAX_DEG), ...valueSource })
-  .strict();
+export const setDegreesTo = (max: number) =>
+  z.object({ degrees: z.number().min(0).max(max), ...valueSource }).strict();
+const setDegrees = setDegreesTo(SLOPE_MAX_DEG);
 
 const roofHeightSchema = setMetres(ROOF_HEIGHT_MIN_M, ROOF_HEIGHT_MAX_M);
 

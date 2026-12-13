@@ -126,6 +126,10 @@ This file covers module M01 — company signup and authentication, team invites 
 **Settle before the build:**
 - Demo rows in the forecast — ruled (owner ruling 2026-11-13): the forecast read model (`T-M13-007`) excludes rows marked as demo; it shipped with none to exclude, so the exclusion is proven when this seed lands.
 
+## Owed to the catalog
+
+- **A mark for ALMM cells** (`T-M05-004`). Net metering in India asks for an ALMM panel, and for ALMM cells too in a system commissioned from 1 January 2027, whatever day it was designed (the market pack's `panels.netMetering`). The catalog carries one ALMM mark, for the panel; the cells' mark is a new scheme key in `pack.certification-schemes` and new catalog data, added before that day. No seeded panel carries an ALMM mark yet: the real marks are the catalog team's, and none is made up.
+
 ## Disposition index
 
 | Row | Disposition |

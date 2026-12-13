@@ -31,5 +31,6 @@ export {
   type WonBasisOfLead,
   wonBasisOfLead,
 } from './proposals.pipeline.repository';
+export type { KeptPlane } from './proposals.plane-yield.reference.repository';
 export { ProposalsPrintService } from './proposals.print.service';
 export { ProposalsVersionsService } from './proposals.versions.service';

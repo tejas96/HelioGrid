@@ -37,6 +37,7 @@ import {
 import { saveSiteSchema } from './site';
 import { siteDataSchema } from './site-data';
 import { skyGroundSchema } from './sky-ground';
+import { sunYieldSchema } from './sun-yield';
 
 const c = initContract();
 
@@ -207,6 +208,14 @@ export const studioContract = c.router({
     summary:
       'What the height map, the building data, the far hills and the time zone say of the design’s site — and what did not answer',
     responses: { 200: siteDataSchema, 401: unauthenticatedEnvelope, 404: notFound },
+  },
+  sunYield: {
+    method: 'GET',
+    path: '/designs/:id/sun-yield',
+    pathParams: designParamsSchema,
+    summary:
+      'What 1 kWp makes in a year at the design’s site, and how that changes with the tilt and the direction of the panels — and whether more of it is still being asked',
+    responses: { 200: sunYieldSchema, 401: unauthenticatedEnvelope, 404: notFound },
   },
 });
 

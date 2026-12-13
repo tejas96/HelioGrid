@@ -4,6 +4,7 @@ import {
   type DesignActRefusal,
   type DesignMount,
   isClosed,
+  type RoofFacts,
   roundPin,
   sameSiteSeen,
 } from '@heliogrid/domain';
@@ -19,6 +20,7 @@ import {
   leadWorkedOn,
   lockLeadInScope,
 } from '../crm/crm.public';
+import { copyDrawing } from './studio.drawing-copy.repository';
 import { siteSeenNowOf } from './studio.repository';
 import { drawingsFollowPin, storedPinOf } from './studio.site-drawings.repository';
 
@@ -137,13 +139,14 @@ export class StudioWritesRepository {
   constructor(@Inject(TENANT_DB) private readonly db: TenantPool) {}
 
   /**
-   * The lead's next design: empty, or a copy of one of its designs. The lead's row lock makes the
-   * number its own — two people starting at once get N and N+1 — and a closed lead takes none.
+   * The lead's next design: empty, or a copy of one of its designs with its drawing. The lead's row
+   * lock makes the number its own — two people starting at once get N and N+1 — and a closed lead takes none.
    */
   create(
     reader: LeadReader,
     leadId: string,
     body: CreateDesign,
+    facts: RoofFacts,
     key: CreationKey | null,
     act: Act,
   ): Promise<CreateOutcome> {
@@ -157,6 +160,9 @@ export class StudioWritesRepository {
       const mount = await mountFor(tx, tenantId, leadId, body.copyOf);
       if (mount === null) return { outcome: 'copy-not-found' };
       const made = await insertDesign(tx, { tenantId, leadId }, mount, body.copyOf, key, act);
+      if (body.copyOf !== null) {
+        await copyDrawing(tx, tenantId, { from: body.copyOf, to: made }, facts, act);
+      }
       // Starting a design is work on its lead: a dormant one returns to its stage (`M02-49`).
       await leadWorkedOn(tx, tenantId, locked.customerId, leadId);
       return { outcome: 'created', row: made };

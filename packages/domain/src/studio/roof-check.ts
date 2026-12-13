@@ -1,5 +1,5 @@
-import { GROUND_REACH_M, type Roof, type StudioDocument } from './document';
-import type { GroundPoint } from './ground';
+import type { Roof, StudioDocument } from './document';
+import { GROUND_REACH_M, type GroundPoint } from './ground';
 import { between, CORNER_GAP_M, edgesCross } from './roof-shape';
 import type { Guide, RoofSnap } from './roof-snap';
 

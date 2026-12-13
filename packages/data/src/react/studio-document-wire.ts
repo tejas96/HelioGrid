@@ -1,16 +1,28 @@
 import { REQUEST_BODY_MAX_BYTES } from '@heliogrid/contracts';
-import { objectToCentimetre, roofToCentimetre, type StudioDocument } from '@heliogrid/domain';
+import {
+  objectToCentimetre,
+  panelsToCentimetre,
+  roofToCentimetre,
+  type StudioDocument,
+} from '@heliogrid/domain';
 
 /**
  * The design document as the save sends it: the studio holds its lists read-only, the wire takes
- * plain arrays, and roofs and things are kept to the centimetre (E032).
+ * plain arrays, and roofs, things and panels are kept to the centimetre (E032).
  */
-export function wireDocument({ roofs, objects, objectsSettled, ...document }: StudioDocument) {
+export function wireDocument({
+  roofs,
+  objects,
+  objectsSettled,
+  panels,
+  ...document
+}: StudioDocument) {
   return {
     ...document,
     roofs: roofs.map(wireRoof),
     ...(objects === undefined ? {} : { objects: objects.map(wireObject) }),
     ...(objectsSettled === undefined ? {} : { objectsSettled: [...objectsSettled] }),
+    ...(panels === undefined ? {} : { panels: panelsToCentimetre(panels) }),
   };
 }
 

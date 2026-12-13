@@ -99,3 +99,19 @@ export const toCentimetre = (point: GroundPoint): GroundPoint => ({
   east: Math.round(point.east * CM) / CM,
   north: Math.round(point.north * CM) / CM,
 });
+
+/**
+ * How far from the pin a point may lie, in metres east or north: far past any picture (about
+ * 460 m across), near enough that the ground stays flat.
+ */
+export const GROUND_REACH_M = 2_000;
+
+const held = (metres: number) => Math.min(GROUND_REACH_M, Math.max(-GROUND_REACH_M, metres));
+
+/**
+ * Where a thing on a roof is kept by the save: to the centimetre, and held at the reach's end where
+ * one left off its roof was carried past it. The save refuses a point past the reach, and a refused
+ * save stops every save after it.
+ */
+export const savedPoint = (point: GroundPoint): GroundPoint =>
+  toCentimetre({ east: held(point.east), north: held(point.north) });

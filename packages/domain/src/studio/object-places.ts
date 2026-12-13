@@ -1,9 +1,4 @@
-import {
-  PICTURE_PLACES,
-  type PictureChoice,
-  type PicturePlace,
-  type StudioDocument,
-} from './document';
+import { PICTURE_PLACES, type PicturePlace, type StudioDocument } from './document';
 import { type GroundPoint, toCentimetre } from './ground';
 import type { History } from './history';
 import { leanedBack, pictureLeanOf } from './picture-lean';
@@ -316,24 +311,23 @@ export function objectShiftsStepped(
 }
 
 /**
- * The things on the picture sized by a first true length, stretched with it about the pin
- * (`lengthSet`): each a person put on the ground, and each on a roof traced on it. A found thing
- * stands at the scan's place, in true metres. A ground thing keeps its place on every other picture.
+ * The things stretched with a first true length: each on a roof it sizes, by id, and — where the
+ * picture itself is sized about the pin (`lengthSet`), not a plan laid over it — each a person put
+ * on the ground. A found thing stands at the scan's place, in true metres. A ground thing keeps its
+ * place on every other picture.
  */
 export function objectsSizedWith(
   document: StudioDocument,
-  picture: PictureChoice,
+  roofs: ReadonlySet<string>,
   scaled: (point: GroundPoint) => GroundPoint,
+  withGround: boolean,
 ): StudioDocument {
   const things = document.objects;
   if (things === undefined || things.length === 0) return document;
-  const traced = new Set(
-    document.roofs.filter((roof) => roof.tracedOn === picture).map((roof) => roof.id),
-  );
   const steps = new Map<string, GroundPoint>();
   const objects = things.map((object) => {
-    const ground = ownGroundThing(document, object);
-    const riding = object.on !== undefined && traced.has(object.on);
+    const ground = withGround && ownGroundThing(document, object);
+    const riding = object.on !== undefined && roofs.has(object.on);
     if (!ground && !riding) return object;
     const at = toCentimetre(scaled(object.at));
     if (ground) steps.set(object.id, minus(at, object.at));

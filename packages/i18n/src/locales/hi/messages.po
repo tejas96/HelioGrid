@@ -21092,7 +21092,7 @@ msgid "Restored {name}"
 msgstr "{name} वापस लाया गया"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-step-names.ts:10
+#: src/copy/studio-step-names.ts:11
 msgid "Result"
 msgstr "नतीजा"
 
@@ -23689,6 +23689,7 @@ msgstr "प्रति MPPT स्ट्रिंग"
 #. js-lingui-explicit-id
 #: src/copy/proposal-builder-sheets.ts:18
 #: src/copy/proposal-parts.ts:19
+#: src/copy/studio-step-names.ts:9
 msgid "Structure"
 msgstr "स्ट्रक्चर"
 
@@ -29070,7 +29071,7 @@ msgid "Winter"
 msgstr "सर्दी"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-step-names.ts:9
+#: src/copy/studio-step-names.ts:10
 msgid "Wiring"
 msgstr "वायरिंग"
 

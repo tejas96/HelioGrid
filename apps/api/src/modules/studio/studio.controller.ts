@@ -12,6 +12,7 @@ import { StudioPictureService } from './studio.picture.service';
 import { StudioPlacesService } from './studio.places.service';
 import { StudioService } from './studio.service';
 import { StudioSiteDataService } from './studio.site-data.service';
+import { StudioSunYieldService } from './studio.sun-yield.service';
 
 const DESIGN = { capability: 'studio.create_edit_designs' } as const;
 
@@ -29,6 +30,7 @@ export class StudioController {
     @Inject(StudioDocumentService) private readonly documents: StudioDocumentService,
     @Inject(StudioPictureService) private readonly pictures: StudioPictureService,
     @Inject(StudioSiteDataService) private readonly siteData: StudioSiteDataService,
+    @Inject(StudioSunYieldService) private readonly sunYields: StudioSunYieldService,
   ) {}
 
   // Topmost, so it is applied last: it serves each route from what the maps below declared.
@@ -57,6 +59,7 @@ export class StudioController {
     skyPicture: 'member',
     skyGround: 'member',
     siteData: 'member',
+    sunYield: 'member',
     addPicture: DESIGN,
     addCadPlan: DESIGN,
     picture: 'member',
@@ -117,6 +120,11 @@ export class StudioController {
         // Made from Google's data, kept on the server for 30 days: no device keeps the answer.
         responseOf(req).setHeader('Cache-Control', 'no-store');
         return ok(await this.siteData.siteData(reader, params.id));
+      },
+      sunYield: async ({ params }) => {
+        // It fills in while the studio is open, so no browser or web view keeps an answer.
+        responseOf(req).setHeader('Cache-Control', 'no-store');
+        return ok(await this.sunYields.sunYield(reader, params.id));
       },
     });
   }

@@ -1,4 +1,4 @@
-import { COMPASS_WAYS, type CompassWay, compassOf } from './compass';
+import { COMPASS_WAYS, type CompassWay, compassOf, equatorBearing } from './compass';
 import type { StudioDocument } from './document';
 import type { GroundPoint } from './ground';
 import type { FormPicks } from './roof-built';
@@ -22,11 +22,6 @@ const RADIANS = Math.PI / 180;
 const FULL_TURN = 360;
 const HALF_TURN = 180;
 const FOUR = 4;
-
-/** The bearing the equator lies in from a place: south above it, north below it. */
-export function equatorBearing(latitude: number): number {
-  return latitude >= 0 ? HALF_TURN : 0;
-}
 
 /** The bearing a side looks out to, across itself, in degrees clockwise from north. */
 export function sideBearing(corners: readonly GroundPoint[], side: number): number {

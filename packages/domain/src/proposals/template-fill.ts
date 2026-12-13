@@ -7,7 +7,14 @@ import type { SubsidyPack } from '../subsidy/pack';
 import { isIncentiveOffered } from '../subsidy/path';
 import type { SystemSupplyRates } from '../tax/pack';
 import type { DealSegment } from '../tenancy/segment';
-import type { PaymentFields, ProposalFieldSet, ProposalPhase } from './field-set';
+import { systemMonthlyKwh, yearlyKwh } from './energy';
+import type {
+  MonthlyFigures,
+  PaymentFields,
+  PerformanceFields,
+  ProposalFieldSet,
+  ProposalPhase,
+} from './field-set';
 import type { TemplateFilledSteps } from './standing';
 import { type CoverPicture, DEFAULT_COVER_PICTURE, PROPOSAL_LIMITS } from './vocabulary';
 
@@ -22,6 +29,25 @@ import { type CoverPicture, DEFAULT_COVER_PICTURE, PROPOSAL_LIMITS } from './voc
 
 /** The efficiency a new proposal opens on — the approved design's own starting figure. */
 export const DEFAULT_EFFICIENCY_PERCENT = 80;
+
+/** Step 4 as a new proposal opens it, before the energy source fills it. */
+const NEW_PERFORMANCE: PerformanceFields = {
+  efficiencyPercent: DEFAULT_EFFICIENCY_PERCENT,
+  yieldPerKwp: null,
+  source: null,
+  grain: null,
+  editedMonthlyKwh: null,
+  editedAtCapacityKw: null,
+};
+
+/**
+ * What 1 kWp makes in a year once a new proposal took its losses (`T-M05-004`), from what the source
+ * answered at zero loss — its months, or the year as one figure. The studio's kWh rests on it, so a
+ * design and a new proposal for its lead start from the same year.
+ */
+export function newDraftYearlyKwhPerKwp(perKwp: MonthlyFigures): number {
+  return yearlyKwh(systemMonthlyKwh({ ...NEW_PERFORMANCE, yieldPerKwp: perKwp }, 1) ?? []);
+}
 
 export interface TemplateFillInput {
   /** The settings in force: the company's templates, or the platform's defaults behind them. */
@@ -102,14 +128,7 @@ export function newDraftFieldSet(input: TemplateFillInput): ProposalFieldSet {
       emi: null,
       ourCost: null,
     },
-    performance: {
-      efficiencyPercent: DEFAULT_EFFICIENCY_PERCENT,
-      yieldPerKwp: null,
-      source: null,
-      grain: null,
-      editedMonthlyKwh: null,
-      editedAtCapacityKw: null,
-    },
+    performance: NEW_PERFORMANCE,
     financials: {
       tariffPerKwh: market?.typicalTariffPerKwh ?? null,
       tariffRise: market?.tariffRise ?? basisPoints(0),

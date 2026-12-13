@@ -14,7 +14,6 @@ import {
   type LaidPicture,
   type NoPictureReason,
   objectPlacesAfter,
-  objectsRiding,
   type PictureChoice,
   type PictureStamp,
   placesAligned,
@@ -23,6 +22,7 @@ import {
   type ShownPicture,
   type StudioDocument,
   straightDownShown,
+  withRiders,
 } from '@heliogrid/domain';
 import { onlineManager, useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useInsertionEffect, useMemo, useRef, useState } from 'react';
@@ -308,10 +308,10 @@ export function useStudioDocument(designId: string, ready: boolean, formats: For
   }, [facts]);
   useEffect(() => {
     if (stored === undefined) return;
-    // A design whose roofs are put back on the picture it shows takes its things on them along,
+    // A design whose roofs are put back on the picture it shows takes what stands on them along,
     // and each thing on the ground to its place there.
     const read = stored.document;
-    const aligned = objectsRiding(read, placesAligned(read));
+    const aligned = withRiders(read, placesAligned(read));
     setHistory(historyOf(objectPlacesAfter(read, aligned, factsNow.current)));
     queue.start(stored.version);
   }, [stored, queue, setHistory]);

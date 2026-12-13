@@ -5,6 +5,7 @@ import { planOutlineCorners } from './plan-outline';
 import { type EditResult, faultOf } from './roof-check';
 import { LENGTH_MAX_M, LENGTH_MIN_M } from './roof-length';
 import { roofPlaced } from './roof-move';
+import { ridersPastReach, ridersSizedWith } from './roof-riders';
 import {
   between,
   CORNER_GAP_M,
@@ -57,8 +58,8 @@ export function roofsOnPlan(
 
 /**
  * The first length on a roof made from the guessed plan: the plan and those roofs sized about that
- * roof's middle, the plan's scale now a person's — so the edges are the plan's, and the one typed
- * keeps its own trust. Refused as a first length on a picture is.
+ * roof's middle, what stands on them with them, the plan's scale now a person's — so the edges are
+ * the plan's, and the one typed keeps its own trust. Refused as a first length on a picture is.
  */
 export function planSizedByLength(
   document: StudioDocument,
@@ -97,14 +98,20 @@ export function planSizedByLength(
         }
       : r,
   );
-  const sized: StudioDocument = {
-    ...document,
-    plan: { ...plan, metresPerUnit, at: scaled(plan.at), scaleFrom: 'person' },
-    roofs,
-  };
+  const sized = ridersSizedWith(
+    {
+      ...document,
+      plan: { ...plan, metresPerUnit, at: scaled(plan.at), scaleFrom: 'person' },
+      roofs,
+    },
+    new Set(planRoofs.flatMap((i) => document.roofs[i]?.id ?? [])),
+    scaled,
+    false,
+  );
   for (const i of planRoofs) {
     const fault = faultOf(roofs[i]?.corners ?? []);
     if (fault !== null) return { kind: 'refused', refusal: fault };
   }
+  if (ridersPastReach(sized)) return { kind: 'refused', refusal: 'too_far' };
   return { kind: 'done', document: sized };
 }

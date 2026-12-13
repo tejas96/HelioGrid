@@ -41,10 +41,17 @@
   color: var(--text-disabled);
 }
 
+/* − the track +, and under the track alone the ticks' words: the one column both share keeps each
+   word under its tick, whatever size the steppers are drawn at. */
 .hg-slider-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
+  column-gap: 10px;
+}
+
+.hg-slider-row[data-steppers="false"] {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .hg-slider-step {
@@ -78,7 +85,6 @@
    thumb on a roof is grabbable anywhere in it. */
 .hg-slider-track {
   position: relative;
-  flex: 1;
   min-width: 0;
   height: 44px;
   /* The track reads the pointer (Slider.tsx): a sideways move is the slider's from its first
@@ -233,15 +239,17 @@
   pointer-events: none;
 }
 
-/* Each tick's word under the track, under its tick: the row starts where the track does. */
+/* Each tick's word under the track, under its tick. */
 .hg-slider-ticks {
+  grid-row: 2;
+  grid-column: 2;
   position: relative;
   block-size: var(--sp-4);
   margin-block-start: var(--sp-1);
 }
 
-.hg-slider-ticks[data-steppers="true"] {
-  margin-inline: calc(44px + 10px);
+.hg-slider-row[data-steppers="false"] .hg-slider-ticks {
+  grid-column: 1;
 }
 
 .hg-slider-tick-word {

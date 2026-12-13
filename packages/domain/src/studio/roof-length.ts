@@ -9,14 +9,14 @@ import {
   type StudioDocument,
 } from './document';
 import type { GroundPoint } from './ground';
-import { objectsSizedWith } from './object-places';
 import { PICTURE_METRES_PER_UNIT_MAX, PICTURE_METRES_PER_UNIT_MIN } from './own-picture';
 import { placesShownOf, shiftsStepped } from './picture-places';
-import { type EditResult, faultOf, pastReach, roofAt, withRoof } from './roof-check';
+import { type EditResult, faultOf, roofAt, withRoof } from './roof-check';
 import { SQUARE_EXACT_DEGREES } from './roof-draw';
 import { edgeToCentimetre } from './roof-length-centimetre';
 import { roofCornersMoved } from './roof-line-follow';
 import { roofPlaced } from './roof-move';
+import { ridersPastReach, ridersSizedWith } from './roof-riders';
 import { between, CORNER_GAP_M, cornerAfter, cornerAngle, edgeLengths } from './roof-shape';
 
 /**
@@ -181,8 +181,14 @@ function firstLengthSet(
       return [[was.id, { east: to.east - from.east, north: to.north - from.north }] as const];
     }),
   );
-  // What stands on that picture stretches with it: its ground things, and those on its roofs.
-  const stretched = objectsSizedWith({ ...sized, roofs }, on, (point) => scaledAboutPin(point, k));
+  // What stands on that picture stretches with it: its ground things, and what is on its roofs.
+  const traced = new Set(roofs.filter((roof) => roof.tracedOn === on).map((roof) => roof.id));
+  const stretched = ridersSizedWith(
+    { ...sized, roofs },
+    traced,
+    (point) => scaledAboutPin(point, k),
+    true,
+  );
   const scaled =
     sized.shiftBy === undefined
       ? stretched
@@ -195,16 +201,13 @@ function firstLengthSet(
             (place) => sized.shiftBy?.[place] !== undefined,
           ),
         };
-  // Every roof grows with the picture: each must stay inside the site's reach, and so must each
-  // thing stretched with it.
+  // Every roof grows with the picture: each must stay inside the site's reach, and so must what
+  // stretched with it.
   for (const roof of roofs) {
     const fault = faultOf(roof.corners);
     if (fault !== null) return { kind: 'refused', refusal: fault };
   }
-  const beyond = (stretched.objects ?? []).some(
-    (object) => pastReach(object.at) || (object.outline ?? []).some(pastReach),
-  );
-  if (beyond) return { kind: 'refused', refusal: 'too_far' };
+  if (ridersPastReach(stretched)) return { kind: 'refused', refusal: 'too_far' };
   return { kind: 'done', document: scaled };
 }
 

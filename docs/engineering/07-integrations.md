@@ -91,6 +91,7 @@ into pure domain functions.
 // packages/contracts/src/ports/energy-source.ts
 interface EnergySourceOfRecord {
   monthlyYield(point: Coordinate): Promise<EnergyAnswer>; // 12 months, kWh per 1 kWp at zero loss
+  planeYield(point: Coordinate, plane: EnergyPlane): Promise<PlaneAnswer>; // a year of one tilt and direction, no far hills
 }
 ```
 
@@ -99,7 +100,21 @@ the request that fills the proposal's energy step — one HTTP call whose answer
 needs is not a durable job. A fixed 6 s timeout and no retry; the answer names its database
 (`SARAH3` or `ERA5` — PVGIS answers India from ERA5) and the label prints it. A memory binding
 stands in for it in tests. Each answer is kept in the global `energy_estimate` table per point (two
-decimal places) and database, so a point is asked once and a proposal scales it by its size.
+decimal places) and database, so a point is asked once and a proposal scales it by its size. The
+question always names the direction of the equator — south above it, north below it: left to itself
+PVGIS answers south everywhere, and its own search for both angles cannot be trusted below the
+equator (Sydney gets a tilt of −1°, where 34° to the north makes 16 % more).
+
+**Its second question** (`T-M05-004`): what one plane of panels makes in a year, asked for 34 planes
+of a place — its best tilt, a level one, and four tilts in eight directions — so the studio says what
+a tilt and a direction cost. The place is the pin rounded to 0.01°, about a kilometre; the exact pin is
+not sent for it. `GET /designs/:id/sun-yield` never waits for the planes: the asks go on after its
+answer, one run for a place and at most five at a time for the process, each place's best plane ahead
+of the line. Each answer is kept in the global `energy_plane_yield` as it comes; a plane that got no
+answer is asked again at once, up to three times in all, and ten asks in a row with none end the run. A place PVGIS holds nothing for
+(at sea, at a pole: it answers 400) is not asked again by that process. It is no durable job: a run
+lost with its process costs a later ask and nothing else. The far hills are left out (`usehorizon=0`),
+because the studio counts the site's own in its shade.
 
 **Scope binding:** PVGIS is the ONLY energy source. Google Solar flux
 layers are never requested; no adapter may introduce a second irradiance path without an ADR.

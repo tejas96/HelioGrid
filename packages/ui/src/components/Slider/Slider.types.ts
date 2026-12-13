@@ -19,6 +19,9 @@ export interface SliderTick {
   readonly label?: TranslatedText;
 }
 
+/** What − and + move by where the track has ticks. */
+export type SliderNudge = 'tick' | 'step';
+
 export interface SliderProps {
   value?: number;
   /**
@@ -51,9 +54,15 @@ export interface SliderProps {
   mark?: number;
   /**
    * Named points on the track, each a tick with its word under the track (`T-M05-002`, a roof's
-   * floors). With them, − and + step from one to the next; a drag still sets any value.
+   * floors). With them, − and + step from one to the next unless `nudge` says otherwise; a drag
+   * still sets any value.
    */
   ticks?: readonly SliderTick[];
+  /**
+   * What − and + move by on a track with ticks: to the next `tick` (the default), or by one `step`
+   * — a count whose ticks only mark its limits (`T-M05-004`, how many panels).
+   */
+  nudge?: SliderNudge;
   /** Custom value formatter — overrides value + unit. */
   format?: (value: number) => string;
   /** 44px minus/plus buttons either side. On by default (MS12-26). */

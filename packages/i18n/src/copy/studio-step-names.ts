@@ -6,6 +6,7 @@ export const STEP_NAME = {
   roof: /*i18n*/ { id: 'Roof' },
   objects: /*i18n*/ { id: 'Objects' },
   panels: /*i18n*/ { id: 'Panels' },
+  structure: /*i18n*/ { id: 'Structure' },
   wiring: /*i18n*/ { id: 'Wiring' },
   result: /*i18n*/ { id: 'Result' },
 } as const satisfies Record<StudioStep, unknown>;

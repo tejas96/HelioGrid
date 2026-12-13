@@ -105,7 +105,7 @@ export interface ObjectPicked {
 }
 
 export interface ObjectsMoves {
-  /** Into the Objects step: it opens in 3D. */
+  /** Into the Objects step: it opens in the top view. */
   readonly open: () => void;
   /** Back to the Roof step. */
   readonly leave: () => void;

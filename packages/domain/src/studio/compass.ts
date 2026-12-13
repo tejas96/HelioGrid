@@ -4,6 +4,7 @@
  */
 
 const FULL_TURN = 360;
+const HALF_TURN = 180;
 
 /** The compass's eight ways, clockwise from north. */
 export const COMPASS_WAYS = [
@@ -23,4 +24,9 @@ export function compassOf(bearingDeg: number): CompassWay {
   const step = FULL_TURN / COMPASS_WAYS.length;
   const turned = ((bearingDeg % FULL_TURN) + FULL_TURN) % FULL_TURN;
   return COMPASS_WAYS[Math.round(turned / step) % COMPASS_WAYS.length] as CompassWay;
+}
+
+/** The bearing the equator lies in from a place: south above it, north below it. */
+export function equatorBearing(latitude: number): number {
+  return latitude >= 0 ? HALF_TURN : 0;
 }
