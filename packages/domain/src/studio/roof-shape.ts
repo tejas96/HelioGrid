@@ -21,7 +21,7 @@ export const ROOF_CORNERS_MAX = 100;
  * Below this, two places on the ground are one: a millimetre, far finer than any picture or tape.
  * It keeps a corner that sits on an edge from reading as a crossing by a rounding error.
  */
-const SAME_M = 1e-3;
+export const SAME_M = 1e-3;
 
 const DEGREES = 180 / Math.PI;
 

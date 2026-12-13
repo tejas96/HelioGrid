@@ -91,7 +91,7 @@ function ringStart(run: FrontRun, loop: readonly PlanPoint[], sides: readonly Fr
       kind,
     });
     if (before.key === after.key) continue;
-    corners.push(cornerOf(before.key, after.key, loop[i] as PlanPoint, nodes[i] as number));
+    corners.push(cornerOf(before.key, after.key, loop[i] as PlanPoint, nodes[i] as number, true));
   }
   corners.forEach((corner, i) => {
     join(corner, corners[(i + 1) % corners.length] as FrontCorner);

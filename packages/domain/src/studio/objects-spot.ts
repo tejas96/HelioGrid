@@ -1,7 +1,7 @@
 import type { GroundPoint } from './ground';
 import type { ModelPoint, RoofScene, SightAt } from './roof-scene';
 import { pointInside } from './roof-shape';
-import { facePlane, onFace, type Sight, sightAt } from './roof-sight';
+import { facePlane, onFace, overFace, type Sight, sightAt } from './roof-sight';
 
 /**
  * Where a thing stands (`T-M05-003`, frame 7): on what is under it — a flat roof's top, a sloped
@@ -118,7 +118,7 @@ export function objectFootAt(scene: RoofScene, roof: number | null, at: GroundPo
     up = Math.max(up ?? prism.topM, prism.topM);
   }
   for (const face of faces) {
-    if (face.roof !== roof || !pointInside(at, face.corners)) continue;
+    if (face.roof !== roof || !overFace(at, face.corners)) continue;
     const there = faceUpAt(face.corners, at);
     if (there !== null) up = Math.max(up ?? there, there);
   }
