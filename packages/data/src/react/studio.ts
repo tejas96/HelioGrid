@@ -7,8 +7,10 @@
 export type { GroundOutline } from './site-layer';
 export {
   type DrawnOnPiece,
+  type PanelAsk,
   type SiteFitReader,
   type SiteLineUpReader,
+  type SitePanelsReader,
   SiteReaderProvider,
   type SiteReaders,
   type SiteRoofReader,

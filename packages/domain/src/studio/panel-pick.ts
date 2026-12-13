@@ -1,0 +1,158 @@
+import type { GroundPoint } from './ground';
+import { cellPlace, filledCells, panelMiddle, type RowLay } from './panel-rows';
+import { type RowSun, sunWithRows } from './panel-sun';
+import type { PanelRow } from './panels';
+
+/**
+ * Which panels come first (`T-M05-004`): whole tables, the sunniest, close together, on as few roofs
+ * as it takes. The order is worked out once for a layout, so one more panel is the next in it and
+ * never moves the others.
+ */
+
+/** One panel of a layout, by its row's place in the list and its place in the row. */
+export interface PickedPanel {
+  readonly row: number;
+  readonly cell: number;
+}
+
+export interface OrderRow {
+  readonly row: Omit<PanelRow, 'id'>;
+  readonly lay: RowLay;
+  readonly sun: RowSun;
+}
+
+/** What one more table costs, what a metre away from the others costs, and a roof of its own. */
+const TABLE_COSTS = 0.25;
+const AWAY_COSTS_PER_M = 0.07;
+const ROOF_COSTS = 0.5;
+/** A block of panels on a roof grows this many times as wide as it is deep. */
+const WIDE_FOR_DEEP = 1.5;
+
+const middleOf = (points: readonly GroundPoint[]): GroundPoint => ({
+  east: points.reduce((sum, p) => sum + p.east, 0) / points.length,
+  north: points.reduce((sum, p) => sum + p.north, 0) / points.length,
+});
+
+/** What each panel of a row makes of a panel in full sun on the best plane. */
+export function worthsOf({ lay, sun }: Pick<OrderRow, 'lay' | 'sun'>): ReadonlyMap<number, number> {
+  return new Map(
+    sun.panels.map((panel) => {
+      const plane = sun.planeShares[cellPlace(lay, panel.cell).side] ?? 1;
+      return [panel.cell, plane * sunWithRows(panel)];
+    }),
+  );
+}
+
+interface Table {
+  readonly at: number;
+  readonly on: string;
+  readonly middle: GroundPoint;
+  readonly count: number;
+  readonly mean: number;
+}
+
+/** What a table adds for each of its panels, beside those picked before it. */
+function scoreOf(table: Table, picked: readonly Table[]): number {
+  if (picked.length === 0) return table.mean - TABLE_COSTS / table.count;
+  const near = middleOf(picked.map((each) => each.middle));
+  const away = Math.hypot(table.middle.east - near.east, table.middle.north - near.north);
+  const newRoof = picked.every((each) => each.on !== table.on);
+  const costs = TABLE_COSTS + AWAY_COSTS_PER_M * away + (newRoof ? ROOF_COSTS : 0);
+  return table.mean - costs / table.count;
+}
+
+/**
+ * The places of one table in the order they are filled: from the end nearer to the others, growing as
+ * a block; both sides of a tent together.
+ */
+function cellsInOrder({ row, lay }: OrderRow, near: GroundPoint | null): readonly number[] {
+  const cells = filledCells(row);
+  const perSide = lay.across * lay.tiers;
+  // The second side of a tent counts from its own left: its places stand the other way round.
+  const spotOf = (cell: number) => {
+    const { side, tier, place } = cellPlace(lay, cell);
+    return { side, tier, place: side === 0 ? place : lay.across - 1 - place };
+  };
+  const ends = [0, lay.across - 1].map((cell) => panelMiddle(row, lay, cell));
+  const far = (at: GroundPoint | undefined) =>
+    near === null || at === undefined ? 0 : Math.hypot(at.east - near.east, at.north - near.north);
+  const fromLast = far(ends[1]) < far(ends[0]) - 1e-6;
+  const shell = (cell: number) => {
+    const spot = spotOf(cell);
+    const along = (fromLast ? lay.across - spot.place : spot.place + 1) * lay.size.alongM;
+    return Math.max(along / WIDE_FOR_DEEP, (spot.tier + 1) * lay.size.upM);
+  };
+  const keyed = cells.map((cell) => {
+    const spot = spotOf(cell);
+    const along = fromLast ? lay.across - 1 - spot.place : spot.place;
+    return { cell, shell: shell(cell), along, tier: spot.tier, side: spot.side };
+  });
+  keyed.sort(
+    (a, b) => a.shell - b.shell || a.along - b.along || a.tier - b.tier || a.side - b.side,
+  );
+  return perSide === 0 ? [] : keyed.map((each) => each.cell);
+}
+
+/** Every panel of a layout, the first to be placed first. */
+export function panelsInOrder(rows: readonly OrderRow[]): readonly PickedPanel[] {
+  const tables = rows.flatMap((each, at): Table[] => {
+    const worths = [...worthsOf(each).values()];
+    if (worths.length === 0) return [];
+    const mean = worths.reduce((sum, worth) => sum + worth, 0) / worths.length;
+    return [{ at, on: each.row.on, middle: each.row.at, count: worths.length, mean }];
+  });
+  const left = new Set(tables);
+  const picked: Table[] = [];
+  const order: PickedPanel[] = [];
+  while (left.size > 0) {
+    let best: Table | null = null;
+    let score = Number.NEGATIVE_INFINITY;
+    for (const table of left) {
+      const its = scoreOf(table, picked);
+      if (its <= score + 1e-9) continue;
+      score = its;
+      best = table;
+    }
+    if (best === null) break;
+    const near = picked.length === 0 ? null : middleOf(picked.map((each) => each.middle));
+    const { at } = best;
+    for (const cell of cellsInOrder(rows[at] as OrderRow, near)) order.push({ row: at, cell });
+    picked.push(best);
+    left.delete(best);
+  }
+  return order;
+}
+
+/**
+ * What the first 0, 1, 2… panels of an order make together, each counted as a share of a panel in full
+ * sun on the best plane. A row takes its shade from the panels behind it only once it stands.
+ */
+export function worthAfterOf(rows: readonly OrderRow[], order: readonly PickedPanel[]): number[] {
+  const suns = rows.map(
+    (each) => new Map(each.sun.panels.map((panel) => [panel.cell, panel] as const)),
+  );
+  const planeOf = (at: number, cell: number) => {
+    const each = rows[at] as OrderRow;
+    return each.sun.planeShares[cellPlace(each.lay, cell).side] ?? 1;
+  };
+  // What each row, once it stands, takes from the panels already there.
+  const owed = new Map<number, number>();
+  const stands = new Set<number>();
+  const after = [0];
+  let sum = 0;
+  for (const { row, cell } of order) {
+    if (!stands.has(row)) {
+      stands.add(row);
+      sum -= owed.get(row) ?? 0;
+    }
+    const sun = suns[row]?.get(cell);
+    const plane = planeOf(row, cell);
+    sum += plane * (sun?.alone ?? 1);
+    for (const [by, loss] of sun?.lossBy ?? []) {
+      if (stands.has(by)) sum -= plane * loss;
+      else owed.set(by, (owed.get(by) ?? 0) + plane * loss);
+    }
+    after.push(sum);
+  }
+  return after;
+}

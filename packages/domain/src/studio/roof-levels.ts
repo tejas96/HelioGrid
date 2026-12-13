@@ -21,14 +21,21 @@ import {
 /** What the market says of its roofs, with its storey height. */
 export interface RoofFacts extends RoofMarketFacts {
   readonly storeyHeightM: number;
+  /** Panels keep this far from a wall that stands on the roof: a stair room's, an upper floor's. */
+  readonly wallGapM: number;
 }
 
-/** The roof facts of a market's formats: its pack's roof values and its storey. */
+/** The roof facts of a market's formats: its pack's roof values, its storey and its wall gap. */
 export function roofFactsOf(formats: {
   readonly roof: RoofMarketFacts;
   readonly storeyHeightM: number;
+  readonly panels: { readonly wallGapM: number };
 }): RoofFacts {
-  return { ...formats.roof, storeyHeightM: formats.storeyHeightM };
+  return {
+    ...formats.roof,
+    storeyHeightM: formats.storeyHeightM,
+    wallGapM: formats.panels.wallGapM,
+  };
 }
 
 /** A roof's height above what it stands on, in metres: its own, or its kind's first height. */

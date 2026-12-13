@@ -7,6 +7,7 @@ import {
 } from '@heliogrid/contracts';
 import {
   type DesignActRefusal,
+  homeTariffOf,
   incentiveCapKw,
   isSubsidyAvailable,
   type MarketPack,
@@ -15,7 +16,7 @@ import {
   requiredSubsidySchemes,
   type SiteRoofHint,
 } from '@heliogrid/domain';
-import { minorUnitsToDecimal, unitsOfBill } from '@heliogrid/domain/server';
+import { minorUnitsToDecimal, unitsOfBill, unitsOfHomeBill } from '@heliogrid/domain/server';
 import { HttpStatus } from '@nestjs/common';
 import {
   type ContractException,
@@ -61,12 +62,24 @@ type SiteNeed = Pick<
   | 'incentiveCapKw'
 >;
 
-/** The customer's bill, and the units it pays for at the market's usual tariff (`T-M05-004`). */
+/**
+ * The customer's bill, and the units it pays for (`T-M05-004`): a home's by its power company's own
+ * steps where the market holds them, any other at the market's usual tariff, which then goes with it.
+ */
 function billOf(facts: DesignFacts, { formats }: MarketPack): SiteNeed {
   const money = moneyOf(formats);
   const bill = monthlyBillOf(facts.monthlyBillMinor, money);
   if (bill === null || facts.monthlyBillMinor === null) return {};
   const paid = { monthlyBill: bill.amount, currencyCode: money.currencyCode };
+  const steps =
+    facts.segment === 'residential'
+      ? homeTariffOf(formats.utilities.homeTariffs, facts.site.utilityOperator)
+      : null;
+  if (steps !== null) {
+    const phase = facts.site.supplyPhase === 'three' ? 'three' : 'single';
+    const units = unitsOfHomeBill(minorUnits(facts.monthlyBillMinor), steps, phase);
+    return { ...paid, monthlyUnitsKwh: toHundredth(units) };
+  }
   const tariff = formats.proposal?.typicalTariffPerKwh ?? null;
   const units = tariff === null ? null : unitsOfBill(minorUnits(facts.monthlyBillMinor), tariff);
   if (tariff === null || units === null) return paid;

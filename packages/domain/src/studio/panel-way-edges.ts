@@ -1,0 +1,107 @@
+import type { Roof, StudioDocument } from './document';
+import type { GroundPoint } from './ground';
+import { objectsOf } from './objects-edit';
+import { farFromLine, quadMiddle } from './panel-quads';
+import type { RoomInput } from './panel-room-blocks';
+
+import { roofSidesOf, standsOn } from './roof-kind';
+import { parapetInM, parapetNow } from './roof-open-edges';
+import { stairsOf } from './roof-stairs';
+import { objectKindOf } from './site-objects';
+
+/**
+ * The edge of a roof as a person on it meets it (`T-M05-004`): where nothing stops a fall, and where
+ * people come up. An edge is safe along another roof's wall, along a wall high enough to stop a fall,
+ * and along a rail a person drew.
+ */
+
+/** A stretch of the roof's edge no one may walk along, and how near its line. */
+interface EdgeLine {
+  readonly from: GroundPoint;
+  readonly to: GroundPoint;
+  readonly keepM: number;
+}
+
+const between = (a: GroundPoint, b: GroundPoint, share: number): GroundPoint => ({
+  east: a.east + (b.east - a.east) * share,
+  north: a.north + (b.north - a.north) * share,
+});
+
+/** Whether a drawn rail runs along a stretch of edge. */
+function railAlong(document: StudioDocument, roof: Roof, from: GroundPoint, to: GroundPoint) {
+  const middle = between(from, to, 0.5);
+  return (document.panels?.safety.lines ?? []).some(
+    (line) =>
+      line.on === roof.id &&
+      line.kind === 'rail' &&
+      farFromLine(middle, line.from, line.to) < RAIL_NEAR_M,
+  );
+}
+/** A rail guards the edge it stands this near to. */
+const RAIL_NEAR_M = 0.6;
+
+/** Each stretch of the roof's edge: shut up to its edge gap where nothing stops a fall. */
+export function edgeLinesOf(input: RoomInput, index: number): readonly EdgeLine[] {
+  const { document, facts, panel, worked } = input;
+  const roof = document.roofs[index] as Roof;
+  const wallIn = parapetInM(parapetNow(document, roof, facts));
+  const sides = roofSidesOf(roof);
+  return roof.corners.flatMap((from, side) => {
+    const to = roof.corners[(side + 1) % roof.corners.length] as GroundPoint;
+    return (worked.edges[index]?.[side] ?? []).map((edge): EdgeLine => {
+      const [a, b] = [between(from, to, edge.from), between(from, to, edge.to)];
+      // Another roof's wall, or a floor of the same height, is no edge to fall from.
+      const guarded =
+        edge.other !== null ||
+        (edge.wall && edge.metres >= panel.fallWallM) ||
+        railAlong(document, roof, a, b);
+      const ownM = sides[side]?.setbackM ?? roof.setback?.metres ?? facts.setbackM;
+      const keepM = guarded ? (edge.wall ? wallIn : 0) : ownM;
+      return { from: a, to: b, keepM: edge.state === 'shared' ? 0 : keepM };
+    });
+  });
+}
+
+/** Whether an edge of the roof is open to a fall somewhere. */
+export function openEdgeOn(input: RoomInput, index: number): boolean {
+  const { document, panel, worked } = input;
+  const roof = document.roofs[index] as Roof;
+  return roof.corners.some((from, side) => {
+    const to = roof.corners[(side + 1) % roof.corners.length] as GroundPoint;
+    return (worked.edges[index]?.[side] ?? []).some(
+      (edge) =>
+        edge.other === null &&
+        !(edge.wall && edge.metres >= panel.fallWallM) &&
+        !railAlong(document, roof, between(from, to, edge.from), between(from, to, edge.to)),
+    );
+  });
+}
+
+/** Where people come onto the roof. */
+export function waysOnto(input: RoomInput, index: number): readonly GroundPoint[] {
+  const { document, facts, worked } = input;
+  const roof = document.roofs[index] as Roof;
+  const set = (document.panels?.safety.waysUp ?? [])
+    .filter((way) => way.on === roof.id)
+    .map((way) => way.at);
+  const hatches = objectsOf(document)
+    .filter((object) => object.on === roof.id && objectKindOf(object.kind) === 'roof_hatch')
+    .map((object) => object.at);
+  const stairs = stairsOf(document, worked.edges, facts.clearPathM);
+  const room = stairs === null ? undefined : document.roofs[stairs.roof];
+  const onto =
+    stairs === null || room === undefined
+      ? null
+      : stairs.outside
+        ? stairs.roof
+        : standsOn(document, room);
+  const strip = stairs !== null && onto === index ? [quadMiddle(stairs.strip)] : [];
+  // A floor of the same height beside it is walked across.
+  const seams = roof.corners.flatMap((from, side) => {
+    const to = roof.corners[(side + 1) % roof.corners.length] as GroundPoint;
+    return (worked.edges[index]?.[side] ?? [])
+      .filter((edge) => edge.state === 'shared')
+      .map((edge) => between(from, to, (edge.from + edge.to) / 2));
+  });
+  return [...set, ...hatches, ...strip, ...seams];
+}

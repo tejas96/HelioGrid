@@ -61,9 +61,8 @@ export function energySourceOf(sources: readonly EnergySource[]): EnergySource |
  * The tilts from level, and the compass directions clockwise from north, the source of record is
  * asked for once at a place (`T-M05-004`), beside its best plane and a level one. Read in straight
  * lines between them, a tilt up to 55° is within about 3 % where it sees the sun and 9 % where it looks
- * away. Nothing is known of a steeper one: read past the last tilt it comes out wrong, far too high or
- * too low, so a steep side or a wall needs a tilt of its own here first. Only the planes a place lacks
- * are asked.
+ * away. The upright one is for a steep side and a wall: read past the last tilt asked for, a plane
+ * comes out far too high or too low. Only the planes a place lacks are asked.
  */
-export const ENERGY_PLANE_TILTS_DEG = [10, 20, 35, 55] as const;
+export const ENERGY_PLANE_TILTS_DEG = [10, 20, 35, 55, 90] as const;
 export const ENERGY_PLANE_FACINGS_DEG = [0, 45, 90, 135, 180, 225, 270, 315] as const;

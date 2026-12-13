@@ -1,8 +1,24 @@
 'use client';
 import type { SiteDataWire } from '@heliogrid/contracts';
-import type { DeviceHints, HeightGrid, Roof, RoofDataRead, SiteLineUp } from '@heliogrid/domain';
+import type {
+  DeviceHints,
+  HeightGrid,
+  PanelKind,
+  PanelRow,
+  Roof,
+  RoofDataRead,
+  SiteLineUp,
+} from '@heliogrid/domain';
 import {
   type BuildingScanFit,
+  type OfferWork,
+  type PanelDesign,
+  type PanelLayout,
+  type PlacedRowSun,
+  panelLayoutOf,
+  panelWorkOf,
+  placedSunsOf,
+  type RoofAsk,
   roofDataReadsOf,
   roofsSunlightOf,
   type StreetBox,
@@ -88,9 +104,32 @@ export type SiteStreetReader = (
   },
 ) => Promise<StreetSunlightBand | null>;
 
+/** What an ask of the panel maths reads of the site and the design (`T-M05-004`). */
+export interface PanelAsk {
+  readonly areas: SiteDataWire['areas'];
+  readonly buildings: SiteDataWire['buildings'];
+  readonly design: PanelDesign;
+  /** The asks of one wish share a number: a newer wish passes by what still waits of an older one. */
+  readonly wish: number;
+}
+
+/**
+ * The panel maths, off the page's thread: one layout of the roofs asked for, or the sun of the rows
+ * already placed. A design is made ready once and kept for the asks after it. `null` where the ask was
+ * passed by a newer one, or its maths failed.
+ */
+export interface SitePanelsReader {
+  layout(
+    input: PanelAsk & { readonly kind: PanelKind; readonly roofs: readonly RoofAsk[] },
+  ): Promise<PanelLayout | null>;
+  suns(
+    input: PanelAsk & { readonly rows: readonly PanelRow[]; readonly kinds: readonly PanelKind[] },
+  ): Promise<readonly PlacedRowSun[] | null>;
+}
+
 /**
  * The site's readers: each drawn roof on the height map, the roofs' sunlight, the scan's fits,
- * the studio's own line-up and the scan's mesh.
+ * the studio's own line-up, the scan's mesh and the panel maths.
  */
 export interface SiteReaders {
   readonly roofs: SiteRoofReader;
@@ -99,12 +138,23 @@ export interface SiteReaders {
   readonly lineUp: SiteLineUpReader;
   readonly scan: SiteScanReader;
   readonly street: SiteStreetReader;
+  readonly panels: SitePanelsReader;
   /** The device the readers run on: a small one works Sunlight on the roofs alone (S2.6). */
   readonly device: DeviceHints;
 }
 
 /** The shade model the last street band was worked on: the next band of the same ask reuses it. */
 let streetModel: { readonly drawn: number; readonly blockers: SunBlockers } | null = null;
+
+/** The design the last panel ask made ready: the asks after it read it again. */
+let panelWork: { readonly design: PanelDesign; readonly work: OfferWork } | null = null;
+
+function panelWorkFor({ areas, buildings, design }: PanelAsk): OfferWork {
+  if (panelWork?.design !== design) {
+    panelWork = { design, work: panelWorkOf(design, siteGridsOf(areas, buildings).areas) };
+  }
+  return panelWork.work;
+}
 
 /** The kernel in place, for a host with no worker. */
 export const readSiteInPlace: SiteReaders = {
@@ -139,6 +189,10 @@ export const readSiteInPlace: SiteReaders = {
       samples,
       input.cells,
     );
+  },
+  panels: {
+    layout: async (input) => panelLayoutOf(panelWorkFor(input), input.kind, input.roofs),
+    suns: async (input) => placedSunsOf(panelWorkFor(input), input.rows, input.kinds),
   },
   device: { cores: null, memoryGb: null },
 };

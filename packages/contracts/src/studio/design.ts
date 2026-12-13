@@ -51,11 +51,11 @@ export const designSubjectSchema = z.object({
    * host does not know it, and from an api of before the Panels step. The studio computes no money.
    */
   /**
-   * The units of a month the customer's bill pays for, in kWh, read at `tariffPerKwh`: an estimate.
-   * The customer's own tariff may be another, and a home's usually rises with its units.
+   * The units of a month the customer's bill pays for, in kWh: an estimate. A home's are read by its
+   * power company's own steps where the market holds them, any other at `tariffPerKwh`.
    */
   monthlyUnitsKwh: z.number().nonnegative().optional(),
-  /** The market's usual tariff those units are read at, to be said beside them. */
+  /** The market's usual tariff those units are read at, to be said beside them; absent where steps were. */
   tariffPerKwh: amountSchema.optional(),
   /** The bill those units are read from; it and its currency travel together, with or without them. */
   monthlyBill: amountSchema.optional(),

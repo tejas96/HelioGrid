@@ -102,9 +102,9 @@ export const PANEL_FACTS_DEFAULT: PanelMarketFacts = {
 
 /**
  * India. MNRE's guidelines for a home that takes the subsidy (318/17/2024), used here for every
- * roof: the structure's lowest point at least 600 mm over the roof (0.6 m is kept here at the
- * panels' low edge), 70 to 150 mm for a frame on weights, more than 100 mm over a tin sheet, 30 mm
- * between panels, and at least 8 ft (2.44 m) at the lowest point of a frame people walk under —
+ * roof: the structure's lowest point at least 600 mm over the roof (0.75 m at the panels' low edge
+ * leaves room for the steel that hangs 60 to 130 mm under them), 70 to 150 mm for a frame on weights,
+ * more than 100 mm over a tin sheet, 30 mm between panels, and at least 8 ft (2.44 m) at the lowest point of a frame people walk under —
  * 2.74 m at the panels leaves room for its beams; above 3 m it is a design of its own. The Rights
  * of Consumers Rules 2024 raise a load up to 10 kW by themselves and give 15 days for the check
  * above it. Net metering asks for an ALMM panel, and for ALMM cells in a system commissioned from 1
@@ -114,6 +114,7 @@ export const PANEL_FACTS_DEFAULT: PanelMarketFacts = {
  */
 export const IN_PANEL_FACTS: PanelMarketFacts = {
   ...PANEL_FACTS_DEFAULT,
+  lowFlatM: 0.75,
   loadRaise: { upToKw: 10, checkDays: 15 },
   netMetering: { marks: ['ALMM'], cellsFrom: '2027-01-01' },
 };

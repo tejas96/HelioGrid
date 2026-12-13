@@ -1,0 +1,287 @@
+import type { PanelMarketFacts } from '../format/panel-facts';
+import type { Roof, StudioDocument } from './document';
+import type { GroundPoint } from './ground';
+import { objectPlanSize } from './object-families';
+import { objectsOf } from './objects-edit';
+import {
+  farFromRing,
+  insideRings,
+  liesIn,
+  meetsShape,
+  NearIndex,
+  type Quad,
+  quadMiddle,
+  ringsMeet,
+  TOUCHING_M,
+} from './panel-quads';
+import {
+  filledCells,
+  LEVEL_GROUND,
+  type PanelSize,
+  panelCorners,
+  panelSizeOf,
+  type RowGround,
+  type RowLay,
+  rowLayOf,
+} from './panel-rows';
+import type { PanelRow } from './panels';
+import { planeOf } from './roof-cuts';
+import { type RoofFacts, roofMaterialNow, roofShapeNow } from './roof-levels';
+import { materialTakesPanels } from './roof-material';
+import type { RoofScene } from './roof-scene';
+import { setbackLines } from './roof-setback';
+import {
+  objectKeepClearOf,
+  objectKindOf,
+  objectShapeOf,
+  objectSwitchOf,
+  type SiteObject,
+} from './site-objects';
+
+/**
+ * The checker (`T-M05-004`): which placed panels no longer fit, and why. It is written apart from
+ * the fill and shares only where a row's panels stand, so a fault of one is not a fault of both. It
+ * reads the roof's edge gap itself, never the spare a photo's side keeps: that is the fill's care,
+ * and a person may use it.
+ */
+export type PanelFaultWhy =
+  /** Its roof holds no panel: its material or its shape. */
+  | 'no_panels'
+  /** Off the roof, or across two of its sides. */
+  | 'off'
+  /** Over the edge gap. */
+  | 'edge'
+  /** On a thing, or inside its gap. */
+  | 'thing'
+  /** On a panel of another row. */
+  | 'row'
+  /** On an area a person keeps free. */
+  | 'free';
+
+export interface PanelFault {
+  readonly row: string;
+  readonly cell: number;
+  readonly why: PanelFaultWhy;
+  /** The thing, the row or the area it stands on, by id. */
+  readonly with?: string;
+}
+
+export interface FaultInput {
+  readonly document: StudioDocument;
+  readonly facts: RoofFacts;
+  readonly panel: PanelMarketFacts;
+  readonly scene: Pick<RoofScene, 'faces'>;
+}
+
+/** A placed row with its panels where they stand. */
+interface Placed {
+  readonly row: PanelRow;
+  readonly lay: RowLay;
+  readonly cells: readonly { readonly cell: number; readonly quad: Quad }[];
+}
+
+/** One panel where it stands, for the rows near it to ask. */
+interface Standing {
+  readonly row: string;
+  readonly quad: Quad;
+}
+
+/** Panels are looked up by cells this wide, in metres. */
+const CELL_M = 3;
+/** Two panels of two rows overlap when they share more than this. */
+const OVERLAP_M = 0.012;
+const RADIANS = Math.PI / 180;
+
+/** What one roof gives its panels to stand on, worked out once for all its rows. */
+interface RoofRead {
+  readonly holds: boolean;
+  readonly outline: readonly GroundPoint[];
+  readonly inside: readonly (readonly GroundPoint[])[];
+  /** Each side of a sloped roof with its slope; none on a flat one. */
+  readonly sides: readonly {
+    readonly rings: readonly (readonly GroundPoint[])[];
+    readonly ground: RowGround;
+  }[];
+  readonly things: readonly Kept[];
+  readonly free: readonly { readonly id: string; readonly corners: readonly GroundPoint[] }[];
+}
+
+/** A thing with the ground it keeps clear: a box on its own turn, or the round inside that box. */
+interface Kept {
+  readonly object: SiteObject;
+  readonly ring: Quad;
+  readonly round: boolean;
+}
+
+/** Whether a panel reaches into the round a box holds: read on the round's own axes, its edge at 1. */
+function roundMeets(quad: Quad, box: Quad): boolean {
+  const [a, b, , d] = box as readonly [GroundPoint, GroundPoint, GroundPoint, GroundPoint];
+  const middle = quadMiddle(box);
+  const wide = { e: (b.east - a.east) / 2, n: (b.north - a.north) / 2 };
+  const deep = { e: (d.east - a.east) / 2, n: (d.north - a.north) / 2 };
+  const [w, h] = [Math.hypot(wide.e, wide.n), Math.hypot(deep.e, deep.n)];
+  const on = quad.map((at): GroundPoint => {
+    const [e, n] = [at.east - middle.east, at.north - middle.north];
+    return {
+      east: (e * wide.e + n * wide.n) / (w * w),
+      north: (e * deep.e + n * deep.n) / (h * h),
+    };
+  });
+  const centre = { east: 0, north: 0 };
+  const edge = 1 - TOUCHING_M / Math.min(w, h);
+  return insideRings(centre, [on]) || farFromRing(centre, on) < edge;
+}
+
+/** A thing's ground with its gap round it: a box on the thing's own turn. */
+function gapBox(object: SiteObject): Quad {
+  const size = objectPlanSize({
+    kind: objectKindOf(object.kind),
+    width: object.width.metres,
+    depth: object.depth.metres,
+  });
+  const gap = objectKeepClearOf(object);
+  const [w, d] = [size.width / 2 + gap, size.depth / 2 + gap];
+  const turn = -object.turnDeg * RADIANS;
+  return (
+    [
+      [-w, -d],
+      [w, -d],
+      [w, d],
+      [-w, d],
+    ] as const
+  ).map(([e, n]) => ({
+    east: object.at.east + e * Math.cos(turn) - n * Math.sin(turn),
+    north: object.at.north + e * Math.sin(turn) + n * Math.cos(turn),
+  }));
+}
+
+function roofRead(input: FaultInput, index: number, roof: Roof): RoofRead {
+  const { document, facts, scene } = input;
+  const shape = roofShapeNow(roof, facts);
+  return {
+    holds: materialTakesPanels(roofMaterialNow(roof)) && shape !== 'dome',
+    outline: roof.corners,
+    inside: setbackLines(document, index, facts),
+    sides: scene.faces
+      .filter((face) => face.roof === index)
+      .map((face) => {
+        const plane = planeOf(face.corners);
+        return {
+          rings: [face.corners, ...face.holes],
+          ground: {
+            slopeDeg: Math.atan(Math.hypot(plane.b, plane.c)) / RADIANS,
+            downDeg: (Math.atan2(-plane.b, -plane.c) / RADIANS + 360) % 360,
+          },
+        };
+      }),
+    things: objectsOf(document)
+      .filter((object) => object.on === roof.id && objectSwitchOf(object, 'blocksPanels'))
+      .map((object) => ({
+        object,
+        ring: gapBox(object),
+        round: objectShapeOf(object) === 'round',
+      })),
+    free: (document.panels?.keepFree ?? []).filter((area) => area.on === roof.id),
+  };
+}
+
+/** The surface under a row: the side its middle stands on, else the flat roof. */
+export function groundUnder(
+  sides: readonly {
+    readonly rings: readonly (readonly GroundPoint[])[];
+    readonly ground: RowGround;
+  }[],
+  at: GroundPoint,
+): RowGround {
+  return (
+    sides.find((side) => insideRings(at, side.rings))?.ground ?? sides[0]?.ground ?? LEVEL_GROUND
+  );
+}
+
+/** Why one panel does not fit its roof; `null` where it does. */
+function roofFault(read: RoofRead, quad: Quad): PanelFaultWhy | null {
+  if (!read.holds) return 'no_panels';
+  if (!liesIn(quad, [read.outline])) return 'off';
+  if (read.sides.length > 0 && !read.sides.some((side) => liesIn(quad, side.rings))) return 'off';
+  return liesIn(quad, read.inside) ? null : 'edge';
+}
+
+/** The thing a panel stands on, or too near; a raised row may stand over what people reach below. */
+function thingUnder(input: FaultInput, read: RoofRead, placed: Placed, quad: Quad): string | null {
+  const lowM = placed.row.low.metres;
+  const met = read.things.find(({ object, ring, round }) => {
+    const clearM = object.height.metres + input.panel.overLidM;
+    const opens = OPENS_UP.has(objectKindOf(object.kind));
+    if (!opens && lowM >= clearM - OVERLAP_M) return false;
+    return ringsMeet(quad, ring) && (!round || roundMeets(quad, ring));
+  });
+  return met?.object.id ?? null;
+}
+/** Nothing ever stands over these, however high: they open to the sky. */
+const OPENS_UP: ReadonlySet<string> = new Set([
+  'roof_hatch',
+  'skylight',
+  'turbo_vent',
+  'vent_pipe',
+  'chimney',
+]);
+
+/** One panel's fault, the first that holds: its roof, a thing, an area kept free, another row. */
+function faultOf(
+  input: FaultInput,
+  read: RoofRead,
+  placed: Placed,
+  quad: Quad,
+  near: NearIndex<Standing>,
+): Omit<PanelFault, 'row' | 'cell'> | null {
+  const why = roofFault(read, quad);
+  if (why !== null) return { why };
+  const thing = thingUnder(input, read, placed, quad);
+  if (thing !== null) return { why: 'thing', with: thing };
+  const area = read.free.find((each) => meetsShape(quad, each.corners));
+  if (area !== undefined) return { why: 'free', with: area.id };
+  for (const other of near.near(quad)) {
+    if (other.row !== placed.row.id && ringsMeet(quad, other.quad, OVERLAP_M)) {
+      return { why: 'row', with: other.row };
+    }
+  }
+  return null;
+}
+
+/** The design's rows with their panels where they stand; a row with no roof or no size is left out. */
+function placedRows(input: FaultInput, reads: ReadonlyMap<string, RoofRead>): Placed[] {
+  const { panels } = input.document;
+  const kinds = new Map((panels?.kinds ?? []).map((kind) => [kind.id, kind]));
+  return (panels?.rows ?? []).flatMap((row): Placed[] => {
+    const read = reads.get(row.on);
+    const spec = kinds.get(row.kind)?.spec;
+    const size: PanelSize | null = spec === undefined ? null : panelSizeOf(spec, row.way);
+    if (read === undefined || size === null) return [];
+    const lay = rowLayOf(row, size, groundUnder(read.sides, row.at));
+    const cells = filledCells(row).map((cell) => ({ cell, quad: panelCorners(row, lay, cell) }));
+    return [{ row, lay, cells }];
+  });
+}
+
+/**
+ * Every placed panel that does not fit, in the order of the rows. `only`: the rows to check, by id —
+ * a drag asks for the row in hand alone; the others still stand where they are.
+ */
+export function panelFaultsOf(input: FaultInput, only?: ReadonlySet<string>): PanelFault[] {
+  const reads = new Map(
+    input.document.roofs.map((roof, index) => [roof.id, roofRead(input, index, roof)]),
+  );
+  const placed = placedRows(input, reads);
+  const near = new NearIndex<Standing>(CELL_M);
+  for (const each of placed) {
+    for (const { quad } of each.cells) near.add(quad, { row: each.row.id, quad });
+  }
+  return placed.flatMap((each) => {
+    if (only !== undefined && !only.has(each.row.id)) return [];
+    const read = reads.get(each.row.on) as RoofRead;
+    return each.cells.flatMap(({ cell, quad }): PanelFault[] => {
+      const fault = faultOf(input, read, each, quad, near);
+      return fault === null ? [] : [{ row: each.row.id, cell, ...fault }];
+    });
+  });
+}

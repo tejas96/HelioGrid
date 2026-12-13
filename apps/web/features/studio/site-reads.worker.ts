@@ -3,6 +3,7 @@
 import type {
   SiteFitReader,
   SiteLineUpReader,
+  SitePanelsReader,
   SiteRoofReader,
   SiteScanReader,
   SiteStreetReader,
@@ -10,7 +11,11 @@ import type {
 } from '@heliogrid/data/react/studio';
 import {
   automaticLineUpOf,
+  type OfferWork,
   type PicturePixels,
+  panelLayoutOf,
+  panelWorkOf,
+  placedSunsOf,
   roofDataReadsOf,
   roofsSunlightOf,
   type SunBlockers,
@@ -27,13 +32,20 @@ import type { DecodedPiece } from './hooks/use-site-reader';
  * The site's reads off the page's thread (`T-M05-002`, part g; `T-M05-002g`): each drawn roof on
  * the height map, so a campus of thirty roofs never stalls a drag; each roof's sunlight, the
  * heaviest maths the studio does; where the scan sees each drawn building; the studio's own
- * line-up of the map; and the scan's mesh for LiDAR. Each ask carries its number; its answer the
+ * line-up of the map; the scan's mesh for LiDAR; and the panel maths (`T-M05-004`). Each ask carries its number; its answer the
  * same, with the mesh's lists handed over, never copied.
  */
 /** A read's ask with its site map named by number: the map came once, in a `site` message. */
 type OnSite<T> = Omit<T, 'areas' | 'buildings'> & { readonly site: number };
 type SiteInput = Pick<Parameters<SiteRoofReader>[0], 'areas' | 'buildings'> & {
   readonly site: number;
+};
+
+/** A panel ask with its design numbered, so one design is made ready once for all its asks. */
+type OnDesign<Read extends keyof SitePanelsReader> = OnSite<
+  Parameters<SitePanelsReader[Read]>[0]
+> & {
+  readonly numbered: number;
 };
 
 type Ask =
@@ -65,7 +77,9 @@ type Ask =
       readonly id: number;
       readonly kind: 'street';
       readonly input: OnSite<Parameters<SiteStreetReader>[0]>;
-    };
+    }
+  | { readonly id: number; readonly kind: 'layout'; readonly input: OnDesign<'layout'> }
+  | { readonly id: number; readonly kind: 'suns'; readonly input: OnDesign<'suns'> };
 
 /** A `data:` picture as the bytes it holds. */
 function blobOf(image: string): Blob {
@@ -114,6 +128,20 @@ function gridsOf(site: number) {
   return held;
 }
 
+/** The design the panel maths holds ready, by the site and the number it came with. */
+let panelWork: {
+  readonly site: number;
+  readonly numbered: number;
+  readonly work: OfferWork;
+} | null = null;
+
+function panelWorkFor({ site, numbered, design }: OnDesign<'layout'> | OnDesign<'suns'>) {
+  if (panelWork?.site !== site || panelWork.numbered !== numbered) {
+    panelWork = { site, numbered, work: panelWorkOf(design, gridsOf(site).grids.areas) };
+  }
+  return panelWork.work;
+}
+
 async function answerOf(
   ask: Exclude<Ask, { kind: 'site' }>,
 ): Promise<{ answer: unknown; moved: Transferable[] }> {
@@ -156,6 +184,16 @@ async function answerOf(
       );
       return { answer: band, moved: [band.shares.buffer] };
     }
+    case 'layout':
+      return {
+        answer: panelLayoutOf(panelWorkFor(ask.input), ask.input.kind, ask.input.roofs),
+        moved: [],
+      };
+    case 'suns':
+      return {
+        answer: placedSunsOf(panelWorkFor(ask.input), ask.input.rows, ask.input.kinds),
+        moved: [],
+      };
     case 'scan': {
       const mesh = scanMeshOf(ask.input);
       return {
