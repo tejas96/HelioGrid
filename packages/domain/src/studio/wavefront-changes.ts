@@ -1,5 +1,11 @@
 import type { FrontEvent } from './wavefront-events';
-import { distance, PARALLEL, SAME_PLACE_M, turnBetween } from './wavefront-lines';
+import {
+  distance,
+  faceEachOther,
+  NEVER_CROSS,
+  type PlanPoint,
+  SAME_PLACE_M,
+} from './wavefront-lines';
 import {
   cornerOf,
   endTrail,
@@ -49,11 +55,7 @@ function closeIfDone(run: FrontRun, corner: FrontCorner): void {
 
 /** Whether a corner's two sides face each other on one line: they have met, and the front folds here. */
 function folded(run: FrontRun, corner: FrontCorner): boolean {
-  const line = lineOf(run, corner.inKey);
-  const other = lineOf(run, corner.outKey);
-  return (
-    Math.abs(turnBetween(line, other)) < PARALLEL && line.nx * other.nx + line.ny * other.ny < 0
-  );
+  return faceEachOther(lineOf(run, corner.inKey), lineOf(run, corner.outKey), NEVER_CROSS);
 }
 
 /**
@@ -109,9 +111,20 @@ function fold(run: FrontRun, tip: FrontCorner): void {
 const FOLD_SLACK = 10;
 
 /**
+ * The edge of no length beside a new corner, by the corner it starts at: the corner after it, or the
+ * one before it, stands at the same place. `null` where both stand clear of it.
+ */
+function noLengthBeside(run: FrontRun, corner: FrontCorner, at: PlanPoint): FrontCorner | null {
+  if (corner.next.next === corner) return null;
+  const here = (other: FrontCorner) => distance(placeOf(run, other, run.now), at) < SAME_PLACE_M;
+  if (here(corner.next)) return corner;
+  return here(corner.prev) ? corner.prev : null;
+}
+
+/**
  * A new corner settled: one that stands between two edges of one line is no corner (the two edges
- * are one), one where the front steps gets its wall, and one where it folds is folded. A ring with
- * no room left closes.
+ * are one), one that stands where the next corner does is one with it, one where the front steps
+ * gets its wall, and one where it folds is folded. A ring with no room left closes.
  */
 export function settle(run: FrontRun, corner: FrontCorner, node: number): void {
   if (corner.inKey === corner.outKey) {
@@ -120,6 +133,12 @@ export function settle(run: FrontRun, corner: FrontCorner, node: number): void {
     join(corner.prev, after);
     retire(run, corner);
     closeIfDone(run, after);
+    return;
+  }
+  const at = run.nodes[node] as PlanPoint;
+  const gone = noLengthBeside(run, corner, at);
+  if (gone !== null) {
+    edgeGone(run, { kind: 'edge', t: run.now, corner: gone, at });
     return;
   }
   const ends = steps(run, corner) ? stepWall(run, corner, node) : [corner];

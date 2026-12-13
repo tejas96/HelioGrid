@@ -2,10 +2,12 @@ import type { GroundPoint } from './ground';
 import type { BuiltFace, FaceCorner, FaceEdge } from './roof-faces';
 import { type FaceToMeet, facesMet } from './roof-faces-meet';
 import { onRingEdge } from './roof-line-cut';
+import { throughCorners } from './roof-polygon-corners';
 import { type FlatShape, ringAreaM2, shapeArea, shapeOf, shared, without } from './roof-polygons';
 import { pointInside } from './roof-shape';
-import { type PlanPoint, ringArea } from './wavefront-lines';
+import { type DrawnSide, keysOf, lineThrough, type PlanPoint, ringArea } from './wavefront-lines';
 import { runFront } from './wavefront-run';
+import type { FrontSide } from './wavefront-state';
 
 /**
  * What is cut out of a roof's faces, and laid on them (`T-M05-002`, part e): an outline moved in by
@@ -40,24 +42,51 @@ export function movedIn(
   const outer = turned ? [...corners].reverse() : corners;
   const outerBy = outer.map((_, i) => distances[turned ? (count - 2 - i + count) % count : i] ?? 0);
   const rings = [{ corners: outer, distances: outerBy }, ...holes];
-  let key = 0;
-  const sides = rings.map((ring) =>
-    ring.corners.map((_, i) => {
-      const speed = ring.distances[i] ?? 0;
-      const side = { key, phases: speed > 0 ? [{ from: 0, speed }] : [] };
-      key += 1;
-      return side;
+  const drawn = rings.map((ring) =>
+    ring.corners.map((corner, i) => ({
+      from: planOf(corner),
+      to: planOf(ring.corners[(i + 1) % ring.corners.length] as GroundPoint),
+      by: ring.distances[i] ?? 0,
+    })),
+  );
+  const keys = keysOf(drawn.flat(), (one, other) => one.by === other.by);
+  let at = 0;
+  const sides = drawn.map((ring) =>
+    ring.map(({ by }) => {
+      const key = keys[at] as number;
+      at += 1;
+      return { key, phases: by > 0 ? [{ from: 0, speed: by }] : [] };
     }),
   );
   const result = runFront(
-    rings.map((ring) => ring.corners.map(planOf)),
+    drawn.map((ring) => ring.map(({ from }) => from)),
     sides,
     1,
   );
   if (!result.whole) return [];
+  const inLine = drawn
+    .flatMap((ring, r) => inLineMovedIn(ring, sides[r] as FrontSide[]))
+    .sort((a, b) => a.east - b.east);
   return result.rings
     .filter((ring) => Math.abs(ringArea(ring)) > SAME_M)
-    .map((ring) => ring.map((point) => ({ east: point.x, north: point.y })));
+    .map((ring) => ring.map((point) => ({ east: point.x, north: point.y })))
+    .map((ring) =>
+      ring.flatMap((from, i) =>
+        throughCorners(from, ring[(i + 1) % ring.length] as GroundPoint, inLine),
+      ),
+    );
+}
+
+/** The corners a ring has within one straight side, moved in with it. */
+function inLineMovedIn(
+  ring: readonly (DrawnSide & { readonly by: number })[],
+  sides: readonly FrontSide[],
+): GroundPoint[] {
+  return ring.flatMap(({ from, to, by }, i) => {
+    const line = lineThrough(from, to);
+    if (line === null || sides.at(i - 1)?.key !== sides[i]?.key) return [];
+    return [{ east: from.x + line.nx * by, north: from.y + line.ny * by }];
+  });
 }
 
 /** A face's plane: the height at a place is `a + b · east + c · north`. */

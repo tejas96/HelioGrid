@@ -1,7 +1,14 @@
 import type { GroundPoint } from './ground';
 import { type FaceOutline, outlineForFaces } from './roof-face-outline';
 import { facesOf } from './wavefront-faces';
-import { lineThrough, type PlanPoint, ringArea, type TimedPoint } from './wavefront-lines';
+import {
+  type DrawnSide,
+  keysOf,
+  lineThrough,
+  type PlanPoint,
+  ringArea,
+  type TimedPoint,
+} from './wavefront-lines';
 import { runFront } from './wavefront-run';
 import type { FrontEdgeKind, FrontSide } from './wavefront-state';
 
@@ -87,35 +94,11 @@ const sameShape = (a: SideShape, b: SideShape) =>
   a.upper?.slopeDeg === b.upper?.slopeDeg &&
   a.upper?.breakInM === b.upper?.breakInM;
 
-/** Two sides this close to one line are on it, in metres. */
-const ONE_LINE_M = 1e-4;
-
-interface Laid {
-  readonly from: PlanPoint;
-  readonly to: PlanPoint;
+interface Laid extends DrawnSide {
   readonly shape: SideShape;
   /** The ring and the drawn side this side stands for. */
   readonly ring: number;
   readonly side: number;
-}
-
-/** Whether two sides lie on one line, face the same way and are shaped alike: one plane. */
-function onePlane(a: Laid, b: Laid): boolean {
-  const first = lineThrough(a.from, a.to);
-  const second = lineThrough(b.from, b.to);
-  if (first === null || second === null || !sameShape(a.shape, b.shape)) return false;
-  const sameWay = first.nx * second.nx + first.ny * second.ny > 1 - ONE_LINE_M;
-  return sameWay && Math.abs(first.a - second.a) < ONE_LINE_M;
-}
-
-/** Each side's key: sides of one plane share one. */
-function keysOf(laid: readonly Laid[]): number[] {
-  const keys: number[] = [];
-  laid.forEach((side, i) => {
-    const earlier = laid.findIndex((other, j) => j < i && onePlane(other, side));
-    keys.push(earlier < 0 ? i : (keys[earlier] as number));
-  });
-  return keys;
 }
 
 function laidOf(outline: FaceOutline, shapes: readonly SideShape[], ring: number): Laid[] {
@@ -189,7 +172,7 @@ export function facesFromSides(
     ),
   );
   const laid = cleaned.flatMap((ring, i) => laidOf(ring, (rings[i] as ShapedRing).sides, i));
-  const keys = keysOf(laid);
+  const keys = keysOf(laid, (one, other) => sameShape(one.shape, other.shape));
   let at = 0;
   const sides = cleaned.map((ring) =>
     ring.points.map(() => {

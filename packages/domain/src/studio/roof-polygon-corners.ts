@@ -57,7 +57,11 @@ function firstFrom(westToEast: Ring, east: number): number {
 }
 
 /** An edge's first corner, then each corner that lies on the edge between its ends, in order. */
-function throughCorners(from: GroundPoint, to: GroundPoint, westToEast: Ring): GroundPoint[] {
+export function throughCorners(
+  from: GroundPoint,
+  to: GroundPoint,
+  westToEast: Ring,
+): GroundPoint[] {
   const eastEnd = Math.max(from.east, to.east) + ON_EDGE_M;
   const south = Math.min(from.north, to.north) - ON_EDGE_M;
   const north = Math.max(from.north, to.north) + ON_EDGE_M;

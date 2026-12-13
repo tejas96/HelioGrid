@@ -1,12 +1,22 @@
 import {
   crossingAt,
   distance,
+  faceEachOther,
   meetingOf,
+  PARALLEL,
   type PlanPoint,
   SAME_TIME,
+  turnBetween,
   wayOf,
 } from './wavefront-lines';
-import { type FrontCorner, type FrontRun, lineOf, placeOf, pointsInward } from './wavefront-state';
+import {
+  type FrontCorner,
+  type FrontRun,
+  lineOf,
+  placeOf,
+  pointsInward,
+  ringOf,
+} from './wavefront-state';
 
 /**
  * What happens next to the wavefront (`T-M05-002`, part e). Three things change it: a side starts
@@ -94,6 +104,37 @@ function splitEvent(run: FrontRun, corner: FrontCorner, edge: FrontCorner): Fron
   return { kind: 'split', t: Math.max(hit.t, run.now), corner, edge, at: hit };
 }
 
+/**
+ * Whether a ring runs anticlockwise: a part of the roof still open, and not a hole in one. Told by
+ * its turns alone, as a corner between two sides almost in line can stand far away.
+ */
+function runsRound(run: FrontRun, ring: readonly FrontCorner[]): boolean {
+  const turned = ring.reduce((sum, corner) => {
+    const line = lineOf(run, corner.inKey);
+    const other = lineOf(run, corner.outKey);
+    // Where two sides face each other the front turns right back, to the left.
+    if (faceEachOther(line, other, PARALLEL)) return sum + Math.PI;
+    const along = line.nx * other.nx + line.ny * other.ny;
+    return sum + Math.atan2(turnBetween(line, other), along);
+  }, 0);
+  return turned > 0;
+}
+
+/**
+ * The part of the roof each corner goes round, as its ring's first corner; `null` round a hole. Two
+ * parts never meet again: only a hole is reached from another ring.
+ */
+function partsOf(run: FrontRun): Map<FrontCorner, FrontCorner | null> {
+  const parts = new Map<FrontCorner, FrontCorner | null>();
+  for (const corner of run.live) {
+    if (parts.has(corner)) continue;
+    const ring = ringOf(corner);
+    const part = runsRound(run, ring) ? corner : null;
+    for (const each of ring) parts.set(each, part);
+  }
+  return parts;
+}
+
 /** The next phase of each side that has one. */
 function phaseEvents(run: FrontRun): FrontEvent[] {
   return run.phases.flatMap((phases, key) => {
@@ -106,10 +147,16 @@ function phaseEvents(run: FrontRun): FrontEvent[] {
 
 /** At one time a phase comes first, then an edge, then a split. */
 const ORDER: Record<FrontEvent['kind'], number> = { phase: 0, edge: 1, split: 2 };
+/**
+ * Two changes this close come at one time; any further apart, the sooner comes first. Far finer than
+ * `SAME_TIME`, in which a corner between two sides almost parallel runs a metre: a change taken out
+ * of its turn leaves an edge the wrong way round, and the front grows over itself from there.
+ */
+const TOGETHER = 1e-12;
 
 function sooner(one: FrontEvent, other: FrontEvent | null): boolean {
-  if (other === null || one.t < other.t - SAME_TIME) return true;
-  return one.t <= other.t + SAME_TIME && ORDER[one.kind] < ORDER[other.kind];
+  if (other === null || one.t < other.t - TOGETHER) return true;
+  return one.t <= other.t + TOGETHER && ORDER[one.kind] < ORDER[other.kind];
 }
 
 /** The next change to the front; `null` when nothing more can happen. */
@@ -120,10 +167,15 @@ export function nextEvent(run: FrontRun): FrontEvent | null {
   };
   phaseEvents(run).forEach(take);
   const corners = [...run.live];
+  const parts = partsOf(run);
   for (const corner of corners) {
     take(edgeEvent(run, corner));
     if (!pointsInward(run, corner)) continue;
-    for (const edge of corners) take(splitEvent(run, corner, edge));
+    const part = parts.get(corner) ?? null;
+    for (const edge of corners) {
+      const other = parts.get(edge) ?? null;
+      if (part === null || other === null || part === other) take(splitEvent(run, corner, edge));
+    }
   }
   return best;
 }
