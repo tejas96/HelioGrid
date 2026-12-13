@@ -60,6 +60,8 @@ export interface FrontCorner {
   at: PlanPoint;
   /** The point its trail started at. */
   born: number;
+  /** Whether it stands over a corner of the outline: its trail climbs from there, and is no ridge. */
+  readonly overCorner: boolean;
 }
 
 export interface FrontRun {
@@ -153,22 +155,26 @@ export function pointsInward(run: FrontRun, corner: FrontCorner): boolean {
   return turn < -NEVER_CROSS;
 }
 
+/**
+ * Two sides that face each other this near to parallel meet in a ridge: the sine of ten degrees.
+ * Corners kept to the centimetre, or traced by hand, leave a ridge a hair off level.
+ */
+const RIDGE_SINE = 0.1736;
+
 /** What the trail of a corner is, between the two faces it parts. */
-function trailKind(run: FrontRun, corner: FrontCorner, from: TimedPoint, to: TimedPoint) {
+function trailKind(run: FrontRun, corner: FrontCorner): FrontEdgeKind {
   const line = lineOf(run, corner.inKey);
   const other = lineOf(run, corner.outKey);
-  if (line.b === 0 || other.b === 0) return 'gable_end' as const;
-  if (faceEachOther(line, other, PARALLEL)) return 'ridge' as const;
-  if (pointsInward(run, corner)) return 'valley' as const;
-  return Math.abs(to.t - from.t) < SAME_NODE_M ? ('ridge' as const) : ('hip' as const);
+  if (line.b === 0 || other.b === 0) return 'gable_end';
+  if (faceEachOther(line, other, PARALLEL)) return 'ridge';
+  if (pointsInward(run, corner)) return 'valley';
+  return !corner.overCorner && faceEachOther(line, other, RIDGE_SINE) ? 'ridge' : 'hip';
 }
 
 /** A corner's trail ends at a point: one edge for the face of each of its two sides. */
 export function endTrail(run: FrontRun, corner: FrontCorner, node: number): void {
   if (node === corner.born) return;
-  const from = run.nodes[corner.born] as TimedPoint;
-  const to = run.nodes[node] as TimedPoint;
-  const kind = trailKind(run, corner, from, to);
+  const kind = trailKind(run, corner);
   const inPlane = run.planeOf[corner.inKey] as number;
   const outPlane = run.planeOf[corner.outKey] as number;
   run.halfEdges.push({ from: corner.born, to: node, plane: inPlane, kind });
@@ -176,8 +182,14 @@ export function endTrail(run: FrontRun, corner: FrontCorner, node: number): void
 }
 
 /** A new corner of the front, not yet joined to its neighbours. */
-export function cornerOf(inKey: number, outKey: number, at: PlanPoint, born: number): FrontCorner {
-  const corner = { inKey, outKey, alive: true, at, born } as FrontCorner;
+export function cornerOf(
+  inKey: number,
+  outKey: number,
+  at: PlanPoint,
+  born: number,
+  overCorner = false,
+): FrontCorner {
+  const corner = { inKey, outKey, alive: true, at, born, overCorner } as FrontCorner;
   corner.prev = corner;
   corner.next = corner;
   return corner;

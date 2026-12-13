@@ -1,6 +1,6 @@
 import type { GroundPoint } from './ground';
 import type { ModelPoint, SightAt } from './roof-scene';
-import { pointInside } from './roof-shape';
+import { pointInside, SAME_M as SAME_PLACE_M } from './roof-shape';
 
 /**
  * A tap's line of sight through the 3D model (`T-M05-002`, part e): where it stands at a height,
@@ -24,7 +24,6 @@ export function sightAt(sight: Sight, up: number): GroundPoint {
   };
 }
 
-/** Where the line of sight meets a face's plane: its height there, inside the face; `null` if not. */
 /** A face's plane: its first corner and its normal, (b − a) × (c − a); `null` under 3 corners. */
 export function facePlane(corners: readonly ModelPoint[]) {
   const [a, b, c] = corners;
@@ -35,6 +34,21 @@ export function facePlane(corners: readonly ModelPoint[]) {
   return { a, normal };
 }
 
+/**
+ * Whether a plan point lies on a face, its edge counted: `pointInside` leaves an edge out, and a
+ * point on the line two faces share would be on neither.
+ */
+export function overFace(point: GroundPoint, corners: readonly GroundPoint[]): boolean {
+  return (
+    pointInside(point, corners) ||
+    corners.some(
+      (from, i) =>
+        farFrom(point, from, corners[(i + 1) % corners.length] as GroundPoint) < SAME_PLACE_M,
+    )
+  );
+}
+
+/** Where the line of sight meets a face's plane: its height there, on the face; `null` if not. */
 export function onFace(sight: Sight, corners: readonly ModelPoint[]): number | null {
   const plane = facePlane(corners);
   if (plane === null) return null;
@@ -52,7 +66,7 @@ export function onFace(sight: Sight, corners: readonly ModelPoint[]): number | n
     normal.h * (a.up - sight.from.up);
   const share = toPlane / facing;
   const up = sight.from.up + along.h * share;
-  return pointInside(sightAt(sight, up), corners) ? up : null;
+  return overFace(sightAt(sight, up), corners) ? up : null;
 }
 
 /** Where the line of sight crosses an upright wall from `from` to `to`; `null` off its span. */

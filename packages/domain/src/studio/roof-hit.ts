@@ -192,7 +192,19 @@ function metAll(document: StudioDocument, scene: RoofScene, sight: Sight): Met[]
   return met;
 }
 
-/** A gable's or a hip's ridge: within reach of the line of sight, at the ridge's own height. */
+/** How far the line of sight passes from a ridge's end, at that end's height. */
+function passes(sight: Sight, low: number, end: { readonly up: number } & GroundPoint) {
+  const at = sightAt(sight, low + end.up);
+  return { east: at.east - end.east, north: at.north - end.north };
+}
+
+/** A line of sight that meets the ridge passes it by nothing. */
+const MET: GroundPoint = { east: 0, north: 0 };
+
+/**
+ * A gable's or a hip's ridge: within reach of the line of sight, at the ridge's own height all
+ * along it. How far the sight passes changes evenly from one end to the other, level or not.
+ */
 function nearRidge(
   worked: RoofsWorked,
   scene: RoofScene,
@@ -209,8 +221,7 @@ function nearRidge(
       const from = face.corners[i];
       const to = face.corners[(i + 1) % face.corners.length];
       if (from === undefined || to === undefined) return false;
-      const up = low + (from.up + to.up) / 2;
-      return farFrom(sightAt(sight, up), from, to) <= reachM;
+      return farFrom(MET, passes(sight, low, from), passes(sight, low, to)) <= reachM;
     }),
   );
 }
