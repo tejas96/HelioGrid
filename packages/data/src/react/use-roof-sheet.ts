@@ -3,21 +3,15 @@ import {
   type EditRefusal,
   entryMetres,
   entryOf,
-  HEIGHT_PULL_M,
-  HEIGHT_PULL_MAX_M,
-  type HeightPull,
   type History,
   historyAfter,
   type LengthEntry,
   type MeasurementSystem,
   type RoofFacts,
   type RoofSheetView,
-  roofHeightDragged,
   roofHeightKept,
-  roofHeightOf,
   roofHeightRefusal,
   roofHeightReset,
-  roofHeightStepped,
   roofSheetOf,
   roofStartHeightM,
   type SightAt,
@@ -25,7 +19,7 @@ import {
 } from '@heliogrid/domain';
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 
-/** A roof's sheet in 3D: opened by a tap, its height changed by the arrow, the slider or a box. */
+/** A roof's sheet in 3D: opened by a tap, its height changed by the slider or a box. */
 export interface RoofSheetMoves {
   openRoof(roof: number): void;
   /**
@@ -40,8 +34,6 @@ export interface RoofSheetMoves {
   slideHeight(metres: number): void;
   /** A height typed in the box, in the reader's units; a box with no number keeps none. */
   typeHeight(entry: LengthEntry): void;
-  /** Up or Down on the blue arrow: one step, kept at once. */
-  stepHeight(by: 1 | -1): void;
   /** The slider let go, or Enter: the height in hand is kept as one change. */
   keepHeight(): void;
   /** The height in hand kept, the sheet left open: `false` when it is refused and stays. */
@@ -53,12 +45,6 @@ export interface RoofSheetMoves {
    * map's height for it (D3). A height in hand on its open sheet goes with it.
    */
   takeMapHeight(roof: number): void;
-  /**
-   * The blue arrow taken, and moved by how far the pointer rose, in metres. With the magnet on, a
-   * height within `reachM` of a level that exists pulls to it.
-   */
-  grabHeight(): void;
-  dragHeight(risenM: number, reachM?: number): void;
   /** Done: the height in hand is kept and the sheet closes; `false` when it is refused and stays. */
   done(): boolean;
   /** Undo with a height in hand puts that back first; `true` when there was one. */
@@ -74,9 +60,7 @@ export interface RoofSheetState {
   readonly heightEntry: LengthEntry | null;
   /** Why the height in hand was not kept: it stays in the box until it is changed. */
   readonly heightRefusal: EditRefusal | null;
-  /** The level the dragged height is pulled to now: a level line and its tag; `null` when free. */
-  readonly heightPull: HeightPull | null;
-  /** A height is in hand — slid, dragged or typed, not kept yet: the model follows it. */
+  /** A height is in hand — slid or typed, not kept yet: the model follows it. */
   readonly heightHeld: boolean;
 }
 
@@ -92,7 +76,6 @@ export function useRoofSheet({
   editable,
   facts,
   units,
-  pullOf,
   dataHeightOf,
 }: {
   document: StudioDocument | null;
@@ -102,16 +85,6 @@ export function useRoofSheet({
   /** The market's roof facts: what a roof of each kind starts at, and where each one stands. */
   facts: RoofFacts;
   units: MeasurementSystem;
-  /**
-   * The magnet for a dragged height, from the studio's kernel: the level a height pulls to, or
-   * `null` — while the magnet is off, or free for a moment — when it pulls to none.
-   */
-  pullOf: (
-    design: StudioDocument,
-    roof: number,
-    metres: number,
-    reachM: number,
-  ) => HeightPull | null;
   /** The height map's own height for a roof, which it starts at and Reset brings back. */
   dataHeightOf?: (design: StudioDocument, index: number) => number | null;
 }): {
@@ -127,7 +100,6 @@ export function useRoofSheet({
   // The box keeps what was typed, a half-typed number included, until the sheet moves on.
   const [typed, setTyped] = useState<LengthEntry | null>(null);
   const [refusal, setRefusal] = useState<EditRefusal | null>(null);
-  const [pull, setPull] = useState<HeightPull | null>(null);
   // The height in hand a move reads when it runs; it changes only with the one shown.
   const hand = useRef<number | null>(null);
   // The height in hand was typed: kept unless it is the same to the centimetre.
@@ -136,7 +108,6 @@ export function useRoofSheet({
     hand.current = metres;
     setInHandShown(metres);
   }, []);
-  const grabbedAt = useRef(0);
 
   const at =
     open === null || document === null
@@ -173,20 +144,12 @@ export function useRoofSheet({
     const index = design.roofs.findIndex((each) => each.id === open.id);
     return index < 0 ? null : index;
   };
-  const standing = () => {
-    const design = latest.current?.present;
-    const index = design === undefined ? null : here(design);
-    const at = index === null ? undefined : design?.roofs[index];
-    if (design === undefined || index === null || at === undefined) return null;
-    return roofHeightOf(at, startOf(design, index)).metres;
-  };
   const hold = (metres: number | null, entry: LengthEntry | null = null) => {
     hand.current = metres;
     handTyped.current = entry !== null;
     setInHand(metres);
     setTyped(entry);
     setRefusal(null);
-    setPull(null);
   };
   /** The height in hand kept: `false` when it is refused and stays in the box with its reason. */
   const keep = (): boolean => {
@@ -233,7 +196,6 @@ export function useRoofSheet({
       heightEntry:
         roofSheet === null ? null : (typed ?? entryOf(roofSheet.height.metres, units, false)),
       heightRefusal: refusal,
-      heightPull: pull,
       heightHeld: inHand !== null,
     },
     moves: {
@@ -252,12 +214,6 @@ export function useRoofSheet({
         const refusal = metres === null ? null : roofHeightRefusal(metres);
         if (refusal === 'too_long') setRefusal(refusal);
       },
-      stepHeight: (by) => {
-        const now = hand.current ?? standing();
-        if (!editable || now === null || roofSheet === null) return;
-        hold(roofHeightStepped(now, by, roofSheet.slide));
-        keep();
-      },
       keepHeight: () => void keep(),
       keep,
       resetHeight: () => {
@@ -275,19 +231,6 @@ export function useRoofSheet({
         if (here(at.present) === roof) hold(null);
         if (at.present.roofs[roof]?.height == null) return;
         change(historyAfter(at, roofHeightReset(at.present, roof)));
-      },
-      grabHeight: () => {
-        grabbedAt.current = hand.current ?? standing() ?? 0;
-      },
-      dragHeight: (risenM, reachM = HEIGHT_PULL_M) => {
-        const design = latest.current?.present;
-        const index = design === undefined ? null : here(design);
-        if (!editable || index === null || design === undefined || roofSheet === null) return;
-        const dragged = roofHeightDragged(grabbedAt.current, risenM, roofSheet.slide);
-        const reach = Math.min(Math.max(reachM, HEIGHT_PULL_M), HEIGHT_PULL_MAX_M);
-        const pulled = pullOf(design, index, dragged, reach);
-        hold(pulled?.metres ?? dragged);
-        setPull(pulled);
       },
       done: () => {
         if (!keep()) return false;

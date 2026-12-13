@@ -6,7 +6,6 @@ import { useFrame, useThree } from '@react-three/fiber';
 import type CameraControlsImpl from 'camera-controls';
 import { memo, type RefObject, useEffect, useRef } from 'react';
 import { Fog, type PerspectiveCamera, Vector3 } from 'three';
-import { useCameraHolds } from '../hooks/use-arrow-press-hold';
 import { useCameraFraming } from '../hooks/use-camera-framing';
 import { useCameraHands } from '../hooks/use-camera-hands';
 import { useGlidingMiddle, useLookHeight } from '../hooks/use-gliding-middle';
@@ -45,8 +44,6 @@ const FLY_SECONDS = 0.25;
  */
 const NEAR_SHARE = 0.02;
 
-/** The view held still under a held arrow, whatever is in sight. */
-const ARROW_HOLD = { clear: null } as const;
 /** Where the camera looks from for a view, framing the ground around the pin in the room left free. */
 export const StudioCameraRig = memo(function StudioCameraRig({
   view,
@@ -63,7 +60,6 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   frameOn,
   kept,
   reveal,
-  arrowHeld,
   lidar,
   sun,
 }: {
@@ -95,11 +91,6 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   onTurn: (turn: number) => void;
   /** Told when the camera reaches or leaves the nearest or the farthest it may stand (A8). */
   onZoomEnds: (ends: ZoomEnds) => void;
-  /**
-   * An arrow on the model is held: the camera holds still under the finger, and the frames the
-   * sheet's room or the roof's height would ask wait for it to be let go.
-   */
-  arrowHeld: boolean;
   /** LiDAR is on: the camera may stand out over the scan's whole ground and look anywhere on it. */
   lidar: boolean;
   /** The time strip is open: its view frames the day's path over the roofs; `null` while closed. */
@@ -178,8 +169,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
     free,
     {
       still,
-      // A held arrow holds the view still, whatever the bars do, until it is let go.
-      held: arrowHeld ? ARROW_HOLD : heldView,
+      held: heldView,
       view,
       flying: () => controls.current !== null && inFlight(controls.current),
     },
@@ -204,8 +194,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   useFrameOn(frameOn, reveal, controls, { camera, size, free, still, invalidate }, () =>
     poseFor(view, !still, true, false),
   );
-  useLookHeight(controls, posed, framing.lookUp, fit?.upM ?? 0, still, arrowHeld, invalidate);
-  const holdFor = useCameraHolds(controls, map, arrowHeld);
+  useLookHeight(controls, posed, framing.lookUp, fit?.upM ?? 0, still, invalidate);
 
   // LiDAR's limits are the scan's whole ground, and the top view's the whole square: worked afresh
   // either way. LiDAR's tilt is the one every 3D view keeps, so the view stays as it was left.
@@ -301,7 +290,10 @@ export const StudioCameraRig = memo(function StudioCameraRig({
       still,
       fadeIfMoved,
       touched,
-      hold: (holding) => holdFor('aim', holding),
+      // The camera holds still while a finger aims a corner.
+      hold: (holding) => {
+        if (controls.current !== null) controls.current.enabled = !holding;
+      },
       drawRound: (square, into) => lens.draw(gl, scene, camera, size, square, into),
     });
   });

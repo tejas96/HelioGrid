@@ -26,7 +26,6 @@ export { buildingAt, bumpAt, foundObjectsOf } from './studio/objects-found';
 export type { FinderInput, FinderRoof } from './studio/objects-found-reads';
 export { OBJECT_PRISM_ROOF, type ObjectShade, objectShadeOf } from './studio/objects-shade';
 export { roadSees, roofEdgePoints, streetLevelAt } from './studio/road-sight';
-export { ridgePullOf, wallPullOf } from './studio/roof-arrow-magnet';
 export {
   type BuildingScanFit,
   buildingsOf,
@@ -70,10 +69,8 @@ export {
   gableEnds,
   longestSide,
   type RoofForm,
-  riseForSlope,
   roofFormed,
   type SideOwn,
-  slopeForRise,
 } from './studio/roof-forms';
 export {
   roofAreaM2,
@@ -89,7 +86,6 @@ export {
   handFaceSlopeSet,
   handFacesCleared,
 } from './studio/roof-hand-face-set';
-export { heightPullOf } from './studio/roof-height-magnet';
 export { roofHitOf } from './studio/roof-hit';
 export { type HoleMeets, holeFitOf, holeMeets } from './studio/roof-hole-fit';
 export {

@@ -24,11 +24,11 @@ export function useCanvasFrame(
   room: ChromeRoom,
   frame: RefObject<HTMLElement | null>,
 ) {
-  const { roofStep, arrowHeld } = studio;
+  const { roofStep } = studio;
   const said = roofStep.kind === 'idle' ? roofStep.said : null;
-  // A roof's sheet, Roofs or the picker frames the roofs above it; a held arrow's frame waits.
+  // A roof's sheet, Roofs or the picker frames the roofs above it.
   const panelUp = panelFrames(footHolder, studio);
-  const sheetFraming = useSheetFraming(panelUp, studio.sheetFrame, room.bottom, arrowHeld);
+  const sheetFraming = useSheetFraming(panelUp, studio.sheetFrame, room.bottom);
   const closed = said?.kind === 'closed' ? said : null;
   // The size card opening frames its rectangle with the roofs, once: sliding then never moves the map.
   const typing = roofStep.kind === 'typing';

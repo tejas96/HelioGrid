@@ -100,14 +100,6 @@ function placePoint(node: HTMLElement, screenOf: ScreenOf): void {
   node.style.transform = `translate(${x}px, ${y}px)`;
 }
 
-/** The blue arrow's measure: how many screen pixels one metre up takes at the roof's top. */
-function measureRise(node: HTMLElement, screenOf: ScreenOf): void {
-  const at = readPoint(node.dataset.at);
-  const here = at === null ? null : screenOf(at, onTop(node));
-  const above = at === null ? null : screenOf(at, onTop(node) + 1);
-  node.dataset.perMetre = here === null || above === null ? '0' : String(here.y - above.y);
-}
-
 /** The free room between the two tool columns, in the layer's pixels. */
 interface ToolRoom {
   readonly left: number;
@@ -291,9 +283,6 @@ export function placeRoofMarks(
   clearLevel: ClearLevel,
 ): boolean {
   for (const node of layer.querySelectorAll<HTMLElement>('[data-at]')) placePoint(node, screenOf);
-  for (const node of layer.querySelectorAll<HTMLElement>('[data-arrow]')) {
-    measureRise(node, screenOf);
-  }
   const columns = columnsRoomOf(layer);
   const room = layer.clientWidth < PHONE_BELOW ? columns : null;
   const first = firstCornerOf(layer);

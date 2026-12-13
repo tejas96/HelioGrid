@@ -244,7 +244,7 @@ export const StudioRoofMarks = memo(function StudioRoofMarks({
   if (view !== 'top') {
     return (
       <div ref={layer} className="hg-roof-marks" data-view={view}>
-        <StudioRoofTops studio={studio} words={words} units={units} />
+        <StudioRoofTops studio={studio} words={words} />
       </div>
     );
   }

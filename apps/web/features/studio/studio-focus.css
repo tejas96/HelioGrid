@@ -115,7 +115,6 @@
 }
 
 /* A round tool in the bar keeps its size; only the worded buttons share the row. */
-.hg-studio-bar-acts > .hg-studio-magnet,
 .hg-studio-bar-acts > .hg-icon-button {
   flex: none;
 }

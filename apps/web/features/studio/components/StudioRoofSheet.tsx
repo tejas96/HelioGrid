@@ -12,7 +12,6 @@ import {
   useFormat,
 } from '@heliogrid/ui';
 import { type KeyboardEvent, type Ref, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { MagnetSwitch } from './StudioBarPills';
 import { StudioFaceRows } from './StudioFaceRows';
 import { SheetMapFar, StudioSheetFit } from './StudioSheetFit';
 import type { SheetFacts } from './StudioSheetRow';
@@ -80,78 +79,73 @@ export function StudioRoofSheet({
     if (part.kind !== 'roof') moves.backToRoof();
     else close();
   };
-  const pill = <MagnetPill studio={studio} words={words} phone={phone} />;
-  if (phone && studio.arrowHeld) return pill;
   return (
-    <>
-      {pill}
-      <div
-        ref={footRef}
-        hidden={covered}
-        className="hg-studio-glass hg-roof-sheet"
-        data-room={phone ? 'phone' : 'desktop'}
-        data-part={part.kind}
-        role="dialog"
-        aria-label={heading.title}
-        onKeyDown={onKeyDown}
-      >
-        {part.kind === 'roof' ? (
-          <SheetMapFar studio={studio} sheet={sheet} words={words} after={title} />
-        ) : null}
-        <div className="hg-roof-sheet-head">
-          {back === null ? null : (
-            <IconButton label={words.sheetBack} variant="ghost" onClick={back}>
-              <ShellGlyph name="chevron-left" size="md" />
-            </IconButton>
-          )}
-          <span className="hg-roof-sheet-names">
-            <span ref={title} className="hg-roof-sheet-title hg-focus-target" tabIndex={-1}>
-              {heading.title}
-            </span>
-            <span className="hg-roof-sheet-line">{heading.line}</span>
-            {part.kind === 'roof' ? (
-              <span className="hg-roof-sheet-area">{format.area(rows.areaM2, units)}</span>
-            ) : null}
+    <div
+      ref={footRef}
+      hidden={covered}
+      className="hg-studio-glass hg-roof-sheet"
+      data-room={phone ? 'phone' : 'desktop'}
+      data-part={part.kind}
+      role="dialog"
+      aria-label={heading.title}
+      onKeyDown={onKeyDown}
+    >
+      {part.kind === 'roof' ? (
+        <SheetMapFar studio={studio} sheet={sheet} words={words} after={title} />
+      ) : null}
+      <div className="hg-roof-sheet-head">
+        {back === null ? null : (
+          <IconButton label={words.sheetBack} variant="ghost" onClick={back}>
+            <ShellGlyph name="chevron-left" size="md" />
+          </IconButton>
+        )}
+        <span className="hg-roof-sheet-names">
+          <span ref={title} className="hg-roof-sheet-title hg-focus-target" tabIndex={-1}>
+            {heading.title}
           </span>
-          <span className="hg-roof-sheet-close">
-            <IconButton label={words.sheetClose} variant="ghost" onClick={close}>
-              <ShellGlyph name="close" size="md" />
-            </IconButton>
-          </span>
-        </div>
-        {/* A side's sheet, a face's or the roof's: each slides in when it takes the place, at its
-            top. Another roof's is new too: no scroll and no field's note goes with it. */}
-        <div
-          key={`${sheet.roof}-${partKeyOf(part)}`}
-          ref={body}
-          className="hg-roof-sheet-rows"
-          data-part={part.kind}
-        >
-          <PartRows facts={facts} studio={studio} rows={rows} sheet={sheet} />
-          {waits ? (
-            <p className="hg-sheet-check">
-              <span className="hg-sheet-dot" aria-hidden="true" />
-              {words.checkOnSite}
-            </p>
-          ) : null}
+          <span className="hg-roof-sheet-line">{heading.line}</span>
           {part.kind === 'roof' ? (
-            <StudioSheetFit studio={studio} sheet={sheet} words={words} />
+            <span className="hg-roof-sheet-area">{format.area(rows.areaM2, units)}</span>
           ) : null}
-        </div>
-        <SheetFoot
-          studio={studio}
-          rows={rows}
-          words={words}
-          onDone={() => {
-            if (moves.done()) landFocusOn(map);
-          }}
-          onDelete={() => {
-            moves.deleteRoofAt(rows.roof);
-            landFocusOn(map);
-          }}
-        />
+        </span>
+        <span className="hg-roof-sheet-close">
+          <IconButton label={words.sheetClose} variant="ghost" onClick={close}>
+            <ShellGlyph name="close" size="md" />
+          </IconButton>
+        </span>
       </div>
-    </>
+      {/* A side's sheet, a face's or the roof's: each slides in when it takes the place, at its
+            top. Another roof's is new too: no scroll and no field's note goes with it. */}
+      <div
+        key={`${sheet.roof}-${partKeyOf(part)}`}
+        ref={body}
+        className="hg-roof-sheet-rows"
+        data-part={part.kind}
+      >
+        <PartRows facts={facts} studio={studio} rows={rows} sheet={sheet} />
+        {waits ? (
+          <p className="hg-sheet-check">
+            <span className="hg-sheet-dot" aria-hidden="true" />
+            {words.checkOnSite}
+          </p>
+        ) : null}
+        {part.kind === 'roof' ? (
+          <StudioSheetFit studio={studio} sheet={sheet} words={words} />
+        ) : null}
+      </div>
+      <SheetFoot
+        studio={studio}
+        rows={rows}
+        words={words}
+        onDone={() => {
+          if (moves.done()) landFocusOn(map);
+        }}
+        onDelete={() => {
+          moves.deleteRoofAt(rows.roof);
+          landFocusOn(map);
+        }}
+      />
+    </div>
   );
 }
 
@@ -261,31 +255,6 @@ function SheetFoot({
       >
         {words.sheetDone}
       </Button>
-    </div>
-  );
-}
-
-/**
- * The magnet's pill in 3D: while an arrow is held on a phone the sheet steps aside for it (board
- * 10.1); on a desktop, where the foot is free, it stands there with the sheet open. In the top
- * view the left tool column holds the magnet, so the sheet adds none.
- */
-function MagnetPill({
-  studio,
-  words,
-  phone,
-}: {
-  studio: StudioScreen;
-  words: StudioCanvasWords;
-  phone: boolean;
-}) {
-  if (studio.editing.kind !== 'editor' || studio.view === 'top') return null;
-  if (phone && !studio.arrowHeld) return null;
-  return (
-    <div className="hg-studio-glass hg-studio-bar" data-kind="pill" data-beside-sheet={!phone}>
-      <span className="hg-studio-bar-acts">
-        <MagnetSwitch studio={studio} words={words} />
-      </span>
     </div>
   );
 }

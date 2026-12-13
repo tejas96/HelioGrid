@@ -218,8 +218,6 @@ export interface StudioScreen
   readonly fitUpM: number;
   /** The view stays as the bars change (drawing, Roofs, the picker); `null`: it settles mid-room. */
   readonly heldView: HeldView | null;
-  /** An arrow on the model is held: the sheet steps aside for the magnet's pill. */
-  readonly arrowHeld: boolean;
   /** What the bar says about the stairs when it has nothing else to say; `null` for nothing. */
   readonly stairsMoment: StairsMoment | null;
   /** Each roof's name, by its place in the design: the same list while no name changes. */

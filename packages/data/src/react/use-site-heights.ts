@@ -8,7 +8,6 @@ import {
   historyAfter,
   historyWithSiteHeights,
   type LidarView,
-  linedUp,
   lineUpCleared,
   lineUpDragged,
   lineUpLifted,
@@ -123,21 +122,12 @@ export function useSiteHeights(input: {
     const moved = next.present !== history.present && changedHere;
     if (input.editable && site.readsCurrent && moved) input.queue.put(next.present);
   }, [history, site.reads, site.readsCurrent, facts, setHistory, input.editable, input.queue]);
-  // The site's eaves: the heights a roof's height slider pulls to.
   const data = site.read.kind === 'ready' ? site.read.value : null;
   // Moved with the map by the line-up in force, as the roofs' reads are.
   const lineUp = useMemo(
     () => (document === null ? null : lineUpOf(document, automatic)),
     [document, automatic],
   );
-  const eaves = useMemo(() => {
-    const by = lineUp ?? NO_SHIFT;
-    return (data?.eaves ?? []).map((eave) => ({
-      from: linedUp(eave.from, by),
-      to: linedUp(eave.to, by),
-      heightM: eave.heightM + by.lift,
-    }));
-  }, [data, lineUp]);
   // The data the heights were made from, as saved before this opening: newer data says so once.
   const stampBefore = input.documentQuery.data?.document.site?.dataStamp;
   const say = useMemo(
@@ -209,8 +199,6 @@ export function useSiteHeights(input: {
     };
     return {
       ...site,
-      /** The buildings' eaves, moved with the map by the person's line-up. */
-      eaves,
       say,
       /** "Has the building changed?": the person's yes or no for the data of this date. */
       /** A floors chip: G, G+1, G+2 or G+3 on every roof on the ground. */
@@ -277,7 +265,6 @@ export function useSiteHeights(input: {
     };
   }, [
     site,
-    eaves,
     say,
     facts,
     document,

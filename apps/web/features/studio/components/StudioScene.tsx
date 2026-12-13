@@ -89,8 +89,6 @@ export interface StudioSceneProps {
   kept: FrameKept;
   /** A roof just closed, kept in view by the smallest move (`camera-reveal.ts`). */
   reveal: Reveal | null;
-  /** An arrow on the model is held: the camera holds still until it is let go. */
-  arrowHeld: boolean;
   /** The height the roofs stand at now, shared with the page's marks. */
   rise: RoofRise;
   /** The page's marks on the roofs, told each frame where the model lands. */
@@ -156,7 +154,6 @@ export function StudioScene({
   frameOn,
   kept,
   reveal,
-  arrowHeld,
   rise,
   roofMarks,
   plan,
@@ -328,7 +325,6 @@ export function StudioScene({
           frameOn={frameOn}
           kept={kept}
           reveal={reveal}
-          arrowHeld={arrowHeld}
           lidar={lidar.on}
           sun={sunPath.frame}
         />

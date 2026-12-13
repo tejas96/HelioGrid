@@ -1,11 +1,9 @@
 'use client';
 import type { SunlessStudio } from '@heliogrid/data/react';
-import type { MeasurementSystem } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { useFormat } from '@heliogrid/ui';
 import { pointText } from './roof-marks-place';
 import { lidarShown } from './StudioLidar';
-import { Crossings, LitSide } from './StudioRoofArrows';
+import { Crossings, LitSide } from './StudioRoofLit';
 
 /** On a side's sheet, the open roof's side lit, its wall's face shown. */
 function OpenSideMarks({ studio, index }: { studio: SunlessStudio; index: number }) {
@@ -23,29 +21,15 @@ function OpenSideMarks({ studio, index }: { studio: SunlessStudio; index: number
 export function StudioRoofTops({
   studio,
   words,
-  units,
 }: {
   studio: SunlessStudio;
   words: StudioCanvasWords;
-  units: MeasurementSystem;
 }) {
-  const format = useFormat();
   const open = studio.roofSheet?.roof ?? null;
   const editable = studio.editing.kind === 'editor';
-  // The height in hand pulled level with something: a line across the model there, and its name.
-  const pull = studio.heightPull;
-  const level =
-    pull === null ? null : words.heightLevel(pull.to, format.roofHeight(pull.levelM, units));
   return (
     <>
       <svg className="hg-roof-lines" aria-hidden="true">
-        {pull === null ? null : (
-          <path
-            className="hg-roof-level"
-            data-pts={pull.line.map(pointText).join(';')}
-            data-top={pull.levelM}
-          />
-        )}
         {studio.roofMarks.map((roof, index) =>
           index === open ? (
             <g key={roof.id}>
@@ -65,18 +49,6 @@ export function StudioRoofTops({
           ) : null,
         )}
       </svg>
-      {pull === null || level === null || pull.line[0] === undefined ? null : (
-        <span
-          className="hg-roof-at"
-          data-at={pointText(pull.line[0])}
-          data-top={pull.levelM}
-          data-tag="true"
-        >
-          <span className="hg-roof-tag" data-tone="level" role="status">
-            {level}
-          </span>
-        </span>
-      )}
       {/* In LiDAR the roof's pin says its height: no second label on it. */}
       {open === null || !editable || lidarShown(studio) ? null : (
         <OpenSideMarks studio={studio} index={open} />

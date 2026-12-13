@@ -291,11 +291,3 @@ export function roofFormed(
   const hipped = sidedRoof(corners, { ...form, shape: 'hip', sides: undefined }, holes);
   return hipped ?? flatRoof(corners);
 }
-
-/** The slope that lifts a ridge to a height, and the height a slope lifts it to, over one run. */
-export function slopeForRise(riseM: number, runM: number): number {
-  return Math.atan2(Math.max(riseM, 0), Math.max(runM, 0)) / RADIANS;
-}
-export function riseForSlope(slopeDeg: number, runM: number): number {
-  return riseOf(slopeDeg) * runM;
-}

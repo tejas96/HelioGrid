@@ -1,8 +1,5 @@
 'use client';
 import {
-  HEIGHT_PULL_M,
-  HEIGHT_PULL_MAX_M,
-  type HeightPull,
   type History,
   historyAfter,
   isSideNumber,
@@ -19,8 +16,6 @@ import {
   edgesOf,
   handFaceLowSet,
   holeFitOf,
-  ridgePullOf,
-  riseForSlope,
   roofLengthsMeasuredTo,
   roofNumberReset,
   roofNumberSet,
@@ -30,8 +25,6 @@ import {
   roofSideEnded,
   roofSideMarked,
   roofSideWallFollows,
-  slopeForRise,
-  wallPullOf,
 } from '@heliogrid/domain/studio-kernel';
 import { type RefObject, useCallback, useMemo, useRef, useState } from 'react';
 import type {
@@ -61,12 +54,6 @@ interface Shows {
 
 const NOTHING_SHOWN: Shows = { roof: null, part: ROOF_PART, row: null, tapped: null };
 
-/** How far a ridge's rise runs across at a slope: the run a dragged ridge keeps. */
-function runForSlope(riseM: number, slopeDeg: number): number {
-  const rises = riseForSlope(slopeDeg, 1);
-  return rises > 0 ? riseM / rises : 0;
-}
-
 export function useRoofSheetRows({
   roof,
   latest,
@@ -75,7 +62,6 @@ export function useRoofSheetRows({
   editable,
   facts,
   units,
-  magnetOn,
 }: {
   /** The roof whose sheet is open; `null` with none open. */
   roof: number | null;
@@ -85,15 +71,11 @@ export function useRoofSheetRows({
   editable: boolean;
   facts: RoofFacts;
   units: MeasurementSystem;
-  /** The magnet is on, and not held off for a moment. */
-  magnetOn: () => boolean;
 }): {
   state: RoofSheetRowsState;
   moves: RoofSheetRowMoves;
   /** A tap on the model: what shows over `at`, the roof it opened, and the row it scrolls to. */
   showOn(at: number, part: SheetPart, row?: SheetRowKey | null): void;
-  /** The level a dragged wall or ridge is pulled to now: a level line and its tag; `null` when free. */
-  pull: HeightPull | null;
 } {
   // What shows over a roof belongs to that roof: another roof opened starts on its own sheet,
   // every row closed, nothing in hand.
@@ -111,16 +93,6 @@ export function useRoofSheetRows({
     hand.current = held;
     setInHandShown(held);
   }, []);
-  // What an arrow held when it was taken: a wall's height, or the ridge's rise and its run.
-  const grabbed = useRef<{ metres: number; runM: number }>({ metres: 0, runM: 0 });
-  const [pull, setPull] = useState<HeightPull | null>(null);
-  /** A number moved by an arrow: held in hand, and the level it pulled to, if any. */
-  const holdArrow = (at: NumberAt, value: number, pulled: HeightPull | null) => {
-    const held = { at, value };
-    hand.current = held;
-    setInHand(held);
-    setPull(pulled);
-  };
   const own = shows.roof === roof;
   // It ends with the sheet: the same roof opened again starts on its own sheet too.
   if (!own && shows.roof !== null) setShows(NOTHING_SHOWN);
@@ -146,7 +118,6 @@ export function useRoofSheetRows({
     if (after !== at.present) change(historyAfter(at, after));
   };
   const keep = () => {
-    setPull(null);
     const held = hand.current;
     hand.current = null;
     setInHand(null);
@@ -168,7 +139,6 @@ export function useRoofSheetRows({
     [startedHere],
   );
   return {
-    pull,
     showOn: (at, next, row = null) => {
       keep();
       setStarted(null);
@@ -252,35 +222,7 @@ export function useRoofSheetRows({
           roof === null || face === null ? design : handFaceLowSet(design, roof, face, low),
         ),
       endSide: (end) => onSide((design, index, at) => roofSideEnded(design, index, at, end)),
-      grabWall: (metres) => {
-        grabbed.current = { metres, runM: 0 };
-      },
-      dragWall: (risenM, reachM = HEIGHT_PULL_M) => {
-        const at = atOf('parapet_height');
-        const design = latest.current?.present;
-        if (!editable || at === null || at.side == null || design === undefined) return;
-        const dragged = Math.max(0, grabbed.current.metres + risenM);
-        const reach = Math.min(Math.max(reachM, HEIGHT_PULL_M), HEIGHT_PULL_MAX_M);
-        const pulled = magnetOn()
-          ? wallPullOf(design, at.roof, at.side, facts, dragged, reach)
-          : null;
-        holdArrow(at, pulled?.metres ?? dragged, pulled);
-      },
-      grabRidge: (riseM, slopeDeg) => {
-        grabbed.current = { metres: riseM, runM: runForSlope(riseM, slopeDeg) };
-      },
-      dragRidge: (risenM, reachM = HEIGHT_PULL_M) => {
-        const at = atOf('slope');
-        const design = latest.current?.present;
-        const { metres, runM } = grabbed.current;
-        if (!editable || at === null || runM <= 0 || design === undefined) return;
-        const dragged = Math.max(0, metres + risenM);
-        const reach = Math.min(Math.max(reachM, HEIGHT_PULL_M), HEIGHT_PULL_MAX_M);
-        const pulled = magnetOn() ? ridgePullOf(design, at.roof, facts, dragged, reach) : null;
-        holdArrow(at, slopeForRise(pulled?.metres ?? dragged, runM), pulled);
-      },
       dropNumber: () => {
-        setPull(null);
         if (hand.current === null) return false;
         hand.current = null;
         setInHand(null);

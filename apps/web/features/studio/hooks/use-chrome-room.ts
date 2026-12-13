@@ -29,8 +29,8 @@ export function useChromeRoom(
 } {
   const frame = useRef<HTMLDivElement>(null);
   const top = useRef<HTMLDivElement>(null);
-  // The part at the foot is a new node each time it comes back (a sheet that stepped aside for a
-  // held arrow): each one is watched, or the room stays measured for the node that left.
+  // The part at the foot is a new node each time another part takes its place: each one is watched,
+  // or the room stays measured for the node that left.
   const [lowerNode, setLowerNode] = useState<HTMLDivElement | null>(null);
   const bottom = useMemo<RefObject<HTMLDivElement | null>>(() => {
     let node: HTMLDivElement | null = null;
