@@ -1,5 +1,6 @@
 import polygonClipping, { type MultiPolygon, type Pair, type Polygon } from 'polygon-clipping';
 import type { GroundPoint } from './ground';
+import { nearestOn, withoutLeftCorners, withSharedCorners } from './roof-polygon-corners';
 import { type PlanPoint, ringArea } from './wavefront-lines';
 
 /**
@@ -25,12 +26,7 @@ const pairOf = (point: GroundPoint): Pair => [point.east, point.north];
 const pointOf = ([east, north]: Pair): GroundPoint => ({ east, north });
 const planOf = (point: GroundPoint): PlanPoint => ({ x: point.east, y: point.north });
 
-const polygonOf = (shape: FlatShape): Polygon => [
-  shape.outer.map(pairOf),
-  ...shape.holes.map((hole) => hole.map(pairOf)),
-];
-
-/** A ring as the studio holds it: no closing corner, and none said twice. */
+/** A ring as the library gives it, its closing corner left out. */
 function ringOf(ring: readonly Pair[]): GroundPoint[] {
   const points = ring.map(pointOf);
   const first = points[0];
@@ -43,13 +39,29 @@ function ringOf(ring: readonly Pair[]): GroundPoint[] {
   return closed ? points.slice(0, -1) : points;
 }
 
-function shapesOf(found: MultiPolygon): FlatShape[] {
-  return found
-    .map((polygon) => ({
-      outer: ringOf(polygon[0] ?? []),
-      holes: polygon.slice(1).map(ringOf),
-    }))
-    .filter((shape) => shapeArea(shape) > NO_SHAPE_M2);
+/**
+ * One run of the library over shapes, each corner as the studio holds it: none said twice, none
+ * left on a straight side. A shape the library cannot resolve answers `null`, never a throw.
+ */
+function worked(
+  given: readonly FlatShape[],
+  run: (polygons: readonly Polygon[]) => MultiPolygon,
+): FlatShape[] | null {
+  const { shapes, ownStraight } = withSharedCorners(
+    given.map((shape) => [shape.outer, ...shape.holes]),
+  );
+  try {
+    const found = run(shapes.map((rings) => rings.map((ring) => ring.map(pairOf))));
+    return found
+      .map((polygon) => polygon.map((ring) => withoutLeftCorners(ringOf(ring), ownStraight)))
+      .map(([outer = [], ...holes]) => ({
+        outer,
+        holes: holes.filter((hole) => ringAreaM2(hole) > NO_SHAPE_M2),
+      }))
+      .filter((shape) => shapeArea(shape) > NO_SHAPE_M2);
+  } catch {
+    return null;
+  }
 }
 
 /** A ring's area, whichever way it runs, in square metres. */
@@ -72,18 +84,17 @@ type Operation = (
   ...others: (Polygon | MultiPolygon)[]
 ) => MultiPolygon;
 
-/** One operation over shapes; a shape the library cannot resolve answers `null`, never a throw. */
+/** One operation over two sets of shapes. */
 function operated(
   operation: Operation,
   subject: readonly FlatShape[],
   others: readonly FlatShape[],
 ): FlatShape[] | null {
   if (subject.length === 0) return [];
-  try {
-    return shapesOf(operation(subject.map(polygonOf), others.map(polygonOf)));
-  } catch {
-    return null;
-  }
+  const count = subject.length;
+  return worked([...subject, ...others], (polygons) =>
+    operation(polygons.slice(0, count), polygons.slice(count)),
+  );
 }
 
 /** Everything either set covers. */
@@ -94,13 +105,8 @@ export function joined(a: readonly FlatShape[], b: readonly FlatShape[]): FlatSh
 
 /** Everything a set of shapes covers, joined in one pass. */
 export function joinedAll(shapes: readonly FlatShape[]): FlatShape[] | null {
-  const [first, ...rest] = shapes;
-  if (first === undefined) return [];
-  try {
-    return shapesOf(polygonClipping.union(polygonOf(first), ...rest.map(polygonOf)));
-  } catch {
-    return null;
-  }
+  if (shapes.length === 0) return [];
+  return worked(shapes, ([first, ...rest]) => polygonClipping.union(first as Polygon, ...rest));
 }
 
 /** What both sets cover. */
@@ -113,18 +119,6 @@ export function shared(a: readonly FlatShape[], b: readonly FlatShape[]): FlatSh
 export function without(a: readonly FlatShape[], b: readonly FlatShape[]): FlatShape[] | null {
   if (b.length === 0) return [...a];
   return operated(polygonClipping.difference, a, b);
-}
-
-/** The nearest point of a segment to a point, and how far it is. */
-function nearestOn(point: GroundPoint, from: GroundPoint, to: GroundPoint) {
-  const dx = to.east - from.east;
-  const dy = to.north - from.north;
-  const span = dx * dx + dy * dy;
-  const along =
-    span === 0 ? 0 : ((point.east - from.east) * dx + (point.north - from.north) * dy) / span;
-  const share = Math.min(1, Math.max(0, along));
-  const at = { east: from.east + dx * share, north: from.north + dy * share };
-  return { at, share, far: Math.hypot(point.east - at.east, point.north - at.north) };
 }
 
 /** A corner moved onto another roof where it lies within `MET_M` of it: its corner first, else its edge. */
