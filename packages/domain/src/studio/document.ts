@@ -1,5 +1,6 @@
 import type { GroundPoint } from './ground';
 import type { LaidPicture, LaidPlan } from './own-picture';
+import type { StudioPanels } from './panels';
 import type { FlatRoofWear } from './roof-look-kinds';
 import type {
   RoofColourSet,
@@ -118,12 +119,6 @@ export function cornerRoom(roofs: readonly { readonly corners: readonly unknown[
   return CORNERS_TOTAL_MAX - roofs.reduce((sum, roof) => sum + roof.corners.length, 0);
 }
 
-/**
- * How far from the pin a corner may lie, in metres east or north: far past any picture (about
- * 460 m across), near enough that the ground stays flat (`ground.ts`).
- */
-export const GROUND_REACH_M = 2_000;
-
 /** How far the first true length may stretch or shrink the picture: five times either way. */
 export const PICTURE_SCALE_MIN = 0.2;
 export const PICTURE_SCALE_MAX = 5;
@@ -239,6 +234,8 @@ export interface StudioDocument {
    * lies.
    */
   readonly objectShiftBy?: Partial<Record<PicturePlace, Readonly<Record<string, GroundPoint>>>>;
+  /** The panels on its roofs (`T-M05-004`). Absent on a design from before the Panels step: none. */
+  readonly panels?: StudioPanels;
 }
 
 /** A design no one has changed yet. */

@@ -12,9 +12,8 @@ import {
   fillPercent,
   formatValue,
   markPercent,
-  nudged,
+  stepped,
   stepperOff,
-  tickNudged,
   ticksOnTrack,
   valueAtPoint,
 } from './slider-math';
@@ -27,6 +26,10 @@ interface WebSliderProps extends SliderProps {
 
 /** Half the knob's width (`Slider.css`, the thumb's 22px): its centre's inset at either end. */
 const KNOB_HALF_PX = 11;
+
+/** Where the knob's middle stands for a share of the range: a tick, its word and the mark stand there too. */
+const underKnob = (percent: number) =>
+  `calc(${KNOB_HALF_PX}px + (100% - ${2 * KNOB_HALF_PX}px) * ${percent / 100})`;
 
 interface StepButtonProps {
   disabled: boolean;
@@ -69,6 +72,7 @@ export function Slider({
   words,
   mark,
   ticks,
+  nudge = 'tick',
   format,
   steppers = true,
   disabled = false,
@@ -160,18 +164,15 @@ export function Slider({
     held.let();
     if (was !== value) onInput?.(value);
   };
-  const stepped = (direction: -1 | 1) =>
-    ticks === undefined || ticks.length === 0
-      ? nudged(value, direction, min, max, step)
-      : tickNudged(value, direction, ticks, step);
-  const nudge = (direction: -1 | 1) => {
-    const next = stepped(direction);
+  const nextOf = (direction: -1 | 1) => stepped(value, direction, { ticks, nudge, min, max, step });
+  const press = (direction: -1 | 1) => {
+    const next = nextOf(direction);
     if (next === null) return;
     live(next);
     commit(next);
   };
   const off = (direction: -1 | 1) =>
-    stepperOff(direction, value, min, max, disabled) || stepped(direction) === null;
+    stepperOff(direction, value, min, max, disabled) || nextOf(direction) === null;
   const onTrack = ticksOnTrack(ticks, min, max);
   const named = onTrack.filter(({ tick }) => tick.label !== undefined);
   /* A props object or a bare tier — `Provenance`'s own resolver decides, at the
@@ -194,13 +195,13 @@ export function Slider({
           </span>
         </div>
       ) : null}
-      <div className="hg-slider-row">
+      <div className="hg-slider-row" data-steppers={steppers}>
         {steppers ? (
           <StepButton
             disabled={off(-1)}
             glyph="minus"
             label={words.decrease(label)}
-            onPress={() => nudge(-1)}
+            onPress={() => press(-1)}
           />
         ) : null}
         <div
@@ -221,14 +222,18 @@ export function Slider({
             style={{ width: `${percent}%` }}
           />
           {marked === null ? null : (
-            <span className="hg-slider-mark" aria-hidden="true" style={{ left: `${marked}%` }} />
+            <span
+              className="hg-slider-mark"
+              aria-hidden="true"
+              style={{ left: underKnob(marked) }}
+            />
           )}
           {onTrack.map(({ tick, percent: at }) => (
             <span
               key={tick.value}
               className="hg-slider-tick"
               aria-hidden="true"
-              style={{ left: `${at}%` }}
+              style={{ left: underKnob(at) }}
             />
           ))}
           <input
@@ -252,19 +257,23 @@ export function Slider({
             disabled={off(1)}
             glyph="plus"
             label={words.increase(label)}
-            onPress={() => nudge(1)}
+            onPress={() => press(1)}
           />
         ) : null}
+        {named.length === 0 ? null : (
+          <div className="hg-slider-ticks" aria-hidden="true">
+            {named.map(({ tick, percent: at }) => (
+              <span
+                key={tick.value}
+                className="hg-slider-tick-word"
+                style={{ left: underKnob(at) }}
+              >
+                {tick.label}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
-      {named.length === 0 ? null : (
-        <div className="hg-slider-ticks" data-steppers={steppers} aria-hidden="true">
-          {named.map(({ tick, percent: at }) => (
-            <span key={tick.value} className="hg-slider-tick-word" style={{ left: `${at}%` }}>
-              {tick.label}
-            </span>
-          ))}
-        </div>
-      )}
       {provenanceNode === null ? null : (
         <div className="hg-slider-provenance">{provenanceNode}</div>
       )}

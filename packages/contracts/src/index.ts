@@ -156,6 +156,7 @@ export * from './studio/site-data';
 export * from './studio/site-map-bridge';
 export * from './studio/sky-ground';
 export * from './studio/studio';
+export * from './studio/sun-yield';
 export * from './studio/vocabulary';
 export * from './studio/web-view-bridge';
 // The tenant (`T-M01-025`): signup, the tenant facts, the roster, the request-to-join steer.

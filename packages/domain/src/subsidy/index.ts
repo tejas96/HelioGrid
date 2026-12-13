@@ -19,6 +19,7 @@ export { IN_SUBSIDY, INCENTIVE_RECEIVERS } from './pack';
 export { subsidyPackOf } from './pack-schema';
 export type { IncentiveOffer, IncentiveProject } from './path';
 export {
+  incentiveCapKw,
   isIncentiveOffered,
   isIncentiveStageSkippable,
   isSubsidyAvailable,

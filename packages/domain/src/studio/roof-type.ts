@@ -1,10 +1,10 @@
 import type { MeasurementSystem } from '../format/pack';
-import { cornerRoom, GROUND_REACH_M, ROOFS_MAX, type Roof, type StudioDocument } from './document';
+import { cornerRoom, ROOFS_MAX, type Roof, type StudioDocument } from './document';
 
 /** A typed roof is a rectangle. */
 const TYPED_CORNERS = 4;
 
-import type { GroundPoint } from './ground';
+import { GROUND_REACH_M, type GroundPoint } from './ground';
 import { entryOf, entryRead, type LengthEntry, pairOf, pairOnItsWay } from './roof-entry';
 import { LENGTH_MAX_M, LENGTH_MIN_M } from './roof-length';
 import { roofsOverlap } from './roof-shape';

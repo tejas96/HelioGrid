@@ -6,7 +6,7 @@ import {
   type SaveSite,
   studioContract,
 } from '@heliogrid/contracts';
-import { can } from '@heliogrid/domain';
+import { can, roofFactsOf } from '@heliogrid/domain';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type { Act } from '../../common/auth/session-context';
 import { CreationReplies, creationKeyOf } from '../../common/creation-key';
@@ -43,7 +43,8 @@ export class StudioService {
   async detail(reader: LeadReader, designId: string): Promise<DesignDetail> {
     const facts = await this.designs.factsOf(reader, designId);
     if (facts === null) throw new NotFoundException('No such design.');
-    return designDetailOf(facts, can(reader.roles, DESIGN));
+    const pack = await this.settings.packOf(reader.tenantId);
+    return designDetailOf(facts, pack, can(reader.roles, DESIGN));
   }
 
   /** The lead's next design, or the one an earlier send with the same retry key made. */
@@ -56,7 +57,9 @@ export class StudioService {
   ): Promise<DesignDetail> {
     const route = studioContract.create;
     const key = creationKeyOf(headers, act.actorUserId, route, { leadId, ...body });
-    const outcome = await this.writes.create(reader, leadId, body, key, act);
+    const { formats } = await this.settings.packOf(reader.tenantId);
+    const facts = roofFactsOf(formats);
+    const outcome = await this.writes.create(reader, leadId, body, facts, key, act);
     switch (outcome.outcome) {
       case 'not-found':
         throw new NotFoundException('No such lead.');

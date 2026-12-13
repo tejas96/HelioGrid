@@ -1,3 +1,5 @@
+import type { SliderNudge } from './Slider.types';
+
 /**
  * Snap to the step, keeping the step's own decimal precision — 0.1 steps must not accumulate
  * float dust into "1.7000000000000002" on a value a surveyor reads.
@@ -50,13 +52,7 @@ export function formatValue(
 }
 
 /** One step from `value` in `direction` (−1 or +1), snapped and held inside the range. */
-export function nudged(
-  value: number,
-  direction: number,
-  min: number,
-  max: number,
-  step: number,
-): number {
+function nudged(value: number, direction: number, min: number, max: number, step: number): number {
   return clampToRange(value + direction * step, min, max, step);
 }
 
@@ -84,7 +80,7 @@ const ON_TICK = 0.5;
  * − or + where the track has named ticks: the next tick beyond the value that way; `null` past
  * the last, so the stepper rests.
  */
-export function tickNudged(
+function tickNudged(
   value: number,
   direction: number,
   ticks: readonly { readonly value: number }[],
@@ -97,6 +93,28 @@ export function tickNudged(
       ? values.find((tick) => tick > value + near)
       : values.reverse().find((tick) => tick < value - near);
   return next ?? null;
+}
+
+/**
+ * Where − or + takes the value: to the next tick where the track has them and `nudge` follows them,
+ * else by one step; `null` past the last tick.
+ */
+export function stepped(
+  value: number,
+  direction: -1 | 1,
+  track: {
+    readonly ticks: readonly { readonly value: number }[] | undefined;
+    readonly nudge: SliderNudge;
+    readonly min: number;
+    readonly max: number;
+    readonly step: number;
+  },
+): number | null {
+  const { ticks, nudge, min, max, step } = track;
+  if (nudge === 'step' || ticks === undefined || ticks.length === 0) {
+    return nudged(value, direction, min, max, step);
+  }
+  return tickNudged(value, direction, ticks, step);
 }
 
 /** The ticks on the track, each with its place in percent; a tick off the track is left out. */

@@ -1,3 +1,4 @@
+export { equatorBearing } from './compass';
 export {
   COORDINATE_FAULTS,
   type CoordinateFault,
@@ -14,7 +15,6 @@ export {
   CORNERS_TOTAL_MAX,
   cornerRoom,
   EMPTY_STUDIO_DOCUMENT,
-  GROUND_REACH_M,
   lengthHeld,
   type NoPictureReason,
   PICTURE_CHOICES,
@@ -44,6 +44,7 @@ export {
   type StudioDocument,
   shownPicture,
 } from './document';
+export { drawingCopied } from './drawing-copied';
 export * from './dxf-pairs';
 export * from './dxf-read';
 export * from './edit-turn';
@@ -80,6 +81,8 @@ export { outlineCorners } from './outline-corners';
 export * from './own-picture';
 export * from './own-picture-acts';
 export * from './own-picture-lay';
+export { panelsToCentimetre } from './panel-places';
+export * from './panels';
 export * from './pdf-page-pick';
 export * from './picture-lean';
 export * from './picture-places';
@@ -160,6 +163,7 @@ export {
   TURN_SNAP_DEGREES,
 } from './roof-move';
 export { penCrossOf, penCrossSpansOf } from './roof-pen-cross';
+export { historyWithRiders, withRiders } from './roof-riders';
 export {
   between,
   CORNER_GAP_M,
@@ -269,16 +273,7 @@ export * from './sky-ground';
 export * from './sky-ground-tiles';
 export { boxWithoutStrip, creditStripOf } from './sky-picture-credit';
 export { changeStepOf, type StepWalks, undoRedoIn } from './step-history';
-export {
-  STEP_LOCKS,
-  STUDIO_STEPS,
-  type StepInHand,
-  type StepLock,
-  type StepPlace,
-  type StudioStep,
-  stepRail,
-  stepShows,
-} from './steps';
+export * from './steps';
 export { STUDIO_CHANGES, type StudioChange, studioChangeOf } from './studio-change';
 export { type SunPosition, sceneSunAt, sunAt, towardSunOf } from './sun';
 export {

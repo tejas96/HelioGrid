@@ -7,7 +7,8 @@
  * package a device bundles. Their TYPES stay on the index: a screen renders what the server sent.
  *
  * Belongs here: a function that computes a money figure — even one that returns only a verdict
- * about it — and a business-identifier formatter when one is written. Never here: a pack, a
+ * about it —, a business-identifier formatter when one is written, and what the api alone asks of an
+ * outside source. Never here: a pack, a
  * formatter, a reducer, anything a screen needs.
  */
 
@@ -18,6 +19,7 @@ export { resolveCatalogItem } from './catalog/resolve';
 export { addOnVerdict, overageAddOns } from './commerce/overage-amounts';
 export { PREVIEW_CONTRACT_VALUE, previewTrancheAmounts } from './commerce/tranche-preview';
 export { judgeLeadImportRows, readLeadImportRow } from './crm/lead-import-rows';
+export { ENERGY_PLANE_FACINGS_DEG, ENERGY_PLANE_TILTS_DEG } from './format/energy-source';
 export { amountBeforeRate, applyRate, proportionOf } from './money/basis-points';
 export { reconcileMinorUnits, resolvePayable } from './money/equation';
 export {
@@ -40,7 +42,7 @@ export { generateVerdict } from './proposals/checklist';
 export { pipelineForecast } from './proposals/forecast';
 export { proposalMoney, tranchesTotal } from './proposals/money';
 export { proposalNumberOf } from './proposals/number';
-export { proposalEmi, proposalSavings } from './proposals/projections';
+export { proposalEmi, proposalSavings, unitsOfBill } from './proposals/projections';
 export {
   fieldSetEnvelopeOf,
   fieldSetOf,
@@ -50,6 +52,7 @@ export {
 export {
   DEFAULT_EFFICIENCY_PERCENT,
   newDraftFieldSet,
+  newDraftYearlyKwhPerKwp,
   paymentFromTemplate,
   templateFilledSteps,
   timelineFromTemplate,

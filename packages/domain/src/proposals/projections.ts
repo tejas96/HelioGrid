@@ -58,19 +58,29 @@ export interface ProposalSavings {
 }
 
 /**
+ * The units a bill pays for at a tariff; `null` at a tariff of nothing. The one reading of a bill as
+ * energy: a proposal's saving is capped by it, and a design opens at the panels that cover it.
+ */
+export function unitsOfBill(bill: MinorUnits, tariffPerKwh: MinorUnits): number | null {
+  return tariffPerKwh <= 0 ? null : bill / tariffPerKwh;
+}
+
+/**
  * One month's saving (`T-M06-033`): the units used on site at the tariff, the rest at the export
  * rate, and never more than the bill where the bill is known — a system cannot save what was never
  * being paid.
  */
 function monthSaving(input: SavingsInput, kwh: number): MinorUnits {
   const { tariffPerKwh } = input.financials;
-  if (input.monthlyBill === null || tariffPerKwh <= 0) return amountForQuantity(tariffPerKwh, kwh);
-  const usedOnSite = Math.min(kwh, input.monthlyBill / tariffPerKwh);
+  const { monthlyBill } = input;
+  const billed = monthlyBill === null ? null : unitsOfBill(monthlyBill, tariffPerKwh);
+  if (monthlyBill === null || billed === null) return amountForQuantity(tariffPerKwh, kwh);
+  const usedOnSite = Math.min(kwh, billed);
   const earned = sumMinorUnits([
     amountForQuantity(tariffPerKwh, usedOnSite),
     amountForQuantity(input.exportRatePerKwh, kwh - usedOnSite),
   ]);
-  return earned > input.monthlyBill ? input.monthlyBill : earned;
+  return earned > monthlyBill ? monthlyBill : earned;
 }
 
 /** `1 + r + r² + …` over `years` terms: what a yearly figure growing at `rise` adds up to. */

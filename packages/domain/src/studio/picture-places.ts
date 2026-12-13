@@ -7,6 +7,7 @@ import {
   type StudioDocument,
 } from './document';
 import type { GroundPoint } from './ground';
+import { panelsPlaced } from './panel-places';
 import { roofPlaced, roofToCentimetre } from './roof-move';
 
 /**
@@ -24,8 +25,13 @@ export type PicturePick = PictureChoice | 'straight_down';
 export const NO_SHIFT: GroundPoint = { east: 0, north: 0 };
 const CM = 100;
 const toCm = (metres: number) => Math.round(metres * CM) / CM;
-/** Corners each kept to the centimetre may differ from one step by up to a centimetre. */
-const STEP_TOLERANCE_M = 0.011;
+/** A roof moved by less than this did not move: a corner kept to the centimetre steps by itself. */
+const STEP_LEAST_M = 0.011;
+/**
+ * Two corners each rounded to the centimetre, as a turned roof's are on a picture switched to, may
+ * step up to a centimetre apart on both axes: the diagonal of that, and a little over.
+ */
+const STEP_APART_M = 0.015;
 
 /** The picture whose places `roofs` hold now; a design from before places per picture, its own. */
 export function placesShownOf(document: StudioDocument): PicturePlace {
@@ -70,9 +76,29 @@ export function roofsOn(document: StudioDocument, place: PicturePlace): readonly
   return document.roofs.map((roof) => shifted(roof, roofShiftOn(document, roof, place)));
 }
 
-/** The design with each roof at its place on `place`: an older state read beside the one shown. */
+/**
+ * The design with each roof at its place on `place`, its panels with it: an older state read beside
+ * the one shown. The things stand where `objectsAtPlaces` reads them.
+ */
 export function documentOn(document: StudioDocument, place: PicturePlace): StudioDocument {
-  return { ...document, roofs: roofsOn(document, place) };
+  const roofs = roofsOn(document, place);
+  const { panels } = document;
+  if (panels === undefined || place === placesShownOf(document)) return { ...document, roofs };
+  const shifts = new Map(
+    document.roofs.map((roof) => [roof.id, roofShiftOn(document, roof, place)]),
+  );
+  return {
+    ...document,
+    roofs,
+    panels: panelsPlaced(panels, (id) => {
+      const by = shifts.get(id);
+      if (by === undefined) return undefined;
+      return {
+        place: (p) => ({ east: p.east + by.east, north: p.north + by.north }),
+        turnDeg: 0,
+      };
+    }),
+  };
 }
 
 /** A roof at its place on `place`. */
@@ -166,11 +192,13 @@ export function stepOf(was: Roof, now: Roof): GroundPoint | null {
     return null;
   }
   const step = { east: moved.east - first.east, north: moved.north - first.north };
-  if (Math.hypot(step.east, step.north) < STEP_TOLERANCE_M) return null;
+  if (Math.hypot(step.east, step.north) < STEP_LEAST_M) return null;
   const whole = was.corners.every((corner, i) => {
     const to = now.corners[i] as GroundPoint;
+    // A corner that stood still says one corner was pulled, however short the pull.
+    if (to.east === corner.east && to.north === corner.north) return false;
     const off = Math.hypot(to.east - corner.east - step.east, to.north - corner.north - step.north);
-    return off < STEP_TOLERANCE_M;
+    return off < STEP_APART_M;
   });
   return whole ? step : null;
 }

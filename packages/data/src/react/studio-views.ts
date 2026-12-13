@@ -3,8 +3,8 @@ import {
   type History,
   historyAfter,
   historyWithObjectPlaces,
-  historyWithObjectsRiding,
   historyWithPlacesKept,
+  historyWithRiders,
   type LidarEvent,
   type PictureChoice,
   pictureSwitched,
@@ -105,11 +105,12 @@ export function changeOf(
 ): (next: History<StudioDocument>) => boolean {
   return (next) => {
     if (!editable || next === latest.current) return false;
-    // A thing rides with its roof in the same step (`T-M05-003`), so one Undo brings both back;
-    // a thing on the ground goes to its place on a picture switched to, in the same step too.
+    // What stands on a roof — a thing, a row of panels — rides with it in the same step
+    // (`T-M05-003`, `T-M05-004`), so one Undo brings both back; a thing on the ground goes to its
+    // place on a picture switched to, in the same step too.
     const kept = historyWithObjectPlaces(
       latest.current,
-      historyWithObjectsRiding(latest.current, historyWithPlacesKept(latest.current, next)),
+      historyWithRiders(latest.current, historyWithPlacesKept(latest.current, next)),
       facts,
     );
     // Roofs and things each fit at their caps, but not both at once: a change whose save would pass

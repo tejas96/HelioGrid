@@ -246,15 +246,10 @@ source the scene uses shows its credit line.
 - part i: Street View on the server key. Street photo sources to weigh with the owner when part i starts (owner ruling 2026-11-26: every option on the table, checked live for coverage, sharpness, date, price and terms before the pick; the user finds them in place while working): Google Street View (Maps JavaScript panorama on the public key, the metadata call to find the best photo for each side); Mapillary (open, crowd-sourced, free API; coverage in India unchecked); KartaView (open; coverage unchecked); Apple Look Around (whether MapKit JS allows it on the web is unchecked); the company's own photo or 360° photo with its GPS and compass.
 - Google test data: refreshed or deleted — Pune by 13 Dec; Sangli and the 10 AI roofs by 18 Dec; the 19 Nov tests by 19 Dec.
 
-**For the Panels step's task, when it is written:** panels are placed per roof by themselves — each
-roof matched to Google's roof faces for it, with Google's panel layout and sun as the start — so
-every roof says how many panels it holds and where; a person then changes what they want. A
-person can keep part of a terrace free (for drying clothes, or a floor to be added later), and a
-raised frame keeps the terrace under it usable. Each roof that stands on another (a stair room, an open shed) says whether panels go on top of it or keep clear of it, as Reslink's structures do. A thing that blocks panels may let a raised frame bridge over it (the POC's Bridging: Panels may bridge above, Must stay open to the sky, the clearance above it), flagged for the engineer; the Objects step's Make it a roof turns a thing's outline into a roof of its own, its height set in the Roof step.
+**The Objects step** is `T-M05-003` and **the Panels step** is `T-M05-004`, both below; the notes this
+task kept for them are folded into them.
 
-**The Objects step** is `T-M05-003`, below; the notes this task kept for it are folded into it.
-
-**Not in this task:** the Objects step (`T-M05-003`), the Panels, Wiring and Result steps; the block-8 tasks parked for the
+**Not in this task:** the Objects step (`T-M05-003`), the Panels step (`T-M05-004`), the Structure, Wiring and Result steps; the block-8 tasks parked for the
 studio and the `M08-41` and `F6-10` proofs (they need panels and wiring); ground-mount designs;
 the laser meter (a button only if the Bosch or Leica kit lets an app read the length); the 100 MW
 scale test, the shade numbers, the planned panels in the road view, and the panels an edit cuts
@@ -281,7 +276,7 @@ lead today: `F2.M02.lead-visibility`, `F2.M05.approve-designs`). A second map be
 - **The step opens in 3D.** Found things stand as see-through (glass) models with a ring: plain = sure, dashed amber = check. The Found message is the foot's one note, with Add all (the main act) and Check one by one (Keep, Remove, Change kind).
 - **Tools in this step only:** +, the Objects list, Undo, Redo, Sun, View and zoom. No Draw a roof, Clear corners, Roofs, LiDAR, Road view and no Magnet button: the pull is always on, and a typed length places exactly.
 - **A picked thing has one small bar at the foot:** its name with Size, Copy, Rows, Mirror, Best spot and Delete — never floating buttons or a More menu ("keep simple like Reslink, easily visible, small and proper"). On a phone it stands alone at the foot, each act an icon without its word, each a full 44 px target.
-- **The sheet:** Width, Height and Keep clear (a tap on a row opens its slider, `T-M05-002` *Values*) and two switches, Casts shadow and Blocks panels, as Reslink has them. The kind sets the switches at the start; Keep clear starts from the market rule, or 0.5 m.
+- **The sheet:** Width, Height and Keep clear (a tap on a row opens its slider, `T-M05-002` *Values*) and two switches, Casts shadow and Blocks panels, as Reslink has them. The kind sets the switches at the start; Keep clear starts from the kind: 0.3 m for a tank and a dish, which a walkway serves (`T-M05-004`), 0.5 m for every other.
 - **Sun thief:** with the Sun on, a picked thing shows a small label with the share of the roof's sun in a year it takes, as a percent.
 - **No tier word in the studio** (`T-M05-002` *Values*): each size and height stores its source tier — the scan's `derived`, the kind's `assumed`, a person's `estimated` — and the studio shows none.
 
@@ -336,3 +331,77 @@ DONE WHEN — chunk 6, every state:
 - The roof step's own flows still work: draw, edit, Sun, LiDAR, Road view.
 
 **Not in this task:** panels kept off the keep-clear bands and the things that block panels (the Panels step reads them); the Result step's list of switches a person turned off (it reads `objectsTurnedOff`); the AI setup's own object finds (part h); a see-through strip in a factory's sheet roof is placed here as a Skylight row and marked fragile for the installer packet when that packet is written.
+
+---
+
+### T-M05-004 · The Panels step — the right number of panels on this roof, offered first and changed by hand
+**Type:** screen · **Tier:** P0
+**Status:** planned
+**PRD rows:** M04-07 (P0) — the remote design's ten-minute path: the layout a proposal's size and energy rest on
+**DESIGN:** SCR-M05-04
+**Why:** a rep on a phone on a hot terrace, or a design engineer on a laptop, puts the right number of panels on this roof, sees that it is true, and goes on: one card opens with a finished layout and one yes, and every other act is behind a tap on the thing it changes.
+**Sample:** the Panels step page, <https://claude.ai/artifact/Jhu37W6wxBaD8KaFdT3ym4>, sample A, "Pick a picture" — 129 decisions and the 17 added pictures, phone and desktop, light and dark, approved by the owner on 2026-12-13 with this plan.
+**Depends on:** `T-M05-002` (the roof's faces, part g's site data and the one shade model), `T-M05-003` (what stands on the roof).
+
+#### Owner rulings (2026-12-12 and 2026-12-13)
+- **Nothing is placed by itself.** The layout is offered as glass panels with one yes and ×; each yes is one Undo.
+- **Parts of a big design come with ground mount,** not before this step: every row names its roof, so parts can be added later without a change to rows. One save holds about 17 MW of crowded roofs.
+- **₹ shows only to a person who may see prices** in the catalog, and the ₹ of a tall frame waits for the Structure step.
+- **The edge gap is changed only in the Roof step;** here it shows, with a way there. Its word becomes "Edge gap" in both steps (the Roof step says "Setback" until PR 2).
+- **A person types the size in kWp as well as in panels:** "3 kW" gives the most panels whose printed kWp is not over 3.
+- **Google's panel layout is not used.** It lays out its own panel size and knows no tank, path or typed roof; PVGIS stays the only energy source (`07-integrations.md` §1).
+- **A tank and a dish keep 0.3 m,** because a walkway serves each. **An AC unit and a water heater keep 0.5 m:** the fan blows its air out in front, and the heater needs the winter sun itself. A gap a person typed stays.
+- **One walkway width, 0.60 m:** between rows, to a tank and across. An open edge — no wall or rail of at least 1.0 m — is never a way.
+
+#### PR 1 — Ready (no new screen)
+The design document's schema is `.strict()`, so every reader takes `panels` one release before any studio writes it (`CLAUDE.md` §8). PR 2 merges only after PR 1 is released.
+
+DONE WHEN — PR 1:
+- The document reads an optional `panels`: panel models with their facts copied in; rows of panels, each with its tilt, its low edge, its gap and how it is held, so an old design never moves when a market fact does; the card's last choices for each roof; areas kept free; safety items; and the size a person typed. A document with it reads back as it was sent, a key this release does not know included; one without it sends no `panels` key. A repeated id, a number past its range or a list past its cap is refused; a row, an area or an item that names a roof or a panel model that is gone is kept, not drawn, and dropped by the next change.
+- Panels follow their roof in the same Undo step: a roof moved or turned takes its rows, areas and safety items with it, on every picture and when the app lines it up with the scan; a roof deleted takes them; a roof reshaped, raised, joined with one just drawn or parted leaves them where they stand; a first true length, on a photo or a plan, stretches where they stand and keeps each panel its size.
+- A site pin fixed by a few metres carries them back with their roof; a pin moved to another site clears them and keeps the design's main panel.
+- `GET /designs/:id/sun-yield` says what 1 kWp makes in a year at the site after the proposal's own losses, and how that changes with the tilt and the direction. Any member who may read the design's lead may ask; 401 with no session, 404 for a lead out of their scope or another company's. The best plane faces south in Pune and Munich and north in Sydney. Each plane is asked of PVGIS once per place, and the answer never waits for it; a source that is down leaves the market's built-in figure, or none, and the api stays up.
+- The design tells the studio what its host knows of the need: the units the customer's bill pays for and the market tariff they are read at, the bill, whether it is a home, the marks the incentive asks for and the size it stops growing at. The studio computes no money.
+- A copy of a design opens with the same roofs, things and panels. The company's own photo and plan stay with the design they were added to.
+- The market pack holds the panel facts (`format/panel-facts.ts`), each with a default.
+- The step list shows Structure between Panels and Wiring, locked.
+
+#### PR 2 — the step (one commit per chunk)
+DONE WHEN — chunk 1, the maths: the energy source is asked for a 90° tilt too, before a steep side or a wall takes a panel, and the shade model reads the panels at their true places; on every saved test design the fill leaves no fault, no panel a person cannot reach, and never fewer panels than the plain grid, inside the speed budgets (a house 0.5 s, 1,500 panels 2 s, 5,000 panels 5 s on a laptop); an unshaded best-tilt design is within 1 % of the proposal's kWh for the same size.
+
+DONE WHEN — chunk 2, open, pick and place: the step opens from the rail; the picker, its filters, all numbers and a company's own panel; the card with its four layouts, or a sloped roof's sides; how the roof holds the panels; the slider that steps by one and the two typed boxes; the load line; "Show where people come up"; the pill with the panel, the count, kWp and kWh. A roof that takes no panels says why.
+
+- Each roof that stands on another (a stair room, an open shed) says whether panels go on top of it or keep clear of it; panels go on a shed, never under it, and on a stair room only with a rail.
+- A thing that blocks panels may let a raised row pass over it — a tank, an AC unit, a water heater, with the clearance above it, for the engineer's sign — or must stay open to the sky: a hatch, a skylight, a vent, a chimney. The Objects step's Make it a roof turns a thing's outline into a roof that can hold panels itself.
+- The key D starts no roof drawing inside the Objects or the Panels step.
+
+DONE WHEN — chunk 3, the roof changed after: rows that no longer fit are marked, the app asks once, and nothing is taken out without a yes; the earlier step says how many, and Back to Panels leads back.
+
+DONE WHEN — chunk 4, change rows: drag, turn, pull an end, take a panel out or put one in, another panel, copy, split, lock, delete, a typed distance, the keys, and the same in 3D; every act is one Undo, a locked row refuses, and a drag holds 60 frames a second on a laptop and 30 on a phone with 1,500 panels.
+
+DONE WHEN — chunk 5, why empty and more room: every empty place answers a tap with its true reason and at most one way out; each More room picture's count is what its yes places.
+
+DONE WHEN — chunk 6, tilt, gaps and safety: the model moves with each slider; a walkway, a rail, a lifeline, a lightning rod and an area kept free (for drying clothes, or a floor to be added later).
+
+DONE WHEN — chunk 7, many at once: all rows grouped by roof, many picked by a box or all, one panel, a block, a drawn area; a list of 600 rows scrolls without a stop.
+
+DONE WHEN — chunk 8, sun on each panel and later changes: each panel's share, a limit that takes shady ones out, another panel or another layout later with the rows a person changed kept, and newer catalog numbers offered.
+
+DONE WHEN — chunk 9, every state, everywhere: each picture of the page beside the running screen at 1280 and 375 wide; light, dark and field mode; Hindi and Marathi; the keyboard alone; the planned panels in the Road view; a person who may only look sees the panels, the sun and the list and can change nothing; 10 MW on roofs opens, pans and saves inside the budgets.
+
+**Settle before chunk 2** — each is the owner's, and none changes what PR 1 saves:
+- what a home's bill pays for: one flat tariff (₹9.50) reads ₹7,500 as 789 units, where Maharashtra's home slabs of April 2026 give about 553 (MERC Case 75 of 2025) — slabs for each power company in the market pack, or only the tariff said on the card;
+- a subsidy home with no bill and no load: the first count that reaches 3 kW, or never over it — the subsidy is paid on the panels' kWp;
+- a wall nobody confirmed (the app's own first guess is 1.0 m, just the height that stops a fall): said on the card, or only in the Result step;
+- Walk under in Maharashtra: panels up to 1.8 m over a terrace need no building permission (UDCPR), and Walk under stands at 2.74 m — said on the card or not;
+- the low edge of plain rows: MNRE's 600 mm is at the lowest point of the structure, ours at the panel, and the steel hangs 60 to 130 mm lower — 0.75 m, or 0.60 m;
+- a housing society, which the subsidy pays by another rule than a home.
+
+#### Notes this step leaves for later work
+- **The Structure step** (its own step, owner ruling 2026-12-13): the steel's shapes, leg spacing and moving a leg, rails and braces, a lightning rod near a row (never on the mounting structure: MNRE 318/17/2024, 8.2.1), the ₹ of steel and of a tall frame, a way to clean a tall frame, and the plain legs this step draws until then. A row keeps its tilt and its low edge's height; the steel follows them.
+- **The Wiring step:** strings, inverter, battery and cable; two panel models stay on separate strings.
+- **The Result step:** the parts list; the 3D view shared and exported; the energy report; kWp on the lead's design card; the catalog release and the pack version stamped on an output (`F8-14`, `M01-43`); and for the sign-off: the switches a person turned off (`objectsTurnedOff`), what a person chose against the rule (shady places, closer rows, panels on a stair room), an edge used as a way because of a wall nobody confirmed, and the panels that need an engineer's sign (Walk under, rows over a thing, rows lifted to the upper roof's level). The app never says a frame is strong enough (`F8-25`).
+- **The AI roof setup** (`T-M05-002h`): a panel's datasheet PDF read by AI.
+- **Carport, water and wall** (`T-M05-002i`): their panels use this step's rows. **Ground mount** comes after every rooftop step, with parts.
+
+**Not in this task:** a design's panels in a proposal (`T-M06-021`, parked).

@@ -151,7 +151,6 @@ export {
   COMPASS_WAYS,
   type CompassWay,
   compassOf,
-  equatorBearing,
   formPicksOf,
   gableTurnedFor,
   glassSideOf,

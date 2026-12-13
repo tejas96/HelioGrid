@@ -340,7 +340,7 @@ A relationship appears once, in the domain of its child (reference-holding) enti
 | From (parent) | Relationship | To (child) | Cardinality | Required? | Delete behavior | PRD refs |
 |---|---|---|---|---|---|---|
 | lead | holds design variants of | design | 1:N | yes | Design delete confirms and states what is removed; retention PRD silent | — |
-| design | duplicated_from (variant lineage) | design | 1:N | no | Lineage kept and visible; copy fully independent (no approval, ticks, image refs) | — |
+| design | duplicated_from (variant lineage) | design | 1:N | no | Lineage kept and visible; copy fully independent: it starts with the source's drawing — roofs, things, panels, the site's answers — and takes no approval, no ticks, and not the company's own photo or plan (`T-M05-004`) | — |
 | survey_version | is pinned survey input of | design | 1:N | no — V2-onward: no survey exists in V1, so the pin is null, and a null pin is neither staleness nor a block | Superseding never rewrites the design; nothing auto-applied. The review-needed marker and draft-send block stay live, but they can only fire for a design that actually pinned a version | M04-63/64, M04-66 |
 | catalog_release | is pinned by | design | 1:N | yes | Archived items never break references; releases stay resolvable | M01-42/43, F8-14 |
 | price_book_version | is pinned by | design | 1:N | yes | Versions kept forever — sent outputs keep their rate version (F8-15) | F8-14/15 |
@@ -1009,6 +1009,12 @@ erDiagram
   DESIGN_SIGNOFF ||--o{ SIGNOFF_COMMENT : "return carries"
 ```
 
+The drawing is one stored document per design, `design_document` (`0072`), saved whole on each change
+and counted by its version: the roofs, the things on and round them, and the panels on them. Its shape
+is `packages/domain/src/studio/document.ts`, read by `packages/contracts/src/studio/document.ts`; a
+part a release adds is read one release before any studio writes it. Panels are kept as rows, never one
+by one, with each panel model's facts copied in, so a design never changes when the catalog does.
+
 ### 4.8 Proposals, sales execution & voice
 
 **As built (migrations `0065`, `0069`; `packages/db/src/schema/proposal.ts`).** The diagram below
@@ -1027,8 +1033,9 @@ rendering), null until the first Generate. `proposal` also carries the position 
 latest and shared version, the answer, the first open, the payable — each written by the act that
 appends its record. `proposal_share`, `saved_part` (the company's cable, electrical and structure
 parts; each change an audit entry, `saved_parts.*`, `0069`) and the global `energy_estimate` (the
-energy source's twelve monthly yields per kWp for a point, readable reference data) are tables the
-diagram does not draw. The lead gains its site (address, area, district), its sanctioned load and
+energy source's twelve monthly yields per kWp for a point) and `energy_plane_yield` (its year for one
+tilt and direction at a point, `0076`), both readable reference data, are tables the diagram does not
+draw. The lead gains its site (address, area, district), its sanctioned load and
 its supply phase; the proposal template gains its cover picture.
 
 ```mermaid

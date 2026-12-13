@@ -1,7 +1,6 @@
 import type { PicturePlace, Roof, StudioDocument } from './document';
 import type { GroundPoint } from './ground';
 import type { History } from './history';
-import { objectsRiding } from './objects-ride';
 import {
   NO_SHIFT,
   placesKept,
@@ -14,6 +13,7 @@ import {
   stepsBy,
 } from './picture-places';
 import type { ValueSetter } from './roof-parts';
+import { withRiders } from './roof-riders';
 import { sameCorners } from './roof-scene-motion';
 
 /**
@@ -147,9 +147,8 @@ export function historyWithTruePlaces(
     );
   // What stands on a roof goes with it, in every state the roof moves in, so an Undo or a Redo
   // never finds a thing off its roof.
-  const placed = (state: StudioDocument) =>
-    objectsRiding(state, withTruePlaces(state, atFit(state)));
-  const present = objectsRiding(now, withTruePlaces(now, moves));
+  const placed = (state: StudioDocument) => withRiders(state, withTruePlaces(state, atFit(state)));
+  const present = withRiders(now, withTruePlaces(now, moves));
   if (present === now) return history;
   return {
     ...history,

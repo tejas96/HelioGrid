@@ -244553,6 +244553,37 @@
                             "tile"
                           ],
                           "nullable": true
+                        },
+                        "monthlyUnitsKwh": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "tariffPerKwh": {
+                          "type": "string",
+                          "pattern": "^-?\\d{1,12}(\\.\\d{1,3})?$"
+                        },
+                        "monthlyBill": {
+                          "type": "string",
+                          "pattern": "^-?\\d{1,12}(\\.\\d{1,3})?$"
+                        },
+                        "currencyCode": {
+                          "type": "string",
+                          "minLength": 3,
+                          "maxLength": 3
+                        },
+                        "isHome": {
+                          "type": "boolean"
+                        },
+                        "marksFirst": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "incentiveCapKw": {
+                          "type": "number",
+                          "minimum": 0,
+                          "exclusiveMinimum": 0
                         }
                       },
                       "required": [
@@ -245332,6 +245363,37 @@
                             "tile"
                           ],
                           "nullable": true
+                        },
+                        "monthlyUnitsKwh": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "tariffPerKwh": {
+                          "type": "string",
+                          "pattern": "^-?\\d{1,12}(\\.\\d{1,3})?$"
+                        },
+                        "monthlyBill": {
+                          "type": "string",
+                          "pattern": "^-?\\d{1,12}(\\.\\d{1,3})?$"
+                        },
+                        "currencyCode": {
+                          "type": "string",
+                          "minLength": 3,
+                          "maxLength": 3
+                        },
+                        "isHome": {
+                          "type": "boolean"
+                        },
+                        "marksFirst": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "incentiveCapKw": {
+                          "type": "number",
+                          "minimum": 0,
+                          "exclusiveMinimum": 0
                         }
                       },
                       "required": [
@@ -246173,6 +246235,37 @@
                             "tile"
                           ],
                           "nullable": true
+                        },
+                        "monthlyUnitsKwh": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "tariffPerKwh": {
+                          "type": "string",
+                          "pattern": "^-?\\d{1,12}(\\.\\d{1,3})?$"
+                        },
+                        "monthlyBill": {
+                          "type": "string",
+                          "pattern": "^-?\\d{1,12}(\\.\\d{1,3})?$"
+                        },
+                        "currencyCode": {
+                          "type": "string",
+                          "minLength": 3,
+                          "maxLength": 3
+                        },
+                        "isHome": {
+                          "type": "boolean"
+                        },
+                        "marksFirst": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "incentiveCapKw": {
+                          "type": "number",
+                          "minimum": 0,
+                          "exclusiveMinimum": 0
                         }
                       },
                       "required": [
@@ -248686,6 +248779,781 @@
                               "additionalProperties": false
                             }
                           }
+                        },
+                        "panels": {
+                          "type": "object",
+                          "properties": {
+                            "kinds": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "item": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "nullable": true
+                                  },
+                                  "brand": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 120
+                                  },
+                                  "model": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 120
+                                  },
+                                  "marks": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 40
+                                    },
+                                    "maxItems": 10
+                                  },
+                                  "spec": {
+                                    "type": "object",
+                                    "properties": {
+                                      "watt": {
+                                        "type": "number",
+                                        "minimum": 1,
+                                        "maximum": 2000,
+                                        "nullable": true
+                                      },
+                                      "lengthMm": {
+                                        "type": "number",
+                                        "minimum": 200,
+                                        "maximum": 5000,
+                                        "nullable": true
+                                      },
+                                      "widthMm": {
+                                        "type": "number",
+                                        "minimum": 200,
+                                        "maximum": 5000,
+                                        "nullable": true
+                                      },
+                                      "technology": {
+                                        "type": "string",
+                                        "maxLength": 40,
+                                        "nullable": true
+                                      },
+                                      "weightKg": {
+                                        "type": "number",
+                                        "minimum": -1000,
+                                        "maximum": 10000,
+                                        "nullable": true
+                                      },
+                                      "vocV": {
+                                        "type": "number",
+                                        "minimum": -1000,
+                                        "maximum": 10000,
+                                        "nullable": true
+                                      },
+                                      "vmpV": {
+                                        "type": "number",
+                                        "minimum": -1000,
+                                        "maximum": 10000,
+                                        "nullable": true
+                                      },
+                                      "iscA": {
+                                        "type": "number",
+                                        "minimum": -1000,
+                                        "maximum": 10000,
+                                        "nullable": true
+                                      },
+                                      "impA": {
+                                        "type": "number",
+                                        "minimum": -1000,
+                                        "maximum": 10000,
+                                        "nullable": true
+                                      },
+                                      "tempCoeffVocPct": {
+                                        "type": "number",
+                                        "minimum": -1000,
+                                        "maximum": 10000,
+                                        "nullable": true
+                                      },
+                                      "tempCoeffPmaxPct": {
+                                        "type": "number",
+                                        "minimum": -1000,
+                                        "maximum": 10000,
+                                        "nullable": true
+                                      },
+                                      "bifacialityPct": {
+                                        "type": "number",
+                                        "minimum": -1000,
+                                        "maximum": 10000,
+                                        "nullable": true
+                                      },
+                                      "warrantyYears": {
+                                        "type": "number",
+                                        "minimum": -1000,
+                                        "maximum": 10000,
+                                        "nullable": true
+                                      }
+                                    },
+                                    "required": [
+                                      "watt",
+                                      "lengthMm",
+                                      "widthMm",
+                                      "technology",
+                                      "weightKg",
+                                      "vocV",
+                                      "vmpV",
+                                      "iscA",
+                                      "impA",
+                                      "tempCoeffVocPct",
+                                      "tempCoeffPmaxPct",
+                                      "bifacialityPct",
+                                      "warrantyYears"
+                                    ],
+                                    "additionalProperties": true
+                                  },
+                                  "filledIn": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                                    },
+                                    "maxItems": 40
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "item",
+                                  "brand",
+                                  "model",
+                                  "marks",
+                                  "spec",
+                                  "filledIn"
+                                ],
+                                "additionalProperties": true
+                              },
+                              "maxItems": 20
+                            },
+                            "setups": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "on": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "hold": {
+                                    "type": "string",
+                                    "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                                  },
+                                  "lie": {
+                                    "type": "string",
+                                    "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                                  },
+                                  "way": {
+                                    "type": "string",
+                                    "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                                  },
+                                  "want": {
+                                    "type": "object",
+                                    "properties": {
+                                      "count": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 100000
+                                      },
+                                      "setBy": {
+                                        "type": "string",
+                                        "enum": [
+                                          "system",
+                                          "person"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "count",
+                                      "setBy"
+                                    ],
+                                    "additionalProperties": true
+                                  },
+                                  "shady": {
+                                    "type": "boolean"
+                                  },
+                                  "closer": {
+                                    "type": "boolean"
+                                  },
+                                  "over": {
+                                    "type": "boolean"
+                                  },
+                                  "levelWith": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "none": {
+                                    "type": "boolean"
+                                  },
+                                  "sidesOff": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "east": {
+                                          "type": "number",
+                                          "minimum": -2000,
+                                          "maximum": 2000
+                                        },
+                                        "north": {
+                                          "type": "number",
+                                          "minimum": -2000,
+                                          "maximum": 2000
+                                        }
+                                      },
+                                      "required": [
+                                        "east",
+                                        "north"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "maxItems": 50
+                                  }
+                                },
+                                "required": [
+                                  "on",
+                                  "kind",
+                                  "hold",
+                                  "want"
+                                ],
+                                "additionalProperties": true
+                              },
+                              "maxItems": 200
+                            },
+                            "rows": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "on": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "form": {
+                                    "type": "string",
+                                    "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                                  },
+                                  "at": {
+                                    "type": "object",
+                                    "properties": {
+                                      "east": {
+                                        "type": "number",
+                                        "minimum": -2000,
+                                        "maximum": 2000
+                                      },
+                                      "north": {
+                                        "type": "number",
+                                        "minimum": -2000,
+                                        "maximum": 2000
+                                      }
+                                    },
+                                    "required": [
+                                      "east",
+                                      "north"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "turnDeg": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 360
+                                  },
+                                  "way": {
+                                    "type": "string",
+                                    "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                                  },
+                                  "across": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 100
+                                  },
+                                  "up": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 6
+                                  },
+                                  "out": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 1199
+                                    },
+                                    "maxItems": 1200
+                                  },
+                                  "tilt": {
+                                    "type": "object",
+                                    "properties": {
+                                      "degrees": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 90
+                                      },
+                                      "setBy": {
+                                        "type": "string",
+                                        "enum": [
+                                          "system",
+                                          "person"
+                                        ]
+                                      },
+                                      "tier": {
+                                        "type": "string",
+                                        "enum": [
+                                          "measured",
+                                          "derived",
+                                          "estimated",
+                                          "assumed"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "degrees",
+                                      "setBy"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "low": {
+                                    "type": "object",
+                                    "properties": {
+                                      "metres": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 20
+                                      },
+                                      "setBy": {
+                                        "type": "string",
+                                        "enum": [
+                                          "system",
+                                          "person"
+                                        ]
+                                      },
+                                      "tier": {
+                                        "type": "string",
+                                        "enum": [
+                                          "measured",
+                                          "derived",
+                                          "estimated",
+                                          "assumed"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "metres",
+                                      "setBy"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "gap": {
+                                    "type": "object",
+                                    "properties": {
+                                      "metres": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 1
+                                      },
+                                      "setBy": {
+                                        "type": "string",
+                                        "enum": [
+                                          "system",
+                                          "person"
+                                        ]
+                                      },
+                                      "tier": {
+                                        "type": "string",
+                                        "enum": [
+                                          "measured",
+                                          "derived",
+                                          "estimated",
+                                          "assumed"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "metres",
+                                      "setBy"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "hold": {
+                                    "type": "string",
+                                    "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                                  },
+                                  "locked": {
+                                    "type": "boolean"
+                                  },
+                                  "setBy": {
+                                    "type": "string",
+                                    "enum": [
+                                      "system",
+                                      "person"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "on",
+                                  "kind",
+                                  "form",
+                                  "at",
+                                  "turnDeg",
+                                  "way",
+                                  "across",
+                                  "up",
+                                  "out",
+                                  "tilt",
+                                  "low",
+                                  "gap",
+                                  "hold",
+                                  "setBy"
+                                ],
+                                "additionalProperties": true
+                              },
+                              "maxItems": 3000
+                            },
+                            "keepFree": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "on": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "corners": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "east": {
+                                          "type": "number",
+                                          "minimum": -2000,
+                                          "maximum": 2000
+                                        },
+                                        "north": {
+                                          "type": "number",
+                                          "minimum": -2000,
+                                          "maximum": 2000
+                                        }
+                                      },
+                                      "required": [
+                                        "east",
+                                        "north"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "minItems": 3,
+                                    "maxItems": 50
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "on",
+                                  "corners"
+                                ],
+                                "additionalProperties": true
+                              },
+                              "maxItems": 200
+                            },
+                            "safety": {
+                              "type": "object",
+                              "properties": {
+                                "wayM": {
+                                  "type": "object",
+                                  "properties": {
+                                    "metres": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 5
+                                    },
+                                    "setBy": {
+                                      "type": "string",
+                                      "enum": [
+                                        "system",
+                                        "person"
+                                      ]
+                                    },
+                                    "tier": {
+                                      "type": "string",
+                                      "enum": [
+                                        "measured",
+                                        "derived",
+                                        "estimated",
+                                        "assumed"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "metres",
+                                    "setBy"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "waysUp": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                      },
+                                      "on": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                      },
+                                      "at": {
+                                        "type": "object",
+                                        "properties": {
+                                          "east": {
+                                            "type": "number",
+                                            "minimum": -2000,
+                                            "maximum": 2000
+                                          },
+                                          "north": {
+                                            "type": "number",
+                                            "minimum": -2000,
+                                            "maximum": 2000
+                                          }
+                                        },
+                                        "required": [
+                                          "east",
+                                          "north"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "on",
+                                      "at"
+                                    ],
+                                    "additionalProperties": true
+                                  },
+                                  "maxItems": 50
+                                },
+                                "lines": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                      },
+                                      "on": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                      },
+                                      "kind": {
+                                        "type": "string",
+                                        "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                                      },
+                                      "from": {
+                                        "type": "object",
+                                        "properties": {
+                                          "east": {
+                                            "type": "number",
+                                            "minimum": -2000,
+                                            "maximum": 2000
+                                          },
+                                          "north": {
+                                            "type": "number",
+                                            "minimum": -2000,
+                                            "maximum": 2000
+                                          }
+                                        },
+                                        "required": [
+                                          "east",
+                                          "north"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      "to": {
+                                        "type": "object",
+                                        "properties": {
+                                          "east": {
+                                            "type": "number",
+                                            "minimum": -2000,
+                                            "maximum": 2000
+                                          },
+                                          "north": {
+                                            "type": "number",
+                                            "minimum": -2000,
+                                            "maximum": 2000
+                                          }
+                                        },
+                                        "required": [
+                                          "east",
+                                          "north"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      "height": {
+                                        "type": "object",
+                                        "properties": {
+                                          "metres": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 5
+                                          },
+                                          "setBy": {
+                                            "type": "string",
+                                            "enum": [
+                                              "system",
+                                              "person"
+                                            ]
+                                          },
+                                          "tier": {
+                                            "type": "string",
+                                            "enum": [
+                                              "measured",
+                                              "derived",
+                                              "estimated",
+                                              "assumed"
+                                            ]
+                                          }
+                                        },
+                                        "required": [
+                                          "metres",
+                                          "setBy"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "on",
+                                      "kind",
+                                      "from",
+                                      "to"
+                                    ],
+                                    "additionalProperties": true
+                                  },
+                                  "maxItems": 200
+                                },
+                                "rods": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                      },
+                                      "on": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                      },
+                                      "at": {
+                                        "type": "object",
+                                        "properties": {
+                                          "east": {
+                                            "type": "number",
+                                            "minimum": -2000,
+                                            "maximum": 2000
+                                          },
+                                          "north": {
+                                            "type": "number",
+                                            "minimum": -2000,
+                                            "maximum": 2000
+                                          }
+                                        },
+                                        "required": [
+                                          "east",
+                                          "north"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      "height": {
+                                        "type": "object",
+                                        "properties": {
+                                          "metres": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 20
+                                          },
+                                          "setBy": {
+                                            "type": "string",
+                                            "enum": [
+                                              "system",
+                                              "person"
+                                            ]
+                                          },
+                                          "tier": {
+                                            "type": "string",
+                                            "enum": [
+                                              "measured",
+                                              "derived",
+                                              "estimated",
+                                              "assumed"
+                                            ]
+                                          }
+                                        },
+                                        "required": [
+                                          "metres",
+                                          "setBy"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "on",
+                                      "at",
+                                      "height"
+                                    ],
+                                    "additionalProperties": true
+                                  },
+                                  "maxItems": 50
+                                }
+                              },
+                              "required": [
+                                "waysUp",
+                                "lines",
+                                "rods"
+                              ],
+                              "additionalProperties": true
+                            },
+                            "askedKwp": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 100000
+                            }
+                          },
+                          "required": [
+                            "kinds",
+                            "setups",
+                            "rows",
+                            "keepFree",
+                            "safety"
+                          ],
+                          "additionalProperties": true
                         }
                       },
                       "required": [
@@ -250616,6 +251484,781 @@
                             "additionalProperties": false
                           }
                         }
+                      },
+                      "panels": {
+                        "type": "object",
+                        "properties": {
+                          "kinds": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "item": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "nullable": true
+                                },
+                                "brand": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 120
+                                },
+                                "model": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 120
+                                },
+                                "marks": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 40
+                                  },
+                                  "maxItems": 10
+                                },
+                                "spec": {
+                                  "type": "object",
+                                  "properties": {
+                                    "watt": {
+                                      "type": "number",
+                                      "minimum": 1,
+                                      "maximum": 2000,
+                                      "nullable": true
+                                    },
+                                    "lengthMm": {
+                                      "type": "number",
+                                      "minimum": 200,
+                                      "maximum": 5000,
+                                      "nullable": true
+                                    },
+                                    "widthMm": {
+                                      "type": "number",
+                                      "minimum": 200,
+                                      "maximum": 5000,
+                                      "nullable": true
+                                    },
+                                    "technology": {
+                                      "type": "string",
+                                      "maxLength": 40,
+                                      "nullable": true
+                                    },
+                                    "weightKg": {
+                                      "type": "number",
+                                      "minimum": -1000,
+                                      "maximum": 10000,
+                                      "nullable": true
+                                    },
+                                    "vocV": {
+                                      "type": "number",
+                                      "minimum": -1000,
+                                      "maximum": 10000,
+                                      "nullable": true
+                                    },
+                                    "vmpV": {
+                                      "type": "number",
+                                      "minimum": -1000,
+                                      "maximum": 10000,
+                                      "nullable": true
+                                    },
+                                    "iscA": {
+                                      "type": "number",
+                                      "minimum": -1000,
+                                      "maximum": 10000,
+                                      "nullable": true
+                                    },
+                                    "impA": {
+                                      "type": "number",
+                                      "minimum": -1000,
+                                      "maximum": 10000,
+                                      "nullable": true
+                                    },
+                                    "tempCoeffVocPct": {
+                                      "type": "number",
+                                      "minimum": -1000,
+                                      "maximum": 10000,
+                                      "nullable": true
+                                    },
+                                    "tempCoeffPmaxPct": {
+                                      "type": "number",
+                                      "minimum": -1000,
+                                      "maximum": 10000,
+                                      "nullable": true
+                                    },
+                                    "bifacialityPct": {
+                                      "type": "number",
+                                      "minimum": -1000,
+                                      "maximum": 10000,
+                                      "nullable": true
+                                    },
+                                    "warrantyYears": {
+                                      "type": "number",
+                                      "minimum": -1000,
+                                      "maximum": 10000,
+                                      "nullable": true
+                                    }
+                                  },
+                                  "required": [
+                                    "watt",
+                                    "lengthMm",
+                                    "widthMm",
+                                    "technology",
+                                    "weightKg",
+                                    "vocV",
+                                    "vmpV",
+                                    "iscA",
+                                    "impA",
+                                    "tempCoeffVocPct",
+                                    "tempCoeffPmaxPct",
+                                    "bifacialityPct",
+                                    "warrantyYears"
+                                  ],
+                                  "additionalProperties": true
+                                },
+                                "filledIn": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+                                  },
+                                  "maxItems": 40
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "item",
+                                "brand",
+                                "model",
+                                "marks",
+                                "spec",
+                                "filledIn"
+                              ],
+                              "additionalProperties": true
+                            },
+                            "maxItems": 20
+                          },
+                          "setups": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "on": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "hold": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                                },
+                                "lie": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                                },
+                                "way": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                                },
+                                "want": {
+                                  "type": "object",
+                                  "properties": {
+                                    "count": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 100000
+                                    },
+                                    "setBy": {
+                                      "type": "string",
+                                      "enum": [
+                                        "system",
+                                        "person"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "count",
+                                    "setBy"
+                                  ],
+                                  "additionalProperties": true
+                                },
+                                "shady": {
+                                  "type": "boolean"
+                                },
+                                "closer": {
+                                  "type": "boolean"
+                                },
+                                "over": {
+                                  "type": "boolean"
+                                },
+                                "levelWith": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "none": {
+                                  "type": "boolean"
+                                },
+                                "sidesOff": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "east": {
+                                        "type": "number",
+                                        "minimum": -2000,
+                                        "maximum": 2000
+                                      },
+                                      "north": {
+                                        "type": "number",
+                                        "minimum": -2000,
+                                        "maximum": 2000
+                                      }
+                                    },
+                                    "required": [
+                                      "east",
+                                      "north"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "maxItems": 50
+                                }
+                              },
+                              "required": [
+                                "on",
+                                "kind",
+                                "hold",
+                                "want"
+                              ],
+                              "additionalProperties": true
+                            },
+                            "maxItems": 200
+                          },
+                          "rows": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "on": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "form": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                                },
+                                "at": {
+                                  "type": "object",
+                                  "properties": {
+                                    "east": {
+                                      "type": "number",
+                                      "minimum": -2000,
+                                      "maximum": 2000
+                                    },
+                                    "north": {
+                                      "type": "number",
+                                      "minimum": -2000,
+                                      "maximum": 2000
+                                    }
+                                  },
+                                  "required": [
+                                    "east",
+                                    "north"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "turnDeg": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 360
+                                },
+                                "way": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                                },
+                                "across": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 100
+                                },
+                                "up": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 6
+                                },
+                                "out": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 1199
+                                  },
+                                  "maxItems": 1200
+                                },
+                                "tilt": {
+                                  "type": "object",
+                                  "properties": {
+                                    "degrees": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 90
+                                    },
+                                    "setBy": {
+                                      "type": "string",
+                                      "enum": [
+                                        "system",
+                                        "person"
+                                      ]
+                                    },
+                                    "tier": {
+                                      "type": "string",
+                                      "enum": [
+                                        "measured",
+                                        "derived",
+                                        "estimated",
+                                        "assumed"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "degrees",
+                                    "setBy"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "low": {
+                                  "type": "object",
+                                  "properties": {
+                                    "metres": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 20
+                                    },
+                                    "setBy": {
+                                      "type": "string",
+                                      "enum": [
+                                        "system",
+                                        "person"
+                                      ]
+                                    },
+                                    "tier": {
+                                      "type": "string",
+                                      "enum": [
+                                        "measured",
+                                        "derived",
+                                        "estimated",
+                                        "assumed"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "metres",
+                                    "setBy"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "gap": {
+                                  "type": "object",
+                                  "properties": {
+                                    "metres": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1
+                                    },
+                                    "setBy": {
+                                      "type": "string",
+                                      "enum": [
+                                        "system",
+                                        "person"
+                                      ]
+                                    },
+                                    "tier": {
+                                      "type": "string",
+                                      "enum": [
+                                        "measured",
+                                        "derived",
+                                        "estimated",
+                                        "assumed"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "metres",
+                                    "setBy"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "hold": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                                },
+                                "locked": {
+                                  "type": "boolean"
+                                },
+                                "setBy": {
+                                  "type": "string",
+                                  "enum": [
+                                    "system",
+                                    "person"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "on",
+                                "kind",
+                                "form",
+                                "at",
+                                "turnDeg",
+                                "way",
+                                "across",
+                                "up",
+                                "out",
+                                "tilt",
+                                "low",
+                                "gap",
+                                "hold",
+                                "setBy"
+                              ],
+                              "additionalProperties": true
+                            },
+                            "maxItems": 3000
+                          },
+                          "keepFree": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "on": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "corners": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "east": {
+                                        "type": "number",
+                                        "minimum": -2000,
+                                        "maximum": 2000
+                                      },
+                                      "north": {
+                                        "type": "number",
+                                        "minimum": -2000,
+                                        "maximum": 2000
+                                      }
+                                    },
+                                    "required": [
+                                      "east",
+                                      "north"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "minItems": 3,
+                                  "maxItems": 50
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "on",
+                                "corners"
+                              ],
+                              "additionalProperties": true
+                            },
+                            "maxItems": 200
+                          },
+                          "safety": {
+                            "type": "object",
+                            "properties": {
+                              "wayM": {
+                                "type": "object",
+                                "properties": {
+                                  "metres": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 5
+                                  },
+                                  "setBy": {
+                                    "type": "string",
+                                    "enum": [
+                                      "system",
+                                      "person"
+                                    ]
+                                  },
+                                  "tier": {
+                                    "type": "string",
+                                    "enum": [
+                                      "measured",
+                                      "derived",
+                                      "estimated",
+                                      "assumed"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "metres",
+                                  "setBy"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "waysUp": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid"
+                                    },
+                                    "on": {
+                                      "type": "string",
+                                      "format": "uuid"
+                                    },
+                                    "at": {
+                                      "type": "object",
+                                      "properties": {
+                                        "east": {
+                                          "type": "number",
+                                          "minimum": -2000,
+                                          "maximum": 2000
+                                        },
+                                        "north": {
+                                          "type": "number",
+                                          "minimum": -2000,
+                                          "maximum": 2000
+                                        }
+                                      },
+                                      "required": [
+                                        "east",
+                                        "north"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "on",
+                                    "at"
+                                  ],
+                                  "additionalProperties": true
+                                },
+                                "maxItems": 50
+                              },
+                              "lines": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid"
+                                    },
+                                    "on": {
+                                      "type": "string",
+                                      "format": "uuid"
+                                    },
+                                    "kind": {
+                                      "type": "string",
+                                      "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                                    },
+                                    "from": {
+                                      "type": "object",
+                                      "properties": {
+                                        "east": {
+                                          "type": "number",
+                                          "minimum": -2000,
+                                          "maximum": 2000
+                                        },
+                                        "north": {
+                                          "type": "number",
+                                          "minimum": -2000,
+                                          "maximum": 2000
+                                        }
+                                      },
+                                      "required": [
+                                        "east",
+                                        "north"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "to": {
+                                      "type": "object",
+                                      "properties": {
+                                        "east": {
+                                          "type": "number",
+                                          "minimum": -2000,
+                                          "maximum": 2000
+                                        },
+                                        "north": {
+                                          "type": "number",
+                                          "minimum": -2000,
+                                          "maximum": 2000
+                                        }
+                                      },
+                                      "required": [
+                                        "east",
+                                        "north"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "height": {
+                                      "type": "object",
+                                      "properties": {
+                                        "metres": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 5
+                                        },
+                                        "setBy": {
+                                          "type": "string",
+                                          "enum": [
+                                            "system",
+                                            "person"
+                                          ]
+                                        },
+                                        "tier": {
+                                          "type": "string",
+                                          "enum": [
+                                            "measured",
+                                            "derived",
+                                            "estimated",
+                                            "assumed"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "metres",
+                                        "setBy"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "on",
+                                    "kind",
+                                    "from",
+                                    "to"
+                                  ],
+                                  "additionalProperties": true
+                                },
+                                "maxItems": 200
+                              },
+                              "rods": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid"
+                                    },
+                                    "on": {
+                                      "type": "string",
+                                      "format": "uuid"
+                                    },
+                                    "at": {
+                                      "type": "object",
+                                      "properties": {
+                                        "east": {
+                                          "type": "number",
+                                          "minimum": -2000,
+                                          "maximum": 2000
+                                        },
+                                        "north": {
+                                          "type": "number",
+                                          "minimum": -2000,
+                                          "maximum": 2000
+                                        }
+                                      },
+                                      "required": [
+                                        "east",
+                                        "north"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "height": {
+                                      "type": "object",
+                                      "properties": {
+                                        "metres": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 20
+                                        },
+                                        "setBy": {
+                                          "type": "string",
+                                          "enum": [
+                                            "system",
+                                            "person"
+                                          ]
+                                        },
+                                        "tier": {
+                                          "type": "string",
+                                          "enum": [
+                                            "measured",
+                                            "derived",
+                                            "estimated",
+                                            "assumed"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "metres",
+                                        "setBy"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "on",
+                                    "at",
+                                    "height"
+                                  ],
+                                  "additionalProperties": true
+                                },
+                                "maxItems": 50
+                              }
+                            },
+                            "required": [
+                              "waysUp",
+                              "lines",
+                              "rods"
+                            ],
+                            "additionalProperties": true
+                          },
+                          "askedKwp": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100000
+                          }
+                        },
+                        "required": [
+                          "kinds",
+                          "setups",
+                          "rows",
+                          "keepFree",
+                          "safety"
+                        ],
+                        "additionalProperties": true
                       }
                     },
                     "required": [
@@ -256735,6 +258378,565 @@
                     "timeZone",
                     "credits",
                     "gaps"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_FAILED"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "path": {
+                                "type": "string"
+                              },
+                              "issue": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "issue"
+                            ]
+                          }
+                        },
+                        "requestId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message",
+                        "requestId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "401",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "x-extensible-enum": [
+                            "UNAUTHENTICATED",
+                            "NO_CREDENTIAL"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "path": {
+                                "type": "string"
+                              },
+                              "issue": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "issue"
+                            ]
+                          }
+                        },
+                        "requestId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message",
+                        "requestId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "403",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "FORBIDDEN"
+                              ]
+                            },
+                            "message": {
+                              "type": "string"
+                            },
+                            "details": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "path": {
+                                    "type": "string"
+                                  },
+                                  "issue": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "path",
+                                  "issue"
+                                ]
+                              }
+                            },
+                            "requestId": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "code",
+                            "message",
+                            "requestId"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "ENTITLEMENT_BLOCKED"
+                              ]
+                            },
+                            "message": {
+                              "type": "string"
+                            },
+                            "requestId": {
+                              "type": "string"
+                            },
+                            "blocked": {
+                              "discriminator": {
+                                "propertyName": "reason"
+                              },
+                              "oneOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "reason": {
+                                      "type": "string",
+                                      "enum": [
+                                        "billing_state"
+                                      ]
+                                    },
+                                    "capability": {
+                                      "type": "string",
+                                      "enum": [
+                                        "read_and_search",
+                                        "export",
+                                        "customer_links",
+                                        "billing_screens",
+                                        "create_edit_records",
+                                        "studio_design_edit",
+                                        "sell_and_deliver",
+                                        "new_file_upload",
+                                        "pending_field_photo_upload",
+                                        "voice_agent",
+                                        "team_invites",
+                                        "ai_roof_detections"
+                                      ]
+                                    },
+                                    "phase": {
+                                      "type": "string",
+                                      "enum": [
+                                        "trialing",
+                                        "active",
+                                        "past_due_full_function",
+                                        "past_due_metered_paused",
+                                        "halted",
+                                        "expired",
+                                        "cancelled_post_period"
+                                      ]
+                                    },
+                                    "haltsAt": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "nullable": true
+                                    }
+                                  },
+                                  "required": [
+                                    "reason",
+                                    "capability",
+                                    "phase",
+                                    "haltsAt"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "reason": {
+                                      "type": "string",
+                                      "enum": [
+                                        "cap"
+                                      ]
+                                    },
+                                    "capability": {
+                                      "type": "string",
+                                      "enum": [
+                                        "read_and_search",
+                                        "export",
+                                        "customer_links",
+                                        "billing_screens",
+                                        "create_edit_records",
+                                        "studio_design_edit",
+                                        "sell_and_deliver",
+                                        "new_file_upload",
+                                        "pending_field_photo_upload",
+                                        "voice_agent",
+                                        "team_invites",
+                                        "ai_roof_detections"
+                                      ]
+                                    },
+                                    "key": {
+                                      "type": "string",
+                                      "enum": [
+                                        "design_ceiling_kw",
+                                        "proposals_per_cycle",
+                                        "active_projects",
+                                        "voice_minutes",
+                                        "marketing_sends",
+                                        "tracked_field_seats",
+                                        "storage_gb",
+                                        "ai_roof_detections"
+                                      ]
+                                    },
+                                    "resetsAt": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "nullable": true
+                                    },
+                                    "used": {
+                                      "type": "integer",
+                                      "minimum": 0
+                                    },
+                                    "limit": {
+                                      "type": "integer",
+                                      "minimum": 0
+                                    }
+                                  },
+                                  "required": [
+                                    "reason",
+                                    "capability",
+                                    "key",
+                                    "resetsAt"
+                                  ]
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "code",
+                            "message",
+                            "requestId",
+                            "blocked"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "NOT_FOUND"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "path": {
+                                "type": "string"
+                              },
+                              "issue": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "issue"
+                            ]
+                          }
+                        },
+                        "requestId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message",
+                        "requestId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "426",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientUpgradeRequired"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "500",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "INTERNAL"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "path": {
+                                "type": "string"
+                              },
+                              "issue": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "issue"
+                            ]
+                          }
+                        },
+                        "requestId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message",
+                        "requestId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/designs/{id}/sun-yield": {
+      "get": {
+        "summary": "What 1 kWp makes in a year at the design’s site, and how that changes with the tilt and the direction of the panels — and whether more of it is still being asked",
+        "tags": [
+          "studio"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "kwhPerKwp": {
+                      "type": "number",
+                      "minimum": 0,
+                      "nullable": true
+                    },
+                    "basis": {
+                      "type": "string",
+                      "x-extensible-enum": [
+                        "source",
+                        "built_in"
+                      ],
+                      "nullable": true
+                    },
+                    "best": {
+                      "type": "object",
+                      "properties": {
+                        "tiltDeg": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 90
+                        },
+                        "facingDeg": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 360,
+                          "exclusiveMaximum": 360
+                        },
+                        "kwhPerKwp": {
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "tiltDeg",
+                        "facingDeg",
+                        "kwhPerKwp"
+                      ],
+                      "nullable": true
+                    },
+                    "planes": {
+                      "type": "object",
+                      "properties": {
+                        "tiltsDeg": {
+                          "type": "array",
+                          "items": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 90
+                          }
+                        },
+                        "facingsDeg": {
+                          "type": "array",
+                          "items": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 360,
+                            "exclusiveMaximum": 360
+                          }
+                        },
+                        "kwhPerKwp": {
+                          "type": "array",
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "number",
+                              "minimum": 0
+                            }
+                          }
+                        }
+                      },
+                      "required": [
+                        "tiltsDeg",
+                        "facingsDeg",
+                        "kwhPerKwp"
+                      ],
+                      "nullable": true
+                    },
+                    "asking": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "kwhPerKwp",
+                    "basis",
+                    "best",
+                    "planes",
+                    "asking"
                   ]
                 }
               }

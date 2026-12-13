@@ -20,4 +20,8 @@ export class MemoryEnergySource implements EnergySourceOfRecord {
     if (this.answer === null) throw new Error('the energy source did not answer');
     return this.answer;
   }
+
+  async planeYield(): Promise<never> {
+    throw new Error('the energy source did not answer');
+  }
 }

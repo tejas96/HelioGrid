@@ -1,4 +1,4 @@
-import { modelKind, plainKind } from './object-kind-facts';
+import { modelKind, OBJECT_KEEP_CLEAR_SERVED_M, plainKind } from './object-kind-facts';
 
 /** The kinds offered On the roof, in the + list's order (`T-M05-003`). */
 export const ROOF_KINDS = {
@@ -9,6 +9,7 @@ export const ROOF_KINDS = {
     ['cast', 'block', 'move'],
     [4, 24000, 3000, 799],
     [[-0.502, -0.444, 0, 0.502, 0.444, 0.947, 1]],
+    OBJECT_KEEP_CLEAR_SERVED_M,
   ),
   water_tank_stand: modelKind(
     'roof',
@@ -20,6 +21,7 @@ export const ROOF_KINDS = {
       [-0.445, -0.439, 0, 0.445, 0.439, 0.493, 1],
       [-0.413, -0.407, 0.493, 0.413, 0.407, 0.973, 1],
     ],
+    OBJECT_KEEP_CLEAR_SERVED_M,
   ),
   water_tank_rcc: modelKind(
     'roof',
@@ -31,6 +33,7 @@ export const ROOF_KINDS = {
       [-0.473, -0.459, 0, 0.473, 0.459, 0.28, 1],
       [-0.392, -0.381, 0.28, 0.392, 0.381, 0.962, 1],
     ],
+    OBJECT_KEEP_CLEAR_SERVED_M,
   ),
   solar_heater: modelKind(
     'roof',
@@ -69,6 +72,7 @@ export const ROOF_KINDS = {
       [-0.048, -0.033, 0, 0.048, 0.033, 0.779, 1],
       [-0.481, -0.509, 0.655, 0.481, 0.044, 0.894, 1],
     ],
+    OBJECT_KEEP_CLEAR_SERVED_M,
   ),
   chimney: modelKind(
     'roof',

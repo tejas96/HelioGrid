@@ -147,7 +147,7 @@ export function studioCanvasWords(t: T) {
     previousStep: (step: StudioStep): TranslatedText =>
       t(CANVAS.previousStep, { step: t(STEP_NAME[step]) }),
     stepDone: t(CANVAS.stepDone),
-    /** "Step 2 of 6": how far the design has come, in words beside the switcher's border. */
+    /** "Step 2 of 7": how far the design has come, in words beside the switcher's border. */
     stepsSoFar: (number: number, total: number): TranslatedText =>
       t(CANVAS.stepsSoFar, { number, total }),
     stepLock: (lock: StepLock): TranslatedText => t(STEP_LOCK[lock]),

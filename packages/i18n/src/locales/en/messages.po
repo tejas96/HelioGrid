@@ -21092,7 +21092,7 @@ msgid "Restored {name}"
 msgstr "Restored {name}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-step-names.ts:10
+#: src/copy/studio-step-names.ts:11
 msgid "Result"
 msgstr "Result"
 
@@ -23689,6 +23689,7 @@ msgstr "Strings per MPPT"
 #. js-lingui-explicit-id
 #: src/copy/proposal-builder-sheets.ts:18
 #: src/copy/proposal-parts.ts:19
+#: src/copy/studio-step-names.ts:9
 msgid "Structure"
 msgstr "Structure"
 
@@ -29070,7 +29071,7 @@ msgid "Winter"
 msgstr "Winter"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-step-names.ts:9
+#: src/copy/studio-step-names.ts:10
 msgid "Wiring"
 msgstr "Wiring"
 

@@ -1,4 +1,4 @@
-import { compassOf } from './compass';
+import { compassOf, equatorBearing } from './compass';
 import type { StudioDocument } from './document';
 import type { GroundPoint } from './ground';
 import { roofSlopeDeg } from './roof-built';
@@ -13,7 +13,7 @@ import {
 import type { RoofFacts } from './roof-levels';
 import type { HandFaceSet } from './roof-parts';
 import { edgeLengths } from './roof-shape';
-import { bearingsApart, equatorBearing, sideBearing, sideToward } from './roof-slope-way';
+import { bearingsApart, sideBearing, sideToward } from './roof-slope-way';
 import { roofNumberOf } from './roof-values';
 
 /**

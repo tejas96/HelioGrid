@@ -123,6 +123,7 @@ export type {
 } from './pack';
 export { IN_FORMATS, MEASUREMENT_SYSTEMS, withLatinDigits } from './pack';
 export { PACK_WORD_KINDS, type PackWordKind, packWordOf } from './pack-words';
+export type { LoadRaiseRule, NetMeteringMarks, PanelMarketFacts } from './panel-facts';
 export {
   formatPhone,
   nationalNumber,

@@ -22,6 +22,7 @@ import { z } from 'zod';
 import { extensibleEnum, memberRefSchema, uuidSchema } from '../common';
 import { errorEnvelopeWithFacts } from '../error';
 import { objectsSettledSchema, siteObjectsSchema } from './objects';
+import { studioPanelsSchema } from './panels';
 import { cornersIn, groundPointSchema, roofLinkFaults, roofSchema } from './roof';
 import { siteDataKeptSchema } from './site-data';
 
@@ -121,6 +122,9 @@ export const studioDocumentSchema = z
     // Each ground thing's place per picture: read one release before a studio writes it
     // (`CLAUDE.md` §8). Absent for a thing: it stands where the roofs say that picture lies.
     objectShiftBy: z.record(z.enum(PICTURE_PLACES), objectShiftsSchema).optional(),
+    // The panels on its roofs (`T-M05-004`): read one release before a studio writes them
+    // (`CLAUDE.md` §8). Absent: none.
+    panels: studioPanelsSchema.optional(),
   })
   .strict()
   .refine((document) => cornersIn(document.roofs) <= CORNERS_READ_MAX, {

@@ -5,6 +5,7 @@ import { type ChecklistRow, IN_DOCUMENT_CHECKLIST } from './checklist';
 import type { CalendarDate } from './holidays';
 import { IN_INSTALL_STEPS, type InstallStepRow } from './install-steps';
 import type { PackLabel } from './languages';
+import { IN_PANEL_FACTS, type PanelMarketFacts } from './panel-facts';
 import { IN_PROPOSAL_FACTS, type ProposalMarketFacts } from './proposal-facts';
 import { IN_ROOF_FACTS, type RoofMarketFacts } from './roof-facts';
 import { IN_UTILITIES, type UtilityDirectory } from './utility';
@@ -146,6 +147,8 @@ export interface FormatPack {
   readonly typedRoofWidthM: number;
   /** `T-M05-002`, part e — what the market's roofs usually measure, and its roof types' order. */
   readonly roof: RoofMarketFacts;
+  /** `T-M05-004` — how the market's panels stand, and what its power company and rules ask. */
+  readonly panels: PanelMarketFacts;
 }
 
 /**
@@ -206,4 +209,5 @@ export const IN_FORMATS: FormatPack = {
   typedRoofLengthM: 10,
   typedRoofWidthM: 8,
   roof: IN_ROOF_FACTS,
+  panels: IN_PANEL_FACTS,
 };

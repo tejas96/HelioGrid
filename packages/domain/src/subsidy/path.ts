@@ -29,6 +29,14 @@ export function isSubsidyAvailable(subsidy: SubsidyPack, segment: DealSegment): 
 }
 
 /**
+ * The size past which the incentive grows no more, in kW: the sum of the market's ladder
+ * (`CapacitySlab`). `null` where the market offers none.
+ */
+export function incentiveCapKw(subsidy: SubsidyPack): number | null {
+  return subsidy.offered ? subsidy.slabs.reduce((sum, slab) => sum + slab.kw, 0) : null;
+}
+
+/**
  * The scheme keys every component on a subsidy-path output must carry (`F1-14`, `F1-19`). `M06`
  * fails the output naming the component and the scheme (`F1-34`, `M06-23`); a market declaring
  * no subsidy requires nothing, so the gate is dead there rather than absent.

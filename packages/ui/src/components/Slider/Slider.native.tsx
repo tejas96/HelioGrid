@@ -17,9 +17,8 @@ import {
   fillPercent,
   formatValue,
   markPercent,
-  nudged,
+  stepped,
   stepperOff,
-  tickNudged,
   ticksOnTrack,
 } from './slider-math';
 import { useHeldValue } from './use-held-value';
@@ -75,6 +74,7 @@ export function Slider({
   words,
   mark,
   ticks,
+  nudge = 'tick',
   format,
   steppers = true,
   disabled = false,
@@ -104,18 +104,15 @@ export function Slider({
     held.let();
     onCommit?.(next);
   };
-  const stepped = (direction: -1 | 1) =>
-    ticks === undefined || ticks.length === 0
-      ? nudged(value, direction, min, max, step)
-      : tickNudged(value, direction, ticks, step);
-  const nudge = (direction: number) => {
-    const next = stepped(direction < 0 ? -1 : 1);
+  const nextOf = (direction: -1 | 1) => stepped(value, direction, { ticks, nudge, min, max, step });
+  const press = (direction: number) => {
+    const next = nextOf(direction < 0 ? -1 : 1);
     if (next === null) return;
     live(next);
     commit(next);
   };
   const off = (direction: -1 | 1) =>
-    stepperOff(direction, value, min, max, disabled) || stepped(direction) === null;
+    stepperOff(direction, value, min, max, disabled) || nextOf(direction) === null;
   const onTrack = ticksOnTrack(ticks, min, max);
   const named = onTrack.filter(({ tick }) => tick.label !== undefined);
 
@@ -137,7 +134,7 @@ export function Slider({
             disabled={off(-1)}
             glyph="minus"
             label={words.decrease(label)}
-            onPress={() => nudge(-1)}
+            onPress={() => press(-1)}
           />
         ) : null}
         <SliderTrack
@@ -153,7 +150,7 @@ export function Slider({
             held.let();
             if (was !== value) onInput?.(value);
           }}
-          onNudge={nudge}
+          onNudge={press}
           percent={percent}
           mark={markPercent(mark, min, max)}
           ticks={onTrack.map(({ percent: at }) => at)}
@@ -166,7 +163,7 @@ export function Slider({
             disabled={off(1)}
             glyph="plus"
             label={words.increase(label)}
-            onPress={() => nudge(1)}
+            onPress={() => press(1)}
           />
         ) : null}
       </View>

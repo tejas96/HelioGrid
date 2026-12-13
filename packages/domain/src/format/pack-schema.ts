@@ -10,7 +10,9 @@ import {
 } from '../market/stored-values';
 import { FORECAST_STAGES } from '../proposals/forecast-stage';
 import { CHECKLIST_ROW_MAKERS } from './checklist';
+import { isCalendarDate } from './holidays';
 import { type FormatPack, MEASUREMENT_SYSTEMS } from './pack';
+import { PANEL_FACTS_DEFAULT } from './panel-facts';
 import { ROOF_FACTS_DEFAULT, SETBACK_MEASURES } from './roof-facts';
 
 const stageLabel = z.object({ stage: z.string(), label: packLabel });
@@ -59,6 +61,50 @@ const roofFacts = z.object({
   materialOrder: z.array(z.string()).default([...D.materialOrder]),
   firstSlopeDeg: z.record(z.number().min(0).max(89)).default({ ...D.firstSlopeDeg }),
   openShedSlopeDeg: z.number().min(0).max(89).default(D.openShedSlopeDeg),
+});
+
+const P = PANEL_FACTS_DEFAULT;
+const panelMetres = z.number().min(0).max(20);
+const percent = z.number().min(0).max(100);
+const hour = z.number().min(0).max(24);
+/** Each panel fact a row may leave out reads the code's value (`panel-facts.ts`). */
+const panelFacts = z.object({
+  lowFlatM: panelMetres.default(P.lowFlatM),
+  lowWeightsM: panelMetres.default(P.lowWeightsM),
+  lowSlopedM: panelMetres.default(P.lowSlopedM),
+  walkUnderM: panelMetres.default(P.walkUnderM),
+  walkUnderMaxM: panelMetres.default(P.walkUnderMaxM),
+  gapM: z.number().min(0).max(1).default(P.gapM),
+  tiltDeg: z
+    .object({
+      rows: z.number().min(0).max(60),
+      tents: z.number().min(0).max(60),
+      block: z.number().min(0).max(60),
+    })
+    .default({ ...P.tiltDeg }),
+  loadRaise: z.object({ upToKw: packCount, checkDays: packWhole }).nullable().default(P.loadRaise),
+  netMetering: z
+    .object({
+      marks: z.array(z.string()),
+      cellsFrom: z.string().refine(isCalendarDate).nullable(),
+    })
+    .default({ marks: [...P.netMetering.marks], cellsFrom: P.netMetering.cellsFrom }),
+  winterHours: z.object({ from: hour, to: hour }).default({ ...P.winterHours }),
+  winterGapRises: packCount.default(P.winterGapRises),
+  shadeLimitPercent: percent.default(P.shadeLimitPercent),
+  sideLimitPercent: percent.default(P.sideLimitPercent),
+  photoSpareM: panelMetres.default(P.photoSpareM),
+  wallGapM: panelMetres.default(P.wallGapM),
+  wayM: z.number().min(0).max(5).default(P.wayM),
+  crossWayM: z
+    .object({ along: z.number().positive(), up: z.number().positive() })
+    .default({ ...P.crossWayM }),
+  personM: z.number().min(0.2).max(2).default(P.personM),
+  fallWallM: z.number().min(0).max(3).default(P.fallWallM),
+  overLidM: panelMetres.default(P.overLidM),
+  ridgeM: panelMetres.default(P.ridgeM),
+  valleyM: panelMetres.default(P.valleyM),
+  mixGainPercent: percent.default(P.mixGainPercent),
 });
 
 /** `pack.formats` as a row stores it, validated whole and re-minted (`T-FCORE-017`). */
@@ -126,4 +172,6 @@ export const FORMAT_PACK_SCHEMA: z.ZodType<FormatPack, z.ZodTypeDef, unknown> = 
   typedRoofWidthM: z.number().min(1).max(40).default(8),
   /** A pack stored before part e's roofs reads the code's own values, each field by itself. */
   roof: roofFacts.default({}),
+  /** A pack stored before the studio's panels reads the code's own values, each field by itself. */
+  panels: panelFacts.default({}),
 });

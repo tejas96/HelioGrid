@@ -1,17 +1,29 @@
 import {
   DESIGN_ACT_REFUSED,
   type DesignDetail,
+  type DesignSubjectWire,
   type DesignWire,
   designActRefusedEnvelope,
 } from '@heliogrid/contracts';
-import type { DesignActRefusal, RoofType, SiteRoofHint } from '@heliogrid/domain';
+import {
+  type DesignActRefusal,
+  incentiveCapKw,
+  isSubsidyAvailable,
+  type MarketPack,
+  minorUnits,
+  type RoofType,
+  requiredSubsidySchemes,
+  type SiteRoofHint,
+} from '@heliogrid/domain';
+import { minorUnitsToDecimal, unitsOfBill } from '@heliogrid/domain/server';
 import { HttpStatus } from '@nestjs/common';
 import {
   type ContractException,
   refusalWithFacts,
 } from '../../../common/errors/contract-exception';
-import { memberRefOf } from '../../crm/crm.public';
+import { memberRefOf, moneyOf, monthlyBillOf } from '../../crm/crm.public';
 import type { DesignFacts, DesignRow } from '../studio.repository';
+import { toHundredth } from './hundredth';
 
 /** One design as the wire carries it. */
 export function designWireOf(row: DesignRow): DesignWire {
@@ -38,8 +50,49 @@ const SITE_ROOF: Record<RoofType, SiteRoofHint | null> = {
   ground_array: null,
 };
 
+type SiteNeed = Pick<
+  DesignSubjectWire,
+  | 'monthlyUnitsKwh'
+  | 'tariffPerKwh'
+  | 'monthlyBill'
+  | 'currencyCode'
+  | 'isHome'
+  | 'marksFirst'
+  | 'incentiveCapKw'
+>;
+
+/** The customer's bill, and the units it pays for at the market's usual tariff (`T-M05-004`). */
+function billOf(facts: DesignFacts, { formats }: MarketPack): SiteNeed {
+  const money = moneyOf(formats);
+  const bill = monthlyBillOf(facts.monthlyBillMinor, money);
+  if (bill === null || facts.monthlyBillMinor === null) return {};
+  const paid = { monthlyBill: bill.amount, currencyCode: money.currencyCode };
+  const tariff = formats.proposal?.typicalTariffPerKwh ?? null;
+  const units = tariff === null ? null : unitsOfBill(minorUnits(facts.monthlyBillMinor), tariff);
+  if (tariff === null || units === null) return paid;
+  return {
+    ...paid,
+    monthlyUnitsKwh: toHundredth(units),
+    tariffPerKwh: minorUnitsToDecimal(tariff, money.minorUnitDigits),
+  };
+}
+
+/** What the incentive asks of a panel, and where it stops growing, for a customer it reaches. */
+function incentiveOf({ segment }: DesignFacts, { subsidy }: MarketPack): SiteNeed {
+  if (segment === null || !isSubsidyAvailable(subsidy, segment)) return {};
+  const capKw = incentiveCapKw(subsidy);
+  return {
+    marksFirst: [...requiredSubsidySchemes(subsidy)],
+    ...(capKw === null || capKw <= 0 ? {} : { incentiveCapKw: capKw }),
+  };
+}
+
 /** A design opened: the studio's two blocks, the host's subject, and the reader's right to change it. */
-export function designDetailOf(facts: DesignFacts, canEdit: boolean): DesignDetail {
+export function designDetailOf(
+  facts: DesignFacts,
+  pack: MarketPack,
+  canEdit: boolean,
+): DesignDetail {
   return {
     design: designWireOf(facts.design),
     site: facts.site,
@@ -48,6 +101,9 @@ export function designDetailOf(facts: DesignFacts, canEdit: boolean): DesignDeta
       customerName: facts.customerName,
       customerPhone: facts.customerPhone,
       siteRoof: facts.roofType === null ? null : SITE_ROOF[facts.roofType],
+      ...billOf(facts, pack),
+      ...(facts.segment === null ? {} : { isHome: facts.segment === 'residential' }),
+      ...incentiveOf(facts, pack),
     },
     canEdit,
   };

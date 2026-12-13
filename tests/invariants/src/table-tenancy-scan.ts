@@ -83,6 +83,10 @@ const GLOBAL_READABLE_TABLES: Record<string, string> = {
     'what the energy source of record answered for one point on the map (F8-08, T-M06-033): it ' +
     'belongs to no company and holds nothing of one; every company reads it, and only the ' +
     'server’s own fill writes it, on the admin path',
+  energy_plane_yield:
+    'what the same source answered for one tilt and direction at one point (F8-08, T-M05-004): it ' +
+    'belongs to no company and holds nothing of one; every company reads it, and only the ' +
+    'server’s own fill writes it, on the admin path',
 };
 
 /**

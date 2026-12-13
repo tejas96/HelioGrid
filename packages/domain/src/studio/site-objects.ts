@@ -1,5 +1,5 @@
 import type { ProvenanceTier } from '../format/qualified';
-import { type GroundPoint, toCentimetre } from './ground';
+import { type GroundPoint, savedPoint } from './ground';
 import { type ObjectKindFacts, type ObjectTab, PLAIN_SHADE } from './object-kind-facts';
 import { ROOF_KINDS } from './object-kinds-roof';
 import { ROUND_KINDS } from './object-kinds-round';
@@ -260,14 +260,14 @@ export function objectToCentimetre(object: SiteObject): SiteObject {
   const { outline, keepClear, ...rest } = object;
   return {
     ...rest,
-    at: toCentimetre(object.at),
+    at: savedPoint(object.at),
     width: sizeToCentimetre(object.width),
     depth: sizeToCentimetre(object.depth),
     height: sizeToCentimetre(object.height),
     ...(keepClear === undefined
       ? {}
       : { keepClear: { ...keepClear, metres: centimetre(keepClear.metres) } }),
-    ...(outline === undefined ? {} : { outline: outline.map(toCentimetre) }),
+    ...(outline === undefined ? {} : { outline: outline.map(savedPoint) }),
   };
 }
 

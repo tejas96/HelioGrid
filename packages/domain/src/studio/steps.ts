@@ -2,7 +2,15 @@
  * The studio's steps, in the order a design is made. The site comes first: its place, name and
  * supply are set before the studio opens, and its step is how a person goes back to change them.
  */
-export const STUDIO_STEPS = ['site', 'roof', 'objects', 'panels', 'wiring', 'result'] as const;
+export const STUDIO_STEPS = [
+  'site',
+  'roof',
+  'objects',
+  'panels',
+  'structure',
+  'wiring',
+  'result',
+] as const;
 export type StudioStep = (typeof STUDIO_STEPS)[number];
 
 /**

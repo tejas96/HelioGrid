@@ -39,6 +39,7 @@ import { StudioService } from './studio.service';
 import { StudioSiteDataRepository } from './studio.site-data.repository';
 import { StudioSiteDataService } from './studio.site-data.service';
 import { StudioSiteSources } from './studio.site-sources.service';
+import { StudioSunYieldService } from './studio.sun-yield.service';
 import { StudioWritesRepository } from './studio.writes.repository';
 
 /**
@@ -156,6 +157,7 @@ const buildingOutlineProvider: Provider = {
     StudioSiteDataRepository,
     StudioSiteDataService,
     StudioSiteSources,
+    StudioSunYieldService,
     StudioWritesRepository,
   ],
 })

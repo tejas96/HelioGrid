@@ -99,6 +99,8 @@ export interface DesignFacts {
   readonly customerPhone: string | null;
   /** The roof type the lead was qualified with (`M02-39`); `null` where no one has said. */
   readonly roofType: (typeof lead.$inferSelect)['roofType'];
+  readonly segment: (typeof lead.$inferSelect)['segment'];
+  readonly monthlyBillMinor: number | null;
   readonly site: {
     readonly name: string | null;
     readonly address: string | null;
@@ -145,6 +147,8 @@ export class StudioRepository {
           customerName: customer.name,
           customerPhone: customer.phoneE164,
           roofType: lead.roofType,
+          segment: lead.segment,
+          monthlyBillMinor: lead.monthlyBillMinor,
           ...siteColumns,
         })
         .from(design)
@@ -165,6 +169,8 @@ export class StudioRepository {
         customerName: row.customerName,
         customerPhone: row.customerPhone,
         roofType: row.roofType,
+        segment: row.segment,
+        monthlyBillMinor: row.monthlyBillMinor,
         site: siteOf(row),
       };
     });
