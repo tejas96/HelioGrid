@@ -14,6 +14,7 @@ import {
   type OfferWork,
   type PicturePixels,
   panelLayoutOf,
+  panelWaysOf,
   panelWorkOf,
   placedSunsOf,
   roofDataReadsOf,
@@ -79,7 +80,8 @@ type Ask =
       readonly input: OnSite<Parameters<SiteStreetReader>[0]>;
     }
   | { readonly id: number; readonly kind: 'layout'; readonly input: OnDesign<'layout'> }
-  | { readonly id: number; readonly kind: 'suns'; readonly input: OnDesign<'suns'> };
+  | { readonly id: number; readonly kind: 'suns'; readonly input: OnDesign<'suns'> }
+  | { readonly id: number; readonly kind: 'ways'; readonly input: OnDesign<'ways'> };
 
 /** A `data:` picture as the bytes it holds. */
 function blobOf(image: string): Blob {
@@ -135,7 +137,7 @@ let panelWork: {
   readonly work: OfferWork;
 } | null = null;
 
-function panelWorkFor({ site, numbered, design }: OnDesign<'layout'> | OnDesign<'suns'>) {
+function panelWorkFor({ site, numbered, design }: OnDesign<'layout' | 'suns' | 'ways'>) {
   if (panelWork?.site !== site || panelWork.numbered !== numbered) {
     panelWork = { site, numbered, work: panelWorkOf(design, gridsOf(site).grids.areas) };
   }
@@ -192,6 +194,11 @@ async function answerOf(
     case 'suns':
       return {
         answer: placedSunsOf(panelWorkFor(ask.input), ask.input.rows, ask.input.kinds),
+        moved: [],
+      };
+    case 'ways':
+      return {
+        answer: panelWaysOf(panelWorkFor(ask.input), ask.input.rows, ask.input.kinds),
         moved: [],
       };
     case 'scan': {

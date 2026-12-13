@@ -1,66 +1,147 @@
 'use client';
-import type { SteadyStudio } from '@heliogrid/data/react';
+import type { PanelsTotal, SteadyStudio } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
-import { useCallback, useRef } from 'react';
+import { Button, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
+import { type ReactNode, useCallback, useRef } from 'react';
 import { useFocusBack } from '../hooks/use-focus-back';
 import { StudioPanelArt } from './StudioPanelArt';
 
 /** The panel's height in the pill, in CSS pixels. */
 const ART_PX = 28;
 
-/**
- * The design's panels in one line (`T-M05-004`, S36), at rest at the foot: which panel, how many and
- * what size. Each part opens what changes it.
- */
-export function StudioPanelsPill({
-  studio,
-  words,
-  phone,
-}: {
-  studio: Pick<SteadyStudio, 'panels' | 'editing'>;
-  words: StudioCanvasWords;
-  phone: boolean;
-}) {
+interface PillFacts {
+  readonly studio: Pick<SteadyStudio, 'panels' | 'editing'>;
+  readonly words: StudioCanvasWords;
+  readonly phone: boolean;
+}
+
+/** A year's energy of the design's panels, or that it is on its way. */
+function PillEnergy({ total, words, phone }: Omit<PillFacts, 'studio'> & { total: PanelsTotal }) {
   const format = useFormat();
-  const { total, moves, footOpen } = studio.panels;
+  const { kwh, energyComing } = total;
+  const { panel } = words;
+  if (kwh === null) {
+    return (
+      <span className="hg-panels-pill-energy" data-coming={energyComing}>
+        {energyComing ? panel.pillWorking : panel.pillUnknown}
+      </span>
+    );
+  }
+  const shown = format.number(kwh);
+  return (
+    <span className="hg-panels-pill-energy" data-coming={energyComing} aria-live="polite">
+      {phone ? panel.energy(shown, false) : panel.pillEnergy(shown)}
+    </span>
+  );
+}
+
+/** Nothing placed, or a roof drawn since with nothing on it: one line, and the way to the offer. */
+function AskPill({
+  line,
+  onPlace,
+  onLeave,
+  words,
+}: {
+  line: string;
+  onPlace: (() => void) | null;
+  onLeave: (() => void) | null;
+  words: StudioCanvasWords;
+}) {
+  return (
+    <span className="hg-panels-pill hg-panels-none">
+      <ShellGlyph name="solar-panel" size="md" tone="current" />
+      <span>{line}</span>
+      {onPlace === null ? null : (
+        <Button variant="primary" size="md" onClick={onPlace}>
+          {words.panel.pillPlace}
+        </Button>
+      )}
+      {onLeave === null ? null : (
+        <IconButton label={words.panel.leaveEmpty} variant="ghost" onClick={onLeave}>
+          <ShellGlyph name="close" size="md" />
+        </IconButton>
+      )}
+    </span>
+  );
+}
+
+/** The design's panels in one line: which panel, how many, what size and what they make. */
+function TotalPill({ studio, words, phone }: PillFacts) {
+  const format = useFormat();
+  const { total, moves } = studio.panels;
   const { panel, count, kwp } = total;
   const editable = studio.editing.kind === 'editor';
-  const opener = useRef<HTMLSpanElement>(null);
-  useFocusBack(
-    footOpen,
-    useCallback(() => opener.current?.querySelector('button') ?? null, []),
-  );
-  if (count === 0) return <span className="hg-panels-pill hg-panels-none">{words.panel.none}</span>;
   const named = panel === null ? '' : `${panel.brand} ${panel.spec.watt ?? ''} W`;
-  const model =
+  const model: ReactNode =
     panel === null ? null : (
       <>
         <StudioPanelArt spec={panel.spec} tall={ART_PX} longestMm={panel.spec.lengthMm ?? 0} />
         <span>{phone ? `${panel.spec.watt ?? ''} W` : named}</span>
       </>
     );
+  const energy = <PillEnergy total={total} words={words} phone={phone} />;
   return (
     <span className="hg-panels-pill">
-      <span ref={opener}>
-        {editable ? (
-          <Pressable
-            className="hg-panels-pill-part"
-            accessibilityLabel={words.panel.changePanel(named)}
-            onPress={moves.openPicker}
-          >
-            {model}
-            <ShellGlyph name="chevron" size="sm" tone="current" />
-          </Pressable>
-        ) : (
-          <span className="hg-panels-pill-part">{model}</span>
-        )}
-      </span>
+      {editable ? (
+        <Pressable
+          className="hg-panels-pill-part"
+          accessibilityLabel={words.panel.changePanel(named)}
+          onPress={moves.openPicker}
+        >
+          {model}
+          <ShellGlyph name="chevron" size="sm" tone="current" />
+        </Pressable>
+      ) : (
+        <span className="hg-panels-pill-part">{model}</span>
+      )}
       <span className="hg-panels-pill-rule" />
       <span className="hg-panels-pill-part" data-total="true">
-        <b>{words.panel.panels(count)}</b>
-        <span>{format.number(kwp)} kWp</span>
+        <span className="hg-panels-pill-count">
+          <b>{words.panel.panels(count)}</b>
+          <span>{format.number(kwp)} kWp</span>
+        </span>
+        {phone ? energy : null}
       </span>
+      {phone ? null : (
+        <>
+          <span className="hg-panels-pill-rule" />
+          {energy}
+        </>
+      )}
     </span>
   );
+}
+
+/**
+ * The foot of the Panels step at rest (`T-M05-004`, S36): the design's panels in one line, else the
+ * way to the first ones. Each part opens what changes it.
+ */
+export function StudioPanelsPill({ studio, words, phone }: PillFacts) {
+  const { total, moves, footOpen } = studio.panels;
+  const editable = studio.editing.kind === 'editor';
+  const opener = useRef<HTMLSpanElement>(null);
+  useFocusBack(
+    footOpen,
+    useCallback(() => opener.current?.querySelector('button') ?? null, []),
+  );
+  const { count, empty } = total;
+  const pill =
+    count === 0 ? (
+      <AskPill
+        line={words.panel.none}
+        onPlace={editable ? () => moves.openCard() : null}
+        onLeave={null}
+        words={words}
+      />
+    ) : empty !== null && editable ? (
+      <AskPill
+        line={words.panel.roofEmpty(empty.name)}
+        onPlace={() => moves.openCard(empty.roof)}
+        onLeave={() => moves.leaveEmpty(empty.roof)}
+        words={words}
+      />
+    ) : (
+      <TotalPill studio={studio} words={words} phone={phone} />
+    );
+  return <span ref={opener}>{pill}</span>;
 }

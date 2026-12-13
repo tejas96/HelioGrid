@@ -21,6 +21,7 @@ import {
   panelMatricesOf,
   plainBoxOf,
 } from './panel-meshes';
+import { StudioPanelsFloor } from './StudioPanelsFloor';
 
 /**
  * The design's panels in the scene (`T-M05-004`, plan §10): placed ones with their frames and plain
@@ -145,11 +146,14 @@ const lookedAs = (rows: readonly PanelRowShown[], look: PanelRowShown['look']) =
 export const StudioPanels = memo(function StudioPanels({
   drawn,
   flat,
+  still,
   palette,
 }: {
   drawn: PanelsDrawn;
   /** The top view: every panel lies on the map. */
   flat: boolean;
+  /** The device asks for less motion. */
+  still: boolean;
   palette: ThemePalette;
 }) {
   const materials = usePanelMaterials(palette);
@@ -168,6 +172,7 @@ export const StudioPanels = memo(function StudioPanels({
   }, [drawn, flat]);
   return (
     <group name="panels">
+      <StudioPanelsFloor drawn={drawn} flat={flat} still={still} palette={palette} />
       <Instances
         geometry={flat ? shapes.face : shapes.box}
         material={flat ? materials.flat : materials.real}

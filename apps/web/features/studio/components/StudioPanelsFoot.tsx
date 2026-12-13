@@ -1,54 +1,185 @@
 'use client';
-import type { StudioScreen } from '@heliogrid/data/react';
+import type { NothingFits, PanelCardView, StudioScreen } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, ShellGlyph } from '@heliogrid/ui';
+import { Button, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { type Ref, useState } from 'react';
 import { AddItemPanel } from '../../catalog-settings';
 import { StudioPanelPicker } from './StudioPanelPicker';
+import { StudioPanelsCard } from './StudioPanelsCard';
+import { StudioPanelsNotice } from './StudioPanelsNotice';
+import { StudioPanelsWay } from './StudioPanelsWay';
+
+type PanelsStudio = Pick<StudioScreen, 'panels' | 'units' | 'view' | 'moves' | 'document'>;
+
+interface FootFacts {
+  readonly studio: PanelsStudio;
+  readonly words: StudioCanvasWords;
+  readonly phone: boolean;
+  readonly footRef: Ref<HTMLElement> | null;
+}
 
 /** Nothing to lay: the company's catalog holds no panel yet, and the way to add the first. */
 function EmptyCatalog({
   words,
   footRef,
-  onClose,
+  studio,
   onAdd,
-}: {
-  words: StudioCanvasWords;
-  footRef: Ref<HTMLElement> | null;
-  onClose: () => void;
-  onAdd: (() => void) | null;
-}) {
+}: FootFacts & { onAdd: (() => void) | null }) {
   return (
-    <section
-      ref={footRef}
-      className="hg-studio-glass hg-panels-card"
-      data-part="empty"
-      aria-label={words.panel.empty}
-    >
-      <div className="hg-panels-head">
-        <span className="hg-panels-names">
-          <span className="hg-panels-title">{words.panel.empty}</span>
-          <span className="hg-panels-line">{words.panel.emptyWhy}</span>
-        </span>
-        <IconButton label={words.closeCard} variant="ghost" onClick={onClose}>
-          <ShellGlyph name="close" size="md" />
-        </IconButton>
-      </div>
-      {onAdd === null ? null : (
-        <div className="hg-panels-foot">
-          <span className="hg-panels-acts">
-            <Button
-              variant="primary"
-              size="md"
-              icon={<ShellGlyph name="plus" size="sm" />}
-              onClick={onAdd}
-            >
-              {words.panel.addOwn(false)}
-            </Button>
-          </span>
-        </div>
+    <StudioPanelsNotice
+      title={words.panel.empty}
+      lines={[words.panel.emptyWhy]}
+      words={words}
+      footRef={footRef}
+      onClose={studio.panels.moves.close}
+      act={
+        onAdd === null ? null : (
+          <Button
+            variant="primary"
+            size="md"
+            icon={<ShellGlyph name="plus" size="sm" />}
+            onClick={onAdd}
+          >
+            {words.panel.addOwn(false)}
+          </Button>
+        )
+      }
+    />
+  );
+}
+
+/** Into the Roof step, with the roof named open. */
+function useToRoof(studio: PanelsStudio) {
+  return (roof: string) => {
+    const index = (studio.document?.roofs ?? []).findIndex(({ id }) => id === roof);
+    studio.moves.toStep('roof');
+    if (index >= 0) studio.moves.pickRoof(index);
+  };
+}
+
+/** Not one panel fits: the first reason, with its numbers, and the step that can change it. */
+function NoFit({ fits, ...facts }: FootFacts & { fits: NothingFits }) {
+  const { studio, words, footRef } = facts;
+  const format = useFormat();
+  const toRoof = useToRoof(studio);
+  const metres = (value: number) => format.roofLength(value, studio.units, false);
+  const { panel } = words;
+  if (fits.why === 'shade') {
+    return (
+      <StudioPanelsNotice
+        title={panel.noFitShade}
+        lines={[panel.noFitShadeWhy(format.pack.panels.shadeLimitPercent)]}
+        words={words}
+        footRef={footRef}
+        onClose={studio.panels.moves.close}
+        act={
+          <Button variant="primary" size="md" onClick={studio.panels.moves.useShady}>
+            {panel.useShady}
+          </Button>
+        }
+      />
+    );
+  }
+  const edge = fits.why === 'edge';
+  const left = fits.leftM > 0 ? metres(fits.leftM) : null;
+  return (
+    <StudioPanelsNotice
+      title={words.panel.noFit}
+      lines={[words.panel.noFitWhy(fits.why, metres(fits.gapM), left, metres(fits.needM))]}
+      words={words}
+      footRef={footRef}
+      onClose={studio.panels.moves.close}
+      act={
+        <Button
+          variant="primary"
+          size="md"
+          onClick={() => (edge ? toRoof(fits.roof) : studio.moves.toStep('objects'))}
+        >
+          {edge ? words.panel.changeInRoof : words.panel.changeInObjects}
+        </Button>
+      }
+    />
+  );
+}
+
+/** No roof of the design holds a panel: each with its reason. */
+function NoRoof({ card, ...facts }: FootFacts & { card: PanelCardView }) {
+  const { studio, words, footRef } = facts;
+  const toRoof = useToRoof(studio);
+  const [first] = card.none;
+  return (
+    <StudioPanelsNotice
+      title={words.panel.noRoof}
+      lines={card.none.map(({ name, why, material, named }) =>
+        words.panel.takesNone(name, why, material, named),
       )}
-    </section>
+      words={words}
+      footRef={footRef}
+      onClose={studio.panels.moves.close}
+      act={
+        first === undefined ? null : (
+          <Button variant="primary" size="md" onClick={() => toRoof(first.roof)}>
+            {first.why === 'shape' ? words.panel.changeInRoof : words.panel.changeRoofType}
+          </Button>
+        )
+      }
+    />
+  );
+}
+
+/** The layout, or the panels of the catalog, could not be had: said once, and asked again on a press. */
+function Failed({ catalog, ...facts }: FootFacts & { catalog: boolean }) {
+  const { studio, words, footRef } = facts;
+  const { panel } = words;
+  const { moves } = studio.panels;
+  return (
+    <StudioPanelsNotice
+      title={catalog ? panel.failed : panel.placeFailed}
+      lines={[catalog ? panel.failedWhy : panel.placeFailedWhy]}
+      words={words}
+      footRef={footRef}
+      onClose={moves.close}
+      act={
+        <Button
+          variant="primary"
+          size="md"
+          icon={<ShellGlyph name="retry" size="sm" />}
+          onClick={moves.retry}
+        >
+          {panel.retry}
+        </Button>
+      }
+    />
+  );
+}
+
+/** The card that offers a layout, or the one thing that stands in its way. */
+function Offer({
+  card,
+  onAdd,
+  ...facts
+}: FootFacts & { card: PanelCardView; onAdd: (() => void) | null }) {
+  const { studio, words, phone, footRef } = facts;
+  const toRoof = useToRoof(studio);
+  const { panels } = studio;
+  if (panels.catalog === 'empty' && card.panel === null) {
+    return <EmptyCatalog {...facts} onAdd={onAdd} />;
+  }
+  if (panels.catalog === 'failed' && card.panel === null) return <Failed {...facts} catalog />;
+  if (card.status === 'failed') return <Failed {...facts} catalog={false} />;
+  if (card.noRoof) return <NoRoof {...facts} card={card} />;
+  if (card.nothingFits !== null) return <NoFit {...facts} fits={card.nothingFits} />;
+  return (
+    <StudioPanelsCard
+      card={card}
+      moves={panels.moves}
+      words={words}
+      phone={phone}
+      view={studio.view}
+      onView={studio.moves.see}
+      onRoof={toRoof}
+      footRef={footRef}
+    />
   );
 }
 
@@ -57,35 +188,37 @@ function EmptyCatalog({
  * where its pill stands. *Add your own panel* opens the catalog's own form over it, and the panel it
  * saves is picked on the shelf.
  */
-export function StudioPanelsFoot({
-  studio,
-  words,
-  phone,
-  footRef,
-}: {
-  studio: Pick<StudioScreen, 'panels' | 'units'>;
-  words: StudioCanvasWords;
-  phone: boolean;
-  footRef: Ref<HTMLElement> | null;
-}) {
+export function StudioPanelsFoot(facts: FootFacts) {
   const [adding, setAdding] = useState(false);
-  const { here, picker, moves, rights } = studio.panels;
-  if (!here || picker === null) return null;
+  const { studio, words, phone, footRef } = facts;
+  const { here, picker, card, wayUp, moves, rights } = studio.panels;
+  if (!here) return null;
   const add = rights.adds ? () => setAdding(true) : null;
-  const empty = picker.whole === 0 && picker.cards.length === 0;
+  const shelf =
+    picker === null ? null : picker.whole === 0 && picker.cards.length === 0 ? (
+      <EmptyCatalog {...facts} onAdd={add} />
+    ) : (
+      <StudioPanelPicker
+        picker={picker}
+        moves={moves}
+        words={words.panel}
+        close={words.closeCard}
+        phone={phone}
+        units={studio.units}
+        onAdd={add}
+        footRef={footRef}
+      />
+    );
   return (
     <>
-      {empty ? (
-        <EmptyCatalog words={words} footRef={footRef} onClose={moves.close} onAdd={add} />
-      ) : (
-        <StudioPanelPicker
-          picker={picker}
+      {shelf}
+      {card === null ? null : <Offer {...facts} card={card} onAdd={add} />}
+      {wayUp === null ? null : (
+        <StudioPanelsWay
+          wayUp={wayUp}
           moves={moves}
-          words={words.panel}
-          close={words.closeCard}
+          words={words}
           phone={phone}
-          units={studio.units}
-          onAdd={add}
           footRef={footRef}
         />
       )}

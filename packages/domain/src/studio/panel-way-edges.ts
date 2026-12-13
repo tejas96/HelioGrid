@@ -77,6 +77,25 @@ export function openEdgeOn(input: RoomInput, index: number): boolean {
   });
 }
 
+/**
+ * Whether a wall that stops a fall stands only by the studio's own first guess: no person set the
+ * roof's parapet, nor that side's. The card then asks for a look on site.
+ */
+export function wallUncheckedOn(input: RoomInput, index: number): boolean {
+  const { document, facts, panel, worked } = input;
+  const roof = document.roofs[index] as Roof;
+  if (parapetNow(document, roof, facts).byPerson) return false;
+  return (worked.edges[index] ?? []).some((side) =>
+    side.some(
+      (edge) =>
+        edge.other === null &&
+        edge.state !== 'person' &&
+        edge.wall &&
+        edge.metres >= panel.fallWallM,
+    ),
+  );
+}
+
 /** Where people come onto the roof. */
 export function waysOnto(input: RoomInput, index: number): readonly GroundPoint[] {
   const { document, facts, worked } = input;

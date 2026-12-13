@@ -1,0 +1,206 @@
+import type { DesignSubjectWire } from '@heliogrid/contracts';
+import {
+  type CountedLayout,
+  type KnownHold,
+  kwBeside,
+  materialFragile,
+  type PanelLayout,
+  type PanelLineSaid,
+  type PanelMarketFacts,
+  type PanelNeed,
+  panelLinesOf,
+  type RoofFacts,
+  type RoofMaterial,
+  type RoofOffer,
+  roofMaterialNow,
+  roofNameOf,
+  roofShapeNow,
+  roofsOffered,
+  type StudioDocument,
+  unitsCoveredPercent,
+} from '@heliogrid/domain';
+import type { NothingFits, PanelsCover, PanelsMade, RoofWithNone } from './panel-card-view';
+import type { PanelOffered } from './panel-kind-of';
+import type { RoofToLay } from './panels-asks';
+import type { Standing } from './panels-total';
+import type { PanelCatalog } from './use-panel-catalog';
+
+/** What the card says of the layout it offers (`T-M05-004`): its need, its lines, its one line of what the roof is made of. */
+
+/** What the host knows of the customer's need, as the studio reads it. */
+export const needOf = (subject: DesignSubjectWire | null, loadKw: number | null): PanelNeed => ({
+  monthlyUnitsKwh: subject?.monthlyUnitsKwh ?? null,
+  loadKw: loadKw !== null && loadKw > 0 ? loadKw : null,
+  isHome: subject?.isHome ?? null,
+  incentiveCapKw: subject?.incentiveCapKw ?? null,
+});
+
+const WATTS_PER_KW = 1_000;
+
+/** What one panel in full sun on the best plane makes in a year; `null` where the place's energy is not known. */
+export const kwhPerPanelOf = (watt: number, kwhPerKwp: number | null): number | null =>
+  kwhPerKwp === null ? null : (watt / WATTS_PER_KW) * kwhPerKwp;
+
+/** A layout as the count reads it. */
+export const countedOf = (
+  layout: PanelLayout,
+  watt: number,
+  kwhPerPanel: number | null,
+  standing: Standing,
+): CountedLayout => ({
+  fits: layout.order.length,
+  watt,
+  standingKw: standing.kw,
+  kwhAfter:
+    kwhPerPanel === null || standing.kwh === null
+      ? null
+      : layout.worthAfter.map((worth) => (standing.kwh ?? 0) + worth * kwhPerPanel),
+});
+
+/** What the panels do for the customer: the bill they cover, else the load they stay inside. */
+export function coverOf(
+  subject: DesignSubjectWire | null,
+  need: PanelNeed,
+  kw: number,
+  kwh: number | null,
+  whole: boolean,
+): PanelsCover | null {
+  const percent = unitsCoveredPercent(need, kwh);
+  const { monthlyBill, currencyCode, tariffPerKwh } = subject ?? {};
+  if (percent !== null && monthlyBill !== undefined && currencyCode !== undefined) {
+    return {
+      kind: 'bill',
+      percent,
+      bill: { amount: monthlyBill, currencyCode },
+      tariff: tariffPerKwh ?? null,
+    };
+  }
+  if (need.loadKw !== null && kw <= need.loadKw) return { kind: 'load', kw: need.loadKw };
+  return whole ? { kind: 'roof' } : null;
+}
+
+/** The roofs a layout's first panels stand on, as the maths found each. */
+export const usedOf = (layout: PanelLayout, count: number): readonly RoofOffer[] => {
+  const on = roofsOffered(layout, count);
+  return layout.roofs.filter((roof) => on.has(roof.on));
+};
+
+const HELD_HIGH: ReadonlySet<KnownHold | null> = new Set(['walk_under']);
+
+/** The lines the card says, the most serious first. */
+export function linesOf(input: {
+  readonly layout: PanelLayout;
+  readonly count: number;
+  readonly panel: PanelOffered;
+  readonly need: PanelNeed;
+  readonly facts: PanelMarketFacts;
+  readonly catalog: Pick<PanelCatalog, 'marks'>;
+  readonly marksFirst: readonly string[];
+  readonly document: StudioDocument;
+  readonly roofFacts: RoofFacts;
+  /** The roofs whose rows stand over a thing. */
+  readonly over: ReadonlySet<string>;
+  readonly standingKw: number;
+}): readonly PanelLineSaid[] {
+  const { layout, count, panel, need, facts, document, over } = input;
+  const used = usedOf(layout, count);
+  const materials = new Map(document.roofs.map((roof) => [roof.id, roofMaterialNow(roof)]));
+  const fragile = used.map(({ on }) => materials.get(on)).find(isFragileOne) ?? null;
+  const counted = new Map(input.catalog.marks.map((mark) => [mark.scheme, mark.count]));
+  const sides = used.flatMap((roof) => roof.sides.filter((side) => side.fits > 0));
+  const [only] = sides;
+  const high = used.some((roof) => HELD_HIGH.has(roof.hold) || over.has(roof.on));
+  return panelLinesOf({
+    kw: kwBeside(count, panel.spec.watt ?? 0, input.standingKw),
+    need,
+    panel: facts,
+    openEdge: used.some((roof) => roof.openEdge),
+    wallUnchecked: used.some((roof) => roof.wallUnchecked && !roof.openEdge),
+    shut: used.reduce((sum, roof) => sum + roof.shut, 0),
+    signed: high,
+    overHead: high,
+    flatOnLevel: used.some((roof) => roof.hold === 'flat_on' && roof.sides.length === 0),
+    fragile,
+    lacks: facts.netMetering.marks
+      .filter((mark) => !panel.marks.includes(mark))
+      .map((mark) => ({ mark, nowhere: counted.get(mark) === 0 })),
+    lacksIncentive:
+      need.isHome === true
+        ? (input.marksFirst.find((mark) => !panel.marks.includes(mark)) ?? null)
+        : null,
+    oneSide: sides.length === 1 && only !== undefined ? only.share : null,
+    noWayUp: used.filter((roof) => roof.noWayUp).map((roof) => roof.on),
+  });
+}
+
+const isFragileOne = (material: RoofMaterial | undefined): material is RoofMaterial =>
+  material !== undefined && materialFragile(material);
+
+/** What the roofs are made of, in one line: said where they are all alike, and it is worth a word. */
+export function madeOf(
+  roofs: readonly RoofToLay[],
+  facts: RoofFacts,
+  layout: PanelLayout | null,
+): PanelsMade | null {
+  const [first] = roofs;
+  if (first === undefined || first.hold === null) return null;
+  const material = roofMaterialNow(first.roof);
+  const shape = roofShapeNow(first.roof, facts);
+  const alike = roofs.every(
+    ({ roof }) => roofMaterialNow(roof) === material && roofShapeNow(roof, facts) === shape,
+  );
+  // A plain slab needs no word: its ways to hold the panels are right below.
+  if (!alike || (first.hold !== 'flat_on' && PLAIN.has(material))) return null;
+  // A material with no name of its own has nothing to say here.
+  if (material === 'other' && first.roof.material?.name == null) return null;
+  const sides = layout?.roofs.flatMap((roof) => roof.sides) ?? [];
+  const slopes = new Set(sides.map((side) => Math.round(side.slopeDeg)));
+  const [slope] = slopes;
+  return {
+    material,
+    named: first.roof.material?.name ?? null,
+    shape,
+    hold: first.hold,
+    slopeDeg: slopes.size === 1 && slope !== undefined ? slope : null,
+  };
+}
+
+const PLAIN: ReadonlySet<RoofMaterial> = new Set(['rcc', 'brick_terrace', 'stone_slab']);
+
+/** The roofs that take no panel, each with its reason; a stair room's top is not spoken of. */
+export function noneOf(
+  layout: PanelLayout | null,
+  document: StudioDocument,
+): readonly RoofWithNone[] {
+  return (layout?.roofs ?? []).flatMap((offer): RoofWithNone[] => {
+    const index = document.roofs.findIndex((roof) => roof.id === offer.on);
+    const roof = document.roofs[index];
+    const name = roofNameOf(document, index);
+    if (offer.none === null || offer.none === 'no_wall' || !roof || name === null) return [];
+    const material = roofMaterialNow(roof);
+    const named = roof.material?.name ?? null;
+    return [{ roof: offer.on, name, why: offer.none, material, named }];
+  });
+}
+
+/**
+ * Not one panel fits anywhere: the roof one act helps most, and what is in the way. Where only shade
+ * is, the person may still use it; else the first roof that could hold panels.
+ */
+export function nothingFitsOn(
+  layout: PanelLayout | null,
+  document: StudioDocument,
+): NothingFits | null {
+  if (layout === null || layout.order.length > 0) return null;
+  const shadeFirst = [...layout.roofs].sort(
+    (a, b) => Number(b.tight?.why === 'shade') - Number(a.tight?.why === 'shade'),
+  );
+  for (const { on, tight } of shadeFirst) {
+    const name = roofNameOf(
+      document,
+      document.roofs.findIndex((roof) => roof.id === on),
+    );
+    if (tight !== null && name !== null) return { ...tight, roof: on, name };
+  }
+  return null;
+}

@@ -3,6 +3,7 @@ import { PANEL_TECHNOLOGIES, type PanelNumber } from '@heliogrid/domain';
 import type { Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import { catalogTechnology } from './catalog-settings';
+import { studioPanelsCardWords } from './studio-panels-card';
 
 type T = Translator['t'];
 
@@ -86,7 +87,11 @@ const PILL = {
 
 /** The Panels step's words, one group of the studio canvas's (`studioCanvasWords`). */
 export function studioPanelsWords(t: T) {
+  /** Not one panel of the catalog has a mark net metering asks for; `date`: when its cells need it too. */
+  const unmarked = (mark: string, date: string | null) =>
+    date === null ? t(PICKER.unmarkedNow, { mark }) : t(PICKER.unmarked, { mark, date });
   return {
+    ...studioPanelsCardWords(t, unmarked),
     title: t(PICKER.title),
     markFirst: (mark: string, short: boolean): TranslatedText =>
       t(short ? PICKER.markFirstShort : PICKER.markFirst, { mark }),
@@ -117,9 +122,7 @@ export function studioPanelsWords(t: T) {
     empty: t(PICKER.empty),
     emptyWhy: t(PICKER.emptyWhy),
     noMatch: t(PICKER.noMatch),
-    /** Not one panel of the catalog has a mark net metering asks for; `date`: when its cells need it too. */
-    unmarked: (mark: string, date: string | null) =>
-      date === null ? t(PICKER.unmarkedNow, { mark }) : t(PICKER.unmarked, { mark, date }),
+    unmarked,
     back: t(PICKER.back),
     missing: t(PICKER.missing),
     fillMissing: (count: number, short: boolean) =>

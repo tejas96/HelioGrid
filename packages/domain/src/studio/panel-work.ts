@@ -4,13 +4,8 @@ import type { StudioDocument } from './document';
 import { objectShadeOf } from './objects-shade';
 import { emptySiteBlockers } from './panel-empty-site';
 import { planeShareOf, type SunYield } from './panel-energy';
-import {
-  type OfferWork,
-  offerWorkOf,
-  type PanelOffer,
-  panelOfferOf,
-  type RoofAsk,
-} from './panel-offers';
+import type { PanelLayout } from './panel-layout';
+import { type OfferWork, offerWorkOf, panelOfferOf, type RoofAsk } from './panel-offers';
 import { insideRings } from './panel-quads';
 import { cellPlace, panelSizeOf, rowLayOf } from './panel-rows';
 import { type RowStanding, rowSunsOf, sunWithRows } from './panel-sun';
@@ -91,16 +86,6 @@ export function panelWorkOf(design: PanelDesign, areas: ScanAreas | null): Offer
   });
 }
 
-/** A layout as the page holds it. */
-export interface PanelLayout {
-  readonly rows: readonly Omit<PanelRow, 'id'>[];
-  /** Every panel, the first to be placed first: its row's place in `rows`, and its place in the row. */
-  readonly order: PanelOffer['order'];
-  /** What the first 0, 1, 2… panels make together, each as a share of one in full sun on the best plane. */
-  readonly worthAfter: readonly number[];
-  readonly roofs: PanelOffer['roofs'];
-}
-
 /** One layout of the roofs asked for. */
 export function panelLayoutOf(
   work: OfferWork,
@@ -108,7 +93,11 @@ export function panelLayoutOf(
   asks: readonly RoofAsk[],
 ): PanelLayout {
   const { rows, order, worthAfter, roofs } = panelOfferOf(work, kind, asks);
-  return { rows: rows.map(({ row }) => row), order, worthAfter, roofs };
+  return {
+    rows: rows.map(({ row }) => row),
+    grounds: rows.map(({ standing }) => standing.ground),
+    ...{ order, worthAfter, roofs },
+  };
 }
 
 /** The sun of one placed row: each panel's share, by its place in the row; 0 where it has none. */

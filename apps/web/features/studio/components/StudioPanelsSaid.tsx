@@ -1,0 +1,139 @@
+'use client';
+import type { TranslatedText } from '@heliogrid/contracts';
+import type { PanelCardView, PanelsMoves } from '@heliogrid/data/react';
+import { FIGURE_SLOT, type PanelLineSaid } from '@heliogrid/domain';
+import type { StudioCanvasWords } from '@heliogrid/i18n';
+import { Button, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
+
+export interface SaidFacts {
+  readonly card: PanelCardView;
+  readonly moves: PanelsMoves;
+  readonly words: StudioCanvasWords['panel'];
+  readonly phone: boolean;
+}
+
+/** "7 kWp, about 9,900 kWh a year". */
+export function CardFigures({ card, words }: Pick<SaidFacts, 'card' | 'words'>) {
+  const format = useFormat();
+  if (card.status !== 'laid') {
+    return (
+      <span className="hg-panels-figures">
+        <span className="hg-panel-bone" />
+      </span>
+    );
+  }
+  const kwh = card.kwh === null ? null : format.number(card.kwh);
+  const [before = '', after = ''] = words.figures(kwh, card.energyComing).split(FIGURE_SLOT);
+  return (
+    <span className="hg-panels-figures" aria-live="polite">
+      {before}
+      <b>{format.number(card.kwp)} kWp</b>
+      {after}
+    </span>
+  );
+}
+
+/** What the panels do for the customer, in one quiet line; `null` where nothing is known of the need. */
+export function CardCover({ card, words }: Pick<SaidFacts, 'card' | 'words'>) {
+  const format = useFormat();
+  const { covers } = card;
+  if (card.status !== 'laid') return <span className="hg-panel-bone" data-short="true" />;
+  if (covers === null) return null;
+  const line =
+    covers.kind === 'bill'
+      ? words.coversBill(
+          covers.percent,
+          format.money(covers.bill.amount, { fractionDigits: 0 }),
+          covers.tariff === null ? null : format.money(covers.tariff),
+        )
+      : covers.kind === 'load'
+        ? words.insideLoad(format.number(covers.kw))
+        : words.wholeRoof;
+  return <span className="hg-panels-line">{line}</span>;
+}
+
+/** A line's words, with the market's own figures. */
+export function useLineWords(words: SaidFacts['words']) {
+  const format = useFormat();
+  const { cellsFrom } = format.pack.panels.netMetering;
+  const date = cellsFrom === null ? null : format.date(cellsFrom);
+  return (line: PanelLineSaid, short: boolean) =>
+    words.line(line, { number: (value) => format.number(value), date }, short);
+}
+
+/** The card's one line: the most serious, and how many more wait behind it. */
+export function CardLine({ card, moves, words, phone }: SaidFacts) {
+  const wordsOf = useLineWords(words);
+  const [line, ...others] = card.lines;
+  if (line === undefined) return null;
+  return (
+    <span className="hg-panels-said-line">
+      {line.kind === 'way_up' ? (
+        <Pressable className="hg-panels-link" onPress={moves.openWayUp}>
+          <ShellGlyph name="person-standing" size="sm" tone="current" />
+          {wordsOf(line, phone)}
+        </Pressable>
+      ) : (
+        <span className="hg-panels-warn">
+          <ShellGlyph name="alert-triangle" size="sm" tone="current" />
+          <span>{wordsOf(line, phone)}</span>
+        </span>
+      )}
+      {others.length === 0 ? null : (
+        <Pressable
+          className="hg-panels-more"
+          accessibilityLabel={words.moreLines(others.length)}
+          onPress={() => moves.showLines(true)}
+        >
+          +{others.length}
+        </Pressable>
+      )}
+    </span>
+  );
+}
+
+/** Every line of the card, in the pictures' place: each with its own act. */
+export function CardLines({
+  card,
+  moves,
+  words,
+  close,
+}: Omit<SaidFacts, 'phone'> & { close: TranslatedText }) {
+  const wordsOf = useLineWords(words);
+  return (
+    <>
+      <div className="hg-panels-head">
+        <IconButton label={words.backToCard} variant="ghost" onClick={() => moves.showLines(false)}>
+          <ShellGlyph name="chevron-left" size="md" />
+        </IconButton>
+        <span className="hg-panels-names">
+          <span className="hg-panels-title" tabIndex={-1}>
+            {words.linesTitle(card.lines.length)}
+          </span>
+        </span>
+        <IconButton label={close} variant="ghost" onClick={moves.close}>
+          <ShellGlyph name="close" size="md" />
+        </IconButton>
+      </div>
+      <ul className="hg-panels-know">
+        {card.lines.map((line) => (
+          <li key={wordsOf(line, false)}>
+            <span className="hg-panels-warn">
+              <ShellGlyph
+                name={line.kind === 'way_up' ? 'person-standing' : 'alert-triangle'}
+                size="sm"
+                tone="current"
+              />
+              <span>{line.kind === 'way_up' ? words.wayUpWhy : wordsOf(line, false)}</span>
+            </span>
+            {line.kind === 'way_up' ? (
+              <Button variant="secondary" size="sm" onClick={moves.openWayUp}>
+                {words.wayUpShow}
+              </Button>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}

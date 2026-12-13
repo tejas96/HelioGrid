@@ -3,6 +3,7 @@ import type { DesignDetail } from '@heliogrid/contracts';
 import type {
   Coordinate,
   FormatPack,
+  History,
   RoofFacts,
   RoofScene,
   StudioDocument,
@@ -10,7 +11,7 @@ import type {
 import { useMemo } from 'react';
 import type { PanelsDrawn } from './panels-drawn';
 import type { PanelsScreen } from './panels-screen-view';
-import { NO_PANELS_DRAWN, panelRowsShown } from './panels-shown';
+import { panelsDrawnOf } from './panels-shown';
 import { usePanelDesign } from './use-panel-design';
 import { usePanelsStep } from './use-panels-step';
 import type { StepsInHand } from './use-step-in-hand';
@@ -25,6 +26,8 @@ export function useStudioPanels(input: {
   readonly formats: FormatPack;
   readonly opened: DesignDetail | null;
   readonly document: StudioDocument | null;
+  readonly latest: { readonly current: History<StudioDocument> | null };
+  readonly change: (next: History<StudioDocument>) => boolean;
   /** The design as the screen shows it: its roofs, and its rows with them, at the places on screen. */
   readonly shown: StudioDocument | null;
   readonly editable: boolean;
@@ -34,26 +37,24 @@ export function useStudioPanels(input: {
   readonly pin: Coordinate | null;
   readonly steps: StepsInHand;
 }): { readonly screen: PanelsScreen; readonly drawn: PanelsDrawn } {
-  const { document, shown, scene, formats, steps, editable } = input;
+  const { document, shown, scene, formats, steps, opened } = input;
   const here = steps.step === 'panels';
   const roofStands = (document?.roofs.length ?? 0) > 0;
   const sun = useSunYield(input.designId, roofStands);
   const ground = usePanelDesign({
     ...{ here, document, facts: input.facts, formats, pin: input.pin, site: input.site, sun },
   });
-  const screen = usePanelsStep({
-    ...{ document, here, editable, ground },
-    subject: input.opened?.subject ?? null,
-    marksAsked: formats.panels.netMetering.marks,
+  const { screen, offer } = usePanelsStep({
+    ...{ document, latest: input.latest, change: input.change, here, editable: input.editable },
+    ...{ ground, scene, sun, facts: formats.panels, roofFacts: input.facts },
+    subject: opened?.subject ?? null,
+    loadKw: opened?.site.sanctionedLoadKw ?? null,
+    southern: (input.pin?.latitude ?? 0) < 0,
   });
-  const panels = steps.withPanels ? (shown?.panels ?? null) : null;
-  const roofs = shown?.roofs ?? null;
-  const drawn = useMemo<PanelsDrawn>(
-    () =>
-      panels === null || roofs === null || panels.rows.length === 0
-        ? NO_PANELS_DRAWN
-        : { rows: panelRowsShown(panels.rows, panels.kinds, { roofs }, scene, 'real') },
-    [panels, roofs, scene],
+  const { withPanels } = steps;
+  const drawn = useMemo(
+    () => panelsDrawnOf(withPanels ? shown : null, scene, offer),
+    [withPanels, shown, scene, offer],
   );
   return { screen, drawn };
 }

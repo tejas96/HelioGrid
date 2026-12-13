@@ -1,19 +1,14 @@
 import type { GroundPoint } from './ground';
+import { givenAt, type PickedPanel } from './panel-layout';
 import { cellPlace, filledCells, panelMiddle, type RowLay } from './panel-rows';
 import { type RowSun, sunWithRows } from './panel-sun';
 import type { PanelRow } from './panels';
 
 /**
  * Which panels come first (`T-M05-004`): whole tables, the sunniest, close together, on as few roofs
- * as it takes. The order is worked out once for a layout, so one more panel is the next in it and
- * never moves the others.
+ * as it takes. The order is worked out once for a layout, so one more panel is the next in it; the
+ * others stay, but for the one a frame lends so that no panel stands alone (`firstPanels`).
  */
-
-/** One panel of a layout, by its row's place in the list and its place in the row. */
-export interface PickedPanel {
-  readonly row: number;
-  readonly cell: number;
-}
 
 export interface OrderRow {
   readonly row: Omit<PanelRow, 'id'>;
@@ -25,6 +20,8 @@ export interface OrderRow {
 const TABLE_COSTS = 0.25;
 const AWAY_COSTS_PER_M = 0.07;
 const ROOF_COSTS = 0.5;
+/** The first table stands on the roof with the most room: the others follow it there. */
+const ROOM_WORTH = 0.15;
 /** A block of panels on a roof grows this many times as wide as it is deep. */
 const WIDE_FOR_DEEP = 1.5;
 
@@ -49,11 +46,15 @@ interface Table {
   readonly middle: GroundPoint;
   readonly count: number;
   readonly mean: number;
+  /** Its roof's share of every panel of the layout, 0 to 1. */
+  readonly roofShare: number;
 }
 
 /** What a table adds for each of its panels, beside those picked before it. */
 function scoreOf(table: Table, picked: readonly Table[]): number {
-  if (picked.length === 0) return table.mean - TABLE_COSTS / table.count;
+  if (picked.length === 0) {
+    return table.mean - TABLE_COSTS / table.count + ROOM_WORTH * table.roofShare;
+  }
   const near = middleOf(picked.map((each) => each.middle));
   const away = Math.hypot(table.middle.east - near.east, table.middle.north - near.north);
   const newRoof = picked.every((each) => each.on !== table.on);
@@ -95,11 +96,18 @@ function cellsInOrder({ row, lay }: OrderRow, near: GroundPoint | null): readonl
 
 /** Every panel of a layout, the first to be placed first. */
 export function panelsInOrder(rows: readonly OrderRow[]): readonly PickedPanel[] {
+  const onRoof = new Map<string, number>();
+  for (const { row } of rows) {
+    onRoof.set(row.on, (onRoof.get(row.on) ?? 0) + filledCells(row).length);
+  }
+  const all = [...onRoof.values()].reduce((sum, count) => sum + count, 0);
   const tables = rows.flatMap((each, at): Table[] => {
     const worths = [...worthsOf(each).values()];
     if (worths.length === 0) return [];
     const mean = worths.reduce((sum, worth) => sum + worth, 0) / worths.length;
-    return [{ at, on: each.row.on, middle: each.row.at, count: worths.length, mean }];
+    const { on, at: middle } = each.row;
+    const roofShare = (onRoof.get(on) ?? 0) / Math.max(1, all);
+    return [{ at, on, middle, count: worths.length, mean, roofShare }];
   });
   const left = new Set(tables);
   const picked: Table[] = [];
@@ -154,5 +162,9 @@ export function worthAfterOf(rows: readonly OrderRow[], order: readonly PickedPa
     }
     after.push(sum);
   }
-  return after;
+  const adds = (at: number) => (after[at + 1] ?? 0) - (after[at] ?? 0);
+  return after.map((worth, count) => {
+    const given = givenAt(order, count);
+    return given === null ? worth : worth + adds(count) - adds(given);
+  });
 }

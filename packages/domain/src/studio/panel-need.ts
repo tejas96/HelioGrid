@@ -28,7 +28,12 @@ export interface PanelStart {
 export interface CountedLayout {
   readonly fits: number;
   readonly watt: number;
-  /** The yearly kWh of the first 0, 1, 2… panels; `null` where the place's energy is not known. */
+  /** The size of the panels that stand beside this layout, on the design's other roofs. */
+  readonly standingKw: number;
+  /**
+   * The yearly kWh of the first 0, 1, 2… panels, with what stands beside them; `null` where the
+   * place's energy is not known.
+   */
   readonly kwhAfter: readonly number[] | null;
 }
 
@@ -52,28 +57,34 @@ export function offerTopKw(loadKw: number | null, raise: LoadRaiseRule | null): 
   return loadKw === null ? null : Math.max(loadKw, raise?.upToKw ?? 0);
 }
 
-/** The number an offer opens with: at least one panel, and never more than fit. */
+/**
+ * The number an offer opens with: at least one panel, and never more than fit. Where what stands
+ * already meets the need, a person asked for more than it: the whole roof.
+ */
 export function panelStartOf(
   need: PanelNeed,
   layout: CountedLayout,
   raise: LoadRaiseRule | null,
 ): PanelStart {
-  const { fits, watt } = layout;
-  const held = (count: number, from: PanelStartFrom): PanelStart => ({
-    count: Math.min(fits, Math.max(fits > 0 ? 1 : 0, count)),
-    from,
-  });
+  const { fits, watt, standingKw } = layout;
+  const held = (count: number, from: PanelStartFrom): PanelStart =>
+    count <= 0 && standingKw > 0
+      ? { count: fits, from: 'roof' }
+      : { count: Math.min(fits, Math.max(fits > 0 ? 1 : 0, count)), from };
   const yearly = yearlyNeedOf(need);
   if (yearly !== null && layout.kwhAfter !== null) {
     const top = offerTopKw(need.loadKw, raise);
     const covers = panelsCovering(yearly, layout);
-    return held(top === null ? covers : Math.min(covers, panelsWithin(top, watt)), 'bill');
+    return held(
+      top === null ? covers : Math.min(covers, panelsWithin(top - standingKw, watt)),
+      'bill',
+    );
   }
   if (need.loadKw !== null && need.loadKw > 0) {
-    return held(panelsWithin(need.loadKw, watt), 'load');
+    return held(panelsWithin(need.loadKw - standingKw, watt), 'load');
   }
   if (need.isHome === true && need.incentiveCapKw !== null) {
-    return held(panelsReaching(need.incentiveCapKw, watt), 'incentive');
+    return held(panelsReaching(need.incentiveCapKw - standingKw, watt), 'incentive');
   }
   return held(fits, 'roof');
 }

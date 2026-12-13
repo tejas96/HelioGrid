@@ -1,6 +1,7 @@
 import type { TranslatedText } from '@heliogrid/contracts';
 import type { ObjectKind, ObjectShape, ObjectTab } from '@heliogrid/domain';
 import type { Translator } from '../runtime';
+import { nameInLine } from './in-line';
 import { listOf } from './list-of';
 
 type T = Translator['t'];
@@ -173,15 +174,8 @@ export interface FoundCounts {
 export function studioObjectsWords(t: T) {
   const list = (items: readonly TranslatedText[]) => listOf(t, items);
   const kindName = (kind: ObjectKind): TranslatedText => t(KINDS[kind]);
-  /**
-   * A kind's name inside a sentence: its first letter small where the name reads as a common word
-   * ("water tank"), kept where it is a short form ("AC unit"); a script with no capitals is as it is.
-   */
-  const kindInLine = (kind: ObjectKind): string => {
-    const name = kindName(kind);
-    const [first = '', second = ''] = name;
-    return second !== second.toLocaleUpperCase() ? first.toLocaleLowerCase() + name.slice(1) : name;
-  };
+  /** A kind's name inside a sentence: "water tank", "AC unit". */
+  const kindInLine = (kind: ObjectKind): string => nameInLine(kindName(kind));
   return {
     objectsAdd: t(OBJECTS.add),
     objectsList: t(OBJECTS.list),

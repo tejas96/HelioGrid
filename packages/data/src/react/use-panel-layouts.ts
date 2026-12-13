@@ -1,6 +1,6 @@
 'use client';
-import type { PanelKind } from '@heliogrid/domain';
-import type { PanelDesign, PanelLayout, RoofAsk } from '@heliogrid/domain/studio-kernel';
+import type { PanelKind, PanelLayout } from '@heliogrid/domain';
+import type { PanelDesign, RoofAsk } from '@heliogrid/domain/studio-kernel';
 import { useContext, useEffect, useInsertionEffect, useRef, useState } from 'react';
 import { SiteReaderContext } from './site-readers';
 import type { PanelGround } from './use-panel-design';
@@ -31,6 +31,8 @@ export const layoutWanted = (kind: PanelKind, roofs: readonly RoofAsk[]): Layout
 
 export interface PanelLayouts {
   of(wanted: LayoutWanted): LayoutRead;
+  /** Moves on with each answer: what is worked out from the layouts is worked out again then. */
+  readonly version: number;
   /** Asks again for the layouts that could not be worked out. */
   retry(): void;
 }
@@ -44,7 +46,7 @@ export function usePanelLayouts(
   const { panels: reader } = useContext(SiteReaderContext);
   // By the design it was worked out for: an older design's layouts go with it.
   const [kept] = useState(() => new WeakMap<PanelDesign, Known>());
-  const [, setTold] = useState(0);
+  const [version, setTold] = useState(0);
   const tell = () => setTold((times) => times + 1);
   const newest = useRef({ ground, wanted });
   useInsertionEffect(() => {
@@ -77,6 +79,7 @@ export function usePanelLayouts(
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new design or a new want starts the work, which reads the newest of both
   useEffect(() => void work(), [ground, keys]);
   return {
+    version,
     of: (ask) => (ground === null ? 'coming' : (knownOf(ground.design).get(ask.key) ?? 'coming')),
     retry: () => {
       if (ground === null) return;

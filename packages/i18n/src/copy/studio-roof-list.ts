@@ -109,6 +109,9 @@ const FIXED: Record<RoofFixedLike, { id: string }> = {
   cover: /*i18n*/ { id: 'Cover' },
 };
 
+/** A material's own name. */
+export const roofMaterialWord = (t: T, type: RoofMaterial): TranslatedText => t(MATERIAL[type]);
+
 /** What a roof is made of, in words: the type's name, or the name a person typed for their own. */
 function materialWord(t: T, material: NonNullable<RoofRow['material']>): TranslatedText {
   return material.name === null ? t(MATERIAL[material.type]) : (material.name as TranslatedText);

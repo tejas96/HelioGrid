@@ -1,4 +1,11 @@
-import type { PanelRow, PanelSize, RowModel } from '@heliogrid/domain';
+import type {
+  GroundPoint,
+  ModelPoint,
+  PanelRow,
+  PanelSize,
+  RowModel,
+  WalkedStrip,
+} from '@heliogrid/domain';
 
 /** What the scene draws of the Panels step (`panels-shown.ts` makes it). */
 
@@ -20,4 +27,15 @@ export interface PanelRowShown {
 /** What the scene draws of the Panels step. */
 export interface PanelsDrawn {
   readonly rows: readonly PanelRowShown[];
+  /** The roofs a layout is being worked out for: a soft light goes over them. */
+  readonly placing: readonly ScenePlate[];
+  /** The floor a person gets to, each roof's at its own height. */
+  readonly walked: readonly { readonly strip: WalkedStrip; readonly upM: number }[];
+  /** Where people come up, as a person showed it. */
+  readonly waysUp: readonly { readonly at: GroundPoint; readonly upM: number }[];
+}
+
+/** A flat piece of a roof's top, or one side of a sloped one. */
+export interface ScenePlate {
+  readonly corners: readonly ModelPoint[];
 }

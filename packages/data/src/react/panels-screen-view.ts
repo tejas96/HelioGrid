@@ -1,10 +1,16 @@
 import type {
+  GroundPoint,
+  KnownHold,
   PanelFilter,
+  PanelLie,
   PanelNumber,
   PanelPickerPage,
   PanelPickerState,
   Read,
+  RoofName,
+  SightAt,
 } from '@heliogrid/domain';
+import type { PanelCardView } from './panel-card-view';
 import type { PanelOffered } from './panel-kind-of';
 import type { PanelMark } from './use-panel-catalog';
 
@@ -62,9 +68,49 @@ export interface PanelsTotal {
   readonly kwp: number;
   /** The design's main panel, which the pill names. */
   readonly panel: PanelOffered | null;
+  /** What they make in a year, as it is shown; `null` where the place's energy is not known. */
+  readonly kwh: number | null;
+  /** The energy is being worked out: for the first time (`kwh` is `null`), or again after a change. */
+  readonly energyComing: boolean;
+  /** A roof drawn since, with no panel and no word on it; `null` with none. */
+  readonly empty: { readonly roof: string; readonly name: RoofName } | null;
+}
+
+/** The roof waits for a tap where people come up, and what that place opens. */
+export interface WayUpShown {
+  /** Each place shown so far, on the roof it was shown on. */
+  readonly places: readonly { readonly roof: string; readonly at: GroundPoint }[];
+  /** `tap`: none yet; `looking`: the way from it is worked out; else how many panels it does not reach. */
+  readonly said: 'tap' | 'looking' | { readonly shut: number };
 }
 
 export interface PanelsMoves {
+  /** The card opens on a fresh offer: for every roof, or for the one named. */
+  readonly openCard: (roof?: string) => void;
+  /** How the rows of every flat roof lie. */
+  readonly pickLie: (lie: PanelLie) => void;
+  /** How the flat roofs hold their panels: each where its material allows it. */
+  readonly pickHold: (hold: KnownHold) => void;
+  /** Upright or sideways, on every sloped roof. */
+  readonly pickWay: (way: 'upright' | 'sideways') => void;
+  /** Panels go on the shady places too, on every roof of the card. */
+  readonly useShady: () => void;
+  /** A side of a sloped roof turned on or off; the last one on stays on. */
+  readonly toggleSide: (key: string) => void;
+  /** How many panels, from the slider or the box. */
+  readonly wantPanels: (count: number) => void;
+  /** The size typed, in kWp. */
+  readonly wantKwp: (kwp: number) => void;
+  readonly typeHowMany: (on: boolean) => void;
+  readonly showLines: (open: boolean) => void;
+  /** The yes: the panels on offer are the design's, one Undo step. */
+  readonly place: () => void;
+  /** Show where people come up: the roof waits for a tap. */
+  readonly openWayUp: () => void;
+  /** A roof with no panel stays so: the studio asks no more. */
+  readonly leaveEmpty: (roof: string) => void;
+  /** A tap on the model; `true` when the step used it. */
+  readonly tapAt: (sight: SightAt) => boolean;
   readonly openPicker: () => void;
   readonly pickPanel: (key: string) => void;
   readonly pickerPage: (page: PanelPickerPage) => void;
@@ -94,7 +140,12 @@ export interface PanelsScreen {
   readonly here: boolean;
   /** Something of the step stands open at the foot. */
   readonly footOpen: boolean;
+  /** The card that offers a layout; `null` while it is closed. */
+  readonly card: PanelCardView | null;
   readonly picker: PanelPicker | null;
+  readonly wayUp: WayUpShown | null;
+  /** The company's catalog holds no panel at all, or could not be read. */
+  readonly catalog: 'coming' | 'stocked' | 'empty' | 'failed';
   readonly total: PanelsTotal;
   /** What the reader's role allows of the catalog: a panel of their own added, and its price. */
   readonly rights: { readonly adds: boolean; readonly prices: boolean };

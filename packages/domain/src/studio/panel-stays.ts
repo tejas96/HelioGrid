@@ -1,5 +1,5 @@
 import type { GroundPoint } from './ground';
-import type { RowDraft } from './panel-lay';
+import type { RowDraft } from './panel-layout';
 import type { RoomBlock } from './panel-room-blocks';
 import { panelSizeOf, type RowLay, rowLayOf } from './panel-rows';
 import type { PanelKind, PanelRow } from './panels';

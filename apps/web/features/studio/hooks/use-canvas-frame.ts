@@ -63,21 +63,28 @@ export function useCanvasFrame(
   }, [frameOn, landed, landingDone]);
   const [fit, roofReveal] = useFrameFit(studio, frameOn, [closed, sheetFraming]);
   const reveal = thing !== null && frameOn === thing.on ? thing : roofReveal;
-  // There the aim rises to the tallest roof's top, where the things and the panels stand.
-  const fitUpM = later
-    ? Math.max(0, ...studio.scene.levels.map((level) => level.topM))
-    : studio.fitUpM;
   const checked = check !== null && frameOn === check.ask ? check : null;
   const box = sight !== null && frameOn === sight.ask ? sight.box : (checked?.box ?? null);
-  // A thing checked is looked at its middle height; every other frame at the roofs' top.
-  const upM = checked?.upM ?? fitUpM;
   const near = later;
   const close = footHolder === 'panels';
+  // A thing checked is looked at its middle height; every other frame at the roofs' top.
+  const upM = checked?.upM ?? aimHeightOf(studio, later, close);
   const rigFit = useMemo(() => {
     const framed = box === null ? fit : { ...box, upM };
     return framed === null || !near ? framed : { ...framed, upM, near, close };
   }, [box, fit, upM, near, close]);
   return { fit, rigFit, reveal, frameOn, kept };
+}
+
+/**
+ * How high the camera aims. Past the Roof step it rises to the tallest roof's top, where the things
+ * and the panels stand; but for the close top view, where the roofs lie flat on the map and fill the
+ * room over the card.
+ */
+function aimHeightOf(studio: StudioScreen, later: boolean, close: boolean): number {
+  if (!later) return studio.fitUpM;
+  if (close && studio.view === 'top') return 0;
+  return Math.max(0, ...studio.scene.levels.map((level) => level.topM));
 }
 
 /**

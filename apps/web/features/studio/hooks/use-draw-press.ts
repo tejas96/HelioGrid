@@ -15,6 +15,7 @@ import { keyFieldOf } from './key-field';
 import { measureKey, useMeasurePress } from './measure-press';
 import {
   objectsTookTap,
+  sightThrough,
   useObjectsDrag,
   useObjectsMiddleAim,
   withObjectsHover,
@@ -234,6 +235,8 @@ export function useDrawPress(
     const touch = event.pointerType !== 'mouse';
     if (measure.tap(event)) return;
     if (!drawing && objectsTookTap(studio, drive, x, y, touch)) return;
+    // The Panels step takes every tap on the model too: a roof's sheet is the Roof step's.
+    if (!drawing && studio.panels.moves.tapAt(sightThrough(drive, x, y))) return;
     if (!drawing) onTapAt(x, y);
     // In 3D a tap is the roofs' own (their sheet): the ground under it is not what was tapped.
     const at = studio.view === 'top' ? groundAt(x, y) : null;

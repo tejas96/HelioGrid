@@ -1,0 +1,117 @@
+import type { StudioDocument } from './document';
+import { type GroundPoint, savedPoint } from './ground';
+import type { PanelKind, PanelRow, PanelSetup, StudioPanels } from './panels';
+
+/**
+ * The Panels step's changes to the design document (`T-M05-004`): each takes the document and gives
+ * the next, so one change is one Undo step. `null`: it would pass a limit, and the design is full.
+ */
+
+/** What this studio writes at most; a reader takes a little more (`panels.ts`). */
+export const PANEL_KINDS_MAX = 8;
+export const PANEL_ROWS_MAX = 2_000;
+
+/** A design with no panel on it. */
+export const NO_PANELS: StudioPanels = {
+  kinds: [],
+  setups: [],
+  rows: [],
+  keepFree: [],
+  safety: { waysUp: [], lines: [], rods: [] },
+};
+
+export const panelsOf = (document: StudioDocument): StudioPanels => document.panels ?? NO_PANELS;
+
+/** The same panel: from the same catalog item, with the same facts. */
+const sameKind = (a: PanelKind, b: PanelKind): boolean =>
+  a.item === b.item &&
+  a.brand === b.brand &&
+  a.model === b.model &&
+  JSON.stringify(a.spec) === JSON.stringify(b.spec);
+
+/** The design's own copy of a panel, where it already holds it. */
+export const kindHeld = (document: StudioDocument, kind: PanelKind): PanelKind | null =>
+  panelsOf(document).kinds.find((held) => sameKind(held, kind)) ?? null;
+
+/** A layout said yes to. */
+export interface PanelsLaid {
+  /** Its panel, under the id its rows name. */
+  readonly kind: PanelKind;
+  /** The roofs it was laid for: what stood on them goes, the rows that stay left out of it. */
+  readonly roofs: ReadonlySet<string>;
+  readonly rows: readonly PanelRow[];
+  /** Rows of these roofs that stay, by id. */
+  readonly stays: ReadonlySet<string>;
+  /** What the card chose for each of those roofs. */
+  readonly setups: readonly PanelSetup[];
+  /** The size typed for the whole design; absent, none was. */
+  readonly askedKwp?: number;
+}
+
+/** The panel models that are still named, the one just laid first where it was laid on every roof. */
+function kindsKept(panels: StudioPanels, kind: PanelKind, main: boolean): readonly PanelKind[] {
+  const named = new Set([...panels.rows, ...panels.setups].map((one) => one.kind));
+  const others = panels.kinds.filter((held) => held.id !== kind.id && named.has(held.id));
+  const held = panels.kinds.find((one) => one.id === kind.id) ?? kind;
+  if (main || others.length === 0) return [held, ...others];
+  return panels.kinds.some((one) => one.id === kind.id)
+    ? panels.kinds.filter((one) => named.has(one.id) || one.id === kind.id)
+    : [...others, held];
+}
+
+/** The design with a layout placed on the roofs it was laid for. */
+export function panelsLaidOn(document: StudioDocument, laid: PanelsLaid): StudioDocument | null {
+  const { askedKwp: _typed, ...before } = panelsOf(document);
+  const others = before.rows.filter((row) => !laid.roofs.has(row.on) || laid.stays.has(row.id));
+  const rows = [...others, ...laid.rows];
+  const setups = [...before.setups.filter(({ on }) => !laid.roofs.has(on)), ...laid.setups];
+  const next = { ...before, rows, setups };
+  const everyRoof = others.every((row) => laid.roofs.has(row.on));
+  const kinds = kindsKept(next, laid.kind, everyRoof);
+  if (rows.length > PANEL_ROWS_MAX || kinds.length > PANEL_KINDS_MAX) return null;
+  return {
+    ...document,
+    panels: {
+      ...next,
+      kinds,
+      ...(laid.askedKwp === undefined ? {} : { askedKwp: laid.askedKwp }),
+    },
+  };
+}
+
+/** The design with the one place people come up onto a roof; a roof has one a person shows. */
+export function wayUpSet(
+  document: StudioDocument,
+  roof: string,
+  at: GroundPoint,
+  id: string,
+): StudioDocument {
+  const panels = panelsOf(document);
+  const waysUp = panels.safety.waysUp.filter((way) => way.on !== roof);
+  return {
+    ...document,
+    panels: {
+      ...panels,
+      safety: { ...panels.safety, waysUp: [...waysUp, { id, on: roof, at: savedPoint(at) }] },
+    },
+  };
+}
+
+/** The design with a roof left with no panels on purpose: the studio no longer asks for it. */
+export function roofLeftEmpty(
+  document: StudioDocument,
+  roof: string,
+  kind: PanelKind,
+): StudioDocument {
+  const panels = panelsOf(document);
+  const kinds = panels.kinds.length === 0 ? [kind] : panels.kinds;
+  const setup: PanelSetup = {
+    on: roof,
+    kind: (kinds[0] as PanelKind).id,
+    hold: 'blocks',
+    want: { count: 0, setBy: 'person' },
+    none: true,
+  };
+  const setups = [...panels.setups.filter(({ on }) => on !== roof), setup];
+  return { ...document, panels: { ...panels, kinds, setups } };
+}

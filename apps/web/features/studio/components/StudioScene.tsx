@@ -303,7 +303,7 @@ export function StudioScene({
               </group>
             )}
             <group userData={objects.flat ? undefined : drawnSide}>
-              <StudioPanels drawn={panels} flat={objects.flat} palette={palette} />
+              <StudioPanels {...{ drawn: panels, flat: objects.flat, still, palette }} />
             </group>
             <ObjectsFollower nodes={objects.nodes} objects={objects} screen={screen} free={free} />
             <MeasureMark measure={measure} palette={palette} />

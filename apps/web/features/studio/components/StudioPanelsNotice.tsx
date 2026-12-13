@@ -1,0 +1,52 @@
+import type { TranslatedText } from '@heliogrid/contracts';
+import type { StudioCanvasWords } from '@heliogrid/i18n';
+import { IconButton, ShellGlyph } from '@heliogrid/ui';
+import type { ReactNode, Ref } from 'react';
+
+/**
+ * A card with one thing to say and one act (`T-M05-004`): an empty catalog, a roof where nothing
+ * fits, a layout that could not be worked out.
+ */
+export function StudioPanelsNotice({
+  title,
+  lines,
+  act,
+  words,
+  footRef,
+  onClose,
+}: {
+  title: TranslatedText;
+  lines: readonly string[];
+  act: ReactNode;
+  words: StudioCanvasWords;
+  footRef: Ref<HTMLElement> | null;
+  onClose: () => void;
+}) {
+  return (
+    <section
+      ref={footRef}
+      className="hg-studio-glass hg-panels-card"
+      data-part="notice"
+      aria-label={title}
+    >
+      <div className="hg-panels-head">
+        <span className="hg-panels-names">
+          <span className="hg-panels-title">{title}</span>
+          {lines.map((line) => (
+            <span key={line} className="hg-panels-line">
+              {line}
+            </span>
+          ))}
+        </span>
+        <IconButton label={words.closeCard} variant="ghost" onClick={onClose}>
+          <ShellGlyph name="close" size="md" />
+        </IconButton>
+      </div>
+      {act === null ? null : (
+        <div className="hg-panels-foot">
+          <span className="hg-panels-acts">{act}</span>
+        </div>
+      )}
+    </section>
+  );
+}

@@ -1,7 +1,7 @@
 'use client';
 import type { SunYield } from '@heliogrid/domain';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { queryKeys } from '../cache/keys';
 import { useRepositories } from './context';
 import { useRead } from './read';
@@ -44,5 +44,7 @@ export function useSunYield(designId: string, wanted: boolean): SunYieldRead {
     }, wait);
     return () => clearTimeout(timer);
   }, [wait, refetch]);
-  return { value, coming: wanted && (read.kind === 'loading' || wait !== undefined) };
+  const coming = wanted && (read.kind === 'loading' || wait !== undefined);
+  // The same answer while nothing in it changes: what is worked out from it is worked out once.
+  return useMemo(() => ({ value, coming }), [value, coming]);
 }

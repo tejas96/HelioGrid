@@ -36,3 +36,16 @@ export const panelsWithin = (limitKw: number, watt: number): number =>
 /** The first number of panels that reaches a size. */
 export const panelsReaching = (sizeKw: number, watt: number): number =>
   watt <= 0 ? 0 : Math.ceil((sizeKw * WATTS_PER_KW) / watt - SLACK);
+
+/** From each size up, a year's energy is shown to the nearest this many: an estimate, never to the unit. */
+const ENERGY_STEPS = [
+  { from: 100_000, step: 1_000 },
+  { from: 1_000, step: 100 },
+  { from: 100, step: 10 },
+] as const;
+
+/** A year's energy as the screen shows it, in kWh. */
+export function kwhShown(kwh: number): number {
+  const step = ENERGY_STEPS.find(({ from }) => kwh >= from)?.step ?? 1;
+  return Math.round(kwh / step) * step;
+}

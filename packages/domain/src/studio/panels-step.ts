@@ -1,3 +1,4 @@
+import type { PanelWant, RoofChoice } from './panel-card';
 import type { PanelFacts } from './panels';
 
 /**
@@ -75,19 +76,59 @@ export interface PanelPickerState {
   readonly searching: boolean;
 }
 
+/** The card that offers a layout, as a person has it now; nothing of it is saved until its yes. */
+export interface PanelCardState {
+  /** The one roof it lays, from that roof's own *Place*; `null`: every roof of the design. */
+  readonly on: string | null;
+  /** Its lines stand in the pictures' place. */
+  readonly page: 'offer' | 'lines';
+  /** How many panels; `null` until the first layout says what the need comes to. */
+  readonly want: PanelWant | null;
+  /** How many is typed, in two boxes, in the slider's place. */
+  readonly typing: boolean;
+  /** What was chosen for each roof on this card, by the roof's id. */
+  readonly choices: Readonly<Record<string, RoofChoice>>;
+}
+
+export const PANEL_CARD_START: PanelCardState = {
+  on: null,
+  page: 'offer',
+  want: null,
+  typing: false,
+  choices: {},
+};
+
 /** What stands at the foot of the step; with nothing open, its pill does. */
-export type PanelsFoot = { readonly kind: 'picker'; readonly picker: PanelPickerState };
+export type PanelsFoot =
+  | { readonly kind: 'card' }
+  /** `from`: what opened it, which comes back once it closes. */
+  | { readonly kind: 'picker'; readonly picker: PanelPickerState; readonly from: 'card' | 'pill' }
+  /** The roof waits for a tap where people come up; `from` as above. */
+  | { readonly kind: 'way_up'; readonly from: 'card' | 'pill' };
 
 export interface PanelsStepState {
   readonly foot: PanelsFoot | null;
+  readonly card: PanelCardState;
   /** The numbers a person filled in for a panel here, by the panel's key: this design's copy alone. */
   readonly filled: Readonly<Record<string, Partial<PanelFacts>>>;
 }
 
-export const PANELS_STEP_START: PanelsStepState = { foot: null, filled: {} };
+export const PANELS_STEP_START: PanelsStepState = {
+  foot: null,
+  card: PANEL_CARD_START,
+  filled: {},
+};
 
 export type PanelsStepEvent =
-  /** The picker, with the design's panel picked on it. */
+  /** The card opens on a fresh offer: for every roof, or for one of them alone. */
+  | { readonly type: 'open_card'; readonly on: string | null }
+  /** A choice for these roofs: how they hold their panels, how the rows lie, which sides are on. */
+  | { readonly type: 'choose'; readonly roofs: readonly string[]; readonly to: RoofChoice }
+  | { readonly type: 'want'; readonly want: PanelWant | null }
+  | { readonly type: 'typing'; readonly on: boolean }
+  | { readonly type: 'lines'; readonly open: boolean }
+  | { readonly type: 'open_way_up' }
+  /** The picker, with the step's panel picked on it. */
   | { readonly type: 'open_picker'; readonly picked: string | null }
   | { readonly type: 'pick_panel'; readonly key: string }
   | { readonly type: 'picker_page'; readonly page: PanelPickerPage }
@@ -102,8 +143,9 @@ export type PanelsStepEvent =
       readonly fact: PanelNumber;
       readonly value: number | null;
     }
+  /** The part on top closes: the picker and the way up go back to what opened them. */
   | { readonly type: 'close' }
-  /** The step left: nothing is open. What was filled in stays for this opening of the design. */
+  /** The step left, or its yes said: nothing is open. What was filled in stays for this opening. */
   | { readonly type: 'reset' };
 
 const PICKER_START: Omit<PanelPickerState, 'picked'> = {
@@ -144,23 +186,62 @@ function filledAfter(
   return { ...filled, [event.key]: facts };
 }
 
+/** The card after an act on it. */
+function cardAfter(card: PanelCardState, event: PanelsStepEvent): PanelCardState {
+  switch (event.type) {
+    case 'choose': {
+      const chosen = event.roofs.map((on) => [on, { ...card.choices[on], ...event.to }] as const);
+      return { ...card, choices: { ...card.choices, ...Object.fromEntries(chosen) } };
+    }
+    case 'want':
+      return { ...card, want: event.want };
+    case 'typing':
+      return { ...card, typing: event.on };
+    case 'lines':
+      return { ...card, page: event.open ? 'lines' : 'offer' };
+    default:
+      return card;
+  }
+}
+
+/** What opened the part that opens now: the card where it stands, else the pill. */
+const fromOf = (foot: PanelsFoot | null): 'card' | 'pill' =>
+  foot?.kind === 'card' || (foot !== null && foot.from === 'card') ? 'card' : 'pill';
+
+/** What stands at the foot once the part on top of it closes. */
+const footUnder = (foot: PanelsFoot): PanelsFoot | null =>
+  foot.kind !== 'card' && foot.from === 'card' ? { kind: 'card' } : null;
+
+/** A part opened at the foot; `null` for any other event. */
+function footOpened(state: PanelsStepState, event: PanelsStepEvent): PanelsStepState | null {
+  const from = fromOf(state.foot);
+  switch (event.type) {
+    case 'open_card':
+      return { ...state, foot: { kind: 'card' }, card: { ...PANEL_CARD_START, on: event.on } };
+    case 'open_way_up':
+      return { ...state, foot: { kind: 'way_up', from }, card: { ...state.card, page: 'offer' } };
+    case 'open_picker': {
+      const picker = { ...PICKER_START, picked: event.picked };
+      return { ...state, foot: { kind: 'picker', picker, from } };
+    }
+    case 'close':
+      return state.foot === null ? state : { ...state, foot: footUnder(state.foot) };
+    case 'reset':
+      return state.foot === null ? state : { ...state, foot: null, card: PANEL_CARD_START };
+    default:
+      return null;
+  }
+}
+
 /** The step after an event: total, and the same object where nothing changed. */
 export function panelsStepAfter(state: PanelsStepState, event: PanelsStepEvent): PanelsStepState {
-  switch (event.type) {
-    case 'open_picker':
-      return {
-        ...state,
-        foot: { kind: 'picker', picker: { ...PICKER_START, picked: event.picked } },
-      };
-    case 'close':
-    case 'reset':
-      return state.foot === null ? state : { ...state, foot: null };
-    case 'fill_fact':
-      return { ...state, filled: filledAfter(state.filled, event) };
-    default: {
-      if (state.foot === null) return state;
-      const picker = pickerAfter(state.foot.picker, event);
-      return picker === state.foot.picker ? state : { ...state, foot: { ...state.foot, picker } };
-    }
-  }
+  const opened = footOpened(state, event);
+  if (opened !== null) return opened;
+  if (event.type === 'fill_fact') return { ...state, filled: filledAfter(state.filled, event) };
+  const { foot } = state;
+  const card = cardAfter(state.card, event);
+  if (card !== state.card) return { ...state, card };
+  if (foot?.kind !== 'picker') return state;
+  const picker = pickerAfter(foot.picker, event);
+  return picker === foot.picker ? state : { ...state, foot: { ...foot, picker } };
 }

@@ -10,8 +10,7 @@ export {
   type PanelFaultWhy,
   panelFaultsOf,
 } from './panel-faults';
-export { holdOn, holdsFor, houseTurnOf, type KnownHold, lowOf } from './panel-holds';
-export { PANEL_LIES, type PanelLie, type RowDraft } from './panel-lay';
+export { holdOn, holdsFor, houseTurnOf, lowOf } from './panel-holds';
 export { rowModelOf } from './panel-model';
 export {
   type OfferInput,
@@ -20,11 +19,9 @@ export {
   type PanelOffer,
   panelOfferOf,
   type RoofAsk,
-  type RoofOffer,
 } from './panel-offers';
-export { type PickedPanel, worthsOf } from './panel-pick';
+export { worthsOf } from './panel-pick';
 export {
-  type NoPanels,
   type PanelRoom,
   panelRoomsOf,
   type RoofRooms,
@@ -40,11 +37,11 @@ export {
   sunWithRows,
 } from './panel-sun';
 export { panelWayOf } from './panel-way';
+export { panelWaysOf } from './panel-way-strips';
 export { winterGapOf } from './panel-winter-gap';
 export {
   type DrawnForShade,
   type PanelDesign,
-  type PanelLayout,
   type PlacedRowSun,
   panelLayoutOf,
   panelWorkOf,

@@ -16,7 +16,16 @@ export type DecodedPiece = DrawnOnPiece & { readonly bitmap?: ImageBitmap };
  * scan failing. A worker that breaks answers every ask out with its lane's empty answer, and the
  * next ask starts a new one. The site's height map goes to each worker once per site answer.
  */
-type Kind = 'roofs' | 'sunlight' | 'fits' | 'line_up' | 'scan' | 'street' | 'layout' | 'suns';
+type Kind =
+  | 'roofs'
+  | 'sunlight'
+  | 'fits'
+  | 'line_up'
+  | 'scan'
+  | 'street'
+  | 'layout'
+  | 'suns'
+  | 'ways';
 
 interface Ask {
   readonly id: number;
@@ -178,6 +187,7 @@ export const workerSiteReaders: SiteReaders = {
   panels: {
     layout: (input) => panelLane('layout', numberedDesign(input)),
     suns: (input) => panelLane('suns', numberedDesign(input)),
+    ways: (input) => panelLane('ways', numberedDesign(input)),
   },
   // A small device works Sunlight on the roofs alone (S2.6).
   device: deviceHintsNow(),

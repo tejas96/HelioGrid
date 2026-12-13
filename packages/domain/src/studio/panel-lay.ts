@@ -3,6 +3,7 @@ import { savedPoint } from './ground';
 import { type FillAsk, type Filled, panelsFilled, tierMiddle } from './panel-fill';
 import { alongOf, backOf, groundAt } from './panel-fill-ground';
 import type { LaidTable, TableKind } from './panel-fill-tables';
+import type { PanelLie, RowDraft } from './panel-layout';
 import type { PanelRoom } from './panel-room';
 import type { RoomBlock } from './panel-room-blocks';
 import { type PanelSize, panelSizeOf } from './panel-rows';
@@ -14,10 +15,6 @@ import { PANELS_UP_MAX, type PanelHold, type PanelKind, type PanelRow } from './
  * One room filled with rows of one panel model (`T-M05-004`): the tables its hold and its layout
  * allow, laid by the smart fill, and handed back as the rows a design saves.
  */
-
-/** How a flat roof's rows lie; a side of a sloped roof has no choice. */
-export const PANEL_LIES = ['house', 'east_west', 'sun', 'block'] as const;
-export type PanelLie = (typeof PANEL_LIES)[number];
 
 export interface LayAsk {
   readonly room: PanelRoom;
@@ -143,9 +140,6 @@ function betweenOf(ask: LayAsk): FillAsk['betweenM'] {
     return Math.max(ask.wayM, shade);
   };
 }
-
-/** A row as the fill lays it, before it has a name. */
-export type RowDraft = Omit<PanelRow, 'id'>;
 
 /** Tables of one way that stand against each other with their columns in line are one taller table. */
 function merged(tables: readonly LaidTable[], kinds: readonly TableKind[], stepM: number) {

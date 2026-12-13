@@ -4,18 +4,20 @@ import type {
   DeviceHints,
   HeightGrid,
   PanelKind,
+  PanelLayout,
   PanelRow,
   Roof,
   RoofDataRead,
+  RoofWay,
   SiteLineUp,
 } from '@heliogrid/domain';
 import {
   type BuildingScanFit,
   type OfferWork,
   type PanelDesign,
-  type PanelLayout,
   type PlacedRowSun,
   panelLayoutOf,
+  panelWaysOf,
   panelWorkOf,
   placedSunsOf,
   type RoofAsk,
@@ -113,18 +115,24 @@ export interface PanelAsk {
   readonly wish: number;
 }
 
+/** An ask about rows as they stand. */
+export type PanelRowsAsk = PanelAsk & {
+  readonly rows: readonly PanelRow[];
+  readonly kinds: readonly PanelKind[];
+};
+
 /**
- * The panel maths, off the page's thread: one layout of the roofs asked for, or the sun of the rows
- * already placed. A design is made ready once and kept for the asks after it. `null` where the ask was
+ * The panel maths, off the page's thread: one layout of the roofs asked for, or the sun of rows
+ * as they stand and the way between them. A design is made ready once and kept for the asks after it. `null` where the ask was
  * passed by a newer one, or its maths failed.
  */
 export interface SitePanelsReader {
   layout(
     input: PanelAsk & { readonly kind: PanelKind; readonly roofs: readonly RoofAsk[] },
   ): Promise<PanelLayout | null>;
-  suns(
-    input: PanelAsk & { readonly rows: readonly PanelRow[]; readonly kinds: readonly PanelKind[] },
-  ): Promise<readonly PlacedRowSun[] | null>;
+  suns(input: PanelRowsAsk): Promise<readonly PlacedRowSun[] | null>;
+  /** The way a person walks on each flat roof with these rows on it. */
+  ways(input: PanelRowsAsk): Promise<readonly RoofWay[] | null>;
 }
 
 /**
@@ -193,6 +201,7 @@ export const readSiteInPlace: SiteReaders = {
   panels: {
     layout: async (input) => panelLayoutOf(panelWorkFor(input), input.kind, input.roofs),
     suns: async (input) => placedSunsOf(panelWorkFor(input), input.rows, input.kinds),
+    ways: async (input) => panelWaysOf(panelWorkFor(input), input.rows, input.kinds),
   },
   device: { cores: null, memoryGb: null },
 };

@@ -3,19 +3,22 @@ import { equatorBearing } from './compass';
 import type { GroundPoint } from './ground';
 import type { PlaneShare } from './panel-energy';
 import { fillFrame } from './panel-fill-ground';
-import { holdOn, houseTurnOf, type KnownHold, lowOf } from './panel-holds';
-import { crossWaysOf, type PanelLie, type RowDraft, roomLaid } from './panel-lay';
-import { type OrderRow, type PickedPanel, panelsInOrder, worthAfterOf } from './panel-pick';
+import { holdOn, houseTurnOf, lowOf } from './panel-holds';
+import { crossWaysOf, roomLaid } from './panel-lay';
+import type { KnownHold, PanelLie, PickedPanel, RoofOffer, RowDraft } from './panel-layout';
+import { type OrderRow, panelsInOrder, worthAfterOf } from './panel-pick';
 import { insideRings } from './panel-quads';
-import { type NoPanels, type PanelRoom, panelRoomsOf, type RoofRooms } from './panel-room';
+import { type PanelRoom, panelRoomsOf, type RoofRooms } from './panel-room';
 import type { RoomBlock, RoomInput } from './panel-room-blocks';
 import { filledCells, panelCorners, panelSizeOf, rowLayOf } from './panel-rows';
 import { rowsWithout } from './panel-rows-cut';
+import { sidesOf } from './panel-sides';
 import { roundRows } from './panel-stays';
 import { planeShareBySun, type RowStanding, type RowSun, rowSunsOf } from './panel-sun';
 import { type PanelSunMap, panelSunMapOf } from './panel-sun-map';
+import { tightOf } from './panel-tight';
 import { panelWayOf, walkedBeside } from './panel-way';
-import { openEdgeOn } from './panel-way-edges';
+import { openEdgeOn, wallUncheckedOn } from './panel-way-edges';
 import { type WinterGap, winterGapOf } from './panel-winter-gap';
 import type { PanelHold, PanelKind, PanelRow } from './panels';
 import type { SunBlockers } from './site-sun-blockers';
@@ -77,17 +80,6 @@ export function offerWorkOf(input: OfferInput): OfferWork {
     planeShare: input.planeShare ?? planeShareBySun(samples, skyShare, input.place.latitude),
     sunMaps: new Map(),
   };
-}
-
-/** What the layout of one roof found on it. */
-export interface RoofOffer {
-  readonly on: string;
-  readonly none: NoPanels | null;
-  readonly hold: KnownHold | null;
-  readonly noWayUp: boolean;
-  readonly openEdge: boolean;
-  /** Panels that could not be reached even after the way was opened. */
-  readonly shut: number;
 }
 
 export interface PanelOffer {
@@ -180,9 +172,46 @@ function standingOf(work: OfferWork, room: PanelRoom, row: RowDraft, kind: Panel
   };
 }
 
-/** Whether a side of a sloped roof is off. */
-const isOff = (room: PanelRoom, ask: RoofAsk): boolean =>
-  (ask.sidesOff ?? []).some((at) => insideRings(at, [...room.usable]));
+/** The sides a person turned off, as the maths asks of each; `null`: nobody chose, so the sun does. */
+const offBy = (ask: RoofAsk): ((room: PanelRoom) => boolean) | null => {
+  const { sidesOff } = ask;
+  if (sidesOff === undefined) return null;
+  return (room) => sidesOff.some((at) => insideRings(at, [...room.usable]));
+};
+
+/** Every room of a roof laid, and which of its sides are on. */
+function roomsLaid(work: OfferWork, rooms: RoofRooms, ask: RoofAsk, kind: PanelKind) {
+  const laid = rooms.rooms.map((room) => ({ room, rows: laidIn(work, rooms, room, ask, kind) }));
+  const sloped = laid.filter(({ room }) => room.side !== null);
+  const sides = sidesOf(
+    sloped.map(({ room, rows }) => ({
+      room,
+      fits: rows.reduce((sum, { row }) => sum + filledCells(row).length, 0),
+    })),
+    work.planeShare,
+    work.input.panel.sideLimitPercent,
+    offBy(ask),
+  );
+  const off = new Set(sides.filter((side) => side.off).map((side) => side.side));
+  return {
+    sides,
+    standing: laid.flatMap(({ room, rows }) =>
+      room.side !== null && off.has(room.side) ? [] : rows,
+    ),
+  };
+}
+
+/** Why a roof that could hold panels has none: the last thing asked is whether only shade is in the way. */
+function emptyOf(work: OfferWork, rooms: RoofRooms, ask: RoofAsk, kind: PanelKind) {
+  const size = panelSizeOf(kind.spec, 'upright');
+  const at = work.input.document.roofs[rooms.roof];
+  if (size === null || at === undefined) return null;
+  const tight = tightOf(at, work.input.facts, rooms.rooms, size);
+  if (tight.why === 'edge' || ask.shady === true) return tight;
+  const { sides, standing } = roomsLaid(work, rooms, { ...ask, shady: true }, kind);
+  const fits = standing.length > 0 || sides.some((side) => side.fits > 0);
+  return fits ? { ...tight, why: 'shade' as const } : tight;
+}
 
 /** One roof laid, and the way on it opened. */
 function roofLaid(work: OfferWork, rooms: RoofRooms, ask: RoofAsk, kind: PanelKind) {
@@ -191,13 +220,14 @@ function roofLaid(work: OfferWork, rooms: RoofRooms, ask: RoofAsk, kind: PanelKi
     rooms.rooms.some((room) => room.side !== null),
     ask.hold,
   );
-  const none: RoofOffer = {
-    ...{ on: rooms.on, none: rooms.none, hold, noWayUp: false, openEdge: false, shut: 0 },
-  };
-  const laid = rooms.rooms
-    .filter((room) => !isOff(room, ask))
-    .flatMap((room) => laidIn(work, rooms, room, ask, kind));
+  const { sides, standing: laid } = roomsLaid(work, rooms, ask, kind);
   const flat = rooms.rooms.some((room) => room.side === null);
+  const empty = rooms.none === null && sides.every((side) => side.fits === 0) && laid.length === 0;
+  const none: RoofOffer = {
+    ...{ on: rooms.on, none: rooms.none, hold, sides, noWayUp: false, openEdge: false, shut: 0 },
+    tight: empty ? emptyOf(work, rooms, ask, kind) : null,
+    wallUnchecked: flat && laid.length > 0 && wallUncheckedOn(work.input, rooms.roof),
+  };
   const walked = laid.filter(({ row }) => walkedBeside(row.hold, row.low.metres, work.input.panel));
   if (!flat || walked.length === 0) return { standing: laid, roof: none };
   const wayM = work.input.document.panels?.safety.wayM?.metres ?? work.input.panel.wayM;

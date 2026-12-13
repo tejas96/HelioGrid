@@ -2,6 +2,7 @@ import type { PanelMarketFacts } from '../format/panel-facts';
 import type { Roof, StudioDocument } from './document';
 import type { GroundPoint } from './ground';
 import { objectsOf } from './objects-edit';
+import type { RoofTakesNone } from './panel-layout';
 import { type RoomBlock, type RoomInput, roomBlocksOf } from './panel-room-blocks';
 import { LEVEL_GROUND, type RowGround } from './panel-rows';
 import { groundOf } from './panel-stand';
@@ -21,15 +22,6 @@ import type { RoofsWorked } from './roof-worked';
  * sloped one, as the ground inside its edge gap, and everything on it that keeps panels away, each
  * with its reason. The fill, the reasons an empty place gives and the way people walk all read it.
  */
-
-/** Why a roof takes no panel at all. */
-export type NoPanels =
-  /** Its material holds none: glass, polycarbonate, thatch. */
-  | 'material'
-  /** No flat place: a dome. */
-  | 'shape'
-  /** No wall stops a fall from it: a stair room's top, until a person puts panels there. */
-  | 'no_wall';
 
 /** One place panels may go: a flat roof, or one side of a sloped roof. */
 export interface PanelRoom {
@@ -51,7 +43,7 @@ export interface RoofRooms {
   readonly roof: number;
   readonly on: string;
   readonly mounting: RoofMounting;
-  readonly none: NoPanels | null;
+  readonly none: RoofTakesNone | null;
   readonly rooms: readonly PanelRoom[];
 }
 
@@ -80,7 +72,7 @@ function wallStopsFall(worked: RoofsWorked, index: number, panel: PanelMarketFac
 }
 
 /** Why a roof holds no panel; `null` where it does. */
-function noPanelsOn(input: RoomInput, index: number, roof: Roof): NoPanels | null {
+function noPanelsOn(input: RoomInput, index: number, roof: Roof): RoofTakesNone | null {
   if (roofMountingOf(roof) === 'none') return 'material';
   if (roofShapeNow(roof, input.facts) === 'dome') return 'shape';
   if (roofKindOf(roof) !== 'stair_room') return null;

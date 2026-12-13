@@ -1,21 +1,44 @@
-import { type PanelSetup, type Roof, roofKindOf, type StudioDocument } from '@heliogrid/domain';
-import { PANEL_LIES, type RoofAsk } from '@heliogrid/domain/studio-kernel';
+import {
+  type KnownHold,
+  PANEL_LIES,
+  type PanelLie,
+  type PanelSetup,
+  type Roof,
+  type RoofChoice,
+  type RoofFacts,
+  roofKindOf,
+  roofShapeNow,
+  roofSloped,
+  type StudioDocument,
+} from '@heliogrid/domain';
+import { holdOn, type RoofAsk, roofMountingOf } from '@heliogrid/domain/studio-kernel';
 
 /**
- * How each roof of a design is asked to be laid (`T-M05-004`): as a person last chose on its card,
- * else as its roof starts. A choice a later build wrote and this one does not know reads as none.
+ * How each roof of a design is asked to be laid (`T-M05-004`): as a person chose on the card now, else
+ * as they last chose, else as the roof starts. A choice a later build wrote and this one does not know
+ * reads as none.
  */
-const lieOf = (setup: PanelSetup | undefined) =>
-  PANEL_LIES.find((lie) => lie === setup?.lie) ?? PANEL_LIES[0];
+
+/** What a person chose for each roof on the open card, by the roof's id. */
+export type RoofChoices = Readonly<Record<string, RoofChoice>>;
+
+const knownLie = (lie: string | undefined): PanelLie =>
+  PANEL_LIES.find((one) => one === lie) ?? PANEL_LIES[0];
+
+/** A roof's choices as they stand: the card's over the design's. */
+export const choiceOf = (setup: PanelSetup | undefined, choice: RoofChoice | undefined) => ({
+  ...setup,
+  ...choice,
+});
 
 /** One roof's ask; `null` where a person took its panels off. */
-export function roofAskOf(roof: Roof, setup: PanelSetup | undefined): RoofAsk | null {
-  if (setup?.none === true) return null;
-  const { way, shady, closer, over, sidesOff } = setup ?? {};
+function roofAskOf(roof: Roof, chosen: ReturnType<typeof choiceOf>): RoofAsk | null {
+  if (chosen.none === true) return null;
+  const { way, shady, closer, over, sidesOff } = chosen;
   return {
     on: roof.id,
-    hold: setup?.hold ?? null,
-    lie: lieOf(setup),
+    hold: chosen.hold ?? null,
+    lie: knownLie(chosen.lie),
     ...(way === undefined ? {} : { way }),
     ...(shady === undefined ? {} : { shady }),
     ...(closer === undefined ? {} : { closer }),
@@ -24,10 +47,41 @@ export function roofAskOf(roof: Roof, setup: PanelSetup | undefined): RoofAsk | 
   };
 }
 
-/** Every roof of the design as it is laid now; a hole is no roof. */
-export function roofAsksOf(document: StudioDocument): readonly RoofAsk[] {
+/** Every roof of the design as it is laid now, a hole no roof; `lie`: every flat one this way. */
+export function roofAsksOf(
+  document: StudioDocument,
+  choices: RoofChoices,
+  lie?: PanelLie,
+): readonly RoofAsk[] {
   const setups = new Map((document.panels?.setups ?? []).map((setup) => [setup.on, setup]));
   return document.roofs
     .filter((roof) => roofKindOf(roof) !== 'hole')
-    .flatMap((roof) => roofAskOf(roof, setups.get(roof.id)) ?? []);
+    .flatMap((roof) => {
+      const ask = roofAskOf(roof, choiceOf(setups.get(roof.id), choices[roof.id]));
+      return ask === null ? [] : [lie === undefined ? ask : { ...ask, lie }];
+    });
+}
+
+/** A roof the card can lay: flat, or sloped, with how its panels are held on it. */
+export interface RoofToLay {
+  readonly roof: Roof;
+  readonly sloped: boolean;
+  /** `null`: its material or its shape takes no panel. */
+  readonly hold: KnownHold | null;
+}
+
+/** The roofs a card lays, as the design alone says: before any layout of them is worked out. */
+export function roofsToLay(
+  document: StudioDocument,
+  asks: readonly RoofAsk[],
+  facts: RoofFacts,
+): readonly RoofToLay[] {
+  const asked = new Map(asks.map((ask) => [ask.on, ask]));
+  return document.roofs.flatMap((roof): RoofToLay[] => {
+    const ask = asked.get(roof.id);
+    if (ask === undefined || roofKindOf(roof) === 'stair_room') return [];
+    const sloped = roofSloped(roof, facts);
+    const dome = roofShapeNow(roof, facts) === 'dome';
+    return [{ roof, sloped, hold: dome ? null : holdOn(roofMountingOf(roof), sloped, ask.hold) }];
+  });
 }

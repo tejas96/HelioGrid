@@ -1,0 +1,206 @@
+'use client';
+import type { PanelsDrawn, ScenePlate } from '@heliogrid/data/react';
+import type { ThemePalette } from '@heliogrid/theme';
+import { ShellGlyph } from '@heliogrid/ui';
+import { Html } from '@react-three/drei';
+import { useFrame, useThree } from '@react-three/fiber';
+import { memo, useEffect, useMemo, useRef } from 'react';
+import {
+  BufferGeometry,
+  Color,
+  DoubleSide,
+  Float32BufferAttribute,
+  ShaderMaterial,
+  ShapeUtils,
+  Vector2,
+} from 'three';
+
+/**
+ * What lies on the roofs under the panels (`T-M05-004`): the light that goes over a roof while its
+ * layout is worked out, and the floor a person gets to, green, from the mark where people come up.
+ */
+
+const AXES = 3;
+/** A strip's four corners, and the two triangles they make. */
+const CORNERS = 4;
+const TWO_TRIANGLES = [...[0, 1, 2], ...[0, 2, CORNERS - 1]];
+/** Over the picture and the roof's top, under every thing and every panel. */
+const LIFT_M = 0.03;
+const ORDER = 1;
+const WALKED_OPACITY = 0.46;
+/** The light crosses the roofs in this time, and starts again. */
+const SWEEP_S = 1.6;
+/** The marks on the map stand under the studio's own controls. */
+const MARK_Z = [2, 0];
+
+/** Polygons on their roofs, one mesh for them all. */
+function plateGeometry(plates: readonly ScenePlate[], flat: boolean): BufferGeometry {
+  const positions: number[] = [];
+  const indices: number[] = [];
+  for (const { corners } of plates) {
+    const base = positions.length / AXES;
+    const ring = corners.map((corner) => new Vector2(corner.east, corner.north));
+    for (const corner of corners) {
+      positions.push(corner.east, (flat ? 0 : corner.up) + LIFT_M, -corner.north);
+    }
+    for (const [a = 0, b = 0, c = 0] of ShapeUtils.triangulateShape(ring, [])) {
+      indices.push(base + a, base + b, base + c);
+    }
+  }
+  const made = new BufferGeometry();
+  made.setAttribute('position', new Float32BufferAttribute(positions, AXES));
+  made.setIndex(indices);
+  return made;
+}
+
+const VERTEX = `
+varying float vEast;
+void main() {
+  vEast = position.x;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+
+/* A bright line goes over the roofs from west to east, its light fading behind it. */
+const FRAGMENT = `
+uniform vec3 uLight;
+uniform vec3 uLine;
+uniform float uWest;
+uniform float uEast;
+uniform float uAt;
+uniform float uMoves;
+varying float vEast;
+void main() {
+  float trail = (uEast - uWest) * 0.35;
+  float front = mix(uWest, uEast + trail, uAt);
+  float behind = front - vEast;
+  float glow = behind < 0.0 ? 0.0 : max(0.0, 1.0 - behind / trail);
+  float line = 1.0 - smoothstep(0.0, fwidth(vEast) * 1.6, abs(behind));
+  float alpha = mix(0.24, 0.1 + 0.5 * glow * glow, uMoves);
+  gl_FragColor = vec4(mix(uLight, uLine, line * uMoves), max(alpha, line * uMoves * 0.9));
+  #include <colorspace_fragment>
+}`;
+
+/** A soft light over the roofs while *Placing panels…* stands on the card; still where the device asks. */
+const Sweep = memo(function Sweep({
+  plates,
+  flat,
+  still,
+  palette,
+}: {
+  plates: readonly ScenePlate[];
+  flat: boolean;
+  still: boolean;
+  palette: ThemePalette;
+}) {
+  const invalidate = useThree((state) => state.invalidate);
+  const started = useRef<number | null>(null);
+  const geometry = useMemo(() => plateGeometry(plates, flat), [plates, flat]);
+  const material = useMemo(() => {
+    const easts = plates.flatMap((plate) => plate.corners.map((corner) => corner.east));
+    return new ShaderMaterial({
+      vertexShader: VERTEX,
+      fragmentShader: FRAGMENT,
+      uniforms: {
+        uLight: { value: new Color(palette['scene-panel-offer']) },
+        uLine: { value: new Color(palette['scene-mark']) },
+        uWest: { value: Math.min(...easts) },
+        uEast: { value: Math.max(...easts) },
+        uAt: { value: 0 },
+        uMoves: { value: still ? 0 : 1 },
+      },
+      transparent: true,
+      depthWrite: false,
+      side: DoubleSide,
+    });
+  }, [plates, palette, still]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  useEffect(() => () => material.dispose(), [material]);
+  useEffect(() => invalidate(), [invalidate]);
+  useFrame(({ clock }) => {
+    if (still) return;
+    started.current ??= clock.elapsedTime;
+    const at = ((clock.elapsedTime - started.current) / SWEEP_S) % 1;
+    const { uAt } = material.uniforms;
+    if (uAt !== undefined) uAt.value = at;
+    invalidate();
+  });
+  return <mesh geometry={geometry} material={material} renderOrder={ORDER} raycast={untouched} />;
+});
+
+const untouched = () => null;
+
+/** The floor a person gets to: every strip of it one mesh. */
+const Walked = memo(function Walked({
+  walked,
+  flat,
+  palette,
+}: {
+  walked: PanelsDrawn['walked'];
+  flat: boolean;
+  palette: ThemePalette;
+}) {
+  const geometry = useMemo(() => {
+    const positions: number[] = [];
+    const indices: number[] = [];
+    walked.forEach(({ strip, upM }, i) => {
+      const up = (flat ? 0 : upM) + LIFT_M;
+      const { west, east, south, north } = strip;
+      positions.push(west, up, -south, east, up, -south, east, up, -north, west, up, -north);
+      const base = i * CORNERS;
+      for (const corner of TWO_TRIANGLES) indices.push(base + corner);
+    });
+    const made = new BufferGeometry();
+    made.setAttribute('position', new Float32BufferAttribute(positions, AXES));
+    made.setIndex(indices);
+    return made;
+  }, [walked, flat]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return (
+    <mesh geometry={geometry} renderOrder={ORDER} raycast={untouched}>
+      <meshBasicMaterial
+        color={palette['scene-clear']}
+        transparent
+        opacity={WALKED_OPACITY}
+        depthWrite={false}
+        toneMapped={false}
+      />
+    </mesh>
+  );
+});
+
+export const StudioPanelsFloor = memo(function StudioPanelsFloor({
+  drawn,
+  flat,
+  still,
+  palette,
+}: {
+  drawn: PanelsDrawn;
+  /** The top view: everything lies on the map. */
+  flat: boolean;
+  /** The device asks for less motion. */
+  still: boolean;
+  palette: ThemePalette;
+}) {
+  const { placing, walked, waysUp } = drawn;
+  return (
+    <group name="panels-floor">
+      {placing.length === 0 ? null : (
+        <Sweep plates={placing} flat={flat} still={still} palette={palette} />
+      )}
+      {walked.length === 0 ? null : <Walked walked={walked} flat={flat} palette={palette} />}
+      {waysUp.map(({ at, upM }) => (
+        <Html
+          key={`${at.east},${at.north}`}
+          position={[at.east, flat ? 0 : upM, -at.north]}
+          center
+          zIndexRange={MARK_Z}
+          pointerEvents="none"
+        >
+          <span className="hg-panels-way-up">
+            <ShellGlyph name="person-standing" size="sm" tone="current" />
+          </span>
+        </Html>
+      ))}
+    </group>
+  );
+});

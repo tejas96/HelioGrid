@@ -1,0 +1,186 @@
+import type { LoadRaiseRule, PanelMarketFacts } from '../format/panel-facts';
+import {
+  type CountedLayout,
+  type PanelNeed,
+  type PanelStart,
+  type PanelStartFrom,
+  panelsCovering,
+  yearlyNeedOf,
+} from './panel-need';
+import { kwOfPanels, panelsOfKwp, panelsReaching, panelsWithin } from './panel-size';
+import type { PanelSetup } from './panels';
+import type { RoofMaterial } from './roof-material';
+
+/**
+ * The card that offers a layout (`T-M05-004`, S1, S9 to S18): how many panels it shows, the points on
+ * its slider a person cares about, and the lines it says, the most serious first.
+ */
+
+/** A roof's choices made on the card, over what its setup holds. */
+export type RoofChoice = Partial<
+  Pick<PanelSetup, 'hold' | 'lie' | 'way' | 'shady' | 'closer' | 'over' | 'sidesOff' | 'none'>
+>;
+
+/** How many panels are wanted, and what the number came from: that says what a new panel does to it. */
+export type PanelWant =
+  /** Worked out from the bill, the load, the incentive's size or the whole roof. */
+  | { readonly from: PanelStartFrom; readonly count: number }
+  /** The slider, − or +, or a typed number of panels. */
+  | { readonly from: 'person'; readonly count: number }
+  /** A typed size: it stays that size when the panel changes. */
+  | { readonly from: 'typed'; readonly kwp: number };
+
+/** The number of panels a want comes to on a layout: at least one, and never more than fit. */
+export function countWanted(
+  want: PanelWant,
+  { fits, watt }: Pick<CountedLayout, 'fits' | 'watt'>,
+  standingKw = 0,
+): number {
+  const asked =
+    want.from === 'typed'
+      ? panelsOfKwp(want.kwp, watt, standingKw)
+      : want.from === 'roof'
+        ? fits
+        : want.count;
+  return Math.min(fits, Math.max(fits > 0 ? 1 : 0, asked));
+}
+
+/**
+ * A want once the panel changes: a size typed and a number a person set stay theirs; a number worked
+ * out from the need is worked out again (`null`).
+ */
+export const wantKept = (want: PanelWant | null): PanelWant | null =>
+  want !== null && (want.from === 'typed' || want.from === 'person') ? want : null;
+
+/** A number worked out for a layout, as a want. */
+export const wantStarted = ({ count, from }: PanelStart): PanelWant => ({ count, from });
+
+/** A point on the slider a person cares about. */
+export interface PanelTick {
+  readonly count: number;
+  readonly what: 'incentive' | 'bill' | 'load' | 'raise';
+  /** The size it stands for, in kW; the bill has none. */
+  readonly kw: number | null;
+}
+
+/**
+ * The slider's points: where the incentive stops growing, what covers the bill, the sanctioned load,
+ * and what the power company raises a load to by itself. One past the last panel is left out.
+ */
+export function panelTicksOf(
+  need: PanelNeed,
+  layout: CountedLayout,
+  raise: LoadRaiseRule | null,
+  /** The incentive's point stands on the first count that reaches it: the offer opened there. */
+  reaches: boolean,
+): readonly PanelTick[] {
+  const { watt, fits, standingKw } = layout;
+  const within = (kw: number) => panelsWithin(kw - standingKw, watt);
+  const yearly = yearlyNeedOf(need);
+  const { incentiveCapKw: cap, loadKw } = need;
+  const ticks: PanelTick[] = [];
+  if (need.isHome === true && cap !== null) {
+    const count = reaches ? panelsReaching(cap - standingKw, watt) : within(cap);
+    ticks.push({ what: 'incentive', kw: cap, count });
+  }
+  if (yearly !== null && layout.kwhAfter !== null) {
+    const covers = panelsCovering(yearly, layout);
+    // Past the last panel the bill is not covered: no point on the slider stands for it.
+    if ((layout.kwhAfter[covers] ?? 0) >= yearly)
+      ticks.push({ what: 'bill', kw: null, count: covers });
+  }
+  if (loadKw !== null && loadKw !== cap) {
+    ticks.push({ what: 'load', kw: loadKw, count: within(loadKw) });
+  }
+  if (raise !== null && raise.upToKw !== loadKw) {
+    ticks.push({ what: 'raise', kw: raise.upToKw, count: within(raise.upToKw) });
+  }
+  return ticks.filter(({ count }) => count >= 1 && count < fits).sort((a, b) => a.count - b.count);
+}
+
+/** One line of the card. None of them turns *Place* off. */
+export type PanelLineSaid =
+  | { readonly kind: 'open_edge' }
+  | { readonly kind: 'check_wall' }
+  | { readonly kind: 'shut'; readonly count: number }
+  | { readonly kind: 'engineer' }
+  | { readonly kind: 'fragile'; readonly material: RoofMaterial }
+  | { readonly kind: 'power_check'; readonly upToKw: number; readonly days: number }
+  /** A mark net metering asks for; `nowhere`: not one panel of the catalog carries it. */
+  | { readonly kind: 'no_mark'; readonly mark: string; readonly nowhere: boolean }
+  | { readonly kind: 'no_incentive_mark'; readonly mark: string }
+  | { readonly kind: 'load_goes_up'; readonly fromKw: number; readonly toKw: number }
+  | { readonly kind: 'side_sun'; readonly percent: number }
+  | { readonly kind: 'ladder' }
+  | { readonly kind: 'flat_rain' }
+  /** Nobody knows where people come up onto these roofs. */
+  | { readonly kind: 'way_up'; readonly roofs: readonly string[] };
+
+/** What the lines are read from: the roofs the offered panels stand on, and the panel. */
+export interface PanelLineFacts {
+  readonly kw: number;
+  readonly need: PanelNeed;
+  readonly panel: PanelMarketFacts;
+  readonly openEdge: boolean;
+  readonly wallUnchecked: boolean;
+  readonly shut: number;
+  readonly signed: boolean;
+  readonly overHead: boolean;
+  readonly flatOnLevel: boolean;
+  readonly fragile: RoofMaterial | null;
+  /** The marks the panel lacks: those net metering asks for, and the incentive's. */
+  readonly lacks: readonly { readonly mark: string; readonly nowhere: boolean }[];
+  readonly lacksIncentive: string | null;
+  /** The one side the panels lie on, as a share of the best plane's year; `null` with more. */
+  readonly oneSide: number | null;
+  readonly noWayUp: readonly string[];
+}
+
+const PERCENT = 100;
+
+/** What the power company does about the size: it checks one over its limit, and raises a smaller load. */
+function powerLine({ kw, need, panel }: PanelLineFacts): PanelLineSaid | null {
+  const { loadRaise } = panel;
+  if (loadRaise === null) return null;
+  const { upToKw, checkDays } = loadRaise;
+  if (kw > upToKw) return { kind: 'power_check', upToKw, days: checkDays };
+  const { loadKw } = need;
+  if (loadKw === null || loadKw <= 0 || kw <= loadKw) return null;
+  return { kind: 'load_goes_up', fromKw: loadKw, toKw: kw };
+}
+
+/** The card's lines, the most serious first. */
+export function panelLinesOf(facts: PanelLineFacts): readonly PanelLineSaid[] {
+  const power = powerLine(facts);
+  const { oneSide, panel } = facts;
+  const lowSide = oneSide !== null && oneSide * PERCENT < panel.sideLimitPercent ? oneSide : null;
+  const lines: (PanelLineSaid | null)[] = [
+    facts.openEdge ? { kind: 'open_edge' } : null,
+    facts.wallUnchecked ? { kind: 'check_wall' } : null,
+    facts.shut > 0 ? { kind: 'shut', count: facts.shut } : null,
+    facts.signed ? { kind: 'engineer' } : null,
+    facts.fragile === null ? null : { kind: 'fragile', material: facts.fragile },
+    power?.kind === 'power_check' ? power : null,
+    ...facts.lacks.map(({ mark, nowhere }) => ({ kind: 'no_mark', mark, nowhere }) as const),
+    facts.lacksIncentive === null
+      ? null
+      : { kind: 'no_incentive_mark', mark: facts.lacksIncentive },
+    power?.kind === 'load_goes_up' ? power : null,
+    lowSide === null ? null : { kind: 'side_sun', percent: Math.round(lowSide * PERCENT) },
+    facts.overHead ? { kind: 'ladder' } : null,
+    facts.flatOnLevel ? { kind: 'flat_rain' } : null,
+    facts.noWayUp.length > 0 ? { kind: 'way_up', roofs: facts.noWayUp } : null,
+  ];
+  return lines.filter((line): line is PanelLineSaid => line !== null);
+}
+
+/** What share of a year's units some panels make, in whole percent, never 100 short of it. */
+export function unitsCoveredPercent(need: PanelNeed, kwh: number | null): number | null {
+  const yearly = yearlyNeedOf(need);
+  if (yearly === null || kwh === null) return null;
+  return kwh >= yearly ? PERCENT : Math.min(PERCENT - 1, Math.floor((kwh / yearly) * PERCENT));
+}
+
+/** The size of a number of panels beside what stands already, in kW. */
+export const kwBeside = (count: number, watt: number, standingKw = 0): number =>
+  standingKw + kwOfPanels(count, watt);

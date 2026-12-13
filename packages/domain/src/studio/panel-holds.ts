@@ -1,5 +1,6 @@
 import type { PanelMarketFacts } from '../format/panel-facts';
 import type { GroundPoint } from './ground';
+import type { KnownHold } from './panel-layout';
 import type { PanelHold } from './panels';
 import type { RoofMounting } from './roof-material';
 
@@ -7,9 +8,6 @@ import type { RoofMounting } from './roof-material';
  * How a roof holds its panels (`T-M05-004`): the ways its material allows, the first one the start.
  * Panels lie flat on every sloped roof, and on a flat roof of sheets or tiles, with no choice.
  */
-
-/** The holds this studio knows, as a design stores them. */
-export type KnownHold = 'blocks' | 'bolted' | 'walk_under' | 'weights' | 'flat_on';
 
 const ON_SLAB: readonly KnownHold[] = ['blocks', 'bolted', 'walk_under'];
 const FLAT_HOLDS: Readonly<Record<RoofMounting, readonly KnownHold[]>> = {
