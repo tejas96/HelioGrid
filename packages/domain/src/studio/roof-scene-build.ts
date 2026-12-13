@@ -7,13 +7,14 @@ import { carvedOutOf, roofKindOf, roofSidesOf, standsOn } from './roof-kind';
 import { type RoofFacts, roofFloorM, roofHasWalls, roofOwnHeightM, roofTopsM } from './roof-levels';
 import { roofSkinOf } from './roof-look';
 import type { EdgeStretch } from './roof-open-edges';
-import { type FlatShape, shapeOf, shared, without } from './roof-polygons';
+import { type FlatShape, farFromEdge, shapeOf, shared, without } from './roof-polygons';
 import type { RoofScene, ScenePrism, SceneWall } from './roof-scene';
 import { parapetPrisms } from './roof-scene-parapets';
 import { type SlopedTop, slopedTops } from './roof-scene-slopes';
 import { wallsToRoof } from './roof-scene-walls';
-import { pointInside } from './roof-shape';
+import { between, cornerAfter, cornerBefore, pointInside } from './roof-shape';
 import { farFrom } from './roof-sight';
+import { across, dot, unit } from './roof-snap-lines';
 import { type RoofsWorked, roofsWorked } from './roof-worked';
 
 /**
@@ -149,6 +150,45 @@ function posts(document: StudioDocument, at: Standing, underTopM: number): Scene
   });
 }
 
+/** A wall runs along a side when its ends are as far off that side's line as this, in metres. */
+const ALONG_M = 0.01;
+/**
+ * The most overhangs a corner stands in from a side cut off it: 1.4 at a square corner, 2 at one of
+ * 60°. Farther in, the line is a needle in a narrowing arm, and that side is the arm's own end.
+ */
+const CUT_OVERHANGS = 2;
+
+/**
+ * The walls' line turns a corner behind this wall at the drip edge. A corner stands in by an
+ * overhang off each of its two sides, so it is farther than one from the wall round it. That wall
+ * lies past the ends of both sides and within the overhang of both their lines, and it runs along
+ * one of them, or cuts the corner off between them. A wall that runs on past the overhang there
+ * closes an arm that has no walls' line: it stays.
+ */
+function roundCorner(
+  wall: SceneWall,
+  middle: GroundPoint,
+  ring: readonly GroundPoint[],
+  reachM: number,
+): boolean {
+  // A corner the line holds twice starts a side that runs no way at all.
+  const corners = ring.filter((corner, i) => between(corner, cornerAfter(ring, i)) > SAME_M);
+  const ends = [wall.from, wall.to];
+  return corners.some((corner, i) => {
+    const ways = [cornerBefore(corners, i), cornerAfter(corners, i)].map((end) =>
+      unit(corner, end),
+    );
+    const off = (at: GroundPoint, way: GroundPoint) =>
+      dot(at, across(way)) - dot(corner, across(way));
+    const past = (at: GroundPoint) => ways.every((way) => dot(at, way) <= dot(corner, way));
+    const near = (at: GroundPoint) => ways.every((way) => Math.abs(off(at, way)) <= reachM);
+    if (!past(middle) || [middle, ...ends].some((at) => past(at) && !near(at))) return false;
+    const along = ways.some((way) => Math.abs(off(wall.from, way) - off(wall.to, way)) < ALONG_M);
+    const cut = ends.every(past) && farFrom(corner, wall.from, wall.to) <= CUT_OVERHANGS * reachM;
+    return along || cut;
+  });
+}
+
 /**
  * A wall at the drip edge that the walls' own line takes over: both its ends on one side of the
  * outline, and that line no farther in than the overhang. An arm too narrow to keep a line inside
@@ -168,12 +208,9 @@ function takenOver(
     east: (wall.from.east + wall.to.east) / 2,
     north: (wall.from.north + wall.to.north) / 2,
   };
-  return lines.rings.some((ring) =>
-    ring.some(
-      (corner, i) =>
-        farFrom(middle, corner, ring[(i + 1) % ring.length] as GroundPoint) <=
-        lines.reachM + SAME_M,
-    ),
+  const reachM = lines.reachM + SAME_M;
+  return lines.rings.some(
+    (ring) => farFromEdge(middle, ring) <= reachM || roundCorner(wall, middle, ring, reachM),
   );
 }
 
