@@ -49,7 +49,7 @@ export function SheetRow({
     children,
   });
   return (
-    <div className="hg-sheet-row" data-open={open}>
+    <div className="hg-sheet-row" data-open={open} data-row={rowKey}>
       {opens ? (
         <Pressable
           className="hg-sheet-row-head"

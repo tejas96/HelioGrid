@@ -23,6 +23,11 @@ export function useMapTap(
       const beside = (h: number) => besideAt(x, y, h);
       // With LiDAR on, a tap picks the roof's building for Move; else it opens the roof's sheet.
       (lidarShown(studio) ? studio.lidar.moves.tapAt : moves.tapRoof)(at, beside);
+      // A finger's tap leaves the focus in a box. It goes now, before the new sheet is drawn, so a
+      // number typed there is kept on its own roof; and only after the tap was read, as the
+      // keyboard going moves the scene under the finger.
+      const field = document.activeElement;
+      if (field instanceof HTMLInputElement) field.blur();
       return;
     }
     const spot = drive.current?.groundAt(x, y, 0) ?? null;

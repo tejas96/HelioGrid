@@ -1,6 +1,6 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { SteadyStudio, StudioScreen } from '@heliogrid/data/react';
+import type { SheetRowKey, SteadyStudio, StudioScreen } from '@heliogrid/data/react';
 import type { RoofSheetRows, RoofSheetView } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import {
@@ -11,7 +11,7 @@ import {
   ShellGlyph,
   useFormat,
 } from '@heliogrid/ui';
-import { type KeyboardEvent, type Ref, useEffect, useMemo, useRef } from 'react';
+import { type KeyboardEvent, type Ref, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { MagnetSwitch } from './StudioBarPills';
 import { StudioFaceRows } from './StudioFaceRows';
 import { SheetMapFar, StudioSheetFit } from './StudioSheetFit';
@@ -52,14 +52,18 @@ export function StudioRoofSheet({
   phone: boolean;
 }) {
   const format = useFormat();
-  const { moves, sheetRows: rows, sheetPart: part, units } = studio;
+  const { moves, sheetRows: rows, sheetPart: part, rowTapped, units } = studio;
   const title = useRef<HTMLSpanElement>(null);
+  const body = useRef<HTMLDivElement>(null);
   // A sheet opened, or shown again as the picker that covered it closes, lands focus on its title,
   // so a keyboard or a screen reader starts there.
   // biome-ignore lint/correctness/useExhaustiveDependencies: each roof or side opened is a new place to land
   useEffect(() => {
     if (!covered) title.current?.focus();
   }, [sheet.roof, part, covered]);
+  useLayoutEffect(() => {
+    if (body.current !== null && rowTapped !== null) showRow(body.current, rowTapped.key);
+  }, [rowTapped]);
   const facts = useMemo(() => ({ studio: steady, units, words }), [steady, units, words]);
   if (rows === null) return null;
   const heading = headingOf(studio, rows, words, (metres) => format.roofHeight(metres, units));
@@ -115,8 +119,14 @@ export function StudioRoofSheet({
             </IconButton>
           </span>
         </div>
-        {/* A side's sheet, a face's or the roof's: each slides in when it takes the place. */}
-        <div key={partKeyOf(part)} className="hg-roof-sheet-rows" data-part={part.kind}>
+        {/* A side's sheet, a face's or the roof's: each slides in when it takes the place, at its
+            top. Another roof's is new too: no scroll and no field's note goes with it. */}
+        <div
+          key={`${sheet.roof}-${partKeyOf(part)}`}
+          ref={body}
+          className="hg-roof-sheet-rows"
+          data-part={part.kind}
+        >
           <PartRows facts={facts} studio={studio} rows={rows} sheet={sheet} />
           {waits ? (
             <p className="hg-sheet-check">
@@ -143,6 +153,20 @@ export function StudioRoofSheet({
       </div>
     </>
   );
+}
+
+/**
+ * The row a tap on the model asks for goes to the top of the rows, at once and with no motion —
+ * unless its name and its control already show: then nothing moves.
+ */
+function showRow(rows: HTMLElement, key: SheetRowKey): void {
+  const row = rows.querySelector(`[data-row="${key}"]`);
+  if (row === null) return;
+  const room = rows.getBoundingClientRect();
+  const control = row.querySelector('input') ?? row;
+  const named = row.getBoundingClientRect().top >= room.top;
+  if (named && control.getBoundingClientRect().bottom <= room.bottom) return;
+  row.scrollIntoView({ block: 'start' });
 }
 
 /** What a part's rows slide in by: a new key each time another part takes the place. */
