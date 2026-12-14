@@ -1,4 +1,4 @@
-import type { GroundPoint } from './ground';
+import type { GroundBox, GroundPoint } from './ground';
 import { farFromLine, insideRings, type Quad } from './panel-quads';
 
 /**
@@ -27,22 +27,30 @@ export interface WayGrid {
 }
 
 const NONE = -1;
+/** A square this near a line is on it, as a share of itself. */
+const NEAR_SQUARE = 1e-6;
 
-/** An empty floor over a box of ground. */
-export function wayGrid(box: {
-  readonly west: number;
-  readonly east: number;
-  readonly south: number;
-  readonly north: number;
-}): WayGrid {
-  const [wide, deep] = [box.east - box.west, box.north - box.south];
-  const stepM = wide * deep > WIDE_M2 ? STEP_WIDE_M : STEP_M;
-  const cols = Math.ceil(wide / stepM) + 1;
-  const rows = Math.ceil(deep / stepM) + 1;
+/** The ground a box covers, in square metres. */
+export const areaOf = ({ west, east, south, north }: GroundBox): number =>
+  (east - west) * (north - south);
+
+/** Whether a floor is a wide one to walk. */
+export const isWide = (box: GroundBox): boolean => areaOf(box) > WIDE_M2;
+
+/** An empty floor over a box of ground; `part`: over that piece of it alone, on the same squares. */
+export function wayGrid(box: GroundBox, part: GroundBox = box): WayGrid {
+  const stepM = isWide(box) ? STEP_WIDE_M : STEP_M;
+  const first = (from: number, start: number) =>
+    Math.max(0, Math.floor((from - start) / stepM + NEAR_SQUARE));
+  const last = (to: number, start: number, end: number) =>
+    Math.ceil((Math.min(to, end) - start) / stepM);
+  const [c0, r0] = [first(part.west, box.west), first(part.south, box.south)];
+  const cols = last(part.east, box.west, box.east) - c0 + 1;
+  const rows = last(part.north, box.south, box.north) - r0 + 1;
   return {
     stepM,
-    west: box.west,
-    south: box.south,
+    west: box.west + c0 * stepM,
+    south: box.south + r0 * stepM,
     cols,
     rows,
     shut: new Uint8Array(cols * rows),

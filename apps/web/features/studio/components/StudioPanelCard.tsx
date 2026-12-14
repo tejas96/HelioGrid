@@ -49,7 +49,7 @@ function CardMarks({
       ))}
       {lacks.map(({ scheme }) => (
         <span key={scheme} className="hg-panel-mark" data-tone="warn">
-          {words.noMark(scheme)}
+          {words.noMark(scheme, scheme === picker.first)}
         </span>
       ))}
       {card.stock === null ? null : (

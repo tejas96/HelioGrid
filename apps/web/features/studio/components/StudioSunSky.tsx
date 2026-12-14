@@ -202,6 +202,8 @@ function HourDots({
 /** Where a step toward the sun stands in the scene: on the path's round, about the roofs. */
 type Place = (toward: TowardSun) => [number, number, number];
 
+const NO_PATH = { radiusM: 0, pathUpM: 0 } as const;
+
 /** The path's round as the sun's view holds it (`StudioCameraRig`), and each step's place on it. */
 export function useSunRound(
   { room, frame }: ReturnType<typeof useSunPath>,
@@ -209,18 +211,18 @@ export function useSunRound(
   clear: ClearGround | null,
 ): { readonly radiusM: number; readonly place: Place } {
   const size = useThree((three) => three.size);
-  const radiusM = frame === null ? 0 : sunViewIn(frame, size, free, clear).radiusM;
+  const { radiusM, pathUpM } = frame === null ? NO_PATH : sunViewIn(frame, size, free, clear);
   const { east, north } = room.centre;
   return useMemo(
     () => ({
       radiusM,
       place: (toward) => [
         east + toward[0] * radiusM,
-        toward[1] * radiusM,
+        pathUpM + toward[1] * radiusM,
         -north + toward[2] * radiusM,
       ],
     }),
-    [east, north, radiusM],
+    [east, north, radiusM, pathUpM],
   );
 }
 

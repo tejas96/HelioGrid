@@ -14,6 +14,8 @@ export interface PlaceAsked {
   readonly kinds: readonly PanelKind[];
   readonly kind: PanelKind;
   readonly ask: RoofAsk;
+  /** The panel the card would lay this roof with. */
+  readonly lays: PanelKind;
 }
 
 let wish = 0;
@@ -32,9 +34,9 @@ export function useEmptyPlace(
     if (ground === null || asked === null) return;
     let wanted = true;
     wish += 1;
-    const { foot, ...rest } = asked;
+    const { foot, rows, kinds, kind, ask } = asked;
     const { on, at, reachM } = foot;
-    void reader.why({ ...ground, wish, on, at, reachM, ...rest }).then((place) => {
+    void reader.why({ ...ground, wish, on, at, reachM, rows, kinds, kind, ask }).then((place) => {
       if (wanted) setRead({ of: asked, place });
     });
     return () => {

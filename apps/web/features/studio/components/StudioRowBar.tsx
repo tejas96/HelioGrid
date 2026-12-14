@@ -16,6 +16,17 @@ interface BarFacts {
 export const rowsName = (row: Pick<RowInBar, 'rows' | 'count'>, words: BarFacts['words']) =>
   row.rows > 1 ? words.rowsOf(row.rows) : words.rowOf(row.count);
 
+/**
+ * Whether the rows lie flat on their roof: tilted up from a roof of sheets or tiles, they stand on a frame
+ * as any other row does.
+ */
+export const liesFlat = ({ hold, tiltDeg }: Pick<RowInBar, 'hold' | 'tiltDeg'>): boolean =>
+  hold === 'flat_on' && tiltDeg === 0;
+
+/** How the roof holds the rows, in their bar and over their numbers; `null` where no one word says it. */
+export const holdSaid = (row: Pick<RowInBar, 'hold' | 'tiltDeg'>) =>
+  row.hold === 'flat_on' && !liesFlat(row) ? null : row.hold;
+
 /** While a hand holds the row, or its panels have their − and +: one line, so the roof keeps the screen. */
 function RowLine({ row, moves, words, phone }: BarFacts) {
   if (row.mode === 'panels') {
@@ -134,8 +145,8 @@ export function StudioRowBar(
             {words.rowHeld(
               row.rows > 1
                 ? words.rowsFigures(row.count, kwp)
-                : words.rowFigures(kwp, row.hold === 'flat_on' ? null : format.number(row.tiltDeg)),
-              row.hold,
+                : words.rowFigures(kwp, liesFlat(row) ? null : format.number(row.tiltDeg)),
+              holdSaid(row),
             )}
           </span>
         </span>

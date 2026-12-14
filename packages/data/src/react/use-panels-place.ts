@@ -2,6 +2,7 @@
 import {
   type EmptyPlace,
   kindHeld,
+  mateOf,
   objectKindOf,
   objectsOf,
   type PanelFault,
@@ -18,11 +19,12 @@ import {
 } from '@heliogrid/domain';
 import type { RoofAsk } from '@heliogrid/domain/studio-kernel';
 import { useMemo } from 'react';
-import { kwhPerPanelOf } from './panel-card-of';
+import { kwhPerPanelOf, roofNamesOf } from './panel-card-of';
 import { type PanelOffered, panelKindFrom, panelSized } from './panel-kind-of';
 import type { ShutView, WayView } from './panel-place-view';
 import { type WhyNow, type WhyWants, whyNowOf, whyWantsOf } from './panel-why-of';
 import { roofAsksOf } from './panels-asks';
+import type { PanelsOnOffer } from './panels-on-offer';
 import { wayUpOf } from './panels-total';
 import { type PlaceAsked, useEmptyPlace } from './use-empty-place';
 import type { CardNow } from './use-panel-card';
@@ -67,7 +69,8 @@ export function usePlaceAsked(
     const held = kinds.find(({ id }) => id === stands);
     const fresh = own === null || !panelSized(own) ? null : panelKindFrom(own, own.key);
     const kind = held ?? (fresh === null ? null : (kindHeld(document, fresh) ?? fresh));
-    return kind === null ? null : { foot, rows, kinds, kind, ask: askOn(document, foot.on) };
+    const ask = askOn(document, foot.on);
+    return kind === null ? null : { foot, rows, kinds, kind, ask, lays: fresh ?? kind };
   }, [foot, document, own]);
 }
 
@@ -125,6 +128,16 @@ export const takesOf = (ways: readonly RoofWay[]): readonly PanelFault[] =>
     way.takes.map(({ row, cell }) => ({ row, cell, why: 'row' as const })),
   );
 
+/** Every panel that goes with them: both sides of a tent stand and go together. */
+function goesOf(ways: readonly RoofWay[], rows: readonly PanelRow[]): PanelsOnOffer['goes'] {
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  return takesOf(ways).flatMap(({ row, cell }) => {
+    const of = byId.get(row);
+    const mate = of === undefined ? null : mateOf(of, cell);
+    return [{ row, cell }, ...(mate === null ? [] : [{ row, cell: mate }])];
+  });
+}
+
 /** On a flat roof the rows stand level; a way is walked on no other. */
 export const LEVEL = (): RowGround => ({ slopeDeg: 0, downDeg: 0 });
 
@@ -149,7 +162,10 @@ function wayOf({ now, last }: PanelWays, document: StudioDocument | null): WayVi
   return {
     looking: now === null,
     ...shutIn(ways, document),
-    noWayUp: ways.some((way) => way.noWayUp && rows.some((row) => row.on === way.on)),
+    noWayUp: roofNamesOf(
+      document,
+      ways.flatMap((way) => (way.noWayUp && rows.some((row) => row.on === way.on) ? way.on : [])),
+    ),
     opens: apart ? { kind: 'apart' } : takes > 0 ? { kind: 'take', count: takes } : null,
   };
 }
@@ -199,9 +215,12 @@ export function usePanelsAround(input: {
   const shown = showsWay || walkway || now.way !== null ? (ways.now ?? ways.last) : null;
   // The panels its button would take out are marked before it is pressed.
   const takes = now.way?.opens?.kind === 'take';
-  const goes = useMemo(() => (takes ? takesOf(ways.last ?? []) : NO_PANELS), [takes, ways.last]);
+  const goes = useMemo(
+    () => (takes ? goesOf(ways.last ?? [], rows) : NO_PANELS),
+    [takes, ways.last, rows],
+  );
   return { now, ways, wayUp, shown, goes, showsWay, adds: now.why?.adds ?? NO_DRAFTS };
 }
 
 const NO_DRAFTS: readonly RowDraft[] = [];
-const NO_PANELS: readonly PanelFault[] = [];
+const NO_PANELS: PanelsOnOffer['goes'] = [];

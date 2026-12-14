@@ -2,6 +2,7 @@
 import type { PanelRowShown, PanelsDrawn } from '@heliogrid/data/react';
 import type { ThemePalette } from '@heliogrid/theme';
 import { memo, useMemo } from 'react';
+import type { ChromeRoom } from '../hooks/use-chrome-room';
 import { usePanelMaterials, usePanelShapes } from './panel-materials';
 import { PanelRows } from './StudioPanelRows';
 import { StudioPanelSun } from './StudioPanelSun';
@@ -22,6 +23,7 @@ export const StudioPanels = memo(function StudioPanels({
   still,
   palette,
   marks,
+  free,
 }: {
   drawn: PanelsDrawn;
   /** The top view: every panel lies on the map. */
@@ -30,9 +32,11 @@ export const StudioPanels = memo(function StudioPanels({
   still: boolean;
   palette: ThemePalette;
   /** What the marks round the row in hand say and do. */
-  marks: Pick<RowMarksFacts, 'units' | 'words' | 'moves' | 'layer' | 'wordAt'> & {
+  marks: Pick<RowMarksFacts, 'units' | 'words' | 'moves' | 'layer' | 'wordsAt'> & {
     readonly saySun: (percent: number) => string;
   };
+  /** The room the bars take over the map: a word about a row keeps clear of them. */
+  free: ChromeRoom;
 }) {
   const materials = usePanelMaterials(palette);
   const shapes = usePanelShapes();
@@ -60,6 +64,8 @@ export const StudioPanels = memo(function StudioPanels({
         picked={drawn.picked}
         area={drawn.area}
         stays={drawn.stays}
+        free={free}
+        wordsAt={marks.wordsAt}
         words={marks.words}
         layer={marks.layer}
       />

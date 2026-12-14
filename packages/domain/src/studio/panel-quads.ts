@@ -11,7 +11,8 @@ export type Quad = readonly GroundPoint[];
 /** Meeting by less than this is touching: a place is kept to the centimetre. */
 export const TOUCHING_M = 0.02;
 
-const turnOf = (ring: Quad): number =>
+/** Which way a ring runs: 1 round ground, -1 round a hole in it. */
+export const turnOf = (ring: Quad): number =>
   ring.reduce((sum, p, i) => {
     const q = ring[(i + 1) % ring.length] as GroundPoint;
     return sum + p.east * q.north - q.east * p.north;

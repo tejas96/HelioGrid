@@ -221,7 +221,7 @@ function footOpened(state: PanelsStepState, event: PanelsStepEvent): PanelsStepS
       return {
         ...state,
         foot: { kind: 'way_up', from: from === 'card' ? 'card' : 'pill' },
-        card: { ...state.card, ...ON_OFFER },
+        card: { ...state.card, lines: false },
       };
     case 'open_cut':
       return { ...state, foot: { kind: 'cut' }, waits: false, hand: null };

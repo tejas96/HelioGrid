@@ -27,7 +27,7 @@ const LINE = {
     id: 'Bolts go through the roof: seal every hole. Have the wind and the roof load checked.',
   },
   boltsShort: /*i18n*/ { id: 'Bolts go through the roof: seal every hole' },
-  sheet: /*i18n*/ { id: 'Have the sheet, what carries it and the wind checked.' },
+  sheet: /*i18n*/ { id: 'Have the roof, what carries it and the wind checked.' },
   fragile: /*i18n*/ { id: '{material} breaks under a foot. Plan a walk board.' },
   asbestos: /*i18n*/ {
     id: '{material} breaks under a foot, and drilling it frees asbestos dust.',

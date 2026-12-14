@@ -8,12 +8,9 @@ import {
   pairedCount,
   panelStartOf,
   panelsOf,
-  type RoofName,
   type RoofOffer,
   type RowDraft,
-  roofNameOf,
   rowsOffered,
-  type StudioDocument,
   wantStanding,
 } from '@heliogrid/domain';
 import { holdsFor, roofMountingOf } from '@heliogrid/domain/studio-kernel';
@@ -27,6 +24,7 @@ import {
   needOf,
   noneOf,
   nothingFitsOn,
+  roofNamesOf,
   usedOf,
 } from './panel-card-of';
 import { planOf } from './panel-card-plan';
@@ -145,7 +143,10 @@ function choicesIn(
     // Where another picture would stand its panels on frames, the pictures are still a choice.
     const lieFlat =
       layout !== null && reads.every((read) => flat(read.layout))
-        ? namesOf(usedOf(layout, count), document)
+        ? roofNamesOf(
+            document,
+            usedOf(layout, count).map(({ on }) => on),
+          )
         : null;
     const holds = none.holds && { ...none.holds, flat: layout !== null && flat(layout) };
     return { ...none, pictures: inOrder, lieFlat, holds };
@@ -161,11 +162,6 @@ function choicesIn(
 /** Every panel on offer lies flat on a roof of sheets or tiles: nothing else holds it. */
 const allLieFlat = (used: readonly RoofOffer[]): boolean =>
   used.length > 0 && used.every(({ hold }) => hold === 'flat_on');
-
-const namesOf = (used: readonly RoofOffer[], document: StudioDocument): readonly RoofName[] =>
-  document.roofs.flatMap(({ id }, i) =>
-    used.some(({ on }) => on === id) ? (roofNameOf(document, i) ?? []) : [],
-  );
 
 /** The card as it stands now; `null` while it is closed. */
 export function cardOf(
@@ -188,6 +184,15 @@ export function cardOf(
   const shown = state.card.page === 'more' ? room : null;
   const held = asks.roofs.filter((roof) => roof.hold !== null);
   const figures = figuresIn(input, asks, counted);
+  const lines =
+    layout === null || panel === null
+      ? []
+      : linesOf({
+          ...(shown === null ? { layout, count, rows } : laidWhole(shown.picked.layout)),
+          ...{ panel, need, facts, document, roofFacts, kind: asks.kind },
+          standingKw: besideOf(input, asks).kw,
+          ...{ catalog: input.catalog, marksFirst: input.marksFirst },
+        });
   const view: PanelCardView = {
     page: shown === null ? 'offer' : 'more',
     linesOpen: state.card.lines,
@@ -206,15 +211,11 @@ export function cardOf(
     sunNorth: input.southern,
     ...choicesIn(input, asks, counted, rows),
     ...figures,
-    lines:
-      layout === null || panel === null
-        ? []
-        : linesOf({
-            ...(shown === null ? { layout, count, rows } : laidWhole(shown.picked.layout)),
-            ...{ panel, need, facts, document, roofFacts, kind: asks.kind },
-            standingKw: besideOf(input, asks).kw,
-            ...{ catalog: input.catalog, marksFirst: input.marksFirst },
-          }),
+    lines,
+    noWayUp: roofNamesOf(
+      document,
+      lines.flatMap((line) => (line.kind === 'way_up' ? line.roofs : [])),
+    ),
   };
   // The rows that stay as they are stand there already: only the others are on offer.
   const stays = new Set<RowDraft>(asks.kept.stays);

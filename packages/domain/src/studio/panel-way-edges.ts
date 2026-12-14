@@ -1,8 +1,8 @@
 import type { Roof } from './document';
 import type { GroundPoint } from './ground';
 import { objectsOf } from './objects-edit';
-import { farFromLine, quadMiddle } from './panel-quads';
-import type { RoomInput } from './panel-room-blocks';
+import { farFromLine, type Quad, quadMiddle } from './panel-quads';
+import { type RoomInput, thingRing, wayUpGround } from './panel-room-blocks';
 
 import { roofSidesOf, standsOn } from './roof-kind';
 import type { RoofFacts } from './roof-levels';
@@ -147,16 +147,22 @@ export function wallUncheckedOn(input: RoomInput, index: number): boolean {
   );
 }
 
+/** One place where people come onto a roof, and the ground they step out of there: a person leaves it on any side. */
+export interface WayUp {
+  readonly at: GroundPoint;
+  readonly from: Quad;
+}
+
 /** Where people come onto the roof. */
-export function waysOnto(input: RoomInput, index: number): readonly GroundPoint[] {
+export function waysOnto(input: RoomInput, index: number): readonly WayUp[] {
   const { document, facts, worked } = input;
   const roof = document.roofs[index] as Roof;
   const set = (document.panels?.safety.waysUp ?? [])
     .filter((way) => way.on === roof.id)
-    .map((way) => way.at);
+    .map(({ at }): WayUp => ({ at, from: wayUpGround(at) }));
   const hatches = objectsOf(document)
     .filter((object) => object.on === roof.id && objectKindOf(object.kind) === 'roof_hatch')
-    .map((object) => object.at);
+    .map((object): WayUp => ({ at: object.at, from: thingRing(object, 0) }));
   const stairs = stairsOf(document, worked.edges, facts.clearPathM);
   const room = stairs === null ? undefined : document.roofs[stairs.roof];
   const onto =
@@ -165,13 +171,20 @@ export function waysOnto(input: RoomInput, index: number): readonly GroundPoint[
       : stairs.outside
         ? stairs.roof
         : standsOn(document, room);
-  const strip = stairs !== null && onto === index ? [quadMiddle(stairs.strip)] : [];
+  // Out of the stairs a person steps through the door, at the strip's near side.
+  const strip =
+    stairs !== null && onto === index
+      ? [{ at: quadMiddle(stairs.strip), from: stairs.strip.slice(0, 2) }]
+      : [];
   // A floor of the same height beside it is walked across.
   const seams = roof.corners.flatMap((from, side) => {
     const to = roof.corners[(side + 1) % roof.corners.length] as GroundPoint;
     return (worked.edges[index]?.[side] ?? [])
       .filter((edge) => edge.state === 'shared')
-      .map((edge) => between(from, to, (edge.from + edge.to) / 2));
+      .map((edge): WayUp => {
+        const at = between(from, to, (edge.from + edge.to) / 2);
+        return { at, from: [at] };
+      });
   });
   return [...set, ...hatches, ...strip, ...seams];
 }

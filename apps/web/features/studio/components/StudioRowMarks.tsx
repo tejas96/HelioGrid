@@ -41,8 +41,8 @@ export interface RowMarksFacts {
   readonly moves: RowMoves;
   /** The page's layer over the roof's own lines, which the marks are drawn into. */
   readonly layer: RefObject<HTMLDivElement | null>;
-  /** Filled with where the word beside the knob stands: the things' marks keep clear of it. */
-  readonly wordAt: RefObject<MarkBox | null>;
+  /** Filled with where the words about the rows stand: the things' marks keep clear of them. */
+  readonly wordsAt: RefObject<readonly MarkBox[]>;
 }
 
 const placed = (at: ModelPoint, flat: boolean): [number, number, number] => [
@@ -171,13 +171,13 @@ function Handle({
 }
 
 /** The two ends to pull and the knob to turn, with the way the row looks beside it. */
-function Handles({ hand, flat, words, layer, wordAt }: RowMarksFacts) {
+function Handles({ hand, flat, words, layer, wordsAt }: RowMarksFacts) {
   const format = useFormat();
   useEffect(
     () => () => {
-      wordAt.current = null;
+      wordsAt.current = [];
     },
-    [wordAt],
+    [wordsAt],
   );
   const { ends, knob } = hand;
   return (
@@ -205,7 +205,8 @@ function Handles({ hand, flat, words, layer, wordAt }: RowMarksFacts) {
           leastPx={KNOB_OUT_PX}
           layer={layer}
           onPlaced={({ x, y }) => {
-            wordAt.current = { x: x + WORD_PX.out, y, halfX: WORD_PX.halfX, halfY: WORD_PX.halfY };
+            const { out, halfX, halfY } = WORD_PX;
+            wordsAt.current = [{ x: x + out, y, halfX, halfY }];
           }}
         >
           <span className="hg-row-knob" aria-hidden="true">

@@ -21,4 +21,6 @@ export interface PanelRowShown {
   readonly cut: ReadonlySet<number>;
   /** The places of its panels nobody can reach, while the way is shown. */
   readonly shut: ReadonlySet<number>;
+  /** The places of its panels the way's button takes out, so the rest can be reached. */
+  readonly goes: ReadonlySet<number>;
 }

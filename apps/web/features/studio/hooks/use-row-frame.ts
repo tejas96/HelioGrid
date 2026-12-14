@@ -1,32 +1,46 @@
 'use client';
 import type { StudioScreen } from '@heliogrid/data/react';
-import { type RefObject, useEffect, useState } from 'react';
+import { type RefObject, useEffect, useRef, useState } from 'react';
 import type { GroundBox } from '../components/camera-poses';
+import { type Reveal, revealRoomPx } from '../components/camera-reveal';
 import type { StudioDrive } from '../components/StudioCameraRig';
 import { pointerScaleAt } from '../snap-reach';
 import type { ChromeRoom } from './use-chrome-room';
 
-/** The ground past the row's ends the camera frames, in metres: alone, and with its ends to pull. */
+/** The ground past the row's ends the camera frames, in metres. */
 const ROOM_M = 1;
-const ENDS_ROOM_M = 2.5;
 /** A panel is at least a finger wide on the screen: of a longer row the camera frames its middle. */
 const FINGER_PX = 44;
 /** A row a finger drags comes as close as this deep on the screen. */
 const ROW_PX = 60;
 /** A frame that brings it less near than this changes nothing. */
 const NEARER = 0.85;
+/**
+ * What stands round a row in hand, in CSS pixels: an arrow past each end, the knob off its side, and from
+ * the knob's middle the way the row looks, in degrees.
+ */
+const ARROW_PX = 46;
+const KNOB_PX = 60;
+const DEGREES_PX = 88;
 
 const middleOf = (places: readonly number[]): number =>
   (Math.min(...places) + Math.max(...places)) / 2;
 
 export interface RowFrame {
   readonly ask: object;
-  readonly box: GroundBox;
-  readonly upM: number;
+  /** `null` once the row is let go and the map stays. */
+  readonly box: GroundBox | null;
+  /** `null`: at the roofs' top. */
+  readonly upM: number | null;
+  /** The map moves as little as brings the row into view; `null` where it comes close to it. */
+  readonly reveal: Reveal | null;
+  /** The camera came close to this row, or to the one in hand before it. */
+  readonly close: boolean;
 }
 
 interface RowInView {
   readonly middle: { readonly east: number; readonly north: number; readonly up: number };
+  readonly box: GroundBox;
   /** From its middle to its farthest corner, how deep it is and how wide one panel, in metres. */
   readonly halfM: number;
   readonly deepM: number;
@@ -38,14 +52,18 @@ function rowInView({ panelsDrawn }: StudioScreen): RowInView | null {
   const corners = hand?.outline.flat() ?? [];
   const [a, , c] = corners;
   if (hand === null || a === undefined || c === undefined) return null;
+  const [easts, norths] = [corners.map(({ east }) => east), corners.map(({ north }) => north)];
   const middle = {
-    east: middleOf(corners.map((corner) => corner.east)),
-    north: middleOf(corners.map((corner) => corner.north)),
+    ...{ east: middleOf(easts), north: middleOf(norths) },
     up: Math.max(...corners.map((corner) => corner.up)),
   };
   const away = corners.map((at) => Math.hypot(at.east - middle.east, at.north - middle.north));
   return {
     middle,
+    box: {
+      ...{ west: Math.min(...easts), east: Math.max(...easts) },
+      ...{ south: Math.min(...norths), north: Math.max(...norths) },
+    },
     halfM: Math.max(...away),
     deepM: hand.row.size.upM,
     panelM: hand.row.size.alongM,
@@ -56,48 +74,89 @@ function rowInView({ panelsDrawn }: StudioScreen): RowInView | null {
 const closeToPanels = ({ halfM, panelM }: RowInView): number =>
   Math.min(halfM + ROOM_M, ((window.innerWidth / FINGER_PX) * panelM) / 2);
 
+/** Half of the ground to show for the whole row between its two arrows. */
+const wholeRow = ({ halfM }: RowInView, wide: number): number =>
+  (halfM * wide) / Math.max(wide - 2 * ARROW_PX, wide / 2);
+
 /**
  * Half of the ground to show where a finger is to drag a row thinner than itself; `null` where it is
  * thick enough, or a mouse has it.
  */
-function closeToRow({ halfM, deepM }: RowInView, metresPerPixel: number): number | null {
+function closeToRow(at: RowInView, metresPerPixel: number): number | null {
   if (!window.matchMedia('(pointer: coarse)').matches) return null;
-  if (deepM / metresPerPixel >= FINGER_PX) return null;
-  const half = Math.max(((window.innerWidth / ROW_PX) * deepM) / 2, halfM + ENDS_ROOM_M);
-  return half < ((window.innerWidth * metresPerPixel) / 2) * NEARER ? half : null;
+  if (at.deepM / metresPerPixel >= FINGER_PX) return null;
+  const wide = window.innerWidth;
+  const half = Math.max(((wide / ROW_PX) * at.deepM) / 2, wholeRow(at, wide));
+  return half < ((wide * metresPerPixel) / 2) * NEARER ? half : null;
 }
 
-/** The middle of the map that no bar covers, in client pixels, and half of its two sides. */
-const openMap = ({ top, bottom, start }: ChromeRoom) => ({
-  x: (start + window.innerWidth) / 2,
-  y: (top + window.innerHeight - bottom) / 2,
-  halfWide: (window.innerWidth - start) / 2,
-  halfTall: (window.innerHeight - top - bottom) / 2,
+const boxRound = ({ middle: { east, north } }: RowInView, half: number): GroundBox => ({
+  ...{ west: east - half, east: east + half },
+  ...{ south: north - half, north: north + half },
 });
 
-/**
- * Half of the ground to show at the zoom there is, for a row picked in the list that lies out of sight in
- * the top view; `null` where it shows.
- */
-function backInView(
-  { middle }: RowInView,
-  drive: StudioDrive | null,
-  open: ReturnType<typeof openMap>,
+/** The row with all that stands round it, brought into the room no bar covers. */
+function broughtIn(
+  at: RowInView,
+  { start }: ChromeRoom,
   metresPerPixel: number,
-): number | null {
-  const look = drive?.flat === true ? drive.groundAt(open.x, open.y, 0) : null;
-  if (look === null) return null;
-  const shows =
-    Math.abs(middle.east - look.east) < open.halfWide * metresPerPixel &&
-    Math.abs(middle.north - look.north) < open.halfTall * metresPerPixel;
-  return shows ? null : Math.min(open.halfWide, open.halfTall) * metresPerPixel;
+  flat: boolean,
+): RowFrame {
+  const ask = {};
+  const past = (px: number) => Math.max(0, px - revealRoomPx());
+  // The degrees stand past the middle of the row: a long row reaches as far itself.
+  const word = DEGREES_PX - at.halfM / metresPerPixel;
+  return {
+    ...{ ask, close: false, upM: null, box: boxRound(at, wholeRow(at, window.innerWidth - start)) },
+    reveal: {
+      on: ask,
+      box: at.box,
+      upM: flat ? 0 : at.middle.up,
+      room: () => ({
+        ...{ left: start + past(ARROW_PX), right: past(Math.max(ARROW_PX, word)) },
+        ...{ under: 0, over: past(KNOB_PX) },
+      }),
+    },
+  };
+}
+
+/** The ground a pixel covers in the middle of the map no bar covers; `null` before the map is there. */
+function scaleIn({ top, bottom, start }: ChromeRoom, drive: StudioDrive | null): number | null {
+  const [x, y] = [(start + window.innerWidth) / 2, (top + window.innerHeight - bottom) / 2];
+  return pointerScaleAt(drive, x, y, true)?.metresPerPixel ?? null;
+}
+
+/** The frame a row asks for as it stands: close to it, or brought into view; `null` before the map is there. */
+function frameOf(
+  at: RowInView,
+  studio: StudioScreen,
+  room: ChromeRoom,
+  drive: StudioDrive | null,
+): RowFrame | null {
+  const flat = studio.view === 'top';
+  const scale = scaleIn(room, drive);
+  const panels = studio.panels.row?.mode === 'panels';
+  const half = panels ? closeToPanels(at) : scale === null ? null : closeToRow(at, scale);
+  // In the top view the row lies flat on the map.
+  if (half !== null) {
+    const upM = flat ? 0 : at.middle.up;
+    return { ask: {}, box: boxRound(at, half), upM, reveal: null, close: true };
+  }
+  return scale === null ? null : broughtIn(at, room, scale, flat);
+}
+
+/** The row let go: a map that came close to it goes back to the roofs, any other stays where it is. */
+function letGo(was: RowFrame | null): RowFrame | null {
+  if (was === null || was.box === null) return was;
+  return was.close ? null : { ...was, box: null, reveal: null };
 }
 
 /**
- * The camera comes close to the row in hand (`T-M05-004`, S23, S24) where a finger could not hold it:
- * a row thinner than a finger as it is picked, and one whose panels are taken out and put in; and goes to
- * one picked out of sight. One ask as each begins; `null` while there is none. It stands until the row is
- * let go: the roofs are then whole in view again.
+ * The camera keeps the row in hand in view (`T-M05-004`, S23, S24), whole, with its arrows and its degrees,
+ * whatever stood open before: it comes close to a row thinner than a finger and to one whose panels are
+ * taken out and put in, and moves as little as it must for any other. It asks as the row is picked, as its
+ * numbers open and as the foot under it changes, never once a hand has dragged it. Let go, the roofs are
+ * whole in view again where the camera had come close; else the map stays.
  */
 export function useRowFrame(
   studio: StudioScreen,
@@ -108,28 +167,33 @@ export function useRowFrame(
   // Several rows are picked on the whole roofs.
   const key = row === null || picking ? null : `${row.mode} ${row.id}`;
   const [frame, setFrame] = useState<RowFrame | null>(null);
+  /** What was asked for the row, and whether a hand has dragged it since. */
+  const asked = useRef<{ readonly key: string; readonly close: boolean; dragged: boolean } | null>(
+    null,
+  );
+  const held = row !== null && row.holds !== null;
+  useEffect(() => {
+    if (held && asked.current !== null) asked.current.dragged = true;
+  }, [held]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: the row as it is when it is picked: a panel more or less, or a drag, never moves the map
   useEffect(() => {
     const at = key === null ? null : rowInView(studio);
-    if (at === null) {
-      setFrame(null);
+    if (key === null || at === null) {
+      asked.current = null;
+      setFrame(letGo);
       return;
     }
-    const open = openMap(room);
-    const scale = pointerScaleAt(drive.current, open.x, open.y, true)?.metresPerPixel ?? null;
-    const panels = key?.startsWith('panels') === true;
-    const near =
-      scale === null ? null : (closeToRow(at, scale) ?? backInView(at, drive.current, open, scale));
-    const half = panels ? closeToPanels(at) : near;
-    // Near enough as it is: a second row picked beside the first never sends the camera away again.
-    if (half === null) return;
-    const { east, north, up } = at.middle;
-    setFrame({
-      ask: {},
-      box: { west: east - half, east: east + half, south: north - half, north: north + half },
-      // In the top view the row lies flat on the map.
-      upM: studio.view === 'top' ? 0 : up,
-    });
-  }, [key, drive]);
+    const before = asked.current?.key === key ? asked.current : null;
+    if (before?.dragged === true) return;
+    if (before?.close === true) {
+      // The foot has another height and the camera may still fly: the same frame, in the room there is.
+      setFrame((was) => (was === null ? was : { ...was, ask: {} }));
+      return;
+    }
+    const next = frameOf(at, studio, room, drive.current);
+    asked.current = { key, close: next?.close === true, dragged: false };
+    if (next === null) return;
+    setFrame((was) => ({ ...next, close: next.close || was?.close === true }));
+  }, [key, drive, room.bottom, room.start]);
   return frame;
 }

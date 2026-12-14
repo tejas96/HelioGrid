@@ -161,4 +161,6 @@ export interface PanelCardView {
   readonly energyComing: boolean;
   readonly covers: PanelsCover | null;
   readonly lines: readonly PanelLineSaid[];
+  /** The roofs on which nobody knows where people come up, named for that line. */
+  readonly noWayUp: readonly RoofName[];
 }

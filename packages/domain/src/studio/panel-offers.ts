@@ -1,5 +1,5 @@
 import type { Coordinate } from '../format/areas';
-import { acrossOf, wayNow } from './panel-cross-ways';
+import { acrossOf, wayOf } from './panel-cross-ways';
 import type { PlaneShare } from './panel-energy';
 import { holdOn } from './panel-holds';
 import { roomLaid } from './panel-lay';
@@ -23,8 +23,10 @@ import {
 import { type PanelSunMap, panelSunMapOf } from './panel-sun-map';
 import { sunSidesOn } from './panel-sun-side';
 import { tightOf } from './panel-tight';
-import { cellsWalked, panelWayOf, walkedBeside } from './panel-way';
-import { edgeShutOn, openEdgeOn, wallUncheckedOn } from './panel-way-edges';
+import { panelWayOf } from './panel-way';
+import { edgeShutOn, openEdgeOn, wallUncheckedOn, waysOnto } from './panel-way-edges';
+import { cellsWalked, walkedBeside } from './panel-way-floor';
+import { staysNear } from './panel-way-near';
 import { type WinterGap, winterGapOf } from './panel-winter-gap';
 import { roomWithin } from './panel-work-ground';
 import type { PanelKind } from './panels';
@@ -124,7 +126,7 @@ function laidIn(work: OfferWork, rooms: RoofRooms, room: PanelRoom, ask: RoofAsk
   if (hold === null) return [];
   const flatOn = hold === 'flat_on';
   const turnDeg = turnOn(work.input, room, ask.lie, flatOn);
-  const wayM = wayNow(work.input);
+  const wayM = wayOf(work.input.document, work.input.panel);
   const lows = lowsOn(work.input, rooms, ask, hold);
   const more = acrossOf(work.input, room, hold, turnDeg);
   return roomLaid({
@@ -230,7 +232,7 @@ function roofLaid(work: OfferWork, rooms: RoofRooms, ask: RoofAsk, kind: PanelKi
   const beside = (row: RowDraft) => walkedBeside(row.hold, row.low.metres, work.input.panel);
   const walked = laid.filter(({ row }) => beside(row));
   if (!flat || walked.length === 0) return { standing: laid, roof: none };
-  const wayM = wayNow(work.input);
+  const wayM = wayOf(work.input.document, work.input.panel);
   const cells = walked.flatMap((each) =>
     filledCells(each.row).map((cell) => ({
       each,
@@ -239,11 +241,19 @@ function roofLaid(work: OfferWork, rooms: RoofRooms, ask: RoofAsk, kind: PanelKi
     })),
   );
   // The rows that stay are walked round too: a new panel that shuts one, or a thing behind it, goes.
-  const kept = cellsWalked((ask.stays ?? []).filter(beside), kindsWith(work, kind));
-  const panels = [...cells, ...kept].map(({ quad }) => quad);
+  const stay = (ask.stays ?? []).filter(beside);
+  const kinds = kindsWith(work, kind);
+  const on = { input: work.input, roof: rooms.roof, rows: stay, kinds, thingWayM: wayM };
+  const quads = cells.map(({ quad }) => quad);
+  if (stay.length > 0 && staysNear(on, quads)) {
+    const noWayUp = waysOnto(work.input, rooms.roof).length === 0;
+    return { standing: laid, roof: { ...none, noWayUp } };
+  }
+  const kept = cellsWalked(stay, kinds);
+  const panels = [...quads, ...kept.map(({ quad }) => quad)];
   const stays = new Set(kept.map((_, i) => cells.length + i));
   const way = panelWayOf(
-    { ...work.input, roof: rooms.roof, panels, stays, wayM },
+    { ...work.input, roof: rooms.roof, panels, stays, thingWayM: wayM },
     panels.length > WIDE_PANELS ? WAY_TRIES_WIDE : WAY_TRIES,
   );
   const gone = new Map<RowStanding, Set<number>>();

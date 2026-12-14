@@ -1,3 +1,5 @@
+import type { PanelMarketFacts } from '../format/panel-facts';
+import type { StudioDocument } from './document';
 import {
   alongOf,
   backOf,
@@ -19,9 +21,11 @@ import { edgeShutOn, openEdgeOn } from './panel-way-edges';
 
 const RADIANS = Math.PI / 180;
 
-/** The least way on the design: between rows, to a tank and across. */
-export const wayNow = ({ document, panel }: RoomInput): number =>
-  document.panels?.safety.wayM?.metres ?? panel.wayM;
+/** The least way a design's layouts keep between rows, to a tank and across: a person's, else the market's. */
+export const wayOf = (
+  { panels }: Pick<StudioDocument, 'panels'>,
+  { wayM }: Pick<PanelMarketFacts, 'wayM'>,
+): number => panels?.safety.wayM?.metres ?? wayM;
 
 /** How a room's ways across stand. */
 interface Crossing {
@@ -128,7 +132,7 @@ export function acrossOf(
   const { along, up } = input.panel.crossWayM;
   const level = room.side === null;
   const open = level && openEdgeOn(input, room.roof);
-  return crossWaysOf(room, fillFrame(turnDeg), wayNow(input), {
+  return crossWaysOf(room, fillFrame(turnDeg), wayOf(input.document, input.panel), {
     ...{ alongM: along, upM: level ? null : up, least: open ? 1 : 0 },
     joins: level && hold === 'flat_on' && edgeShutOn(input, room.roof),
   });

@@ -51,7 +51,7 @@ function rowShown(
   const { kind, way, hold, gap } = row;
   return {
     ...{ id, kind, look, way, hold, size, model },
-    ...{ gapM: gap.metres, cut: NONE, shut: NONE },
+    ...{ gapM: gap.metres, cut: NONE, shut: NONE, goes: NONE },
   };
 }
 
@@ -84,32 +84,45 @@ function platesOf(
   });
 }
 
+/** Some panels of some rows, by their row. */
+function byRow(
+  panels: readonly Pick<PanelFault, 'row' | 'cell'>[],
+): ReadonlyMap<string, ReadonlySet<number>> {
+  const places = new Map<string, Set<number>>();
+  for (const { row, cell } of panels) places.set(row, (places.get(row) ?? new Set()).add(cell));
+  return places;
+}
+
 /** The rows with the panels marked that no longer fit; a row with none is the same object. */
 export function withCuts(
   rows: readonly PanelRowShown[],
   faults: readonly PanelFault[],
 ): readonly PanelRowShown[] {
   if (faults.length === 0) return rows;
-  const cuts = new Map<string, Set<number>>();
-  for (const { row, cell } of faults) cuts.set(row, (cuts.get(row) ?? new Set()).add(cell));
+  const cuts = byRow(faults);
   return rows.map((row) => {
     const cut = cuts.get(row.id);
     return cut === undefined ? row : { ...row, cut };
   });
 }
 
-/** The rows with the panels marked that nobody can reach, and those that would go so the rest can be. */
+/**
+ * The rows with the panels marked that nobody can reach, and by another mark those that would go so the
+ * rest can be: what the button takes out is what it says, also where it opens a way to a thing.
+ */
 function withShut(
   rows: readonly PanelRowShown[],
   ways: readonly RoofWay[],
   goes: PanelsOnOffer['goes'],
 ): readonly PanelRowShown[] {
-  const shut = new Map<string, Set<number>>();
-  for (const { row, cell } of [...ways.flatMap((way) => way.shut), ...goes]) {
-    shut.set(row, (shut.get(row) ?? new Set()).add(cell));
-  }
-  if (shut.size === 0) return rows;
-  return rows.map((row) => ({ ...row, shut: shut.get(row.id) ?? NONE }));
+  const shut = byRow(ways.flatMap((way) => way.shut));
+  const gone = byRow(goes);
+  if (shut.size + gone.size === 0) return rows;
+  return rows.map((row) => {
+    const own = gone.get(row.id) ?? NONE;
+    const left = [...(shut.get(row.id) ?? NONE)].filter((cell) => !own.has(cell));
+    return { ...row, shut: left.length === 0 ? NONE : new Set(left), goes: own };
+  });
 }
 
 /** The rows that stay, each in its ring, with the middle of everything that stands or is on offer. */

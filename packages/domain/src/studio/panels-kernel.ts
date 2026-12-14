@@ -3,6 +3,7 @@
  * to each panel, the sun of each, and the checker. The kernel's entry hands it on whole.
  */
 
+export { wayOf } from './panel-cross-ways';
 export { emptySiteBlockers } from './panel-empty-site';
 export { type FaultInput, gapBox, panelFaultsOf, rowsCheckOf } from './panel-faults';
 export { holdOn, holdsFor, houseTurnOf, lowOf } from './panel-holds';
@@ -83,7 +84,9 @@ export {
   rowsNumberHeld,
   rowsNumberSet,
   rowsShadeOf,
+  tooHighForBlocks,
 } from './panel-work-numbers';
+export type { EmptyAsk } from './panel-work-read';
 export { type HandDesign, type HandReady, handReadyOf } from './panel-work-ready';
 export { type RoofSunMap, roofSunAt, roofSunMapsOf } from './panel-work-roof-sun';
-export { type EmptyAsk, emptyPlaceOf } from './panel-work-why';
+export { emptyPlaceOf } from './panel-work-why';

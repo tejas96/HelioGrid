@@ -17,7 +17,6 @@ function MoreTile({ tile, facts }: { tile: MoreRoomTile; facts: MoreFacts }) {
   const { panel } = words;
   const format = useFormat();
   const { photoSpareM, shadeLimitPercent } = format.pack.panels;
-  const free = tile.key === 'measure' || tile.key === 'shady';
   return (
     <Pressable
       className="hg-panels-tile"
@@ -33,7 +32,7 @@ function MoreTile({ tile, facts }: { tile: MoreRoomTile; facts: MoreFacts }) {
       <span className="hg-panels-tile-name">{panel.moreName(tile.key, tile.tanks, phone)}</span>
       <span className="hg-panels-tile-line" data-gains="true">
         <b>{panel.moreAdds(tile.key, tile.adds)}</b>
-        {free ? <span>{panel.moreFree}</span> : null}
+        {tile.sameFrame ? <span>{panel.moreFree}</span> : null}
       </span>
       <span className="hg-panels-tile-why">
         {panel.moreWhy(tile.key, {

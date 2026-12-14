@@ -1,5 +1,5 @@
 'use client';
-import type { StepInHand, StudioView } from '@heliogrid/domain';
+import type { StepInHand, StudioStep, StudioView } from '@heliogrid/domain';
 import { useMemo, useState } from 'react';
 import type { ChangeAt } from './panels-screen-view';
 import type { RowInBar } from './row-hand-view';
@@ -29,13 +29,15 @@ export function useLaterSteps(
     Pick<Measure, 'view' | 'lidarOn' | 'scan'> & {
       readonly steps: StepsInHand;
       readonly see: (view: StudioView) => void;
+      /** The roofs a person has still to check. */
+      readonly roofsWaiting: number;
       /** A roof's sheet, or the number of it that is to change. */
       readonly openRoof: (at: Extract<ChangeAt, { readonly roof: string }>) => void;
       /** The Roof step's parts, closed as it is left. */
       readonly roofStep: () => Omit<Parameters<typeof roofStepLeft>[0], 'lidarAct'>;
     },
 ) {
-  const { steps, roofStep, lidarAct, site } = input;
+  const { steps, roofStep, lidarAct, site, roofsWaiting } = input;
   const objects = useStudioObjects(input);
   // Another step opened from the Panels step, to change what is in the way of a panel there.
   const [leadsBack, setLeadsBack] = useState(false);
@@ -74,13 +76,10 @@ export function useLaterSteps(
   /** The Objects step's state while it is in hand. */
   const objectsInHand = steps.step === 'objects' ? objects.screen.state : null;
   const { cutCount } = panels.screen;
-  const rail = useMemo(
-    () =>
-      steps.rail.map((place) =>
-        place.step === 'panels' ? { ...place, toCheck: cutCount } : place,
-      ),
-    [steps.rail, cutCount],
-  );
+  const rail = useMemo(() => {
+    const toCheck: Partial<Record<StudioStep, number>> = { roof: roofsWaiting, panels: cutCount };
+    return steps.rail.map((place) => ({ ...place, toCheck: toCheck[place.step] ?? 0 }));
+  }, [steps.rail, cutCount, roofsWaiting]);
   return {
     ...{ objects, panels, measure, toStep, rail },
     stepBack: () => objects.screen.moves.back() || panels.screen.moves.back(),

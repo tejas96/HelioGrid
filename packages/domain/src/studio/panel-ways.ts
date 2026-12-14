@@ -1,7 +1,7 @@
-import { wayNow } from './panel-cross-ways';
 import type { RoofWay } from './panel-layout';
 import type { OfferWork } from './panel-offers';
-import { cellsWalked, panelWayOf, walkedBeside } from './panel-way';
+import { panelWayOf } from './panel-way';
+import { cellsWalked, walkedBeside } from './panel-way-floor';
 import { floorOf } from './panel-way-outline';
 import { rowsApart } from './panel-work-apart';
 import type { PanelKind, PanelRow } from './panels';
@@ -21,7 +21,6 @@ export function panelWaysOf(
   kinds: readonly PanelKind[],
 ): readonly RoofWay[] {
   const { panel } = work.input;
-  const wayM = wayNow(work.input);
   return work.roofs.flatMap((rooms): RoofWay[] => {
     if (rooms.rooms.every((room) => room.side !== null)) return [];
     const on = rows.filter(
@@ -32,7 +31,7 @@ export function panelWaysOf(
     const wayWith = (panels: typeof cells, tries: number) =>
       panelWayOf(
         {
-          ...{ ...work.input, roof: rooms.roof, wayM },
+          ...{ ...work.input, roof: rooms.roof },
           panels: panels.map(({ quad }) => quad),
           stays: new Set(panels.flatMap(({ row }, i) => (locked.has(row) ? [i] : []))),
         },

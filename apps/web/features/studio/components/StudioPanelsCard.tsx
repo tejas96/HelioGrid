@@ -235,18 +235,18 @@ function CardFoot({ lines, tucked, ...facts }: CardFacts & { lines: boolean; tuc
         </span>
       ) : null}
       <div className="hg-panels-foot">
-        <span className="hg-panels-said">
-          {phone ? (
-            (card.more === null || lines) && !keeps ? (
+        {phone ? (
+          (card.more === null || lines) && !keeps ? (
+            <span className="hg-panels-said">
               <CardCover {...said} />
-            ) : null
-          ) : (
-            <>
-              {makes}
-              {line}
-            </>
-          )}
-        </span>
+            </span>
+          ) : null
+        ) : (
+          <span className="hg-panels-said">
+            {makes}
+            {line}
+          </span>
+        )}
         <span className="hg-panels-acts">
           {lines ? null : <StudioPanelsKeep {...{ card, moves, words, phone }} />}
           {card.more === null || lines ? null : (

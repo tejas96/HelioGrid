@@ -105,7 +105,11 @@ export function otherAsks(
   // A sloped roof has no thing a row goes over, and no way to keep.
   if (rooms.rooms.some((room) => room.side !== null)) return [];
   const hold = holdOn(rooms.mounting, false, ask.hold);
-  if (hold === 'flat_on') return panels > SMALL_PANELS ? [] : [{ ...ask, toEdge: true }];
+  if (hold === 'flat_on') {
+    // An area a person drew says itself how near the edge its panels go.
+    const small = panels <= SMALL_PANELS && ask.within === undefined;
+    return small ? [{ ...ask, toEdge: true }] : [];
+  }
   const heights =
     hold === null || ask.over !== true ? [] : lowsOn(input, rooms, ask, hold).slice(1);
   return heights.length < 2 ? [] : heights.map((overLowM) => ({ ...ask, overLowM }));

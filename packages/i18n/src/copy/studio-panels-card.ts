@@ -81,7 +81,7 @@ const CARD = {
   sideSun: /*i18n*/ { id: '{percent}\u00a0% sun' },
   sides: /*i18n*/ { id: 'Sides of the roof' },
   lieFlat: /*i18n*/ {
-    id: '{count, plural, one {Panels lie flat on this roof, in one way alone.} other {Panels lie flat on these roofs, in one way alone.}}',
+    id: '{count, plural, one {Panels lie flat on this roof, in only one way.} other {Panels lie flat on these roofs, in only one way.}}',
   },
 } as const;
 
@@ -137,7 +137,7 @@ const MADE = {
 
 const WAY_UP = {
   title: /*i18n*/ { id: 'Where people come up' },
-  why: /*i18n*/ { id: 'Nobody knows where people come up on this roof.' },
+  why: /*i18n*/ { id: 'Nobody knows where people come up on {roof}.' },
   show: /*i18n*/ { id: 'Mark it' },
   tap: /*i18n*/ { id: 'Tap the roof where people come up.' },
   tapShort: /*i18n*/ { id: 'Tap where people come up' },
@@ -163,6 +163,8 @@ export function studioPanelsCardWords(
 ) {
   const material = (of: RoofMaterial, named: string | null): string =>
     named ?? roofMaterialWord(t, of);
+  const roofNames = (roofs: readonly RoofName[]): TranslatedText =>
+    assembled(roofs.map((roof) => roofNameWord(t, roof)).join(', '));
   return {
     cardTitle: t(CARD.title),
     placing: t(CARD.placing),
@@ -236,8 +238,7 @@ export function studioPanelsCardWords(
       const side = t(way === null ? TOP_SIDE : SIDES[way]);
       return roof === null ? side : t(CARD.side, { roof: roofNameWord(t, roof), side });
     },
-    roofNames: (roofs: readonly RoofName[]): TranslatedText =>
-      assembled(roofs.map((roof) => roofNameWord(t, roof)).join(', ')),
+    roofNames,
     /** Why no picture is offered: on so many roofs the panels lie in one way alone. */
     lieFlat: (roofs: number): TranslatedText => t(CARD.lieFlat, { count: roofs }),
     sideFits: (count: number) => t(CARD.sideFits, { count }),
@@ -262,7 +263,7 @@ export function studioPanelsCardWords(
     line: (line: PanelLineSaid, figures: LineFigures, short: boolean) =>
       panelLineWord(t, unmarked, line, figures, short),
     wayUpTitle: t(WAY_UP.title),
-    wayUpWhy: t(WAY_UP.why),
+    wayUpWhy: (roofs: readonly RoofName[]) => t(WAY_UP.why, { roof: roofNames(roofs) }),
     wayUpShow: t(WAY_UP.show),
     wayUpTap: (short: boolean) => t(short ? WAY_UP.tapShort : WAY_UP.tap),
     wayUpLooking: t(WAY_UP.looking),

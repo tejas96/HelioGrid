@@ -304,9 +304,9 @@ export function StudioScene({
               </group>
             )}
             <group userData={objects.flat ? undefined : drawnSide}>
-              <StudioPanels {...panels} {...{ flat: objects.flat, still, palette }} />
+              <StudioPanels {...panels} {...{ flat: objects.flat, still, palette, free }} />
             </group>
-            <ObjectsFollower {...{ objects, screen, free }} wordAt={panels.marks.wordAt} />
+            <ObjectsFollower {...{ objects, screen, free }} wordsAt={panels.marks.wordsAt} />
             <MeasureMark measure={measure} palette={palette} />
             <StudioLineUpMarks {...lineUp.marks} />
             {/* In the top view and the 3D view alike (board frames 2 and 21): the road view lives in both. */}

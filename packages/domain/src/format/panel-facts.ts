@@ -56,11 +56,11 @@ export interface PanelMarketFacts {
   readonly photoSpareM: number;
   /** Kept from a stair room's and an upper roof's walls. */
   readonly wallGapM: number;
-  /** The least way: between rows, to a tank and across. */
+  /** The least way a layout keeps: between rows, to a tank and across. */
   readonly wayM: number;
   /** A way across stands at least this often along a row, and up a slope: a brush reaches half of that. */
   readonly crossWayM: { readonly along: number; readonly up: number };
-  /** The width of a person on the way. */
+  /** The width of a person on the way: what can be reached, and the floor drawn for it, are read on it. */
   readonly personM: number;
   /** The least wall or rail that stops a fall. */
   readonly fallWallM: number;

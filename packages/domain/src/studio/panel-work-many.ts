@@ -1,4 +1,5 @@
 import { type GroundPoint, savedPoint } from './ground';
+import { liesOnSlope } from './panel-holds';
 import { rowEndPulled, rowTierLess, rowTurnedTo } from './panel-row-edit';
 import { cellPlace, columnOf, panelSizeOf, type RowLay, rowCorners, rowLayOf } from './panel-rows';
 import { rowSurfaceOf } from './panel-stand';
@@ -15,7 +16,6 @@ import type { RowStop } from './row-hand';
  */
 
 const QUARTER = 90;
-const LEVEL_DEG = 1;
 
 const allOf = ({ row, others }: HandReady): readonly PanelRow[] => [row, ...others];
 
@@ -132,7 +132,7 @@ export function rowsQuartered(ready: HandReady): RowsSet {
   const sloped = (row: PanelRow) => {
     const roof = design.document.roofs.findIndex(({ id }) => id === row.on);
     const { slopeDeg } = rowSurfaceOf(scene, roof, row.at).ground;
-    return row.hold === 'flat_on' && slopeDeg > LEVEL_DEG;
+    return liesOnSlope(row.hold, slopeDeg);
   };
   const rows = allOf(ready);
   if (rows.every(sloped)) {

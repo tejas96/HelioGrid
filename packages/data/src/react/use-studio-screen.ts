@@ -97,7 +97,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const views = useMemo(() => viewsOffered(roofClosed), [roofClosed]);
 
   const [lidarView, lidarAct] = useReducer(lidarViewAfter, LIDAR_START); // this opening's
-  const steps = useStepInHand(document, facts, pin);
+  const steps = useStepInHand(document);
   const site = useSiteHeights({
     ...{ ...opening, designId, ready, facts, change, pin, editable, steps, lidarView },
   });
@@ -183,7 +183,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     ...{ designFull: full, setFull, closeFull, scene: model.scene, steps, lidarAct, view },
     toRoof: draw,
     ...{ sunOpen: sun.view.sunBar.view !== null, lidarOn: lidarView.on, scan: lidar.screen.scan },
-    see: (to) => see(to),
+    ...{ see: (to) => see(to), roofsWaiting: model.roofList.waiting },
     roofStep: () => ({ act, panel, sheet }),
     openRoof: ({ roof: id, side, parapet }) => {
       const index = latest.current?.present.roofs.findIndex((each) => each.id === id) ?? -1;

@@ -28,6 +28,13 @@ const FLAT_HOLDS: Readonly<Record<RoofMounting, readonly KnownHold[]>> = {
 export const holdsFor = (mounting: RoofMounting, sloped: boolean): readonly KnownHold[] =>
   sloped && mounting !== 'none' ? ['flat_on'] : FLAT_HOLDS[mounting];
 
+/** A roof that slopes less than this is as good as level. */
+const LEVEL_DEG = 1;
+
+/** Whether a row lies flat on a sloped side: it has no turn and no tilt of its own, and touches the next. */
+export const liesOnSlope = (hold: PanelHold, slopeDeg: number): boolean =>
+  hold === 'flat_on' && slopeDeg > LEVEL_DEG;
+
 /** The hold a roof takes when `asked` is wanted: that one where its material allows it. */
 export function holdOn(
   mounting: RoofMounting,

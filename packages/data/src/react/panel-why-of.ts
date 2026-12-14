@@ -2,7 +2,9 @@ import {
   type EmptyPlace,
   type GroundShape,
   kwhShown,
+  needsSun,
   OBJECT_KIND_FACTS,
+  objectKeepClearOf,
   objectKindOf,
   objectsOf,
   type PanelKind,
@@ -13,6 +15,7 @@ import {
   type RowDraft,
   roofNameOf,
   rowCorners,
+  rowIsOwn,
   rowLayOf,
   type StudioDocument,
 } from '@heliogrid/domain';
@@ -42,7 +45,7 @@ export function whyWantsOf(
   topOf: (roof: string) => RoofAsk | null,
 ): WhyWants {
   if (place === null || asked === null) return NONE_WANTED;
-  const { ask, kind, rows } = asked;
+  const { ask, kind, rows, lays } = asked;
   const stays = rows.filter((row) => row.on === place.on);
   const one = (more: Partial<RoofAsk>) => layoutWanted(kind, [{ ...ask, stays, ...more }]);
   switch (place.reason.kind) {
@@ -62,11 +65,15 @@ export function whyWantsOf(
     }
     case 'shade':
       return { place: one({ shady: true }), normal: null };
-    case 'open':
-      return { place: one({}), normal: layoutWanted(kind, [ask]) };
+    case 'open': {
+      // As the card lays the roof again: round the rows a person changed, which it keeps.
+      const own = stays.filter(rowIsOwn);
+      const again = own.length === 0 ? ask : { ...ask, stays: own };
+      return { place: one({}), normal: layoutWanted(lays, [again]) };
+    }
     case 'winter':
       // Rows a person changed are theirs: the roof is not laid again over them.
-      return stays.some((row) => row.setBy === 'person' || row.locked === true)
+      return stays.some(rowIsOwn)
         ? NONE_WANTED
         : {
             place: layoutWanted(kind, [{ ...ask, closer: true }]),
@@ -123,6 +130,11 @@ export function whyNowOf(input: {
   const base = {
     reason,
     thing,
+    sunSide:
+      reason.kind === 'thing' &&
+      object !== undefined &&
+      needsSun(object) &&
+      reason.gapM > objectKeepClearOf(object),
     roof: nameOf('roof' in reason ? reason.roof : place.on),
     more: null,
   };
@@ -247,8 +259,10 @@ function roomLeft(input: Input, base: Base, one: RowDraft | null): WhyNow {
   // Room elsewhere on the roof says nothing of this place: a row must stand on it.
   const here = layout !== null && rowsMeeting(layout, asked.kind, place.ground).length > 0;
   if (here) {
-    const stands = panelsInRows(asked.rows.filter((row) => row.on === place.on));
-    const whole = fresh === null || fresh === 'failed' ? 0 : fresh.order.length;
+    const onIt = asked.rows.filter((row) => row.on === place.on);
+    const stands = panelsInRows(onIt);
+    const kept = panelsInRows(onIt.filter(rowIsOwn));
+    const whole = fresh === null || fresh === 'failed' ? 0 : fresh.order.length + kept;
     // Laid again whole the roof may hold no more than it does beside its own rows: they go in at once.
     return whole >= stands + count
       ? said({ ...base, more: whole - stands }, { kind: 'place_more' })

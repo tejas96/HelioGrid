@@ -1,12 +1,13 @@
 import { equatorBearing } from './compass';
 import { type GroundPoint, savedPoint } from './ground';
+import { wayOf } from './panel-cross-ways';
 import { rowsCheckOf } from './panel-faults';
-import { holdOn, houseTurnOf, lowOf } from './panel-holds';
+import { houseTurnOf, lowOf } from './panel-holds';
 import { tiltOf } from './panel-lay';
 import type { RowDraft } from './panel-layout';
-import { roofMountingOf } from './panel-room';
-import { panelSizeOf, type RowGround } from './panel-rows';
-import { rowSurfaceOf } from './panel-stand';
+import { startHoldOf } from './panel-room';
+import { panelSizeOf } from './panel-rows';
+import { type RowSurface, rowSurfaceOf } from './panel-stand';
 import { handRoundOf, rowPulledAt } from './panel-work-hand';
 import type { HandDesign } from './panel-work-ready';
 import type { PanelKind, PanelRow } from './panels';
@@ -34,7 +35,6 @@ const PULL_M = 0.6;
 /** How far from the tap a free place is looked for, and in which steps, in metres. */
 const ROUND_M = 2;
 const STEP_M = 0.2;
-const LEVEL_DEG = 1;
 const ADDED = 'added';
 
 /** The steps round the tap, the nearest first. */
@@ -60,13 +60,11 @@ function asBeside(rows: readonly PanelRow[], at: GroundPoint): Manner | null {
 }
 
 /** How the roof holds a row of its own; `null` where it takes no panel. */
-function asRoof(design: HandDesign, on: string, ground: RowGround): Manner | null {
+function asRoof(design: HandDesign, on: string, { side, ground }: RowSurface): Manner | null {
   const { document, panel, place } = design;
+  const sloped = side !== null;
   const roof = document.roofs.find(({ id }) => id === on);
-  const setup = panelsOf(document).setups.find((each) => each.on === on);
-  const sloped = ground.slopeDeg > LEVEL_DEG;
-  const hold =
-    roof === undefined ? null : holdOn(roofMountingOf(roof), sloped, setup?.hold ?? null);
+  const hold = startHoldOf(document, on, sloped);
   if (roof === undefined || hold === null) return null;
   const flatOn = hold === 'flat_on';
   const start = { setBy: 'system' as const };
@@ -90,11 +88,12 @@ export function rowAddedNear(design: HandDesign, ask: AddAsk): RowDraft | null {
   const size = panelSizeOf(ask.kind.spec, ask.way);
   if (index < 0 || size === null) return null;
   const scene = roofSceneOf(document, facts, roofsWorked(document, facts, place.latitude));
-  const { ground, side } = rowSurfaceOf(scene, index, ask.at);
+  const surface = rowSurfaceOf(scene, index, ask.at);
+  const { ground, side } = surface;
   const beside = before.rows.filter(
     (row) => row.on === ask.on && rowSurfaceOf(scene, index, row.at).side === side,
   );
-  const manner = asBeside(beside, ask.at) ?? asRoof(design, ask.on, ground);
+  const manner = asBeside(beside, ask.at) ?? asRoof(design, ask.on, surface);
   if (manner === null) return null;
   const { across, up, way } = ask;
   const row: PanelRow = {
@@ -103,7 +102,7 @@ export function rowAddedNear(design: HandDesign, ask: AddAsk): RowDraft | null {
   };
   const check = rowsCheckOf({ document, facts, panel, scene }, new Set([ADDED]));
   const fits = (at: GroundPoint) => check([{ ...row, at }]).length === 0;
-  const wayM = before.safety.wayM?.metres ?? panel.wayM;
+  const wayM = wayOf(document, panel);
   const groundUnder = () => ground;
   const round = handRoundOf({ document, facts, groundUnder, wayM, beside: new Set() }, row);
   const pulled = round === null ? ask.at : rowPulledAt(round, ask.at, PULL_M).at;

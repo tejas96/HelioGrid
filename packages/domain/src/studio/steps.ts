@@ -25,7 +25,7 @@ export interface StepPlace {
   readonly lock: StepLock | null;
   /** The step a press on it takes in hand; `null` for the site, and for one no person works in yet. */
   readonly opens: StepInHand | null;
-  /** How many of its things a person must look at: panels a later change left with no place. */
+  /** How many of its things a person must look at: roofs to check, panels a change left with no place. */
   readonly toCheck: number;
 }
 
@@ -42,11 +42,10 @@ const isStepInHand = (step: StudioStep): step is StepInHand =>
   (STEPS_IN_HAND as readonly StudioStep[]).includes(step);
 
 /**
- * The step a design opens on: a layout that stands on roofs with nothing left to check is what a person
- * comes back to; every other design goes on with its roof.
+ * The step a design opens on: its panels are what a person comes back to, also while a roof waits to be
+ * checked, which the list of steps says; a design with none goes on with its roof.
  */
-export const openingStep = (panelRows: number, roofsWaiting: number): StepInHand =>
-  panelRows > 0 && roofsWaiting === 0 ? 'panels' : 'roof';
+export const openingStep = (panelRows: number): StepInHand => (panelRows > 0 ? 'panels' : 'roof');
 
 /**
  * The step rail: the site done and always open to change; the roof; the objects and the panels once

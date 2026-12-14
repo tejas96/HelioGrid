@@ -2,7 +2,9 @@ import type { Coordinate } from '../format/areas';
 import type { PanelMarketFacts } from '../format/panel-facts';
 import type { StudioDocument } from './document';
 import { savedPoint } from './ground';
+import { wayOf } from './panel-cross-ways';
 import { type RowsCheck, rowsCheckOf } from './panel-faults';
+import { liesOnSlope } from './panel-holds';
 import { panelSizeOf, type RowGround, type RowLay, rowLayOf } from './panel-rows';
 import { rowSurfaceOf } from './panel-stand';
 import { winterGapOf } from './panel-winter-gap';
@@ -52,9 +54,6 @@ export interface HandReady {
   readonly faultsOf: RowsCheck;
 }
 
-/** A side that slopes less than this is as good as level. */
-const LEVEL_DEG = 1;
-
 /** The rows that go along with the first one, from where it stood to where it stands. */
 const goneAlong =
   (from: PanelRow, others: readonly PanelRow[]) =>
@@ -74,7 +73,7 @@ export function handReadyOf(
   beside: readonly string[] = [],
 ): HandReady | null {
   const { document, facts, panel, place } = design;
-  const { rows, kinds, safety } = panelsOf(document);
+  const { rows, kinds } = panelsOf(document);
   const row = rows.find((each) => each.id === id);
   const spec = kinds.find((kind) => kind.id === row?.kind)?.spec;
   const size = row === undefined || spec === undefined ? null : panelSizeOf(spec, row.way);
@@ -84,7 +83,7 @@ export function handReadyOf(
     const roof = document.roofs.findIndex((one) => one.id === each.on);
     return rowSurfaceOf(scene, roof, each.at).ground;
   };
-  const wayM = safety.wayM?.metres ?? panel.wayM;
+  const wayM = wayOf(document, panel);
   const along = new Set(beside);
   const others = rows.filter((each) => along.has(each.id) && each.id !== id);
   const round = handRoundOf({ document, facts, groundUnder, wayM, beside: along }, row);
@@ -101,14 +100,12 @@ export function handReadyOf(
   };
   const ground = groundUnder(row);
   const lay = rowLayOf(row, size, ground);
+  const sloped = liesOnSlope(row.hold, ground.slopeDeg);
   const winter = winterGapOf(place, panel, design.year)(lay.riseM, row.turnDeg);
   return {
     ...{ design, row, others, allAt, lay, round, ground, scene, stopsAll, faultsOf: check },
-    sloped: ground.slopeDeg > LEVEL_DEG && row.hold === 'flat_on',
-    gapM:
-      row.hold === 'flat_on' && ground.slopeDeg > LEVEL_DEG
-        ? row.gap.metres
-        : Math.max(wayM, winter),
+    sloped,
+    gapM: sloped ? row.gap.metres : Math.max(wayM, winter),
     stops: (each) => stopsAll(allAt(each)),
   };
 }

@@ -5,22 +5,19 @@ import {
   type RowNumber,
   type RowStop,
   rowsMoved,
-  type StudioDocument,
   tallIn,
 } from '@heliogrid/domain';
 import {
   type HandReady,
-  holdOn,
-  roofMountingOf,
   rowNumbersOf,
   rowsMadeAlike,
   rowsNumberHeld,
   rowsNumberSet,
   rowsShadeOf,
+  tooHighForBlocks,
 } from '@heliogrid/domain/studio-kernel';
 import { useMemo } from 'react';
 import { useHeldNow } from './objects-hand-moves';
-import { roofAsksOf } from './panels-asks';
 import type { RowHandInput } from './row-hand-held';
 import type { RowNumberMoves, RowNumbersView } from './row-numbers-view';
 
@@ -35,13 +32,6 @@ interface NumberHeld {
   readonly value: number;
   readonly rows: readonly PanelRow[];
   readonly stop: RowStop | null;
-}
-
-/** How the rows of a flat roof are held before one of them is raised. */
-function startHoldOf(document: StudioDocument, on: string) {
-  const roof = document.roofs.find(({ id }) => id === on);
-  const asked = roofAsksOf(document, {}).find((ask) => ask.on === on)?.hold ?? null;
-  return roof === undefined ? null : holdOn(roofMountingOf(roof), false, asked);
 }
 
 export function useRowNumbers(
@@ -73,11 +63,9 @@ export function useRowNumbers(
     const tall = tallIn(own, {
       ...{ facts: design.panel, kinds: panelsOf(design.document).kinds, among: all },
     });
-    const tooHighForBlocks = own.some(
-      ({ hold, on }) => hold === 'bolted' && startHoldOf(design.document, on) === 'blocks',
-    );
+    const tooHigh = own.some((each) => tooHighForBlocks(design.document, each));
     return {
-      ...{ numbers, forAll, shade: rowsShadeOf(ready, all), tall, tooHighForBlocks },
+      ...{ numbers, forAll, shade: rowsShadeOf(ready, all), tall, tooHighForBlocks: tooHigh },
       ...{ sloped, southern },
     };
   }, [open, ready, held, forAll, many]);

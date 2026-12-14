@@ -8,7 +8,6 @@ import {
   panelToggled,
   type RowHand,
   type RowStop,
-  rowEndPulled,
   rowLocked,
   rowMovedTo,
   rowReplaced,
@@ -54,6 +53,19 @@ const grips = (mode: RowHand['mode'] | undefined) => mode === 'row' || mode === 
 
 const UP: HeldRow['normal'] = [0, 0, 1];
 const DEGREES = 180 / Math.PI;
+/**
+ * The row with the panel at a spot gone or back (`null`: its last one went), or one more at an end, and
+ * what stops it. One more is asked for alone: the panels that stood there already stop nothing.
+ */
+function spotToggled(
+  at: HandReady,
+  cell: Parameters<RowMoves['toggleSpot']>[0],
+): { readonly row: PanelRow | null; readonly stop: RowStop | null } {
+  if (typeof cell !== 'number') return rowPulling(at, cell, 1);
+  const row = panelToggled(at.row, at.lay, cell);
+  return { row, stop: row === null ? null : at.stops(row) };
+}
+
 /** An arrow key moves the row this far, and with Shift this far, in metres. */
 const NUDGE_M = 0.1;
 const NUDGE_FINE_M = 0.01;
@@ -173,15 +185,11 @@ export function rowHandMoves(context: HandContext): {
     setMode: (mode) => dispatch({ type: 'row_mode', mode }),
     toggleSpot: (cell) =>
       open((at) => {
-        const next =
-          typeof cell === 'number'
-            ? panelToggled(at.row, at.lay, cell)
-            : rowEndPulled(at.row, at.lay, cell, 1);
+        const { row: next, stop } = spotToggled(at, cell);
         if (next === null) {
           if (keep([])) dispatch({ type: 'pick_row', row: null });
           return;
         }
-        const stop = at.stops(next);
         says(stop);
         if (stop === null) keep([next]);
       }),

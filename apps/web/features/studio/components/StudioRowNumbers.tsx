@@ -11,7 +11,7 @@ import { IconButton, ShellGlyph, Switch, useFormat } from '@heliogrid/ui';
 import type { Ref } from 'react';
 import { type NumberEntryPick, StudioNumberLine } from './StudioNumberLine';
 import { useLineWords } from './StudioPanelsSaid';
-import { rowsName } from './StudioRowBar';
+import { holdSaid, liesFlat, rowsName } from './StudioRowBar';
 
 const MM_PER_M = 1_000;
 
@@ -42,34 +42,61 @@ function ShadeLine({
   const { from, to } = format.pack.panels.winterHours;
   const hour = (at: number) => format.time(`${String(at).padStart(2, '0')}:00`);
   const clear = shade.rows === 0;
+  const lines = [
+    {
+      says: clear,
+      line: words.rowsClear(hour(from), hour(to), format.dayMonth(southern ? JUNE : DECEMBER)),
+    },
+    {
+      says: !clear,
+      line: words.rowsShade(Math.max(shade.rows, 1), format.roofLength(shade.needsM, units, false)),
+    },
+  ];
+  // Both keep their room, the one not said unseen: no number moves under a finger as one turns into the other.
   return (
-    <span className="hg-row-shade" data-clear={clear} role="status">
-      {clear ? null : <ShellGlyph name="alert-triangle" size="sm" tone="current" />}
-      {clear
-        ? words.rowsClear(hour(from), hour(to), format.dayMonth(southern ? JUNE : DECEMBER))
-        : words.rowsShade(shade.rows, format.roofLength(shade.needsM, units, false))}
+    <span className="hg-row-shades" role="status">
+      {lines.map(({ says, line }, i) => (
+        <span
+          key={line}
+          className="hg-row-shade"
+          data-clear={i === 0}
+          data-says={says}
+          aria-hidden={!says}
+        >
+          {i === 0 ? null : <ShellGlyph name="alert-triangle" size="sm" tone="current" />}
+          {line}
+        </span>
+      ))}
     </span>
   );
 }
+
 /**
- * What a row's height asks for, said the moment it stands that high: an engineer's sign on a tall frame,
- * and bolts where it is too high for its blocks.
+ * What the row asks for as it stands, said the moment it does: an engineer's sign on a tall frame, bolts
+ * where it is too high for its blocks, the wind where it stands up from a roof of sheets or tiles. They
+ * stand over the numbers, beside the name: as one comes or goes nothing moves under a finger.
  */
-function HighLines({
+function AsksLines({
+  row,
   numbers: { tall, tooHighForBlocks },
   ...said
-}: Parameters<typeof ShadeLine>[0]) {
+}: Parameters<typeof ShadeLine>[0] & { row: RowInBar }) {
   const wordsOf = useLineWords(said);
   const lines = [
     tall === null ? null : wordsOf({ kind: 'engineer', ...tall }, false),
     tooHighForBlocks ? said.words.rowTooHigh : null,
+    row.hold === 'flat_on' && !liesFlat(row) ? wordsOf({ kind: 'sheet' }, false) : null,
   ].filter((line) => line !== null);
-  return lines.map((line) => (
-    <span key={line} className="hg-row-shade" data-clear="false" role="status">
-      <ShellGlyph name="alert-triangle" size="sm" tone="current" />
-      {line}
+  return (
+    <span className="hg-row-asks" role="status">
+      {lines.map((line) => (
+        <span key={line} className="hg-row-shade" data-clear="false">
+          <ShellGlyph name="alert-triangle" size="sm" tone="current" />
+          {line}
+        </span>
+      ))}
     </span>
-  ));
+  );
 }
 
 /** The shortest day of each half of the world; the year is never shown. */
@@ -109,8 +136,9 @@ export function StudioRowNumbers({
       <div className="hg-panels-head">
         <span className="hg-panels-names">
           <span className="hg-panels-title">{rowsName(row, panel)}</span>
-          <span className="hg-panels-line">{panel.rowNumbersHeld(row.hold)}</span>
+          <span className="hg-panels-line">{panel.rowNumbersHeld(holdSaid(row))}</span>
         </span>
+        <AsksLines {...{ row, numbers, units }} words={panel} />
         <IconButton label={words.closeCard} variant="ghost" onClick={() => moves.setMode('row')}>
           <ShellGlyph name="close" size="md" />
         </IconButton>
@@ -134,7 +162,6 @@ export function StudioRowNumbers({
       <div className="hg-row-numbers-foot">
         <Switch checked={numbers.forAll} label={panel.rowForAll} onChange={moves.useForAll} />
         <ShadeLine {...{ numbers, units }} words={panel} />
-        <HighLines {...{ numbers, units }} words={panel} />
       </div>
     </section>
   );

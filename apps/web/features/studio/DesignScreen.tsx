@@ -57,6 +57,7 @@ import './studio-panels-many.css';
 import './studio-panels-add.css';
 import './studio-panels-safety.css';
 import './studio-rows.css';
+import './studio-row-numbers.css';
 import './studio-touch.css';
 import './studio-panel-picker.css';
 import './studio-panel-numbers.css';

@@ -1,19 +1,22 @@
 import type { PanelMarketFacts } from '../format/panel-facts';
 import type { Roof, StudioDocument } from './document';
-import type { GroundPoint } from './ground';
+import { type GroundPoint, ringBox } from './ground';
 import { objectsOf } from './objects-edit';
-import { squareRound } from './panel-quads';
+import { type Quad, squareRound, turnOf } from './panel-quads';
 import { rodKeeps } from './panel-rods';
+import { seenAlong } from './panel-stand';
 import { besideThing, thingBox, thingHalves } from './panel-thing-box';
 import { needsSun, OPENS_UP } from './panels-cut';
-import { roofKindOf, standsOn } from './roof-kind';
+import { roofSlopeDeg } from './roof-built';
+import { movedIn } from './roof-cuts';
+import { takenOutOf } from './roof-free-ground';
+import { carvedOutOf, roofKindOf, standsOn } from './roof-kind';
 import type { RoofFacts } from './roof-levels';
 import type { RoofScene } from './roof-scene';
 import { stairsOf } from './roof-stairs';
 import type { RoofsWorked } from './roof-worked';
 import {
   type ObjectKind,
-  objectFactsOf,
   objectKeepClearOf,
   objectKindOf,
   objectShapeOf,
@@ -44,6 +47,10 @@ export type BlockReason =
   | 'way_up'
   /** An open shed stands over it. */
   | 'shed'
+  /** The walls of a roof that stands on a sloped side, with their gap: a flat roof's edge leaves those out. */
+  | 'wall'
+  /** What is cut out of a sloped roof, with the roof's own gap. */
+  | 'rim'
   /** An area a person keeps free. */
   | 'free'
   /** A lightning rod. */
@@ -94,7 +101,6 @@ export function thingRing(object: SiteObject, gapM: number): GroundPoint[] {
 function thingBlocks(input: RoomInput, roof: Roof): RoomBlock[] {
   return objectsOf(input.document).flatMap((object): RoomBlock[] => {
     if (object.on !== roof.id || !objectSwitchOf(object, 'blocksPanels')) return [];
-    if (objectFactsOf(object).inRoofStep === true) return [];
     const kind = objectKindOf(object.kind);
     const ring = thingRing(object, objectKeepClearOf(object));
     const over = standsUnderRow(kind) ? { overM: object.height.metres + input.panel.overLidM } : {};
@@ -104,7 +110,8 @@ function thingBlocks(input: RoomInput, roof: Roof): RoomBlock[] {
   });
 }
 
-/** Half the side of the ground kept at a place people come up: room to step off a ladder. */
+/** The ground kept at a place people come up: room to step off a ladder. */
+export const wayUpGround = (at: GroundPoint): Quad => squareRound(at, WAY_UP_HALF_M);
 const WAY_UP_HALF_M = 0.45;
 
 /** The clear ground where people come onto a roof: before its stairs, and where a person set it. */
@@ -122,7 +129,7 @@ function wayUpBlocks(input: RoomInput, index: number, roof: Roof): RoomBlock[] {
     stairs !== null && onto === index ? [{ why: 'stairs', ring: stairs.strip }] : [];
   const set = (document.panels?.safety.waysUp ?? [])
     .filter((way) => way.on === roof.id)
-    .map(({ id, at }): RoomBlock => ({ why: 'way_up', ring: squareRound(at, WAY_UP_HALF_M), id }));
+    .map(({ id, at }): RoomBlock => ({ why: 'way_up', ring: wayUpGround(at), id }));
   return [...path, ...set];
 }
 
@@ -133,6 +140,48 @@ const shedBlocks = (document: StudioDocument, index: number): RoomBlock[] =>
       ? [{ why: 'shed', ring: other.corners, id: other.id }]
       : [],
   );
+
+/** An outline `byM` wider on every side, its corners kept square. */
+function grownBy(corners: readonly GroundPoint[], byM: number): readonly GroundPoint[] {
+  const { west, east, south, north } = ringBox(corners, FAR_GAPS * byM + 1);
+  const round = [
+    { east: west, north: south },
+    { east, north: south },
+    { east, north },
+    { east: west, north },
+  ];
+  // The ground round it, moved in from it alone: what is left out of that is the outline, wider.
+  const hole = turnOf(corners) > 0 ? [...corners].reverse() : corners;
+  const left = movedIn(
+    round,
+    round.map(() => 0),
+    [{ corners: hole, distances: hole.map(() => byM) }],
+  );
+  return left.find((ring) => turnOf(ring) < 0) ?? corners;
+}
+/** A sharp corner grows this many gaps out at most. */
+const FAR_GAPS = 20;
+
+/**
+ * What else a sloped roof's sides keep off, whichever side it lies on: the roofs that stand there on walls of
+ * their own, for the sides run on under them, and what is cut out of it, whose gap may reach over a fold.
+ */
+export function sideBlocksOf(
+  { document, facts, panel }: RoomInput,
+  index: number,
+  roof: Roof,
+): readonly RoomBlock[] {
+  const carved = carvedOutOf(document, roof);
+  const ownM = roof.setback?.metres ?? facts.setbackM;
+  // A market with a gap for each kind of edge keeps the roof's own gap from that wall.
+  const wallM = facts.setbackByEdge === null ? panel.wallGapM : Math.max(panel.wallGapM, ownM);
+  const rimM = ownM * seenAlong(facts, roofSlopeDeg(roof, facts));
+  return takenOutOf(document, index).map((other): RoomBlock => {
+    const isRim = carved.includes(other);
+    const ring = grownBy(other.corners, isRim ? rimM : wallM);
+    return { why: isRim ? 'rim' : 'wall', ring, id: other.id };
+  });
+}
 
 /** Everything that keeps panels off a roof inside its edge gap. */
 export function roomBlocksOf(input: RoomInput, index: number, roof: Roof): readonly RoomBlock[] {

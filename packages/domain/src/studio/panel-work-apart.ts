@@ -1,4 +1,4 @@
-import { wayNow } from './panel-cross-ways';
+import { wayOf } from './panel-cross-ways';
 import { panelFaultsOf } from './panel-faults';
 import { fillFrame } from './panel-fill-ground';
 import type { OfferWork } from './panel-offers';
@@ -42,8 +42,8 @@ export function rowsApart(
   if (turnDeg === undefined || !on.every((row) => sameLine(row.turnDeg, turnDeg))) return null;
   const frame = fillFrame(turnDeg);
   const standing = rowsInLine(on, kinds, frame);
-  const wayM = wayNow(work.input);
   const { document, facts, panel, scene } = work.input;
+  const wayM = wayOf(document, panel);
   const others = rows.filter((row) => !on.includes(row));
   for (const stays of staysFirst(standing.length)) {
     const by = movesFrom(standing, stays, wayM, false);

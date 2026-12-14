@@ -30,6 +30,8 @@ export interface WhyView {
   readonly reason: EmptyReason;
   /** The thing that stands there. */
   readonly thing: ObjectKind | null;
+  /** The place lies on its sun side, where a row would shade it in winter: it needs the sun itself. */
+  readonly sunSide: boolean;
   /** The roof spoken of: the one that holds no panel, or the one that stands there. */
   readonly roof: RoofName | null;
   /** Nothing is in the way: how many more the whole roof takes; `null` while it is counted. */
@@ -51,8 +53,8 @@ export interface ShutView {
 export interface WayView extends ShutView {
   /** Not worked out yet. */
   readonly looking: boolean;
-  /** Nobody showed where people come up onto a roof with panels. */
-  readonly noWayUp: boolean;
+  /** The roofs with panels where nobody showed how people come up. */
+  readonly noWayUp: readonly RoofName[];
   /** The rows have room to move apart; else how many panels come out. */
   readonly opens:
     | { readonly kind: 'apart' }
@@ -73,6 +75,8 @@ export interface MoreRoomTile {
   readonly sunPercent: number;
   /** Only tanks stand under the raised rows. */
   readonly tanks: boolean;
+  /** It stands its rows on blocks, bolts or weights, no taller than now. */
+  readonly sameFrame: boolean;
 }
 
 export interface MoreRoomView {

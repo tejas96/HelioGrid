@@ -1,4 +1,5 @@
 import type { GroundPoint } from './ground';
+import { liesOnSlope } from './panel-holds';
 import type { RowDraft } from './panel-layout';
 import type { RoomBlock } from './panel-room-blocks';
 import { panelSizeOf, type RowGround, type RowLay, rowLayOf } from './panel-rows';
@@ -7,8 +8,6 @@ import type { PanelKind, PanelRow } from './panels';
 /** The rows a new layout goes round (`T-M05-004`): those a person changed or locked. */
 
 const RADIANS = Math.PI / 180;
-/** A roof that slopes less than this is level. */
-const LEVEL_DEG = 1;
 /** Two rows of one side touch: a place saved to the centimetre never shuts out the row it stood in. */
 const TOUCH_M = 0.01;
 
@@ -25,7 +24,7 @@ export function roundRows(
     if (size === null) return [];
     const lay = rowLayOf(row, size, ground);
     // On a sloped side rows touch, their gap seen from above; on a flat roof a person walks between them.
-    const sloped = row.hold === 'flat_on' && ground.slopeDeg > LEVEL_DEG;
+    const sloped = liesOnSlope(row.hold, ground.slopeDeg);
     const gapM = row.gap.metres * Math.cos(ground.slopeDeg * RADIANS) - TOUCH_M;
     const corners = rowRing(row, lay, sloped ? gapM : wayM);
     return [{ why: 'free', ring: corners, id: row.id }];

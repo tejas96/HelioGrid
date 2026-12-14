@@ -37,6 +37,7 @@ const PICKER = {
   fits: /*i18n*/ { id: '{count, plural, one {# fits here} other {# fit here}}' },
   counting: /*i18n*/ { id: 'Counting how many fit' },
   noMark: /*i18n*/ { id: 'No {mark} mark' },
+  noSubsidy: /*i18n*/ { id: 'No subsidy' },
   outOfStock: /*i18n*/ { id: 'Out of stock' },
   ended: /*i18n*/ { id: 'No longer made' },
   preferred: /*i18n*/ { id: 'Preferred' },
@@ -123,7 +124,9 @@ export function studioPanelsWords(t: T, kindName: (kind: ObjectKind) => Translat
       t(ownAlone ? PICKER.markOwn : PICKER.markNone, { mark }),
     fits: (count: number) => t(PICKER.fits, { count }),
     counting: t(PICKER.counting),
-    noMark: (mark: string) => t(PICKER.noMark, { mark }),
+    /** A mark a panel lacks: what it costs the customer, where the mark is the incentive's own. */
+    noMark: (mark: string, incentive: boolean) =>
+      incentive ? t(PICKER.noSubsidy) : t(PICKER.noMark, { mark }),
     stock: (stock: 'out_of_stock' | 'discontinued') =>
       t(stock === 'out_of_stock' ? PICKER.outOfStock : PICKER.ended),
     preferred: t(PICKER.preferred),

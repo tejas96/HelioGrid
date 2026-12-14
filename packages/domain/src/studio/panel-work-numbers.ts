@@ -1,10 +1,11 @@
+import type { StudioDocument } from './document';
 import { panelFaultsOf } from './panel-faults';
 import { fillFrame } from './panel-fill-ground';
-import { highestLowOf, holdAt, holdOn, risesOver } from './panel-holds';
-import { roofMountingOf } from './panel-room';
+import { highestLowOf, holdAt, liesOnSlope, risesOver } from './panel-holds';
+import { startHoldOf } from './panel-room';
 import { panelSizeOf, rowLayOf } from './panel-rows';
 import { rowSurfaceOf } from './panel-stand';
-import { winterGapOf } from './panel-winter-gap';
+import { winterShadeOf } from './panel-winter-gap';
 import { movesFrom, type RowInLine, rowsInLine, rowsShifted, sameLine } from './panel-work-lines';
 import type { HandReady } from './panel-work-ready';
 import type { PanelRow } from './panels';
@@ -60,13 +61,17 @@ const cm = (metres: number) => Math.round(metres * 100) / 100;
  * as its roof's rows do.
  */
 function atHeight({ design }: HandReady, row: PanelRow, low: PanelRow['low']): PanelRow {
-  const { document } = design;
-  const roof = document.roofs.find(({ id }) => id === row.on);
-  const asked = panelsOf(document).setups.find(({ on }) => on === row.on)?.hold ?? null;
-  const own = roof === undefined ? null : holdOn(roofMountingOf(roof), false, asked);
-  const hold = row.hold === 'bolted' && own === 'blocks' ? own : row.hold;
+  const hold = boltedForBlocks(design.document, row) ? 'blocks' : row.hold;
   return { ...row, ...person, hold: holdAt(hold, low.metres), low };
 }
+
+/** Bolts hold the row where its roof's rows start on blocks. */
+const boltedForBlocks = (document: StudioDocument, { hold, on }: PanelRow): boolean =>
+  hold === 'bolted' && startHoldOf(document, on, false) === 'blocks';
+
+/** Whether bolts hold the row because it stands too high for the blocks its roof's rows start on. */
+export const tooHighForBlocks = (document: StudioDocument, row: PanelRow): boolean =>
+  boltedForBlocks(document, row) && holdAt('blocks', row.low.metres) !== 'blocks';
 
 /** The numbers of a row as it stands now. A row flat on a slope has no tilt of its own, and touches the next. */
 export function rowNumbersOf(ready: HandReady, row: PanelRow): readonly RowNumberShown[] {
@@ -146,7 +151,7 @@ function likeRows(ready: HandReady, forAll: boolean): readonly PanelRow[] {
     const alike = risesOver(row.hold) ? risesOver(own.hold) : row.hold === own.hold;
     if (row.locked === true || !alike) return false;
     const { slopeDeg } = rowSurfaceOf(scene, roofOf.get(row.on) ?? -1, row.at).ground;
-    return (slopeDeg > 1 && row.hold === 'flat_on') === sloped;
+    return liesOnSlope(row.hold, slopeDeg) === sloped;
   });
 }
 
@@ -259,7 +264,8 @@ function stopOfAll({ design, scene }: HandReady) {
 export function rowsShadeOf(ready: HandReady, rows: readonly PanelRow[]): RowShade | null {
   const { design, sloped, row } = ready;
   if (sloped || row.form === 'tent') return null;
-  const gapFor = winterGapOf(design.place, design.panel, design.year);
+  // The whole of the shade, not the gap a layout keeps: where that is cut short, the next row is shaded.
+  const reachOf = winterShadeOf(design.place, design.panel, design.year);
   const { kinds } = panelsOf(design.document);
   const lined = inLine(ready, rows);
   let shades = 0;
@@ -274,7 +280,7 @@ export function rowsShadeOf(ready: HandReady, rows: readonly PanelRow[]): RowSha
     if (behind === undefined || size === null) continue;
     const { riseM } = rowLayOf(front.row, size);
     const rise = front.row.low.metres + riseM - behind.row.low.metres;
-    const needed = gapFor(rise, front.row.turnDeg);
+    const needed = reachOf(rise, front.row.turnDeg);
     if (behind.front - front.front - front.deepM >= needed - SLACK_M) continue;
     shades += 1;
     needsM = Math.max(needsM, Math.ceil(needed * 20) / 20);

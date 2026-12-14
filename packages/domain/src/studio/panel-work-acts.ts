@@ -5,10 +5,10 @@ import {
   ROW_ACROSS_MAX,
   type RowEnd,
   rowEndMoved,
-  rowEndPulled,
   rowMovedTo,
   rowTurnedTo,
 } from './panel-row-edit';
+import { columnOf } from './panel-rows';
 import { type HandSegment, rowPulledAt } from './panel-work-hand';
 import type { HandReady } from './panel-work-ready';
 import type { PanelRow } from './panels';
@@ -28,6 +28,7 @@ export interface RowHeld {
 }
 
 const NO_LINES: readonly HandSegment[] = [];
+const CM_M = 0.01;
 /** A row this near the place asked for has got there. */
 const THERE_M = 0.02;
 
@@ -95,6 +96,35 @@ export function rowTurning(ready: HandReady, from: PanelRow, turnDeg: number): R
     : { row: from, lines: NO_LINES, stop };
 }
 
+/** A place is kept to the centimetre: the centimetres round it, the nearest first. */
+const ROUND_IT: readonly GroundPoint[] = [-1, 0, 1]
+  .flatMap((east) => [-1, 0, 1].map((north) => ({ east: east * CM_M, north: north * CM_M })))
+  .sort((a, b) => Math.hypot(a.east, a.north) - Math.hypot(b.east, b.north));
+
+/**
+ * The row with `more` columns at an end, or why not. The panels that stood there already stop it nowhere:
+ * where its middle, kept to the centimetre, would bring one of them too near a thing, the next centimetre
+ * is taken. So what stops it is what an added panel meets, and that is named.
+ */
+function rowLonger(ready: HandReady, end: RowEnd, more: number) {
+  const { row, lay, stops, faultsOf } = ready;
+  const there = rowEndMoved(row, lay, end, more);
+  const stop = stops(there);
+  if (stop === null) return { row: there, stop };
+  const longer = { ...lay, across: there.across };
+  const added = there.across - row.across;
+  const isAdded = (cell: number) => {
+    const column = columnOf(there, longer, cell);
+    return end === 'first' ? column < added : column >= row.across;
+  };
+  const met = faultsOf([there]).find(({ cell }) => isAdded(cell));
+  if (met !== undefined) return { row: null, stop: { why: met.why, with: met.with ?? null } };
+  const fits = ROUND_IT.map(({ east, north }) =>
+    rowMovedTo(there, { east: there.at.east + east, north: there.at.north + north }),
+  ).find((each) => stops(each) === null);
+  return fits === undefined ? { row: null, stop } : { row: fits, stop: null };
+}
+
 /** The row with as many of the columns asked for at an end as fit there. */
 export function rowPulling(ready: HandReady, end: RowEnd, by: number): RowHeld {
   const { row, lay, stops } = ready;
@@ -102,9 +132,9 @@ export function rowPulling(ready: HandReady, end: RowEnd, by: number): RowHeld {
   let stop: RowStop | null = null;
   for (let more = Math.trunc(by); more !== 0; more -= step) {
     const there = rowEndMoved(row, lay, end, more);
-    const why = stops(there);
-    if (why === null) return { row: there, lines: NO_LINES, stop };
-    stop ??= why;
+    const read = step > 0 ? rowLonger(ready, end, more) : { row: there, stop: stops(there) };
+    if (read.row !== null && read.stop === null) return { row: read.row, lines: NO_LINES, stop };
+    stop ??= read.stop;
   }
   return { row, lines: NO_LINES, stop };
 }
@@ -139,5 +169,5 @@ export function rowRaisedAt(
 }
 
 /** Whether one more column fits at an end. */
-export const rowEndFits = ({ row, lay, stops }: HandReady, end: RowEnd): boolean =>
-  row.across < ROW_ACROSS_MAX && stops(rowEndPulled(row, lay, end, 1)) === null;
+export const rowEndFits = (ready: HandReady, end: RowEnd): boolean =>
+  ready.row.across < ROW_ACROSS_MAX && rowLonger(ready, end, 1).row !== null;

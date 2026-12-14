@@ -22,7 +22,12 @@ import {
   safetyRemoved,
   wayWidthSet,
 } from '@heliogrid/domain';
-import { type OpenStretch, openStretchesOn, roofsWorked } from '@heliogrid/domain/studio-kernel';
+import {
+  type OpenStretch,
+  openStretchesOn,
+  roofsWorked,
+  wayOf,
+} from '@heliogrid/domain/studio-kernel';
 import { useMemo } from 'react';
 import { aKey } from '../client/creation-key';
 import { useHeldNow } from './objects-hand-moves';
@@ -135,10 +140,10 @@ export function usePanelsSafety(input: SafetyInput) {
 
   const view = useMemo((): SafetyView | null => {
     if (foot?.kind !== 'safety' || document === null) return null;
-    const { rows, safety } = panelsOf(document);
+    const { rows } = panelsOf(document);
     const on = rows[0]?.on ?? document.roofs[0]?.id;
     const roof = document.roofs.find(({ id }) => id === on);
-    const value = way.shown ?? safety.wayM?.metres ?? panel.wayM;
+    const value = way.shown ?? wayOf(document, panel);
     const slide: LengthOnSlider = {
       value,
       min: Math.min(panel.personM, value),

@@ -1,10 +1,11 @@
 import type { Roof, StudioDocument } from './document';
 import type { GroundPoint } from './ground';
 import { objectsOf } from './objects-edit';
-import type { RoofTakesNone } from './panel-layout';
-import { type RoomBlock, type RoomInput, roomBlocksOf } from './panel-room-blocks';
+import { holdOn } from './panel-holds';
+import type { KnownHold, RoofTakesNone } from './panel-layout';
+import { type RoomBlock, type RoomInput, roomBlocksOf, sideBlocksOf } from './panel-room-blocks';
 import { LEVEL_GROUND, type RowGround } from './panel-rows';
-import { groundOf } from './panel-stand';
+import { groundOf, seenAlong } from './panel-stand';
 import { openStretchesOn } from './panel-way-edges';
 import { movedIn, type Plane, planeOf } from './roof-cuts';
 import type { FaceEdge } from './roof-faces';
@@ -46,8 +47,6 @@ export interface RoofRooms {
   readonly rooms: readonly PanelRoom[];
 }
 
-const RADIANS = Math.PI / 180;
-
 /** How panels are fixed on a roof. */
 export function roofMountingOf(roof: Roof): RoofMounting {
   const like = roof.material?.fixedLike;
@@ -55,6 +54,17 @@ export function roofMountingOf(roof: Roof): RoofMounting {
     roofMaterialNow(roof),
     like !== undefined && isRoofFixedLike(like) ? like : null,
   );
+}
+
+/** The hold a roof's rows start with: the one a person asked of it, where its material allows that. */
+export function startHoldOf(
+  document: StudioDocument,
+  on: string,
+  sloped: boolean,
+): KnownHold | null {
+  const roof = document.roofs.find(({ id }) => id === on);
+  const asked = document.panels?.setups.find((setup) => setup.on === on)?.hold ?? null;
+  return roof === undefined ? null : holdOn(roofMountingOf(roof), sloped, asked);
 }
 
 /** The rooms asked for otherwise than the roofs are now. */
@@ -84,8 +94,8 @@ function noPanelsOn(input: RoomAsk, index: number, roof: Roof): RoofTakesNone | 
 }
 
 /**
- * How far panels keep from one edge of a side, along the side: its gap, with the wall's thickness and the
- * photo's spare; `gapAlone` for the gap a person reads.
+ * How far panels keep from one edge of a side: its gap with the photo's spare, `along` the share of them
+ * seen from above, and the wall's thickness, which is level; `gapAlone` for the gap a person reads.
  */
 export function edgeInOf(input: RoomAsk, index: number, roof: Roof, gapAlone = false) {
   const { document, facts, panel, worked } = input;
@@ -104,26 +114,24 @@ export function edgeInOf(input: RoomAsk, index: number, roof: Roof, gapAlone = f
   const ridged = lined(panel.ridgeM);
   const valleyed = lined(panel.valleyM);
   const rims = carvedOutOf(document, roof);
-  return (from: GroundPoint, to: GroundPoint, kind: FaceEdge): number => {
+  return (from: GroundPoint, to: GroundPoint, kind: FaceEdge, along = 1): number => {
     const middle = { east: (from.east + to.east) / 2, north: (from.north + to.north) / 2 };
     const outer = farFromEdge(middle, roof.corners) < RIM_M;
     // A step up inside the roof: a monitor's raised middle, a sawtooth's glass. A hole's rim is not.
     if (kind === 'wall' && !outer) {
       const rim = rims.some((hole) => farFromEdge(middle, hole.corners) < RIM_M);
-      if (!rim) return panel.wallGapM;
+      if (!rim) return panel.wallGapM * along;
     }
     // A one-way roof's high edge is named a ridge, and it is still the roof's own edge.
     const edge = { from, to, kind: outer && own === null ? ('eave' as const) : kind };
     const by = kind === 'valley' ? valleyed : ridged;
-    return faceEdgeIn(roof, worked.edges[index] ?? [], wallIn, by, edge, spare);
+    const edges = worked.edges[index] ?? [];
+    const gapM = faceEdgeIn(roof, edges, 0, by, edge, spare);
+    return gapM * along + faceEdgeIn(roof, edges, wallIn, by, edge, spare) - gapM;
   };
 }
 /** An edge this near a hole's outline is its rim, in metres. */
 const RIM_M = 0.01;
-
-/** A gap is measured along the side where the market says so: from above it is this share of itself. */
-export const seenAlong = ({ setbackMeasure }: RoofFacts, { slopeDeg }: RowGround): number =>
-  setbackMeasure === 'along_face' ? Math.cos(slopeDeg * RADIANS) : 1;
 
 /** One side of a sloped roof as a place for panels. */
 function sideRoom(
@@ -135,10 +143,10 @@ function sideRoom(
 ): PanelRoom {
   const deck = planeOf(face.corners);
   const ground = groundOf(deck);
-  const along = seenAlong(input.facts, ground);
+  const along = seenAlong(input.facts, ground.slopeDeg);
   const distances = face.corners.map((from, i) => {
     const to = face.corners[(i + 1) % face.corners.length] as GroundPoint;
-    return inOf(from, to, face.edges[i] ?? 'eave') * along;
+    return inOf(from, to, face.edges[i] ?? 'eave', along);
   });
   const own = at.roof.setback?.metres ?? input.facts.setbackM;
   const holes = face.holes.map((hole) => ({
@@ -163,7 +171,8 @@ function roomsOn(input: RoomAsk, index: number, roof: Roof): PanelRoom[] {
   const sides = scene.faces.filter((face) => face.roof === index);
   if (sides.length > 0) {
     const inOf = edgeInOf(input, index, roof);
-    return sides.map((face, side) => sideRoom(input, { index, roof, side }, face, inOf, blocks));
+    const all = [...blocks, ...sideBlocksOf(input, index, roof)];
+    return sides.map((face, side) => sideRoom(input, { index, roof, side }, face, inOf, all));
   }
   return [
     {

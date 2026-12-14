@@ -5,7 +5,7 @@ import type { GroundBox } from '../components/camera-poses';
 import type { FrameKept } from '../components/camera-reveal';
 import { panelFrames } from '../components/canvas-foot';
 import type { StudioDrive } from '../components/StudioCameraRig';
-import { useCardRoom } from './use-card-room';
+import { REST, useCardRoom } from './use-card-room';
 import type { ChromeRoom } from './use-chrome-room';
 import { useFacesFrame } from './use-faces-frame';
 import { useNewestFrame, useSheetFraming } from './use-newest-frame';
@@ -30,7 +30,7 @@ export function useCanvasFrame(
   drive: RefObject<StudioDrive | null>,
 ) {
   const { roofStep } = studio;
-  const card = footHolder === 'panels' ? cardOf(studio.panels) : null;
+  const card = cardAt(studio, footHolder);
   const free = useCardRoom(room, card);
   // Past the Roof step the camera looks at what stands on the roofs.
   const later = studio.step !== 'roof';
@@ -52,7 +52,9 @@ export function useCanvasFrame(
   const thing = useThingReveal(studio, frame, free.bottom);
   const inPanels = studio.step === 'panels';
   const panelsOpen = footHolder === 'panels';
-  const panels = usePanelsFrame(inPanels, panelsOpen, card, rowClose !== null, free, frame);
+  const onRow = rowInHand(studio);
+  const pages = card === REST ? null : card;
+  const panels = usePanelsFrame(inPanels, panelsOpen, pages, onRow, free, frame);
   const frameOn = useNewestFrame([
     sheetFraming,
     typingFrame,
@@ -72,7 +74,7 @@ export function useCanvasFrame(
     if (landed !== null && frameOn !== landed) landingDone();
   }, [frameOn, landed, landingDone]);
   const [fit, roofReveal] = useFrameFit(studio, frameOn, [closed, sheetFraming]);
-  const reveal = thing !== null && frameOn === thing.on ? thing : roofReveal;
+  const reveal = [thing, rowClose?.reveal].find((each) => each?.on === frameOn) ?? roofReveal;
   // Its own box: the road view's house, a thing checked one by one, the row whose panels are changed.
   const sightBox = sight == null ? null : { ask: sight.ask, box: sight.box, upM: null };
   const own = [sightBox, check, rowClose].find((each) => each !== null && frameOn === each.ask);
@@ -85,12 +87,32 @@ export function useCanvasFrame(
     const framed = box === null ? fit : { ...box, upM };
     return framed === null || !near ? framed : { ...framed, upM, near, close };
   }, [box, fit, upM, near, close]);
-  return { fit, rigFit, reveal, frameOn, kept, free };
+  // A row in hand stays under the finger as its bar gives way to its numbers: only its own frame moves it.
+  const heldView = inPanels && onRow ? FIRM : studio.heldView;
+  return { fit, rigFit, reveal, frameOn, kept, free, heldView };
 }
 
-/** The card with pages of its own that stands at the Panels step's foot. */
-const cardOf = ({ card, sun }: StudioScreen['panels']): string | null =>
-  card !== null ? 'card' : sun !== null ? 'sun' : null;
+/** One row is in hand; several are picked on the whole roofs. */
+const rowInHand = ({ panels: { row, picking } }: StudioScreen): boolean => row !== null && !picking;
+
+const FIRM: NonNullable<StudioScreen['heldView']> = { clear: null };
+
+/**
+ * What stands at the Panels step's foot, as the camera counts its room (`useCardRoom`): a card with pages of
+ * its own; or the foot at rest, its pill, a row's bar or one line about the roof. A phone's street photo
+ * stands in the bar's place and is neither.
+ */
+function cardAt({ step, panels, road }: StudioScreen, holder: FootHolder): string | null {
+  if (step !== 'panels') return null;
+  if (holder === 'bar') return road.view.open === 'closed' ? REST : null;
+  if (holder !== 'panels') return null;
+  if (panels.card !== null) return 'card';
+  if (panels.sun !== null) return 'sun';
+  const { picker, cut, safety, list, add, row } = panels;
+  const tall = [picker, cut, safety, list, add, row?.numbers ?? null];
+  // One line about the roof; also while its words are still read.
+  return tall.some((part) => part !== null) ? null : REST;
+}
 
 /**
  * How high the camera aims. Past the Roof step it rises to the tallest roof's top, where the things

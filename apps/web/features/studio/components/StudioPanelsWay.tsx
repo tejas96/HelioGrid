@@ -62,11 +62,15 @@ export function StudioPanelsWayUp({
 }
 
 /** What nobody can reach, in one line. */
-export function shutLine({ shut, things }: ShutView, words: StudioCanvasWords['panel']): string {
+export function shutLine(
+  { shut, things }: ShutView,
+  words: StudioCanvasWords['panel'],
+  phone: boolean,
+): string {
   if (shut > 0) return words.wayUpShut(shut);
   const [thing, ...others] = things;
   return thing !== undefined && others.length === 0
-    ? words.wayThing(thing)
+    ? words.wayThing(thing, phone)
     : words.wayThings(things.length);
 }
 
@@ -76,16 +80,25 @@ function WayAct({ way, moves, words }: Pick<WayFacts, 'moves' | 'words'> & { way
   const { opens } = way;
   const shut = way.shut + way.things.length > 0;
   if (shut && opens === null) return null;
-  if (opens !== null) {
+  if (opens?.kind === 'apart') {
     return (
       <Button variant="secondary" size="md" onClick={moves.clearWay}>
-        {opens.kind === 'apart' ? panel.wayApart : panel.wayTakeOut(opens.count)}
+        {panel.wayApart}
+      </Button>
+    );
+  }
+  if (opens !== null) {
+    // In the colour the panels it takes out are marked with, beside those nobody can reach.
+    const mark = <span className="hg-panels-goes-mark" aria-hidden />;
+    return (
+      <Button variant="secondary" size="md" icon={mark} onClick={moves.clearWay}>
+        {panel.wayTakeOut(opens.count)}
       </Button>
     );
   }
   return (
     <Button variant="secondary" size="md" onClick={moves.openWayUp}>
-      {way.noWayUp ? panel.wayUpShow : panel.wayChange}
+      {way.noWayUp.length > 0 ? panel.wayUpShow : panel.wayChange}
     </Button>
   );
 }
@@ -94,15 +107,16 @@ function WayAct({ way, moves, words }: Pick<WayFacts, 'moves' | 'words'> & { way
 function wayLine(way: WayView, words: StudioCanvasWords['panel'], phone: boolean) {
   if (way.looking) return { line: words.wayUpLooking, look: 'asks' } as const;
   if (way.shut + way.things.length > 0) {
-    return { line: shutLine(way, words), look: 'warns' } as const;
+    return { line: shutLine(way, words, phone), look: 'warns' } as const;
   }
-  if (way.noWayUp) return { line: words.wayUpWhy, look: 'asks' } as const;
+  if (way.noWayUp.length > 0) return { line: words.wayUpWhy(way.noWayUp), look: 'asks' } as const;
   return { line: words.wayReached(phone), look: 'good' } as const;
 }
 
 /**
  * Can a person reach it? (`T-M05-004`, S5, C12): the floor a person gets to lies green on the roof. Where
- * rows stand too close, the panels nobody reaches are marked and one act opens the way.
+ * rows stand too close, the panels nobody reaches are marked, by another colour those that one act takes out
+ * to open the way.
  */
 export function StudioPanelsWay({
   way,

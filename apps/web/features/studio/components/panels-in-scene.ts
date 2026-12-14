@@ -9,7 +9,7 @@ import type { RowMarksFacts } from './StudioRowMarks';
 /** The Panels step as the scene takes it: what it draws, and what the marks round a row say and do. */
 export interface PanelsInScene {
   readonly drawn: PanelsDrawn;
-  readonly marks: Pick<RowMarksFacts, 'units' | 'words' | 'moves' | 'layer' | 'wordAt'> & {
+  readonly marks: Pick<RowMarksFacts, 'units' | 'words' | 'moves' | 'layer' | 'wordsAt'> & {
     /** A share of the sun in whole percent, in words. */
     readonly saySun: (percent: number) => string;
   };
@@ -23,10 +23,10 @@ export function usePanelsInScene(
 ): PanelsInScene {
   const { rowMoves: moves } = panels;
   const format = useFormat();
-  const wordAt = useRef<MarkBox | null>(null);
+  const wordsAt = useRef<readonly MarkBox[]>([]);
   const marks = useMemo(
     () => ({
-      ...{ units, words, moves, layer, wordAt },
+      ...{ units, words, moves, layer, wordsAt },
       saySun: (percent: number) => words.sunSaid(words.sunShare(format.number(percent))),
     }),
     [units, words, moves, layer, format],

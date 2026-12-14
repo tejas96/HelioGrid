@@ -1,6 +1,6 @@
 import type { EmptyPlace } from './empty-why';
 import type { GroundPoint } from './ground';
-import { wayNow } from './panel-cross-ways';
+import { wayOf } from './panel-cross-ways';
 import { alongOf, backOf, fillFrame, groundAt } from './panel-fill-ground';
 import type { OfferWork } from './panel-offers';
 import type { RoofAsk } from './panel-offers-ask';
@@ -67,7 +67,7 @@ export function betweenRows({
   const ahead = here.filter((row) => row.back <= v).sort((a, b) => b.back - a.back)[0];
   const behind = here.filter((row) => row.front >= v).sort((a, b) => a.front - b.front)[0];
   if (ahead === undefined || behind === undefined) return null;
-  const wayM = wayNow(work.input);
+  const wayM = wayOf(work.input.document, work.input.panel);
   const tent = ahead.row.form === 'tent';
   const rise = ahead.row.low.metres + ahead.lay.riseM - behind.row.low.metres;
   const shade = tent || asked.ask.closer === true ? 0 : work.winterGap(rise, turnDeg);

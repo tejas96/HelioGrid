@@ -149,7 +149,9 @@ export function CardLines({
                 size="sm"
                 tone="current"
               />
-              <span>{line.kind === 'way_up' ? words.wayUpWhy : wordsOf(line, false)}</span>
+              <span>
+                {line.kind === 'way_up' ? words.wayUpWhy(card.noWayUp) : wordsOf(line, false)}
+              </span>
             </span>
             {line.kind === 'way_up' ? (
               <Button variant="secondary" size="sm" onClick={moves.openWayUp}>

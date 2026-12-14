@@ -170,6 +170,7 @@ export function sunViewIn(
     middle: { east: frame.east, north: frame.north },
     upM: frame.roofsUpM ?? 0,
     onRoofs: frame.roofsUpM !== null,
+    upright: size.height > size.width,
     holdM: frame.holdM,
     noon: {
       azimuthDegrees: frame.noonAzimuthDegrees,

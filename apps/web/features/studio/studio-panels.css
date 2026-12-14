@@ -106,6 +106,24 @@
   margin-inline-start: auto;
 }
 
+/* With no words before them the rows' switch starts where the card's words do, its own words in one line:
+   with no room for every act beside it, the yes stands under them. */
+.hg-panels-acts:first-child:has(> .hg-switch) {
+  flex: 1;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  row-gap: var(--sp-2);
+
+  > .hg-switch {
+    flex: none;
+    max-inline-size: 100%;
+  }
+
+  > :last-child {
+    margin-inline-start: auto;
+  }
+}
+
 /* A card of the Panels step is read line by line and pressed: the glass holds back the lines of the map
    under it, and lets only a little of its colour through. */
 .hg-studio-glass.hg-panels-card:not([data-part="safety"], [data-at="foot"]) {

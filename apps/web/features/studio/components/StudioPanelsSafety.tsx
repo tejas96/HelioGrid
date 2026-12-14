@@ -145,6 +145,7 @@ export function StudioPanelsSafety({ safety, ...facts }: SafetyFacts & { safety:
         onKeep={safetyMoves.keepWay}
         onSet={safetyMoves.setWay}
       />
+      <span className="hg-panels-line">{panel.walkwayGreen}</span>
     </section>
   );
 }

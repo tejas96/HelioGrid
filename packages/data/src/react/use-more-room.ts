@@ -172,6 +172,7 @@ export function moreRoomOf(input: {
         spec,
       ),
       sunPercent: Math.floor(layout.leastSun * PERCENT),
+      sameFrame: RAISES_NONE.has(key) && layout.rows.some(({ hold }) => FRAMES.has(hold)),
     };
   });
   const count = picked.layout.order.length;
@@ -189,4 +190,8 @@ export function moreRoomOf(input: {
   };
 }
 
+/** The ways that lay more panels and raise no row. */
+const RAISES_NONE: ReadonlySet<MoreRoom> = new Set(['measure', 'shady']);
+/** What stands a row on a low frame. */
+const FRAMES: ReadonlySet<RowDraft['hold']> = new Set(['blocks', 'bolted', 'weights']);
 const TANKS: ReadonlySet<string> = new Set(['water_tank', 'water_tank_stand', 'water_tank_rcc']);

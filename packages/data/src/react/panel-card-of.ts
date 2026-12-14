@@ -14,6 +14,7 @@ import {
   type RoofFacts,
   type RoofMaterial,
   type RoofMounting,
+  type RoofName,
   type RoofOffer,
   type RowDraft,
   roofMaterialNow,
@@ -153,6 +154,15 @@ export function linesOf(input: {
     noWayUp: used.filter((roof) => roof.noWayUp).map((roof) => roof.on),
   });
 }
+
+/** The names of some roofs of the design, in its order. */
+export const roofNamesOf = (
+  document: StudioDocument | null,
+  ids: readonly string[],
+): readonly RoofName[] =>
+  document?.roofs.flatMap(({ id }, i) =>
+    ids.includes(id) ? (roofNameOf(document, i) ?? []) : [],
+  ) ?? [];
 
 const isFragileOne = (material: RoofMaterial | undefined): material is RoofMaterial =>
   material !== undefined && materialFragile(material);

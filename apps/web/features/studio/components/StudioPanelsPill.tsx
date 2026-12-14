@@ -169,7 +169,7 @@ export function StudioPanelsPill({ studio, words, phone }: PillFacts) {
       />
     ) : shut.shut + shut.things.length > 0 && editable ? (
       <AskPill
-        line={shutLine(shut, words.panel)}
+        line={shutLine(shut, words.panel, phone)}
         act={words.panel.cutLook}
         onPlace={moves.openWay}
         onLeave={moves.leaveShut}

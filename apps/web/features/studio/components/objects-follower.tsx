@@ -8,7 +8,7 @@ import { clearOfKnob, figureOf, outFrom } from './object-gap-figures';
 import type { ObjectsInScene } from './objects-bar-note';
 import { flatFootprintOf, footprintOf } from './objects-flat-shapes';
 import { turnHandleOf } from './objects-turn-handle';
-import type { MarkBox } from './row-handle-place';
+import { barsOver, type MarkBox, overlaps } from './row-handle-place';
 import { type SceneScreen, screenOfFrame } from './scene-screen';
 
 /**
@@ -33,9 +33,6 @@ const TAG_GAP_PX = 2;
 type Point = { readonly x: number; readonly y: number };
 type At = (east: number, up: number, north: number) => Point | null;
 
-const overlaps = (a: MarkBox, b: MarkBox) =>
-  Math.abs(a.x - b.x) < a.halfX + b.halfX && Math.abs(a.y - b.y) < a.halfY + b.halfY;
-
 const scratch = new Vector3();
 
 /** The element stood with its middle on a point, or hidden where the point is behind the camera. */
@@ -43,17 +40,6 @@ function standAt(node: HTMLElement, at: Point | null) {
   node.dataset.hidden = String(at === null);
   if (at !== null) node.style.transform = `translate(${at.x}px, ${at.y}px) translate(-50%, -50%)`;
 }
-
-/** The part at the map's foot, as a box no tag may touch. */
-const footBox = (
-  { left, right, tall }: NonNullable<ChromeRoom['foot']>,
-  height: number,
-): MarkBox => ({
-  x: (left + right) / 2,
-  y: height - tall / 2,
-  halfX: (right - left) / 2,
-  halfY: tall / 2,
-});
 
 /** Whether every point lies past one edge of the map: the thing is out of sight. */
 const outside = (
@@ -87,14 +73,14 @@ export function ObjectsFollower({
   objects,
   screen,
   free,
-  wordAt,
+  wordsAt,
 }: {
   objects: ObjectsInScene;
   screen: SceneScreen;
   /** The room the bars take at the map's top and foot, in CSS pixels. */
   free: Pick<ChromeRoom, 'top' | 'bottom' | 'foot' | 'tools'>;
-  /** The word beside a row in hand's knob, while one is. */
-  wordAt: RefObject<MarkBox | null>;
+  /** The words about the rows: beside the knob of the one in hand, and of those that stay. */
+  wordsAt: RefObject<readonly MarkBox[]>;
 }) {
   const { nodes } = objects;
   const anchor = useRef<Group>(null);
@@ -131,7 +117,7 @@ export function ObjectsFollower({
     nodes.knobAt = knob;
     placeSizes(nodes.sizes, now, at);
     const figures = figuresOf(now, at, knob);
-    const taken = takenBy({ figures, knob, room, word: wordAt.current }, size.height);
+    const taken = takenBy({ figures, knob, room, words: wordsAt.current }, size.height);
     placeTags(nodes.tags, { byId, flat: now.flat, at }, taken);
     if (picked === undefined || nodes.bar === null) return;
     // The bar's size, read once as it comes and kept by the page as it changes (`useBarSize`).
@@ -147,13 +133,13 @@ function takenBy(
   {
     figures,
     knob,
-    room: { foot, tools },
-    word,
+    room,
+    words,
   }: {
     readonly figures: readonly Point[];
     readonly knob: Point | null;
     readonly room: Pick<ChromeRoom, 'foot' | 'tools'>;
-    readonly word: MarkBox | null;
+    readonly words: readonly MarkBox[];
   },
   height: number,
 ): MarkBox[] {
@@ -161,13 +147,8 @@ function takenBy(
   return [
     ...figures.map(({ x, y }) => ({ x, y, halfX: across, halfY: down })),
     ...(knob === null ? [] : [{ ...knob, halfX: KNOB_HALF_PX, halfY: KNOB_HALF_PX }]),
-    // The parts over the map are glass: a tag under one would shine through beside its buttons.
-    ...(foot === null ? [] : [footBox(foot, height)]),
-    ...tools.map(({ left, top, wide, high }) => ({
-      ...{ x: left + wide / 2, y: top + high / 2 },
-      ...{ halfX: wide / 2, halfY: high / 2 },
-    })),
-    ...(word === null ? [] : [word]),
+    ...barsOver(room, height),
+    ...words,
   ];
 }
 

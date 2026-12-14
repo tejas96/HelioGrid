@@ -113,18 +113,16 @@ interface RowsLook {
 const lookedAs = (rows: readonly PanelRowShown[], look: PanelRowShown['look']) =>
   rows.filter((row) => row.look === look);
 
-/** The panels that no longer fit, or that nobody can reach, under their own colour. */
+/** The panels that no longer fit or are to be taken out, and those nobody can reach, under their own colour. */
 function Marks({ rows, flat, materials, shapes }: RowsLook) {
   const [cut, shut] = useMemo(
     () =>
-      (['cut', 'shut'] as const).map((of) =>
-        panelMatricesOf(
-          rows.filter((row) => row[of].size > 0),
-          -CUT_OVER_M,
-          flat ? FLAT_M : null,
-          (row, cell) => row[of].has(cell),
-        ),
-      ) as [Matrix4[], Matrix4[]],
+      ([['cut', 'goes'], ['shut']] as const).map((kinds) => {
+        const isMarked = (row: PanelRowShown, cell: number) =>
+          kinds.some((kind) => row[kind].has(cell));
+        const some = rows.filter((row) => kinds.some((kind) => row[kind].size > 0));
+        return panelMatricesOf(some, -CUT_OVER_M, flat ? FLAT_M : null, isMarked);
+      }) as [Matrix4[], Matrix4[]],
     [rows, flat],
   );
   return (

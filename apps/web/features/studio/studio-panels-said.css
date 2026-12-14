@@ -173,6 +173,14 @@
   color: var(--success-text);
 }
 
+/* The panels a button takes out are marked on the roof in this colour: one of them, small. */
+.hg-panels-goes-mark {
+  display: block;
+  inline-size: var(--sp-2);
+  block-size: var(--sp-4);
+  background: var(--scene-bad);
+}
+
 /* Where people come up, on the roof. */
 .hg-panels-way-up {
   display: inline-flex;

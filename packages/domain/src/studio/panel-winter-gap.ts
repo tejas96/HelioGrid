@@ -22,10 +22,10 @@ const LEAST_SUN_DEG = 1;
 export type WinterGap = (riseM: number, turnDeg: number) => number;
 
 /**
- * The gap behind a row whose high edge stands `riseM` over the next row's low edge, its low edge
- * looking `turnDeg`: no shade on the next row, and never more than the market's longest.
+ * How far the shade reaches behind a row whose high edge stands `riseM` over the next row's low edge,
+ * its low edge looking `turnDeg`: the gap that keeps the next row out of it, however long.
  */
-export function winterGapOf(place: Coordinate, facts: PanelMarketFacts, year: number): WinterGap {
+export function winterShadeOf(place: Coordinate, facts: PanelMarketFacts, year: number): WinterGap {
   const month = place.latitude >= 0 ? DECEMBER : JUNE;
   const suns: { readonly run: number; readonly azimuth: number }[] = [];
   const { from, to } = facts.winterHours;
@@ -42,10 +42,16 @@ export function winterGapOf(place: Coordinate, facts: PanelMarketFacts, year: nu
   return (riseM, turnDeg) => {
     if (riseM <= 0) return 0;
     const turn = turnDeg * RADIANS;
-    const reach = suns.reduce(
+    return suns.reduce(
       (far, sun) => Math.max(far, riseM * sun.run * Math.cos(sun.azimuth - turn)),
       0,
     );
-    return Math.min(reach, riseM * facts.winterGapRises);
   };
+}
+
+/** The gap a layout keeps behind such a row: clear of that shade, and never more than the market's longest. */
+export function winterGapOf(place: Coordinate, facts: PanelMarketFacts, year: number): WinterGap {
+  const shadeOf = winterShadeOf(place, facts, year);
+  return (riseM, turnDeg) =>
+    Math.max(0, Math.min(shadeOf(riseM, turnDeg), riseM * facts.winterGapRises));
 }

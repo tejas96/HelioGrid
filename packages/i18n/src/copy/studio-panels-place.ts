@@ -47,6 +47,12 @@ const WHY = {
     /*i18n*/ { id: 'Empty, because panels keep {gap} from the {thing}.' },
     /*i18n*/ { id: 'Panels keep {gap} from the {thing}.' },
   ],
+  sun_side: [
+    /*i18n*/ {
+      id: 'Empty, because no row may shade the {thing} in winter: {gap} on its sun side.',
+    },
+    /*i18n*/ { id: 'No row may shade the {thing}: {gap} on its sun side.' },
+  ],
   opening: [
     /*i18n*/ { id: 'Empty, because this must open to the sky: {thing}.' },
     /*i18n*/ { id: 'This must open to the sky: {thing}.' },
@@ -127,6 +133,7 @@ const WAY = {
   reachedShort: /*i18n*/ { id: 'Every panel can be reached.' },
   tooClose: /*i18n*/ { id: 'The rows stand too close for a person.' },
   thing: /*i18n*/ { id: 'A person cannot get to this: {thing}.' },
+  thingShort: /*i18n*/ { id: 'Cannot be reached: {thing}' },
   things: /*i18n*/ {
     id: '{count, plural, one {# thing cannot be reached} other {# things cannot be reached}}',
   },
@@ -143,7 +150,7 @@ const MORE = {
   now: /*i18n*/ { id: '{count, plural, one {# panel fits now.} other {# panels fit now.}}' },
   adds: /*i18n*/ { id: '{count, plural, one {+# panel} other {+# panels}}' },
   addsUpTo: /*i18n*/ { id: '{count, plural, one {Up to +# panel} other {Up to +# panels}}' },
-  free: /*i18n*/ { id: 'Same low frame' },
+  free: /*i18n*/ { id: 'No taller frame' },
   size: /*i18n*/ { id: '{count, plural, one {# panel, {kwp} kWp} other {# panels, {kwp} kWp}}' },
   measure: /*i18n*/ { id: 'Measure the roof' },
   shady: /*i18n*/ { id: 'Use shady places' },
@@ -170,7 +177,8 @@ const MORE_NAME: Readonly<Record<MoreRoom | 'tanks', readonly [Word, Word]>> = {
 };
 
 /** The words a reason is said with; an open place by how many more fit. */
-function whyKeyOf(reason: EmptyReason, more: number | null): keyof typeof WHY {
+function whyKeyOf(reason: EmptyReason, more: number | null, sunSide: boolean): keyof typeof WHY {
+  if (sunSide) return 'sun_side';
   if (reason.kind === 'none') return reason.why;
   if (reason.kind === 'edge' && reason.fixed) return 'fold';
   if (reason.kind !== 'open') return reason.kind;
@@ -190,11 +198,13 @@ export function studioPanelsPlaceWords(t: T, kindName: (kind: ObjectKind) => Tra
         readonly thing: ObjectKind | null;
         readonly roof: RoofName | null;
         readonly more: number | null;
+        /** The place lies on the sun side of a thing no row may shade. */
+        readonly sunSide: boolean;
         readonly gap: string;
       },
       short: boolean,
     ): TranslatedText =>
-      t(WHY[whyKeyOf(reason, said.more)][short ? 1 : 0], {
+      t(WHY[whyKeyOf(reason, said.more, said.sunSide)][short ? 1 : 0], {
         gap: said.gap,
         count: said.more ?? 0,
         percent: 'percent' in reason ? reason.percent : 0,
@@ -207,7 +217,8 @@ export function studioPanelsPlaceWords(t: T, kindName: (kind: ObjectKind) => Tra
     wayTitle: t(WAY.title),
     wayReached: (short: boolean) => t(short ? WAY.reachedShort : WAY.reached),
     wayTooClose: t(WAY.tooClose),
-    wayThing: (thing: ObjectKind) => t(WAY.thing, { thing: inLine(thing) }),
+    wayThing: (thing: ObjectKind, short: boolean) =>
+      t(short ? WAY.thingShort : WAY.thing, { thing: inLine(thing) }),
     wayThings: (count: number) => t(WAY.things, { count }),
     wayChange: t(WAY.change),
     wayApart: t(WAY.apart),

@@ -2,6 +2,7 @@ import type { GroundPoint } from './ground';
 import { ringUnder } from './panel-quads';
 import { LEVEL_GROUND, type RowGround } from './panel-rows';
 import { type Plane, planeOf } from './roof-cuts';
+import type { RoofFacts } from './roof-levels';
 import type { RoofScene, SceneFace } from './roof-scene';
 
 /**
@@ -28,6 +29,12 @@ export function groundOf(deck: Plane): RowGround {
     downDeg: (Math.atan2(-deck.b, -deck.c) * DEGREES + FULL_TURN) % FULL_TURN,
   };
 }
+
+/** A gap is measured along a side where the market says so: from above it is this share of itself. */
+export const seenAlong = (
+  { setbackMeasure }: Pick<RoofFacts, 'setbackMeasure'>,
+  slopeDeg: number,
+): number => (setbackMeasure === 'along_face' ? Math.cos(slopeDeg / DEGREES) : 1);
 
 /** The surface of roof `roof` at a place, in the model as it is drawn. */
 export function rowSurfaceOf(

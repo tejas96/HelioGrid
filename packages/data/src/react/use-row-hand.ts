@@ -172,7 +172,10 @@ export function useRowHand(input: RowHandInput): RowHandNow {
       numbers: numbers.view,
       kwp: kwpShown(kw),
       tiltDeg: row.tilt.degrees,
-      hold: all.every(({ hold }) => hold === row.hold)
+      // A row tilted up from a sheet is held another way than one that lies on it.
+      hold: all.every(
+        ({ hold, tilt }) => hold === row.hold && (tilt.degrees === 0) === (row.tilt.degrees === 0),
+      )
         ? (PANEL_HOLDS.find((hold) => hold === row.hold) ?? null)
         : null,
       inAll: panelsInRows(panels.rows) - panelsIn(ready.row) + panelsIn(row),
