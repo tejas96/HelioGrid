@@ -146,15 +146,17 @@ export function rowHandMoves(context: HandContext): {
     ...{ pickAll, pickBox },
     over: (sight) => {
       const hit = here && editable && free ? panelHitOf(stands, sight, flat) : null;
-      if (hit === null) return null;
-      return inHand.has(hit.row) ? 'held' : 'other';
+      return hit === null ? null : inHand.has(hit.row) ? 'held' : 'other';
     },
     grab,
     dragTo: (sight, scale) => {
       const now = held.current;
       const at = now === null ? null : pointOf(now, sight);
       const reachM = scale === undefined ? 0 : snapReachM(scale.metresPerPixel, scale.touch);
-      if (now !== null && at !== null) setHeld(heldAt(now, at, reachM));
+      if (now === null || at === null) return;
+      // Why the last pull stopped is past as the next one starts.
+      if (hand !== null && hand.stop !== null) says(null);
+      setHeld(heldAt(now, at, reachM));
     },
     drop: (keeps) => {
       const now = held.current;

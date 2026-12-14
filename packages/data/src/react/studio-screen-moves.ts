@@ -2,6 +2,7 @@
 import {
   type History,
   type RoofStepState,
+  type StepInHand,
   type StudioDocument,
   type StudioView,
   stripHasPlace,
@@ -17,7 +18,7 @@ import type { useStudioDocument } from './studio-document-state';
 import type { studioFacesMoves } from './studio-faces-moves';
 import { footHolderOf, studioOpenOf } from './studio-on-top';
 import type { StudioMoves, StudioScreen } from './studio-screen-view';
-import { stripOnTop, studioBack, type undoRedoMoves } from './studio-undo-back';
+import { jobIn, stripOnTop, studioBack, type undoRedoMoves } from './studio-undo-back';
 import { pickPictureOf } from './studio-views';
 import type { useLidar } from './use-lidar';
 import type { useRoofStep } from './use-roof-step';
@@ -75,6 +76,8 @@ export interface StudioMovesParts {
   readonly view: StudioView;
   readonly own: { readonly view: OwnPictureView; readonly moves: OwnPictureMoves };
   readonly road: Pick<RoadScreen, 'view' | 'moves'>;
+  /** The step in hand. */
+  readonly steps: { readonly step: StepInHand };
   /** Into another step. */
   readonly toStep: StudioMoves['toStep'];
   /** The way back of the step in hand, before what is open over the studio (`ObjectsMoves['back']`). */
@@ -111,7 +114,8 @@ function openOf(parts: StudioMovesParts, roofStep: RoofStepState) {
 export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
   const { playing, view: strip } = parts.sun.view.sunBar;
   usePauseWhenCovered(
-    playing && footHolderOf(openOf(parts, parts.roof.view.roofStep)) !== 'sun',
+    playing &&
+      footHolderOf(openOf(parts, jobIn(parts.steps.step, parts.roof.view.roofStep))) !== 'sun',
     parts.sun.moves.pauseSun,
   );
   useStripPlace(
@@ -159,7 +163,7 @@ export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
     draw,
     showPictures: setPicturesOpen,
     back: () => {
-      const open = openOf(parts, step.current);
+      const open = openOf(parts, jobIn(parts.steps.step, step.current));
       // The step's own panel, job and pick stand over LiDAR, under the strip's own parts.
       if (!open.measuring && !stripOnTop(open) && parts.stepBack()) return true;
       // The top thing open closes, in the one order the foot is held in (`studioOnTop`).

@@ -1,5 +1,4 @@
 import type { PanelMarketFacts } from '../format/panel-facts';
-import { savedPoint } from './ground';
 import { type FillAsk, type Filled, panelsFilled, tierMiddle } from './panel-fill';
 import type { LaidTable, TableKind } from './panel-fill-tables';
 import { holdAt } from './panel-holds';
@@ -8,7 +7,7 @@ import type { PanelRoom } from './panel-room';
 import type { RoomBlock } from './panel-room-blocks';
 import { type PanelSize, panelSizeOf } from './panel-rows';
 import type { PanelSunMap } from './panel-sun-map';
-import type { WinterGap } from './panel-winter-gap';
+import { keepsWinterGap, type WinterGap } from './panel-winter-gap';
 import { PANELS_UP_MAX, type PanelHold, type PanelKind, type PanelRow } from './panels';
 
 /**
@@ -163,7 +162,8 @@ function betweenOf(ask: LayAsk): FillAsk['betweenM'] {
   if (ask.flatOn) return () => gapM;
   const rows = ask.lie === 'house' || ask.lie === 'sun';
   return (front, behind) => {
-    const shade = rows && !ask.closer ? ask.winterGap(front.highM - behind.lowM, ask.turnDeg) : 0;
+    const shade =
+      rows && keepsWinterGap(ask) ? ask.winterGap(front.highM - behind.lowM, ask.turnDeg) : 0;
     return Math.max(ask.wayM, shade);
   };
 }
@@ -191,7 +191,7 @@ function merged(tables: readonly LaidTable[], kinds: readonly TableKind[], stepM
 /** Two columns, or two touching rows, within this are in line. */
 const LINED_UP_M = 0.015;
 
-/** The rows a filled room holds, as a design saves them. */
+/** The rows a filled room holds, each at its exact place; the save keeps their direction so fine. */
 function rowsOf(ask: LayAsk, filled: Filled, kinds: readonly TableKind[]): RowDraft[] {
   const { facts } = ask;
   const tiltDeg = tiltOf(ask);
@@ -204,7 +204,7 @@ function rowsOf(ask: LayAsk, filled: Filled, kinds: readonly TableKind[]): RowDr
     hold: ask.hold,
     setBy: 'system' as const,
   };
-  const turnDeg = ((ask.turnDeg % 360) + 360) % 360;
+  const turnDeg = (Math.round((((ask.turnDeg % 360) + 360) % 360) * 100) % 36_000) / 100;
   const low = (metres: number) => ({
     metres: Math.round(metres * 100) / 100,
     setBy: 'system' as const,
@@ -227,12 +227,12 @@ function rowsOf(ask: LayAsk, filled: Filled, kinds: readonly TableKind[]): RowDr
       const up = form === 'tent' ? 1 : pile.length * kind.tiers.length;
       const way = kind.tiers[0]?.way ?? UPRIGHT;
       const stands = { hold: holdAt(ask.hold, kind.lowM), low: low(kind.lowM) };
-      return [{ ...base, form, at: savedPoint(at), turnDeg, way, across, up, ...stands }];
+      return [{ ...base, form, at, turnDeg, way, across, up, ...stands }];
     }
     // A table of two ways is two rows on one plane: the one behind starts where the first ends.
     let lowM = kind.lowM;
     return kind.tiers.map((tier, i): RowDraft => {
-      const at = savedPoint(tierMiddle(filled, kind, first, facts.gapM, i));
+      const at = tierMiddle(filled, kind, first, facts.gapM, i);
       const row = {
         ...base,
         ...{ form: 'row' as const, at, turnDeg, way: tier.way, up: 1 },

@@ -6,6 +6,7 @@ import type { OfferWork } from './panel-offers';
 import type { RoofAsk } from './panel-offers-ask';
 import type { PanelRoom } from './panel-room';
 import { panelSizeOf, type RowLay } from './panel-rows';
+import { keepsWinterGap } from './panel-winter-gap';
 import { sameTurn } from './panel-work-lines';
 import { standingOf } from './panel-work-room';
 import type { PanelKind, PanelRow } from './panels';
@@ -63,7 +64,7 @@ export function betweenRows({
   const wayM = wayOf(work.input.document, work.input.panel);
   const tent = ahead.row.form === 'tent';
   const rise = ahead.row.low.metres + ahead.lay.riseM - behind.row.low.metres;
-  const shade = tent || asked.ask.closer === true ? 0 : work.winterGap(rise, turnDeg);
+  const shade = !tent && keepsWinterGap(asked.ask) ? work.winterGap(rise, turnDeg) : 0;
   if (behind.front - ahead.back >= leastFor(ahead, asked.kinds, Math.max(wayM, shade))) return null;
   const [from, to] = [Math.max(ahead.from, behind.from), Math.min(ahead.to, behind.to)];
   const [a, b] = to > from ? [from, to] : [ahead.from, ahead.to];

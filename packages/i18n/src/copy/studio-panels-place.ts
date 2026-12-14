@@ -125,8 +125,8 @@ const ACT = {
 } as const;
 
 const WAY = {
-  closerGives: /*i18n*/ { id: 'Closer rows give about {kwh} kWh more a year.' },
-  closerGivesShort: /*i18n*/ { id: 'Closer rows give {kwh} kWh more a year' },
+  closerGives: /*i18n*/ { id: 'Closer rows give about {kwh}\u00a0kWh more a year.' },
+  closerGivesShort: /*i18n*/ { id: 'Closer rows give {kwh}\u00a0kWh more a year' },
   title: /*i18n*/ { id: 'The way to each panel' },
   whyTitle: /*i18n*/ { id: 'Why this place is empty' },
   reached: /*i18n*/ { id: 'A person can walk to every panel, tank and AC unit.' },
@@ -151,7 +151,9 @@ const MORE = {
   adds: /*i18n*/ { id: '{count, plural, one {+# panel} other {+# panels}}' },
   addsUpTo: /*i18n*/ { id: '{count, plural, one {Up to +# panel} other {Up to +# panels}}' },
   free: /*i18n*/ { id: 'No taller frame' },
-  size: /*i18n*/ { id: '{count, plural, one {# panel, {kwp} kWp} other {# panels, {kwp} kWp}}' },
+  size: /*i18n*/ {
+    id: '{count, plural, one {# panel, {kwp}\u00a0kWp} other {# panels, {kwp}\u00a0kWp}}',
+  },
   measure: /*i18n*/ { id: 'Measure the roof' },
   shady: /*i18n*/ { id: 'Use shady places' },
   shadyShort: /*i18n*/ { id: 'Shady places' },

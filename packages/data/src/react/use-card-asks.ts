@@ -5,6 +5,8 @@ import {
   type PanelKind,
   type PanelLie,
   type PanelsStepState,
+  panelsOf,
+  panelsStepAfter,
   type RoofFacts,
   type RoofScene,
   type StudioDocument,
@@ -37,7 +39,7 @@ export interface CardAsks {
   readonly kept: CardKept;
   /** Every roof of the design that can hold panels, by id: a change is for them all, or for one. */
   readonly all: readonly string[];
-  /** Any panel as *Use it* would lay it here; `null` while its size is not known, and with no card. */
+  /** Any panel as *Use it* would lay it here; `null` while its size is not known, and where no card lays it. */
   readonly askFor: (panel: PanelOffered) => PanelAsk | null;
 }
 
@@ -53,6 +55,22 @@ const NO_ASKS: CardAsks = {
   askFor: () => null,
 };
 
+/**
+ * The card a panel on the picker's shelf is counted by: the one it was opened from, or from the pill the one
+ * *Use it* leads to; `null` with neither, and where it is picked for the rows in hand.
+ */
+function cardCounted(
+  state: PanelsStepState,
+  /** The design holds rows already. */
+  stands: boolean,
+): PanelsStepState['card'] | null {
+  const { foot, card } = state;
+  if (cardStands(foot)) return card;
+  if (foot?.kind !== 'picker' || foot.row !== null) return null;
+  const changes = stands ? 'panel' : null;
+  return panelsStepAfter(state, { type: 'open_card', on: null, changes }).card;
+}
+
 /** The layouts the open card needs, the picked one first. */
 export function useCardAsks(input: {
   readonly state: PanelsStepState;
@@ -65,9 +83,12 @@ export function useCardAsks(input: {
 }): CardAsks {
   const { state, document, roofFacts, panel, scene, suns, design } = input;
   const open = cardStands(state.foot);
-  const { choices, on, changes, keep } = state.card;
+  const stands = document !== null && panelsOf(document).rows.length > 0;
+  const card = cardCounted(state, stands);
+  const { choices, on, changes, keep } = card ?? state.card;
+  const laid = card !== null;
   return useMemo(() => {
-    if (!open || document === null) return NO_ASKS;
+    if (!laid || document === null) return NO_ASKS;
     const here = (ask: RoofAsk) => on === null || ask.on === on;
     const kind = panel === null || !panelSized(panel) ? null : panelKindFrom(panel, panel.key);
     const keptIn = { card: { on, changes, keep }, document, scene, suns, design };
@@ -96,13 +117,15 @@ export function useCardAsks(input: {
       if (!panelSized(one) || asks.length === 0) return null;
       const asked = known.get(one);
       if (asked !== undefined) return asked;
-      const laid = panelKindFrom(one, one.key);
-      const keeps = keptOn(keptIn, laid);
-      const ask = { wanted: wantedOf(laid, keeps, lie), kept: keeps };
+      const own = panelKindFrom(one, one.key);
+      const keeps = keptOn(keptIn, own);
+      const ask = { wanted: wantedOf(own, keeps, lie), kept: keeps };
       known.set(one, ask);
       return ask;
     };
+    // Only the picker's panels are counted: no card stands.
+    if (!open) return { ...NO_ASKS, askFor };
     const ids = all.map(({ roof }) => roof.id);
     return { open, kind, roofs, lie, lies, asks, kept, all: ids, askFor };
-  }, [open, document, choices, on, changes, keep, roofFacts, panel, scene, suns, design]);
+  }, [open, laid, document, choices, on, changes, keep, roofFacts, panel, scene, suns, design]);
 }

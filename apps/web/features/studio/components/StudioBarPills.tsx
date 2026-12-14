@@ -1,6 +1,6 @@
 'use client';
 import type { SteadyStudio } from '@heliogrid/data/react';
-import type { RoofBar, StepInHand } from '@heliogrid/domain';
+import type { FocusParts, RoofBar, StepInHand } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, ShellGlyph, Text, useFormat } from '@heliogrid/ui';
 import type { ReactNode } from 'react';
@@ -122,10 +122,10 @@ export function TypingPill({ studio, words }: PillFacts) {
 export function pillOf(
   studio: SteadyStudio,
   words: StudioCanvasWords,
-  off: boolean,
+  part: FocusParts['bottomBar'],
   phone: boolean,
 ): ReactNode {
-  if (off) return null;
+  if (part === 'hidden') return null;
   const pill: Readonly<Record<StepInHand, () => ReactNode>> = {
     roof: () => roofPillOf(studio, words, phone),
     // The Objects step has its own foot (`T-M05-003`); a reader sees a picked thing's name there.
@@ -152,16 +152,21 @@ export function pillOf(
       );
     },
   };
-  return pill[studio.step]() ?? backPillOf(studio, words);
+  return pill[studio.step]() ?? (part === 'main' ? backPillOf(studio, words) : null);
 }
 
-/** *Back to Panels*, alone at the foot of the step that was opened from there, with nothing in hand. */
+/**
+ * *Back to Panels*, alone at the foot of the step that was opened from there, with no job in hand. The marks
+ * on the map keep clear of it (`useClearOfBack`).
+ */
 function backPillOf(studio: SteadyStudio, words: StudioCanvasWords): ReactNode {
   const { leadsBack, moves } = studio.panels;
   return leadsBack ? (
-    <Button variant="primary" size="md" onClick={moves.comeBack}>
-      {words.panel.backToPanels}
-    </Button>
+    <span data-back-pill>
+      <Button variant="primary" size="md" onClick={moves.comeBack}>
+        {words.panel.backToPanels}
+      </Button>
+    </span>
   ) : null;
 }
 

@@ -117,8 +117,11 @@ export function useUndoRedo(
   return undoRedoOf(editable, jobIn(here, roofStep), walks);
 }
 
-/** The Roof step's job for Undo and Redo: another step walks its own history, never a drawing left in hand. */
-const jobIn = (here: StepInHand, roofStep: RoofStepState): RoofStepState =>
+/**
+ * The Roof step's job as the step in hand has it: in another step a drawing or a size left in hand waits
+ * for the Roof step, so nothing there walks it, closes it or stops it.
+ */
+export const jobIn = (here: StepInHand, roofStep: RoofStepState): RoofStepState =>
   here === 'roof' ? roofStep : ROOF_STEP_START;
 
 /**

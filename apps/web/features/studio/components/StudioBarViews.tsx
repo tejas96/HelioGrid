@@ -4,6 +4,7 @@ import type { RoofBar, StepInHand } from '@heliogrid/domain';
 import { type BarFacts, type BarView, message } from './bar-view';
 import { lineUpNote } from './line-up-bar-message';
 import { objectsCandidate } from './objects-bar-note';
+import { panelName } from './panel-name';
 import { roofsMoment } from './roof-bar-status';
 import { roofWordsShown } from './roof-words-shown';
 import { StudioKindChips } from './StudioKindChips';
@@ -123,7 +124,7 @@ function startMessage(facts: BarFacts, editor: boolean): BarView | null {
 }
 
 /** What the Panels step says over the canvas (`T-M05-004`), here or in another step. */
-function panelNotes({ studio, words }: BarFacts): BarView[] {
+function panelNotes({ studio, words, format }: BarFacts): BarView[] {
   const notes: BarView[] = [];
   // A change here left placed panels with no place: said here, and answered in their own step.
   const { cutNote, cutCount, moves: panels } = studio.panels;
@@ -141,7 +142,7 @@ function panelNotes({ studio, words }: BarFacts): BarView[] {
   // The catalog moved on since this design took its copy: said once, and taken over on a yes alone.
   const { news } = studio.panels;
   if (news !== null && studio.step === 'panels') {
-    const name = `${news.brand} ${news.watt ?? ''} W`;
+    const name = panelName(format, news.brand, news.watt);
     notes.push(
       message('panels-news', {
         tone: 'warning',

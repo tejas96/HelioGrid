@@ -87,9 +87,10 @@ export function useCanvasFrame(
   // A thing checked is looked at its middle height; every other frame at the roofs' top.
   const upM = own?.upM ?? aimM;
   const dropM = dropOf(studio);
+  const tops = useRoofTops(studio, inPanels);
   const rigFit = useMemo(
-    () => rigFitOf(box, fit, { upM, dropM, near: later, close: inPanels }),
-    [box, fit, upM, dropM, later, inPanels],
+    () => rigFitOf(box, fit, { upM, dropM, tops, near: later, close: inPanels }),
+    [box, fit, upM, dropM, tops, later, inPanels],
   );
   // A row in hand, or a place just shown, stays under the finger as the foot under it changes: only its own
   // frame moves it.
@@ -140,15 +141,36 @@ function dropOf({ view, scene }: StudioScreen): number {
   return view === 'top' || tops.length === 0 ? 0 : Math.max(...tops) - Math.min(...tops);
 }
 
+/** Each corner of the design's roofs at its roof's top, for the Panels step's 3D view; else none. */
+function useRoofTops({ view, shown, scene }: StudioScreen, inPanels: boolean): SceneFit['tops'] {
+  const asked = inPanels && view !== 'top';
+  const [roofs, levels] = [shown?.roofs, scene.levels];
+  return useMemo(
+    () =>
+      asked
+        ? roofs?.flatMap(({ corners }, roof) =>
+            corners.map(({ east, north }) => ({ east, north, upM: levels[roof]?.topM ?? 0 })),
+          )
+        : undefined,
+    [asked, roofs, levels],
+  );
+}
+
 /** What the camera frames: one thing's own box, or the roofs. */
 function rigFitOf(
   own: GroundBox | null,
   roofs: SceneFit | null,
-  { upM, dropM, near, close }: Required<Pick<SceneFit, 'upM' | 'dropM' | 'near' | 'close'>>,
+  {
+    upM,
+    dropM,
+    tops,
+    near,
+    close,
+  }: Required<Pick<SceneFit, 'upM' | 'dropM' | 'near' | 'close'>> & Pick<SceneFit, 'tops'>,
 ): SceneFit | null {
   if (own !== null) return near ? { ...own, upM, near, close } : { ...own, upM };
   if (roofs === null || !near) return roofs;
-  return { ...roofs, upM, near, close, dropM: close ? dropM : 0 };
+  return { ...roofs, upM, near, close, dropM: close ? dropM : 0, ...(tops && { tops }) };
 }
 
 /**

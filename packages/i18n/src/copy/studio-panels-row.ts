@@ -10,7 +10,7 @@ type T = Translator['t'];
 /** A row in hand (`T-M05-004`, S23 to S27): its bar, its − and +, its distances and why it stopped. */
 const ROW = {
   of: /*i18n*/ { id: 'Row of {count, number}' },
-  figures: /*i18n*/ { id: '{kwp} kWp, {tilt}°' },
+  figures: /*i18n*/ { id: '{kwp}\u00a0kWp, {tilt}°' },
   held: /*i18n*/ { id: '{figures}, {hold}' },
   panels: /*i18n*/ { id: 'Take panels out or put them in' },
   other: /*i18n*/ { id: 'Use another panel' },
@@ -98,7 +98,7 @@ export function studioPanelsRowWords(t: T, kindName: (kind: ObjectKind) => Trans
     rowOf: (count: number) => t(ROW.of, { count }),
     /** `tilt`: `null` for a row that lies flat, which has none of its own. */
     rowFigures: (kwp: string, tilt: string | null): TranslatedText =>
-      tilt === null ? assembled(`${kwp} kWp`) : t(ROW.figures, { kwp, tilt }),
+      tilt === null ? assembled(`${kwp}\u00a0kWp`) : t(ROW.figures, { kwp, tilt }),
     /** A row's figures with how the roof holds it; `null` where rows in hand are held in two ways. */
     rowHeld: (figures: TranslatedText, hold: KnownHold | null): TranslatedText =>
       hold === null ? figures : t(ROW.held, { figures, hold: nameInLine(panelHoldWord(t, hold)) }),

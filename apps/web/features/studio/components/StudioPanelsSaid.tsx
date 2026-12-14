@@ -28,7 +28,7 @@ export function CardFigures({ card, words }: Pick<SaidFacts, 'card' | 'words'>) 
   return (
     <span className="hg-panels-figures" aria-live="polite">
       {before}
-      <b>{format.number(card.kwp)} kWp</b>
+      <b>{format.withUnit(card.kwp, 'kWp')}</b>
       {after}
     </span>
   );

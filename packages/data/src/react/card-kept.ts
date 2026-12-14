@@ -45,14 +45,13 @@ export interface KeptInput {
   readonly design: Omit<HandDesign, 'document'> | null;
 }
 
-/** A person's rows with another panel; none where the design names as many as it may. */
-function withPanel(
-  { document, design }: KeptInput,
-  rows: readonly PanelRow[],
+/** These rows with another panel; none where the design names as many as it may. */
+export function rowsInPanel(
+  { document, design }: Pick<KeptInput, 'document' | 'design'>,
+  [first, ...others]: readonly string[],
   kind: PanelKind,
 ): readonly PanelRow[] {
   const named = kindNamed(document, kind);
-  const [first, ...others] = rows.map(({ id }) => id);
   if (named === null || first === undefined || design === null) return [];
   const ready = handReadyOf({ ...design, document: named }, first, others);
   return ready === null ? [] : rowsWithKind(ready, kind.id).rows;
@@ -89,7 +88,14 @@ export function keptOn(input: KeptInput, kind: PanelKind): CardKept {
   const here = rows.filter((row) => card.on === null || row.on === card.on);
   const own = here.filter(rowIsOwn);
   const open = own.filter((row) => row.locked !== true);
-  const again = card.changes === 'panel' ? withPanel(input, open, kind) : [];
+  const again =
+    card.changes === 'panel'
+      ? rowsInPanel(
+          input,
+          open.map(({ id }) => id),
+          kind,
+        )
+      : [];
   const changed = new Set(again.map(({ id }) => id));
   const stays = own.filter((row) => row.locked === true || (card.keep && !changed.has(row.id)));
   const laid = kind.spec.watt ?? 0;

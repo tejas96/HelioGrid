@@ -33,7 +33,7 @@ const WHY: Readonly<Record<Exclude<PanelFaultWhy, 'thing'>, { id: string }>> = {
   no_panels: /*i18n*/ { id: 'The roof they stand on takes no panels now.' },
   off: /*i18n*/ { id: 'They stand past the edge of the roof.' },
   edge: /*i18n*/ { id: 'They stand over the edge gap.' },
-  row: /*i18n*/ { id: 'They stand on another row.' },
+  row: /*i18n*/ { id: 'They stand on another row, or too near it.' },
   free: /*i18n*/ { id: 'You keep their place free.' },
   rod: /*i18n*/ { id: 'A lightning rod stands in their place.' },
 };

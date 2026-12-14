@@ -1,7 +1,7 @@
 'use client';
 import type { GroundBox, StudioView } from '@heliogrid/domain';
 // biome-ignore lint/plugin: the web's three.js camera alone carries out its own poses; the phone opens the studio in its web view
-import { sunViewOf, VIEW_TILT_3D, VIEW_TILT_LOWEST } from '@heliogrid/domain';
+import { sunViewOf, VIEW_TILT_3D, VIEW_TILT_LOWEST, VIEW_TILT_PANELS } from '@heliogrid/domain';
 import CameraControlsImpl from 'camera-controls';
 import { MathUtils } from 'three';
 import { fieldOfView, seenPerMetre } from './camera-limits';
@@ -33,6 +33,14 @@ export interface SceneFit extends GroundBox {
   readonly close?: boolean;
   /** How far under `upM` the lowest of the roofs framed has its top: seen from the side it shows lower. */
   readonly dropM?: number;
+  /** Each corner of those roofs, at its roof's top: an upright window, which has no width to spare, fits them. */
+  readonly tops?: readonly RoofTop[];
+}
+
+interface RoofTop {
+  readonly east: number;
+  readonly north: number;
+  readonly upM: number;
 }
 
 /** Where the camera looks for a frame: the box's middle, `upM` above the ground; the pin with none. */
@@ -64,7 +72,7 @@ export function fitSpreadLeast(fit: GroundBox): number {
 /**
  * The camera's pose for each view: its tilt from straight down and its compass turn.
  */
-export const POSE: Record<StudioView, { readonly tilt: number; readonly turn: number }> = {
+const POSE: Record<StudioView, { readonly tilt: number; readonly turn: number }> = {
   top: { tilt: 0, turn: 0 },
   '3d': { tilt: VIEW_TILT_3D, turn: TURN_3D },
 };
@@ -105,18 +113,71 @@ const FIT_ROOM_CLOSE = 1.1;
 /** A card that leaves hardly any room never sends the camera past the least useful view. */
 const CLOSE_ROOM_PX = 144;
 
+interface CloseRoom {
+  readonly size: { readonly width: number; readonly height: number };
+  readonly free: { readonly top: number; readonly bottom: number; readonly start: number };
+}
+
+/** The room between the roofs' corners and an upright window's sides, in CSS pixels. */
+const TOPS_ROOM_PX = 12;
+
+/** How far the camera stands for every one of these corners to lie in the room, as each is seen from there. */
+function topsDistance(
+  { size, free }: CloseRoom,
+  fit: SceneFit,
+  tops: readonly RoofTop[],
+  turn: number,
+  tilt: number,
+): number {
+  const { east, north, upM } = fitMiddle(fit);
+  const perPixel = (2 * Math.tan((fieldOfView() / 2) * RADIANS)) / size.height;
+  const half = (px: number) => (Math.max(CLOSE_ROOM_PX, px) / 2 - TOPS_ROOM_PX) * perPixel;
+  const across = half(size.width - free.start);
+  const along = half(size.height - free.top - free.bottom);
+  const [c, s] = [Math.cos(turn), Math.sin(turn)];
+  return Math.max(
+    ...tops.map((top) => {
+      const [x, y] = [top.east - east, top.north - north];
+      const up = top.upM - upM + (fit.dropM ?? 0) / 2;
+      const back = x * s - y * c;
+      // Nearer the camera than the point looked at, a corner shows larger.
+      const nearer = back * Math.sin(tilt) + up * Math.cos(tilt);
+      const high = up * Math.sin(tilt) - back * Math.cos(tilt);
+      return nearer + Math.max(Math.abs(x * c + y * s) / across, Math.abs(high) / along);
+    }),
+  );
+}
+
+const isUpright = ({ width, height }: CloseRoom['size']): boolean => height > width;
+
+/** Looking at the roofs from the south, a phone's view turns no farther than this either way, in degrees. */
+const TURN_MOST = 45;
+
+/**
+ * The pose the 3D view opens at. In the Panels step an upright window looks down on the roofs' tops, turned
+ * from the south just so far that they stand the largest in it: their own long side lies across it.
+ */
+export function poseOf(view: StudioView, room: CloseRoom, fit: SceneFit | null) {
+  const tops = fit?.tops ?? [];
+  if (view === 'top' || fit === null || tops.length === 0 || !isUpright(room.size)) {
+    return POSE[view];
+  }
+  const tilt = VIEW_TILT_PANELS;
+  const turns = Array.from({ length: 2 * TURN_MOST + 1 }, (_, i) => (i - TURN_MOST) * RADIANS);
+  const far = turns.map((turn) => topsDistance(room, fit, tops, turn, tilt));
+  return { tilt, turn: turns[far.indexOf(Math.min(...far))] ?? TURN_3D };
+}
+
 /**
  * How far the camera stands for the roofs to fill the room the bars leave free (`SceneFit.close`),
  * turned by `turn` from north up and tilted by `tilt`: tilted, the ground's depth shows shorter, and a
  * lower roof stands under the top one.
  */
-export function closeDistance(
-  size: { readonly width: number; readonly height: number },
-  free: { readonly top: number; readonly bottom: number; readonly start: number },
-  fit: SceneFit,
-  turn: number,
-  tilt: number,
-): number {
+export function closeDistance(room: CloseRoom, fit: SceneFit, turn: number, tilt: number): number {
+  const { size, free } = room;
+  if (fit.tops !== undefined && isUpright(size)) {
+    return topsDistance(room, fit, fit.tops, turn, tilt);
+  }
   const [east, north] = [fit.east - fit.west, fit.north - fit.south];
   const [c, s] = [Math.abs(Math.cos(turn)), Math.abs(Math.sin(turn))];
   const across = east * c + north * s;

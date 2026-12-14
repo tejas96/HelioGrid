@@ -2,7 +2,7 @@
 import type { PanelTechnology } from '@heliogrid/domain';
 import { sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
-import { Chip, Slider, Switch } from '@heliogrid/ui';
+import { Chip, Slider, Switch, useFormat } from '@heliogrid/ui';
 import type { PickerFacts } from './StudioPanelUse';
 
 /** The watts a panel sold today has: the slider's ends, and its step. */
@@ -20,6 +20,7 @@ export function StudioPanelFilter({ picker, moves, words }: PickerFacts) {
   const technologies = [
     ...new Set<string>([...USUAL, ...picker.technologies, ...filter.technologies]),
   ];
+  const format = useFormat();
   const toggled = (list: readonly string[], one: string) =>
     list.includes(one) ? list.filter((each) => each !== one) : [...list, one];
   return (
@@ -31,7 +32,7 @@ export function StudioPanelFilter({ picker, moves, words }: PickerFacts) {
         step={WATTS.step}
         label={words.atLeast}
         // Every panel has at least the slider's first value, so that end asks for nothing.
-        format={(watts) => (watts <= WATTS.min ? words.anyWatts : `${watts} W`)}
+        format={(watts) => (watts <= WATTS.min ? words.anyWatts : format.withUnit(watts, 'W'))}
         words={sliderWords(t)}
         onInput={(watts) => moves.filter({ wattMin: watts <= WATTS.min ? null : watts })}
       />

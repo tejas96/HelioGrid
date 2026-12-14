@@ -1,5 +1,6 @@
 'use client';
 import {
+  kindHeld,
   kwBeside,
   kwpShown,
   PANEL_NUMBERS,
@@ -8,10 +9,12 @@ import {
   type PanelsStepState,
   panelFiltersOn,
   panelsInRows,
+  rowsInHand,
+  type StudioDocument,
 } from '@heliogrid/domain';
 import { useMemo } from 'react';
-import { type CardKept, NOTHING_KEPT } from './card-kept';
-import { type PanelOffered, panelFilledIn, panelSized } from './panel-kind-of';
+import { type CardKept, type KeptInput, NOTHING_KEPT, rowsInPanel } from './card-kept';
+import { type PanelOffered, panelFilledIn, panelKindFrom, panelSized } from './panel-kind-of';
 import type { PanelCard, PanelPicker } from './panels-screen-view';
 import type { CardAsks, PanelAsk } from './use-card-asks';
 import type { PanelCatalog } from './use-panel-catalog';
@@ -19,7 +22,8 @@ import type { LayoutRead, LayoutWanted } from './use-panel-layouts';
 
 /**
  * The picker's shelf (`T-M05-004`, S19 to S21): the panels of the catalog with the design's own one
- * always among them, each with how many fit on the roofs as they are laid now.
+ * always among them, each with how many of it *Use it* leads to: on the roofs as they are laid now, or in
+ * the place of the rows in hand.
  */
 
 const NONE: readonly PanelOffered[] = [];
@@ -38,6 +42,9 @@ const panelsLaid = (layout: LayoutRead | null, { rows }: CardKept): number | nul
 
 export interface PickerInput {
   readonly state: PanelsStepState;
+  readonly document: StudioDocument | null;
+  /** What a row is checked by; `null` before the pin is read. */
+  readonly design: KeptInput['design'];
   readonly catalog: PanelCatalog;
   /** The panel the step lays with now. */
   readonly own: PanelOffered | null;
@@ -57,10 +64,34 @@ export interface PickerShelf {
   readonly picked: PanelOffered | null;
   readonly wanted: readonly LayoutWanted[];
   readonly narrowed: boolean;
+  readonly inHand: CountInHand;
+}
+
+/** How many of a panel the rows in hand would hold; `null` where the picker is not open for them. */
+type CountInHand = (panel: PanelOffered) => number | null;
+
+/** Each panel is counted once while the rows in hand stay as they are. */
+function useCountInHand({ state, document, design }: PickerInput): CountInHand {
+  const { foot, hand } = state;
+  const rows = foot?.kind === 'picker' && foot.row !== null ? hand : null;
+  return useMemo(() => {
+    if (rows === null || document === null || design === null) return () => null;
+    const known = new WeakMap<PanelOffered, number>();
+    return (panel) => {
+      if (!panelSized(panel)) return null;
+      const fresh = panelKindFrom(panel, panel.key);
+      const kind = kindHeld(document, fresh) ?? fresh;
+      const count =
+        known.get(panel) ?? panelsInRows(rowsInPanel({ document, design }, rowsInHand(rows), kind));
+      known.set(panel, count);
+      return count;
+    };
+  }, [rows, document, design]);
 }
 
 export function usePickerShelf(input: PickerInput): PickerShelf {
   const { state, catalog, own, askFor, big } = input;
+  const inHand = useCountInHand(input);
   const open = state.foot?.kind === 'picker' ? state.foot.picker : null;
   const read = catalog.read.kind === 'ready' ? catalog.read.value : NONE;
   const opened = open !== null;
@@ -81,7 +112,7 @@ export function usePickerShelf(input: PickerInput): PickerShelf {
     const order = picked === null ? others : [picked, ...others];
     return order.flatMap((panel) => askFor(panel)?.wanted ?? []);
   }, [picked, shelf, askFor, big]);
-  return { open, shelf, picked, wanted, narrowed };
+  return { open, shelf, picked, wanted, narrowed, inHand };
 }
 
 /** A panel as its card shows it. */
@@ -90,10 +121,11 @@ function cardOf(
   /** How it would be laid; `null` where it is not counted. */
   by: PanelAsk | null,
   layoutOf: (wanted: LayoutWanted) => LayoutRead,
+  inHand: number | null,
 ): PanelCard {
   const layout = by === null ? null : layoutOf(by.wanted);
   const kept = by?.kept ?? NOTHING_KEPT;
-  const fits = panelsLaid(layout, kept);
+  const fits = inHand ?? panelsLaid(layout, kept);
   const { watt } = panel.spec;
   return {
     ...panel,
@@ -107,14 +139,15 @@ function cardOf(
 /** The picker as the screen draws it; `null` while it is closed. */
 export function pickerViewOf(
   input: PickerInput,
-  { open, shelf, picked, narrowed }: PickerShelf,
+  { open, shelf, picked, narrowed, inHand }: PickerShelf,
   layoutOf: (wanted: LayoutWanted) => LayoutRead,
 ): PanelPicker | null {
   if (open === null) return null;
   const { catalog, askFor, big } = input;
-  const cards = shelf.map((panel) =>
-    cardOf(panel, !big || panel === picked ? askFor(panel) : null, layoutOf),
-  );
+  const cards = shelf.map((panel) => {
+    const counted = !big || panel === picked;
+    return cardOf(panel, counted ? askFor(panel) : null, layoutOf, counted ? inHand(panel) : null);
+  });
   const card = cards.find((each) => each.key === picked?.key) ?? null;
   return {
     state: open,

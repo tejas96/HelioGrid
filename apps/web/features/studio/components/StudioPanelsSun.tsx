@@ -112,7 +112,12 @@ export function StudioPanelsSun({
             onSet={sunMoves.sunBelow}
           />
           {/* Its place stays while the slider is held: nothing under a finger changes its size. */}
-          <Button variant="primary" size="md" disabled={takes === 0} onClick={sunMoves.removeShady}>
+          <Button
+            variant="secondary"
+            size="md"
+            disabled={takes === 0}
+            onClick={sunMoves.removeShady}
+          >
             {panel.sunTake(takes)}
           </Button>
         </div>

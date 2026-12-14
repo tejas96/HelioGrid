@@ -1,4 +1,5 @@
 import type { GroundPoint } from './ground';
+import { besideApart } from './panel-fill-beside';
 import {
   alongOf,
   type FillFrame,
@@ -8,7 +9,7 @@ import {
   groundAt,
 } from './panel-fill-ground';
 import { polished } from './panel-fill-polish';
-import { bandsOf, partedStackOf, type Stack, type StackAsk } from './panel-fill-stack';
+import { bandsOf, partedStackOf, type StackAsk } from './panel-fill-stack';
 import { type LaidTable, sunLinesOf, type TableKind, type TableRules } from './panel-fill-tables';
 import type { PanelRoom } from './panel-room';
 import type { RoomBlock } from './panel-room-blocks';
@@ -139,8 +140,8 @@ export function panelsFilled(ask: FillAsk): Filled {
     const bands = bandsOf(stack);
     const rings = [...ask.room.usable, ...(wide ? [] : ask.room.blocks.map((block) => block.ring))];
     const cuts = parted ? cutsOf(ground, frame, rings) : [ground.fromU, ground.toU];
-    const laid: Stack = partedStackOf(stack, bands, cuts);
-    const tables = parted && !wide ? polished(stack, bands, laid.tables) : laid.tables;
+    const laid = besideApart(stack, partedStackOf(stack, bands, cuts).tables);
+    const tables = parted && !wide ? polished(stack, bands, laid) : laid;
     return tables.map((table) => ({ ...table, kind: picked[table.kind] as number }));
   };
   const neat = neatest(ask, stackWith);

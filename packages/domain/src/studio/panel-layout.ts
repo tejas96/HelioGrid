@@ -1,6 +1,14 @@
 import type { GroundPoint } from './ground';
-import { mateOf, type PanelSize, panelSizeOf, type RowGround, rowLayOf } from './panel-rows';
+import {
+  LEVEL_GROUND,
+  mateOf,
+  type PanelSize,
+  panelSizeOf,
+  type RowGround,
+  rowLayOf,
+} from './panel-rows';
 import { rowsWithout } from './panel-rows-cut';
+import { rowsSettled, type Settling } from './panel-settle';
 import type { PanelFacts, PanelRow } from './panels';
 
 /**
@@ -111,6 +119,8 @@ export interface PanelLayout {
   /** The least sun one of its panels gets, its tilt left out, 0 to 1; 1 with no panel. */
   readonly leastSun: number;
   readonly roofs: readonly RoofOffer[];
+  /** The rows it was laid round. */
+  readonly stays?: readonly Settling[];
   /** How many of the first panels stand already, on rows that stay whole. */
   readonly kept?: number;
 }
@@ -198,12 +208,25 @@ export function rowsOffered(
       later.set(panel.row, (later.get(panel.row) ?? new Set()).add(panel.cell));
   }
   const first = new Set([...picked].map(({ row }) => row));
+  const laidOn = (row: RowDraft, i: number) => {
+    const ground = layout.grounds[i] ?? LEVEL_GROUND;
+    return { row, ground, lay: rowLayOf(row, panelSizeOf(spec, row.way) ?? NO_SIZE, ground) };
+  };
+  // Those it was laid round come with their own size: one of them in `rows` may be of another panel.
+  const { kept = 0, order, stays = [] } = layout;
+  const own = kept === 0 ? 0 : (order[kept - 1] as PickedPanel).row + 1;
+  const standing: Settling[] = layout.rows.flatMap((row, i) =>
+    i >= own && first.has(i) && !later.has(i) ? [laidOn(row, i)] : [],
+  );
   return layout.rows.flatMap((row, i) => {
     if (!first.has(i)) return [];
     const taken = later.get(i);
     if (taken === undefined) return [row];
-    const lay = rowLayOf(row, panelSizeOf(spec, row.way) ?? NO_SIZE, layout.grounds[i]);
-    return rowsWithout(row, lay, taken, 1);
+    const left = rowsWithout(row, laidOn(row, i).lay, taken, 1).map((each) => laidOn(each, i));
+    // What is left has a place of its own, clear of the rows beside it.
+    const settled = rowsSettled(left, [...stays, ...standing]);
+    standing.push(...settled);
+    return settled.map((each) => each.row);
   });
 }
 

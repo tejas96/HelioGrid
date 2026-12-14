@@ -57,7 +57,7 @@ export function useLaterSteps(
     ...{ lidarOn: input.lidarOn, scan: input.scan, shown: input.shown, step: steps.step },
     closeOthers: () => {
       panels.screen.moves.close();
-      measureClears({ ...roofStep(), objects: objects.screen.moves });
+      measureClears({ ...roofStep(), here: steps.step, objects: objects.screen.moves });
     },
   });
   const take = stepTaken(

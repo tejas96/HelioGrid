@@ -53,6 +53,20 @@ export function normalOf({ slopeDeg, downDeg }: RowGround): Way {
   };
 }
 
+/** A ring seen from above as it lies on a surface: longer down its slope. */
+export function onSurface(
+  { slopeDeg, downDeg }: RowGround,
+  ring: readonly GroundPoint[],
+): readonly GroundPoint[] {
+  if (slopeDeg === 0) return ring;
+  const more = 1 / Math.cos(slopeDeg * RADIANS) - 1;
+  const [east, north] = [Math.sin(downDeg * RADIANS), Math.cos(downDeg * RADIANS)];
+  return ring.map((at) => {
+    const by = (at.east * east + at.north * north) * more;
+    return { east: at.east + east * by, north: at.north + north * by };
+  });
+}
+
 /** One panel's size as a row lays it: along the row, and up its tilt. */
 export interface PanelSize {
   readonly alongM: number;

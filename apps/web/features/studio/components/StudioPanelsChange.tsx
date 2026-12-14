@@ -3,6 +3,7 @@ import type { ChangeSide, PanelCardView, PanelsMoves } from '@heliogrid/data/rea
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, SegmentedControl, ShellGlyph, Switch, useFormat } from '@heliogrid/ui';
 import type { Ref } from 'react';
+import { panelName } from './panel-name';
 import { StudioPanelArt } from './StudioPanelArt';
 import { StudioPanelsPlan } from './StudioPanelsPlan';
 
@@ -63,7 +64,7 @@ function Side({
 } & Omit<ChangeFacts, 'moves'>) {
   const format = useFormat();
   const panel = side?.panel ?? null;
-  const name = panel === null ? '' : `${panel.brand} ${panel.spec.watt ?? ''} W`;
+  const name = panel === null ? '' : panelName(format, panel.brand, panel.spec.watt);
   return (
     <figure className="hg-panels-change-side" aria-label={words.panel.changeSide(is, name)}>
       <span className="hg-panels-change-plan">

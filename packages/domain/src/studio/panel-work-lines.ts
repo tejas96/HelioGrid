@@ -2,6 +2,7 @@ import { type GroundPoint, savedPoint } from './ground';
 import { alongOf, backOf, type FillFrame, fillFrame, groundAt } from './panel-fill-ground';
 import type { RowDraft } from './panel-layout';
 import { panelSizeOf, type RowGround, type RowLay, rowLayOf } from './panel-rows';
+import { savedRound } from './panel-settle';
 import type { PanelKind, PanelRow } from './panels';
 
 /** Rows of one roof one behind the other (`T-M05-004`): how far each stands from the next, and moved to a gap. */
@@ -149,6 +150,10 @@ export function placesInLine(
     .map(({ off, touch }) =>
       [...evenly, ...(Math.abs(touch) <= ALONG_M ? [touch] : [])]
         .sort((a, b) => Math.abs(a) - Math.abs(b))
-        .map((step) => savedPoint(groundAt(frame, u + step, v + off))),
+        .flatMap((step) => {
+          const at = groundAt(frame, u + step, v + off);
+          // Against that end the save may bring it too near: then the next centimetre.
+          return step === touch ? savedRound(at) : [savedPoint(at)];
+        }),
     );
 }

@@ -29,10 +29,11 @@ const CHIP_ART_PX = 28;
 
 /** Which panel the card lays: a press picks another. */
 function PanelChip({ card, moves, words }: CardFacts) {
+  const format = useFormat();
   const { panel } = card;
   if (panel === null) return null;
   const { watt } = panel.spec;
-  const name = watt === null ? panel.model : `${watt} W`;
+  const name = watt === null ? panel.model : format.withUnit(watt, 'W');
   return (
     <Pressable
       className="hg-panels-chip"

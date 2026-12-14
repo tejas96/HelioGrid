@@ -215,12 +215,12 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const dropInHand = () => sheet.dropInHand() || own.moves.dropInHand();
   const undoRedo = undoRedoMoves({ dropInHand, step, act, latest, steps, walk: faces.walk });
   // A view that waits for a roof is not taken, whoever asks for it.
-  const see = seeOf({ views, step, act, sheet, setView: toView, setSeen3d, lidarAct });
+  const see = seeOf({ steps, views, step, act, sheet, setView: toView, setSeen3d, lidarAct });
   const moves = useStudioScreenMoves({
     ...{ roof, sheet, place, panel, stairs, sun, numbers, latest, change, faces, undoRedo, lidar },
     ...{ session, documentQuery, queue, see, draw, step, act, roofSheet, road, closeFull },
     ...{ setPictureSeen, picturesOpen, setPicturesOpen, lineUp, view, own },
-    ...{ toStep, stepBack, tripBack, panelsOpen: panels.screen.footOpen },
+    ...{ steps, toStep, stepBack, tripBack, panelsOpen: panels.screen.footOpen },
     measure: measure.screen,
   });
   const roofsOpen = panel.view.panel.open === 'roofs' || panel.view.panel.open === 'picker';

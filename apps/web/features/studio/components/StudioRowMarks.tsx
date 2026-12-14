@@ -1,25 +1,22 @@
 'use client';
-import type { ModelLine, RowInScene, RowMoves } from '@heliogrid/data/react';
-import type { MeasurementSystem, ModelPoint } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import type { ThemePalette } from '@heliogrid/theme';
+import type { RowInScene } from '@heliogrid/data/react';
+import type { ModelPoint } from '@heliogrid/domain';
 import { Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { Html, Line } from '@react-three/drei';
-import { memo, type ReactNode, type RefObject, useEffect, useMemo, useRef } from 'react';
+import { memo, useMemo, useRef } from 'react';
 import { DoubleSide } from 'three';
 import { pickedLines } from './picked-lines';
-import { handleOut, type MarkBox } from './row-handle-place';
+import { handleOut, outPast } from './row-handle-place';
+import { inLayer, placed, type RowMarksFacts } from './row-marks-layer';
 import { StudioLengthLabel } from './StudioLengthLabel';
+import { RowHandles } from './StudioRowHandles';
 
 /**
  * What stands round the row in hand (`T-M05-004`, S23 to S27), in the top view and in 3D: its outline,
  * the ends to pull, the knob to turn, its four distances, the lines that pull it, the − and + of its
- * panels, and the ground round what stopped it. A press on a handle is found by what it carries
- * (`data-row-grip`): the map's own press drags it (`rows-press.ts`).
+ * panels, and the ground round what stopped it.
  */
 
-/** In the top view everything lies on the map, this much over the panels. */
-const FLAT_UP_M = 0.07;
 const STOP_PX = 3;
 const LENGTH_PX = 2;
 const GUIDE_PX = 1.5;
@@ -27,29 +24,6 @@ const DASH_M = 0.35;
 const DASH_GAP_M = 0.25;
 const OUTLINE_ORDER = 9;
 const LINE_ORDER = 10;
-/** The marks stand over one another as they stand in the model, in a layer of their own. */
-const MARK_Z: [number, number] = [2, 0];
-/** The library asks for a ref that always holds a node: it reads it once a mark is drawn. */
-const into = (layer: RowMarksFacts['layer']) => layer as RefObject<HTMLElement>;
-
-export interface RowMarksFacts {
-  readonly hand: RowInScene;
-  readonly flat: boolean;
-  readonly palette: ThemePalette;
-  readonly units: MeasurementSystem;
-  readonly words: StudioCanvasWords['panel'];
-  readonly moves: RowMoves;
-  /** The page's layer over the roof's own lines, which the marks are drawn into. */
-  readonly layer: RefObject<HTMLDivElement | null>;
-  /** Filled with where the words about the rows stand: the things' marks keep clear of them. */
-  readonly wordsAt: RefObject<readonly MarkBox[]>;
-}
-
-const placed = (at: ModelPoint, flat: boolean): [number, number, number] => [
-  at.east,
-  flat ? FLAT_UP_M : at.up,
-  -at.north,
-];
 
 function Ring({
   corners,
@@ -114,122 +88,87 @@ function Ghost({
 }
 const AXES = 3;
 
-/** The handles stand at least this far out from the row's edge, clear of it under a finger. */
-const END_OUT_PX = 28;
-const KNOB_OUT_PX = 40;
-/** The word beside the knob, from the knob's middle to its own, and half its sides. */
-const WORD_PX = { out: 50, halfX: 34, halfY: 12 } as const;
-
-/** A handle out from the row, turned the way out on the screen where it points. */
-function Handle({
-  line,
-  flat,
-  leastPx,
-  points = false,
-  layer,
-  onPlaced,
-  children,
-}: {
-  line: ModelLine;
-  flat: boolean;
-  leastPx: number;
-  /** It is an arrow: it points the way out. */
-  points?: boolean;
-  layer: RowMarksFacts['layer'];
-  onPlaced?: (at: { readonly x: number; readonly y: number }) => void;
-  children: ReactNode;
-}) {
-  const turned = useRef<HTMLSpanElement | null>(null);
-  // The way is known before the mark is in the page: it is turned as it comes, and as the map moves.
-  const turnedTo = useRef('');
-  const [edge, stand] = [placed(line[0], flat), placed(line[1], flat)];
-  return (
-    <Html
-      position={stand}
-      center
-      portal={into(layer)}
-      zIndexRange={MARK_Z}
-      calculatePosition={(el, camera, size) => {
-        const { x, y, way } = handleOut(el, [edge, stand], camera, size, leastPx);
-        if (points) turnedTo.current = `${way}rad`;
-        if (turned.current !== null) turned.current.style.rotate = turnedTo.current;
-        onPlaced?.({ x, y });
-        return [x, y];
-      }}
-    >
-      <span
-        ref={(mark) => {
-          turned.current = mark;
-          if (mark !== null) mark.style.rotate = turnedTo.current;
-        }}
-        className="hg-row-handle"
-      >
-        {children}
-      </span>
-    </Html>
-  );
-}
-
-/** The two ends to pull and the knob to turn, with the way the row looks beside it. */
-function Handles({ hand, flat, words, layer, wordsAt }: RowMarksFacts) {
-  const format = useFormat();
-  useEffect(
-    () => () => {
-      wordsAt.current = [];
-    },
-    [wordsAt],
-  );
-  const { ends, knob } = hand;
-  return (
-    <>
-      {ends === null
-        ? null
-        : (['first', 'last'] as const).map((end) => (
-            <Handle
-              key={end}
-              line={ends[end]}
-              flat={flat}
-              leastPx={END_OUT_PX}
-              layer={layer}
-              points
-            >
-              <span className="hg-row-end" data-row-grip={end} data-object-mark aria-hidden="true">
-                <ShellGlyph name="chevron-right" size="sm" tone="current" />
-              </span>
-            </Handle>
-          ))}
-      {knob === null ? null : (
-        <Handle
-          line={knob.line}
-          flat={flat}
-          leastPx={KNOB_OUT_PX}
-          layer={layer}
-          onPlaced={({ x, y }) => {
-            const { out, halfX, halfY } = WORD_PX;
-            wordsAt.current = [{ x: x + out, y, halfX, halfY }];
-          }}
-        >
-          <span className="hg-row-knob" aria-hidden="true">
-            <span className="hg-studio-object-knob" data-row-grip="turn" data-object-mark>
-              <ShellGlyph name="turn" size="sm" tone="current" />
-            </span>
-            <span className="hg-row-facing">
-              {words.rowFacing(format.number(knob.turnDeg), knob.way)}
-            </span>
-          </span>
-        </Handle>
-      )}
-    </>
-  );
-}
-
 /** A distance's label stands at its line's middle, but never under a handle of the row. */
 const LABEL_OUT_PX = 66;
 const LABEL_WIDE_PX = 18;
 
-/** Its four distances, each a press to type; and the lines that pulled it where it is. */
-function Distances({ hand, flat, palette, units, words, moves, layer }: RowMarksFacts) {
+/** The room a label keeps from the map's side, in CSS pixels. */
+const SIDE_ROOM_PX = 4;
+
+/** A label the map's side would cut comes in as far as its handle leaves it room. */
+function inFromSide(x: number, half: number, wide: number): number {
+  const cut = (past: number) => Math.min(Math.max(past, 0), LABEL_WIDE_PX);
+  return x - cut(x + half + SIDE_ROOM_PX - wide) + cut(half + SIDE_ROOM_PX - x);
+}
+
+/** One distance: its line, and its label, a press to type it. */
+function Distance({
+  distance: {
+    side,
+    metres,
+    line: [from, to],
+  },
+  hand,
+  flat,
+  palette,
+  units,
+  words,
+  moves,
+  layer,
+  wordsAt,
+}: RowMarksFacts & { distance: RowInScene['distances'][number] }) {
   const format = useFormat();
+  const label = useRef<HTMLSpanElement>(null);
+  const text = format.roofLength(metres, units, false);
+  const middle: ModelPoint = {
+    east: (from.east + to.east) / 2,
+    north: (from.north + to.north) / 2,
+    up: (from.up + to.up) / 2,
+  };
+  return (
+    <group>
+      <Line
+        points={[placed(from, flat), placed(to, flat)]}
+        color={palette['scene-mark']}
+        lineWidth={LENGTH_PX}
+        depthTest={false}
+        transparent
+        renderOrder={LINE_ORDER}
+      />
+      <Html
+        position={placed(middle, flat)}
+        center
+        {...inLayer(layer)}
+        calculatePosition={(el, camera, size) => {
+          const line = [placed(from, flat), placed(middle, flat)] as const;
+          const [least, wide] = hand.ends === null ? [0, 0] : [LABEL_OUT_PX, LABEL_WIDE_PX];
+          const { x, y, way } = handleOut(el, line, camera, size, least, wide);
+          const { offsetWidth = 0, offsetHeight = 0 } = label.current ?? {};
+          const own = { x, y, way, halfX: offsetWidth / 2, halfY: offsetHeight / 2 };
+          const out = outPast(own, wordsAt.current);
+          return [
+            inFromSide(x + out * Math.cos(way), own.halfX, size.width),
+            y + out * Math.sin(way),
+          ];
+        }}
+      >
+        <span ref={label} data-object-mark className="hg-row-distance">
+          <StudioLengthLabel
+            text={text}
+            kind="traced"
+            live
+            label={words.rowType(text)}
+            onOpen={() => moves.openSide(side)}
+          />
+        </span>
+      </Html>
+    </group>
+  );
+}
+
+/** Its four distances, and the lines that pulled it where it is. */
+function Distances(facts: RowMarksFacts) {
+  const { hand, flat, palette } = facts;
   return (
     <>
       {hand.guides.map(([from, to]) => (
@@ -246,48 +185,9 @@ function Distances({ hand, flat, palette, units, words, moves, layer }: RowMarks
           renderOrder={LINE_ORDER}
         />
       ))}
-      {hand.distances.map(({ side, metres, line: [from, to] }) => {
-        const text = format.roofLength(metres, units, false);
-        const middle: ModelPoint = {
-          east: (from.east + to.east) / 2,
-          north: (from.north + to.north) / 2,
-          up: (from.up + to.up) / 2,
-        };
-        return (
-          <group key={side}>
-            <Line
-              points={[placed(from, flat), placed(to, flat)]}
-              color={palette['scene-mark']}
-              lineWidth={LENGTH_PX}
-              depthTest={false}
-              transparent
-              renderOrder={LINE_ORDER}
-            />
-            <Html
-              position={placed(middle, flat)}
-              center
-              portal={into(layer)}
-              zIndexRange={MARK_Z}
-              calculatePosition={(el, camera, size) => {
-                const line = [placed(from, flat), placed(middle, flat)] as const;
-                const [least, wide] = hand.ends === null ? [0, 0] : [LABEL_OUT_PX, LABEL_WIDE_PX];
-                const { x, y } = handleOut(el, line, camera, size, least, wide);
-                return [x, y];
-              }}
-            >
-              <span data-object-mark className="hg-row-distance">
-                <StudioLengthLabel
-                  text={text}
-                  kind="traced"
-                  live
-                  label={words.rowType(text)}
-                  onOpen={() => moves.openSide(side)}
-                />
-              </span>
-            </Html>
-          </group>
-        );
-      })}
+      {hand.distances.map((distance) => (
+        <Distance key={distance.side} distance={distance} {...facts} />
+      ))}
     </>
   );
 }
@@ -307,7 +207,7 @@ function Spots({ hand, flat, palette, words, moves, layer }: RowMarksFacts) {
           />
         </>
       )}
-      <Html position={placed(at, flat)} center portal={into(layer)} zIndexRange={MARK_Z}>
+      <Html position={placed(at, flat)} center {...inLayer(layer)}>
         <span data-object-mark>
           <Pressable
             className="hg-row-spot"
@@ -344,7 +244,7 @@ export const StudioRowMarks = memo(function StudioRowMarks(facts: RowMarksFacts)
           colours={[{ colour: palette['scene-bad'], wide: STOP_PX }]}
         />
       )}
-      <Handles {...facts} />
+      <RowHandles {...facts} />
       <Distances {...facts} />
       <Spots {...facts} />
     </group>

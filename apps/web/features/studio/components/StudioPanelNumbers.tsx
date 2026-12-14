@@ -11,6 +11,7 @@ import { numberFieldWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
 import { Button, IconButton, NumberField, ShellGlyph, useFormat } from '@heliogrid/ui';
 import type { ReactNode } from 'react';
+import { panelName } from './panel-name';
 import { StudioPanelArt } from './StudioPanelArt';
 import { type PickerFacts, PickerUse } from './StudioPanelUse';
 
@@ -40,7 +41,7 @@ const DRAWN: ReadonlySet<PanelNumber> = new Set(['watt', 'lengthMm', 'widthMm'])
 
 /** The page's head: ‹ back to the shelf, the panel's name, ×. */
 function NumbersHead({ picked, moves, words, close }: PickedFacts) {
-  const { watt } = picked.spec;
+  const format = useFormat();
   return (
     <div className="hg-panels-head">
       <IconButton label={words.back} variant="ghost" onClick={() => moves.pickerPage('shelf')}>
@@ -48,7 +49,7 @@ function NumbersHead({ picked, moves, words, close }: PickedFacts) {
       </IconButton>
       <span className="hg-panels-names">
         <span className="hg-panels-title" tabIndex={-1}>
-          {watt === null ? picked.brand : `${picked.brand} ${watt} W`}
+          {panelName(format, picked.brand, picked.spec.watt)}
         </span>
         <span className="hg-panels-line">{picked.model}</span>
       </span>
@@ -80,10 +81,10 @@ export function StudioPanelNumbers(facts: PickedFacts) {
     if (fact === 'warrantyYears') return words.years(value);
     const { decimals } = PANEL_NUMBER_ENDS[fact];
     const least = fact === 'iscA' || fact === 'impA' ? decimals : undefined;
-    return `${format.number(value, {
+    return format.withUnit(value, UNIT[fact] ?? '', {
       ...(least === undefined ? {} : { minimumFractionDigits: least }),
       maximumFractionDigits: decimals,
-    })} ${UNIT[fact] ?? ''}`;
+    });
   };
   return (
     <>

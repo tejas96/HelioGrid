@@ -5,6 +5,7 @@ import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { type ReactNode, useCallback, useRef } from 'react';
 import { useFocusBack } from '../hooks/use-focus-back';
+import { panelName } from './panel-name';
 import { StudioPanelArt } from './StudioPanelArt';
 import { shutLine } from './StudioPanelsWay';
 
@@ -81,12 +82,13 @@ function TotalPill({ studio, words, phone }: PillFacts) {
   const { total, moves } = studio.panels;
   const { panel, count, kwp } = total;
   const editable = studio.editing.kind === 'editor';
-  const named = panel === null ? '' : `${panel.brand} ${panel.spec.watt ?? ''} W`;
+  const named = panel === null ? '' : panelName(format, panel.brand, panel.spec.watt);
+  const watt = panel?.spec.watt ?? null;
   const model: ReactNode =
     panel === null ? null : (
       <>
         <StudioPanelArt spec={panel.spec} tall={ART_PX} longestMm={panel.spec.lengthMm ?? 0} />
-        <span>{phone ? `${panel.spec.watt ?? ''} W` : named}</span>
+        <span>{phone && watt !== null ? format.withUnit(watt, 'W') : named}</span>
       </>
     );
   const energy = <PillEnergy total={total} words={words} phone={phone} />;
@@ -94,7 +96,7 @@ function TotalPill({ studio, words, phone }: PillFacts) {
     <>
       <span className="hg-panels-pill-count">
         <b>{words.panel.panels(count)}</b>
-        <span>{format.number(kwp)} kWp</span>
+        <span>{format.withUnit(kwp, 'kWp')}</span>
       </span>
       {phone ? energy : null}
     </>

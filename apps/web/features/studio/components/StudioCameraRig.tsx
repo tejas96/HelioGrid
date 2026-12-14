@@ -25,7 +25,7 @@ import {
   fitMiddle,
   fitSpread,
   fitSpreadLeast,
-  POSE,
+  poseOf,
   type SceneFit,
   type SunFrame,
   sunViewIn,
@@ -238,13 +238,14 @@ export const StudioCameraRig = memo(function StudioCameraRig({
     if (rig === null) return;
     // The roofs framed with room round them; before a roof, the picture at its own sharpness.
     const framed = roofsFrame();
-    const tilt = turn ? POSE[to].tilt : framing.tiltOf(rig);
-    const turned = turn ? POSE[to].turn : rig.azimuthAngle;
+    const pose = poseOf(to, { size, free }, fit);
+    const tilt = turn ? pose.tilt : framing.tiltOf(rig);
+    const turned = turn ? pose.turn : rig.azimuthAngle;
     const distance =
       fit === null
-        ? firstViewDistance(sharpness, size, free, POSE[to].tilt, fitDistance(size, free))
+        ? firstViewDistance(sharpness, size, free, pose.tilt, fitDistance(size, free))
         : fit.close === true
-          ? closeDistance(size, free, fit, turned, tilt)
+          ? closeDistance({ size, free }, fit, turned, tilt)
           : fitDistance(size, free, fitSpread(fit));
     const { upM, ...middle } = fitMiddle(fit);
     // The picture fills the view where it can, but the camera may always stand far enough to
@@ -256,7 +257,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
       // Half way down to the lowest roof: all of them stand in the middle of the room.
       at: new Vector3(middle.east, upM - (fit?.dropM ?? 0) / 2, -middle.north),
       tilt,
-      turn: turn ? POSE[to].turn : null,
+      turn: turn ? pose.turn : null,
       move,
       fade,
     });

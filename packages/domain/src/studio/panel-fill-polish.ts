@@ -1,3 +1,4 @@
+import { endsOf } from './panel-fill-beside';
 import { type Bands, STRETCH_LEAST_M, type StackAsk } from './panel-fill-stack';
 import { type LaidTable, LINE_STEP_M, type TableKind, tableOn } from './panel-fill-tables';
 
@@ -16,25 +17,9 @@ const LINES_EACH = 3;
 /** Most tables added to one layout, and most times one is taken out for others. */
 const ADDED_MAX = 60;
 const SWAPS_MAX = 8;
-/** A table keeps this far from one beside it on its own line. */
-const BESIDE_M = 0.02;
 
 const worthOf = (tables: readonly LaidTable[]) =>
   tables.reduce((sum, table) => sum + table.worth, 0);
-
-/** Where a table's panels start and end along the row. */
-function endsOf(ask: StackAsk, table: LaidTable): readonly [number, number] {
-  const kind = ask.kinds[table.kind] as TableKind;
-  let from = Number.POSITIVE_INFINITY;
-  let to = Number.NEGATIVE_INFINITY;
-  kind.tiers.forEach((tier, i) => {
-    const start = table.starts[i] as number;
-    const count = table.counts[i] as number;
-    from = Math.min(from, start);
-    to = Math.max(to, start + count * (tier.alongM + ask.rules.gapM) - ask.rules.gapM);
-  });
-  return [from, to];
-}
 
 /** The stretches of a line the tables already there take from a kind whose front stands on it. */
 function takenOn(ask: StackAsk, tables: readonly LaidTable[], kind: number, front: number) {
@@ -45,7 +30,7 @@ function takenOn(ask: StackAsk, tables: readonly LaidTable[], kind: number, fron
     const clearInFront = front + mine.deepM + ask.betweenM(mine, theirs) <= table.front + 1e-6;
     if (clearBehind || clearInFront) return [];
     const [from, to] = endsOf(ask, table);
-    return [[from - BESIDE_M, to + BESIDE_M]];
+    return [[from - ask.rules.gapM, to + ask.rules.gapM]];
   });
 }
 

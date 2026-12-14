@@ -40,6 +40,7 @@ export function layoutBeside(layout: PanelLayout, kept: readonly KeptRow[]): Pan
   const onSide = (on: string, side: number) =>
     panelsInRows(kept.filter((each) => each.row.on === on && each.side === side).map((k) => k.row));
   return {
+    ...layout,
     rows: [...kept.map(({ row }) => row), ...layout.rows],
     grounds: [...kept.map(({ ground }) => ground), ...layout.grounds],
     order: [...order, ...moved],

@@ -9,6 +9,7 @@ import type { PanelLayout } from './panel-layout';
 import { type OfferWork, offerWorkOf, panelOfferOf } from './panel-offers';
 import type { RoofAsk } from './panel-offers-ask';
 import { cellPlace } from './panel-rows';
+import type { Settling } from './panel-settle';
 import { type RowStanding, rowSunsOf, sunWithRows } from './panel-sun';
 import { standingOf } from './panel-work-room';
 import type { PanelKind, PanelRow } from './panels';
@@ -96,10 +97,18 @@ export function panelLayoutOf(
   asks: readonly RoofAsk[],
 ): PanelLayout {
   const { rows, order, worthAfter, leastSun, roofs } = panelOfferOf(work, kind, asks);
+  const kinds = [...(work.input.document.panels?.kinds ?? []), kind];
+  const stays = asks
+    .flatMap((ask) => ask.stays ?? [])
+    .flatMap((row): Settling[] => {
+      const on = standingOf(work, row, kinds);
+      return on === null ? [] : [{ row, lay: on.lay, ground: on.ground }];
+    });
   return {
     rows: rows.map(({ row }) => row),
     grounds: rows.map(({ standing }) => standing.ground),
     ...{ order, worthAfter, leastSun, roofs },
+    ...(stays.length === 0 ? {} : { stays }),
   };
 }
 

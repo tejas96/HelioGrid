@@ -18,11 +18,11 @@ import { rodKeeps } from './panel-rods';
 import {
   filledCells,
   LEVEL_GROUND,
+  onSurface,
   type PanelSize,
   panelCorners,
   panelSizeOf,
   type RowGround,
-  type RowLay,
   rowLayOf,
 } from './panel-rows';
 import { thingBox } from './panel-thing-box';
@@ -51,20 +51,26 @@ export interface FaultInput {
 /** A placed row with its panels where they stand. */
 interface Placed {
   readonly row: PanelRow;
-  readonly lay: RowLay;
-  readonly cells: readonly { readonly cell: number; readonly quad: Quad }[];
+  readonly cells: readonly { readonly cell: number; readonly standing: Standing }[];
 }
 
-/** One panel where it stands, for the rows near it to ask. */
+/** One panel where it stands, for the rows near it to ask: seen from above, and as it lies on its surface. */
 interface Standing {
-  readonly row: string;
+  readonly row: PanelRow;
+  readonly ground: RowGround;
   readonly quad: Quad;
+  readonly lying: Quad;
 }
 
 /** Panels are looked up by cells this wide, in metres. */
 const CELL_M = 3;
-/** Two panels of two rows overlap when they share more than this. */
+/** Two panels on different surfaces overlap when they share more than this from above. */
 const OVERLAP_M = 0.012;
+/**
+ * Two rows on one surface stand too near when this much of the gap between their panels is gone: two
+ * places saved to the centimetre take up to 14 mm of it, so rows laid a whole gap apart are never marked.
+ */
+const NEARER_M = 0.015;
 const RADIANS = Math.PI / 180;
 
 /** What one roof gives its panels to stand on, worked out once for all its rows. */
@@ -178,14 +184,33 @@ function thingUnder(input: FaultInput, read: RoofRead, placed: Placed, quad: Qua
   return met?.object.id ?? null;
 }
 
+/** How the checker reads the rows: `nearerM` than its panels' gap, one row stands too near another. */
+interface Reading {
+  readonly input: FaultInput;
+  readonly nearerM: number;
+  readonly reads: ReadonlyMap<string, RoofRead>;
+}
+
+/** Whether two panels of two rows meet, or stand too near each other on one surface. */
+function tooNear({ input, nearerM }: Reading, one: Standing, other: Standing): boolean {
+  if (other.row.id === one.row.id) return false;
+  if (other.row.on !== one.row.on || other.ground !== one.ground) {
+    return ringsMeet(one.quad, other.quad, OVERLAP_M);
+  }
+  const gapM = Math.min(input.panel.gapM, one.row.gap.metres, other.row.gap.metres);
+  return ringsMeet(one.lying, other.lying, nearerM - gapM);
+}
+
 /** One panel's fault, the first that holds: its roof, a thing, an area kept free, another row. */
 function faultOf(
-  input: FaultInput,
+  reading: Reading,
   read: RoofRead,
   placed: Placed,
-  quad: Quad,
+  standing: Standing,
   nears: readonly NearIndex<Standing>[],
 ): Omit<PanelFault, 'row' | 'cell'> | null {
+  const { input } = reading;
+  const { quad } = standing;
   const why = roofFault(read, quad);
   if (why !== null) return { why };
   const thing = thingUnder(input, read, placed, quad);
@@ -194,10 +219,10 @@ function faultOf(
   if (rod !== undefined) return { why: 'rod', with: rod.id };
   const area = read.free.find((each) => meetsShape(quad, each.corners));
   if (area !== undefined) return { why: 'free', with: area.id };
-  const meets = (other: Standing) =>
-    other.row !== placed.row.id && ringsMeet(quad, other.quad, OVERLAP_M);
   for (const near of nears) {
-    for (const other of near.near(quad)) if (meets(other)) return { why: 'row', with: other.row };
+    for (const other of near.near(quad, input.panel.gapM)) {
+      if (tooNear(reading, standing, other)) return { why: 'row', with: other.row.id };
+    }
   }
   return null;
 }
@@ -207,38 +232,36 @@ const readsOf = (input: FaultInput): ReadonlyMap<string, RoofRead> =>
   new Map(input.document.roofs.map((roof, index) => [roof.id, roofRead(input, index, roof)]));
 
 /** A row with its panels where they stand; `null` with no roof or no size. */
-function placedRow(
-  input: FaultInput,
-  reads: ReadonlyMap<string, RoofRead>,
-  row: PanelRow,
-): Placed | null {
+function placedRow({ input, reads }: Reading, row: PanelRow): Placed | null {
   const read = reads.get(row.on);
   const spec = input.document.panels?.kinds.find((kind) => kind.id === row.kind)?.spec;
   const size: PanelSize | null = spec === undefined ? null : panelSizeOf(spec, row.way);
   if (read === undefined || size === null) return null;
-  const lay = rowLayOf(row, size, groundUnder(read.sides, row.at));
-  const cells = filledCells(row).map((cell) => ({ cell, quad: panelCorners(row, lay, cell) }));
-  return { row, lay, cells };
+  const ground = groundUnder(read.sides, row.at);
+  const lay = rowLayOf(row, size, ground);
+  const cells = filledCells(row).map((cell) => {
+    const quad = panelCorners(row, lay, cell);
+    return { cell, standing: { row, ground, quad, lying: onSurface(ground, quad) } };
+  });
+  return { row, cells };
 }
 
 /** The panels of some rows, for the rows near them to ask. */
 function nearOf(placed: readonly Placed[]): NearIndex<Standing> {
   const near = new NearIndex<Standing>(CELL_M);
-  for (const { row, cells } of placed) {
-    for (const { quad } of cells) near.add(quad, { row: row.id, quad });
-  }
+  for (const { cells } of placed)
+    for (const { standing } of cells) near.add(standing.quad, standing);
   return near;
 }
 
 function faultsIn(
-  input: FaultInput,
-  reads: ReadonlyMap<string, RoofRead>,
+  reading: Reading,
   placed: Placed,
   nears: readonly NearIndex<Standing>[],
 ): PanelFault[] {
-  const read = reads.get(placed.row.on) as RoofRead;
-  return placed.cells.flatMap(({ cell, quad }): PanelFault[] => {
-    const fault = faultOf(input, read, placed, quad, nears);
+  const read = reading.reads.get(placed.row.on) as RoofRead;
+  return placed.cells.flatMap(({ cell, standing }): PanelFault[] => {
+    const fault = faultOf(reading, read, placed, standing, nears);
     return fault === null ? [] : [{ row: placed.row.id, cell, ...fault }];
   });
 }
@@ -248,13 +271,13 @@ function faultsIn(
  * the others still stand where they are.
  */
 export function panelFaultsOf(input: FaultInput, only?: ReadonlySet<string>): PanelFault[] {
-  const reads = readsOf(input);
+  const reading = { input, nearerM: NEARER_M, reads: readsOf(input) };
   const placed = (input.document.panels?.rows ?? []).flatMap(
-    (row) => placedRow(input, reads, row) ?? [],
+    (row) => placedRow(reading, row) ?? [],
   );
   const near = nearOf(placed);
   return placed.flatMap((each) =>
-    only !== undefined && !only.has(each.row.id) ? [] : faultsIn(input, reads, each, [near]),
+    only !== undefined && !only.has(each.row.id) ? [] : faultsIn(reading, each, [near]),
   );
 }
 
@@ -263,21 +286,26 @@ export type RowsCheck = (rows: readonly PanelRow[], enough?: number) => PanelFau
 
 /**
  * The check of the rows in hand, ready for every move of a drag: the roofs and the rows that stay are
- * read once, then each place they are asked about costs those rows alone.
+ * read once, then each place they are asked about costs those rows alone. `nearerM`: how much nearer than
+ * its panels' gap one may stand to another; a row the studio puts down comes less near than a hand's.
  */
-export function rowsCheckOf(input: FaultInput, hand: ReadonlySet<string>): RowsCheck {
-  const reads = readsOf(input);
+export function rowsCheckOf(
+  input: FaultInput,
+  hand: ReadonlySet<string>,
+  nearerM = NEARER_M,
+): RowsCheck {
+  const reading = { input, nearerM, reads: readsOf(input) };
   const others = (input.document.panels?.rows ?? []).flatMap((row) =>
-    hand.has(row.id) ? [] : (placedRow(input, reads, row) ?? []),
+    hand.has(row.id) ? [] : (placedRow(reading, row) ?? []),
   );
   const near = nearOf(others);
   return (rows, enough = Number.POSITIVE_INFINITY) => {
-    const placed = rows.flatMap((row) => placedRow(input, reads, row) ?? []);
+    const placed = rows.flatMap((row) => placedRow(reading, row) ?? []);
     // One row never meets itself: only several are read against one another.
     const nears = placed.length > 1 ? [near, nearOf(placed)] : [near];
     const faults: PanelFault[] = [];
     for (const each of placed) {
-      faults.push(...faultsIn(input, reads, each, nears));
+      faults.push(...faultsIn(reading, each, nears));
       if (faults.length > enough) break;
     }
     return faults;

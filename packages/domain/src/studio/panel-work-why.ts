@@ -153,7 +153,8 @@ function inShade(read: Read): Found | null {
   const sun = sunMapOf(work, room, Math.min(...lows));
   const share = sun.at(asked.at);
   if (share >= limit) return null;
-  const taken = [...room.blocks, ...roundRows(rows, asked.kinds, room.ground, 0)];
+  const { gapM } = work.input.panel;
+  const taken = [...room.blocks, ...roundRows(rows, asked.kinds, room.ground, 0, gapM)];
   const free = freeGroundAt(
     asked.at,
     room.usable,
@@ -170,8 +171,11 @@ const litOn = ({ work, asked, room, hold }: Read, isLit: (at: GroundPoint) => bo
 /** Nothing is in the way yet: the free ground there, and whether one panel alone fits on it. */
 function stillOpen(read: Read): Found {
   const { asked, work, room, rows } = read;
+  const { gapM } = work.input.panel;
   const ringsOf = (wayM: number) =>
-    [...room.blocks, ...roundRows(rows, asked.kinds, room.ground, wayM)].map(({ ring }) => ring);
+    [...room.blocks, ...roundRows(rows, asked.kinds, room.ground, wayM, gapM)].map(
+      ({ ring }) => ring,
+    );
   const taken = ringsOf(wayOf(work.input.document, work.input.panel));
   const one = oneAlone(read, taken);
   if (one.kind === 'sun_side') return onSunSide(read, one.side);

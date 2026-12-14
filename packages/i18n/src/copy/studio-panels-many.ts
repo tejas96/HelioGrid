@@ -17,7 +17,7 @@ const MANY = {
   askShort: /*i18n*/ { id: 'Drag a box over the rows' },
   pickAll: /*i18n*/ { id: 'Pick all' },
   of: /*i18n*/ { id: '{count, number} rows' },
-  figures: /*i18n*/ { id: '{count, plural, one {# panel} other {# panels}}, {kwp} kWp' },
+  figures: /*i18n*/ { id: '{count, plural, one {# panel} other {# panels}}, {kwp}\u00a0kWp' },
   delete: /*i18n*/ { id: 'Delete the rows' },
   add: /*i18n*/ { id: 'Add panels' },
   slide: /*i18n*/ { id: 'Slide over the squares' },

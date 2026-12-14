@@ -77,6 +77,11 @@
   backdrop-filter: none;
 }
 
+/* A mark *Back to Panels* would cover steps out of sight (`useClearOfBack`). */
+.hg-studio [data-under-back] {
+  visibility: hidden;
+}
+
 /* A bare job pill's worded buttons stand as high as the foot's note, keeping their 44px target. */
 .hg-studio .hg-studio-bar[data-kind="pill"] .hg-button {
   block-size: var(--studio-bar);

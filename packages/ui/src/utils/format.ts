@@ -21,6 +21,7 @@ import {
   formatRoofSlope,
   formatTime,
   formatWeekday,
+  formatWithUnit,
   IN_FORMATS,
   type MeasurementSystem,
   type MinorUnits,
@@ -55,6 +56,8 @@ export interface MarketFormat {
   /** The bound pack, so a consumer reads `pack.taxIdLabel` or `pack.phone` without a fallback. */
   pack: FormatPack;
   number: (value: Numberish, options?: NumberOptions) => string;
+  /** A figure with a unit every reader reads alike, never parted from it: `585 W`, `24 kWp`, `50 mm`. */
+  withUnit: (value: Numberish, unit: string, options?: NumberOptions) => string;
   money: (value: Numberish, options?: { fractionDigits?: number }) => string;
   /**
    * A whole-minor-unit amount (`MinorUnits`) printed TO the minor unit — the equation's figures, a
@@ -133,6 +136,7 @@ export function createFormat(
   return {
     pack,
     number: (value, options) => formatNumber(pack, value, options),
+    withUnit: (value, unit, options) => formatWithUnit(pack, value, unit, options),
     money: (value, options) => formatMoney(pack, value, { digits: options?.fractionDigits }),
     amount: (value) => formatMinorUnits(pack, value),
     amountPlain: (value, beside) => formatMinorUnitsPlainly(pack, value, beside),

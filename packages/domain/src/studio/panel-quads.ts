@@ -1,4 +1,4 @@
-import type { GroundPoint } from './ground';
+import { type GroundPoint, ringBox } from './ground';
 
 /**
  * Four-cornered places on the ground and what meets them (`T-M05-004`): a panel seen from above
@@ -53,7 +53,10 @@ export function lineThrough(
   return true;
 }
 
-/** Whether two convex rings share ground, deeper than `slack` metres. */
+/**
+ * Whether two convex rings share ground, deeper than `slack` metres; below nought, whether they stand no
+ * farther apart than that.
+ */
 export function ringsMeet(one: Quad, other: Quad, slack = TOUCHING_M): boolean {
   return !apartBy(one, other, slack) && !apartBy(other, one, slack);
 }
@@ -138,13 +141,11 @@ export class NearIndex<Item> {
   private readonly cells = new Map<string, Item[]>();
   constructor(private readonly cellM: number) {}
 
-  private keysOf(ring: Quad): string[] {
-    const es = ring.map((p) => p.east);
-    const ns = ring.map((p) => p.north);
+  private keysOf(ring: Quad, aroundM = 0): string[] {
+    const { west, east, south, north } = ringBox(ring, aroundM);
     const keys: string[] = [];
-    const last = { e: Math.max(...es) / this.cellM, n: Math.max(...ns) / this.cellM };
-    for (let e = Math.floor(Math.min(...es) / this.cellM); e <= last.e; e++) {
-      for (let n = Math.floor(Math.min(...ns) / this.cellM); n <= last.n; n++)
+    for (let e = Math.floor(west / this.cellM); e <= east / this.cellM; e++) {
+      for (let n = Math.floor(south / this.cellM); n <= north / this.cellM; n++)
         keys.push(`${e},${n}`);
     }
     return keys;
@@ -158,8 +159,9 @@ export class NearIndex<Item> {
     }
   }
 
-  near(ring: Quad): ReadonlySet<Item> {
-    return new Set(this.keysOf(ring).flatMap((key) => this.cells.get(key) ?? []));
+  /** What may lie within `aroundM` of a ring. */
+  near(ring: Quad, aroundM = 0): ReadonlySet<Item> {
+    return new Set(this.keysOf(ring, aroundM).flatMap((key) => this.cells.get(key) ?? []));
   }
 }
 

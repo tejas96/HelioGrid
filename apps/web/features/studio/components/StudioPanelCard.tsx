@@ -76,7 +76,7 @@ function CardFits({ card, words }: { card: PanelCard; words: StudioCanvasWords['
   return (
     <span className="hg-panel-card-fits">
       <span className="hg-panel-card-count">{words.fits(card.fits)}</span>
-      <span className="hg-panel-figure">{format.number(card.kwp)} kWp</span>
+      <span className="hg-panel-figure">{format.withUnit(card.kwp, 'kWp')}</span>
     </span>
   );
 }
@@ -103,6 +103,7 @@ export function StudioPanelCard({
   onPick: () => void;
   onKey: (key: string) => boolean;
 }) {
+  const format = useFormat();
   const picked = picker.picked?.key === card.key;
   const { watt } = card.spec;
   return (
@@ -121,7 +122,9 @@ export function StudioPanelCard({
           <ShellGlyph name="star" size="sm" tone="current" />
         </span>
       ) : null}
-      <span className="hg-panel-card-watts">{watt === null ? card.model : `${watt} W`}</span>
+      <span className="hg-panel-card-watts">
+        {watt === null ? card.model : format.withUnit(watt, 'W')}
+      </span>
       <CardFacts card={card} words={words} />
       <CardMarks card={card} picker={picker} words={words} />
       <CardFits card={card} words={words} />

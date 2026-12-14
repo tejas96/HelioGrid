@@ -4,7 +4,7 @@ import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { useFormat } from '@heliogrid/ui';
 import { useMemo, useRef } from 'react';
 import type { MarkBox } from './row-handle-place';
-import type { RowMarksFacts } from './StudioRowMarks';
+import type { RowMarksFacts } from './row-marks-layer';
 
 /** The Panels step as the scene takes it: what it draws, and what the marks round a row say and do. */
 export interface PanelsInScene {

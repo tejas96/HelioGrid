@@ -5,11 +5,12 @@ import type { RowDraft } from './panel-layout';
 import { lowsOn, turnOn } from './panel-offers-ask';
 import { insideRings, liesIn, meetsShape } from './panel-quads';
 import { panelSizeOf, type RowLay, rowCorners, rowLayOf } from './panel-rows';
+import { SETTLED_NEARER_M } from './panel-settle';
 import { type SunSide, sunSidesOn } from './panel-sun-side';
 import { walkedBeside } from './panel-way-floor';
 import { closesNothing, rowsInPart } from './panel-way-near';
 import { winterShadeAmong } from './panel-winter-clear';
-import { winterThrowsOf } from './panel-winter-gap';
+import { keepsWinterGap, winterThrowsOf } from './panel-winter-gap';
 import { placesInLine } from './panel-work-lines';
 import type { Read } from './panel-work-read';
 import type { PanelRow } from './panels';
@@ -17,8 +18,8 @@ import { panelsOf } from './panels-edit';
 
 /**
  * *Add one panel* (`T-M05-004`): one alone where no two fit, as near the place pressed as it goes. It
- * keeps a layout's own rules: the winter gap to each row and to a thing that needs the sun, and the line
- * of the rows beside it.
+ * keeps a layout's own rules: the winter gap to each row, save where a person has the rows closer, and to
+ * a thing that needs the sun, and the line of the rows beside it.
  */
 
 /** How far from the place it is looked for, and in which steps, in metres. */
@@ -87,6 +88,7 @@ function asksOf({ work, asked, room, rows }: Read, { row, ways }: ReturnType<typ
       document: { ...document, panels: { ...panelsOf(document), kinds, rows: near } },
     },
     new Set(),
+    SETTLED_NEARER_M,
   );
   const beside = (each: Pick<PanelRow, 'hold' | 'low'>) =>
     walkedBeside(each.hold, each.low.metres, panel);
@@ -99,7 +101,7 @@ function asksOf({ work, asked, room, rows }: Read, { row, ways }: ReturnType<typ
     // On a slope the panels lie in one plane.
     winter: winterShadeAmong(
       winterThrowsOf(place, panel, year)(row.turnDeg),
-      room.side === null ? rows : [],
+      room.side === null && keepsWinterGap(asked.ask) ? rows : [],
       kinds,
     ),
     lined: { rows: near, kinds, ground: room.ground },

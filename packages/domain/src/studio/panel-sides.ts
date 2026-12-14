@@ -1,5 +1,6 @@
+import type { GroundPoint } from './ground';
 import type { RoofOfferSide } from './panel-layout';
-import { farFromRing, quadMiddle } from './panel-quads';
+import { farFromRing, insideRings, quadMiddle } from './panel-quads';
 import type { PanelRoom } from './panel-room';
 import { panelSizeOf } from './panel-rows';
 import type { PanelKind } from './panels';
@@ -35,6 +36,14 @@ export function holdsPanel(room: PanelRoom, kind: PanelKind): boolean {
 /** A side that makes less than the market's share of what the best one makes starts off. */
 export const underLimit = (share: number, best: number, limitPercent: number): boolean =>
   share < (best * limitPercent) / 100 - 1e-9;
+
+/** The sides a person turned off, as the maths asks of each; `null`: nobody chose, so the sun does. */
+export function offBy(
+  sidesOff: readonly GroundPoint[] | undefined,
+): ((room: PanelRoom) => boolean) | null {
+  if (sidesOff === undefined) return null;
+  return (room) => sidesOff.some((at) => insideRings(at, room.usable));
+}
 
 /** A side of a roof with the panels that fit on it. */
 export interface SideLaid {

@@ -23,7 +23,7 @@ function useNumberText(units: MeasurementSystem) {
     if (key !== 'gap') return format.roofLength(value, units, false);
     return units === 'imperial'
       ? format.fineLength(value, units)
-      : `${format.number(value * MM_PER_M, { maximumFractionDigits: 0 })} mm`;
+      : format.withUnit(value * MM_PER_M, 'mm', { maximumFractionDigits: 0 });
   };
 }
 

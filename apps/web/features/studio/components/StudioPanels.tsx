@@ -4,10 +4,11 @@ import type { ThemePalette } from '@heliogrid/theme';
 import { memo, useMemo } from 'react';
 import type { ChromeRoom } from '../hooks/use-chrome-room';
 import { usePanelMaterials, usePanelShapes } from './panel-materials';
+import type { RowMarksFacts } from './row-marks-layer';
 import { PanelRows } from './StudioPanelRows';
 import { StudioPanelSun } from './StudioPanelSun';
 import { StudioPanelsFloor } from './StudioPanelsFloor';
-import { type RowMarksFacts, StudioRowMarks } from './StudioRowMarks';
+import { StudioRowMarks } from './StudioRowMarks';
 import { StudioRowsPicked } from './StudioRowsPicked';
 import { StudioSafety } from './StudioSafety';
 

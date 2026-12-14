@@ -7,6 +7,7 @@ import { GOOGLE_MAPS_KEY } from '../../../lib/env';
 import { useCanvasFrame } from '../hooks/use-canvas-frame';
 import { useCanvasLidar } from '../hooks/use-canvas-lidar';
 import { useChromeRoom } from '../hooks/use-chrome-room';
+import { useClearOfBack } from '../hooks/use-clear-of-back';
 import { useDrawPress } from '../hooks/use-draw-press';
 import { useFootSlot } from '../hooks/use-foot-slot';
 import { useKeyboardRoom } from '../hooks/use-keyboard-room';
@@ -85,6 +86,7 @@ export function StudioCanvas({
   const footHolder = footHolderNow(studio, phoneFoot);
   const { top, bottom, room } = useChromeRoom(footRoomKey(studio, footHolder), frame);
   useKeyboardRoom(frame);
+  useClearOfBack(frame, studio.panels.leadsBack);
   const { picture, editing, moves, view, light, roofStep, road } = studio;
   // An upright phone's street photo holds the foot: the map is framed above it.
   const boxed = phoneFoot && road.view.open === 'beside';
@@ -151,15 +153,12 @@ export function StudioCanvas({
           {...press}
         >
           <StudioScene
-            picture={picture}
-            view={view}
+            {...{ picture, view, palette, still }}
             light={light ?? NOON_OVERHEAD}
-            palette={palette}
             objects={objectsScene}
             panels={panelsScene}
             measure={measureScene}
             free={free}
-            still={still}
             heldView={heldView}
             pinLabel={pin}
             fallback={told.noScene}

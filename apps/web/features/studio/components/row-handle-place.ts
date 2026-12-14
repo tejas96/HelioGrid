@@ -38,6 +38,32 @@ export const barsOver = (
 export const overlaps = (a: MarkBox, b: MarkBox) =>
   Math.abs(a.x - b.x) < a.halfX + b.halfX && Math.abs(a.y - b.y) < a.halfY + b.halfY;
 
+/** A mark this near another touches it, in CSS pixels. */
+const CLEAR_PX = 4;
+
+/** How much further out along its own way a mark stands to touch none of these. */
+export function outPast(
+  { x, y, way, halfX, halfY }: MarkBox & { readonly way: number },
+  taken: readonly MarkBox[],
+): number {
+  const [east, down] = [Math.cos(way), Math.sin(way)];
+  const past = (from: number, step: number, half: number) =>
+    step === 0 ? Number.POSITIVE_INFINITY : (half - Math.sign(step) * from) / Math.abs(step);
+  // Twice round: one box passed may lead into another before it.
+  return [...taken, ...taken].reduce((out, box) => {
+    const at = { x: x + out * east, y: y + out * down, halfX, halfY };
+    const round = { ...box, halfX: box.halfX + CLEAR_PX, halfY: box.halfY + CLEAR_PX };
+    if (!overlaps(at, round)) return out;
+    return (
+      out +
+      Math.min(
+        past(at.x - box.x, east, round.halfX + halfX),
+        past(at.y - box.y, down, round.halfY + halfY),
+      )
+    );
+  }, 0);
+}
+
 type ScenePoint = readonly [number, number, number];
 interface Size {
   readonly width: number;

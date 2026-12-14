@@ -23,6 +23,10 @@ const LEAST_SUN_DEG = 1;
 
 export type WinterGap = (riseM: number, turnDeg: number) => number;
 
+/** Whether a roof's rows keep out of each other's winter shade: not where a person has them closer. */
+export const keepsWinterGap = ({ closer }: { readonly closer?: boolean }): boolean =>
+  closer !== true;
+
 /** The sun at one of those hours: how far a metre of height throws its shade, and where it stands. */
 interface WinterSun {
   readonly run: number;

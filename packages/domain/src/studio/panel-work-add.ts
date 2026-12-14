@@ -5,12 +5,15 @@ import { rowsCheckOf } from './panel-faults';
 import { houseTurnOf, lowOf } from './panel-holds';
 import { tiltOf } from './panel-lay';
 import type { RowDraft } from './panel-layout';
+import { meetsShape } from './panel-quads';
 import { startHoldOf } from './panel-room';
-import { panelSizeOf, rowLayOf } from './panel-rows';
+import { panelSizeOf, rowCorners, rowLayOf } from './panel-rows';
+import { SETTLED_NEARER_M } from './panel-settle';
 import { type RowSurface, rowSurfaceOf } from './panel-stand';
+import { roundRows } from './panel-stays';
 import { shadesSunThing } from './panel-sun-side';
 import { winterShadeAmong } from './panel-winter-clear';
-import { winterThrowsOf } from './panel-winter-gap';
+import { keepsWinterGap, winterThrowsOf } from './panel-winter-gap';
 import { handRoundOf, rowPulledAt } from './panel-work-hand';
 import { placesInLine } from './panel-work-lines';
 import type { HandDesign } from './panel-work-ready';
@@ -22,8 +25,8 @@ import { roofsWorked } from './roof-worked';
 /**
  * One panel or a block of them where a person taps (`T-M05-004`, S32): as the rows beside it stand, else
  * as the roof holds its panels, and in the free place nearest to the tap: one that keeps the winter gap to
- * each row and to a thing that needs the sun, in line with the rows beside it. It asks no map, so it still
- * works where a layout could not be had.
+ * each row — a person's own way where the rows stand closer — and to a thing that needs the sun, in line
+ * with the rows beside it. It asks no map, so it still works where a layout could not be had.
  */
 
 export interface AddAsk {
@@ -105,21 +108,28 @@ export function rowAddedNear(design: HandDesign, ask: AddAsk): RowDraft | null {
     ...{ ...manner, id: ADDED, on: ask.on, kind: ask.kind.id, form: 'row', across, up, way },
     ...{ out: [], at: savedPoint(ask.at), setBy: 'person' },
   };
-  const check = rowsCheckOf({ document, facts, panel, scene }, new Set([ADDED]));
+  const check = rowsCheckOf({ document, facts, panel, scene }, new Set([ADDED]), SETTLED_NEARER_M);
   const lay = rowLayOf(row, size, ground);
-  const { kinds } = panelsOf(document);
+  const { kinds, setups } = panelsOf(document);
+  const wayM = wayOf(document, panel);
+  const keepsGap = keepsWinterGap(setups.find(({ on }) => on === ask.on) ?? {});
   // On a slope the panels lie in one plane: none shades the next.
+  const level = side === null ? beside : [];
   const winter = winterShadeAmong(
     winterThrowsOf(place, panel, design.year)(row.turnDeg),
-    side === null ? beside : [],
+    keepsGap ? level : [],
     kinds,
   );
+  // Rows a person has closer still leave a way between them.
+  const ways = roundRows(keepsGap ? [] : level, kinds, ground, wayM, panel.gapM);
   const onSunSide = side === null ? shadesSunThing({ ...design, document })(row, lay) : () => false;
   const fits = (at: GroundPoint) => {
     const there = { ...row, at };
-    return !winter.meets(there, lay) && !onSunSide(at) && check([there]).length === 0;
+    const corners = rowCorners(there, lay);
+    if (winter.meets(there, lay) || ways.some(({ ring }) => meetsShape(corners, ring)))
+      return false;
+    return !onSunSide(at) && check([there]).length === 0;
   };
-  const wayM = wayOf(document, panel);
   const groundUnder = () => ground;
   const round = handRoundOf({ document, facts, groundUnder, wayM, beside: new Set() }, row);
   const pulled = round === null ? ask.at : rowPulledAt(round, ask.at, PULL_M).at;

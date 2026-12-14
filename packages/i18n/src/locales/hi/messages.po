@@ -724,8 +724,8 @@ msgstr "{count, plural, one {# पैनल {high} ऊपर है। फ़्
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-place.ts:154
-msgid "{count, plural, one {# panel, {kwp} kWp} other {# panels, {kwp} kWp}}"
-msgstr "{count, plural, one {# पैनल, {kwp} kWp} other {# पैनल, {kwp} kWp}}"
+msgid "{count, plural, one {# panel, {kwp} kWp} other {# panels, {kwp} kWp}}"
+msgstr "{count, plural, one {# पैनल, {kwp} kWp} other {# पैनल, {kwp} kWp}}"
 
 #. js-lingui-explicit-id
 #: src/copy/proposal-parts.ts:28
@@ -741,8 +741,8 @@ msgstr "{watts} Wp के {count, plural, one {# पैनल} other {# पै�
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-many.ts:20
-msgid "{count, plural, one {# panel} other {# panels}}, {kwp} kWp"
-msgstr "{count, plural, one {# पैनल} other {# पैनल}}, {kwp} kWp"
+msgid "{count, plural, one {# panel} other {# panels}}, {kwp} kWp"
+msgstr "{count, plural, one {# पैनल} other {# पैनल}}, {kwp} kWp"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-many.ts:11
@@ -1859,18 +1859,18 @@ msgstr "{kind}, {count, plural, one {# चीज़} other {# चीज़ें
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-card.ts:44
-msgid "{kw} kW"
-msgstr "{kw} kW"
+msgid "{kw} kW"
+msgstr "{kw} kW"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-card.ts:32
-msgid "{kwh} kWh"
-msgstr "{kwh} kWh"
+msgid "{kwh} kWh"
+msgstr "{kwh} kWh"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-card.ts:31
-msgid "{kwh} kWh a year"
-msgstr "साल में {kwh} kWh"
+msgid "{kwh} kWh a year"
+msgstr "साल में {kwh} kWh"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-lidar.ts:83
@@ -1884,8 +1884,8 @@ msgstr "साल में {kwh} kWh/kWp · {share}"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-row.ts:13
-msgid "{kwp} kWp, {tilt}°"
-msgstr "{kwp} kWp, {tilt}°"
+msgid "{kwp} kWp, {tilt}°"
+msgstr "{kwp} kWp, {tilt}°"
 
 #. js-lingui-explicit-id
 #: src/copy/company-profile.ts:29
@@ -3555,8 +3555,8 @@ msgstr "{size} kWh बैटरी"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-card.ts:45
-msgid "{size}, about {kwh} kWh a year"
-msgstr "{size}, साल में लगभग {kwh} kWh"
+msgid "{size}, about {kwh} kWh a year"
+msgstr "{size}, साल में लगभग {kwh} kWh"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-canvas.ts:67
@@ -4733,8 +4733,8 @@ msgstr "पहली किस्त मिलने के बाद लगभ�
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-card.ts:154
-msgid "about {kwh} kWh a year"
-msgstr "साल में लगभग {kwh} kWh"
+msgid "about {kwh} kWh a year"
+msgstr "साल में लगभग {kwh} kWh"
 
 #. js-lingui-explicit-id
 #: src/copy/proposal-builder-steps-rest.ts:141
@@ -8035,13 +8035,13 @@ msgstr "प्रोजेक्ट आगे बढ़ा तो बंद ह�
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-place.ts:129
-msgid "Closer rows give {kwh} kWh more a year"
-msgstr "पास की कतारें: साल में {kwh} kWh ज़्यादा"
+msgid "Closer rows give {kwh} kWh more a year"
+msgstr "पास की कतारें: साल में {kwh} kWh ज़्यादा"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-place.ts:128
-msgid "Closer rows give about {kwh} kWh more a year."
-msgstr "पास की कतारें साल में लगभग {kwh} kWh ज़्यादा देंगी।"
+msgid "Closer rows give about {kwh} kWh more a year."
+msgstr "पास की कतारें साल में लगभग {kwh} kWh ज़्यादा देंगी।"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-objects.ts:126
@@ -14048,12 +14048,12 @@ msgid "Lift room"
 msgstr "लिफ्ट रूम"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:158
+#: src/copy/studio-panels-place.ts:160
 msgid "Lift rows over the tanks"
 msgstr "टंकियों के ऊपर कतारें उठाएँ"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:160
+#: src/copy/studio-panels-place.ts:162
 msgid "Lift rows over what stands there"
 msgstr "वहाँ की चीज़ों के ऊपर कतारें उठाएँ"
 
@@ -14063,12 +14063,12 @@ msgid "Lift the design"
 msgstr "डिज़ाइन ऊपर उठाएँ"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:163
+#: src/copy/studio-panels-place.ts:165
 msgid "Lift the lower panels"
 msgstr "नीचे वाले पैनल उठाएँ"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:162
+#: src/copy/studio-panels-place.ts:164
 msgid "Lift the lower roof’s panels"
 msgstr "नीची छत के पैनल ऊपर उठाएँ"
 
@@ -15218,7 +15218,7 @@ msgid "Measure"
 msgstr "नापें"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:155
+#: src/copy/studio-panels-place.ts:157
 msgid "Measure the roof"
 msgstr "छत नापें"
 
@@ -19380,7 +19380,7 @@ msgid "Out of stock"
 msgstr "स्टॉक में नहीं"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:167
+#: src/copy/studio-panels-place.ts:169
 msgid "Out of the wall’s shade. An engineer signs."
 msgstr "दीवार की छाया से बाहर। इंजीनियर के हस्ताक्षर चाहिए।"
 
@@ -19406,13 +19406,13 @@ msgstr "मुंडेर के बाहर"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-lines.ts:38
-msgid "Over {kw} kW: the power company checks first"
-msgstr "{kw} kW से ज़्यादा: बिजली कंपनी पहले जाँचती है"
+msgid "Over {kw} kW: the power company checks first"
+msgstr "{kw} kW से ज़्यादा: बिजली कंपनी पहले जाँचती है"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-lines.ts:35
-msgid "Over {kw} kW. The power company must check first, up to {days} days."
-msgstr "{kw} kW से ज़्यादा। बिजली कंपनी पहले जाँच करेगी, {days} दिन तक।"
+msgid "Over {kw} kW. The power company must check first, up to {days} days."
+msgstr "{kw} kW से ज़्यादा। बिजली कंपनी पहले जाँच करेगी, {days} दिन तक।"
 
 #. js-lingui-explicit-id
 #: src/copy/plan-selection.ts:105
@@ -19431,16 +19431,16 @@ msgstr "दोनों भुजाओं के ऊपर"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-card.ts:52
-msgid "Over the {kw} kW load"
-msgstr "{kw} kW लोड से ज़्यादा"
+msgid "Over the {kw} kW load"
+msgstr "{kw} kW लोड से ज़्यादा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:159
+#: src/copy/studio-panels-place.ts:161
 msgid "Over the tanks"
 msgstr "टंकियों के ऊपर"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:161
+#: src/copy/studio-panels-place.ts:163
 msgid "Over what stands there"
 msgstr "वहाँ की चीज़ों के ऊपर"
 
@@ -23838,7 +23838,7 @@ msgid "Shadow analysis"
 msgstr "छाया विश्लेषण"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:157
+#: src/copy/studio-panels-place.ts:159
 msgid "Shady places"
 msgstr "छाया वाली जगह"
 
@@ -24915,8 +24915,8 @@ msgstr "रहेगा"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-card.ts:51
-msgid "Stays inside the {kw} kW load"
-msgstr "{kw} kW लोड के अंदर रहता है"
+msgid "Stays inside the {kw} kW load"
+msgstr "{kw} kW लोड के अंदर रहता है"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-objects.ts:159
@@ -25475,7 +25475,7 @@ msgid "Talk to us"
 msgstr "हमसे बात करें"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:166
+#: src/copy/studio-panels-place.ts:168
 msgid "Tall frame. An engineer signs."
 msgstr "ऊँचा फ़्रेम। इंजीनियर के हस्ताक्षर चाहिए।"
 
@@ -26739,8 +26739,8 @@ msgstr "लिंक लोड नहीं हुए"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-lines.ts:42
-msgid "The load goes from {from} to {to} kW. The fixed charge can go up."
-msgstr "लोड {from} से {to} kW होगा। फ़िक्स्ड चार्ज बढ़ सकता है।"
+msgid "The load goes from {from} to {to} kW. The fixed charge can go up."
+msgstr "लोड {from} से {to} kW होगा। फ़िक्स्ड चार्ज बढ़ सकता है।"
 
 #. js-lingui-explicit-id
 #: src/copy/site-details.ts:40
@@ -26828,7 +26828,7 @@ msgid "The other record waits unassigned, outside your list. Someone who can see
 msgstr "दूसरा रिकॉर्ड किसी को सौंपा नहीं गया है और आपकी सूची से बाहर है। जिसे दोनों दिखते हों, जैसे मालिक, वह इन्हें मिला सकता है।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:164
+#: src/copy/studio-panels-place.ts:166
 msgid "The outline is from a photo, so {gap} stays spare."
 msgstr "रूपरेखा फ़ोटो से है, इसलिए {gap} खाली रहता है।"
 
@@ -27643,7 +27643,7 @@ msgid "These are not coordinates. The latitude is from −90 to 90. The longitud
 msgstr "ये निर्देशांक नहीं हैं। अक्षांश −90 से 90 तक होता है। देशांतर −180 से 180 तक होता है।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:165
+#: src/copy/studio-panels-place.ts:167
 msgid "These get {from} to {to} % of their sun."
 msgstr "इन्हें अपनी धूप का {from} से {to} % मिलता है।"
 
@@ -27704,8 +27704,8 @@ msgstr "उन्होंने बताया कि {company} का आम�
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-cut.ts:36
-msgid "They stand on another row."
-msgstr "वे दूसरी कतार पर हैं।"
+msgid "They stand on another row, or too near it."
+msgstr "वे दूसरी कतार पर हैं, या उसके बहुत पास।"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-cut.ts:35
@@ -29450,7 +29450,7 @@ msgstr "इसके बजाय मेरा नंबर इस्तेम�
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-card.ts:74
-#: src/copy/studio-panels-place.ts:156
+#: src/copy/studio-panels-place.ts:158
 msgid "Use shady places"
 msgstr "छाया वाली जगह भी लें"
 

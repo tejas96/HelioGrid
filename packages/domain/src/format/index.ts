@@ -98,6 +98,7 @@ export {
   formatRoofHeight,
   formatRoofLength,
   formatRoofSlope,
+  formatWithUnit,
   metresOfFeetAndInches,
   PROCUREMENT_SYSTEM,
   resolveMeasurementSystem,

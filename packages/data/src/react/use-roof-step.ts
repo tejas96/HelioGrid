@@ -297,6 +297,6 @@ export function useRoofStep({
   const startFaces = (roof: number) => act({ kind: 'draw_faces', roof, magnet: magnet() });
   // The magnet as it works now (resting while Alt is held); startFaces: draw roof `roof`'s faces.
   const { numbersNow } = numbers;
-  const keepLength = lengthKeeper(act, step, units);
+  const keepLength = lengthKeeper(act, step, units, editable);
   return { view, moves, step, act, magnetNow: () => magnet(), startFaces, numbersNow, keepLength };
 }

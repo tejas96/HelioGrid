@@ -6,13 +6,13 @@ import { roomLaid } from './panel-lay';
 import type { PickedPanel, RoofOffer, RowDraft } from './panel-layout';
 import { lowsOn, otherAsks, type RoofAsk, turnOn } from './panel-offers-ask';
 import { type OrderRow, panelsInOrder, worthAfterOf } from './panel-pick';
-import { insideRings } from './panel-quads';
 import { type PanelRoom, panelRoomsOf, type RoofRooms, type RoomsAs } from './panel-room';
 import type { RoomInput } from './panel-room-blocks';
 import { filledCells, panelCorners, panelSizeOf, rowLayOf } from './panel-rows';
 import { rowsWithout } from './panel-rows-cut';
-import { sidesOf } from './panel-sides';
-import { roundRows } from './panel-stays';
+import { rowsSettled } from './panel-settle';
+import { offBy, sidesOf } from './panel-sides';
+import { roundRows, staysOn } from './panel-stays';
 import {
   planeShareBySun,
   type RowStanding,
@@ -129,18 +129,20 @@ function laidIn(work: OfferWork, rooms: RoofRooms, room: PanelRoom, ask: RoofAsk
   const wayM = wayOf(work.input.document, work.input.panel);
   const lows = lowsOn(work.input, rooms, ask, hold);
   const more = acrossOf(work.input, room, hold, turnDeg);
-  return roomLaid({
+  const [stays, kinds, { ground }] = [ask.stays ?? [], kindsWith(work, kind), room];
+  const rows = roomLaid({
     ...{ kind, hold, lie: ask.lie, flatOn, turnDeg, lows, facts: panel, wayM },
     edgeShut: ask.toEdge !== true && edgeShutOn(work.input, room.roof),
     room: ask.within === undefined ? room : roomWithin(room, ask.within),
     ...(ask.way === undefined ? {} : { way: ask.way }),
     winterGap: work.winterGap,
-    more: [...more, ...roundRows(ask.stays ?? [], kindsWith(work, kind), room.ground, wayM)],
+    more: [...more, ...roundRows(stays, kinds, ground, wayM, panel.gapM)],
     sunSides: sunSidesOn(work, room, ask.lie, flatOn),
     sun: sunMapOf(work, room, Math.min(...lows)),
     shady: ask.shady === true,
     closer: ask.closer === true,
   }).map((row) => standingOf(work, room, row, kind));
+  return rowsSettled(rows, staysOn(stays, kinds, ground));
 }
 
 function standingOf(work: OfferWork, room: PanelRoom, row: RowDraft, kind: PanelKind): RowStanding {
@@ -154,13 +156,6 @@ function standingOf(work: OfferWork, room: PanelRoom, row: RowDraft, kind: Panel
   };
 }
 
-/** The sides a person turned off, as the maths asks of each; `null`: nobody chose, so the sun does. */
-const offBy = (ask: RoofAsk): ((room: PanelRoom) => boolean) | null => {
-  const { sidesOff } = ask;
-  if (sidesOff === undefined) return null;
-  return (room) => sidesOff.some((at) => insideRings(at, [...room.usable]));
-};
-
 /** Every room of a roof laid, and which of its sides are on. */
 function roomsLaid(work: OfferWork, rooms: RoofRooms, ask: RoofAsk, kind: PanelKind) {
   const laid = rooms.rooms.map((room) => ({ room, rows: laidIn(work, rooms, room, ask, kind) }));
@@ -172,7 +167,7 @@ function roomsLaid(work: OfferWork, rooms: RoofRooms, ask: RoofAsk, kind: PanelK
     })),
     work.planeShare,
     work.input.panel.sideLimitPercent,
-    offBy(ask),
+    offBy(ask.sidesOff),
     kind,
   );
   const off = new Set(sides.filter((side) => side.off).map((side) => side.side));
@@ -221,17 +216,18 @@ function roofLaid(work: OfferWork, rooms: RoofRooms, ask: RoofAsk, kind: PanelKi
     ask.hold,
   );
   const { sides, standing: laid } = roomsLaid(work, rooms, ask, kind);
-  const flat = rooms.rooms.some((room) => room.side === null);
+  const level = rooms.rooms.find((room) => room.side === null);
   const empty = rooms.none === null && sides.every((side) => side.fits === 0) && laid.length === 0;
   const none: RoofOffer = {
     ...{ on: rooms.on, none: rooms.none, hold, sides, noWayUp: false, shut: 0 },
-    openEdge: flat && laid.length > 0 && openEdgeOn(work.input, rooms.roof),
+    openEdge: level !== undefined && laid.length > 0 && openEdgeOn(work.input, rooms.roof),
     tight: empty ? emptyOf(work, rooms, ask, kind) : null,
-    wallUnchecked: flat && laid.length > 0 && wallUncheckedOn(work.input, rooms.roof),
+    wallUnchecked:
+      level !== undefined && laid.length > 0 && wallUncheckedOn(work.input, rooms.roof),
   };
   const beside = (row: RowDraft) => walkedBeside(row.hold, row.low.metres, work.input.panel);
   const walked = laid.filter(({ row }) => beside(row));
-  if (!flat || walked.length === 0) return { standing: laid, roof: none };
+  if (level === undefined || walked.length === 0) return { standing: laid, roof: none };
   const wayM = wayOf(work.input.document, work.input.panel);
   const cells = walked.flatMap((each) =>
     filledCells(each.row).map((cell) => ({
@@ -269,7 +265,11 @@ function roofLaid(work: OfferWork, rooms: RoofRooms, ask: RoofAsk, kind: PanelKi
       return { ...each, row, lay: rowLayOf(row, size, each.ground) };
     });
   });
-  return { standing, roof: { ...none, noWayUp: way.noWayUp, shut: way.shut.length } };
+  return {
+    // What is left of a row has a place of its own.
+    standing: rowsSettled(standing, staysOn(ask.stays ?? [], kinds, level.ground)),
+    roof: { ...none, noWayUp: way.noWayUp, shut: way.shut.length },
+  };
 }
 
 /** The layout of the roofs asked for, whole: every panel that fits, and the order they come in. */

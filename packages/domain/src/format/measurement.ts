@@ -1,4 +1,4 @@
-import { formatNumber } from './number';
+import { formatNumber, type Numberish, type NumberOptions } from './number';
 import type { FormatPack, MeasurementSystem } from './pack';
 
 /**
@@ -18,6 +18,14 @@ export const PROCUREMENT_SYSTEM: MeasurementSystem = 'metric';
 export const METRES_PER_FOOT = 0.3048;
 /** NON-BREAKING: `F3-08` forbids a value and its unit separating across a line. */
 const NBSP = '\u00a0';
+
+/** A figure whose unit is the same for every reader — `585 W`, `24 kWp`, `34.5 kg` — kept on one line. */
+export const formatWithUnit = (
+  pack: FormatPack,
+  value: Numberish,
+  unit: string,
+  options?: NumberOptions,
+): string => `${formatNumber(pack, value, options)}${NBSP}${unit}`;
 
 /**
  * The system a reader sees — their own preference where they have one, else the market's
@@ -155,7 +163,7 @@ export function formatArea(
     const feet = formatNumber(pack, squareMetres * SQUARE_FEET_PER_SQUARE_METRE, {
       maximumFractionDigits: 0,
     });
-    return `${feet}${NBSP}sq ft`;
+    return `${feet}${NBSP}sq${NBSP}ft`;
   }
   return `${formatNumber(pack, squareMetres, { maximumFractionDigits: 0 })}${NBSP}m²`;
 }

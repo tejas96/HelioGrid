@@ -64,7 +64,7 @@ const SUN_VIEW_TILT = VIEW_TILT_MAX;
 const SUN_TILT_LEAST = VIEW_TILT_3D;
 
 /** A phone looks down on the panels this far from straight down, in radians: their faces, not the walls. */
-const SUN_TILT_UPRIGHT = 30 * RADIANS;
+export const VIEW_TILT_PANELS = 30 * RADIANS;
 /** There the path stands this near, past the roofs' ends, and the view is this much wider, for the sun's
     time beside it: both as shares of the ground held. */
 const PATH_NEAR = 0.93;
@@ -125,7 +125,7 @@ export function sunViewOf(ask: SunViewAsk): SunViewPose {
   // The view slides toward the sun until the foot of the room is on the picture, while the roofs'
   // middle stays no lower than ROOFS_DROP of the way down to the foot; past that it tilts down a
   // degree at a time first, no lower than the least tilt.
-  let tilt = upright ? SUN_TILT_UPRIGHT : ask.onRoofs ? SUN_TILT_LEAST : SUN_VIEW_TILT;
+  let tilt = upright ? VIEW_TILT_PANELS : ask.onRoofs ? SUN_TILT_LEAST : SUN_VIEW_TILT;
   let ahead = slideOf(tilt, spread, frame, upM, reach);
   while (tilt > SUN_TILT_LEAST && dropOf(tilt, spread, frame, ahead) > ROOFS_DROP) {
     tilt -= RADIANS;
