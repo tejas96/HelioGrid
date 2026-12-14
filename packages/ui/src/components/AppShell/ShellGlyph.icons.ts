@@ -115,6 +115,9 @@ export const SHELL_GLYPHS = {
   bold: Lucide.BoldIcon,
   bolt: Lucide.ZapIcon,
   box: Lucide.BoxIcon,
+  /** A box drawn over several things to pick them. */
+  'box-select': Lucide.SquareDashedMousePointerIcon,
+  'grid-plus': Lucide.Grid2x2PlusIcon,
   briefcase: Lucide.BriefcaseIcon,
   building: Lucide.BuildingIcon,
   calendar: Lucide.CalendarIcon,

@@ -6,6 +6,7 @@ import { type Camera, Plane, Raycaster, Vector2, Vector3 } from 'three';
 
 /** A new roof is kept this far inside the free part of the screen, in CSS pixels. */
 const REVEAL_ROOM_PX = 24;
+export const revealRoomPx = (): number => REVEAL_ROOM_PX;
 
 /** What a close asks the camera to keep in view: the new roof's box, at its height. */
 export interface Reveal {
@@ -114,7 +115,8 @@ export function useFrameOn(
       return;
     }
     if (shift.lengthSq() === 0) return;
-    const at = rig.getTarget(new Vector3()).add(shift);
+    // From where the camera looks now, as the shift was read there, also while it still moves.
+    const at = rig.getTarget(new Vector3(), false).add(shift);
     void rig.moveTo(at.x, at.y, at.z, !view.still);
     view.invalidate();
   }, [frameOn]);

@@ -10,18 +10,17 @@ import type {
   RoofFacts,
   RoofScene,
   SiteLineUp,
-  StepInHand,
-  StepPlace,
   StudioDocument,
 } from '@heliogrid/domain';
-import { placesShownOf, roofsOn, stepRail, stepShows } from '@heliogrid/domain';
+import { placesShownOf, roofsOn } from '@heliogrid/domain';
 import type { SiteGrids } from '@heliogrid/domain/studio-kernel';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import type { ObjectsDrawn, ObjectsScreen } from './objects-screen-view';
 import { groundShiftOf } from './objects-shifts';
 import { useFoundObjects } from './use-found-objects';
 import { useRowsGiveWay } from './use-lidar-system';
 import { useObjectsStep } from './use-objects-step';
+import type { StepsInHand } from './use-step-in-hand';
 
 /** No roofs on screen, one list for every render. */
 const NO_ROOFS: readonly Roof[] = [];
@@ -31,7 +30,6 @@ const NO_ROOFS: readonly Roof[] = [];
  * already has, and the step's view and acts. It is in hand only once a roof is closed.
  */
 export function useStudioObjects(input: {
-  readonly roofClosed: boolean;
   readonly document: StudioDocument | null;
   readonly latest: { readonly current: History<StudioDocument> | null };
   readonly change: (next: History<StudioDocument>) => boolean;
@@ -49,10 +47,7 @@ export function useStudioObjects(input: {
     readonly lineUp: SiteLineUp;
   };
   readonly pin: Coordinate | null;
-  /** Into the top view, where every step change lands. */
-  readonly toTop: () => void;
   readonly sunOpen: boolean;
-  readonly closeOthers: () => void;
   /** Into the Roof step, drawing a roof — from these corners, ready for Close shape, if any. */
   /** `false` when the Roof step could not start drawing (a sheet that would not close). */
   readonly toRoof: (corners: readonly GroundPoint[] | null) => boolean;
@@ -63,12 +58,8 @@ export function useStudioObjects(input: {
 }): {
   readonly screen: ObjectsScreen;
   readonly drawn: ObjectsDrawn;
-  readonly rail: readonly StepPlace[];
-  readonly step: StepInHand;
 } {
-  const { step, setInHand } = input.steps;
-  const here = step === 'objects';
-  const rail = useMemo(() => stepRail(input.roofClosed, step), [input.roofClosed, step]);
+  const here = input.steps.step === 'objects';
   const shownRoofs = input.shown?.roofs ?? NO_ROOFS;
   const { document } = input;
   // LiDAR draws Straight-down whichever picture the design shows: a ground thing at its place there.
@@ -98,10 +89,6 @@ export function useStudioObjects(input: {
     editable: input.editable,
     here,
     shows: input.steps.withThings,
-    setHere: (on) => {
-      setInHand(on ? 'objects' : 'roof');
-      input.toTop();
-    },
     scene: input.scene,
     shownRoofs,
     ground,
@@ -109,10 +96,9 @@ export function useStudioObjects(input: {
     bumpAt,
     buildingAt,
     groundAt,
-    closeOthers: input.closeOthers,
     toRoof: (corners) => {
       if (!input.toRoof(corners)) return false;
-      setInHand('roof');
+      input.steps.setInHand('roof');
       return true;
     },
     designFull: input.designFull,
@@ -123,24 +109,5 @@ export function useStudioObjects(input: {
   // Each new note, by what it says and the thing it speaks of: a second bump is a new note too.
   const { note, state } = screen;
   useRowsGiveWay(note === null ? null : JSON.stringify([note, state.picked]), input.lidarAct);
-  return { screen, drawn, rail, step };
-}
-
-/** The step a person is in, and whether it shows the things (`stepShows`). */
-export interface StepsInHand {
-  readonly step: StepInHand;
-  readonly setInHand: (step: StepInHand) => void;
-  /** The Objects step and every later one show the things; the Roof step shows none. */
-  readonly withThings: boolean;
-}
-
-/**
- * The step a person is in, held by the studio: the Objects step's view and the site's shade model
- * both read it, so a step never shows a later step's work.
- */
-export function useStepInHand(roofClosed: boolean): StepsInHand {
-  const [inHand, setInHand] = useState<StepInHand>('roof');
-  // With every roof gone the Objects step has nothing to stand on: the Roof step is in hand.
-  const step: StepInHand = roofClosed ? inHand : 'roof';
-  return { step, setInHand, withThings: stepShows(step, 'objects') };
+  return { screen, drawn };
 }

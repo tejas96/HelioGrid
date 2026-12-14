@@ -11,6 +11,11 @@ export interface StudioMoments {
   /** Which side of its tick a slider stands on: −1, 0 on it, 1; `null` with no slider. */
   readonly lengthSide: number | null;
   readonly heightSide: number | null;
+  /** How many lines pull the row of panels in hand. */
+  readonly pulls: number;
+  /** The panels as they stand, and whether something of their step is open: a yes there places or takes. */
+  readonly panels: object | null;
+  readonly asks: boolean;
 }
 
 export function studioMomentsOf(studio: StudioScreen): StudioMoments {
@@ -34,6 +39,9 @@ export function studioMomentsOf(studio: StudioScreen): StudioMoments {
       sheet === null || !sheet.hasHeight
         ? null
         : Math.sign(sheet.height.metres - sheet.systemMetres),
+    pulls: studio.panelsDrawn.hand?.guides.length ?? 0,
+    panels: studio.document?.panels?.rows ?? null,
+    asks: studio.panels.footOpen,
   };
 }
 
@@ -43,7 +51,7 @@ const crossed = (was: number | null, now: number | null) =>
 
 /**
  * The tap a change of moments asks for: a short `impact` on a new refusal; a light `selection` on a
- * new snap, a close or a slider crossing its tick; `null` when nothing new happened.
+ * new snap, a close, a slider crossing its tick, or a yes to panels; `null` when nothing new happened.
  */
 export function studioHapticOf(
   was: StudioMoments,
@@ -53,5 +61,7 @@ export function studioHapticOf(
   const snapped = now.snap !== null && now.snap !== was.snap;
   const closed = now.closed !== null && now.closed !== was.closed;
   const ticked = crossed(was.lengthSide, now.lengthSide) || crossed(was.heightSide, now.heightSide);
-  return snapped || closed || ticked ? 'selection' : null;
+  const pulled = now.pulls > was.pulls;
+  const agreed = was.asks && now.panels !== was.panels;
+  return snapped || closed || ticked || pulled || agreed ? 'selection' : null;
 }

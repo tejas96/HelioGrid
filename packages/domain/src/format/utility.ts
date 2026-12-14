@@ -10,9 +10,11 @@
  * generic "{region} utility" a picker shows in that case is the SCREEN's (`MS1-03`, `MS1-04`) —
  * a composed sentence with a slot belongs to the translator, not to pack data.
  *
- * Tariffs are NOT here. `MS1-03` calls the representative tariff table pack data, and `F1` has no
- * row for it; that gap belongs to the studio's own task rather than to an invented key here.
+ * An operator's home prices are beside it (`home-tariff.ts`), where its regulator's order was read; an
+ * operator with none is read at the market's usual tariff.
  */
+
+import { type HomeTariff, IN_HOME_TARIFFS } from './home-tariff';
 
 export interface UtilityRegion {
   readonly region: string;
@@ -40,6 +42,8 @@ export interface UtilityWait {
 export interface UtilityDirectory {
   readonly regions: readonly UtilityRegion[];
   readonly waits: readonly UtilityWait[];
+  /** What an operator charges a home; none for an operator whose order has not been read. */
+  readonly homeTariffs: readonly HomeTariff[];
 }
 
 /** The operators serving a region — empty where the market declares none (`F1-09`). */
@@ -142,4 +146,5 @@ export const IN_UTILITIES: UtilityDirectory = {
    * and an invented one turns an honest attribution into a wrong number.
    */
   waits: [{ procedure: 'net_metering_approval', typicalWeeks: { from: 3, to: 6 } }],
+  homeTariffs: IN_HOME_TARIFFS,
 };

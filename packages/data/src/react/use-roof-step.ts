@@ -24,7 +24,7 @@ import {
 import { parapetInsidesOf } from '@heliogrid/domain/studio-kernel';
 import { type RefObject, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { aKey } from '../client/creation-key';
-import { pointerMoves } from './roof-step-pointer';
+import { lengthKeeper, pointerMoves } from './roof-step-pointer';
 import type { ClosingWith, LineActs, RoofMoves } from './roof-step-view';
 import { roofShownPartsOf, roofStepViewOf } from './roof-step-view-of';
 import { useSameData } from './same-data';
@@ -297,5 +297,6 @@ export function useRoofStep({
   const startFaces = (roof: number) => act({ kind: 'draw_faces', roof, magnet: magnet() });
   // The magnet as it works now (resting while Alt is held); startFaces: draw roof `roof`'s faces.
   const { numbersNow } = numbers;
-  return { view, moves, step, act, magnetNow: () => magnet(), startFaces, numbersNow };
+  const keepLength = lengthKeeper(act, step, units, editable);
+  return { view, moves, step, act, magnetNow: () => magnet(), startFaces, numbersNow, keepLength };
 }

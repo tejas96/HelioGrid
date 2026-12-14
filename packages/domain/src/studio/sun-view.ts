@@ -10,7 +10,9 @@ import type { ViewSpread } from './view-reach';
  * and stands back by as much, so the roofs keep their size; where that would sink the roofs low in
  * a tall room, it tilts down toward the 3D view's tilt instead. The day's path is drawn round the roofs as
  * wide as puts its noon inside the top of the view: it arches over the house in the sky, and its
- * ends come down out past the roofs. Pure numbers: the screen's camera carries them out.
+ * ends come down out past the roofs. With the panels looked at on an upright phone, the roofs' tops fill
+ * its width, seen from higher up, and the path stands close round them, so the sun and its time stay in
+ * the room from morning to evening. Pure numbers: the screen's camera carries them out.
  */
 
 /** What the sun's view is worked from. */
@@ -19,6 +21,10 @@ export interface SunViewAsk {
   readonly middle: GroundPoint;
   /** The height looked at: the open roof's top, or the ground. */
   readonly upM: number;
+  /** What lies on the roofs is looked at, over their walls: the view stands as high as the 3D view does. */
+  readonly onRoofs: boolean;
+  /** The window is taller than it is wide, as an upright phone's is. */
+  readonly upright: boolean;
   /** The ground each way from the middle the view holds: every roof whole, with a little room. */
   readonly holdM: number;
   /** The noon sun's compass bearing and height, in degrees. */
@@ -38,6 +44,8 @@ export interface SunViewPose {
   /** The compass turn, in radians. */
   readonly turn: number;
   readonly radiusM: number;
+  /** How high over the ground the path's middle stands. */
+  readonly pathUpM: number;
 }
 
 const RADIANS = Math.PI / 180;
@@ -54,6 +62,13 @@ const FAR_PATH = 3;
 const SUN_VIEW_TILT = VIEW_TILT_MAX;
 /** The least it tilts down to, to keep the foot of a tall room on the picture: the 3D view's own. */
 const SUN_TILT_LEAST = VIEW_TILT_3D;
+
+/** A phone looks down on the panels this far from straight down, in radians: their faces, not the walls. */
+export const VIEW_TILT_PANELS = 30 * RADIANS;
+/** There the path stands this near, past the roofs' ends, and the view is this much wider, for the sun's
+    time beside it: both as shares of the ground held. */
+const PATH_NEAR = 0.93;
+const PATH_ROOM = 1.07;
 
 /**
  * How far behind the point looked at the ground at the foot of the room lies, from `distance` off
@@ -91,8 +106,11 @@ export function sunViewOf(ask: SunViewAsk): SunViewPose {
   // The camera stands on the side away from the noon sun, looking toward it.
   const turn = Math.atan2(-Math.sin(azimuth), Math.cos(azimuth));
   const back = { east: Math.sin(turn), north: -Math.cos(turn) };
-  // As far as the roofs' frame needs, the room's narrower way.
-  const frame = holdM / Math.min(spread.across, spread.along);
+  const upright = ask.onRoofs && ask.upright;
+  // As far as the roofs' frame needs, the room's narrower way; with the path close round them, its own too.
+  const frame = upright
+    ? holdM * Math.max(PATH_ROOM / spread.across, PATH_NEAR / NOON_IN_ROOM / spread.along)
+    : holdM / Math.min(spread.across, spread.along);
   const edge =
     clear === null
       ? Number.POSITIVE_INFINITY
@@ -107,7 +125,7 @@ export function sunViewOf(ask: SunViewAsk): SunViewPose {
   // The view slides toward the sun until the foot of the room is on the picture, while the roofs'
   // middle stays no lower than ROOFS_DROP of the way down to the foot; past that it tilts down a
   // degree at a time first, no lower than the least tilt.
-  let tilt = SUN_VIEW_TILT;
+  let tilt = upright ? VIEW_TILT_PANELS : ask.onRoofs ? SUN_TILT_LEAST : SUN_VIEW_TILT;
   let ahead = slideOf(tilt, spread, frame, upM, reach);
   while (tilt > SUN_TILT_LEAST && dropOf(tilt, spread, frame, ahead) > ROOFS_DROP) {
     tilt -= RADIANS;
@@ -119,7 +137,10 @@ export function sunViewOf(ask: SunViewAsk): SunViewPose {
     north: middle.north - back.north * ahead,
     upM,
   };
-  return { distance, at, tilt, turn, radiusM: pathRadius(ask, tilt, distance, ahead) };
+  // Close round the roofs' tops the path is no wider than the room they fill.
+  return upright
+    ? { distance, at, tilt, turn, radiusM: holdM * PATH_NEAR, pathUpM: upM }
+    : { distance, at, tilt, turn, radiusM: pathRadius(ask, tilt, distance, ahead), pathUpM: 0 };
 }
 
 /**

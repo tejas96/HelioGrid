@@ -39,8 +39,8 @@ export const roadBesideAlone = (facts: Pick<RoadFacts, 'road' | 'phone' | 'view'
   facts.road === 'beside' && facts.phone && roadViewHasPlace(facts.view, facts.lidar);
 
 /**
- * The Road view tool is the last of the foot's row, in the top view and the 3D view: it opens and
- * closes the street photo. A person may look at the house before they draw it, so it waits for no
+ * The Road view tool stands before the 3D switch in the foot's row, in the top view and the 3D view: it
+ * opens and closes the street photo. A person may look at the house before they draw it, so it waits for no
  * roof. It is a way to look at the design, as LiDAR is, so it shows where LiDAR's button would
  * show (`lidar`, before LiDAR's own wait for a roof) and steps aside with it; and it gives way to
  * the street photo's own × on a phone and in the big view.

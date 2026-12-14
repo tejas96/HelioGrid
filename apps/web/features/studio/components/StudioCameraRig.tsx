@@ -8,6 +8,7 @@ import { memo, type RefObject, useEffect, useRef } from 'react';
 import { Fog, type PerspectiveCamera, Vector3 } from 'three';
 import { useCameraFraming } from '../hooks/use-camera-framing';
 import { useCameraHands } from '../hooks/use-camera-hands';
+import type { ChromeRoom } from '../hooks/use-chrome-room';
 import { useGlidingMiddle, useLookHeight } from '../hooks/use-gliding-middle';
 import { useStudioWheel } from '../hooks/use-studio-wheel';
 import { useSunView } from '../hooks/use-sun-view';
@@ -19,11 +20,12 @@ import { type ClearGround, firstViewDistance, hazeOf, type Sharpness } from './c
 import { rigZoomEnds } from './camera-moves';
 import {
   bindHands,
+  closeDistance,
   fitDistance,
   fitMiddle,
   fitSpread,
   fitSpreadLeast,
-  POSE,
+  poseOf,
   type SceneFit,
   type SunFrame,
   sunViewIn,
@@ -64,7 +66,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   sun,
 }: {
   view: StudioView;
-  free: { readonly top: number; readonly bottom: number };
+  free: ChromeRoom;
   still: boolean;
   /** The view stays still as the bars change (drawing, Roofs, the picker) while `clear` is in sight. */
   heldView: StudioScreen['heldView'];
@@ -162,8 +164,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
     }
   });
 
-  // The free room between the bars: the framed ground sits in its middle, whatever the camera does.
-  useGlidingMiddle(
+  const settleMiddle = useGlidingMiddle(
     camera,
     size,
     free,
@@ -191,13 +192,14 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   useCameraHands(controls, map, view === 'top');
 
   useFrameKept(kept, controls, still, invalidate);
-  useFrameOn(frameOn, reveal, controls, { camera, size, free, still, invalidate }, () =>
-    poseFor(view, !still, true, false),
-  );
+  useFrameOn(frameOn, reveal, controls, { camera, size, free, still, invalidate }, () => {
+    settleMiddle();
+    poseFor(view, !still, true, false);
+  });
   useLookHeight(controls, posed, framing.lookUp, fit?.upM ?? 0, still, invalidate);
 
-  // LiDAR's limits are the scan's whole ground, and the top view's the whole square: worked afresh
-  // either way. LiDAR's tilt is the one every 3D view keeps, so the view stays as it was left.
+  // LiDAR's limits are the scan's whole ground, the top view's the whole square: worked afresh either
+  // way. LiDAR's tilt is every 3D view's, so the view stays as it was left.
   // biome-ignore lint/correctness/useExhaustiveDependencies: LiDAR, the view, the square or the Objects step changing changes them
   useEffect(() => {
     const rig = controls.current;
@@ -225,21 +227,26 @@ export const StudioCameraRig = memo(function StudioCameraRig({
     if (still) fadeIfMovedFrom(map, rig, before);
   };
 
-  /**
-   * The view framed round the roofs, or round the pin before a roof, flown to or set at once;
-   * `turn`: turned and tilted to the view's own pose, else kept as the person left it.
-   */
   /** The farthest the camera must be able to stand: every roof whole in view; 0 before a roof. */
   const roofsFrame = () => (fit === null ? 0 : fitDistance(size, free, fitSpreadLeast(fit)));
+  /**
+   * The view framed round the roofs, or the pin before one, flown to or set at once; `turn`: at the
+   * view's own pose, else turned and tilted as the person left it.
+   */
   const poseFor = (to: StudioView, move: boolean, fade = true, turn = true) => {
     const rig = controls.current;
     if (rig === null) return;
     // The roofs framed with room round them; before a roof, the picture at its own sharpness.
     const framed = roofsFrame();
+    const pose = poseOf(to, { size, free }, fit);
+    const tilt = turn ? pose.tilt : framing.tiltOf(rig);
+    const turned = turn ? pose.turn : rig.azimuthAngle;
     const distance =
-      fit !== null
-        ? fitDistance(size, free, fitSpread(fit))
-        : firstViewDistance(sharpness, size, free, POSE[to].tilt, fitDistance(size, free));
+      fit === null
+        ? firstViewDistance(sharpness, size, free, pose.tilt, fitDistance(size, free))
+        : fit.close === true
+          ? closeDistance({ size, free }, fit, turned, tilt)
+          : fitDistance(size, free, fitSpread(fit));
     const { upM, ...middle } = fitMiddle(fit);
     // The picture fills the view where it can, but the camera may always stand far enough to
     // show every roof whole (`framed`): a site's roofs can lie wider than the picture's sharp
@@ -247,9 +254,10 @@ export const StudioCameraRig = memo(function StudioCameraRig({
     flyTo(rig, {
       distance: framed,
       going: distance,
-      at: new Vector3(middle.east, upM, -middle.north),
-      tilt: turn ? POSE[to].tilt : framing.tiltOf(rig),
-      turn: turn ? POSE[to].turn : null,
+      // Half way down to the lowest roof: all of them stand in the middle of the room.
+      at: new Vector3(middle.east, upM - (fit?.dropM ?? 0) / 2, -middle.north),
+      tilt,
+      turn: turn ? pose.turn : null,
       move,
       fade,
     });
@@ -267,16 +275,9 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   const poseSun = (frame: SunFrame, move: boolean) => {
     const rig = controls.current;
     if (rig === null) return;
-    const pose = sunViewIn(frame, size, free, box);
-    flyTo(rig, {
-      distance: pose.distance,
-      going: pose.distance,
-      at: new Vector3(pose.at.east, pose.at.upM, -pose.at.north),
-      tilt: pose.tilt,
-      turn: pose.turn,
-      move,
-      fade: true,
-    });
+    const { at, distance, tilt, turn } = sunViewIn(frame, size, free, box);
+    const look = new Vector3(at.east, at.upM, -at.north);
+    flyTo(rig, { distance, going: distance, at: look, tilt, turn, move, fade: true });
   };
 
   // The page's own controls: each moves the camera as a gesture would, inside the same limits.

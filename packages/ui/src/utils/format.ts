@@ -6,6 +6,7 @@ import {
   formatCompact,
   formatCompactMoney,
   formatDate,
+  formatDayMonth,
   formatFineLength,
   formatLength,
   formatMinorUnits,
@@ -20,6 +21,7 @@ import {
   formatRoofSlope,
   formatTime,
   formatWeekday,
+  formatWithUnit,
   IN_FORMATS,
   type MeasurementSystem,
   type MinorUnits,
@@ -54,6 +56,8 @@ export interface MarketFormat {
   /** The bound pack, so a consumer reads `pack.taxIdLabel` or `pack.phone` without a fallback. */
   pack: FormatPack;
   number: (value: Numberish, options?: NumberOptions) => string;
+  /** A figure with a unit every reader reads alike, never parted from it: `585 W`, `24 kWp`, `50 mm`. */
+  withUnit: (value: Numberish, unit: string, options?: NumberOptions) => string;
   money: (value: Numberish, options?: { fractionDigits?: number }) => string;
   /**
    * A whole-minor-unit amount (`MinorUnits`) printed TO the minor unit — the equation's figures, a
@@ -84,6 +88,8 @@ export interface MarketFormat {
   phone: (value: string, options?: { nsn?: boolean }) => string;
   /** `17:00` → `17:00` or `5:00 PM` by the pack's clock. Storage stays 24-hour. */
   time: (hhmm: string) => string;
+  /** A day whose year goes without saying. */
+  dayMonth: (value: string | number) => string;
   /** A date in the pack's style and zone, its month in the reader's words — `12 मार्च 2026`. */
   date: (value: string | Date) => string;
   /** A calendar heading, its month in the reader's words — `March 2026`. */
@@ -130,6 +136,7 @@ export function createFormat(
   return {
     pack,
     number: (value, options) => formatNumber(pack, value, options),
+    withUnit: (value, unit, options) => formatWithUnit(pack, value, unit, options),
     money: (value, options) => formatMoney(pack, value, { digits: options?.fractionDigits }),
     amount: (value) => formatMinorUnits(pack, value),
     amountPlain: (value, beside) => formatMinorUnitsPlainly(pack, value, beside),
@@ -140,6 +147,7 @@ export function createFormat(
     compactMoney: (value) => formatCompactMoney(pack, value),
     phone: (value, options) => formatPhone(pack, value, { nationalOnly: options?.nsn }),
     time: (hhmm) => formatTime(pack, hhmm),
+    dayMonth: (value) => formatDayMonth(pack, value, language),
     date: (value) => formatDate(pack, value, language),
     monthYear: (value) => formatMonthYear(pack, value, language),
     clockAt: (value) => formatClockAt(pack, value),

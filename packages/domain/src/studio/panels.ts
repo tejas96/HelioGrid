@@ -25,6 +25,7 @@ export const PANELS_UP_MAX = 6;
 export const PANELS_OUT_READ_MAX = 5_000;
 /** Areas kept free, and the corners of one and of all of them together. */
 export const PANEL_AREAS_READ_MAX = 200;
+export const PANEL_AREAS_MAX = 100;
 export const PANEL_AREA_CORNERS_MAX = 50;
 export const PANEL_AREA_CORNERS_TOTAL_MAX = 2_000;
 /** Sides of one roof a person turned off. */

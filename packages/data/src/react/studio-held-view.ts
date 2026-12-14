@@ -12,9 +12,10 @@ export interface HeldView {
  * Whether the view stays where it is as the bars change (`T-M05-002`). While a roof is drawn the
  * map never moves for a bar's message coming or going — not even with a corner off a zoomed-in
  * screen or under a bar — or the next corner lands off the spot the person aimed at; they move
- * the map themselves. A roof's sheet never moves the view either (A6): the camera keeps its roof
- * out from under the sheet by the smallest move; so does a picked thing's sheet, for its thing. Roofs and the picker keep the person's own view
- * while the roofs stay clear. `null`: the view settles in the middle of the room.
+ * the map themselves. Nor does it move under a corner or a roof in a drag. A roof's sheet never
+ * moves the view either (A6): the camera keeps its roof out from under the sheet by the smallest
+ * move; so does a picked thing's sheet, for its thing. Roofs and the picker keep the person's own
+ * view while the roofs stay clear. `null`: the view settles in the middle of the room.
  */
 export function heldViewOf(
   fit: GroundBox | null,
@@ -24,7 +25,8 @@ export function heldViewOf(
   /** A roof's sheet is open. */
   sheetOpen: boolean,
 ): HeldView | null {
-  if (step.kind === 'drawing' || sheetOpen) return { clear: null };
+  const held = step.kind === 'drawing' || step.kind === 'dragging';
+  if (held || sheetOpen) return { clear: null };
   return panel.open === 'none' ? null : { clear: fit };
 }
 

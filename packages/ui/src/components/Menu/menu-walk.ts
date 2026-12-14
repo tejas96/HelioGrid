@@ -21,6 +21,11 @@ export function walkableItems(items: readonly MenuItem[]): MenuWalkEntry[] {
     .filter(({ item }) => item.separator !== true && (item.disabled !== true || hasReason(item)));
 }
 
+/** Where the walk starts as the menu opens: the choice in force of a switcher, else the first row. */
+export function walkStart(entries: readonly MenuWalkEntry[]): number {
+  return (entries.find(({ item }) => item.selected === true) ?? entries[0])?.index ?? 0;
+}
+
 /** Arrow-key movement with wrap, in the ORIGINAL index space. `null` = nothing to move to. */
 export function moveActive(
   entries: readonly MenuWalkEntry[],

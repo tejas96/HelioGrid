@@ -3,7 +3,7 @@ import type { StudioScreen } from '@heliogrid/data/react';
 import { type PointerEvent, type RefObject, useRef } from 'react';
 import type { StudioDrive } from '../components/camera-drive';
 import { pointerScaleAt, pressMoved } from '../snap-reach';
-import { sightThrough } from './objects-hover';
+import { sightThrough } from './map-sights';
 
 /**
  * Measure's presses on the map (owner 2026-12-11, board B): a press on one of its points drags it,

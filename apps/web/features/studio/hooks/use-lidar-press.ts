@@ -3,7 +3,7 @@ import type { StudioScreen } from '@heliogrid/data/react';
 import type { GroundPoint } from '@heliogrid/domain';
 import { type PointerEvent, type RefObject, useRef } from 'react';
 import type { StudioDrive } from '../components/StudioCameraRig';
-import { type Finger, replayDown } from './use-draw-press';
+import { type Finger, replayDown } from './finger-replay';
 
 /** On a touch screen a picked roof is taken only after this hold, so a swipe always turns the view. */
 const HOLD_MS = 300;

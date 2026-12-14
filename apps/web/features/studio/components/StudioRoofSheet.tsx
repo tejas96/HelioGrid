@@ -55,10 +55,12 @@ export function StudioRoofSheet({
   const title = useRef<HTMLSpanElement>(null);
   const body = useRef<HTMLDivElement>(null);
   // A sheet opened, or shown again as the picker that covered it closes, lands focus on its title,
-  // so a keyboard or a screen reader starts there.
+  // so a keyboard or a screen reader starts there; one opened for a number of it, on that number.
   // biome-ignore lint/correctness/useExhaustiveDependencies: each roof or side opened is a new place to land
   useEffect(() => {
-    if (!covered) title.current?.focus();
+    if (covered) return;
+    const asked = rowTapped?.focus === true ? rowControl(body.current, rowTapped.key) : null;
+    (asked ?? title.current)?.focus();
   }, [sheet.roof, part, covered]);
   useLayoutEffect(() => {
     if (body.current !== null && rowTapped !== null) showRow(body.current, rowTapped.key);
@@ -137,8 +139,10 @@ export function StudioRoofSheet({
         studio={studio}
         rows={rows}
         words={words}
-        onDone={() => {
-          if (moves.done()) landFocusOn(map);
+        onDone={(then) => {
+          if (!moves.done()) return;
+          then?.();
+          landFocusOn(map);
         }}
         onDelete={() => {
           moves.deleteRoofAt(rows.roof);
@@ -148,6 +152,10 @@ export function StudioRoofSheet({
     </div>
   );
 }
+
+/** What sets a row: its slider, or its box. */
+const rowControl = (rows: HTMLElement | null, key: SheetRowKey) =>
+  rows?.querySelector<HTMLElement>(`[data-row="${key}"] input`) ?? null;
 
 /**
  * The row a tap on the model asks for goes to the top of the rows, at once and with no motion —
@@ -236,7 +244,8 @@ function SheetFoot({
   studio: StudioScreen;
   rows: RoofSheetRows;
   words: StudioCanvasWords;
-  onDone: () => void;
+  /** The sheet's numbers are kept and it closes; `then`: where it leads, once it has. */
+  onDone: (then?: () => void) => void;
   onDelete: () => void;
 }) {
   if (studio.editing.kind !== 'editor') return null;
@@ -247,14 +256,20 @@ function SheetFoot({
           <ShellGlyph name="trash" size="md" tone="danger" />
         </IconButton>
       ) : null}
-      <Button
-        variant="primary"
-        size="md"
-        onClick={onDone}
-        icon={<ShellGlyph name="check" size="sm" />}
-      >
-        {words.sheetDone}
-      </Button>
+      {studio.panels.leadsBack ? (
+        <Button variant="primary" size="md" onClick={() => onDone(studio.panels.moves.comeBack)}>
+          {words.panel.backToPanels}
+        </Button>
+      ) : (
+        <Button
+          variant="primary"
+          size="md"
+          onClick={() => onDone()}
+          icon={<ShellGlyph name="check" size="sm" />}
+        >
+          {words.sheetDone}
+        </Button>
+      )}
     </div>
   );
 }

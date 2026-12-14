@@ -26,6 +26,53 @@ export type {
 } from './objects-screen-view';
 export { objectSizeHandles } from './objects-size';
 export type { PlanShown, UnitCard } from './own-picture-view';
+export type {
+  LiePicture,
+  NothingFits,
+  PanelCardView,
+  PanelPlan,
+  PanelsCover,
+  PanelsMade,
+  RoofWithNone,
+  SideTile,
+} from './panel-card-view';
+export type { CardChange, ChangeSide } from './panel-change-view';
+export type { PanelCutView } from './panel-cut-view';
+export type { PanelOffered } from './panel-kind-of';
+export type {
+  MoreRoomTile,
+  MoreRoomView,
+  ShutView,
+  WayView,
+  WhyAct,
+  WhyView,
+} from './panel-place-view';
+export type { PanelLook, PanelRowShown } from './panel-row-shown';
+export type { AddMoves, AddView } from './panels-add-view';
+export type { PanelsDrawn, ScenePlate } from './panels-drawn';
+export type { RowListed, RowsListed } from './panels-rows-view';
+export type {
+  LengthOnSlider,
+  SafetyDrawn,
+  SafetyDrawView,
+  SafetyItemView,
+  SafetyMoves,
+  SafetyView,
+} from './panels-safety-view';
+export type {
+  PanelCard,
+  PanelPicker,
+  PanelsMoves,
+  PanelsScreen,
+  PanelsTotal,
+  WayUpShown,
+} from './panels-screen-view';
+export type {
+  PanelsSunDrawn,
+  PanelsSunView,
+  RoofSunDrawn,
+  SunMoves,
+} from './panels-sun-view';
 export { type RoadSight, roadCameraOnDesign, useRoadSight } from './road-frame';
 export type {
   RoadDraw,
@@ -51,6 +98,16 @@ export type {
   SizeCardView,
 } from './roof-step-view';
 export type { RoofsPanelMoves, RoofsPanelView } from './roofs-panel-view';
+export type {
+  ModelLine,
+  RowGrip,
+  RowInBar,
+  RowInScene,
+  RowMoves,
+  RowSpot,
+  RowStopShown,
+} from './row-hand-view';
+export { type RowNumbersView, rowNumberTyped } from './row-numbers-view';
 export { type SceneShadowMap, sceneShadowBoxOf, sceneShadowMapOf } from './scene-shadow-box';
 export type { GroundSpan, HeightLayer } from './site-layer';
 export { useStableMoves } from './stable-moves';

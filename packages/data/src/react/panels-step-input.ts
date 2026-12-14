@@ -1,0 +1,49 @@
+import type { DesignSubjectWire } from '@heliogrid/contracts';
+import type {
+  Coordinate,
+  History,
+  PanelFault,
+  PanelMarketFacts,
+  RoofFacts,
+  RoofScene,
+  StudioDocument,
+} from '@heliogrid/domain';
+import type { PanelRowShown } from './panel-row-shown';
+import type { ChangeAt } from './panels-screen-view';
+import type { PanelGround } from './use-panel-design';
+import type { SunYieldRead } from './use-sun-yield';
+
+/** What the Panels step reads of the studio it stands in (`T-M05-004`). */
+export interface PanelsInput {
+  readonly document: StudioDocument | null;
+  readonly latest: { readonly current: History<StudioDocument> | null };
+  /** One change of the design; `false` where it was refused (a reader, or the save's size). */
+  readonly change: (next: History<StudioDocument>) => boolean;
+  /** A change past a limit of the design: the studio says it is full. */
+  readonly setFull: (full: boolean) => void;
+  /** The Panels step is in hand. */
+  readonly here: boolean;
+  readonly editable: boolean;
+  /** What the host knows of the customer's need; `null` until the design is read. */
+  readonly subject: DesignSubjectWire | null;
+  readonly loadKw: number | null;
+  readonly facts: PanelMarketFacts;
+  readonly roofFacts: RoofFacts;
+  readonly scene: RoofScene;
+  /** The design and its rows as the screen draws them, and whether from above. */
+  readonly shown: StudioDocument | null;
+  readonly stands: readonly PanelRowShown[];
+  readonly flat: boolean;
+  readonly pin: Coordinate | null;
+  /** The design as the panel maths reads it; `null` while what it stands on is still read. */
+  readonly ground: PanelGround | null;
+  readonly sun: SunYieldRead;
+  /** The site lies south of the equator. */
+  readonly southern: boolean;
+  /** The placed panels that no longer fit (`usePanelCheck`). */
+  readonly faults: readonly PanelFault[];
+  /** Another step opened from here, or this one again (`use-later-steps.ts`). */
+  readonly leadsBack: boolean;
+  readonly changeAt: (at: ChangeAt) => void;
+  readonly comeBack: () => void;
+}

@@ -389,13 +389,13 @@ DONE WHEN — chunk 8, sun on each panel and later changes: each panel's share, 
 
 DONE WHEN — chunk 9, every state, everywhere: each picture of the page beside the running screen at 1280 and 375 wide; light, dark and field mode; Hindi and Marathi; the keyboard alone; the planned panels in the Road view; a person who may only look sees the panels, the sun and the list and can change nothing; 10 MW on roofs opens, pans and saves inside the budgets.
 
-**Settle before chunk 2** — each is the owner's, and none changes what PR 1 saves:
-- what a home's bill pays for: one flat tariff (₹9.50) reads ₹7,500 as 789 units, where Maharashtra's home slabs of April 2026 give about 553 (MERC Case 75 of 2025) — slabs for each power company in the market pack, or only the tariff said on the card;
-- a subsidy home with no bill and no load: the first count that reaches 3 kW, or never over it — the subsidy is paid on the panels' kWp;
-- a wall nobody confirmed (the app's own first guess is 1.0 m, just the height that stops a fall): said on the card, or only in the Result step;
-- Walk under in Maharashtra: panels up to 1.8 m over a terrace need no building permission (UDCPR), and Walk under stands at 2.74 m — said on the card or not;
-- the low edge of plain rows: MNRE's 600 mm is at the lowest point of the structure, ours at the panel, and the steel hangs 60 to 130 mm lower — 0.75 m, or 0.60 m;
-- a housing society, which the subsidy pays by another rule than a home.
+**Settled before chunk 2** (owner, 2026-12-13):
+- a home's bill is read by its power company's own price steps, which the market pack holds (`formats.utilities.homeTariffs`, MSEDCL first: MERC Case 75 of 2025, 25 March 2026): ₹7,500 pays for about 498 units a month, the duty and the fixed charge counted. Any other bill is read at the market's usual tariff, and the card says which. A proposal's savings sum stays on the tariff typed there;
+- a subsidy home with no bill and no load starts at the first count that reaches 3 kW; a typed "3 kW" is never passed;
+- a wall nobody confirmed says "Check the wall at the edge" on the card;
+- nothing is said of a building permission;
+- plain rows start with their low edge at 0.75 m;
+- a housing society is its own job after this step.
 
 #### Notes this step leaves for later work
 - **The Structure step** (its own step, owner ruling 2026-12-13): the steel's shapes, leg spacing and moving a leg, rails and braces, a lightning rod near a row (never on the mounting structure: MNRE 318/17/2024, 8.2.1), the ₹ of steel and of a tall frame, a way to clean a tall frame, and the plain legs this step draws until then. A row keeps its tilt and its low edge's height; the steel follows them.

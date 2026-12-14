@@ -1,6 +1,7 @@
 import type { TranslatedText } from '@heliogrid/contracts';
 import type { ObjectKind, ObjectShape, ObjectTab } from '@heliogrid/domain';
 import type { Translator } from '../runtime';
+import { nameInLine } from './in-line';
 import { listOf } from './list-of';
 
 type T = Translator['t'];
@@ -50,7 +51,7 @@ const OBJECTS = {
   gapClose: /*i18n*/ { id: 'Close, and keep the old gap' },
   full: /*i18n*/ { id: 'This design is full. Remove a thing to add another.' },
   designFull: /*i18n*/ {
-    id: 'This design is full, so that change was not kept. Remove a roof or a thing to make room.',
+    id: 'This design is full, so that change was not kept. Remove some panels, a roof or a thing to make room.',
   },
   size: /*i18n*/ { id: 'Size' },
   settings: /*i18n*/ { id: 'Settings' },
@@ -81,8 +82,6 @@ const OBJECTS = {
   close: /*i18n*/ { id: 'Close' },
   sunShare: /*i18n*/ { id: 'Takes {share} of the roof’s sun' },
   sunGained: /*i18n*/ { id: 'Casts no shadow: the roof gets {share} more sun' },
-  turnSlide: /*i18n*/ { id: 'Slide the turn' },
-  turnType: /*i18n*/ { id: 'Type the turn' },
   turnQuarter: /*i18n*/ { id: 'Turn 90°' },
   mirrorTap: /*i18n*/ { id: 'Tap a roof side or its middle line' },
   mirrorOffRoof: /*i18n*/ { id: 'Its mirror would stand off the roof. Tap another line.' },
@@ -173,15 +172,8 @@ export interface FoundCounts {
 export function studioObjectsWords(t: T) {
   const list = (items: readonly TranslatedText[]) => listOf(t, items);
   const kindName = (kind: ObjectKind): TranslatedText => t(KINDS[kind]);
-  /**
-   * A kind's name inside a sentence: its first letter small where the name reads as a common word
-   * ("water tank"), kept where it is a short form ("AC unit"); a script with no capitals is as it is.
-   */
-  const kindInLine = (kind: ObjectKind): string => {
-    const name = kindName(kind);
-    const [first = '', second = ''] = name;
-    return second !== second.toLocaleUpperCase() ? first.toLocaleLowerCase() + name.slice(1) : name;
-  };
+  /** A kind's name inside a sentence: "water tank", "AC unit". */
+  const kindInLine = (kind: ObjectKind): string => nameInLine(kindName(kind));
   return {
     objectsAdd: t(OBJECTS.add),
     objectsList: t(OBJECTS.list),
@@ -267,9 +259,6 @@ export function studioObjectsWords(t: T) {
     objectDone: t(OBJECTS.done),
     objectClose: t(OBJECTS.close),
     objectSunShare: (share: string) => t(OBJECTS.sunShare, { share }),
-    /** The Turn row's switch: back to the slider, or to a box to type. */
-    objectTurnSlide: t(OBJECTS.turnSlide),
-    objectTurnType: t(OBJECTS.turnType),
     /** The bar's turn: a quarter turn clockwise. */
     objectTurnQuarter: t(OBJECTS.turnQuarter),
     /** With Casts shadow off, what the roof gains (frame 15). */

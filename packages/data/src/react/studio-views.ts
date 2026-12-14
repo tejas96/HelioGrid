@@ -13,6 +13,7 @@ import {
   type RoofStepEvent,
   type RoofStepState,
   type SkyPictureRead,
+  type StepInHand,
   type StudioDocument,
   type StudioView,
   type ViewPlace,
@@ -24,12 +25,15 @@ import { fitsSave } from './studio-document-wire';
 /**
  * The camera's view picked (`T-M05-002`, part a): a view that waits for a roof is not taken,
  * whoever asks for it. LiDAR is 3D only (`T-M05-002g`): the top view turns it off, and the LiDAR
- * button brings it back. A new roof is drawn, or typed, in the top view only: leaving it drops the
- * draft. A roof's sheet stays open in either view: its height in hand is kept first, and a height
- * that is refused keeps the view, with its reason showing.
+ * button brings it back. A new roof is drawn, or typed, in the top view only: leaving it in the Roof
+ * step drops the draft; in another step the draft waits for the Roof step. A roof's sheet stays open in
+ * either view: its height in hand is kept first, and a height that is refused keeps the view, with its
+ * reason showing.
  */
 export function seeOf(input: {
   readonly views: readonly ViewPlace[];
+  /** The step in hand. */
+  readonly steps: { readonly step: StepInHand };
   readonly step: { readonly current: RoofStepState };
   readonly act: (event: RoofStepEvent) => void;
   readonly sheet: { readonly viewing: (next: StudioView) => boolean };
@@ -41,7 +45,8 @@ export function seeOf(input: {
     if (!input.views.some((place) => place.view === next && place.lock === null)) return;
     if (next === 'top') input.lidarAct({ kind: 'off' });
     const held = input.step.current.kind;
-    if (next !== 'top' && (held === 'drawing' || held === 'typing')) input.act({ kind: 'cancel' });
+    const drafted = input.steps.step === 'roof' && (held === 'drawing' || held === 'typing');
+    if (next !== 'top' && drafted) input.act({ kind: 'cancel' });
     if (next === '3d') input.setSeen3d(true);
     if (!input.sheet.viewing(next)) return;
     input.setView(next);
@@ -144,7 +149,7 @@ export function useStudioChanges(
     () => systemChangeOf(editable, setHistory, queue),
     [editable, setHistory, queue],
   );
-  return { change, system, full, closeFull: () => setFull(false) };
+  return { change, system, full, setFull, closeFull: () => setFull(false) };
 }
 
 /**
@@ -190,9 +195,12 @@ export function allClosed(
 /**
  * Measure turning on (owner 2026-12-11): it is the job in hand, so the Roof step's job ends, Roofs
  * and a roof's sheet close, a picked roof or thing is let go, and the Objects step's job and panel
- * close: Measure only looks, and a handle in hand would change the design.
+ * close: Measure only looks, and a handle in hand would change the design. In another step the Roof step's
+ * job waits for it there.
  */
 export function measureClears(input: {
+  /** The step in hand. */
+  readonly here: StepInHand;
   readonly act: (event: RoofStepEvent) => void;
   readonly panel: Parameters<typeof allClosed>[0];
   readonly sheet: Parameters<typeof allClosed>[1];
@@ -202,7 +210,7 @@ export function measureClears(input: {
     readonly pick: (id: string | null) => void;
   };
 }): void {
-  input.act({ kind: 'cancel' });
+  if (input.here === 'roof') input.act({ kind: 'cancel' });
   // A picked roof's handles would catch the taps on its corners.
   input.act({ kind: 'let_go' });
   allClosed(input.panel, input.sheet);

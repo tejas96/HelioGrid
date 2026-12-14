@@ -22,6 +22,7 @@ import {
   type StoredRate,
 } from './catalog.rates.repository';
 import {
+  holdsSchemes,
   listConditions,
   namedConditions,
   overrideSetsSomething,
@@ -102,7 +103,7 @@ export class CatalogSliceRepository {
         select source, id, brand, model, spec, provenance, availability, archived, hidden,
           preferred, "overrideId", "taxPct", certifications
         from (${slice}) as slice
-        order by ${ORDER[filter.sort ?? 'preferred']}
+        order by held desc, ${ORDER[filter.sort ?? 'preferred']}
         limit ${page.limit} offset ${page.offset}`);
       const [total] = await tx.execute<{ value: number }>(
         sql`select count(*)::int as value from (${slice}) as slice`,
@@ -241,13 +242,16 @@ function unionOf(
   const terms = filter?.terms ?? null;
   const rank = (alias: SQL) =>
     terms === null ? sql`0::real` : sql`ts_rank(${textOf(alias)}, to_tsquery('simple', ${terms}))`;
+  const first = filter?.schemesFirst ?? [];
+  const held = (table: 'platform' | 'own') =>
+    first.length === 0 ? sql`false` : holdsSchemes(table, first);
   const keys = sortKeys(tenantId, 'pricedOn' in read ? read : null);
   const platformSelect = sql`
     select 'platform_item' as source, ci.id, ci.brand, ci.model, ci.spec,
       ci.provenance_label::text as provenance, ci.availability::text as availability, ci.archived,
       coalesce(o.hidden, false) as hidden, coalesce(o.preferred, false) as preferred,
       o.id as "overrideId", o.tax_pct::text as "taxPct", null::jsonb as certifications,
-      ${rank(sql`ci`)} as rank, ${keys.platform}
+      ${rank(sql`ci`)} as rank, ${held('platform')} as held, ${keys.platform}
     from catalog_item ci
     join catalog_item_market_availability m
       on m.catalog_item_id = ci.id and m.market_code = ${marketCode}
@@ -258,7 +262,7 @@ function unionOf(
     select 'own_item' as source, t.id, t.brand, t.model, t.spec,
       'tenant_provided' as provenance, null as availability, t.archived,
       false as hidden, t.preferred, null::uuid as "overrideId", null as "taxPct", t.certifications,
-      ${rank(sql`t`)} as rank, ${keys.own}
+      ${rank(sql`t`)} as rank, ${held('own')} as held, ${keys.own}
     from tenant_catalog_item t
     where ${sql.join(own, sql` and `)}`;
   if (filter?.source === 'platform_item') return platformSelect;

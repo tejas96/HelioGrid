@@ -81,8 +81,7 @@ export { outlineCorners } from './outline-corners';
 export * from './own-picture';
 export * from './own-picture-acts';
 export * from './own-picture-lay';
-export { panelsToCentimetre } from './panel-places';
-export * from './panels';
+export * from './panels-index';
 export * from './pdf-page-pick';
 export * from './picture-lean';
 export * from './picture-places';
@@ -91,6 +90,7 @@ export * from './plan-outline';
 export { planSizedByLength, roofsOnPlan } from './plan-sizing';
 export * from './road-camera';
 export * from './road-outline';
+export * from './road-panels';
 export * from './road-sides';
 export * from './road-view';
 export type {
@@ -281,7 +281,7 @@ export {
   sunChartStartOf,
 } from './sun-chart-axis';
 export * from './sun-light';
-export { type SunViewAsk, type SunViewPose, sunViewOf } from './sun-view';
+export { type SunViewAsk, type SunViewPose, sunViewOf, VIEW_TILT_PANELS } from './sun-view';
 export { topTagSpot, topTagSpotsOf } from './top-tag-spot';
 export * from './true-place';
 export * from './undo-slots';

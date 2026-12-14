@@ -51,7 +51,7 @@ export interface FocusParts {
   readonly lidar: 'shown' | 'hidden';
   /** The Sun button, in 3D once a roof stands: with the 2D/3D switch, and alone in LiDAR. */
   readonly sun: 'shown' | 'hidden';
-  /** The Road view tool, last in the foot's row: in the top view and the 3D view, once a roof stands. */
+  /** The Road view tool, before the 3D switch in the foot's row: in the top view and the 3D view. */
   readonly road: 'shown' | 'hidden';
   /**
    * The street photo big's Sun tool (board frame 11): it opens the studio's one time strip over the
@@ -66,8 +66,9 @@ export interface FocusParts {
    */
   readonly sceneSun: 'shown' | 'hidden';
   /**
-   * Measure's tool (owner 2026-12-11): in every step and view, while nothing else is in hand; on a
-   * phone it steps aside while Measure runs, as its pill holds the foot alone.
+   * Measure's tool (owner 2026-12-11), and the Objects and Panels steps' own tools with it: in every
+   * step and view, while nothing else is in hand; on a phone they step aside for what holds the foot
+   * alone — Measure's pill, the time strip, the street photo.
    */
   readonly measure: 'shown' | 'hidden';
 }
@@ -105,6 +106,8 @@ export interface FocusFacts {
   readonly step?: StepInHand;
   /** The Objects step shows the roofs' edge lengths (the POC's Dims); absent, it does not. */
   readonly objectsLengths?: boolean;
+  /** The Panels step has its card, its picker or another part open at the foot; absent, it has not. */
+  readonly panelsFoot?: boolean;
   /** Measure is the job in hand (`measure.ts`); absent, it is not. */
   readonly measuring?: boolean;
 }

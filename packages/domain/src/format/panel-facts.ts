@@ -56,17 +56,17 @@ export interface PanelMarketFacts {
   readonly photoSpareM: number;
   /** Kept from a stair room's and an upper roof's walls. */
   readonly wallGapM: number;
-  /** The least way: between rows, to a tank and across. */
+  /** The least way a layout keeps: between rows, to a tank and across. */
   readonly wayM: number;
-  /** A way across stands at least this often along a row, and up a slope. */
+  /** A way across stands at least this often along a row, and up a slope: a brush reaches half of that. */
   readonly crossWayM: { readonly along: number; readonly up: number };
-  /** The width of a person on the way. */
+  /** The width of a person on the way: what can be reached, and the floor drawn for it, are read on it. */
   readonly personM: number;
   /** The least wall or rail that stops a fall. */
   readonly fallWallM: number;
   /** Free above a tank's lid under a raised row. */
   readonly overLidM: number;
-  /** Kept from a ridge or a hip, and from a valley, where the roof facts name no setback of their own. */
+  /** Kept from a ridge or a hip, whose cap covers most of it, and from a valley, where the roof facts name no setback of their own. */
   readonly ridgeM: number;
   readonly valleyM: number;
   /** A mix of ways, or a stagger, is used only when it holds this much more. */
@@ -91,20 +91,20 @@ export const PANEL_FACTS_DEFAULT: PanelMarketFacts = {
   photoSpareM: 0.2,
   wallGapM: 0.3,
   wayM: 0.6,
-  crossWayM: { along: 40, up: 20 },
+  crossWayM: { along: 40, up: 10 },
   personM: 0.45,
   fallWallM: 1,
   overLidM: 0.6,
-  ridgeM: 0.1,
+  ridgeM: 0.3,
   valleyM: 0.3,
   mixGainPercent: 3,
 };
 
 /**
  * India. MNRE's guidelines for a home that takes the subsidy (318/17/2024), used here for every
- * roof: the structure's lowest point at least 600 mm over the roof (0.6 m is kept here at the
- * panels' low edge), 70 to 150 mm for a frame on weights, more than 100 mm over a tin sheet, 30 mm
- * between panels, and at least 8 ft (2.44 m) at the lowest point of a frame people walk under —
+ * roof: the structure's lowest point at least 600 mm over the roof (0.75 m at the panels' low edge
+ * leaves room for the steel that hangs 60 to 130 mm under them), 70 to 150 mm for a frame on weights,
+ * more than 100 mm over a tin sheet, 30 mm between panels, and at least 8 ft (2.44 m) at the lowest point of a frame people walk under —
  * 2.74 m at the panels leaves room for its beams; above 3 m it is a design of its own. The Rights
  * of Consumers Rules 2024 raise a load up to 10 kW by themselves and give 15 days for the check
  * above it. Net metering asks for an ALMM panel, and for ALMM cells in a system commissioned from 1
@@ -114,6 +114,7 @@ export const PANEL_FACTS_DEFAULT: PanelMarketFacts = {
  */
 export const IN_PANEL_FACTS: PanelMarketFacts = {
   ...PANEL_FACTS_DEFAULT,
+  lowFlatM: 0.75,
   loadRaise: { upToKw: 10, checkDays: 15 },
   netMetering: { marks: ['ALMM'], cellsFrom: '2027-01-01' },
 };

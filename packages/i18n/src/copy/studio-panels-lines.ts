@@ -1,0 +1,125 @@
+import type { TranslatedText } from '@heliogrid/contracts';
+import type { PanelLineSaid } from '@heliogrid/domain';
+import type { Translator } from '../runtime';
+import { roofMaterialWord } from './studio-roof-list';
+
+type T = Translator['t'];
+
+/** What the card that offers a layout says of it, one line each (`T-M05-004`, `panelLinesOf`). */
+const LINE = {
+  openEdge: /*i18n*/ { id: 'No safe wall at the edge. Plan a rail.' },
+  openEdgeShort: /*i18n*/ { id: 'No safe wall at the edge' },
+  checkWall: /*i18n*/ { id: 'Check the parapet height on site.' },
+  checkWallShort: /*i18n*/ { id: 'Check the parapet height' },
+  shut: /*i18n*/ {
+    id: '{count, plural, one {# panel cannot be reached.} other {# panels cannot be reached.}}',
+  },
+  engineer: /*i18n*/ {
+    id: '{count, plural, one {# panel stands {high} up. An engineer must sign the frame.} other {# panels stand {high} up. An engineer must sign the frame.}}',
+  },
+  engineerShort: /*i18n*/ {
+    id: '{count, plural, one {# panel stands {high} up: an engineer signs} other {# panels stand {high} up: an engineer signs}}',
+  },
+  lifeline: /*i18n*/ { id: 'No wall at the edge. Plan a lifeline.' },
+  wind: /*i18n*/ { id: 'Blocks or weights hold it: have the wind and the roof load checked.' },
+  windShort: /*i18n*/ { id: 'Have the wind and the roof load checked' },
+  bolts: /*i18n*/ {
+    id: 'Bolts go through the roof: seal every hole. Have the wind and the roof load checked.',
+  },
+  boltsShort: /*i18n*/ { id: 'Bolts go through the roof: seal every hole' },
+  sheet: /*i18n*/ { id: 'Have the roof, what carries it and the wind checked.' },
+  fragile: /*i18n*/ { id: '{material} breaks under a foot. Plan a walk board.' },
+  asbestos: /*i18n*/ {
+    id: '{material} breaks under a foot, and drilling it frees asbestos dust.',
+  },
+  check: /*i18n*/ {
+    id: 'Over {kw}\u00a0kW. The power company must check first, up to {days} days.',
+  },
+  checkShort: /*i18n*/ { id: 'Over {kw}\u00a0kW: the power company checks first' },
+  nowhereShort: /*i18n*/ { id: 'No {mark} mark in your catalog' },
+  noMark: /*i18n*/ { id: 'This panel has no {mark} mark. Net metering needs one.' },
+  noIncentive: /*i18n*/ { id: 'No {mark} mark. The subsidy asks for one.' },
+  loadUp: /*i18n*/ { id: 'The load goes from {from} to {to}\u00a0kW. The fixed charge can go up.' },
+  side: /*i18n*/ { id: 'This side gets {percent}\u00a0% of the best sun.' },
+  ladder: /*i18n*/ { id: 'Cleaning needs a ladder or a walkway.' },
+  flatRain: /*i18n*/ { id: 'Rain does not clean a flat panel.' },
+  wayUp: /*i18n*/ { id: 'Show where people come up' },
+} as const;
+
+/** The figures a line holds: the market's own numbers, and when a panel's cells need a mark too. */
+export interface LineFigures {
+  readonly number: (value: number) => string;
+  /** A height, in the studio's unit. */
+  readonly metres: (value: number) => string;
+  readonly date: string | null;
+}
+
+/** "2 panels cannot be reached." */
+export const panelsShutWord = (t: T, count: number): TranslatedText => t(LINE.shut, { count });
+
+/** The lines that say the same of every design: in full, and for a phone's one line. */
+const PLAIN = {
+  open_edge: [LINE.openEdge, LINE.openEdgeShort],
+  check_wall: [LINE.checkWall, LINE.checkWallShort],
+  lifeline: [LINE.lifeline, LINE.lifeline],
+  ladder: [LINE.ladder, LINE.ladder],
+  flat_rain: [LINE.flatRain, LINE.flatRain],
+  wind: [LINE.wind, LINE.windShort],
+  bolts: [LINE.bolts, LINE.boltsShort],
+  sheet: [LINE.sheet, LINE.sheet],
+  way_up: [LINE.wayUp, LINE.wayUp],
+} as const;
+
+const isPlain = (kind: PanelLineSaid['kind']): kind is keyof typeof PLAIN => kind in PLAIN;
+
+export function panelLineWord(
+  t: T,
+  unmarked: (mark: string, date: string | null) => TranslatedText,
+  line: PanelLineSaid,
+  figures: LineFigures,
+  short: boolean,
+): TranslatedText {
+  if (isPlain(line.kind)) return t(PLAIN[line.kind][short ? 1 : 0]);
+  return lineWithFigures(t, unmarked, line as LineWithFigures, figures, short);
+}
+
+type LineWithFigures = Exclude<PanelLineSaid, { kind: keyof typeof PLAIN }>;
+
+function lineWithFigures(
+  t: T,
+  unmarked: (mark: string, date: string | null) => TranslatedText,
+  line: LineWithFigures,
+  figures: LineFigures,
+  short: boolean,
+): TranslatedText {
+  switch (line.kind) {
+    case 'shut':
+      return t(LINE.shut, { count: line.count });
+    case 'engineer':
+      return t(short ? LINE.engineerShort : LINE.engineer, {
+        count: line.count,
+        high: figures.metres(line.lowM),
+      });
+    case 'fragile':
+      return t(line.material === 'ac_sheet' ? LINE.asbestos : LINE.fragile, {
+        material: roofMaterialWord(t, line.material),
+      });
+    case 'power_check':
+      return t(short ? LINE.checkShort : LINE.check, {
+        kw: figures.number(line.upToKw),
+        days: line.days,
+      });
+    case 'no_mark':
+      if (!line.nowhere) return t(LINE.noMark, { mark: line.mark });
+      return short ? t(LINE.nowhereShort, { mark: line.mark }) : unmarked(line.mark, figures.date);
+    case 'no_incentive_mark':
+      return t(LINE.noIncentive, { mark: line.mark });
+    case 'load_goes_up':
+      return t(LINE.loadUp, {
+        from: figures.number(line.fromKw),
+        to: figures.number(line.toKw),
+      });
+    case 'side_sun':
+      return t(LINE.side, { percent: line.percent });
+  }
+}

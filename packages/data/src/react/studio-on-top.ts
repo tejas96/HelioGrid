@@ -14,7 +14,7 @@ import type { SunBarState } from './use-sun-bar';
  * What can be open over the studio, top first: the one order the way back (the phone's back, Esc)
  * closes in and the foot is held in (`T-M05-002`). Match a corner, then the line-up sheet; the
  * material picker, Roofs; the pictures; a Your picture card or a
- * file being read; a roof's sheet; the strip's calendar, the sun chart,
+ * file being read; Measure; the Panels step's part at the foot; a roof's sheet; the strip's calendar, the sun chart,
  * then the time strip; LiDAR; the road view; placing the stairs; the job in hand; a picked corner;
  * a picked roof. The road view's own line-up sheet stands over everything, as the picture's does;
  * and the street photo big is its own screen over the studio's, so it goes back first.
@@ -29,6 +29,7 @@ export const STUDIO_ON_TOP = [
   'pictures',
   'own',
   'measure',
+  'panels',
   'sheet',
   'rows',
   'calendar',
@@ -81,6 +82,8 @@ export interface StudioOpenFacts {
   readonly step: RoofStepState;
   /** Measure runs: its pill holds the foot, and the way back closes it before what lies under. */
   readonly measuring: boolean;
+  /** The Panels step's card, picker or another part of it stands open at the foot (`T-M05-004`). */
+  readonly panelsOpen: boolean;
 }
 
 /** The studio's state the list reads: the screen's own, or its hook's while it is being made. */
@@ -97,6 +100,7 @@ export interface StudioOpenParts {
   readonly road: { readonly view: RoadView };
   readonly roofStep: RoofStepState;
   readonly measuring: boolean;
+  readonly panelsOpen: boolean;
 }
 
 /**
@@ -123,6 +127,7 @@ export function studioOpenOf(parts: StudioOpenParts): StudioOpenFacts {
     road: roadOpenOf(parts.road.view),
     step: parts.roofStep,
     measuring: parts.measuring,
+    panelsOpen: parts.panelsOpen,
   };
 }
 
@@ -146,6 +151,7 @@ export function studioOnTop(facts: StudioOpenFacts): readonly StudioOnTop[] {
     pictures: facts.picturesOpen,
     own: facts.ownPicture !== 'none',
     measure: facts.measuring,
+    panels: facts.panelsOpen,
     sheet: facts.sheetOpen,
     rows: facts.rows,
     calendar: facts.sunCalendar && facts.sun !== 'closed',
@@ -169,6 +175,7 @@ export type FootHolder =
   | 'picker'
   | 'roofs'
   | 'measure'
+  | 'panels'
   | 'sheet'
   | 'rows'
   | 'sun'
@@ -181,6 +188,7 @@ const HOLDS_FOOT: ReadonlySet<StudioOnTop> = new Set([
   'picker',
   'roofs',
   'measure',
+  'panels',
   'sheet',
   'rows',
   'sun',

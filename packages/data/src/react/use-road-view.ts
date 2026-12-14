@@ -8,6 +8,7 @@ import {
   type History,
   historyAfter,
   ROAD_VIEW_START,
+  type RoadPanel,
   type RoadPhoto,
   type RoadSide,
   roadAsks,
@@ -27,6 +28,7 @@ import {
 import { streetLevelAt } from '@heliogrid/domain/studio-kernel';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { roadDrawOf } from './road-draw';
+import { roadPanelsOf } from './road-panels-of';
 import type { RoadPhotoFound, RoadRoofEdge, RoadScreen } from './road-screen-view';
 import {
   roadAimOf,
@@ -43,6 +45,7 @@ import { useRoadResort } from './use-road-resort';
 /** Arrow keys pressed this close together are one Undo step, as the picture's line-up joins them. */
 const KEYS_JOIN_MS = 600;
 const NO_EDGES: readonly RoadRoofEdge[] = [];
+const NO_PANELS: readonly RoadPanel[] = [];
 const ORIGIN: Coordinate = { latitude: 0, longitude: 0 };
 
 /**
@@ -78,6 +81,10 @@ export function useRoadView(input: {
   // of it again.
   const edges = useMemo(
     () => (open && document !== null ? roadEdgesOf(document, scene) : NO_EDGES),
+    [open, document, scene],
+  );
+  const panels = useMemo(
+    () => (open && document !== null ? roadPanelsOf(document, scene) : NO_PANELS),
     [open, document, scene],
   );
   const roofs = useMemo(() => roadHouseOf(edges), [edges]);
@@ -235,8 +242,8 @@ export function useRoadView(input: {
   });
   const movedM = roadLineUpMovedM(lineUp);
   const draw = useMemo(
-    () => roadDrawOf({ photo, streetM, lineUp, edges }),
-    [photo, streetM, lineUp, edges],
+    () => roadDrawOf({ photo, streetM, lineUp, edges, panels }),
+    [photo, streetM, lineUp, edges, panels],
   );
   return useMemo(
     () => ({

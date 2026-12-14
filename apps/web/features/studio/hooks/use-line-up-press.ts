@@ -4,7 +4,7 @@ import type { GroundPoint, SiteLineUp } from '@heliogrid/domain';
 import { type PointerEvent, type RefObject, useEffect, useInsertionEffect, useRef } from 'react';
 import type { StudioDrive } from '../components/StudioCameraRig';
 import { pressMoved } from '../snap-reach';
-import { type Finger, replayDown } from './use-draw-press';
+import { type Finger, replayDown } from './finger-replay';
 import { useLineUpScene } from './use-line-up-scene';
 
 /** The finger's half-width: a drawn corner this near the second tap is the one meant. */

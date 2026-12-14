@@ -14,13 +14,14 @@ export function objectSheetOpen(studio: StudioScreen): boolean {
   return here && sheet && picked !== null && !picked.found;
 }
 
-/** What is open over the studio, as the one list reads it (`studioOnTop`). */
-export function studioOpenNow(studio: StudioScreen) {
+/** What is open over the studio, as the one list reads it (`studioOnTop`); `phone`: an upright one. */
+export function studioOpenNow(studio: StudioScreen, phone: boolean) {
   return studioOpenOf({
     ...studio,
     sheetOpen:
       studio.roofSheet !== null || objectSheetOpen(studio) || studio.lidar.scanCard !== null,
     measuring: studio.measure.on,
+    panelsOpen: studio.panels.footOpen || (phone && studio.panels.besideOpen),
   });
 }
 
@@ -30,26 +31,27 @@ export function studioOpenNow(studio: StudioScreen) {
  * over LiDAR's own foot: its rows and the strip each hold the foot alone there.
  */
 export function lidarNoteShown(
-  studio: Pick<StudioScreen, 'lidar' | 'view' | 'objects'>,
+  studio: Pick<StudioScreen, 'lidar' | 'view' | 'step'>,
   holder: FootHolder,
 ): boolean {
   const { view } = studio.lidar;
   const lidarOn = view.on && studio.view !== 'top';
-  return studio.objects.here && lidarOn && (!view.rowsAtFoot || holder === 'lidar');
+  return studio.step === 'objects' && lidarOn && (!view.rowsAtFoot || holder === 'lidar');
 }
 
 /** Which part holds the foot, where the camera's room ends: the one list's highest foot holder. */
-export function footHolderNow(studio: StudioScreen): FootHolder {
-  return footHolderOf(studioOpenNow(studio));
+export function footHolderNow(studio: StudioScreen, phone: boolean): FootHolder {
+  return footHolderOf(studioOpenNow(studio, phone));
 }
 
 /**
- * What the camera's room is measured again for: the part that holds the foot, and the height map's
- * line standing over a roof's sheet, which is foot too.
+ * What the camera's room is measured again for: the part that holds the foot, the height map's line
+ * standing over a roof's sheet, which is foot too, and a part of the Panels step beside its tool.
  */
 export function footRoomKey(studio: StudioScreen, holder: FootHolder): string {
   const sheet = studio.roofSheet;
   const card = sheet === null ? null : sheetCardOf(studio, sheet);
+  if (studio.panels.besideOpen) return `${holder}:beside`;
   return card === null ? holder : `${holder}:${card}`;
 }
 
@@ -85,5 +87,6 @@ export function footRefsOf(
     lineup: of('lineup'),
     lidar: of('lidar'),
     measure: of('measure'),
+    panels: of('panels'),
   };
 }

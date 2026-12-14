@@ -5,6 +5,7 @@ import {
   type GroundPoint,
   type History,
   type LidarEvent,
+  type LidarMoment,
   type LidarView,
   lidarHoldsStrip,
   onlySiteHeightsBetween,
@@ -16,6 +17,7 @@ import {
   type SightAt,
   type SiteLineUp,
   type SiteReads,
+  type StepInHand,
   type StudioDocument,
 } from '@heliogrid/domain';
 import { buildingsOf, type SiteGrids } from '@heliogrid/domain/studio-kernel';
@@ -78,8 +80,7 @@ interface LidarInput {
   readonly undo: () => void;
   /** The camera is in the top view: LiDAR, which is 3D only, turns the view to 3D first. */
   readonly topView: boolean;
-  /** The Roof step is in hand: a tap reaches LiDAR's scan card there alone. */
-  readonly roofStep: boolean;
+  readonly step: StepInHand;
   /** The design as the studio shows it, held values in: LiDAR draws it at its straight-down places. */
   readonly held: StudioDocument | null;
   /** The time bar: always open in LiDAR (R3); closed again with LiDAR when LiDAR opened it. */
@@ -99,6 +100,12 @@ interface LidarInput {
   readonly magnet: () => boolean;
 }
 
+/** What a tap inside LiDAR picks, by the step in hand; the panels are only looked at there. */
+const TAPS = { roof: 'roofs', objects: 'things', panels: null } as const satisfies Record<
+  StepInHand,
+  LidarMoment['taps']
+>;
+
 export function useLidar(input: LidarInput): {
   readonly screen: LidarScreen;
   /**
@@ -117,6 +124,8 @@ export function useLidar(input: LidarInput): {
   readonly back: () => boolean;
 } {
   const { view, history, editable, facts, site, heights } = input;
+  // A tap reaches LiDAR's scan card in the Roof step alone.
+  const roofStep = input.step === 'roof';
   // The design as it is (the scan's fits read their own straight-down places), and as LiDAR draws
   // it: each roof at its straight-down place, where the scan lies.
   const present = history?.present ?? null;
@@ -173,7 +182,7 @@ export function useLidar(input: LidarInput): {
   const readAt = site.reads === null ? liftNow : readLift;
   const placed = useSystemPlaces({ ...input, buildings, fits });
   const scanTap = useLidarScanTap(
-    view.on && scan === 'in' && !input.topView && input.roofStep,
+    view.on && scan === 'in' && !input.topView && roofStep,
     site,
     document,
   );
@@ -193,6 +202,7 @@ export function useLidar(input: LidarInput): {
 
   const moves = lidarMovesOf({
     ...input,
+    roofStep,
     ...picks,
     buildings,
     setHolding,
@@ -227,13 +237,13 @@ export function useLidar(input: LidarInput): {
   const grounds = useRoofGrounds(real, site.grids, drawn, siteLineUp);
   const roofsOnly = site.street?.roofsOnly ?? false;
   const yieldPerKwp = site.read.kind === 'ready' ? (site.read.value.yieldPerKwp ?? null) : null;
-  const things = !input.roofStep;
+  const taps = TAPS[input.step];
   const shown = useMemo(
     () =>
       lidarScreenOf({
         ...{ view, scan, mesh, photo, editable, document, buildings, picks, siteLineUp },
         ...{ sunlight, drag, holding, onScan, movedM, mapDrag, placed, grounds },
-        ...{ roofsOnly, yieldPerKwp, things },
+        ...{ roofsOnly, yieldPerKwp, taps },
       }),
     [
       view,
@@ -255,7 +265,7 @@ export function useLidar(input: LidarInput): {
       grounds,
       roofsOnly,
       yieldPerKwp,
-      things,
+      taps,
     ],
   );
   const screenMoves = useStableMoves<LidarScreen['moves']>({

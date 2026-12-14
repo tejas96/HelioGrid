@@ -121,16 +121,16 @@ export function without(a: readonly FlatShape[], b: readonly FlatShape[]): FlatS
   return operated(polygonClipping.difference, a, b);
 }
 
-/** A corner moved onto another roof where it lies within `MET_M` of it: its corner first, else its edge. */
-function metPoint(point: GroundPoint, onto: readonly GroundPoint[]): GroundPoint {
+/** A corner moved onto another roof where it lies within reach of it: its corner first, else its edge. */
+function metPoint(point: GroundPoint, onto: readonly GroundPoint[], reachM: number): GroundPoint {
   const corner = onto.find(
-    (other) => Math.hypot(other.east - point.east, other.north - point.north) <= MET_REACH_M,
+    (other) => Math.hypot(other.east - point.east, other.north - point.north) <= reachM,
   );
   if (corner !== undefined) return corner;
   let best: { at: GroundPoint; far: number } | null = null;
   onto.forEach((from, i) => {
     const near = nearestOn(point, from, onto[(i + 1) % onto.length] as GroundPoint);
-    if (near.far <= MET_REACH_M && (best === null || near.far < best.far)) best = near;
+    if (near.far <= reachM && (best === null || near.far < best.far)) best = near;
   });
   return (best as { at: GroundPoint } | null)?.at ?? point;
 }
@@ -139,8 +139,12 @@ function metPoint(point: GroundPoint, onto: readonly GroundPoint[]): GroundPoint
  * A roof's outline with each corner that lies within 0.3 m of another roof moved onto it, so two
  * roofs drawn by hand to meet do meet: no sliver between them, and no strip of one over the other.
  */
-export function metWith(ring: readonly GroundPoint[], onto: readonly GroundPoint[]): GroundPoint[] {
-  const moved = ring.map((point) => metPoint(point, onto));
+export function metWith(
+  ring: readonly GroundPoint[],
+  onto: readonly GroundPoint[],
+  reachM = MET_REACH_M,
+): GroundPoint[] {
+  const moved = ring.map((point) => metPoint(point, onto, reachM));
   // Two corners moved onto one place are one corner.
   return moved.filter((point, i) => {
     const before = moved[(i - 1 + moved.length) % moved.length] as GroundPoint;

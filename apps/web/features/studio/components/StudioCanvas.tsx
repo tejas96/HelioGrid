@@ -7,6 +7,7 @@ import { GOOGLE_MAPS_KEY } from '../../../lib/env';
 import { useCanvasFrame } from '../hooks/use-canvas-frame';
 import { useCanvasLidar } from '../hooks/use-canvas-lidar';
 import { useChromeRoom } from '../hooks/use-chrome-room';
+import { useClearOfBack } from '../hooks/use-clear-of-back';
 import { useDrawPress } from '../hooks/use-draw-press';
 import { useFootSlot } from '../hooks/use-foot-slot';
 import { useKeyboardRoom } from '../hooks/use-keyboard-room';
@@ -24,6 +25,7 @@ import { useUpright } from '../hooks/use-upright';
 import { footHolderNow, footRefsOf, footRoomKey } from './canvas-foot';
 import { useMeasureInScene } from './measure-in-scene';
 import { useObjectsInScene } from './objects-bar-note';
+import { usePanelsInScene } from './panels-in-scene';
 import { StudioBottomBar } from './StudioBottomBar';
 import type { StudioDrive } from './StudioCameraRig';
 import { StudioCanvasHead } from './StudioCanvasHead';
@@ -78,14 +80,16 @@ export function StudioCanvas({
   const lidar = useCanvasLidar(studio, palette, pins);
   const still = useReducedMotion();
   const desktop = useDesktopShell();
-  const footHolder = footHolderNow(studio);
-  const { frame, top, bottom, room } = useChromeRoom(footRoomKey(studio, footHolder));
+  const frame = useRef<HTMLDivElement>(null);
+  // An upright phone opens its panels at the foot; held sideways it is laid out as a desktop is.
+  const phoneFoot = useUpright(frame) && desktop === false;
+  const footHolder = footHolderNow(studio, phoneFoot);
+  const { top, bottom, room } = useChromeRoom(footRoomKey(studio, footHolder), frame);
   useKeyboardRoom(frame);
-  // A phone held sideways lays its panels and tools out as a desktop does.
-  const upright = useUpright(frame);
+  useClearOfBack(frame, studio.panels.leadsBack);
   const { picture, editing, moves, view, light, roofStep, road } = studio;
   // An upright phone's street photo holds the foot: the map is framed above it.
-  const boxed = desktop === false && upright && road.view.open === 'beside';
+  const boxed = phoneFoot && road.view.open === 'beside';
   const foot = useMemo(() => footRefsOf(footHolder, bottom, boxed), [footHolder, bottom, boxed]);
   const street = useStreetViewer(road, GOOGLE_MAPS_KEY);
   const roadMark = useRoadMark(road, street, words, drive);
@@ -95,13 +99,13 @@ export function StudioCanvas({
   const told = useSceneTold(lidar.noteTurn, words.noScene, scene);
   const [crowded, setCrowded] = useState(false);
   const rise = useRef(0);
-  const onKeyDown = useMapKeys(drive, studio.lidar, lidar.turnOf);
+  const onKeyDown = useMapKeys(drive, studio, lidar.turnOf);
+  const marks = useRef<HTMLDivElement>(null);
+  const panelsScene = usePanelsInScene(studio, words, marks);
   const lineUp = useLineUpPress(studio, drive, lidar.turnOf);
   const editable = editing.kind === 'editor';
   const drawing = roofStep.kind === 'drawing';
   const roofs = studio.shown?.roofs ?? [];
-  // An upright phone opens its panels at the foot, in the tools' place.
-  const phoneFoot = desktop === false && upright;
   const { parts, tools, steady, sunless, noWall, zoomIn, zoomOut, fingerAt, besideAt } =
     useStudioSlices(studio, phoneFoot, drive);
   // One node while the steady studio stays: the memoised rail re-renders only for it.
@@ -118,9 +122,12 @@ export function StudioCanvas({
     drive,
     useMapTap(studio, drive, besideAt, roofMarks),
   );
-  const { fit, rigFit, reveal, frameOn, kept } = useCanvasFrame(studio, footHolder, room, frame);
+  const framed = useCanvasFrame(studio, footHolder, room, frame, drive);
+  const { fit, rigFit, reveal, frameOn, kept, free, heldView } = framed;
   const google = useGoogleCredit(studio, words, aim, drive);
   const footSlot = useFootSlot(phoneFoot);
+
+  const press = withLidarPress(lidarPress, lineUp.press(handlers));
 
   return (
     <StudioFilePick studio={studio} words={words}>
@@ -129,6 +136,7 @@ export function StudioCanvas({
         className="hg-studio"
         data-view={view}
         data-drawing={drawing}
+        data-step={studio.step}
         data-panel={footHolder !== 'bar'}
         data-lidar={lidarShown(studio)}
         data-road={road.view.open}
@@ -142,18 +150,16 @@ export function StudioCanvas({
           // The map takes the focus to answer its keys; small in the road view's corner, it is no stop.
           tabIndex={road.view.open === 'big' ? -1 : 0}
           onKeyDown={onKeyDown}
-          {...withLidarPress(lidarPress, lineUp.press(handlers))}
+          {...press}
         >
           <StudioScene
-            picture={picture}
-            view={view}
+            {...{ picture, view, palette, still }}
             light={light ?? NOON_OVERHEAD}
-            palette={palette}
             objects={objectsScene}
+            panels={panelsScene}
             measure={measureScene}
-            free={room}
-            still={still}
-            heldView={studio.heldView}
+            free={free}
+            heldView={heldView}
             pinLabel={pin}
             fallback={told.noScene}
             drive={drive}
@@ -199,6 +205,8 @@ export function StudioCanvas({
           words={words}
           onAway={told.toMap}
         />
+        {/* The marks round a row of panels, over the roof's lines: a press on one is the map's. */}
+        <div ref={marks} className="hg-studio-marks" {...press} />
         {aim !== null ? (
           <StudioLoupe at={aim} studio={studio} units={studio.units} drive={drive} />
         ) : null}
@@ -275,12 +283,14 @@ export function StudioCanvas({
         />
         <StudioFootSheet
           footRef={foot.sheet}
+          panelsRef={foot.panels}
           covered={footHolder === 'picker'}
           studio={studio}
           steady={steady}
           words={words}
           map={scene}
           phone={desktop === false}
+          upright={phoneFoot}
           turnOf={lidar.turnOf}
         />
         <StudioMeasurePill studio={studio} words={words} footRef={foot.measure} />

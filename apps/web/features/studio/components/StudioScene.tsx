@@ -10,6 +10,7 @@ import type { GroundPoint, RoofScene, SceneMotion, StudioView, ZoomEnds } from '
 import type { ThemePalette } from '@heliogrid/theme';
 import { Canvas } from '@react-three/fiber';
 import { type ReactNode, type RefObject, useRef, useState } from 'react';
+import type { ChromeRoom } from '../hooks/use-chrome-room';
 import { deviceHintsNow } from '../hooks/use-device-hints';
 import type { SunSkyShown } from '../hooks/use-sun-sky';
 import type { SceneFit } from './camera-poses';
@@ -18,6 +19,7 @@ import { GroundTint } from './ground-tint';
 import type { MeasureInScene } from './measure-in-scene';
 import type { ObjectsInScene } from './objects-bar-note';
 import { ObjectsFollower } from './objects-follower';
+import type { PanelsInScene } from './panels-in-scene';
 import { StudioCameraRig, type StudioDrive } from './StudioCameraRig';
 import { drawnSide } from './StudioLidarCompare';
 import { type LidarLayerShown, StudioLidarLayer } from './StudioLidarLayer';
@@ -25,6 +27,7 @@ import { type MatchCorner, StudioLineUpMarks } from './StudioLineUpMarks';
 import { MeasureMark } from './StudioMeasureMark';
 import { StudioObjects } from './StudioObjects';
 import { StudioObjectsFlat } from './StudioObjectsFlat';
+import { StudioPanels } from './StudioPanels';
 import { StudioPlanLines } from './StudioPlanLines';
 import { type RoadMarkShown, StudioRoadMark } from './StudioRoadMark';
 import { type RoofMarksHandle, type RoofRise, StudioRoofs } from './StudioRoofs';
@@ -55,10 +58,12 @@ export interface StudioSceneProps {
   palette: ThemePalette;
   /** What stands on and round the roof (`T-M05-003`), and the picked thing's Sun label. */
   objects: ObjectsInScene;
+  /** The design's panels (`T-M05-004`), placed and offered. */
+  panels: PanelsInScene;
   /** Measure's marks, in every step and view; `null` while Measure is off. */
   measure: MeasureInScene | null;
   /** The room the bars take at the top and the foot, in CSS pixels: the view frames the rest. */
-  free: { readonly top: number; readonly bottom: number };
+  free: ChromeRoom;
   still: boolean;
   /** The view stays still as the bars change (drawing, Roofs, the picker) while `clear` is in sight. */
   heldView: StudioScreen['heldView'];
@@ -137,6 +142,7 @@ export function StudioScene({
   light,
   palette,
   objects,
+  panels,
   measure,
   free,
   still,
@@ -181,7 +187,7 @@ export function StudioScene({
   const { stage } = sky;
   // The colour the stage is made with; from then on it is set in place.
   const [stageStart] = useState(stage);
-  const sunPath = useSunPath(fit, sunSky);
+  const sunPath = useSunPath(fit, sunSky, rigFit);
   // The same room while the picture, its stretch and the scan's ground stay.
   const { sharpness, clear, room } = useSceneGround(picture, pictureScale, designScale, lidar);
   const shadowRoom = useShadowBox(roofScene, designScale, lidar.ground);
@@ -297,7 +303,10 @@ export function StudioScene({
                 />
               </group>
             )}
-            <ObjectsFollower nodes={objects.nodes} objects={objects} screen={screen} free={free} />
+            <group userData={objects.flat ? undefined : drawnSide}>
+              <StudioPanels {...panels} {...{ flat: objects.flat, still, palette, free }} />
+            </group>
+            <ObjectsFollower {...{ objects, screen, free }} wordsAt={panels.marks.wordsAt} />
             <MeasureMark measure={measure} palette={palette} />
             <StudioLineUpMarks {...lineUp.marks} />
             {/* In the top view and the 3D view alike (board frames 2 and 21): the road view lives in both. */}

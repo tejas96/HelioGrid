@@ -1,0 +1,85 @@
+'use client';
+import type { PanelCutView, PanelsMoves } from '@heliogrid/data/react';
+import type { StudioCanvasWords } from '@heliogrid/i18n';
+import { Button } from '@heliogrid/ui';
+import type { Ref } from 'react';
+import { StudioPanelsNotice } from './StudioPanelsNotice';
+
+interface CutFacts {
+  readonly cut: PanelCutView;
+  readonly moves: PanelsMoves;
+  readonly words: StudioCanvasWords;
+  readonly phone: boolean;
+}
+
+/** The step that can change what is in the way: the thing's own, or the roof's. */
+function ChangeIt({ cut, moves, words }: CutFacts) {
+  const { panel } = words;
+  const { thing, roof, why } = cut;
+  if (thing !== null) {
+    return (
+      <Button variant="secondary" size="md" onClick={() => moves.changeAt({ thing: thing.id })}>
+        {panel.cutMove(thing.kind)}
+      </Button>
+    );
+  }
+  const ofRoof = why === 'edge' || why === 'off' || why === 'no_panels';
+  if (!ofRoof || roof === null) return null;
+  const gap = why === 'edge';
+  const at = { roof: roof.id, ...(gap ? { number: 'setback' as const } : {}) };
+  return (
+    <Button variant="secondary" size="md" onClick={() => moves.changeAt(at)}>
+      {gap ? panel.changeEdgeGap : panel.changeInRoof}
+    </Button>
+  );
+}
+
+/**
+ * 2 panels no longer fit (`T-M05-004`, S28, G12): the roof or a thing changed after they were placed.
+ * The panels stand marked until a person says what to do; the main way out is the one that keeps them.
+ */
+export function StudioPanelsCut({
+  footRef,
+  ...facts
+}: CutFacts & { readonly footRef: Ref<HTMLElement> | null }) {
+  const { cut, moves, words, phone } = facts;
+  const { panel } = words;
+  const { elsewhere, takes, raises } = cut;
+  const moved = elsewhere !== null && elsewhere > 0;
+  // With no free place anywhere, taking them out is the main way: the main one always stands last.
+  const main = elsewhere === 0;
+  const takeOut = (
+    <Button variant={main ? 'primary' : 'ghost'} size="md" onClick={moves.takeOut}>
+      {panel.cutTakeOut(takes)}
+    </Button>
+  );
+  const why = panel.cutWhy(cut.why, cut.thing?.kind ?? null, cut.mixed, cut.roof?.name ?? null);
+  const free = elsewhere === 0 ? [] : [panel.cutFree(elsewhere)];
+  return (
+    <StudioPanelsNotice
+      title={panel.cutTitle(cut.count)}
+      lines={[`${[why, ...free].join(' ')}`]}
+      words={words}
+      footRef={footRef}
+      onClose={moves.close}
+      wide
+      act={
+        <>
+          {main ? null : takeOut}
+          {raises ? (
+            <Button variant="secondary" size="md" onClick={moves.raiseRows}>
+              {panel.cutRaise(phone)}
+            </Button>
+          ) : null}
+          <ChangeIt {...facts} />
+          {moved ? (
+            <Button variant="primary" size="md" onClick={moves.placeElsewhere}>
+              {panel.cutElsewhere(elsewhere, takes - elsewhere)}
+            </Button>
+          ) : null}
+          {main ? takeOut : null}
+        </>
+      }
+    />
+  );
+}

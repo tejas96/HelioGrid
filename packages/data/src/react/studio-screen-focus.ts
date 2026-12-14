@@ -39,6 +39,10 @@ export interface StudioFocusFacts {
   readonly step: StepInHand;
   /** The Objects step shows the roofs' edge lengths (Dims). */
   readonly objectsLengths: boolean;
+  /** Something of the Panels step stands open at the foot. */
+  readonly panelsFoot: boolean;
+  /** Something of it stands open beside its tool: at a phone's foot it takes the tools' place. */
+  readonly panelsBeside: boolean;
   /** Measure is the job in hand. */
   readonly measuring: boolean;
 }
@@ -51,8 +55,9 @@ export function studioFocusOf(input: StudioFocusFacts): (phone: boolean) => Focu
   const { saving } = input;
   return (phone) =>
     focusOf({
+      // A drawing left in hand waits for the Roof step: it takes no part from another step.
       // Beside its button a panel moves nothing else; at a phone's foot it takes the tools' place.
-      job: studioJobOf(input.job, {
+      job: studioJobOf(input.step === 'roof' ? input.job : 'looking', {
         ...input.open,
         menu: phone && input.open.menu,
         lineUp: input.open.lining,
@@ -69,6 +74,7 @@ export function studioFocusOf(input: StudioFocusFacts): (phone: boolean) => Focu
       road: input.road,
       step: input.step,
       objectsLengths: input.objectsLengths,
+      panelsFoot: input.panelsFoot || (phone && input.panelsBeside),
       measuring: input.measuring,
       saveAsks: saving.kind !== 'saved' && saving.kind !== 'saving',
     });
@@ -77,7 +83,7 @@ export function studioFocusOf(input: StudioFocusFacts): (phone: boolean) => Focu
 /** The studio's focus, the same function while none of its facts changed. */
 export function useStudioFocus(facts: StudioFocusFacts): (phone: boolean) => FocusParts {
   const { job, open, view, canEdit, hasRoof, saving, slots, lidar, sunOpen, sunHeld } = facts;
-  const { lidarFoot, road, step, objectsLengths, measuring } = facts;
+  const { lidarFoot, road, step, objectsLengths, panelsFoot, panelsBeside, measuring } = facts;
   const { roofs, sheet, picture, menu, lining } = open;
   return useMemo(
     () =>
@@ -96,10 +102,14 @@ export function useStudioFocus(facts: StudioFocusFacts): (phone: boolean) => Foc
         road,
         step,
         objectsLengths,
+        panelsFoot,
+        panelsBeside,
         measuring,
       }),
     [
       objectsLengths,
+      panelsFoot,
+      panelsBeside,
       measuring,
       job,
       roofs,

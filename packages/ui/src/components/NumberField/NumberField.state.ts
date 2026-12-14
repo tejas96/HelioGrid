@@ -48,6 +48,8 @@ export interface NumberDraftState {
   /** The generated constraint — the platform half composes it with `refusalPath`. */
   refusal: TranslatedText | null;
   focus: boolean;
+  /** It opened on what the person had already typed (`startDraft`): typing goes on after it. */
+  startedTyped: boolean;
   setDraft: (next: string) => void;
   /** Focusing clears a correction and a refusal; it never touches the caller's `error`. */
   onFocus: () => void;
@@ -188,6 +190,7 @@ export function useNumberFieldDraft(opts: NumberDraftOptions): NumberDraftState 
     refusal,
     focus,
     setDraft: type,
+    startedTyped: opts.startDraft !== undefined,
     onFocus: () => {
       focused.current = true;
       setFocus(true);

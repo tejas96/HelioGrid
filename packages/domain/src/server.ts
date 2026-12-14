@@ -40,6 +40,7 @@ export { IN_BUILT_IN_YIELD } from './proposals/built-in-yield-in';
 export { builtInYieldTableOf } from './proposals/built-in-yield-tables';
 export { generateVerdict } from './proposals/checklist';
 export { pipelineForecast } from './proposals/forecast';
+export { unitsOfHomeBill } from './proposals/home-bill';
 export { proposalMoney, tranchesTotal } from './proposals/money';
 export { proposalNumberOf } from './proposals/number';
 export { proposalEmi, proposalSavings, unitsOfBill } from './proposals/projections';

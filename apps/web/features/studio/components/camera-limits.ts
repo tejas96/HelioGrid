@@ -33,6 +33,7 @@ const SCREEN_PX_PER_PICTURE_PX = 4;
 const GRID_SHORT_SIDE_M = 5;
 /** Under this tilt the camera looks straight down: the map's own frame, side by side. */
 const FLAT_TILT = 0.001;
+export const looksDown = (tilt: number): boolean => tilt < FLAT_TILT;
 /**
  * How deep the ground in view is counted once the camera tilts, in camera distances: the haze
  * starts at the point looked at and has taken most of the ground by here, and the haze's end is
@@ -118,7 +119,7 @@ const NO_BARS = { top: 0, bottom: 0 };
  * the view turns.
  */
 function shownPerMetre(seen: ReturnType<typeof seenPerMetre>, tilt: number) {
-  if (tilt < FLAT_TILT) return seen;
+  if (looksDown(tilt)) return seen;
   const round = groundReachPerMetre(tilt, seen, CLEAR_DEPTH);
   return { across: round, along: round };
 }

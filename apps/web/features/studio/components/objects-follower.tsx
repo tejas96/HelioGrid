@@ -1,13 +1,14 @@
 'use client';
 import { type ObjectShown, objectSizeHandles } from '@heliogrid/data/react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useRef } from 'react';
+import { type RefObject, useEffect, useRef } from 'react';
 import { type Group, Vector3 } from 'three';
+import type { ChromeRoom } from '../hooks/use-chrome-room';
 import { clearOfKnob, figureOf, outFrom } from './object-gap-figures';
 import type { ObjectsInScene } from './objects-bar-note';
 import { flatFootprintOf, footprintOf } from './objects-flat-shapes';
-import type { ObjectsOverlayNodes } from './objects-overlay-nodes';
 import { turnHandleOf } from './objects-turn-handle';
+import { barsOver, type MarkBox, overlaps } from './row-handle-place';
 import { type SceneScreen, screenOfFrame } from './scene-screen';
 
 /**
@@ -24,17 +25,13 @@ const EDGE_PX = 8;
 /** The knob's half width on the page, and a gap figure's half size, which the bar keeps clear of. */
 const KNOB_HALF_PX = 16;
 const FIGURE_HALF_PX = { across: 32, down: 12 } as const;
-/** A tag's half width on the page: a tag that would cover a gap figure, the knob or a tag steps aside. */
-const TAG_HALF_PX = 12;
+/** Half of a tag's picture on the page: one that would cover a gap figure, the knob or a tag steps aside. */
+const TAG_HALF_PX = 7;
 /** A tag stands just over its thing, as Reslink's does, so the thing's shape stays in sight. */
 const TAG_GAP_PX = 2;
 
 type Point = { readonly x: number; readonly y: number };
-type Box = Point & { readonly halfX: number; readonly halfY: number };
 type At = (east: number, up: number, north: number) => Point | null;
-
-const overlaps = (a: Box, b: Box) =>
-  Math.abs(a.x - b.x) < a.halfX + b.halfX && Math.abs(a.y - b.y) < a.halfY + b.halfY;
 
 const scratch = new Vector3();
 
@@ -73,17 +70,19 @@ function barCorner(
 }
 
 export function ObjectsFollower({
-  nodes,
   objects,
   screen,
   free,
+  wordsAt,
 }: {
-  nodes: ObjectsOverlayNodes;
   objects: ObjectsInScene;
   screen: SceneScreen;
   /** The room the bars take at the map's top and foot, in CSS pixels. */
-  free: { readonly top: number; readonly bottom: number };
+  free: Pick<ChromeRoom, 'top' | 'bottom' | 'foot' | 'tools'>;
+  /** The words about the rows: beside the knob of the one in hand, and of those that stay. */
+  wordsAt: RefObject<readonly MarkBox[]>;
 }) {
+  const { nodes } = objects;
   const anchor = useRef<Group>(null);
   const latest = useRef({ objects, free, byId: new Map<string, ObjectShown>() });
   const invalidate = useThree((state) => state.invalidate);
@@ -118,12 +117,7 @@ export function ObjectsFollower({
     nodes.knobAt = knob;
     placeSizes(nodes.sizes, now, at);
     const figures = figuresOf(now, at, knob);
-    const taken: Box[] = figures.map((figure) => ({
-      ...figure,
-      halfX: FIGURE_HALF_PX.across,
-      halfY: FIGURE_HALF_PX.down,
-    }));
-    if (knob !== null) taken.push({ ...knob, halfX: KNOB_HALF_PX, halfY: KNOB_HALF_PX });
+    const taken = takenBy({ figures, knob, room, words: wordsAt.current }, size.height);
     placeTags(nodes.tags, { byId, flat: now.flat, at }, taken);
     if (picked === undefined || nodes.bar === null) return;
     // The bar's size, read once as it comes and kept by the page as it changes (`useBarSize`).
@@ -132,6 +126,30 @@ export function ObjectsFollower({
     placeBar(nodes.bar, nodes.barSize, facts, size, room);
   });
   return <group ref={anchor} />;
+}
+
+/** What stands on the page already, which no tag may cover. */
+function takenBy(
+  {
+    figures,
+    knob,
+    room,
+    words,
+  }: {
+    readonly figures: readonly Point[];
+    readonly knob: Point | null;
+    readonly room: Pick<ChromeRoom, 'foot' | 'tools'>;
+    readonly words: readonly MarkBox[];
+  },
+  height: number,
+): MarkBox[] {
+  const { across, down } = FIGURE_HALF_PX;
+  return [
+    ...figures.map(({ x, y }) => ({ x, y, halfX: across, halfY: down })),
+    ...(knob === null ? [] : [{ ...knob, halfX: KNOB_HALF_PX, halfY: KNOB_HALF_PX }]),
+    ...barsOver(room, height),
+    ...words,
+  ];
 }
 
 /** The picked thing's bar over its box on the page — the model's top and foot, and the knob. */
@@ -202,7 +220,7 @@ function figuresOf(objects: ObjectsInScene, at: At, knob: Point | null): Point[]
 function placeTags(
   tags: ReadonlyMap<string, HTMLElement>,
   facts: { byId: ReadonlyMap<string, ObjectShown>; flat: boolean; at: At },
-  taken: Box[],
+  taken: MarkBox[],
 ) {
   for (const [id, node] of tags) {
     const thing = facts.byId.get(id);

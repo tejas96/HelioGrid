@@ -1,5 +1,5 @@
 import type { TranslatedText } from '@heliogrid/contracts';
-import { type KeyboardEvent, useRef } from 'react';
+import { type KeyboardEvent, useEffect, useRef } from 'react';
 import { fieldBox } from '../../primitives/FieldBox';
 import { Pressable } from '../../primitives/Pressable';
 import { useFocusRequest } from '../../primitives/use-focus-request';
@@ -80,6 +80,11 @@ export function NumberFieldBox({
 }: NumberFieldBoxProps) {
   const control = useRef<HTMLInputElement>(null);
   useFocusRequest(control, focusRequest);
+  const { startedTyped } = draft;
+  useEffect(() => {
+    if (focusRequest !== undefined && focusRequest !== 0 && !startedTyped)
+      control.current?.select();
+  }, [focusRequest, startedTyped]);
   const name = label ?? ariaLabel;
   return (
     <div

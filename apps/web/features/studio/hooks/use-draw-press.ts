@@ -11,14 +11,12 @@ import {
 } from 'react';
 import type { StudioDrive } from '../components/StudioCameraRig';
 import { pointerScaleAt, pressMoved } from '../snap-reach';
+import { type Finger, replayDown } from './finger-replay';
 import { keyFieldOf } from './key-field';
+import { sightsNear, sightThrough } from './map-sights';
 import { measureKey, useMeasurePress } from './measure-press';
-import {
-  objectsTookTap,
-  useObjectsDrag,
-  useObjectsMiddleAim,
-  withObjectsHover,
-} from './objects-hover';
+import { objectsTookTap, useObjectsMiddleAim, withObjectsHover } from './objects-hover';
+import { useModelDrags } from './rows-press';
 
 /** The desktop's own Undo and Redo: ⌘Z or Ctrl+Z, ⇧⌘Z or Ctrl+Y; as the buttons, idle when they rest. */
 function historyKey(
@@ -45,11 +43,12 @@ const keysOwnedAt = (target: EventTarget | null) => {
 };
 
 /**
- * The desktop's roof keys, with nothing in hand: R opens or closes Roofs for anyone once a roof
+ * The desktop's roof keys, in the Roof step with nothing in hand: R opens or closes Roofs for anyone once a roof
  * stands; for an editor D draws another roof in one press, and Delete removes the roof picked in
  * the top view, with what stands on it.
  */
 function roofKey(event: KeyboardEvent, studio: StudioScreen): void {
+  if (studio.step !== 'roof') return;
   if (studio.roofStep.kind !== 'idle' || event.metaKey || event.ctrlKey || event.altKey) return;
   const key = event.key.toLowerCase();
   if (key === 'r' && studio.roofList.rows.length > 0) {
@@ -101,33 +100,6 @@ function drawKey(
   if (event.key === 'Escape' && !event.defaultPrevented && moves.back()) event.preventDefault();
 }
 
-/** A finger on the map while drawing: where it came down, and on what. */
-export interface Finger {
-  readonly id: number;
-  readonly target: EventTarget | null;
-  readonly x: number;
-  readonly y: number;
-}
-
-/**
- * The first finger's touch-down, given again to the camera when a second finger lands: the camera
- * held still under the first, so it never saw it, and a pinch needs both.
- */
-export function replayDown(finger: Finger): void {
-  if (!(finger.target instanceof Element)) return;
-  finger.target.dispatchEvent(
-    new PointerEvent('pointerdown', {
-      bubbles: true,
-      cancelable: true,
-      pointerId: finger.id,
-      pointerType: 'touch',
-      isPrimary: true,
-      clientX: finger.x,
-      clientY: finger.y,
-    }),
-  );
-}
-
 /**
  * The web's press on the map (a platform adapter, `T-M05-002` part b): a tap places a corner while
  * drawing, or lets a picked corner go; a drag is the camera's. On a phone, while drawing, a finger
@@ -148,8 +120,7 @@ export function useDrawPress(
   const fingers = useRef(new Map<number, Finger>());
   const pinched = useRef(false);
   const [aim, setAim] = useState<{ x: number; y: number } | null>(null);
-  // A press on the picked thing in the Objects step drags it (`T-M05-003`, frame 10).
-  const thingDrag = useObjectsDrag(studio, drive);
+  const drags = useModelDrags(studio, drive);
   // Measure, in every step and view, takes the presses first while it runs (owner 2026-12-11).
   const measure = useMeasurePress(studio, drive);
   useObjectsMiddleAim(studio, drive);
@@ -170,8 +141,7 @@ export function useDrawPress(
   // Before the camera hears it: the first finger while drawing holds the map still under it; a
   // second gives the map back, with both fingers, to pinch and pan.
   const onPointerDownCapture = (event: PointerEvent<HTMLDivElement>) => {
-    // While Measure runs a thing is never taken in hand: Measure only looks.
-    if (measure.down(event) || (!studio.measure.on && thingDrag.down(event))) return;
+    if (measure.down(event) || drags.down(event)) return;
     if (!event.nativeEvent.isTrusted || !drawing || event.pointerType === 'mouse') return;
     // The first finger of a new touch: a finger that lifted off the map was never heard going.
     if (event.isPrimary) {
@@ -211,7 +181,7 @@ export function useDrawPress(
     moves.hover(groundAt(x, y), pointerScaleAt(drive.current, x, y, true));
   };
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (measure.move(event) || thingDrag.move(event) || pinched.current) return;
+    if (measure.move(event) || drags.move(event) || pinched.current) return;
     const held = press.current;
     if (held !== null && pressMoved(held, event)) {
       held.moved = true;
@@ -233,13 +203,17 @@ export function useDrawPress(
     const touch = event.pointerType !== 'mouse';
     if (measure.tap(event)) return;
     if (!drawing && objectsTookTap(studio, drive, x, y, touch)) return;
+    // The Panels step takes every tap on the model too: a roof's sheet is the Roof step's.
+    const near = () => sightsNear(drive, x, y, touch);
+    const scale = pointerScaleAt(drive.current, x, y, touch);
+    if (!drawing && studio.panels.moves.tapAt(sightThrough(drive, x, y), near(), scale)) return;
     if (!drawing) onTapAt(x, y);
     // In 3D a tap is the roofs' own (their sheet): the ground under it is not what was tapped.
     const at = studio.view === 'top' ? groundAt(x, y) : null;
-    if (at !== null) moves.tap(at, pointerScaleAt(drive.current, x, y, touch));
+    if (at !== null) moves.tap(at, scale);
   };
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
-    if (measure.up(event) || thingDrag.up(event)) {
+    if (measure.up(event) || drags.up(event)) {
       press.current = null;
       return;
     }
@@ -292,7 +266,7 @@ export function useDrawPress(
     onPointerUp,
     onPointerCancel: (event?: PointerEvent<HTMLDivElement>) => {
       measure.cancel();
-      thingDrag.cancel(event);
+      drags.cancel(event);
       fingers.current.clear();
       pinched.current = false;
       press.current = null;

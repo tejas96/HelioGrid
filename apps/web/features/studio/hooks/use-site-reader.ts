@@ -1,4 +1,4 @@
-import type { DrawnOnPiece, SiteReaders } from '@heliogrid/data/react/studio';
+import type { DrawnOnPiece, PanelAsk, SiteReaders } from '@heliogrid/data/react/studio';
 import { imageOf } from '../components/ground-picture-build';
 import { deviceHintsNow } from './use-device-hints';
 
@@ -10,12 +10,25 @@ export type DecodedPiece = DrawnOnPiece & { readonly bitmap?: ImageBitmap };
  * Worker, started at its first ask and kept, each answer matched to its ask by number. Roof reads
  * and the line-up are light and each one answers. Sunlight, the scan's fits and its mesh are heavy,
  * so they never queue: while one is worked out only the newest ask waits, and every ask it passes
- * is answered empty at once (its asker has moved on). The worker is kept — stopping it on each ask
+ * is answered empty at once (its asker has moved on). The panel maths is asked for several layouts
+ * of one design, so there only an ask of an older design is passed. The worker is kept — stopping it on each ask
  * made a fast run of nudges start worker after worker, and one that failed to load read as the
  * scan failing. A worker that breaks answers every ask out with its lane's empty answer, and the
  * next ask starts a new one. The site's height map goes to each worker once per site answer.
  */
-type Kind = 'roofs' | 'sunlight' | 'fits' | 'line_up' | 'scan' | 'street';
+type Kind =
+  | 'roofs'
+  | 'sunlight'
+  | 'fits'
+  | 'line_up'
+  | 'scan'
+  | 'street'
+  | 'layout'
+  | 'suns'
+  | 'ways'
+  | 'why'
+  | 'roof_suns'
+  | 'check';
 
 interface Ask {
   readonly id: number;
@@ -30,17 +43,18 @@ interface SiteMap {
 }
 
 /**
- * Each site answer's map, numbered once by its areas: a lane hands its worker a map once, and each
- * ask after names it by number — the map (up to a few MB) is never copied and decoded again.
+ * A site answer's map and a design as the panel maths reads it, numbered once each by the object
+ * itself: a lane hands its worker a map once, and each ask after names it by number — the map (up to a
+ * few MB) is never copied and decoded again.
  */
-const siteNumbers = new WeakMap<object, number>();
-let sitesSeen = 0;
-function siteNumberOf(areas: object): number {
-  const known = siteNumbers.get(areas);
+const numbers = new WeakMap<object, number>();
+let numbered = 0;
+function numberOf(one: object): number {
+  const known = numbers.get(one);
   if (known !== undefined) return known;
-  sitesSeen += 1;
-  siteNumbers.set(areas, sitesSeen);
-  return sitesSeen;
+  numbered += 1;
+  numbers.set(one, numbered);
+  return numbered;
 }
 
 function mapOf(input: unknown): SiteMap | null {
@@ -49,13 +63,17 @@ function mapOf(input: unknown): SiteMap | null {
   return typeof areas === 'object' && areas !== null ? { areas, buildings } : null;
 }
 
-function lane(latestOnly: boolean, empty: () => unknown) {
+/** Which asks a lane works out: each one, or — a heavy lane — those no newer ask passes by. */
+type Order = 'each' | ((newer: Ask, waits: Ask) => boolean);
+const NEWEST: Order = () => true;
+
+function lane(order: Order, empty: () => unknown) {
   let worker: Worker | null = null;
   let asked = 0;
   const waiting = new Map<number, (answer: unknown) => void>();
-  /** A heavy lane's ask being worked out, and the one newest ask waiting behind it. */
+  /** A heavy lane's ask being worked out, and those that wait behind it, the oldest first. */
   let working: number | null = null;
-  let next: Ask | null = null;
+  let behind: Ask[] = [];
   /** The site map the worker holds, by number; `null` until it is handed one. */
   let held: number | null = null;
   const answer = (id: number, value: unknown) => {
@@ -66,20 +84,20 @@ function lane(latestOnly: boolean, empty: () => unknown) {
     for (const each of waiting.values()) each(empty());
     waiting.clear();
     working = null;
-    next = null;
+    behind = [];
     worker?.terminate();
     worker = null;
     held = null;
   };
   const post = (ask: Ask) => {
-    if (latestOnly) working = ask.id;
+    if (order !== 'each') working = ask.id;
     const to = workerNow();
     const map = mapOf(ask.input);
     if (map === null) {
       to.postMessage(ask);
       return;
     }
-    const site = siteNumberOf(map.areas);
+    const site = numberOf(map.areas);
     if (held !== site) {
       to.postMessage({ id: 0, kind: 'site', input: { site, ...map } });
       held = site;
@@ -99,9 +117,8 @@ function lane(latestOnly: boolean, empty: () => unknown) {
       answer(id, failed ? empty() : value);
       if (id !== working) return;
       working = null;
-      const queued = next;
-      next = null;
-      if (queued !== null) post(queued);
+      const queued = behind.shift();
+      if (queued !== undefined) post(queued);
     };
     started.onerror = stop;
     worker = started;
@@ -112,22 +129,43 @@ function lane(latestOnly: boolean, empty: () => unknown) {
       asked += 1;
       const ask: Ask = { id: asked, kind, input };
       waiting.set(ask.id, resolve as (value: unknown) => void);
-      if (!latestOnly || working === null) {
+      if (order === 'each' || working === null) {
         post(ask);
         return;
       }
-      // One is being worked out: the newest waits behind it, and the one it passes is answered.
-      if (next !== null) answer(next.id, empty());
-      next = ask;
+      // One is being worked out: this one waits behind it, and each one it passes is answered.
+      const passed = behind.filter((waits) => order(ask, waits));
+      behind = [...behind.filter((waits) => !passed.includes(waits)), ask];
+      for (const { id } of passed) answer(id, empty());
     });
 }
 
-const roofLane = lane(false, () => ({}));
-const sunlightLane = lane(true, () => ({}));
-const fitLane = lane(true, () => []);
-const lineUpLane = lane(false, () => null);
-const scanLane = lane(true, () => null);
-const streetLane = lane(true, () => null);
+/**
+ * A panel ask of another design passes by every one that waits; of the same design, the asks of an
+ * older wish of its own kind: four layouts of one wish are all worked out.
+ */
+function panelPassed(newer: Ask, waits: Ask): boolean {
+  const now = newer.input as NumberedPanels;
+  const then = waits.input as NumberedPanels;
+  return now.numbered !== then.numbered || (newer.kind === waits.kind && now.wish !== then.wish);
+}
+
+/** A panel ask with its design numbered: the worker makes a design ready once for all its asks. */
+type NumberedPanels = PanelAsk & { readonly numbered: number };
+const numberedDesign = <Input extends PanelAsk>(input: Input): Input & NumberedPanels => ({
+  ...input,
+  numbered: numberOf(input.design),
+});
+
+const roofLane = lane('each', () => ({}));
+const sunlightLane = lane(NEWEST, () => ({}));
+const fitLane = lane(NEWEST, () => []);
+const lineUpLane = lane('each', () => null);
+const scanLane = lane(NEWEST, () => null);
+const streetLane = lane(NEWEST, () => null);
+const panelLane = lane(panelPassed, () => null);
+/** The check of the placed panels, in every step: never behind a layout that takes seconds. */
+const checkLane = lane(NEWEST, () => null);
 
 /**
  * A piece the worker can read: a `data:` picture as sent, else the page decodes it — Google's
@@ -151,6 +189,14 @@ export const workerSiteReaders: SiteReaders = {
     lineUpLane('line_up', { ...input, pieces: await Promise.all(input.pieces.map(decodedOf)) }),
   scan: (layers) => scanLane('scan', layers),
   street: (input) => streetLane('street', input),
+  panels: {
+    layout: (input) => panelLane('layout', numberedDesign(input)),
+    suns: (input) => panelLane('suns', numberedDesign(input)),
+    ways: (input) => panelLane('ways', numberedDesign(input)),
+    why: (input) => panelLane('why', numberedDesign(input)),
+    roofSuns: (input) => panelLane('roof_suns', numberedDesign(input)),
+    check: (input) => checkLane('check', input),
+  },
   // A small device works Sunlight on the roofs alone (S2.6).
   device: deviceHintsNow(),
 };

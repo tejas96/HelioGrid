@@ -105,8 +105,8 @@ question always names the direction of the equator — south above it, north bel
 PVGIS answers south everywhere, and its own search for both angles cannot be trusted below the
 equator (Sydney gets a tilt of −1°, where 34° to the north makes 16 % more).
 
-**Its second question** (`T-M05-004`): what one plane of panels makes in a year, asked for 34 planes
-of a place — its best tilt, a level one, and four tilts in eight directions — so the studio says what
+**Its second question** (`T-M05-004`): what one plane of panels makes in a year, asked for 42 planes
+of a place — its best tilt, a level one, and five tilts in eight directions, upright among them — so the studio says what
 a tilt and a direction cost. The place is the pin rounded to 0.01°, about a kilometre; the exact pin is
 not sent for it. `GET /designs/:id/sun-yield` never waits for the planes: the asks go on after its
 answer, one run for a place and at most five at a time for the process, each place's best plane ahead

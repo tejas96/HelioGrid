@@ -57,8 +57,8 @@ export function StudioObjectsOverlay({
     }, 0);
     return () => window.clearTimeout(wait);
   }, [beside, onAway]);
-  // Only the Objects step: the other steps' plans stay clear.
-  if (!objects.here) return null;
+  // The Roof step's plan stays clear; from the Objects step on each thing shows what it is.
+  if (studio.step === 'roof') return null;
   const tagged = taggedOf(scene);
   const knob = scene.turns && objects.picked?.turnable === true;
   // The size handles share the knob's room: the top view, a person who may change the design.

@@ -261,6 +261,7 @@ export function NumberFieldBox({
             placeholderTextColor={colors['text-tertiary']}
             value={draft.draft}
             editable={!disabled}
+            selectTextOnFocus={focusRequest !== undefined && !draft.startedTyped}
             accessibilityLabel={name}
             accessibilityState={{ disabled }}
             onChangeText={draft.setDraft}

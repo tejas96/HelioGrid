@@ -37,17 +37,11 @@ import { unclearReadsOf, useModelDrawn } from './studio-model-drawn';
 import { useStudioFocus } from './studio-screen-focus';
 import { useStudioScreenMoves } from './studio-screen-moves';
 import type { StudioScreen } from './studio-screen-view';
-import { roofStepLeft, undoRedoMoves, useUndoRedo, useUndoSlots } from './studio-undo-back';
-import {
-  allClosed,
-  drawOf,
-  measureClears,
-  pictureUpdatedFor,
-  seeOf,
-  useStudioChanges,
-} from './studio-views';
+import { jobIn, undoRedoMoves, useUndoRedo, useUndoSlots } from './studio-undo-back';
+import { allClosed, drawOf, pictureUpdatedFor, seeOf, useStudioChanges } from './studio-views';
 import { useStudioPicture } from './use-design-picture';
 import { useDesignScreen } from './use-design-screen';
+import { useLaterSteps } from './use-later-steps';
 import { useLidar } from './use-lidar';
 import { useLidarCuts } from './use-lidar-cuts';
 import { useLineUpSheet } from './use-line-up-sheet';
@@ -57,8 +51,7 @@ import { useRoofStep } from './use-roof-step';
 import { useRoofsPanel } from './use-roofs-panel';
 import { useSession } from './use-session';
 import { useSiteHeights } from './use-site-heights';
-import { useStudioMeasure } from './use-studio-measure';
-import { useStepInHand, useStudioObjects } from './use-studio-objects';
+import { useStepInHand } from './use-step-in-hand';
 import { useStudioSheet } from './use-studio-sheet';
 import { useStudioStairs } from './use-studio-stairs';
 import { useSunBar, viewSetterOf } from './use-sun-bar';
@@ -95,7 +88,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const editable = editing.kind === 'editor' && saving.kind !== 'saved-first';
 
   const changes = useStudioChanges(editable, latest, setHistory, queue, facts);
-  const { change, system, full, closeFull } = changes;
+  const { change, system, full, setFull, closeFull } = changes;
 
   const document = history?.present ?? null;
   const { sky, picture } = useStudioPicture(designId, document, opening);
@@ -104,7 +97,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const views = useMemo(() => viewsOffered(roofClosed), [roofClosed]);
 
   const [lidarView, lidarAct] = useReducer(lidarViewAfter, LIDAR_START); // this opening's
-  const steps = useStepInHand(roofClosed);
+  const steps = useStepInHand(document);
   const site = useSiteHeights({
     ...{ ...opening, designId, ready, facts, change, pin, editable, steps, lidarView },
   });
@@ -156,7 +149,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     ...{ openRoof: sheet.moves.openRoof, closeRoof: sheet.moves.closeRoof },
     undo: () => undoRedo.undo(),
     see: (to) => see(to),
-    ...{ topView: view === 'top', roofStep: steps.step === 'roof' },
+    ...{ topView: view === 'top', step: steps.step },
     held: roof.view.shown,
     sun: { open: sun.view.sunBar.view !== null, ...sun.moves },
     closeOpen: () => allClosed(panel, sheet),
@@ -185,21 +178,21 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const here = roadViewHasPlace(view, lidarView.on);
   const road = useRoadView({ document, latest, change, editable, here, picture, pin, site, model });
   const draw = drawOf(sheet, toView, lidarAct, roof.moves);
-  const objects = useStudioObjects({
-    ...{ roofClosed, document, latest, change, editable, site, pin, shown, facts },
-    toTop: () => see('top'),
-    closeOthers: () => roofStepLeft({ act, panel, sheet, lidarAct }),
-    ...{ designFull: full, closeFull, scene: model.scene },
+  const { objects, panels, measure, toStep, rail, stepBack, tripBack, ...later } = useLaterSteps({
+    ...{ designId, formats, opened, document, latest, change, editable, site, pin, shown, facts },
+    ...{ designFull: full, setFull, closeFull, scene: model.scene, steps, lidarAct, view },
     toRoof: draw,
-    ...{ sunOpen: sun.view.sunBar.view !== null, steps, lidarAct },
+    ...{ sunOpen: sun.view.sunBar.view !== null, lidarOn: lidarView.on, scan: lidar.screen.scan },
+    ...{ see: (to) => see(to), roofsWaiting: model.roofList.waiting },
+    roofStep: () => ({ act, panel, sheet, keepLength: roof.keepLength }),
+    openRoof: ({ roof: id, side, number }) => {
+      const index = latest.current?.present.roofs.findIndex((each) => each.id === id) ?? -1;
+      if (side !== undefined) roof.moves.pickLength(index, side);
+      else if (number !== undefined) sheet.openNumber(index, number);
+      else sheet.moves.openRoof(index);
+    },
   });
-  const measure = useStudioMeasure({
-    ...{ view, grids: site.grids, lineUp: site.lineUp, scene: model.scene, step: steps.step },
-    ...{ lidarOn: lidarView.on, scan: lidar.screen.scan, shown },
-    closeOthers: () => measureClears({ act, panel, sheet, objects: objects.screen.moves }),
-  });
-  const objectsInHand = objects.step === 'objects' ? objects.screen.state : null;
-  const numbers = roof.numbersNow(roofSheet, sheet.state.sheetPart, objectsInHand);
+  const numbers = roof.numbersNow(roofSheet, sheet.state.sheetPart, later.numberHolder);
   const skyFacts = useMemo(() => skyFactsOf(opening.plainSky.read), [opening.plainSky.read]);
   const place = roofPlaceMoves({ latest, step, act, facts });
   const faces = studioFacesMoves({
@@ -218,16 +211,16 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     ...{ closeSheet: sheet.moves.done, copyRoof: place.copyRoof, deleteRoof: place.deleteRoofAt },
   });
 
-  const slots = useSameData(useUndoSlots(editable, roofStep, history));
+  const slots = useSameData(useUndoSlots(editable, steps.step === 'panels', roofStep, history));
   const dropInHand = () => sheet.dropInHand() || own.moves.dropInHand();
   const undoRedo = undoRedoMoves({ dropInHand, step, act, latest, steps, walk: faces.walk });
   // A view that waits for a roof is not taken, whoever asks for it.
-  const see = seeOf({ views, step, act, sheet, setView: toView, setSeen3d, lidarAct });
+  const see = seeOf({ steps, views, step, act, sheet, setView: toView, setSeen3d, lidarAct });
   const moves = useStudioScreenMoves({
     ...{ roof, sheet, place, panel, stairs, sun, numbers, latest, change, faces, undoRedo, lidar },
     ...{ session, documentQuery, queue, see, draw, step, act, roofSheet, road, closeFull },
     ...{ setPictureSeen, picturesOpen, setPicturesOpen, lineUp, view, own },
-    objectsBack: () => objects.screen.moves.back(),
+    ...{ steps, toStep, stepBack, tripBack, panelsOpen: panels.screen.footOpen },
     measure: measure.screen,
   });
   const roofsOpen = panel.view.panel.open === 'roofs' || panel.view.panel.open === 'picker';
@@ -245,10 +238,15 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     ...{ lidar: lidarView.on, sunOpen: sun.view.sunBar.view !== null, road: road.focus },
     sunHeld: lidarHoldsStrip(lidarView),
     lidarFoot: lidarHoldsFoot(lidarView, lidarScanWaits(lidar.screen.scan)),
-    ...{ step: objects.step, objectsLengths: objects.screen.state.lengths },
+    ...{ step: steps.step, objectsLengths: objects.screen.state.lengths },
+    panelsFoot: panels.screen.footOpen,
+    panelsBeside: panels.screen.besideOpen,
     measuring: measure.screen.on,
   });
-  const heldView = useHeldView(fit, roofStep, panel.view.panel, sheetOpen, objectsInHand);
+  // A roof half drawn, or its size card, waits for the Roof step: no other step frames it.
+  const job = jobIn(steps.step, roofStep);
+  const roofView = roofViewIn(roof.view, steps.step);
+  const heldView = useHeldView(fit, job, panel.view.panel, sheetOpen, later.objectsInHand);
   return {
     read,
     document,
@@ -262,8 +260,9 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     site,
     lineUp,
     road,
-    objects: objects.screen,
-    objectsDrawn: objects.drawn,
+    step: steps.step,
+    ...{ objects: objects.screen, objectsDrawn: objects.drawn },
+    ...{ panels: panels.screen, panelsDrawn: panels.drawn },
     ...{ measure: measure.screen, measureDrawn: measure.drawn },
     lidar: lidar.screen,
     lidarCuts: useLidarCuts(shown, model.scene, site, objects.drawn, lidar.screen),
@@ -274,9 +273,9 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     // A save in flight is unsent too: leaving now would lose it.
     unsent: saving.kind === 'offline' || saving.kind === 'failed' || saving.kind === 'saving',
     units,
-    rail: objects.rail,
+    rail,
     view,
-    ...roofViewIn(roof.view, objects.screen.here),
+    ...roofView,
     shown,
     ...sheet.state,
     ...model,
@@ -286,7 +285,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     numberEntry: numbers.numberEntry,
     ...roofsWithSheet(
       roof.view.heights,
-      framedWithCard(framedForFaces(fit, document, roofStep), document, roof.view.sizeCard),
+      framedWithCard(framedForFaces(fit, document, job), document, roofView.sizeCard),
       roofSheet,
       document,
       model.scene.levels,

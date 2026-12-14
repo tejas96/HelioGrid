@@ -114,6 +114,8 @@
 .hg-studio-glass.hg-roofs-panel,
 .hg-studio-glass.hg-studio-bar[data-kind="note"],
 .hg-studio-glass.hg-studio-view-panel,
+.hg-studio-glass:is(.hg-panels-rows, .hg-panels-add)[data-at="foot"],
+.hg-studio-glass.hg-panels-card[data-part="safety"],
 .hg-studio-glass.hg-studio-picker[data-at="foot"] {
   /* biome-ignore lint/plugin/raw-white-css: the glass's own colour, solid — a panel of rows is a card, as a tile is, and a note over the tools hides them */
   background: var(--surface);
@@ -133,6 +135,11 @@
   align-items: center;
   gap: var(--sp-2) var(--sp-1);
   min-inline-size: 0;
+}
+
+/* While a list of the head stands open it lies over the note under the head too. */
+.hg-studio-canvas-head:has(.hg-menu-list) {
+  z-index: 5;
 }
 
 /* A soft shade fading down from the screen's top edge, under the head: white words read on a white
@@ -221,8 +228,11 @@
   );
 }
 
-:is(.hg-studio-head-steps, .hg-studio-head-end)
-  :is(.hg-icon-button, .hg-button):hover:not(:disabled) {
+/* Over the buttons' own hover, which is a page's: a white ground and dark words. */
+.hg-studio
+  :is(.hg-studio-head-steps, .hg-studio-head-end)
+  :is(.hg-icon-button, .hg-button):hover:not(:disabled):not([aria-disabled="true"]) {
+  color: var(--scene-mark);
   background: color-mix(in srgb, var(--scene-mark) 16%, transparent);
 }
 

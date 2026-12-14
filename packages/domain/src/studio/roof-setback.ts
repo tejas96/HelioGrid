@@ -4,7 +4,7 @@ import { roofBuilt, roofSlopeDeg } from './roof-built';
 import { facesWithout, movedIn } from './roof-cuts';
 import type { FaceEdge } from './roof-faces';
 import { roofGround, takenOutOf } from './roof-free-ground';
-import { roofSidesOf } from './roof-kind';
+import { carvedOutOf, roofSidesOf } from './roof-kind';
 import { type RoofFacts, roofSloped } from './roof-levels';
 import { type EdgeStretch, edgesOf, parapetInM, parapetNow } from './roof-open-edges';
 import { farFromEdge } from './roof-polygons';
@@ -19,6 +19,13 @@ import { farFromEdge } from './roof-polygons';
 const RADIANS = Math.PI / 180;
 /** Two places this close are one, in metres. */
 const SAME_M = 1e-4;
+
+/**
+ * How much more than its setback panels keep from a side, in metres, by the side: the Panels step
+ * keeps some spare where the side was traced from a photo (`T-M05-004`). Absent, none.
+ */
+export type SideSpare = (side: number) => number;
+const NO_SPARE: SideSpare = () => 0;
 
 /** One stretch of a ring's side and how far the setback line stands in from it. */
 interface Piece {
@@ -42,6 +49,12 @@ function sideUnder(roof: Roof, from: GroundPoint, to: GroundPoint): number {
   );
 }
 
+/** Whether a stretch of ground edge is the rim of what is carved out of the roof: a hole, a part. */
+function onRim(document: StudioDocument, roof: Roof, from: GroundPoint, to: GroundPoint): boolean {
+  const middle = between(from, to, 0.5);
+  return carvedOutOf(document, roof).some((other) => farFromEdge(middle, other.corners) < SAME_M);
+}
+
 /** Where a point lies along a side, as a share of the side. */
 function shareAlong(point: GroundPoint, from: GroundPoint, to: GroundPoint): number {
   const dx = to.east - from.east;
@@ -57,6 +70,7 @@ function piecesOf(
   ring: readonly GroundPoint[],
   facts: RoofFacts,
   edges: readonly (readonly EdgeStretch[])[],
+  spareOf: SideSpare,
 ): Piece[] {
   const roof = document.roofs[index] as Roof;
   const parapet = parapetNow(document, roof, facts);
@@ -69,8 +83,10 @@ function piecesOf(
   return ring.flatMap((from, i): Piece[] => {
     const to = ring[(i + 1) % ring.length] as GroundPoint;
     const side = sideUnder(roof, from, to);
-    // A wall standing on the roof — a stair room's, a duct's parapet — is an edge like any other.
-    if (side < 0) return [{ from, to, inM: setback }];
+    // What stands on the roof has a wall of its own; a hole in it is an edge like any other.
+    if (side < 0) {
+      return [{ from, to, inM: onRim(document, roof, from, to) ? setback : facts.wallGapM }];
+    }
     const start = roof.corners[side] as GroundPoint;
     const end = roof.corners[(side + 1) % roof.corners.length] as GroundPoint;
     const own = (sides[side]?.setbackM ?? setback / along) * along;
@@ -82,7 +98,8 @@ function piecesOf(
       const b = Math.min(stretch.to, high as number);
       if (b - a < SAME_M) return [];
       // A seam between two roofs of one height keeps no panel back; a wall is stood clear of.
-      const inM = stretch.state === 'shared' ? 0 : own + (stretch.wall ? wallIn : 0);
+      const inM =
+        stretch.state === 'shared' ? 0 : own + spareOf(side) + (stretch.wall ? wallIn : 0);
       return [{ from: between(start, end, a), to: between(start, end, b), inM }];
     });
   });
@@ -114,13 +131,14 @@ function setbackFor(kind: FaceEdge, own: number, facts: RoofFacts): number {
   return kind === 'gable_end' ? (by.gableEnd ?? own) : own;
 }
 
-/** How far in the setback stands from one edge of a face, as seen from above. */
-function faceEdgeIn(
+/** How far in the setback stands from one edge of a face, along the face. */
+export function faceEdgeIn(
   roof: Roof,
   edges: readonly (readonly EdgeStretch[])[],
   wallIn: number,
   facts: RoofFacts,
   edge: { readonly from: GroundPoint; readonly to: GroundPoint; readonly kind: FaceEdge },
+  spareOf: SideSpare = NO_SPARE,
 ): number {
   const own = roof.setback?.metres ?? facts.setbackM;
   const side = sideUnder(roof, edge.from, edge.to);
@@ -130,7 +148,7 @@ function faceEdgeIn(
   // A seam between two roofs of one height keeps no panel back.
   if (stretches.length > 0 && stretches.every((stretch) => stretch.state === 'shared')) return 0;
   const base = roofSidesOf(roof)[side]?.setbackM ?? setbackFor(edge.kind, own, facts);
-  return base + (stretches.some((stretch) => stretch.wall) ? wallIn : 0);
+  return base + spareOf(side) + (stretches.some((stretch) => stretch.wall) ? wallIn : 0);
 }
 
 /**
@@ -176,6 +194,7 @@ export function setbackLines(
   document: StudioDocument,
   index: number,
   facts: RoofFacts,
+  spareOf: SideSpare = NO_SPARE,
 ): GroundPoint[][] {
   const roof = document.roofs[index];
   if (roof === undefined) return [];
@@ -185,7 +204,7 @@ export function setbackLines(
   const edges = edgesOf(document, index, facts);
   return roofGround(document, index).flatMap((ground) => {
     const lay = (ring: readonly GroundPoint[]) => {
-      const pieces = ordered(ring, piecesOf(document, index, ring, facts, edges));
+      const pieces = ordered(ring, piecesOf(document, index, ring, facts, edges, spareOf));
       return {
         corners: pieces.map((piece) => piece.from),
         distances: pieces.map((piece) => piece.inM),

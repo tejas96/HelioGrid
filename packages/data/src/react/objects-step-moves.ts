@@ -15,7 +15,7 @@ import type { PointerScale } from './roof-step-view';
 import type { BumpReader } from './use-found-objects';
 
 /**
- * The Objects step's own moves (`T-M05-003`): into and out of the step, its panels, a tap on the
+ * The Objects step's own moves (`T-M05-003`): out of the step, its panels, a tap on the
  * model routed to the job in hand, a pick, Go to Roof and the note's close.
  */
 export interface StepContext {
@@ -33,8 +33,6 @@ export interface StepContext {
   readonly setBump: (bump: FoundObject) => void;
   readonly clearFull: () => void;
   readonly bumpAt: BumpReader | null;
-  readonly closeOthers: () => void;
-  readonly setHere: (here: boolean) => void;
   readonly toRoof: (corners: readonly GroundPoint[] | null) => boolean;
   readonly closeFull: () => void;
   /** The job in hand's own tap: a kind placed, Mirror's line. */
@@ -60,14 +58,9 @@ export function stepMoves(context: StepContext) {
     dispatch({ type: 'pick', pick: named === null ? hit : { kind: 'found', key: named.key } });
   };
   return {
-    open: () => {
-      context.closeOthers();
-      context.setHere(true);
-      dispatch({ type: 'reset' });
-    },
     leave: () => {
-      context.setHere(false);
       context.clearHover();
+      clearPreview();
       dispatch({ type: 'reset' });
     },
     openList: () => {

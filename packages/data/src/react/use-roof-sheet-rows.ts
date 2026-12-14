@@ -75,7 +75,7 @@ export function useRoofSheetRows({
   state: RoofSheetRowsState;
   moves: RoofSheetRowMoves;
   /** A tap on the model: what shows over `at`, the roof it opened, and the row it scrolls to. */
-  showOn(at: number, part: SheetPart, row?: SheetRowKey | null): void;
+  showOn(at: number, part: SheetPart, row?: SheetRowKey | null, focus?: boolean): void;
 } {
   // What shows over a roof belongs to that roof: another roof opened starts on its own sheet,
   // every row closed, nothing in hand.
@@ -139,10 +139,15 @@ export function useRoofSheetRows({
     [startedHere],
   );
   return {
-    showOn: (at, next, row = null) => {
+    showOn: (at, next, row = null, focus = false) => {
       keep();
       setStarted(null);
-      setShows({ roof: at, part: next, row: null, tapped: row === null ? null : { key: row } });
+      setShows({
+        roof: at,
+        part: next,
+        row: null,
+        tapped: row === null ? null : { key: row, focus },
+      });
     },
     state: {
       sheetPart: part,

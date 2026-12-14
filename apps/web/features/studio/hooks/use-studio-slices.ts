@@ -22,13 +22,26 @@ export function useStudioSlices(
 ) {
   const { focus, moves, bar, lidar, sunBar, magnet, pencil, panel, objects, units, measure } =
     studio;
+  const { panels } = studio;
   // Yes-or-no facts, not the objects they are read from: a hover moves the bar, a slide the sun.
   const roofPicked = bar?.kind === 'roofs' && bar.picked !== null;
   const sunOpen = sunBar.view !== null;
   const parts = useMemo(() => focus(phoneFoot), [focus, phoneFoot]);
   const tools = useMemo<ToolsStudio>(
-    () => ({ moves, lidar, magnet, pencil, panel, roofPicked, sunOpen, objects, units, measure }),
-    [moves, lidar, magnet, pencil, panel, roofPicked, sunOpen, objects, units, measure],
+    () => ({
+      moves,
+      lidar,
+      magnet,
+      pencil,
+      panel,
+      roofPicked,
+      sunOpen,
+      objects,
+      panels,
+      units,
+      measure,
+    }),
+    [moves, lidar, magnet, pencil, panel, roofPicked, sunOpen, objects, panels, units, measure],
   );
   const zoomIn = useCallback(() => drive.current?.zoomIn(), [drive]);
   const zoomOut = useCallback(() => drive.current?.zoomOut(), [drive]);

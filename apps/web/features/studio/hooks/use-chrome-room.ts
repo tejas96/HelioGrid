@@ -5,15 +5,60 @@ import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 export interface ChromeRoom {
   readonly top: number;
   readonly bottom: number;
+  /** How far a part open at the canvas's start reaches in (a list beside its tool); 0 with none. */
+  readonly start: number;
+  /** The part at the foot as it stands, its height up from the canvas's end: a mark keeps clear of it. */
+  readonly foot: { readonly left: number; readonly right: number; readonly tall: number } | null;
+  /** Each block of tools over the map, from the canvas's corner: a mark keeps clear of them too. */
+  readonly tools: readonly {
+    readonly left: number;
+    readonly top: number;
+    readonly wide: number;
+    readonly high: number;
+  }[];
+  /** The canvas itself. */
+  readonly wide: number;
+  readonly high: number;
 }
 
-const NONE: ChromeRoom = { top: 0, bottom: 0 };
+const NONE: ChromeRoom = {
+  ...{ top: 0, bottom: 0, start: 0, wide: 0, high: 0 },
+  foot: null,
+  tools: [],
+};
+
+const sameRoom = (a: ChromeRoom, b: ChromeRoom): boolean => JSON.stringify(a) === JSON.stringify(b);
+
+/** The room as the canvas is laid out now. */
+function roomIn(
+  box: HTMLElement,
+  upper: HTMLElement | null,
+  lower: HTMLElement | null,
+): ChromeRoom {
+  const side = box.querySelector('[data-side-room]')?.getBoundingClientRect();
+  const beside = {
+    top: upper === null ? 0 : upper.offsetTop + upper.offsetHeight,
+    start: side === undefined ? 0 : Math.round(side.right - box.getBoundingClientRect().left),
+    ...{ wide: box.offsetWidth, high: box.offsetHeight },
+    tools: [...box.querySelectorAll<HTMLElement>(':scope > .hg-studio-tools')].map((tools) => ({
+      ...{ left: tools.offsetLeft, top: tools.offsetTop },
+      ...{ wide: tools.offsetWidth, high: tools.offsetHeight },
+    })),
+  };
+  if (lower === null) return { ...beside, bottom: 0, foot: null };
+  // A part standing on the foot's top edge, over the map (the height map's line over a roof's
+  // sheet), is the foot's too: the roof is framed above it, never under it.
+  const over = lower.querySelector<HTMLElement>(':scope > [data-over-foot]');
+  const { offsetLeft: left, offsetWidth, offsetTop } = lower;
+  const tall = box.offsetHeight - offsetTop - Math.min(0, over?.offsetTop ?? 0);
+  return { ...beside, bottom: tall, foot: { left, right: left + offsetWidth, tall } };
+}
 
 /**
  * The web's measure of the canvas's bars: how far the head reaches down, and how far the part at
  * the foot reaches up — the bar, or the panel open in its place (a roof's sheet, Roofs, the
- * material picker) — so the camera frames the site in the room between them. It follows every
- * resize.
+ * material picker) — so the camera frames the site in the room between them; and how far a part that
+ * takes the start's room (`data-side-room`) reaches in. It follows every resize.
  */
 export function useChromeRoom(
   /**
@@ -21,13 +66,12 @@ export function useChromeRoom(
    * value measures again.
    */
   holder: string,
+  frame: RefObject<HTMLDivElement | null>,
 ): {
-  readonly frame: RefObject<HTMLDivElement | null>;
   readonly top: RefObject<HTMLDivElement | null>;
   readonly bottom: RefObject<HTMLDivElement | null>;
   readonly room: ChromeRoom;
 } {
-  const frame = useRef<HTMLDivElement>(null);
   const top = useRef<HTMLDivElement>(null);
   // The part at the foot is a new node each time another part takes its place: each one is watched,
   // or the room stays measured for the node that left.
@@ -52,17 +96,8 @@ export function useChromeRoom(
     const measure = () => {
       const box = frame.current;
       if (box === null) return;
-      const upper = top.current;
-      const lower = bottom.current;
-      // A part standing on the foot's top edge, over the map (the height map's line over a roof's
-      // sheet), is the foot's too: the roof is framed above it, never under it.
-      const over = lower?.querySelector<HTMLElement>(':scope > [data-over-foot]') ?? null;
-      const footTop = lower === null ? 0 : lower.offsetTop + Math.min(0, over?.offsetTop ?? 0);
-      const next = {
-        top: upper === null ? 0 : upper.offsetTop + upper.offsetHeight,
-        bottom: lower === null ? 0 : box.offsetHeight - footTop,
-      };
-      setRoom((was) => (was.top === next.top && was.bottom === next.bottom ? was : next));
+      const next = roomIn(box, top.current, bottom.current);
+      setRoom((was) => (sameRoom(was, next) ? was : next));
       // The part at the foot's height above the frame's own padding, for a message that must stand
       // over it (`studio-tools.css`).
       const padding = Number.parseFloat(getComputedStyle(box).paddingBottom) || 0;
@@ -75,5 +110,5 @@ export function useChromeRoom(
     measure();
     return () => observer.disconnect();
   }, [holder, lowerNode]);
-  return { frame, top, bottom, room };
+  return { top, bottom, room };
 }

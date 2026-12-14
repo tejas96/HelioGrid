@@ -1,11 +1,14 @@
 'use client';
 import type { SteadyStudio } from '@heliogrid/data/react';
-import type { RoofBar } from '@heliogrid/domain';
+import type { FocusParts, RoofBar, StepInHand } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, ShellGlyph, Text, useFormat } from '@heliogrid/ui';
+import type { ReactNode } from 'react';
 import { roofWordsShown } from './roof-words-shown';
 import { objectsPillOf } from './StudioObjectPill';
+import { StudioPanelsPill } from './StudioPanelsPill';
 import { picturePillOf } from './StudioPicturePills';
+import { StudioPickPill, StudioRowBar } from './StudioRowBar';
 
 interface PillFacts {
   readonly studio: SteadyStudio;
@@ -119,13 +122,58 @@ export function TypingPill({ studio, words }: PillFacts) {
 export function pillOf(
   studio: SteadyStudio,
   words: StudioCanvasWords,
-  off: boolean,
+  part: FocusParts['bottomBar'],
   phone: boolean,
-) {
+): ReactNode {
+  if (part === 'hidden') return null;
+  const pill: Readonly<Record<StepInHand, () => ReactNode>> = {
+    roof: () => roofPillOf(studio, words, phone),
+    // The Objects step has its own foot (`T-M05-003`); a reader sees a picked thing's name there.
+    objects: () => objectsPillOf(studio, words),
+    // A row in hand has the foot (G10); else the design's panels in one line.
+    panels: () => {
+      const { row, rowMoves, picking, moves } = studio.panels;
+      const facts = { moves: rowMoves, words: words.panel, phone };
+      if (row !== null) {
+        const undo = phone && studio.canUndo;
+        return (
+          <StudioRowBar
+            {...{ row, picking, ...facts }}
+            close={picking ? words.closeCard : words.panel.rowLetGo}
+            onClose={picking ? moves.close : () => rowMoves.pickRow(null)}
+            undo={undo ? { label: words.undo, onPress: studio.moves.undo } : null}
+          />
+        );
+      }
+      return picking ? (
+        <StudioPickPill {...facts} close={words.closeCard} onClose={moves.close} />
+      ) : (
+        <StudioPanelsPill studio={studio} words={words} phone={phone} />
+      );
+    },
+  };
+  return pill[studio.step]() ?? (part === 'main' ? backPillOf(studio, words) : null);
+}
+
+/**
+ * *Back to Panels*, alone at the foot of the step that was opened from there, with no job in hand. The marks
+ * on the map keep clear of it (`useClearOfBack`).
+ */
+function backPillOf(studio: SteadyStudio, words: StudioCanvasWords): ReactNode {
+  const { leadsBack, moves } = studio.panels;
+  return leadsBack ? (
+    <span data-back-pill>
+      <Button variant="primary" size="md" onClick={moves.comeBack}>
+        {words.panel.backToPanels}
+      </Button>
+    </span>
+  ) : null;
+}
+
+/** The Roof step's pill: the job in hand's own, for an editor. */
+function roofPillOf(studio: SteadyStudio, words: StudioCanvasWords, phone: boolean): ReactNode {
   const { bar } = studio;
-  // The Objects step has its own foot (`T-M05-003`); a reader sees a picked thing's name there.
-  if (studio.objects.here) return off ? null : objectsPillOf(studio, words);
-  if (off || studio.editing.kind !== 'editor') return null;
+  if (studio.editing.kind !== 'editor') return null;
   const picture = picturePillOf(studio, words);
   if (picture !== null) return picture;
   if (bar?.kind === 'drawing') {

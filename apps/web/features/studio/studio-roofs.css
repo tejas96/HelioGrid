@@ -167,7 +167,8 @@
   pointer-events: none;
 }
 
-.hg-roofs-row > .hg-roofs-row-pick {
+.hg-roofs-row > .hg-roofs-row-pick,
+.hg-panels-listed > .hg-roofs-row-pick {
   position: absolute;
   inset: 0;
   z-index: 0;

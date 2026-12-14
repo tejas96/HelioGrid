@@ -8,6 +8,7 @@ import {
   linesRedo,
   linesWalk,
   NOTHING_SEEN,
+  ROOF_STEP_START,
   type RoofStepEvent,
   type RoofStepState,
   type StepInHand,
@@ -44,6 +45,8 @@ export interface StudioBackFacts extends StudioOpenFacts {
   roadBack(): void;
   /** Measure stops: its points go, nothing of the design changes. */
   stopMeasure(): void;
+  /** The Panels step's part at the foot goes one step back, or closes. */
+  panelsBack(): void;
   act(event: RoofStepEvent): void;
 }
 
@@ -75,6 +78,7 @@ export function studioBack(facts: StudioBackFacts): boolean {
     pictures: facts.closePictures,
     own: facts.closeOwnPicture,
     measure: facts.stopMeasure,
+    panels: facts.panelsBack,
     // A height the sheet refuses keeps it open, as Done does.
     sheet: facts.closeSheet,
     // A phone's rows close first, then LiDAR goes off: LiDAR's own back.
@@ -110,8 +114,15 @@ export function useUndoRedo(
     () => (history === null ? NO_WALKS : undoRedoIn(here, history)),
     [history, here],
   );
-  return undoRedoOf(editable, roofStep, walks);
+  return undoRedoOf(editable, jobIn(here, roofStep), walks);
 }
+
+/**
+ * The Roof step's job as the step in hand has it: in another step a drawing or a size left in hand waits
+ * for the Roof step, so nothing there walks it, closes it or stops it.
+ */
+export const jobIn = (here: StepInHand, roofStep: RoofStepState): RoofStepState =>
+  here === 'roof' ? roofStep : ROOF_STEP_START;
 
 /**
  * Whether Undo and Redo may press through the history: with nothing in hand, a change a later step
@@ -164,10 +175,13 @@ export function undoRedoOf(
 
 /**
  * Which of Undo and Redo have come (`undoSlotsOf`), from what the history has held this session:
- * kept when "Open theirs" starts the history again, so they keep their places in the tools.
+ * kept when "Open theirs" starts the history again, so they keep their places in the tools. In the Panels
+ * step, where every act is one Undo, both stand from the start (`stand`), as its pictures draw them: the
+ * first change there moves no tool.
  */
 export function useUndoSlots(
   editable: boolean,
+  stand: boolean,
   roofStep: RoofStepState,
   history: History<StudioDocument> | null,
 ): UndoSlots {
@@ -177,8 +191,13 @@ export function useUndoSlots(
   const now = historySeenAfter(seen, history);
   if (now !== seen) setSeen(now);
   const shown = editable ? now : NOTHING_SEEN;
-  return useMemo(() => undoSlotsOf(roofStep, shown), [roofStep, shown]);
+  return useMemo(
+    () => (editable && stand ? BOTH_COME : undoSlotsOf(roofStep, shown)),
+    [editable, stand, roofStep, shown],
+  );
 }
+
+const BOTH_COME: UndoSlots = { undo: true, redo: true };
 
 /** Drawing faces by hand, between two faces: no corner placed and none wiped to bring back. */
 export function facesBetween(step: RoofStepState): boolean {
@@ -255,7 +274,7 @@ export function undoRedoMoves(args: {
   return {
     undo: () => {
       if (args.dropInHand()) return;
-      const now = step.current;
+      const now = jobIn(args.steps.step, step.current);
       const left = now.kind === 'idle' && Boolean(now.left);
       if (facesBetween(now) || linesBetween(now)) walk(true);
       else if (now.kind === 'drawing' || left) act({ kind: 'undo_corner' });
@@ -264,7 +283,7 @@ export function undoRedoMoves(args: {
       else walk(true);
     },
     redo: () => {
-      const now = step.current;
+      const now = jobIn(args.steps.step, step.current);
       const lines = now.kind === 'drawing' && now.lines !== undefined;
       if (now.kind === 'idle' || facesBetween(now) || (lines && linesRedo(now.lines))) walk(false);
     },
@@ -273,14 +292,17 @@ export function undoRedoMoves(args: {
 
 /**
  * Into another step: the Roof step's parts close and its job ends, so Undo there never takes the
- * Roof step's stopped drawing up again.
+ * Roof step's stopped drawing up again. `false` while a length or a height in hand keeps it.
  */
 export function roofStepLeft(input: {
+  readonly keepLength: () => boolean;
   readonly act: (event: RoofStepEvent) => void;
   readonly panel: Parameters<typeof allClosed>[0];
   readonly sheet: Parameters<typeof allClosed>[1];
   readonly lidarAct: (event: LidarEvent) => void;
-}): void {
+}): boolean {
+  if (!input.keepLength() || !allClosed(input.panel, input.sheet)) return false;
   input.act({ kind: 'step_left' });
-  if (allClosed(input.panel, input.sheet)) input.lidarAct({ kind: 'off' });
+  input.lidarAct({ kind: 'off' });
+  return true;
 }

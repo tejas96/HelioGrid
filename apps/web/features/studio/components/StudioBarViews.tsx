@@ -1,99 +1,16 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import type { PassingMessage, SteadyStudio, StudioEditing } from '@heliogrid/data/react';
-import type {
-  FocusParts,
-  MeasurementSystem,
-  NoWallWhy,
-  RoofBar,
-  StudioView,
-} from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
-import type { useFormat } from '@heliogrid/ui';
-import type { ReactNode } from 'react';
-import { type FootSign, lineUpNote } from './line-up-bar-message';
+import type { StudioEditing } from '@heliogrid/data/react';
+import type { RoofBar, StepInHand } from '@heliogrid/domain';
+import { type BarFacts, type BarView, message } from './bar-view';
+import { lineUpNote } from './line-up-bar-message';
 import { objectsCandidate } from './objects-bar-note';
+import { panelName } from './panel-name';
 import { roofsMoment } from './roof-bar-status';
 import { roofWordsShown } from './roof-words-shown';
 import { StudioKindChips } from './StudioKindChips';
 import { RoundChip } from './StudioRoofCurves';
 import { saidId } from './said-id';
 import { siteBarMessage } from './site-bar-message';
-
-/** The message's one act, when it has its own: an act already on the screen is never repeated. */
-export interface BarAct {
-  readonly label: TranslatedText;
-  readonly onPress: () => void;
-}
-
-/**
- * The one message the bar shows (`T-M05-002`): a sign by its tone, one short line, chips when it
- * asks a choice, its one act, and × — which also does what closing means for it (Skip the stairs,
- * the picture checked). An info line with nothing to press goes by itself.
- */
-export interface BarView extends PassingMessage {
-  readonly line: TranslatedText;
-  readonly chips: ReactNode | null;
-  readonly act: BarAct | null;
-  /** What × does besides hiding the message; `null` when it only hides it. */
-  readonly onClose: (() => void) | null;
-  /** ×'s spoken name when it does more than close (Skip); `null`: Close. */
-  readonly closeLabel: TranslatedText | null;
-  /** The mark in place of the tone's glyph: a check, or Match a corner's step; `null`: the tone's. */
-  readonly sign: FootSign | null;
-  /**
-   * `false` for a note that says why nothing can be changed (someone saved first, the lead is
-   * closed): it has no ×, so the one reason is never hidden while every edit is refused.
-   */
-  readonly closable: boolean;
-}
-
-export interface BarFacts {
-  readonly studio: SteadyStudio;
-  readonly view: StudioView;
-  readonly units: MeasurementSystem;
-  readonly words: StudioCanvasWords;
-  readonly format: ReturnType<typeof useFormat>;
-  /** The corner held is crowded by another on the screen. */
-  readonly crowded: boolean;
-  /** Focus mode's bar: the message whole, its words alone, or none. */
-  readonly part: FocusParts['bottomBar'];
-  /** Where another roof takes the picked roof's side (`RoofStatusFacts`). */
-  readonly noWall: NoWallWhy | null;
-  /** The street photo's hint shows at the foot: the start hint waits for it. */
-  readonly road: boolean;
-}
-
-type Candidate = Pick<BarView, 'tone' | 'line'> &
-  Partial<Pick<BarView, 'chips' | 'act' | 'onClose' | 'closeLabel' | 'closable' | 'sign'>> & {
-    /**
-     * `false`: a line that holds a job in hand, or waits to be read, never goes by itself. `true`
-     * on a line with an act: the act is also on the screen elsewhere, so the line goes by itself.
-     */
-    readonly fades?: boolean;
-    /** What an act just did (`PassingMessage.once`): shown once, when it happens. */
-    readonly once?: boolean;
-  };
-
-function message(tag: string, candidate: Candidate): BarView {
-  const act = candidate.act ?? null;
-  const chips = candidate.chips ?? null;
-  return {
-    key: `${tag}:${candidate.line}`,
-    tone: candidate.tone,
-    line: candidate.line,
-    chips,
-    act,
-    onClose: candidate.onClose ?? null,
-    closeLabel: candidate.closeLabel ?? null,
-    closable: candidate.closable ?? true,
-    sign: candidate.sign ?? null,
-    asks: act !== null || chips !== null,
-    stays: candidate.fades === false,
-    actElsewhere: candidate.fades === true,
-    once: candidate.once === true,
-  };
-}
 
 /** The stairs' moment, at rest with nothing else to say (board 7): the ask, or a line. */
 function stairsMessage(bar: Extract<RoofBar, { kind: 'roofs' }>, facts: BarFacts): BarView | null {
@@ -206,6 +123,61 @@ function startMessage(facts: BarFacts, editor: boolean): BarView | null {
   });
 }
 
+/** What the Panels step says over the canvas (`T-M05-004`), here or in another step. */
+function panelNotes({ studio, words, format }: BarFacts): BarView[] {
+  const notes: BarView[] = [];
+  // A change here left placed panels with no place: said here, and answered in their own step.
+  const { cutNote, cutCount, moves: panels } = studio.panels;
+  if (cutNote) {
+    notes.push(
+      message('panels-cut', {
+        tone: 'warning',
+        line: words.panel.cutTitle(cutCount),
+        act: { label: words.panel.cutLook, onPress: panels.comeBack },
+        onClose: panels.cutSeen,
+        fades: false,
+      }),
+    );
+  }
+  // The catalog moved on since this design took its copy: said once, and taken over on a yes alone.
+  const { news } = studio.panels;
+  if (news !== null && studio.step === 'panels') {
+    const name = panelName(format, news.brand, news.watt);
+    notes.push(
+      message('panels-news', {
+        tone: 'warning',
+        line: words.panel.news(news.what, name),
+        ...(news.what === 'numbers'
+          ? { act: { label: words.panel.newsUse, onPress: panels.useNews } }
+          : {}),
+        onClose: panels.newsSeen,
+        fades: false,
+      }),
+    );
+  }
+  // Why the row in hand went no further, and the one way to have it there all the same.
+  const { row, rowMoves } = studio.panels;
+  const stop = row?.stop ?? null;
+  const many = (row?.rows ?? 0) > 1;
+  if (stop !== null) {
+    notes.push(
+      message('row-stop', {
+        tone: 'warning',
+        line: words.panel.rowStop(stop.why, stop.kind, stop.opens, many),
+        ...(stop.raises
+          ? { act: { label: words.panel.rowRaise, onPress: rowMoves.raiseOver } }
+          : {}),
+        onClose: rowMoves.stopSeen,
+      }),
+    );
+  }
+  // It stays where it was put: what it does to the customer's hot water is said once.
+  if (row?.shadesHeater === true) {
+    notes.push(message('row-heater', { tone: 'warning', line: words.panel.rowShadesHeater(many) }));
+  }
+  return notes;
+}
+
 /** The notes that were over the canvas: someone saved first, the lead is closed, a newer picture. */
 function noteMessages(facts: BarFacts): BarView[] {
   const { studio, words, format } = facts;
@@ -225,9 +197,10 @@ function noteMessages(facts: BarFacts): BarView[] {
     // × only puts it away: the head's mark still says the design is view only (owner, 29 Nov).
     notes.push(message('closed', { tone: 'warning', line: words.closed }));
   }
-  // A change refused for the save's size, in the Roof step (the Objects step says it in its note).
+  // A change refused for the save's size; the Objects step says it in its own note.
   const full = { tone: 'warning', line: words.designFull, onClose: moves.closeFull } as const;
-  if (studio.designFull && !studio.objects.here) notes.push(message('design-full', full));
+  if (studio.designFull && studio.step !== 'objects') notes.push(message('design-full', full));
+  notes.push(...panelNotes(facts));
   if (studio.pictureUpdated) {
     // Closing it is the Checked it held.
     notes.push(
@@ -271,6 +244,18 @@ function objectsMessage(facts: BarFacts): BarView | null {
   return candidate === null ? null : message('objects', candidate);
 }
 
+/** What each step has to say now, when nothing more pressing is said. */
+const STEP_MOMENT: Readonly<
+  Record<StepInHand, (facts: BarFacts, editor: boolean) => BarView | null>
+> = {
+  roof: (facts, editor) =>
+    facts.studio.bar?.kind === 'roofs'
+      ? roofsMessage(facts.studio.bar, facts)
+      : startMessage(facts, editor),
+  objects: objectsMessage,
+  panels: () => null,
+};
+
 /**
  * The messages for the studio as it stands — none when there is nothing to say, and then the bar
  * is not there; the bar shows the worst. A reader who may not change the design, and focus mode's
@@ -279,16 +264,11 @@ function objectsMessage(facts: BarFacts): BarView | null {
 export function barMessagesOf(editing: StudioEditing, facts: BarFacts): BarView[] {
   const { studio, words } = facts;
   if (facts.part === 'hidden') return [];
-  const { bar } = studio;
   const { say, sayWaits } = studio.own;
   const moment =
     say !== null
       ? message('own', { tone: 'info', line: words.ownSay(say), fades: !sayWaits })
-      : studio.objects.here
-        ? objectsMessage(facts)
-        : bar?.kind === 'roofs'
-          ? roofsMessage(bar, facts)
-          : startMessage(facts, editing.kind === 'editor');
+      : STEP_MOMENT[studio.step](facts, editing.kind === 'editor');
   // A question in hand (a new roof's kind, the stairs) keeps the bar: the site's own question
   // waits, and shows once it is answered.
   const site =

@@ -2,7 +2,7 @@ import type { Roof, StudioDocument } from './document';
 import { roofBuilt } from './roof-built';
 import { belongsTo, roofKindOf, standsOn } from './roof-kind';
 import { type RoofFacts, roofHasWalls } from './roof-levels';
-import { type FlatShape, joinedAll, shapeOf, shapesArea, without } from './roof-polygons';
+import { type FlatShape, joinedAll, metWith, shapeOf, shapesArea, without } from './roof-polygons';
 
 /**
  * A roof's free ground (`T-M05-002`, part e): its area, which leaves out its holes and what
@@ -38,6 +38,12 @@ export function takenOutOf(document: StudioDocument, index: number): readonly Ro
 /** Each list of roofs' grounds, each worked out once when first asked for. */
 const GROUNDS = new WeakMap<readonly Roof[], (readonly FlatShape[] | undefined)[]>();
 
+/**
+ * Corners are saved to the centimetre, so what stands flush with a roof's edge lies a hair off it: so
+ * near, in metres, it is on the edge, and no thread of ground is left between the two.
+ */
+const ON_EDGE_M = 0.01;
+
 /** A roof's own ground: its outline without what is taken out of it. */
 export function roofGround(document: StudioDocument, index: number): readonly FlatShape[] {
   const roof = document.roofs[index];
@@ -49,7 +55,9 @@ export function roofGround(document: StudioDocument, index: number): readonly Fl
   }
   const known = grounds[index];
   if (known !== undefined) return known;
-  const out = takenOutOf(document, index).map((other) => shapeOf(other.corners));
+  const out = takenOutOf(document, index).map((other) =>
+    shapeOf(metWith(other.corners, roof.corners, ON_EDGE_M)),
+  );
   const ground = without([shapeOf(roof.corners)], out) ?? [shapeOf(roof.corners)];
   grounds[index] = ground;
   return ground;

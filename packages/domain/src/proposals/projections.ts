@@ -58,8 +58,9 @@ export interface ProposalSavings {
 }
 
 /**
- * The units a bill pays for at a tariff; `null` at a tariff of nothing. The one reading of a bill as
- * energy: a proposal's saving is capped by it, and a design opens at the panels that cover it.
+ * The units a bill pays for at one tariff; `null` at a tariff of nothing. A proposal's saving is capped
+ * by it at the tariff typed there; a design reads a home's bill by its power company's own steps where
+ * they are known (`home-bill.ts`), and any other by this.
  */
 export function unitsOfBill(bill: MinorUnits, tariffPerKwh: MinorUnits): number | null {
   return tariffPerKwh <= 0 ? null : bill / tariffPerKwh;

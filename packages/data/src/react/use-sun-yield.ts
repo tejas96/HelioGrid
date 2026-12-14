@@ -1,0 +1,54 @@
+'use client';
+import type { SunYield } from '@heliogrid/domain';
+import { useQuery } from '@tanstack/react-query';
+import { useEffect, useMemo, useState } from 'react';
+import { queryKeys } from '../cache/keys';
+import { useRepositories } from './context';
+import { failedBefore, useRead } from './read';
+import { useTenantId } from './use-tenant-id';
+
+/**
+ * The year of 1 kWp at the design's site (`T-M05-004`): asked when the first roof stands, so the
+ * answer is there before a person reaches the panels. A place asked for the first time is still being
+ * worked out: it is asked again after these many milliseconds, one after the other, then no more.
+ */
+const ASKED_AGAIN_MS = [5_000, 10_000, 15_000, 30_000] as const;
+
+export interface SunYieldRead {
+  /** `null` until the first answer. */
+  readonly value: SunYield | null;
+  /** More may still come: the first answer, or the rest of a place's planes. */
+  readonly coming: boolean;
+  /** No answer at all yet, good or bad: the one wait a layout takes. */
+  readonly first: boolean;
+}
+
+export function useSunYield(designId: string, wanted: boolean): SunYieldRead {
+  const repositories = useRepositories();
+  const tenantId = useTenantId();
+  const [asks, setAsks] = useState(0);
+  const query = useQuery({
+    queryKey: [...queryKeys.studio.design(tenantId, designId), 'sun-yield'],
+    queryFn: ({ signal }) => repositories.studio.sunYield(designId, signal),
+    enabled: tenantId !== '' && wanted,
+    staleTime: Number.POSITIVE_INFINITY,
+  });
+  const { refetch } = query;
+  const read = useRead(query);
+  const value = read.kind === 'ready' ? read.value : null;
+  const failed = read.kind === 'failed';
+  const wait = value?.asking === true || failed ? ASKED_AGAIN_MS[asks] : undefined;
+  useEffect(() => {
+    if (wait === undefined) return;
+    const timer = setTimeout(() => {
+      setAsks((done) => done + 1);
+      void refetch();
+    }, wait);
+    return () => clearTimeout(timer);
+  }, [wait, refetch]);
+  const coming = wanted && (read.kind === 'loading' || wait !== undefined);
+  // Nothing has answered yet, nor failed: a layout waits for this alone, never for a retry.
+  // The same answer while nothing in it changes: what is worked out from it is worked out once.
+  const first = wanted && read.kind === 'loading' && !failedBefore(query);
+  return useMemo(() => ({ value, coming, first }), [value, coming, first]);
+}

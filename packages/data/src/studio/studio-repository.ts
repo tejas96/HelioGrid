@@ -18,6 +18,7 @@ import type {
   SkyGroundWire,
   SkyPictureQuery,
   SkyPictureWire,
+  SunYieldWire,
 } from '@heliogrid/contracts';
 import type { ApiClient } from '../client/client';
 import { createCreationKeys } from '../client/creation-key';
@@ -121,6 +122,11 @@ export interface StudioRepository {
    */
   siteData(id: string, signal?: AbortSignal): Promise<SiteDataWire>;
   /**
+   * What 1 kWp makes in a year at the design's site, and how its tilt and direction change that
+   * (`T-M05-004`); `asking` while the energy source still answers for the place.
+   */
+  sunYield(id: string, signal?: AbortSignal): Promise<SunYieldWire>;
+  /**
    * A picture of the company's own read on the device, kept with the design (`T-M05-002d`); the
    * same send again carries the same retry key. A refusal leaves as an `ApiError` naming its code.
    */
@@ -206,6 +212,8 @@ export function createStudioRepository(api: ApiClient): StudioRepository {
       bodyAt(() => routes.skyGround({ ...at(id), fetchOptions: { signal } }), 200),
     siteData: (id, signal) =>
       bodyAt(() => routes.siteData({ ...at(id), fetchOptions: { signal } }), 200),
+    sunYield: (id, signal) =>
+      bodyAt(() => routes.sunYield({ ...at(id), fetchOptions: { signal } }), 200),
     addPicture: async (id, body) => {
       const answer = await bodyOrRefusalAt(
         () =>

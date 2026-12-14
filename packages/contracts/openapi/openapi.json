@@ -14736,7 +14736,23 @@
             }
           },
           {
+            "name": "technologies",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^(mono_perc|topcon|bifacial|poly|hjt|mono|thin_film)(,(mono_perc|topcon|bifacial|poly|hjt|mono|thin_film))*$"
+            }
+          },
+          {
             "name": "schemes",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,40}(,[A-Za-z0-9_-]{1,40}){0,9}$"
+            }
+          },
+          {
+            "name": "schemesFirst",
             "in": "query",
             "schema": {
               "type": "string",

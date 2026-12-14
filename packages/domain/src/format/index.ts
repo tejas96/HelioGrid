@@ -70,6 +70,12 @@ export {
   UNCHECKED,
 } from './freshness';
 export { type CalendarDate, holidaysInForce, isHoliday } from './holidays';
+export {
+  type HomeTariff,
+  type HomeTariffStep,
+  homeTariffOf,
+  IN_HOME_TARIFFS,
+} from './home-tariff';
 export { IN_INSTALL_STEPS, type InstallStepRow, installStepLabel } from './install-steps';
 export {
   inLanguage,
@@ -92,6 +98,7 @@ export {
   formatRoofHeight,
   formatRoofLength,
   formatRoofSlope,
+  formatWithUnit,
   metresOfFeetAndInches,
   PROCUREMENT_SYSTEM,
   resolveMeasurementSystem,

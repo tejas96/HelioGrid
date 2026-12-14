@@ -1,4 +1,6 @@
 import type { FocusFacts, FocusParts } from './focus-parts';
+import { roadBesideAlone } from './focus-road';
+import { stripAlone } from './focus-strip';
 
 /**
  * Measure in focus mode (owner 2026-12-11, board B): its tool stands in every step and view while
@@ -8,10 +10,15 @@ import type { FocusFacts, FocusParts } from './focus-parts';
  * for the foot): every other foot tool steps aside until × closes it.
  */
 
-/** Measure's tool: shown while nothing else is in hand, and while Measure runs on a wide screen. */
+/**
+ * Measure's tool: shown while nothing else is in hand, and while Measure runs on a wide screen. On a phone
+ * the time strip and the street photo each have the foot alone; LiDAR's tools stand at the top.
+ */
 export function measureToolOf(facts: FocusFacts): FocusParts['measure'] {
   if (facts.measuring === true) return facts.phone ? 'hidden' : 'shown';
-  return facts.job === 'looking' && facts.road !== 'big' ? 'shown' : 'hidden';
+  if (facts.job !== 'looking' || facts.road === 'big') return 'hidden';
+  const atTop = facts.lidar && facts.view !== 'top';
+  return !atTop && (stripAlone(facts) || roadBesideAlone(facts)) ? 'hidden' : 'shown';
 }
 
 const MEASURING: Partial<FocusParts> = {

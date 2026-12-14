@@ -15,7 +15,7 @@ export interface GuideSpan {
 }
 
 /** How far each way a guide runs from its point, in metres: past every edge of the map. */
-const GUIDE_REACH_M = 400;
+export const GUIDE_REACH_M = 400;
 
 /** A guide right across the map. */
 export function fullSpanOf({ through, way, soft }: Guide): GuideSpan {

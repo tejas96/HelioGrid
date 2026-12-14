@@ -50,15 +50,13 @@ export interface ObjectsInput {
   /** One change of the design; `false` where it was refused (a reader, or the save's size). */
   readonly change: (next: History<StudioDocument>) => boolean;
   readonly editable: boolean;
-  /** The Objects step is in hand, and how to change it. */
+  /** The Objects step is in hand. */
   readonly here: boolean;
   /**
    * The step in hand shows the things (`stepShows`): the Objects step and every later one. The Roof
    * step draws none and cuts no shade for them; they stay on the design, unseen.
    */
   readonly shows: boolean;
-  /** Into or out of the step: every step change lands in the top view; 3D waits to be asked. */
-  readonly setHere: (here: boolean) => void;
   /** The 3D model as drawn, at the places on screen. */
   readonly scene: RoofScene;
   readonly shownRoofs: readonly Roof[];
@@ -74,8 +72,6 @@ export interface ObjectsInput {
   /** Into the Roof step, drawing a roof — from these corners, ready for Close shape, if any. */
   /** `false` when the Roof step could not start drawing (a sheet that would not close). */
   readonly toRoof: (corners: readonly GroundPoint[] | null) => boolean;
-  /** The Roof step's open parts close: its sheet, its panels, LiDAR. */
-  readonly closeOthers: () => void;
   /** A change was refused for the save's size: the design is full; and that note put away. */
   readonly designFull: boolean;
   readonly closeFull: () => void;
@@ -198,7 +194,7 @@ export function useObjectsStep(input: ObjectsInput): {
   const own = stepMoves({
     ...{ state, dispatch, here, editable, scene, shown, offered, present, setBump },
     ...{ placeAt, mirrorAt: copies.mirrorAt, bumpAt: input.bumpAt },
-    ...{ closeOthers: input.closeOthers, setHere: input.setHere, toRoof: input.toRoof },
+    toRoof: input.toRoof,
     clearPreview: () => setPreview([]),
     clearHover: () => setHover(null),
     clearFull: () => setFull(false),

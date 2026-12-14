@@ -25,6 +25,7 @@ export {
 export { buildingAt, bumpAt, foundObjectsOf } from './studio/objects-found';
 export type { FinderInput, FinderRoof } from './studio/objects-found-reads';
 export { OBJECT_PRISM_ROOF, type ObjectShade, objectShadeOf } from './studio/objects-shade';
+export * from './studio/panels-kernel';
 export { roadSees, roofEdgePoints, streetLevelAt } from './studio/road-sight';
 export {
   type BuildingScanFit,

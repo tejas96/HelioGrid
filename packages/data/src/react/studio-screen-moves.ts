@@ -2,6 +2,7 @@
 import {
   type History,
   type RoofStepState,
+  type StepInHand,
   type StudioDocument,
   type StudioView,
   stripHasPlace,
@@ -17,7 +18,7 @@ import type { useStudioDocument } from './studio-document-state';
 import type { studioFacesMoves } from './studio-faces-moves';
 import { footHolderOf, studioOpenOf } from './studio-on-top';
 import type { StudioMoves, StudioScreen } from './studio-screen-view';
-import { stripOnTop, studioBack, type undoRedoMoves } from './studio-undo-back';
+import { jobIn, stripOnTop, studioBack, type undoRedoMoves } from './studio-undo-back';
 import { pickPictureOf } from './studio-views';
 import type { useLidar } from './use-lidar';
 import type { useRoofStep } from './use-roof-step';
@@ -75,8 +76,16 @@ export interface StudioMovesParts {
   readonly view: StudioView;
   readonly own: { readonly view: OwnPictureView; readonly moves: OwnPictureMoves };
   readonly road: Pick<RoadScreen, 'view' | 'moves'>;
-  /** The Objects step's own way back, before what is open over the studio (`ObjectsMoves['back']`). */
-  readonly objectsBack: () => boolean;
+  /** The step in hand. */
+  readonly steps: { readonly step: StepInHand };
+  /** Into another step. */
+  readonly toStep: StudioMoves['toStep'];
+  /** The way back of the step in hand, before what is open over the studio (`ObjectsMoves['back']`). */
+  readonly stepBack: () => boolean;
+  /** Back to the step that led here, once nothing is open; `false` where none did. */
+  readonly tripBack: () => boolean;
+  /** Something of the Panels step stands open at the foot. */
+  readonly panelsOpen: boolean;
   /** Measure: while it runs the way back closes it first. */
   readonly measure: Pick<MeasureScreen, 'on' | 'moves'>;
 }
@@ -92,6 +101,7 @@ function openOf(parts: StudioMovesParts, roofStep: RoofStepState) {
     own: parts.own.view,
     road: parts.road,
     measuring: parts.measure.on,
+    panelsOpen: parts.panelsOpen,
   });
 }
 
@@ -104,7 +114,8 @@ function openOf(parts: StudioMovesParts, roofStep: RoofStepState) {
 export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
   const { playing, view: strip } = parts.sun.view.sunBar;
   usePauseWhenCovered(
-    playing && footHolderOf(openOf(parts, parts.roof.view.roofStep)) !== 'sun',
+    playing &&
+      footHolderOf(openOf(parts, jobIn(parts.steps.step, parts.roof.view.roofStep))) !== 'sun',
     parts.sun.moves.pauseSun,
   );
   useStripPlace(
@@ -138,6 +149,7 @@ export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
     retry: () => void queue.flush(),
     pictureChecked: () => setPictureSeen(true),
     closeFull,
+    toStep: parts.toStep,
     see,
     matchCorner: () => {
       // The roof's sheet closes — Match a corner's steps are said in the foot it held — and the
@@ -151,11 +163,11 @@ export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
     draw,
     showPictures: setPicturesOpen,
     back: () => {
-      const open = openOf(parts, step.current);
-      // The Objects step's panel, job and pick stand over LiDAR, under the strip's own parts.
-      if (!open.measuring && !stripOnTop(open) && parts.objectsBack()) return true;
+      const open = openOf(parts, jobIn(parts.steps.step, step.current));
+      // The step's own panel, job and pick stand over LiDAR, under the strip's own parts.
+      if (!open.measuring && !stripOnTop(open) && parts.stepBack()) return true;
       // The top thing open closes, in the one order the foot is held in (`studioOnTop`).
-      return studioBack({
+      const closed = studioBack({
         ...open,
         closeLineUp: () => lineUpBack(parts.lineUp),
         closeLidar: () => void lidar.back(),
@@ -173,8 +185,10 @@ export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
         closeOwnPicture: () => ownPictureBack(parts.own),
         roadBack: parts.road.moves.back,
         stopMeasure: parts.measure.moves.stop,
+        panelsBack: () => void parts.stepBack(),
         act,
       });
+      return closed || parts.tripBack();
     },
   });
 }

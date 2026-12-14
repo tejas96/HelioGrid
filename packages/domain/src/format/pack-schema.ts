@@ -37,6 +37,14 @@ const proposalFacts = z.object({
   forecastLikelihood: z.array(z.object({ stage: z.enum(FORECAST_STAGES), likelihood: packRate })),
 });
 
+const homeTariff = z.object({
+  operator: z.string(),
+  from: z.string().refine(isCalendarDate),
+  steps: z.array(z.object({ upToKwh: z.number().positive().nullable(), perKwh: packAmount })),
+  fixedPerMonth: z.object({ singlePhase: packAmount, threePhase: packAmount }),
+  duty: packRate,
+});
+
 const D = ROOF_FACTS_DEFAULT;
 const setbackOrNone = z.number().min(0).max(20).nullable().default(null);
 /** Each roof fact a row may leave out reads the code's value (`roof-facts.ts`). */
@@ -161,6 +169,8 @@ export const FORMAT_PACK_SCHEMA: z.ZodType<FormatPack, z.ZodTypeDef, unknown> = 
         typicalWeeks: z.object({ from: packWhole, to: packWhole }),
       }),
     ),
+    /** A pack stored before the Panels step holds no home prices: the usual tariff is read. */
+    homeTariffs: z.array(homeTariff).default([]),
   }),
   /** A pack stored before proposals declares no areas and no proposal facts, until the next revision. */
   areas: z.array(area).default([]),

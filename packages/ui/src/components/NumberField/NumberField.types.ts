@@ -49,7 +49,8 @@ export interface NumberFieldProps {
   words: NumberFieldWords;
   /**
    * Each new number moves focus into the field — the caller's way to land a person on the first
-   * field a refused form names. Leave it unset and the field never takes focus on its own.
+   * field a refused form names. The figure it holds is picked with it, so what is typed takes its
+   * place. Leave it unset and the field never takes focus on its own.
    */
   focusRequest?: number;
   /**

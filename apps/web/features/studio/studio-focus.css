@@ -66,7 +66,8 @@
     .hg-icon-button,
     .hg-studio-pill-text:not(:empty),
     .hg-studio-pill-refused,
-    .hg-studio-object-bar-name
+    .hg-studio-object-bar-name,
+    .hg-panels-pill
   )
 ) {
   padding: 0;
@@ -74,6 +75,11 @@
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+
+/* A mark *Back to Panels* would cover steps out of sight (`useClearOfBack`). */
+.hg-studio [data-under-back] {
+  visibility: hidden;
 }
 
 /* A bare job pill's worded buttons stand as high as the foot's note, keeping their 44px target. */

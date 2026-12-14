@@ -93,8 +93,7 @@ export function Slider({
   const shown = formatValue(held.shown, unit, format);
 
   const live = (next: number) => {
-    held.hold(next);
-    onInput?.(clampToRange(next, min, max, step));
+    if (held.hold(next)) onInput?.(clampToRange(next, min, max, step));
   };
   const commit = (next: number) => {
     held.let();

@@ -101,10 +101,11 @@ function renderedValues(): Expectation[] {
       expected: '+91 98450 27746',
     },
     {
+      // The unit never parts from its value across a line (`F3-08`): the space between is a no-break one.
       row: 'F3-23',
       what: 'procurement quantity stays metric for every user',
       actual: formatLength(IN_FORMATS, 4.2, PROCUREMENT_SYSTEM),
-      expected: '4.2 m',
+      expected: '4.2\u00a0m',
     },
     {
       /* The market default renders 12 Mar above; a tenant on London time reads the day before.

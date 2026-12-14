@@ -9,6 +9,7 @@ import { useFocusBack } from '../hooks/use-focus-back';
 import { MagnetSwitch } from './StudioBarPills';
 import { LidarButton } from './StudioLidar';
 import { StudioObjectsTools } from './StudioObjectsTools';
+import { StudioPanelsColumn, StudioPanelsTools } from './StudioPanelsTools';
 import { StudioPencil } from './StudioPencil';
 import { StudioRoofsButton } from './StudioRoofsButton';
 import { Shown } from './StudioShown';
@@ -17,7 +18,7 @@ import { StudioZoomPill } from './StudioZoomPill';
 /** What the tools read of the studio: none of it moves while a height or a number slides. */
 export type ToolsStudio = Pick<
   StudioScreen,
-  'moves' | 'lidar' | 'magnet' | 'pencil' | 'panel' | 'objects' | 'units' | 'measure'
+  'moves' | 'lidar' | 'magnet' | 'pencil' | 'panel' | 'objects' | 'panels' | 'units' | 'measure'
 > & {
   /** A roof is picked in Roofs' bar: the magnet stands for the drags to come. */
   readonly roofPicked: boolean;
@@ -32,15 +33,30 @@ function magnetShown(part: FocusParts['magnet'], studio: ToolsStudio): boolean {
 }
 
 /**
+ * The Sun tool's place in the row: the panels' own one's in the Panels step, once the top view has that
+ * one; else the last, which the switch to 3D leaves.
+ */
+function sunPlaced(
+  tool: ReactNode,
+  { here, rowCount }: ToolsStudio['panels'],
+  view: StudioView,
+): { readonly among: ReactNode; readonly last: ReactNode } {
+  if (!here || rowCount === 0) return { among: null, last: tool };
+  return { among: view === 'top' ? null : tool, last: null };
+}
+
+/**
  * The round tools at the foot (the owner's layout, after the studio tools board, round 4). The left
  * column holds Roofs with their count once a roof stands (`StudioRoofsButton`) over the pencil (×,
  * while drawing), which keeps the bottom place. The right column holds Zoom in over Zoom out in one
  * pill. Every other tool stands in one row along the foot from the pencil's side: Undo, Redo, the
  * trash that clears every corner of the drawing, the magnet while a corner is drawn or a roof is
- * picked — what changes the model — then the sun (3D only; in LiDAR's column on a phone), LiDAR
- * (`T-M05-002g`), the 2D and 3D switch once a roof stands and Road view (part i) — how it is seen. A tool comes only once
- * it can act and takes no place before; a tool coming moves only the ones after it. Undo and Redo
- * keep the place they took (`undoSlotsOf`), dim while they cannot act.
+ * picked — what changes the model — then Measure, LiDAR (`T-M05-002g`), Road view (part i) and, last, the
+ * switch to 3D once a roof stands — how it is seen. A tool comes only once it can act and takes no place
+ * before; a tool coming moves only the ones after it. In 3D the Sun tool (in LiDAR's column on a phone)
+ * stands where the switch stood, so no other tool comes under a finger that just pressed it; in the Panels
+ * step, whose own Sun tool the top view has, it takes that one's place. Undo and Redo keep the place they
+ * took (`useUndoSlots`), dim while they cannot act; in the Panels step from the start.
  */
 export const StudioToolRail = memo(function StudioToolRail({
   studio,
@@ -178,6 +194,7 @@ export const StudioToolRail = memo(function StudioToolRail({
       </span>
     </Shown>
   );
+  const sun = sunPlaced(sunTool, studio.panels, view);
   // Zoom in over Zoom out, one pill at the right column's foot: in LiDAR too; grey at a limit.
   const zoomTools = (
     <div className="hg-studio-tools" data-side="right">
@@ -204,16 +221,24 @@ export const StudioToolRail = memo(function StudioToolRail({
   return (
     <>
       <div className="hg-studio-tools" data-side="left">
-        {/* While Measure runs the things' own tools wait, as the roof's do. */}
-        {studio.measure.on ? null : (
-          <StudioObjectsTools
-            objects={studio.objects}
-            units={studio.units}
-            editable={editable}
-            words={words}
-            foot={foot}
+        {/* The step's own tools stand wherever Measure's does; while Measure runs they wait, as the roof's do. */}
+        <Shown when={parts.measure === 'shown'}>
+          {studio.measure.on ? null : (
+            <StudioObjectsTools
+              objects={studio.objects}
+              units={studio.units}
+              editable={editable}
+              words={words}
+              foot={foot}
+            />
+          )}
+          <StudioPanelsColumn
+            panels={studio.panels}
+            rests={studio.measure.on}
+            beside={foot === null}
+            {...{ editable, words }}
           />
-        )}
+        </Shown>
         <Shown when={roofCount > 0 && parts.roofs === 'shown'} focusTo={pencil}>
           <StudioRoofsButton
             studio={studio}
@@ -229,6 +254,14 @@ export const StudioToolRail = memo(function StudioToolRail({
         </Shown>
       </div>
       <div className="hg-studio-tools" data-side="row">
+        <Shown when={parts.measure === 'shown'} focusTo={pencil}>
+          <StudioPanelsTools
+            panels={studio.panels}
+            rests={studio.measure.on}
+            sun={sun.among}
+            {...{ editable, words }}
+          />
+        </Shown>
         {undoTool}
         {redoTool}
         <Shown when={editable && parts.wipe === 'shown' && canWipe} focusTo={pencil}>
@@ -239,10 +272,16 @@ export const StudioToolRail = memo(function StudioToolRail({
         <Shown when={editable && magnetShown(parts.magnet, studio)} focusTo={pencil}>
           <MagnetSwitch studio={studio} words={words} />
         </Shown>
-        {sunTool}
         {measureTool}
         <Shown when={parts.lidar === 'shown'}>
           <LidarButton studio={studio} words={words} phone={phone} />
+        </Shown>
+        <Shown when={parts.road === 'shown' && onRoad !== null} focusTo={pencil}>
+          <span ref={roadAt} className="hg-studio-magnet">
+            <IconButton label={words.roadTool} pressed={roadOpen} onClick={onRoad ?? undefined}>
+              <ShellGlyph name="person-standing" size="md" tone="current" />
+            </IconButton>
+          </span>
         </Shown>
         <Shown when={parts.layers === 'shown'}>
           <span className="hg-studio-tool-new" data-new={newView}>
@@ -254,13 +293,7 @@ export const StudioToolRail = memo(function StudioToolRail({
             </IconButton>
           </span>
         </Shown>
-        <Shown when={parts.road === 'shown' && onRoad !== null} focusTo={pencil}>
-          <span ref={roadAt} className="hg-studio-magnet">
-            <IconButton label={words.roadTool} pressed={roadOpen} onClick={onRoad ?? undefined}>
-              <ShellGlyph name="person-standing" size="md" tone="current" />
-            </IconButton>
-          </span>
-        </Shown>
+        {sun.last}
       </div>
       {zoomTools}
     </>

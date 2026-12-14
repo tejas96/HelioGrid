@@ -3,6 +3,7 @@ import type { GroundPoint } from './ground';
 import type { ObjectShadeBox } from './object-kind-facts';
 import { objectsOf } from './objects-edit';
 import { objectFootAt } from './objects-spot';
+import { ROD_OPACITY, rodRing } from './panel-rods';
 import type { RoofScene, ScenePrism } from './roof-scene';
 import type { RoofCut } from './site-map-cut';
 import { castsFromModel, objectFactsOf, objectSwitchOf, type SiteObject } from './site-objects';
@@ -112,6 +113,23 @@ export interface ObjectShade {
   readonly cuts: readonly RoofCut[];
 }
 
+/** A lightning rod stands free on its roof and casts as a thing does (`T-M05-004`, S35). */
+const rodCasters = (
+  document: StudioDocument,
+  scene: Pick<RoofScene, 'prisms' | 'faces' | 'levels'>,
+  roofIndex: ReadonlyMap<string, number>,
+): readonly ScenePrism[] =>
+  (document.panels?.safety.rods ?? []).map(({ on, at, height }): ScenePrism => {
+    const footM = objectFootAt({ ...scene, walls: [], skins: [] }, roofIndex.get(on) ?? null, at);
+    return {
+      ...{ roof: OBJECT_PRISM_ROOF, part: 'body', holes: [], top: 'plain' },
+      outer: rodRing(at),
+      footM,
+      topM: footM + height.metres,
+      opacity: ROD_OPACITY,
+    };
+  });
+
 /** The things' part of the one shade model, at the places `scene` was built from. */
 export function objectShadeOf(
   document: StudioDocument,
@@ -135,5 +153,6 @@ export function objectShadeOf(
       });
     }
   }
+  prisms.push(...rodCasters(document, scene, roofIndex));
   return { prisms, cuts };
 }

@@ -167,6 +167,26 @@ function piecesOf(taken: readonly Taken[]): { from: number; to: number; by: Take
 }
 
 /**
+ * Each side of a roof cut where another roof as high or higher stands at it, with that roof: what a
+ * person on the roof meets there, whatever wall is set on the side.
+ */
+export function besideSides(
+  document: StudioDocument,
+  index: number,
+  facts: RoofFacts,
+): readonly (readonly (Stretch & { readonly other: number | null })[])[] {
+  const { corners } = document.roofs[index] as Roof;
+  const near = nearOf(document, index, facts);
+  return corners.map((from, side) => {
+    const to = corners[(side + 1) % corners.length] as GroundPoint;
+    return piecesOf(takenOf(near, from, to)).map(({ by, ...stretch }) => ({
+      ...stretch,
+      other: by?.other ?? null,
+    }));
+  });
+}
+
+/**
  * Each side of a roof as stretches, in order along it: where it has a wall, and why. A side a
  * person set is one stretch, theirs: a wall along all of it, or none.
  */

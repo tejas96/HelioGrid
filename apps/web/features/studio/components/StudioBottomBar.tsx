@@ -9,9 +9,10 @@ import type { FocusParts, MeasurementSystem, NoWallWhy, StudioView } from '@heli
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { useFormat } from '@heliogrid/ui';
 import { memo, type Ref, useEffect, useRef } from 'react';
+import type { BarView } from './bar-view';
 import { lidarNoteShown } from './canvas-foot';
 import { pillOf } from './StudioBarPills';
-import { alertMessagesOf, type BarView, barMessagesOf } from './StudioBarViews';
+import { alertMessagesOf, barMessagesOf } from './StudioBarViews';
 import { StudioFootNote } from './StudioFootNote';
 
 /** The Objects step's note, by its key's tag (`objectsMessage`). */
@@ -71,7 +72,7 @@ export const StudioBottomBar = memo(function StudioBottomBar({
   const { bar } = studio;
   const sheet = holder !== 'bar';
   const lidarNote = lidarNoteShown(studio, holder);
-  const pill = sheet ? null : pillOf(studio, words, part === 'hidden', phone);
+  const pill = sheet ? null : pillOf(studio, words, part, phone);
   // The size card holds Place roof while the phone's keyboard covers the foot: nothing shows there.
   const typing = pill === null && bar?.kind === 'typing';
   // A job holds the foot — its pill, the size card, or a panel (a roof's sheet, Roofs, the picker).

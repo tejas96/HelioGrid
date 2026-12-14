@@ -105,9 +105,7 @@ export interface ObjectPicked {
 }
 
 export interface ObjectsMoves {
-  /** Into the Objects step: it opens in the top view. */
-  readonly open: () => void;
-  /** Back to the Roof step. */
+  /** Another step is taken: the job, the panel and the pick in hand are let go. */
   readonly leave: () => void;
   /** Go to Roof: a found stair or lift room is drawn there from its outline, ready to add. */
   readonly toRoof: () => void;

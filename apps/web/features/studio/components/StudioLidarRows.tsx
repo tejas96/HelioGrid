@@ -177,7 +177,7 @@ export function StudioLidarRows({
         ) : null}
         <CompareRow studio={studio} words={words} />
         {/* Scan height moves the roofs' heights: a roof edit, the Roof step's alone (owner 2026-12-11). */}
-        {lidar.canEdit && !studio.objects.here ? (
+        {lidar.canEdit && studio.step === 'roof' ? (
           <ScanHeightRow studio={studio} words={words} phone={atFoot} />
         ) : null}
       </section>

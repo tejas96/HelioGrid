@@ -27,7 +27,11 @@ export interface SliceFilter {
   readonly wattMin?: number;
   readonly wattMax?: number;
   readonly technology?: PanelTechnology;
+  /** Any of these technologies; wins over `technology`. */
+  readonly technologies?: readonly PanelTechnology[];
   readonly schemes?: readonly string[];
+  /** Items holding every one of these come before the others; none is left out. */
+  readonly schemesFirst?: readonly string[];
   readonly preferred?: boolean;
   readonly archived: boolean;
   /** The list's order; `preferred` when unset. */
@@ -57,11 +61,14 @@ export function listConditions(filter: SliceFilter, table: 'platform' | 'own'): 
     conditions.push(sql`${preferred} = ${filter.preferred}`);
   }
   if (filter.schemes !== undefined && filter.schemes.length > 0) {
-    conditions.push(
-      table === 'platform' ? platformHolds(filter.schemes) : ownHolds(filter.schemes),
-    );
+    conditions.push(holdsSchemes(table, filter.schemes));
   }
   return conditions;
+}
+
+/** An item of this table holds every scheme listed. */
+export function holdsSchemes(table: 'platform' | 'own', schemes: readonly string[]): SQL {
+  return table === 'platform' ? platformHolds(schemes) : ownHolds(schemes);
 }
 
 /**
@@ -124,8 +131,13 @@ function panelSpecConditions(alias: SQL, filter: SliceFilter): SQL[] {
   if (filter.wattMax !== undefined) {
     conditions.push(panel, sql`(${alias}.spec->>'watt')::numeric <= ${filter.wattMax}`);
   }
-  if (filter.technology !== undefined) {
-    conditions.push(panel, sql`${alias}.spec->>'technology' = ${filter.technology}`);
+  const technologies =
+    filter.technologies ?? (filter.technology === undefined ? [] : [filter.technology]);
+  if (technologies.length > 0) {
+    conditions.push(
+      panel,
+      sql`${alias}.spec->>'technology' = any(${`{${technologies.join(',')}}`}::text[])`,
+    );
   }
   return conditions;
 }
