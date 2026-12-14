@@ -27,6 +27,8 @@ export function pickerMoves(context: {
   readonly picker: PanelPicker | null;
   readonly setChosen: (panel: PanelOffered) => void;
   readonly commit: PanelsCommit;
+  /** The design holds rows already. */
+  readonly stands: boolean;
   /** The design as a row of it is changed; `null` before the pin is read. */
   readonly design: Omit<HandDesign, 'document'> | null;
 }): Pick<
@@ -61,20 +63,32 @@ export function pickerMoves(context: {
     },
     usePanel: () => {
       const picked = picker?.picked ?? null;
-      if (picked === null || !picked.sized) return;
-      const row = state.foot?.kind === 'picker' ? state.foot.row : null;
-      if (row !== null) {
+      const foot = state.foot?.kind === 'picker' ? state.foot : null;
+      if (picked === null || !picked.sized || foot === null) return;
+      if (foot.row !== null) {
         dispatch({ type: 'close' });
-        if (context.design !== null) givePanel(context, row, picked, context.design);
-        return;
+        if (context.design !== null) givePanel(context, foot.row, picked, context.design);
+      } else if (foot.from === 'pill' && context.stands) swapPanel(context, picked);
+      else {
+        setChosen(picked);
+        // A size typed and a number a person set stay; one worked out from the need is worked out again.
+        dispatch({ type: 'want', want: wantKept(state.card.want) });
+        dispatch({ type: 'close' });
       }
-      setChosen(picked);
-      // A size typed and a number a person set stay; one worked out from the need is worked out again.
-      dispatch({ type: 'want', want: wantKept(state.card.want) });
-      dispatch({ type: 'close' });
     },
     panelAdded: (key) => dispatch({ type: 'pick_panel', key }),
   };
+}
+
+/** Rows stand already: now and new are shown side by side, and nothing changes before the yes. */
+function swapPanel(
+  { state, dispatch, own, setChosen }: Parameters<typeof pickerMoves>[0],
+  picked: PanelOffered,
+): void {
+  dispatch({ type: 'close' });
+  if (picked.key === own?.key && state.filled[picked.key] === undefined) return;
+  setChosen(picked);
+  dispatch({ type: 'open_card', on: null, changes: 'panel' });
 }
 
 /** Another panel for the rows in hand: in their places, as long as each fits there; said where one is shorter. */

@@ -65,7 +65,20 @@ export function useStudioPanels(input: {
     ...{ changeAt: input.changeAt, comeBack: input.comeBack },
   });
   const { hand, rowsHeld, ...offered } = offer;
-  const { card, kind, roofs, ways, cut, place, adds, safety, beside, area } = offered;
+  const {
+    card,
+    kind,
+    roofs,
+    stays,
+    ways,
+    cut,
+    place,
+    adds,
+    safety,
+    beside,
+    area,
+    sun: lit,
+  } = offered;
   const inHand = hand?.row.id ?? null;
   const standing = useMemo(
     () => rowsHeldStanding(stands, rowsHeld, { design: document, shown: onScreen }, scene),
@@ -76,7 +89,7 @@ export function useStudioPanels(input: {
     () => panelsDrawnOf(onScreen, scene, standing, offered, inHand, faults),
     [
       ...[onScreen, scene, standing, card, kind, roofs, ways, cut, place, adds, safety],
-      ...[beside, area, inHand, faults],
+      ...[beside, area, lit, stays, inHand, faults],
     ],
   );
   const drawn = useMemo((): PanelsDrawn => {

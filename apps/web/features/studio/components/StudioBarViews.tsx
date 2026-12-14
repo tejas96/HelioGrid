@@ -122,6 +122,57 @@ function startMessage(facts: BarFacts, editor: boolean): BarView | null {
   });
 }
 
+/** What the Panels step says over the canvas (`T-M05-004`), here or in another step. */
+function panelNotes({ studio, words }: BarFacts): BarView[] {
+  const notes: BarView[] = [];
+  // A change here left placed panels with no place: said here, and answered in their own step.
+  const { cutNote, cutCount, moves: panels } = studio.panels;
+  if (cutNote) {
+    notes.push(
+      message('panels-cut', {
+        tone: 'warning',
+        line: words.panel.cutTitle(cutCount),
+        act: { label: words.panel.cutLook, onPress: panels.comeBack },
+        onClose: panels.cutSeen,
+        fades: false,
+      }),
+    );
+  }
+  // The catalog moved on since this design took its copy: said once, and taken over on a yes alone.
+  const { news } = studio.panels;
+  if (news !== null && studio.step === 'panels') {
+    const name = `${news.brand} ${news.watt ?? ''} W`;
+    notes.push(
+      message('panels-news', {
+        tone: 'warning',
+        line: words.panel.news(news.what, name),
+        ...(news.what === 'numbers'
+          ? { act: { label: words.panel.newsUse, onPress: panels.useNews } }
+          : {}),
+        onClose: panels.newsSeen,
+        fades: false,
+      }),
+    );
+  }
+  // Why the row in hand went no further, and the one way to have it there all the same.
+  const stop = studio.panels.row?.stop ?? null;
+  const many = (studio.panels.row?.rows ?? 0) > 1;
+  if (stop !== null) {
+    const { rowMoves } = studio.panels;
+    notes.push(
+      message('row-stop', {
+        tone: 'warning',
+        line: words.panel.rowStop(stop.why, stop.kind, stop.opens, many),
+        ...(stop.raises
+          ? { act: { label: words.panel.rowRaise, onPress: rowMoves.raiseOver } }
+          : {}),
+        onClose: rowMoves.stopSeen,
+      }),
+    );
+  }
+  return notes;
+}
+
 /** The notes that were over the canvas: someone saved first, the lead is closed, a newer picture. */
 function noteMessages(facts: BarFacts): BarView[] {
   const { studio, words, format } = facts;
@@ -144,35 +195,7 @@ function noteMessages(facts: BarFacts): BarView[] {
   // A change refused for the save's size; the Objects step says it in its own note.
   const full = { tone: 'warning', line: words.designFull, onClose: moves.closeFull } as const;
   if (studio.designFull && studio.step !== 'objects') notes.push(message('design-full', full));
-  // A change here left placed panels with no place: said here, and answered in their own step.
-  const { cutNote, cutCount, moves: panels } = studio.panels;
-  if (cutNote) {
-    notes.push(
-      message('panels-cut', {
-        tone: 'warning',
-        line: words.panel.cutTitle(cutCount),
-        act: { label: words.panel.cutLook, onPress: panels.comeBack },
-        onClose: panels.cutSeen,
-        fades: false,
-      }),
-    );
-  }
-  // Why the row in hand went no further, and the one way to have it there all the same.
-  const stop = studio.panels.row?.stop ?? null;
-  const many = (studio.panels.row?.rows ?? 0) > 1;
-  if (stop !== null) {
-    const { rowMoves } = studio.panels;
-    notes.push(
-      message('row-stop', {
-        tone: 'warning',
-        line: words.panel.rowStop(stop.why, stop.kind, stop.opens, many),
-        ...(stop.raises
-          ? { act: { label: words.panel.rowRaise, onPress: rowMoves.raiseOver } }
-          : {}),
-        onClose: rowMoves.stopSeen,
-      }),
-    );
-  }
+  notes.push(...panelNotes(facts));
   if (studio.pictureUpdated) {
     // Closing it is the Checked it held.
     notes.push(

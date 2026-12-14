@@ -6,26 +6,33 @@ import { StudioPanelsAdd } from './StudioPanelsAdd';
 import { StudioPanelsRows } from './StudioPanelsRows';
 
 /**
- * The Panels step's own tools, first in the row at the foot (`T-M05-004`, S31, S36): several rows picked
- * with a box, and Safety and free space. A reader has none of them.
+ * The Panels step's own tools, first in the row at the foot (`T-M05-004`, S31, S34, S36): several rows
+ * picked with a box, the sun on each panel, and Safety and free space. A reader has the sun alone. In 3D
+ * the Sun tool is the time strip's, as in every step.
  */
 export function StudioPanelsTools({
   panels,
+  flat,
   editable,
   rests,
   words,
 }: {
-  panels: Pick<PanelsScreen, 'here' | 'picking' | 'moves' | 'rowCount' | 'safety' | 'safetyMoves'>;
+  panels: Pick<
+    PanelsScreen,
+    'here' | 'picking' | 'moves' | 'rowCount' | 'safety' | 'safetyMoves' | 'sunMoves'
+  >;
+  /** The top view: the Sun tool there is the panels' own. */
+  flat: boolean;
   editable: boolean;
   /** Measure runs: the step's own tools wait, as the things' do. */
   rests: boolean;
   words: StudioCanvasWords;
 }) {
-  if (!panels.here || !editable || rests) return null;
-  const { picking, moves, rowCount, safety, safetyMoves } = panels;
+  if (!panels.here || rests) return null;
+  const { picking, moves, rowCount, safety, safetyMoves, sunMoves } = panels;
   return (
     <>
-      {rowCount > 1 ? (
+      {editable && rowCount > 1 ? (
         <IconButton
           label={words.panel.pickMany}
           pressed={picking}
@@ -34,13 +41,20 @@ export function StudioPanelsTools({
           <ShellGlyph name="box-select" size="md" />
         </IconButton>
       ) : null}
-      <IconButton
-        label={words.panel.safety}
-        pressed={safety !== null}
-        onClick={safetyMoves.openSafety}
-      >
-        <ShellGlyph name="shield" size="md" />
-      </IconButton>
+      {flat && rowCount > 0 ? (
+        <IconButton label={words.panel.sunTool} onClick={sunMoves.openSun}>
+          <ShellGlyph name="sun" size="md" />
+        </IconButton>
+      ) : null}
+      {editable ? (
+        <IconButton
+          label={words.panel.safety}
+          pressed={safety !== null}
+          onClick={safetyMoves.openSafety}
+        >
+          <ShellGlyph name="shield" size="md" />
+        </IconButton>
+      ) : null}
     </>
   );
 }

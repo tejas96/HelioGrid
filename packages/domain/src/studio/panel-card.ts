@@ -38,6 +38,8 @@ export function countWanted(
   want: PanelWant,
   { fits, watt }: Pick<CountedLayout, 'fits' | 'watt'>,
   standingKw = 0,
+  /** Rows that stay hold so many: never fewer. */
+  least = 0,
 ): number {
   const asked =
     want.from === 'typed'
@@ -45,7 +47,7 @@ export function countWanted(
       : want.from === 'roof'
         ? fits
         : want.count;
-  return Math.min(fits, Math.max(fits > 0 ? 1 : 0, asked));
+  return Math.min(fits, Math.max(fits > 0 ? 1 : 0, least, asked));
 }
 
 /**
@@ -184,6 +186,9 @@ export function unitsCoveredPercent(need: PanelNeed, kwh: number | null): number
   return kwh >= yearly ? PERCENT : Math.min(PERCENT - 1, Math.floor((kwh / yearly) * PERCENT));
 }
 
-/** The size of a number of panels beside what stands already, in kW. */
+/**
+ * The size of a number of panels beside what stands already, in kW. `standingKw` may take away too: what
+ * rows of a smaller panel that stay come short of as many new ones.
+ */
 export const kwBeside = (count: number, watt: number, standingKw = 0): number =>
   standingKw + kwOfPanels(count, watt);

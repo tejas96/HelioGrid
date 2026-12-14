@@ -1,5 +1,6 @@
 import {
   type GroundPoint,
+  type ModelPoint,
   type PanelFault,
   type PanelKind,
   type PanelRow,
@@ -23,7 +24,7 @@ import { rowOutline } from './row-hand-drawn';
 
 const NO_PANELS_DRAWN: Omit<PanelsDrawn, 'hand'> = {
   ...{ rows: [], placing: [], walked: [], waysUp: [], lit: [], safety: NOTHING_DRAWN },
-  ...{ picked: [], area: null },
+  ...{ picked: [], area: null, sun: null, stays: [] },
 };
 
 const NONE: ReadonlySet<number> = new Set();
@@ -105,6 +106,13 @@ function withShut(
   return rows.map((row) => ({ ...row, shut: shut.get(row.id) ?? NONE }));
 }
 
+/** The middle of a row's panels as it stands. */
+function middleOf({ model: { panels } }: PanelRowShown): ModelPoint {
+  const mean = (of: (at: ModelPoint) => number) =>
+    panels.reduce((sum, { at }) => sum + of(at), 0) / Math.max(panels.length, 1);
+  return { east: mean((at) => at.east), north: mean((at) => at.north), up: mean((at) => at.up) };
+}
+
 /** The ground of the place pressed, on its roof as the model stands it. */
 function litOf(
   place: PanelsOnOffer['place'],
@@ -168,6 +176,16 @@ export function rowsStanding(
   return shown === null ? [] : panelRowsShown(rows, kinds, shown, scene, 'real');
 }
 
+/** The rows not drawn as they stand: those a card lays again, but for the ones that stay, and the one in hand. */
+function goneFrom(
+  rows: readonly PanelRow[],
+  { card, roofs, stays }: Pick<PanelsOnOffer, 'card' | 'roofs' | 'stays'>,
+  inHand: string | null,
+): ReadonlySet<string> {
+  const laid = card === null ? [] : rows.filter((row) => roofs.has(row.on) && !stays.has(row.id));
+  return new Set([...laid.map(({ id }) => id), ...(inHand === null ? [] : [inHand])]);
+}
+
 /**
  * Everything the scene draws of the step but the row in hand: the design's rows, and what stands on
  * offer. It stays the same while a hand drags a row, so no other panel is drawn again for it.
@@ -184,11 +202,7 @@ export function panelsDrawnOf(
   if (shown === null) return NO_PANELS_DRAWN;
   const { card, kind, roofs, ways } = offer;
   const { rows = [], safety } = shown.panels ?? {};
-  // The roofs a card lays show its offer alone.
-  const gone = new Set([
-    ...(card === null ? [] : rows.filter((row) => roofs.has(row.on)).map(({ id }) => id)),
-    ...(inHand === null ? [] : [inHand]),
-  ]);
+  const gone = goneFrom(rows, offer, inHand);
   const beside = new Set(offer.beside);
   const placed = gone.size === 0 ? stands : stands.filter(({ id }) => !gone.has(id));
   const topOf = (on: string) =>
@@ -212,6 +226,8 @@ export function panelsDrawnOf(
     lit: litOf(offer.place, shown, scene),
     safety: offer.safety,
     area: offer.area,
+    sun: offer.sun,
+    stays: card === null ? [] : placed.filter(({ id }) => offer.stays.has(id)).map(middleOf),
     picked: beside.size === 0 ? [] : placed.filter(({ id }) => beside.has(id)).flatMap(rowOutline),
     placing: card?.view.status === 'placing' ? platesOf(roofs, shown, scene) : [],
     walked: (ways ?? []).flatMap((way) =>

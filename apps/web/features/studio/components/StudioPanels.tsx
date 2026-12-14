@@ -21,6 +21,7 @@ import {
   panelMatricesOf,
   plainBoxOf,
 } from './panel-meshes';
+import { StudioPanelSun } from './StudioPanelSun';
 import { StudioPanelsFloor } from './StudioPanelsFloor';
 import { type RowMarksFacts, StudioRowMarks } from './StudioRowMarks';
 import { StudioRowsPicked } from './StudioRowsPicked';
@@ -183,7 +184,9 @@ export const StudioPanels = memo(function StudioPanels({
   still: boolean;
   palette: ThemePalette;
   /** What the marks round the row in hand say and do. */
-  marks: Pick<RowMarksFacts, 'units' | 'words' | 'moves' | 'layer'>;
+  marks: Pick<RowMarksFacts, 'units' | 'words' | 'moves' | 'layer'> & {
+    readonly saySun: (percent: number) => string;
+  };
 }) {
   const materials = usePanelMaterials(palette);
   const shapes = usePanelShapes();
@@ -198,7 +201,22 @@ export const StudioPanels = memo(function StudioPanels({
       <StudioSafety drawn={drawn.safety} {...{ flat, palette }} />
       <PanelRows rows={rows} {...look} />
       <PanelRows rows={held} {...look} />
-      <StudioRowsPicked picked={drawn.picked} area={drawn.area} {...{ flat, palette }} />
+      {drawn.sun === null ? null : (
+        <StudioPanelSun
+          {...{ rows, flat, palette }}
+          drawn={drawn.sun}
+          say={marks.saySun}
+          layer={marks.layer}
+        />
+      )}
+      <StudioRowsPicked
+        {...{ flat, palette }}
+        picked={drawn.picked}
+        area={drawn.area}
+        stays={drawn.stays}
+        words={marks.words}
+        layer={marks.layer}
+      />
       {hand === null ? null : <StudioRowMarks {...{ hand, flat, palette, ...marks }} />}
     </group>
   );

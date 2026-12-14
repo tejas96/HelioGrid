@@ -1,13 +1,16 @@
 'use client';
 import type { PanelsDrawn } from '@heliogrid/data/react';
 import type { ModelPoint } from '@heliogrid/domain';
+import type { StudioCanvasWords } from '@heliogrid/i18n';
 import type { ThemePalette } from '@heliogrid/theme';
-import { Line } from '@react-three/drei';
-import { memo, useMemo } from 'react';
+import { ShellGlyph } from '@heliogrid/ui';
+import { Html, Line } from '@react-three/drei';
+import { memo, type RefObject, useMemo } from 'react';
 
 /**
  * Round each row in hand beside the first one (`T-M05-004`, S31), all in one draw however many they are;
- * and the area drawn for the panels that are added (S32).
+ * the area drawn for the panels that are added (S32); and the rows a person moved, which stay while a new
+ * layout is on offer (S29).
  */
 
 /** In the top view everything lies on the map, this much over the panels. */
@@ -17,6 +20,9 @@ const AREA_PX = 2;
 const DASH_M = 0.35;
 const DASH_GAP_M = 0.25;
 const ORDER = 9;
+const MARK_Z: [number, number] = [2, 0];
+/** Past so many rows each keeps its lock alone: words over every row would hide the roof. */
+const NAMED_UP_TO = 3;
 
 const placed = (at: ModelPoint, flat: boolean): [number, number, number] => [
   at.east,
@@ -29,7 +35,15 @@ export const StudioRowsPicked = memo(function StudioRowsPicked({
   area,
   flat,
   palette,
-}: Pick<PanelsDrawn, 'picked' | 'area'> & { flat: boolean; palette: ThemePalette }) {
+  stays,
+  words,
+  layer,
+}: Pick<PanelsDrawn, 'picked' | 'area' | 'stays'> & {
+  flat: boolean;
+  palette: ThemePalette;
+  words: StudioCanvasWords['panel'];
+  layer: RefObject<HTMLDivElement | null>;
+}) {
   const sides = useMemo(
     () =>
       picked.flatMap((ring) =>
@@ -67,6 +81,20 @@ export const StudioRowsPicked = memo(function StudioRowsPicked({
           renderOrder={ORDER}
         />
       )}
+      {stays.map((at) => (
+        <Html
+          key={`${at.east}:${at.north}`}
+          position={placed(at, flat)}
+          center
+          portal={layer as RefObject<HTMLElement>}
+          zIndexRange={MARK_Z}
+        >
+          <span className="hg-panels-stays" data-short={stays.length > NAMED_UP_TO}>
+            <ShellGlyph name="lock" size="xs" tone="current" />
+            {stays.length > NAMED_UP_TO ? null : words.movedByYou}
+          </span>
+        </Html>
+      ))}
     </>
   );
 });

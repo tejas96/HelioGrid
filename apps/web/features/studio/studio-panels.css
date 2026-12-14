@@ -123,6 +123,12 @@
   white-space: nowrap;
 }
 
+.hg-panels-pill-total {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
 .hg-panels-pill-part b {
   font-weight: var(--fw-medium);
 }
@@ -199,7 +205,7 @@
     padding-inline: var(--sp-3) var(--sp-1);
   }
 
-  .hg-panels-pill-part[data-total="true"] {
+  .hg-panels-pill-total {
     flex-direction: column;
     align-items: flex-start;
     gap: 0;

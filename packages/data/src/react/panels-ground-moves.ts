@@ -76,7 +76,7 @@ export function placeGroundMoves(context: {
   };
   /** The card on this roof, with as many as it holds: the person slides back from there. */
   const openLaying = (on: string, to?: Parameters<typeof choiceOf>[1]) => {
-    dispatch({ type: 'open_card', on });
+    dispatch({ type: 'open_card', on, changes: 'layout' });
     if (to !== undefined) dispatch({ type: 'choose', roofs: [on], to });
     dispatch({ type: 'want', want: { from: 'roof', count: 0 } });
   };

@@ -71,17 +71,23 @@ function laidOf(document: StudioDocument, context: PlaceContext): PanelsLaid | n
   const fresh = panelKindFrom(panel, undefined, aKey());
   const own = { ...fresh, filledIn: filledNames(state, panel) };
   const kind: PanelKind = kindHeld(document, own) ?? own;
-  const rows = card.rows.map((row): PanelRow => ({ ...row, id: aKey(), kind: kind.id }));
+  // A person's row with the new panel in its place is still that row.
+  const held = new Map<RowDraft, string>(asks.kept.again.map((row) => [row, row.id]));
+  const rows = card.rows.map(
+    (row): PanelRow => ({ ...row, id: held.get(row) ?? aKey(), kind: kind.id }),
+  );
   const setups = new Map((document.panels?.setups ?? []).map((setup) => [setup.on, setup]));
   const { want } = state.card;
   return {
     kind,
     roofs: new Set(asks.asks.map((ask) => ask.on)),
     rows,
-    stays: new Set(),
+    stays: new Set(asks.kept.stays.map(({ id }) => id)),
     setups: asks.roofs
       .filter((roof) => roof.hold !== null)
-      .map(({ roof }) => setupOf(roof.id, context, kind.id, card.rows, setups.get(roof.id))),
+      .map(({ roof }) =>
+        setupOf(roof.id, context, kind.id, [...asks.kept.stays, ...card.rows], setups.get(roof.id)),
+      ),
     // A size typed for one roof is that roof's, never the design's.
     ...(want?.from === 'typed' && state.card.on === null ? { askedKwp: kwpShown(want.kwp) } : {}),
   };

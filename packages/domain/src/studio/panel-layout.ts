@@ -107,6 +107,8 @@ export interface PanelLayout {
   /** The least sun one of its panels gets, its tilt left out, 0 to 1; 1 with no panel. */
   readonly leastSun: number;
   readonly roofs: readonly RoofOffer[];
+  /** How many of the first panels stand already, on rows that stay whole. */
+  readonly kept?: number;
 }
 
 /** One panel of a layout: its row's place in the list, and its place in the row. */
@@ -131,9 +133,14 @@ export function givenAt(order: readonly PickedPanel[], count: number): number | 
 }
 
 /** The first `count` panels of an order, never one alone on a frame where a frame can spare one. */
-export function firstPanels(order: readonly PickedPanel[], count: number): readonly PickedPanel[] {
+export function firstPanels(
+  order: readonly PickedPanel[],
+  count: number,
+  /** The first so many stay where they are: none of them is given up. */
+  kept = 0,
+): readonly PickedPanel[] {
   const given = givenAt(order, count);
-  return given === null
+  return given === null || given < kept
     ? order.slice(0, count)
     : order.slice(0, count + 1).filter((_, i) => i !== given);
 }
@@ -146,7 +153,7 @@ export function rowsOffered(
   count: number,
   spec: Pick<PanelFacts, 'lengthMm' | 'widthMm'>,
 ): readonly RowDraft[] {
-  const picked = new Set(firstPanels(layout.order, count));
+  const picked = new Set(firstPanels(layout.order, count, layout.kept));
   const later = new Map<number, Set<number>>();
   for (const panel of layout.order) {
     if (!picked.has(panel))

@@ -27,6 +27,7 @@ type Kind =
   | 'suns'
   | 'ways'
   | 'why'
+  | 'roof_suns'
   | 'check';
 
 interface Ask {
@@ -193,6 +194,7 @@ export const workerSiteReaders: SiteReaders = {
     suns: (input) => panelLane('suns', numberedDesign(input)),
     ways: (input) => panelLane('ways', numberedDesign(input)),
     why: (input) => panelLane('why', numberedDesign(input)),
+    roofSuns: (input) => panelLane('roof_suns', numberedDesign(input)),
     check: (input) => checkLane('check', input),
   },
   // A small device works Sunlight on the roofs alone (S2.6).

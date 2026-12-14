@@ -112,6 +112,58 @@
   pointer-events: none;
 }
 
+/* The sun on each panel (S34): its key, the limit on its slider, and the place tapped. */
+.hg-panels-card[data-part="sun"] {
+  gap: var(--sp-2);
+  inline-size: min(100%, calc(var(--sp-24) * 5.4));
+  padding-inline: var(--sp-3);
+}
+
+.hg-panels-sun-key,
+.hg-panels-sun-limit {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.hg-panels-sun-scale {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hg-panels-sun-scale > .hg-studio-key,
+.hg-panels-sun-scale .hg-studio-key-bar {
+  flex: 1;
+}
+
+.hg-panels-sun-limit > :first-child {
+  flex: 1;
+}
+
+.hg-panels-sun-limit > .hg-button {
+  align-self: end;
+}
+
+.hg-panels-sun-spot {
+  display: inline-block;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--glass-strong);
+  box-shadow: var(--e3);
+  color: var(--text-primary);
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(calc(-100% - var(--sp-1)));
+}
+
 /* Panels added by hand. */
 .hg-panels-add {
   gap: var(--sp-2);

@@ -6,6 +6,7 @@
 export * from './empty-why';
 export * from './panel-card';
 export * from './panel-energy';
+export * from './panel-kept';
 export * from './panel-layout';
 export * from './panel-need';
 export { panelsToCentimetre } from './panel-places';
@@ -18,6 +19,8 @@ export * from './panels';
 export * from './panels-add';
 export * from './panels-cut';
 export * from './panels-edit';
+export * from './panels-foot';
+export * from './panels-news';
 export * from './panels-picker';
 export * from './panels-safety';
 export * from './panels-step';

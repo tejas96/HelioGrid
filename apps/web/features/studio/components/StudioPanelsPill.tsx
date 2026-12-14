@@ -86,6 +86,15 @@ function TotalPill({ studio, words, phone }: PillFacts) {
       </>
     );
   const energy = <PillEnergy total={total} words={words} phone={phone} />;
+  const made = (
+    <>
+      <span className="hg-panels-pill-count">
+        <b>{words.panel.panels(count)}</b>
+        <span>{format.number(kwp)} kWp</span>
+      </span>
+      {phone ? energy : null}
+    </>
+  );
   return (
     <span className="hg-panels-pill">
       {editable ? (
@@ -101,13 +110,18 @@ function TotalPill({ studio, words, phone }: PillFacts) {
         <span className="hg-panels-pill-part">{model}</span>
       )}
       <span className="hg-panels-pill-rule" />
-      <span className="hg-panels-pill-part" data-total="true">
-        <span className="hg-panels-pill-count">
-          <b>{words.panel.panels(count)}</b>
-          <span>{format.number(kwp)} kWp</span>
-        </span>
-        {phone ? energy : null}
-      </span>
+      {editable ? (
+        <Pressable
+          className="hg-panels-pill-part"
+          accessibilityLabel={words.panel.openLayout(words.panel.panels(count))}
+          onPress={moves.changeLayout}
+        >
+          <span className="hg-panels-pill-total">{made}</span>
+          <ShellGlyph name="chevron" size="sm" tone="current" />
+        </Pressable>
+      ) : (
+        <span className="hg-panels-pill-part hg-panels-pill-total">{made}</span>
+      )}
       {phone ? null : (
         <>
           <span className="hg-panels-pill-rule" />

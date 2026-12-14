@@ -1,6 +1,6 @@
 'use client';
-import { type PanelsStepState, roofArea, type StudioDocument } from '@heliogrid/domain';
-import { useMemo, useState } from 'react';
+import { cardStands, type PanelsStepState, roofArea, type StudioDocument } from '@heliogrid/domain';
+import { useEffect, useMemo, useState } from 'react';
 import { type PanelOffered, panelFilledIn, panelOfDesign, panelSized } from './panel-kind-of';
 import type { PanelsScreen } from './panels-screen-view';
 import type { PanelCatalog } from './use-panel-catalog';
@@ -18,17 +18,22 @@ export const bigSite = (document: StudioDocument): boolean =>
 export function useOwnPanel(
   document: StudioDocument | null,
   catalog: PanelCatalog,
-  filled: PanelsStepState['filled'],
+  { foot, filled }: Pick<PanelsStepState, 'foot' | 'filled'>,
 ) {
   const [chosen, setChosen] = useState<PanelOffered | null>(null);
+  // Rows that stand say their own panel: one picked for them counts while its card is open alone.
+  const over = cardStands(foot) || (document?.panels?.rows.length ?? 0) === 0;
+  useEffect(() => {
+    if (!over) setChosen(null);
+  }, [over]);
   const main = document?.panels?.kinds[0];
   const started = catalog.start.kind === 'ready' ? catalog.start.value : null;
   const own = useMemo(
     () =>
-      chosen ??
+      (over ? chosen : null) ??
       (main === undefined ? null : panelOfDesign(main)) ??
       (started === null ? null : startPanelOf(started)),
-    [chosen, main, started],
+    [over, chosen, main, started],
   );
   return {
     own: useMemo(() => (own === null ? null : panelFilledIn(own, filled[own.key])), [own, filled]),

@@ -12,6 +12,7 @@ import type {
   RoofTakesNone,
   RoofTight,
 } from '@heliogrid/domain';
+import type { CardChange } from './panel-change-view';
 import type { PanelOffered } from './panel-kind-of';
 import type { MoreRoomView } from './panel-place-view';
 
@@ -126,7 +127,12 @@ export interface PanelCardView {
   readonly holds: { readonly now: KnownHold; readonly options: readonly KnownHold[] } | null;
   /** Upright or along the roof, on sloped roofs; `null` on flat ones, and before a layout. */
   readonly ways: 'upright' | 'sideways' | null;
+  /** The rows that stand there and what the card changes of them; `null` for the first ones. */
+  readonly change: CardChange | null;
   readonly count: number;
+  /** The low end of the slider and of both boxes: what the rows that stay hold, and at least one. */
+  readonly least: number;
+  readonly leastKwp: number;
   readonly fits: number;
   readonly ticks: readonly PanelTick[];
   /** How many is typed, in two boxes; the size as it was typed, or as the panels make it. */

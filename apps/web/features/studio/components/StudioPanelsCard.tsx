@@ -12,6 +12,7 @@ import {
 import { type Ref, useEffect, useRef } from 'react';
 import type { CardFacts } from './panels-card-facts';
 import { StudioPanelArt } from './StudioPanelArt';
+import { StudioPanelsKeep, StudioPanelsRoofs } from './StudioPanelsChange';
 import { StudioPanelsHold } from './StudioPanelsHold';
 import { StudioPanelsMany } from './StudioPanelsMany';
 import { MoreFoot, StudioPanelsMore } from './StudioPanelsMore';
@@ -101,7 +102,10 @@ function TakesNone({ card, words, onRoof }: CardFacts & { onRoof: (roof: string)
   ));
 }
 
-function CardHead({ card, words, view, onView, moves }: CardFacts) {
+const titleOf = ({ change }: PanelCardView, words: CardFacts['words']): TranslatedText =>
+  change === null ? words.panel.cardTitle : words.panel.changeTitle(change.what);
+
+function CardHead({ card, words, view, onView, moves, phone }: CardFacts) {
   const format = useFormat();
   const { made } = card;
   const flat = view === 'top';
@@ -110,7 +114,7 @@ function CardHead({ card, words, view, onView, moves }: CardFacts) {
     <div className="hg-panels-head">
       <span className="hg-panels-names">
         <span className="hg-panels-title" tabIndex={-1}>
-          {card.status === 'placing' ? words.panel.placing : words.panel.cardTitle}
+          {card.status === 'placing' ? words.panel.placing : titleOf(card, words)}
         </span>
         {made === null ? null : (
           <span className="hg-panels-line">
@@ -121,6 +125,7 @@ function CardHead({ card, words, view, onView, moves }: CardFacts) {
           </span>
         )}
       </span>
+      {phone ? null : <StudioPanelsRoofs {...{ card, moves, words }} />}
       {/* The tools step aside for the card: it carries the one way to see the offer in 3D. */}
       <IconButton
         label={flat ? words.threeDView : words.topView}
@@ -139,7 +144,11 @@ function CardHead({ card, words, view, onView, moves }: CardFacts) {
 /** The yes: how many panels it places. It rests until the layout is there, and says no more than it does. */
 function PlaceButton({ card, moves, words }: CardFacts) {
   const waits = card.status !== 'laid' || card.count === 0;
-  const label: TranslatedText = words.panel.place(waits ? 0 : card.count);
+  const from = card.change?.from ?? 0;
+  const label: TranslatedText =
+    from > 0 && !waits
+      ? words.panel.changeFrom(from, card.count)
+      : words.panel.place(waits ? 0 : card.count);
   return (
     <Button variant="primary" size="md" disabled={waits} onClick={moves.place}>
       {label}
@@ -157,6 +166,7 @@ function OfferPage({
   return (
     <>
       <CardHead {...facts} />
+      {phone ? <StudioPanelsRoofs {...{ card, moves, words }} /> : null}
       {tucked ? null : (
         <>
           <TakesNone {...facts} onRoof={onRoof} />
@@ -211,6 +221,7 @@ function CardFoot({ lines, tucked, ...facts }: CardFacts & { lines: boolean; tuc
           )}
         </span>
         <span className="hg-panels-acts">
+          {lines ? null : <StudioPanelsKeep {...{ card, moves, words, phone }} />}
           {card.more === null || lines ? null : (
             <Pressable className="hg-panels-link" onPress={() => moves.showMore(true)}>
               <ShellGlyph name="plus" size="sm" tone="current" />
@@ -267,7 +278,7 @@ export function StudioPanelsCard({
       className="hg-studio-glass hg-panels-card"
       data-part="card"
       data-narrow={lines || widest(card, makes) < WIDE_FROM}
-      aria-label={words.panel.cardTitle}
+      aria-label={titleOf(card, words)}
     >
       <div ref={part} className="hg-panels-page">
         {makes ? (

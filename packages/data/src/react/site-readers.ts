@@ -27,7 +27,9 @@ import {
   panelWorkOf,
   placedSunsOf,
   type RoofAsk,
+  type RoofSunMap,
   roofDataReadsOf,
+  roofSunMapsOf,
   roofsSunlightOf,
   type StreetBox,
   type StreetSunlightBand,
@@ -141,6 +143,8 @@ export interface SitePanelsReader {
   ways(input: PanelRowsAsk): Promise<readonly RoofWay[] | null>;
   /** Why one place of a roof is empty, with these rows on it; `null` off the roofs. */
   why(input: PanelAsk & EmptyAsk): Promise<EmptyPlace | null>;
+  /** The sun every place of each roof keeps, before any panel stands on it. */
+  roofSuns(input: PanelAsk): Promise<readonly RoofSunMap[] | null>;
   /** The placed panels that no longer fit: asked in every step, so it waits behind no layout. */
   check(input: PanelCheck): Promise<readonly PanelFault[] | null>;
 }
@@ -213,6 +217,7 @@ export const readSiteInPlace: SiteReaders = {
     suns: async (input) => placedSunsOf(panelWorkFor(input), input.rows, input.kinds),
     ways: async (input) => panelWaysOf(panelWorkFor(input), input.rows, input.kinds),
     why: async (input) => emptyPlaceOf(panelWorkFor(input), input),
+    roofSuns: async (input) => roofSunMapsOf(panelWorkFor(input)),
     check: async (input) => panelsCheckedOf(input),
   },
   device: { cores: null, memoryGb: null },

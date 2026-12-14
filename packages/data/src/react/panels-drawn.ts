@@ -2,6 +2,7 @@ import type { GroundPoint, ModelPoint, WalkedStrip } from '@heliogrid/domain';
 
 import type { PanelRowShown } from './panel-row-shown';
 import type { SafetyDrawn } from './panels-safety-view';
+import type { PanelsSunDrawn } from './panels-sun-view';
 import type { RowInScene } from './row-hand-view';
 
 /** What the scene draws of the Panels step (`panels-shown.ts` makes it). */
@@ -18,6 +19,10 @@ export interface PanelsDrawn {
   /** The ground of the place pressed, lit while its reason is said. */
   readonly lit: readonly LitGround[];
   readonly safety: SafetyDrawn;
+  /** The middle of each row a person changed that stays while a new layout is on offer. */
+  readonly stays: readonly ModelPoint[];
+  /** The sun's colours, on each panel or on the roofs; `null` while they do not show. */
+  readonly sun: PanelsSunDrawn | null;
   /** Round each row in hand beside the first one. */
   readonly picked: readonly (readonly ModelPoint[])[];
   /** The area drawn for the panels that are added. */

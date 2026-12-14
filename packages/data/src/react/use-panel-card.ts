@@ -1,29 +1,21 @@
 'use client';
-import type { DesignSubjectWire } from '@heliogrid/contracts';
 import {
   countWanted,
-  kwBeside,
-  kwpShown,
   PANEL_LIES,
   type PanelLayout,
   type PanelLie,
-  type PanelMarketFacts,
-  type PanelNeed,
-  type PanelsStepState,
-  type PanelWant,
   panelStartOf,
-  panelTicksOf,
-  type RoofFacts,
-  type RoofScene,
+  panelsOf,
   type RowDraft,
   rowsOffered,
-  type StudioDocument,
+  wantStanding,
   wantStarted,
 } from '@heliogrid/domain';
 import { holdsFor, roofMountingOf } from '@heliogrid/domain/studio-kernel';
+import { besideOf, type Counted, figuresIn } from './panel-card-figures';
+import type { CardInput } from './panel-card-input';
 import {
   countedOf,
-  coverOf,
   kwhPerPanelOf,
   linesOf,
   madeOf,
@@ -32,39 +24,18 @@ import {
   nothingFitsOn,
 } from './panel-card-of';
 import { planOf } from './panel-card-plan';
-import { energyOf, picturesOf, sideTilesOf } from './panel-card-tiles';
+import { groundsOf, picturesOf, sideTilesOf } from './panel-card-tiles';
 import type { PanelCardView } from './panel-card-view';
-import type { PanelOffered } from './panel-kind-of';
+import { changeOf } from './panel-change-of';
 import type { RoofChoices, RoofToLay } from './panels-asks';
-import type { Standing } from './panels-total';
 import type { CardAsks } from './use-card-asks';
 import { type MoreAsk, moreGainsOf, moreRoomOf } from './use-more-room';
-import type { PanelCatalog } from './use-panel-catalog';
 import type { LayoutRead, LayoutWanted } from './use-panel-layouts';
-import type { SunYieldRead } from './use-sun-yield';
 
 /**
  * The card that offers a layout (`T-M05-004`): which layouts it needs, how many panels it shows, and
  * everything it says of them. It changes nothing of the design; its yes does (`use-panels-step.ts`).
  */
-export interface CardInput {
-  readonly state: PanelsStepState;
-  readonly document: StudioDocument | null;
-  readonly scene: RoofScene;
-  readonly roofFacts: RoofFacts;
-  readonly facts: PanelMarketFacts;
-  readonly subject: DesignSubjectWire | null;
-  readonly loadKw: number | null;
-  /** What stands on the roofs this card does not lay. */
-  readonly standing: Standing;
-  /** The panel the step lays with, what a person filled in laid over it. */
-  readonly panel: PanelOffered | null;
-  readonly catalog: PanelCatalog;
-  readonly marksFirst: readonly string[];
-  readonly sun: SunYieldRead;
-  /** The site lies south of the equator. */
-  readonly southern: boolean;
-}
 
 /** The card as far as its layout is known: how many panels, and the rows they make. */
 export interface CardNow {
@@ -81,6 +52,13 @@ type LayoutOf = (wanted: LayoutWanted) => LayoutRead;
 
 /** How many panels the need comes to on the picked layout; `null` while it is not known yet. */
 export function cardStartOf(input: CardInput, asks: CardAsks, layoutOf: LayoutOf) {
+  const { card } = input.state;
+  // Rows that stand there already say how many, but where another panel asks the need again.
+  const standing =
+    input.document === null
+      ? null
+      : wantStanding(panelsOf(input.document), card.on, card.changes === 'panel');
+  if (standing !== null && card.changes !== null) return standing;
   const [picked] = asks.lies;
   const layout = picked === undefined ? 'coming' : layoutOf(picked.wanted);
   const watt = input.panel?.spec.watt ?? null;
@@ -88,24 +66,16 @@ export function cardStartOf(input: CardInput, asks: CardAsks, layoutOf: LayoutOf
   const need = needOf(input.subject, input.loadKw);
   const perPanel = kwhPerPanelOf(watt, input.sun.value?.kwhPerKwp ?? null);
   return wantStarted(
-    panelStartOf(need, countedOf(layout, watt, perPanel, input.standing), input.facts.loadRaise),
+    panelStartOf(
+      need,
+      countedOf(layout, watt, perPanel, besideOf(input, asks)),
+      input.facts.loadRaise,
+    ),
   );
 }
 
 const NO_ROWS: readonly RowDraft[] = [];
 const NO_CHOICES: RoofChoices = {};
-
-/** The picked layout and the number of its panels on offer, as far as they are known. */
-interface Counted {
-  readonly reads: readonly { readonly lie: PanelLie; readonly layout: LayoutRead }[];
-  readonly layout: PanelLayout | null;
-  readonly want: PanelWant | null;
-  readonly watt: number;
-  readonly perPanel: number | null;
-  readonly fits: number;
-  readonly count: number;
-  readonly need: PanelNeed;
-}
 
 function countedIn(input: CardInput, asks: CardAsks, layoutOf: LayoutOf): Counted {
   const reads = asks.lies.map(({ lie, wanted }) => ({ lie, layout: layoutOf(wanted) }));
@@ -117,7 +87,7 @@ function countedIn(input: CardInput, asks: CardAsks, layoutOf: LayoutOf): Counte
   return {
     ...{ reads, layout, want, watt, fits },
     perPanel: kwhPerPanelOf(watt, input.sun.value?.kwhPerKwp ?? null),
-    count: want === null ? 0 : countWanted(want, { fits, watt }),
+    count: want === null ? 0 : countWanted(want, { fits, watt }, asks.kept.offKw, layout?.kept),
     need: needOf(input.subject, input.loadKw),
   };
 }
@@ -157,48 +127,6 @@ function choicesIn(
   };
 }
 
-/** The numbers of the card: how many, what size, what it makes, and what that does for the customer. */
-function figuresIn(
-  input: CardInput,
-  { layout, want, watt, fits, perPanel, count, need }: Counted,
-): Pick<
-  PanelCardView,
-  | 'count'
-  | 'fits'
-  | 'ticks'
-  | 'typing'
-  | 'typedKwp'
-  | 'fitsKwp'
-  | 'kwp'
-  | 'kwh'
-  | 'energyComing'
-  | 'covers'
-> {
-  const { sun, facts, subject, state, standing } = input;
-  const kw = kwBeside(count, watt);
-  const kwp = kwpShown(kw);
-  const fitsKwp = kwpShown(kwBeside(fits, watt));
-  const kwh = layout === null ? null : energyOf(layout, count, perPanel);
-  const together = kwh === null || standing.kwh === null ? null : kwh + standing.kwh;
-  // With no bill and no load the offer opened on the first count that reaches the incentive's size.
-  const reaches = need.monthlyUnitsKwh === null && need.loadKw === null;
-  return {
-    ...{ count, fits, fitsKwp, kwp, kwh, typing: state.card.typing },
-    typedKwp: want?.from === 'typed' ? Math.min(want.kwp, fitsKwp) : kwp,
-    ticks:
-      layout === null
-        ? []
-        : panelTicksOf(
-            need,
-            countedOf(layout, watt, perPanel, input.standing),
-            facts.loadRaise,
-            reaches,
-          ),
-    energyComing: sun.coming && perPanel === null,
-    covers: coverOf(subject, need, kw + standing.kw, together, count === fits),
-  };
-}
-
 /** The card as it stands now; `null` while it is closed. */
 export function cardOf(
   input: CardInput,
@@ -224,6 +152,7 @@ export function cardOf(
       .filter((ask) => ask.over === true || ask.levelWith !== undefined)
       .map((ask) => ask.on),
   );
+  const figures = figuresIn(input, asks, counted);
   const view: PanelCardView = {
     page: state.card.page === 'more' && room === null ? 'offer' : state.card.page,
     more: room?.view ?? null,
@@ -234,9 +163,13 @@ export function cardOf(
     noRoof: held.length === 0,
     nothingFits: nothingFitsOn(layout, document),
     plan: planOf(document, input.scene),
+    change: changeOf({
+      ...{ card: state.card, document, scene: input.scene, asks, panel },
+      next: layout === null ? null : { rows, groundOf: groundsOf(layout), count, kwp: figures.kwp },
+    }),
     sunNorth: input.southern,
     ...choicesIn(input, asks, counted, rows),
-    ...figuresIn(input, counted),
+    ...figures,
     lines:
       layout === null || panel === null
         ? []
@@ -250,14 +183,17 @@ export function cardOf(
               document,
               roofFacts,
               over,
-              standingKw: input.standing.kw,
+              standingKw: besideOf(input, asks).kw,
             },
             ...{ catalog: input.catalog, marksFirst: input.marksFirst },
           }),
   };
-  if (shown === null) return { view, layout, rows, count, choices: NO_CHOICES };
+  // The rows that stay as they are stand there already: only the others are on offer.
+  const stays = new Set<RowDraft>(asks.kept.stays);
+  const offered = (some: readonly RowDraft[]) => some.filter((row) => !stays.has(row));
+  if (shown === null) return { view, layout, rows: offered(rows), count, choices: NO_CHOICES };
   const { rows: all, order } = shown.picked.layout;
-  return { view, layout, rows: all, count: order.length, choices: shown.picked.choices };
+  return { view, layout, rows: offered(all), count: order.length, choices: shown.picked.choices };
 }
 
 const statusOf = ({ reads, layout }: Counted): PanelCardView['status'] =>

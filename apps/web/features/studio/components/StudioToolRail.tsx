@@ -242,6 +242,7 @@ export const StudioToolRail = memo(function StudioToolRail({
           <StudioPanelsTools
             panels={studio.panels}
             rests={studio.measure.on}
+            flat={view === 'top'}
             {...{ editable, words }}
           />
         </Shown>

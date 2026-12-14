@@ -6,6 +6,7 @@ import type { usePanelLayouts } from './use-panel-layouts';
 import type { usePanelsAdd } from './use-panels-add';
 import type { PanelsPlace, usePanelsAround } from './use-panels-place';
 import type { usePanelsSafety } from './use-panels-safety';
+import type { usePanelsSun } from './use-panels-sun';
 import type { useRowHand } from './use-row-hand';
 
 /** What a tap on the model means in the Panels step (`T-M05-004`), and what is asked again after a failure. */
@@ -18,10 +19,15 @@ export function tappedOn(
     readonly place: ReturnType<typeof placeMoves>;
     readonly rowHand: ReturnType<typeof useRowHand>;
     readonly safety: ReturnType<typeof usePanelsSafety>;
+    readonly sunOn: Pick<ReturnType<typeof usePanelsSun>, 'open' | 'tapped'>;
     readonly adding: Pick<ReturnType<typeof usePanelsAdd>, 'adding' | 'tapped'>;
   },
   ...[sight, near, scale]: Parameters<PanelsMoves['tapAt']>
 ): true {
+  if (step.sunOn.open) {
+    step.sunOn.tapped(sight);
+    return true;
+  }
   if (!step.editable) return true;
   if (step.adding.adding) step.adding.tapped(sight);
   else if (step.safety.draw !== null) step.safety.moves.drawTap(sight, scale);

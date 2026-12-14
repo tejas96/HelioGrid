@@ -2,11 +2,11 @@ import type { GroundPoint } from './ground';
 import type { PanelWant, RoofChoice } from './panel-card';
 import type { PanelFacts } from './panels';
 import { ADD_START, type AddPanels, addChosen } from './panels-add';
+import { cardStands, footGivesWay, type PanelsFoot, type PanelsSunState } from './panels-foot';
 import {
   isPickerEvent,
   type PanelNumber,
   type PanelPickerEvent,
-  type PanelPickerState,
   PICKER_START,
   pickerAfter,
 } from './panels-picker';
@@ -37,6 +37,10 @@ export interface PanelCardState {
   readonly on: string | null;
   /** Its lines, or the ways to make more room, stand in the pictures' place. */
   readonly page: 'offer' | 'lines' | 'more';
+  /** It changes rows that stand: their layout, or the panel they are of; `null`: it lays the first ones. */
+  readonly changes: 'layout' | 'panel' | null;
+  /** The rows a person changed stay, and the new ones go round them. */
+  readonly keep: boolean;
   /** The way to make more room that is looked at; `null`: the first one. */
   readonly more: MoreRoom | null;
   /** How many panels; `null` until the first layout says what the need comes to. */
@@ -50,45 +54,13 @@ export interface PanelCardState {
 export const PANEL_CARD_START: PanelCardState = {
   on: null,
   page: 'offer',
+  changes: null,
+  keep: true,
   more: null,
   want: null,
   typing: false,
   choices: {},
 };
-
-/** What stands at the foot of the step; with nothing open, its pill does. */
-export type PanelsFoot =
-  | { readonly kind: 'card' }
-  /** Every row of the design in one list; a row may be in hand beside it. */
-  | { readonly kind: 'rows' }
-  /** Several rows are picked: a press on the model draws a box over them. */
-  | { readonly kind: 'many' }
-  /** Panels added by hand. */
-  | ({ readonly kind: 'add' } & AddPanels)
-  /**
-   * `from`: what opened it, which comes back once it closes. `row`: it picks another panel for the
-   * rows in hand, this one first; `null`, for what the step lays next.
-   */
-  | {
-      readonly kind: 'picker';
-      readonly picker: PanelPickerState;
-      readonly from: 'card' | 'pill' | 'many';
-      readonly row: string | null;
-    }
-  /** The roof waits for a tap where people come up; `from` as above. */
-  | { readonly kind: 'way_up'; readonly from: 'card' | 'pill' }
-  /** The question over the panels that no longer fit. */
-  | { readonly kind: 'cut' }
-  /** Why this place of a roof is empty. */
-  | { readonly kind: 'why'; readonly on: string; readonly at: GroundPoint; readonly reachM: number }
-  /** The way a person walks to every panel. */
-  | { readonly kind: 'way' }
-  /** Safety and free space, its walkway's width on the slider. */
-  | { readonly kind: 'safety' }
-  /** The roof waits for a rail, a lifeline, a rod or an area to be put on it. */
-  | { readonly kind: 'draw'; readonly what: SafetyKind }
-  /** One of them, picked: its height, and Delete. */
-  | { readonly kind: 'item'; readonly item: SafetyItem };
 
 export interface PanelsStepState {
   readonly foot: PanelsFoot | null;
@@ -110,7 +82,14 @@ export type PanelsStepEvent =
   | RowHandEvent
   | PanelPickerEvent
   /** The card opens on a fresh offer: for every roof, or for one of them alone. */
-  | { readonly type: 'open_card'; readonly on: string | null }
+  | {
+      readonly type: 'open_card';
+      readonly on: string | null;
+      readonly changes?: PanelCardState['changes'];
+    }
+  /** The card that changes rows: every roof or one of them, and whether a person's own rows stay. */
+  | { readonly type: 'change_on'; readonly on: string | null }
+  | { readonly type: 'keep_rows'; readonly keep: boolean }
   /** A choice for these roofs: how they hold their panels, how the rows lie, which sides are on. */
   | { readonly type: 'choose'; readonly roofs: readonly string[]; readonly to: RoofChoice }
   | { readonly type: 'want'; readonly want: PanelWant | null }
@@ -132,6 +111,8 @@ export type PanelsStepEvent =
   | { readonly type: 'open_add'; readonly way: AddPanels['way'] }
   /** One, a block or an area; upright or sideways; the block's size; the area drawn; a tap that missed. */
   | { readonly type: 'add_choose'; readonly to: Partial<AddPanels> }
+  | { readonly type: 'open_sun'; readonly below: number }
+  | { readonly type: 'sun_to'; readonly to: Partial<PanelsSunState> }
   | { readonly type: 'open_safety' }
   | { readonly type: 'draw_safety'; readonly what: SafetyKind }
   | { readonly type: 'pick_safety'; readonly item: SafetyItem }
@@ -171,6 +152,11 @@ function cardAfter(card: PanelCardState, event: PanelsStepEvent): PanelCardState
     }
     case 'want':
       return { ...card, want: event.want };
+    case 'change_on':
+      // Another roof holds another number: the card reads it afresh.
+      return { ...card, on: event.on, want: null, typing: false, page: 'offer' };
+    case 'keep_rows':
+      return { ...card, keep: event.keep };
     case 'typing':
       return { ...card, typing: event.on };
     case 'lines':
@@ -181,26 +167,6 @@ function cardAfter(card: PanelCardState, event: PanelsStepEvent): PanelCardState
       return card;
   }
 }
-
-/** The card stands at the foot, or waits under the part on top of it. */
-export const cardStands = (foot: PanelsFoot | null): boolean =>
-  foot?.kind === 'card' || (foot !== null && 'from' in foot && foot.from === 'card');
-
-/** One line about the roof stands at the foot: the roof still answers a tap beside it. */
-export const footGivesWay = (foot: PanelsFoot | null): boolean =>
-  foot?.kind === 'why' || foot?.kind === 'way' || foot?.kind === 'item';
-
-/** It opens beside its own tool, as the Objects step's lists do; on a phone it holds the foot. */
-export const footBeside = (foot: PanelsFoot | null): boolean =>
-  foot?.kind === 'rows' || foot?.kind === 'add';
-
-/** It holds the foot alone: the tools and the pill wait. */
-export const footAlone = (foot: PanelsFoot | null): boolean =>
-  foot !== null && foot.kind !== 'many' && !footBeside(foot);
-
-/** A row may be in hand beside what stands open. */
-export const footLetsRows = (foot: PanelsFoot | null): boolean =>
-  foot === null || foot.kind === 'rows' || foot.kind === 'many' || footGivesWay(foot);
 
 /** What opened the part that opens now: the card where it stands, the picked rows, else the pill. */
 const fromOf = (foot: PanelsFoot | null): 'card' | 'pill' | 'many' =>
@@ -224,7 +190,7 @@ function footOpened(state: PanelsStepState, event: PanelsStepEvent): PanelsStepS
       return {
         ...state,
         foot: { kind: 'card' },
-        card: { ...PANEL_CARD_START, on: event.on },
+        card: { ...PANEL_CARD_START, on: event.on, changes: event.changes ?? null },
         hand: null,
       };
     case 'open_way_up':
@@ -247,10 +213,9 @@ function footOpened(state: PanelsStepState, event: PanelsStepEvent): PanelsStepS
       return { ...state, foot: { kind: 'many' }, hand: null };
     case 'open_add':
       return { ...state, foot: { kind: 'add', ...ADD_START, way: event.way }, hand: null };
-    case 'add_choose': {
-      const { foot } = state;
-      if (foot?.kind !== 'add') return state;
-      return { ...state, foot: { ...foot, ...addChosen(foot, event.to) } };
+    case 'open_sun': {
+      const foot = { kind: 'sun', show: 'panels', below: event.below, spot: null } as const;
+      return { ...state, foot, hand: null };
     }
     case 'open_safety':
       return { ...state, foot: { kind: 'safety' }, hand: null };
@@ -277,6 +242,17 @@ function footOpened(state: PanelsStepState, event: PanelsStepEvent): PanelsStepS
   }
 }
 
+/** A choice inside the part that stands open; `null` for any other event. */
+function footWithin(foot: PanelsFoot, event: PanelsStepEvent): PanelsFoot | null {
+  if (event.type === 'add_choose' && foot.kind === 'add') {
+    return { ...foot, ...addChosen(foot, event.to) };
+  }
+  if (event.type !== 'sun_to' || foot.kind !== 'sun') return null;
+  // Another view of the sun has places of its own: the one tapped goes.
+  const spot = event.to.show === undefined ? {} : { spot: null };
+  return { ...foot, ...spot, ...event.to };
+}
+
 /** The step after an event: total, and the same object where nothing changed. */
 export function panelsStepAfter(state: PanelsStepState, event: PanelsStepEvent): PanelsStepState {
   if (isRowHandEvent(event)) {
@@ -289,6 +265,8 @@ export function panelsStepAfter(state: PanelsStepState, event: PanelsStepEvent):
   if (opened !== null) return opened;
   if (event.type === 'fill_fact') return { ...state, filled: filledAfter(state.filled, event) };
   const { foot } = state;
+  const within = foot === null ? null : footWithin(foot, event);
+  if (within !== null) return { ...state, foot: within };
   const card = cardAfter(state.card, event);
   if (card !== state.card) return { ...state, card };
   if (foot?.kind !== 'picker' || !isPickerEvent(event)) return state;

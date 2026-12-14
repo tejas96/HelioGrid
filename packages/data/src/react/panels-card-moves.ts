@@ -14,6 +14,10 @@ export function cardMoves(context: {
 }): Pick<
   PanelsMoves,
   | 'openCard'
+  | 'changeLayout'
+  | 'changeOn'
+  | 'keepRows'
+  | 'keepPanel'
   | 'pickLie'
   | 'pickHold'
   | 'pickWay'
@@ -35,6 +39,10 @@ export function cardMoves(context: {
   const sloped = asks.roofs.filter((roof) => roof.sloped && roof.hold !== null);
   return {
     openCard: (roof) => dispatch({ type: 'open_card', on: roof ?? null }),
+    changeLayout: () => dispatch({ type: 'open_card', on: null, changes: 'layout' }),
+    changeOn: (on) => dispatch({ type: 'change_on', on }),
+    keepRows: (keep) => dispatch({ type: 'keep_rows', keep }),
+    keepPanel: () => dispatch({ type: 'close' }),
     pickLie: (lie) =>
       choose(
         flat.map(({ roof }) => roof.id),

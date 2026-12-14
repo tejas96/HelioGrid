@@ -19,7 +19,7 @@ import {
   type StudioDocument,
   takenOutCount,
 } from '@heliogrid/domain';
-import { panelFaultsOf, type RoofAsk, rowSurfaceOf } from '@heliogrid/domain/studio-kernel';
+import { panelFaultsOf, type RoofAsk } from '@heliogrid/domain/studio-kernel';
 import { useMemo } from 'react';
 import type { PanelCutView } from './panel-cut-view';
 import { roofAsksOf } from './panels-asks';
@@ -32,6 +32,7 @@ export interface CutInput {
   readonly faults: readonly PanelFault[];
   readonly facts: RoofFacts;
   readonly panel: PanelMarketFacts;
+  readonly groundUnder: GroundUnderRow;
   /** The question is open: only then are the free places worked out. */
   readonly open: boolean;
 }
@@ -68,17 +69,13 @@ function raisedTo(input: CutInput, cut: PanelsCut): number | null {
 }
 
 export function useCutAsks(input: CutInput): CutAsks {
-  const { document, scene, faults, facts, panel, open } = input;
+  const { document, scene, faults, facts, panel, groundUnder, open } = input;
   return useMemo(() => {
-    const groundUnder: GroundUnderRow = (row) => {
-      const roof = document?.roofs.findIndex(({ id }) => id === row.on) ?? -1;
-      return rowSurfaceOf(scene, roof, row.at).ground;
-    };
     const cut = document === null ? null : panelsCutOf(faults, document.panels?.rows ?? []);
     if (!open || cut === null || document === null) {
       return { cut, wanted: null, groundUnder, raiseTo: null };
     }
-    const asked = { document, scene, faults, facts, panel, open };
+    const asked = { document, scene, faults, facts, panel, groundUnder, open };
     const { rows = [], kinds = [] } = document.panels ?? {};
     const first = rows.find((row) => cut.rows.has(row.id));
     const kind = kinds.find(({ id }) => id === first?.kind);
@@ -92,7 +89,7 @@ export function useCutAsks(input: CutInput): CutAsks {
       groundUnder,
       raiseTo: raisedTo(asked, cut),
     };
-  }, [document, scene, faults, facts, panel, open]);
+  }, [document, scene, faults, facts, panel, groundUnder, open]);
 }
 
 /** The question as it stands, and the panels it would place elsewhere. */

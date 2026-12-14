@@ -7,15 +7,20 @@ import { AddItemPanel } from '../../catalog-settings';
 import { StudioPanelPicker } from './StudioPanelPicker';
 import { StudioPanelsAdd } from './StudioPanelsAdd';
 import { StudioPanelsCard } from './StudioPanelsCard';
+import { StudioPanelsChange } from './StudioPanelsChange';
 import { StudioPanelsCut } from './StudioPanelsCut';
 import { StudioPanelsNotice } from './StudioPanelsNotice';
 import { StudioPanelsRows } from './StudioPanelsRows';
 import { StudioPanelsDraw, StudioPanelsItem, StudioPanelsSafety } from './StudioPanelsSafety';
+import { StudioPanelsSun } from './StudioPanelsSun';
 import { StudioPanelsWay, StudioPanelsWayUp } from './StudioPanelsWay';
 import { StudioPanelsWhy } from './StudioPanelsWhy';
 import { StudioRowNumbers } from './StudioRowNumbers';
 
-type PanelsStudio = Pick<StudioScreen, 'panels' | 'units' | 'view' | 'moves' | 'numberEntry'>;
+type PanelsStudio = Pick<
+  StudioScreen,
+  'panels' | 'units' | 'view' | 'moves' | 'numberEntry' | 'editing'
+>;
 
 interface FootFacts {
   readonly studio: PanelsStudio;
@@ -169,6 +174,9 @@ function Offer({
   if (card.status === 'failed') return <Failed {...facts} catalog={false} />;
   if (card.noRoof) return <NoRoof {...facts} card={card} />;
   if (card.nothingFits !== null) return <NoFit {...facts} fits={card.nothingFits} />;
+  if (card.change?.what === 'panel') {
+    return <StudioPanelsChange {...{ card, words, footRef }} moves={panels.moves} />;
+  }
   return (
     <StudioPanelsCard
       card={card}
@@ -195,6 +203,21 @@ function SafetyFoot({ studio, words, phone, footRef }: FootFacts) {
   }
   if (draw !== null) return <StudioPanelsDraw draw={draw} {...facts} />;
   return item === null ? null : <StudioPanelsItem item={item} {...facts} />;
+}
+
+/** The sun on the panels: its key, the limit and the yes that takes the shady ones out. */
+function SunFoot({ studio, words, footRef }: FootFacts) {
+  const { sun, sunMoves, moves } = studio.panels;
+  if (sun === null) return null;
+  return (
+    <StudioPanelsSun
+      {...{ sun, sunMoves, moves, words, footRef }}
+      entry={{ entry: studio.numberEntry, choose: studio.moves.chooseNumberEntry }}
+      editable={studio.editing.kind === 'editor'}
+      view={studio.view}
+      onView={studio.moves.see}
+    />
+  );
 }
 
 /** The row in hand's tilt and gaps, while their sheet stands open. */
@@ -252,6 +275,7 @@ export function StudioPanelsFoot(facts: FootFacts & { upright: boolean }) {
       )}
       <Numbers {...facts} />
       <SafetyFoot {...facts} />
+      <SunFoot {...facts} />
       {upright ? (
         <>
           <StudioPanelsRows panels={studio.panels} words={words} footRef={footRef} at="foot" />

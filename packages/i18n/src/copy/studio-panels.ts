@@ -4,11 +4,13 @@ import type { Translator } from '../runtime';
 import { shownAsSent } from './assembled';
 import { catalogTechnology } from './catalog-settings';
 import { studioPanelsCardWords } from './studio-panels-card';
+import { studioPanelsChangeWords } from './studio-panels-change';
 import { studioPanelsCutWords } from './studio-panels-cut';
 import { studioPanelsManyWords } from './studio-panels-many';
 import { studioPanelsPlaceWords } from './studio-panels-place';
 import { studioPanelsRowWords } from './studio-panels-row';
 import { studioPanelsSafetyWords } from './studio-panels-safety';
+import { studioPanelsSunWords } from './studio-panels-sun';
 
 type T = Translator['t'];
 
@@ -102,6 +104,8 @@ export function studioPanelsWords(t: T, kindName: (kind: ObjectKind) => Translat
     ...studioPanelsRowWords(t, kindName),
     ...studioPanelsSafetyWords(t),
     ...studioPanelsManyWords(t),
+    ...studioPanelsSunWords(t),
+    ...studioPanelsChangeWords(t),
     title: t(PICKER.title),
     markFirst: (mark: string, short: boolean): TranslatedText =>
       t(short ? PICKER.markFirstShort : PICKER.markFirst, { mark }),

@@ -36,6 +36,7 @@ export type {
   RoofWithNone,
   SideTile,
 } from './panel-card-view';
+export type { CardChange, ChangeSide } from './panel-change-view';
 export type { PanelCutView } from './panel-cut-view';
 export type { PanelOffered } from './panel-kind-of';
 export type { MoreRoomTile, MoreRoomView, WayView, WhyAct, WhyView } from './panel-place-view';
@@ -59,6 +60,12 @@ export type {
   PanelsTotal,
   WayUpShown,
 } from './panels-screen-view';
+export type {
+  PanelsSunDrawn,
+  PanelsSunView,
+  RoofSunDrawn,
+  SunMoves,
+} from './panels-sun-view';
 export { type RoadSight, roadCameraOnDesign, useRoadSight } from './road-frame';
 export type {
   RoadDraw,

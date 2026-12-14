@@ -84,4 +84,5 @@ export {
   rowsShadeOf,
 } from './panel-work-numbers';
 export { type HandDesign, type HandReady, handReadyOf } from './panel-work-ready';
+export { type RoofSunMap, roofSunAt, roofSunMapsOf } from './panel-work-roof-sun';
 export { type EmptyAsk, emptyPlaceOf } from './panel-work-why';

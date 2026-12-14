@@ -18,6 +18,7 @@ import type { WayView, WhyView } from './panel-place-view';
 import type { AddMoves, AddView } from './panels-add-view';
 import type { RowsListed } from './panels-rows-view';
 import type { SafetyDrawView, SafetyItemView, SafetyMoves, SafetyView } from './panels-safety-view';
+import type { PanelsSunView, SunMoves } from './panels-sun-view';
 import type { PointerScale } from './roof-step-view';
 import type { RowInBar, RowMoves } from './row-hand-view';
 import type { PanelMark } from './use-panel-catalog';
@@ -109,10 +110,20 @@ export interface PanelsMoves {
   readonly takeOut: () => void;
   readonly placeElsewhere: () => void;
   readonly raiseRows: () => void;
+  /** The catalog's newer numbers are the design's, one Undo step; or the note about them is seen. */
+  readonly useNews: () => void;
+  readonly newsSeen: () => void;
   /** Another step's note about them, seen: it comes again once the number changes. */
   readonly cutSeen: () => void;
   /** The card opens on a fresh offer: for every roof, or for the one named. */
   readonly openCard: (roof?: string) => void;
+  /** The same card on the rows that stand: their layout, for every roof or for one. */
+  readonly changeLayout: () => void;
+  readonly changeOn: (roof: string | null) => void;
+  /** The rows a person changed stay, or go with the others. */
+  readonly keepRows: (keep: boolean) => void;
+  /** The panel stays the one it is: the change picked for it goes. */
+  readonly keepPanel: () => void;
   /** How the rows of every flat roof lie. */
   readonly pickLie: (lie: PanelLie) => void;
   /** How the flat roofs hold their panels: each where its material allows it. */
@@ -179,7 +190,16 @@ export interface PanelsMoves {
   readonly leave: () => void;
 }
 
+/** What the catalog says now of a panel of the design: newer numbers, or nobody sells it any more. */
+export interface PanelsNews {
+  readonly what: 'numbers' | 'ended';
+  readonly brand: string;
+  readonly watt: number | null;
+}
+
 export interface PanelsScreen {
+  /** Told once, until it is seen; `null` with none. */
+  readonly news: PanelsNews | null;
   /** The Panels step is in hand. */
   readonly here: boolean;
   /** Something of the step stands open at the foot. */
@@ -209,6 +229,9 @@ export interface PanelsScreen {
   /** Another step was opened from here: *Back to Panels* stands there. */
   readonly leadsBack: boolean;
   readonly wayUp: WayUpShown | null;
+  /** The sun on each panel, or on the whole roof; `null` while its card is closed. */
+  readonly sun: PanelsSunView | null;
+  readonly sunMoves: SunMoves;
   /** Every row in one list; `null` while it is closed. */
   readonly list: RowsListed | null;
   /** How many rows the design holds. */

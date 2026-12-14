@@ -66,7 +66,7 @@ export function StudioPanelsMany({
             label={words.panelsBox}
             labelSpokenOnly
             value={card.count}
-            min={1}
+            min={card.least}
             max={card.fits}
             step={1}
             precision={0}
@@ -83,7 +83,7 @@ export function StudioPanelsMany({
             label={words.kwpBox}
             labelSpokenOnly
             value={card.kwp}
-            min={0}
+            min={card.leastKwp}
             max={card.fitsKwp}
             step={0.1}
             precision={1}

@@ -21,6 +21,7 @@ import {
   panelWorkOf,
   placedSunsOf,
   roofDataReadsOf,
+  roofSunMapsOf,
   roofsSunlightOf,
   type SunBlockers,
   scanFitsOf,
@@ -86,6 +87,7 @@ type Ask =
   | { readonly id: number; readonly kind: 'suns'; readonly input: OnDesign<'suns'> }
   | { readonly id: number; readonly kind: 'ways'; readonly input: OnDesign<'ways'> }
   | { readonly id: number; readonly kind: 'why'; readonly input: OnDesign<'why'> }
+  | { readonly id: number; readonly kind: 'roof_suns'; readonly input: OnDesign<'roofSuns'> }
   | { readonly id: number; readonly kind: 'check'; readonly input: PanelCheck };
 
 /** A `data:` picture as the bytes it holds. */
@@ -142,7 +144,11 @@ let panelWork: {
   readonly work: OfferWork;
 } | null = null;
 
-function panelWorkFor({ site, numbered, design }: OnDesign<'layout' | 'suns' | 'ways' | 'why'>) {
+function panelWorkFor({
+  site,
+  numbered,
+  design,
+}: OnDesign<'layout' | 'suns' | 'ways' | 'why' | 'roofSuns'>) {
   if (panelWork?.site !== site || panelWork.numbered !== numbered) {
     panelWork = { site, numbered, work: panelWorkOf(design, gridsOf(site).grids.areas) };
   }
@@ -208,6 +214,10 @@ async function answerOf(
       };
     case 'why':
       return { answer: emptyPlaceOf(panelWorkFor(ask.input), ask.input), moved: [] };
+    case 'roof_suns': {
+      const maps = roofSunMapsOf(panelWorkFor(ask.input));
+      return { answer: maps, moved: maps.map(({ shares }) => shares.buffer) };
+    }
     case 'check':
       return { answer: panelsCheckedOf(ask.input), moved: [] };
     case 'scan': {

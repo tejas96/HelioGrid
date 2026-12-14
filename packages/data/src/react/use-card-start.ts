@@ -1,8 +1,9 @@
 'use client';
 import type { PanelsStepEvent } from '@heliogrid/domain';
 import { useEffect } from 'react';
+import type { CardInput } from './panel-card-input';
 import type { CardAsks } from './use-card-asks';
-import { type CardInput, type CardNow, cardStartOf } from './use-panel-card';
+import { type CardNow, cardStartOf } from './use-panel-card';
 import type { PanelLayouts } from './use-panel-layouts';
 
 /**

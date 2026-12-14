@@ -144,7 +144,7 @@ function laidIn(work: OfferWork, rooms: RoofRooms, room: PanelRoom, ask: RoofAsk
     room: ask.within === undefined ? room : roomWithin(room, ask.within),
     ...(ask.way === undefined ? {} : { way: ask.way }),
     winterGap: work.winterGap,
-    more: [...more, ...roundRows(ask.stays ?? [], document.panels?.kinds ?? [kind], wayM)],
+    more: [...more, ...roundRows(ask.stays ?? [], [...(document.panels?.kinds ?? []), kind], wayM)],
     sun: sunMapOf(work, room, Math.min(...lows)),
     shady: ask.shady === true,
     closer: ask.closer === true,
