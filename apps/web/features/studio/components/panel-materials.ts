@@ -3,11 +3,13 @@ import type { PanelRowShown } from '@heliogrid/data/react';
 import type { ThemePalette } from '@heliogrid/theme';
 import { useEffect, useLayoutEffect, useMemo } from 'react';
 import {
+  Color,
   DoubleSide,
   type Material,
   MeshBasicMaterial,
   MeshStandardMaterial,
   RepeatWrapping,
+  type Texture,
 } from 'three';
 import {
   glassTextureOf,
@@ -72,6 +74,50 @@ export function usePanelDepth(
   return material;
 }
 
+/** How much of the sun's and the sky's light a roof throws back up on a panel's back. */
+const ROOF_GIVES_BACK = 0.25;
+
+/**
+ * The light on a panel's back: the hour's own, off the roof under it, added to the ground's light the
+ * scene gives whatever looks down, which alone leaves the back near black.
+ */
+const BACK_LIGHT = `#if NUM_HEMI_LIGHTS > 0 && NUM_DIR_LIGHTS > 0
+		if ( ! gl_FrontFacing ) {
+			float sunUp = max( dot( directionalLights[ 0 ].direction, viewMatrix[ 1 ].xyz ), 0.0 );
+			vec3 onRoof = hemisphereLights[ 0 ].skyColor + directionalLights[ 0 ].color * sunUp;
+			totalEmissiveRadiance += hgBack * onRoof * ${ROOF_GIVES_BACK} * RECIPROCAL_PI;
+		}
+	#endif`;
+
+/**
+ * A panel's glass, and its back: one face drawn from both sides, light like a real panel's back sheet
+ * where it is seen from behind or below, so the back costs no triangle of its own.
+ */
+function backedGlassOf(map: Texture, palette: ThemePalette): MeshStandardMaterial {
+  const material = new MeshStandardMaterial({
+    map,
+    roughness: 0.28,
+    metalness: 0.25,
+    side: DoubleSide,
+  });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.hgBack = { value: new Color(palette['scene-panel-frame']) };
+    shader.fragmentShader = 'uniform vec3 hgBack;\n'.concat(
+      shader.fragmentShader
+        .replace(
+          '#include <map_fragment>',
+          '#include <map_fragment>\n\tif ( ! gl_FrontFacing ) diffuseColor.rgb = hgBack;',
+        )
+        .replace(
+          '#include <emissivemap_fragment>',
+          `#include <emissivemap_fragment>\n\t${BACK_LIGHT}`,
+        ),
+    );
+  };
+  material.customProgramCacheKey = () => 'panel-backed-glass';
+  return material;
+}
+
 /** The glass of one look, and what stands round it, made once for the palette. */
 export function usePanelMaterials(palette: ThemePalette) {
   const made = useMemo(() => {
@@ -88,12 +134,7 @@ export function usePanelMaterials(palette: ThemePalette) {
     });
     return {
       textures: [placed, above, offered, ...slabs],
-      realSlab: new MeshStandardMaterial({
-        map: slabs[0],
-        roughness: 0.28,
-        metalness: 0.25,
-        side: DoubleSide,
-      }),
+      realSlab: backedGlassOf(slabs[0] as Texture, palette),
       flatSlab: new MeshBasicMaterial({ map: slabs[1], transparent: true, toneMapped: false }),
       offerSlab: new MeshBasicMaterial({
         map: slabs[2],
@@ -101,21 +142,17 @@ export function usePanelMaterials(palette: ThemePalette) {
         depthWrite: false,
         toneMapped: false,
         side: DoubleSide,
+        forceSinglePass: true,
       }),
-      // The box has no back (`panelBoxOf`), and three.js casts a shadow from the back faces alone
-      // unless told otherwise: the panel would cast its thin sides only, as a row of dots.
+      // The box has no back (`panelBoxOf`): drawn from one side it was an empty frame from behind,
+      // and cast the shadow of its thin sides alone, as a row of dots.
       real: [
-        new MeshStandardMaterial({
-          map: placed,
-          roughness: 0.28,
-          metalness: 0.25,
-          shadowSide: DoubleSide,
-        }),
+        backedGlassOf(placed, palette),
         new MeshStandardMaterial({
           color: palette['scene-panel-frame'],
           roughness: 0.45,
           metalness: 0.25,
-          shadowSide: DoubleSide,
+          side: DoubleSide,
         }),
       ],
       // Drawn with the things' fills, in order: an opaque one is always drawn before them.
@@ -125,6 +162,8 @@ export function usePanelMaterials(palette: ThemePalette) {
         transparent: true,
         depthWrite: false,
         toneMapped: false,
+        side: DoubleSide,
+        forceSinglePass: true,
       }),
       frame: new MeshStandardMaterial({
         color: palette['scene-panel-frame'],
