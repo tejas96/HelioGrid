@@ -25,6 +25,7 @@ import {
   rowLayOf,
 } from './panel-rows';
 import type { PanelRow } from './panels';
+import { opensUp, type PanelFault, type PanelFaultWhy } from './panels-cut';
 import { planeOf } from './roof-cuts';
 import { type RoofFacts, roofMaterialNow, roofShapeNow } from './roof-levels';
 import { materialTakesPanels } from './roof-material';
@@ -44,28 +45,6 @@ import {
  * reads the roof's edge gap itself, never the spare a photo's side keeps: that is the fill's care,
  * and a person may use it.
  */
-export type PanelFaultWhy =
-  /** Its roof holds no panel: its material or its shape. */
-  | 'no_panels'
-  /** Off the roof, or across two of its sides. */
-  | 'off'
-  /** Over the edge gap. */
-  | 'edge'
-  /** On a thing, or inside its gap. */
-  | 'thing'
-  /** On a panel of another row. */
-  | 'row'
-  /** On an area a person keeps free. */
-  | 'free';
-
-export interface PanelFault {
-  readonly row: string;
-  readonly cell: number;
-  readonly why: PanelFaultWhy;
-  /** The thing, the row or the area it stands on, by id. */
-  readonly with?: string;
-}
-
 export interface FaultInput {
   readonly document: StudioDocument;
   readonly facts: RoofFacts;
@@ -211,20 +190,11 @@ function thingUnder(input: FaultInput, read: RoofRead, placed: Placed, quad: Qua
   const lowM = placed.row.low.metres;
   const met = read.things.find(({ object, ring, round }) => {
     const clearM = object.height.metres + input.panel.overLidM;
-    const opens = OPENS_UP.has(objectKindOf(object.kind));
-    if (!opens && lowM >= clearM - OVERLAP_M) return false;
+    if (!opensUp(object) && lowM >= clearM - OVERLAP_M) return false;
     return ringsMeet(quad, ring) && (!round || roundMeets(quad, ring));
   });
   return met?.object.id ?? null;
 }
-/** Nothing ever stands over these, however high: they open to the sky. */
-const OPENS_UP: ReadonlySet<string> = new Set([
-  'roof_hatch',
-  'skylight',
-  'turbo_vent',
-  'vent_pipe',
-  'chimney',
-]);
 
 /** One panel's fault, the first that holds: its roof, a thing, an area kept free, another row. */
 function faultOf(
@@ -248,40 +218,58 @@ function faultOf(
   return null;
 }
 
-/** The design's rows with their panels where they stand; a row with no roof or no size is left out. */
-function placedRows(input: FaultInput, reads: ReadonlyMap<string, RoofRead>): Placed[] {
-  const { panels } = input.document;
-  const kinds = new Map((panels?.kinds ?? []).map((kind) => [kind.id, kind]));
-  return (panels?.rows ?? []).flatMap((row): Placed[] => {
-    const read = reads.get(row.on);
-    const spec = kinds.get(row.kind)?.spec;
-    const size: PanelSize | null = spec === undefined ? null : panelSizeOf(spec, row.way);
-    if (read === undefined || size === null) return [];
-    const lay = rowLayOf(row, size, groundUnder(read.sides, row.at));
-    const cells = filledCells(row).map((cell) => ({ cell, quad: panelCorners(row, lay, cell) }));
-    return [{ row, lay, cells }];
+/** The design's roofs, each read once for all its rows. */
+const readsOf = (input: FaultInput): ReadonlyMap<string, RoofRead> =>
+  new Map(input.document.roofs.map((roof, index) => [roof.id, roofRead(input, index, roof)]));
+
+/** A row with its panels where they stand; `null` with no roof or no size. */
+function placedRow(
+  input: FaultInput,
+  reads: ReadonlyMap<string, RoofRead>,
+  row: PanelRow,
+): Placed | null {
+  const read = reads.get(row.on);
+  const spec = input.document.panels?.kinds.find((kind) => kind.id === row.kind)?.spec;
+  const size: PanelSize | null = spec === undefined ? null : panelSizeOf(spec, row.way);
+  if (read === undefined || size === null) return null;
+  const lay = rowLayOf(row, size, groundUnder(read.sides, row.at));
+  const cells = filledCells(row).map((cell) => ({ cell, quad: panelCorners(row, lay, cell) }));
+  return { row, lay, cells };
+}
+
+/** The panels of some rows, for the rows near them to ask. */
+function nearOf(placed: readonly Placed[]): NearIndex<Standing> {
+  const near = new NearIndex<Standing>(CELL_M);
+  for (const { row, cells } of placed) {
+    for (const { quad } of cells) near.add(quad, { row: row.id, quad });
+  }
+  return near;
+}
+
+function faultsIn(
+  input: FaultInput,
+  reads: ReadonlyMap<string, RoofRead>,
+  placed: Placed,
+  near: NearIndex<Standing>,
+): PanelFault[] {
+  const read = reads.get(placed.row.on) as RoofRead;
+  return placed.cells.flatMap(({ cell, quad }): PanelFault[] => {
+    const fault = faultOf(input, read, placed, quad, near);
+    return fault === null ? [] : [{ row: placed.row.id, cell, ...fault }];
   });
 }
 
 /**
- * Every placed panel that does not fit, in the order of the rows. `only`: the rows to check, by id —
- * a drag asks for the row in hand alone; the others still stand where they are.
+ * Every placed panel that does not fit, in the order of the rows. `only`: the rows to check, by id;
+ * the others still stand where they are.
  */
 export function panelFaultsOf(input: FaultInput, only?: ReadonlySet<string>): PanelFault[] {
-  const reads = new Map(
-    input.document.roofs.map((roof, index) => [roof.id, roofRead(input, index, roof)]),
+  const reads = readsOf(input);
+  const placed = (input.document.panels?.rows ?? []).flatMap(
+    (row) => placedRow(input, reads, row) ?? [],
   );
-  const placed = placedRows(input, reads);
-  const near = new NearIndex<Standing>(CELL_M);
-  for (const each of placed) {
-    for (const { quad } of each.cells) near.add(quad, { row: each.row.id, quad });
-  }
-  return placed.flatMap((each) => {
-    if (only !== undefined && !only.has(each.row.id)) return [];
-    const read = reads.get(each.row.on) as RoofRead;
-    return each.cells.flatMap(({ cell, quad }): PanelFault[] => {
-      const fault = faultOf(input, read, each, quad, near);
-      return fault === null ? [] : [{ row: each.row.id, cell, ...fault }];
-    });
-  });
+  const near = nearOf(placed);
+  return placed.flatMap((each) =>
+    only !== undefined && !only.has(each.row.id) ? [] : faultsIn(input, reads, each, near),
+  );
 }

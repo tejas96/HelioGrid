@@ -6,8 +6,6 @@
 export { emptySiteBlockers } from './panel-empty-site';
 export {
   type FaultInput,
-  type PanelFault,
-  type PanelFaultWhy,
   panelFaultsOf,
 } from './panel-faults';
 export { holdOn, holdsFor, houseTurnOf, lowOf } from './panel-holds';
@@ -41,9 +39,11 @@ export { panelWaysOf } from './panel-way-strips';
 export { winterGapOf } from './panel-winter-gap';
 export {
   type DrawnForShade,
+  type PanelCheck,
   type PanelDesign,
   type PlacedRowSun,
   panelLayoutOf,
+  panelsCheckedOf,
   panelWorkOf,
   placedSunsOf,
 } from './panel-work';

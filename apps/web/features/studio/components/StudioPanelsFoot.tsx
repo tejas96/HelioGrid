@@ -6,10 +6,11 @@ import { type Ref, useState } from 'react';
 import { AddItemPanel } from '../../catalog-settings';
 import { StudioPanelPicker } from './StudioPanelPicker';
 import { StudioPanelsCard } from './StudioPanelsCard';
+import { StudioPanelsCut } from './StudioPanelsCut';
 import { StudioPanelsNotice } from './StudioPanelsNotice';
 import { StudioPanelsWay } from './StudioPanelsWay';
 
-type PanelsStudio = Pick<StudioScreen, 'panels' | 'units' | 'view' | 'moves' | 'document'>;
+type PanelsStudio = Pick<StudioScreen, 'panels' | 'units' | 'view' | 'moves'>;
 
 interface FootFacts {
   readonly studio: PanelsStudio;
@@ -48,20 +49,10 @@ function EmptyCatalog({
   );
 }
 
-/** Into the Roof step, with the roof named open. */
-function useToRoof(studio: PanelsStudio) {
-  return (roof: string) => {
-    const index = (studio.document?.roofs ?? []).findIndex(({ id }) => id === roof);
-    studio.moves.toStep('roof');
-    if (index >= 0) studio.moves.pickRoof(index);
-  };
-}
-
 /** Not one panel fits: the first reason, with its numbers, and the step that can change it. */
 function NoFit({ fits, ...facts }: FootFacts & { fits: NothingFits }) {
   const { studio, words, footRef } = facts;
   const format = useFormat();
-  const toRoof = useToRoof(studio);
   const metres = (value: number) => format.roofLength(value, studio.units, false);
   const { panel } = words;
   if (fits.why === 'shade') {
@@ -93,7 +84,9 @@ function NoFit({ fits, ...facts }: FootFacts & { fits: NothingFits }) {
         <Button
           variant="primary"
           size="md"
-          onClick={() => (edge ? toRoof(fits.roof) : studio.moves.toStep('objects'))}
+          onClick={() =>
+            studio.panels.moves.changeAt(edge ? { roof: fits.roof } : { step: 'objects' })
+          }
         >
           {edge ? words.panel.changeInRoof : words.panel.changeInObjects}
         </Button>
@@ -105,7 +98,6 @@ function NoFit({ fits, ...facts }: FootFacts & { fits: NothingFits }) {
 /** No roof of the design holds a panel: each with its reason. */
 function NoRoof({ card, ...facts }: FootFacts & { card: PanelCardView }) {
   const { studio, words, footRef } = facts;
-  const toRoof = useToRoof(studio);
   const [first] = card.none;
   return (
     <StudioPanelsNotice
@@ -118,7 +110,11 @@ function NoRoof({ card, ...facts }: FootFacts & { card: PanelCardView }) {
       onClose={studio.panels.moves.close}
       act={
         first === undefined ? null : (
-          <Button variant="primary" size="md" onClick={() => toRoof(first.roof)}>
+          <Button
+            variant="primary"
+            size="md"
+            onClick={() => studio.panels.moves.changeAt({ roof: first.roof })}
+          >
             {first.why === 'shape' ? words.panel.changeInRoof : words.panel.changeRoofType}
           </Button>
         )
@@ -160,7 +156,6 @@ function Offer({
   ...facts
 }: FootFacts & { card: PanelCardView; onAdd: (() => void) | null }) {
   const { studio, words, phone, footRef } = facts;
-  const toRoof = useToRoof(studio);
   const { panels } = studio;
   if (panels.catalog === 'empty' && card.panel === null) {
     return <EmptyCatalog {...facts} onAdd={onAdd} />;
@@ -177,7 +172,7 @@ function Offer({
       phone={phone}
       view={studio.view}
       onView={studio.moves.see}
-      onRoof={toRoof}
+      onRoof={(roof) => panels.moves.changeAt({ roof })}
       footRef={footRef}
     />
   );
@@ -191,7 +186,7 @@ function Offer({
 export function StudioPanelsFoot(facts: FootFacts) {
   const [adding, setAdding] = useState(false);
   const { studio, words, phone, footRef } = facts;
-  const { here, picker, card, wayUp, moves, rights } = studio.panels;
+  const { here, picker, card, cut, wayUp, moves, rights } = studio.panels;
   if (!here) return null;
   const add = rights.adds ? () => setAdding(true) : null;
   const shelf =
@@ -213,6 +208,9 @@ export function StudioPanelsFoot(facts: FootFacts) {
     <>
       {shelf}
       {card === null ? null : <Offer {...facts} card={card} onAdd={add} />}
+      {cut === null ? null : (
+        <StudioPanelsCut cut={cut} moves={moves} words={words} phone={phone} footRef={footRef} />
+      )}
       {wayUp === null ? null : (
         <StudioPanelsWay
           wayUp={wayUp}

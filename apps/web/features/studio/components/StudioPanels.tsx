@@ -36,9 +36,13 @@ const FLAT_M = 0.045;
 const THIN_M = 0.001;
 /** An offered panel lies this much over a placed one it may stand on. */
 const OFFER_OVER_M = 0.005;
+/** The mark on a panel that no longer fits lies this much over its glass, and lets it show through. */
+const CUT_OVER_M = 0.01;
+const CUT_OPACITY = 0.62;
+const CUT_ORDER = 7;
 /** Over the things' fills and edges in the top view; an offered panel over everything placed. */
 const FLAT_ORDER = 4;
-const OFFER_ORDER = 6;
+const OFFER_ORDER = 8;
 /** A mesh holds this many more than it needs, so a panel added seldom makes a new one. */
 const SPARE = 64;
 
@@ -113,13 +117,20 @@ function usePanelMaterials(palette: ThemePalette) {
         roughness: 0.6,
         metalness: 0.2,
       }),
+      cut: new MeshBasicMaterial({
+        color: palette['scene-bad'],
+        transparent: true,
+        opacity: CUT_OPACITY,
+        depthWrite: false,
+        toneMapped: false,
+      }),
       foot: new MeshStandardMaterial({ color: palette['scene-roof-concrete'], roughness: 0.95 }),
     };
   }, [palette]);
   useEffect(
     () => () => {
-      const { textures, real, flat, offer, frame, foot } = made;
-      for (const each of [...textures, ...real, flat, offer, frame, foot]) each.dispose();
+      const { textures, real, flat, offer, frame, cut, foot } = made;
+      for (const each of [...textures, ...real, flat, offer, frame, cut, foot]) each.dispose();
     },
     [made],
   );
@@ -163,9 +174,12 @@ export const StudioPanels = memo(function StudioPanels({
     const offered = lookedAs(drawn.rows, 'offer');
     const flatM = flat ? FLAT_M : null;
     const overM = flat ? FLAT_M + OFFER_OVER_M : null;
+    const isCut = (row: PanelRowShown, cell: number) => row.cut.has(cell);
+    const cutOn = drawn.rows.filter((row) => row.cut.size > 0);
     return {
       placed: panelMatricesOf(placed, THICK_M, flatM),
       offered: panelMatricesOf(offered, THIN_M, overM),
+      cut: panelMatricesOf(cutOn, -CUT_OVER_M, flat ? FLAT_M : null, isCut),
       frames: flat ? [] : frameMatricesOf(drawn.rows),
       feet: flat ? [] : footMatricesOf(drawn.rows),
     };
@@ -185,6 +199,12 @@ export const StudioPanels = memo(function StudioPanels({
         material={materials.offer}
         matrices={laid.offered}
         order={OFFER_ORDER}
+      />
+      <Instances
+        geometry={shapes.face}
+        material={materials.cut}
+        matrices={laid.cut}
+        order={CUT_ORDER}
       />
       <Instances
         geometry={shapes.plain}

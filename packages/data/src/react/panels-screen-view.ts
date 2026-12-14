@@ -11,6 +11,7 @@ import type {
   SightAt,
 } from '@heliogrid/domain';
 import type { PanelCardView } from './panel-card-view';
+import type { PanelCutView } from './panel-cut-view';
 import type { PanelOffered } from './panel-kind-of';
 import type { PanelMark } from './use-panel-catalog';
 
@@ -84,7 +85,25 @@ export interface WayUpShown {
   readonly said: 'tap' | 'looking' | { readonly shut: number };
 }
 
+/** Where another step opens for a reason the Panels step named: that roof, or that thing, picked. */
+export type ChangeAt =
+  | { readonly roof: string }
+  | { readonly thing: string }
+  | { readonly step: 'objects' };
+
 export interface PanelsMoves {
+  /** Into the step that can change what is in the way; *Back to Panels* leads here again. */
+  readonly changeAt: (at: ChangeAt) => void;
+  /** *Back to Panels*, and *Look* in another step: this step, on its question where one waits. */
+  readonly comeBack: () => void;
+  /** The question over the panels that no longer fit. */
+  readonly openCut: () => void;
+  /** Out of the design; into free places; or over the thing that stands there. */
+  readonly takeOut: () => void;
+  readonly placeElsewhere: () => void;
+  readonly raiseRows: () => void;
+  /** Another step's note about them, seen: it comes again once the number changes. */
+  readonly cutSeen: () => void;
   /** The card opens on a fresh offer: for every roof, or for the one named. */
   readonly openCard: (roof?: string) => void;
   /** How the rows of every flat roof lie. */
@@ -143,6 +162,14 @@ export interface PanelsScreen {
   /** The card that offers a layout; `null` while it is closed. */
   readonly card: PanelCardView | null;
   readonly picker: PanelPicker | null;
+  /** The question over the panels that no longer fit; `null` while it is closed. */
+  readonly cut: PanelCutView | null;
+  /** How many placed panels no longer fit, in any step. */
+  readonly cutCount: number;
+  /** Another step says it: the number changed there and the person has not seen it yet. */
+  readonly cutNote: boolean;
+  /** Another step was opened from here: *Back to Panels* stands there. */
+  readonly leadsBack: boolean;
   readonly wayUp: WayUpShown | null;
   /** The company's catalog holds no panel at all, or could not be read. */
   readonly catalog: 'coming' | 'stocked' | 'empty' | 'failed';

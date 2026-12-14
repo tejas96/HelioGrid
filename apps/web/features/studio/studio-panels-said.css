@@ -10,6 +10,15 @@
   padding-inline-start: var(--sp-1);
 }
 
+/* What the panels make, and beside it what that does for the customer: the reason for their number. */
+.hg-panels-makes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--sp-3);
+  min-inline-size: 0;
+}
+
 .hg-panels-figures {
   font-size: var(--fs-body-sm);
   font-variant-numeric: tabular-nums;

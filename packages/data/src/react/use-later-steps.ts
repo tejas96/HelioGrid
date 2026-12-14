@@ -1,5 +1,6 @@
 'use client';
-import type { StudioView } from '@heliogrid/domain';
+import type { StepInHand, StudioView } from '@heliogrid/domain';
+import { useMemo, useState } from 'react';
 import { roofStepLeft } from './studio-undo-back';
 import { measureClears } from './studio-views';
 import { type StepsInHand, stepTaken } from './use-step-in-hand';
@@ -17,17 +18,31 @@ type Measure = Parameters<typeof useStudioMeasure>[0];
  */
 export function useLaterSteps(
   input: Objects &
-    Panels &
+    Omit<Panels, 'leadsBack' | 'changeAt' | 'comeBack'> &
     Pick<Measure, 'view' | 'lidarOn' | 'scan'> & {
       readonly steps: StepsInHand;
       readonly see: (view: StudioView) => void;
+      /** A roof's sheet, by the roof's id. */
+      readonly openRoof: (roof: string) => void;
       /** The Roof step's parts, closed as it is left. */
       readonly roofStep: () => Omit<Parameters<typeof roofStepLeft>[0], 'lidarAct'>;
     },
 ) {
   const { steps, roofStep, lidarAct, site } = input;
   const objects = useStudioObjects(input);
-  const panels = useStudioPanels(input);
+  // Another step opened from the Panels step, to change what is in the way of a panel there.
+  const [leadsBack, setLeadsBack] = useState(false);
+  const panels = useStudioPanels({
+    ...input,
+    leadsBack: leadsBack && steps.step !== 'panels',
+    changeAt: (at) => {
+      toStep('thing' in at || 'step' in at ? 'objects' : 'roof');
+      setLeadsBack(true);
+      if ('thing' in at) objects.screen.moves.pick(at.thing);
+      if ('roof' in at) input.openRoof(at.roof);
+    },
+    comeBack: () => toStep('panels'),
+  });
   const measure = useStudioMeasure({
     ...{ view: input.view, grids: site.grids, lineUp: site.lineUp, scene: input.scene },
     ...{ lidarOn: input.lidarOn, scan: input.scan, shown: input.shown, step: steps.step },
@@ -36,7 +51,7 @@ export function useLaterSteps(
       measureClears({ ...roofStep(), objects: objects.screen.moves });
     },
   });
-  const toStep = stepTaken(
+  const take = stepTaken(
     steps,
     {
       roof: () => roofStepLeft({ ...roofStep(), lidarAct }),
@@ -45,8 +60,20 @@ export function useLaterSteps(
     },
     () => input.see('top'),
   );
+  const toStep = (next: StepInHand) => {
+    setLeadsBack(false);
+    take(next);
+  };
+  const { cutCount } = panels.screen;
+  const rail = useMemo(
+    () =>
+      steps.rail.map((place) =>
+        place.step === 'panels' ? { ...place, toCheck: cutCount } : place,
+      ),
+    [steps.rail, cutCount],
+  );
   return {
-    ...{ objects, panels, measure, toStep },
+    ...{ objects, panels, measure, toStep, rail },
     stepBack: () => objects.screen.moves.back() || panels.screen.moves.back(),
     /** The Objects step's state while it is in hand. */
     objectsInHand: steps.step === 'objects' ? objects.screen.state : null,

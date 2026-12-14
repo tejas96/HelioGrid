@@ -137,8 +137,10 @@ export function StudioRoofSheet({
         studio={studio}
         rows={rows}
         words={words}
-        onDone={() => {
-          if (moves.done()) landFocusOn(map);
+        onDone={(then) => {
+          if (!moves.done()) return;
+          then?.();
+          landFocusOn(map);
         }}
         onDelete={() => {
           moves.deleteRoofAt(rows.roof);
@@ -236,7 +238,8 @@ function SheetFoot({
   studio: StudioScreen;
   rows: RoofSheetRows;
   words: StudioCanvasWords;
-  onDone: () => void;
+  /** The sheet's numbers are kept and it closes; `then`: where it leads, once it has. */
+  onDone: (then?: () => void) => void;
   onDelete: () => void;
 }) {
   if (studio.editing.kind !== 'editor') return null;
@@ -247,14 +250,20 @@ function SheetFoot({
           <ShellGlyph name="trash" size="md" tone="danger" />
         </IconButton>
       ) : null}
-      <Button
-        variant="primary"
-        size="md"
-        onClick={onDone}
-        icon={<ShellGlyph name="check" size="sm" />}
-      >
-        {words.sheetDone}
-      </Button>
+      {studio.panels.leadsBack ? (
+        <Button variant="primary" size="md" onClick={() => onDone(studio.panels.moves.comeBack)}>
+          {words.panel.backToPanels}
+        </Button>
+      ) : (
+        <Button
+          variant="primary"
+          size="md"
+          onClick={() => onDone()}
+          icon={<ShellGlyph name="check" size="sm" />}
+        >
+          {words.sheetDone}
+        </Button>
+      )}
     </div>
   );
 }

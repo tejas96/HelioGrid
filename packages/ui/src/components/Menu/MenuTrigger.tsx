@@ -1,15 +1,12 @@
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { KeyboardEvent, MouseEvent, ReactElement, Ref } from 'react';
-import { cloneElement } from 'react';
+import type { KeyboardEvent, MouseEvent, ReactElement, RefObject } from 'react';
+import { cloneElement, useLayoutEffect } from 'react';
 import { OverflowGlyph } from './MenuGlyphs';
 
 /** What the wrapper hands a caller-supplied trigger. Its own handlers still run first. */
 type TriggerElement = ReactElement<{
-  'aria-expanded'?: boolean;
-  'aria-haspopup'?: 'menu';
   disabled?: boolean;
   onClick?: (event: MouseEvent) => void;
-  onKeyDown?: (event: KeyboardEvent) => void;
 }>;
 
 interface MenuTriggerProps {
@@ -22,7 +19,32 @@ interface MenuTriggerProps {
   trigger?: ReactElement;
   /** The default trigger's look: bare, or on the control fill (`MenuProps['triggerLook']`). */
   look: 'plain' | 'surface';
-  wrapRef: Ref<HTMLSpanElement>;
+  wrapRef: RefObject<HTMLSpanElement | null>;
+}
+
+/**
+ * A caller's trigger takes only the props of its own contract, so what makes it a menu's button — that
+ * it opens a menu, whether it is open, and the down arrow — is set on the control it draws.
+ */
+function useMenuButton(
+  wrapRef: RefObject<HTMLSpanElement | null>,
+  own: boolean,
+  open: boolean,
+  onOpen: () => void,
+) {
+  useLayoutEffect(() => {
+    const control = own ? wrapRef.current?.querySelector('button') : null;
+    if (control == null) return;
+    control.setAttribute('aria-haspopup', 'menu');
+    control.setAttribute('aria-expanded', String(open));
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'ArrowDown') return;
+      event.preventDefault();
+      onOpen();
+    };
+    control.addEventListener('keydown', onKeyDown);
+    return () => control.removeEventListener('keydown', onKeyDown);
+  }, [wrapRef, own, open, onOpen]);
 }
 
 /**
@@ -40,6 +62,7 @@ export function MenuTrigger({
   look,
   wrapRef,
 }: MenuTriggerProps) {
+  useMenuButton(wrapRef, trigger !== undefined, open, onOpen);
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'ArrowDown') {
       event.preventDefault();
@@ -52,14 +75,11 @@ export function MenuTrigger({
     return (
       <span className="hg-menu-trigger" ref={wrapRef}>
         {cloneElement(element, {
-          'aria-expanded': open,
-          'aria-haspopup': 'menu',
           disabled,
           onClick: (event: MouseEvent) => {
             element.props.onClick?.(event);
             onToggle();
           },
-          onKeyDown,
         })}
       </span>
     );

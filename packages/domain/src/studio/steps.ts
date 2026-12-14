@@ -28,6 +28,8 @@ export interface StepPlace {
   readonly lock: StepLock | null;
   /** The step a press on it takes in hand; `null` for the site, and for one no person works in yet. */
   readonly opens: StepInHand | null;
+  /** How many of its things a person must look at: panels a later change left with no place. */
+  readonly toCheck: number;
 }
 
 /**
@@ -49,12 +51,13 @@ const isStepInHand = (step: StudioStep): step is StepInHand =>
 export function stepRail(roofClosed: boolean, inHand: StepInHand = 'roof'): readonly StepPlace[] {
   const here = roofClosed ? inHand : 'roof';
   return STUDIO_STEPS.map((step) => {
-    if (step === 'site') return { step, here: false, lock: null, opens: null };
+    if (step === 'site') return { step, here: false, lock: null, opens: null, toCheck: 0 };
     if (!isStepInHand(step)) {
-      return { step, here: false, lock: 'needs_earlier_step', opens: null };
+      return { step, here: false, lock: 'needs_earlier_step', opens: null, toCheck: 0 };
     }
     const open = step === 'roof' || roofClosed;
-    return { step, here: step === here, lock: open ? null : 'needs_roof', opens: step };
+    const lock = open ? null : 'needs_roof';
+    return { step, here: step === here, lock, opens: step, toCheck: 0 };
   });
 }
 

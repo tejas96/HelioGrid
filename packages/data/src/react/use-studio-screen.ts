@@ -178,13 +178,15 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const here = roadViewHasPlace(view, lidarView.on);
   const road = useRoadView({ document, latest, change, editable, here, picture, pin, site, model });
   const draw = drawOf(sheet, toView, lidarAct, roof.moves);
-  const { objects, panels, measure, toStep, stepBack, objectsInHand } = useLaterSteps({
+  const { objects, panels, measure, toStep, rail, stepBack, objectsInHand } = useLaterSteps({
     ...{ designId, formats, opened, document, latest, change, editable, site, pin, shown, facts },
     ...{ designFull: full, closeFull, scene: model.scene, steps, lidarAct, view },
     toRoof: draw,
     ...{ sunOpen: sun.view.sunBar.view !== null, lidarOn: lidarView.on, scan: lidar.screen.scan },
     see: (to) => see(to),
     roofStep: () => ({ act, panel, sheet }),
+    openRoof: (id) =>
+      sheet.moves.openRoof(latest.current?.present.roofs.findIndex((roof) => roof.id === id) ?? -1),
   });
   const numbers = roof.numbersNow(roofSheet, sheet.state.sheetPart, objectsInHand);
   const skyFacts = useMemo(() => skyFactsOf(opening.plainSky.read), [opening.plainSky.read]);
@@ -263,7 +265,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     // A save in flight is unsent too: leaving now would lose it.
     unsent: saving.kind === 'offline' || saving.kind === 'failed' || saving.kind === 'saving',
     units,
-    rail: steps.rail,
+    rail,
     view,
     ...roofViewIn(roof.view, steps.step),
     shown,

@@ -135,6 +135,11 @@
   min-inline-size: 0;
 }
 
+/* While a list of the head stands open it lies over the note under the head too. */
+.hg-studio-canvas-head:has(.hg-menu-list) {
+  z-index: 5;
+}
+
 /* A soft shade fading down from the screen's top edge, under the head: white words read on a white
    roof, a grey sky and in sunlight. It takes no press. */
 .hg-studio-head-shade {

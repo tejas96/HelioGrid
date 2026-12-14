@@ -22,6 +22,8 @@ export interface PanelRowShown {
   readonly hold: PanelRow['hold'];
   readonly size: PanelSize;
   readonly model: RowModel;
+  /** The places of its panels that no longer fit. */
+  readonly cut: ReadonlySet<number>;
 }
 
 /** What the scene draws of the Panels step. */

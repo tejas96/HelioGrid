@@ -10,8 +10,9 @@ import type {
 } from '@heliogrid/domain';
 import { useMemo } from 'react';
 import type { PanelsDrawn } from './panels-drawn';
-import type { PanelsScreen } from './panels-screen-view';
+import type { ChangeAt, PanelsScreen } from './panels-screen-view';
 import { panelsDrawnOf } from './panels-shown';
+import { usePanelCheck } from './use-panel-check';
 import { usePanelDesign } from './use-panel-design';
 import { usePanelsStep } from './use-panels-step';
 import type { StepsInHand } from './use-step-in-hand';
@@ -36,6 +37,9 @@ export function useStudioPanels(input: {
   readonly site: Parameters<typeof usePanelDesign>[0]['site'];
   readonly pin: Coordinate | null;
   readonly steps: StepsInHand;
+  readonly leadsBack: boolean;
+  readonly changeAt: (at: ChangeAt) => void;
+  readonly comeBack: () => void;
 }): { readonly screen: PanelsScreen; readonly drawn: PanelsDrawn } {
   const { document, shown, scene, formats, steps, opened } = input;
   const here = steps.step === 'panels';
@@ -44,17 +48,20 @@ export function useStudioPanels(input: {
   const ground = usePanelDesign({
     ...{ here, document, facts: input.facts, formats, pin: input.pin, site: input.site, sun },
   });
+  const latitude = input.pin?.latitude ?? 0;
+  const faults = usePanelCheck({ document, facts: input.facts, panel: formats.panels, latitude });
   const { screen, offer } = usePanelsStep({
     ...{ document, latest: input.latest, change: input.change, here, editable: input.editable },
     ...{ ground, scene, sun, facts: formats.panels, roofFacts: input.facts },
     subject: opened?.subject ?? null,
     loadKw: opened?.site.sanctionedLoadKw ?? null,
-    southern: (input.pin?.latitude ?? 0) < 0,
+    ...{ southern: latitude < 0, faults, leadsBack: input.leadsBack },
+    ...{ changeAt: input.changeAt, comeBack: input.comeBack },
   });
   const { withPanels } = steps;
   const drawn = useMemo(
-    () => panelsDrawnOf(withPanels ? shown : null, scene, offer),
-    [withPanels, shown, scene, offer],
+    () => panelsDrawnOf(withPanels ? shown : null, scene, offer, faults),
+    [withPanels, shown, scene, offer, faults],
   );
   return { screen, drawn };
 }

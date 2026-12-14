@@ -3,6 +3,7 @@ import type { SiteDataWire } from '@heliogrid/contracts';
 import type {
   DeviceHints,
   HeightGrid,
+  PanelFault,
   PanelKind,
   PanelLayout,
   PanelRow,
@@ -14,9 +15,11 @@ import type {
 import {
   type BuildingScanFit,
   type OfferWork,
+  type PanelCheck,
   type PanelDesign,
   type PlacedRowSun,
   panelLayoutOf,
+  panelsCheckedOf,
   panelWaysOf,
   panelWorkOf,
   placedSunsOf,
@@ -123,8 +126,8 @@ export type PanelRowsAsk = PanelAsk & {
 
 /**
  * The panel maths, off the page's thread: one layout of the roofs asked for, or the sun of rows
- * as they stand and the way between them. A design is made ready once and kept for the asks after it. `null` where the ask was
- * passed by a newer one, or its maths failed.
+ * as they stand, the way between them, and which of them no longer fit. A design is made ready once
+ * and kept for the asks after it. `null` where the ask was passed by a newer one, or its maths failed.
  */
 export interface SitePanelsReader {
   layout(
@@ -133,6 +136,8 @@ export interface SitePanelsReader {
   suns(input: PanelRowsAsk): Promise<readonly PlacedRowSun[] | null>;
   /** The way a person walks on each flat roof with these rows on it. */
   ways(input: PanelRowsAsk): Promise<readonly RoofWay[] | null>;
+  /** The placed panels that no longer fit: asked in every step, so it waits behind no layout. */
+  check(input: PanelCheck): Promise<readonly PanelFault[] | null>;
 }
 
 /**
@@ -202,6 +207,7 @@ export const readSiteInPlace: SiteReaders = {
     layout: async (input) => panelLayoutOf(panelWorkFor(input), input.kind, input.roofs),
     suns: async (input) => placedSunsOf(panelWorkFor(input), input.rows, input.kinds),
     ways: async (input) => panelWaysOf(panelWorkFor(input), input.rows, input.kinds),
+    check: async (input) => panelsCheckedOf(input),
   },
   device: { cores: null, memoryGb: null },
 };

@@ -4,12 +4,14 @@ import type { StudioDocument } from './document';
 import { objectShadeOf } from './objects-shade';
 import { emptySiteBlockers } from './panel-empty-site';
 import { planeShareOf, type SunYield } from './panel-energy';
+import { panelFaultsOf } from './panel-faults';
 import type { PanelLayout } from './panel-layout';
 import { type OfferWork, offerWorkOf, panelOfferOf, type RoofAsk } from './panel-offers';
 import { insideRings } from './panel-quads';
 import { cellPlace, panelSizeOf, rowLayOf } from './panel-rows';
 import { type RowStanding, rowSunsOf, sunWithRows } from './panel-sun';
 import type { PanelKind, PanelRow } from './panels';
+import type { PanelFault } from './panels-cut';
 import { roofShiftOn } from './picture-places';
 import type { RoofFacts } from './roof-levels';
 import type { RoofScene } from './roof-scene';
@@ -161,4 +163,19 @@ export function placedSunsOf(
     }
     return { row: id, shares, worths };
   });
+}
+
+/** A design to check its placed panels on: it needs no map and no sun. */
+export interface PanelCheck {
+  readonly document: StudioDocument;
+  readonly facts: RoofFacts;
+  readonly panel: PanelMarketFacts;
+  /** The site's latitude: which way a slope that faces nowhere yet looks. */
+  readonly latitude: number;
+}
+
+/** Every placed panel that no longer fits its roof, or stands on something. */
+export function panelsCheckedOf({ document, facts, panel, latitude }: PanelCheck): PanelFault[] {
+  const scene = roofSceneOf(document, facts, roofsWorked(document, facts, latitude));
+  return panelFaultsOf({ document, facts, panel, scene });
 }

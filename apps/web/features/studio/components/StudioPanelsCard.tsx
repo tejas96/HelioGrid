@@ -180,15 +180,15 @@ function OfferPage({
             <Ways {...facts} />
           </div>
         )}
-        <StudioPanelsMany card={card} moves={moves} words={words.panel} phone={phone} />
+        <StudioPanelsMany card={card} moves={moves} words={words.panel} />
       </div>
     </>
   );
 }
 
 /**
- * The card's foot, the same on both its pages: what the panels make, the one line that matters most —
- * what must be known first, else what they do for the customer — and the yes.
+ * The card's foot, the same on both its pages: what the panels make and what that does for the
+ * customer, the one line that must be known first, and the yes.
  */
 function CardFoot({ lines, tucked, ...facts }: CardFacts & { lines: boolean; tucked: boolean }) {
   const { card, moves, words, phone } = facts;
@@ -204,8 +204,17 @@ function CardFoot({ lines, tucked, ...facts }: CardFacts & { lines: boolean; tuc
       ) : null}
       <div className="hg-panels-foot">
         <span className="hg-panels-said">
-          {phone ? null : <CardFigures {...said} />}
-          {phone || line === null ? <CardCover {...said} /> : line}
+          {phone ? (
+            <CardCover {...said} />
+          ) : (
+            <>
+              <span className="hg-panels-makes">
+                <CardFigures {...said} />
+                <CardCover {...said} />
+              </span>
+              {line}
+            </>
+          )}
         </span>
         <span className="hg-panels-acts">
           <PlaceButton {...facts} />

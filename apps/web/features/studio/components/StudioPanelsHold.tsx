@@ -38,7 +38,7 @@ const DRAWN: Readonly<Record<KnownHold, readonly { readonly d: string; readonly 
 /** How a roof holds its panels, drawn: a word stands beside it, so it is silent. */
 export function StudioPanelsHold({ hold }: { hold: KnownHold }) {
   return (
-    <svg className="hg-panels-hold" width="34" height="22" viewBox="0 0 34 22" aria-hidden="true">
+    <svg className="hg-panels-hold" width="30" height="20" viewBox="0 0 34 22" aria-hidden="true">
       {DRAWN[hold].map(({ d, look }) => (
         <path key={d} d={d} data-look={look} />
       ))}

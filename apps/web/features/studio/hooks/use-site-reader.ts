@@ -25,7 +25,8 @@ type Kind =
   | 'street'
   | 'layout'
   | 'suns'
-  | 'ways';
+  | 'ways'
+  | 'check';
 
 interface Ask {
   readonly id: number;
@@ -161,6 +162,8 @@ const lineUpLane = lane('each', () => null);
 const scanLane = lane(NEWEST, () => null);
 const streetLane = lane(NEWEST, () => null);
 const panelLane = lane(panelPassed, () => null);
+/** The check of the placed panels, in every step: never behind a layout that takes seconds. */
+const checkLane = lane(NEWEST, () => null);
 
 /**
  * A piece the worker can read: a `data:` picture as sent, else the page decodes it — Google's
@@ -188,6 +191,7 @@ export const workerSiteReaders: SiteReaders = {
     layout: (input) => panelLane('layout', numberedDesign(input)),
     suns: (input) => panelLane('suns', numberedDesign(input)),
     ways: (input) => panelLane('ways', numberedDesign(input)),
+    check: (input) => checkLane('check', input),
   },
   // A small device works Sunlight on the roofs alone (S2.6).
   device: deviceHintsNow(),

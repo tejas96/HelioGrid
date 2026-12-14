@@ -13,6 +13,7 @@ export * from './panel-rows';
 export * from './panel-rows-cut';
 export * from './panel-size';
 export * from './panels';
+export * from './panels-cut';
 export * from './panels-edit';
 export * from './panels-step';
 export { roofMaterialNow, roofShapeNow, roofSloped } from './roof-levels';

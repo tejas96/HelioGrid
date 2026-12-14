@@ -1,0 +1,42 @@
+'use client';
+import type { PanelsStepEvent } from '@heliogrid/domain';
+import { useEffect, useRef, useState } from 'react';
+
+/**
+ * What stands open as the Panels step is taken in hand (`T-M05-004`): a finished offer where the
+ * design has no panel yet, its question where some panels no longer fit, else nothing.
+ */
+export function usePanelsOpening(input: {
+  readonly here: boolean;
+  readonly editable: boolean;
+  readonly empty: boolean;
+  /** Some placed panels no longer fit, and the question over them stands open. */
+  readonly isCut: boolean;
+  readonly asksCut: boolean;
+  readonly dispatch: (event: PanelsStepEvent) => void;
+}): void {
+  const { here, editable, empty, isCut, asksCut, dispatch } = input;
+  const opened = useRef(false);
+  useEffect(() => {
+    const first = here && !opened.current;
+    opened.current = here;
+    if (!first || !editable) return;
+    if (empty) dispatch({ type: 'open_card', on: null });
+    else if (isCut) dispatch({ type: 'open_cut' });
+  }, [here, editable, empty, isCut, dispatch]);
+  // Answered, or taken back with Undo: the question closes with the last panel it asked of.
+  useEffect(() => {
+    if (asksCut && !isCut) dispatch({ type: 'close' });
+  }, [asksCut, isCut, dispatch]);
+}
+
+/**
+ * Another step's note that panels no longer fit: it stands while their number is not the one the
+ * person saw last, here or on the note itself.
+ */
+export function useCutSeen(here: boolean, count: number) {
+  const [seen, setSeen] = useState(0);
+  const known = here || count === 0 ? count : seen;
+  if (known !== seen) setSeen(known);
+  return { note: !here && count > 0 && count !== known, see: () => setSeen(count) };
+}

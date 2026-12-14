@@ -4,6 +4,12 @@ import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, Menu, type MenuItem, ShellGlyph } from '@heliogrid/ui';
 import { standingsOf } from './StudioStepLine';
 
+/** What waits in another step for a person's look, beside its name. */
+function checkOf({ toCheck, here }: StepPlace, words: StudioCanvasWords): Partial<MenuItem> {
+  if (toCheck === 0 || here) return {};
+  return { marks: <span className="hg-studio-step-check">{words.panel.toCheck(toCheck)}</span> };
+}
+
 /**
  * The studio's steps, straight on the map in the head's middle (`T-M05-002a`): the step in hand —
  * a press lists every step, done, in hand or locked with its reason — with the step before and the
@@ -66,6 +72,7 @@ export function StudioStepSwitcher({
               meta: words.stepDone,
             }
           : {}),
+      ...checkOf(place, words),
       ...(go === null || place.here
         ? {}
         : 'open' in go

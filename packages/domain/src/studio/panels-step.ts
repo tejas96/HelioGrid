@@ -104,7 +104,9 @@ export type PanelsFoot =
   /** `from`: what opened it, which comes back once it closes. */
   | { readonly kind: 'picker'; readonly picker: PanelPickerState; readonly from: 'card' | 'pill' }
   /** The roof waits for a tap where people come up; `from` as above. */
-  | { readonly kind: 'way_up'; readonly from: 'card' | 'pill' };
+  | { readonly kind: 'way_up'; readonly from: 'card' | 'pill' }
+  /** The question over the panels that no longer fit. */
+  | { readonly kind: 'cut' };
 
 export interface PanelsStepState {
   readonly foot: PanelsFoot | null;
@@ -128,6 +130,7 @@ export type PanelsStepEvent =
   | { readonly type: 'typing'; readonly on: boolean }
   | { readonly type: 'lines'; readonly open: boolean }
   | { readonly type: 'open_way_up' }
+  | { readonly type: 'open_cut' }
   /** The picker, with the step's panel picked on it. */
   | { readonly type: 'open_picker'; readonly picked: string | null }
   | { readonly type: 'pick_panel'; readonly key: string }
@@ -204,13 +207,16 @@ function cardAfter(card: PanelCardState, event: PanelsStepEvent): PanelCardState
   }
 }
 
+/** The card stands at the foot, or waits under the part on top of it. */
+export const cardStands = (foot: PanelsFoot | null): boolean =>
+  foot?.kind === 'card' || (foot !== null && 'from' in foot && foot.from === 'card');
+
 /** What opened the part that opens now: the card where it stands, else the pill. */
-const fromOf = (foot: PanelsFoot | null): 'card' | 'pill' =>
-  foot?.kind === 'card' || (foot !== null && foot.from === 'card') ? 'card' : 'pill';
+const fromOf = (foot: PanelsFoot | null): 'card' | 'pill' => (cardStands(foot) ? 'card' : 'pill');
 
 /** What stands at the foot once the part on top of it closes. */
 const footUnder = (foot: PanelsFoot): PanelsFoot | null =>
-  foot.kind !== 'card' && foot.from === 'card' ? { kind: 'card' } : null;
+  'from' in foot && foot.from === 'card' ? { kind: 'card' } : null;
 
 /** A part opened at the foot; `null` for any other event. */
 function footOpened(state: PanelsStepState, event: PanelsStepEvent): PanelsStepState | null {
@@ -220,6 +226,8 @@ function footOpened(state: PanelsStepState, event: PanelsStepEvent): PanelsStepS
       return { ...state, foot: { kind: 'card' }, card: { ...PANEL_CARD_START, on: event.on } };
     case 'open_way_up':
       return { ...state, foot: { kind: 'way_up', from }, card: { ...state.card, page: 'offer' } };
+    case 'open_cut':
+      return { ...state, foot: { kind: 'cut' } };
     case 'open_picker': {
       const picker = { ...PICKER_START, picked: event.picked };
       return { ...state, foot: { kind: 'picker', picker, from } };

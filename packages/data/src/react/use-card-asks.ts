@@ -1,5 +1,6 @@
 'use client';
 import {
+  cardStands,
   PANEL_LIES,
   type PanelKind,
   type PanelLie,
@@ -42,7 +43,7 @@ export function useCardAsks(input: {
   readonly panel: PanelOffered | null;
 }): CardAsks {
   const { state, document, roofFacts, panel } = input;
-  const open = state.foot !== null && (state.foot.kind === 'card' || state.foot.from === 'card');
+  const open = cardStands(state.foot);
   const { choices, on } = state.card;
   return useMemo(() => {
     if (!open || document === null) return NO_ASKS;

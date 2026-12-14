@@ -121,6 +121,7 @@ export function panelMatricesOf(
   rows: readonly PanelRowShown[],
   thickM: number,
   flatM: number | null,
+  only: (row: PanelRowShown, cell: number) => boolean = () => true,
 ): Matrix4[] {
   return rows.flatMap((row) => {
     const { alongM, upM } = row.size;
@@ -138,7 +139,8 @@ export function panelMatricesOf(
         .setLength((sideways ? along : up).length());
       return { short, normal, long };
     });
-    return row.model.panels.map(({ at, side }) => {
+    const shown = row.model.panels.filter(({ cell }) => only(row, cell));
+    return shown.map(({ at, side }) => {
       const { short, normal, long } = bases[side] as (typeof bases)[number];
       const middle = new Vector3(at.east, flatM ?? at.up, -at.north).addScaledVector(
         normal,

@@ -1,4 +1,5 @@
 'use client';
+import type { TranslatedText } from '@heliogrid/contracts';
 import type { PanelsTotal, SteadyStudio } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
@@ -35,25 +36,30 @@ function PillEnergy({ total, words, phone }: Omit<PillFacts, 'studio'> & { total
   );
 }
 
-/** Nothing placed, or a roof drawn since with nothing on it: one line, and the way to the offer. */
+/** Nothing placed, a roof drawn since with nothing on it, panels that no longer fit: one line and its act. */
 function AskPill({
   line,
+  act,
   onPlace,
   onLeave,
+  warns = false,
   words,
 }: {
   line: string;
+  act: TranslatedText;
   onPlace: (() => void) | null;
   onLeave: (() => void) | null;
+  /** It waits for an answer, with the warning's own sign. */
+  warns?: boolean;
   words: StudioCanvasWords;
 }) {
   return (
-    <span className="hg-panels-pill hg-panels-none">
-      <ShellGlyph name="solar-panel" size="md" tone="current" />
+    <span className="hg-panels-pill hg-panels-none" data-warns={warns}>
+      <ShellGlyph name={warns ? 'alert-triangle' : 'solar-panel'} size="md" tone="current" />
       <span>{line}</span>
       {onPlace === null ? null : (
         <Button variant="primary" size="md" onClick={onPlace}>
-          {words.panel.pillPlace}
+          {act}
         </Button>
       )}
       {onLeave === null ? null : (
@@ -117,7 +123,7 @@ function TotalPill({ studio, words, phone }: PillFacts) {
  * way to the first ones. Each part opens what changes it.
  */
 export function StudioPanelsPill({ studio, words, phone }: PillFacts) {
-  const { total, moves, footOpen } = studio.panels;
+  const { total, moves, footOpen, cutCount } = studio.panels;
   const editable = studio.editing.kind === 'editor';
   const opener = useRef<HTMLSpanElement>(null);
   useFocusBack(
@@ -129,13 +135,24 @@ export function StudioPanelsPill({ studio, words, phone }: PillFacts) {
     count === 0 ? (
       <AskPill
         line={words.panel.none}
+        act={words.panel.pillPlace}
         onPlace={editable ? () => moves.openCard() : null}
         onLeave={null}
+        words={words}
+      />
+    ) : cutCount > 0 && editable ? (
+      <AskPill
+        line={words.panel.cutTitle(cutCount)}
+        act={words.panel.cutLook}
+        onPlace={moves.openCut}
+        onLeave={null}
+        warns
         words={words}
       />
     ) : empty !== null && editable ? (
       <AskPill
         line={words.panel.roofEmpty(empty.name)}
+        act={words.panel.pillPlace}
         onPlace={() => moves.openCard(empty.roof)}
         onLeave={() => moves.leaveEmpty(empty.roof)}
         words={words}

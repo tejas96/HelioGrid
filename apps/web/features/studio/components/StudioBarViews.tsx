@@ -144,6 +144,19 @@ function noteMessages(facts: BarFacts): BarView[] {
   // A change refused for the save's size; the Objects step says it in its own note.
   const full = { tone: 'warning', line: words.designFull, onClose: moves.closeFull } as const;
   if (studio.designFull && studio.step !== 'objects') notes.push(message('design-full', full));
+  // A change here left placed panels with no place: said here, and answered in their own step.
+  const { cutNote, cutCount, moves: panels } = studio.panels;
+  if (cutNote) {
+    notes.push(
+      message('panels-cut', {
+        tone: 'warning',
+        line: words.panel.cutTitle(cutCount),
+        act: { label: words.panel.cutLook, onPress: panels.comeBack },
+        onClose: panels.cutSeen,
+        fades: false,
+      }),
+    );
+  }
   if (studio.pictureUpdated) {
     // Closing it is the Checked it held.
     notes.push(

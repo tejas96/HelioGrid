@@ -36,6 +36,7 @@ export type {
   RoofWithNone,
   SideTile,
 } from './panel-card-view';
+export type { PanelCutView } from './panel-cut-view';
 export type { PanelOffered } from './panel-kind-of';
 export type { PanelLook, PanelRowShown, PanelsDrawn, ScenePlate } from './panels-drawn';
 export type {

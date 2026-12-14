@@ -215,7 +215,7 @@ export function studioCanvasWords(t: T) {
     ...studioSunWords(t),
     ...studioMeasureWords(t),
     /** The Panels step's own words. */
-    panel: studioPanelsWords(t),
+    panel: studioPanelsWords(t, objects.objectKind),
     noScene: t(CANVAS.noScene),
   };
 }

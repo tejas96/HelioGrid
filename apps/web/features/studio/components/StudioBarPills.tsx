@@ -131,7 +131,17 @@ export function pillOf(
     objects: () => objectsPillOf(studio, words),
     panels: () => <StudioPanelsPill studio={studio} words={words} phone={phone} />,
   };
-  return pill[studio.step]();
+  return pill[studio.step]() ?? backPillOf(studio, words);
+}
+
+/** *Back to Panels*, alone at the foot of the step that was opened from there, with nothing in hand. */
+function backPillOf(studio: SteadyStudio, words: StudioCanvasWords): ReactNode {
+  const { leadsBack, moves } = studio.panels;
+  return leadsBack ? (
+    <Button variant="primary" size="md" onClick={moves.comeBack}>
+      {words.panel.backToPanels}
+    </Button>
+  ) : null;
 }
 
 /** The Roof step's pill: the job in hand's own, for an editor. */

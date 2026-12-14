@@ -12,8 +12,10 @@ import type {
 import {
   automaticLineUpOf,
   type OfferWork,
+  type PanelCheck,
   type PicturePixels,
   panelLayoutOf,
+  panelsCheckedOf,
   panelWaysOf,
   panelWorkOf,
   placedSunsOf,
@@ -43,7 +45,7 @@ type SiteInput = Pick<Parameters<SiteRoofReader>[0], 'areas' | 'buildings'> & {
 };
 
 /** A panel ask with its design numbered, so one design is made ready once for all its asks. */
-type OnDesign<Read extends keyof SitePanelsReader> = OnSite<
+type OnDesign<Read extends Exclude<keyof SitePanelsReader, 'check'>> = OnSite<
   Parameters<SitePanelsReader[Read]>[0]
 > & {
   readonly numbered: number;
@@ -81,7 +83,8 @@ type Ask =
     }
   | { readonly id: number; readonly kind: 'layout'; readonly input: OnDesign<'layout'> }
   | { readonly id: number; readonly kind: 'suns'; readonly input: OnDesign<'suns'> }
-  | { readonly id: number; readonly kind: 'ways'; readonly input: OnDesign<'ways'> };
+  | { readonly id: number; readonly kind: 'ways'; readonly input: OnDesign<'ways'> }
+  | { readonly id: number; readonly kind: 'check'; readonly input: PanelCheck };
 
 /** A `data:` picture as the bytes it holds. */
 function blobOf(image: string): Blob {
@@ -201,6 +204,8 @@ async function answerOf(
         answer: panelWaysOf(panelWorkFor(ask.input), ask.input.rows, ask.input.kinds),
         moved: [],
       };
+    case 'check':
+      return { answer: panelsCheckedOf(ask.input), moved: [] };
     case 'scan': {
       const mesh = scanMeshOf(ask.input);
       return {

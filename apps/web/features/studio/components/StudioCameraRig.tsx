@@ -163,8 +163,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
     }
   });
 
-  // The free room between the bars: the framed ground sits in its middle, whatever the camera does.
-  useGlidingMiddle(
+  const settleMiddle = useGlidingMiddle(
     camera,
     size,
     free,
@@ -192,13 +191,14 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   useCameraHands(controls, map, view === 'top');
 
   useFrameKept(kept, controls, still, invalidate);
-  useFrameOn(frameOn, reveal, controls, { camera, size, free, still, invalidate }, () =>
-    poseFor(view, !still, true, false),
-  );
+  useFrameOn(frameOn, reveal, controls, { camera, size, free, still, invalidate }, () => {
+    settleMiddle();
+    poseFor(view, !still, true, false);
+  });
   useLookHeight(controls, posed, framing.lookUp, fit?.upM ?? 0, still, invalidate);
 
-  // LiDAR's limits are the scan's whole ground, and the top view's the whole square: worked afresh
-  // either way. LiDAR's tilt is the one every 3D view keeps, so the view stays as it was left.
+  // LiDAR's limits are the scan's whole ground, the top view's the whole square: worked afresh either
+  // way. LiDAR's tilt is every 3D view's, so the view stays as it was left.
   // biome-ignore lint/correctness/useExhaustiveDependencies: LiDAR, the view, the square or the Objects step changing changes them
   useEffect(() => {
     const rig = controls.current;
@@ -226,12 +226,12 @@ export const StudioCameraRig = memo(function StudioCameraRig({
     if (still) fadeIfMovedFrom(map, rig, before);
   };
 
-  /**
-   * The view framed round the roofs, or round the pin before a roof, flown to or set at once;
-   * `turn`: turned and tilted to the view's own pose, else kept as the person left it.
-   */
   /** The farthest the camera must be able to stand: every roof whole in view; 0 before a roof. */
   const roofsFrame = () => (fit === null ? 0 : fitDistance(size, free, fitSpreadLeast(fit)));
+  /**
+   * The view framed round the roofs, or the pin before one, flown to or set at once; `turn`: at the
+   * view's own pose, else turned and tilted as the person left it.
+   */
   const poseFor = (to: StudioView, move: boolean, fade = true, turn = true) => {
     const rig = controls.current;
     if (rig === null) return;

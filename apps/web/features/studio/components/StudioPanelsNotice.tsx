@@ -14,6 +14,7 @@ export function StudioPanelsNotice({
   words,
   footRef,
   onClose,
+  wide = false,
 }: {
   title: TranslatedText;
   lines: readonly string[];
@@ -21,12 +22,15 @@ export function StudioPanelsNotice({
   words: StudioCanvasWords;
   footRef: Ref<HTMLElement> | null;
   onClose: () => void;
+  /** More than one act: the card has the room for them in one row. */
+  wide?: boolean;
 }) {
   return (
     <section
       ref={footRef}
       className="hg-studio-glass hg-panels-card"
       data-part="notice"
+      data-wide={wide}
       aria-label={title}
     >
       <div className="hg-panels-head">

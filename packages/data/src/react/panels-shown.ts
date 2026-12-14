@@ -1,4 +1,5 @@
 import {
+  type PanelFault,
   type PanelKind,
   type PanelRow,
   panelSizeOf,
@@ -17,6 +18,8 @@ import type { PanelsOnOffer } from './use-panels-step';
 
 const NO_PANELS_DRAWN: PanelsDrawn = { rows: [], placing: [], walked: [], waysUp: [] };
 
+const NO_CUT: ReadonlySet<number> = new Set();
+
 type RowToShow = Omit<PanelRow, 'id'> & { readonly id?: string };
 
 /** One row standing on its roof as it is drawn; `null` where either is gone. */
@@ -34,7 +37,7 @@ function rowShown(
   if (roof === undefined || size === null) return null;
   const surface = rowSurfaceOf(scene, roof, row.at);
   const model = rowModelOf(row, rowLayOf(row, size, surface.ground), surface);
-  return { id, kind: row.kind, look, way: row.way, hold: row.hold, size, model };
+  return { id, kind: row.kind, look, way: row.way, hold: row.hold, size, model, cut: NO_CUT };
 }
 
 /** The rows drawn on the roofs of `document`, as `scene` stands them. */
@@ -66,11 +69,26 @@ function platesOf(
   });
 }
 
+/** The rows with the panels marked that no longer fit; a row with none is the same object. */
+function withCuts(
+  rows: readonly PanelRowShown[],
+  faults: readonly PanelFault[],
+): readonly PanelRowShown[] {
+  if (faults.length === 0) return rows;
+  const cuts = new Map<string, Set<number>>();
+  for (const { row, cell } of faults) cuts.set(row, (cuts.get(row) ?? new Set()).add(cell));
+  return rows.map((row) => {
+    const cut = cuts.get(row.id);
+    return cut === undefined ? row : { ...row, cut };
+  });
+}
+
 /** Everything the scene draws of the step: the design's rows, and what stands on offer. */
 export function panelsDrawnOf(
   shown: StudioDocument | null,
   scene: RoofScene,
   offer: PanelsOnOffer,
+  faults: readonly PanelFault[],
 ): PanelsDrawn {
   if (shown === null) return NO_PANELS_DRAWN;
   const { card, kind, roofs, ways } = offer;
@@ -78,18 +96,21 @@ export function panelsDrawnOf(
   const placed = card === null ? rows : rows.filter((row) => !roofs.has(row.on));
   const topOf = (on: string) =>
     scene.levels[shown.roofs.findIndex((roof) => roof.id === on)]?.topM ?? 0;
+  // What stands on offer: the card's layout, or the free places for panels that no longer fit.
+  const drafts = card?.rows ?? offer.cut?.elsewhere ?? [];
   const offered =
-    card === null || kind === null
+    kind === null
       ? []
       : panelRowsShown(
-          card.rows.map((row) => ({ ...row, kind: kind.id })),
+          drafts.map((row) => ({ ...row, kind: kind.id })),
           [kind],
           shown,
           scene,
           'offer',
         );
+  const standing = withCuts(panelRowsShown(placed, kinds, shown, scene, 'real'), faults);
   return {
-    rows: [...panelRowsShown(placed, kinds, shown, scene, 'real'), ...offered],
+    rows: [...standing, ...offered],
     placing: card?.view.status === 'placing' ? platesOf(roofs, shown, scene) : [],
     walked: (ways ?? []).flatMap((way) =>
       way.strips.map((strip) => ({ strip, upM: topOf(way.on) })),

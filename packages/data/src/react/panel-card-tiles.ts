@@ -2,6 +2,7 @@ import {
   type CompassWay,
   compassOf,
   kwhShown,
+  PANEL_LIES,
   type PanelKind,
   type PanelLayout,
   type PanelLie,
@@ -59,12 +60,12 @@ export function picturesOf(input: {
       ? null
       : (layout.worthAfter[Math.min(count, layout.order.length)] ?? 0),
   );
-  const known = worth.filter((each): each is number => each !== null);
-  // The most energy is said once every picture has its own, and only where they differ.
-  const most = known.length === lies.length ? Math.max(...known) : null;
-  const differ = most !== null && known.some((each) => most - each > most * SAME_ENERGY);
-  return lies.map(({ lie, layout }, i): LiePicture => {
-    const best = differ && worth[i] === most;
+  const bestLie = mostEnergyOf(
+    lies.map(({ lie }, i) => ({ lie, worth: worth[i] ?? null })),
+    kwhPerPanel,
+  );
+  return lies.map(({ lie, layout }): LiePicture => {
+    const best = lie === bestLie;
     if (typeof layout === 'string') return { lie, picked: lie === picked, laid: null, best };
     const fits = layout.order.length;
     const shown = Math.min(count, fits);
@@ -81,8 +82,29 @@ export function picturesOf(input: {
     };
   });
 }
-/** Two layouts this near make the same energy. */
-const SAME_ENERGY = 0.005;
+/** With no energy known for the place, two layouts this near in sun count as the same. */
+const SAME_WORTH = 0.1;
+
+/**
+ * The layout that makes the most energy, said once every picture has its own and only where they
+ * differ. They are compared as they are printed: where two print the same number, the one offered
+ * first keeps the badge, for a badge between equal numbers only confuses.
+ */
+function mostEnergyOf(
+  lies: readonly { readonly lie: PanelLie; readonly worth: number | null }[],
+  kwhPerPanel: number | null,
+): PanelLie | null {
+  const printed = new Map<PanelLie, number>();
+  for (const { lie, worth } of lies) {
+    if (worth === null) return null;
+    const shown =
+      kwhPerPanel === null ? Math.round(worth / SAME_WORTH) : kwhShown(worth * kwhPerPanel);
+    printed.set(lie, shown);
+  }
+  const most = Math.max(...printed.values());
+  if ([...printed.values()].every((each) => each === most)) return null;
+  return PANEL_LIES.find((lie) => printed.get(lie) === most) ?? null;
+}
 
 /** A top that slopes less than this looks no way at all. */
 const LEVEL_DEG = 5;
