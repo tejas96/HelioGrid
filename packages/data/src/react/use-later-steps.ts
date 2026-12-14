@@ -64,14 +64,22 @@ export function useLaterSteps(
     steps,
     {
       roof: () => roofStepLeft({ ...roofStep(), lidarAct }),
-      objects: () => objects.screen.moves.leave(),
-      panels: () => panels.screen.moves.leave(),
+      objects: () => {
+        objects.screen.moves.leave();
+        return true;
+      },
+      panels: () => {
+        panels.screen.moves.leave();
+        return true;
+      },
     },
     () => input.see('top'),
   );
-  const toStep = (next: StepInHand) => {
-    setLeadsBack(false);
-    take(next);
+  /** `false` where the step in hand stays. */
+  const toStep = (next: StepInHand): boolean => {
+    const taken = take(next);
+    if (taken) setLeadsBack(false);
+    return taken;
   };
   /** The Objects step's state while it is in hand. */
   const objectsInHand = steps.step === 'objects' ? objects.screen.state : null;
@@ -83,6 +91,8 @@ export function useLaterSteps(
   return {
     ...{ objects, panels, measure, toStep, rail },
     stepBack: () => objects.screen.moves.back() || panels.screen.moves.back(),
+    /** With nothing left open in a step opened from the Panels step, the way back is *Back to Panels*. */
+    tripBack: () => leadsBack && steps.step !== 'panels' && toStep('panels'),
     ...{
       objectsInHand,
       numberHolder: objectsHolderOf(objectsInHand) ?? rowHolderOf(panels.screen.row),

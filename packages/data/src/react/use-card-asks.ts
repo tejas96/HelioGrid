@@ -17,6 +17,12 @@ import { type RoofToLay, roofAsksOf, roofsToLay } from './panels-asks';
 import { type LayoutWanted, layoutWanted } from './use-panel-layouts';
 import type { PanelSuns } from './use-panel-suns';
 
+/** One panel laid as the card lays its own: what is asked for it, and the rows that stay beside it. */
+export interface PanelAsk {
+  readonly wanted: LayoutWanted;
+  readonly kept: CardKept;
+}
+
 /** What the card asks the panel maths for. */
 export interface CardAsks {
   readonly open: boolean;
@@ -31,6 +37,8 @@ export interface CardAsks {
   readonly kept: CardKept;
   /** Every roof of the design that can hold panels, by id: a change is for them all, or for one. */
   readonly all: readonly string[];
+  /** Any panel as *Use it* would lay it here; `null` while its size is not known, and with no card. */
+  readonly askFor: (panel: PanelOffered) => PanelAsk | null;
 }
 
 const NO_ASKS: CardAsks = {
@@ -42,6 +50,7 @@ const NO_ASKS: CardAsks = {
   asks: [],
   kept: NOTHING_KEPT,
   all: [],
+  askFor: () => null,
 };
 
 /** The layouts the open card needs, the picked one first. */
@@ -61,16 +70,14 @@ export function useCardAsks(input: {
     if (!open || document === null) return NO_ASKS;
     const here = (ask: RoofAsk) => on === null || ask.on === on;
     const kind = panel === null || !panelSized(panel) ? null : panelKindFrom(panel, panel.key);
-    const card = { on, changes, keep };
-    const kept =
-      kind === null ? NOTHING_KEPT : keptOn({ card, document, scene, suns, design }, kind);
-    const beside = kept.rows.map(({ row }) => row);
-    const asksOf = (lie?: PanelLie) =>
+    const keptIn = { card: { on, changes, keep }, document, scene, suns, design };
+    const asksBeside = (kept: CardKept, lie?: PanelLie) =>
       roofAsksOf(document, choices, lie).map((ask): RoofAsk => {
-        const stays = beside.filter((row) => row.on === ask.on);
+        const stays = kept.rows.map(({ row }) => row).filter((row) => row.on === ask.on);
         return stays.length === 0 ? ask : { ...ask, stays };
       });
-    const every = asksOf();
+    const kept = kind === null ? NOTHING_KEPT : keptOn(keptIn, kind);
+    const every = asksBeside(kept);
     const asks = every.filter(here);
     const roofs = roofsToLay(document, asks, roofFacts);
     const all = roofsToLay(document, every, roofFacts).filter(({ hold }) => hold !== null);
@@ -78,13 +85,24 @@ export function useCardAsks(input: {
     const flat = roofs.find(({ hold }) => hold !== null && hold !== 'flat_on');
     const lie = asks.find((ask) => ask.on === flat?.roof.id)?.lie ?? PANEL_LIES[0];
     const others = flat === undefined ? [] : PANEL_LIES.filter((one) => one !== lie);
+    const wantedOf = (laid: PanelKind, beside: CardKept, one: PanelLie) =>
+      layoutWanted(laid, asksBeside(beside, one).filter(here));
     const lies =
       kind === null
         ? []
-        : [lie, ...others].map((one) => ({
-            lie: one,
-            wanted: layoutWanted(kind, asksOf(one).filter(here)),
-          }));
-    return { open, kind, roofs, lie, lies, asks, kept, all: all.map(({ roof }) => roof.id) };
+        : [lie, ...others].map((one) => ({ lie: one, wanted: wantedOf(kind, kept, one) }));
+    const known = new WeakMap<PanelOffered, PanelAsk>();
+    const askFor = (one: PanelOffered) => {
+      if (!panelSized(one) || asks.length === 0) return null;
+      const asked = known.get(one);
+      if (asked !== undefined) return asked;
+      const laid = panelKindFrom(one, one.key);
+      const keeps = keptOn(keptIn, laid);
+      const ask = { wanted: wantedOf(laid, keeps, lie), kept: keeps };
+      known.set(one, ask);
+      return ask;
+    };
+    const ids = all.map(({ roof }) => roof.id);
+    return { open, kind, roofs, lie, lies, asks, kept, all: ids, askFor };
   }, [open, document, choices, on, changes, keep, roofFacts, panel, scene, suns, design]);
 }

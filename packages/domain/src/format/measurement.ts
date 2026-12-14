@@ -17,7 +17,7 @@ export const PROCUREMENT_SYSTEM: MeasurementSystem = 'metric';
 
 export const METRES_PER_FOOT = 0.3048;
 /** NON-BREAKING: `F3-08` forbids a value and its unit separating across a line. */
-const NBSP = ' ';
+const NBSP = '\u00a0';
 
 /**
  * The system a reader sees — their own preference where they have one, else the market's

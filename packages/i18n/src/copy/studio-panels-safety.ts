@@ -10,6 +10,8 @@ const SAFETY = {
   walkway: /*i18n*/ { id: 'Walkway' },
   walkwayWidth: /*i18n*/ { id: 'Walkway width' },
   walkwayGreen: /*i18n*/ { id: 'Green is where people can walk.' },
+  newRows: /*i18n*/ { id: 'Only new rows keep this width.' },
+  layout: /*i18n*/ { id: 'Change the layout' },
   edgeGap: /*i18n*/ { id: 'Edge gap {gap}' },
   done: /*i18n*/ { id: 'Done' },
   delete: /*i18n*/ { id: 'Delete' },
@@ -54,6 +56,9 @@ export function studioPanelsSafetyWords(t: T) {
     walkway: t(SAFETY.walkway),
     walkwayWidth: t(SAFETY.walkwayWidth),
     walkwayGreen: t(SAFETY.walkwayGreen),
+    /** Beside *Change the layout*: the rows that stand keep the width they were laid with. */
+    walkwayNewRows: t(SAFETY.newRows),
+    walkwayLayout: t(SAFETY.layout),
     edgeGap: (gap: string) => t(SAFETY.edgeGap, { gap }),
     safetyName: (kind: SafetyKind) => t(NAME[kind]),
     safetyAsk: (kind: SafetyKind, short: boolean): TranslatedText => t(ASK[kind][short ? 1 : 0]),

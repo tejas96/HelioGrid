@@ -10,7 +10,7 @@ import { farFromRing, insideRings } from './panel-quads';
 import type { PanelRoom } from './panel-room';
 import { holdsPanel, sidePoint, underLimit } from './panel-sides';
 import { roundRows } from './panel-stays';
-import { sunSidesOn } from './panel-sun-side';
+import { type SunSide, sunSidesOn } from './panel-sun-side';
 import { betweenRows } from './panel-work-between';
 import { besideEdge } from './panel-work-edge';
 import { freeGroundAt, holds } from './panel-work-ground';
@@ -109,8 +109,8 @@ function onWayAcross({ work, asked, room, hold }: Read): Found | null {
   );
 }
 
-/** The sun side of a thing that needs the sun, where the lowest row would shade it at midwinter. */
-function beforeSun({ work, asked, rooms, room, hold }: Read): Found | null {
+/** The sun side of each thing that needs the sun, where even the lowest row would shade it at midwinter. */
+function sunSidesKept({ work, asked, rooms, room, hold }: Read): readonly SunSide[] {
   const { ask, kind } = asked;
   const { input } = work;
   const flatOn = hold === 'flat_on';
@@ -127,14 +127,21 @@ function beforeSun({ work, asked, rooms, room, hold }: Read): Found | null {
     ...{ lows: lowsOn(input, rooms, ask, hold), edgeShut: false },
     ...(ask.way === undefined ? {} : { way: ask.way }),
   });
-  const sides = highM === null ? [] : sunSidesOn(work, room, ask.lie, flatOn)(highM);
-  const side = sides.find(({ ring }) => insideRings(asked.at, [ring]));
-  if (side === undefined) return null;
+  return highM === null ? [] : sunSidesOn(work, room, ask.lie, flatOn)(highM);
+}
+
+/** The place lies on such a side: its thing, and the gap a row keeps from it there. */
+function onSunSide({ room }: Read, side: SunSide): Found {
   const ground = [shapeOf(side.ring)];
   return found(
     { kind: 'thing', thing: side.id ?? '', gapM: side.gapM, overM: null },
     shared(ground, usableShapes(room)) ?? ground,
   );
+}
+
+function beforeSun(read: Read): Found | null {
+  const side = sunSidesKept(read).find(({ ring }) => insideRings(read.asked.at, [ring]));
+  return side === undefined ? null : onSunSide(read, side);
 }
 
 /** Less of its sun than the market takes. */
@@ -160,21 +167,25 @@ function inShade(read: Read): Found | null {
 const litOn = ({ work, asked, room, hold }: Read, isLit: (at: GroundPoint) => boolean) =>
   litRound(asked.at, turnOn(work.input, room, 'house', hold === 'flat_on'), isLit);
 
-/** Nothing is in the way: the free ground there, and whether one panel alone fits on it. */
+/** Nothing is in the way yet: the free ground there, and whether one panel alone fits on it. */
 function stillOpen(read: Read): Found {
   const { asked, work, room, rows } = read;
   const ringsOf = (wayM: number) =>
     [...room.blocks, ...roundRows(rows, asked.kinds, room.ground, wayM)].map(({ ring }) => ring);
   const taken = ringsOf(wayOf(work.input.document, work.input.panel));
-  const free = freeGroundAt(asked.at, room.usable, taken);
+  const one = oneAlone(read, taken);
+  if (one.kind === 'sun_side') return onSunSide(read, one.side);
+  const sunny = sunSidesKept(read).map(({ ring }) => ring);
+  const free = freeGroundAt(asked.at, room.usable, [...taken, ...sunny]);
   // Beside a row nothing may take its own way round: that way is lit then.
-  const tables = free.length > 0 ? [] : ringsOf(0);
+  const tables = free.length > 0 ? [] : [...ringsOf(0), ...sunny];
   const isLit = (at: GroundPoint) =>
     free.length > 0
       ? free.some((shape) => holds(shape, at))
       : insideRings(at, room.usable) && !tables.some((ring) => insideRings(at, [ring]));
-  const one = oneAlone(read, taken);
-  return found(one === 'walk' ? { kind: 'walk' } : { kind: 'open', one }, litOn(read, isLit));
+  const lit = litOn(read, isLit);
+  if (one.kind === 'one') return found({ kind: 'open', one: one.one }, lit);
+  return found(one.kind === 'small' ? { kind: 'open', one: null } : { kind: one.kind }, lit);
 }
 
 /** Why a place with no panel on it is empty; `null` off the roofs. */

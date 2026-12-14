@@ -14,6 +14,8 @@ export interface LengthOnSlider {
 /** The part at the foot: the walkway's width, and what the others stand at. */
 export interface SafetyView {
   readonly way: LengthOnSlider;
+  /** Rows stand that were laid with another width of it: a new layout alone keeps this one. */
+  readonly newRowsOnly: boolean;
   /** The edge gap of the roof the panels stand on, changed in the Roof step. */
   readonly edgeGap: { readonly roof: string; readonly metres: number } | null;
   readonly counts: Readonly<Record<SafetyKind, number>>;

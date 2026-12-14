@@ -26,7 +26,7 @@ import { tightOf } from './panel-tight';
 import { panelWayOf } from './panel-way';
 import { edgeShutOn, openEdgeOn, wallUncheckedOn, waysOnto } from './panel-way-edges';
 import { cellsWalked, walkedBeside } from './panel-way-floor';
-import { staysNear } from './panel-way-near';
+import { stayingNear } from './panel-way-near';
 import { type WinterGap, winterGapOf } from './panel-winter-gap';
 import { roomWithin } from './panel-work-ground';
 import type { PanelKind } from './panels';
@@ -245,7 +245,7 @@ function roofLaid(work: OfferWork, rooms: RoofRooms, ask: RoofAsk, kind: PanelKi
   const kinds = kindsWith(work, kind);
   const on = { input: work.input, roof: rooms.roof, rows: stay, kinds, thingWayM: wayM };
   const quads = cells.map(({ quad }) => quad);
-  if (stay.length > 0 && staysNear(on, quads)) {
+  if (stay.length > 0 && stayingNear(on)(quads)) {
     const noWayUp = waysOnto(work.input, rooms.roof).length === 0;
     return { standing: laid, roof: { ...none, noWayUp } };
   }

@@ -4,7 +4,7 @@ import type { GroundBox, StudioView } from '@heliogrid/domain';
 import { sunViewOf, VIEW_TILT_3D, VIEW_TILT_LOWEST } from '@heliogrid/domain';
 import CameraControlsImpl from 'camera-controls';
 import { MathUtils } from 'three';
-import { fieldOfView, looksDown, seenPerMetre } from './camera-limits';
+import { fieldOfView, seenPerMetre } from './camera-limits';
 
 /**
  * The studio camera's poses (`T-M05-002a`): the tilt and turn of each view, which hand does what in
@@ -31,6 +31,8 @@ export interface SceneFit extends GroundBox {
    * its own, because the picker and the card leave a low, wide room.
    */
   readonly close?: boolean;
+  /** How far under `upM` the lowest of the roofs framed has its top: seen from the side it shows lower. */
+  readonly dropM?: number;
 }
 
 /** Where the camera looks for a frame: the box's middle, `upM` above the ground; the pin with none. */
@@ -98,36 +100,31 @@ export function fitDistance(
   return Math.max(reach / (freeHeight / size.height), reach / (freeWidth / size.height));
 }
 
-/**
- * The room round roofs that fill a low room, as a share of their size: from above, and seen from the side,
- * where the near edge of a lower roof shows larger and lower than the top one's.
- */
+/** The room round roofs that fill a low room, as a share of their size. */
 const FIT_ROOM_CLOSE = 1.1;
-const FIT_ROOM_TILTED = 1.2;
-/** A card taller than usual never sends the camera past the least useful view: this much room counts. */
-const CLOSE_ROOM_PX = 180;
+/** A card that leaves hardly any room never sends the camera past the least useful view. */
+const CLOSE_ROOM_PX = 144;
 
 /**
  * How far the camera stands for the roofs to fill the room the bars leave free (`SceneFit.close`),
- * turned by `turn` from north up and tilted by `tilt`: tilted, the ground's depth shows shorter.
+ * turned by `turn` from north up and tilted by `tilt`: tilted, the ground's depth shows shorter, and a
+ * lower roof stands under the top one.
  */
 export function closeDistance(
   size: { readonly width: number; readonly height: number },
   free: { readonly top: number; readonly bottom: number; readonly start: number },
-  fit: GroundBox,
+  fit: SceneFit,
   turn: number,
   tilt: number,
 ): number {
   const [east, north] = [fit.east - fit.west, fit.north - fit.south];
   const [c, s] = [Math.abs(Math.cos(turn)), Math.abs(Math.sin(turn))];
   const across = east * c + north * s;
-  const deep = (east * s + north * c) * Math.cos(tilt);
+  const deep = (east * s + north * c) * Math.cos(tilt) + (fit.dropM ?? 0) * Math.sin(tilt);
   const freeHeight = Math.max(CLOSE_ROOM_PX, size.height - free.top - free.bottom);
   const freeWidth = Math.max(CLOSE_ROOM_PX, size.width - free.start);
   const perMetre = Math.max(deep / freeHeight, across / freeWidth);
-  // Straight down the camera still says the least of a tilt.
-  const room = looksDown(tilt) ? FIT_ROOM_CLOSE : FIT_ROOM_TILTED;
-  const shown = (perMetre * size.height * room) / 2;
+  const shown = (perMetre * size.height * FIT_ROOM_CLOSE) / 2;
   return shown / Math.tan((fieldOfView() / 2) * RADIANS);
 }
 

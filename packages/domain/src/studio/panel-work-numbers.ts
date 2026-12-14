@@ -5,8 +5,16 @@ import { highestLowOf, holdAt, liesOnSlope, risesOver } from './panel-holds';
 import { startHoldOf } from './panel-room';
 import { panelSizeOf, rowLayOf } from './panel-rows';
 import { rowSurfaceOf } from './panel-stand';
+import { shadesSunThing } from './panel-sun-side';
 import { winterShadeOf } from './panel-winter-gap';
-import { movesFrom, type RowInLine, rowsInLine, rowsShifted, sameLine } from './panel-work-lines';
+import {
+  movesFrom,
+  passes,
+  type RowInLine,
+  rowsInLine,
+  rowsShifted,
+  sameLine,
+} from './panel-work-lines';
 import type { HandReady } from './panel-work-ready';
 import type { PanelRow } from './panels';
 import { panelsOf } from './panels-edit';
@@ -30,9 +38,6 @@ function inLine(ready: HandReady, rows: readonly PanelRow[]): readonly RowInLine
   const like = rows.filter((each) => each.on === row.on && sameLine(each.turnDeg, row.turnDeg));
   return rowsInLine(like, panelsOf(design.document).kinds, fillFrame(row.turnDeg));
 }
-
-const passes = (a: RowInLine, b: RowInLine) =>
-  Math.min(a.to, b.to) - Math.max(a.from, b.from) > 0.1;
 
 /** The row the gap is read to: the one behind it, which it shades, else the one in front; `null` with none. */
 function nextTo(ready: HandReady, row: PanelRow) {
@@ -257,33 +262,48 @@ function stopOfAll({ design, scene }: HandReady) {
   };
 }
 
+/** Rows of one roof that look one way share their lines. */
+const lineKey = ({ on, turnDeg }: PanelRow) => `${on}:${turnDeg}`;
+
 /**
- * Whether some rows shade the one behind them at midwinter, in the hours the market counts; `null` where
- * it has no meaning: on a slope, and for rows that lie flat.
+ * Whether the rows in hand shade the one behind them at midwinter, in the hours the market counts, and
+ * whether one shades a water heater; `null` where it has no meaning: on a slope, and for an east and west
+ * pair that shades none. `forAll`: the numbers are every like row's, so it speaks of them all.
  */
-export function rowsShadeOf(ready: HandReady, rows: readonly PanelRow[]): RowShade | null {
+export function rowsShadeOf(
+  ready: HandReady,
+  rows: readonly PanelRow[],
+  forAll: boolean,
+): (RowShade & { readonly heater: boolean }) | null {
   const { design, sloped, row } = ready;
-  if (sloped || row.form === 'tent') return null;
+  if (sloped) return null;
+  const { kinds } = panelsOf(design.document);
+  const own = [row, ...ready.others, ...(forAll ? likeRows(ready, true) : [])];
+  const ids = new Set(own.map(({ id }) => id));
+  const hand = rows.flatMap((each) => {
+    const spec = kinds.find(({ id }) => id === each.kind)?.spec;
+    const size = spec === undefined || !ids.has(each.id) ? null : panelSizeOf(spec, each.way);
+    return size === null ? [] : [{ row: each, lay: rowLayOf(each, size) }];
+  });
+  const onSunSide = shadesSunThing(design);
+  const heater = hand.some((each) => onSunSide(each.row, each.lay)(each.row.at));
+  if (row.form === 'tent' && !heater) return null;
   // The whole of the shade, not the gap a layout keeps: where that is cut short, the next row is shaded.
   const reachOf = winterShadeOf(design.place, design.panel, design.year);
-  const { kinds } = panelsOf(design.document);
-  const lined = inLine(ready, rows);
-  let shades = 0;
-  let needsM = 0;
-  for (const front of lined) {
-    const [behind] = lined.filter(
-      (each) =>
-        each.front >= front.front + front.deepM - SLACK_M && each !== front && passes(each, front),
-    );
-    const spec = kinds.find(({ id }) => id === front.row.kind)?.spec;
-    const size = spec === undefined ? null : panelSizeOf(spec, front.row.way);
-    if (behind === undefined || size === null) continue;
-    const { riseM } = rowLayOf(front.row, size);
-    const rise = front.row.low.metres + riseM - behind.row.low.metres;
-    const needed = reachOf(rise, front.row.turnDeg);
-    if (behind.front - front.front - front.deepM >= needed - SLACK_M) continue;
-    shades += 1;
-    needsM = Math.max(needsM, Math.ceil(needed * 20) / 20);
-  }
-  return { rows: shades, needsM };
+  const firsts = new Map(hand.map((each) => [lineKey(each.row), each.row]));
+  const lines = new Map(
+    [...firsts].map(([key, one]) => [key, inLine({ ...ready, row: one }, rows)]),
+  );
+  const needs = hand.flatMap((each): number[] => {
+    const lined = lines.get(lineKey(each.row)) ?? [];
+    const front = lined.find((one) => one.row.id === each.row.id);
+    if (front === undefined || each.row.form === 'tent') return [];
+    const back = front.front + front.deepM;
+    const behind = lined.find((one) => one.front >= back - SLACK_M && passes(one, front));
+    if (behind === undefined) return [];
+    const riseM = front.row.low.metres + each.lay.riseM - behind.row.low.metres;
+    const needed = reachOf(riseM, front.row.turnDeg);
+    return behind.front - back >= needed - SLACK_M ? [] : [Math.ceil(needed * 20) / 20];
+  });
+  return { rows: needs.length, needsM: Math.max(0, ...needs), heater };
 }

@@ -29,6 +29,17 @@
   font-weight: var(--fw-medium);
 }
 
+.hg-panels-page > .hg-panels-said {
+  flex: none;
+}
+
+/* Over the rows' switch they keep the room of both their lines, whichever picture is picked. */
+@media (width >= 968px) {
+  .hg-panels-page > .hg-panels-said {
+    min-block-size: var(--sp-10);
+  }
+}
+
 .hg-panels-said .hg-panel-bone {
   display: block;
   inline-size: calc(var(--sp-24) * 1.4);
@@ -79,8 +90,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Field mode draws an edge round each: the words stand clear of it. */
+/* Field mode draws an edge round each: the words stand clear of it. Beside a line it keeps its own words
+   together, and the line breaks. */
 .hg-panels-link {
+  flex: none;
+  max-inline-size: 100%;
   padding-inline: var(--sp-1);
 }
 
@@ -195,10 +209,6 @@
 }
 
 @media (width < 968px) {
-  .hg-panels-page > .hg-panels-said {
-    flex: none;
-  }
-
   .hg-panels-card[data-part="note"] {
     flex-wrap: wrap;
     inline-size: 100%;

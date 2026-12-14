@@ -352,7 +352,7 @@ msgid "{complete}/{of}"
 msgstr "{complete}/{of}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-safety.ts:22
+#: src/copy/studio-panels-safety.ts:24
 msgid "{count, number} on the roof"
 msgstr "छतावर {count, number}"
 
@@ -2024,7 +2024,7 @@ msgid "{length} held"
 msgstr "{length} तशीच राहिली"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-safety.ts:21
+#: src/copy/studio-panels-safety.ts:23
 msgid "{length} long"
 msgstr "{length} लांब"
 
@@ -5135,7 +5135,7 @@ msgid "Add a photo"
 msgstr "फोटो जोडा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-safety.ts:19
+#: src/copy/studio-panels-safety.ts:21
 msgid "Add a rail"
 msgstr "रेलिंग लावा"
 
@@ -5542,7 +5542,7 @@ msgid "All obstruction types"
 msgstr "सर्व प्रकारचे अडथळे"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-safety.ts:17
+#: src/copy/studio-panels-safety.ts:19
 msgid "All open edges"
 msgstr "सर्व उघड्या कडा"
 
@@ -7420,6 +7420,7 @@ msgstr "या कडेपर्यंतचे अंतर बदला, आ�
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-change.ts:16
+#: src/copy/studio-panels-safety.ts:14
 msgid "Change the layout"
 msgstr "मांडणी बदला"
 
@@ -9434,7 +9435,7 @@ msgstr "साइटचे जिओफेन्स ठरवा आणि त�
 
 #. js-lingui-explicit-id
 #: src/copy/studio-objects.ts:74
-#: src/copy/studio-panels-safety.ts:15
+#: src/copy/studio-panels-safety.ts:17
 msgid "Delete"
 msgstr "काढून टाका"
 
@@ -9810,7 +9811,7 @@ msgstr "झाले"
 #: src/copy/studio-objects.ts:81
 #: src/copy/studio-panels-card.ts:147
 #: src/copy/studio-panels-row.ts:25
-#: src/copy/studio-panels-safety.ts:14
+#: src/copy/studio-panels-safety.ts:16
 #: src/copy/studio-panels.ts:70
 msgid "Done"
 msgstr "झाले"
@@ -9913,7 +9914,7 @@ msgid "Drag a point to change it"
 msgstr "बदलण्यासाठी बिंदू ओढा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-safety.ts:39
+#: src/copy/studio-panels-safety.ts:41
 msgid "Drag from end to end"
 msgstr "एका टोकापासून दुसऱ्यापर्यंत ओढा"
 
@@ -9928,17 +9929,17 @@ msgid "Drag map to adjust"
 msgstr "जुळवण्यासाठी नकाशा ओढा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-safety.ts:38
+#: src/copy/studio-panels-safety.ts:40
 msgid "Drag on the roof from one end of the lifeline to the other."
 msgstr "छतावर लाइफलाइनच्या एका टोकापासून दुसऱ्यापर्यंत ओढा."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-safety.ts:47
+#: src/copy/studio-panels-safety.ts:49
 msgid "Drag over the place to keep free"
 msgstr "मोकळी ठेवायची जागा ओढून दाखवा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-safety.ts:46
+#: src/copy/studio-panels-safety.ts:48
 msgid "Drag over the place to keep free of panels."
 msgstr "जिथे पॅनेल नको ती जागा ओढून दाखवा."
 
@@ -10141,7 +10142,7 @@ msgid "DXF, SVG and PDF export"
 msgstr "DXF, SVG आणि PDF एक्सपोर्ट"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:87
+#: src/copy/studio-panels-row.ts:88
 #: src/copy/studio-sun.ts:42
 msgid "E"
 msgstr "पू"
@@ -10253,7 +10254,7 @@ msgid "Edge gap"
 msgstr "कडेची जागा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-safety.ts:13
+#: src/copy/studio-panels-safety.ts:15
 msgid "Edge gap {gap}"
 msgstr "कडेचे अंतर {gap}"
 
@@ -10664,7 +10665,7 @@ msgid "Every document is done"
 msgstr "सर्व कागदपत्रे पूर्ण आहेत"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-safety.ts:18
+#: src/copy/studio-panels-safety.ts:20
 msgid "Every edge has a wall or a rail."
 msgstr "प्रत्येक कडेला भिंत किंवा रेलिंग आहे."
 
@@ -11036,7 +11037,7 @@ msgid "Fence"
 msgstr "कुंपण"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:65
+#: src/copy/studio-panels-row.ts:66
 msgid "Fewer of these panels fit in this place."
 msgstr "या जागेत हे पॅनेल कमी बसतात."
 
@@ -11633,12 +11634,12 @@ msgid "Gap"
 msgstr "अंतर"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:50
+#: src/copy/studio-panels-row.ts:51
 msgid "Gap between panels"
 msgstr "पॅनेलमधील अंतर"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:49
+#: src/copy/studio-panels-row.ts:50
 msgid "Gap between rows"
 msgstr "रांगांमधील अंतर"
 
@@ -12172,7 +12173,7 @@ msgstr "जास्त"
 #. js-lingui-explicit-id
 #: src/copy/catalog-add-item-fields.ts:14
 #: src/copy/studio-objects.ts:77
-#: src/copy/studio-panels-safety.ts:16
+#: src/copy/studio-panels-safety.ts:18
 msgid "Height"
 msgstr "उंची"
 
@@ -12227,7 +12228,7 @@ msgid "Height of the map"
 msgstr "नकाशाची उंची"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:52
+#: src/copy/studio-panels-row.ts:53
 msgid "Height over the roof"
 msgstr "छतापासून उंची"
 
@@ -14032,7 +14033,7 @@ msgid "LiDAR"
 msgstr "LiDAR"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-safety.ts:27
+#: src/copy/studio-panels-safety.ts:29
 msgid "Lifeline"
 msgstr "लाइफलाइन"
 
@@ -14082,7 +14083,7 @@ msgid "Lightning arrester"
 msgstr "वीज अटकाव यंत्र"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-safety.ts:28
+#: src/copy/studio-panels-safety.ts:30
 msgid "Lightning rod"
 msgstr "वीजरोधक"
 
@@ -14813,7 +14814,7 @@ msgid "Low and close"
 msgstr "कमी उंच, जवळ"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:48
+#: src/copy/studio-panels-row.ts:49
 msgid "Low edge height"
 msgstr "खालच्या कडेची उंची"
 
@@ -16047,7 +16048,7 @@ msgid "My Visits Today"
 msgstr "आजच्या माझ्या भेटी"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:85
+#: src/copy/studio-panels-row.ts:86
 #: src/copy/studio-sun.ts:40
 msgid "N"
 msgstr "उ"
@@ -16134,7 +16135,7 @@ msgid "Named in the report, never dropped quietly."
 msgstr "अहवालात नोंदवला जातो, शांतपणे काढला जात नाही."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:86
+#: src/copy/studio-panels-row.ts:87
 #: src/copy/studio-sun.ts:41
 msgid "NE"
 msgstr "ईशा"
@@ -17160,7 +17161,7 @@ msgid "No panel matches"
 msgstr "एकही पॅनेल जुळत नाही"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-safety.ts:29
+#: src/copy/studio-panels-safety.ts:31
 msgid "No panels here"
 msgstr "इथे पॅनेल नको"
 
@@ -18578,7 +18579,7 @@ msgid "Numbers"
 msgstr "आकडे"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:92
+#: src/copy/studio-panels-row.ts:93
 #: src/copy/studio-sun.ts:47
 msgid "NW"
 msgstr "वाय"
@@ -18957,6 +18958,11 @@ msgstr "एकमेव EPC मालक"
 #: src/copy/company-profile.ts:42
 msgid "Only new proposals reprice · sent ones keep theirs"
 msgstr "फक्त नवीन प्रस्तावांच्या किमती बदलतील · पाठवलेले तसेच राहतील"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-panels-safety.ts:13
+msgid "Only new rows keep this width."
+msgstr "फक्त नव्या रांगा ही रुंदी ठेवतील."
 
 #. js-lingui-explicit-id
 #: src/copy/studio-size.ts:19
@@ -22830,7 +22836,7 @@ msgid "Runs until"
 msgstr "केव्हापर्यंत चालेल"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:89
+#: src/copy/studio-panels-row.ts:90
 #: src/copy/studio-sun.ts:44
 msgid "S"
 msgstr "द"
@@ -22841,7 +22847,7 @@ msgid "Safety and free space"
 msgstr "सुरक्षा आणि मोकळी जागा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-safety.ts:26
+#: src/copy/studio-panels-safety.ts:28
 msgid "Safety rail"
 msgstr "सुरक्षा रेलिंग"
 
@@ -23263,7 +23269,7 @@ msgid "Scheduled"
 msgstr "ठरले"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:88
+#: src/copy/studio-panels-row.ts:89
 #: src/copy/studio-sun.ts:43
 msgid "SE"
 msgstr "आग्ने"
@@ -23721,7 +23727,7 @@ msgid "Set by your market"
 msgstr "तुमच्या बाजारानुसार ठरलेले"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-safety.ts:20
+#: src/copy/studio-panels-safety.ts:22
 msgid "Set its height"
 msgstr "तिची उंची भरा"
 
@@ -25313,7 +25319,7 @@ msgid "Suryodaya Solar Solutions"
 msgstr "सूर्योदय सोलर सोल्युशन्स"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:90
+#: src/copy/studio-panels-row.ts:91
 #: src/copy/studio-sun.ts:45
 msgid "SW"
 msgstr "नैऋ"
@@ -25564,12 +25570,12 @@ msgid "Tap again to move the place."
 msgstr "जागा बदलण्यासाठी पुन्हा टॅप करा."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-safety.ts:35
+#: src/copy/studio-panels-safety.ts:37
 msgid "Tap an edge of the roof"
 msgstr "छताच्या कडेवर टॅप करा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-safety.ts:34
+#: src/copy/studio-panels-safety.ts:36
 msgid "Tap an edge of the roof. Tap a rail to take it off."
 msgstr "छताच्या कडेवर टॅप करा. काढण्यासाठी रेलिंगवर टॅप करा."
 
@@ -25619,7 +25625,7 @@ msgid "Tap the pencil, then each corner of the roof."
 msgstr "पेन्सिलवर टॅप करा, मग छताच्या प्रत्येक कोपऱ्यावर."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-safety.ts:42
+#: src/copy/studio-panels-safety.ts:44
 msgid "Tap the place where the rod stands."
 msgstr "वीजरोधक जिथे असेल तिथे टॅप करा."
 
@@ -25674,7 +25680,7 @@ msgid "Tap where the {kind} stands"
 msgstr "{kind} जिथे आहे तिथे टॅप करा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-safety.ts:43
+#: src/copy/studio-panels-safety.ts:45
 msgid "Tap where the rod stands"
 msgstr "वीजरोधकाच्या जागी टॅप करा"
 
@@ -27192,37 +27198,37 @@ msgid "The row named no brand or model. Nothing was created."
 msgstr "ओळीत ब्रँड किंवा मॉडेल नव्हते. काहीही तयार केले नाही."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:60
+#: src/copy/studio-panels-row.ts:61
 msgid "The row stops here. A lightning rod stands there."
 msgstr "रांग इथे थांबते. तिथे वीजरोधक आहे."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:58
+#: src/copy/studio-panels-row.ts:59
 msgid "The row stops here. Another row is in the way."
 msgstr "रांग इथे थांबते. आड दुसरी रांग आहे."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:61
+#: src/copy/studio-panels-row.ts:62
 msgid "The row stops here. In the way: {thing}."
 msgstr "रांग इथे थांबते. आड येत आहे: {thing}."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:57
+#: src/copy/studio-panels-row.ts:58
 msgid "The row stops here. This is the edge gap."
 msgstr "रांग इथे थांबते. हे कडेचे अंतर आहे."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:56
+#: src/copy/studio-panels-row.ts:57
 msgid "The row stops here. This is the edge of the roof."
 msgstr "रांग इथे थांबते. ही छताची कड आहे."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:62
+#: src/copy/studio-panels-row.ts:63
 msgid "The row stops here. This must open to the sky: {thing}."
 msgstr "रांग इथे थांबते. हे आकाशाकडे उघडे राहिले पाहिजे: {thing}."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:59
+#: src/copy/studio-panels-row.ts:60
 msgid "The row stops here. You keep this place free."
 msgstr "रांग इथे थांबते. ही जागा तुम्ही मोकळी ठेवली आहे."
 
@@ -27242,37 +27248,37 @@ msgid "The rows stand too close for a person."
 msgstr "रांगा इतक्या जवळ आहेत की माणूस जाऊ शकत नाही."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:75
+#: src/copy/studio-panels-row.ts:76
 msgid "The rows stop here. A lightning rod stands there."
 msgstr "रांगा इथे थांबतात. तिथे वीजरोधक आहे."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:73
+#: src/copy/studio-panels-row.ts:74
 msgid "The rows stop here. Another row is in the way."
 msgstr "रांगा इथे थांबतात. आड दुसरी रांग आहे."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:76
+#: src/copy/studio-panels-row.ts:77
 msgid "The rows stop here. In the way: {thing}."
 msgstr "रांगा इथे थांबतात. आड येत आहे: {thing}."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:72
+#: src/copy/studio-panels-row.ts:73
 msgid "The rows stop here. This is the edge gap."
 msgstr "रांगा इथे थांबतात. हे कडेचे अंतर आहे."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:71
+#: src/copy/studio-panels-row.ts:72
 msgid "The rows stop here. This is the edge of the roof."
 msgstr "रांगा इथे थांबतात. ही छताची कड आहे."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:77
+#: src/copy/studio-panels-row.ts:78
 msgid "The rows stop here. This must open to the sky: {thing}."
 msgstr "रांगा इथे थांबतात. हे आकाशाकडे उघडे राहिले पाहिजे: {thing}."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:74
+#: src/copy/studio-panels-row.ts:75
 msgid "The rows stop here. You keep this place free."
 msgstr "रांगा इथे थांबतात. ही जागा तुम्ही मोकळी ठेवली आहे."
 
@@ -27602,12 +27608,12 @@ msgid "There is activity on this record — none of it is of the kinds you have 
 msgstr "या रेकॉर्डवर हालचाल आहे — पण त्यातली कोणतीही तुम्ही निवडलेल्या प्रकारांची नाही."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:64
+#: src/copy/studio-panels-row.ts:65
 msgid "There is no free place for it on this roof."
 msgstr "या छतावर त्यासाठी रिकामी जागा नाही."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:79
+#: src/copy/studio-panels-row.ts:80
 msgid "There is no free place for them on this roof."
 msgstr "या छतावर त्यांच्यासाठी रिकामी जागा नाही."
 
@@ -28227,7 +28233,7 @@ msgid "This roof is in the shade"
 msgstr "हे छत सावलीत आहे"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:55
+#: src/copy/studio-panels-row.ts:56
 msgid "This roof takes no panels."
 msgstr "या छतावर पॅनेल बसत नाहीत."
 
@@ -28237,7 +28243,7 @@ msgid "This roof’s material holds no panels."
 msgstr "या छताच्या साहित्यावर पॅनेल लागत नाहीत."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:63
+#: src/copy/studio-panels-row.ts:64
 msgid "This row is locked."
 msgstr "ही रांग लॉक आहे."
 
@@ -28245,6 +28251,11 @@ msgstr "ही रांग लॉक आहे."
 #: src/copy/catalog-import-rows.ts:40
 msgid "This row names no brand or model — fix it in your file, or leave it out."
 msgstr "या ओळीत ब्रँड किंवा मॉडेल नाही — ती तुमच्या फाइलमध्ये दुरुस्त करा, किंवा वगळा."
+
+#. js-lingui-explicit-id
+#: src/copy/studio-panels-row.ts:44
+msgid "This row shades the solar water heater in winter."
+msgstr "हिवाळ्यात ही रांग सोलर वॉटर हीटरवर सावली पाडते."
 
 #. js-lingui-explicit-id
 #: src/copy/catalog-import-rows.ts:124
@@ -28410,7 +28421,7 @@ msgid "Tiles on RCC"
 msgstr "RCC वर कौले"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:47
+#: src/copy/studio-panels-row.ts:48
 msgid "Tilt"
 msgstr "कल"
 
@@ -29840,7 +29851,7 @@ msgid "Voltage temperature coefficient (%/°C)"
 msgstr "व्होल्टेज तापमान गुणांक (%/°C)"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-row.ts:91
+#: src/copy/studio-panels-row.ts:92
 #: src/copy/studio-sun.ts:46
 msgid "W"
 msgstr "प"

@@ -126,20 +126,14 @@ export function roofStepViewOf(at: RoofStepViewFacts): Omit<RoofStepView, keyof 
   };
 }
 
-/** The steps that show a picked roof's handles: its own alone. */
-const SHOWS_HANDLES: Readonly<Record<StepInHand, boolean>> = {
-  roof: true,
-  objects: false,
-  panels: false,
-};
+/** What the Roof step alone shows: a picked roof's handles, and a roof as it is drawn or typed. */
+const ROOF_STEP_ALONE = { handlesRoof: null, draft: null, sizeCard: null } as const;
 
 /**
  * The roof step's view as the step in hand shows it: a later step shows no roof's handles, dots or
- * turn (`T-M05-003`), and the roof picked waits for the Roof step.
+ * turn (`T-M05-003`), and the roof picked, or one half drawn, waits for the Roof step.
  */
-export function roofViewIn<V extends { readonly handlesRoof: number | null }>(
+export const roofViewIn = <V extends Pick<RoofStepView, keyof typeof ROOF_STEP_ALONE>>(
   view: V,
   step: StepInHand,
-): V {
-  return SHOWS_HANDLES[step] || view.handlesRoof === null ? view : { ...view, handlesRoof: null };
-}
+): V => (step === 'roof' ? view : { ...view, ...ROOF_STEP_ALONE });

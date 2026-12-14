@@ -1,7 +1,7 @@
 'use client';
 import { type FootHolder, type StudioScreen, useRoadSight } from '@heliogrid/data/react';
 import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
-import type { GroundBox } from '../components/camera-poses';
+import type { GroundBox, SceneFit } from '../components/camera-poses';
 import type { FrameKept } from '../components/camera-reveal';
 import { panelFrames } from '../components/canvas-foot';
 import type { StudioDrive } from '../components/StudioCameraRig';
@@ -13,6 +13,7 @@ import { usePanelsFrame } from './use-panels-frame';
 import { useRowFrame } from './use-row-frame';
 import { useFrameFit } from './use-studio-slices';
 import { useThingReveal } from './use-thing-reveal';
+import { useWayUpReveal } from './use-way-up-reveal';
 
 /**
  * What the canvas asks the camera to frame (`StudioCanvas`): a roof that closes is framed in the
@@ -48,13 +49,15 @@ export function useCanvasFrame(
   const facesFrame = useFacesFrame(roofStep, free);
   const sight = useRoadSight(studio.road, studio.view);
   const check = useCheckFrame(studio);
-  const rowClose = useRowFrame(studio, drive, free);
+  const rowClose = useRowFrame(studio, drive, free, frame);
   const thing = useThingReveal(studio, frame, free.bottom);
   const inPanels = studio.step === 'panels';
   const panelsOpen = footHolder === 'panels';
-  const onRow = rowInHand(studio);
+  const onOne = keepsOne(studio);
+  const aimM = aimHeightOf(studio, later, inPanels);
+  const wayUp = useWayUpReveal(studio.panels, aimM, free.bottom);
   const pages = card === REST ? null : card;
-  const panels = usePanelsFrame(inPanels, panelsOpen, pages, onRow, free, frame);
+  const panels = usePanelsFrame(inPanels, panelsOpen, pages, onOne, free, frame);
   const frameOn = useNewestFrame([
     sheetFraming,
     typingFrame,
@@ -66,6 +69,7 @@ export function useCanvasFrame(
     check?.ask ?? null,
     rowClose?.ask ?? null,
     thing?.on ?? null,
+    wayUp?.on ?? null,
   ]);
   // A later frame ends the landing, so the camera never flies back to it when that frame clears.
   const { landed } = studio.own;
@@ -74,26 +78,31 @@ export function useCanvasFrame(
     if (landed !== null && frameOn !== landed) landingDone();
   }, [frameOn, landed, landingDone]);
   const [fit, roofReveal] = useFrameFit(studio, frameOn, [closed, sheetFraming]);
-  const reveal = [thing, rowClose?.reveal].find((each) => each?.on === frameOn) ?? roofReveal;
+  const reveal =
+    [thing, rowClose?.reveal, wayUp].find((each) => each?.on === frameOn) ?? roofReveal;
   // Its own box: the road view's house, a thing checked one by one, the row whose panels are changed.
   const sightBox = sight == null ? null : { ask: sight.ask, box: sight.box, upM: null };
   const own = [sightBox, check, rowClose].find((each) => each !== null && frameOn === each.ask);
   const box = own?.box ?? null;
-  const near = later;
-  const close = inPanels;
   // A thing checked is looked at its middle height; every other frame at the roofs' top.
-  const upM = own?.upM ?? aimHeightOf(studio, later, close);
-  const rigFit = useMemo(() => {
-    const framed = box === null ? fit : { ...box, upM };
-    return framed === null || !near ? framed : { ...framed, upM, near, close };
-  }, [box, fit, upM, near, close]);
-  // A row in hand stays under the finger as its bar gives way to its numbers: only its own frame moves it.
-  const heldView = inPanels && onRow ? FIRM : studio.heldView;
+  const upM = own?.upM ?? aimM;
+  const dropM = dropOf(studio);
+  const rigFit = useMemo(
+    () => rigFitOf(box, fit, { upM, dropM, near: later, close: inPanels }),
+    [box, fit, upM, dropM, later, inPanels],
+  );
+  // A row in hand, or a place just shown, stays under the finger as the foot under it changes: only its own
+  // frame moves it.
+  const heldView = inPanels && onOne ? FIRM : studio.heldView;
   return { fit, rigFit, reveal, frameOn, kept, free, heldView };
 }
 
 /** One row is in hand; several are picked on the whole roofs. */
 const rowInHand = ({ panels: { row, picking } }: StudioScreen): boolean => row !== null && !picking;
+
+/** The camera keeps one thing in view itself: the row in hand, or the place where people come up. */
+const keepsOne = (studio: StudioScreen): boolean =>
+  rowInHand(studio) || (studio.panels.wayUp?.places.length ?? 0) > 0;
 
 const FIRM: NonNullable<StudioScreen['heldView']> = { clear: null };
 
@@ -123,6 +132,23 @@ function aimHeightOf(studio: StudioScreen, later: boolean, close: boolean): numb
   if (!later) return studio.fitUpM;
   if (close && studio.view === 'top') return 0;
   return Math.max(0, ...studio.scene.levels.map((level) => level.topM));
+}
+
+/** How far the lowest roof's top lies under the tallest one's; from straight above nothing shows of it. */
+function dropOf({ view, scene }: StudioScreen): number {
+  const tops = scene.levels.map((level) => level.topM);
+  return view === 'top' || tops.length === 0 ? 0 : Math.max(...tops) - Math.min(...tops);
+}
+
+/** What the camera frames: one thing's own box, or the roofs. */
+function rigFitOf(
+  own: GroundBox | null,
+  roofs: SceneFit | null,
+  { upM, dropM, near, close }: Required<Pick<SceneFit, 'upM' | 'dropM' | 'near' | 'close'>>,
+): SceneFit | null {
+  if (own !== null) return near ? { ...own, upM, near, close } : { ...own, upM };
+  if (roofs === null || !near) return roofs;
+  return { ...roofs, upM, near, close, dropM: close ? dropM : 0 };
 }
 
 /**

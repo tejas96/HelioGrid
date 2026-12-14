@@ -1,5 +1,7 @@
 import type { Coordinate } from '../format/areas';
 import type { PanelMarketFacts } from '../format/panel-facts';
+import type { GroundPoint } from './ground';
+import { fillFrame, groundAt } from './panel-fill-ground';
 import { sunAt } from './sun';
 
 /**
@@ -21,13 +23,19 @@ const LEAST_SUN_DEG = 1;
 
 export type WinterGap = (riseM: number, turnDeg: number) => number;
 
-/**
- * How far the shade reaches behind a row whose high edge stands `riseM` over the next row's low edge,
- * its low edge looking `turnDeg`: the gap that keeps the next row out of it, however long.
- */
-export function winterShadeOf(place: Coordinate, facts: PanelMarketFacts, year: number): WinterGap {
+/** The sun at one of those hours: how far a metre of height throws its shade, and where it stands. */
+interface WinterSun {
+  readonly run: number;
+  readonly azimuth: number;
+}
+
+function winterSunsOf(
+  place: Coordinate,
+  facts: PanelMarketFacts,
+  year: number,
+): readonly WinterSun[] {
   const month = place.latitude >= 0 ? DECEMBER : JUNE;
-  const suns: { readonly run: number; readonly azimuth: number }[] = [];
+  const suns: WinterSun[] = [];
   const { from, to } = facts.winterHours;
   for (let hour = from; hour <= to + 1e-9; hour += STEP_H) {
     const at =
@@ -39,7 +47,12 @@ export function winterShadeOf(place: Coordinate, facts: PanelMarketFacts, year: 
       azimuth: sun.azimuthDegrees * RADIANS,
     });
   }
-  return (riseM, turnDeg) => {
+  return suns;
+}
+
+const shadeBy =
+  (suns: readonly WinterSun[]): WinterGap =>
+  (riseM, turnDeg) => {
     if (riseM <= 0) return 0;
     const turn = turnDeg * RADIANS;
     return suns.reduce(
@@ -47,11 +60,45 @@ export function winterShadeOf(place: Coordinate, facts: PanelMarketFacts, year: 
       0,
     );
   };
-}
+
+const gapBy =
+  (suns: readonly WinterSun[], { winterGapRises }: PanelMarketFacts): WinterGap =>
+  (riseM, turnDeg) =>
+    Math.max(0, Math.min(shadeBy(suns)(riseM, turnDeg), riseM * winterGapRises));
+
+/**
+ * How far the shade reaches behind a row whose high edge stands `riseM` over the next row's low edge,
+ * its low edge looking `turnDeg`: the gap that keeps the next row out of it, however long.
+ */
+export const winterShadeOf = (
+  place: Coordinate,
+  facts: PanelMarketFacts,
+  year: number,
+): WinterGap => shadeBy(winterSunsOf(place, facts, year));
 
 /** The gap a layout keeps behind such a row: clear of that shade, and never more than the market's longest. */
-export function winterGapOf(place: Coordinate, facts: PanelMarketFacts, year: number): WinterGap {
-  const shadeOf = winterShadeOf(place, facts, year);
-  return (riseM, turnDeg) =>
-    Math.max(0, Math.min(shadeOf(riseM, turnDeg), riseM * facts.winterGapRises));
+export const winterGapOf = (place: Coordinate, facts: PanelMarketFacts, year: number): WinterGap =>
+  gapBy(winterSunsOf(place, facts, year), facts);
+
+/**
+ * Where a metre of height throws its shade through those hours, for rows that look `turnDeg`: straight
+ * back as far as a layout's gap, then sun by sun, none farther than the market's longest gap.
+ */
+export function winterThrowsOf(
+  place: Coordinate,
+  facts: PanelMarketFacts,
+  year: number,
+): (turnDeg: number) => readonly GroundPoint[] {
+  const suns = winterSunsOf(place, facts, year);
+  const gapOf = gapBy(suns, facts);
+  return (turnDeg) => {
+    const frame = fillFrame(turnDeg);
+    const bySun = suns.map(({ run, azimuth }) => {
+      const off = azimuth - turnDeg * RADIANS;
+      const [along, back] = [-run * Math.sin(off), run * Math.cos(off)];
+      const share = Math.min(1, facts.winterGapRises / Math.max(Math.abs(along), Math.abs(back)));
+      return groundAt(frame, along * share, back * share);
+    });
+    return [groundAt(frame, 0, gapOf(1, turnDeg)), ...bySun];
+  };
 }

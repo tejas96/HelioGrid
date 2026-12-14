@@ -79,6 +79,8 @@ export interface StudioMovesParts {
   readonly toStep: StudioMoves['toStep'];
   /** The way back of the step in hand, before what is open over the studio (`ObjectsMoves['back']`). */
   readonly stepBack: () => boolean;
+  /** Back to the step that led here, once nothing is open; `false` where none did. */
+  readonly tripBack: () => boolean;
   /** Something of the Panels step stands open at the foot. */
   readonly panelsOpen: boolean;
   /** Measure: while it runs the way back closes it first. */
@@ -161,7 +163,7 @@ export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
       // The step's own panel, job and pick stand over LiDAR, under the strip's own parts.
       if (!open.measuring && !stripOnTop(open) && parts.stepBack()) return true;
       // The top thing open closes, in the one order the foot is held in (`studioOnTop`).
-      return studioBack({
+      const closed = studioBack({
         ...open,
         closeLineUp: () => lineUpBack(parts.lineUp),
         closeLidar: () => void lidar.back(),
@@ -182,6 +184,7 @@ export function useStudioScreenMoves(parts: StudioMovesParts): StudioMoves {
         panelsBack: () => void parts.stepBack(),
         act,
       });
+      return closed || parts.tripBack();
     },
   });
 }

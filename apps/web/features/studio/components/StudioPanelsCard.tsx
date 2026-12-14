@@ -218,8 +218,10 @@ function CardFoot({ lines, tucked, ...facts }: CardFacts & { lines: boolean; tuc
   const said = { card, moves, words: words.panel, phone, units };
   const line = lines || tucked || card.lines.length === 0 ? null : <CardLine {...said} />;
   // A phone has no room for what they do for the customer beside More room, nor beside the rows' switch,
-  // where it stands with what they make.
+  // where it stands with what they make; no screen has it for the words beside the switch, so they stand
+  // over it and the card keeps its height.
   const keeps = !lines && card.change?.keeps != null;
+  const over = phone || keeps;
   const makes = (
     <span className="hg-panels-makes">
       <CardFigures {...said} />
@@ -228,14 +230,14 @@ function CardFoot({ lines, tucked, ...facts }: CardFacts & { lines: boolean; tuc
   );
   return (
     <>
-      {phone ? (
+      {over ? (
         <span className="hg-panels-said">
           {makes}
           {line}
         </span>
       ) : null}
       <div className="hg-panels-foot">
-        {phone ? (
+        {over ? (
           (card.more === null || lines) && !keeps ? (
             <span className="hg-panels-said">
               <CardCover {...said} />

@@ -10,7 +10,14 @@ import type {
 import { objectGapTyped } from '@heliogrid/data/react';
 import { type MeasurementSystem, SAFETY_KINDS, type SafetyKind } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, ShellGlyph, type ShellGlyphName, useFormat } from '@heliogrid/ui';
+import {
+  Button,
+  IconButton,
+  Pressable,
+  ShellGlyph,
+  type ShellGlyphName,
+  useFormat,
+} from '@heliogrid/ui';
 import { type ReactNode, type Ref, useId } from 'react';
 import { StudioArtTile } from './StudioArtTile';
 import { type NumberEntryPick, StudioNumberLine } from './StudioNumberLine';
@@ -146,6 +153,13 @@ export function StudioPanelsSafety({ safety, ...facts }: SafetyFacts & { safety:
         onSet={safetyMoves.setWay}
       />
       <span className="hg-panels-line">{panel.walkwayGreen}</span>
+      {/* It keeps its room while it has nothing to say: the slider stays under the finger. */}
+      <span className="hg-panels-said-line" data-says={safety.newRowsOnly} aria-live="polite">
+        <span className="hg-panels-line">{panel.walkwayNewRows}</span>
+        <Pressable className="hg-panels-link" onPress={moves.changeLayout}>
+          {panel.walkwayLayout}
+        </Pressable>
+      </span>
     </section>
   );
 }

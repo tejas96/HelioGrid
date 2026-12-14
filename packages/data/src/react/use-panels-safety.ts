@@ -42,6 +42,7 @@ import type {
   SafetyMoves,
   SafetyView,
 } from './panels-safety-view';
+import { useLaidWithAnother } from './use-laid-way';
 
 /**
  * Safety and free space (`T-M05-004`, S35, R35): the walkway's width, rails along the open edges,
@@ -136,6 +137,8 @@ export function usePanelsSafety(input: SafetyInput) {
   const drawing = useHeldNow<SafetyHeld>();
   const railing = foot?.kind === 'draw' && foot.what === 'rail';
   const open = useOpenStretches(input, railing || input.speaksOfEdges);
+  const keptM = document === null ? 0 : wayOf(document, panel);
+  const newRowsOnly = useLaidWithAnother(document, keptM);
   const roofOf = (on: string) => document?.roofs.find(({ id }) => id === on);
 
   const view = useMemo((): SafetyView | null => {
@@ -143,7 +146,7 @@ export function usePanelsSafety(input: SafetyInput) {
     const { rows } = panelsOf(document);
     const on = rows[0]?.on ?? document.roofs[0]?.id;
     const roof = document.roofs.find(({ id }) => id === on);
-    const value = way.shown ?? wayOf(document, panel);
+    const value = way.shown ?? keptM;
     const slide: LengthOnSlider = {
       value,
       min: Math.min(panel.personM, value),
@@ -151,14 +154,14 @@ export function usePanelsSafety(input: SafetyInput) {
       step: WAY.step,
     };
     return {
-      way: slide,
+      ...{ way: slide, newRowsOnly },
       edgeGap:
         roof === undefined
           ? null
           : { roof: roof.id, metres: roof.setback?.metres ?? input.facts.setbackM },
       counts: countsOf(document),
     };
-  }, [foot, document, way.shown, panel, input.facts]);
+  }, [foot, document, way.shown, keptM, newRowsOnly, panel, input.facts]);
   const draw = useMemo((): SafetyDrawView | null => {
     if (foot?.kind !== 'draw' || document === null) return null;
     return { what: foot.what, open: open.length, count: countsOf(document)[foot.what] };

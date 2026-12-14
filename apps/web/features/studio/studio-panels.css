@@ -41,8 +41,11 @@
   gap: var(--sp-3);
   min-block-size: 0;
   min-inline-size: 0;
-  padding-inline: var(--sp-3);
-  /* A card taller than its room scrolls inside, its acts at its end. */
+  /* It scrolls inside where the card is taller than its room, its acts at its end. The card's own edge is its
+     room too: no tall letter of a title is cut there, and a button's finger room alone never scrolls it. */
+  margin-block: calc(-1 * var(--sp-3));
+  padding: var(--sp-3);
+  border-radius: inherit;
   overflow: hidden auto;
   scrollbar-width: none;
 }

@@ -6,6 +6,7 @@ import type { OfferWork } from './panel-offers';
 import type { RoofAsk } from './panel-offers-ask';
 import type { PanelRoom } from './panel-room';
 import { panelSizeOf, type RowLay } from './panel-rows';
+import { sameTurn } from './panel-work-lines';
 import { standingOf } from './panel-work-room';
 import type { PanelKind, PanelRow } from './panels';
 import { shapeOf } from './roof-polygons';
@@ -23,16 +24,8 @@ interface Beside {
 }
 
 const RADIANS = Math.PI / 180;
-const FULL_TURN = 360;
-/** Rows within this of one direction run side by side. */
-const SAME_TURN_DEG = 2;
 /** A place this far past a row's end still lies behind it. */
 const PAST_END_M = 0.3;
-
-const sameTurn = (a: number, b: number): boolean => {
-  const apart = Math.abs(a - b) % FULL_TURN;
-  return Math.min(apart, FULL_TURN - apart) <= SAME_TURN_DEG;
-};
 
 /** Why the strip between the row before a place and the row behind it is free; `null` where none is. */
 export function betweenRows({

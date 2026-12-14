@@ -6,6 +6,7 @@ import { type Reveal, revealRoomPx } from '../components/camera-reveal';
 import type { StudioDrive } from '../components/StudioCameraRig';
 import { pointerScaleAt } from '../snap-reach';
 import type { ChromeRoom } from './use-chrome-room';
+import { useMapMoved } from './use-map-moved';
 
 /** The ground past the row's ends the camera frames, in metres. */
 const ROOM_M = 1;
@@ -155,13 +156,14 @@ function letGo(was: RowFrame | null): RowFrame | null {
  * The camera keeps the row in hand in view (`T-M05-004`, S23, S24), whole, with its arrows and its degrees,
  * whatever stood open before: it comes close to a row thinner than a finger and to one whose panels are
  * taken out and put in, and moves as little as it must for any other. It asks as the row is picked, as its
- * numbers open and as the foot under it changes, never once a hand has dragged it. Let go, the roofs are
+ * numbers open and as the foot under it changes, never once a hand has dragged it or moved the map. Let go, the roofs are
  * whole in view again where the camera had come close; else the map stays.
  */
 export function useRowFrame(
   studio: StudioScreen,
   drive: RefObject<StudioDrive | null>,
   room: ChromeRoom,
+  map: RefObject<HTMLElement | null>,
 ): RowFrame | null {
   const { row, picking } = studio.panels;
   // Several rows are picked on the whole roofs.
@@ -184,7 +186,7 @@ export function useRowFrame(
       return;
     }
     const before = asked.current?.key === key ? asked.current : null;
-    if (before?.dragged === true) return;
+    if (before !== null && (before.dragged || moved.current)) return;
     if (before?.close === true) {
       // The foot has another height and the camera may still fly: the same frame, in the room there is.
       setFrame((was) => (was === null ? was : { ...was, ask: {} }));
@@ -195,5 +197,7 @@ export function useRowFrame(
     if (next === null) return;
     setFrame((was) => ({ ...next, close: next.close || was?.close === true }));
   }, [key, drive, room.bottom, room.start]);
+  // After the ask above: a row newly in hand, or its numbers opened, forgets the person's own move.
+  const moved = useMapMoved(map, key !== null, key);
   return frame;
 }

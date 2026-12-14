@@ -55,8 +55,9 @@ export function studioFocusOf(input: StudioFocusFacts): (phone: boolean) => Focu
   const { saving } = input;
   return (phone) =>
     focusOf({
+      // A drawing left in hand waits for the Roof step: it takes no part from another step.
       // Beside its button a panel moves nothing else; at a phone's foot it takes the tools' place.
-      job: studioJobOf(input.job, {
+      job: studioJobOf(input.step === 'roof' ? input.job : 'looking', {
         ...input.open,
         menu: phone && input.open.menu,
         lineUp: input.open.lining,

@@ -43,3 +43,12 @@ export function pointerMoves(
     drag: (at, scale) => act({ kind: 'drag', at, ...reachOf(scale) }),
   };
 }
+
+/** The length in the box kept, as a tap beside it keeps it; `false` while it asks, or cannot stand. */
+export const lengthKeeper =
+  (act: (event: RoofStepEvent) => void, step: RefObject<RoofStepState>, units: MeasurementSystem) =>
+  (): boolean => {
+    if (step.current.kind === 'sizing')
+      act({ kind: 'tap', at: { east: 0, north: 0 }, system: units });
+    return step.current.kind !== 'sizing';
+  };

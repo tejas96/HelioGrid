@@ -3,7 +3,7 @@ import { boxHolds, type GroundBox, type GroundPoint, ringBox } from './ground';
 import type { Quad } from './panel-quads';
 import type { RoomInput } from './panel-room-blocks';
 import { panelSizeOf, rowLayOf } from './panel-rows';
-import { panelWayOf } from './panel-way';
+import { panelWayOf, type WayRead } from './panel-way';
 import { waysOnto } from './panel-way-edges';
 import {
   besidePanel,
@@ -153,46 +153,64 @@ const corners = ({ west, east, south, north }: GroundBox): readonly GroundPoint[
   { east, north },
 ];
 
-/**
- * Whether new panels on a wide roof close nothing off, read on the ground round them; `false` too where
- * that ground does not say it, and on a roof read whole as soon.
- */
-export function staysNear(on: StandingOn, added: readonly Quad[]): boolean {
-  const whole = roofBoxOf(on);
-  if (!isWide(whole) || added.length === 0) return false;
-  const round = added.flat();
-  return [NEAR_M, on.input.panel.crossWayM.along + PAST_WAY_M].some((metres) => {
-    const part = ringBox(round, metres);
-    const { thingWayM } = on;
-    return (
-      !boxHolds(part, whole) &&
-      staysIn(on, added, part, null) &&
-      (thingWayM === undefined || staysIn(on, added, part, thingWayM))
-    );
-  });
-}
+/** A roof over this, in square metres, is never walked whole for a panel or two: it takes a person's time. */
+const WHOLE_MOST_M2 = 10_000;
 
-/** The whole roof walked as it stands, then with one panel more: whether that one closes nothing off. */
-function walkedWhole({ input, roof, rows, kinds }: StandingOn): (quad: Quad) => boolean {
-  const old = cellsWalked(rows, kinds).map(({ quad }) => quad);
-  const before = panelWayOf({ ...input, roof, panels: old }, 0);
-  const [shut, shutThings] = [new Set(before.shut), new Set(before.shutThings)];
-  return (quad) => {
-    const now = panelWayOf({ ...input, roof, panels: [...old, quad] }, 0);
-    return now.shut.every((i) => shut.has(i)) && now.shutThings.every((id) => shutThings.has(id));
+/** The whole roof walked as it stands, when it is first asked for. */
+function walkedNow({ input, roof, rows, kinds }: StandingOn) {
+  let now: { readonly old: readonly Quad[]; readonly way: WayRead } | null = null;
+  return () => {
+    if (now === null) {
+      const old = cellsWalked(rows, kinds).map(({ quad }) => quad);
+      now = { old, way: panelWayOf({ ...input, roof, panels: old }, 0) };
+    }
+    return now;
   };
 }
-/** A roof over this, in square metres, is never walked whole for one panel: it takes a person's time. */
-const WHOLE_MOST_M2 = 10_000;
+
+/**
+ * Asked of new panels on a wide roof: whether they close nothing off, read on the ground round them;
+ * `false` too where that ground does not say it, and on a roof read whole as soon. A person must get to
+ * each of their places now: floor the rows had closed off before joins nothing.
+ */
+export function stayingNear(
+  on: StandingOn,
+  now = walkedNow(on),
+): (added: readonly Quad[]) => boolean {
+  const whole = roofBoxOf(on);
+  const { thingWayM } = on;
+  const gotTo = (quad: Quad) => {
+    const { grid, seen } = now().way.walked;
+    return besidePanel({ grid, halfM: 0 }, quad).some((square) => seen[square] === 1);
+  };
+  return (added) => {
+    if (!isWide(whole) || added.length === 0) return false;
+    const round = added.flat();
+    const stays = [NEAR_M, on.input.panel.crossWayM.along + PAST_WAY_M].some((metres) => {
+      const part = ringBox(round, metres);
+      return (
+        !boxHolds(part, whole) &&
+        staysIn(on, added, part, null) &&
+        (thingWayM === undefined || staysIn(on, added, part, thingWayM))
+      );
+    });
+    return stays && (areaOf(whole) > WHOLE_MOST_M2 || added.every(gotTo));
+  };
+}
 
 /** Asked of one panel after another: whether it closes nothing off that a person can reach now. */
 export function closesNothing(on: StandingOn): (quad: Quad) => boolean {
-  const box = roofBoxOf(on);
-  let whole: ((quad: Quad) => boolean) | null = null;
+  const { input, roof } = on;
+  const now = walkedNow(on);
+  const near = stayingNear(on, now);
   return (quad) => {
-    if (staysNear(on, [quad])) return true;
-    if (areaOf(box) > WHOLE_MOST_M2) return false;
-    whole ??= walkedWhole(on);
-    return whole(quad);
+    if (near([quad])) return true;
+    if (areaOf(roofBoxOf(on)) > WHOLE_MOST_M2) return false;
+    const { old, way } = now();
+    const then = panelWayOf({ ...input, roof, panels: [...old, quad] }, 0);
+    return (
+      then.shut.every((i) => way.shut.includes(i)) &&
+      then.shutThings.every((id) => way.shutThings.includes(id))
+    );
   };
 }

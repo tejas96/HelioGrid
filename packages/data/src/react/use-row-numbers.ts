@@ -65,7 +65,13 @@ export function useRowNumbers(
     });
     const tooHigh = own.some((each) => tooHighForBlocks(design.document, each));
     return {
-      ...{ numbers, forAll, shade: rowsShadeOf(ready, all), tall, tooHighForBlocks: tooHigh },
+      ...{
+        numbers,
+        forAll,
+        shade: rowsShadeOf(ready, all, forAll),
+        tall,
+        tooHighForBlocks: tooHigh,
+      },
       ...{ sloped, southern },
     };
   }, [open, ready, held, forAll, many]);

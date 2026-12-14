@@ -41,6 +41,7 @@ const ROW = {
   shades: /*i18n*/ {
     id: '{count, plural, one {# row shades the next in winter. It needs {gap}.} other {# rows shade the next in winter. They need {gap}.}}',
   },
+  heater: /*i18n*/ { id: 'This row shades the solar water heater in winter.' },
 } as const;
 
 const NUMBER = {
@@ -133,6 +134,7 @@ export function studioPanelsRowWords(t: T, kindName: (kind: ObjectKind) => Trans
     rowForAll: t(ROW.forAll),
     rowsClear: (from: string, to: string, date: string) => t(ROW.clear, { from, to, date }),
     rowsShade: (count: number, gap: string) => t(ROW.shades, { count, gap }),
+    rowShadesHeater: t(ROW.heater),
     rowStop: (
       why: keyof typeof STOP,
       thing: ObjectKind | null,

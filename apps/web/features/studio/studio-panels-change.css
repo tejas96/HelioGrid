@@ -7,11 +7,11 @@
   padding-inline: var(--sp-3);
 }
 
-/* More roofs than fit in one line slide under the finger. */
+/* More roofs than fit in one line slide under the finger, sideways alone. */
 .hg-panels-roofs {
   display: flex;
   min-inline-size: 0;
-  overflow-x: auto;
+  overflow: auto hidden;
   scrollbar-width: none;
 }
 

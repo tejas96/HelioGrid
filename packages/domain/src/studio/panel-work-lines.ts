@@ -1,6 +1,7 @@
-import { savedPoint } from './ground';
-import { alongOf, backOf, type FillFrame } from './panel-fill-ground';
-import { panelSizeOf, rowLayOf } from './panel-rows';
+import { type GroundPoint, savedPoint } from './ground';
+import { alongOf, backOf, type FillFrame, fillFrame, groundAt } from './panel-fill-ground';
+import type { RowDraft } from './panel-layout';
+import { panelSizeOf, type RowGround, type RowLay, rowLayOf } from './panel-rows';
 import type { PanelKind, PanelRow } from './panels';
 
 /** Rows of one roof one behind the other (`T-M05-004`): how far each stands from the next, and moved to a gap. */
@@ -15,6 +16,7 @@ export interface RowInLine {
 }
 
 const HALF_TURN = 180;
+const FULL_TURN = 360;
 /** Rows within this of one line run side by side. */
 const SAME_LINE_DEG = 2;
 /** Rows that pass each other by less than this do not stand one behind the other, in metres. */
@@ -25,6 +27,15 @@ export const sameLine = (a: number, b: number): boolean => {
   const apart = Math.abs(a - b) % HALF_TURN;
   return Math.min(apart, HALF_TURN - apart) <= SAME_LINE_DEG;
 };
+/** Whether two rows look the same way. */
+export const sameTurn = (a: number, b: number): boolean => {
+  const apart = Math.abs(a - b) % FULL_TURN;
+  return Math.min(apart, FULL_TURN - apart) <= SAME_LINE_DEG;
+};
+
+/** Whether two rows stand one behind the other: they pass each other along their lines. */
+export const passes = (a: RowInLine, b: RowInLine): boolean =>
+  Math.min(a.to, b.to) - Math.max(a.from, b.from) > PASS_M;
 
 /**
  * How far each row moves back where the `stays`-th one stays: those behind it back, those before it on,
@@ -37,8 +48,6 @@ export function movesFrom(
   exact: boolean,
 ): readonly number[] {
   const at = rows.map(({ front }) => front);
-  const passes = (a: RowInLine, b: RowInLine) =>
-    Math.min(a.to, b.to) - Math.max(a.from, b.from) > PASS_M;
   const reach = (i: number, others: readonly number[], placeOf: (j: number) => number) => {
     const row = rows[i] as RowInLine;
     return others.filter((j) => passes(row, rows[j] as RowInLine)).map(placeOf);
@@ -88,3 +97,58 @@ export const rowsShifted = (
     const at = { east: row.at.east + back.east * step, north: row.at.north + back.north * step };
     return { ...row, at: savedPoint(at), setBy: 'person' };
   });
+
+/** A row whose end is this near along another's line stands beside it, in metres. */
+const BESIDE_M = 3;
+/** How far along that line a free place is looked for, and in which steps, in metres. */
+const ALONG_M = 1.2;
+const ALONG_STEP_M = 0.1;
+/** Two tables measure the same within this, in metres. */
+const SAME_SIZE_M = 0.01;
+
+/** What a row put down is lined up with: the rows of its roof, and the ground it stands on. */
+export interface LinedWith {
+  readonly rows: readonly PanelRow[];
+  readonly kinds: readonly PanelKind[];
+  readonly ground: RowGround;
+}
+
+/**
+ * The places that bring a row put down in line with the rows of its own size it stands beside, its low
+ * edge on the line of theirs: for each of those rows, the nearest place first. None where it stands in
+ * line already.
+ */
+export function placesInLine(
+  row: RowDraft,
+  lay: RowLay,
+  { rows, kinds, ground }: LinedWith,
+): readonly (readonly GroundPoint[])[] {
+  const frame = fillFrame(row.turnDeg);
+  const [u, v] = [alongOf(frame, row.at), backOf(frame, row.at)];
+  const beside = rows.flatMap((other) => {
+    if (other.form !== row.form || !sameTurn(other.turnDeg, row.turnDeg)) return [];
+    const off = backOf(frame, other.at) - v;
+    const spec = kinds.find((kind) => kind.id === other.kind)?.spec;
+    const size = spec === undefined ? null : panelSizeOf(spec, other.way);
+    if (Math.abs(off) > lay.deepM / 2 || size === null) return [];
+    const its = rowLayOf(other, size, ground);
+    const alike =
+      Math.abs(its.deepM - lay.deepM) < SAME_SIZE_M &&
+      Math.abs(its.size.alongM - lay.size.alongM) < SAME_SIZE_M;
+    const along = alongOf(frame, other.at) - u;
+    const apart = Math.abs(along) - (its.wideM + lay.wideM) / 2;
+    if (!alike || apart > BESIDE_M) return [];
+    // Against its end, a panel's gap between them.
+    return [{ off, touch: Math.sign(along) * (apart - row.gap.metres) }];
+  });
+  if (beside.some(({ off }) => Math.abs(off) < SAME_SIZE_M)) return [];
+  const steps = Math.round(ALONG_M / ALONG_STEP_M);
+  const evenly = Array.from({ length: 2 * steps + 1 }, (_, i) => (i - steps) * ALONG_STEP_M);
+  return beside
+    .sort((a, b) => Math.abs(a.off) - Math.abs(b.off))
+    .map(({ off, touch }) =>
+      [...evenly, ...(Math.abs(touch) <= ALONG_M ? [touch] : [])]
+        .sort((a, b) => Math.abs(a) - Math.abs(b))
+        .map((step) => savedPoint(groundAt(frame, u + step, v + off))),
+    );
+}

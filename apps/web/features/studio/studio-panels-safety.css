@@ -7,6 +7,11 @@
   padding-inline: var(--sp-3);
 }
 
+/* That only new rows keep the walkway's width: its room stays while there is nothing to say. */
+.hg-panels-card[data-part="safety"] > .hg-panels-said-line[data-says="false"] {
+  visibility: hidden;
+}
+
 .hg-art-tile svg {
   inline-size: calc(var(--sp-16));
   block-size: auto;

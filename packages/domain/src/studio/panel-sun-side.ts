@@ -1,10 +1,20 @@
+import type { Coordinate } from '../format/areas';
+import type { PanelMarketFacts } from '../format/panel-facts';
+import { equatorBearing } from './compass';
+import type { StudioDocument } from './document';
 import type { GroundPoint } from './ground';
+import { objectsOf } from './objects-edit';
 import { alongOf, backOf, fillFrame, groundAt } from './panel-fill-ground';
 import type { PanelLie } from './panel-layout';
 import { turnOn } from './panel-offers-ask';
+import { meetsShape } from './panel-quads';
 import type { PanelRoom } from './panel-room';
-import type { RoomBlock } from './panel-room-blocks';
-import type { WinterGap } from './panel-winter-gap';
+import { type RoomBlock, thingRing } from './panel-room-blocks';
+import { type RowLay, rowCorners } from './panel-rows';
+import { type WinterGap, winterGapOf } from './panel-winter-gap';
+import type { PanelRow } from './panels';
+import { needsSun } from './panels-cut';
+import { objectSwitchOf } from './site-objects';
 
 /**
  * The sun side of a thing that needs the sun itself, a water heater (`T-M05-004`): no row offered stands
@@ -44,6 +54,9 @@ interface SunWork {
   readonly winterGap: WinterGap;
 }
 
+/** The sun side of one thing, with the gap it is kept to. */
+export type SunSide = RoomBlock & { readonly gapM: number };
+
 /**
  * The ground a flat roof's rows keep off by their high edge, so they shade nothing that needs the sun, each
  * with its gap. Rows that look east or west keep it square to the house.
@@ -53,7 +66,7 @@ export function sunSidesOn(
   room: PanelRoom,
   lie: PanelLie,
   flatOn: boolean,
-): (highM: number) => readonly (RoomBlock & { readonly gapM: number })[] {
+): (highM: number) => readonly SunSide[] {
   const things = room.side === null ? room.blocks.filter(({ sunRing }) => sunRing) : [];
   if (things.length === 0) return () => [];
   const turnDeg = turnOn(input, room, lie === 'east_west' ? 'house' : lie, flatOn);
@@ -63,4 +76,45 @@ export function sunSidesOn(
       ring: sunSideOf(sunRing, highM, turnDeg, winterGap),
       gapM: winterGap(highM, turnDeg),
     }));
+}
+
+/** The way to the sun that the rows of a roof run square to, read from one of them. */
+function sunTurnOf(turnDeg: number, latitude: number): number {
+  const off = (turn: number) => Math.cos(((turn - equatorBearing(latitude)) * Math.PI) / 180);
+  return [1, 2, 3]
+    .map((quarters) => turnDeg + quarters * QUARTER_DEG)
+    .reduce((near, turn) => (off(turn) > off(near) + 1e-9 ? turn : near), turnDeg);
+}
+
+/**
+ * Asked of the rows of a design's flat roofs: whether one stands at a place on the sun side of a thing that
+ * needs the sun, nearer than the winter gap of its own high edge.
+ */
+export function shadesSunThing({
+  document,
+  panel,
+  place,
+  year,
+}: {
+  readonly document: StudioDocument;
+  readonly panel: PanelMarketFacts;
+  readonly place: Coordinate;
+  readonly year: number;
+}): (row: Pick<PanelRow, 'on' | 'low' | 'turnDeg'>, lay: RowLay) => (at: GroundPoint) => boolean {
+  const things = objectsOf(document)
+    .filter((object) => needsSun(object) && objectSwitchOf(object, 'blocksPanels'))
+    .map((object) => ({ on: object.on, ring: thingRing(object, 0) }));
+  if (things.length === 0) return () => () => false;
+  const gap = winterGapOf(place, panel, year);
+  return (row, lay) => {
+    const highM = row.low.metres + lay.riseM;
+    const turnDeg = sunTurnOf(row.turnDeg, place.latitude);
+    const sides = things
+      .filter(({ on }) => on === row.on)
+      .map(({ ring }) => sunSideOf(ring, highM, turnDeg, gap));
+    return (at) => {
+      const corners = rowCorners({ at }, lay);
+      return sides.some((side) => meetsShape(corners, side));
+    };
+  };
 }

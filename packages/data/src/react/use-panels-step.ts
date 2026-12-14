@@ -86,7 +86,7 @@ export function usePanelsStep(input: PanelsInput): {
   const asks = useCardAsks({ ...cardInput, suns, design });
   const big = useMemo(() => document !== null && bigSite(document), [document]);
   const picking = {
-    ...{ state, catalog, own, asks: asks.asks, big, marksFirst },
+    ...{ state, catalog, own, askFor: asks.askFor, big, marksFirst },
     marksAsked: facts.netMetering.marks,
   };
   const shelf = usePickerShelf(picking);

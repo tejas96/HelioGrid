@@ -42,17 +42,17 @@ export function useStepInHand(document: StudioDocument | null): StepsInHand {
 
 /**
  * Into another step: what is open in the step left closes, and the next one starts in the top view,
- * where 3D waits to be asked.
+ * where 3D waits to be asked. `false` where the step stays: a number in hand there still asks.
  */
 export function stepTaken(
   steps: Pick<StepsInHand, 'step' | 'setInHand'>,
-  leave: Readonly<Record<StepInHand, () => void>>,
+  leave: Readonly<Record<StepInHand, () => boolean>>,
   toTop: () => void,
-): (next: StepInHand) => void {
+): (next: StepInHand) => boolean {
   return (next) => {
-    if (next === steps.step) return;
-    leave[steps.step]();
+    if (next === steps.step || !leave[steps.step]()) return false;
     steps.setInHand(next);
     toTop();
+    return true;
   };
 }

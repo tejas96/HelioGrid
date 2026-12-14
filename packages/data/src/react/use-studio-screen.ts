@@ -178,13 +178,13 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const here = roadViewHasPlace(view, lidarView.on);
   const road = useRoadView({ document, latest, change, editable, here, picture, pin, site, model });
   const draw = drawOf(sheet, toView, lidarAct, roof.moves);
-  const { objects, panels, measure, toStep, rail, stepBack, ...later } = useLaterSteps({
+  const { objects, panels, measure, toStep, rail, stepBack, tripBack, ...later } = useLaterSteps({
     ...{ designId, formats, opened, document, latest, change, editable, site, pin, shown, facts },
     ...{ designFull: full, setFull, closeFull, scene: model.scene, steps, lidarAct, view },
     toRoof: draw,
     ...{ sunOpen: sun.view.sunBar.view !== null, lidarOn: lidarView.on, scan: lidar.screen.scan },
     ...{ see: (to) => see(to), roofsWaiting: model.roofList.waiting },
-    roofStep: () => ({ act, panel, sheet }),
+    roofStep: () => ({ act, panel, sheet, keepLength: roof.keepLength }),
     openRoof: ({ roof: id, side, parapet }) => {
       const index = latest.current?.present.roofs.findIndex((each) => each.id === id) ?? -1;
       if (side !== undefined) roof.moves.pickLength(index, side);
@@ -220,7 +220,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     ...{ roof, sheet, place, panel, stairs, sun, numbers, latest, change, faces, undoRedo, lidar },
     ...{ session, documentQuery, queue, see, draw, step, act, roofSheet, road, closeFull },
     ...{ setPictureSeen, picturesOpen, setPicturesOpen, lineUp, view, own },
-    ...{ toStep, stepBack, panelsOpen: panels.screen.footOpen },
+    ...{ toStep, stepBack, tripBack, panelsOpen: panels.screen.footOpen },
     measure: measure.screen,
   });
   const roofsOpen = panel.view.panel.open === 'roofs' || panel.view.panel.open === 'picker';

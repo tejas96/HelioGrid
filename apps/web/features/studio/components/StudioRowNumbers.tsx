@@ -27,7 +27,10 @@ function useNumberText(units: MeasurementSystem) {
   };
 }
 
-/** Whether a row shades the next at midwinter: in the market's hours, on the shortest day. */
+/**
+ * Whether a row shades the next, or the solar water heater, at midwinter: in the market's hours, on the
+ * shortest day.
+ */
 function ShadeLine({
   numbers: { shade, southern },
   units,
@@ -41,18 +44,19 @@ function ShadeLine({
   if (shade === null) return null;
   const { from, to } = format.pack.panels.winterHours;
   const hour = (at: number) => format.time(`${String(at).padStart(2, '0')}:00`);
-  const clear = shade.rows === 0;
+  const clear = shade.rows === 0 && !shade.heater;
   const lines = [
     {
       says: clear,
       line: words.rowsClear(hour(from), hour(to), format.dayMonth(southern ? JUNE : DECEMBER)),
     },
     {
-      says: !clear,
+      says: !clear && !shade.heater,
       line: words.rowsShade(Math.max(shade.rows, 1), format.roofLength(shade.needsM, units, false)),
     },
+    { says: shade.heater, line: words.rowShadesHeater },
   ];
-  // Both keep their room, the one not said unseen: no number moves under a finger as one turns into the other.
+  // Each keeps its room, those not said unseen: no number moves under a finger as one turns into another.
   return (
     <span className="hg-row-shades" role="status">
       {lines.map(({ says, line }, i) => (

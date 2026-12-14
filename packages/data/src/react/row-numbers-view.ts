@@ -13,8 +13,11 @@ import {
 export interface RowNumbersView {
   readonly numbers: readonly RowNumberShown[];
   readonly forAll: boolean;
-  /** Whether a row shades the next at midwinter; `null` where that has no meaning. */
-  readonly shade: RowShade | null;
+  /**
+   * Whether a row in hand shades the next at midwinter; `null` where that has no meaning. `heater`: one
+   * stands on the sun side of a solar water heater, nearer than its own top edge's winter gap.
+   */
+  readonly shade: (RowShade & { readonly heater: boolean }) | null;
   /** The panels these numbers stand on a tall frame, and how high: an engineer signs it. */
   readonly tall: { readonly count: number; readonly lowM: number } | null;
   /** Too high for the blocks their roof's rows stand on: bolts hold them. */

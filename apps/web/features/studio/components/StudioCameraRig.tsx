@@ -253,7 +253,8 @@ export const StudioCameraRig = memo(function StudioCameraRig({
     flyTo(rig, {
       distance: framed,
       going: distance,
-      at: new Vector3(middle.east, upM, -middle.north),
+      // Half way down to the lowest roof: all of them stand in the middle of the room.
+      at: new Vector3(middle.east, upM - (fit?.dropM ?? 0) / 2, -middle.north),
       tilt,
       turn: turn ? POSE[to].turn : null,
       move,

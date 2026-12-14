@@ -51,7 +51,7 @@
   color: var(--warning-text);
 }
 
-/* The two lines of the winter shade in one place, as tall as the longer one. */
+/* The lines of the winter shade in one place, as tall as the longest one. */
 .hg-row-shades {
   display: inline-grid;
   align-items: start;
@@ -78,8 +78,9 @@
   min-inline-size: 0;
 }
 
+/* With nothing to say it takes no room, yet stands: a reader of the screen speaks a line that comes into it. */
 .hg-row-asks:empty {
-  display: none;
+  position: absolute;
 }
 
 @media (width < 968px) {
