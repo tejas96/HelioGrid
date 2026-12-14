@@ -1,8 +1,7 @@
+import { wayNow } from './panel-cross-ways';
 import type { RoofWay } from './panel-layout';
-import { type OfferWork, wayNow } from './panel-offers';
-import type { Quad } from './panel-quads';
-import { filledCells, panelCorners, panelSizeOf, rowLayOf } from './panel-rows';
-import { panelWayOf, walkedBeside } from './panel-way';
+import type { OfferWork } from './panel-offers';
+import { cellsWalked, panelWayOf, walkedBeside } from './panel-way';
 import { floorOf } from './panel-way-outline';
 import { rowsApart } from './panel-work-apart';
 import type { PanelKind, PanelRow } from './panels';
@@ -11,24 +10,6 @@ import type { PanelKind, PanelRow } from './panels';
  * The way on each flat roof as it stands (`T-M05-004`, C12, S5): the floor a person gets to from where
  * people come up, as shapes to draw, and the panels nobody can reach. Nothing is taken out.
  */
-
-/** The panels of some rows a person walks beside, each from above. */
-function cellsWalked(
-  rows: readonly PanelRow[],
-  kinds: readonly PanelKind[],
-): readonly { readonly row: string; readonly cell: number; readonly quad: Quad }[] {
-  return rows.flatMap((row) => {
-    const spec = kinds.find((kind) => kind.id === row.kind)?.spec;
-    const size = spec === undefined ? null : panelSizeOf(spec, row.way);
-    if (size === null) return [];
-    const lay = rowLayOf(row, size);
-    return filledCells(row).map((cell) => ({
-      row: row.id,
-      cell,
-      quad: panelCorners(row, lay, cell),
-    }));
-  });
-}
 
 /** The way is opened by taking out this many times at most, as a new layout's is. */
 const TRIES = 20;

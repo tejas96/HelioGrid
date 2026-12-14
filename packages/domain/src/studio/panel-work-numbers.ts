@@ -33,7 +33,7 @@ function inLine(ready: HandReady, rows: readonly PanelRow[]): readonly RowInLine
 const passes = (a: RowInLine, b: RowInLine) =>
   Math.min(a.to, b.to) - Math.max(a.from, b.from) > 0.1;
 
-/** The row the gap is read to: the one in front of it, else the one behind; `null` with none. */
+/** The row the gap is read to: the one behind it, which it shades, else the one in front; `null` with none. */
 function nextTo(ready: HandReady, row: PanelRow) {
   const { document } = ready.design;
   const others = panelsOf(document).rows.filter((each) => each.id !== row.id);
@@ -47,8 +47,8 @@ function nextTo(ready: HandReady, row: PanelRow) {
   const behind = near
     .map((each) => each.front - own.front - own.deepM)
     .filter((gap) => gap >= -SLACK_M);
-  if (ahead.length > 0) return { gapM: Math.max(0, Math.min(...ahead)), way: 1 } as const;
   if (behind.length > 0) return { gapM: Math.max(0, Math.min(...behind)), way: -1 } as const;
+  if (ahead.length > 0) return { gapM: Math.max(0, Math.min(...ahead)), way: 1 } as const;
   return null;
 }
 const SLACK_M = 0.02;

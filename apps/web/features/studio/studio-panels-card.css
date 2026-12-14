@@ -81,10 +81,27 @@
   transition: background var(--dur-fast) var(--ease-standard);
 }
 
-.hg-panels-hold-choice[aria-checked="true"] {
+.hg-panels-hold-choice[aria-checked="true"],
+.hg-panels-holds[data-flat="true"] > .hg-panels-hold-choice {
   background: var(--surface-raised);
   color: var(--text-primary);
   box-shadow: var(--e1);
+}
+
+/* None of them holds a panel now: how the panels lie stands in their place, as wide as they are. */
+.hg-panels-holds[data-flat="true"] {
+  display: grid;
+  background: none;
+
+  > * {
+    grid-area: 1 / 1;
+    justify-self: start;
+  }
+
+  > [aria-hidden] {
+    display: flex;
+    visibility: hidden;
+  }
 }
 
 .hg-panels-hold-choice:focus-visible,

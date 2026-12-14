@@ -135,6 +135,8 @@ export function closeDistance(
 export interface SunFrame {
   readonly east: number;
   readonly north: number;
+  /** The roofs' top, in the Panels step, whose panels are looked at; `null`: the whole house, from the ground. */
+  readonly roofsUpM: number | null;
   /** The ground each way from the middle the sun's view holds (`sunHoldOf`). */
   readonly holdM: number;
   /** The noon sun's compass bearing and height, in degrees. */
@@ -166,7 +168,8 @@ export function sunViewIn(
 ) {
   return sunViewOf({
     middle: { east: frame.east, north: frame.north },
-    upM: 0,
+    upM: frame.roofsUpM ?? 0,
+    onRoofs: frame.roofsUpM !== null,
     holdM: frame.holdM,
     noon: {
       azimuthDegrees: frame.noonAzimuthDegrees,

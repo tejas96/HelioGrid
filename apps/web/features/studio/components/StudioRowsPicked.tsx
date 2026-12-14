@@ -7,8 +7,9 @@ import type { ThemePalette } from '@heliogrid/theme';
 import { ShellGlyph } from '@heliogrid/ui';
 import { Html, Line } from '@react-three/drei';
 import { memo, type RefObject, useMemo, useRef } from 'react';
+import type { Camera, Object3D } from 'three';
 import { pickedLines } from './picked-lines';
-import { besideRow } from './row-handle-place';
+import { besideRow, type MarkBox } from './row-handle-place';
 
 /**
  * Round each row in hand beside the first one (`T-M05-004`, S31), all in one draw however many they are;
@@ -85,48 +86,112 @@ export const StudioRowsPicked = memo(function StudioRowsPicked({
           renderOrder={ORDER}
         />
       )}
-      {stays?.rows.map((ring) => (
-        <StayMark
-          key={`${ring[0]?.east}:${ring[0]?.north}`}
-          ring={ring.map((corner) => placed(corner, flat))}
-          from={placed(stays.from, flat)}
+      {stays === null ? null : (
+        <StayMarks
+          stays={stays}
+          flat={flat}
           word={stays.rows.length > NAMED_UP_TO ? null : words.movedByYou}
           layer={layer}
         />
-      ))}
+      )}
     </>
   );
 });
 
-/** A row a person moved, named beside it: the row itself stays in sight. */
-function StayMark({
-  ring,
-  from,
+/** Each row a person moved, named beside it: the rows themselves, and one another's words, stay in sight. */
+function StayMarks({
+  stays,
+  flat,
   word,
   layer,
 }: {
-  ring: readonly (readonly [number, number, number])[];
-  from: readonly [number, number, number];
+  stays: NonNullable<PanelsDrawn['stays']>;
+  flat: boolean;
   word: TranslatedText | null;
   layer: RefObject<HTMLDivElement | null>;
 }) {
-  const mark = useRef<HTMLSpanElement>(null);
-  const [corner] = ring;
-  if (corner === undefined) return null;
+  /** Where each word stands now, by its row's place in the list: a later one keeps clear of it. */
+  const stand = useRef<readonly MarkBox[]>([]);
+  const rings = useMemo(
+    () => ({
+      own: stays.rows.map((ring) => ring.map((corner) => placed(corner, flat))),
+      others: stays.others.map((ring) => ring.map((corner) => placed(corner, flat))),
+    }),
+    [stays, flat],
+  );
+  return rings.own.map((ring, i) => {
+    const [corner] = ring;
+    if (corner === undefined) return null;
+    return (
+      <StayMark
+        key={`${corner[0]}:${corner[2]}`}
+        {...{ corner, word, layer }}
+        standsAt={(el, camera, size, own) => {
+          const before = stand.current.slice(0, i);
+          const at = besideRow(
+            el,
+            {
+              ring,
+              from: placed(stays.from, flat),
+              others: [...rings.others, ...rings.own.filter((each) => each !== ring)],
+              words: before,
+              word: word === null ? null : own,
+            },
+            camera,
+            size,
+          );
+          stand.current = [...before, at, ...stand.current.slice(i + 1)];
+          return at;
+        }}
+      />
+    );
+  });
+}
+
+/** One such row's word; where it has no room beside its row, its lock alone stands on the row. */
+function StayMark({
+  corner,
+  word,
+  layer,
+  standsAt,
+}: {
+  corner: readonly [number, number, number];
+  word: TranslatedText | null;
+  layer: RefObject<HTMLDivElement | null>;
+  standsAt: (
+    el: Object3D,
+    camera: Camera,
+    size: { readonly width: number; readonly height: number },
+    own: { readonly wide: number; readonly high: number },
+  ) => ReturnType<typeof besideRow>;
+}) {
+  const mark = useRef<HTMLSpanElement | null>(null);
+  /** The size it has with its word, read before the word is first put aside. */
+  const own = useRef({ wide: 0, high: 0 });
   return (
     <Html
       position={[...corner]}
+      center
       portal={layer as RefObject<HTMLElement>}
       zIndexRange={MARK_Z}
       calculatePosition={(el, camera, size) => {
-        const { x, y, side } = besideRow(el, { ring, from }, camera, size);
-        if (mark.current !== null) mark.current.dataset.side = side;
+        const { x, y, alone } = standsAt(el, camera, size, own.current);
+        if (mark.current !== null) mark.current.dataset.alone = `${alone}`;
         return [x, y];
       }}
     >
-      <span ref={mark} className="hg-panels-stays" data-short={word === null}>
+      <span
+        ref={(node) => {
+          mark.current = node;
+          if (node !== null && node.dataset.alone !== 'true') {
+            own.current = { wide: node.offsetWidth, high: node.offsetHeight };
+          }
+        }}
+        className="hg-panels-stays"
+        data-short={word === null}
+      >
         <ShellGlyph name="lock" size="xs" tone="current" />
-        {word}
+        {word === null ? null : <span>{word}</span>}
       </span>
     </Html>
   );

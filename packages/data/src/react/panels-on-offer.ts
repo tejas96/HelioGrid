@@ -1,6 +1,7 @@
 import type {
   EmptyPlace,
   ModelPoint,
+  PanelFault,
   PanelKind,
   PanelRow,
   RoofWay,
@@ -22,6 +23,8 @@ export interface PanelsOnOffer {
   readonly stays: ReadonlySet<string>;
   /** The floor a person gets to, while something shows it. */
   readonly ways: readonly RoofWay[] | null;
+  /** The panels that would go for that floor to reach everything. */
+  readonly goes: readonly Pick<PanelFault, 'row' | 'cell'>[];
   /** Where an empty place lies, and the panels its button would put there. */
   readonly place: EmptyPlace | null;
   readonly adds: readonly RowDraft[];

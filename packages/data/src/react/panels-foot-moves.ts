@@ -6,13 +6,15 @@ const handBack = (hand: RowHand): PanelsStepEvent => {
   return hand.mode !== 'row' ? { type: 'row_mode', mode: 'row' } : { type: 'pick_row', row: null };
 };
 
-/** One step back inside the part on top: a panel's numbers, the phone's search, the card's lines. */
-function footBack(foot: PanelsFoot, page: PanelsStepState['card']['page']): PanelsStepEvent {
+/** One step back inside the part on top: a panel's numbers, the phone's search, the card's own pages. */
+function footBack(foot: PanelsFoot, card: PanelsStepState['card']): PanelsStepEvent {
   if (foot.kind === 'picker' && foot.picker.page !== 'shelf') {
     return { type: 'picker_page', page: 'shelf' };
   }
   if (foot.kind === 'picker' && foot.picker.searching) return { type: 'search', open: false };
-  if (foot.kind === 'card' && page !== 'offer') return { type: 'lines', open: false };
+  if (foot.kind === 'card' && card.lines) return { type: 'lines', open: false };
+  if (foot.kind === 'card' && card.page === 'more')
+    return { type: 'more', open: false, pick: null };
   return { type: 'close' };
 }
 
@@ -26,7 +28,7 @@ export function footMoves(
     // A sheet of the row in hand closes before the list beside it; picked rows before their box.
     const handFirst =
       hand !== null && (foot === null || hand.mode !== 'row' || foot.kind === 'many');
-    const step = handFirst ? handBack(hand) : foot !== null ? footBack(foot, card.page) : null;
+    const step = handFirst ? handBack(hand) : foot !== null ? footBack(foot, card) : null;
     if (!here || step === null) return false;
     dispatch(step);
     return true;

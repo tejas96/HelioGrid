@@ -51,16 +51,25 @@ function ShadeLine({
     </span>
   );
 }
-/** A row on a tall frame says so the moment it stands that high: how many panels, and who signs it. */
-function TallLine({ numbers: { tall }, ...said }: Parameters<typeof ShadeLine>[0]) {
+/**
+ * What a row's height asks for, said the moment it stands that high: an engineer's sign on a tall frame,
+ * and bolts where it is too high for its blocks.
+ */
+function HighLines({
+  numbers: { tall, tooHighForBlocks },
+  ...said
+}: Parameters<typeof ShadeLine>[0]) {
   const wordsOf = useLineWords(said);
-  if (tall === null) return null;
-  return (
-    <span className="hg-row-shade" data-clear="false" role="status">
+  const lines = [
+    tall === null ? null : wordsOf({ kind: 'engineer', ...tall }, false),
+    tooHighForBlocks ? said.words.rowTooHigh : null,
+  ].filter((line) => line !== null);
+  return lines.map((line) => (
+    <span key={line} className="hg-row-shade" data-clear="false" role="status">
       <ShellGlyph name="alert-triangle" size="sm" tone="current" />
-      {wordsOf({ kind: 'engineer', ...tall }, false)}
+      {line}
     </span>
-  );
+  ));
 }
 
 /** The shortest day of each half of the world; the year is never shown. */
@@ -100,7 +109,7 @@ export function StudioRowNumbers({
       <div className="hg-panels-head">
         <span className="hg-panels-names">
           <span className="hg-panels-title">{rowsName(row, panel)}</span>
-          <span className="hg-panels-line">{panel.rowNumbers}</span>
+          <span className="hg-panels-line">{panel.rowNumbersHeld(row.hold)}</span>
         </span>
         <IconButton label={words.closeCard} variant="ghost" onClick={() => moves.setMode('row')}>
           <ShellGlyph name="close" size="md" />
@@ -125,7 +134,7 @@ export function StudioRowNumbers({
       <div className="hg-row-numbers-foot">
         <Switch checked={numbers.forAll} label={panel.rowForAll} onChange={moves.useForAll} />
         <ShadeLine {...{ numbers, units }} words={panel} />
-        <TallLine {...{ numbers, units }} words={panel} />
+        <HighLines {...{ numbers, units }} words={panel} />
       </div>
     </section>
   );

@@ -6,6 +6,7 @@ import { lowsOn, type RoofAsk, turnOn } from './panel-offers-ask';
 import { liesIn, meetsShape } from './panel-quads';
 import type { PanelRoom, RoofRooms } from './panel-room';
 import { panelSizeOf, rowCorners, rowLayOf } from './panel-rows';
+import { sunSidesOn } from './panel-sun-side';
 import type { PanelKind } from './panels';
 
 /** *Add one panel* (`T-M05-004`): one alone where no two fit, as near the place pressed as it goes. */
@@ -46,18 +47,20 @@ export function oneAlone(
     gap: { metres: panel.gapM, setBy: 'system' as const },
     setBy: 'person' as const,
   };
+  const sunSides = sunSidesOn(work, room, lie, flatOn);
+  const ways = (['upright', 'sideways'] as const).flatMap((way) => {
+    const size = panelSizeOf(kind.spec, way);
+    if (size === null) return [];
+    const lay = rowLayOf({ ...row, way }, size, room.ground);
+    const shaded = sunSides(row.low.metres + lay.riseM).map(({ ring }) => ring);
+    return [{ way, lay, off: [...taken, ...shaded] }];
+  });
   for (const { east, north } of STEPS) {
-    for (const way of ['upright', 'sideways'] as const) {
-      const size = panelSizeOf(kind.spec, way);
-      if (size === null) return null;
-      const draft = {
-        ...row,
-        way,
-        at: savedPoint({ east: at.east + east, north: at.north + north }),
-      };
-      const corners = rowCorners(draft, rowLayOf(draft, size, room.ground));
-      if (liesIn(corners, room.usable) && !taken.some((ring) => meetsShape(corners, ring)))
-        return draft;
+    const place = savedPoint({ east: at.east + east, north: at.north + north });
+    for (const { way, lay, off } of ways) {
+      const corners = rowCorners({ at: place }, lay);
+      if (liesIn(corners, room.usable) && !off.some((ring) => meetsShape(corners, ring)))
+        return { ...row, way, at: place };
     }
   }
   return null;

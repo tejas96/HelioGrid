@@ -9,8 +9,8 @@ type T = Translator['t'];
 const LINE = {
   openEdge: /*i18n*/ { id: 'No safe wall at the edge. Plan a rail.' },
   openEdgeShort: /*i18n*/ { id: 'No safe wall at the edge' },
-  checkWall: /*i18n*/ { id: 'Check the wall at the edge on site.' },
-  checkWallShort: /*i18n*/ { id: 'Check the wall at the edge' },
+  checkWall: /*i18n*/ { id: 'Check the parapet height on site.' },
+  checkWallShort: /*i18n*/ { id: 'Check the parapet height' },
   shut: /*i18n*/ {
     id: '{count, plural, one {# panel cannot be reached.} other {# panels cannot be reached.}}',
   },
@@ -23,6 +23,11 @@ const LINE = {
   lifeline: /*i18n*/ { id: 'No wall at the edge. Plan a lifeline.' },
   wind: /*i18n*/ { id: 'Blocks or weights hold it: have the wind and the roof load checked.' },
   windShort: /*i18n*/ { id: 'Have the wind and the roof load checked' },
+  bolts: /*i18n*/ {
+    id: 'Bolts go through the roof: seal every hole. Have the wind and the roof load checked.',
+  },
+  boltsShort: /*i18n*/ { id: 'Bolts go through the roof: seal every hole' },
+  sheet: /*i18n*/ { id: 'Have the sheet, what carries it and the wind checked.' },
   fragile: /*i18n*/ { id: '{material} breaks under a foot. Plan a walk board.' },
   asbestos: /*i18n*/ {
     id: '{material} breaks under a foot, and drilling it frees asbestos dust.',
@@ -60,6 +65,8 @@ const PLAIN = {
   ladder: [LINE.ladder, LINE.ladder],
   flat_rain: [LINE.flatRain, LINE.flatRain],
   wind: [LINE.wind, LINE.windShort],
+  bolts: [LINE.bolts, LINE.boltsShort],
+  sheet: [LINE.sheet, LINE.sheet],
   way_up: [LINE.wayUp, LINE.wayUp],
 } as const;
 

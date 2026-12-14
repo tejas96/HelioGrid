@@ -24,7 +24,7 @@ export interface CardAsks {
   readonly roofs: readonly RoofToLay[];
   /** How a flat roof's rows lie now. */
   readonly lie: PanelLie;
-  /** Each way a flat roof's rows may lie, the one picked first; one alone where every roof slopes. */
+  /** Each way a flat roof's rows may lie, the one picked first; one alone where no row stands on a frame. */
   readonly lies: readonly { readonly lie: PanelLie; readonly wanted: LayoutWanted }[];
   readonly asks: readonly RoofAsk[];
   /** The rows of these roofs that stay. */
@@ -74,7 +74,8 @@ export function useCardAsks(input: {
     const asks = every.filter(here);
     const roofs = roofsToLay(document, asks, roofFacts);
     const all = roofsToLay(document, every, roofFacts).filter(({ hold }) => hold !== null);
-    const flat = roofs.find((roof) => !roof.sloped && roof.hold !== null);
+    // On a roof of sheets or tiles, sloped or level, the panels lie flat in one way alone.
+    const flat = roofs.find(({ hold }) => hold !== null && hold !== 'flat_on');
     const lie = asks.find((ask) => ask.on === flat?.roof.id)?.lie ?? PANEL_LIES[0];
     const others = flat === undefined ? [] : PANEL_LIES.filter((one) => one !== lie);
     const lies =

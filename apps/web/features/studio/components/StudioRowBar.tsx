@@ -86,23 +86,24 @@ function actsOf({ row, moves, words, picking }: BarFacts & { picking: boolean })
     { label: words.rowCopy, glyph: 'copy', onClick: moves.copyRow },
     ...(one ? [{ ...split, onClick: moves.splitRow }] : []),
     {
+      label: one ? words.rowDelete : words.rowsDelete,
+      ...{ glyph: 'trash', disabled, onClick: moves.deleteRow },
+    },
+    // Last, under a phone's ×: a finger that misses × never deletes a row.
+    {
       label: words.rowLock,
       glyph: 'lock',
       pressed: disabled,
       onClick: () => moves.lockRow(!disabled),
     },
-    {
-      label: one ? words.rowDelete : words.rowsDelete,
-      ...{ glyph: 'trash', disabled, onClick: moves.deleteRow },
-    },
   ];
 }
 
 /**
- * The row in hand at the foot (`T-M05-004`, S23, G10): how many panels, what size and tilt, and every
- * act a hand on the model does not do — its panels one by one, another panel, a quarter turn, a copy,
- * a split, the lock, and Delete. Of several rows (S31) each act is for them all. A held finger says an
- * act's word and does nothing. On a phone the tools are away: Undo stands here.
+ * The row in hand at the foot (`T-M05-004`, S23, G10): how many panels, what size and tilt, how the roof
+ * holds them, and every act a hand on the model does not do — its panels one by one, another panel, a
+ * quarter turn, a copy, a split, Delete and the lock. Of several rows (S31) each act is for them all. A
+ * held finger says an act's word and does nothing. On a phone the tools are away: Undo stands here.
  */
 export function StudioRowBar(
   facts: BarFacts & {
@@ -130,9 +131,12 @@ export function StudioRowBar(
         <span className="hg-studio-object-bar-name">
           {name}
           <span className="hg-studio-object-bar-size">
-            {row.rows > 1
-              ? words.rowsFigures(row.count, kwp)
-              : words.rowFigures(kwp, format.number(row.tiltDeg))}
+            {words.rowHeld(
+              row.rows > 1
+                ? words.rowsFigures(row.count, kwp)
+                : words.rowFigures(kwp, row.hold === 'flat_on' ? null : format.number(row.tiltDeg)),
+              row.hold,
+            )}
           </span>
         </span>
       </span>

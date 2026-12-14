@@ -1,6 +1,7 @@
 'use client';
 import type { StepInHand, StudioView } from '@heliogrid/domain';
 import { useMemo, useState } from 'react';
+import type { ChangeAt } from './panels-screen-view';
 import type { RowInBar } from './row-hand-view';
 import { objectsHolderOf } from './size-card';
 import { roofStepLeft } from './studio-undo-back';
@@ -28,8 +29,8 @@ export function useLaterSteps(
     Pick<Measure, 'view' | 'lidarOn' | 'scan'> & {
       readonly steps: StepsInHand;
       readonly see: (view: StudioView) => void;
-      /** A roof's sheet, by the roof's id; or one of its sides, its length ready to type. */
-      readonly openRoof: (roof: string, side?: number) => void;
+      /** A roof's sheet, or the number of it that is to change. */
+      readonly openRoof: (at: Extract<ChangeAt, { readonly roof: string }>) => void;
       /** The Roof step's parts, closed as it is left. */
       readonly roofStep: () => Omit<Parameters<typeof roofStepLeft>[0], 'lidarAct'>;
     },
@@ -45,7 +46,7 @@ export function useLaterSteps(
       toStep('thing' in at || 'step' in at ? 'objects' : 'roof');
       setLeadsBack(true);
       if ('thing' in at) objects.screen.moves.pick(at.thing);
-      if ('roof' in at) input.openRoof(at.roof, at.side);
+      if ('roof' in at) input.openRoof(at);
     },
     comeBack: () => toStep('panels'),
   });

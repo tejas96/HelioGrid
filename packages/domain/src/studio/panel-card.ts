@@ -119,6 +119,10 @@ export type PanelLineSaid =
   | { readonly kind: 'lifeline' }
   /** Blocks and weights hold by their own mass: wind and the roof's load are for a person to check. */
   | { readonly kind: 'wind' }
+  /** Bolts go through the roof's cover: each hole is sealed, and the same two are checked. */
+  | { readonly kind: 'bolts' }
+  /** Panels lie on a sheet or a tile roof: it, what carries it and the wind are for a person to check. */
+  | { readonly kind: 'sheet' }
   | { readonly kind: 'flat_rain' }
   /** Nobody knows where people come up onto these roofs. */
   | { readonly kind: 'way_up'; readonly roofs: readonly string[] };
@@ -133,9 +137,12 @@ export interface PanelLineFacts {
   readonly shut: number;
   /** What stands on a tall frame: an engineer signs it, and cleaning it needs a ladder. */
   readonly tall: { readonly count: number; readonly lowM: number } | null;
-  /** Panels on sloped sides with no lifeline drawn, and rows held by their weight or on blocks. */
+  /** Panels on sloped sides with no lifeline drawn. */
   readonly lifeline: boolean;
+  /** Rows held by their weight or on blocks, by bolts, and on a sheet or a tile roof. */
   readonly wind: boolean;
+  readonly bolts: boolean;
+  readonly sheet: boolean;
   readonly flatOnLevel: boolean;
   readonly fragile: RoofMaterial | null;
   /** The marks the panel lacks: those net metering asks for, and the incentive's. */
@@ -171,12 +178,14 @@ const safetyLines = ({ openEdge, wallUnchecked, shut, tall, fragile }: PanelLine
 ];
 
 /** What the fitter has to plan for: the last ones. */
-const workLines = ({ lifeline, tall, flatOnLevel, wind, noWayUp }: PanelLineFacts): Lines => [
-  lifeline ? { kind: 'lifeline' } : null,
-  tall === null ? null : { kind: 'ladder' },
-  flatOnLevel ? { kind: 'flat_rain' } : null,
-  wind ? { kind: 'wind' } : null,
-  noWayUp.length > 0 ? { kind: 'way_up', roofs: noWayUp } : null,
+const workLines = (facts: PanelLineFacts): Lines => [
+  facts.lifeline ? { kind: 'lifeline' } : null,
+  facts.tall === null ? null : { kind: 'ladder' },
+  facts.flatOnLevel ? { kind: 'flat_rain' } : null,
+  // The line of the bolts asks for what that of the blocks does.
+  facts.bolts ? { kind: 'bolts' } : facts.wind ? { kind: 'wind' } : null,
+  facts.sheet ? { kind: 'sheet' } : null,
+  facts.noWayUp.length > 0 ? { kind: 'way_up', roofs: facts.noWayUp } : null,
 ];
 
 /** The card's lines, the most serious first. */

@@ -76,6 +76,7 @@ export function useStudioPanels(input: {
     roofs,
     stays,
     ways,
+    goes,
     cut,
     place,
     adds,
@@ -93,7 +94,7 @@ export function useStudioPanels(input: {
   const steady = useMemo(
     () => panelsDrawnOf(onScreen, scene, standing, offered, inHand, faults),
     [
-      ...[onScreen, scene, standing, card, kind, roofs, ways, cut, place, adds, safety],
+      ...[onScreen, scene, standing, card, kind, roofs, ways, goes, cut, place, adds, safety],
       ...[beside, area, lit, stays, inHand, faults],
     ],
   );

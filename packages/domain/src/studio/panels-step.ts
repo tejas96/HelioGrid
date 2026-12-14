@@ -35,8 +35,10 @@ export type MoreRoom = (typeof MORE_ROOMS)[number];
 export interface PanelCardState {
   /** The one roof it lays, from that roof's own *Place*; `null`: every roof of the design. */
   readonly on: string | null;
-  /** Its lines, or the ways to make more room, stand in the pictures' place. */
-  readonly page: 'offer' | 'lines' | 'more';
+  /** The ways to make more room stand in the pictures' place. */
+  readonly page: 'offer' | 'more';
+  /** Every line of the page stands there in their place; *Back* leads to the page again. */
+  readonly lines: boolean;
   /** It changes rows that stand: their layout, or the panel they are of; `null`: it lays the first ones. */
   readonly changes: 'layout' | 'panel' | null;
   /** The rows a person changed stay, and the new ones go round them. */
@@ -54,6 +56,7 @@ export interface PanelCardState {
 export const PANEL_CARD_START: PanelCardState = {
   on: null,
   page: 'offer',
+  lines: false,
   changes: null,
   keep: true,
   more: null,
@@ -153,6 +156,9 @@ function filledAfter(
   return { ...filled, [event.key]: facts };
 }
 
+/** The card on its first page. */
+const ON_OFFER = { page: 'offer', lines: false } as const;
+
 /** The card after an act on it. */
 function cardAfter(card: PanelCardState, event: PanelsStepEvent): PanelCardState {
   switch (event.type) {
@@ -164,13 +170,13 @@ function cardAfter(card: PanelCardState, event: PanelsStepEvent): PanelCardState
       return { ...card, want: event.want };
     case 'change_on':
       // Another roof holds another number: the card reads it afresh.
-      return { ...card, on: event.on, want: null, typing: false, page: 'offer' };
+      return { ...card, on: event.on, want: null, typing: false, ...ON_OFFER };
     case 'keep_rows':
       return { ...card, keep: event.keep };
     case 'typing':
       return { ...card, typing: event.on };
     case 'lines':
-      return { ...card, page: event.open ? 'lines' : 'offer' };
+      return { ...card, lines: event.open };
     case 'more':
       return { ...card, page: event.open ? 'more' : 'offer', more: event.pick };
     default:
@@ -209,13 +215,13 @@ function footOpened(state: PanelsStepState, event: PanelsStepEvent): PanelsStepS
     case 'leave':
       // The roof or a thing changes under it: the card opens on its offer, with what was chosen on it.
       return cardStands(state.foot)
-        ? { ...state, foot: null, card: { ...state.card, page: 'offer' }, waits: true, hand: null }
+        ? { ...state, foot: null, card: { ...state.card, ...ON_OFFER }, waits: true, hand: null }
         : footOpened(state, { type: 'reset' });
     case 'open_way_up':
       return {
         ...state,
         foot: { kind: 'way_up', from: from === 'card' ? 'card' : 'pill' },
-        card: { ...state.card, page: 'offer' },
+        card: { ...state.card, ...ON_OFFER },
       };
     case 'open_cut':
       return { ...state, foot: { kind: 'cut' }, waits: false, hand: null };

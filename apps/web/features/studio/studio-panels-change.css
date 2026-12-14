@@ -62,8 +62,6 @@
 
 /* A row a person moved, which stays while a new layout is on offer: its word stands past the row's end. */
 .hg-panels-stays {
-  position: absolute;
-  translate: var(--sp-1) -50%;
   display: inline-flex;
   align-items: center;
   gap: var(--sp-1);
@@ -77,12 +75,13 @@
   pointer-events: none;
 }
 
-.hg-panels-stays[data-side="start"] {
-  translate: calc(-100% - var(--sp-1)) -50%;
+.hg-panels-stays:is([data-short="true"], [data-alone="true"]) {
+  padding: var(--sp-1);
 }
 
-.hg-panels-stays[data-short="true"] {
-  padding: var(--sp-1);
+/* No room beside its row: the lock alone stands on it. */
+.hg-panels-stays[data-alone="true"] > span {
+  display: none;
 }
 
 @media (width < 968px) {

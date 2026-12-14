@@ -187,7 +187,7 @@ export function StudioScene({
   const { stage } = sky;
   // The colour the stage is made with; from then on it is set in place.
   const [stageStart] = useState(stage);
-  const sunPath = useSunPath(fit, sunSky);
+  const sunPath = useSunPath(fit, sunSky, rigFit);
   // The same room while the picture, its stretch and the scan's ground stay.
   const { sharpness, clear, room } = useSceneGround(picture, pictureScale, designScale, lidar);
   const shadowRoom = useShadowBox(roofScene, designScale, lidar.ground);

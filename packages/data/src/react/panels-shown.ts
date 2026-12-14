@@ -2,6 +2,7 @@ import {
   type GroundPoint,
   type GroundShape,
   type ModelPoint,
+  objectsOf,
   type PanelFault,
   type PanelKind,
   type PanelRow,
@@ -11,7 +12,7 @@ import {
   rowLayOf,
   type StudioDocument,
 } from '@heliogrid/domain';
-import { rowModelOf, rowSurfaceOf } from '@heliogrid/domain/studio-kernel';
+import { gapBox, rowModelOf, rowSurfaceOf, shapeOf, shared } from '@heliogrid/domain/studio-kernel';
 import type { PanelLook, PanelRowShown } from './panel-row-shown';
 import type { LitGround, PanelsDrawn, ScenePlate } from './panels-drawn';
 import type { PanelsOnOffer } from './panels-on-offer';
@@ -97,13 +98,14 @@ export function withCuts(
   });
 }
 
-/** The rows with the panels marked that nobody can reach. */
+/** The rows with the panels marked that nobody can reach, and those that would go so the rest can be. */
 function withShut(
   rows: readonly PanelRowShown[],
   ways: readonly RoofWay[],
+  goes: PanelsOnOffer['goes'],
 ): readonly PanelRowShown[] {
   const shut = new Map<string, Set<number>>();
-  for (const { row, cell } of ways.flatMap((way) => way.shut)) {
+  for (const { row, cell } of [...ways.flatMap((way) => way.shut), ...goes]) {
     shut.set(row, (shut.get(row) ?? new Set()).add(cell));
   }
   if (shut.size === 0) return rows;
@@ -122,7 +124,8 @@ function staysOf(rows: readonly PanelRowShown[], stays: ReadonlySet<string>): Pa
     north: mean((at) => at.north),
     up: mean((at) => at.up),
   };
-  return { rows: own, from };
+  const others = rows.filter(({ id }) => !stays.has(id)).flatMap(rowOutline);
+  return { rows: own, from, others };
 }
 
 /** The ground of the place pressed, on its roof as the model stands it. */
@@ -138,6 +141,32 @@ function litOf(
   return place.ground.map((piece) =>
     groundAt(piece, ({ east, north }) => deck.a + deck.b * east + deck.c * north),
   );
+}
+
+/** The lit ground ends this much short of its roof's edge, or its line would show on the wall's outside. */
+const SHORT_OF_EDGE = 0.94;
+
+/** The ground round each thing nobody can reach, as far as its roof goes: lit as the panels are marked. */
+function shutThingsLit(
+  ways: readonly RoofWay[],
+  document: StudioDocument,
+  scene: RoofScene,
+): readonly LitGround[] {
+  const shut = new Set(ways.flatMap((way) => way.shutThings));
+  if (shut.size === 0) return [];
+  return objectsOf(document).flatMap((thing) => {
+    const index = document.roofs.findIndex(({ id }) => id === thing.on);
+    const roof = document.roofs[index];
+    if (!shut.has(thing.id) || roof === undefined) return [];
+    const { deck } = rowSurfaceOf(scene, index, thing.at);
+    const upOf = ({ east, north }: GroundPoint) => deck.a + deck.b * east + deck.c * north;
+    const ground = shared([shapeOf(gapBox(thing))], [shapeOf(roof.corners)]) ?? [];
+    const drawnIn = ({ east, north }: GroundPoint) => ({
+      east: thing.at.east + (east - thing.at.east) * SHORT_OF_EDGE,
+      north: thing.at.north + (north - thing.at.north) * SHORT_OF_EDGE,
+    });
+    return ground.map(({ outer }) => groundAt(shapeOf(outer.map(drawnIn)), upOf));
+  });
 }
 
 /** A flat piece of ground laid at its height. */
@@ -233,10 +262,10 @@ export function panelsDrawnOf(
           scene,
           'offer',
         );
-  const standing = withShut(withCuts(placed, faults), ways ?? []);
+  const standing = withShut(withCuts(placed, faults), ways ?? [], offer.goes);
   return {
     rows: offered.length === 0 ? standing : [...standing, ...offered],
-    lit: litOf(offer.place, shown, scene),
+    lit: [...litOf(offer.place, shown, scene), ...shutThingsLit(ways ?? [], shown, scene)],
     safety: offer.safety,
     area: offer.area,
     sun: offer.sun,

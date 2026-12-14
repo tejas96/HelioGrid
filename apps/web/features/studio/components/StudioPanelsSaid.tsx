@@ -48,7 +48,7 @@ export function CardCover({ card, words }: Pick<SaidFacts, 'card' | 'words'>) {
           covers.tariff === null ? null : format.money(covers.tariff),
         )
       : covers.kind === 'load'
-        ? words.insideLoad(format.number(covers.kw))
+        ? words.load(format.number(covers.kw), covers.over)
         : words.wholeRoof;
   return <span className="hg-panels-line">{line}</span>;
 }
@@ -66,13 +66,13 @@ export function useLineWords({ words, units }: Pick<SaidFacts, 'words' | 'units'
   return (line: PanelLineSaid, short: boolean) => words.line(line, figures, short);
 }
 
-/** The roof whose wall is to be looked at, opened where its height is set; the card waits meanwhile. */
-const seeWall = (
+/** The roof whose parapet is to be checked, opened on its height; the card waits meanwhile. */
+const seeParapet = (
   { roofs }: Extract<PanelLineSaid, { kind: 'check_wall' }>,
   { changeAt }: PanelsMoves,
 ): void => {
   const [roof] = roofs;
-  if (roof !== undefined) changeAt({ roof });
+  if (roof !== undefined) changeAt({ roof, parapet: true });
 };
 
 /** The card's one line: the most serious, and how many more wait behind it. */
@@ -99,7 +99,7 @@ export function CardLine({ card, moves, words, phone, units }: SaidFacts) {
         </Pressable>
       ) : null}
       {line.kind === 'check_wall' ? (
-        <Pressable className="hg-panels-link" onPress={() => seeWall(line, moves)}>
+        <Pressable className="hg-panels-link" onPress={() => seeParapet(line, moves)}>
           {words.setWall}
         </Pressable>
       ) : null}
@@ -162,7 +162,7 @@ export function CardLines({
               </Button>
             ) : null}
             {line.kind === 'check_wall' ? (
-              <Button variant="secondary" size="sm" onClick={() => seeWall(line, moves)}>
+              <Button variant="secondary" size="sm" onClick={() => seeParapet(line, moves)}>
                 {words.setWall}
               </Button>
             ) : null}

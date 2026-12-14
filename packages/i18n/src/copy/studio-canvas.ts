@@ -55,8 +55,7 @@ const CANVAS = {
   stepDone: /*i18n*/ { id: 'Done' },
   stepsSoFar: /*i18n*/ { id: 'Step {number} of {total}' },
   needsRoof: /*i18n*/ { id: 'Draw a roof first' },
-  needsEarlierStep: /*i18n*/ { id: 'Finish the step before first' },
-  stepComing: /*i18n*/ { id: 'This step is coming soon' },
+  stepNotReady: /*i18n*/ { id: '{step} is not ready yet' },
 
   skyPicture: /*i18n*/ { id: 'Sky picture' },
   yourPicture: /*i18n*/ { id: 'Your picture' },
@@ -103,7 +102,7 @@ const CANVAS = {
 
 const STEP_LOCK = {
   needs_roof: CANVAS.needsRoof,
-  needs_earlier_step: CANVAS.needsEarlierStep,
+  not_ready: CANVAS.stepNotReady,
 } as const satisfies Record<StepLock, unknown>;
 
 const NO_PICTURE = {
@@ -151,9 +150,8 @@ export function studioCanvasWords(t: T) {
     /** "Step 2 of 7": how far the design has come, in words beside the switcher's border. */
     stepsSoFar: (number: number, total: number): TranslatedText =>
       t(CANVAS.stepsSoFar, { number, total }),
-    stepLock: (lock: StepLock): TranslatedText => t(STEP_LOCK[lock]),
-    /** Why an open step does nothing yet: it is not built. */
-    stepComing: t(CANVAS.stepComing),
+    stepLock: (lock: StepLock, step: StudioStep): TranslatedText =>
+      t(STEP_LOCK[lock], { step: t(STEP_NAME[step]) }),
     /** What a screen reader says for the site step: its word first, then that a press changes it. */
     changeSite: t(CANVAS.changeSite),
     /** Why the site step waits: leaving now would lose a change still on its way. */

@@ -19,6 +19,8 @@ export interface SunViewAsk {
   readonly middle: GroundPoint;
   /** The height looked at: the open roof's top, or the ground. */
   readonly upM: number;
+  /** What lies on the roofs is looked at, over their walls: the view stands as high as the 3D view does. */
+  readonly onRoofs: boolean;
   /** The ground each way from the middle the view holds: every roof whole, with a little room. */
   readonly holdM: number;
   /** The noon sun's compass bearing and height, in degrees. */
@@ -107,7 +109,7 @@ export function sunViewOf(ask: SunViewAsk): SunViewPose {
   // The view slides toward the sun until the foot of the room is on the picture, while the roofs'
   // middle stays no lower than ROOFS_DROP of the way down to the foot; past that it tilts down a
   // degree at a time first, no lower than the least tilt.
-  let tilt = SUN_VIEW_TILT;
+  let tilt = ask.onRoofs ? SUN_TILT_LEAST : SUN_VIEW_TILT;
   let ahead = slideOf(tilt, spread, frame, upM, reach);
   while (tilt > SUN_TILT_LEAST && dropOf(tilt, spread, frame, ahead) > ROOFS_DROP) {
     tilt -= RADIANS;

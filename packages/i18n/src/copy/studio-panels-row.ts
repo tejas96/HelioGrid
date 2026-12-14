@@ -1,7 +1,9 @@
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { CompassWay, ObjectKind, RowNumber } from '@heliogrid/domain';
+import type { CompassWay, KnownHold, ObjectKind, RowNumber } from '@heliogrid/domain';
 import type { Translator } from '../runtime';
+import { assembled } from './assembled';
 import { nameInLine } from './in-line';
+import { panelHoldWord } from './studio-panels-card';
 
 type T = Translator['t'];
 
@@ -9,6 +11,7 @@ type T = Translator['t'];
 const ROW = {
   of: /*i18n*/ { id: 'Row of {count, number}' },
   figures: /*i18n*/ { id: '{kwp} kWp, {tilt}°' },
+  held: /*i18n*/ { id: '{figures}, {hold}' },
   panels: /*i18n*/ { id: 'Take panels out or put them in' },
   other: /*i18n*/ { id: 'Use another panel' },
   turn: /*i18n*/ { id: 'Turn 90°' },
@@ -31,6 +34,8 @@ const ROW = {
   facing: /*i18n*/ { id: '{degrees}° {way}' },
   raise: /*i18n*/ { id: 'Raise the row' },
   numbers: /*i18n*/ { id: 'Tilt and gaps' },
+  numbersHeld: /*i18n*/ { id: 'Tilt and gaps · {hold}' },
+  tooHigh: /*i18n*/ { id: 'Too high for blocks: bolts hold it now. Seal every hole in the roof.' },
   forAll: /*i18n*/ { id: 'Use for all rows' },
   clear: /*i18n*/ { id: 'No row shades the next on {date}, from {from} to {to} sun time' },
   shades: /*i18n*/ {
@@ -90,7 +95,12 @@ const SHORT_WAY: Readonly<Record<CompassWay, { id: string }>> = {
 export function studioPanelsRowWords(t: T, kindName: (kind: ObjectKind) => TranslatedText) {
   return {
     rowOf: (count: number) => t(ROW.of, { count }),
-    rowFigures: (kwp: string, tilt: string) => t(ROW.figures, { kwp, tilt }),
+    /** `tilt`: `null` for a row that lies flat, which has none of its own. */
+    rowFigures: (kwp: string, tilt: string | null): TranslatedText =>
+      tilt === null ? assembled(`${kwp} kWp`) : t(ROW.figures, { kwp, tilt }),
+    /** A row's figures with how the roof holds it; `null` where rows in hand are held in two ways. */
+    rowHeld: (figures: TranslatedText, hold: KnownHold | null): TranslatedText =>
+      hold === null ? figures : t(ROW.held, { figures, hold: nameInLine(panelHoldWord(t, hold)) }),
     rowPanels: t(ROW.panels),
     rowOther: t(ROW.other),
     rowTurn: t(ROW.turn),
@@ -114,6 +124,9 @@ export function studioPanelsRowWords(t: T, kindName: (kind: ObjectKind) => Trans
       t(ROW.facing, { degrees, way: t(SHORT_WAY[way]) }),
     rowRaise: t(ROW.raise),
     rowNumbers: t(ROW.numbers),
+    rowNumbersHeld: (hold: KnownHold | null): TranslatedText =>
+      hold === null ? t(ROW.numbers) : t(ROW.numbersHeld, { hold: panelHoldWord(t, hold) }),
+    rowTooHigh: t(ROW.tooHigh),
     /** `sloped`: the row lies on a sloped side, so its height is over the roof. */
     rowNumber: (key: RowNumber, sloped: boolean) =>
       t(key === 'low' && sloped ? OVER_ROOF : NUMBER[key]),

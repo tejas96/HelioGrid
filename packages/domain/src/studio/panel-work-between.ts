@@ -1,7 +1,8 @@
 import type { EmptyPlace } from './empty-why';
 import type { GroundPoint } from './ground';
+import { wayNow } from './panel-cross-ways';
 import { alongOf, backOf, fillFrame, groundAt } from './panel-fill-ground';
-import { type OfferWork, wayNow } from './panel-offers';
+import type { OfferWork } from './panel-offers';
 import type { RoofAsk } from './panel-offers-ask';
 import type { PanelRoom } from './panel-room';
 import { panelSizeOf, type RowLay } from './panel-rows';

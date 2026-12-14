@@ -2,17 +2,18 @@
 import type { PanelsScreen } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { ReactNode } from 'react';
 import { StudioPanelsAdd } from './StudioPanelsAdd';
 import { StudioPanelsRows } from './StudioPanelsRows';
 
 /**
  * The Panels step's own tools, first in the row at the foot (`T-M05-004`, S31, S34, S36): several rows
  * picked with a box, the sun on each panel, and Safety and free space. A reader has the sun alone. In 3D
- * the Sun tool is the time strip's, as in every step.
+ * the Sun tool is the time strip's, as in every step, in the same place: no tool moves as the view turns.
  */
 export function StudioPanelsTools({
   panels,
-  flat,
+  sun,
   editable,
   rests,
   words,
@@ -21,31 +22,34 @@ export function StudioPanelsTools({
     PanelsScreen,
     'here' | 'picking' | 'moves' | 'rowCount' | 'safety' | 'safetyMoves' | 'sunMoves'
   >;
-  /** The top view: the Sun tool there is the panels' own. */
-  flat: boolean;
+  /** The time strip's tool, in 3D; `null` in the top view, where the Sun tool is the panels' own. */
+  sun: ReactNode;
   editable: boolean;
   /** Measure runs: the step's own tools wait, as the things' do. */
   rests: boolean;
   words: StudioCanvasWords;
 }) {
-  if (!panels.here || rests) return null;
+  if (!panels.here) return null;
+  if (rests) return sun;
   const { picking, moves, rowCount, safety, safetyMoves, sunMoves } = panels;
   return (
     <>
-      {editable && rowCount > 1 ? (
+      {editable && rowCount > 0 ? (
         <IconButton
           label={words.panel.pickMany}
           pressed={picking}
+          disabled={rowCount < 2 && !picking}
           onClick={picking ? moves.close : moves.openMany}
         >
           <ShellGlyph name="box-select" size="md" />
         </IconButton>
       ) : null}
-      {flat && rowCount > 0 ? (
-        <IconButton label={words.panel.sunTool} onClick={sunMoves.openSun}>
-          <ShellGlyph name="sun" size="md" />
-        </IconButton>
-      ) : null}
+      {sun ??
+        (rowCount > 0 ? (
+          <IconButton label={words.panel.sunTool} onClick={sunMoves.openSun}>
+            <ShellGlyph name="sun" size="md" />
+          </IconButton>
+        ) : null)}
       {editable ? (
         <IconButton
           label={words.panel.safety}

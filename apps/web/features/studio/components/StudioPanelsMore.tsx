@@ -5,6 +5,7 @@ import { useRef } from 'react';
 import { usePickedInView } from '../hooks/use-picked-in-view';
 import type { CardFacts } from './panels-card-facts';
 import { StudioPanelsPlan } from './StudioPanelsPlan';
+import { CardLine } from './StudioPanelsSaid';
 
 interface MoreFacts extends CardFacts {
   readonly more: MoreRoomView;
@@ -83,29 +84,50 @@ export function StudioPanelsMore(facts: MoreFacts) {
   );
 }
 
-/** What the picked way makes, and its yes. */
-export function MoreFoot({ more, moves, words, phone }: MoreFacts) {
+/** What the picked way makes, the one line that must be known first, and its yes. */
+export function MoreFoot({
+  lines,
+  ...facts
+}: MoreFacts & {
+  /** Every line stands over it already. */
+  lines: boolean;
+}) {
+  const { card, more, moves, words, phone, units } = facts;
   const format = useFormat();
   const { panel } = words;
   const { key, count, kwp, kwh } = more.picked;
   const energy = kwh === null ? null : panel.energy(format.number(kwh), false);
+  const line = lines ? null : <CardLine {...{ card, moves, words: panel, phone, units }} />;
+  const makes = (
+    <span className="hg-panels-more-makes" aria-live="polite">
+      <b>{panel.moreSize(count, format.number(kwp))}</b>
+      {energy === null || phone ? null : <span>{energy}</span>}
+    </span>
+  );
   return (
-    <div className="hg-panels-foot">
-      <span className="hg-panels-more-makes" aria-live="polite">
-        <b>{panel.moreSize(count, format.number(kwp))}</b>
-        {energy === null || phone ? null : <span>{energy}</span>}
-      </span>
-      <span className="hg-panels-acts">
-        {key === 'measure' ? (
-          <Button variant="primary" size="md" onClick={moves.measureRoof}>
-            {panel.measureRoof}
-          </Button>
+    <>
+      {phone ? line : null}
+      <div className="hg-panels-foot">
+        {phone ? (
+          makes
         ) : (
-          <Button variant="primary" size="md" onClick={moves.place}>
-            {panel.place(count)}
-          </Button>
+          <span className="hg-panels-said">
+            {makes}
+            {line}
+          </span>
         )}
-      </span>
-    </div>
+        <span className="hg-panels-acts">
+          {key === 'measure' ? (
+            <Button variant="primary" size="md" onClick={moves.measureRoof}>
+              {panel.measureRoof}
+            </Button>
+          ) : (
+            <Button variant="primary" size="md" onClick={moves.place}>
+              {panel.place(count)}
+            </Button>
+          )}
+        </span>
+      </div>
+    </>
   );
 }

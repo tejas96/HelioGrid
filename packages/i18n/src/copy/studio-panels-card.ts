@@ -10,6 +10,7 @@ import {
   type RoofTakesNone,
 } from '@heliogrid/domain';
 import type { Translator } from '../runtime';
+import { assembled } from './assembled';
 import { nameInLine } from './in-line';
 import { type LineFigures, panelLineWord, panelsShutWord } from './studio-panels-lines';
 import { roofNameWord } from './studio-roof-kinds';
@@ -48,6 +49,7 @@ const CARD = {
   coversPart: /*i18n*/ { id: 'Covers {percent}\u00a0% of the units in a {bill} bill' },
   atTariff: /*i18n*/ { id: '{covers}, at about {tariff} a unit' },
   insideLoad: /*i18n*/ { id: 'Stays inside the {kw} kW load' },
+  overLoad: /*i18n*/ { id: 'Over the {kw} kW load' },
   wholeRoof: /*i18n*/ { id: 'The whole roof' },
   place: /*i18n*/ { id: '{count, plural, one {Place # panel} other {Place # panels}}' },
   placeWait: /*i18n*/ { id: 'Place' },
@@ -78,6 +80,9 @@ const CARD = {
   sideFits: /*i18n*/ { id: '{count, plural, one {# fits} other {# fit}}' },
   sideSun: /*i18n*/ { id: '{percent}\u00a0% sun' },
   sides: /*i18n*/ { id: 'Sides of the roof' },
+  lieFlat: /*i18n*/ {
+    id: '{count, plural, one {Panels lie flat on this roof, in one way alone.} other {Panels lie flat on these roofs, in one way alone.}}',
+  },
 } as const;
 
 const LIES: Readonly<
@@ -104,6 +109,9 @@ const HOLDS: Readonly<Record<KnownHold, { id: string }>> = {
   weights: /*i18n*/ { id: 'Weights' },
   flat_on: /*i18n*/ { id: 'Flat on the roof' },
 };
+
+/** How a roof holds its panels. */
+export const panelHoldWord = (t: T, hold: KnownHold): TranslatedText => t(HOLDS[hold]);
 
 const SIDES: Readonly<Record<CompassWay, { id: string }>> = {
   north: /*i18n*/ { id: 'North side' },
@@ -168,7 +176,7 @@ export function studioPanelsCardWords(
     countOf: (fits: string) => t(CARD.countOf, { count: FIGURE_SLOT, fits }),
     energy: (kwh: string, short: boolean) => t(short ? CARD.kwh : CARD.kwhYear, { kwh }),
     holdsHow: t(CARD.holdsHow),
-    hold: (hold: KnownHold) => t(HOLDS[hold]),
+    hold: (hold: KnownHold) => panelHoldWord(t, hold),
     wayHow: t(CARD.wayHow),
     way: (way: 'upright' | 'sideways') => t(CARD[way]),
     howMany: t(CARD.howMany),
@@ -189,7 +197,7 @@ export function studioPanelsCardWords(
         percent >= 100 ? t(CARD.coversBill, { bill }) : t(CARD.coversPart, { percent, bill });
       return tariff === null ? covers : t(CARD.atTariff, { covers, tariff });
     },
-    insideLoad: (kw: string) => t(CARD.insideLoad, { kw }),
+    load: (kw: string, over: boolean) => t(over ? CARD.overLoad : CARD.insideLoad, { kw }),
     wholeRoof: t(CARD.wholeRoof),
     place: (count: number) => (count === 0 ? t(CARD.placeWait) : t(CARD.place, { count })),
     moreLines: (count: number) => t(CARD.moreLines, { count }),
@@ -228,6 +236,10 @@ export function studioPanelsCardWords(
       const side = t(way === null ? TOP_SIDE : SIDES[way]);
       return roof === null ? side : t(CARD.side, { roof: roofNameWord(t, roof), side });
     },
+    roofNames: (roofs: readonly RoofName[]): TranslatedText =>
+      assembled(roofs.map((roof) => roofNameWord(t, roof)).join(', ')),
+    /** Why no picture is offered: on so many roofs the panels lie in one way alone. */
+    lieFlat: (roofs: number): TranslatedText => t(CARD.lieFlat, { count: roofs }),
     sideFits: (count: number) => t(CARD.sideFits, { count }),
     sideSun: (percent: number) => t(CARD.sideSun, { percent }),
     made: (made: {

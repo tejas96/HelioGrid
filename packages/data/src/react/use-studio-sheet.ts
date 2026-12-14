@@ -67,6 +67,8 @@ export function useStudioSheet(args: {
    * picks its roof, so its sides' dots show. `false` when a height is refused: the view stays.
    */
   viewing(next: StudioView): boolean;
+  /** A roof's sheet with its parapet's height in view and in focus: another step asks for it. */
+  openParapet(index: number): void;
   /** The phone's back: a side's sheet or a face's back to the roof's, else Done. */
   back(): void;
 } {
@@ -138,6 +140,10 @@ export function useStudioSheet(args: {
         act({ kind: 'pick_roof', roof: open.roof, metres: open.height.metres });
       }
       return true;
+    },
+    openParapet: (index) => {
+      rows.moves.keepNumber();
+      if (sheet.landOn(index)) rows.showOn(index, ROOF, 'parapet_height', true);
     },
     back: () => {
       if (part.kind !== 'roof') rows.moves.backToRoof();

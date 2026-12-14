@@ -8,8 +8,12 @@ import {
   pairedCount,
   panelStartOf,
   panelsOf,
+  type RoofName,
+  type RoofOffer,
   type RowDraft,
+  roofNameOf,
   rowsOffered,
+  type StudioDocument,
   wantStanding,
 } from '@heliogrid/domain';
 import { holdsFor, roofMountingOf } from '@heliogrid/domain/studio-kernel';
@@ -23,6 +27,7 @@ import {
   needOf,
   noneOf,
   nothingFitsOn,
+  usedOf,
 } from './panel-card-of';
 import { planOf } from './panel-card-plan';
 import { groundsOf, picturesOf, sideTilesOf } from './panel-card-tiles';
@@ -110,19 +115,22 @@ function countedIn(input: CardInput, asks: CardAsks, layoutOf: LayoutOf): Counte
 
 const LIE_ORDER: ReadonlyMap<PanelLie, number> = new Map(PANEL_LIES.map((lie, i) => [lie, i]));
 
-/** The card's choices: a flat roof's four pictures and its holds, or a sloped roof's sides and ways. */
+/**
+ * The card's choices: the four pictures and the holds of a flat roof that stands its panels on frames, or
+ * a sloped roof's sides and ways. On a roof of sheets or tiles the panels lie flat in one way alone.
+ */
 function choicesIn(
   input: CardInput,
   asks: CardAsks,
   { reads, layout, countOn, count, perPanel }: Counted,
   rows: readonly RowDraft[],
-): Pick<PanelCardView, 'pictures' | 'sides' | 'holds' | 'ways'> {
-  const flat = asks.roofs.filter((roof) => !roof.sloped && roof.hold !== null);
+): Pick<PanelCardView, 'pictures' | 'lieFlat' | 'sides' | 'holds' | 'ways'> {
+  const framed = asks.roofs.filter(({ hold }) => hold !== null && hold !== 'flat_on');
   const { document, scene } = input;
   const { kind } = asks;
-  const none = { pictures: [], sides: [], holds: holdsShown(flat), ways: null };
+  const none = { pictures: [], lieFlat: null, sides: [], holds: holdsShown(framed), ways: null };
   if (kind === null || document === null) return none;
-  if (flat.length > 0) {
+  if (framed.length > 0) {
     const pictures = picturesOf({
       lies: reads,
       picked: asks.lie,
@@ -133,15 +141,31 @@ function choicesIn(
     const inOrder = [...pictures].sort(
       (a, b) => (LIE_ORDER.get(a.lie) ?? 0) - (LIE_ORDER.get(b.lie) ?? 0),
     );
-    return { ...none, pictures: inOrder };
+    const flat = (on: LayoutRead) => typeof on !== 'string' && allLieFlat(usedOf(on, countOn(on)));
+    // Where another picture would stand its panels on frames, the pictures are still a choice.
+    const lieFlat =
+      layout !== null && reads.every((read) => flat(read.layout))
+        ? namesOf(usedOf(layout, count), document)
+        : null;
+    const holds = none.holds && { ...none.holds, flat: layout !== null && flat(layout) };
+    return { ...none, pictures: inOrder, lieFlat, holds };
   }
   if (layout === null) return none;
   return {
     ...none,
     sides: sideTilesOf({ layout, count, kind, document, scene }),
-    ways: wayMost(asks, rows),
+    ways: asks.roofs.some(({ sloped }) => sloped) ? wayMost(asks, rows) : null,
   };
 }
+
+/** Every panel on offer lies flat on a roof of sheets or tiles: nothing else holds it. */
+const allLieFlat = (used: readonly RoofOffer[]): boolean =>
+  used.length > 0 && used.every(({ hold }) => hold === 'flat_on');
+
+const namesOf = (used: readonly RoofOffer[], document: StudioDocument): readonly RoofName[] =>
+  document.roofs.flatMap(({ id }, i) =>
+    used.some(({ on }) => on === id) ? (roofNameOf(document, i) ?? []) : [],
+  );
 
 /** The card as it stands now; `null` while it is closed. */
 export function cardOf(
@@ -165,7 +189,8 @@ export function cardOf(
   const held = asks.roofs.filter((roof) => roof.hold !== null);
   const figures = figuresIn(input, asks, counted);
   const view: PanelCardView = {
-    page: state.card.page === 'more' && room === null ? 'offer' : state.card.page,
+    page: shown === null ? 'offer' : 'more',
+    linesOpen: state.card.lines,
     more: room?.view ?? null,
     status: statusOf(counted),
     panel,
@@ -185,18 +210,9 @@ export function cardOf(
       layout === null || panel === null
         ? []
         : linesOf({
-            ...{
-              layout,
-              count,
-              panel,
-              need,
-              facts,
-              document,
-              roofFacts,
-              rows,
-              kind: asks.kind,
-              standingKw: besideOf(input, asks).kw,
-            },
+            ...(shown === null ? { layout, count, rows } : laidWhole(shown.picked.layout)),
+            ...{ panel, need, facts, document, roofFacts, kind: asks.kind },
+            standingKw: besideOf(input, asks).kw,
             ...{ catalog: input.catalog, marksFirst: input.marksFirst },
           }),
   };
@@ -208,15 +224,20 @@ export function cardOf(
   return { view, layout, rows: offered(all), count: order.length, choices: shown.picked.choices };
 }
 
+/** A layout with every panel of it on offer. */
+const laidWhole = (layout: PanelLayout) => ({
+  ...{ layout, rows: layout.rows, count: layout.order.length },
+});
+
 const statusOf = ({ reads, layout }: Counted): PanelCardView['status'] =>
   reads[0]?.layout === 'failed' ? 'failed' : layout === null ? 'placing' : 'laid';
 
-/** The ways a flat roof may hold its panels; `null` with none to choose and nothing to say. */
-function holdsShown(flat: readonly RoofToLay[]): PanelCardView['holds'] {
-  const [first] = flat;
-  if (first === undefined || first.hold === null || first.hold === 'flat_on') return null;
-  const options = [...new Set(flat.flatMap(({ roof }) => holdsFor(roofMountingOf(roof), false)))];
-  return { now: first.hold, options: options.filter((hold) => hold !== 'flat_on') };
+/** The ways the roofs that stand their panels on frames may hold them; `null` with no such roof. */
+function holdsShown(framed: readonly RoofToLay[]): PanelCardView['holds'] {
+  const [first] = framed;
+  if (first === undefined || first.hold === null) return null;
+  const options = framed.flatMap(({ roof }) => holdsFor(roofMountingOf(roof), false));
+  return { now: first.hold, options: [...new Set(options)], flat: false };
 }
 
 /** Upright or sideways on a sloped roof: a person's choice, else what most of its panels are. */

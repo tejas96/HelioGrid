@@ -270,12 +270,12 @@ export function usePanelsStep(input: PanelsInput): {
   const roofs = useMemo(() => new Set(asks.asks.map((ask) => ask.on)), [asks]);
   const stays = useMemo(() => new Set(asks.kept.stays.map(({ id }) => id)), [asks]);
   const kind = kindOnOffer([asks, cutAsks.wanted, asked, addAsked]);
-  const { shown: ways } = around;
+  const { shown: ways, goes } = around;
   const adds = adding.adding ? adding.rows : around.adds;
   const beside = rowsBeside(state.hand);
   const { drawn: hand, rowsHeld } = rowHand;
   const offer = useSameFields<PanelsOnOffer>({
-    ...{ card, kind, roofs, stays, ways, cut, adds, hand, rowsHeld, beside },
+    ...{ card, kind, roofs, stays, ways, goes, cut, adds, hand, rowsHeld, beside },
     ...{ place: read.place, area: adding.area, safety: safety.drawn, sun: sunOn.drawn },
   });
   return { screen, offer };

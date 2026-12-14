@@ -9,22 +9,25 @@ export interface ChromeRoom {
   readonly start: number;
   /** The part at the foot as it stands, its height up from the canvas's end: a mark keeps clear of it. */
   readonly foot: { readonly left: number; readonly right: number; readonly tall: number } | null;
+  /** Each block of tools over the map, from the canvas's corner: a mark keeps clear of them too. */
+  readonly tools: readonly {
+    readonly left: number;
+    readonly top: number;
+    readonly wide: number;
+    readonly high: number;
+  }[];
   /** The canvas itself. */
   readonly wide: number;
   readonly high: number;
 }
 
-const NONE: ChromeRoom = { top: 0, bottom: 0, start: 0, foot: null, wide: 0, high: 0 };
+const NONE: ChromeRoom = {
+  ...{ top: 0, bottom: 0, start: 0, wide: 0, high: 0 },
+  foot: null,
+  tools: [],
+};
 
-const sameRoom = (a: ChromeRoom, b: ChromeRoom): boolean =>
-  a.top === b.top &&
-  a.bottom === b.bottom &&
-  a.start === b.start &&
-  a.wide === b.wide &&
-  a.high === b.high &&
-  a.foot?.left === b.foot?.left &&
-  a.foot?.right === b.foot?.right &&
-  a.foot?.tall === b.foot?.tall;
+const sameRoom = (a: ChromeRoom, b: ChromeRoom): boolean => JSON.stringify(a) === JSON.stringify(b);
 
 /** The room as the canvas is laid out now. */
 function roomIn(
@@ -37,6 +40,10 @@ function roomIn(
     top: upper === null ? 0 : upper.offsetTop + upper.offsetHeight,
     start: side === undefined ? 0 : Math.round(side.right - box.getBoundingClientRect().left),
     ...{ wide: box.offsetWidth, high: box.offsetHeight },
+    tools: [...box.querySelectorAll<HTMLElement>(':scope > .hg-studio-tools')].map((tools) => ({
+      ...{ left: tools.offsetLeft, top: tools.offsetTop },
+      ...{ wide: tools.offsetWidth, high: tools.offsetHeight },
+    })),
   };
   if (lower === null) return { ...beside, bottom: 0, foot: null };
   // A part standing on the foot's top edge, over the map (the height map's line over a roof's

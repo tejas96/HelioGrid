@@ -13,11 +13,8 @@ export const STUDIO_STEPS = [
 ] as const;
 export type StudioStep = (typeof STUDIO_STEPS)[number];
 
-/**
- * Why a step is locked: the objects need a closed roof to stand on; every later step needs the one
- * before it finished.
- */
-export const STEP_LOCKS = ['needs_roof', 'needs_earlier_step'] as const;
+/** Why a step is locked: it needs a closed roof to stand on; or no person works in it yet. */
+export const STEP_LOCKS = ['needs_roof', 'not_ready'] as const;
 export type StepLock = (typeof STEP_LOCKS)[number];
 
 export interface StepPlace {
@@ -45,15 +42,22 @@ const isStepInHand = (step: StudioStep): step is StepInHand =>
   (STEPS_IN_HAND as readonly StudioStep[]).includes(step);
 
 /**
+ * The step a design opens on: a layout that stands on roofs with nothing left to check is what a person
+ * comes back to; every other design goes on with its roof.
+ */
+export const openingStep = (panelRows: number, roofsWaiting: number): StepInHand =>
+  panelRows > 0 && roofsWaiting === 0 ? 'panels' : 'roof';
+
+/**
  * The step rail: the site done and always open to change; the roof; the objects and the panels once
- * a roof is closed; and each step after them locked with its reason.
+ * a roof is closed; and each step after them, not ready yet.
  */
 export function stepRail(roofClosed: boolean, inHand: StepInHand = 'roof'): readonly StepPlace[] {
   const here = roofClosed ? inHand : 'roof';
   return STUDIO_STEPS.map((step) => {
     if (step === 'site') return { step, here: false, lock: null, opens: null, toCheck: 0 };
     if (!isStepInHand(step)) {
-      return { step, here: false, lock: 'needs_earlier_step', opens: null, toCheck: 0 };
+      return { step, here: false, lock: 'not_ready', opens: null, toCheck: 0 };
     }
     const open = step === 'roof' || roofClosed;
     const lock = open ? null : 'needs_roof';

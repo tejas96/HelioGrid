@@ -97,7 +97,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const views = useMemo(() => viewsOffered(roofClosed), [roofClosed]);
 
   const [lidarView, lidarAct] = useReducer(lidarViewAfter, LIDAR_START); // this opening's
-  const steps = useStepInHand(roofClosed);
+  const steps = useStepInHand(document, facts, pin);
   const site = useSiteHeights({
     ...{ ...opening, designId, ready, facts, change, pin, editable, steps, lidarView },
   });
@@ -185,10 +185,11 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     ...{ sunOpen: sun.view.sunBar.view !== null, lidarOn: lidarView.on, scan: lidar.screen.scan },
     see: (to) => see(to),
     roofStep: () => ({ act, panel, sheet }),
-    openRoof: (id, side) => {
-      const index = latest.current?.present.roofs.findIndex((roof) => roof.id === id) ?? -1;
-      if (side === undefined) sheet.moves.openRoof(index);
-      else roof.moves.pickLength(index, side);
+    openRoof: ({ roof: id, side, parapet }) => {
+      const index = latest.current?.present.roofs.findIndex((each) => each.id === id) ?? -1;
+      if (side !== undefined) roof.moves.pickLength(index, side);
+      else if (parapet === true) sheet.openParapet(index);
+      else sheet.moves.openRoof(index);
     },
   });
   const numbers = roof.numbersNow(roofSheet, sheet.state.sheetPart, later.numberHolder);

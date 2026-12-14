@@ -174,9 +174,21 @@
   stroke-width: 0.5;
 }
 
-/* The best one's word, and the tick, have a line of their own over the roofs: neither hides a panel. */
-.hg-panels-tiles:has(.hg-panels-best, .hg-panels-tick) .hg-panels-plan {
+/* The best one's word, and the tick, have a line of their own over the roofs: neither hides a panel. The
+   ways a roof's rows may lie keep it with no best among them: the card stays as high as the slider moves. */
+.hg-panels-tiles:is([data-lies], :has(.hg-panels-tick)) .hg-panels-plan {
   margin-block-start: var(--sp-4);
+}
+
+/* One picture in the four's place, and beside it why there is no other. */
+.hg-panels-tiles[data-lies="flat"] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+
+  > .hg-panels-line {
+    grid-column: 2 / -1;
+    padding-inline: var(--sp-2);
+  }
 }
 
 .hg-panels-best {
@@ -222,6 +234,10 @@
     overscroll-behavior-inline: contain;
     scroll-padding-inline: var(--sp-3);
     scrollbar-width: none;
+  }
+
+  .hg-panels-tiles[data-lies="flat"] {
+    grid-template-columns: calc(var(--sp-24) * 1.31) minmax(0, 1fr);
   }
 
   .hg-panels-plan {

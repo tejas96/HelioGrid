@@ -49,10 +49,8 @@ export function StudioStepSwitcher({
 
   /** What a press on a step does, or why it does nothing; `null` for the step in hand. */
   const reach = ({ step, lock, opens }: StepPlace) => {
-    if (lock !== null) return { reason: words.stepLock(lock) } as const;
+    if (lock !== null) return { reason: words.stepLock(lock, step) } as const;
     if (opens !== null) return { open: () => onStep(opens) } as const;
-    // An open step that is not built yet says so, never a silent grey press.
-    if (step !== 'site') return { reason: words.stepComing } as const;
     if (onSite === null) return null;
     return siteWaits ? ({ reason: words.siteWaitsForSave } as const) : ({ open: onSite } as const);
   };

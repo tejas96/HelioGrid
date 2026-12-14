@@ -16,7 +16,7 @@ export interface PanelsDrawn {
   readonly placing: readonly ScenePlate[];
   /** The floor a person gets to, each roof's at its own height. */
   readonly walked: readonly WalkedGround[];
-  /** The ground of the place pressed, lit while its reason is said. */
+  /** The ground of the place pressed, lit while its reason is said; and round each thing nobody can reach. */
   readonly lit: readonly LitGround[];
   readonly safety: SafetyDrawn;
   /** Round each row a person changed that stays while a new layout is on offer, and the middle of all the
@@ -24,6 +24,8 @@ export interface PanelsDrawn {
   readonly stays: {
     readonly rows: readonly (readonly ModelPoint[])[];
     readonly from: ModelPoint;
+    /** Round each other row: a word covers none of them. */
+    readonly others: readonly (readonly ModelPoint[])[];
   } | null;
   /** The sun's colours, on each panel or on the roofs; `null` while they do not show. */
   readonly sun: PanelsSunDrawn | null;

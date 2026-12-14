@@ -13,6 +13,7 @@ import {
   panelsOf,
   type RoofFacts,
   type RoofMaterial,
+  type RoofMounting,
   type RoofOffer,
   type RowDraft,
   roofMaterialNow,
@@ -23,6 +24,7 @@ import {
   tallIn,
   unitsCoveredPercent,
 } from '@heliogrid/domain';
+import { roofMountingOf } from '@heliogrid/domain/studio-kernel';
 import type { NothingFits, PanelsCover, PanelsMade, RoofWithNone } from './panel-card-view';
 import type { PanelOffered } from './panel-kind-of';
 import type { RoofToLay } from './panels-asks';
@@ -61,7 +63,7 @@ export const countedOf = (
       : layout.worthAfter.map((worth) => (standing.kwh ?? 0) + worth * kwhPerPanel),
 });
 
-/** What the panels do for the customer: the bill they cover, else the load they stay inside. */
+/** What the panels do for the customer: the bill they cover, else the load they stay inside or go over. */
 export function coverOf(
   subject: DesignSubjectWire | null,
   need: PanelNeed,
@@ -79,7 +81,8 @@ export function coverOf(
       tariff: tariffPerKwh ?? null,
     };
   }
-  if (need.loadKw !== null && kw <= need.loadKw) return { kind: 'load', kw: need.loadKw };
+  const { loadKw } = need;
+  if (loadKw !== null) return { kind: 'load', kw: loadKw, over: kw > loadKw };
   return whole ? { kind: 'roof' } : null;
 }
 
@@ -91,6 +94,8 @@ export const usedOf = (layout: PanelLayout, count: number): readonly RoofOffer[]
 
 /** What holds by its own mass: nothing is fixed to the roof. */
 const BY_WEIGHT: ReadonlySet<PanelRow['hold']> = new Set(['blocks', 'weights']);
+/** A roof of sheets or tiles: the panels hang on them and on what carries them. */
+const SHEETS: ReadonlySet<RoofMounting> = new Set(['metal', 'tile', 'cement']);
 
 /** The lines the card says, the most serious first. */
 export function linesOf(input: {
@@ -110,6 +115,7 @@ export function linesOf(input: {
 }): readonly PanelLineSaid[] {
   const { layout, count, panel, need, facts, document, rows } = input;
   const used = usedOf(layout, count);
+  const isUsed = new Set(used.map(({ on }) => on));
   const materials = new Map(document.roofs.map((roof) => [roof.id, roofMaterialNow(roof)]));
   const fragile = used.map(({ on }) => materials.get(on)).find(isFragileOne) ?? null;
   const counted = new Map(input.catalog.marks.map((mark) => [mark.scheme, mark.count]));
@@ -132,6 +138,8 @@ export function linesOf(input: {
     }),
     lifeline: used.some((roof) => roof.sides.length > 0 && !lifelined.has(roof.on)),
     wind: rows.some((row) => BY_WEIGHT.has(row.hold)),
+    bolts: rows.some((row) => row.hold === 'bolted'),
+    sheet: document.roofs.some((roof) => isUsed.has(roof.id) && SHEETS.has(roofMountingOf(roof))),
     flatOnLevel: used.some((roof) => roof.hold === 'flat_on' && roof.sides.length === 0),
     fragile,
     lacks: facts.netMetering.marks

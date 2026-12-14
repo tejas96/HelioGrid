@@ -2,14 +2,17 @@ import type { Roof } from './document';
 import type { EmptyPlace, EmptyReason } from './empty-why';
 import type { GroundPoint } from './ground';
 import { objectsOf } from './objects-edit';
+import { acrossOf, wayNow } from './panel-cross-ways';
 import { holdOn } from './panel-holds';
+import { leastHighOf } from './panel-lay';
 import type { GroundShape, KnownHold } from './panel-layout';
-import { acrossOf, type OfferWork, sunMapOf, wayNow } from './panel-offers';
+import { type OfferWork, sunMapOf } from './panel-offers';
 import { lowsOn, type RoofAsk, turnOn } from './panel-offers-ask';
 import { farFromRing, insideRings } from './panel-quads';
 import { edgeInOf, type PanelRoom, type RoofRooms, seenAlong } from './panel-room';
 import { holdsPanel, sidePoint, underLimit } from './panel-sides';
 import { roundRows } from './panel-stays';
+import { sunSidesOn } from './panel-sun-side';
 import { betweenRows } from './panel-work-between';
 import { edgeNear, edgesAt, freeGroundAt, holds, stripBeside } from './panel-work-ground';
 import { litRound } from './panel-work-lit';
@@ -202,12 +205,34 @@ const usableShapes = (room: PanelRoom) => room.usable.map(shapeOf);
 /** A way across the rows. */
 function onWayAcross({ work, asked, room, hold }: Read): Found | null {
   const turnDeg = turnOn(work.input, room, asked.ask.lie, hold === 'flat_on');
-  const way = acrossOf(work, room, hold, turnDeg).find(({ ring }) => insideRings(asked.at, [ring]));
+  const way = acrossOf(work.input, room, hold, turnDeg).find(({ ring }) =>
+    insideRings(asked.at, [ring]),
+  );
   if (way === undefined) return null;
   const { outer, holes } = { outer: way.ring, holes: [] };
   return found(
     { kind: 'walk' },
     shared([{ outer, holes }], usableShapes(room)) ?? [shapeOf(outer)],
+  );
+}
+
+/** The sun side of a thing that needs the sun, where the lowest row would shade it at midwinter. */
+function beforeSun({ work, asked, rooms, room, hold }: Read): Found | null {
+  const { ask, kind } = asked;
+  const { input } = work;
+  const flatOn = hold === 'flat_on';
+  const highM = leastHighOf({
+    ...{ room, kind, hold, flatOn, lie: ask.lie, facts: input.panel, wayM: wayNow(input) },
+    ...{ lows: lowsOn(input, rooms, ask, hold), edgeShut: false },
+    ...(ask.way === undefined ? {} : { way: ask.way }),
+  });
+  const sides = highM === null ? [] : sunSidesOn(work, room, ask.lie, flatOn)(highM);
+  const side = sides.find(({ ring }) => insideRings(asked.at, [ring]));
+  if (side === undefined) return null;
+  const ground = [shapeOf(side.ring)];
+  return found(
+    { kind: 'thing', thing: side.id ?? '', gapM: side.gapM, overM: null },
+    shared(ground, usableShapes(room)) ?? ground,
   );
 }
 
@@ -271,6 +296,7 @@ export function emptyPlaceOf(work: OfferWork, asked: EmptyAsk): EmptyPlace | nul
       standsThere(read) ??
       besideEdge(read) ??
       onWayAcross(read) ??
+      beforeSun(read) ??
       betweenRows(read) ??
       inShade(read) ??
       stillOpen(read),

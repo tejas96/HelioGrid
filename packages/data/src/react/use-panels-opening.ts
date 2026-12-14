@@ -53,6 +53,11 @@ export function usePanelsOpening(input: {
   useEffect(() => {
     if (asksCut && !isCut) dispatch({ type: 'close' });
   }, [asksCut, isCut, dispatch]);
+  // The last row deleted, or taken back with Undo: the box that picks rows and their list close with it.
+  const ofRows = foot?.kind === 'many' || foot?.kind === 'rows';
+  useEffect(() => {
+    if (ofRows && empty) dispatch({ type: 'close' });
+  }, [ofRows, empty, dispatch]);
 }
 
 /**

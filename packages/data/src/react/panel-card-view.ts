@@ -75,7 +75,7 @@ export type PanelsCover =
       /** The usual tariff the bill was read at; `null` where its own price steps were. */
       readonly tariff: string | null;
     }
-  | { readonly kind: 'load'; readonly kw: number }
+  | { readonly kind: 'load'; readonly kw: number; readonly over: boolean }
   | { readonly kind: 'roof' };
 
 /** One line under the title: what the roofs are made of and how that holds the panels. */
@@ -105,7 +105,9 @@ export interface NothingFits extends RoofTight {
 }
 
 export interface PanelCardView {
-  readonly page: 'offer' | 'lines' | 'more';
+  readonly page: 'offer' | 'more';
+  /** Every line of the page stands in its pictures' place. */
+  readonly linesOpen: boolean;
   /** The ways to make more room, once the slider is at its end and one of them is known to give some. */
   readonly more: MoreRoomView | null;
   /** The layout picked: on its way, there, or it could not be worked out. */
@@ -121,10 +123,22 @@ export interface PanelCardView {
   readonly sunNorth: boolean;
   /** A flat roof's four ways; none where every roof slopes. */
   readonly pictures: readonly LiePicture[];
+  /**
+   * The roofs every panel on offer lies flat on, whichever picture is picked: another roof of the card,
+   * which holds none of them yet, gives that choice. `null` with a choice to make.
+   */
+  readonly lieFlat: readonly RoofName[] | null;
   /** A sloped roof's sides, where there is a choice between them. */
   readonly sides: readonly SideTile[];
-  /** How a flat roof holds its panels; `null` where its material gives no choice to show. */
-  readonly holds: { readonly now: KnownHold; readonly options: readonly KnownHold[] } | null;
+  /**
+   * How a flat roof holds its panels; `null` where its material gives no choice to show. `flat`: every
+   * panel on offer lies flat on another roof, so none of these holds one now.
+   */
+  readonly holds: {
+    readonly now: KnownHold;
+    readonly options: readonly KnownHold[];
+    readonly flat: boolean;
+  } | null;
   /** Upright or along the roof, on sloped roofs; `null` on flat ones, and before a layout. */
   readonly ways: 'upright' | 'sideways' | null;
   /** The rows that stand there and what the card changes of them; `null` for the first ones. */

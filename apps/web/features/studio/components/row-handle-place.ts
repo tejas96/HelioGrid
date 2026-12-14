@@ -29,26 +29,84 @@ function onScreen(el: Object3D, point: ScenePoint, camera: Camera, size: Size) {
   };
 }
 
-/** This much room a word beside a row needs, in CSS pixels; with less, it takes the row's other side. */
-const WORD_PX = 120;
+type Corner = readonly [number, number];
+
+/** A mark's box as its corners, in turn. */
+const cornersOf = ({ x, y, halfX, halfY }: MarkBox): readonly Corner[] => [
+  [x - halfX, y - halfY],
+  [x + halfX, y - halfY],
+  [x + halfX, y + halfY],
+  [x - halfX, y + halfY],
+];
+
+/** Whether a line along one side of `a` has all of `b` beyond it: then the two do not meet. */
+const keptApart = (a: readonly Corner[], b: readonly Corner[]): boolean =>
+  a.some(([x, y], i) => {
+    const [nextX, nextY] = a[(i + 1) % a.length] as Corner;
+    const out = (corners: readonly Corner[]) =>
+      corners.map(([cx, cy]) => (cx - x) * (nextY - y) - (cy - y) * (nextX - x));
+    const own = out(a);
+    const other = out(b);
+    return Math.min(...other) >= Math.max(...own) - 1 || Math.max(...other) <= Math.min(...own) + 1;
+  });
+
+/** A word's gap to its row, in CSS pixels. */
+const WORD_OUT_PX = 4;
 
 /**
- * The end of a row a word about it stands at, on the side away from `from`: it never covers the row, at
- * any zoom and however the map is turned.
+ * Where a word about a row stands: past its end away from `from`, else past the other, over it or under
+ * it, the first place on the screen where it covers no other row and no word placed before it, at any zoom
+ * and however the map is turned. With no such place its sign alone stands on the row.
  */
 export function besideRow(
   el: Object3D,
-  { ring, from }: { readonly ring: readonly ScenePoint[]; readonly from: ScenePoint },
+  {
+    ring,
+    from,
+    others,
+    words,
+    word,
+  }: {
+    readonly ring: readonly ScenePoint[];
+    readonly from: ScenePoint;
+    /** Round every other row. */
+    readonly others: readonly (readonly ScenePoint[])[];
+    /** Where the words about other rows stand. */
+    readonly words: readonly MarkBox[];
+    /** The word's own size; `null` with no word, its sign alone. */
+    readonly word: { readonly wide: number; readonly high: number } | null;
+  },
   camera: Camera,
   size: Size,
-): { readonly x: number; readonly y: number; readonly side: 'start' | 'end' } {
-  const at = ring.map((point) => onScreen(el, point, camera, size));
-  const [xs, ys] = [at.map(({ x }) => x), at.map(({ y }) => y)];
-  const [first, last] = [Math.min(...xs), Math.max(...xs)];
-  const y = (Math.min(...ys) + Math.max(...ys)) / 2;
-  const away = (first + last) / 2 <= onScreen(el, from, camera, size).x;
-  const start = away ? first > WORD_PX : size.width - last < WORD_PX;
-  return { x: start ? first : last, y, side: start ? 'start' : 'end' };
+): MarkBox & { readonly alone: boolean } {
+  const seen = (points: readonly ScenePoint[]) =>
+    points.map((point): Corner => {
+      const { x, y } = onScreen(el, point, camera, size);
+      return [x, y];
+    });
+  const at = seen(ring);
+  const [xs, ys] = [at.map(([x]) => x), at.map(([, y]) => y)];
+  const [left, right] = [Math.min(...xs), Math.max(...xs)];
+  const [top, foot] = [Math.min(...ys), Math.max(...ys)];
+  const [x, y] = [(left + right) / 2, (top + foot) / 2];
+  const alone = { x, y, halfX: 0, halfY: 0, alone: true };
+  if (word === null) return alone;
+  const half = { halfX: word.wide / 2, halfY: word.high / 2 };
+  const [outX, outY] = [half.halfX + WORD_OUT_PX, half.halfY + WORD_OUT_PX];
+  const start = { ...half, x: left - outX, y };
+  const end = { ...half, x: right + outX, y };
+  const places = [
+    ...(x <= onScreen(el, from, camera, size).x ? [start, end] : [end, start]),
+    { ...half, x, y: top - outY },
+    { ...half, x, y: foot + outY },
+  ];
+  const taken = [...others.map(seen), ...words.map(cornersOf)];
+  const free = places.find((place) => {
+    if (place.x < half.halfX || place.x > size.width - half.halfX) return false;
+    const box = cornersOf(place);
+    return taken.every((ring) => keptApart(box, ring) || keptApart(ring, box));
+  });
+  return free === undefined ? alone : { ...free, alone: false };
 }
 
 /**

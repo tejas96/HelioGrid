@@ -5,6 +5,7 @@ import { farFromLine, quadMiddle } from './panel-quads';
 import type { RoomInput } from './panel-room-blocks';
 
 import { roofSidesOf, standsOn } from './roof-kind';
+import type { RoofFacts } from './roof-levels';
 import { besideSides, type EdgeStretch, parapetInM, parapetNow } from './roof-open-edges';
 import { stairsOf } from './roof-stairs';
 import { objectKindOf } from './site-objects';
@@ -64,13 +65,16 @@ function sidesMet(
   );
 }
 
+/** The edge gap of one side of a flat roof. */
+const gapAt = (roof: Roof, side: number, facts: RoofFacts): number =>
+  roofSidesOf(roof)[side]?.setbackM ?? roof.setback?.metres ?? facts.setbackM;
+
 /** Each stretch of the roof's edge: shut up to its edge gap where nothing stops a fall. */
 export function edgeLinesOf(input: RoomInput, index: number): readonly EdgeLine[] {
   const { document, facts, panel } = input;
   const met = sidesMet(input, index);
   const roof = document.roofs[index] as Roof;
   const wallIn = parapetInM(parapetNow(document, roof, facts));
-  const sides = roofSidesOf(roof);
   return roof.corners.flatMap((from, side) => {
     const to = roof.corners[(side + 1) % roof.corners.length] as GroundPoint;
     return (met[side] ?? []).map((edge): EdgeLine => {
@@ -80,8 +84,7 @@ export function edgeLinesOf(input: RoomInput, index: number): readonly EdgeLine[
         edge.other !== null ||
         (edge.wall && edge.metres >= panel.fallWallM) ||
         railAlong(input, roof, a, b);
-      const ownM = sides[side]?.setbackM ?? roof.setback?.metres ?? facts.setbackM;
-      const keepM = guarded ? (edge.wall ? wallIn : 0) : ownM;
+      const keepM = guarded ? (edge.wall ? wallIn : 0) : gapAt(roof, side, facts);
       return { from: a, to: b, keepM: edge.state === 'shared' ? 0 : keepM };
     });
   });
@@ -116,6 +119,14 @@ export function openStretchesOn(
 /** Whether an edge of the roof is open to a fall somewhere. */
 export const openEdgeOn = (input: RoomInput, index: number): boolean =>
   openStretchesOn(input, index).length > 0;
+
+/** Whether nobody walks round the panels along the edge: it is open to a fall, or its gap is too narrow. */
+export function edgeShutOn(input: RoomInput, index: number): boolean {
+  const { document, facts, panel } = input;
+  const roof = document.roofs[index] as Roof;
+  const narrow = roof.corners.some((_, side) => gapAt(roof, side, facts) < panel.personM);
+  return narrow || openEdgeOn(input, index);
+}
 
 /**
  * Whether a wall that stops a fall stands only by the studio's own first guess: no person set the

@@ -1,7 +1,7 @@
 import type { Coordinate } from '../format/areas';
 import { equatorBearing } from './compass';
 import type { GroundPoint } from './ground';
-import { holdsFor, houseTurnOf, lowOf } from './panel-holds';
+import { holdOn, holdsFor, houseTurnOf, lowOf } from './panel-holds';
 import type { KnownHold, PanelLie } from './panel-layout';
 import type { PanelRoom, RoofRooms } from './panel-room';
 import type { RoomInput } from './panel-room-blocks';
@@ -21,6 +21,8 @@ export interface RoofAsk {
   readonly over?: boolean;
   /** Over things at this height alone; absent, at each thing's own. */
   readonly overLowM?: number;
+  /** Panels on a level sheet stand up to its edge: no way is kept there, and those it shuts are taken out. */
+  readonly toEdge?: boolean;
   /** The higher roof beside it, by id: every row is lifted until it stands as high as the rows there. */
   readonly levelWith?: string;
   /** As it would be once its sides are measured: the spare a photo's outline keeps is given back. */
@@ -85,6 +87,28 @@ export function lowsOn(
   const lows = heightsTaken(over.map(whole).filter((metres) => metres > whole(own)));
   const asked = ask.overLowM === undefined ? lows : lows.filter((low) => low === ask.overLowM);
   return [...new Set([whole(own), ...asked])].sort((a, b) => a - b);
+}
+
+/** On a level sheet with no more panels than this, a way kept along its edge may cost more than it opens. */
+const SMALL_PANELS = 50;
+
+/**
+ * Other ways to lay a roof that holds `panels` as it is asked: over its things at one of their heights
+ * alone, or up to a level sheet's edge.
+ */
+export function otherAsks(
+  input: AskedOn,
+  rooms: RoofRooms,
+  ask: RoofAsk,
+  panels: number,
+): readonly RoofAsk[] {
+  // A sloped roof has no thing a row goes over, and no way to keep.
+  if (rooms.rooms.some((room) => room.side !== null)) return [];
+  const hold = holdOn(rooms.mounting, false, ask.hold);
+  if (hold === 'flat_on') return panels > SMALL_PANELS ? [] : [{ ...ask, toEdge: true }];
+  const heights =
+    hold === null || ask.over !== true ? [] : lowsOn(input, rooms, ask, hold).slice(1);
+  return heights.length < 2 ? [] : heights.map((overLowM) => ({ ...ask, overLowM }));
 }
 
 /** The way a roof's rows look. */

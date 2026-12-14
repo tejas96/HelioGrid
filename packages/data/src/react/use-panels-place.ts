@@ -197,7 +197,11 @@ export function usePanelsAround(input: {
   );
   const walkway = state.foot?.kind === 'safety';
   const shown = showsWay || walkway || now.way !== null ? (ways.now ?? ways.last) : null;
-  return { now, ways, wayUp, shown, showsWay, adds: now.why?.adds ?? NO_DRAFTS };
+  // The panels its button would take out are marked before it is pressed.
+  const takes = now.way?.opens?.kind === 'take';
+  const goes = useMemo(() => (takes ? takesOf(ways.last ?? []) : NO_PANELS), [takes, ways.last]);
+  return { now, ways, wayUp, shown, goes, showsWay, adds: now.why?.adds ?? NO_DRAFTS };
 }
 
 const NO_DRAFTS: readonly RowDraft[] = [];
+const NO_PANELS: readonly PanelFault[] = [];

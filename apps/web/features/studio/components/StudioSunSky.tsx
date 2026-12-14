@@ -14,7 +14,14 @@ import {
 } from 'three';
 import type { SunSkyShown } from '../hooks/use-sun-sky';
 import type { ClearGround } from './camera-limits';
-import { fitMiddle, type SceneFit, type SunFrame, sunHoldOf, sunViewIn } from './camera-poses';
+import {
+  fitMiddle,
+  fitSpreadLeast,
+  type SceneFit,
+  type SunFrame,
+  sunHoldOf,
+  sunViewIn,
+} from './camera-poses';
 import { SunDisc } from './StudioSunDisc';
 
 /** The day picked: one solid path, thick; the other days: thin and faint (R14, R15). */
@@ -36,7 +43,13 @@ export function pathRoom(fit: SceneFit | null) {
  * The day's path round the roofs and the sun's view's frame of it, where its noon sun stands;
  * `null` while the time strip is closed.
  */
-export function useSunPath(fit: SceneFit | null, sky: Pick<SunSkyShown, 'day'> | null) {
+export function useSunPath(
+  fit: SceneFit | null,
+  sky: Pick<SunSkyShown, 'day'> | null,
+  /** What the camera frames (`SceneFit.close`): the panels on the roofs, or the whole house. */
+  framed: SceneFit | null,
+) {
+  const roofsUpM = framed?.close === true ? (framed.upM ?? 0) : null;
   const noon = sky?.day.noon ?? null;
   return useMemo(() => {
     const room = pathRoom(fit);
@@ -46,12 +59,13 @@ export function useSunPath(fit: SceneFit | null, sky: Pick<SunSkyShown, 'day'> |
         : {
             east: room.centre.east,
             north: room.centre.north,
-            holdM: sunHoldOf(fit),
+            roofsUpM,
+            holdM: roofsUpM === null || fit === null ? sunHoldOf(fit) : fitSpreadLeast(fit),
             noonAzimuthDegrees: noon.azimuthDegrees,
             noonElevationDegrees: noon.elevationDegrees,
           };
     return { room, frame };
-  }, [fit, noon]);
+  }, [fit, noon, roofsUpM]);
 }
 
 /**

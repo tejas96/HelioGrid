@@ -41,8 +41,11 @@ export interface RoofSheetRowsState {
   readonly sheetPart: SheetPart;
   /** On a phone, the one row open; `null` with every row closed. */
   readonly rowOpen: SheetRowKey | null;
-  /** The row a tap on the model asks for, a new object on every tap: the sheet scrolls to it. */
-  readonly rowTapped: { readonly key: SheetRowKey } | null;
+  /**
+   * The row a tap on the model asks for, a new object on every tap: the sheet scrolls to it. `focus`: what
+   * asks for it wants that number changed, so its control takes the focus too.
+   */
+  readonly rowTapped: { readonly key: SheetRowKey; readonly focus: boolean } | null;
   /** A number moving on its slider, not kept yet: the model shows it. */
   readonly numberInHand: { readonly at: NumberAt; readonly value: number } | null;
   /** A number as its box takes it, in the reader's units. */

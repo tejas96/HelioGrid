@@ -96,9 +96,12 @@ export interface WayUpShown {
   readonly said: 'tap' | 'looking' | { readonly shut: number };
 }
 
-/** Where another step opens for a reason the Panels step named: that roof, or that thing, picked. */
+/**
+ * Where another step opens for a reason the Panels step named: that roof, or that thing, picked; on the
+ * roof's sheet, the length of one of its sides, or its parapet's height (`parapet`).
+ */
 export type ChangeAt =
-  | { readonly roof: string; readonly side?: number }
+  | { readonly roof: string; readonly side?: number; readonly parapet?: true }
   | { readonly thing: string }
   | { readonly step: 'objects' };
 

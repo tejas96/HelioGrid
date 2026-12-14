@@ -17,6 +17,8 @@ export interface RowNumbersView {
   readonly shade: RowShade | null;
   /** The panels these numbers stand on a tall frame, and how high: an engineer signs it. */
   readonly tall: { readonly count: number; readonly lowM: number } | null;
+  /** Too high for the blocks their roof's rows stand on: bolts hold them. */
+  readonly tooHighForBlocks: boolean;
   /** The site lies south of the equator: its shortest day is in June. */
   readonly southern: boolean;
   /** It lies flat on a sloped side: its height is over the roof, and it has no tilt of its own. */

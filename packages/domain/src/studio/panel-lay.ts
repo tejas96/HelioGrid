@@ -1,7 +1,6 @@
 import type { PanelMarketFacts } from '../format/panel-facts';
 import { savedPoint } from './ground';
 import { type FillAsk, type Filled, panelsFilled, tierMiddle } from './panel-fill';
-import { alongOf, backOf, groundAt } from './panel-fill-ground';
 import type { LaidTable, TableKind } from './panel-fill-tables';
 import { holdAt } from './panel-holds';
 import type { PanelLie, RowDraft } from './panel-layout';
@@ -25,6 +24,8 @@ export interface LayAsk {
   readonly lie: PanelLie;
   /** Panels lie on the roof itself: a side of a sloped roof, or a flat sheet. */
   readonly flatOn: boolean;
+  /** Nobody walks round the panels along the roof's edge. */
+  readonly edgeShut: boolean;
   /** The compass way the rows' low edge looks; a tent's first side. */
   readonly turnDeg: number;
   /** A person's choice; absent, the fill picks for each row. */
@@ -35,12 +36,19 @@ export interface LayAsk {
   readonly wayM: number;
   readonly winterGap: WinterGap;
   readonly more: readonly RoomBlock[];
+  readonly sunSides: FillAsk['sunSides'];
   readonly sun: PanelSunMap | null;
   /** Places with less of their sun than the market's limit are used too. */
   readonly shady: boolean;
   /** Rows stand as near as a person can pass, whatever the winter shade. */
   readonly closer: boolean;
 }
+
+/** What the tables of a room are made of. */
+export type TableAsk = Pick<
+  LayAsk,
+  'room' | 'kind' | 'hold' | 'lie' | 'flatOn' | 'edgeShut' | 'way' | 'lows' | 'facts' | 'wayM'
+>;
 
 const RADIANS = Math.PI / 180;
 const UPRIGHT = 'upright' as const;
@@ -62,12 +70,15 @@ function tableOf(
     readonly tiltDeg: number;
     readonly slopeDeg: number;
     readonly gapM: number;
+    /** The way a table of two tiers keeps before and behind it. */
+    readonly wayM: number;
   },
   form: 'row' | 'tent',
 ): TableKind {
   // From above a panel is shorter by its whole pitch: its side's slope and its own tilt.
   const seen = Math.cos((at.tiltDeg + at.slopeDeg) * RADIANS);
-  let inM = 0;
+  const wayM = ways.length > 1 ? at.wayM : 0;
+  let inM = wayM;
   let up = 0;
   const tiers = ways.map((way) => {
     const size = sizes[way === SIDEWAYS ? SIDEWAYS : UPRIGHT];
@@ -82,7 +93,8 @@ function tableOf(
   return {
     form,
     tiers,
-    deepM: last.inM + last.deepM,
+    deepM: last.inM + last.deepM + wayM,
+    wayM,
     lowM: at.lowM,
     highM: at.lowM + slant * Math.sin(at.tiltDeg * RADIANS),
   };
@@ -99,8 +111,13 @@ const MIXED: readonly Ways[] = [
   [SIDEWAYS, UPRIGHT],
 ];
 
+/** Panels lie on a level sheet: a person gets to each from a way beside its table, as on any flat roof. */
+const liesLevel = (ask: Pick<LayAsk, 'flatOn' | 'room'>): boolean =>
+  ask.flatOn && ask.room.side === null;
+
 /** The tables a layout is made of: none on a flat roof is deeper than two panels. */
-function shapesOf(ask: LayAsk): readonly Ways[] {
+function shapesOf(ask: TableAsk): readonly Ways[] {
+  if (liesLevel(ask)) return [...ONE_DEEP, ...TWO_DEEP, ...MIXED];
   if (ask.flatOn) return ONE_DEEP;
   if (ask.lie === 'east_west') return TWO_DEEP;
   if (ask.lie === 'block') return [...ONE_DEEP, ...TWO_DEEP, ...MIXED];
@@ -108,7 +125,7 @@ function shapesOf(ask: LayAsk): readonly Ways[] {
 }
 
 /** The kinds of table the fill may lay, at each height; each neat layout is of one way alone. */
-function kindsOf(ask: LayAsk): FillAsk['kinds'] | null {
+function kindsOf(ask: TableAsk): FillAsk['kinds'] | null {
   const upright = panelSizeOf(ask.kind.spec, UPRIGHT);
   const sideways = panelSizeOf(ask.kind.spec, SIDEWAYS);
   if (upright === null || sideways === null) return null;
@@ -118,7 +135,9 @@ function kindsOf(ask: LayAsk): FillAsk['kinds'] | null {
     (ways) => ask.way === undefined || ways.every((way) => way === ask.way),
   );
   const { slopeDeg } = ask.room.ground;
-  const at = { tiltDeg: tiltOf(ask), slopeDeg, gapM: ask.facts.gapM };
+  // Along an edge nobody walks, the second of two tiers is reached from a way of its own.
+  const wayM = liesLevel(ask) && ask.edgeShut ? ask.wayM : 0;
+  const at = { tiltDeg: tiltOf(ask), slopeDeg, gapM: ask.facts.gapM, wayM };
   return ask.lows.flatMap((lowM) =>
     shapes.map((ways, i) => ({
       ...tableOf(ways, sizes, { ...at, lowM }, form),
@@ -131,9 +150,16 @@ function kindsOf(ask: LayAsk): FillAsk['kinds'] | null {
   );
 }
 
+/** The least any of its tables' high edges stands over the surface; `null` for a panel with no size. */
+export function leastHighOf(ask: TableAsk): number | null {
+  const highs = (kindsOf(ask) ?? []).map(({ highM }) => highM);
+  return highs.length === 0 ? null : Math.min(...highs);
+}
+
 /** The gap from the end of one table to the start of the next. */
 function betweenOf(ask: LayAsk): FillAsk['betweenM'] {
   const gapM = ask.facts.gapM * Math.cos(ask.room.ground.slopeDeg * RADIANS);
+  if (liesLevel(ask)) return (front, behind) => ask.wayM - front.wayM - behind.wayM;
   if (ask.flatOn) return () => gapM;
   const rows = ask.lie === 'house' || ask.lie === 'sun';
   return (front, behind) => {
@@ -233,55 +259,13 @@ export function roomLaid(ask: LayAsk): readonly RowDraft[] {
     betweenM: betweenOf(ask),
     leastPanels: LEAST_PANELS,
     more: ask.more,
+    sunSides: ask.sunSides,
     sun: ask.sun,
     leastSun: ask.shady ? 0 : ask.facts.shadeLimitPercent / 100,
     mixGain: ask.facts.mixGainPercent / 100,
-    columns: ask.flatOn,
+    columns: ask.flatOn && !liesLevel(ask),
   });
   return rowsOf(ask, filled, kinds);
 }
 /** A table has two panels or more. */
 const LEAST_PANELS = 2;
-
-/**
- * The ways across a room, each a strip `wayM` wide square to its rows: one at least every so often
- * along them, and on a slope every so often up it.
- */
-export function crossWaysOf(
-  room: PanelRoom,
-  frame: Filled['frame'],
-  wayM: number,
-  every: { readonly alongM: number; readonly upM: number | null; readonly least: number },
-): readonly RoomBlock[] {
-  const points = room.usable.flat();
-  if (points.length === 0) return [];
-  const us = points.map((at) => alongOf(frame, at));
-  const vs = points.map((at) => backOf(frame, at));
-  const [u0, u1] = [Math.min(...us), Math.max(...us)];
-  const [v0, v1] = [Math.min(...vs), Math.max(...vs)];
-  const ring = (a: number, b: number, c: number, d: number) => [
-    groundAt(frame, a, c),
-    groundAt(frame, b, c),
-    groundAt(frame, b, d),
-    groundAt(frame, a, d),
-  ];
-  const parts = (length: number, step: number) => Math.max(Math.ceil(length / step - 1e-6), 1);
-  const half = wayM / 2;
-  const across = Math.max(parts(u1 - u0, every.alongM) - 1, every.least);
-  const ways = Array.from({ length: across }, (_, i): RoomBlock => {
-    const u = u0 + ((u1 - u0) * (i + 1)) / (across + 1);
-    return { why: 'cross_way', ring: ring(u - half, u + half, v0, v1), id: `across-${i}` };
-  });
-  if (every.upM === null) return ways;
-  const slope = Math.cos(room.ground.slopeDeg * RADIANS);
-  const up = parts((v1 - v0) / slope, every.upM) - 1;
-  const level = Array.from({ length: up }, (_, i): RoomBlock => {
-    const v = v0 + ((v1 - v0) * (i + 1)) / (up + 1);
-    return {
-      why: 'cross_way',
-      ring: ring(u0, u1, v - half * slope, v + half * slope),
-      id: `up-${i}`,
-    };
-  });
-  return [...ways, ...level];
-}

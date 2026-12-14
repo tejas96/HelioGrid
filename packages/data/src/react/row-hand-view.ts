@@ -1,5 +1,6 @@
 import type {
   CompassWay,
+  KnownHold,
   ModelPoint,
   ObjectKind,
   RowEnd,
@@ -34,6 +35,8 @@ export interface RowInBar {
   /** As it is shown. */
   readonly kwp: number;
   readonly tiltDeg: number;
+  /** How the roof holds them; `null` where rows in hand are held in two ways. */
+  readonly hold: KnownHold | null;
   readonly mode: RowHand['mode'];
   /** Its tilt and gaps, while their sheet stands open. */
   readonly numbers: RowNumbersView | null;

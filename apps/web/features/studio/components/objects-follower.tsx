@@ -92,7 +92,7 @@ export function ObjectsFollower({
   objects: ObjectsInScene;
   screen: SceneScreen;
   /** The room the bars take at the map's top and foot, in CSS pixels. */
-  free: Pick<ChromeRoom, 'top' | 'bottom' | 'foot'>;
+  free: Pick<ChromeRoom, 'top' | 'bottom' | 'foot' | 'tools'>;
   /** The word beside a row in hand's knob, while one is. */
   wordAt: RefObject<MarkBox | null>;
 }) {
@@ -131,7 +131,7 @@ export function ObjectsFollower({
     nodes.knobAt = knob;
     placeSizes(nodes.sizes, now, at);
     const figures = figuresOf(now, at, knob);
-    const taken = takenBy({ figures, knob, foot: room.foot, word: wordAt.current }, size.height);
+    const taken = takenBy({ figures, knob, room, word: wordAt.current }, size.height);
     placeTags(nodes.tags, { byId, flat: now.flat, at }, taken);
     if (picked === undefined || nodes.bar === null) return;
     // The bar's size, read once as it comes and kept by the page as it changes (`useBarSize`).
@@ -147,12 +147,12 @@ function takenBy(
   {
     figures,
     knob,
-    foot,
+    room: { foot, tools },
     word,
   }: {
     readonly figures: readonly Point[];
     readonly knob: Point | null;
-    readonly foot: ChromeRoom['foot'];
+    readonly room: Pick<ChromeRoom, 'foot' | 'tools'>;
     readonly word: MarkBox | null;
   },
   height: number,
@@ -161,8 +161,12 @@ function takenBy(
   return [
     ...figures.map(({ x, y }) => ({ x, y, halfX: across, halfY: down })),
     ...(knob === null ? [] : [{ ...knob, halfX: KNOB_HALF_PX, halfY: KNOB_HALF_PX }]),
-    // The part at the foot is glass: a tag under it would shine through beside its buttons.
+    // The parts over the map are glass: a tag under one would shine through beside its buttons.
     ...(foot === null ? [] : [footBox(foot, height)]),
+    ...tools.map(({ left, top, wide, high }) => ({
+      ...{ x: left + wide / 2, y: top + high / 2 },
+      ...{ halfX: wide / 2, halfY: high / 2 },
+    })),
     ...(word === null ? [] : [word]),
   ];
 }

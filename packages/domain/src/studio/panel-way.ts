@@ -6,6 +6,7 @@ import type { Quad } from './panel-quads';
 import type { RoomInput } from './panel-room-blocks';
 
 import { standsUnderRow, thingRing } from './panel-room-blocks';
+import { filledCells, panelCorners, panelSizeOf, rowLayOf } from './panel-rows';
 import { edgeLinesOf, waysOnto } from './panel-way-edges';
 import {
   eachNear,
@@ -18,6 +19,7 @@ import {
   wayGrid,
   widestOf,
 } from './panel-way-grid';
+import type { PanelKind, PanelRow } from './panels';
 import { roofKindOf, standsOn } from './roof-kind';
 import { objectKindOf } from './site-objects';
 
@@ -223,3 +225,21 @@ export const walkedBeside = (hold: string, lowM: number, facts: PanelMarketFacts
   hold !== 'walk_under' && lowM < facts.walkUnderM - WALKED_UNDER_M;
 /** A row this much lower than a frame people walk under is still walked beside. */
 const WALKED_UNDER_M = 0.6;
+
+/** The panels of some rows of a flat roof, each from above. */
+export function cellsWalked(
+  rows: readonly PanelRow[],
+  kinds: readonly PanelKind[],
+): readonly { readonly row: string; readonly cell: number; readonly quad: Quad }[] {
+  return rows.flatMap((row) => {
+    const spec = kinds.find((kind) => kind.id === row.kind)?.spec;
+    const size = spec === undefined ? null : panelSizeOf(spec, row.way);
+    if (size === null) return [];
+    const lay = rowLayOf(row, size);
+    return filledCells(row).map((cell) => ({
+      row: row.id,
+      cell,
+      quad: panelCorners(row, lay, cell),
+    }));
+  });
+}

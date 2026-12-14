@@ -24,6 +24,8 @@ export interface TableKind {
   readonly form: 'row' | 'tent';
   readonly tiers: readonly TableTier[];
   readonly deepM: number;
+  /** The way kept free before and behind its panels, counted in its depth. */
+  readonly wayM: number;
   /** Its low and its high edge over the surface. */
   readonly lowM: number;
   readonly highM: number;

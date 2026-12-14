@@ -1,6 +1,7 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
 import type { PanelCardView } from '@heliogrid/data/react';
+import type { KnownHold } from '@heliogrid/domain';
 import {
   Button,
   IconButton,
@@ -49,12 +50,34 @@ function PanelChip({ card, moves, words }: CardFacts) {
 function Holds({ card, moves, words }: CardFacts) {
   const { holds } = card;
   if (holds === null) return null;
+  const many = holds.options.length >= MANY_HOLDS;
+  const drawn = (hold: KnownHold) => (
+    <>
+      <StudioPanelsHold hold={hold} />
+      {words.panel.hold(hold)}
+    </>
+  );
+  if (holds.flat) {
+    // Their place stays theirs: the slider beside them does not move as it brings their roof in.
+    return (
+      <span className="hg-panels-holds" data-flat="true" data-many={many}>
+        <span className="hg-panels-hold-choice">{drawn('flat_on')}</span>
+        <span aria-hidden="true">
+          {holds.options.map((hold) => (
+            <span key={hold} className="hg-panels-hold-choice">
+              {drawn(hold)}
+            </span>
+          ))}
+        </span>
+      </span>
+    );
+  }
   return (
     <div
       className="hg-panels-holds"
       role="radiogroup"
       aria-label={words.panel.holdsHow}
-      data-many={holds.options.length >= MANY_HOLDS}
+      data-many={many}
     >
       {holds.options.map((hold) => (
         <Pressable
@@ -64,8 +87,7 @@ function Holds({ card, moves, words }: CardFacts) {
           accessibilityState={{ checked: hold === holds.now }}
           onPress={() => moves.pickHold(hold)}
         >
-          <StudioPanelsHold hold={hold} />
-          {words.panel.hold(hold)}
+          {drawn(hold)}
         </Pressable>
       ))}
     </div>
@@ -195,27 +217,32 @@ function CardFoot({ lines, tucked, ...facts }: CardFacts & { lines: boolean; tuc
   const { card, moves, words, phone, units } = facts;
   const said = { card, moves, words: words.panel, phone, units };
   const line = lines || tucked || card.lines.length === 0 ? null : <CardLine {...said} />;
+  // A phone has no room for what they do for the customer beside More room, nor beside the rows' switch,
+  // where it stands with what they make.
+  const keeps = !lines && card.change?.keeps != null;
+  const makes = (
+    <span className="hg-panels-makes">
+      <CardFigures {...said} />
+      {phone && !keeps ? null : <CardCover {...said} />}
+    </span>
+  );
   return (
     <>
       {phone ? (
         <span className="hg-panels-said">
-          <CardFigures {...said} />
+          {makes}
           {line}
         </span>
       ) : null}
       <div className="hg-panels-foot">
         <span className="hg-panels-said">
-          {/* A phone has no room for it beside More room. */}
           {phone ? (
-            card.more === null || lines ? (
+            (card.more === null || lines) && !keeps ? (
               <CardCover {...said} />
             ) : null
           ) : (
             <>
-              <span className="hg-panels-makes">
-                <CardFigures {...said} />
-                <CardCover {...said} />
-              </span>
+              {makes}
               {line}
             </>
           )}
@@ -240,7 +267,7 @@ const widest = (card: PanelCardView, makes: boolean): number =>
   makes ? (card.more?.tiles.length ?? 0) : Math.max(card.pictures.length, card.sides.length);
 
 /** The page's title takes the focus as one page gives way to the other. */
-function usePageFocus(page: PanelCardView['page']) {
+function usePageFocus(page: PanelCardView['page'] | 'lines') {
   const part = useRef<HTMLDivElement>(null);
   const shown = useRef(page);
   useEffect(() => {
@@ -266,11 +293,11 @@ export function StudioPanelsCard({
   readonly onRoof: (roof: string) => void;
 }) {
   const { card, moves, words, phone } = facts;
-  const lines = card.page === 'lines' && card.lines.length > 0;
+  const lines = card.linesOpen && card.lines.length > 0;
   // On a phone the keys stand under the card: the pictures step aside while a number is typed.
   const tucked = phone && card.typing && !lines;
-  const { more } = card;
-  const makes = card.page === 'more' && more !== null;
+  const more = card.page === 'more' ? card.more : null;
+  const makes = more !== null;
   const part = usePageFocus(lines ? 'lines' : makes ? 'more' : 'offer');
   return (
     <section
@@ -281,23 +308,20 @@ export function StudioPanelsCard({
       aria-label={titleOf(card, words)}
     >
       <div ref={part} className="hg-panels-page">
-        {makes ? (
-          <>
-            <StudioPanelsMore {...facts} more={more} />
-            <MoreFoot {...facts} more={more} />
-          </>
+        {lines ? (
+          <CardLines
+            {...{ card, moves, words: words.panel, units: facts.units }}
+            close={words.closeCard}
+          />
+        ) : makes ? (
+          <StudioPanelsMore {...facts} more={more} />
         ) : (
-          <>
-            {lines ? (
-              <CardLines
-                {...{ card, moves, words: words.panel, units: facts.units }}
-                close={words.closeCard}
-              />
-            ) : (
-              <OfferPage {...facts} tucked={tucked} onRoof={onRoof} />
-            )}
-            <CardFoot {...facts} lines={lines} tucked={tucked} />
-          </>
+          <OfferPage {...facts} tucked={tucked} onRoof={onRoof} />
+        )}
+        {makes ? (
+          <MoreFoot {...facts} more={more} lines={lines} />
+        ) : (
+          <CardFoot {...facts} lines={lines} tucked={tucked} />
         )}
       </div>
     </section>

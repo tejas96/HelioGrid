@@ -132,6 +132,9 @@ const WAY = {
   },
   change: /*i18n*/ { id: 'Change the way' },
   apart: /*i18n*/ { id: 'Move the rows apart' },
+  takeOut: /*i18n*/ {
+    id: '{count, plural, one {Take out # panel} other {Take out # panels}}',
+  },
 } as const;
 
 const MORE = {
@@ -140,7 +143,7 @@ const MORE = {
   now: /*i18n*/ { id: '{count, plural, one {# panel fits now.} other {# panels fit now.}}' },
   adds: /*i18n*/ { id: '{count, plural, one {+# panel} other {+# panels}}' },
   addsUpTo: /*i18n*/ { id: '{count, plural, one {Up to +# panel} other {Up to +# panels}}' },
-  free: /*i18n*/ { id: 'No extra steel' },
+  free: /*i18n*/ { id: 'Same low frame' },
   size: /*i18n*/ { id: '{count, plural, one {# panel, {kwp} kWp} other {# panels, {kwp} kWp}}' },
   measure: /*i18n*/ { id: 'Measure the roof' },
   shady: /*i18n*/ { id: 'Use shady places' },
@@ -208,6 +211,7 @@ export function studioPanelsPlaceWords(t: T, kindName: (kind: ObjectKind) => Tra
     wayThings: (count: number) => t(WAY.things, { count }),
     wayChange: t(WAY.change),
     wayApart: t(WAY.apart),
+    wayTakeOut: (count: number) => t(WAY.takeOut, { count }),
     moreRoom: t(MORE.open),
     moreTitle: t(MORE.title),
     moreNow: (count: number) => t(MORE.now, { count }),

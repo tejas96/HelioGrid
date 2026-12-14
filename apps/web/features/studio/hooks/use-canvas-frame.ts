@@ -30,7 +30,8 @@ export function useCanvasFrame(
   drive: RefObject<StudioDrive | null>,
 ) {
   const { roofStep } = studio;
-  const free = useCardRoom(room, footHolder === 'panels' ? cardOf(studio.panels) : null);
+  const card = footHolder === 'panels' ? cardOf(studio.panels) : null;
+  const free = useCardRoom(room, card);
   // Past the Roof step the camera looks at what stands on the roofs.
   const later = studio.step !== 'roof';
   const said = roofStep.kind === 'idle' ? roofStep.said : null;
@@ -50,7 +51,8 @@ export function useCanvasFrame(
   const rowClose = useRowFrame(studio, drive, free);
   const thing = useThingReveal(studio, frame, free.bottom);
   const inPanels = studio.step === 'panels';
-  const panels = usePanelsFrame(inPanels, footHolder === 'panels', rowClose !== null, free, frame);
+  const panelsOpen = footHolder === 'panels';
+  const panels = usePanelsFrame(inPanels, panelsOpen, card, rowClose !== null, free, frame);
   const frameOn = useNewestFrame([
     sheetFraming,
     typingFrame,

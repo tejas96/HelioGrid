@@ -38,10 +38,7 @@ function LieTile({
   onKey: (key: string) => boolean;
 }) {
   const { card, moves, words, phone } = facts;
-  const format = useFormat();
-  const { laid, lie } = picture;
-  const [before = '', after = ''] =
-    laid === null ? [] : words.countOf(format.number(laid.fits)).split(FIGURE_SLOT);
+  const { lie } = picture;
   return (
     <Pressable
       className="hg-panels-tile"
@@ -50,31 +47,71 @@ function LieTile({
       focusGroup={{ tabbable: picture.picked, onKey }}
       onPress={() => moves.pickLie(lie)}
     >
-      <StudioPanelsPlan plan={card.plan} panels={laid?.panels ?? []} />
+      <StudioPanelsPlan plan={card.plan} panels={picture.laid?.panels ?? []} />
       {picture.best ? <span className="hg-panels-best">{words.mostEnergy}</span> : null}
       <span className="hg-panels-tile-name">{words.lie(lie, card.sunNorth, phone)}</span>
-      <span className="hg-panels-tile-line">
-        {laid === null ? (
-          <>
-            <span className="hg-panel-bone" data-short="true" />
-            <span className="hg-panel-bone" />
-          </>
-        ) : (
-          <>
-            {laid.count === laid.fits ? (
-              <b>{words.panels(laid.count)}</b>
-            ) : (
-              <span>
-                {before}
-                <b>{format.number(laid.count)}</b>
-                {after}
-              </span>
-            )}
-            {laid.kwh === null ? null : <span>{words.energy(format.number(laid.kwh), short)}</span>}
-          </>
-        )}
-      </span>
+      <LieMakes laid={picture.laid} words={words} short={short} />
     </Pressable>
+  );
+}
+
+/** How many panels a picture shows and what they make; what is still on its way is drawn as a bone. */
+function LieMakes({
+  laid,
+  words,
+  short,
+}: Pick<LiePicture, 'laid'> & { words: TileFacts['words']; short: boolean }) {
+  const format = useFormat();
+  if (laid === null) {
+    return (
+      <span className="hg-panels-tile-line">
+        <span className="hg-panel-bone" data-short="true" />
+        <span className="hg-panel-bone" />
+      </span>
+    );
+  }
+  const [before = '', after = ''] = words.countOf(format.number(laid.fits)).split(FIGURE_SLOT);
+  return (
+    <span className="hg-panels-tile-line">
+      {laid.count === laid.fits ? (
+        <b>{words.panels(laid.count)}</b>
+      ) : (
+        <span>
+          {before}
+          <b>{format.number(laid.count)}</b>
+          {after}
+        </span>
+      )}
+      {laid.kwh === null ? null : <span>{words.energy(format.number(laid.kwh), short)}</span>}
+    </span>
+  );
+}
+
+/**
+ * Every panel on offer lies flat on a roof that has no other way: one picture and the reason stand in the
+ * four's place, as high as they are, so the card stays still as the slider brings their roof in.
+ */
+function LieFlat({
+  lieFlat,
+  facts,
+  short,
+}: {
+  lieFlat: NonNullable<PanelCardView['lieFlat']>;
+  facts: TileFacts;
+  short: boolean;
+}) {
+  const { card, words } = facts;
+  const picture = card.pictures.find(({ picked }) => picked);
+  const laid = picture?.laid ?? null;
+  return (
+    <div className="hg-panels-tiles" data-lies="flat">
+      <span className="hg-panels-tile">
+        <StudioPanelsPlan plan={card.plan} panels={laid?.panels ?? []} />
+        <span className="hg-panels-tile-name">{words.roofNames(lieFlat)}</span>
+        <LieMakes laid={laid} words={words} short={short} />
+      </span>
+      <span className="hg-panels-line">{words.lieFlat(lieFlat.length)}</span>
+    </div>
   );
 }
 
@@ -121,11 +158,13 @@ export function StudioPanelsTiles(facts: TileFacts) {
     return true;
   };
   const short = facts.phone || card.pictures.some(({ laid }) => (laid?.kwh ?? 0) >= YEAR_UNDER_KWH);
+  if (card.lieFlat !== null) return <LieFlat {...{ facts, short }} lieFlat={card.lieFlat} />;
   if (card.pictures.length > 0) {
     return (
       <div
         ref={row}
         className="hg-panels-tiles"
+        data-lies="ways"
         role="radiogroup"
         aria-label={words.howTheyLie}
         aria-busy={card.status === 'placing'}

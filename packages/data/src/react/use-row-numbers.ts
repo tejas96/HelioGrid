@@ -5,10 +5,13 @@ import {
   type RowNumber,
   type RowStop,
   rowsMoved,
+  type StudioDocument,
   tallIn,
 } from '@heliogrid/domain';
 import {
   type HandReady,
+  holdOn,
+  roofMountingOf,
   rowNumbersOf,
   rowsMadeAlike,
   rowsNumberHeld,
@@ -17,6 +20,7 @@ import {
 } from '@heliogrid/domain/studio-kernel';
 import { useMemo } from 'react';
 import { useHeldNow } from './objects-hand-moves';
+import { roofAsksOf } from './panels-asks';
 import type { RowHandInput } from './row-hand-held';
 import type { RowNumberMoves, RowNumbersView } from './row-numbers-view';
 
@@ -31,6 +35,13 @@ interface NumberHeld {
   readonly value: number;
   readonly rows: readonly PanelRow[];
   readonly stop: RowStop | null;
+}
+
+/** How the rows of a flat roof are held before one of them is raised. */
+function startHoldOf(document: StudioDocument, on: string) {
+  const roof = document.roofs.find(({ id }) => id === on);
+  const asked = roofAsksOf(document, {}).find((ask) => ask.on === on)?.hold ?? null;
+  return roof === undefined ? null : holdOn(roofMountingOf(roof), false, asked);
 }
 
 export function useRowNumbers(
@@ -58,11 +69,17 @@ export function useRowNumbers(
     const { sloped, design } = ready;
     const southern = design.place.latitude < 0;
     const ids = new Set([ready.row, ...ready.others, ...rows].map(({ id }) => id));
-    const tall = tallIn(
-      all.filter(({ id }) => ids.has(id)),
-      { facts: design.panel, kinds: panelsOf(design.document).kinds, among: all },
+    const own = all.filter(({ id }) => ids.has(id));
+    const tall = tallIn(own, {
+      ...{ facts: design.panel, kinds: panelsOf(design.document).kinds, among: all },
+    });
+    const tooHighForBlocks = own.some(
+      ({ hold, on }) => hold === 'bolted' && startHoldOf(design.document, on) === 'blocks',
     );
-    return { numbers, forAll, shade: rowsShadeOf(ready, all), tall, sloped, southern };
+    return {
+      ...{ numbers, forAll, shade: rowsShadeOf(ready, all), tall, tooHighForBlocks },
+      ...{ sloped, southern },
+    };
   }, [open, ready, held, forAll, many]);
   const says = (stop: RowStop | null) => dispatch({ type: 'row_stop', stop });
   const free = editable && ready !== null && ready.row.locked !== true;

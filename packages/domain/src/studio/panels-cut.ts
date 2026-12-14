@@ -45,9 +45,11 @@ export const OPENS_UP: ReadonlySet<string> = new Set([
   'chimney',
 ]);
 export const opensUp = (object: SiteObject): boolean => OPENS_UP.has(objectKindOf(object.kind));
-/** Nothing stands over it: it opens to the sky, or, as a water heater, it needs the sun itself. */
-export const keepsItsSky = (object: SiteObject): boolean =>
-  opensUp(object) || objectKindOf(object.kind) === 'solar_heater';
+/** It makes its heat of the sun: nothing stands over it, and no row offered shades it. */
+export const needsSun = (object: SiteObject): boolean =>
+  objectKindOf(object.kind) === 'solar_heater';
+/** Nothing stands over it: it opens to the sky, or it needs the sun itself. */
+export const keepsItsSky = (object: SiteObject): boolean => opensUp(object) || needsSun(object);
 
 /** The panels that no longer fit, as one question asks of them. */
 export interface PanelsCut {

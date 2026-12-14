@@ -1,6 +1,7 @@
+import { wayNow } from './panel-cross-ways';
 import { panelFaultsOf } from './panel-faults';
 import { fillFrame } from './panel-fill-ground';
-import { type OfferWork, wayNow } from './panel-offers';
+import type { OfferWork } from './panel-offers';
 import { MOVED_M, movesFrom, rowsInLine, rowsShifted, sameLine } from './panel-work-lines';
 import type { PanelKind, PanelRow } from './panels';
 import { panelsOf } from './panels-edit';

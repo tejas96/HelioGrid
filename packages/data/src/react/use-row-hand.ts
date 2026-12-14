@@ -10,6 +10,7 @@ import {
   objectKindOf,
   objectsOf,
   opensUp,
+  PANEL_HOLDS,
   type PanelMarketFacts,
   type PanelRow,
   panelsIn,
@@ -155,7 +156,8 @@ export function useRowHand(input: RowHandInput): RowHandNow {
     }
     const panels = panelsOf(document);
     const wattOf = new Map(panels.kinds.map(({ id, spec }) => [id, spec.watt ?? 0]));
-    const all = [row, ...ready.others];
+    const slides = new Map(numbers.held?.map((each) => [each.id, each]));
+    const all = [row, ...ready.others.map((each) => slides.get(each.id) ?? each)];
     const count = panelsInRows(all);
     const kw = all.reduce(
       (sum, each) => sum + kwOfPanels(panelsIn(each), wattOf.get(each.kind) ?? 0),
@@ -170,13 +172,16 @@ export function useRowHand(input: RowHandInput): RowHandNow {
       numbers: numbers.view,
       kwp: kwpShown(kw),
       tiltDeg: row.tilt.degrees,
+      hold: all.every(({ hold }) => hold === row.hold)
+        ? (PANEL_HOLDS.find((hold) => hold === row.hold) ?? null)
+        : null,
       inAll: panelsInRows(panels.rows) - panelsIn(ready.row) + panelsIn(row),
       splits: all.length === 1 && row.across > 1 && filledCells(row).length > 1 && cellsOf(row) > 1,
       holds: held?.grip ?? null,
       stop: stopping,
       typing: open === null ? null : { side: open.side, metres: open.metres },
     };
-  }, [editable, hand, ready, row, held, document, stopping, numbers.view]);
+  }, [editable, hand, ready, row, held, document, stopping, numbers.view, numbers.held]);
   const { moves, tapped } = rowHandMoves({
     ...{ input, ready, held: heldNow, setHeld, wanted, stands, flat },
   });

@@ -31,6 +31,8 @@ export interface FillAsk {
   readonly leastPanels: number;
   /** What else keeps panels away: ways across, rows that stay. */
   readonly more: readonly RoomBlock[];
+  /** What a table keeps off by its high edge: the sun side of a thing that needs the sun. */
+  readonly sunSides: (highM: number) => readonly RoomBlock[];
   readonly sun: PanelSunMap | null;
   /** A place with less of its sun than this stays empty, 0 to 1. */
   readonly leastSun: number;
@@ -74,18 +76,19 @@ function cutsOf(ground: FillGround, frame: FillFrame, rings: readonly (readonly 
 /** The room on its rows' axes, for each height a table may stand at. */
 function groundsOf(ask: FillAsk, frame: FillFrame) {
   const byHeight = new Map<string, FillGround>();
-  return (lowM: number): FillGround => {
-    const taken = [...ask.room.blocks, ...ask.more].filter(
+  return ({ lowM, highM }: Pick<TableKind, 'lowM' | 'highM'>): FillGround => {
+    const stands = [...ask.room.blocks, ...ask.more].filter(
       (block) => block.overM === undefined || lowM < block.overM - 1e-6,
     );
-    const key = taken.map((block) => block.id ?? block.why).join();
+    const sunSides = ask.sunSides(highM);
+    const key = [
+      ...stands.map((block) => block.id ?? block.why),
+      ...(sunSides.length > 0 ? [highM] : []),
+    ].join();
     const known = byHeight.get(key);
     if (known !== undefined) return known;
-    const made = fillGroundOf(
-      frame,
-      ask.room.usable,
-      taken.map((block) => block.ring),
-    );
+    const taken = [...stands, ...sunSides].map((block) => block.ring);
+    const made = fillGroundOf(frame, ask.room.usable, taken);
     byHeight.set(key, made);
     return made;
   };
@@ -108,6 +111,9 @@ function neatest(ask: FillAsk, stackWith: StackWith): readonly LaidTable[] {
   );
 }
 
+const lowestOf = (kinds: FillAsk['kinds']): TableKind =>
+  kinds.reduce((low, kind) => (kind.lowM < low.lowM ? kind : low));
+
 type StackWith = (
   kinds: readonly number[],
   columnAt: number | null,
@@ -119,7 +125,7 @@ export function panelsFilled(ask: FillAsk): Filled {
   const frame = fillFrame(ask.turnDeg);
   if (ask.room.usable.length === 0) return { frame, tables: [] };
   const groundFor = groundsOf(ask, frame);
-  const ground = groundFor(Math.min(...ask.kinds.map((kind) => kind.lowM)));
+  const ground = groundFor(lowestOf(ask.kinds));
   const width = ground.toU - ground.fromU;
   const wide = width * (ground.toV - ground.fromV) > WIDE_ROOF_M2;
   const sun = sunLinesOf(ground, frame, ask.sun, ask.leastSun);
@@ -128,7 +134,7 @@ export function panelsFilled(ask: FillAsk): Filled {
     const rules: TableRules = { gapM: ask.gapM, leastPanels: ask.leastPanels, columnAt };
     const stack: StackAsk = {
       ...{ ground, kinds, rules, sun, betweenM: ask.betweenM },
-      groundOf: (k) => groundFor((kinds[k] as TableKind).lowM),
+      groundOf: (k) => groundFor(kinds[k] as TableKind),
     };
     const bands = bandsOf(stack);
     const rings = [...ask.room.usable, ...(wide ? [] : ask.room.blocks.map((block) => block.ring))];

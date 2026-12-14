@@ -5,7 +5,7 @@ import { objectsOf } from './objects-edit';
 import { squareRound } from './panel-quads';
 import { rodKeeps } from './panel-rods';
 import { besideThing, thingBox, thingHalves } from './panel-thing-box';
-import { OPENS_UP } from './panels-cut';
+import { needsSun, OPENS_UP } from './panels-cut';
 import { roofKindOf, standsOn } from './roof-kind';
 import type { RoofFacts } from './roof-levels';
 import type { RoofScene } from './roof-scene';
@@ -61,6 +61,8 @@ export interface RoomBlock {
    * does.
    */
   readonly overM?: number;
+  /** The thing itself, where it needs the sun: a row on its sun side keeps a winter gap from it. */
+  readonly sunRing?: readonly GroundPoint[];
 }
 
 /** The things a raised row may stand over: a lid is reached from below. */
@@ -96,7 +98,9 @@ function thingBlocks(input: RoomInput, roof: Roof): RoomBlock[] {
     const kind = objectKindOf(object.kind);
     const ring = thingRing(object, objectKeepClearOf(object));
     const over = standsUnderRow(kind) ? { overM: object.height.metres + input.panel.overLidM } : {};
-    return [{ why: OPENS_UP.has(kind) ? 'opening' : 'thing', ring, id: object.id, ...over }];
+    const sun = needsSun(object) ? { sunRing: thingRing(object, 0) } : {};
+    const why = OPENS_UP.has(kind) ? 'opening' : 'thing';
+    return [{ why, ring, id: object.id, ...over, ...sun }];
   });
 }
 

@@ -79,7 +79,7 @@ function WayAct({ way, moves, words }: Pick<WayFacts, 'moves' | 'words'> & { way
   if (opens !== null) {
     return (
       <Button variant="secondary" size="md" onClick={moves.clearWay}>
-        {opens.kind === 'apart' ? panel.wayApart : panel.cutTakeOut(opens.count)}
+        {opens.kind === 'apart' ? panel.wayApart : panel.wayTakeOut(opens.count)}
       </Button>
     );
   }
