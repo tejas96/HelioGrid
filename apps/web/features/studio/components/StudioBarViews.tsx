@@ -156,10 +156,10 @@ function panelNotes({ studio, words, format }: BarFacts): BarView[] {
     );
   }
   // Why the row in hand went no further, and the one way to have it there all the same.
-  const stop = studio.panels.row?.stop ?? null;
-  const many = (studio.panels.row?.rows ?? 0) > 1;
+  const { row, rowMoves } = studio.panels;
+  const stop = row?.stop ?? null;
+  const many = (row?.rows ?? 0) > 1;
   if (stop !== null) {
-    const { rowMoves } = studio.panels;
     notes.push(
       message('row-stop', {
         tone: 'warning',
@@ -170,6 +170,10 @@ function panelNotes({ studio, words, format }: BarFacts): BarView[] {
         onClose: rowMoves.stopSeen,
       }),
     );
+  }
+  // It stays where it was put: what it does to the customer's hot water is said once.
+  if (row?.shadesHeater === true) {
+    notes.push(message('row-heater', { tone: 'warning', line: words.panel.rowShadesHeater(many) }));
   }
   return notes;
 }

@@ -3,8 +3,11 @@ import type { AddPanels, PanelRow, SightAt } from '@heliogrid/domain';
 /** Panels added by hand, as the card shows them (`T-M05-004`, S32). */
 
 export interface AddView extends Pick<AddPanels, 'what' | 'way' | 'across' | 'up' | 'missed'> {
-  /** How many the drawn area holds; `null` with none drawn. `looking`: it is worked out. */
-  readonly fits: number | null | 'looking' | 'failed';
+  /**
+   * How many the drawn area holds; `null` with none drawn. `looking`: it is worked out; `shade`: none, for
+   * every place in it is too shady.
+   */
+  readonly fits: number | null | 'looking' | 'failed' | 'shade';
 }
 
 export interface AddMoves {

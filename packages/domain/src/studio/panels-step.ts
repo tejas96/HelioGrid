@@ -2,7 +2,14 @@ import type { GroundPoint } from './ground';
 import type { PanelWant, RoofChoice } from './panel-card';
 import type { PanelFacts } from './panels';
 import { ADD_START, type AddPanels, addChosen } from './panels-add';
-import { cardStands, footGivesWay, type PanelsFoot, type PanelsSunState } from './panels-foot';
+import {
+  cardStands,
+  footFrom,
+  footGivesWay,
+  footUnder,
+  type PanelsFoot,
+  type PanelsSunState,
+} from './panels-foot';
 import {
   isPickerEvent,
   type PanelNumber,
@@ -11,7 +18,13 @@ import {
   pickerAfter,
 } from './panels-picker';
 import type { SafetyItem, SafetyKind } from './panels-safety';
-import { isRowHandEvent, type RowHand, type RowHandEvent, rowHandAfter } from './row-hand';
+import {
+  isRowHandEvent,
+  type RowHand,
+  type RowHandEvent,
+  rowHandAfter,
+  stopPast,
+} from './row-hand';
 
 /**
  * The Panels step's own state (`T-M05-004`): what stands at its foot and what is picked there. The
@@ -123,7 +136,7 @@ export type PanelsStepEvent =
   | { readonly type: 'open_sun'; readonly below: number }
   | { readonly type: 'sun_to'; readonly to: Partial<PanelsSunState> }
   | { readonly type: 'open_safety' }
-  | { readonly type: 'draw_safety'; readonly what: SafetyKind }
+  | { readonly type: 'draw_safety'; readonly what: SafetyKind; readonly onWall?: boolean }
   | { readonly type: 'pick_safety'; readonly item: SafetyItem }
   /** The picker, with the step's panel picked on it. */
   | {
@@ -184,23 +197,9 @@ function cardAfter(card: PanelCardState, event: PanelsStepEvent): PanelCardState
   }
 }
 
-/** What opened the part that opens now: the card where it stands, the picked rows, else the pill. */
-const fromOf = (foot: PanelsFoot | null): 'card' | 'pill' | 'many' =>
-  cardStands(foot) ? 'card' : foot?.kind === 'many' ? 'many' : 'pill';
-
-/**
- * What stands at the foot once the part on top of it closes: the card under it, Safety under what was
- * drawn from it, else nothing.
- */
-const footUnder = (foot: PanelsFoot): PanelsFoot | null => {
-  if (foot.kind === 'draw') return { kind: 'safety' };
-  if (!('from' in foot)) return null;
-  return foot.from === 'pill' ? null : { kind: foot.from };
-};
-
 /** A part opened at the foot; `null` for any other event. */
 function footOpened(state: PanelsStepState, event: PanelsStepEvent): PanelsStepState | null {
-  const from = fromOf(state.foot);
+  const from = footFrom(state.foot);
   switch (event.type) {
     case 'open_card':
       return {
@@ -234,7 +233,7 @@ function footOpened(state: PanelsStepState, event: PanelsStepEvent): PanelsStepS
     case 'shut_left':
       return { ...state, shutLeft: event.which };
     case 'open_rows':
-      return { ...state, foot: { kind: 'rows' } };
+      return { ...state, foot: { kind: 'rows' }, hand: stopPast(state.hand) };
     case 'open_many':
       return { ...state, foot: { kind: 'many' }, hand: null };
     case 'open_add':
@@ -245,18 +244,20 @@ function footOpened(state: PanelsStepState, event: PanelsStepEvent): PanelsStepS
     }
     case 'open_safety':
       return { ...state, foot: { kind: 'safety' }, hand: null };
-    case 'draw_safety':
-      return { ...state, foot: { kind: 'draw', what: event.what }, hand: null };
+    case 'draw_safety': {
+      const { what, onWall = false } = event;
+      return { ...state, foot: { kind: 'draw', what, onWall }, hand: null };
+    }
     case 'pick_safety':
       return { ...state, foot: { kind: 'item', item: event.item }, hand: null };
     case 'open_picker': {
       const picker = { ...PICKER_START, picked: event.picked };
-      return { ...state, foot: { kind: 'picker', picker, from, row: event.row } };
+      const foot = { kind: 'picker', picker, from, row: event.row } as const;
+      return { ...state, foot, hand: stopPast(state.hand) };
     }
     case 'close': {
-      if (state.foot === null) return state;
       // The picked rows go with the box that picks them.
-      const hand = state.foot.kind === 'many' ? null : state.hand;
+      const hand = state.foot?.kind === 'many' ? null : stopPast(state.hand);
       return { ...state, foot: footUnder(state.foot), hand };
     }
     case 'reset':

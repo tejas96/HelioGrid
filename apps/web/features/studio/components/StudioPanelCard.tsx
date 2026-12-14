@@ -75,7 +75,7 @@ function CardFits({ card, words }: { card: PanelCard; words: StudioCanvasWords['
   if (card.fits === null || card.kwp === null) return null;
   return (
     <span className="hg-panel-card-fits">
-      <span className="hg-panel-card-count">{words.fits(card.fits)}</span>
+      <span className="hg-panel-card-count">{words.fits(card.fits, card.fewer)}</span>
       <span className="hg-panel-figure">{format.withUnit(card.kwp, 'kWp')}</span>
     </span>
   );

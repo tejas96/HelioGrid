@@ -27,6 +27,7 @@ import {
   rowDistancesOf,
   rowRaisedAt,
   rowSurfaceOf,
+  shadesHeater,
 } from '@heliogrid/domain/studio-kernel';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useHeldNow } from './objects-hand-moves';
@@ -100,6 +101,17 @@ function stopShown(
   };
 }
 
+/** Why a row stopped is past once the design moves on from what it was then: an Undo, a Redo, another change. */
+function useStopPast({ document, hand, dispatch }: RowHandInput): void {
+  const stop = hand?.stop ?? null;
+  const [said, setSaid] = useState({ stop, document });
+  if (said.stop !== stop) setSaid({ stop, document });
+  const past = stop !== null && said.stop === stop && said.document !== document;
+  useEffect(() => {
+    if (past) dispatch({ type: 'row_stop', stop: null });
+  }, [past, dispatch]);
+}
+
 /** A row taken away by an Undo is let go: the hand never holds what is not there. */
 function useGoneLetGo({ document, hand, dispatch }: RowHandInput): void {
   const id = hand?.row ?? null;
@@ -113,13 +125,14 @@ function useGoneLetGo({ document, hand, dispatch }: RowHandInput): void {
 export function useRowHand(input: RowHandInput): RowHandNow {
   const { document, hand, shown, scene, stands, flat, editable } = input;
   useGoneLetGo(input);
+  useStopPast(input);
   const ready = useReady(input);
   const { shown: held, now: heldNow, set: setHeld } = useHeldNow<HeldRow>();
   const numbers = useRowNumbers(input, ready);
   const wanted = useRef<GroundPoint | null>(null);
   const slid = numbers.held?.find(({ id }) => id === ready?.row.id);
   const row = held?.row ?? slid ?? ready?.row ?? null;
-  const stop = held?.stop ?? numbers.stop ?? hand?.stop ?? null;
+  const stop = editable ? (held?.stop ?? numbers.stop ?? hand?.stop ?? null) : null;
   const stopping = useMemo(
     () => stopShown(stop, row, held?.wanted ?? wanted.current, ready),
     [stop, row, held, ready],
@@ -182,6 +195,8 @@ export function useRowHand(input: RowHandInput): RowHandNow {
       splits: all.length === 1 && row.across > 1 && filledCells(row).length > 1 && cellsOf(row) > 1,
       holds: held?.grip ?? null,
       stop: stopping,
+      // A row let go where it shades a water heater stays there: its own line says so.
+      shadesHeater: held === null && hand.moved && shadesHeater(ready, all),
       typing: open === null ? null : { side: open.side, metres: open.metres },
     };
   }, [editable, hand, ready, row, held, document, stopping, numbers.view, numbers.held]);

@@ -48,7 +48,9 @@ export interface RowHand {
   readonly mode: 'row' | 'panels' | 'numbers';
   /** A number set here is every row's. */
   readonly forAll: boolean;
-  /** It was moved here: its four distances show, and a tap on one types it. */
+  /** It was dragged or nudged here: what its new place brings is said. */
+  readonly moved: boolean;
+  /** It was moved along here: its four distances show, and a tap on one types it. */
   readonly measured: boolean;
   /** The side whose distance is typed in its box; `null` with none open. */
   readonly typing: RowSideKey | null;
@@ -61,8 +63,8 @@ export type RowHandEvent =
   | { readonly type: 'pick_rows'; readonly rows: readonly string[] }
   | { readonly type: 'row_mode'; readonly mode: RowHand['mode'] }
   | { readonly type: 'row_for_all'; readonly on: boolean }
-  /** The row was moved by hand: its distances show. */
-  | { readonly type: 'row_moved' }
+  /** The row was moved by hand; `measured`: from its place, so its distances show. */
+  | { readonly type: 'row_moved'; readonly measured: boolean }
   | { readonly type: 'row_side'; readonly side: RowSideKey | null }
   /** It went no further; `null`: the reason is seen, or it moves again. */
   | { readonly type: 'row_stop'; readonly stop: RowStop | null };
@@ -71,6 +73,7 @@ const FRESH: Omit<RowHand, 'row'> = {
   others: [],
   mode: 'row',
   forAll: false,
+  moved: false,
   measured: false,
   typing: null,
   stop: null,
@@ -95,6 +98,7 @@ export function rowHandAfter(hand: RowHand | null, event: RowHandEvent): RowHand
         ...hand,
         mode: event.mode,
         forAll: false,
+        moved: false,
         measured: false,
         typing: null,
         stop: null,
@@ -102,13 +106,19 @@ export function rowHandAfter(hand: RowHand | null, event: RowHandEvent): RowHand
     case 'row_for_all':
       return { ...hand, forAll: event.on };
     case 'row_moved':
-      return { ...hand, measured: true, typing: null };
+      return event.measured
+        ? { ...hand, moved: true, measured: true, typing: null }
+        : { ...hand, moved: true };
     case 'row_side':
       return { ...hand, typing: event.side };
     case 'row_stop':
       return hand.stop === event.stop ? hand : { ...hand, stop: event.stop };
   }
 }
+
+/** The hand once another part opens or closes: why a row last stopped is past then. */
+export const stopPast = (hand: RowHand | null): RowHand | null =>
+  rowHandAfter(hand, { type: 'row_stop', stop: null });
 
 const ROW_EVENTS: ReadonlySet<string> = new Set([
   'pick_row',

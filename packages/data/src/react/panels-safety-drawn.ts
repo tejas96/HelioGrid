@@ -7,7 +7,7 @@ import {
   type SafetyKind,
   type StudioDocument,
 } from '@heliogrid/domain';
-import { insideRings, type OpenStretch, rowSurfaceOf } from '@heliogrid/domain/studio-kernel';
+import { insideRings, type RoofStretch, rowSurfaceOf } from '@heliogrid/domain/studio-kernel';
 import { areaRing } from './panels-safety-near';
 import type { SafetyDrawn, SafetyHeld } from './panels-safety-view';
 
@@ -47,7 +47,7 @@ export function safetyDrawnOf(input: {
   readonly shown: StudioDocument | null;
   readonly scene: RoofScene;
   readonly panel: PanelMarketFacts;
-  readonly open: readonly OpenStretch[];
+  readonly open: readonly RoofStretch[];
   readonly picked: string | null;
   readonly height: number | null;
   readonly held: SafetyHeld | null;

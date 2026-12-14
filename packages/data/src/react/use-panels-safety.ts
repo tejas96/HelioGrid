@@ -12,7 +12,6 @@ import {
   type RoofScene,
   rodAdded,
   roofArea,
-  roofKindOf,
   SAFETY_KINDS,
   type SafetyItem,
   type SafetyKind,
@@ -22,18 +21,13 @@ import {
   safetyRemoved,
   wayWidthSet,
 } from '@heliogrid/domain';
-import {
-  type OpenStretch,
-  openStretchesOn,
-  roofsWorked,
-  wayOf,
-} from '@heliogrid/domain/studio-kernel';
+import { type RoofStretch, wayOf } from '@heliogrid/domain/studio-kernel';
 import { useMemo } from 'react';
 import { aKey } from '../client/creation-key';
 import { useHeldNow } from './objects-hand-moves';
 import type { PanelsCommit } from './panels-commit';
 import { safetyDrawnOf } from './panels-safety-drawn';
-import { areaRing, itemNear, stretchNear } from './panels-safety-near';
+import { areaRing, itemNear } from './panels-safety-near';
 import type {
   LengthOnSlider,
   SafetyDrawView,
@@ -42,7 +36,8 @@ import type {
   SafetyMoves,
   SafetyView,
 } from './panels-safety-view';
-import { useLaidWithAnother } from './use-laid-way';
+import { useRowsKeepLess } from './use-laid-way';
+import { useRoofEdges } from './use-roof-edges';
 
 /**
  * Safety and free space (`T-M05-004`, S35, R35): the walkway's width, rails along the open edges,
@@ -58,8 +53,6 @@ const LIFELINE_MIN_M = 0.5;
 /** A line or an area shorter than this is a tap that slipped. */
 const LEAST_M = 0.4;
 
-const NO_STRETCHES: readonly OpenStretch[] = [];
-
 export interface SafetyInput {
   readonly state: PanelsStepState;
   readonly document: StudioDocument | null;
@@ -73,18 +66,6 @@ export interface SafetyInput {
   readonly commit: PanelsCommit;
   /** The card says that an edge is open: the edges show. */
   readonly speaksOfEdges: boolean;
-}
-
-/** The open edges of the design's roofs, worked out only while something speaks of them. */
-function useOpenStretches(input: SafetyInput, wanted: boolean): readonly OpenStretch[] {
-  const { document, facts, panel, latitude } = input;
-  return useMemo(() => {
-    if (!wanted || document === null) return NO_STRETCHES;
-    const worked = roofsWorked(document, facts, latitude);
-    return document.roofs.flatMap((roof, index) =>
-      roofKindOf(roof) === 'hole' ? [] : openStretchesOn({ document, facts, panel, worked }, index),
-    );
-  }, [wanted, document, facts, panel, latitude]);
 }
 
 const countsOf = (document: StudioDocument): Readonly<Record<SafetyKind, number>> => {
@@ -136,9 +117,10 @@ export function usePanelsSafety(input: SafetyInput) {
   const height = useHeldNow<number>();
   const drawing = useHeldNow<SafetyHeld>();
   const railing = foot?.kind === 'draw' && foot.what === 'rail';
-  const open = useOpenStretches(input, railing || input.speaksOfEdges);
+  const edges = useRoofEdges(input, railing || input.speaksOfEdges);
+  const { open } = edges;
   const keptM = document === null ? 0 : wayOf(document, panel);
-  const newRowsOnly = useLaidWithAnother(document, keptM);
+  const newRowsOnly = useRowsKeepLess(document, input.facts, keptM, foot?.kind === 'safety');
   const roofOf = (on: string) => document?.roofs.find(({ id }) => id === on);
 
   const view = useMemo((): SafetyView | null => {
@@ -164,7 +146,8 @@ export function usePanelsSafety(input: SafetyInput) {
   }, [foot, document, way.shown, keptM, newRowsOnly, panel, input.facts]);
   const draw = useMemo((): SafetyDrawView | null => {
     if (foot?.kind !== 'draw' || document === null) return null;
-    return { what: foot.what, open: open.length, count: countsOf(document)[foot.what] };
+    const { what, onWall } = foot;
+    return { what, onWall, open: open.length, count: countsOf(document)[what] };
   }, [foot, document, open]);
   const item = useMemo(
     () =>
@@ -200,12 +183,16 @@ export function usePanelsSafety(input: SafetyInput) {
     const { item: on } = foot;
     commit((at) => safetyHeightSet(at, on, metres));
   };
-  const railed = (at: StudioDocument, stretches: readonly OpenStretch[]) =>
+  const railed = (at: StudioDocument, stretches: readonly RoofStretch[]) =>
     linesAdded(
       at,
       stretches.map((stretch) => ({ ...stretch, id: aKey(), kind: 'rail' })),
     );
-  const railsOn = (stretches: readonly OpenStretch[]) => commit((at) => railed(at, stretches));
+  const railsOn = (stretches: readonly RoofStretch[]) => commit((at) => railed(at, stretches));
+  const saysWall = (onWall: boolean) => {
+    if (foot?.kind !== 'draw' || foot.onWall === onWall) return;
+    dispatch({ type: 'draw_safety', what: foot.what, onWall });
+  };
   const moves: SafetyMoves = {
     openSafety: () => dispatch({ type: 'open_safety' }),
     slideWay: (metres) => {
@@ -217,6 +204,7 @@ export function usePanelsSafety(input: SafetyInput) {
     railAll: (roofs) => {
       const wanted = open.filter(({ on }) => roofs === undefined || roofs.includes(on));
       if (wanted.length > 0) railsOn(wanted);
+      saysWall(false);
     },
     drawDown: (sight) => {
       if (!editable || foot?.kind !== 'draw') return false;
@@ -254,13 +242,11 @@ export function usePanelsSafety(input: SafetyInput) {
         return;
       }
       if (foot.what !== 'rail') return;
-      const held = itemNear(document, spot, scale, ['rail']);
-      if (held !== null) {
-        commit((at) => safetyRemoved(at, held));
-        return;
-      }
-      const stretch = stretchNear(open, spot, scale);
-      if (stretch !== null) railsOn([stretch]);
+      const { rail, open: edge, onWall } = edges.railAt(spot, scale);
+      if (rail !== null) commit((at) => safetyRemoved(at, rail));
+      if (edge !== null) railsOn([edge]);
+      // That an edge has a wall, and takes no rail, is said until the next tap.
+      saysWall(onWall);
     },
     slideHeight: (metres) => {
       if (editable) height.set(metres);

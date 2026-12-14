@@ -90,14 +90,7 @@ export function usePanelsAdd(input: {
   const drawing = useHeldNow<{ on: string; from: GroundPoint; to: GroundPoint }>();
   const layout = asked.wanted === null ? null : input.layoutOf(asked.wanted);
   const rows = layout === null || typeof layout === 'string' ? NO_DRAFTS : layout.rows;
-  const fits: AddView['fits'] =
-    layout === null
-      ? null
-      : layout === 'coming'
-        ? 'looking'
-        : layout === 'failed'
-          ? layout
-          : panelsInRows(rows);
+  const fits = fitsOf(layout);
   const view = useMemo((): AddView | null => {
     if (add === null) return null;
     const { what, way, across, up, missed } = add;
@@ -181,6 +174,14 @@ export function usePanelsAdd(input: {
     choose({ missed: draft === null || !place([draft]) });
   };
   return { view, moves, tapped, area, rows, adding: add !== null };
+}
+
+/** What the drawn area holds, as its card says it. */
+function fitsOf(layout: LayoutRead | null): AddView['fits'] {
+  if (layout === null || layout === 'failed') return layout;
+  if (layout === 'coming') return 'looking';
+  const shaded = layout.roofs.some(({ tight }) => tight?.why === 'shade');
+  return layout.rows.length === 0 && shaded ? 'shade' : panelsInRows(layout.rows);
 }
 
 const areaOf = (

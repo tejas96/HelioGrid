@@ -72,7 +72,7 @@ const seeParapet = (
   { changeAt }: PanelsMoves,
 ): void => {
   const [roof] = roofs;
-  if (roof !== undefined) changeAt({ roof, parapet: true });
+  if (roof !== undefined) changeAt({ roof, number: 'parapet_height' });
 };
 
 /** The card's one line: the most serious, and how many more wait behind it. */

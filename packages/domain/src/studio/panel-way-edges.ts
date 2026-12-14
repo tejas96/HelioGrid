@@ -69,9 +69,13 @@ function sidesMet(
 const gapAt = (roof: Roof, side: number, facts: RoofFacts): number =>
   roofSidesOf(roof)[side]?.setbackM ?? roof.setback?.metres ?? facts.setbackM;
 
+/** A wall of its own along an edge, high enough to stop a fall. */
+const wallStops = ({ panel }: Pick<RoomInput, 'panel'>, edge: EdgeStretch): boolean =>
+  edge.wall && edge.metres >= panel.fallWallM;
+
 /** Each stretch of the roof's edge: shut up to its edge gap where nothing stops a fall. */
 export function edgeLinesOf(input: RoomInput, index: number): readonly EdgeLine[] {
-  const { document, facts, panel } = input;
+  const { document, facts } = input;
   const met = sidesMet(input, index);
   const roof = document.roofs[index] as Roof;
   const wallIn = parapetInM(parapetNow(document, roof, facts));
@@ -80,41 +84,52 @@ export function edgeLinesOf(input: RoomInput, index: number): readonly EdgeLine[
     return (met[side] ?? []).map((edge): EdgeLine => {
       const [a, b] = [between(from, to, edge.from), between(from, to, edge.to)];
       // Another roof's wall, or a floor of the same height, is no edge to fall from.
-      const guarded =
-        edge.other !== null ||
-        (edge.wall && edge.metres >= panel.fallWallM) ||
-        railAlong(input, roof, a, b);
+      const guarded = edge.other !== null || wallStops(input, edge) || railAlong(input, roof, a, b);
       const keepM = guarded ? (edge.wall ? wallIn : 0) : gapAt(roof, side, facts);
       return { from: a, to: b, keepM: edge.state === 'shared' ? 0 : keepM };
     });
   });
 }
 
-/** A stretch of a roof's edge where nothing stops a fall. */
-export interface OpenStretch {
+/** A stretch of a roof's edge. */
+export interface RoofStretch {
   /** The roof, by id. */
   readonly on: string;
   readonly from: GroundPoint;
   readonly to: GroundPoint;
 }
 
-/** The stretches of a roof's edge open to a fall: no higher roof's wall, no wall high enough, no rail. */
-export function openStretchesOn(
-  input: Pick<RoomInput, 'document' | 'facts' | 'panel' | 'worked'>,
+type EdgesInput = Pick<RoomInput, 'document' | 'facts' | 'panel' | 'worked'>;
+
+/** The stretches of a roof's edge that are asked for. */
+function stretchesOn(
+  input: EdgesInput,
   index: number,
-): readonly OpenStretch[] {
-  const { document, panel } = input;
+  wanted: (edge: EdgeStretch) => boolean,
+): readonly RoofStretch[] {
   const met = sidesMet(input, index);
-  const roof = document.roofs[index] as Roof;
+  const roof = input.document.roofs[index] as Roof;
   return roof.corners.flatMap((corner, side) => {
     const next = roof.corners[(side + 1) % roof.corners.length] as GroundPoint;
-    return (met[side] ?? []).flatMap((edge): OpenStretch[] => {
-      if (edge.other !== null || (edge.wall && edge.metres >= panel.fallWallM)) return [];
+    return (met[side] ?? []).filter(wanted).map((edge): RoofStretch => {
       const [from, to] = [between(corner, next, edge.from), between(corner, next, edge.to)];
-      return railAlong(input, roof, from, to) ? [] : [{ on: roof.id, from, to }];
+      return { on: roof.id, from, to };
     });
   });
 }
+
+/** The stretches of a roof's edge open to a fall: no higher roof's wall, no wall high enough, no rail. */
+export function openStretchesOn(input: EdgesInput, index: number): readonly RoofStretch[] {
+  const roof = input.document.roofs[index] as Roof;
+  const open = stretchesOn(input, index, (edge) => edge.other === null && !wallStops(input, edge));
+  return open.filter(({ from, to }) => !railAlong(input, roof, from, to));
+}
+
+/** The stretches of a roof's edge with a wall that stops a fall: its own, or a higher roof's. */
+export const walledStretchesOn = (input: EdgesInput, index: number): readonly RoofStretch[] =>
+  stretchesOn(input, index, (edge) =>
+    edge.other === null ? wallStops(input, edge) : edge.state !== 'shared',
+  );
 
 /** Whether an edge of the roof is open to a fall somewhere. */
 export const openEdgeOn = (input: RoomInput, index: number): boolean =>

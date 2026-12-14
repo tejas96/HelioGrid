@@ -1,9 +1,13 @@
+import type { StudioDocument } from './document';
 import { type GroundPoint, savedPoint } from './ground';
 import { alongOf, backOf, type FillFrame, fillFrame, groundAt } from './panel-fill-ground';
+import { rowIsOwn } from './panel-kept';
 import type { RowDraft } from './panel-layout';
 import { panelSizeOf, type RowGround, type RowLay, rowLayOf } from './panel-rows';
 import { savedRound } from './panel-settle';
 import type { PanelKind, PanelRow } from './panels';
+import { panelsOf } from './panels-edit';
+import { type RoofFacts, roofSloped } from './roof-levels';
 
 /** Rows of one roof one behind the other (`T-M05-004`): how far each stands from the next, and moved to a gap. */
 
@@ -85,6 +89,36 @@ export const rowsInLine = (
       return [{ row, from: u - wideM / 2, to: u + wideM / 2, front: v - deepM / 2, deepM }];
     })
     .sort((a, b) => a.front - b.front);
+
+/** Rows this much nearer than a way is wide keep it still: they are saved to the centimetre. */
+const NEARER_M = 0.02;
+
+/**
+ * Whether the rows that stand as they were laid keep a way this wide from one to the next, on the flat roofs:
+ * the design keeps no width for them, so it is read from where they stand. Rows that touch are one table.
+ */
+export function rowsKeepWay(document: StudioDocument, facts: RoofFacts, wayM: number): boolean {
+  const { rows, kinds } = panelsOf(document);
+  const flat = new Set(
+    document.roofs.filter((roof) => !roofSloped(roof, facts)).map(({ id }) => id),
+  );
+  const lines = new Map<string, PanelRow[]>();
+  for (const row of rows) {
+    if (!flat.has(row.on) || rowIsOwn(row)) continue;
+    const line = `${row.on}:${row.turnDeg}`;
+    lines.set(line, [...(lines.get(line) ?? []), row]);
+  }
+  return [...lines.values()].every((line) => {
+    const lined = rowsInLine(line, kinds, fillFrame(line[0]?.turnDeg ?? 0));
+    return lined.every((ahead, i) =>
+      lined.slice(i + 1).every((behind) => {
+        const gapM = behind.front - ahead.front - ahead.deepM;
+        const touches = gapM <= ahead.row.gap.metres + NEARER_M;
+        return touches || gapM >= wayM - NEARER_M || !passes(ahead, behind);
+      }),
+    );
+  });
+}
 
 /** The rows each moved back by its own step: a person's, where it moved. */
 export const rowsShifted = (

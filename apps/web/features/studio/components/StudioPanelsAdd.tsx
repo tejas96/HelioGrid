@@ -2,7 +2,7 @@
 import type { AddMoves, AddView, PanelsScreen } from '@heliogrid/data/react';
 import { BLOCK_SQUARES, PANEL_ADDS, type PanelAdd } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, Pressable, SegmentedControl } from '@heliogrid/ui';
+import { Button, Pressable, SegmentedControl, useFormat } from '@heliogrid/ui';
 import { type PointerEvent, type ReactNode, type Ref, useId, useRef } from 'react';
 import { useRadioKeys } from '../hooks/use-radio-panel';
 import { StudioArtTile } from './StudioArtTile';
@@ -102,11 +102,16 @@ function Squares({
 }
 
 /** What the roof waits for, or why the last tap put nothing there. */
-function lineOf({ what, missed, fits }: AddView, words: StudioCanvasWords['panel']) {
+function lineOf(
+  { what, missed, fits }: AddView,
+  words: StudioCanvasWords['panel'],
+  shadePercent: number,
+) {
   if (missed) return words.addMissed;
   if (what !== 'area' || fits === null) return words.addAsk(what);
   if (fits === 'looking') return words.placing;
   if (fits === 'failed') return words.placeFailed;
+  if (fits === 'shade') return words.noFitShadeWhy(shadePercent);
   return fits === 0 ? words.addNone : null;
 }
 
@@ -129,10 +134,11 @@ export function StudioPanelsAdd({
   const { add, addMoves, moves } = panels;
   const panel = useRef<HTMLDivElement>(null);
   const title = useId();
+  const format = useFormat();
   useRadioKeys(panel, add !== null, moves.close, () => document.querySelector(ADD_TOOL));
   if (add === null) return null;
   const { panel: said } = words;
-  const line = lineOf(add, said);
+  const line = lineOf(add, said, format.pack.panels.shadeLimitPercent);
   const { fits } = add;
   return (
     <section

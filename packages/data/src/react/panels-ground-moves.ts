@@ -87,6 +87,7 @@ export function placeGroundMoves(context: {
     const { on } = place;
     switch (act.kind) {
       case 'change_gap':
+        return changeAt({ roof: on, number: 'setback' });
       case 'change_type':
         return changeAt({ roof: on });
       case 'measure':

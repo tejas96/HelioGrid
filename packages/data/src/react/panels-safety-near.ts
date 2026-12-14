@@ -10,7 +10,7 @@ import {
   farFromLine,
   houseTurnOf,
   insideRings,
-  type OpenStretch,
+  type RoofStretch,
 } from '@heliogrid/domain/studio-kernel';
 import type { PointerScale } from './roof-step-view';
 
@@ -65,13 +65,13 @@ export function itemNear(
   return area === undefined ? null : { kind: 'area', id: area.id };
 }
 
-/** The open edge nearest a press. */
+/** The stretch of an edge nearest a press. */
 export function stretchNear(
-  open: readonly OpenStretch[],
+  stretches: readonly RoofStretch[],
   { on, at }: PlaceOn,
   scale: PointerScale | undefined,
-): OpenStretch | null {
-  const near = open
+): RoofStretch | null {
+  const near = stretches
     .filter((stretch) => stretch.on === on)
     .map((stretch) => ({ stretch, far: farFromLine(at, stretch.from, stretch.to) }))
     .sort((a, b) => a.far - b.far)[0];

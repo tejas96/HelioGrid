@@ -25,9 +25,11 @@ function ChangeIt({ cut, moves, words }: CutFacts) {
   }
   const ofRoof = why === 'edge' || why === 'off' || why === 'no_panels';
   if (!ofRoof || roof === null) return null;
+  const gap = why === 'edge';
+  const at = { roof: roof.id, ...(gap ? { number: 'setback' as const } : {}) };
   return (
-    <Button variant="secondary" size="md" onClick={() => moves.changeAt({ roof: roof.id })}>
-      {why === 'edge' ? panel.changeEdgeGap : panel.changeInRoof}
+    <Button variant="secondary" size="md" onClick={() => moves.changeAt(at)}>
+      {gap ? panel.changeEdgeGap : panel.changeInRoof}
     </Button>
   );
 }

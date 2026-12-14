@@ -3,9 +3,8 @@ import { panelFaultsOf } from './panel-faults';
 import { fillFrame } from './panel-fill-ground';
 import { highestLowOf, holdAt, liesOnSlope, risesOver } from './panel-holds';
 import { startHoldOf } from './panel-room';
-import { panelSizeOf, rowLayOf } from './panel-rows';
 import { rowSurfaceOf } from './panel-stand';
-import { shadesSunThing } from './panel-sun-side';
+import { laidIn, shadesHeater } from './panel-sun-side';
 import { winterShadeOf } from './panel-winter-gap';
 import {
   movesFrom,
@@ -277,16 +276,11 @@ export function rowsShadeOf(
 ): (RowShade & { readonly heater: boolean }) | null {
   const { design, sloped, row } = ready;
   if (sloped) return null;
-  const { kinds } = panelsOf(design.document);
   const own = [row, ...ready.others, ...(forAll ? likeRows(ready, true) : [])];
   const ids = new Set(own.map(({ id }) => id));
-  const hand = rows.flatMap((each) => {
-    const spec = kinds.find(({ id }) => id === each.kind)?.spec;
-    const size = spec === undefined || !ids.has(each.id) ? null : panelSizeOf(spec, each.way);
-    return size === null ? [] : [{ row: each, lay: rowLayOf(each, size) }];
-  });
-  const onSunSide = shadesSunThing(design);
-  const heater = hand.some((each) => onSunSide(each.row, each.lay)(each.row.at));
+  const asked = rows.filter(({ id }) => ids.has(id));
+  const hand = laidIn(design.document, asked);
+  const heater = shadesHeater(ready, asked);
   if (row.form === 'tent' && !heater) return null;
   // The whole of the shade, not the gap a layout keeps: where that is cut short, the next row is shaded.
   const reachOf = winterShadeOf(design.place, design.panel, design.year);

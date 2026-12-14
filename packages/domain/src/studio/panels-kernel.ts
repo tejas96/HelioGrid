@@ -39,9 +39,10 @@ export {
   rowSunsOf,
   sunWithRows,
 } from './panel-sun';
+export { shadesHeater } from './panel-sun-side';
 export { thingBox } from './panel-thing-box';
 export { panelWayOf } from './panel-way';
-export { type OpenStretch, openStretchesOn } from './panel-way-edges';
+export { openStretchesOn, type RoofStretch, walledStretchesOn } from './panel-way-edges';
 export { panelWaysOf } from './panel-ways';
 export { winterGapOf } from './panel-winter-gap';
 export {
@@ -60,6 +61,7 @@ export {
   rowPulling,
   rowRaisedAt,
   rowSlid,
+  rowToggled,
   rowTurning,
 } from './panel-work-acts';
 export { type AddAsk, rowAddedNear } from './panel-work-add';
@@ -76,6 +78,7 @@ export {
   type RowPulled,
   rowPulledAt,
 } from './panel-work-hand';
+export { rowsKeepWay } from './panel-work-lines';
 export { rowsCopyFree, rowsQuartered, rowsWithKind } from './panel-work-many';
 export {
   type RowsSet,

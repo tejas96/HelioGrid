@@ -1,22 +1,20 @@
 'use client';
-import { type PanelRow, rowIsOwn, type StudioDocument } from '@heliogrid/domain';
-import { useEffect, useMemo, useState } from 'react';
-
-const NO_ROWS: readonly PanelRow[] = [];
+import type { RoofFacts, StudioDocument } from '@heliogrid/domain';
+import { rowsKeepWay } from '@heliogrid/domain/studio-kernel';
+import { useMemo } from 'react';
 
 /**
- * Whether rows of the design were laid with another width of the walkway than it has now, as far as they
- * came into it while it is open here: the design itself keeps no width for a row. A row a person changed
- * stands where they put it.
+ * Whether rows that stand as they were laid keep less than the walkway's width now, read from where they
+ * stand, so it is as true after the design is opened again; asked only while something says it.
  */
-export function useLaidWithAnother(document: StudioDocument | null, wayM: number): boolean {
-  const rows = document?.panels?.rows ?? NO_ROWS;
-  const [laid] = useState(() => new Map<string, number>());
-  useEffect(() => {
-    for (const { id } of rows) if (!laid.has(id)) laid.set(id, wayM);
-  }, [rows, laid, wayM]);
+export function useRowsKeepLess(
+  document: StudioDocument | null,
+  facts: RoofFacts,
+  wayM: number,
+  asked: boolean,
+): boolean {
   return useMemo(
-    () => rows.some((row) => !rowIsOwn(row) && (laid.get(row.id) ?? wayM) !== wayM),
-    [rows, laid, wayM],
+    () => asked && document !== null && !rowsKeepWay(document, facts, wayM),
+    [asked, document, facts, wayM],
   );
 }

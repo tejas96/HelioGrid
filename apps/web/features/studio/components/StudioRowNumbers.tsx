@@ -32,10 +32,12 @@ function useNumberText(units: MeasurementSystem) {
  * shortest day.
  */
 function ShadeLine({
-  numbers: { shade, southern },
+  row,
+  numbers: { shade, southern, forAll },
   units,
   words,
 }: {
+  row: RowInBar;
   numbers: RowNumbersView;
   units: MeasurementSystem;
   words: StudioCanvasWords['panel'];
@@ -54,7 +56,7 @@ function ShadeLine({
       says: !clear && !shade.heater,
       line: words.rowsShade(Math.max(shade.rows, 1), format.roofLength(shade.needsM, units, false)),
     },
-    { says: shade.heater, line: words.rowShadesHeater },
+    { says: shade.heater, line: words.rowShadesHeater(forAll || row.rows > 1) },
   ];
   // Each keeps its room, those not said unseen: no number moves under a finger as one turns into another.
   return (
@@ -84,7 +86,7 @@ function AsksLines({
   row,
   numbers: { tall, tooHighForBlocks },
   ...said
-}: Parameters<typeof ShadeLine>[0] & { row: RowInBar }) {
+}: Parameters<typeof ShadeLine>[0]) {
   const wordsOf = useLineWords(said);
   const lines = [
     tall === null ? null : wordsOf({ kind: 'engineer', ...tall }, false),
@@ -165,7 +167,7 @@ export function StudioRowNumbers({
       </div>
       <div className="hg-row-numbers-foot">
         <Switch checked={numbers.forAll} label={panel.rowForAll} onChange={moves.useForAll} />
-        <ShadeLine {...{ numbers, units }} words={panel} />
+        <ShadeLine {...{ row, numbers, units }} words={panel} />
       </div>
     </section>
   );

@@ -5,7 +5,6 @@ import {
   type PanelKind,
   type PanelRow,
   panelsOf,
-  panelToggled,
   type RowHand,
   type RowStop,
   rowLocked,
@@ -27,6 +26,7 @@ import {
   rowSlid,
   rowsCopyFree,
   rowsQuartered,
+  rowToggled,
   rowTurning,
 } from '@heliogrid/domain/studio-kernel';
 import { aKey } from '../client/creation-key';
@@ -53,19 +53,6 @@ const grips = (mode: RowHand['mode'] | undefined) => mode === 'row' || mode === 
 
 const UP: HeldRow['normal'] = [0, 0, 1];
 const DEGREES = 180 / Math.PI;
-/**
- * The row with the panel at a spot gone or back (`null`: its last one went), or one more at an end, and
- * what stops it. One more is asked for alone: the panels that stood there already stop nothing.
- */
-function spotToggled(
-  at: HandReady,
-  cell: Parameters<RowMoves['toggleSpot']>[0],
-): { readonly row: PanelRow | null; readonly stop: RowStop | null } {
-  if (typeof cell !== 'number') return rowPulling(at, cell, 1);
-  const row = panelToggled(at.row, at.lay, cell);
-  return { row, stop: row === null ? null : at.stops(row) };
-}
-
 /** An arrow key moves the row this far, and with Shift this far, in metres. */
 const NUDGE_M = 0.1;
 const NUDGE_FINE_M = 0.01;
@@ -164,7 +151,7 @@ export function rowHandMoves(context: HandContext): {
       if (now === null || !keeps) return;
       wanted.current = now.wanted;
       const changed = now.row !== row && ready !== null && keepAll(ready.allAt(now.row));
-      if (changed && now.grip === 'move') dispatch({ type: 'row_moved' });
+      if (changed) dispatch({ type: 'row_moved', measured: now.grip === 'move' });
       says(now.stop);
     },
     nudge: (screenEast, screenNorth, turn, fine) => {
@@ -180,14 +167,17 @@ export function rowHandMoves(context: HandContext): {
         const stop = at.stops(next);
         wanted.current = next.at;
         says(stop);
-        if (stop === null && keepAll(at.allAt(next))) dispatch({ type: 'row_moved' });
+        if (stop === null && keepAll(at.allAt(next))) {
+          dispatch({ type: 'row_moved', measured: true });
+        }
       });
       return true;
     },
     setMode: (mode) => dispatch({ type: 'row_mode', mode }),
     toggleSpot: (cell) =>
       open((at) => {
-        const { row: next, stop } = spotToggled(at, cell);
+        const { row: next, stop } =
+          typeof cell === 'number' ? rowToggled(at, cell) : rowPulling(at, cell, 1);
         if (next === null) {
           if (keep([])) dispatch({ type: 'pick_row', row: null });
           return;

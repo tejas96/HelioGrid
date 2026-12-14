@@ -24,13 +24,14 @@ import type { PanelsMoves, PanelsScreen } from './panels-screen-view';
 import type { PanelsInput } from './panels-step-input';
 import type { SunMoves } from './panels-sun-view';
 import { retried, speaksOfEdges, tappedOn } from './panels-tap';
-import { emptyRoofOf, standingOf, totalOf } from './panels-total';
+import { standingOf, totalOf } from './panels-total';
 import type { RowMoves } from './row-hand-view';
 import { useSameData, useSameFields } from './same-data';
 import { useStableMoves } from './stable-moves';
 import { useBesideKept } from './use-beside-kept';
 import { useCardAsks } from './use-card-asks';
 import { cardAtEnd, useCardStart } from './use-card-start';
+import { emptyRoofOf, useBareRoofs } from './use-empty-roof';
 import { useGroundUnder } from './use-ground-under';
 import { useMoreRoom } from './use-more-room';
 import { bigSite, catalogState, useOwnPanel } from './use-own-panel';
@@ -100,6 +101,7 @@ export function usePanelsStep(input: PanelsInput): {
   const asked = usePlaceAsked(state, document, own);
   const read = useWhyWants(here ? ground : null, asked, document);
   const addAsked = useAddAsked(state, document, own);
+  const bare = useBareRoofs(input, own);
   // The ways to make more room are worked out once the slider is at its end, behind what the card shows.
   const [atEnd, setAtEnd] = useState(false);
   const more = useMoreRoom({
@@ -112,9 +114,9 @@ export function usePanelsStep(input: PanelsInput): {
       [
         ...[cutAsks.wanted, read.wants.place, read.wants.normal, addAsked.wanted],
         ...[...asks.lies, ...more].map((one) => one.wanted),
-        ...shelf.wanted,
+        ...[...shelf.wanted, ...bare.map((one) => one.wanted)],
       ].filter((one) => one !== null),
-    [cutAsks.wanted, read, addAsked, asks.lies, more, shelf.wanted],
+    [cutAsks.wanted, read, addAsked, asks.lies, more, shelf.wanted, bare],
   );
   const layouts = usePanelLayouts(here ? ground : null, wanted);
   const cardLayoutOf = useBesideKept(layouts.of, asks.kept.rows);
@@ -162,9 +164,10 @@ export function usePanelsStep(input: PanelsInput): {
   });
   const seen = useCutSeen(here, faults.length);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: as the card above
   const total = useMemo(
-    () => totalOf({ rows, kinds, own, suns, sun, empty: emptyRoofOf(document, input.roofFacts) }),
-    [rows, kinds, own, suns, sun, document, input.roofFacts],
+    () => totalOf({ rows, kinds, own, suns, sun, empty: emptyRoofOf(bare, layouts.of) }),
+    [rows, kinds, own, suns, sun, bare, layouts.version],
   );
   const around = usePanelsAround({
     ...{ here, editable, state, document, ground, rows, kinds, card, sun, layouts, asked, read },

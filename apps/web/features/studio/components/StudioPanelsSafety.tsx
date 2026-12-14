@@ -138,7 +138,7 @@ export function StudioPanelsSafety({ safety, ...facts }: SafetyFacts & { safety:
         {edgeGap === null ? null : (
           <StudioArtTile
             name={panel.edgeGap(format.roofLength(edgeGap.metres, units, false))}
-            onPress={() => moves.changeAt({ roof: edgeGap.roof })}
+            onPress={() => moves.changeAt({ roof: edgeGap.roof, number: 'setback' })}
           >
             {ART.edge}
           </StudioArtTile>
@@ -175,13 +175,14 @@ const GLYPH: Readonly<Record<SafetyKind, ShellGlyphName>> = {
 export function StudioPanelsDraw({ draw, ...facts }: SafetyFacts & { draw: SafetyDrawView }) {
   const { safetyMoves, moves, words, phone, footRef } = facts;
   const { panel } = words;
-  const { what, open, count } = draw;
+  const { what, open, onWall, count } = draw;
   const rail = what === 'rail';
+  const asks = rail && open === 0 ? panel.railNone : panel.safetyAsk(what, phone);
   return (
     <StudioPanelsNote
       title={panel.safetyName(what)}
       glyph={GLYPH[what]}
-      line={rail && open === 0 ? panel.railNone : panel.safetyAsk(what, phone)}
+      line={onWall ? panel.railWall : asks}
       under={count === 0 ? null : panel.safetyStanding(count)}
       act={
         <>

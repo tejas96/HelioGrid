@@ -9,6 +9,7 @@ import type {
   PanelPickerState,
   Read,
   RoofName,
+  RoofNumber,
   SightAt,
 } from '@heliogrid/domain';
 import type { PanelCardView } from './panel-card-view';
@@ -36,6 +37,8 @@ export interface PanelCard extends PanelOffered {
    * picked is counted.
    */
   readonly fits: number | null;
+  /** More of it stand now: laid again with the walkway and the gaps as they are, the rows hold fewer. */
+  readonly fewer: boolean;
   readonly counting: boolean;
   /** The size they make, as the screen shows a size; `null` with no count. */
   readonly kwp: number | null;
@@ -98,10 +101,10 @@ export interface WayUpShown {
 
 /**
  * Where another step opens for a reason the Panels step named: that roof, or that thing, picked; on the
- * roof's sheet, the length of one of its sides, or its parapet's height (`parapet`).
+ * roof's sheet, the length of one of its sides, or one of its numbers.
  */
 export type ChangeAt =
-  | { readonly roof: string; readonly side?: number; readonly parapet?: true }
+  | { readonly roof: string; readonly side?: number; readonly number?: RoofNumber }
   | { readonly thing: string }
   | { readonly step: 'objects' };
 

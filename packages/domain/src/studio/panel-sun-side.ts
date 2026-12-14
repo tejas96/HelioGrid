@@ -10,10 +10,12 @@ import { turnOn } from './panel-offers-ask';
 import { meetsShape } from './panel-quads';
 import type { PanelRoom } from './panel-room';
 import { type RoomBlock, thingRing } from './panel-room-blocks';
-import { type RowLay, rowCorners } from './panel-rows';
+import { panelSizeOf, type RowLay, rowCorners, rowLayOf } from './panel-rows';
 import { type WinterGap, winterGapOf } from './panel-winter-gap';
+import type { HandReady } from './panel-work-ready';
 import type { PanelRow } from './panels';
 import { needsSun } from './panels-cut';
+import { panelsOf } from './panels-edit';
 import { objectSwitchOf } from './site-objects';
 
 /**
@@ -117,4 +119,21 @@ export function shadesSunThing({
       return sides.some((side) => meetsShape(corners, side));
     };
   };
+}
+
+/** Rows with how each lies; one whose panel has no size is left out. */
+export function laidIn(document: StudioDocument, rows: readonly PanelRow[]) {
+  const { kinds } = panelsOf(document);
+  return rows.flatMap((row) => {
+    const spec = kinds.find(({ id }) => id === row.kind)?.spec;
+    const size = spec === undefined ? null : panelSizeOf(spec, row.way);
+    return size === null ? [] : [{ row, lay: rowLayOf(row, size) }];
+  });
+}
+
+/** Whether one of these rows, as it is asked about, shades a solar water heater at midwinter; never on a slope. */
+export function shadesHeater({ design, sloped }: HandReady, rows: readonly PanelRow[]): boolean {
+  if (sloped) return false;
+  const onSunSide = shadesSunThing(design);
+  return laidIn(design.document, rows).some(({ row, lay }) => onSunSide(row, lay)(row.at));
 }

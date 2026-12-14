@@ -35,6 +35,7 @@ const PICKER = {
   markNone: /*i18n*/ { id: 'No panel in your catalog has the {mark} mark' },
   markOwn: /*i18n*/ { id: 'Only the panel in this design has the {mark} mark' },
   fits: /*i18n*/ { id: '{count, plural, one {# fits here} other {# fit here}}' },
+  fewer: /*i18n*/ { id: 'Changes to {count, number}' },
   counting: /*i18n*/ { id: 'Counting how many fit' },
   noMark: /*i18n*/ { id: 'No {mark} mark' },
   noSubsidy: /*i18n*/ { id: 'No subsidy' },
@@ -122,7 +123,8 @@ export function studioPanelsWords(t: T, kindName: (kind: ObjectKind) => Translat
     markOnly: (mark: string) => t(PICKER.markOnly, { mark }),
     markNone: (mark: string, ownAlone: boolean) =>
       t(ownAlone ? PICKER.markOwn : PICKER.markNone, { mark }),
-    fits: (count: number) => t(PICKER.fits, { count }),
+    /** `fewer`: more of it stand now than would once the rows are laid again. */
+    fits: (count: number, fewer: boolean) => t(fewer ? PICKER.fewer : PICKER.fits, { count }),
     counting: t(PICKER.counting),
     /** A mark a panel lacks: what it costs the customer, where the mark is the incentive's own. */
     noMark: (mark: string, incentive: boolean) =>

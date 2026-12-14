@@ -47,6 +47,8 @@ export interface RowInBar {
   /** What the hand holds now; `null` at rest. */
   readonly holds: RowGrip | null;
   readonly stop: RowStopShown | null;
+  /** It was let go where a row in hand shades a solar water heater in winter. */
+  readonly shadesHeater: boolean;
   /** The distance whose box is open, as it is now. */
   readonly typing: { readonly side: RowSideKey; readonly metres: number } | null;
 }

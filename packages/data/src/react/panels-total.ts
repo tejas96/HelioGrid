@@ -6,40 +6,15 @@ import {
   type PanelKind,
   type PanelRow,
   panelsIn,
-  type RoofFacts,
   type RoofWay,
-  roofNameOf,
   type StudioDocument,
 } from '@heliogrid/domain';
 import type { PanelOffered } from './panel-kind-of';
-import { roofAsksOf, roofsToLay } from './panels-asks';
 import type { PanelsTotal, WayUpShown } from './panels-screen-view';
 import type { PanelSuns } from './use-panel-suns';
 import type { SunYieldRead } from './use-sun-yield';
 
 /** The design's panels in one line (`T-M05-004`, S36), and what the place people come up opens. */
-
-/**
- * The first roof that could hold panels and has none, with no word on it: one drawn after the panels
- * were placed. `null` while the design has no panel at all.
- */
-export function emptyRoofOf(
-  document: StudioDocument | null,
-  facts: RoofFacts,
-): PanelsTotal['empty'] {
-  if (document === null || (document.panels?.rows.length ?? 0) === 0) return null;
-  const spoken = new Set([
-    ...(document.panels?.rows ?? []).map((row) => row.on),
-    ...(document.panels?.setups ?? []).map((setup) => setup.on),
-  ]);
-  const asks = roofAsksOf(document, {});
-  const bare = roofsToLay(document, asks, facts).find(
-    ({ roof, hold }) => hold !== null && !spoken.has(roof.id),
-  );
-  if (bare === undefined) return null;
-  const name = roofNameOf(document, document.roofs.indexOf(bare.roof));
-  return name === null ? null : { roof: bare.roof.id, name };
-}
 
 interface Rows {
   readonly rows: readonly PanelRow[];

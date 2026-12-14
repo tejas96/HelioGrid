@@ -37,7 +37,7 @@ import { unclearReadsOf, useModelDrawn } from './studio-model-drawn';
 import { useStudioFocus } from './studio-screen-focus';
 import { useStudioScreenMoves } from './studio-screen-moves';
 import type { StudioScreen } from './studio-screen-view';
-import { undoRedoMoves, useUndoRedo, useUndoSlots } from './studio-undo-back';
+import { jobIn, undoRedoMoves, useUndoRedo, useUndoSlots } from './studio-undo-back';
 import { allClosed, drawOf, pictureUpdatedFor, seeOf, useStudioChanges } from './studio-views';
 import { useStudioPicture } from './use-design-picture';
 import { useDesignScreen } from './use-design-screen';
@@ -185,10 +185,10 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     ...{ sunOpen: sun.view.sunBar.view !== null, lidarOn: lidarView.on, scan: lidar.screen.scan },
     ...{ see: (to) => see(to), roofsWaiting: model.roofList.waiting },
     roofStep: () => ({ act, panel, sheet, keepLength: roof.keepLength }),
-    openRoof: ({ roof: id, side, parapet }) => {
+    openRoof: ({ roof: id, side, number }) => {
       const index = latest.current?.present.roofs.findIndex((each) => each.id === id) ?? -1;
       if (side !== undefined) roof.moves.pickLength(index, side);
-      else if (parapet === true) sheet.openParapet(index);
+      else if (number !== undefined) sheet.openNumber(index, number);
       else sheet.moves.openRoof(index);
     },
   });
@@ -243,7 +243,10 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     panelsBeside: panels.screen.besideOpen,
     measuring: measure.screen.on,
   });
-  const heldView = useHeldView(fit, roofStep, panel.view.panel, sheetOpen, later.objectsInHand);
+  // A roof half drawn, or its size card, waits for the Roof step: no other step frames it.
+  const job = jobIn(steps.step, roofStep);
+  const roofView = roofViewIn(roof.view, steps.step);
+  const heldView = useHeldView(fit, job, panel.view.panel, sheetOpen, later.objectsInHand);
   return {
     read,
     document,
@@ -272,7 +275,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     units,
     rail,
     view,
-    ...roofViewIn(roof.view, steps.step),
+    ...roofView,
     shown,
     ...sheet.state,
     ...model,
@@ -282,7 +285,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     numberEntry: numbers.numberEntry,
     ...roofsWithSheet(
       roof.view.heights,
-      framedWithCard(framedForFaces(fit, document, roofStep), document, roof.view.sizeCard),
+      framedWithCard(framedForFaces(fit, document, job), document, roofView.sizeCard),
       roofSheet,
       document,
       model.scene.levels,

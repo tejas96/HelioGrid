@@ -2,6 +2,7 @@ import { equatorBearing } from './compass';
 import type { GroundPoint } from './ground';
 import { holdAt, risesOver } from './panel-holds';
 import {
+  panelToggled,
   ROW_ACROSS_MAX,
   type RowEnd,
   rowEndMoved,
@@ -96,6 +97,27 @@ export function rowTurning(ready: HandReady, from: PanelRow, turnDeg: number): R
     : { row: from, lines: NO_LINES, stop };
 }
 
+/** A row on the nearest centimetre where nothing stops it; `null` where there is none. */
+const rowFitted = ({ stops }: HandReady, there: PanelRow): PanelRow | null =>
+  savedRound(there.at)
+    .map((at) => rowMovedTo(there, at))
+    .find((each) => stops(each) === null) ?? null;
+
+/**
+ * The row with the panel at a spot gone or back, `null` where its last one went, and what stops it. Kept to
+ * the centimetre a shorter row's middle may bring its other end nearer a neighbour: it then takes the next.
+ */
+export function rowToggled(
+  ready: HandReady,
+  cell: number,
+): { readonly row: PanelRow | null; readonly stop: RowStop | null } {
+  const row = panelToggled(ready.row, ready.lay, cell);
+  const stop = row === null ? null : ready.stops(row);
+  if (row === null || stop === null) return { row, stop };
+  const fits = rowFitted(ready, row);
+  return fits === null ? { row, stop } : { row: fits, stop: null };
+}
+
 /**
  * The row with `more` columns at an end, fewer when negative, or why not. The panels that stood there
  * already stop it nowhere: where its middle, kept to the centimetre, would bring one of them too near a
@@ -114,10 +136,8 @@ function rowLonger(ready: HandReady, end: RowEnd, more: number) {
   };
   const met = faultsOf([there]).find(({ cell }) => isAdded(cell));
   if (met !== undefined) return { row: null, stop: { why: met.why, with: met.with ?? null } };
-  const fits = savedRound(there.at)
-    .map((at) => rowMovedTo(there, at))
-    .find((each) => stops(each) === null);
-  return fits === undefined ? { row: null, stop } : { row: fits, stop: null };
+  const fits = rowFitted(ready, there);
+  return fits === null ? { row: null, stop } : { row: fits, stop: null };
 }
 
 /** The row with as many of the columns asked for at an end as fit there. */

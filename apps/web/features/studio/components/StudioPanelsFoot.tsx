@@ -95,7 +95,9 @@ function NoFit({ fits, ...facts }: FootFacts & { fits: NothingFits }) {
           variant="primary"
           size="md"
           onClick={() =>
-            studio.panels.moves.changeAt(edge ? { roof: fits.roof } : { step: 'objects' })
+            studio.panels.moves.changeAt(
+              edge ? { roof: fits.roof, number: 'setback' } : { step: 'objects' },
+            )
           }
         >
           {edge ? words.panel.changeInRoof : words.panel.changeInObjects}

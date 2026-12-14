@@ -50,14 +50,31 @@ export type PanelsFoot =
   | ({ readonly kind: 'sun' } & PanelsSunState)
   /** Safety and free space, its walkway's width on the slider. */
   | { readonly kind: 'safety' }
-  /** The roof waits for a rail, a lifeline, a rod or an area to be put on it. */
-  | { readonly kind: 'draw'; readonly what: SafetyKind }
+  /**
+   * The roof waits for a rail, a lifeline, a rod or an area to be put on it. `onWall`: the edge tapped for a
+   * rail has a wall.
+   */
+  | { readonly kind: 'draw'; readonly what: SafetyKind; readonly onWall: boolean }
   /** One of them, picked: its height, and Delete. */
   | { readonly kind: 'item'; readonly item: SafetyItem };
 
 /** The card stands at the foot, or waits under the part on top of it. */
 export const cardStands = (foot: PanelsFoot | null): boolean =>
   foot?.kind === 'card' || (foot !== null && 'from' in foot && foot.from === 'card');
+
+/** What opened the part that opens now: the card where it stands, the picked rows, else the pill. */
+export const footFrom = (foot: PanelsFoot | null): 'card' | 'pill' | 'many' =>
+  cardStands(foot) ? 'card' : foot?.kind === 'many' ? 'many' : 'pill';
+
+/**
+ * What stands at the foot once the part on top of it closes: the card under it, Safety under what was
+ * drawn from it, else nothing.
+ */
+export const footUnder = (foot: PanelsFoot | null): PanelsFoot | null => {
+  if (foot?.kind === 'draw') return { kind: 'safety' };
+  if (foot === null || !('from' in foot)) return null;
+  return foot.from === 'pill' ? null : { kind: foot.from };
+};
 
 /** One line about the roof stands at the foot: the roof still answers a tap beside it. */
 export const footGivesWay = (foot: PanelsFoot | null): boolean =>
