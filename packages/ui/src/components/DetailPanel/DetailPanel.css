@@ -17,6 +17,8 @@
   bottom: 0;
   z-index: calc(var(--hg-panel-z, 50) + 1);
   width: min(var(--hg-panel-w, 480px), 100%);
+  /* Its own presses and scroll, whatever it opens over: see Sheet.css. */
+  pointer-events: auto;
   display: flex;
   flex-direction: column;
   outline: none;

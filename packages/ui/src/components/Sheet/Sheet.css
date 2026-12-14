@@ -16,6 +16,9 @@
   position: fixed;
   inset: 0;
   z-index: var(--hg-sheet-z, 40);
+  /* An overlay takes its own presses and scroll. It can be opened inside a page that lets them
+     through (the studio, to its map), and would hand them on to what lies behind it. */
+  pointer-events: auto;
   background: color-mix(in srgb, var(--canvas) 35%, transparent);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -44,6 +47,7 @@
   right: 0;
   bottom: 0;
   z-index: calc(var(--hg-sheet-z, 40) + 1);
+  pointer-events: auto;
   display: flex;
   flex-direction: column;
   outline: none;
