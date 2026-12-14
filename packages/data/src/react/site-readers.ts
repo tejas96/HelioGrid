@@ -2,6 +2,7 @@
 import type { SiteDataWire } from '@heliogrid/contracts';
 import type {
   DeviceHints,
+  EmptyPlace,
   HeightGrid,
   PanelFault,
   PanelKind,
@@ -14,6 +15,8 @@ import type {
 } from '@heliogrid/domain';
 import {
   type BuildingScanFit,
+  type EmptyAsk,
+  emptyPlaceOf,
   type OfferWork,
   type PanelCheck,
   type PanelDesign,
@@ -136,6 +139,8 @@ export interface SitePanelsReader {
   suns(input: PanelRowsAsk): Promise<readonly PlacedRowSun[] | null>;
   /** The way a person walks on each flat roof with these rows on it. */
   ways(input: PanelRowsAsk): Promise<readonly RoofWay[] | null>;
+  /** Why one place of a roof is empty, with these rows on it; `null` off the roofs. */
+  why(input: PanelAsk & EmptyAsk): Promise<EmptyPlace | null>;
   /** The placed panels that no longer fit: asked in every step, so it waits behind no layout. */
   check(input: PanelCheck): Promise<readonly PanelFault[] | null>;
 }
@@ -207,6 +212,7 @@ export const readSiteInPlace: SiteReaders = {
     layout: async (input) => panelLayoutOf(panelWorkFor(input), input.kind, input.roofs),
     suns: async (input) => placedSunsOf(panelWorkFor(input), input.rows, input.kinds),
     ways: async (input) => panelWaysOf(panelWorkFor(input), input.rows, input.kinds),
+    why: async (input) => emptyPlaceOf(panelWorkFor(input), input),
     check: async (input) => panelsCheckedOf(input),
   },
   device: { cores: null, memoryGb: null },

@@ -137,8 +137,8 @@
   color: var(--text-secondary);
 }
 
-/* The roof waits for where people come up: a slim pill, so the whole roof is there to tap. */
-.hg-panels-card[data-part="way"] {
+/* One line about the roof: a slim pill, so the whole roof is there to look at and to tap. */
+.hg-panels-card[data-part="note"] {
   flex-direction: row;
   align-items: center;
   gap: var(--sp-3);
@@ -148,7 +148,7 @@
   color: var(--text-primary);
 }
 
-.hg-panels-way-mark {
+.hg-panels-note-mark {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -160,7 +160,7 @@
   color: var(--warning-text);
 }
 
-.hg-panels-way-mark[data-look="good"] {
+.hg-panels-note-mark[data-look="good"] {
   background: var(--success-bg);
   color: var(--success-text);
 }
@@ -183,14 +183,14 @@
     flex: none;
   }
 
-  .hg-panels-card[data-part="way"] {
+  .hg-panels-card[data-part="note"] {
     flex-wrap: wrap;
     inline-size: 100%;
     gap: var(--sp-2);
     padding: var(--sp-2);
   }
 
-  .hg-panels-way-done {
+  .hg-panels-note-act {
     display: grid;
     flex: 1 0 100%;
     order: 1;

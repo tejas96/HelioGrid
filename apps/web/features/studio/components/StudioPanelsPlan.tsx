@@ -18,6 +18,7 @@ export const StudioPanelsPlan = memo(function StudioPanelsPlan({
   lit = [],
   panels,
   free = [],
+  pale = [],
 }: {
   plan: PanelPlan;
   /** The side of the roof this picture is about. */
@@ -25,6 +26,8 @@ export const StudioPanelsPlan = memo(function StudioPanelsPlan({
   panels: readonly Ring[];
   /** The places past the panels on offer. */
   free?: readonly Ring[];
+  /** The panels that stay as they are, beside the ones this picture is about. */
+  pale?: readonly Ring[];
 }) {
   const { west, east, south, north } = plan.box;
   const raised = plan.roofs.filter((roof) => roof.raised).map((roof) => roof.corners);
@@ -42,8 +45,10 @@ export const StudioPanelsPlan = memo(function StudioPanelsPlan({
       {raised.length === 0 ? null : <path data-is="raised" d={pathOf(raised)} />}
       {opens.length === 0 ? null : <path data-is="opens" d={pathOf(opens)} />}
       {free.length === 0 ? null : <path data-is="free" d={pathOf(free)} />}
-      {panels.length === 0 ? null : <path data-is="panels" d={pathOf(panels)} />}
+      {pale.length === 0 ? null : <path data-is="pale" d={pathOf(pale)} />}
       {solid.length === 0 ? null : <path data-is="solid" d={pathOf(solid)} />}
+      {/* A raised row stands over the things: nothing hides a panel. */}
+      {panels.length === 0 ? null : <path data-is="panels" d={pathOf(panels)} />}
     </svg>
   );
 });

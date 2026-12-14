@@ -87,6 +87,10 @@ export interface RoofWay {
   readonly shut: readonly { readonly row: string; readonly cell: number }[];
   /** The things nobody can reach, by id. */
   readonly shutThings: readonly string[];
+  /** The rows moved apart until a person reaches everything; `null` where the roof has no room for it. */
+  readonly apart: readonly PanelRow[] | null;
+  /** The fewest panels whose going opens the way; none where nothing is shut, or none would open it. */
+  readonly takes: readonly { readonly row: string; readonly cell: number }[];
 }
 
 /** A row before it has a name. */
@@ -100,6 +104,8 @@ export interface PanelLayout {
   readonly order: readonly PickedPanel[];
   /** What the first 0, 1, 2… panels make together, each as a share of one in full sun on the best plane. */
   readonly worthAfter: readonly number[];
+  /** The least sun one of its panels gets, its tilt left out, 0 to 1; 1 with no panel. */
+  readonly leastSun: number;
   readonly roofs: readonly RoofOffer[];
 }
 

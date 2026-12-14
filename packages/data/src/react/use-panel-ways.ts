@@ -6,8 +6,16 @@ import type { PanelGround } from './use-panel-design';
 
 /**
  * The way a person walks on each flat roof with these rows on it (`T-M05-004`), worked out only while
- * something shows it; `null` until then, and while it is worked out again.
+ * something reads it.
  */
+export interface PanelWays {
+  /** Of these rows; `null` until it is worked out, and while it is worked out again. */
+  readonly now: readonly RoofWay[] | null;
+  /** The last one worked out: it stays until the next is in, so a line that rests on it never blinks. */
+  readonly last: readonly RoofWay[] | null;
+}
+
+const NOTHING: PanelWays = { now: null, last: null };
 let wish = 0;
 
 export function usePanelWays(
@@ -15,7 +23,7 @@ export function usePanelWays(
   rows: readonly PanelRow[],
   kinds: readonly PanelKind[],
   shown: boolean,
-): readonly RoofWay[] | null {
+): PanelWays {
   const { panels: reader } = useContext(SiteReaderContext);
   const [ways, setWays] = useState<{
     readonly of: object;
@@ -32,5 +40,6 @@ export function usePanelWays(
       wanted = false;
     };
   }, [reader, ground, rows, kinds, shown]);
-  return shown && ways !== null && ways.of === rows ? ways.ways : null;
+  if (!shown || ways === null) return NOTHING;
+  return { now: ways.of === rows ? ways.ways : null, last: ways.ways };
 }

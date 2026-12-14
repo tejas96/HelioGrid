@@ -11,6 +11,7 @@ import type {
 } from '@heliogrid/data/react/studio';
 import {
   automaticLineUpOf,
+  emptyPlaceOf,
   type OfferWork,
   type PanelCheck,
   type PicturePixels,
@@ -84,6 +85,7 @@ type Ask =
   | { readonly id: number; readonly kind: 'layout'; readonly input: OnDesign<'layout'> }
   | { readonly id: number; readonly kind: 'suns'; readonly input: OnDesign<'suns'> }
   | { readonly id: number; readonly kind: 'ways'; readonly input: OnDesign<'ways'> }
+  | { readonly id: number; readonly kind: 'why'; readonly input: OnDesign<'why'> }
   | { readonly id: number; readonly kind: 'check'; readonly input: PanelCheck };
 
 /** A `data:` picture as the bytes it holds. */
@@ -140,7 +142,7 @@ let panelWork: {
   readonly work: OfferWork;
 } | null = null;
 
-function panelWorkFor({ site, numbered, design }: OnDesign<'layout' | 'suns' | 'ways'>) {
+function panelWorkFor({ site, numbered, design }: OnDesign<'layout' | 'suns' | 'ways' | 'why'>) {
   if (panelWork?.site !== site || panelWork.numbered !== numbered) {
     panelWork = { site, numbered, work: panelWorkOf(design, gridsOf(site).grids.areas) };
   }
@@ -204,6 +206,8 @@ async function answerOf(
         answer: panelWaysOf(panelWorkFor(ask.input), ask.input.rows, ask.input.kinds),
         moved: [],
       };
+    case 'why':
+      return { answer: emptyPlaceOf(panelWorkFor(ask.input), ask.input), moved: [] };
     case 'check':
       return { answer: panelsCheckedOf(ask.input), moved: [] };
     case 'scan': {

@@ -6,10 +6,11 @@ import { emptySiteBlockers } from './panel-empty-site';
 import { planeShareOf, type SunYield } from './panel-energy';
 import { panelFaultsOf } from './panel-faults';
 import type { PanelLayout } from './panel-layout';
-import { type OfferWork, offerWorkOf, panelOfferOf, type RoofAsk } from './panel-offers';
-import { insideRings } from './panel-quads';
-import { cellPlace, panelSizeOf, rowLayOf } from './panel-rows';
+import { type OfferWork, offerWorkOf, panelOfferOf } from './panel-offers';
+import type { RoofAsk } from './panel-offers-ask';
+import { cellPlace } from './panel-rows';
 import { type RowStanding, rowSunsOf, sunWithRows } from './panel-sun';
+import { standingOf } from './panel-work-room';
 import type { PanelKind, PanelRow } from './panels';
 import type { PanelFault } from './panels-cut';
 import { roofShiftOn } from './picture-places';
@@ -94,11 +95,11 @@ export function panelLayoutOf(
   kind: PanelKind,
   asks: readonly RoofAsk[],
 ): PanelLayout {
-  const { rows, order, worthAfter, roofs } = panelOfferOf(work, kind, asks);
+  const { rows, order, worthAfter, leastSun, roofs } = panelOfferOf(work, kind, asks);
   return {
     rows: rows.map(({ row }) => row),
     grounds: rows.map(({ standing }) => standing.ground),
-    ...{ order, worthAfter, roofs },
+    ...{ order, worthAfter, leastSun, roofs },
   };
 }
 
@@ -109,31 +110,6 @@ export interface PlacedRowSun {
   readonly shares: Float32Array;
   /** What each panel makes of one in full sun on the best plane: its shade and its tilt together. */
   readonly worths: Float32Array;
-}
-
-/** The surface a placed row stands on; `null` where its roof or its side is gone. */
-function standingOf(
-  work: OfferWork,
-  row: PanelRow,
-  kinds: readonly PanelKind[],
-): RowStanding | null {
-  const spec = kinds.find((kind) => kind.id === row.kind)?.spec;
-  const size = spec === undefined ? null : panelSizeOf(spec, row.way);
-  const { scene, document } = work.input;
-  const roof = document.roofs.findIndex((each) => each.id === row.on);
-  if (size === null || roof < 0) return null;
-  const rooms = work.roofs.find((each) => each.on === row.on)?.rooms ?? [];
-  const sides = scene.faces.filter((face) => face.roof === roof);
-  const under = sides.findIndex((face) => insideRings(row.at, [face.corners, ...face.holes]));
-  const room = rooms.find((each) => each.side === (sides.length === 0 ? null : Math.max(under, 0)));
-  if (room === undefined) return null;
-  return {
-    row,
-    lay: rowLayOf(row, size, room.ground),
-    ground: room.ground,
-    deck: room.deck,
-    step: work.input.stepOf(roof),
-  };
 }
 
 /** The sun of every placed row, those of a roof that is gone or holds none left out. */

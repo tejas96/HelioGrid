@@ -123,7 +123,7 @@ function TotalPill({ studio, words, phone }: PillFacts) {
  * way to the first ones. Each part opens what changes it.
  */
 export function StudioPanelsPill({ studio, words, phone }: PillFacts) {
-  const { total, moves, footOpen, cutCount } = studio.panels;
+  const { total, moves, footOpen, cutCount, shutCount } = studio.panels;
   const editable = studio.editing.kind === 'editor';
   const opener = useRef<HTMLSpanElement>(null);
   useFocusBack(
@@ -145,6 +145,15 @@ export function StudioPanelsPill({ studio, words, phone }: PillFacts) {
         line={words.panel.cutTitle(cutCount)}
         act={words.panel.cutLook}
         onPlace={moves.openCut}
+        onLeave={null}
+        warns
+        words={words}
+      />
+    ) : shutCount > 0 && editable ? (
+      <AskPill
+        line={words.panel.wayUpShut(shutCount)}
+        act={words.panel.cutLook}
+        onPlace={moves.openWay}
         onLeave={null}
         warns
         words={words}

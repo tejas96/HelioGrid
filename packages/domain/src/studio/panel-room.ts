@@ -58,11 +58,14 @@ export function roofMountingOf(roof: Roof): RoofMounting {
   );
 }
 
+/** The rooms asked for as the roofs are now, or as they are once their sides are measured. */
+type RoomAsk = RoomInput & { readonly measured: boolean };
+
 /** The spare kept along each side of a roof that was traced from a photo. */
 const spareOf =
-  (roof: Roof, panel: PanelMarketFacts): SideSpare =>
+  (roof: Roof, { panel, measured }: RoomAsk): SideSpare =>
   (side) =>
-    roof.edges[side] === 'traced' ? panel.photoSpareM : 0;
+    roof.edges[side] === 'traced' && !measured ? panel.photoSpareM : 0;
 
 /** Whether a wall or a railing that stops a fall runs along the open edge of a roof. */
 function wallStopsFall(worked: RoofsWorked, index: number, panel: PanelMarketFacts): boolean {
@@ -82,7 +85,7 @@ function noPanelsOn(input: RoomInput, index: number, roof: Roof): RoofTakesNone 
 }
 
 /** How far panels keep from one edge of a side, along the side. */
-function edgeInOf(input: RoomInput, index: number, roof: Roof) {
+function edgeInOf(input: RoomAsk, index: number, roof: Roof) {
   const { document, facts, panel, worked } = input;
   const wallIn = parapetInM(parapetNow(document, roof, facts));
   const own = facts.setbackByEdge;
@@ -109,7 +112,7 @@ function edgeInOf(input: RoomInput, index: number, roof: Roof) {
     // A one-way roof's high edge is named a ridge, and it is still the roof's own edge.
     const edge = { from, to, kind: outer && own === null ? ('eave' as const) : kind };
     const by = kind === 'valley' ? valleyed : ridged;
-    return faceEdgeIn(roof, worked.edges[index] ?? [], wallIn, by, edge, spareOf(roof, panel));
+    return faceEdgeIn(roof, worked.edges[index] ?? [], wallIn, by, edge, spareOf(roof, input));
   };
 }
 /** An edge this near a hole's outline is its rim, in metres. */
@@ -117,7 +120,7 @@ const RIM_M = 0.01;
 
 /** One side of a sloped roof as a place for panels. */
 function sideRoom(
-  input: RoomInput,
+  input: RoomAsk,
   at: { readonly index: number; readonly roof: Roof; readonly side: number },
   face: SceneFace,
   inOf: ReturnType<typeof edgeInOf>,
@@ -149,8 +152,8 @@ function sideRoom(
 }
 
 /** Where panels may go on one roof. */
-function roomsOn(input: RoomInput, index: number, roof: Roof): PanelRoom[] {
-  const { document, facts, panel, scene } = input;
+function roomsOn(input: RoomAsk, index: number, roof: Roof): PanelRoom[] {
+  const { document, facts, scene } = input;
   const blocks = roomBlocksOf(input, index, roof);
   const sides = scene.faces.filter((face) => face.roof === index);
   if (sides.length > 0) {
@@ -164,14 +167,18 @@ function roomsOn(input: RoomInput, index: number, roof: Roof): PanelRoom[] {
       side: null,
       ground: LEVEL_GROUND,
       deck: { a: scene.levels[index]?.topM ?? 0, b: 0, c: 0 },
-      usable: setbackLines(document, index, facts, spareOf(roof, panel)),
+      usable: setbackLines(document, index, facts, spareOf(roof, input)),
       blocks,
     },
   ];
 }
 
-/** Every roof of the design with the places its panels may go, in the design's order. */
-export function panelRoomsOf(input: RoomInput): readonly RoofRooms[] {
+/**
+ * Every roof of the design with the places its panels may go, in the design's order; `measured`: with
+ * no spare for a side traced from a photo.
+ */
+export function panelRoomsOf(design: RoomInput, measured = false): readonly RoofRooms[] {
+  const input = { ...design, measured };
   return input.document.roofs.flatMap((roof, index): RoofRooms[] => {
     if (roofKindOf(roof) === 'hole') return [];
     const none = noPanelsOn(input, index, roof);

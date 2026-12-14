@@ -41,8 +41,12 @@ const OFFER_OVER_M = 0.005;
 const CUT_OVER_M = 0.01;
 const CUT_OPACITY = 0.62;
 const CUT_ORDER = 7;
-/** Over the things' fills and edges in the top view; an offered panel over everything placed. */
+/**
+ * In the top view a row that fits covers the thing it stands over, and one that does not lies under what
+ * is in its way; an offered panel lies over everything placed.
+ */
 const FLAT_ORDER = 4;
+const BLOCKED_ORDER = 1;
 const OFFER_ORDER = 8;
 /** A mesh holds this many more than it needs, so a panel added seldom makes a new one. */
 const SPARE = 64;
@@ -106,7 +110,8 @@ function usePanelMaterials(palette: ThemePalette) {
           metalness: 0.25,
         }),
       ],
-      flat: new MeshBasicMaterial({ map: above, toneMapped: false }),
+      // Drawn with the things' fills, in order: an opaque one is always drawn before them.
+      flat: new MeshBasicMaterial({ map: above, transparent: true, toneMapped: false }),
       offer: new MeshBasicMaterial({
         map: offered,
         transparent: true,
@@ -125,13 +130,20 @@ function usePanelMaterials(palette: ThemePalette) {
         depthWrite: false,
         toneMapped: false,
       }),
+      shut: new MeshBasicMaterial({
+        color: palette['scene-setback'],
+        transparent: true,
+        opacity: CUT_OPACITY,
+        depthWrite: false,
+        toneMapped: false,
+      }),
       foot: new MeshStandardMaterial({ color: palette['scene-roof-concrete'], roughness: 0.95 }),
     };
   }, [palette]);
   useEffect(
     () => () => {
-      const { textures, real, flat, offer, frame, cut, foot } = made;
-      for (const each of [...textures, ...real, flat, offer, frame, cut, foot]) each.dispose();
+      const { textures, real, ...others } = made;
+      for (const each of [...textures, ...real, ...Object.values(others)]) each.dispose();
     },
     [made],
   );
@@ -203,16 +215,24 @@ const PanelRows = memo(function PanelRows({
   shapes: ReturnType<typeof usePanelShapes>;
 }) {
   const laid = useMemo(() => {
-    const placed = lookedAs(rows, 'real');
+    const real = lookedAs(rows, 'real');
+    const isCut = ({ cut }: PanelRowShown) => cut.size > 0;
     const offered = lookedAs(rows, 'offer');
     const flatM = flat ? FLAT_M : null;
     const overM = flat ? FLAT_M + OFFER_OVER_M : null;
-    const isCut = (row: PanelRowShown, cell: number) => row.cut.has(cell);
-    const cutOn = rows.filter((row) => row.cut.size > 0);
+    const marked = (of: 'cut' | 'shut') =>
+      panelMatricesOf(
+        rows.filter((row) => row[of].size > 0),
+        -CUT_OVER_M,
+        flat ? FLAT_M : null,
+        (row, cell) => row[of].has(cell),
+      );
     return {
-      placed: panelMatricesOf(placed, THICK_M, flatM),
+      placed: panelMatricesOf(flat ? real.filter((row) => !isCut(row)) : real, THICK_M, flatM),
+      blocked: flat ? panelMatricesOf(real.filter(isCut), THICK_M, flatM) : [],
       offered: panelMatricesOf(offered, THIN_M, overM),
-      cut: panelMatricesOf(cutOn, -CUT_OVER_M, flat ? FLAT_M : null, isCut),
+      cut: marked('cut'),
+      shut: marked('shut'),
       frames: flat ? [] : frameMatricesOf(rows),
       feet: flat ? [] : footMatricesOf(rows),
     };
@@ -228,6 +248,12 @@ const PanelRows = memo(function PanelRows({
       />
       <Instances
         geometry={shapes.face}
+        material={materials.flat}
+        matrices={laid.blocked}
+        order={BLOCKED_ORDER}
+      />
+      <Instances
+        geometry={shapes.face}
         material={materials.offer}
         matrices={laid.offered}
         order={OFFER_ORDER}
@@ -236,6 +262,12 @@ const PanelRows = memo(function PanelRows({
         geometry={shapes.face}
         material={materials.cut}
         matrices={laid.cut}
+        order={CUT_ORDER}
+      />
+      <Instances
+        geometry={shapes.face}
+        material={materials.shut}
+        matrices={laid.shut}
         order={CUT_ORDER}
       />
       <Instances

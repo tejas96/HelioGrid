@@ -9,7 +9,7 @@ import type { PanelRoom } from './panel-room';
  */
 
 /** A point inside a side: how a design names one that a person turned off. */
-function pointIn(room: PanelRoom): { readonly east: number; readonly north: number } {
+export function sidePoint(room: PanelRoom): { readonly east: number; readonly north: number } {
   const widest = [...room.usable].sort((a, b) => b.length - a.length)[0] ?? [];
   return quadMiddle(widest);
 }
@@ -34,7 +34,7 @@ export function sidesOf(
     const share = shares[i] as number;
     return {
       side: room.side ?? 0,
-      at: pointIn(room),
+      at: sidePoint(room),
       slopeDeg: room.ground.slopeDeg,
       facingDeg: room.ground.downDeg,
       share,

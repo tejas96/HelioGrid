@@ -1,8 +1,10 @@
 import type { RoofWay, WalkedStrip } from './panel-layout';
-import type { OfferWork } from './panel-offers';
+import { type OfferWork, wayNow } from './panel-offers';
+import type { Quad } from './panel-quads';
 import { filledCells, panelCorners, panelSizeOf, rowLayOf } from './panel-rows';
 import { panelWayOf, walkedBeside } from './panel-way';
 import type { WayGrid } from './panel-way-grid';
+import { rowsApart } from './panel-work-apart';
 import type { PanelKind, PanelRow } from './panels';
 
 /**
@@ -59,42 +61,66 @@ function stripsOf(grid: WayGrid, seen: Uint8Array): readonly WalkedStrip[] {
   return strips;
 }
 
+/** The panels of some rows a person walks beside, each from above. */
+function cellsWalked(
+  rows: readonly PanelRow[],
+  kinds: readonly PanelKind[],
+): readonly { readonly row: string; readonly cell: number; readonly quad: Quad }[] {
+  return rows.flatMap((row) => {
+    const spec = kinds.find((kind) => kind.id === row.kind)?.spec;
+    const size = spec === undefined ? null : panelSizeOf(spec, row.way);
+    if (size === null) return [];
+    const lay = rowLayOf(row, size);
+    return filledCells(row).map((cell) => ({
+      row: row.id,
+      cell,
+      quad: panelCorners(row, lay, cell),
+    }));
+  });
+}
+
+/** The way is opened by taking out this many times at most, as a new layout's is. */
+const TRIES = 20;
+
 /** The way on every flat roof that has rows a person walks beside. */
 export function panelWaysOf(
   work: OfferWork,
   rows: readonly PanelRow[],
   kinds: readonly PanelKind[],
 ): readonly RoofWay[] {
-  const { document, panel } = work.input;
-  const wayM = document.panels?.safety.wayM?.metres ?? panel.wayM;
+  const { panel } = work.input;
+  const wayM = wayNow(work.input);
   return work.roofs.flatMap((rooms): RoofWay[] => {
     if (rooms.rooms.every((room) => room.side !== null)) return [];
     const on = rows.filter(
       (row) => row.on === rooms.on && walkedBeside(row.hold, row.low.metres, panel),
     );
-    const cells = on.flatMap((row) => {
-      const spec = kinds.find((kind) => kind.id === row.kind)?.spec;
-      const size = spec === undefined ? null : panelSizeOf(spec, row.way);
-      if (size === null) return [];
-      const lay = rowLayOf(row, size);
-      return filledCells(row).map((cell) => ({
-        row: row.id,
-        cell,
-        quad: panelCorners(row, lay, cell),
-      }));
-    });
-    const ask = { ...work.input, roof: rooms.roof, panels: cells.map(({ quad }) => quad), wayM };
-    const way = panelWayOf(ask, 0);
+    const cells = cellsWalked(on, kinds);
+    const wayWith = (panels: typeof cells, tries: number) =>
+      panelWayOf(
+        { ...work.input, roof: rooms.roof, panels: panels.map(({ quad }) => quad), wayM },
+        tries,
+      );
+    const way = wayWith(cells, 0);
+    const shutNow = way.shut.length + way.shutThings.length;
+    const opens = (moved: readonly PanelRow[]) => {
+      const then = wayWith(cellsWalked(moved, kinds), 0);
+      return then.shut.length + then.shutThings.length === 0;
+    };
+    const named = (places: readonly number[]) =>
+      places.flatMap((i) => {
+        const at = cells[i];
+        return at === undefined ? [] : [{ row: at.row, cell: at.cell }];
+      });
     return [
       {
         on: rooms.on,
         noWayUp: way.noWayUp,
         strips: stripsOf(way.walked.grid, way.walked.seen),
-        shut: way.shut.flatMap((i) => {
-          const at = cells[i];
-          return at === undefined ? [] : [{ row: at.row, cell: at.cell }];
-        }),
+        shut: named(way.shut),
         shutThings: way.shutThings,
+        apart: shutNow === 0 ? null : rowsApart(work, { rows, on, kinds }, opens),
+        takes: shutNow === 0 ? [] : named(wayWith(cells, TRIES).taken),
       },
     ];
   });

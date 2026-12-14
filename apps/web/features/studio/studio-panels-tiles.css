@@ -20,6 +20,7 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
+  justify-content: flex-start;
   gap: var(--sp-1);
   min-inline-size: 0;
   padding: var(--sp-2);
@@ -73,6 +74,45 @@
   color: var(--text-primary);
 }
 
+/* What a way to make more room gives, and what it takes; its name may take two lines. */
+.hg-panels-tile:has(> .hg-panels-tile-why) .hg-panels-tile-name {
+  white-space: normal;
+}
+
+.hg-panels-tile-line[data-gains="true"] b {
+  color: var(--accent);
+  font-size: var(--fs-body-sm);
+}
+
+.hg-panels-tile-line[data-gains="true"] span {
+  color: var(--text-primary);
+  font-weight: var(--fw-medium);
+}
+
+.hg-panels-tile-why {
+  font-size: var(--fs-caption);
+  line-height: 1.4;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+.hg-panels-more-makes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--sp-3);
+  padding-inline-start: var(--sp-1);
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.hg-panels-more-makes b {
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-medium);
+  color: var(--text-primary);
+}
+
 /* The roof from above, the panels on it. */
 .hg-panels-plan {
   display: block;
@@ -114,6 +154,12 @@
 .hg-panels-plan [data-is="free"] {
   fill: none;
   stroke: var(--line-strong);
+}
+
+.hg-panels-plan [data-is="pale"] {
+  fill: var(--accent-subtle);
+  stroke: var(--surface-raised);
+  stroke-width: 0.5;
 }
 
 .hg-panels-plan [data-is="panels"] {

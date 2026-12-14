@@ -22,6 +22,7 @@ import { aKey } from '../client/creation-key';
 import { type PanelOffered, panelKindFrom } from './panel-kind-of';
 import { choiceOf } from './panels-asks';
 import type { PanelsCommit } from './panels-commit';
+import type { PointerScale } from './roof-step-view';
 import type { CardAsks } from './use-card-asks';
 import type { CardNow } from './use-panel-card';
 
@@ -47,7 +48,7 @@ function setupOf(
   before: PanelSetup | undefined,
 ): PanelSetup {
   const { state, asks } = context;
-  const chosen = choiceOf(before, state.card.choices[on]);
+  const chosen = { ...choiceOf(before, state.card.choices[on]), ...context.card?.choices[on] };
   const roof = asks.roofs.find((one) => one.roof.id === on);
   const count = rows.filter((row) => row.on === on).reduce((sum, row) => sum + panelsIn(row), 0);
   const { want } = state.card;
@@ -89,6 +90,10 @@ function laidOf(document: StudioDocument, context: PlaceContext): PanelsLaid | n
 const filledNames = (state: PanelsStepState, panel: PanelOffered) =>
   Object.keys(state.filled[panel.key] ?? {}) as PanelKind['filledIn'];
 
+/** How far a press may be off the place it means, in CSS pixels. */
+const FINGER_PX = 14;
+const MOUSE_PX = 4;
+
 export function placeMoves(context: PlaceContext) {
   const { dispatch, latest, commit } = context;
   return {
@@ -102,6 +107,18 @@ export function placeMoves(context: PlaceContext) {
       const { panel } = context;
       if (panel === null) return;
       commit((now) => roofLeftEmpty(now, roof, panelKindFrom(panel, undefined, aKey())));
+    },
+    /** A tap on a place with no panel: why is it empty? Off the roofs, the line there goes. */
+    askWhy: (sight: SightAt, scale: PointerScale | undefined): void => {
+      const spot = objectSpotAt(context.scene, sight);
+      const on = spot?.roof == null ? undefined : latest.current?.present.roofs[spot.roof];
+      if (spot === null || on === undefined) {
+        if (context.state.foot !== null) dispatch({ type: 'close' });
+        return;
+      }
+      const reachPx = scale?.touch === true ? FINGER_PX : MOUSE_PX;
+      const reachM = (scale?.metresPerPixel ?? 0) * reachPx;
+      dispatch({ type: 'open_why', on: on.id, at: spot.at, reachM });
     },
     /** A tap on the model while it waits for where people come up; `true` when the step used it. */
     wayUpAt: (sight: SightAt): boolean => {

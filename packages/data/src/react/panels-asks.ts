@@ -34,7 +34,7 @@ export const choiceOf = (setup: PanelSetup | undefined, choice: RoofChoice | und
 /** One roof's ask; `null` where a person took its panels off. */
 function roofAskOf(roof: Roof, chosen: ReturnType<typeof choiceOf>): RoofAsk | null {
   if (chosen.none === true) return null;
-  const { way, shady, closer, over, sidesOff } = chosen;
+  const { way, shady, closer, over, levelWith, sidesOff } = chosen;
   return {
     on: roof.id,
     hold: chosen.hold ?? null,
@@ -43,6 +43,7 @@ function roofAskOf(roof: Roof, chosen: ReturnType<typeof choiceOf>): RoofAsk | n
     ...(shady === undefined ? {} : { shady }),
     ...(closer === undefined ? {} : { closer }),
     ...(over === undefined ? {} : { over }),
+    ...(levelWith === undefined ? {} : { levelWith }),
     ...(sidesOff === undefined ? {} : { sidesOff }),
   };
 }

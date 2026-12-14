@@ -2,7 +2,7 @@
 import type { PanelsDrawn, ScenePlate } from '@heliogrid/data/react';
 import type { ThemePalette } from '@heliogrid/theme';
 import { ShellGlyph } from '@heliogrid/ui';
-import { Html } from '@react-three/drei';
+import { Html, Line } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { memo, type RefObject, useEffect, useMemo, useRef } from 'react';
 import {
@@ -28,6 +28,8 @@ const TWO_TRIANGLES = [...[0, 1, 2], ...[0, 2, CORNERS - 1]];
 const LIFT_M = 0.03;
 const ORDER = 1;
 const WALKED_OPACITY = 0.46;
+const LIT_OPACITY = 0.42;
+const LIT_LINE_PX = 2;
 /** The light crosses the roofs in this time, and starts again. */
 const SWEEP_S = 1.6;
 /** The marks on the map stand under the studio's own controls. */
@@ -44,6 +46,29 @@ function plateGeometry(plates: readonly ScenePlate[], flat: boolean): BufferGeom
       positions.push(corner.east, (flat ? 0 : corner.up) + LIFT_M, -corner.north);
     }
     for (const [a = 0, b = 0, c = 0] of ShapeUtils.triangulateShape(ring, [])) {
+      indices.push(base + a, base + b, base + c);
+    }
+  }
+  const made = new BufferGeometry();
+  made.setAttribute('position', new Float32BufferAttribute(positions, AXES));
+  made.setIndex(indices);
+  return made;
+}
+
+/** The lit ground, one mesh: each piece with the holes in it. */
+function litGeometry(lit: PanelsDrawn['lit'], flat: boolean): BufferGeometry {
+  const positions: number[] = [];
+  const indices: number[] = [];
+  for (const { outer, holes } of lit) {
+    const base = positions.length / AXES;
+    const rings = [outer, ...holes];
+    for (const { east, north, up } of rings.flat()) {
+      positions.push(east, (flat ? 0 : up) + LIFT_M, -north);
+    }
+    const [around = [], ...inside] = rings.map((ring) =>
+      ring.map(({ east, north }) => new Vector2(east, north)),
+    );
+    for (const [a = 0, b = 0, c = 0] of ShapeUtils.triangulateShape(around, inside)) {
       indices.push(base + a, base + b, base + c);
     }
   }
@@ -168,6 +193,54 @@ const Walked = memo(function Walked({
   );
 });
 
+/** The ground of the place pressed: lit, with a line round it, its holes left out. */
+const Lit = memo(function Lit({
+  lit,
+  flat,
+  palette,
+}: {
+  lit: PanelsDrawn['lit'];
+  flat: boolean;
+  palette: ThemePalette;
+}) {
+  const geometry = useMemo(() => litGeometry(lit, flat), [lit, flat]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  const rings = lit.flatMap(({ outer, holes }) => [outer, ...holes]);
+  return (
+    <>
+      <mesh geometry={geometry} renderOrder={ORDER} raycast={untouched}>
+        <meshBasicMaterial
+          color={palette['scene-setback']}
+          transparent
+          opacity={LIT_OPACITY}
+          depthWrite={false}
+          depthTest={!flat}
+          side={DoubleSide}
+          toneMapped={false}
+        />
+      </mesh>
+      {rings.map((ring) => {
+        const [first] = ring;
+        if (first === undefined) return null;
+        return (
+          <Line
+            key={`${first.east},${first.north},${ring.length}`}
+            points={[...ring, first].map(({ east, north, up }) => [
+              east,
+              (flat ? 0 : up) + LIFT_M,
+              -north,
+            ])}
+            color={palette['scene-setback']}
+            lineWidth={LIT_LINE_PX}
+            depthTest={!flat}
+            renderOrder={ORDER}
+          />
+        );
+      })}
+    </>
+  );
+});
+
 export const StudioPanelsFloor = memo(function StudioPanelsFloor({
   drawn,
   flat,
@@ -184,13 +257,14 @@ export const StudioPanelsFloor = memo(function StudioPanelsFloor({
   still: boolean;
   palette: ThemePalette;
 }) {
-  const { placing, walked, waysUp } = drawn;
+  const { placing, walked, waysUp, lit } = drawn;
   return (
     <group name="panels-floor">
       {placing.length === 0 ? null : (
         <Sweep plates={placing} flat={flat} still={still} palette={palette} />
       )}
       {walked.length === 0 ? null : <Walked walked={walked} flat={flat} palette={palette} />}
+      {lit.length === 0 ? null : <Lit lit={lit} flat={flat} palette={palette} />}
       {waysUp.map(({ at, upM }) => (
         <Html
           key={`${at.east},${at.north}`}

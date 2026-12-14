@@ -5,6 +5,7 @@ import { shownAsSent } from './assembled';
 import { catalogTechnology } from './catalog-settings';
 import { studioPanelsCardWords } from './studio-panels-card';
 import { studioPanelsCutWords } from './studio-panels-cut';
+import { studioPanelsPlaceWords } from './studio-panels-place';
 import { studioPanelsRowWords } from './studio-panels-row';
 
 type T = Translator['t'];
@@ -95,6 +96,7 @@ export function studioPanelsWords(t: T, kindName: (kind: ObjectKind) => Translat
   return {
     ...studioPanelsCardWords(t, unmarked),
     ...studioPanelsCutWords(t, kindName),
+    ...studioPanelsPlaceWords(t, kindName),
     ...studioPanelsRowWords(t, kindName),
     title: t(PICKER.title),
     markFirst: (mark: string, short: boolean): TranslatedText =>

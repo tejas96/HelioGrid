@@ -185,8 +185,11 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     ...{ sunOpen: sun.view.sunBar.view !== null, lidarOn: lidarView.on, scan: lidar.screen.scan },
     see: (to) => see(to),
     roofStep: () => ({ act, panel, sheet }),
-    openRoof: (id) =>
-      sheet.moves.openRoof(latest.current?.present.roofs.findIndex((roof) => roof.id === id) ?? -1),
+    openRoof: (id, side) => {
+      const index = latest.current?.present.roofs.findIndex((roof) => roof.id === id) ?? -1;
+      if (side === undefined) sheet.moves.openRoof(index);
+      else roof.moves.pickLength(index, side);
+    },
   });
   const numbers = roof.numbersNow(roofSheet, sheet.state.sheetPart, later.numberHolder);
   const skyFacts = useMemo(() => skyFactsOf(opening.plainSky.read), [opening.plainSky.read]);

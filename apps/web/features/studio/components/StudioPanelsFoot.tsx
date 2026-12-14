@@ -8,7 +8,8 @@ import { StudioPanelPicker } from './StudioPanelPicker';
 import { StudioPanelsCard } from './StudioPanelsCard';
 import { StudioPanelsCut } from './StudioPanelsCut';
 import { StudioPanelsNotice } from './StudioPanelsNotice';
-import { StudioPanelsWay } from './StudioPanelsWay';
+import { StudioPanelsWay, StudioPanelsWayUp } from './StudioPanelsWay';
+import { StudioPanelsWhy } from './StudioPanelsWhy';
 
 type PanelsStudio = Pick<StudioScreen, 'panels' | 'units' | 'view' | 'moves'>;
 
@@ -171,6 +172,7 @@ function Offer({
       words={words}
       phone={phone}
       view={studio.view}
+      units={studio.units}
       onView={studio.moves.see}
       onRoof={(roof) => panels.moves.changeAt({ roof })}
       footRef={footRef}
@@ -186,7 +188,7 @@ function Offer({
 export function StudioPanelsFoot(facts: FootFacts) {
   const [adding, setAdding] = useState(false);
   const { studio, words, phone, footRef } = facts;
-  const { here, picker, card, cut, wayUp, moves, rights } = studio.panels;
+  const { here, picker, card, cut, wayUp, way, why, moves, rights } = studio.panels;
   if (!here) return null;
   const add = rights.adds ? () => setAdding(true) : null;
   const shelf =
@@ -211,14 +213,10 @@ export function StudioPanelsFoot(facts: FootFacts) {
       {cut === null ? null : (
         <StudioPanelsCut cut={cut} moves={moves} words={words} phone={phone} footRef={footRef} />
       )}
-      {wayUp === null ? null : (
-        <StudioPanelsWay
-          wayUp={wayUp}
-          moves={moves}
-          words={words}
-          phone={phone}
-          footRef={footRef}
-        />
+      {wayUp === null ? null : <StudioPanelsWayUp {...{ wayUp, moves, words, phone, footRef }} />}
+      {way === null ? null : <StudioPanelsWay {...{ way, moves, words, phone, footRef }} />}
+      {why === null ? null : (
+        <StudioPanelsWhy {...{ why, moves, words, phone, footRef }} units={studio.units} />
       )}
       {adding ? (
         <AddItemPanel

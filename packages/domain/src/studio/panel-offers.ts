@@ -1,11 +1,10 @@
 import type { Coordinate } from '../format/areas';
-import { equatorBearing } from './compass';
-import type { GroundPoint } from './ground';
 import type { PlaneShare } from './panel-energy';
 import { fillFrame } from './panel-fill-ground';
-import { holdOn, houseTurnOf, lowOf } from './panel-holds';
+import { holdOn } from './panel-holds';
 import { crossWaysOf, roomLaid } from './panel-lay';
-import type { KnownHold, PanelLie, PickedPanel, RoofOffer, RowDraft } from './panel-layout';
+import type { KnownHold, PickedPanel, RoofOffer, RowDraft } from './panel-layout';
+import { lowsOn, type RoofAsk, turnOn } from './panel-offers-ask';
 import { type OrderRow, panelsInOrder, worthAfterOf } from './panel-pick';
 import { insideRings } from './panel-quads';
 import { type PanelRoom, panelRoomsOf, type RoofRooms } from './panel-room';
@@ -14,13 +13,19 @@ import { filledCells, panelCorners, panelSizeOf, rowLayOf } from './panel-rows';
 import { rowsWithout } from './panel-rows-cut';
 import { sidesOf } from './panel-sides';
 import { roundRows } from './panel-stays';
-import { planeShareBySun, type RowStanding, type RowSun, rowSunsOf } from './panel-sun';
+import {
+  planeShareBySun,
+  type RowStanding,
+  type RowSun,
+  rowSunsOf,
+  sunWithRows,
+} from './panel-sun';
 import { type PanelSunMap, panelSunMapOf } from './panel-sun-map';
 import { tightOf } from './panel-tight';
 import { panelWayOf, walkedBeside } from './panel-way';
 import { openEdgeOn, wallUncheckedOn } from './panel-way-edges';
 import { type WinterGap, winterGapOf } from './panel-winter-gap';
-import type { PanelHold, PanelKind, PanelRow } from './panels';
+import type { PanelKind } from './panels';
 import type { SunBlockers } from './site-sun-blockers';
 import { type SunSample, yearSunSamples } from './site-sunlight';
 
@@ -29,24 +34,6 @@ import { type SunSample, yearSunSamples } from './site-sunlight';
  * to each panel opened, the sun of each panel read, and the order in which they come, so a person sees
  * one finished layout and one yes.
  */
-
-/** How one roof is asked to be laid; what is absent follows the roof's own start. */
-export interface RoofAsk {
-  readonly on: string;
-  readonly hold: PanelHold | null;
-  readonly lie: PanelLie;
-  readonly way?: PanelRow['way'];
-  readonly shady?: boolean;
-  readonly closer?: boolean;
-  /** Rows may stand over the things people reach from below. */
-  readonly over?: boolean;
-  /** Every row's low edge, where it is lifted to another roof's level. */
-  readonly lowM?: number;
-  /** A point inside each side that is off. */
-  readonly sidesOff?: readonly GroundPoint[];
-  /** Rows of this roof that stay: the layout goes round them. */
-  readonly stays?: readonly PanelRow[];
-}
 
 export interface OfferInput extends RoomInput {
   readonly place: Coordinate;
@@ -63,6 +50,8 @@ export interface OfferInput extends RoomInput {
 export interface OfferWork {
   readonly input: OfferInput;
   readonly roofs: readonly RoofRooms[];
+  /** The same roofs once every side is measured, worked out the first time an ask wants them. */
+  readonly measured: () => readonly RoofRooms[];
   readonly samples: readonly SunSample[];
   readonly winterGap: WinterGap;
   readonly planeShare: PlaneShare;
@@ -72,9 +61,14 @@ export interface OfferWork {
 export function offerWorkOf(input: OfferInput): OfferWork {
   const samples = yearSunSamples(input.place, input.year);
   const skyShare = input.blockers?.sky.share ?? 0;
+  let measured: readonly RoofRooms[] | null = null;
   return {
     input,
     roofs: panelRoomsOf(input),
+    measured: () => {
+      measured ??= panelRoomsOf(input, true);
+      return measured;
+    },
     samples,
     winterGap: winterGapOf(input.place, input.panel, input.year),
     planeShare: input.planeShare ?? planeShareBySun(samples, skyShare, input.place.latitude),
@@ -87,6 +81,8 @@ export interface PanelOffer {
   readonly order: readonly PickedPanel[];
   /** What the first 0, 1, 2… panels make together, as panels in full sun on the best plane. */
   readonly worthAfter: readonly number[];
+  /** The least sun one of its panels gets, its tilt left out, 0 to 1; 1 with no panel. */
+  readonly leastSun: number;
   readonly roofs: readonly RoofOffer[];
 }
 
@@ -99,7 +95,7 @@ const WAY_TRIES_WIDE = 3;
 const WIDE_PANELS = 400;
 const LEAST_PANELS = 2;
 
-function sunMapOf(work: OfferWork, room: PanelRoom, lowM: number): PanelSunMap {
+export function sunMapOf(work: OfferWork, room: PanelRoom, lowM: number): PanelSunMap {
   const key = `${room.roof}:${room.side ?? '-'}:${lowM.toFixed(2)}`;
   const known = work.sunMaps.get(key);
   if (known !== undefined) return known;
@@ -109,27 +105,23 @@ function sunMapOf(work: OfferWork, room: PanelRoom, lowM: number): PanelSunMap {
   return map;
 }
 
-/** The heights a roof's low edges may stand at. */
-function lowsOn(work: OfferWork, rooms: RoofRooms, ask: RoofAsk, hold: KnownHold): number[] {
-  const { panel } = work.input;
-  const own = ask.lowM ?? lowOf(hold, panel);
-  if (hold !== 'walk_under' && ask.over !== true) return [own];
-  // A lid needs its clear height under the panels; past the highest frame a tank stays uncovered.
-  const over = rooms.rooms
-    .flatMap((room) => room.blocks.flatMap((block) => block.overM ?? []))
-    .filter((metres) => metres <= panel.walkUnderMaxM + 1e-9);
-  const lifted = over.length === 0 ? [] : [Math.max(own, ...over)];
-  return [...new Set([own, ...lifted].map((metres) => Math.ceil(metres * 100 - 1e-6) / 100))];
-}
+/** The least way on the design: between rows, to a tank and across. */
+export const wayNow = ({ document, panel }: RoomInput): number =>
+  document.panels?.safety.wayM?.metres ?? panel.wayM;
 
-/** The way a roof's rows look. */
-function turnOn(work: OfferWork, room: PanelRoom, lie: PanelLie, flat: boolean): number {
-  if (room.side !== null) return room.ground.downDeg;
-  const equator = equatorBearing(work.input.place.latitude);
-  if (lie === 'sun' && !flat) return equator;
-  const roof = work.input.document.roofs[room.roof];
-  const house = houseTurnOf(roof?.corners ?? [], equator);
-  return lie === 'east_west' && !flat ? (house + 270) % 360 : house;
+/** The ways across a room's rows; a frame people walk under needs none. */
+export function acrossOf(
+  work: OfferWork,
+  room: PanelRoom,
+  hold: KnownHold,
+  turnDeg: number,
+): readonly RoomBlock[] {
+  if (hold === 'walk_under') return [];
+  const { along, up } = work.input.panel.crossWayM;
+  const open = room.side === null && openEdgeOn(work.input, room.roof);
+  return crossWaysOf(room, fillFrame(turnDeg), wayNow(work.input), {
+    ...{ alongM: along, upM: room.side === null ? null : up, least: open ? 1 : 0 },
+  });
 }
 
 /** One room laid, its rows standing. */
@@ -138,18 +130,10 @@ function laidIn(work: OfferWork, rooms: RoofRooms, room: PanelRoom, ask: RoofAsk
   const hold = holdOn(rooms.mounting, room.side !== null, ask.hold);
   if (hold === null) return [];
   const flatOn = hold === 'flat_on';
-  const turnDeg = turnOn(work, room, ask.lie, flatOn);
-  const wayM = document.panels?.safety.wayM?.metres ?? panel.wayM;
-  const lows = lowsOn(work, rooms, ask, hold);
-  const open = room.side === null && openEdgeOn(work.input, room.roof);
-  const more: readonly RoomBlock[] =
-    hold === 'walk_under'
-      ? []
-      : crossWaysOf(room, fillFrame(turnDeg), wayM, {
-          alongM: panel.crossWayM.along,
-          upM: room.side === null ? null : panel.crossWayM.up,
-          least: open ? 1 : 0,
-        });
+  const turnDeg = turnOn(work.input, room, ask.lie, flatOn);
+  const wayM = wayNow(work.input);
+  const lows = lowsOn(work.input, rooms, ask, hold);
+  const more = acrossOf(work, room, hold, turnDeg);
   return roomLaid({
     ...{ room, kind, hold, lie: ask.lie, flatOn, turnDeg, lows, facts: panel, wayM },
     ...(ask.way === undefined ? {} : { way: ask.way }),
@@ -230,7 +214,7 @@ function roofLaid(work: OfferWork, rooms: RoofRooms, ask: RoofAsk, kind: PanelKi
   };
   const walked = laid.filter(({ row }) => walkedBeside(row.hold, row.low.metres, work.input.panel));
   if (!flat || walked.length === 0) return { standing: laid, roof: none };
-  const wayM = work.input.document.panels?.safety.wayM?.metres ?? work.input.panel.wayM;
+  const wayM = wayNow(work.input);
   const cells = walked.flatMap((each) =>
     filledCells(each.row).map((cell) => ({
       each,
@@ -271,7 +255,8 @@ export function panelOfferOf(
   asks: readonly RoofAsk[],
 ): PanelOffer {
   const laid = asks.flatMap((ask) => {
-    const rooms = work.roofs.find((each) => each.on === ask.on);
+    const roofs = ask.measured === true ? work.measured() : work.roofs;
+    const rooms = roofs.find((each) => each.on === ask.on);
     return rooms === undefined ? [] : [roofLaid(work, rooms, ask, kind)];
   });
   const standing = laid.flatMap((each) => each.standing);
@@ -285,6 +270,7 @@ export function panelOfferOf(
     rows,
     order,
     worthAfter: worthAfterOf(rows, order),
+    leastSun: Math.min(1, ...suns.flatMap(({ panels }) => panels.map(sunWithRows))),
     roofs: laid.map((each) => each.roof),
   };
 }

@@ -1,8 +1,6 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { PanelCardView, PanelsMoves } from '@heliogrid/data/react';
-import type { StudioView } from '@heliogrid/domain';
-import type { StudioCanvasWords } from '@heliogrid/i18n';
+import type { PanelCardView } from '@heliogrid/data/react';
 import {
   Button,
   IconButton,
@@ -12,20 +10,13 @@ import {
   useFormat,
 } from '@heliogrid/ui';
 import { type Ref, useEffect, useRef } from 'react';
+import type { CardFacts } from './panels-card-facts';
 import { StudioPanelArt } from './StudioPanelArt';
 import { StudioPanelsHold } from './StudioPanelsHold';
 import { StudioPanelsMany } from './StudioPanelsMany';
+import { MoreFoot, StudioPanelsMore } from './StudioPanelsMore';
 import { CardCover, CardFigures, CardLine, CardLines } from './StudioPanelsSaid';
 import { StudioPanelsTiles } from './StudioPanelsTiles';
-
-export interface CardFacts {
-  readonly card: PanelCardView;
-  readonly moves: PanelsMoves;
-  readonly words: StudioCanvasWords;
-  readonly phone: boolean;
-  readonly view: StudioView;
-  readonly onView: (view: StudioView) => void;
-}
 
 /** From this many pictures on the card is wide. */
 const WIDE_FROM = 3;
@@ -204,8 +195,11 @@ function CardFoot({ lines, tucked, ...facts }: CardFacts & { lines: boolean; tuc
       ) : null}
       <div className="hg-panels-foot">
         <span className="hg-panels-said">
+          {/* A phone has no room for it beside More room. */}
           {phone ? (
-            <CardCover {...said} />
+            card.more === null || lines ? (
+              <CardCover {...said} />
+            ) : null
           ) : (
             <>
               <span className="hg-panels-makes">
@@ -217,6 +211,12 @@ function CardFoot({ lines, tucked, ...facts }: CardFacts & { lines: boolean; tuc
           )}
         </span>
         <span className="hg-panels-acts">
+          {card.more === null || lines ? null : (
+            <Pressable className="hg-panels-link" onPress={() => moves.showMore(true)}>
+              <ShellGlyph name="plus" size="sm" tone="current" />
+              {words.panel.moreRoom}
+            </Pressable>
+          )}
           <PlaceButton {...facts} />
         </span>
       </div>
@@ -224,15 +224,19 @@ function CardFoot({ lines, tucked, ...facts }: CardFacts & { lines: boolean; tuc
   );
 }
 
+/** How many pictures stand side by side on the card. */
+const widest = (card: PanelCardView, makes: boolean): number =>
+  makes ? (card.more?.tiles.length ?? 0) : Math.max(card.pictures.length, card.sides.length);
+
 /** The page's title takes the focus as one page gives way to the other. */
-function usePageFocus(lines: boolean) {
+function usePageFocus(page: PanelCardView['page']) {
   const part = useRef<HTMLDivElement>(null);
-  const shown = useRef(lines);
+  const shown = useRef(page);
   useEffect(() => {
-    if (shown.current === lines) return;
-    shown.current = lines;
+    if (shown.current === page) return;
+    shown.current = page;
     part.current?.querySelector<HTMLElement>('.hg-panels-title')?.focus();
-  }, [lines]);
+  }, [page]);
   return part;
 }
 
@@ -254,22 +258,33 @@ export function StudioPanelsCard({
   const lines = card.page === 'lines' && card.lines.length > 0;
   // On a phone the keys stand under the card: the pictures step aside while a number is typed.
   const tucked = phone && card.typing && !lines;
-  const part = usePageFocus(lines);
+  const { more } = card;
+  const makes = card.page === 'more' && more !== null;
+  const part = usePageFocus(lines ? 'lines' : makes ? 'more' : 'offer');
   return (
     <section
       ref={footRef}
       className="hg-studio-glass hg-panels-card"
       data-part="card"
-      data-narrow={lines || Math.max(card.pictures.length, card.sides.length) < WIDE_FROM}
+      data-narrow={lines || widest(card, makes) < WIDE_FROM}
       aria-label={words.panel.cardTitle}
     >
       <div ref={part} className="hg-panels-page">
-        {lines ? (
-          <CardLines {...{ card, moves, words: words.panel }} close={words.closeCard} />
+        {makes ? (
+          <>
+            <StudioPanelsMore {...facts} more={more} />
+            <MoreFoot {...facts} more={more} />
+          </>
         ) : (
-          <OfferPage {...facts} tucked={tucked} onRoof={onRoof} />
+          <>
+            {lines ? (
+              <CardLines {...{ card, moves, words: words.panel }} close={words.closeCard} />
+            ) : (
+              <OfferPage {...facts} tucked={tucked} onRoof={onRoof} />
+            )}
+            <CardFoot {...facts} lines={lines} tucked={tucked} />
+          </>
         )}
-        <CardFoot {...facts} lines={lines} tucked={tucked} />
       </div>
     </section>
   );

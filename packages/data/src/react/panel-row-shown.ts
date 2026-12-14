@@ -17,4 +17,6 @@ export interface PanelRowShown {
   readonly model: RowModel;
   /** The places of its panels that no longer fit. */
   readonly cut: ReadonlySet<number>;
+  /** The places of its panels nobody can reach, while the way is shown. */
+  readonly shut: ReadonlySet<number>;
 }

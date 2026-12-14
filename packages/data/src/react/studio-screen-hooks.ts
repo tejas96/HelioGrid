@@ -38,6 +38,7 @@ export type {
 } from './panel-card-view';
 export type { PanelCutView } from './panel-cut-view';
 export type { PanelOffered } from './panel-kind-of';
+export type { MoreRoomTile, MoreRoomView, WayView, WhyAct, WhyView } from './panel-place-view';
 export type { PanelLook, PanelRowShown } from './panel-row-shown';
 export type { PanelsDrawn, ScenePlate } from './panels-drawn';
 export type {

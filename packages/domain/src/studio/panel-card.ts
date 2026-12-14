@@ -18,7 +18,10 @@ import type { RoofMaterial } from './roof-material';
 
 /** A roof's choices made on the card, over what its setup holds. */
 export type RoofChoice = Partial<
-  Pick<PanelSetup, 'hold' | 'lie' | 'way' | 'shady' | 'closer' | 'over' | 'sidesOff' | 'none'>
+  Pick<
+    PanelSetup,
+    'hold' | 'lie' | 'way' | 'shady' | 'closer' | 'over' | 'levelWith' | 'sidesOff' | 'none'
+  >
 >;
 
 /** How many panels are wanted, and what the number came from: that says what a new panel does to it. */

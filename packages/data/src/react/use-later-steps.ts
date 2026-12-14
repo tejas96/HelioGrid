@@ -28,8 +28,8 @@ export function useLaterSteps(
     Pick<Measure, 'view' | 'lidarOn' | 'scan'> & {
       readonly steps: StepsInHand;
       readonly see: (view: StudioView) => void;
-      /** A roof's sheet, by the roof's id. */
-      readonly openRoof: (roof: string) => void;
+      /** A roof's sheet, by the roof's id; or one of its sides, its length ready to type. */
+      readonly openRoof: (roof: string, side?: number) => void;
       /** The Roof step's parts, closed as it is left. */
       readonly roofStep: () => Omit<Parameters<typeof roofStepLeft>[0], 'lidarAct'>;
     },
@@ -45,7 +45,7 @@ export function useLaterSteps(
       toStep('thing' in at || 'step' in at ? 'objects' : 'roof');
       setLeadsBack(true);
       if ('thing' in at) objects.screen.moves.pick(at.thing);
-      if ('roof' in at) input.openRoof(at.roof);
+      if ('roof' in at) input.openRoof(at.roof, at.side);
     },
     comeBack: () => toStep('panels'),
   });

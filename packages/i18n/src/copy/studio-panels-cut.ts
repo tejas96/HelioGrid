@@ -23,7 +23,7 @@ const CUT = {
   raise: /*i18n*/ { id: 'Raise the row over it' },
   raiseShort: /*i18n*/ { id: 'Raise the row' },
   move: /*i18n*/ { id: 'Move the {thing}' },
-  look: /*i18n*/ { id: 'Look' },
+  look: /*i18n*/ { id: 'Show' },
   toCheck: /*i18n*/ { id: '{count} to check' },
   back: /*i18n*/ { id: 'Back to Panels' },
 } as const;

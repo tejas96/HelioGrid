@@ -40,7 +40,7 @@ export interface RowHandNow {
   readonly drawn: RowInScene | null;
   readonly moves: RowMoves;
   /** A tap on the model: the row under it is picked, or the one in hand let go. */
-  readonly tapped: (sight: RowSight, near: readonly RowSight[]) => void;
+  readonly tapped: (sight: RowSight, near: readonly RowSight[]) => boolean;
 }
 
 /** The distance lines stand this much over the roof. */

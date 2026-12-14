@@ -13,16 +13,23 @@ export {
   offerWorkOf,
   type PanelOffer,
   panelOfferOf,
-  type RoofAsk,
 } from './panel-offers';
+export { levelsAbove, type RoofAsk } from './panel-offers-ask';
 export { worthsOf } from './panel-pick';
+export { meetsShape } from './panel-quads';
 export {
   type PanelRoom,
   panelRoomsOf,
   type RoofRooms,
   roofMountingOf,
 } from './panel-room';
-export type { BlockReason, RoomBlock, RoomInput } from './panel-room-blocks';
+export {
+  type BlockReason,
+  type RoomBlock,
+  type RoomInput,
+  standsUnderRow,
+  thingRing,
+} from './panel-room-blocks';
 export { type RowSurface, rowSurfaceOf } from './panel-stand';
 export {
   type PanelSun,
@@ -69,3 +76,4 @@ export {
   rowPulledAt,
 } from './panel-work-hand';
 export { type HandDesign, type HandReady, handReadyOf } from './panel-work-ready';
+export { type EmptyAsk, emptyPlaceOf } from './panel-work-why';

@@ -1,6 +1,7 @@
 import type {
   GroundPoint,
   KnownHold,
+  MoreRoom,
   PanelFilter,
   PanelLie,
   PanelNumber,
@@ -13,6 +14,8 @@ import type {
 import type { PanelCardView } from './panel-card-view';
 import type { PanelCutView } from './panel-cut-view';
 import type { PanelOffered } from './panel-kind-of';
+import type { WayView, WhyView } from './panel-place-view';
+import type { PointerScale } from './roof-step-view';
 import type { RowInBar, RowMoves } from './row-hand-view';
 import type { PanelMark } from './use-panel-catalog';
 
@@ -88,7 +91,7 @@ export interface WayUpShown {
 
 /** Where another step opens for a reason the Panels step named: that roof, or that thing, picked. */
 export type ChangeAt =
-  | { readonly roof: string }
+  | { readonly roof: string; readonly side?: number }
   | { readonly thing: string }
   | { readonly step: 'objects' };
 
@@ -123,6 +126,16 @@ export interface PanelsMoves {
   readonly wantKwp: (kwp: number) => void;
   readonly typeHowMany: (on: boolean) => void;
   readonly showLines: (open: boolean) => void;
+  /** The ways to make more room, or back to the offer; and the one looked at. */
+  readonly showMore: (open: boolean) => void;
+  readonly pickMore: (way: MoreRoom) => void;
+  /** Into the Roof step, to measure the sides traced from a photo. */
+  readonly measureRoof: () => void;
+  /** The one button beside the reason a place is empty. */
+  readonly whyAct: () => void;
+  readonly openWay: () => void;
+  /** Opens the way: the rows move apart, else the fewest panels come out. */
+  readonly clearWay: () => void;
   /** The yes: the panels on offer are the design's, one Undo step. */
   readonly place: () => void;
   /** Show where people come up: the roof waits for a tap. */
@@ -133,7 +146,7 @@ export interface PanelsMoves {
    * A tap on the model, and what lies within a finger round it (none of a mouse); `true` when the
    * step used it.
    */
-  readonly tapAt: (sight: SightAt, near: readonly SightAt[]) => boolean;
+  readonly tapAt: (sight: SightAt, near: readonly SightAt[], scale?: PointerScale) => boolean;
   readonly openPicker: () => void;
   readonly pickPanel: (key: string) => void;
   readonly pickerPage: (page: PanelPickerPage) => void;
@@ -163,6 +176,12 @@ export interface PanelsScreen {
   readonly here: boolean;
   /** Something of the step stands open at the foot. */
   readonly footOpen: boolean;
+  /** Why the place pressed is empty; `null` while nothing is asked, and until it is read. */
+  readonly why: WhyView | null;
+  /** The way a person walks, shown on the roof; `null` while it is not. */
+  readonly way: WayView | null;
+  /** How many placed panels and things nobody can reach. */
+  readonly shutCount: number;
   /** The card that offers a layout; `null` while it is closed. */
   readonly card: PanelCardView | null;
   readonly picker: PanelPicker | null;

@@ -1,15 +1,17 @@
 import {
+  type GroundPoint,
   type PanelFault,
   type PanelKind,
   type PanelRow,
   panelSizeOf,
   type RoofScene,
+  type RoofWay,
   rowLayOf,
   type StudioDocument,
 } from '@heliogrid/domain';
 import { rowModelOf, rowSurfaceOf } from '@heliogrid/domain/studio-kernel';
 import type { PanelLook, PanelRowShown } from './panel-row-shown';
-import type { PanelsDrawn, ScenePlate } from './panels-drawn';
+import type { LitGround, PanelsDrawn, ScenePlate } from './panels-drawn';
 import type { PanelsOnOffer } from './panels-on-offer';
 
 /**
@@ -18,10 +20,10 @@ import type { PanelsOnOffer } from './panels-on-offer';
  */
 
 const NO_PANELS_DRAWN: Omit<PanelsDrawn, 'hand'> = {
-  ...{ rows: [], placing: [], walked: [], waysUp: [] },
+  ...{ rows: [], placing: [], walked: [], waysUp: [], lit: [] },
 };
 
-const NO_CUT: ReadonlySet<number> = new Set();
+const NONE: ReadonlySet<number> = new Set();
 
 type RowToShow = Omit<PanelRow, 'id'> & { readonly id?: string };
 
@@ -40,7 +42,8 @@ function rowShown(
   if (roof === undefined || size === null) return null;
   const surface = rowSurfaceOf(scene, roof, row.at);
   const model = rowModelOf(row, rowLayOf(row, size, surface.ground), surface);
-  return { id, kind: row.kind, look, way: row.way, hold: row.hold, size, model, cut: NO_CUT };
+  const { kind, way, hold } = row;
+  return { id, kind, look, way, hold, size, model, cut: NONE, shut: NONE };
 }
 
 /** The rows drawn on the roofs of `document`, as `scene` stands them. */
@@ -86,6 +89,39 @@ export function withCuts(
   });
 }
 
+/** The rows with the panels marked that nobody can reach. */
+function withShut(
+  rows: readonly PanelRowShown[],
+  ways: readonly RoofWay[],
+): readonly PanelRowShown[] {
+  const shut = new Map<string, Set<number>>();
+  for (const { row, cell } of ways.flatMap((way) => way.shut)) {
+    shut.set(row, (shut.get(row) ?? new Set()).add(cell));
+  }
+  if (shut.size === 0) return rows;
+  return rows.map((row) => ({ ...row, shut: shut.get(row.id) ?? NONE }));
+}
+
+/** The ground of the place pressed, on its roof as the model stands it. */
+function litOf(
+  place: PanelsOnOffer['place'],
+  document: StudioDocument,
+  scene: RoofScene,
+): readonly LitGround[] {
+  if (place === null) return [];
+  const roof = document.roofs.findIndex(({ id }) => id === place.on);
+  if (roof < 0) return [];
+  const { deck } = rowSurfaceOf(scene, roof, place.at);
+  const onto = (at: GroundPoint) => ({
+    ...at,
+    up: deck.a + deck.b * at.east + deck.c * at.north,
+  });
+  return place.ground.map(({ outer, holes }) => ({
+    outer: outer.map(onto),
+    holes: holes.map((hole) => hole.map(onto)),
+  }));
+}
+
 /** One row as it stands now, with its panel of the design; for the one in hand. */
 export function rowStanding(
   row: PanelRow,
@@ -129,8 +165,9 @@ export function panelsDrawnOf(
   const placed = gone.size === 0 ? stands : stands.filter(({ id }) => !gone.has(id));
   const topOf = (on: string) =>
     scene.levels[shown.roofs.findIndex((roof) => roof.id === on)]?.topM ?? 0;
-  // What stands on offer: the card's layout, or the free places for panels that no longer fit.
-  const drafts = card?.rows ?? offer.cut?.elsewhere ?? [];
+  // What stands on offer: the card's layout, the free places for panels that no longer fit, or the
+  // panels that would fill the place pressed.
+  const drafts = card?.rows ?? offer.cut?.elsewhere ?? offer.adds;
   const offered =
     kind === null
       ? []
@@ -141,9 +178,10 @@ export function panelsDrawnOf(
           scene,
           'offer',
         );
-  const standing = withCuts(placed, faults);
+  const standing = withShut(withCuts(placed, faults), ways ?? []);
   return {
     rows: offered.length === 0 ? standing : [...standing, ...offered],
+    lit: litOf(offer.place, shown, scene),
     placing: card?.view.status === 'placing' ? platesOf(roofs, shown, scene) : [],
     walked: (ways ?? []).flatMap((way) =>
       way.strips.map((strip) => ({ strip, upM: topOf(way.on) })),

@@ -231,11 +231,12 @@ export function useDrawPress(
     if (!drawing && objectsTookTap(studio, drive, x, y, touch)) return;
     // The Panels step takes every tap on the model too: a roof's sheet is the Roof step's.
     const near = () => sightsNear(drive, x, y, touch);
-    if (!drawing && studio.panels.moves.tapAt(sightThrough(drive, x, y), near())) return;
+    const scale = pointerScaleAt(drive.current, x, y, touch);
+    if (!drawing && studio.panels.moves.tapAt(sightThrough(drive, x, y), near(), scale)) return;
     if (!drawing) onTapAt(x, y);
     // In 3D a tap is the roofs' own (their sheet): the ground under it is not what was tapped.
     const at = studio.view === 'top' ? groundAt(x, y) : null;
-    if (at !== null) moves.tap(at, pointerScaleAt(drive.current, x, y, touch));
+    if (at !== null) moves.tap(at, scale);
   };
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
     if (measure.up(event) || drags.up(event)) {

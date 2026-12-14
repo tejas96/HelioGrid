@@ -2,6 +2,7 @@
 import type { DesignSubjectWire } from '@heliogrid/contracts';
 import {
   type Coordinate,
+  footGivesWay,
   type History,
   PANELS_STEP_START,
   type PanelFault,
@@ -24,13 +25,16 @@ import type { PanelsOnOffer } from './panels-on-offer';
 import { pickerMoves } from './panels-picker-moves';
 import { placeMoves } from './panels-place-moves';
 import type { ChangeAt, PanelsMoves, PanelsScreen } from './panels-screen-view';
-import { emptyRoofOf, standingOf, totalOf, wayUpOf } from './panels-total';
+import { retried, tappedOn } from './panels-tap';
+import { emptyRoofOf, standingOf, totalOf } from './panels-total';
 import type { RowMoves } from './row-hand-view';
 import { useSameData, useSameFields } from './same-data';
 import { useStableMoves } from './stable-moves';
 import { useCardAsks } from './use-card-asks';
+import { cardAtEnd, useCardStart } from './use-card-start';
+import { useMoreRoom } from './use-more-room';
 import { bigSite, catalogState, useOwnPanel } from './use-own-panel';
-import { type CardNow, cardOf, cardStartOf } from './use-panel-card';
+import { type CardNow, cardOf } from './use-panel-card';
 import { usePanelCatalog } from './use-panel-catalog';
 import { type CutNow, cutNowOf, useCutAsks } from './use-panel-cut';
 import type { PanelGround } from './use-panel-design';
@@ -38,8 +42,14 @@ import { usePanelLayouts } from './use-panel-layouts';
 import { pickerViewOf, usePickerShelf } from './use-panel-picker';
 import { usePanelRights } from './use-panel-rights';
 import { usePanelSuns } from './use-panel-suns';
-import { usePanelWays } from './use-panel-ways';
 import { useCutSeen, usePanelsOpening } from './use-panels-opening';
+import {
+  type PanelsPlace,
+  placeGroundMoves,
+  usePanelsAround,
+  usePlaceAsked,
+  useWhyWants,
+} from './use-panels-place';
 import { useHandDesign, useRowHand } from './use-row-hand';
 import type { SunYieldRead } from './use-sun-yield';
 
@@ -121,20 +131,42 @@ export function usePanelsStep(input: PanelsInput): {
     open: here && editable && state.foot?.kind === 'cut',
   };
   const cutAsks = useCutAsks(cutInput);
+  const asked = usePlaceAsked(state, document, own);
+  const read = useWhyWants(here ? ground : null, asked);
+  // The ways to make more room are worked out once the slider is at its end, behind what the card shows.
+  const [atEnd, setAtEnd] = useState(false);
+  const more = useMoreRoom({
+    ...{ asks, document, scene, facts, roofFacts: input.roofFacts },
+    open: atEnd && asks.open,
+    latitude: input.pin?.latitude ?? 0,
+  });
   const wanted = useMemo(
-    () => [
-      ...(cutAsks.wanted === null ? [] : [cutAsks.wanted]),
-      ...asks.lies.map((one) => one.wanted),
-      ...shelf.wanted,
-    ],
-    [cutAsks.wanted, asks.lies, shelf.wanted],
+    () =>
+      [
+        ...[cutAsks.wanted, read.wants.place, read.wants.normal],
+        ...[...asks.lies, ...more].map((one) => one.wanted),
+        ...shelf.wanted,
+      ].filter((one) => one !== null),
+    [cutAsks.wanted, read, asks.lies, more, shelf.wanted],
   );
   const layouts = usePanelLayouts(here ? ground : null, wanted);
   // Worked out again for a new answer, a new choice or a new need, never for a map that moves.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the layouts' version stands for their answers
   const card = useMemo(
-    () => cardOf(cardInput, asks, layouts.of),
-    [state, document, scene, subject, catalog.marks, sun, own, asks, standing, layouts.version],
+    () => cardOf(cardInput, asks, more, layouts.of),
+    [
+      state,
+      document,
+      scene,
+      subject,
+      catalog.marks,
+      sun,
+      own,
+      asks,
+      more,
+      standing,
+      layouts.version,
+    ],
   );
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: as the card above
@@ -143,15 +175,9 @@ export function usePanelsStep(input: PanelsInput): {
     [document, faults, cutAsks, cutInput.open, layouts.version],
   );
 
-  // The number the need comes to is held once the first layout says it: a slower answer of the energy
-  // source never moves the panels of an open card.
-  const start =
-    asks.open && state.card.want === null ? cardStartOf(cardInput, asks, layouts.of) : null;
-  const startKey = start === null ? null : JSON.stringify(start);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the key is the whole of the start
-  useEffect(() => {
-    if (start !== null) dispatch({ type: 'want', want: start });
-  }, [startKey]);
+  useCardStart(cardInput, asks, layouts.of, dispatch);
+  const isAtEnd = cardAtEnd(card);
+  useEffect(() => setAtEnd(isAtEnd), [isAtEnd]);
 
   const empty = document !== null && rows.length === 0;
   const asksCut = state.foot?.kind === 'cut';
@@ -162,16 +188,10 @@ export function usePanelsStep(input: PanelsInput): {
     () => totalOf({ rows, kinds, own, suns, sun, empty: emptyRoofOf(document, input.roofFacts) }),
     [rows, kinds, own, suns, sun, document, input.roofFacts],
   );
-  const showsWay = state.foot?.kind === 'way_up';
-  const offered = useMemo(
-    () => (card === null ? rows : card.rows.map((row, i): PanelRow => ({ ...row, id: `${i}` }))),
-    [card, rows],
-  );
-  const offeredKinds = useMemo(
-    () => (asks.kind === null ? kinds : [asks.kind]),
-    [asks.kind, kinds],
-  );
-  const ways = usePanelWays(ground, offered, offeredKinds, showsWay);
+  const around = usePanelsAround({
+    ...{ here, editable, state, document, ground, rows, kinds, card, sun, layouts, asked, read },
+    cardKind: asks.kind,
+  });
 
   const pickerView = pickerViewOf(picking, shelf, layouts.of);
   const commit = panelsCommitOf({ latest, change: input.change, setFull });
@@ -179,13 +199,13 @@ export function usePanelsStep(input: PanelsInput): {
   const design = useHandDesign(input.roofFacts, facts, input.pin);
   const rowHand = useRowHand({
     ...{ document, here, editable, dispatch, commit, scene, design, shown: input.shown },
-    ...{ hand: state.hand, free: state.foot === null },
+    ...{ hand: state.hand, free: state.foot === null || footGivesWay(state.foot) },
     ...{ stands: input.stands, flat: input.flat },
   });
   const { close, back } = footMoves(state, here, dispatch);
   const rowMoves = useStableMoves<RowMoves>(rowHand.moves);
   const moves: PanelsMoves = useStableMoves<PanelsMoves>({
-    ...cardMoves({ dispatch, asks, card }),
+    ...cardMoves({ dispatch, asks, card, changeAt: input.changeAt }),
     ...pickerMoves({
       state,
       dispatch,
@@ -197,54 +217,57 @@ export function usePanelsStep(input: PanelsInput): {
       design,
     }),
     ...cutMoves({ dispatch, commit, faults, asks: cutAsks, now: cut }),
+    ...placeGroundMoves({
+      dispatch,
+      commit,
+      changeAt: input.changeAt,
+      asked,
+      now: around.now,
+      ways: around.ways,
+    }),
     ...{ changeAt: input.changeAt, comeBack: input.comeBack, cutSeen: seen.see },
     place: place.place,
     leaveEmpty: place.leaveEmpty,
-    tapAt: (sight, near) => {
-      if (!here) return false;
-      if (showsWay && editable) place.wayUpAt(sight);
-      else rowHand.tapped(sight, near);
-      return true;
-    },
-    retry: () => {
-      if (catalog.read.kind === 'failed') catalog.read.retry();
-      if (catalog.start.kind === 'failed') catalog.start.retry();
-      layouts.retry();
-    },
+    tapAt: (sight, near, scale) =>
+      here && tappedOn({ around, editable, place, rowHand }, sight, near, scale),
+    retry: () => retried(catalog, layouts),
     close,
     back,
     leave: () => dispatch({ type: 'reset' }),
   });
   const rights = usePanelRights(editable);
   const atFoot = footShown(here, state, card, cut);
-  const wayUp = useMemo(
-    () => (showsWay ? wayUpOf(document, offered, ways) : null),
-    [showsWay, document, offered, ways],
-  );
   // The same view through a drag: only what the bar says of the row in hand changes it.
   const row = useSameData(rowHand.bar);
   const screen = useSameFields<PanelsScreen>({
     ...{ row, rowMoves },
-    ...{ here, total, rights, moves, wayUp, picker: pickerView },
+    ...{ here, total, rights, moves, wayUp: around.wayUp, picker: pickerView },
     ...atFoot,
+    ...groundShown(around.now),
     ...{ cutCount: faults.length, leadsBack: input.leadsBack },
     cutNote: seen.note && !input.leadsBack,
     catalog: catalogState(catalog),
   });
   const roofs = useMemo(() => new Set(asks.asks.map((ask) => ask.on)), [asks]);
+  const kind = asks.kind ?? cutAsks.wanted?.kind ?? asked?.kind ?? null;
+  const { shown: ways, adds } = around;
+  const hand = rowHand.drawn;
   const offer = useMemo(
-    () => ({
-      card,
-      kind: asks.kind ?? cutAsks.wanted?.kind ?? null,
-      roofs,
-      ways,
-      cut,
-      hand: rowHand.drawn,
-    }),
-    [card, asks.kind, cutAsks.wanted, roofs, ways, cut, rowHand.drawn],
+    () => ({ card, kind, roofs, ways, cut, adds, place: read.place, hand }),
+    [card, kind, roofs, ways, cut, adds, read.place, hand],
   );
   return { screen, offer };
 }
+
+/** The line about the roof at the foot, and how many nobody can reach. */
+const groundShown = ({
+  why,
+  way,
+  shutCount,
+}: PanelsPlace): Pick<PanelsScreen, 'why' | 'way' | 'shutCount'> => ({
+  ...{ way, shutCount },
+  why: why?.view ?? null,
+});
 
 /** What stands at the foot now: one part, or none. */
 function footShown(

@@ -1,7 +1,7 @@
 import type { PanelsStepEvent, RoofChoice } from '@heliogrid/domain';
 import { holdsFor, roofMountingOf } from '@heliogrid/domain/studio-kernel';
 import { sideKey } from './panel-card-tiles';
-import type { PanelsMoves } from './panels-screen-view';
+import type { ChangeAt, PanelsMoves } from './panels-screen-view';
 import type { CardAsks } from './use-card-asks';
 import type { CardNow } from './use-panel-card';
 
@@ -10,6 +10,7 @@ export function cardMoves(context: {
   readonly dispatch: (event: PanelsStepEvent) => void;
   readonly asks: CardAsks;
   readonly card: CardNow | null;
+  readonly changeAt: (at: ChangeAt) => void;
 }): Pick<
   PanelsMoves,
   | 'openCard'
@@ -22,9 +23,12 @@ export function cardMoves(context: {
   | 'wantKwp'
   | 'typeHowMany'
   | 'showLines'
+  | 'showMore'
+  | 'pickMore'
+  | 'measureRoof'
   | 'openWayUp'
 > {
-  const { dispatch, asks, card } = context;
+  const { dispatch, asks, card, changeAt } = context;
   const choose = (roofs: readonly string[], to: RoofChoice) =>
     dispatch({ type: 'choose', roofs, to });
   const flat = asks.roofs.filter((roof) => !roof.sloped && roof.hold !== null);
@@ -69,6 +73,13 @@ export function cardMoves(context: {
     wantKwp: (kwp) => dispatch({ type: 'want', want: { from: 'typed', kwp } }),
     typeHowMany: (on) => dispatch({ type: 'typing', on }),
     showLines: (open) => dispatch({ type: 'lines', open }),
+    showMore: (open) => dispatch({ type: 'more', open, pick: null }),
+    pickMore: (pick) => dispatch({ type: 'more', open: true, pick }),
+    measureRoof: () => {
+      const traced = asks.roofs.find(({ roof }) => roof.edges.includes('traced'))?.roof;
+      if (traced === undefined) return;
+      changeAt({ roof: traced.id, side: traced.edges.indexOf('traced') });
+    },
     openWayUp: () => dispatch({ type: 'open_way_up' }),
   };
 }

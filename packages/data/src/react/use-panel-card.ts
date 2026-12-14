@@ -35,9 +35,10 @@ import { planOf } from './panel-card-plan';
 import { energyOf, picturesOf, sideTilesOf } from './panel-card-tiles';
 import type { PanelCardView } from './panel-card-view';
 import type { PanelOffered } from './panel-kind-of';
-import type { RoofToLay } from './panels-asks';
+import type { RoofChoices, RoofToLay } from './panels-asks';
 import type { Standing } from './panels-total';
 import type { CardAsks } from './use-card-asks';
+import { type MoreAsk, moreGainsOf, moreRoomOf } from './use-more-room';
 import type { PanelCatalog } from './use-panel-catalog';
 import type { LayoutRead, LayoutWanted } from './use-panel-layouts';
 import type { SunYieldRead } from './use-sun-yield';
@@ -72,6 +73,8 @@ export interface CardNow {
   /** The panels on offer as rows; they have no id until they are placed. */
   readonly rows: readonly RowDraft[];
   readonly count: number;
+  /** What the way to make more room chose for each roof, over the card's own choices. */
+  readonly choices: RoofChoices;
 }
 
 type LayoutOf = (wanted: LayoutWanted) => LayoutRead;
@@ -90,6 +93,7 @@ export function cardStartOf(input: CardInput, asks: CardAsks, layoutOf: LayoutOf
 }
 
 const NO_ROWS: readonly RowDraft[] = [];
+const NO_CHOICES: RoofChoices = {};
 
 /** The picked layout and the number of its panels on offer, as far as they are known. */
 interface Counted {
@@ -196,17 +200,33 @@ function figuresIn(
 }
 
 /** The card as it stands now; `null` while it is closed. */
-export function cardOf(input: CardInput, asks: CardAsks, layoutOf: LayoutOf): CardNow | null {
+export function cardOf(
+  input: CardInput,
+  asks: CardAsks,
+  more: readonly MoreAsk[],
+  layoutOf: LayoutOf,
+): CardNow | null {
   const { state, document, panel, facts, roofFacts } = input;
   if (!asks.open || document === null) return null;
   const counted = countedIn(input, asks, layoutOf);
   const { layout, count, need } = counted;
   const spec = asks.kind?.spec;
   const rows = layout === null || spec === undefined ? NO_ROWS : rowsOffered(layout, count, spec);
+  const room = moreRoomOf({
+    gains: layout === null || count < counted.fits ? [] : moreGainsOf(more, counted.fits, layoutOf),
+    ...{ pick: state.card.more, fits: counted.fits, watt: counted.watt, document },
+    perPanel: counted.perPanel,
+  });
+  const shown = state.card.page === 'more' ? room : null;
   const held = asks.roofs.filter((roof) => roof.hold !== null);
-  const over = new Set(asks.asks.filter((ask) => ask.over === true).map((ask) => ask.on));
+  const over = new Set(
+    asks.asks
+      .filter((ask) => ask.over === true || ask.levelWith !== undefined)
+      .map((ask) => ask.on),
+  );
   const view: PanelCardView = {
-    page: state.card.page,
+    page: state.card.page === 'more' && room === null ? 'offer' : state.card.page,
+    more: room?.view ?? null,
     status: statusOf(counted),
     panel,
     made: madeOf(held, roofFacts, layout),
@@ -235,7 +255,9 @@ export function cardOf(input: CardInput, asks: CardAsks, layoutOf: LayoutOf): Ca
             ...{ catalog: input.catalog, marksFirst: input.marksFirst },
           }),
   };
-  return { view, layout, rows, count };
+  if (shown === null) return { view, layout, rows, count, choices: NO_CHOICES };
+  const { rows: all, order } = shown.picked.layout;
+  return { view, layout, rows: all, count: order.length, choices: shown.picked.choices };
 }
 
 const statusOf = ({ reads, layout }: Counted): PanelCardView['status'] =>

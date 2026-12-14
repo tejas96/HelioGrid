@@ -52,7 +52,8 @@ const bearing = (from: GroundPoint, to: GroundPoint): number =>
 /** What the hand does on the model with a row, and the acts of its bar (`T-M05-004`, S23 to S27). */
 export function rowHandMoves(context: HandContext): {
   readonly moves: RowMoves;
-  readonly tapped: (sight: RowSight, near: readonly RowSight[]) => void;
+  /** A tap on the model; `false` where it lies on no row and none was in hand. */
+  readonly tapped: (sight: RowSight, near: readonly RowSight[]) => boolean;
 } {
   const { input, ready, held, setHeld, wanted, stands, flat } = context;
   const { hand, dispatch, commit, editable, here, free } = input;
@@ -219,14 +220,17 @@ export function rowHandMoves(context: HandContext): {
         if (stop === null) keep([next]);
       }),
   };
-  const tapped = (sight: RowSight, near: readonly RowSight[]) => {
-    if (!editable || !free) return;
+  const tapped = (sight: RowSight, near: readonly RowSight[]): boolean => {
+    if (!editable || !free) return true;
     const on = panelHitOf(stands, sight, flat);
-    if (on !== null && on.row === hand?.row && hand.mode === 'panels') moves.toggleSpot(on.cell);
-    else {
-      const hit = panelNear(stands, sight, near, flat);
-      dispatch({ type: 'pick_row', row: hit?.row ?? null });
+    if (on !== null && on.row === hand?.row && hand.mode === 'panels') {
+      moves.toggleSpot(on.cell);
+      return true;
     }
+    const hit = panelNear(stands, sight, near, flat);
+    if (hit === null && hand === null) return false;
+    dispatch({ type: 'pick_row', row: hit?.row ?? null });
+    return true;
   };
   return { moves, tapped };
 }

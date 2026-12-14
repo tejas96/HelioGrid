@@ -3,6 +3,7 @@
  * lays them out is on the kernel (`panels-kernel.ts`).
  */
 
+export * from './empty-why';
 export * from './panel-card';
 export * from './panel-energy';
 export * from './panel-layout';
@@ -16,6 +17,7 @@ export * from './panel-size';
 export * from './panels';
 export * from './panels-cut';
 export * from './panels-edit';
+export * from './panels-picker';
 export * from './panels-step';
 export { roofMaterialNow, roofShapeNow, roofSloped } from './roof-levels';
 export * from './row-hand';

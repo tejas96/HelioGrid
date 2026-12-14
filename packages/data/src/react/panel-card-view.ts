@@ -13,6 +13,7 @@ import type {
   RoofTight,
 } from '@heliogrid/domain';
 import type { PanelOffered } from './panel-kind-of';
+import type { MoreRoomView } from './panel-place-view';
 
 /**
  * The card that offers a layout, as the screen draws it (`T-M05-004`, S1, S9 to S18): every number it
@@ -103,7 +104,9 @@ export interface NothingFits extends RoofTight {
 }
 
 export interface PanelCardView {
-  readonly page: 'offer' | 'lines';
+  readonly page: 'offer' | 'lines' | 'more';
+  /** The ways to make more room, once the slider is at its end and one of them is known to give some. */
+  readonly more: MoreRoomView | null;
   /** The layout picked: on its way, there, or it could not be worked out. */
   readonly status: 'placing' | 'laid' | 'failed';
   readonly panel: PanelOffered | null;

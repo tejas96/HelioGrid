@@ -1,10 +1,18 @@
 'use client';
-import type { PanelsMoves, WayUpShown } from '@heliogrid/data/react';
+import type { PanelsMoves, WayUpShown, WayView } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, ShellGlyph } from '@heliogrid/ui';
+import { Button } from '@heliogrid/ui';
 import type { Ref } from 'react';
+import { StudioPanelsNote } from './StudioPanelsNote';
 
-/** What the pill says: the roof waits for a tap, the way is looked for, or what it opens. */
+interface WayFacts {
+  readonly moves: PanelsMoves;
+  readonly words: StudioCanvasWords;
+  readonly phone: boolean;
+  readonly footRef: Ref<HTMLElement> | null;
+}
+
+/** What the line says: the roof waits for a tap, the way is looked for, or what it opens. */
 function saidOf(
   said: WayUpShown['said'],
   words: StudioCanvasWords['panel'],
@@ -23,45 +31,99 @@ const GLYPH = { asks: 'person-standing', good: 'check', warns: 'alert-triangle' 
  * Show where people come up (`T-M05-004`, R13): the card steps aside, one tap on the roof sets the
  * place, another moves it, and Done ends it.
  */
-export function StudioPanelsWay({
+export function StudioPanelsWayUp({
   wayUp,
   moves,
   words,
   phone,
   footRef,
-}: {
-  wayUp: WayUpShown;
-  moves: PanelsMoves;
-  words: StudioCanvasWords;
-  phone: boolean;
-  footRef: Ref<HTMLElement> | null;
-}) {
+}: WayFacts & { wayUp: WayUpShown }) {
   const { line, look } = saidOf(wayUp.said, words.panel, phone);
   const shown = wayUp.said !== 'tap';
   return (
-    <section
-      ref={footRef}
-      className="hg-studio-glass hg-panels-card"
-      data-part="way"
-      aria-label={words.panel.wayUpTitle}
-    >
-      <span className="hg-panels-way-mark" data-look={look}>
-        <ShellGlyph name={GLYPH[look]} size="md" tone="current" />
-      </span>
-      <span className="hg-panels-names" role="status">
-        <span>{line}</span>
-        {shown ? <span className="hg-panels-line">{words.panel.wayUpMove}</span> : null}
-      </span>
-      {shown ? (
-        <span className="hg-panels-way-done">
+    <StudioPanelsNote
+      title={words.panel.wayUpTitle}
+      glyph={GLYPH[look]}
+      look={look}
+      line={line}
+      under={shown ? words.panel.wayUpMove : null}
+      act={
+        shown ? (
           <Button variant="primary" size="md" onClick={moves.close}>
             {words.panel.wayUpDone}
           </Button>
-        </span>
-      ) : null}
-      <IconButton label={words.closeCard} variant="ghost" onClick={moves.close}>
-        <ShellGlyph name="close" size="md" />
-      </IconButton>
-    </section>
+        ) : null
+      }
+      close={words.closeCard}
+      onClose={moves.close}
+      footRef={footRef}
+    />
+  );
+}
+
+/** What nobody can reach, in one line. */
+function shutLine({ shut, things }: WayView, words: StudioCanvasWords['panel']): string {
+  if (shut > 0) return words.wayUpShut(shut);
+  const [thing, ...others] = things;
+  return thing !== undefined && others.length === 0
+    ? words.wayThing(thing)
+    : words.wayThings(things.length);
+}
+
+/** The one act beside the line: it opens the way, or shows where the way starts. */
+function WayAct({ way, moves, words }: Pick<WayFacts, 'moves' | 'words'> & { way: WayView }) {
+  const { panel } = words;
+  const { opens } = way;
+  const shut = way.shut + way.things.length > 0;
+  if (shut && opens === null) return null;
+  if (opens !== null) {
+    return (
+      <Button variant="secondary" size="md" onClick={moves.clearWay}>
+        {opens.kind === 'apart' ? panel.wayApart : panel.cutTakeOut(opens.count)}
+      </Button>
+    );
+  }
+  return (
+    <Button variant="secondary" size="md" onClick={moves.openWayUp}>
+      {way.noWayUp ? panel.wayUpShow : panel.wayChange}
+    </Button>
+  );
+}
+
+/** What the line says of the way as it stands. */
+function wayLine(way: WayView, words: StudioCanvasWords['panel'], phone: boolean) {
+  if (way.looking) return { line: words.wayUpLooking, look: 'asks' } as const;
+  if (way.shut + way.things.length > 0) {
+    return { line: shutLine(way, words), look: 'warns' } as const;
+  }
+  if (way.noWayUp) return { line: words.wayUpWhy, look: 'asks' } as const;
+  return { line: words.wayReached(phone), look: 'good' } as const;
+}
+
+/**
+ * Can a person reach it? (`T-M05-004`, S5, C12): the floor a person gets to lies green on the roof. Where
+ * rows stand too close, the panels nobody reaches are marked and one act opens the way.
+ */
+export function StudioPanelsWay({
+  way,
+  moves,
+  words,
+  phone,
+  footRef,
+}: WayFacts & { way: WayView }) {
+  const { panel } = words;
+  const { line, look } = wayLine(way, panel, phone);
+  return (
+    <StudioPanelsNote
+      title={panel.wayTitle}
+      glyph={GLYPH[look]}
+      look={look}
+      line={line}
+      under={way.shut > 0 && !way.looking && !phone ? panel.wayTooClose : null}
+      act={way.looking ? null : <WayAct {...{ way, moves, words }} />}
+      close={words.closeCard}
+      onClose={moves.close}
+      footRef={footRef}
+    />
   );
 }

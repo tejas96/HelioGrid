@@ -127,3 +127,35 @@ export function roofLeftEmpty(
   const setups = [...panels.setups.filter(({ on }) => on !== roof), setup];
   return { ...document, panels: { ...panels, kinds, setups } };
 }
+
+/** The design with more panels beside those it has; `null` past the most it holds. */
+export function rowsAdded(
+  document: StudioDocument,
+  rows: readonly PanelRow[],
+  kind: PanelKind,
+): StudioDocument | null {
+  const named = kindNamed(document, kind);
+  if (named === null) return null;
+  const panels = panelsOf(named);
+  const next = [...panels.rows, ...rows];
+  return next.length > PANEL_ROWS_MAX ? null : { ...named, panels: { ...panels, rows: next } };
+}
+
+/** The design with some of its rows moved: each stands where its own id says. */
+export function rowsMoved(document: StudioDocument, moved: readonly PanelRow[]): StudioDocument {
+  const panels = panelsOf(document);
+  const now = new Map(moved.map((row) => [row.id, row]));
+  return {
+    ...document,
+    panels: { ...panels, rows: panels.rows.map((row) => now.get(row.id) ?? row) },
+  };
+}
+
+/** The design without an area a person kept free. */
+export function areaRemoved(document: StudioDocument, area: string): StudioDocument {
+  const panels = panelsOf(document);
+  return {
+    ...document,
+    panels: { ...panels, keepFree: panels.keepFree.filter(({ id }) => id !== area) },
+  };
+}

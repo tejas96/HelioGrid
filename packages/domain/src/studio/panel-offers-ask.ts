@@ -1,0 +1,97 @@
+import type { Coordinate } from '../format/areas';
+import { equatorBearing } from './compass';
+import type { GroundPoint } from './ground';
+import { houseTurnOf, lowOf } from './panel-holds';
+import type { KnownHold, PanelLie } from './panel-layout';
+import type { PanelRoom, RoofRooms } from './panel-room';
+import type { RoomInput } from './panel-room-blocks';
+import type { PanelHold, PanelRow } from './panels';
+
+/** How a roof is asked to be laid (`T-M05-004`), and what that makes of its rows: how high, which way. */
+
+/** How one roof is asked to be laid; what is absent follows the roof's own start. */
+export interface RoofAsk {
+  readonly on: string;
+  readonly hold: PanelHold | null;
+  readonly lie: PanelLie;
+  readonly way?: PanelRow['way'];
+  readonly shady?: boolean;
+  readonly closer?: boolean;
+  /** Rows may stand over the things people reach from below. */
+  readonly over?: boolean;
+  /** The higher roof beside it, by id: every row is lifted until it stands as high as the rows there. */
+  readonly levelWith?: string;
+  /** As it would be once its sides are measured: the spare a photo's outline keeps is given back. */
+  readonly measured?: boolean;
+  /** A point inside each side that is off. */
+  readonly sidesOff?: readonly GroundPoint[];
+  /** Rows of this roof that stay: the layout goes round them. */
+  readonly stays?: readonly PanelRow[];
+}
+
+/** The design an ask is read on. */
+type AskedOn = RoomInput & { readonly place: Coordinate };
+
+/** The height that brings a roof's rows level with those of the roof beside it; `null` with none asked. */
+function liftedTo({ document, scene, panel }: AskedOn, rooms: RoofRooms, ask: RoofAsk) {
+  const onto = document.roofs.findIndex((roof) => roof.id === ask.levelWith);
+  if (onto < 0) return null;
+  const by = (scene.levels[onto]?.topM ?? 0) - (scene.levels[rooms.roof]?.topM ?? 0);
+  const lowM = panel.lowFlatM + by;
+  // Past the highest frame the rows stay where they are: no offer builds that.
+  return by <= 0 || lowM > panel.walkUnderMaxM + 1e-9 ? null : lowM;
+}
+
+/** The heights a roof's low edges may stand at. */
+export function lowsOn(
+  input: AskedOn,
+  rooms: RoofRooms,
+  ask: RoofAsk,
+  hold: KnownHold,
+): readonly number[] {
+  const { panel } = input;
+  const own = liftedTo(input, rooms, ask) ?? lowOf(hold, panel);
+  if (hold !== 'walk_under' && ask.over !== true) return [own];
+  // A lid needs its clear height under the panels; past the highest frame a tank stays uncovered.
+  const over = rooms.rooms
+    .flatMap((room) => room.blocks.flatMap((block) => block.overM ?? []))
+    .filter((metres) => metres <= panel.walkUnderMaxM + 1e-9);
+  const lifted = over.length === 0 ? [] : [Math.max(own, ...over)];
+  return [...new Set([own, ...lifted].map((metres) => Math.ceil(metres * 100 - 1e-6) / 100))];
+}
+
+/** The way a roof's rows look. */
+export function turnOn(input: AskedOn, room: PanelRoom, lie: PanelLie, flat: boolean): number {
+  if (room.side !== null) return room.ground.downDeg;
+  const equator = equatorBearing(input.place.latitude);
+  if (lie === 'sun' && !flat) return equator;
+  const roof = input.document.roofs[room.roof];
+  const house = houseTurnOf(roof?.corners ?? [], equator);
+  return lie === 'east_west' && !flat ? (house + 270) % 360 : house;
+}
+
+/**
+ * The lower flat roofs whose panels may be lifted out of the shade of a wall beside them, each with the
+ * higher roof it would stand level with, by id: the highest one that a frame still reaches.
+ */
+export function levelsAbove({
+  document,
+  scene,
+  panel,
+  worked,
+}: Omit<RoomInput, 'facts'>): ReadonlyMap<string, string> {
+  const topOf = (roof: number) => scene.levels[roof]?.topM ?? 0;
+  const sloped = new Set(scene.faces.map((face) => face.roof));
+  const above = new Map<string, string>();
+  document.roofs.forEach((roof, index) => {
+    if (sloped.has(index)) return;
+    const [highest] = (worked.edges[index] ?? [])
+      .flatMap((side) => side.flatMap((edge) => (edge.state === 'under' ? (edge.other ?? []) : [])))
+      .filter((other) => !sloped.has(other) && topOf(other) > topOf(index))
+      .filter((other) => panel.lowFlatM + topOf(other) - topOf(index) <= panel.walkUnderMaxM + 1e-9)
+      .sort((a, b) => topOf(b) - topOf(a));
+    const onto = highest === undefined ? undefined : document.roofs[highest];
+    if (onto !== undefined) above.set(roof.id, onto.id);
+  });
+  return above;
+}

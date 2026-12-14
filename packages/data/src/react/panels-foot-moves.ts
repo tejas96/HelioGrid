@@ -14,7 +14,7 @@ function footBack(foot: PanelsFoot, page: PanelsStepState['card']['page']): Pane
     return { type: 'picker_page', page: 'shelf' };
   }
   if (foot.kind === 'picker' && foot.picker.searching) return { type: 'search', open: false };
-  if (foot.kind === 'card' && page === 'lines') return { type: 'lines', open: false };
+  if (foot.kind === 'card' && page !== 'offer') return { type: 'lines', open: false };
   return { type: 'close' };
 }
 
