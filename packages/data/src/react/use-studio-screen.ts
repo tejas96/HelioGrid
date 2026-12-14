@@ -18,7 +18,7 @@ import { lidarScanWaits } from './lidar-view';
 import { planOutlinesOf } from './own-picture-view';
 import { drawnStampOf } from './plain-sky';
 import { closingOf, lineActsOf, roofPlaceMoves } from './roof-place-moves';
-import { type RoofModelSeen, sheetHeightsWith } from './roof-scene-view';
+import type { RoofModelSeen } from './roof-scene-view';
 import { roofViewIn } from './roof-step-view-of';
 import { useSameData } from './same-data';
 import { arrivalOf, framedWithCard, useSizeCardOpens } from './size-card';
@@ -139,9 +139,8 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const seen = useRef<RoofModelSeen['hitAt']>(() => null);
   const sheet = useStudioSheet({
     ...{ document, latest, change, act, editable, facts, units },
-    ...sheetHeightsWith(facts, roof.magnetNow, site),
+    dataHeightOf: site.heightOf,
     hitAt: (at, beside, open) => seen.current(at, beside, open),
-    magnetOn: roof.magnetNow,
   });
   const { roofSheet } = sheet.state;
   const shade = useSunShade({

@@ -5,9 +5,9 @@ import { tierOf } from './roof-kind';
 import type { RoofHeight, ValueSetter } from './roof-parts';
 
 /**
- * A roof's height (`T-M05-002`, part b): the system sets it, a person may change it — by the blue
- * arrow in 3D or the sheet's slider — and a reset hands it back (*Values*). Until the height map is
- * read (part g) the system's value is the market pack's storey height, assumed (`F8-02`); a height a
+ * A roof's height (`T-M05-002`, part b): the system sets it, a person may change it — by the
+ * sheet's slider or its box — and a reset hands it back (*Values*). Until the height map is read
+ * (part g) the system's value is the market pack's storey height, assumed (`F8-02`); a height a
  * person sets is estimated.
  */
 
@@ -20,7 +20,7 @@ export const ROOF_HEIGHT_SLIDER_MAX_M = 20;
 export const ROOF_HEIGHT_SLIDER_TOP_M = 60;
 /** The floors a slider reaches above the roof, so a building's next floor is a slide away. */
 const SLIDER_FLOORS_ABOVE = 2;
-/** One step of the slider and of the arrow: 10 cm. */
+/** One step of the slider: 10 cm. */
 export const ROOF_HEIGHT_STEP_M = 0.1;
 /** A typed height stands between a low wall and a tall tower. */
 export const ROOF_HEIGHT_MIN_M = 0.3;
@@ -91,7 +91,7 @@ export function roofHeightRefusal(metres: number): EditRefusal | null {
   return metres > ROOF_HEIGHT_MAX_M ? 'too_long' : null;
 }
 
-/** A person sets the roof's height: typed, slid or dragged. */
+/** A person sets the roof's height: typed or slid. */
 export function roofHeightSet(document: StudioDocument, index: number, metres: number): EditResult {
   const refusal = roofHeightRefusal(metres);
   if (refusal !== null) return { kind: 'refused', refusal };
@@ -103,14 +103,6 @@ export function roofHeightSet(document: StudioDocument, index: number, metres: n
 /** The reset: the system's height comes back. */
 export function roofHeightReset(document: StudioDocument, index: number): StudioDocument {
   return withRoof(document, index, { ...roofAt(document, index), height: null });
-}
-
-/**
- * One step up or down, by the arrow's keys: a whole step, kept on the slider's track — or, from a
- * height typed past an end, kept within what can be typed.
- */
-export function roofHeightStepped(metres: number, by: 1 | -1, slide: RoofHeightSlide): number {
-  return roofHeightDragged(metres, by * ROOF_HEIGHT_STEP_M, slide);
 }
 
 /** Two roof heights are one when they are the same to the centimetre, as heights are kept. */
@@ -140,22 +132,4 @@ export function roofHeightKept(
 /** In whole centimetres, as heights are kept: 3.05 slid against 3 is a change, 3.04 is not. */
 function slidWhereItWas(inHand: number, standing: number): boolean {
   return Math.round(Math.abs(inHand - standing) * 100) < Math.round((ROOF_HEIGHT_STEP_M / 2) * 100);
-}
-
-/**
- * Where the blue arrow puts the height while it is dragged: the height it was grabbed at plus how
- * far the pointer rose, in whole steps, kept on the slider's track. Grabbed past an end — a tower
- * typed at 70 m — it is kept within what can be typed instead, so a nudge never drops it onto the
- * track.
- */
-export function roofHeightDragged(
-  grabbedAt: number,
-  risenM: number,
-  slide: RoofHeightSlide,
-): number {
-  const steps = Math.round((grabbedAt + risenM) / ROOF_HEIGHT_STEP_M);
-  const metres = toCentimetre(steps * ROOF_HEIGHT_STEP_M);
-  const low = grabbedAt < slide.min ? ROOF_HEIGHT_MIN_M : slide.min;
-  const high = grabbedAt > slide.max ? ROOF_HEIGHT_MAX_M : slide.max;
-  return Math.min(high, Math.max(low, metres));
 }

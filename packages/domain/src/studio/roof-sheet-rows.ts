@@ -1,5 +1,4 @@
 import type { CompassWay } from './compass';
-import type { GroundPoint } from './ground';
 import type { HandFacesDrawn } from './roof-hand-faces';
 import type { RoofSits } from './roof-list';
 import type { RoofMaterial, RoofShape } from './roof-material';
@@ -112,8 +111,6 @@ export interface RoofSheetRows {
      */
     readonly way: SlopeWay | null;
     readonly ridgeAboveM: number;
-    /** The ridge's longest run on the plan, where its height arrow stands; `null` with no ridge. */
-    readonly ridge: { readonly from: GroundPoint; readonly to: GroundPoint } | null;
     /** Its low side runs against a taller roof's wall: rain runs into it. */
     readonly lowAgainst: RoofName | null;
     readonly waits: boolean;

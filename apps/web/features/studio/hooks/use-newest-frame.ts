@@ -24,25 +24,23 @@ export function useNewestFrame(asks: readonly (object | null)[]): object | null 
 
 /**
  * A roof's sheet, Roofs or the picker frames the roofs above it: again once its room is measured,
- * as it is taller than the bar it replaces. While an arrow on the model is held the sheet steps
- * aside and the roof changes under the finger: the frame waits, and comes once as it is let go.
+ * as it is taller than the bar it replaces.
  */
 export function useSheetFraming(
   panelUp: boolean,
   sheetFrame: object | null,
   roomBottom: number,
-  arrowHeld: boolean,
 ): object | null {
-  // A new frame is asked when one of these changes; held, the arrow keeps the frame it had.
-  const asks: readonly unknown[] = [panelUp, sheetFrame, roomBottom, arrowHeld];
+  // A new frame is asked when one of these changes.
+  const asks: readonly unknown[] = [panelUp, sheetFrame, roomBottom];
   const [kept, setKept] = useState<{ asks: readonly unknown[]; framing: object | null }>(() => ({
     asks,
-    framing: !arrowHeld && panelUp ? {} : null,
+    framing: panelUp ? {} : null,
   }));
   if (kept.asks.length === asks.length && kept.asks.every((ask, i) => ask === asks[i])) {
     return kept.framing;
   }
-  const framing = arrowHeld ? kept.framing : panelUp ? {} : null;
+  const framing = panelUp ? {} : null;
   setKept({ asks, framing });
   return framing;
 }

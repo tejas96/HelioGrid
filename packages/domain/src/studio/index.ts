@@ -143,14 +143,12 @@ export {
   ROOF_HEIGHT_STEP_M,
   type RoofHeightShown,
   type RoofHeightSlide,
-  roofHeightDragged,
   roofHeightKept,
   roofHeightOf,
   roofHeightRefusal,
   roofHeightReset,
   roofHeightSet,
   roofHeightSlide,
-  roofHeightStepped,
   sameRoofHeight,
 } from './roof-height';
 export * from './roof-length';

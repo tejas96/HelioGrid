@@ -24,10 +24,8 @@ export function studioMomentsOf(studio: StudioScreen): StudioMoments {
   const said = step.kind === 'idle' ? step.said : null;
   const length = studio.lengthBox;
   const sheet = studio.roofSheet;
-  // A height pulled level is a snap too: named by the level, so each new one is felt once.
-  const pulled = studio.heightPull === null ? null : `level ${studio.heightPull.levelM}`;
   return {
-    snap: snap?.kind ?? pulled,
+    snap: snap?.kind ?? null,
     refused,
     closed: said?.kind === 'closed' ? said : null,
     lengthSide:

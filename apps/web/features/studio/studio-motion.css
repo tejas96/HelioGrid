@@ -129,16 +129,15 @@
   }
 }
 
-/* Many roofs (`T-M05-002`, part e). The line's chips rise in under it when a roof closes; a roof's height on it, the picked roof's glow, the magnet's
-   level line and the line down a sloped face draw in. Each plays once; under Reduce Motion the
-   duration tokens leave the end state at once. */
+/* Many roofs (`T-M05-002`, part e). The line's chips rise in under it when a roof closes; a roof's
+   height on it, the picked roof's glow and the line down a sloped face draw in. Each plays once;
+   under Reduce Motion the duration tokens leave the end state at once. */
 .hg-studio-kind-chips {
   animation: hg-rise var(--dur-standard) var(--ease-enter) backwards;
 }
 
 .hg-roof-at > .hg-roof-above,
 .hg-roof-lines .hg-roof-under[data-picked="true"],
-.hg-roof-lines .hg-roof-level,
 .hg-roof-lines .hg-roof-slope,
 .hg-roof-lines .hg-roof-setback,
 .hg-roof-lines .hg-roof-side-face,

@@ -167,7 +167,6 @@ export function StudioCanvas({
             frameOn={frameOn}
             kept={kept}
             reveal={reveal}
-            arrowHeld={studio.arrowHeld}
             rise={rise}
             roofMarks={roofMarks}
             screen={studio.screenProjector}

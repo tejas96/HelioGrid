@@ -6,7 +6,6 @@
 export * from './compass';
 export * from './roof-curves';
 export * from './roof-dress';
-export * from './roof-height-pull';
 export * from './roof-kind';
 export { type KindLine, kindLineOf } from './roof-kind-line';
 export {

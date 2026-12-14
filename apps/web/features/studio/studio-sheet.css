@@ -223,13 +223,6 @@
   color: var(--danger-text);
 }
 
-/* On a desktop the magnet's pill stands in the free room left of the sheet, never under it, and
-   right of the left tool column, which stands at the foot too: never over the pencil. */
-.hg-studio-bar[data-beside-sheet="true"] {
-  grid-column: 2;
-  justify-self: start;
-}
-
 /* Delete at the start of the foot, away from × and Done. */
 .hg-roof-sheet-acts {
   display: flex;

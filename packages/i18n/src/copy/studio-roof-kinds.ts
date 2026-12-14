@@ -1,6 +1,5 @@
 import type { TranslatedText } from '@heliogrid/contracts';
 import type {
-  HeightLevel,
   KindLine,
   MeetChoice,
   NoWallWhy,
@@ -63,13 +62,6 @@ const KIND = {
     id: '{count, plural, one {Parapet on # side} other {Parapet on # sides}}',
   },
   wallsAllRound: /*i18n*/ { id: 'Parapet all round' },
-  levelTop: /*i18n*/ { id: 'Level with {roof}’s top · {height}' },
-  levelParapet: /*i18n*/ { id: 'Level with {roof}’s parapet top · {height}' },
-  levelFloor: /*i18n*/ { id: 'Floor {floor} · {height}' },
-  levelSides: /*i18n*/ { id: 'Same as the other sides · {height}' },
-  levelEave: /*i18n*/ { id: 'Level with the eave · {height}' },
-  levelMap: /*i18n*/ { id: 'Level with the height map · {height}' },
-  levelRidge: /*i18n*/ { id: 'Level with {roof}’s ridge · {height}' },
   wallsNone: /*i18n*/ { id: 'No parapet on this roof' },
   sharedNoWall: /*i18n*/ { id: 'Shared with {roof} · no parapet' },
   noWallUnderStair: /*i18n*/ { id: 'No parapet where the stair room stands' },
@@ -90,13 +82,6 @@ const KIND_WORD: Record<RoofKind, (typeof KIND)[keyof typeof KIND]> = {
 };
 
 /** A kind's own word: "Stair room", "Open shed". */
-/** The levels said by their kind alone, with the height. */
-const PLAIN_LEVEL = {
-  other_sides: KIND.levelSides,
-  eave: KIND.levelEave,
-  height_map: KIND.levelMap,
-} as const;
-
 export function roofKindWord(t: T, kind: RoofKind): TranslatedText {
   return t(KIND_WORD[kind]);
 }
@@ -275,24 +260,6 @@ export function roofTopWords(t: T) {
     noWallWhy: (why: NoWallWhy) => noWallWhyLine(t, why),
     /** The tag on a roof past the edge of the roof it stands on: how far, already formatted. */
     sticksOutBy: (length: string) => t(KIND.sticksOutBy, { length }),
-    /**
-     * The tag on the level line a dragged height pulled to: what it is level with, and the height
-     * above the ground, already formatted. A round value has no tag: the number by the arrow says it.
-     */
-    heightLevel: (to: HeightLevel, height: string): TranslatedText | null => {
-      if (to.kind === 'round') return null;
-      // Floors as reps count them: G, G+1, G+2.
-      if (to.kind === 'floor') {
-        const floor = shownAsSent(to.floors === 0 ? 'G' : `G+${to.floors}`);
-        return t(KIND.levelFloor, { floor, height });
-      }
-      if (to.kind === 'other_sides' || to.kind === 'eave' || to.kind === 'height_map') {
-        return t(PLAIN_LEVEL[to.kind], { height });
-      }
-      const roof = roofNameWord(t, to.name);
-      if (to.kind === 'ridge') return t(KIND.levelRidge, { roof, height });
-      return t(to.kind === 'roof_top' ? KIND.levelTop : KIND.levelParapet, { roof, height });
-    },
     /** A roof's height above the roof it stands on, on it in the top view: "+3.0 m". */
     above: (height: string) => shownAsSent(`+${height}`),
   };

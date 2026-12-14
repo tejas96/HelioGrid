@@ -1,6 +1,5 @@
 'use client';
 import type {
-  HeightPull,
   History,
   MeasurementSystem,
   RoofFacts,
@@ -10,7 +9,7 @@ import type {
   StudioDocument,
   StudioView,
 } from '@heliogrid/domain';
-import { type RefObject, useState } from 'react';
+import type { RefObject } from 'react';
 import type {
   RoofSheetRowMoves,
   RoofSheetRowsState,
@@ -50,20 +49,12 @@ export function useStudioSheet(args: {
   editable: boolean;
   facts: RoofFacts;
   units: MeasurementSystem;
-  pullOf: (
-    design: StudioDocument,
-    roof: number,
-    metres: number,
-    reachM: number,
-  ) => HeightPull | null;
   /** The height map's own height for a roof, which it starts at and Reset brings back. */
   dataHeightOf?: (design: StudioDocument, index: number) => number | null;
-  /** The magnet is on, and not held off for a moment. */
-  magnetOn: () => boolean;
   /** What a tap on the model lands on, as the kernel reads the design drawn. */
   hitAt: (at: SightAt, beside: SightAt, open: number | null) => RoofHit | null;
 }): {
-  readonly state: RoofSheetState & RoofSheetRowsState & { readonly arrowHeld: boolean };
+  readonly state: RoofSheetState & RoofSheetRowsState;
   readonly moves: RoofSheetMoves & RoofSheetRowMoves;
   /** The side whose sheet shows over the roof's; `null` with none. */
   readonly side: number | null;
@@ -90,23 +81,8 @@ export function useStudioSheet(args: {
     editable,
     facts,
     units,
-    magnetOn: args.magnetOn,
   });
   const part = rows.state.sheetPart;
-  // An arrow on the model held: the sheet steps aside for the magnet's pill until it is let go.
-  const [held, setHeld] = useState(false);
-  const holding =
-    <A extends unknown[]>(move: (...args: A) => void) =>
-    (...args: A) => {
-      setHeld(true);
-      move(...args);
-    };
-  const letting =
-    <A extends unknown[], R>(move: (...args: A) => R) =>
-    (...args: A): R => {
-      setHeld(false);
-      return move(...args);
-    };
   const done = () => {
     rows.moves.keepNumber();
     return sheet.moves.done();
@@ -115,24 +91,12 @@ export function useStudioSheet(args: {
     state: {
       ...sheet.state,
       ...rows.state,
-      // One level line at a time: the height's, or a wall's or a ridge's.
-      heightPull: sheet.state.heightPull ?? rows.pull,
-      arrowHeld: held,
     },
     moves: {
       ...sheet.moves,
       ...rows.moves,
-      grabHeight: holding(sheet.moves.grabHeight),
-      grabWall: holding(rows.moves.grabWall),
-      grabRidge: holding(rows.moves.grabRidge),
-      keepHeight: letting(sheet.moves.keepHeight),
-      keepNumber: letting(rows.moves.keepNumber),
-      // A drag cancelled (a call, an edge swipe) lets go as a release does: the sheet comes back.
-      dropHeight: letting(sheet.moves.dropHeight),
-      dropNumber: letting(rows.moves.dropNumber),
-      done: letting(done),
+      done,
       closeRoof: () => {
-        setHeld(false);
         rows.moves.dropNumber();
         sheet.moves.closeRoof();
       },
@@ -165,11 +129,7 @@ export function useStudioSheet(args: {
     },
     side: part.kind === 'side' ? part.side : null,
     face: part.kind === 'face' ? part.face : null,
-    // Undo or Back with an arrow held: what it holds goes, and the hold with it.
-    dropInHand: () => {
-      setHeld(false);
-      return sheet.moves.dropHeight() || rows.moves.dropNumber();
-    },
+    dropInHand: () => sheet.moves.dropHeight() || rows.moves.dropNumber(),
     viewing: (next) => {
       if (!sheet.moves.keep()) return false;
       rows.moves.keepNumber();

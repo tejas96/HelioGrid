@@ -12,15 +12,14 @@ import { roofArea, roofsBox } from './roof-shape';
 
 /**
  * A roof's sheet in 3D (`T-M05-002`, part b): a tap on a roof opens it with the roof's area and
- * height; the height is changed by the blue arrow, the slider or a typed box, and reset to the
- * system's. A reader's sheet shows the same values with no control.
+ * height; the height is changed by the slider or a typed box, and reset to the system's. A reader's sheet shows the same values with no control.
  */
 
 export interface RoofSheetView {
   readonly roof: number;
   /**
    * It has a height of its own to set. A hole has none: it is open down to the floor below, level
-   * with the top of the roof it is cut in, so its sheet shows no height and no arrow.
+   * with the top of the roof it is cut in, so its sheet shows no height.
    */
   readonly hasHeight: boolean;
   /** The roof's area, square metres. */
