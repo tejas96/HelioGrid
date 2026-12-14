@@ -60,7 +60,7 @@ export function useRowNumbers(
     const ids = new Set([ready.row, ...ready.others, ...rows].map(({ id }) => id));
     const tall = tallIn(
       all.filter(({ id }) => ids.has(id)),
-      design.panel,
+      { facts: design.panel, kinds: panelsOf(design.document).kinds, among: all },
     );
     return { numbers, forAll, shade: rowsShadeOf(ready, all), tall, sloped, southern };
   }, [open, ready, held, forAll, many]);

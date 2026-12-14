@@ -1,5 +1,5 @@
 import type { GroundPoint } from './ground';
-import type { RoofTakesNone, RowDraft } from './panel-layout';
+import type { GroundShape, RoofTakesNone, RowDraft } from './panel-layout';
 
 /**
  * Why one place on a roof is empty (`T-M05-004`, S6 to S8), as plain values: what keeps panels off it,
@@ -17,7 +17,8 @@ export type EmptyReason =
       readonly percent: number;
       readonly others: readonly GroundPoint[];
     }
-  | { readonly kind: 'edge'; readonly gapM: number }
+  /** `fixed`: a ridge, a hip or a valley, whose gap the market gives; no roof has its own. */
+  | { readonly kind: 'edge'; readonly gapM: number; readonly fixed: boolean }
   /** The spare beside a side that was traced from a photo. */
   | { readonly kind: 'photo'; readonly side: number; readonly spareM: number }
   /** The gap round a room or a roof that stands on this one, by its id. */
@@ -44,12 +45,6 @@ export type EmptyReason =
   | { readonly kind: 'shade'; readonly percent: number }
   /** Nothing is in the way; `one`: a panel alone that fits there, `null` where not one does. */
   | { readonly kind: 'open'; readonly one: RowDraft | null };
-
-/** A piece of ground, its holes left out of it. */
-export interface GroundShape {
-  readonly outer: readonly GroundPoint[];
-  readonly holes: readonly (readonly GroundPoint[])[];
-}
 
 export interface EmptyPlace {
   /** The roof, by id. */

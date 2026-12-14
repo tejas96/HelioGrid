@@ -161,3 +161,11 @@ export class NearIndex<Item> {
     return new Set(this.keysOf(ring).flatMap((key) => this.cells.get(key) ?? []));
   }
 }
+
+/** A square round a place. */
+export const squareRound = ({ east, north }: GroundPoint, halfM: number): Quad => [
+  { east: east - halfM, north: north - halfM },
+  { east: east + halfM, north: north - halfM },
+  { east: east + halfM, north: north + halfM },
+  { east: east - halfM, north: north + halfM },
+];

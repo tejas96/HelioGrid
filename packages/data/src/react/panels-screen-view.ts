@@ -14,7 +14,7 @@ import type {
 import type { PanelCardView } from './panel-card-view';
 import type { PanelCutView } from './panel-cut-view';
 import type { PanelOffered } from './panel-kind-of';
-import type { WayView, WhyView } from './panel-place-view';
+import type { ShutView, WayView, WhyView } from './panel-place-view';
 import type { AddMoves, AddView } from './panels-add-view';
 import type { RowsListed } from './panels-rows-view';
 import type { SafetyDrawView, SafetyItemView, SafetyMoves, SafetyView } from './panels-safety-view';
@@ -152,6 +152,8 @@ export interface PanelsMoves {
   /** The one button beside the reason a place is empty. */
   readonly whyAct: () => void;
   readonly openWay: () => void;
+  /** The line that says how many nobody can reach is put aside, until their number is another. */
+  readonly leaveShut: () => void;
   /** Opens the way: the rows move apart, else the fewest panels come out. */
   readonly clearWay: () => void;
   /** The yes: the panels on offer are the design's, one Undo step. */
@@ -212,8 +214,8 @@ export interface PanelsScreen {
   readonly why: WhyView | null;
   /** The way a person walks, shown on the roof; `null` while it is not. */
   readonly way: WayView | null;
-  /** How many placed panels and things nobody can reach. */
-  readonly shutCount: number;
+  /** What nobody can reach; nothing too once a person put that line aside. */
+  readonly shut: ShutView;
   /** Safety and free space; what waits to be put on the roof; and the one picked: `null` while closed. */
   readonly safety: SafetyView | null;
   readonly draw: SafetyDrawView | null;

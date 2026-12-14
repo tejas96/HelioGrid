@@ -67,6 +67,8 @@ export interface PanelsStepState {
   readonly card: PanelCardState;
   /** The step was left with its card open: the card comes back as it was. */
   readonly waits: boolean;
+  /** How many panels nobody can reach as a person put that line aside: another number is said again. */
+  readonly shutLeft: number;
   /** The row in hand; `null` with none. */
   readonly hand: RowHand | null;
   /** The numbers a person filled in for a panel here, by the panel's key: this design's copy alone. */
@@ -77,6 +79,7 @@ export const PANELS_STEP_START: PanelsStepState = {
   foot: null,
   card: PANEL_CARD_START,
   waits: false,
+  shutLeft: 0,
   hand: null,
   filled: {},
 };
@@ -138,6 +141,7 @@ export type PanelsStepEvent =
   | { readonly type: 'reset' }
   /** Another step taken in hand; and this one again, with its card as it was left. */
   | { readonly type: 'leave' }
+  | { readonly type: 'shut_left'; readonly count: number }
   | { readonly type: 'card_back' };
 
 function filledAfter(
@@ -214,13 +218,15 @@ function footOpened(state: PanelsStepState, event: PanelsStepEvent): PanelsStepS
         card: { ...state.card, page: 'offer' },
       };
     case 'open_cut':
-      return { ...state, foot: { kind: 'cut' }, hand: null };
+      return { ...state, foot: { kind: 'cut' }, waits: false, hand: null };
     case 'open_why': {
       const { on, at, reachM } = event;
       return { ...state, foot: { kind: 'why', on, at, reachM }, hand: null };
     }
     case 'open_way':
       return { ...state, foot: { kind: 'way' }, hand: null };
+    case 'shut_left':
+      return { ...state, shutLeft: event.count };
     case 'open_rows':
       return { ...state, foot: { kind: 'rows' } };
     case 'open_many':
@@ -248,7 +254,7 @@ function footOpened(state: PanelsStepState, event: PanelsStepEvent): PanelsStepS
       return { ...state, foot: footUnder(state.foot), hand };
     }
     case 'reset':
-      return state.foot === null && state.hand === null
+      return state.foot === null && state.hand === null && !state.waits
         ? state
         : { ...state, foot: null, card: PANEL_CARD_START, waits: false, hand: null };
     default:

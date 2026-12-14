@@ -2,7 +2,6 @@ import type { LoadRaiseRule, PanelMarketFacts } from '../format/panel-facts';
 import {
   type CountedLayout,
   type PanelNeed,
-  type PanelStart,
   type PanelStartFrom,
   panelsCovering,
   yearlyNeedOf,
@@ -27,7 +26,7 @@ export type RoofChoice = Partial<
 /** How many panels are wanted, and what the number came from: that says what a new panel does to it. */
 export type PanelWant =
   /** Worked out from the bill, the load, the incentive's size or the whole roof. */
-  | { readonly from: PanelStartFrom; readonly count: number }
+  | { readonly from: PanelStartFrom; readonly count: number; readonly most?: number }
   /** The slider, − or +, or a typed number of panels. */
   | { readonly from: 'person'; readonly count: number }
   /** A typed size: it stays that size when the panel changes. */
@@ -56,9 +55,6 @@ export function countWanted(
  */
 export const wantKept = (want: PanelWant | null): PanelWant | null =>
   want !== null && (want.from === 'typed' || want.from === 'person') ? want : null;
-
-/** A number worked out for a layout, as a want. */
-export const wantStarted = ({ count, from }: PanelStart): PanelWant => ({ count, from });
 
 /** A point on the slider a person cares about. */
 export interface PanelTick {

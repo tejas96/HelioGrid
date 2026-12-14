@@ -703,7 +703,7 @@ msgid "{count, plural, one {# panel cannot be reached.} other {# panels cannot b
 msgstr "{count, plural, one {# पैनल तक नहीं पहुँच सकते।} other {# पैनलों तक नहीं पहुँच सकते।}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:136
+#: src/copy/studio-panels-place.ts:140
 msgid "{count, plural, one {# panel fits now.} other {# panels fit now.}}"
 msgstr "{count, plural, one {अभी # पैनल आता है।} other {अभी # पैनल आते हैं।}}"
 
@@ -723,7 +723,7 @@ msgid "{count, plural, one {# panel stands {high} up. An engineer must sign the 
 msgstr "{count, plural, one {# पैनल {high} ऊपर है। फ़्रेम पर इंजीनियर के हस्ताक्षर चाहिए।} other {# पैनल {high} ऊपर हैं। फ़्रेम पर इंजीनियर के हस्ताक्षर चाहिए।}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:140
+#: src/copy/studio-panels-place.ts:144
 msgid "{count, plural, one {# panel, {kwp} kWp} other {# panels, {kwp} kWp}}"
 msgstr "{count, plural, one {# पैनल, {kwp} kWp} other {# पैनल, {kwp} kWp}}"
 
@@ -916,7 +916,7 @@ msgid "{count, plural, one {# tank} other {# tanks}}"
 msgstr "{count, plural, one {# टंकी} other {# टंकियाँ}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:126
+#: src/copy/studio-panels-place.ts:130
 msgid "{count, plural, one {# thing cannot be reached} other {# things cannot be reached}}"
 msgstr "{count, plural, one {# चीज़ तक नहीं पहुँच सकते} other {# चीज़ों तक नहीं पहुँच सकते}}"
 
@@ -972,7 +972,7 @@ msgid "{count, plural, one {# year} other {# years}}"
 msgstr "{count, plural, one {# वर्ष} other {# वर्ष}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:137
+#: src/copy/studio-panels-place.ts:141
 msgid "{count, plural, one {+# panel} other {+# panels}}"
 msgstr "{count, plural, one {+# पैनल} other {+# पैनल}}"
 
@@ -1140,12 +1140,12 @@ msgid "{count, plural, one {The light blue panel shows a free place.} other {The
 msgstr "{count, plural, one {हल्का नीला पैनल खाली जगह दिखाता है।} other {हल्के नीले पैनल # खाली जगहें दिखाते हैं।}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:87
+#: src/copy/studio-panels-place.ts:91
 msgid "{count, plural, one {This roof has room for # more panel.} other {This roof has room for # more panels.}}"
 msgstr "{count, plural, one {इस छत पर # और पैनल आ सकता है।} other {इस छत पर # और पैनल आ सकते हैं।}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:138
+#: src/copy/studio-panels-place.ts:142
 msgid "{count, plural, one {Up to +# panel} other {Up to +# panels}}"
 msgstr "{count, plural, one {+# पैनल तक} other {+# पैनल तक}}"
 
@@ -2997,8 +2997,8 @@ msgstr "{people, plural, one {# व्यक्ति} other {# लोग}} · {
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-card.ts:79
-msgid "{percent} % sun"
-msgstr "{percent} % धूप"
+msgid "{percent} % sun"
+msgstr "{percent} % धूप"
 
 #. js-lingui-explicit-id
 #: src/copy/proposal-document.ts:89
@@ -3419,8 +3419,8 @@ msgstr "{schemes} कॉपी नहीं होते: आपका वेर
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-many.ts:14
-msgid "{share} %"
-msgstr "{share} %"
+msgid "{share} %"
+msgstr "{share} %"
 
 #. js-lingui-explicit-id
 #: src/copy/owner-dashboard.ts:73
@@ -4350,7 +4350,7 @@ msgid "A length you set would change. Change that length first."
 msgstr "आपकी तय की गई लंबाई बदल जाएगी। पहले वह लंबाई बदलें।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:68
+#: src/copy/studio-panels-place.ts:72
 msgid "A lightning rod stands here."
 msgstr "यहाँ तड़ित चालक लगा है।"
 
@@ -4441,17 +4441,17 @@ msgid "A person"
 msgstr "एक व्यक्ति"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:122
+#: src/copy/studio-panels-place.ts:126
 msgid "A person can walk to every panel, tank and AC unit."
 msgstr "हर पैनल, टंकी और AC यूनिट तक पैदल पहुँच सकते हैं।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:125
+#: src/copy/studio-panels-place.ts:129
 msgid "A person cannot get to this: {thing}."
 msgstr "यहाँ तक नहीं पहुँच सकते: {thing}।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:72
+#: src/copy/studio-panels-place.ts:76
 msgid "A person walks here."
 msgstr "यहाँ से लोग चलते हैं।"
 
@@ -5237,7 +5237,7 @@ msgid "Add one"
 msgstr "बैटरी जोड़ें"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:109
+#: src/copy/studio-panels-place.ts:113
 msgid "Add one panel"
 msgstr "एक पैनल लगाएँ"
 
@@ -7419,7 +7419,7 @@ msgid "Change the roof type"
 msgstr "छत का प्रकार बदलें"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:129
+#: src/copy/studio-panels-place.ts:133
 msgid "Change the way"
 msgstr "रास्ता बदलें"
 
@@ -8002,12 +8002,12 @@ msgid "Closed when the project moved on"
 msgstr "प्रोजेक्ट आगे बढ़ा तो बंद हुआ"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:119
+#: src/copy/studio-panels-place.ts:123
 msgid "Closer rows give {kwh} kWh more a year"
 msgstr "पास की कतारें: साल में {kwh} kWh ज़्यादा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:118
+#: src/copy/studio-panels-place.ts:122
 msgid "Closer rows give about {kwh} kWh more a year."
 msgstr "पास की कतारें साल में लगभग {kwh} kWh ज़्यादा देंगी।"
 
@@ -8776,7 +8776,7 @@ msgid "Counting how many fit"
 msgstr "गिन रहे हैं कि कितने आएँगे"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:84
+#: src/copy/studio-panels-place.ts:88
 msgid "Counting how many more fit…"
 msgstr "गिन रहे हैं कि और कितने आएँगे…"
 
@@ -8829,8 +8829,8 @@ msgstr "आवरण"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-card.ts:48
-msgid "Covers {percent} % of the units in a {bill} bill"
-msgstr "{bill} के बिल की {percent} % यूनिट पूरी करता है"
+msgid "Covers {percent} % of the units in a {bill} bill"
+msgstr "{bill} के बिल की {percent} % यूनिट पूरी करता है"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-card.ts:47
@@ -10403,27 +10403,27 @@ msgid "Employee records, documents, attendance and leave"
 msgstr "कर्मचारी रिकॉर्ड, दस्तावेज़, हाज़िरी और छुट्टी"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:67
+#: src/copy/studio-panels-place.ts:71
 msgid "Empty, because a lightning rod stands here."
 msgstr "खाली है, क्योंकि यहाँ तड़ित चालक लगा है।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:71
+#: src/copy/studio-panels-place.ts:75
 msgid "Empty, because a person walks here."
 msgstr "खाली है, क्योंकि यहाँ से लोग चलते हैं।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:59
+#: src/copy/studio-panels-place.ts:63
 msgid "Empty, because a roof stands over it: {roof}. Panels go on top of that one."
 msgstr "खाली है, क्योंकि इसके ऊपर एक छत है: {roof}। पैनल उसी के ऊपर लगते हैं।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:93
+#: src/copy/studio-panels-place.ts:97
 msgid "Empty, because it is too small for 2 panels. One fits."
 msgstr "खाली है, क्योंकि 2 पैनल के लिए जगह छोटी है। एक आ जाएगा।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:97
+#: src/copy/studio-panels-place.ts:101
 msgid "Empty, because it is too small for a panel."
 msgstr "खाली है, क्योंकि पैनल के लिए जगह छोटी है।"
 
@@ -10438,12 +10438,12 @@ msgid "Empty, because no wall stops a fall from here."
 msgstr "खाली है, क्योंकि यहाँ गिरने से रोकने वाली दीवार नहीं है।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:39
+#: src/copy/studio-panels-place.ts:43
 msgid "Empty, because panels keep {gap} from its walls: {roof}."
 msgstr "खाली है, क्योंकि पैनल इसकी दीवारों से {gap} दूर रहते हैं: {roof}।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:43
+#: src/copy/studio-panels-place.ts:47
 msgid "Empty, because panels keep {gap} from the {thing}."
 msgstr "खाली है, क्योंकि पैनल इससे {gap} दूर रहते हैं: {thing}।"
 
@@ -10453,29 +10453,34 @@ msgid "Empty, because panels keep {gap} from the edge."
 msgstr "खाली है, क्योंकि पैनल किनारे से {gap} दूर रहते हैं।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:55
+#: src/copy/studio-panels-place.ts:33
+msgid "Empty, because panels keep {gap} from where two sides meet."
+msgstr "खाली है, क्योंकि पैनल दो ढलानों के जोड़ से {gap} दूर रहते हैं।"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-panels-place.ts:59
 msgid "Empty, because people come up here."
 msgstr "खाली है, क्योंकि लोग यहाँ से ऊपर आते हैं।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:75
+#: src/copy/studio-panels-place.ts:79
 msgid "Empty, because the row in front shades it in winter."
 msgstr "खाली है, क्योंकि सर्दियों में आगे की कतार इस पर छाया डालती है।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:51
+#: src/copy/studio-panels-place.ts:55
 msgid "Empty, because this is the way from the stairs."
 msgstr "खाली है, क्योंकि यह सीढ़ियों का रास्ता है।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:47
+#: src/copy/studio-panels-place.ts:51
 msgid "Empty, because this must open to the sky: {thing}."
 msgstr "खाली है, क्योंकि यह आसमान की ओर खुला रहना चाहिए: {thing}।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:79
-msgid "Empty, because this place gets only {percent} % of its sun."
-msgstr "खाली है, क्योंकि इस जगह को अपनी धूप का सिर्फ़ {percent} % मिलता है।"
+#: src/copy/studio-panels-place.ts:83
+msgid "Empty, because this place gets only {percent} % of its sun."
+msgstr "खाली है, क्योंकि इस जगह को अपनी धूप का सिर्फ़ {percent} % मिलता है।"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-place.ts:13
@@ -10483,12 +10488,12 @@ msgid "Empty, because this roof’s material holds no panels."
 msgstr "खाली है, क्योंकि इस छत की सामग्री पर पैनल नहीं लगते।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:33
+#: src/copy/studio-panels-place.ts:37
 msgid "Empty, because this side is traced from a photo. Measure it to use {gap} more."
 msgstr "खाली है, क्योंकि यह किनारा फ़ोटो से बनाया है। नापने पर {gap} और मिलेगा।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:63
+#: src/copy/studio-panels-place.ts:67
 msgid "Empty, because you keep this place free."
 msgstr "खाली है, क्योंकि आपने यह जगह खाली रखी है।"
 
@@ -10684,7 +10689,7 @@ msgstr "बाकी हर सुविधा"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-card.ts:137
-#: src/copy/studio-panels-place.ts:123
+#: src/copy/studio-panels-place.ts:127
 msgid "Every panel can be reached."
 msgstr "हर पैनल तक पहुँच सकते हैं।"
 
@@ -10710,8 +10715,8 @@ msgstr "हर देय हिस्से का भुगतान हो च
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-card.ts:71
-msgid "Every place on it gets less than {percent} % of its sun."
-msgstr "इस पर हर जगह को उसकी धूप का {percent} % से कम मिलता है।"
+msgid "Every place on it gets less than {percent} % of its sun."
+msgstr "इस पर हर जगह को उसकी धूप का {percent} % से कम मिलता है।"
 
 #. js-lingui-explicit-id
 #: src/copy/pricing.ts:57
@@ -13991,7 +13996,7 @@ msgid "Lifeline"
 msgstr "लाइफ़लाइन"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:105
+#: src/copy/studio-panels-place.ts:109
 msgid "Lift a row over it, +{count, number}"
 msgstr "इसके ऊपर कतार उठाएँ, +{count, number}"
 
@@ -14001,12 +14006,12 @@ msgid "Lift room"
 msgstr "लिफ्ट रूम"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:144
+#: src/copy/studio-panels-place.ts:148
 msgid "Lift rows over the tanks"
 msgstr "टंकियों के ऊपर कतारें उठाएँ"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:146
+#: src/copy/studio-panels-place.ts:150
 msgid "Lift rows over what stands there"
 msgstr "वहाँ की चीज़ों के ऊपर कतारें उठाएँ"
 
@@ -14016,12 +14021,12 @@ msgid "Lift the design"
 msgstr "डिज़ाइन ऊपर उठाएँ"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:149
+#: src/copy/studio-panels-place.ts:153
 msgid "Lift the lower panels"
 msgstr "नीचे वाले पैनल उठाएँ"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:148
+#: src/copy/studio-panels-place.ts:152
 msgid "Lift the lower roof’s panels"
 msgstr "नीची छत के पैनल ऊपर उठाएँ"
 
@@ -14892,7 +14897,7 @@ msgid "Make link and copy"
 msgstr "लिंक बनाएँ और कॉपी करें"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:135
+#: src/copy/studio-panels-place.ts:139
 msgid "Make more room?"
 msgstr "और जगह बनाएँ?"
 
@@ -15171,7 +15176,7 @@ msgid "Measure"
 msgstr "नापें"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:141
+#: src/copy/studio-panels-place.ts:145
 msgid "Measure the roof"
 msgstr "छत नापें"
 
@@ -15181,7 +15186,7 @@ msgid "Measure the roof and mark shade and obstacles"
 msgstr "छत नापें और छाया व रुकावटें चिह्नित करें"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:103
+#: src/copy/studio-panels-place.ts:107
 msgid "Measure this side"
 msgstr "यह किनारा नापें"
 
@@ -15515,7 +15520,7 @@ msgid "More for Design {number}"
 msgstr "डिज़ाइन {number} के और विकल्प"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:134
+#: src/copy/studio-panels-place.ts:138
 msgid "More room"
 msgstr "और जगह"
 
@@ -15731,12 +15736,12 @@ msgid "Move the roof up"
 msgstr "छत को ऊपर खिसकाएँ"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:130
+#: src/copy/studio-panels-place.ts:134
 msgid "Move the rows apart"
 msgstr "कतारें दूर करें"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:110
+#: src/copy/studio-panels-place.ts:114
 msgid "Move the rows closer, +{count, number}"
 msgstr "कतारें पास लाएँ, +{count, number}"
 
@@ -15746,7 +15751,7 @@ msgid "Move them to"
 msgstr "इन्हें सौंपें"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:112
+#: src/copy/studio-panels-place.ts:116
 msgid "Move this place"
 msgstr "यह जगह बदलें"
 
@@ -16828,7 +16833,7 @@ msgid "No expired invites"
 msgstr "कोई समाप्त आमंत्रण नहीं"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:139
+#: src/copy/studio-panels-place.ts:143
 msgid "No extra steel"
 msgstr "अलग स्टील नहीं"
 
@@ -18287,7 +18292,7 @@ msgid "Nothing is imported yet. Next, the counts."
 msgstr "अभी कुछ भी इम्पोर्ट नहीं हुआ। आगे, गिनती।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:83
+#: src/copy/studio-panels-place.ts:87
 msgid "Nothing is in the way here. Counting how many more fit…"
 msgstr "यहाँ कोई रुकावट नहीं है। गिन रहे हैं कि और कितने आएँगे…"
 
@@ -18614,8 +18619,8 @@ msgstr "ऑफ़-ग्रिड"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-place.ts:26
-msgid "Off: {percent} % of the best side’s sun."
-msgstr "बंद: सबसे अच्छी ढलान की धूप का {percent} %।"
+msgid "Off: {percent} % of the best side’s sun."
+msgstr "बंद: सबसे अच्छी ढलान की धूप का {percent} %।"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-objects.ts:121
@@ -19313,7 +19318,7 @@ msgid "Out of stock"
 msgstr "स्टॉक में नहीं"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:153
+#: src/copy/studio-panels-place.ts:157
 msgid "Out of the wall’s shade. An engineer signs."
 msgstr "दीवार की छाया से बाहर। इंजीनियर के हस्ताक्षर चाहिए।"
 
@@ -19363,12 +19368,12 @@ msgid "Over both arms"
 msgstr "दोनों भुजाओं के ऊपर"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:145
+#: src/copy/studio-panels-place.ts:149
 msgid "Over the tanks"
 msgstr "टंकियों के ऊपर"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:147
+#: src/copy/studio-panels-place.ts:151
 msgid "Over what stands there"
 msgstr "वहाँ की चीज़ों के ऊपर"
 
@@ -19604,17 +19609,17 @@ msgid "Panels"
 msgstr "पैनल"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:60
+#: src/copy/studio-panels-place.ts:64
 msgid "Panels go on the roof over it: {roof}."
 msgstr "पैनल इसके ऊपर वाली छत पर लगते हैं: {roof}।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:40
+#: src/copy/studio-panels-place.ts:44
 msgid "Panels keep {gap} from its walls: {roof}."
 msgstr "पैनल इसकी दीवारों से {gap} दूर रहते हैं: {roof}।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:44
+#: src/copy/studio-panels-place.ts:48
 msgid "Panels keep {gap} from the {thing}."
 msgstr "पैनल इससे {gap} दूर रहते हैं: {thing}।"
 
@@ -19622,6 +19627,11 @@ msgstr "पैनल इससे {gap} दूर रहते हैं: {thing
 #: src/copy/studio-panels-place.ts:30
 msgid "Panels keep {gap} from the edge."
 msgstr "पैनल किनारे से {gap} दूर रहते हैं।"
+
+#. js-lingui-explicit-id
+#: src/copy/studio-panels-place.ts:34
+msgid "Panels keep {gap} from where two sides meet."
+msgstr "पैनल दो ढलानों के जोड़ से {gap} दूर रहते हैं।"
 
 #. js-lingui-explicit-id
 #: src/copy/document-defaults.ts:38
@@ -20096,7 +20106,7 @@ msgid "People"
 msgstr "लोग"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:56
+#: src/copy/studio-panels-place.ts:60
 msgid "People come up here."
 msgstr "लोग यहाँ से ऊपर आते हैं।"
 
@@ -20543,7 +20553,7 @@ msgid "Place {count, number} elsewhere, take out {rest, number}"
 msgstr "{count, number} दूसरी जगह लगाएँ, {rest, number} निकालें"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:108
+#: src/copy/studio-panels-place.ts:112
 msgid "Place {count, number} more"
 msgstr "{count, number} और लगाएँ"
 
@@ -20559,7 +20569,7 @@ msgid "Place each field on one column only."
 msgstr "हर फ़ील्ड को सिर्फ़ एक कॉलम पर रखें।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:107
+#: src/copy/studio-panels-place.ts:111
 msgid "Place more"
 msgstr "और लगाएँ"
 
@@ -21358,7 +21368,7 @@ msgid "Push notifications"
 msgstr "पुश सूचनाएँ"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:113
+#: src/copy/studio-panels-place.ts:117
 msgid "Put {count, number} on top, with a rail"
 msgstr "रेलिंग के साथ ऊपर {count, number} लगाएँ"
 
@@ -22035,7 +22045,7 @@ msgid "Remove roles"
 msgstr "भूमिकाएँ हटाएँ"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:114
+#: src/copy/studio-panels-place.ts:118
 msgid "Remove the area"
 msgstr "यह हिस्सा हटाएँ"
 
@@ -22583,7 +22593,7 @@ msgid "Rooftop solar · version {version}"
 msgstr "रूफ़टॉप सोलर · वर्शन {version}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:90
+#: src/copy/studio-panels-place.ts:94
 msgid "Room for {count, number} more on this roof."
 msgstr "इस छत पर {count, number} और आ सकते हैं।"
 
@@ -23761,14 +23771,14 @@ msgid "Shadow analysis"
 msgstr "छाया विश्लेषण"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:143
+#: src/copy/studio-panels-place.ts:147
 msgid "Shady places"
 msgstr "छाया वाली जगह"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:80
-msgid "Shady: {percent} % of its sun."
-msgstr "छाया: अपनी धूप का {percent} %।"
+#: src/copy/studio-panels-place.ts:84
+msgid "Shady: {percent} % of its sun."
+msgstr "छाया: अपनी धूप का {percent} %।"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-objects.ts:59
@@ -24041,7 +24051,7 @@ msgid "Show the street view big"
 msgstr "सड़क का दृश्य बड़ा दिखाएँ"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:111
+#: src/copy/studio-panels-place.ts:115
 msgid "Show the way"
 msgstr "रास्ता दिखाएँ"
 
@@ -25398,7 +25408,7 @@ msgid "Talk to us"
 msgstr "हमसे बात करें"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:152
+#: src/copy/studio-panels-place.ts:156
 msgid "Tall frame. An engineer signs."
 msgstr "ऊँचा फ़्रेम। इंजीनियर के हस्ताक्षर चाहिए।"
 
@@ -26751,7 +26761,7 @@ msgid "The other record waits unassigned, outside your list. Someone who can see
 msgstr "दूसरा रिकॉर्ड किसी को सौंपा नहीं गया है और आपकी सूची से बाहर है। जिसे दोनों दिखते हों, जैसे मालिक, वह इन्हें मिला सकता है।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:150
+#: src/copy/studio-panels-place.ts:154
 msgid "The outline is from a photo, so {gap} stays spare."
 msgstr "रूपरेखा फ़ोटो से है, इसलिए {gap} खाली रहता है।"
 
@@ -27111,7 +27121,7 @@ msgid "The roofs drawn at the old place are too far from the new pin to stay on 
 msgstr "पुरानी जगह पर बनी छतें नए पिन से इतनी दूर हैं कि नक्शे पर नहीं रह सकतीं। पिन ले जाने से वे इस साइट के हर डिज़ाइन से हट जाएँगी।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:76
+#: src/copy/studio-panels-place.ts:80
 msgid "The row in front shades it in winter."
 msgstr "सर्दियों में आगे की कतार इस पर छाया डालती है।"
 
@@ -27166,7 +27176,7 @@ msgid "The rows of your file, as they will land"
 msgstr "आपकी फ़ाइल की पंक्तियाँ, जैसे वे आएँगी"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:124
+#: src/copy/studio-panels-place.ts:128
 msgid "The rows stand too close for a person."
 msgstr "कतारें इतनी पास हैं कि कोई निकल नहीं सकता।"
 
@@ -27431,7 +27441,7 @@ msgid "The way back"
 msgstr "वापसी का रास्ता"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:120
+#: src/copy/studio-panels-place.ts:124
 msgid "The way to each panel"
 msgstr "हर पैनल तक का रास्ता"
 
@@ -27566,9 +27576,9 @@ msgid "These are not coordinates. The latitude is from −90 to 90. The longitud
 msgstr "ये निर्देशांक नहीं हैं। अक्षांश −90 से 90 तक होता है। देशांतर −180 से 180 तक होता है।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:151
-msgid "These get {from} to {to} % of their sun."
-msgstr "इन्हें अपनी धूप का {from} से {to} % मिलता है।"
+#: src/copy/studio-panels-place.ts:155
+msgid "These get {from} to {to} % of their sun."
+msgstr "इन्हें अपनी धूप का {from} से {to} % मिलता है।"
 
 #. js-lingui-explicit-id
 #: src/copy/customer-merge.ts:75
@@ -27838,7 +27848,7 @@ msgid "This is the plan you’re on. Pick another plan or cycle."
 msgstr "आप इसी प्लान पर हैं। कोई दूसरा प्लान या चक्र चुनें।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:52
+#: src/copy/studio-panels-place.ts:56
 msgid "This is the way from the stairs."
 msgstr "यह सीढ़ियों का रास्ता है।"
 
@@ -27959,7 +27969,7 @@ msgid "This month’s proposals are used"
 msgstr "इस महीने के प्रस्ताव पूरे हो गए"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:48
+#: src/copy/studio-panels-place.ts:52
 msgid "This must open to the sky: {thing}."
 msgstr "यह आसमान की ओर खुला रहना चाहिए: {thing}।"
 
@@ -28197,18 +28207,18 @@ msgstr "यह तरफ़"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-lines.ts:38
-msgid "This side gets {percent} % of the best sun."
-msgstr "इस ढलान को सबसे अच्छी धूप का {percent} % मिलता है।"
+msgid "This side gets {percent} % of the best sun."
+msgstr "इस ढलान को सबसे अच्छी धूप का {percent} % मिलता है।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:36
+#: src/copy/studio-panels-place.ts:40
 msgid "This side is from a photo."
 msgstr "यह किनारा फ़ोटो से है।"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-place.ts:25
-msgid "This side is off. It gets {percent} % of the sun of the best side."
-msgstr "यह ढलान बंद है। इसे सबसे अच्छी ढलान की धूप का {percent} % मिलता है।"
+msgid "This side is off. It gets {percent} % of the sun of the best side."
+msgstr "यह ढलान बंद है। इसे सबसे अच्छी ढलान की धूप का {percent} % मिलता है।"
 
 #. js-lingui-explicit-id
 #: src/copy/payment-terms.ts:66
@@ -28539,12 +28549,12 @@ msgid "Too many visits right now. Please try again in a few minutes."
 msgstr "अभी पेज पर बहुत भीड़ है। कृपया कुछ मिनट बाद फिर कोशिश करें।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:94
+#: src/copy/studio-panels-place.ts:98
 msgid "Too small for 2 panels. One fits."
 msgstr "2 पैनल के लिए जगह छोटी है। एक आ जाएगा।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:98
+#: src/copy/studio-panels-place.ts:102
 msgid "Too small for a panel."
 msgstr "पैनल के लिए जगह छोटी है।"
 
@@ -28809,7 +28819,7 @@ msgid "Turn it off"
 msgstr "बंद करें"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:104
+#: src/copy/studio-panels-place.ts:108
 msgid "Turn it on"
 msgstr "इसे चालू करें"
 
@@ -29347,7 +29357,7 @@ msgid "Use it"
 msgstr "इस्तेमाल करें"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:106
+#: src/copy/studio-panels-place.ts:110
 msgid "Use it anyway, +{count, number}"
 msgstr "फिर भी लें, +{count, number}"
 
@@ -29363,7 +29373,7 @@ msgstr "इसके बजाय मेरा नंबर इस्तेम�
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-card.ts:72
-#: src/copy/studio-panels-place.ts:142
+#: src/copy/studio-panels-place.ts:146
 msgid "Use shady places"
 msgstr "छाया वाली जगह भी लें"
 
@@ -30871,7 +30881,7 @@ msgid "Why keep both?"
 msgstr "दोनों क्यों रखें?"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:121
+#: src/copy/studio-panels-place.ts:125
 msgid "Why this place is empty"
 msgstr "यह जगह खाली क्यों है"
 
@@ -31402,7 +31412,7 @@ msgid "You keep their place free."
 msgstr "आपने उनकी जगह खाली रखी है।"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:64
+#: src/copy/studio-panels-place.ts:68
 msgid "You keep this place free."
 msgstr "आपने यह जगह खाली रखी है।"
 

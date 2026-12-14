@@ -113,7 +113,7 @@ const CLOSE_ROOM_PX = 180;
  */
 export function closeDistance(
   size: { readonly width: number; readonly height: number },
-  free: { readonly top: number; readonly bottom: number },
+  free: { readonly top: number; readonly bottom: number; readonly start: number },
   fit: GroundBox,
   turn: number,
   tilt: number,
@@ -123,7 +123,8 @@ export function closeDistance(
   const across = east * c + north * s;
   const deep = (east * s + north * c) * Math.cos(tilt);
   const freeHeight = Math.max(CLOSE_ROOM_PX, size.height - free.top - free.bottom);
-  const perMetre = Math.max(deep / freeHeight, across / Math.max(1, size.width));
+  const freeWidth = Math.max(CLOSE_ROOM_PX, size.width - free.start);
+  const perMetre = Math.max(deep / freeHeight, across / freeWidth);
   const room = tilt > 0 ? FIT_ROOM_TILTED : FIT_ROOM_CLOSE;
   const shown = (perMetre * size.height * room) / 2;
   return shown / Math.tan((fieldOfView() / 2) * RADIANS);

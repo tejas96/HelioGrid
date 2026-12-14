@@ -158,6 +158,8 @@
 /* A roof's keyboard stop: no pointer and nothing drawn, until a keyboard lands on it — then a ring
    round the roof's middle says which roof Enter picks. */
 .hg-roof-at > .hg-roof-key {
+  /* A key's stop alone, seen once it holds the focus: field mode draws no edge round it. */
+  --control-edge: none;
   transform: translate(-50%, -50%);
   pointer-events: none;
   inline-size: var(--sp-10);

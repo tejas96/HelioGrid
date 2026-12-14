@@ -262,7 +262,7 @@ export function usePanelsStep(input: PanelsInput): {
     ...{ safety: safety.view, draw: safety.draw, item: safety.item },
     ...{ here, total, rights, moves, wayUp: around.wayUp, picker: pickerView },
     ...atFoot,
-    ...groundShown(around.now),
+    ...groundShown(around.now, state.shutLeft),
     ...{ cutCount: faults.length, leadsBack: input.leadsBack },
     cutNote: seen.note && !input.leadsBack,
     catalog: catalogState(catalog),

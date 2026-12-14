@@ -18,11 +18,12 @@ export const bigSite = (document: StudioDocument): boolean =>
 export function useOwnPanel(
   document: StudioDocument | null,
   catalog: PanelCatalog,
-  { foot, filled }: Pick<PanelsStepState, 'foot' | 'filled'>,
+  { foot, waits, filled }: Pick<PanelsStepState, 'foot' | 'waits' | 'filled'>,
 ) {
   const [chosen, setChosen] = useState<PanelOffered | null>(null);
-  // Rows that stand say their own panel: one picked for them counts while its card is open alone.
-  const over = cardStands(foot) || (document?.panels?.rows.length ?? 0) === 0;
+  // Rows that stand say their own panel: one picked for them counts while its card is open alone, or
+  // waits for the step to be taken in hand again.
+  const over = cardStands(foot) || waits || (document?.panels?.rows.length ?? 0) === 0;
   useEffect(() => {
     if (!over) setChosen(null);
   }, [over]);

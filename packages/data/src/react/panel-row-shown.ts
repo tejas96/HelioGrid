@@ -14,6 +14,8 @@ export interface PanelRowShown {
   readonly way: PanelRow['way'];
   readonly hold: PanelRow['hold'];
   readonly size: PanelSize;
+  /** Between its panels. */
+  readonly gapM: number;
   readonly model: RowModel;
   /** The places of its panels that no longer fit. */
   readonly cut: ReadonlySet<number>;

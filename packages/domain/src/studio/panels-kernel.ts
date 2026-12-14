@@ -38,9 +38,10 @@ export {
   rowSunsOf,
   sunWithRows,
 } from './panel-sun';
+export { thingBox } from './panel-thing-box';
 export { panelWayOf } from './panel-way';
 export { type OpenStretch, openStretchesOn } from './panel-way-edges';
-export { panelWaysOf } from './panel-way-strips';
+export { panelWaysOf } from './panel-ways';
 export { winterGapOf } from './panel-winter-gap';
 export {
   type DrawnForShade,

@@ -22,6 +22,8 @@ export type PanelStartFrom = 'bill' | 'load' | 'incentive' | 'roof';
 export interface PanelStart {
   readonly count: number;
   readonly from: PanelStartFrom;
+  /** The most panels it may come to by itself: what the power company lets through. */
+  readonly most?: number;
 }
 
 /** A layout as the count reads it: how many panels fit, and what the first so many make in a year. */
@@ -75,10 +77,9 @@ export function panelStartOf(
   if (yearly !== null && layout.kwhAfter !== null) {
     const top = offerTopKw(need.loadKw, raise);
     const covers = panelsCovering(yearly, layout);
-    return held(
-      top === null ? covers : Math.min(covers, panelsWithin(top - standingKw, watt)),
-      'bill',
-    );
+    if (top === null) return held(covers, 'bill');
+    const most = panelsWithin(top - standingKw, watt);
+    return { ...held(Math.min(covers, most), 'bill'), most };
   }
   if (need.loadKw !== null && need.loadKw > 0) {
     return held(panelsWithin(need.loadKw - standingKw, watt), 'load');

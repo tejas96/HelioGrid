@@ -1,4 +1,4 @@
-import type { GroundPoint, ModelPoint, WalkedStrip } from '@heliogrid/domain';
+import type { GroundPoint, ModelPoint } from '@heliogrid/domain';
 
 import type { PanelRowShown } from './panel-row-shown';
 import type { SafetyDrawn } from './panels-safety-view';
@@ -15,7 +15,7 @@ export interface PanelsDrawn {
   /** The roofs a layout is being worked out for: a soft light goes over them. */
   readonly placing: readonly ScenePlate[];
   /** The floor a person gets to, each roof's at its own height. */
-  readonly walked: readonly { readonly strip: WalkedStrip; readonly upM: number }[];
+  readonly walked: readonly LitGround[];
   /** The ground of the place pressed, lit while its reason is said. */
   readonly lit: readonly LitGround[];
   readonly safety: SafetyDrawn;

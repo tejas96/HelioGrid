@@ -45,12 +45,13 @@ export function footHolderNow(studio: StudioScreen, phone: boolean): FootHolder 
 }
 
 /**
- * What the camera's room is measured again for: the part that holds the foot, and the height map's
- * line standing over a roof's sheet, which is foot too.
+ * What the camera's room is measured again for: the part that holds the foot, the height map's line
+ * standing over a roof's sheet, which is foot too, and a part of the Panels step beside its tool.
  */
 export function footRoomKey(studio: StudioScreen, holder: FootHolder): string {
   const sheet = studio.roofSheet;
   const card = sheet === null ? null : sheetCardOf(studio, sheet);
+  if (studio.panels.besideOpen) return `${holder}:beside`;
   return card === null ? holder : `${holder}:${card}`;
 }
 

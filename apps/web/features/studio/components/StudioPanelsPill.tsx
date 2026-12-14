@@ -3,9 +3,10 @@ import type { TranslatedText } from '@heliogrid/contracts';
 import type { PanelsTotal, SteadyStudio } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
-import { type ReactNode, useCallback, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useRef } from 'react';
 import { useFocusBack } from '../hooks/use-focus-back';
 import { StudioPanelArt } from './StudioPanelArt';
+import { shutLine } from './StudioPanelsWay';
 
 /** The panel's height in the pill, in CSS pixels. */
 const ART_PX = 28;
@@ -140,11 +141,9 @@ function TotalPill({ studio, words, phone }: PillFacts) {
  * way to the first ones. Each part opens what changes it.
  */
 export function StudioPanelsPill({ studio, words, phone }: PillFacts) {
-  const { total, moves, footOpen, cutCount, shutCount } = studio.panels;
+  const { total, moves, footOpen, cutCount, shut } = studio.panels;
   const editable = studio.editing.kind === 'editor';
   const opener = useRef<HTMLSpanElement>(null);
-  // A person put the warning aside: it comes back once its number is another.
-  const [left, setLeft] = useState(0);
   useFocusBack(
     footOpen,
     useCallback(() => opener.current?.querySelector('button') ?? null, []),
@@ -168,12 +167,12 @@ export function StudioPanelsPill({ studio, words, phone }: PillFacts) {
         warns
         words={words}
       />
-    ) : shutCount > 0 && shutCount !== left && editable ? (
+    ) : shut.shut + shut.things.length > 0 && editable ? (
       <AskPill
-        line={words.panel.wayUpShut(shutCount)}
+        line={shutLine(shut, words.panel)}
         act={words.panel.cutLook}
         onPlace={moves.openWay}
-        onLeave={() => setLeft(shutCount)}
+        onLeave={moves.leaveShut}
         leave={words.closeCard}
         warns
         words={words}

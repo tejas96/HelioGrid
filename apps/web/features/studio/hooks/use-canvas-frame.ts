@@ -5,6 +5,7 @@ import type { GroundBox } from '../components/camera-poses';
 import type { FrameKept } from '../components/camera-reveal';
 import { panelFrames } from '../components/canvas-foot';
 import type { StudioDrive } from '../components/StudioCameraRig';
+import { useCardRoom } from './use-card-room';
 import type { ChromeRoom } from './use-chrome-room';
 import { useFacesFrame } from './use-faces-frame';
 import { useNewestFrame, useSheetFraming } from './use-newest-frame';
@@ -29,12 +30,13 @@ export function useCanvasFrame(
   drive: RefObject<StudioDrive | null>,
 ) {
   const { roofStep } = studio;
+  const free = useCardRoom(room, footHolder === 'panels' && studio.panels.card !== null);
   // Past the Roof step the camera looks at what stands on the roofs.
   const later = studio.step !== 'roof';
   const said = roofStep.kind === 'idle' ? roofStep.said : null;
   // A roof's sheet, Roofs or the picker frames the roofs above it.
   const panelUp = panelFrames(footHolder, studio);
-  const sheetFraming = useSheetFraming(panelUp, studio.sheetFrame, room.bottom);
+  const sheetFraming = useSheetFraming(panelUp, studio.sheetFrame, free.bottom);
   const closed = said?.kind === 'closed' ? said : null;
   // The size card opening frames its rectangle with the roofs, once: sliding then never moves the map.
   const typing = roofStep.kind === 'typing';
@@ -42,13 +44,13 @@ export function useCanvasFrame(
   // A step change takes the camera on to its own view: the card's old place is never flown back to.
   const kept = useCardKept(typingFrame, said?.kind === 'placed' || later);
   // The newest ask for a frame: a landing's own box is framed only while the landing is it.
-  const facesFrame = useFacesFrame(roofStep, room);
+  const facesFrame = useFacesFrame(roofStep, free);
   const sight = useRoadSight(studio.road, studio.view);
   const check = useCheckFrame(studio);
-  const rowClose = useRowFrame(studio, drive);
-  const thing = useThingReveal(studio, frame, room.bottom);
+  const rowClose = useRowFrame(studio, drive, free);
+  const thing = useThingReveal(studio, frame, free.bottom);
   const inPanels = studio.step === 'panels';
-  const panels = usePanelsFrame(inPanels, footHolder === 'panels', room.bottom, frame);
+  const panels = usePanelsFrame(inPanels, footHolder === 'panels', rowClose !== null, free, frame);
   const frameOn = useNewestFrame([
     sheetFraming,
     typingFrame,
@@ -81,7 +83,7 @@ export function useCanvasFrame(
     const framed = box === null ? fit : { ...box, upM };
     return framed === null || !near ? framed : { ...framed, upM, near, close };
   }, [box, fit, upM, near, close]);
-  return { fit, rigFit, reveal, frameOn, kept };
+  return { fit, rigFit, reveal, frameOn, kept, free };
 }
 
 /**

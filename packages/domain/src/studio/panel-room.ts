@@ -83,10 +83,14 @@ function noPanelsOn(input: RoomAsk, index: number, roof: Roof): RoofTakesNone | 
   return openStretchesOn(input, index).length === 0 ? null : 'no_wall';
 }
 
-/** How far panels keep from one edge of a side, along the side. */
-function edgeInOf(input: RoomAsk, index: number, roof: Roof) {
+/**
+ * How far panels keep from one edge of a side, along the side: its gap, with the wall's thickness and the
+ * photo's spare; `gapAlone` for the gap a person reads.
+ */
+export function edgeInOf(input: RoomAsk, index: number, roof: Roof, gapAlone = false) {
   const { document, facts, panel, worked } = input;
-  const wallIn = parapetInM(parapetNow(document, roof, facts));
+  const wallIn = gapAlone ? 0 : parapetInM(parapetNow(document, roof, facts));
+  const spare = gapAlone ? () => 0 : spareOf(roof, input);
   const own = facts.setbackByEdge;
   const lined = (hipOrValley: number): RoofFacts => ({
     ...facts,
@@ -111,7 +115,7 @@ function edgeInOf(input: RoomAsk, index: number, roof: Roof) {
     // A one-way roof's high edge is named a ridge, and it is still the roof's own edge.
     const edge = { from, to, kind: outer && own === null ? ('eave' as const) : kind };
     const by = kind === 'valley' ? valleyed : ridged;
-    return faceEdgeIn(roof, worked.edges[index] ?? [], wallIn, by, edge, spareOf(roof, input));
+    return faceEdgeIn(roof, worked.edges[index] ?? [], wallIn, by, edge, spare);
   };
 }
 /** An edge this near a hole's outline is its rim, in metres. */

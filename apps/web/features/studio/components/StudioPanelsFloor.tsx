@@ -21,9 +21,6 @@ import {
  */
 
 const AXES = 3;
-/** A strip's four corners, and the two triangles they make. */
-const CORNERS = 4;
-const TWO_TRIANGLES = [...[0, 1, 2], ...[0, 2, CORNERS - 1]];
 /** Over the picture and the roof's top, under every thing and every panel. */
 const LIFT_M = 0.03;
 const ORDER = 1;
@@ -55,11 +52,11 @@ function plateGeometry(plates: readonly ScenePlate[], flat: boolean): BufferGeom
   return made;
 }
 
-/** The lit ground, one mesh: each piece with the holes in it. */
-function litGeometry(lit: PanelsDrawn['lit'], flat: boolean): BufferGeometry {
+/** Pieces of the roofs' tops, one mesh: each piece with the holes in it. */
+function groundGeometry(ground: PanelsDrawn['lit'], flat: boolean): BufferGeometry {
   const positions: number[] = [];
   const indices: number[] = [];
-  for (const { outer, holes } of lit) {
+  for (const { outer, holes } of ground) {
     const base = positions.length / AXES;
     const rings = [outer, ...holes];
     for (const { east, north, up } of rings.flat()) {
@@ -154,7 +151,7 @@ const Sweep = memo(function Sweep({
 
 const untouched = () => null;
 
-/** The floor a person gets to: every strip of it one mesh. */
+/** The floor a person gets to, one mesh. */
 const Walked = memo(function Walked({
   walked,
   flat,
@@ -164,21 +161,7 @@ const Walked = memo(function Walked({
   flat: boolean;
   palette: ThemePalette;
 }) {
-  const geometry = useMemo(() => {
-    const positions: number[] = [];
-    const indices: number[] = [];
-    walked.forEach(({ strip, upM }, i) => {
-      const up = (flat ? 0 : upM) + LIFT_M;
-      const { west, east, south, north } = strip;
-      positions.push(west, up, -south, east, up, -south, east, up, -north, west, up, -north);
-      const base = i * CORNERS;
-      for (const corner of TWO_TRIANGLES) indices.push(base + corner);
-    });
-    const made = new BufferGeometry();
-    made.setAttribute('position', new Float32BufferAttribute(positions, AXES));
-    made.setIndex(indices);
-    return made;
-  }, [walked, flat]);
+  const geometry = useMemo(() => groundGeometry(walked, flat), [walked, flat]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   return (
     <mesh geometry={geometry} renderOrder={ORDER} raycast={untouched}>
@@ -188,6 +171,7 @@ const Walked = memo(function Walked({
         opacity={WALKED_OPACITY}
         depthWrite={false}
         toneMapped={false}
+        side={DoubleSide}
       />
     </mesh>
   );
@@ -203,7 +187,7 @@ const Lit = memo(function Lit({
   flat: boolean;
   palette: ThemePalette;
 }) {
-  const geometry = useMemo(() => litGeometry(lit, flat), [lit, flat]);
+  const geometry = useMemo(() => groundGeometry(lit, flat), [lit, flat]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   const rings = lit.flatMap(({ outer, holes }) => [outer, ...holes]);
   return (

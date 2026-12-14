@@ -1,6 +1,6 @@
 import { type GroundPoint, savedPoint } from './ground';
 import { rowEndPulled, rowTierLess, rowTurnedTo } from './panel-row-edit';
-import { cellPlace, panelSizeOf, type RowLay, rowCorners, rowLayOf } from './panel-rows';
+import { cellPlace, columnOf, panelSizeOf, type RowLay, rowCorners, rowLayOf } from './panel-rows';
 import { rowSurfaceOf } from './panel-stand';
 import type { RowsSet } from './panel-work-numbers';
 import type { HandReady } from './panel-work-ready';
@@ -55,8 +55,8 @@ function turnedRound(row: PanelRow, { east, north }: GroundPoint): PanelRow {
  */
 function without(row: PanelRow, lay: RowLay, cells: readonly number[]): PanelRow | null {
   const places = cells.map((cell) => {
-    const { side, tier, place } = cellPlace(lay, cell);
-    return { tier, column: side === 0 ? place : row.across - 1 - place };
+    const { tier } = cellPlace(lay, cell);
+    return { tier, column: columnOf(row, lay, cell) };
   });
   const columns = new Set(places.map(({ column }) => column));
   const last = row.across - 1;

@@ -1,8 +1,8 @@
 import type { PanelMarketFacts } from '../format/panel-facts';
 import type { GroundPoint } from './ground';
 import type { KnownHold, RowDraft } from './panel-layout';
-import { panelsInRows } from './panel-rows';
-import type { PanelHold } from './panels';
+import { panelSizeOf, panelsInRows } from './panel-rows';
+import type { PanelHold, PanelKind } from './panels';
 import type { RoofMounting } from './roof-material';
 
 /**
@@ -45,27 +45,67 @@ export function lowOf(hold: KnownHold, facts: PanelMarketFacts): number {
   return hold === 'walk_under' ? facts.walkUnderM : facts.lowFlatM;
 }
 
-/** Blocks carry a frame up to this low edge; a taller one is bolted down. */
-const BLOCKS_UP_TO_M = 1.5;
+/** Blocks and weights carry a frame up to this low edge. */
+export const BY_MASS_TO_M = 1.5;
 
-/** The hold a row stands on at a height: a tall frame never stands on blocks alone. */
+/** The hold a row stands on at a height: a frame too tall for its blocks is bolted down. */
 export const holdAt = (hold: PanelHold, lowM: number): PanelHold =>
-  hold === 'blocks' && lowM > BLOCKS_UP_TO_M + 1e-9 ? 'bolted' : hold;
+  hold === 'blocks' && lowM > BY_MASS_TO_M + 1e-9 ? 'bolted' : hold;
 
-/** A row lifted this much over where its roof's rows start stands on a frame an engineer signs. */
-const RAISED_M = 0.3;
+/** What says how high a row stands: the market's heights, the panels, and the rows it may stand behind. */
+export interface TallFacts {
+  readonly facts: PanelMarketFacts;
+  readonly kinds: readonly PanelKind[];
+  readonly among: readonly RowDraft[];
+}
 
-/** Whether a row stands on a tall frame: people walk under it, or it was lifted over something. */
-export const standsTall = (
-  { hold, low }: { readonly hold: PanelHold; readonly low: { readonly metres: number } },
-  facts: PanelMarketFacts,
-): boolean =>
-  hold === 'walk_under' || (hold !== 'flat_on' && low.metres > facts.lowFlatM + RAISED_M);
+/** A height this much over where a row starts is a step of a saved number, not a raise. */
+const STEP_M = 0.02;
+const RADIANS = Math.PI / 180;
+
+const kindOf = (row: RowDraft, kinds: readonly PanelKind[]) =>
+  kinds.find(({ id }) => id === row.kind)?.spec ?? null;
+
+/**
+ * The low edge of the table a row stands in: a table of two ways is saved as two rows on one plane, and
+ * the one behind starts where the first ends.
+ */
+function tableLowM(row: RowDraft, { kinds, among }: TallFacts): number {
+  const low = row.low.metres;
+  const slant = Math.sin(row.tilt.degrees * RADIANS);
+  const front = among.find((each) => {
+    if (each === row || each.on !== row.on || each.way === row.way) return false;
+    if (Math.abs(each.turnDeg - row.turnDeg) > 0.1 || each.tilt.degrees !== row.tilt.degrees)
+      return false;
+    const spec = kindOf(each, kinds);
+    const size = spec === null ? null : panelSizeOf(spec, each.way);
+    if (size === null) return false;
+    const deepM = size.upM + each.gap.metres;
+    const apart = Math.hypot(each.at.east - row.at.east, each.at.north - row.at.north);
+    return (
+      Math.abs(low - each.low.metres - deepM * slant) < STEP_M &&
+      apart < Math.max(deepM, row.across * size.alongM)
+    );
+  });
+  return front?.low.metres ?? low;
+}
+
+/** The holds that stand a row on legs of its own. */
+const STANDING: readonly KnownHold[] = ['blocks', 'bolted', 'weights'];
+
+/** Whether a row stands on a tall frame: people walk under it, or it was raised over where it starts. */
+export function standsTall(row: RowDraft, tall: TallFacts): boolean {
+  if (row.hold === 'walk_under') return true;
+  const hold = STANDING.find((each) => each === row.hold);
+  if (hold === undefined) return false;
+  const most = lowOf(hold, tall.facts) + STEP_M;
+  return row.low.metres > most && tableLowM(row, tall) > most;
+}
 
 /** The panels on tall frames, and the highest of their low edges; `null` with none. */
 export function tallIn(
   rows: readonly RowDraft[],
-  facts: PanelMarketFacts,
+  facts: TallFacts,
 ): { readonly count: number; readonly lowM: number } | null {
   const tall = rows.filter((row) => standsTall(row, facts));
   if (tall.length === 0) return null;

@@ -127,7 +127,7 @@ export function pickerViewOf(
     marks: catalog.marks,
     first: input.marksFirst[0] ?? null,
     asked: [...new Set([...input.marksFirst, ...input.marksAsked])],
-    unmarked: unmarkedOf(catalog, input.marksAsked),
+    unmarked: unmarkedOf(catalog, shelf, input.marksAsked),
     technologies: technologiesOf(shelf),
     missing: card === null ? [] : PANEL_NUMBERS.filter((fact) => card.spec[fact] === null),
     filled: Object.keys(input.state.filled[card?.key ?? ''] ?? {}) as PanelNumber[],
@@ -138,8 +138,17 @@ const technologiesOf = (shelf: readonly PanelOffered[]): readonly string[] => [
   ...new Set(shelf.flatMap((panel) => panel.spec.technology ?? [])),
 ];
 
-/** The mark the market asks for that not one panel carries, once each was counted. */
-const unmarkedOf = (catalog: PanelCatalog, asked: readonly string[]): string | null =>
-  asked.find((scheme) =>
-    catalog.marks.some((mark) => mark.scheme === scheme && mark.count === 0),
+/**
+ * The mark the market asks for that not one panel carries, once each was counted: nor the design's own,
+ * which stands on the shelf with the marks it was placed with.
+ */
+const unmarkedOf = (
+  catalog: PanelCatalog,
+  shelf: readonly PanelOffered[],
+  asked: readonly string[],
+): string | null =>
+  asked.find(
+    (scheme) =>
+      catalog.marks.some((mark) => mark.scheme === scheme && mark.count === 0) &&
+      !shelf.some((panel) => panel.marks.includes(scheme)),
   ) ?? null;

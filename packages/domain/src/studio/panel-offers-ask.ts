@@ -48,6 +48,21 @@ function liftedTo({ document, scene, panel }: AskedOn, rooms: RoofRooms, ask: Ro
   return by <= 0 || lowM > panel.walkUnderMaxM + 1e-9 ? null : lowM;
 }
 
+/** A roof is laid again for each height its rows may stand at, so few are tried. */
+const HEIGHTS_MOST = 3;
+
+/**
+ * The heights tried over a roof's things: each its own, or with more of them than a layout has time for,
+ * the things of near heights together under the highest of them.
+ */
+function heightsTaken(heights: readonly number[]): readonly number[] {
+  const sorted = [...new Set(heights)].sort((a, b) => a - b);
+  const steps = sorted.slice(1).map((metres, i) => ({ i, metres: metres - (sorted[i] as number) }));
+  const widest = steps.sort((a, b) => b.metres - a.metres).slice(0, HEIGHTS_MOST - 1);
+  const ends = new Set([...widest.map(({ i }) => i), sorted.length - 1]);
+  return sorted.filter((_, i) => ends.has(i));
+}
+
 /** The heights a roof's low edges may stand at. */
 export function lowsOn(
   input: AskedOn,
@@ -67,7 +82,7 @@ export function lowsOn(
   // Each thing by its own height: a row over a low unit stands low. The lowest comes first, so a row
   // stands no higher than it has to.
   const whole = (metres: number) => Math.ceil(metres * 100 - 1e-6) / 100;
-  const lows = over.map(whole).filter((metres) => metres > whole(own));
+  const lows = heightsTaken(over.map(whole).filter((metres) => metres > whole(own)));
   const asked = ask.overLowM === undefined ? lows : lows.filter((low) => low === ask.overLowM);
   return [...new Set([whole(own), ...asked])].sort((a, b) => a - b);
 }

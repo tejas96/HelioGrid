@@ -11,6 +11,9 @@ import { OBJECT_KIND_FACTS, type ObjectKind, objectKindOf } from './site-objects
 /** The budget the things keep to together; the roofs and the map have their own. */
 export const OBJECT_DRAW_CALLS_MAX = 150;
 export const OBJECT_TRIANGLES_MAX = 300_000;
+/** What a design's panels may take of that, however many they are (`StudioPanelRows`). */
+export const PANELS_DRAW_COST: ObjectDrawCost = { calls: 10, triangles: 100_000 };
+const NO_PANELS: ObjectDrawCost = { calls: 0, triangles: 0 };
 /** The trees drawn in full; the rest cast their shade and are not drawn. */
 export const OBJECT_TREES_FULL = 6;
 
@@ -97,9 +100,16 @@ function firstLooks(order: readonly ObjectToDraw[]): Map<string, ObjectDrawn> {
   return drawn;
 }
 
-const overBudget = (order: readonly ObjectToDraw[], drawn: ReadonlyMap<string, ObjectDrawn>) => {
+const overBudget = (
+  order: readonly ObjectToDraw[],
+  drawn: ReadonlyMap<string, ObjectDrawn>,
+  panels: ObjectDrawCost,
+) => {
   const cost = objectDrawCostOf(order, drawn);
-  return cost.calls > OBJECT_DRAW_CALLS_MAX || cost.triangles > OBJECT_TRIANGLES_MAX;
+  return (
+    cost.calls + panels.calls > OBJECT_DRAW_CALLS_MAX ||
+    cost.triangles + panels.triangles > OBJECT_TRIANGLES_MAX
+  );
 };
 
 /** Every thing of one kind at one look steps down together: a (model, level) group's calls go only when all of it does. */
@@ -120,17 +130,20 @@ const STEPS: readonly ObjectDrawn[] = ['lod0', 'lod1', 'lod2', 'box'];
 /**
  * Each thing's look, most important first: the 6 most important trees in full and the rest by
  * shade; every other model starts in full and, while the budget is passed, the least important
- * steps down a level, then to its plain box — so the plan never passes the budget.
+ * steps down a level, then to its plain box — so the plan never passes the budget, the panels' part
+ * of it left to them where the design holds any.
  */
 export function objectDrawPlanOf(
   things: readonly ObjectToDraw[],
+  hasPanels: boolean,
 ): ReadonlyMap<string, ObjectDrawn> {
   const order = [...things].sort((a, b) => a.rank - b.rank);
   const drawn = firstLooks(order);
+  const panels = hasPanels ? PANELS_DRAW_COST : NO_PANELS;
   for (let step = 0; step < STEPS.length - 1; step += 1) {
     const from = STEPS[step] as ObjectDrawn;
     const to = STEPS[step + 1] as ObjectDrawn;
-    for (let i = order.length - 1; i >= 0 && overBudget(order, drawn); i -= 1) {
+    for (let i = order.length - 1; i >= 0 && overBudget(order, drawn, panels); i -= 1) {
       const thing = order[i] as ObjectToDraw;
       if (drawn.get(thing.id) === from)
         kindStepped(order, drawn, objectKindOf(thing.kind), from, to);

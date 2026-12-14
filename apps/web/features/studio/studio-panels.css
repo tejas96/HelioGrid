@@ -1,5 +1,4 @@
-/* The Panels step at the foot (`T-M05-004`): its cards — the layout, the picker, one part at a time —
-   and the pill that says the design's panels in one line. */
+/* The Panels step at the foot (`T-M05-004`): its cards — the layout, the picker, one part at a time. */
 .hg-panels-card {
   grid-row: 2 / -1;
   grid-column: 1 / -1;
@@ -53,7 +52,15 @@
   align-items: center;
   gap: var(--sp-2);
   min-inline-size: 0;
-  padding-inline-start: var(--sp-1);
+}
+
+/* One line down the card's start: its title, its numbers and its pictures. */
+.hg-panels-card :is(.hg-sheet-row-head, .hg-sheet-row-body) {
+  padding-inline: 0;
+}
+
+:is(.hg-panels-card[data-part="safety"], .hg-panels-add) .hg-studio-panel-head {
+  padding-inline-start: 0;
 }
 
 .hg-panels-names {
@@ -87,6 +94,11 @@
   gap: var(--sp-2);
 }
 
+/* A button with no ground of its own starts where the card's words do. */
+.hg-panels-foot > .hg-button:first-child {
+  margin-inline-start: calc(-1 * var(--sp-3));
+}
+
 .hg-panels-acts {
   display: flex;
   align-items: center;
@@ -94,98 +106,11 @@
   margin-inline-start: auto;
 }
 
-/* The pill at rest: which panel, how many, what size. On a wide screen it stands on the tools' own
-   line; a phone has no room there, so it stands over them. */
-@media (width >= 968px) {
-  .hg-studio-bar:has(.hg-panels-pill, .hg-row-bar) {
-    grid-row: 2 / -1;
-    align-self: end;
-  }
-}
-
-.hg-panels-pill {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  min-block-size: var(--studio-piece);
-  padding-inline-end: var(--sp-3);
-  color: var(--text-primary);
-  font-size: var(--fs-body-sm);
-}
-
-.hg-panels-pill-part {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  padding: var(--sp-1) var(--sp-2);
-  border-radius: var(--r-pill);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.hg-panels-pill-total {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-}
-
-.hg-panels-pill-part b {
-  font-weight: var(--fw-medium);
-}
-
-.hg-panels-pill-rule {
-  inline-size: var(--hg-studio-line);
-  block-size: var(--sp-5);
-  background: var(--line-strong);
-}
-
-.hg-panels-none {
-  padding-inline: var(--sp-3) var(--sp-1);
-}
-
-/* In the step list: what waits there for a person's look. */
-.hg-studio-step-check {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1);
-  color: var(--text-secondary);
-  font-size: var(--fs-caption);
-  white-space: nowrap;
-}
-
-.hg-studio-step-check::before {
-  inline-size: var(--sp-2);
-  block-size: var(--sp-2);
-  border-radius: var(--r-pill);
-  background: var(--warning);
-  content: "";
-}
-
-/* Panels that wait for an answer. */
-.hg-panels-none[data-warns="true"] > svg {
-  color: var(--warning-text);
-}
-
-.hg-panels-pill-count {
-  display: flex;
-  gap: var(--sp-2);
-}
-
-.hg-panels-pill-energy {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  transition: opacity var(--dur-base) var(--ease-standard);
-}
-
-/* Worked out again after a change: the last figure stands, quiet, until the new one is in. */
-.hg-panels-pill-energy[data-coming="true"] {
-  opacity: 0.55;
-}
-
-@media (hover: hover) {
-  button.hg-panels-pill-part:hover {
-    background: var(--fill);
-  }
+/* A card of the Panels step is read line by line and pressed: the glass holds back the lines of the map
+   under it, and lets only a little of its colour through. */
+.hg-studio-glass.hg-panels-card:not([data-part="safety"], [data-at="foot"]) {
+  /* biome-ignore lint/plugin/raw-white-css: the glass's own colour, nearly solid, as the panels above are */
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
 }
 
 @media (width < 968px) {
@@ -196,55 +121,20 @@
     inline-size: 100%;
   }
 
-  .hg-panels-pill {
-    gap: var(--sp-1);
-    padding-inline-end: var(--sp-2);
-  }
-
-  .hg-panels-none {
-    padding-inline: var(--sp-3) var(--sp-1);
-  }
-
-  .hg-panels-pill-total {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0;
-    line-height: 1.3;
-  }
-
-  .hg-panels-pill-energy {
-    font-size: var(--fs-caption);
-    color: var(--text-secondary);
-  }
-
-  /* A very big site's numbers take a line each, and never go under the zoom buttons. */
-  .hg-panels-pill-count {
-    flex-wrap: wrap;
-    column-gap: var(--sp-2);
-    row-gap: 0;
-  }
-
-  .hg-panels-pill-part {
-    min-inline-size: 0;
-  }
-
   .hg-panels-card[data-part="notice"],
   .hg-panels-card[data-part="notice"][data-wide="true"] {
     inline-size: 100%;
   }
 
+  /* As many in a row as fit, each as wide as its share; the main one last, under the thumb. */
   .hg-panels-card[data-part="notice"] .hg-panels-acts {
-    display: grid;
     flex: 1;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
   }
 
-  /* Two in a row, the main one last, under the thumb. */
-  .hg-panels-card[data-wide="true"] .hg-panels-acts {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .hg-panels-card[data-wide="true"] .hg-panels-acts > :last-child:nth-child(odd) {
-    grid-column: 2;
+  .hg-panels-card[data-part="notice"] .hg-panels-acts > * {
+    flex: 1 1 auto;
   }
 }
 

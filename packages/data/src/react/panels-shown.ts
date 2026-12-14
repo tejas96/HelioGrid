@@ -1,5 +1,6 @@
 import {
   type GroundPoint,
+  type GroundShape,
   type ModelPoint,
   type PanelFault,
   type PanelKind,
@@ -46,8 +47,11 @@ function rowShown(
   if (roof === undefined || size === null) return null;
   const surface = rowSurfaceOf(scene, roof, row.at);
   const model = rowModelOf(row, rowLayOf(row, size, surface.ground), surface);
-  const { kind, way, hold } = row;
-  return { id, kind, look, way, hold, size, model, cut: NONE, shut: NONE };
+  const { kind, way, hold, gap } = row;
+  return {
+    ...{ id, kind, look, way, hold, size, model },
+    ...{ gapM: gap.metres, cut: NONE, shut: NONE },
+  };
 }
 
 /** The rows drawn on the roofs of `document`, as `scene` stands them. */
@@ -131,14 +135,15 @@ function litOf(
   const roof = document.roofs.findIndex(({ id }) => id === place.on);
   if (roof < 0) return [];
   const { deck } = rowSurfaceOf(scene, roof, place.at);
-  const onto = (at: GroundPoint) => ({
-    ...at,
-    up: deck.a + deck.b * at.east + deck.c * at.north,
-  });
-  return place.ground.map(({ outer, holes }) => ({
-    outer: outer.map(onto),
-    holes: holes.map((hole) => hole.map(onto)),
-  }));
+  return place.ground.map((piece) =>
+    groundAt(piece, ({ east, north }) => deck.a + deck.b * east + deck.c * north),
+  );
+}
+
+/** A flat piece of ground laid at its height. */
+function groundAt({ outer, holes }: GroundShape, upOf: (at: GroundPoint) => number): LitGround {
+  const onto = (at: GroundPoint) => ({ ...at, up: upOf(at) });
+  return { outer: outer.map(onto), holes: holes.map((hole) => hole.map(onto)) };
 }
 
 /** One row as it stands now, with its panel of the design; for the one in hand. */
@@ -238,8 +243,8 @@ export function panelsDrawnOf(
     stays: card === null ? null : staysOf([...placed, ...offered], offer.stays),
     picked: beside.size === 0 ? [] : placed.filter(({ id }) => beside.has(id)).flatMap(rowOutline),
     placing: card?.view.status === 'placing' ? platesOf(roofs, shown, scene) : [],
-    walked: (ways ?? []).flatMap((way) =>
-      way.strips.map((strip) => ({ strip, upM: topOf(way.on) })),
+    walked: (ways ?? []).flatMap(({ on, floor }) =>
+      floor.map((piece) => groundAt(piece, () => topOf(on))),
     ),
     waysUp:
       ways === null && card === null

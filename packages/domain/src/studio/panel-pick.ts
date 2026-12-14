@@ -1,6 +1,6 @@
 import type { GroundPoint } from './ground';
 import { givenAt, type PickedPanel } from './panel-layout';
-import { cellPlace, filledCells, panelMiddle, type RowLay } from './panel-rows';
+import { cellPlace, columnOf, filledCells, panelMiddle, type RowLay } from './panel-rows';
 import { type RowSun, sunWithRows } from './panel-sun';
 import type { PanelRow } from './panels';
 
@@ -68,10 +68,9 @@ function scoreOf(table: Table, near: GroundPoint | null, roofs: ReadonlySet<stri
 function cellsInOrder({ row, lay }: OrderRow, near: GroundPoint | null): readonly number[] {
   const cells = filledCells(row);
   const perSide = lay.across * lay.tiers;
-  // The second side of a tent counts from its own left: its places stand the other way round.
   const spotOf = (cell: number) => {
-    const { side, tier, place } = cellPlace(lay, cell);
-    return { side, tier, place: side === 0 ? place : lay.across - 1 - place };
+    const { side, tier } = cellPlace(lay, cell);
+    return { side, tier, place: columnOf(row, lay, cell) };
   };
   const ends = [0, lay.across - 1].map((cell) => panelMiddle(row, lay, cell));
   const far = (at: GroundPoint | undefined) =>

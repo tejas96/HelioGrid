@@ -30,6 +30,8 @@ export interface Counted {
   readonly perPanel: number | null;
   readonly fits: number;
   readonly count: number;
+  /** The number the same want comes to on another layout. */
+  readonly countOn: (layout: PanelLayout) => number;
   readonly need: PanelNeed;
 }
 

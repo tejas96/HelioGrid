@@ -1,4 +1,5 @@
 import { footAlone, footBeside, type PanelKind, type PanelsStepState } from '@heliogrid/domain';
+import type { ShutView } from './panel-place-view';
 import type { PanelsScreen } from './panels-screen-view';
 import type { CardNow } from './use-panel-card';
 import type { CutNow } from './use-panel-cut';
@@ -10,13 +11,17 @@ import type { PanelsPlace } from './use-panels-place';
 export const kindOnOffer = (asked: readonly ({ readonly kind: PanelKind | null } | null)[]) =>
   asked.find((one) => one?.kind != null)?.kind ?? null;
 
-/** The line about the roof at the foot, and how many nobody can reach. */
-export const groundShown = ({
-  why,
-  way,
-  shutCount,
-}: PanelsPlace): Pick<PanelsScreen, 'why' | 'way' | 'shutCount'> => ({
-  ...{ way, shutCount },
+const NONE_SHUT: ShutView = { shut: 0, things: [] };
+
+/** Panels and things together. */
+export const shutMany = ({ shut, things }: ShutView): number => shut + things.length;
+
+/** The line about the roof at the foot, and how many nobody can reach, while that is still to be said. */
+export const groundShown = (
+  { why, way, shut }: PanelsPlace,
+  shutLeft: number,
+): Pick<PanelsScreen, 'why' | 'way' | 'shut'> => ({
+  ...{ way, shut: shutMany(shut) === shutLeft ? NONE_SHUT : shut },
   why: why?.view ?? null,
 });
 

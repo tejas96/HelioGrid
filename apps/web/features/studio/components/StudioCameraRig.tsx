@@ -8,6 +8,7 @@ import { memo, type RefObject, useEffect, useRef } from 'react';
 import { Fog, type PerspectiveCamera, Vector3 } from 'three';
 import { useCameraFraming } from '../hooks/use-camera-framing';
 import { useCameraHands } from '../hooks/use-camera-hands';
+import type { ChromeRoom } from '../hooks/use-chrome-room';
 import { useGlidingMiddle, useLookHeight } from '../hooks/use-gliding-middle';
 import { useStudioWheel } from '../hooks/use-studio-wheel';
 import { useSunView } from '../hooks/use-sun-view';
@@ -65,7 +66,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   sun,
 }: {
   view: StudioView;
-  free: { readonly top: number; readonly bottom: number };
+  free: ChromeRoom;
   still: boolean;
   /** The view stays still as the bars change (drawing, Roofs, the picker) while `clear` is in sight. */
   heldView: StudioScreen['heldView'];
@@ -272,16 +273,9 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   const poseSun = (frame: SunFrame, move: boolean) => {
     const rig = controls.current;
     if (rig === null) return;
-    const pose = sunViewIn(frame, size, free, box);
-    flyTo(rig, {
-      distance: pose.distance,
-      going: pose.distance,
-      at: new Vector3(pose.at.east, pose.at.upM, -pose.at.north),
-      tilt: pose.tilt,
-      turn: pose.turn,
-      move,
-      fade: true,
-    });
+    const { at, distance, tilt, turn } = sunViewIn(frame, size, free, box);
+    const look = new Vector3(at.east, at.upM, -at.north);
+    flyTo(rig, { distance, going: distance, at: look, tilt, turn, move, fade: true });
   };
 
   // The page's own controls: each moves the camera as a gesture would, inside the same limits.

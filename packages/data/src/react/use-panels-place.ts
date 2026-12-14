@@ -20,7 +20,7 @@ import type { RoofAsk } from '@heliogrid/domain/studio-kernel';
 import { useMemo } from 'react';
 import { kwhPerPanelOf } from './panel-card-of';
 import { type PanelOffered, panelKindFrom, panelSized } from './panel-kind-of';
-import type { WayView } from './panel-place-view';
+import type { ShutView, WayView } from './panel-place-view';
 import { type WhyNow, type WhyWants, whyNowOf, whyWantsOf } from './panel-why-of';
 import { roofAsksOf } from './panels-asks';
 import { wayUpOf } from './panels-total';
@@ -76,7 +76,7 @@ export interface PanelsPlace {
   readonly why: WhyNow | null;
   readonly way: WayView | null;
   /** How many panels and things nobody can reach, as last worked out. */
-  readonly shutCount: number;
+  readonly shut: ShutView;
 }
 
 /** The layouts the open reason's button is worked out from. */
@@ -108,11 +108,10 @@ export function panelsPlaceOf(input: {
     place === null || asked === null || document === null
       ? null
       : whyNowOf({ place, asked, document, wants, layoutOf, perPanel });
-  const shutOf = (way: RoofWay) => way.shut.length + way.shutThings.length;
   return {
     ...{ place, why },
     way: state.foot?.kind === 'way' ? wayOf(ways, document) : null,
-    shutCount: (ways.last ?? []).reduce((sum, way) => sum + shutOf(way), 0),
+    shut: shutIn(ways.last ?? [], document),
   };
 }
 
@@ -129,24 +128,25 @@ export const takesOf = (ways: readonly RoofWay[]): readonly PanelFault[] =>
 /** On a flat roof the rows stand level; a way is walked on no other. */
 export const LEVEL = (): RowGround => ({ slopeDeg: 0, downDeg: 0 });
 
+/** What nobody can reach on any roof. */
+function shutIn(ways: readonly RoofWay[], document: StudioDocument | null): ShutView {
+  const things = document === null ? [] : objectsOf(document);
+  const shut = new Set(ways.flatMap((way) => way.shutThings));
+  return {
+    shut: ways.reduce((sum, way) => sum + way.shut.length, 0),
+    things: things.flatMap(({ id, kind }) => (shut.has(id) ? [objectKindOf(kind)] : [])),
+  };
+}
+
 function wayOf({ now, last }: PanelWays, document: StudioDocument | null): WayView {
   const ways = last ?? [];
   const shut = shutOn(ways);
   const rows = document?.panels?.rows ?? NO_ROWS;
-  const things = new Map(
-    (document === null ? [] : objectsOf(document)).map((one) => [one.id, one]),
-  );
   const apart = shut.length > 0 && shut.every((way) => way.apart !== null);
   const takes = document === null ? 0 : takenOutCount(document, takesOf(ways), LEVEL);
   return {
     looking: now === null,
-    shut: shut.reduce((sum, way) => sum + way.shut.length, 0),
-    things: shut.flatMap((way) =>
-      way.shutThings.flatMap((id) => {
-        const thing = things.get(id);
-        return thing === undefined ? [] : [objectKindOf(thing.kind)];
-      }),
-    ),
+    ...shutIn(ways, document),
     noWayUp: ways.some((way) => way.noWayUp && rows.some((row) => row.on === way.on)),
     opens: apart ? { kind: 'apart' } : takes > 0 ? { kind: 'take', count: takes } : null,
   };

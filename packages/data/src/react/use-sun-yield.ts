@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { queryKeys } from '../cache/keys';
 import { useRepositories } from './context';
-import { useRead } from './read';
+import { failedBefore, useRead } from './read';
 import { useTenantId } from './use-tenant-id';
 
 /**
@@ -47,7 +47,8 @@ export function useSunYield(designId: string, wanted: boolean): SunYieldRead {
     return () => clearTimeout(timer);
   }, [wait, refetch]);
   const coming = wanted && (read.kind === 'loading' || wait !== undefined);
+  // Nothing has answered yet, nor failed: a layout waits for this alone, never for a retry.
   // The same answer while nothing in it changes: what is worked out from it is worked out once.
-  const first = wanted && read.kind === 'loading';
+  const first = wanted && read.kind === 'loading' && !failedBefore(query);
   return useMemo(() => ({ value, coming, first }), [value, coming, first]);
 }

@@ -39,12 +39,16 @@ export interface WhyView {
   readonly working: boolean;
 }
 
-/** The way a person walks: whether it reaches everything, and what opens it. */
-export interface WayView {
-  /** Not worked out yet. */
-  readonly looking: boolean;
+/** What nobody can reach: how many placed panels, and the things. */
+export interface ShutView {
   readonly shut: number;
   readonly things: readonly ObjectKind[];
+}
+
+/** The way a person walks: whether it reaches everything, and what opens it. */
+export interface WayView extends ShutView {
+  /** Not worked out yet. */
+  readonly looking: boolean;
   /** Nobody showed where people come up onto a roof with panels. */
   readonly noWayUp: boolean;
   /** The rows have room to move apart; else how many panels come out. */

@@ -6,7 +6,6 @@ import {
   type PanelKind,
   type PanelLayout,
   type PanelLie,
-  pairedCount,
   type RoofName,
   type RoofOffer,
   type RoofOfferSide,
@@ -51,15 +50,14 @@ export const energyOf = (
 export function picturesOf(input: {
   readonly lies: readonly { readonly lie: PanelLie; readonly layout: LayoutRead }[];
   readonly picked: PanelLie;
-  readonly count: number;
+  /** How many panels the card would show on a layout: what a tap on its picture gives. */
+  readonly countOn: (layout: PanelLayout) => number;
   readonly kind: PanelKind;
   readonly kwhPerPanel: number | null;
 }): readonly LiePicture[] {
-  const { lies, picked, count, kind, kwhPerPanel } = input;
+  const { lies, picked, countOn, kind, kwhPerPanel } = input;
   const worth = lies.map(({ layout }) =>
-    typeof layout === 'string'
-      ? null
-      : (layout.worthAfter[Math.min(count, layout.order.length)] ?? 0),
+    typeof layout === 'string' ? null : (layout.worthAfter[countOn(layout)] ?? 0),
   );
   const bestLie = mostEnergyOf(
     lies.map(({ lie }, i) => ({ lie, worth: worth[i] ?? null })),
@@ -69,7 +67,7 @@ export function picturesOf(input: {
     const best = lie === bestLie;
     if (typeof layout === 'string') return { lie, picked: lie === picked, laid: null, best };
     const fits = layout.order.length;
-    const shown = pairedCount(layout, Math.min(count, fits), false);
+    const shown = countOn(layout);
     return {
       lie,
       picked: lie === picked,

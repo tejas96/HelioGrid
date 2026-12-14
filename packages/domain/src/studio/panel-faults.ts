@@ -27,7 +27,7 @@ import {
 } from './panel-rows';
 import { thingBox } from './panel-thing-box';
 import type { PanelRow } from './panels';
-import { opensUp, type PanelFault, type PanelFaultWhy } from './panels-cut';
+import { keepsItsSky, type PanelFault, type PanelFaultWhy } from './panels-cut';
 import { planeOf } from './roof-cuts';
 import { type RoofFacts, roofMaterialNow, roofShapeNow } from './roof-levels';
 import { materialTakesPanels } from './roof-material';
@@ -172,7 +172,7 @@ function thingUnder(input: FaultInput, read: RoofRead, placed: Placed, quad: Qua
   const lowM = placed.row.low.metres;
   const met = read.things.find(({ object, ring, round }) => {
     const clearM = object.height.metres + input.panel.overLidM;
-    if (!opensUp(object) && lowM >= clearM - OVERLAP_M) return false;
+    if (!keepsItsSky(object) && lowM >= clearM - OVERLAP_M) return false;
     return ringsMeet(quad, ring) && (!round || roundMeets(quad, ring));
   });
   return met?.object.id ?? null;

@@ -3,6 +3,7 @@ import {
   type CountedLayout,
   kwBeside,
   materialFragile,
+  type PanelKind,
   type PanelLayout,
   type PanelLineSaid,
   type PanelMarketFacts,
@@ -102,8 +103,9 @@ export function linesOf(input: {
   readonly marksFirst: readonly string[];
   readonly document: StudioDocument;
   readonly roofFacts: RoofFacts;
-  /** The rows on offer. */
+  /** The rows on offer, and the panel they are laid with; a row that stays names its own. */
   readonly rows: readonly RowDraft[];
+  readonly kind: PanelKind | null;
   readonly standingKw: number;
 }): readonly PanelLineSaid[] {
   const { layout, count, panel, need, facts, document, rows } = input;
@@ -123,7 +125,11 @@ export function linesOf(input: {
     openEdge: used.some((roof) => roof.openEdge),
     wallUnchecked: used.filter((roof) => roof.wallUnchecked && !roof.openEdge).map(({ on }) => on),
     shut: used.reduce((sum, roof) => sum + roof.shut, 0),
-    tall: tallIn(rows, facts),
+    tall: tallIn(rows, {
+      facts,
+      kinds: panelsOf(document).kinds.concat(input.kind ?? []),
+      among: rows,
+    }),
     lifeline: used.some((roof) => roof.sides.length > 0 && !lifelined.has(roof.on)),
     wind: rows.some((row) => BY_WEIGHT.has(row.hold)),
     flatOnLevel: used.some((roof) => roof.hold === 'flat_on' && roof.sides.length === 0),

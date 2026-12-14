@@ -36,16 +36,18 @@ export interface PanelFault {
   readonly with?: string;
 }
 
-/** Nothing ever stands over these, however high: they open to the sky, and a water heater needs its sun. */
+/** Nothing ever stands over these, however high: they open to the sky. */
 export const OPENS_UP: ReadonlySet<string> = new Set([
   'roof_hatch',
   'skylight',
   'turbo_vent',
   'vent_pipe',
   'chimney',
-  'solar_heater',
 ]);
 export const opensUp = (object: SiteObject): boolean => OPENS_UP.has(objectKindOf(object.kind));
+/** Nothing stands over it: it opens to the sky, or, as a water heater, it needs the sun itself. */
+export const keepsItsSky = (object: SiteObject): boolean =>
+  opensUp(object) || objectKindOf(object.kind) === 'solar_heater';
 
 /** The panels that no longer fit, as one question asks of them. */
 export interface PanelsCut {
@@ -168,7 +170,7 @@ export function lowOver(
   facts: Pick<PanelMarketFacts, 'overLidM' | 'walkUnderMaxM'>,
 ): number | null {
   const object = objectsOf(document).find((each) => each.id === thing);
-  if (object === undefined || opensUp(object)) return null;
+  if (object === undefined || keepsItsSky(object)) return null;
   const lowM = Math.ceil((object.height.metres + facts.overLidM) * CM) / CM;
   return lowM <= facts.walkUnderMaxM ? lowM : null;
 }

@@ -53,6 +53,7 @@ export function StudioPanelsRows({
       ref={footRef}
       className={`hg-studio-glass ${at === 'foot' ? 'hg-panels-card' : 'hg-studio-view-panel'} hg-panels-rows`}
       data-at={at}
+      data-side-room={at === 'beside' ? '' : undefined}
       aria-labelledby={title}
     >
       <div className="hg-objects-list-top">

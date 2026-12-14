@@ -3,6 +3,7 @@ import { type ObjectShown, objectSizeHandles } from '@heliogrid/data/react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import { type Group, Vector3 } from 'three';
+import type { ChromeRoom } from '../hooks/use-chrome-room';
 import { clearOfKnob, figureOf, outFrom } from './object-gap-figures';
 import type { ObjectsInScene } from './objects-bar-note';
 import { flatFootprintOf, footprintOf } from './objects-flat-shapes';
@@ -24,8 +25,8 @@ const EDGE_PX = 8;
 /** The knob's half width on the page, and a gap figure's half size, which the bar keeps clear of. */
 const KNOB_HALF_PX = 16;
 const FIGURE_HALF_PX = { across: 32, down: 12 } as const;
-/** A tag's half width on the page: a tag that would cover a gap figure, the knob or a tag steps aside. */
-const TAG_HALF_PX = 12;
+/** Half of a tag's picture on the page: one that would cover a gap figure, the knob or a tag steps aside. */
+const TAG_HALF_PX = 7;
 /** A tag stands just over its thing, as Reslink's does, so the thing's shape stays in sight. */
 const TAG_GAP_PX = 2;
 
@@ -43,6 +44,14 @@ function standAt(node: HTMLElement, at: Point | null) {
   node.dataset.hidden = String(at === null);
   if (at !== null) node.style.transform = `translate(${at.x}px, ${at.y}px) translate(-50%, -50%)`;
 }
+
+/** The part at the map's foot, as a box no tag may touch. */
+const footBox = ({ left, right, tall }: NonNullable<ChromeRoom['foot']>, height: number): Box => ({
+  x: (left + right) / 2,
+  y: height - tall / 2,
+  halfX: (right - left) / 2,
+  halfY: tall / 2,
+});
 
 /** Whether every point lies past one edge of the map: the thing is out of sight. */
 const outside = (
@@ -82,7 +91,7 @@ export function ObjectsFollower({
   objects: ObjectsInScene;
   screen: SceneScreen;
   /** The room the bars take at the map's top and foot, in CSS pixels. */
-  free: { readonly top: number; readonly bottom: number };
+  free: Pick<ChromeRoom, 'top' | 'bottom' | 'foot'>;
 }) {
   const anchor = useRef<Group>(null);
   const latest = useRef({ objects, free, byId: new Map<string, ObjectShown>() });
@@ -124,6 +133,8 @@ export function ObjectsFollower({
       halfY: FIGURE_HALF_PX.down,
     }));
     if (knob !== null) taken.push({ ...knob, halfX: KNOB_HALF_PX, halfY: KNOB_HALF_PX });
+    // The part at the foot is glass: a tag under it would shine through beside its buttons.
+    if (room.foot !== null) taken.push(footBox(room.foot, size.height));
     placeTags(nodes.tags, { byId, flat: now.flat, at }, taken);
     if (picked === undefined || nodes.bar === null) return;
     // The bar's size, read once as it comes and kept by the page as it changes (`useBarSize`).

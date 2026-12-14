@@ -139,12 +139,13 @@ function laidIn(work: OfferWork, rooms: RoofRooms, room: PanelRoom, ask: RoofAsk
   const wayM = wayNow(work.input);
   const lows = lowsOn(work.input, rooms, ask, hold);
   const more = acrossOf(work, room, hold, turnDeg);
+  const kinds = [...(document.panels?.kinds ?? []), kind];
   return roomLaid({
     ...{ kind, hold, lie: ask.lie, flatOn, turnDeg, lows, facts: panel, wayM },
     room: ask.within === undefined ? room : roomWithin(room, ask.within),
     ...(ask.way === undefined ? {} : { way: ask.way }),
     winterGap: work.winterGap,
-    more: [...more, ...roundRows(ask.stays ?? [], [...(document.panels?.kinds ?? []), kind], wayM)],
+    more: [...more, ...roundRows(ask.stays ?? [], kinds, room.ground, wayM)],
     sun: sunMapOf(work, room, Math.min(...lows)),
     shady: ask.shady === true,
     closer: ask.closer === true,
@@ -266,12 +267,7 @@ function roofLaid(work: OfferWork, rooms: RoofRooms, ask: RoofAsk, kind: PanelKi
       return { ...each, row, lay: rowLayOf(row, size, each.ground) };
     });
   });
-  const roof = {
-    ...none,
-    noWayUp: way.noWayUp,
-    shut: way.shut.length,
-  };
-  return { standing, roof };
+  return { standing, roof: { ...none, noWayUp: way.noWayUp, shut: way.shut.length } };
 }
 
 /** The layout of the roofs asked for, whole: every panel that fits, and the order they come in. */

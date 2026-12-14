@@ -35,7 +35,7 @@ const LINE = {
   noMark: /*i18n*/ { id: 'This panel has no {mark} mark. Net metering needs one.' },
   noIncentive: /*i18n*/ { id: 'No {mark} mark. The subsidy asks for one.' },
   loadUp: /*i18n*/ { id: 'The load goes from {from} to {to} kW. The fixed charge can go up.' },
-  side: /*i18n*/ { id: 'This side gets {percent} % of the best sun.' },
+  side: /*i18n*/ { id: 'This side gets {percent}\u00a0% of the best sun.' },
   ladder: /*i18n*/ { id: 'Cleaning needs a ladder or a walkway.' },
   flatRain: /*i18n*/ { id: 'Rain does not clean a flat panel.' },
   wayUp: /*i18n*/ { id: 'Show where people come up' },

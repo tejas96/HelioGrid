@@ -45,7 +45,7 @@ const CARD = {
   energyComing: /*i18n*/ { id: '{size} · working out the energy…' },
   energyNone: /*i18n*/ { id: '{size} · energy is not known here' },
   coversBill: /*i18n*/ { id: 'Covers the units in a {bill} bill' },
-  coversPart: /*i18n*/ { id: 'Covers {percent} % of the units in a {bill} bill' },
+  coversPart: /*i18n*/ { id: 'Covers {percent}\u00a0% of the units in a {bill} bill' },
   atTariff: /*i18n*/ { id: '{covers}, at about {tariff} a unit' },
   insideLoad: /*i18n*/ { id: 'Stays inside the {kw} kW load' },
   wholeRoof: /*i18n*/ { id: 'The whole roof' },
@@ -68,7 +68,7 @@ const CARD = {
   noFitNone: /*i18n*/ { id: 'The edge gap is {gap}, so no room is left. A panel needs {need}.' },
   noFitThings: /*i18n*/ { id: 'What stands on the roof leaves no place for two panels.' },
   noFitShade: /*i18n*/ { id: 'This roof is in the shade' },
-  noFitShadeWhy: /*i18n*/ { id: 'Every place on it gets less than {percent} % of its sun.' },
+  noFitShadeWhy: /*i18n*/ { id: 'Every place on it gets less than {percent}\u00a0% of its sun.' },
   useShady: /*i18n*/ { id: 'Use shady places' },
   changeInRoof: /*i18n*/ { id: 'Change in Roof' },
   changeInObjects: /*i18n*/ { id: 'Change in Objects' },
@@ -76,7 +76,7 @@ const CARD = {
   failedWhy: /*i18n*/ { id: 'Something went wrong while placing them.' },
   side: /*i18n*/ { id: '{roof} · {side}' },
   sideFits: /*i18n*/ { id: '{count, plural, one {# fits} other {# fit}}' },
-  sideSun: /*i18n*/ { id: '{percent} % sun' },
+  sideSun: /*i18n*/ { id: '{percent}\u00a0% sun' },
   sides: /*i18n*/ { id: 'Sides of the roof' },
 } as const;
 

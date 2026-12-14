@@ -105,6 +105,7 @@ export function StudioPanelsSafety({ safety, ...facts }: SafetyFacts & { safety:
       ref={footRef}
       className="hg-studio-glass hg-panels-card"
       data-part="safety"
+      data-side-room={footRef === null ? '' : undefined}
       aria-labelledby={title}
     >
       <StudioPanelHead

@@ -71,7 +71,6 @@ function useRoofSuns(ground: PanelGround | null, shown: boolean) {
 /** The panels that get less than a share of their sun; a row a person locked keeps all of its own. */
 function shadyIn(suns: PanelSuns, document: StudioDocument, below: number): readonly PanelFault[] {
   return panelsOf(document).rows.flatMap((row) => {
-    if (row.locked === true) return [];
     const out = new Set(row.out);
     const shares = suns.byRow?.get(row.id)?.shares ?? [];
     return [...shares].flatMap((share, cell) =>
@@ -115,6 +114,13 @@ export function usePanelsSun(input: {
         : shadyIn(suns, document, below),
     [below, document, editable, suns],
   );
+  // A locked row keeps its panels: Remove leaves them, and the number under the limit still counts them.
+  const going = useMemo(() => {
+    const locked = new Set(
+      (document?.panels?.rows ?? []).flatMap((row) => (row.locked === true ? [row.id] : [])),
+    );
+    return locked.size === 0 ? shady : shady.filter(({ row }) => !locked.has(row));
+  }, [document, shady]);
   const view = useMemo(
     (): PanelsSunView | null =>
       open === null || document === null
@@ -124,10 +130,10 @@ export function usePanelsSun(input: {
             ...{ least: Math.round(SUN_RAMP_FROM * PERCENT), most: PERCENT },
             under: comingOf(suns) ? null : shady.length,
             count: panelsInRows(panelsOf(document).rows),
-            takes: shady.length === 0 ? 0 : takenOutCount(document, shady, groundUnder),
+            takes: going.length === 0 ? 0 : takenOutCount(document, going, groundUnder),
             waits: waitsOf(open.show === 'roof' ? roofs : { ...suns, coming: comingOf(suns) }),
           },
-    [open, document, roofs, suns, shady, groundUnder],
+    [open, document, roofs, suns, shady, going, groundUnder],
   );
 
   const maps = useMemo(
@@ -157,8 +163,8 @@ export function usePanelsSun(input: {
     showSun: (show) => dispatch({ type: 'sun_to', to: { show } }),
     sunBelow: (percent) => dispatch({ type: 'sun_to', to: { below: Math.round(percent) } }),
     removeShady: () => {
-      if (shady.length === 0) return;
-      input.commit((now) => panelsTakenOut(now, shady, groundUnder, aKey));
+      if (going.length === 0) return;
+      input.commit((now) => panelsTakenOut(now, going, groundUnder, aKey));
       dispatch({ type: 'sun_to', to: { spot: null } });
     },
   };

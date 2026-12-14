@@ -1,7 +1,7 @@
 import type { StudioDocument } from './document';
 import { type GroundPoint, savedPoint } from './ground';
 import {
-  PANEL_AREAS_READ_MAX,
+  PANEL_AREAS_MAX,
   PANEL_LINES_MAX,
   PANEL_RODS_MAX,
   type PanelLine,
@@ -76,7 +76,7 @@ export function areaAdded(
   area: { readonly id: string; readonly on: string; readonly corners: readonly GroundPoint[] },
 ): StudioDocument | null {
   const panels = panelsOf(document);
-  if (panels.keepFree.length >= PANEL_AREAS_READ_MAX) return null;
+  if (panels.keepFree.length >= PANEL_AREAS_MAX) return null;
   const made = { ...area, corners: area.corners.map(savedPoint) };
   return { ...document, panels: { ...panels, keepFree: [...panels.keepFree, made] } };
 }

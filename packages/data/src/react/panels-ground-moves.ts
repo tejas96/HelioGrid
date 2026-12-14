@@ -12,6 +12,7 @@ import {
 import { aKey } from '../client/creation-key';
 import { choiceOf } from './panels-asks';
 import type { PanelsCommit } from './panels-commit';
+import { shutMany } from './panels-foot-shown';
 import type { ChangeAt } from './panels-screen-view';
 import type { PlaceAsked } from './use-empty-place';
 import type { PanelWays } from './use-panel-ways';
@@ -121,6 +122,7 @@ export function placeGroundMoves(context: {
   return {
     whyAct,
     openWay: () => dispatch({ type: 'open_way' }),
+    leaveShut: () => dispatch({ type: 'shut_left', count: shutMany(now.shut) }),
     /** Opens the way: the rows move apart, else the fewest panels come out. */
     clearWay: () => {
       const found = ways.now ?? [];

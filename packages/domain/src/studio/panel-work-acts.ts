@@ -125,7 +125,8 @@ export function rowRaisedAt(
   thing: string,
 ): PanelRow | null {
   const lowM = lowOver(ready.design.document, thing, ready.design.panel);
-  if (lowM === null || lowM <= from.low.metres) return null;
+  // A roof that takes no bolt raises no row.
+  if (lowM === null || lowM <= from.low.metres || from.hold === 'weights') return null;
   const lifted: PanelRow = {
     ...from,
     hold: holdAt(from.hold, lowM),

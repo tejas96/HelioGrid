@@ -11,7 +11,6 @@ import {
   type RowDraft,
   rowsOffered,
   wantStanding,
-  wantStarted,
 } from '@heliogrid/domain';
 import { holdsFor, roofMountingOf } from '@heliogrid/domain/studio-kernel';
 import { besideOf, type Counted, figuresIn } from './panel-card-figures';
@@ -67,28 +66,29 @@ export function cardStartOf(input: CardInput, asks: CardAsks, layoutOf: LayoutOf
   if (typeof layout === 'string' || watt === null) return null;
   const need = needOf(input.subject, input.loadKw);
   const perPanel = kwhPerPanelOf(watt, input.sun.value?.kwhPerKwp ?? null);
-  return wantStarted(
-    panelStartOf(
-      need,
-      countedOf(layout, watt, perPanel, besideOf(input, asks)),
-      input.facts.loadRaise,
-    ),
+  return panelStartOf(
+    need,
+    countedOf(layout, watt, perPanel, besideOf(input, asks)),
+    input.facts.loadRaise,
   );
 }
 
 const NO_ROWS: readonly RowDraft[] = [];
 const NO_CHOICES: RoofChoices = {};
 
-/** The number a want comes to; one that has to reach the bill or the incentive's size goes up to a pair. */
+/**
+ * The number a want comes to on a layout; one that has to reach the bill or the incentive's size goes up
+ * to a pair, where the power company lets one more through.
+ */
 function countIn(
-  layout: PanelLayout | null,
+  layout: PanelLayout,
   want: PanelWant,
-  counted: Parameters<typeof countWanted>[1],
-  offKw: number,
+  { watt, offKw }: { readonly watt: number; readonly offKw: number },
 ): number {
-  const count = countWanted(want, counted, offKw, layout?.kept);
+  const count = countWanted(want, { fits: layout.order.length, watt }, offKw, layout.kept);
+  const most = 'most' in want ? (want.most ?? count + 1) : count + 1;
   const reaches = want.from === 'bill' || want.from === 'incentive';
-  return layout === null ? count : pairedCount(layout, count, reaches);
+  return pairedCount(layout, count, reaches && count < most);
 }
 
 function countedIn(input: CardInput, asks: CardAsks, layoutOf: LayoutOf): Counted {
@@ -98,10 +98,12 @@ function countedIn(input: CardInput, asks: CardAsks, layoutOf: LayoutOf): Counte
   const watt = input.panel?.spec.watt ?? 0;
   const fits = layout?.order.length ?? 0;
   const want = input.state.card.want ?? cardStartOf(input, asks, layoutOf);
+  const countOn = (on: PanelLayout) =>
+    want === null ? 0 : countIn(on, want, { watt, offKw: asks.kept.offKw });
   return {
-    ...{ reads, layout, want, watt, fits },
+    ...{ reads, layout, want, watt, fits, countOn },
     perPanel: kwhPerPanelOf(watt, input.sun.value?.kwhPerKwp ?? null),
-    count: want === null ? 0 : countIn(layout, want, { fits, watt }, asks.kept.offKw),
+    count: layout === null ? 0 : countOn(layout),
     need: needOf(input.subject, input.loadKw),
   };
 }
@@ -112,7 +114,7 @@ const LIE_ORDER: ReadonlyMap<PanelLie, number> = new Map(PANEL_LIES.map((lie, i)
 function choicesIn(
   input: CardInput,
   asks: CardAsks,
-  { reads, layout, count, perPanel }: Counted,
+  { reads, layout, countOn, count, perPanel }: Counted,
   rows: readonly RowDraft[],
 ): Pick<PanelCardView, 'pictures' | 'sides' | 'holds' | 'ways'> {
   const flat = asks.roofs.filter((roof) => !roof.sloped && roof.hold !== null);
@@ -124,7 +126,7 @@ function choicesIn(
     const pictures = picturesOf({
       lies: reads,
       picked: asks.lie,
-      count,
+      countOn,
       kind,
       kwhPerPanel: perPanel,
     });
@@ -192,6 +194,7 @@ export function cardOf(
               document,
               roofFacts,
               rows,
+              kind: asks.kind,
               standingKw: besideOf(input, asks).kw,
             },
             ...{ catalog: input.catalog, marksFirst: input.marksFirst },

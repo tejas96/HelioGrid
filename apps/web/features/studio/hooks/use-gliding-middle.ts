@@ -6,6 +6,7 @@ import { type RefObject, useEffect, useRef } from 'react';
 import { type PerspectiveCamera, Vector3 } from 'three';
 import { fieldOfView } from '../components/camera-limits';
 import { eased } from '../components/StudioRoofMotion';
+import type { ChromeRoom } from './use-chrome-room';
 
 /** Room kept between the roofs and a panel's top edge, in CSS pixels, before the view must move. */
 const CLEAR_PX = 16;
@@ -43,7 +44,7 @@ function roofsClear(
 export function useGlidingMiddle(
   camera: PerspectiveCamera,
   size: { readonly width: number; readonly height: number },
-  free: { readonly top: number; readonly bottom: number },
+  free: Pick<ChromeRoom, 'top' | 'bottom' | 'start'>,
   how: {
     readonly still: boolean;
     /** The view held still as the bars change, while its ground stays clear of them; `null` settles it. */
@@ -55,32 +56,32 @@ export function useGlidingMiddle(
   },
   invalidate: () => void,
 ): () => void {
-  const middle = useRef<number | null>(null);
+  const middle = useRef<{ readonly across: number; readonly down: number } | null>(null);
   const gliding = useRef(0);
   // What the middle was last laid for: kept only while the screen and the view stay the same.
   const laidFor = useRef('');
   const { width, height } = size;
   const { still, held, view, flying } = how;
   const holding = held !== null;
-  const lay = (shift: number) => {
-    middle.current = shift;
-    camera.setViewOffset(width, height, 0, shift, width, height);
+  const lay = (across: number, down: number) => {
+    middle.current = { across, down };
+    camera.setViewOffset(width, height, across, down, width, height);
     camera.updateProjectionMatrix();
     invalidate();
   };
   const settle = () => {
-    const to = (free.bottom - free.top) / 2;
+    const to = { across: -free.start / 2, down: (free.bottom - free.top) / 2 };
     const from = middle.current;
     cancelAnimationFrame(gliding.current);
-    if (from === null || still || from === to) {
-      lay(to);
+    if (from === null || still || (from.down === to.down && from.across === to.across)) {
+      lay(to.across, to.down);
       return;
     }
     const start = performance.now();
     const ms = theme.motion.durations.emphasised;
     const step = (now: number) => {
       const s = eased((now - start) / ms);
-      lay(from + (to - from) * s);
+      lay(from.across + (to.across - from.across) * s, from.down + (to.down - from.down) * s);
       if (s < 1) gliding.current = requestAnimationFrame(step);
     };
     gliding.current = requestAnimationFrame(step);
@@ -105,7 +106,7 @@ export function useGlidingMiddle(
     }
     settle();
     return () => cancelAnimationFrame(gliding.current);
-  }, [free.top, free.bottom, width, height, camera, invalidate, still, holding, view]);
+  }, [free.top, free.bottom, free.start, width, height, camera, invalidate, still, holding, view]);
   return settle;
 }
 

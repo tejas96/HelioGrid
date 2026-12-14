@@ -139,6 +139,7 @@ export function StudioPanelsAdd({
       ref={footRef}
       className={`hg-studio-glass ${at === 'foot' ? 'hg-panels-card' : 'hg-studio-view-panel'} hg-panels-add`}
       data-at={at}
+      data-side-room={at === 'beside' ? '' : undefined}
       aria-labelledby={title}
     >
       <StudioPanelHead

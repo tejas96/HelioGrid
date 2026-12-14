@@ -1,5 +1,5 @@
 'use client';
-import type { PanelsMoves, WayUpShown, WayView } from '@heliogrid/data/react';
+import type { PanelsMoves, ShutView, WayUpShown, WayView } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button } from '@heliogrid/ui';
 import type { Ref } from 'react';
@@ -62,7 +62,7 @@ export function StudioPanelsWayUp({
 }
 
 /** What nobody can reach, in one line. */
-function shutLine({ shut, things }: WayView, words: StudioCanvasWords['panel']): string {
+export function shutLine({ shut, things }: ShutView, words: StudioCanvasWords['panel']): string {
   if (shut > 0) return words.wayUpShut(shut);
   const [thing, ...others] = things;
   return thing !== undefined && others.length === 0

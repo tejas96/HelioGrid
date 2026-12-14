@@ -703,7 +703,7 @@ msgid "{count, plural, one {# panel cannot be reached.} other {# panels cannot b
 msgstr "{count, plural, one {# panel cannot be reached.} other {# panels cannot be reached.}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:136
+#: src/copy/studio-panels-place.ts:140
 msgid "{count, plural, one {# panel fits now.} other {# panels fit now.}}"
 msgstr "{count, plural, one {# panel fits now.} other {# panels fit now.}}"
 
@@ -723,7 +723,7 @@ msgid "{count, plural, one {# panel stands {high} up. An engineer must sign the 
 msgstr "{count, plural, one {# panel stands {high} up. An engineer must sign the frame.} other {# panels stand {high} up. An engineer must sign the frame.}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:140
+#: src/copy/studio-panels-place.ts:144
 msgid "{count, plural, one {# panel, {kwp} kWp} other {# panels, {kwp} kWp}}"
 msgstr "{count, plural, one {# panel, {kwp} kWp} other {# panels, {kwp} kWp}}"
 
@@ -916,7 +916,7 @@ msgid "{count, plural, one {# tank} other {# tanks}}"
 msgstr "{count, plural, one {# tank} other {# tanks}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:126
+#: src/copy/studio-panels-place.ts:130
 msgid "{count, plural, one {# thing cannot be reached} other {# things cannot be reached}}"
 msgstr "{count, plural, one {# thing cannot be reached} other {# things cannot be reached}}"
 
@@ -972,7 +972,7 @@ msgid "{count, plural, one {# year} other {# years}}"
 msgstr "{count, plural, one {# year} other {# years}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:137
+#: src/copy/studio-panels-place.ts:141
 msgid "{count, plural, one {+# panel} other {+# panels}}"
 msgstr "{count, plural, one {+# panel} other {+# panels}}"
 
@@ -1140,12 +1140,12 @@ msgid "{count, plural, one {The light blue panel shows a free place.} other {The
 msgstr "{count, plural, one {The light blue panel shows a free place.} other {The light blue panels show # free places.}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:87
+#: src/copy/studio-panels-place.ts:91
 msgid "{count, plural, one {This roof has room for # more panel.} other {This roof has room for # more panels.}}"
 msgstr "{count, plural, one {This roof has room for # more panel.} other {This roof has room for # more panels.}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:138
+#: src/copy/studio-panels-place.ts:142
 msgid "{count, plural, one {Up to +# panel} other {Up to +# panels}}"
 msgstr "{count, plural, one {Up to +# panel} other {Up to +# panels}}"
 
@@ -2997,8 +2997,8 @@ msgstr "{people, plural, one {# person} other {# people}} · {invites, plural, o
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-card.ts:79
-msgid "{percent} % sun"
-msgstr "{percent} % sun"
+msgid "{percent} % sun"
+msgstr "{percent} % sun"
 
 #. js-lingui-explicit-id
 #: src/copy/proposal-document.ts:89
@@ -3419,8 +3419,8 @@ msgstr "{schemes} are not copied: your variant isn't the listed model."
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-many.ts:14
-msgid "{share} %"
-msgstr "{share} %"
+msgid "{share} %"
+msgstr "{share} %"
 
 #. js-lingui-explicit-id
 #: src/copy/owner-dashboard.ts:73
@@ -4350,7 +4350,7 @@ msgid "A length you set would change. Change that length first."
 msgstr "A length you set would change. Change that length first."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:68
+#: src/copy/studio-panels-place.ts:72
 msgid "A lightning rod stands here."
 msgstr "A lightning rod stands here."
 
@@ -4441,17 +4441,17 @@ msgid "A person"
 msgstr "A person"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:122
+#: src/copy/studio-panels-place.ts:126
 msgid "A person can walk to every panel, tank and AC unit."
 msgstr "A person can walk to every panel, tank and AC unit."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:125
+#: src/copy/studio-panels-place.ts:129
 msgid "A person cannot get to this: {thing}."
 msgstr "A person cannot get to this: {thing}."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:72
+#: src/copy/studio-panels-place.ts:76
 msgid "A person walks here."
 msgstr "A person walks here."
 
@@ -5237,7 +5237,7 @@ msgid "Add one"
 msgstr "Add one"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:109
+#: src/copy/studio-panels-place.ts:113
 msgid "Add one panel"
 msgstr "Add one panel"
 
@@ -7419,7 +7419,7 @@ msgid "Change the roof type"
 msgstr "Change the roof type"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:129
+#: src/copy/studio-panels-place.ts:133
 msgid "Change the way"
 msgstr "Change the way"
 
@@ -8002,12 +8002,12 @@ msgid "Closed when the project moved on"
 msgstr "Closed when the project moved on"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:119
+#: src/copy/studio-panels-place.ts:123
 msgid "Closer rows give {kwh} kWh more a year"
 msgstr "Closer rows give {kwh} kWh more a year"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:118
+#: src/copy/studio-panels-place.ts:122
 msgid "Closer rows give about {kwh} kWh more a year."
 msgstr "Closer rows give about {kwh} kWh more a year."
 
@@ -8776,7 +8776,7 @@ msgid "Counting how many fit"
 msgstr "Counting how many fit"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:84
+#: src/copy/studio-panels-place.ts:88
 msgid "Counting how many more fit…"
 msgstr "Counting how many more fit…"
 
@@ -8829,8 +8829,8 @@ msgstr "Covers"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-card.ts:48
-msgid "Covers {percent} % of the units in a {bill} bill"
-msgstr "Covers {percent} % of the units in a {bill} bill"
+msgid "Covers {percent} % of the units in a {bill} bill"
+msgstr "Covers {percent} % of the units in a {bill} bill"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-card.ts:47
@@ -10403,27 +10403,27 @@ msgid "Employee records, documents, attendance and leave"
 msgstr "Employee records, documents, attendance and leave"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:67
+#: src/copy/studio-panels-place.ts:71
 msgid "Empty, because a lightning rod stands here."
 msgstr "Empty, because a lightning rod stands here."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:71
+#: src/copy/studio-panels-place.ts:75
 msgid "Empty, because a person walks here."
 msgstr "Empty, because a person walks here."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:59
+#: src/copy/studio-panels-place.ts:63
 msgid "Empty, because a roof stands over it: {roof}. Panels go on top of that one."
 msgstr "Empty, because a roof stands over it: {roof}. Panels go on top of that one."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:93
+#: src/copy/studio-panels-place.ts:97
 msgid "Empty, because it is too small for 2 panels. One fits."
 msgstr "Empty, because it is too small for 2 panels. One fits."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:97
+#: src/copy/studio-panels-place.ts:101
 msgid "Empty, because it is too small for a panel."
 msgstr "Empty, because it is too small for a panel."
 
@@ -10438,12 +10438,12 @@ msgid "Empty, because no wall stops a fall from here."
 msgstr "Empty, because no wall stops a fall from here."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:39
+#: src/copy/studio-panels-place.ts:43
 msgid "Empty, because panels keep {gap} from its walls: {roof}."
 msgstr "Empty, because panels keep {gap} from its walls: {roof}."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:43
+#: src/copy/studio-panels-place.ts:47
 msgid "Empty, because panels keep {gap} from the {thing}."
 msgstr "Empty, because panels keep {gap} from the {thing}."
 
@@ -10453,29 +10453,34 @@ msgid "Empty, because panels keep {gap} from the edge."
 msgstr "Empty, because panels keep {gap} from the edge."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:55
+#: src/copy/studio-panels-place.ts:33
+msgid "Empty, because panels keep {gap} from where two sides meet."
+msgstr "Empty, because panels keep {gap} from where two sides meet."
+
+#. js-lingui-explicit-id
+#: src/copy/studio-panels-place.ts:59
 msgid "Empty, because people come up here."
 msgstr "Empty, because people come up here."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:75
+#: src/copy/studio-panels-place.ts:79
 msgid "Empty, because the row in front shades it in winter."
 msgstr "Empty, because the row in front shades it in winter."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:51
+#: src/copy/studio-panels-place.ts:55
 msgid "Empty, because this is the way from the stairs."
 msgstr "Empty, because this is the way from the stairs."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:47
+#: src/copy/studio-panels-place.ts:51
 msgid "Empty, because this must open to the sky: {thing}."
 msgstr "Empty, because this must open to the sky: {thing}."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:79
-msgid "Empty, because this place gets only {percent} % of its sun."
-msgstr "Empty, because this place gets only {percent} % of its sun."
+#: src/copy/studio-panels-place.ts:83
+msgid "Empty, because this place gets only {percent} % of its sun."
+msgstr "Empty, because this place gets only {percent} % of its sun."
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-place.ts:13
@@ -10483,12 +10488,12 @@ msgid "Empty, because this roof’s material holds no panels."
 msgstr "Empty, because this roof’s material holds no panels."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:33
+#: src/copy/studio-panels-place.ts:37
 msgid "Empty, because this side is traced from a photo. Measure it to use {gap} more."
 msgstr "Empty, because this side is traced from a photo. Measure it to use {gap} more."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:63
+#: src/copy/studio-panels-place.ts:67
 msgid "Empty, because you keep this place free."
 msgstr "Empty, because you keep this place free."
 
@@ -10684,7 +10689,7 @@ msgstr "every other feature"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-card.ts:137
-#: src/copy/studio-panels-place.ts:123
+#: src/copy/studio-panels-place.ts:127
 msgid "Every panel can be reached."
 msgstr "Every panel can be reached."
 
@@ -10710,8 +10715,8 @@ msgstr "Every part that is due is paid."
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-card.ts:71
-msgid "Every place on it gets less than {percent} % of its sun."
-msgstr "Every place on it gets less than {percent} % of its sun."
+msgid "Every place on it gets less than {percent} % of its sun."
+msgstr "Every place on it gets less than {percent} % of its sun."
 
 #. js-lingui-explicit-id
 #: src/copy/pricing.ts:57
@@ -13991,7 +13996,7 @@ msgid "Lifeline"
 msgstr "Lifeline"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:105
+#: src/copy/studio-panels-place.ts:109
 msgid "Lift a row over it, +{count, number}"
 msgstr "Lift a row over it, +{count, number}"
 
@@ -14001,12 +14006,12 @@ msgid "Lift room"
 msgstr "Lift room"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:144
+#: src/copy/studio-panels-place.ts:148
 msgid "Lift rows over the tanks"
 msgstr "Lift rows over the tanks"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:146
+#: src/copy/studio-panels-place.ts:150
 msgid "Lift rows over what stands there"
 msgstr "Lift rows over what stands there"
 
@@ -14016,12 +14021,12 @@ msgid "Lift the design"
 msgstr "Lift the design"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:149
+#: src/copy/studio-panels-place.ts:153
 msgid "Lift the lower panels"
 msgstr "Lift the lower panels"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:148
+#: src/copy/studio-panels-place.ts:152
 msgid "Lift the lower roof’s panels"
 msgstr "Lift the lower roof’s panels"
 
@@ -14892,7 +14897,7 @@ msgid "Make link and copy"
 msgstr "Make link and copy"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:135
+#: src/copy/studio-panels-place.ts:139
 msgid "Make more room?"
 msgstr "Make more room?"
 
@@ -15171,7 +15176,7 @@ msgid "Measure"
 msgstr "Measure"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:141
+#: src/copy/studio-panels-place.ts:145
 msgid "Measure the roof"
 msgstr "Measure the roof"
 
@@ -15181,7 +15186,7 @@ msgid "Measure the roof and mark shade and obstacles"
 msgstr "Measure the roof and mark shade and obstacles"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:103
+#: src/copy/studio-panels-place.ts:107
 msgid "Measure this side"
 msgstr "Measure this side"
 
@@ -15515,7 +15520,7 @@ msgid "More for Design {number}"
 msgstr "More for Design {number}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:134
+#: src/copy/studio-panels-place.ts:138
 msgid "More room"
 msgstr "More room"
 
@@ -15731,12 +15736,12 @@ msgid "Move the roof up"
 msgstr "Move the roof up"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:130
+#: src/copy/studio-panels-place.ts:134
 msgid "Move the rows apart"
 msgstr "Move the rows apart"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:110
+#: src/copy/studio-panels-place.ts:114
 msgid "Move the rows closer, +{count, number}"
 msgstr "Move the rows closer, +{count, number}"
 
@@ -15746,7 +15751,7 @@ msgid "Move them to"
 msgstr "Move them to"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:112
+#: src/copy/studio-panels-place.ts:116
 msgid "Move this place"
 msgstr "Move this place"
 
@@ -16828,7 +16833,7 @@ msgid "No expired invites"
 msgstr "No expired invites"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:139
+#: src/copy/studio-panels-place.ts:143
 msgid "No extra steel"
 msgstr "No extra steel"
 
@@ -18287,7 +18292,7 @@ msgid "Nothing is imported yet. Next, the counts."
 msgstr "Nothing is imported yet. Next, the counts."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:83
+#: src/copy/studio-panels-place.ts:87
 msgid "Nothing is in the way here. Counting how many more fit…"
 msgstr "Nothing is in the way here. Counting how many more fit…"
 
@@ -18614,8 +18619,8 @@ msgstr "Off-grid"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-place.ts:26
-msgid "Off: {percent} % of the best side’s sun."
-msgstr "Off: {percent} % of the best side’s sun."
+msgid "Off: {percent} % of the best side’s sun."
+msgstr "Off: {percent} % of the best side’s sun."
 
 #. js-lingui-explicit-id
 #: src/copy/studio-objects.ts:121
@@ -19313,7 +19318,7 @@ msgid "Out of stock"
 msgstr "Out of stock"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:153
+#: src/copy/studio-panels-place.ts:157
 msgid "Out of the wall’s shade. An engineer signs."
 msgstr "Out of the wall’s shade. An engineer signs."
 
@@ -19363,12 +19368,12 @@ msgid "Over both arms"
 msgstr "Over both arms"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:145
+#: src/copy/studio-panels-place.ts:149
 msgid "Over the tanks"
 msgstr "Over the tanks"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:147
+#: src/copy/studio-panels-place.ts:151
 msgid "Over what stands there"
 msgstr "Over what stands there"
 
@@ -19604,17 +19609,17 @@ msgid "Panels"
 msgstr "Panels"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:60
+#: src/copy/studio-panels-place.ts:64
 msgid "Panels go on the roof over it: {roof}."
 msgstr "Panels go on the roof over it: {roof}."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:40
+#: src/copy/studio-panels-place.ts:44
 msgid "Panels keep {gap} from its walls: {roof}."
 msgstr "Panels keep {gap} from its walls: {roof}."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:44
+#: src/copy/studio-panels-place.ts:48
 msgid "Panels keep {gap} from the {thing}."
 msgstr "Panels keep {gap} from the {thing}."
 
@@ -19622,6 +19627,11 @@ msgstr "Panels keep {gap} from the {thing}."
 #: src/copy/studio-panels-place.ts:30
 msgid "Panels keep {gap} from the edge."
 msgstr "Panels keep {gap} from the edge."
+
+#. js-lingui-explicit-id
+#: src/copy/studio-panels-place.ts:34
+msgid "Panels keep {gap} from where two sides meet."
+msgstr "Panels keep {gap} from where two sides meet."
 
 #. js-lingui-explicit-id
 #: src/copy/document-defaults.ts:38
@@ -20096,7 +20106,7 @@ msgid "People"
 msgstr "People"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:56
+#: src/copy/studio-panels-place.ts:60
 msgid "People come up here."
 msgstr "People come up here."
 
@@ -20543,7 +20553,7 @@ msgid "Place {count, number} elsewhere, take out {rest, number}"
 msgstr "Place {count, number} elsewhere, take out {rest, number}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:108
+#: src/copy/studio-panels-place.ts:112
 msgid "Place {count, number} more"
 msgstr "Place {count, number} more"
 
@@ -20559,7 +20569,7 @@ msgid "Place each field on one column only."
 msgstr "Place each field on one column only."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:107
+#: src/copy/studio-panels-place.ts:111
 msgid "Place more"
 msgstr "Place more"
 
@@ -21358,7 +21368,7 @@ msgid "Push notifications"
 msgstr "Push notifications"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:113
+#: src/copy/studio-panels-place.ts:117
 msgid "Put {count, number} on top, with a rail"
 msgstr "Put {count, number} on top, with a rail"
 
@@ -22035,7 +22045,7 @@ msgid "Remove roles"
 msgstr "Remove roles"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:114
+#: src/copy/studio-panels-place.ts:118
 msgid "Remove the area"
 msgstr "Remove the area"
 
@@ -22583,7 +22593,7 @@ msgid "Rooftop solar · version {version}"
 msgstr "Rooftop solar · version {version}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:90
+#: src/copy/studio-panels-place.ts:94
 msgid "Room for {count, number} more on this roof."
 msgstr "Room for {count, number} more on this roof."
 
@@ -23761,14 +23771,14 @@ msgid "Shadow analysis"
 msgstr "Shadow analysis"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:143
+#: src/copy/studio-panels-place.ts:147
 msgid "Shady places"
 msgstr "Shady places"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:80
-msgid "Shady: {percent} % of its sun."
-msgstr "Shady: {percent} % of its sun."
+#: src/copy/studio-panels-place.ts:84
+msgid "Shady: {percent} % of its sun."
+msgstr "Shady: {percent} % of its sun."
 
 #. js-lingui-explicit-id
 #: src/copy/studio-objects.ts:59
@@ -24041,7 +24051,7 @@ msgid "Show the street view big"
 msgstr "Show the street view big"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:111
+#: src/copy/studio-panels-place.ts:115
 msgid "Show the way"
 msgstr "Show the way"
 
@@ -25398,7 +25408,7 @@ msgid "Talk to us"
 msgstr "Talk to us"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:152
+#: src/copy/studio-panels-place.ts:156
 msgid "Tall frame. An engineer signs."
 msgstr "Tall frame. An engineer signs."
 
@@ -26751,7 +26761,7 @@ msgid "The other record waits unassigned, outside your list. Someone who can see
 msgstr "The other record waits unassigned, outside your list. Someone who can see both, like the owner, can merge them."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:150
+#: src/copy/studio-panels-place.ts:154
 msgid "The outline is from a photo, so {gap} stays spare."
 msgstr "The outline is from a photo, so {gap} stays spare."
 
@@ -27111,7 +27121,7 @@ msgid "The roofs drawn at the old place are too far from the new pin to stay on 
 msgstr "The roofs drawn at the old place are too far from the new pin to stay on the map. Moving it removes them from every design of this site."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:76
+#: src/copy/studio-panels-place.ts:80
 msgid "The row in front shades it in winter."
 msgstr "The row in front shades it in winter."
 
@@ -27166,7 +27176,7 @@ msgid "The rows of your file, as they will land"
 msgstr "The rows of your file, as they will land"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:124
+#: src/copy/studio-panels-place.ts:128
 msgid "The rows stand too close for a person."
 msgstr "The rows stand too close for a person."
 
@@ -27431,7 +27441,7 @@ msgid "The way back"
 msgstr "The way back"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:120
+#: src/copy/studio-panels-place.ts:124
 msgid "The way to each panel"
 msgstr "The way to each panel"
 
@@ -27566,9 +27576,9 @@ msgid "These are not coordinates. The latitude is from −90 to 90. The longitud
 msgstr "These are not coordinates. The latitude is from −90 to 90. The longitude is from −180 to 180."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:151
-msgid "These get {from} to {to} % of their sun."
-msgstr "These get {from} to {to} % of their sun."
+#: src/copy/studio-panels-place.ts:155
+msgid "These get {from} to {to} % of their sun."
+msgstr "These get {from} to {to} % of their sun."
 
 #. js-lingui-explicit-id
 #: src/copy/customer-merge.ts:75
@@ -27838,7 +27848,7 @@ msgid "This is the plan you’re on. Pick another plan or cycle."
 msgstr "This is the plan you’re on. Pick another plan or cycle."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:52
+#: src/copy/studio-panels-place.ts:56
 msgid "This is the way from the stairs."
 msgstr "This is the way from the stairs."
 
@@ -27959,7 +27969,7 @@ msgid "This month’s proposals are used"
 msgstr "This month’s proposals are used"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:48
+#: src/copy/studio-panels-place.ts:52
 msgid "This must open to the sky: {thing}."
 msgstr "This must open to the sky: {thing}."
 
@@ -28197,18 +28207,18 @@ msgstr "This side"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-lines.ts:38
-msgid "This side gets {percent} % of the best sun."
-msgstr "This side gets {percent} % of the best sun."
+msgid "This side gets {percent} % of the best sun."
+msgstr "This side gets {percent} % of the best sun."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:36
+#: src/copy/studio-panels-place.ts:40
 msgid "This side is from a photo."
 msgstr "This side is from a photo."
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-place.ts:25
-msgid "This side is off. It gets {percent} % of the sun of the best side."
-msgstr "This side is off. It gets {percent} % of the sun of the best side."
+msgid "This side is off. It gets {percent} % of the sun of the best side."
+msgstr "This side is off. It gets {percent} % of the sun of the best side."
 
 #. js-lingui-explicit-id
 #: src/copy/payment-terms.ts:66
@@ -28539,12 +28549,12 @@ msgid "Too many visits right now. Please try again in a few minutes."
 msgstr "Too many visits right now. Please try again in a few minutes."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:94
+#: src/copy/studio-panels-place.ts:98
 msgid "Too small for 2 panels. One fits."
 msgstr "Too small for 2 panels. One fits."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:98
+#: src/copy/studio-panels-place.ts:102
 msgid "Too small for a panel."
 msgstr "Too small for a panel."
 
@@ -28809,7 +28819,7 @@ msgid "Turn it off"
 msgstr "Turn it off"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:104
+#: src/copy/studio-panels-place.ts:108
 msgid "Turn it on"
 msgstr "Turn it on"
 
@@ -29347,7 +29357,7 @@ msgid "Use it"
 msgstr "Use it"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:106
+#: src/copy/studio-panels-place.ts:110
 msgid "Use it anyway, +{count, number}"
 msgstr "Use it anyway, +{count, number}"
 
@@ -29363,7 +29373,7 @@ msgstr "Use my number instead. Goes back to the phone step."
 
 #. js-lingui-explicit-id
 #: src/copy/studio-panels-card.ts:72
-#: src/copy/studio-panels-place.ts:142
+#: src/copy/studio-panels-place.ts:146
 msgid "Use shady places"
 msgstr "Use shady places"
 
@@ -30871,7 +30881,7 @@ msgid "Why keep both?"
 msgstr "Why keep both?"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:121
+#: src/copy/studio-panels-place.ts:125
 msgid "Why this place is empty"
 msgstr "Why this place is empty"
 
@@ -31402,7 +31412,7 @@ msgid "You keep their place free."
 msgstr "You keep their place free."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-panels-place.ts:64
+#: src/copy/studio-panels-place.ts:68
 msgid "You keep this place free."
 msgstr "You keep this place free."
 

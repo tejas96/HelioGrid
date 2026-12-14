@@ -7,7 +7,6 @@
   flex-direction: column;
   gap: var(--sp-0-5);
   min-inline-size: 0;
-  padding-inline-start: var(--sp-1);
 }
 
 /* What the panels make, and beside it what that does for the customer: the reason for their number. */
@@ -78,6 +77,15 @@
   padding-inline: var(--sp-1);
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
+}
+
+/* Field mode draws an edge round each: the words stand clear of it. */
+.hg-panels-link {
+  padding-inline: var(--sp-1);
+}
+
+.hg-panels-said-line > .hg-panels-link:first-child {
+  margin-inline-start: calc(-1 * var(--sp-1));
 }
 
 /* A finger's room round the small words. */

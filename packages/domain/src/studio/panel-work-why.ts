@@ -1,20 +1,22 @@
 import type { Roof } from './document';
-import type { EmptyPlace, EmptyReason, GroundShape } from './empty-why';
+import type { EmptyPlace, EmptyReason } from './empty-why';
 import type { GroundPoint } from './ground';
 import { objectsOf } from './objects-edit';
 import { holdOn } from './panel-holds';
-import type { KnownHold } from './panel-layout';
+import type { GroundShape, KnownHold } from './panel-layout';
 import { acrossOf, type OfferWork, sunMapOf, wayNow } from './panel-offers';
 import { lowsOn, type RoofAsk, turnOn } from './panel-offers-ask';
 import { farFromRing, insideRings } from './panel-quads';
-import type { PanelRoom, RoofRooms } from './panel-room';
-import { holdsPanel, sidePoint } from './panel-sides';
+import { edgeInOf, type PanelRoom, type RoofRooms } from './panel-room';
+import type { RoomBlock } from './panel-room-blocks';
+import { holdsPanel, sidePoint, underLimit } from './panel-sides';
 import { roundRows } from './panel-stays';
 import { betweenRows } from './panel-work-between';
 import { edgeNear, freeGroundAt, shadyRound, stripBeside } from './panel-work-ground';
 import { oneAlone } from './panel-work-one';
 import { roomUnder } from './panel-work-room';
 import type { PanelKind, PanelRow } from './panels';
+import type { FaceEdge } from './roof-faces';
 import { roofKindOf, standsOn } from './roof-kind';
 import { shapeOf, shared, without } from './roof-polygons';
 import { objectKeepClearOf } from './site-objects';
@@ -62,15 +64,16 @@ function sideOff({ work, asked, rooms, room, roof }: Read): Found | null {
     ...rooms.rooms.filter((each) => holdsPanel(each, asked.kind)).map(shareOf),
   );
   const { sidesOff } = asked.ask;
-  const percentOf = (each: PanelRoom) => Math.round((shareOf(each) / (best || 1)) * PERCENT);
   const isOff = (each: PanelRoom) =>
     sidesOff === undefined
-      ? percentOf(each) < work.input.panel.sideLimitPercent
+      ? underLimit(shareOf(each), best, work.input.panel.sideLimitPercent)
       : sidesOff.some((at) => insideRings(at, [...each.usable]));
   if (!isOff(room)) return null;
   const others = rooms.rooms.filter((each) => each !== room && isOff(each)).map(sidePoint);
   const face = work.input.scene.faces.filter((each) => each.roof === room.roof)[room.side];
-  return found({ kind: 'side_off', percent: percentOf(room), others }, [
+  // Never rounded up to the limit it is under.
+  const percent = Math.floor((shareOf(room) / (best || 1)) * PERCENT);
+  return found({ kind: 'side_off', percent, others }, [
     { outer: face?.corners ?? roof.corners, holes: face?.holes ?? [] },
   ]);
 }
@@ -127,7 +130,7 @@ function besideEdge(read: Read): Found | null {
   const { work, asked, room, roof } = read;
   const { at, reachM } = asked;
   if (insideRings(at, room.usable)) return null;
-  const { document, facts, panel, scene } = work.input;
+  const { document, panel, scene } = work.input;
   const face =
     room.side === null ? null : scene.faces.filter((each) => each.roof === room.roof)[room.side];
   const inner = [
@@ -150,12 +153,16 @@ function besideEdge(read: Read): Found | null {
   const lit = without(within, [...usableShapes(room), ...above]) ?? within;
   const outline = edgeNear(middleOf(edge.from, edge.to), roof.corners);
   const traced = outline.far < ON_OUTLINE_M && roof.edges[outline.side] === 'traced';
-  const gapM = roof.setback?.metres ?? facts.setbackM;
   if (traced && edge.far >= strip.deepM - panel.photoSpareM - reachM) {
     return found({ kind: 'photo', side: outline.side, spareM: panel.photoSpareM }, lit);
   }
-  return found({ kind: 'edge', gapM }, lit);
+  const kind = edge === own ? (face?.edges[edge.side] ?? 'eave') : 'wall';
+  const gapM = edgeInOf(work.input, room.roof, roof, true)(edge.from, edge.to, kind);
+  const fixed = outline.far >= ON_OUTLINE_M && INSIDE.has(kind);
+  return found({ kind: 'edge', gapM, fixed }, lit);
 }
+/** The edges inside a roof. */
+const INSIDE: ReadonlySet<FaceEdge> = new Set(['ridge', 'hip', 'valley']);
 /** An edge this near the roof's outline is a side of it, in metres. */
 const ON_OUTLINE_M = 0.05;
 
@@ -186,7 +193,9 @@ function inShade({ work, asked, rooms, room, hold, rows }: Read): Found | null {
   const sun = sunMapOf(work, room, Math.min(...lows));
   const share = sun.at(asked.at);
   if (share >= limit) return null;
-  const taken = [...room.blocks, ...roundRows(rows, asked.kinds, 0)].map(({ ring }) => ring);
+  const taken = [...room.blocks, ...roundRows(rows, asked.kinds, room.ground, 0)].map(
+    ({ ring }) => ring,
+  );
   const free = freeGroundAt(asked.at, room.usable, taken);
   const shady = shadyRound(sun, asked.at, limit);
   return found(
@@ -198,12 +207,24 @@ function inShade({ work, asked, rooms, room, hold, rows }: Read): Found | null {
 /** Nothing is in the way: the free ground there, and whether one panel alone fits on it. */
 function stillOpen(read: Read): Found {
   const { asked, work, room, rows } = read;
-  const round = roundRows(rows, asked.kinds, wayNow(work.input));
+  const round = roundRows(rows, asked.kinds, room.ground, wayNow(work.input));
   const taken = [...room.blocks, ...round].map(({ ring }) => ring);
+  const free = freeGroundAt(asked.at, room.usable, taken);
   return found(
     { kind: 'open', one: oneAlone(read, taken) },
-    freeGroundAt(asked.at, room.usable, taken),
+    free.length > 0 ? free : wayRound(read, round),
   );
+}
+
+/** The way kept round the rows beside the place, where nothing is free near it. */
+function wayRound({ asked, room, rows }: Read, round: readonly RoomBlock[]) {
+  const here = round.filter(({ ring }) => insideRings(asked.at, [ring]));
+  const tables = roundRows(rows, asked.kinds, room.ground, 0).map(({ ring }) => shapeOf(ring));
+  const ways = shared(
+    here.map(({ ring }) => shapeOf(ring)),
+    usableShapes(room),
+  );
+  return without(ways ?? [], tables) ?? [];
 }
 
 /** Why a place with no panel on it is empty; `null` off the roofs. */

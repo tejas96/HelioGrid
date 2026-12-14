@@ -1,10 +1,8 @@
 import {
   filledCells,
   type GroundBox,
-  type GroundPoint,
   LEVEL_GROUND,
   objectKindOf,
-  objectPlanSize,
   objectsOf,
   type PanelKind,
   type PanelSize,
@@ -17,17 +15,16 @@ import {
   roofKindOf,
   rowCorners,
   rowLayOf,
-  type SiteObject,
   type StudioDocument,
   standsOn,
 } from '@heliogrid/domain';
+import { thingBox } from '@heliogrid/domain/studio-kernel';
 import type { PanelPlan, Quad } from './panel-card-view';
 
 /** The small pictures of the card (`T-M05-004`): the roofs from above, and the panels on them. */
 
 /** Past this many panels a picture draws whole rows: no eye tells them apart, and it stays quick. */
 const EACH_UP_TO = 400;
-const DEGREES = 180;
 
 /** A layout's rows with the surface each stands on. */
 export interface RowsLaid {
@@ -54,28 +51,6 @@ export function quadsOf(
     const lay = rowLayOf(row, size, groundOf(row) ?? LEVEL_GROUND);
     if (whole) return [rowCorners(row, lay)];
     return (cells[i] ?? []).map((cell) => panelCorners(row, lay, cell));
-  });
-}
-
-/** A thing's footprint as a rectangle at its turn. */
-function thingCorners(object: SiteObject): Quad {
-  const { width, depth } = objectPlanSize({
-    kind: objectKindOf(object.kind),
-    width: object.width.metres,
-    depth: object.depth.metres,
-  });
-  const turn = (object.turnDeg * Math.PI) / DEGREES;
-  const [s, c] = [Math.sin(turn), Math.cos(turn)];
-  return (
-    [
-      [-1, -1],
-      [1, -1],
-      [1, 1],
-      [-1, 1],
-    ] as const
-  ).map(([a, b]): GroundPoint => {
-    const [x, y] = [(a * width) / 2, (b * depth) / 2];
-    return { east: object.at.east + x * c + y * s, north: object.at.north - x * s + y * c };
   });
 }
 
@@ -106,7 +81,7 @@ export function planOf(document: StudioDocument, scene: Pick<RoofScene, 'faces'>
     things: objectsOf(document)
       .filter((object) => object.on !== undefined && on.has(object.on))
       .map((object) => ({
-        corners: thingCorners(object),
+        corners: thingBox(object, 0),
         opens: OPENS.has(objectKindOf(object.kind)),
       })),
   };

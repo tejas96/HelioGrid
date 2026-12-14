@@ -219,7 +219,7 @@ export function shownOf(input: {
   // The picked thing matters most: it is drawn whole, even a tree past the ones drawn in full.
   const rank = (id: string, at: GroundPoint) =>
     id === pickedId ? -1 : Math.hypot(at.east - middle.east, at.north - middle.north);
-  const plan = objectDrawPlanOf([
+  const toDraw = [
     ...objects.map((o) => ({
       id: o.id,
       kind: o.kind,
@@ -232,7 +232,8 @@ export function shownOf(input: {
       rank: rank(`found:${t.key}`, t.at),
       corners: t.outline?.length,
     })),
-  ]);
+  ];
+  const plan = objectDrawPlanOf(toDraw, (document.panels?.rows.length ?? 0) > 0);
   const context = { shift, roofIndex, scene, plan, pickedId, held, drag, groundAt: input.groundAt };
   const things: ObjectShown[] = objects.map((object) => placedShown(object, context));
   for (const copy of preview) {

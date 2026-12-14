@@ -48,6 +48,7 @@ import './studio-view.css';
 import './studio-objects.css';
 import './studio-objects-list.css';
 import './studio-panels.css';
+import './studio-panels-pill.css';
 import './studio-panels-card.css';
 import './studio-panels-said.css';
 import './studio-panels-tiles.css';

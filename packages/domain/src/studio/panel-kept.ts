@@ -69,8 +69,11 @@ export function wantStanding(
   if (count === 0) return null;
   const watt = panels.kinds[0]?.spec.watt ?? 0;
   const { askedKwp } = panels;
-  if (on === null && askedKwp !== undefined && panelsOfKwp(askedKwp, watt) === count) {
-    return { from: 'typed', kwp: askedKwp };
+  if (on === null && askedKwp !== undefined) {
+    // A tent's two sides go together: the size typed may stand one panel off its own number.
+    const apart = Math.abs(panelsOfKwp(askedKwp, watt) - count);
+    const tents = rows.some((row) => row.form === 'tent');
+    if (apart <= (tents ? 1 : 0)) return { from: 'typed', kwp: askedKwp };
   }
   const setups = panels.setups.filter((setup) => here(setup) && setup.none !== true);
   const laid = setups.reduce((sum, { want }) => sum + want.count, 0);

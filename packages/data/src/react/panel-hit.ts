@@ -37,9 +37,12 @@ export interface PanelHit {
   readonly cell: number;
 }
 
-/** How high a sight meets one panel; `null` where it goes past it. `below`: the top view's point. */
+/**
+ * How high a sight meets one panel; `null` where it goes past it. `below`: the top view's point. The thin
+ * line between two panels is theirs, half each: a press on it is a press on the row.
+ */
 function metAt(
-  { size, model }: PanelRowShown,
+  { size, gapM, model }: PanelRowShown,
   panel: PanelRowShown['model']['panels'][number],
   sight: SightAt,
   below: GroundPoint | null,
@@ -58,8 +61,8 @@ function metAt(
   const up: Vector = flat ? [side.up.east, side.up.north, 0] : way(side.up);
   const seen = flat ? dot(up, up) : 1;
   const on =
-    Math.abs(dot(off, way(side.along))) <= size.alongM / 2 &&
-    Math.abs(dot(off, up)) <= (size.upM / 2) * seen;
+    Math.abs(dot(off, way(side.along))) <= (size.alongM + gapM) / 2 &&
+    Math.abs(dot(off, up)) <= ((size.upM + gapM) / 2) * seen;
   return on ? meets.up : null;
 }
 

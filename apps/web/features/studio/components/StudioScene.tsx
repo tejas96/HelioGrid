@@ -10,6 +10,7 @@ import type { GroundPoint, RoofScene, SceneMotion, StudioView, ZoomEnds } from '
 import type { ThemePalette } from '@heliogrid/theme';
 import { Canvas } from '@react-three/fiber';
 import { type ReactNode, type RefObject, useRef, useState } from 'react';
+import type { ChromeRoom } from '../hooks/use-chrome-room';
 import { deviceHintsNow } from '../hooks/use-device-hints';
 import type { SunSkyShown } from '../hooks/use-sun-sky';
 import type { SceneFit } from './camera-poses';
@@ -62,7 +63,7 @@ export interface StudioSceneProps {
   /** Measure's marks, in every step and view; `null` while Measure is off. */
   measure: MeasureInScene | null;
   /** The room the bars take at the top and the foot, in CSS pixels: the view frames the rest. */
-  free: { readonly top: number; readonly bottom: number };
+  free: ChromeRoom;
   still: boolean;
   /** The view stays still as the bars change (drawing, Roofs, the picker) while `clear` is in sight. */
   heldView: StudioScreen['heldView'];

@@ -8,6 +8,7 @@ import {
   type PanelKind,
   type PanelLayout,
   panelSizeOf,
+  panelsInRows,
   type RoofName,
   type RowDraft,
   roofNameOf,
@@ -85,12 +86,6 @@ export interface WhyNow {
   readonly instead: PanelLayout | null;
 }
 
-const countOf = (rows: readonly RowDraft[]) =>
-  rows.reduce(
-    (sum, row) => sum + row.across * row.up * (row.form === 'tent' ? 2 : 1) - row.out.length,
-    0,
-  );
-
 /** The rows of a layout that stand on some ground. */
 function rowsMeeting(
   layout: PanelLayout,
@@ -165,7 +160,7 @@ function actOf(input: Input, base: Base): WhyNow {
     case 'side_off':
       return said(base, { kind: 'turn_on' });
     case 'edge':
-      return said(base, { kind: 'change_gap' });
+      return said(base, reason.fixed ? null : { kind: 'change_gap' });
     case 'photo':
       return said(base, { kind: 'measure' });
     case 'way_up':
@@ -200,7 +195,7 @@ function liftOver(input: Input, base: Base): WhyNow {
   // A row beside the thing is no row over it.
   const itself = object === undefined ? [] : [{ outer: thingRing(object, 0), holes: [] }];
   const adds = read === null || read === 'failed' ? [] : rowsMeeting(read, asked.kind, itself);
-  const count = countOf(adds);
+  const count = panelsInRows(adds);
   return count === 0
     ? said(base, thingAct(base.thing))
     : said(base, { kind: 'lift', count }, { adds });
@@ -211,7 +206,7 @@ function onTop(input: Input, base: Base): WhyNow {
   const read = readOf(input, input.wants.place);
   if (read === 'coming') return working(base);
   const adds = read === null || read === 'failed' ? [] : read.rows;
-  const count = countOf(adds);
+  const count = panelsInRows(adds);
   return said(base, count === 0 ? null : { kind: 'rail_top', count }, { adds });
 }
 
@@ -221,7 +216,7 @@ function shadeToo(input: Input, base: Base): WhyNow {
   if (read === 'coming') return working(base);
   const adds =
     read === null || read === 'failed' ? [] : rowsMeeting(read, asked.kind, place.ground);
-  const count = countOf(adds);
+  const count = panelsInRows(adds);
   return said(base, count === 0 ? null : { kind: 'use_shady', count }, { adds });
 }
 
@@ -234,7 +229,7 @@ function closer(input: Input, base: Base): WhyNow {
   if (read === null || normal === null || typeof read === 'string' || typeof normal === 'string') {
     return said(base, null);
   }
-  const stands = countOf(asked.rows.filter((row) => row.on === place.on));
+  const stands = panelsInRows(asked.rows.filter((row) => row.on === place.on));
   const count = read.order.length - normal.order.length;
   if (count < 1 || stands < normal.order.length) return said(base, null);
   const made = (read.worthAfter.at(-1) ?? 0) - (normal.worthAfter.at(-1) ?? 0);
@@ -252,7 +247,7 @@ function roomLeft(input: Input, base: Base, one: RowDraft | null): WhyNow {
   // Room elsewhere on the roof says nothing of this place: a row must stand on it.
   const here = layout !== null && rowsMeeting(layout, asked.kind, place.ground).length > 0;
   if (here) {
-    const stands = countOf(asked.rows.filter((row) => row.on === place.on));
+    const stands = panelsInRows(asked.rows.filter((row) => row.on === place.on));
     const whole = fresh === null || fresh === 'failed' ? 0 : fresh.order.length;
     // Laid again whole the roof may hold no more than it does beside its own rows: they go in at once.
     return whole >= stands + count

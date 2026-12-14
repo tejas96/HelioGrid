@@ -4,6 +4,7 @@ import { type RefObject, useEffect, useState } from 'react';
 import type { GroundBox } from '../components/camera-poses';
 import type { StudioDrive } from '../components/StudioCameraRig';
 import { pointerScaleAt } from '../snap-reach';
+import type { ChromeRoom } from './use-chrome-room';
 
 /** The ground past the row's ends the camera frames, in metres: alone, and with its ends to pull. */
 const ROOM_M = 1;
@@ -66,18 +67,46 @@ function closeToRow({ halfM, deepM }: RowInView, metresPerPixel: number): number
   return half < ((window.innerWidth * metresPerPixel) / 2) * NEARER ? half : null;
 }
 
+/** The middle of the map that no bar covers, in client pixels, and half of its two sides. */
+const openMap = ({ top, bottom, start }: ChromeRoom) => ({
+  x: (start + window.innerWidth) / 2,
+  y: (top + window.innerHeight - bottom) / 2,
+  halfWide: (window.innerWidth - start) / 2,
+  halfTall: (window.innerHeight - top - bottom) / 2,
+});
+
+/**
+ * Half of the ground to show at the zoom there is, for a row picked in the list that lies out of sight in
+ * the top view; `null` where it shows.
+ */
+function backInView(
+  { middle }: RowInView,
+  drive: StudioDrive | null,
+  open: ReturnType<typeof openMap>,
+  metresPerPixel: number,
+): number | null {
+  const look = drive?.flat === true ? drive.groundAt(open.x, open.y, 0) : null;
+  if (look === null) return null;
+  const shows =
+    Math.abs(middle.east - look.east) < open.halfWide * metresPerPixel &&
+    Math.abs(middle.north - look.north) < open.halfTall * metresPerPixel;
+  return shows ? null : Math.min(open.halfWide, open.halfTall) * metresPerPixel;
+}
+
 /**
  * The camera comes close to the row in hand (`T-M05-004`, S23, S24) where a finger could not hold it:
- * a row thinner than a finger as it is picked, and one whose panels are taken out and put in. One ask
- * as each begins; `null` while there is none. It stands until the row is let go: the roofs are then whole
- * in view again.
+ * a row thinner than a finger as it is picked, and one whose panels are taken out and put in; and goes to
+ * one picked out of sight. One ask as each begins; `null` while there is none. It stands until the row is
+ * let go: the roofs are then whole in view again.
  */
 export function useRowFrame(
   studio: StudioScreen,
   drive: RefObject<StudioDrive | null>,
+  room: ChromeRoom,
 ): RowFrame | null {
-  const { row } = studio.panels;
-  const key = row === null ? null : `${row.mode} ${row.id}`;
+  const { row, picking } = studio.panels;
+  // Several rows are picked on the whole roofs.
+  const key = row === null || picking ? null : `${row.mode} ${row.id}`;
   const [frame, setFrame] = useState<RowFrame | null>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: the row as it is when it is picked: a panel more or less, or a drag, never moves the map
   useEffect(() => {
@@ -86,10 +115,11 @@ export function useRowFrame(
       setFrame(null);
       return;
     }
-    const { x, y } = drive.current?.middle() ?? { x: 0, y: 0 };
-    const scale = pointerScaleAt(drive.current, x, y, true);
+    const open = openMap(room);
+    const scale = pointerScaleAt(drive.current, open.x, open.y, true)?.metresPerPixel ?? null;
     const panels = key?.startsWith('panels') === true;
-    const near = scale === undefined ? null : closeToRow(at, scale.metresPerPixel);
+    const near =
+      scale === null ? null : (closeToRow(at, scale) ?? backInView(at, drive.current, open, scale));
     const half = panels ? closeToPanels(at) : near;
     // Near enough as it is: a second row picked beside the first never sends the camera away again.
     if (half === null) return;

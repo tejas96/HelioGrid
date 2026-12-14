@@ -32,6 +32,10 @@ export function holdsPanel(room: PanelRoom, kind: PanelKind): boolean {
   });
 }
 
+/** A side that makes less than the market's share of what the best one makes starts off. */
+export const underLimit = (share: number, best: number, limitPercent: number): boolean =>
+  share < (best * limitPercent) / 100 - 1e-9;
+
 /** A side of a roof with the panels that fit on it. */
 export interface SideLaid {
   readonly room: PanelRoom;
@@ -61,7 +65,7 @@ export function sidesOf(
       facingDeg: room.ground.downDeg,
       share,
       fits,
-      off: off === null ? share < (best * limitPercent) / 100 - 1e-9 : off(room),
+      off: off === null ? underLimit(share, best, limitPercent) : off(room),
     };
   });
 }

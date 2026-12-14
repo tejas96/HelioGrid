@@ -121,7 +121,7 @@ export function StudioCanvas({
     useMapTap(studio, drive, besideAt, roofMarks),
   );
   const framed = useCanvasFrame(studio, footHolder, room, frame, drive);
-  const { fit, rigFit, reveal, frameOn, kept } = framed;
+  const { fit, rigFit, reveal, frameOn, kept, free } = framed;
   const google = useGoogleCredit(studio, words, aim, drive);
   const footSlot = useFootSlot(phoneFoot);
 
@@ -158,7 +158,7 @@ export function StudioCanvas({
             objects={objectsScene}
             panels={panelsScene}
             measure={measureScene}
-            free={room}
+            free={free}
             still={still}
             heldView={studio.heldView}
             pinLabel={pin}

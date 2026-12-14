@@ -97,8 +97,7 @@ export function Slider({
   const provenanceNode = renderProvenance(provenance, { size: 12 });
 
   const live = (next: number) => {
-    held.hold(next);
-    onInput?.(next);
+    if (held.hold(next)) onInput?.(next);
   };
   const commit = (next: number) => {
     held.let();

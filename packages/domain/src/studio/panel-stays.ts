@@ -1,24 +1,30 @@
 import type { GroundPoint } from './ground';
 import type { RowDraft } from './panel-layout';
 import type { RoomBlock } from './panel-room-blocks';
-import { panelSizeOf, type RowLay, rowLayOf } from './panel-rows';
+import { panelSizeOf, type RowGround, type RowLay, rowLayOf } from './panel-rows';
 import type { PanelKind, PanelRow } from './panels';
 
 /** The rows a new layout goes round (`T-M05-004`): those a person changed or locked. */
 
-/** The ground the rows that stay take, with a way round each. */
+const RADIANS = Math.PI / 180;
+/** Two rows of one side touch: a place saved to the centimetre never shuts out the row it stood in. */
+const TOUCH_M = 0.01;
+
+/** The ground the rows that stay take on their roof, with a way round each. */
 export function roundRows(
   rows: readonly PanelRow[],
   kinds: readonly PanelKind[],
+  ground: RowGround,
   wayM: number,
 ): readonly RoomBlock[] {
   return rows.flatMap((row): RoomBlock[] => {
     const spec = kinds.find((each) => each.id === row.kind)?.spec;
     const size = spec === undefined ? null : panelSizeOf(spec, row.way);
     if (size === null) return [];
-    const lay = rowLayOf(row, size);
-    // On a sloped side rows touch; on a flat roof a person walks between them.
-    const corners = rowRing(row, lay, row.hold === 'flat_on' ? row.gap.metres : wayM);
+    const lay = rowLayOf(row, size, ground);
+    // On a sloped side rows touch, their gap seen from above; on a flat roof a person walks between them.
+    const gapM = row.gap.metres * Math.cos(ground.slopeDeg * RADIANS) - TOUCH_M;
+    const corners = rowRing(row, lay, row.hold === 'flat_on' ? gapM : wayM);
     return [{ why: 'free', ring: corners, id: row.id }];
   });
 }

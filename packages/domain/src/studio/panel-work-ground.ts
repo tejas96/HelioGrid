@@ -1,6 +1,6 @@
-import type { GroundShape } from './empty-why';
 import type { GroundPoint } from './ground';
-import { farFromLine, farFromRing, insideRings } from './panel-quads';
+import type { GroundShape } from './panel-layout';
+import { farFromLine, farFromRing, insideRings, squareRound } from './panel-quads';
 import type { PanelRoom } from './panel-room';
 import type { PanelSunMap } from './panel-sun-map';
 import { type FlatShape, shapeOf, shared, without } from './roof-polygons';
@@ -27,14 +27,6 @@ export function roomWithin(room: PanelRoom, area: readonly GroundPoint[]): Panel
   const inside = shared(shapesOfRings(room.usable), [shapeOf(area)]) ?? [];
   return { ...room, usable: inside.flatMap(({ outer, holes }) => [outer, ...holes]) };
 }
-
-/** A square round a place. */
-export const squareRound = (at: GroundPoint, halfM: number): readonly GroundPoint[] => [
-  { east: at.east - halfM, north: at.north - halfM },
-  { east: at.east + halfM, north: at.north - halfM },
-  { east: at.east + halfM, north: at.north + halfM },
-  { east: at.east - halfM, north: at.north + halfM },
-];
 
 const holds = ({ outer, holes }: GroundShape, at: GroundPoint) =>
   insideRings(at, [outer, ...holes]);

@@ -11,6 +11,8 @@
   gap: 0;
   overflow: auto;
   overscroll-behavior: contain;
+  /* The row in hand scrolls in whole: clear of the title over the rows, and of the list's foot. */
+  scroll-padding-block: var(--sp-12) var(--sp-3);
 }
 
 /* At a phone's foot the roof keeps the better part of the screen. */
@@ -34,7 +36,7 @@
 .hg-panels-listed {
   position: relative;
   display: grid;
-  grid-template-columns: calc(var(--sp-24) - var(--sp-2)) 1fr auto var(--sp-4);
+  grid-template-columns: minmax(var(--sp-12), calc(var(--sp-24) - var(--sp-2))) 1fr auto var(--sp-4);
   align-items: center;
   gap: var(--sp-2);
   min-block-size: var(--studio-tool);
@@ -63,6 +65,7 @@
 
 .hg-panels-listed-chips {
   inline-size: calc(var(--chips) * var(--sp-2));
+  max-inline-size: 100%;
   block-size: var(--sp-4);
   border-radius: var(--hg-studio-line);
   /* A pale sun colour reads on white by its edge. */
@@ -83,6 +86,7 @@
   gap: var(--sp-2);
   font-size: var(--fs-body-sm);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .hg-panels-listed-words > span {
@@ -91,12 +95,13 @@
   font-size: var(--fs-caption);
 }
 
+/* Every sun stands under the one above, whatever its number. */
 .hg-panels-listed-sun {
   display: inline-flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: var(--sp-1);
-  min-inline-size: var(--sp-10);
+  min-inline-size: calc(var(--sp-12) + var(--sp-2));
   color: var(--text-secondary);
   font-size: var(--fs-caption);
   font-variant-numeric: tabular-nums;
@@ -192,22 +197,16 @@
   gap: var(--sp-2);
 }
 
-.hg-studio-view-panel.hg-panels-add[data-at="beside"] {
+.hg-studio-view-panel:is(.hg-panels-rows, .hg-panels-add)[data-at="beside"] {
   inline-size: calc(var(--sp-24) * 3.2);
+}
+
+.hg-studio-view-panel.hg-panels-add[data-at="beside"] {
   /* Over the tools beside it: Undo stays in reach while panels are added. */
   inset-block-end: calc(100% + var(--sp-2));
 }
 
 @media (width >= 968px) {
-  /* The tools end before the pill in the middle: where they do not fit in one line, the last of them
-     stand over the first, beside the list's own tool. */
-  .hg-studio[data-step="panels"] .hg-studio-tools[data-side="row"] {
-    max-inline-size: max(
-      calc((var(--studio-tool) + var(--sp-2)) * 5),
-      calc(50vw - var(--sp-24) * 3.8)
-    );
-  }
-
   .hg-studio-view-panel.hg-panels-add[data-at="beside"] {
     inset-block-end: calc((100% + var(--sp-2)) * 2);
   }
@@ -229,7 +228,6 @@
   justify-content: space-between;
   gap: var(--sp-2);
   margin: 0;
-  padding-inline: var(--sp-1);
   color: var(--text-secondary);
   font-size: var(--fs-caption);
 }
@@ -268,11 +266,14 @@
   block-size: var(--sp-10);
   border-radius: var(--sp-1);
   background: var(--fill);
+  /* In the dark the fill alone is no square. */
+  box-shadow: inset 0 0 0 var(--hg-studio-line) var(--line-strong);
   transition: background-color var(--dur-micro) var(--ease-standard);
 }
 
 .hg-panels-square[aria-pressed="true"] {
   background: var(--accent);
+  box-shadow: none;
 }
 
 .hg-panels-add-foot {
@@ -286,7 +287,7 @@
   /* The number of rows stands on the tool's corner, so its picture stays whole; the pill keeps clear. */
   .hg-panels-rows-tool > .hg-studio-roofs-count {
     inset-block-start: calc(-1 * var(--sp-2));
-    inset-inline-end: calc(-1 * var(--sp-2));
+    inset-inline-end: calc(-1 * var(--sp-1));
   }
 
   .hg-studio[data-step="panels"]:has(.hg-panels-rows-tool)

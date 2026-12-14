@@ -22,12 +22,16 @@ const WHY = {
     /*i18n*/ { id: 'No wall stops a fall from here.' },
   ],
   side_off: [
-    /*i18n*/ { id: 'This side is off. It gets {percent} % of the sun of the best side.' },
-    /*i18n*/ { id: 'Off: {percent} % of the best side’s sun.' },
+    /*i18n*/ { id: 'This side is off. It gets {percent}\u00a0% of the sun of the best side.' },
+    /*i18n*/ { id: 'Off: {percent}\u00a0% of the best side’s sun.' },
   ],
   edge: [
     /*i18n*/ { id: 'Empty, because panels keep {gap} from the edge.' },
     /*i18n*/ { id: 'Panels keep {gap} from the edge.' },
+  ],
+  fold: [
+    /*i18n*/ { id: 'Empty, because panels keep {gap} from where two sides meet.' },
+    /*i18n*/ { id: 'Panels keep {gap} from where two sides meet.' },
   ],
   photo: [
     /*i18n*/ {
@@ -76,8 +80,8 @@ const WHY = {
     /*i18n*/ { id: 'The row in front shades it in winter.' },
   ],
   shade: [
-    /*i18n*/ { id: 'Empty, because this place gets only {percent} % of its sun.' },
-    /*i18n*/ { id: 'Shady: {percent} % of its sun.' },
+    /*i18n*/ { id: 'Empty, because this place gets only {percent}\u00a0% of its sun.' },
+    /*i18n*/ { id: 'Shady: {percent}\u00a0% of its sun.' },
   ],
   counting: [
     /*i18n*/ { id: 'Nothing is in the way here. Counting how many more fit…' },
@@ -148,7 +152,7 @@ const MORE = {
   level: /*i18n*/ { id: 'Lift the lower roof’s panels' },
   levelShort: /*i18n*/ { id: 'Lift the lower panels' },
   measureWhy: /*i18n*/ { id: 'The outline is from a photo, so {gap} stays spare.' },
-  shadyWhy: /*i18n*/ { id: 'These get {from} to {to} % of their sun.' },
+  shadyWhy: /*i18n*/ { id: 'These get {from} to {to}\u00a0% of their sun.' },
   overWhy: /*i18n*/ { id: 'Tall frame. An engineer signs.' },
   levelWhy: /*i18n*/ { id: 'Out of the wall’s shade. An engineer signs.' },
 } as const;
@@ -165,6 +169,7 @@ const MORE_NAME: Readonly<Record<MoreRoom | 'tanks', readonly [Word, Word]>> = {
 /** The words a reason is said with; an open place by how many more fit. */
 function whyKeyOf(reason: EmptyReason, more: number | null): keyof typeof WHY {
   if (reason.kind === 'none') return reason.why;
+  if (reason.kind === 'edge' && reason.fixed) return 'fold';
   if (reason.kind !== 'open') return reason.kind;
   if (more === null) return 'counting';
   if (more > 0) return 'room';

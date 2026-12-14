@@ -199,7 +199,6 @@
 
   .hg-panels-many-head {
     min-block-size: var(--touch-min);
-    padding-inline-start: var(--sp-1);
   }
 
   .hg-panels-many-head > button {

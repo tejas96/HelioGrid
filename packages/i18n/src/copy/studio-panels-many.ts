@@ -11,7 +11,7 @@ const MANY = {
   sun: /*i18n*/ { id: '{count, plural, one {# panel} other {# panels}}, {sun} of their sun' },
   figuresOnly: /*i18n*/ { id: '{count, plural, one {# panel} other {# panels}}' },
   lockedRow: /*i18n*/ { id: '{row}, locked' },
-  share: /*i18n*/ { id: '{share} %' },
+  share: /*i18n*/ { id: '{share}\u00a0%' },
   pick: /*i18n*/ { id: 'Pick many rows' },
   ask: /*i18n*/ { id: 'Drag a box over the rows, or tap them' },
   askShort: /*i18n*/ { id: 'Drag a box over the rows' },

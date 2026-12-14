@@ -70,19 +70,18 @@ export interface RoofOffer {
   readonly shut: number;
 }
 
-/** A piece of floor a person gets to, in ground metres. */
-export interface WalkedStrip {
-  readonly west: number;
-  readonly east: number;
-  readonly south: number;
-  readonly north: number;
+/** A piece of ground, its holes left out of it. */
+export interface GroundShape {
+  readonly outer: readonly GroundPoint[];
+  readonly holes: readonly (readonly GroundPoint[])[];
 }
 
 /** The way on one flat roof, from where people come up. */
 export interface RoofWay {
   readonly on: string;
   readonly noWayUp: boolean;
-  readonly strips: readonly WalkedStrip[];
+  /** The floor a person gets to. */
+  readonly floor: readonly GroundShape[];
   /** The panels nobody can reach: each by its row and its place there. */
   readonly shut: readonly { readonly row: string; readonly cell: number }[];
   /** The things nobody can reach, by id. */
