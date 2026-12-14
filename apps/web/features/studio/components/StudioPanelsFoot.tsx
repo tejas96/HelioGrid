@@ -8,10 +8,12 @@ import { StudioPanelPicker } from './StudioPanelPicker';
 import { StudioPanelsCard } from './StudioPanelsCard';
 import { StudioPanelsCut } from './StudioPanelsCut';
 import { StudioPanelsNotice } from './StudioPanelsNotice';
+import { StudioPanelsDraw, StudioPanelsItem, StudioPanelsSafety } from './StudioPanelsSafety';
 import { StudioPanelsWay, StudioPanelsWayUp } from './StudioPanelsWay';
 import { StudioPanelsWhy } from './StudioPanelsWhy';
+import { StudioRowNumbers } from './StudioRowNumbers';
 
-type PanelsStudio = Pick<StudioScreen, 'panels' | 'units' | 'view' | 'moves'>;
+type PanelsStudio = Pick<StudioScreen, 'panels' | 'units' | 'view' | 'moves' | 'numberEntry'>;
 
 interface FootFacts {
   readonly studio: PanelsStudio;
@@ -180,6 +182,34 @@ function Offer({
   );
 }
 
+/** Safety and free space, what waits to be put on the roof, or the one picked. */
+function SafetyFoot({ studio, words, phone, footRef }: FootFacts) {
+  const { safety, draw, item, moves, safetyMoves } = studio.panels;
+  const entry = { entry: studio.numberEntry, choose: studio.moves.chooseNumberEntry };
+  const facts = { safetyMoves, moves, words, units: studio.units, entry, phone, footRef };
+  // On a wide screen it stands at the side: the roof keeps the room it has.
+  if (safety !== null) {
+    return <StudioPanelsSafety safety={safety} {...facts} footRef={phone ? footRef : null} />;
+  }
+  if (draw !== null) return <StudioPanelsDraw draw={draw} {...facts} />;
+  return item === null ? null : <StudioPanelsItem item={item} {...facts} />;
+}
+
+/** The row in hand's tilt and gaps, while their sheet stands open. */
+function Numbers({ studio, words, footRef }: FootFacts) {
+  const { row, rowMoves } = studio.panels;
+  if (row === null || row.numbers === null) return null;
+  const entry = { entry: studio.numberEntry, choose: studio.moves.chooseNumberEntry };
+  return (
+    <StudioRowNumbers
+      {...{ row, words, footRef, entry }}
+      numbers={row.numbers}
+      moves={rowMoves}
+      units={studio.units}
+    />
+  );
+}
+
 /**
  * What stands open at the foot of the Panels step (`T-M05-004`), one part at a time; `null` with none,
  * where its pill stands. *Add your own panel* opens the catalog's own form over it, and the panel it
@@ -218,6 +248,8 @@ export function StudioPanelsFoot(facts: FootFacts) {
       {why === null ? null : (
         <StudioPanelsWhy {...{ why, moves, words, phone, footRef }} units={studio.units} />
       )}
+      <Numbers {...facts} />
+      <SafetyFoot {...facts} />
       {adding ? (
         <AddItemPanel
           kind="panel"

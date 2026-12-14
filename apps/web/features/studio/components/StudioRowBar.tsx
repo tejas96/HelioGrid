@@ -60,6 +60,13 @@ export function StudioRowBar(facts: BarFacts) {
       <IconButton label={words.rowPanels} disabled={locked} onClick={() => moves.setMode('panels')}>
         <ShellGlyph name="grid" size="md" />
       </IconButton>
+      <IconButton
+        label={words.rowNumbers}
+        disabled={locked}
+        onClick={() => moves.setMode('numbers')}
+      >
+        <ShellGlyph name="ruler" size="md" />
+      </IconButton>
       <IconButton label={words.rowOther} disabled={locked} onClick={moves.otherPanel}>
         <ShellGlyph name="solar-panel" size="md" />
       </IconButton>

@@ -15,6 +15,7 @@ import type { PanelCardView } from './panel-card-view';
 import type { PanelCutView } from './panel-cut-view';
 import type { PanelOffered } from './panel-kind-of';
 import type { WayView, WhyView } from './panel-place-view';
+import type { SafetyDrawView, SafetyItemView, SafetyMoves, SafetyView } from './panels-safety-view';
 import type { PointerScale } from './roof-step-view';
 import type { RowInBar, RowMoves } from './row-hand-view';
 import type { PanelMark } from './use-panel-catalog';
@@ -129,6 +130,8 @@ export interface PanelsMoves {
   /** The ways to make more room, or back to the offer; and the one looked at. */
   readonly showMore: (open: boolean) => void;
   readonly pickMore: (way: MoreRoom) => void;
+  /** A rail along every open edge of the roofs on offer: the card is worked out again with it. */
+  readonly railOffer: () => void;
   /** Into the Roof step, to measure the sides traced from a photo. */
   readonly measureRoof: () => void;
   /** The one button beside the reason a place is empty. */
@@ -182,6 +185,11 @@ export interface PanelsScreen {
   readonly way: WayView | null;
   /** How many placed panels and things nobody can reach. */
   readonly shutCount: number;
+  /** Safety and free space; what waits to be put on the roof; and the one picked: `null` while closed. */
+  readonly safety: SafetyView | null;
+  readonly draw: SafetyDrawView | null;
+  readonly item: SafetyItemView | null;
+  readonly safetyMoves: SafetyMoves;
   /** The card that offers a layout; `null` while it is closed. */
   readonly card: PanelCardView | null;
   readonly picker: PanelPicker | null;

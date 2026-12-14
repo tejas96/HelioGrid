@@ -3,6 +3,7 @@ import {
   groundWayOf,
   type PanelRow,
   panelToggled,
+  type RowHand,
   type RowStop,
   rowEndPulled,
   rowLocked,
@@ -28,6 +29,7 @@ import { panelHitOf, panelNear, sightMeets } from './panel-hit';
 import type { PanelRowShown } from './panel-row-shown';
 import type { HeldRow, RowHandInput } from './row-hand-held';
 import type { RowGrip, RowMoves, RowSight } from './row-hand-view';
+import type { RowNumberMoves } from './row-numbers-view';
 
 interface HandContext {
   readonly input: RowHandInput;
@@ -40,6 +42,9 @@ interface HandContext {
   readonly flat: boolean;
 }
 
+/** Its ends and itself may be pulled; with − and + on its panels a press is theirs. */
+const grips = (mode: RowHand['mode'] | undefined) => mode === 'row' || mode === 'numbers';
+
 const UP: HeldRow['normal'] = [0, 0, 1];
 const DEGREES = 180 / Math.PI;
 /** An arrow key moves the row this far, and with Shift this far, in metres. */
@@ -51,7 +56,7 @@ const bearing = (from: GroundPoint, to: GroundPoint): number =>
 
 /** What the hand does on the model with a row, and the acts of its bar (`T-M05-004`, S23 to S27). */
 export function rowHandMoves(context: HandContext): {
-  readonly moves: RowMoves;
+  readonly moves: Omit<RowMoves, keyof RowNumberMoves>;
   /** A tap on the model; `false` where it lies on no row and none was in hand. */
   readonly tapped: (sight: RowSight, near: readonly RowSight[]) => boolean;
 } {
@@ -77,7 +82,7 @@ export function rowHandMoves(context: HandContext): {
     flat ? sight(0) : sightMeets(sight, at.from, at.normal);
 
   const grab = (grip: RowGrip, sight: RowSight, near: readonly RowSight[]): boolean => {
-    if (!here || !editable || !free || ready === null || hand?.mode !== 'row') return false;
+    if (!here || !editable || !free || ready === null || !grips(hand?.mode)) return false;
     const shown = stands.find(({ id }) => id === ready.row.id);
     if (shown === undefined) return false;
     if (grip === 'move' && panelNear([shown], sight, near, flat) === null) return false;
@@ -121,7 +126,7 @@ export function rowHandMoves(context: HandContext): {
     return { ...now, ...rowPulling(ready, now.grip, Math.round(out)) };
   };
 
-  const moves: RowMoves = {
+  const moves: Omit<RowMoves, keyof RowNumberMoves> = {
     pickRow: (id) => dispatch({ type: 'pick_row', row: id }),
     over: (sight) => {
       const hit = here && editable && free ? panelHitOf(stands, sight, flat) : null;

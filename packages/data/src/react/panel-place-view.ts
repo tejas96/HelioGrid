@@ -22,6 +22,8 @@ export type WhyAct =
   /** The roof laid again with its rows closer; `kwh` more in a year, `null` where it is not known. */
   | { readonly kind: 'closer'; readonly count: number; readonly kwh: number | null }
   | { readonly kind: 'show_way' | 'way_up' }
+  /** Panels on a stair room's top, with a rail along its open edges. */
+  | { readonly kind: 'rail_top'; readonly count: number }
   | { readonly kind: 'free_area'; readonly area: PanelArea['id'] };
 
 export interface WhyView {

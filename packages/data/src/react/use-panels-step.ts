@@ -1,31 +1,25 @@
 'use client';
-import type { DesignSubjectWire } from '@heliogrid/contracts';
 import {
-  type Coordinate,
   footGivesWay,
-  type History,
   PANELS_STEP_START,
-  type PanelFault,
   type PanelKind,
-  type PanelMarketFacts,
   type PanelRow,
   type PanelsStepState,
   panelsStepAfter,
-  type RoofFacts,
-  type RoofScene,
-  type StudioDocument,
 } from '@heliogrid/domain';
 import { useEffect, useMemo, useReducer, useState } from 'react';
-import type { PanelRowShown } from './panel-row-shown';
 import { cardMoves } from './panels-card-moves';
 import { panelsCommitOf } from './panels-commit';
 import { cutMoves } from './panels-cut-moves';
 import { footMoves } from './panels-foot-moves';
+import { placeGroundMoves } from './panels-ground-moves';
 import type { PanelsOnOffer } from './panels-on-offer';
 import { pickerMoves } from './panels-picker-moves';
 import { placeMoves } from './panels-place-moves';
-import type { ChangeAt, PanelsMoves, PanelsScreen } from './panels-screen-view';
-import { retried, tappedOn } from './panels-tap';
+import type { SafetyMoves } from './panels-safety-view';
+import type { PanelsMoves, PanelsScreen } from './panels-screen-view';
+import type { PanelsInput } from './panels-step-input';
+import { retried, speaksOfEdges, tappedOn } from './panels-tap';
 import { emptyRoofOf, standingOf, totalOf } from './panels-total';
 import type { RowMoves } from './row-hand-view';
 import { useSameData, useSameFields } from './same-data';
@@ -37,53 +31,14 @@ import { bigSite, catalogState, useOwnPanel } from './use-own-panel';
 import { type CardNow, cardOf } from './use-panel-card';
 import { usePanelCatalog } from './use-panel-catalog';
 import { type CutNow, cutNowOf, useCutAsks } from './use-panel-cut';
-import type { PanelGround } from './use-panel-design';
 import { usePanelLayouts } from './use-panel-layouts';
 import { pickerViewOf, usePickerShelf } from './use-panel-picker';
 import { usePanelRights } from './use-panel-rights';
 import { usePanelSuns } from './use-panel-suns';
 import { useCutSeen, usePanelsOpening } from './use-panels-opening';
-import {
-  type PanelsPlace,
-  placeGroundMoves,
-  usePanelsAround,
-  usePlaceAsked,
-  useWhyWants,
-} from './use-panels-place';
+import { type PanelsPlace, usePanelsAround, usePlaceAsked, useWhyWants } from './use-panels-place';
+import { usePanelsSafety } from './use-panels-safety';
 import { useHandDesign, useRowHand } from './use-row-hand';
-import type { SunYieldRead } from './use-sun-yield';
-
-export interface PanelsInput {
-  readonly document: StudioDocument | null;
-  readonly latest: { readonly current: History<StudioDocument> | null };
-  /** One change of the design; `false` where it was refused (a reader, or the save's size). */
-  readonly change: (next: History<StudioDocument>) => boolean;
-  /** The Panels step is in hand. */
-  readonly here: boolean;
-  readonly editable: boolean;
-  /** What the host knows of the customer's need; `null` until the design is read. */
-  readonly subject: DesignSubjectWire | null;
-  readonly loadKw: number | null;
-  readonly facts: PanelMarketFacts;
-  readonly roofFacts: RoofFacts;
-  readonly scene: RoofScene;
-  /** The design and its rows as the screen draws them, and whether from above. */
-  readonly shown: StudioDocument | null;
-  readonly stands: readonly PanelRowShown[];
-  readonly flat: boolean;
-  readonly pin: Coordinate | null;
-  /** The design as the panel maths reads it; `null` while what it stands on is still read. */
-  readonly ground: PanelGround | null;
-  readonly sun: SunYieldRead;
-  /** The site lies south of the equator. */
-  readonly southern: boolean;
-  /** The placed panels that no longer fit (`usePanelCheck`). */
-  readonly faults: readonly PanelFault[];
-  /** Another step opened from here, or this one again (`use-later-steps.ts`). */
-  readonly leadsBack: boolean;
-  readonly changeAt: (at: ChangeAt) => void;
-  readonly comeBack: () => void;
-}
 
 const NO_ROWS: readonly PanelRow[] = [];
 const NO_KINDS: readonly PanelKind[] = [];
@@ -181,7 +136,15 @@ export function usePanelsStep(input: PanelsInput): {
 
   const empty = document !== null && rows.length === 0;
   const asksCut = state.foot?.kind === 'cut';
-  usePanelsOpening({ here, editable, empty, isCut: faults.length > 0, asksCut, dispatch });
+  usePanelsOpening({
+    here,
+    editable,
+    empty,
+    cuts: faults.length,
+    asksCut,
+    dispatch,
+    foot: state.foot,
+  });
   const seen = useCutSeen(here, faults.length);
 
   const total = useMemo(
@@ -202,6 +165,12 @@ export function usePanelsStep(input: PanelsInput): {
     ...{ hand: state.hand, free: state.foot === null || footGivesWay(state.foot) },
     ...{ stands: input.stands, flat: input.flat },
   });
+  const safety = usePanelsSafety({
+    ...{ state, document, shown: input.shown, scene, editable, dispatch, commit },
+    ...{ facts: input.roofFacts, panel: facts, latitude: input.pin?.latitude ?? 0 },
+    speaksOfEdges: speaksOfEdges(card, around.now),
+  });
+  const safetyMoves = useStableMoves<SafetyMoves>(safety.moves);
   const { close, back } = footMoves(state, here, dispatch);
   const rowMoves = useStableMoves<RowMoves>(rowHand.moves);
   const moves: PanelsMoves = useStableMoves<PanelsMoves>({
@@ -224,12 +193,14 @@ export function usePanelsStep(input: PanelsInput): {
       asked,
       now: around.now,
       ways: around.ways,
+      railsOn: safety.railsOn,
     }),
     ...{ changeAt: input.changeAt, comeBack: input.comeBack, cutSeen: seen.see },
+    railOffer: () => safety.moves.railAll(asks.asks.map(({ on }) => on)),
     place: place.place,
     leaveEmpty: place.leaveEmpty,
     tapAt: (sight, near, scale) =>
-      here && tappedOn({ around, editable, place, rowHand }, sight, near, scale),
+      here && tappedOn({ around, editable, place, rowHand, safety }, sight, near, scale),
     retry: () => retried(catalog, layouts),
     close,
     back,
@@ -240,7 +211,8 @@ export function usePanelsStep(input: PanelsInput): {
   // The same view through a drag: only what the bar says of the row in hand changes it.
   const row = useSameData(rowHand.bar);
   const screen = useSameFields<PanelsScreen>({
-    ...{ row, rowMoves },
+    ...{ row, rowMoves, safetyMoves },
+    ...{ safety: safety.view, draw: safety.draw, item: safety.item },
     ...{ here, total, rights, moves, wayUp: around.wayUp, picker: pickerView },
     ...atFoot,
     ...groundShown(around.now),
@@ -251,10 +223,21 @@ export function usePanelsStep(input: PanelsInput): {
   const roofs = useMemo(() => new Set(asks.asks.map((ask) => ask.on)), [asks]);
   const kind = asks.kind ?? cutAsks.wanted?.kind ?? asked?.kind ?? null;
   const { shown: ways, adds } = around;
-  const hand = rowHand.drawn;
+  const { drawn: hand, rowsHeld } = rowHand;
   const offer = useMemo(
-    () => ({ card, kind, roofs, ways, cut, adds, place: read.place, hand }),
-    [card, kind, roofs, ways, cut, adds, read.place, hand],
+    () => ({
+      card,
+      kind,
+      roofs,
+      ways,
+      cut,
+      adds,
+      place: read.place,
+      hand,
+      rowsHeld,
+      safety: safety.drawn,
+    }),
+    [card, kind, roofs, ways, cut, adds, read.place, hand, rowsHeld, safety.drawn],
   );
   return { screen, offer };
 }
@@ -272,12 +255,14 @@ const groundShown = ({
 /** What stands at the foot now: one part, or none. */
 function footShown(
   here: boolean,
-  { foot }: PanelsStepState,
+  { foot, hand }: PanelsStepState,
   card: CardNow | null,
   cut: CutNow | null,
 ): Pick<PanelsScreen, 'footOpen' | 'card' | 'cut'> {
   return {
-    footOpen: here && foot !== null && (foot.kind !== 'cut' || cut !== null),
+    footOpen:
+      here &&
+      (hand?.mode === 'numbers' || (foot !== null && (foot.kind !== 'cut' || cut !== null))),
     card: foot?.kind === 'card' ? (card?.view ?? null) : null,
     cut: cut?.view ?? null,
   };

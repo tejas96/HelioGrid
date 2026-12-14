@@ -14,6 +14,7 @@ import {
   ringsMeet,
   TOUCHING_M,
 } from './panel-quads';
+import { rodRing } from './panel-rods';
 import {
   filledCells,
   LEVEL_GROUND,
@@ -83,6 +84,7 @@ interface RoofRead {
   }[];
   readonly things: readonly Kept[];
   readonly free: readonly { readonly id: string; readonly corners: readonly GroundPoint[] }[];
+  readonly rods: readonly { readonly id: string; readonly ring: Quad }[];
 }
 
 /** A thing with the ground it keeps clear: a box on its own turn, or the round inside that box. */
@@ -161,6 +163,9 @@ function roofRead(input: FaultInput, index: number, roof: Roof): RoofRead {
         round: objectShapeOf(object) === 'round',
       })),
     free: (document.panels?.keepFree ?? []).filter((area) => area.on === roof.id),
+    rods: (document.panels?.safety.rods ?? [])
+      .filter((rod) => rod.on === roof.id)
+      .map(({ id, at }) => ({ id, ring: rodRing(at) })),
   };
 }
 
@@ -208,6 +213,8 @@ function faultOf(
   if (why !== null) return { why };
   const thing = thingUnder(input, read, placed, quad);
   if (thing !== null) return { why: 'thing', with: thing };
+  const rod = read.rods.find(({ ring }) => ringsMeet(quad, ring));
+  if (rod !== undefined) return { why: 'rod', with: rod.id };
   const area = read.free.find((each) => meetsShape(quad, each.corners));
   if (area !== undefined) return { why: 'free', with: area.id };
   for (const other of near.near(quad)) {

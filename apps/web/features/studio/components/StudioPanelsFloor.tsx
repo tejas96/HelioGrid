@@ -257,7 +257,7 @@ export const StudioPanelsFloor = memo(function StudioPanelsFloor({
   still: boolean;
   palette: ThemePalette;
 }) {
-  const { placing, walked, waysUp, lit } = drawn;
+  const { placing, walked, waysUp, lit, safety } = drawn;
   return (
     <group name="panels-floor">
       {placing.length === 0 ? null : (
@@ -265,6 +265,20 @@ export const StudioPanelsFloor = memo(function StudioPanelsFloor({
       )}
       {walked.length === 0 ? null : <Walked walked={walked} flat={flat} palette={palette} />}
       {lit.length === 0 ? null : <Lit lit={lit} flat={flat} palette={palette} />}
+      {(flat ? safety.rods : []).map(({ id, at, picked }) => (
+        <Html
+          key={id}
+          position={[at.east, 0, -at.north]}
+          center
+          portal={layer as RefObject<HTMLElement>}
+          zIndexRange={MARK_Z}
+          pointerEvents="none"
+        >
+          <span className="hg-panels-rod" data-picked={picked}>
+            <ShellGlyph name="bolt" size="xs" tone="current" />
+          </span>
+        </Html>
+      ))}
       {waysUp.map(({ at, upM }) => (
         <Html
           key={`${at.east},${at.north}`}

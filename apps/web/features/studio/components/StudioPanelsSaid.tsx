@@ -79,6 +79,11 @@ export function CardLine({ card, moves, words, phone }: SaidFacts) {
           <span>{wordsOf(line, phone)}</span>
         </span>
       )}
+      {line.kind === 'open_edge' ? (
+        <Pressable className="hg-panels-link" onPress={moves.railOffer}>
+          {words.addRail}
+        </Pressable>
+      ) : null}
       {others.length === 0 ? null : (
         <Pressable
           className="hg-panels-more"
@@ -129,6 +134,11 @@ export function CardLines({
             {line.kind === 'way_up' ? (
               <Button variant="secondary" size="sm" onClick={moves.openWayUp}>
                 {words.wayUpShow}
+              </Button>
+            ) : null}
+            {line.kind === 'open_edge' ? (
+              <Button variant="secondary" size="sm" onClick={moves.railOffer}>
+                {words.addRail}
               </Button>
             ) : null}
           </li>

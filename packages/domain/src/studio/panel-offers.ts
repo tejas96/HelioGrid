@@ -7,7 +7,7 @@ import type { KnownHold, PickedPanel, RoofOffer, RowDraft } from './panel-layout
 import { lowsOn, type RoofAsk, turnOn } from './panel-offers-ask';
 import { type OrderRow, panelsInOrder, worthAfterOf } from './panel-pick';
 import { insideRings } from './panel-quads';
-import { type PanelRoom, panelRoomsOf, type RoofRooms } from './panel-room';
+import { type PanelRoom, panelRoomsOf, type RoofRooms, type RoomsAs } from './panel-room';
 import type { RoomBlock, RoomInput } from './panel-room-blocks';
 import { filledCells, panelCorners, panelSizeOf, rowLayOf } from './panel-rows';
 import { rowsWithout } from './panel-rows-cut';
@@ -50,8 +50,8 @@ export interface OfferInput extends RoomInput {
 export interface OfferWork {
   readonly input: OfferInput;
   readonly roofs: readonly RoofRooms[];
-  /** The same roofs once every side is measured, worked out the first time an ask wants them. */
-  readonly measured: () => readonly RoofRooms[];
+  /** The same roofs as an ask would have them, measured or railed, worked out the first time. */
+  readonly roomsFor: (ask: RoomsAs) => readonly RoofRooms[];
   readonly samples: readonly SunSample[];
   readonly winterGap: WinterGap;
   readonly planeShare: PlaneShare;
@@ -61,13 +61,17 @@ export interface OfferWork {
 export function offerWorkOf(input: OfferInput): OfferWork {
   const samples = yearSunSamples(input.place, input.year);
   const skyShare = input.blockers?.sky.share ?? 0;
-  let measured: readonly RoofRooms[] | null = null;
+  const roofs = panelRoomsOf(input);
+  const others = new Map<string, readonly RoofRooms[]>();
   return {
     input,
-    roofs: panelRoomsOf(input),
-    measured: () => {
-      measured ??= panelRoomsOf(input, true);
-      return measured;
+    roofs,
+    roomsFor: ({ measured = false, railed = false }) => {
+      if (!measured && !railed) return roofs;
+      const key = `${measured}:${railed}`;
+      const known = others.get(key) ?? panelRoomsOf(input, { measured, railed });
+      others.set(key, known);
+      return known;
     },
     samples,
     winterGap: winterGapOf(input.place, input.panel, input.year),
@@ -255,8 +259,7 @@ export function panelOfferOf(
   asks: readonly RoofAsk[],
 ): PanelOffer {
   const laid = asks.flatMap((ask) => {
-    const roofs = ask.measured === true ? work.measured() : work.roofs;
-    const rooms = roofs.find((each) => each.on === ask.on);
+    const rooms = work.roomsFor(ask).find((each) => each.on === ask.on);
     return rooms === undefined ? [] : [roofLaid(work, rooms, ask, kind)];
   });
   const standing = laid.flatMap((each) => each.standing);

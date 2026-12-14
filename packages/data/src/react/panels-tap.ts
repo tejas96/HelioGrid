@@ -1,8 +1,10 @@
 import type { placeMoves } from './panels-place-moves';
 import type { PanelsMoves } from './panels-screen-view';
+import type { CardNow } from './use-panel-card';
 import type { usePanelCatalog } from './use-panel-catalog';
 import type { usePanelLayouts } from './use-panel-layouts';
-import type { usePanelsAround } from './use-panels-place';
+import type { PanelsPlace, usePanelsAround } from './use-panels-place';
+import type { usePanelsSafety } from './use-panels-safety';
 import type { useRowHand } from './use-row-hand';
 
 /** What a tap on the model means in the Panels step (`T-M05-004`), and what is asked again after a failure. */
@@ -14,14 +16,23 @@ export function tappedOn(
     readonly editable: boolean;
     readonly place: ReturnType<typeof placeMoves>;
     readonly rowHand: ReturnType<typeof useRowHand>;
+    readonly safety: ReturnType<typeof usePanelsSafety>;
   },
   ...[sight, near, scale]: Parameters<PanelsMoves['tapAt']>
 ): true {
   if (!step.editable) return true;
-  if (step.around.showsWay) step.place.wayUpAt(sight);
-  else if (!step.rowHand.tapped(sight, near)) step.place.askWhy(sight, scale);
+  if (step.safety.draw !== null) step.safety.moves.drawTap(sight, scale);
+  else if (step.around.showsWay) step.place.wayUpAt(sight);
+  else if (!step.rowHand.tapped(sight, near) && !step.safety.tapped(sight, scale)) {
+    step.place.askWhy(sight, scale);
+  }
   return true;
 }
+
+/** Something on the screen speaks of the edges with no wall: the card's line, or a stair room's top. */
+export const speaksOfEdges = (card: CardNow | null, { why }: PanelsPlace): boolean =>
+  card?.view.lines.some(({ kind }) => kind === 'open_edge') === true ||
+  why?.view.act?.kind === 'rail_top';
 
 /** What could not be read or worked out is asked again. */
 export function retried(

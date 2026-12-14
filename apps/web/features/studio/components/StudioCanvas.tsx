@@ -135,6 +135,7 @@ export function StudioCanvas({
         className="hg-studio"
         data-view={view}
         data-drawing={drawing}
+        data-step={studio.step}
         data-panel={footHolder !== 'bar'}
         data-lidar={lidarShown(studio)}
         data-road={road.view.open}

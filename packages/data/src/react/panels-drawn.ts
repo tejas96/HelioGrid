@@ -1,6 +1,7 @@
 import type { GroundPoint, ModelPoint, WalkedStrip } from '@heliogrid/domain';
 
 import type { PanelRowShown } from './panel-row-shown';
+import type { SafetyDrawn } from './panels-safety-view';
 import type { RowInScene } from './row-hand-view';
 
 /** What the scene draws of the Panels step (`panels-shown.ts` makes it). */
@@ -16,6 +17,7 @@ export interface PanelsDrawn {
   readonly walked: readonly { readonly strip: WalkedStrip; readonly upM: number }[];
   /** The ground of the place pressed, lit while its reason is said. */
   readonly lit: readonly LitGround[];
+  readonly safety: SafetyDrawn;
   /** Where people come up, as a person showed it. */
   readonly waysUp: readonly { readonly at: GroundPoint; readonly upM: number }[];
 }

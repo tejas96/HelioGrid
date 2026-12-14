@@ -34,11 +34,14 @@ import { rowInSceneOf } from './row-hand-drawn';
 import type { HeldRow, RowHandInput } from './row-hand-held';
 import { rowHandMoves } from './row-hand-moves';
 import type { RowInBar, RowInScene, RowMoves, RowSight, RowStopShown } from './row-hand-view';
+import { useRowNumbers } from './use-row-numbers';
 
 export interface RowHandNow {
   readonly bar: RowInBar | null;
   readonly drawn: RowInScene | null;
   readonly moves: RowMoves;
+  /** Every row as a number that slides for all of them has it now; `null` while none does. */
+  readonly rowsHeld: readonly PanelRow[] | null;
   /** A tap on the model: the row under it is picked, or the one in hand let go. */
   readonly tapped: (sight: RowSight, near: readonly RowSight[]) => boolean;
 }
@@ -98,9 +101,11 @@ export function useRowHand(input: RowHandInput): RowHandNow {
   const { document, hand, shown, scene, stands, flat } = input;
   const ready = useReady(input);
   const { shown: held, now: heldNow, set: setHeld } = useHeldNow<HeldRow>();
+  const numbers = useRowNumbers(input, ready);
   const wanted = useRef<GroundPoint | null>(null);
-  const row = held?.row ?? ready?.row ?? null;
-  const stop = held?.stop ?? hand?.stop ?? null;
+  const slid = numbers.held?.find(({ id }) => id === ready?.row.id);
+  const row = held?.row ?? slid ?? ready?.row ?? null;
+  const stop = held?.stop ?? numbers.stop ?? hand?.stop ?? null;
   const stopping = useMemo(
     () => stopShown(stop, row, held?.wanted ?? wanted.current, ready),
     [stop, row, held, ready],
@@ -141,6 +146,7 @@ export function useRowHand(input: RowHandInput): RowHandNow {
         : (rowDistancesOf(ready.round, row.at).find(({ side }) => side === hand.typing) ?? null);
     return {
       ...{ id: row.id, count, mode: hand.mode, locked: row.locked === true },
+      numbers: numbers.view,
       kwp: kwpShown(kwOfPanels(count, watt)),
       tiltDeg: row.tilt.degrees,
       inAll: panelsInRows(panels.rows) - panelsIn(ready.row) + count,
@@ -149,9 +155,9 @@ export function useRowHand(input: RowHandInput): RowHandNow {
       stop: stopping,
       typing: open === null ? null : { side: open.side, metres: open.metres },
     };
-  }, [hand, ready, row, held, document, stopping]);
+  }, [hand, ready, row, held, document, stopping, numbers.view]);
   const { moves, tapped } = rowHandMoves({
     ...{ input, ready, held: heldNow, setHeld, wanted, stands, flat },
   });
-  return { bar, drawn, moves, tapped };
+  return { bar, drawn, moves: { ...moves, ...numbers.moves }, tapped, rowsHeld: numbers.held };
 }

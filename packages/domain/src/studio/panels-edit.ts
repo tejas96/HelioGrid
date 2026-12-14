@@ -150,12 +150,3 @@ export function rowsMoved(document: StudioDocument, moved: readonly PanelRow[]):
     panels: { ...panels, rows: panels.rows.map((row) => now.get(row.id) ?? row) },
   };
 }
-
-/** The design without an area a person kept free. */
-export function areaRemoved(document: StudioDocument, area: string): StudioDocument {
-  const panels = panelsOf(document);
-  return {
-    ...document,
-    panels: { ...panels, keepFree: panels.keepFree.filter(({ id }) => id !== area) },
-  };
-}

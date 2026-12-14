@@ -1,4 +1,3 @@
-import type { PanelMarketFacts } from '../format/panel-facts';
 import type { Roof, StudioDocument } from './document';
 import type { GroundPoint } from './ground';
 import { objectsOf } from './objects-edit';
@@ -6,6 +5,7 @@ import type { RoofTakesNone } from './panel-layout';
 import { type RoomBlock, type RoomInput, roomBlocksOf } from './panel-room-blocks';
 import { LEVEL_GROUND, type RowGround } from './panel-rows';
 import { groundOf } from './panel-stand';
+import { openStretchesOn } from './panel-way-edges';
 import { movedIn, type Plane, planeOf } from './roof-cuts';
 import type { FaceEdge } from './roof-faces';
 import { carvedOutOf, roofKindOf } from './roof-kind';
@@ -15,7 +15,6 @@ import { parapetInM, parapetNow } from './roof-open-edges';
 import { farFromEdge } from './roof-polygons';
 import type { SceneFace } from './roof-scene';
 import { faceEdgeIn, type SideSpare, setbackLines } from './roof-setback';
-import type { RoofsWorked } from './roof-worked';
 
 /**
  * Where on a design's roofs a panel may stand (`T-M05-004`): each flat roof, and each side of a
@@ -58,30 +57,30 @@ export function roofMountingOf(roof: Roof): RoofMounting {
   );
 }
 
-/** The rooms asked for as the roofs are now, or as they are once their sides are measured. */
-type RoomAsk = RoomInput & { readonly measured: boolean };
+/** The rooms asked for otherwise than the roofs are now. */
+export interface RoomsAs {
+  /** No spare for a side traced from a photo: every side measured. */
+  readonly measured?: boolean | undefined;
+  /** A rail along every edge that has no wall. */
+  readonly railed?: boolean | undefined;
+}
+type RoomAsk = RoomInput & RoomsAs;
 
 /** The spare kept along each side of a roof that was traced from a photo. */
 const spareOf =
   (roof: Roof, { panel, measured }: RoomAsk): SideSpare =>
   (side) =>
-    roof.edges[side] === 'traced' && !measured ? panel.photoSpareM : 0;
-
-/** Whether a wall or a railing that stops a fall runs along the open edge of a roof. */
-function wallStopsFall(worked: RoofsWorked, index: number, panel: PanelMarketFacts): boolean {
-  return (worked.edges[index] ?? []).every((side) =>
-    side.every((edge) => edge.other !== null || (edge.wall && edge.metres >= panel.fallWallM)),
-  );
-}
+    roof.edges[side] === 'traced' && measured !== true ? panel.photoSpareM : 0;
 
 /** Why a roof holds no panel; `null` where it does. */
-function noPanelsOn(input: RoomInput, index: number, roof: Roof): RoofTakesNone | null {
+function noPanelsOn(input: RoomAsk, index: number, roof: Roof): RoofTakesNone | null {
   if (roofMountingOf(roof) === 'none') return 'material';
   if (roofShapeNow(roof, input.facts) === 'dome') return 'shape';
   if (roofKindOf(roof) !== 'stair_room') return null;
   // Panels on a stair room are a person's own choice: their card holds it.
   const asked = input.document.panels?.setups.some((setup) => setup.on === roof.id) === true;
-  return asked || wallStopsFall(input.worked, index, input.panel) ? null : 'no_wall';
+  if (asked || input.railed === true) return null;
+  return openStretchesOn(input, index).length === 0 ? null : 'no_wall';
 }
 
 /** How far panels keep from one edge of a side, along the side. */
@@ -173,12 +172,9 @@ function roomsOn(input: RoomAsk, index: number, roof: Roof): PanelRoom[] {
   ];
 }
 
-/**
- * Every roof of the design with the places its panels may go, in the design's order; `measured`: with
- * no spare for a side traced from a photo.
- */
-export function panelRoomsOf(design: RoomInput, measured = false): readonly RoofRooms[] {
-  const input = { ...design, measured };
+/** Every roof of the design with the places its panels may go, in the design's order. */
+export function panelRoomsOf(design: RoomInput, as: RoomsAs = {}): readonly RoofRooms[] {
+  const input = { ...design, ...as };
   return input.document.roofs.flatMap((roof, index): RoofRooms[] => {
     if (roofKindOf(roof) === 'hole') return [];
     const none = noPanelsOn(input, index, roof);

@@ -9,6 +9,7 @@ import { useFocusBack } from '../hooks/use-focus-back';
 import { MagnetSwitch } from './StudioBarPills';
 import { LidarButton } from './StudioLidar';
 import { StudioObjectsTools } from './StudioObjectsTools';
+import { StudioPanelsTools } from './StudioPanelsTools';
 import { StudioPencil } from './StudioPencil';
 import { StudioRoofsButton } from './StudioRoofsButton';
 import { Shown } from './StudioShown';
@@ -17,7 +18,7 @@ import { StudioZoomPill } from './StudioZoomPill';
 /** What the tools read of the studio: none of it moves while a height or a number slides. */
 export type ToolsStudio = Pick<
   StudioScreen,
-  'moves' | 'lidar' | 'magnet' | 'pencil' | 'panel' | 'objects' | 'units' | 'measure'
+  'moves' | 'lidar' | 'magnet' | 'pencil' | 'panel' | 'objects' | 'panels' | 'units' | 'measure'
 > & {
   /** A roof is picked in Roofs' bar: the magnet stands for the drags to come. */
   readonly roofPicked: boolean;
@@ -229,6 +230,13 @@ export const StudioToolRail = memo(function StudioToolRail({
         </Shown>
       </div>
       <div className="hg-studio-tools" data-side="row">
+        <Shown when={parts.measure === 'shown'} focusTo={pencil}>
+          <StudioPanelsTools
+            panels={studio.panels}
+            rests={studio.measure.on}
+            {...{ editable, words }}
+          />
+        </Shown>
         {undoTool}
         {redoTool}
         <Shown when={editable && parts.wipe === 'shown' && canWipe} focusTo={pencil}>

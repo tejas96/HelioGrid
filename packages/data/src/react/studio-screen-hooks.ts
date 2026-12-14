@@ -42,6 +42,14 @@ export type { MoreRoomTile, MoreRoomView, WayView, WhyAct, WhyView } from './pan
 export type { PanelLook, PanelRowShown } from './panel-row-shown';
 export type { PanelsDrawn, ScenePlate } from './panels-drawn';
 export type {
+  LengthOnSlider,
+  SafetyDrawn,
+  SafetyDrawView,
+  SafetyItemView,
+  SafetyMoves,
+  SafetyView,
+} from './panels-safety-view';
+export type {
   PanelCard,
   PanelPicker,
   PanelsMoves,
@@ -83,6 +91,7 @@ export type {
   RowSpot,
   RowStopShown,
 } from './row-hand-view';
+export { type RowNumbersView, rowNumberTyped } from './row-numbers-view';
 export { type SceneShadowMap, sceneShadowBoxOf, sceneShadowMapOf } from './scene-shadow-box';
 export type { GroundSpan, HeightLayer } from './site-layer';
 export { useStableMoves } from './stable-moves';

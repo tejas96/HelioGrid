@@ -1,5 +1,5 @@
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { CompassWay, ObjectKind } from '@heliogrid/domain';
+import type { CompassWay, ObjectKind, RowNumber } from '@heliogrid/domain';
 import type { Translator } from '../runtime';
 import { nameInLine } from './in-line';
 
@@ -30,7 +30,21 @@ const ROW = {
   closeDistance: /*i18n*/ { id: 'Close the distance' },
   facing: /*i18n*/ { id: '{degrees}° {way}' },
   raise: /*i18n*/ { id: 'Raise the row' },
+  numbers: /*i18n*/ { id: 'Tilt and gaps' },
+  forAll: /*i18n*/ { id: 'Use for all rows' },
+  clear: /*i18n*/ { id: 'No row shades the next from {from} to {to} on {date}' },
+  shades: /*i18n*/ {
+    id: '{count, plural, one {# row shades the next in winter. It needs {gap}.} other {# rows shade the next in winter. They need {gap}.}}',
+  },
 } as const;
+
+const NUMBER = {
+  tilt: /*i18n*/ { id: 'Tilt' },
+  low: /*i18n*/ { id: 'Front leg height' },
+  between: /*i18n*/ { id: 'Gap between rows' },
+  gap: /*i18n*/ { id: 'Gap between panels' },
+} as const;
+const OVER_ROOF = /*i18n*/ { id: 'Height over the roof' };
 
 const STOP = {
   no_panels: /*i18n*/ { id: 'This roof takes no panels.' },
@@ -38,6 +52,7 @@ const STOP = {
   edge: /*i18n*/ { id: 'The row stops here. This is the edge gap.' },
   row: /*i18n*/ { id: 'The row stops here. Another row is in the way.' },
   free: /*i18n*/ { id: 'The row stops here. You keep this place free.' },
+  rod: /*i18n*/ { id: 'The row stops here. A lightning rod stands there.' },
   thing: /*i18n*/ { id: 'The row stops here. In the way: {thing}.' },
   opens: /*i18n*/ { id: 'The row stops here. This must open to the sky: {thing}.' },
   locked: /*i18n*/ { id: 'This row is locked.' },
@@ -83,6 +98,13 @@ export function studioPanelsRowWords(t: T, kindName: (kind: ObjectKind) => Trans
     rowFacing: (degrees: string, way: CompassWay) =>
       t(ROW.facing, { degrees, way: t(SHORT_WAY[way]) }),
     rowRaise: t(ROW.raise),
+    rowNumbers: t(ROW.numbers),
+    /** `sloped`: the row lies on a sloped side, so its height is over the roof. */
+    rowNumber: (key: RowNumber, sloped: boolean) =>
+      t(key === 'low' && sloped ? OVER_ROOF : NUMBER[key]),
+    rowForAll: t(ROW.forAll),
+    rowsClear: (from: string, to: string, date: string) => t(ROW.clear, { from, to, date }),
+    rowsShade: (count: number, gap: string) => t(ROW.shades, { count, gap }),
     rowStop: (why: keyof typeof STOP, thing: ObjectKind | null, opens: boolean): TranslatedText => {
       if (why !== 'thing' && why !== 'opens') return t(STOP[why]);
       if (thing === null) return t(STOP.row);

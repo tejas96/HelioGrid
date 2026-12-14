@@ -63,6 +63,10 @@ const WHY = {
     /*i18n*/ { id: 'Empty, because you keep this place free.' },
     /*i18n*/ { id: 'You keep this place free.' },
   ],
+  rod: [
+    /*i18n*/ { id: 'Empty, because a lightning rod stands here.' },
+    /*i18n*/ { id: 'A lightning rod stands here.' },
+  ],
   walk: [
     /*i18n*/ { id: 'Empty, because a person walks here.' },
     /*i18n*/ { id: 'A person walks here.' },
@@ -106,6 +110,7 @@ const ACT = {
   closer: /*i18n*/ { id: 'Move the rows closer, +{count}' },
   show_way: /*i18n*/ { id: 'Show the way' },
   way_up: /*i18n*/ { id: 'Move this place' },
+  rail_top: /*i18n*/ { id: 'Put {count} on top, with a rail' },
   free_area: /*i18n*/ { id: 'Remove the area' },
 } as const;
 

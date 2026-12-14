@@ -44,6 +44,10 @@ export function whyWantsOf(place: EmptyPlace | null, asked: PlaceAsked | null): 
       return place.reason.overM === null
         ? NONE_WANTED
         : { place: one({ over: true }), normal: null };
+    case 'none':
+      return place.reason.why === 'no_wall'
+        ? { place: one({ railed: true }), normal: null }
+        : NONE_WANTED;
     case 'shade':
       return { place: one({ shady: true }), normal: null };
     case 'open':
@@ -144,7 +148,7 @@ function actOf(input: Input, base: Base): WhyNow {
   const { reason } = base;
   switch (reason.kind) {
     case 'none':
-      return said(base, reason.why === 'no_wall' ? null : { kind: 'change_type' });
+      return reason.why === 'no_wall' ? onTop(input, base) : said(base, { kind: 'change_type' });
     case 'side_off':
       return said(base, { kind: 'turn_on' });
     case 'edge':
@@ -187,6 +191,15 @@ function liftOver(input: Input, base: Base): WhyNow {
   return count === 0
     ? said(base, thingAct(base.thing))
     : said(base, { kind: 'lift', count }, { adds });
+}
+
+/** A stair room's top: the panels it takes once a rail stops a fall from it. */
+function onTop(input: Input, base: Base): WhyNow {
+  const read = readOf(input, input.wants.place);
+  if (read === 'coming') return working(base);
+  const adds = read === null || read === 'failed' ? [] : read.rows;
+  const count = countOf(adds);
+  return said(base, count === 0 ? null : { kind: 'rail_top', count }, { adds });
 }
 
 function shadeToo(input: Input, base: Base): WhyNow {

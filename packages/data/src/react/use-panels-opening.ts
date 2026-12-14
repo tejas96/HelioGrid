@@ -1,5 +1,5 @@
 'use client';
-import type { PanelsStepEvent } from '@heliogrid/domain';
+import type { PanelsFoot, PanelsStepEvent } from '@heliogrid/domain';
 import { useEffect, useRef, useState } from 'react';
 
 /**
@@ -10,12 +10,14 @@ export function usePanelsOpening(input: {
   readonly here: boolean;
   readonly editable: boolean;
   readonly empty: boolean;
-  /** Some placed panels no longer fit, and the question over them stands open. */
-  readonly isCut: boolean;
+  /** How many placed panels no longer fit, and whether the question over them stands open. */
+  readonly cuts: number;
   readonly asksCut: boolean;
+  readonly foot: PanelsFoot | null;
   readonly dispatch: (event: PanelsStepEvent) => void;
 }): void {
-  const { here, editable, empty, isCut, asksCut, dispatch } = input;
+  const { here, editable, empty, cuts, asksCut, foot, dispatch } = input;
+  const isCut = cuts > 0;
   const opened = useRef(false);
   useEffect(() => {
     const first = here && !opened.current;
@@ -24,6 +26,13 @@ export function usePanelsOpening(input: {
     if (empty) dispatch({ type: 'open_card', on: null });
     else if (isCut) dispatch({ type: 'open_cut' });
   }, [here, editable, empty, isCut, dispatch]);
+  // An area kept free, or a rod, put where panels stand: the question opens at once.
+  const draws = foot?.kind === 'draw';
+  const before = useRef(0);
+  useEffect(() => {
+    if (draws && cuts > before.current) dispatch({ type: 'open_cut' });
+    before.current = cuts;
+  }, [draws, cuts, dispatch]);
   // Answered, or taken back with Undo: the question closes with the last panel it asked of.
   useEffect(() => {
     if (asksCut && !isCut) dispatch({ type: 'close' });

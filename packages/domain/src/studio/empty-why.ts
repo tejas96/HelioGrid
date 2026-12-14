@@ -36,6 +36,7 @@ export type EmptyReason =
   | { readonly kind: 'way_up' }
   | { readonly kind: 'shed'; readonly roof: string }
   | { readonly kind: 'free'; readonly area: string }
+  | { readonly kind: 'rod'; readonly rod: string }
   /** A person walks here: between two rows, or on a way across them. */
   | { readonly kind: 'walk' }
   /** The strip behind a row, kept free of its winter shade. */

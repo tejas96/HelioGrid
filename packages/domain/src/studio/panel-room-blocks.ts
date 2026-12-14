@@ -3,6 +3,7 @@ import type { Roof, StudioDocument } from './document';
 import type { GroundPoint } from './ground';
 import { objectPlanSize } from './object-families';
 import { objectsOf } from './objects-edit';
+import { rodRing } from './panel-rods';
 import { roofKindOf, standsOn } from './roof-kind';
 import type { RoofFacts } from './roof-levels';
 import type { RoofScene } from './roof-scene';
@@ -43,6 +44,8 @@ export type BlockReason =
   | 'shed'
   /** An area a person keeps free. */
   | 'free'
+  /** A lightning rod. */
+  | 'rod'
   /** A way across the rows. */
   | 'cross_way';
 
@@ -160,8 +163,12 @@ export function roomBlocksOf(input: RoomInput, index: number, roof: Roof): reado
   const free = (document.panels?.keepFree ?? [])
     .filter((area) => area.on === roof.id)
     .map((area): RoomBlock => ({ why: 'free', ring: area.corners, id: area.id }));
+  const rods = (document.panels?.safety.rods ?? [])
+    .filter((rod) => rod.on === roof.id)
+    .map(({ id, at }): RoomBlock => ({ why: 'rod', ring: rodRing(at), id }));
   return [
     ...thingBlocks(input, roof),
+    ...rods,
     ...wayUpBlocks(input, index, roof),
     ...shedBlocks(document, index),
     ...free,

@@ -7,6 +7,7 @@ import { studioPanelsCardWords } from './studio-panels-card';
 import { studioPanelsCutWords } from './studio-panels-cut';
 import { studioPanelsPlaceWords } from './studio-panels-place';
 import { studioPanelsRowWords } from './studio-panels-row';
+import { studioPanelsSafetyWords } from './studio-panels-safety';
 
 type T = Translator['t'];
 
@@ -98,6 +99,7 @@ export function studioPanelsWords(t: T, kindName: (kind: ObjectKind) => Translat
     ...studioPanelsCutWords(t, kindName),
     ...studioPanelsPlaceWords(t, kindName),
     ...studioPanelsRowWords(t, kindName),
+    ...studioPanelsSafetyWords(t),
     title: t(PICKER.title),
     markFirst: (mark: string, short: boolean): TranslatedText =>
       t(short ? PICKER.markFirstShort : PICKER.markFirst, { mark }),

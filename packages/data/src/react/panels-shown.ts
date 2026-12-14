@@ -13,6 +13,7 @@ import { rowModelOf, rowSurfaceOf } from '@heliogrid/domain/studio-kernel';
 import type { PanelLook, PanelRowShown } from './panel-row-shown';
 import type { LitGround, PanelsDrawn, ScenePlate } from './panels-drawn';
 import type { PanelsOnOffer } from './panels-on-offer';
+import { NOTHING_DRAWN } from './panels-safety-drawn';
 
 /**
  * The design's rows as the scene draws them (`T-M05-004`), in the top view and in 3D: each at its
@@ -20,7 +21,7 @@ import type { PanelsOnOffer } from './panels-on-offer';
  */
 
 const NO_PANELS_DRAWN: Omit<PanelsDrawn, 'hand'> = {
-  ...{ rows: [], placing: [], walked: [], waysUp: [], lit: [] },
+  ...{ rows: [], placing: [], walked: [], waysUp: [], lit: [], safety: NOTHING_DRAWN },
 };
 
 const NONE: ReadonlySet<number> = new Set();
@@ -132,6 +133,30 @@ export function rowStanding(
   return panelRowsShown([row], kinds, shown, scene, 'real')[0] ?? null;
 }
 
+/** The rows that a hand has otherwise than the design, each where the picture on screen shows its roof. */
+export function rowsHeldStanding(
+  stands: readonly PanelRowShown[],
+  held: readonly PanelRow[] | null,
+  documents: { readonly design: StudioDocument | null; readonly shown: StudioDocument | null },
+  scene: RoofScene,
+): readonly PanelRowShown[] {
+  const { design, shown } = documents;
+  if (held === null || design === null || shown === null) return stands;
+  const own = new Map((design.panels?.rows ?? []).map((row) => [row.id, row.at]));
+  const drawn = new Map((shown.panels?.rows ?? []).map((row) => [row.id, row.at]));
+  const now = new Map(held.map((row) => [row.id, row]));
+  return stands.map((stand) => {
+    const row = now.get(stand.id);
+    const [from, to] = [own.get(stand.id), drawn.get(stand.id)];
+    if (row === undefined || from === undefined || to === undefined) return stand;
+    const at = {
+      east: row.at.east + to.east - from.east,
+      north: row.at.north + to.north - from.north,
+    };
+    return rowStanding({ ...row, at }, shown, scene) ?? stand;
+  });
+}
+
 /** Every placed row as it stands; read by the scene, and by a finger that looks for a panel. */
 export function rowsStanding(
   shown: StudioDocument | null,
@@ -149,7 +174,7 @@ export function panelsDrawnOf(
   shown: StudioDocument | null,
   scene: RoofScene,
   stands: readonly PanelRowShown[],
-  offer: Omit<PanelsOnOffer, 'hand'>,
+  offer: Omit<PanelsOnOffer, 'hand' | 'rowsHeld'>,
   /** The row in hand, by id: it is drawn as the hand has it. */
   inHand: string | null,
   faults: readonly PanelFault[],
@@ -182,6 +207,7 @@ export function panelsDrawnOf(
   return {
     rows: offered.length === 0 ? standing : [...standing, ...offered],
     lit: litOf(offer.place, shown, scene),
+    safety: offer.safety,
     placing: card?.view.status === 'placing' ? platesOf(roofs, shown, scene) : [],
     walked: (ways ?? []).flatMap((way) =>
       way.strips.map((strip) => ({ strip, upM: topOf(way.on) })),

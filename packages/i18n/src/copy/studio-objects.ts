@@ -82,8 +82,6 @@ const OBJECTS = {
   close: /*i18n*/ { id: 'Close' },
   sunShare: /*i18n*/ { id: 'Takes {share} of the roof’s sun' },
   sunGained: /*i18n*/ { id: 'Casts no shadow: the roof gets {share} more sun' },
-  turnSlide: /*i18n*/ { id: 'Slide the turn' },
-  turnType: /*i18n*/ { id: 'Type the turn' },
   turnQuarter: /*i18n*/ { id: 'Turn 90°' },
   mirrorTap: /*i18n*/ { id: 'Tap a roof side or its middle line' },
   mirrorOffRoof: /*i18n*/ { id: 'Its mirror would stand off the roof. Tap another line.' },
@@ -261,9 +259,6 @@ export function studioObjectsWords(t: T) {
     objectDone: t(OBJECTS.done),
     objectClose: t(OBJECTS.close),
     objectSunShare: (share: string) => t(OBJECTS.sunShare, { share }),
-    /** The Turn row's switch: back to the slider, or to a box to type. */
-    objectTurnSlide: t(OBJECTS.turnSlide),
-    objectTurnType: t(OBJECTS.turnType),
     /** The bar's turn: a quarter turn clockwise. */
     objectTurnQuarter: t(OBJECTS.turnQuarter),
     /** With Casts shadow off, what the roof gains (frame 15). */

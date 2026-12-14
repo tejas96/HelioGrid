@@ -85,6 +85,55 @@ function useRowsDrag(studio: Pick<StudioScreen, 'panels'>, drive: RefObject<Stud
   };
 }
 
+/**
+ * While a lifeline or an area is put on the roof (`T-M05-004`, S35), a press draws it from where it goes
+ * down to where it is let go; the camera holds still. Each part returns `true` when the press was its.
+ */
+function useSafetyDrag(
+  { panels }: Pick<StudioScreen, 'panels'>,
+  drive: RefObject<StudioDrive | null>,
+) {
+  const held = useRef<number | null>(null);
+  const { safetyMoves: moves } = panels;
+  const letGo = (keeps: boolean) => {
+    held.current = null;
+    drive.current?.hold(false);
+    moves.drawUp(keeps);
+  };
+  return {
+    down: (event: PointerEvent<HTMLDivElement>): boolean => {
+      if (panels.draw === null || event.button !== 0) return false;
+      // A second finger is the map's: what the first one draws goes.
+      if (held.current !== null) {
+        letGo(false);
+        return false;
+      }
+      const { clientX: x, clientY: y, pointerId } = event;
+      if (!event.isPrimary || !moves.drawDown(sightThrough(drive, x, y))) return false;
+      event.preventDefault();
+      drive.current?.hold(true);
+      event.currentTarget.setPointerCapture(pointerId);
+      held.current = pointerId;
+      return true;
+    },
+    move: (event: PointerEvent<HTMLDivElement>): boolean => {
+      if (held.current !== event.pointerId) return false;
+      moves.drawTo(sightThrough(drive, event.clientX, event.clientY));
+      return true;
+    },
+    up: (event: PointerEvent<HTMLDivElement>): boolean => {
+      if (held.current !== event.pointerId) return false;
+      letGo(true);
+      return true;
+    },
+    cancel: (event?: PointerEvent<HTMLDivElement>) => {
+      if (held.current !== null && (event === undefined || event.pointerId === held.current)) {
+        letGo(false);
+      }
+    },
+  };
+}
+
 /** Delete and Backspace take the row in hand away (G18); a key typed in a field is that field's own. */
 function useRowKeys({ panels, measure }: Pick<StudioScreen, 'panels' | 'measure'>): void {
   const { here, row, rowMoves: moves } = panels;
@@ -109,14 +158,18 @@ function useRowKeys({ panels, measure }: Pick<StudioScreen, 'panels' | 'measure'
 export function useModelDrags(studio: StudioScreen, drive: RefObject<StudioDrive | null>) {
   const thing = useObjectsDrag(studio, drive);
   const row = useRowsDrag(studio, drive);
+  const safety = useSafetyDrag(studio, drive);
   useRowKeys(studio);
   return {
     // While Measure runs nothing is taken in hand: Measure only looks.
     down: (event: PointerEvent<HTMLDivElement>) =>
-      !studio.measure.on && (thing.down(event) || row.down(event)),
-    move: (event: PointerEvent<HTMLDivElement>) => thing.move(event) || row.move(event),
-    up: (event: PointerEvent<HTMLDivElement>) => thing.up(event) || row.up(event),
+      !studio.measure.on && (safety.down(event) || thing.down(event) || row.down(event)),
+    move: (event: PointerEvent<HTMLDivElement>) =>
+      safety.move(event) || thing.move(event) || row.move(event),
+    up: (event: PointerEvent<HTMLDivElement>) =>
+      safety.up(event) || thing.up(event) || row.up(event),
     cancel: (event?: PointerEvent<HTMLDivElement>) => {
+      safety.cancel(event);
       thing.cancel(event);
       row.cancel(event);
     },

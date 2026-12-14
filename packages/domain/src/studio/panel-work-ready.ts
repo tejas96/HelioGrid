@@ -9,6 +9,7 @@ import { type HandRound, handRoundOf } from './panel-work-hand';
 import type { PanelRow } from './panels';
 import { panelsOf } from './panels-edit';
 import type { RoofFacts } from './roof-levels';
+import type { RoofScene } from './roof-scene';
 import { roofSceneOf } from './roof-scene-build';
 import { roofsWorked } from './roof-worked';
 import type { RowStop } from './row-hand';
@@ -32,6 +33,7 @@ export interface HandReady {
   readonly lay: RowLay;
   readonly round: HandRound;
   readonly ground: RowGround;
+  readonly scene: RoofScene;
   /** It lies flat on a sloped side: it has no turn of its own there. */
   readonly sloped: boolean;
   /** The least way between it and the row behind it, with no winter shade from the one in front. */
@@ -65,7 +67,7 @@ export function handReadyOf(design: HandDesign, id: string): HandReady | null {
   const lay = rowLayOf(row, size, ground);
   const winter = winterGapOf(place, panel, design.year)(lay.riseM, row.turnDeg);
   return {
-    ...{ design, row, lay, round, ground },
+    ...{ design, row, lay, round, ground, scene },
     sloped: ground.slopeDeg > LEVEL_DEG && row.hold === 'flat_on',
     gapM:
       row.hold === 'flat_on' && ground.slopeDeg > LEVEL_DEG

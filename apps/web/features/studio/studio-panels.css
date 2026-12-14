@@ -230,3 +230,8 @@
     grid-column: 2;
   }
 }
+
+/* A raised roof's wash would lie over the panels on its top: in this step its outline alone says it. */
+.hg-studio[data-step="panels"] .hg-roof-lines .hg-roof-fill {
+  fill: none;
+}

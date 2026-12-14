@@ -7,6 +7,7 @@ import {
   type RowEnd,
   type RowHand,
   type RowLay,
+  rowLayOf,
 } from '@heliogrid/domain';
 import { type HandReady, rowDistancesOf, rowEndFits } from '@heliogrid/domain/studio-kernel';
 import type { PanelRowShown } from './panel-row-shown';
@@ -98,12 +99,6 @@ function spotsOf(
   return [...cells, ...ends];
 }
 
-/** How long the row's table is now: its panels keep their size and their tiers. */
-function layNow({ lay }: HandReady, row: PanelRow): Pick<RowLay, 'across' | 'wideM'> {
-  const { size, gapM } = lay;
-  return { across: row.across, wideM: row.across * size.alongM + (row.across - 1) * gapM };
-}
-
 /** The row in hand with everything that stands round it. */
 export function rowInSceneOf(input: {
   readonly ready: HandReady;
@@ -121,19 +116,20 @@ export function rowInSceneOf(input: {
   readonly stopAt: readonly { east: number; north: number }[] | null;
 }): RowInScene {
   const { ready, hand, row, shown, holds, toModel } = input;
-  // An end pulled out makes the row's table another than the one taken in hand.
-  const lay = { ...ready.lay, ...layNow(ready, row) };
+  // An end pulled out, or a number that slides, makes its table another than the one taken in hand.
+  const lay = rowLayOf(row, ready.lay.size, ready.ground);
   const tables = tablesOf(shown, lay);
   const [front] = tables;
   const back = tables.at(-1);
-  const free = row.locked !== true && hand.mode === 'row';
+  const free = row.locked !== true && hand.mode !== 'panels';
   const end = (side: RowEnd): ModelLine | null => {
     const [edge, sign] = [lay.wideM / 2, side === 'first' ? -1 : 1];
     if (front === undefined) return null;
     return [front.point(sign * edge, 0), front.point(sign * (edge + HANDLE_OUT_M), 0)];
   };
   const [first, last] = [end('first'), end('last')];
-  const turns = free && !ready.sloped && (holds === null || holds === 'turn');
+  const turns =
+    free && hand.mode === 'row' && !ready.sloped && (holds === null || holds === 'turn');
   // Past its high edge; of a tent, past the second side's low edge, which looks the other way.
   const tent = tables.length > 1;
   const high = tent ? -1 : 1;

@@ -6,6 +6,7 @@ import {
   formatCompact,
   formatCompactMoney,
   formatDate,
+  formatDayMonth,
   formatFineLength,
   formatLength,
   formatMinorUnits,
@@ -84,6 +85,8 @@ export interface MarketFormat {
   phone: (value: string, options?: { nsn?: boolean }) => string;
   /** `17:00` → `17:00` or `5:00 PM` by the pack's clock. Storage stays 24-hour. */
   time: (hhmm: string) => string;
+  /** A day whose year goes without saying. */
+  dayMonth: (value: string | number) => string;
   /** A date in the pack's style and zone, its month in the reader's words — `12 मार्च 2026`. */
   date: (value: string | Date) => string;
   /** A calendar heading, its month in the reader's words — `March 2026`. */
@@ -140,6 +143,7 @@ export function createFormat(
     compactMoney: (value) => formatCompactMoney(pack, value),
     phone: (value, options) => formatPhone(pack, value, { nationalOnly: options?.nsn }),
     time: (hhmm) => formatTime(pack, hhmm),
+    dayMonth: (value) => formatDayMonth(pack, value, language),
     date: (value) => formatDate(pack, value, language),
     monthYear: (value) => formatMonthYear(pack, value, language),
     clockAt: (value) => formatClockAt(pack, value),

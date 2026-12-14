@@ -23,7 +23,9 @@ export type PanelFaultWhy =
   /** On a panel of another row. */
   | 'row'
   /** On an area a person keeps free. */
-  | 'free';
+  | 'free'
+  /** On a lightning rod. */
+  | 'rod';
 
 export interface PanelFault {
   readonly row: string;
@@ -58,7 +60,15 @@ export interface PanelsCut {
 }
 
 /** The first of these is said where two reasons hold as many panels each. */
-const WHY_ORDER: readonly PanelFaultWhy[] = ['no_panels', 'off', 'edge', 'thing', 'free', 'row'];
+const WHY_ORDER: readonly PanelFaultWhy[] = [
+  'no_panels',
+  'off',
+  'edge',
+  'thing',
+  'rod',
+  'free',
+  'row',
+];
 
 /** The question over some faults; `null` with none. */
 export function panelsCutOf(

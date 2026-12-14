@@ -1,11 +1,9 @@
 import type { PanelsFoot, PanelsStepEvent, PanelsStepState, RowHand } from '@heliogrid/domain';
 
-/** One step back with the row in hand: its distance, its − and +, then the row itself. */
+/** One step back with the row in hand: its distance, its − and + or its numbers, then the row itself. */
 const handBack = (hand: RowHand): PanelsStepEvent => {
   if (hand.typing !== null) return { type: 'row_side', side: null };
-  return hand.mode === 'panels'
-    ? { type: 'row_mode', mode: 'row' }
-    : { type: 'pick_row', row: null };
+  return hand.mode !== 'row' ? { type: 'row_mode', mode: 'row' } : { type: 'pick_row', row: null };
 };
 
 /** One step back inside the part on top: a panel's numbers, the phone's search, the card's lines. */

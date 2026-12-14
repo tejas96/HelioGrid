@@ -23,6 +23,7 @@ import {
 } from './panel-meshes';
 import { StudioPanelsFloor } from './StudioPanelsFloor';
 import { type RowMarksFacts, StudioRowMarks } from './StudioRowMarks';
+import { StudioSafety } from './StudioSafety';
 
 /**
  * The design's panels in the scene (`T-M05-004`, plan §10): placed ones with their frames and plain
@@ -193,6 +194,7 @@ export const StudioPanels = memo(function StudioPanels({
   return (
     <group name="panels">
       <StudioPanelsFloor {...{ drawn, flat, still, palette }} layer={marks.layer} />
+      <StudioSafety drawn={drawn.safety} {...{ flat, palette }} />
       <PanelRows rows={rows} {...look} />
       <PanelRows rows={held} {...look} />
       {hand === null ? null : <StudioRowMarks {...{ hand, flat, palette, ...marks }} />}

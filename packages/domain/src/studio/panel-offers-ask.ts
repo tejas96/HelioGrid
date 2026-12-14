@@ -23,6 +23,8 @@ export interface RoofAsk {
   readonly levelWith?: string;
   /** As it would be once its sides are measured: the spare a photo's outline keeps is given back. */
   readonly measured?: boolean;
+  /** As it would be with a rail along every edge that has no wall: a stair room's top takes panels then. */
+  readonly railed?: boolean;
   /** A point inside each side that is off. */
   readonly sidesOff?: readonly GroundPoint[];
   /** Rows of this roof that stay: the layout goes round them. */

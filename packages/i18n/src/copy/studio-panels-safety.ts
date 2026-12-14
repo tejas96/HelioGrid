@@ -1,0 +1,66 @@
+import type { TranslatedText } from '@heliogrid/contracts';
+import type { SafetyKind } from '@heliogrid/domain';
+import type { Translator } from '../runtime';
+
+type T = Translator['t'];
+
+/** Safety and free space (`T-M05-004`, S35): its six pictures, the line while one is put on, and its card. */
+const SAFETY = {
+  title: /*i18n*/ { id: 'Safety and free space' },
+  walkway: /*i18n*/ { id: 'Walkway' },
+  walkwayWidth: /*i18n*/ { id: 'Walkway width' },
+  edgeGap: /*i18n*/ { id: 'Edge gap {gap}' },
+  done: /*i18n*/ { id: 'Done' },
+  delete: /*i18n*/ { id: 'Delete' },
+  height: /*i18n*/ { id: 'Height' },
+  railAll: /*i18n*/ { id: 'All open edges' },
+  railNone: /*i18n*/ { id: 'Every edge has a wall or a rail.' },
+  addRail: /*i18n*/ { id: 'Add a rail' },
+  long: /*i18n*/ { id: '{length} long' },
+  standing: /*i18n*/ { id: '{count} on the roof' },
+} as const;
+
+const NAME: Readonly<Record<SafetyKind, { id: string }>> = {
+  rail: /*i18n*/ { id: 'Safety rail' },
+  lifeline: /*i18n*/ { id: 'Lifeline' },
+  rod: /*i18n*/ { id: 'Lightning rod' },
+  area: /*i18n*/ { id: 'No panels here' },
+};
+
+const ASK: Readonly<Record<SafetyKind, readonly [{ id: string }, { id: string }]>> = {
+  rail: [
+    /*i18n*/ { id: 'Tap an edge of the roof. Tap a rail to take it off.' },
+    /*i18n*/ { id: 'Tap an edge of the roof' },
+  ],
+  lifeline: [
+    /*i18n*/ { id: 'Drag on the roof from one end of the lifeline to the other.' },
+    /*i18n*/ { id: 'Drag from end to end' },
+  ],
+  rod: [
+    /*i18n*/ { id: 'Tap the place where the rod stands.' },
+    /*i18n*/ { id: 'Tap where the rod stands' },
+  ],
+  area: [
+    /*i18n*/ { id: 'Drag over the place to keep free of panels.' },
+    /*i18n*/ { id: 'Drag over the place to keep free' },
+  ],
+};
+
+export function studioPanelsSafetyWords(t: T) {
+  return {
+    safety: t(SAFETY.title),
+    walkway: t(SAFETY.walkway),
+    walkwayWidth: t(SAFETY.walkwayWidth),
+    edgeGap: (gap: string) => t(SAFETY.edgeGap, { gap }),
+    safetyName: (kind: SafetyKind) => t(NAME[kind]),
+    safetyAsk: (kind: SafetyKind, short: boolean): TranslatedText => t(ASK[kind][short ? 1 : 0]),
+    safetyDone: t(SAFETY.done),
+    safetyDelete: t(SAFETY.delete),
+    safetyHeight: t(SAFETY.height),
+    railAll: t(SAFETY.railAll),
+    railNone: t(SAFETY.railNone),
+    addRail: t(SAFETY.addRail),
+    safetyLong: (length: string) => t(SAFETY.long, { length }),
+    safetyStanding: (count: number) => t(SAFETY.standing, { count }),
+  };
+}

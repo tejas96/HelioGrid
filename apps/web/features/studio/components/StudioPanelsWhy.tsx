@@ -19,6 +19,7 @@ const GLYPH: Readonly<Record<EmptyReason['kind'], ShellGlyphName>> = {
   way_up: 'person-standing',
   shed: 'canopy',
   free: 'minus-circle',
+  rod: 'bolt',
   walk: 'person-standing',
   winter: 'sun',
   shade: 'sun',

@@ -18,6 +18,7 @@ export * from './panels';
 export * from './panels-cut';
 export * from './panels-edit';
 export * from './panels-picker';
+export * from './panels-safety';
 export * from './panels-step';
 export { roofMaterialNow, roofShapeNow, roofSloped } from './roof-levels';
 export * from './row-hand';

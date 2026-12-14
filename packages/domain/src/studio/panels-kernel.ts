@@ -16,7 +16,7 @@ export {
 } from './panel-offers';
 export { levelsAbove, type RoofAsk } from './panel-offers-ask';
 export { worthsOf } from './panel-pick';
-export { meetsShape } from './panel-quads';
+export { farFromLine, insideRings, meetsShape } from './panel-quads';
 export {
   type PanelRoom,
   panelRoomsOf,
@@ -39,6 +39,7 @@ export {
   sunWithRows,
 } from './panel-sun';
 export { panelWayOf } from './panel-way';
+export { type OpenStretch, openStretchesOn } from './panel-way-edges';
 export { panelWaysOf } from './panel-way-strips';
 export { winterGapOf } from './panel-winter-gap';
 export {
@@ -75,5 +76,13 @@ export {
   type RowPulled,
   rowPulledAt,
 } from './panel-work-hand';
+export {
+  type RowsSet,
+  rowNumbersOf,
+  rowsMadeAlike,
+  rowsNumberHeld,
+  rowsNumberSet,
+  rowsShadeOf,
+} from './panel-work-numbers';
 export { type HandDesign, type HandReady, handReadyOf } from './panel-work-ready';
 export { type EmptyAsk, emptyPlaceOf } from './panel-work-why';

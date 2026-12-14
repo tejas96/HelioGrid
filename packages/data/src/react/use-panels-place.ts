@@ -1,34 +1,25 @@
 'use client';
 import {
-  areaRemoved,
   type EmptyPlace,
   objectKindOf,
   objectsOf,
   type PanelFault,
   type PanelKind,
   type PanelRow,
-  type PanelsStepEvent,
   type PanelsStepState,
-  panelsLaidOn,
-  panelsTakenOut,
   type RoofWay,
   type RowDraft,
   type RowGround,
-  rowsAdded,
-  rowsMoved,
   type StudioDocument,
   takenOutCount,
 } from '@heliogrid/domain';
 import type { RoofAsk } from '@heliogrid/domain/studio-kernel';
 import { useMemo } from 'react';
-import { aKey } from '../client/creation-key';
 import { kwhPerPanelOf } from './panel-card-of';
 import { type PanelOffered, panelKindFrom, panelSized } from './panel-kind-of';
 import type { WayView } from './panel-place-view';
 import { type WhyNow, type WhyWants, whyNowOf, whyWantsOf } from './panel-why-of';
-import { choiceOf, roofAsksOf } from './panels-asks';
-import type { PanelsCommit } from './panels-commit';
-import type { ChangeAt } from './panels-screen-view';
+import { roofAsksOf } from './panels-asks';
 import { wayUpOf } from './panels-total';
 import { type PlaceAsked, useEmptyPlace } from './use-empty-place';
 import type { CardNow } from './use-panel-card';
@@ -107,17 +98,17 @@ export function panelsPlaceOf(input: {
 }
 
 /** The roofs whose way does not reach everything. */
-const shutOn = (ways: readonly RoofWay[]) =>
+export const shutOn = (ways: readonly RoofWay[]) =>
   ways.filter((way) => way.shut.length + way.shutThings.length > 0);
 
 /** The panels that come out so the rest can be reached, as faults. */
-const takesOf = (ways: readonly RoofWay[]): readonly PanelFault[] =>
+export const takesOf = (ways: readonly RoofWay[]): readonly PanelFault[] =>
   shutOn(ways).flatMap((way) =>
     way.takes.map(({ row, cell }) => ({ row, cell, why: 'row' as const })),
   );
 
 /** On a flat roof the rows stand level; a way is walked on no other. */
-const LEVEL = (): RowGround => ({ slopeDeg: 0, downDeg: 0 });
+export const LEVEL = (): RowGround => ({ slopeDeg: 0, downDeg: 0 });
 
 function wayOf({ now, last }: PanelWays, document: StudioDocument | null): WayView {
   const ways = last ?? [];
@@ -139,112 +130,6 @@ function wayOf({ now, last }: PanelWays, document: StudioDocument | null): WayVi
     ),
     noWayUp: ways.some((way) => way.noWayUp && rows.some((row) => row.on === way.on)),
     opens: apart ? { kind: 'apart' } : takes > 0 ? { kind: 'take', count: takes } : null,
-  };
-}
-
-/** What a person does with the line at the foot. */
-export function placeGroundMoves(context: {
-  readonly dispatch: (event: PanelsStepEvent) => void;
-  readonly commit: PanelsCommit;
-  readonly changeAt: (at: ChangeAt) => void;
-  readonly asked: PlaceAsked | null;
-  readonly now: PanelsPlace;
-  readonly ways: PanelWays;
-}) {
-  const { dispatch, commit, changeAt, asked, now, ways } = context;
-  const done = (made: boolean) => {
-    if (made) dispatch({ type: 'close' });
-  };
-  /** The rows looked at in glass are the design's. */
-  const add = (rows: readonly RowDraft[]) => {
-    if (asked === null || rows.length === 0) return;
-    const { kind } = asked;
-    const isNew = !asked.kinds.some(({ id }) => id === kind.id);
-    const named = isNew ? { ...kind, id: aKey() } : kind;
-    const placed = rows.map(
-      (row): PanelRow => ({ ...row, id: aKey(), kind: named.id, setBy: 'person' }),
-    );
-    done(commit((at) => rowsAdded(at, placed, named)));
-  };
-  /** The roof laid again whole, its rows closer. */
-  const closer = () => {
-    const layout = now.why?.instead ?? null;
-    if (asked === null || layout === null) return;
-    const { kind, foot } = asked;
-    const on = foot.on;
-    done(
-      commit((at) => {
-        const before = at.panels?.setups.find((setup) => setup.on === on);
-        const rows = layout.rows.map((row): PanelRow => ({ ...row, id: aKey(), kind: kind.id }));
-        return panelsLaidOn(at, {
-          ...{ kind, rows, roofs: new Set([on]), stays: new Set() },
-          setups: [
-            {
-              ...choiceOf(before, { closer: true }),
-              ...{ on, kind: kind.id, hold: rows[0]?.hold ?? 'blocks' },
-              want: { count: layout.order.length, setBy: 'person' },
-            },
-          ],
-        });
-      }),
-    );
-  };
-  /** The card on this roof, with as many as it holds: the person slides back from there. */
-  const openLaying = (on: string, to?: Parameters<typeof choiceOf>[1]) => {
-    dispatch({ type: 'open_card', on });
-    if (to !== undefined) dispatch({ type: 'choose', roofs: [on], to });
-    dispatch({ type: 'want', want: { from: 'roof', count: 0 } });
-  };
-  const whyAct = () => {
-    const { why, place } = now;
-    if (why === null || place === null || why.view.act === null) return;
-    const { act, reason } = why.view;
-    const { on } = place;
-    switch (act.kind) {
-      case 'change_gap':
-      case 'change_type':
-        return changeAt({ roof: on });
-      case 'measure':
-        return changeAt({ roof: on, ...(reason.kind === 'photo' ? { side: reason.side } : {}) });
-      case 'move_thing':
-      case 'change_thing':
-        return 'thing' in reason ? changeAt({ thing: reason.thing }) : undefined;
-      case 'turn_on':
-        return reason.kind === 'side_off' ? openLaying(on, { sidesOff: reason.others }) : undefined;
-      case 'place_more':
-        return openLaying(on);
-      case 'lift':
-      case 'use_shady':
-      case 'add_more':
-      case 'add_one':
-        return add(why.adds);
-      case 'closer':
-        return closer();
-      case 'show_way':
-        return dispatch({ type: 'open_way' });
-      case 'way_up':
-        return dispatch({ type: 'open_way_up' });
-      case 'free_area':
-        return done(commit((at) => areaRemoved(at, act.area)));
-    }
-  };
-  return {
-    whyAct,
-    openWay: () => dispatch({ type: 'open_way' }),
-    /** Opens the way: the rows move apart, else the fewest panels come out. */
-    clearWay: () => {
-      const found = ways.now ?? [];
-      const { opens } = now.way ?? { opens: null };
-      if (opens === null) return;
-      commit((at) =>
-        opens.kind === 'apart'
-          ? rowsMoved(
-              at,
-              shutOn(found).flatMap((way) => way.apart ?? []),
-            )
-          : panelsTakenOut(at, takesOf(found), LEVEL, aKey),
-      );
-    },
   };
 }
 
@@ -289,7 +174,8 @@ export function usePanelsAround(input: {
     () => (showsWay ? wayUpOf(document, offered, ways.now) : null),
     [showsWay, document, offered, ways.now],
   );
-  const shown = showsWay || now.way !== null ? (ways.now ?? ways.last) : null;
+  const walkway = state.foot?.kind === 'safety';
+  const shown = showsWay || walkway || now.way !== null ? (ways.now ?? ways.last) : null;
   return { now, ways, wayUp, shown, showsWay, adds: now.why?.adds ?? NO_DRAFTS };
 }
 

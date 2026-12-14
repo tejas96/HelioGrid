@@ -78,9 +78,12 @@ export function roofsToLay(
   facts: RoofFacts,
 ): readonly RoofToLay[] {
   const asked = new Map(asks.map((ask) => [ask.on, ask]));
+  // A stair room's top takes panels once a person put a rail round it, or laid it before.
+  const { setups = [], safety } = document.panels ?? {};
+  const topped = new Set([...setups, ...(safety?.lines ?? [])].map(({ on }) => on));
   return document.roofs.flatMap((roof): RoofToLay[] => {
     const ask = asked.get(roof.id);
-    if (ask === undefined || roofKindOf(roof) === 'stair_room') return [];
+    if (ask === undefined || (roofKindOf(roof) === 'stair_room' && !topped.has(roof.id))) return [];
     const sloped = roofSloped(roof, facts);
     const dome = roofShapeNow(roof, facts) === 'dome';
     return [{ roof, sloped, hold: dome ? null : holdOn(roofMountingOf(roof), sloped, ask.hold) }];

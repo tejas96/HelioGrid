@@ -9,6 +9,7 @@ import {
   PICKER_START,
   pickerAfter,
 } from './panels-picker';
+import type { SafetyItem, SafetyKind } from './panels-safety';
 import { isRowHandEvent, type RowHand, type RowHandEvent, rowHandAfter } from './row-hand';
 
 /**
@@ -74,7 +75,13 @@ export type PanelsFoot =
   /** Why this place of a roof is empty. */
   | { readonly kind: 'why'; readonly on: string; readonly at: GroundPoint; readonly reachM: number }
   /** The way a person walks to every panel. */
-  | { readonly kind: 'way' };
+  | { readonly kind: 'way' }
+  /** Safety and free space, its walkway's width on the slider. */
+  | { readonly kind: 'safety' }
+  /** The roof waits for a rail, a lifeline, a rod or an area to be put on it. */
+  | { readonly kind: 'draw'; readonly what: SafetyKind }
+  /** One of them, picked: its height, and Delete. */
+  | { readonly kind: 'item'; readonly item: SafetyItem };
 
 export interface PanelsStepState {
   readonly foot: PanelsFoot | null;
@@ -113,6 +120,9 @@ export type PanelsStepEvent =
       readonly reachM: number;
     }
   | { readonly type: 'open_way' }
+  | { readonly type: 'open_safety' }
+  | { readonly type: 'draw_safety'; readonly what: SafetyKind }
+  | { readonly type: 'pick_safety'; readonly item: SafetyItem }
   /** The picker, with the step's panel picked on it. */
   | {
       readonly type: 'open_picker';
@@ -166,14 +176,19 @@ export const cardStands = (foot: PanelsFoot | null): boolean =>
 
 /** One line about the roof stands at the foot: the roof still answers a tap beside it. */
 export const footGivesWay = (foot: PanelsFoot | null): boolean =>
-  foot?.kind === 'why' || foot?.kind === 'way';
+  foot?.kind === 'why' || foot?.kind === 'way' || foot?.kind === 'item';
 
 /** What opened the part that opens now: the card where it stands, else the pill. */
 const fromOf = (foot: PanelsFoot | null): 'card' | 'pill' => (cardStands(foot) ? 'card' : 'pill');
 
-/** What stands at the foot once the part on top of it closes. */
-const footUnder = (foot: PanelsFoot): PanelsFoot | null =>
-  'from' in foot && foot.from === 'card' ? { kind: 'card' } : null;
+/**
+ * What stands at the foot once the part on top of it closes: the card under it, Safety under what was
+ * drawn from it, else nothing.
+ */
+const footUnder = (foot: PanelsFoot): PanelsFoot | null => {
+  if (foot.kind === 'draw') return { kind: 'safety' };
+  return 'from' in foot && foot.from === 'card' ? { kind: 'card' } : null;
+};
 
 /** A part opened at the foot; `null` for any other event. */
 function footOpened(state: PanelsStepState, event: PanelsStepEvent): PanelsStepState | null {
@@ -196,6 +211,12 @@ function footOpened(state: PanelsStepState, event: PanelsStepEvent): PanelsStepS
     }
     case 'open_way':
       return { ...state, foot: { kind: 'way' }, hand: null };
+    case 'open_safety':
+      return { ...state, foot: { kind: 'safety' }, hand: null };
+    case 'draw_safety':
+      return { ...state, foot: { kind: 'draw', what: event.what }, hand: null };
+    case 'pick_safety':
+      return { ...state, foot: { kind: 'item', item: event.item }, hand: null };
     case 'open_picker': {
       const picker = { ...PICKER_START, picked: event.picked };
       return { ...state, foot: { kind: 'picker', picker, from, row: event.row } };

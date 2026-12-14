@@ -3,11 +3,13 @@ import type {
   ModelPoint,
   ObjectKind,
   RowEnd,
+  RowHand,
   RowSideKey,
   RowStop,
 } from '@heliogrid/domain';
 import type { PanelRowShown } from './panel-row-shown';
 import type { PointerScale } from './roof-step-view';
+import type { RowNumberMoves, RowNumbersView } from './row-numbers-view';
 
 /** The row in hand, as its bar and the scene draw it (`T-M05-004`, S23 to S27). */
 
@@ -30,7 +32,9 @@ export interface RowInBar {
   /** As it is shown. */
   readonly kwp: number;
   readonly tiltDeg: number;
-  readonly mode: 'row' | 'panels';
+  readonly mode: RowHand['mode'];
+  /** Its tilt and gaps, while their sheet stands open. */
+  readonly numbers: RowNumbersView | null;
   readonly locked: boolean;
   /** How many panels the whole design holds, beside the − and + of this row. */
   readonly inAll: number;
@@ -83,7 +87,7 @@ export interface RowInScene {
   readonly stopAt: readonly ModelPoint[] | null;
 }
 
-export interface RowMoves {
+export interface RowMoves extends RowNumberMoves {
   readonly pickRow: (id: string | null) => void;
   /** What a press here would do: take the row in hand along, or pick another; `null`: the map's. */
   readonly over: (sight: RowSight) => 'held' | 'other' | null;
@@ -100,7 +104,7 @@ export interface RowMoves {
    * `false` with no row in hand.
    */
   readonly nudge: (east: number, north: number, turn: number, fine: boolean) => boolean;
-  readonly setMode: (mode: 'row' | 'panels') => void;
+  readonly setMode: (mode: RowHand['mode']) => void;
   readonly toggleSpot: (cell: number | RowEnd) => void;
   readonly quarterTurn: () => void;
   readonly copyRow: () => void;
