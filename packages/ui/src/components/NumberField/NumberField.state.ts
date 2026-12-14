@@ -119,16 +119,18 @@ export function useNumberFieldDraft(opts: NumberDraftOptions): NumberDraftState 
   };
 
   const commit = () => {
-    if (value !== undefined && draft === shownAtFocus.current) {
+    // The draft as last set, not as rendered: Escape puts the old figure back and blurs in one act.
+    const typed = latestDraft.current;
+    if (value !== undefined && typed === shownAtFocus.current) {
       restore();
       return;
     }
-    if (draft.trim() === '' && value !== undefined && opts.onClear !== undefined) {
+    if (typed.trim() === '' && value !== undefined && opts.onClear !== undefined) {
       clearNotes();
       opts.onClear();
       return;
     }
-    const outcome = commitDraft({ ...opts, draft });
+    const outcome = commitDraft({ ...opts, draft: typed });
     if (outcome.kind === 'restore') {
       restore();
       return;
@@ -140,12 +142,17 @@ export function useNumberFieldDraft(opts: NumberDraftOptions): NumberDraftState 
       return;
     }
     setRefusal(null);
+    // A new figure is kept: the one the field was focused with, typed again, is a change too.
+    shownAtFocus.current = null;
     if (!pastLimit(outcome.value)) setDraft(plainText(outcome.value));
     setCorrection(outcome.correction);
     if (outcome.value !== value) onCommit?.(outcome.value);
   };
 
-  useCommitOnUnmount(focus, commit);
+  // Blurred and gone in one act, with no render between: the blur kept the number already.
+  useCommitOnUnmount(focus, () => {
+    if (focused.current) commit();
+  });
 
   const type = (typed: string) => {
     const previous = latestDraft.current;

@@ -21,8 +21,8 @@ import { type RoofSheetMoves, type RoofSheetState, useRoofSheet } from './use-ro
 import { useRoofSheetRows } from './use-roof-sheet-rows';
 
 /**
- * What a tap shows once its roof's sheet is open: a face or a ridge opens Slope, a side its own
- * sheet. A tap only shows: it never changes the roof.
+ * What a tap shows once its roof's sheet is open: a face or a ridge scrolls to Slope, a side opens
+ * its own sheet. A tap only shows: it never changes the roof.
  */
 function tapped(
   hit: RoofHit,

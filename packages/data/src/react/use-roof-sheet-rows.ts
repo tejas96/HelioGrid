@@ -55,7 +55,11 @@ interface Shows {
   readonly roof: number | null;
   readonly part: SheetPart;
   readonly row: SheetRowKey | null;
+  /** The row a tap on the model asked for; `null` once anything else shows. */
+  readonly tapped: RoofSheetRowsState['rowTapped'];
 }
+
+const NOTHING_SHOWN: Shows = { roof: null, part: ROOF_PART, row: null, tapped: null };
 
 /** How far a ridge's rise runs across at a slope: the run a dragged ridge keeps. */
 function runForSlope(riseM: number, slopeDeg: number): number {
@@ -86,14 +90,14 @@ export function useRoofSheetRows({
 }): {
   state: RoofSheetRowsState;
   moves: RoofSheetRowMoves;
-  /** A tap on the model: what shows over `at`, the roof it opened — its sheet, a side, a row. */
+  /** A tap on the model: what shows over `at`, the roof it opened, and the row it scrolls to. */
   showOn(at: number, part: SheetPart, row?: SheetRowKey | null): void;
   /** The level a dragged wall or ridge is pulled to now: a level line and its tag; `null` when free. */
   pull: HeightPull | null;
 } {
   // What shows over a roof belongs to that roof: another roof opened starts on its own sheet,
   // every row closed, nothing in hand.
-  const [shows, setShows] = useState<Shows>({ roof: null, part: ROOF_PART, row: null });
+  const [shows, setShows] = useState(NOTHING_SHOWN);
   const [inHand, setInHandShown] = useState<{ at: NumberAt; value: number } | null>(null);
   // The number turned to typing, on the sheet it was turned on: another sheet shown never opens with it.
   const [started, setStarted] = useState<{
@@ -118,9 +122,12 @@ export function useRoofSheetRows({
     setPull(pulled);
   };
   const own = shows.roof === roof;
+  // It ends with the sheet: the same roof opened again starts on its own sheet too.
+  if (!own && shows.roof !== null) setShows(NOTHING_SHOWN);
   const part = own ? shows.part : ROOF_PART;
   const rowOpen = own ? shows.row : null;
-  const show = (part: SheetPart, row: SheetRowKey | null = null) => setShows({ roof, part, row });
+  const show = (part: SheetPart, row: SheetRowKey | null = null) =>
+    setShows({ roof, part, row, tapped: null });
 
   const side = part.kind === 'side' ? part.side : null;
   const face = part.kind === 'face' ? part.face : null;
@@ -165,11 +172,12 @@ export function useRoofSheetRows({
     showOn: (at, next, row = null) => {
       keep();
       setStarted(null);
-      setShows({ roof: at, part: next, row });
+      setShows({ roof: at, part: next, row: null, tapped: row === null ? null : { key: row } });
     },
     state: {
       sheetPart: part,
       rowOpen,
+      rowTapped: own ? shows.tapped : null,
       numberInHand: inHand,
       numberTyped,
       numberStarted,
@@ -189,7 +197,7 @@ export function useRoofSheetRows({
       keepNumber: keep,
       startNumber: (key, digit) => {
         if (editable && roof !== null)
-          setStarted({ shows: { roof, part, row: rowOpen }, key, digit });
+          setStarted({ shows: { roof, part, row: rowOpen, tapped: null }, key, digit });
       },
       setNumber: (key, value) => {
         const at = atOf(key);
