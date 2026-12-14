@@ -6,6 +6,7 @@ import {
   type PanelKind,
   type PanelLayout,
   type PanelLie,
+  pairedCount,
   type RoofName,
   type RoofOffer,
   type RoofOfferSide,
@@ -68,7 +69,7 @@ export function picturesOf(input: {
     const best = lie === bestLie;
     if (typeof layout === 'string') return { lie, picked: lie === picked, laid: null, best };
     const fits = layout.order.length;
-    const shown = Math.min(count, fits);
+    const shown = pairedCount(layout, Math.min(count, fits), false);
     return {
       lie,
       picked: lie === picked,

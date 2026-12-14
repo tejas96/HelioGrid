@@ -27,7 +27,7 @@ function ChangeIt({ cut, moves, words }: CutFacts) {
   if (!ofRoof || roof === null) return null;
   return (
     <Button variant="secondary" size="md" onClick={() => moves.changeAt({ roof: roof.id })}>
-      {panel.changeInRoof}
+      {why === 'edge' ? panel.changeEdgeGap : panel.changeInRoof}
     </Button>
   );
 }

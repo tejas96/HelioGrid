@@ -16,6 +16,8 @@ export function tappedOn(
   step: {
     readonly around: Pick<ReturnType<typeof usePanelsAround>, 'showsWay'>;
     readonly editable: boolean;
+    /** The card stands at the foot, or something it opened. */
+    readonly offered: boolean;
     readonly place: ReturnType<typeof placeMoves>;
     readonly rowHand: ReturnType<typeof useRowHand>;
     readonly safety: ReturnType<typeof usePanelsSafety>;
@@ -32,6 +34,8 @@ export function tappedOn(
   if (step.adding.adding) step.adding.tapped(sight);
   else if (step.safety.draw !== null) step.safety.moves.drawTap(sight, scale);
   else if (step.around.showsWay) step.place.wayUpAt(sight);
+  // An offer stands open: a thumb on the map never throws it away. × and Back close it.
+  else if (step.offered) return true;
   else if (!step.rowHand.tapped(sight, near) && !step.safety.tapped(sight, scale)) {
     step.place.askWhy(sight, scale);
   }

@@ -3,6 +3,7 @@ import { savedPoint } from './ground';
 import { type FillAsk, type Filled, panelsFilled, tierMiddle } from './panel-fill';
 import { alongOf, backOf, groundAt } from './panel-fill-ground';
 import type { LaidTable, TableKind } from './panel-fill-tables';
+import { holdAt } from './panel-holds';
 import type { PanelLie, RowDraft } from './panel-layout';
 import type { PanelRoom } from './panel-room';
 import type { RoomBlock } from './panel-room-blocks';
@@ -199,7 +200,8 @@ function rowsOf(ask: LayAsk, filled: Filled, kinds: readonly TableKind[]): RowDr
       const form = kind.form;
       const up = form === 'tent' ? 1 : pile.length * kind.tiers.length;
       const way = kind.tiers[0]?.way ?? UPRIGHT;
-      return [{ ...base, form, at: savedPoint(at), turnDeg, way, across, up, low: low(kind.lowM) }];
+      const stands = { hold: holdAt(ask.hold, kind.lowM), low: low(kind.lowM) };
+      return [{ ...base, form, at: savedPoint(at), turnDeg, way, across, up, ...stands }];
     }
     // A table of two ways is two rows on one plane: the one behind starts where the first ends.
     let lowM = kind.lowM;
@@ -209,6 +211,7 @@ function rowsOf(ask: LayAsk, filled: Filled, kinds: readonly TableKind[]): RowDr
         ...base,
         ...{ form: 'row' as const, at, turnDeg, way: tier.way, up: 1 },
         across: first.counts[i] as number,
+        hold: holdAt(ask.hold, kind.lowM),
         low: low(lowM),
       };
       const slant = tier.deepM / Math.cos(tiltDeg * RADIANS) + facts.gapM;

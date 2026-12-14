@@ -96,9 +96,14 @@ export function panelWaysOf(
       (row) => row.on === rooms.on && walkedBeside(row.hold, row.low.metres, panel),
     );
     const cells = cellsWalked(on, kinds);
+    const locked = new Set(on.filter((row) => row.locked === true).map(({ id }) => id));
     const wayWith = (panels: typeof cells, tries: number) =>
       panelWayOf(
-        { ...work.input, roof: rooms.roof, panels: panels.map(({ quad }) => quad), wayM },
+        {
+          ...{ ...work.input, roof: rooms.roof, wayM },
+          panels: panels.map(({ quad }) => quad),
+          stays: new Set(panels.flatMap(({ row }, i) => (locked.has(row) ? [i] : []))),
+        },
         tries,
       );
     const way = wayWith(cells, 0);

@@ -81,7 +81,8 @@
 
 .hg-panels-tile-line[data-gains="true"] b {
   color: var(--accent);
-  font-size: var(--fs-body-sm);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
 }
 
 .hg-panels-tile-line[data-gains="true"] span {
@@ -129,8 +130,8 @@
 .hg-panels-plan [data-is="roof"],
 .hg-panels-plan [data-is="face"],
 .hg-panels-plan [data-is="raised"] {
-  fill: var(--surface-alt);
-  stroke: var(--line-strong);
+  fill: var(--canvas-sunken);
+  stroke: var(--text-tertiary);
 }
 
 .hg-panels-plan [data-is="lit"] {
@@ -157,7 +158,7 @@
 }
 
 .hg-panels-plan [data-is="pale"] {
-  fill: var(--accent-subtle);
+  fill: color-mix(in srgb, var(--accent) 28%, var(--canvas-sunken));
   stroke: var(--surface-raised);
   stroke-width: 0.5;
 }
@@ -190,7 +191,7 @@
   justify-content: center;
   inline-size: var(--sp-5);
   block-size: var(--sp-5);
-  border: var(--hg-studio-line) solid var(--line-strong);
+  border: var(--hg-studio-line) solid var(--text-tertiary);
   border-radius: var(--r-pill);
   background: var(--surface-raised);
   color: var(--text-inverse);
@@ -204,7 +205,7 @@
 @media (width < 968px) {
   /* The pictures scroll sideways to the screen's edge, the third one cut to say there is more. */
   .hg-panels-tiles:not([data-count="1"], [data-count="2"]) {
-    grid-auto-columns: calc(var(--sp-24) * 1.17);
+    grid-auto-columns: calc(var(--sp-24) * 1.31);
     margin-inline: calc(-1 * var(--sp-3));
     padding: var(--hg-studio-line) var(--sp-3);
     overflow: auto hidden;

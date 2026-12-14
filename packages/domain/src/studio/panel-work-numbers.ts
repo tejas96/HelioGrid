@@ -1,5 +1,6 @@
 import { panelFaultsOf } from './panel-faults';
 import { fillFrame } from './panel-fill-ground';
+import { holdAt } from './panel-holds';
 import { panelSizeOf, rowLayOf } from './panel-rows';
 import { rowSurfaceOf } from './panel-stand';
 import { winterGapOf } from './panel-winter-gap';
@@ -98,7 +99,8 @@ const person = { setBy: 'person' } as const;
 function withNumber(row: PanelRow, key: Exclude<RowNumber, 'between'>, value: number): PanelRow {
   if (key === 'tilt') return { ...row, ...person, tilt: { degrees: value, ...person } };
   const metres = { metres: Math.round(value * 1000) / 1000, ...person };
-  return { ...row, ...person, ...(key === 'low' ? { low: metres } : { gap: metres }) };
+  if (key !== 'low') return { ...row, ...person, gap: metres };
+  return { ...row, ...person, hold: holdAt(row.hold, metres.metres), low: metres };
 }
 
 /** The row in hand with a number changed, wherever that brings it. */
@@ -166,8 +168,6 @@ const WHOLE: Readonly<Record<RowNumber, number>> = {
   between: 0.01,
   gap: 0.001,
 };
-/** How finely the farthest value that fits is looked for. */
-const HALVINGS = 9;
 
 /** The number set on the rows in hand, or on every row like them: the nearest to it that fits. */
 export function rowsNumberSet(
@@ -186,17 +186,16 @@ export function rowsNumberSet(
   const stop = stopOf(wanted);
   if (stop === null) return { rows: wanted, stop: null };
   const from = rowNumbersOf(ready, ready.row).find((number) => number.key === key)?.value ?? value;
-  let [fits, far] = [from, value];
-  for (let i = 0; i < HALVINGS; i++) {
-    const middle = (fits + far) / 2;
-    if (stopOf(changed(middle)) === null) fits = middle;
+  // The last whole degree, centimetre or millimetre that fits, looked for by halves.
+  const way = Math.sign(value - from) * WHOLE[key];
+  const at = (steps: number) => changed(from + steps * way);
+  let [fits, far] = [0, Math.ceil(Math.abs(value - from) / WHOLE[key] - 1e-6)];
+  while (far - fits > 1) {
+    const middle = Math.floor((fits + far) / 2);
+    if (stopOf(at(middle)) === null) fits = middle;
     else far = middle;
   }
-  // Back to the last whole degree, centimetre or millimetre that fits.
-  const whole = WHOLE[key];
-  const steps = Math.trunc((fits - from) / whole + Math.sign(fits - from) * 1e-6);
-  const last = changed(from + steps * whole);
-  return { rows: steps !== 0 && stopOf(last) === null ? last : [], stop };
+  return { rows: fits === 0 ? [] : at(fits), stop };
 }
 
 /** Every row like the one in hand with its tilt, its height and its panels' gap; none where not all fit. */

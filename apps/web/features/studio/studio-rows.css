@@ -134,9 +134,20 @@
   color: var(--scene-bad);
 }
 
+/* + stands in the middle of the place it fills, with room for a larger disc. */
+.hg-row-spot-disc[data-filled="false"] {
+  inline-size: calc(var(--sp-6) + var(--sp-1));
+  block-size: calc(var(--sp-6) + var(--sp-1));
+}
+
 .hg-row-spot:focus-visible .hg-row-spot-disc {
   outline: var(--sp-0-5) solid var(--accent);
   outline-offset: var(--hg-studio-line);
+}
+
+/* Beside the tools the bar's name stands in one line with its acts. */
+.hg-row-bar-head {
+  display: contents;
 }
 
 /* Tilt and gaps: two numbers side by side, one under the other on a phone. */
@@ -215,6 +226,46 @@
   .hg-studio-bar[data-kind="pill"]:has(.hg-row-line[data-mode]) .hg-studio-bar-acts,
   .hg-studio-bar[data-kind="pill"] .hg-studio-bar-acts > .hg-row-line[data-mode] {
     flex: 1;
+  }
+
+  /* Undo, the name, ×; under them the acts, spread over the whole width: a finger finds each one. */
+  .hg-row-bar-head {
+    display: grid;
+    grid-template-columns: var(--touch-min) minmax(0, 1fr) var(--touch-min);
+    flex: 1 0 100%;
+    align-items: center;
+    justify-items: center;
+  }
+
+  .hg-row-bar-head > .hg-studio-object-bar-name {
+    grid-column: 2;
+  }
+
+  .hg-studio-object-bar.hg-row-bar {
+    position: relative;
+  }
+
+  .hg-row-bar-close {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+  }
+
+  .hg-studio-object-bar.hg-row-bar[data-acts] {
+    justify-content: space-between;
+    gap: var(--sp-1) 0;
+  }
+
+  /* The words of the outer acts stay on the screen. */
+  .hg-row-bar > .hg-tip:nth-of-type(-n + 3)::after {
+    left: anchor(left, 0);
+    translate: 0 0;
+  }
+
+  .hg-row-bar > .hg-tip:nth-last-of-type(-n + 2)::after {
+    right: anchor(right, 0);
+    left: auto;
+    translate: 0 0;
   }
 
   .hg-row-line[data-mode="panels"] > b,

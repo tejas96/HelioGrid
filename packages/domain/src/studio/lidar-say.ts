@@ -67,8 +67,8 @@ export interface LidarMoment {
   readonly placed: number | null;
   /** Sunlight is worked on the roofs alone: a small device (S2.6). */
   readonly roofsOnly: boolean;
-  /** The Objects step is in hand: a tap picks a thing, and its own hint is said once. */
-  readonly things: boolean;
+  /** What a tap picks in the step in hand, whose own hint is said once; `null`: it only looks. */
+  readonly taps: 'roofs' | 'things' | null;
 }
 
 /** A move is said to the 10 cm, as its arrows step. */
@@ -77,8 +77,8 @@ const toDm = (metres: number) => Math.round(metres * DM) / DM;
 
 /** The instruction under the head; `null` when the moment needs none. */
 export function lidarHintOf(moment: LidarMoment): LidarHint | null {
-  if (!moment.view.on || !moment.scanIn) return null;
-  return moment.things ? thingsHintOf(moment) : roofHintOf(moment);
+  if (!moment.view.on || !moment.scanIn || moment.taps === null) return null;
+  return moment.taps === 'things' ? thingsHintOf(moment) : roofHintOf(moment);
 }
 
 /** The Objects step's opening hint, said once on a device: a tap there picks a thing. */

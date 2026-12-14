@@ -15,9 +15,9 @@
   stay on the index, because a screen renders what the server sent. Minting the brand, reading a
   figure out of a pack and labelling a figure one is handed compute nothing and stay on the index.
 - **A third entry, `./studio-kernel` (`src/studio-kernel.ts`), holds the design studio's roof
-  geometry and its site maths** (the height map, the fit, the skyline, the sunlight) and the one
-  shape library it hides (`polygon-clipping`). Nothing the index exports reaches it, and the phone
-  app never imports it (dependency-cruiser `roof-kernel-has-its-own-entry`).
+  geometry, its site maths** (the height map, the fit, the skyline, the sunlight), **the panel fill
+  and what a hand does to a row**, and the one shape library it hides (`polygon-clipping`). Nothing
+  the index exports reaches it, and the phone app never imports it (dependency-cruiser `roof-kernel-has-its-own-entry`).
 
 ## Local conventions
 

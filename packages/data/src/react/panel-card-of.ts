@@ -1,22 +1,25 @@
 import type { DesignSubjectWire } from '@heliogrid/contracts';
 import {
   type CountedLayout,
-  type KnownHold,
   kwBeside,
   materialFragile,
   type PanelLayout,
   type PanelLineSaid,
   type PanelMarketFacts,
   type PanelNeed,
+  type PanelRow,
   panelLinesOf,
+  panelsOf,
   type RoofFacts,
   type RoofMaterial,
   type RoofOffer,
+  type RowDraft,
   roofMaterialNow,
   roofNameOf,
   roofShapeNow,
   roofsOffered,
   type StudioDocument,
+  tallIn,
   unitsCoveredPercent,
 } from '@heliogrid/domain';
 import type { NothingFits, PanelsCover, PanelsMade, RoofWithNone } from './panel-card-view';
@@ -85,7 +88,8 @@ export const usedOf = (layout: PanelLayout, count: number): readonly RoofOffer[]
   return layout.roofs.filter((roof) => on.has(roof.on));
 };
 
-const HELD_HIGH: ReadonlySet<KnownHold | null> = new Set(['walk_under']);
+/** What holds by its own mass: nothing is fixed to the roof. */
+const BY_WEIGHT: ReadonlySet<PanelRow['hold']> = new Set(['blocks', 'weights']);
 
 /** The lines the card says, the most serious first. */
 export function linesOf(input: {
@@ -98,27 +102,30 @@ export function linesOf(input: {
   readonly marksFirst: readonly string[];
   readonly document: StudioDocument;
   readonly roofFacts: RoofFacts;
-  /** The roofs whose rows stand over a thing. */
-  readonly over: ReadonlySet<string>;
+  /** The rows on offer. */
+  readonly rows: readonly RowDraft[];
   readonly standingKw: number;
 }): readonly PanelLineSaid[] {
-  const { layout, count, panel, need, facts, document, over } = input;
+  const { layout, count, panel, need, facts, document, rows } = input;
   const used = usedOf(layout, count);
   const materials = new Map(document.roofs.map((roof) => [roof.id, roofMaterialNow(roof)]));
   const fragile = used.map(({ on }) => materials.get(on)).find(isFragileOne) ?? null;
   const counted = new Map(input.catalog.marks.map((mark) => [mark.scheme, mark.count]));
   const sides = used.flatMap((roof) => roof.sides.filter((side) => side.fits > 0));
   const [only] = sides;
-  const high = used.some((roof) => HELD_HIGH.has(roof.hold) || over.has(roof.on));
+  const lifelined = new Set(
+    panelsOf(document).safety.lines.flatMap(({ kind, on }) => (kind === 'lifeline' ? [on] : [])),
+  );
   return panelLinesOf({
     kw: kwBeside(count, panel.spec.watt ?? 0, input.standingKw),
     need,
     panel: facts,
     openEdge: used.some((roof) => roof.openEdge),
-    wallUnchecked: used.some((roof) => roof.wallUnchecked && !roof.openEdge),
+    wallUnchecked: used.filter((roof) => roof.wallUnchecked && !roof.openEdge).map(({ on }) => on),
     shut: used.reduce((sum, roof) => sum + roof.shut, 0),
-    signed: high,
-    overHead: high,
+    tall: tallIn(rows, facts),
+    lifeline: used.some((roof) => roof.sides.length > 0 && !lifelined.has(roof.on)),
+    wind: rows.some((row) => BY_WEIGHT.has(row.hold)),
     flatOnLevel: used.some((roof) => roof.hold === 'flat_on' && roof.sides.length === 0),
     fragile,
     lacks: facts.netMetering.marks

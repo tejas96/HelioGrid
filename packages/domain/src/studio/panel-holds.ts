@@ -1,6 +1,7 @@
 import type { PanelMarketFacts } from '../format/panel-facts';
 import type { GroundPoint } from './ground';
-import type { KnownHold } from './panel-layout';
+import type { KnownHold, RowDraft } from './panel-layout';
+import { panelsInRows } from './panel-rows';
 import type { PanelHold } from './panels';
 import type { RoofMounting } from './roof-material';
 
@@ -42,6 +43,33 @@ export function lowOf(hold: KnownHold, facts: PanelMarketFacts): number {
   if (hold === 'flat_on') return facts.lowSlopedM;
   if (hold === 'weights') return facts.lowWeightsM;
   return hold === 'walk_under' ? facts.walkUnderM : facts.lowFlatM;
+}
+
+/** Blocks carry a frame up to this low edge; a taller one is bolted down. */
+const BLOCKS_UP_TO_M = 1.5;
+
+/** The hold a row stands on at a height: a tall frame never stands on blocks alone. */
+export const holdAt = (hold: PanelHold, lowM: number): PanelHold =>
+  hold === 'blocks' && lowM > BLOCKS_UP_TO_M + 1e-9 ? 'bolted' : hold;
+
+/** A row lifted this much over where its roof's rows start stands on a frame an engineer signs. */
+const RAISED_M = 0.3;
+
+/** Whether a row stands on a tall frame: people walk under it, or it was lifted over something. */
+export const standsTall = (
+  { hold, low }: { readonly hold: PanelHold; readonly low: { readonly metres: number } },
+  facts: PanelMarketFacts,
+): boolean =>
+  hold === 'walk_under' || (hold !== 'flat_on' && low.metres > facts.lowFlatM + RAISED_M);
+
+/** The panels on tall frames, and the highest of their low edges; `null` with none. */
+export function tallIn(
+  rows: readonly RowDraft[],
+  facts: PanelMarketFacts,
+): { readonly count: number; readonly lowM: number } | null {
+  const tall = rows.filter((row) => standsTall(row, facts));
+  if (tall.length === 0) return null;
+  return { count: panelsInRows(tall), lowM: Math.max(...tall.map((row) => row.low.metres)) };
 }
 
 const DEGREES = 180 / Math.PI;

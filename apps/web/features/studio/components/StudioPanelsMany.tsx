@@ -99,7 +99,7 @@ export function StudioPanelsMany({
       ) : (
         <Slider
           value={waits ? 1 : card.count}
-          min={1}
+          min={waits ? 1 : card.least}
           max={Math.max(card.fits, 1)}
           step={1}
           nudge="step"

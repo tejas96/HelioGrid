@@ -197,6 +197,24 @@ const onGround = (at: GroundPoint, way: Way): GroundPoint => ({
   north: at.north + way.north,
 });
 
+/** A place's column along the row, the second side of a tent read the first side's way. */
+export const columnOf = (row: Pick<PanelRow, 'across'>, lay: RowLay, cell: number): number => {
+  const { side, place } = cellPlace(lay, cell);
+  return side === 0 ? place : row.across - 1 - place;
+};
+
+/** The panel on the other side of a tent, which stands and goes with this one; `null` in a plain row. */
+export function mateOf(
+  { form, across, up }: Pick<PanelRow, 'form' | 'across' | 'up'>,
+  cell: number,
+): number | null {
+  if (form !== 'tent') return null;
+  const perSide = across * up;
+  const inSide = cell % perSide;
+  const place = inSide % across;
+  return (cell < perSide ? perSide : 0) + inSide - place + (across - 1 - place);
+}
+
 /** The numbers of the places a row fills. */
 export function filledCells(row: Pick<PanelRow, 'form' | 'across' | 'up' | 'out'>): number[] {
   const out = new Set(row.out);

@@ -8,6 +8,7 @@ import {
   type PanelMarketFacts,
   type PanelRow,
   type PanelsCut,
+  pairedCount,
   panelsCutOf,
   panelsTakenOut,
   type RoofFacts,
@@ -109,7 +110,8 @@ export function cutNowOf(
   const takes = takenOutCount(document, faults, groundUnder);
   const read = wanted === null ? 'failed' : layoutOf(wanted);
   const layout = typeof read === 'string' ? null : read;
-  const fits = Math.min(takes, layout?.order.length ?? 0);
+  const most = Math.min(takes, layout?.order.length ?? 0);
+  const fits = layout === null ? most : pairedCount(layout, most, false);
   const elsewhere =
     layout === null || wanted === null ? [] : rowsOffered(layout, fits, wanted.kind.spec);
   const object = objectsOf(document).find(({ id }) => id === cut.thing);

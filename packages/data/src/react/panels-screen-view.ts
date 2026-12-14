@@ -61,6 +61,8 @@ export interface PanelPicker {
   readonly marks: readonly PanelMark[];
   /** The mark this customer's incentive asks for, so those panels come first; `null` for none. */
   readonly first: string | null;
+  /** Every mark the incentive or net metering asks for: a panel without one says so. */
+  readonly asked: readonly string[];
   /** A mark net metering asks for that no panel of the catalog carries. */
   readonly unmarked: string | null;
   /** The technologies of the panels read so far, for the filter's chips. */

@@ -1,11 +1,11 @@
-import type { Roof, StudioDocument } from './document';
+import type { Roof } from './document';
 import type { GroundPoint } from './ground';
 import { objectsOf } from './objects-edit';
 import { farFromLine, quadMiddle } from './panel-quads';
 import type { RoomInput } from './panel-room-blocks';
 
 import { roofSidesOf, standsOn } from './roof-kind';
-import { parapetInM, parapetNow } from './roof-open-edges';
+import { besideSides, type EdgeStretch, parapetInM, parapetNow } from './roof-open-edges';
 import { stairsOf } from './roof-stairs';
 import { objectKindOf } from './site-objects';
 
@@ -27,34 +27,59 @@ const between = (a: GroundPoint, b: GroundPoint, share: number): GroundPoint => 
   north: a.north + (b.north - a.north) * share,
 });
 
-/** Whether a drawn rail runs along a stretch of edge. */
-function railAlong(document: StudioDocument, roof: Roof, from: GroundPoint, to: GroundPoint) {
+/** Whether a drawn rail, high enough to stop a fall, runs along a stretch of edge. */
+function railAlong(
+  { document, panel }: Pick<RoomInput, 'document' | 'panel'>,
+  roof: Roof,
+  from: GroundPoint,
+  to: GroundPoint,
+) {
   const middle = between(from, to, 0.5);
   return (document.panels?.safety.lines ?? []).some(
     (line) =>
       line.on === roof.id &&
       line.kind === 'rail' &&
+      (line.height?.metres ?? panel.fallWallM) >= panel.fallWallM &&
       farFromLine(middle, line.from, line.to) < RAIL_NEAR_M,
   );
 }
 /** A rail guards the edge it stands this near to. */
 const RAIL_NEAR_M = 0.6;
 
+/**
+ * The stretches of each side as a person meets them. A wall a person set says nothing of the roof beside
+ * it, so that side is read against its neighbours too: a higher roof's wall still stops a fall.
+ */
+function sidesMet(
+  { document, facts, worked }: Pick<RoomInput, 'document' | 'facts' | 'worked'>,
+  index: number,
+): readonly (readonly EdgeStretch[])[] {
+  const edges = worked.edges[index] ?? [];
+  if (!edges.some((side) => side.some(({ state }) => state === 'person'))) return edges;
+  const beside = besideSides(document, index, facts);
+  return edges.map((side, at) =>
+    side.flatMap((edge) =>
+      edge.state === 'person' ? (beside[at] ?? []).map((part) => ({ ...edge, ...part })) : [edge],
+    ),
+  );
+}
+
 /** Each stretch of the roof's edge: shut up to its edge gap where nothing stops a fall. */
 export function edgeLinesOf(input: RoomInput, index: number): readonly EdgeLine[] {
-  const { document, facts, panel, worked } = input;
+  const { document, facts, panel } = input;
+  const met = sidesMet(input, index);
   const roof = document.roofs[index] as Roof;
   const wallIn = parapetInM(parapetNow(document, roof, facts));
   const sides = roofSidesOf(roof);
   return roof.corners.flatMap((from, side) => {
     const to = roof.corners[(side + 1) % roof.corners.length] as GroundPoint;
-    return (worked.edges[index]?.[side] ?? []).map((edge): EdgeLine => {
+    return (met[side] ?? []).map((edge): EdgeLine => {
       const [a, b] = [between(from, to, edge.from), between(from, to, edge.to)];
       // Another roof's wall, or a floor of the same height, is no edge to fall from.
       const guarded =
         edge.other !== null ||
         (edge.wall && edge.metres >= panel.fallWallM) ||
-        railAlong(document, roof, a, b);
+        railAlong(input, roof, a, b);
       const ownM = sides[side]?.setbackM ?? roof.setback?.metres ?? facts.setbackM;
       const keepM = guarded ? (edge.wall ? wallIn : 0) : ownM;
       return { from: a, to: b, keepM: edge.state === 'shared' ? 0 : keepM };
@@ -72,17 +97,18 @@ export interface OpenStretch {
 
 /** The stretches of a roof's edge open to a fall: no higher roof's wall, no wall high enough, no rail. */
 export function openStretchesOn(
-  input: Pick<RoomInput, 'document' | 'panel' | 'worked'>,
+  input: Pick<RoomInput, 'document' | 'facts' | 'panel' | 'worked'>,
   index: number,
 ): readonly OpenStretch[] {
-  const { document, panel, worked } = input;
+  const { document, panel } = input;
+  const met = sidesMet(input, index);
   const roof = document.roofs[index] as Roof;
   return roof.corners.flatMap((corner, side) => {
     const next = roof.corners[(side + 1) % roof.corners.length] as GroundPoint;
-    return (worked.edges[index]?.[side] ?? []).flatMap((edge): OpenStretch[] => {
+    return (met[side] ?? []).flatMap((edge): OpenStretch[] => {
       if (edge.other !== null || (edge.wall && edge.metres >= panel.fallWallM)) return [];
       const [from, to] = [between(corner, next, edge.from), between(corner, next, edge.to)];
-      return railAlong(document, roof, from, to) ? [] : [{ on: roof.id, from, to }];
+      return railAlong(input, roof, from, to) ? [] : [{ on: roof.id, from, to }];
     });
   });
 }

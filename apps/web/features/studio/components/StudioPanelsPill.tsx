@@ -3,7 +3,7 @@ import type { TranslatedText } from '@heliogrid/contracts';
 import type { PanelsTotal, SteadyStudio } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
-import { type ReactNode, useCallback, useRef } from 'react';
+import { type ReactNode, useCallback, useRef, useState } from 'react';
 import { useFocusBack } from '../hooks/use-focus-back';
 import { StudioPanelArt } from './StudioPanelArt';
 
@@ -38,17 +38,20 @@ function PillEnergy({ total, words, phone }: Omit<PillFacts, 'studio'> & { total
 
 /** Nothing placed, a roof drawn since with nothing on it, panels that no longer fit: one line and its act. */
 function AskPill({
+  words,
   line,
   act,
   onPlace,
   onLeave,
+  leave = words.panel.leaveEmpty,
   warns = false,
-  words,
 }: {
   line: string;
   act: TranslatedText;
   onPlace: (() => void) | null;
   onLeave: (() => void) | null;
+  /** What its × says. */
+  leave?: TranslatedText;
   /** It waits for an answer, with the warning's own sign. */
   warns?: boolean;
   words: StudioCanvasWords;
@@ -63,7 +66,7 @@ function AskPill({
         </Button>
       )}
       {onLeave === null ? null : (
-        <IconButton label={words.panel.leaveEmpty} variant="ghost" onClick={onLeave}>
+        <IconButton label={leave} variant="ghost" onClick={onLeave}>
           <ShellGlyph name="close" size="md" />
         </IconButton>
       )}
@@ -140,6 +143,8 @@ export function StudioPanelsPill({ studio, words, phone }: PillFacts) {
   const { total, moves, footOpen, cutCount, shutCount } = studio.panels;
   const editable = studio.editing.kind === 'editor';
   const opener = useRef<HTMLSpanElement>(null);
+  // A person put the warning aside: it comes back once its number is another.
+  const [left, setLeft] = useState(0);
   useFocusBack(
     footOpen,
     useCallback(() => opener.current?.querySelector('button') ?? null, []),
@@ -163,12 +168,13 @@ export function StudioPanelsPill({ studio, words, phone }: PillFacts) {
         warns
         words={words}
       />
-    ) : shutCount > 0 && editable ? (
+    ) : shutCount > 0 && shutCount !== left && editable ? (
       <AskPill
         line={words.panel.wayUpShut(shutCount)}
         act={words.panel.cutLook}
         onPlace={moves.openWay}
-        onLeave={null}
+        onLeave={() => setLeft(shutCount)}
+        leave={words.closeCard}
         warns
         words={words}
       />

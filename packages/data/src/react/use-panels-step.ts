@@ -43,7 +43,7 @@ import { pickerViewOf, usePickerShelf } from './use-panel-picker';
 import { usePanelRights } from './use-panel-rights';
 import { usePanelSuns } from './use-panel-suns';
 import { useAddAsked, usePanelsAdd } from './use-panels-add';
-import { useCutSeen, usePanelsOpening } from './use-panels-opening';
+import { cardWaits, useCutSeen, usePanelsOpening } from './use-panels-opening';
 import { usePanelsAround, usePlaceAsked, useWhyWants } from './use-panels-place';
 import { usePanelsSafety } from './use-panels-safety';
 import { usePanelsSun } from './use-panels-sun';
@@ -98,7 +98,7 @@ export function usePanelsStep(input: PanelsInput): {
   };
   const cutAsks = useCutAsks(cutInput);
   const asked = usePlaceAsked(state, document, own);
-  const read = useWhyWants(here ? ground : null, asked);
+  const read = useWhyWants(here ? ground : null, asked, document);
   const addAsked = useAddAsked(state, document, own);
   // The ways to make more room are worked out once the slider is at its end, behind what the card shows.
   const [atEnd, setAtEnd] = useState(false);
@@ -158,6 +158,7 @@ export function usePanelsStep(input: PanelsInput): {
     dispatch,
     foot: state.foot,
     inHand: state.hand !== null,
+    waits: cardWaits(state, document),
   });
   const seen = useCutSeen(here, faults.length);
 
@@ -230,13 +231,21 @@ export function usePanelsStep(input: PanelsInput): {
     leaveEmpty: place.leaveEmpty,
     tapAt: (sight, near, scale) =>
       here &&
-      tappedOn({ around, editable, place, rowHand, safety, adding, sunOn }, sight, near, scale),
+      tappedOn(
+        {
+          ...{ around, editable, place, rowHand, safety, adding, sunOn },
+          offered: asks.open,
+        },
+        sight,
+        near,
+        scale,
+      ),
     openRows: () => dispatch({ type: 'open_rows' }),
     openMany: () => dispatch({ type: 'open_many' }),
     retry: () => retried(catalog, layouts),
     close,
     back,
-    leave: () => dispatch({ type: 'reset' }),
+    leave: () => dispatch({ type: 'leave' }),
   });
   const rights = usePanelRights(editable);
   const atFoot = footShown(here, state, card, cut);

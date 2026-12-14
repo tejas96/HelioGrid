@@ -7,7 +7,7 @@ type T = Translator['t'];
 /** Many rows at once (`T-M05-004`, S30 to S32): the list of them all, several picked, and panels added. */
 const MANY = {
   all: /*i18n*/ { id: 'All rows' },
-  allCount: /*i18n*/ { id: 'All rows: {count}' },
+  allCount: /*i18n*/ { id: 'All rows: {count, number}' },
   sun: /*i18n*/ { id: '{count, plural, one {# panel} other {# panels}}, {sun} of their sun' },
   figuresOnly: /*i18n*/ { id: '{count, plural, one {# panel} other {# panels}}' },
   lockedRow: /*i18n*/ { id: '{row}, locked' },
@@ -16,12 +16,12 @@ const MANY = {
   ask: /*i18n*/ { id: 'Drag a box over the rows, or tap them' },
   askShort: /*i18n*/ { id: 'Drag a box over the rows' },
   pickAll: /*i18n*/ { id: 'Pick all' },
-  of: /*i18n*/ { id: '{count} rows' },
+  of: /*i18n*/ { id: '{count, number} rows' },
   figures: /*i18n*/ { id: '{count, plural, one {# panel} other {# panels}}, {kwp} kWp' },
   delete: /*i18n*/ { id: 'Delete the rows' },
   add: /*i18n*/ { id: 'Add panels' },
   slide: /*i18n*/ { id: 'Slide over the squares' },
-  block: /*i18n*/ { id: '{up} × {across} = {count} panels' },
+  block: /*i18n*/ { id: '{up} × {across} = {count, number} panels' },
   square: /*i18n*/ { id: '{up} × {across}' },
   missed: /*i18n*/ { id: 'There is no free place there.' },
   areaNone: /*i18n*/ { id: 'No panel fits in this area.' },
@@ -29,14 +29,14 @@ const MANY = {
 
 const ADD: Readonly<Record<PanelAdd, { id: string }>> = {
   one: /*i18n*/ { id: 'One panel' },
-  block: /*i18n*/ { id: 'A block' },
+  block: /*i18n*/ { id: 'A group' },
   area: /*i18n*/ { id: 'Draw an area' },
 };
 
 /** What the roof waits for. */
 const ASK: Readonly<Record<PanelAdd, { id: string }>> = {
   one: /*i18n*/ { id: 'Tap the roof where the panel goes.' },
-  block: /*i18n*/ { id: 'Then tap the roof where the block goes.' },
+  block: /*i18n*/ { id: 'Then tap the roof where the group goes.' },
   area: /*i18n*/ { id: 'Drag over the roof.' },
 };
 

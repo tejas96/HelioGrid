@@ -12,21 +12,21 @@ const SUN = {
   each: /*i18n*/ { id: 'Each panel' },
   roof: /*i18n*/ { id: 'Whole roof' },
   under: /*i18n*/ {
-    id: '{count, plural, =0 {Every panel gets {limit} or more.} one {# of {all} panels gets less than {limit}.} other {# of {all} panels get less than {limit}.}}',
+    id: '{count, plural, =0 {Every panel gets {limit} or more.} one {# of {all, number} panels gets less than {limit}.} other {# of {all, number} panels get less than {limit}.}}',
   },
   coming: /*i18n*/ { id: 'Working out the sun…' },
   failed: /*i18n*/ { id: 'The sun could not be worked out.' },
   below: /*i18n*/ { id: 'Below' },
-  take: /*i18n*/ { id: 'Remove {count}' },
-  said: /*i18n*/ { id: '{share} of its sun' },
+  take: /*i18n*/ { id: 'Remove {count, number}' },
+  said: /*i18n*/ { id: '{share} sun' },
 } as const;
 
 export function studioPanelsSunWords(t: T) {
   return {
     sunTool: t(SUN.tool),
-    /** The card's title: a reader takes nothing out. */
-    sunTitle: (show: 'panels' | 'roof', editable: boolean): TranslatedText =>
-      show === 'roof' ? t(SUN.roofTitle) : t(editable ? SUN.remove : SUN.tool),
+    /** The card's title: it asks only while there are panels to take out. */
+    sunTitle: (show: 'panels' | 'roof', takes: boolean): TranslatedText =>
+      show === 'roof' ? t(SUN.roofTitle) : t(takes ? SUN.remove : SUN.tool),
     sunRoofLine: t(SUN.roofLine),
     sunShow: (show: 'panels' | 'roof') => t(show === 'roof' ? SUN.roof : SUN.each),
     sunUnder: (count: number, all: number, limit: string) => t(SUN.under, { count, all, limit }),

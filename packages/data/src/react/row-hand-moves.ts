@@ -1,8 +1,10 @@
 import {
   type GroundPoint,
   groundWayOf,
+  PANEL_ROWS_MAX,
   type PanelKind,
   type PanelRow,
+  panelsOf,
   panelToggled,
   type RowHand,
   type RowStop,
@@ -186,6 +188,12 @@ export function rowHandMoves(context: HandContext): {
     quarterTurn: () => open((at) => keepSet(rowsQuartered(at))),
     copyRow: () => {
       if (ready === null || !editable) return;
+      const { rows } = panelsOf(ready.design.document);
+      // More rows than a design holds: it is full, whatever room there is.
+      if (rows.length + inHand.size > PANEL_ROWS_MAX) {
+        commit(() => null);
+        return;
+      }
       const copies = rowsCopyFree(
         ready,
         [...inHand].map(() => aKey()),

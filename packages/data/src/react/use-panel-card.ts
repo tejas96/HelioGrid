@@ -4,6 +4,8 @@ import {
   PANEL_LIES,
   type PanelLayout,
   type PanelLie,
+  type PanelWant,
+  pairedCount,
   panelStartOf,
   panelsOf,
   type RowDraft,
@@ -77,6 +79,18 @@ export function cardStartOf(input: CardInput, asks: CardAsks, layoutOf: LayoutOf
 const NO_ROWS: readonly RowDraft[] = [];
 const NO_CHOICES: RoofChoices = {};
 
+/** The number a want comes to; one that has to reach the bill or the incentive's size goes up to a pair. */
+function countIn(
+  layout: PanelLayout | null,
+  want: PanelWant,
+  counted: Parameters<typeof countWanted>[1],
+  offKw: number,
+): number {
+  const count = countWanted(want, counted, offKw, layout?.kept);
+  const reaches = want.from === 'bill' || want.from === 'incentive';
+  return layout === null ? count : pairedCount(layout, count, reaches);
+}
+
 function countedIn(input: CardInput, asks: CardAsks, layoutOf: LayoutOf): Counted {
   const reads = asks.lies.map(({ lie, wanted }) => ({ lie, layout: layoutOf(wanted) }));
   const read = reads[0]?.layout ?? 'coming';
@@ -87,7 +101,7 @@ function countedIn(input: CardInput, asks: CardAsks, layoutOf: LayoutOf): Counte
   return {
     ...{ reads, layout, want, watt, fits },
     perPanel: kwhPerPanelOf(watt, input.sun.value?.kwhPerKwp ?? null),
-    count: want === null ? 0 : countWanted(want, { fits, watt }, asks.kept.offKw, layout?.kept),
+    count: want === null ? 0 : countIn(layout, want, { fits, watt }, asks.kept.offKw),
     need: needOf(input.subject, input.loadKw),
   };
 }
@@ -143,15 +157,10 @@ export function cardOf(
   const room = moreRoomOf({
     gains: layout === null || count < counted.fits ? [] : moreGainsOf(more, counted.fits, layoutOf),
     ...{ pick: state.card.more, fits: counted.fits, watt: counted.watt, document },
-    perPanel: counted.perPanel,
+    ...{ perPanel: counted.perPanel, offKw: asks.kept.offKw },
   });
   const shown = state.card.page === 'more' ? room : null;
   const held = asks.roofs.filter((roof) => roof.hold !== null);
-  const over = new Set(
-    asks.asks
-      .filter((ask) => ask.over === true || ask.levelWith !== undefined)
-      .map((ask) => ask.on),
-  );
   const figures = figuresIn(input, asks, counted);
   const view: PanelCardView = {
     page: state.card.page === 'more' && room === null ? 'offer' : state.card.page,
@@ -182,7 +191,7 @@ export function cardOf(
               facts,
               document,
               roofFacts,
-              over,
+              rows,
               standingKw: besideOf(input, asks).kw,
             },
             ...{ catalog: input.catalog, marksFirst: input.marksFirst },

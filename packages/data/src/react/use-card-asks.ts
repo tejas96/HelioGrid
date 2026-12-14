@@ -60,8 +60,7 @@ export function useCardAsks(input: {
   return useMemo(() => {
     if (!open || document === null) return NO_ASKS;
     const here = (ask: RoofAsk) => on === null || ask.on === on;
-    const kind =
-      panel === null || !panelSized(panel) ? null : panelKindFrom(panel, undefined, panel.key);
+    const kind = panel === null || !panelSized(panel) ? null : panelKindFrom(panel, panel.key);
     const card = { on, changes, keep };
     const kept =
       kind === null ? NOTHING_KEPT : keptOn({ card, document, scene, suns, design }, kind);

@@ -19,8 +19,12 @@ export interface PanelsDrawn {
   /** The ground of the place pressed, lit while its reason is said. */
   readonly lit: readonly LitGround[];
   readonly safety: SafetyDrawn;
-  /** The middle of each row a person changed that stays while a new layout is on offer. */
-  readonly stays: readonly ModelPoint[];
+  /** Round each row a person changed that stays while a new layout is on offer, and the middle of all the
+   * panels: the row's word stands on its side away from it. */
+  readonly stays: {
+    readonly rows: readonly (readonly ModelPoint[])[];
+    readonly from: ModelPoint;
+  } | null;
   /** The sun's colours, on each panel or on the roofs; `null` while they do not show. */
   readonly sun: PanelsSunDrawn | null;
   /** Round each row in hand beside the first one. */

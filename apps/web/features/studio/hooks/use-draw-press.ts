@@ -11,6 +11,7 @@ import {
 } from 'react';
 import type { StudioDrive } from '../components/StudioCameraRig';
 import { pointerScaleAt, pressMoved } from '../snap-reach';
+import { type Finger, replayDown } from './finger-replay';
 import { keyFieldOf } from './key-field';
 import { sightsNear, sightThrough } from './map-sights';
 import { measureKey, useMeasurePress } from './measure-press';
@@ -97,33 +98,6 @@ function drawKey(
   // Esc is the phone's system back: the top thing open closes.
   // A part that took the Esc itself (a card, a field, a dialog) has had it; one Esc goes back once.
   if (event.key === 'Escape' && !event.defaultPrevented && moves.back()) event.preventDefault();
-}
-
-/** A finger on the map while drawing: where it came down, and on what. */
-export interface Finger {
-  readonly id: number;
-  readonly target: EventTarget | null;
-  readonly x: number;
-  readonly y: number;
-}
-
-/**
- * The first finger's touch-down, given again to the camera when a second finger lands: the camera
- * held still under the first, so it never saw it, and a pinch needs both.
- */
-export function replayDown(finger: Finger): void {
-  if (!(finger.target instanceof Element)) return;
-  finger.target.dispatchEvent(
-    new PointerEvent('pointerdown', {
-      bubbles: true,
-      cancelable: true,
-      pointerId: finger.id,
-      pointerType: 'touch',
-      isPrimary: true,
-      clientX: finger.x,
-      clientY: finger.y,
-    }),
-  );
 }
 
 /**

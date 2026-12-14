@@ -1,9 +1,10 @@
 import type { PanelMarketFacts } from '../format/panel-facts';
 import type { Roof, StudioDocument } from './document';
 import type { GroundPoint } from './ground';
-import { objectPlanSize } from './object-families';
 import { objectsOf } from './objects-edit';
-import { rodRing } from './panel-rods';
+import { rodKeeps } from './panel-rods';
+import { besideThing, thingBox, thingHalves } from './panel-thing-box';
+import { OPENS_UP } from './panels-cut';
 import { roofKindOf, standsOn } from './roof-kind';
 import type { RoofFacts } from './roof-levels';
 import type { RoofScene } from './roof-scene';
@@ -68,41 +69,21 @@ const STANDS_UNDER: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
   'water_tank_rcc',
   'ac_unit',
   'hvac',
-  'solar_heater',
 ]);
-/** What must open to the sky. */
-const OPENS: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
-  'roof_hatch',
-  'skylight',
-  'turbo_vent',
-  'vent_pipe',
-  'chimney',
-]);
-
 /** Whether a raised row may stand over a thing of this kind. */
 export const standsUnderRow = (kind: ObjectKind): boolean => STANDS_UNDER.has(kind);
 
 /** A round thing's corners, outside its circle: no panel cuts into its gap. */
 const ROUND_CORNERS = 16;
-const RADIANS = Math.PI / 180;
 
 /** The ground a thing keeps clear, its gap with it. */
 export function thingRing(object: SiteObject, gapM: number): GroundPoint[] {
-  const { at, turnDeg } = object;
-  const kind = objectKindOf(object.kind);
-  const size = objectPlanSize({ kind, width: object.width.metres, depth: object.depth.metres });
-  const w = size.width / 2 + gapM;
-  const d = size.depth / 2 + gapM;
-  const turn = -turnDeg * RADIANS;
-  const put = (e: number, n: number): GroundPoint => ({
-    east: at.east + e * Math.cos(turn) - n * Math.sin(turn),
-    north: at.north + e * Math.sin(turn) + n * Math.cos(turn),
-  });
-  if (objectShapeOf(object) !== 'round') return [put(-w, -d), put(w, -d), put(w, d), put(-w, d)];
+  if (objectShapeOf(object) !== 'round') return thingBox(object, gapM);
+  const { w, d } = thingHalves(object, gapM);
   const out = 1 / Math.cos(Math.PI / ROUND_CORNERS);
   return Array.from({ length: ROUND_CORNERS }, (_, i) => {
     const way = (2 * Math.PI * i) / ROUND_CORNERS;
-    return put(w * out * Math.cos(way), d * out * Math.sin(way));
+    return besideThing(object, w * out * Math.cos(way), d * out * Math.sin(way));
   });
 }
 
@@ -114,7 +95,7 @@ function thingBlocks(input: RoomInput, roof: Roof): RoomBlock[] {
     const kind = objectKindOf(object.kind);
     const ring = thingRing(object, objectKeepClearOf(object));
     const over = standsUnderRow(kind) ? { overM: object.height.metres + input.panel.overLidM } : {};
-    return [{ why: OPENS.has(kind) ? 'opening' : 'thing', ring, id: object.id, ...over }];
+    return [{ why: OPENS_UP.has(kind) ? 'opening' : 'thing', ring, id: object.id, ...over }];
   });
 }
 
@@ -165,7 +146,7 @@ export function roomBlocksOf(input: RoomInput, index: number, roof: Roof): reado
     .map((area): RoomBlock => ({ why: 'free', ring: area.corners, id: area.id }));
   const rods = (document.panels?.safety.rods ?? [])
     .filter((rod) => rod.on === roof.id)
-    .map(({ id, at }): RoomBlock => ({ why: 'rod', ring: rodRing(at), id }));
+    .map(({ id, at }): RoomBlock => ({ why: 'rod', ring: rodKeeps(at), id }));
   return [
     ...thingBlocks(input, roof),
     ...rods,

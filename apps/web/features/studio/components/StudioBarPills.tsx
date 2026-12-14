@@ -134,7 +134,17 @@ export function pillOf(
     panels: () => {
       const { row, rowMoves, picking, moves } = studio.panels;
       const facts = { moves: rowMoves, words: words.panel, phone };
-      if (row !== null) return <StudioRowBar row={row} picking={picking} {...facts} />;
+      if (row !== null) {
+        const undo = phone && studio.canUndo;
+        return (
+          <StudioRowBar
+            {...{ row, picking, ...facts }}
+            close={picking ? words.closeCard : words.panel.rowLetGo}
+            onClose={picking ? moves.close : () => rowMoves.pickRow(null)}
+            undo={undo ? { label: words.undo, onPress: studio.moves.undo } : null}
+          />
+        );
+      }
       return picking ? (
         <StudioPickPill {...facts} close={words.closeCard} onClose={moves.close} />
       ) : (

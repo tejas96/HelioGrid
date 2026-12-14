@@ -87,7 +87,7 @@ const WHY = {
     /*i18n*/ {
       id: '{count, plural, one {This roof has room for # more panel.} other {This roof has room for # more panels.}}',
     },
-    /*i18n*/ { id: 'Room for {count} more on this roof.' },
+    /*i18n*/ { id: 'Room for {count, number} more on this roof.' },
   ],
   one: [
     /*i18n*/ { id: 'Empty, because it is too small for 2 panels. One fits.' },
@@ -102,15 +102,15 @@ const WHY = {
 const ACT = {
   measure: /*i18n*/ { id: 'Measure this side' },
   turn_on: /*i18n*/ { id: 'Turn it on' },
-  lift: /*i18n*/ { id: 'Lift a row over it, +{count}' },
-  use_shady: /*i18n*/ { id: 'Use it anyway, +{count}' },
+  lift: /*i18n*/ { id: 'Lift a row over it, +{count, number}' },
+  use_shady: /*i18n*/ { id: 'Use it anyway, +{count, number}' },
   place_more: /*i18n*/ { id: 'Place more' },
-  add_more: /*i18n*/ { id: 'Place {count} more' },
+  add_more: /*i18n*/ { id: 'Place {count, number} more' },
   add_one: /*i18n*/ { id: 'Add one panel' },
-  closer: /*i18n*/ { id: 'Move the rows closer, +{count}' },
+  closer: /*i18n*/ { id: 'Move the rows closer, +{count, number}' },
   show_way: /*i18n*/ { id: 'Show the way' },
   way_up: /*i18n*/ { id: 'Move this place' },
-  rail_top: /*i18n*/ { id: 'Put {count} on top, with a rail' },
+  rail_top: /*i18n*/ { id: 'Put {count, number} on top, with a rail' },
   free_area: /*i18n*/ { id: 'Remove the area' },
 } as const;
 
@@ -135,7 +135,8 @@ const MORE = {
   title: /*i18n*/ { id: 'Make more room?' },
   now: /*i18n*/ { id: '{count, plural, one {# panel fits now.} other {# panels fit now.}}' },
   adds: /*i18n*/ { id: '{count, plural, one {+# panel} other {+# panels}}' },
-  free: /*i18n*/ { id: 'Free' },
+  addsUpTo: /*i18n*/ { id: '{count, plural, one {Up to +# panel} other {Up to +# panels}}' },
+  free: /*i18n*/ { id: 'No extra steel' },
   size: /*i18n*/ { id: '{count, plural, one {# panel, {kwp} kWp} other {# panels, {kwp} kWp}}' },
   measure: /*i18n*/ { id: 'Measure the roof' },
   shady: /*i18n*/ { id: 'Use shady places' },
@@ -145,7 +146,7 @@ const MORE = {
   over: /*i18n*/ { id: 'Lift rows over what stands there' },
   overShort: /*i18n*/ { id: 'Over what stands there' },
   level: /*i18n*/ { id: 'Lift the lower roof’s panels' },
-  levelShort: /*i18n*/ { id: 'Level the two roofs' },
+  levelShort: /*i18n*/ { id: 'Lift the lower panels' },
   measureWhy: /*i18n*/ { id: 'The outline is from a photo, so {gap} stays spare.' },
   shadyWhy: /*i18n*/ { id: 'These get {from} to {to} % of their sun.' },
   overWhy: /*i18n*/ { id: 'Tall frame. An engineer signs.' },
@@ -205,7 +206,9 @@ export function studioPanelsPlaceWords(t: T, kindName: (kind: ObjectKind) => Tra
     moreRoom: t(MORE.open),
     moreTitle: t(MORE.title),
     moreNow: (count: number) => t(MORE.now, { count }),
-    moreAdds: (count: number) => t(MORE.adds, { count }),
+    /** The sides drawn on a photo are not measured yet, so what that brings is the most it can be. */
+    moreAdds: (key: MoreRoom, count: number) =>
+      t(key === 'measure' ? MORE.addsUpTo : MORE.adds, { count }),
     moreFree: t(MORE.free),
     moreSize: (count: number, kwp: string) => t(MORE.size, { count, kwp }),
     measureRoof: t(MORE.measure),

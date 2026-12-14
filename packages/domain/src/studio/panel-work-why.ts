@@ -8,8 +8,7 @@ import { acrossOf, type OfferWork, sunMapOf, wayNow } from './panel-offers';
 import { lowsOn, type RoofAsk, turnOn } from './panel-offers-ask';
 import { farFromRing, insideRings } from './panel-quads';
 import type { PanelRoom, RoofRooms } from './panel-room';
-import { panelSizeOf } from './panel-rows';
-import { sidePoint } from './panel-sides';
+import { holdsPanel, sidePoint } from './panel-sides';
 import { roundRows } from './panel-stays';
 import { betweenRows } from './panel-work-between';
 import { edgeNear, freeGroundAt, shadyRound, stripBeside } from './panel-work-ground';
@@ -53,22 +52,6 @@ interface Read {
 
 type Found = Pick<EmptyPlace, 'reason' | 'ground'>;
 const found = (reason: EmptyReason, ground: readonly GroundShape[]): Found => ({ reason, ground });
-
-/** The widest a side's usable ground is: a side too narrow for a panel is no measure of the sun. */
-const holdsPanel = (room: PanelRoom, kind: PanelKind): boolean => {
-  const size = panelSizeOf(kind.spec, 'upright');
-  const least = size === null ? 0 : Math.min(size.alongM, size.upM) / 2;
-  return room.usable.some((ring) => {
-    const middle = ring.reduce(
-      (sum, at) => ({
-        east: sum.east + at.east / ring.length,
-        north: sum.north + at.north / ring.length,
-      }),
-      { east: 0, north: 0 },
-    );
-    return farFromRing(middle, ring) >= least;
-  });
-};
 
 /** A side that is off: by a person, or because it gets too little of the sun the best one gets. */
 function sideOff({ work, asked, rooms, room, roof }: Read): Found | null {

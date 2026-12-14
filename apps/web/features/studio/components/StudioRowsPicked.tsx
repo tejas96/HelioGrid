@@ -1,11 +1,13 @@
 'use client';
+import type { TranslatedText } from '@heliogrid/contracts';
 import type { PanelsDrawn } from '@heliogrid/data/react';
 import type { ModelPoint } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import type { ThemePalette } from '@heliogrid/theme';
 import { ShellGlyph } from '@heliogrid/ui';
 import { Html, Line } from '@react-three/drei';
-import { memo, type RefObject, useMemo } from 'react';
+import { memo, type RefObject, useMemo, useRef } from 'react';
+import { besideRow } from './row-handle-place';
 
 /**
  * Round each row in hand beside the first one (`T-M05-004`, S31), all in one draw however many they are;
@@ -66,6 +68,7 @@ export const StudioRowsPicked = memo(function StudioRowsPicked({
           color={palette['scene-line']}
           lineWidth={OUTLINE_PX}
           depthTest={false}
+          transparent
           renderOrder={ORDER}
         />
       )}
@@ -78,23 +81,53 @@ export const StudioRowsPicked = memo(function StudioRowsPicked({
           dashSize={DASH_M}
           gapSize={DASH_GAP_M}
           depthTest={false}
+          transparent
           renderOrder={ORDER}
         />
       )}
-      {stays.map((at) => (
-        <Html
-          key={`${at.east}:${at.north}`}
-          position={placed(at, flat)}
-          center
-          portal={layer as RefObject<HTMLElement>}
-          zIndexRange={MARK_Z}
-        >
-          <span className="hg-panels-stays" data-short={stays.length > NAMED_UP_TO}>
-            <ShellGlyph name="lock" size="xs" tone="current" />
-            {stays.length > NAMED_UP_TO ? null : words.movedByYou}
-          </span>
-        </Html>
+      {stays?.rows.map((ring) => (
+        <StayMark
+          key={`${ring[0]?.east}:${ring[0]?.north}`}
+          ring={ring.map((corner) => placed(corner, flat))}
+          from={placed(stays.from, flat)}
+          word={stays.rows.length > NAMED_UP_TO ? null : words.movedByYou}
+          layer={layer}
+        />
       ))}
     </>
   );
 });
+
+/** A row a person moved, named beside it: the row itself stays in sight. */
+function StayMark({
+  ring,
+  from,
+  word,
+  layer,
+}: {
+  ring: readonly (readonly [number, number, number])[];
+  from: readonly [number, number, number];
+  word: TranslatedText | null;
+  layer: RefObject<HTMLDivElement | null>;
+}) {
+  const mark = useRef<HTMLSpanElement>(null);
+  const [corner] = ring;
+  if (corner === undefined) return null;
+  return (
+    <Html
+      position={[...corner]}
+      portal={layer as RefObject<HTMLElement>}
+      zIndexRange={MARK_Z}
+      calculatePosition={(el, camera, size) => {
+        const { x, y, side } = besideRow(el, { ring, from }, camera, size);
+        if (mark.current !== null) mark.current.dataset.side = side;
+        return [x, y];
+      }}
+    >
+      <span ref={mark} className="hg-panels-stays" data-short={word === null}>
+        <ShellGlyph name="lock" size="xs" tone="current" />
+        {word}
+      </span>
+    </Html>
+  );
+}

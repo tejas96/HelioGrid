@@ -20,15 +20,12 @@ export interface OrderRow {
 const TABLE_COSTS = 0.25;
 const AWAY_COSTS_PER_M = 0.07;
 const ROOF_COSTS = 0.5;
-/** The first table stands on the roof with the most room: the others follow it there. */
-const ROOM_WORTH = 0.15;
+/** Where the sun is as good, the first table stands on the roof with the most room: the others follow it. */
+const ROOM_WORTH = 0.04;
+/** A little for a place away from the roof's middle: a family keeps the open floor of its terrace. */
+const SIDE_WORTH = 0.02;
 /** A block of panels on a roof grows this many times as wide as it is deep. */
 const WIDE_FOR_DEEP = 1.5;
-
-const middleOf = (points: readonly GroundPoint[]): GroundPoint => ({
-  east: points.reduce((sum, p) => sum + p.east, 0) / points.length,
-  north: points.reduce((sum, p) => sum + p.north, 0) / points.length,
-});
 
 /** What each panel of a row makes of a panel in full sun on the best plane. */
 export function worthsOf({ lay, sun }: Pick<OrderRow, 'lay' | 'sun'>): ReadonlyMap<number, number> {
@@ -48,17 +45,19 @@ interface Table {
   readonly mean: number;
   /** Its roof's share of every panel of the layout, 0 to 1. */
   readonly roofShare: number;
+  /** How far it stands from the middle of its roof's tables, the farthest one at 1. */
+  readonly out: number;
 }
 
-/** What a table adds for each of its panels, beside those picked before it. */
-function scoreOf(table: Table, picked: readonly Table[]): number {
-  if (picked.length === 0) {
-    return table.mean - TABLE_COSTS / table.count + ROOM_WORTH * table.roofShare;
+/** What a table adds for each of its panels, beside those picked before it: their middle and their roofs. */
+function scoreOf(table: Table, near: GroundPoint | null, roofs: ReadonlySet<string>): number {
+  if (near === null) {
+    return (
+      table.mean - TABLE_COSTS / table.count + ROOM_WORTH * table.roofShare + SIDE_WORTH * table.out
+    );
   }
-  const near = middleOf(picked.map((each) => each.middle));
   const away = Math.hypot(table.middle.east - near.east, table.middle.north - near.north);
-  const newRoof = picked.every((each) => each.on !== table.on);
-  const costs = TABLE_COSTS + AWAY_COSTS_PER_M * away + (newRoof ? ROOF_COSTS : 0);
+  const costs = TABLE_COSTS + AWAY_COSTS_PER_M * away + (roofs.has(table.on) ? 0 : ROOF_COSTS);
   return table.mean - costs / table.count;
 }
 
@@ -94,6 +93,17 @@ function cellsInOrder({ row, lay }: OrderRow, near: GroundPoint | null): readonl
   return perSide === 0 ? [] : keyed.map((each) => each.cell);
 }
 
+/** How far out a place of a roof lies, between the middle of its tables and the farthest of them. */
+function outOn(rows: readonly OrderRow[], on: string): (at: GroundPoint) => number {
+  const at = rows.flatMap(({ row }) => (row.on === on ? [row.at] : []));
+  const mean = (of: (point: GroundPoint) => number) =>
+    at.reduce((sum, point) => sum + of(point), 0) / at.length;
+  const [east, north] = [mean((point) => point.east), mean((point) => point.north)];
+  const far = (point: GroundPoint) => Math.hypot(point.east - east, point.north - north);
+  const most = at.reduce((max, point) => Math.max(max, far(point)), 0);
+  return (point) => (most === 0 ? 0 : far(point) / most);
+}
+
 /** Every panel of a layout, the first to be placed first. */
 export function panelsInOrder(rows: readonly OrderRow[]): readonly PickedPanel[] {
   const onRoof = new Map<string, number>();
@@ -101,31 +111,37 @@ export function panelsInOrder(rows: readonly OrderRow[]): readonly PickedPanel[]
     onRoof.set(row.on, (onRoof.get(row.on) ?? 0) + filledCells(row).length);
   }
   const all = [...onRoof.values()].reduce((sum, count) => sum + count, 0);
+  const outs = new Map([...onRoof.keys()].map((on) => [on, outOn(rows, on)] as const));
   const tables = rows.flatMap((each, at): Table[] => {
     const worths = [...worthsOf(each).values()];
     if (worths.length === 0) return [];
     const mean = worths.reduce((sum, worth) => sum + worth, 0) / worths.length;
     const { on, at: middle } = each.row;
     const roofShare = (onRoof.get(on) ?? 0) / Math.max(1, all);
-    return [{ at, on, middle, count: worths.length, mean, roofShare }];
+    const out = outs.get(on)?.(middle) ?? 0;
+    return [{ at, on, middle, count: worths.length, mean, roofShare, out }];
   });
   const left = new Set(tables);
-  const picked: Table[] = [];
+  const roofs = new Set<string>();
+  let [picked, east, north] = [0, 0, 0];
   const order: PickedPanel[] = [];
   while (left.size > 0) {
+    const near = picked === 0 ? null : { east: east / picked, north: north / picked };
     let best: Table | null = null;
     let score = Number.NEGATIVE_INFINITY;
     for (const table of left) {
-      const its = scoreOf(table, picked);
+      const its = scoreOf(table, near, roofs);
       if (its <= score + 1e-9) continue;
       score = its;
       best = table;
     }
     if (best === null) break;
-    const near = picked.length === 0 ? null : middleOf(picked.map((each) => each.middle));
-    const { at } = best;
+    const { at, middle, on } = best;
     for (const cell of cellsInOrder(rows[at] as OrderRow, near)) order.push({ row: at, cell });
-    picked.push(best);
+    picked += 1;
+    east += middle.east;
+    north += middle.north;
+    roofs.add(on);
     left.delete(best);
   }
   return order;
@@ -164,7 +180,7 @@ export function worthAfterOf(rows: readonly OrderRow[], order: readonly PickedPa
   }
   const adds = (at: number) => (after[at + 1] ?? 0) - (after[at] ?? 0);
   return after.map((worth, count) => {
-    const given = givenAt(order, count);
+    const given = givenAt(order, count, (at) => rows[at]?.row);
     return given === null ? worth : worth + adds(count) - adds(given);
   });
 }

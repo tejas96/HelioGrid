@@ -56,7 +56,7 @@ export function useAddAsked(
   const open = add !== null;
   const kind = useMemo(() => {
     if (!open || document === null || own === null || !panelSized(own)) return null;
-    const fresh = panelKindFrom(own, undefined, own.key);
+    const fresh = panelKindFrom(own, own.key);
     return kindHeld(document, fresh) ?? fresh;
   }, [open, document, own]);
   const area = add?.area ?? null;

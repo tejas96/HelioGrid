@@ -14,7 +14,15 @@ const LINE = {
   shut: /*i18n*/ {
     id: '{count, plural, one {# panel cannot be reached.} other {# panels cannot be reached.}}',
   },
-  engineer: /*i18n*/ { id: 'An engineer must sign this frame.' },
+  engineer: /*i18n*/ {
+    id: '{count, plural, one {# panel stands {high} up. An engineer must sign the frame.} other {# panels stand {high} up. An engineer must sign the frame.}}',
+  },
+  engineerShort: /*i18n*/ {
+    id: '{count, plural, one {# panel stands {high} up: an engineer signs} other {# panels stand {high} up: an engineer signs}}',
+  },
+  lifeline: /*i18n*/ { id: 'No wall at the edge. Plan a lifeline.' },
+  wind: /*i18n*/ { id: 'Blocks or weights hold it: have the wind and the roof load checked.' },
+  windShort: /*i18n*/ { id: 'Have the wind and the roof load checked' },
   fragile: /*i18n*/ { id: '{material} breaks under a foot. Plan a walk board.' },
   asbestos: /*i18n*/ {
     id: '{material} breaks under a foot, and drilling it frees asbestos dust.',
@@ -36,11 +44,26 @@ const LINE = {
 /** The figures a line holds: the market's own numbers, and when a panel's cells need a mark too. */
 export interface LineFigures {
   readonly number: (value: number) => string;
+  /** A height, in the studio's unit. */
+  readonly metres: (value: number) => string;
   readonly date: string | null;
 }
 
 /** "2 panels cannot be reached." */
 export const panelsShutWord = (t: T, count: number): TranslatedText => t(LINE.shut, { count });
+
+/** The lines that say the same of every design: in full, and for a phone's one line. */
+const PLAIN = {
+  open_edge: [LINE.openEdge, LINE.openEdgeShort],
+  check_wall: [LINE.checkWall, LINE.checkWallShort],
+  lifeline: [LINE.lifeline, LINE.lifeline],
+  ladder: [LINE.ladder, LINE.ladder],
+  flat_rain: [LINE.flatRain, LINE.flatRain],
+  wind: [LINE.wind, LINE.windShort],
+  way_up: [LINE.wayUp, LINE.wayUp],
+} as const;
+
+const isPlain = (kind: PanelLineSaid['kind']): kind is keyof typeof PLAIN => kind in PLAIN;
 
 export function panelLineWord(
   t: T,
@@ -49,15 +72,27 @@ export function panelLineWord(
   figures: LineFigures,
   short: boolean,
 ): TranslatedText {
+  if (isPlain(line.kind)) return t(PLAIN[line.kind][short ? 1 : 0]);
+  return lineWithFigures(t, unmarked, line as LineWithFigures, figures, short);
+}
+
+type LineWithFigures = Exclude<PanelLineSaid, { kind: keyof typeof PLAIN }>;
+
+function lineWithFigures(
+  t: T,
+  unmarked: (mark: string, date: string | null) => TranslatedText,
+  line: LineWithFigures,
+  figures: LineFigures,
+  short: boolean,
+): TranslatedText {
   switch (line.kind) {
-    case 'open_edge':
-      return t(short ? LINE.openEdgeShort : LINE.openEdge);
-    case 'check_wall':
-      return t(short ? LINE.checkWallShort : LINE.checkWall);
     case 'shut':
       return t(LINE.shut, { count: line.count });
     case 'engineer':
-      return t(LINE.engineer);
+      return t(short ? LINE.engineerShort : LINE.engineer, {
+        count: line.count,
+        high: figures.metres(line.lowM),
+      });
     case 'fragile':
       return t(line.material === 'ac_sheet' ? LINE.asbestos : LINE.fragile, {
         material: roofMaterialWord(t, line.material),
@@ -79,11 +114,5 @@ export function panelLineWord(
       });
     case 'side_sun':
       return t(LINE.side, { percent: line.percent });
-    case 'ladder':
-      return t(LINE.ladder);
-    case 'flat_rain':
-      return t(LINE.flatRain);
-    case 'way_up':
-      return t(LINE.wayUp);
   }
 }

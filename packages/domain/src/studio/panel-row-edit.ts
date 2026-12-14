@@ -1,6 +1,14 @@
 import type { StudioDocument } from './document';
 import { type GroundPoint, savedPoint } from './ground';
-import { cellPlace, cellsOf, filledCells, type RowLay, type RowSide } from './panel-rows';
+import {
+  cellPlace,
+  cellsOf,
+  columnOf,
+  filledCells,
+  mateOf,
+  type RowLay,
+  type RowSide,
+} from './panel-rows';
 import { rowStretch } from './panel-rows-cut';
 import type { PanelRow, StudioPanels } from './panels';
 import { PANEL_ROWS_MAX, panelsOf } from './panels-edit';
@@ -33,12 +41,6 @@ export function rowTurnedTo(row: PanelRow, turnDeg: number): PanelRow {
 /** The two ends of a row, as a person looks at it the way its low edge looks: from the left. */
 export const ROW_ENDS = ['first', 'last'] as const;
 export type RowEnd = (typeof ROW_ENDS)[number];
-
-/** A place's column along the row, the second side of a tent read the first side's way. */
-const columnOf = (row: Pick<PanelRow, 'across'>, lay: RowLay, cell: number): number => {
-  const { side, place } = cellPlace(lay, cell);
-  return side === 0 ? place : row.across - 1 - place;
-};
 
 /**
  * The row with `by` more columns at one end — fewer when negative — its other end where it was. It
@@ -91,12 +93,23 @@ function trimmed(row: PanelRow, lay: RowLay): PanelRow {
   return first === 0 ? open : rowEndPulled(open, { ...lay, across: open.across }, 'first', -first);
 }
 
-/** One panel out of the row, or back in; `null`: the last one went, and the row with it. */
+/**
+ * The row pulled at one end by so many columns, as a person's hand leaves it: no empty column stays at
+ * either end, and the last panel of a row is never pulled away — Delete takes the row.
+ */
+export function rowEndMoved(row: PanelRow, lay: RowLay, end: RowEnd, by: number): PanelRow {
+  const next = rowEndPulled(row, lay, end, by);
+  if (by >= 0) return next;
+  return filledCells(next).length === 0 ? row : trimmed(next, { ...lay, across: next.across });
+}
+
+/** One panel out of the row, or back in, with the other side of its tent; `null`: the last one went, and the
+ * row with it. */
 export function panelToggled(row: PanelRow, lay: RowLay, cell: number): PanelRow | null {
   if (cell < 0 || cell >= cellsOf(row)) return row;
-  const out = row.out.includes(cell)
-    ? row.out.filter((each) => each !== cell)
-    : [...row.out, cell].sort((a, b) => a - b);
+  const pair = new Set([cell, mateOf(row, cell) ?? cell]);
+  const others = row.out.filter((each) => !pair.has(each));
+  const out = row.out.includes(cell) ? others : [...others, ...pair].sort((a, b) => a - b);
   const next = byPerson({ ...row, out });
   return filledCells(next).length === 0 ? null : trimmed(next, lay);
 }

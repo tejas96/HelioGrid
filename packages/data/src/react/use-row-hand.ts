@@ -27,7 +27,7 @@ import {
   rowRaisedAt,
   rowSurfaceOf,
 } from '@heliogrid/domain/studio-kernel';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useHeldNow } from './objects-hand-moves';
 import { rowStanding } from './panels-shown';
 import { rowInSceneOf } from './row-hand-drawn';
@@ -99,8 +99,19 @@ function stopShown(
   };
 }
 
+/** A row taken away by an Undo is let go: the hand never holds what is not there. */
+function useGoneLetGo({ document, hand, dispatch }: RowHandInput): void {
+  const id = hand?.row ?? null;
+  const gone =
+    id !== null && document !== null && !panelsOf(document).rows.some((row) => row.id === id);
+  useEffect(() => {
+    if (gone) dispatch({ type: 'pick_row', row: null });
+  }, [gone, dispatch]);
+}
+
 export function useRowHand(input: RowHandInput): RowHandNow {
   const { document, hand, shown, scene, stands, flat, editable } = input;
+  useGoneLetGo(input);
   const ready = useReady(input);
   const { shown: held, now: heldNow, set: setHeld } = useHeldNow<HeldRow>();
   const numbers = useRowNumbers(input, ready);

@@ -2,6 +2,7 @@
 import type { StudioScreen } from '@heliogrid/data/react';
 import { type PointerEvent, type RefObject, useRef } from 'react';
 import type { StudioDrive } from '../components/camera-drive';
+import { type Finger, replayDown } from './finger-replay';
 import { sightThrough } from './map-sights';
 
 /** A drag that takes ground or rows, never the map (`T-M05-004`, S31, S32, S35), by mouse or by finger. */
@@ -18,7 +19,7 @@ export function useGroundDrag(
   { panels }: Pick<StudioScreen, 'panels'>,
   drive: RefObject<StudioDrive | null>,
 ) {
-  const held = useRef<number | null>(null);
+  const held = useRef<Finger | null>(null);
   const { draw, add, safetyMoves, addMoves } = panels;
   const adds = add?.what === 'area';
   const moves = adds
@@ -32,31 +33,36 @@ export function useGroundDrag(
   return {
     down: (event: PointerEvent<HTMLDivElement>): boolean => {
       if ((draw === null && !adds) || event.button !== 0) return false;
-      // A second finger is the map's: what the first one draws goes.
+      const { clientX: x, clientY: y, pointerId } = event;
+      // The first finger given again to the camera is the camera's alone.
+      if (!event.nativeEvent.isTrusted) return false;
+      // A second finger is the map's: what the first one draws goes, and both pinch.
       if (held.current !== null) {
+        const first = held.current;
         letGo(false);
+        replayDown(first);
         return false;
       }
-      const { clientX: x, clientY: y, pointerId } = event;
       if (!event.isPrimary || !moves.down(sightThrough(drive, x, y))) return false;
       event.preventDefault();
       drive.current?.hold(true);
       event.currentTarget.setPointerCapture(pointerId);
-      held.current = pointerId;
+      held.current = { id: pointerId, target: event.target, x, y };
       return true;
     },
     move: (event: PointerEvent<HTMLDivElement>): boolean => {
-      if (held.current !== event.pointerId) return false;
+      if (held.current?.id !== event.pointerId) return false;
+      held.current = { ...held.current, x: event.clientX, y: event.clientY };
       moves.to(sightThrough(drive, event.clientX, event.clientY));
       return true;
     },
     up: (event: PointerEvent<HTMLDivElement>): boolean => {
-      if (held.current !== event.pointerId) return false;
+      if (held.current?.id !== event.pointerId) return false;
       letGo(true);
       return true;
     },
     cancel: (event?: PointerEvent<HTMLDivElement>) => {
-      if (held.current !== null && (event === undefined || event.pointerId === held.current)) {
+      if (held.current !== null && (event === undefined || event.pointerId === held.current.id)) {
         letGo(false);
       }
     },
@@ -67,6 +73,8 @@ interface BoxHeld {
   readonly pointer: number;
   readonly x: number;
   readonly y: number;
+  /** The finger as it is now, for the camera to take over. */
+  readonly finger: Finger;
   /** The box on the page: drawn straight on it, so nothing else is drawn again as it grows. */
   readonly box: HTMLElement;
 }
@@ -96,9 +104,11 @@ export function useBoxDrag(
   };
   return {
     down: (event: PointerEvent<HTMLDivElement>): boolean => {
-      if (!picking || event.button !== 0) return false;
+      if (!picking || event.button !== 0 || !event.nativeEvent.isTrusted) return false;
       if (held.current !== null) {
+        const { finger } = held.current;
         letGo();
+        replayDown(finger);
         return false;
       }
       if (!event.isPrimary) return false;
@@ -108,12 +118,14 @@ export function useBoxDrag(
       const box = document.createElement('div');
       box.className = 'hg-studio-box';
       event.currentTarget.append(box);
-      held.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY, box };
+      const { pointerId: pointer, clientX: x, clientY: y, target } = event;
+      held.current = { pointer, x, y, finger: { id: pointer, target, x, y }, box };
       return true;
     },
     move: (event: PointerEvent<HTMLDivElement>): boolean => {
       const now = held.current;
       if (now === null || now.pointer !== event.pointerId) return false;
+      held.current = { ...now, finger: { ...now.finger, x: event.clientX, y: event.clientY } };
       const { left, top, right, bottom } = boxOf(now, event);
       const page = event.currentTarget.getBoundingClientRect();
       Object.assign(now.box.style, {

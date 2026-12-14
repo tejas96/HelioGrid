@@ -31,6 +31,8 @@ export interface WayAsk extends RoomInput {
   readonly roof: number;
   /** The panels on the roof a person walks beside, from above. */
   readonly panels: readonly Quad[];
+  /** The places in `panels` that no way may take: a row a person locked. */
+  readonly stays?: ReadonlySet<number>;
   /** The way's least width past a thing people serve. */
   readonly wayM: number;
 }
@@ -122,6 +124,7 @@ function squaresAt(grid: WayGrid, ring: Quad, reachM: number): number[] {
 interface Walk {
   readonly grid: WayGrid;
   readonly starts: readonly number[];
+  readonly stays: (panel: number) => boolean;
   readonly goals: readonly (readonly number[])[];
 }
 
@@ -134,7 +137,7 @@ function opened(walk: Walk, gone: Set<number>, triesMost: number) {
   for (let tries = 0; tries < triesMost; tries++) {
     const shut = shutNow().find(stands);
     if (shut === undefined) break;
-    const way = panelsOnWay(walk.grid, seen, new Set(walk.goals[shut]), stands);
+    const way = panelsOnWay(walk.grid, seen, new Set(walk.goals[shut]), stands, walk.stays);
     if (way === null || way.length === 0) break;
     for (const panel of way) gone.add(panel);
     seen = walkedFrom(walk.grid, walk.starts, stands);
@@ -164,7 +167,8 @@ export function panelWayOf(ask: WayAsk, triesMost: number): WayRead & { readonly
     const stands = (panel: number) => !gone.has(panel);
     const asked = startsOf(grid, places);
     const starts = asked.length > 0 ? asked : widestOf(grid, stands);
-    return { grid, starts, goals: goals(grid) };
+    const stays = (panel: number) => ask.stays?.has(panel) === true;
+    return { grid, starts, stays, goals: goals(grid) };
   };
   const served = servedOn(ask, roof);
   const toThings = walkOf(ask.wayM, (grid) =>
@@ -193,7 +197,8 @@ function openedToThings(walk: Walk, gone: Set<number>, triesMost: number): reado
   const shut: number[] = [];
   walk.goals.forEach((goal, i) => {
     if (goal.some((square) => seen[square] === 1)) return;
-    const way = triesMost > 0 ? panelsOnWay(walk.grid, seen, new Set(goal), stands) : null;
+    const way =
+      triesMost > 0 ? panelsOnWay(walk.grid, seen, new Set(goal), stands, walk.stays) : null;
     if (way === null) {
       shut.push(i);
       return;

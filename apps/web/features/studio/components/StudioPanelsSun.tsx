@@ -9,9 +9,9 @@ import { type NumberEntryPick, StudioNumberLine } from './StudioNumberLine';
 const SHOWS = ['panels', 'roof'] as const;
 
 /**
- * Remove panels in shade? (`T-M05-004`, S34, R32 to R34): the roof wears the sun's colours, the key says
- * what they stand for, a limit on its slider marks the panels under it, and one yes takes them out. A
- * reader sees the colours and the key alone.
+ * The sun on each panel (`T-M05-004`, S34, R32 to R34): the roof wears the sun's colours, the key says what
+ * they stand for, a limit on its slider marks the panels under it, and one yes takes them out: the card asks
+ * only then. A reader sees the colours and the key alone.
  */
 export function StudioPanelsSun({
   sun,
@@ -39,7 +39,7 @@ export function StudioPanelsSun({
   const percent = (value: number) => panel.sunShare(format.number(value));
   const { show, below, under, count, takes, waits, least, most } = sun;
   const roof = show === 'roof';
-  const title = panel.sunTitle(show, editable);
+  const title = panel.sunTitle(show, editable && takes > 0);
   const said =
     waits !== null
       ? panel.sunWaits(waits)

@@ -1,13 +1,13 @@
 import type { StudioDocument } from './document';
 import { type GroundPoint, savedPoint } from './ground';
-import { objectPlanSize } from './object-families';
 import { objectsOf } from './objects-edit';
 import { panelSizeOf, type RowGround, rowCorners, rowLayOf } from './panel-rows';
+import { thingBox } from './panel-thing-box';
 import type { PanelRow } from './panels';
 import { panelsOf } from './panels-edit';
+import { GUIDE_REACH_M } from './roof-guide-spans';
 import type { RoofFacts } from './roof-levels';
 import { setbackLines } from './roof-setback';
-import { objectKindOf } from './site-objects';
 
 /**
  * A row in hand (`T-M05-004`, S25): what is round it, read once as it is taken up, and what pulls it
@@ -155,34 +155,12 @@ export function handRoundOf(input: HandInput, row: PanelRow): HandRound | null {
     walls: [
       ...sidesOf(roof.corners),
       ...placed.flatMap(({ corners }) => sidesOf(corners)),
-      ...things.flatMap((object) => {
-        const { width, depth } = objectPlanSize({
-          kind: objectKindOf(object.kind),
-          width: object.width.metres,
-          depth: object.depth.metres,
-        });
-        return sidesOf(boxRound(object.at, width, depth, object.turnDeg));
-      }),
+      ...things.flatMap((object) => sidesOf(thingBox(object, 0))),
     ],
     gaps: [
       ...new Set([...gapsBetween(rows), ...(row.hold === 'flat_on' ? [row.gap.metres] : [wayM])]),
     ],
   };
-}
-
-function boxRound(middle: GroundPoint, width: number, depth: number, turnDeg: number) {
-  const turn = -turnDeg * RADIANS;
-  const [w, d] = [width * HALF, depth * HALF];
-  const corners: readonly (readonly [number, number])[] = [
-    [-w, -d],
-    [w, -d],
-    [w, d],
-    [-w, d],
-  ];
-  return corners.map(([e, n]) => ({
-    east: middle.east + e * Math.cos(turn) - n * Math.sin(turn),
-    north: middle.north + e * Math.sin(turn) + n * Math.cos(turn),
-  }));
 }
 
 /** The nearest of some places within reach; the place itself where none is. */
@@ -201,9 +179,6 @@ export interface RowPulled {
   readonly lines: readonly HandSegment[];
 }
 
-/** The line a pull is drawn as: this far past the row at each end. */
-const LINE_PAST_M = 1.5;
-
 /** A row dragged with its middle to `to`, pulled by what is within `reachM`. */
 export function rowPulledAt(round: HandRound, to: GroundPoint, reachM: number): RowPulled {
   const { axes, halfU, halfV, rows, gaps } = round;
@@ -220,7 +195,8 @@ export function rowPulledAt(round: HandRound, to: GroundPoint, reachM: number): 
   ];
   const v = pulledTo(on(axes.back, to), backs, reachM);
   const u = pulledTo(on(axes.along, to), sides, reachM);
-  const [wide, deep] = [halfU + LINE_PAST_M, halfV + LINE_PAST_M];
+  // The line crosses the map, as the Roof step's do.
+  const [wide, deep] = [GUIDE_REACH_M, GUIDE_REACH_M];
   return {
     at: savedPoint(at(axes, u.place, v.place)),
     lines: [

@@ -2,7 +2,6 @@ import {
   kindHeld,
   kindNamed,
   NO_PANEL_FILTER,
-  type PanelKind,
   type PanelsStepEvent,
   type PanelsStepState,
   panelsInRows,
@@ -98,11 +97,10 @@ function givePanel(
   panel: PanelOffered,
   design: Omit<HandDesign, 'document'>,
 ): void {
-  const fresh = panelKindFrom(panel, undefined, aKey());
-  const filledIn = Object.keys(state.filled[panel.key] ?? {}) as PanelKind['filledIn'];
+  const fresh = panelKindFrom(panel, aKey());
   let stop: RowStop | null = null;
   commit((now) => {
-    const kind = kindHeld(now, { ...fresh, filledIn }) ?? { ...fresh, filledIn };
+    const kind = kindHeld(now, fresh) ?? fresh;
     const named = kindNamed(now, kind);
     const ready =
       named === null ? null : handReadyOf({ ...design, document: named }, id, state.hand?.others);

@@ -1,7 +1,6 @@
 import type { PanelMarketFacts } from '../format/panel-facts';
 import type { Roof, StudioDocument } from './document';
 import type { GroundPoint } from './ground';
-import { objectPlanSize } from './object-families';
 import { objectsOf } from './objects-edit';
 import {
   farFromRing,
@@ -12,9 +11,10 @@ import {
   type Quad,
   quadMiddle,
   ringsMeet,
+  ringUnder,
   TOUCHING_M,
 } from './panel-quads';
-import { rodRing } from './panel-rods';
+import { rodKeeps } from './panel-rods';
 import {
   filledCells,
   LEVEL_GROUND,
@@ -25,6 +25,7 @@ import {
   type RowLay,
   rowLayOf,
 } from './panel-rows';
+import { thingBox } from './panel-thing-box';
 import type { PanelRow } from './panels';
 import { opensUp, type PanelFault, type PanelFaultWhy } from './panels-cut';
 import { planeOf } from './roof-cuts';
@@ -32,13 +33,7 @@ import { type RoofFacts, roofMaterialNow, roofShapeNow } from './roof-levels';
 import { materialTakesPanels } from './roof-material';
 import type { RoofScene } from './roof-scene';
 import { setbackLines } from './roof-setback';
-import {
-  objectKeepClearOf,
-  objectKindOf,
-  objectShapeOf,
-  objectSwitchOf,
-  type SiteObject,
-} from './site-objects';
+import { objectKeepClearOf, objectShapeOf, objectSwitchOf, type SiteObject } from './site-objects';
 
 /**
  * The checker (`T-M05-004`): which placed panels no longer fit, and why. It is written apart from
@@ -114,27 +109,7 @@ function roundMeets(quad: Quad, box: Quad): boolean {
 }
 
 /** A thing's ground with its gap round it: a box on the thing's own turn. */
-export function gapBox(object: SiteObject): Quad {
-  const size = objectPlanSize({
-    kind: objectKindOf(object.kind),
-    width: object.width.metres,
-    depth: object.depth.metres,
-  });
-  const gap = objectKeepClearOf(object);
-  const [w, d] = [size.width / 2 + gap, size.depth / 2 + gap];
-  const turn = -object.turnDeg * RADIANS;
-  return (
-    [
-      [-w, -d],
-      [w, -d],
-      [w, d],
-      [-w, d],
-    ] as const
-  ).map(([e, n]) => ({
-    east: object.at.east + e * Math.cos(turn) - n * Math.sin(turn),
-    north: object.at.north + e * Math.sin(turn) + n * Math.cos(turn),
-  }));
-}
+export const gapBox = (object: SiteObject): Quad => thingBox(object, objectKeepClearOf(object));
 
 function roofRead(input: FaultInput, index: number, roof: Roof): RoofRead {
   const { document, facts, scene } = input;
@@ -165,11 +140,11 @@ function roofRead(input: FaultInput, index: number, roof: Roof): RoofRead {
     free: (document.panels?.keepFree ?? []).filter((area) => area.on === roof.id),
     rods: (document.panels?.safety.rods ?? [])
       .filter((rod) => rod.on === roof.id)
-      .map(({ id, at }) => ({ id, ring: rodRing(at) })),
+      .map(({ id, at }) => ({ id, ring: rodKeeps(at) })),
   };
 }
 
-/** The surface under a row: the side its middle stands on, else the flat roof. */
+/** The surface under a row: the side its middle stands on, or is nearest to; else the flat roof. */
 export function groundUnder(
   sides: readonly {
     readonly rings: readonly (readonly GroundPoint[])[];
@@ -177,9 +152,11 @@ export function groundUnder(
   }[],
   at: GroundPoint,
 ): RowGround {
-  return (
-    sides.find((side) => insideRings(at, side.rings))?.ground ?? sides[0]?.ground ?? LEVEL_GROUND
+  const on = ringUnder(
+    sides.map(({ rings }) => rings),
+    at,
   );
+  return sides[on]?.ground ?? LEVEL_GROUND;
 }
 
 /** Why one panel does not fit its roof; `null` where it does. */

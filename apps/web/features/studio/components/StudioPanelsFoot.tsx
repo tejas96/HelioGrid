@@ -175,7 +175,7 @@ function Offer({
   if (card.noRoof) return <NoRoof {...facts} card={card} />;
   if (card.nothingFits !== null) return <NoFit {...facts} fits={card.nothingFits} />;
   if (card.change?.what === 'panel') {
-    return <StudioPanelsChange {...{ card, words, footRef }} moves={panels.moves} />;
+    return <StudioPanelsChange {...{ card, words, phone, footRef }} moves={panels.moves} />;
   }
   return (
     <StudioPanelsCard

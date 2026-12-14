@@ -29,7 +29,13 @@ const onMark = (target: EventTarget | null): boolean =>
  * Each part returns `true` when the press was the row's.
  */
 function useRowsDrag(studio: Pick<StudioScreen, 'panels'>, drive: RefObject<StudioDrive | null>) {
-  const held = useRef<{ x: number; y: number; moved: boolean; pointer: number } | null>(null);
+  const held = useRef<{
+    x: number;
+    y: number;
+    moved: boolean;
+    pointer: number;
+    grip: RowGrip | null;
+  } | null>(null);
   const { here, row, rowMoves: moves } = studio.panels;
   const letGo = () => {
     held.current = null;
@@ -50,7 +56,7 @@ function useRowsDrag(studio: Pick<StudioScreen, 'panels'>, drive: RefObject<Stud
       event.preventDefault();
       drive.current?.hold(true);
       event.currentTarget.setPointerCapture(pointer);
-      held.current = { x, y, moved: false, pointer };
+      held.current = { x, y, moved: false, pointer, grip };
       return true;
     },
     move: (event: PointerEvent<HTMLDivElement>): boolean => {
@@ -75,7 +81,11 @@ function useRowsDrag(studio: Pick<StudioScreen, 'panels'>, drive: RefObject<Stud
       if (event.pointerId !== press.pointer) return true;
       letGo();
       moves.drop(press.moved);
-      return press.moved;
+      const { grip } = press;
+      if (press.moved || grip === null) return press.moved;
+      // A tap on an end puts one panel more there; one on the knob keeps the row in hand.
+      if (grip === 'first' || grip === 'last') moves.toggleSpot(grip);
+      return true;
     },
     cancel: (event?: PointerEvent<HTMLDivElement>) => {
       const press = held.current;

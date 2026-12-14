@@ -24,6 +24,8 @@ export interface PanelOffered {
   readonly model: string;
   readonly marks: readonly string[];
   readonly spec: PanelFacts;
+  /** The numbers of `spec` a person typed here, which no newer catalog number takes away. */
+  readonly filledIn: PanelKind['filledIn'];
   /** The company's price of one; `null` for a reader who is shown none, or where none is set. */
   readonly price: { readonly amount: string; readonly currencyCode: string } | null;
   /** What the catalog says of buying it now; a panel of the company's own has no word. */
@@ -63,6 +65,7 @@ export function panelOfferedOf(item: ResolvedCatalogItemWire): PanelOffered | nu
       bifacialityPct: fact(spec.bifacialityPct),
       warrantyYears: fact(spec.warrantyYears),
     },
+    filledIn: [],
     price: rate == null ? null : { amount: rate.amount, currencyCode: rate.currencyCode },
     stock: availability === null || availability === 'available' ? null : availability,
     preferred: item.preferred,
@@ -78,6 +81,7 @@ export function panelOfDesign(kind: PanelKind): PanelOffered {
     model: kind.model,
     marks: kind.marks,
     spec: kind.spec,
+    filledIn: kind.filledIn,
     price: null,
     stock: null,
     preferred: false,
@@ -89,21 +93,16 @@ export function panelFilledIn(
   offered: PanelOffered,
   filled: Partial<PanelFacts> | undefined,
 ): PanelOffered {
-  return filled === undefined ? offered : { ...offered, spec: { ...offered.spec, ...filled } };
+  if (filled === undefined) return offered;
+  const names = new Set([...offered.filledIn, ...(Object.keys(filled) as (keyof PanelFacts)[])]);
+  return { ...offered, spec: { ...offered.spec, ...filled }, filledIn: [...names] };
 }
 
 /** The panel as the design saves it, under `id`. */
-export function panelKindFrom(
-  offered: PanelOffered,
-  filled: Partial<PanelFacts> | undefined,
-  id: string,
-): PanelKind {
-  const { item, brand, model, marks, spec } = panelFilledIn(offered, filled);
-  return { id, item, brand, model, marks, spec, filledIn: factNames(filled) };
+export function panelKindFrom(offered: PanelOffered, id: string): PanelKind {
+  const { item, brand, model, marks, spec, filledIn } = offered;
+  return { id, item, brand, model, marks, spec, filledIn };
 }
-
-const factNames = (filled: Partial<PanelFacts> | undefined) =>
-  Object.keys(filled ?? {}) as (keyof PanelFacts)[];
 
 /** A panel can be laid once its watts, its length and its width are known. */
 export const panelSized = ({ spec }: Pick<PanelOffered, 'spec'>): boolean =>

@@ -118,9 +118,10 @@ THREE entry points: `.` for everyone, `./server` (`src/server.ts`) for `apps/api
 alone — the functions that compute a money figure (`F4-04`), and a business-identifier formatter
 when one is written. No package a device bundles imports `./server` (dependency-cruiser
 `devices-never-compute-money`). A third entry, `./studio-kernel` (`src/studio-kernel.ts`), holds the
-design studio's roof geometry — faces on any outline, roofs joined and cut, outlines moved in — and
-the one shape library it hides: the index never reaches it and the phone app never imports it
-(`roof-kernel-has-its-own-entry`), since the phone opens the studio as a page of the web app.
+design studio's roof geometry — faces on any outline, roofs joined and cut, outlines moved in — the
+panel fill that rests on it, and the one shape library it hides: the index never reaches it and the
+phone app never imports it (`roof-kernel-has-its-own-entry`), since the phone opens the studio as a
+page of the web app.
 Extension point: one folder per module slice (audit/, auth/, authz/, branding/, calling/, catalog/, certification/, commerce/, crm/, customer-link/, dashboards/, files/, format/, import/, market/, messaging/, money/, notifications/, payments/, pricing/, projects/, proposals/, rails/, search/, shell/, subject/, subsidy/, tasks/, tax/, tenancy/ today); each
 module appends its own capability rows when its slice begins.
 

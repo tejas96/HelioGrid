@@ -35,6 +35,8 @@ export function useStudioPanels(input: {
   /** The design as the screen shows it: its roofs, and its rows with them, at the places on screen. */
   readonly shown: StudioDocument | null;
   readonly editable: boolean;
+  /** LiDAR only looks: its roofs stand at their true places, and no act of this step works inside it. */
+  readonly lidarOn: boolean;
   readonly scene: RoofScene;
   readonly facts: RoofFacts;
   readonly site: Parameters<typeof usePanelDesign>[0]['site'];
@@ -60,7 +62,7 @@ export function useStudioPanels(input: {
   const { screen, offer } = usePanelsStep({
     ...{ stands, shown: onScreen, flat: input.view === 'top', pin: input.pin },
     ...{ document, latest: input.latest, change: input.change, setFull: input.setFull },
-    ...{ here, editable: input.editable },
+    ...{ here, editable: input.editable && !input.lidarOn },
     ...{ ground, scene, sun, facts: formats.panels, roofFacts: input.facts },
     subject: opened?.subject ?? null,
     loadKw: opened?.site.sanctionedLoadKw ?? null,

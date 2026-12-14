@@ -1,6 +1,8 @@
 import type { RoofOfferSide } from './panel-layout';
-import { quadMiddle } from './panel-quads';
+import { farFromRing, quadMiddle } from './panel-quads';
 import type { PanelRoom } from './panel-room';
+import { panelSizeOf } from './panel-rows';
+import type { PanelKind } from './panels';
 
 /**
  * The sides of a sloped roof as its card shows them (`T-M05-004`, S12): each with what its own
@@ -12,6 +14,22 @@ import type { PanelRoom } from './panel-room';
 export function sidePoint(room: PanelRoom): { readonly east: number; readonly north: number } {
   const widest = [...room.usable].sort((a, b) => b.length - a.length)[0] ?? [];
   return quadMiddle(widest);
+}
+
+/** Whether a side can hold one panel at all: one too narrow for any is no measure of the sun. */
+export function holdsPanel(room: PanelRoom, kind: PanelKind): boolean {
+  const size = panelSizeOf(kind.spec, 'upright');
+  const least = size === null ? 0 : Math.min(size.alongM, size.upM) / 2;
+  return room.usable.some((ring) => {
+    const middle = ring.reduce(
+      (sum, at) => ({
+        east: sum.east + at.east / ring.length,
+        north: sum.north + at.north / ring.length,
+      }),
+      { east: 0, north: 0 },
+    );
+    return farFromRing(middle, ring) >= least;
+  });
 }
 
 /** A side of a roof with the panels that fit on it. */
@@ -26,10 +44,14 @@ export function sidesOf(
   shareOf: (tiltDeg: number, facingDeg: number) => number,
   limitPercent: number,
   off: ((room: PanelRoom) => boolean) | null,
+  kind: PanelKind,
 ): readonly RoofOfferSide[] {
   const shares = laid.map(({ room }) => shareOf(room.ground.slopeDeg, room.ground.downDeg));
-  // The best side is the best that can hold a panel: one too narrow for any is no measure.
-  const best = Math.max(0, ...shares.filter((_, i) => (laid[i]?.fits ?? 0) > 0));
+  // Read by its ground, not by what is still free on it: a side full of rows that stay is the best still.
+  const best = Math.max(
+    0,
+    ...shares.filter((_, i) => holdsPanel((laid[i] as SideLaid).room, kind)),
+  );
   return laid.map(({ room, fits }, i): RoofOfferSide => {
     const share = shares[i] as number;
     return {

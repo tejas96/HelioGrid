@@ -41,7 +41,12 @@ function sameGround(a: StudioDocument, b: StudioDocument): boolean {
   const free = (one: StudioDocument) => one.panels?.keepFree ?? NONE;
   const safe = (one: StudioDocument) => {
     const { wayM, waysUp, lines, rods } = one.panels?.safety ?? {};
-    return [wayM ?? null, waysUp ?? NONE, lines ?? NONE, rods ?? NONE, stairSetups(one), free(one)];
+    const kinds = one.panels?.kinds ?? NONE;
+    return [
+      ...[wayM ?? null, waysUp ?? NONE, lines ?? NONE, rods ?? NONE, stairSetups(one), free(one)],
+      // The rows that stay are read by the size of their own panel.
+      ...kinds.map(({ id, spec }) => [id, spec]),
+    ];
   };
   return JSON.stringify(safe(a)) === JSON.stringify(safe(b));
 }
@@ -84,8 +89,9 @@ export function usePanelDesign(input: {
   );
   const lineUp = useSameData(site.lineUp);
   const { best = null, planes = null } = sun.value ?? {};
-  // A place read for the first time answers its planes later: the layout does not wait for them.
-  const waits = site.read.kind === 'loading' || (sun.value === null && sun.coming);
+  // A place read for the first time answers its planes later, and a call that fails is asked again: the
+  // layout waits for neither.
+  const waits = site.read.kind === 'loading' || sun.first;
   const data = site.read.kind === 'ready' ? site.read.value : null;
   const { grids } = site;
   const [year] = useState(() => new Date().getFullYear());

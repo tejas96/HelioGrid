@@ -34,7 +34,12 @@ export interface WhyWants {
 
 const NONE_WANTED: WhyWants = { place: null, normal: null };
 
-export function whyWantsOf(place: EmptyPlace | null, asked: PlaceAsked | null): WhyWants {
+export function whyWantsOf(
+  place: EmptyPlace | null,
+  asked: PlaceAsked | null,
+  /** How a stair room's top would be laid, with nothing on it yet; `null` for any other roof. */
+  topOf: (roof: string) => RoofAsk | null,
+): WhyWants {
   if (place === null || asked === null) return NONE_WANTED;
   const { ask, kind, rows } = asked;
   const stays = rows.filter((row) => row.on === place.on);
@@ -48,6 +53,12 @@ export function whyWantsOf(place: EmptyPlace | null, asked: PlaceAsked | null): 
       return place.reason.why === 'no_wall'
         ? { place: one({ railed: true }), normal: null }
         : NONE_WANTED;
+    case 'wall': {
+      const top = topOf(place.reason.roof);
+      return top === null
+        ? NONE_WANTED
+        : { place: layoutWanted(kind, [{ ...top, railed: true }]), normal: null };
+    }
     case 'shade':
       return { place: one({ shady: true }), normal: null };
     case 'open':
@@ -149,6 +160,8 @@ function actOf(input: Input, base: Base): WhyNow {
   switch (reason.kind) {
     case 'none':
       return reason.why === 'no_wall' ? onTop(input, base) : said(base, { kind: 'change_type' });
+    case 'wall':
+      return onTop(input, base);
     case 'side_off':
       return said(base, { kind: 'turn_on' });
     case 'edge':

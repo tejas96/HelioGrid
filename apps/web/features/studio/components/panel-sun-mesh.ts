@@ -6,7 +6,6 @@ import {
   DataTexture,
   DoubleSide,
   Float32BufferAttribute,
-  FloatType,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
   LinearFilter,
@@ -15,6 +14,7 @@ import {
   RedFormat,
   ShaderMaterial,
   ShapeUtils,
+  UnsignedByteType,
   Vector2,
 } from 'three';
 import { rampOf, SUN_KEY } from './lidar-scan-look';
@@ -30,6 +30,7 @@ const ROOF_LIFT_M = 0.04;
 const AXES = 3;
 const CORNERS = 4;
 const HALF = 0.5;
+const BYTE = 255;
 
 export interface PanelLit {
   readonly row: PanelRowShown;
@@ -211,7 +212,9 @@ export function numbersMaterial(palette: ThemePalette): ShaderMaterial {
 
 /** A roof's own shares in the sun's colours, the dark end at `from`. */
 export function roofSunMaterial(roof: RoofSunDrawn, palette: ThemePalette, from: number) {
-  const shares = new DataTexture(roof.shares, roof.cols, roof.rows, RedFormat, FloatType);
+  // Eight bits a share: every phone's chip blends between two of them, and not all blend floats.
+  const bytes = Uint8Array.from(roof.shares, (share) => Math.round(share * BYTE));
+  const shares = new DataTexture(bytes, roof.cols, roof.rows, RedFormat, UnsignedByteType);
   shares.magFilter = LinearFilter;
   shares.minFilter = LinearFilter;
   shares.needsUpdate = true;

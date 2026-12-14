@@ -17,14 +17,15 @@ const CUT = {
     id: '{count, plural, one {The light blue panel shows a free place.} other {The light blue panels show # free places.}}',
   },
   looking: /*i18n*/ { id: 'Looking for free places…' },
-  takeOut: /*i18n*/ { id: 'Take out {count}' },
-  elsewhere: /*i18n*/ { id: 'Place {count} elsewhere' },
-  elsewhereSome: /*i18n*/ { id: 'Place {count} elsewhere, take out {rest}' },
+  takeOut: /*i18n*/ { id: 'Take out {count, number}' },
+  elsewhere: /*i18n*/ { id: 'Place {count, number} elsewhere' },
+  elsewhereSome: /*i18n*/ { id: 'Place {count, number} elsewhere, take out {rest, number}' },
   raise: /*i18n*/ { id: 'Raise the row over it' },
   raiseShort: /*i18n*/ { id: 'Raise the row' },
   move: /*i18n*/ { id: 'Move the {thing}' },
   look: /*i18n*/ { id: 'Show' },
-  toCheck: /*i18n*/ { id: '{count} to check' },
+  edgeGap: /*i18n*/ { id: 'Change the edge gap' },
+  toCheck: /*i18n*/ { id: '{count, number} to check' },
   back: /*i18n*/ { id: 'Back to Panels' },
 } as const;
 
@@ -63,6 +64,8 @@ export function studioPanelsCutWords(t: T, kindName: (kind: ObjectKind) => Trans
     cutRaise: (short: boolean) => t(short ? CUT.raiseShort : CUT.raise),
     cutMove: (thing: ObjectKind) => t(CUT.move, { thing: nameInLine(kindName(thing)) }),
     cutLook: t(CUT.look),
+    /** The way to what is wrong, where the edge gap alone is. */
+    changeEdgeGap: t(CUT.edgeGap),
     toCheck: (count: number) => t(CUT.toCheck, { count }),
     backToPanels: t(CUT.back),
   };

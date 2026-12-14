@@ -1,5 +1,6 @@
 import {
   type GroundPoint,
+  type LidarMoment,
   type LidarView,
   lidarFootOf,
   lidarHintOf,
@@ -45,8 +46,7 @@ export interface LidarScreenFacts {
   readonly roofsOnly: boolean;
   /** The place's yield of 1 kWp a year, before system losses; `null` where it has none. */
   readonly yieldPerKwp: number | null;
-  /** The Objects step is in hand: a tap picks a thing (`LidarMoment['things']`). */
-  readonly things: boolean;
+  readonly taps: LidarMoment['taps'];
 }
 
 /** LiDAR's screen but its moves, from what it is built from alone: the same facts, the same screen. */
@@ -66,7 +66,7 @@ export function lidarScreenOf(at: LidarScreenFacts): Omit<LidarScreen, 'moves' |
     movedM: at.movedM,
     placed: at.placed,
     roofsOnly: at.roofsOnly,
-    things: at.things,
+    taps: at.taps,
   };
   const sunOf = (index: number) => shareOf(at.sunlight?.[roofs[index]?.id ?? '']);
   // A roof's sun, before system losses (S2.6, R20), in Sunlight's one figure (R19).

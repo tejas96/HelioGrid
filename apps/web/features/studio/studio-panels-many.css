@@ -65,6 +65,8 @@
   inline-size: calc(var(--chips) * var(--sp-2));
   block-size: var(--sp-4);
   border-radius: var(--hg-studio-line);
+  /* A pale sun colour reads on white by its edge. */
+  outline: var(--hg-studio-line) solid var(--line-strong);
   background: var(--fill);
   /* A line between two panels: cut out of the colours, so it shows on any ground. */
   mask-image: repeating-linear-gradient(
@@ -90,6 +92,10 @@
 }
 
 .hg-panels-listed-sun {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-1);
   min-inline-size: var(--sp-10);
   color: var(--text-secondary);
   font-size: var(--fs-caption);
@@ -100,6 +106,18 @@
 .hg-panels-listed-opens {
   display: inline-flex;
   color: var(--accent);
+}
+
+/* A tool of this step that stands open wears the primary fill, as the magnet does while it is on. */
+.hg-studio[data-step="panels"] .hg-studio-tools .hg-icon-button[aria-pressed="true"] {
+  background: var(--action-primary);
+}
+
+.hg-studio[data-step="panels"]
+  .hg-studio-tools
+  .hg-icon-button[aria-pressed="true"]
+  .hg-shell-glyph {
+  color: var(--text-inverse);
 }
 
 /* The box that picks the rows under it, as the hand draws it. */
@@ -144,6 +162,11 @@
 
 .hg-panels-sun-limit > :first-child {
   flex: 1;
+}
+
+/* The last number of a card has no line under it. */
+.hg-panels-card:is([data-part="sun"], [data-part="safety"], [data-part="item"]) .hg-sheet-row {
+  box-shadow: none;
 }
 
 .hg-panels-sun-limit > .hg-button {

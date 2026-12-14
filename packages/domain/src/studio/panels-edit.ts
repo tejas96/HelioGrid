@@ -1,6 +1,13 @@
 import type { StudioDocument } from './document';
 import { type GroundPoint, savedPoint } from './ground';
-import type { PanelKind, PanelRow, PanelSetup, StudioPanels } from './panels';
+import {
+  PANEL_WAYS_UP_MAX,
+  PANELS_OUT_READ_MAX,
+  type PanelKind,
+  type PanelRow,
+  type PanelSetup,
+  type StudioPanels,
+} from './panels';
 
 /**
  * The Panels step's changes to the design document (`T-M05-004`): each takes the document and gives
@@ -21,6 +28,16 @@ export const NO_PANELS: StudioPanels = {
 };
 
 export const panelsOf = (document: StudioDocument): StudioPanels => document.panels ?? NO_PANELS;
+
+/**
+ * The counts no one change sees, because they add up over the whole design: panels taken out of rows, and
+ * places people come up. Past either a reader refuses the save, so the change is refused first.
+ */
+export function panelsReadable(document: StudioDocument): boolean {
+  const { rows, safety } = panelsOf(document);
+  const out = rows.reduce((sum, row) => sum + row.out.length, 0);
+  return out <= PANELS_OUT_READ_MAX && safety.waysUp.length <= PANEL_WAYS_UP_MAX;
+}
 
 /** The same panel: from the same catalog item, with the same facts. */
 const sameKind = (a: PanelKind, b: PanelKind): boolean =>

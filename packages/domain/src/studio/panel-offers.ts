@@ -181,6 +181,7 @@ function roomsLaid(work: OfferWork, rooms: RoofRooms, ask: RoofAsk, kind: PanelK
     work.planeShare,
     work.input.panel.sideLimitPercent,
     offBy(ask),
+    kind,
   );
   const off = new Set(sides.filter((side) => side.off).map((side) => side.side));
   return {
@@ -203,6 +204,25 @@ function emptyOf(work: OfferWork, rooms: RoofRooms, ask: RoofAsk, kind: PanelKin
   return fits ? { ...tight, why: 'shade' as const } : tight;
 }
 
+/** Over its things at all their heights, or at one alone: what holds the most once all is reached. */
+function roofBest(work: OfferWork, rooms: RoofRooms, ask: RoofAsk, kind: PanelKind) {
+  const first = roofLaid(work, rooms, ask, kind);
+  // Only a flat roof has things a row goes over.
+  const hold = ask.over === true ? holdOn(rooms.mounting, false, ask.hold) : null;
+  const heights = hold === null ? [] : lowsOn(work.input, rooms, ask, hold).slice(1);
+  if (heights.length < 2) return first;
+  const worth = ({ standing }: typeof first) => {
+    const panels = standing.reduce((sum, { row }) => sum + filledCells(row).length, 0);
+    const lifts = standing.reduce((sum, { row }) => sum + row.low.metres, 0);
+    return panels - lifts * LIFT_COSTS;
+  };
+  return heights
+    .map((overLowM) => roofLaid(work, rooms, { ...ask, overLowM }, kind))
+    .reduce((best, each) => (worth(each) > worth(best) ? each : best), first);
+}
+/** Of two that hold as many, the one that lifts its rows less. */
+const LIFT_COSTS = 1e-5;
+
 /** One roof laid, and the way on it opened. */
 function roofLaid(work: OfferWork, rooms: RoofRooms, ask: RoofAsk, kind: PanelKind) {
   const hold = holdOn(
@@ -214,7 +234,8 @@ function roofLaid(work: OfferWork, rooms: RoofRooms, ask: RoofAsk, kind: PanelKi
   const flat = rooms.rooms.some((room) => room.side === null);
   const empty = rooms.none === null && sides.every((side) => side.fits === 0) && laid.length === 0;
   const none: RoofOffer = {
-    ...{ on: rooms.on, none: rooms.none, hold, sides, noWayUp: false, openEdge: false, shut: 0 },
+    ...{ on: rooms.on, none: rooms.none, hold, sides, noWayUp: false, shut: 0 },
+    openEdge: flat && laid.length > 0 && openEdgeOn(work.input, rooms.roof),
     tight: empty ? emptyOf(work, rooms, ask, kind) : null,
     wallUnchecked: flat && laid.length > 0 && wallUncheckedOn(work.input, rooms.roof),
   };
@@ -248,7 +269,6 @@ function roofLaid(work: OfferWork, rooms: RoofRooms, ask: RoofAsk, kind: PanelKi
   const roof = {
     ...none,
     noWayUp: way.noWayUp,
-    openEdge: openEdgeOn(work.input, rooms.roof),
     shut: way.shut.length,
   };
   return { standing, roof };
@@ -262,7 +282,7 @@ export function panelOfferOf(
 ): PanelOffer {
   const laid = asks.flatMap((ask) => {
     const rooms = work.roomsFor(ask).find((each) => each.on === ask.on);
-    return rooms === undefined ? [] : [roofLaid(work, rooms, ask, kind)];
+    return rooms === undefined ? [] : [roofBest(work, rooms, ask, kind)];
   });
   const standing = laid.flatMap((each) => each.standing);
   const suns = rowSunsOf(standing, work.input.blockers, work.samples, work.planeShare);
@@ -275,7 +295,10 @@ export function panelOfferOf(
     rows,
     order,
     worthAfter: worthAfterOf(rows, order),
-    leastSun: Math.min(1, ...suns.flatMap(({ panels }) => panels.map(sunWithRows))),
+    leastSun: suns.reduce(
+      (least, { panels }) => panels.reduce((low, at) => Math.min(low, sunWithRows(at)), least),
+      1,
+    ),
     roofs: laid.map((each) => each.roof),
   };
 }

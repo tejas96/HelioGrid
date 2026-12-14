@@ -24,7 +24,7 @@ import { rowOutline } from './row-hand-drawn';
 
 const NO_PANELS_DRAWN: Omit<PanelsDrawn, 'hand'> = {
   ...{ rows: [], placing: [], walked: [], waysUp: [], lit: [], safety: NOTHING_DRAWN },
-  ...{ picked: [], area: null, sun: null, stays: [] },
+  ...{ picked: [], area: null, sun: null, stays: null },
 };
 
 const NONE: ReadonlySet<number> = new Set();
@@ -106,11 +106,19 @@ function withShut(
   return rows.map((row) => ({ ...row, shut: shut.get(row.id) ?? NONE }));
 }
 
-/** The middle of a row's panels as it stands. */
-function middleOf({ model: { panels } }: PanelRowShown): ModelPoint {
+/** The rows that stay, each in its ring, with the middle of everything that stands or is on offer. */
+function staysOf(rows: readonly PanelRowShown[], stays: ReadonlySet<string>): PanelsDrawn['stays'] {
+  const own = rows.filter(({ id }) => stays.has(id)).map((row) => rowOutline(row).flat());
+  if (own.length === 0) return null;
+  const panels = rows.flatMap(({ model }) => model.panels);
   const mean = (of: (at: ModelPoint) => number) =>
     panels.reduce((sum, { at }) => sum + of(at), 0) / Math.max(panels.length, 1);
-  return { east: mean((at) => at.east), north: mean((at) => at.north), up: mean((at) => at.up) };
+  const from = {
+    east: mean((at) => at.east),
+    north: mean((at) => at.north),
+    up: mean((at) => at.up),
+  };
+  return { rows: own, from };
 }
 
 /** The ground of the place pressed, on its roof as the model stands it. */
@@ -227,7 +235,7 @@ export function panelsDrawnOf(
     safety: offer.safety,
     area: offer.area,
     sun: offer.sun,
-    stays: card === null ? [] : placed.filter(({ id }) => offer.stays.has(id)).map(middleOf),
+    stays: card === null ? null : staysOf([...placed, ...offered], offer.stays),
     picked: beside.size === 0 ? [] : placed.filter(({ id }) => beside.has(id)).flatMap(rowOutline),
     placing: card?.view.status === 'placing' ? platesOf(roofs, shown, scene) : [],
     walked: (ways ?? []).flatMap((way) =>

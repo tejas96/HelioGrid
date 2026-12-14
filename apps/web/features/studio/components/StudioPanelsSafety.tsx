@@ -11,9 +11,10 @@ import { objectGapTyped } from '@heliogrid/data/react';
 import { type MeasurementSystem, SAFETY_KINDS, type SafetyKind } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, ShellGlyph, type ShellGlyphName, useFormat } from '@heliogrid/ui';
-import type { ReactNode, Ref } from 'react';
+import { type ReactNode, type Ref, useId } from 'react';
 import { StudioArtTile } from './StudioArtTile';
 import { type NumberEntryPick, StudioNumberLine } from './StudioNumberLine';
+import { StudioPanelHead } from './StudioPanelHead';
 import { StudioPanelsNote } from './StudioPanelsNote';
 
 interface SafetyFacts {
@@ -98,21 +99,20 @@ export function StudioPanelsSafety({ safety, ...facts }: SafetyFacts & { safety:
   const format = useFormat();
   const { panel } = words;
   const { edgeGap, counts } = safety;
+  const title = useId();
   return (
     <section
       ref={footRef}
       className="hg-studio-glass hg-panels-card"
       data-part="safety"
-      aria-label={panel.safety}
+      aria-labelledby={title}
     >
-      <div className="hg-panels-head">
-        <span className="hg-panels-names">
-          <span className="hg-panels-title">{panel.safety}</span>
-        </span>
-        <IconButton label={words.closeCard} variant="ghost" onClick={moves.close}>
-          <ShellGlyph name="close" size="md" />
-        </IconButton>
-      </div>
+      <StudioPanelHead
+        id={title}
+        title={panel.safety}
+        closeLabel={words.closeCard}
+        onClose={moves.close}
+      />
       <div className="hg-studio-object-grid">
         <StudioArtTile name={panel.walkway} on onPress={moves.openWay}>
           {ART.walkway}

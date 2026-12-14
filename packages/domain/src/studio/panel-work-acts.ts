@@ -1,8 +1,10 @@
 import { equatorBearing } from './compass';
 import type { GroundPoint } from './ground';
+import { holdAt } from './panel-holds';
 import {
   ROW_ACROSS_MAX,
   type RowEnd,
+  rowEndMoved,
   rowEndPulled,
   rowMovedTo,
   rowTurnedTo,
@@ -99,7 +101,7 @@ export function rowPulling(ready: HandReady, end: RowEnd, by: number): RowHeld {
   const step = Math.sign(by);
   let stop: RowStop | null = null;
   for (let more = Math.trunc(by); more !== 0; more -= step) {
-    const there = rowEndPulled(row, lay, end, more);
+    const there = rowEndMoved(row, lay, end, more);
     const why = stops(there);
     if (why === null) return { row: there, lines: NO_LINES, stop };
     stop ??= why;
@@ -126,6 +128,7 @@ export function rowRaisedAt(
   if (lowM === null || lowM <= from.low.metres) return null;
   const lifted: PanelRow = {
     ...from,
+    hold: holdAt(from.hold, lowM),
     low: { metres: lowM, setBy: 'person' },
     setBy: 'person',
   };

@@ -24,6 +24,7 @@
 
 .hg-panel-marks {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: var(--sp-2) var(--sp-4);
 }

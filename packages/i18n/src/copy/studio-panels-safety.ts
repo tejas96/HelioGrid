@@ -16,8 +16,9 @@ const SAFETY = {
   railAll: /*i18n*/ { id: 'All open edges' },
   railNone: /*i18n*/ { id: 'Every edge has a wall or a rail.' },
   addRail: /*i18n*/ { id: 'Add a rail' },
+  setWall: /*i18n*/ { id: 'Set its height' },
   long: /*i18n*/ { id: '{length} long' },
-  standing: /*i18n*/ { id: '{count} on the roof' },
+  standing: /*i18n*/ { id: '{count, number} on the roof' },
 } as const;
 
 const NAME: Readonly<Record<SafetyKind, { id: string }>> = {
@@ -60,6 +61,8 @@ export function studioPanelsSafetyWords(t: T) {
     railAll: t(SAFETY.railAll),
     railNone: t(SAFETY.railNone),
     addRail: t(SAFETY.addRail),
+    /** Beside *Check the wall at the edge*. */
+    setWall: t(SAFETY.setWall),
     safetyLong: (length: string) => t(SAFETY.long, { length }),
     safetyStanding: (count: number) => t(SAFETY.standing, { count }),
   };

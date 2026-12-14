@@ -60,6 +60,7 @@ export { default as FileTextIcon } from 'lucide-react-native/icons/file-text';
 export { default as FlagIcon } from 'lucide-react-native/icons/flag';
 export { default as GaugeIcon } from 'lucide-react-native/icons/gauge';
 export { default as GlobeIcon } from 'lucide-react-native/icons/globe';
+export { default as Grid2x2PlusIcon } from 'lucide-react-native/icons/grid-2x2-plus';
 export { default as HeadingIcon } from 'lucide-react-native/icons/heading';
 export { default as HeadsetIcon } from 'lucide-react-native/icons/headset';
 export { default as HouseIcon } from 'lucide-react-native/icons/house';

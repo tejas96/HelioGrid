@@ -149,10 +149,12 @@ export function moreRoomOf(input: {
   readonly pick: MoreRoom | null;
   readonly fits: number;
   readonly watt: number;
+  /** The kW of the rows that stay, whose panel may be another. */
+  readonly offKw: number;
   readonly perPanel: number | null;
   readonly document: StudioDocument;
 }): { readonly view: MoreRoomView; readonly picked: MoreGains } | null {
-  const { gains, pick, fits, watt, perPanel, document } = input;
+  const { gains, pick, fits, watt, offKw, perPanel, document } = input;
   const picked = gains.find(({ key }) => key === pick) ?? gains[0];
   if (picked === undefined) return null;
   const under = objectsOf(document).filter((object) => standsUnderRow(objectKindOf(object.kind)));
@@ -180,7 +182,7 @@ export function moreRoomOf(input: {
       tiles,
       picked: {
         ...{ key: picked.key, count },
-        kwp: kwpShown(kwBeside(count, watt)),
+        kwp: kwpShown(kwBeside(count, watt, offKw)),
         kwh: energyOf(picked.layout, count, perPanel),
       },
     },

@@ -2,7 +2,8 @@
 import type { TranslatedText } from '@heliogrid/contracts';
 import type { RowInBar, RowMoves } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
+import { Button, IconButton, ShellGlyph, type ShellGlyphName, useFormat } from '@heliogrid/ui';
+import { useHeldWord } from '../hooks/use-held-word';
 
 interface BarFacts {
   readonly row: RowInBar;
@@ -60,78 +61,93 @@ export function StudioPickPill({
   );
 }
 
+interface Act {
+  readonly label: TranslatedText;
+  readonly glyph: ShellGlyphName;
+  readonly onClick: () => void;
+  readonly disabled?: boolean;
+  readonly pressed?: boolean;
+}
+
+/** Every act the bar holds, in order; a locked row takes only a copy and its lock. */
+function actsOf({ row, moves, words, picking }: BarFacts & { picking: boolean }): readonly Act[] {
+  const { locked: disabled, splits } = row;
+  const one = row.rows === 1;
+  const panels = { label: words.rowPanels, glyph: 'grid-plus', disabled } as const;
+  const split = { label: words.rowSplit, glyph: 'columns', disabled: disabled || !splits } as const;
+  return [
+    ...(picking
+      ? [{ label: words.pickAll, glyph: 'check-check', onClick: moves.pickAll } as const]
+      : []),
+    ...(one ? [{ ...panels, onClick: () => moves.setMode('panels') }] : []),
+    { label: words.rowNumbers, glyph: 'ruler', disabled, onClick: () => moves.setMode('numbers') },
+    { label: words.rowOther, glyph: 'solar-panel', disabled, onClick: moves.otherPanel },
+    { label: words.rowTurn, glyph: 'turn', disabled, onClick: moves.quarterTurn },
+    { label: words.rowCopy, glyph: 'copy', onClick: moves.copyRow },
+    ...(one ? [{ ...split, onClick: moves.splitRow }] : []),
+    {
+      label: words.rowLock,
+      glyph: 'lock',
+      pressed: disabled,
+      onClick: () => moves.lockRow(!disabled),
+    },
+    {
+      label: one ? words.rowDelete : words.rowsDelete,
+      ...{ glyph: 'trash', disabled, onClick: moves.deleteRow },
+    },
+  ];
+}
+
 /**
  * The row in hand at the foot (`T-M05-004`, S23, G10): how many panels, what size and tilt, and every
  * act a hand on the model does not do — its panels one by one, another panel, a quarter turn, a copy,
- * a split, the lock, and Delete. Of several rows (S31) each act is for them all.
+ * a split, the lock, and Delete. Of several rows (S31) each act is for them all. A held finger says an
+ * act's word and does nothing. On a phone the tools are away: Undo stands here.
  */
-export function StudioRowBar(facts: BarFacts & { picking: boolean }) {
-  const { row, moves, words, picking } = facts;
+export function StudioRowBar(
+  facts: BarFacts & {
+    readonly picking: boolean;
+    readonly close: TranslatedText;
+    readonly onClose: () => void;
+    /** Beside the tools, which have their own, `null`. */
+    readonly undo: { readonly label: TranslatedText; readonly onPress: () => void } | null;
+  },
+) {
+  const { row, words, undo } = facts;
   const format = useFormat();
+  const spoken = useHeldWord();
   if (row.mode === 'panels' || row.holds !== null) return <RowLine {...facts} />;
-  const { locked } = row;
-  const many = row.rows > 1;
   const name = rowsName(row, words);
   const kwp = format.number(row.kwp);
   return (
-    <fieldset className="hg-studio-object-bar hg-row-bar" aria-label={name} data-acts>
-      <span className="hg-studio-object-bar-name">
-        {name}
-        <span className="hg-studio-object-bar-size">
-          {many
-            ? words.rowsFigures(row.count, kwp)
-            : words.rowFigures(kwp, format.number(row.tiltDeg))}
+    <fieldset className="hg-studio-object-bar hg-row-bar" aria-label={name} data-acts {...spoken}>
+      <span className="hg-row-bar-head">
+        {undo === null ? null : (
+          <IconButton label={undo.label} variant="ghost" onClick={undo.onPress}>
+            <ShellGlyph name="undo" size="md" />
+          </IconButton>
+        )}
+        <span className="hg-studio-object-bar-name">
+          {name}
+          <span className="hg-studio-object-bar-size">
+            {row.rows > 1
+              ? words.rowsFigures(row.count, kwp)
+              : words.rowFigures(kwp, format.number(row.tiltDeg))}
+          </span>
         </span>
       </span>
-      {picking ? (
-        <IconButton label={words.pickAll} onClick={moves.pickAll}>
-          <ShellGlyph name="check-check" size="md" />
+      {actsOf(facts).map(({ glyph, ...act }) => (
+        <span key={glyph} className="hg-tip" data-tip={act.label}>
+          <IconButton {...act}>
+            <ShellGlyph name={glyph} size="md" />
+          </IconButton>
+        </span>
+      ))}
+      <span className="hg-row-bar-close">
+        <IconButton label={facts.close} variant="ghost" onClick={facts.onClose}>
+          <ShellGlyph name="close" size="md" />
         </IconButton>
-      ) : null}
-      {many ? null : (
-        <IconButton
-          label={words.rowPanels}
-          disabled={locked}
-          onClick={() => moves.setMode('panels')}
-        >
-          <ShellGlyph name="grid" size="md" />
-        </IconButton>
-      )}
-      <IconButton
-        label={words.rowNumbers}
-        disabled={locked}
-        onClick={() => moves.setMode('numbers')}
-      >
-        <ShellGlyph name="ruler" size="md" />
-      </IconButton>
-      <IconButton label={words.rowOther} disabled={locked} onClick={moves.otherPanel}>
-        <ShellGlyph name="solar-panel" size="md" />
-      </IconButton>
-      <IconButton label={words.rowTurn} disabled={locked} onClick={moves.quarterTurn}>
-        <ShellGlyph name="turn" size="md" />
-      </IconButton>
-      <IconButton label={words.rowCopy} onClick={moves.copyRow}>
-        <ShellGlyph name="copy" size="md" />
-      </IconButton>
-      {many ? null : (
-        <IconButton
-          label={words.rowSplit}
-          disabled={locked || !row.splits}
-          onClick={moves.splitRow}
-        >
-          <ShellGlyph name="columns" size="md" />
-        </IconButton>
-      )}
-      <IconButton label={words.rowLock} pressed={locked} onClick={() => moves.lockRow(!locked)}>
-        <ShellGlyph name="lock" size="md" />
-      </IconButton>
-      <IconButton
-        label={many ? words.rowsDelete : words.rowDelete}
-        disabled={locked}
-        onClick={moves.deleteRow}
-      >
-        <ShellGlyph name="trash" size="md" />
-      </IconButton>
+      </span>
     </fieldset>
   );
 }

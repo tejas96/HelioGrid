@@ -35,9 +35,10 @@ function CardMarks({
   picker: PanelPicker;
   words: StudioCanvasWords['panel'];
 }) {
-  const { first, marks } = picker;
+  const { asked, marks } = picker;
   const lacks = marks.filter(
-    ({ scheme, count }) => scheme === first && (count ?? 0) > 0 && !card.marks.includes(scheme),
+    ({ scheme, count }) =>
+      asked.includes(scheme) && (count ?? 0) > 0 && !card.marks.includes(scheme),
   );
   return (
     <span className="hg-panel-card-marks">

@@ -68,9 +68,10 @@ function useRoofSuns(ground: PanelGround | null, shown: boolean) {
   );
 }
 
-/** The panels that get less than a share of their sun. */
+/** The panels that get less than a share of their sun; a row a person locked keeps all of its own. */
 function shadyIn(suns: PanelSuns, document: StudioDocument, below: number): readonly PanelFault[] {
   return panelsOf(document).rows.flatMap((row) => {
+    if (row.locked === true) return [];
     const out = new Set(row.out);
     const shares = suns.byRow?.get(row.id)?.shares ?? [];
     return [...shares].flatMap((share, cell) =>
@@ -108,7 +109,10 @@ export function usePanelsSun(input: {
   const below = open?.below ?? null;
   const shady = useMemo(
     () =>
-      below === null || document === null || !editable ? NO_FAULTS : shadyIn(suns, document, below),
+      // While a new answer is on its way the old one speaks of panels that may be gone.
+      below === null || document === null || !editable || suns.coming
+        ? NO_FAULTS
+        : shadyIn(suns, document, below),
     [below, document, editable, suns],
   );
   const view = useMemo(
@@ -118,7 +122,7 @@ export function usePanelsSun(input: {
         : {
             ...{ show: open.show, below: open.below },
             ...{ least: Math.round(SUN_RAMP_FROM * PERCENT), most: PERCENT },
-            under: suns.byRow === null ? null : shady.length,
+            under: comingOf(suns) ? null : shady.length,
             count: panelsInRows(panelsOf(document).rows),
             takes: shady.length === 0 ? 0 : takenOutCount(document, shady, groundUnder),
             waits: waitsOf(open.show === 'roof' ? roofs : { ...suns, coming: comingOf(suns) }),

@@ -58,7 +58,7 @@ export interface PanelMarketFacts {
   readonly wallGapM: number;
   /** The least way: between rows, to a tank and across. */
   readonly wayM: number;
-  /** A way across stands at least this often along a row, and up a slope. */
+  /** A way across stands at least this often along a row, and up a slope: a brush reaches half of that. */
   readonly crossWayM: { readonly along: number; readonly up: number };
   /** The width of a person on the way. */
   readonly personM: number;
@@ -66,7 +66,7 @@ export interface PanelMarketFacts {
   readonly fallWallM: number;
   /** Free above a tank's lid under a raised row. */
   readonly overLidM: number;
-  /** Kept from a ridge or a hip, and from a valley, where the roof facts name no setback of their own. */
+  /** Kept from a ridge or a hip, whose cap covers most of it, and from a valley, where the roof facts name no setback of their own. */
   readonly ridgeM: number;
   readonly valleyM: number;
   /** A mix of ways, or a stagger, is used only when it holds this much more. */
@@ -91,11 +91,11 @@ export const PANEL_FACTS_DEFAULT: PanelMarketFacts = {
   photoSpareM: 0.2,
   wallGapM: 0.3,
   wayM: 0.6,
-  crossWayM: { along: 40, up: 20 },
+  crossWayM: { along: 40, up: 10 },
   personM: 0.45,
   fallWallM: 1,
   overLidM: 0.6,
-  ridgeM: 0.1,
+  ridgeM: 0.3,
   valleyM: 0.3,
   mixGainPercent: 3,
 };

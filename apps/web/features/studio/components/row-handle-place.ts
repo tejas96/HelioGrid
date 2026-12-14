@@ -21,6 +21,28 @@ function onScreen(el: Object3D, point: ScenePoint, camera: Camera, size: Size) {
   };
 }
 
+/** This much room a word beside a row needs, in CSS pixels; with less, it takes the row's other side. */
+const WORD_PX = 120;
+
+/**
+ * The end of a row a word about it stands at, on the side away from `from`: it never covers the row, at
+ * any zoom and however the map is turned.
+ */
+export function besideRow(
+  el: Object3D,
+  { ring, from }: { readonly ring: readonly ScenePoint[]; readonly from: ScenePoint },
+  camera: Camera,
+  size: Size,
+): { readonly x: number; readonly y: number; readonly side: 'start' | 'end' } {
+  const at = ring.map((point) => onScreen(el, point, camera, size));
+  const [xs, ys] = [at.map(({ x }) => x), at.map(({ y }) => y)];
+  const [first, last] = [Math.min(...xs), Math.max(...xs)];
+  const y = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const away = (first + last) / 2 <= onScreen(el, from, camera, size).x;
+  const start = away ? first > WORD_PX : size.width - last < WORD_PX;
+  return { x: start ? first : last, y, side: start ? 'start' : 'end' };
+}
+
 /**
  * A handle out from the row's edge: where it stands on the ground, or this many pixels out, the
  * larger — so a finger on it never covers the row at any zoom — and the way out, in radians from the

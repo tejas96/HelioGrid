@@ -5,6 +5,7 @@ import {
   type RowNumber,
   type RowStop,
   rowsMoved,
+  tallIn,
 } from '@heliogrid/domain';
 import {
   type HandReady,
@@ -56,7 +57,12 @@ export function useRowNumbers(
     );
     const { sloped, design } = ready;
     const southern = design.place.latitude < 0;
-    return { numbers, forAll, shade: rowsShadeOf(ready, all), sloped, southern };
+    const ids = new Set([ready.row, ...ready.others, ...rows].map(({ id }) => id));
+    const tall = tallIn(
+      all.filter(({ id }) => ids.has(id)),
+      design.panel,
+    );
+    return { numbers, forAll, shade: rowsShadeOf(ready, all), tall, sloped, southern };
   }, [open, ready, held, forAll, many]);
   const says = (stop: RowStop | null) => dispatch({ type: 'row_stop', stop });
   const free = editable && ready !== null && ready.row.locked !== true;

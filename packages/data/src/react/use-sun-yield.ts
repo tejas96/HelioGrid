@@ -19,6 +19,8 @@ export interface SunYieldRead {
   readonly value: SunYield | null;
   /** More may still come: the first answer, or the rest of a place's planes. */
   readonly coming: boolean;
+  /** No answer at all yet, good or bad: the one wait a layout takes. */
+  readonly first: boolean;
 }
 
 export function useSunYield(designId: string, wanted: boolean): SunYieldRead {
@@ -46,5 +48,6 @@ export function useSunYield(designId: string, wanted: boolean): SunYieldRead {
   }, [wait, refetch]);
   const coming = wanted && (read.kind === 'loading' || wait !== undefined);
   // The same answer while nothing in it changes: what is worked out from it is worked out once.
-  return useMemo(() => ({ value, coming }), [value, coming]);
+  const first = wanted && read.kind === 'loading';
+  return useMemo(() => ({ value, coming, first }), [value, coming, first]);
 }

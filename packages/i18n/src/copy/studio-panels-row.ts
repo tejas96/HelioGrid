@@ -7,7 +7,7 @@ type T = Translator['t'];
 
 /** A row in hand (`T-M05-004`, S23 to S27): its bar, its − and +, its distances and why it stopped. */
 const ROW = {
-  of: /*i18n*/ { id: 'Row of {count}' },
+  of: /*i18n*/ { id: 'Row of {count, number}' },
   figures: /*i18n*/ { id: '{kwp} kWp, {tilt}°' },
   panels: /*i18n*/ { id: 'Take panels out or put them in' },
   other: /*i18n*/ { id: 'Use another panel' },
@@ -32,7 +32,7 @@ const ROW = {
   raise: /*i18n*/ { id: 'Raise the row' },
   numbers: /*i18n*/ { id: 'Tilt and gaps' },
   forAll: /*i18n*/ { id: 'Use for all rows' },
-  clear: /*i18n*/ { id: 'No row shades the next from {from} to {to} on {date}' },
+  clear: /*i18n*/ { id: 'No row shades the next on {date}, from {from} to {to} sun time' },
   shades: /*i18n*/ {
     id: '{count, plural, one {# row shades the next in winter. It needs {gap}.} other {# rows shade the next in winter. They need {gap}.}}',
   },
@@ -40,7 +40,7 @@ const ROW = {
 
 const NUMBER = {
   tilt: /*i18n*/ { id: 'Tilt' },
-  low: /*i18n*/ { id: 'Front leg height' },
+  low: /*i18n*/ { id: 'Low edge height' },
   between: /*i18n*/ { id: 'Gap between rows' },
   gap: /*i18n*/ { id: 'Gap between panels' },
 } as const;

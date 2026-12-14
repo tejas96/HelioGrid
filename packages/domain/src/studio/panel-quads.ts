@@ -118,6 +118,20 @@ export function farFromLine(at: GroundPoint, a: GroundPoint, b: GroundPoint): nu
 export const farFromRing = (at: GroundPoint, ring: Quad): number =>
   Math.min(...ring.map((a, i) => farFromLine(at, a, ring[(i + 1) % ring.length] as GroundPoint)));
 
+/**
+ * Which of some grounds a place lies on, its holes left out: the one under it, else the nearest; -1 with
+ * none. What is drawn, laid and checked all read a row's side here.
+ */
+export function ringUnder(
+  grounds: readonly (readonly (readonly GroundPoint[])[])[],
+  at: GroundPoint,
+): number {
+  const under = grounds.findIndex((rings) => insideRings(at, rings));
+  if (under >= 0 || grounds.length === 0) return under;
+  const far = grounds.map(([outer = []]) => farFromRing(at, outer));
+  return far.indexOf(Math.min(...far));
+}
+
 /** Places found by where they lie: what is near a box, without looking at every one. */
 export class NearIndex<Item> {
   private readonly cells = new Map<string, Item[]>();

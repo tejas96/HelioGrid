@@ -76,7 +76,7 @@ function useOpenStretches(input: SafetyInput, wanted: boolean): readonly OpenStr
     if (!wanted || document === null) return NO_STRETCHES;
     const worked = roofsWorked(document, facts, latitude);
     return document.roofs.flatMap((roof, index) =>
-      roofKindOf(roof) === 'hole' ? [] : openStretchesOn({ document, panel, worked }, index),
+      roofKindOf(roof) === 'hole' ? [] : openStretchesOn({ document, facts, panel, worked }, index),
     );
   }, [wanted, document, facts, panel, latitude]);
 }

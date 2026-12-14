@@ -55,6 +55,7 @@ export {
   FlipHorizontal2Icon,
   GaugeIcon,
   GlobeIcon,
+  Grid2x2PlusIcon,
   HeadingIcon,
   HeadsetIcon,
   HouseIcon,

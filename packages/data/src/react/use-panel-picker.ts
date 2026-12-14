@@ -31,9 +31,7 @@ function shelfOf(read: readonly PanelOffered[], own: PanelOffered | null, narrow
 
 /** The layout a panel is counted by; `null` while its size is not known. */
 const countedBy = (panel: PanelOffered, asks: readonly RoofAsk[]): LayoutWanted | null =>
-  panelSized(panel) && asks.length > 0
-    ? layoutWanted(panelKindFrom(panel, undefined, panel.key), asks)
-    : null;
+  panelSized(panel) && asks.length > 0 ? layoutWanted(panelKindFrom(panel, panel.key), asks) : null;
 
 /** How many panels a layout holds; `null` until it is worked out. */
 export const panelsLaid = (layout: LayoutRead): number | null =>
@@ -128,6 +126,7 @@ export function pickerViewOf(
     loadingMore: catalog.loadingMore,
     marks: catalog.marks,
     first: input.marksFirst[0] ?? null,
+    asked: [...new Set([...input.marksFirst, ...input.marksAsked])],
     unmarked: unmarkedOf(catalog, input.marksAsked),
     technologies: technologiesOf(shelf),
     missing: card === null ? [] : PANEL_NUMBERS.filter((fact) => card.spec[fact] === null),

@@ -65,7 +65,9 @@ const Instances = memo(function Instances({
     <instancedMesh
       key={room}
       ref={mesh}
-      args={[geometry, material, room]}
+      args={[undefined, undefined, room]}
+      geometry={geometry}
+      material={material}
       renderOrder={order}
       castShadow={shadows}
       receiveShadow={shadows}
@@ -74,8 +76,11 @@ const Instances = memo(function Instances({
   );
 });
 
-/** Past so many panels no eye sees a leg; past the second number each run of panels is one slab. */
-const LEGS_UP_TO = 5_500;
+/**
+ * A panel with its frame and feet is up to 45 triangles, and a picture holds 100,000: past so many panels
+ * the legs go, which no eye sees there; past the second number each run of panels is one slab.
+ */
+const LEGS_UP_TO = 2_200;
 const EACH_UP_TO = 10_000;
 
 const panelsIn = (rows: readonly PanelRowShown[]): number =>

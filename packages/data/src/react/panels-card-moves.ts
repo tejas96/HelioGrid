@@ -1,4 +1,4 @@
-import type { PanelsStepEvent, RoofChoice } from '@heliogrid/domain';
+import { type PanelsStepEvent, pairedCount, type RoofChoice } from '@heliogrid/domain';
 import { holdsFor, roofMountingOf } from '@heliogrid/domain/studio-kernel';
 import { sideKey } from './panel-card-tiles';
 import type { ChangeAt, PanelsMoves } from './panels-screen-view';
@@ -77,7 +77,12 @@ export function cardMoves(context: {
       const off = (offer?.sides ?? []).filter((side) => !isOn.has(sideKey(pressed.roof, side)));
       choose([pressed.roof], { sidesOff: off.map((side) => side.at) });
     },
-    wantPanels: (count) => dispatch({ type: 'want', want: { from: 'person', count } }),
+    wantPanels: (count) => {
+      const [layout, now] = [card?.layout ?? null, card?.view.count ?? 0];
+      // One more of a tent is its other side too, and one fewer takes both.
+      const whole = layout === null ? count : pairedCount(layout, count, count > now);
+      dispatch({ type: 'want', want: { from: 'person', count: whole } });
+    },
     wantKwp: (kwp) => dispatch({ type: 'want', want: { from: 'typed', kwp } }),
     typeHowMany: (on) => dispatch({ type: 'typing', on }),
     showLines: (open) => dispatch({ type: 'lines', open }),
@@ -86,6 +91,8 @@ export function cardMoves(context: {
     measureRoof: () => {
       const traced = asks.roofs.find(({ roof }) => roof.edges.includes('traced'))?.roof;
       if (traced === undefined) return;
+      // They stood at the end of the slider: the card comes back with every panel the measured roof takes.
+      dispatch({ type: 'want', want: { from: 'roof', count: card?.view.fits ?? 0 } });
       changeAt({ roof: traced.id, side: traced.edges.indexOf('traced') });
     },
     openWayUp: () => dispatch({ type: 'open_way_up' }),

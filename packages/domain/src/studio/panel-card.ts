@@ -106,9 +106,11 @@ export function panelTicksOf(
 /** One line of the card. None of them turns *Place* off. */
 export type PanelLineSaid =
   | { readonly kind: 'open_edge' }
-  | { readonly kind: 'check_wall' }
+  /** The roofs whose wall nobody confirmed, by id. */
+  | { readonly kind: 'check_wall'; readonly roofs: readonly string[] }
   | { readonly kind: 'shut'; readonly count: number }
-  | { readonly kind: 'engineer' }
+  /** Panels on a tall frame: how many, and how high the highest stands. */
+  | { readonly kind: 'engineer'; readonly count: number; readonly lowM: number }
   | { readonly kind: 'fragile'; readonly material: RoofMaterial }
   | { readonly kind: 'power_check'; readonly upToKw: number; readonly days: number }
   /** A mark net metering asks for; `nowhere`: not one panel of the catalog carries it. */
@@ -117,6 +119,10 @@ export type PanelLineSaid =
   | { readonly kind: 'load_goes_up'; readonly fromKw: number; readonly toKw: number }
   | { readonly kind: 'side_sun'; readonly percent: number }
   | { readonly kind: 'ladder' }
+  /** A sloped roof has no wall at its edge. */
+  | { readonly kind: 'lifeline' }
+  /** Blocks and weights hold by their own mass: wind and the roof's load are for a person to check. */
+  | { readonly kind: 'wind' }
   | { readonly kind: 'flat_rain' }
   /** Nobody knows where people come up onto these roofs. */
   | { readonly kind: 'way_up'; readonly roofs: readonly string[] };
@@ -127,10 +133,13 @@ export interface PanelLineFacts {
   readonly need: PanelNeed;
   readonly panel: PanelMarketFacts;
   readonly openEdge: boolean;
-  readonly wallUnchecked: boolean;
+  readonly wallUnchecked: readonly string[];
   readonly shut: number;
-  readonly signed: boolean;
-  readonly overHead: boolean;
+  /** What stands on a tall frame: an engineer signs it, and cleaning it needs a ladder. */
+  readonly tall: { readonly count: number; readonly lowM: number } | null;
+  /** Panels on sloped sides with no lifeline drawn, and rows held by their weight or on blocks. */
+  readonly lifeline: boolean;
+  readonly wind: boolean;
   readonly flatOnLevel: boolean;
   readonly fragile: RoofMaterial | null;
   /** The marks the panel lacks: those net metering asks for, and the incentive's. */
@@ -154,27 +163,39 @@ function powerLine({ kw, need, panel }: PanelLineFacts): PanelLineSaid | null {
   return { kind: 'load_goes_up', fromKw: loadKw, toKw: kw };
 }
 
+type Lines = readonly (PanelLineSaid | null)[];
+
+/** What may hurt a person or the roof: the first lines of the card. */
+const safetyLines = ({ openEdge, wallUnchecked, shut, tall, fragile }: PanelLineFacts): Lines => [
+  openEdge ? { kind: 'open_edge' } : null,
+  wallUnchecked.length > 0 ? { kind: 'check_wall', roofs: wallUnchecked } : null,
+  shut > 0 ? { kind: 'shut', count: shut } : null,
+  tall === null ? null : { kind: 'engineer', ...tall },
+  fragile === null ? null : { kind: 'fragile', material: fragile },
+];
+
+/** What the fitter has to plan for: the last ones. */
+const workLines = ({ lifeline, tall, flatOnLevel, wind, noWayUp }: PanelLineFacts): Lines => [
+  lifeline ? { kind: 'lifeline' } : null,
+  tall === null ? null : { kind: 'ladder' },
+  flatOnLevel ? { kind: 'flat_rain' } : null,
+  wind ? { kind: 'wind' } : null,
+  noWayUp.length > 0 ? { kind: 'way_up', roofs: noWayUp } : null,
+];
+
 /** The card's lines, the most serious first. */
 export function panelLinesOf(facts: PanelLineFacts): readonly PanelLineSaid[] {
   const power = powerLine(facts);
-  const { oneSide, panel } = facts;
+  const { oneSide, panel, lacksIncentive } = facts;
   const lowSide = oneSide !== null && oneSide * PERCENT < panel.sideLimitPercent ? oneSide : null;
-  const lines: (PanelLineSaid | null)[] = [
-    facts.openEdge ? { kind: 'open_edge' } : null,
-    facts.wallUnchecked ? { kind: 'check_wall' } : null,
-    facts.shut > 0 ? { kind: 'shut', count: facts.shut } : null,
-    facts.signed ? { kind: 'engineer' } : null,
-    facts.fragile === null ? null : { kind: 'fragile', material: facts.fragile },
+  const lines: Lines = [
+    ...safetyLines(facts),
     power?.kind === 'power_check' ? power : null,
     ...facts.lacks.map(({ mark, nowhere }) => ({ kind: 'no_mark', mark, nowhere }) as const),
-    facts.lacksIncentive === null
-      ? null
-      : { kind: 'no_incentive_mark', mark: facts.lacksIncentive },
+    lacksIncentive === null ? null : { kind: 'no_incentive_mark', mark: lacksIncentive },
     power?.kind === 'load_goes_up' ? power : null,
     lowSide === null ? null : { kind: 'side_sun', percent: Math.round(lowSide * PERCENT) },
-    facts.overHead ? { kind: 'ladder' } : null,
-    facts.flatOnLevel ? { kind: 'flat_rain' } : null,
-    facts.noWayUp.length > 0 ? { kind: 'way_up', roofs: facts.noWayUp } : null,
+    ...workLines(facts),
   ];
   return lines.filter((line): line is PanelLineSaid => line !== null);
 }

@@ -1,6 +1,7 @@
 import type { PanelMarketFacts } from '../format/panel-facts';
 import type { StudioDocument } from './document';
 import { objectsOf } from './objects-edit';
+import { holdAt } from './panel-holds';
 import { type PanelSize, panelSizeOf, panelsIn, type RowGround, rowLayOf } from './panel-rows';
 import { rowsWithout } from './panel-rows-cut';
 import type { PanelRow, StudioPanels } from './panels';
@@ -35,13 +36,14 @@ export interface PanelFault {
   readonly with?: string;
 }
 
-/** Nothing ever stands over these, however high: they open to the sky. */
-const OPENS_UP: ReadonlySet<string> = new Set([
+/** Nothing ever stands over these, however high: they open to the sky, and a water heater needs its sun. */
+export const OPENS_UP: ReadonlySet<string> = new Set([
   'roof_hatch',
   'skylight',
   'turbo_vent',
   'vent_pipe',
   'chimney',
+  'solar_heater',
 ]);
 export const opensUp = (object: SiteObject): boolean => OPENS_UP.has(objectKindOf(object.kind));
 
@@ -180,7 +182,7 @@ export function rowsRaised(
   const panels = panelsOf(document);
   const raised = panels.rows.map((row) =>
     rows.has(row.id) && row.low.metres < lowM
-      ? { ...row, low: { metres: lowM, setBy: 'person' as const } }
+      ? { ...row, hold: holdAt(row.hold, lowM), low: { metres: lowM, setBy: 'person' as const } }
       : row,
   );
   return { ...document, panels: { ...panels, rows: raised } };

@@ -1,7 +1,7 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
 import type { PanelCardView, PanelsMoves } from '@heliogrid/data/react';
-import { FIGURE_SLOT, type PanelLineSaid } from '@heliogrid/domain';
+import { FIGURE_SLOT, type MeasurementSystem, type PanelLineSaid } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
 
@@ -10,6 +10,7 @@ export interface SaidFacts {
   readonly moves: PanelsMoves;
   readonly words: StudioCanvasWords['panel'];
   readonly phone: boolean;
+  readonly units: MeasurementSystem;
 }
 
 /** "7 kWp, about 9,900 kWh a year". */
@@ -53,17 +54,30 @@ export function CardCover({ card, words }: Pick<SaidFacts, 'card' | 'words'>) {
 }
 
 /** A line's words, with the market's own figures. */
-export function useLineWords(words: SaidFacts['words']) {
+export function useLineWords({ words, units }: Pick<SaidFacts, 'words' | 'units'>) {
   const format = useFormat();
   const { cellsFrom } = format.pack.panels.netMetering;
   const date = cellsFrom === null ? null : format.date(cellsFrom);
-  return (line: PanelLineSaid, short: boolean) =>
-    words.line(line, { number: (value) => format.number(value), date }, short);
+  const figures = {
+    number: (value: number) => format.number(value),
+    metres: (value: number) => format.roofLength(value, units, false),
+    date,
+  };
+  return (line: PanelLineSaid, short: boolean) => words.line(line, figures, short);
 }
 
+/** The roof whose wall is to be looked at, opened where its height is set; the card waits meanwhile. */
+const seeWall = (
+  { roofs }: Extract<PanelLineSaid, { kind: 'check_wall' }>,
+  { changeAt }: PanelsMoves,
+): void => {
+  const [roof] = roofs;
+  if (roof !== undefined) changeAt({ roof });
+};
+
 /** The card's one line: the most serious, and how many more wait behind it. */
-export function CardLine({ card, moves, words, phone }: SaidFacts) {
-  const wordsOf = useLineWords(words);
+export function CardLine({ card, moves, words, phone, units }: SaidFacts) {
+  const wordsOf = useLineWords({ words, units });
   const [line, ...others] = card.lines;
   if (line === undefined) return null;
   return (
@@ -84,6 +98,11 @@ export function CardLine({ card, moves, words, phone }: SaidFacts) {
           {words.addRail}
         </Pressable>
       ) : null}
+      {line.kind === 'check_wall' ? (
+        <Pressable className="hg-panels-link" onPress={() => seeWall(line, moves)}>
+          {words.setWall}
+        </Pressable>
+      ) : null}
       {others.length === 0 ? null : (
         <Pressable
           className="hg-panels-more"
@@ -102,9 +121,10 @@ export function CardLines({
   card,
   moves,
   words,
+  units,
   close,
 }: Omit<SaidFacts, 'phone'> & { close: TranslatedText }) {
-  const wordsOf = useLineWords(words);
+  const wordsOf = useLineWords({ words, units });
   return (
     <>
       <div className="hg-panels-head">
@@ -139,6 +159,11 @@ export function CardLines({
             {line.kind === 'open_edge' ? (
               <Button variant="secondary" size="sm" onClick={moves.railOffer}>
                 {words.addRail}
+              </Button>
+            ) : null}
+            {line.kind === 'check_wall' ? (
+              <Button variant="secondary" size="sm" onClick={() => seeWall(line, moves)}>
+                {words.setWall}
               </Button>
             ) : null}
           </li>

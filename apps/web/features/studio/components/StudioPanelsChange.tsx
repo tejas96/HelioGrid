@@ -18,7 +18,12 @@ const EVERY = 'every';
 const ART_PX = 28;
 
 /** Both roofs, or one of them (`T-M05-004`, S22, S29, R14); nothing where the design has one roof alone. */
-export function StudioPanelsRoofs({ card, moves, words }: ChangeFacts) {
+export function StudioPanelsRoofs({
+  card,
+  moves,
+  words,
+  fill = false,
+}: ChangeFacts & { readonly fill?: boolean }) {
   const roofs = card.change?.roofs ?? null;
   if (roofs === null) return null;
   return (
@@ -26,6 +31,7 @@ export function StudioPanelsRoofs({ card, moves, words }: ChangeFacts) {
       <SegmentedControl
         value={roofs.on ?? EVERY}
         ariaLabel={words.panel.changeRoofs}
+        fill={fill}
         options={[
           { value: EVERY, label: words.panel.everyRoof(roofs.options.length) },
           ...roofs.options.map(({ roof, name }) => ({ value: roof, label: words.sheetRoof(name) })),
@@ -88,8 +94,9 @@ function Side({
  */
 export function StudioPanelsChange({
   footRef,
+  phone,
   ...facts
-}: ChangeFacts & { footRef: Ref<HTMLElement> | null }) {
+}: ChangeFacts & { phone: boolean; footRef: Ref<HTMLElement> | null }) {
   const { card, moves, words } = facts;
   const { change } = card;
   if (change === null) return null;
@@ -106,7 +113,7 @@ export function StudioPanelsChange({
         <span className="hg-panels-names">
           <span className="hg-panels-title">{waits ? words.panel.placing : title}</span>
         </span>
-        <StudioPanelsRoofs {...facts} />
+        <StudioPanelsRoofs {...facts} fill={phone} />
         <IconButton label={words.closeCard} variant="ghost" onClick={moves.keepPanel}>
           <ShellGlyph name="close" size="md" />
         </IconButton>
@@ -117,7 +124,7 @@ export function StudioPanelsChange({
         <Side side={change.next} is="next" {...{ card, words }} />
       </div>
       <div className="hg-panels-foot">
-        <span className="hg-panels-line">{change.mixed ? words.panel.mixedPanels : null}</span>
+        <span className="hg-panels-line">{words.panel.panelBrings(change.mixed)}</span>
         <span className="hg-panels-acts">
           <Button variant="secondary" size="md" onClick={moves.keepPanel}>
             {words.panel.changeNo}

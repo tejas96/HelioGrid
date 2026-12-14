@@ -68,8 +68,7 @@ function setupOf(
 function laidOf(document: StudioDocument, context: PlaceContext): PanelsLaid | null {
   const { card, panel, asks, state } = context;
   if (card === null || card.count === 0 || panel === null) return null;
-  const fresh = panelKindFrom(panel, undefined, aKey());
-  const own = { ...fresh, filledIn: filledNames(state, panel) };
+  const own = panelKindFrom(panel, aKey());
   const kind: PanelKind = kindHeld(document, own) ?? own;
   // A person's row with the new panel in its place is still that row.
   const held = new Map<RowDraft, string>(asks.kept.again.map((row) => [row, row.id]));
@@ -93,9 +92,6 @@ function laidOf(document: StudioDocument, context: PlaceContext): PanelsLaid | n
   };
 }
 
-const filledNames = (state: PanelsStepState, panel: PanelOffered) =>
-  Object.keys(state.filled[panel.key] ?? {}) as PanelKind['filledIn'];
-
 /** How far a press may be off the place it means, in CSS pixels. */
 const FINGER_PX = 14;
 const MOUSE_PX = 4;
@@ -112,7 +108,7 @@ export function placeMoves(context: PlaceContext) {
     leaveEmpty: (roof: string) => {
       const { panel } = context;
       if (panel === null) return;
-      commit((now) => roofLeftEmpty(now, roof, panelKindFrom(panel, undefined, aKey())));
+      commit((now) => roofLeftEmpty(now, roof, panelKindFrom(panel, aKey())));
     },
     /** A tap on a place with no panel: why is it empty? Off the roofs, the line there goes. */
     askWhy: (sight: SightAt, scale: PointerScale | undefined): void => {

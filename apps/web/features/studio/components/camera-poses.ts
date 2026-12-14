@@ -102,8 +102,8 @@ export function fitDistance(
  * The room round roofs that fill a low room, as a share of their size: from above, and seen from the side,
  * where the near edge of a lower roof shows larger and lower than the top one's.
  */
-const FIT_ROOM_CLOSE = 1.18;
-const FIT_ROOM_TILTED = 1.36;
+const FIT_ROOM_CLOSE = 1.02;
+const FIT_ROOM_TILTED = 1.2;
 /** A card taller than usual never sends the camera past the least useful view: this much room counts. */
 const CLOSE_ROOM_PX = 180;
 

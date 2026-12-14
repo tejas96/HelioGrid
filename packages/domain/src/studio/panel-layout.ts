@@ -1,5 +1,5 @@
 import type { GroundPoint } from './ground';
-import { type PanelSize, panelSizeOf, type RowGround, rowLayOf } from './panel-rows';
+import { mateOf, type PanelSize, panelSizeOf, type RowGround, rowLayOf } from './panel-rows';
 import { rowsWithout } from './panel-rows-cut';
 import type { PanelFacts, PanelRow } from './panels';
 
@@ -117,29 +117,63 @@ export interface PickedPanel {
   readonly cell: number;
 }
 
-/** A frame that gives up a panel keeps two. */
+/** A frame that gives up a panel keeps two, and is one of the last so many. */
 const GIVES_FROM = 3;
+const FRAMES_BACK = 20;
+
+/** The row of a place in the order, as far as its form. */
+type RowForm = { readonly form: PanelRow['form'] } | undefined;
 
 /**
  * The frame that gives a panel up where the first `count` would leave one panel alone on a frame of
  * its own, as the place of that panel in the order; `null` where none does. Nobody builds a frame for
- * one panel: the last frame starts with two, and the one before it has its last back with the next.
+ * one panel: the last frame starts with two, and the nearest before it that can spare one has its last
+ * back with the next. Half a tent is no panel to spare.
  */
-export function givenAt(order: readonly PickedPanel[], count: number): number | null {
-  const [before, last, next] = [order[count - 2], order[count - 1], order[count]];
-  if (last === undefined || next?.row !== last.row || before === undefined) return null;
-  if (before.row === last.row) return null;
-  return order[count - 1 - GIVES_FROM]?.row === before.row ? count - 2 : null;
+export function givenAt(
+  order: readonly PickedPanel[],
+  count: number,
+  formOf: (row: number) => RowForm,
+): number | null {
+  const [last, next] = [order[count - 1], order[count]];
+  if (last === undefined || next?.row !== last.row || order[count - 2]?.row === last.row)
+    return null;
+  let end = count - 2;
+  for (let frames = 0; frames < FRAMES_BACK && end >= 0; frames++) {
+    const row = order[end]?.row;
+    let start = end;
+    while (start > 0 && order[start - 1]?.row === row) start -= 1;
+    if (end - start + 1 >= GIVES_FROM && row !== undefined && formOf(row)?.form !== 'tent') {
+      return end;
+    }
+    end = start - 1;
+  }
+  return null;
+}
+
+/**
+ * The number of panels nearest to `count` that splits no tent: its two sides stand and go together, so a
+ * card never says a number its yes does not place.
+ */
+export function pairedCount(
+  { order, rows }: Pick<PanelLayout, 'order' | 'rows'>,
+  count: number,
+  up: boolean,
+): number {
+  const [last, next] = [order[count - 1], order[count]];
+  const row = last === undefined ? undefined : rows[last.row];
+  if (last === undefined || row === undefined || next?.row !== last.row) return count;
+  if (mateOf(row, last.cell) !== next.cell) return count;
+  return up || count === 1 ? count + 1 : count - 1;
 }
 
 /** The first `count` panels of an order, never one alone on a frame where a frame can spare one. */
 export function firstPanels(
-  order: readonly PickedPanel[],
+  { order, rows, kept = 0 }: Pick<PanelLayout, 'order' | 'rows' | 'kept'>,
   count: number,
-  /** The first so many stay where they are: none of them is given up. */
-  kept = 0,
 ): readonly PickedPanel[] {
-  const given = givenAt(order, count);
+  // The first `kept` stay where they are: none of them is given up.
+  const given = givenAt(order, count, (row) => rows[row]);
   return given === null || given < kept
     ? order.slice(0, count)
     : order.slice(0, count + 1).filter((_, i) => i !== given);
@@ -153,7 +187,7 @@ export function rowsOffered(
   count: number,
   spec: Pick<PanelFacts, 'lengthMm' | 'widthMm'>,
 ): readonly RowDraft[] {
-  const picked = new Set(firstPanels(layout.order, count, layout.kept));
+  const picked = new Set(firstPanels(layout, count));
   const later = new Map<number, Set<number>>();
   for (const panel of layout.order) {
     if (!picked.has(panel))

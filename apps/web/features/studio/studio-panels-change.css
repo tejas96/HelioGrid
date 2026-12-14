@@ -34,7 +34,8 @@
   block-size: calc(var(--sp-24) * 1.7);
   padding: var(--sp-2);
   border-radius: var(--r-lg);
-  background: var(--fill);
+  /* biome-ignore lint/plugin/raw-white-css: the ground a small roof stands on, as its tile is on the card */
+  background: var(--surface);
 }
 
 .hg-panels-change-plan > svg {
@@ -59,8 +60,10 @@
   font-weight: var(--fw-medium);
 }
 
-/* A row a person moved, which stays while a new layout is on offer. */
+/* A row a person moved, which stays while a new layout is on offer: its word stands past the row's end. */
 .hg-panels-stays {
+  position: absolute;
+  translate: var(--sp-1) -50%;
   display: inline-flex;
   align-items: center;
   gap: var(--sp-1);
@@ -72,6 +75,10 @@
   font-size: var(--fs-caption);
   white-space: nowrap;
   pointer-events: none;
+}
+
+.hg-panels-stays[data-side="start"] {
+  translate: calc(-100% - var(--sp-1)) -50%;
 }
 
 .hg-panels-stays[data-short="true"] {

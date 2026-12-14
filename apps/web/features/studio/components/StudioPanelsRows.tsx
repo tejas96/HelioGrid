@@ -128,6 +128,7 @@ const ListedRow = memo(function ListedRow({
         {locked ? <ShellGlyph name="lock" size="xs" tone="current" /> : null}
       </span>
       <span className="hg-panels-listed-sun" aria-hidden>
+        {sun === null ? null : <ShellGlyph name="sun" size="xs" tone="current" />}
         {sun}
       </span>
       <span className="hg-panels-listed-opens" aria-hidden>

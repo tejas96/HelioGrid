@@ -1,7 +1,7 @@
 import type { Coordinate } from '../format/areas';
 import { equatorBearing } from './compass';
 import type { GroundPoint } from './ground';
-import { houseTurnOf, lowOf } from './panel-holds';
+import { holdsFor, houseTurnOf, lowOf } from './panel-holds';
 import type { KnownHold, PanelLie } from './panel-layout';
 import type { PanelRoom, RoofRooms } from './panel-room';
 import type { RoomInput } from './panel-room-blocks';
@@ -19,6 +19,8 @@ export interface RoofAsk {
   readonly closer?: boolean;
   /** Rows may stand over the things people reach from below. */
   readonly over?: boolean;
+  /** Over things at this height alone; absent, at each thing's own. */
+  readonly overLowM?: number;
   /** The higher roof beside it, by id: every row is lifted until it stands as high as the rows there. */
   readonly levelWith?: string;
   /** As it would be once its sides are measured: the spare a photo's outline keeps is given back. */
@@ -54,14 +56,20 @@ export function lowsOn(
   hold: KnownHold,
 ): readonly number[] {
   const { panel } = input;
-  const own = liftedTo(input, rooms, ask) ?? lowOf(hold, panel);
-  if (hold !== 'walk_under' && ask.over !== true) return [own];
+  // Nobody stands a tall frame on blocks or weights alone: a roof that takes no bolt raises no row.
+  const raises = hold === 'walk_under' || holdsFor(rooms.mounting, false).includes('bolted');
+  const own = (raises ? liftedTo(input, rooms, ask) : null) ?? lowOf(hold, panel);
+  if (!raises || (hold !== 'walk_under' && ask.over !== true)) return [own];
   // A lid needs its clear height under the panels; past the highest frame a tank stays uncovered.
   const over = rooms.rooms
     .flatMap((room) => room.blocks.flatMap((block) => block.overM ?? []))
     .filter((metres) => metres <= panel.walkUnderMaxM + 1e-9);
-  const lifted = over.length === 0 ? [] : [Math.max(own, ...over)];
-  return [...new Set([own, ...lifted].map((metres) => Math.ceil(metres * 100 - 1e-6) / 100))];
+  // Each thing by its own height: a row over a low unit stands low. The lowest comes first, so a row
+  // stands no higher than it has to.
+  const whole = (metres: number) => Math.ceil(metres * 100 - 1e-6) / 100;
+  const lows = over.map(whole).filter((metres) => metres > whole(own));
+  const asked = ask.overLowM === undefined ? lows : lows.filter((low) => low === ask.overLowM);
+  return [...new Set([whole(own), ...asked])].sort((a, b) => a - b);
 }
 
 /** The way a roof's rows look. */

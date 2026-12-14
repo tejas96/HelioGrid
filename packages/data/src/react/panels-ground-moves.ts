@@ -108,7 +108,10 @@ export function placeGroundMoves(context: {
       case 'show_way':
         return dispatch({ type: 'open_way' });
       case 'rail_top':
-        return add(why.adds, (at) => context.railsOn(at, on));
+        // Beside a stair room the panels go on its top, not on the roof pressed.
+        return add(why.adds, (at) =>
+          context.railsOn(at, reason.kind === 'wall' ? reason.roof : on),
+        );
       case 'way_up':
         return dispatch({ type: 'open_way_up' });
       case 'free_area':

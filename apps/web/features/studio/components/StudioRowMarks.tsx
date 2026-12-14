@@ -5,7 +5,8 @@ import type { StudioCanvasWords } from '@heliogrid/i18n';
 import type { ThemePalette } from '@heliogrid/theme';
 import { Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { Html, Line } from '@react-three/drei';
-import { memo, type ReactNode, type RefObject, useRef } from 'react';
+import { memo, type ReactNode, type RefObject, useMemo, useRef } from 'react';
+import { DoubleSide } from 'three';
 import { handleOut } from './row-handle-place';
 import { StudioLengthLabel } from './StudioLengthLabel';
 
@@ -69,10 +70,43 @@ function Ring({
       dashSize={DASH_M}
       gapSize={DASH_GAP_M}
       depthTest={false}
+      transparent
       renderOrder={OUTLINE_ORDER}
     />
   );
 }
+
+/** The panel that could stand there, as pale glass. */
+const GHOST_OPACITY = 0.4;
+function Ghost({
+  corners,
+  flat,
+  colour,
+}: {
+  corners: readonly ModelPoint[];
+  flat: boolean;
+  colour: string;
+}) {
+  const at = useMemo(() => {
+    const [a, b, c, d] = corners.map((corner) => placed(corner, flat));
+    return new Float32Array([a, b, c, a, c, d].flatMap((point) => point ?? []));
+  }, [corners, flat]);
+  return (
+    <mesh renderOrder={OUTLINE_ORDER}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[at, AXES]} />
+      </bufferGeometry>
+      <meshBasicMaterial
+        color={colour}
+        opacity={GHOST_OPACITY}
+        side={DoubleSide}
+        depthTest={false}
+        transparent
+      />
+    </mesh>
+  );
+}
+const AXES = 3;
 
 /** The handles stand at least this far out from the row's edge, clear of it under a finger. */
 const END_OUT_PX = 28;
@@ -173,6 +207,7 @@ function Distances({ hand, flat, palette, units, words, moves, layer }: RowMarks
           dashSize={DASH_M}
           gapSize={DASH_GAP_M}
           depthTest={false}
+          transparent
           renderOrder={LINE_ORDER}
         />
       ))}
@@ -190,6 +225,7 @@ function Distances({ hand, flat, palette, units, words, moves, layer }: RowMarks
               color={palette['scene-mark']}
               lineWidth={LENGTH_PX}
               depthTest={false}
+              transparent
               renderOrder={LINE_ORDER}
             />
             <Html
@@ -225,7 +261,12 @@ function Distances({ hand, flat, palette, units, words, moves, layer }: RowMarks
 function Spots({ hand, flat, palette, words, moves, layer }: RowMarksFacts) {
   return hand.spots.map(({ cell, at, filled, corners }) => (
     <group key={cell}>
-      {filled ? null : <Ring corners={corners} flat={flat} colour={palette['scene-mark']} dashed />}
+      {filled ? null : (
+        <>
+          <Ghost corners={corners} flat={flat} colour={palette['scene-mark']} />
+          <Ring corners={corners} flat={flat} colour={palette['scene-mark']} dashed />
+        </>
+      )}
       <Html position={placed(at, flat)} center portal={into(layer)} zIndexRange={MARK_Z}>
         <span data-object-mark>
           <Pressable

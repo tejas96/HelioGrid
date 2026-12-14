@@ -1,10 +1,20 @@
 'use client';
-import type { PanelsFoot, PanelsStepEvent } from '@heliogrid/domain';
+import type {
+  PanelsFoot,
+  PanelsStepEvent,
+  PanelsStepState,
+  StudioDocument,
+} from '@heliogrid/domain';
 import { useEffect, useRef, useState } from 'react';
 
+/** The card waits for the step to come back, and the roof it lays still stands. */
+export const cardWaits = ({ waits, card }: PanelsStepState, document: StudioDocument | null) =>
+  waits && (card.on === null || document?.roofs.some(({ id }) => id === card.on) === true);
+
 /**
- * What stands open as the Panels step is taken in hand (`T-M05-004`): a finished offer where the
- * design has no panel yet, its question where some panels no longer fit, else nothing.
+ * What stands open as the Panels step is taken in hand (`T-M05-004`): the card it was left with, a
+ * finished offer where the design has no panel yet, its question where some panels no longer fit, else
+ * nothing.
  */
 export function usePanelsOpening(input: {
   readonly here: boolean;
@@ -16,18 +26,21 @@ export function usePanelsOpening(input: {
   readonly foot: PanelsFoot | null;
   /** A row is in the person's hand. */
   readonly inHand: boolean;
+  /** The step was left with its card open. */
+  readonly waits: boolean;
   readonly dispatch: (event: PanelsStepEvent) => void;
 }): void {
-  const { here, editable, empty, cuts, asksCut, foot, inHand, dispatch } = input;
+  const { here, editable, empty, cuts, asksCut, foot, inHand, waits, dispatch } = input;
   const isCut = cuts > 0;
   const opened = useRef(false);
   useEffect(() => {
     const first = here && !opened.current;
     opened.current = here;
     if (!first || !editable) return;
-    if (empty) dispatch({ type: 'open_card', on: null });
+    if (waits && !isCut) dispatch({ type: 'card_back' });
+    else if (empty) dispatch({ type: 'open_card', on: null });
     else if (isCut) dispatch({ type: 'open_cut' });
-  }, [here, editable, empty, isCut, dispatch]);
+  }, [here, editable, empty, isCut, waits, dispatch]);
   // A new cut while the step is in hand — an area kept free or a rod put where panels stand, a panel's
   // newer size, an Undo — opens the question at once, where nothing else is in the person's hand.
   const asks = here && editable && (foot?.kind === 'draw' || (foot === null && !inHand));

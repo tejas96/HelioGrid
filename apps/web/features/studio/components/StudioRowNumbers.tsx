@@ -10,6 +10,7 @@ import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { IconButton, ShellGlyph, Switch, useFormat } from '@heliogrid/ui';
 import type { Ref } from 'react';
 import { type NumberEntryPick, StudioNumberLine } from './StudioNumberLine';
+import { useLineWords } from './StudioPanelsSaid';
 import { rowsName } from './StudioRowBar';
 
 const MM_PER_M = 1_000;
@@ -50,6 +51,18 @@ function ShadeLine({
     </span>
   );
 }
+/** A row on a tall frame says so the moment it stands that high: how many panels, and who signs it. */
+function TallLine({ numbers: { tall }, ...said }: Parameters<typeof ShadeLine>[0]) {
+  const wordsOf = useLineWords(said);
+  if (tall === null) return null;
+  return (
+    <span className="hg-row-shade" data-clear="false" role="status">
+      <ShellGlyph name="alert-triangle" size="sm" tone="current" />
+      {wordsOf({ kind: 'engineer', ...tall }, false)}
+    </span>
+  );
+}
+
 /** The shortest day of each half of the world; the year is never shown. */
 const DECEMBER = '2026-12-21';
 const JUNE = '2026-06-21';
@@ -112,6 +125,7 @@ export function StudioRowNumbers({
       <div className="hg-row-numbers-foot">
         <Switch checked={numbers.forAll} label={panel.rowForAll} onChange={moves.useForAll} />
         <ShadeLine {...{ numbers, units }} words={panel} />
+        <TallLine {...{ numbers, units }} words={panel} />
       </div>
     </section>
   );

@@ -1,5 +1,5 @@
 import { savedPoint } from './ground';
-import { cellPlace, cellsOf, filledCells, type RowLay } from './panel-rows';
+import { cellPlace, cellsOf, columnOf, filledCells, type RowLay } from './panel-rows';
 import type { PanelRow } from './panels';
 
 /**
@@ -8,12 +8,6 @@ import type { PanelRow } from './panels';
  */
 
 type RowBody = Omit<PanelRow, 'id'>;
-
-/** A panel's place along its row, the second side of a tent read the first side's way. */
-const columnOf = (row: RowBody, lay: RowLay, cell: number): number => {
-  const { side, place } = cellPlace(lay, cell);
-  return side === 0 ? place : row.across - 1 - place;
-};
 
 /** The places that go with `gone`: both sides of a tent go together. */
 function withMates(row: RowBody, lay: RowLay, gone: ReadonlySet<number>): ReadonlySet<number> {

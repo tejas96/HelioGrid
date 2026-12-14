@@ -192,8 +192,8 @@ function OfferPage({
  * customer, the one line that must be known first, and the yes.
  */
 function CardFoot({ lines, tucked, ...facts }: CardFacts & { lines: boolean; tucked: boolean }) {
-  const { card, moves, words, phone } = facts;
-  const said = { card, moves, words: words.panel, phone };
+  const { card, moves, words, phone, units } = facts;
+  const said = { card, moves, words: words.panel, phone, units };
   const line = lines || tucked || card.lines.length === 0 ? null : <CardLine {...said} />;
   return (
     <>
@@ -289,7 +289,10 @@ export function StudioPanelsCard({
         ) : (
           <>
             {lines ? (
-              <CardLines {...{ card, moves, words: words.panel }} close={words.closeCard} />
+              <CardLines
+                {...{ card, moves, words: words.panel, units: facts.units }}
+                close={words.closeCard}
+              />
             ) : (
               <OfferPage {...facts} tucked={tucked} onRoof={onRoof} />
             )}

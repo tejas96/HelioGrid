@@ -65,6 +65,8 @@ export const PANEL_CARD_START: PanelCardState = {
 export interface PanelsStepState {
   readonly foot: PanelsFoot | null;
   readonly card: PanelCardState;
+  /** The step was left with its card open: the card comes back as it was. */
+  readonly waits: boolean;
   /** The row in hand; `null` with none. */
   readonly hand: RowHand | null;
   /** The numbers a person filled in for a panel here, by the panel's key: this design's copy alone. */
@@ -74,6 +76,7 @@ export interface PanelsStepState {
 export const PANELS_STEP_START: PanelsStepState = {
   foot: null,
   card: PANEL_CARD_START,
+  waits: false,
   hand: null,
   filled: {},
 };
@@ -131,8 +134,11 @@ export type PanelsStepEvent =
     }
   /** The part on top closes: the picker and the way up go back to what opened them. */
   | { readonly type: 'close' }
-  /** The step left, or its yes said: nothing is open. What was filled in stays for this opening. */
-  | { readonly type: 'reset' };
+  /** A yes said: nothing is open. What was filled in stays for this opening. */
+  | { readonly type: 'reset' }
+  /** Another step taken in hand; and this one again, with its card as it was left. */
+  | { readonly type: 'leave' }
+  | { readonly type: 'card_back' };
 
 function filledAfter(
   filled: PanelsStepState['filled'],
@@ -191,8 +197,16 @@ function footOpened(state: PanelsStepState, event: PanelsStepEvent): PanelsStepS
         ...state,
         foot: { kind: 'card' },
         card: { ...PANEL_CARD_START, on: event.on, changes: event.changes ?? null },
+        waits: false,
         hand: null,
       };
+    case 'card_back':
+      return { ...state, foot: { kind: 'card' }, waits: false, hand: null };
+    case 'leave':
+      // The roof or a thing changes under it: the card opens on its offer, with what was chosen on it.
+      return cardStands(state.foot)
+        ? { ...state, foot: null, card: { ...state.card, page: 'offer' }, waits: true, hand: null }
+        : footOpened(state, { type: 'reset' });
     case 'open_way_up':
       return {
         ...state,
@@ -236,7 +250,7 @@ function footOpened(state: PanelsStepState, event: PanelsStepEvent): PanelsStepS
     case 'reset':
       return state.foot === null && state.hand === null
         ? state
-        : { ...state, foot: null, card: PANEL_CARD_START, hand: null };
+        : { ...state, foot: null, card: PANEL_CARD_START, waits: false, hand: null };
     default:
       return null;
   }

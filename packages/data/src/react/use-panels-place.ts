@@ -1,15 +1,18 @@
 'use client';
 import {
   type EmptyPlace,
+  kindHeld,
   objectKindOf,
   objectsOf,
   type PanelFault,
   type PanelKind,
   type PanelRow,
   type PanelsStepState,
+  panelsOf,
   type RoofWay,
   type RowDraft,
   type RowGround,
+  roofKindOf,
   type StudioDocument,
   takenOutCount,
 } from '@heliogrid/domain';
@@ -40,6 +43,15 @@ const NO_KINDS: readonly PanelKind[] = [];
 const askOn = (document: StudioDocument, on: string): RoofAsk =>
   roofAsksOf(document, {}).find((ask) => ask.on === on) ?? { on, hold: null, lie: 'house' };
 
+/** A stair room's top with nothing on it, as it would be laid. */
+function stairTopAsk(document: StudioDocument, on: string): RoofAsk | null {
+  const roof = document.roofs.find(({ id }) => id === on);
+  const taken = panelsOf(document).rows.some((row) => row.on === on);
+  return roof === undefined || taken || roofKindOf(roof) !== 'stair_room'
+    ? null
+    : askOn(document, on);
+}
+
 /** The place pressed, with what it is read against; `null` while nothing is asked. */
 export function usePlaceAsked(
   state: PanelsStepState,
@@ -53,8 +65,8 @@ export function usePlaceAsked(
     // The panel that stands on this roof, else the one the step lays with.
     const stands = rows.find((row) => row.on === foot.on)?.kind;
     const held = kinds.find(({ id }) => id === stands);
-    const kind =
-      held ?? (own === null || !panelSized(own) ? null : panelKindFrom(own, undefined, own.key));
+    const fresh = own === null || !panelSized(own) ? null : panelKindFrom(own, own.key);
+    const kind = held ?? (fresh === null ? null : (kindHeld(document, fresh) ?? fresh));
     return kind === null ? null : { foot, rows, kinds, kind, ask: askOn(document, foot.on) };
   }, [foot, document, own]);
 }
@@ -68,9 +80,16 @@ export interface PanelsPlace {
 }
 
 /** The layouts the open reason's button is worked out from. */
-export function useWhyWants(ground: PanelGround | null, asked: PlaceAsked | null) {
+export function useWhyWants(
+  ground: PanelGround | null,
+  asked: PlaceAsked | null,
+  document: StudioDocument | null,
+) {
   const place = useEmptyPlace(ground, asked);
-  const wants = useMemo(() => whyWantsOf(place, asked), [place, asked]);
+  const wants = useMemo(() => {
+    const topOf = (on: string) => (document === null ? null : stairTopAsk(document, on));
+    return whyWantsOf(place, asked, topOf);
+  }, [place, asked, document]);
   return useMemo(() => ({ place, wants }), [place, wants]);
 }
 

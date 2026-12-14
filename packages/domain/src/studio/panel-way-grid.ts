@@ -174,12 +174,20 @@ interface Reached {
 }
 
 /** Each square beside one, reached through it where that is cheaper than before. */
-function stepOn(grid: WayGrid, at: Reached, i: number, stands: (panel: number) => boolean): void {
+function stepOn(
+  grid: WayGrid,
+  at: Reached,
+  i: number,
+  stands: (panel: number) => boolean,
+  stays: (panel: number) => boolean,
+): void {
   const here = new Set(panelsAt(grid, i, stands));
   const spent = at.cost[i] as number;
   for (const beside of besideOf(grid, i)) {
     if (grid.shut[beside] === 1) continue;
-    const then = spent + panelsAt(grid, beside, stands).filter((panel) => !here.has(panel)).length;
+    const there = panelsAt(grid, beside, stands);
+    if (there.some(stays)) continue;
+    const then = spent + there.filter((panel) => !here.has(panel)).length;
     const known = at.cost[beside] as number;
     if (known !== NONE && known <= then) continue;
     at.cost[beside] = then;
@@ -191,13 +199,14 @@ function stepOn(grid: WayGrid, at: Reached, i: number, stands: (panel: number) =
 
 /**
  * The shortest way from where a person gets to a goal, counted in the panels that would have to go:
- * those panels, or `null` where no way leads there at all.
+ * those panels, or `null` where no way leads there at all. No way leads through a panel that `stays`.
  */
 export function panelsOnWay(
   grid: WayGrid,
   from: Uint8Array,
   goal: ReadonlySet<number>,
   stands: (panel: number) => boolean,
+  stays: (panel: number) => boolean = () => false,
 ): readonly number[] | null {
   const start: number[] = [];
   const cost = new Int32Array(from.length).fill(NONE);
@@ -214,7 +223,7 @@ export function panelsOnWay(
       const i = level[next] as number;
       if (cost[i] !== spent) continue;
       if (goal.has(i)) return takenOn(grid, at.before, i, stands);
-      stepOn(grid, at, i, stands);
+      stepOn(grid, at, i, stands, stays);
     }
   }
   return null;

@@ -89,7 +89,10 @@ const LIES: Readonly<
   },
   east_west: { long: /*i18n*/ { id: 'East and west' }, short: /*i18n*/ { id: 'East and west' } },
   sun: { long: /*i18n*/ { id: 'Rows to true south' }, short: /*i18n*/ { id: 'True south' } },
-  block: { long: /*i18n*/ { id: 'One flat block' }, short: /*i18n*/ { id: 'Flat block' } },
+  block: {
+    long: /*i18n*/ { id: 'Low rows, close together' },
+    short: /*i18n*/ { id: 'Low and close' },
+  },
 };
 /** Below the equator the sun stands in the north. */
 const NORTH = { long: /*i18n*/ { id: 'Rows to true north' }, short: /*i18n*/ { id: 'True north' } };
@@ -127,7 +130,7 @@ const MADE = {
 const WAY_UP = {
   title: /*i18n*/ { id: 'Where people come up' },
   why: /*i18n*/ { id: 'Nobody knows where people come up on this roof.' },
-  show: /*i18n*/ { id: 'Show it' },
+  show: /*i18n*/ { id: 'Mark it' },
   tap: /*i18n*/ { id: 'Tap the roof where people come up.' },
   tapShort: /*i18n*/ { id: 'Tap where people come up' },
   looking: /*i18n*/ { id: 'Looking for the way to each panel…' },
