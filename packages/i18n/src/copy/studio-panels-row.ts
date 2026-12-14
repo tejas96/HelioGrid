@@ -1,0 +1,92 @@
+import type { TranslatedText } from '@heliogrid/contracts';
+import type { CompassWay, ObjectKind } from '@heliogrid/domain';
+import type { Translator } from '../runtime';
+import { nameInLine } from './in-line';
+
+type T = Translator['t'];
+
+/** A row in hand (`T-M05-004`, S23 to S27): its bar, its − and +, its distances and why it stopped. */
+const ROW = {
+  of: /*i18n*/ { id: 'Row of {count}' },
+  figures: /*i18n*/ { id: '{kwp} kWp, {tilt}°' },
+  panels: /*i18n*/ { id: 'Take panels out or put them in' },
+  other: /*i18n*/ { id: 'Use another panel' },
+  turn: /*i18n*/ { id: 'Turn 90°' },
+  copy: /*i18n*/ { id: 'Copy' },
+  split: /*i18n*/ { id: 'Split in two' },
+  lock: /*i18n*/ { id: 'Lock' },
+  delete: /*i18n*/ { id: 'Delete the row' },
+  letGo: /*i18n*/ { id: 'Let the row go' },
+  touch: /*i18n*/ { id: 'Tap − to take a panel out, + to put one in' },
+  touchShort: /*i18n*/ { id: 'Tap − or + on the roof' },
+  done: /*i18n*/ { id: 'Done' },
+  takeOut: /*i18n*/ { id: 'Take panel {number} out' },
+  putIn: /*i18n*/ { id: 'Put panel {number} in' },
+  longer: /*i18n*/ { id: 'Add a panel at this end' },
+  drag: /*i18n*/ { id: 'Drag the row. Tap a distance to type it.' },
+  dragShort: /*i18n*/ { id: 'Tap a distance to type it' },
+  type: /*i18n*/ { id: 'Type the distance: {length}' },
+  distance: /*i18n*/ { id: 'Distance' },
+  closeDistance: /*i18n*/ { id: 'Close the distance' },
+  facing: /*i18n*/ { id: '{degrees}° {way}' },
+  raise: /*i18n*/ { id: 'Raise the row' },
+} as const;
+
+const STOP = {
+  no_panels: /*i18n*/ { id: 'This roof takes no panels.' },
+  off: /*i18n*/ { id: 'The row stops here. This is the edge of the roof.' },
+  edge: /*i18n*/ { id: 'The row stops here. This is the edge gap.' },
+  row: /*i18n*/ { id: 'The row stops here. Another row is in the way.' },
+  free: /*i18n*/ { id: 'The row stops here. You keep this place free.' },
+  thing: /*i18n*/ { id: 'The row stops here. In the way: {thing}.' },
+  opens: /*i18n*/ { id: 'The row stops here. This must open to the sky: {thing}.' },
+  locked: /*i18n*/ { id: 'This row is locked.' },
+  no_room: /*i18n*/ { id: 'There is no free place for it on this roof.' },
+  fewer: /*i18n*/ { id: 'Fewer of these panels fit in this place.' },
+} as const;
+
+/** The eight ways as a compass writes them. */
+const SHORT_WAY: Readonly<Record<CompassWay, { id: string }>> = {
+  north: /*i18n*/ { id: 'N' },
+  north_east: /*i18n*/ { id: 'NE' },
+  east: /*i18n*/ { id: 'E' },
+  south_east: /*i18n*/ { id: 'SE' },
+  south: /*i18n*/ { id: 'S' },
+  south_west: /*i18n*/ { id: 'SW' },
+  west: /*i18n*/ { id: 'W' },
+  north_west: /*i18n*/ { id: 'NW' },
+};
+
+export function studioPanelsRowWords(t: T, kindName: (kind: ObjectKind) => TranslatedText) {
+  return {
+    rowOf: (count: number) => t(ROW.of, { count }),
+    rowFigures: (kwp: string, tilt: string) => t(ROW.figures, { kwp, tilt }),
+    rowPanels: t(ROW.panels),
+    rowOther: t(ROW.other),
+    rowTurn: t(ROW.turn),
+    rowCopy: t(ROW.copy),
+    rowSplit: t(ROW.split),
+    rowLock: t(ROW.lock),
+    rowDelete: t(ROW.delete),
+    rowLetGo: t(ROW.letGo),
+    rowTouch: (short: boolean) => t(short ? ROW.touchShort : ROW.touch),
+    rowDone: t(ROW.done),
+    rowSpot: (cell: number | 'first' | 'last', filled: boolean) => {
+      if (typeof cell !== 'number') return t(ROW.longer);
+      return t(filled ? ROW.takeOut : ROW.putIn, { number: cell + 1 });
+    },
+    rowDrag: (short: boolean) => t(short ? ROW.dragShort : ROW.drag),
+    rowType: (length: string) => t(ROW.type, { length }),
+    rowDistanceTitle: t(ROW.distance),
+    rowDistanceClose: t(ROW.closeDistance),
+    /** "188° S": which way the row's low edge looks. */
+    rowFacing: (degrees: string, way: CompassWay) =>
+      t(ROW.facing, { degrees, way: t(SHORT_WAY[way]) }),
+    rowRaise: t(ROW.raise),
+    rowStop: (why: keyof typeof STOP, thing: ObjectKind | null, opens: boolean): TranslatedText => {
+      if (why !== 'thing' && why !== 'opens') return t(STOP[why]);
+      if (thing === null) return t(STOP.row);
+      return t(opens ? STOP.opens : STOP.thing, { thing: nameInLine(kindName(thing)) });
+    },
+  };
+}

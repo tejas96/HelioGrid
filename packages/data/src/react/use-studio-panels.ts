@@ -7,11 +7,12 @@ import type {
   RoofFacts,
   RoofScene,
   StudioDocument,
+  StudioView,
 } from '@heliogrid/domain';
 import { useMemo } from 'react';
 import type { PanelsDrawn } from './panels-drawn';
 import type { ChangeAt, PanelsScreen } from './panels-screen-view';
-import { panelsDrawnOf } from './panels-shown';
+import { panelsDrawnOf, rowsStanding, withCuts } from './panels-shown';
 import { usePanelCheck } from './use-panel-check';
 import { usePanelDesign } from './use-panel-design';
 import { usePanelsStep } from './use-panels-step';
@@ -37,6 +38,7 @@ export function useStudioPanels(input: {
   readonly site: Parameters<typeof usePanelDesign>[0]['site'];
   readonly pin: Coordinate | null;
   readonly steps: StepsInHand;
+  readonly view: StudioView;
   readonly leadsBack: boolean;
   readonly changeAt: (at: ChangeAt) => void;
   readonly comeBack: () => void;
@@ -50,7 +52,11 @@ export function useStudioPanels(input: {
   });
   const latitude = input.pin?.latitude ?? 0;
   const faults = usePanelCheck({ document, facts: input.facts, panel: formats.panels, latitude });
+  const { withPanels } = steps;
+  const onScreen = withPanels ? shown : null;
+  const stands = useMemo(() => rowsStanding(onScreen, scene), [onScreen, scene]);
   const { screen, offer } = usePanelsStep({
+    ...{ stands, shown: onScreen, flat: input.view === 'top', pin: input.pin },
     ...{ document, latest: input.latest, change: input.change, here, editable: input.editable },
     ...{ ground, scene, sun, facts: formats.panels, roofFacts: input.facts },
     subject: opened?.subject ?? null,
@@ -58,10 +64,16 @@ export function useStudioPanels(input: {
     ...{ southern: latitude < 0, faults, leadsBack: input.leadsBack },
     ...{ changeAt: input.changeAt, comeBack: input.comeBack },
   });
-  const { withPanels } = steps;
-  const drawn = useMemo(
-    () => panelsDrawnOf(withPanels ? shown : null, scene, offer, faults),
-    [withPanels, shown, scene, offer, faults],
+  const { hand, card, kind, roofs, ways, cut } = offer;
+  const inHand = hand?.row.id ?? null;
+  const steady = useMemo(
+    () => panelsDrawnOf(onScreen, scene, stands, { card, kind, roofs, ways, cut }, inHand, faults),
+    [onScreen, scene, stands, card, kind, roofs, ways, cut, inHand, faults],
   );
+  const drawn = useMemo((): PanelsDrawn => {
+    if (hand === null) return { ...steady, hand };
+    const [row = hand.row] = withCuts([hand.row], faults);
+    return { ...steady, hand: { ...hand, row } };
+  }, [steady, hand, faults]);
   return { screen, drawn };
 }

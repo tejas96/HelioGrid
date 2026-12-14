@@ -1,6 +1,5 @@
 import {
   type History,
-  historyAfter,
   kindHeld,
   kwpShown,
   objectSpotAt,
@@ -22,6 +21,7 @@ import {
 import { aKey } from '../client/creation-key';
 import { type PanelOffered, panelKindFrom } from './panel-kind-of';
 import { choiceOf } from './panels-asks';
+import type { PanelsCommit } from './panels-commit';
 import type { CardAsks } from './use-card-asks';
 import type { CardNow } from './use-panel-card';
 
@@ -31,13 +31,11 @@ export interface PlaceContext {
   readonly state: PanelsStepState;
   readonly dispatch: (event: PanelsStepEvent) => void;
   readonly latest: { readonly current: History<StudioDocument> | null };
-  readonly change: (next: History<StudioDocument>) => boolean;
+  readonly commit: PanelsCommit;
   readonly asks: CardAsks;
   readonly card: CardNow | null;
   readonly panel: PanelOffered | null;
   readonly scene: RoofScene;
-  /** A change past a limit of the design: it is full. */
-  readonly setFull: (full: boolean) => void;
 }
 
 /** What the card chose for a roof, as the design keeps it. */
@@ -92,15 +90,7 @@ const filledNames = (state: PanelsStepState, panel: PanelOffered) =>
   Object.keys(state.filled[panel.key] ?? {}) as PanelKind['filledIn'];
 
 export function placeMoves(context: PlaceContext) {
-  const { dispatch, latest, change, setFull } = context;
-  /** One change of the design; `null`: past a limit. */
-  const commit = (make: (now: StudioDocument) => StudioDocument | null): boolean => {
-    const at = latest.current;
-    if (at === null) return false;
-    const next = make(at.present);
-    setFull(next === null);
-    return next !== null && change(historyAfter(at, next));
-  };
+  const { dispatch, latest, commit } = context;
   return {
     place: () => {
       const at = latest.current;
@@ -121,6 +111,5 @@ export function placeMoves(context: PlaceContext) {
       if (spot === null || on === undefined) return false;
       return commit((now) => wayUpSet(now, on.id, spot.at, aKey()));
     },
-    commit,
   };
 }

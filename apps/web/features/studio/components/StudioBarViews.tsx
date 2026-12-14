@@ -157,6 +157,21 @@ function noteMessages(facts: BarFacts): BarView[] {
       }),
     );
   }
+  // Why the row in hand went no further, and the one way to have it there all the same.
+  const stop = studio.panels.row?.stop ?? null;
+  if (stop !== null) {
+    const { rowMoves } = studio.panels;
+    notes.push(
+      message('row-stop', {
+        tone: 'warning',
+        line: words.panel.rowStop(stop.why, stop.kind, stop.opens),
+        ...(stop.raises
+          ? { act: { label: words.panel.rowRaise, onPress: rowMoves.raiseOver } }
+          : {}),
+        onClose: rowMoves.stopSeen,
+      }),
+    );
+  }
   if (studio.pictureUpdated) {
     // Closing it is the Checked it held.
     notes.push(

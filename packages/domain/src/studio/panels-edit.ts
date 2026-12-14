@@ -33,6 +33,18 @@ const sameKind = (a: PanelKind, b: PanelKind): boolean =>
 export const kindHeld = (document: StudioDocument, kind: PanelKind): PanelKind | null =>
   panelsOf(document).kinds.find((held) => sameKind(held, kind)) ?? null;
 
+/**
+ * The design with a panel it names beside those it uses: the ones no row and no roof names any more
+ * make room; `null` where it names as many as it may.
+ */
+export function kindNamed(document: StudioDocument, kind: PanelKind): StudioDocument | null {
+  const panels = panelsOf(document);
+  if (panels.kinds.some(({ id }) => id === kind.id)) return document;
+  const used = new Set([...panels.rows, ...panels.setups].map((one) => one.kind));
+  const kinds = [...panels.kinds.filter(({ id }, i) => i === 0 || used.has(id)), kind];
+  return kinds.length > PANEL_KINDS_MAX ? null : { ...document, panels: { ...panels, kinds } };
+}
+
 /** A layout said yes to. */
 export interface PanelsLaid {
   /** Its panel, under the id its rows name. */

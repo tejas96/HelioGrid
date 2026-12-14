@@ -1,6 +1,8 @@
 'use client';
 import type { StepInHand, StudioView } from '@heliogrid/domain';
 import { useMemo, useState } from 'react';
+import type { RowInBar } from './row-hand-view';
+import { objectsHolderOf } from './size-card';
 import { roofStepLeft } from './studio-undo-back';
 import { measureClears } from './studio-views';
 import { type StepsInHand, stepTaken } from './use-step-in-hand';
@@ -11,6 +13,10 @@ import { useStudioPanels } from './use-studio-panels';
 type Objects = Parameters<typeof useStudioObjects>[0];
 type Panels = Parameters<typeof useStudioPanels>[0];
 type Measure = Parameters<typeof useStudioMeasure>[0];
+
+/** What holds a number in the Panels step: a distance of the row in hand. */
+const rowHolderOf = (row: RowInBar | null): string | null =>
+  row === null || row.typing === null ? null : `row:${row.id}:${row.typing.side}`;
 
 /**
  * The steps after the roof — the objects, then the panels — with Measure, which every step has, and
@@ -64,6 +70,8 @@ export function useLaterSteps(
     setLeadsBack(false);
     take(next);
   };
+  /** The Objects step's state while it is in hand. */
+  const objectsInHand = steps.step === 'objects' ? objects.screen.state : null;
   const { cutCount } = panels.screen;
   const rail = useMemo(
     () =>
@@ -75,7 +83,9 @@ export function useLaterSteps(
   return {
     ...{ objects, panels, measure, toStep, rail },
     stepBack: () => objects.screen.moves.back() || panels.screen.moves.back(),
-    /** The Objects step's state while it is in hand. */
-    objectsInHand: steps.step === 'objects' ? objects.screen.state : null,
+    ...{
+      objectsInHand,
+      numberHolder: objectsHolderOf(objectsInHand) ?? rowHolderOf(panels.screen.row),
+    },
   };
 }

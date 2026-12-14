@@ -1,6 +1,5 @@
 'use client';
 import {
-  type PanelsDrawn,
   type PlanShown,
   type SceneLightView,
   type StudioPicture,
@@ -19,6 +18,7 @@ import { GroundTint } from './ground-tint';
 import type { MeasureInScene } from './measure-in-scene';
 import type { ObjectsInScene } from './objects-bar-note';
 import { ObjectsFollower } from './objects-follower';
+import type { PanelsInScene } from './panels-in-scene';
 import { StudioCameraRig, type StudioDrive } from './StudioCameraRig';
 import { drawnSide } from './StudioLidarCompare';
 import { type LidarLayerShown, StudioLidarLayer } from './StudioLidarLayer';
@@ -58,7 +58,7 @@ export interface StudioSceneProps {
   /** What stands on and round the roof (`T-M05-003`), and the picked thing's Sun label. */
   objects: ObjectsInScene;
   /** The design's panels (`T-M05-004`), placed and offered. */
-  panels: PanelsDrawn;
+  panels: PanelsInScene;
   /** Measure's marks, in every step and view; `null` while Measure is off. */
   measure: MeasureInScene | null;
   /** The room the bars take at the top and the foot, in CSS pixels: the view frames the rest. */
@@ -303,7 +303,7 @@ export function StudioScene({
               </group>
             )}
             <group userData={objects.flat ? undefined : drawnSide}>
-              <StudioPanels {...{ drawn: panels, flat: objects.flat, still, palette }} />
+              <StudioPanels {...panels} {...{ flat: objects.flat, still, palette }} />
             </group>
             <ObjectsFollower nodes={objects.nodes} objects={objects} screen={screen} free={free} />
             <MeasureMark measure={measure} palette={palette} />

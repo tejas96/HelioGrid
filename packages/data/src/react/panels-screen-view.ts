@@ -13,6 +13,7 @@ import type {
 import type { PanelCardView } from './panel-card-view';
 import type { PanelCutView } from './panel-cut-view';
 import type { PanelOffered } from './panel-kind-of';
+import type { RowInBar, RowMoves } from './row-hand-view';
 import type { PanelMark } from './use-panel-catalog';
 
 /**
@@ -128,8 +129,11 @@ export interface PanelsMoves {
   readonly openWayUp: () => void;
   /** A roof with no panel stays so: the studio asks no more. */
   readonly leaveEmpty: (roof: string) => void;
-  /** A tap on the model; `true` when the step used it. */
-  readonly tapAt: (sight: SightAt) => boolean;
+  /**
+   * A tap on the model, and what lies within a finger round it (none of a mouse); `true` when the
+   * step used it.
+   */
+  readonly tapAt: (sight: SightAt, near: readonly SightAt[]) => boolean;
   readonly openPicker: () => void;
   readonly pickPanel: (key: string) => void;
   readonly pickerPage: (page: PanelPickerPage) => void;
@@ -171,6 +175,9 @@ export interface PanelsScreen {
   /** Another step was opened from here: *Back to Panels* stands there. */
   readonly leadsBack: boolean;
   readonly wayUp: WayUpShown | null;
+  /** The row in hand; `null` with none. */
+  readonly row: RowInBar | null;
+  readonly rowMoves: RowMoves;
   /** The company's catalog holds no panel at all, or could not be read. */
   readonly catalog: 'coming' | 'stocked' | 'empty' | 'failed';
   readonly total: PanelsTotal;

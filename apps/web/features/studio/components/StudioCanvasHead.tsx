@@ -13,7 +13,7 @@ import { StudioLidarRows } from './StudioLidarRows';
 import type { ChipLineUp } from './StudioLineUpTag';
 import { MeasureHint } from './StudioMeasurePill';
 import { useMoving } from './StudioMoving';
-import { StudioObjectLength } from './StudioObjectLength';
+import { StudioObjectLength, StudioRowDistance } from './StudioObjectLength';
 import { StudioPictureCards } from './StudioPictureCards';
 import { StudioPictureChip } from './StudioPictureChip';
 import { pictureDataOf } from './StudioPictureData';
@@ -219,7 +219,7 @@ function HeadLengthBox({ studio, words }: { studio: SteadyStudio; words: StudioC
       ),
     // The Objects step's gap box stands where the roof's length box does (`T-M05-003`, frame 7).
     objects: () => <StudioObjectLength studio={studio} words={words} />,
-    panels: () => null,
+    panels: () => <StudioRowDistance studio={studio} words={words} />,
   };
   return box[studio.step]();
 }

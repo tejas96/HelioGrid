@@ -22,6 +22,7 @@ import {
   plainBoxOf,
 } from './panel-meshes';
 import { StudioPanelsFloor } from './StudioPanelsFloor';
+import { type RowMarksFacts, StudioRowMarks } from './StudioRowMarks';
 
 /**
  * The design's panels in the scene (`T-M05-004`, plan §10): placed ones with their frames and plain
@@ -159,6 +160,7 @@ export const StudioPanels = memo(function StudioPanels({
   flat,
   still,
   palette,
+  marks,
 }: {
   drawn: PanelsDrawn;
   /** The top view: every panel lies on the map. */
@@ -166,27 +168,57 @@ export const StudioPanels = memo(function StudioPanels({
   /** The device asks for less motion. */
   still: boolean;
   palette: ThemePalette;
+  /** What the marks round the row in hand say and do. */
+  marks: Pick<RowMarksFacts, 'units' | 'words' | 'moves' | 'layer'>;
 }) {
   const materials = usePanelMaterials(palette);
   const shapes = usePanelShapes();
+  const look = { flat, materials, shapes };
+  const { rows, hand } = drawn;
+  const inHand = hand?.row ?? null;
+  // A row in hand is drawn on its own: the others stay as they are while it moves.
+  const held = useMemo(() => (inHand === null ? NO_ROWS : [inHand]), [inHand]);
+  return (
+    <group name="panels">
+      <StudioPanelsFloor {...{ drawn, flat, still, palette }} layer={marks.layer} />
+      <PanelRows rows={rows} {...look} />
+      <PanelRows rows={held} {...look} />
+      {hand === null ? null : <StudioRowMarks {...{ hand, flat, palette, ...marks }} />}
+    </group>
+  );
+});
+
+const NO_ROWS: readonly PanelRowShown[] = [];
+
+/** Some rows with their frames and feet: a few draws for them all, however many there are. */
+const PanelRows = memo(function PanelRows({
+  rows,
+  flat,
+  materials,
+  shapes,
+}: {
+  rows: readonly PanelRowShown[];
+  flat: boolean;
+  materials: ReturnType<typeof usePanelMaterials>;
+  shapes: ReturnType<typeof usePanelShapes>;
+}) {
   const laid = useMemo(() => {
-    const placed = lookedAs(drawn.rows, 'real');
-    const offered = lookedAs(drawn.rows, 'offer');
+    const placed = lookedAs(rows, 'real');
+    const offered = lookedAs(rows, 'offer');
     const flatM = flat ? FLAT_M : null;
     const overM = flat ? FLAT_M + OFFER_OVER_M : null;
     const isCut = (row: PanelRowShown, cell: number) => row.cut.has(cell);
-    const cutOn = drawn.rows.filter((row) => row.cut.size > 0);
+    const cutOn = rows.filter((row) => row.cut.size > 0);
     return {
       placed: panelMatricesOf(placed, THICK_M, flatM),
       offered: panelMatricesOf(offered, THIN_M, overM),
       cut: panelMatricesOf(cutOn, -CUT_OVER_M, flat ? FLAT_M : null, isCut),
-      frames: flat ? [] : frameMatricesOf(drawn.rows),
-      feet: flat ? [] : footMatricesOf(drawn.rows),
+      frames: flat ? [] : frameMatricesOf(rows),
+      feet: flat ? [] : footMatricesOf(rows),
     };
-  }, [drawn, flat]);
+  }, [rows, flat]);
   return (
-    <group name="panels">
-      <StudioPanelsFloor drawn={drawn} flat={flat} still={still} palette={palette} />
+    <>
       <Instances
         geometry={flat ? shapes.face : shapes.box}
         material={flat ? materials.flat : materials.real}
@@ -213,6 +245,6 @@ export const StudioPanels = memo(function StudioPanels({
         shadows
       />
       <Instances geometry={shapes.plain} material={materials.foot} matrices={laid.feet} shadows />
-    </group>
+    </>
   );
 });

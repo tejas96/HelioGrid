@@ -24,6 +24,7 @@ import { useUpright } from '../hooks/use-upright';
 import { footHolderNow, footRefsOf, footRoomKey } from './canvas-foot';
 import { useMeasureInScene } from './measure-in-scene';
 import { useObjectsInScene } from './objects-bar-note';
+import { usePanelsInScene } from './panels-in-scene';
 import { StudioBottomBar } from './StudioBottomBar';
 import type { StudioDrive } from './StudioCameraRig';
 import { StudioCanvasHead } from './StudioCanvasHead';
@@ -95,7 +96,9 @@ export function StudioCanvas({
   const told = useSceneTold(lidar.noteTurn, words.noScene, scene);
   const [crowded, setCrowded] = useState(false);
   const rise = useRef(0);
-  const onKeyDown = useMapKeys(drive, studio.lidar, lidar.turnOf);
+  const onKeyDown = useMapKeys(drive, studio, lidar.turnOf);
+  const marks = useRef<HTMLDivElement>(null);
+  const panelsScene = usePanelsInScene(studio, words, marks);
   const lineUp = useLineUpPress(studio, drive, lidar.turnOf);
   const editable = editing.kind === 'editor';
   const drawing = roofStep.kind === 'drawing';
@@ -118,9 +121,12 @@ export function StudioCanvas({
     drive,
     useMapTap(studio, drive, besideAt, roofMarks),
   );
-  const { fit, rigFit, reveal, frameOn, kept } = useCanvasFrame(studio, footHolder, room, frame);
+  const framed = useCanvasFrame(studio, footHolder, room, frame, drive);
+  const { fit, rigFit, reveal, frameOn, kept } = framed;
   const google = useGoogleCredit(studio, words, aim, drive);
   const footSlot = useFootSlot(phoneFoot);
+
+  const press = withLidarPress(lidarPress, lineUp.press(handlers));
 
   return (
     <StudioFilePick studio={studio} words={words}>
@@ -142,7 +148,7 @@ export function StudioCanvas({
           // The map takes the focus to answer its keys; small in the road view's corner, it is no stop.
           tabIndex={road.view.open === 'big' ? -1 : 0}
           onKeyDown={onKeyDown}
-          {...withLidarPress(lidarPress, lineUp.press(handlers))}
+          {...press}
         >
           <StudioScene
             picture={picture}
@@ -150,7 +156,7 @@ export function StudioCanvas({
             light={light ?? NOON_OVERHEAD}
             palette={palette}
             objects={objectsScene}
-            panels={studio.panelsDrawn}
+            panels={panelsScene}
             measure={measureScene}
             free={room}
             still={still}
@@ -200,6 +206,8 @@ export function StudioCanvas({
           words={words}
           onAway={told.toMap}
         />
+        {/* The marks round a row of panels, over the roof's lines: a press on one is the map's. */}
+        <div ref={marks} className="hg-studio-marks" {...press} />
         {aim !== null ? (
           <StudioLoupe at={aim} studio={studio} units={studio.units} drive={drive} />
         ) : null}

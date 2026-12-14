@@ -97,7 +97,7 @@
 /* The pill at rest: which panel, how many, what size. On a wide screen it stands on the tools' own
    line; a phone has no room there, so it stands over them. */
 @media (width >= 968px) {
-  .hg-studio-bar:has(.hg-panels-pill) {
+  .hg-studio-bar:has(.hg-panels-pill, .hg-row-bar) {
     grid-row: 2 / -1;
     align-self: end;
   }

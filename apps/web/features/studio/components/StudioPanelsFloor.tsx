@@ -4,7 +4,7 @@ import type { ThemePalette } from '@heliogrid/theme';
 import { ShellGlyph } from '@heliogrid/ui';
 import { Html } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
-import { memo, useEffect, useMemo, useRef } from 'react';
+import { memo, type RefObject, useEffect, useMemo, useRef } from 'react';
 import {
   BufferGeometry,
   Color,
@@ -173,8 +173,11 @@ export const StudioPanelsFloor = memo(function StudioPanelsFloor({
   flat,
   still,
   palette,
+  layer,
 }: {
   drawn: PanelsDrawn;
+  /** The page's layer the person's mark is drawn into, over the roof's own lines. */
+  layer: RefObject<HTMLDivElement | null>;
   /** The top view: everything lies on the map. */
   flat: boolean;
   /** The device asks for less motion. */
@@ -193,6 +196,7 @@ export const StudioPanelsFloor = memo(function StudioPanelsFloor({
           key={`${at.east},${at.north}`}
           position={[at.east, flat ? 0 : upM, -at.north]}
           center
+          portal={layer as RefObject<HTMLElement>}
           zIndexRange={MARK_Z}
           pointerEvents="none"
         >

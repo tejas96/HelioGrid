@@ -1,24 +1,34 @@
-import type { PanelsStepEvent, PanelsStepState } from '@heliogrid/domain';
+import type { PanelsFoot, PanelsStepEvent, PanelsStepState, RowHand } from '@heliogrid/domain';
 
-/** The part on top closes, and one step back inside it (`T-M05-004`). */
+/** One step back with the row in hand: its distance, its − and +, then the row itself. */
+const handBack = (hand: RowHand): PanelsStepEvent => {
+  if (hand.typing !== null) return { type: 'row_side', side: null };
+  return hand.mode === 'panels'
+    ? { type: 'row_mode', mode: 'row' }
+    : { type: 'pick_row', row: null };
+};
+
+/** One step back inside the part on top: a panel's numbers, the phone's search, the card's lines. */
+function footBack(foot: PanelsFoot, page: PanelsStepState['card']['page']): PanelsStepEvent {
+  if (foot.kind === 'picker' && foot.picker.page !== 'shelf') {
+    return { type: 'picker_page', page: 'shelf' };
+  }
+  if (foot.kind === 'picker' && foot.picker.searching) return { type: 'search', open: false };
+  if (foot.kind === 'card' && page === 'lines') return { type: 'lines', open: false };
+  return { type: 'close' };
+}
+
+/** The part on top closes, and one step back inside it or with the row in hand (`T-M05-004`). */
 export function footMoves(
-  state: PanelsStepState,
+  { foot, hand, card }: PanelsStepState,
   here: boolean,
   dispatch: (event: PanelsStepEvent) => void,
 ) {
-  const close = () => dispatch({ type: 'close' });
-  /** A panel's numbers, the phone's search, the card's lines; then the part closes. */
   const back = (): boolean => {
-    const { foot } = state;
-    if (!here || foot === null) return false;
-    if (foot.kind === 'picker' && foot.picker.page !== 'shelf') {
-      dispatch({ type: 'picker_page', page: 'shelf' });
-    } else if (foot.kind === 'picker' && foot.picker.searching) {
-      dispatch({ type: 'search', open: false });
-    } else if (foot.kind === 'card' && state.card.page === 'lines') {
-      dispatch({ type: 'lines', open: false });
-    } else close();
+    const step = foot !== null ? footBack(foot, card.page) : hand !== null ? handBack(hand) : null;
+    if (!here || step === null) return false;
+    dispatch(step);
     return true;
   };
-  return { close, back };
+  return { close: () => dispatch({ type: 'close' }), back };
 }

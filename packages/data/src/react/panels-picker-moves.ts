@@ -1,10 +1,19 @@
 import {
+  kindHeld,
+  kindNamed,
   NO_PANEL_FILTER,
+  type PanelKind,
   type PanelsStepEvent,
   type PanelsStepState,
+  panelsIn,
+  type RowStop,
+  rowReplaced,
   wantKept,
 } from '@heliogrid/domain';
-import type { PanelOffered } from './panel-kind-of';
+import { type HandDesign, handReadyOf, rowWithKind } from '@heliogrid/domain/studio-kernel';
+import { aKey } from '../client/creation-key';
+import { type PanelOffered, panelKindFrom } from './panel-kind-of';
+import type { PanelsCommit } from './panels-commit';
 import type { PanelPicker, PanelsMoves } from './panels-screen-view';
 import type { PanelCatalog } from './use-panel-catalog';
 
@@ -17,6 +26,9 @@ export function pickerMoves(context: {
   readonly own: PanelOffered | null;
   readonly picker: PanelPicker | null;
   readonly setChosen: (panel: PanelOffered) => void;
+  readonly commit: PanelsCommit;
+  /** The design as a row of it is changed; `null` before the pin is read. */
+  readonly design: Omit<HandDesign, 'document'> | null;
 }): Pick<
   PanelsMoves,
   | 'openPicker'
@@ -33,7 +45,7 @@ export function pickerMoves(context: {
 > {
   const { state, dispatch, catalog, own, picker, setChosen } = context;
   return {
-    openPicker: () => dispatch({ type: 'open_picker', picked: own?.key ?? null }),
+    openPicker: () => dispatch({ type: 'open_picker', picked: own?.key ?? null, row: null }),
     pickPanel: (key) => dispatch({ type: 'pick_panel', key }),
     pickerPage: (page) => dispatch({ type: 'picker_page', page }),
     filter: (to) => dispatch({ type: 'filter', to }),
@@ -50,6 +62,12 @@ export function pickerMoves(context: {
     usePanel: () => {
       const picked = picker?.picked ?? null;
       if (picked === null || !picked.sized) return;
+      const row = state.foot?.kind === 'picker' ? state.foot.row : null;
+      if (row !== null) {
+        dispatch({ type: 'close' });
+        if (context.design !== null) givePanel(context, row, picked, context.design);
+        return;
+      }
       setChosen(picked);
       // A size typed and a number a person set stay; one worked out from the need is worked out again.
       dispatch({ type: 'want', want: wantKept(state.card.want) });
@@ -57,4 +75,30 @@ export function pickerMoves(context: {
     },
     panelAdded: (key) => dispatch({ type: 'pick_panel', key }),
   };
+}
+
+/** Another panel for one row: in its place, as long as it fits there; said where it is shorter. */
+function givePanel(
+  { dispatch, commit, state }: Parameters<typeof pickerMoves>[0],
+  id: string,
+  panel: PanelOffered,
+  design: Omit<HandDesign, 'document'>,
+): void {
+  const fresh = panelKindFrom(panel, undefined, aKey());
+  const filledIn = Object.keys(state.filled[panel.key] ?? {}) as PanelKind['filledIn'];
+  let stop: RowStop | null = null;
+  commit((now) => {
+    const kind = kindHeld(now, { ...fresh, filledIn }) ?? { ...fresh, filledIn };
+    const named = kindNamed(now, kind);
+    const ready = named === null ? null : handReadyOf({ ...design, document: named }, id);
+    if (named === null || ready === null) return null;
+    const { row } = rowWithKind(ready, kind.id);
+    if (row.kind !== kind.id) {
+      stop = { why: 'no_room', with: null };
+      return now;
+    }
+    if (panelsIn(row) < panelsIn(ready.row)) stop = { why: 'fewer', with: null };
+    return rowReplaced(named, id, [row]);
+  });
+  dispatch({ type: 'row_stop', stop });
 }

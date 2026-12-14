@@ -178,7 +178,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const here = roadViewHasPlace(view, lidarView.on);
   const road = useRoadView({ document, latest, change, editable, here, picture, pin, site, model });
   const draw = drawOf(sheet, toView, lidarAct, roof.moves);
-  const { objects, panels, measure, toStep, rail, stepBack, objectsInHand } = useLaterSteps({
+  const { objects, panels, measure, toStep, rail, stepBack, ...later } = useLaterSteps({
     ...{ designId, formats, opened, document, latest, change, editable, site, pin, shown, facts },
     ...{ designFull: full, closeFull, scene: model.scene, steps, lidarAct, view },
     toRoof: draw,
@@ -188,7 +188,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     openRoof: (id) =>
       sheet.moves.openRoof(latest.current?.present.roofs.findIndex((roof) => roof.id === id) ?? -1),
   });
-  const numbers = roof.numbersNow(roofSheet, sheet.state.sheetPart, objectsInHand);
+  const numbers = roof.numbersNow(roofSheet, sheet.state.sheetPart, later.numberHolder);
   const skyFacts = useMemo(() => skyFactsOf(opening.plainSky.read), [opening.plainSky.read]);
   const place = roofPlaceMoves({ latest, step, act, facts });
   const faces = studioFacesMoves({
@@ -238,7 +238,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     panelsFoot: panels.screen.footOpen,
     measuring: measure.screen.on,
   });
-  const heldView = useHeldView(fit, roofStep, panel.view.panel, sheetOpen, objectsInHand);
+  const heldView = useHeldView(fit, roofStep, panel.view.panel, sheetOpen, later.objectsInHand);
   return {
     read,
     document,

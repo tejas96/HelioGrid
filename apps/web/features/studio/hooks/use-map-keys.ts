@@ -14,20 +14,31 @@ const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
 /**
  * The map's keys while it has the focus, as a map's: the arrows move it, and plus and minus zoom.
  * In LiDAR, with a roof's sheet open for a person who may edit, the arrows move its building
- * 10 cm the way they point on the screen, as the sheet's own arrows do. A key held with Ctrl, Cmd
+ * 10 cm the way they point on the screen, as the sheet's own arrows do; with a row of panels in hand
+ * they move that row as far, and with Shift a centimetre (`T-M05-004`, G18). A key held with Ctrl, Cmd
  * or Alt is the browser's, never the map's.
  */
 export function useMapKeys(
   drive: RefObject<StudioDrive | null>,
-  lidar: StudioScreen['lidar'],
+  { lidar, panels }: Pick<StudioScreen, 'lidar' | 'panels'>,
   turnOf: () => number,
 ) {
+  /** What is in hand takes the arrow first; with nothing in hand the map moves. */
+  const arrowed = (
+    [east, north]: readonly [number, number],
+    fine: boolean,
+    controls: StudioDrive,
+  ) => {
+    const turn = turnOf();
+    if (lidar.moves.arrow(east, north, turn)) return;
+    if (!panels.rowMoves.nudge(east, north, turn, fine)) controls.nudge(east, north);
+  };
   return (event: KeyboardEvent<HTMLElement>) => {
     const controls = drive.current;
     if (controls === null || event.ctrlKey || event.metaKey || event.altKey) return;
     const arrow = ARROWS[event.key];
     if (arrow !== undefined) {
-      if (!lidar.moves.arrow(arrow[0], arrow[1], turnOf())) controls.nudge(arrow[0], arrow[1]);
+      arrowed(arrow, event.shiftKey, controls);
     } else if (event.key === '+' || event.key === '=') controls.zoomIn();
     else if (event.key === '-' || event.key === '_') controls.zoomOut();
     else return;

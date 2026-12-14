@@ -4,10 +4,12 @@ import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import type { GroundBox } from '../components/camera-poses';
 import type { FrameKept } from '../components/camera-reveal';
 import { panelFrames } from '../components/canvas-foot';
+import type { StudioDrive } from '../components/StudioCameraRig';
 import type { ChromeRoom } from './use-chrome-room';
 import { useFacesFrame } from './use-faces-frame';
 import { useNewestFrame, useSheetFraming } from './use-newest-frame';
 import { usePanelsFrame } from './use-panels-frame';
+import { useRowFrame } from './use-row-frame';
 import { useFrameFit } from './use-studio-slices';
 import { useThingReveal } from './use-thing-reveal';
 
@@ -24,6 +26,7 @@ export function useCanvasFrame(
   footHolder: FootHolder,
   room: ChromeRoom,
   frame: RefObject<HTMLElement | null>,
+  drive: RefObject<StudioDrive | null>,
 ) {
   const { roofStep } = studio;
   // Past the Roof step the camera looks at what stands on the roofs.
@@ -42,8 +45,10 @@ export function useCanvasFrame(
   const facesFrame = useFacesFrame(roofStep, room);
   const sight = useRoadSight(studio.road, studio.view);
   const check = useCheckFrame(studio);
+  const rowClose = useRowFrame(studio, drive);
   const thing = useThingReveal(studio, frame, room.bottom);
-  const panels = usePanelsFrame(footHolder === 'panels', room.bottom, frame);
+  const inPanels = studio.step === 'panels';
+  const panels = usePanelsFrame(inPanels, footHolder === 'panels', room.bottom, frame);
   const frameOn = useNewestFrame([
     sheetFraming,
     typingFrame,
@@ -53,6 +58,7 @@ export function useCanvasFrame(
     studio.own.landed,
     sight?.ask ?? null,
     check?.ask ?? null,
+    rowClose?.ask ?? null,
     thing?.on ?? null,
   ]);
   // A later frame ends the landing, so the camera never flies back to it when that frame clears.
@@ -63,12 +69,14 @@ export function useCanvasFrame(
   }, [frameOn, landed, landingDone]);
   const [fit, roofReveal] = useFrameFit(studio, frameOn, [closed, sheetFraming]);
   const reveal = thing !== null && frameOn === thing.on ? thing : roofReveal;
-  const checked = check !== null && frameOn === check.ask ? check : null;
-  const box = sight !== null && frameOn === sight.ask ? sight.box : (checked?.box ?? null);
+  // Its own box: the road view's house, a thing checked one by one, the row whose panels are changed.
+  const sightBox = sight == null ? null : { ask: sight.ask, box: sight.box, upM: null };
+  const own = [sightBox, check, rowClose].find((each) => each !== null && frameOn === each.ask);
+  const box = own?.box ?? null;
   const near = later;
-  const close = footHolder === 'panels';
+  const close = inPanels;
   // A thing checked is looked at its middle height; every other frame at the roofs' top.
-  const upM = checked?.upM ?? aimHeightOf(studio, later, close);
+  const upM = own?.upM ?? aimHeightOf(studio, later, close);
   const rigFit = useMemo(() => {
     const framed = box === null ? fit : { ...box, upM };
     return framed === null || !near ? framed : { ...framed, upM, near, close };

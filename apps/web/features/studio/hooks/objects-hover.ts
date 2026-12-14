@@ -6,6 +6,7 @@ import { type PointerEvent, type RefObject, useEffect, useRef } from 'react';
 import type { StudioDrive } from '../components/camera-drive';
 import { turnTowards } from '../components/objects-turn-handle';
 import { pointerScaleAt } from '../snap-reach';
+import { sightThrough } from './map-sights';
 import { type SizePress, sizePressed, turnPressed, useThingCursor } from './objects-handle-press';
 
 interface Press {
@@ -15,14 +16,6 @@ interface Press {
 /** A press on a thing's mark — a length's figure — is the mark's own, never the map's. */
 export const onObjectMark = (target: EventTarget | null) =>
   target instanceof Element && target.closest('[data-object-mark]') !== null;
-
-/**
- * The line of sight through a point of the page, at each height; in the top view, where the things
- * lie flat as the roofs do, the same point of the ground at every height.
- */
-export const sightThrough =
-  (drive: RefObject<StudioDrive | null>, x: number, y: number) => (heightM: number) =>
-    drive.current?.groundAt(x, y, drive.current.flat ? 0 : heightM) ?? null;
 
 /**
  * While a kind waits to be placed (`T-M05-003`, frame 7), a mouse over the model carries its glass

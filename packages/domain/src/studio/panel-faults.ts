@@ -112,7 +112,7 @@ function roundMeets(quad: Quad, box: Quad): boolean {
 }
 
 /** A thing's ground with its gap round it: a box on the thing's own turn. */
-function gapBox(object: SiteObject): Quad {
+export function gapBox(object: SiteObject): Quad {
   const size = objectPlanSize({
     kind: objectKindOf(object.kind),
     width: object.width.metres,
@@ -272,4 +272,20 @@ export function panelFaultsOf(input: FaultInput, only?: ReadonlySet<string>): Pa
   return placed.flatMap((each) =>
     only !== undefined && !only.has(each.row.id) ? [] : faultsIn(input, reads, each, near),
   );
+}
+
+/**
+ * The check of one row in hand, ready for every move of a drag: the roofs and the rows that stay are
+ * read once, then each place it is asked about costs that row alone.
+ */
+export function rowCheckOf(input: FaultInput, hand: string): (row: PanelRow) => PanelFault[] {
+  const reads = readsOf(input);
+  const others = (input.document.panels?.rows ?? []).flatMap((row) =>
+    row.id === hand ? [] : (placedRow(input, reads, row) ?? []),
+  );
+  const near = nearOf(others);
+  return (row) => {
+    const placed = placedRow(input, reads, row);
+    return placed === null ? [] : faultsIn(input, reads, placed, near);
+  };
 }

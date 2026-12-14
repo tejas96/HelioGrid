@@ -8,15 +8,18 @@ import {
   type StudioDocument,
 } from '@heliogrid/domain';
 import { rowModelOf, rowSurfaceOf } from '@heliogrid/domain/studio-kernel';
-import type { PanelLook, PanelRowShown, PanelsDrawn, ScenePlate } from './panels-drawn';
-import type { PanelsOnOffer } from './use-panels-step';
+import type { PanelLook, PanelRowShown } from './panel-row-shown';
+import type { PanelsDrawn, ScenePlate } from './panels-drawn';
+import type { PanelsOnOffer } from './panels-on-offer';
 
 /**
  * The design's rows as the scene draws them (`T-M05-004`), in the top view and in 3D: each at its
  * place on screen, on the roof model drawn now. A row whose roof or whose panel is gone is not drawn.
  */
 
-const NO_PANELS_DRAWN: PanelsDrawn = { rows: [], placing: [], walked: [], waysUp: [] };
+const NO_PANELS_DRAWN: Omit<PanelsDrawn, 'hand'> = {
+  ...{ rows: [], placing: [], walked: [], waysUp: [] },
+};
 
 const NO_CUT: ReadonlySet<number> = new Set();
 
@@ -70,7 +73,7 @@ function platesOf(
 }
 
 /** The rows with the panels marked that no longer fit; a row with none is the same object. */
-function withCuts(
+export function withCuts(
   rows: readonly PanelRowShown[],
   faults: readonly PanelFault[],
 ): readonly PanelRowShown[] {
@@ -83,17 +86,47 @@ function withCuts(
   });
 }
 
-/** Everything the scene draws of the step: the design's rows, and what stands on offer. */
+/** One row as it stands now, with its panel of the design; for the one in hand. */
+export function rowStanding(
+  row: PanelRow,
+  shown: StudioDocument,
+  scene: RoofScene,
+): PanelRowShown | null {
+  const kinds = shown.panels?.kinds ?? [];
+  return panelRowsShown([row], kinds, shown, scene, 'real')[0] ?? null;
+}
+
+/** Every placed row as it stands; read by the scene, and by a finger that looks for a panel. */
+export function rowsStanding(
+  shown: StudioDocument | null,
+  scene: RoofScene,
+): readonly PanelRowShown[] {
+  const { rows = [], kinds = [] } = shown?.panels ?? {};
+  return shown === null ? [] : panelRowsShown(rows, kinds, shown, scene, 'real');
+}
+
+/**
+ * Everything the scene draws of the step but the row in hand: the design's rows, and what stands on
+ * offer. It stays the same while a hand drags a row, so no other panel is drawn again for it.
+ */
 export function panelsDrawnOf(
   shown: StudioDocument | null,
   scene: RoofScene,
-  offer: PanelsOnOffer,
+  stands: readonly PanelRowShown[],
+  offer: Omit<PanelsOnOffer, 'hand'>,
+  /** The row in hand, by id: it is drawn as the hand has it. */
+  inHand: string | null,
   faults: readonly PanelFault[],
-): PanelsDrawn {
+): Omit<PanelsDrawn, 'hand'> {
   if (shown === null) return NO_PANELS_DRAWN;
   const { card, kind, roofs, ways } = offer;
-  const { rows = [], kinds = [], safety } = shown.panels ?? {};
-  const placed = card === null ? rows : rows.filter((row) => !roofs.has(row.on));
+  const { rows = [], safety } = shown.panels ?? {};
+  // The roofs a card lays show its offer alone.
+  const gone = new Set([
+    ...(card === null ? [] : rows.filter((row) => roofs.has(row.on)).map(({ id }) => id)),
+    ...(inHand === null ? [] : [inHand]),
+  ]);
+  const placed = gone.size === 0 ? stands : stands.filter(({ id }) => !gone.has(id));
   const topOf = (on: string) =>
     scene.levels[shown.roofs.findIndex((roof) => roof.id === on)]?.topM ?? 0;
   // What stands on offer: the card's layout, or the free places for panels that no longer fit.
@@ -108,9 +141,9 @@ export function panelsDrawnOf(
           scene,
           'offer',
         );
-  const standing = withCuts(panelRowsShown(placed, kinds, shown, scene, 'real'), faults);
+  const standing = withCuts(placed, faults);
   return {
-    rows: [...standing, ...offered],
+    rows: offered.length === 0 ? standing : [...standing, ...offered],
     placing: card?.view.status === 'placing' ? platesOf(roofs, shown, scene) : [],
     walked: (ways ?? []).flatMap((way) =>
       way.strips.map((strip) => ({ strip, upM: topOf(way.on) })),

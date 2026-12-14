@@ -38,7 +38,8 @@ export type {
 } from './panel-card-view';
 export type { PanelCutView } from './panel-cut-view';
 export type { PanelOffered } from './panel-kind-of';
-export type { PanelLook, PanelRowShown, PanelsDrawn, ScenePlate } from './panels-drawn';
+export type { PanelLook, PanelRowShown } from './panel-row-shown';
+export type { PanelsDrawn, ScenePlate } from './panels-drawn';
 export type {
   PanelCard,
   PanelPicker,
@@ -72,6 +73,15 @@ export type {
   SizeCardView,
 } from './roof-step-view';
 export type { RoofsPanelMoves, RoofsPanelView } from './roofs-panel-view';
+export type {
+  ModelLine,
+  RowGrip,
+  RowInBar,
+  RowInScene,
+  RowMoves,
+  RowSpot,
+  RowStopShown,
+} from './row-hand-view';
 export { type SceneShadowMap, sceneShadowBoxOf, sceneShadowMapOf } from './scene-shadow-box';
 export type { GroundSpan, HeightLayer } from './site-layer';
 export { useStableMoves } from './stable-moves';

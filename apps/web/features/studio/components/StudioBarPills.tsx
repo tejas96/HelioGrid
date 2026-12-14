@@ -8,6 +8,7 @@ import { roofWordsShown } from './roof-words-shown';
 import { objectsPillOf } from './StudioObjectPill';
 import { StudioPanelsPill } from './StudioPanelsPill';
 import { picturePillOf } from './StudioPicturePills';
+import { StudioRowBar } from './StudioRowBar';
 
 interface PillFacts {
   readonly studio: SteadyStudio;
@@ -129,7 +130,16 @@ export function pillOf(
     roof: () => roofPillOf(studio, words, phone),
     // The Objects step has its own foot (`T-M05-003`); a reader sees a picked thing's name there.
     objects: () => objectsPillOf(studio, words),
-    panels: () => <StudioPanelsPill studio={studio} words={words} phone={phone} />,
+    // A row in hand has the foot (G10); else the design's panels in one line.
+    panels: () => {
+      const { row, rowMoves } = studio.panels;
+      const facts = { words: words.panel, phone };
+      return row === null ? (
+        <StudioPanelsPill studio={studio} words={words} phone={phone} />
+      ) : (
+        <StudioRowBar row={row} moves={rowMoves} {...facts} />
+      );
+    },
   };
   return pill[studio.step]() ?? backPillOf(studio, words);
 }

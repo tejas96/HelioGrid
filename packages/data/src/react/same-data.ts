@@ -30,3 +30,12 @@ export function useSameData<T>(
   // biome-ignore lint/correctness/useExhaustiveDependencies: the key is the value's whole data, so the first object with it stands for every later equal one
   return useMemo(() => value, [key]);
 }
+
+/**
+ * The same object while each of its fields stays what it was: a view built anew on every render, some
+ * of whose fields are acts. Every value of one type has the same fields, in the same order.
+ */
+export function useSameFields<T extends object>(value: T): T {
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the fields are the whole of the value
+  return useMemo(() => value, Object.values(value));
+}

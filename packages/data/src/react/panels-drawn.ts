@@ -1,34 +1,15 @@
-import type {
-  GroundPoint,
-  ModelPoint,
-  PanelRow,
-  PanelSize,
-  RowModel,
-  WalkedStrip,
-} from '@heliogrid/domain';
+import type { GroundPoint, ModelPoint, WalkedStrip } from '@heliogrid/domain';
+
+import type { PanelRowShown } from './panel-row-shown';
+import type { RowInScene } from './row-hand-view';
 
 /** What the scene draws of the Panels step (`panels-shown.ts` makes it). */
-
-/** How a panel looks: placed, or still glass, offered and not yet placed. */
-export type PanelLook = 'real' | 'offer';
-
-export interface PanelRowShown {
-  /** The row's id; a row still offered is named by its place in the layout. */
-  readonly id: string;
-  /** Its panel model, by id. */
-  readonly kind: string;
-  readonly look: PanelLook;
-  readonly way: PanelRow['way'];
-  readonly hold: PanelRow['hold'];
-  readonly size: PanelSize;
-  readonly model: RowModel;
-  /** The places of its panels that no longer fit. */
-  readonly cut: ReadonlySet<number>;
-}
 
 /** What the scene draws of the Panels step. */
 export interface PanelsDrawn {
   readonly rows: readonly PanelRowShown[];
+  /** The row in hand, left out of `rows`, with what stands round it. */
+  readonly hand: RowInScene | null;
   /** The roofs a layout is being worked out for: a soft light goes over them. */
   readonly placing: readonly ScenePlate[];
   /** The floor a person gets to, each roof's at its own height. */
