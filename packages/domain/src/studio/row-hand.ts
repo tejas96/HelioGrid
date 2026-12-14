@@ -116,9 +116,11 @@ export function rowHandAfter(hand: RowHand | null, event: RowHandEvent): RowHand
   }
 }
 
-/** The hand once another part opens or closes: why a row last stopped is past then. */
+/** The hand once another part opens or closes: why a row last stopped, and what its place brought, is past. */
 export const stopPast = (hand: RowHand | null): RowHand | null =>
-  rowHandAfter(hand, { type: 'row_stop', stop: null });
+  hand === null || (hand.stop === null && !hand.moved)
+    ? hand
+    : { ...hand, stop: null, moved: false };
 
 const ROW_EVENTS: ReadonlySet<string> = new Set([
   'pick_row',

@@ -54,6 +54,9 @@ function useRowsDrag(studio: Pick<StudioScreen, 'panels'>, drive: RefObject<Stud
       if (!moves.grab(grip ?? 'move', sightThrough(drive, x, y), near)) return false;
       // A finger held still must never pick the page's words, nor open the phone's Copy menu.
       event.preventDefault();
+      // Nor does the browser give the map its keys then: the arrows move this row.
+      const studio = event.currentTarget.closest('.hg-studio');
+      studio?.querySelector<HTMLElement>('.hg-studio-scene')?.focus({ preventScroll: true });
       drive.current?.hold(true);
       event.currentTarget.setPointerCapture(pointer);
       held.current = { x, y, moved: false, pointer, grip };

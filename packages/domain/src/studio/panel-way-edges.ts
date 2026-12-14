@@ -127,8 +127,10 @@ export function openStretchesOn(input: EdgesInput, index: number): readonly Roof
 
 /** The stretches of a roof's edge with a wall that stops a fall: its own, or a higher roof's. */
 export const walledStretchesOn = (input: EdgesInput, index: number): readonly RoofStretch[] =>
-  stretchesOn(input, index, (edge) =>
-    edge.other === null ? wallStops(input, edge) : edge.state !== 'shared',
+  stretchesOn(
+    input,
+    index,
+    (edge) => edge.state === 'under' || (edge.state !== 'shared' && wallStops(input, edge)),
   );
 
 /** Whether an edge of the roof is open to a fall somewhere. */
