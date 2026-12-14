@@ -1,8 +1,8 @@
 import type { PanelFaultWhy } from './panels-cut';
 
 /**
- * The row a person has in hand in the Panels step (`T-M05-004`, S23 to S27): which one, what the hand
- * does with it, and why it last stopped. The row itself, as it is dragged, is the hook's.
+ * The row a person has in hand in the Panels step (`T-M05-004`, S23 to S27), or several (S31): which,
+ * what the hand does with them, and why it last stopped. The row itself, as it is dragged, is the hook's.
  */
 
 /** Where a dragged row's distance is read: the sides of the row, as its low edge looks. */
@@ -39,6 +39,8 @@ export interface RowStop {
 export interface RowHand {
   /** The row picked, by id. */
   readonly row: string;
+  /** The rows picked with it: each change goes to them all. */
+  readonly others: readonly string[];
   /**
    * `row`: its bar stands at the foot; `panels`: each of its panels has its − and +; `numbers`: its tilt
    * and its gaps stand there on their sliders.
@@ -55,6 +57,8 @@ export interface RowHand {
 
 export type RowHandEvent =
   | { readonly type: 'pick_row'; readonly row: string | null }
+  /** Several at once; none lets go of those in hand. */
+  | { readonly type: 'pick_rows'; readonly rows: readonly string[] }
   | { readonly type: 'row_mode'; readonly mode: RowHand['mode'] }
   | { readonly type: 'row_for_all'; readonly on: boolean }
   /** The row was moved by hand: its distances show. */
@@ -64,6 +68,7 @@ export type RowHandEvent =
   | { readonly type: 'row_stop'; readonly stop: RowStop | null };
 
 const FRESH: Omit<RowHand, 'row'> = {
+  others: [],
   mode: 'row',
   forAll: false,
   measured: false,
@@ -75,7 +80,13 @@ const FRESH: Omit<RowHand, 'row'> = {
 export function rowHandAfter(hand: RowHand | null, event: RowHandEvent): RowHand | null {
   if (event.type === 'pick_row') {
     if (event.row === null) return null;
-    return hand?.row === event.row ? hand : { row: event.row, ...FRESH };
+    return hand?.row === event.row && hand.others.length === 0
+      ? hand
+      : { row: event.row, ...FRESH };
+  }
+  if (event.type === 'pick_rows') {
+    const [row, ...others] = event.rows;
+    return row === undefined ? null : { ...FRESH, row, others };
   }
   if (hand === null) return null;
   switch (event.type) {
@@ -101,12 +112,26 @@ export function rowHandAfter(hand: RowHand | null, event: RowHandEvent): RowHand
 
 const ROW_EVENTS: ReadonlySet<string> = new Set([
   'pick_row',
+  'pick_rows',
   'row_mode',
   'row_for_all',
   'row_moved',
   'row_side',
   'row_stop',
 ] satisfies RowHandEvent['type'][]);
+
+/** Every row in hand, by id. */
+export const rowsInHand = (hand: RowHand | null): readonly string[] =>
+  hand === null ? [] : [hand.row, ...hand.others];
+
+const NONE: readonly string[] = [];
+
+/** The rows in hand beside the first one. */
+export const rowsBeside = (hand: RowHand | null): readonly string[] => hand?.others ?? NONE;
+
+/** The row in hand with no other, by id. */
+export const rowAlone = (hand: RowHand | null): string | null =>
+  hand === null || hand.others.length > 0 ? null : hand.row;
 
 export const isRowHandEvent = (event: { readonly type: string }): event is RowHandEvent =>
   ROW_EVENTS.has(event.type);

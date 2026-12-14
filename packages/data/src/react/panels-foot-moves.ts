@@ -23,7 +23,10 @@ export function footMoves(
   dispatch: (event: PanelsStepEvent) => void,
 ) {
   const back = (): boolean => {
-    const step = foot !== null ? footBack(foot, card.page) : hand !== null ? handBack(hand) : null;
+    // A sheet of the row in hand closes before the list beside it; picked rows before their box.
+    const handFirst =
+      hand !== null && (foot === null || hand.mode !== 'row' || foot.kind === 'many');
+    const step = handFirst ? handBack(hand) : foot !== null ? footBack(foot, card.page) : null;
     if (!here || step === null) return false;
     dispatch(step);
     return true;

@@ -14,6 +14,7 @@ import type { PanelLook, PanelRowShown } from './panel-row-shown';
 import type { LitGround, PanelsDrawn, ScenePlate } from './panels-drawn';
 import type { PanelsOnOffer } from './panels-on-offer';
 import { NOTHING_DRAWN } from './panels-safety-drawn';
+import { rowOutline } from './row-hand-drawn';
 
 /**
  * The design's rows as the scene draws them (`T-M05-004`), in the top view and in 3D: each at its
@@ -22,6 +23,7 @@ import { NOTHING_DRAWN } from './panels-safety-drawn';
 
 const NO_PANELS_DRAWN: Omit<PanelsDrawn, 'hand'> = {
   ...{ rows: [], placing: [], walked: [], waysUp: [], lit: [], safety: NOTHING_DRAWN },
+  ...{ picked: [], area: null },
 };
 
 const NONE: ReadonlySet<number> = new Set();
@@ -187,6 +189,7 @@ export function panelsDrawnOf(
     ...(card === null ? [] : rows.filter((row) => roofs.has(row.on)).map(({ id }) => id)),
     ...(inHand === null ? [] : [inHand]),
   ]);
+  const beside = new Set(offer.beside);
   const placed = gone.size === 0 ? stands : stands.filter(({ id }) => !gone.has(id));
   const topOf = (on: string) =>
     scene.levels[shown.roofs.findIndex((roof) => roof.id === on)]?.topM ?? 0;
@@ -208,6 +211,8 @@ export function panelsDrawnOf(
     rows: offered.length === 0 ? standing : [...standing, ...offered],
     lit: litOf(offer.place, shown, scene),
     safety: offer.safety,
+    area: offer.area,
+    picked: beside.size === 0 ? [] : placed.filter(({ id }) => beside.has(id)).flatMap(rowOutline),
     placing: card?.view.status === 'placing' ? platesOf(roofs, shown, scene) : [],
     walked: (ways ?? []).flatMap((way) =>
       way.strips.map((strip) => ({ strip, upM: topOf(way.on) })),

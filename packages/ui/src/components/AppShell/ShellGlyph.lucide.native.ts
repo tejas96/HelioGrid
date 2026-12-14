@@ -114,6 +114,7 @@ export { default as ShoppingCartIcon } from 'lucide-react-native/icons/shopping-
 export { default as SlidersHorizontalIcon } from 'lucide-react-native/icons/sliders-horizontal';
 export { default as SolarPanelIcon } from 'lucide-react-native/icons/solar-panel';
 export { default as SparklesIcon } from 'lucide-react-native/icons/sparkles';
+export { default as SquareDashedMousePointerIcon } from 'lucide-react-native/icons/square-dashed-mouse-pointer';
 export { default as SquareKanbanIcon } from 'lucide-react-native/icons/square-kanban';
 export { default as StarIcon } from 'lucide-react-native/icons/star';
 export { default as StickyNoteIcon } from 'lucide-react-native/icons/sticky-note';

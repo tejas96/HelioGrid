@@ -44,6 +44,7 @@ export function useRowNumbers(
   const { shown: held, now, set } = useHeldNow<NumberHeld>();
   const open = hand?.mode === 'numbers';
   const forAll = hand?.forAll === true;
+  const many = forAll || (hand?.others.length ?? 0) > 0;
   const view = useMemo((): RowNumbersView | null => {
     if (!open || ready === null) return null;
     const rows = held?.rows ?? [];
@@ -51,12 +52,12 @@ export function useRowNumbers(
     const by = new Map(rows.map((each) => [each.id, each]));
     const all = panelsOf(ready.design.document).rows.map((each) => by.get(each.id) ?? each);
     const numbers = rowNumbersOf(ready, row).map((number) =>
-      number.key === held?.key && forAll ? { ...number, value: held.value } : number,
+      number.key === held?.key && many ? { ...number, value: held.value } : number,
     );
     const { sloped, design } = ready;
     const southern = design.place.latitude < 0;
     return { numbers, forAll, shade: rowsShadeOf(ready, all), sloped, southern };
-  }, [open, ready, held, forAll]);
+  }, [open, ready, held, forAll, many]);
   const says = (stop: RowStop | null) => dispatch({ type: 'row_stop', stop });
   const free = editable && ready !== null && ready.row.locked !== true;
   const keep = ({ rows, stop }: Pick<NumberHeld, 'rows' | 'stop'>) => {
@@ -67,16 +68,16 @@ export function useRowNumbers(
   const moves: RowNumberMoves = {
     slideNumber: (key, value) => {
       if (!free || ready === null) return;
-      // Every row is checked once, on the release: while it slides they only move.
-      const next = forAll
-        ? { rows: rowsNumberHeld(ready, key, value), stop: null }
+      // Several rows are checked once, on the release: while it slides they only move.
+      const next = many
+        ? { rows: rowsNumberHeld(ready, key, value, forAll), stop: null }
         : rowsNumberSet(ready, key, value, false);
       set({ key, value, ...next });
     },
     keepNumber: () => {
       const at = now.current;
       if (at === null || ready === null) return;
-      keep(forAll ? rowsNumberSet(ready, at.key, at.value, true) : at);
+      keep(many ? rowsNumberSet(ready, at.key, at.value, forAll) : at);
     },
     setNumber: (key, value) => {
       if (free && ready !== null) keep(rowsNumberSet(ready, key, value, forAll));

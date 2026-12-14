@@ -21,13 +21,12 @@ export function useChromeRoom(
    * value measures again.
    */
   holder: string,
+  frame: RefObject<HTMLDivElement | null>,
 ): {
-  readonly frame: RefObject<HTMLDivElement | null>;
   readonly top: RefObject<HTMLDivElement | null>;
   readonly bottom: RefObject<HTMLDivElement | null>;
   readonly room: ChromeRoom;
 } {
-  const frame = useRef<HTMLDivElement>(null);
   const top = useRef<HTMLDivElement>(null);
   // The part at the foot is a new node each time another part takes its place: each one is watched,
   // or the room stays measured for the node that left.
@@ -75,5 +74,5 @@ export function useChromeRoom(
     measure();
     return () => observer.disconnect();
   }, [holder, lowerNode]);
-  return { frame, top, bottom, room };
+  return { top, bottom, room };
 }

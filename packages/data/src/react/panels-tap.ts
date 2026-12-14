@@ -3,6 +3,7 @@ import type { PanelsMoves } from './panels-screen-view';
 import type { CardNow } from './use-panel-card';
 import type { usePanelCatalog } from './use-panel-catalog';
 import type { usePanelLayouts } from './use-panel-layouts';
+import type { usePanelsAdd } from './use-panels-add';
 import type { PanelsPlace, usePanelsAround } from './use-panels-place';
 import type { usePanelsSafety } from './use-panels-safety';
 import type { useRowHand } from './use-row-hand';
@@ -17,11 +18,13 @@ export function tappedOn(
     readonly place: ReturnType<typeof placeMoves>;
     readonly rowHand: ReturnType<typeof useRowHand>;
     readonly safety: ReturnType<typeof usePanelsSafety>;
+    readonly adding: Pick<ReturnType<typeof usePanelsAdd>, 'adding' | 'tapped'>;
   },
   ...[sight, near, scale]: Parameters<PanelsMoves['tapAt']>
 ): true {
   if (!step.editable) return true;
-  if (step.safety.draw !== null) step.safety.moves.drawTap(sight, scale);
+  if (step.adding.adding) step.adding.tapped(sight);
+  else if (step.safety.draw !== null) step.safety.moves.drawTap(sight, scale);
   else if (step.around.showsWay) step.place.wayUpAt(sight);
   else if (!step.rowHand.tapped(sight, near) && !step.safety.tapped(sight, scale)) {
     step.place.askWhy(sight, scale);

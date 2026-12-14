@@ -10,6 +10,7 @@ import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { IconButton, ShellGlyph, Switch, useFormat } from '@heliogrid/ui';
 import type { Ref } from 'react';
 import { type NumberEntryPick, StudioNumberLine } from './StudioNumberLine';
+import { rowsName } from './StudioRowBar';
 
 const MM_PER_M = 1_000;
 
@@ -85,7 +86,7 @@ export function StudioRowNumbers({
     >
       <div className="hg-panels-head">
         <span className="hg-panels-names">
-          <span className="hg-panels-title">{panel.rowOf(row.count)}</span>
+          <span className="hg-panels-title">{rowsName(row, panel)}</span>
           <span className="hg-panels-line">{panel.rowNumbers}</span>
         </span>
         <IconButton label={words.closeCard} variant="ghost" onClick={() => moves.setMode('row')}>

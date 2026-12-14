@@ -15,6 +15,8 @@ import type { PanelCardView } from './panel-card-view';
 import type { PanelCutView } from './panel-cut-view';
 import type { PanelOffered } from './panel-kind-of';
 import type { WayView, WhyView } from './panel-place-view';
+import type { AddMoves, AddView } from './panels-add-view';
+import type { RowsListed } from './panels-rows-view';
 import type { SafetyDrawView, SafetyItemView, SafetyMoves, SafetyView } from './panels-safety-view';
 import type { PointerScale } from './roof-step-view';
 import type { RowInBar, RowMoves } from './row-hand-view';
@@ -150,6 +152,9 @@ export interface PanelsMoves {
    * step used it.
    */
   readonly tapAt: (sight: SightAt, near: readonly SightAt[], scale?: PointerScale) => boolean;
+  /** Every row in one list; and several rows picked at once. */
+  readonly openRows: () => void;
+  readonly openMany: () => void;
   readonly openPicker: () => void;
   readonly pickPanel: (key: string) => void;
   readonly pickerPage: (page: PanelPickerPage) => void;
@@ -179,6 +184,8 @@ export interface PanelsScreen {
   readonly here: boolean;
   /** Something of the step stands open at the foot. */
   readonly footOpen: boolean;
+  /** Something stands open beside its tool, which holds the foot on a phone: the list, or + . */
+  readonly besideOpen: boolean;
   /** Why the place pressed is empty; `null` while nothing is asked, and until it is read. */
   readonly why: WhyView | null;
   /** The way a person walks, shown on the roof; `null` while it is not. */
@@ -202,7 +209,18 @@ export interface PanelsScreen {
   /** Another step was opened from here: *Back to Panels* stands there. */
   readonly leadsBack: boolean;
   readonly wayUp: WayUpShown | null;
-  /** The row in hand; `null` with none. */
+  /** Every row in one list; `null` while it is closed. */
+  readonly list: RowsListed | null;
+  /** How many rows the design holds. */
+  readonly rowCount: number;
+  /** The one row lit in the list and on the roof, by id; `null` with none, or with several. */
+  readonly rowLit: string | null;
+  /** Several rows are picked: a press draws a box over them. */
+  readonly picking: boolean;
+  /** Panels added by hand; `null` while its card is closed. */
+  readonly add: AddView | null;
+  readonly addMoves: AddMoves;
+  /** The rows in hand; `null` with none. */
   readonly row: RowInBar | null;
   readonly rowMoves: RowMoves;
   /** The company's catalog holds no panel at all, or could not be read. */

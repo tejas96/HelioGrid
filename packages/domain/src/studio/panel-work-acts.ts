@@ -3,17 +3,14 @@ import type { GroundPoint } from './ground';
 import {
   ROW_ACROSS_MAX,
   type RowEnd,
-  rowCopied,
   rowEndPulled,
   rowMovedTo,
   rowTurnedTo,
 } from './panel-row-edit';
-import { panelSizeOf, rowLayOf } from './panel-rows';
 import { type HandSegment, rowPulledAt } from './panel-work-hand';
 import type { HandReady } from './panel-work-ready';
 import type { PanelRow } from './panels';
 import { lowOver } from './panels-cut';
-import { panelsOf } from './panels-edit';
 import type { RowStop } from './row-hand';
 
 /**
@@ -108,67 +105,6 @@ export function rowPulling(ready: HandReady, end: RowEnd, by: number): RowHeld {
     stop ??= why;
   }
   return { row, lines: NO_LINES, stop };
-}
-
-/** The row a quarter turn round; on a sloped side, its panels the other way up. */
-export function rowQuartered(ready: HandReady): RowHeld {
-  const { row, sloped, stops } = ready;
-  if (!sloped) {
-    const there = rowTurnedTo(row, row.turnDeg + QUARTER);
-    const stop = stops(there);
-    return { row: stop === null ? there : row, lines: NO_LINES, stop };
-  }
-  const way = row.way === 'upright' ? 'sideways' : 'upright';
-  return rowAsLongAsFits(ready, { ...row, way, setBy: 'person' });
-}
-
-/** A row as it is asked for, its ends drawn in until it fits; as it was where not even one column does. */
-function rowAsLongAsFits(ready: HandReady, wanted: PanelRow): RowHeld {
-  const { design, row, ground, stops } = ready;
-  const spec = panelsOf(design.document).kinds.find(({ id }) => id === wanted.kind)?.spec;
-  const size = spec === undefined ? null : panelSizeOf(spec, wanted.way);
-  if (size === null) return { row, lines: NO_LINES, stop: { why: 'no_room', with: null } };
-  const lay = rowLayOf(wanted, size, ground);
-  let stop: RowStop | null = null;
-  for (let less = 0; less < wanted.across; less++) {
-    const [last, first] = [
-      rowEndPulled(wanted, lay, 'last', -less),
-      rowEndPulled(wanted, lay, 'first', -less),
-    ];
-    // Round its own middle, else with one of its ends where it was.
-    for (const there of [{ ...last, at: wanted.at }, last, first]) {
-      const why = stops(there);
-      if (why === null) return { row: there, lines: NO_LINES, stop };
-      stop ??= why;
-    }
-  }
-  return { row, lines: NO_LINES, stop };
-}
-
-/** The row with another panel, which the design already names; as long as it fits. */
-export const rowWithKind = (ready: HandReady, kind: string): RowHeld =>
-  rowAsLongAsFits(ready, { ...ready.row, kind, setBy: 'person' });
-
-/** How far a copy looks for a free place, in rows. */
-const COPY_STEPS = 24;
-
-/** The row again in the nearest free place: behind it, in front of it, then beside it; `null` with none. */
-export function rowCopyFree(ready: HandReady, newId: string): PanelRow | null {
-  const { row, lay, gapM, stops } = ready;
-  const deep = lay.deepM + gapM;
-  const wide = lay.wideM + row.gap.metres;
-  for (let step = 1; step <= COPY_STEPS; step++) {
-    const places = [
-      rowCopied(row, lay, newId, step * deep),
-      rowCopied(row, lay, newId, -step * deep),
-      rowCopied(row, lay, newId, step * wide, true),
-      rowCopied(row, lay, newId, -step * wide, true),
-    ];
-    // The row itself stands too: a copy never lies on it, so its own ground is asked about apart.
-    const free = places.find((copy) => stops({ ...copy, id: row.id }) === null);
-    if (free !== undefined) return free;
-  }
-  return null;
 }
 
 /** A raised row is pulled to a line this near, as one under a finger is. */

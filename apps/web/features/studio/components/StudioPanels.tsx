@@ -23,6 +23,7 @@ import {
 } from './panel-meshes';
 import { StudioPanelsFloor } from './StudioPanelsFloor';
 import { type RowMarksFacts, StudioRowMarks } from './StudioRowMarks';
+import { StudioRowsPicked } from './StudioRowsPicked';
 import { StudioSafety } from './StudioSafety';
 
 /**
@@ -197,6 +198,7 @@ export const StudioPanels = memo(function StudioPanels({
       <StudioSafety drawn={drawn.safety} {...{ flat, palette }} />
       <PanelRows rows={rows} {...look} />
       <PanelRows rows={held} {...look} />
+      <StudioRowsPicked picked={drawn.picked} area={drawn.area} {...{ flat, palette }} />
       {hand === null ? null : <StudioRowMarks {...{ hand, flat, palette, ...marks }} />}
     </group>
   );

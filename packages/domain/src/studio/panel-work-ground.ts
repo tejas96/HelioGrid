@@ -1,6 +1,7 @@
 import type { GroundShape } from './empty-why';
 import type { GroundPoint } from './ground';
 import { farFromLine, farFromRing, insideRings } from './panel-quads';
+import type { PanelRoom } from './panel-room';
 import type { PanelSunMap } from './panel-sun-map';
 import { type FlatShape, shapeOf, shared, without } from './roof-polygons';
 import { ringArea } from './wavefront-lines';
@@ -19,6 +20,12 @@ export function shapesOfRings(rings: readonly (readonly GroundPoint[])[]): FlatS
       outer,
       holes: holes.filter((hole) => hole.some((at) => insideRings(at, [outer]))),
     }));
+}
+
+/** The part of a room that lies in an area a person drew. */
+export function roomWithin(room: PanelRoom, area: readonly GroundPoint[]): PanelRoom {
+  const inside = shared(shapesOfRings(room.usable), [shapeOf(area)]) ?? [];
+  return { ...room, usable: inside.flatMap(({ outer, holes }) => [outer, ...holes]) };
 }
 
 /** A square round a place. */

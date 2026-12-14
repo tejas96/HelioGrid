@@ -99,6 +99,30 @@ function spotsOf(
   return [...cells, ...ends];
 }
 
+/** Which marks stand round the row: none of its own while others are in hand with it. */
+function showsOf({
+  ready,
+  hand,
+  row,
+  holds,
+  editable,
+}: {
+  readonly ready: HandReady;
+  readonly hand: RowHand;
+  readonly row: PanelRow;
+  readonly holds: RowGrip | null;
+  readonly editable: boolean;
+}) {
+  const alone = editable && hand.others.length === 0;
+  const rests = hand.mode === 'row';
+  const free = alone && row.locked !== true && hand.mode !== 'panels';
+  return {
+    free,
+    turns: free && rests && !ready.sloped && (holds === null || holds === 'turn'),
+    measures: alone && (holds === 'move' || (holds === null && hand.measured && rests)),
+  };
+}
+
 /** The row in hand with everything that stands round it. */
 export function rowInSceneOf(input: {
   readonly ready: HandReady;
@@ -107,6 +131,8 @@ export function rowInSceneOf(input: {
   readonly row: PanelRow;
   readonly shown: PanelRowShown;
   readonly holds: RowGrip | null;
+  /** A reader's row has its outline alone. */
+  readonly editable: boolean;
   readonly lines: readonly (readonly [
     { east: number; north: number },
     { east: number; north: number },
@@ -121,15 +147,13 @@ export function rowInSceneOf(input: {
   const tables = tablesOf(shown, lay);
   const [front] = tables;
   const back = tables.at(-1);
-  const free = row.locked !== true && hand.mode !== 'panels';
+  const { free, turns, measures } = showsOf(input);
   const end = (side: RowEnd): ModelLine | null => {
     const [edge, sign] = [lay.wideM / 2, side === 'first' ? -1 : 1];
     if (front === undefined) return null;
     return [front.point(sign * edge, 0), front.point(sign * (edge + HANDLE_OUT_M), 0)];
   };
   const [first, last] = [end('first'), end('last')];
-  const turns =
-    free && hand.mode === 'row' && !ready.sloped && (holds === null || holds === 'turn');
   // Past its high edge; of a tent, past the second side's low edge, which looks the other way.
   const tent = tables.length > 1;
   const high = tent ? -1 : 1;
@@ -140,7 +164,6 @@ export function rowInSceneOf(input: {
           back.point(0, high * (back.deepM / 2)),
           back.point(0, high * (back.deepM / 2 + KNOB_OUT_M)),
         ];
-  const measures = holds === 'move' || (holds === null && hand.measured && hand.mode === 'row');
   return {
     row: shown,
     outline: tables.map((table) => boxOf(table, 0, 0, table.wideM, table.deepM)),
@@ -162,4 +185,26 @@ export function rowInSceneOf(input: {
     spots: hand.mode === 'panels' && row.locked !== true ? spotsOf(ready, lay, row, tables) : [],
     stopAt: input.stopAt?.map(toModel) ?? null,
   };
+}
+
+/** The ground a row's panels cover on each of its sides, as one ring of it. */
+export function rowOutline({ model, size }: PanelRowShown): readonly (readonly ModelPoint[])[] {
+  return model.sides.flatMap(({ along, up }, index) => {
+    const panels = model.panels.filter(({ side }) => side === index);
+    const [first] = panels;
+    if (first === undefined) return [];
+    const on = (way: typeof along, at: ModelPoint) =>
+      way.east * (at.east - first.at.east) +
+      way.north * (at.north - first.at.north) +
+      way.up * (at.up - first.at.up);
+    const [as, us] = [panels.map(({ at }) => on(along, at)), panels.map(({ at }) => on(up, at))];
+    const [a0, a1] = [Math.min(...as) - size.alongM / 2, Math.max(...as) + size.alongM / 2];
+    const [u0, u1] = [Math.min(...us) - size.upM / 2, Math.max(...us) + size.upM / 2];
+    const point = (a: number, u: number): ModelPoint => ({
+      east: first.at.east + along.east * a + up.east * u,
+      north: first.at.north + along.north * a + up.north * u,
+      up: first.at.up + along.up * a + up.up * u,
+    });
+    return [[point(a0, u0), point(a1, u0), point(a1, u1), point(a0, u1)]];
+  });
 }

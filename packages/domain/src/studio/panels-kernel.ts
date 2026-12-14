@@ -4,7 +4,7 @@
  */
 
 export { emptySiteBlockers } from './panel-empty-site';
-export { type FaultInput, gapBox, panelFaultsOf, rowCheckOf } from './panel-faults';
+export { type FaultInput, gapBox, panelFaultsOf, rowsCheckOf } from './panel-faults';
 export { holdOn, holdsFor, houseTurnOf, lowOf } from './panel-holds';
 export { rowModelOf } from './panel-model';
 export {
@@ -54,15 +54,13 @@ export {
 } from './panel-work';
 export {
   type RowHeld,
-  rowCopyFree,
   rowEndFits,
   rowPulling,
-  rowQuartered,
   rowRaisedAt,
   rowSlid,
   rowTurning,
-  rowWithKind,
 } from './panel-work-acts';
+export { type AddAsk, rowAddedNear } from './panel-work-add';
 export {
   type RowDistance,
   rowAtDistance,
@@ -76,6 +74,7 @@ export {
   type RowPulled,
   rowPulledAt,
 } from './panel-work-hand';
+export { rowsCopyFree, rowsQuartered, rowsWithKind } from './panel-work-many';
 export {
   type RowsSet,
   rowNumbersOf,

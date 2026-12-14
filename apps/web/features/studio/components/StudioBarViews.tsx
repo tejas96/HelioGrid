@@ -159,12 +159,13 @@ function noteMessages(facts: BarFacts): BarView[] {
   }
   // Why the row in hand went no further, and the one way to have it there all the same.
   const stop = studio.panels.row?.stop ?? null;
+  const many = (studio.panels.row?.rows ?? 0) > 1;
   if (stop !== null) {
     const { rowMoves } = studio.panels;
     notes.push(
       message('row-stop', {
         tone: 'warning',
-        line: words.panel.rowStop(stop.why, stop.kind, stop.opens),
+        line: words.panel.rowStop(stop.why, stop.kind, stop.opens, many),
         ...(stop.raises
           ? { act: { label: words.panel.rowRaise, onPress: rowMoves.raiseOver } }
           : {}),

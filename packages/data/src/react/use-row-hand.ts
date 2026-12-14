@@ -65,12 +65,13 @@ export function useHandDesign(
 /** The row in hand ready for its moves, read again when the design changes. */
 function useReady({ document, hand, design }: RowHandInput): HandReady | null {
   const id = hand?.row ?? null;
+  const others = hand?.others;
   return useMemo(
     () =>
       document === null || id === null || design === null
         ? null
-        : handReadyOf({ ...design, document }, id),
-    [document, id, design],
+        : handReadyOf({ ...design, document }, id, others),
+    [document, id, others, design],
   );
 }
 
@@ -85,6 +86,7 @@ function stopShown(
   const object = objectsOf(ready.design.document).find(({ id }) => id === stop.with);
   const raises =
     stop.why === 'thing' &&
+    ready.others.length === 0 &&
     stop.with !== null &&
     from !== null &&
     to !== null &&
@@ -98,7 +100,7 @@ function stopShown(
 }
 
 export function useRowHand(input: RowHandInput): RowHandNow {
-  const { document, hand, shown, scene, stands, flat } = input;
+  const { document, hand, shown, scene, stands, flat, editable } = input;
   const ready = useReady(input);
   const { shown: held, now: heldNow, set: setHeld } = useHeldNow<HeldRow>();
   const numbers = useRowNumbers(input, ready);
@@ -130,34 +132,52 @@ export function useRowHand(input: RowHandInput): RowHandNow {
     };
     const thing = objectsOf(ready.design.document).find(({ id }) => id === stop?.with);
     return rowInSceneOf({
-      ...{ ready, hand, row, shown: standing, holds: held?.grip ?? null, toModel },
+      ...{ ready, hand, row, editable, shown: standing, holds: held?.grip ?? null, toModel },
       lines: held?.lines ?? [],
       stopAt: stop?.why === 'thing' && thing !== undefined ? gapBox(thing) : null,
     });
-  }, [hand, ready, row, held, shown, scene, stop]);
+  }, [hand, ready, row, editable, held, shown, scene, stop]);
   const bar = useMemo((): RowInBar | null => {
-    if (hand === null || ready === null || row === null || document === null) return null;
+    // A reader's row is lit on the roof, from the list: it has no bar.
+    if (!editable || hand === null || ready === null || row === null || document === null) {
+      return null;
+    }
     const panels = panelsOf(document);
-    const watt = panels.kinds.find(({ id }) => id === row.kind)?.spec.watt ?? 0;
-    const count = panelsIn(row);
+    const wattOf = new Map(panels.kinds.map(({ id, spec }) => [id, spec.watt ?? 0]));
+    const all = [row, ...ready.others];
+    const count = panelsInRows(all);
+    const kw = all.reduce(
+      (sum, each) => sum + kwOfPanels(panelsIn(each), wattOf.get(each.kind) ?? 0),
+      0,
+    );
     const open =
       hand.typing === null
         ? null
         : (rowDistancesOf(ready.round, row.at).find(({ side }) => side === hand.typing) ?? null);
     return {
-      ...{ id: row.id, count, mode: hand.mode, locked: row.locked === true },
+      ...{ id: row.id, rows: all.length, count, mode: hand.mode, locked: row.locked === true },
       numbers: numbers.view,
-      kwp: kwpShown(kwOfPanels(count, watt)),
+      kwp: kwpShown(kw),
       tiltDeg: row.tilt.degrees,
-      inAll: panelsInRows(panels.rows) - panelsIn(ready.row) + count,
-      splits: row.across > 1 && filledCells(row).length > 1 && cellsOf(row) > 1,
+      inAll: panelsInRows(panels.rows) - panelsIn(ready.row) + panelsIn(row),
+      splits: all.length === 1 && row.across > 1 && filledCells(row).length > 1 && cellsOf(row) > 1,
       holds: held?.grip ?? null,
       stop: stopping,
       typing: open === null ? null : { side: open.side, metres: open.metres },
     };
-  }, [hand, ready, row, held, document, stopping, numbers.view]);
+  }, [editable, hand, ready, row, held, document, stopping, numbers.view]);
   const { moves, tapped } = rowHandMoves({
     ...{ input, ready, held: heldNow, setHeld, wanted, stands, flat },
   });
-  return { bar, drawn, moves: { ...moves, ...numbers.moves }, tapped, rowsHeld: numbers.held };
+  // The others in hand go along with the row as it is dragged.
+  const heldRow = held?.row ?? null;
+  const along = useMemo(
+    () =>
+      heldRow === null || ready === null || ready.others.length === 0 ? null : ready.allAt(heldRow),
+    [heldRow, ready],
+  );
+  return {
+    ...{ bar, drawn, tapped, rowsHeld: along ?? numbers.held },
+    moves: { ...moves, ...numbers.moves },
+  };
 }

@@ -207,7 +207,7 @@ function faultOf(
   read: RoofRead,
   placed: Placed,
   quad: Quad,
-  near: NearIndex<Standing>,
+  nears: readonly NearIndex<Standing>[],
 ): Omit<PanelFault, 'row' | 'cell'> | null {
   const why = roofFault(read, quad);
   if (why !== null) return { why };
@@ -217,10 +217,10 @@ function faultOf(
   if (rod !== undefined) return { why: 'rod', with: rod.id };
   const area = read.free.find((each) => meetsShape(quad, each.corners));
   if (area !== undefined) return { why: 'free', with: area.id };
-  for (const other of near.near(quad)) {
-    if (other.row !== placed.row.id && ringsMeet(quad, other.quad, OVERLAP_M)) {
-      return { why: 'row', with: other.row };
-    }
+  const meets = (other: Standing) =>
+    other.row !== placed.row.id && ringsMeet(quad, other.quad, OVERLAP_M);
+  for (const near of nears) {
+    for (const other of near.near(quad)) if (meets(other)) return { why: 'row', with: other.row };
   }
   return null;
 }
@@ -257,11 +257,11 @@ function faultsIn(
   input: FaultInput,
   reads: ReadonlyMap<string, RoofRead>,
   placed: Placed,
-  near: NearIndex<Standing>,
+  nears: readonly NearIndex<Standing>[],
 ): PanelFault[] {
   const read = reads.get(placed.row.on) as RoofRead;
   return placed.cells.flatMap(({ cell, quad }): PanelFault[] => {
-    const fault = faultOf(input, read, placed, quad, near);
+    const fault = faultOf(input, read, placed, quad, nears);
     return fault === null ? [] : [{ row: placed.row.id, cell, ...fault }];
   });
 }
@@ -277,22 +277,32 @@ export function panelFaultsOf(input: FaultInput, only?: ReadonlySet<string>): Pa
   );
   const near = nearOf(placed);
   return placed.flatMap((each) =>
-    only !== undefined && !only.has(each.row.id) ? [] : faultsIn(input, reads, each, near),
+    only !== undefined && !only.has(each.row.id) ? [] : faultsIn(input, reads, each, [near]),
   );
 }
 
+/** The panels of some rows that do not fit, as they are asked about; past `enough` it looks no further. */
+export type RowsCheck = (rows: readonly PanelRow[], enough?: number) => PanelFault[];
+
 /**
- * The check of one row in hand, ready for every move of a drag: the roofs and the rows that stay are
- * read once, then each place it is asked about costs that row alone.
+ * The check of the rows in hand, ready for every move of a drag: the roofs and the rows that stay are
+ * read once, then each place they are asked about costs those rows alone.
  */
-export function rowCheckOf(input: FaultInput, hand: string): (row: PanelRow) => PanelFault[] {
+export function rowsCheckOf(input: FaultInput, hand: ReadonlySet<string>): RowsCheck {
   const reads = readsOf(input);
   const others = (input.document.panels?.rows ?? []).flatMap((row) =>
-    row.id === hand ? [] : (placedRow(input, reads, row) ?? []),
+    hand.has(row.id) ? [] : (placedRow(input, reads, row) ?? []),
   );
   const near = nearOf(others);
-  return (row) => {
-    const placed = placedRow(input, reads, row);
-    return placed === null ? [] : faultsIn(input, reads, placed, near);
+  return (rows, enough = Number.POSITIVE_INFINITY) => {
+    const placed = rows.flatMap((row) => placedRow(input, reads, row) ?? []);
+    // One row never meets itself: only several are read against one another.
+    const nears = placed.length > 1 ? [near, nearOf(placed)] : [near];
+    const faults: PanelFault[] = [];
+    for (const each of placed) {
+      faults.push(...faultsIn(input, reads, each, nears));
+      if (faults.length > enough) break;
+    }
+    return faults;
   };
 }

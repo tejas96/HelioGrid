@@ -33,6 +33,8 @@ export interface RowHandInput {
   /** Nothing stands open at the foot: a tap on the model is a row's. */
   readonly free: boolean;
   readonly hand: RowHand | null;
+  /** A press draws a box over the rows, and a tap picks one more or lets one go. */
+  readonly picking: boolean;
   readonly dispatch: (event: PanelsStepEvent) => void;
   readonly commit: PanelsCommit;
   /** What a row is checked by, beside the design itself; `null` before the pin is read. */

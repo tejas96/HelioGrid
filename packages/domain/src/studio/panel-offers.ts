@@ -25,6 +25,7 @@ import { tightOf } from './panel-tight';
 import { panelWayOf, walkedBeside } from './panel-way';
 import { openEdgeOn, wallUncheckedOn } from './panel-way-edges';
 import { type WinterGap, winterGapOf } from './panel-winter-gap';
+import { roomWithin } from './panel-work-ground';
 import type { PanelKind } from './panels';
 import type { SunBlockers } from './site-sun-blockers';
 import { type SunSample, yearSunSamples } from './site-sunlight';
@@ -139,7 +140,8 @@ function laidIn(work: OfferWork, rooms: RoofRooms, room: PanelRoom, ask: RoofAsk
   const lows = lowsOn(work.input, rooms, ask, hold);
   const more = acrossOf(work, room, hold, turnDeg);
   return roomLaid({
-    ...{ room, kind, hold, lie: ask.lie, flatOn, turnDeg, lows, facts: panel, wayM },
+    ...{ kind, hold, lie: ask.lie, flatOn, turnDeg, lows, facts: panel, wayM },
+    room: ask.within === undefined ? room : roomWithin(room, ask.within),
     ...(ask.way === undefined ? {} : { way: ask.way }),
     winterGap: work.winterGap,
     more: [...more, ...roundRows(ask.stays ?? [], document.panels?.kinds ?? [kind], wayM)],

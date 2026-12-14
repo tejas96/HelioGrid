@@ -60,6 +60,21 @@ const STOP = {
   fewer: /*i18n*/ { id: 'Fewer of these panels fit in this place.' },
 } as const;
 
+/** The same of several rows in hand. */
+const STOP_MANY = {
+  no_panels: STOP.no_panels,
+  off: /*i18n*/ { id: 'The rows stop here. This is the edge of the roof.' },
+  edge: /*i18n*/ { id: 'The rows stop here. This is the edge gap.' },
+  row: /*i18n*/ { id: 'The rows stop here. Another row is in the way.' },
+  free: /*i18n*/ { id: 'The rows stop here. You keep this place free.' },
+  rod: /*i18n*/ { id: 'The rows stop here. A lightning rod stands there.' },
+  thing: /*i18n*/ { id: 'The rows stop here. In the way: {thing}.' },
+  opens: /*i18n*/ { id: 'The rows stop here. This must open to the sky: {thing}.' },
+  locked: STOP.locked,
+  no_room: /*i18n*/ { id: 'There is no free place for them on this roof.' },
+  fewer: STOP.fewer,
+} as const;
+
 /** The eight ways as a compass writes them. */
 const SHORT_WAY: Readonly<Record<CompassWay, { id: string }>> = {
   north: /*i18n*/ { id: 'N' },
@@ -105,10 +120,16 @@ export function studioPanelsRowWords(t: T, kindName: (kind: ObjectKind) => Trans
     rowForAll: t(ROW.forAll),
     rowsClear: (from: string, to: string, date: string) => t(ROW.clear, { from, to, date }),
     rowsShade: (count: number, gap: string) => t(ROW.shades, { count, gap }),
-    rowStop: (why: keyof typeof STOP, thing: ObjectKind | null, opens: boolean): TranslatedText => {
-      if (why !== 'thing' && why !== 'opens') return t(STOP[why]);
-      if (thing === null) return t(STOP.row);
-      return t(opens ? STOP.opens : STOP.thing, { thing: nameInLine(kindName(thing)) });
+    rowStop: (
+      why: keyof typeof STOP,
+      thing: ObjectKind | null,
+      opens: boolean,
+      many: boolean,
+    ): TranslatedText => {
+      const stop = many ? STOP_MANY : STOP;
+      if (why !== 'thing' && why !== 'opens') return t(stop[why]);
+      if (thing === null) return t(stop.row);
+      return t(opens ? stop.opens : stop.thing, { thing: nameInLine(kindName(thing)) });
     },
   };
 }

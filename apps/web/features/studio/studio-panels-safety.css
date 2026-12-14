@@ -7,7 +7,7 @@
   padding-inline: var(--sp-3);
 }
 
-.hg-panels-safety-tile svg {
+.hg-art-tile svg {
   inline-size: calc(var(--sp-16));
   block-size: auto;
   fill: none;
@@ -17,12 +17,12 @@
   stroke-width: 2;
 }
 
-.hg-panels-safety-tile .hg-studio-object-thumb {
+.hg-art-tile .hg-studio-object-thumb {
   position: relative;
   color: var(--text-primary);
 }
 
-.hg-panels-safety-tile[aria-pressed="true"] {
+.hg-art-tile[aria-pressed="true"] {
   border-color: var(--accent);
 }
 
@@ -30,7 +30,7 @@
   stroke: var(--scene-setback);
 }
 
-.hg-panels-safety-count {
+.hg-art-tile-count {
   position: absolute;
   inset-block-start: var(--sp-1);
   inset-inline-end: var(--sp-1);

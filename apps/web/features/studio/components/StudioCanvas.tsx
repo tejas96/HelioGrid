@@ -79,14 +79,15 @@ export function StudioCanvas({
   const lidar = useCanvasLidar(studio, palette, pins);
   const still = useReducedMotion();
   const desktop = useDesktopShell();
-  const footHolder = footHolderNow(studio);
-  const { frame, top, bottom, room } = useChromeRoom(footRoomKey(studio, footHolder));
+  const frame = useRef<HTMLDivElement>(null);
+  // An upright phone opens its panels at the foot; held sideways it is laid out as a desktop is.
+  const phoneFoot = useUpright(frame) && desktop === false;
+  const footHolder = footHolderNow(studio, phoneFoot);
+  const { top, bottom, room } = useChromeRoom(footRoomKey(studio, footHolder), frame);
   useKeyboardRoom(frame);
-  // A phone held sideways lays its panels and tools out as a desktop does.
-  const upright = useUpright(frame);
   const { picture, editing, moves, view, light, roofStep, road } = studio;
   // An upright phone's street photo holds the foot: the map is framed above it.
-  const boxed = desktop === false && upright && road.view.open === 'beside';
+  const boxed = phoneFoot && road.view.open === 'beside';
   const foot = useMemo(() => footRefsOf(footHolder, bottom, boxed), [footHolder, bottom, boxed]);
   const street = useStreetViewer(road, GOOGLE_MAPS_KEY);
   const roadMark = useRoadMark(road, street, words, drive);
@@ -103,8 +104,6 @@ export function StudioCanvas({
   const editable = editing.kind === 'editor';
   const drawing = roofStep.kind === 'drawing';
   const roofs = studio.shown?.roofs ?? [];
-  // An upright phone opens its panels at the foot, in the tools' place.
-  const phoneFoot = desktop === false && upright;
   const { parts, tools, steady, sunless, noWall, zoomIn, zoomOut, fingerAt, besideAt } =
     useStudioSlices(studio, phoneFoot, drive);
   // One node while the steady studio stays: the memoised rail re-renders only for it.
@@ -292,6 +291,7 @@ export function StudioCanvas({
           words={words}
           map={scene}
           phone={desktop === false}
+          upright={phoneFoot}
           turnOf={lidar.turnOf}
         />
         <StudioMeasurePill studio={studio} words={words} footRef={foot.measure} />

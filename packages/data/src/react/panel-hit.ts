@@ -1,4 +1,5 @@
 import type { GroundPoint, ModelPoint, SightAt } from '@heliogrid/domain';
+import { insideRings } from '@heliogrid/domain/studio-kernel';
 import type { PanelRowShown } from './panel-row-shown';
 
 /** Finds the panel under a finger by the maths (`T-M05-004`), in the top view and in 3D alike. */
@@ -96,4 +97,27 @@ export function panelNear(
     if (hit !== null) return hit;
   }
   return null;
+}
+
+/** A row is under a box once this share of its panels is. */
+const UNDER_SHARE = 0.5;
+
+/** The rows under a box on the screen, by the sight at each of its corners, read at each panel's height. */
+export function rowsUnderBox(
+  rows: readonly PanelRowShown[],
+  corners: readonly SightAt[],
+): ReadonlySet<string> {
+  const quads = new Map<number, readonly GroundPoint[]>();
+  const quadAt = (up: number) => {
+    const known = quads.get(up);
+    if (known !== undefined) return known;
+    const quad = corners.flatMap((sight) => sight(up) ?? []);
+    quads.set(up, quad);
+    return quad;
+  };
+  const under = rows.filter(({ model: { panels } }) => {
+    const inBox = panels.filter(({ at }) => insideRings(at, [quadAt(at.up)])).length;
+    return panels.length > 0 && inBox >= panels.length * UNDER_SHARE;
+  });
+  return new Set(under.map(({ id }) => id));
 }

@@ -51,6 +51,7 @@ import './studio-panels.css';
 import './studio-panels-card.css';
 import './studio-panels-said.css';
 import './studio-panels-tiles.css';
+import './studio-panels-many.css';
 import './studio-panels-safety.css';
 import './studio-rows.css';
 import './studio-panel-picker.css';

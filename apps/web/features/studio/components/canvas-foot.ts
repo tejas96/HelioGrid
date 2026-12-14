@@ -14,14 +14,14 @@ export function objectSheetOpen(studio: StudioScreen): boolean {
   return here && sheet && picked !== null && !picked.found;
 }
 
-/** What is open over the studio, as the one list reads it (`studioOnTop`). */
-export function studioOpenNow(studio: StudioScreen) {
+/** What is open over the studio, as the one list reads it (`studioOnTop`); `phone`: an upright one. */
+export function studioOpenNow(studio: StudioScreen, phone: boolean) {
   return studioOpenOf({
     ...studio,
     sheetOpen:
       studio.roofSheet !== null || objectSheetOpen(studio) || studio.lidar.scanCard !== null,
     measuring: studio.measure.on,
-    panelsOpen: studio.panels.footOpen,
+    panelsOpen: studio.panels.footOpen || (phone && studio.panels.besideOpen),
   });
 }
 
@@ -40,8 +40,8 @@ export function lidarNoteShown(
 }
 
 /** Which part holds the foot, where the camera's room ends: the one list's highest foot holder. */
-export function footHolderNow(studio: StudioScreen): FootHolder {
-  return footHolderOf(studioOpenNow(studio));
+export function footHolderNow(studio: StudioScreen, phone: boolean): FootHolder {
+  return footHolderOf(studioOpenNow(studio, phone));
 }
 
 /**

@@ -28,6 +28,8 @@ export interface RowStopShown extends RowStop {
 /** The bar's facts. */
 export interface RowInBar {
   readonly id: string;
+  /** How many rows are in hand, and the panels of them all. */
+  readonly rows: number;
   readonly count: number;
   /** As it is shown. */
   readonly kwp: number;
@@ -89,6 +91,10 @@ export interface RowInScene {
 
 export interface RowMoves extends RowNumberMoves {
   readonly pickRow: (id: string | null) => void;
+  /** Every row a person has not locked. */
+  readonly pickAll: () => void;
+  /** The rows under a box drawn on the screen, by the sight at each of its corners in turn. */
+  readonly pickBox: (corners: readonly RowSight[]) => void;
   /** What a press here would do: take the row in hand along, or pick another; `null`: the map's. */
   readonly over: (sight: RowSight) => 'held' | 'other' | null;
   /**

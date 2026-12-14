@@ -205,19 +205,20 @@
     align-self: end;
   }
 
-  .hg-studio-bar[data-kind="pill"]:has(.hg-row-bar, .hg-row-line[data-mode="panels"]) {
+  .hg-studio-bar[data-kind="pill"]:has(.hg-row-bar, .hg-row-line[data-mode]) {
     grid-column: 1 / -1;
     justify-self: stretch;
     max-inline-size: 100%;
     border-radius: var(--r-xl);
   }
 
-  .hg-studio-bar[data-kind="pill"]:has(.hg-row-line[data-mode="panels"]) .hg-studio-bar-acts,
-  .hg-studio-bar[data-kind="pill"] .hg-studio-bar-acts > .hg-row-line[data-mode="panels"] {
+  .hg-studio-bar[data-kind="pill"]:has(.hg-row-line[data-mode]) .hg-studio-bar-acts,
+  .hg-studio-bar[data-kind="pill"] .hg-studio-bar-acts > .hg-row-line[data-mode] {
     flex: 1;
   }
 
-  .hg-row-line[data-mode="panels"] > b {
+  .hg-row-line[data-mode="panels"] > b,
+  .hg-row-line[data-mode="pick"] > .hg-button {
     margin-inline-start: auto;
   }
 

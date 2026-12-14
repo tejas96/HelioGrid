@@ -5,9 +5,11 @@ import { Button, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { type Ref, useState } from 'react';
 import { AddItemPanel } from '../../catalog-settings';
 import { StudioPanelPicker } from './StudioPanelPicker';
+import { StudioPanelsAdd } from './StudioPanelsAdd';
 import { StudioPanelsCard } from './StudioPanelsCard';
 import { StudioPanelsCut } from './StudioPanelsCut';
 import { StudioPanelsNotice } from './StudioPanelsNotice';
+import { StudioPanelsRows } from './StudioPanelsRows';
 import { StudioPanelsDraw, StudioPanelsItem, StudioPanelsSafety } from './StudioPanelsSafety';
 import { StudioPanelsWay, StudioPanelsWayUp } from './StudioPanelsWay';
 import { StudioPanelsWhy } from './StudioPanelsWhy';
@@ -215,9 +217,9 @@ function Numbers({ studio, words, footRef }: FootFacts) {
  * where its pill stands. *Add your own panel* opens the catalog's own form over it, and the panel it
  * saves is picked on the shelf.
  */
-export function StudioPanelsFoot(facts: FootFacts) {
+export function StudioPanelsFoot(facts: FootFacts & { upright: boolean }) {
   const [adding, setAdding] = useState(false);
-  const { studio, words, phone, footRef } = facts;
+  const { studio, words, phone, upright, footRef } = facts;
   const { here, picker, card, cut, wayUp, way, why, moves, rights } = studio.panels;
   if (!here) return null;
   const add = rights.adds ? () => setAdding(true) : null;
@@ -250,6 +252,12 @@ export function StudioPanelsFoot(facts: FootFacts) {
       )}
       <Numbers {...facts} />
       <SafetyFoot {...facts} />
+      {upright ? (
+        <>
+          <StudioPanelsRows panels={studio.panels} words={words} footRef={footRef} at="foot" />
+          <StudioPanelsAdd panels={studio.panels} words={words} footRef={footRef} at="foot" />
+        </>
+      ) : null}
       {adding ? (
         <AddItemPanel
           kind="panel"

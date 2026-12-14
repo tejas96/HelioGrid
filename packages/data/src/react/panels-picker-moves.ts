@@ -5,12 +5,12 @@ import {
   type PanelKind,
   type PanelsStepEvent,
   type PanelsStepState,
-  panelsIn,
+  panelsInRows,
   type RowStop,
-  rowReplaced,
+  rowsMoved,
   wantKept,
 } from '@heliogrid/domain';
-import { type HandDesign, handReadyOf, rowWithKind } from '@heliogrid/domain/studio-kernel';
+import { type HandDesign, handReadyOf, rowsWithKind } from '@heliogrid/domain/studio-kernel';
 import { aKey } from '../client/creation-key';
 import { type PanelOffered, panelKindFrom } from './panel-kind-of';
 import type { PanelsCommit } from './panels-commit';
@@ -77,7 +77,7 @@ export function pickerMoves(context: {
   };
 }
 
-/** Another panel for one row: in its place, as long as it fits there; said where it is shorter. */
+/** Another panel for the rows in hand: in their places, as long as each fits there; said where one is shorter. */
 function givePanel(
   { dispatch, commit, state }: Parameters<typeof pickerMoves>[0],
   id: string,
@@ -90,15 +90,20 @@ function givePanel(
   commit((now) => {
     const kind = kindHeld(now, { ...fresh, filledIn }) ?? { ...fresh, filledIn };
     const named = kindNamed(now, kind);
-    const ready = named === null ? null : handReadyOf({ ...design, document: named }, id);
+    const ready =
+      named === null ? null : handReadyOf({ ...design, document: named }, id, state.hand?.others);
     if (named === null || ready === null) return null;
-    const { row } = rowWithKind(ready, kind.id);
-    if (row.kind !== kind.id) {
+    const { rows } = rowsWithKind(ready, kind.id);
+    const before = panelsInRows([ready.row, ...ready.others]);
+    const kept = [ready.row, ...ready.others].filter((row) =>
+      rows.every((each) => each.id !== row.id),
+    );
+    if (rows.length === 0) {
       stop = { why: 'no_room', with: null };
       return now;
     }
-    if (panelsIn(row) < panelsIn(ready.row)) stop = { why: 'fewer', with: null };
-    return rowReplaced(named, id, [row]);
+    if (panelsInRows([...rows, ...kept]) < before) stop = { why: 'fewer', with: null };
+    return rowsMoved(named, rows);
   });
   dispatch({ type: 'row_stop', stop });
 }

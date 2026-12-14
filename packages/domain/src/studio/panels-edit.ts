@@ -150,3 +150,12 @@ export function rowsMoved(document: StudioDocument, moved: readonly PanelRow[]):
     panels: { ...panels, rows: panels.rows.map((row) => now.get(row.id) ?? row) },
   };
 }
+
+/** The design without some of its rows. */
+export function rowsGone(document: StudioDocument, gone: ReadonlySet<string>): StudioDocument {
+  const panels = panelsOf(document);
+  const rows = panels.rows.filter((row) => !gone.has(row.id));
+  return rows.length === panels.rows.length
+    ? document
+    : { ...document, panels: { ...panels, rows } };
+}

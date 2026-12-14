@@ -164,7 +164,7 @@ export const panelsIn = (row: Pick<PanelRow, 'form' | 'across' | 'up' | 'out'>):
   cellsOf(row) - row.out.length;
 
 /** How many panels the rows hold. */
-export const panelsInRows = (rows: readonly PanelRow[]): number =>
+export const panelsInRows = (rows: readonly Omit<PanelRow, 'id'>[]): number =>
   rows.reduce((sum, row) => sum + panelsIn(row), 0);
 
 /** The place `cell` names in a row, from its middle: how far along, up the tilt, and on which side. */

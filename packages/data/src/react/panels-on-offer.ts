@@ -1,4 +1,11 @@
-import type { EmptyPlace, PanelKind, PanelRow, RoofWay, RowDraft } from '@heliogrid/domain';
+import type {
+  EmptyPlace,
+  ModelPoint,
+  PanelKind,
+  PanelRow,
+  RoofWay,
+  RowDraft,
+} from '@heliogrid/domain';
 import type { SafetyDrawn } from './panels-safety-view';
 import type { RowInScene } from './row-hand-view';
 import type { CardNow } from './use-panel-card';
@@ -17,6 +24,10 @@ export interface PanelsOnOffer {
   readonly adds: readonly RowDraft[];
   readonly cut: CutNow | null;
   readonly hand: RowInScene | null;
+  /** The rows in hand beside it, by id. */
+  readonly beside: readonly string[];
+  /** The area drawn for the panels that are added. */
+  readonly area: readonly ModelPoint[] | null;
   /** The rails, the rods and the areas kept free. */
   readonly safety: SafetyDrawn;
   /** Every row as a number that slides for all of them has it now. */

@@ -65,7 +65,7 @@ export function useStudioPanels(input: {
     ...{ changeAt: input.changeAt, comeBack: input.comeBack },
   });
   const { hand, rowsHeld, ...offered } = offer;
-  const { card, kind, roofs, ways, cut, place, adds, safety } = offered;
+  const { card, kind, roofs, ways, cut, place, adds, safety, beside, area } = offered;
   const inHand = hand?.row.id ?? null;
   const standing = useMemo(
     () => rowsHeldStanding(stands, rowsHeld, { design: document, shown: onScreen }, scene),
@@ -74,7 +74,10 @@ export function useStudioPanels(input: {
   // biome-ignore lint/correctness/useExhaustiveDependencies: each part of the offer by itself: the row in hand changes with every move
   const steady = useMemo(
     () => panelsDrawnOf(onScreen, scene, standing, offered, inHand, faults),
-    [onScreen, scene, standing, card, kind, roofs, ways, cut, place, adds, safety, inHand, faults],
+    [
+      ...[onScreen, scene, standing, card, kind, roofs, ways, cut, place, adds, safety],
+      ...[beside, area, inHand, faults],
+    ],
   );
   const drawn = useMemo((): PanelsDrawn => {
     if (hand === null) return { ...steady, hand };

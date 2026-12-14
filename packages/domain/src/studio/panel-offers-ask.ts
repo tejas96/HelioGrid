@@ -29,6 +29,8 @@ export interface RoofAsk {
   readonly sidesOff?: readonly GroundPoint[];
   /** Rows of this roof that stay: the layout goes round them. */
   readonly stays?: readonly PanelRow[];
+  /** An area a person drew: no panel stands past it. */
+  readonly within?: readonly GroundPoint[];
 }
 
 /** The design an ask is read on. */

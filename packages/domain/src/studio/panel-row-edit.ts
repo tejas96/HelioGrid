@@ -14,6 +14,7 @@ import { PANEL_ROWS_MAX, panelsOf } from './panels-edit';
 /** The most panels along a row. */
 export const ROW_ACROSS_MAX = 100;
 const FULL_TURN = 360;
+const HALF_TURN = 180;
 const DEGREE_PARTS = 10;
 
 const byPerson = (row: PanelRow): PanelRow => ({ ...row, setBy: 'person' });
@@ -62,6 +63,24 @@ export function rowEndPulled(row: PanelRow, lay: RowLay, end: RowEnd, by: number
   const along = (lay.sides[0] as RowSide).along;
   const at = { east: row.at.east + along.east * by2, north: row.at.north + along.north * by2 };
   return byPerson({ ...row, across, out: out.sort((a, b) => a - b), at: savedPoint(at) });
+}
+
+/**
+ * A table of several tiers with its front or its back one gone, the others where they were; its low edge
+ * stands as high over the roof as before.
+ */
+export function rowTierLess(row: PanelRow, lay: RowLay, tier: 'front' | 'back'): PanelRow {
+  if (row.up < 2 || row.form !== 'row') return row;
+  const front = tier === 'front';
+  const last = (row.up - 1) * row.across;
+  const out = row.out
+    .map((cell) => (front ? cell - row.across : cell))
+    .filter((cell) => cell >= 0 && cell < last);
+  const turn = (row.turnDeg * Math.PI) / HALF_TURN;
+  // Half of what the tier took, towards the edge that stays.
+  const by = ((lay.deepM / row.up) * (front ? -1 : 1)) / 2;
+  const at = { east: row.at.east + Math.sin(turn) * by, north: row.at.north + Math.cos(turn) * by };
+  return byPerson({ ...row, up: row.up - 1, out, at: savedPoint(at) });
 }
 
 /** The row without the empty columns at its ends: its outline is always that of its panels. */

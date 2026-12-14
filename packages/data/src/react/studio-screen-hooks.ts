@@ -40,7 +40,9 @@ export type { PanelCutView } from './panel-cut-view';
 export type { PanelOffered } from './panel-kind-of';
 export type { MoreRoomTile, MoreRoomView, WayView, WhyAct, WhyView } from './panel-place-view';
 export type { PanelLook, PanelRowShown } from './panel-row-shown';
+export type { AddMoves, AddView } from './panels-add-view';
 export type { PanelsDrawn, ScenePlate } from './panels-drawn';
+export type { RowListed, RowsListed } from './panels-rows-view';
 export type {
   LengthOnSlider,
   SafetyDrawn,

@@ -18,6 +18,10 @@ export interface PanelsDrawn {
   /** The ground of the place pressed, lit while its reason is said. */
   readonly lit: readonly LitGround[];
   readonly safety: SafetyDrawn;
+  /** Round each row in hand beside the first one. */
+  readonly picked: readonly (readonly ModelPoint[])[];
+  /** The area drawn for the panels that are added. */
+  readonly area: readonly ModelPoint[] | null;
   /** Where people come up, as a person showed it. */
   readonly waysUp: readonly { readonly at: GroundPoint; readonly upM: number }[];
 }

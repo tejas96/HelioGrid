@@ -24,6 +24,7 @@ export function StudioFootSheet({
   words,
   map,
   phone,
+  upright,
   turnOf,
 }: {
   footRef: Ref<HTMLDivElement> | null;
@@ -37,6 +38,8 @@ export function StudioFootSheet({
   /** The map, where focus goes when the sheet closes. */
   map: FocusAfter;
   phone: boolean;
+  /** An upright phone: what opens beside its tool on a wide screen stands here. */
+  upright: boolean;
   /** The view's turn from north up, in radians: an arrow's way on the ground. */
   turnOf: () => number;
 }) {
@@ -53,7 +56,7 @@ export function StudioFootSheet({
       />
     );
   if (studio.step === 'panels') {
-    return <StudioPanelsFoot studio={studio} words={words} phone={phone} footRef={panelsRef} />;
+    return <StudioPanelsFoot {...{ studio, words, phone, upright }} footRef={panelsRef} />;
   }
   // The Objects step's sheet is the roof's sheet, at the foot on every screen (`T-M05-003`).
   if (studio.step === 'objects') {

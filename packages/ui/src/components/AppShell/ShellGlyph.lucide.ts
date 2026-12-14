@@ -109,6 +109,7 @@ export {
   SlidersHorizontalIcon,
   SolarPanelIcon,
   SparklesIcon,
+  SquareDashedMousePointerIcon,
   SquareKanbanIcon,
   StarIcon,
   StickyNoteIcon,

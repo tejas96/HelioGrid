@@ -113,12 +113,16 @@ function changedAlone(ready: HandReady, key: RowNumber, value: number): PanelRow
   return { ...row, ...person, at: { east: cm(at.east), north: cm(at.north) } };
 }
 
-/** The rows that take the number with the one in hand: those on the same kind of ground, none locked. */
-function likeRows(ready: HandReady): readonly PanelRow[] {
-  const { design, scene, sloped } = ready;
+/**
+ * The rows that take the number with the one in hand: those in hand with it, or every row of the design;
+ * each on the same kind of ground, none locked.
+ */
+function likeRows(ready: HandReady, forAll: boolean): readonly PanelRow[] {
+  const { design, scene, sloped, row: own, others } = ready;
   const { document } = design;
   const roofOf = new Map(document.roofs.map((roof, i) => [roof.id, i]));
-  return panelsOf(document).rows.filter((row) => {
+  const rows = forAll ? panelsOf(document).rows : [own, ...others];
+  return rows.filter((row) => {
     if (row.locked === true) return false;
     const { slopeDeg } = rowSurfaceOf(scene, roofOf.get(row.on) ?? -1, row.at).ground;
     return (slopeDeg > 1 && row.hold === 'flat_on') === sloped;
@@ -126,8 +130,13 @@ function likeRows(ready: HandReady): readonly PanelRow[] {
 }
 
 /** Every such row with the number changed: each roof's rows at one gap, round its middle one. */
-function changedAll(ready: HandReady, key: RowNumber, value: number): readonly PanelRow[] {
-  const rows = likeRows(ready);
+function changedAll(
+  ready: HandReady,
+  key: RowNumber,
+  value: number,
+  forAll: boolean,
+): readonly PanelRow[] {
+  const rows = likeRows(ready, forAll);
   if (key !== 'between') return rows.map((row) => withNumber(row, key, value));
   const { kinds } = panelsOf(ready.design.document);
   const groups = new Map<string, PanelRow[]>();
@@ -160,16 +169,17 @@ const WHOLE: Readonly<Record<RowNumber, number>> = {
 /** How finely the farthest value that fits is looked for. */
 const HALVINGS = 9;
 
-/** The number set on the row in hand, or on every row like it: the nearest to it that fits. */
+/** The number set on the rows in hand, or on every row like them: the nearest to it that fits. */
 export function rowsNumberSet(
   ready: HandReady,
   key: RowNumber,
   value: number,
   forAll: boolean,
 ): RowsSet {
+  const many = forAll || ready.others.length > 0;
   const changed = (to: number) =>
-    forAll ? changedAll(ready, key, to) : [changedAlone(ready, key, to)];
-  const stopOf = forAll
+    many ? changedAll(ready, key, to, forAll) : [changedAlone(ready, key, to)];
+  const stopOf = many
     ? stopOfAll(ready)
     : ([row]: readonly PanelRow[]) => ready.stops(row as PanelRow);
   const wanted = changed(value);
@@ -192,7 +202,7 @@ export function rowsNumberSet(
 /** Every row like the one in hand with its tilt, its height and its panels' gap; none where not all fit. */
 export function rowsMadeAlike(ready: HandReady): RowsSet {
   const { tilt, low, gap } = ready.row;
-  const rows = likeRows(ready).filter(
+  const rows = likeRows(ready, true).filter(
     (row) =>
       row.tilt.degrees !== tilt.degrees ||
       row.low.metres !== low.metres ||
@@ -203,7 +213,7 @@ export function rowsMadeAlike(ready: HandReady): RowsSet {
   return { rows: stop === null ? alike : [], stop };
 }
 
-/** The number set on every row like the one in hand while it slides: nothing is checked yet. */
+/** The number set on the rows in hand, or on every row like them, while it slides: not checked yet. */
 export const rowsNumberHeld = changedAll;
 
 /** Why every row as it is asked about does not fit any better than now; `null` where it does. */

@@ -1,7 +1,8 @@
 import type { Coordinate } from '../format/areas';
 import type { PanelMarketFacts } from '../format/panel-facts';
 import type { StudioDocument } from './document';
-import { rowCheckOf } from './panel-faults';
+import { savedPoint } from './ground';
+import { type RowsCheck, rowsCheckOf } from './panel-faults';
 import { panelSizeOf, type RowGround, type RowLay, rowLayOf } from './panel-rows';
 import { rowSurfaceOf } from './panel-stand';
 import { winterGapOf } from './panel-winter-gap';
@@ -24,12 +25,17 @@ export interface HandDesign {
 }
 
 /**
- * A row ready to be changed by hand (`T-M05-004`, S23 to S27): the roofs, the things and the other
- * rows are read once, so each move after costs that row alone.
+ * A row ready to be changed by hand (`T-M05-004`, S23 to S27), alone or with the others picked with it
+ * (S31): the roofs, the things and the rows that stay are read once, so each move after costs the rows
+ * in hand alone.
  */
 export interface HandReady {
   readonly design: HandDesign;
   readonly row: PanelRow;
+  /** The rows in hand with it. */
+  readonly others: readonly PanelRow[];
+  /** Every row in hand as it stands once the first one stands as asked: they go along with it. */
+  readonly allAt: (row: PanelRow) => readonly PanelRow[];
   readonly lay: RowLay;
   readonly round: HandRound;
   readonly ground: RowGround;
@@ -38,14 +44,35 @@ export interface HandReady {
   readonly sloped: boolean;
   /** The least way between it and the row behind it, with no winter shade from the one in front. */
   readonly gapM: number;
-  /** Why the row does not fit as it is asked about; `null` where it does. */
+  /** Why the rows in hand do not fit with the first one as it is asked about; `null` where they do. */
   readonly stops: (row: PanelRow) => RowStop | null;
+  /** The same of any of them, each as it is asked about. */
+  readonly stopsAll: (rows: readonly PanelRow[]) => RowStop | null;
+  /** Each of their panels that does not fit, as they are asked about. */
+  readonly faultsOf: RowsCheck;
 }
 
 /** A side that slopes less than this is as good as level. */
 const LEVEL_DEG = 1;
 
-export function handReadyOf(design: HandDesign, id: string): HandReady | null {
+/** The rows that go along with the first one, from where it stood to where it stands. */
+const goneAlong =
+  (from: PanelRow, others: readonly PanelRow[]) =>
+  (row: PanelRow): readonly PanelRow[] => {
+    const by = { east: row.at.east - from.at.east, north: row.at.north - from.at.north };
+    if (others.length === 0 || (by.east === 0 && by.north === 0)) return [row, ...others];
+    const went = others.map((each): PanelRow => {
+      const at = savedPoint({ east: each.at.east + by.east, north: each.at.north + by.north });
+      return { ...each, at, setBy: 'person' };
+    });
+    return [row, ...went];
+  };
+
+export function handReadyOf(
+  design: HandDesign,
+  id: string,
+  beside: readonly string[] = [],
+): HandReady | null {
   const { document, facts, panel, place } = design;
   const { rows, kinds, safety } = panelsOf(document);
   const row = rows.find((each) => each.id === id);
@@ -58,26 +85,30 @@ export function handReadyOf(design: HandDesign, id: string): HandReady | null {
     return rowSurfaceOf(scene, roof, each.at).ground;
   };
   const wayM = safety.wayM?.metres ?? panel.wayM;
-  const round = handRoundOf({ document, facts, groundUnder, wayM }, row);
+  const along = new Set(beside);
+  const others = rows.filter((each) => along.has(each.id) && each.id !== id);
+  const round = handRoundOf({ document, facts, groundUnder, wayM, beside: along }, row);
   if (round === null) return null;
-  const check = rowCheckOf({ document, facts, panel, scene }, id);
-  // A row that does not fit already may still be moved, so long as it fits no worse.
-  const before = check(row).length;
+  const allAt = goneAlong(row, others);
+  const check = rowsCheckOf({ document, facts, panel, scene }, new Set([id, ...along]));
+  // Rows that do not fit already may still be moved, so long as they fit no worse.
+  const before = check([row, ...others]).length;
+  const stopsAll = (all: readonly PanelRow[]): RowStop | null => {
+    const faults = check(all, before);
+    const [first] = faults;
+    if (first === undefined || faults.length <= before) return null;
+    return { why: first.why, with: first.with ?? null };
+  };
   const ground = groundUnder(row);
   const lay = rowLayOf(row, size, ground);
   const winter = winterGapOf(place, panel, design.year)(lay.riseM, row.turnDeg);
   return {
-    ...{ design, row, lay, round, ground, scene },
+    ...{ design, row, others, allAt, lay, round, ground, scene, stopsAll, faultsOf: check },
     sloped: ground.slopeDeg > LEVEL_DEG && row.hold === 'flat_on',
     gapM:
       row.hold === 'flat_on' && ground.slopeDeg > LEVEL_DEG
         ? row.gap.metres
         : Math.max(wayM, winter),
-    stops: (each) => {
-      const faults = check(each);
-      const [first] = faults;
-      if (first === undefined || faults.length <= before) return null;
-      return { why: first.why, with: first.with ?? null };
-    },
+    stops: (each) => stopsAll(allAt(each)),
   };
 }

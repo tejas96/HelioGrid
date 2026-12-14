@@ -10,15 +10,9 @@ import type {
 import { objectGapTyped } from '@heliogrid/data/react';
 import { type MeasurementSystem, SAFETY_KINDS, type SafetyKind } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import {
-  Button,
-  IconButton,
-  Pressable,
-  ShellGlyph,
-  type ShellGlyphName,
-  useFormat,
-} from '@heliogrid/ui';
+import { Button, IconButton, ShellGlyph, type ShellGlyphName, useFormat } from '@heliogrid/ui';
 import type { ReactNode, Ref } from 'react';
+import { StudioArtTile } from './StudioArtTile';
 import { type NumberEntryPick, StudioNumberLine } from './StudioNumberLine';
 import { StudioPanelsNote } from './StudioPanelsNote';
 
@@ -66,40 +60,6 @@ const ART: Readonly<Record<SafetyKind | 'walkway' | 'edge', ReactNode>> = {
     </>
   ),
 };
-
-function Tile({
-  art,
-  name,
-  count = 0,
-  on = false,
-  onPress,
-}: {
-  art: keyof typeof ART;
-  name: string;
-  /** How many stand on the roof. */
-  count?: number;
-  on?: boolean;
-  onPress: () => void;
-}) {
-  const format = useFormat();
-  return (
-    <Pressable
-      className="hg-studio-object-tile hg-panels-safety-tile"
-      accessibilityState={{ selected: on }}
-      onPress={onPress}
-    >
-      <span className="hg-studio-object-thumb">
-        <svg width="64" height="40" viewBox="0 0 64 40" aria-hidden="true">
-          {ART[art]}
-        </svg>
-        {count === 0 ? null : (
-          <span className="hg-panels-safety-count">{format.number(count)}</span>
-        )}
-      </span>
-      <span className="hg-studio-object-name">{name}</span>
-    </Pressable>
-  );
-}
 
 /** A length on its slider, in metres or feet. */
 function LengthLine({
@@ -154,22 +114,26 @@ export function StudioPanelsSafety({ safety, ...facts }: SafetyFacts & { safety:
         </IconButton>
       </div>
       <div className="hg-studio-object-grid">
-        <Tile art="walkway" name={panel.walkway} on onPress={moves.openWay} />
+        <StudioArtTile name={panel.walkway} on onPress={moves.openWay}>
+          {ART.walkway}
+        </StudioArtTile>
         {SAFETY_KINDS.map((kind) => (
-          <Tile
+          <StudioArtTile
             key={kind}
-            art={kind}
             name={panel.safetyName(kind)}
             count={counts[kind]}
             onPress={() => safetyMoves.drawSafety(kind)}
-          />
+          >
+            {ART[kind]}
+          </StudioArtTile>
         ))}
         {edgeGap === null ? null : (
-          <Tile
-            art="edge"
+          <StudioArtTile
             name={panel.edgeGap(format.roofLength(edgeGap.metres, units, false))}
             onPress={() => moves.changeAt({ roof: edgeGap.roof })}
-          />
+          >
+            {ART.edge}
+          </StudioArtTile>
         )}
       </div>
       <LengthLine

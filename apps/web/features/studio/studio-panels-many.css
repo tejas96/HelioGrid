@@ -1,0 +1,214 @@
+/* Many rows at once (`T-M05-004`, S30 to S32): the list of them all, the box that picks several, and the
+   card that adds panels by hand. */
+
+/* The step's own tools stand in the row side by side with the others. */
+.hg-studio-tools[data-side="row"] > .hg-studio-focus {
+  flex-direction: row;
+}
+
+/* The list: each roof's rows under its name, a chip a panel in the colour of its sun. */
+.hg-panels-rows {
+  gap: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* At a phone's foot the roof keeps the better part of the screen. */
+.hg-panels-card:is(.hg-panels-rows, .hg-panels-add) {
+  padding: var(--sp-2);
+  max-block-size: 55%;
+}
+
+.hg-panels-rows-all,
+.hg-panels-rows-roof {
+  display: flex;
+  flex-direction: column;
+}
+
+.hg-panels-rows-name {
+  padding: var(--sp-2) var(--sp-2) var(--sp-1);
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+}
+
+.hg-panels-listed {
+  position: relative;
+  display: grid;
+  grid-template-columns: calc(var(--sp-24) - var(--sp-2)) 1fr auto var(--sp-4);
+  align-items: center;
+  gap: var(--sp-2);
+  min-block-size: var(--studio-tool);
+  padding-inline: var(--sp-2);
+  border-radius: var(--r-md);
+  /* Hundreds of rows: only those on the screen are laid out and drawn. */
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto var(--studio-tool);
+}
+
+.hg-panels-listed > .hg-roofs-row-pick {
+  min-block-size: 0;
+}
+
+.hg-panels-listed > .hg-roofs-row-pick[aria-checked="true"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--sp-0-5) var(--accent);
+}
+
+/* The press lies under what the row says. */
+.hg-panels-listed > :not(.hg-roofs-row-pick) {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.hg-panels-listed-chips {
+  inline-size: calc(var(--chips) * var(--sp-2));
+  block-size: var(--sp-4);
+  border-radius: var(--hg-studio-line);
+  background: var(--fill);
+  /* A line between two panels: cut out of the colours, so it shows on any ground. */
+  mask-image: repeating-linear-gradient(
+    90deg,
+    var(--scene-shade) 0 calc(var(--sp-2) - var(--hg-studio-line)),
+    transparent calc(var(--sp-2) - var(--hg-studio-line)) var(--sp-2)
+  );
+}
+
+.hg-panels-listed-words {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  font-size: var(--fs-body-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.hg-panels-listed-words > span {
+  order: -1;
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+}
+
+.hg-panels-listed-sun {
+  min-inline-size: var(--sp-10);
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.hg-panels-listed-opens {
+  display: inline-flex;
+  color: var(--accent);
+}
+
+/* The box that picks the rows under it, as the hand draws it. */
+.hg-studio-box {
+  position: absolute;
+  z-index: 2;
+  box-sizing: border-box;
+  border: var(--sp-0-5) dashed var(--scene-line);
+  background: color-mix(in srgb, var(--scene-line) 18%, transparent);
+  pointer-events: none;
+}
+
+/* Panels added by hand. */
+.hg-panels-add {
+  gap: var(--sp-2);
+}
+
+.hg-studio-view-panel.hg-panels-add[data-at="beside"] {
+  inline-size: calc(var(--sp-24) * 3.2);
+  /* Over the tools beside it: Undo stays in reach while panels are added. */
+  inset-block-end: calc(100% + var(--sp-2));
+}
+
+@media (width >= 968px) {
+  /* The tools end before the pill in the middle: where they do not fit in one line, the last of them
+     stand over the first, beside the list's own tool. */
+  .hg-studio[data-step="panels"] .hg-studio-tools[data-side="row"] {
+    max-inline-size: max(
+      calc((var(--studio-tool) + var(--sp-2)) * 5),
+      calc(50vw - var(--sp-24) * 3.4)
+    );
+  }
+
+  .hg-studio-view-panel.hg-panels-add[data-at="beside"] {
+    inset-block-end: calc((100% + var(--sp-2)) * 2);
+  }
+}
+
+.hg-panels-add-panel {
+  fill: var(--accent);
+  stroke: none;
+}
+
+.hg-panels-add-area {
+  fill: color-mix(in srgb, var(--accent) 22%, transparent);
+  stroke: var(--accent);
+}
+
+.hg-panels-add-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin: 0;
+  padding-inline: var(--sp-1);
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+}
+
+.hg-panels-add-line > b {
+  color: var(--text-primary);
+  font-size: var(--fs-body-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.hg-panels-add-line[data-missed="true"] {
+  color: var(--warning-text);
+}
+
+.hg-panels-squares-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.hg-panels-squares {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: var(--sp-1);
+  touch-action: none;
+  user-select: none;
+}
+
+.hg-panels-square {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: var(--sp-10);
+  border-radius: var(--sp-1);
+  background: var(--fill);
+  transition: background-color var(--dur-micro) var(--ease-standard);
+}
+
+.hg-panels-square[aria-pressed="true"] {
+  background: var(--accent);
+}
+
+.hg-panels-add-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+@media (width < 968px) {
+  .hg-panels-listed {
+    min-block-size: max(var(--studio-tool), var(--touch-min));
+  }
+}

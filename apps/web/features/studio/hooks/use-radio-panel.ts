@@ -18,21 +18,36 @@ export function useRadioPanel(
   keep: string,
 ): void {
   usePressAway(panel, open, onClose, keep);
+  useRadioKeys(panel, open, onClose, () => opener.current);
+}
+
+/** The same of a panel that stays open while a person works on the model beside it. */
+export function useRadioKeys(
+  panel: RefObject<HTMLElement | null>,
+  open: boolean,
+  onClose: () => void,
+  /** The button that opened it, or its holder, as it stands once the panel is closed. */
+  opener: () => HTMLElement | null,
+): void {
   // Closed by Esc, its × or a choice, the panel took the focus with it: the opener takes it back once
   // it is on the screen again (on a phone the tools come back as the panel goes). A press outside
   // that put the focus somewhere keeps it there.
   const was = useRef(open);
+  const back = useRef(opener);
+  useInsertionEffect(() => {
+    back.current = opener;
+  });
   useEffect(() => {
     const closed = was.current && !open;
     was.current = open;
     if (!closed) return;
     const frame = requestAnimationFrame(() => {
       if (document.activeElement !== document.body && document.activeElement !== null) return;
-      const at = opener.current;
+      const at = back.current();
       (at?.matches('button, [role="button"]') ? at : at?.querySelector('button'))?.focus();
     });
     return () => cancelAnimationFrame(frame);
-  }, [open, opener]);
+  }, [open]);
   // The newest close, read when a key comes: a studio that draws again keeps the panel as it is.
   const close = () => onClose();
   const closeNow = useRef(close);

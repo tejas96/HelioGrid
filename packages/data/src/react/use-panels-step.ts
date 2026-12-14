@@ -1,13 +1,18 @@
 'use client';
 import {
-  footGivesWay,
+  footAlone,
+  footBeside,
+  footLetsRows,
   PANELS_STEP_START,
   type PanelKind,
   type PanelRow,
   type PanelsStepState,
   panelsStepAfter,
+  rowAlone,
+  rowsBeside,
 } from '@heliogrid/domain';
 import { useEffect, useMemo, useReducer, useState } from 'react';
+import type { AddMoves } from './panels-add-view';
 import { cardMoves } from './panels-card-moves';
 import { panelsCommitOf } from './panels-commit';
 import { cutMoves } from './panels-cut-moves';
@@ -35,10 +40,12 @@ import { usePanelLayouts } from './use-panel-layouts';
 import { pickerViewOf, usePickerShelf } from './use-panel-picker';
 import { usePanelRights } from './use-panel-rights';
 import { usePanelSuns } from './use-panel-suns';
+import { useAddAsked, usePanelsAdd } from './use-panels-add';
 import { useCutSeen, usePanelsOpening } from './use-panels-opening';
 import { type PanelsPlace, usePanelsAround, usePlaceAsked, useWhyWants } from './use-panels-place';
 import { usePanelsSafety } from './use-panels-safety';
 import { useHandDesign, useRowHand } from './use-row-hand';
+import { useRowsList } from './use-rows-list';
 
 const NO_ROWS: readonly PanelRow[] = [];
 const NO_KINDS: readonly PanelKind[] = [];
@@ -88,6 +95,7 @@ export function usePanelsStep(input: PanelsInput): {
   const cutAsks = useCutAsks(cutInput);
   const asked = usePlaceAsked(state, document, own);
   const read = useWhyWants(here ? ground : null, asked);
+  const addAsked = useAddAsked(state, document, own);
   // The ways to make more room are worked out once the slider is at its end, behind what the card shows.
   const [atEnd, setAtEnd] = useState(false);
   const more = useMoreRoom({
@@ -98,11 +106,11 @@ export function usePanelsStep(input: PanelsInput): {
   const wanted = useMemo(
     () =>
       [
-        ...[cutAsks.wanted, read.wants.place, read.wants.normal],
+        ...[cutAsks.wanted, read.wants.place, read.wants.normal, addAsked.wanted],
         ...[...asks.lies, ...more].map((one) => one.wanted),
         ...shelf.wanted,
       ].filter((one) => one !== null),
-    [cutAsks.wanted, read, asks.lies, more, shelf.wanted],
+    [cutAsks.wanted, read, addAsked, asks.lies, more, shelf.wanted],
   );
   const layouts = usePanelLayouts(here ? ground : null, wanted);
   // Worked out again for a new answer, a new choice or a new need, never for a map that moves.
@@ -162,7 +170,7 @@ export function usePanelsStep(input: PanelsInput): {
   const design = useHandDesign(input.roofFacts, facts, input.pin);
   const rowHand = useRowHand({
     ...{ document, here, editable, dispatch, commit, scene, design, shown: input.shown },
-    ...{ hand: state.hand, free: state.foot === null || footGivesWay(state.foot) },
+    ...{ hand: state.hand, free: footLetsRows(state.foot), picking: state.foot?.kind === 'many' },
     ...{ stands: input.stands, flat: input.flat },
   });
   const safety = usePanelsSafety({
@@ -171,6 +179,12 @@ export function usePanelsStep(input: PanelsInput): {
     speaksOfEdges: speaksOfEdges(card, around.now),
   });
   const safetyMoves = useStableMoves<SafetyMoves>(safety.moves);
+  const adding = usePanelsAdd({
+    ...{ state, document, scene, editable, dispatch, commit, design },
+    ...{ asked: addAsked, layoutOf: layouts.of },
+  });
+  const addMoves = useStableMoves<AddMoves>(adding.moves);
+  const list = useRowsList(here ? state.foot : null, document, suns);
   const { close, back } = footMoves(state, here, dispatch);
   const rowMoves = useStableMoves<RowMoves>(rowHand.moves);
   const moves: PanelsMoves = useStableMoves<PanelsMoves>({
@@ -200,7 +214,9 @@ export function usePanelsStep(input: PanelsInput): {
     place: place.place,
     leaveEmpty: place.leaveEmpty,
     tapAt: (sight, near, scale) =>
-      here && tappedOn({ around, editable, place, rowHand, safety }, sight, near, scale),
+      here && tappedOn({ around, editable, place, rowHand, safety, adding }, sight, near, scale),
+    openRows: () => dispatch({ type: 'open_rows' }),
+    openMany: () => dispatch({ type: 'open_many' }),
     retry: () => retried(catalog, layouts),
     close,
     back,
@@ -211,7 +227,12 @@ export function usePanelsStep(input: PanelsInput): {
   // The same view through a drag: only what the bar says of the row in hand changes it.
   const row = useSameData(rowHand.bar);
   const screen = useSameFields<PanelsScreen>({
-    ...{ row, rowMoves, safetyMoves },
+    ...{ row, rowMoves, safetyMoves, addMoves, list, add: adding.view },
+    ...{
+      rowCount: rows.length,
+      picking: state.foot?.kind === 'many',
+      rowLit: rowAlone(state.hand),
+    },
     ...{ safety: safety.view, draw: safety.draw, item: safety.item },
     ...{ here, total, rights, moves, wayUp: around.wayUp, picker: pickerView },
     ...atFoot,
@@ -221,26 +242,21 @@ export function usePanelsStep(input: PanelsInput): {
     catalog: catalogState(catalog),
   });
   const roofs = useMemo(() => new Set(asks.asks.map((ask) => ask.on)), [asks]);
-  const kind = asks.kind ?? cutAsks.wanted?.kind ?? asked?.kind ?? null;
-  const { shown: ways, adds } = around;
+  const kind = kindOnOffer([asks, cutAsks.wanted, asked, addAsked]);
+  const { shown: ways } = around;
+  const adds = adding.adding ? adding.rows : around.adds;
+  const beside = rowsBeside(state.hand);
   const { drawn: hand, rowsHeld } = rowHand;
-  const offer = useMemo(
-    () => ({
-      card,
-      kind,
-      roofs,
-      ways,
-      cut,
-      adds,
-      place: read.place,
-      hand,
-      rowsHeld,
-      safety: safety.drawn,
-    }),
-    [card, kind, roofs, ways, cut, adds, read.place, hand, rowsHeld, safety.drawn],
-  );
+  const offer = useSameFields<PanelsOnOffer>({
+    ...{ card, kind, roofs, ways, cut, adds, hand, rowsHeld, beside },
+    ...{ place: read.place, area: adding.area, safety: safety.drawn },
+  });
   return { screen, offer };
 }
+
+/** The panel of what stands on offer: the card's, else that of the question, the place or the area. */
+const kindOnOffer = (asked: readonly ({ readonly kind: PanelKind | null } | null)[]) =>
+  asked.find((one) => one?.kind != null)?.kind ?? null;
 
 /** The line about the roof at the foot, and how many nobody can reach. */
 const groundShown = ({
@@ -258,11 +274,12 @@ function footShown(
   { foot, hand }: PanelsStepState,
   card: CardNow | null,
   cut: CutNow | null,
-): Pick<PanelsScreen, 'footOpen' | 'card' | 'cut'> {
+): Pick<PanelsScreen, 'footOpen' | 'besideOpen' | 'card' | 'cut'> {
   return {
     footOpen:
       here &&
-      (hand?.mode === 'numbers' || (foot !== null && (foot.kind !== 'cut' || cut !== null))),
+      (hand?.mode === 'numbers' || (footAlone(foot) && (foot?.kind !== 'cut' || cut !== null))),
+    besideOpen: here && footBeside(foot),
     card: foot?.kind === 'card' ? (card?.view ?? null) : null,
     cut: cut?.view ?? null,
   };

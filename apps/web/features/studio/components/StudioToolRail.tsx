@@ -9,7 +9,7 @@ import { useFocusBack } from '../hooks/use-focus-back';
 import { MagnetSwitch } from './StudioBarPills';
 import { LidarButton } from './StudioLidar';
 import { StudioObjectsTools } from './StudioObjectsTools';
-import { StudioPanelsTools } from './StudioPanelsTools';
+import { StudioPanelsColumn, StudioPanelsTools } from './StudioPanelsTools';
 import { StudioPencil } from './StudioPencil';
 import { StudioRoofsButton } from './StudioRoofsButton';
 import { Shown } from './StudioShown';
@@ -215,6 +215,14 @@ export const StudioToolRail = memo(function StudioToolRail({
             foot={foot}
           />
         )}
+        <Shown when={parts.measure === 'shown'}>
+          <StudioPanelsColumn
+            panels={studio.panels}
+            rests={studio.measure.on}
+            beside={foot === null}
+            {...{ editable, words }}
+          />
+        </Shown>
         <Shown when={roofCount > 0 && parts.roofs === 'shown'} focusTo={pencil}>
           <StudioRoofsButton
             studio={studio}

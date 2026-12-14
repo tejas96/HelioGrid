@@ -83,6 +83,8 @@ export interface HandInput {
   readonly groundUnder: (row: PanelRow) => RowGround;
   /** The least way between two rows on a flat roof. */
   readonly wayM: number;
+  /** The rows in hand with it: they go where it goes, so they never pull it. */
+  readonly beside: ReadonlySet<string>;
 }
 
 const cornersOf = (input: HandInput, row: PanelRow): readonly GroundPoint[] | null => {
@@ -129,7 +131,7 @@ export function handRoundOf(input: HandInput, row: PanelRow): HandRound | null {
   const axes = axesOf(row.turnDeg);
   const box = boxOf(axes, own);
   const others = panelsOf(document).rows.filter(
-    ({ id, on: there }) => id !== row.id && there === row.on,
+    ({ id, on: there }) => id !== row.id && there === row.on && !input.beside.has(id),
   );
   const placed = others.flatMap((each) => {
     const corners = cornersOf(input, each);
