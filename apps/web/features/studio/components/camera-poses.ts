@@ -98,8 +98,12 @@ export function fitDistance(
   return Math.max(reach / (freeHeight / size.height), reach / (freeWidth / size.height));
 }
 
-/** The room round roofs that fill a low room, as a share of their size. */
+/**
+ * The room round roofs that fill a low room, as a share of their size: from above, and seen from the side,
+ * where the near edge of a lower roof shows larger and lower than the top one's.
+ */
 const FIT_ROOM_CLOSE = 1.18;
+const FIT_ROOM_TILTED = 1.36;
 /** A card taller than usual never sends the camera past the least useful view: this much room counts. */
 const CLOSE_ROOM_PX = 180;
 
@@ -120,7 +124,8 @@ export function closeDistance(
   const deep = (east * s + north * c) * Math.cos(tilt);
   const freeHeight = Math.max(CLOSE_ROOM_PX, size.height - free.top - free.bottom);
   const perMetre = Math.max(deep / freeHeight, across / Math.max(1, size.width));
-  const shown = (perMetre * size.height * FIT_ROOM_CLOSE) / 2;
+  const room = tilt > 0 ? FIT_ROOM_TILTED : FIT_ROOM_CLOSE;
+  const shown = (perMetre * size.height * room) / 2;
   return shown / Math.tan((fieldOfView() / 2) * RADIANS);
 }
 

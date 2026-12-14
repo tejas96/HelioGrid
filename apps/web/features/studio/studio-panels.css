@@ -217,6 +217,17 @@
     color: var(--text-secondary);
   }
 
+  /* A very big site's numbers take a line each, and never go under the zoom buttons. */
+  .hg-panels-pill-count {
+    flex-wrap: wrap;
+    column-gap: var(--sp-2);
+    row-gap: 0;
+  }
+
+  .hg-panels-pill-part {
+    min-inline-size: 0;
+  }
+
   .hg-panels-card[data-part="notice"],
   .hg-panels-card[data-part="notice"][data-wide="true"] {
     inline-size: 100%;

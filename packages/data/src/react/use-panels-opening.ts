@@ -14,9 +14,11 @@ export function usePanelsOpening(input: {
   readonly cuts: number;
   readonly asksCut: boolean;
   readonly foot: PanelsFoot | null;
+  /** A row is in the person's hand. */
+  readonly inHand: boolean;
   readonly dispatch: (event: PanelsStepEvent) => void;
 }): void {
-  const { here, editable, empty, cuts, asksCut, foot, dispatch } = input;
+  const { here, editable, empty, cuts, asksCut, foot, inHand, dispatch } = input;
   const isCut = cuts > 0;
   const opened = useRef(false);
   useEffect(() => {
@@ -26,13 +28,14 @@ export function usePanelsOpening(input: {
     if (empty) dispatch({ type: 'open_card', on: null });
     else if (isCut) dispatch({ type: 'open_cut' });
   }, [here, editable, empty, isCut, dispatch]);
-  // An area kept free, or a rod, put where panels stand: the question opens at once.
-  const draws = foot?.kind === 'draw';
-  const before = useRef(0);
+  // A new cut while the step is in hand — an area kept free or a rod put where panels stand, a panel's
+  // newer size, an Undo — opens the question at once, where nothing else is in the person's hand.
+  const asks = here && editable && (foot?.kind === 'draw' || (foot === null && !inHand));
+  const before = useRef(cuts);
   useEffect(() => {
-    if (draws && cuts > before.current) dispatch({ type: 'open_cut' });
+    if (asks && cuts > before.current) dispatch({ type: 'open_cut' });
     before.current = cuts;
-  }, [draws, cuts, dispatch]);
+  }, [asks, cuts, dispatch]);
   // Answered, or taken back with Undo: the question closes with the last panel it asked of.
   useEffect(() => {
     if (asksCut && !isCut) dispatch({ type: 'close' });

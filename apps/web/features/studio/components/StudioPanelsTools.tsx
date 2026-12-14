@@ -59,6 +59,9 @@ export function StudioPanelsTools({
   );
 }
 
+/** A longer number would hide the tool it stands on. */
+const COUNTED_TO = 999;
+
 /**
  * The step's left column (S30, S32): every row in one list, with how many there are, over + that adds
  * panels by hand. On a phone each opens at
@@ -94,7 +97,7 @@ export function StudioPanelsColumn({
             <ShellGlyph name="layers" size="md" />
           </IconButton>
           <span className="hg-studio-roofs-count" aria-hidden>
-            {format.number(rowCount)}
+            {rowCount > COUNTED_TO ? `${format.number(COUNTED_TO)}+` : format.number(rowCount)}
           </span>
           {beside ? <StudioPanelsRows {...{ panels, words }} at="beside" footRef={null} /> : null}
         </span>

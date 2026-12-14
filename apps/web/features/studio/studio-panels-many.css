@@ -181,7 +181,7 @@
   .hg-studio[data-step="panels"] .hg-studio-tools[data-side="row"] {
     max-inline-size: max(
       calc((var(--studio-tool) + var(--sp-2)) * 5),
-      calc(50vw - var(--sp-24) * 3.4)
+      calc(50vw - var(--sp-24) * 3.8)
     );
   }
 

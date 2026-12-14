@@ -31,7 +31,10 @@ interface Held {
   last: SiteLineUp;
 }
 
-const NOTHING = { lines: [], lineUp: null } as const;
+const ringsOf = (rings: readonly (readonly RoadScreenPoint[])[]) =>
+  rings.map((ring) => `M${ring.map(spot).join('L')}Z`).join('');
+
+const NOTHING = { lines: [], panels: [], lineUp: null } as const;
 
 /** Puts each grip's mark at its place on the photo; a grip with no place is out of sight. */
 function place(marks: readonly (HTMLSpanElement | null)[], grips: readonly RoadScreenPoint[]) {
@@ -53,8 +56,8 @@ function fingerIn(event: PointerEvent<HTMLElement>): RoadScreenPoint | null {
 }
 
 /**
- * The design on the street photo (`T-M05-002`, part i; board frames 8 and 18): each roof's top
- * edge, on the sides that face the camera, drawn in the scene's own mark with a dark edge so it
+ * The design on the street photo (`T-M05-002`, part i; board frames 8 and 18): the panels a person
+ * in the street would see (`T-M05-004`), and each roof's top edge, on the sides that face the camera, drawn in the scene's own mark with a dark edge so it
  * reads on a pale wall or the sky. It follows the photo on every frame the person turns or zooms
  * it, so it is placed in the page itself, never rendered again. While the house is lined up, the
  * longest edge carries two grips: a drag of one moves the whole design under the photo.
@@ -71,6 +74,7 @@ export function StudioRoadEdges({
   lining: boolean;
   words: StudioCanvasWords;
 }) {
+  const panels = useRef<SVGPathElement>(null);
   const casing = useRef<SVGPathElement>(null);
   const line = useRef<SVGPathElement>(null);
   const main = useRef<SVGPathElement>(null);
@@ -84,6 +88,7 @@ export function StudioRoadEdges({
       const hold = held.current;
       const drawn = now === null ? NOTHING : road.draw.edges(now, GRIP_ROOM, lining);
       const path = pathOf(drawn.lines);
+      panels.current?.setAttribute('d', ringsOf(drawn.panels));
       casing.current?.setAttribute('d', path);
       line.current?.setAttribute('d', path);
       main.current?.setAttribute('d', pathOf(drawn.lineUp === null ? [] : [drawn.lineUp.line]));
@@ -138,6 +143,7 @@ export function StudioRoadEdges({
   return (
     <>
       <svg className="hg-road-edges" aria-hidden="true">
+        <path ref={panels} className="hg-road-panels" />
         <path ref={casing} className="hg-road-edge-case" />
         <path ref={line} className="hg-road-edge-line" />
         <path ref={main} className="hg-road-edge-main" />

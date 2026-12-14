@@ -13,6 +13,15 @@
   stroke-linecap: round;
 }
 
+/* The panels, as they would stand there: their glass, with a pale line round each. */
+.hg-road-edges .hg-road-panels {
+  fill: var(--scene-panel-glass);
+  fill-opacity: 0.86;
+  stroke: var(--scene-mark);
+  stroke-linejoin: round;
+  stroke-width: var(--hg-studio-line);
+}
+
 /* The scene's own mark with a dark edge, so it reads on a pale wall or the sky. */
 .hg-road-edge-case {
   stroke: var(--scene-shade);

@@ -63,6 +63,8 @@ export interface RoadDraw {
     lining: boolean,
   ): {
     readonly lines: readonly RoadEdgeLine[];
+    /** The panels the photo shows, each as its corners. */
+    readonly panels: readonly (readonly RoadScreenPoint[])[];
     readonly lineUp: {
       readonly line: RoadEdgeLine;
       readonly grips: readonly RoadGrip[];

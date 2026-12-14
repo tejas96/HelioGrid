@@ -30,6 +30,8 @@ export function useStudioPanels(input: {
   readonly document: StudioDocument | null;
   readonly latest: { readonly current: History<StudioDocument> | null };
   readonly change: (next: History<StudioDocument>) => boolean;
+  /** A change past a limit of the design: the studio says it is full. */
+  readonly setFull: (full: boolean) => void;
   /** The design as the screen shows it: its roofs, and its rows with them, at the places on screen. */
   readonly shown: StudioDocument | null;
   readonly editable: boolean;
@@ -57,7 +59,8 @@ export function useStudioPanels(input: {
   const stands = useMemo(() => rowsStanding(onScreen, scene), [onScreen, scene]);
   const { screen, offer } = usePanelsStep({
     ...{ stands, shown: onScreen, flat: input.view === 'top', pin: input.pin },
-    ...{ document, latest: input.latest, change: input.change, here, editable: input.editable },
+    ...{ document, latest: input.latest, change: input.change, setFull: input.setFull },
+    ...{ here, editable: input.editable },
     ...{ ground, scene, sun, facts: formats.panels, roofFacts: input.facts },
     subject: opened?.subject ?? null,
     loadKw: opened?.site.sanctionedLoadKw ?? null,

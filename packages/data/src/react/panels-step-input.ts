@@ -19,6 +19,8 @@ export interface PanelsInput {
   readonly latest: { readonly current: History<StudioDocument> | null };
   /** One change of the design; `false` where it was refused (a reader, or the save's size). */
   readonly change: (next: History<StudioDocument>) => boolean;
+  /** A change past a limit of the design: the studio says it is full. */
+  readonly setFull: (full: boolean) => void;
   /** The Panels step is in hand. */
   readonly here: boolean;
   readonly editable: boolean;

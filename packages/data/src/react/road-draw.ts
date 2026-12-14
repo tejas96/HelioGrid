@@ -1,5 +1,6 @@
 import {
   type RoadCamera,
+  type RoadPanel,
   type RoadPhoto,
   roadAcrossDeg,
   roadCameraOf,
@@ -7,6 +8,7 @@ import {
   roadFacingEdges,
   roadLineUpDragged,
   roadLineUpEdge,
+  roadPanelsOnPhoto,
   roadScreenOf,
   roadSkyOf,
   roadSkyRuns,
@@ -21,7 +23,7 @@ import {
 } from './road-screen-view';
 import type { SunSkyDay, SunSkyNow } from './sun-sky-view';
 
-const NOTHING = { lines: [], lineUp: null } as const;
+const NOTHING = { lines: [], panels: [], lineUp: null } as const;
 /** The same function for every photo: a part that takes it draws nothing again for a new line-up. */
 const coneHalfDeg = (zoom: number) => roadAcrossDeg(zoom) / 2;
 
@@ -35,6 +37,7 @@ export function roadDrawOf(input: {
   readonly streetM: number;
   readonly lineUp: SiteLineUp;
   readonly edges: readonly RoadRoofEdge[];
+  readonly panels: readonly RoadPanel[];
 }): RoadDraw {
   const { photo, streetM } = input;
   const cameraOf = (look: RoadLook, lineUp: SiteLineUp): RoadCamera | null =>
@@ -46,6 +49,7 @@ export function roadDrawOf(input: {
       const facing = roadFacingEdges(camera, input.edges);
       return {
         lines: facing.flatMap((edge) => roadEdgeOnPhoto(camera, edge) ?? []),
+        panels: roadPanelsOnPhoto(camera, input.panels, input.edges),
         lineUp: lining ? roadLineUpEdge(camera, facing, room) : null,
       };
     },

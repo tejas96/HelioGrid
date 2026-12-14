@@ -50,14 +50,20 @@ function crossedAt(a: GroundPoint, b: GroundPoint, c: GroundPoint, d: GroundPoin
   return fromA / (fromA - fromB);
 }
 
-type Roof = { readonly ring: readonly GroundPoint[]; readonly topM: number };
+/** A body that stands in the way of a sight: its outline, and how high its top is. */
+export type RoadBody = { readonly ring: readonly GroundPoint[]; readonly topM: number };
 
 /**
- * A point of a roof's edge is behind a body: the line of sight to it crosses the body's outline
+ * A point of a roof is behind a body: the line of sight to it crosses the body's outline
  * under the body's top. A sight line that passes over a body — a lens above a low annex, a tall
  * roof's edge over a shed — is not stopped by it.
  */
-function hidden(eye: RoadEye, at: GroundPoint, upM: number, roofs: readonly Roof[]): boolean {
+export function roadHides(
+  eye: RoadEye,
+  at: GroundPoint,
+  upM: number,
+  roofs: readonly RoadBody[],
+): boolean {
   // Just short of the point itself, which lies on its own roof's outline.
   const short = {
     east: eye.east + (at.east - eye.east) * SHORT_OF_POINT,
@@ -81,7 +87,7 @@ export type RoadEye = GroundPoint & { readonly heightM: number };
  * side of the piece, and no body stands between the eye and the piece's middle — a roof seen from
  * the street hides its own far notches. A roof of fewer than three corners has no sides.
  */
-export function roadFacingEdges(eye: RoadEye, roofs: readonly Roof[]): readonly RoadEdge[] {
+export function roadFacingEdges(eye: RoadEye, roofs: readonly RoadBody[]): readonly RoadEdge[] {
   const edges: RoadEdge[] = [];
   for (const { ring, topM } of roofs) {
     if (ring.length < 3) continue;
@@ -93,7 +99,7 @@ export function roadFacingEdges(eye: RoadEye, roofs: readonly Roof[]): readonly 
         (to.east - from.east) * (eye.north - from.north) -
         (to.north - from.north) * (eye.east - from.east);
       const middle = { east: (from.east + to.east) / 2, north: (from.north + to.north) / 2 };
-      if (side * way < 0 && !hidden(eye, middle, topM, roofs)) {
+      if (side * way < 0 && !roadHides(eye, middle, topM, roofs)) {
         edges.push({ from: { ...from, up: topM }, to: { ...to, up: topM } });
       }
     });

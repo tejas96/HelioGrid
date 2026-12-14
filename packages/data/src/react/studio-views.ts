@@ -144,7 +144,7 @@ export function useStudioChanges(
     () => systemChangeOf(editable, setHistory, queue),
     [editable, setHistory, queue],
   );
-  return { change, system, full, closeFull: () => setFull(false) };
+  return { change, system, full, setFull, closeFull: () => setFull(false) };
 }
 
 /**

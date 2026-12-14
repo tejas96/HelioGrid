@@ -8,7 +8,7 @@ import {
   PROPOSAL_LIMITS,
   type Read,
 } from '@heliogrid/domain';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { queryKeys } from '../cache/keys';
 import { useRepositories } from './context';
@@ -23,7 +23,7 @@ import {
   savedOffer,
   typedLine,
 } from './proposal-part-offers';
-import { readOf } from './read';
+import { usePaginatedList } from './use-paginated-list';
 import {
   refusedPartFields,
   type SavedPartFailure,
@@ -36,8 +36,8 @@ type Line = ComponentLineWire;
 type Wire = ProposalFieldSetWire;
 type Change = (stored: Wire['components'], all: Wire) => Wire['components'];
 
-/** How many catalog brands one picker asks for: a search narrows past it. */
-const PICKER_LIMIT = 50;
+/** How many catalog brands one page of the picker asks for. */
+const PICKER_PAGE = 50;
 const MAX = PROPOSAL_LIMITS.brandsPerCategory;
 
 /**
@@ -54,7 +54,7 @@ export interface ProposalParts {
   readonly search: string;
   setSearch(search: string): void;
   readonly choices: Read<readonly PartChoice[]>;
-  /** The company's saved parts of this kind run past the first page: *Show more* reads the next. */
+  /** The brands of this kind run past the pages read: *Show more* reads the next. */
   readonly hasMore: boolean;
   readonly loadingMore: boolean;
   loadMore(): void;
@@ -110,28 +110,29 @@ function useOffers(category: ComponentCategory | null, search: string, labels: P
   const savedKind = category !== null && isSavedPartKind(category) ? category : null;
   const saved = useSavedParts(savedKind);
   const q = search.trim();
-  const ask = {
-    page: 1,
-    limit: PICKER_LIMIT,
-    kinds: category ?? '',
-    ...(q === '' ? {} : { q }),
-  };
-  const catalog = useQuery({
-    queryKey: queryKeys.catalog.items(tenantId, { ...ask, mode: 'picker' }),
-    queryFn: ({ signal }) => repositories.catalog.items(ask, signal),
+  const ask = { limit: PICKER_PAGE, kinds: category ?? '', ...(q === '' ? {} : { q }) };
+  const catalog = usePaginatedList({
+    queryKey: queryKeys.catalog.items(tenantId, { ...ask, mode: 'picker-pages' }),
+    fetchPage: (page) => repositories.catalog.items({ ...ask, page }),
     enabled: tenantId !== '' && category !== null && savedKind === null,
   });
   const offers: Read<readonly Offer[]> =
     savedKind === null
-      ? mapRead(readOf(catalog), (page) =>
-          page.items.flatMap((item) => catalogOffer(item, labels) ?? []),
-        )
+      ? mapRead(catalog.read, (items) => items.flatMap((item) => catalogOffer(item, labels) ?? []))
       : mapRead(saved.read, (parts) =>
           parts
             .filter((part) => part.brand.toLowerCase().includes(q.toLowerCase()))
             .map((part) => savedOffer(part, savedKind)),
         );
-  return { offers, saved, savedKind };
+  const more =
+    savedKind === null
+      ? {
+          hasMore: catalog.hasNextPage,
+          loadingMore: catalog.isFetchingNextPage,
+          loadMore: () => void catalog.fetchNextPage(),
+        }
+      : { hasMore: saved.hasMore, loadingMore: saved.loadingMore, loadMore: saved.loadMore };
+  return { offers, saved, savedKind, more };
 }
 
 const inKindOf = (stored: Wire['components'], category: ComponentCategory | null) =>
@@ -145,7 +146,7 @@ export function useProposalParts({ fields, commit, labels }: PartsDeps): Proposa
   const [importing, setImporting] = useState(false);
   const client = useQueryClient();
   const tenantId = useTenantId();
-  const { offers, saved, savedKind } = useOffers(category, search, labels);
+  const { offers, saved, savedKind, more } = useOffers(category, search, labels);
   const held = (fields?.components ?? []).filter((line) => line.category === category);
   const offered = offers.kind === 'ready' ? offers.value : [];
   const settled = offers.kind === 'ready' || offers.kind === 'empty';
@@ -212,9 +213,7 @@ export function useProposalParts({ fields, commit, labels }: PartsDeps): Proposa
 
   return {
     category,
-    hasMore: savedKind !== null && saved.hasMore,
-    loadingMore: savedKind !== null && saved.loadingMore,
-    loadMore: saved.loadMore,
+    ...more,
     open: (next) => {
       setSearch('');
       saved.clear();

@@ -61,7 +61,6 @@ export function usePanelsStep(input: PanelsInput): {
 } {
   const { document, latest, here, editable, subject, ground, scene, sun, facts } = input;
   const [state, dispatch] = useReducer(panelsStepAfter, PANELS_STEP_START);
-  const [, setFull] = useState(false);
   const rows = document?.panels?.rows ?? NO_ROWS;
   const kinds = document?.panels?.kinds ?? NO_KINDS;
   const marksFirst = subject?.marksFirst ?? NO_MARKS;
@@ -158,6 +157,7 @@ export function usePanelsStep(input: PanelsInput): {
     asksCut,
     dispatch,
     foot: state.foot,
+    inHand: state.hand !== null,
   });
   const seen = useCutSeen(here, faults.length);
 
@@ -171,7 +171,7 @@ export function usePanelsStep(input: PanelsInput): {
   });
 
   const pickerView = pickerViewOf(picking, shelf, layouts.of);
-  const commit = panelsCommitOf({ latest, change: input.change, setFull });
+  const commit = panelsCommitOf({ latest, change: input.change, setFull: input.setFull });
   const place = placeMoves({
     ...{ state, dispatch, latest, commit, asks, card, panel: own, scene },
   });

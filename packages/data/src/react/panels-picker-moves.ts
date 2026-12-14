@@ -106,7 +106,8 @@ function givePanel(
     const named = kindNamed(now, kind);
     const ready =
       named === null ? null : handReadyOf({ ...design, document: named }, id, state.hand?.others);
-    if (named === null || ready === null) return null;
+    if (named === null) return null;
+    if (ready === null) return now;
     const { rows } = rowsWithKind(ready, kind.id);
     const before = panelsInRows([ready.row, ...ready.others]);
     const kept = [ready.row, ...ready.others].filter((row) =>

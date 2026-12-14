@@ -88,7 +88,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const editable = editing.kind === 'editor' && saving.kind !== 'saved-first';
 
   const changes = useStudioChanges(editable, latest, setHistory, queue, facts);
-  const { change, system, full, closeFull } = changes;
+  const { change, system, full, setFull, closeFull } = changes;
 
   const document = history?.present ?? null;
   const { sky, picture } = useStudioPicture(designId, document, opening);
@@ -180,7 +180,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const draw = drawOf(sheet, toView, lidarAct, roof.moves);
   const { objects, panels, measure, toStep, rail, stepBack, ...later } = useLaterSteps({
     ...{ designId, formats, opened, document, latest, change, editable, site, pin, shown, facts },
-    ...{ designFull: full, closeFull, scene: model.scene, steps, lidarAct, view },
+    ...{ designFull: full, setFull, closeFull, scene: model.scene, steps, lidarAct, view },
     toRoof: draw,
     ...{ sunOpen: sun.view.sunBar.view !== null, lidarOn: lidarView.on, scan: lidar.screen.scan },
     see: (to) => see(to),
