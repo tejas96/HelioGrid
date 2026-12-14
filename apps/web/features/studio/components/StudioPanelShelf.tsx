@@ -2,6 +2,7 @@
 import { PANEL_SIDE_MIN_MM } from '@heliogrid/domain';
 import { Button, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { useEffect, useRef } from 'react';
+import { usePickedInView } from '../hooks/use-picked-in-view';
 import { StudioPanelCard } from './StudioPanelCard';
 import type { PickerFacts } from './StudioPanelUse';
 
@@ -57,6 +58,7 @@ export function StudioPanelShelf(facts: PickerFacts) {
   const { picker, moves, words } = facts;
   const { cards, picked, read, hasMore } = picker;
   const shelf = useRef<HTMLDivElement>(null);
+  usePickedInView(shelf, picked?.key ?? null);
   const near = () => {
     const at = shelf.current;
     if (at === null || !hasMore) return;

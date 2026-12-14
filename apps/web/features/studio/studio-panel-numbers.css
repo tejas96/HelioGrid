@@ -29,14 +29,17 @@
   gap: var(--sp-2) var(--sp-4);
 }
 
+/* Two switches side by side say their names alike, each on one line; the reason under a resting one
+   wraps. */
+.hg-panel-marks .hg-switch .hg-switch-label {
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-regular);
+  white-space: nowrap;
+}
+
 .hg-panel-marks > * {
   flex: 0 1 auto;
   min-inline-size: 0;
-}
-
-/* A switch's own short name keeps one line; the reason under a resting one wraps. */
-.hg-panel-marks .hg-switch-label {
-  white-space: nowrap;
 }
 
 /* One panel's numbers: its shape with its two sides, and the datasheet beside it. */

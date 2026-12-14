@@ -58,7 +58,8 @@ export interface PanelPicker {
   readonly hasMore: boolean;
   readonly loadingMore: boolean;
   /** The marks a person may ask for; one no panel of the catalog carries rests. */
-  readonly marks: readonly PanelMark[];
+  /** Each mark the market badges a panel with; `ownAlone`: only the panel in this design carries it. */
+  readonly marks: readonly (PanelMark & { readonly ownAlone: boolean })[];
   /** The mark this customer's incentive asks for, so those panels come first; `null` for none. */
   readonly first: string | null;
   /** Every mark the incentive or net metering asks for: a panel without one says so. */

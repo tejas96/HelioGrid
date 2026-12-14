@@ -167,10 +167,13 @@ export function undoRedoOf(
 
 /**
  * Which of Undo and Redo have come (`undoSlotsOf`), from what the history has held this session:
- * kept when "Open theirs" starts the history again, so they keep their places in the tools.
+ * kept when "Open theirs" starts the history again, so they keep their places in the tools. In the Panels
+ * step, where every act is one Undo, both stand from the start (`stand`), as its pictures draw them: the
+ * first change there moves no tool.
  */
 export function useUndoSlots(
   editable: boolean,
+  stand: boolean,
   roofStep: RoofStepState,
   history: History<StudioDocument> | null,
 ): UndoSlots {
@@ -180,8 +183,13 @@ export function useUndoSlots(
   const now = historySeenAfter(seen, history);
   if (now !== seen) setSeen(now);
   const shown = editable ? now : NOTHING_SEEN;
-  return useMemo(() => undoSlotsOf(roofStep, shown), [roofStep, shown]);
+  return useMemo(
+    () => (editable && stand ? BOTH_COME : undoSlotsOf(roofStep, shown)),
+    [editable, stand, roofStep, shown],
+  );
 }
+
+const BOTH_COME: UndoSlots = { undo: true, redo: true };
 
 /** Drawing faces by hand, between two faces: no corner placed and none wiped to bring back. */
 export function facesBetween(step: RoofStepState): boolean {

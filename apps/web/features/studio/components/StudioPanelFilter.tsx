@@ -48,13 +48,13 @@ export function StudioPanelFilter({ picker, moves, words }: PickerFacts) {
         ))}
       </fieldset>
       <div className="hg-panel-marks">
-        {picker.marks.map(({ scheme, count }) => (
+        {picker.marks.map(({ scheme, count, ownAlone }) => (
           <Switch
             key={scheme}
             checked={filter.marks.includes(scheme)}
             disabled={count === 0}
             label={words.markOnly(scheme)}
-            {...(count === 0 ? { description: words.markNone(scheme) } : {})}
+            {...(count === 0 ? { description: words.markNone(scheme, ownAlone) } : {})}
             onChange={() => moves.filter({ marks: toggled(filter.marks, scheme) })}
           />
         ))}

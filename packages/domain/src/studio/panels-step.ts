@@ -67,8 +67,8 @@ export interface PanelsStepState {
   readonly card: PanelCardState;
   /** The step was left with its card open: the card comes back as it was. */
   readonly waits: boolean;
-  /** How many panels nobody can reach as a person put that line aside: another number is said again. */
-  readonly shutLeft: number;
+  /** What nobody could reach as a person put that line aside: anything else is said again. */
+  readonly shutLeft: string;
   /** The row in hand; `null` with none. */
   readonly hand: RowHand | null;
   /** The numbers a person filled in for a panel here, by the panel's key: this design's copy alone. */
@@ -79,7 +79,7 @@ export const PANELS_STEP_START: PanelsStepState = {
   foot: null,
   card: PANEL_CARD_START,
   waits: false,
-  shutLeft: 0,
+  shutLeft: '',
   hand: null,
   filled: {},
 };
@@ -141,7 +141,7 @@ export type PanelsStepEvent =
   | { readonly type: 'reset' }
   /** Another step taken in hand; and this one again, with its card as it was left. */
   | { readonly type: 'leave' }
-  | { readonly type: 'shut_left'; readonly count: number }
+  | { readonly type: 'shut_left'; readonly which: string }
   | { readonly type: 'card_back' };
 
 function filledAfter(
@@ -226,7 +226,7 @@ function footOpened(state: PanelsStepState, event: PanelsStepEvent): PanelsStepS
     case 'open_way':
       return { ...state, foot: { kind: 'way' }, hand: null };
     case 'shut_left':
-      return { ...state, shutLeft: event.count };
+      return { ...state, shutLeft: event.which };
     case 'open_rows':
       return { ...state, foot: { kind: 'rows' } };
     case 'open_many':

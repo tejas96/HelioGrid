@@ -30,7 +30,7 @@ export const StudioPanels = memo(function StudioPanels({
   still: boolean;
   palette: ThemePalette;
   /** What the marks round the row in hand say and do. */
-  marks: Pick<RowMarksFacts, 'units' | 'words' | 'moves' | 'layer'> & {
+  marks: Pick<RowMarksFacts, 'units' | 'words' | 'moves' | 'layer' | 'wordAt'> & {
     readonly saySun: (percent: number) => string;
   };
 }) {

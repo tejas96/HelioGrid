@@ -54,6 +54,7 @@ import './studio-panels-said.css';
 import './studio-panels-tiles.css';
 import './studio-panels-change.css';
 import './studio-panels-many.css';
+import './studio-panels-add.css';
 import './studio-panels-safety.css';
 import './studio-rows.css';
 import './studio-touch.css';

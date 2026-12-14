@@ -4,6 +4,7 @@ import { FIGURE_SLOT } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { useRef } from 'react';
+import { usePickedInView } from '../hooks/use-picked-in-view';
 import { StudioPanelsPlan } from './StudioPanelsPlan';
 
 interface TileFacts {
@@ -14,7 +15,7 @@ interface TileFacts {
 }
 
 /** From this many kWh a tile has no room for "a year": the card's own figures say it. */
-const YEAR_UNDER_KWH = 10_000;
+const YEAR_UNDER_KWH = 100_000;
 
 const WALK: Readonly<Record<string, number>> = {
   ArrowRight: 1,
@@ -108,6 +109,7 @@ function SideOfRoof({ side, facts }: { side: SideTile; facts: TileFacts }) {
 export function StudioPanelsTiles(facts: TileFacts) {
   const { card, moves, words } = facts;
   const row = useRef<HTMLDivElement>(null);
+  usePickedInView(row, card.pictures.find(({ picked }) => picked)?.lie ?? null);
   const walk = (from: number) => (key: string) => {
     const by = WALK[key];
     if (by === undefined) return false;

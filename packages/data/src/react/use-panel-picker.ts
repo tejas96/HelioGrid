@@ -124,10 +124,10 @@ export function pickerViewOf(
     whole: catalog.whole,
     hasMore: catalog.hasMore,
     loadingMore: catalog.loadingMore,
-    marks: catalog.marks,
+    marks: markedOn(catalog, shelf),
     first: input.marksFirst[0] ?? null,
     asked: [...new Set([...input.marksFirst, ...input.marksAsked])],
-    unmarked: unmarkedOf(catalog, shelf, input.marksAsked),
+    unmarked: unmarkedOf(markedOn(catalog, shelf), input.marksAsked),
     technologies: technologiesOf(shelf),
     missing: card === null ? [] : PANEL_NUMBERS.filter((fact) => card.spec[fact] === null),
     filled: Object.keys(input.state.filled[card?.key ?? ''] ?? {}) as PanelNumber[],
@@ -138,17 +138,15 @@ const technologiesOf = (shelf: readonly PanelOffered[]): readonly string[] => [
   ...new Set(shelf.flatMap((panel) => panel.spec.technology ?? [])),
 ];
 
-/**
- * The mark the market asks for that not one panel carries, once each was counted: nor the design's own,
- * which stands on the shelf with the marks it was placed with.
- */
-const unmarkedOf = (
-  catalog: PanelCatalog,
-  shelf: readonly PanelOffered[],
-  asked: readonly string[],
-): string | null =>
-  asked.find(
-    (scheme) =>
-      catalog.marks.some((mark) => mark.scheme === scheme && mark.count === 0) &&
-      !shelf.some((panel) => panel.marks.includes(scheme)),
+/** The marks, each with whether the design's own panel, placed with it, is the one that carries it. */
+const markedOn = (catalog: PanelCatalog, shelf: readonly PanelOffered[]) =>
+  catalog.marks.map((mark) => ({
+    ...mark,
+    ownAlone: mark.count === 0 && shelf.some((panel) => panel.marks.includes(mark.scheme)),
+  }));
+
+/** The mark the market asks for that not one panel carries, once each was counted. */
+const unmarkedOf = (marks: PanelPicker['marks'], asked: readonly string[]): string | null =>
+  asked.find((scheme) =>
+    marks.some((mark) => mark.scheme === scheme && mark.count === 0 && !mark.ownAlone),
   ) ?? null;

@@ -9,14 +9,19 @@ export interface ChromeRoom {
   readonly start: number;
   /** The part at the foot as it stands, its height up from the canvas's end: a mark keeps clear of it. */
   readonly foot: { readonly left: number; readonly right: number; readonly tall: number } | null;
+  /** The canvas itself. */
+  readonly wide: number;
+  readonly high: number;
 }
 
-const NONE: ChromeRoom = { top: 0, bottom: 0, start: 0, foot: null };
+const NONE: ChromeRoom = { top: 0, bottom: 0, start: 0, foot: null, wide: 0, high: 0 };
 
 const sameRoom = (a: ChromeRoom, b: ChromeRoom): boolean =>
   a.top === b.top &&
   a.bottom === b.bottom &&
   a.start === b.start &&
+  a.wide === b.wide &&
+  a.high === b.high &&
   a.foot?.left === b.foot?.left &&
   a.foot?.right === b.foot?.right &&
   a.foot?.tall === b.foot?.tall;
@@ -31,6 +36,7 @@ function roomIn(
   const beside = {
     top: upper === null ? 0 : upper.offsetTop + upper.offsetHeight,
     start: side === undefined ? 0 : Math.round(side.right - box.getBoundingClientRect().left),
+    ...{ wide: box.offsetWidth, high: box.offsetHeight },
   };
   if (lower === null) return { ...beside, bottom: 0, foot: null };
   // A part standing on the foot's top edge, over the map (the height map's line over a roof's

@@ -1,6 +1,7 @@
+import earcut from 'earcut';
 import type { GroundPoint } from './ground';
 import { outlineCorners } from './outline-corners';
-import type { GroundShape } from './panel-layout';
+import type { FloorShape, GroundShape } from './panel-layout';
 import { insideRings } from './panel-quads';
 import type { WayGrid } from './panel-way-grid';
 import { ringArea } from './wavefront-lines';
@@ -24,8 +25,10 @@ const NO_CORNER_SHARE = 0.7;
 const turnOf = (ring: readonly GroundPoint[]): number =>
   ringArea(ring.map(({ east, north }) => ({ x: east, y: north })));
 
+type Squares = Pick<WayGrid, 'cols' | 'rows' | 'stepM' | 'west' | 'south'>;
+
 /** The edge's pieces by the corner each starts from: the floor is on the left of every one. */
-function piecesOf({ cols, rows }: WayGrid, seen: Uint8Array): Map<number, number[]> {
+function piecesOf({ cols, rows }: Squares, seen: Uint8Array): Map<number, number[]> {
   const pieces = new Map<number, number[]>();
   const floor = (c: number, r: number) =>
     c >= 0 && c < cols && r >= 0 && r < rows && seen[r * cols + c] === 1;
@@ -47,7 +50,7 @@ function piecesOf({ cols, rows }: WayGrid, seen: Uint8Array): Map<number, number
 }
 
 /** One way round, from the middle of each piece to the next: two squares that only touch stay apart. */
-function ringFrom(grid: WayGrid, pieces: Map<number, number[]>, start: number): GroundPoint[] {
+function ringFrom(grid: Squares, pieces: Map<number, number[]>, start: number): GroundPoint[] {
   const { cols, stepM, west, south } = grid;
   const ring: GroundPoint[] = [];
   let [at, way] = [start, pieces.get(start)?.[0] ?? 0];
@@ -66,9 +69,18 @@ function ringFrom(grid: WayGrid, pieces: Map<number, number[]>, start: number): 
   return ring;
 }
 
-/** The squares a person gets to, as shapes with the holes in them. */
-export function floorOf(grid: WayGrid, seen: Uint8Array): readonly GroundShape[] {
-  const pieces = piecesOf(grid, seen);
+/** A shape cut into triangles, here beside the page: on a big roof, with a hole for every table, it takes a while. */
+function trianglesOf(outer: readonly GroundPoint[], holes: readonly (readonly GroundPoint[])[]) {
+  const starts = holes.map((_, i) =>
+    holes.slice(0, i).reduce((sum, hole) => sum + hole.length, outer.length),
+  );
+  const places = [outer, ...holes].flat().flatMap(({ east, north }) => [east, north]);
+  return earcut(places, starts);
+}
+
+/** Some squares of a grid, as shapes with the holes in them. */
+export function outlinesOf(grid: Squares, on: Uint8Array): readonly GroundShape[] {
+  const pieces = piecesOf(grid, on);
   const rings: GroundPoint[][] = [];
   for (const [start, held] of pieces) {
     while (held.length > 0) rings.push(ringFrom(grid, pieces, start));
@@ -81,3 +93,10 @@ export function floorOf(grid: WayGrid, seen: Uint8Array): readonly GroundShape[]
     holes: holes.filter((hole) => insideRings(hole[0] as GroundPoint, [outer])),
   }));
 }
+
+/** The squares a person gets to, as shapes to draw. */
+export const floorOf = (grid: Squares, seen: Uint8Array): readonly FloorShape[] =>
+  outlinesOf(grid, seen).map((shape) => ({
+    ...shape,
+    triangles: trianglesOf(shape.outer, shape.holes),
+  }));

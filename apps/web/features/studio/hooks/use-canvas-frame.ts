@@ -30,7 +30,7 @@ export function useCanvasFrame(
   drive: RefObject<StudioDrive | null>,
 ) {
   const { roofStep } = studio;
-  const free = useCardRoom(room, footHolder === 'panels' && studio.panels.card !== null);
+  const free = useCardRoom(room, footHolder === 'panels' ? cardOf(studio.panels) : null);
   // Past the Roof step the camera looks at what stands on the roofs.
   const later = studio.step !== 'roof';
   const said = roofStep.kind === 'idle' ? roofStep.said : null;
@@ -85,6 +85,10 @@ export function useCanvasFrame(
   }, [box, fit, upM, near, close]);
   return { fit, rigFit, reveal, frameOn, kept, free };
 }
+
+/** The card with pages of its own that stands at the Panels step's foot. */
+const cardOf = ({ card, sun }: StudioScreen['panels']): string | null =>
+  card !== null ? 'card' : sun !== null ? 'sun' : null;
 
 /**
  * How high the camera aims. Past the Roof step it rises to the tallest roof's top, where the things

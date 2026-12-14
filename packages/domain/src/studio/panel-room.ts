@@ -121,6 +121,10 @@ export function edgeInOf(input: RoomAsk, index: number, roof: Roof, gapAlone = f
 /** An edge this near a hole's outline is its rim, in metres. */
 const RIM_M = 0.01;
 
+/** A gap is measured along the side where the market says so: from above it is this share of itself. */
+export const seenAlong = ({ setbackMeasure }: RoofFacts, { slopeDeg }: RowGround): number =>
+  setbackMeasure === 'along_face' ? Math.cos(slopeDeg * RADIANS) : 1;
+
 /** One side of a sloped roof as a place for panels. */
 function sideRoom(
   input: RoomAsk,
@@ -131,9 +135,7 @@ function sideRoom(
 ): PanelRoom {
   const deck = planeOf(face.corners);
   const ground = groundOf(deck);
-  // The setback is measured along the side: from above it is shorter.
-  const along =
-    input.facts.setbackMeasure === 'along_face' ? Math.cos(ground.slopeDeg * RADIANS) : 1;
+  const along = seenAlong(input.facts, ground);
   const distances = face.corners.map((from, i) => {
     const to = face.corners[(i + 1) % face.corners.length] as GroundPoint;
     return inOf(from, to, face.edges[i] ?? 'eave') * along;

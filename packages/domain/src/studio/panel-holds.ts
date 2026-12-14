@@ -46,7 +46,18 @@ export function lowOf(hold: KnownHold, facts: PanelMarketFacts): number {
 }
 
 /** Blocks and weights carry a frame up to this low edge. */
-export const BY_MASS_TO_M = 1.5;
+const BY_MASS_TO_M = 1.5;
+/** A panel that lies on its roof stands this high over it at most. */
+const LIES_TO_M = 0.5;
+
+/** The highest low edge a row may stand at on a hold; a frame on blocks is bolted down on its way up. */
+export function highestLowOf(hold: PanelHold, { walkUnderMaxM }: PanelMarketFacts): number {
+  if (hold === 'flat_on') return LIES_TO_M;
+  return hold === 'weights' ? BY_MASS_TO_M : walkUnderMaxM;
+}
+
+/** Whether a row may be raised over a thing: a roof that takes no bolt raises none. */
+export const risesOver = (hold: PanelHold): boolean => hold !== 'flat_on' && hold !== 'weights';
 
 /** The hold a row stands on at a height: a frame too tall for its blocks is bolted down. */
 export const holdAt = (hold: PanelHold, lowM: number): PanelHold =>

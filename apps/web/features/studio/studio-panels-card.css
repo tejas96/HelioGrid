@@ -8,6 +8,24 @@
   inline-size: min(100%, calc(var(--sp-24) * 5.5));
 }
 
+/* A card's one number stands at the end of its line, as its pictures draw it; a row's numbers, side by
+   side, keep the sheet's own look. */
+.hg-panels-card:is([data-part="sun"], [data-part="safety"], [data-part="item"]) {
+  .hg-sheet-row-value {
+    justify-content: flex-end;
+  }
+
+  .hg-sheet-number-value {
+    font-family: inherit;
+    font-weight: var(--fw-semibold);
+  }
+}
+
+/* The part of a slider still to go reads on the card's white. */
+.hg-panels-card .hg-slider-rail {
+  background: var(--line-strong);
+}
+
 /* Which panel, how it is held, and how many: one row, the slider at its end. */
 .hg-panels-row {
   display: flex;

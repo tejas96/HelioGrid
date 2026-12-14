@@ -75,6 +75,21 @@ function groundGeometry(ground: PanelsDrawn['lit'], flat: boolean): BufferGeomet
   return made;
 }
 
+/** The walked floor, one mesh, its triangles as the way brought them. */
+function walkedGeometry(walked: PanelsDrawn['walked']): BufferGeometry {
+  const positions: number[] = [];
+  const indices: number[] = [];
+  for (const { outer, holes, triangles } of walked) {
+    const base = positions.length / AXES;
+    for (const { east, north, up } of [outer, ...holes].flat()) positions.push(east, up, -north);
+    for (const corner of triangles) indices.push(base + corner);
+  }
+  const made = new BufferGeometry();
+  made.setAttribute('position', new Float32BufferAttribute(positions, AXES));
+  made.setIndex(indices);
+  return made;
+}
+
 const VERTEX = `
 varying float vEast;
 void main() {
@@ -161,10 +176,17 @@ const Walked = memo(function Walked({
   flat: boolean;
   palette: ThemePalette;
 }) {
-  const geometry = useMemo(() => groundGeometry(walked, flat), [walked, flat]);
+  const geometry = useMemo(() => walkedGeometry(walked), [walked]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   return (
-    <mesh geometry={geometry} renderOrder={ORDER} raycast={untouched}>
+    // The top view lies every roof on the map: the same mesh, its heights taken away.
+    <mesh
+      geometry={geometry}
+      scale-y={flat ? 0 : 1}
+      position-y={LIFT_M}
+      renderOrder={ORDER}
+      raycast={untouched}
+    >
       <meshBasicMaterial
         color={palette['scene-clear']}
         transparent

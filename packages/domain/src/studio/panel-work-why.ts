@@ -7,18 +7,19 @@ import type { GroundShape, KnownHold } from './panel-layout';
 import { acrossOf, type OfferWork, sunMapOf, wayNow } from './panel-offers';
 import { lowsOn, type RoofAsk, turnOn } from './panel-offers-ask';
 import { farFromRing, insideRings } from './panel-quads';
-import { edgeInOf, type PanelRoom, type RoofRooms } from './panel-room';
-import type { RoomBlock } from './panel-room-blocks';
+import { edgeInOf, type PanelRoom, type RoofRooms, seenAlong } from './panel-room';
 import { holdsPanel, sidePoint, underLimit } from './panel-sides';
 import { roundRows } from './panel-stays';
 import { betweenRows } from './panel-work-between';
-import { edgeNear, freeGroundAt, shadyRound, stripBeside } from './panel-work-ground';
+import { edgeNear, edgesAt, freeGroundAt, holds, stripBeside } from './panel-work-ground';
+import { litRound } from './panel-work-lit';
 import { oneAlone } from './panel-work-one';
 import { roomUnder } from './panel-work-room';
 import type { PanelKind, PanelRow } from './panels';
 import type { FaceEdge } from './roof-faces';
 import { roofKindOf, standsOn } from './roof-kind';
 import { shapeOf, shared, without } from './roof-polygons';
+import type { SceneFace } from './roof-scene';
 import { objectKeepClearOf } from './site-objects';
 
 /**
@@ -125,6 +126,34 @@ function wallBeside({ work, asked, room }: Read, farM: number): Found | null {
   return found({ kind: 'wall', roof: near.other.id, gapM: panel.wallGapM }, [shapeOf(ring)]);
 }
 
+/**
+ * The edge that keeps panels off the place: the one whose own gap reaches farthest over it, not always the
+ * nearest, for a fold in a curved roof keeps none. `nearM`: how far the nearest of all is.
+ */
+function keepingEdge(
+  { work, asked, room, roof }: Read,
+  face: SceneFace | null | undefined,
+  inner: readonly (readonly GroundPoint[])[],
+) {
+  const inOf = edgeInOf(work.input, room.roof, roof);
+  const along = seenAlong(work.input.facts, room.ground);
+  const edgesOn = (ring: readonly GroundPoint[], kindOf: (side: number) => FaceEdge) =>
+    edgesAt(asked.at, ring).map((each) => {
+      const kind = kindOf(each.side);
+      const gapM = inOf(each.from, each.to, kind) * along;
+      // An edge with no gap of its own keeps no panel off.
+      return { ...each, kind, past: gapM > 0 ? each.far - gapM : Number.POSITIVE_INFINITY };
+    });
+  const edges = [
+    ...edgesOn(face?.corners ?? roof.corners, (side) => face?.edges[side] ?? 'eave'),
+    ...inner.flatMap((ring) => edgesOn(ring, () => 'wall')),
+  ];
+  return {
+    edge: edges.reduce((best, each) => (each.past < best.past - 1e-9 ? each : best)),
+    nearM: Math.min(...edges.map(({ far }) => far)),
+  };
+}
+
 /** Outside the ground panels may use: the edge gap, the photo's spare, or a wall on the roof. */
 function besideEdge(read: Read): Found | null {
   const { work, asked, room, roof } = read;
@@ -139,11 +168,8 @@ function besideEdge(read: Read): Found | null {
       .filter((each) => roofKindOf(each) === 'hole' && each.partOf === roof.id)
       .map((each) => each.corners),
   ];
-  const own = edgeNear(at, face?.corners ?? roof.corners);
-  const edge = inner
-    .map((ring) => edgeNear(at, ring))
-    .reduce((near, one) => (one.far < near.far ? one : near), own);
-  const wall = wallBeside(read, edge.far);
+  const { edge, nearM } = keepingEdge(read, face, inner);
+  const wall = wallBeside(read, nearM);
   if (wall !== null) return wall;
   const strip = stripBeside(edge, at, room.usable);
   const within = shared([shapeOf(strip.ring)], [shapeOf(face?.corners ?? roof.corners)]) ?? [];
@@ -156,7 +182,7 @@ function besideEdge(read: Read): Found | null {
   if (traced && edge.far >= strip.deepM - panel.photoSpareM - reachM) {
     return found({ kind: 'photo', side: outline.side, spareM: panel.photoSpareM }, lit);
   }
-  const kind = edge === own ? (face?.edges[edge.side] ?? 'eave') : 'wall';
+  const { kind } = edge;
   const gapM = edgeInOf(work.input, room.roof, roof, true)(edge.from, edge.to, kind);
   const fixed = outline.far >= ON_OUTLINE_M && INSIDE.has(kind);
   return found({ kind: 'edge', gapM, fixed }, lit);
@@ -186,45 +212,42 @@ function onWayAcross({ work, asked, room, hold }: Read): Found | null {
 }
 
 /** Less of its sun than the market takes. */
-function inShade({ work, asked, rooms, room, hold, rows }: Read): Found | null {
+function inShade(read: Read): Found | null {
+  const { work, asked, rooms, room, hold, rows } = read;
   if (asked.ask.shady === true) return null;
   const limit = work.input.panel.shadeLimitPercent / PERCENT;
   const lows = lowsOn(work.input, rooms, asked.ask, hold);
   const sun = sunMapOf(work, room, Math.min(...lows));
   const share = sun.at(asked.at);
   if (share >= limit) return null;
-  const taken = [...room.blocks, ...roundRows(rows, asked.kinds, room.ground, 0)].map(
-    ({ ring }) => ring,
+  const taken = [...room.blocks, ...roundRows(rows, asked.kinds, room.ground, 0)];
+  const free = freeGroundAt(
+    asked.at,
+    room.usable,
+    taken.map(({ ring }) => ring),
   );
-  const free = freeGroundAt(asked.at, room.usable, taken);
-  const shady = shadyRound(sun, asked.at, limit);
-  return found(
-    { kind: 'shade', percent: Math.floor(share * PERCENT) },
-    shared([...shady], free) ?? free,
-  );
+  const shady = litOn(read, (at) => sun.at(at) < limit && free.some((shape) => holds(shape, at)));
+  return found({ kind: 'shade', percent: Math.floor(share * PERCENT) }, shady);
 }
+
+/** The ground round the place where `isLit`, as one clean shape square to the house. */
+const litOn = ({ work, asked, room, hold }: Read, isLit: (at: GroundPoint) => boolean) =>
+  litRound(asked.at, turnOn(work.input, room, 'house', hold === 'flat_on'), isLit);
 
 /** Nothing is in the way: the free ground there, and whether one panel alone fits on it. */
 function stillOpen(read: Read): Found {
   const { asked, work, room, rows } = read;
-  const round = roundRows(rows, asked.kinds, room.ground, wayNow(work.input));
-  const taken = [...room.blocks, ...round].map(({ ring }) => ring);
+  const ringsOf = (wayM: number) =>
+    [...room.blocks, ...roundRows(rows, asked.kinds, room.ground, wayM)].map(({ ring }) => ring);
+  const taken = ringsOf(wayNow(work.input));
   const free = freeGroundAt(asked.at, room.usable, taken);
-  return found(
-    { kind: 'open', one: oneAlone(read, taken) },
-    free.length > 0 ? free : wayRound(read, round),
-  );
-}
-
-/** The way kept round the rows beside the place, where nothing is free near it. */
-function wayRound({ asked, room, rows }: Read, round: readonly RoomBlock[]) {
-  const here = round.filter(({ ring }) => insideRings(asked.at, [ring]));
-  const tables = roundRows(rows, asked.kinds, room.ground, 0).map(({ ring }) => shapeOf(ring));
-  const ways = shared(
-    here.map(({ ring }) => shapeOf(ring)),
-    usableShapes(room),
-  );
-  return without(ways ?? [], tables) ?? [];
+  // Beside a row nothing may take its own way round: that way is lit then.
+  const tables = free.length > 0 ? [] : ringsOf(0);
+  const isLit = (at: GroundPoint) =>
+    free.length > 0
+      ? free.some((shape) => holds(shape, at))
+      : insideRings(at, room.usable) && !tables.some((ring) => insideRings(at, [ring]));
+  return found({ kind: 'open', one: oneAlone(read, taken) }, litOn(read, isLit));
 }
 
 /** Why a place with no panel on it is empty; `null` off the roofs. */

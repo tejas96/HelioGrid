@@ -79,6 +79,12 @@
   white-space: normal;
 }
 
+/* What it gives, and under it what it takes, on every picture. */
+.hg-panels-tile-line[data-gains="true"] {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
 .hg-panels-tile-line[data-gains="true"] b {
   color: var(--accent);
   font-size: var(--fs-body);
@@ -225,5 +231,9 @@
   .hg-panels-tile-line {
     flex-direction: column;
     gap: 0;
+  }
+
+  .hg-panels-tile-line[data-gains="true"] b {
+    font-size: var(--fs-body-sm);
   }
 }

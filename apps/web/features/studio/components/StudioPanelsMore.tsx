@@ -1,6 +1,8 @@
 'use client';
 import type { MoreRoomTile, MoreRoomView } from '@heliogrid/data/react';
 import { Button, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
+import { useRef } from 'react';
+import { usePickedInView } from '../hooks/use-picked-in-view';
 import type { CardFacts } from './panels-card-facts';
 import { StudioPanelsPlan } from './StudioPanelsPlan';
 
@@ -51,6 +53,8 @@ function MoreTile({ tile, facts }: { tile: MoreRoomTile; facts: MoreFacts }) {
 export function StudioPanelsMore(facts: MoreFacts) {
   const { more, moves, words } = facts;
   const { panel } = words;
+  const row = useRef<HTMLDivElement>(null);
+  usePickedInView(row, more.tiles.find(({ picked }) => picked)?.key ?? null);
   return (
     <>
       <div className="hg-panels-head">
@@ -65,6 +69,7 @@ export function StudioPanelsMore(facts: MoreFacts) {
         </IconButton>
       </div>
       <div
+        ref={row}
         className="hg-panels-tiles"
         role="radiogroup"
         aria-label={panel.moreTitle}

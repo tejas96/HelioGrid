@@ -41,7 +41,7 @@ function magnetShown(part: FocusParts['magnet'], studio: ToolsStudio): boolean {
  * picked — what changes the model — then the sun (3D only; in LiDAR's column on a phone), LiDAR
  * (`T-M05-002g`), the 2D and 3D switch once a roof stands and Road view (part i) — how it is seen. A tool comes only once
  * it can act and takes no place before; a tool coming moves only the ones after it. Undo and Redo
- * keep the place they took (`undoSlotsOf`), dim while they cannot act.
+ * keep the place they took (`useUndoSlots`), dim while they cannot act; in the Panels step from the start.
  */
 export const StudioToolRail = memo(function StudioToolRail({
   studio,

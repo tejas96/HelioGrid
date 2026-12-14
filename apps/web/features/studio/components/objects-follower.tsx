@@ -1,14 +1,14 @@
 'use client';
 import { type ObjectShown, objectSizeHandles } from '@heliogrid/data/react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useRef } from 'react';
+import { type RefObject, useEffect, useRef } from 'react';
 import { type Group, Vector3 } from 'three';
 import type { ChromeRoom } from '../hooks/use-chrome-room';
 import { clearOfKnob, figureOf, outFrom } from './object-gap-figures';
 import type { ObjectsInScene } from './objects-bar-note';
 import { flatFootprintOf, footprintOf } from './objects-flat-shapes';
-import type { ObjectsOverlayNodes } from './objects-overlay-nodes';
 import { turnHandleOf } from './objects-turn-handle';
+import type { MarkBox } from './row-handle-place';
 import { type SceneScreen, screenOfFrame } from './scene-screen';
 
 /**
@@ -31,10 +31,9 @@ const TAG_HALF_PX = 7;
 const TAG_GAP_PX = 2;
 
 type Point = { readonly x: number; readonly y: number };
-type Box = Point & { readonly halfX: number; readonly halfY: number };
 type At = (east: number, up: number, north: number) => Point | null;
 
-const overlaps = (a: Box, b: Box) =>
+const overlaps = (a: MarkBox, b: MarkBox) =>
   Math.abs(a.x - b.x) < a.halfX + b.halfX && Math.abs(a.y - b.y) < a.halfY + b.halfY;
 
 const scratch = new Vector3();
@@ -46,7 +45,10 @@ function standAt(node: HTMLElement, at: Point | null) {
 }
 
 /** The part at the map's foot, as a box no tag may touch. */
-const footBox = ({ left, right, tall }: NonNullable<ChromeRoom['foot']>, height: number): Box => ({
+const footBox = (
+  { left, right, tall }: NonNullable<ChromeRoom['foot']>,
+  height: number,
+): MarkBox => ({
   x: (left + right) / 2,
   y: height - tall / 2,
   halfX: (right - left) / 2,
@@ -82,17 +84,19 @@ function barCorner(
 }
 
 export function ObjectsFollower({
-  nodes,
   objects,
   screen,
   free,
+  wordAt,
 }: {
-  nodes: ObjectsOverlayNodes;
   objects: ObjectsInScene;
   screen: SceneScreen;
   /** The room the bars take at the map's top and foot, in CSS pixels. */
   free: Pick<ChromeRoom, 'top' | 'bottom' | 'foot'>;
+  /** The word beside a row in hand's knob, while one is. */
+  wordAt: RefObject<MarkBox | null>;
 }) {
+  const { nodes } = objects;
   const anchor = useRef<Group>(null);
   const latest = useRef({ objects, free, byId: new Map<string, ObjectShown>() });
   const invalidate = useThree((state) => state.invalidate);
@@ -127,14 +131,7 @@ export function ObjectsFollower({
     nodes.knobAt = knob;
     placeSizes(nodes.sizes, now, at);
     const figures = figuresOf(now, at, knob);
-    const taken: Box[] = figures.map((figure) => ({
-      ...figure,
-      halfX: FIGURE_HALF_PX.across,
-      halfY: FIGURE_HALF_PX.down,
-    }));
-    if (knob !== null) taken.push({ ...knob, halfX: KNOB_HALF_PX, halfY: KNOB_HALF_PX });
-    // The part at the foot is glass: a tag under it would shine through beside its buttons.
-    if (room.foot !== null) taken.push(footBox(room.foot, size.height));
+    const taken = takenBy({ figures, knob, foot: room.foot, word: wordAt.current }, size.height);
     placeTags(nodes.tags, { byId, flat: now.flat, at }, taken);
     if (picked === undefined || nodes.bar === null) return;
     // The bar's size, read once as it comes and kept by the page as it changes (`useBarSize`).
@@ -143,6 +140,31 @@ export function ObjectsFollower({
     placeBar(nodes.bar, nodes.barSize, facts, size, room);
   });
   return <group ref={anchor} />;
+}
+
+/** What stands on the page already, which no tag may cover. */
+function takenBy(
+  {
+    figures,
+    knob,
+    foot,
+    word,
+  }: {
+    readonly figures: readonly Point[];
+    readonly knob: Point | null;
+    readonly foot: ChromeRoom['foot'];
+    readonly word: MarkBox | null;
+  },
+  height: number,
+): MarkBox[] {
+  const { across, down } = FIGURE_HALF_PX;
+  return [
+    ...figures.map(({ x, y }) => ({ x, y, halfX: across, halfY: down })),
+    ...(knob === null ? [] : [{ ...knob, halfX: KNOB_HALF_PX, halfY: KNOB_HALF_PX }]),
+    // The part at the foot is glass: a tag under it would shine through beside its buttons.
+    ...(foot === null ? [] : [footBox(foot, height)]),
+    ...(word === null ? [] : [word]),
+  ];
 }
 
 /** The picked thing's bar over its box on the page — the model's top and foot, and the knob. */
@@ -213,7 +235,7 @@ function figuresOf(objects: ObjectsInScene, at: At, knob: Point | null): Point[]
 function placeTags(
   tags: ReadonlyMap<string, HTMLElement>,
   facts: { byId: ReadonlyMap<string, ObjectShown>; flat: boolean; at: At },
-  taken: Box[],
+  taken: MarkBox[],
 ) {
   for (const [id, node] of tags) {
     const thing = facts.byId.get(id);

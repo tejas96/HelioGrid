@@ -244,7 +244,10 @@ export function panelsDrawnOf(
     picked: beside.size === 0 ? [] : placed.filter(({ id }) => beside.has(id)).flatMap(rowOutline),
     placing: card?.view.status === 'placing' ? platesOf(roofs, shown, scene) : [],
     walked: (ways ?? []).flatMap(({ on, floor }) =>
-      floor.map((piece) => groundAt(piece, () => topOf(on))),
+      floor.map((piece) => ({
+        ...groundAt(piece, () => topOf(on)),
+        triangles: piece.triangles,
+      })),
     ),
     waysUp:
       ways === null && card === null

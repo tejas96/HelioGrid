@@ -210,7 +210,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     ...{ closeSheet: sheet.moves.done, copyRoof: place.copyRoof, deleteRoof: place.deleteRoofAt },
   });
 
-  const slots = useSameData(useUndoSlots(editable, roofStep, history));
+  const slots = useSameData(useUndoSlots(editable, steps.step === 'panels', roofStep, history));
   const dropInHand = () => sheet.dropInHand() || own.moves.dropInHand();
   const undoRedo = undoRedoMoves({ dropInHand, step, act, latest, steps, walk: faces.walk });
   // A view that waits for a roof is not taken, whoever asks for it.

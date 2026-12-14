@@ -14,6 +14,7 @@ import {
   type RoofFacts,
   type RoofScene,
   type RowDraft,
+  risesOver,
   roofNameOf,
   rowsOffered,
   rowsRaised,
@@ -62,9 +63,8 @@ function staysOn(input: CutInput, groundUnder: GroundUnderRow): readonly PanelRo
 function raisedTo(input: CutInput, cut: PanelsCut): number | null {
   const { document, facts, panel, scene } = input;
   if (document === null || cut.thing === null || cut.mixed) return null;
-  // A roof that takes no bolt raises no row.
   const { rows = [] } = document.panels ?? {};
-  if (rows.some(({ id, hold }) => cut.rows.has(id) && hold === 'weights')) return null;
+  if (rows.some(({ id, hold }) => cut.rows.has(id) && !risesOver(hold))) return null;
   const lowM = lowOver(document, cut.thing, panel);
   if (lowM === null) return null;
   const raised = rowsRaised(document, cut.rows, lowM);

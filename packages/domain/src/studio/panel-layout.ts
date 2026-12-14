@@ -76,12 +76,17 @@ export interface GroundShape {
   readonly holes: readonly (readonly GroundPoint[])[];
 }
 
+/** A piece of the floor people walk, cut into triangles: each corner by its place in its rings, in order. */
+export interface FloorShape extends GroundShape {
+  readonly triangles: readonly number[];
+}
+
 /** The way on one flat roof, from where people come up. */
 export interface RoofWay {
   readonly on: string;
   readonly noWayUp: boolean;
   /** The floor a person gets to. */
-  readonly floor: readonly GroundShape[];
+  readonly floor: readonly FloorShape[];
   /** The panels nobody can reach: each by its row and its place there. */
   readonly shut: readonly { readonly row: string; readonly cell: number }[];
   /** The things nobody can reach, by id. */

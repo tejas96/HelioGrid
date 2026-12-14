@@ -166,7 +166,7 @@ function OfferPage({
   return (
     <>
       <CardHead {...facts} />
-      {phone ? <StudioPanelsRoofs {...{ card, moves, words }} /> : null}
+      {phone ? <StudioPanelsRoofs {...{ card, moves, words }} fill /> : null}
       {tucked ? null : (
         <>
           <TakesNone {...facts} onRoof={onRoof} />

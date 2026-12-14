@@ -33,6 +33,7 @@ const PICKER = {
   anyWatts: /*i18n*/ { id: 'Any' },
   markOnly: /*i18n*/ { id: '{mark} only' },
   markNone: /*i18n*/ { id: 'No panel in your catalog has the {mark} mark' },
+  markOwn: /*i18n*/ { id: 'Only the panel in this design has the {mark} mark' },
   fits: /*i18n*/ { id: '{count, plural, one {# fits here} other {# fit here}}' },
   counting: /*i18n*/ { id: 'Counting how many fit' },
   noMark: /*i18n*/ { id: 'No {mark} mark' },
@@ -118,7 +119,8 @@ export function studioPanelsWords(t: T, kindName: (kind: ObjectKind) => Translat
     atLeast: t(PICKER.atLeast),
     anyWatts: t(PICKER.anyWatts),
     markOnly: (mark: string) => t(PICKER.markOnly, { mark }),
-    markNone: (mark: string) => t(PICKER.markNone, { mark }),
+    markNone: (mark: string, ownAlone: boolean) =>
+      t(ownAlone ? PICKER.markOwn : PICKER.markNone, { mark }),
     fits: (count: number) => t(PICKER.fits, { count }),
     counting: t(PICKER.counting),
     noMark: (mark: string) => t(PICKER.noMark, { mark }),

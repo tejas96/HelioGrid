@@ -1,6 +1,6 @@
 import { equatorBearing } from './compass';
 import type { GroundPoint } from './ground';
-import { holdAt } from './panel-holds';
+import { holdAt, risesOver } from './panel-holds';
 import {
   ROW_ACROSS_MAX,
   type RowEnd,
@@ -125,8 +125,7 @@ export function rowRaisedAt(
   thing: string,
 ): PanelRow | null {
   const lowM = lowOver(ready.design.document, thing, ready.design.panel);
-  // A roof that takes no bolt raises no row.
-  if (lowM === null || lowM <= from.low.metres || from.hold === 'weights') return null;
+  if (lowM === null || lowM <= from.low.metres || !risesOver(from.hold)) return null;
   const lifted: PanelRow = {
     ...from,
     hold: holdAt(from.hold, lowM),

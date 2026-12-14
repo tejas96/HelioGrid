@@ -5,9 +5,10 @@ import type { StudioCanvasWords } from '@heliogrid/i18n';
 import type { ThemePalette } from '@heliogrid/theme';
 import { Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { Html, Line } from '@react-three/drei';
-import { memo, type ReactNode, type RefObject, useMemo, useRef } from 'react';
+import { memo, type ReactNode, type RefObject, useEffect, useMemo, useRef } from 'react';
 import { DoubleSide } from 'three';
-import { handleOut } from './row-handle-place';
+import { pickedLines } from './picked-lines';
+import { handleOut, type MarkBox } from './row-handle-place';
 import { StudioLengthLabel } from './StudioLengthLabel';
 
 /**
@@ -19,7 +20,7 @@ import { StudioLengthLabel } from './StudioLengthLabel';
 
 /** In the top view everything lies on the map, this much over the panels. */
 const FLAT_UP_M = 0.07;
-const OUTLINE_PX = 3;
+const STOP_PX = 3;
 const LENGTH_PX = 2;
 const GUIDE_PX = 1.5;
 const DASH_M = 0.35;
@@ -40,6 +41,8 @@ export interface RowMarksFacts {
   readonly moves: RowMoves;
   /** The page's layer over the roof's own lines, which the marks are drawn into. */
   readonly layer: RefObject<HTMLDivElement | null>;
+  /** Filled with where the word beside the knob stands: the things' marks keep clear of it. */
+  readonly wordAt: RefObject<MarkBox | null>;
 }
 
 const placed = (at: ModelPoint, flat: boolean): [number, number, number] => [
@@ -51,21 +54,24 @@ const placed = (at: ModelPoint, flat: boolean): [number, number, number] => [
 function Ring({
   corners,
   flat,
-  colour,
+  colours,
   dashed = false,
 }: {
   corners: readonly ModelPoint[];
   flat: boolean;
-  colour: string;
+  /** One line, or with a second a thin one over the middle of it (`pickedLines`). */
+  colours: readonly { readonly colour: string; readonly wide: number }[];
   dashed?: boolean;
 }) {
   const [first] = corners;
   if (first === undefined) return null;
-  return (
+  const points = [...corners, first].map((corner) => placed(corner, flat));
+  return colours.map(({ colour, wide }) => (
     <Line
-      points={[...corners, first].map((corner) => placed(corner, flat))}
+      key={colour}
+      points={points}
       color={colour}
-      lineWidth={dashed ? GUIDE_PX : OUTLINE_PX}
+      lineWidth={wide}
       dashed={dashed}
       dashSize={DASH_M}
       gapSize={DASH_GAP_M}
@@ -73,7 +79,7 @@ function Ring({
       transparent
       renderOrder={OUTLINE_ORDER}
     />
-  );
+  ));
 }
 
 /** The panel that could stand there, as pale glass. */
@@ -111,6 +117,8 @@ const AXES = 3;
 /** The handles stand at least this far out from the row's edge, clear of it under a finger. */
 const END_OUT_PX = 28;
 const KNOB_OUT_PX = 40;
+/** The word beside the knob, from the knob's middle to its own, and half its sides. */
+const WORD_PX = { out: 50, halfX: 34, halfY: 12 } as const;
 
 /** A handle out from the row, turned the way out on the screen where it points. */
 function Handle({
@@ -119,6 +127,7 @@ function Handle({
   leastPx,
   points = false,
   layer,
+  onPlaced,
   children,
 }: {
   line: ModelLine;
@@ -127,9 +136,12 @@ function Handle({
   /** It is an arrow: it points the way out. */
   points?: boolean;
   layer: RowMarksFacts['layer'];
+  onPlaced?: (at: { readonly x: number; readonly y: number }) => void;
   children: ReactNode;
 }) {
-  const turned = useRef<HTMLSpanElement>(null);
+  const turned = useRef<HTMLSpanElement | null>(null);
+  // The way is known before the mark is in the page: it is turned as it comes, and as the map moves.
+  const turnedTo = useRef('');
   const [edge, stand] = [placed(line[0], flat), placed(line[1], flat)];
   return (
     <Html
@@ -139,11 +151,19 @@ function Handle({
       zIndexRange={MARK_Z}
       calculatePosition={(el, camera, size) => {
         const { x, y, way } = handleOut(el, [edge, stand], camera, size, leastPx);
-        if (points && turned.current !== null) turned.current.style.rotate = `${way}rad`;
+        if (points) turnedTo.current = `${way}rad`;
+        if (turned.current !== null) turned.current.style.rotate = turnedTo.current;
+        onPlaced?.({ x, y });
         return [x, y];
       }}
     >
-      <span ref={turned} className="hg-row-handle">
+      <span
+        ref={(mark) => {
+          turned.current = mark;
+          if (mark !== null) mark.style.rotate = turnedTo.current;
+        }}
+        className="hg-row-handle"
+      >
         {children}
       </span>
     </Html>
@@ -151,8 +171,14 @@ function Handle({
 }
 
 /** The two ends to pull and the knob to turn, with the way the row looks beside it. */
-function Handles({ hand, flat, words, layer }: RowMarksFacts) {
+function Handles({ hand, flat, words, layer, wordAt }: RowMarksFacts) {
   const format = useFormat();
+  useEffect(
+    () => () => {
+      wordAt.current = null;
+    },
+    [wordAt],
+  );
   const { ends, knob } = hand;
   return (
     <>
@@ -173,7 +199,15 @@ function Handles({ hand, flat, words, layer }: RowMarksFacts) {
             </Handle>
           ))}
       {knob === null ? null : (
-        <Handle line={knob.line} flat={flat} leastPx={KNOB_OUT_PX} layer={layer}>
+        <Handle
+          line={knob.line}
+          flat={flat}
+          leastPx={KNOB_OUT_PX}
+          layer={layer}
+          onPlaced={({ x, y }) => {
+            wordAt.current = { x: x + WORD_PX.out, y, halfX: WORD_PX.halfX, halfY: WORD_PX.halfY };
+          }}
+        >
           <span className="hg-row-knob" aria-hidden="true">
             <span className="hg-studio-object-knob" data-row-grip="turn" data-object-mark>
               <ShellGlyph name="turn" size="sm" tone="current" />
@@ -264,7 +298,12 @@ function Spots({ hand, flat, palette, words, moves, layer }: RowMarksFacts) {
       {filled ? null : (
         <>
           <Ghost corners={corners} flat={flat} colour={palette['scene-mark']} />
-          <Ring corners={corners} flat={flat} colour={palette['scene-mark']} dashed />
+          <Ring
+            corners={corners}
+            flat={flat}
+            colours={[{ colour: palette['scene-mark'], wide: GUIDE_PX }]}
+            dashed
+          />
         </>
       )}
       <Html position={placed(at, flat)} center portal={into(layer)} zIndexRange={MARK_Z}>
@@ -289,12 +328,20 @@ export const StudioRowMarks = memo(function StudioRowMarks(facts: RowMarksFacts)
   const { hand, flat, palette } = facts;
   return (
     <group name="row-in-hand">
-      {hand.outline.map((corners, side) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: a side is its place in the row
-        <Ring key={side} corners={corners} flat={flat} colour={palette['scene-line']} />
+      {hand.outline.map((corners) => (
+        <Ring
+          key={`${corners[0]?.east}:${corners[0]?.north}`}
+          corners={corners}
+          flat={flat}
+          colours={pickedLines(palette)}
+        />
       ))}
       {hand.stopAt === null ? null : (
-        <Ring corners={hand.stopAt} flat={flat} colour={palette['scene-bad']} />
+        <Ring
+          corners={hand.stopAt}
+          flat={flat}
+          colours={[{ colour: palette['scene-bad'], wide: STOP_PX }]}
+        />
       )}
       <Handles {...facts} />
       <Distances {...facts} />

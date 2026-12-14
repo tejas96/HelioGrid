@@ -4,7 +4,7 @@ import type { GroundBox, StudioView } from '@heliogrid/domain';
 import { sunViewOf, VIEW_TILT_3D, VIEW_TILT_LOWEST } from '@heliogrid/domain';
 import CameraControlsImpl from 'camera-controls';
 import { MathUtils } from 'three';
-import { fieldOfView, seenPerMetre } from './camera-limits';
+import { fieldOfView, looksDown, seenPerMetre } from './camera-limits';
 
 /**
  * The studio camera's poses (`T-M05-002a`): the tilt and turn of each view, which hand does what in
@@ -102,7 +102,7 @@ export function fitDistance(
  * The room round roofs that fill a low room, as a share of their size: from above, and seen from the side,
  * where the near edge of a lower roof shows larger and lower than the top one's.
  */
-const FIT_ROOM_CLOSE = 1.02;
+const FIT_ROOM_CLOSE = 1.1;
 const FIT_ROOM_TILTED = 1.2;
 /** A card taller than usual never sends the camera past the least useful view: this much room counts. */
 const CLOSE_ROOM_PX = 180;
@@ -125,7 +125,8 @@ export function closeDistance(
   const freeHeight = Math.max(CLOSE_ROOM_PX, size.height - free.top - free.bottom);
   const freeWidth = Math.max(CLOSE_ROOM_PX, size.width - free.start);
   const perMetre = Math.max(deep / freeHeight, across / freeWidth);
-  const room = tilt > 0 ? FIT_ROOM_TILTED : FIT_ROOM_CLOSE;
+  // Straight down the camera still says the least of a tilt.
+  const room = looksDown(tilt) ? FIT_ROOM_CLOSE : FIT_ROOM_TILTED;
   const shown = (perMetre * size.height * room) / 2;
   return shown / Math.tan((fieldOfView() / 2) * RADIANS);
 }

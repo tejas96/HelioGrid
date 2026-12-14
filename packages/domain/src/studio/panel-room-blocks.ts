@@ -2,6 +2,7 @@ import type { PanelMarketFacts } from '../format/panel-facts';
 import type { Roof, StudioDocument } from './document';
 import type { GroundPoint } from './ground';
 import { objectsOf } from './objects-edit';
+import { squareRound } from './panel-quads';
 import { rodKeeps } from './panel-rods';
 import { besideThing, thingBox, thingHalves } from './panel-thing-box';
 import { OPENS_UP } from './panels-cut';
@@ -117,16 +118,7 @@ function wayUpBlocks(input: RoomInput, index: number, roof: Roof): RoomBlock[] {
     stairs !== null && onto === index ? [{ why: 'stairs', ring: stairs.strip }] : [];
   const set = (document.panels?.safety.waysUp ?? [])
     .filter((way) => way.on === roof.id)
-    .map(({ id, at }): RoomBlock => {
-      const h = WAY_UP_HALF_M;
-      const ring = [
-        { east: at.east - h, north: at.north - h },
-        { east: at.east + h, north: at.north - h },
-        { east: at.east + h, north: at.north + h },
-        { east: at.east - h, north: at.north + h },
-      ];
-      return { why: 'way_up', ring, id };
-    });
+    .map(({ id, at }): RoomBlock => ({ why: 'way_up', ring: squareRound(at, WAY_UP_HALF_M), id }));
   return [...path, ...set];
 }
 

@@ -15,7 +15,7 @@ export interface PanelsDrawn {
   /** The roofs a layout is being worked out for: a soft light goes over them. */
   readonly placing: readonly ScenePlate[];
   /** The floor a person gets to, each roof's at its own height. */
-  readonly walked: readonly LitGround[];
+  readonly walked: readonly WalkedGround[];
   /** The ground of the place pressed, lit while its reason is said. */
   readonly lit: readonly LitGround[];
   readonly safety: SafetyDrawn;
@@ -38,6 +38,11 @@ export interface PanelsDrawn {
 /** A flat piece of a roof's top, or one side of a sloped one. */
 export interface ScenePlate {
   readonly corners: readonly ModelPoint[];
+}
+
+/** A piece of the floor people walk, and its triangles: each corner by its place in its rings, in order. */
+export interface WalkedGround extends LitGround {
+  readonly triangles: readonly number[];
 }
 
 /** A piece of a roof's top, its holes left out of it. */

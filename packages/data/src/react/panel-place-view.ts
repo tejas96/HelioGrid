@@ -43,6 +43,8 @@ export interface WhyView {
 export interface ShutView {
   readonly shut: number;
   readonly things: readonly ObjectKind[];
+  /** Which they are, as one word: a line put aside for these is said again for others. */
+  readonly which: string;
 }
 
 /** The way a person walks: whether it reaches everything, and what opens it. */

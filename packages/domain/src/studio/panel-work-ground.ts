@@ -2,7 +2,6 @@ import type { GroundPoint } from './ground';
 import type { GroundShape } from './panel-layout';
 import { farFromLine, farFromRing, insideRings, squareRound } from './panel-quads';
 import type { PanelRoom } from './panel-room';
-import type { PanelSunMap } from './panel-sun-map';
 import { type FlatShape, shapeOf, shared, without } from './roof-polygons';
 import { ringArea } from './wavefront-lines';
 
@@ -28,11 +27,12 @@ export function roomWithin(room: PanelRoom, area: readonly GroundPoint[]): Panel
   return { ...room, usable: inside.flatMap(({ outer, holes }) => [outer, ...holes]) };
 }
 
-const holds = ({ outer, holes }: GroundShape, at: GroundPoint) =>
+/** Whether a place lies on a piece of ground, and in none of its holes. */
+export const holds = ({ outer, holes }: GroundShape, at: GroundPoint) =>
   insideRings(at, [outer, ...holes]);
 
 /** How far from a place its free ground is looked for, and how near it must lie. */
-const ROUND_M = 12;
+export const ROUND_M = 12;
 const NEAR_M = 1.2;
 
 /** The free ground a place lies in, or the nearest to it: the piece of `usable` none of `taken` covers. */
@@ -50,50 +50,6 @@ export function freeGroundAt(
   return nearest !== undefined && nearest.far <= NEAR_M ? [nearest.shape] : [];
 }
 
-const CELL_M = 1;
-/** The squares round a place, along one line. */
-const SQUARES = 2 * ROUND_M + 1;
-const FIRST = ROUND_M * SQUARES + ROUND_M;
-
-/** The squares beside one, on the same piece of ground. */
-const besides = (cell: number): readonly number[] => {
-  const c = cell % SQUARES;
-  return [
-    ...(c > 0 ? [cell - 1] : []),
-    ...(c < SQUARES - 1 ? [cell + 1] : []),
-    ...[cell - SQUARES, cell + SQUARES].filter((next) => next >= 0 && next < SQUARES * SQUARES),
-  ];
-};
-
-/** The shady squares joined to a place's own, as rows of them. */
-export function shadyRound(sun: PanelSunMap, at: GroundPoint, least: number): readonly FlatShape[] {
-  const placeOf = (cell: number): GroundPoint => ({
-    east: at.east + ((cell % SQUARES) - ROUND_M) * CELL_M,
-    north: at.north + (Math.floor(cell / SQUARES) - ROUND_M) * CELL_M,
-  });
-  const seen = new Set<number>([FIRST]);
-  // A set hands on what is added while it is walked.
-  for (const cell of seen) {
-    for (const next of besides(cell)) if (sun.at(placeOf(next)) < least) seen.add(next);
-  }
-  const runs: [number, number][] = [];
-  for (const cell of [...seen].sort((a, b) => a - b)) {
-    const last = runs.at(-1);
-    if (last !== undefined && last[1] === cell - 1 && cell % SQUARES !== 0) last[1] = cell;
-    else runs.push([cell, cell]);
-  }
-  const h = CELL_M / 2;
-  return runs.map(([from, to]) => {
-    const [a, b] = [placeOf(from), placeOf(to)];
-    return shapeOf([
-      { east: a.east - h, north: a.north - h },
-      { east: b.east + h, north: a.north - h },
-      { east: b.east + h, north: a.north + h },
-      { east: a.east - h, north: a.north + h },
-    ]);
-  });
-}
-
 /** A line the panels keep off, and which side of its ring it is. */
 export interface EdgeNear {
   readonly from: GroundPoint;
@@ -103,13 +59,15 @@ export interface EdgeNear {
 }
 
 /** The side of a ring nearest a place. */
-export function edgeNear(at: GroundPoint, ring: readonly GroundPoint[]): EdgeNear {
-  const edges = ring.map((from, side): EdgeNear => {
+export const edgeNear = (at: GroundPoint, ring: readonly GroundPoint[]): EdgeNear =>
+  edgesAt(at, ring).reduce((best, edge) => (edge.far < best.far - 1e-9 ? edge : best));
+
+/** Every edge of a ring, and how far a place lies from each. */
+export const edgesAt = (at: GroundPoint, ring: readonly GroundPoint[]): readonly EdgeNear[] =>
+  ring.map((from, side): EdgeNear => {
     const to = ring[(side + 1) % ring.length] as GroundPoint;
     return { from, to, side, far: farFromLine(at, from, to) };
   });
-  return edges.reduce((best, edge) => (edge.far < best.far - 1e-9 ? edge : best));
-}
 
 /** How the strip beside an edge is measured: at these places along it, so deep at most. */
 const LOOKS = [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9];

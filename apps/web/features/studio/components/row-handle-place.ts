@@ -4,6 +4,14 @@ import { type Camera, type Object3D, Vector3 } from 'three';
 
 const projected = new Vector3();
 
+/** A box of the screen a mark of the map keeps clear of, by its middle and its half sides. */
+export interface MarkBox {
+  readonly x: number;
+  readonly y: number;
+  readonly halfX: number;
+  readonly halfY: number;
+}
+
 type ScenePoint = readonly [number, number, number];
 interface Size {
   readonly width: number;

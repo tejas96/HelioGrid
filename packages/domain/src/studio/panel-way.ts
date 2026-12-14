@@ -134,16 +134,20 @@ function opened(walk: Walk, gone: Set<number>, triesMost: number) {
   let seen = walkedFrom(walk.grid, walk.starts, stands);
   const shutNow = () =>
     walk.goals.flatMap((goal, i) => (goal.some((square) => seen[square] === 1) ? [] : [i]));
-  // A panel behind rows that stay: no way opens to it, and the others still get theirs.
-  const left = new Set<number>();
-  for (let tries = 0; tries < triesMost; tries++) {
-    const shut = shutNow().find((goal) => stands(goal) && !left.has(goal));
-    if (shut === undefined) break;
-    const way = panelsOnWay(walk.grid, seen, new Set(walk.goals[shut]), stands, walk.stays);
+  // One closed panel after another. Where no way opens to one — it lies behind rows that stay — the rest
+  // are looked for together, the cheapest first, so it hides no other.
+  let together = false;
+  for (let tries = 0; tries < triesMost; ) {
+    const shut = shutNow().filter(stands);
+    if (shut.length === 0) break;
+    const squares = (together ? shut : shut.slice(0, 1)).flatMap((goal) => walk.goals[goal] ?? []);
+    const way = panelsOnWay(walk.grid, seen, new Set(squares), stands, walk.stays);
     if (way === null || way.length === 0) {
-      left.add(shut);
+      if (together) break;
+      together = true;
       continue;
     }
+    tries += 1;
     for (const panel of way) gone.add(panel);
     seen = walkedFrom(walk.grid, walk.starts, stands);
   }

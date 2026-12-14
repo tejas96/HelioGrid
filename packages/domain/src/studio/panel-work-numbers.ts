@@ -1,7 +1,6 @@
-import type { PanelMarketFacts } from '../format/panel-facts';
 import { panelFaultsOf } from './panel-faults';
 import { fillFrame } from './panel-fill-ground';
-import { BY_MASS_TO_M, holdAt, holdOn } from './panel-holds';
+import { highestLowOf, holdAt, holdOn, risesOver } from './panel-holds';
 import { roofMountingOf } from './panel-room';
 import { panelSizeOf, rowLayOf } from './panel-rows';
 import { rowSurfaceOf } from './panel-stand';
@@ -20,11 +19,9 @@ import type { RowNumber, RowNumberShown, RowShade, RowStop } from './row-hand';
 
 const TILT_MAX_DEG = 45;
 const LOW_MIN_M = 0.05;
-/** A panel on a sloped side stands this high over it at most. */
-const LOW_SLOPED_MAX_M = 0.5;
 const GAP_MAX_M = 0.1;
 const BETWEEN_MAX_M = 5;
-const STEP = { tilt: 1, low: 0.05, lowSloped: 0.01, between: 0.05, gap: 0.005 } as const;
+const STEP = { tilt: 1, low: 0.05, lowLying: 0.01, between: 0.05, gap: 0.005 } as const;
 
 /** A row's place on the lines of the row in hand. */
 function inLine(ready: HandReady, rows: readonly PanelRow[]): readonly RowInLine[] {
@@ -58,10 +55,6 @@ const SLACK_M = 0.02;
 
 const cm = (metres: number) => Math.round(metres * 100) / 100;
 
-/** How high a hold lets a row stand: weights are never bolted down, so they carry no tall frame. */
-const highestOn = (hold: PanelRow['hold'], { walkUnderMaxM }: PanelMarketFacts): number =>
-  hold === 'weights' ? BY_MASS_TO_M : walkUnderMaxM;
-
 /**
  * The row at another height: too tall for its blocks it is bolted down, and low again it stands on blocks
  * as its roof's rows do.
@@ -89,8 +82,8 @@ export function rowNumbersOf(ready: HandReady, row: PanelRow): readonly RowNumbe
       key: 'low',
       value: low,
       min: Math.min(LOW_MIN_M, low),
-      max: Math.max(sloped ? LOW_SLOPED_MAX_M : highestOn(row.hold, design.panel), low),
-      step: sloped ? STEP.lowSloped : STEP.low,
+      max: Math.max(highestLowOf(row.hold, design.panel), low),
+      step: row.hold === 'flat_on' ? STEP.lowLying : STEP.low,
     },
     next === null
       ? null
@@ -141,7 +134,7 @@ function changedAlone(ready: HandReady, key: RowNumber, value: number): PanelRow
 
 /**
  * The rows that take the number with the one in hand: those in hand with it, or every row of the design;
- * each on the same kind of ground and, on a roof that takes no bolt, held by weights as it is; none
+ * each on the same kind of ground and held as it is — on a frame, by weights, or lying on its roof; none
  * locked.
  */
 function likeRows(ready: HandReady, forAll: boolean): readonly PanelRow[] {
@@ -150,7 +143,8 @@ function likeRows(ready: HandReady, forAll: boolean): readonly PanelRow[] {
   const roofOf = new Map(document.roofs.map((roof, i) => [roof.id, i]));
   const rows = forAll ? panelsOf(document).rows : [own, ...others];
   return rows.filter((row) => {
-    if (row.locked === true || (row.hold === 'weights') !== (own.hold === 'weights')) return false;
+    const alike = risesOver(row.hold) ? risesOver(own.hold) : row.hold === own.hold;
+    if (row.locked === true || !alike) return false;
     const { slopeDeg } = rowSurfaceOf(scene, roofOf.get(row.on) ?? -1, row.at).ground;
     return (slopeDeg > 1 && row.hold === 'flat_on') === sloped;
   });

@@ -132,7 +132,9 @@ export const LEVEL = (): RowGround => ({ slopeDeg: 0, downDeg: 0 });
 function shutIn(ways: readonly RoofWay[], document: StudioDocument | null): ShutView {
   const things = document === null ? [] : objectsOf(document);
   const shut = new Set(ways.flatMap((way) => way.shutThings));
+  const panels = ways.flatMap((way) => way.shut.map(({ row, cell }) => `${row}:${cell}`));
   return {
+    which: [...panels, ...shut].sort().join(),
     shut: ways.reduce((sum, way) => sum + way.shut.length, 0),
     things: things.flatMap(({ id, kind }) => (shut.has(id) ? [objectKindOf(kind)] : [])),
   };

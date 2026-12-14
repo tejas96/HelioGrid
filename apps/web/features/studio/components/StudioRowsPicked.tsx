@@ -7,6 +7,7 @@ import type { ThemePalette } from '@heliogrid/theme';
 import { ShellGlyph } from '@heliogrid/ui';
 import { Html, Line } from '@react-three/drei';
 import { memo, type RefObject, useMemo, useRef } from 'react';
+import { pickedLines } from './picked-lines';
 import { besideRow } from './row-handle-place';
 
 /**
@@ -17,7 +18,6 @@ import { besideRow } from './row-handle-place';
 
 /** In the top view everything lies on the map, this much over the panels. */
 const FLAT_UP_M = 0.07;
-const OUTLINE_PX = 3;
 const AREA_PX = 2;
 const DASH_M = 0.35;
 const DASH_GAP_M = 0.25;
@@ -59,19 +59,19 @@ export const StudioRowsPicked = memo(function StudioRowsPicked({
   const [first] = area ?? [];
   return (
     <>
-      {sides.length === 0 ? null : (
+      {(sides.length === 0 ? [] : pickedLines(palette)).map(({ colour, wide }) => (
         <Line
           // The library keeps the first size of its buffer: another number of sides is another line.
-          key={sides.length}
+          key={`${colour}${sides.length}`}
           points={sides}
           segments
-          color={palette['scene-line']}
-          lineWidth={OUTLINE_PX}
+          color={colour}
+          lineWidth={wide}
           depthTest={false}
           transparent
           renderOrder={ORDER}
         />
-      )}
+      ))}
       {area === null || first === undefined ? null : (
         <Line
           points={[...area, first].map((corner) => placed(corner, flat))}
