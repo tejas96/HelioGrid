@@ -26,10 +26,8 @@ const GLYPH: Readonly<Record<EmptyReason['kind'], ShellGlyphName>> = {
   open: 'solar-panel',
 };
 
-const WATER: ReadonlySet<string> = new Set(['water_tank', 'water_tank_stand', 'water_tank_rcc']);
-
-const glyphOf = ({ reason, thing }: WhyView): ShellGlyphName =>
-  thing !== null && WATER.has(thing) ? 'droplet' : GLYPH[reason.kind];
+const glyphOf = ({ reason, tank }: WhyView): ShellGlyphName =>
+  tank ? 'droplet' : GLYPH[reason.kind];
 
 /** The length a reason speaks of: a gap, or the spare a measured side gives back. */
 const gapOf = (reason: EmptyReason): number =>

@@ -225,6 +225,9 @@ export function objectTypesOf(kind: ObjectKind): readonly ObjectKind[] | null {
 /** The + list's tile for a kind: the first of its types, or the kind itself. */
 export const objectTileOf = (kind: ObjectKind): ObjectKind => objectTypesOf(kind)?.[0] ?? kind;
 
+/** Whether a kind is a water tank, whichever of its types. */
+export const isWaterTank = (kind: ObjectKind): boolean => objectTileOf(kind) === 'water_tank';
+
 /**
  * The + list's tiles on one tab: a kind with types once, as its first; the tiles placed last first
  * (`ObjectsStepState.recent` keeps tiles, `objectTileOf`).

@@ -1,6 +1,7 @@
 import {
   type EmptyPlace,
   type GroundShape,
+  isWaterTank,
   kwhShown,
   needsSun,
   OBJECT_KIND_FACTS,
@@ -130,6 +131,7 @@ export function whyNowOf(input: {
   const base = {
     reason,
     thing,
+    tank: thing !== null && isWaterTank(thing),
     sunSide:
       reason.kind === 'thing' &&
       object !== undefined &&

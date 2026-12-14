@@ -111,6 +111,10 @@ function tableLowM(row: RowDraft, { kinds, among }: TallFacts): number {
 /** The holds that stand a row on legs of its own. */
 const STANDING: readonly KnownHold[] = ['blocks', 'bolted', 'weights'];
 
+/** Whether a hold stands a row on a low frame: not flat on a roof, nor high enough to walk under. */
+export const onLowFrame = (hold: RowDraft['hold']): boolean =>
+  STANDING.some((each) => each === hold);
+
 /** Whether a row stands on a tall frame: people walk under it, or it was raised over where it starts. */
 export function standsTall(row: RowDraft, tall: TallFacts): boolean {
   if (row.hold === 'walk_under') return true;

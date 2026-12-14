@@ -30,6 +30,8 @@ export interface WhyView {
   readonly reason: EmptyReason;
   /** The thing that stands there. */
   readonly thing: ObjectKind | null;
+  /** That thing is a water tank, whichever type. */
+  readonly tank: boolean;
   /** The place lies on its sun side, where a row would shade it in winter: it needs the sun itself. */
   readonly sunSide: boolean;
   /** The roof spoken of: the one that holds no panel, or the one that stands there. */

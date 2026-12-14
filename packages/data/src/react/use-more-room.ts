@@ -1,5 +1,6 @@
 'use client';
 import {
+  isWaterTank,
   kwBeside,
   kwpShown,
   MORE_ROOMS,
@@ -16,6 +17,7 @@ import {
 } from '@heliogrid/domain';
 import {
   levelsAbove,
+  onLowFrame,
   type RoofAsk,
   roofsWorked,
   standsUnderRow,
@@ -158,7 +160,7 @@ export function moreRoomOf(input: {
   const picked = gains.find(({ key }) => key === pick) ?? gains[0];
   if (picked === undefined) return null;
   const under = objectsOf(document).filter((object) => standsUnderRow(objectKindOf(object.kind)));
-  const tanks = under.every((object) => TANKS.has(objectKindOf(object.kind)));
+  const tanks = under.every((object) => isWaterTank(objectKindOf(object.kind)));
   const tiles = gains.map(({ key, adds, layout, wanted }): MoreRoomTile => {
     const isRaised = raisedIn(layout.rows);
     const grounds = groundsOf(layout);
@@ -172,7 +174,7 @@ export function moreRoomOf(input: {
         spec,
       ),
       sunPercent: Math.floor(layout.leastSun * PERCENT),
-      sameFrame: RAISES_NONE.has(key) && layout.rows.some(({ hold }) => FRAMES.has(hold)),
+      sameFrame: RAISES_NONE.has(key) && layout.rows.some(({ hold }) => onLowFrame(hold)),
     };
   });
   const count = picked.layout.order.length;
@@ -192,6 +194,3 @@ export function moreRoomOf(input: {
 
 /** The ways that lay more panels and raise no row. */
 const RAISES_NONE: ReadonlySet<MoreRoom> = new Set(['measure', 'shady']);
-/** What stands a row on a low frame. */
-const FRAMES: ReadonlySet<RowDraft['hold']> = new Set(['blocks', 'bolted', 'weights']);
-const TANKS: ReadonlySet<string> = new Set(['water_tank', 'water_tank_stand', 'water_tank_rcc']);

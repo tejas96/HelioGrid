@@ -6,7 +6,7 @@
 export { wayOf } from './panel-cross-ways';
 export { emptySiteBlockers } from './panel-empty-site';
 export { type FaultInput, gapBox, panelFaultsOf, rowsCheckOf } from './panel-faults';
-export { holdOn, holdsFor, houseTurnOf, lowOf } from './panel-holds';
+export { holdOn, holdsFor, houseTurnOf, lowOf, onLowFrame } from './panel-holds';
 export { rowModelOf } from './panel-model';
 export {
   type OfferInput,
