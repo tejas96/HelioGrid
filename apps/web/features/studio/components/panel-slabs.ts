@@ -13,6 +13,8 @@ const HALF = 0.5;
 const NEXT_WITHIN = 1.5;
 /** Panels this near in height up the tilt are of one tier, in panels. */
 const SAME_TIER = 0.5;
+/** The attribute that says which way is out of the slab at each of its corners, in space. */
+export const SLAB_OUTWARD = 'hgOutward';
 
 type Model = PanelRowShown['model'];
 type Placed = {
@@ -52,6 +54,7 @@ export function slabGeometryOf(rows: readonly PanelRowShown[], flatM: number | n
   const positions: number[] = [];
   const normals: number[] = [];
   const uvs: number[] = [];
+  const outward: number[] = [];
   const indices: number[] = [];
   for (const row of rows) {
     row.model.sides.forEach(({ along, up, normal }, side) => {
@@ -66,6 +69,12 @@ export function slabGeometryOf(rows: readonly PanelRowShown[], flatM: number | n
             -(at.north + along.north * da + up.north * du),
           );
           normals.push(...(flatM === null ? [normal.east, normal.up, -normal.north] : [0, 1, 0]));
+          const [sa, su] = [Math.sign(a), Math.sign(u)];
+          outward.push(
+            along.east * sa + up.east * su,
+            along.up * sa + up.up * su,
+            -(along.north * sa + up.north * su),
+          );
         };
         corner(from, -HALF, -HALF);
         corner(to, HALF, -HALF);
@@ -88,6 +97,7 @@ export function slabGeometryOf(rows: readonly PanelRowShown[], flatM: number | n
   made.setAttribute('position', new Float32BufferAttribute(positions, AXES));
   made.setAttribute('normal', new Float32BufferAttribute(normals, AXES));
   made.setAttribute('uv', new Float32BufferAttribute(uvs, 2));
+  made.setAttribute(SLAB_OUTWARD, new Float32BufferAttribute(outward, AXES));
   made.setIndex(indices);
   return made;
 }

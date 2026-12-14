@@ -222,8 +222,8 @@ export function StudioScene({
           light={light}
           palette={palette}
           shadowMapPx={look.shadowMapPx}
-          soft={look.softShadows}
           room={shadowRoom}
+          roofs={roofScene}
           sunOpen={sunSky !== null}
           lidar={lidar.on}
           skyColour={sky.skyLight}

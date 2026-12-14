@@ -3,7 +3,7 @@ import type { PanelRowShown } from '@heliogrid/data/react';
 import { useThree } from '@react-three/fiber';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import type { BufferGeometry, InstancedMesh, Material, Matrix4 } from 'three';
-import type { usePanelMaterials, usePanelShapes } from './panel-materials';
+import { usePanelDepth, type usePanelMaterials, type usePanelShapes } from './panel-materials';
 import { footMatricesOf, frameMatricesOf, panelMatricesOf } from './panel-meshes';
 import { slabGeometryOf } from './panel-slabs';
 
@@ -41,12 +41,15 @@ const Instances = memo(function Instances({
   matrices,
   order = 0,
   shadows = false,
+  depth,
 }: {
   geometry: BufferGeometry;
   material: Material | Material[];
   matrices: readonly Matrix4[];
   order?: number;
   shadows?: boolean;
+  /** Its own shadow pass; three.js's when left out. */
+  depth?: Material;
 }) {
   const mesh = useRef<InstancedMesh>(null);
   const invalidate = useThree((state) => state.invalidate);
@@ -69,6 +72,7 @@ const Instances = memo(function Instances({
       geometry={geometry}
       material={material}
       renderOrder={order}
+      customDepthMaterial={depth}
       castShadow={shadows}
       receiveShadow={shadows}
       raycast={untouched}
@@ -92,15 +96,28 @@ function Slabs({
   flat,
   material,
   order,
+  shadows = false,
 }: {
   rows: readonly PanelRowShown[];
   flat: boolean;
   material: Material;
   order: number;
+  shadows?: boolean;
 }) {
   const geometry = useMemo(() => slabGeometryOf(rows, flat ? FLAT_M : null), [rows, flat]);
   useEffect(() => () => geometry.dispose(), [geometry]);
-  return <mesh geometry={geometry} material={material} renderOrder={order} raycast={untouched} />;
+  const depth = usePanelDepth(rows, 'slab');
+  return (
+    <mesh
+      geometry={geometry}
+      material={material}
+      renderOrder={order}
+      customDepthMaterial={depth}
+      castShadow={shadows}
+      receiveShadow={shadows}
+      raycast={untouched}
+    />
+  );
 }
 
 interface RowsLook {
@@ -154,6 +171,7 @@ function Each({ rows, flat, materials, shapes }: RowsLook) {
       feet: legs ? footMatricesOf(rows) : [],
     };
   }, [rows, flat]);
+  const depth = usePanelDepth(rows, 'each');
   return (
     <>
       <Instances
@@ -162,6 +180,7 @@ function Each({ rows, flat, materials, shapes }: RowsLook) {
         matrices={laid.placed}
         order={flat ? FLAT_ORDER : 0}
         shadows={!flat}
+        depth={depth}
       />
       <Instances
         geometry={shapes.face}
@@ -201,6 +220,7 @@ export const PanelRows = memo(function PanelRows(look: RowsLook) {
             flat={flat}
             material={flat ? materials.flatSlab : materials.realSlab}
             order={flat ? FLAT_ORDER : 0}
+            shadows={!flat}
           />
           <Slabs rows={offered} flat={flat} material={materials.offerSlab} order={OFFER_ORDER} />
         </>

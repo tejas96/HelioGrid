@@ -106,6 +106,7 @@ const Solid = memo(function Solid({
   const colourOf = (picked: boolean) => palette[picked ? 'scene-line' : 'scene-sun-gold'];
   return (
     <>
+      {/* A rail and a lifeline cast none: thinner than the shadow map sees, each would be a row of dots. */}
       {drawn.lines.map((line) =>
         partsOf(line).map((matrix, i) => (
           <mesh
@@ -114,7 +115,6 @@ const Solid = memo(function Solid({
             geometry={shapes.box}
             matrix={matrix}
             matrixAutoUpdate={false}
-            castShadow
             raycast={untouched}
           >
             <meshStandardMaterial color={colourOf(line.picked)} roughness={0.55} metalness={0.2} />

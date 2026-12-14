@@ -4,32 +4,32 @@ import {
   type SceneShadowMap,
   sceneShadowBoxOf,
   sceneShadowMapOf,
+  sceneShadowTurnOf,
 } from '@heliogrid/data/react';
 import type { GroundBox, GroundSeen, RoofScene, ShadowBox } from '@heliogrid/domain';
 import type { ThemePalette } from '@heliogrid/theme';
 import { useFrame } from '@react-three/fiber';
 import { memo, useMemo, useState } from 'react';
-import { type Camera, Color, Object3D, Vector3 } from 'three';
+import { type Camera, Color, type DirectionalLight, Object3D, Vector3 } from 'three';
 import { groundShownPerMetre } from './camera-limits';
 
 /** One of the shadow map's pixels on the ground, in metres. */
 const texelOf = (halfM: number, shadowMapPx: number) => (2 * halfM) / shadowMapPx;
 /**
- * How far a shadow's test is pushed off the face it lies on: a map pixel, and one more for a soft
- * edge's reach, so a face never shades itself in stripes under a low sun, and no more, so a
- * tank's or a panel's shadow still meets its foot.
+ * How far a shadow's test is pushed off the face it lies on, in map pixels: with the casters' own
+ * push (`castDepthOf`) a face never shades itself in stripes under a low sun, and no more, so
+ * a tank's or a panel's shadow still meets its foot.
  */
-const SHADOW_NORMAL_BIAS_SOFT_PX = 2;
-const SHADOW_NORMAL_BIAS_MIN_M = 0.01;
+const SHADOW_NORMAL_BIAS_PX = 2;
 /** How far a shadow's test is pushed toward the sun, in metres: the depth map's own grain. */
 const SHADOW_DEPTH_BIAS_M = 0.02;
 /**
- * The width of a shadow's soft edge, in metres. The sun is 0.53° across, so a real edge widens
- * about 9 mm for each metre between what casts and what it falls on: a parapet or a tank on its
- * roof a few centimetres, a tall neighbour's wall a few tens. The map's own pixel is the floor.
+ * The shadow map takes its new box. three.js reads the box only when the map is first made: without
+ * this it stays as wide as the whole site however close the view comes, and its shadows as coarse.
  */
-const SHADOW_SOFT_M = 0.05;
-
+const fitShadowCamera = (light: DirectionalLight) => light.shadow.camera.updateProjectionMatrix();
+/** The scene's own up: the shadow map's, before its turn. */
+const UP = new Vector3(0, 1, 0);
 /**
  * Where the shadows fall (S2.5, H14): over the scan's ground while the scan shows, in LiDAR, with
  * the time strip open or not; else round the roofs as the picture scales them.
@@ -79,8 +79,8 @@ export const StudioSunLight = memo(function StudioSunLight({
   light,
   palette,
   shadowMapPx,
-  soft,
   room,
+  roofs,
   sunOpen,
   lidar,
   skyColour,
@@ -90,10 +90,10 @@ export const StudioSunLight = memo(function StudioSunLight({
   skyColour: Color;
   palette: ThemePalette;
   shadowMapPx: number;
-  /** A soft shadow edge; a weak device reads the map once, hard. */
-  soft: boolean;
   /** Where the roofs stand and how far round them their shadows fall. */
   room: ShadowBox;
+  /** The roofs as drawn: the shadow map is turned off their edges. */
+  roofs: RoofScene;
   /**
    * Shadows are cast only where they are what is shown — the sun's view and LiDAR. The picture
    * holds its own; elsewhere a cast shade over it is only ever a false one on some chips.
@@ -119,6 +119,14 @@ export const StudioSunLight = memo(function StudioSunLight({
   // The light looks at the box's middle: its shadows are laid round it.
   const target = useMemo(() => new Object3D(), []);
   const [east, up, south] = light.toward;
+  const mapUp = useMemo(
+    () =>
+      UP.clone().applyAxisAngle(
+        new Vector3(...light.toward).normalize(),
+        sceneShadowTurnOf(roofs, light.toward),
+      ),
+    [roofs, light.toward],
+  );
   // The shadow camera faces the sun: at a slant bearing the ground's square needs √2 its half each
   // way, or its corners fall outside the shadow map. How far off the light stands and how deep its
   // shadows reach come from the box, so the corners of a wide site are never cut and a far
@@ -153,14 +161,12 @@ export const StudioSunLight = memo(function StudioSunLight({
         shadow-camera-right={half}
         shadow-camera-top={half}
         shadow-camera-bottom={-half}
+        shadow-camera-up={mapUp}
         shadow-camera-near={map.nearM}
         shadow-camera-far={map.farM}
+        onUpdate={fitShadowCamera}
         shadow-bias={-SHADOW_DEPTH_BIAS_M / (map.farM - map.nearM)}
-        shadow-normalBias={Math.max(
-          SHADOW_NORMAL_BIAS_MIN_M,
-          texel * (soft ? SHADOW_NORMAL_BIAS_SOFT_PX : 1),
-        )}
-        shadow-radius={soft ? Math.max(1, SHADOW_SOFT_M / texel) : 0}
+        shadow-normalBias={texel * SHADOW_NORMAL_BIAS_PX}
       />
     </>
   );
