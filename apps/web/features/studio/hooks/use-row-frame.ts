@@ -69,7 +69,8 @@ function closeToRow({ halfM, deepM }: RowInView, metresPerPixel: number): number
 /**
  * The camera comes close to the row in hand (`T-M05-004`, S23, S24) where a finger could not hold it:
  * a row thinner than a finger as it is picked, and one whose panels are taken out and put in. One ask
- * as each begins; `null` while there is none. It stays where it is once the person is done.
+ * as each begins; `null` while there is none. It stands until the row is let go: the roofs are then whole
+ * in view again.
  */
 export function useRowFrame(
   studio: StudioScreen,
@@ -90,17 +91,15 @@ export function useRowFrame(
     const panels = key?.startsWith('panels') === true;
     const near = scale === undefined ? null : closeToRow(at, scale.metresPerPixel);
     const half = panels ? closeToPanels(at) : near;
+    // Near enough as it is: a second row picked beside the first never sends the camera away again.
+    if (half === null) return;
     const { east, north, up } = at.middle;
-    setFrame(
-      half === null
-        ? null
-        : {
-            ask: {},
-            box: { west: east - half, east: east + half, south: north - half, north: north + half },
-            // In the top view the row lies flat on the map.
-            upM: studio.view === 'top' ? 0 : up,
-          },
-    );
+    setFrame({
+      ask: {},
+      box: { west: east - half, east: east + half, south: north - half, north: north + half },
+      // In the top view the row lies flat on the map.
+      upM: studio.view === 'top' ? 0 : up,
+    });
   }, [key, drive]);
   return frame;
 }
