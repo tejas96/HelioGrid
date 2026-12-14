@@ -187,10 +187,14 @@ export function rowsCopyFree(ready: HandReady, newIds: readonly string[]): reado
       ...row,
       at: savedPoint({ east: row.at.east + axis.east * by, north: row.at.north + axis.north * by }),
     });
+  // Three of the rows tell most places that are taken, long before hundreds are read.
+  const told = [...new Set([0, Math.floor(rows.length / 2), rows.length - 1])];
+  const mayStand = (each: readonly PanelRow[]) =>
+    told.every((i) => each[i] === undefined || ready.stopsAll([each[i]]) === null);
   for (let step = 0; step < COPY_STEPS; step++) {
     const [far, off] = [deep + step * pitch, wide + step * lay.size.alongM];
     const places = [moved(back, far), moved(back, -far), moved(along, off), moved(along, -off)];
-    const free = places.find((each) => ready.stopsAll(each) === null);
+    const free = places.find((each) => mayStand(each) && ready.stopsAll(each) === null);
     if (free !== undefined) {
       return free.map(({ locked: _free, ...each }, i) => ({
         ...each,

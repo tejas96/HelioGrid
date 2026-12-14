@@ -283,6 +283,17 @@
 }
 
 @media (width < 968px) {
+  /* The number of rows stands on the tool's corner, so its picture stays whole; the pill keeps clear. */
+  .hg-panels-rows-tool > .hg-studio-roofs-count {
+    inset-block-start: calc(-1 * var(--sp-2));
+    inset-inline-end: calc(-1 * var(--sp-2));
+  }
+
+  .hg-studio[data-step="panels"]:has(.hg-panels-rows-tool)
+    .hg-studio-bar:has(> .hg-studio-bar-acts .hg-panels-pill) {
+    margin-inline-start: var(--sp-2);
+  }
+
   .hg-panels-listed {
     min-block-size: max(var(--studio-tool), var(--touch-min));
   }
