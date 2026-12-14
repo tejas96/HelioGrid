@@ -15,7 +15,7 @@ import {
   TextureLoader,
 } from 'three';
 import { useGroundTinted } from './ground-tint';
-import { PictureShadeMaterial } from './PictureShadeMaterial';
+import { PictureShadeMaterial, shadedTurnedAway } from './PictureShadeMaterial';
 import { photoReaderOf, type RoofTopPicture } from './photo-reader';
 import {
   disposeRoofGeometries,
@@ -23,6 +23,7 @@ import {
   type RoofGeometries,
   roofGeometries,
 } from './roof-dressed-mesh';
+import { castDepthOf } from './sun-shadow-filter';
 
 /**
  * The roofs' meshes in what each wears (`T-M05-002`, part e, roof looks): plaster walls and the
@@ -33,6 +34,7 @@ import {
 
 /** Walls, and a roof's top where there is no picture: matt plaster. */
 const PLASTER_ROUGHNESS = 0.92;
+const turnedAwayKey = () => 'shade-turned-away';
 /** A sawtooth's glass: how much of the sky it lets through, and its shine. */
 const GLASS_OPACITY = 0.45;
 const GLASS_ROUGHNESS = 0.08;
@@ -124,6 +126,7 @@ function LookMesh({
   roughness,
   keep,
   fades,
+  depth,
 }: {
   look: LookGeometry;
   palette: ThemePalette;
@@ -132,10 +135,12 @@ function LookMesh({
   roughness?: number;
   keep: (material: Material | null) => void;
   fades: boolean;
+  /** The roofs' shadow pass. */
+  depth: Material;
 }) {
   const clear = look.seeThrough;
   return (
-    <mesh geometry={look.geometry} castShadow={!clear} receiveShadow>
+    <mesh geometry={look.geometry} customDepthMaterial={depth} castShadow={!clear} receiveShadow>
       {/* three.js builds a material's shader once, for the maps it has then: the maps arriving
           later are a new material, or the look stays its plain colour. */}
       <meshStandardMaterial
@@ -172,6 +177,8 @@ export function StudioRoofLooks({
   fades?: boolean;
 }) {
   const families = useMemo(() => model.looks.map((look) => look.family), [model]);
+  const depth = useMemo(() => castDepthOf(), []);
+  useEffect(() => () => depth.dispose(), [depth]);
   const maps = useLookMaps(families);
   // A top wearing the photo takes the hour's tint as the ground's photo does (`GroundTint`).
   const tinted = useGroundTinted();
@@ -184,11 +191,14 @@ export function StudioRoofLooks({
   );
   return (
     <>
-      <mesh geometry={model.walls} castShadow receiveShadow>
+      {/* A wall casts from its sunny side too: from its far side alone, as three.js would, the foot
+          of a wall that stands almost along the sun is lit in steps. */}
+      <mesh geometry={model.walls} customDepthMaterial={depth} castShadow receiveShadow>
         <meshStandardMaterial
           ref={keep}
           color={palette['scene-wall']}
           roughness={PLASTER_ROUGHNESS}
+          shadowSide={DoubleSide}
           transparent={fades}
         />
       </mesh>
@@ -200,7 +210,7 @@ export function StudioRoofLooks({
           transparent={fades}
         />
       </mesh>
-      <mesh geometry={model.photo} castShadow receiveShadow>
+      <mesh geometry={model.photo} customDepthMaterial={depth} castShadow receiveShadow>
         {photo === null ? (
           <meshStandardMaterial
             ref={keep}
@@ -224,15 +234,17 @@ export function StudioRoofLooks({
       {/* The photo takes no light, so no shadow either: the shade that falls on a top wearing it is
           drawn over it, as dark as on the site's picture, so a roof in shade looks in shade. It is a
           film on the top, which has its depth already: it writes none, so what lies just over the
-          top — Sunlight's colours — still shows. */}
+          top — Sunlight's colours — still shows. It is lifted by one depth step and none of its
+          slope: lifted with its slope, its edge shows through the outer wall as a thin dark line. */}
       {photo === null ? null : (
         <mesh geometry={model.photo} receiveShadow>
           <PictureShadeMaterial
             side={FrontSide}
             depthWrite={false}
             polygonOffset
-            polygonOffsetFactor={-1}
             polygonOffsetUnits={-1}
+            onBeforeCompile={shadedTurnedAway}
+            customProgramCacheKey={turnedAwayKey}
           />
         </mesh>
       )}
@@ -244,6 +256,7 @@ export function StudioRoofLooks({
           maps={maps.get(look.family)}
           keep={keep}
           fades={fades}
+          depth={depth}
         />
       ))}
       {model.caps.map((cap) => (
@@ -255,6 +268,7 @@ export function StudioRoofLooks({
           roughness={CAP_ROUGHNESS}
           keep={keep}
           fades={fades}
+          depth={depth}
         />
       ))}
       <mesh geometry={model.glass} receiveShadow>

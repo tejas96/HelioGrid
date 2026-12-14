@@ -2,7 +2,7 @@
 import { memo, useMemo } from 'react';
 import type { WebGLProgramParametersWithUniforms } from 'three';
 import type { ClearGround } from './camera-limits';
-import { PictureShadeMaterial } from './PictureShadeMaterial';
+import { PictureShadeMaterial, SHADE_DRAWN, swapped } from './PictureShadeMaterial';
 
 /** The catcher's reach each way from the pin, and its lift over the picture. */
 const CATCHER_REACH_M = 120;
@@ -13,16 +13,6 @@ const glsl = (metres: number) => metres.toFixed(2);
 
 const WORLD_VARYING = 'varying vec3 hgWorld;';
 const WORLD_SET = 'hgWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;';
-const SHADE_DRAWN = 'gl_FragColor = vec4( color, opacity * ( 1.0 - getShadowMask() ) );';
-
-/**
- * A piece of three.js's own shader text put in place of another. A new three.js may word it
- * otherwise: a piece not found stops here, never draws a scene with its shade quietly gone.
- */
-function swapped(text: string, find: string, put: string): string {
-  if (!text.includes(find)) throw new Error(`shade catcher: three.js no longer has "${find}"`);
-  return text.replace(find, put);
-}
 
 /** The shade on the picture fades out past its sharp ground, so none lies on the empty stage round it. */
 function fadedAtEdge(clear: ClearGround) {

@@ -20,8 +20,8 @@ export interface SceneDetailView {
    * opening flight, it would leave no rest and nothing would ever be judged.
    */
   readonly rested: boolean;
-  /** A frame drawn, this many milliseconds after the one before. */
-  frameDrawn(gapMs: number): void;
+  /** A frame drawn, and how many milliseconds it held the screen until the next could be drawn. */
+  frameDrawn(heldMs: number): void;
 }
 
 /**
@@ -53,9 +53,9 @@ export function useSceneDetail(hints: DeviceHints): SceneDetailView {
     detail,
     look: SCENE_DETAIL_LOOK[detail],
     rested,
-    frameDrawn: (gapMs) => {
+    frameDrawn: (heldMs) => {
       const wasRested = heard.current.rested;
-      const next = sceneDetailHeard(heard.current, gapMs);
+      const next = sceneDetailHeard(heard.current, heldMs);
       heard.current = next;
       if (next.detail !== detail) setDetail(next.detail);
       if (wasRested) return;

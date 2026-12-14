@@ -17,6 +17,7 @@ import {
 import type { ModelPart } from './object-models';
 import { partMaterialOf, phaseOf, turnedDepthOf } from './object-motion';
 import { useMotionDrive, weighEach } from './object-motion-drive';
+import { castDepthOf } from './sun-shadow-filter';
 
 /** Scene space: x east, y up, z south. */
 const UP = new Vector3(0, 1, 0);
@@ -74,10 +75,10 @@ function useOwnLook(part: ModelPart, own: boolean, look: ObjectsLook | null) {
     [own, part],
   );
   useEffect(() => () => material?.dispose(), [material]);
-  const depth = useMemo(
-    () => (own && part.rides && part.motion !== null ? turnedDepthOf(part.motion) : null),
-    [own, part],
-  );
+  const depth = useMemo(() => {
+    if (!own) return null;
+    return part.rides && part.motion !== null ? turnedDepthOf(part.motion) : castDepthOf();
+  }, [own, part]);
   useEffect(() => () => depth?.dispose(), [depth]);
   const sky = look?.sky ?? null;
   const share = look?.skyShare ?? 0;

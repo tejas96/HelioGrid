@@ -1,7 +1,14 @@
 'use client';
+import type { PanelRowShown } from '@heliogrid/data/react';
 import type { ThemePalette } from '@heliogrid/theme';
-import { useEffect, useMemo } from 'react';
-import { DoubleSide, MeshBasicMaterial, MeshStandardMaterial, RepeatWrapping } from 'three';
+import { useEffect, useLayoutEffect, useMemo } from 'react';
+import {
+  DoubleSide,
+  type Material,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
+  RepeatWrapping,
+} from 'three';
 import {
   glassTextureOf,
   type PanelGlass,
@@ -9,11 +16,61 @@ import {
   panelFaceOf,
   plainBoxOf,
 } from './panel-meshes';
+import { SLAB_OUTWARD } from './panel-slabs';
+import { castDepthOf } from './sun-shadow-filter';
 
 /** What the panels are drawn with (`T-M05-004`, plan §10): the glass of each look, the marks, and the one shape of each part. */
 
 /** The mark on a panel that no longer fits lets its glass show through. */
 const CUT_OPACITY = 0.62;
+
+/** A gap up to this wide between two panels is closed in their shadow, in metres. */
+const CLOSED_GAP_M = 0.06;
+/** How far two panels' shadows run into each other, in metres, so no line of light stays between. */
+const CAST_OVERLAP_M = 0.005;
+
+/** A panel casts past its edges: each a unit box its own matrix sets to its size, or a whole slab. */
+const CAST_PAST = {
+  each: 'transformed.xz += sign( position.xz ) * hgPastM / vec2( length( instanceMatrix[ 0 ].xyz ), length( instanceMatrix[ 2 ].xyz ) );',
+  slab: `transformed += ${SLAB_OUTWARD} * hgPastM;`,
+} as const;
+
+/**
+ * The shadow pass of some rows of panels. A narrow gap between two panels is about a pixel of the
+ * shadow map: left open, its line of light breaks into a row of dots. So each panel casts half the
+ * rows' widest narrow gap past its edges, and a row's shadow is whole. A wide gap stays open: the map
+ * draws its light.
+ */
+export function usePanelDepth(
+  rows: readonly PanelRowShown[],
+  drawn: keyof typeof CAST_PAST,
+): Material {
+  const pastM = rows.reduce(
+    (past, { gapM }) => (gapM > CLOSED_GAP_M ? past : Math.max(past, gapM / 2 + CAST_OVERLAP_M)),
+    0,
+  );
+  // One material while the gap is slid: only its number moves, never its shader.
+  const { material, past } = useMemo(() => {
+    const made = { material: castDepthOf(), past: { value: 0 } };
+    made.material.onBeforeCompile = (shader) => {
+      shader.uniforms.hgPastM = made.past;
+      const outward = drawn === 'slab' ? `attribute vec3 ${SLAB_OUTWARD};\n` : '';
+      shader.vertexShader = `uniform float hgPastM;\n${outward}`.concat(
+        shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>\n\t${CAST_PAST[drawn]}`,
+        ),
+      );
+    };
+    made.material.customProgramCacheKey = () => `panel-depth:${drawn}`;
+    return made;
+  }, [drawn]);
+  useLayoutEffect(() => {
+    past.value = pastM;
+  }, [past, pastM]);
+  useEffect(() => () => material.dispose(), [material]);
+  return material;
+}
 
 /** The glass of one look, and what stands round it, made once for the palette. */
 export function usePanelMaterials(palette: ThemePalette) {
@@ -45,12 +102,20 @@ export function usePanelMaterials(palette: ThemePalette) {
         toneMapped: false,
         side: DoubleSide,
       }),
+      // The box has no back (`panelBoxOf`), and three.js casts a shadow from the back faces alone
+      // unless told otherwise: the panel would cast its thin sides only, as a row of dots.
       real: [
-        new MeshStandardMaterial({ map: placed, roughness: 0.28, metalness: 0.25 }),
+        new MeshStandardMaterial({
+          map: placed,
+          roughness: 0.28,
+          metalness: 0.25,
+          shadowSide: DoubleSide,
+        }),
         new MeshStandardMaterial({
           color: palette['scene-panel-frame'],
           roughness: 0.45,
           metalness: 0.25,
+          shadowSide: DoubleSide,
         }),
       ],
       // Drawn with the things' fills, in order: an opaque one is always drawn before them.

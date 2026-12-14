@@ -11,17 +11,17 @@ export const SCENE_DETAILS = ['full', 'still', 'lighter', 'light'] as const;
 export type SceneDetail = (typeof SCENE_DETAILS)[number];
 
 /**
- * What each detail draws: the most pixels per CSS pixel, the sun's shadow map, soft shadow edges,
- * and LiDAR's scan see-through (two draws of it) or solid (one) — a device that cannot keep up
- * keeps the scan solid (the LiDAR board, L9). The shadow map is never under 1024: at 512 a map
- * pixel is 7–25 cm as the view fits the map, and roof shadows matched the true shadow 79–87%
- * against 89–93% at 1024. `lighter` already draws 1024 on every small device, so `light` never
- * needs more memory than it opened with.
+ * What each detail draws: the most pixels per CSS pixel, the sun's shadow map, and LiDAR's scan
+ * see-through (two draws of it) or solid (one) — a device that cannot keep up keeps the scan solid
+ * (the LiDAR board, L9). The shadow map is never under 1024: at 512 a map pixel is 7–25 cm as the
+ * view fits the map, and roof shadows matched the true shadow 79–87% against 89–93% at 1024.
+ * `lighter` already draws 1024 on every small device, so `light` never needs more memory than it
+ * opened with. A shadow's edge is soft at every detail: read hard, it is a row of teeth as wide as
+ * a map pixel.
  */
 export interface SceneDetailLook {
   readonly maxPixelRatio: number;
   readonly shadowMapPx: number;
-  readonly softShadows: boolean;
   readonly seeThroughScan: boolean;
   /** The models' own motion plays (a rotor, a fan, leaves): at full detail only. */
   readonly motion: boolean;
@@ -33,7 +33,6 @@ export const SCENE_DETAIL_LOOK: Record<SceneDetail, SceneDetailLook> = {
   full: {
     maxPixelRatio: 2,
     shadowMapPx: 2048,
-    softShadows: true,
     seeThroughScan: true,
     motion: true,
     fewerTiles: false,
@@ -41,7 +40,6 @@ export const SCENE_DETAIL_LOOK: Record<SceneDetail, SceneDetailLook> = {
   still: {
     maxPixelRatio: 2,
     shadowMapPx: 2048,
-    softShadows: true,
     seeThroughScan: true,
     motion: false,
     fewerTiles: false,
@@ -49,7 +47,6 @@ export const SCENE_DETAIL_LOOK: Record<SceneDetail, SceneDetailLook> = {
   lighter: {
     maxPixelRatio: 1.5,
     shadowMapPx: 1024,
-    softShadows: true,
     seeThroughScan: true,
     motion: false,
     fewerTiles: true,
@@ -57,7 +54,6 @@ export const SCENE_DETAIL_LOOK: Record<SceneDetail, SceneDetailLook> = {
   light: {
     maxPixelRatio: 1,
     shadowMapPx: 1024,
-    softShadows: false,
     seeThroughScan: false,
     motion: false,
     fewerTiles: true,
@@ -90,16 +86,16 @@ export function sunlightOnStreet(hints: DeviceHints): boolean {
   return sceneDetailAtStart(hints) === 'full';
 }
 
-/** A frame drawn longer than this after the one before is the view coming back from rest. */
+/** A frame that held the screen longer than this is a page put to sleep, not a slow drawing. */
 export const MOVING_FRAME_MAX_MS = 250;
-/** Frames slower than this, in the middle, are a view that cannot keep up: under 25 a second. */
+/** Frames that hold the screen longer than this, in the middle, are a view that cannot keep up: under 25 a second. */
 export const SLOW_FRAME_MS = 40;
-/** How many frames of movement are judged at a time. */
+/** How many frames are judged at a time. */
 export const FRAMES_JUDGED = 30;
 
-/** The time between frames drawn while the view moves: a gap longer than a moving frame is rest. */
-export function movingFrames(gapsMs: readonly number[]): number[] {
-  return gapsMs.filter((gap) => gap > 0 && gap <= MOVING_FRAME_MAX_MS);
+/** The frames that say how fast the view draws: one held longer is the page asleep. */
+export function movingFrames(heldMs: readonly number[]): number[] {
+  return heldMs.filter((held) => held > 0 && held <= MOVING_FRAME_MAX_MS);
 }
 
 /**
@@ -132,13 +128,14 @@ export const sceneDetailStart = (hints: DeviceHints): SceneDetailState => ({
 });
 
 /**
- * A frame drawn, `gapMs` after the one before: a frame of movement is judged with the ones before
- * it; a step lower starts the judging again, as the frames before it were drawn at more detail. A
- * gap after rest is no frame of movement. Nothing is judged until the view has rested once: the
- * flight that opens it draws while its shaders compile and its picture arrives.
+ * A frame drawn, which held the screen for `heldMs`: it is judged with the ones before it; a step
+ * lower starts the judging again, as the frames before it were drawn at more detail. It is the
+ * frame's own cost, never the time since the frame before: a view that draws on demand is as slow
+ * as the hand that moves it. Nothing is judged until the view has rested once: the flight that
+ * opens it draws while its shaders compile and its picture arrives.
  */
-export function sceneDetailHeard(state: SceneDetailState, gapMs: number): SceneDetailState {
-  const frames = movingFrames([gapMs]);
+export function sceneDetailHeard(state: SceneDetailState, heldMs: number): SceneDetailState {
+  const frames = movingFrames([heldMs]);
   if (frames.length === 0) return state.rested ? state : { ...state, rested: true };
   if (!state.rested) return state;
   const moving = [...state.moving, ...frames].slice(-FRAMES_JUDGED);

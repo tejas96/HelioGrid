@@ -4,7 +4,7 @@ import {
   Color,
   DoubleSide,
   MeshBasicMaterial,
-  MeshDepthMaterial,
+  type MeshDepthMaterial,
   MeshStandardMaterial,
   RGBADepthPacking,
   SRGBColorSpace,
@@ -13,6 +13,7 @@ import {
   Vector4,
 } from 'three';
 import { CUT_AT } from './lidar-scan-cut';
+import { castDepthOf } from './sun-shadow-filter';
 
 /**
  * LiDAR's look on the scan (`T-M05-002`, the LiDAR board, frames 1–3; I2, I3): one lit standard
@@ -255,7 +256,7 @@ float shadeCutOf(vec3 local) {
  * thing is turned to cast none (`T-M05-003`): the scan still shows it, its shadow is gone.
  */
 export function scanShadowOf(uniforms: ScanUniforms): MeshDepthMaterial {
-  const material = new MeshDepthMaterial({ depthPacking: RGBADepthPacking, side: DoubleSide });
+  const material = castDepthOf({ depthPacking: RGBADepthPacking, side: DoubleSide });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
       uCut: uniforms.uCut,

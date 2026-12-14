@@ -3,7 +3,7 @@ import type { NothingFits, PanelCardView, StudioScreen } from '@heliogrid/data/r
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { type Ref, useState } from 'react';
-import { AddItemPanel } from '../../catalog-settings';
+import { AddItemPanel, ImportPanel } from '../../catalog-settings';
 import { StudioPanelPicker } from './StudioPanelPicker';
 import { StudioPanelsAdd } from './StudioPanelsAdd';
 import { StudioPanelsCard } from './StudioPanelsCard';
@@ -240,14 +240,15 @@ function Numbers({ studio, words, footRef }: FootFacts) {
 /**
  * What stands open at the foot of the Panels step (`T-M05-004`), one part at a time; `null` with none,
  * where its pill stands. *Add your own panel* opens the catalog's own form over it, and the panel it
- * saves is picked on the shelf.
+ * saves is picked on the shelf; the form's spreadsheet row opens the catalog's import, and its panels
+ * join the shelf when it ends while still open.
  */
 export function StudioPanelsFoot(facts: FootFacts & { upright: boolean }) {
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState<'one' | 'many' | null>(null);
   const { studio, words, phone, upright, footRef } = facts;
   const { here, picker, card, cut, wayUp, way, why, moves, rights } = studio.panels;
   if (!here) return null;
-  const add = rights.adds ? () => setAdding(true) : null;
+  const add = rights.adds ? () => setAdding('one') : null;
   const shelf =
     picker === null ? null : picker.whole === 0 && picker.cards.length === 0 ? (
       <EmptyCatalog {...facts} onAdd={add} />
@@ -284,19 +285,20 @@ export function StudioPanelsFoot(facts: FootFacts & { upright: boolean }) {
           <StudioPanelsAdd panels={studio.panels} words={words} footRef={footRef} at="foot" />
         </>
       ) : null}
-      {adding ? (
+      {adding === 'one' ? (
         <AddItemPanel
           kind="panel"
           caller="picker"
           priced={rights.prices}
-          onClose={() => setAdding(false)}
+          onClose={() => setAdding(null)}
           onAdded={(item) => {
-            setAdding(false);
+            setAdding(null);
             moves.panelAdded(item.id);
           }}
-          onSpreadsheet={() => setAdding(false)}
+          onSpreadsheet={() => setAdding('many')}
         />
       ) : null}
+      {adding === 'many' ? <ImportPanel onClose={() => setAdding(null)} /> : null}
     </>
   );
 }

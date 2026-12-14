@@ -9,13 +9,13 @@ import {
   Matrix3,
   Matrix4,
   type Mesh,
-  MeshDepthMaterial,
   type Object3D,
   PropertyBinding,
   RGBAFormat,
   type WebGLProgramParametersWithUniforms,
 } from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { castDepthOf } from './sun-shadow-filter';
 
 /**
  * The models' own motion (a rotor, a fan, leaves, a flag), played as Blender made it. The export
@@ -167,7 +167,7 @@ export function partMaterialOf(
 
 /** The shadow pass of a turned part: its shadow turns with it. */
 export function turnedDepthOf(motion: ModelMotion): Material {
-  return turnedBy(new MeshDepthMaterial(), motion, 'hg-move-depth');
+  return turnedBy(castDepthOf(), motion, 'hg-move-depth');
 }
 
 /**

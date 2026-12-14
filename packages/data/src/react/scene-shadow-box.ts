@@ -6,7 +6,9 @@ import {
   shadowBoxOf,
   shadowBoxSeen,
   shadowDepthOf,
+  shadowMapTurnOf,
 } from '@heliogrid/domain';
+import type { TowardSun } from './sun-sky-view';
 
 /**
  * Where the 3D's shadows fall (`T-M05-002`, S2.5, H14): domain's box over the roofs as the scene
@@ -62,3 +64,10 @@ export function sceneShadowMapOf(
     before.box.halfM === box.halfM;
   return same ? before : { box, ...shadowDepthOf(box.halfM) };
 }
+
+/** How far the shadow map is turned for this house and this sun, so no edge of a shadow waves (C7). */
+export const sceneShadowTurnOf = (scene: RoofScene, toward: TowardSun): number =>
+  shadowMapTurnOf(
+    scene.prisms.map((prism) => prism.outer),
+    toward,
+  );

@@ -1,6 +1,6 @@
 'use client';
 import { useFrame } from '@react-three/fiber';
-import type { RefObject } from 'react';
+import { type RefObject, useEffect, useRef } from 'react';
 import { type SceneScreen, screenOfFrame } from './scene-screen';
 
 /** The scene's small followers (`StudioScene`): each does one thing on every frame drawn. */
@@ -29,20 +29,29 @@ export function PinFollower({
   return null;
 }
 
+/** A frame the browser was late for can read as done before it began: it held the screen this long. */
+const LEAST_HELD_MS = 1;
+
 /**
- * Hands each drawn frame's gap to the view's detail, which steps down while frames run slow.
+ * Tells the view's detail how long each drawn frame held the screen: from its drawing until the
+ * browser is ready for the next one — a steady movement the graphics chip cannot keep up with makes
+ * the browser wait, and counts. The scene draws on demand, so the time since the frame before is the
+ * person's own pace — a slider moved ten times a second is no slow device — and is never judged.
  * Compare's frames, drawn twice, are not judged (L8): Compare never lowers the view's detail.
  */
 export function FrameClock({
   onFrame,
   judging,
 }: {
-  onFrame: (gapMs: number) => void;
+  onFrame: (heldMs: number) => void;
   judging: boolean;
 }) {
-  useFrame((_, delta) => {
-    if (judging) onFrame(delta * MS_PER_S);
+  const ready = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(ready.current), []);
+  useFrame(() => {
+    if (!judging) return;
+    const drawn = performance.now();
+    ready.current = requestAnimationFrame((next) => onFrame(Math.max(LEAST_HELD_MS, next - drawn)));
   });
   return null;
 }
-const MS_PER_S = 1_000;

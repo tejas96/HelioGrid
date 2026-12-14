@@ -1,4 +1,4 @@
-import type { GroundBox } from './ground';
+import type { GroundBox, GroundPoint } from './ground';
 
 /** The roofs' ground and their tallest top, in metres on the site's ground. */
 export interface RoofsBox extends GroundBox {
@@ -102,4 +102,51 @@ export function shadowDepthOf(halfM: number): {
   const corner = halfM * Math.SQRT2;
   const distanceM = corner + CASTER_REACH_M + TALL_M + 2 * NEAR_M;
   return { distanceM, nearM: NEAR_M, farM: distanceM + corner + TALL_M };
+}
+
+const QUARTER = Math.PI / 2;
+
+/** The way the longest side of the outlines runs, in radians from east toward north. */
+function longestWayOf(outlines: readonly (readonly GroundPoint[])[]): number {
+  let longest = { lengthM: 0, way: 0 };
+  for (const outline of outlines) {
+    for (const [i, from] of outline.entries()) {
+      const to = outline[(i + 1) % outline.length] as GroundPoint;
+      const [east, north] = [to.east - from.east, to.north - from.north];
+      const lengthM = Math.hypot(east, north);
+      if (lengthM > longest.lengthM) longest = { lengthM, way: Math.atan2(north, east) };
+    }
+  }
+  return longest.way;
+}
+
+/**
+ * How far the sun's shadow map is turned about the sun's line, in radians (C7). A wall that runs along
+ * the map's rows steps from one row to the next only now and then, and a low sun draws each step out:
+ * the shadow's edge waves. So the map is turned until none of a house's three ways — its longest
+ * side, square to it, and straight up — lies near its rows or columns: to the middle of the widest
+ * room between them. `toward` is the way to the sun: east, up, south.
+ */
+export function shadowMapTurnOf(
+  outlines: readonly (readonly GroundPoint[])[],
+  toward: readonly [number, number, number],
+): number {
+  const [east, up, south] = toward;
+  // Where a way over the ground points on a map that is level: across it, and up it.
+  const onMap = (way: number) =>
+    Math.atan2(
+      -up * (east * Math.cos(way) - south * Math.sin(way)),
+      south * Math.cos(way) + east * Math.sin(way),
+    );
+  const way = longestWayOf(outlines);
+  // Rows and columns are alike: a way counts within a quarter turn.
+  const ways = [onMap(way), onMap(way + QUARTER), 0]
+    .map((angle) => ((angle % QUARTER) + QUARTER) % QUARTER)
+    .sort((a, b) => a - b);
+  const rooms = ways.map((from, i) => ({
+    from,
+    room: (ways[i + 1] ?? QUARTER + (ways[0] ?? 0)) - from,
+  }));
+  const widest = rooms.reduce((best, each) => (each.room > best.room ? each : best));
+  return widest.from + widest.room / 2;
 }
