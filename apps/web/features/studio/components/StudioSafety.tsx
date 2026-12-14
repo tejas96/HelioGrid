@@ -15,6 +15,7 @@ import {
   Vector2,
   Vector3,
 } from 'three';
+import { thinCastDepthOf } from './sun-shadow-filter';
 
 /**
  * Safety on the roofs (`T-M05-004`, S35): rails with their posts, lifelines, lightning rods, and the
@@ -33,7 +34,7 @@ const BAR_M = 0.04;
 const MIDDLE = 0.5;
 const BARS = [1, MIDDLE] as const;
 const ROPE_M = 0.02;
-const ROD_M = 0.03;
+const ROD_M = 0.06;
 const ROUND = 10;
 const AXES = 3;
 const ROPE_DASH_M = 0.3;
@@ -93,20 +94,22 @@ const Solid = memo(function Solid({
   palette: ThemePalette;
 }) {
   const shapes = useMemo(
-    () => ({ box: new BoxGeometry(1, 1, 1), round: new CylinderGeometry(1, 1, 1, ROUND) }),
+    () => ({
+      box: new BoxGeometry(1, 1, 1),
+      round: new CylinderGeometry(MIDDLE, MIDDLE, 1, ROUND),
+      depth: thinCastDepthOf(),
+    }),
     [],
   );
   useEffect(
     () => () => {
-      shapes.box.dispose();
-      shapes.round.dispose();
+      for (const each of Object.values(shapes)) each.dispose();
     },
     [shapes],
   );
   const colourOf = (picked: boolean) => palette[picked ? 'scene-line' : 'scene-sun-gold'];
   return (
     <>
-      {/* A rail and a lifeline cast none: thinner than the shadow map sees, each would be a row of dots. */}
       {drawn.lines.map((line) =>
         partsOf(line).map((matrix, i) => (
           <mesh
@@ -115,6 +118,8 @@ const Solid = memo(function Solid({
             geometry={shapes.box}
             matrix={matrix}
             matrixAutoUpdate={false}
+            customDepthMaterial={shapes.depth}
+            castShadow
             raycast={untouched}
           >
             <meshStandardMaterial color={colourOf(line.picked)} roughness={0.55} metalness={0.2} />
@@ -127,6 +132,7 @@ const Solid = memo(function Solid({
           geometry={shapes.round}
           position={placed(at, at.up + heightM / 2)}
           scale={[ROD_M, heightM, ROD_M]}
+          customDepthMaterial={shapes.depth}
           castShadow
           raycast={untouched}
         >

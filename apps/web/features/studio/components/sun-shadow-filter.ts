@@ -1,3 +1,4 @@
+import { SCENE_DETAIL_LOOK } from '@heliogrid/domain';
 import { MeshDepthMaterial, type MeshDepthMaterialParameters, ShaderChunk } from 'three';
 
 /**
@@ -23,6 +24,32 @@ const CAST_PUSH_PX = 2;
  */
 export const castDepthOf = (own: MeshDepthMaterialParameters = {}): MeshDepthMaterial =>
   new MeshDepthMaterial({ polygonOffset: true, polygonOffsetFactor: CAST_PUSH_PX, ...own });
+
+/** The coarsest shadow map the view draws, in pixels each way. */
+const COARSEST_MAP_PX = Math.min(
+  ...Object.values(SCENE_DETAIL_LOOK).map((look) => look.shadowMapPx),
+);
+
+/**
+ * The shadow pass of a thin thing — a rail, a rope, a rod — which is thinner than a pixel of the map:
+ * drawn as thin as it is, its shadow breaks into a row of dots. So it casts at least one pixel of the
+ * coarsest map wide, two of the finest, however far the view stands: a faint line, and whole. Its
+ * shape is one unit each way, set to its size by its own matrix.
+ */
+export function thinCastDepthOf(): MeshDepthMaterial {
+  const material = new MeshDepthMaterial();
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      `#include <begin_vertex>
+	vec3 hgSize = vec3( length( modelMatrix[ 0 ].xyz ), length( modelMatrix[ 1 ].xyz ), length( modelMatrix[ 2 ].xyz ) );
+	float hgLeast = 2.0 / ( projectionMatrix[ 0 ][ 0 ] * ${COARSEST_MAP_PX}.0 );
+	transformed *= max( vec3( 1.0 ), hgLeast / max( hgSize, vec3( 0.0001 ) ) );`,
+    );
+  };
+  material.customProgramCacheKey = () => 'thin-cast-depth';
+  return material;
+}
 
 /** three.js's one hard read of the plain depth map, in its basic `getShadow`. */
 const HARD_READ =
