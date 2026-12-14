@@ -27689,8 +27689,8 @@ msgstr "This deal claims no subsidy"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-objects.ts:53
-msgid "This design is full, so that change was not kept. Remove a roof or a thing to make room."
-msgstr "This design is full, so that change was not kept. Remove a roof or a thing to make room."
+msgid "This design is full, so that change was not kept. Remove some panels, a roof or a thing to make room."
+msgstr "This design is full, so that change was not kept. Remove some panels, a roof or a thing to make room."
 
 #. js-lingui-explicit-id
 #: src/copy/studio-objects.ts:52

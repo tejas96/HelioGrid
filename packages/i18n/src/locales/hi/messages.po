@@ -27689,8 +27689,8 @@ msgstr "इस डील में सब्सिडी का दावा न
 
 #. js-lingui-explicit-id
 #: src/copy/studio-objects.ts:53
-msgid "This design is full, so that change was not kept. Remove a roof or a thing to make room."
-msgstr "यह डिज़ाइन भर गया है, इसलिए वह बदलाव नहीं रखा गया। जगह बनाने के लिए कोई छत या चीज़ हटाएँ।"
+msgid "This design is full, so that change was not kept. Remove some panels, a roof or a thing to make room."
+msgstr "यह डिज़ाइन भर गया है, इसलिए वह बदलाव नहीं रखा गया। जगह बनाने के लिए कुछ पैनल, कोई छत या चीज़ हटाएँ।"
 
 #. js-lingui-explicit-id
 #: src/copy/studio-objects.ts:52

@@ -27689,8 +27689,8 @@ msgstr "या डीलमध्ये अनुदानाचा दावा
 
 #. js-lingui-explicit-id
 #: src/copy/studio-objects.ts:53
-msgid "This design is full, so that change was not kept. Remove a roof or a thing to make room."
-msgstr "हे डिझाइन भरले आहे, त्यामुळे तो बदल ठेवला नाही. जागा करण्यासाठी एखादे छत किंवा वस्तू काढा."
+msgid "This design is full, so that change was not kept. Remove some panels, a roof or a thing to make room."
+msgstr "हे डिझाइन भरले आहे, त्यामुळे तो बदल ठेवला नाही. जागा करण्यासाठी काही पॅनेल, एखादे छत किंवा वस्तू काढा."
 
 #. js-lingui-explicit-id
 #: src/copy/studio-objects.ts:52
