@@ -68,6 +68,15 @@ const stationSchema = z.object({
   snow: record,
 });
 
+/** A station found within reach and not read: where it stands, so a "none near" can be judged. */
+const unreadSchema = z.object({ id: z.string(), latitude: z.number(), longitude: z.number() });
+
+/**
+ * The stations a source read near a place, and those it found within reach and did not read —
+ * past the few it reads, or listed with no file — any of which may hold a record.
+ */
+const stationsSchema = z.object({ read: z.array(stationSchema), unread: z.array(unreadSchema) });
+
 const quakeSchema = z.object({
   mag: z.number(),
   day,
@@ -81,12 +90,13 @@ const quakeSchema = z.object({
  */
 export const keptAnswerSchema = z.discriminatedUnion('fact', [
   z.object({ fact: z.literal('wind_rose'), value: roseSchema }),
-  z.object({ fact: z.literal('stations'), value: z.array(stationSchema) }),
+  z.object({ fact: z.literal('stations'), value: stationsSchema }),
   z.object({ fact: z.literal('quakes'), value: z.array(quakeSchema) }),
 ]);
 export type KeptAnswer = z.infer<typeof keptAnswerSchema>;
 export type KeptRose = z.infer<typeof roseSchema>;
 export type KeptStation = z.infer<typeof stationSchema>;
+export type KeptStations = z.infer<typeof stationsSchema>;
 export type KeptQuake = z.infer<typeof quakeSchema>;
 
 export interface WeatherSource {
@@ -138,27 +148,40 @@ export async function askOf(
   return answer;
 }
 
+/** A station a source found within reach of a place. */
+interface FoundStation {
+  readonly id: string;
+  readonly name: string;
+  readonly latitude: number;
+  readonly longitude: number;
+}
+
+const unreadOf = ({ id, latitude, longitude }: FoundStation) => ({ id, latitude, longitude });
+
 /**
- * Each station read in turn, one ask at a time. One the source lists but holds no file for (404) is
- * left out and told to `skipped`; a timeout or any other failure fails the whole ask, so an answer
- * missing a station that could still answer is never kept for a year.
+ * The first `reads` of the stations found, best first, each read in turn, one ask at a time; the
+ * rest are kept unread. One the source lists but holds no file for (404) is kept unread and told to
+ * `skipped`; a timeout or any other failure fails the whole ask, so an answer missing a station that
+ * could still answer is never kept for a year.
  */
-export async function stationsRead<S extends { readonly name: string }>(
+export async function stationsRead<S extends FoundStation>(
   source: StationSource,
-  stations: readonly S[],
+  found: readonly S[],
+  reads: number,
   read: (station: S) => Promise<KeptStation>,
   skipped: StationSkipped,
-): Promise<KeptStation[]> {
-  const value: KeptStation[] = [];
-  for (const station of stations) {
+): Promise<KeptStations> {
+  const kept: KeptStations = { read: [], unread: found.slice(reads).map(unreadOf) };
+  for (const station of found.slice(0, reads)) {
     try {
-      value.push(await read(station));
+      kept.read.push(await read(station));
     } catch (error) {
       if (!(error instanceof SourceRefused) || error.status !== NOT_FOUND) throw error;
       skipped({ source, station: station.name, reason: error.message });
+      kept.unread.push(unreadOf(station));
     }
   }
-  return value;
+  return kept;
 }
 
 /** `YYYY-MM-DD`. */

@@ -21,8 +21,8 @@ import {
 /*
  * The facts of a site's weather, put together from what is kept (`T-M05-005`): every distance from
  * the EXACT pin, though the outside answers were asked and kept for the rounded place. A fact not
- * known names the source that would hold it; a station fact whose sources answered with no station
- * near says so (`none`), which is a known answer, not an unknown one.
+ * known names the source that would hold it; a station fact whose sources answered and found no
+ * station near, read or not, says so (`none`), which is a known answer, not an unknown one.
  */
 
 /** Quakes shown, strongest first. */
@@ -75,21 +75,22 @@ export const unknownBy = (source: string, today: string): Said => ({
   oneSource: false,
 });
 
-/** No station within reach has measured it. */
+/** No station, read or only found, lies within reach, so none there has measured it. */
 const NONE_NEAR = { none: true, withinKm: WEATHER_STATION_REACH_KM } as const;
 
 /**
- * When every one of `sources` has answered for the place, the later of their days: a "none near"
- * stands once all of them have said so.
+ * The day a station fact with no record says "none near": once all of `sources` answered, and no
+ * station lies within reach of the exact pin, read or only found. Else `null`, not known: one not
+ * read may hold the record, and one read may have measured it with no record kept (short, unbacked).
  */
-function allAnswered(answered: Answered, sources: readonly WeatherSourceName[]): string | null {
+function noneNearOn({ near, unread, answered }: SiteKept, sources: readonly WeatherSourceName[]) {
   const days = sources.map((source) => answered.get(source));
-  if (days.some((on) => on === undefined)) return null;
+  if (near.length > 0 || unread.length > 0 || days.some((on) => on === undefined)) return null;
   return days.reduce<string>((latest, on) => (on !== undefined && on > latest ? on : latest), '');
 }
 
 /** The stations within reach of the exact pin, nearest first. */
-export function stationsNear(pin: Coordinate, kept: readonly StationKept[]): Near[] {
+export function stationsNear<S extends Coordinate>(pin: Coordinate, kept: readonly S[]) {
   return kept
     .map((station) => ({ ...station, km: distanceKm(pin, station) }))
     .filter((station) => station.km <= WEATHER_STATION_REACH_KM)
@@ -119,16 +120,18 @@ export interface SiteKept {
   readonly area: AreaRef | null;
   readonly tables: CodeFactTables | null;
   readonly near: readonly Near[];
+  /** The stations found within reach of the exact pin and not read. */
+  readonly unread: readonly Coordinate[];
   readonly answered: Answered;
   readonly today: string;
 }
 
-export function gustFact({ near, answered, today }: SiteKept): WeatherFact {
-  const most = mostOf(near, 'gust');
+export function gustFact(site: SiteKept): WeatherFact {
+  const most = mostOf(site.near, 'gust');
   if (most === null) {
-    const asked = allAnswered(answered, ['noaa', 'meteostat']);
+    const asked = noneNearOn(site, ['noaa', 'meteostat']);
     return asked === null
-      ? { key: 'gust', value: null, ...unknownBy(HELD_BY.gust, today) }
+      ? { key: 'gust', value: null, ...unknownBy(HELD_BY.gust, site.today) }
       : { key: 'gust', value: NONE_NEAR, source: HELD_BY.gust, at: asked, oneSource: false };
   }
   const { station, record, said } = most;
@@ -157,12 +160,12 @@ function officeRecords(
   return km > WEATHER_STATION_REACH_KM ? null : { records, km, table: tables.records };
 }
 
-export function rainDayFact({ pin, area, tables, near, answered, today }: SiteKept): WeatherFact {
-  const office = officeRecords(pin, tables, area);
+export function rainDayFact(site: SiteKept): WeatherFact {
+  const office = officeRecords(site.pin, site.tables, site.area);
   if (office !== null) {
     const { records, km, table } = office;
     const record = { value: records.rainDay.mm, day: records.rainDay.day };
-    const backed = near.some(
+    const backed = site.near.some(
       (station) => station.rainDay !== null && agrees(record, station.rainDay),
     );
     return {
@@ -173,11 +176,11 @@ export function rainDayFact({ pin, area, tables, near, answered, today }: SiteKe
       oneSource: !backed,
     };
   }
-  const most = mostOf(near, 'rainDay');
+  const most = mostOf(site.near, 'rainDay');
   if (most === null) {
-    const asked = answered.get('noaa');
-    return asked === undefined
-      ? { key: 'rain_day', value: null, ...unknownBy(HELD_BY.rainDay, today) }
+    const asked = noneNearOn(site, ['noaa']);
+    return asked === null
+      ? { key: 'rain_day', value: null, ...unknownBy(HELD_BY.rainDay, site.today) }
       : { key: 'rain_day', value: NONE_NEAR, source: HELD_BY.rainDay, at: asked, oneSource: false };
   }
   const { station, record, said } = most;
@@ -198,7 +201,8 @@ export function rainDayFact({ pin, area, tables, near, answered, today }: SiteKe
  * its stations (`station-records-in.ts`) — else the nearest station with a long record, else the one
  * that has kept the air longest, if it has kept ten years.
  */
-export function heatFact({ pin, area, tables, near, answered, today }: SiteKept): WeatherFact {
+export function heatFact(site: SiteKept): WeatherFact {
+  const { pin, area, tables, near, today } = site;
   const withAir = near.filter((station) => station.low !== null && station.high !== null);
   const office = officeRecords(pin, tables, area);
   if (office !== null) {
@@ -224,9 +228,8 @@ export function heatFact({ pin, area, tables, near, answered, today }: SiteKept)
           .filter((each) => each.airDays >= LEAST_AIR_DAYS)
           .sort((a, b) => b.airDays - a.airDays);
   if (station?.low == null || station.high === null) {
-    const asked = answered.get('noaa');
-    // A station with a short record has measured the air, but too briefly to say: not known.
-    return asked === undefined || withAir.length > 0
+    const asked = noneNearOn(site, ['noaa']);
+    return asked === null
       ? { key: 'heat', value: null, ...unknownBy(HELD_BY.heat, today) }
       : { key: 'heat', value: NONE_NEAR, source: HELD_BY.heat, at: asked, oneSource: false };
   }

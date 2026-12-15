@@ -99,7 +99,10 @@ export class StudioWeatherService {
     const rose = kept.find((row) => row.answer.fact === 'wind_rose');
     const quakes = kept.find((row) => row.answer.fact === 'quakes');
     const stations: StationKept[] = kept.flatMap(({ answer, at }) =>
-      answer.fact === 'stations' ? answer.value.map((station) => ({ ...station, at })) : [],
+      answer.fact === 'stations' ? answer.value.read.map((station) => ({ ...station, at })) : [],
+    );
+    const unread = kept.flatMap(({ answer }) =>
+      answer.fact === 'stations' ? answer.value.unread : [],
     );
     const answered: Answered = new Map(kept.map((row) => [row.source, row.at]));
     const site = {
@@ -107,6 +110,7 @@ export class StudioWeatherService {
       area,
       tables,
       near: pin === null ? [] : stationsNear(pin, stations),
+      unread: pin === null ? [] : stationsNear(pin, unread),
       answered,
       today,
     };

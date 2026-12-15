@@ -7,7 +7,8 @@ import { z } from 'zod';
  *
  * A fact's `value` is `null` where it is not known: a source has not answered yet or failed, one of
  * our own tables is not loaded yet, or the market holds no code facts. Where the sources did answer
- * and hold nothing near, the fact says so: a station fact is `none`, cyclones and quakes are `[]`.
+ * and hold nothing near, the fact says so: a station fact is `none` (no station near at all),
+ * cyclones and quakes are `[]`.
  */
 
 const said = {
@@ -29,8 +30,10 @@ const km = z.number().nonnegative();
 /** The site has no district set: the code's facts need it, and the app never guesses one. */
 const needsDistrict = z.object({ needsDistrict: z.literal(true) });
 /**
- * The sources answered and no station within `withinKm` of the pin (`WEATHER_STATION_REACH_KM`) has
- * measured it: "No station near here has measured…", not "Not known".
+ * Every source the fact waits on answered, and no station lies within `withinKm`
+ * (`WEATHER_STATION_REACH_KM`) of the EXACT pin, neither one read nor one only found: "No station
+ * within … has measured…", not "Not known". A station within reach that was not read, or was read
+ * and holds no record of the fact, makes the fact `null` instead.
  */
 const noneWithin = z.object({ none: z.literal(true), withinKm: z.number().positive() });
 

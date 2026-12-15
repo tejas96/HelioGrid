@@ -70,8 +70,9 @@ async function* linesOf(chunks: AsyncIterable<Buffer>): AsyncGenerator<string> {
 
 /**
  * Meteostat's measured hours (`bulk.meteostat.net`, CC BY): the `obs` files only, since the others
- * fill gaps from a model. Read for the strongest gust and the deepest snow of the nearest stations;
- * the air is NOAA's, whose days hold each day's true lowest and highest, which hours miss.
+ * fill gaps from a model. Read for the strongest gust and the deepest snow of the nearest stations,
+ * the others within reach kept unread; the air is NOAA's, whose days hold each day's true lowest
+ * and highest, which hours miss.
  */
 export class MeteostatWeather implements WeatherSource {
   readonly name = 'meteostat';
@@ -84,15 +85,16 @@ export class MeteostatWeather implements WeatherSource {
       .filter((station) => station.inventory.hourly.start !== null)
       .map((station) => ({
         station,
+        id: station.id,
         name: station.name.en,
+        ...station.location,
         km: distanceKm(place, station.location),
       }))
       .filter(({ km }) => km <= pastPlace(WEATHER_STATION_REACH_KM))
-      .sort((a, b) => a.km - b.km)
-      .slice(0, STATIONS_READ);
+      .sort((a, b) => a.km - b.km);
     // One ask at a time: the service holds the process to five outside asks at once.
     const read = ({ station }: (typeof near)[number]) => this.read(station);
-    const value = await stationsRead('Meteostat', near, read, this.skipped);
+    const value = await stationsRead('Meteostat', near, STATIONS_READ, read, this.skipped);
     return { fact: 'stations', value };
   }
 

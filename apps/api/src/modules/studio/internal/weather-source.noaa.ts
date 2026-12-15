@@ -18,6 +18,7 @@ import {
   dayOf,
   type KeptAnswer,
   type KeptStation,
+  type KeptStations,
   knotsToMs,
   measured,
   mmToCm,
@@ -38,7 +39,7 @@ const DATA = 'https://www.ncei.noaa.gov/access/services/data/v1';
  * The stations of each dataset that are read: those that have kept at least `LONG_YEARS` of record,
  * which are the weather offices' own, those holding the most of the columns read first, then the
  * nearest; a short-lived one rarely holds a record, and is read only where too few long ones stand
- * within reach, the longest first.
+ * within reach, the longest first. The others found within reach are kept unread.
  */
 const STATIONS_A_DATASET = 3;
 const LONG_YEARS = 30;
@@ -155,11 +156,13 @@ export class NoaaWeather implements WeatherSource {
   async ask(place: Place, now: Date): Promise<KeptAnswer> {
     const today = dayOf(now);
     // One ask at a time: the service holds the process to five outside asks at once.
-    const value: KeptStation[] = [];
+    const value: KeptStations = { read: [], unread: [] };
     for (const dataset of [GSOD, GHCN]) {
       const near = await this.near(dataset, place, today);
       const read = (station: Found) => this.read(dataset, station, today);
-      value.push(...(await stationsRead(dataset.source, near, read, this.skipped)));
+      const kept = await stationsRead(dataset.source, near, STATIONS_A_DATASET, read, this.skipped);
+      value.read.push(...kept.read);
+      value.unread.push(...kept.unread);
     }
     return { fact: 'stations', value };
   }
@@ -186,8 +189,8 @@ export class NoaaWeather implements WeatherSource {
   }
 
   /**
-   * The dataset's stations within reach of the place: the long-kept ones that hold the most of what
-   * is read — a rain gauge alone holds no air — nearest first.
+   * The dataset's stations within reach of the place, best first: the long-kept ones that hold the
+   * most of what is read — a rain gauge alone holds no air — nearest first, then the short-lived.
    */
   private async near(dataset: Dataset, place: Place, today: string): Promise<Found[]> {
     const box = boxRound(place, pastPlace(WEATHER_STATION_REACH_KM));
@@ -212,7 +215,7 @@ export class NoaaWeather implements WeatherSource {
     return [
       ...long.sort((a, b) => b.columns - a.columns || a.km - b.km),
       ...short.sort((a, b) => b.years - a.years),
-    ].slice(0, STATIONS_A_DATASET);
+    ];
   }
 
   /** One station's whole record, read for its strongest gust, wettest day, air and snow. */
