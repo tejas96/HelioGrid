@@ -66,6 +66,6 @@ import { CatalogSliceRepository } from './catalog.slice.repository';
     CatalogImportRunRepository,
     CatalogImportActivityRegistration,
   ],
-  exports: [CatalogPlatformService, CatalogService],
+  exports: [CatalogPlatformService, CatalogPriceBookService, CatalogService],
 })
 export class CatalogModule {}

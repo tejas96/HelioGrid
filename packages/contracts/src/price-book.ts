@@ -1,4 +1,9 @@
-import { MAX_MARGIN, PRICE_BOOK_RATE_BASES, percentToBasisPoints } from '@heliogrid/domain';
+import {
+  MAX_MARGIN,
+  PRICE_BOOK_RATE_BASES,
+  PRICE_BOOK_RATE_BASES_OFFERED,
+  percentToBasisPoints,
+} from '@heliogrid/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import { priceSchema } from './catalog';
@@ -22,6 +27,7 @@ const c = initContract();
  * than a list of names.
  */
 
+/** Every basis a stored rate may have: what a read carries. */
 export const priceBookRateBasisSchema = z.enum(PRICE_BOOK_RATE_BASES);
 
 /** A request-size bound on one version's rates; the drawn rates panel holds eleven. */
@@ -47,6 +53,12 @@ export const priceBookRateSchema = z.object({
   amount: priceSchema,
 });
 export type PriceBookRateWire = z.infer<typeof priceBookRateSchema>;
+
+/** A rate a publish takes: only a basis the picker offers (`PRICE_BOOK_RATE_BASES_OFFERED`). */
+export const priceBookRateWriteSchema = priceBookRateSchema.extend({
+  basis: z.enum(PRICE_BOOK_RATE_BASES_OFFERED),
+});
+export type PriceBookRateWrite = z.infer<typeof priceBookRateWriteSchema>;
 
 /** Who published a version, as the version browse names them; an account may hold no name. */
 const publisherSchema = z.object({ id: uuidSchema, name: z.string().nullable() });
@@ -92,7 +104,7 @@ export type PriceBookActiveWire = z.infer<typeof priceBookActiveSchema>;
 export const priceBookPublishSchema = z.object({
   note: lineSchema,
   defaultMarginPct: defaultMarginPctSchema,
-  rates: z.array(priceBookRateSchema).max(MAX_RATES_PER_VERSION),
+  rates: z.array(priceBookRateWriteSchema).max(MAX_RATES_PER_VERSION),
 });
 export type PriceBookPublish = z.infer<typeof priceBookPublishSchema>;
 
@@ -135,6 +147,8 @@ export const priceBookContract = c.router({
     responses: {
       201: priceBookVersionHeadSchema,
       ...guarded,
+      /** Two rates for a kg of steel in one version: each after the first is named in `details`. */
+      409: errorEnvelope(baseError('CONFLICT')),
       422: errorEnvelope(z.enum([IDEMPOTENCY_KEY_REUSED])),
     },
   },

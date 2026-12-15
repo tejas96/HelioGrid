@@ -1,5 +1,5 @@
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { PriceBookRateBasis, Read } from '@heliogrid/domain';
+import type { OfferedRateBasis, PriceBookRateBasis, Read } from '@heliogrid/domain';
 import type { CatalogStrip, CatalogTableWords } from '../CatalogItems/CatalogItems.types';
 import type { NumberFieldWords } from '../NumberField/NumberField.types';
 
@@ -140,7 +140,8 @@ export interface CatalogRateEditProps {
   readonly bases: Readonly<Record<PriceBookRateBasis, TranslatedText>>;
   /** The basis list's own words: its trigger while nothing is picked, the phone's close. */
   readonly select: { readonly placeholder: TranslatedText; readonly closeLabel: TranslatedText };
-  readonly onBasis: (basis: PriceBookRateBasis) => void;
+  /** Only a basis the picker offers: a publish takes no other. */
+  readonly onBasis: (basis: OfferedRateBasis) => void;
   /** `null` for a rate not yet in the list. */
   readonly remove: { readonly label: TranslatedText; readonly onRemove: () => void } | null;
 }

@@ -10,6 +10,7 @@ export const RATE_BASIS_TONE: Readonly<Record<PriceBookRateBasis, CategoryHue>> 
   per_kw: 'teal',
   per_visit: 'plum',
   per_metre: 'teal',
+  per_kg_steel: 'plum',
 };
 
 export interface RateGroup<Rate> {

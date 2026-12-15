@@ -12,9 +12,13 @@ import { StudioPictureService } from './studio.picture.service';
 import { StudioPlacesService } from './studio.places.service';
 import { StudioService } from './studio.service';
 import { StudioSiteDataService } from './studio.site-data.service';
+import { StudioSteelCostService } from './studio.steel-cost.service';
 import { StudioSunYieldService } from './studio.sun-yield.service';
+import { StudioWeatherService } from './studio.weather.service';
 
 const DESIGN = { capability: 'studio.create_edit_designs' } as const;
+/** A rate is money: the steel's price is the catalog grant's, Finance's view-only cell included. */
+const PRICES = { capability: 'onboarding.manage_catalog' } as const;
 
 /**
  * Designs (`T-M05-001`), their documents (`T-M05-002a`) and their own pictures (`T-M05-002d`). Reading is every member's, narrowed to the leads their presets reach
@@ -31,6 +35,8 @@ export class StudioController {
     @Inject(StudioPictureService) private readonly pictures: StudioPictureService,
     @Inject(StudioSiteDataService) private readonly siteData: StudioSiteDataService,
     @Inject(StudioSunYieldService) private readonly sunYields: StudioSunYieldService,
+    @Inject(StudioWeatherService) private readonly weather: StudioWeatherService,
+    @Inject(StudioSteelCostService) private readonly steelCosts: StudioSteelCostService,
   ) {}
 
   // Topmost, so it is applied last: it serves each route from what the maps below declared.
@@ -60,6 +66,8 @@ export class StudioController {
     skyGround: 'member',
     siteData: 'member',
     sunYield: 'member',
+    weather: 'member',
+    steelCost: PRICES,
     addPicture: DESIGN,
     addCadPlan: DESIGN,
     picture: 'member',
@@ -125,6 +133,16 @@ export class StudioController {
         // It fills in while the studio is open, so no browser or web view keeps an answer.
         responseOf(req).setHeader('Cache-Control', 'no-store');
         return ok(await this.sunYields.sunYield(reader, params.id));
+      },
+      weather: async ({ params }) => {
+        // It fills in while the studio is open, so no browser or web view keeps an answer.
+        responseOf(req).setHeader('Cache-Control', 'no-store');
+        return ok(await this.weather.weather(reader, params.id));
+      },
+      steelCost: async ({ params, query }) => {
+        // A price changes with the price book: no browser or web view keeps an answer.
+        responseOf(req).setHeader('Cache-Control', 'no-store');
+        return ok(await this.steelCosts.steelCost(reader, params.id, query.kg));
       },
     });
   }

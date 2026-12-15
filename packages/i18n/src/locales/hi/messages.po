@@ -14474,7 +14474,7 @@ msgid "Loading the plans"
 msgstr "प्लान लोड हो रहे हैं"
 
 #. js-lingui-explicit-id
-#: src/copy/price-book.ts:137
+#: src/copy/price-book.ts:138
 msgid "Loading the price book"
 msgstr "प्राइस बुक लोड हो रही है"
 
@@ -20191,6 +20191,11 @@ msgstr "आज के लोग"
 #: src/copy/price-book.ts:81
 msgid "Per job"
 msgstr "प्रति काम"
+
+#. js-lingui-explicit-id
+#: src/copy/price-book.ts:85
+msgid "Per kg of steel"
+msgstr "प्रति kg स्टील"
 
 #. js-lingui-explicit-id
 #: src/copy/price-book.ts:82

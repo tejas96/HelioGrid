@@ -1,9 +1,2 @@
-GET /designs/{id}/document the `document/roofs` response property's maxItems was increased from `50` to `200` for the response status `200`
-GET /designs/{id}/document the `document/site/lineUp/east` response property's max was increased from `5.00` to `15.00` for the response status `200`
-GET /designs/{id}/document the `document/site/lineUp/north` response property's max was increased from `5.00` to `15.00` for the response status `200`
-GET /designs/{id}/document the `document/site/lineUp/east` response property's min was decreased from `-5.00` to `-15.00` for the response status `200`
-GET /designs/{id}/document the `document/site/lineUp/north` response property's min was decreased from `-5.00` to `-15.00` for the response status `200`
-GET /designs/{id}/document the `document/site/lineUp/east` response property's max was unset from `15.00` for the response status `200`
-GET /designs/{id}/document the `document/site/lineUp/north` response property's max was unset from `15.00` for the response status `200`
-GET /designs/{id}/document the `document/site/lineUp/east` response property's min was unset from `-15.00` for the response status `200`
-GET /designs/{id}/document the `document/site/lineUp/north` response property's min was unset from `-15.00` for the response status `200`
+GET /price-book/active added the new `per_kg_steel` enum value to the `rates/items/basis` response property for the response status `200`
+GET /price-book/versions/{id} added the new `per_kg_steel` enum value to the `rates/items/basis` response property for the response status `200`

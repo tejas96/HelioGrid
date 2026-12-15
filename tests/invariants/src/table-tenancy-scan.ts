@@ -87,6 +87,16 @@ const GLOBAL_READABLE_TABLES: Record<string, string> = {
     'what the same source answered for one tilt and direction at one point (F8-08, T-M05-004): it ' +
     'belongs to no company and holds nothing of one; every company reads it, and only the ' +
     'server’s own fill writes it, on the admin path',
+  site_weather:
+    'what an outside weather source answered for a place on the map, the pin rounded to a tenth ' +
+    'of a degree (T-M05-005): it belongs to no company and holds nothing of one; every company ' +
+    'reads it, and only the server’s own fill writes it, on the admin path',
+  storm_point:
+    'one point of a cyclone’s track as IBTrACS gives it (T-M05-005): no company’s, read by every ' +
+    'company’s weather view, written only by the server’s own load, on the admin path',
+  coastline:
+    'OpenStreetMap’s coast cut into cells (T-M05-005): no company’s, read by every company’s ' +
+    'weather view, written only by the server’s own load, on the admin path',
 };
 
 /**

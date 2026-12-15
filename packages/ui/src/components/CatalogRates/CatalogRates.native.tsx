@@ -1,4 +1,8 @@
-import { PRICE_BOOK_RATE_BASES, type PriceBookRateBasis } from '@heliogrid/domain';
+import {
+  PRICE_BOOK_RATE_BASES,
+  PRICE_BOOK_RATE_BASES_OFFERED,
+  type PriceBookRateBasis,
+} from '@heliogrid/domain';
 import { theme } from '@heliogrid/theme';
 import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -101,7 +105,7 @@ function RatesFound({ words, rates }: Pick<CatalogRatesProps, 'words' | 'rates'>
         >
           {words.allBases}
         </Chip>
-        {PRICE_BOOK_RATE_BASES.map((basis) => (
+        {PRICE_BOOK_RATE_BASES_OFFERED.map((basis) => (
           <Chip
             key={basis}
             density="functional"

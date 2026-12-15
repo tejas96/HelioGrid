@@ -19,6 +19,14 @@ export { resolveCatalogItem } from './catalog/resolve';
 export { addOnVerdict, overageAddOns } from './commerce/overage-amounts';
 export { PREVIEW_CONTRACT_VALUE, previewTrancheAmounts } from './commerce/tranche-preview';
 export { judgeLeadImportRows, readLeadImportRow } from './crm/lead-import-rows';
+export { type CodeFactTables, codeFactTablesOf } from './format/district-facts';
+export {
+  type DistrictTable,
+  districtFactOf,
+  type QuakeZoneShare,
+  type StationRecords,
+  type WindBand,
+} from './format/district-table';
 export { ENERGY_PLANE_FACINGS_DEG, ENERGY_PLANE_TILTS_DEG } from './format/energy-source';
 export { amountBeforeRate, applyRate, proportionOf } from './money/basis-points';
 export { reconcileMinorUnits, resolvePayable } from './money/equation';

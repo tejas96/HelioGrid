@@ -82,6 +82,7 @@ const BASIS: Record<PriceBookRateBasis, { id: string }> = {
   per_kw: /*i18n*/ { id: 'Per kW' },
   per_visit: /*i18n*/ { id: 'Per visit' },
   per_metre: /*i18n*/ { id: 'Per metre' },
+  per_kg_steel: /*i18n*/ { id: 'Per kg of steel' },
 };
 
 export const rateBasisWord = (t: Translator['t'], basis: PriceBookRateBasis) => t(BASIS[basis]);

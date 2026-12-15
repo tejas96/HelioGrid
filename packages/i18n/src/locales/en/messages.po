@@ -14474,7 +14474,7 @@ msgid "Loading the plans"
 msgstr "Loading the plans"
 
 #. js-lingui-explicit-id
-#: src/copy/price-book.ts:137
+#: src/copy/price-book.ts:138
 msgid "Loading the price book"
 msgstr "Loading the price book"
 
@@ -20191,6 +20191,11 @@ msgstr "People Today"
 #: src/copy/price-book.ts:81
 msgid "Per job"
 msgstr "Per job"
+
+#. js-lingui-explicit-id
+#: src/copy/price-book.ts:85
+msgid "Per kg of steel"
+msgstr "Per kg of steel"
 
 #. js-lingui-explicit-id
 #: src/copy/price-book.ts:82

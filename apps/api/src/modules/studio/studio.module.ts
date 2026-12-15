@@ -1,6 +1,7 @@
 import { ROOF_DATA_PORT } from '@heliogrid/contracts';
 import { Module, type Provider } from '@nestjs/common';
 import { ENV } from '../../config/env';
+import { CatalogModule } from '../catalog/catalog.public';
 import { FileModule } from '../file/file.public';
 import { ProposalsModule } from '../proposals/proposals.public';
 import { SettingsModule } from '../settings/settings.public';
@@ -26,6 +27,11 @@ import { SKY_PICTURE_SOURCE } from './internal/sky-picture-source';
 import { AbsentSkyPictureSource } from './internal/sky-picture-source.absent';
 import { GoogleSkyPictureSource } from './internal/sky-picture-source.google';
 import { MemorySkyPictureSource } from './internal/sky-picture-source.memory';
+import { WEATHER_SOURCES } from './internal/weather-source';
+import { MeteostatWeather } from './internal/weather-source.meteostat';
+import { NasaPowerWeather } from './internal/weather-source.nasa-power';
+import { NoaaWeather } from './internal/weather-source.noaa';
+import { UsgsWeather } from './internal/weather-source.usgs';
 import { PlacesController, StudioController } from './studio.controller';
 import { StudioDocumentRepository } from './studio.document.repository';
 import { StudioDocumentService } from './studio.document.service';
@@ -39,7 +45,15 @@ import { StudioService } from './studio.service';
 import { StudioSiteDataRepository } from './studio.site-data.repository';
 import { StudioSiteDataService } from './studio.site-data.service';
 import { StudioSiteSources } from './studio.site-sources.service';
+import { StudioSteelCostService } from './studio.steel-cost.service';
+import { StudioSteelFramesController } from './studio.steel-frames.controller';
+import { StudioSteelFramesRepository } from './studio.steel-frames.repository';
+import { StudioSteelFramesService } from './studio.steel-frames.service';
 import { StudioSunYieldService } from './studio.sun-yield.service';
+import { StudioWeatherActivityRegistration } from './studio.weather.activities';
+import { StudioWeatherAdminRepository } from './studio.weather.admin.repository';
+import { StudioWeatherReferenceRepository } from './studio.weather.reference.repository';
+import { StudioWeatherService } from './studio.weather.service';
 import { StudioWritesRepository } from './studio.writes.repository';
 
 /**
@@ -111,6 +125,18 @@ const farHorizonProvider: Provider = {
   useFactory: () => (ENV.NODE_ENV === 'test' ? new MemoryFarHorizon() : new PvgisFarHorizon()),
 };
 
+/**
+ * The weather's outside sources (`T-M05-005`): all free and keyless, so every environment asks them;
+ * none under TEST, where every outside fact is then unknown.
+ */
+const weatherSourcesProvider: Provider = {
+  provide: WEATHER_SOURCES,
+  useFactory: () =>
+    ENV.NODE_ENV === 'test'
+      ? []
+      : [new NasaPowerWeather(), new NoaaWeather(), new MeteostatWeather(), new UsgsWeather()],
+};
+
 /** The public Overpass server: development's alone, as it is not for commercial use. */
 const PUBLIC_OVERPASS = 'https://overpass-api.de/api/interpreter';
 
@@ -133,11 +159,12 @@ const buildingOutlineProvider: Provider = {
 /**
  * The design studio as HelioGrid hosts it (`T-M05-001`): a lead's designs, the site details that
  * start one, the pictures of its own (`T-M05-002d`), the site's height data (`T-M05-002g`), and the
- * place search. It reaches the lead only through the CRM module's public surface.
+ * place search, and the company's own steel frames (`T-M05-005`). It reaches the lead only through
+ * the CRM module's public surface, and the price book only through the catalog's.
  */
 @Module({
-  imports: [SettingsModule, FileModule, ProposalsModule],
-  controllers: [StudioController, PlacesController],
+  imports: [SettingsModule, FileModule, ProposalsModule, CatalogModule],
+  controllers: [StudioController, PlacesController, StudioSteelFramesController],
   providers: [
     buildingOutlineProvider,
     farHorizonProvider,
@@ -157,8 +184,16 @@ const buildingOutlineProvider: Provider = {
     StudioSiteDataRepository,
     StudioSiteDataService,
     StudioSiteSources,
+    StudioSteelCostService,
+    StudioSteelFramesRepository,
+    StudioSteelFramesService,
     StudioSunYieldService,
+    StudioWeatherActivityRegistration,
+    StudioWeatherAdminRepository,
+    StudioWeatherReferenceRepository,
+    StudioWeatherService,
     StudioWritesRepository,
+    weatherSourcesProvider,
   ],
 })
 export class StudioModule {}

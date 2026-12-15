@@ -116,6 +116,19 @@ answer is asked again at once, up to three times in all, and ten asks in a row w
 lost with its process costs a later ask and nothing else. The far hills are left out (`usehorizon=0`),
 because the studio counts the site's own in its shade.
 
+**The weather at a site** (`T-M05-005`, `GET /designs/:id/weather`): the same keyless, no-durable-job
+pattern for four more outside services, each a `WeatherSource` adapter in
+`modules/studio/internal/weather-source.*.ts` — NASA POWER's wind rose (`power.larc.nasa.gov`), NOAA's
+GSOD and GHCN-Daily station records (`ncei.noaa.gov/access/services`), Meteostat's measured hours
+(`bulk.meteostat.net`, CC BY) and USGS's past quakes (`earthquake.usgs.gov/fdsnws`). Each is asked for
+the pin rounded to 0.1°, the only point that leaves us, at most five asks at a time for the process,
+and each answer is kept a year by place and source in the global `site_weather`. A source that is
+down leaves its fact unknown, or shows what was kept with its day. The cyclones (IBTrACS, NOAA) and the
+coast (OpenStreetMap's coast file, ODbL 1.0) are loaded into `storm_point` and `coastline` by Temporal
+steps in the api (`studio.weather.activities.ts`), so those facts are read from the exact pin on our own
+server and nothing of the site is sent for them. No key is needed; a service that later asks for an
+account is the owner's question.
+
 **Scope binding:** PVGIS is the ONLY energy source. Google Solar flux
 layers are never requested; no adapter may introduce a second irradiance path without an ADR.
 

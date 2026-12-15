@@ -1,16 +1,28 @@
-import { CAD_PLAN_READ_QUEUE, designPlanReadWorkflow } from '@heliogrid/contracts/workflows';
+import {
+  CAD_PLAN_READ_QUEUE,
+  coastlineLoadedWorkflow,
+  designPlanReadWorkflow,
+  stormsLoadedWorkflow,
+  stormsRefreshedWorkflow,
+} from '@heliogrid/contracts/workflows';
 import type { TemporalWorkerRegistration } from '../../common/temporal/temporal.tokens';
 import * as bundledWorkflows from '../../worker.workflows';
 import { cadPlanActivities } from './studio.activities';
 import * as studioWorkflows from './studio.workflows';
 
 /** The name check — `platform.public.ts` says why a rename must fail to compile. */
-type StudioWorkflowName = typeof designPlanReadWorkflow.name;
+type StudioWorkflowName =
+  | typeof designPlanReadWorkflow.name
+  | typeof stormsLoadedWorkflow.name
+  | typeof stormsRefreshedWorkflow.name
+  | typeof coastlineLoadedWorkflow.name;
 studioWorkflows satisfies Record<StudioWorkflowName, unknown>;
 // And the bundle's one entry re-exports it: an area left out there starts, then fails every task.
 bundledWorkflows satisfies Record<StudioWorkflowName, unknown>;
 
-/** A CAD plan's read: its source and keep steps run in the api, on this queue. */
+/**
+ * A CAD plan's read and the weather tables' loads: their steps run in the api, on this queue.
+ */
 export const studioWorkerRegistration: TemporalWorkerRegistration = {
   taskQueue: designPlanReadWorkflow.taskQueue,
 };
