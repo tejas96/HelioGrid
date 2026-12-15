@@ -9,6 +9,12 @@ type Word = { readonly id: string };
 
 /** Why a place is empty, More room and the way (`T-M05-004`, S2 to S8): each line long, and short for a phone. */
 const WHY = {
+  engineer: [
+    /*i18n*/ {
+      id: 'Empty, because no frame of ours suits this roof: an engineer draws its frame.',
+    },
+    /*i18n*/ { id: 'An engineer draws this roof’s frame.' },
+  ],
   material: [
     /*i18n*/ { id: 'Empty, because this roof’s material holds no panels.' },
     /*i18n*/ { id: 'This roof’s material holds no panels.' },

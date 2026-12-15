@@ -96,13 +96,22 @@ export const gridOf = (bars: SteelBarsAt | undefined): SideGrid | null =>
     ? null
     : { every: bars.every.metres, from: bars.from, ...(bars.at ? { at: bars.at } : {}) };
 
-/** The side's ribs or seams: from a tapped lap where there is one, else from the eave's first corner. */
+/**
+ * The side's ribs or seams, from one a person tapped (`ribAt`), else from a tapped lap, which is a rib
+ * too; `null` until both their spacing and one of them are known: nothing snaps to a guessed rib.
+ */
 export function ribsOf(side: RoofSide): SideGrid | null {
   const every = side.floor?.ribM?.metres;
-  if (every === undefined || every <= 0) return null;
-  const lap = side.floor?.lapAt;
-  const from = lap === undefined ? 0 : alongOf(side, [lap.east, lap.north, side.origin[2]]);
-  return { every, from };
+  const tapped = side.floor?.ribAt ?? side.floor?.lapAt;
+  if (every === undefined || every <= 0 || tapped === undefined) return null;
+  return { every, from: alongOf(side, [tapped.east, tapped.north, side.origin[2]]) };
+}
+
+/** What a side's ribs wait on: their spacing, then one tapped; `null` once both are known. */
+export function ribsAsked(side: RoofSide): 'ribs' | 'rib_at' | null {
+  const every = side.floor?.ribM?.metres;
+  if (every === undefined || every <= 0) return 'ribs';
+  return side.floor?.ribAt === undefined && side.floor?.lapAt === undefined ? 'rib_at' : null;
 }
 
 /** The side's lap ribs, where a person tapped one; `null` where not. */

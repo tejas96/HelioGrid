@@ -1,4 +1,4 @@
-import type { EdgeStripRule } from '../format/steel-facts';
+import type { SteelMarketFacts } from '../format/steel-facts';
 import type { StudioDocument } from './document';
 import { holdsFor } from './panel-holds';
 import { roofMountingOf } from './panel-room';
@@ -13,13 +13,15 @@ import { type SteelList, steelListOf } from './steel-list';
 import type { SteelMade } from './steel-maker';
 import { steelMadeOf } from './steel-maker-all';
 import { steelAsksOf } from './steel-maker-asks';
+import { type KnownReady, makerSiteOf, readyIn, type SteelRowAsk } from './steel-maker-input';
 import { SPAN_SLACK_M } from './steel-maker-lines';
 import { steelSiteOf } from './steel-maker-site';
 
 /**
  * One ask of the steel, as the studio's worker lane answers it (`T-M05-005`): the steel of the
  * design's rows — every row, or only the rows in sight — the weight on each foot and the checker's
- * marks; for every row, the cut plan and the parts list too. Steel is worked out, never stored.
+ * marks; for every row, the cut plan and the parts list too, the makers' own kits in it. Steel is
+ * worked out, never stored.
  */
 
 export interface SteelAsk {
@@ -36,8 +38,11 @@ export interface SteelAsk {
   readonly walkUnderFreeM: number | null;
   /** The longest piece a person can carry up, where a person said. */
   readonly carryM?: number;
-  /** The market's strip along a roof's edges where the wind pulls hardest (`edgeStrip` of its pack). */
-  readonly edgeStrip?: EdgeStripRule | null;
+  /**
+   * The market's steel facts (`pack.steel`): its edge strip, its sheet rail, how deep a bolt may reach
+   * into a slab, a clamp's slack. Each is read from here, never assumed.
+   */
+  readonly pack: SteelMarketFacts;
 }
 
 interface SteelAnswered {
@@ -59,34 +64,35 @@ export type SteelAnswer =
       readonly list: SteelList;
     });
 
+/** The frames whose tables are laid out among other rows: a pergola's posts, a cable frame's anchors, an in-roof block. */
+const PLANNED: ReadonlySet<KnownReady> = new Set(['pergola', 'cable', 'in_roof']);
+const planned = (ask: SteelRowAsk) => readyIn(PLANNED, ask.frame.ready);
+
 /** The steel of one ask. */
 export function steelAnswerOf(ask: SteelAsk): SteelAnswer {
   const { document, facts, steel } = ask;
   const scene = roofSceneOf(document, facts, roofsWorked(document, facts, ask.latitude));
-  const site = {
-    ...steelSiteOf(document, facts, steel, ask.carryM),
-    freeM: ask.walkUnderFreeM,
-    edgeStrip: ask.edgeStrip ?? null,
-  };
+  const site = makerSiteOf(
+    steelSiteOf(document, facts, steel, ask.carryM),
+    ask.pack,
+    ask.walkUnderFreeM,
+  );
   const asks = steelAsksOf(document, scene, steel, ask.rows);
-  const made = steelMadeOf(site, asks);
+  // Rows in sight that share a pergola, a cable frame or an in-roof block with rows out of sight are
+  // laid out among every row, so nothing jumps when the answer of every row lands.
+  const among =
+    ask.rows !== undefined && asks.some(planned) ? steelAsksOf(document, scene, steel) : asks;
+  const made = steelMadeOf(site, asks, among);
   const { feet, tables } = steelFeetOf(made, asks);
   const holdsOf = (roof: number) => {
     const own = document.roofs[roof];
     const material = site.roofs[roof]?.material ?? 'other';
     return own === undefined ? [] : holdsFor(roofMountingOf(own), roofSloped(own, facts), material);
   };
-  const faults = steelFaultsOf({
-    made,
-    site,
-    asks,
-    spanSlackM: SPAN_SLACK_M,
-    walkUnderFreeM: ask.walkUnderFreeM,
-    holdsOf,
-  });
+  const faults = steelFaultsOf({ made, site, asks, spanSlackM: SPAN_SLACK_M, holdsOf });
   if (ask.rows !== undefined)
     return { scope: 'sight', made, feet, tables, faults, cuts: null, list: null };
   const cuts = steelCutsOf(made, steel.frames);
-  const list = steelListOf(made, steel.frames, cuts, asks);
+  const list = steelListOf(made, steel.frames, cuts, asks, site);
   return { scope: 'all', made, feet, tables, faults, cuts, list };
 }

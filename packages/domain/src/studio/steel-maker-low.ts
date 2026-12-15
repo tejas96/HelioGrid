@@ -1,5 +1,6 @@
 import type { SteelFoot, SteelSize } from './steel';
 import {
+  type BoltKey,
   type FootKey,
   flat3,
   legEndCode,
@@ -14,8 +15,8 @@ import {
   UP,
   type V3,
 } from './steel-maker';
-import { jointClamp } from './steel-maker-bars';
-import { type TableMade, tableSafely } from './steel-maker-frame';
+import { clampBolt, jointClamp } from './steel-maker-bars';
+import { NOTHING, type TableMade } from './steel-maker-frame';
 import { footClearOf, sizeFor } from './steel-maker-hand';
 import {
   bandDeepOf,
@@ -64,13 +65,19 @@ const MATS_AT = [0.12, 0.88] as const;
 const MAT_STEP_M = 0.05;
 const CLAMPS_AT = [0.22, 0.78];
 /** Two joints of a table this near each other along it make one line. */
-const SAME_LINE_CM = 1;
+const SAME_LINE_M = 0.01;
 const MM = 1_000;
 
 const lerp = (a: V3, b: V3, t: number): V3 => plus3(times3(a, 1 - t), times3(b, t));
 
-/** The clamps of one joint between panels, on its rail up the tilt. */
-function jointClamps(pieces: SteelPieces, table: SteelTable, band: SteelBand, j: number) {
+/** The clamps of one joint between panels, on its rail up the tilt, each held by `bolt`. */
+function jointClamps(
+  pieces: SteelPieces,
+  table: SteelTable,
+  band: SteelBand,
+  j: number,
+  bolt: BoltKey,
+) {
   const filled = (p: number, k: number) =>
     p >= 0 && p < band.across && band.filled.has(k * band.across + p);
   for (let k = 0; k < band.tiers; k++) {
@@ -78,7 +85,7 @@ function jointClamps(pieces: SteelPieces, table: SteelTable, band: SteelBand, j:
       const s = tierLowOf(band, k) + band.size.upM * q;
       const at = (offset: number) => placeOn(table, band.x + j * pitchOf(band) + offset, s, 0);
       const places = { l: filled(j - 1, k), r: filled(j, k), gap: band.gapM };
-      jointClamp(pieces, places, at, table.n, table.a);
+      jointClamp(pieces, places, at, table.n, table.a, bolt);
     }
   }
 }
@@ -96,6 +103,8 @@ interface Low {
   readonly sizes: LowSizes;
   /** The mats' foot, its key, and how far a mat keeps from what it must not lie on. */
   readonly mat: { readonly key: FootKey; readonly half: number } | null;
+  /** The bolt of the clamps. */
+  readonly clamp: BoltKey;
   readonly notes: SteelNote[];
 }
 
@@ -177,7 +186,7 @@ function joint(
     const key = low.mat === null ? {} : { key: low.mat.key };
     pieces.spot('mat', place, UP, away, { line, end: ends[k], ...key });
   });
-  jointClamps(pieces, table, band, at.j);
+  jointClamps(pieces, table, band, at.j, low.clamp);
 }
 
 /** A joint of a side: its band and column, where it stands in its side's ways and in side 0's. */
@@ -223,45 +232,50 @@ function matOf(pieces: SteelPieces, ask: SteelRowAsk): Low['mat'] {
   return { key: pieces.footKey(foot), half: foot.sizeMm[0] / MM / 2 + footClearOf(ask.frame) };
 }
 
+/**
+ * The table's lines from its joints, in order along it: joints a table's sides or bands share stand
+ * within a centimetre of each other and make one line, whichever side of a centimetre mark they fall.
+ */
+function linesOfJoints(joints: readonly Joint[]): { lines: number[]; lineOf: Map<Joint, number> } {
+  const lines: number[] = [];
+  const lineOf = new Map<Joint, number>();
+  for (const one of [...joints].sort((p, q) => p.firstX - q.firstX)) {
+    const last = lines.at(-1);
+    if (last === undefined || one.firstX - last > SAME_LINE_M) lines.push(one.firstX);
+    lineOf.set(one, lines.length - 1);
+  }
+  return { lines, lineOf };
+}
+
 /** A weights frame's steel for one table. */
 export function lowSteel(pieces: SteelPieces, site: SteelSite, ask: SteelRowAsk): TableMade {
-  return tableSafely(pieces, ask, () => {
-    const { frame, hand } = ask;
-    const rail = sizeFor(frame, hand, 'rail');
-    if (rail === null)
-      return { lines: [], ids: [], spans: [], legs: 0, notes: [{ kind: 'no_size', part: 'rail' }] };
-    const notes: SteelNote[] = [];
-    const own = (part: 'leg' | 'rafter'): SteelSize => {
-      const size = sizeFor(frame, hand, part);
-      if (size !== null) return size;
-      notes.push({ kind: 'size_from', part, from: 'rail' });
-      return rail;
-    };
-    const low: Low = {
-      roof: site.roofs[ask.roof],
-      sizes: { rail, post: own('leg'), up: own('rafter') },
-      mat: matOf(pieces, ask),
-      notes,
-    };
-    const joints = jointsOf(ask);
-    // Joints a table's sides or bands share along it make one line; the lines go in order along it.
-    const keyOf = (one: Joint) => Math.round((one.firstX * 100) / SAME_LINE_CM);
-    const keys = [...new Set(joints.map(keyOf))].sort((p, q) => p - q);
-    const lineOf = new Map(keys.map((key, line) => [key, line]));
-    const lines = keys.map((key) => (joints.find((one) => keyOf(one) === key) as Joint).firstX);
-    const spans: number[] = [];
-    joints.forEach((one, i) => {
-      const table = ask.sides[one.side]?.table;
-      if (table === undefined) return;
-      joint(pieces, low, table, one.band, {
-        x: one.x,
-        j: one.j,
-        line: lineOf.get(keyOf(one)) ?? 0,
-      });
-      const prev = joints[i - 1];
-      if (one.side === 0 && prev?.run === one.run && prev.band === one.band)
-        spans.push(one.x - prev.x);
-    });
-    return { lines, ids: lines.map(() => null), spans, legs: 2 * joints.length, notes };
+  const { frame, hand } = ask;
+  const rail = sizeFor(frame, hand, 'rail');
+  if (rail === null) return { ...NOTHING, notes: [{ kind: 'no_size', part: 'rail' }] };
+  const notes: SteelNote[] = [];
+  const own = (part: 'leg' | 'rafter'): SteelSize => {
+    const size = sizeFor(frame, hand, part);
+    if (size !== null) return size;
+    notes.push({ kind: 'size_from', part, from: 'rail' });
+    return rail;
+  };
+  const low: Low = {
+    roof: site.roofs[ask.roof],
+    sizes: { rail, post: own('leg'), up: own('rafter') },
+    mat: matOf(pieces, ask),
+    clamp: clampBolt(pieces, ask),
+    notes,
+  };
+  const joints = jointsOf(ask);
+  const { lines, lineOf } = linesOfJoints(joints);
+  const spans: number[] = [];
+  joints.forEach((one, i) => {
+    const table = ask.sides[one.side]?.table;
+    if (table === undefined) return;
+    joint(pieces, low, table, one.band, { x: one.x, j: one.j, line: lineOf.get(one) ?? 0 });
+    const prev = joints[i - 1];
+    if (one.side === 0 && prev?.run === one.run && prev.band === one.band)
+      spans.push(one.x - prev.x);
   });
+  return { lines, ids: lines.map(() => null), spans, legs: 2 * joints.length, notes };
 }

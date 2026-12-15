@@ -242,7 +242,9 @@ export const readSiteInPlace: SiteReaders = {
   steel: async (input) => {
     try {
       return steelAnswerOf(input);
-    } catch {
+    } catch (error) {
+      // The screen says the steel could not be made; the error's words and stack stay for whoever reads.
+      console.error('The steel could not be made', error);
       return STEEL_FAILED;
     }
   },

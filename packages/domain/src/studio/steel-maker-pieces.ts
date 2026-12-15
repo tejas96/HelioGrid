@@ -101,7 +101,10 @@ export function steelPiecesOf(): SteelPieces {
       bar.line.push(line);
       return bar.end.push(end) - 1;
     },
-    spot(kind, at, up, along, more = {}) {
+    spot(kind, at, up, along, ...given) {
+      // Every field of a part's own list, whichever kind it is.
+      const more: Partial<Record<'long' | 'side' | 'key' | 'bolt' | 'line' | 'end', number>> =
+        given[0] ?? {};
       spot.kind.push(spotCodeOf(kind));
       spot.key.push(more.key ?? NO_KEY);
       push3(spot.at, at);

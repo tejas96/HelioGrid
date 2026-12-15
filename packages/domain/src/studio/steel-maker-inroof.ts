@@ -1,5 +1,5 @@
 import type { RoofMaterial } from './roof-material';
-import type { SceneFace } from './roof-scene';
+import type { FaceEdgeKind, SceneFace } from './roof-scene';
 import type { SteelInRoof } from './steel';
 import {
   dot3,
@@ -9,19 +9,31 @@ import {
   plus3,
   type SteelNote,
   type SteelPieces,
+  type SteelTable,
   times3,
   type V3,
 } from './steel-maker';
-import type { TableMade } from './steel-maker-frame';
-import type { SteelBand, SteelRoofSite, SteelRowAsk } from './steel-maker-input';
+import { NOTHING, type TableMade } from './steel-maker-frame';
+import {
+  bandDeepOf,
+  bandWideOf,
+  leadOf,
+  pitchOf,
+  type SteelBand,
+  type SteelRoofSite,
+  type SteelRowAsk,
+  tierLowOf,
+} from './steel-maker-input';
 import { onRoof } from './steel-maker-roof-site';
+import { slopeOf } from './steel-maker-roof-waits';
 
 /**
  * An in-roof kit: standard panels set into the roof, its trays and flashing in place of the cover
  * (`T-M05-005`). No steel frame: the panels are the roof. Only on tiles, slate and shingle, at or above
  * the kit's least slope; one closed block a side, the panels touching at the kit's joint, kept the
  * kit's margin from hips, verges, the ridge and any change of slope; a panel of the kit's sizes. The
- * kit's own parts are counted from its typed table (`steel-maker-kits.ts`).
+ * block's edge strips run once round its outer edges; the kit's own parts are counted from its typed
+ * table (`steel-maker-kits.ts`).
  */
 
 /** The roofs an in-roof kit takes the place of the cover on. */
@@ -34,7 +46,13 @@ const IN_ROOF_ON: ReadonlySet<RoofMaterial> = new Set([
 ]);
 
 /** The edges a block keeps the kit's margin from; an eave it may reach. */
-const KEEP_FROM: ReadonlySet<string> = new Set(['hip', 'gable_end', 'ridge', 'break', 'valley']);
+const KEEP_FROM: ReadonlySet<FaceEdgeKind> = new Set([
+  'hip',
+  'gable_end',
+  'ridge',
+  'break',
+  'valley',
+]);
 
 const MM = 1_000;
 /** A gap this near the kit's joint is the joint. */
@@ -43,9 +61,6 @@ const JOIN_NEAR_M = 0.001;
 const LOW_NEAR_M = 0.005;
 /** Blocks of one side meet this near. */
 const MEET_NEAR_M = 0.01;
-
-const wideOf = (band: SteelBand) => band.across * (band.size.alongM + band.gapM) - band.gapM;
-const deepOf = (band: SteelBand) => band.tiers * (band.size.upM + band.gapM) - band.gapM;
 
 /** How far a point stands from a segment, in space. */
 function toSegment3(a: V3, b: V3, p: V3): number {
@@ -75,37 +90,84 @@ const closed = (band: SteelBand, joinM: number) =>
   band.filled.size === band.across * band.tiers && Math.abs(band.gapM - joinM) <= JOIN_NEAR_M;
 
 /**
- * The in-roof tables of each side that do not make one closed block together: their bands must
- * share their ends along the row and meet up the slope at the kit's joint.
+ * A block of panels on one side of a roof, in the ways of the table that draws its edges: from its
+ * first panel edge to its last along the row, from its low edge to its top up it.
  */
-export function openBlocksOf(asks: readonly SteelRowAsk[]): Set<number> {
-  const open = new Set<number>();
-  const bySide = new Map<SceneFace | null, SteelRowAsk[]>();
-  for (const ask of asks) bySide.set(ask.face, [...(bySide.get(ask.face) ?? []), ask]);
-  for (const group of bySide.values()) {
-    const lead = group[0]?.sides[0];
-    if (group.length < 2 || lead === undefined) continue;
-    const joinM = (group[0]?.frame.inRoof?.joinMm.value ?? 0) / MM;
-    const blocks = group
-      .flatMap((ask) => (ask.sides[0]?.bands ?? []).map((band) => ({ ask, band })))
-      .map(({ ask, band }) => {
-        const corner = placeOn(ask.sides[0]?.table ?? lead.table, band.x, band.s, 0);
-        const off = minus3(corner, lead.table.corner);
-        const [x, s] = [dot3(off, lead.table.a), dot3(off, lead.table.u)];
-        return { ask, x0: x, x1: x + wideOf(band), s0: s, s1: s + deepOf(band) };
-      })
-      .sort((p, q) => p.s0 - q.s0);
-    const first = blocks[0];
-    const meets = blocks.every(
-      (block, i) =>
-        first !== undefined &&
-        Math.abs(block.x0 - first.x0) <= MEET_NEAR_M &&
-        Math.abs(block.x1 - first.x1) <= MEET_NEAR_M &&
-        (i === 0 || Math.abs(block.s0 - (blocks[i - 1]?.s1 ?? 0) - joinM) <= MEET_NEAR_M),
-    );
-    if (!meets) for (const block of blocks) open.add(block.ask.index);
+export interface KitBlock {
+  /** The table that draws it, by its lead row. */
+  readonly by: string;
+  readonly table: SteelTable;
+  readonly lowM: number;
+  readonly face: SceneFace | null;
+  readonly x0: number;
+  readonly x1: number;
+  readonly s0: number;
+  readonly s1: number;
+}
+
+/** A band's stretch in a table's ways. */
+function inWays(table: SteelTable, own: SteelTable, band: SteelBand) {
+  const off = minus3(placeOn(own, band.x, band.s, 0), table.corner);
+  const [x, s] = [dot3(off, table.a), dot3(off, table.u)];
+  return { x0: x, x1: x + bandWideOf(band), s0: s, s1: s + bandDeepOf(band) };
+}
+
+/**
+ * The blocks the tables of each side make. Tables whose bands share their ends along the row, meet up
+ * the slope at the kit's joint and fill every place close one block, drawn by the first of them;
+ * otherwise each band is a block of its own, and its tables are named in `open`.
+ */
+export function kitBlocksOf(asks: readonly SteelRowAsk[]): {
+  readonly blocks: readonly KitBlock[];
+  readonly open: ReadonlySet<string>;
+} {
+  const blocks: KitBlock[] = [];
+  const open = new Set<string>();
+  const bySide = new Map<SceneFace | number, SteelRowAsk[]>();
+  for (const ask of asks) {
+    const side = ask.face ?? ask.roof;
+    bySide.set(side, [...(bySide.get(side) ?? []), ask]);
   }
-  return open;
+  for (const group of bySide.values()) {
+    const lead = group[0];
+    const table = lead?.sides[0]?.table;
+    if (lead === undefined || table === undefined) continue;
+    const joinM = (lead.frame.inRoof?.joinMm.value ?? 0) / MM;
+    const bands = group.flatMap((ask) => {
+      const own = ask.sides[0];
+      return own === undefined ? [] : own.bands.map((band) => ({ ask, own: own.table, band }));
+    });
+    const rects = bands
+      .map((one) => ({ ...one, ...inWays(table, one.own, one.band) }))
+      .sort((p, q) => p.s0 - q.s0);
+    const first = rects[0];
+    const meets =
+      first !== undefined &&
+      rects.every(
+        (one, i) =>
+          closed(one.band, joinM) &&
+          Math.abs(one.x0 - first.x0) <= MEET_NEAR_M &&
+          Math.abs(one.x1 - first.x1) <= MEET_NEAR_M &&
+          (i === 0 || Math.abs(one.s0 - (rects[i - 1]?.s1 ?? 0) - joinM) <= MEET_NEAR_M),
+      );
+    if (meets && first !== undefined) {
+      const { x0, x1, s0 } = first;
+      const s1 = Math.max(...rects.map((one) => one.s1));
+      blocks.push({ by: leadOf(lead), table, lowM: lead.lowM, face: lead.face, x0, x1, s0, s1 });
+      continue;
+    }
+    for (const { ask, own, band } of bands) {
+      open.add(leadOf(ask));
+      blocks.push({
+        by: leadOf(ask),
+        table: own,
+        lowM: ask.lowM,
+        face: ask.face,
+        ...inWays(own, own, band),
+      });
+    }
+  }
+  return { blocks, open };
 }
 
 /** Whether a panel's sides fit the kit's window of sizes. */
@@ -117,33 +179,31 @@ function inWindow(band: SteelBand, kit: SteelInRoof): boolean {
   return within(long, kit.panelMm.long) && within(short, kit.panelMm.short);
 }
 
-/** One band's trays under each panel and its flashing round the block; what it says into `notes`. */
-function bandKit(
-  pieces: SteelPieces,
-  ask: SteelRowAsk,
-  band: SteelBand,
-  kit: SteelInRoof,
-  notes: SteelNote[],
-) {
-  const table = ask.sides[0]?.table;
-  if (table === undefined) return;
-  if (!closed(band, kit.joinMm.value / MM)) notes.push({ kind: 'block_open' });
-  const [w, d] = [wideOf(band), deepOf(band)];
-  const at = (x: number, s: number) => onRoof(table, ask.lowM, band.x + x, band.s + s);
-  const corners = [at(0, 0), at(w, 0), at(w, d), at(0, d)];
-  const margin = ask.face === null ? Number.POSITIVE_INFINITY : marginOf(ask.face, corners);
-  if (margin < kit.edgeMm.value / MM - 1e-6) notes.push({ kind: 'block_margin', m: margin });
+/** A tray under each of a band's panels. */
+function trays(pieces: SteelPieces, ask: SteelRowAsk, table: SteelTable, band: SteelBand) {
   for (const cell of band.filled) {
     const [k, p] = [Math.floor(cell / band.across), cell % band.across];
-    const x = p * (band.size.alongM + band.gapM) + band.size.alongM / 2;
-    const s = k * (band.size.upM + band.gapM) + band.size.upM / 2;
-    pieces.spot('tray', at(x, s), table.n, table.a, { long: band.size.alongM });
+    const x = band.x + p * pitchOf(band) + band.size.alongM / 2;
+    const s = tierLowOf(band, k) + band.size.upM / 2;
+    pieces.spot('tray', onRoof(table, ask.lowM, x, s), table.n, table.a, {
+      long: band.size.alongM,
+    });
   }
+}
+
+/** A block's edge strips, once round its outer edges; how near it comes to an edge it keeps from. */
+function blockEdges(pieces: SteelPieces, block: KitBlock): number {
+  const { table, x0, x1, s0, s1 } = block;
+  const at = (x: number, s: number) => onRoof(table, block.lowM, x, s);
+  const corners = [at(x0, s0), at(x1, s0), at(x1, s1), at(x0, s1)];
   corners.forEach((from, i) => {
     const way = minus3(corners[(i + 1) % corners.length] as V3, from);
     const along = times3(way, 1 / (length3(way) || 1));
-    pieces.spot('flashing', plus3(from, times3(way, 0.5)), table.n, along, { long: length3(way) });
+    pieces.spot('edge_flashing', plus3(from, times3(way, 0.5)), table.n, along, {
+      long: length3(way),
+    });
   });
+  return block.face === null ? Number.POSITIVE_INFINITY : marginOf(block.face, corners);
 }
 
 /** Why an in-roof kit stops short on this row's roof; `null` where it may be laid. */
@@ -153,42 +213,37 @@ function kitWaits(ask: SteelRowAsk, roof: SteelRoofSite): SteelNote | null {
   if (!IN_ROOF_ON.has(roof.material) || table === undefined)
     return { kind: 'no_frame', why: 'not_here', material: roof.material };
   if (kit === undefined) return { kind: 'asks', fact: 'maker' };
-  const slope = (Math.atan(Math.hypot(table.deck.b, table.deck.c)) * 180) / Math.PI;
-  if (roof.shape === 'flat' || slope < kit.leastDeg.value - 1e-9)
+  if (roof.shape === 'flat' || slopeOf(ask) < kit.leastDeg.value - 1e-9)
     return { kind: 'no_frame', why: 'too_flat', material: roof.material };
   if (!(ask.sides[0]?.bands ?? []).every((band) => inWindow(band, kit)))
     return { kind: 'no_frame', why: 'kit_size', material: roof.material };
   return null;
 }
 
-/** The kit's trays under each panel and its flashing round the block, for one row. */
+/** The kit's trays under each panel of one row, and the edge strips of the blocks it draws. */
 export function inRoofSteel(
   pieces: SteelPieces,
   ask: SteelRowAsk,
   roof: SteelRoofSite,
-  open: ReadonlySet<number>,
+  plan: ReturnType<typeof kitBlocksOf>,
 ): TableMade {
-  const notes: SteelNote[] = [];
-  const out: TableMade = { lines: [], ids: [], spans: [], legs: 0, notes };
   const waits = kitWaits(ask, roof);
   const kit = ask.frame.inRoof;
-  if (waits !== null || kit === undefined) {
-    if (waits !== null) notes.push(waits);
-    return out;
-  }
-  if (open.has(ask.index)) notes.push({ kind: 'block_open' });
-  const said: SteelNote[] = [];
-  for (const band of ask.sides[0]?.bands ?? []) bandKit(pieces, ask, band, kit, said);
-  // Each thing once a table, the nearest margin of its bands.
-  if (
-    said.some((note) => note.kind === 'block_open') &&
-    !notes.some((note) => note.kind === 'block_open')
-  )
-    notes.push({ kind: 'block_open' });
-  const margins = said.flatMap((note) => (note.kind === 'block_margin' ? [note.m] : []));
-  if (margins.length > 0) notes.push({ kind: 'block_margin', m: Math.min(...margins) });
+  const side = ask.sides[0];
+  if (waits !== null || kit === undefined || side === undefined)
+    return { ...NOTHING, notes: waits === null ? [] : [waits] };
+  const notes: SteelNote[] = [];
+  const id = leadOf(ask);
+  if (plan.open.has(id)) notes.push({ kind: 'block_open' });
+  for (const band of side.bands) trays(pieces, ask, side.table, band);
+  for (let side = 1; side < ask.sides.length; side++) notes.push({ kind: 'side_off', side });
+  const margins = plan.blocks
+    .filter((block) => block.by === id)
+    .map((block) => blockEdges(pieces, block));
+  const margin = Math.min(...margins);
+  if (margin < kit.edgeMm.value / MM - 1e-6) notes.push({ kind: 'block_margin', m: margin });
   // The panels lie in the roof's plane: the row's low edge becomes the kit's own.
   const low = kit.lowMm.value / MM;
   if (Math.abs(low - ask.lowM) > LOW_NEAR_M) notes.push({ kind: 'low_set', m: low });
-  return out;
+  return { ...NOTHING, notes };
 }

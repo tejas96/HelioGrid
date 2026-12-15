@@ -11,8 +11,15 @@ import {
   type V3,
 } from './steel-maker';
 import { blocksJoined, type RowFall } from './steel-maker-blocks';
-import { frameSteel, type TableMade } from './steel-maker-frame';
-import { floorAt, type SteelRowAsk, type SteelSite } from './steel-maker-input';
+import { frameSteel, NOTHING, type TableMade } from './steel-maker-frame';
+import {
+  floorAt,
+  MAKER_FRAMES,
+  readyIn,
+  type SteelMakerSite,
+  type SteelRowAsk,
+  type SteelSite,
+} from './steel-maker-input';
 import { lowSteel } from './steel-maker-low';
 import { pergolaSteel } from './steel-maker-pergola';
 import { steelPiecesOf } from './steel-maker-pieces';
@@ -22,27 +29,20 @@ import { type RoofPlans, roofPlansOf } from './steel-maker-roof-plans';
 /**
  * The steel of every table asked (`T-M05-005`), each by the maker of its hold: a tilted frame on legs,
  * a low frame held by weight, a pergola, or a sloped roof's own frame. What spans rows — a pergola's
- * posts, a cable frame's anchors, an in-roof kit's block — is planned once before. Blocks that would
- * touch join last, across rows, and each table learns the lowest steel over its floor, to the steel's
- * underside (the free height under a walk-under frame, knees counted).
+ * posts, a cable frame's anchors, an in-roof kit's block — is planned once before, over every row of
+ * the roof, so asking only the rows in sight moves no post. A maker that fails leaves no part of its
+ * table and says why; the other tables stand. Blocks that would touch join last, across rows, and each
+ * table learns the lowest steel over its floor, to the steel's underside (the free height under a
+ * walk-under frame, knees counted).
  */
 
 /** A table no maker of this build makes. */
-const NOT_MADE: TableMade = {
-  lines: [],
-  ids: [],
-  spans: [],
-  legs: 0,
-  notes: [{ kind: 'not_made' }],
-};
-
-/** The frames whose own maker decides, whatever the row's hold. */
-const BY_FRAME: ReadonlySet<string> = new Set(['cable', 'railless', 'in_roof']);
+const NOT_MADE: TableMade = { ...NOTHING, notes: [{ kind: 'not_made' }] };
 
 /** The maker of a table, by its frame where that decides, else by how its row is held. */
 function tableSteel(
   pieces: SteelPieces,
-  site: SteelSite,
+  site: SteelMakerSite,
   ask: SteelRowAsk,
   plans: RoofPlans,
 ): TableMade {
@@ -50,7 +50,7 @@ function tableSteel(
     return pergolaSteel(pieces, site, ask, plans.pergolas);
   // A cable frame holds a low frame on a cover as well as a row lying on a sloped roof; rail-less and
   // in-roof say so themselves where a row does not lie on a roof they take.
-  if (BY_FRAME.has(ask.frame.ready)) return roofSteel(pieces, site, ask, plans);
+  if (readyIn(MAKER_FRAMES, ask.frame.ready)) return roofSteel(pieces, site, ask, plans);
   switch (ask.hold) {
     case 'blocks':
     case 'bolted':
@@ -111,15 +111,45 @@ function fallsOf(site: SteelSite, asks: readonly SteelRowAsk[]) {
   };
 }
 
-/** Every table's steel, in the order asked: the rows in sight first, where the asker put them first. */
-export function steelMadeOf(site: SteelSite, asks: readonly SteelRowAsk[]): SteelMade {
+/**
+ * One table by its maker, with what its ask says before any maker (`SteelRowAsk.notes`). A maker that
+ * throws leaves no part of the table behind and says why: the other tables stand.
+ */
+function tableSafely(
+  pieces: SteelPieces,
+  site: SteelMakerSite,
+  ask: SteelRowAsk,
+  plans: RoofPlans,
+): TableMade {
+  const start = pieces.counts();
+  const said = ask.notes ?? [];
+  try {
+    const made = tableSteel(pieces, site, ask, plans);
+    return said.length === 0 ? made : { ...made, notes: [...said, ...made.notes] };
+  } catch (error) {
+    pieces.backTo(start);
+    const why = error instanceof Error ? error.message : String(error);
+    return { ...NOTHING, notes: [...said, { kind: 'failed', why }] };
+  }
+}
+
+/**
+ * Every table's steel, in the order asked: the rows in sight first, where the asker put them first.
+ * `planned` are every table of the roofs, where only some are asked: what spans rows is planned over
+ * them all.
+ */
+export function steelMadeOf(
+  site: SteelMakerSite,
+  asks: readonly SteelRowAsk[],
+  planned: readonly SteelRowAsk[] = asks,
+): SteelMade {
   const pieces = steelPiecesOf();
-  const plans = roofPlansOf(site, asks);
+  const plans = roofPlansOf(site, planned);
   const rows: SteelRowMade[] = [];
   for (const ask of asks) {
     pieces.row(ask.index);
     const start = pieces.counts();
-    const table = tableSteel(pieces, site, ask, plans);
+    const table = tableSafely(pieces, site, ask, plans);
     const end = pieces.counts();
     rows.push({
       rows: ask.rows,

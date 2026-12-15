@@ -1,6 +1,7 @@
+import type { KnownHold } from './panel-layout';
 import type { WalkId } from './steel';
-import type { SteelClash, SteelMade } from './steel-maker';
-import type { SteelRowAsk, SteelSite } from './steel-maker-input';
+import type { SteelClash, SteelMade, SteelSpotKind } from './steel-maker';
+import type { SteelMakerSite, SteelRowAsk } from './steel-maker-input';
 
 /**
  * What the steel's checker marks (`T-M05-005`), one kind of fault each, and what it reads. Read from
@@ -23,7 +24,8 @@ export interface SteelWalkFault {
 export type SteelFault =
   /**
    * A foot on a thing, past an edge, on a joint or a drain, or in a way kept free: `why` says which.
-   * A weights frame's feet are its mats and the two ends of each base rail.
+   * A weights frame's feet are its mats and the two ends of each base rail; a sloped roof's are its
+   * hooks, hanger bolts, roof feet, flashed feet, seam clamps and brackets; a cable frame's its anchors.
    */
   | {
       readonly kind: 'foot';
@@ -31,7 +33,14 @@ export type SteelFault =
       readonly line: number;
       readonly end: number;
       readonly why: SteelClash;
-      readonly part: 'plate' | 'mat' | 'base';
+      readonly part: SteelFootPart;
+    }
+  /** A rail on a sloped roof standing on fewer than two supports (`n`). */
+  | {
+      readonly kind: 'rail_supports';
+      readonly row: number;
+      readonly bar: number;
+      readonly n: number;
     }
   /** A bar over a hatch, a skylight or a vent. */
   | {
@@ -92,16 +101,25 @@ export type SteelFault =
 
 export type SteelFaultKind = SteelFault['kind'];
 
+/** The parts the checker reads as feet: a plate, a mat, a base rail's end, and a roof's own small feet. */
+export type SteelFootPart =
+  | 'plate'
+  | 'mat'
+  | 'base'
+  | Extract<
+      SteelSpotKind,
+      'hook' | 'hanger' | 'roof_foot' | 'flashing' | 'seam_clamp' | 'bracket' | 'line_anchor'
+    >;
+
 export interface SteelCheckInput {
   readonly made: SteelMade;
-  readonly site: SteelSite;
+  /** The roofs, and the free height the market asks under a walk-under frame (`walkUnderFreeOf`). */
+  readonly site: SteelMakerSite;
   readonly asks: readonly SteelRowAsk[];
   /** A move off a thing may make a span this much longer than the frame's own. */
   readonly spanSlackM: number;
-  /** The free height the market asks under a walk-under frame (its pack's); `null`: none. */
-  readonly walkUnderFreeM: number | null;
   /** The holds a roof allows, by its place in the design. */
-  readonly holdsOf: (roof: number) => readonly string[];
+  readonly holdsOf: (roof: number) => readonly KnownHold[];
   /** Walkway faults, found apart. */
   readonly walks?: readonly SteelWalkFault[];
 }

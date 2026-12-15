@@ -32,7 +32,9 @@ export type RoofTakesNone =
   /** No flat place: a dome. */
   | 'shape'
   /** No wall stops a fall from it: a stair room's top, until a person puts panels there. */
-  | 'no_wall';
+  | 'no_wall'
+  /** No hold lies on it (a sloped roof garden): an engineer draws its frame. */
+  | 'engineer';
 
 /** Why not one panel fits on a roof that could hold them. */
 export interface RoofTight {

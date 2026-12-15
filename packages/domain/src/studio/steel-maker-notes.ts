@@ -1,4 +1,4 @@
-import type { PartId } from './steel';
+import type { PartId, SteelFramePart } from './steel';
 import type { SteelRoofNote } from './steel-maker-roof-say';
 
 /**
@@ -39,12 +39,12 @@ export type SteelNote =
   /** Beams below: along the row or wider than the span, a spreader beam an engineer draws. */
   | { readonly kind: 'beams_along' | 'beams_apart' | 'beams_unknown' }
   /** The frame names no section for a part the row needs: `leg`, `rafter`, `purlin`, `rail`… */
-  | { readonly kind: 'no_size'; readonly part: string }
+  | { readonly kind: 'no_size'; readonly part: SteelFramePart }
   /** A part made in another part's section, the frame naming none of its own (a weights frame's posts). */
-  | { readonly kind: 'size_from'; readonly part: string; readonly from: string }
+  | { readonly kind: 'size_from'; readonly part: SteelFramePart; readonly from: SteelFramePart }
   /** Held by bolts, but the panel names no hole spacing: purlins stand at the clamp share. */
   | { readonly kind: 'no_holes' }
-  /** A row no maker of this build makes (a sloped roof's frame, until it lands). */
+  /** A row no maker of this build makes: a hold this release does not know. */
   | { readonly kind: 'not_made' }
   /** A hand line that no longer stands under the panels, by its id. */
   | { readonly kind: 'line_off'; readonly id: PartId }
@@ -65,7 +65,7 @@ export type SteelNote =
   | { readonly kind: 'back_own'; readonly row: string; readonly what: 'frame' | 'hand' }
   /** The longest piece people can carry up is shorter than the shortest piece: bars are cut at that. */
   | { readonly kind: 'carry_short'; readonly m: number }
-  /** The maker failed on this table: it has no steel, and the other tables stand. */
-  | { readonly kind: 'failed' }
+  /** The maker failed on this table: it has no steel, and the other tables stand; `why`, its error's words. */
+  | { readonly kind: 'failed'; readonly why: string }
   /** What the sloped roofs' frames say (`steel-maker-roof-say.ts`). */
   | SteelRoofNote;

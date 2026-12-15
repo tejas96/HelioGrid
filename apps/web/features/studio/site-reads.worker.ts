@@ -227,6 +227,11 @@ async function answerOf(
     case 'steel': {
       // Its parts as typed arrays, handed over to the page, never copied.
       const answer = steelAnswerOf(ask.input);
+      // A table the maker failed on has no steel and says why; the other tables stand.
+      for (const row of answer.made.rows)
+        for (const note of row.notes)
+          if (note.kind === 'failed')
+            console.error(`The steel of row ${row.rows[0] ?? '?'} could not be made: ${note.why}`);
       return { answer, moved: steelMovedOf(answer.made) };
     }
     case 'scan': {
@@ -248,9 +253,13 @@ self.onmessage = (message: MessageEvent<Ask>) => {
     return;
   }
   // An ask whose maths throws is answered as failed: its lane gives its failed answer (the steel's
-  // own, else the lane's empty one) and never leaves it waiting.
+  // own, else the lane's empty one) and never leaves it waiting. The error itself is logged here,
+  // where its stack still points at the maths.
   void answerOf(ask).then(
     ({ answer, moved }) => self.postMessage({ id: ask.id, answer }, { transfer: moved }),
-    () => self.postMessage({ id: ask.id, failed: true }),
+    (error: unknown) => {
+      console.error(`The ${ask.kind} ask failed`, error);
+      self.postMessage({ id: ask.id, failed: true });
+    },
   );
 };

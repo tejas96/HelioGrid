@@ -6,6 +6,7 @@ import {
   type SizeKey,
   type SteelBarKind,
   type SteelMade,
+  sizeAt,
 } from './steel-maker';
 
 /**
@@ -226,7 +227,7 @@ export function steelCutsOf(made: SteelMade, frames: readonly SteelFrame[]): Ste
     const stock = stockOf(frame);
     for (let i = row.bars[0]; i < row.bars[1]; i++) {
       const size = barSizeKey(made.bars, i);
-      if (made.sizes[size] === undefined) continue;
+      if (sizeAt(made, size) === undefined) continue;
       const key = `${size}|${stock.barM}|${stock.sawMm}|${stock.restMm}`;
       const group = groups.get(key) ?? { size, stock, mm: [] };
       group.mm.push(cutMmOf(made, i));
@@ -268,7 +269,7 @@ export function steelMarksOf(made: SteelMade, holes: readonly (readonly SteelHol
   for (let i = 0; i < made.bars.count; i++) {
     const kind = barKindOf(made.bars.kind[i] as number);
     const letter = kind === null ? '' : LETTER[kind];
-    if (letter === '' || made.sizes[barSizeKey(made.bars, i)] === undefined) continue;
+    if (letter === '' || sizeAt(made, barSizeKey(made.bars, i)) === undefined) continue;
     const key = `${letter}|${made.bars.size[i]}|${cutMmOf(made, i)}`;
     const byHoles = groups.get(key) ?? new Map<string, number[]>();
     const sign = JSON.stringify(holes[i] ?? []);

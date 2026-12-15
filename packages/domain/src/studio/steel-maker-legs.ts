@@ -97,7 +97,7 @@ function anchors(
   at: V3,
   plate: number,
   n: number,
-  more: SpotMore,
+  more: SpotMore<'anchor'>,
 ) {
   const along = flat3(run.table.a);
   const up = flat3(run.table.u);
@@ -143,28 +143,30 @@ function leg(
   const top = raised3(head, sizeH(run.sizes.rafter) / 2);
   const end = legEndCode(place.end, place.mid);
   const bar = pieces.bar('leg', size, base, top, run.table.a, index, end);
-  const more = { key: pieces.footKey(foot), line: index, end };
-  pieces.spot('plate', raised3(floor, lift), UP, flat3(run.table.a), { ...more, long: plate });
+  const at = { line: index, end };
+  const footKey = pieces.footKey(foot);
+  pieces.spot('plate', raised3(floor, lift), UP, flat3(run.table.a), {
+    ...at,
+    key: footKey,
+    long: plate,
+  });
   if (lift > 0)
-    pieces.spot('block', floor, UP, flat3(run.table.a), { ...more, long: foot.sizeMm[0] / MM });
+    pieces.spot('block', floor, UP, flat3(run.table.a), {
+      ...at,
+      key: footKey,
+      long: foot.sizeMm[0] / MM,
+    });
   const anchor = boltFor(frame, hand, 'anchor', own);
-  const anchorKey = pieces.boltKey(anchor);
   anchors(pieces, run, raised3(floor, lift), plate, anchor.n, {
-    ...more,
-    key: anchorKey,
-    bolt: anchorKey,
+    ...at,
+    bolt: pieces.boltKey(anchor),
   });
   const bolt = legBolt(boltFor(frame, hand, 'leg_rafter', own), size);
   const boltKey = pieces.boltKey(bolt);
   const boltAt = plus3(head, times3(run.table.a, -sizeB(size) / 2));
   for (let i = 0; i < bolt.n; i++) {
     const z = (i - (bolt.n - 1) / 2) * BOLTS_APART_M;
-    pieces.spot('bolt', raised3(boltAt, z), run.table.a, run.table.u, {
-      key: boltKey,
-      bolt: boltKey,
-      line: index,
-      end,
-    });
+    pieces.spot('bolt', raised3(boltAt, z), run.table.a, run.table.u, { ...at, bolt: boltKey });
   }
   const stub = stubNear(run, floor);
   if (stub !== null) notes.push({ kind: 'stub', line: index, end, thing: stub });

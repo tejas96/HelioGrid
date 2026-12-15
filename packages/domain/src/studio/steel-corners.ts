@@ -1,11 +1,22 @@
 import {
+  type CornerCross,
+  type CornerSquare,
+  diagonals,
+  type SteelCornerLeg,
+} from './steel-corners-diagonals';
+import {
   barKindOf,
   flat3,
+  footAt,
   pointOf,
   type SteelMade,
   type SteelRowMade,
+  spotFootKey,
   spotKindOf,
 } from './steel-maker';
+
+export type { SteelCornerLeg } from './steel-corners-diagonals';
+
 import {
   askFor,
   floorAt,
@@ -17,8 +28,9 @@ import {
 
 /**
  * Where the installer puts the tape (`T-M05-005`): for each table the roof corner where two real walls
- * meet and reach past its legs, so no tape hangs in the air; each leg along the wall and in from it, a
- * leg past the wall's end measured on from the last leg the wall reaches ("9 + 2.47"), both diagonals
+ * meet and reach past its legs, so no tape hangs in the air; each leg along the first wall and square
+ * in from it, as a tape laid along the wall and squared off it reads on a corner a little off square;
+ * a leg past the wall's end measured on from the last leg the wall reaches ("9 + 2.47"), both diagonals
  * to square it, and the start block: the foot at the floor's highest point, set first, every other
  * levelled to it. Rows of one corner stand together, and their legs are numbered on from each other. A
  * table no corner reaches — a roof with no walls — is named apart: the person taps two points.
@@ -32,9 +44,6 @@ const LEG_CLEAR_M = 0.1;
 const PAST_COST = 12;
 /** Legs of one line up the table stand within this of each other, across. */
 const SAME_LINE_M = 0.3;
-const SAME_PLACE_M = 0.06;
-/** Two legs a diagonal apart stand at least this far apart in from the wall. */
-const DIAGONAL_LEAST_M = 0.2;
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const MM = 1_000;
 
@@ -43,6 +52,11 @@ const unit2 = (a: P2): P2 => {
   return [a[0] / l, a[1] / l];
 };
 const dot2 = (a: P2, b: P2) => a[0] * b[0] + a[1] * b[1];
+/** The way square to `a`, on the side `b` lies. */
+const squareOf = (a: P2, b: P2): P2 => {
+  const k = dot2(a, b);
+  return unit2([b[0] - k * a[0], b[1] - k * a[1]]);
+};
 
 /** A place the tape may start: its point, its two walls' ways and the length free along each. */
 interface Spot {
@@ -54,34 +68,24 @@ interface Spot {
   readonly lb: number;
 }
 
-export interface SteelCornerLeg {
-  readonly bar: number;
-  readonly along: number;
-  readonly in: number;
-  /** Its number on the leg plan, from 1. */
-  readonly n: number;
-  /** Past the wall's end: measured on from leg `n`, `more` metres along. */
-  readonly from?: { readonly n: number; readonly more: number };
-  /** How far its floor stands under the start block's, mm. */
-  readonly dropMm: number;
-}
-
 export interface SteelCorner {
   readonly row: number;
   /** The roof's corner, by its place in the outline; −1 for one a person chose. */
   readonly corner: number;
   readonly letter: string;
   readonly at: P2;
+  /** Along the first wall, and square in from it toward the second, as a tape reads both. */
   readonly alongWay: P2;
   readonly inWay: P2;
+  /** How far the first wall runs along, and how far the second reaches in, square to the first. */
   readonly wallAlong: number;
   readonly wallIn: number;
   readonly legs: readonly SteelCornerLeg[];
   /** A leg stands past a wall's end. */
   readonly past: boolean;
   /** The longest diagonal by its legs' numbers, its metres, and the other diagonal. */
-  readonly square: { readonly a: number; readonly b: number; readonly m: number } | null;
-  readonly cross: { readonly a: number; readonly b: number } | null;
+  readonly square: CornerSquare | null;
+  readonly cross: CornerCross | null;
   /**
    * The leg at the floor's highest point, set first and every other levelled to it, and the height of
    * the table's blocks (its first block's: a hand may give one leg another).
@@ -150,8 +154,12 @@ function bestFor(spots: readonly Spot[], legs: readonly { bar: number; at: P2 }[
   } | null = null;
   for (const spot of spots) {
     const first = Math.abs(dot2(spot.a, dir)) > Math.abs(dot2(spot.b, dir));
-    const [A, B] = first ? [spot.a, spot.b] : [spot.b, spot.a];
-    const [wallA, wallB] = first ? [spot.la, spot.lb] : [spot.lb, spot.la];
+    const [A, wall] = first ? [spot.a, spot.b] : [spot.b, spot.a];
+    // In from the first wall is square to it, as a tape squared off the wall reads, toward the second.
+    const B = squareOf(A, wall);
+    const [wallA, wallB] = first
+      ? [spot.la, spot.lb * dot2(wall, B)]
+      : [spot.lb, spot.la * dot2(wall, B)];
     const placed = legs.map(({ bar, at }) => {
       const v: P2 = [at[0] - spot.at[0], at[1] - spot.at[1]];
       return { bar, along: dot2(v, A), in: dot2(v, B) };
@@ -164,38 +172,6 @@ function bestFor(spots: readonly Spot[], legs: readonly { bar: number; at: P2 }[
     if (best === null || cost < best.cost) best = { spot, A, B, wallA, wallB, legs: placed, cost };
   }
   return best;
-}
-
-/** The longest diagonal of a table's legs: two legs at least `DIAGONAL_LEAST_M` apart in from the wall. */
-function longest(
-  legs: readonly SteelCornerLeg[],
-  ats: ReadonlyMap<number, P2>,
-): SteelCorner['square'] {
-  let square: SteelCorner['square'] = null;
-  for (const x of legs) {
-    const p = ats.get(x.bar);
-    if (p === undefined) continue;
-    for (const y of legs) {
-      const q = ats.get(y.bar);
-      if (q === undefined || x.in >= y.in - DIAGONAL_LEAST_M) continue;
-      const m = Math.hypot(p[0] - q[0], p[1] - q[1]);
-      if (square === null || m > square.m - 0.001) square = { a: x.n, b: y.n, m };
-    }
-  }
-  return square;
-}
-
-/** The two diagonals of a table's legs: the longest, and the one across it. */
-function diagonals(legs: readonly SteelCornerLeg[], ats: ReadonlyMap<number, P2>) {
-  const square = longest(legs, ats);
-  if (square === null) return { square, cross: null };
-  const [x, y] = [legs.find((leg) => leg.n === square.a), legs.find((leg) => leg.n === square.b)];
-  const near = (along: number, inn: number) =>
-    legs.find(
-      (leg) => Math.abs(leg.along - along) < SAME_PLACE_M && Math.abs(leg.in - inn) < SAME_PLACE_M,
-    );
-  const [x2, y2] = x && y ? [near(x.along, y.in), near(y.along, x.in)] : [undefined, undefined];
-  return { square, cross: x2 && y2 ? { a: x2.n, b: y2.n } : null };
 }
 
 /** The start leg of a table: its foot at the floor's highest point, and every foot's drop under it. */
@@ -220,7 +196,7 @@ function startOf(
   let blockMm: number | null = null;
   for (let i = row.spots[0]; i < row.spots[1] && top !== null; i++) {
     if (spotKindOf(made.spots.kind[i] as number) !== 'block') continue;
-    blockMm = made.feet[made.spots.key[i] as number]?.sizeMm[2] ?? null;
+    blockMm = footAt(made, spotFootKey(made.spots, i))?.sizeMm[2] ?? null;
     break;
   }
   const drop = (bar: number) => Math.round(((top?.z ?? 0) - (floors.get(bar) ?? 0)) * MM);

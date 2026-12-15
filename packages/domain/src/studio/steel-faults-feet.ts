@@ -1,16 +1,23 @@
 import type { GroundPoint } from './ground';
-import { distanceToSegment, pointInside, segmentsCross } from './roof-shape';
-import type { SteelFault } from './steel-faults-kinds';
+import { distanceToSegment, pointInside } from './roof-shape';
+import type { SteelFault, SteelFootPart } from './steel-faults-kinds';
 import {
   barKindOf,
   barSizeKey,
+  footAt,
   legEndCode,
-  OVERHEAD_BARS,
+  minus3,
+  OPENING_BARS,
   pointOf,
+  SPOT_HALF_M,
+  type SteelBarKind,
   type SteelClash,
   type SteelMade,
   type SteelRowMade,
+  type SteelSpotKind,
+  sizeAt,
   sizeB,
+  spotFootKey,
   spotKindOf,
   type V3,
 } from './steel-maker';
@@ -23,6 +30,7 @@ import {
   type SteelRowAsk,
   type SteelSite,
 } from './steel-maker-input';
+import { segmentOver } from './steel-maker-segments';
 
 /**
  * Where the checker finds a part on what it must not stand on or over (`T-M05-005`): its own reading
@@ -87,32 +95,50 @@ function footFault(
   p: V3,
   half: number,
   at: { readonly line: number; readonly end: number },
-  part: 'plate' | 'mat' | 'base',
+  part: SteelFootPart,
 ) {
   const why = footClash(feet.roof, ground(p), half);
   if (why !== null) feet.out.push({ kind: 'foot', row: feet.row.index, why, part, ...at });
 }
 
-/** The plates and the mats of a table, each by its foot's size. */
+/** A sloped roof's own small feet and a cable frame's anchors: each keeps its own small half. */
+type SmallFoot = Exclude<SteelFootPart, 'plate' | 'mat' | 'base'>;
+const SMALL_FEET: ReadonlySet<SteelSpotKind> = new Set<SmallFoot>([
+  'hook',
+  'hanger',
+  'roof_foot',
+  'flashing',
+  'seam_clamp',
+  'bracket',
+  'line_anchor',
+]);
+const isSmallFoot = (kind: SteelSpotKind | null): kind is SmallFoot =>
+  kind !== null && SMALL_FEET.has(kind);
+
+/** The plates and the mats of a table, each by its foot's size, and the small feet a roof holds. */
 function plateFaults(feet: Feet) {
   const { spots } = feet.made;
   for (let i = feet.row.spots[0]; i < feet.row.spots[1]; i++) {
     const kind = spotKindOf(spots.kind[i] as number);
-    const foot = feet.made.feet[spots.key[i] as number];
+    const at = { line: spots.line[i] as number, end: spots.end[i] as number };
+    if (isSmallFoot(kind)) {
+      footFault(feet, pointOf(spots.at, i), SPOT_HALF_M + feet.clear, at, kind);
+      continue;
+    }
+    const foot = footAt(feet.made, spotFootKey(spots, i));
     if ((kind !== 'plate' && kind !== 'mat') || foot === undefined) continue;
     const plated = kind === 'plate' && (foot.kind === 'bolt' || foot.kind === 'roof');
     const side = plated ? foot.plateMm[0] : foot.sizeMm[0];
-    const at = { line: spots.line[i] as number, end: spots.end[i] as number };
     footFault(feet, pointOf(spots.at, i), side / MM / 2 + feet.clear, at, kind);
   }
 }
 
 /** Both ends of each base rail of a weights frame, by the rail's width. */
 function baseFaults(feet: Feet) {
-  const { bars, sizes } = feet.made;
+  const { bars } = feet.made;
   for (let i = feet.row.bars[0]; i < feet.row.bars[1]; i++) {
     if (barKindOf(bars.kind[i] as number) !== 'base') continue;
-    const size = sizes[barSizeKey(bars, i)];
+    const size = sizeAt(feet.made, barSizeKey(bars, i));
     const half = (size === undefined ? 0 : sizeB(size) / 2) + feet.clear;
     const line = bars.line[i] as number;
     footFault(feet, pointOf(bars.from, i), half, { line, end: legEndCode('front') }, 'base');
@@ -120,7 +146,10 @@ function baseFaults(feet: Feet) {
   }
 }
 
-/** The feet of a table that stand where no foot may: plates, a weights frame's mats and base rail ends. */
+/**
+ * The feet of a table that stand where no foot may: plates, a weights frame's mats and base rail ends,
+ * a sloped roof's own feet and a cable frame's anchors.
+ */
 export function feetFaults(
   made: SteelMade,
   site: SteelSite,
@@ -133,22 +162,6 @@ export function feetFaults(
   const feet = { made, row, roof, clear: footClearOf(ask.frame), out };
   plateFaults(feet);
   baseFaults(feet);
-}
-
-/** Whether a bar seen from above passes over an area: by their boxes first, then by its shape. */
-function barOver(opening: SteelKeepOff, a: V3, b: V3): boolean {
-  const { box } = opening;
-  if (
-    Math.max(a[0], b[0]) < box.west ||
-    Math.min(a[0], b[0]) > box.east ||
-    Math.max(a[1], b[1]) < box.south ||
-    Math.min(a[1], b[1]) > box.north
-  )
-    return false;
-  const ring = groundRing(opening.ring);
-  const [p, q] = [ground(a), ground(b)];
-  if (pointInside(p, ring) || pointInside(q, ring)) return true;
-  return ring.some((c, i) => segmentsCross(p, q, c, ring[(i + 1) % ring.length] as GroundPoint));
 }
 
 /** A bar over an opening; lower than its lid swung open, a second fault. */
@@ -179,10 +192,62 @@ export function openingFaults(
   if (openings.length === 0 || deck === undefined) return;
   const { bars } = made;
   for (let i = row.bars[0]; i < row.bars[1]; i++) {
-    if (!OVERHEAD_BARS.has(bars.kind[i] as number)) continue;
+    if (!OPENING_BARS.has(bars.kind[i] as number)) continue;
     const [a, b] = [pointOf(bars.from, i), pointOf(bars.to, i)];
     const low = Math.min(a[2], b[2]) - floorAt(roof, deck, a[0], a[1]);
     for (const opening of openings)
-      if (barOver(opening, a, b)) openingFault(opening, { row: row.index, bar: i, low }, out);
+      if (segmentOver(opening, [a[0], a[1]], [b[0], b[1]]))
+        openingFault(opening, { row: row.index, bar: i, low }, out);
+  }
+}
+
+/** The rails that lie on a sloped roof, each on its supports: its feet on the roof, or its cleats on the rails under it. */
+const ROOF_RAILS: ReadonlySet<SteelBarKind> = new Set(['roof_rail', 'under_rail']);
+const RAIL_HOLDS: ReadonlySet<SteelSpotKind> = new Set([...SMALL_FEET, 'cleat']);
+/** A support stands under a rail when it is this near its line seen from above. */
+const UNDER_M = 0.15;
+
+/** The rails of a table as whole runs: pieces of one kind joined end to end, as their indices come. */
+function railRuns(made: SteelMade, row: SteelRowMade): number[][] {
+  const { bars } = made;
+  const runs: number[][] = [];
+  for (let i = row.bars[0]; i < row.bars[1]; i++) {
+    const kind = barKindOf(bars.kind[i] as number);
+    if (kind === null || !ROOF_RAILS.has(kind)) continue;
+    const last = runs.at(-1);
+    const prev = last?.at(-1);
+    const joined =
+      prev === i - 1 &&
+      bars.kind[prev] === bars.kind[i] &&
+      Math.hypot(...minus3(pointOf(bars.to, prev), pointOf(bars.from, i))) < 1e-3;
+    if (last !== undefined && joined) last.push(i);
+    else runs.push([i]);
+  }
+  return runs;
+}
+
+/** The rails of a table that stand on fewer than two supports: a rail on one or none floats. */
+export function railFaults(made: SteelMade, row: SteelRowMade, out: SteelFault[]) {
+  const { bars, spots } = made;
+  const runs = railRuns(made, row);
+  if (runs.length === 0) return;
+  const holds: GroundPoint[] = [];
+  for (let i = row.spots[0]; i < row.spots[1]; i++) {
+    const kind = spotKindOf(spots.kind[i] as number);
+    if (kind !== null && RAIL_HOLDS.has(kind)) holds.push(ground(pointOf(spots.at, i)));
+  }
+  for (const run of runs) {
+    const pieces = run.map((i) => [ground(pointOf(bars.from, i)), ground(pointOf(bars.to, i))]);
+    // Points a few centimetres apart are one support: a hook and its screws.
+    const under: GroundPoint[] = [];
+    for (const p of holds) {
+      const near = pieces.some(
+        ([a, b]) => distanceToSegment(p, a as GroundPoint, b as GroundPoint) <= UNDER_M,
+      );
+      if (near && under.every((q) => Math.hypot(q.east - p.east, q.north - p.north) > SPOT_HALF_M))
+        under.push(p);
+    }
+    if (under.length < 2)
+      out.push({ kind: 'rail_supports', row: row.index, bar: run[0] as number, n: under.length });
   }
 }

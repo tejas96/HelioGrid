@@ -14,7 +14,7 @@ import {
   unit3,
   type V3,
 } from './steel-maker';
-import { braceStands, sizeFor } from './steel-maker-hand';
+import { boltFor, braceStands, sizeFor } from './steel-maker-hand';
 import type { LegMade, LineMade } from './steel-maker-legs';
 import { type FrameRun, placeOf } from './steel-maker-run';
 
@@ -63,21 +63,14 @@ const sizeAt = (run: FrameRun, id: PartId | null) =>
 const topOver = (leg: LegMade | undefined) => (leg === undefined ? 0 : leg.top[2] - leg.floor[2]);
 
 /**
- * The free height a walk-under frame keeps under its steel: the market's subsidy figure where the frame
- * copies one (India 2.44 m), else its head room over a walkway (2.10 m).
- */
-const freeOf = (run: FrameRun): number =>
-  Math.max(run.ask.frame.rules.headRoomM, run.ask.frame.rules.walkUnderFreeM ?? 0);
-
-/**
  * How far down its leg a knee starts: the frame's knee, or shorter where that would hang its steel
- * under the free height, so long as it still braces; a leg too short for both keeps the least knee,
- * and the checker names the row (`raiseOf`).
+ * under the free height (`walkUnderFreeOf`), so long as it still braces; a leg too short for both
+ * keeps the least knee, and the checker marks the row's head room.
  */
 function kneeDrop(run: FrameRun, leg: LegMade, size: SteelSize): number {
   const most = run.ask.frame.rules.kneeM;
   const below = BRACE_PAST_M + Math.max(sizeH(size), sizeB(size)) / 2;
-  const room = topOver(leg) - freeOf(run) - below;
+  const room = topOver(leg) - run.free - below;
   return Math.max(Math.min(most, room), Math.min(most, KNEE_LEAST_M));
 }
 
@@ -92,18 +85,24 @@ const backOf = (line: LineMade) => line.legs.find(({ end }) => end === 'back' ||
 const kneeWays = (end: LegEnd): readonly number[] =>
   end === 'front' ? [1] : end === 'middle' ? [1, -1] : [-1];
 
-/** A knee from a leg to a bar, and the cleat that holds its end. */
+/** A knee from a leg to a bar, and the cleat that holds its end, bolted as a purlin's cleat. */
 function knee(
   pieces: SteelPieces,
   run: FrameRun,
   size: SteelSize,
-  from: V3,
-  to: V3,
+  ends: readonly [V3, V3],
   up: V3,
-  line: number,
+  line: { readonly index: number; readonly id: PartId | null },
 ) {
-  brace(pieces, 'knee', size, [from, to], up, line);
-  pieces.spot('cleat', to, run.table.n, up, { line, key: pieces.sizeKey(size) });
+  brace(pieces, 'knee', size, ends, up, line.index);
+  const bolt = pieces.boltKey(
+    boltFor(run.ask.frame, run.ask.hand, 'rafter_purlin', placeOf(line.id)),
+  );
+  pieces.spot('cleat', ends[1], run.table.n, up, {
+    line: line.index,
+    key: pieces.sizeKey(size),
+    bolt,
+  });
 }
 
 /**
@@ -122,7 +121,7 @@ export function lineBraces(pieces: SteelPieces, run: FrameRun, line: LineMade, a
       const drop = kneeDrop(run, leg, size);
       for (const way of kneeWays(leg.end)) {
         const to = placeOn(run.table, line.x, leg.s + way * rules.kneeM * KNEE_ALONG, under);
-        knee(pieces, run, size, raised3(leg.top, -drop), to, run.table.a, line.index);
+        knee(pieces, run, size, [raised3(leg.top, -drop), to], run.table.a, line);
       }
     }
     return;
@@ -152,7 +151,7 @@ function bayKnees(pieces: SteelPieces, run: FrameRun, lines: readonly [LineMade,
       const { s, h } = kneeEnd(run, leg);
       const to = placeOn(run.table, line.x + beside + (k === 0 ? 1 : -1) * rules.kneeM, s, h);
       const from = raised3(leg.top, -kneeDrop(run, leg, size));
-      knee(pieces, run, size, from, to, run.table.u, lines[0].index);
+      knee(pieces, run, size, [from, to], run.table.u, lines[0]);
     });
   }
 }

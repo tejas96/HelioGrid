@@ -1,4 +1,4 @@
-import type { EdgeStripRule } from '../format/steel-facts';
+import type { EdgeStripRule, SteelMarketFacts } from '../format/steel-facts';
 import { type GroundBox, type GroundPoint, ringBox } from './ground';
 import type { PanelSize } from './panel-rows';
 import type { PanelRow } from './panels';
@@ -6,7 +6,7 @@ import { type Plane, upOn } from './roof-cuts';
 import type { RoofMaterial, RoofShape } from './roof-material';
 import type { SceneFace } from './roof-scene';
 import { distanceToSegment, pointInside } from './roof-shape';
-import type { SteelFloor, SteelFrame, SteelHand } from './steel';
+import type { STEEL_READY, SteelFloor, SteelFrame, SteelHand, SteelReady } from './steel';
 import type { SteelClash, SteelNote, SteelTable, V3 } from './steel-maker';
 
 /**
@@ -17,6 +17,11 @@ import type { SteelClash, SteelNote, SteelTable, V3 } from './steel-maker';
 
 /** A point seen from above: east and north. */
 export type P2 = readonly [number, number];
+
+/** A ready frame this release knows by name. */
+export type KnownReady = (typeof STEEL_READY)[number];
+
+const MM = 1_000;
 
 /** What a foot keeps off, seen from above. */
 export interface SteelKeepOff {
@@ -67,15 +72,50 @@ export interface SteelRoofSite {
   readonly wallM: number;
 }
 
+/** The roofs of a design as the feet meet them, and the longest piece a person can carry up. */
 export interface SteelSite {
   readonly roofs: readonly SteelRoofSite[];
   /** The longest piece a person can carry up: no bar is longer. */
   readonly carryM?: number;
-  /** The free height asked under a walk-under frame or a pergola (India 2.44 m); absent: the frame's own. */
-  readonly freeM?: number | null;
-  /** The market's strip along a roof's edges where the wind pulls hardest; absent: its code names none. */
-  readonly edgeStrip?: EdgeStripRule | null;
 }
+
+/** The market's facts the maker reads beside the roofs, each said, none left to a default. */
+export interface SteelMakerSite extends SteelSite {
+  /** The free height asked under a walk-under frame or a pergola (India 2.44 m); `null`: the frame's own. */
+  readonly freeM: number | null;
+  /** The market's strip along a roof's edges where the wind pulls hardest; `null`: its code names none. */
+  readonly edgeStrip: EdgeStripRule | null;
+  /** A short rail across a sheet's ribs: its length, the thinnest sheet it takes, its screws. */
+  readonly sheetRail: SteelMarketFacts['sheetRail'];
+  /** A bolt reaches at most this share of the slab it is set in. */
+  readonly slabDepthShare: number;
+  /** How far a clamp may stand off the frame's clamp share where a panel names no clamp range, m. */
+  readonly clampSlackM: number;
+}
+
+/** The facts of the market's pack a site takes. */
+export function makerSiteOf(
+  site: SteelSite,
+  pack: SteelMarketFacts,
+  freeM: number | null,
+): SteelMakerSite {
+  return {
+    ...site,
+    freeM,
+    edgeStrip: pack.edgeStrip,
+    sheetRail: pack.sheetRail,
+    slabDepthShare: pack.foot.slabDepthShare,
+    clampSlackM: pack.clamp.slackMm / MM,
+  };
+}
+
+/** The ready frames whose own maker decides, whatever the row's hold: a maker's system or kit. */
+export const MAKER_FRAMES: ReadonlySet<KnownReady> = new Set(['cable', 'railless', 'in_roof']);
+/** The ready frames with no lines of legs of their own: those, and a pergola's posts. */
+export const NO_LEG_LINES: ReadonlySet<KnownReady> = new Set([...MAKER_FRAMES, 'pergola']);
+/** Whether a frame's ready name is one of a set: a name this release does not know is in none. */
+export const readyIn = (set: ReadonlySet<KnownReady>, ready: SteelReady): boolean =>
+  (set as ReadonlySet<string>).has(ready);
 
 /** One band of a table: a row's panels, where they stand in the table's own ways. */
 export interface SteelBand {
@@ -128,6 +168,9 @@ export interface SteelRowAsk {
   /** What the table says before any maker: the back row's own frame or hand, which it does not use. */
   readonly notes?: readonly SteelNote[];
 }
+
+/** A table's own name across asks of other rows: its lead row, by id. */
+export const leadOf = (ask: Pick<SteelRowAsk, 'rows'>): string => ask.rows[0] ?? '';
 
 /** A ring seen from above as the ground's own points, read once a ring. */
 const grounds = new WeakMap<readonly P2[], readonly GroundPoint[]>();

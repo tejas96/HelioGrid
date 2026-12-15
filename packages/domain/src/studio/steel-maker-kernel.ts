@@ -1,8 +1,8 @@
 /**
  * The sloped roofs' part of the steel maker (`T-M05-005`): the edge strip where the wind pulls
  * hardest, the raise a walk-under row is offered, a maker's typed parts counted once per roof, the
- * pergolas rows make together, the rail-less slide, and what the sloped roofs' frames say. The
- * kernel's entry hands it on whole; nothing on the index reaches it.
+ * blocks in-roof rows close, the pergolas rows make together, the rail-less slide, and what the sloped
+ * roofs' frames say. The kernel's entry hands it on whole; nothing on the index reaches it.
  */
 
 export {
@@ -17,6 +17,7 @@ export {
   zonesAlong,
 } from './roof-zones';
 export { raiseOf } from './steel-maker-braces';
+export { type KitBlock, kitBlocksOf } from './steel-maker-inroof';
 export {
   type KitCount,
   type KitUnits,

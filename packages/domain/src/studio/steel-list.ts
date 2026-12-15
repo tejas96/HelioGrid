@@ -5,18 +5,25 @@ import { feetOf, type SteelCivil, type Tally, tally } from './steel-list-feet';
 import {
   barKindOf,
   barSizeKey,
+  footAt,
   type SizeKey,
+  SPOT_LENGTHS,
+  SPOT_MARKS,
   STEEL_BAR_KINDS,
   STEEL_SPOT_KINDS,
   type SteelBarKind,
   type SteelMade,
   type SteelRowMade,
   type SteelSpotKind,
+  sizeAt,
   spotCodeOf,
+  spotFootKey,
   spotKindOf,
+  spotSizeKey,
 } from './steel-maker';
 import { LIP_PLATE_MM } from './steel-maker-braces';
-import { askFor, bandWideOf, type SteelRowAsk } from './steel-maker-input';
+import { askFor, bandWideOf, type SteelRowAsk, type SteelSite } from './steel-maker-input';
+import { makerPartsOf, type SteelKit, steelKitsOf } from './steel-maker-kits';
 
 export type { SteelCivil } from './steel-list-feet';
 
@@ -47,17 +54,17 @@ const plateKg = (mm: readonly number[]) =>
 /** The kilos of a small part, by its kind and key; 0 for what has no steel of its own here. */
 export function spotKg(made: SteelMade, i: number): number {
   const kind = made.spots.kind[i] as number;
-  const key = made.spots.key[i] as number;
-  if (kind === PLATE) return plateKg(made.feet[key]?.plateMm ?? []);
+  if (kind === PLATE) return plateKg(footAt(made, spotFootKey(made.spots, i))?.plateMm ?? []);
   if (kind === LIP) return plateKg(LIP_PLATE_MM);
-  if (kind === CLEAT) return (made.sizes[key]?.kgM ?? 0) * CLEAT_M;
-  if (kind === SPLICE) return (made.sizes[key]?.kgM ?? 0) * JOIN_PLATE_M;
+  const kgM = sizeAt(made, spotSizeKey(made.spots, i))?.kgM ?? 0;
+  if (kind === CLEAT) return kgM * CLEAT_M;
+  if (kind === SPLICE) return kgM * JOIN_PLATE_M;
   return 0;
 }
 
 /** A bar's kilos: its length at its section's weight a metre, from the table. */
 export const barKg = (made: SteelMade, i: number): number =>
-  (made.bars.long[i] as number) * (made.sizes[barSizeKey(made.bars, i)]?.kgM ?? 0);
+  (made.bars.long[i] as number) * (sizeAt(made, barSizeKey(made.bars, i))?.kgM ?? 0);
 
 /** One section: metres, kilos, pieces, and the whole bars its cut plans buy with their kilos. */
 export interface SteelListSection {
@@ -98,8 +105,15 @@ export interface SteelList {
   }[];
   /** One wooden plate with the plate's four holes casts every J-bolt of a job. */
   readonly castPlates: number;
-  /** How many of each part there are, by kind. */
+  /**
+   * How many of each part there are, by kind: a mark is not a part, and a part bought by the metre
+   * (a gutter, a down-pipe, an in-roof kit's edge strip) is in `metres` instead.
+   */
   readonly count: Readonly<Partial<Record<SteelBarKind | SteelSpotKind, number>>>;
+  /** The parts bought by the metre, by kind. */
+  readonly metres: Readonly<Partial<Record<SteelSpotKind, number>>>;
+  /** Each maker's own parts, counted from its typed table once a roof (`steelKitsOf`). */
+  readonly kits: readonly SteelKit[];
   readonly shield: { readonly m: number; readonly screws: number };
   readonly rodM: number;
   readonly clips: number;
@@ -127,14 +141,22 @@ type Bolts = Tally<{ bolt: SteelBolt; joint: SteelJoint }>;
 const KINDS = 64;
 const PIECE_MM_MOST = 100_000;
 
-/** How many of each kind one table holds. */
+/** Whether a kind of part is bought by the metre. */
+const byMetre = (kind: SteelBarKind | SteelSpotKind): kind is SteelSpotKind =>
+  (SPOT_LENGTHS as ReadonlySet<string>).has(kind);
+
+/** How many of each kind one table holds, and the metres of the parts bought by the metre. */
 function rowCounts(made: SteelMade, row: SteelRowMade) {
   const counts = new Map<SteelBarKind | SteelSpotKind, number>();
-  const add = (kind: SteelBarKind | SteelSpotKind | null) => {
-    if (kind !== null) counts.set(kind, (counts.get(kind) ?? 0) + 1);
+  const add = (kind: SteelBarKind | SteelSpotKind | null, n = 1) => {
+    if (kind !== null) counts.set(kind, (counts.get(kind) ?? 0) + n);
   };
   for (let i = row.bars[0]; i < row.bars[1]; i++) add(barKindOf(made.bars.kind[i] as number));
-  for (let i = row.spots[0]; i < row.spots[1]; i++) add(spotKindOf(made.spots.kind[i] as number));
+  for (let i = row.spots[0]; i < row.spots[1]; i++) {
+    const kind = spotKindOf(made.spots.kind[i] as number);
+    if (kind === null || SPOT_MARKS.has(kind)) continue;
+    add(kind, byMetre(kind) ? (made.spots.long[i] as number) : 1);
+  }
   return (kind: SteelBarKind | SteelSpotKind) => counts.get(kind) ?? 0;
 }
 
@@ -150,7 +172,7 @@ function barsOf(made: SteelMade) {
     const long = made.bars.long[i] as number;
     if (kind === 'shield') shieldM += long;
     if (kind === 'rod') rodM += long;
-    if (kind === null || made.sizes[size] === undefined) continue;
+    if (kind === null || sizeAt(made, size) === undefined) continue;
     const mm = cutMmOf(made, i);
     pieces.add((size * PIECE_MM_MOST + mm) * KINDS + (made.bars.kind[i] as number), {
       size,
@@ -172,17 +194,20 @@ function rowsCounted(
   bolts: Bolts,
 ) {
   const count: Partial<Record<SteelBarKind | SteelSpotKind, number>> = {};
+  const metres: Partial<Record<SteelSpotKind, number>> = {};
   let shieldLines = 0;
   for (const row of made.rows) {
     const has = rowCounts(made, row);
     for (const kind of [...STEEL_BAR_KINDS, ...STEEL_SPOT_KINDS]) {
-      if (has(kind) > 0) count[kind] = (count[kind] ?? 0) + has(kind);
+      if (has(kind) <= 0) continue;
+      if (byMetre(kind)) metres[kind] = (metres[kind] ?? 0) + has(kind);
+      else count[kind] = (count[kind] ?? 0) + has(kind);
     }
     if (has('shield') > 0) shieldLines += row.lines.length;
     const frame = frames.find((one) => one.id === row.frame);
     if (frame !== undefined) jointBolts(made, row, { frame, ask: askFor(asks, row) }, bolts);
   }
-  return { count, shieldLines };
+  return { count, metres, shieldLines };
 }
 
 /** The whole bars each section's cut plans buy, the pieces longer than a bar, and their kilos. */
@@ -190,7 +215,7 @@ function buyOf(made: SteelMade, cuts: readonly SteelCutPlan[]) {
   const buy = new Map<SizeKey, { bars: number; kg: number }>();
   const over = tally<{ size: SizeKey; mm: number }>();
   for (const plan of cuts) {
-    const kgM = made.sizes[plan.size]?.kgM ?? 0;
+    const kgM = sizeAt(made, plan.size)?.kgM ?? 0;
     const overM = plan.over.reduce((sum, mm) => sum + mm / MM, 0);
     for (const mm of plan.over) over.add(`${plan.size}|${mm}`, { size: plan.size, mm });
     const had = buy.get(plan.size) ?? { bars: 0, kg: 0 };
@@ -199,19 +224,15 @@ function buyOf(made: SteelMade, cuts: readonly SteelCutPlan[]) {
   return { buy, over: over.list() };
 }
 
-/** A cable clip each metre of every band of every side of a table. */
+/**
+ * A cable clip each metre of every band of every side of a table, on the rails. A maker's frame — a
+ * rail-less bracket, a cable frame, an in-roof kit — carries no rail: its maker's table counts its clips.
+ */
 const clipsOf = (asks: readonly SteelRowAsk[]) =>
-  asks.reduce(
-    (sum, ask) =>
-      sum +
-      ask.sides.reduce(
-        (q, side) =>
-          q +
-          side.bands.reduce((b, band) => b + Math.ceil(bandWideOf(band) / CLIP_EVERY_M - 1e-9), 0),
-        0,
-      ),
-    0,
-  );
+  asks
+    .filter((ask) => makerPartsOf(ask.frame).length === 0)
+    .flatMap((ask) => ask.sides.flatMap((side) => side.bands))
+    .reduce((sum, band) => sum + Math.ceil(bandWideOf(band) / CLIP_EVERY_M - 1e-9), 0);
 
 /** The steel's list. `cuts` are the cut plans of the same steel (`steelCutsOf`). */
 export function steelListOf(
@@ -219,9 +240,10 @@ export function steelListOf(
   frames: readonly SteelFrame[],
   cuts: readonly SteelCutPlan[],
   asks: readonly SteelRowAsk[],
+  site: SteelSite,
 ): SteelList {
   const bolts: Bolts = tally();
-  const { count, shieldLines } = rowsCounted(made, frames, asks, bolts);
+  const { count, metres, shieldLines } = rowsCounted(made, frames, asks, bolts);
   const bars = barsOf(made);
   const feet = feetOf(made);
   const { buy, over } = buyOf(made, cuts);
@@ -231,7 +253,7 @@ export function steelListOf(
     bars: buy.get(size)?.bars ?? 0,
     buyKg: buy.get(size)?.kg ?? 0,
   }));
-  const of = (mat: string) => sections.filter((one) => made.sizes[one.size]?.mat === mat);
+  const of = (mat: string) => sections.filter((one) => sizeAt(made, one.size)?.mat === mat);
   let small = 0;
   for (let i = 0; i < made.spots.count; i++) small += spotKg(made, i);
   return {
@@ -242,6 +264,8 @@ export function steelListOf(
     ...feet,
     castPlates: feet.anchors.some((one) => one.cast) ? 1 : 0,
     count,
+    metres,
+    kits: steelKitsOf(asks, site),
     shield: { m: bars.shieldM, screws: shieldLines * SHIELD_SCREWS_A_LINE },
     rodM: bars.rodM,
     clips: clipsOf(asks),
