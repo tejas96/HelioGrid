@@ -1,0 +1,234 @@
+import type { RoofMaterial } from './roof-material';
+import {
+  placeOn,
+  type SteelNote,
+  type SteelPieces,
+  type SteelSpotKind,
+  type SteelTable,
+} from './steel-maker';
+import { jointClamp } from './steel-maker-bars';
+import type { TableMade } from './steel-maker-frame';
+import type { SteelBand, SteelRoofSite, SteelRowAsk, SteelSite } from './steel-maker-input';
+import { clampIn } from './steel-maker-roof-run';
+import {
+  gridOnPath,
+  lapsOf,
+  onRoof,
+  pathAlong,
+  type RoofSide,
+  ribsOf,
+  roofSideOf,
+  type SideGrid,
+} from './steel-maker-roof-site';
+import { isSideways } from './steel-maker-run';
+
+/**
+ * Rail-less: the ribs are the rails (`T-M05-005`). One bracket under each clamp point, on the nearest
+ * rib inside the panel's clamp range, never on a lap rib; the bracket follows the roof's material — a
+ * rib bracket on a trapezoidal sheet, a crown bracket on corrugated sheet, a seam clamp on a standing
+ * seam. The clamped edge must cross the ribs, which run up the slope: the panels lie sideways, unless
+ * their maker allows clamps on the short side. A point with no rib in its range is marked and counted,
+ * and the slide under one rib pitch that lands the most is offered (*Fit to the ribs*).
+ */
+
+/** The bracket of each material, and which of the bracket maker's screw counts it takes. */
+const BRACKETS: Partial<
+  Record<RoofMaterial, { readonly spot: SteelSpotKind; readonly screws: 'rib' | 'crown' | 'seam' }>
+> = {
+  trapezoidal_sheet: { spot: 'bracket', screws: 'rib' },
+  corrugated_gi: { spot: 'bracket', screws: 'crown' },
+  standing_seam: { spot: 'seam_clamp', screws: 'seam' },
+};
+
+/** *Fit to the ribs* tries slides this far apart. */
+const SLIDE_STEP_M = 0.005;
+/** A rib this near a lap is the lap. */
+const LAP_NEAR_M = 0.01;
+/** A low edge this near the bracket's height needs no change. */
+const LOW_NEAR_M = 0.005;
+const MM = 1_000;
+
+/** One clamp point: where it stands up the table, the range it may take a rib in, the place it wants. */
+export interface ClampPoint {
+  readonly s: number;
+  /** The far side of the joint it holds, up the table: its clamp is placed from there. */
+  readonly joint: number;
+  readonly lo: number;
+  readonly hi: number;
+  readonly want: number;
+  /** The panels on either side of the joint up the table, and the panel's column. */
+  readonly l: boolean;
+  readonly r: boolean;
+}
+
+/** The clamp points of a band on its edges along the row: two a panel at each joint up the table. */
+function pointsOf(band: SteelBand, share: number): ClampPoint[] {
+  const clamp = band.clamp;
+  if (clamp === null) return [];
+  const L = band.size.alongM;
+  const pd = band.size.upM + band.gapM;
+  const filled = (p: number, k: number) =>
+    k >= 0 && k < band.tiers && band.filled.has(k * band.across + p);
+  const out: ClampPoint[] = [];
+  for (let p = 0; p < band.across; p++) {
+    const left = band.x + p * (L + band.gapM);
+    for (let k = 0; k <= band.tiers; k++) {
+      const [l, r] = [filled(p, k - 1), filled(p, k)];
+      if (!l && !r) continue;
+      const joint = band.s + k * pd;
+      const on = { s: joint - clampIn(l, r, band.gapM), joint, l, r };
+      out.push({ ...on, lo: left + clamp.fromM, hi: left + clamp.toM, want: left + L * share });
+      out.push({
+        ...on,
+        lo: left + L - clamp.toM,
+        hi: left + L - clamp.fromM,
+        want: left + L * (1 - share),
+      });
+    }
+  }
+  return out;
+}
+
+/** The ribs a band's clamp points may take, along the row, the lap ribs left out. */
+function ribsAlong(side: RoofSide, table: SteelTable, band: SteelBand, ribs: SideGrid) {
+  const s = band.s;
+  const wide = band.across * (band.size.alongM + band.gapM) + 1;
+  const range = [band.x - 1, band.x + wide] as const;
+  const path = pathAlong(table, s, 0);
+  const all = gridOnPath(side, ribs, path, side.along, range);
+  const laps = lapsOf(side);
+  const lapAt = laps === null ? [] : gridOnPath(side, laps, path, side.along, range);
+  return all.filter((x) => lapAt.every((lap) => Math.abs(lap - x) > LAP_NEAR_M));
+}
+
+/** The rib nearest the place a point wants, inside its range, with the row slid `by`; `null` with none. */
+function ribFor(ribs: readonly number[], point: ClampPoint, by: number): number | null {
+  let best: number | null = null;
+  for (const rib of ribs) {
+    const x = rib - by;
+    if (x < point.lo - 1e-9 || x > point.hi + 1e-9) continue;
+    if (best === null || Math.abs(x - point.want) < Math.abs(best - point.want)) best = x;
+  }
+  return best;
+}
+
+const landed = (ribs: readonly number[], points: readonly ClampPoint[], by: number) =>
+  points.filter((point) => ribFor(ribs, point, by) !== null).length;
+
+/**
+ * The slide of the row under one rib pitch that lands the most clamp points on a rib, the smallest
+ * such slide first; and how many it lands. The Panels step moves the row by it, with one yes.
+ */
+export function raillessSlideOf(
+  ribs: readonly number[],
+  points: readonly ClampPoint[],
+  pitch: number,
+): { readonly slideM: number; readonly lands: number } {
+  let best = { slideM: 0, lands: landed(ribs, points, 0) };
+  for (let k = 1; k * SLIDE_STEP_M < pitch / 2 + 1e-9; k++) {
+    for (const by of [k * SLIDE_STEP_M, -k * SLIDE_STEP_M]) {
+      const lands = landed(ribs, points, by);
+      if (lands > best.lands) best = { slideM: by, lands };
+    }
+  }
+  return best;
+}
+
+/** What waits before rail-less can be laid on this roof: a fact not given, or a sheet it cannot take. */
+function waitsOf(roof: SteelRoofSite, side: RoofSide, ask: SteelRowAsk): SteelNote | null {
+  const kit = ask.frame.railless;
+  if (kit === undefined) return { kind: 'no_size', part: 'railless' };
+  if (roof.material === 'standing_seam') return null;
+  const floor = side.floor;
+  const wide = floor?.ribWideMm?.value;
+  const sheet = floor?.sheetMm?.value;
+  if (wide === undefined) return { kind: 'asks', fact: 'rib_wide' };
+  if (wide > kit.ribMostMm.value)
+    return { kind: 'no_frame', why: 'rib_wide', material: roof.material };
+  if (sheet === undefined) return { kind: 'asks', fact: 'sheet_mm' };
+  if (sheet < kit.sheetLeastMm.value)
+    return { kind: 'no_frame', why: 'sheet_thin', material: roof.material };
+  return null;
+}
+
+/** One band's brackets, clamps and marks; what it says comes back in `notes`. */
+function bandBrackets(
+  pieces: SteelPieces,
+  ask: SteelRowAsk,
+  table: SteelTable,
+  band: SteelBand,
+  how: {
+    readonly side: RoofSide;
+    readonly ribs: SideGrid;
+    readonly spot: SteelSpotKind;
+    readonly screws: number;
+  },
+  notes: SteelNote[],
+): void {
+  if (band.clamp === null) {
+    notes.push({ kind: 'asks', fact: 'clamp_range' });
+    return;
+  }
+  // Upright panels clamp on their long sides, which run with the ribs: no point would land on one.
+  if (!isSideways(band) && !band.clamp.shortSide) {
+    notes.push({ kind: 'turn' });
+    return;
+  }
+  const points = pointsOf(band, ask.frame.clampShare.share);
+  const ribs = ribsAlong(how.side, table, band, how.ribs);
+  let missing = 0;
+  for (const point of points) {
+    const x = ribFor(ribs, point, 0);
+    if (x === null) {
+      missing++;
+      pieces.spot('no_rib', placeOn(table, point.want, point.s, 0), table.n, table.u);
+      continue;
+    }
+    const under = onRoof(table, ask.lowM, x, point.s);
+    pieces.spot(how.spot, under, table.n, table.u);
+    for (let k = 0; k < how.screws; k++) pieces.spot('screw', under, table.n, table.u);
+    const at = (offset: number) => placeOn(table, x, point.joint + offset, 0);
+    jointClamp(pieces, { l: point.l, r: point.r, gap: band.gapM }, at, table.n, table.u);
+  }
+  if (missing > 0) {
+    const fit = raillessSlideOf(ribs, points, how.ribs.every);
+    notes.push({
+      kind: 'no_rib',
+      points: missing,
+      slideM: fit.slideM,
+      after: points.length - fit.lands,
+    });
+  }
+}
+
+/** Rail-less brackets for a row on a sheet or a standing seam. */
+export function raillessSteel(
+  pieces: SteelPieces,
+  site: SteelSite,
+  ask: SteelRowAsk,
+  roof: SteelRoofSite,
+): TableMade {
+  const notes: SteelNote[] = [];
+  const out = (): TableMade => ({ lines: [], ids: [], spans: [], legs: 0, notes });
+  const bracket = BRACKETS[roof.material];
+  const table = ask.sides[0]?.table;
+  if (bracket === undefined || table === undefined) {
+    notes.push({ kind: 'no_frame', why: 'not_here', material: roof.material });
+    return out();
+  }
+  const side = roofSideOf(roof, ask, site.edgeStrip);
+  const waits = waitsOf(roof, side, ask);
+  const ribs = ribsOf(side);
+  if (waits !== null) notes.push(waits);
+  if (ribs === null) notes.push({ kind: 'asks', fact: 'ribs' });
+  const kit = ask.frame.railless;
+  if (waits !== null || ribs === null || kit === undefined) return out();
+  if (roof.material !== 'standing_seam' && side.floor?.lapAt === undefined)
+    notes.push({ kind: 'asks', fact: 'laps' });
+  const how = { side, ribs, spot: bracket.spot, screws: kit.screws[bracket.screws] };
+  for (const band of ask.sides[0]?.bands ?? []) bandBrackets(pieces, ask, table, band, how, notes);
+  // The panels sit on the brackets: the row's low edge becomes the bracket's height.
+  const low = kit.heightMm.value / MM;
+  if (Math.abs(low - ask.lowM) > LOW_NEAR_M) notes.push({ kind: 'low_set', m: low });
+  return out();
+}

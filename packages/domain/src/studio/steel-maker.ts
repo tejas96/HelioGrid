@@ -1,8 +1,11 @@
 import type { Plane } from './roof-cuts';
-import type { LegEnd, SteelBolt, SteelFoot, SteelSize } from './steel';
+import type { LegEnd, PartId, SteelBolt, SteelFoot, SteelFrameId, SteelSize } from './steel';
+import type { SteelNote } from './steel-maker-notes';
+
+export type { SteelClash, SteelNote } from './steel-maker-notes';
 
 /**
- * What the steel maker gives (`T-M05-005`, §7): every bar and every small part of the rows, as typed
+ * What the steel maker gives (`T-M05-005`): every bar and every small part of the rows, as typed
  * arrays the page draws with one instanced mesh a shape and a worker hands over without a copy. Each
  * maker of a frame — the tilted frame, the weights frame, the sloped roofs' frames — writes through
  * the one set of emitters here, so a new kind of part never changes this shape.
@@ -55,7 +58,10 @@ export type SteelBarKind = (typeof STEEL_BAR_KINDS)[number];
 
 /**
  * The small parts, coded as the bars are. The kinds after `cap` are the sloped roofs', and a new kind
- * goes at the end: `lip_plate` is the plate welded over a C leg's lips where a brace meets its open side.
+ * goes at the end: `lip_plate` is the plate welded over a C leg's lips where a brace meets its open side;
+ * `hanger` a hanger bolt, `line_anchor` a cable frame's anchor, `no_rib` a rail-less clamp point with no
+ * rib in its range (a mark, no part), `gutter` and `downpipe` a pergola's rain, as long as `long`.
+ * An in-roof kit's `flashing` runs `long` along its block's edge.
  */
 export const STEEL_SPOT_KINDS = [
   'plate',
@@ -78,6 +84,11 @@ export const STEEL_SPOT_KINDS = [
   'flashing',
   'tray',
   'lip_plate',
+  'hanger',
+  'line_anchor',
+  'no_rib',
+  'gutter',
+  'downpipe',
 ] as const;
 export type SteelSpotKind = (typeof STEEL_SPOT_KINDS)[number];
 
@@ -97,9 +108,24 @@ export const OVERHEAD_BARS: ReadonlySet<number> = new Set(
   ),
 );
 
-/** No line, no size: the part stands on no leg line, or has no section of its own. */
+/** No line, no key: the part stands on no leg line, or has no section, foot or bolt of its own. */
 export const NO_LINE = 0xffff;
 export const NO_KEY = 0xffff;
+
+declare const SIZE_KEY: unique symbol;
+declare const FOOT_KEY: unique symbol;
+declare const BOLT_KEY: unique symbol;
+/** A section's place in `made.sizes`: only the emitters give one, or a part's own list reads it back. */
+export type SizeKey = number & { readonly [SIZE_KEY]: true };
+/** A foot's place in `made.feet`. */
+export type FootKey = number & { readonly [FOOT_KEY]: true };
+/** A bolt's place in `made.bolts`. */
+export type BoltKey = number & { readonly [BOLT_KEY]: true };
+
+/** A bar's section, as its list holds it; `NO_KEY` for a bar with none. */
+export const barSizeKey = (bars: SteelBars, i: number): SizeKey => bars.size[i] as SizeKey;
+/** A small part's own bolt, as its list holds it; `NO_KEY` for a part with none. */
+export const spotBoltKey = (spots: SteelSpots, i: number): BoltKey => spots.bolt[i] as BoltKey;
 
 const END_CODES: Readonly<Record<Exclude<LegEnd, 'middle'>, number>> = {
   front: 1,
@@ -117,44 +143,6 @@ export function legEndOf(code: number): { readonly end: LegEnd; readonly mid: nu
   return end === undefined ? null : { end, mid: 0 };
 }
 
-/** Why a foot cannot stand where its line puts it (§7.1 rule 4, §14 rows 1-20). */
-export type SteelClash =
-  | 'thing'
-  | 'opening'
-  | 'edge'
-  | 'drain'
-  | 'joint'
-  | 'house_end'
-  | 'keep_free'
-  | 'safety'
-  | 'walk';
-
-/** What the maker says of a row besides its parts: each one a fact a screen or a list names. */
-export type SteelNote =
-  /** A line moved off a thing, by `by` metres along the row. */
-  | { readonly kind: 'moved'; readonly line: number; readonly why: SteelClash; readonly by: number }
-  /** No free place within the rule: the leg is marked and `E02` asks. */
-  | {
-      readonly kind: 'stuck';
-      readonly line: number;
-      readonly end: number;
-      readonly why: SteelClash;
-    }
-  /** A run of bars past `runM`: offered as two rows split at `at`, metres along the row. */
-  | { readonly kind: 'run_long'; readonly at: number }
-  /** A column stub near a foot, offered as the foot with a cap. */
-  | { readonly kind: 'stub'; readonly line: number; readonly end: number; readonly thing: string }
-  /** Beams below: along the row or wider than the span, a spreader beam an engineer draws. */
-  | { readonly kind: 'beams_along' | 'beams_apart' | 'beams_unknown' }
-  /** The frame names no section for a part the row needs. */
-  | { readonly kind: 'no_size'; readonly part: string }
-  /** Held by bolts, but the panel names no hole spacing: purlins stand at the clamp share. */
-  | { readonly kind: 'no_holes' }
-  /** A row no maker of this build makes (a sloped roof's frame, until it lands). */
-  | { readonly kind: 'not_made' }
-  /** A hand line that no longer stands under the panels. */
-  | { readonly kind: 'line_off'; readonly line: number };
-
 /** One table's lines and what a screen reads of it. */
 export interface SteelRowMade {
   /** The panel rows of this table, the one that leads first (a table of two ways holds two). */
@@ -162,13 +150,13 @@ export interface SteelRowMade {
   /** Its place in the rows of the answer: the `row` of each of its parts. */
   readonly index: number;
   /** The frame it is made on, by id. */
-  readonly frame: string;
+  readonly frame: SteelFrameId;
   readonly bars: readonly [number, number];
   readonly spots: readonly [number, number];
   /** Each leg line, metres along the row from its first panel edge, in order; on a tent, side 0's. */
   readonly lines: readonly number[];
   /** The hand's id of each line, where a hand wrote them down. */
-  readonly ids: readonly (string | null)[];
+  readonly ids: readonly (PartId | null)[];
   /** Distances between neighbouring lines of one run. */
   readonly spans: readonly number[];
   readonly legs: number;
@@ -181,18 +169,19 @@ export interface SteelRowMade {
 export interface SteelBars {
   readonly count: number;
   readonly kind: Uint8Array;
-  /** Into `sizes`; `NO_KEY`: no section (a shield strip). */
+  /** Into `sizes`; `NO_KEY`: no section (a shield strip, a sag rod). */
   readonly size: Uint16Array;
   readonly from: Float32Array;
   readonly to: Float32Array;
   /**
    * The way the section's height stands. A section with an open side (a C's lips, a U, a Z, a hat, an
-   * angle) opens toward `(to − from) × up`: a purlin's toward the top of the slope (§7.1 rule 11).
+   * angle) opens toward `(to − from) × up`: a purlin's toward the top of the slope, so water runs out.
    */
   readonly up: Float32Array;
   /** Its length, worked out before the points were cut to 32 bits: the saw reads this. */
   readonly long: Float32Array;
-  readonly row: Uint16Array;
+  /** The table, by its place in the answer: a site has no size ceiling, so 32 bits. */
+  readonly row: Uint32Array;
   readonly line: Uint16Array;
   readonly end: Uint8Array;
 }
@@ -214,7 +203,12 @@ export interface SteelSpots {
   readonly long: Float32Array;
   /** An end clamp: −1 or 1, the side its panel lies on along `along`; else 0. */
   readonly side: Int8Array;
-  readonly row: Uint16Array;
+  /**
+   * Into `bolts`: the bolt the part's joint is fastened with — a person's, where they set one for its
+   * place; `NO_KEY` for a part no bolt holds (a mat, a plate, an earth point).
+   */
+  readonly bolt: Uint16Array;
+  readonly row: Uint32Array;
   readonly line: Uint16Array;
   readonly end: Uint8Array;
 }
@@ -241,7 +235,8 @@ export const steelMovedOf = ({ bars, spots }: SteelMade): ArrayBuffer[] =>
 export interface SpotMore {
   readonly long?: number;
   readonly side?: number;
-  readonly key?: number;
+  readonly key?: SizeKey | FootKey | BoltKey;
+  readonly bolt?: BoltKey;
   readonly line?: number;
   readonly end?: number;
 }
@@ -262,11 +257,13 @@ export interface SteelPieces {
     end?: number,
   ): number;
   spot(kind: SteelSpotKind, at: V3, up: V3, along: V3, more?: SpotMore): number;
-  footKey(foot: SteelFoot): number;
-  boltKey(bolt: SteelBolt): number;
-  sizeKey(size: SteelSize): number;
+  footKey(foot: SteelFoot): FootKey;
+  boltKey(bolt: SteelBolt): BoltKey;
+  sizeKey(size: SteelSize): SizeKey;
   /** How many bars and spots stand so far: a table's range starts here. */
   counts(): { readonly bars: number; readonly spots: number };
+  /** Drops every part made since `counts` gave `to`: a table its maker failed on leaves none behind. */
+  backTo(to: { readonly bars: number; readonly spots: number }): void;
   made(rows: readonly SteelRowMade[]): SteelMade;
 }
 

@@ -12,16 +12,22 @@ import {
 import { type RowSurface, rowSurfaceOf } from './panel-stand';
 import type { PanelKind, PanelRow } from './panels';
 import { upOn } from './roof-cuts';
-import type { RoofScene } from './roof-scene';
+import type { RoofScene, SceneFace } from './roof-scene';
 import type { SteelFrame, SteelRow, StudioSteel } from './steel';
-import { minus3, plus3, type SteelTable, times3, type V3 } from './steel-maker';
-import type { SteelBand, SteelRowAsk, SteelSideAsk } from './steel-maker-input';
+import { minus3, plus3, type SteelNote, type SteelTable, times3, type V3 } from './steel-maker';
+import {
+  bandDeepOf,
+  bandWideOf,
+  type SteelBand,
+  type SteelRowAsk,
+  type SteelSideAsk,
+} from './steel-maker-input';
 
 /**
- * Each table of panels as the steel maker reads it (`T-M05-005`, §7.1 rule 1), from the app's own
- * reading of a row (`rowLayOf`, `rowSurfaceOf`): a row's sides in its own ways, from the low-left
- * corner of its panels' back; two rows saved as one table of two ways become one table, the first in
- * the design leading.
+ * Each table of panels as the steel maker reads it (`T-M05-005`), from the app's own reading of a row
+ * (`rowLayOf`, `rowSurfaceOf`): a row's sides in its own ways, from the low-left corner of its panels'
+ * back. Two rows that stand as one table of two ways (`tableFrontOf`) become one table, the row in
+ * front leading: its frame and its hand make the table.
  */
 
 const v3 = (way: Way): V3 => [way.east, way.north, way.up];
@@ -46,13 +52,23 @@ function cornerOf({ row, lay, surface }: Laid, side: RowSide): V3 {
   const square = side.off.east * out.east + side.off.north * out.north + side.off.up * out.up;
   const over = (row.low.metres + lay.riseM / 2 + square) / Math.max(out.up, 1e-6);
   const middle: V3 = [east, north, upOn(surface.deck, { east, north }) + over];
-  const wide = lay.across * lay.size.alongM + (lay.across - 1) * lay.gapM;
-  const deep = lay.tiers * lay.size.upM + (lay.tiers - 1) * lay.gapM;
+  const wide = bandWideOf(lay);
+  const deep = bandDeepOf(lay);
   return minus3(middle, plus3(times3(v3(side.along), wide / 2), times3(v3(side.up), deep / 2)));
+}
+
+const MM = 1_000;
+
+/** Where a clamp may hold the panel, from its datasheet; `null` until both ends of its range are known. */
+function clampOf({ spec }: PanelKind): SteelBand['clamp'] {
+  const { clampFromMm: from, clampToMm: to } = spec;
+  if (from === undefined || from === null || to === undefined || to === null) return null;
+  return { fromM: from / MM, toM: to / MM, shortSide: spec.clampShortSide === true };
 }
 
 function bandOf(laid: Laid, side: number, at: { x: number; s: number }): SteelBand {
   const { row, lay, kind } = laid;
+  const holes = kind.spec.holeSpacingMm;
   const perSide = row.across * row.up;
   const filled = new Set(
     filledCells(row)
@@ -67,7 +83,8 @@ function bandOf(laid: Laid, side: number, at: { x: number; s: number }): SteelBa
     tiers: row.up,
     filled,
     panelKg: kind.spec.weightKg,
-    holeSpacingM: null,
+    holeSpacingM: holes === undefined || holes === null ? null : holes / MM,
+    clamp: clampOf(kind),
   };
 }
 
@@ -106,6 +123,12 @@ function laidOf(
   return { row, kind, roof, surface, lay: rowLayOf(row, size, surface.ground) };
 }
 
+/** The side of its roof a row lies on, as the model draws it; `null` on a flat roof. */
+function faceOf(scene: Pick<RoofScene, 'faces'>, { roof, surface }: Laid): SceneFace | null {
+  if (surface.side === null) return null;
+  return scene.faces.filter((face) => face.roof === roof)[surface.side] ?? null;
+}
+
 const frameOf = (steel: StudioSteel, own: SteelRow): SteelFrame | undefined =>
   steel.frames.find((frame) => frame.id === own.frame);
 
@@ -120,6 +143,18 @@ function tablesOf(rows: readonly PanelRow[], kinds: readonly PanelKind[]): Map<s
   return behindOf;
 }
 
+/**
+ * The back row's own frame or hand, which a table its front row leads does not use: the front row's
+ * hand holds every change of the table, so any hand on the back row is never read.
+ */
+function backNotes(own: SteelRow, back: SteelRow | undefined): SteelNote[] {
+  if (back === undefined) return [];
+  const notes: SteelNote[] = [];
+  if (back.frame !== own.frame) notes.push({ kind: 'back_own', row: back.row, what: 'frame' });
+  if (back.hand !== undefined) notes.push({ kind: 'back_own', row: back.row, what: 'hand' });
+  return notes;
+}
+
 /** One table's ask; `null` where its row, panel, roof or frame is gone. */
 function askOf(
   document: StudioDocument,
@@ -128,6 +163,7 @@ function askOf(
     readonly own: SteelRow | undefined;
     readonly row: PanelRow | undefined;
     readonly back: PanelRow | undefined;
+    readonly backOwn: SteelRow | undefined;
   },
   steel: StudioSteel,
   index: number,
@@ -147,6 +183,8 @@ function askOf(
     sides: sidesOf(laid, behind),
     frame,
     hand: own.hand ?? null,
+    face: faceOf(scene, laid),
+    notes: behind === null ? [] : backNotes(own, table.backOwn),
   };
 }
 
@@ -175,7 +213,13 @@ export function steelAsksOf(
   const byId = new Map(rows.map((row) => [row.id, row]));
   const asks: SteelRowAsk[] = [];
   for (const id of order) {
-    const table = { own: steelOf.get(id), row: byId.get(id), back: behindOf.get(id) };
+    const back = behindOf.get(id);
+    const table = {
+      own: steelOf.get(id),
+      row: byId.get(id),
+      back,
+      backOwn: back === undefined ? undefined : steelOf.get(back.id),
+    };
     const ask = askOf(document, scene, table, steel, asks.length);
     if (ask !== null) asks.push(ask);
   }

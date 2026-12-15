@@ -1,21 +1,30 @@
 import {
+  NO_KEY,
   OVERHEAD_BARS,
   pointOf,
   type SteelMade,
   type SteelPieces,
   type SteelRowMade,
+  sizeB,
+  sizeH,
+  unit3,
+  type V3,
 } from './steel-maker';
 import { blocksJoined, type RowFall } from './steel-maker-blocks';
 import { frameSteel, type TableMade } from './steel-maker-frame';
 import { floorAt, type SteelRowAsk, type SteelSite } from './steel-maker-input';
 import { lowSteel } from './steel-maker-low';
+import { pergolaSteel } from './steel-maker-pergola';
 import { steelPiecesOf } from './steel-maker-pieces';
+import { roofSteel } from './steel-maker-roof';
+import { type RoofPlans, roofPlansOf } from './steel-maker-roof-plans';
 
 /**
- * The steel of every table asked (`T-M05-005`, §7), each by the maker of its hold: a tilted frame on
- * legs, a low frame held by weight, or a sloped roof's own frame. Blocks that would touch join last,
- * across rows, and each table learns the lowest steel over its floor (the free height under a
- * walk-under frame, knees counted).
+ * The steel of every table asked (`T-M05-005`), each by the maker of its hold: a tilted frame on legs,
+ * a low frame held by weight, a pergola, or a sloped roof's own frame. What spans rows — a pergola's
+ * posts, a cable frame's anchors, an in-roof kit's block — is planned once before. Blocks that would
+ * touch join last, across rows, and each table learns the lowest steel over its floor, to the steel's
+ * underside (the free height under a walk-under frame, knees counted).
  */
 
 /** A table no maker of this build makes. */
@@ -27,8 +36,21 @@ const NOT_MADE: TableMade = {
   notes: [{ kind: 'not_made' }],
 };
 
-/** The maker of a table, by how its row is held. A sloped roof's frame (`flat_on`) joins here. */
-function tableSteel(pieces: SteelPieces, site: SteelSite, ask: SteelRowAsk): TableMade {
+/** The frames whose own maker decides, whatever the row's hold. */
+const BY_FRAME: ReadonlySet<string> = new Set(['cable', 'railless', 'in_roof']);
+
+/** The maker of a table, by its frame where that decides, else by how its row is held. */
+function tableSteel(
+  pieces: SteelPieces,
+  site: SteelSite,
+  ask: SteelRowAsk,
+  plans: RoofPlans,
+): TableMade {
+  if (ask.hold === 'walk_under' && ask.frame.ready === 'pergola')
+    return pergolaSteel(pieces, site, ask, plans.pergolas);
+  // A cable frame holds a low frame on a cover as well as a row lying on a sloped roof; rail-less and
+  // in-roof say so themselves where a row does not lie on a roof they take.
+  if (BY_FRAME.has(ask.frame.ready)) return roofSteel(pieces, site, ask, plans);
   switch (ask.hold) {
     case 'blocks':
     case 'bolted':
@@ -36,12 +58,31 @@ function tableSteel(pieces: SteelPieces, site: SteelSite, ask: SteelRowAsk): Tab
       return frameSteel(pieces, site, ask);
     case 'weights':
       return lowSteel(pieces, site, ask);
+    case 'flat_on':
+      return roofSteel(pieces, site, ask, plans);
     default:
       return NOT_MADE;
   }
 }
 
-/** The lowest steel over the floor under it, of one table's bars. */
+/**
+ * How far a bar's section reaches below its middle line: half its height along `up` and half its
+ * width square to that, each as far as it points down. A bar with no section reaches nowhere.
+ */
+function underOf(made: SteelMade, i: number, from: V3, to: V3): number {
+  const size = made.sizes[made.bars.size[i] as number];
+  if ((made.bars.size[i] as number) === NO_KEY || size === undefined) return 0;
+  const up = unit3(pointOf(made.bars.up, i));
+  const way = unit3([to[0] - from[0], to[1] - from[1], to[2] - from[2]]);
+  const side = unit3([
+    way[1] * up[2] - way[2] * up[1],
+    way[2] * up[0] - way[0] * up[2],
+    way[0] * up[1] - way[1] * up[0],
+  ]);
+  return (Math.abs(up[2]) * sizeH(size) + Math.abs(side[2]) * sizeB(size)) / 2;
+}
+
+/** The lowest steel over the floor under it, of one table's bars: to each bar's underside. */
 function lowestOf(made: SteelMade, site: SteelSite, ask: SteelRowAsk, row: SteelRowMade) {
   const { bars } = made;
   const deck = ask.sides[0]?.table.deck;
@@ -49,8 +90,10 @@ function lowestOf(made: SteelMade, site: SteelSite, ask: SteelRowAsk, row: Steel
   let lowest: number | null = null;
   for (let i = row.bars[0]; i < row.bars[1]; i++) {
     if (!OVERHEAD_BARS.has(bars.kind[i] as number)) continue;
-    for (const p of [pointOf(bars.from, i), pointOf(bars.to, i)]) {
-      const over = p[2] - floorAt(site.roofs[ask.roof], deck, p[0], p[1]);
+    const [from, to] = [pointOf(bars.from, i), pointOf(bars.to, i)];
+    const under = underOf(made, i, from, to);
+    for (const p of [from, to]) {
+      const over = p[2] - under - floorAt(site.roofs[ask.roof], deck, p[0], p[1]);
       if (lowest === null || over < lowest) lowest = over;
     }
   }
@@ -71,11 +114,12 @@ function fallsOf(site: SteelSite, asks: readonly SteelRowAsk[]) {
 /** Every table's steel, in the order asked: the rows in sight first, where the asker put them first. */
 export function steelMadeOf(site: SteelSite, asks: readonly SteelRowAsk[]): SteelMade {
   const pieces = steelPiecesOf();
+  const plans = roofPlansOf(site, asks);
   const rows: SteelRowMade[] = [];
   for (const ask of asks) {
     pieces.row(ask.index);
     const start = pieces.counts();
-    const table = tableSteel(pieces, site, ask);
+    const table = tableSteel(pieces, site, ask, plans);
     const end = pieces.counts();
     rows.push({
       rows: ask.rows,

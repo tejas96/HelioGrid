@@ -1,3 +1,4 @@
+import type { EdgeStripRule } from '../format/steel-facts';
 import type { StudioDocument } from './document';
 import { holdsFor } from './panel-holds';
 import { roofMountingOf } from './panel-room';
@@ -16,13 +17,14 @@ import { SPAN_SLACK_M } from './steel-maker-lines';
 import { steelSiteOf } from './steel-maker-site';
 
 /**
- * One ask of the steel, as the studio's worker lane answers it (`T-M05-005`, §4): the steel of the
- * design's rows — or of the rows in sight first, then all — the weight on each foot and the checker's
- * marks; for all rows, the cut plan and the parts list too. Steel is worked out, never stored.
+ * One ask of the steel, as the studio's worker lane answers it (`T-M05-005`): the steel of the
+ * design's rows — every row, or only the rows in sight — the weight on each foot and the checker's
+ * marks; for every row, the cut plan and the parts list too. Steel is worked out, never stored.
  */
 
 export interface SteelAsk {
-  readonly document: StudioDocument;
+  /** The design: the maker never reads its stored steel, only `steel` beside it. */
+  readonly document: Omit<StudioDocument, 'steel'>;
   readonly facts: RoofFacts;
   /** The site's latitude: which way a slope that faces nowhere yet looks. */
   readonly latitude: number;
@@ -30,33 +32,49 @@ export interface SteelAsk {
   readonly steel: StudioSteel;
   /** Only these rows, in this order: the rows in sight. Absent: every row, with the list. */
   readonly rows?: readonly string[];
-  /** The free height the market asks under a walk-under frame (India 2.44 m); `null`: none. */
+  /** The free height the market asks under a walk-under frame (its pack's `walkUnderFreeM`); `null`: none. */
   readonly walkUnderFreeM: number | null;
   /** The longest piece a person can carry up, where a person said. */
   readonly carryM?: number;
+  /** The market's strip along a roof's edges where the wind pulls hardest (`edgeStrip` of its pack). */
+  readonly edgeStrip?: EdgeStripRule | null;
 }
 
-export interface SteelAnswer {
+interface SteelAnswered {
   readonly made: SteelMade;
   readonly feet: readonly SteelFootLoad[];
   readonly tables: readonly SteelTableLoad[];
   readonly faults: readonly SteelFault[];
-  /** For every row only: the parts of some rows are not what to buy. */
-  readonly cuts: readonly SteelCutPlan[] | null;
-  readonly list: SteelList | null;
 }
+
+/**
+ * The steel of the rows asked. Only an ask of every row has the cut plan and the parts list: the parts
+ * of some rows are not what to buy.
+ */
+export type SteelAnswer =
+  | (SteelAnswered & { readonly scope: 'sight'; readonly cuts: null; readonly list: null })
+  | (SteelAnswered & {
+      readonly scope: 'all';
+      readonly cuts: readonly SteelCutPlan[];
+      readonly list: SteelList;
+    });
 
 /** The steel of one ask. */
 export function steelAnswerOf(ask: SteelAsk): SteelAnswer {
   const { document, facts, steel } = ask;
   const scene = roofSceneOf(document, facts, roofsWorked(document, facts, ask.latitude));
-  const site = steelSiteOf(document, facts, steel, ask.carryM);
+  const site = {
+    ...steelSiteOf(document, facts, steel, ask.carryM),
+    freeM: ask.walkUnderFreeM,
+    edgeStrip: ask.edgeStrip ?? null,
+  };
   const asks = steelAsksOf(document, scene, steel, ask.rows);
   const made = steelMadeOf(site, asks);
   const { feet, tables } = steelFeetOf(made, asks);
   const holdsOf = (roof: number) => {
     const own = document.roofs[roof];
-    return own === undefined ? [] : holdsFor(roofMountingOf(own), roofSloped(own, facts));
+    const material = site.roofs[roof]?.material ?? 'other';
+    return own === undefined ? [] : holdsFor(roofMountingOf(own), roofSloped(own, facts), material);
   };
   const faults = steelFaultsOf({
     made,
@@ -66,7 +84,9 @@ export function steelAnswerOf(ask: SteelAsk): SteelAnswer {
     walkUnderFreeM: ask.walkUnderFreeM,
     holdsOf,
   });
-  const cuts = ask.rows === undefined ? steelCutsOf(made, steel.frames) : null;
-  const list = cuts === null ? null : steelListOf(made, steel.frames, cuts, asks);
-  return { made, feet, tables, faults, cuts, list };
+  if (ask.rows !== undefined)
+    return { scope: 'sight', made, feet, tables, faults, cuts: null, list: null };
+  const cuts = steelCutsOf(made, steel.frames);
+  const list = steelListOf(made, steel.frames, cuts, asks);
+  return { scope: 'all', made, feet, tables, faults, cuts, list };
 }

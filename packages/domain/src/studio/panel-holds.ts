@@ -3,7 +3,7 @@ import type { GroundPoint } from './ground';
 import type { KnownHold, RowDraft } from './panel-layout';
 import { panelSizeOf, panelsInRows } from './panel-rows';
 import type { PanelHold, PanelKind } from './panels';
-import type { RoofMounting } from './roof-material';
+import type { RoofMaterial, RoofMounting } from './roof-material';
 
 /**
  * How a roof holds its panels (`T-M05-004`): the ways its material allows, the first one the start.
@@ -24,9 +24,21 @@ const FLAT_HOLDS: Readonly<Record<RoofMounting, readonly KnownHold[]>> = {
   none: [],
 };
 
-/** The ways a roof may hold its panels, the first one its start. */
-export const holdsFor = (mounting: RoofMounting, sloped: boolean): readonly KnownHold[] =>
-  sloped && mounting !== 'none' ? ['flat_on'] : FLAT_HOLDS[mounting];
+/**
+ * The ways a roof may hold its panels, the first one its start, by its mounting family and its own
+ * material: a stone slab is never drilled (it takes little bending), and a roof garden's plants need
+ * its floor, so on a slope nothing lies on it — an engineer draws its frame. A roof of `other` passes
+ * the material a person said it is like, where they said.
+ */
+export function holdsFor(
+  mounting: RoofMounting,
+  sloped: boolean,
+  material: RoofMaterial,
+): readonly KnownHold[] {
+  if (material === 'roof_garden' && sloped) return [];
+  const holds = sloped && mounting !== 'none' ? (['flat_on'] as const) : FLAT_HOLDS[mounting];
+  return material === 'stone_slab' ? holds.filter((hold) => hold !== 'bolted') : holds;
+}
 
 /** A roof that slopes less than this is as good as level. */
 const LEVEL_DEG = 1;
@@ -39,9 +51,10 @@ export const liesOnSlope = (hold: PanelHold, slopeDeg: number): boolean =>
 export function holdOn(
   mounting: RoofMounting,
   sloped: boolean,
+  material: RoofMaterial,
   asked: PanelHold | null,
 ): KnownHold | null {
-  const holds = holdsFor(mounting, sloped);
+  const holds = holdsFor(mounting, sloped, material);
   return holds.find((hold) => hold === asked) ?? holds[0] ?? null;
 }
 

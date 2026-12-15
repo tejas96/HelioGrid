@@ -11,7 +11,12 @@ import { movedIn, type Plane, planeOf } from './roof-cuts';
 import type { FaceEdge } from './roof-faces';
 import { carvedOutOf, roofKindOf } from './roof-kind';
 import { type RoofFacts, roofMaterialNow, roofShapeNow } from './roof-levels';
-import { isRoofFixedLike, materialMounting, type RoofMounting } from './roof-material';
+import {
+  isRoofFixedLike,
+  materialMounting,
+  type RoofMaterial,
+  type RoofMounting,
+} from './roof-material';
 import { parapetInM, parapetNow } from './roof-open-edges';
 import { farFromEdge } from './roof-polygons';
 import type { SceneFace } from './roof-scene';
@@ -43,6 +48,8 @@ export interface RoofRooms {
   readonly roof: number;
   readonly on: string;
   readonly mounting: RoofMounting;
+  /** What it is made of: some materials take fewer holds than their family (`holdsFor`). */
+  readonly material: RoofMaterial;
   readonly none: RoofTakesNone | null;
   readonly rooms: readonly PanelRoom[];
 }
@@ -64,7 +71,9 @@ export function startHoldOf(
 ): KnownHold | null {
   const roof = document.roofs.find(({ id }) => id === on);
   const asked = document.panels?.setups.find((setup) => setup.on === on)?.hold ?? null;
-  return roof === undefined ? null : holdOn(roofMountingOf(roof), sloped, asked);
+  return roof === undefined
+    ? null
+    : holdOn(roofMountingOf(roof), sloped, roofMaterialNow(roof), asked);
 }
 
 /** The rooms asked for otherwise than the roofs are now. */
@@ -198,6 +207,7 @@ export function panelRoomsOf(design: RoomInput, as: RoomsAs = {}): readonly Roof
         roof: index,
         on: roof.id,
         mounting: roofMountingOf(roof),
+        material: roofMaterialNow(roof),
         none,
         rooms: none === null ? roomsOn(input, index, roof) : [],
       },

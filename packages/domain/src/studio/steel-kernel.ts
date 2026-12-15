@@ -10,6 +10,7 @@ export {
   steelCornersOf,
 } from './steel-corners';
 export {
+  cutMmOf,
   cutPlanOf,
   type SteelCutPattern,
   type SteelCutPlan,
@@ -22,11 +23,20 @@ export {
   type SteelCheckInput,
   type SteelFault,
   type SteelFaultKind,
+  type SteelWalkFault,
   steelFaultsOf,
 } from './steel-faults';
 export { type SteelFootLoad, type SteelTableLoad, steelFeetOf } from './steel-feet';
 export { type HoleSide, type SteelHole, steelHolesOf } from './steel-holes';
-export { barKg, CLEAT_M, JOIN_PLATE_M, type SteelList, spotKg, steelListOf } from './steel-list';
+export {
+  barKg,
+  CLEAT_M,
+  JOIN_PLATE_M,
+  type SteelList,
+  type SteelListSection,
+  spotKg,
+  steelListOf,
+} from './steel-list';
 export * from './steel-maker';
 export { steelMadeOf } from './steel-maker-all';
 export { type SteelAnswer, type SteelAsk, steelAnswerOf } from './steel-maker-answer';

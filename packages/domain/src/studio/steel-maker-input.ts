@@ -1,13 +1,18 @@
+import type { EdgeStripRule } from '../format/steel-facts';
+import { type GroundBox, type GroundPoint, ringBox } from './ground';
 import type { PanelSize } from './panel-rows';
 import type { PanelRow } from './panels';
 import { type Plane, upOn } from './roof-cuts';
-import type { SteelFrame, SteelHand } from './steel';
-import type { SteelClash, SteelTable, V3 } from './steel-maker';
+import type { RoofMaterial, RoofShape } from './roof-material';
+import type { SceneFace } from './roof-scene';
+import { distanceToSegment, pointInside } from './roof-shape';
+import type { SteelFloor, SteelFrame, SteelHand } from './steel';
+import type { SteelClash, SteelNote, SteelTable, V3 } from './steel-maker';
 
 /**
- * What the steel maker reads (`T-M05-005`, §7): each roof as the feet meet it — its outline and walls,
+ * What the steel maker reads (`T-M05-005`): each roof as the feet meet it — its outline and walls,
  * what stands on it, its floor — and each table of panels in its own ways. `steel-maker-site.ts`
- * builds them from a design; the maker reads nothing else.
+ * builds the roofs and `steel-maker-asks.ts` the tables from a design; the maker reads nothing else.
  */
 
 /** A point seen from above: east and north. */
@@ -19,8 +24,8 @@ export interface SteelKeepOff {
   /** An area's corners; with `apart`, a line through its points that a foot keeps `apart` from. */
   readonly ring: readonly P2[];
   readonly apart?: number;
-  /** A box round it, for the quick test: west, south, east, north. */
-  readonly box: readonly [number, number, number, number];
+  /** A box round it, for the quick test. */
+  readonly box: GroundBox;
   /** The thing it is, by id. */
   readonly id?: string;
   /** A thing's height, and how high its lid stands when it swings open (a hatch): for the checker. */
@@ -44,7 +49,7 @@ export interface SteelRoofSite {
   /** For each side, how far its wall's inner face stands in from the outline (0: an open edge). */
   readonly sideIn: readonly number[];
   readonly keepOff: readonly SteelKeepOff[];
-  /** Column stubs: offered as a foot with a cap when one stands near (§7.1 rule 10). */
+  /** Column stubs: offered as a foot with a cap when one stands near. */
   readonly stubs: readonly { readonly id: string; readonly ring: readonly P2[] }[];
   readonly fall: SteelFall | null;
   /** The beams below a slab, as a person marked them; `null`: not known. */
@@ -53,12 +58,23 @@ export interface SteelRoofSite {
   readonly onBeams: boolean;
   /** Tape corners a person chose: where the tape starts, and a point it runs toward. */
   readonly starts: readonly { readonly at: P2; readonly toward: P2 }[];
+  /** What it is made of; a roof of `other`, what a person said it is like (`floors[].like`). */
+  readonly material: RoofMaterial;
+  readonly shape: RoofShape;
+  /** What a person said of its floor and of each of its sides: a sloped roof's ribs, rafters, purlins. */
+  readonly floors: readonly SteelFloor[];
+  /** How high its walls stand over the ground: the edge strip is no wider. */
+  readonly wallM: number;
 }
 
 export interface SteelSite {
   readonly roofs: readonly SteelRoofSite[];
   /** The longest piece a person can carry up: no bar is longer. */
   readonly carryM?: number;
+  /** The free height asked under a walk-under frame or a pergola (India 2.44 m); absent: the frame's own. */
+  readonly freeM?: number | null;
+  /** The market's strip along a roof's edges where the wind pulls hardest; absent: its code names none. */
+  readonly edgeStrip?: EdgeStripRule | null;
 }
 
 /** One band of a table: a row's panels, where they stand in the table's own ways. */
@@ -75,6 +91,15 @@ export interface SteelBand {
   readonly panelKg: number | null;
   /** The panel's mounting holes apart, along its long side; `null`: not known. */
   readonly holeSpacingM: number | null;
+  /**
+   * Where a clamp may hold the panel on its clamped edge, metres from its corner, and whether its
+   * maker allows clamps on its short side; `null`: not known (rail-less and cable frames ask it first).
+   */
+  readonly clamp: {
+    readonly fromM: number;
+    readonly toM: number;
+    readonly shortSide: boolean;
+  } | null;
 }
 
 /** One side of a table: its ways and its bands, the lead row's first. */
@@ -98,65 +123,72 @@ export interface SteelRowAsk {
   readonly sides: readonly SteelSideAsk[];
   readonly frame: SteelFrame;
   readonly hand: SteelHand | null;
+  /** The side of its roof the table lies on, as the 3D model draws it; `null` on a flat roof. */
+  readonly face: SceneFace | null;
+  /** What the table says before any maker: the back row's own frame or hand, which it does not use. */
+  readonly notes?: readonly SteelNote[];
 }
 
-/** Whether a point lies inside a ring. */
-export function inRing(ring: readonly P2[], e: number, n: number): boolean {
-  let inside = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [xi, yi] = ring[i] as P2;
-    const [xj, yj] = ring[j] as P2;
-    if (yi > n !== yj > n && e < ((xj - xi) * (n - yi)) / (yj - yi) + xi) inside = !inside;
-  }
-  return inside;
+/** A ring seen from above as the ground's own points, read once a ring. */
+const grounds = new WeakMap<readonly P2[], readonly GroundPoint[]>();
+export function groundRing(ring: readonly P2[]): readonly GroundPoint[] {
+  const known = grounds.get(ring);
+  if (known !== undefined) return known;
+  const made = ring.map(([east, north]) => ({ east, north }));
+  grounds.set(ring, made);
+  return made;
 }
 
-/** How far a point stands from the segment `a`–`b`. */
-export function toSegment(a: P2, b: P2, e: number, n: number): number {
-  const dx = b[0] - a[0];
-  const dy = b[1] - a[1];
-  const t = Math.max(
-    0,
-    Math.min(1, ((e - a[0]) * dx + (n - a[1]) * dy) / (dx * dx + dy * dy || 1)),
+/** Whether a point lies inside a ring; on its side is outside (`pointInside`). */
+export const inRing = (ring: readonly P2[], e: number, n: number): boolean =>
+  pointInside({ east: e, north: n }, groundRing(ring));
+
+/** How far a point stands from the segment `a`–`b` (`distanceToSegment`). */
+export const toSegment = (a: P2, b: P2, e: number, n: number): number =>
+  distanceToSegment(
+    { east: e, north: n },
+    { east: a[0], north: a[1] },
+    { east: b[0], north: b[1] },
   );
-  return Math.hypot(e - a[0] - t * dx, n - a[1] - t * dy);
-}
 
 /** How far a point stands from a ring's sides (`closed`) or from a line through its points. */
 export function toRing(ring: readonly P2[], e: number, n: number, closed = true): number {
+  const points = groundRing(ring);
+  const at = { east: e, north: n };
   let best = Number.POSITIVE_INFINITY;
-  const first = closed ? 0 : 1;
-  for (let i = first; i < ring.length; i++) {
-    const a = ring[i === 0 ? ring.length - 1 : i - 1] as P2;
-    best = Math.min(best, toSegment(a, ring[i] as P2, e, n));
+  for (let i = closed ? 0 : 1; i < points.length; i++) {
+    const a = points[i === 0 ? points.length - 1 : i - 1] as GroundPoint;
+    best = Math.min(best, distanceToSegment(at, a, points[i] as GroundPoint));
   }
   return best;
 }
 
-/** A box round some points, grown by `by`: west, south, east, north. */
-export function boxOf(points: readonly P2[], by = 0): [number, number, number, number] {
-  let [w, s, e, n] = [Infinity, Infinity, -Infinity, -Infinity];
-  for (const [x, y] of points)
-    [w, s, e, n] = [Math.min(w, x), Math.min(s, y), Math.max(e, x), Math.max(n, y)];
-  return [w - by, s - by, e + by, n + by];
-}
+/** The box round a ring seen from above (`ringBox`). */
+export const ringBoxOf = (ring: readonly P2[]): GroundBox => ringBox(groundRing(ring));
+
+/** Whether a point stands within `reach` of a box. */
+export const nearBox = (box: GroundBox, e: number, n: number, reach: number): boolean =>
+  e >= box.west - reach &&
+  e <= box.east + reach &&
+  n >= box.south - reach &&
+  n <= box.north + reach;
 
 function keptOff(off: SteelKeepOff, e: number, n: number, half: number): boolean {
   const reach = half + (off.apart ?? 0);
-  const [w, s, east, north] = off.box;
-  if (e < w - reach || e > east + reach || n < s - reach || n > north + reach) return false;
+  if (!nearBox(off.box, e, n, reach)) return false;
   if (off.apart !== undefined) return toRing(off.ring, e, n, false) < reach;
   return inRing(off.ring, e, n) || toRing(off.ring, e, n) < half;
 }
 
 /** Past the roof's edge, or nearer its wall than a foot's half. */
 function pastEdge(roof: SteelRoofSite, e: number, n: number, half: number): boolean {
-  if (!inRing(roof.ring, e, n)) return true;
-  const { ring } = roof;
+  const ring = groundRing(roof.ring);
+  const at = { east: e, north: n };
+  if (!pointInside(at, ring)) return true;
   for (let i = 0; i < ring.length; i++) {
-    const a = ring[i] as P2;
-    const b = ring[(i + 1) % ring.length] as P2;
-    if (toSegment(a, b, e, n) < half + (roof.sideIn[i] ?? 0)) return true;
+    const b = ring[(i + 1) % ring.length] as GroundPoint;
+    if (distanceToSegment(at, ring[i] as GroundPoint, b) < half + (roof.sideIn[i] ?? 0))
+      return true;
   }
   return false;
 }
@@ -169,6 +201,37 @@ export function clashAt(roof: SteelRoofSite, at: V3, half: number): SteelClash |
   const [e, n] = at;
   for (const off of roof.keepOff) if (keptOff(off, e, n, half)) return off.why;
   return pastEdge(roof, e, n, half) ? 'edge' : null;
+}
+
+/** Upright panels: their long side up the tilt. Sideways panels lie with it along the row. */
+export const isSideways = (band: SteelBand): boolean => band.size.alongM > band.size.upM;
+
+/** A band's step along the table from one panel edge to the next: a panel and its gap. */
+export const pitchOf = (band: Pick<SteelBand, 'size' | 'gapM'>): number =>
+  band.size.alongM + band.gapM;
+/** Where a tier of a band starts up the table: its panels' low edge. */
+export const tierLowOf = (band: Pick<SteelBand, 's' | 'size' | 'gapM'>, tier: number): number =>
+  band.s + tier * (band.size.upM + band.gapM);
+/** How deep a band's panels stand up the table, from its low edge to its top. */
+export const bandDeepOf = (band: Pick<SteelBand, 'size' | 'gapM' | 'tiers'>): number =>
+  band.tiers * (band.size.upM + band.gapM) - band.gapM;
+/** How wide a band's panels stand along the table, from its first panel edge to its last. */
+export const bandWideOf = (band: Pick<SteelBand, 'size' | 'gapM' | 'across'>): number =>
+  band.across * pitchOf(band) - band.gapM;
+/** How far a side of a table reaches along it: to the last panel edge of its farthest band. */
+export const sideWideOf = (bands: readonly SteelBand[]): number =>
+  Math.max(0, ...bands.map((band) => band.x + bandWideOf(band)));
+
+/**
+ * The ask a made table came from. Asks are numbered by their place in the list the maker was given;
+ * a list passed on its own may be another, so the number is checked.
+ */
+export function askFor<Ask extends { readonly index: number }>(
+  asks: readonly Ask[],
+  row: { readonly index: number },
+): Ask | undefined {
+  const at = asks[row.index];
+  return at?.index === row.index ? at : asks.find((ask) => ask.index === row.index);
 }
 
 /** How far a point stands along the fall's measure: from a drain, or along the way it falls. */

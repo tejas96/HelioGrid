@@ -193,6 +193,7 @@ export {
   signOffOf,
 } from './sign-off';
 export {
+  type EdgeStripRule,
   STEEL_FACT_GROUPS,
   type SteelBoltStart,
   type SteelFactGroup,

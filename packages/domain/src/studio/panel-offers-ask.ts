@@ -74,7 +74,8 @@ export function lowsOn(
 ): readonly number[] {
   const { panel } = input;
   // Nobody stands a tall frame on blocks or weights alone: a roof that takes no bolt raises no row.
-  const raises = hold === 'walk_under' || holdsFor(rooms.mounting, false).includes('bolted');
+  const raises =
+    hold === 'walk_under' || holdsFor(rooms.mounting, false, rooms.material).includes('bolted');
   const own = (raises ? liftedTo(input, rooms, ask) : null) ?? lowOf(hold, panel);
   if (!raises || (hold !== 'walk_under' && ask.over !== true)) return [own];
   // A lid needs its clear height under the panels; past the highest frame a tank stays uncovered.
@@ -104,7 +105,7 @@ export function otherAsks(
 ): readonly RoofAsk[] {
   // A sloped roof has no thing a row goes over, and no way to keep.
   if (rooms.rooms.some((room) => room.side !== null)) return [];
-  const hold = holdOn(rooms.mounting, false, ask.hold);
+  const hold = holdOn(rooms.mounting, false, rooms.material, ask.hold);
   if (hold === 'flat_on') {
     // An area a person drew says itself how near the edge its panels go.
     const small = panels <= SMALL_PANELS && ask.within === undefined;

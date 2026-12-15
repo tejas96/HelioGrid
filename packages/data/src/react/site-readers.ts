@@ -152,13 +152,20 @@ export interface SitePanelsReader {
   check(input: PanelCheck): Promise<readonly PanelFault[] | null>;
 }
 
+/** The steel could not be worked out: the screen says so, and a new ask tries again. */
+export interface SteelFailed {
+  readonly failed: true;
+}
+export const STEEL_FAILED: SteelFailed = { failed: true };
+
 /**
  * The steel of the rows (`T-M05-005`), off the page's thread: every bar and small part as typed
- * arrays handed over, never copied; the weight on each foot, the checker's marks and, for every row,
- * the cut plan and the parts list. The rows in sight are asked first, then all of them: neither ask
- * passes the other by. `null` where the ask was passed by a newer one of its kind, or failed.
+ * arrays handed over, never copied; the weight on each foot, the checker's marks and, when every row
+ * is asked, the cut plan and the parts list. An ask of the rows in sight goes ahead of an ask of every
+ * row that still waits. `null` where a newer ask of its scope passed it by; `STEEL_FAILED` where the
+ * maker failed. It never rejects.
  */
-export type SiteSteelReader = (input: SteelAsk) => Promise<SteelAnswer | null>;
+export type SiteSteelReader = (input: SteelAsk) => Promise<SteelAnswer | SteelFailed | null>;
 
 /**
  * The site's readers: each drawn roof on the height map, the roofs' sunlight, the scan's fits,
@@ -232,7 +239,13 @@ export const readSiteInPlace: SiteReaders = {
     roofSuns: async (input) => roofSunMapsOf(panelWorkFor(input)),
     check: async (input) => panelsCheckedOf(input),
   },
-  steel: async (input) => steelAnswerOf(input),
+  steel: async (input) => {
+    try {
+      return steelAnswerOf(input);
+    } catch {
+      return STEEL_FAILED;
+    }
+  },
   device: { cores: null, memoryGb: null },
 };
 

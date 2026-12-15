@@ -2,14 +2,17 @@ import { type SteelMade, type SteelRowMade, type SteelSpots, spotCodeOf } from '
 import type { P2 } from './steel-maker-input';
 
 /**
- * Blocks that would touch become one longer block (`T-M05-005`, §7.1 rule 10, §14 rows 12-13): on a
- * level floor any two, a row's own or its neighbour's; on a floor that falls only along the fall,
- * never across it, so a long block never dams the water.
+ * Blocks that would touch become one longer block (`T-M05-005`): on a level floor any two, a row's own
+ * or its neighbour's; on a floor that falls one way, only along the fall, never across it, so a long
+ * block never dams the water; on a floor that falls to drains, never.
  */
 
 /** Two blocks join along the fall only within this turn of it. */
 const ALONG_FALL_COS = Math.cos(Math.PI / 6);
-/** The grid the blocks are found in, m: wider than any block. */
+/**
+ * The least cell of the grid the blocks are found in, m. A block is tested against those in its own
+ * cell and the eight round it, so a cell is never smaller than the longest block.
+ */
 const CELL_M = 1;
 
 /** How a row's floor falls: level, a way seen from above, or to drains. */
@@ -78,8 +81,8 @@ function rootsOf(count: number) {
 }
 
 /** The cells round a block's: its own and its eight neighbours, in a grid wider than any block. */
-const cellsRound = (block: Block): string[] => {
-  const [cx, cy] = [Math.floor(block.e / CELL_M), Math.floor(block.n / CELL_M)];
+const cellsRound = (block: Block, cell: number): string[] => {
+  const [cx, cy] = [Math.floor(block.e / cell), Math.floor(block.n / cell)];
   return [-1, 0, 1].flatMap((dx) => [-1, 0, 1].map((dy) => `${cx + dx}|${cy + dy}`));
 };
 
@@ -87,12 +90,13 @@ const cellsRound = (block: Block): string[] => {
 function groupsOf(blocks: readonly Block[]): Block[][] {
   const roots = rootsOf(blocks.length);
   const cells = new Map<string, number[]>();
+  const size = blocks.reduce((most, block) => Math.max(most, block.long, block.wide), CELL_M);
   blocks.forEach((block, k) => {
-    for (const cell of cellsRound(block)) {
+    for (const cell of cellsRound(block, size)) {
       for (const other of cells.get(cell) ?? [])
         if (joins(blocks[other] as Block, block)) roots.join(k, other);
     }
-    const own = `${Math.floor(block.e / CELL_M)}|${Math.floor(block.n / CELL_M)}`;
+    const own = `${Math.floor(block.e / size)}|${Math.floor(block.n / size)}`;
     cells.set(own, [...(cells.get(own) ?? []), k]);
   });
   const groups = new Map<number, Block[]>();
@@ -102,6 +106,12 @@ function groupsOf(blocks: readonly Block[]): Block[][] {
   });
   return [...groups.values()];
 }
+
+/** How far a block reaches along a way from its middle: its length where it lies that way, its width across. */
+const reachAlong = (block: Block, way: P2): number => {
+  const cos = Math.abs(block.along[0] * way[0] + block.along[1] * way[1]);
+  return (cos * block.long + Math.sqrt(Math.max(0, 1 - cos * cos)) * block.wide) / 2;
+};
 
 /** One long block for a group: from the first block's far end to the last's, along the line they make. */
 function joined(group: readonly Block[]) {
@@ -113,8 +123,8 @@ function joined(group: readonly Block[]) {
   const along: P2 =
     span > 1e-9 ? [(far.e - first.e) / span, (far.n - first.n) / span] : first.along;
   const ats = group.map((block) => (block.e - first.e) * along[0] + (block.n - first.n) * along[1]);
-  const lo = Math.min(...ats.map((t, k) => t - (group[k] as Block).long / 2));
-  const hi = Math.max(...ats.map((t, k) => t + (group[k] as Block).long / 2));
+  const lo = Math.min(...ats.map((t, k) => t - reachAlong(group[k] as Block, along)));
+  const hi = Math.max(...ats.map((t, k) => t + reachAlong(group[k] as Block, along)));
   const mid = (lo + hi) / 2;
   return { at: [first.e + along[0] * mid, first.n + along[1] * mid] as P2, along, long: hi - lo };
 }
@@ -156,6 +166,7 @@ export function blocksJoined(made: SteelMade, fallOf: (row: number) => RowFall):
     along: kept(along, 3),
     long: kept(long),
     side: kept(spots.side),
+    bolt: kept(spots.bolt),
     row: kept(spots.row),
     line: kept(spots.line),
     end: kept(spots.end),

@@ -1,3 +1,4 @@
+import { STEEL_SPAN_M } from '../format/steel-ranges';
 import type {
   BraceWay,
   LegEnd,
@@ -11,6 +12,7 @@ import type {
   SteelPart,
   SteelSize,
 } from './steel';
+import { legEndCode } from './steel-maker';
 
 /**
  * What a person changed on a row by hand (`SteelHand`), as the maker asks it: the size, the foot and
@@ -97,6 +99,75 @@ export function braceStands(
   return own?.on ?? auto;
 }
 
-/** A row's wind shield: its own word, else its frame's (§7.1). */
+/** A row's wind shield: its own word, else its frame's. */
 export const shieldOn = (frame: SteelFrame, hand: SteelHand | null): boolean =>
   hand?.shield ?? frame.shield;
+
+/**
+ * Rules a frame copies from its market's pack, as the pack starts them (`STEEL_FACTS_DEFAULT.rules`):
+ * what a frame saved before the pack named them is read with.
+ */
+export const RULE_STARTS = { footClearM: 0.05, endShareMost: 1 / 3, pieceLeastM: 0.5 } as const;
+
+/** How far a foot keeps from what it must not stand on, beside its own half. */
+export const footClearOf = (frame: SteelFrame): number =>
+  frame.rules.footClearM ?? RULE_STARTS.footClearM;
+/** The most the end past the last leg may hang, as a share of a span. */
+export const endShareMostOf = (frame: SteelFrame): number =>
+  frame.rules.endShareMost ?? RULE_STARTS.endShareMost;
+/** The shortest piece any bar is cut to. */
+export const pieceLeastOf = (frame: SteelFrame): number =>
+  frame.rules.pieceLeastM ?? RULE_STARTS.pieceLeastM;
+
+/** The most a row's bays span along it: the hand's while it writes no lines down, else the frame's. */
+export const rowSpanOf = (ask: { readonly frame: SteelFrame; readonly hand: SteelHand | null }) =>
+  Math.max(
+    (ask.hand?.lines === undefined ? ask.hand?.spanM?.metres : undefined) ?? ask.frame.spanM.metres,
+    STEEL_SPAN_M.min,
+  );
+
+/** A row's typed end length: the hand's while it writes no lines down, else the frame's; `null`: none. */
+export const typedEndOf = (ask: {
+  readonly frame: SteelFrame;
+  readonly hand: SteelHand | null;
+}): number | null =>
+  (ask.hand?.lines === undefined ? ask.hand?.endM?.metres : undefined) ??
+  ask.frame.endM?.metres ??
+  null;
+
+/** The longest piece people can carry up to this roof, where the frame or the ask names one. */
+export function carryOf(frame: SteelFrame, asked: number | undefined): number | null {
+  const most = Math.min(frame.carryM?.metres ?? Infinity, asked ?? Infinity);
+  return Number.isFinite(most) ? most : null;
+}
+
+/** A hand's beam as the lines read it: its two end lines by place in `ids`, the leg end it carries. */
+export interface HandBeam {
+  readonly from: number;
+  readonly to: number;
+  /** The leg end it takes the place of, as `legEndCode` gives it: a middle by its number. */
+  readonly end: number;
+  readonly size: SteelSize;
+}
+
+/** A hand's beams over the lines `ids` names, each from its lower line to its higher; one of a line gone is passed by. */
+export function handBeams(hand: SteelHand | null, ids: readonly (PartId | null)[]): HandBeam[] {
+  const out: HandBeam[] = [];
+  for (const beam of hand?.beams ?? []) {
+    const [a, b] = [ids.indexOf(beam.from), ids.indexOf(beam.to)];
+    if (a < 0 || b < 0 || a === b) continue;
+    const end = legEndCode(beam.end, beam.end === 'middle' ? (beam.mid ?? 0) : 0);
+    out.push({ from: Math.min(a, b), to: Math.max(a, b), end, size: beam.size });
+  }
+  return out;
+}
+
+/** The leg ends of each line a hand's beam carries instead of a leg of its own, by the line's place. */
+export function bareOf(beams: readonly HandBeam[]): Map<number, Set<number>> {
+  const bare = new Map<number, Set<number>>();
+  for (const beam of beams) {
+    for (let i = beam.from + 1; i < beam.to; i++)
+      bare.set(i, new Set([...(bare.get(i) ?? []), beam.end]));
+  }
+  return bare;
+}
