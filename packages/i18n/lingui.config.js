@@ -26,8 +26,8 @@ module.exports = {
   sourceLocale: UI_SOURCE_LOCALE,
   format: 'po',
   // Default orderBy: 'message' compares entry.message, which is EMPTY for every
-  // explicit-id message (<Trans id="English text"/> — THE CONVENTION here, see
-  // packages/i18n/CLAUDE.md). Every comparison returns 0, so the sort is a no-op and
+  // explicit-id message (a descriptor from src/copy/ whose id is the English text — THE
+  // CONVENTION here, see packages/i18n/CLAUDE.md). Every comparison returns 0, so the sort is a no-op and
   // Array#sort stability falls back to extraction-worker collection order, which is
   // non-deterministic once messages span multiple files (@lingui/cli catalog.js
   // orderByMessage). 'messageId' sorts on the id itself, which is always populated —

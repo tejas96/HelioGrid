@@ -6,10 +6,9 @@
   does not compile.
 - **A new colour pair is declared in `src/contrast.ts`** with its floor, in light, dark and field
   mode.
-- NEVER component code (that is `@heliogrid/ui`) or anything product-specific.
 - Consumers read `dist/`: after editing `src/`, run `pnpm --filter @heliogrid/theme build`.
-- The build's outputs are the `package.json` exports, plus `dist/android-res/` (the palette as
-  Android `values` and `values-night`), which the phone's `build.gradle` adds as a resource folder.
+- The build's outputs are the `package.json` exports; `dist/android-res/` (the palette as Android
+  `values` and `values-night`) is also added as a resource folder by the phone's `build.gradle`.
 
 ## Traps
 

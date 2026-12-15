@@ -2,9 +2,7 @@
 
 ## What lives here / what must never live here
 
-- The invariant set is the `run…` calls in `src/run.ts`; each lives in its own file in `src/`. A
-  new invariant is added only for a property no lint rule or type can hold, and its PR says
-  why.
+- The invariant set is the `run…` calls in `src/run.ts`; each lives in its own file in `src/`.
 - Never a fixture factory, a mock, or a helper library. An invariant that needs scaffolding to be
   readable is testing the wrong thing. The shared files are those another check imports; a new
   static invariant reads the tree through `repo-files.ts`.
@@ -14,11 +12,9 @@
 ## Commands
 
 ```
-pnpm --filter @heliogrid/invariants test     # reads the BUILT packages as they stand
-pnpm turbo test                              # builds the packages first (`^build`), then runs
+pnpm --filter @heliogrid/invariants test
+pnpm turbo test
 ```
-
-Both need the test-database prefix (`CLAUDE.md` §5).
 
 ## Local conventions
 

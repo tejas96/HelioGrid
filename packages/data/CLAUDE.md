@@ -4,15 +4,13 @@
 
 - NEVER: UI, navigation or business logic (that is `@heliogrid/domain`); `baseUrl` is passed in.
   Entries: `.` (framework-free), `./react` (React Query adapter), `./react/studio` (the design
-  studio's canvas hook, which asks `@heliogrid/domain/studio-kernel`; its view-model types stay on
-  `./react`, in files that import no kernel file), `./server` (one request-scoped Next context).
+  studio's canvas hook, which asks `@heliogrid/domain/studio-kernel`), `./server` (one
+  request-scoped Next context).
 
 ## Local conventions
 
 - **Repositories are interfaces with factories, and their types are INFERRED from the contract,**
   never hand-written. That is what makes a data-source swap one change for both platforms.
-- **Every hook, feature hooks included, lives in `src/react/`** (`use-health.ts`, not
-  `health/hooks.ts`).
 - **A new repository is one edit**: add it to `createRepositoryRegistry` (`src/composition.ts`);
   apps construct only through `createDataLayer` and `createServerDataContext`.
 - **Every failure leaves this package as a `DataError`.** A repository normalises in its own

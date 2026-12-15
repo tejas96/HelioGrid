@@ -1,7 +1,7 @@
 # @heliogrid/worker — NestJS standalone: durable orchestration and heavy compute
 
-Deps: `architecture.md` §2 apps/worker. Orchestration is Temporal (ADR-0025); the local stack, its
-runbooks and traps are in `infra/temporal/README.md`. No HTTP surface.
+Orchestration is Temporal (ADR-0025); the local stack, its runbooks and traps are in
+`infra/temporal/README.md`. No HTTP surface.
 
 ## Folder shape
 
@@ -17,8 +17,7 @@ src/modules/import/import.phases.ts            the spreadsheet imports' one phas
 
 Model a new area on `modules/platform/` when its steps run here, or on `modules/outbox/` when they
 run in the api beside their data (no activity files, the workflow typed against the contract's
-activity interface, the registration carrying no activities). Add the area's workflows to
-`src/worker.workflows.ts`.
+activity interface, the registration carrying no activities).
 
 ## Commands
 

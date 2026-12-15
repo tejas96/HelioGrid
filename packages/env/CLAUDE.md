@@ -20,7 +20,7 @@ variable always WINS over the file, so CI and the production host are never over
 
 ## Local conventions
 
-- A new variable is a schema edit here plus a line in `.env.example`; neither ever holds a real
+- A new variable is a schema edit here; neither the schema nor `.env.example` ever holds a real
   secret.
 - `parseEnv` throws, never exits: each app's env module decides what failure means. Loaders are
   memoized functions, so importing this package reads nothing.
@@ -30,7 +30,3 @@ variable always WINS over the file, so CI and the production host are never over
   dev origin and the phone's fallbacks read (`CLAUDE.md` §5); no check holds this, review does.
 - **Never move env into `packages/config`**: every tag may import `config`, `domain` included, so
   a pure package could then read the environment with no gate objecting.
-
-## Done means
-
-A missing required value fails at STARTUP, naming the key.
