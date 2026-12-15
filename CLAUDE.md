@@ -53,6 +53,10 @@ A change that adds or reshapes a screen that no approved design draws starts wit
 samples, at phone and desktop width. The owner picks one, the plan names the pick, and the build
 follows it.
 
+**Skills.** Web UI → `frontend-design`. A new phone screen → `mobile-taste`, then
+`mobile-design-review`; a phone redesign → `mobile-redesign-screen`. A library's API, option or
+version → Context7 first. Every change, before its PR → `/code-review`.
+
 The plan names, for each new route, who may call it and what each other role gets; a tenant route
 also names its other-company 404. Each is checked against the running api before a screen uses
 the route.
