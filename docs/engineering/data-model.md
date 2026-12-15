@@ -101,7 +101,6 @@ Owner column = data boundary: platform (HelioGrid-global) · tenant (one tenant)
 | message_template | V1 | 1 ⚠ | One key × language registry: platform-seeded exhaustive key list plus tenant-authored keys; variables resolved or safely omitted; never translation-catalog strings  | tenant | template_key (7 seeded keys: proposal_share, follow_up_nudge, payment_reminder, visit_confirmation, survey_complete, handover, crew_arrival; plus tenant keys); language; body_with_variables; origin (seeded/tenant-authored) | — | M01-55, F6-26 |
 | integration_credential | V2 | V2 — M01 settings ⚠ | Tenant-supplied write-only credential (messaging/voice): last-4 display, scheduled probes, every decrypt audit-logged, tenant-rotatable | tenant | kind/owning_module (M07 messaging/voice); encrypted_secret (write-only, no read-back); last4_display; probe_status; last_probe_result | stored → probe_ok \| probe_failed → rotated | M01-60 |
 | lead_channel_setting | V2 | V2 — M01 settings | Per-tenant capture state for each lead source: live channels toggleable; not-yet channels rendered as toggle-less "later" cards | tenant | channel_key (set owned by M02); availability (live/not_yet); enabled (live channels only) | not_yet → live | M01-58 |
-| steel_profile | V1 | 7 | Structural steel profile catalog (8 sections) with mass rules by shape family, derived labels and default ordering, consumed by the BOM structure emitter | platform | section_id (8 sections); shape_family; mass_rule; derived_label; default_profile_order | — | — |
 | pack_rate_entry | V1 | 7 | Pack-supplied BOM base rate for non-component (BOS) lines, which the six emitters resolve through per derivation — never a component's rate; size-stepped for cables (round-up lookup); tenant overrides win via catalog resolution  | market-pack | item_key; size_step (cables); unit_rate (pack currency) | — | — |
 
 ### 2.5 CRM & marketing
@@ -681,13 +680,6 @@ erDiagram
     string availability
     boolean enabled
   }
-  STEEL_PROFILE {
-    string section_id PK
-    string shape_family
-    string mass_rule
-    string derived_label
-    int default_order
-  }
   PACK_RATE_ENTRY {
     string item_key
     string size_step
@@ -1014,6 +1006,12 @@ and counted by its version: the roofs, the things on and round them, and the pan
 is `packages/domain/src/studio/document.ts`, read by `packages/contracts/src/studio/document.ts`; a
 part a release adds is read one release before any studio writes it. Panels are kept as rows, never one
 by one, with each panel model's facts copied in, so a design never changes when the catalog does.
+The steel under them is the document's optional `steel` key (`T-M05-005`): the frames a person chose,
+with every number the maker used copied in, what a hand changed on each row (leg lines in metres along
+the row, so they ride with it), and what a person said of each roof's floor, its walkways and its
+pergolas. The steel itself is worked out each time and never stored. Its sections and their weight a
+metre are market facts (`pack.formats.steel`), so there is no profile table: no company edits them, and
+the studio reads them without a call.
 
 ### 4.8 Proposals, sales execution & voice
 

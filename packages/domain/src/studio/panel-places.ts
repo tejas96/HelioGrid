@@ -14,7 +14,8 @@ export interface PanelsMove {
 }
 
 /** A row's direction, kept from 0 up to 360. */
-const turned = (deg: number, by: number) => (by === 0 ? deg : (((deg + by) % 360) + 360) % 360);
+export const turned = (deg: number, by: number) =>
+  by === 0 ? deg : (((deg + by) % 360) + 360) % 360;
 
 /**
  * The panels with each thing moved as `moveOn` says of its roof; one on a roof it says nothing of

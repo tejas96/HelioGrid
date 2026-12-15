@@ -270,6 +270,8 @@ export * from './site-view';
 export * from './sky-ground';
 export * from './sky-ground-tiles';
 export { boxWithoutStrip, creditStripOf } from './sky-picture-credit';
+export * from './steel';
+export { steelToCentimetre } from './steel-places';
 export { changeStepOf, type StepWalks, undoRedoIn } from './step-history';
 export * from './steps';
 export { STUDIO_CHANGES, type StudioChange, studioChangeOf } from './studio-change';

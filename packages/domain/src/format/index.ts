@@ -192,6 +192,14 @@ export {
   type SignOffRecord,
   signOffOf,
 } from './sign-off';
+export type {
+  SteelBoltStart,
+  SteelHeightBand,
+  SteelMarketFacts,
+  SteelSectionFact,
+  SteelTorqueRow,
+  WalkwayRule,
+} from './steel-facts';
 export { PHASE_COUNT, SUPPLY_PHASES, type SupplyPhase } from './supply-phase';
 export { packOnTenantTime } from './tenant-pack';
 export { TRANSPORT_FAILURES, type TransportFailure } from './transport-failure';

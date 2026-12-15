@@ -5,11 +5,13 @@ import { panelsToCentimetre } from './panel-places';
 import type { RoofFacts } from './roof-levels';
 import { withRiders } from './roof-riders';
 import { objectToCentimetre } from './site-objects';
+import { steelToCentimetre } from './steel-places';
 
 /**
  * The drawing a copy of a design starts with (`T-M05-004`): its roofs, what stands on them, its
- * panels and the site's answers. The company's own photo and plan stay with the design they were
- * added to, so a design shown on its own photo is copied as it lies on the sky picture.
+ * panels, its steel and the site's answers. The company's own photo and plan stay with the design they
+ * were added to, so a design shown on its own photo is copied as it lies on the sky picture. An
+ * engineer's sign is never copied: it is not kept in the document (`T-M05-005`).
  */
 export function drawingCopied(document: StudioDocument, facts: RoofFacts): StudioDocument {
   const off = withRiders(document, ownPictureRemoved(document));
@@ -19,5 +21,8 @@ export function drawingCopied(document: StudioDocument, facts: RoofFacts): Studi
     ...copy,
     ...(copy.objects === undefined ? {} : { objects: copy.objects.map(objectToCentimetre) }),
     ...(copy.panels === undefined ? {} : { panels: panelsToCentimetre(copy.panels) }),
+    ...(copy.steel === undefined
+      ? {}
+      : { steel: steelToCentimetre(copy.steel, copy.panels?.rows ?? []) }),
   };
 }

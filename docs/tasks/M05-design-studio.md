@@ -398,10 +398,54 @@ DONE WHEN — chunk 9, every state, everywhere: each picture of the page beside 
 - a housing society is its own job after this step.
 
 #### Notes this step leaves for later work
-- **The Structure step** (its own step, owner ruling 2026-12-13): the steel's shapes, leg spacing and moving a leg, rails and braces, a lightning rod near a row (never on the mounting structure: MNRE 318/17/2024, 8.2.1), the ₹ of steel and of a tall frame, a way to clean a tall frame, and the plain legs this step draws until then. A row keeps its tilt and its low edge's height; the steel follows them.
+- **The Structure step** (its own step, owner ruling 2026-12-13): `T-M05-005`.
 - **The Wiring step:** strings, inverter, battery and cable; two panel models stay on separate strings.
 - **The Result step:** the parts list; the 3D view shared and exported; the energy report; kWp on the lead's design card; the catalog release and the pack version stamped on an output (`F8-14`, `M01-43`); and for the sign-off: the switches a person turned off (`objectsTurnedOff`), what a person chose against the rule (shady places, closer rows, panels on a stair room), an edge used as a way because of a wall nobody confirmed, and the panels that need an engineer's sign (Walk under, rows over a thing, rows lifted to the upper roof's level). The app never says a frame is strong enough (`F8-25`).
 - **The AI roof setup** (`T-M05-002h`): a panel's datasheet PDF read by AI.
 - **Carport, water and wall** (`T-M05-002i`): their panels use this step's rows. **Ground mount** comes after every rooftop step, with parts.
 
 **Not in this task:** a design's panels in a proposal (`T-M06-021`, parked).
+
+---
+
+### T-M05-005 · The Structure step — true steel under the panels, offered in one card and changed on the steel itself
+**Type:** screen · **Tier:** P0
+**Status:** planned
+**PRD rows:** F8-25, F8-26, F8-27, F8-28, F8-29 (steel is an estimate and a picture; an engineer signs), M06-27 and M06-29 (the structure section: its standard, weight per kW), M08-41 (the work order), M04-07 (P0, the ten-minute path) — no row of its own in `docs/prd`
+**DESIGN:** SCR-M05-05
+**Why:** a rep on a phone, a design engineer on a laptop or an installer on the roof puts true steel under the panels with one yes, sees what to buy, and hands it to the engineer and the workshop, in steel words they know and with no word that says safe.
+**Sample:** the Structure step board page, <https://claude.ai/artifact/73Lttzf5HdqbgsggJ94Vfh>, sample A, "Pick a frame" — approved by the owner on 2026-12-15.
+**Depends on:** `T-M05-004` (the rows the steel stands under, and the Panels step's own acts on them).
+
+#### Owner rulings (2026-12-15 and 2026-12-16)
+- **The five picks** (2026-12-15): a row's height can be changed here too, the same number as in Panels, written with Panels' own function; a stone slab is never bolted, and the step asks where its beams are; an asbestos sheet gets no steel, with a new sheet or an engineer's frame offered; the app may set this roof beside the limits an engineer signed for a frame and mark in orange only what goes past, never saying strong; the ₹ of steel comes from one "steel, per kg" line in the company's Rates, and with no line there is no ₹.
+- **Every paper, drawing and export, and the sign-off, is the Result step's:** one window with four tabs — the whole project's BOM, the drawings, the workshop papers, the engineer — where every sheet says "Not signed" until an engineer signs. **Nothing is printed or exported in this step.**
+- **Waterproofing round the blocks is by others** (the building owner's waterproofer); one switch, *In our scope*, lets a company that does it add the line.
+- **Four more roof frames** (2026-12-16): rail-less on a sheet's ribs, a cable frame from its maker's table, an in-roof kit for standard panels, and a pergola people stand under.
+- **No solar tiles** until the panel catalog holds a tile kind; until then the card says so.
+- From the Panels step (2026-12-13): a row keeps its tilt and its low edge's height, and the steel follows them; a lightning rod stays the Panels step's own, stands near a row and never on the mounting structure (MNRE 318/17/2024, 8.2.1), and this step shows and moves it; a tall frame gets its ₹ and its cleaning way here.
+
+#### Parts
+
+| Part | Holds | DONE when | Status |
+|---|---|---|---|
+| A | the document | a `steel` block saved through the api on `heliogrid_test` reads back as it was sent, an unknown key inside it too, and one without sends no key; roofs moved, turned, deleted, a first true length and a pin moved 20 m carry or drop the floor, walkway and pergola places as the plan's §5 says, in one Undo; a pin moved to another site clears rows, floors, walkways and pergolas and keeps the frames; a row split, copied or deleted on a page with no maker keeps its steel on both halves; the market pack holds the steel facts, each with its source and a default | open |
+| C | the weather server | `weather` gives every number of the plan's §10 for Sangli, Puri and Leh, and for Munich, Sydney, Nairobi, Miami and Tokyo every number a station the api reads gives, with "Not known for this country yet" for the code's wind, the worst hour and the zone; the sea at Sangli (135 km) and Leh ("more than 600 km") comes from the coarse ring search, and a pin 0.4 km from the sea at Puri says 0.4 km; Sangli shows both of its wind bands; a site with no district says "Set the site's district"; it makes no second outside call; a storm added to `storm_point` shows at the next view; a fact older than a year is asked again; `storm_point` loads once and a second run changes nothing; with every source blocked each fact is `null` and the api stays up | open |
+| B | company frames and the steel price | `steel-cost` gives amounts to an owner, 403 to a designer, 404 to another company; a frame of one company is never read by another; a page from before it opens Rates with no error while a `per_kg_steel` line exists | planned |
+| D | the maker | on the 25 saved roofs of the board's test data it gives the boards' counts and weights; the checker finds no foot on a thing and no span past the limit; the cut plan needs at most one bar more than the total length; 4,000 views place no mark on another; the plan's §12 times hold on a laptop and on one real mid phone | planned |
+| E | open, offer, yes and every roof | `A1` `M01` `M02` `M21` `M22` `M23` `R01`–`R14` `E01` `E02` `E06` `E07` `E13` `E15` `E22` `E23` `E27` `E28`; a first-time person gets steel on the house in 2 taps; each roof of the plan's §8 shows its own feet or its honest word | planned |
+| F | rail-less, cable, in-roof, pergola | `R15`–`R20` `R22`–`R24`; rail-less on the test sheet roof leaves no clamp point without a rib with a 280 mm zone, and marks each one with a narrower zone; a cable frame and an in-roof kit count exactly the maker's table typed for them, each count rounded up once per roof; each edge case of these frames is shown on the running app | planned |
+| G | sizes on the steel | `M03` `M04` `M05` `E19`; at 20 places round the house, near and far, phone and desktop, no mark covers another or stands under a button | planned |
+| H | change by hand | `M06`–`M20` `M24` `M25` `E03` `E04` `E09` `E11` `E12` `E24` `E29` `E32`; every act is one Undo; a pull holds 60 frames a second on a laptop, 30 on the phone | planned |
+| I | walkways | `K01`–`K07` `E26`; each walkway kind on its own roof (concrete, sheet, standing seam, membrane, tall frames), each edge and way up changed and counted | planned |
+| J | parts and views | `P01` `P03` `P04` `P06` `P07` `P08` and the offline Parts board; `per_kg_steel` joins the offered list, one steel rate a version (409); the sum of the parts list equals the sum of the rows; the leg plan's distances match the tape tool within 1 cm at 5 legs; a designer sees no ₹ and the page made no call for it; with no internet Parts shows every count and "Prices need the internet" | planned |
+| K | what changes after, and who signs | `E05` `E33` `E34` `E10` `E20` `E21` `E37` `E25`; each line of the plan's §6 and each of its edge cases is shown on the running app, from the Roof, Objects, Panels and Structure steps; no hand change goes without a yes; the note comes once and not again on a second device | planned |
+| L | the weather view | `W01`–`W10` at Sangli, Puri, Leh, Munich and Nairobi; each number opens its source; with the outside sources blocked each fact says "Not known" or shows what was kept with its day; with the api unreachable the step works and `W09` shows | planned |
+| M | every state | each board beside its running screen at 375 and 1280 in one sheet, with `E14`–`E19` `E30` `E31` `E36`: dark, field, Hindi, Marathi, less motion, keyboard alone, no internet, 10,000 panels, the HelioGrid app on the iOS simulator and the Android emulator, a real phone for the speed | planned |
+
+#### Notes this step leaves for later work
+- **The Wiring step** changes panels only with the Panels step's own code (`panel-row-edit.ts`, `panels-edit.ts`), so a change there that would lose a leg a person placed asks first, and the steel follows the rest in the same change.
+- **The Result step** gets the one window: the project's BOM in groups (frames, panels, inverters, DC, AC, protection and earthing, civil, monitoring, small parts, services) with count, waste, order count, rate and GST, in Excel and PDF, feeding the proposal's price; the drawings (the panel layout with each leg's place, each frame type from the side and the front, the SLD, the string route) in DXF, PDF and PNG with a title block; the workshop papers (the leg plan from corners, the bars to cut in 6 m stock, the pieces and holes); and the engineer's list and sign-off. Every sheet says "Not signed" and has an empty signer box until an engineer signs; a change after the sign says "Signed for version 7. The design changed since". Its routes: `POST /designs/:id/steel-papers` (202, a paper id), `GET /designs/:id/steel-papers/:paperId` (its state and link) and the public `GET /steel-print/:paperId?grant=`, a print page made by the worker as the proposal's PDF is, and a table `steel_paper` that keeps a copy of the document taken at the POST, because the design's document is one row each save writes over; billing `ungated`. The proposal's list of what is not included says "Waterproofing round the blocks: by others".
+- **The sun-yield** (`GET /designs/:id/sun-yield`, `T-M05-004`): an in-roof panel has no air behind it and runs hotter; its next change reads the panel's in-roof temperature.
+
+**Not in this task:** printing or exporting anything (the Result step); the structure section of a proposal (`T-M06-021`, parked); ground mount, carport, wall and water frames (their own tasks).

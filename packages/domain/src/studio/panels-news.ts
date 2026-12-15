@@ -24,6 +24,10 @@ const FACTS = [
   'tempCoeffPmaxPct',
   'bifacialityPct',
   'warrantyYears',
+  'clampFromMm',
+  'clampToMm',
+  'clampShortSide',
+  'holeSpacingMm',
 ] as const satisfies readonly (keyof PanelFacts)[];
 
 /** The design's copy with the catalog's numbers, what a person filled in here kept. */

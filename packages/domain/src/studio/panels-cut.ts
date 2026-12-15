@@ -7,6 +7,7 @@ import { rowsWithout } from './panel-rows-cut';
 import type { PanelRow, StudioPanels } from './panels';
 import { PANEL_ROWS_MAX, panelsOf } from './panels-edit';
 import { objectKindOf, type SiteObject } from './site-objects';
+import { pieceFromM, type RowPiece, steelSplit } from './steel-follow';
 
 /**
  * Panels that no longer fit (`T-M05-004`, S28, G12): the roof or a thing changed after they were
@@ -112,29 +113,46 @@ export type GroundUnderRow = (row: PanelRow) => RowGround;
 
 const NO_SIZE: PanelSize = { alongM: 1, upM: 1 };
 
+/** A row *Take out* cut, and the pieces it left. */
+interface RowCut {
+  readonly parent: PanelRow;
+  readonly pieces: readonly RowPiece[];
+}
+
 /** The rows with the panels that no longer fit taken out; a row cut in two becomes two. */
 function rowsAfterCut(
   panels: StudioPanels,
   faults: readonly PanelFault[],
   groundUnder: GroundUnderRow,
   newId: () => string,
-): readonly PanelRow[] {
+): { readonly rows: readonly PanelRow[]; readonly cuts: readonly RowCut[] } {
   const gone = new Map<string, Set<number>>();
   for (const { row, cell } of faults) gone.set(row, (gone.get(row) ?? new Set()).add(cell));
   const kinds = new Map(panels.kinds.map((kind) => [kind.id, kind]));
-  return panels.rows.flatMap((row): readonly PanelRow[] => {
+  const cuts: RowCut[] = [];
+  const rows = panels.rows.flatMap((row): readonly PanelRow[] => {
     const cells = gone.get(row.id);
     if (cells === undefined) return [row];
     const spec = kinds.get(row.kind)?.spec;
     const size = (spec === undefined ? null : panelSizeOf(spec, row.way)) ?? NO_SIZE;
-    const left = rowsWithout(row, rowLayOf(row, size, groundUnder(row)), cells, 1);
-    return left.map((each, i) => ({ ...each, id: i === 0 ? row.id : newId() }));
+    const lay = rowLayOf(row, size, groundUnder(row));
+    const left = rowsWithout(row, lay, cells, 1).map((each, i) => ({
+      ...each,
+      id: i === 0 ? row.id : newId(),
+    }));
+    cuts.push({
+      parent: row,
+      pieces: left.map((piece) => ({ row: piece, fromM: pieceFromM(row, piece, lay) })),
+    });
+    return left;
   });
+  return { rows, cuts };
 }
 
 /**
  * *Take out 2*: the design without the panels that no longer fit, and with `more` in their place
- * (*Place 2 elsewhere*); `null` past the most rows a design holds.
+ * (*Place 2 elsewhere*); `null` past the most rows a design holds. Each piece of a row keeps the steel
+ * that stands on it (`steel-follow.ts`).
  */
 export function panelsTakenOut(
   document: StudioDocument,
@@ -144,8 +162,11 @@ export function panelsTakenOut(
   more: readonly PanelRow[] = [],
 ): StudioDocument | null {
   const panels = panelsOf(document);
-  const rows = [...rowsAfterCut(panels, faults, groundUnder, newId), ...more];
-  return rows.length > PANEL_ROWS_MAX ? null : { ...document, panels: { ...panels, rows } };
+  const cut = rowsAfterCut(panels, faults, groundUnder, newId);
+  const rows = [...cut.rows, ...more];
+  if (rows.length > PANEL_ROWS_MAX) return null;
+  const taken: StudioDocument = { ...document, panels: { ...panels, rows } };
+  return cut.cuts.reduce((at, { parent, pieces }) => steelSplit(at, parent, pieces), taken);
 }
 
 /** How many panels *Take out* takes: both sides of a tent go together. */
@@ -156,7 +177,7 @@ export function takenOutCount(
 ): number {
   const panels = panelsOf(document);
   const before = panels.rows.reduce((sum, row) => sum + panelsIn(row), 0);
-  const left = rowsAfterCut(panels, faults, groundUnder, () => '');
+  const left = rowsAfterCut(panels, faults, groundUnder, () => '').rows;
   return before - left.reduce((sum, row) => sum + panelsIn(row), 0);
 }
 

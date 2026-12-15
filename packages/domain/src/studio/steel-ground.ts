@@ -1,0 +1,182 @@
+import type { GroundPoint } from './ground';
+import type { RoofMaterial } from './roof-material';
+import type { SetMetres, Stored } from './roof-parts';
+import type { PartId, WalkId } from './steel-ids';
+import type { SetNumber } from './steel-values';
+
+/**
+ * What a design's steel keeps of the ground (`T-M05-005`, §5, §7.6, §7.7): what a person said of
+ * each roof's floor and of the land round the house, how often people come, the walkways and the
+ * pergolas. Only floors, walkways and pergolas hold places: they ride with their roof
+ * (`steel-places.ts`).
+ */
+
+export const FLOOR_SLAB_HAS = ['cables', 'hollows'] as const;
+export const FLOOR_COATS = ['paint', 'waterproof', 'bare'] as const;
+/** Who restores a coat or makes a roof good: others by default, or the company itself. */
+export const STEEL_SCOPES = ['others', 'ours'] as const;
+export type SteelScope = (typeof STEEL_SCOPES)[number];
+export const FLOOR_PURLINS = ['cold', 'angle', 'channel', 'wood'] as const;
+export const CABLE_ANCHORS = ['edge_beam', 'parapet_rcc', 'purlins', 'brick', 'unknown'] as const;
+export const TAKES_WEIGHTS = ['yes', 'no', 'unknown'] as const;
+export const YES_NO = ['yes', 'no'] as const;
+
+/** Bars of a sheet roof up the slope from its eave: their spacing, the first, and any a person pulled. */
+export interface SteelBarsAt {
+  readonly every: SetMetres;
+  readonly from: number;
+  readonly at?: readonly number[];
+}
+
+/** What a person said of a roof's floor, or of one side of a roof with several. */
+export interface SteelFloor {
+  /** The roof, by id. */
+  readonly on: string;
+  /** A side of a roof with two or more: a point inside it, as `sidesOff` names one. */
+  readonly side?: GroundPoint;
+  readonly slabMm?: SetNumber;
+  readonly slabHas?: (typeof FLOOR_SLAB_HAS)[number];
+  readonly coat?: (typeof FLOOR_COATS)[number];
+  /** Who restores the coat round the blocks. */
+  readonly coatScope?: SteelScope;
+  readonly cobaMm?: SetNumber;
+  readonly tileMm?: SetNumber;
+  readonly soilMm?: SetNumber;
+  /** 1 in N; absent: level. */
+  readonly fallIn?: SetNumber;
+  /** No drain marked: the person turns an arrow, a compass way clockwise from north. */
+  readonly fallTo?: 'drains' | { readonly deg: number };
+  readonly drains?: readonly GroundPoint[];
+  readonly joints?: readonly (readonly GroundPoint[])[];
+  /** Where the house below ends: porch, balcony. */
+  readonly ends?: readonly (readonly GroundPoint[])[];
+  /** A tape corner a person chose. */
+  readonly start?: readonly { readonly at: GroundPoint; readonly toward: GroundPoint }[];
+  /** Purlins up the slope from the eave. */
+  readonly lowBars?: SteelBarsAt;
+  /** A sheet roof's purlins: picks the fastener (§7.1). */
+  readonly purlin?: { readonly kind: (typeof FLOOR_PURLINS)[number]; readonly mm?: SetNumber };
+  readonly rafters?: SteelBarsAt;
+  /** Ribs or seams apart. */
+  readonly ribM?: SetMetres;
+  /** A rib's width at its crown. */
+  readonly ribWideMm?: SetNumber;
+  readonly lapAt?: GroundPoint;
+  /** "Tap one lap": the rest repeat by the sheet's cover width. */
+  readonly lapEveryM?: SetMetres;
+  /** In-roof: who takes the old cover off and makes the roof good. */
+  readonly coverScope?: SteelScope;
+  /** A cable frame's pull; absent: not asked yet. */
+  readonly cableAnchor?: (typeof CABLE_ANCHORS)[number];
+  /** "Can this roof carry weights? Your engineer says"; absent: not asked yet. */
+  readonly takesWeights?: (typeof TAKES_WEIGHTS)[number];
+  readonly sheetMm?: SetNumber;
+  readonly asbestos?: (typeof YES_NO)[number];
+  readonly labNumber?: string;
+  /** The beams below a slab: their spacing, one of them, and their compass way. */
+  readonly beams?: { readonly every: SetMetres; readonly from: GroundPoint; readonly deg: number };
+  /** Fragile parts: asbestos, old fibre cement, rusted sheet, skylights. */
+  readonly fragile?: readonly (readonly GroundPoint[])[];
+  /** A roof of `other`: the material it is like, asked once. Read open, as a roof's own material. */
+  readonly like?: Stored<RoofMaterial>;
+}
+
+/**
+ * What a person said of the ground round the house, asked once. The app works out no wind factor
+ * from it: the engineer does. No answer is "not known" in the engineer's list.
+ */
+export interface SteelLand {
+  /** A class of the market's own code; the words come from the pack. */
+  readonly terrain?: string;
+  readonly hill?: boolean;
+  /** A factory, chemical or power plant within 1 km. */
+  readonly factory?: boolean;
+}
+
+/** Days a year and hours a day people work there: sets the start width and stairs (§7.6). */
+export interface SteelUse {
+  readonly days: number;
+  readonly hours: number;
+}
+
+/** One row of the walkway table of §7.6, in its order. Kinds, materials and fixings read open. */
+export const WALK_KINDS = [
+  'path',
+  'pavers',
+  'sheet',
+  'seam',
+  'hook',
+  'staging',
+  'steps',
+  'pads',
+  'raised',
+  'under',
+] as const;
+export type WalkKind = Stored<(typeof WALK_KINDS)[number]>;
+export const WALK_MADE = ['frp', 'aluminium', 'gi', 'rubber', 'concrete'] as const;
+/** What holds a walkway, as the table's third column. */
+export const WALK_FIXES = [
+  'none',
+  'loose',
+  'welded',
+  'crest',
+  'clamp',
+  'hookbolt',
+  'battens',
+  'rafters',
+  'legs',
+  'posts',
+  'hangers',
+] as const;
+export const WALK_EDGES = ['none', 'rail'] as const;
+export type WalkEdge = (typeof WALK_EDGES)[number];
+export const WALK_UPS = ['ladder', 'stairs', 'door'] as const;
+export const WALK_GUARDS = ['cage', 'line', 'none'] as const;
+
+/** A walkway of any kind (§7.6). Left and right are seen along its line from its first point. */
+export interface SteelWalk {
+  readonly id: WalkId;
+  /** The roof, by id. */
+  readonly on: string;
+  /** Along its middle. */
+  readonly line: readonly GroundPoint[];
+  readonly kind: WalkKind;
+  readonly made:
+    | Stored<(typeof WALK_MADE)[number]>
+    | { readonly own: string; readonly kgM2: number };
+  readonly widthM: SetMetres;
+  readonly heightM?: SetMetres;
+  readonly fix: Stored<(typeof WALK_FIXES)[number]>;
+  /** The ends are closed by default. */
+  readonly edges: {
+    readonly left: WalkEdge;
+    readonly right: WalkEdge;
+    readonly start: WalkEdge;
+    readonly end: WalkEdge;
+    readonly toe: { readonly left: boolean; readonly right: boolean };
+  };
+  /** The Panels step's lifeline that runs along it, by id. */
+  readonly restraint?: string;
+  /** A T or a stretch joined to another walkway, metres along this one. */
+  readonly joins?: readonly { readonly walk: WalkId; readonly at: number }[];
+  readonly up?: {
+    readonly kind: (typeof WALK_UPS)[number];
+    readonly at: GroundPoint;
+    readonly guard: (typeof WALK_GUARDS)[number];
+    readonly gate: boolean;
+    readonly stairWidthM?: SetMetres;
+  };
+}
+
+/** A pergola (§7.7): rows of one height and tilt, less than its frame's span apart. */
+export interface SteelPergola {
+  readonly id: string;
+  /** The panel rows, by id. */
+  readonly rows: readonly string[];
+  /** Written once a person moves one. */
+  readonly posts?: readonly {
+    readonly id: PartId;
+    readonly at: GroundPoint;
+    readonly hand?: true;
+  }[];
+}

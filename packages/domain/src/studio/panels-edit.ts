@@ -8,6 +8,7 @@ import {
   type PanelSetup,
   type StudioPanels,
 } from './panels';
+import { steelCopied } from './steel-follow';
 
 /**
  * The Panels step's changes to the design document (`T-M05-004`): each takes the document and gives
@@ -145,17 +146,26 @@ export function roofLeftEmpty(
   return { ...document, panels: { ...panels, kinds, setups } };
 }
 
-/** The design with more panels beside those it has; `null` past the most it holds. */
+/**
+ * The design with more panels beside those it has; `null` past the most it holds. A row that is a copy
+ * names the row it copies, by id, at its own place in `copyOf`: the copy takes that row's steel.
+ */
 export function rowsAdded(
   document: StudioDocument,
   rows: readonly PanelRow[],
   kind: PanelKind,
+  copyOf: readonly string[] = [],
 ): StudioDocument | null {
   const named = kindNamed(document, kind);
   if (named === null) return null;
   const panels = panelsOf(named);
   const next = [...panels.rows, ...rows];
-  return next.length > PANEL_ROWS_MAX ? null : { ...named, panels: { ...panels, rows: next } };
+  if (next.length > PANEL_ROWS_MAX) return null;
+  const copies = rows.flatMap((row, i) => {
+    const of = copyOf[i];
+    return of === undefined ? [] : [{ row: row.id, of }];
+  });
+  return steelCopied({ ...named, panels: { ...panels, rows: next } }, copies);
 }
 
 /** The design with some of its rows moved: each stands where its own id says. */

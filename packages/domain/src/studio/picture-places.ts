@@ -7,8 +7,9 @@ import {
   type StudioDocument,
 } from './document';
 import type { GroundPoint } from './ground';
-import { panelsPlaced } from './panel-places';
+import { type PanelsMove, panelsPlaced } from './panel-places';
 import { roofPlaced, roofToCentimetre } from './roof-move';
+import { steelPlaced } from './steel-places';
 
 /**
  * Each roof keeps one shape and its own place on each picture (RFC "Lines go with the picture").
@@ -77,27 +78,28 @@ export function roofsOn(document: StudioDocument, place: PicturePlace): readonly
 }
 
 /**
- * The design with each roof at its place on `place`, its panels with it: an older state read beside
- * the one shown. The things stand where `objectsAtPlaces` reads them.
+ * The design with each roof at its place on `place`, its panels and the steel's places with it: an
+ * older state read beside the one shown. The things stand where `objectsAtPlaces` reads them.
  */
 export function documentOn(document: StudioDocument, place: PicturePlace): StudioDocument {
   const roofs = roofsOn(document, place);
-  const { panels } = document;
-  if (panels === undefined || place === placesShownOf(document)) return { ...document, roofs };
+  const { panels, steel } = document;
+  if ((panels === undefined && steel === undefined) || place === placesShownOf(document)) {
+    return { ...document, roofs };
+  }
   const shifts = new Map(
     document.roofs.map((roof) => [roof.id, roofShiftOn(document, roof, place)]),
   );
+  const moveOn = (id: string): PanelsMove | undefined => {
+    const by = shifts.get(id);
+    if (by === undefined) return undefined;
+    return { place: (p) => ({ east: p.east + by.east, north: p.north + by.north }), turnDeg: 0 };
+  };
   return {
     ...document,
     roofs,
-    panels: panelsPlaced(panels, (id) => {
-      const by = shifts.get(id);
-      if (by === undefined) return undefined;
-      return {
-        place: (p) => ({ east: p.east + by.east, north: p.north + by.north }),
-        turnDeg: 0,
-      };
-    }),
+    ...(panels === undefined ? {} : { panels: panelsPlaced(panels, moveOn) }),
+    ...(steel === undefined ? {} : { steel: steelPlaced(steel, panels?.rows ?? [], moveOn) }),
   };
 }
 

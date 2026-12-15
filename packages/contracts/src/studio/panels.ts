@@ -27,6 +27,8 @@ import {
   PANELS_WANTED_MAX,
   ROOF_CORNERS_MIN,
   ROOFS_READ_MAX,
+  STEEL_CLAMP_MM,
+  STEEL_HOLE_SPACING_MM,
   type StudioPanels,
   VALUE_SETTERS,
 } from '@heliogrid/domain';
@@ -53,7 +55,7 @@ const setBy = z.enum(VALUE_SETTERS);
 const roofRef = uuidSchema;
 
 /** A list whose things each have their own id. */
-const listed = <Item extends z.ZodTypeAny>(item: Item, max: number) =>
+export const listed = <Item extends z.ZodTypeAny>(item: Item, max: number) =>
   z
     .array(item)
     .max(max)
@@ -63,6 +65,7 @@ const listed = <Item extends z.ZodTypeAny>(item: Item, max: number) =>
 
 const panelSide = z.number().min(PANEL_SIDE_MIN_MM).max(PANEL_SIDE_MAX_MM).nullable();
 const panelFact = z.number().min(PANEL_FACT_MIN).max(PANEL_FACT_MAX).nullable();
+const panelClamp = z.number().min(STEEL_CLAMP_MM.min).max(STEEL_CLAMP_MM.max).nullable().optional();
 
 const panelFactsSchema = z
   .object({
@@ -79,6 +82,17 @@ const panelFactsSchema = z
     tempCoeffPmaxPct: panelFact,
     bifacialityPct: panelFact,
     warrantyYears: panelFact,
+    // The panel's clamp range and hole spacing (`T-M05-005`): read from this release, written from
+    // the next (`CLAUDE.md` §8). Absent on a design from before them: not known.
+    clampFromMm: panelClamp,
+    clampToMm: panelClamp,
+    clampShortSide: z.boolean().nullable().optional(),
+    holeSpacingMm: z
+      .number()
+      .min(STEEL_HOLE_SPACING_MM.min)
+      .max(STEEL_HOLE_SPACING_MM.max)
+      .nullable()
+      .optional(),
   })
   .passthrough();
 

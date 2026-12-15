@@ -4,17 +4,20 @@ import {
   panelsToCentimetre,
   roofToCentimetre,
   type StudioDocument,
+  steelToCentimetre,
 } from '@heliogrid/domain';
 
 /**
  * The design document as the save sends it: the studio holds its lists read-only, the wire takes
- * plain arrays, and roofs, things and panels are kept to the centimetre (E032).
+ * plain arrays, and roofs, things, panels and the steel's places are kept to the centimetre (E032).
+ * A design with no steel sends no `steel` key.
  */
 export function wireDocument({
   roofs,
   objects,
   objectsSettled,
   panels,
+  steel,
   ...document
 }: StudioDocument) {
   return {
@@ -23,6 +26,7 @@ export function wireDocument({
     ...(objects === undefined ? {} : { objects: objects.map(wireObject) }),
     ...(objectsSettled === undefined ? {} : { objectsSettled: [...objectsSettled] }),
     ...(panels === undefined ? {} : { panels: panelsToCentimetre(panels) }),
+    ...(steel === undefined ? {} : { steel: steelToCentimetre(steel, panels?.rows ?? []) }),
   };
 }
 

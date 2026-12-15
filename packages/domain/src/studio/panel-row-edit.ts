@@ -12,6 +12,7 @@ import {
 import { rowStretch } from './panel-rows-cut';
 import type { PanelRow, StudioPanels } from './panels';
 import { PANEL_ROWS_MAX, panelsOf } from './panels-edit';
+import { pieceFromM, steelSplit } from './steel-follow';
 
 /**
  * A placed row changed by hand (`T-M05-004`, S23 to S25): moved, turned, longer or shorter at an end,
@@ -156,15 +157,26 @@ const withRows = (document: StudioDocument, rows: readonly PanelRow[]): StudioDo
 
 /**
  * The design with one row in place of another, with several, or with none; `null` past the most rows
- * a design holds. A row that is not there changes nothing.
+ * a design holds. A row that is not there changes nothing. Rows in its place that are pieces of it (a
+ * split) take its steel with them, each where it stood on `lay`, the row's own (`steel-follow.ts`); a
+ * row gone takes its steel at the same change (`steelTidied`).
  */
 export function rowReplaced(
   document: StudioDocument,
   id: string,
   by: readonly PanelRow[],
+  lay: RowLay,
 ): StudioDocument | null {
   const { rows } = panelsOf(document);
-  if (!rows.some((row) => row.id === id)) return document;
+  const parent = rows.find((row) => row.id === id);
+  if (parent === undefined) return document;
   const next = rows.flatMap((row) => (row.id === id ? by : [row]));
-  return next.length > PANEL_ROWS_MAX ? null : withRows(document, next);
+  if (next.length > PANEL_ROWS_MAX) return null;
+  const replaced = withRows(document, next);
+  if (by.length < 2) return replaced;
+  return steelSplit(
+    replaced,
+    parent,
+    by.map((row) => ({ row, fromM: pieceFromM(parent, row, lay) })),
+  );
 }
