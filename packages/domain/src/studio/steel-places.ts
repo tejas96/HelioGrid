@@ -1,13 +1,15 @@
 import { type GroundPoint, savedPoint } from './ground';
 import { type PanelsMove, turned } from './panel-places';
 import type { PanelRow } from './panels';
-import type { SteelFloor, SteelPergola, SteelWalk, StudioSteel } from './steel';
+import type { SteelBarsAt, SteelFloor, SteelPergola, SteelWalk, StudioSteel } from './steel';
 
 /**
- * The places a design's steel holds (`T-M05-005`, §5), in one walk: only floors, walkways and
- * pergolas hold places, and every point of them goes through its roof's own move, as the panels' do
- * (`panel-places.ts`). A row's leg lines are metres along the row, never places, so they ride with
- * the row itself. A field with a new place is added here once, and no caller leaves it behind.
+ * The places a design's steel holds (`T-M05-005`), in one walk: only floors, walkways and pergolas
+ * hold places, and every point of them goes through its roof's own move, as the panels' do
+ * (`panel-places.ts`). A length measured on the picture (a walkway's joins along it, a sheet roof's
+ * bars from their edge) grows with the roof when a first true length sizes it. A row's leg lines are
+ * metres along the row, never places, so they ride with the row itself. A field with a new place is
+ * added here once, and no caller leaves it behind; a key this release does not know rides as it was.
  */
 
 /** The rows a pergola stands over, by id, and the roof each stands on. */
@@ -16,9 +18,26 @@ export type RowsOn = readonly Pick<PanelRow, 'id' | 'on'>[];
 const lines = (marks: readonly (readonly GroundPoint[])[], place: PanelsMove['place']) =>
   marks.map((line) => line.map(place));
 
-/** A floor with its places moved and its two ways turned. */
-function floorPlaced(floor: SteelFloor, { place, turnDeg }: PanelsMove): SteelFloor {
-  const { side, drains, joints, ends, start, lapAt, beams, fallTo, fragile } = floor;
+const CM = 100;
+const toCm = (value: number) => Math.round(value * CM) / CM;
+/** A length measured on the roof, grown as the roof grew, kept to the centimetre the save keeps. */
+const grown = (metres: number, lengthBy: number | undefined) =>
+  lengthBy === undefined || lengthBy === 1 ? metres : toCm(metres * lengthBy);
+
+/** A sheet roof's bars: where the first stands and those a person pulled grow with the roof. */
+const barsGrown = (bars: SteelBarsAt, lengthBy: number | undefined): SteelBarsAt =>
+  lengthBy === undefined || lengthBy === 1
+    ? bars
+    : {
+        ...bars,
+        from: grown(bars.from, lengthBy),
+        ...(bars.at === undefined ? {} : { at: bars.at.map((at) => grown(at, lengthBy)) }),
+      };
+
+/** A floor with its places moved, its two ways turned and its measured bars grown. */
+function floorPlaced(floor: SteelFloor, { place, turnDeg, lengthBy }: PanelsMove): SteelFloor {
+  const { side, drains, joints, ends, start, lapAt, beams, fallTo, fragile, lowBars, rafters } =
+    floor;
   return {
     ...floor,
     ...(side === undefined ? {} : { side: place(side) }),
@@ -27,23 +46,28 @@ function floorPlaced(floor: SteelFloor, { place, turnDeg }: PanelsMove): SteelFl
     ...(ends === undefined ? {} : { ends: lines(ends, place) }),
     ...(start === undefined
       ? {}
-      : { start: start.map((one) => ({ at: place(one.at), toward: place(one.toward) })) }),
+      : { start: start.map((one) => ({ ...one, at: place(one.at), toward: place(one.toward) })) }),
     ...(lapAt === undefined ? {} : { lapAt: place(lapAt) }),
     ...(beams === undefined
       ? {}
       : { beams: { ...beams, from: place(beams.from), deg: turned(beams.deg, turnDeg) } }),
     ...(fallTo === undefined || fallTo === 'drains'
       ? {}
-      : { fallTo: { deg: turned(fallTo.deg, turnDeg) } }),
+      : { fallTo: { ...fallTo, deg: turned(fallTo.deg, turnDeg) } }),
     ...(fragile === undefined ? {} : { fragile: lines(fragile, place) }),
+    ...(lowBars === undefined ? {} : { lowBars: barsGrown(lowBars, lengthBy) }),
+    ...(rafters === undefined ? {} : { rafters: barsGrown(rafters, lengthBy) }),
   };
 }
 
-/** A walkway with its line and its way up moved. */
-const walkPlaced = (walk: SteelWalk, { place }: PanelsMove): SteelWalk => ({
+/** A walkway with its line and its way up moved, and its joins along the line grown with it. */
+const walkPlaced = (walk: SteelWalk, { place, lengthBy }: PanelsMove): SteelWalk => ({
   ...walk,
   line: walk.line.map(place),
   ...(walk.up === undefined ? {} : { up: { ...walk.up, at: place(walk.up.at) } }),
+  ...(walk.joins === undefined
+    ? {}
+    : { joins: walk.joins.map((join) => ({ ...join, at: grown(join.at, lengthBy) })) }),
 });
 
 /** A pergola with the posts a person moved, moved. */
@@ -103,9 +127,6 @@ export function steelPoints(steel: StudioSteel, rows: RowsOn): readonly GroundPo
   return points;
 }
 
-const CM = 100;
-const toCm = (value: number) => Math.round(value * CM) / CM;
-
 /** The steel as the save keeps it: places to the centimetre (E032), a way to a hundredth of a degree. */
 export function steelToCentimetre(steel: StudioSteel, rows: RowsOn): StudioSteel {
   const kept = steelWalked(steel, rows, () => ({ place: savedPoint, turnDeg: 0 }));
@@ -118,7 +139,7 @@ export function steelToCentimetre(steel: StudioSteel, rows: RowsOn): StudioSteel
         ...(beams === undefined ? {} : { beams: { ...beams, deg: toCm(beams.deg) } }),
         ...(fallTo === undefined || fallTo === 'drains'
           ? {}
-          : { fallTo: { deg: toCm(fallTo.deg) } }),
+          : { fallTo: { ...fallTo, deg: toCm(fallTo.deg) } }),
       };
     }),
   };

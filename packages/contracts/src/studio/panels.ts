@@ -94,7 +94,12 @@ const panelFactsSchema = z
       .nullable()
       .optional(),
   })
-  .passthrough();
+  .passthrough()
+  .refine(
+    ({ clampFromMm, clampToMm }) =>
+      typeof clampFromMm !== 'number' || typeof clampToMm !== 'number' || clampFromMm <= clampToMm,
+    { message: 'A clamp range starts before it ends.', path: ['clampToMm'] },
+  );
 
 const panelKindSchema = z
   .object({

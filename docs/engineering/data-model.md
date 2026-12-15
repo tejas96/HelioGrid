@@ -27,7 +27,7 @@ Fifteen domains, four ownership boundaries. The entity list groups them into twe
 | 2 | Market framework | §2.2 | Versioned market packs — one payload of the eight keys (tax, subsidy, calling rules, payment rails, certification schemes, formats with the display labels and the utility directory, data rights, price book), DND scrub, demo content | market-pack |
 | 3 | Platform billing & entitlements | §2.3 | Plans, plan prices mirrored from the pack's price book, subscription lifecycle, usage meters, entitlements, invoices, dunning, repricing | platform + tenant |
 | 4 | Tenant configuration | §2.4 | Business profile, tax registrations, branding, templates, integrations, onboarding resume state | tenant |
-| 5 | Catalog & rates | §2.4 | Pack BOM rates and the steel-profile catalog — the platform catalog, tenant SKUs, overrides, rate history and price book moved to `docs/tasks/M01-onboarding.md` | platform + market-pack |
+| 5 | Catalog & rates | §2.4 | Pack BOM rates; the steel sections and their weight a metre are market facts in `pack.formats.steel` (market-pack), with no table — the platform catalog, tenant SKUs, overrides, rate history and price book moved to `docs/tasks/M01-onboarding.md` | platform + market-pack |
 | 6 | CRM & marketing | §2.5 | Customers, contacts, leads, timeline, consent ledger, campaigns, capture, referrals | tenant |
 | 7 | Site & survey | §2.6 | Sites; and the V2 (M04) **alternative** capture path — versioned-append surveys, visits, gaps, photographs, survey-side roof obstructions. Not the studio's upstream: the imagery tile lives in domain 8, because the V1 studio draws its own roof | tenant |
 | 8 | Design studio | §2.7 | Designs, the pinned imagery tile the studio traces on, BOM, sign-off | tenant |

@@ -1,9 +1,23 @@
 import type { WalkwayRule } from './steel-facts';
 
 /**
- * `T-M05-005` — each market's rule for a walkway's edges (§7.6 of the Structure plan), as its pack
- * names it. A market with none in its pack says "Check your country's rule" and assumes nothing.
+ * `T-M05-005` — each market's rule for a walkway's edges, as its pack names it. A market with none in
+ * its pack says "Check your country's rule" and assumes nothing. A number one rule borrows from
+ * another source says so beside it.
  */
+
+/** ISO 14122-4: a fixed ladder climbing more than 3 m takes a cage or a fall-arrest line. */
+export const LADDER_GUARD_ISO = { fromM: 3, source: 'ISO 14122-4' } as const;
+
+/** The height from which a ladder takes a guard, and its source: ISO's where the rule names none. */
+export function ladderGuardOf(rule: WalkwayRule): {
+  readonly fromM: number;
+  readonly source: string;
+} {
+  return rule.ladderGuardFromM === null
+    ? LADDER_GUARD_ISO
+    : { fromM: rule.ladderGuardFromM, source: rule.source };
+}
 
 /** Each rule, with its source. */
 export const WALKWAY_RULES: Readonly<Record<'in' | 'us' | 'eu' | 'uk' | 'de' | 'au', WalkwayRule>> =
@@ -17,8 +31,8 @@ export const WALKWAY_RULES: Readonly<Record<'in' | 'us' | 'eu' | 'uk' | 'de' | '
       gapMostM: 0.2,
       toeLeastM: 0.15,
       toeClearMostM: 0.06,
-      // IS 4912 names no ladder guard: ISO's 3 m is the start.
-      ladderGuardFromM: 3,
+      // IS 4912 names no ladder guard: ISO 14122-4 stands (`ladderGuardOf`).
+      ladderGuardFromM: null,
       edgeFallToGroundM: null,
       wayIn: { widthM: 0.75, rails: true, source: 'CEA 2023 Reg 121(1)(i)' },
       source: 'IS 4912 cl. 5.2, 7.1, 7.3.1, 7.3.3, 7.4; CEA 2023 Reg 121(1)(i)',
@@ -61,7 +75,8 @@ export const WALKWAY_RULES: Readonly<Record<'in' | 'us' | 'eu' | 'uk' | 'de' | '
       gapMostM: 0.47,
       toeLeastM: 0.15,
       toeClearMostM: null,
-      ladderGuardFromM: 3,
+      // HSG33 names no ladder guard: ISO 14122-4 stands (`ladderGuardOf`).
+      ladderGuardFromM: null,
       edgeFallToGroundM: 2,
       wayIn: null,
       source: 'HSE HSG33',
@@ -76,13 +91,14 @@ export const WALKWAY_RULES: Readonly<Record<'in' | 'us' | 'eu' | 'uk' | 'de' | '
       gapMostM: 'halfway',
       toeLeastM: null,
       toeClearMostM: null,
-      ladderGuardFromM: 3,
+      // ASR A2.1 names no ladder guard: ISO 14122-4 stands (`ladderGuardOf`).
+      ladderGuardFromM: null,
       edgeFallToGroundM: null,
       wayIn: null,
       source: 'ASR A2.1',
     },
     au: {
-      // By the distance to an edge, one source.
+      // By the distance to an edge: one source only.
       railFromM: null,
       railNearEdgeM: 2,
       topRailM: { least: 0.9, most: 1.1 },
@@ -94,7 +110,7 @@ export const WALKWAY_RULES: Readonly<Record<'in' | 'us' | 'eu' | 'uk' | 'de' | '
       toeClearMostM: null,
       // The sources give 3.5 or 6 m: the lower stands.
       ladderGuardFromM: 3.5,
-      // NSW: 3 m from an edge.
+      // Borrowed from NSW's own rule, not AS 1657: 3 m from an edge.
       edgeFallToGroundM: 3,
       wayIn: null,
       source: 'AS 1657 (makers); NSW',

@@ -3,28 +3,34 @@ import {
   BOLT_SIZES,
   type BoltFinish,
   type BoltSize,
+  isBoltSize,
   STEEL_COATS,
   STEEL_JOINTS,
   STEEL_MATS,
   STEEL_SHAPES,
+  type SteelBoltStart,
   type SteelCoat,
   type SteelJoint,
   type SteelMat,
   type SteelRules,
+  type SteelSection,
+  type SteelSlots,
+  type SteelTiedBars,
 } from '../format/steel-facts';
 import type { SetMetres, Stored, ValueSource } from './roof-parts';
 import type { SteelFrameId } from './steel-ids';
-import type { SetNumber, SetShare } from './steel-values';
+import type { SetNumber, SetShare, SteelPurlinCount } from './steel-values';
 
 /**
- * A frame of a design's steel (`T-M05-005`, §5): what holds its panels, the size of each part, the
- * feet, the bolts and every other number the maker used, copied in, so a market fact that changes
- * later moves nothing.
+ * A frame of a design's steel (`T-M05-005`): what holds its panels, the size of each part, the feet,
+ * the bolts and every other number the maker used, copied in, so a market fact that changes later
+ * moves nothing.
  */
 
 /**
- * The ready frames a design may take (§7, §7.7), and a company's own. Read as an open name: ground
- * mounts, carports and solar tiles come with their own tasks.
+ * The ready frames a design may take, and a company's own. Read as an open name: ground mounts,
+ * carports and solar tiles come with their own tasks. A frame of `railless`, `cable`, `in_roof`,
+ * `pergola` or `own` carries the block of that name; a name this release does not know is not checked.
  */
 export const STEEL_READY = [
   'channel',
@@ -55,12 +61,13 @@ export type SteelFramePart = (typeof STEEL_FRAME_PARTS)[number];
 export const STEEL_PARTS = [...STEEL_FRAME_PARTS, 'beam'] as const;
 export type SteelPart = (typeof STEEL_PARTS)[number];
 
-// The vocabularies a market's pack names too: one copy, in the pack's facts.
+// The vocabularies and shapes a market's pack names too: one copy, in the pack's facts.
 export {
   BOLT_FINISHES,
   BOLT_SIZES,
   type BoltFinish,
   type BoltSize,
+  isBoltSize,
   STEEL_COATS,
   STEEL_JOINTS,
   STEEL_MATS,
@@ -69,36 +76,27 @@ export {
   type SteelJoint,
   type SteelMat,
   type SteelRules,
+  type SteelSection,
+  type SteelSlots,
+  type SteelTiedBars,
 };
 
 /** A section's shape. Read as an open name: a later maker may carry another. */
 export type SteelShape = Stored<(typeof STEEL_SHAPES)[number]>;
 
-/** A section of a part, in mm. */
-export interface SteelSize {
+/** A section of a part, as the pack's table gives it, and who set it. */
+export interface SteelSize extends SteelSection {
   readonly shape: SteelShape;
-  readonly h: number;
-  readonly b: number;
-  readonly t: number;
-  readonly lip?: number;
-  /** From the maker's table, never a formula (§7.4). */
-  readonly kgM: number;
-  readonly mat: SteelMat;
-  /** `IS 2062`, `IS 4923`, `AA6063-T6`: printed on every paper; the strength class is the engineer's. */
-  readonly grade: string;
   readonly setBy: ValueSource['setBy'];
 }
 
-export interface SteelBolt {
-  readonly d: BoltSize;
-  readonly long: number;
-  readonly n: number;
-  readonly finish: BoltFinish;
+export interface SteelBolt extends SteelBoltStart {
   /**
-   * A bolt: the pack's torque table by size and finish. The joint `anchor` (resin and wedge anchors,
-   * the J-bolt nuts of a block or a cap): the anchor maker's setting torque, or for a J-bolt the
-   * block maker's or the engineer's value, typed with it, never the table (§7.2). `null`: "Tighten to
-   * the maker's value".
+   * A bolt: the pack's torque table by size and finish. The clamp: the pack's `clamp.torqueNm`
+   * (16 Nm), the one value the panel makers share. The joint `anchor` (resin and wedge anchors, the
+   * J-bolt nuts of a block or a cap): the anchor maker's setting torque, or for a J-bolt the block
+   * maker's or the engineer's value, typed with it, never the table. `null`: "Tighten to the maker's
+   * value".
    */
   readonly torqueNm: number | null;
 }
@@ -116,12 +114,12 @@ export interface SteelFoot {
   readonly anchorMm: number;
   readonly plateMm: readonly [number, number, number];
   /** Tied: bars glued into the slab. */
-  readonly bars?: { readonly n: number; readonly dMm: number; readonly deepMm: number };
+  readonly bars?: SteelTiedBars;
   /** Raised: how far the block rises above the soil. */
   readonly aboveSoilMm?: number;
 }
 
-/** What a source names of a frame (§7.4): the source, the wind it names (`null`: none), and the rest. */
+/** What a source names of a frame: the source, the wind it names (`null`: none), and the rest. */
 export interface SteelLimits {
   /** `MNRE 318/17/2024`, a maker's table, or `engineer`. */
   readonly source: string;
@@ -154,8 +152,9 @@ export const MAKER_PART_PER = [
 export type MakerPartPer = Stored<(typeof MAKER_PART_PER)[number]>;
 
 /**
- * A part of a maker's table, typed from its sheet. Counts round up once per roof: the part marked
- * `anchor` first (one part at most), then the parts counted per anchor.
+ * A part of a maker's table, typed from its sheet. At most one part is marked `anchor`: the one other
+ * parts are counted per, so a part counted `per: 'anchor'` needs it. Counts round up once per roof:
+ * the anchor part first, then the parts counted per anchor.
  */
 export interface MakerPart {
   readonly name: string;
@@ -167,7 +166,7 @@ export interface MakerPart {
 export const PERGOLA_RAINS = ['gaps', 'gutter', 'sheet'] as const;
 export type PergolaRain = (typeof PERGOLA_RAINS)[number];
 
-/** Rail-less (§7.7): the bracket follows the roof material. */
+/** Rail-less: the bracket follows the roof material. */
 export interface SteelRailless {
   /** Bracket and clamp over the sheet: the row's low edge. */
   readonly heightMm: SetNumber;
@@ -181,7 +180,7 @@ export interface SteelRailless {
   readonly parts: readonly MakerPart[];
 }
 
-/** A cable frame (§7.7): a maker's system, typed from its table. */
+/** A cable frame: a maker's system, typed from its table. */
 export interface SteelCable {
   readonly maker: string;
   readonly mostDeg: SetNumber;
@@ -191,7 +190,7 @@ export interface SteelCable {
   readonly parts: readonly MakerPart[];
 }
 
-/** An in-roof kit (§7.7), typed from its sheet. */
+/** An in-roof kit, typed from its sheet. */
 export interface SteelInRoof {
   readonly maker: string;
   readonly leastDeg: SetNumber;
@@ -215,7 +214,7 @@ export interface SteelFrame {
   readonly railless?: SteelRailless;
   readonly cable?: SteelCable;
   readonly inRoof?: SteelInRoof;
-  /** §7.7. */
+  /** A pergola people stand under: its beams' span and overhang, and how rain is let through. */
   readonly pergola?: {
     readonly spanM: SetMetres;
     readonly overhangM: SetMetres;
@@ -226,7 +225,7 @@ export interface SteelFrame {
   /** The company frame it came from, by the `steel_frame` row's id. */
   readonly own?: string;
   readonly name?: string;
-  /** What the frame's own source names (§7.4); every ready frame has one. */
+  /** What the frame's own source names; every ready frame has one. */
   readonly limits: SteelLimits;
   readonly hold: SteelHold;
   readonly parts: Readonly<Record<SteelFramePart, SteelSize | null>>;
@@ -235,26 +234,27 @@ export interface SteelFrame {
   /** Typed as metres: wins over the share. */
   readonly endM?: SetMetres;
   /** Purlins under one tier of panels. */
-  readonly purlins: 2 | 3 | 4;
+  readonly purlins: SteelPurlinCount;
   /** Where the purlins hold the panel, as a share of its length. */
   readonly clampShare: SetShare;
-  /** MNRE 3.7 wind shield along each row's upper edge (§7.1). */
+  /**
+   * MNRE 3.7 wind shield along each row's upper edge: it starts as the pack's `shield` on a subsidy
+   * job (`isSubsidyAvailable`), and a person switches it.
+   */
   readonly shield: boolean;
   readonly foot: SteelFoot;
-  /** A weights frame: `null` until a maker's table or the engineer gives it (§7.1). */
+  /** A weights frame: `null` until a maker's table or the engineer gives it. */
   readonly ballast: { readonly kgEach: SetNumber; readonly count: number } | null;
   /** Rail support spacing in the middle and in the edge strip; `edgeM` `null`: the same everywhere. */
   readonly rail: { readonly everyM: SetMetres; readonly edgeM: SetMetres | null } | null;
-  /** Slotted holes, width × length (§7.2). */
-  readonly slots: {
-    readonly legMm: readonly [number, number];
-    readonly cleatMm: readonly [number, number];
-  };
+  readonly slots: SteelSlots;
   readonly bolts: Readonly<Record<SteelJoint, SteelBolt>>;
   readonly rules: SteelRules;
   readonly coat: SteelCoat;
   readonly zincUm: number | null;
   readonly barM: SetMetres;
+  /** The longest piece people can carry up to this roof; absent: a whole bar (`barM`). */
+  readonly carryM?: SetMetres;
   readonly sawMm: number;
   /** The longest bar run before a heat gap. */
   readonly runM: SetMetres;

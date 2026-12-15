@@ -1,14 +1,13 @@
 import type { GroundPoint } from './ground';
 import type { RoofMaterial } from './roof-material';
 import type { SetMetres, Stored } from './roof-parts';
-import type { PartId, WalkId } from './steel-ids';
+import type { PartId, PergolaId, WalkId } from './steel-ids';
 import type { SetNumber } from './steel-values';
 
 /**
- * What a design's steel keeps of the ground (`T-M05-005`, §5, §7.6, §7.7): what a person said of
- * each roof's floor and of the land round the house, how often people come, the walkways and the
- * pergolas. Only floors, walkways and pergolas hold places: they ride with their roof
- * (`steel-places.ts`).
+ * What a design's steel keeps of the ground (`T-M05-005`): what a person said of each roof's floor
+ * and of the land round the house, how often people come, the walkways and the pergolas. Only
+ * floors, walkways and pergolas hold places: they ride with their roof (`steel-places.ts`).
  */
 
 export const FLOOR_SLAB_HAS = ['cables', 'hollows'] as const;
@@ -21,7 +20,10 @@ export const CABLE_ANCHORS = ['edge_beam', 'parapet_rcc', 'purlins', 'brick', 'u
 export const TAKES_WEIGHTS = ['yes', 'no', 'unknown'] as const;
 export const YES_NO = ['yes', 'no'] as const;
 
-/** Bars of a sheet roof up the slope from its eave: their spacing, the first, and any a person pulled. */
+/**
+ * Bars under a sheet roof's cover, each kind from its own starting edge: their spacing, where the
+ * first stands and any a person pulled, in metres from that edge as measured on the picture.
+ */
 export interface SteelBarsAt {
   readonly every: SetMetres;
   readonly from: number;
@@ -52,10 +54,11 @@ export interface SteelFloor {
   readonly ends?: readonly (readonly GroundPoint[])[];
   /** A tape corner a person chose. */
   readonly start?: readonly { readonly at: GroundPoint; readonly toward: GroundPoint }[];
-  /** Purlins up the slope from the eave. */
+  /** Purlins, from the eave up the slope. */
   readonly lowBars?: SteelBarsAt;
-  /** A sheet roof's purlins: picks the fastener (§7.1). */
+  /** A sheet roof's purlins: picks the fastener. */
   readonly purlin?: { readonly kind: (typeof FLOOR_PURLINS)[number]; readonly mm?: SetNumber };
+  /** Rafters, along the eave from the end they start at. */
   readonly rafters?: SteelBarsAt;
   /** Ribs or seams apart. */
   readonly ribM?: SetMetres;
@@ -93,13 +96,16 @@ export interface SteelLand {
   readonly factory?: boolean;
 }
 
-/** Days a year and hours a day people work there: sets the start width and stairs (§7.6). */
+/**
+ * Days a year and hours a day people work there: sets the start width and stairs. A fact of the
+ * place: a site moved away clears it.
+ */
 export interface SteelUse {
   readonly days: number;
   readonly hours: number;
 }
 
-/** One row of the walkway table of §7.6, in its order. Kinds, materials and fixings read open. */
+/** The kinds of walkway, one for each kind of roof it crosses. Kinds, materials and fixings read open. */
 export const WALK_KINDS = [
   'path',
   'pavers',
@@ -133,7 +139,10 @@ export type WalkEdge = (typeof WALK_EDGES)[number];
 export const WALK_UPS = ['ladder', 'stairs', 'door'] as const;
 export const WALK_GUARDS = ['cage', 'line', 'none'] as const;
 
-/** A walkway of any kind (§7.6). Left and right are seen along its line from its first point. */
+/**
+ * A walkway of any kind. Left and right are seen along its line from its first point; a join is
+ * metres along the line, so it grows with the line when the roof's picture is sized.
+ */
 export interface SteelWalk {
   readonly id: WalkId;
   /** The roof, by id. */
@@ -168,9 +177,9 @@ export interface SteelWalk {
   };
 }
 
-/** A pergola (§7.7): rows of one height and tilt, less than its frame's span apart. */
+/** A pergola: rows of one height and tilt, less than its frame's span apart. */
 export interface SteelPergola {
-  readonly id: string;
+  readonly id: PergolaId;
   /** The panel rows, by id. */
   readonly rows: readonly string[];
   /** Written once a person moves one. */
