@@ -1,22 +1,22 @@
 import { barKg, spotKg } from './steel-list';
 import {
   barKindOf,
-  dot3,
   flat3,
   placeOn,
-  pointOf,
   type SteelBarKind,
   type SteelMade,
   type SteelRowMade,
-  type V3,
 } from './steel-maker';
-import type { SteelRowAsk } from './steel-maker-input';
+import { handBeams } from './steel-maker-hand';
+import { askFor, pitchOf, type SteelRowAsk, tierLowOf } from './steel-maker-input';
 
 /**
- * What rests on each foot when nothing blows (`T-M05-005`, §7.3): the panels from their datasheet,
- * the bars over it, and the leg, its plate, its braces and its cleats, shared by the place of the
- * legs. The feet of a table add up to its panels and its steel. Words on the screen say "no wind
- * counted": this is a weight, never a check.
+ * What rests on each foot when nothing blows (`T-M05-005`): the panels from their datasheet, every bar
+ * and small part, each by where it stands. A load is shared between the two lines on either side of
+ * it along the row, and on each line between the two legs on either side of it up the table; a line
+ * whose leg at one end a hand's beam carries sends that end's share to the legs at the beam's ends.
+ * The feet of a table add up to its panels and its steel. Words on the screen say "no wind counted":
+ * this is a weight, never a check.
  */
 
 export interface SteelFootLoad {
@@ -29,8 +29,9 @@ export interface SteelFootLoad {
 export interface SteelTableLoad {
   readonly row: number;
   readonly panelsKg: number;
+  /** Every bar and small part of the table, each at its own kilos. */
   readonly steelKg: number;
-  /** What the feet carry together: the panels and the steel, both ways. */
+  /** What the feet carry together: the panels and the steel. */
   readonly feetKg: number;
   /** The whole load on each square metre the table covers, seen from above. */
   readonly kgM2: number;
@@ -38,77 +39,212 @@ export interface SteelTableLoad {
   readonly panelKgKnown: boolean;
 }
 
-/** Bars that lie along the row, their weight spread along it with the panels'. */
-const ALONG: readonly SteelBarKind[] = ['purlin', 'long', 'rail', 'shield', 'rod', 'beam'];
-/** Bars that stand on one line: their weight goes to that line's legs. */
-const ON_LINE: readonly SteelBarKind[] = ['rafter', 'base'];
+/** The bars a table stands on. */
+const LEGS: readonly SteelBarKind[] = ['leg', 'post'];
+/**
+ * A bar's weight is cut where it passes a line, each piece's on its middle — what a weight spread
+ * evenly gives the lines either side — and laid up the table at points this far apart.
+ */
+const SAMPLE_M = 0.5;
 
-/** One side's panels: their kilos, and where their weight stands up the table, seen from above. */
-function sidePanels(ask: SteelRowAsk, k: number, up: V3, origin: V3) {
-  const side = ask.sides[k];
-  let kg = 0;
-  let moment = 0;
-  let known = true;
-  for (const band of side?.bands ?? []) {
-    if (band.panelKg === null) known = false;
-    const each = band.panelKg ?? 0;
-    for (const cell of band.filled) {
-      const tier = Math.floor(cell / band.across);
-      const s = band.s + tier * (band.size.upM + band.gapM) + band.size.upM / 2;
-      const at = side === undefined ? origin : placeOn(side.table, band.x, s, 0);
-      kg += each;
-      moment += each * dot3([at[0] - origin[0], at[1] - origin[1], 0], up);
-    }
-  }
-  return { kg, at: kg > 0 ? moment / kg : 0, known };
+/** A leg, or where a hand's beam stands in for one: it hands its load on to the beam's two legs. */
+interface Support {
+  readonly t: number;
+  kg: number;
+  readonly onto?: readonly [Support, Support, number];
 }
 
-/** A load at `at` up the table, shared by the two legs either side of it; past the last, all on it. */
-function shared(legs: readonly { t: number; kg: number }[], at: number, kg: number) {
-  const after = legs.findIndex((leg) => leg.t >= at);
-  const [a, b] = [legs[after - 1], legs[after]];
+/** A leg line with its supports up the table, the least `t` first, and where it stands along the row. */
+interface Line {
+  readonly x: number;
+  readonly supports: Support[];
+}
+
+/** A load at `t` up a line, shared by the two supports either side of it; past the last, all on it. */
+function shared(supports: readonly Support[], t: number, kg: number) {
+  const after = supports.findIndex((one) => one.t >= t);
+  const [a, b] = [supports[after - 1], supports[after]];
   if (a !== undefined && b !== undefined && b.t > a.t) {
-    const onB = (at - a.t) / (b.t - a.t);
+    const onB = (t - a.t) / (b.t - a.t);
     a.kg += kg * (1 - onB);
     b.kg += kg * onB;
     return;
   }
-  const near = after < 0 ? legs.at(-1) : (a ?? b);
+  const near = after < 0 ? supports.at(-1) : (a ?? b);
   if (near !== undefined) near.kg += kg;
 }
 
-/** A table's weights: its panels side by side, the bars along it, each line's own, and its legs. */
-function tableLoads(made: SteelMade, ask: SteelRowAsk, row: SteelRowMade) {
+/** A table's place of a world point, seen from side 0: `x` along the row, `t` up it, flat. */
+type Place = (e: number, n: number, z: number) => { readonly x: number; readonly t: number };
+
+function waysOf(ask: SteelRowAsk): Place | null {
   const first = ask.sides[0];
   if (first === undefined) return null;
-  const up = flat3(first.table.u);
-  const origin = first.table.corner;
-  const panels = ask.sides.map((_, k) => sidePanels(ask, k, up, origin));
-  let alongKg = 0;
-  let extra = 0;
-  const lineKg = new Map<number, number>();
-  const legs: { bar: number; line: number; t: number; kg: number }[] = [];
+  const [ce, cn, cz] = first.table.corner;
+  const [ae, an, az] = first.table.a;
+  const [ue, un] = flat3(first.table.u);
+  return (e, n, z) => ({
+    x: (e - ce) * ae + (n - cn) * an + (z - cz) * az,
+    t: (e - ce) * ue + (n - cn) * un,
+  });
+}
+
+/** A point of a list of points, as a table's place. */
+const placeOf = (list: Float32Array, i: number, place: Place) =>
+  place(list[3 * i] as number, list[3 * i + 1] as number, list[3 * i + 2] as number);
+
+/** The legs of a table, by their line, and the supports a hand's beams stand in for. */
+function linesOf(made: SteelMade, ask: SteelRowAsk, row: SteelRowMade, place: Place) {
+  const legs = new Map<number, { bar: number; end: number; x: number; leg: Support }[]>();
   for (let i = row.bars[0]; i < row.bars[1]; i++) {
     const kind = barKindOf(made.bars.kind[i] as number);
-    if (kind === null) continue;
-    const kg = barKg(made, i);
+    if (kind === null || !LEGS.includes(kind)) continue;
+    const { x, t } = placeOf(made.bars.from, i, place);
     const line = made.bars.line[i] as number;
-    if (kind === 'leg') {
-      const base = pointOf(made.bars.from, i);
-      legs.push({ bar: i, line, t: dot3([base[0] - origin[0], base[1] - origin[1], 0], up), kg });
-    } else if (ON_LINE.includes(kind)) lineKg.set(line, (lineKg.get(line) ?? 0) + kg);
-    else if (ALONG.includes(kind)) alongKg += kg;
-    else extra += kg;
+    const own = { bar: i, end: made.bars.end[i] as number, x, leg: { t, kg: 0 } };
+    legs.set(line, [...(legs.get(line) ?? []), own]);
   }
-  for (let i = row.spots[0]; i < row.spots[1]; i++) extra += spotKg(made, i);
-  const band = first.bands[0];
-  const wide =
-    band === undefined
-      ? 0
-      : Math.max(
-          ...first.bands.map((one) => one.x + one.across * (one.size.alongM + one.gapM) - one.gapM),
-        );
-  return { panels, alongKg, extra, lineKg, legs, wide };
+  const lines = new Map<number, Line>();
+  for (const [line, list] of legs) {
+    const x = list.reduce((sum, one) => sum + one.x, 0) / list.length;
+    lines.set(line, { x, supports: list.map((one) => one.leg) });
+  }
+  // A beam from line `from` to line `to` carries the end of each line between: its share goes to the
+  // legs at the beam's two ends, by how near each stands. Each pair of those legs, up the table in turn.
+  for (const beam of handBeams(ask.hand, row.ids)) {
+    const ends = (line: number) =>
+      (legs.get(line) ?? [])
+        .filter((one) => one.end === beam.end)
+        .sort((p, q) => p.leg.t - q.leg.t);
+    const [from, to] = [ends(beam.from), ends(beam.to)];
+    const [xFrom, xTo] = [row.lines[beam.from], row.lines[beam.to]];
+    if (xFrom === undefined || xTo === undefined) continue;
+    for (let i = beam.from + 1; i < beam.to; i++) {
+      const x = row.lines[i] ?? xFrom;
+      const own = lines.get(i) ?? { x, supports: [] };
+      from.forEach((a, k) => {
+        const b = to[k];
+        if (b === undefined) return;
+        const onB = xTo > xFrom ? (x - xFrom) / (xTo - xFrom) : 0.5;
+        own.supports.push({ t: (a.leg.t + b.leg.t) / 2, kg: 0, onto: [a.leg, b.leg, onB] });
+      });
+      lines.set(i, own);
+    }
+  }
+  const ordered = [...lines.values()].filter((line) => line.supports.length > 0);
+  for (const line of ordered) line.supports.sort((p, q) => p.t - q.t);
+  return {
+    lines: ordered.sort((p, q) => p.x - q.x),
+    legs: [...legs.values()].flat(),
+  };
+}
+
+/** A load at a place of the table, shared by the lines either side of it and the legs on each. */
+function loadOf(lines: readonly Line[]) {
+  return (x: number, t: number, kg: number) => {
+    let [lo, hi] = [0, lines.length];
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if ((lines[mid] as Line).x < x) lo = mid + 1;
+      else hi = mid;
+    }
+    const [a, b] = [lines[lo - 1], lines[lo]];
+    if (a !== undefined && b !== undefined && b.x > a.x) {
+      const onB = (x - a.x) / (b.x - a.x);
+      shared(a.supports, t, kg * (1 - onB));
+      shared(b.supports, t, kg * onB);
+    } else {
+      const near = a ?? b;
+      if (near !== undefined) shared(near.supports, t, kg);
+    }
+  };
+}
+
+/** The supports' loads handed on: a beam's to the legs at its two ends. */
+function handedOn(lines: readonly Line[]) {
+  for (const line of lines) {
+    for (const one of line.supports) {
+      if (one.onto === undefined) continue;
+      const [a, b, onB] = one.onto;
+      a.kg += one.kg * (1 - onB);
+      b.kg += one.kg * onB;
+      one.kg = 0;
+    }
+  }
+}
+
+type Load = (x: number, t: number, kg: number) => void;
+
+/** The panels of a table, each a load at its middle; their kilos and whether every one is known. */
+function panelLoads(ask: SteelRowAsk, place: Place, load: Load) {
+  let kg = 0;
+  let known = true;
+  for (const side of ask.sides) {
+    for (const band of side.bands) {
+      if (band.panelKg === null) known = false;
+      const each = band.panelKg ?? 0;
+      for (const cell of band.filled) {
+        const [tier, p] = [Math.floor(cell / band.across), cell % band.across];
+        const x = band.x + p * pitchOf(band) + band.size.alongM / 2;
+        const s = tierLowOf(band, tier) + band.size.upM / 2;
+        const [e, n, z] = placeOn(side.table, x, s, 0);
+        const at = place(e, n, z);
+        load(at.x, at.t, each);
+        kg += each;
+      }
+    }
+  }
+  return { kg, known };
+}
+
+/** One bar's weight from place `a` to place `b`. */
+function barLoad(
+  lines: readonly Line[],
+  load: Load,
+  ends: readonly [{ x: number; t: number }, { x: number; t: number }],
+  kg: number,
+) {
+  const [a, b] = ends;
+  const knots = [0];
+  for (const line of lines) {
+    const q = (line.x - a.x) / (b.x - a.x);
+    if (q > 0 && q < 1) knots.push(q);
+  }
+  knots.sort((p, q) => p - q).push(1);
+  const n = Math.max(1, Math.ceil(Math.abs(b.t - a.t) / SAMPLE_M));
+  for (let j = 1; j < knots.length; j++) {
+    const [q0, q1] = [knots[j - 1] as number, knots[j] as number];
+    for (let k = 0; k < n; k++) {
+      const q = q0 + ((q1 - q0) * (k + 0.5)) / n;
+      load(a.x + (b.x - a.x) * q, a.t + (b.t - a.t) * q, (kg * (q1 - q0)) / n);
+    }
+  }
+}
+
+/** The steel of a table, each bar laid along its length and each small part at its place. */
+function steelLoads(
+  made: SteelMade,
+  row: SteelRowMade,
+  at: { readonly place: Place; readonly lines: readonly Line[] },
+  load: Load,
+) {
+  const { place, lines } = at;
+  let kg = 0;
+  const { from, to } = made.bars;
+  for (let i = row.bars[0]; i < row.bars[1]; i++) {
+    const own = barKg(made, i);
+    kg += own;
+    // Its two ends as places of the table: the points between lie between them.
+    if (own > 0) barLoad(lines, load, [placeOf(from, i, place), placeOf(to, i, place)], own);
+  }
+  for (let i = row.spots[0]; i < row.spots[1]; i++) {
+    const own = spotKg(made, i);
+    kg += own;
+    if (own === 0) continue;
+    const at = placeOf(made.spots.at, i, place);
+    load(at.x, at.t, own);
+  }
+  return kg;
 }
 
 /** The panels' plan area of a table, seen from above. */
@@ -122,37 +258,26 @@ const planOf = (ask: SteelRowAsk) =>
     return sum + area * flatShare;
   }, 0);
 
-/** The weight on each foot of one table: each line its share along the row, shared up it by the legs. */
+/** The weight on each foot of one table; `null` for a table that stands on no leg. */
 function tableFeet(made: SteelMade, ask: SteelRowAsk, row: SteelRowMade) {
-  const loads = tableLoads(made, ask, row);
-  if (loads === null || loads.legs.length === 0) return null;
-  const { panels, alongKg, extra, lineKg, wide } = loads;
-  const legs = loads.legs.map((leg) => ({ ...leg, kg: leg.kg + extra / loads.legs.length }));
-  const panelKg = panels.reduce((sum, side) => sum + side.kg, 0);
-  const xs = row.lines;
-  xs.forEach((x, line) => {
-    // Each line carries the row from half way to its neighbours, the ends to the panels' edges.
-    const from = line === 0 ? 0 : (x + (xs[line - 1] as number)) / 2;
-    const to = line === xs.length - 1 ? wide : (x + (xs[line + 1] as number)) / 2;
-    const share = wide > 0 ? (to - from) / wide : 1;
-    const onLine = legs.filter((leg) => leg.line === line).sort((p, q) => p.t - q.t);
-    for (const side of panels) {
-      // Along steel goes with each side's panels; a line's own bars, half each side.
-      const along = panelKg > 0 ? (alongKg * side.kg) / panelKg : alongKg / panels.length;
-      const own = (lineKg.get(line) ?? 0) / panels.length;
-      shared(onLine, side.at, (side.kg + along) * share + own);
-    }
-  });
-  const feetKg = legs.reduce((sum, leg) => sum + leg.kg, 0);
+  const place = waysOf(ask);
+  if (place === null) return null;
+  const { lines, legs } = linesOf(made, ask, row, place);
+  if (legs.length === 0) return null;
+  const load = loadOf(lines);
+  const panels = panelLoads(ask, place, load);
+  const steelKg = steelLoads(made, row, { place, lines }, load);
+  handedOn(lines);
+  const feetKg = legs.reduce((sum, one) => sum + one.leg.kg, 0);
   const table: SteelTableLoad = {
     row: row.index,
-    panelsKg: panelKg,
-    steelKg: feetKg - panelKg,
+    panelsKg: panels.kg,
+    steelKg,
     feetKg,
     kgM2: feetKg / Math.max(planOf(ask), 1e-6),
-    panelKgKnown: panels.every((side) => side.known),
+    panelKgKnown: panels.known,
   };
-  return { legs, table };
+  return { legs: legs.map((one) => ({ bar: one.bar, kg: one.leg.kg })), table };
 }
 
 /** The weight on each foot of each table, and each table's sum both ways. */
@@ -162,12 +287,12 @@ export function steelFeetOf(
 ): { readonly feet: readonly SteelFootLoad[]; readonly tables: readonly SteelTableLoad[] } {
   const feet: SteelFootLoad[] = [];
   const tables: SteelTableLoad[] = [];
-  made.rows.forEach((row, k) => {
-    const ask = asks[k];
+  for (const row of made.rows) {
+    const ask = askFor(asks, row);
     const got = ask === undefined ? null : tableFeet(made, ask, row);
-    if (got === null) return;
+    if (got === null) continue;
     for (const leg of got.legs) feet.push({ bar: leg.bar, row: row.index, kg: leg.kg });
     tables.push(got.table);
-  });
+  }
   return { feet, tables };
 }

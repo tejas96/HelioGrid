@@ -5,6 +5,7 @@ import {
   placeOn,
   plus3,
   raised3,
+  type SpotMore,
   type SteelNote,
   type SteelPieces,
   sizeB,
@@ -20,12 +21,12 @@ import { footPlace, ownLegs, type RunLine, slideOf } from './steel-maker-lines';
 import { type FrameRun, placeOf } from './steel-maker-run';
 
 /**
- * One leg line of a tilted frame (`T-M05-005`, §7.1 rules 5, 9, 10): its rafter, joined where it is
- * longer than a bar; its legs, each from the floor under its own foot up to the rafter; each foot's
- * plate, block, anchors, and the bolts of leg to rafter.
+ * One leg line of a tilted frame (`T-M05-005`): its rafter, joined where it is longer than a bar; its
+ * legs, each from the floor under its own foot up to the rafter, as many along the rafter as keep its
+ * spans; each foot's plate, block, anchors, and the bolts of leg to rafter.
  */
 
-/** A column stub this near a foot is offered as the foot, with a cap (§7.1 rule 10). */
+/** A column stub this near a foot is offered as the foot, with a cap. */
 const STUB_NEAR_M = 0.3;
 /** Two bolts of one joint stand this far apart; a bolt through a tube is this much longer than the tube. */
 const BOLTS_APART_M = 0.03;
@@ -66,10 +67,13 @@ function legBolt(bolt: SteelBolt, leg: SteelSize): SteelBolt {
 /** A rafter, in pieces of one bar where it is longer than one, joined a fifth of a span from a leg. */
 function rafter(pieces: SteelPieces, run: FrameRun, line: RunLine, index: number) {
   if (run.sideways) return;
-  const size = sizeFor(run.ask.frame, run.ask.hand, 'rafter', placeOf(line.id)) ?? run.sizes.rafter;
+  const { frame, hand } = run.ask;
+  const size = sizeFor(frame, hand, 'rafter', placeOf(line.id)) ?? run.sizes.rafter;
   const legs = run.legsAt.map(({ s }) => s);
-  const cuts = barCuts(run.sR0, run.sR1, joinSpots(legs, []), run.barM, []);
+  const cuts = barCuts(run.sR0, run.sR1, joinSpots(legs, []), run.barM, [], [], run.least);
   const at = (s: number) => placeOn(run.table, line.x, s, run.hRaf);
+  const key = pieces.sizeKey(size);
+  const bolt = pieces.boltKey(boltFor(frame, hand, 'bar_join', placeOf(line.id)));
   for (let i = 0; i + 1 < cuts.length; i++) {
     pieces.bar(
       'rafter',
@@ -80,20 +84,20 @@ function rafter(pieces: SteelPieces, run: FrameRun, line: RunLine, index: number
       index,
     );
     if (i > 0) {
-      const key = pieces.sizeKey(size);
-      pieces.spot('splice', at(cuts[i] as number), run.table.n, run.table.u, { line: index, key });
+      const place = at(cuts[i] as number);
+      pieces.spot('splice', place, run.table.n, run.table.u, { line: index, key, bolt });
     }
   }
 }
 
-/** The anchors of a foot, evenly round its plate: four stand at its corners, a third of it in. */
+/** The anchors of a foot, evenly round its plate: four stand a sixth of the plate in from its edges. */
 function anchors(
   pieces: SteelPieces,
   run: FrameRun,
   at: V3,
   plate: number,
   n: number,
-  more: object,
+  more: SpotMore,
 ) {
   const along = flat3(run.table.a);
   const up = flat3(run.table.u);
@@ -105,7 +109,7 @@ function anchors(
   }
 }
 
-/** A column stub near a foot: offered as the foot, with a cap (§7.1 rule 10). */
+/** A column stub near a foot: offered as the foot, with a cap. */
 function stubNear(run: FrameRun, at: V3): string | null {
   for (const stub of run.roof?.stubs ?? []) {
     if (
@@ -144,16 +148,20 @@ function leg(
   if (lift > 0)
     pieces.spot('block', floor, UP, flat3(run.table.a), { ...more, long: foot.sizeMm[0] / MM });
   const anchor = boltFor(frame, hand, 'anchor', own);
+  const anchorKey = pieces.boltKey(anchor);
   anchors(pieces, run, raised3(floor, lift), plate, anchor.n, {
     ...more,
-    key: pieces.boltKey(anchor),
+    key: anchorKey,
+    bolt: anchorKey,
   });
   const bolt = legBolt(boltFor(frame, hand, 'leg_rafter', own), size);
+  const boltKey = pieces.boltKey(bolt);
   const boltAt = plus3(head, times3(run.table.a, -sizeB(size) / 2));
   for (let i = 0; i < bolt.n; i++) {
     const z = (i - (bolt.n - 1) / 2) * BOLTS_APART_M;
     pieces.spot('bolt', raised3(boltAt, z), run.table.a, run.table.u, {
-      key: pieces.boltKey(bolt),
+      key: boltKey,
+      bolt: boltKey,
       line: index,
       end,
     });
@@ -164,8 +172,8 @@ function leg(
 }
 
 /**
- * A line: its rafter and its legs. `bare` names the ends a hand's beam carries instead of a leg
- * (E02, E29). The second side of a tent stands on the first side's top legs.
+ * A line: its rafter and its legs. `bare` names the leg ends (`legEndCode`) a hand's beam carries
+ * instead of a leg of their own. The second side of a tent stands on the first side's top legs.
  */
 export function lineSteel(
   pieces: SteelPieces,
@@ -173,11 +181,11 @@ export function lineSteel(
   line: RunLine,
   index: number,
   notes: SteelNote[],
-  bare: ReadonlySet<LegEnd> = new Set(),
+  bare: ReadonlySet<number> = new Set(),
 ): LineMade {
   rafter(pieces, run, line, index);
   const legs = ownLegs(run)
-    .filter(({ end }) => !bare.has(end))
+    .filter(({ end, mid }) => !bare.has(legEndCode(end, mid)))
     .map((place) => {
       const s = place.s + slideOf(line, place.end, place.mid);
       return leg(pieces, run, line, index, { ...place, s }, notes);

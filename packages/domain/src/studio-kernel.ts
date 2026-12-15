@@ -56,6 +56,7 @@ export {
   type HandFace,
   handFaces,
   movedIn,
+  upOn,
 } from './studio/roof-cuts';
 export { type FaceOutline, JOG_M, outlineForFaces } from './studio/roof-face-outline';
 export {
@@ -306,3 +307,4 @@ export {
 } from './studio/site-sunlight';
 export { type UtmPoint, type UtmZone, utmOf, utmZoneOfEpsg } from './studio/site-utm';
 export * from './studio/steel-kernel';
+export * from './studio/steel-maker-kernel';

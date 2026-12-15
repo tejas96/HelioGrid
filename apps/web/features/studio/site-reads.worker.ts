@@ -247,7 +247,8 @@ self.onmessage = (message: MessageEvent<Ask>) => {
     held = { site, grids: siteGridsOf(areas, buildings), buildings };
     return;
   }
-  // An ask whose maths throws is answered as failed, so its lane answers it empty, never leaves it.
+  // An ask whose maths throws is answered as failed: its lane gives its failed answer (the steel's
+  // own, else the lane's empty one) and never leaves it waiting.
   void answerOf(ask).then(
     ({ answer, moved }) => self.postMessage({ id: ask.id, answer }, { transfer: moved }),
     () => self.postMessage({ id: ask.id, failed: true }),

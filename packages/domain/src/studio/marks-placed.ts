@@ -1,10 +1,11 @@
 import type { ScreenPoint } from './screen-shapes';
 
 /**
- * Where the size marks on the steel stand (`T-M05-005`, §9): by importance, never on each other, on
- * another size's line or on the end of a line, never under a button, never off the screen. Screen
- * maths in pixels, with no geometry, so a phone and a laptop place the same way. The studio's one
- * placing rule: every mark or label on the screen takes its room from a `ScreenRoom`.
+ * Where the size marks on the steel stand (`T-M05-005`): by importance, never on each other, never
+ * under a button, never off the screen, and off another size's line and the ends of lines — but for
+ * the picked part's own and the most important, which may stand on a line when no clear place is
+ * left. Screen maths in pixels, with no geometry, so a phone and a laptop place the same way. The roof
+ * labels (`label-layout.ts`) take their room from the same `ScreenRoom`.
  */
 
 /** A box on the screen, from its top-left corner, in CSS pixels. */
@@ -80,9 +81,12 @@ export interface MarkAsk {
   readonly b?: ScreenPoint;
   /** Lower stands first: the picked part, then free height and spacing, tilt, leg lengths, weights, names. */
   readonly prio: number;
-  /** A size shorter than this on the screen stays hidden (§9: 20 px). */
+  /** A size shorter than this on the screen stays hidden; 20 px with none. */
   readonly min?: number;
-  /** Always shown: the picked part's own. */
+  /**
+   * Placed first and past `most`: the picked part's own. It still stays hidden where no place on the
+   * screen is free.
+   */
   readonly always?: boolean;
   /** How far it stands from the eye: of two equal sizes, the nearer one is shown. */
   readonly near?: number;
@@ -137,14 +141,17 @@ function cuts(box: ScreenBox, a: ScreenPoint, b: ScreenPoint): boolean {
   return true;
 }
 
-/** Ways out from a size's middle: square to it both sides, slanting, then up, down, right, left. */
+/**
+ * How far out from a size's middle a mark tries, px, in each of its ways: square to the size on both
+ * sides, slanting, then up, down, right, left.
+ */
 const OUT_STEPS = [16, 30, 46, 66, 90];
 /** On its line, the mark tries these shares of it. */
 const ON_LINE = [0.5, 0.35, 0.65];
-/** Beside its line a mark stands this far off, less this of its half width. */
+/** A mark out to the side reaches back over its way out by this much of its half width, px. */
 const HALF_IN = 8;
 const SLANT = 0.7;
-/** A mark this far from its point draws a thin line to it. */
+/** A mark whose middle stands farther than this and its half height from its point draws a thin line to it. */
 const FAR_PX = 12;
 /** A line end this near a box is on it. */
 const END_PX = 2;
@@ -227,8 +234,9 @@ function placeOne(mark: MarkAsk, laying: Laying): MarkPlaced | null {
 }
 
 /**
- * The marks that stand, each with its box, and how many stay hidden: at most `most` (9 on a phone,
- * 18 on a laptop), the buttons' boxes `keep` laid first.
+ * The marks that stand, each with its box, and how many stay hidden: at most `most` (40 with none; a
+ * phone asks 9 and a laptop 18), though the picked part's own is never held back by it; the buttons'
+ * boxes `keep` laid first.
  */
 export function marksPlacedOf(
   marks: readonly MarkAsk[],

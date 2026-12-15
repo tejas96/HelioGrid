@@ -295,6 +295,21 @@ export interface SteelMarketFacts {
   readonly rules: Required<SteelRules>;
   /** From this code wind, as from a cyclone near, every block foot starts tied. */
   readonly tieFromWindMs: number;
+  /** The strip along a roof's edges where the wind pulls hardest, by the market's code; `null`: none named. */
+  readonly edgeStrip: EdgeStripRule | null;
   /** Where each group's numbers come from, as the app shows it beside them. */
   readonly sources: Readonly<Record<SteelFactGroup, string>>;
+}
+
+/**
+ * Where the wind pulls hardest on a roof, by the market's own code: a strip along every edge
+ * of the roof's outline, as wide as `heightShare` of its walls' height or `sideShare` of its short
+ * side, the smaller, and along the ridge of a two-sided roof where `ridge`. IS 875 Part 3, Tables 6
+ * and 7: the wall's height or 0.15 of the short side, also along the ridge.
+ */
+export interface EdgeStripRule {
+  readonly heightShare: number;
+  readonly sideShare: number;
+  readonly ridge: boolean;
+  readonly source: string;
 }

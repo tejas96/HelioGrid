@@ -19,11 +19,12 @@ import type { LegMade, LineMade } from './steel-maker-legs';
 import { type FrameRun, placeOf } from './steel-maker-run';
 
 /**
- * The braces of a tilted frame (`T-M05-005`, §7.1 rule 6): a crossed pair between back legs in the
- * first bay and every few bays after it, one on each face of the legs so they pass each other, and one
- * front to back at both ends, once a leg's top stands over `braceFromM`. A walk-under frame has a
- * short knee on both sides of each leg instead, each ending on a purlin or the rafter with a cleat, so
- * a person does not hit a cross. A brace is cut 25 mm longer than its holes at each end.
+ * The braces of a tilted frame (`T-M05-005`): a crossed pair between back legs in the first bay and
+ * every few bays after it, one on each face of the legs so they pass each other, and one front to back
+ * at both ends of a run, once a leg's top stands over `braceFromM`. A walk-under frame has a short knee
+ * on both sides of each leg instead, each ending on a purlin or the rafter with a cleat, so a person
+ * does not hit a cross; each knee hangs no lower than the free height the frame asks where its leg is
+ * tall enough. A brace is cut 25 mm longer than its holes at each end.
  */
 
 /** Steel past each end's hole. */
@@ -33,10 +34,14 @@ const BRACE_LOW_M = 0.06;
 const BRACE_HIGH_M = 0.1;
 /** A front-to-back brace starts this far over its front leg's foot. */
 const CROSS_LOW_M = 0.05;
-/** A plate welded over a C leg's lips where a brace meets its open side, mm (§7.1 rule 6: ours, confirm). */
+/** A plate welded over a C leg's lips where a brace meets its open side, mm (ours, confirm). */
 export const LIP_PLATE_MM = [70, 50, 5] as const;
 /** A knee across meets the rafter this share of its length along it. */
 const KNEE_ALONG = 0.9;
+/** A knee shorter down its leg than this does not brace it (ours, confirm). */
+const KNEE_LEAST_M = 0.15;
+/** The raise a row is offered steps in this much. */
+const RAISE_STEP_M = 0.05;
 
 /** A brace from hole to hole, its steel 25 mm past each. */
 function brace(
@@ -56,6 +61,29 @@ const sizeAt = (run: FrameRun, id: PartId | null) =>
 
 /** How high a leg's top stands over the floor under it: a block counts, it lifts the leg. */
 const topOver = (leg: LegMade | undefined) => (leg === undefined ? 0 : leg.top[2] - leg.floor[2]);
+
+/**
+ * The free height a walk-under frame keeps under its steel: the market's subsidy figure where the frame
+ * copies one (India 2.44 m), else its head room over a walkway (2.10 m).
+ */
+const freeOf = (run: FrameRun): number =>
+  Math.max(run.ask.frame.rules.headRoomM, run.ask.frame.rules.walkUnderFreeM ?? 0);
+
+/**
+ * How far down its leg a knee starts: the frame's knee, or shorter where that would hang its steel
+ * under the free height, so long as it still braces; a leg too short for both keeps the least knee,
+ * and the checker names the row (`raiseOf`).
+ */
+function kneeDrop(run: FrameRun, leg: LegMade, size: SteelSize): number {
+  const most = run.ask.frame.rules.kneeM;
+  const below = BRACE_PAST_M + Math.max(sizeH(size), sizeB(size)) / 2;
+  const room = topOver(leg) - freeOf(run) - below;
+  return Math.max(Math.min(most, room), Math.min(most, KNEE_LEAST_M));
+}
+
+/** How far a row is raised so its lowest steel clears `freeM`: the gap, up to the next 5 cm; 0 where it does. */
+export const raiseOf = (lowestM: number, freeM: number): number =>
+  lowestM >= freeM - 1e-9 ? 0 : Math.ceil((freeM - lowestM) / RAISE_STEP_M - 1e-9) * RAISE_STEP_M;
 
 /** The back leg of a line: its top on a tent. */
 const backOf = (line: LineMade) => line.legs.find(({ end }) => end === 'back' || end === 'top');
@@ -78,25 +106,29 @@ function knee(
   pieces.spot('cleat', to, run.table.n, up, { line, key: pieces.sizeKey(size) });
 }
 
-/** Front to back on one line: knees on a walk-under frame, a brace at both ends of the run on a low one. */
+/**
+ * Front to back on one line: knees on a walk-under frame; on a low one, a brace at both ends of the
+ * run once its back leg is tall enough, and on any line a hand asks for one.
+ */
 export function lineBraces(pieces: SteelPieces, run: FrameRun, line: LineMade, atEnd: boolean) {
   const back = backOf(line);
   const { rules } = run.ask.frame;
-  const auto = run.tall || topOver(back) > rules.braceFromM;
+  const auto = run.tall || (atEnd && topOver(back) > rules.braceFromM);
   if (!braceStands(run.ask.hand, line.id, 'across', auto)) return;
   const size = sizeAt(run, line.id);
   const under = run.hRaf - sizeH(run.sizes.rafter) / 2;
   if (run.tall) {
     for (const leg of line.legs) {
+      const drop = kneeDrop(run, leg, size);
       for (const way of kneeWays(leg.end)) {
         const to = placeOn(run.table, line.x, leg.s + way * rules.kneeM * KNEE_ALONG, under);
-        knee(pieces, run, size, raised3(leg.top, -rules.kneeM), to, run.table.a, line.index);
+        knee(pieces, run, size, raised3(leg.top, -drop), to, run.table.a, line.index);
       }
     }
     return;
   }
   const front = line.legs.find(({ end }) => end === 'front');
-  if (!atEnd || front === undefined || back === undefined) return;
+  if (front === undefined || back === undefined) return;
   const holes = [raised3(front.base, CROSS_LOW_M), raised3(back.top, -BRACE_HIGH_M)] as const;
   brace(pieces, 'cross', size, holes, run.table.a, line.index);
 }
@@ -119,7 +151,8 @@ function bayKnees(pieces: SteelPieces, run: FrameRun, lines: readonly [LineMade,
       if (leg === undefined) return;
       const { s, h } = kneeEnd(run, leg);
       const to = placeOn(run.table, line.x + beside + (k === 0 ? 1 : -1) * rules.kneeM, s, h);
-      knee(pieces, run, size, raised3(leg.top, -rules.kneeM), to, run.table.u, lines[0].index);
+      const from = raised3(leg.top, -kneeDrop(run, leg, size));
+      knee(pieces, run, size, from, to, run.table.u, lines[0].index);
     });
   }
 }

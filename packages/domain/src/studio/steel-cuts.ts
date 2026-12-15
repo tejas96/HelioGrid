@@ -1,13 +1,22 @@
 import type { SteelFrame } from './steel';
 import type { SteelHole } from './steel-holes';
-import { barKindOf, type SteelBarKind, type SteelMade } from './steel-maker';
+import {
+  barKindOf,
+  barSizeKey,
+  type SizeKey,
+  type SteelBarKind,
+  type SteelMade,
+} from './steel-maker';
 
 /**
- * The bars to cut (`T-M05-005`, §7.2): pieces to the millimetre, the saw's cut between them; the
- * longest piece left opens a bar, and the rest of that bar is filled as full as it can be (a knapsack
- * on whole millimetres); equal bars are cut the same way, so a site of any size has few patterns.
- * Each length of each part has one mark — L1, R1, P1, B1 — and where the holes differ a small letter
- * follows: L1a has the most holes.
+ * The bars to cut (`T-M05-005`): pieces to the millimetre, the saw's cut between them, the bar's ragged
+ * end never used. Two plans are made and the one with fewer bars wins, the first on a tie: the longest
+ * piece left opens a bar and the rest of it is filled as full as it can be (a knapsack on whole
+ * millimetres), equal bars cut the same way; or each piece, longest first, goes into the bar it leaves
+ * least room in. A leg is cut up to the next 10 mm: the slot at its rafter takes the rest up on site,
+ * and a floor that falls gives few lengths, not one a leg. Past `KNAPSACK_MOST` lengths of one section
+ * the knapsack is too slow for the lane and the second plan stands alone. Each length of each part has
+ * one mark — L1, R1, P1, B1 — and where the holes differ a small letter follows: L1a has the most holes.
  */
 
 /** The bar a frame buys and how it is cut: its length, the saw's cut, the ragged end that stays. */
@@ -28,18 +37,36 @@ export interface SteelCutPattern {
 
 /** The cut plan of one section on one stock. */
 export interface SteelCutPlan {
-  /** Into `made.sizes`. */
-  readonly size: number;
+  readonly size: SizeKey;
   readonly stock: SteelStock;
   readonly patterns: readonly SteelCutPattern[];
+  /** Stock bars bought. */
   readonly bars: number;
-  /** Pieces longer than a bar: never cut from one (a leg is never joined). */
+  /**
+   * Pieces longer than a bar gives (its length less the ragged end), in mm: never cut from a stock bar
+   * and never in `bars` or `buyM`; each is bought as its own length, and the checker names it.
+   */
   readonly over: readonly number[];
+  /** The metres of the pieces cut from stock bars. */
   readonly usedM: number;
   readonly buyM: number;
 }
 
 const MM = 1_000;
+/** A leg is cut up to the next this many mm: within the play of the slot at its rafter. */
+const LEG_ROUND_MM = 10;
+const LEGS: readonly SteelBarKind[] = ['leg', 'post'];
+/** The most lengths of one section the knapsack plan is tried on. */
+const KNAPSACK_MOST = 24;
+
+/** How long a bar is cut, in mm: a leg up to the next 10 mm, every other piece to the mm. */
+export function cutMmOf(made: SteelMade, i: number): number {
+  const mm = (made.bars.long[i] as number) * MM;
+  const kind = barKindOf(made.bars.kind[i] as number);
+  return kind !== null && LEGS.includes(kind)
+    ? Math.ceil(mm / LEG_ROUND_MM - 1e-6) * LEG_ROUND_MM
+    : Math.round(mm);
+}
 
 /** Pieces of one length, and how many are left to cut. */
 interface Length {
@@ -159,24 +186,28 @@ const barsIn = (patterns: readonly SteelCutPattern[]) =>
 export function cutPlanOf(
   piecesMm: readonly number[],
   stock: SteelStock,
-  size: number,
+  size: SizeKey,
 ): SteelCutPlan {
   const bar = Math.round(stock.barM * MM);
   // The bar's own ragged end stays: the last cut never reaches it.
   const cap = bar + stock.sawMm - stock.restMm;
   const counts = new Map<number, number>();
   const over: number[] = [];
+  let usedMm = 0;
   for (const mm of piecesMm) {
     if (mm + stock.sawMm > cap) over.push(mm);
-    else counts.set(mm, (counts.get(mm) ?? 0) + 1);
+    else {
+      counts.set(mm, (counts.get(mm) ?? 0) + 1);
+      usedMm += mm;
+    }
   }
   const lengths: Length[] = [...counts].map(([mm, n]) => ({ mm, n })).sort((p, q) => q.mm - p.mm);
-  const knapsack = knapsackPlan(lengths, cap, bar, stock.sawMm);
   const bestFit = bestFitPlan(lengths, cap, bar, stock.sawMm);
-  const patterns = barsIn(bestFit) < barsIn(knapsack) ? bestFit : knapsack;
+  const knapsack =
+    lengths.length <= KNAPSACK_MOST ? knapsackPlan(lengths, cap, bar, stock.sawMm) : null;
+  const patterns = knapsack === null || barsIn(bestFit) < barsIn(knapsack) ? bestFit : knapsack;
   const bars = barsIn(patterns);
-  const usedM = piecesMm.reduce((sum, mm) => sum + mm, 0) / MM;
-  return { size, stock, patterns, bars, over, usedM, buyM: bars * stock.barM };
+  return { size, stock, patterns, bars, over, usedM: usedMm / MM, buyM: bars * stock.barM };
 }
 
 /** A frame's stock. */
@@ -188,24 +219,24 @@ export const stockOf = (frame: SteelFrame): SteelStock => ({
 
 /** The cut plans of every section, one for each stock its rows' frames buy it in. */
 export function steelCutsOf(made: SteelMade, frames: readonly SteelFrame[]): SteelCutPlan[] {
-  const groups = new Map<string, { size: number; stock: SteelStock; mm: number[] }>();
+  const groups = new Map<string, { size: SizeKey; stock: SteelStock; mm: number[] }>();
   for (const row of made.rows) {
     const frame = frames.find((one) => one.id === row.frame);
     if (frame === undefined) continue;
     const stock = stockOf(frame);
     for (let i = row.bars[0]; i < row.bars[1]; i++) {
-      const size = made.bars.size[i] as number;
+      const size = barSizeKey(made.bars, i);
       if (made.sizes[size] === undefined) continue;
       const key = `${size}|${stock.barM}|${stock.sawMm}|${stock.restMm}`;
       const group = groups.get(key) ?? { size, stock, mm: [] };
-      group.mm.push(Math.round((made.bars.long[i] as number) * MM));
+      group.mm.push(cutMmOf(made, i));
       groups.set(key, group);
     }
   }
   return [...groups.values()].map((group) => cutPlanOf(group.mm, group.stock, group.size));
 }
 
-/** The letter of each part's mark (§7.2): L, R, P, B as the plan names them; the others their own. */
+/** The letter of each part's mark: leg, rafter, purlin, brace; the others their own; none for no mark. */
 const LETTER: Readonly<Record<SteelBarKind, string>> = {
   leg: 'L',
   post: 'L',
@@ -228,7 +259,7 @@ const LETTER: Readonly<Record<SteelBarKind, string>> = {
 const HOLE_LETTERS = 'abcdefghijklmnopqrstuvwxyz';
 
 /**
- * Each bar's mark, by its place in `made.bars`: by letter, each section and length a number, the
+ * Each bar's mark, by its place in `made.bars`: by letter, each section and cut length a number, the
  * longest first; where pieces of one length have other holes, a letter follows, the most holes first.
  * A bar with no section has none.
  */
@@ -237,8 +268,8 @@ export function steelMarksOf(made: SteelMade, holes: readonly (readonly SteelHol
   for (let i = 0; i < made.bars.count; i++) {
     const kind = barKindOf(made.bars.kind[i] as number);
     const letter = kind === null ? '' : LETTER[kind];
-    if (letter === '' || made.sizes[made.bars.size[i] as number] === undefined) continue;
-    const key = `${letter}|${made.bars.size[i]}|${Math.round((made.bars.long[i] as number) * MM)}`;
+    if (letter === '' || made.sizes[barSizeKey(made.bars, i)] === undefined) continue;
+    const key = `${letter}|${made.bars.size[i]}|${cutMmOf(made, i)}`;
     const byHoles = groups.get(key) ?? new Map<string, number[]>();
     const sign = JSON.stringify(holes[i] ?? []);
     byHoles.set(sign, [...(byHoles.get(sign) ?? []), i]);

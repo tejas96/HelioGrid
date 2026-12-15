@@ -7,6 +7,7 @@ import {
   spotKindOf,
 } from './steel-maker';
 import {
+  askFor,
   floorAt,
   type P2,
   type SteelRoofSite,
@@ -15,11 +16,12 @@ import {
 } from './steel-maker-input';
 
 /**
- * Where the installer puts the tape (`T-M05-005`, §7.2 "Where the tape starts"): for each table the
- * roof corner where two real walls meet and reach past its legs, so no tape hangs in the air; each leg
- * along the wall and in from it, a leg past the wall's end measured on from the last leg the wall
- * reaches ("9 + 2.47"), both diagonals to square it, and the start block at the floor's highest point.
- * Rows of one corner stand together, and their legs are numbered on from each other.
+ * Where the installer puts the tape (`T-M05-005`): for each table the roof corner where two real walls
+ * meet and reach past its legs, so no tape hangs in the air; each leg along the wall and in from it, a
+ * leg past the wall's end measured on from the last leg the wall reaches ("9 + 2.47"), both diagonals
+ * to square it, and the start block: the foot at the floor's highest point, set first, every other
+ * levelled to it. Rows of one corner stand together, and their legs are numbered on from each other. A
+ * table no corner reaches — a roof with no walls — is named apart: the person taps two points.
  */
 
 /** A corner of two walls nearer a right angle than this counts. */
@@ -80,7 +82,10 @@ export interface SteelCorner {
   /** The longest diagonal by its legs' numbers, its metres, and the other diagonal. */
   readonly square: { readonly a: number; readonly b: number; readonly m: number } | null;
   readonly cross: { readonly a: number; readonly b: number } | null;
-  /** The block at the floor's highest point: set first, every other levelled to it. */
+  /**
+   * The leg at the floor's highest point, set first and every other levelled to it, and the height of
+   * the table's blocks (its first block's: a hand may give one leg another).
+   */
   readonly start: { readonly bar: number; readonly blockMm: number | null } | null;
   readonly cost: number;
 }
@@ -193,7 +198,7 @@ function diagonals(legs: readonly SteelCornerLeg[], ats: ReadonlyMap<number, P2>
   return { square, cross: x2 && y2 ? { a: x2.n, b: y2.n } : null };
 }
 
-/** The start block of a table: its foot at the floor's highest point, and every foot's drop under it. */
+/** The start leg of a table: its foot at the floor's highest point, and every foot's drop under it. */
 function startOf(
   made: SteelMade,
   site: SteelSite,
@@ -222,12 +227,17 @@ function startOf(
   return { start: top === null ? null : { bar: top.bar, blockMm }, drop };
 }
 
-/** The tape corner of every table that has legs, the corners lettered and the legs numbered on. */
+/**
+ * The tape corner of every table that has legs, the corners lettered and the legs numbered on; and the
+ * tables with legs that no corner reaches, by their place in the answer, for the person to tap two
+ * points (`floors[].start`).
+ */
 export function steelCornersOf(
   made: SteelMade,
   site: SteelSite,
   asks: readonly SteelRowAsk[],
-): SteelCorner[] {
+): { readonly corners: readonly SteelCorner[]; readonly none: readonly number[] } {
+  const none: number[] = [];
   const found: Omit<SteelCorner, 'letter' | 'legs' | 'square' | 'cross'>[] = [];
   const placed = new Map<
     number,
@@ -237,15 +247,19 @@ export function steelCornersOf(
       ats: Map<number, P2>;
     }
   >();
-  made.rows.forEach((row, k) => {
-    const ask = asks[k];
+  for (const row of made.rows) {
+    const ask = askFor(asks, row);
     const roof = ask === undefined ? undefined : site.roofs[ask.roof];
     const side = ask?.sides[0];
-    if (ask === undefined || roof === undefined || side === undefined) return;
+    if (ask === undefined || roof === undefined || side === undefined) continue;
     const legs = legsOf(made, row);
+    if (legs.length === 0) continue;
     const a = flat3(side.table.a);
-    const best = legs.length === 0 ? null : bestFor(spotsOf(roof), legs, [a[0], a[1]]);
-    if (best === null) return;
+    const best = bestFor(spotsOf(roof), legs, [a[0], a[1]]);
+    if (best === null) {
+      none.push(row.index);
+      continue;
+    }
     const { start, drop } = startOf(made, site, ask, row, legs);
     const past = best.legs.some(
       (leg) => leg.along > best.wallA + 0.01 || leg.in > best.wallB + 0.01,
@@ -267,7 +281,7 @@ export function steelCornersOf(
       drop,
       ats: new Map(legs.map(({ bar, at }) => [bar, at])),
     });
-  });
+  }
   const byCost = [...found].sort((p, q) => p.cost - q.cost);
   const letters: string[] = [];
   for (const one of byCost) {
@@ -277,7 +291,7 @@ export function steelCornersOf(
   const letterOf = (one: (typeof found)[number]) =>
     LETTERS[letters.indexOf(`${one.corner}|${one.at.join(',')}`)] ?? '?';
   let n = 0;
-  return byCost
+  const corners = byCost
     .map((one) => ({ ...one, letter: letterOf(one) }))
     .sort((p, q) => p.letter.localeCompare(q.letter) || p.cost - q.cost)
     .map((one): SteelCorner => {
@@ -296,4 +310,5 @@ export function steelCornersOf(
       });
       return { ...one, legs, ...diagonals(legs, own?.ats ?? new Map()) };
     });
+  return { corners, none };
 }

@@ -227,8 +227,8 @@ export function labelLayoutOf(
   const order = placed
     .flatMap((labels, r) => labels.map((label, e) => ({ label, r, e })))
     .sort((a, b) => Number(b.label.keeps) - Number(a.label.keeps) || b.label.reach - a.label.reach);
-  // The studio's one placing rule (`marks-placed.ts`): each label takes its room, turned boxes tested
-  // by their sides where their bounds meet.
+  // The steel marks' room (`marks-placed.ts`): each label takes its room, turned boxes tested by
+  // their sides where their bounds meet.
   const room = screenRoomOf<readonly ScreenPoint[]>();
   const lay = (box: readonly ScreenPoint[]) => room.lay(boundsOf(box), box);
   for (const box of keepOff) lay(boxOf(box.at, 0, box.width, box.height));

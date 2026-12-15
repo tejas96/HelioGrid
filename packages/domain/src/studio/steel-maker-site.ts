@@ -5,15 +5,16 @@ import { thingRing } from './panel-room-blocks';
 import type { PanelArea } from './panels';
 import { OPENS_UP } from './panels-cut';
 import type { RoofFacts } from './roof-levels';
-import { roofMaterialNow } from './roof-levels';
+import { roofFloorM, roofMaterialNow, roofShapeNow } from './roof-levels';
+import { isRoofMaterial, type RoofMaterial } from './roof-material';
 import { edgesOf, parapetInM, parapetNow } from './roof-open-edges';
 import { objectKindOf, type SiteObject } from './site-objects';
 import type { SteelFloor, StudioSteel } from './steel';
 import type { SteelClash } from './steel-maker';
 import {
-  boxOf,
   fallOf,
   type P2,
+  ringBoxOf,
   type SteelFall,
   type SteelKeepOff,
   type SteelRoofSite,
@@ -21,9 +22,9 @@ import {
 } from './steel-maker-input';
 
 /**
- * Each roof as the feet meet it (`T-M05-005`, §7.1 rule 4, §14 rows 1-20): its outline and the
- * inner face of its walls, what stands on it, the free ways a person keeps, the floor a person
- * described. Pure reading of the design: the maker decides nothing here.
+ * Each roof as the feet meet it (`T-M05-005`): its outline and the inner face of its walls, what
+ * stands on it, the free ways a person keeps, the floor a person described. Pure reading of the
+ * design: the maker decides nothing here.
  */
 
 /** A drain's half width: a foot keeps this and its own half from the drain's middle. */
@@ -39,7 +40,7 @@ const p2 = (at: GroundPoint): P2 => [at.east, at.north];
 
 function area(why: SteelClash, corners: readonly GroundPoint[], id?: string): SteelKeepOff {
   const ring = corners.map(p2);
-  return { why, ring, box: boxOf(ring), ...(id === undefined ? {} : { id }) };
+  return { why, ring, box: ringBoxOf(ring), ...(id === undefined ? {} : { id }) };
 }
 
 function line(why: SteelClash, points: readonly GroundPoint[], apart: number): SteelKeepOff {
@@ -48,7 +49,7 @@ function line(why: SteelClash, points: readonly GroundPoint[], apart: number): S
     points.length === 1
       ? [p2(points[0] as GroundPoint), p2(points[0] as GroundPoint)]
       : points.map(p2);
-  return { why, ring, apart, box: boxOf(ring) };
+  return { why, ring, apart, box: ringBoxOf(ring) };
 }
 
 /** A thing on the roof: its true shape, with no gap — the foot's own clear gap is added by the maker. */
@@ -63,7 +64,7 @@ function thingOff(object: SiteObject): SteelKeepOff {
   };
 }
 
-/** What a person said of this roof's floor: its own, not a side's. */
+/** What a person said of this roof's floor: its own; with none, the first of its sides'. */
 const floorOf = (steel: StudioSteel | undefined, roof: Roof): SteelFloor | undefined =>
   steel?.floors.find((floor) => floor.on === roof.id && floor.side === undefined) ??
   steel?.floors.find((floor) => floor.on === roof.id);
@@ -80,7 +81,7 @@ function floorOffs(floor: SteelFloor | undefined): SteelKeepOff[] {
   ];
 }
 
-/** The floor's fall: level until a person sets one (§7.4). */
+/** The floor's fall: level until a person sets one. */
 function fallFor(floor: SteelFloor | undefined, ring: readonly P2[]): SteelFall | null {
   const fallIn = floor?.fallIn?.value;
   const to = floor?.fallTo;
@@ -102,6 +103,13 @@ function sidesIn(document: StudioDocument, index: number, roof: Roof, facts: Roo
   return edgesOf(document, index, facts).map((stretches) =>
     stretches.some((stretch) => stretch.wall) ? inM : 0,
   );
+}
+
+/** What a roof is made of; a roof of `other`, the material a person said it is like, once said. */
+function materialOf(roof: Roof, floor: SteelFloor | undefined): RoofMaterial {
+  const own = roofMaterialNow(roof);
+  const like = floor?.like;
+  return own === 'other' && like !== undefined && isRoofMaterial(like) ? like : own;
 }
 
 function roofSite(
@@ -143,6 +151,10 @@ function roofSite(
         : { every: floor.beams.every.metres, from: p2(floor.beams.from), deg: floor.beams.deg },
     onBeams: roofMaterialNow(roof) === 'stone_slab',
     starts: (floor?.start ?? []).map(({ at, toward }) => ({ at: p2(at), toward: p2(toward) })),
+    material: materialOf(roof, floor),
+    shape: roofShapeNow(roof, facts),
+    floors: (steel?.floors ?? []).filter((one) => one.on === roof.id),
+    wallM: roofFloorM(document, index, facts),
   };
 }
 

@@ -135,6 +135,8 @@ export const STEEL_FACTS_DEFAULT: SteelMarketFacts = {
   },
   // Ours, confirm.
   tieFromWindMs: 44,
+  // No market's code is read for the edge strip until its pack names one.
+  edgeStrip: null,
   sources: {
     spanM: 'MNRE 318/17/2024: past 3 m a sag rod; UPNEDA lists give 2.4 to 2.9 m',
     sagRodMm: 'MNRE 318/17/2024',
@@ -176,6 +178,13 @@ export const IN_STEEL_FACTS: SteelMarketFacts = {
   shield: true,
   walkway: { ...STEEL_FACTS_DEFAULT.walkway, rule: WALKWAY_RULES.in },
   rules: { ...STEEL_FACTS_DEFAULT.rules, walkUnderFreeM: 2.44 },
+  // As wide as the wall is high or 0.15 of the short side, the smaller; along the ridge too.
+  edgeStrip: {
+    heightShare: 1,
+    sideShare: 0.15,
+    ridge: true,
+    source: 'IS 875 Part 3: 2015, Tables 6 and 7',
+  },
   sources: {
     ...STEEL_FACTS_DEFAULT.sources,
     shield: 'MNRE 318/17/2024, clause 3.7: on subsidy jobs',

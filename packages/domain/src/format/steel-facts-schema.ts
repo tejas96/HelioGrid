@@ -73,6 +73,8 @@ const count = z.number().int().min(0).max(100);
 const share = z.number().min(0).max(1);
 const text = z.string().min(1).max(200);
 const source = z.string().min(1).max(400);
+/** An edge strip is never wider than this many times the walls' height (EN 1991-1-4 takes 0.2, IS 875 1). */
+const EDGE_HEIGHT_SHARE_MAX = 5;
 const sectionKey = z.string().min(1).max(40);
 
 /** A base plate's two sides and its thickness; a bare plate is also the foot it makes. */
@@ -258,6 +260,17 @@ export const STEEL_FACTS_SCHEMA = z
     soilKgM2Per10Cm: orStart(z.number().min(0).max(2_000), D.soilKgM2Per10Cm),
     rules: orStart(rules, D.rules),
     tieFromWindMs: orStart(within(STEEL_LIMIT_WIND_MS), D.tieFromWindMs),
+    edgeStrip: orStart(
+      z
+        .object({
+          heightShare: z.number().min(0).max(EDGE_HEIGHT_SHARE_MAX),
+          sideShare: share,
+          ridge: z.boolean(),
+          source,
+        })
+        .nullable(),
+      D.edgeStrip,
+    ),
     sources: orStart(sources, D.sources),
   })
   .superRefine((facts, ctx) => {

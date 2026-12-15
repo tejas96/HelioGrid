@@ -11,7 +11,12 @@ import {
   roofSloped,
   type StudioDocument,
 } from '@heliogrid/domain';
-import { holdOn, type RoofAsk, roofMountingOf } from '@heliogrid/domain/studio-kernel';
+import {
+  holdOn,
+  type RoofAsk,
+  roofMaterialNow,
+  roofMountingOf,
+} from '@heliogrid/domain/studio-kernel';
 
 /**
  * How each roof of a design is asked to be laid (`T-M05-004`): as a person chose on the card now, else
@@ -86,6 +91,12 @@ export function roofsToLay(
     if (ask === undefined || (roofKindOf(roof) === 'stair_room' && !topped.has(roof.id))) return [];
     const sloped = roofSloped(roof, facts);
     const dome = roofShapeNow(roof, facts) === 'dome';
-    return [{ roof, sloped, hold: dome ? null : holdOn(roofMountingOf(roof), sloped, ask.hold) }];
+    return [
+      {
+        roof,
+        sloped,
+        hold: dome ? null : holdOn(roofMountingOf(roof), sloped, roofMaterialNow(roof), ask.hold),
+      },
+    ];
   });
 }

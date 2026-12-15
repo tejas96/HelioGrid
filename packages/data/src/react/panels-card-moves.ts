@@ -1,5 +1,5 @@
 import { type PanelsStepEvent, pairedCount, type RoofChoice } from '@heliogrid/domain';
-import { holdsFor, roofMountingOf } from '@heliogrid/domain/studio-kernel';
+import { holdsFor, roofMaterialNow, roofMountingOf } from '@heliogrid/domain/studio-kernel';
 import { sideKey } from './panel-card-tiles';
 import type { ChangeAt, PanelsMoves } from './panels-screen-view';
 import type { CardAsks } from './use-card-asks';
@@ -51,7 +51,9 @@ export function cardMoves(context: {
     pickHold: (hold) =>
       choose(
         flat
-          .filter(({ roof }) => holdsFor(roofMountingOf(roof), false).includes(hold))
+          .filter(({ roof }) =>
+            holdsFor(roofMountingOf(roof), false, roofMaterialNow(roof)).includes(hold),
+          )
           .map(({ roof }) => roof.id),
         { hold },
       ),
