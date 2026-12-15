@@ -28,7 +28,8 @@ type Kind =
   | 'ways'
   | 'why'
   | 'roof_suns'
-  | 'check';
+  | 'check'
+  | 'steel';
 
 interface Ask {
   readonly id: number;
@@ -166,6 +167,15 @@ const streetLane = lane(NEWEST, () => null);
 const panelLane = lane(panelPassed, () => null);
 /** The check of the placed panels, in every step: never behind a layout that takes seconds. */
 const checkLane = lane(NEWEST, () => null);
+/**
+ * The steel (`T-M05-005`): the rows in sight are asked first, then all of them. A newer ask passes by
+ * an older one of its own scope that still waits; the two scopes never pass each other by.
+ */
+const scopeOf = (ask: Ask) => (ask.input as { rows?: readonly string[] }).rows === undefined;
+const steelLane = lane(
+  (newer, waits) => scopeOf(newer) === scopeOf(waits),
+  () => null,
+);
 
 /**
  * A piece the worker can read: a `data:` picture as sent, else the page decodes it — Google's
@@ -197,6 +207,7 @@ export const workerSiteReaders: SiteReaders = {
     roofSuns: (input) => panelLane('roof_suns', numberedDesign(input)),
     check: (input) => checkLane('check', input),
   },
+  steel: (input) => steelLane('steel', input),
   // A small device works Sunlight on the roofs alone (S2.6).
   device: deviceHintsNow(),
 };

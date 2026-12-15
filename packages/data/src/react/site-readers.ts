@@ -31,6 +31,8 @@ import {
   roofDataReadsOf,
   roofSunMapsOf,
   roofsSunlightOf,
+  type SteelAnswer,
+  type SteelAsk,
   type StreetBox,
   type StreetSunlightBand,
   type SunBlockers,
@@ -38,6 +40,7 @@ import {
   scanMeshOf,
   siteBlockersOf,
   siteGridsOf,
+  steelAnswerOf,
   streetSunlightOf,
   yearSunSamples,
 } from '@heliogrid/domain/studio-kernel';
@@ -150,8 +153,16 @@ export interface SitePanelsReader {
 }
 
 /**
+ * The steel of the rows (`T-M05-005`), off the page's thread: every bar and small part as typed
+ * arrays handed over, never copied; the weight on each foot, the checker's marks and, for every row,
+ * the cut plan and the parts list. The rows in sight are asked first, then all of them: neither ask
+ * passes the other by. `null` where the ask was passed by a newer one of its kind, or failed.
+ */
+export type SiteSteelReader = (input: SteelAsk) => Promise<SteelAnswer | null>;
+
+/**
  * The site's readers: each drawn roof on the height map, the roofs' sunlight, the scan's fits,
- * the studio's own line-up, the scan's mesh and the panel maths.
+ * the studio's own line-up, the scan's mesh, the panel maths and the steel.
  */
 export interface SiteReaders {
   readonly roofs: SiteRoofReader;
@@ -161,6 +172,7 @@ export interface SiteReaders {
   readonly scan: SiteScanReader;
   readonly street: SiteStreetReader;
   readonly panels: SitePanelsReader;
+  readonly steel: SiteSteelReader;
   /** The device the readers run on: a small one works Sunlight on the roofs alone (S2.6). */
   readonly device: DeviceHints;
 }
@@ -220,6 +232,7 @@ export const readSiteInPlace: SiteReaders = {
     roofSuns: async (input) => roofSunMapsOf(panelWorkFor(input)),
     check: async (input) => panelsCheckedOf(input),
   },
+  steel: async (input) => steelAnswerOf(input),
   device: { cores: null, memoryGb: null },
 };
 

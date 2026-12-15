@@ -1,0 +1,49 @@
+/**
+ * The Structure step's part of the studio kernel (`T-M05-005`): the steel maker, its cut plan, the
+ * weight on each foot, the checker, the parts list, the holes and the tape corners. The kernel's
+ * entry hands it on whole; nothing on the index reaches it.
+ */
+
+export {
+  type SteelCorner,
+  type SteelCornerLeg,
+  steelCornersOf,
+} from './steel-corners';
+export {
+  cutPlanOf,
+  type SteelCutPattern,
+  type SteelCutPlan,
+  type SteelStock,
+  steelCutsOf,
+  steelMarksOf,
+  stockOf,
+} from './steel-cuts';
+export {
+  type SteelCheckInput,
+  type SteelFault,
+  type SteelFaultKind,
+  steelFaultsOf,
+} from './steel-faults';
+export { type SteelFootLoad, type SteelTableLoad, steelFeetOf } from './steel-feet';
+export { type HoleSide, type SteelHole, steelHolesOf } from './steel-holes';
+export { barKg, CLEAT_M, JOIN_PLATE_M, type SteelList, spotKg, steelListOf } from './steel-list';
+export * from './steel-maker';
+export { steelMadeOf } from './steel-maker-all';
+export { type SteelAnswer, type SteelAsk, steelAnswerOf } from './steel-maker-answer';
+export { steelAsksOf } from './steel-maker-asks';
+export type { TableMade } from './steel-maker-frame';
+export {
+  clashAt,
+  floorAt,
+  type P2,
+  type SteelBand,
+  type SteelFall,
+  type SteelKeepOff,
+  type SteelRoofSite,
+  type SteelRowAsk,
+  type SteelSideAsk,
+  type SteelSite,
+} from './steel-maker-input';
+export { SPAN_SLACK_M, stationsOf } from './steel-maker-lines';
+export { steelPiecesOf } from './steel-maker-pieces';
+export { steelSiteOf } from './steel-maker-site';

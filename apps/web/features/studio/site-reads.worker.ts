@@ -6,6 +6,7 @@ import type {
   SitePanelsReader,
   SiteRoofReader,
   SiteScanReader,
+  SiteSteelReader,
   SiteStreetReader,
   SiteSunlightReader,
 } from '@heliogrid/data/react/studio';
@@ -28,6 +29,8 @@ import {
   scanMeshOf,
   siteBlockersOf,
   siteGridsOf,
+  steelAnswerOf,
+  steelMovedOf,
   streetSunlightOf,
   yearSunSamples,
 } from '@heliogrid/domain/studio-kernel';
@@ -37,8 +40,8 @@ import type { DecodedPiece } from './hooks/use-site-reader';
  * The site's reads off the page's thread (`T-M05-002`, part g; `T-M05-002g`): each drawn roof on
  * the height map, so a campus of thirty roofs never stalls a drag; each roof's sunlight, the
  * heaviest maths the studio does; where the scan sees each drawn building; the studio's own
- * line-up of the map; the scan's mesh for LiDAR; and the panel maths (`T-M05-004`). Each ask carries its number; its answer the
- * same, with the mesh's lists handed over, never copied.
+ * line-up of the map; the scan's mesh for LiDAR; the panel maths (`T-M05-004`); and the steel (`T-M05-005`). Each ask carries its number; its answer the
+ * same, with the mesh's and the steel's lists handed over, never copied.
  */
 /** A read's ask with its site map named by number: the map came once, in a `site` message. */
 type OnSite<T> = Omit<T, 'areas' | 'buildings'> & { readonly site: number };
@@ -88,7 +91,8 @@ type Ask =
   | { readonly id: number; readonly kind: 'ways'; readonly input: OnDesign<'ways'> }
   | { readonly id: number; readonly kind: 'why'; readonly input: OnDesign<'why'> }
   | { readonly id: number; readonly kind: 'roof_suns'; readonly input: OnDesign<'roofSuns'> }
-  | { readonly id: number; readonly kind: 'check'; readonly input: PanelCheck };
+  | { readonly id: number; readonly kind: 'check'; readonly input: PanelCheck }
+  | { readonly id: number; readonly kind: 'steel'; readonly input: Parameters<SiteSteelReader>[0] };
 
 /** A `data:` picture as the bytes it holds. */
 function blobOf(image: string): Blob {
@@ -220,6 +224,11 @@ async function answerOf(
     }
     case 'check':
       return { answer: panelsCheckedOf(ask.input), moved: [] };
+    case 'steel': {
+      // Its parts as typed arrays, handed over to the page, never copied.
+      const answer = steelAnswerOf(ask.input);
+      return { answer, moved: steelMovedOf(answer.made) };
+    }
     case 'scan': {
       const mesh = scanMeshOf(ask.input);
       return {

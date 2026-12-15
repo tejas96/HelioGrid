@@ -1,0 +1,126 @@
+import type { SteelBolt, SteelFoot, SteelSize } from './steel';
+import {
+  barCodeOf,
+  length3,
+  minus3,
+  NO_KEY,
+  NO_LINE,
+  type SteelPieces,
+  spotCodeOf,
+  type V3,
+} from './steel-maker';
+
+/**
+ * The emitters of `steel-maker.ts`, writing into plain lists that become typed arrays once, at the
+ * end: the maker pushes numbers as it goes, and the answer is one set of lists a worker hands over.
+ */
+
+/** A list of things each kept once, by itself or by an equal one. */
+function keysOf<T>() {
+  const list: T[] = [];
+  const known = new Map<unknown, number>();
+  return {
+    list,
+    key(one: T): number {
+      const byObject = known.get(one);
+      if (byObject !== undefined) return byObject;
+      const text = JSON.stringify(one);
+      const key = known.get(text) ?? list.push(one) - 1;
+      known.set(one, key);
+      known.set(text, key);
+      return key;
+    },
+  };
+}
+
+const push3 = (list: number[], a: V3) => list.push(a[0], a[1], a[2]);
+
+const listsOf = <Name extends string>(names: readonly Name[]): Record<Name, number[]> =>
+  Object.fromEntries(names.map((name) => [name, []])) as unknown as Record<Name, number[]>;
+
+const BAR_LISTS = ['kind', 'size', 'from', 'to', 'up', 'long', 'row', 'line', 'end'] as const;
+const SPOT_LISTS = [
+  'kind',
+  'key',
+  'at',
+  'up',
+  'along',
+  'long',
+  'side',
+  'row',
+  'line',
+  'end',
+] as const;
+
+/** The emitters, each table's parts after the last. */
+export function steelPiecesOf(): SteelPieces {
+  const sizes = keysOf<SteelSize>();
+  const feet = keysOf<SteelFoot>();
+  const bolts = keysOf<SteelBolt>();
+  const bar = listsOf(BAR_LISTS);
+  const spot = listsOf(SPOT_LISTS);
+  let row = 0;
+  return {
+    row: (index) => {
+      row = index;
+    },
+    bar(kind, size, from, to, up, line = NO_LINE, end = 0) {
+      bar.kind.push(barCodeOf(kind));
+      bar.size.push(size === null ? NO_KEY : sizes.key(size));
+      push3(bar.from, from);
+      push3(bar.to, to);
+      push3(bar.up, up);
+      bar.long.push(length3(minus3(to, from)));
+      bar.row.push(row);
+      bar.line.push(line);
+      return bar.end.push(end) - 1;
+    },
+    spot(kind, at, up, along, more = {}) {
+      spot.kind.push(spotCodeOf(kind));
+      spot.key.push(more.key ?? NO_KEY);
+      push3(spot.at, at);
+      push3(spot.up, up);
+      push3(spot.along, along);
+      spot.long.push(more.long ?? 0);
+      spot.side.push(more.side ?? 0);
+      spot.row.push(row);
+      spot.line.push(more.line ?? NO_LINE);
+      return spot.end.push(more.end ?? 0) - 1;
+    },
+    footKey: (foot) => feet.key(foot),
+    boltKey: (one) => bolts.key(one),
+    sizeKey: (size) => sizes.key(size),
+    counts: () => ({ bars: bar.kind.length, spots: spot.kind.length }),
+    made: (rows) => ({
+      sizes: sizes.list,
+      feet: feet.list,
+      bolts: bolts.list,
+      bars: {
+        count: bar.kind.length,
+        kind: Uint8Array.from(bar.kind),
+        size: Uint16Array.from(bar.size),
+        from: Float32Array.from(bar.from),
+        to: Float32Array.from(bar.to),
+        up: Float32Array.from(bar.up),
+        long: Float32Array.from(bar.long),
+        row: Uint16Array.from(bar.row),
+        line: Uint16Array.from(bar.line),
+        end: Uint8Array.from(bar.end),
+      },
+      spots: {
+        count: spot.kind.length,
+        kind: Uint8Array.from(spot.kind),
+        key: Uint16Array.from(spot.key),
+        at: Float32Array.from(spot.at),
+        up: Float32Array.from(spot.up),
+        along: Float32Array.from(spot.along),
+        long: Float32Array.from(spot.long),
+        side: Int8Array.from(spot.side),
+        row: Uint16Array.from(spot.row),
+        line: Uint16Array.from(spot.line),
+        end: Uint8Array.from(spot.end),
+      },
+      rows,
+    }),
+  };
+}

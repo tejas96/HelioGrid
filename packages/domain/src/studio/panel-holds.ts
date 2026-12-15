@@ -85,13 +85,16 @@ const kindOf = (row: RowDraft, kinds: readonly PanelKind[]) =>
   kinds.find(({ id }) => id === row.kind)?.spec ?? null;
 
 /**
- * The low edge of the table a row stands in: a table of two ways is saved as two rows on one plane, and
- * the one behind starts where the first ends.
+ * The row a row stands behind in one table: a table of two ways is saved as two rows on one plane, and
+ * the one behind starts where the first ends. `undefined` for a row that leads its table, or stands alone.
  */
-function tableLowM(row: RowDraft, { kinds, among }: TallFacts): number {
+export function tableFrontOf<Row extends RowDraft>(
+  row: RowDraft,
+  { kinds, among }: Pick<TallFacts, 'kinds'> & { readonly among: readonly Row[] },
+): Row | undefined {
   const low = row.low.metres;
   const slant = Math.sin(row.tilt.degrees * RADIANS);
-  const front = among.find((each) => {
+  return among.find((each) => {
     if (each === row || each.on !== row.on || each.way === row.way) return false;
     if (Math.abs(each.turnDeg - row.turnDeg) > 0.1 || each.tilt.degrees !== row.tilt.degrees)
       return false;
@@ -105,8 +108,11 @@ function tableLowM(row: RowDraft, { kinds, among }: TallFacts): number {
       apart < Math.max(deepM, row.across * size.alongM)
     );
   });
-  return front?.low.metres ?? low;
 }
+
+/** The low edge of the table a row stands in: the front row's, for the row behind it. */
+const tableLowM = (row: RowDraft, tall: TallFacts): number =>
+  tableFrontOf(row, tall)?.low.metres ?? row.low.metres;
 
 /** The holds that stand a row on legs of its own. */
 const STANDING: readonly KnownHold[] = ['blocks', 'bolted', 'weights'];

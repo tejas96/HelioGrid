@@ -1,4 +1,5 @@
 import { lengthHeld, type RoofEdgeTrust } from './document';
+import { type ScreenBox, screenRoomOf } from './marks-placed';
 import { inside, overRoof, type ScreenPoint, standsWithin } from './screen-shapes';
 
 /**
@@ -92,6 +93,14 @@ function boxOf(at: ScreenPoint, degrees: number, width: number, height: number):
   }));
 }
 
+/** A turned box's bounds on the screen. */
+function boundsOf(box: readonly ScreenPoint[]): ScreenBox {
+  const xs = box.map((p) => p.x);
+  const ys = box.map((p) => p.y);
+  const [x, y] = [Math.min(...xs), Math.min(...ys)];
+  return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
+}
+
 /** How far two boxes may cross and still only meet: well under a pixel, for a turn's rounding. */
 const MEET_PX = 1e-6;
 
@@ -137,18 +146,11 @@ function touchOf(corner: ScreenPoint): CornerTouch {
 
 /** Whether a label's box stays out of every corner's touch target, of every roof on the screen. */
 function clearOfCorners(box: readonly ScreenPoint[], touches: readonly CornerTouch[]): boolean {
-  const xs = box.map((p) => p.x);
-  const ys = box.map((p) => p.y);
-  const [left, right] = [Math.min(...xs), Math.max(...xs)];
-  const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
+  const { x, y, w, h } = boundsOf(box);
   return !touches.some(
     (t) =>
       // Far apart by their bounds: no need for the full test.
-      left < t.right &&
-      right > t.left &&
-      top < t.bottom &&
-      bottom > t.top &&
-      boxesTouch(box, t.box),
+      x < t.right && x + w > t.left && y < t.bottom && y + h > t.top && boxesTouch(box, t.box),
   );
 }
 
@@ -225,9 +227,11 @@ export function labelLayoutOf(
   const order = placed
     .flatMap((labels, r) => labels.map((label, e) => ({ label, r, e })))
     .sort((a, b) => Number(b.label.keeps) - Number(a.label.keeps) || b.label.reach - a.label.reach);
-  const laid: (readonly ScreenPoint[])[] = keepOff.map((box) =>
-    boxOf(box.at, 0, box.width, box.height),
-  );
+  // The studio's one placing rule (`marks-placed.ts`): each label takes its room, turned boxes tested
+  // by their sides where their bounds meet.
+  const room = screenRoomOf<readonly ScreenPoint[]>();
+  const lay = (box: readonly ScreenPoint[]) => room.lay(boundsOf(box), box);
+  for (const box of keepOff) lay(boxOf(box.at, 0, box.width, box.height));
   const shown = placed.map((labels) => labels.map(() => true));
   for (const { label, r, e } of order) {
     const own = (roofs[r] as RoofLabelAsk).corners;
@@ -235,12 +239,12 @@ export function labelLayoutOf(
       (other, o) =>
         o !== r && !standsWithin(own, other.corners) && overRoof(label.box, other.corners),
     );
-    const touches = over || laid.some((box) => boxesTouch(box, label.box));
+    const touches = over || room.meets(boundsOf(label.box), 0, (box) => boxesTouch(box, label.box));
     if (touches && !label.keeps) {
       (shown[r] as boolean[])[e] = false;
       continue;
     }
-    laid.push(label.box);
+    lay(label.box);
   }
   return placed.map((labels, r) =>
     labels.map((label, e) => ({ ...label.place, shown: (shown[r] as boolean[])[e] as boolean })),
