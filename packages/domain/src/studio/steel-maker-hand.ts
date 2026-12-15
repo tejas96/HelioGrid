@@ -1,3 +1,4 @@
+import { STEEL_FACTS_DEFAULT } from '../format/steel-facts-values';
 import { STEEL_SPAN_M } from '../format/steel-ranges';
 import type {
   BraceWay,
@@ -104,14 +105,24 @@ export const shieldOn = (frame: SteelFrame, hand: SteelHand | null): boolean =>
   hand?.shield ?? frame.shield;
 
 /**
- * Rules a frame copies from its market's pack, as the pack starts them (`STEEL_FACTS_DEFAULT.rules`):
- * what a frame saved before the pack named them is read with.
+ * Rules a frame copies from its market's pack, as the pack starts them: what a frame saved before the
+ * pack named them is read with.
  */
-export const RULE_STARTS = { footClearM: 0.05, endShareMost: 1 / 3, pieceLeastM: 0.5 } as const;
+export const RULE_STARTS = STEEL_FACTS_DEFAULT.rules;
 
 /** How far a foot keeps from what it must not stand on, beside its own half. */
 export const footClearOf = (frame: SteelFrame): number =>
   frame.rules.footClearM ?? RULE_STARTS.footClearM;
+/**
+ * The free height under a walk-under frame's or a pergola's lowest steel, and over a thing under a
+ * pergola: the market's figure where the site asks one (India's subsidy, 2.44 m), else the frame's own
+ * copy of it, and never less than the frame's head room over a walkway (2.10 m). The knees, the
+ * pergola and the checker all read this one.
+ */
+export const walkUnderFreeOf = (
+  frame: SteelFrame,
+  site: { readonly freeM: number | null },
+): number => Math.max(frame.rules.headRoomM, site.freeM ?? frame.rules.walkUnderFreeM ?? 0);
 /** The most the end past the last leg may hang, as a share of a span. */
 export const endShareMostOf = (frame: SteelFrame): number =>
   frame.rules.endShareMost ?? RULE_STARTS.endShareMost;

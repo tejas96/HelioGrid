@@ -1,4 +1,11 @@
-import { type SteelMade, type SteelRowMade, type SteelSpots, spotCodeOf } from './steel-maker';
+import {
+  footAt,
+  type SteelMade,
+  type SteelRowMade,
+  type SteelSpots,
+  spotCodeOf,
+  spotFootKey,
+} from './steel-maker';
 import type { P2 } from './steel-maker-input';
 
 /**
@@ -29,12 +36,12 @@ interface Block {
 }
 
 function blocksOf(made: SteelMade, fallOf: (row: number) => RowFall): Block[] {
-  const { spots, feet } = made;
+  const { spots } = made;
   const code = spotCodeOf('block');
   const out: Block[] = [];
   for (let i = 0; i < spots.count; i++) {
     if (spots.kind[i] !== code) continue;
-    const foot = feet[spots.key[i] as number];
+    const foot = footAt(made, spotFootKey(spots, i));
     const along: P2 = [spots.along[3 * i] as number, spots.along[3 * i + 1] as number];
     const long = spots.long[i] as number;
     const wide = foot === undefined ? long : foot.sizeMm[1] / 1_000;

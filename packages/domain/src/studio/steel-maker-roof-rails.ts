@@ -1,14 +1,16 @@
 import { placeOn, type SteelBarKind, type SteelNote, sizeH, type V3 } from './steel-maker';
 import { barCuts, joinSpots } from './steel-maker-bars';
-import { inRing, type P2, toSegment } from './steel-maker-input';
+import { bandDeepOf, inRing, type P2, toSegment } from './steel-maker-input';
 import { stationsOf } from './steel-maker-lines';
 import {
+  type ClampPlace,
   clampLines,
+  clampPlaces,
   clampsAlong,
   clampsUp,
-  deepOf,
-  quarterPoints,
+  columnOf,
   type RoofRun,
+  sharePoints,
 } from './steel-maker-roof-run';
 import {
   gridOnPath,
@@ -21,10 +23,11 @@ import {
 import { BAR_PAST_M } from './steel-maker-run';
 
 /**
- * Rails on a sloped roof's own feet (`T-M05-005`): one layer along the row, or two — on tiles and seams the lower one along the row across the
- * rafters or seams for sideways panels; on sheets with purlins the lower one up the slope on each
- * purlin. Each support stands on the roof's own line where a person gave it (a rafter, a seam, a
- * purlin, a rib's crest), at the rail maker's spacing, closer in the edge strip.
+ * Rails on a sloped roof's own feet (`T-M05-005`): one layer along the row, or two — on tiles and
+ * seams the lower one along the row across the rafters or seams for sideways panels; on sheets with
+ * purlins the lower one up the slope on each purlin. Each support stands on the roof's own line where a
+ * person gave it (a rafter, a seam, a purlin, a rib's crest), at the rail maker's spacing, closer in
+ * the edge strip; a rail on a sheet stands on a crest, never in a valley, once the ribs are known.
  */
 
 /** A rail end stays this far inside its side's edge. */
@@ -85,12 +88,13 @@ function rail(
 ) {
   const { pieces, rail: size, table } = run;
   const [q0, q1] = onSide(run, at, ends[0], ends[1]);
-  const cuts = barCuts(q0, q1, joinSpots(holds, holds), run.barM, used);
+  const cuts = barCuts(q0, q1, joinSpots(holds, holds), run.barM, used, [], run.least);
   for (let i = 0; i + 1 < cuts.length; i++) {
     pieces.bar(kind, size, at(cuts[i] as number), at(cuts[i + 1] as number), table.n);
     if (i > 0)
       pieces.spot('splice', at(cuts[i] as number), table.n, table.a, {
         key: pieces.sizeKey(size),
+        bolt: run.bolts.join,
       });
   }
 }
@@ -102,6 +106,19 @@ function support(run: RoofRun, under: V3, along: V3) {
   for (let k = 0; k < foot.screws; k++) pieces.spot('screw', under, table.n, along);
 }
 
+/**
+ * The stretches of a path in the edge strip, where the rail maker's spacing is closer there: with one
+ * spacing everywhere the strip changes nothing, and is not worked out.
+ */
+function stripsOf(
+  run: RoofRun,
+  path: { readonly start: V3; readonly way: V3 },
+  ends: readonly [number, number],
+): [number, number][] {
+  const { every, edge } = run.spacing;
+  return edge !== null && edge < every ? stripsOn(run.side, path, ends) : [];
+}
+
 /** A run of supports along the row at `s`, `h` under the panels, on the side's rafters or seams. */
 function supportsAlong(run: RoofRun, s: number, h: number, ends: readonly [number, number]) {
   const path = pathAlong(run.table, s, h);
@@ -109,18 +126,34 @@ function supportsAlong(run: RoofRun, s: number, h: number, ends: readonly [numbe
     run.grid === null || run.foot.grid === 'purlins'
       ? null
       : gridOnPath(run.side, run.grid, path, run.side.along, ends);
-  return supportsOf(ends, run.spacing, stripsOn(run.side, path, ends), grid);
+  return supportsOf(ends, run.spacing, stripsOf(run, path, ends), grid);
 }
 
-/** Supports up the table at `x`: on each purlin it crosses, else at the rule's spacing for rail feet. */
+/**
+ * Supports up the table at `x`: on each purlin it crosses, with the widest gap and the longest end
+ * past the rail maker's spacing; else at the rule's spacing for rail feet.
+ */
 function supportsUp(run: RoofRun, x: number, h: number, ends: readonly [number, number]) {
   const path = pathUp(run.table, x, h);
-  if (run.foot.grid === 'purlins' && run.grid !== null) {
-    const at = gridOnPath(run.side, run.grid, path, run.side.up, ends);
-    return { at, wide: 0, hang: 0 };
-  }
+  const strips = stripsOf(run, path, ends);
+  if (run.foot.grid === 'purlins' && run.grid !== null)
+    return supportsOf(
+      ends,
+      run.spacing,
+      strips,
+      gridOnPath(run.side, run.grid, path, run.side.up, ends),
+    );
   const spacing = run.foot.grid === 'purlins' ? { every: run.footM, edge: null } : run.spacing;
-  return supportsOf(ends, spacing, stripsOn(run.side, path, ends), null);
+  return supportsOf(ends, spacing, strips, null);
+}
+
+/** A rail up the slope on fewer than two purlins: the fewest any rail of the table stands on, said once. */
+function noteFew(run: RoofRun, n: number) {
+  if (run.foot.grid !== 'purlins' || run.grid === null || n >= 2) return;
+  const had = run.notes.findIndex((note) => note.kind === 'few_supports');
+  const was = run.notes[had];
+  if (was === undefined) run.notes.push({ kind: 'few_supports', n });
+  else if (was.kind === 'few_supports' && n < was.n) run.notes[had] = { kind: 'few_supports', n };
 }
 
 /** The widest gap and the longest end of a table's supports past the rule, said once each. */
@@ -152,31 +185,38 @@ export function oneLayerAlong(run: RoofRun) {
   }
 }
 
-/** A rail's feet snap to the nearest rib's crest, where the ribs are known. */
-function crested(run: RoofRun, x: number, s: number): number {
+/**
+ * A place along the row moved to the nearest rib's crest between `lo` and `hi`, where the ribs are
+ * known; where they are not, or none stands there, it stays and the paper says to slide it.
+ */
+function crested(run: RoofRun, x: number, s: number, [lo, hi] = [x - 1, x + 1]): number {
   if (run.ribs === null) return x;
   const path = pathAlong(run.table, s, 0);
-  const near = gridOnPath(run.side, run.ribs, path, run.side.along, [x - 1, x + 1]);
-  return near.reduce((best, q) => (Math.abs(q - x) < Math.abs(best - x) ? q : best), x);
+  const near = gridOnPath(run.side, run.ribs, path, run.side.along, [lo, hi]);
+  let best: number | null = null;
+  for (const q of near) if (best === null || Math.abs(q - x) < Math.abs(best - x)) best = q;
+  return best ?? x;
 }
 
 /** Upright panels on a sheet with purlins: rails up the slope on each purlin, rails along the row on them. */
 export function twoLayersOnPurlins(run: RoofRun) {
   const { band, table } = run;
   const [hTop, hLow] = [-sizeH(run.rail) / 2, -sizeH(run.rail) * 1.5];
-  const deep = deepOf(band);
+  const deep = bandDeepOf(band);
   const mid = band.s + deep / 2;
   const across = [run.x0 - BAR_PAST_M, run.x1 + BAR_PAST_M] as const;
   const stations = supportsOf(
     across,
     run.spacing,
-    stripsOn(run.side, pathAlong(table, mid, hLow), across),
+    stripsOf(run, pathAlong(table, mid, hLow), across),
     null,
   ).at.map((x) => crested(run, x, mid));
   const ups = [band.s - BAR_PAST_M, band.s + deep + BAR_PAST_M] as const;
   const usedUp: number[] = [];
   for (const x of stations) {
-    const { at } = supportsUp(run, x, hLow, ups);
+    const { at, ...past } = supportsUp(run, x, hLow, ups);
+    noteWide(run, past);
+    noteFew(run, at.length);
     for (const s of at) support(run, onRoof(table, run.ask.lowM, x, s), table.u);
     rail(run, 'under_rail', (s) => placeOn(table, x, s, hLow), ups, at, usedUp);
   }
@@ -187,34 +227,46 @@ export function twoLayersOnPurlins(run: RoofRun) {
     for (const x of stations)
       run.pieces.spot('cleat', placeOn(table, x, s, -sizeH(run.rail)), table.n, table.a, {
         key: cleat,
+        bolt: run.bolts.cleat,
       });
     clampsAlong(run, s);
   }
 }
 
-/** Sideways panels on one layer: rails up the slope at each panel's quarter points, on the roof's feet. */
+/** A sideways rail up the slope on a crest inside its clamp range, where the ribs are known. */
+function onCrest(run: RoofRun, place: ClampPlace): number {
+  const mid = run.band.s + bandDeepOf(run.band) / 2;
+  return crested(run, place.want, mid, [place.lo, place.hi]);
+}
+
+/**
+ * Sideways panels on one layer: rails up the slope at each panel's clamp share, each on a crest inside
+ * the panel's clamp range on a sheet, on the roof's feet.
+ */
 export function oneLayerUp(run: RoofRun) {
   const { band, table } = run;
   const h = -sizeH(run.rail) / 2;
-  const ups = [band.s - BAR_PAST_M, band.s + deepOf(band) + BAR_PAST_M] as const;
+  const ups = [band.s - BAR_PAST_M, band.s + bandDeepOf(band) + BAR_PAST_M] as const;
   const used: number[] = [];
-  for (const x of quarterPoints(run)) {
+  for (const place of clampPlaces(run)) {
+    const x = onCrest(run, place);
     const { at, ...past } = supportsUp(run, x, h, ups);
     noteWide(run, past);
+    noteFew(run, at.length);
     for (const s of at) support(run, onRoof(table, run.ask.lowM, x, s), table.u);
     rail(run, 'roof_rail', (s) => placeOn(table, x, s, h), ups, at, used);
-    clampsUp(run, x);
+    clampsUp(run, x, columnOf(band, place.want));
   }
 }
 
 /**
  * Sideways panels on tiles or seams: the lower rails along the row across the rafters or seams, on
- * their feet; the rails up the slope on them, at each panel's quarter points.
+ * their feet; the rails up the slope on them, at each panel's clamp share.
  */
 export function twoLayersAcross(run: RoofRun) {
   const { band, table } = run;
   const [hTop, hLow] = [-sizeH(run.rail) / 2, -sizeH(run.rail) * 1.5];
-  const deep = deepOf(band);
+  const deep = bandDeepOf(band);
   const share = run.ask.frame.endShare.share;
   const lows = stationsOf(deep, run.footM, share, null).map((s) => band.s + s);
   const across = [run.x0 - BAR_PAST_M, run.x1 + BAR_PAST_M] as const;
@@ -228,11 +280,12 @@ export function twoLayersAcross(run: RoofRun) {
   const ups = [band.s - BAR_PAST_M, band.s + deep + BAR_PAST_M] as const;
   const usedUp: number[] = [];
   const cleat = run.pieces.sizeKey(run.rail);
-  for (const x of quarterPoints(run)) {
+  for (const x of sharePoints(run)) {
     rail(run, 'roof_rail', (s) => placeOn(table, x, s, hTop), ups, lows, usedUp);
     for (const s of lows)
       run.pieces.spot('cleat', placeOn(table, x, s, -sizeH(run.rail)), table.n, table.u, {
         key: cleat,
+        bolt: run.bolts.cleat,
       });
     clampsUp(run, x);
   }

@@ -9,27 +9,32 @@ import {
 } from './steel-maker-input';
 
 /**
- * What stands under a pergola (`T-M05-005`): a stair room or a tank keeps the free height over it,
- * or the pergola steps up there; and the rain, led by a gutter along its low edge to a down-pipe on its
- * first front post, where the frame says so.
+ * What stands under a pergola (`T-M05-005`): a stair room or a tank keeps the pergola's free height
+ * over it (`walkUnderFreeOf`), or the pergola steps up there; and the rain, led by a gutter along its
+ * low edge to a down-pipe on its first front post, where the frame says so.
  */
 
-/** One pergola as its lead row draws it: the rows' stretch along the lead's row, and their posts. */
+/** One pergola as its lead row draws it: the rows' stretch along the lead's row, how deep, and their posts. */
 export interface PergolaPlan {
-  readonly lead: number;
+  /** The row that draws its posts, beams and rain, by id. */
+  readonly lead: string;
   readonly x0: number;
   readonly x1: number;
+  /** To the top of its deepest row, up the lead's table. */
   readonly deep: number;
   /** Where this row's first panel edge stands along the lead's row. */
   readonly at: number;
 }
 
-/** A stair room or a tank under a pergola keeps the free height over it, or the pergola steps up there. */
+/**
+ * A stair room or a tank under a pergola keeps the free height over it, or the pergola steps up
+ * there: `under` is the beams' underside out of the panels' back, `free` the height kept.
+ */
 export function overThings(
   site: SteelSite,
   ask: SteelRowAsk,
   plan: PergolaPlan,
-  hUnder: number,
+  { under: hUnder, free }: { readonly under: number; readonly free: number },
   notes: SteelNote[],
 ) {
   const roof = site.roofs[ask.roof];
@@ -59,8 +64,12 @@ export function overThings(
     const s = ((ua[0] as number) * (d[1] as number) - (ua[1] as number) * (d[0] as number)) / det;
     const under =
       placeOn(table, x, s, hUnder)[2] - floorAt(roof, table.deck, c[0], c[1]) - off.heightM;
-    if (under < ask.frame.rules.headRoomM - 1e-6)
-      notes.push({ kind: 'over_thing', thing: off.id ?? 'thing', m: under });
+    if (under < free - 1e-6)
+      notes.push({
+        kind: 'over_thing',
+        m: under,
+        ...(off.id === undefined ? {} : { thing: off.id }),
+      });
   }
 }
 

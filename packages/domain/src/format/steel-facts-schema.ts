@@ -263,8 +263,9 @@ export const STEEL_FACTS_SCHEMA = z
     edgeStrip: orStart(
       z
         .object({
-          heightShare: z.number().min(0).max(EDGE_HEIGHT_SHARE_MAX),
-          sideShare: share,
+          // A share of 0 would hide the strip on every roof without a word: a rule names both.
+          heightShare: z.number().positive().max(EDGE_HEIGHT_SHARE_MAX),
+          sideShare: share.positive(),
           ridge: z.boolean(),
           source,
         })

@@ -1,5 +1,11 @@
-import { placeOn, type V3 } from './steel-maker';
-import type { P2, SteelBand, SteelRowAsk } from './steel-maker-input';
+import { placeOn, type SteelTable, type V3 } from './steel-maker';
+import {
+  isSideways,
+  type P2,
+  type SteelBand,
+  type SteelRowAsk,
+  tierLowOf,
+} from './steel-maker-input';
 
 /**
  * Where a cable frame's lines stand (`T-M05-005`): two a tier, evenly about its middle, at the panel's
@@ -9,9 +15,13 @@ import type { P2, SteelBand, SteelRowAsk } from './steel-maker-input';
  * keeps the roof's next frame.
  */
 
-/** A row of a cable frame, its way along the roof, its lines (`s` up its table, `o` across the way). */
+/**
+ * A band of a cable frame's row, on its side's table: its way along the roof, its lines (`s` up its
+ * table, `o` across the way).
+ */
 export interface Laid {
   readonly ask: SteelRowAsk;
+  readonly table: SteelTable;
   readonly band: SteelBand;
   readonly way: P2;
   readonly lines: { readonly s: number; readonly o: number }[];
@@ -40,7 +50,7 @@ function tiersOf(band: SteelBand, share: number) {
   const far = half - clamp.fromM;
   const start = Math.min(far, Math.max(near, half - up * share));
   return Array.from({ length: band.tiers }, (_, k) => ({
-    mid: band.s + k * (up + band.gapM) + half,
+    mid: tierLowOf(band, k) + half,
     near,
     far,
     start,
@@ -48,27 +58,26 @@ function tiersOf(band: SteelBand, share: number) {
 }
 
 /** A line's offset across its way, seen from above: lines of one way and one offset coincide. */
-function offsetOf(ask: SteelRowAsk, s: number, way: P2): number {
-  const table = ask.sides[0]?.table;
-  return table === undefined ? 0 : cross2(way, plan(placeOn(table, 0, s, 0)));
+const offsetOf = (table: SteelTable, s: number, way: P2): number =>
+  cross2(way, plan(placeOn(table, 0, s, 0)));
+
+/** The way a table runs along the roof, seen from above, made one long. */
+function wayOf(table: SteelTable): P2 {
+  const len = Math.hypot(table.a[0], table.a[1]) || 1;
+  return [table.a[0] / len, table.a[1] / len];
 }
 
-/** The rows of a cable frame with a clamp range, each with no line yet. */
+/** Every band of every side of the rows of a cable frame with a clamp range, each with no line yet. */
 function rowsOf(asks: readonly SteelRowAsk[]): Laid[] {
-  const laid: Laid[] = [];
-  for (const ask of asks) {
-    const table = ask.sides[0]?.table;
-    if (table === undefined) continue;
-    const len = Math.hypot(table.a[0], table.a[1]) || 1;
-    const way: P2 = [table.a[0] / len, table.a[1] / len];
-    for (const band of ask.sides[0]?.bands ?? []) {
-      if (band.clamp === null) continue;
-      const sideways = band.size.alongM > band.size.upM;
-      const cannot = sideways && !band.clamp.shortSide ? 'short_side' : null;
-      laid.push({ ask, band, way, lines: [], cannot });
-    }
-  }
-  return laid;
+  return asks.flatMap((ask) =>
+    ask.sides.flatMap(({ table, bands }) =>
+      bands.flatMap((band): Laid[] => {
+        if (band.clamp === null) return [];
+        const cannot = isSideways(band) && !band.clamp.shortSide ? 'short_side' : null;
+        return [{ ask, table, band, way: wayOf(table), lines: [], cannot }];
+      }),
+    ),
+  );
 }
 
 type Tier = ReturnType<typeof tiersOf>[number];
@@ -86,13 +95,12 @@ function spread(group: readonly TierOf[], lead: TierOf, gap: number) {
   const offs = group.map(({ one, o }) => apart(lead.one.way, lead.o, one.way, o));
   const slack = Math.max(...offs) - Math.min(...offs);
   group.forEach(({ one, tier }, k) => {
-    const table = one.ask.sides[0]?.table;
-    const upPlan = table === undefined ? 1 : Math.hypot(table.u[0], table.u[1]) || 1;
+    const upPlan = Math.hypot(one.table.u[0], one.table.u[1]) || 1;
     const step = (gap + slack) / upPlan;
     const d = tier.start + (k - (group.length - 1) / 2) * step;
     if (d < tier.near - 1e-9 || d > tier.far + 1e-9 || 2 * d < step - 1e-9) one.cannot = 'spacing';
     for (const s of [tier.mid - d, tier.mid + d])
-      one.lines.push({ s, o: offsetOf(one.ask, s, one.way) });
+      one.lines.push({ s, o: offsetOf(one.table, s, one.way) });
   });
 }
 
@@ -111,7 +119,7 @@ export function linesLaid(asks: readonly SteelRowAsk[], gap: number): Laid[] {
       ? tiersOf(one.band, one.ask.frame.clampShare.share).map((tier) => ({
           one,
           tier,
-          o: offsetOf(one.ask, tier.mid, one.way),
+          o: offsetOf(one.table, tier.mid, one.way),
         }))
       : [],
   );

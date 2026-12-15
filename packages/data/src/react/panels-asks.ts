@@ -6,6 +6,7 @@ import {
   type Roof,
   type RoofChoice,
   type RoofFacts,
+  type RoofMaterial,
   roofKindOf,
   roofShapeNow,
   roofSloped,
@@ -14,7 +15,7 @@ import {
 import {
   holdOn,
   type RoofAsk,
-  roofMaterialNow,
+  roofMaterialLike,
   roofMountingOf,
 } from '@heliogrid/domain/studio-kernel';
 
@@ -72,6 +73,8 @@ export function roofAsksOf(
 export interface RoofToLay {
   readonly roof: Roof;
   readonly sloped: boolean;
+  /** What it holds its panels as: an `other` roof, the material a person said it is like. */
+  readonly material: RoofMaterial;
   /** `null`: its material or its shape takes no panel. */
   readonly hold: KnownHold | null;
 }
@@ -91,11 +94,13 @@ export function roofsToLay(
     if (ask === undefined || (roofKindOf(roof) === 'stair_room' && !topped.has(roof.id))) return [];
     const sloped = roofSloped(roof, facts);
     const dome = roofShapeNow(roof, facts) === 'dome';
+    const material = roofMaterialLike(roof, document.steel?.floors);
     return [
       {
         roof,
         sloped,
-        hold: dome ? null : holdOn(roofMountingOf(roof), sloped, roofMaterialNow(roof), ask.hold),
+        material,
+        hold: dome ? null : holdOn(roofMountingOf(roof), sloped, material, ask.hold),
       },
     ];
   });

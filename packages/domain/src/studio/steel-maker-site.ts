@@ -1,12 +1,12 @@
 import type { Roof, StudioDocument } from './document';
 import type { GroundPoint } from './ground';
 import { objectsOf } from './objects-edit';
+import { roofMaterialLike } from './panel-holds';
 import { thingRing } from './panel-room-blocks';
 import type { PanelArea } from './panels';
 import { OPENS_UP } from './panels-cut';
 import type { RoofFacts } from './roof-levels';
-import { roofFloorM, roofMaterialNow, roofShapeNow } from './roof-levels';
-import { isRoofMaterial, type RoofMaterial } from './roof-material';
+import { roofFloorM, roofShapeNow } from './roof-levels';
 import { edgesOf, parapetInM, parapetNow } from './roof-open-edges';
 import { objectKindOf, type SiteObject } from './site-objects';
 import type { SteelFloor, StudioSteel } from './steel';
@@ -105,13 +105,6 @@ function sidesIn(document: StudioDocument, index: number, roof: Roof, facts: Roo
   );
 }
 
-/** What a roof is made of; a roof of `other`, the material a person said it is like, once said. */
-function materialOf(roof: Roof, floor: SteelFloor | undefined): RoofMaterial {
-  const own = roofMaterialNow(roof);
-  const like = floor?.like;
-  return own === 'other' && like !== undefined && isRoofMaterial(like) ? like : own;
-}
-
 function roofSite(
   document: StudioDocument,
   facts: RoofFacts,
@@ -123,6 +116,7 @@ function roofSite(
   const things = objectsOf(document).filter((object) => object.on === roof.id);
   const panels = document.panels;
   const floor = floorOf(steel, roof);
+  const material = roofMaterialLike(roof, steel?.floors);
   const keepFree = (panels?.keepFree ?? []).filter((free: PanelArea) => free.on === roof.id);
   const safety = panels?.safety;
   const walks = (steel?.walks ?? []).filter((walk) => walk.on === roof.id && walk.kind === 'path');
@@ -149,9 +143,9 @@ function roofSite(
       floor?.beams === undefined
         ? null
         : { every: floor.beams.every.metres, from: p2(floor.beams.from), deg: floor.beams.deg },
-    onBeams: roofMaterialNow(roof) === 'stone_slab',
+    onBeams: material === 'stone_slab',
     starts: (floor?.start ?? []).map(({ at, toward }) => ({ at: p2(at), toward: p2(toward) })),
-    material: materialOf(roof, floor),
+    material,
     shape: roofShapeNow(roof, facts),
     floors: (steel?.floors ?? []).filter((one) => one.on === roof.id),
     wallM: roofFloorM(document, index, facts),

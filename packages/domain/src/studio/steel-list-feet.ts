@@ -1,5 +1,14 @@
 import type { SteelBolt, SteelFoot } from './steel';
-import { type SteelMade, spotCodeOf } from './steel-maker';
+import {
+  type BoltKey,
+  boltAt,
+  type FootKey,
+  footAt,
+  type SteelMade,
+  spotBoltKey,
+  spotCodeOf,
+  spotFootKey,
+} from './steel-maker';
 
 /**
  * The feet of the parts list (`T-M05-005`): base plates, the J-bolts cast in a block and the anchors
@@ -73,43 +82,43 @@ const [PLATE, BLOCK, ANCHOR] = (['plate', 'block', 'anchor'] as const).map(spotC
 
 /** Plates and blocks: each plate by its sides, the grout under a bolted one, a block's civil work. */
 function platesOf(made: SteelMade, civil: Civil) {
-  const byFoot = new Map<number, number>();
-  const footAt = new Map<string, SteelFoot>();
+  const byFoot = new Map<FootKey, number>();
+  const placed = new Map<string, SteelFoot>();
   for (let i = 0; i < made.spots.count; i++) {
     const kind = made.spots.kind[i] as number;
-    const key = made.spots.key[i] as number;
-    const foot = made.feet[key];
-    if (foot === undefined) continue;
+    const key = spotFootKey(made.spots, i);
+    const foot = footAt(made, key);
+    if (key === null || foot === undefined) continue;
     if (kind === BLOCK) blockCivil(civil, foot, made.spots.long[i] as number);
     if (kind !== PLATE) continue;
-    footAt.set(placeKey(made, i), foot);
+    placed.set(placeKey(made, i), foot);
     byFoot.set(key, (byFoot.get(key) ?? 0) + 1);
   }
   // Two feet of one plate are one line: the plate is what is bought.
   const plates = tally<{ mm: readonly [number, number, number] }>();
   for (const [key, n] of byFoot) {
-    const foot = made.feet[key] as SteelFoot;
+    const foot = footAt(made, key) as SteelFoot;
     plates.add(foot.plateMm.join('x'), { mm: foot.plateMm }, n);
     if (foot.kind === 'bolt')
       civil.groutL += n * (foot.plateMm[0] / MM) * (foot.plateMm[1] / MM) * GROUT_M * MM;
   }
-  return { plates: plates.list(), footAt };
+  return { plates: plates.list(), placed };
 }
 
 /** The anchors of the feet: J-bolts cast in a block, or anchors set in the slab under a plate. */
-function anchorsOf(made: SteelMade, footAt: ReadonlyMap<string, SteelFoot>) {
+function anchorsOf(made: SteelMade, placed: ReadonlyMap<string, SteelFoot>) {
   const byBolt = new Map<number, number>();
   for (let i = 0; i < made.spots.count; i++) {
-    const key = made.spots.key[i] as number;
-    if (made.spots.kind[i] !== ANCHOR || made.bolts[key] === undefined) continue;
-    const foot = footAt.get(placeKey(made, i));
-    const cast = foot !== undefined && CAST.includes(foot.kind);
-    byBolt.set(key * 2 + Number(cast), (byBolt.get(key * 2 + Number(cast)) ?? 0) + 1);
+    const key = spotBoltKey(made.spots, i);
+    if (made.spots.kind[i] !== ANCHOR || boltAt(made, key) === undefined) continue;
+    const foot = placed.get(placeKey(made, i));
+    const cast = Number(foot !== undefined && CAST.includes(foot.kind));
+    byBolt.set(key * 2 + cast, (byBolt.get(key * 2 + cast) ?? 0) + 1);
   }
   // Two keys of one anchor are one line: the anchor is what is bought.
   const anchors = tally<{ bolt: SteelBolt; cast: boolean }>();
   for (const [key, n] of byBolt) {
-    const bolt = made.bolts[Math.floor(key / 2)] as SteelBolt;
+    const bolt = boltAt(made, Math.floor(key / 2) as BoltKey) as SteelBolt;
     const cast = key % 2 === 1;
     anchors.add(`${boltKey(bolt, 'anchor')}|${cast}`, { bolt, cast }, n);
   }
@@ -126,6 +135,6 @@ export function feetOf(made: SteelMade) {
     shutteringM2: 0,
     tieBars: null,
   };
-  const { plates, footAt } = platesOf(made, civil);
-  return { plates, anchors: anchorsOf(made, footAt), civil };
+  const { plates, placed } = platesOf(made, civil);
+  return { plates, anchors: anchorsOf(made, placed), civil };
 }

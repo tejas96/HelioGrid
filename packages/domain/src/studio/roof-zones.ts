@@ -1,5 +1,6 @@
 import type { EdgeStripRule } from '../format/steel-facts';
 import type { SceneFace } from './roof-scene';
+import { segmentsCross } from './roof-shape';
 import { inRing, type P2, toSegment } from './steel-maker-input';
 
 /**
@@ -23,17 +24,36 @@ export interface RoofZones {
   readonly source: string;
 }
 
+/** The convex hull of some points seen from above, round in one way (Andrew's monotone chain). */
+function hullOf(points: readonly P2[]): P2[] {
+  const sorted = [...points].sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+  const turn = (o: P2, a: P2, b: P2) =>
+    (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const half = (list: readonly P2[]) => {
+    const out: P2[] = [];
+    for (const p of list) {
+      while (out.length >= 2 && turn(out[out.length - 2] as P2, out[out.length - 1] as P2, p) <= 0)
+        out.pop();
+      out.push(p);
+    }
+    return out.slice(0, -1);
+  };
+  return [...half(sorted), ...half([...sorted].reverse())];
+}
+
 /**
  * The roof's true size seen from above: the sides of the least rectangle round its outline. The least
- * rectangle has a side along one of the outline's own edges, so each edge's way is tried.
+ * rectangle has a side along one of the edges of the outline's convex hull, so each of those ways is
+ * tried — a notched outline's own edges may miss it.
  */
 export function roofSidesOf(ring: readonly P2[]): {
   readonly shortM: number;
   readonly longM: number;
 } {
   let best = { area: Number.POSITIVE_INFINITY, shortM: 0, longM: 0 };
-  ring.forEach((a, i) => {
-    const b = ring[(i + 1) % ring.length] as P2;
+  const hull = ring.length < 3 ? ring : hullOf(ring);
+  hull.forEach((a, i) => {
+    const b = hull[(i + 1) % hull.length] as P2;
     const long = Math.hypot(b[0] - a[0], b[1] - a[1]);
     if (long < 1e-9) return;
     const [ux, uy] = [(b[0] - a[0]) / long, (b[1] - a[1]) / long];
@@ -103,7 +123,10 @@ export function roofZonesOf(
 export const inZones = (zones: RoofZones, e: number, n: number): boolean =>
   zones.lines.some(([a, b]) => toSegment(a, b, e, n) < zones.widthM);
 
-/** How far a point of a straight path stands from a line: one valley, so the strip meets it once. */
+/**
+ * The stretch of a straight path, between `x0` and `x1` along it, that stands within `w` of a line;
+ * `null` where none does. The distance along the path has one valley, so the strip meets it once.
+ */
 function stretchNear(line: ZoneLine, from: P2, way: P2, w: number, x0: number, x1: number) {
   const far = (x: number) =>
     toSegment(line[0], line[1], from[0] + x * way[0], from[1] + x * way[1]);
@@ -153,12 +176,7 @@ export function zonesAlong(
   return out;
 }
 
-/** Whether two segments cross, seen from above. */
-function crossing(a: P2, b: P2, c: P2, d: P2): boolean {
-  const side = (p: P2, q: P2, r: P2) =>
-    (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
-  return side(a, b, c) * side(a, b, d) <= 0 && side(c, d, a) * side(c, d, b) <= 0;
-}
+const ground = ([east, north]: P2) => ({ east, north });
 
 /** Whether a panel, its four corners seen from above, stands in the strip: any part of it. */
 export function panelInZones(zones: RoofZones, quad: readonly P2[]): boolean {
@@ -168,7 +186,7 @@ export function panelInZones(zones: RoofZones, quad: readonly P2[]): boolean {
     for (let i = 0; i < quad.length; i++) {
       const p = quad[i] as P2;
       const q = quad[(i + 1) % quad.length] as P2;
-      if (crossing(a, b, p, q)) return true;
+      if (segmentsCross(ground(a), ground(b), ground(p), ground(q))) return true;
       if (toSegment(p, q, a[0], a[1]) < zones.widthM || toSegment(p, q, b[0], b[1]) < zones.widthM)
         return true;
     }

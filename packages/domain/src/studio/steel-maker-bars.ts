@@ -11,7 +11,13 @@ import {
   type V3,
 } from './steel-maker';
 import { boltFor } from './steel-maker-hand';
-import { bandDeepOf, pitchOf, type SteelBand, tierLowOf } from './steel-maker-input';
+import {
+  bandDeepOf,
+  pitchOf,
+  type SteelBand,
+  type SteelRowAsk,
+  tierLowOf,
+} from './steel-maker-input';
 import { barCuts, joinSpots, joinsKept } from './steel-maker-joins';
 import type { RunLine } from './steel-maker-lines';
 import { BAR_PAST_M, type ClampLine, type FrameRun, placeOf } from './steel-maker-run';
@@ -72,27 +78,24 @@ export function jointClamp(
   at: (offset: number) => V3,
   up: V3,
   along: V3,
-  bolt?: BoltKey,
+  bolt: BoltKey,
 ) {
   const { l, r, gap } = places;
   if (!l && !r) return;
   const offset = l && r ? -gap / 2 : l ? -gap : 0;
   const side = l && r ? 0 : l ? 1 : -1;
-  pieces.spot(l && r ? 'mid' : 'end', at(offset), up, along, {
-    side,
-    ...(bolt === undefined ? {} : { bolt }),
-  });
+  pieces.spot(l && r ? 'mid' : 'end', at(offset), up, along, { side, bolt });
 }
 
-/** The bolt of a row's clamps. */
-const clampBolt = (pieces: SteelPieces, run: FrameRun): BoltKey =>
-  pieces.boltKey(boltFor(run.ask.frame, run.ask.hand, 'clamp'));
+/** The bolt of a table's clamps: a person's, else its frame's. */
+export const clampBolt = (pieces: SteelPieces, ask: Pick<SteelRowAsk, 'frame' | 'hand'>): BoltKey =>
+  pieces.boltKey(boltFor(ask.frame, ask.hand, 'clamp'));
 
 /** The clamps of one line on the purlins, at each joint of its tier along the run. */
 function clampsOn(pieces: SteelPieces, run: FrameRun, { s, band, tier }: ClampLine) {
   const [p0, p1] = columnsIn(run, band);
   const filled = (p: number) => p >= p0 && p <= p1 && band.filled.has(tier * band.across + p);
-  const bolt = clampBolt(pieces, run);
+  const bolt = clampBolt(pieces, run.ask);
   for (let j = p0; j <= p1 + 1; j++) {
     const at = (offset: number) => placeOn(run.table, band.x + j * pitchOf(band) + offset, s, 0);
     const places = { l: filled(j - 1), r: filled(j), gap: band.gapM };
@@ -185,7 +188,7 @@ function sidewaysRail(pieces: SteelPieces, run: FrameRun, band: SteelBand, x: nu
       }
     }
   } else {
-    const bolt = clampBolt(pieces, run);
+    const bolt = clampBolt(pieces, run.ask);
     for (let k = 0; k <= band.tiers; k++) {
       const at = (offset: number) => placeOn(run.table, x, tierLowOf(band, k) + offset, 0);
       const places = { l: filled(k - 1), r: filled(k), gap: band.gapM };

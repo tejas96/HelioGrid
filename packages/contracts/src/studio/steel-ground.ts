@@ -40,8 +40,10 @@ import {
   TAKES_WEIGHTS,
   WALK_EDGES,
   WALK_GUARDS,
+  WALK_PIECES,
   WALK_UPS,
   YES_NO,
+  YES_NO_UNKNOWN,
 } from '@heliogrid/domain';
 import { z } from 'zod';
 import { uuidSchema } from '../common';
@@ -106,12 +108,14 @@ const floorShape = {
     .optional(),
   rafters: barsAt.optional(),
   ribM: setRange(STEEL_RIB_M).optional(),
+  ribAt: groundPointSchema.optional(),
   ribWideMm: setNumber(STEEL_RIB_WIDE_MM).optional(),
   lapAt: groundPointSchema.optional(),
   lapEveryM: setRange(STEEL_LAP_EVERY_M).optional(),
   coverScope: z.enum(STEEL_SCOPES).optional(),
   cableAnchor: z.enum(CABLE_ANCHORS).optional(),
   takesWeights: z.enum(TAKES_WEIGHTS).optional(),
+  solidBoard: z.enum(YES_NO_UNKNOWN).optional(),
   sheetMm: setNumber(STEEL_SHEET_MM).optional(),
   asbestos: z.enum(YES_NO).optional(),
   labNumber: z.string().min(1).max(STEEL_NAME_MAX).optional(),
@@ -167,7 +171,11 @@ const walkShape = {
     .passthrough(),
   restraint: uuidSchema.optional(),
   joins: z
-    .array(z.object({ walk: walkId, at: within(STEEL_GROUND_M) }).passthrough())
+    .array(
+      z
+        .object({ walk: walkId, at: within(STEEL_GROUND_M), piece: z.enum(WALK_PIECES).optional() })
+        .passthrough(),
+    )
     .max(STEEL_WALK_JOINS_MAX)
     .optional(),
   up: z

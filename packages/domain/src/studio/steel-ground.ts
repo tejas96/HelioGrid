@@ -17,7 +17,9 @@ export const STEEL_SCOPES = ['others', 'ours'] as const;
 export type SteelScope = (typeof STEEL_SCOPES)[number];
 export const FLOOR_PURLINS = ['cold', 'angle', 'channel', 'wood'] as const;
 export const CABLE_ANCHORS = ['edge_beam', 'parapet_rcc', 'purlins', 'brick', 'unknown'] as const;
-export const TAKES_WEIGHTS = ['yes', 'no', 'unknown'] as const;
+/** A person's answer where "not known" is an answer too. */
+export const YES_NO_UNKNOWN = ['yes', 'no', 'unknown'] as const;
+export const TAKES_WEIGHTS = YES_NO_UNKNOWN;
 export const YES_NO = ['yes', 'no'] as const;
 
 /**
@@ -62,6 +64,11 @@ export interface SteelFloor {
   readonly rafters?: SteelBarsAt;
   /** Ribs or seams apart. */
   readonly ribM?: SetMetres;
+  /**
+   * One rib or seam a person tapped: the rest repeat by `ribM` from it. Absent: nothing snaps to a
+   * rib, and the paper says "slide each to the nearest crest".
+   */
+  readonly ribAt?: GroundPoint;
   /** A rib's width at its crown. */
   readonly ribWideMm?: SetNumber;
   readonly lapAt?: GroundPoint;
@@ -73,6 +80,8 @@ export interface SteelFloor {
   readonly cableAnchor?: (typeof CABLE_ANCHORS)[number];
   /** "Can this roof carry weights? Your engineer says"; absent: not asked yet. */
   readonly takesWeights?: (typeof TAKES_WEIGHTS)[number];
+  /** A country tile: "A solid board below?" — a hanger bolt holds only in one; absent: not asked yet. */
+  readonly solidBoard?: (typeof YES_NO_UNKNOWN)[number];
   readonly sheetMm?: SetNumber;
   readonly asbestos?: (typeof YES_NO)[number];
   readonly labNumber?: string;
@@ -137,6 +146,8 @@ export const WALK_FIXES = [
 export const WALK_EDGES = ['none', 'rail'] as const;
 export type WalkEdge = (typeof WALK_EDGES)[number];
 export const WALK_UPS = ['ladder', 'stairs', 'door'] as const;
+/** What carries a person from one stretch to the next where a walkway is split: over a wall, a gutter, a pipe. */
+export const WALK_PIECES = ['step', 'stairs', 'ladder', 'bridge'] as const;
 export const WALK_GUARDS = ['cage', 'line', 'none'] as const;
 
 /**
@@ -167,7 +178,12 @@ export interface SteelWalk {
   /** The Panels step's lifeline that runs along it, by id. */
   readonly restraint?: string;
   /** A T or a stretch joined to another walkway, metres along this one. */
-  readonly joins?: readonly { readonly walk: WalkId; readonly at: number }[];
+  readonly joins?: readonly {
+    readonly walk: WalkId;
+    readonly at: number;
+    /** A stretch split off this one: what carries a person across; absent, a T where the two meet. */
+    readonly piece?: (typeof WALK_PIECES)[number];
+  }[];
   readonly up?: {
     readonly kind: (typeof WALK_UPS)[number];
     readonly at: GroundPoint;

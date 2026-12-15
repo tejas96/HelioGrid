@@ -1,5 +1,12 @@
-import type { MakerPart, MakerPartPer, SteelFrame } from './steel';
-import type { SteelBand, SteelRowAsk, SteelSite } from './steel-maker-input';
+import {
+  MAKER_PART_PER,
+  type MakerPart,
+  type MakerPartPer,
+  type SteelFrame,
+  type SteelFrameId,
+} from './steel';
+import { bandWideOf, type SteelRowAsk, type SteelSite } from './steel-maker-input';
+import { kitBlocksOf } from './steel-maker-inroof';
 
 /**
  * A maker's own parts, counted from its typed table (`T-M05-005`): a rail-less bracket maker's bonding
@@ -9,8 +16,13 @@ import type { SteelBand, SteelRowAsk, SteelSite } from './steel-maker-input';
  * per anchor. A part the table does not hold is never counted, and the app never sizes one.
  */
 
+/** The units a part is counted by, but the anchor, which the anchor part's own count gives. */
+type KitUnit = Exclude<(typeof MAKER_PART_PER)[number], 'anchor'>;
 /** How much of each unit a roof's rows of one frame hold. */
-export type KitUnits = Readonly<Record<Exclude<MakerPartPer, 'anchor'>, number>>;
+export type KitUnits = Readonly<Record<KitUnit, number>>;
+
+const isKitUnit = (per: MakerPartPer): per is KitUnit =>
+  per !== 'anchor' && (MAKER_PART_PER as readonly string[]).includes(per);
 
 export interface KitCount {
   readonly name: string;
@@ -35,8 +47,7 @@ export function kitCountsOf(
   parts: readonly MakerPart[],
   units: KitUnits,
 ): { readonly counts: readonly KitCount[]; readonly anchors: number | null } {
-  const unitOf = (per: MakerPartPer): number | null =>
-    per === 'anchor' ? null : ((units as Record<string, number>)[per] ?? null);
+  const unitOf = (per: MakerPartPer): number | null => (isKitUnit(per) ? units[per] : null);
   const lead = parts.find((part) => part.anchor === true);
   const leadUnit = lead === undefined ? null : unitOf(lead.per);
   const anchors = lead === undefined || leadUnit === null ? null : upTo(lead.n * leadUnit);
@@ -54,10 +65,10 @@ export function kitCountsOf(
   return { counts, anchors };
 }
 
-const wideOf = (band: SteelBand) => band.across * (band.size.alongM + band.gapM) - band.gapM;
-const deepOf = (band: SteelBand) => band.tiers * (band.size.upM + band.gapM) - band.gapM;
-
-/** The units of some tables on one roof: each band is a block of the kit (its top, sides, bottom). */
+/**
+ * The units of some tables on one roof. A block's top, sides and bottom are its outer edges: rows that
+ * close one block on a side count their joints inside it as no edge (`kitBlocksOf`).
+ */
 export function kitUnitsOf(asks: readonly SteelRowAsk[], site: SteelSite, roof: number): KitUnits {
   const ring = site.roofs[roof]?.ring ?? [];
   const edge = ring.reduce((sum, a, i) => {
@@ -78,11 +89,13 @@ export function kitUnitsOf(asks: readonly SteelRowAsk[], site: SteelSite, roof: 
     units.row += ask.rows.length;
     for (const band of ask.sides.flatMap((side) => side.bands)) {
       units.panel += band.filled.size;
-      units.row_m += wideOf(band);
-      units.top_m += wideOf(band);
-      units.bottom_m += wideOf(band);
-      units.side_m += 2 * deepOf(band);
+      units.row_m += bandWideOf(band);
     }
+  }
+  for (const block of kitBlocksOf(asks).blocks) {
+    units.top_m += block.x1 - block.x0;
+    units.bottom_m += block.x1 - block.x0;
+    units.side_m += 2 * (block.s1 - block.s0);
   }
   return units;
 }
@@ -90,7 +103,7 @@ export function kitUnitsOf(asks: readonly SteelRowAsk[], site: SteelSite, roof: 
 /** One roof's kit of one frame: its units and each part's count. */
 export interface SteelKit {
   readonly roof: number;
-  readonly frame: string;
+  readonly frame: SteelFrameId;
   readonly units: KitUnits;
   readonly counts: readonly KitCount[];
   readonly anchors: number | null;

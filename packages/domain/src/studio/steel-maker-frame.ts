@@ -13,8 +13,8 @@ import { bayBraces, lineBraces } from './steel-maker-braces';
 import { bareOf, carryOf, handBeams, pieceLeastOf, shieldOn } from './steel-maker-hand';
 import {
   bandDeepOf,
-  pitchOf,
   type SteelBand,
+  type SteelMakerSite,
   type SteelRowAsk,
   type SteelSite,
   sideWideOf,
@@ -25,6 +25,7 @@ import {
   type FrameRun,
   frameRunOf,
   frameSizesOf,
+  longRunOf,
   purlinNotes,
   tableRunsOf,
 } from './steel-maker-run';
@@ -44,27 +45,8 @@ export interface TableMade {
   readonly notes: readonly SteelNote[];
 }
 
-const NOTHING: TableMade = { lines: [], ids: [], spans: [], legs: 0, notes: [] };
-
-/**
- * One table made by `make`, with what its ask says before any maker (`SteelRowAsk.notes`). A maker
- * that fails leaves no part of the table behind and says so: the other tables stand.
- */
-export function tableSafely(
-  pieces: SteelPieces,
-  ask: SteelRowAsk,
-  make: () => TableMade,
-): TableMade {
-  const start = pieces.counts();
-  const said = ask.notes ?? [];
-  try {
-    const made = make();
-    return said.length === 0 ? made : { ...made, notes: [...said, ...made.notes] };
-  } catch {
-    pieces.backTo(start);
-    return { ...NOTHING, notes: [...said, { kind: 'failed' }] };
-  }
-}
+/** A table with no steel; a maker adds what it says. */
+export const NOTHING: TableMade = { lines: [], ids: [], spans: [], legs: 0, notes: [] };
 
 /** A hand's beams of one run, each from the head of one leg to the head of the other, under the rafters. */
 function beams(pieces: SteelPieces, run: FrameRun, made: readonly LineMade[]) {
@@ -114,16 +96,6 @@ function shield(pieces: SteelPieces, run: FrameRun) {
   pieces.bar('shield', null, from, to, run.table.n);
 }
 
-/** A run past the longest run of bars: offered as two rows, split at the panel gap nearest its middle. */
-function longRun(run: FrameRun, notes: SteelNote[]) {
-  const band = run.bands[0] as SteelBand;
-  if (run.x1 - run.x0 <= run.ask.frame.runM.metres) return;
-  const pitch = pitchOf(band);
-  const at =
-    band.x + Math.round((run.x0 + run.x1) / 2 / pitch - band.x / pitch) * pitch - band.gapM / 2;
-  notes.push({ kind: 'run_long', at });
-}
-
 /** One run's steel, its lines given with the table's number of each. */
 function runSteel(
   pieces: SteelPieces,
@@ -148,7 +120,9 @@ function runSteel(
   beams(pieces, run, made);
   rods(pieces, run, lines);
   shield(pieces, run);
-  if (run.side === 0) longRun(run, notes);
+  const long =
+    run.side === 0 ? longRunOf(run.ask.frame, run.bands[0] as SteelBand, run.x0, run.x1) : null;
+  if (long !== null) notes.push(long);
   return made;
 }
 
@@ -166,7 +140,12 @@ function frameNotes(site: SteelSite, ask: SteelRowAsk): SteelNote[] {
 }
 
 /** The steel of a table's sides, run by run; a tent's second side stands on the first side's lines. */
-function sidesSteel(pieces: SteelPieces, site: SteelSite, ask: SteelRowAsk, notes: SteelNote[]) {
+function sidesSteel(
+  pieces: SteelPieces,
+  site: SteelMakerSite,
+  ask: SteelRowAsk,
+  notes: SteelNote[],
+) {
   const out = {
     lines: [] as number[],
     ids: [] as (PartId | null)[],
@@ -205,25 +184,20 @@ function sidesSteel(pieces: SteelPieces, site: SteelSite, ask: SteelRowAsk, note
 }
 
 /** A tilted frame's steel for one table. */
-export function frameSteel(pieces: SteelPieces, site: SteelSite, ask: SteelRowAsk): TableMade {
-  return tableSafely(pieces, ask, () => {
-    const roof = site.roofs[ask.roof];
-    // A stone slab with its beams not known: no steel is drawn until a person marks them.
-    if (roof?.onBeams === true && roof.beams === null)
-      return { ...NOTHING, notes: [{ kind: 'beams_unknown' }] };
-    const sizes = frameSizesOf(ask);
-    if ('missing' in sizes)
-      return { ...NOTHING, notes: [{ kind: 'no_size', part: sizes.missing }] };
-    const notes: SteelNote[] = [...frameNotes(site, ask), ...purlinNotes(ask)];
-    const out = sidesSteel(pieces, site, ask, notes);
-    // Held by bolts with no hole spacing in the panel's datasheet: the purlins stand at the clamp share.
-    const holes = ask.sides
-      .flatMap((side) => side.bands)
-      .some((band) => band.holeSpacingM === null);
-    if (ask.frame.hold === 'bolts' && holes) notes.push({ kind: 'no_holes' });
-    const placed = new Set(out.ids);
-    for (const line of ask.hand?.lines ?? [])
-      if (!placed.has(line.id)) notes.push({ kind: 'line_off', id: line.id });
-    return { ...out, notes };
-  });
+export function frameSteel(pieces: SteelPieces, site: SteelMakerSite, ask: SteelRowAsk): TableMade {
+  const roof = site.roofs[ask.roof];
+  // A stone slab with its beams not known: no steel is drawn until a person marks them.
+  if (roof?.onBeams === true && roof.beams === null)
+    return { ...NOTHING, notes: [{ kind: 'beams_unknown' }] };
+  const sizes = frameSizesOf(ask);
+  if ('missing' in sizes) return { ...NOTHING, notes: [{ kind: 'no_size', part: sizes.missing }] };
+  const notes: SteelNote[] = [...frameNotes(site, ask), ...purlinNotes(ask)];
+  const out = sidesSteel(pieces, site, ask, notes);
+  // Held by bolts with no hole spacing in the panel's datasheet: the purlins stand at the clamp share.
+  const holes = ask.sides.flatMap((side) => side.bands).some((band) => band.holeSpacingM === null);
+  if (ask.frame.hold === 'bolts' && holes) notes.push({ kind: 'no_holes' });
+  const placed = new Set(out.ids);
+  for (const line of ask.hand?.lines ?? [])
+    if (!placed.has(line.id)) notes.push({ kind: 'line_off', id: line.id });
+  return { ...out, notes };
 }

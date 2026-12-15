@@ -23,6 +23,7 @@ export {
   type SteelCheckInput,
   type SteelFault,
   type SteelFaultKind,
+  type SteelFootPart,
   type SteelWalkFault,
   steelFaultsOf,
 } from './steel-faults';
@@ -42,13 +43,16 @@ export { steelMadeOf } from './steel-maker-all';
 export { type SteelAnswer, type SteelAsk, steelAnswerOf } from './steel-maker-answer';
 export { steelAsksOf } from './steel-maker-asks';
 export type { TableMade } from './steel-maker-frame';
+export { walkUnderFreeOf } from './steel-maker-hand';
 export {
   clashAt,
   floorAt,
+  makerSiteOf,
   type P2,
   type SteelBand,
   type SteelFall,
   type SteelKeepOff,
+  type SteelMakerSite,
   type SteelRoofSite,
   type SteelRowAsk,
   type SteelSideAsk,

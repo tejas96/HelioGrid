@@ -1,6 +1,7 @@
 import type { SteelBolt, SteelFrame, SteelJoint } from './steel';
 import {
   barKindOf,
+  boltAt,
   dot3,
   length3,
   minus3,
@@ -188,7 +189,7 @@ function spotHoles(made: SteelMade, piece: Piece, frame: SteelFrame, i: number, 
     side: made.spots.side[i] as number,
     reach,
     frame,
-    bolt: made.bolts[spotBoltKey(made.spots, i)],
+    bolt: boltAt(made, spotBoltKey(made.spots, i)),
   };
   holes(piece, spot, put);
 }

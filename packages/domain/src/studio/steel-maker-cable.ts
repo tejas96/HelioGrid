@@ -1,27 +1,39 @@
-import { placeOn, type SteelNote, type SteelPieces, UP, type V3 } from './steel-maker';
+import type { RoofMaterial } from './roof-material';
+import { placeOn, SPOT_HALF_M, type SteelNote, type SteelPieces, UP, type V3 } from './steel-maker';
 import { cross2, type Laid, linesLaid, plan } from './steel-maker-cable-lines';
-import type { TableMade } from './steel-maker-frame';
+import { NOTHING, type TableMade } from './steel-maker-frame';
+import { footClearOf } from './steel-maker-hand';
 import {
+  bandWideOf,
+  clashAt,
   floorAt,
+  inRing,
+  leadOf,
   type P2,
+  type SteelMakerSite,
   type SteelRoofSite,
   type SteelRowAsk,
-  type SteelSite,
-  toSegment,
 } from './steel-maker-input';
 import { kitCountsOf, kitUnitsOf } from './steel-maker-kits';
 import type { SteelRoofNote } from './steel-maker-roof-say';
+import { slopeOf } from './steel-maker-roof-waits';
+import { segmentMeets } from './steel-maker-segments';
 
 /**
  * A cable frame: a maker's system, laid out from its typed table (`T-M05-005`). Each row's lines run
- * along it to the roof's edge, an anchor at each end. The anchors are as many as the table's anchor
- * part counts on the roof: the line ends first, the rest spread evenly round the roof's edge, each
- * carried by the row nearest it. A table with fewer anchors than line ends makes the frame wait. The
- * app never sizes a cable or an anchor, and never draws a part the table lacks.
+ * along it to the roof's edge, an anchor at each end, inside the wall's inner face and clear of what
+ * stands there. The anchors are as many as the table's anchor part counts on the roof: the line ends
+ * first, the rest spread evenly round the roof's edge, each carried by the row nearest it. A table with
+ * fewer anchors than line ends, or none, makes the frame wait: no line and no anchor is laid. The app
+ * never sizes a cable or an anchor, and never draws a part the table lacks.
  */
 
-/** One line of a row: how far up its table, and where it meets the roof's edge, along the row. */
+/** The roofs a cable frame is offered on: covers where blocks cannot go (§8). */
+const CABLE_ON: ReadonlySet<RoofMaterial> = new Set(['membrane', 'gravel_built_up']);
+
+/** One line of a row: on which side's table, how far up it, and where it meets the roof's edge, along the row. */
 interface CableLine {
+  readonly side: number;
   readonly s: number;
   readonly x0: number;
   readonly x1: number;
@@ -36,10 +48,11 @@ export interface CableRow {
 }
 
 const MM = 1_000;
-/** An anchor stands this far in from the roof's edge. */
-const ANCHOR_IN_M = 0.1;
+/** An anchor moves in from the roof's edge, and off what it meets, in steps this long, at most this far. */
+const IN_STEP_M = 0.05;
+const IN_MOST_M = 2;
 
-/** Where a line along the row meets the roof's edge before and after the row: places along the row. */
+/** Where a line along the row meets the roof's outline before and after the row: places along the row. */
 function toEdges(ring: readonly P2[], from: P2, way: P2, x0: number, x1: number): [number, number] {
   let [lo, hi] = [Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY];
   ring.forEach((p, i) => {
@@ -53,24 +66,38 @@ function toEdges(ring: readonly P2[], from: P2, way: P2, x0: number, x1: number)
     if (t <= x0) lo = Math.max(lo, t);
     if (t >= x1) hi = Math.min(hi, t);
   });
-  const step = ANCHOR_IN_M / Math.hypot(way[0], way[1]);
-  return [Number.isFinite(lo) ? lo + step : x0, Number.isFinite(hi) ? hi - step : x1];
+  return [Number.isFinite(lo) ? lo : x0, Number.isFinite(hi) ? hi : x1];
 }
 
-/** Points evenly round a ring, `n` of them. */
-function roundRing(ring: readonly P2[], n: number): P2[] {
+/** The nearest place from `at` in steps along `way` where an anchor of half-width `half` stands clear. */
+function clearFrom(roof: SteelRoofSite, at: (q: number) => P2, way: number, half: number): number {
+  for (let q = 0; q <= IN_MOST_M + 1e-9; q += IN_STEP_M) {
+    const p = at(q * way);
+    if (clashAt(roof, [p[0], p[1], 0], half) === null) return q * way;
+  }
+  return 0;
+}
+
+/** Points evenly round a ring, `n` of them, each with the way into the ring there. */
+function roundRing(ring: readonly P2[], n: number): { at: P2; inward: P2 }[] {
   const sides = ring.map((a, i) => [a, ring[(i + 1) % ring.length] as P2] as const);
   const long = ([a, b]: readonly [P2, P2]) => Math.hypot(b[0] - a[0], b[1] - a[1]);
   const total = sides.reduce((sum, side) => sum + long(side), 0);
-  return Array.from({ length: n }, (_, k): P2 => {
+  return Array.from({ length: n }, (_, k) => {
     let at = ((k + 0.5) * total) / n;
     for (const side of sides) {
       const [a, b] = side;
-      if (at <= long(side))
-        return [a[0] + ((b[0] - a[0]) * at) / long(side), a[1] + ((b[1] - a[1]) * at) / long(side)];
-      at -= long(side);
+      const l = long(side);
+      if (at > l) {
+        at -= l;
+        continue;
+      }
+      const p: P2 = [a[0] + ((b[0] - a[0]) * at) / l, a[1] + ((b[1] - a[1]) * at) / l];
+      const normal: P2 = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l];
+      const left = inRing(ring, p[0] + normal[0] * 0.01, p[1] + normal[1] * 0.01);
+      return { at: p, inward: left ? normal : [-normal[0], -normal[1]] };
     }
-    return ring[0] ?? [0, 0];
+    return { at: ring[0] ?? [0, 0], inward: [0, 0] };
   });
 }
 
@@ -87,94 +114,121 @@ function nearestAsk(asks: readonly SteelRowAsk[], p: P2): SteelRowAsk | undefine
   return best?.ask;
 }
 
-/** The hatches, skylights and drains a line from `a` to `b` would cross: the row splits there. */
-function crossings(roof: SteelRoofSite, a: P2, b: P2): string[] {
-  return roof.keepOff
-    .filter((off) => off.why === 'opening' || off.why === 'drain')
-    .filter((off) => off.ring.some((p) => toSegment(a, b, p[0], p[1]) <= (off.apart ?? 0) + 1e-6))
-    .map((off) => off.id ?? off.why);
+/** The hatches, skylights and drains a line from `a` to `b` would cross or pass: the row splits there. */
+function crossings(roof: SteelRoofSite, a: P2, b: P2): SteelRoofNote[] {
+  return roof.keepOff.flatMap((off): SteelRoofNote[] =>
+    (off.why === 'opening' || off.why === 'drain') && segmentMeets(off, a, b)
+      ? [
+          {
+            kind: 'cable_crosses',
+            why: off.why,
+            ...(off.id === undefined ? {} : { thing: off.id }),
+          },
+        ]
+      : [],
+  );
 }
 
-/** One holding row's lines run to the roof's edge; a line over an opening is said once. */
-function oneLines(roof: SteelRoofSite, one: Laid, notes: SteelRoofNote[]): CableLine[] {
-  const table = one.ask.sides[0]?.table;
-  if (table === undefined) return [];
+const sameCrossing = (a: SteelRoofNote, b: SteelRoofNote) =>
+  a.kind === 'cable_crosses' &&
+  b.kind === 'cable_crosses' &&
+  a.why === b.why &&
+  a.thing === b.thing;
+
+/** One holding band's lines run to the roof's edge, their ends clear; a line over an opening is said once. */
+function oneLines(roof: SteelRoofSite, one: Laid, half: number, notes: SteelRoofNote[]) {
+  const { table, band } = one;
   const way: P2 = [table.a[0], table.a[1]];
-  const wide = one.band.across * (one.band.size.alongM + one.band.gapM) - one.band.gapM;
-  return one.lines.map(({ s }) => {
+  const step = Math.hypot(way[0], way[1]) || 1;
+  const side = one.ask.sides.findIndex((own) => own.table === table);
+  return one.lines.map(({ s }): CableLine => {
     const from = plan(placeOn(table, 0, s, 0));
-    const [x0, x1] = toEdges(roof.ring, from, way, one.band.x, one.band.x + wide);
     const at = (x: number): P2 => [from[0] + way[0] * x, from[1] + way[1] * x];
-    for (const thing of crossings(roof, at(x0), at(x1)))
-      if (!notes.some((note) => note.kind === 'cable_crosses' && note.thing === thing))
-        notes.push({ kind: 'cable_crosses', thing });
-    return { s, x0, x1 };
+    const [lo, hi] = toEdges(roof.ring, from, way, band.x, band.x + bandWideOf(band));
+    const x0 = lo + clearFrom(roof, (q) => at(lo + q), 1 / step, half);
+    const x1 = hi + clearFrom(roof, (q) => at(hi + q), -1 / step, half);
+    for (const note of crossings(roof, at(x0), at(x1)))
+      if (!notes.some((had) => sameCrossing(had, note))) notes.push(note);
+    return { side, s, x0, x1 };
   });
 }
 
 /** One row's lines, and what it says: the next frame where it cannot hold, a line over an opening. */
-function rowLines(roof: SteelRoofSite, own: readonly Laid[], notes: SteelRoofNote[]): CableLine[] {
+function rowLines(roof: SteelRoofSite, own: readonly Laid[], half: number, notes: SteelRoofNote[]) {
   return own.flatMap((one) => {
-    if (one.cannot === null) return oneLines(roof, one, notes);
-    notes.push({ kind: 'cable_cannot', why: one.cannot });
+    if (one.cannot === null) return oneLines(roof, one, half, notes);
+    if (!notes.some((note) => note.kind === 'cable_cannot' && note.why === one.cannot))
+      notes.push({ kind: 'cable_cannot', why: one.cannot });
     return [];
   });
 }
 
-/** The plan of one roof's cable frame: each row's lines, its share of the anchors and what it says. */
-export function cableRowsOf(site: SteelSite, asks: readonly SteelRowAsk[]): Map<number, CableRow> {
-  const out = new Map<number, CableRow>();
+/** The anchors past the line ends, spread round the roof's edge inside its walls and clear of things. */
+function spreadOf(roof: SteelRoofSite, n: number, half: number): P2[] {
+  return roundRing(roof.ring, n).map(({ at, inward }) => {
+    const p = (q: number): P2 => [at[0] + inward[0] * q, at[1] + inward[1] * q];
+    return p(clearFrom(roof, p, 1, half));
+  });
+}
+
+/**
+ * The plan of one roof's cable frame of one maker: each row's lines, its share of the anchors and what
+ * it says, by the row's lead. Where the table holds fewer anchors than line ends, nothing is laid.
+ */
+export function cableRowsOf(
+  site: SteelMakerSite,
+  asks: readonly SteelRowAsk[],
+): Map<string, CableRow> {
+  const out = new Map<string, CableRow>();
   const first = asks[0];
   const roof = first === undefined ? undefined : site.roofs[first.roof];
   const cable = first?.frame.cable;
   if (first === undefined || roof === undefined || cable === undefined) return out;
+  const half = SPOT_HALF_M + footClearOf(first.frame);
   const laid = linesLaid(asks, cable.anchorGapMm.value / MM);
   const ends = 2 * laid.reduce((sum, one) => sum + (one.cannot === null ? one.lines.length : 0), 0);
   const { anchors } = kitCountsOf(cable.parts, kitUnitsOf(asks, site, first.roof));
-  const spread = roundRing(roof.ring, Math.max(0, (anchors ?? 0) - ends));
-  const short: SteelRoofNote[] =
-    anchors === null || anchors < ends
-      ? [{ kind: 'cable_anchors', anchors: anchors ?? 0, ends }]
-      : [];
+  if (anchors === null || anchors < ends) {
+    const short: SteelRoofNote = { kind: 'cable_anchors', anchors: anchors ?? 0, ends };
+    for (const ask of asks) out.set(leadOf(ask), { lines: [], extras: [], notes: [short] });
+    return out;
+  }
+  const spread = spreadOf(roof, anchors - ends, half);
   for (const ask of asks) {
-    const notes = [...short];
-    const lines = rowLines(
-      roof,
-      laid.filter((one) => one.ask === ask),
-      notes,
-    );
+    const notes: SteelRoofNote[] = [];
+    const own = laid.filter((one) => one.ask === ask);
+    const lines = rowLines(roof, own, half, notes);
     const deck = ask.sides[0]?.table.deck;
-    const extras = spread
-      .filter((p) => deck !== undefined && nearestAsk(asks, p) === ask)
-      .map((p): V3 => [p[0], p[1], deck === undefined ? 0 : floorAt(roof, deck, p[0], p[1])]);
-    out.set(ask.index, { lines, extras, notes });
+    const extras =
+      deck === undefined
+        ? []
+        : spread
+            .filter((p) => nearestAsk(asks, p) === ask)
+            .map((p): V3 => [p[0], p[1], floorAt(roof, deck, p[0], p[1])]);
+    out.set(leadOf(ask), { lines, extras, notes });
   }
   return out;
 }
 
-/** The slope of the roof under a row, in degrees. */
-function slopeOf(ask: SteelRowAsk): number {
-  const deck = ask.sides[0]?.table.deck;
-  return deck === undefined ? 0 : (Math.atan(Math.hypot(deck.b, deck.c)) * 180) / Math.PI;
-}
-
-/** Whether a cable frame stops short on this roof; what it waits on and says goes into `notes`. */
+/** Why a cable frame stops short on this roof; what it waits on and says goes into `notes`. */
 function cableWaits(ask: SteelRowAsk, roof: SteelRoofSite, notes: SteelNote[]): boolean {
+  const no = (why: 'not_here' | 'too_steep' | 'brick') => {
+    notes.push({ kind: 'no_frame', why, material: roof.material });
+    return true;
+  };
+  // A roof the frame does not stand on says so first: no maker's table would change that.
+  if (!CABLE_ON.has(roof.material)) return no('not_here');
   const cable = ask.frame.cable;
   if (cable === undefined) {
     notes.push({ kind: 'asks', fact: 'maker' });
     return true;
   }
   const pull = roof.floors.find((floor) => floor.cableAnchor !== undefined)?.cableAnchor;
-  const off =
-    slopeOf(ask) > cable.mostDeg.value + 1e-9 ? 'too_steep' : pull === 'brick' ? 'brick' : null;
-  if (off !== null) {
-    notes.push({ kind: 'no_frame', why: off, material: roof.material });
-    return true;
-  }
+  if (slopeOf(ask) > cable.mostDeg.value + 1e-9) return no('too_steep');
+  if (pull === 'brick') return no('brick');
   if (pull === undefined) notes.push({ kind: 'asks', fact: 'cable_anchor' });
   if (pull === 'unknown') notes.push({ kind: 'pull_unknown' });
-  if (ask.sides[0]?.bands.some((band) => band.clamp === null))
+  if (ask.sides.some((side) => side.bands.some((band) => band.clamp === null)))
     notes.push({ kind: 'asks', fact: 'clamp_range' });
   return false;
 }
@@ -184,20 +238,21 @@ export function cableSteel(
   pieces: SteelPieces,
   ask: SteelRowAsk,
   roof: SteelRoofSite,
-  rows: ReadonlyMap<number, CableRow>,
+  rows: ReadonlyMap<string, CableRow>,
 ): TableMade {
   const notes: SteelNote[] = [];
-  const out: TableMade = { lines: [], ids: [], spans: [], legs: 0, notes };
-  const own = rows.get(ask.index);
-  const table = ask.sides[0]?.table;
-  if (cableWaits(ask, roof, notes) || own === undefined || table === undefined) return out;
+  const out: TableMade = { ...NOTHING, notes };
+  const own = rows.get(leadOf(ask));
+  if (cableWaits(ask, roof, notes) || own === undefined) return out;
   notes.push(...own.notes);
-  const floor = (x: number, s: number): V3 => {
-    const p = placeOn(table, x, s, 0);
-    return [p[0], p[1], floorAt(roof, table.deck, p[0], p[1])];
-  };
   for (const line of own.lines) {
-    const ends = [floor(line.x0, line.s), floor(line.x1, line.s)] as const;
+    const table = ask.sides[line.side]?.table;
+    if (table === undefined) continue;
+    const floor = (x: number): V3 => {
+      const p = placeOn(table, x, line.s, 0);
+      return [p[0], p[1], floorAt(roof, table.deck, p[0], p[1])];
+    };
+    const ends = [floor(line.x0), floor(line.x1)] as const;
     pieces.bar('cable', null, ends[0], ends[1], UP);
     for (const at of ends) pieces.spot('line_anchor', at, UP, table.a);
   }

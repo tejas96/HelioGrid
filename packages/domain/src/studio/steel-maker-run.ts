@@ -1,6 +1,6 @@
 import { STEEL_SPAN_M } from '../format/steel-ranges';
-import type { LegEnd, PartId, SteelSize } from './steel';
-import { type SteelTable, sizeH } from './steel-maker';
+import type { LegEnd, PartId, SteelFrame, SteelFramePart, SteelSize } from './steel';
+import { type SteelNote, type SteelTable, sizeH } from './steel-maker';
 import {
   carryOf,
   endShareMostOf,
@@ -9,12 +9,14 @@ import {
   pieceLeastOf,
   rowSpanOf,
   sizeFor,
+  walkUnderFreeOf,
 } from './steel-maker-hand';
 import {
   bandDeepOf,
   isSideways,
   pitchOf,
   type SteelBand,
+  type SteelMakerSite,
   type SteelRoofSite,
   type SteelRowAsk,
   type SteelSite,
@@ -93,6 +95,8 @@ export interface FrameRun {
   /** The longest piece a bar gives, and the shortest any bar is cut to. */
   readonly barM: number;
   readonly least: number;
+  /** The free height a walk-under frame keeps under its steel (`walkUnderFreeOf`). */
+  readonly free: number;
 }
 
 /** The columns of a band with a panel in any tier, as stretches along the table. */
@@ -176,13 +180,14 @@ function legPlaces(sF: number, sB: number, most: number, top: boolean) {
 const FRAME_PARTS = ['leg', 'rafter', 'purlin', 'brace'] as const;
 
 /** The sections of a row's frame; the first part it names none for, where one is missing. */
-export function frameSizesOf(ask: SteelRowAsk): FrameSizes | { readonly missing: string } {
-  const [leg, rafter, purlin, brace] = FRAME_PARTS.map((part) =>
-    sizeFor(ask.frame, ask.hand, part),
-  );
-  if (leg && rafter && purlin && brace) return { leg, rafter, purlin, brace };
-  const missing = FRAME_PARTS.find((part) => sizeFor(ask.frame, ask.hand, part) === null);
-  return { missing: missing ?? 'frame' };
+export function frameSizesOf(ask: SteelRowAsk): FrameSizes | { readonly missing: SteelFramePart } {
+  const sizes: Partial<Record<(typeof FRAME_PARTS)[number], SteelSize>> = {};
+  for (const part of FRAME_PARTS) {
+    const size = sizeFor(ask.frame, ask.hand, part);
+    if (size === null) return { missing: part };
+    sizes[part] = size;
+  }
+  return sizes as FrameSizes;
 }
 
 /** Half a foot, and the gap it keeps. */
@@ -218,15 +223,31 @@ function upTheTilt(ask: SteelRowAsk, run: SideRun, sideways: boolean) {
  * The longest piece a bar of a row's frame gives: the bar less its ragged end, which the cut plan
  * never uses, and no longer than people carry up; never shorter than the shortest piece.
  */
-export function barMostOf(site: SteelSite, ask: SteelRowAsk): number {
+export function barMostOf(site: SteelSite, ask: Pick<SteelRowAsk, 'frame'>): number {
   const { frame } = ask;
   const bar = frame.barM.metres - frame.rules.sawRestMm / MM;
   return Math.max(pieceLeastOf(frame), Math.min(bar, carryOf(frame, site.carryM) ?? bar));
 }
 
+/**
+ * A run of bars from `x0` to `x1` along a band's table past the frame's longest run before a heat
+ * gap: offered as two rows, split at the panel gap nearest its middle. `null` where it is no longer.
+ */
+export function longRunOf(
+  frame: Pick<SteelFrame, 'runM'>,
+  band: Pick<SteelBand, 'x' | 'size' | 'gapM'>,
+  x0: number,
+  x1: number,
+): SteelNote | null {
+  if (x1 - x0 <= frame.runM.metres) return null;
+  const pitch = pitchOf(band);
+  const at = band.x + Math.round(((x0 + x1) / 2 - band.x) / pitch) * pitch - band.gapM / 2;
+  return { kind: 'run_long', at };
+}
+
 /** One run of a side, or `null` where the frame names no section for a part it needs. */
 export function frameRunOf(
-  site: SteelSite,
+  site: SteelMakerSite,
   ask: SteelRowAsk,
   side: number,
   run: SideRun,
@@ -253,6 +274,7 @@ export function frameRunOf(
     half: halfOf(ask),
     barM: barMostOf(site, ask),
     least: pieceLeastOf(frame),
+    free: walkUnderFreeOf(frame, site),
   };
 }
 

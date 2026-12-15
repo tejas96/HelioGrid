@@ -1,5 +1,14 @@
 import type { Plane } from './roof-cuts';
 import type { LegEnd, PartId, SteelBolt, SteelFoot, SteelFrameId, SteelSize } from './steel';
+import {
+  type BoltSpot,
+  FOOT_SPOTS,
+  type FootSpot,
+  SIZE_SPOTS,
+  type SizeSpot,
+  type SteelBarKind,
+  type SteelSpotKind,
+} from './steel-maker-kinds';
 import type { SteelNote } from './steel-maker-notes';
 
 export type { SteelClash, SteelNote } from './steel-maker-notes';
@@ -29,84 +38,22 @@ export const flat3 = (a: V3): V3 => unit3([a[0], a[1], 0]);
 /** Straight up. */
 export const UP: V3 = [0, 0, 1];
 
-/**
- * The bars, each code its place in this list. A code never changes once given: a new kind goes at the
- * end. `long` is a long bar of a sideways row lying on the legs; `rail` a short rail up its tilt;
- * `cross` a brace front to back on one line; `knee` a walk-under frame's short brace. The kinds after
- * `shield` are the sloped roofs' (`steel-maker-roof.ts`).
- */
-export const STEEL_BAR_KINDS = [
-  'leg',
-  'rafter',
-  'purlin',
-  'long',
-  'rail',
-  'brace',
-  'cross',
-  'knee',
-  'beam',
-  'base',
-  'rod',
-  'shield',
-  'roof_rail',
-  'short_rail',
-  'under_rail',
-  'cable',
-  'post',
-] as const;
-export type SteelBarKind = (typeof STEEL_BAR_KINDS)[number];
-
-/**
- * The small parts, coded as the bars are. The kinds after `cap` are the sloped roofs', and a new kind
- * goes at the end: `lip_plate` is the plate welded over a C leg's lips where a brace meets its open side;
- * `hanger` a hanger bolt, `line_anchor` a cable frame's anchor, `no_rib` a rail-less clamp point with no
- * rib in its range (a mark, no part), `gutter` and `downpipe` a pergola's rain, as long as `long`.
- * An in-roof kit's `flashing` runs `long` along its block's edge.
- */
-export const STEEL_SPOT_KINDS = [
-  'plate',
-  'block',
-  'anchor',
-  'bolt',
-  'cleat',
-  'splice',
-  'mid',
-  'end',
-  'panel_bolt',
-  'mat',
-  'earth',
-  'cap',
-  'hook',
-  'bracket',
-  'seam_clamp',
-  'screw',
-  'roof_foot',
-  'flashing',
-  'tray',
-  'lip_plate',
-  'hanger',
-  'line_anchor',
-  'no_rib',
-  'gutter',
-  'downpipe',
-] as const;
-export type SteelSpotKind = (typeof STEEL_SPOT_KINDS)[number];
-
-const BAR_CODE = new Map<SteelBarKind, number>(STEEL_BAR_KINDS.map((kind, code) => [kind, code]));
-const SPOT_CODE = new Map<SteelSpotKind, number>(
-  STEEL_SPOT_KINDS.map((kind, code) => [kind, code]),
-);
-export const barKindOf = (code: number): SteelBarKind | null => STEEL_BAR_KINDS[code] ?? null;
-export const spotKindOf = (code: number): SteelSpotKind | null => STEEL_SPOT_KINDS[code] ?? null;
-export const barCodeOf = (kind: SteelBarKind): number => BAR_CODE.get(kind) ?? 0;
-export const spotCodeOf = (kind: SteelSpotKind): number => SPOT_CODE.get(kind) ?? 0;
-
-/** The bars a person could stand under: not the legs, the posts or what lies on the floor. */
-export const OVERHEAD_BARS: ReadonlySet<number> = new Set(
-  (['rafter', 'purlin', 'long', 'rail', 'brace', 'cross', 'knee', 'beam', 'rod'] as const).map(
-    barCodeOf,
-  ),
-);
+// The kinds of every part and the sets they are read by, kept apart: one list, read from here.
+export {
+  barCodeOf,
+  barKindOf,
+  OPENING_BARS,
+  OVERHEAD_BARS,
+  SPOT_HALF_M,
+  SPOT_LENGTHS,
+  SPOT_MARKS,
+  STEEL_BAR_KINDS,
+  STEEL_SPOT_KINDS,
+  type SteelBarKind,
+  type SteelSpotKind,
+  spotCodeOf,
+  spotKindOf,
+} from './steel-maker-kinds';
 
 /** No line, no key: the part stands on no leg line, or has no section, foot or bolt of its own. */
 export const NO_LINE = 0xffff;
@@ -126,6 +73,22 @@ export type BoltKey = number & { readonly [BOLT_KEY]: true };
 export const barSizeKey = (bars: SteelBars, i: number): SizeKey => bars.size[i] as SizeKey;
 /** A small part's own bolt, as its list holds it; `NO_KEY` for a part with none. */
 export const spotBoltKey = (spots: SteelSpots, i: number): BoltKey => spots.bolt[i] as BoltKey;
+/** A plate's, a block's, a cap's or a mat's foot; `null` for any other part. */
+export const spotFootKey = (spots: SteelSpots, i: number): FootKey | null =>
+  FOOT_SPOTS.has(spots.kind[i] as number) ? (spots.key[i] as FootKey) : null;
+/** A joint plate's or a cleat's section; `null` for any other part. */
+export const spotSizeKey = (spots: SteelSpots, i: number): SizeKey | null =>
+  SIZE_SPOTS.has(spots.kind[i] as number) ? (spots.key[i] as SizeKey) : null;
+
+/** The section a key names; `undefined` for none (`NO_KEY`) or no key. */
+export const sizeAt = (made: Pick<SteelMade, 'sizes'>, key: SizeKey | null) =>
+  key === null ? undefined : made.sizes[key];
+/** The foot a key names. */
+export const footAt = (made: Pick<SteelMade, 'feet'>, key: FootKey | null) =>
+  key === null ? undefined : made.feet[key];
+/** The bolt a key names. */
+export const boltAt = (made: Pick<SteelMade, 'bolts'>, key: BoltKey | null) =>
+  key === null ? undefined : made.bolts[key];
 
 const END_CODES: Readonly<Record<Exclude<LegEnd, 'middle'>, number>> = {
   front: 1,
@@ -191,8 +154,9 @@ export interface SteelSpots {
   readonly count: number;
   readonly kind: Uint8Array;
   /**
-   * Into `feet` for a plate, a block or a cap; into `bolts` for a bolt or an anchor; into `sizes` for
-   * a joint plate (the section it joins) and a cleat (the angle it is cut from); else `NO_KEY`.
+   * Into `feet` for a plate, a block, a cap or a mat (`spotFootKey`); into `sizes` for a joint plate
+   * (the section it joins) and a cleat (the angle it is cut from: `spotSizeKey`); else `NO_KEY`. A
+   * bolt lives only in `bolt`.
    */
   readonly key: Uint16Array;
   readonly at: Float32Array;
@@ -231,15 +195,23 @@ export const steelMovedOf = ({ bars, spots }: SteelMade): ArrayBuffer[] =>
     ),
   );
 
-/** A small part as an emitter takes it; the ways default to straight up and none. */
-export interface SpotMore {
+/**
+ * A small part as an emitter takes it. Its `key` is of the list its kind names — a foot for a plate,
+ * a block, a cap or a mat; a section for a joint plate or a cleat; none for the rest — and a part a
+ * bolt fastens always carries that bolt, so a person's bolt is never dropped on its way to the list.
+ */
+export type SpotMore<Kind extends SteelSpotKind = SteelSpotKind> = {
   readonly long?: number;
   readonly side?: number;
-  readonly key?: SizeKey | FootKey | BoltKey;
-  readonly bolt?: BoltKey;
+  readonly key?: Kind extends FootSpot ? FootKey : Kind extends SizeSpot ? SizeKey : never;
   readonly line?: number;
   readonly end?: number;
-}
+} & ([Kind] extends [BoltSpot] ? { readonly bolt: BoltKey } : { readonly bolt?: never });
+
+/** What a small part of a kind takes beside its place: a part a bolt fastens takes its bolt. */
+type SpotMoreOf<Kind extends SteelSpotKind> = [Kind] extends [BoltSpot]
+  ? [more: SpotMore<Kind>]
+  : [more?: SpotMore<Kind>];
 
 /**
  * The emitters every maker writes through. `row` names the table the next parts belong to; each
@@ -256,7 +228,13 @@ export interface SteelPieces {
     line?: number,
     end?: number,
   ): number;
-  spot(kind: SteelSpotKind, at: V3, up: V3, along: V3, more?: SpotMore): number;
+  spot<Kind extends SteelSpotKind>(
+    kind: Kind,
+    at: V3,
+    up: V3,
+    along: V3,
+    ...more: SpotMoreOf<Kind>
+  ): number;
   footKey(foot: SteelFoot): FootKey;
   boltKey(bolt: SteelBolt): BoltKey;
   sizeKey(size: SteelSize): SizeKey;

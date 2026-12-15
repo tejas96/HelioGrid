@@ -12,6 +12,8 @@ export type RoofAsked =
   | 'rafters'
   /** "How far apart are the ribs?" — the paper says "slide each to the nearest crest" until then. */
   | 'ribs'
+  /** "Tap one rib" (or seam) — nothing snaps to a rib, and the paper says "slide each to the nearest crest". */
+  | 'rib_at'
   /** "Tap one line of screws" — rail feet stand at the rule's spacing until then. */
   | 'purlins'
   /** "Purlin kind not known: the fixing is the installer's". */
@@ -20,15 +22,23 @@ export type RoofAsked =
   | 'laps'
   /** "Where may a clamp hold this panel?" — rail-less and cable frames wait for it. */
   | 'clamp_range'
-  /** A rib's width at its crown, and the sheet's thickness: rail-less waits for them. */
+  /** A rib's width at its crown: rail-less waits for it. */
   | 'rib_wide'
+  /** "Is the sheet 0.5 mm or thicker?" — rail-less and short rails wait for it. */
   | 'sheet_mm'
   /** "Where do the cables pull?" — the cable frame waits for it. */
   | 'cable_anchor'
-  /** "Add your maker first": a cable frame or an in-roof kit with no table typed. */
+  /** "Add your maker first": a cable frame, an in-roof kit, a rail-less bracket or a pergola with no table typed. */
   | 'maker'
   /** "Prove there is no asbestos": a fibre cement sheet gets no steel until then. */
-  | 'asbestos';
+  | 'asbestos'
+  /** "A solid board below?" — a country tile gets no hanger bolt until a person says yes. */
+  | 'solid_board'
+  /** "How thick is the slab?" and, under tiles, "How thick are the tiles?" — the hanger bolt waits for them. */
+  | 'slab_mm'
+  | 'tile_mm'
+  /** "Ask the rail maker": a side steeper than 60°. */
+  | 'rail_maker';
 
 /** Why a table gets no steel on its roof: the roof's word, or the frame's limit. */
 export type RoofNone =
@@ -41,9 +51,11 @@ export type RoofNone =
   /** A rib wider than the bracket takes, or a sheet thinner than it takes. */
   | 'rib_wide'
   | 'sheet_thin'
-  /** Past the maker's slope (cable), or under the kit's least slope (in-roof). */
+  /** Past the maker's slope (cable); under the kit's least slope (in-roof), or a membrane's 5°. */
   | 'too_steep'
   | 'too_flat'
+  /** A country tile with no solid board below: no hanger bolt holds. */
+  | 'no_board'
   /** A brick parapet takes no pull. */
   | 'brick'
   /** A panel outside the in-roof kit's sizes. */
@@ -54,17 +66,26 @@ export type RoofNone =
 export type SteelRoofNote =
   | { readonly kind: 'no_frame'; readonly why: RoofNone; readonly material: RoofMaterial }
   | { readonly kind: 'asks'; readonly fact: RoofAsked }
-  /** "An engineer draws it": a curved roof's short rails on crest brackets, a vault, a long overhang. */
+  /**
+   * "An engineer draws it": a curved roof's short rails on crest brackets, a vault, a pergola's long
+   * overhang, a pergola's beams with no size.
+   */
   | { readonly kind: 'engineer'; readonly why: 'curved' | 'vault' | 'overhang' | 'beams' }
+  /** Rails on a membrane past 5°: each post sealed by a roofer. */
+  | { readonly kind: 'roofer' }
+  /** The hanger bolt reaches past the slab's share (60 %): a shorter bolt, the engineer decides; mm. */
+  | { readonly kind: 'bolt_deep'; readonly mm: number; readonly mostMm: number }
+  /** A rail up the slope that crosses fewer than two purlins: the fewest any rail of the table stands on. */
+  | { readonly kind: 'few_supports'; readonly n: number }
   /** A bar would cross a ridge, a valley or a hip: it stops at its side's edge. */
   | { readonly kind: 'crosses'; readonly edge: FaceEdgeKind }
   /** A mansard's or a gambrel's steep part too short for a panel on its side: no rails there. */
   | { readonly kind: 'steep_short'; readonly m: number }
-  /** Rafters or seams wider apart than the rail maker's spacing: the widest gap, m. */
+  /** Rafters, seams or purlins wider apart than the rail maker's spacing: the widest gap, m. */
   | { readonly kind: 'grid_wide'; readonly m: number }
-  /** A rail's end hangs past its last support on a rafter or seam more than a third of the spacing, m. */
+  /** A rail's end hangs past its last support on a rafter, seam or purlin more than a third of the spacing, m. */
   | { readonly kind: 'hang_long'; readonly m: number }
-  /** How wide the edge strip is and how many of the table's panels stand in it. */
+  /** How wide the edge strip is and how many of the table's panels stand in it: once a table. */
   | { readonly kind: 'edge_strip'; readonly widthM: number; readonly panels: number }
   /** Rail-less: the clamped edge must cross the ribs, so the panels are turned first. */
   | { readonly kind: 'turn' }
@@ -78,14 +99,14 @@ export type SteelRoofNote =
       readonly slideM: number;
       readonly after: number;
     }
-  /** The low edge the frame asks of its row: `rowLowSet` writes it with the yes. */
+  /** The low edge the frame asks of its row: the screen writes it with `rowLowSet` on the yes. */
   | { readonly kind: 'low_set'; readonly m: number }
   /** Cable: the maker's table holds fewer anchors than line ends; the frame waits. */
   | { readonly kind: 'cable_anchors'; readonly anchors: number; readonly ends: number }
   /** Cable: the row cannot keep both the anchor spacing and its clamp range, or is sideways with no short-side clamps. */
   | { readonly kind: 'cable_cannot'; readonly why: 'spacing' | 'short_side' }
-  /** Cable: a line would cross a hatch, a skylight or a drain: the row splits there. */
-  | { readonly kind: 'cable_crosses'; readonly thing: string }
+  /** Cable: a line would cross a hatch, a skylight or a drain (`thing`, where it has an id): the row splits there. */
+  | { readonly kind: 'cable_crosses'; readonly why: 'opening' | 'drain'; readonly thing?: string }
   /** "The cables pull on the roof's edge: an engineer checks it". */
   | { readonly kind: 'pull_unknown' }
   /** In-roof: not one closed block, or nearer an edge than the kit's margin (m). */
@@ -93,5 +114,11 @@ export type SteelRoofNote =
   | { readonly kind: 'block_margin'; readonly m: number }
   /** A pergola's free height under its lowest steel, and the raise up to the next 5 cm. */
   | { readonly kind: 'head_room'; readonly m: number; readonly raiseM: number }
+  /** A pergola whose beams have no size yet: its head room is not final until an engineer sizes them. */
+  | { readonly kind: 'head_room_open' }
   /** A pergola over a stair room or a tank keeps the free height over it, or steps up there. */
-  | { readonly kind: 'over_thing'; readonly thing: string; readonly m: number };
+  | { readonly kind: 'over_thing'; readonly m: number; readonly thing?: string }
+  /** Rail-less: a clamp point still off any rib, so the row takes rails on the roof's own feet. */
+  | { readonly kind: 'rails_instead' }
+  /** A side of a table this frame lays nothing on (a pergola's back side): an engineer draws it. */
+  | { readonly kind: 'side_off'; readonly side: number };

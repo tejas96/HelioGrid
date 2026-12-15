@@ -1,0 +1,100 @@
+import type { SteelSize } from './steel';
+import {
+  dot3,
+  flat3,
+  legEndCode,
+  minus3,
+  placeOn,
+  plus3,
+  raised3,
+  type SteelNote,
+  type SteelPieces,
+  type SteelTable,
+  times3,
+  UP,
+  type V3,
+} from './steel-maker';
+import { boltFor, footClearOf, footFor, sizeFor } from './steel-maker-hand';
+import { clashAt, floorAt, type SteelRoofSite, type SteelRowAsk } from './steel-maker-input';
+import { placeOf } from './steel-maker-run';
+
+/**
+ * A pergola's posts (`T-M05-005`): each on its front or back line, its foot moved in from past the
+ * roof's edge until it stands clear of the parapet's inner face and of what stands on the roof, its
+ * plate and anchors, its size, foot and bolts a person's where they set them.
+ */
+
+/** A post moves in from the outer face, and off what it meets, in steps this long, at most this far. */
+const IN_STEP_M = 0.05;
+const IN_MOST_M = 2;
+const MM = 1_000;
+
+/** What every post of a pergola reads. */
+export interface PostRun {
+  readonly pieces: SteelPieces;
+  readonly ask: SteelRowAsk;
+  readonly roof: SteelRoofSite;
+  readonly table: SteelTable;
+  /** The beams' middle out of the panels' back, and how deep they are drawn. */
+  readonly hBeam: number;
+  readonly beamH: number;
+  /** The frame's leg section, where a person set none for a post. */
+  readonly leg: SteelSize;
+  readonly notes: SteelNote[];
+}
+
+/**
+ * A post's foot, moved in along `inward` until it stands clear; how far it moved, and what it still
+ * meets where no place within reach is clear.
+ */
+function footIn(roof: SteelRoofSite, at: V3, inward: V3, half: number) {
+  for (let by = 0; by <= IN_MOST_M + 1e-9; by += IN_STEP_M) {
+    const p = plus3(at, times3(inward, by));
+    if (clashAt(roof, p, half) === null) return { at: p, by, why: null };
+  }
+  return { at, by: 0, why: clashAt(roof, at, half) };
+}
+
+/**
+ * One post at `x` along the lead's row, on its front or back line (`s` up its table): its leg, plate
+ * and anchors. How far its foot moved in, and how high its top stands over the floor.
+ */
+export function post(
+  run: PostRun,
+  at: {
+    readonly x: number;
+    readonly s: number;
+    readonly line: number;
+    readonly end: 'front' | 'back';
+  },
+): { readonly by: number; readonly over: number } {
+  const { pieces, ask, roof, table, notes } = run;
+  const { frame, hand } = ask;
+  const away = flat3(table.u);
+  const inward = at.end === 'front' ? away : times3(away, -1);
+  const place = placeOf(null, at.end);
+  const foot = footFor(frame, hand, place);
+  const half = foot.plateMm[0] / MM / 2 + footClearOf(frame);
+  const head = placeOn(table, at.x, at.s, run.hBeam);
+  const floorZ = floorAt(roof, table.deck, head[0], head[1]);
+  const moved = footIn(roof, [head[0], head[1], floorZ], inward, half);
+  const end = legEndCode(at.end);
+  const spot = { line: at.line, end };
+  if (moved.why !== null) notes.push({ kind: 'stuck', ...spot, why: moved.why });
+  const upPlan = Math.hypot(table.u[0], table.u[1]) || 1;
+  const ds = dot3(minus3(moved.at, [head[0], head[1], floorZ]), away) / upPlan;
+  const top = raised3(placeOn(table, at.x, at.s + ds, run.hBeam), -run.beamH / 2);
+  const base = raised3(moved.at, foot.plateMm[2] / MM);
+  const size = sizeFor(frame, hand, 'leg', place) ?? run.leg;
+  pieces.bar('leg', size, base, top, table.a, at.line, end);
+  pieces.spot('plate', moved.at, UP, flat3(table.a), {
+    ...spot,
+    key: pieces.footKey(foot),
+    long: foot.plateMm[0] / MM,
+  });
+  const anchor = boltFor(frame, hand, 'anchor', place);
+  const bolt = pieces.boltKey(anchor);
+  for (let k = 0; k < anchor.n; k++)
+    pieces.spot('anchor', moved.at, UP, flat3(table.a), { ...spot, bolt });
+  return { by: moved.by, over: top[2] - floorZ };
+}

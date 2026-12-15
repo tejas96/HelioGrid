@@ -1,9 +1,12 @@
 import type { PanelMarketFacts } from '../format/panel-facts';
+import type { Roof } from './document';
 import type { GroundPoint } from './ground';
 import type { KnownHold, RowDraft } from './panel-layout';
 import { panelSizeOf, panelsInRows } from './panel-rows';
 import type { PanelHold, PanelKind } from './panels';
-import type { RoofMaterial, RoofMounting } from './roof-material';
+import { roofMaterialNow } from './roof-levels';
+import { isRoofMaterial, type RoofMaterial, type RoofMounting } from './roof-material';
+import type { SteelFloor } from './steel-ground';
 
 /**
  * How a roof holds its panels (`T-M05-004`): the ways its material allows, the first one the start.
@@ -25,10 +28,25 @@ const FLAT_HOLDS: Readonly<Record<RoofMounting, readonly KnownHold[]>> = {
 };
 
 /**
- * The ways a roof may hold its panels, the first one its start, by its mounting family and its own
- * material: a stone slab is never drilled (it takes little bending), and a roof garden's plants need
- * its floor, so on a slope nothing lies on it — an engineer draws its frame. A roof of `other` passes
- * the material a person said it is like, where they said.
+ * What a roof holds its panels as: its own material, and a roof of `other` the material a person said
+ * it is like (`SteelFloor.like`, on the roof's own floor, else on one of its sides'), once said. The
+ * Panels step and the Structure step both read this one, so a hold one offers the other allows.
+ */
+export function roofMaterialLike(
+  roof: Roof,
+  floors: readonly Pick<SteelFloor, 'on' | 'side' | 'like'>[] | undefined,
+): RoofMaterial {
+  const own = roofMaterialNow(roof);
+  if (own !== 'other') return own;
+  const mine = (floors ?? []).filter((floor) => floor.on === roof.id);
+  const like = (mine.find((floor) => floor.side === undefined) ?? mine[0])?.like;
+  return like !== undefined && isRoofMaterial(like) ? like : own;
+}
+
+/**
+ * The ways a roof may hold its panels, the first one its start, by its mounting family and its
+ * material as `roofMaterialLike` reads it: a stone slab is never drilled (it takes little bending), and
+ * a roof garden's plants need its floor, so on a slope nothing lies on it — an engineer draws its frame.
  */
 export function holdsFor(
   mounting: RoofMounting,

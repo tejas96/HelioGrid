@@ -1,7 +1,8 @@
 import { STEEL_SPAN_M } from '../format/steel-ranges';
+import type { KnownHold } from './panel-layout';
 import type { SteelFrame } from './steel';
 import { cutMmOf } from './steel-cuts';
-import { feetFaults, openingFaults } from './steel-faults-feet';
+import { feetFaults, openingFaults, railFaults } from './steel-faults-feet';
 import type { SteelCheckInput, SteelFault } from './steel-faults-kinds';
 import {
   barKindOf,
@@ -14,8 +15,8 @@ import {
   times3,
   type V3,
 } from './steel-maker';
-import { carryOf, rowSpanOf } from './steel-maker-hand';
-import { askFor, type SteelRowAsk } from './steel-maker-input';
+import { carryOf, rowSpanOf, walkUnderFreeOf } from './steel-maker-hand';
+import { askFor, NO_LEG_LINES, readyIn, type SteelRowAsk } from './steel-maker-input';
 import { endHangMost } from './steel-maker-lines';
 import { tableRunsOf } from './steel-maker-run';
 
@@ -23,6 +24,7 @@ export type {
   SteelCheckInput,
   SteelFault,
   SteelFaultKind,
+  SteelFootPart,
   SteelWalkFault,
 } from './steel-faults-kinds';
 
@@ -36,9 +38,7 @@ const MM = 1_000;
 /** The shortest leg a block or a plate takes: ours, confirm. */
 const LEG_LEAST_M = 0.15;
 /** The holds a tilted frame on legs is made for: their lines, ends and rafters are checked. */
-const ON_LEGS: readonly string[] = ['blocks', 'bolted', 'walk_under'];
-/** The ready frames of those holds another maker makes, with no lines of legs of its own. */
-const NOT_ON_LEGS: readonly string[] = ['pergola', 'cable'];
+const ON_LEGS: ReadonlySet<KnownHold> = new Set(['blocks', 'bolted', 'walk_under']);
 
 /** One piece longer than a bar gives or than people carry up; a leg too short. */
 function pieceFault(
@@ -135,20 +135,26 @@ function tableFaults(
   out: SteelFault[],
 ) {
   const { frame } = ask;
-  const most = frame.limits.spanM ?? rowSpanOf(ask) + input.spanSlackM;
+  // A pergola's posts stand its own span apart, not the frame's bays.
+  const pergola = frame.ready === 'pergola' ? frame.pergola : undefined;
+  const span = pergola?.spanM.metres ?? rowSpanOf(ask);
+  const most = frame.limits.spanM ?? span + input.spanSlackM;
   for (const m of row.spans)
     if (m > most + 1e-6) out.push({ kind: 'span', row: row.index, m, most });
-  if (ON_LEGS.includes(ask.hold) && !NOT_ON_LEGS.includes(frame.ready)) {
+  if ((ON_LEGS as ReadonlySet<string>).has(ask.hold) && !readyIn(NO_LEG_LINES, frame.ready)) {
     endFaults(row, ask, out);
     rafterFaults(input, row, ask, out);
   }
   if (ask.hold !== 'flat_on' && ask.lowM < frame.rules.lowEdgeM - 1e-6)
     out.push({ kind: 'low_edge', row: row.index, m: ask.lowM });
-  const free = input.walkUnderFreeM;
+  const free = walkUnderFreeOf(frame, input.site);
   const lowest = row.lowestM;
-  if (ask.hold === 'walk_under' && free !== null && lowest !== null && lowest < free - 1e-6)
+  // A pergola's beams with no size reach an unknown depth: its head room is not judged until sized.
+  const unsized = pergola !== undefined && pergola.beams === null;
+  if (ask.hold === 'walk_under' && !unsized && lowest !== null && lowest < free - 1e-6)
     out.push({ kind: 'head_room', row: row.index, m: lowest });
-  if (!input.holdsOf(ask.roof).includes(ask.hold)) out.push({ kind: 'hold', row: row.index });
+  if (!(input.holdsOf(ask.roof) as readonly string[]).includes(ask.hold))
+    out.push({ kind: 'hold', row: row.index });
   pieceFaults(input, row, frame, out);
 }
 
@@ -160,6 +166,7 @@ export function steelFaultsOf(input: SteelCheckInput): SteelFault[] {
     if (ask === undefined) continue;
     feetFaults(input.made, input.site, row, ask, out);
     openingFaults(input.made, input.site, row, ask, out);
+    railFaults(input.made, row, out);
     tableFaults(input, row, ask, out);
   }
   return [...out, ...(input.walks ?? [])];
