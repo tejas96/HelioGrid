@@ -1,6 +1,7 @@
-import { gunzipSync } from 'node:zlib';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+import { createGunzip, gunzipSync } from 'node:zlib';
 import {
-  type Coordinate,
   distanceKm,
   WEATHER_MOST_GUST_MS,
   WEATHER_MOST_SNOW_CM,
@@ -16,8 +17,11 @@ import {
   type KeptStation,
   measured,
   mmToCm,
+  type Place,
   pastPlace,
   recordOf,
+  type StationSkipped,
+  stationsRead,
   steadySnow,
   type WeatherSource,
 } from './weather-source';
@@ -30,6 +34,8 @@ const STATIONS_READ = 2;
 const READ_TIMEOUT_MS = 120_000;
 const KMH_A_MS = 3.6;
 const kmhToMs = (kmh: number) => kmh / KMH_A_MS;
+const MOST_GUST_KMH = WEATHER_MOST_GUST_MS * KMH_A_MS;
+const MOST_SNOW_MM = cmToMm(WEATHER_MOST_SNOW_CM);
 
 const listSchema = z.array(
   z.object({
@@ -41,8 +47,26 @@ const listSchema = z.array(
 );
 type Listed = z.infer<typeof listSchema>[number];
 
-/** The columns of an hourly file, which has no header row. */
+/** The columns of an hourly file, which has no header row: the date, then the hour, then values. */
 const COLUMN = { date: 0, snow: 6, gust: 9 } as const;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** The larger of two readings, either of which may be missing. */
+const larger = (a: number | null, b: number | null) =>
+  a === null ? b : b === null ? a : Math.max(a, b);
+
+/** The lines of a stream of text, as they arrive. */
+async function* linesOf(chunks: AsyncIterable<Buffer>): AsyncGenerator<string> {
+  const decoder = new TextDecoder();
+  let carry = '';
+  for await (const chunk of chunks) {
+    const lines = (carry + decoder.decode(chunk, { stream: true })).split('\n');
+    carry = lines.pop() ?? '';
+    yield* lines;
+  }
+  carry += decoder.decode();
+  if (carry !== '') yield carry;
+}
 
 /**
  * Meteostat's measured hours (`bulk.meteostat.net`, CC BY): the `obs` files only, since the others
@@ -53,16 +77,22 @@ export class MeteostatWeather implements WeatherSource {
   readonly name = 'meteostat';
   private list: { readonly read: number; readonly stations: readonly Listed[] } | null = null;
 
-  async ask(place: Coordinate, now: Date): Promise<KeptAnswer> {
+  constructor(private readonly skipped: StationSkipped) {}
+
+  async ask(place: Place, now: Date): Promise<KeptAnswer> {
     const near = (await this.stations(now.getTime()))
       .filter((station) => station.inventory.hourly.start !== null)
-      .map((station) => ({ station, km: distanceKm(place, station.location) }))
+      .map((station) => ({
+        station,
+        name: station.name.en,
+        km: distanceKm(place, station.location),
+      }))
       .filter(({ km }) => km <= pastPlace(WEATHER_STATION_REACH_KM))
       .sort((a, b) => a.km - b.km)
       .slice(0, STATIONS_READ);
     // One ask at a time: the service holds the process to five outside asks at once.
-    const value: KeptStation[] = [];
-    for (const { station } of near) value.push(await this.read(station));
+    const read = ({ station }: (typeof near)[number]) => this.read(station);
+    const value = await stationsRead('Meteostat', near, read, this.skipped);
     return { fact: 'stations', value };
   }
 
@@ -74,17 +104,33 @@ export class MeteostatWeather implements WeatherSource {
     return stations;
   }
 
+  /**
+   * One station's hours, unpacked and read as they arrive, never held whole: only the date, the
+   * snow and the gust are read, each day's highest kept, so a long record costs a few thousand days.
+   */
   private async read(station: Listed): Promise<KeptStation> {
     const address = `${BULK}/hourly/obs/${encodeURIComponent(station.id)}.csv.gz`;
-    const zipped = Buffer.from(await (await askOf(address, READ_TIMEOUT_MS)).arrayBuffer());
-    const hours = gunzipSync(zipped)
-      .toString('utf8')
-      .split('\n')
-      .map((line) => line.split(','));
-    const of = (column: number, most: number, change: (value: number) => number) =>
-      hours.map((cells) => {
-        const value = measured(cells[column], most);
-        return { day: cells[COLUMN.date] ?? '', value: value === null ? null : change(value) };
+    const answer = await askOf(address, READ_TIMEOUT_MS);
+    if (answer.body === null) throw new Error('Meteostat answered with no body');
+    const days = new Map<string, { gust: number | null; snow: number | null }>();
+    await pipeline(Readable.fromWeb(answer.body), createGunzip(), async (unzipped) => {
+      for await (const line of linesOf(unzipped)) {
+        const cells = line.split(',', COLUMN.gust + 1);
+        const on = cells[COLUMN.date];
+        if (on === undefined || !DAY.test(on)) continue;
+        const gust = measured(cells[COLUMN.gust], MOST_GUST_KMH);
+        const snow = measured(cells[COLUMN.snow], MOST_SNOW_MM);
+        const held = days.get(on);
+        days.set(on, {
+          gust: larger(held?.gust ?? null, gust),
+          snow: larger(held?.snow ?? null, snow),
+        });
+      }
+    });
+    const of = (kind: 'gust' | 'snow', change: (value: number) => number) =>
+      [...days].map(([on, read]) => {
+        const value = read[kind];
+        return { day: on, value: value === null ? null : change(value) };
       });
     return {
       source: 'Meteostat',
@@ -92,16 +138,12 @@ export class MeteostatWeather implements WeatherSource {
       latitude: station.location.latitude,
       longitude: station.location.longitude,
       airDays: 0,
-      gust: backedRecordOf(
-        of(COLUMN.gust, WEATHER_MOST_GUST_MS * KMH_A_MS, kmhToMs),
-        'most',
-        backedHigh,
-      ),
+      gust: backedRecordOf(of('gust', kmhToMs), 'most', backedHigh),
       // Hours alone hold no day's total: the wettest day is read from NOAA's daily records.
       rainDay: null,
       low: null,
       high: null,
-      snow: recordOf(of(COLUMN.snow, cmToMm(WEATHER_MOST_SNOW_CM), mmToCm), 'most', steadySnow),
+      snow: recordOf(of('snow', mmToCm), 'most', steadySnow),
     };
   }
 }

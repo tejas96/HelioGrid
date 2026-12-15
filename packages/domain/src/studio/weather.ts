@@ -18,13 +18,21 @@ export const WEATHER_QUAKE_REACH_KM = 300;
 export const WEATHER_SEA_REACH_KM = 600;
 /** Snow is not looked for where the air never fell under this, °C. */
 export const WEATHER_NO_SNOW_ABOVE_C = 2;
+/** The sides a wind rose is told in, clockwise from north. */
+export const WEATHER_ROSE_SIDES = 16;
+/**
+ * The levels the server keeps the coast at: drawn to 20 m in quarter-degree cells, and to 500 m in
+ * whole degrees for the search round a pin. Its table (`coastline`) and the server's reader share it.
+ */
+export const COAST_LEVELS = ['fine', 'coarse'] as const;
+export type CoastLevel = (typeof COAST_LEVELS)[number];
 
 /**
  * Past these a station's reading is a broken row, never a record: the strongest gust ever measured
- * (113 m/s, Barrow Island 1996), the hottest air (57 °C), the wettest day (1.8 m, Réunion 1952) and
- * the deepest snow (11.8 m, Japan 1927), each rounded up.
+ * (113.2 m/s, Barrow Island 1996), the hottest air (57 °C), the wettest day (1.8 m, Réunion 1952)
+ * and the deepest snow (11.8 m, Japan 1927), each rounded up, so the record itself still reads.
  */
-export const WEATHER_MOST_GUST_MS = 113;
+export const WEATHER_MOST_GUST_MS = 114;
 export const WEATHER_MOST_AIR_C = 60;
 export const WEATHER_MOST_RAIN_DAY_MM = 2_000;
 export const WEATHER_MOST_SNOW_CM = 1_500;

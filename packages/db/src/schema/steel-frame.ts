@@ -34,7 +34,7 @@ export interface SteelFrameEnvelope {
  * design copies the frame whole, so a change, a new signature or the archive here moves nothing in a
  * design that took it. `version` counts the changes: a change made on an older count is refused,
  * never merged. Who signed it, their number and the day were typed from the engineer's paper, by the
- * member `signed_by_user`; all four are there, or none. A signed frame's steel never changes: a
+ * member `signed_by_user`; all four are there, or none, and the signer and number are never blank. A signed frame's steel never changes: a
  * change makes a new frame.
  *
  * Tenant-scoped, all four: SELECT, INSERT and UPDATE for `app_user`. No DELETE: an archived frame
@@ -78,6 +78,11 @@ export const steelFrame = pgTable(
     check(
       'steel_frame_signed_whole',
       sql`(${table.signedBy} is null) = (${table.signedNumber} is null) and (${table.signedBy} is null) = (${table.signedOn} is null) and (${table.signedBy} is null) = (${table.signedByUser} is null)`,
+    ),
+    /** A signer and a number are never blank: a blank one would lock the frame, signed by no one. */
+    check(
+      'steel_frame_signed_not_blank',
+      sql`${table.signedBy} ~ '[^[:space:]]' and ${table.signedNumber} ~ '[^[:space:]]'`,
     ),
   ],
 );

@@ -1,5 +1,6 @@
 import { ROOF_DATA_PORT } from '@heliogrid/contracts';
 import { Module, type Provider } from '@nestjs/common';
+import { PinoLogger } from 'nestjs-pino';
 import { ENV } from '../../config/env';
 import { CatalogModule } from '../catalog/catalog.public';
 import { FileModule } from '../file/file.public';
@@ -27,7 +28,7 @@ import { SKY_PICTURE_SOURCE } from './internal/sky-picture-source';
 import { AbsentSkyPictureSource } from './internal/sky-picture-source.absent';
 import { GoogleSkyPictureSource } from './internal/sky-picture-source.google';
 import { MemorySkyPictureSource } from './internal/sky-picture-source.memory';
-import { WEATHER_SOURCES } from './internal/weather-source';
+import { type StationSkipped, WEATHER_SOURCES } from './internal/weather-source';
 import { MeteostatWeather } from './internal/weather-source.meteostat';
 import { NasaPowerWeather } from './internal/weather-source.nasa-power';
 import { NoaaWeather } from './internal/weather-source.noaa';
@@ -127,14 +128,23 @@ const farHorizonProvider: Provider = {
 
 /**
  * The weather's outside sources (`T-M05-005`): all free and keyless, so every environment asks them;
- * none under TEST, where every outside fact is then unknown.
+ * none under TEST, where every outside fact is then unknown. A station a source lists but holds no
+ * file for is left out of its answer and logged here.
  */
 const weatherSourcesProvider: Provider = {
   provide: WEATHER_SOURCES,
-  useFactory: () =>
-    ENV.NODE_ENV === 'test'
-      ? []
-      : [new NasaPowerWeather(), new NoaaWeather(), new MeteostatWeather(), new UsgsWeather()],
+  useFactory: (logger: PinoLogger) => {
+    if (ENV.NODE_ENV === 'test') return [];
+    const skipped: StationSkipped = (station) =>
+      logger.warn(station, 'a weather station has no file at its source: it is left out');
+    return [
+      new NasaPowerWeather(),
+      new NoaaWeather(skipped),
+      new MeteostatWeather(skipped),
+      new UsgsWeather(),
+    ];
+  },
+  inject: [PinoLogger],
 };
 
 /** The public Overpass server: development's alone, as it is not for commercial use. */

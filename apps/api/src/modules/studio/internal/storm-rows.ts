@@ -8,7 +8,7 @@ const IBTRACS =
   'https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv';
 /** 145 MB: a slow line is given this long. */
 const FILE_TIMEOUT_MS = 900_000;
-/** Points a batch: the plan's unit of one write. */
+/** Points a batch, which the admin repository writes in statements of 5,000. */
 const BATCH = 10_000;
 /** The names IBTrACS gives a storm no agency named. */
 const NO_NAME = new Set(['NOT_NAMED', 'UNNAMED', '']);
@@ -26,10 +26,41 @@ export interface StormRow {
   readonly cell: number;
 }
 
-/** A file's columns by name: IBTrACS adds columns over the years, so none is read by place. */
-function columnsOf(header: string): (row: readonly string[], name: string) => string {
+/** The columns a storm point is read from. */
+const COLUMNS = [
+  'SID',
+  'NAME',
+  'BASIN',
+  'ISO_TIME',
+  'TRACK_TYPE',
+  'LAT',
+  'LON',
+  'WMO_WIND',
+  'WMO_AGENCY',
+  'USA_WIND',
+  'USA_AGENCY',
+] as const;
+type Column = (typeof COLUMNS)[number];
+
+/**
+ * A file's columns by name: IBTrACS adds columns over the years, so none is read by place. A column
+ * the file lacks fails the load, so a renamed one never reads as rows with nothing in them.
+ */
+function columnsOf(header: string): (row: readonly string[], name: Column) => string {
   const at = new Map(header.split(',').map((name, index) => [name.trim(), index]));
+  const missing = COLUMNS.filter((name) => !at.has(name));
+  if (missing.length > 0) throw new Error(`IBTrACS's file has no ${missing.join(', ')} column`);
   return (row, name) => (row[at.get(name) ?? -1] ?? '').trim();
+}
+
+/**
+ * Whether a track is kept: each storm's main one, and that of a storm still provisional, as IBTrACS
+ * marks its newest storms (`PROVISIONAL`, `US-PROVISIONAL`) until its agencies settle them; never a
+ * spur, a second agency's guess beside the main track.
+ */
+function trackKept(type: string): boolean {
+  const kind = type.toLowerCase();
+  return kind === 'main' || (kind.includes('provisional') && !kind.includes('spur'));
 }
 
 const knots = (text: string) => {
@@ -43,7 +74,7 @@ const knots = (text: string) => {
  * whose.
  */
 function pointOf(row: readonly string[], column: ReturnType<typeof columnsOf>): StormRow | null {
-  if (column(row, 'TRACK_TYPE') !== 'main') return null;
+  if (!trackKept(column(row, 'TRACK_TYPE'))) return null;
   const latitude = Number.parseFloat(column(row, 'LAT'));
   const longitude = longitudeOnEarth(Number.parseFloat(column(row, 'LON')));
   const at = new Date(`${column(row, 'ISO_TIME').replace(' ', 'T')}Z`);
@@ -74,8 +105,8 @@ function pointOf(row: readonly string[], column: ReturnType<typeof columnsOf>): 
 }
 
 /**
- * The points of one IBTrACS file (`ibtracs.<file>.list.v04r01.csv`), main tracks alone, in batches.
- * The file's second line, its units, is skipped.
+ * The points of one IBTrACS file (`ibtracs.<file>.list.v04r01.csv`), main and provisional tracks
+ * alone, in batches. The file's second line, its units, is skipped.
  */
 export async function* stormRows(file: StormFile): AsyncGenerator<StormRow[]> {
   const answer = await askOf(`${IBTRACS}/ibtracs.${file}.list.v04r01.csv`, FILE_TIMEOUT_MS);

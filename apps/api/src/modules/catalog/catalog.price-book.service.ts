@@ -13,6 +13,7 @@ import {
 } from '@heliogrid/contracts';
 import {
   basisPointsToPercent,
+  isOfferedRateBasis,
   type MinorUnits,
   minorUnitsOfDecimal,
   PLATFORM_DEFAULT_MARGIN,
@@ -125,6 +126,7 @@ export class CatalogPriceBookService {
     act: Act,
   ): Promise<PriceBookVersionHeadWire> {
     admitWrite(roles);
+    refuseBasisNotOffered(body.rates);
     refuseSecondSteelRate(body.rates);
     const scope = await this.catalog.scopeOf(tenantId, act.now);
     const digits = scope.resolve.minorUnitDigits;
@@ -151,13 +153,33 @@ export class CatalogPriceBookService {
   }
 }
 
+type RateBases = readonly { readonly name: string; readonly basis: PriceBookRateBasis }[];
+
+/**
+ * A publish takes only a basis the picker offers (`PRICE_BOOK_RATE_BASES_OFFERED`). Every basis is
+ * read a release before it is offered, so no page in use meets a rate it cannot read; the wire takes
+ * every read basis only so a page sends a rate it did not change back as it was read.
+ */
+function refuseBasisNotOffered(rates: RateBases): void {
+  const refused = rates.flatMap((rate, index) =>
+    isOfferedRateBasis(rate.basis)
+      ? []
+      : [{ path: `rates.${index}.basis`, issue: `a publish does not take ${rate.basis} yet` }],
+  );
+  if (refused.length === 0) return;
+  throw new ContractException(
+    'VALIDATION_FAILED',
+    'A publish does not take this rate’s basis yet.',
+    HttpStatus.BAD_REQUEST,
+    refused,
+  );
+}
+
 /**
  * A version holds one price for a kg of steel (`T-M05-005`): the studio finds the steel's price by
  * its basis, so a second one would leave it to guess. Refused naming every steel rate after the first.
  */
-function refuseSecondSteelRate(
-  rates: readonly { readonly name: string; readonly basis: PriceBookRateBasis }[],
-): void {
+function refuseSecondSteelRate(rates: RateBases): void {
   const steel = rates.flatMap((rate, index) =>
     rate.basis === STEEL_RATE_BASIS ? [{ name: rate.name, index }] : [],
   );

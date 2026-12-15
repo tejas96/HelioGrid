@@ -2,11 +2,10 @@
 import type {
   PriceBookActiveWire,
   PriceBookPublish,
-  PriceBookRateWrite,
+  PriceBookRateWire,
   PriceBookVersionHeadWire,
 } from '@heliogrid/contracts';
 import {
-  isOfferedRateBasis,
   type OfferedRateBasis,
   PRICE_BOOK_RATE_BASES_OFFERED,
   type PriceBookRateBasis,
@@ -20,7 +19,10 @@ import { usePublishPriceBookVersion } from './use-price-book';
 export interface DraftRate {
   readonly key: string;
   readonly name: string;
-  /** Any basis a stored rate has; the sheet sets only one the picker offers. */
+  /**
+   * Any basis a stored rate has, sent back as read while no one changes it; the sheet sets only one
+   * the picker offers.
+   */
   readonly basis: PriceBookRateBasis;
   readonly amount: string;
   /** The version in force's amount for this rate; `null` for a rate added here. */
@@ -44,10 +46,7 @@ export interface PriceBookDraft {
   readonly note: string;
   readonly rows: readonly DraftRate[];
   readonly editing: EditedRate | null;
-  /**
-   * The draft cannot be sent: a rate without a name or an amount, a rate whose basis a publish does
-   * not take yet, or no note.
-   */
+  /** The draft cannot be sent: a rate without a name or an amount, or no note. */
   readonly incomplete: boolean;
   /** Everything else is ready and only *What changed* is empty — the editor says so. */
   readonly noteMissing: boolean;
@@ -96,11 +95,8 @@ export function usePriceBookDraft(): PriceBookDraft {
   const patchEdited = (patch: (rate: DraftRate) => DraftRate) =>
     setEdited((now) => (now === null ? now : { ...now, rate: patch(now.rate) }));
 
-  const rates = wireRatesOf(rows);
   const ratesReady =
-    margin.trim() !== '' &&
-    rates !== null &&
-    rows.every((rate) => named(rate) && rate.amount.trim() !== '');
+    margin.trim() !== '' && rows.every((rate) => named(rate) && rate.amount.trim() !== '');
   const incomplete = note.trim() === '' || !ratesReady;
 
   return {
@@ -166,11 +162,11 @@ export function usePriceBookDraft(): PriceBookDraft {
       setEdited(null);
     },
     async publish() {
-      if (incomplete || rates === null) return null;
+      if (incomplete) return null;
       const body: PriceBookPublish = {
         note: note.trim(),
         defaultMarginPct: percentWireOf(margin),
-        rates,
+        rates: rows.map(wireRateOf),
       };
       /* The number the server gave the version this publish put in force. */
       const answer = await publishing.run(body);
@@ -180,14 +176,9 @@ export function usePriceBookDraft(): PriceBookDraft {
 }
 
 /**
- * The rates as a publish takes them, each name and amount trimmed; `null` while a rate holds a basis
- * that is read but not offered yet, which a publish refuses.
+ * The rate as a publish takes it, its name and amount trimmed and its basis as it stands: one this
+ * app cannot offer goes back as it was read.
  */
-function wireRatesOf(rows: readonly DraftRate[]): PriceBookRateWrite[] | null {
-  const rates: PriceBookRateWrite[] = [];
-  for (const rate of rows) {
-    if (!isOfferedRateBasis(rate.basis)) return null;
-    rates.push({ name: rate.name.trim(), basis: rate.basis, amount: rate.amount.trim() });
-  }
-  return rates;
+function wireRateOf(rate: DraftRate): PriceBookRateWire {
+  return { name: rate.name.trim(), basis: rate.basis, amount: rate.amount.trim() };
 }

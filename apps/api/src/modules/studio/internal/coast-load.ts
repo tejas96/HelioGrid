@@ -1,16 +1,13 @@
-import { type Coordinate, groundOf } from '@heliogrid/domain';
+import { COAST_LEVELS, type CoastLevel, type Coordinate, groundOf } from '@heliogrid/domain';
 import { coastLines } from './coast-file';
-import { cellsAlong, encodeLine } from './weather-cells';
+import { cellsAlong, coastToleranceM, encodeLine } from './weather-cells';
 
-/** How closely each level follows the coast, in metres: a tenth of a km, and the ring search's. */
-const TOLERANCE_M = { fine: 20, coarse: 500 } as const;
-const LEVELS = ['fine', 'coarse'] as const;
 /** Points held before they are written, so the load never holds the whole coast at once. */
 const POINTS_A_WRITE = 2_000_000;
 
 /** Coast pieces for one cell of one level. */
 export interface CoastRow {
-  readonly level: (typeof LEVELS)[number];
+  readonly level: CoastLevel;
   readonly cell: number;
   readonly lines: readonly string[];
 }
@@ -85,20 +82,21 @@ function cutIntoCells(
  * to its level's closeness, cut into its level's cells and encoded.
  */
 export async function* coastRows(): AsyncGenerator<CoastRow[]> {
-  const held = { fine: new Map<number, string[]>(), coarse: new Map<number, string[]>() };
+  /** The lines held of each cell, by level and cell: `fine:1234`. */
+  const held = new Map<string, CoastRow & { readonly lines: string[] }>();
   let points = 0;
-  const written = (): CoastRow[] =>
-    LEVELS.flatMap((level) => {
-      const rows = [...held[level]].map(([cell, lines]) => ({ level, cell, lines }));
-      held[level].clear();
-      return rows;
-    });
+  const written = (): CoastRow[] => {
+    const rows = [...held.values()];
+    held.clear();
+    return rows;
+  };
   for await (const line of coastLines()) {
-    for (const level of LEVELS) {
-      for (const [cell, run] of cutIntoCells(simplified(line, TOLERANCE_M[level]), level)) {
-        const lines = held[level].get(cell) ?? [];
-        lines.push(encodeLine(run));
-        held[level].set(cell, lines);
+    for (const level of COAST_LEVELS) {
+      for (const [cell, run] of cutIntoCells(simplified(line, coastToleranceM(level)), level)) {
+        const key = `${level}:${cell}`;
+        const row = held.get(key) ?? { level, cell, lines: [] };
+        row.lines.push(encodeLine(run));
+        held.set(key, row);
         points += run.length;
       }
     }

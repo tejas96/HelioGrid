@@ -7,8 +7,8 @@ import { check, jsonb, numeric, pgTable, primaryKey, text, timestamp } from 'dri
  * of a degree (about 11 km), the only point that leaves us, so the exact pin is never kept here: each
  * distance is measured from it at the view. Kept a year, then asked again.
  *
- * `value` is the source's own answer, parsed by the api that reads it; `null` where the source holds
- * nothing for the place, so it is not asked again before the year is out.
+ * `value` is our own short form of what the source answered, parsed by the api that reads it: a wind
+ * rose, a list of stations or a list of quakes, a list empty where the source holds none near.
  *
  * GLOBAL reference data, as `energy_plane_yield`: a place on the map belongs to no company and holds
  * nothing of one. Every company reads it; only the server's own fill writes it, on the admin path.

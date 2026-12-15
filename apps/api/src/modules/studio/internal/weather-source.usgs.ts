@@ -1,6 +1,13 @@
-import { type Coordinate, WEATHER_QUAKE_REACH_KM } from '@heliogrid/domain';
+import { WEATHER_QUAKE_REACH_KM } from '@heliogrid/domain';
 import { z } from 'zod';
-import { askOf, dayOf, type KeptAnswer, pastPlace, type WeatherSource } from './weather-source';
+import {
+  askOf,
+  dayOf,
+  type KeptAnswer,
+  type Place,
+  pastPlace,
+  type WeatherSource,
+} from './weather-source';
 
 const FDSN = 'https://earthquake.usgs.gov/fdsnws/event/1/query';
 /** Quakes from this strength up: a smaller one does not bear on a frame. */
@@ -21,7 +28,7 @@ const answerSchema = z.object({
 export class UsgsWeather implements WeatherSource {
   readonly name = 'usgs';
 
-  async ask(place: Coordinate): Promise<KeptAnswer> {
+  async ask(place: Place): Promise<KeptAnswer> {
     const query = new URLSearchParams({
       format: 'geojson',
       latitude: place.latitude.toFixed(1),

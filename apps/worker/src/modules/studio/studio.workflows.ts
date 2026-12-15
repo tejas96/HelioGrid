@@ -80,8 +80,9 @@ export async function designPlanRead(
 const { loadStorms } = proxyActivities<SiteWeatherLoadActivities>({
   // A 145 MB file read into the table in one transaction; past this it is stuck.
   startToCloseTimeout: '30 minutes',
-  // Bounded: a source or database down past these leaves the table as it was, and the next view
-  // that finds it empty starts the load again.
+  // Bounded: a source or database down past these leaves the table as it was, and a later view
+  // that finds the history missing starts the load again. A refresh refused while the history is
+  // missing is not tried again.
   retry: { maximumAttempts: 3 },
 });
 
@@ -92,8 +93,9 @@ const { loadCoastline } = proxyActivities<SiteWeatherLoadActivities>({
 });
 
 /**
- * The weather's storm table loaded (`T-M05-005`): every basin since 1980, started by the api when it
- * finds the table empty. The exported names ARE the workflow types; `studio.public.ts` asserts them.
+ * The weather's storm table loaded (`T-M05-005`): every basin since 1980, started by the api while
+ * the table does not hold that history. The exported names ARE the workflow types;
+ * `studio.public.ts` asserts them.
  */
 export async function stormsLoaded(
   _input: WorkflowInput<typeof stormsLoadedWorkflow>,
@@ -101,14 +103,17 @@ export async function stormsLoaded(
   return loadStorms({ file: 'since1980' });
 }
 
-/** The weekly refresh from IBTrACS's last three years, through the `storms-refreshed` schedule. */
+/**
+ * The weekly refresh from IBTrACS's last three years, through the `storms-refreshed` schedule; its
+ * step refuses for good until the history is loaded.
+ */
 export async function stormsRefreshed(
   _input: WorkflowInput<typeof stormsRefreshedWorkflow>,
 ): Promise<WorkflowResult<typeof stormsRefreshedWorkflow>> {
   return loadStorms({ file: 'last3years' });
 }
 
-/** The coastline loaded at its two levels, started by the api when it finds the table empty. */
+/** The coastline loaded at its two levels, started by the api while the table is empty. */
 export async function coastlineLoaded(
   _input: WorkflowInput<typeof coastlineLoadedWorkflow>,
 ): Promise<WorkflowResult<typeof coastlineLoadedWorkflow>> {

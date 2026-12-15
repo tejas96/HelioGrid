@@ -1,4 +1,4 @@
-import type { Coordinate } from '@heliogrid/domain';
+import type { CoastLevel, Coordinate } from '@heliogrid/domain';
 
 /*
  * The cells the weather tables are read by (`T-M05-005`): the globe cut into squares of a whole
@@ -7,8 +7,18 @@ import type { Coordinate } from '@heliogrid/domain';
  */
 
 /** The cells a degree is cut into: storms and the coarse coast by whole degrees, the fine by quarters. */
-const PER_DEGREE = { storm: 1, coarse: 1, fine: 4 } as const;
+const PER_DEGREE = { storm: 1, coarse: 1, fine: 4 } as const satisfies Record<
+  CoastLevel | 'storm',
+  number
+>;
 export type CellGrid = keyof typeof PER_DEGREE;
+
+/**
+ * How closely each coast level follows the coast, in metres: the fine one well under the 0.1 km a
+ * distance is told to, the coarse one only for the ring search.
+ */
+const COAST_TOLERANCE_M = { fine: 20, coarse: 500 } as const satisfies Record<CoastLevel, number>;
+export const coastToleranceM = (level: CoastLevel): number => COAST_TOLERANCE_M[level];
 
 const QUARTER_TURN = 90;
 const HALF_TURN = 180;
@@ -108,6 +118,24 @@ export function coarseRing(pin: Coordinate, ring: number): number[] {
     cells.add(cellAt(row + step, column + ring, perDegree));
   }
   return [...cells];
+}
+
+/**
+ * How many coarse rings round the pin's own cell hold every cell a circle of `reachKm` round it can
+ * touch (`cellsRound`'s box): past them, every line is farther than `reachKm`.
+ */
+export function ringsCovering(pin: Coordinate, reachKm: number): number {
+  const perDegree = PER_DEGREE.coarse;
+  const box = boxRound(pin, reachKm);
+  const at = rowColumnOf(pin, perDegree);
+  const low = rowColumnOf({ latitude: box.south, longitude: box.west }, perDegree);
+  const high = rowColumnOf({ latitude: box.north, longitude: box.east }, perDegree);
+  return Math.max(
+    at.row - low.row,
+    high.row - at.row,
+    at.column - low.column,
+    high.column - at.column,
+  );
 }
 
 /**

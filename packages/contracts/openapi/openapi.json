@@ -48715,7 +48715,8 @@
                             "per_job",
                             "per_kw",
                             "per_visit",
-                            "per_metre"
+                            "per_metre",
+                            "per_kg_steel"
                           ]
                         },
                         "amount": {
@@ -243913,6 +243914,9 @@
                           "frame": {
                             "type": "object",
                             "properties": {
+                              "id": {
+                                "type": "string"
+                              },
                               "ready": {
                                 "type": "string",
                                 "pattern": "^[a-z][a-z0-9_]{0,39}$"
@@ -244600,6 +244604,15 @@
                                   "beams"
                                 ],
                                 "additionalProperties": true
+                              },
+                              "own": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 60
                               },
                               "limits": {
                                 "type": "object",
@@ -246345,6 +246358,9 @@
                   "frame": {
                     "type": "object",
                     "properties": {
+                      "id": {
+                        "type": "string"
+                      },
                       "ready": {
                         "type": "string",
                         "pattern": "^[a-z][a-z0-9_]{0,39}$"
@@ -247032,6 +247048,15 @@
                           "beams"
                         ],
                         "additionalProperties": true
+                      },
+                      "own": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60
                       },
                       "limits": {
                         "type": "object",
@@ -248371,6 +248396,9 @@
                     "frame": {
                       "type": "object",
                       "properties": {
+                        "id": {
+                          "type": "string"
+                        },
                         "ready": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9_]{0,39}$"
@@ -249058,6 +249086,15 @@
                             "beams"
                           ],
                           "additionalProperties": true
+                        },
+                        "own": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 60
                         },
                         "limits": {
                           "type": "object",
@@ -250859,6 +250896,9 @@
                   "frame": {
                     "type": "object",
                     "properties": {
+                      "id": {
+                        "type": "string"
+                      },
                       "ready": {
                         "type": "string",
                         "pattern": "^[a-z][a-z0-9_]{0,39}$"
@@ -251546,6 +251586,15 @@
                           "beams"
                         ],
                         "additionalProperties": true
+                      },
+                      "own": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60
                       },
                       "limits": {
                         "type": "object",
@@ -252935,6 +252984,9 @@
                     "frame": {
                       "type": "object",
                       "properties": {
+                        "id": {
+                          "type": "string"
+                        },
                         "ready": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9_]{0,39}$"
@@ -253622,6 +253674,15 @@
                             "beams"
                           ],
                           "additionalProperties": true
+                        },
+                        "own": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 60
                         },
                         "limits": {
                           "type": "object",
@@ -279463,7 +279524,8 @@
                                 "nullable": true
                               },
                               "source": {
-                                "type": "string"
+                                "type": "string",
+                                "minLength": 1
                               },
                               "at": {
                                 "type": "string"
@@ -279552,13 +279614,19 @@
                                 "nullable": true
                               },
                               "source": {
-                                "type": "string"
+                                "type": "string",
+                                "minLength": 1
                               },
                               "at": {
                                 "type": "string"
                               },
                               "oneSource": {
                                 "type": "boolean"
+                              },
+                              "version": {
+                                "type": "string",
+                                "minLength": 1,
+                                "nullable": true
                               }
                             },
                             "required": [
@@ -279566,7 +279634,8 @@
                               "value",
                               "source",
                               "at",
-                              "oneSource"
+                              "oneSource",
+                              "version"
                             ]
                           },
                           {
@@ -279579,33 +279648,58 @@
                                 ]
                               },
                               "value": {
-                                "type": "object",
-                                "properties": {
-                                  "ms": {
-                                    "type": "number",
-                                    "minimum": 0
+                                "oneOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "ms": {
+                                        "type": "number",
+                                        "minimum": 0
+                                      },
+                                      "day": {
+                                        "type": "string"
+                                      },
+                                      "station": {
+                                        "type": "string"
+                                      },
+                                      "km": {
+                                        "type": "number",
+                                        "minimum": 0
+                                      }
+                                    },
+                                    "required": [
+                                      "ms",
+                                      "day",
+                                      "station",
+                                      "km"
+                                    ]
                                   },
-                                  "day": {
-                                    "type": "string"
-                                  },
-                                  "station": {
-                                    "type": "string"
-                                  },
-                                  "km": {
-                                    "type": "number",
-                                    "minimum": 0
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "none": {
+                                        "type": "boolean",
+                                        "enum": [
+                                          true
+                                        ]
+                                      },
+                                      "withinKm": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "exclusiveMinimum": 0
+                                      }
+                                    },
+                                    "required": [
+                                      "none",
+                                      "withinKm"
+                                    ]
                                   }
-                                },
-                                "required": [
-                                  "ms",
-                                  "day",
-                                  "station",
-                                  "km"
                                 ],
                                 "nullable": true
                               },
                               "source": {
-                                "type": "string"
+                                "type": "string",
+                                "minLength": 1
                               },
                               "at": {
                                 "type": "string"
@@ -279653,7 +279747,8 @@
                                       "nullable": true
                                     },
                                     "agency": {
-                                      "type": "string"
+                                      "type": "string",
+                                      "nullable": true
                                     }
                                   },
                                   "required": [
@@ -279667,7 +279762,8 @@
                                 "nullable": true
                               },
                               "source": {
-                                "type": "string"
+                                "type": "string",
+                                "minLength": 1
                               },
                               "at": {
                                 "type": "string"
@@ -279694,33 +279790,58 @@
                                 ]
                               },
                               "value": {
-                                "type": "object",
-                                "properties": {
-                                  "mm": {
-                                    "type": "number",
-                                    "minimum": 0
+                                "oneOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "mm": {
+                                        "type": "number",
+                                        "minimum": 0
+                                      },
+                                      "day": {
+                                        "type": "string"
+                                      },
+                                      "station": {
+                                        "type": "string"
+                                      },
+                                      "km": {
+                                        "type": "number",
+                                        "minimum": 0
+                                      }
+                                    },
+                                    "required": [
+                                      "mm",
+                                      "day",
+                                      "station",
+                                      "km"
+                                    ]
                                   },
-                                  "day": {
-                                    "type": "string"
-                                  },
-                                  "station": {
-                                    "type": "string"
-                                  },
-                                  "km": {
-                                    "type": "number",
-                                    "minimum": 0
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "none": {
+                                        "type": "boolean",
+                                        "enum": [
+                                          true
+                                        ]
+                                      },
+                                      "withinKm": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "exclusiveMinimum": 0
+                                      }
+                                    },
+                                    "required": [
+                                      "none",
+                                      "withinKm"
+                                    ]
                                   }
-                                },
-                                "required": [
-                                  "mm",
-                                  "day",
-                                  "station",
-                                  "km"
                                 ],
                                 "nullable": true
                               },
                               "source": {
-                                "type": "string"
+                                "type": "string",
+                                "minLength": 1
                               },
                               "at": {
                                 "type": "string"
@@ -279770,7 +279891,8 @@
                                 "nullable": true
                               },
                               "source": {
-                                "type": "string"
+                                "type": "string",
+                                "minLength": 1
                               },
                               "at": {
                                 "type": "string"
@@ -279797,32 +279919,57 @@
                                 ]
                               },
                               "value": {
-                                "type": "object",
-                                "properties": {
-                                  "lowC": {
-                                    "type": "number"
+                                "oneOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "lowC": {
+                                        "type": "number"
+                                      },
+                                      "highC": {
+                                        "type": "number"
+                                      },
+                                      "station": {
+                                        "type": "string"
+                                      },
+                                      "km": {
+                                        "type": "number",
+                                        "minimum": 0
+                                      }
+                                    },
+                                    "required": [
+                                      "lowC",
+                                      "highC",
+                                      "station",
+                                      "km"
+                                    ]
                                   },
-                                  "highC": {
-                                    "type": "number"
-                                  },
-                                  "station": {
-                                    "type": "string"
-                                  },
-                                  "km": {
-                                    "type": "number",
-                                    "minimum": 0
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "none": {
+                                        "type": "boolean",
+                                        "enum": [
+                                          true
+                                        ]
+                                      },
+                                      "withinKm": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "exclusiveMinimum": 0
+                                      }
+                                    },
+                                    "required": [
+                                      "none",
+                                      "withinKm"
+                                    ]
                                   }
-                                },
-                                "required": [
-                                  "lowC",
-                                  "highC",
-                                  "station",
-                                  "km"
                                 ],
                                 "nullable": true
                               },
                               "source": {
-                                "type": "string"
+                                "type": "string",
+                                "minLength": 1
                               },
                               "at": {
                                 "type": "string"
@@ -279884,7 +280031,8 @@
                                 "nullable": true
                               },
                               "source": {
-                                "type": "string"
+                                "type": "string",
+                                "minLength": 1
                               },
                               "at": {
                                 "type": "string"
@@ -279940,7 +280088,8 @@
                                 "nullable": true
                               },
                               "source": {
-                                "type": "string"
+                                "type": "string",
+                                "minLength": 1
                               },
                               "at": {
                                 "type": "string"
@@ -280018,13 +280167,19 @@
                                 "nullable": true
                               },
                               "source": {
-                                "type": "string"
+                                "type": "string",
+                                "minLength": 1
                               },
                               "at": {
                                 "type": "string"
                               },
                               "oneSource": {
                                 "type": "boolean"
+                              },
+                              "version": {
+                                "type": "string",
+                                "minLength": 1,
+                                "nullable": true
                               }
                             },
                             "required": [
@@ -280032,7 +280187,8 @@
                               "value",
                               "source",
                               "at",
-                              "oneSource"
+                              "oneSource",
+                              "version"
                             ]
                           },
                           {
@@ -280069,7 +280225,8 @@
                                 "nullable": true
                               },
                               "source": {
-                                "type": "string"
+                                "type": "string",
+                                "minLength": 1
                               },
                               "at": {
                                 "type": "string"

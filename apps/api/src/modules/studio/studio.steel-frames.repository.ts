@@ -31,13 +31,13 @@ export interface SteelFrameToAdd {
 export interface SteelFrameChange {
   readonly name: string;
   readonly frame: typeof steelFrame.$inferInsert.frame;
-  /** `null`: the signature stays as it is. */
-  readonly signed: SteelFrameSigned | null;
+  /** A new signature; left out, the signature stays as it is. */
+  readonly signed?: SteelFrameSigned;
 }
 
 /** Why a change or an archive was not made; the service names each one. */
 export interface SteelFrameRefused {
-  readonly outcome: 'not-found' | 'stale' | 'needs-approval' | 'signed';
+  readonly outcome: 'not-found' | 'stale' | 'needs-approval' | 'signed' | 'signed-limits';
 }
 
 export type SteelFrameOutcome =
@@ -132,7 +132,7 @@ export class StudioSteelFramesRepository {
           version: stored.version + 1,
           name: change.name,
           frame: change.frame,
-          ...(change.signed === null ? {} : signedColumns(change.signed, act)),
+          ...(change.signed === undefined ? {} : signedColumns(change.signed, act)),
           updatedAt: new Date(act.now),
           updatedBy: act.actorUserId,
         })

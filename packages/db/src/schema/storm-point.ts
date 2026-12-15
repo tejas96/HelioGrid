@@ -13,8 +13,9 @@ import {
 
 /**
  * One point of a cyclone's track, as IBTrACS gives it (`T-M05-005`): every basin since 1980, loaded
- * by the `stormsLoaded` workflow and refreshed weekly. The studio reads the points within 100 km of
- * a pin by their one-degree cells, so no map database is needed.
+ * by the `stormsLoaded` workflow and refreshed weekly. The studio reads the points round a pin by
+ * their one-degree cells, out to twice the cyclones' reach so a stretch of track that passes near has
+ * both its ends, so no map database is needed.
  *
  * `windKt` is the responsible agency's own wind where it gave one, else the United States' (`agency`
  * says whose), in knots as the file has it; `null` where neither did.

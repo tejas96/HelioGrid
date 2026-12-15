@@ -1,11 +1,10 @@
-import type { Coordinate } from '@heliogrid/domain';
+import { WEATHER_ROSE_SIDES } from '@heliogrid/domain';
 import { z } from 'zod';
-import { askOf, type KeptAnswer, type WeatherSource } from './weather-source';
+import { askOf, type KeptAnswer, type Place, type WeatherSource } from './weather-source';
 
 const ROSE = 'https://power.larc.nasa.gov/api/application/windrose/point';
 /** Ten whole years: two halves of them agree on 95 to 99 of 100 hours, so more adds nothing. */
 const YEARS = 10;
-const SIDES = 16;
 const SIDE_DEG = 22.5;
 const FILL = -999;
 
@@ -17,12 +16,13 @@ const answerSchema = z.object({
 
 /**
  * NASA POWER's wind rose (MERRA-2, about 50 km): where the wind comes from, 16 sides, over the last
- * ten whole years — one ask, 9 KB. A model, so it gives the usual wind only, never a worst gust.
+ * ten whole years — one ask, 9 KB. A model, so it gives the usual wind only, never a worst gust. A
+ * rose missing a side is no answer: it is asked again later, never kept as one.
  */
 export class NasaPowerWeather implements WeatherSource {
   readonly name = 'nasa_power';
 
-  async ask(place: Coordinate, now: Date): Promise<KeptAnswer> {
+  async ask(place: Place, now: Date): Promise<KeptAnswer> {
     const lastYear = now.getUTCFullYear() - 1;
     const query = new URLSearchParams({
       latitude: place.latitude.toFixed(1),
@@ -33,7 +33,7 @@ export class NasaPowerWeather implements WeatherSource {
     });
     const answer = answerSchema.parse(await (await askOf(`${ROSE}?${query}`)).json());
     const rose = answer.properties.parameter.WR10M;
-    const sides = Array.from({ length: SIDES }, (_, at) => {
+    const sides = Array.from({ length: WEATHER_ROSE_SIDES }, (_, at) => {
       const side = rose[(at * SIDE_DEG).toFixed(1)];
       const share = side?.WD_PCT;
       const meanMs = side?.WD_AVG;
@@ -42,6 +42,11 @@ export class NasaPowerWeather implements WeatherSource {
         : { deg: at * SIDE_DEG, share, meanMs };
     });
     const known = sides.filter((side) => side !== null);
-    return { fact: 'wind_rose', value: known.length === SIDES ? { sides: known } : null };
+    if (known.length < WEATHER_ROSE_SIDES) {
+      throw new Error(
+        `NASA POWER's wind rose holds ${known.length} of ${WEATHER_ROSE_SIDES} sides here`,
+      );
+    }
+    return { fact: 'wind_rose', value: { sides: known } };
   }
 }

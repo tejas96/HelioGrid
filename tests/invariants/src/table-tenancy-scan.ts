@@ -97,6 +97,9 @@ const GLOBAL_READABLE_TABLES: Record<string, string> = {
   coastline:
     'OpenStreetMap’s coast cut into cells (T-M05-005): no company’s, read by every company’s ' +
     'weather view, written only by the server’s own load, on the admin path',
+  weather_table_load:
+    'when each weather table was last loaded (T-M05-005): no company’s, read by every company’s ' +
+    'weather view, written only by the server’s own load, on the admin path',
 };
 
 /**

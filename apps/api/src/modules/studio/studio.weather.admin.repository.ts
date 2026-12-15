@@ -1,11 +1,23 @@
-import { coastline, type Db, siteWeather, stormPoint } from '@heliogrid/db';
-import type { Coordinate } from '@heliogrid/domain';
+import {
+  coastline,
+  type Db,
+  type DbTransaction,
+  siteWeather,
+  stormPoint,
+  type WeatherTable,
+  weatherTableLoad,
+} from '@heliogrid/db';
 import { Inject, Injectable } from '@nestjs/common';
-import { or, sql } from 'drizzle-orm';
+import { inArray, sql } from 'drizzle-orm';
 import { ADMIN_DB } from '../../common/db/admin.token';
 import type { CoastRow } from './internal/coast-load';
 import type { StormRow } from './internal/storm-rows';
-import type { KeptAnswer, WeatherSourceName } from './internal/weather-source';
+import {
+  type KeptAnswer,
+  keptAnswerSchema,
+  type Place,
+  type WeatherSourceName,
+} from './internal/weather-source';
 
 const excluded = (column: { name: string }) => sql.raw(`excluded."${column.name}"`);
 
@@ -21,6 +33,15 @@ function* piecesOf<T>(rows: readonly T[]): Generator<T[]> {
   }
 }
 
+/** The day a table was loaded, kept in the load's own transaction. */
+async function loadedNow(tx: DbTransaction, table: WeatherTable): Promise<void> {
+  const loadedAt = new Date();
+  await tx
+    .insert(weatherTableLoad)
+    .values({ tableName: table, loadedAt })
+    .onConflictDoUpdate({ target: weatherTableLoad.tableName, set: { loadedAt } });
+}
+
 /**
  * Writes the studio's weather tables (`T-M05-005`): global reference data the runtime role may only
  * read, so the server's own fill and loads write it on the admin path.
@@ -30,8 +51,12 @@ export class StudioWeatherAdminRepository {
   // Explicit token: tsx (esbuild) emits no decorator metadata (apps/api/CLAUDE.md landmine).
   constructor(@Inject(ADMIN_DB) private readonly db: Db) {}
 
-  /** A source's answer for a place, kept a year: one asked again writes over the old. */
-  async keep(place: Coordinate, source: WeatherSourceName, answer: KeptAnswer, askedAt: Date) {
+  /**
+   * A source's answer for a place, kept a year: one asked again writes over the old. An answer that
+   * would not read back is refused, so it is never kept and asked again at every view.
+   */
+  async keep(place: Place, source: WeatherSourceName, answer: KeptAnswer, askedAt: Date) {
+    keptAnswerSchema.parse(answer);
     await this.db
       .insert(siteWeather)
       .values({
@@ -49,15 +74,25 @@ export class StudioWeatherAdminRepository {
   }
 
   /**
-   * A file's storm points, in one transaction, so a view sees all of a load or none of it. A point
-   * kept as the file has it is left untouched, so a second run of the same file changes no row.
-   * Answers how many rows it wrote.
+   * A file's storm points, in one transaction, so a view sees all of a load or none of it. Each storm
+   * the file holds is put in afresh, its old points gone first: a reanalysis that moves a storm's
+   * points to new hours leaves none of the old ones beside them. A file that yields no point fails,
+   * and the table stays as it was. Answers how many points it wrote.
    */
   keepStorms(batches: AsyncIterable<readonly StormRow[]>): Promise<number> {
     const changed = ['name', 'latitude', 'longitude', 'windKt', 'agency', 'basin', 'cell'] as const;
     return this.db.transaction(async (tx) => {
+      const cleared = new Set<string>();
       let written = 0;
       for await (const batch of batches) {
+        // A storm's points may run on into the next batch: it is cleared once, before its first.
+        const fresh = [...new Set(batch.map((point) => point.stormId))].filter(
+          (stormId) => !cleared.has(stormId),
+        );
+        for (const ids of piecesOf(fresh)) {
+          await tx.delete(stormPoint).where(inArray(stormPoint.stormId, ids));
+        }
+        for (const stormId of fresh) cleared.add(stormId);
         for (const piece of piecesOf(batch)) {
           const rows = await tx
             .insert(stormPoint)
@@ -65,24 +100,21 @@ export class StudioWeatherAdminRepository {
             .onConflictDoUpdate({
               target: [stormPoint.stormId, stormPoint.at],
               set: Object.fromEntries(changed.map((key) => [key, excluded(stormPoint[key])])),
-              setWhere: or(
-                ...changed.map(
-                  (key) => sql`${stormPoint[key]} is distinct from ${excluded(stormPoint[key])}`,
-                ),
-              ),
             })
             .returning({ cell: stormPoint.cell });
           written += rows.length;
         }
       }
+      if (written === 0) throw new Error('the storm file yielded no point: nothing was loaded');
+      await loadedNow(tx, 'storm_point');
       return written;
     });
   }
 
   /**
    * The whole coastline put in afresh, in one transaction: a view sees the old coast or the new one,
-   * never half of either. A cell met again in a later batch gets the new pieces beside its own.
-   * Answers how many cells it holds.
+   * never half of either. A cell met again in a later batch gets the new pieces beside its own. A
+   * coast file that yields no cell fails, and the old coast stays. Answers how many cells it holds.
    */
   replaceCoast(batches: AsyncIterable<readonly CoastRow[]>): Promise<number> {
     return this.db.transaction(async (tx) => {
@@ -100,6 +132,8 @@ export class StudioWeatherAdminRepository {
         }
         for (const row of batch) cells.add(`${row.level}:${row.cell}`);
       }
+      if (cells.size === 0) throw new Error('the coast file yielded no cell: the old coast stays');
+      await loadedNow(tx, 'coastline');
       return cells.size;
     });
   }

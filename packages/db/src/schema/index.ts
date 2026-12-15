@@ -43,6 +43,7 @@ import * as task from './task';
 import * as tenant from './tenant';
 import * as tenantCounter from './tenant-counter';
 import * as usage from './usage';
+import * as weatherTableLoad from './weather-table-load';
 
 /**
  * Every table the migrations built, as one object: what `createDb` describes to Drizzle and what
@@ -95,6 +96,7 @@ export const schema = {
   ...siteWeather,
   ...stormPoint,
   ...coastline,
+  ...weatherTableLoad,
 };
 
 export * from './activity';
@@ -142,3 +144,4 @@ export * from './task';
 export * from './tenant';
 export * from './tenant-counter';
 export * from './usage';
+export * from './weather-table-load';

@@ -29,14 +29,15 @@ import {
   StudioSteelFramesRepository,
 } from './studio.steel-frames.repository';
 
-/** Signing a frame, and changing what a signed frame was signed for, are the approver's. */
+/** Signing a frame, and archiving a signed one, are the approver's. */
 const mayApprove = (roles: RoleSet) => holdsOutright(roles, 'studio.approve_designs');
 
 /**
- * A company's own steel frames (`T-M05-005`, §11): kept once, for any of its designs to take. Every
+ * A company's own steel frames (`T-M05-005`): kept once, for any of its designs to take. Every
  * member who draws designs reads and writes them. Who signed a frame, their number and the day are
  * typed by a member who may approve designs; the others keep the frame with no signer. A signed
- * frame's steel never changes — a change makes a new frame — and archiving one is the approver's.
+ * frame's steel never changes — a change makes a new frame — its limits change only with a new
+ * signature, and archiving one is the approver's.
  */
 @Injectable()
 export class StudioSteelFramesService {
@@ -81,13 +82,12 @@ export class StudioSteelFramesService {
     body: SaveSteelFrame,
     act: Act,
   ): Promise<SteelFrameRow> {
-    const approver = mayApprove(roles);
-    if (body.signed !== undefined && !approver) throw approvalNeeded();
+    if (body.signed !== undefined && !mayApprove(roles)) throw approvalNeeded();
     const outcome = await this.frames.save(
       tenantId,
       frameId,
       version,
-      (stored) => changed(stored, body, approver),
+      (stored) => changed(stored, body),
       act,
     );
     if (outcome.outcome === 'saved') return rowWire(outcome.frame);
@@ -108,21 +108,23 @@ export class StudioSteelFramesService {
 
 /**
  * The columns a change sets on the frame as it stands. The limits its signer named go into the
- * frame's own `limits`, once.
+ * frame's own `limits`, once; on a signed frame only beside a new signature, so a signature never
+ * stands beside limits its signer did not sign.
  */
 function changed(
   stored: StoredSteelFrame,
   body: SaveSteelFrame,
-  approver: boolean,
 ): SteelFrameChange | SteelFrameRefused {
   const signed = stored.signedBy !== null;
   if (signed && body.frame !== undefined) return { outcome: 'signed' };
-  if (signed && body.limits !== undefined && !approver) return { outcome: 'needs-approval' };
+  if (signed && body.limits !== undefined && body.signed === undefined) {
+    return { outcome: 'signed-limits' };
+  }
   const frame = body.frame ?? stored.frame;
   return {
     name: body.name ?? stored.name,
     frame: body.limits === undefined ? frame : { ...frame, limits: body.limits },
-    signed: body.signed ?? null,
+    ...(body.signed === undefined ? {} : { signed: body.signed }),
   };
 }
 
@@ -142,7 +144,7 @@ function rowWire(row: StoredSteelFrame): SteelFrameRow {
 
 function approvalNeeded(): ForbiddenException {
   return new ForbiddenException(
-    'Only a member who may approve designs signs a frame, or changes or archives a signed one.',
+    'Only a member who may approve designs signs a frame or archives a signed one.',
   );
 }
 
@@ -158,6 +160,12 @@ function refused({ outcome }: SteelFrameRefused): Error {
       return new ContractException(
         STEEL_FRAME_SIGNED,
         'A signed frame’s steel never changes: keep the change as a new frame.',
+        HttpStatus.UNPROCESSABLE_ENTITY,
+      );
+    case 'signed-limits':
+      return new ContractException(
+        STEEL_FRAME_SIGNED,
+        'A signed frame’s limits change only with a new signature: send who signed them with them.',
         HttpStatus.UNPROCESSABLE_ENTITY,
       );
   }

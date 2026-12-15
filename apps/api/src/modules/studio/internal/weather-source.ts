@@ -1,13 +1,36 @@
-import type { Coordinate } from '@heliogrid/domain';
+import { type Coordinate, WEATHER_ROSE_SIDES } from '@heliogrid/domain';
 import { z } from 'zod';
 
 /**
  * The outside sources of a site's weather (`T-M05-005`), all free and keyless. Each is asked for a
  * PLACE — the pin rounded to a tenth of a degree, the only point that leaves us — answers one fact,
- * and REJECTS when it does not answer: the api keeps nothing then, and the fact stays unknown.
+ * and REJECTS when it does not answer: the api keeps nothing new then, and the fact stays as it
+ * stood — not known, or an answer kept before, shown with its day.
  */
 export const WEATHER_SOURCE_NAMES = ['nasa_power', 'noaa', 'meteostat', 'usgs'] as const;
 export type WeatherSourceName = (typeof WEATHER_SOURCE_NAMES)[number];
+export const isWeatherSourceName = (name: string): name is WeatherSourceName =>
+  WEATHER_SOURCE_NAMES.some((known) => known === name);
+
+/** Who keeps a station's record, as a fact names its source. */
+export const STATION_SOURCES = ['NOAA GSOD', 'NOAA GHCN-Daily', 'Meteostat'] as const;
+export type StationSource = (typeof STATION_SOURCES)[number];
+
+declare const placeBrand: unique symbol;
+/**
+ * The pin rounded to a tenth of a degree, about 11 km: the only point a source is asked for, and
+ * what its answer is kept by. Made by `placeOf` alone, so the exact pin cannot be sent by mistake.
+ */
+export type Place = Coordinate & { readonly [placeBrand]: true };
+
+const PLACE_STEPS = 10;
+export function placeOf(pin: Coordinate): Place {
+  // `+ 0` turns -0 into 0, so a place has one key.
+  return {
+    latitude: Math.round(pin.latitude * PLACE_STEPS) / PLACE_STEPS + 0,
+    longitude: Math.round(pin.longitude * PLACE_STEPS) / PLACE_STEPS + 0,
+  } as Place;
+}
 
 /** Half a place's diagonal: a pin lies at most this far from its place. */
 const PLACE_SLACK_KM = 8;
@@ -21,11 +44,10 @@ const record = z.object({ value: z.number(), day }).nullable();
 export type DayRecord = z.infer<typeof record>;
 
 /** One side of the wind rose: its share of the hours, %, and the mean speed from it, m/s. */
-const ROSE_SIDES = 16;
 const roseSchema = z.object({
   sides: z
     .array(z.object({ deg: z.number(), share: z.number(), meanMs: z.number() }))
-    .length(ROSE_SIDES),
+    .length(WEATHER_ROSE_SIDES),
 });
 
 /**
@@ -33,8 +55,7 @@ const roseSchema = z.object({
  * the wettest day in mm, the air in °C, the snow in cm.
  */
 const stationSchema = z.object({
-  /** Who keeps the record: `NOAA GSOD`, `NOAA GHCN-Daily`, `Meteostat`. */
-  source: z.string(),
+  source: z.enum(STATION_SOURCES),
   name: z.string(),
   latitude: z.number(),
   longitude: z.number(),
@@ -54,9 +75,12 @@ const quakeSchema = z.object({
   longitude: z.number(),
 });
 
-/** A source's answer as `site_weather` keeps it: the place's, never the pin's. */
+/**
+ * A source's answer as `site_weather` keeps it: the place's, never the pin's. A list is empty where
+ * the source holds nothing near; a wind rose always has its sixteen sides.
+ */
 export const keptAnswerSchema = z.discriminatedUnion('fact', [
-  z.object({ fact: z.literal('wind_rose'), value: roseSchema.nullable() }),
+  z.object({ fact: z.literal('wind_rose'), value: roseSchema }),
   z.object({ fact: z.literal('stations'), value: z.array(stationSchema) }),
   z.object({ fact: z.literal('quakes'), value: z.array(quakeSchema) }),
 ]);
@@ -68,18 +92,40 @@ export type KeptQuake = z.infer<typeof quakeSchema>;
 export interface WeatherSource {
   readonly name: WeatherSourceName;
   /** What the source holds for a place. */
-  ask(place: Coordinate, now: Date): Promise<KeptAnswer>;
+  ask(place: Place, now: Date): Promise<KeptAnswer>;
 }
 
 /** The sources a place is asked of; none under TEST, where no suite may reach a third party. */
 export const WEATHER_SOURCES = Symbol('WEATHER_SOURCES');
 
-/** A source that does not answer in this long is not waited for: the fact waits for the next view. */
-const ASK_TIMEOUT_MS = 30_000;
+/** A station a source lists but holds no file for, left out of its answer: the service logs it. */
+export type StationSkipped = (skipped: {
+  readonly source: string;
+  readonly station: string;
+  readonly reason: string;
+}) => void;
 
 /**
- * One outbound ask of a weather source or one of its files; any answer but a 2xx rejects. `timeoutMs`
- * holds the body too, so a file is given time to arrive whole.
+ * A source that does not answer in this long is not waited for: the fact waits for a view after the
+ * service's pause for a failed source.
+ */
+const ASK_TIMEOUT_MS = 30_000;
+
+/** An answer of a weather source that was not a 2xx. */
+export class SourceRefused extends Error {
+  constructor(
+    readonly host: string,
+    readonly status: number,
+  ) {
+    super(`${host} answered ${status}`);
+  }
+}
+
+const NOT_FOUND = 404;
+
+/**
+ * One outbound ask of a weather source or one of its files; any answer but a 2xx rejects with
+ * `SourceRefused`. `timeoutMs` holds the body too, so a file is given time to arrive whole.
  */
 export async function askOf(
   address: string,
@@ -88,8 +134,31 @@ export async function askOf(
 ): Promise<Response> {
   // biome-ignore lint/style/noRestrictedGlobals: an outbound call to a public weather service, not our wire; no typed client exists for it
   const answer = await fetch(address, { headers, signal: AbortSignal.timeout(timeoutMs) });
-  if (!answer.ok) throw new Error(`${new URL(address).host} answered ${answer.status}`);
+  if (!answer.ok) throw new SourceRefused(new URL(address).host, answer.status);
   return answer;
+}
+
+/**
+ * Each station read in turn, one ask at a time. One the source lists but holds no file for (404) is
+ * left out and told to `skipped`; a timeout or any other failure fails the whole ask, so an answer
+ * missing a station that could still answer is never kept for a year.
+ */
+export async function stationsRead<S extends { readonly name: string }>(
+  source: StationSource,
+  stations: readonly S[],
+  read: (station: S) => Promise<KeptStation>,
+  skipped: StationSkipped,
+): Promise<KeptStation[]> {
+  const value: KeptStation[] = [];
+  for (const station of stations) {
+    try {
+      value.push(await read(station));
+    } catch (error) {
+      if (!(error instanceof SourceRefused) || error.status !== NOT_FOUND) throw error;
+      skipped({ source, station: station.name, reason: error.message });
+    }
+  }
+  return value;
 }
 
 /** `YYYY-MM-DD`. */
@@ -103,6 +172,7 @@ export const toTenth = (value: number) => Math.round(value * TENTHS) / TENTHS;
 
 const KNOT_MS = 0.514444;
 export const knotsToMs = (knots: number) => knots * KNOT_MS;
+export const msToKnots = (ms: number) => ms / KNOT_MS;
 
 const MM_A_CM = 10;
 export const mmToCm = (mm: number) => mm / MM_A_CM;
@@ -116,7 +186,10 @@ export function measured(text: string | undefined, most: number, missing?: numbe
   return value;
 }
 
-/** Snow lies for days: a depth is not a record unless the day before or after held half of it. */
+/**
+ * Snow lies for days: a depth is not a record unless the reading before or after it — the day
+ * before or after where none is missing — held half of it.
+ */
 export const steadySnow = (value: number, neighbour: number) => 2 * neighbour >= value;
 
 /**
@@ -148,8 +221,8 @@ export function recordOf(
 export type BackedBy = (record: number, next: number) => boolean;
 
 /**
- * A gust or a wettest day stands alone by nature, so no neighbouring day can back it: one more than
- * this many times the station's next record on another day is a broken reading (Yokosuka's 99.7 m/s
+ * A gust or a wettest day stands alone by nature, so no neighbouring day can back it: a record whose
+ * next record on another day is under this share of it is a broken reading (Yokosuka's 99.7 m/s
  * beside its 49.3).
  */
 const RUNNER_UP_SHARE = 0.6;

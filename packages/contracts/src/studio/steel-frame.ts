@@ -108,7 +108,7 @@ const limitsShape = {
   ground: z.string().min(1).max(STEEL_GRADE_MAX).optional(),
   edgeStrip: z.boolean().optional(),
 };
-/** What a frame's own source names (`SteelLimits`): a company's frame is signed up to these (`E21`). */
+/** What a frame's own source names (`SteelLimits`): a company's frame is signed up to these. */
 export const steelLimitsSchema = z.object(limitsShape).passthrough();
 
 const screws = wholeWithin(STEEL_RAILLESS_SCREWS);
@@ -231,9 +231,15 @@ const READY_BLOCKS = {
 } as const satisfies Partial<Record<(typeof STEEL_READY)[number], keyof SteelFrame>>;
 const hasBlock = (ready: string): ready is keyof typeof READY_BLOCKS => ready in READY_BLOCKS;
 
-/** An issue for a frame that lacks the block its ready name asks, at `path`. */
+/**
+ * An issue for a frame that lacks the block its ready name asks, at `path`. It reads only the ready
+ * name and the blocks, so a company's frame, which has no `id`, is checked too.
+ */
 export function readyBlockChecked(
-  frame: z.output<typeof steelFrameSchema>,
+  frame: Pick<
+    z.output<typeof steelFrameSchema>,
+    'ready' | (typeof READY_BLOCKS)[keyof typeof READY_BLOCKS]
+  >,
   ctx: z.RefinementCtx,
   path: (string | number)[],
 ): void {
