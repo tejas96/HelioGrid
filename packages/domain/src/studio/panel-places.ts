@@ -11,6 +11,8 @@ import type { StudioPanels } from './panels';
 export interface PanelsMove {
   readonly place: (point: GroundPoint) => GroundPoint;
   readonly turnDeg: number;
+  /** How far a length measured on the roof grows, as when a first true length sizes it; absent: 1. */
+  readonly lengthBy?: number;
 }
 
 /** A row's direction, kept from 0 up to 360. */

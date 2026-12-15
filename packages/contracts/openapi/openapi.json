@@ -250799,12 +250799,7 @@
                                     "additionalProperties": false
                                   },
                                   "purlins": {
-                                    "type": "number",
-                                    "enum": [
-                                      2,
-                                      3,
-                                      4
-                                    ]
+                                    "type": "number"
                                   },
                                   "clampShare": {
                                     "type": "object",
@@ -251034,13 +251029,7 @@
                                         "type": "object",
                                         "properties": {
                                           "d": {
-                                            "type": "number",
-                                            "enum": [
-                                              8,
-                                              10,
-                                              12,
-                                              16
-                                            ]
+                                            "type": "number"
                                           },
                                           "long": {
                                             "type": "number",
@@ -251079,13 +251068,7 @@
                                         "type": "object",
                                         "properties": {
                                           "d": {
-                                            "type": "number",
-                                            "enum": [
-                                              8,
-                                              10,
-                                              12,
-                                              16
-                                            ]
+                                            "type": "number"
                                           },
                                           "long": {
                                             "type": "number",
@@ -251124,13 +251107,7 @@
                                         "type": "object",
                                         "properties": {
                                           "d": {
-                                            "type": "number",
-                                            "enum": [
-                                              8,
-                                              10,
-                                              12,
-                                              16
-                                            ]
+                                            "type": "number"
                                           },
                                           "long": {
                                             "type": "number",
@@ -251169,13 +251146,7 @@
                                         "type": "object",
                                         "properties": {
                                           "d": {
-                                            "type": "number",
-                                            "enum": [
-                                              8,
-                                              10,
-                                              12,
-                                              16
-                                            ]
+                                            "type": "number"
                                           },
                                           "long": {
                                             "type": "number",
@@ -251214,13 +251185,7 @@
                                         "type": "object",
                                         "properties": {
                                           "d": {
-                                            "type": "number",
-                                            "enum": [
-                                              8,
-                                              10,
-                                              12,
-                                              16
-                                            ]
+                                            "type": "number"
                                           },
                                           "long": {
                                             "type": "number",
@@ -251259,13 +251224,7 @@
                                         "type": "object",
                                         "properties": {
                                           "d": {
-                                            "type": "number",
-                                            "enum": [
-                                              8,
-                                              10,
-                                              12,
-                                              16
-                                            ]
+                                            "type": "number"
                                           },
                                           "long": {
                                             "type": "number",
@@ -251304,13 +251263,7 @@
                                         "type": "object",
                                         "properties": {
                                           "d": {
-                                            "type": "number",
-                                            "enum": [
-                                              8,
-                                              10,
-                                              12,
-                                              16
-                                            ]
+                                            "type": "number"
                                           },
                                           "long": {
                                             "type": "number",
@@ -251349,13 +251302,7 @@
                                         "type": "object",
                                         "properties": {
                                           "d": {
-                                            "type": "number",
-                                            "enum": [
-                                              8,
-                                              10,
-                                              12,
-                                              16
-                                            ]
+                                            "type": "number"
                                           },
                                           "long": {
                                             "type": "number",
@@ -251427,8 +251374,8 @@
                                         "maximum": 20
                                       },
                                       "braceEvery": {
-                                        "type": "number",
-                                        "minimum": 0,
+                                        "type": "integer",
+                                        "minimum": 1,
                                         "maximum": 20
                                       },
                                       "splitGapM": {
@@ -251454,7 +251401,7 @@
                                       "sawRestMm": {
                                         "type": "number",
                                         "minimum": 0,
-                                        "maximum": 20
+                                        "maximum": 100
                                       },
                                       "headRoomM": {
                                         "type": "number",
@@ -251465,6 +251412,27 @@
                                         "type": "number",
                                         "minimum": 0,
                                         "maximum": 20
+                                      },
+                                      "footClearM": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 20
+                                      },
+                                      "endShareMost": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 0.5
+                                      },
+                                      "pieceLeastM": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 20
+                                      },
+                                      "walkUnderFreeM": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 20,
+                                        "nullable": true
                                       }
                                     },
                                     "required": [
@@ -251497,6 +251465,37 @@
                                     "nullable": true
                                   },
                                   "barM": {
+                                    "type": "object",
+                                    "properties": {
+                                      "metres": {
+                                        "type": "number",
+                                        "minimum": 1,
+                                        "maximum": 16
+                                      },
+                                      "setBy": {
+                                        "type": "string",
+                                        "enum": [
+                                          "system",
+                                          "person"
+                                        ]
+                                      },
+                                      "tier": {
+                                        "type": "string",
+                                        "enum": [
+                                          "measured",
+                                          "derived",
+                                          "estimated",
+                                          "assumed"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "metres",
+                                      "setBy"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "carryM": {
                                     "type": "object",
                                     "properties": {
                                       "metres": {
@@ -251970,13 +251969,7 @@
                                               "type": "object",
                                               "properties": {
                                                 "d": {
-                                                  "type": "number",
-                                                  "enum": [
-                                                    8,
-                                                    10,
-                                                    12,
-                                                    16
-                                                  ]
+                                                  "type": "number"
                                                 },
                                                 "long": {
                                                   "type": "number",
@@ -253404,7 +253397,7 @@
                                 ],
                                 "additionalProperties": true
                               },
-                              "maxItems": 100
+                              "maxItems": 99
                             },
                             "pergolas": {
                               "type": "array",
@@ -253412,8 +253405,7 @@
                                 "type": "object",
                                 "properties": {
                                   "id": {
-                                    "type": "string",
-                                    "pattern": "^g(?:[1-9]|[1-4]\\d|50)$"
+                                    "type": "string"
                                   },
                                   "rows": {
                                     "type": "array",
@@ -253421,7 +253413,7 @@
                                       "type": "string",
                                       "format": "uuid"
                                     },
-                                    "maxItems": 40
+                                    "maxItems": 60
                                   },
                                   "posts": {
                                     "type": "array",
@@ -257418,12 +257410,7 @@
                                   "additionalProperties": false
                                 },
                                 "purlins": {
-                                  "type": "number",
-                                  "enum": [
-                                    2,
-                                    3,
-                                    4
-                                  ]
+                                  "type": "number"
                                 },
                                 "clampShare": {
                                   "type": "object",
@@ -257653,13 +257640,7 @@
                                       "type": "object",
                                       "properties": {
                                         "d": {
-                                          "type": "number",
-                                          "enum": [
-                                            8,
-                                            10,
-                                            12,
-                                            16
-                                          ]
+                                          "type": "number"
                                         },
                                         "long": {
                                           "type": "number",
@@ -257698,13 +257679,7 @@
                                       "type": "object",
                                       "properties": {
                                         "d": {
-                                          "type": "number",
-                                          "enum": [
-                                            8,
-                                            10,
-                                            12,
-                                            16
-                                          ]
+                                          "type": "number"
                                         },
                                         "long": {
                                           "type": "number",
@@ -257743,13 +257718,7 @@
                                       "type": "object",
                                       "properties": {
                                         "d": {
-                                          "type": "number",
-                                          "enum": [
-                                            8,
-                                            10,
-                                            12,
-                                            16
-                                          ]
+                                          "type": "number"
                                         },
                                         "long": {
                                           "type": "number",
@@ -257788,13 +257757,7 @@
                                       "type": "object",
                                       "properties": {
                                         "d": {
-                                          "type": "number",
-                                          "enum": [
-                                            8,
-                                            10,
-                                            12,
-                                            16
-                                          ]
+                                          "type": "number"
                                         },
                                         "long": {
                                           "type": "number",
@@ -257833,13 +257796,7 @@
                                       "type": "object",
                                       "properties": {
                                         "d": {
-                                          "type": "number",
-                                          "enum": [
-                                            8,
-                                            10,
-                                            12,
-                                            16
-                                          ]
+                                          "type": "number"
                                         },
                                         "long": {
                                           "type": "number",
@@ -257878,13 +257835,7 @@
                                       "type": "object",
                                       "properties": {
                                         "d": {
-                                          "type": "number",
-                                          "enum": [
-                                            8,
-                                            10,
-                                            12,
-                                            16
-                                          ]
+                                          "type": "number"
                                         },
                                         "long": {
                                           "type": "number",
@@ -257923,13 +257874,7 @@
                                       "type": "object",
                                       "properties": {
                                         "d": {
-                                          "type": "number",
-                                          "enum": [
-                                            8,
-                                            10,
-                                            12,
-                                            16
-                                          ]
+                                          "type": "number"
                                         },
                                         "long": {
                                           "type": "number",
@@ -257968,13 +257913,7 @@
                                       "type": "object",
                                       "properties": {
                                         "d": {
-                                          "type": "number",
-                                          "enum": [
-                                            8,
-                                            10,
-                                            12,
-                                            16
-                                          ]
+                                          "type": "number"
                                         },
                                         "long": {
                                           "type": "number",
@@ -258046,8 +257985,8 @@
                                       "maximum": 20
                                     },
                                     "braceEvery": {
-                                      "type": "number",
-                                      "minimum": 0,
+                                      "type": "integer",
+                                      "minimum": 1,
                                       "maximum": 20
                                     },
                                     "splitGapM": {
@@ -258073,7 +258012,7 @@
                                     "sawRestMm": {
                                       "type": "number",
                                       "minimum": 0,
-                                      "maximum": 20
+                                      "maximum": 100
                                     },
                                     "headRoomM": {
                                       "type": "number",
@@ -258084,6 +258023,27 @@
                                       "type": "number",
                                       "minimum": 0,
                                       "maximum": 20
+                                    },
+                                    "footClearM": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 20
+                                    },
+                                    "endShareMost": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 0.5
+                                    },
+                                    "pieceLeastM": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 20
+                                    },
+                                    "walkUnderFreeM": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 20,
+                                      "nullable": true
                                     }
                                   },
                                   "required": [
@@ -258116,6 +258076,37 @@
                                   "nullable": true
                                 },
                                 "barM": {
+                                  "type": "object",
+                                  "properties": {
+                                    "metres": {
+                                      "type": "number",
+                                      "minimum": 1,
+                                      "maximum": 16
+                                    },
+                                    "setBy": {
+                                      "type": "string",
+                                      "enum": [
+                                        "system",
+                                        "person"
+                                      ]
+                                    },
+                                    "tier": {
+                                      "type": "string",
+                                      "enum": [
+                                        "measured",
+                                        "derived",
+                                        "estimated",
+                                        "assumed"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "metres",
+                                    "setBy"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "carryM": {
                                   "type": "object",
                                   "properties": {
                                     "metres": {
@@ -258589,13 +258580,7 @@
                                             "type": "object",
                                             "properties": {
                                               "d": {
-                                                "type": "number",
-                                                "enum": [
-                                                  8,
-                                                  10,
-                                                  12,
-                                                  16
-                                                ]
+                                                "type": "number"
                                               },
                                               "long": {
                                                 "type": "number",
@@ -260023,7 +260008,7 @@
                               ],
                               "additionalProperties": true
                             },
-                            "maxItems": 100
+                            "maxItems": 99
                           },
                           "pergolas": {
                             "type": "array",
@@ -260031,8 +260016,7 @@
                               "type": "object",
                               "properties": {
                                 "id": {
-                                  "type": "string",
-                                  "pattern": "^g(?:[1-9]|[1-4]\\d|50)$"
+                                  "type": "string"
                                 },
                                 "rows": {
                                   "type": "array",
@@ -260040,7 +260024,7 @@
                                     "type": "string",
                                     "format": "uuid"
                                   },
-                                  "maxItems": 40
+                                  "maxItems": 60
                                 },
                                 "posts": {
                                   "type": "array",

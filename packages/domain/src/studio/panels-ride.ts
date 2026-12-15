@@ -1,6 +1,6 @@
 import type { StudioDocument } from './document';
 import type { GroundPoint } from './ground';
-import { clockwiseDegOf, movedWith, roofRidesOf } from './objects-ride';
+import { roofMovesOf } from './objects-ride';
 import { type PanelsMove, panelsPlaced } from './panel-places';
 import type { StudioPanels } from './panels';
 
@@ -20,16 +20,48 @@ export function panelsRiding(before: StudioDocument, after: StudioDocument): Stu
   const { panels } = after;
   if (panels === undefined || panels !== before.panels || before.roofs === after.roofs)
     return after;
-  const moves = new Map<string, PanelsMove>();
-  for (const [id, move] of roofRidesOf(before, after)) {
-    if (move === 'gone') continue;
-    moves.set(id, {
-      place: (point) => movedWith(point, move),
-      turnDeg: clockwiseDegOf(move),
-    });
-  }
+  const moves = roofMovesOf(before, after);
   if (moves.size === 0) return after;
   return { ...after, panels: panelsPlaced(panels, (id) => moves.get(id)) };
+}
+
+/**
+ * How what stands on `roofs`, by id, goes when a first true length stretches them: each point placed
+ * by `scaled`, and each length on them grown as far.
+ */
+export function sizedMoveOn(
+  roofs: ReadonlySet<string>,
+  scaled: (point: GroundPoint) => GroundPoint,
+): (roofId: string) => PanelsMove | undefined {
+  const from = scaled({ east: 0, north: 0 });
+  const to = scaled({ east: 1, north: 0 });
+  const move: PanelsMove = {
+    place: scaled,
+    turnDeg: 0,
+    lengthBy: Math.hypot(to.east - from.east, to.north - from.north),
+  };
+  return (id) => (roofs.has(id) ? move : undefined);
+}
+
+/**
+ * A tidy's filter of each list, and whether it dropped anything at all: a tidy that drops nothing
+ * hands back the very same design.
+ */
+export function tidying() {
+  let dropped = false;
+  return {
+    /** The items that stand. */
+    only: <Item>(items: readonly Item[], stands: (item: Item) => boolean): readonly Item[] => {
+      const left = items.filter(stands);
+      if (left.length !== items.length) dropped = true;
+      return left;
+    },
+    /** Something other than a list's item was dropped. */
+    drop: () => {
+      dropped = true;
+    },
+    dropped: () => dropped,
+  };
 }
 
 /**
@@ -43,8 +75,7 @@ export function panelsSizedWith(
 ): StudioDocument {
   const { panels } = document;
   if (panels === undefined || roofs.size === 0) return document;
-  const move: PanelsMove = { place: scaled, turnDeg: 0 };
-  return { ...document, panels: panelsPlaced(panels, (id) => (roofs.has(id) ? move : undefined)) };
+  return { ...document, panels: panelsPlaced(panels, sizedMoveOn(roofs, scaled)) };
 }
 
 /**
@@ -59,15 +90,10 @@ export function panelsTidied(document: StudioDocument): StudioDocument {
   const onRoof = (item: { readonly on: string }) => roofs.has(item.on);
   const ofKind = (item: { readonly on: string; readonly kind: string }) =>
     onRoof(item) && kinds.has(item.kind);
-  let changed = false;
-  const only = <Item>(items: readonly Item[], stands: (item: Item) => boolean): readonly Item[] => {
-    const left = items.filter(stands);
-    if (left.length !== items.length) changed = true;
-    return left;
-  };
+  const { only, drop, dropped } = tidying();
   const setups = only(panels.setups, ofKind).map((setup) => {
     if (setup.levelWith === undefined || roofs.has(setup.levelWith)) return setup;
-    changed = true;
+    drop();
     const { levelWith: _gone, ...rest } = setup;
     return rest;
   });
@@ -84,7 +110,7 @@ export function panelsTidied(document: StudioDocument): StudioDocument {
       rods: only(safety.rods, onRoof),
     },
   };
-  return changed ? { ...document, panels: kept } : document;
+  return dropped() ? { ...document, panels: kept } : document;
 }
 
 /** Whether the panels hold anything of their place: a site moved away clears them then. */

@@ -15,8 +15,9 @@ or {
     includes "ClockTime",
     includes "SteelFrameId",
     includes "PartId",
-    includes "WalkId"
+    includes "WalkId",
+    includes "PergolaId"
   },
-  $type <: r"(?s)(?:MarketCode|PackVersion|Freshness|SignOff|ObservationWindow|MinorUnits|BasisPoints|ClockTime|SteelFrameId|PartId|WalkId)\b.*",
+  $type <: r"(?s)(?:MarketCode|PackVersion|Freshness|SignOff|ObservationWindow|MinorUnits|BasisPoints|ClockTime|SteelFrameId|PartId|WalkId|PergolaId)\b.*",
   register_diagnostic(span=$cast, message="A brand is never obtained by a cast — call its constructor in packages/domain instead.")
 }

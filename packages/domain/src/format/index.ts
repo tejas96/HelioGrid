@@ -192,13 +192,15 @@ export {
   type SignOffRecord,
   signOffOf,
 } from './sign-off';
-export type {
-  SteelBoltStart,
-  SteelHeightBand,
-  SteelMarketFacts,
-  SteelSectionFact,
-  SteelTorqueRow,
-  WalkwayRule,
+export {
+  STEEL_FACT_GROUPS,
+  type SteelBoltStart,
+  type SteelFactGroup,
+  type SteelHeightBand,
+  type SteelMarketFacts,
+  type SteelSectionFact,
+  type SteelTorqueRow,
+  type WalkwayRule,
 } from './steel-facts';
 export { PHASE_COUNT, SUPPLY_PHASES, type SupplyPhase } from './supply-phase';
 export { packOnTenantTime } from './tenant-pack';
@@ -225,6 +227,7 @@ export {
   type StageLabel,
   stageLabel,
 } from './vocabulary';
+export { LADDER_GUARD_ISO, ladderGuardOf } from './walkway-rules';
 export {
   calendarDayAfter,
   localDate,

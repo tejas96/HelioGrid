@@ -13,6 +13,7 @@ import {
   rowSplit,
   rowsAdded,
   rowsGone,
+  rowsLetGo,
   rowsMoved,
   snapReachM,
 } from '@heliogrid/domain';
@@ -150,7 +151,11 @@ export function rowHandMoves(context: HandContext): {
       setHeld(null);
       if (now === null || !keeps) return;
       wanted.current = now.wanted;
-      const changed = now.row !== row && ready !== null && keepAll(ready.allAt(now.row));
+      // A row pulled at its first end takes its steel along, measured again from its new first edge.
+      const changed =
+        now.row !== row &&
+        ready !== null &&
+        commit((at) => rowsLetGo(at, ready.allAt(now.row), ready.lay));
       if (changed) dispatch({ type: 'row_moved', measured: now.grip === 'move' });
       says(now.stop);
     },

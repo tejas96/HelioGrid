@@ -7,7 +7,7 @@ import { rowsWithout } from './panel-rows-cut';
 import type { PanelRow, StudioPanels } from './panels';
 import { PANEL_ROWS_MAX, panelsOf } from './panels-edit';
 import { objectKindOf, type SiteObject } from './site-objects';
-import { pieceFromM, type RowPiece, steelSplit } from './steel-follow';
+import { type RowPiece, rowPiecesOf, steelSplit } from './steel-follow';
 
 /**
  * Panels that no longer fit (`T-M05-004`, S28, G12): the roof or a thing changed after they were
@@ -140,10 +140,7 @@ function rowsAfterCut(
       ...each,
       id: i === 0 ? row.id : newId(),
     }));
-    cuts.push({
-      parent: row,
-      pieces: left.map((piece) => ({ row: piece, fromM: pieceFromM(row, piece, lay) })),
-    });
+    cuts.push({ parent: row, pieces: rowPiecesOf(row, left, lay) });
     return left;
   });
   return { rows, cuts };
@@ -151,8 +148,8 @@ function rowsAfterCut(
 
 /**
  * *Take out 2*: the design without the panels that no longer fit, and with `more` in their place
- * (*Place 2 elsewhere*); `null` past the most rows a design holds. Each piece of a row keeps the steel
- * that stands on it (`steel-follow.ts`).
+ * (*Place 2 elsewhere*); `null` past the most rows a design holds, or a pergola over them. Each piece
+ * of a row keeps the steel that stands on it (`steel-follow.ts`).
  */
 export function panelsTakenOut(
   document: StudioDocument,
@@ -166,7 +163,10 @@ export function panelsTakenOut(
   const rows = [...cut.rows, ...more];
   if (rows.length > PANEL_ROWS_MAX) return null;
   const taken: StudioDocument = { ...document, panels: { ...panels, rows } };
-  return cut.cuts.reduce((at, { parent, pieces }) => steelSplit(at, parent, pieces), taken);
+  return cut.cuts.reduce<StudioDocument | null>(
+    (at, { parent, pieces }) => (at === null ? null : steelSplit(at, parent, pieces)),
+    taken,
+  );
 }
 
 /** How many panels *Take out* takes: both sides of a tent go together. */

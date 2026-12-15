@@ -106,10 +106,16 @@ export interface SteelHand {
 
 /** A panel row that has steel. */
 export interface SteelRow {
-  /** The panel row, by id. */
+  /**
+   * The panel row, by id. A row a hand changed stays when its panel row is gone, until the Structure
+   * step names it and drops it (`steelTidied`).
+   */
   readonly row: string;
   readonly frame: SteelFrameId;
-  /** `laidOf` the row when its steel was last in step with it (§6). */
+  /**
+   * `laidOf` the row when its steel was last in step with it: a row whose panels give another sum
+   * changed while the steel was away, and the Structure step names it.
+   */
   readonly laid: string;
   readonly hand?: SteelHand;
 }
@@ -185,7 +191,7 @@ const CM = 100;
 const MM = 1_000;
 
 /**
- * A short sum of a row's panels (§5, §6): the steel of a row whose panels no longer give the same
+ * A short sum of a row's panels (`T-M05-005`): the steel of a row whose panels no longer give the same
  * sum changed while a person was away. The text `v1|<across>x<up>|<way>|<form>|<hold>|<tilt to
  * 0.5°>|<low edge in cm>|<gap in mm>|<long side>x<short side in mm>|<filled cells>`, hashed with
  * 64-bit FNV-1a over UTF-8, in base 36, padded with 0 to 12 characters and cut to its last 12. How it

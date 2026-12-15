@@ -1,6 +1,7 @@
 import type { Roof, StudioDocument } from './document';
 import type { GroundPoint } from './ground';
 import { objectsOf } from './objects-edit';
+import type { PanelsMove } from './panel-places';
 import { stepOf } from './picture-places';
 import type { SiteObject } from './site-objects';
 
@@ -89,6 +90,22 @@ export function roofRidesOf(
     if (there === roof) continue;
     const move = roofMoveOf(roof, there);
     if (move !== null) moves.set(roof.id, move);
+  }
+  return moves;
+}
+
+/**
+ * How what stands on each roof that moved whole goes with it, by id: its points, and its turn. A
+ * roof gone, reshaped or still has none. The panels and the steel ride by it alike.
+ */
+export function roofMovesOf(
+  before: StudioDocument,
+  after: StudioDocument,
+): ReadonlyMap<string, PanelsMove> {
+  const moves = new Map<string, PanelsMove>();
+  for (const [id, move] of roofRidesOf(before, after)) {
+    if (move === 'gone') continue;
+    moves.set(id, { place: (point) => movedWith(point, move), turnDeg: clockwiseDegOf(move) });
   }
   return moves;
 }

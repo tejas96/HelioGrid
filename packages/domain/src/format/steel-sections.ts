@@ -1,8 +1,8 @@
 import type { SteelSectionFact } from './steel-facts';
 
 /**
- * `T-M05-005` — the sections the steel comes in, and their kilos a metre (§7.4, decision 17): the maker
- * reads each weight here, never from an outline formula. Each line is checked against the maker's own
+ * `T-M05-005` — the sections the steel comes in, and their kilos a metre: the maker reads each weight
+ * here, never from an outline formula. Each line is checked against the maker's own
  * printed table before a pack carries it; a line that differs takes the maker's number.
  */
 

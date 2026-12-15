@@ -3,9 +3,9 @@ import { STEEL_SECTIONS } from './steel-sections';
 import { WALKWAY_RULES } from './walkway-rules';
 
 /**
- * `T-M05-005` — the start values of the steel (§7.4, §7.6 of the Structure plan), each with the source
- * the plan names for it. A value marked *ours, confirm* is the product's own start: no public number
- * was found, and an installer and an engineer confirm it before the Structure step ships.
+ * `T-M05-005` — the start values of the steel, each group with its source (`sources`, which the app
+ * shows). A value marked *ours, confirm* is the product's own start: no public number was found, and
+ * an installer and an engineer confirm it before the Structure step ships.
  */
 
 /** Hot-dip zinc grade 8.8, the joints' usual bolt; aluminium clamps take SS-304 (MNRE). */
@@ -29,8 +29,8 @@ export const STEEL_FACTS_DEFAULT: SteelMarketFacts = {
   // MNRE: past 3 m a sag rod; UPNEDA's lists give 2.4 to 2.9 m.
   spanM: { low: 2.5, walkUnder: 3 },
   sagRodMm: 12,
-  // Unirac, IronRidge: at most a third.
-  endShare: { start: 0.2, most: 1 / 3 },
+  // A fifth of a span; its most is the rule `endShareMost`.
+  endShare: { start: 0.2 },
   // Jinko, LONGi manuals (the panel's own manual wins); 16 Nm is the one value Jinko, LONGi and K2 share.
   clamp: { share: 0.25, slackMm: 50, torqueNm: 16 },
   foot: {
@@ -97,8 +97,8 @@ export const STEEL_FACTS_DEFAULT: SteelMarketFacts = {
   beamOverThing: 'box80x40',
   // MNRE 3.12 i; how many and how heavy only from the frame maker's table or the engineer.
   weights: { concrete: 'M25', airMm: { least: 70, most: 150 } },
-  // APL Apollo, Tata; DeWalt, Bosch. No piece shorter than 0.50 m: ours, confirm.
-  bar: { m: 6, sawMm: 3, pieceLeastM: 0.5 },
+  // APL Apollo, Tata; DeWalt, Bosch.
+  bar: { m: 6, sawMm: 3 },
   // Steel 20 m: ours, confirm. Renusol 12 m, Unirac 12.2 m, K2 15 m.
   heatGap: { steelM: 20, aluminiumM: 12, gapMm: 30 },
   // MNRE 3.12 ii; K2, Schletter.
@@ -107,11 +107,11 @@ export const STEEL_FACTS_DEFAULT: SteelMarketFacts = {
   sheetPurlinsM: 1.4,
   // Roofs fall 1 in 80 to 1 in 100: one source, confirm.
   fallIn: 100,
-  // Panels' own number for a person; a foot is not a person.
-  clearM: { person: 0.5, foot: 0.05 },
+  // The Panels step's own number for a person; a foot's is the rule `footClearM`.
+  clearM: { person: 0.5 },
   // Ours, confirm: no public number was found.
   cleaningReachM: 2.4,
-  // ISO 14122-2 for occasional use, and AS 1657; past 30 days a year and 2 hours a day, 0.80 m.
+  // ISO 14122-2 for occasional use, and AS 1657; past 30 days a year or 2 hours a day, 0.80 m.
   walkway: { widthM: 0.6, busyWidthM: 0.8, busy: { days: 30, hours: 2 }, rule: null },
   // 1,800 kg a cubic metre: ours, confirm.
   soilKgM2Per10Cm: 180,
@@ -128,15 +128,57 @@ export const STEEL_FACTS_DEFAULT: SteelMarketFacts = {
     sawRestMm: 20, // ours, confirm
     headRoomM: 2.1, // ISO 14122-2
     lowEdgeM: 0.6, // MNRE 318/17/2024, page 27 (3.12 iii h says 500 mm for one upright row: the larger stands)
+    footClearM: 0.05, // a foot is not a person: ours, confirm
+    endShareMost: 1 / 3, // Unirac, IronRidge
+    pieceLeastM: 0.5, // ours, confirm
+    walkUnderFreeM: null, // no subsidy rule asks one
   },
   // Ours, confirm.
   tieFromWindMs: 44,
+  sources: {
+    spanM: 'MNRE 318/17/2024: past 3 m a sag rod; UPNEDA lists give 2.4 to 2.9 m',
+    sagRodMm: 'MNRE 318/17/2024',
+    endShare: 'Unirac, IronRidge: at most a third; a fifth to start is ours, confirm',
+    clamp: 'Jinko and LONGi manuals (the panel’s own manual wins); 16 Nm suits Jinko, LONGi and K2',
+    foot: 'MNRE 318/17/2024 for the block, its J-bolts and anchors at least 100 mm long; SELCO for the depth in a slab, one source, confirm; tied bars, a raised block, a bare plate, the other blocks and the days to cure: ours, confirm',
+    slots: 'Ours, confirm',
+    bolts:
+      'MNRE 318/17/2024 for sizes, grade and finish; the leg to its plate and the panel’s own bolts: ours, confirm',
+    coat: 'MNRE took ZAM in on 19 May 2026 (IS 18513), four news reports: confirm',
+    zinc: 'IS 4759: 460 g/m² (64 µm) for steel of 2 to 5 mm; NISE asks 80 µm, SECI 120',
+    weld: 'MNRE’s list (IS 822); its size and a dye test: ours, confirm',
+    shield: 'Off: no rule of this market asks one',
+    beamOverThing: 'Ours, confirm: an engineer looks at each one',
+    weights:
+      'MNRE 318/17/2024, 3.12 i; how many and how heavy only from the frame maker’s table or the engineer',
+    bar: 'APL Apollo, Tata; DeWalt, Bosch',
+    heatGap: 'Renusol 12 m, Unirac 12.2 m, K2 15 m for aluminium; 20 m of steel: ours, confirm',
+    sheetRail: 'MNRE 318/17/2024, 3.12 ii; K2, Schletter',
+    sheetPurlinsM: 'IS 12093: at most 1.6 to 2.0 m',
+    fallIn: 'Roofs fall 1 in 80 to 1 in 100: one source, confirm',
+    clearM: 'The Panels step’s own number for a person',
+    cleaningReachM: 'Ours, confirm: no public number was found',
+    walkway: 'ISO 14122-2 for occasional use, and AS 1657',
+    soilKgM2Per10Cm: '1,800 kg a cubic metre: ours, confirm',
+    rules:
+      'MNRE 318/17/2024 for the sag rod and the lowest edge; ISO 14122-2 for the head room; two end clamps for the split gap; Unirac and IronRidge for the end’s most; the rest ours, confirm',
+    tieFromWindMs: 'Ours, confirm',
+  },
 };
 
-/** India: MNRE's sizes, its wind shield on subsidy jobs (clause 3.7), IS 4912 and CEA 2023 for walkways. */
+/**
+ * India: MNRE's sizes, its wind shield on subsidy jobs (clause 3.7), the subsidy's 8 feet free under
+ * a walk-under frame, IS 4912 and CEA 2023 for walkways.
+ */
 export const IN_STEEL_FACTS: SteelMarketFacts = {
   ...STEEL_FACTS_DEFAULT,
   bandsSource: 'MNRE 318/17/2024',
   shield: true,
   walkway: { ...STEEL_FACTS_DEFAULT.walkway, rule: WALKWAY_RULES.in },
+  rules: { ...STEEL_FACTS_DEFAULT.rules, walkUnderFreeM: 2.44 },
+  sources: {
+    ...STEEL_FACTS_DEFAULT.sources,
+    shield: 'MNRE 318/17/2024, clause 3.7: on subsidy jobs',
+    rules: `${STEEL_FACTS_DEFAULT.sources.rules}; the rooftop subsidy rule for 8 feet (2.44 m) free under a walk-under frame`,
+  },
 };
