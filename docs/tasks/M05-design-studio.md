@@ -113,7 +113,7 @@ source the scene uses shows its credit line.
 - Every tap target is at least 44 px, a text link and a small icon included.
 - The bottom bar is there only with something to say: one message — information, a warning or an error, the worst when there are several — with its one act when it has its own, and ×; information with nothing to press goes by itself. With nothing to say there is no bar. A new step sends its messages into this bar, never a bar or note of its own.
 - The studio's chrome takes the studio's own sizes (`STUDIO_CHROME`, smaller on a phone so the roof keeps the screen), never a size of its own or the app's button heights (Biome `studio-scale`).
-- `/code-review` has reviewed it; CI is green.
+- Reviewed as `CLAUDE.md` §3 *Skills* says; CI is green.
 
 **DONE WHEN — part a:**
 - When I open a design, then the studio shows the site in the flat top view on the picture, north up, with the pin, on web, iOS and Android. The roof and its tools load first, the surroundings after. The first view takes under 2 seconds on a desktop and on a mid phone (a desktop with 4× slower CPU).

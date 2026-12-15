@@ -55,7 +55,8 @@ follows it.
 
 **Skills.** Web UI → `frontend-design`. A new phone screen → `mobile-taste`, then
 `mobile-design-review`; a phone redesign → `mobile-redesign-screen`. A library's API, option or
-version → Context7 first. Every change, before its PR → `/code-review`.
+version → Context7 first. Every change, before its PR →
+`/pr-review-toolkit:review-pr code errors types comments` (never `tests`).
 
 The plan names, for each new route, who may call it and what each other role gets; a tenant route
 also names its other-company 404. Each is checked against the running api before a screen uses
@@ -67,10 +68,10 @@ PR's *Notes* says so. Test files are not type-checked either, so a change never 
 it working. Proof is the running app.
 
 **A PR is complete:** every point of the approved plan is met and proven on the running app
-before it opens; `/code-review` has reviewed the change, and every finding is fixed or closed with
-one reason in the PR's *Notes*; a later fix that touches money, tenancy or permissions is reviewed
-again; and CI is green — its `quality` job is the full gate, with no `SKIP ` line. Before the push
-the session runs `pnpm check`.
+before it opens; `/pr-review-toolkit:review-pr` has reviewed the change, and every finding is fixed
+or closed with one reason in the PR's *Notes*; a later fix that touches money, tenancy or
+permissions is reviewed again; and CI is green — its `quality` job is the full gate, with no
+`SKIP ` line. Before the push the session runs `pnpm check`.
 
 Stale build output keeps a check red on code that is gone after a delete or a branch switch →
 delete the git-ignored `dist/` or `apps/web/.next`, then `pnpm turbo build --force`.
