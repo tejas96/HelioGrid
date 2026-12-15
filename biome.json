@@ -966,7 +966,7 @@
                 "patterns": [
                   {
                     "group": ["node:*"],
-                    "message": "packages/domain is isomorphic and pure — no Node-only API (Law 10). The repo-wide import bans are repeated above because an override REPLACES this rule's config for the files it matches."
+                    "message": "packages/domain is isomorphic and pure — no Node-only API. The repo-wide import bans are repeated above because an override REPLACES this rule's config for the files it matches."
                   }
                 ]
               }

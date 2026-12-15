@@ -3,7 +3,7 @@
 # HelioGrid — logical data model & ERD
 
 Status: design-time deliverable · derived from `docs/prd/` · **not product truth** — where this
-document and `docs/prd/` disagree, the PRD wins (`CLAUDE.md` §7).
+document and the code disagree, the code wins (`CLAUDE.md` Law 8).
 
 **Logical model only — no SQL, no migrations, no ORM schema**, for an entity nobody has built yet.
 Read it with [`forward-compat.md`](forward-compat.md), which states what each module's FIRST

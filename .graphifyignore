@@ -44,11 +44,6 @@ AGENTS.md
 # Infra runbook — operational state, same class as infra/ops/ above.
 infra/README.md
 
-# Path-scoped rule deltas. Each restates its package's own CLAUDE.md, which is the closer and
-# historically more accurate source (CLAUDE.md §7). Duplicating tenancy and contract law is
-# the phantom-cluster mode on the highest-stakes subjects in the repo.
-.claude/rules/
-
 # Operational state — external-account setup, what is blocked on company registration.
 # Real and current, but it is account bookkeeping rather than product or code knowledge,
 # and it churns independently of both. Product truth is docs/prd/; the graph should reach

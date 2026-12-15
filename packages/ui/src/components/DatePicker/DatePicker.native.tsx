@@ -70,7 +70,7 @@ export function DatePicker({
 }: NativeDatePickerProps) {
   const mkt = useFormat();
   const [open, setOpen] = useState(false);
-  // Back closes the calendar first, and the sheet under it stays (`CLAUDE.md` §10).
+  // Back closes the calendar first, and the sheet under it stays.
   useCloseOnBack(open, () => setOpen(false));
   const text = triggerText(mode, value, mkt, words);
 

@@ -1,9 +1,6 @@
 # @heliogrid/config — shared build config: tsconfig presets and Biome plugins
 
-- `unit-test-packages.json`: where the frozen unit tests may live (dependency-cruiser and `vitest.config.mts` read it).
 - A preset is strict JSON (Biome refuses a comment), so a preset's reasons go in this file.
-- `tsconfig/node-package.json` — a library package (composite, emits dist and d.ts). `tsconfig/nest-app.json` — a
-  NestJS app (decorators, metadata, no composite).
 - Two things the presets do NOT cover: a package with no matching preset extends
   `tsconfig.base.json` directly (there is no browser or react preset), and `apps/mobile`
   extends `tsconfig/base.json` here and then `@react-native/typescript-config`, whose settings win where the

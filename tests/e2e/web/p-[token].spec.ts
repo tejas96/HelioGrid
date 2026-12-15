@@ -149,7 +149,7 @@ test('a Hindi reader picks English and then Marathi, and the page reads in each'
 });
 
 /*
- * `T-F5-001`, `F5-36`, `CLAUDE.md` §9: every money and energy figure carries its tier — the hero's
+ * `T-F5-001`, `F5-36`: every money and energy figure carries its tier — the hero's
  * price (typed: assumed) and monthly saving (estimated), and on the desktop's side card the price,
  * the subsidy line and the year's kWh with its source; payback is a duration and carries none.
  */

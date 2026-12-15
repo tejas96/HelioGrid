@@ -98,7 +98,7 @@ test('a draft with no price yet draws its cover — the customer and the system 
   await expect(cover.getByRole('heading', { level: 1 })).toHaveText(CUSTOMER);
   await expect(cover.getByText(words.cover.system ?? 'a system line')).toBeVisible();
   await expect(cover.locator('.hg-pp-cover-number')).toContainText(words.cover.draft);
-  /* No figure exists yet, so nothing is drawn to hold one (`ui-adherence.md`). */
+  /* No figure exists yet, so nothing is drawn to hold one. */
   await expect(cover.locator('.hg-pp-cover-glass')).toHaveCount(0);
   await expect(cover.locator('.hg-pp-cover-value')).toHaveCount(0);
   await cover.unmount();

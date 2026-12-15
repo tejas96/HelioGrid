@@ -1,23 +1,23 @@
 # @heliogrid/api — NestJS modular monolith, the only tenant-facing HTTP surface
 
-Deps: `architecture.md` §2 apps/api. Controllers implement ts-rest contracts and hold no business
-logic: controller → service → repository. Never a hand-rolled `@Get`/`@Post` outside a contract.
+Controllers implement ts-rest contracts and hold no business logic: controller → service →
+repository. Never a hand-rolled `@Get`/`@Post` outside a contract.
 
 ## Folder shape
 
 ```
-src/app.ts · main.ts   createApp() is the ONE boot path; main.ts listens, a test listens on port 0
+src/app.ts · main.ts   createApp() is the ONE boot path; main.ts listens
 src/config/env.ts      the app's typed env
 src/common/            plumbing 2+ modules need: auth/ (guard, route-access and route-billing maps,
                        cookies, session), db/ (the pools), temporal/, filters/, errors/, request-id.ts, logging.ts,
                        creation-key.ts, client-version.ts
 src/modules/<m>/       <m>.module|public|controller|service|repository.ts · internal/
 src/scripts/<verb>-<noun>.ts   boots the app context, calls the service of each thing it does, holds no logic, exits
+                               · `redact-credentials.ts`: the scripts' shared helper, not a command
 ```
 
-`internal/` holds what only the module's own service uses (other modules reach only
-`<m>.public.ts`). A module with one repository and one service needs none. A file nearing 300
-lines splits by subarea in the same folder: `settings.templates.service.ts`.
+`internal/` holds what only the module's own service uses. A file Biome's 300-line cap stops
+splits by subarea in the same folder: `settings.templates.service.ts`.
 
 ## Commands
 
@@ -30,9 +30,7 @@ curl localhost:8084/health                               # liveness · /health/r
 
 ## Local conventions
 
-- **The file name picks the pool:** `*.repository.ts` takes `TENANT_DB`; `*.admin.repository.ts`
-  crosses tenants; `*.reference.repository.ts` reads tables no tenant owns. A `src/scripts/`
-  command calls a service, never a repository.
+- A `src/scripts/` command calls a service, never a repository.
 - **The audit module is a leaf:** other modules' repositories import `recordAuditEntry` from it.
   An entry records ids; whoever renders a name resolves it on the read side.
 - **Tenancy is three layers:** the guard (session claims) → the repository filter (tenantId from
@@ -57,11 +55,10 @@ curl localhost:8084/health                               # liveness · /health/r
   the repository calls `recordOutboxEvent(tx, …)` inside its tenant transaction, and the service
   hands the event id to `OutboxDispatcher.dispatchNow` after the commit; the sweep starts any it
   missed.
-- Read the session with `sessionOf(req)`; route access is the controller's `RouteAccessMap` entry
-  (`public`, `session-cookie`, `session`, `member` or `{ capability }`).
-- **A mutating route names its billing-matrix row** in the controller's `RouteBillingMap`
-  (`common/auth/route-billing.ts`): a `BillingCapability`, or `ungated` when it is in none of the
-  matrix's paused rows. A paused act is refused only by throwing `EntitlementBlockedException`.
+- Each controller has a `RouteAccessMap` entry for every route (`public` / `session-cookie` /
+  `session` / `member` / `{ capability }`) and a `RouteBillingMap` row for every non-`GET` route (a
+  `BillingCapability`, or `ungated` when it is in no paused matrix row); read the session with
+  `sessionOf(req)`.
 - In development the sign-in code and the invite link are written to the api log
   (`Message for +91…`). The invite's text leaves from the worker's `inviteMessage` run after the
   send commits, so its line appears only while the `worker` launch configuration and Temporal run.
@@ -78,7 +75,7 @@ opaque INTERNAL, and the response's request id matches the log with no PII.
 ## Traps
 
 - `app_user` holds SELECT on `tenant` and a `FOR SELECT` policy, so an UPDATE to a tenant column neither errors nor happens: RLS matches no row and `returning()` comes back empty, which reads like "nothing to change", and a column-level GRANT does not fix it → a tenant-editable setting gets its own tenant-scoped table with a `FOR ALL` policy; the `tenant` row keeps the founding facts.
-- `pnpm dev` runs tsx (esbuild), which emits no decorator metadata, so an implicit constructor parameter fails at boot while every HTTP test, whose transform does emit it, stays green → explicit `@Inject(Token)` on EVERY parameter (`Reflector`, class providers and factory-built classes included), then boot it once (`curl localhost:8084/health`) before believing a service works.
+- `pnpm dev` runs tsx (esbuild), which emits no decorator metadata, so an implicit constructor parameter fails at boot while `tsc` stays green → explicit `@Inject(Token)` on EVERY parameter (`Reflector`, class providers and factory-built classes included), then boot it once (`curl localhost:8084/health`) before believing a service works.
 - A route declaring a NON-base error code silently ships the wrong code: the envelope filter maps the status back to a code, and both sides compile → throw `ContractException` with that literal code AND an explicit `HttpStatus`.
 - A local database left behind on migrations or on the market pack answers every new sign-in and every real number's code with an opaque `INTERNAL` (`RangeError: the stored IN pack … is malformed`), which reads like a bug in the screen → after pulling, run `pnpm db:migrate`, then `pnpm --filter @heliogrid/api pack:publish`, on `heliogrid_test` with the test-database prefix (`CLAUDE.md` §5); `heliogrid_dev` is the owner's — tell them it lags.
 - Two writes that take the same rows' locks in opposite orders deadlock, and the database kills one as an opaque 500 that no sequential test sees → a CRM write locks leads first, then customers, each in id order — `lockLead` (`crm.lead-lock.repository.ts`) or `lockCustomers` — and reads what it acts on after the lock.

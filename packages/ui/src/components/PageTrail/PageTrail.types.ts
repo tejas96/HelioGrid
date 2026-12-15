@@ -9,7 +9,7 @@ export interface PageCrumb {
 }
 
 /**
- * **The desktop's way back** (`CLAUDE.md` §10): the trail of pages above this one, then this
+ * **The desktop's way back**: the trail of pages above this one, then this
  * page's name, above the title — and no back button. On a phone the same facts feed the shell: the
  * last crumb is the top bar's back (`backCrumbOf`), and the large title moves into the bar as the
  * page scrolls (`LargeTitle`, `MobileTopBar`); the trail itself is not drawn there.

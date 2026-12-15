@@ -359,7 +359,6 @@ Claude then pushes and opens the PR; the owner merges. `main` is PR-only. A PR i
 | Doc | Covers |
 |---|---|
 | [`CLAUDE.md`](CLAUDE.md) | The constitution — rules governing every change in this repo |
-| [`.claude/rules/`](.claude/rules/) | Path-scoped rules that load automatically for the paths they name |
 | [`docs/prd/01-product-overview.md`](docs/prd/01-product-overview.md) | Product vision, V1 scope, non-goals — and the **glossary** (EPC, tenant, market pack, tranche, provenance tier) |
 | [`docs/prd/registers/screens.md`](docs/prd/registers/screens.md) | **The screen register** — every screen, marked V1 or V2, and where every requirement lands |
 | [`docs/build-order.md`](docs/build-order.md) | Build order across modules |

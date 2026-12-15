@@ -1,19 +1,18 @@
 # @heliogrid/i18n — ONE Lingui catalog (EN/HI/MR) for Next.js AND bare RN
 
-Deps: `architecture.md` §2 i18n. `packages/ui` takes its copy as props.
-
 ## What lives here / what must never live here
 
 - `src/copy/` modules are pure data — React-free, JSX banned, extractor-swept via leading
   `/*i18n*/` descriptors. Where a closed set exists the module is a `Record` over the contract
-  enum. Screen-specific copy stays in its screen.
-- NEVER: app copy hard-coded elsewhere, a per-app catalog, WhatsApp or message templates (tenant
-  data), or a raw Intl currency format.
+  enum. All user-visible words live in `src/copy/`, screen-specific ones included; a screen passes
+  the descriptor.
+- NEVER: a per-app catalog, WhatsApp or message templates (tenant data), or a raw Intl currency
+  format.
 
 ## Where files go
 
 ```
-src/copy/<area>.ts            copy BOTH platforms need — pure data, no React, no JSX
+src/copy/<area>.ts            every user-visible word, by area — pure data, no React, no JSX
 src/locales/<lang>/           messages.po (source of truth) + messages.ts (compiled by `build`, committed, never hand-edited)
 src/index.ts                  REACT-FREE root — re-exports the runtime, metadata and copy
 src/runtime.ts                createI18nRuntime, createTranslator
@@ -36,9 +35,8 @@ pnpm --filter @heliogrid/i18n extract | build | typecheck   # extract sweeps web
 
 ## Local conventions
 
-- **THE CONVENTION: runtime `<Trans id="<English source text>" />`** from `@heliogrid/i18n/react`,
-  both platforms. The id IS the English string, so the first paint is right before any catalog
-  loads.
+- **THE CONVENTION: `t(COPY.key, values)` with a descriptor from `src/copy/`**, both platforms.
+  The descriptor's id is the English string, so the first paint is right before any catalog loads.
 - **The language SET is not written here:** `LANGUAGES` (code, own name, direction) is authored
   in `packages/domain/src/format/languages.ts`.
 - **The provider FOLLOWS the session.** A root mounts `LanguageFollowsUser` with
@@ -50,8 +48,8 @@ pnpm --filter @heliogrid/i18n extract | build | typecheck   # extract sweeps web
 - **One instance per mount and per request. Never a module-scope one** — Next evaluates a module
   once per server process and shares it across every request, so a module-level `setupI18n()` is
   one mutable active locale for every concurrent visitor.
-- `t(COPY.key, values)` in hooks and handlers — the descriptor itself, never `.id` · `<Trans>` in markup · `createTranslator(locale)` off the
-  React tree. Store message IDs plus data, never a translated business record — that is wrong for
+- `t` takes the descriptor itself, never `.id` · `createTranslator(locale)` off the React tree.
+  Store message IDs plus data, never a translated business record — that is wrong for
   every other reader of it. A notification is the one exception: it has one reader, and `F6-08`
   fixes its words in that reader's language when the api writes it (`createTranslator`).
 - **A word that sits beside a value is one message with the value in it** (`From {price}`), never

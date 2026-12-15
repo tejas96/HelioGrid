@@ -1,8 +1,5 @@
 # @heliogrid/ui — ONE component package, both platforms
 
-The compose-don't-invent and no-raw-values laws are `.claude/rules/ui-adherence.md`, which loads
-with this folder.
-
 ## What lives here / what must never live here
 
 - `src/primitives/` — the atoms every component is built from. **Every field draws its box through
@@ -31,20 +28,17 @@ with this folder.
   is `ProgressRing`, in a row `SegmentBar`; a list row with a mark is `ListRow`. A type size is a
   screen role (`TYPE_ROLES`), the nearest one that does the same job; a part drawn at a document's
   scale (a proposal page, a paper block, `DocumentPreview`) takes a document role (`DOCUMENT_TYPE`,
-  the preview times `--doc-preview-scale`). A corner is a named radius; a dot, a line's end or a
-  thumb is `r-pill`.
-- The keyboard is answered only by `primitives/Keyboard` (`KeyboardFrame`): a field-bearing sheet or
-  editor is wrapped in it.
-- **Every colour comes from the `Color` primitive**; phone colours and arithmetic:
-  `packages/theme/CLAUDE.md` Traps (anything printed reads the light palette).
+  the preview times `--doc-preview-scale`). A dot, a line's end or a thumb is `r-pill`.
+- Phone colours and arithmetic: `packages/theme/CLAUDE.md` Traps (anything printed reads the light
+  palette).
 - **NEVER product logic, policy or money maths** (that is domain). `utils/format.ts` and
   `utils/color-contrast.ts` only bind a pack or this system's inks to domain's maths; they
   implement nothing.
 - **Navigation chrome is drawn here; routing is not.** No router import: a component takes its
   items and an onNavigate from the app.
 - **NEVER a hover state in a `.native.tsx`** — the pressed state is the touch feedback, and nothing
-  may appear only on hover (`N1`).
-- **An "ask" is always `Explainer`** (`F7-46`): the one anchored popover behind an information
+  may appear only on hover.
+- **An "ask" is always `Explainer`**: the one anchored popover behind an information
   control. Never write a per-screen one.
 
 ## Folder shape — a closed set; never invent a folder
@@ -79,17 +73,14 @@ part there fails it.
 - **An icon is Lucide's, drawn only by name with `ShellGlyph`**: `SHELL_GLYPHS`
   (`AppShell/ShellGlyph.icons.ts`) maps each name to a Lucide icon, one name per meaning, reused
   before a new one joins; the two Lucide lacks (`alert`'s bare mark, `inverter`) are drawn there in
-  its style. Only `AppShell/ShellGlyph.lucide(.native)` imports Lucide. Size is a `ShellGlyphSize`
-  step (12 · 14 · 16 · 18 · 20 · 24 · 32, OneOhm's web steps; 18, `nav`, is the sidebar row's), the stroke Lucide's 2 at every size;
-  colour is `tone`, `current` (the holder's) or a chosen `ink`. A component never keeps its own
-  `<svg>` box around an icon: a rotation or a margin goes on a wrapping span or view. Biome's
-  `icon-in-one-place`, `inline-glyph` and `inline-svg-mark` refuse the rest.
+  its style. Size is a `ShellGlyphSize` step (12 · 14 · 16 · 18 · 20 · 24 · 32, OneOhm's web
+  steps; 18, `nav`, is the sidebar row's), the stroke Lucide's 2 at every size; colour is `tone`,
+  `current` (the holder's) or a chosen `ink`.
 - No check compares the two halves' behaviour → a change to one half is looked at live on the other.
-- **No English lives here** (`T-SHELL-016`): every copy prop takes `TranslatedText` with no default,
+- **No English lives here**: every copy prop takes `TranslatedText` with no default,
   and words a component says itself — a counter, an announcement, an error line — arrive as a
-  `<Name>Words` prop built in `packages/i18n/src/copy/`. Biome plugins `copy-prop-type`,
-  `copy-literal` and `noJsxLiterals` hold every folder; a fact keeps `string` with a `biome-ignore`
-  that names it.
+  `<Name>Words` prop built in `packages/i18n/src/copy/`. A fact keeps `string` with a
+  `biome-ignore` that names it.
 - **A control that removes itself takes a required `focusAfter`** (`primitives/FocusAfter/`) and
   wraps its press with `useFocusAfter`; a part its component outlives (a mark, a toast, a clear)
   wraps its closing press with `closingPress`. A component that draws its own retry passes its own

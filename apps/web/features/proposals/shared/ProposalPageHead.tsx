@@ -4,7 +4,7 @@ import { LargeTitle, type PageCrumb, PageTrail } from '@heliogrid/ui';
 import type { ReactNode } from 'react';
 
 /**
- * A proposal page's head, the app's own pattern (`CLAUDE.md` §10): at the desktop's room the
+ * A proposal page's head, the app's own pattern: at the desktop's room the
  * breadcrumb above the title and no back button; below it one way back, the page's round acts at
  * the row's other end, and the large title under it.
  */

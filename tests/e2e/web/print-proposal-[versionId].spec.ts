@@ -10,7 +10,7 @@ const NO_GRANT = 'not-a-grant-anyone-signed';
  * `T-M06-017`, `F5-39`: the printer's page draws a version only behind a grant that holds. Without
  * one it draws nothing, never tells the renderer it is ready, and tells it at once that the grant
  * was refused — so the render fails now and no PDF is ever made of an empty page. The printed
- * document itself is proven on the running stack, where the worker opens this page (`qa-live`).
+ * document itself is proven on the running stack, where the worker opens this page (live QA).
  */
 test('a print page without a grant that holds draws nothing and says at once it was refused', async ({
   page,

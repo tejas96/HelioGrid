@@ -3,7 +3,7 @@ import { SegmentedControl } from '@heliogrid/ui';
 import { expect, test } from '@playwright/experimental-ct-react';
 
 /*
- * A choice nobody has made draws no pill (`ui-adherence.md`: a component never states a value it was
+ * A choice nobody has made draws no pill (a component never states a value it was
  * not told): the step-3 Category and quick add's Type showed Residential chosen while the lead held
  * none, so the first tap on it sent nothing.
  */

@@ -31,7 +31,7 @@ interface ShellHeaderProps {
  */
 export function ShellHeader({ companyName, onSearch, bell, account }: ShellHeaderProps) {
   const t = useTranslate();
-  // The name is the brand: the wordmark, never the sun tile (CLAUDE.md §10), the company under it.
+  // The name is the brand: the wordmark, never the sun tile, the company under it.
   const tenant = (
     <span className="hg-shell-identity">
       <Wordmark size={theme.type.roles.h3.fontSize} />

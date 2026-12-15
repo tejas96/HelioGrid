@@ -30,7 +30,7 @@
   gap: var(--sp-2);
 }
 
-/* A hero figure is Newsreader with tabular figures, one token — never wrapped (`CLAUDE.md` §9). */
+/* A hero figure is Newsreader with tabular figures, one token — never wrapped. */
 .hg-money-hero-figure {
   font-family: var(--font-display);
   font-size: var(--fs-hero-phone);
@@ -169,7 +169,7 @@
   padding: var(--sp-2) var(--sp-3);
 }
 
-/* Money in a list is Geist Mono with tabular figures (`CLAUDE.md` §9). */
+/* Money in a list is Geist Mono with tabular figures. */
 .hg-money-figure,
 .hg-money-mono {
   font-family: var(--font-mono);

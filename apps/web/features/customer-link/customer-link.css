@@ -155,7 +155,7 @@
 }
 
 /* The figure's tier under its label: the glass's own ink, since the quiet ink of a white card
-   reads too faint over the picture's shade (WCAG AA, `CLAUDE.md` §10). */
+   reads too faint over the picture's shade (WCAG AA). */
 .hg-cust-hero-glass .hg-cust-hero-tier {
   order: 2;
   margin: 0;

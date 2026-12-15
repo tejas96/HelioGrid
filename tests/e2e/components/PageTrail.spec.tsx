@@ -11,7 +11,7 @@ import { TrailWithTwinNames } from './PageTrail.story';
 import { TrailAsDrawn } from './ProposalAfterSheets.story';
 
 /**
- * A page's way back (`CLAUDE.md` §10): at the desktop's room each place above this one opens it and
+ * A page's way back: at the desktop's room each place above this one opens it and
  * the page itself is named as the current one, never a link; in a narrow room the last place alone
  * is the one way back.
  */

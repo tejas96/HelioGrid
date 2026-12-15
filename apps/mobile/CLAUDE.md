@@ -1,25 +1,22 @@
 # @heliogrid/mobile — bare React Native (iOS + Android), NO Expo anywhere
 
-Deps: `architecture.md` §2 apps/mobile · platform rules: §3. Never an expo package, EAS,
-AsyncStorage for tokens, or a web-only dependency.
+Never EAS or a web-only dependency.
 
 ## Where files go
 
-`src/` is `{appearance, auth, files, navigation, push, screens}` plus root `env.ts`, `i18n.ts` and `react-query-host.tsx`.
 A module's screen lands in `src/screens/` and replaces its shell placeholder in
 `src/navigation/routes/app.ts`.
 
 ```
 src/screens/<name>/       same shape as web's feature, in RN's location
-  <Name>Screen.tsx        composes what its pair's `packages/data` hook assembles; state as
-                          `.claude/rules/ui-adherence.md` *Where state lives* says
+  <Name>Screen.tsx        composes what its pair's `packages/data` hook assembles
   components/<Part>.tsx   one file per component or coherent group
   hooks/use-<thing>.ts    the platform adapter only — focus, clipboard, navigation
   styles.ts               screen-level layout; component geometry stays with its component
   types.ts                when two files here share a type
 src/screens/shared/       phone-only parts two screens share (the door's inset wrappers, the scaffold
                           layout, `use-go-inside.ts` after a join, toasts, Android's back); a part
-                          the web also draws is `packages/ui`'s (`screen-parts.md`); a leave ask is
+                          the web also draws is `packages/ui`'s; a leave ask is
                           `packages/data`'s `useLeaveAsk`, fed by `usePreventRemove`
 src/navigation/           React Navigation static config
 src/auth/ · src/push/ · src/files/   native adapters, one per capability; push isolates
@@ -27,37 +24,26 @@ src/auth/ · src/push/ · src/files/   native adapters, one per capability; push
 src/react-query-host.tsx  the ONE host-lifecycle adapter (AppState → focus, NetInfo → online)
 ```
 
-## Commands
-
-```
-pnpm --filter @heliogrid/mobile start | ios | android | typecheck
-cd apps/mobile/ios && LANG=en_US.UTF-8 pod install
-    # after a native dep change, with Homebrew's CocoaPods; without the UTF-8 locale it fails on
-    # Unicode Normalization
-```
-
 ## Rules
 
 - **Push can never crash the app.** Every call in `src/push/` answers "no" rather than throwing;
   `FirebaseApp.configure()` runs in `AppDelegate.swift`, never from JavaScript.
-- **`src/i18n.ts` is the one importer of `@heliogrid/i18n/rn`** (it installs the Hermes Intl
-  polyfills). `App.tsx` builds the runtime (one per mount: `packages/i18n/CLAUDE.md`). A screen
-  takes language from `@heliogrid/i18n/react` and never calls `i18n.activate`.
-- Native capability lives in its own module under `src/`, never inline in a screen. Auth tokens go
-  through `src/auth/keychain-storage.ts` and nowhere else.
+- `App.tsx` builds the runtime (one per mount: `packages/i18n/CLAUDE.md`). A screen takes
+  language from `@heliogrid/i18n/react` and never calls `i18n.activate`.
+- Auth tokens go through `src/auth/keychain-storage.ts` and nowhere else.
 - Focus and reconnect are wired once in `src/react-query-host.tsx`; there is no offline
   persistence and no mutation queue.
 - **Navigation is React Navigation 7 static config.** Add a screen with ONE entry in
   `src/navigation/routes/app.ts` (signed in), `auth.ts` (signed out) or `open.ts` (a link either
   phase opens, past the boot); its param type (inferred), deep link and gate follow. Screens get
-  `route` only and navigate with `useNavigation()`. Navigation chrome lives here, never in
-  `@heliogrid/ui` — the shell takes items as props.
-- Paginated screens: `FlatList` + `usePaginatedList`, never inside a `ScrollView`.
+  `route` only and navigate with `useNavigation()`. Routing lives here; navigation chrome is
+  `@heliogrid/ui`'s, given items as props.
+- A paginated list is a `FlatList` fed by its data hook (built on `packages/data`'s
+  `usePaginatedList` or `usePagedList`), never inside a `ScrollView`.
 
 ## Done means
 
-Runs on iOS, checked by hand; on Android, checked by CI's `android` lane · the per-screen DoD in `docs/prd/foundations/F7-design-language.md`
-`F7-43`.
+Android: CI's `android` lane proves it builds; check behaviour by hand on the emulator.
 
 ## Traps
 
@@ -73,5 +59,5 @@ Runs on iOS, checked by hand; on Android, checked by CI's `android` lane · the 
 - The first `pod install` after a native dependency with codegen (Reanimated, worklets, the keyboard controller) generates its spec headers after it has mapped the pods' headers, so the build stops on `'rnworklets/rnworklets.h' file not found` → run `pod install` a second time, then build.
 - Android's `Share.share` answers `sharedAction` even when the person backs out of the chooser, so a fact recorded on that answer ("Shared by") was recorded for a share that never happened → after a hand-off the screen asks, and records only the person's yes (`useProjectPayments`'s `handedOff`).
 - A picture bundled in a workspace package is a 404 in a dev build only (the dev server folds `/assets/../../packages/…` away; a release bundle copies it) → keep `metro.config.js`'s `rewriteRequestUrl`, which asks for it through `unstable_path`; a dev-build 404 on a package picture is that rewrite, never the file.
-- The system Ruby cannot build the Gemfile's native gems on this macOS, so `bundle exec pod install` stops on `Could not find json`, and `react-native run-ios` — which runs that same step itself after a dependency change — stops on "Something went wrong while installing CocoaPods" → install pods with Homebrew's `pod`, then build with `xcodebuild -workspace HelioGridMobile.xcworkspace -scheme HelioGridMobile -configuration Debug -sdk iphonesimulator -destination id=<udid> build` and launch the built `.app`.
+- The system Ruby cannot build the Gemfile's native gems on this macOS, so `bundle exec pod install` stops on `Could not find json`, and `react-native run-ios` — which runs that same step itself after a dependency change — stops on "Something went wrong while installing CocoaPods" → install pods with Homebrew's `pod` as `LANG=en_US.UTF-8 pod install` (without the UTF-8 locale it fails on Unicode Normalization), then build with `xcodebuild -workspace HelioGridMobile.xcworkspace -scheme HelioGridMobile -configuration Debug -sdk iphonesimulator -destination id=<udid> build` and launch the built `.app`.
 - The web view library types its props as `WebViewProps & P` with `P` defaulting to `undefined`, which leaves a `<WebView>` no props at all → write `WebView<object>` (`screens/site-details/components/SitePinTiles.tsx`).

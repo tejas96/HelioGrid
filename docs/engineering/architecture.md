@@ -357,7 +357,7 @@ written (`CLAUDE.md` §3). `tests/e2e/web/qa-seed.setup.ts` still seeds the QA c
   never leaks into shared packages.
 
 ### Shared (packages/*)
-- Platform-agnostic by law (Law 10): no DOM, no react-native, no Node-only APIs outside
+- Platform-agnostic: no DOM, no react-native, no Node-only APIs outside
   declared server entries (env/server, db, data's client is isomorphic-fetch). The
   @heliogrid/db/uuid subpath imports node:crypto and is backend-only; the former frontend
   exemption is retired (web-no-db/mobile-no-db now cover the full db package).
@@ -400,7 +400,7 @@ Walk top-down; first match wins. The plan records the answer for each new file.
 10. Is it environment/config? → a schema in packages/env + .env.example. A raw process.env
     read anywhere else needs an entry in biome.json's `noProcessEnv` override (§2 env).
 11. Is it the agent's own instruction or a check — a rule, a lint plugin, an invariant, a CI
-    lane, a check on a tool call? → `.claude/rules/`, `.claude/hooks/`,
+    lane, a check on a tool call? → `.claude/hooks/`,
     `packages/config/biome/`, `tests/invariants/`, `.github/workflows/`. Closed sets. There is no `scripts/`: a new script or
     command follows CLAUDE.md §1.
 12. None of the above fits → STOP. Name the mismatch to the owner before creating a new

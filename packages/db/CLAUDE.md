@@ -1,16 +1,15 @@
 # @heliogrid/db — append-only, tenant-scoped, fail-closed
 
-> Before a migration, read its task's Data model block in `docs/tasks/`. Numbers go in LANDING
-> order: a branch whose merge of `origin/main` brings a migration renumbers its own after it, fixes
-> the docs that name it, and rebuilds `heliogrid_test` (`infra/README.md`).
+> Migration numbers go in LANDING order: a branch whose merge of `origin/main` brings a migration
+> renumbers its own after it, fixes the docs that name it, and rebuilds `heliogrid_test`
+> (`infra/README.md`).
 
 ## What lives here / what must never live here
 
-- This package holds the physical schema; an open task's Data model block holds the logical one
-  until the task ships, and then the migrations and `src/schema/` are the record.
-  `docs/engineering/forward-compat.md` lists what your first migration must already satisfy.
+- This package holds the schema: the migrations and `src/schema/` are the record; a task's Data
+  model block is reference. `docs/engineering/forward-compat.md` lists what your first migration
+  must already satisfy.
 - The `./uuid` subpath is backend-only; `node:crypto` cannot resolve in a browser or Metro bundle.
-- NEVER business logic.
 
 ## Where files go
 

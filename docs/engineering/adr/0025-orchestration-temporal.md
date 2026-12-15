@@ -17,7 +17,7 @@ What the product actually needs from this layer, from the PRD rather than from t
 - **Time-based rules measured in days** — proposal-unopened-3d, task-overdue-2d, dormant-30d,
   snooze wake-ups. A retry policy is not a substitute for a durable timer.
 - **Exactly-once effects on money** — one money path, BOM ↔ proposal ↔ tranches ↔ payments
-  reconciling to the currency's minor unit (`CLAUDE.md` §9). A doubled payment record is not a
+  reconciling to the currency's minor unit. A doubled payment record is not a
   retry, it is a defect with a customer on the other end.
 
 BullMQ is a good queue. A queue gives at-least-once delivery of an independent unit of work.

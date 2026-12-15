@@ -37,7 +37,7 @@
   overflow-wrap: break-word;
 }
 
-/* Money in a list is Geist Mono (`CLAUDE.md` §9); its tier stands once, in the column's head. */
+/* Money in a list is Geist Mono; its tier stands once, in the column's head. */
 .hg-lead-tile-money {
   font-family: var(--font-mono);
   font-size: var(--fs-body-sm);

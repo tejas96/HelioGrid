@@ -1,18 +1,14 @@
 # @heliogrid/theme — every visual value, typed once
 
-The no-raw-values law is `.claude/rules/ui-adherence.md`, which loads with this folder; the look
-it serves is `CLAUDE.md` §10.
-
 - **`src/tokens/` is the one source.** Colours (`colors.ts`: light, dark, and field mode as a light
   variant), type, spacing, radius, elevation and motion are typed TypeScript. A colour name is
   declared once in `COLOR_TOKENS`, and each palette is a `Record` over it, so a palette missing one
   does not compile.
 - **A new colour pair is declared in `src/contrast.ts`** with its floor, in light, dark and field
   mode.
-- NEVER component code (that is `@heliogrid/ui`) or anything product-specific.
 - Consumers read `dist/`: after editing `src/`, run `pnpm --filter @heliogrid/theme build`.
-- The build's outputs are the `package.json` exports, plus `dist/android-res/` (the palette as
-  Android `values` and `values-night`), which the phone's `build.gradle` adds as a resource folder.
+- The build's outputs are the `package.json` exports; `dist/android-res/` (the palette as Android
+  `values` and `values-night`) is also added as a resource folder by the phone's `build.gradle`.
 
 ## Traps
 

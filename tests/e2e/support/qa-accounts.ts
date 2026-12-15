@@ -1,7 +1,7 @@
 import { ROLE_PRESETS, type RolePreset } from '@heliogrid/domain';
 
 /**
- * The QA companies `qa-live` signs in as, one per surface: each owner owns exactly one company, so a
+ * The QA companies live QA signs in as, one per surface: each owner owns exactly one company, so a
  * sign-in always lands in it, and every name is unique, so no two people read alike. Every number is
  * written out, so a reader copies it and never works it out. Each is in `DEV_OTP_PHONES`
  * (`.env.example`), so its code is `DEV_OTP_CODE`; a number left out fails the seed's sign-in.

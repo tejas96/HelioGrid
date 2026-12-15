@@ -71,7 +71,7 @@
   border-radius: var(--r-sm);
 }
 
-/* A figure is one token — never wrapped (`CLAUDE.md` §9: Newsreader, tabular, by `RollingNumber`). */
+/* A figure is one token — never wrapped (Newsreader, tabular, by `RollingNumber`). */
 .hg-owner-hero-figure,
 .hg-owner-tile-figure {
   white-space: nowrap;
@@ -98,7 +98,7 @@
   gap: var(--sp-1);
 }
 
-/* Money in a list is Geist Mono with tabular figures (`CLAUDE.md` §9). */
+/* Money in a list is Geist Mono with tabular figures. */
 .hg-owner-amount {
   font-family: var(--font-mono);
   font-size: var(--fs-body-lg);

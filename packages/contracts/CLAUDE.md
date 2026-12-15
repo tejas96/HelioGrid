@@ -12,8 +12,9 @@
 ## Where files go
 
 ```
-src/<area>.ts               one router per feature area, mounted in src/index.ts — or an
-                            area's shared schemas when it has no routes (locale.ts, session.ts)
+src/<area>.ts or src/<area>/  one router per feature area (a folder when the area has
+                              several), mounted in src/index.ts — or an area's shared schemas
+                              when it has no routes (locale.ts, session.ts)
 src/common.ts               shared sets and schemas
 src/error.ts                the canonical error envelope
 src/workflows/              Temporal workflow message schemas — the ./workflows subpath
@@ -43,9 +44,8 @@ openapi/openapi.json        emitted, committed, checked by `pnpm check:openapi` 
   national-number grouping and length) belongs to `pack.formats`; and a WIRE fact no screen ever
   sees belongs HERE, because contracts is the wire truth and domain is business truth.
 - Pagination is offset + `totalCount`; a cursor-based route is a decision the plan records.
-- Before a module's first contract, read its row in `docs/engineering/forward-compat.md`.
-  Permissions, tenancy, money, audit and i18n are provisioned by that first contract, behind one
-  seam, even before anything consumes them.
+- Before a module's first contract, read its row in `docs/engineering/forward-compat.md`
+  (reference).
 
 ## Done means
 

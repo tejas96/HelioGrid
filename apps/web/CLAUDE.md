@@ -1,7 +1,5 @@
 # @heliogrid/web — Next.js App Router, pure frontend/BFF (NO domain logic)
 
-Deps: `architecture.md` §2 apps/web · platform rules, the Server/Client boundary included: §3.
-
 ## Where files go
 
 ```
@@ -18,33 +16,17 @@ public/<feature>/      static files a feature loads at run time (the studio's ro
                        from the site's root and fetched only when a screen needs them
 ```
 
-A feature is named for the CAPABILITY it owns. Two FEATURES sharing a part means it belongs in a
-package (`architecture.md` §4); only a web-only platform piece sits in `lib/`.
-
-## Commands
-
-```
-pnpm --filter @heliogrid/web dev | build | typecheck      # dev = localhost:3002
-```
+A feature is named for the CAPABILITY it owns.
 
 ## Rules
 
-- A `'use client'` at the route level opts every child in, so know which level you are on.
-- Env is read only through `lib/env.ts`, never `@heliogrid/env/server`.
 - Language comes from `@heliogrid/i18n/react`; `app/providers.tsx` builds the runtime once per
   mount (`packages/i18n/CLAUDE.md`).
 - A server component or action reaches data through `createServerDataContext`
   (`@heliogrid/data/server`), called INSIDE the render.
-- Paginated screens use `usePaginatedList` (accumulating) or `usePagedList` (numbered), never a
-  hand-wired `useInfiniteQuery`.
-- Tailwind is for layout only (`flex`, `grid`, `min-h-dvh`), never a value; `globals.css` is the
-  only stylesheet under `app/`.
-- Forms branch `VALIDATION_FAILED` through `applyServerErrors` first.
-
-## Done means
-
-The per-screen DoD in `docs/prd/foundations/F7-design-language.md` `F7-43`, verified in the
-running browser — a task is done only when it has been driven, not read.
+- A list's pages come from its data hook (built on `packages/data`'s `usePaginatedList` or
+  `usePagedList`); an app never imports React Query.
+- Tailwind is for layout only (`flex`, `grid`, `min-h-dvh`), never a value.
 
 ## Traps
 

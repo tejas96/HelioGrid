@@ -29,7 +29,7 @@ test('the sheet names the lead and its bill, and the send sleeps until a reason 
 
   await expect(sheet.getByText('Kavita Joshi', { exact: true })).toBeVisible();
   await expect(sheet.getByText(words.bill('₹3,100'))).toBeVisible();
-  // A money figure carries its tier where it is read (CLAUDE.md §9).
+  // A money figure carries its tier where it is read.
   await expect(sheet.getByText(provenance.tier('measured'))).toBeVisible();
   const reasons = Object.values(words.reason);
   for (const reason of reasons) await expect(reasonOf(page, reason)).toBeVisible();

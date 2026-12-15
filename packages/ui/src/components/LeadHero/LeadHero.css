@@ -86,7 +86,7 @@
   gap: var(--sp-2) var(--sp-3);
 }
 
-/* A hero figure is Newsreader with tabular figures (`CLAUDE.md` §9). */
+/* A hero figure is Newsreader with tabular figures. */
 .hg-lead-hero-money {
   font-family: var(--font-display);
   font-size: var(--fs-hero-phone);
