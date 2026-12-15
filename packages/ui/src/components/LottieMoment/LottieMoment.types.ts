@@ -23,7 +23,7 @@ export type LottieMomentName =
 export type LottieMomentSize = 48 | 72 | 96 | 120;
 
 /**
- * **One Lottie moment** (`CLAUDE.md` §10, *Motion*): loads lazily on the web, plays ONCE when it
+ * **One Lottie moment**: loads lazily on the web, plays ONCE when it
  * first comes into view, then holds its last frame; under reduced motion it shows the last frame at
  * once. Nothing here loops: a wait is a line (`IndeterminateRail`), never an animation.
  */

@@ -134,7 +134,7 @@ export interface BottomNavProps {
   floating?: boolean;
   /**
    * Above the device's own bottom inset, read at run time (`F7-50`). Default true. The web reads
-   * it; on the phone the inset is the app's (`.claude/rules/screen-parts.md`), so the frame the
+   * it; on the phone the inset is the app's, so the frame the
    * pill floats in ends at it and the native half does not read this.
    */
   safeBottom?: boolean;

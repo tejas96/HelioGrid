@@ -4,8 +4,7 @@ import { type RefObject, useEffect, useRef } from 'react';
 
 /**
  * The web's focus move after `Try again` lands: the failed read's frame, which held focus, is gone,
- * so focus goes to the plans region that replaced it (`.claude/rules/ui-adherence.md`, *States,
- * saves and focus*). Only a read that was failed moves it — a first load leaves focus where it is.
+ * so focus goes to the plans region that replaced it. Only a read that was failed moves it — a first load leaves focus where it is.
  */
 export function useFocusAfterRetry<T extends HTMLElement>(kind: ReadKind): RefObject<T | null> {
   const region = useRef<T | null>(null);

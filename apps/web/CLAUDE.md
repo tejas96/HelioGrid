@@ -43,8 +43,7 @@ pnpm --filter @heliogrid/web dev | build | typecheck      # dev = localhost:3002
 
 ## Done means
 
-The per-screen DoD in `docs/prd/foundations/F7-design-language.md` `F7-43`, verified in the
-running browser — a task is done only when it has been driven, not read.
+Verified in the running browser — a task is done only when it has been driven, not read.
 
 ## Traps
 

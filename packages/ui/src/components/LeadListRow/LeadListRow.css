@@ -123,7 +123,7 @@
   gap: var(--sp-2);
 }
 
-/* Money in a list is Geist Mono (`CLAUDE.md` §9), its tier beside it. */
+/* Money in a list is Geist Mono, its tier beside it. */
 .hg-lead-list-row-money {
   font-family: var(--font-mono);
   font-size: var(--fs-body-sm);

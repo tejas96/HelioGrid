@@ -128,7 +128,7 @@
   font-size: var(--fs-body-sm);
   font-weight: var(--fw-medium);
   color: var(--text-primary);
-  /* Words wrap: a translated label clips if it may not (`.claude/rules/ui-adherence.md`). */
+  /* Words wrap: a translated label clips if it may not. */
   white-space: normal;
 }
 

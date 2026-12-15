@@ -39,7 +39,7 @@
   color: var(--text-tertiary);
 }
 
-/* The title in the display face, as every title is (`CLAUDE.md` §10). */
+/* The title in the display face, as every title is. */
 .hg-empty-state-title {
   margin: 0;
   font-family: var(--font-display);

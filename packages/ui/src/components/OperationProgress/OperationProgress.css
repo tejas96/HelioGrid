@@ -182,7 +182,7 @@
 /* ── the ring (`size="ring"`) ──────────────────────────────────────────────────
    `ProgressRing` draws the track and the arc; the arc takes `--hg-ring-ink` from what holds it,
    the accent when nothing does (`ShareFilter` sets a part's hue). The arc never animates: a stroke
-   offset is not a transform (ui-adherence, Motion). 132px is the board's ring. */
+   offset is not a transform. 132px is the board's ring. */
 
 .hg-operation-ring {
   align-self: center;

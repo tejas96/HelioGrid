@@ -137,7 +137,7 @@ export function proposalWithdrawWords(
       ? null
       : t(SECTION.kw, { size: formats.number(proposal.capacityKw) });
   const price = proposal.payable === null ? null : formats.money(proposal.payable);
-  /* The size is words in the UI face; the price is a figure in mono (`CLAUDE.md` §9). */
+  /* The size is words in the UI face; the price is a figure in mono. */
   const system =
     size === null
       ? price === null

@@ -95,7 +95,7 @@ test('the Team row opens the team; a new owner is alone, and the page teaches', 
   );
   await editor.getByRole('button', { name: roles.close }).click();
   await expect(editor).toHaveCount(0);
-  /* The head count is the large title's summary line, at every width (`CLAUDE.md` §10). */
+  /* The head count is the large title's summary line, at every width. */
   await expect(page.getByText(en.t(TEAM.headCount, { people: 1, invites: 0 }))).toBeVisible();
   if (testInfo.project.name === 'desktop') {
     await expect(page.getByRole('table', { name: en.t(TEAM.everyone, { company }) })).toBeVisible();

@@ -26,7 +26,7 @@ import { type ModelMotion, phaseOf } from './object-motion';
 import { calmSkyOf } from './StudioSkyDome';
 
 /**
- * Plays a part's motion while it can be seen (`.claude/rules/ui-adherence.md`, *Motion*): each
+ * Plays a part's motion while it can be seen: each
  * frame it draws asks for the next, only while `moving` holds (the 3D view, full detail, no reduced
  * motion) and a thing of the part stands in the camera's view. A hidden page draws no frame, so
  * the loop rests with it; once it stops, the parts hold the pose they reached.

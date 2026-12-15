@@ -1,8 +1,5 @@
 # @heliogrid/theme — every visual value, typed once
 
-The no-raw-values law is `.claude/rules/ui-adherence.md`, which loads with this folder; the look
-it serves is `CLAUDE.md` §10.
-
 - **`src/tokens/` is the one source.** Colours (`colors.ts`: light, dark, and field mode as a light
   variant), type, spacing, radius, elevation and motion are typed TypeScript. A colour name is
   declared once in `COLOR_TOKENS`, and each palette is a `Record` over it, so a palette missing one

@@ -12,12 +12,12 @@ compatibility pointer and the code.
 
 | Tree | What it is | Authority |
 |---|---|---|
-| [`prd/`](prd/) | The product spec — foundations, modules, and the screens register; every row carries its own ruling | **Source of truth** |
-| [`tasks/`](tasks/) | Engineering work, one file per module, derived from the PRD registers | **Source of truth** |
-| [`engineering/`](engineering/) | How this repo is built; `architecture.md` is the canonical spine and each other file states its current status or fate | Support, ranked below `prd/` |
+| [`prd/`](prd/) | The product spec — foundations, modules, and the screens register; every row carries its own ruling | Reference |
+| [`tasks/`](tasks/) | Engineering work, one file per module, derived from the PRD registers | Reference |
+| [`engineering/`](engineering/) | How this repo is built; `architecture.md` is the canonical spine and each other file states its current status or fate | `architecture.md` ranks first (`CLAUDE.md` §7) |
 
-`CLAUDE.md` §7 fixes the order: `prd/` (a row carries its own ruling) →
-`engineering/architecture.md` → contracts. **Nothing in `engineering/` is product truth.** Where the two disagree, `prd/` wins.
+`CLAUDE.md` §7 fixes the order. `prd/` and `tasks/` are reference only: where one disagrees with the
+code, the code wins (Law 8).
 
 ## Inside `engineering/`
 

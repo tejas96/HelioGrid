@@ -182,7 +182,7 @@ which components it uses and in what form. Building ahead of that is what produc
 ## 6 · What holds a port to the design system
 
 The design system's values live in this repo: the typed tokens in `packages/theme/src/tokens/`
-(`packages/theme/CLAUDE.md`), drawn by `packages/ui`. The look they serve is `CLAUDE.md` §10.
+(`packages/theme/CLAUDE.md`), drawn by `packages/ui`.
 
 The port is then held by checks that run in `pnpm lint` and `pnpm check:all`, and by review.
 This is what each holder asks of `packages/ui`:
@@ -255,7 +255,7 @@ Each needs updating when phase 3 lands. Listed so none is missed:
   reader speaks and which are therefore copy. Each becomes a REQUIRED prop on the
   component's one `<Name>.types.ts`, so by Law 7 it changes both platform halves and every
   call site together — a design-system change, sequenced here rather than with the i18n
-  track that established the rule. The rule is in `.claude/rules/ui-adherence.md`; `packages/ui` gains no dependency on `@heliogrid/i18n`.
+  track that established the rule; `packages/ui` gains no dependency on `@heliogrid/i18n`.
 - `docs/engineering/03-tech-stack.md` — the design-tokens row must name `packages/theme`
 
 ---

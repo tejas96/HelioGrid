@@ -5,7 +5,7 @@ import { type FocusHandle, landFocusOn } from '../../primitives/FocusAfter';
 /**
  * The teaching card's heading, which takes focus when the last waiting lead leaves — given, binned
  * or assigned in bulk — since the deck that held the pressed act leaves with it and focus would
- * fall to the page's start (`ui-adherence.md`, *States, saves and focus*). An inbox that opens
+ * fall to the page's start. An inbox that opens
  * empty moves nothing; a re-read on the way keeps what was shown.
  */
 export function useTeachingFocus(kind: ReadKind): RefObject<FocusHandle | null> {

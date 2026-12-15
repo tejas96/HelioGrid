@@ -4,7 +4,7 @@
 
    The input sits FIRST in the DOM so `:focus-visible + .hg-radio-box` can draw the focus ring —
    an invisible input with no visible focus is the one thing the reference markup could not do,
-   and "keyboard reachable with visible focus" is done-means law (ui-adherence). */
+   and "keyboard reachable with visible focus" is done-means law. */
 
 .hg-radio {
   position: relative;

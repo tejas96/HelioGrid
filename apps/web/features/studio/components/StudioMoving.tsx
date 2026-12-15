@@ -16,8 +16,7 @@ const MovingNow = createContext<Moving>({ sunBar: null, sizing: null });
 /**
  * Hands the time strip and a length in hand straight to the parts that show them (the sun's
  * bearing, the length box), so the head they sit in — kept from rendering by its props — is not
- * drawn again for each frame of a play or each step of a slider (`ui-adherence.md` *Where state
- * lives*).
+ * drawn again for each frame of a play or each step of a slider.
  */
 export function StudioMoving({
   studio,

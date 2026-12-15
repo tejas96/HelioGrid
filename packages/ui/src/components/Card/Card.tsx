@@ -85,7 +85,7 @@ export function Card({
     style,
   };
 
-  /* A clickable surface in this repo has to be keyboard reachable (ui-adherence, "Done means"),
+  /* A clickable surface in this repo has to be keyboard reachable,
      so a card WITH a handler takes button semantics; without one it stays a plain div and nothing
      is announced. `label` names it as one control and says which card is current — the DS's
      opt-in; a card with a handler and no label keeps the unnamed button it always drew. */

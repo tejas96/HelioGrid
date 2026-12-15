@@ -1,8 +1,5 @@
 # @heliogrid/ui — ONE component package, both platforms
 
-The compose-don't-invent and no-raw-values laws are `.claude/rules/ui-adherence.md`, which loads
-with this folder.
-
 ## What lives here / what must never live here
 
 - `src/primitives/` — the atoms every component is built from. **Every field draws its box through

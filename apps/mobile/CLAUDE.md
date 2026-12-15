@@ -11,15 +11,14 @@ A module's screen lands in `src/screens/` and replaces its shell placeholder in
 
 ```
 src/screens/<name>/       same shape as web's feature, in RN's location
-  <Name>Screen.tsx        composes what its pair's `packages/data` hook assembles; state as
-                          `.claude/rules/ui-adherence.md` *Where state lives* says
+  <Name>Screen.tsx        composes what its pair's `packages/data` hook assembles
   components/<Part>.tsx   one file per component or coherent group
   hooks/use-<thing>.ts    the platform adapter only — focus, clipboard, navigation
   styles.ts               screen-level layout; component geometry stays with its component
   types.ts                when two files here share a type
 src/screens/shared/       phone-only parts two screens share (the door's inset wrappers, the scaffold
                           layout, `use-go-inside.ts` after a join, toasts, Android's back); a part
-                          the web also draws is `packages/ui`'s (`screen-parts.md`); a leave ask is
+                          the web also draws is `packages/ui`'s; a leave ask is
                           `packages/data`'s `useLeaveAsk`, fed by `usePreventRemove`
 src/navigation/           React Navigation static config
 src/auth/ · src/push/ · src/files/   native adapters, one per capability; push isolates
@@ -56,8 +55,7 @@ cd apps/mobile/ios && LANG=en_US.UTF-8 pod install
 
 ## Done means
 
-Runs on iOS, checked by hand; on Android, checked by CI's `android` lane · the per-screen DoD in `docs/prd/foundations/F7-design-language.md`
-`F7-43`.
+Runs on iOS, checked by hand; on Android, checked by CI's `android` lane.
 
 ## Traps
 

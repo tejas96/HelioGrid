@@ -44,7 +44,7 @@ const SECTION = {
 } as const;
 
 /**
- * The placeholder where a design's 3D model picture will be (`CLAUDE.md` §3): the studio draws no
+ * The placeholder where a design's 3D model picture will be: the studio draws no
  * model yet, so it says the preview is coming.
  */
 const PREVIEW = /*i18n*/ { id: '3D preview coming soon' };

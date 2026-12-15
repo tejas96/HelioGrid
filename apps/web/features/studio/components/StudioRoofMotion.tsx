@@ -12,7 +12,7 @@ import { StudioRoofLooks, useRoofMeshes } from './StudioRoofLooks';
  * drawn on its own while the move plays — rising from the roof it stands on, growing from the
  * ground, shrinking away, folding up, turning, sinking, lifting or fading — then the model is
  * whole again. Under reduced motion each move is a short fade. The scene animates in its own code,
- * from the motion tokens (`.claude/rules/ui-adherence.md`, Motion).
+ * from the motion tokens.
  */
 
 /** OneOhm's `enter` curve: a cubic bezier from (0, 0) to (1, 1), sampled by its time. */

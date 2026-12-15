@@ -9,7 +9,7 @@ import type { ApiEnv } from './schema/api';
  *    environment variable is readable by every child process and lands in crash dumps.
  *
  * Node-only, so it is reached through this package's server entry and never from a browser or
- * a phone bundle (Law 10).
+ * a phone bundle.
  */
 
 /**

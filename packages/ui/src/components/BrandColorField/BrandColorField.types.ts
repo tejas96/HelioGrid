@@ -78,7 +78,7 @@ export interface BrandFullVerdictWords {
 
 /**
  * Every word the field shows, in the reader's language — built from `@heliogrid/i18n`. Required:
- * the field holds no word of its own, so an untranslated line cannot ship (`ui-adherence`).
+ * the field holds no word of its own, so an untranslated line cannot ship.
  */
 export interface BrandColorFieldWords {
   /** *Primary brand colour* — the swatches' heading and the radiogroup's name. */

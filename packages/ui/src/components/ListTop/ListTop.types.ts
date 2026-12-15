@@ -88,7 +88,7 @@ export interface ListFilterProps {
 export type ListRoom = 'narrow' | 'wide';
 
 /**
- * **The top every list page shares** (`.claude/rules/ui-adherence.md`, *List page top*), both
+ * **The top every list page shares**, both
  * platforms: the summary hero, whose list where there is a choice, the search with the sort and the
  * filter beside it, then the chips that narrow it in one tap, in one row that scrolls sideways.
  * It stays while the list reads again and when nothing matches, so the way back is never hidden.

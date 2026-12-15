@@ -9,7 +9,7 @@ and the laws every proposal surface keeps. Task ids use the prefix **`T-M06-`**.
 `docs/prd/modules/M06-proposals.md` (rows `M06-01`–`M06-58`).
 
 **The design.** The look of every screen in this file is the approved proposal design
-(`CLAUDE.md` §6), built to match at 390 px and 1440 px on the parts block 8 lifted into
+(<https://claude.ai/artifact/75zfrELePy6UND3K7fe3uL>), built to match at 390 px and 1440 px on the parts block 8 lifted into
 `packages/ui` — never a second copy.
 
 Every row in the bucket is dispositioned exactly once in the **Disposition index** at the end of

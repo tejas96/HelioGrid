@@ -10,8 +10,7 @@ import type { ToolsStudio } from '../components/StudioToolRail';
 const FINGER_PX = 22;
 
 /**
- * The studio cut into the slices its parts show (`.claude/rules/ui-adherence.md` *Where state
- * lives*): each the same object while nothing in it changed, so a part kept from rendering by its
+ * The studio cut into the slices its parts show: each the same object while nothing in it changed, so a part kept from rendering by its
  * props renders only when what it shows moves. Each slice lists every field it reads, and the
  * dependency check holds the list whole.
  */

@@ -159,7 +159,7 @@ file it in week 1 or OTP SMS is blocked at launch.**
 | Secrets | **react-native-keychain** 10.x | Secure enclave/Keystore-backed | AsyncStorage (plaintext) |
 | Ship | TestFlight + Play internal → stores; store-review lead time on the roadmap critical path; public store listing may trail the review clock — TestFlight/Play-internal distribution is the Day-20 reality (lockstep directive — mobile is never a follow-up) | — | — |
 
-### Motion (`F7-51`; how to build it fast: `.claude/rules/ui-adherence.md`, *Motion*)
+### Motion (`F7-51`)
 
 A library here is added with `pnpm add`, pinned then, by the first task whose approved plan needs it —
 never ahead of that task.

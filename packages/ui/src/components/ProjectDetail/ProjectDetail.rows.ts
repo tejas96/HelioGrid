@@ -24,7 +24,7 @@ export interface DetailRowAct {
   readonly glyph: ShellGlyphName | null;
   /**
    * The glyph alone says the act — a card's add — so it is drawn as a round icon that speaks
-   * `spoken` (`ui-adherence.md`); a row's own act keeps its word.
+   * `spoken`; a row's own act keeps its word.
    */
   readonly iconOnly: boolean;
   readonly loading: boolean;

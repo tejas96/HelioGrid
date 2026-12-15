@@ -63,7 +63,7 @@ export function leadNextMarkOf(
 
 /**
  * Each stage's glyph, drawn before its word in the stage's own tone (`LEAD_STAGE_TONE`) — status
- * is never the tint alone (`CLAUDE.md` §10).
+ * is never the tint alone.
  */
 export const LEAD_STAGE_GLYPH: Record<LeadStage, ShellGlyphName> = {
   new: 'spark',

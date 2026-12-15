@@ -7,8 +7,7 @@ import type { EarlierPlansProps } from './ProjectMoney.parts.types';
 
 /**
  * The earlier plan under the live one, on the web (`T-M06-025`, `M11-14`): one folded card, its
- * replaced plans newest first, each part's amount in mono (`CLAUDE.md` §9; no tier on the payments
- * surfaces, `F8-01`).
+ * replaced plans newest first, each part's amount in mono.
  */
 export function EarlierPlans({ plans, words }: EarlierPlansProps) {
   const format = useFormat();

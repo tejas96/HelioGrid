@@ -4,7 +4,7 @@ This file carries what is left of the customer-link bucket (`docs/prd/foundation
 after block 8 shipped the link, its pages and its lifecycle: the two tasks that need a design —
 `T-F5-010` (the day-two design-wait update) and `T-F5-011` (the design on the link, SCR-F5-05), both
 parked until the studio's block — and the laws every customer-facing surface keeps. Task-id prefix:
-**T-F5-**. The look of every page here is the approved proposal design (`CLAUDE.md` §6), built to
+**T-F5-**. The look of every page here is the approved proposal design (<https://claude.ai/artifact/75zfrELePy6UND3K7fe3uL>), built to
 match at 390 px and 1440 px. Policy rows with no standalone build live in the Laws section; context
 rows in Realized elsewhere. The disposition index at the end covers every row in this bucket
 exactly once.

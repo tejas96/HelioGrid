@@ -28,7 +28,7 @@
 }
 
 /* The one large figure of a step (`hero`): a taller well and the display face, as a hero figure
-   reads everywhere else (CLAUDE.md §9). */
+   reads everywhere else. */
 .hg-number-field-box[data-hero] {
   height: 60px;
 }

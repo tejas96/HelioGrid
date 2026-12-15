@@ -2,7 +2,7 @@ import { useEffect, useInsertionEffect, useRef } from 'react';
 import { BackHandler } from 'react-native';
 
 /**
- * Android's system Back closes the top layer first (`CLAUDE.md` §10): while `open`, Back calls
+ * Android's system Back closes the top layer first: while `open`, Back calls
  * `close` and goes no further. Without it, Back under an open menu or bubble leaves the screen, or
  * the app, with the layer still drawn.
  */
