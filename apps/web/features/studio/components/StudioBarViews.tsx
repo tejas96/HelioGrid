@@ -254,6 +254,8 @@ const STEP_MOMENT: Readonly<
       : startMessage(facts, editor),
   objects: objectsMessage,
   panels: () => null,
+  // The Structure step's foot says its own lines (`StudioSteelBar`).
+  structure: () => null,
 };
 
 /**

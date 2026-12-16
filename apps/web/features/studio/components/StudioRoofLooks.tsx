@@ -9,6 +9,7 @@ import {
   FrontSide,
   type Material,
   type MeshBasicMaterial,
+  type MeshStandardMaterial,
   RepeatWrapping,
   SRGBColorSpace,
   type Texture,
@@ -23,6 +24,7 @@ import {
   type RoofGeometries,
   roofGeometries,
 } from './roof-dressed-mesh';
+import { floorPlain, wallsSeeThrough } from './steel-see-through';
 import { castDepthOf } from './sun-shadow-filter';
 
 /**
@@ -166,6 +168,7 @@ export function StudioRoofLooks({
   photo,
   keep = () => undefined,
   fades = false,
+  floorM = null,
 }: {
   model: RoofGeometries;
   palette: ThemePalette;
@@ -175,6 +178,8 @@ export function StudioRoofLooks({
   keep?: (material: Material | null) => void;
   /** The meshes fade in or out: their materials take an opacity. */
   fades?: boolean;
+  /** The Structure step's lowest floor: the walls are seen through to the steel, the floor plain. */
+  floorM?: number | null;
 }) {
   const families = useMemo(() => model.looks.map((look) => look.family), [model]);
   const depth = useMemo(() => castDepthOf(), []);
@@ -182,12 +187,21 @@ export function StudioRoofLooks({
   const maps = useLookMaps(families);
   // A top wearing the photo takes the hour's tint as the ground's photo does (`GroundTint`).
   const tinted = useGroundTinted();
+  const plain = floorM === null ? null : palette['scene-roof-concrete'];
   const photoRef = useCallback(
     (material: MeshBasicMaterial | null) => {
       keep(material);
       tinted(material);
+      floorPlain(material, plain);
     },
-    [keep, tinted],
+    [keep, tinted, plain],
+  );
+  const wallsRef = useCallback(
+    (material: MeshStandardMaterial | null) => {
+      keep(material);
+      wallsSeeThrough(material, floorM);
+    },
+    [keep, floorM],
   );
   return (
     <>
@@ -195,11 +209,11 @@ export function StudioRoofLooks({
           of a wall that stands almost along the sun is lit in steps. */}
       <mesh geometry={model.walls} customDepthMaterial={depth} castShadow receiveShadow>
         <meshStandardMaterial
-          ref={keep}
+          ref={wallsRef}
           color={palette['scene-wall']}
           roughness={PLASTER_ROUGHNESS}
           shadowSide={DoubleSide}
-          transparent={fades}
+          transparent={fades || floorM !== null}
         />
       </mesh>
       <mesh geometry={model.undersides} receiveShadow>

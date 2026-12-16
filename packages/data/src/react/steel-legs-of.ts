@@ -1,0 +1,85 @@
+import {
+  barCodeOf,
+  legEndCode,
+  pointOf,
+  type SteelMade,
+  type SteelRowMade,
+  spotCodeOf,
+  type V3,
+} from '@heliogrid/domain/studio-kernel';
+
+/**
+ * The legs of a table as the sizes on the steel read them (`T-M05-005`, §9): each with the floor under
+ * it and the block it stands on, and the line of legs along its front.
+ */
+
+const LEG = barCodeOf('leg');
+const BLOCK = spotCodeOf('block');
+const PLATE = spotCodeOf('plate');
+const FRONT = legEndCode('front');
+
+/** A leg as the marks read it: its bar, its line and end, its floor, its base and its top. */
+export interface MarkedLeg {
+  readonly bar: number;
+  readonly line: number;
+  readonly end: number;
+  readonly floor: V3;
+  readonly base: V3;
+  readonly top: V3;
+}
+
+/** The floor under each leg: its block's place, else its plate's, by line and end. */
+function floorsOf(made: SteelMade, row: SteelRowMade): Map<string, V3> {
+  const floors = new Map<string, V3>();
+  const { spots } = made;
+  for (let i = row.spots[0]; i < row.spots[1]; i++) {
+    const kind = spots.kind[i];
+    if (kind !== BLOCK && kind !== PLATE) continue;
+    const key = `${spots.line[i]}|${spots.end[i]}`;
+    if (kind === BLOCK || !floors.has(key)) floors.set(key, pointOf(spots.at, i));
+  }
+  return floors;
+}
+
+/** The legs of a table, each with the floor under it. */
+export function legsOf(made: SteelMade, row: SteelRowMade): MarkedLeg[] {
+  const floors = floorsOf(made, row);
+  const legs: MarkedLeg[] = [];
+  const { bars } = made;
+  for (let i = row.bars[0]; i < row.bars[1]; i++) {
+    if (bars.kind[i] !== LEG) continue;
+    const line = bars.line[i] as number;
+    const end = bars.end[i] as number;
+    const base = pointOf(bars.from, i);
+    legs.push({
+      bar: i,
+      line,
+      end,
+      base,
+      top: pointOf(bars.to, i),
+      floor: floors.get(`${line}|${end}`) ?? base,
+    });
+  }
+  return legs;
+}
+
+/** The legs along the row's front, by line: else the end most legs stand at. */
+export function frontOf(legs: readonly MarkedLeg[]): MarkedLeg[] {
+  const byEnd = new Map<number, MarkedLeg[]>();
+  for (const leg of legs) byEnd.set(leg.end, [...(byEnd.get(leg.end) ?? []), leg]);
+  const most = [...byEnd.values()].sort((a, b) => b.length - a.length)[0] ?? [];
+  return [...(byEnd.get(FRONT) ?? most)].sort((a, b) => a.line - b.line);
+}
+
+/** The block a leg stands on, by its line and end; `null` for a leg on a plate alone. */
+export function blockOf(made: SteelMade, row: SteelRowMade, leg: MarkedLeg): number | null {
+  for (let i = row.spots[0]; i < row.spots[1]; i++) {
+    if (
+      made.spots.kind[i] === BLOCK &&
+      made.spots.line[i] === leg.line &&
+      made.spots.end[i] === leg.end
+    )
+      return i;
+  }
+  return null;
+}

@@ -37,6 +37,8 @@ import { keepPlanes, type SceneRoom } from './scene-room';
 export type { StudioDrive } from './camera-drive';
 export type { ClearGround } from './camera-limits';
 export type { SunFrame } from './camera-poses';
+// A view of the Structure step's steel takes the camera over while it stands (`T-M05-005`).
+export { StudioSteelCameraSwap } from './StudioSteelCameras';
 
 /** How long the camera takes to fly to a new view, in seconds. */
 const FLY_SECONDS = 0.25;
@@ -112,8 +114,9 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   const { west, east, south, north } = clear ?? { west: 0, east: 0, south: 0, north: 0 };
   const held = clear !== null;
   const box = held ? { west, east, south, north } : null;
-  const near = fit?.near === true;
-  const inputs = { clear: box, metresPerPixel, size, free, still, view, lidar, square, near };
+  // The Objects step comes nearer than the picture's sharpness; the Structure step to a bar of steel.
+  const own = { near: fit?.near === true, steel: fit?.steel === true };
+  const inputs = { clear: box, metresPerPixel, size, free, still, view, lidar, square, ...own };
   const framing = useCameraFraming(inputs);
   const { width, height } = size;
   const { top: barTop, bottom: barBottom } = free;
@@ -206,7 +209,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
     if (rig === null || posed.current === null) return;
     framing.reset(rig);
     invalidate();
-  }, [lidar, view, square, near]);
+  }, [lidar, view, square, own.near, own.steel]);
 
   // The time strip opened out of the top view frames the day's path; closed, the person has the
   // view they had before it — or, where they moved the sun's view, that one (`viewAfterSun`).

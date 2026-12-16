@@ -1,0 +1,50 @@
+import type { BoltFinish, SteelBoltStart } from '../format/steel-facts';
+import type { SteelSection } from './steel-frame';
+
+/**
+ * A steel section's name, and a bolt's, as the trade writes them and every screen shows them
+ * (`T-M05-005`): a section's shape mark, then its sizes in mm, the thickness last —
+ * `C 70 × 40 × 15 × 2.0`, `L 40 × 40 × 4`. Never translated, so one owner writes them.
+ */
+
+const MARK: Readonly<Record<string, string>> = {
+  c: 'C',
+  u: 'U',
+  z: 'Z',
+  hat: 'Ω',
+  angle: 'L',
+  strut: 'Strut',
+  square: 'SHS',
+  box: 'RHS',
+  pipe: 'CHS',
+  rail: 'Rail',
+};
+/** Sizes stand a space either side of ×, as the steel tables write them. */
+const BY = ' × ';
+/** A thin wall is written to a tenth of a mm (2.0); a whole thick one as it is (4). */
+const THICK_WHOLE_MM = 3;
+
+const thickness = (t: number): string =>
+  Number.isInteger(t) && t >= THICK_WHOLE_MM ? String(t) : t.toFixed(1);
+
+/** A bolt's finish as the trade marks it: stainless A2, or hot-dip zinc grade 8.8. */
+const FINISH: Readonly<Record<BoltFinish, string>> = { ss304: 'SS 304', hdg88: 'HDG 8.8' };
+
+/** A bolt as it is bought: `M12 × 30, SS 304`; without its finish, `M12 × 30`. */
+export function steelBoltName(
+  bolt: Pick<SteelBoltStart, 'd' | 'long'> & { readonly finish?: BoltFinish },
+): string {
+  const size = `M${bolt.d}${BY}${bolt.long}`;
+  return bolt.finish === undefined ? size : `${size}, ${FINISH[bolt.finish]}`;
+}
+
+/** The name of a section; a shape no table names yet is written by its own code. */
+export function steelSectionName(
+  size: Pick<SteelSection, 'shape' | 'h' | 'b' | 't' | 'lip'>,
+): string {
+  const mark = MARK[size.shape] ?? size.shape.toUpperCase();
+  const t = thickness(size.t);
+  if (size.shape === 'pipe') return `${mark} Ø${size.h}${BY}${t}`;
+  const sides = size.lip === undefined ? [size.h, size.b] : [size.h, size.b, size.lip];
+  return `${mark} ${[...sides, t].join(BY)}`;
+}

@@ -1,0 +1,214 @@
+import {
+  type MarkAsk,
+  marksGrouped,
+  marksPlacedOf,
+  type ScreenBox,
+  type ScreenPoint,
+} from '@heliogrid/domain';
+import type {
+  SteelSizeKind,
+  SteelSizeMark,
+  SteelSizeSaid,
+  SteelSizesView,
+  WorldPoint,
+} from './steel-sizes-view';
+
+/**
+ * Which sizes stand on the screen now, and where (`T-M05-005`, §9): from far one mark a row; once a
+ * row's bays stand wide enough on the screen, each of its sizes; very close to a leg, the names at its
+ * joint. The picked part's own always stand. Equal sizes of a row join and count the whole row, so a
+ * phone and a laptop say the same. They are laid by the studio's one placing rule (`marks-placed.ts`).
+ */
+
+/** Where a world point stands on the screen, and how far from the eye; `null` behind it. */
+export type SizeScreenOf = (point: WorldPoint) => (ScreenPoint & { readonly far: number }) | null;
+
+export interface SizesScreen {
+  readonly w: number;
+  readonly h: number;
+  /** The buttons and bars over the map: no mark stands under one. */
+  readonly keep: readonly ScreenBox[];
+  readonly phone: boolean;
+}
+
+/** A size as it stands on the screen. */
+export interface SizeLaid {
+  readonly mark: SteelSizeMark;
+  readonly text: string;
+  readonly box: ScreenBox;
+  readonly a: ScreenPoint;
+  readonly b: ScreenPoint | null;
+  /** Its point, and how far along its line that point is, so the mark follows the steel as the view moves. */
+  readonly from: ScreenPoint;
+  readonly along: number;
+  /** It stands beside its point, with a thin line to it. */
+  readonly far: boolean;
+  readonly tone: 'picked' | 'look' | null;
+}
+
+/** At most this many marks: 9 on a phone, 18 on a laptop (§9). */
+export const STEEL_MARKS_MOST = { phone: 9, laptop: 18 } as const;
+/** A row opens into its sizes once its widest bay stands this wide on the screen. */
+const OPEN_PX = 64;
+/** A leg this long on the screen names the parts at its joint. */
+const JOINT_PX = 200;
+/** Who stands first (§9): what a person must look at, then free height and spacing, tilt, legs, weights, names. */
+const PRIO: Readonly<Record<SteelSizeKind, number>> = {
+  row: 2,
+  span: 2,
+  free: 2,
+  end: 2.5,
+  tilt: 3,
+  leg: 4,
+  weight: 5,
+  name: 6,
+};
+const LOOK_PRIO = 1;
+
+interface Seen {
+  readonly mark: SteelSizeMark;
+  readonly a: ScreenPoint & { readonly far: number };
+  readonly b: ScreenPoint | null;
+}
+
+const lengthPx = ({ a, b }: Seen) => (b === null ? 0 : Math.hypot(b.x - a.x, b.y - a.y));
+
+/** Each size whose points the eye sees, with at least one of them on the screen. */
+function seenOf(marks: readonly SteelSizeMark[], screenOf: SizeScreenOf, screen: SizesScreen) {
+  const inside = (p: ScreenPoint) => p.x >= 0 && p.y >= 0 && p.x <= screen.w && p.y <= screen.h;
+  return marks.flatMap((mark): Seen[] => {
+    const a = screenOf(mark.a);
+    const b = mark.b === undefined ? null : screenOf(mark.b);
+    if (a === null || (mark.b !== undefined && b === null)) return [];
+    return inside(a) || (b !== null && inside(b)) ? [{ mark, a, b }] : [];
+  });
+}
+
+/** How wide each table stands on the screen: its widest bay, else its longest leg. */
+function widthsOf(seen: readonly Seen[]): ReadonlyMap<number, number> {
+  const bays = new Map<number, number>();
+  const legs = new Map<number, number>();
+  for (const one of seen) {
+    const into = one.mark.kind === 'span' ? bays : one.mark.kind === 'leg' ? legs : null;
+    into?.set(one.mark.table, Math.max(into.get(one.mark.table) ?? 0, lengthPx(one)));
+  }
+  return new Map([...legs, ...bays]);
+}
+
+/** The leg whose joint names its parts: long on the screen, and the nearest to its middle. */
+function jointOf(seen: readonly Seen[], screen: SizesScreen): Seen | null {
+  let best: { readonly one: Seen; readonly off: number } | null = null;
+  for (const one of seen) {
+    if (one.mark.kind !== 'leg' || one.b === null || lengthPx(one) < JOINT_PX) continue;
+    const off = Math.hypot((one.a.x + one.b.x - screen.w) / 2, (one.a.y + one.b.y - screen.h) / 2);
+    if (best === null || off < best.off) best = { one, off };
+  }
+  return best?.one ?? null;
+}
+
+/** The sizes that stand now, before they are laid. */
+function standingOf(view: SteelSizesView, screenOf: SizeScreenOf, screen: SizesScreen): Seen[] {
+  const seen = seenOf(view.marks, screenOf, screen);
+  const picked = new Set(view.picked);
+  const own = seen.filter((one) => picked.has(one.mark.id));
+  if (!view.on) return own;
+  const joint = jointOf(seen, screen);
+  if (joint !== null && joint.mark.leg !== undefined) {
+    const names = seenOf(view.jointOf(joint.mark.leg), screenOf, screen);
+    const { group: _row, ...alone } = joint.mark;
+    return [...own, { ...joint, mark: alone }, ...names].filter(
+      (one, i, all) => all.findIndex((other) => other.mark.id === one.mark.id) === i,
+    );
+  }
+  const wide = widthsOf(seen);
+  return seen.filter(({ mark }) => {
+    if (picked.has(mark.id)) return true;
+    const open = (wide.get(mark.table) ?? 0) >= OPEN_PX;
+    return mark.kind === 'row' ? !open : open;
+  });
+}
+
+const prioOf = (mark: SteelSizeMark, picked: boolean): number => {
+  if (picked) return 0;
+  if (mark.look === true) return LOOK_PRIO;
+  // From far, the rows with more legs first.
+  return mark.said.kind === 'row' ? PRIO.row + 1 / (2 + mark.said.legs) : PRIO[mark.kind];
+};
+
+/**
+ * The sizes laid on the screen. `say` writes a size, joined over `count` equal ones; `widthOf` measures
+ * a mark's text as the page draws it.
+ */
+export function steelSizesLaid(
+  view: SteelSizesView,
+  screenOf: SizeScreenOf,
+  screen: SizesScreen,
+  say: (said: SteelSizeSaid, count: number) => string,
+  widthOf: (text: string) => number,
+): SizeLaid[] {
+  const picked = new Set(view.picked);
+  const standing = standingOf(view, screenOf, screen);
+  const byId = new Map(standing.map((one) => [one.mark.id, one]));
+  const asks = standing.map(
+    ({ mark, a, b }): MarkAsk => ({
+      id: mark.id,
+      text: say(mark.said, 1),
+      a,
+      ...(b === null ? {} : { b }),
+      prio: prioOf(mark, picked.has(mark.id)),
+      near: a.far,
+      ...(picked.has(mark.id) && { always: true, on: false }),
+      ...(mark.group !== undefined && { group: mark.group }),
+    }),
+  );
+  const groups = new Set(asks.flatMap((ask) => (ask.group === undefined ? [] : [ask.group])));
+  // The picked part stands alone: its row's joined mark counts the others (`M06`, "0.55 m × 3").
+  const all = [...groups].flatMap((group) =>
+    (view.groups.get(group) ?? [])
+      .filter((mark) => !picked.has(mark.id))
+      .map(
+        (mark): MarkAsk => ({
+          id: mark.id,
+          text: say(mark.said, 1),
+          a: asks[0]?.a ?? { x: 0, y: 0 },
+          prio: 0,
+          group,
+        }),
+      ),
+  );
+  const joined = marksGrouped(asks, all).map((ask) => {
+    const mark = byId.get(ask.id)?.mark;
+    const text = mark === undefined ? ask.text : say(mark.said, ask.count ?? 1);
+    return { ...ask, text, w: widthOf(text) };
+  });
+  const most = screen.phone ? STEEL_MARKS_MOST.phone : STEEL_MARKS_MOST.laptop;
+  const { out } = marksPlacedOf(joined, { w: screen.w, h: screen.h, keep: screen.keep, most });
+  return out.flatMap((placed): SizeLaid[] => {
+    const one = byId.get(placed.id);
+    if (one === undefined) return [];
+    const { a, b } = one;
+    const run = b === null ? null : { x: b.x - a.x, y: b.y - a.y };
+    const long = run === null ? 0 : run.x * run.x + run.y * run.y;
+    const along =
+      run === null || long === 0
+        ? 0
+        : Math.max(
+            0,
+            Math.min(1, ((placed.from.x - a.x) * run.x + (placed.from.y - a.y) * run.y) / long),
+          );
+    const tone = picked.has(placed.id) ? 'picked' : one.mark.look === true ? 'look' : null;
+    return [
+      {
+        mark: one.mark,
+        text: placed.text,
+        box: placed.box,
+        a,
+        b,
+        from: placed.from,
+        along,
+        far: placed.far,
+        tone,
+      },
+    ];
+  });
+}

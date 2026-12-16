@@ -30,6 +30,30 @@ const StepsIcon = Lucide.createLucideIcon({
   node: [['path', { d: 'M3 20h5v-5h5v-5h5V5h3', key: 'steps' }]],
 });
 
+/** A walkway seen end on: two stringers with treads between them, as on a roof. */
+const WalkwayIcon = Lucide.createLucideIcon({
+  name: 'walkway',
+  node: [
+    ['path', { d: 'm6 21 4-18', key: 'left' }],
+    ['path', { d: 'm18 21-4-18', key: 'right' }],
+    ['path', { d: 'M9 8h6', key: 'top' }],
+    ['path', { d: 'M8 13h8', key: 'middle' }],
+    ['path', { d: 'M7 18h10', key: 'low' }],
+  ],
+});
+
+/** A rail along an edge: posts, a top bar and a middle one. */
+const RailIcon = Lucide.createLucideIcon({
+  name: 'rail',
+  node: [
+    ['path', { d: 'M4 4v16', key: 'first' }],
+    ['path', { d: 'M12 4v16', key: 'middle-post' }],
+    ['path', { d: 'M20 4v16', key: 'last' }],
+    ['path', { d: 'M4 7h16', key: 'top' }],
+    ['path', { d: 'M4 13h16', key: 'bar' }],
+  ],
+});
+
 /** A sheet on two posts: an open shed. */
 /** A round side of a roof: one arc over its chord's two ends. */
 const ArcIcon = Lucide.createLucideIcon({
@@ -107,6 +131,8 @@ export const SHELL_GLYPHS = {
   'arrow-down': Lucide.ArrowDownIcon,
   'arrow-right': Lucide.ArrowRightIcon,
   'arrow-up-right': Lucide.ArrowUpRightIcon,
+  /** A pulse line: the ground shaking, on the weather's list. */
+  activity: Lucide.ActivityIcon,
   'bar-chart': Lucide.ChartColumnIcon,
   battery: Lucide.BatteryIcon,
   bell: Lucide.BellIcon,
@@ -223,14 +249,22 @@ export const SHELL_GLYPHS = {
   sidebar: Lucide.PanelLeftIcon,
   'sign-out': Lucide.LogOutIcon,
   sliders: Lucide.SlidersHorizontalIcon,
+  snowflake: Lucide.SnowflakeIcon,
   'solar-panel': Lucide.SolarPanelIcon,
   sort: Lucide.ArrowUpDownIcon,
   spark: Lucide.SparklesIcon,
   spreadsheet: Lucide.SheetIcon,
   star: Lucide.StarIcon,
   steps: StepsIcon,
+  /** A walkway of the Structure step: its paths, its sheet. */
+  walkway: WalkwayIcon,
+  /** A walkway's rail along an edge. */
+  rail: RailIcon,
   storeys: StoreysIcon,
   sun: Lucide.SunIcon,
+  thermometer: Lucide.ThermometerIcon,
+  /** A whirl of wind: a storm's or a cyclone's mark. */
+  tornado: Lucide.TornadoIcon,
   trash: Lucide.TrashIcon,
   /** A tree: a tree's, a palm's or a bush's mark on the studio's plan. */
   tree: Lucide.TreeDeciduousIcon,
@@ -249,6 +283,8 @@ export const SHELL_GLYPHS = {
   'user-minus': Lucide.UserMinusIcon,
   'user-plus': Lucide.UserPlusIcon,
   wallet: Lucide.WalletIcon,
+  /** Waves: the sea. */
+  waves: Lucide.WavesHorizontalIcon,
   /** Moving air: a vent's or a wind turbine's mark on the studio's plan. */
   wind: Lucide.WindIcon,
   wrench: Lucide.WrenchIcon,

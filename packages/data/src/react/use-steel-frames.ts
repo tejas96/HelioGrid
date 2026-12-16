@@ -1,0 +1,228 @@
+'use client';
+import type { SteelFrameRow } from '@heliogrid/contracts';
+import {
+  holdsOutright,
+  limitLinesOf,
+  mapRead,
+  type RoofHere,
+  rowsOnFrames,
+  type SteelFrameId,
+  type SteelLimits,
+  type StudioDocument,
+  steelFrameKept,
+  steelOwnUsed,
+} from '@heliogrid/domain';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useMemo, useState } from 'react';
+import { queryKeys } from '../cache/keys';
+import { answerOf } from '../errors/errors';
+import { useAction } from './action';
+import { useRepositories } from './context';
+import type { PanelsCommit } from './panels-commit';
+import { useRead } from './read';
+import { useSameData } from './same-data';
+import { useStableMoves } from './stable-moves';
+import type {
+  DesignFrameShown,
+  FramesPage,
+  FramesScreen,
+  FrameTyped,
+  OwnFrameShown,
+} from './steel-frames-view';
+import { useSession } from './use-session';
+import { useTenantId } from './use-tenant-id';
+
+/**
+ * A company's own frames, from the Structure step (`T-M05-005`, `E20`, `E21`): read while the sheet is
+ * open; *Keep this frame* sends the design's frame with what was typed and links the design's copy to
+ * the company's row, one Undo step; a signature is the approver's, sent on the version last read; *Use
+ * it* puts the company's frame under the design's rows. The company's later changes move nothing in a
+ * design: it keeps the copy it took, and says when the company signed again.
+ */
+
+/** The send a refusal met: someone changed the frame since it was read, or a signed frame's limits. */
+function saidOf(error: unknown): FramesScreen['said'] {
+  const answer = answerOf(error);
+  if (answer?.status === 409) return 'conflict';
+  if (answer?.status === 422) return 'signed';
+  return 'failed';
+}
+
+/** Two frames' limits name the same: each key's value, whatever order the keys came in. */
+const sameLimits = (a: SteelLimits, b: SteelLimits) => {
+  const named = (limits: SteelLimits) =>
+    JSON.stringify(Object.entries(limits).sort(([x], [y]) => x.localeCompare(y)));
+  return named(a) === named(b);
+};
+
+/** Each company frame as the list and its sheet show it. */
+function companyShown(
+  rows: readonly SteelFrameRow[],
+  document: StudioDocument | null,
+  here: RoofHere,
+  approver: boolean,
+): OwnFrameShown[] {
+  const steel = document?.steel;
+  const counts = steel === undefined ? new Map() : rowsOnFrames(steel);
+  return rows.map((row) => {
+    const copy = steel?.frames.find((frame) => frame.own === row.id);
+    const lines = limitLinesOf(row.frame.limits, here);
+    const again =
+      copy !== undefined && row.signed !== null && !sameLimits(copy.limits, row.frame.limits);
+    return {
+      id: row.id,
+      name: row.name,
+      ready: row.frame.ready,
+      signed: row.signed,
+      limits: row.frame.limits,
+      lines,
+      past: lines.filter((line) => line.past).length,
+      rows: copy === undefined ? null : (counts.get(copy.id) ?? 0),
+      againOn: again && row.signed !== null ? row.signed.on : null,
+      archivable: approver || row.signed === null,
+    };
+  });
+}
+
+/** The design's frames as the list names them, each with the rows on it. */
+function designShown(document: StudioDocument | null): DesignFrameShown[] {
+  const steel = document?.steel;
+  if (steel === undefined) return [];
+  const counts = rowsOnFrames(steel);
+  return steel.frames.map((frame) => ({
+    id: frame.id,
+    ready: frame.ready,
+    name: frame.name ?? null,
+    rows: counts.get(frame.id) ?? 0,
+    own: frame.own ?? null,
+    limits: frame.limits,
+  }));
+}
+
+export function useSteelFrames(input: {
+  /** The sheet stands at the step's foot. */
+  readonly open: boolean;
+  readonly document: StudioDocument | null;
+  readonly latest: () => StudioDocument | null;
+  readonly editable: boolean;
+  readonly commit: PanelsCommit;
+  readonly here: RoofHere;
+  readonly close: () => void;
+  readonly engineer: () => void;
+}): FramesScreen | null {
+  const { open, document, editable, here } = input;
+  const repositories = useRepositories();
+  const tenantId = useTenantId();
+  const queryClient = useQueryClient();
+  const roles = useSession().user?.tenant?.roles;
+  const approver = useMemo(() => holdsOutright(roles ?? [], 'studio.approve_designs'), [roles]);
+  const queryKey = [...queryKeys.studio.all(tenantId), 'steel-frames'] as const;
+  const query = useQuery({
+    queryKey,
+    queryFn: ({ signal }) => repositories.studio.steelFrames(signal),
+    enabled: tenantId !== '' && open,
+  });
+  const [page, setPage] = useState<FramesPage>({ kind: 'list' });
+  const [said, setSaid] = useState<FramesScreen['said']>(null);
+  // Every opening starts at the list.
+  useEffect(() => {
+    if (!open) setPage({ kind: 'list' });
+  }, [open]);
+  const reread = () => queryClient.invalidateQueries({ queryKey });
+  const rows = query.data;
+  const rowOf = (id: string) => rows?.find((row) => row.id === id);
+  const failed = (error: unknown) => {
+    setSaid(saidOf(error));
+    if (answerOf(error)?.status === 409) void reread();
+  };
+  const keeping = useAction(
+    async ({ frame, typed }: { frame: SteelFrameId; typed: FrameTyped }) => {
+      const own = input.latest()?.steel?.frames.find((each) => each.id === frame);
+      if (own === undefined) throw new Error('The frame is no longer in this design.');
+      const { id: _id, own: _link, name: _name, ...steel } = own;
+      const signed = approver && typed.signed !== null ? { signed: typed.signed } : {};
+      return repositories.studio.addSteelFrame({
+        name: typed.name,
+        frame: { ...steel, limits: typed.limits },
+        ...signed,
+      });
+    },
+    {
+      onDone: async (row, { frame, typed }) => {
+        void input.commit((now) =>
+          steelFrameKept(now, frame, { id: row.id, name: row.name, limits: typed.limits }),
+        );
+        setPage({ kind: 'list' });
+        await reread();
+      },
+      onFailed: failed,
+    },
+  );
+  const signing = useAction(
+    async ({ id, typed }: { id: string; typed: FrameTyped }) => {
+      const row = rowOf(id);
+      if (row === undefined) throw new Error('The frame is no longer listed.');
+      const signed = approver && typed.signed !== null ? { signed: typed.signed } : {};
+      return repositories.studio.saveSteelFrame(id, row.version, {
+        limits: { ...typed.limits },
+        ...signed,
+      });
+    },
+    {
+      onDone: async (_row, { id }) => {
+        setPage({ kind: 'frame', id });
+        await reread();
+      },
+      onFailed: failed,
+    },
+  );
+  const archiving = useAction((id: string) => repositories.studio.archiveSteelFrame(id), {
+    onDone: async () => {
+      setPage({ kind: 'list' });
+      await reread();
+    },
+    onFailed: failed,
+  });
+  const moves = useStableMoves({
+    open: (next: FramesPage) => {
+      setSaid(null);
+      setPage(next);
+    },
+    back: () => {
+      setSaid(null);
+      if (page.kind === 'list') input.close();
+      else if (page.kind === 'sign' || page.kind === 'archive' || page.kind === 'full')
+        setPage({ kind: 'frame', id: page.id });
+      else setPage({ kind: 'list' });
+    },
+    keep: (frame: SteelFrameId, typed: FrameTyped) => void keeping.run({ frame, typed }),
+    sign: (id: string, typed: FrameTyped) => void signing.run({ id, typed }),
+    use: (id: string, instead?: SteelFrameId) => {
+      const row = rowOf(id);
+      const now = input.latest();
+      if (row === undefined || now === null) return;
+      const taken = { id: row.id, name: row.name, frame: row.frame };
+      const used = steelOwnUsed(now, taken, instead ?? null);
+      if (used.kind === 'none') setSaid('no_rows');
+      else if (used.kind === 'full') setPage({ kind: 'full', id, frames: used.frames });
+      else {
+        const document = used.document;
+        void input.commit(() => document);
+        setPage({ kind: 'frame', id });
+      }
+    },
+    archive: (id: string) => void archiving.run(id),
+    engineer: input.engineer,
+  });
+  const listed = useRead(query);
+  const company = useMemo(
+    () => mapRead(listed, (all) => companyShown(all, document, here, approver)),
+    [listed, document, here, approver],
+  );
+  const design = useSameData(designShown(document));
+  const sending = keeping.pending || signing.pending || archiving.pending;
+  return useMemo(
+    () => (open ? { page, design, company, here, approver, editable, sending, said, moves } : null),
+    [open, page, design, company, here, approver, editable, sending, said, moves],
+  );
+}

@@ -1,0 +1,161 @@
+'use client';
+import {
+  type EdgeStripRule,
+  mapRead,
+  type RoofFacts,
+  type RoofScene,
+  type StudioDocument,
+  steelUsed,
+} from '@heliogrid/domain';
+import { useEffect, useMemo, useState } from 'react';
+import type { PanelsCommit } from './panels-commit';
+import { useSameFields } from './same-data';
+import { useStableMoves } from './stable-moves';
+import type { SteelPartsDrawn } from './steel-drawn';
+import type { SiteWeatherRead } from './use-site-weather';
+import {
+  longestBarOf,
+  roofsWithPanels,
+  weatherEdgesOf,
+  weatherMiddleOf,
+  weatherRainOf,
+} from './weather-roofs';
+import {
+  codeVersionOf,
+  codeWindShownOf,
+  heatShownOf,
+  rainLitresShownOf,
+  restingChipsOf,
+  snowCmOf,
+  stormsShownOf,
+  weatherFactsOf,
+  windShownOf,
+} from './weather-shown';
+import {
+  NO_WEATHER_DRAWN,
+  type WeatherChip,
+  type WeatherDrawn,
+  type WeatherScreen,
+} from './weather-view';
+
+/** How long the wind stays on each side while it plays round the compass, ms. */
+const PLAY_STEP_MS = 450;
+
+/**
+ * The weather view of the Structure step (`T-M05-005`, `W01`–`W10`): the facts of the place, one chip
+ * at a time, and their play on the customer's own roofs. It opens from the step's bar and closes with ×;
+ * the steel never waits for it. The one thing it saves is the answer about a factory near the house,
+ * one change, one Undo step, kept for the engineer's list.
+ */
+export function useStudioWeather(input: {
+  readonly site: SiteWeatherRead;
+  /** The weather stands at the step's foot. */
+  readonly open: boolean;
+  readonly document: StudioDocument | null;
+  readonly scene: RoofScene;
+  readonly facts: RoofFacts;
+  /** The market's edge strip; `null`: its code names none. */
+  readonly rule: EdgeStripRule | null;
+  /** The steel the scene draws: its longest bar grows with heat. */
+  readonly made: SteelPartsDrawn | null;
+  readonly editable: boolean;
+  readonly commit: PanelsCommit;
+  readonly close: () => void;
+}): { readonly screen: WeatherScreen | null; readonly drawn: WeatherDrawn } {
+  const { site, open, document, scene } = input;
+  const [on, setOn] = useState<WeatherChip>('wind');
+  const [side, setSide] = useState<number | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const wire = site.read.kind === 'ready' ? site.read.value : null;
+  const facts = useMemo(() => weatherFactsOf(wire), [wire]);
+  const read = useMemo(() => mapRead(site.read, (value) => value.asOf), [site.read]);
+  const roofs = useMemo(
+    () => (open && document !== null ? roofsWithPanels(document) : []),
+    [open, document],
+  );
+  const places = useMemo(() => {
+    if (!open || document === null) return null;
+    return {
+      ...weatherMiddleOf(document, scene, roofs),
+      edges: weatherEdgesOf(document, scene, input.facts, input.rule, roofs),
+      rain: weatherRainOf(document, scene, roofs),
+    };
+  }, [open, document, scene, input.facts, input.rule, roofs]);
+  const bar = useMemo(() => (open ? longestBarOf(input.made) : null), [open, input.made]);
+
+  const wind = useMemo(() => windShownOf(facts.wind_rose, side), [facts.wind_rose, side]);
+  const sides = wind?.sides.length ?? 0;
+  const turning = playing && open && on === 'wind' && sides > 0 && wind?.loose === false;
+  const from = wind?.side ?? 0;
+  // Play turns the wind one side on at each beat, round and round, until pressed again.
+  useEffect(() => {
+    if (!turning) return;
+    const timer = setTimeout(() => setSide((from + 1) % sides), PLAY_STEP_MS);
+    return () => clearTimeout(timer);
+  }, [turning, from, sides]);
+  const storms = useMemo(() => stormsShownOf(facts), [facts]);
+  const longestM = bar?.lengthM ?? null;
+  const heat = useMemo(() => heatShownOf(facts.heat, longestM), [facts.heat, longestM]);
+  const codeWind = useMemo(
+    () => codeWindShownOf(facts.code_wind, codeVersionOf(wire, 'code_wind')),
+    [facts.code_wind, wire],
+  );
+  const litres = rainLitresShownOf(facts.rain_day, places?.rain.areaM2 ?? 0);
+  const edges = places?.edges.shown ?? null;
+  const moves = useStableMoves({
+    pick: (chip: WeatherChip) => {
+      setPlaying(false);
+      setOn(chip);
+    },
+    side: (at: number) => {
+      setPlaying(false);
+      setSide(at);
+    },
+    play: () => setPlaying((was) => !was),
+    close: input.close,
+    factory: (yes: boolean) =>
+      void input.commit((now) =>
+        now.steel === undefined
+          ? null
+          : steelUsed(now, { ...now.steel, land: { ...now.steel.land, factory: yes } }),
+      ),
+  });
+  const rain = useMemo(
+    () => ({ roofs: roofs.length, litres, drains: places?.rain.drains.length ?? 0 }),
+    [roofs.length, litres, places],
+  );
+  const resting = useMemo(() => restingChipsOf(facts, edges !== null), [facts, edges]);
+  const screen = useSameFields<WeatherScreen>({
+    read,
+    on,
+    facts,
+    wind,
+    playing: turning,
+    codeWind,
+    storms,
+    edges,
+    rain,
+    heat,
+    resting,
+    factory: document?.steel?.land?.factory ?? null,
+    editable: input.editable,
+    moves,
+  });
+
+  const snowCm = snowCmOf(facts.snow);
+  const drawn = useMemo((): WeatherDrawn => {
+    if (!open || places === null) return NO_WEATHER_DRAWN;
+    return {
+      on,
+      middle: places.middle,
+      reachM: places.reachM,
+      rose: wind === null || wind.loose ? null : { sides: wind.sides, side: wind.side },
+      strips: places.edges.strips,
+      drains: places.rain.drains,
+      flows: places.rain.flows,
+      bar: bar === null || heat.growthMm === null ? null : { ...bar, growthMm: heat.growthMm },
+      snowCm,
+    };
+  }, [open, places, on, wind, bar, heat.growthMm, snowCm]);
+  return { screen: open ? screen : null, drawn };
+}

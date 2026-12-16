@@ -1,5 +1,6 @@
 'use client';
 import type { PanelRowShown } from '@heliogrid/data/react';
+import { STEEL_DRAW } from '@heliogrid/domain';
 import type { ThemePalette } from '@heliogrid/theme';
 import { useEffect, useLayoutEffect, useMemo } from 'react';
 import {
@@ -155,6 +156,24 @@ export function usePanelMaterials(palette: ThemePalette) {
           side: DoubleSide,
         }),
       ],
+      // In the Structure step the panels are glass, so the steel under them shows (`T-M05-005`, §12).
+      glass: [
+        new MeshStandardMaterial({
+          map: placed,
+          transparent: true,
+          opacity: STEEL_DRAW.panelGlass,
+          depthWrite: false,
+          roughness: 0.28,
+          side: DoubleSide,
+        }),
+        new MeshStandardMaterial({
+          color: palette['scene-panel-frame'],
+          transparent: true,
+          opacity: STEEL_DRAW.panelGlass,
+          depthWrite: false,
+          side: DoubleSide,
+        }),
+      ],
       // Drawn with the things' fills, in order: an opaque one is always drawn before them.
       flat: new MeshBasicMaterial({ map: above, transparent: true, toneMapped: false }),
       offer: new MeshBasicMaterial({
@@ -189,8 +208,8 @@ export function usePanelMaterials(palette: ThemePalette) {
   }, [palette]);
   useEffect(
     () => () => {
-      const { textures, real, ...others } = made;
-      for (const each of [...textures, ...real, ...Object.values(others)]) each.dispose();
+      const { textures, real, glass, ...others } = made;
+      for (const each of [...textures, ...real, ...glass, ...Object.values(others)]) each.dispose();
     },
     [made],
   );

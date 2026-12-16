@@ -1,0 +1,163 @@
+/* The changes by hand to rows, joints and feet (`T-M05-005`, `M09`–`M15`, `M20`, `E03`, `E04`, `E11`,
+   `E12`, `E24`): a sheet's lines, its rows of a name and a value, the question it asks, All steel's
+   rows and the slab drawn with its bolt. Phone first: every control a whole finger. */
+
+.hg-steel-hand-sub {
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+}
+
+.hg-steel-hand-said {
+  flex: 1;
+  min-inline-size: 0;
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+.hg-steel-hand-line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+  line-height: 1.4;
+}
+
+.hg-steel-hand-line[data-warn="true"] {
+  color: var(--warning-text);
+}
+
+.hg-steel-hand-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-block-size: var(--touch-min);
+  border-block-start: var(--hg-studio-line) solid var(--line-soft);
+  color: var(--text-primary);
+}
+
+.hg-steel-hand-row-name {
+  flex: 1;
+  min-inline-size: 0;
+  font-size: var(--fs-body-sm);
+}
+
+.hg-steel-hand-count {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.hg-steel-hand-count > b {
+  min-inline-size: var(--sp-6);
+  text-align: center;
+}
+
+.hg-steel-hand-value {
+  flex: none;
+  font-size: var(--fs-body-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.hg-steel-hand-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.hg-steel-hand-list {
+  display: flex;
+  flex-direction: column;
+}
+
+/* A question the sheet asks before a change it cannot take back by itself. */
+.hg-steel-hand-ask {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border-radius: var(--r-lg);
+  background: var(--accent-subtle);
+  color: var(--text-primary);
+  font-size: var(--fs-body-sm);
+}
+
+.hg-steel-hand-ask > p {
+  margin: 0;
+}
+
+.hg-steel-hand-blocks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.hg-steel-hand-blocks small {
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+}
+
+/* A row of All steel: a tap lights it, and its arrow opens its numbers. */
+.hg-steel-hand-pick {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-block-size: var(--touch-min);
+  border-block-end: var(--hg-studio-line) solid var(--line-soft);
+}
+
+.hg-steel-hand-pick[data-on="true"] {
+  background: var(--accent-subtle);
+}
+
+.hg-steel-hand-line-press {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--sp-3);
+  min-inline-size: 0;
+  min-block-size: var(--touch-min);
+  padding-inline: var(--sp-1);
+  color: var(--text-primary);
+  text-align: start;
+}
+
+/* The slab with its bolt, true to size (`M13`). */
+.hg-steel-slab {
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.hg-steel-slab-body {
+  fill: var(--canvas-sunken);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.hg-steel-slab-plate {
+  fill: var(--text-secondary);
+}
+
+.hg-steel-slab-bolt {
+  stroke: var(--text-primary);
+  stroke-width: 3;
+}
+
+.hg-steel-slab-dim {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+/* The card opened on steel that stands (`M18`): keep the rows changed, or no steel. */
+.hg-steel-hand-change {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}

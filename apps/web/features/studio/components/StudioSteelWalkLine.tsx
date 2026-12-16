@@ -1,0 +1,144 @@
+'use client';
+import type { SteelScreen, WalksLine } from '@heliogrid/data/react';
+import type { MeasurementSystem } from '@heliogrid/domain';
+import type { StudioCanvasWords } from '@heliogrid/i18n';
+import { Button, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { Ref } from 'react';
+import { StudioPanelsNotice } from './StudioPanelsNotice';
+
+/**
+ * The walkways' one line while the step rests (`T-M05-005`, §7.6, `K05`, `K06`): a rail the market's rule
+ * asks that is not there, with *Add a rail*; a market with no rule; the legs that carry a raised walkway,
+ * which an engineer sizes. A line that only says something stands at the top; one with an act takes a
+ * phone's foot, with ×, and the bar comes back after it (§13).
+ */
+
+type WalksStep = Pick<SteelScreen, 'here' | 'foot' | 'walks' | 'footOpen' | 'editable'>;
+
+const acts = (line: WalksLine | null): boolean => line !== null && line.kind !== 'legs';
+
+/** On a phone the rail line, with its act, holds the foot by itself. */
+export const walkLineAtFoot = (steel: WalksStep, phone: boolean): boolean =>
+  phone && steel.here && steel.foot === null && steel.editable && acts(steel.walks.line);
+
+function useLineWords(
+  line: WalksLine,
+  words: StudioCanvasWords,
+  units: MeasurementSystem,
+  short: boolean,
+) {
+  const format = useFormat();
+  const own = words.steel.walks.line;
+  const metres = (value: number) => format.roofLength(value, units, false);
+  switch (line.kind) {
+    case 'legs':
+      return own.legs(line.code, short);
+    case 'no_rule':
+      return own.noRule(metres(line.fallM));
+    case 'no_rail':
+      return own.rail(
+        metres(line.fallM),
+        line.toGround,
+        line.clause,
+        line.fromM === null ? null : metres(line.fromM),
+        short,
+      );
+  }
+}
+
+/** The line at the top, under the step's name: the legs' line on both, the rail's on a laptop. */
+export function StudioSteelWalkLine({
+  steel,
+  words,
+  units,
+  phone,
+}: {
+  steel: WalksStep;
+  words: StudioCanvasWords;
+  units: MeasurementSystem;
+  phone: boolean;
+}) {
+  const line = steel.walks.line;
+  if (line === null || !steel.here || steel.footOpen || steel.foot !== null) return null;
+  if (phone && acts(line)) return null;
+  return <TopLine line={line} steel={steel} words={words} units={units} phone={phone} />;
+}
+
+function TopLine({
+  line,
+  steel,
+  words,
+  units,
+  phone,
+}: {
+  line: WalksLine;
+  steel: WalksStep;
+  words: StudioCanvasWords;
+  units: MeasurementSystem;
+  phone: boolean;
+}) {
+  const said = useLineWords(line, words, units, phone);
+  const warn = acts(line);
+  return (
+    <p className="hg-studio-glass hg-walks-top" data-warn={warn} role="status">
+      <ShellGlyph name={warn ? 'alert-triangle' : 'info'} size="md" tone="current" />
+      <span>{said}</span>
+      {line.kind === 'no_rail' && steel.editable ? (
+        <Button variant="ghost" size="sm" onClick={steel.walks.moves.addRail}>
+          {words.steel.walks.line.addRail}
+        </Button>
+      ) : null}
+    </p>
+  );
+}
+
+/** The rail line at a phone's foot: its words, *Add a rail* and ×. */
+export function StudioSteelWalkFootLine({
+  steel,
+  words,
+  units,
+  footRef,
+}: {
+  steel: WalksStep;
+  words: StudioCanvasWords;
+  units: MeasurementSystem;
+  footRef: Ref<HTMLElement> | null;
+}) {
+  const line = steel.walks.line;
+  if (line === null) return null;
+  return <FootLine line={line} steel={steel} words={words} units={units} footRef={footRef} />;
+}
+
+function FootLine({
+  line,
+  steel,
+  words,
+  units,
+  footRef,
+}: {
+  line: WalksLine;
+  steel: WalksStep;
+  words: StudioCanvasWords;
+  units: MeasurementSystem;
+  footRef: Ref<HTMLElement> | null;
+}) {
+  const said = useLineWords(line, words, units, true);
+  const { moves } = steel.walks;
+  return (
+    <StudioPanelsNotice
+      title={said}
+      lines={[]}
+      words={words}
+      footRef={footRef}
+      onClose={moves.hideLine}
+      wide
+      act={
+        line.kind === 'no_rail' ? (
+          <Button variant="ghost" size="md" onClick={moves.addRail}>
+            {words.steel.walks.line.addRail}
+          </Button>
+        ) : null
+      }
+    />
+  );
+}

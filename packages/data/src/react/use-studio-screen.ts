@@ -88,7 +88,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const editable = editing.kind === 'editor' && saving.kind !== 'saved-first';
 
   const changes = useStudioChanges(editable, latest, setHistory, queue, facts);
-  const { change, system, full, setFull, closeFull } = changes;
+  const { change, system, full, setFull, closeFull, steelAsk } = changes;
 
   const document = history?.present ?? null;
   const { sky, picture } = useStudioPicture(designId, document, opening);
@@ -178,10 +178,10 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
   const here = roadViewHasPlace(view, lidarView.on);
   const road = useRoadView({ document, latest, change, editable, here, picture, pin, site, model });
   const draw = drawOf(sheet, toView, lidarAct, roof.moves);
-  const { objects, panels, measure, toStep, rail, stepBack, tripBack, ...later } = useLaterSteps({
+  const { objects, panels, steel, measure, toStep, rail, ...later } = useLaterSteps({
     ...{ designId, formats, opened, document, latest, change, editable, site, pin, shown, facts },
     ...{ designFull: full, setFull, closeFull, scene: model.scene, steps, lidarAct, view },
-    toRoof: draw,
+    ...{ system, toRoof: draw },
     ...{ sunOpen: sun.view.sunBar.view !== null, lidarOn: lidarView.on, scan: lidar.screen.scan },
     ...{ see: (to) => see(to), roofsWaiting: model.roofList.waiting },
     roofStep: () => ({ act, panel, sheet, keepLength: roof.keepLength }),
@@ -211,7 +211,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     ...{ closeSheet: sheet.moves.done, copyRoof: place.copyRoof, deleteRoof: place.deleteRoofAt },
   });
 
-  const slots = useSameData(useUndoSlots(editable, steps.step === 'panels', roofStep, history));
+  const slots = useSameData(useUndoSlots(editable, steps.withPanels, roofStep, history));
   const dropInHand = () => sheet.dropInHand() || own.moves.dropInHand();
   const undoRedo = undoRedoMoves({ dropInHand, step, act, latest, steps, walk: faces.walk });
   // A view that waits for a roof is not taken, whoever asks for it.
@@ -220,7 +220,8 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     ...{ roof, sheet, place, panel, stairs, sun, numbers, latest, change, faces, undoRedo, lidar },
     ...{ session, documentQuery, queue, see, draw, step, act, roofSheet, road, closeFull },
     ...{ setPictureSeen, picturesOpen, setPicturesOpen, lineUp, view, own },
-    ...{ steps, toStep, stepBack, tripBack, panelsOpen: panels.screen.footOpen },
+    ...{ steps, toStep, stepBack: later.stepBack, tripBack: later.tripBack },
+    panelsOpen: later.footOpen || steelAsk !== null,
     measure: measure.screen,
   });
   const roofsOpen = panel.view.panel.open === 'roofs' || panel.view.panel.open === 'picker';
@@ -239,7 +240,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     sunHeld: lidarHoldsStrip(lidarView),
     lidarFoot: lidarHoldsFoot(lidarView, lidarScanWaits(lidar.screen.scan)),
     ...{ step: steps.step, objectsLengths: objects.screen.state.lengths },
-    panelsFoot: panels.screen.footOpen,
+    panelsFoot: later.footOpen || steelAsk !== null,
     panelsBeside: panels.screen.besideOpen,
     measuring: measure.screen.on,
   });
@@ -263,13 +264,14 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     step: steps.step,
     ...{ objects: objects.screen, objectsDrawn: objects.drawn },
     ...{ panels: panels.screen, panelsDrawn: panels.drawn },
+    ...{ steel: steel.screen, steelDrawn: steel.drawn },
     ...{ measure: measure.screen, measureDrawn: measure.drawn },
     lidar: lidar.screen,
     lidarCuts: useLidarCuts(shown, model.scene, site, objects.drawn, lidar.screen),
     ...shade,
     editing,
     saving,
-    designFull: full,
+    ...{ designFull: full, steelAsk },
     // A save in flight is unsent too: leaving now would lose it.
     unsent: saving.kind === 'offline' || saving.kind === 'failed' || saving.kind === 'saving',
     units,

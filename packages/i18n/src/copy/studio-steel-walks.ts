@@ -1,0 +1,225 @@
+import type { TranslatedText } from '@heliogrid/contracts';
+import type { WalkOffersLook, WalkWhy } from '@heliogrid/domain';
+import type { Translator } from '../runtime';
+import { studioSteelWalkOneWords } from './studio-steel-walks-one';
+
+type T = Translator['t'];
+
+/**
+ * The Structure step's walkways (`T-M05-005`, §7.6, `K01`, `K03`–`K06`, `E26`): the paths offered, how often
+ * people come, drawing one, and the line at the top. Lengths, heights and kilos arrive in the reader's own
+ * units; a code's name (IS 4912, CEA 2023, MNRE) is never translated. Never a word that says safe.
+ */
+
+const TITLE: Readonly<Record<WalkOffersLook, { id: string }>> = {
+  floor: /*i18n*/ { id: 'Walkways' },
+  sheet: /*i18n*/ { id: 'Walkways for this sheet roof' },
+  tiles: /*i18n*/ { id: 'Walkways for this tile roof' },
+  cover: /*i18n*/ { id: 'Walkways on the cover' },
+  fragile: /*i18n*/ { id: 'A staging on this roof' },
+  tall: /*i18n*/ { id: 'Add a way to clean it?' },
+};
+
+const NOTE: Readonly<Record<WalkOffersLook, { id: string }>> = {
+  floor: /*i18n*/ { id: 'Legs and things keep off every path.' },
+  sheet: /*i18n*/ { id: 'No one may step on the sheet or the panels.' },
+  tiles: /*i18n*/ { id: 'No one may step on the tiles or the panels.' },
+  cover: /*i18n*/ {
+    id: 'Loose rubber tiles only where they are held down, never in the windy edge strips. Nothing is drilled.',
+  },
+  fragile: /*i18n*/ {
+    id: 'Crawling boards and a lifeline for work off the staging, never the sheet.',
+  },
+  tall: /*i18n*/ {
+    id: '{inFirst} of {panels} panels lie within {reach} of the first walkway (a start value). Your engineer sees each part.',
+  },
+};
+
+const OFFER = {
+  paths: /*i18n*/ { id: '{count, plural, one {# path} other {# paths}}' },
+  wayInAnd: /*i18n*/ {
+    id: '{more, plural, =0 {The way in} one {The way in and # path more} other {The way in and # paths more}}',
+  },
+  fromDoor: /*i18n*/ { id: 'From the roof door, {length}' },
+  fromUp: /*i18n*/ { id: 'From the way up, {length}' },
+  between: /*i18n*/ { id: 'Between rows {a} and {b}, {length}' },
+  front: /*i18n*/ { id: 'In front of row {row}, {length}' },
+  behind: /*i18n*/ { id: 'Behind row {row}, {length}' },
+  ridge: /*i18n*/ { id: 'Along the ridge, {length}' },
+  beside: /*i18n*/ { id: 'Down beside the rows, {length}' },
+  raisedFront: /*i18n*/ { id: 'Walkway in front of row {row}' },
+  raisedBehind: /*i18n*/ { id: 'A second walkway, behind row {row}' },
+  raisedBetween: /*i18n*/ { id: 'Walkway between rows {a} and {b}' },
+  wayIn: /*i18n*/ { id: '{width} wide, with hand rails: {source}' },
+  free: /*i18n*/ { id: 'A free path: nothing to build.' },
+  freeOnly: /*i18n*/ { id: 'A free path: nothing to build. Only {free} free here' },
+  brings: /*i18n*/ {
+    id: '{count, plural, one {Brings # more panel in reach} other {Brings the other # panels in reach}}',
+  },
+  rails: /*i18n*/ { id: 'Rails on both sides, ends closed' },
+  railsWhat: /*i18n*/ { id: 'Toe boards, a gate at the way up' },
+  stairs: /*i18n*/ { id: 'Stairs up' },
+  ladder: /*i18n*/ { id: 'A ladder up' },
+  stairsWhy: /*i18n*/ { id: 'People clean monthly or more' },
+  ladderWhy: /*i18n*/ { id: 'People clean less than monthly' },
+  noRule: /*i18n*/ { id: "Check your country's rule: none is named here for walkways." },
+  none: /*i18n*/ { id: 'Every panel is in reach. Draw your own if you want one.' },
+  draw: /*i18n*/ { id: 'Draw your own' },
+  notNow: /*i18n*/ { id: 'Not now' },
+  addOne: /*i18n*/ { id: 'Add it' },
+  addThese: /*i18n*/ { id: 'Add these' },
+  addThem: /*i18n*/ { id: 'Add them' },
+  addPads: /*i18n*/ { id: 'Add the pads' },
+} as const;
+
+const USE = {
+  ask: /*i18n*/ { id: 'How often do people clean, and for how long?' },
+  rare: /*i18n*/ { id: 'A few times a year' },
+  monthly: /*i18n*/ { id: 'Monthly' },
+  twice: /*i18n*/ { id: 'Twice a month' },
+  weekly: /*i18n*/ { id: 'Weekly' },
+  hour: /*i18n*/ { id: 'An hour' },
+  half: /*i18n*/ { id: 'Half a day' },
+  day: /*i18n*/ { id: 'All day' },
+  told: /*i18n*/ {
+    id: 'People clean {days, plural, one {# day} other {# days}} a year, {hours, plural, one {# hour} other {# hours}} a day',
+  },
+  change: /*i18n*/ { id: 'Change' },
+} as const;
+
+const DRAW = {
+  tap: /*i18n*/ { id: 'Tap along the roof' },
+  points: /*i18n*/ { id: '{count, plural, one {# point} other {# points}}, {length}' },
+  back: /*i18n*/ { id: 'Take back a point' },
+} as const;
+
+const LINE = {
+  legs: /*i18n*/ {
+    id: 'The legs that hold the walkway: size not from {code}, which carries no people. An engineer sizes them.',
+  },
+  legsShort: /*i18n*/ {
+    id: 'Legs under the walkway: size not from {code}. An engineer sizes them.',
+  },
+  legsOwn: /*i18n*/ { id: 'The legs that hold the walkway carry people: an engineer sizes them.' },
+  railRoof: /*i18n*/ {
+    id: 'No rail on this walkway. A fall of {fall} to the roof here. {clause} asks a rail from {from}.',
+  },
+  railGround: /*i18n*/ {
+    id: 'No rail on this walkway. A fall of {fall} to the ground here. {clause} asks a rail from {from}.',
+  },
+  railRoofShort: /*i18n*/ {
+    id: 'No rail. A fall of {fall} to the roof. {clause}: a rail from {from}.',
+  },
+  railGroundShort: /*i18n*/ {
+    id: 'No rail. A fall of {fall} to the ground. {clause}: a rail from {from}.',
+  },
+  railEdge: /*i18n*/ {
+    id: 'No rail on this walkway, near an edge with a fall of {fall}. {clause} asks one there.',
+  },
+  noRule: /*i18n*/ {
+    id: "No rail on this walkway. A fall of {fall} here. Check your country's rule.",
+  },
+  addRail: /*i18n*/ { id: 'Add a rail' },
+} as const;
+
+const MORE = {
+  walks: /*i18n*/ { id: 'Walkways' },
+  walksWhat: /*i18n*/ { id: 'paths, rails and the way up' },
+} as const;
+
+/** One offered path's bold line: where it runs, and how long. */
+function offerTitle(
+  t: T,
+  offer: {
+    readonly why: WalkWhy;
+    readonly rows: readonly number[];
+    readonly raised: boolean;
+    readonly ridge: boolean;
+    readonly door: boolean;
+  },
+  length: string,
+): TranslatedText {
+  const [a = 0, b = a] = offer.rows;
+  if (offer.why === 'way_in') return t(offer.door ? OFFER.fromDoor : OFFER.fromUp, { length });
+  if (offer.raised) {
+    if (offer.why === 'between') return t(OFFER.raisedBetween, { a, b });
+    return t(offer.why === 'behind' ? OFFER.raisedBehind : OFFER.raisedFront, { row: a });
+  }
+  if (offer.why === 'between') return t(OFFER.between, { a, b, length });
+  if (offer.why === 'behind')
+    return offer.ridge ? t(OFFER.ridge, { length }) : t(OFFER.behind, { row: a, length });
+  if (offer.why === 'front') return t(OFFER.front, { row: a, length });
+  return t(OFFER.beside, { length });
+}
+
+/** The walkways' words, a group of the Structure step's. */
+export function studioSteelWalksWords(t: T) {
+  return {
+    title: (look: WalkOffersLook) => t(TITLE[look]),
+    note: (look: WalkOffersLook, reach: { inFirst: number; panels: number; reach: string }) =>
+      t(NOTE[look], reach),
+    paths: (count: number, wayIn: boolean) =>
+      wayIn ? t(OFFER.wayInAnd, { more: count - 1 }) : t(OFFER.paths, { count }),
+    offerTitle: (offer: Parameters<typeof offerTitle>[1], length: string) =>
+      offerTitle(t, offer, length),
+    wayIn: (width: string, source: string) => t(OFFER.wayIn, { width, source }),
+    free: (free: string | null) => (free === null ? t(OFFER.free) : t(OFFER.freeOnly, { free })),
+    brings: (count: number) => t(OFFER.brings, { count }),
+    rails: t(OFFER.rails),
+    railsWhat: t(OFFER.railsWhat),
+    up: (stairs: boolean) => t(stairs ? OFFER.stairs : OFFER.ladder),
+    upWhy: (stairs: boolean) => t(stairs ? OFFER.stairsWhy : OFFER.ladderWhy),
+    noRule: t(OFFER.noRule),
+    none: t(OFFER.none),
+    draw: t(OFFER.draw),
+    notNow: t(OFFER.notNow),
+    add: (count: number, look: WalkOffersLook): TranslatedText => {
+      if (look === 'cover') return t(OFFER.addPads);
+      if (count === 1) return t(OFFER.addOne);
+      return t(look === 'floor' || look === 'tall' ? OFFER.addThese : OFFER.addThem);
+    },
+    use: {
+      ask: t(USE.ask),
+      days: [
+        { days: 4, label: t(USE.rare) },
+        { days: 12, label: t(USE.monthly) },
+        { days: 24, label: t(USE.twice) },
+        { days: 52, label: t(USE.weekly) },
+      ],
+      hours: [
+        { hours: 1, label: t(USE.hour) },
+        { hours: 4, label: t(USE.half) },
+        { hours: 8, label: t(USE.day) },
+      ],
+      told: (days: number, hours: number) => t(USE.told, { days, hours }),
+      change: t(USE.change),
+    },
+    drawing: {
+      tap: t(DRAW.tap),
+      points: (count: number, length: string) => t(DRAW.points, { count, length }),
+      back: t(DRAW.back),
+    },
+    line: {
+      legs: (code: string | null, short: boolean): TranslatedText => {
+        if (code === null) return t(LINE.legsOwn);
+        return t(short ? LINE.legsShort : LINE.legs, { code });
+      },
+      rail: (
+        fall: string,
+        toGround: boolean,
+        clause: string,
+        from: string | null,
+        short: boolean,
+      ): TranslatedText => {
+        if (from === null) return t(LINE.railEdge, { fall, clause });
+        if (short)
+          return t(toGround ? LINE.railGroundShort : LINE.railRoofShort, { fall, clause, from });
+        return t(toGround ? LINE.railGround : LINE.railRoof, { fall, clause, from });
+      },
+      noRule: (fall: string) => t(LINE.noRule, { fall }),
+      addRail: t(LINE.addRail),
+    },
+    more: { walks: t(MORE.walks), walksWhat: t(MORE.walksWhat) },
+    ...studioSteelWalkOneWords(t),
+  };
+}

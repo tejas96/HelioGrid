@@ -26,14 +26,14 @@ export type PriceBookRateBasis = (typeof PRICE_BOOK_RATE_BASES)[number];
 
 /**
  * The bases the rate picker offers and a publish takes. A new basis is read one release before it
- * is offered, so no page in use meets a rate it does not know (`CLAUDE.md` §8): `per_kg_steel`
- * joins this list with the Structure step.
+ * is offered, so no page in use meets a rate it does not know (`CLAUDE.md` §8).
  */
 export const PRICE_BOOK_RATE_BASES_OFFERED = [
   'per_job',
   'per_kw',
   'per_visit',
   'per_metre',
+  'per_kg_steel',
 ] as const satisfies readonly PriceBookRateBasis[];
 export type OfferedRateBasis = (typeof PRICE_BOOK_RATE_BASES_OFFERED)[number];
 

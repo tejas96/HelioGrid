@@ -1,0 +1,88 @@
+import type { Translator } from '../runtime';
+
+type T = Translator['t'];
+
+/**
+ * The acts of a picked part that is no leg (`T-M05-005`, `M10`, `M14`, `M15`, `E24`, `E29`): a purlin in
+ * the panel's clamp zone, a brace, a long bar's join and the row's growth in the heat, a beam over a
+ * thing, a lightning rod on its own foot. Section and bolt names, mm and °C are never translated.
+ */
+
+const ACT = {
+  addOne: /*i18n*/ { id: 'Add one' },
+  move: /*i18n*/ { id: 'Move' },
+  up: /*i18n*/ { id: 'Up the panel' },
+  down: /*i18n*/ { id: 'Down the panel' },
+  back: /*i18n*/ { id: 'Back along the row' },
+  on: /*i18n*/ { id: 'On along the row' },
+  north: /*i18n*/ { id: 'Move north' },
+  south: /*i18n*/ { id: 'Move south' },
+  east: /*i18n*/ { id: 'Move east' },
+  west: /*i18n*/ { id: 'Move west' },
+  purlinSaid: /*i18n*/ { id: '{section}, {lengths}' },
+  zone: /*i18n*/ {
+    id: 'Clamps go on the green part, from the panel’s manual. Or bolt through the panel’s own holes: the purlins then stand at their spacing.',
+  },
+  zoneShort: /*i18n*/ { id: 'Clamps go on the green. Or bolt through the panel’s own holes.' },
+  useHoles: /*i18n*/ { id: 'Bolt through its holes' },
+  useHolesShort: /*i18n*/ { id: 'Use its holes' },
+  bolted: /*i18n*/ {
+    id: 'Bolted through the panel’s own holes: the purlins stand at their spacing.',
+  },
+  useClamps: /*i18n*/ { id: 'Use clamps' },
+  bayBrace: /*i18n*/ { id: 'In this bay' },
+  lineBrace: /*i18n*/ { id: 'Front to back on this line' },
+  join: /*i18n*/ { id: 'Joint of two bars' },
+  fromLeg: /*i18n*/ { id: '{length} from a leg' },
+  barIs: /*i18n*/ { id: 'A bar is {length}' },
+  heat: /*i18n*/ {
+    id: 'This row is {length} long. It grows {mm} from the coldest night ({low}) to steel in the sun ({sun}).',
+  },
+  heatShort: /*i18n*/ { id: 'This row grows {mm} from the coldest night to hot steel at noon' },
+  heatDue: /*i18n*/ { id: 'Past {run} a heat gap is due: two rows, a gap between them.' },
+  beamSaid: /*i18n*/ {
+    id: '{section}, {count, plural, one {# bolt {bolt} at each leg} other {# bolts {bolt} at each leg}}',
+  },
+  beamFree: /*i18n*/ { id: 'An engineer looks at each beam' },
+  rod: /*i18n*/ { id: 'Lightning rod' },
+  rodFar: /*i18n*/ { id: 'on its own foot, {length} from the row, with its own pit' },
+  rodOwn: /*i18n*/ { id: 'on its own foot, with its own pit' },
+  rodHeight: /*i18n*/ { id: 'Height of the rod' },
+} as const;
+
+/** The words of a picked part's acts, one group of the rows' (`studioSteelRowsWords`). */
+export function studioSteelRowActsWords(t: T) {
+  return {
+    addOne: t(ACT.addOne),
+    move: t(ACT.move),
+    up: t(ACT.up),
+    down: t(ACT.down),
+    back: t(ACT.back),
+    on: t(ACT.on),
+    north: t(ACT.north),
+    south: t(ACT.south),
+    east: t(ACT.east),
+    west: t(ACT.west),
+    purlinSaid: (section: string, lengths: string) => t(ACT.purlinSaid, { section, lengths }),
+    zone: (short: boolean) => t(short ? ACT.zoneShort : ACT.zone),
+    holesAct: (short: boolean) => t(short ? ACT.useHolesShort : ACT.useHoles),
+    bolted: t(ACT.bolted),
+    useClamps: t(ACT.useClamps),
+    bayBrace: t(ACT.bayBrace),
+    lineBrace: t(ACT.lineBrace),
+    join: t(ACT.join),
+    fromLeg: (length: string) => t(ACT.fromLeg, { length }),
+    barIs: (length: string) => t(ACT.barIs, { length }),
+    heat: (length: string, mm: string, low: string, sun: string) =>
+      t(ACT.heat, { length, mm, low, sun }),
+    heatShort: (mm: string) => t(ACT.heatShort, { mm }),
+    heatDue: (run: string) => t(ACT.heatDue, { run }),
+    beamSaid: (section: string, count: number, bolt: string) =>
+      t(ACT.beamSaid, { section, count, bolt }),
+    beamFree: t(ACT.beamFree),
+    rod: t(ACT.rod),
+    rodSaid: (length: string | null) =>
+      length === null ? t(ACT.rodOwn) : t(ACT.rodFar, { length }),
+    rodHeight: t(ACT.rodHeight),
+  };
+}

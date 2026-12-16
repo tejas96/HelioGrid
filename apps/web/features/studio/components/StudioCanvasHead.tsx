@@ -20,6 +20,9 @@ import { pictureDataOf } from './StudioPictureData';
 import { StudioPlanRow } from './StudioPlanRow';
 import { StudioSaveMark } from './StudioSaveMark';
 import { StudioSizeCard } from './StudioSizeCard';
+import { StudioSteelAwayLine } from './StudioSteelAway';
+import { StudioSteelSheetNote } from './StudioSteelSheets';
+import { StudioSteelWalkLine } from './StudioSteelWalkLine';
 import { StudioStepLine } from './StudioStepLine';
 import { StudioStepSwitcher } from './StudioStepSwitcher';
 import { StudioSunBearing } from './StudioSunBearing';
@@ -181,6 +184,23 @@ export const StudioCanvasHead = memo(function StudioCanvasHead({
             the sun stands and LiDAR's card stacked at the end — on a phone, under the hint. */}
         <div className="hg-studio-under-head" data-phone={phone}>
           <MeasureHint studio={studio} words={words} />
+          {studio.step === 'structure' ? (
+            <>
+              <StudioSteelAwayLine steel={studio.steel} words={words} phone={phone} />
+              <StudioSteelWalkLine
+                steel={studio.steel}
+                words={words}
+                units={studio.units}
+                phone={phone}
+              />
+              <StudioSteelSheetNote
+                steel={studio.steel}
+                words={words}
+                units={studio.units}
+                phone={phone}
+              />
+            </>
+          ) : null}
           <LidarHint studio={studio} words={words} />
           {studio.lineUp.sheet.open && studio.lineUp.sheet.match === null ? (
             <p className="hg-studio-glass hg-studio-hint" role="status">
@@ -220,6 +240,7 @@ function HeadLengthBox({ studio, words }: { studio: SteadyStudio; words: StudioC
     // The Objects step's gap box stands where the roof's length box does (`T-M05-003`, frame 7).
     objects: () => <StudioObjectLength studio={studio} words={words} />,
     panels: () => <StudioRowDistance studio={studio} words={words} />,
+    structure: () => null,
   };
   return box[studio.step]();
 }

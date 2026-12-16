@@ -233,7 +233,8 @@ export function shownOf(input: {
       corners: t.outline?.length,
     })),
   ];
-  const plan = objectDrawPlanOf(toDraw, (document.panels?.rows.length ?? 0) > 0);
+  const hasPanels = (document.panels?.rows.length ?? 0) > 0;
+  const plan = objectDrawPlanOf(toDraw, hasPanels, document.steel !== undefined);
   const context = { shift, roofIndex, scene, plan, pickedId, held, drag, groundAt: input.groundAt };
   const things: ObjectShown[] = objects.map((object) => placedShown(object, context));
   for (const copy of preview) {

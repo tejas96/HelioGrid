@@ -25,6 +25,11 @@ const DISTANCE_MIN = 4;
 /** In the Objects step the camera comes this much nearer than the picture's sharpness allows. */
 const NEAR_SHARE = 0.3;
 /**
+ * In the Structure step the camera comes this near, whatever the picture's sharpness: a person looks
+ * at a bar of steel there, not at the picture (`T-M05-005`, §12).
+ */
+const STEEL_DISTANCE_MIN = 0.6;
+/**
  * The closest the camera comes to a picture: one of its pixels at most this many screen pixels.
  * Nearer, the picture only blurs; the true size comes from typed lengths, not from more zoom.
  */
@@ -195,11 +200,13 @@ export function reachOf(
   tilt: number,
   hold: CameraHold,
   near = false,
+  steel = false,
 ): { readonly nearest: number; readonly farthest: number } {
   const farthest =
     clear === null ? DISTANCE_MAX : farthestOver(clear, seenPerMetre(size, free), tilt, hold);
   const closest = closestOver(metresPerPixel, size);
-  const nearest = near ? Math.max(DISTANCE_MIN, closest * NEAR_SHARE) : closest;
+  const nearer = near ? Math.max(DISTANCE_MIN, closest * NEAR_SHARE) : closest;
+  const nearest = steel ? STEEL_DISTANCE_MIN : nearer;
   return { nearest: Math.min(nearest, farthest), farthest };
 }
 

@@ -15,12 +15,13 @@ const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
  * The map's keys while it has the focus, as a map's: the arrows move it, and plus and minus zoom.
  * In LiDAR, with a roof's sheet open for a person who may edit, the arrows move its building
  * 10 cm the way they point on the screen, as the sheet's own arrows do; with a row of panels in hand
- * they move that row as far, and with Shift a centimetre (`T-M05-004`, G18). A key held with Ctrl, Cmd
+ * they move that row as far, and with Shift a centimetre (`T-M05-004`, G18); a picked leg of the steel
+ * goes 5 cm, 1 cm with Shift, along its row or its foot up its rafter (`T-M05-005`). A key held with Ctrl, Cmd
  * or Alt is the browser's, never the map's.
  */
 export function useMapKeys(
   drive: RefObject<StudioDrive | null>,
-  { lidar, panels }: Pick<StudioScreen, 'lidar' | 'panels'>,
+  { lidar, panels, steel }: Pick<StudioScreen, 'lidar' | 'panels' | 'steel'>,
   turnOf: () => number,
 ) {
   /** What is in hand takes the arrow first; with nothing in hand the map moves. */
@@ -31,6 +32,7 @@ export function useMapKeys(
   ) => {
     const turn = turnOf();
     if (lidar.moves.arrow(east, north, turn)) return;
+    if (steel.here && steel.legs.moves.nudge(east, north, turn, fine)) return;
     if (!panels.rowMoves.nudge(east, north, turn, fine)) controls.nudge(east, north);
   };
   return (event: KeyboardEvent<HTMLElement>) => {

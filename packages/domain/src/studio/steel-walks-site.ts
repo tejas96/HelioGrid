@@ -1,0 +1,172 @@
+import type { GroundPoint } from './ground';
+import type { RoofMaterial, RoofShape } from './roof-material';
+import { distanceToSegment, pointInside } from './roof-shape';
+
+/**
+ * The roofs as a walkway meets them (`T-M05-005`, §7.6): what a person walks on, what keeps them off,
+ * where they come up and what stops a fall. The studio builds it once from the design; every walkway
+ * rule reads only this, so each can be worked out on a phone.
+ */
+
+export interface WalkRoof {
+  readonly id: string;
+  /** Its outline, seen from above. */
+  readonly ring: readonly GroundPoint[];
+  /** For each side: the height of the wall that stands along it, over the floor; 0 where it is open. */
+  readonly walls: readonly number[];
+  /** For each side: how far its wall's inner face stands in from the outline. */
+  readonly wallIn: readonly number[];
+  readonly material: RoofMaterial;
+  readonly shape: RoofShape;
+  readonly slopeDeg: number;
+  /** Its floor over the ground: the fall past an open edge. */
+  readonly upM: number;
+  /** Places that break under a foot: parts a person drew, and the skylights. */
+  readonly fragile: readonly (readonly GroundPoint[])[];
+  /** The windy strip along its edges, m; 0 where the market's code names none. */
+  readonly stripM: number;
+}
+
+/** A table of panels, seen from above: its low edge from corner 0 to 3, its high edge from 1 to 2. */
+export interface WalkRow {
+  readonly id: string;
+  /** As people count it: 1 for the first row. */
+  readonly number: number;
+  readonly on: string;
+  readonly ring: readonly GroundPoint[];
+  /** Its low and high edges over the floor. */
+  readonly lowM: number;
+  readonly topM: number;
+  /** A frame people walk under, or one whose low edge stands past the market's tall height. */
+  readonly tall: boolean;
+  /** Each panel's four corners. */
+  readonly panels: readonly (readonly GroundPoint[])[];
+}
+
+/** What stands on a roof that a walkway keeps off: a tank, a hatch, a vent. */
+export interface WalkThing {
+  readonly on: string;
+  readonly ring: readonly GroundPoint[];
+}
+
+/** A place people come up: the roof's door, or one a person marked in the Panels step. */
+export interface WalkUp {
+  readonly on: string;
+  readonly at: GroundPoint;
+  readonly door: boolean;
+}
+
+/** A leg of the steel a raised walkway may hang its brackets on. */
+export interface WalkLeg {
+  readonly on: string;
+  readonly at: GroundPoint;
+  readonly topM: number;
+}
+
+/** The Panels step's own rails and lifelines: a walkway beside one uses it. */
+export interface WalkGuard {
+  readonly id: string;
+  readonly on: string;
+  readonly kind: 'rail' | 'lifeline';
+  readonly from: GroundPoint;
+  readonly to: GroundPoint;
+}
+
+export interface WalkSite {
+  readonly roofs: readonly WalkRoof[];
+  readonly rows: readonly WalkRow[];
+  readonly things: readonly WalkThing[];
+  readonly ups: readonly WalkUp[];
+  readonly legs: readonly WalkLeg[];
+  readonly guards: readonly WalkGuard[];
+}
+
+/** A way across the ground, east and north, of length 1. */
+export interface Way {
+  readonly east: number;
+  readonly north: number;
+}
+
+export const minus = (a: GroundPoint, b: GroundPoint): Way => ({
+  east: a.east - b.east,
+  north: a.north - b.north,
+});
+export const apart = (a: GroundPoint, b: GroundPoint): number =>
+  Math.hypot(a.east - b.east, a.north - b.north);
+export const dot = (a: Way, b: Way): number => a.east * b.east + a.north * b.north;
+export const unit = (way: Way): Way => {
+  const length = Math.hypot(way.east, way.north) || 1;
+  return { east: way.east / length, north: way.north / length };
+};
+export const moved = (at: GroundPoint, way: Way, by: number): GroundPoint => ({
+  east: at.east + way.east * by,
+  north: at.north + way.north * by,
+});
+/** A quarter turn to the right of a way, seen from above. */
+export const rightOf = (way: Way): Way => ({ east: way.north, north: -way.east });
+
+/** A line's length, along each of its stretches. */
+export const lengthOf = (line: readonly GroundPoint[]): number =>
+  line.reduce((sum, at, i) => (i === 0 ? 0 : sum + apart(line[i - 1] as GroundPoint, at)), 0);
+
+/** The point `metres` along a line, and the way its stretch runs there. */
+export function alongOf(
+  line: readonly GroundPoint[],
+  metres: number,
+): { readonly at: GroundPoint; readonly way: Way } {
+  let left = Math.max(0, metres);
+  for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1] as GroundPoint;
+    const b = line[i] as GroundPoint;
+    const long = apart(a, b);
+    const way = unit(minus(b, a));
+    if (left <= long || i === line.length - 1)
+      return { at: moved(a, way, Math.min(left, long)), way };
+    left -= long;
+  }
+  const only = line[0] ?? { east: 0, north: 0 };
+  return { at: only, way: { east: 1, north: 0 } };
+}
+
+/** The nearest point of a line to `at`: how far, and how far along the line it lies. */
+export function nearestOn(
+  line: readonly GroundPoint[],
+  at: GroundPoint,
+): { readonly at: GroundPoint; readonly m: number; readonly off: number } {
+  let best = { at: line[0] ?? at, m: 0, off: Number.POSITIVE_INFINITY };
+  let walked = 0;
+  for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1] as GroundPoint;
+    const b = line[i] as GroundPoint;
+    const long = apart(a, b);
+    const way = unit(minus(b, a));
+    const t = Math.min(long, Math.max(0, dot(minus(at, a), way)));
+    const foot = moved(a, way, t);
+    const off = apart(foot, at);
+    if (off < best.off) best = { at: foot, m: walked + t, off };
+    walked += long;
+  }
+  return best;
+}
+
+/** How far a point stands from a ring's nearest side; 0 inside it. */
+export function offRing(at: GroundPoint, ring: readonly GroundPoint[]): number {
+  if (pointInside(at, ring)) return 0;
+  return sidesOf(ring).reduce(
+    (least, [a, b]) => Math.min(least, distanceToSegment(at, a, b)),
+    Number.POSITIVE_INFINITY,
+  );
+}
+
+/** A ring's sides, each from its corner to the next. */
+export const sidesOf = (
+  ring: readonly GroundPoint[],
+): readonly (readonly [GroundPoint, GroundPoint])[] =>
+  ring.map((a, i) => [a, ring[(i + 1) % ring.length] as GroundPoint] as const);
+
+/** Points along a line every `stepM`, its ends among them. */
+export function samplesOf(line: readonly GroundPoint[], stepM: number): GroundPoint[] {
+  const long = lengthOf(line);
+  const count = Math.max(1, Math.ceil(long / stepM));
+  return Array.from({ length: count + 1 }, (_, i) => alongOf(line, (long * i) / count).at);
+}

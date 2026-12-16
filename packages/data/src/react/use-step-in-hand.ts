@@ -5,6 +5,8 @@ import {
   type StepInHand,
   type StepPlace,
   type StudioDocument,
+  type StudioView,
+  steelRowCount,
   stepRail,
   stepShows,
 } from '@heliogrid/domain';
@@ -29,7 +31,9 @@ export function useStepInHand(document: StudioDocument | null): StepsInHand {
   const roofClosed = (document?.roofs.length ?? 0) > 0;
   const [inHand, setInHand] = useState<StepInHand | null>(null);
   // Once, as the design is first read: no later change takes a person to another step.
-  if (inHand === null && document !== null) setInHand(openingStep(panelsOf(document).rows.length));
+  if (inHand === null && document !== null) {
+    setInHand(openingStep(panelsOf(document).rows.length, steelRowCount(document)));
+  }
   // With every roof gone nothing else has a place to stand on: the Roof step is in hand.
   const step: StepInHand = roofClosed ? (inHand ?? 'roof') : 'roof';
   const rail = useMemo(() => stepRail(roofClosed, step), [roofClosed, step]);
@@ -40,19 +44,22 @@ export function useStepInHand(document: StudioDocument | null): StepsInHand {
   };
 }
 
+/** The view a step starts in: the top view, where 3D waits to be asked; the steel lives in 3D (§13). */
+export const startViewOf = (step: StepInHand): StudioView => (step === 'structure' ? '3d' : 'top');
+
 /**
- * Into another step: what is open in the step left closes, and the next one starts in the top view,
- * where 3D waits to be asked. `false` where the step stays: a number in hand there still asks.
+ * Into another step: what is open in the step left closes, and the next one starts in its own view
+ * (`startViewOf`). `false` where the step stays: a number in hand there still asks.
  */
 export function stepTaken(
   steps: Pick<StepsInHand, 'step' | 'setInHand'>,
   leave: Readonly<Record<StepInHand, () => boolean>>,
-  toTop: () => void,
+  toView: (view: StudioView) => void,
 ): (next: StepInHand) => boolean {
   return (next) => {
     if (next === steps.step || !leave[steps.step]()) return false;
     steps.setInHand(next);
-    toTop();
+    toView(startViewOf(next));
     return true;
   };
 }

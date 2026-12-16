@@ -1,6 +1,7 @@
 import type {
   AddCadPlan,
   AddDesignPicture,
+  AddSteelFrame,
   CreateDesign,
   DesignDetail,
   DesignDocumentWire,
@@ -14,12 +15,17 @@ import type {
   SaveDocument,
   SavedDocument,
   SaveSite,
+  SaveSteelFrame,
   SiteDataWire,
+  SiteWeatherWire,
   SkyGroundWire,
   SkyPictureQuery,
   SkyPictureWire,
+  SteelCostWire,
+  SteelFrameRow,
   SunYieldWire,
 } from '@heliogrid/contracts';
+import { IF_MATCH_HEADER } from '@heliogrid/contracts';
 import type { ApiClient } from '../client/client';
 import { createCreationKeys } from '../client/creation-key';
 import { ApiError, bodyAt, bodyOrRefusalAt, bodyOrRefusalsAt } from '../errors/errors';
@@ -127,6 +133,32 @@ export interface StudioRepository {
    */
   sunYield(id: string, signal?: AbortSignal): Promise<SunYieldWire>;
   /**
+   * The weather at the design's site, each fact with its source and its day (`T-M05-005`); `asking`
+   * while outside sources still answer for the place.
+   */
+  weather(id: string, signal?: AbortSignal): Promise<SiteWeatherWire>;
+  /**
+   * What weights of the design's steel cost at the company's price for a kg of steel (`T-M05-005`),
+   * worked out on the server; `ratePerKg: null` where the company has none. Asked only by a reader
+   * with the catalog's price right: anyone else is refused.
+   */
+  steelCost(id: string, kilos: readonly number[], signal?: AbortSignal): Promise<SteelCostWire>;
+  /**
+   * The company's own steel frames that are not archived (`T-M05-005`): among them the cable frames and
+   * in-roof kits a person typed from a maker's sheet, which the Structure step offers.
+   */
+  steelFrames(signal?: AbortSignal): Promise<readonly SteelFrameRow[]>;
+  /** A frame kept for the company's designs to take (`R20`: a maker's table); a retry carries one key. */
+  addSteelFrame(body: AddSteelFrame): Promise<SteelFrameRow>;
+  /**
+   * A change of a company's frame made on its `version` (`E21`): its name, its limits or who signed it.
+   * Refused with 409 when it changed since, and with 422 `STEEL_FRAME_SIGNED` when a signed frame's
+   * limits would change with no new signature.
+   */
+  saveSteelFrame(id: string, version: number, body: SaveSteelFrame): Promise<SteelFrameRow>;
+  /** A company's frame archived: designs that took it keep their own copy. */
+  archiveSteelFrame(id: string): Promise<void>;
+  /**
    * A picture of the company's own read on the device, kept with the design (`T-M05-002d`); the
    * same send again carries the same retry key. A refusal leaves as an `ApiError` naming its code.
    */
@@ -137,11 +169,15 @@ export interface StudioRepository {
   picture(id: string, pictureId: string, signal?: AbortSignal): Promise<DesignPictureWire>;
 }
 
+/** The company's frames read in one page: the most a page holds. */
+const STEEL_FRAMES_PAGE = 100;
+
 /** The types are INFERRED from the contract, never a hand-written copy of the response. */
 export function createStudioRepository(api: ApiClient): StudioRepository {
   const routes = api.studio;
   const createKeys = createCreationKeys();
   const pictureKeys = createCreationKeys();
+  const frameKeys = createCreationKeys();
   const at = (id: string) => ({ params: { id } });
   return {
     designsOf: (leadId, signal) =>
@@ -214,6 +250,49 @@ export function createStudioRepository(api: ApiClient): StudioRepository {
       bodyAt(() => routes.siteData({ ...at(id), fetchOptions: { signal } }), 200),
     sunYield: (id, signal) =>
       bodyAt(() => routes.sunYield({ ...at(id), fetchOptions: { signal } }), 200),
+    weather: (id, signal) =>
+      bodyAt(() => routes.weather({ ...at(id), fetchOptions: { signal } }), 200),
+    steelCost: (id, kilos, signal) =>
+      bodyAt(
+        () =>
+          routes.steelCost({
+            ...at(id),
+            // Three decimals at most: the route takes a kilo to the gram.
+            query: { kg: kilos.map((kg) => Number(kg.toFixed(3))).join(',') },
+            fetchOptions: { signal },
+          }),
+        200,
+      ),
+    steelFrames: async (signal) => {
+      // A company keeps a handful of frames: the first page, at its largest, holds them.
+      const page = await bodyAt(
+        () =>
+          api.steelFrames.list({ query: { limit: STEEL_FRAMES_PAGE }, fetchOptions: { signal } }),
+        200,
+      );
+      return page.items;
+    },
+    addSteelFrame: async (body) => {
+      const row = await bodyAt(
+        () => api.steelFrames.add({ body, headers: frameKeys.headersFor(body) }),
+        201,
+      );
+      frameKeys.settle();
+      return row;
+    },
+    saveSteelFrame: (id, version, body) =>
+      bodyAt(
+        () =>
+          api.steelFrames.save({
+            ...at(id),
+            body,
+            headers: { [IF_MATCH_HEADER]: String(version) },
+          }),
+        200,
+      ),
+    archiveSteelFrame: async (id) => {
+      await bodyAt(() => api.steelFrames.archive(at(id)), 204);
+    },
     addPicture: async (id, body) => {
       const answer = await bodyOrRefusalAt(
         () =>

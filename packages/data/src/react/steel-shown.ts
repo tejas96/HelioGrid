@@ -1,0 +1,133 @@
+import {
+  CARD_FRAMES,
+  OWN_SIZES_SOURCE,
+  type SteelCardNote,
+  type SteelFrame,
+  type SteelTiedWhy,
+  type StudioDocument,
+  type StudioSteel,
+  steelNotesOf,
+} from '@heliogrid/domain';
+import type { SteelAnswer } from '@heliogrid/domain/studio-kernel';
+import type { SteelBarView, SteelShown } from './steel-screen-view';
+import type { SteelGot } from './use-steel-reads';
+
+/**
+ * The Structure step's numbers as its screens say them (`T-M05-005`): from the maker's answer for a
+ * steel, its legs, kilos and bars to buy, and its notes in their order.
+ */
+
+/** What a screen reads of one made steel. */
+export interface SteelFigures {
+  readonly legs: number;
+  /** Steel and aluminium, small parts in. */
+  readonly kg: number;
+  /** Whole bars to buy. */
+  readonly bars: number;
+  readonly notes: readonly SteelCardNote[];
+}
+
+/** The rows of the design with steel, each with its roof, hold and low edge. */
+function rowsWithSteel(document: StudioDocument, steel: StudioSteel) {
+  const rows = new Map((document.panels?.rows ?? []).map((row) => [row.id, row]));
+  return steel.rows.flatMap((own) => {
+    const row = rows.get(own.row);
+    return row === undefined ? [] : [{ roof: row.on, hold: row.hold, lowM: row.low.metres }];
+  });
+}
+
+/** How many legs the maker moved off a thing, and how many found no free place. */
+function legNotes(answer: SteelAnswer) {
+  let moved = 0;
+  let stuck = 0;
+  let notMade = 0;
+  for (const table of answer.made.rows) {
+    for (const note of table.notes) {
+      if (note.kind === 'moved') moved += 1;
+      else if (note.kind === 'stuck') stuck += 1;
+      else if (note.kind === 'not_made') notMade += table.rows.length;
+    }
+  }
+  return { moved, stuck, notMade };
+}
+
+/** The figures of a steel the maker answered; `null` while it has not, or failed. */
+export function steelFiguresOf(
+  got: SteelGot | undefined,
+  document: StudioDocument,
+  steel: StudioSteel,
+  /** Block feet start tied, and why: the card says it among the notes. */
+  tied: SteelTiedWhy | null = null,
+): SteelFigures | null {
+  if (got === undefined || got === 'failed') return null;
+  const { list } = got;
+  const legs = got.made.rows.reduce((sum, table) => sum + table.legs, 0);
+  const kg = list === null ? 0 : list.kg.steel + list.kg.aluminium;
+  const bars = list === null ? 0 : list.sections.reduce((sum, section) => sum + section.bars, 0);
+  const counts = legNotes(got);
+  const panelRows = document.panels?.rows.length ?? 0;
+  const notes = steelNotesOf({
+    rows: rowsWithSteel(document, steel),
+    floors: steel.floors,
+    blocks: {
+      count: list?.civil.blocks ?? 0,
+      concreteM3: list?.civil.concreteM3 ?? 0,
+    },
+    moved: counts.moved,
+    stuck: counts.stuck,
+    notMade: counts.notMade + Math.max(0, panelRows - steel.rows.length),
+    ...(tied === null ? {} : { tied }),
+  });
+  return { legs, kg, bars, notes };
+}
+
+/** How many panels the design holds. */
+export const panelsIn = (document: StudioDocument): number =>
+  (document.panels?.rows ?? []).reduce((sum, row) => sum + row.across * row.up - row.out.length, 0);
+
+/** The section a frame is pictured by: its legs', else its rails'. */
+export function shownOf(frame: SteelFrame | undefined): SteelShown | null {
+  const part = frame?.parts.leg ?? frame?.parts.rail ?? null;
+  if (part === null) return null;
+  const { shape, h, b, t, lip } = part;
+  return { shape, h, b, t, ...(lip === undefined ? {} : { lip }) };
+}
+
+/** The code a steel's start sizes come from; `null` for the app's own. */
+export function codeOf(steel: StudioSteel | null): string | null {
+  const source = steel?.frames[0]?.limits.source ?? null;
+  return source === null || source === OWN_SIZES_SOURCE ? null : source;
+}
+
+/** The frame most rows stand on, and how many other kinds of frame the steel has. */
+function frameNamed(steel: StudioSteel) {
+  const rowsOf = new Map<string, number>();
+  const kindOf = new Map(steel.frames.map((frame) => [frame.id, frame.ready]));
+  for (const row of steel.rows) {
+    const kind = kindOf.get(row.frame);
+    if (kind !== undefined) rowsOf.set(kind, (rowsOf.get(kind) ?? 0) + 1);
+  }
+  const [most] = [...rowsOf.entries()].sort((a, b) => b[1] - a[1]);
+  const frame = CARD_FRAMES.find((kind) => kind === most?.[0]) ?? null;
+  const size = shownOf(steel.frames.find((each) => each.ready === frame));
+  return { frame, size, others: Math.max(0, rowsOf.size - 1) };
+}
+
+/** The bar at rest. */
+export function steelBarOf(
+  steel: StudioSteel,
+  figures: SteelFigures | null,
+  coming: boolean,
+  next: SteelBarView['next'],
+): SteelBarView {
+  return {
+    ...frameNamed(steel),
+    legs: figures?.legs ?? null,
+    kg: figures?.kg ?? null,
+    bars: figures?.bars ?? null,
+    barM: steel.frames[0]?.barM.metres ?? 0,
+    coming,
+    notes: figures?.notes.length ?? 0,
+    next,
+  };
+}

@@ -38,6 +38,9 @@ import type { RoofSheetRowMoves, RoofSheetRowsState } from './roof-sheet-rows-vi
 import type { RoofMoves, RoofPlaceMoves, RoofStepView } from './roof-step-view';
 import type { RoofsPanelMoves, RoofsPanelView } from './roofs-panel-view';
 import type { HeightLayer } from './site-layer';
+import type { SteelDrawn } from './steel-drawn';
+import type { SteelLostAsk } from './steel-held';
+import type { SteelScreen } from './steel-screen-view';
 import type { StreetSunlight } from './street-sunlight-view';
 import type { SkyFacts, StudioEditing, StudioPicture } from './studio-document-state';
 import type { HeldView } from './studio-held-view';
@@ -182,6 +185,10 @@ export interface StudioScreen
   readonly panels: PanelsScreen;
   /** What the scene draws of it, which a roof in hand or a dragged row moves. */
   readonly panelsDrawn: PanelsDrawn;
+  /** The Structure step: its card, its bar, More and its notes (`T-M05-005`). */
+  readonly steel: SteelScreen;
+  /** What the scene draws of the steel: the offer in blue glass, or the steel in zinc. */
+  readonly steelDrawn: SteelDrawn;
   /** Measure, in every step and view (owner 2026-12-11): its pill and its moves. */
   readonly measure: MeasureScreen;
   /** What the scene draws of Measure: its points, and the point a mouse aims at. */
@@ -206,6 +213,11 @@ export interface StudioScreen
    * the next change is kept, or the note is put away.
    */
   readonly designFull: boolean;
+  /**
+   * A change held for one question, in the step where it was made: it would take steel a person changed
+   * by hand (`T-M05-005`, `E05`, `E33`). `null` with none.
+   */
+  readonly steelAsk: SteelLostAsk | null;
   /** A change waits, not sent: no connection, or the api did not save it. Leaving loses it. */
   readonly unsent: boolean;
   readonly units: MeasurementSystem;

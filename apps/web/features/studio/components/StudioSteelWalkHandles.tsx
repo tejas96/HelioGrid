@@ -1,0 +1,196 @@
+'use client';
+import type { StudioScreen, WalksScreen } from '@heliogrid/data/react';
+import type { ModelPoint, ScreenProjector } from '@heliogrid/domain';
+import type { StudioCanvasWords } from '@heliogrid/i18n';
+import { Pressable } from '@heliogrid/ui';
+import {
+  type KeyboardEvent,
+  type PointerEvent,
+  type RefObject,
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from 'react';
+import type { StudioDrive } from './camera-drive';
+import { steelTapFirst } from './StudioSteelMarks';
+import type { WalkHandlesFeed } from './StudioSteelWalkways';
+
+/**
+ * The ends and corners of the walkway being shaped, over the 3D (`T-M05-005`, §7.6, `K07`): each a round
+ * handle a finger reaches (44 px), pulled across the roof at the walkway's own height; a *T* where it joins
+ * another; the points tapped while one is drawn. They keep to the walkway as the view moves, placed each
+ * frame without a render. The arrow keys move a handle 5 cm, with Shift 1 cm; each release is one Undo,
+ * and a pull the phone takes away puts the point back.
+ */
+
+const NUDGE_M = 0.05;
+const FINE_M = 0.01;
+const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
+  ArrowUp: [0, 1],
+  ArrowDown: [0, -1],
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+};
+
+/** One mark over the 3D: a handle to pull, a join, or a point drawn. */
+interface Spot {
+  readonly key: string;
+  readonly at: ModelPoint;
+  readonly kind: 'handle' | 'join' | 'dot';
+  readonly index: number;
+}
+
+type HandlesStudio = Pick<StudioScreen, 'step' | 'steel' | 'steelDrawn'>;
+
+export function StudioSteelWalkHandles({
+  studio,
+  feed,
+  drive,
+  words,
+}: {
+  studio: HandlesStudio;
+  feed: RefObject<WalkHandlesFeed | null>;
+  drive: RefObject<StudioDrive | null>;
+  words: StudioCanvasWords;
+}) {
+  const drawn = studio.steelDrawn.walks;
+  const { moves } = studio.steel.walks;
+  const spots = useMemo(
+    (): readonly Spot[] => [
+      ...drawn.handles.map(({ index, at, join }) => ({
+        key: join ? `t${at.east},${at.north}` : `h${index}`,
+        at,
+        kind: join ? ('join' as const) : ('handle' as const),
+        index,
+      })),
+      ...(drawn.draft ?? []).map((at, index) => ({
+        key: `d${at.east},${at.north}`,
+        at,
+        kind: 'dot' as const,
+        index,
+      })),
+    ],
+    [drawn],
+  );
+  const nodes = useRef(new Map<string, HTMLElement>());
+  const placed = useRef<readonly Spot[]>([]);
+  useLayoutEffect(() => {
+    placed.current = spots;
+  }, [spots]);
+  useImperativeHandle(
+    feed,
+    () => ({
+      frame(screen: ScreenProjector) {
+        for (const { key, at } of placed.current) {
+          const node = nodes.current.get(key);
+          if (node === undefined) continue;
+          const p = screen(at.east, at.up, -at.north);
+          node.dataset.hidden = String(p === null);
+          if (p !== null) node.style.transform = `translate(${p.x}px, ${p.y}px)`;
+        }
+      },
+    }),
+    [],
+  );
+  const holding = useRef<{ index: number; up: number } | null>(null);
+  const own = words.steel.walks.shape;
+  const keep = (key: string) => (node: HTMLElement | null) => {
+    if (node === null) nodes.current.delete(key);
+    else nodes.current.set(key, node);
+  };
+  const onDown = (index: number, up: number) => (event: PointerEvent<HTMLSpanElement>) => {
+    event.stopPropagation();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    drive.current?.hold(true);
+    holding.current = { index, up };
+    moves.press(index);
+  };
+  const onMove = (event: PointerEvent<HTMLSpanElement>) => {
+    const held = holding.current;
+    if (held === null) return;
+    const to = drive.current?.groundAt(event.clientX, event.clientY, held.up) ?? null;
+    if (to !== null) moves.pull(held.index, to);
+  };
+  const onUp = (kept: boolean) => () => {
+    if (holding.current === null) return;
+    holding.current = null;
+    drive.current?.hold(false);
+    if (kept) moves.letGo();
+    else moves.putBack();
+  };
+  const onKey = (index: number, at: ModelPoint) => (event: KeyboardEvent<HTMLSpanElement>) => {
+    const way = ARROWS[event.key];
+    if (way === undefined) return;
+    event.preventDefault();
+    const by = event.shiftKey ? FINE_M : NUDGE_M;
+    moves.press(index);
+    moves.pointTo(index, { east: at.east + way[0] * by, north: at.north + way[1] * by });
+  };
+  // The pull and the keys sit on the spot round the handle; the handle itself is the finger's target.
+  const gripOf = (index: number, at: ModelPoint) => ({
+    onPointerDown: onDown(index, at.up),
+    onPointerMove: onMove,
+    onPointerUp: onUp(true),
+    onPointerCancel: onUp(false),
+    onKeyDown: onKey(index, at),
+  });
+  if (studio.step !== 'structure' || spots.length === 0) return null;
+  return (
+    <div className="hg-walks-handles">
+      {spots.map(({ key, at, kind, index }) =>
+        kind === 'handle' ? (
+          <span
+            key={key}
+            ref={keep(key)}
+            className="hg-walks-spot"
+            data-hidden="true"
+            {...gripOf(index, at)}
+          >
+            <Pressable
+              className="hg-walks-handle"
+              accessibilityLabel={own.point(index + 1)}
+              ripple="none"
+            >
+              <span className="hg-walks-handle-ring" />
+            </Pressable>
+          </span>
+        ) : (
+          <span key={key} ref={keep(key)} className="hg-walks-spot" data-hidden="true">
+            {kind === 'join' ? (
+              <span className="hg-walks-join" role="img" aria-label={own.join} />
+            ) : (
+              <span className="hg-walks-dot" aria-hidden="true" />
+            )}
+          </span>
+        ),
+      )}
+    </div>
+  );
+}
+
+type Tap = (x: number, y: number) => void;
+
+/**
+ * Where a tap on the map goes in the Structure step: while the walkways are open, a point drawn or a
+ * walkway picked; then a bar of the steel within a finger; at rest, a walkway no bar took; then the map.
+ */
+export function walkTaps(
+  studio: Pick<StudioScreen, 'step' | 'steel'>,
+  drive: RefObject<StudioDrive | null>,
+  sizes: Parameters<typeof steelTapFirst>[0],
+  mapTap: Tap,
+): Tap {
+  const walks: WalksScreen | null = studio.step === 'structure' ? studio.steel.walks : null;
+  const tapped = (x: number, y: number) => (heightM: number) =>
+    drive.current?.groundAt(x, y, heightM) ?? null;
+  const atRest = steelTapFirst(sizes, (x, y) => {
+    if (walks !== null && walks.open === null && walks.count > 0 && walks.moves.tapAt(tapped(x, y)))
+      return;
+    mapTap(x, y);
+  });
+  return (x, y) => {
+    if (walks?.open != null && walks.moves.tapAt(tapped(x, y))) return;
+    atRest(x, y);
+  };
+}

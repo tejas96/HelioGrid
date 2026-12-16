@@ -1,0 +1,298 @@
+/* The Structure step's views of the steel (`T-M05-005`): Parts (`P01`, `P03`, `E35`), the leg plan
+   (`P04`), how it is built (`P06`), the walk (`P07`) and what the customer sees (`P08`). */
+
+/* Parts: the figures at the top, each big over what it is. */
+.hg-steel-figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-3) var(--sp-4);
+}
+
+.hg-steel-figures[data-priced="true"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.hg-steel-figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-0-5);
+  min-inline-size: 0;
+  font-size: var(--fs-caption);
+  line-height: 1.35;
+  color: var(--text-secondary);
+}
+
+.hg-steel-figure > b {
+  font-family: var(--font-display);
+  font-size: var(--fs-card-title);
+  font-weight: var(--fw-regular);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+/* No price here, and why: a quiet line with its glyph, never a figure. */
+.hg-steel-figure[data-quiet="true"] {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--sp-2);
+}
+
+.hg-steel-figure-said {
+  display: flex;
+  flex-direction: column;
+}
+
+.hg-steel-figure-word {
+  font-weight: var(--fw-medium);
+  color: var(--text-primary);
+}
+
+.hg-steel-parts-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.hg-steel-parts {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hg-steel-part {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  padding-block: var(--sp-2);
+  border-block-end: var(--hg-studio-line) solid var(--line-soft);
+  font-size: var(--fs-body-sm);
+  color: var(--text-primary);
+}
+
+.hg-steel-part:last-child {
+  border-block-end: 0;
+}
+
+.hg-steel-part-name {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--sp-2);
+  min-inline-size: 0;
+}
+
+.hg-steel-part-size {
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.hg-steel-part-count {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-semibold);
+  text-align: end;
+}
+
+/* A count no one typed yet: the words that say who gives it, quiet and allowed to wrap. */
+.hg-steel-part-count[data-said="true"] {
+  flex: 0 1 50%;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-regular);
+  color: var(--text-secondary);
+}
+
+.hg-steel-disclaimer {
+  margin: 0;
+  padding-block-start: var(--sp-1);
+}
+
+/* A view's foot: one pill — what it shows, its acts, and × Back — full width on a phone. */
+.hg-panels-card.hg-steel-pill {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-3);
+  inline-size: auto;
+  max-inline-size: min(100%, calc(var(--sp-24) * 7));
+  padding-inline: var(--sp-3);
+}
+
+.hg-steel-pill-said {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--sp-0-5);
+  min-inline-size: 0;
+}
+
+.hg-steel-pill-title {
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--text-primary);
+}
+
+.hg-steel-pill-line {
+  font-size: var(--fs-caption);
+  color: var(--text-secondary);
+}
+
+.hg-steel-pill-acts {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.hg-steel-plan-title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.hg-steel-plan-rows {
+  display: flex;
+  order: -1;
+}
+
+/* How it is built: where the step stands among them, as a row of short bars. */
+.hg-steel-build-head {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: var(--sp-2);
+  min-inline-size: 0;
+}
+
+.hg-steel-build-of {
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.hg-steel-build-steps {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--sp-1);
+}
+
+.hg-steel-build-step {
+  block-size: var(--sp-1);
+  border-radius: var(--r-pill);
+  background: var(--line-soft);
+}
+
+.hg-steel-build-step[data-done="true"] {
+  background: var(--accent);
+}
+
+.hg-steel-build-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-4);
+  font-size: var(--fs-body-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.hg-steel-build-count {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.hg-steel-build-acts {
+  display: flex;
+  justify-content: center;
+  gap: var(--sp-3);
+}
+
+/* The walk's one line at the top: what the subsidy asks, or the free height, and how to walk. */
+.hg-steel-walk-said {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  justify-self: center;
+  align-self: start;
+  z-index: 3;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  max-inline-size: min(100%, calc(var(--sp-24) * 8));
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-xl);
+  font-size: var(--fs-body-sm);
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+
+/* A figure the plan and the walk write on the roof; placed clear of each other, hidden with no room. */
+.hg-steel-plan-figure {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-block-size: var(--sp-6);
+  padding-inline: var(--sp-2);
+  box-sizing: border-box;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--scene-shade) 85%, transparent);
+  color: var(--scene-mark);
+  font-family: var(--font-sans);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hg-steel-plan-figure[data-hidden="true"] {
+  visibility: hidden;
+}
+
+/* The tape's corner: its letter in a ring, as the drawings write it. */
+.hg-steel-plan-figure[data-kind="corner"] {
+  justify-content: center;
+  inline-size: var(--sp-6);
+  padding: 0;
+  border: var(--sp-0-5) solid var(--scene-shade);
+  background: var(--scene-mark);
+  color: var(--scene-shade);
+  font-weight: var(--fw-semibold);
+}
+
+.hg-steel-plan-figure[data-kind="leg"] {
+  min-block-size: var(--sp-5);
+  padding-inline: var(--sp-1);
+  background: color-mix(in srgb, var(--scene-shade) 60%, transparent);
+}
+
+.hg-steel-plan-figure[data-kind="start"] {
+  background: var(--accent);
+  color: var(--text-inverse);
+}
+
+/* A view takes the parts it does not use away: the walk and the build their tools; the customer
+   everything but its own foot (no kilo, price or button but × Back). */
+.hg-studio:has([data-part="steel-walk"], [data-part="steel-build"], [data-part="steel-customer"])
+> .hg-studio-tools,
+.hg-studio:has([data-part="steel-customer"])
+  > :is(.hg-studio-canvas-head, .hg-studio-head-shade, .hg-steel-marks) {
+  display: none;
+}
+
+@media (width < 968px) {
+  .hg-panels-card.hg-steel-pill {
+    max-inline-size: 100%;
+  }
+
+  .hg-steel-figures[data-priced="true"] {
+    grid-template-columns: repeat(4, minmax(0, auto));
+    gap: var(--sp-3);
+  }
+}

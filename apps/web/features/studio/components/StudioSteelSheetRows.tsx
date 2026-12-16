@@ -1,0 +1,190 @@
+'use client';
+import type { SteelRowLine, SteelRowsView } from '@heliogrid/data/react';
+import type { StudioCanvasWords } from '@heliogrid/i18n';
+import { Button, Checkbox, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
+import { type Ref, useState } from 'react';
+import { SteelSectionGlyph } from './StudioSteelArt';
+import type { SheetStudio } from './StudioSteelSheetFrame';
+
+/** One row of All steel: its frame's section, its number, its panels and legs, its kilos. */
+function RowLine({
+  line,
+  rows,
+  studio,
+  words,
+}: {
+  line: SteelRowLine;
+  rows: SteelRowsView;
+  studio: SheetStudio;
+  words: StudioCanvasWords;
+}) {
+  const format = useFormat();
+  const own = words.steel.rows.list;
+  const { moves } = studio.steel.hand;
+  const { picked } = rows;
+  const name = words.steel.rows.row.title(line.name);
+  const said = own.line(line.panels, line.legs, line.changed);
+  const kg = line.kg === null ? null : format.withUnit(line.kg, 'kg');
+  const body = (
+    <>
+      {line.size === null ? null : <SteelSectionGlyph size={line.size} />}
+      <span className="hg-steel-more-said">
+        <b>{name}</b>
+        <span>{said}</span>
+      </span>
+      {kg === null ? null : <span className="hg-steel-hand-value">{kg}</span>}
+    </>
+  );
+  if (picked !== null) {
+    const on = picked.includes(line.table);
+    return (
+      <div className="hg-steel-hand-pick" data-on={on}>
+        <Checkbox
+          checked={on}
+          ariaLabel={own.pick(line.name)}
+          onChange={(next) =>
+            moves.pickRows(next ? [...picked, line.table] : picked.filter((t) => t !== line.table))
+          }
+        />
+        {body}
+      </div>
+    );
+  }
+  const lit = rows.lit === line.table;
+  return (
+    <div className="hg-steel-hand-pick" data-on={lit}>
+      <Pressable
+        className="hg-steel-hand-line-press"
+        accessibilityState={{ selected: lit }}
+        onPress={() => moves.lightRow(line.table)}
+      >
+        {body}
+      </Pressable>
+      <IconButton label={own.open} variant="ghost" onClick={() => moves.openRow(line.table, true)}>
+        <ShellGlyph name="chevron-right" size="md" />
+      </IconButton>
+    </div>
+  );
+}
+
+/**
+ * All steel (`T-M05-005`, `E11`, `E12`): every row with its legs and kilos, grouped by roof; a tap lights
+ * the row on the roof and in the list, the arrow opens its numbers. *Undo my changes…* asks first how
+ * many rows it takes back. *Pick many* ticks rows; *Change them* opens a row's sheet whose one change
+ * goes to each picked row as its own, in one Undo.
+ */
+export function StudioSteelSheetRows({
+  rows,
+  studio,
+  words,
+  footRef,
+}: {
+  rows: SteelRowsView;
+  studio: SheetStudio;
+  words: StudioCanvasWords;
+  footRef: Ref<HTMLElement> | null;
+}) {
+  const [asking, setAsking] = useState(false);
+  const own = words.steel.rows.list;
+  const { moves } = studio.steel.hand;
+  const editable = studio.editing.kind === 'editor';
+  const { picked } = rows;
+  const all = rows.groups.flatMap((group) => group.rows.map((line) => line.table));
+  const title = picked === null ? own.title : words.steel.rows.row.picked(picked.length);
+  return (
+    <section
+      ref={footRef}
+      className="hg-studio-glass hg-panels-card hg-steel-sheet hg-steel-hand-sheet"
+      data-part="steel-rows"
+      aria-label={title}
+    >
+      <div className="hg-panels-page">
+        <div className="hg-panels-head">
+          <span className="hg-panels-names">
+            <span className="hg-panels-title">{title}</span>
+            {picked === null ? (
+              <span className="hg-steel-hand-sub">{own.rows(rows.count)}</span>
+            ) : null}
+          </span>
+          <IconButton
+            label={words.closeCard}
+            variant="ghost"
+            onClick={() => (picked === null ? studio.steel.moves.close() : moves.pickRows(null))}
+          >
+            <ShellGlyph name="close" size="md" />
+          </IconButton>
+        </div>
+        <div className="hg-steel-leg-body">
+          {rows.groups.map((group) => (
+            <div key={group.rows[0]?.table ?? 0} className="hg-steel-hand-list">
+              {rows.groups.length > 1 ? (
+                <h3 className="hg-steel-more-head">
+                  {group.roof === null ? own.noRoof : words.steel.roofs.roofName(group.roof)}
+                </h3>
+              ) : null}
+              {group.rows.map((line) => (
+                <RowLine key={line.table} {...{ line, rows, studio, words }} />
+              ))}
+            </div>
+          ))}
+        </div>
+        {asking ? (
+          <div className="hg-steel-hand-ask" role="alertdialog" aria-label={own.ask(rows.changed)}>
+            <p>
+              <b>{own.ask(rows.changed)}</b> {own.askWhy}
+            </p>
+            <span className="hg-panels-acts">
+              <Button variant="ghost" size="md" onClick={() => setAsking(false)}>
+                {own.keep}
+              </Button>
+              <Button
+                variant="primary"
+                size="md"
+                onClick={() => {
+                  moves.allAutomatic();
+                  setAsking(false);
+                }}
+              >
+                {own.takeBack}
+              </Button>
+            </span>
+          </div>
+        ) : null}
+        {editable ? (
+          <div className="hg-panels-foot">
+            {picked === null ? (
+              <Button
+                variant="ghost"
+                size="md"
+                disabled={rows.changed === 0}
+                onClick={() => setAsking(true)}
+              >
+                {own.undo}
+              </Button>
+            ) : (
+              <Button variant="ghost" size="md" onClick={() => moves.pickRows(all)}>
+                {own.pickAll}
+              </Button>
+            )}
+            <span className="hg-panels-acts">
+              {picked === null ? (
+                <Button variant="primary" size="md" onClick={() => moves.pickRows([])}>
+                  {own.pickMany}
+                </Button>
+              ) : (
+                <Button
+                  variant="primary"
+                  size="md"
+                  disabled={picked.length === 0}
+                  onClick={moves.changeThem}
+                >
+                  {own.change}
+                </Button>
+              )}
+            </span>
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
+}

@@ -47,6 +47,7 @@ import {
   STEEL_ZINC_UM,
   type SteelRange,
 } from './steel-ranges';
+import { walkwayBuildSchema } from './walkway-build-schema';
 
 /**
  * `pack.formats.steel` as a row stores it (`T-M05-005`). Each field a row may leave out reads the
@@ -254,6 +255,7 @@ export const STEEL_FACTS_SCHEMA = z
         busyWidthM: within(STEEL_WALK_WIDTH_M),
         busy: z.object({ days: within(STEEL_USE_DAYS), hours: within(STEEL_USE_HOURS) }),
         rule: walkwayRule.nullable(),
+        build: orStart(walkwayBuildSchema, D.walkway.build),
       }),
       D.walkway,
     ),
@@ -292,5 +294,9 @@ export const STEEL_FACTS_SCHEMA = z
     });
     if (!keys.has(facts.beamOverThing)) {
       issue(ctx, ['beamOverThing'], 'The beam over a thing is a section of the pack.');
+    }
+    for (const part of ['stringer', 'railPipe'] as const) {
+      if (!keys.has(facts.walkway.build[part]))
+        issue(ctx, ['walkway', 'build', part], 'A walkway part is a section of the pack.');
     }
   });

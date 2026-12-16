@@ -117,6 +117,11 @@ export const DAYLIGHT = {
   'scene-cell-line': '#3F5378',
   'scene-cell-line-poly': '#6F8FD0',
   'scene-cell-frame': '#AEB4BB',
+  // Walkways (`T-M05-005`), each in the colour of what it is made of: FRP grating's grey, aluminium,
+  // rubber pads. GI is the steel's own zinc; pavers the roof's concrete. Never a colour that says safe.
+  'scene-walk-frp': '#9A9C96',
+  'scene-walk-aluminium': '#C9CED2',
+  'scene-walk-rubber': '#3D4247',
 } as const;
 
 /** The roofs' glows, in the order roofs take them. */
@@ -141,8 +146,12 @@ export const SKY_TOKENS = [
   'scene-sky-night-zenith',
 ] as const satisfies readonly (keyof typeof DAYLIGHT)[];
 
-/** Every scene colour's name: daylight's, and the roof's line, which steps brighter in dark. */
+/**
+ * Every scene colour's name: daylight's; the roof's line, which steps brighter in dark; and the zinc of
+ * the steel under the panels (`T-M05-005`), a little lighter in dark so a thin bar still reads.
+ */
 export const SCENE_TOKENS = [
   ...(Object.keys(DAYLIGHT) as (keyof typeof DAYLIGHT)[]),
   'scene-line',
+  'scene-steel',
 ] as const;

@@ -1,0 +1,132 @@
+'use client';
+import { WALK_PIECES } from '@heliogrid/domain';
+import { Button, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { WalksFacts } from './walks-facts';
+
+/**
+ * The walkway bars at the foot (`T-M05-005`, §7.6, `K07`): drawing one by taps along the roof, and shaping
+ * one — its ends and corners pulled in the 3D, a corner added, split with a piece between, deleted. One
+ * white pill on a laptop, full width on a phone; *Undo* beside *Done*.
+ */
+export function StudioSteelWalkBars(facts: WalksFacts) {
+  const { walks, words, footRef } = facts;
+  const own = words.steel.walks;
+  const format = useFormat();
+  const { moves } = walks;
+  const metres = (value: number) => format.roofLength(value, facts.units, false);
+  const drawing = walks.drawing;
+  if (drawing !== null) {
+    return (
+      <section
+        ref={footRef}
+        className="hg-studio-glass hg-walks-bar"
+        data-part="steel-walk-draw"
+        aria-label={own.draw}
+      >
+        <ShellGlyph name="walkway" size="md" tone="current" />
+        <span className="hg-walks-bar-said">
+          <b>{own.draw}</b>
+          <span className="hg-panels-line">
+            {drawing.points === 0
+              ? own.drawing.tap
+              : own.drawing.points(drawing.points, metres(drawing.lengthM))}
+          </span>
+        </span>
+        <span className="hg-walks-bar-acts">
+          <Button
+            variant="ghost"
+            size="md"
+            disabled={drawing.points === 0}
+            onClick={moves.drawBack}
+            icon={<ShellGlyph name="undo" size="md" tone="current" />}
+          >
+            {own.drawing.back}
+          </Button>
+          <Button variant="ghost" size="md" onClick={moves.open}>
+            {own.notNow}
+          </Button>
+          <Button
+            variant="primary"
+            size="md"
+            disabled={drawing.points < 2}
+            onClick={moves.drawDone}
+          >
+            {own.add(1, 'floor')}
+          </Button>
+        </span>
+      </section>
+    );
+  }
+  const shape = walks.shape;
+  if (shape === null) return null;
+  const title = own.one.title(shape.number);
+  return (
+    <section
+      ref={footRef}
+      className="hg-studio-glass hg-walks-bar"
+      data-part="steel-walk-shape"
+      aria-label={title}
+    >
+      <ShellGlyph name="walkway" size="md" tone="current" />
+      <span className="hg-walks-bar-said">
+        <b>{title}</b>
+        <span className="hg-panels-line hg-walks-bar-lines">
+          <span>{own.shape.corners(shape.corners, metres(shape.lengthM))}</span>
+          {shape.joins.map((n) => (
+            <span key={n}>{own.shape.joins(n)}</span>
+          ))}
+        </span>
+      </span>
+      {shape.splitting ? (
+        <fieldset className="hg-walks-bar-acts hg-walks-pieces">
+          <legend className="hg-walks-label">{own.shape.joinedBy}</legend>
+          {WALK_PIECES.map((piece) => (
+            <Button key={piece} variant="secondary" size="md" onClick={() => moves.piece(piece)}>
+              {own.shape.pieces[piece]}
+            </Button>
+          ))}
+        </fieldset>
+      ) : (
+        <span className="hg-walks-bar-acts">
+          <Button
+            variant="ghost"
+            size="md"
+            disabled={!shape.canAdd}
+            onClick={moves.cornerAdd}
+            icon={<ShellGlyph name="plus" size="md" tone="current" />}
+          >
+            {own.shape.add}
+          </Button>
+          <Button
+            variant="ghost"
+            size="md"
+            onClick={moves.split}
+            icon={<ShellGlyph name="trim" size="md" tone="current" />}
+          >
+            {own.shape.split}
+          </Button>
+          <Button
+            variant="ghost"
+            size="md"
+            disabled={!facts.canUndo}
+            onClick={facts.undo}
+            icon={<ShellGlyph name="undo" size="md" tone="current" />}
+          >
+            {words.undo}
+          </Button>
+          <Button
+            variant="ghost"
+            size="md"
+            onClick={moves.remove}
+            icon={<ShellGlyph name="trash" size="md" tone="current" />}
+          >
+            {own.one.remove}
+          </Button>
+          <Button variant="primary" size="md" onClick={moves.close}>
+            {words.steel.done}
+          </Button>
+        </span>
+      )}
+    </section>
+  );
+}

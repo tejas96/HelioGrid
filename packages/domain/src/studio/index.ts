@@ -127,6 +127,7 @@ export {
   type LengthSlide,
   lengthSizesPlan,
   lengthSlide,
+  lengthTypedOf,
   pairOf,
   pairOnItsWay,
   sizingResult,
@@ -272,7 +273,11 @@ export * from './sky-ground';
 export * from './sky-ground-tiles';
 export { boxWithoutStrip, creditStripOf } from './sky-picture-credit';
 export * from './steel';
+export * from './steel-edit';
 export { steelToCentimetre } from './steel-places';
+export * from './steel-ready';
+export * from './steel-ready-roofs';
+export * from './steel-step';
 export { changeStepOf, type StepWalks, undoRedoIn } from './step-history';
 export * from './steps';
 export { STUDIO_CHANGES, type StudioChange, studioChangeOf } from './studio-change';

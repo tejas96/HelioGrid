@@ -126,6 +126,23 @@ export function formatRoofHeight(
   return `${value}${NBSP}m`;
 }
 
+/**
+ * A length of the steel (`T-M05-005`): `2.05 m`, or in feet `6′ 9″` — short, as the marks on the
+ * steel read it, where nine must fit a phone. A section's size and a cut stay in mm (`F3-23`).
+ */
+export function formatSteelLength(
+  pack: FormatPack,
+  metres: number,
+  system: MeasurementSystem,
+): string {
+  if (system === 'imperial') {
+    const { feet, inches } = feetAndInches(metres);
+    return `${formatNumber(pack, feet)}′${NBSP}${formatNumber(pack, inches)}″`;
+  }
+  const value = formatNumber(pack, metres, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return `${value}${NBSP}m`;
+}
+
 /** A pitch's run: a slope is said as its rise over this many inches across. */
 const PITCH_RUN_IN = 12;
 const RADIANS = Math.PI / 180;

@@ -42,6 +42,7 @@ export const UP: V3 = [0, 0, 1];
 export {
   barCodeOf,
   barKindOf,
+  FOOT_SPOT_KINDS,
   OPENING_BARS,
   OVERHEAD_BARS,
   SPOT_HALF_M,

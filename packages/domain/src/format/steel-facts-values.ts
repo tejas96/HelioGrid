@@ -112,7 +112,33 @@ export const STEEL_FACTS_DEFAULT: SteelMarketFacts = {
   // Ours, confirm: no public number was found.
   cleaningReachM: 2.4,
   // ISO 14122-2 for occasional use, and AS 1657; past 30 days a year or 2 hours a day, 0.80 m.
-  walkway: { widthM: 0.6, busyWidthM: 0.8, busy: { days: 30, hours: 2 }, rule: null },
+  walkway: {
+    widthM: 0.6,
+    busyWidthM: 0.8,
+    busy: { days: 30, hours: 2 },
+    rule: null,
+    build: {
+      gratingSpanM: 0.6,
+      stringerSpanM: 1.5, // ours, confirm
+      gratingStockM: 3.66,
+      kgM2: { frp: 13.5, aluminium: 15, gi: 24, rubber: 20, concrete: 96 },
+      stringer: 'c60',
+      railPipe: 'pipe48',
+      postEveryM: 1.5, // ours, confirm
+      stepEveryM: 0.8,
+      seamClampEveryM: 0.9,
+      cleatsFromDeg: 11,
+      stepsFromDeg: 30,
+      railBesideFromDeg: 12,
+      fragileKeepM: 2,
+      edgeNearM: 2,
+      tallLowM: 2, // ours, confirm
+      guard: 'cage',
+      stairsFromDays: 12,
+      source:
+        '25 mm FRP grating spans 0.60 m and weighs 12 to 15 kg/m² (two makers), aluminium about 15 kg/m² and GI plank about 24 kg/m² (one maker each); roof steps 0.80 m apart and seam clamps 0.90 m apart (makers); cleats past 11° and steps past 30° (BG BAU, DIN 4426); a rail beside a roof past 12° (AS 1657); 2 m from a fragile sheet and from an edge (HSE HSG33); stairs for monthly use (ISO 14122-1); the stringer span, the post spacing, the tall frame, rubber pads and pavers ours, confirm',
+    },
+  },
   // 1,800 kg a cubic metre: ours, confirm.
   soilKgM2Per10Cm: 180,
   rules: {

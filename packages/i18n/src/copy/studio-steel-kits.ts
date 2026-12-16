@@ -1,0 +1,179 @@
+import type { TranslatedText } from '@heliogrid/contracts';
+import type { Translator } from '../runtime';
+
+type T = Translator['t'];
+
+/**
+ * The Structure step's sheets for a maker's table, the legs that met a thing, a pergola and the
+ * rail-less points with no rib (`T-M05-005`, `R18`, `R20`, `R23`, `E01`, `E02`), and More's items for
+ * them. mm, kg, m², ° and MNRE are never translated.
+ */
+
+const MAKER = {
+  title: /*i18n*/ { id: 'Add a maker' },
+  from: /*i18n*/ { id: 'From the maker’s own sheet.' },
+  cable: /*i18n*/ { id: 'Cable frame' },
+  inRoof: /*i18n*/ { id: 'In-roof kit' },
+  name: /*i18n*/ { id: 'Maker and system' },
+  mostDeg: /*i18n*/ { id: 'Most slope, °' },
+  kgM2: /*i18n*/ { id: 'kg a m²' },
+  anchorGap: /*i18n*/ { id: 'Anchors apart, mm' },
+  leastDeg: /*i18n*/ { id: 'Least slope, °' },
+  edge: /*i18n*/ { id: 'Margin to the edges, mm' },
+  join: /*i18n*/ { id: 'Gap between panels, mm' },
+  low: /*i18n*/ { id: 'Low edge in the kit, mm' },
+  long: /*i18n*/ { id: 'Panel long side, mm' },
+  short: /*i18n*/ { id: 'Panel short side, mm' },
+  parts: /*i18n*/ { id: 'Parts, each by what it counts' },
+  part: /*i18n*/ { id: 'Part' },
+  per: /*i18n*/ { id: 'For each' },
+  n: /*i18n*/ { id: 'How many' },
+  anchorPart: /*i18n*/ { id: 'Others count per this one' },
+  addPart: /*i18n*/ { id: 'Add a part' },
+  dropPart: /*i18n*/ { id: 'Take out {part}' },
+  notNow: /*i18n*/ { id: 'Not now' },
+  keep: /*i18n*/ { id: 'Keep it' },
+  failed: /*i18n*/ { id: 'Could not keep it. Try again.' },
+  typed: /*i18n*/ { id: 'Typed by your company: {maker}' },
+  noneCable: /*i18n*/ { id: 'Add your cable frame’s maker first' },
+  noneKit: /*i18n*/ { id: 'Add your in-roof kit’s maker first' },
+  cableTitle: /*i18n*/ { id: 'A cable frame' },
+  cableFrom: /*i18n*/ { id: 'From a maker your company typed' },
+  kitTitle: /*i18n*/ { id: 'No frame: these panels are the roof' },
+  kitScope: /*i18n*/ { id: 'Old cover off, roof made good' },
+  otherFrames: /*i18n*/ { id: 'Other frames' },
+} as const;
+
+const FEET = {
+  moved: /*i18n*/ {
+    id: '{count, plural, one {# line of legs moved {by} along the row, off {thing}} other {# lines of legs moved off things; the first {by}, off {thing}}}',
+  },
+  stuck: /*i18n*/ {
+    id: '{count, plural, one {# leg stands on {thing}} other {# legs stand on {thing} and other things}}',
+  },
+  stuckWhy: /*i18n*/ {
+    id: 'The two legs beside it can carry a beam over it. Your engineer sees this place in a list.',
+  },
+  stuckEnd: /*i18n*/ { id: 'It stands at the row’s end: move the row in Panels.' },
+  show: /*i18n*/ { id: 'Show' },
+  moveRow: /*i18n*/ { id: 'Move this row' },
+  beam: /*i18n*/ { id: 'Put a beam over it' },
+} as const;
+
+const THING = {
+  drain: /*i18n*/ { id: 'a drain' },
+  opening: /*i18n*/ { id: 'a skylight or a hatch' },
+  edge: /*i18n*/ { id: 'an edge' },
+  joint: /*i18n*/ { id: 'a slab joint' },
+  thing: /*i18n*/ { id: 'a thing on the roof' },
+} as const;
+
+const PERGOLA = {
+  title: /*i18n*/ { id: 'Pergola' },
+  span: /*i18n*/ { id: 'Posts apart, at most' },
+  rain: /*i18n*/ { id: 'Rain' },
+  head: /*i18n*/ { id: 'Head room {value}' },
+  asked: /*i18n*/ { id: 'it asks {value}' },
+  raise: /*i18n*/ { id: 'Raise {value}' },
+  beams: /*i18n*/ {
+    id: 'Beams: an engineer sizes them. Posts stand over the slab’s beams, inside the parapet.',
+  },
+} as const;
+
+const RIBS = {
+  title: /*i18n*/ { id: 'No rails' },
+  range: /*i18n*/ { id: 'This panel’s clamp range: {value}' },
+  points: /*i18n*/ {
+    id: '{count, plural, one {# clamp point has no rib in the panel’s range. It is marked.} other {# clamp points have no rib in the panel’s range. They are marked.}}',
+  },
+  fit: /*i18n*/ {
+    id: '{count, plural, =0 {Fit to the ribs slides each row a few centimetres in Panels, with your yes: then every point has a rib.} other {Fit to the ribs slides each row a few centimetres in Panels, with your yes: # would still have no rib, so those rows take rails.}}',
+  },
+  useRails: /*i18n*/ { id: 'Use rails' },
+  fitIt: /*i18n*/ { id: 'Fit to the ribs' },
+} as const;
+
+const MORE = {
+  floor: /*i18n*/ { id: 'The floor' },
+  floorWhat: /*i18n*/ { id: 'fall, thickness and coat' },
+  pergola: /*i18n*/ { id: 'Pergola' },
+  pergolaWhat: /*i18n*/ { id: 'posts, rain and head room' },
+  ribs: /*i18n*/ { id: 'Points with no rib' },
+  ribsWhat: /*i18n*/ { id: 'fit them to the ribs' },
+} as const;
+
+export function studioSteelKitsWords(t: T) {
+  return {
+    maker: {
+      title: t(MAKER.title),
+      from: t(MAKER.from),
+      cable: t(MAKER.cable),
+      inRoof: t(MAKER.inRoof),
+      name: t(MAKER.name),
+      mostDeg: t(MAKER.mostDeg),
+      kgM2: t(MAKER.kgM2),
+      anchorGap: t(MAKER.anchorGap),
+      leastDeg: t(MAKER.leastDeg),
+      edge: t(MAKER.edge),
+      join: t(MAKER.join),
+      low: t(MAKER.low),
+      long: t(MAKER.long),
+      short: t(MAKER.short),
+      parts: t(MAKER.parts),
+      part: t(MAKER.part),
+      per: t(MAKER.per),
+      n: t(MAKER.n),
+      anchorPart: t(MAKER.anchorPart),
+      addPart: t(MAKER.addPart),
+      dropPart: (part: string) => t(MAKER.dropPart, { part }),
+      notNow: t(MAKER.notNow),
+      keep: t(MAKER.keep),
+      failed: t(MAKER.failed),
+      typed: (maker: string) => t(MAKER.typed, { maker }),
+      noneCable: t(MAKER.noneCable),
+      noneKit: t(MAKER.noneKit),
+      cableTitle: t(MAKER.cableTitle),
+      cableFrom: t(MAKER.cableFrom),
+      kitTitle: t(MAKER.kitTitle),
+      kitScope: t(MAKER.kitScope),
+      otherFrames: t(MAKER.otherFrames),
+    },
+    feet: {
+      /** `by` already in the reader's units; `thing` from `thing`. */
+      moved: (count: number, by: string, thing: TranslatedText) =>
+        t(FEET.moved, { count, by, thing }),
+      stuck: (count: number, thing: TranslatedText) => t(FEET.stuck, { count, thing }),
+      stuckWhy: t(FEET.stuckWhy),
+      stuckEnd: t(FEET.stuckEnd),
+      show: t(FEET.show),
+      moveRow: t(FEET.moveRow),
+      beam: t(FEET.beam),
+      thing: (thing: keyof typeof THING) => t(THING[thing]),
+    },
+    pergola: {
+      title: t(PERGOLA.title),
+      span: t(PERGOLA.span),
+      rain: t(PERGOLA.rain),
+      head: (value: string) => t(PERGOLA.head, { value }),
+      asked: (value: string) => t(PERGOLA.asked, { value }),
+      raise: (value: string) => t(PERGOLA.raise, { value }),
+      beams: t(PERGOLA.beams),
+    },
+    noRib: {
+      title: t(RIBS.title),
+      range: (value: string) => t(RIBS.range, { value }),
+      points: (count: number) => t(RIBS.points, { count }),
+      fit: (after: number) => t(RIBS.fit, { count: after }),
+      useRails: t(RIBS.useRails),
+      fitIt: t(RIBS.fitIt),
+    },
+    more: {
+      floor: t(MORE.floor),
+      floorWhat: t(MORE.floorWhat),
+      pergola: t(MORE.pergola),
+      pergolaWhat: t(MORE.pergolaWhat),
+      ribs: t(MORE.ribs),
+      ribsWhat: t(MORE.ribsWhat),
+    },
+  };
+}

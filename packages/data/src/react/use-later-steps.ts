@@ -10,9 +10,11 @@ import { type StepsInHand, stepTaken } from './use-step-in-hand';
 import { useStudioMeasure } from './use-studio-measure';
 import { useStudioObjects } from './use-studio-objects';
 import { useStudioPanels } from './use-studio-panels';
+import { useStudioSteel } from './use-studio-steel';
 
 type Objects = Parameters<typeof useStudioObjects>[0];
 type Panels = Parameters<typeof useStudioPanels>[0];
+type Steel = Parameters<typeof useStudioSteel>[0];
 type Measure = Parameters<typeof useStudioMeasure>[0];
 
 /** What holds a number in the Panels step: a distance of the row in hand. */
@@ -20,12 +22,13 @@ const rowHolderOf = (row: RowInBar | null): string | null =>
   row === null || row.typing === null ? null : `row:${row.id}:${row.typing.side}`;
 
 /**
- * The steps after the roof — the objects, then the panels — with Measure, which every step has, and
- * the way from one step into another: what is open in the step left closes first.
+ * The steps after the roof — the objects, the panels, then the steel — with Measure, which every step
+ * has, and the way from one step into another: what is open in the step left closes first.
  */
 export function useLaterSteps(
   input: Objects &
     Omit<Panels, 'leadsBack' | 'changeAt' | 'comeBack'> &
+    Omit<Steel, 'toStep'> &
     Pick<Measure, 'view' | 'lidarOn' | 'scan'> & {
       readonly steps: StepsInHand;
       readonly see: (view: StudioView) => void;
@@ -39,19 +42,20 @@ export function useLaterSteps(
 ) {
   const { steps, roofStep, lidarAct, site, roofsWaiting } = input;
   const objects = useStudioObjects(input);
-  // Another step opened from the Panels step, to change what is in the way of a panel there.
-  const [leadsBack, setLeadsBack] = useState(false);
+  // The step that opened another one, to change what is in its way there: *Back to* leads to it.
+  const [sentBy, setSentBy] = useState<StepInHand | null>(null);
   const panels = useStudioPanels({
     ...input,
-    leadsBack: leadsBack && steps.step !== 'panels',
+    leadsBack: sentBy === 'panels' && steps.step !== 'panels',
     changeAt: (at) => {
       toStep('thing' in at || 'step' in at ? 'objects' : 'roof');
-      setLeadsBack(true);
+      setSentBy('panels');
       if ('thing' in at) objects.screen.moves.pick(at.thing);
       if ('roof' in at) input.openRoof(at);
     },
-    comeBack: () => toStep('panels'),
+    comeBack: () => toStep(sentBy ?? 'panels'),
   });
+  const steel = useStudioSteel({ ...input, toStep: (next) => toStep(next) });
   const measure = useStudioMeasure({
     ...{ view: input.view, grids: site.grids, lineUp: site.lineUp, scene: input.scene },
     ...{ lidarOn: input.lidarOn, scan: input.scan, shown: input.shown, step: steps.step },
@@ -72,27 +76,42 @@ export function useLaterSteps(
         panels.screen.moves.leave();
         return true;
       },
+      structure: () => {
+        steel.screen.moves.leave();
+        return true;
+      },
     },
-    () => input.see('top'),
+    input.see,
   );
   /** `false` where the step in hand stays. */
   const toStep = (next: StepInHand): boolean => {
     const taken = take(next);
-    if (taken) setLeadsBack(false);
+    if (taken) setSentBy(null);
     return taken;
   };
   /** The Objects step's state while it is in hand. */
   const objectsInHand = steps.step === 'objects' ? objects.screen.state : null;
   const { cutCount } = panels.screen;
+  const steelCheck = steel.screen.toCheck;
   const rail = useMemo(() => {
-    const toCheck: Partial<Record<StudioStep, number>> = { roof: roofsWaiting, panels: cutCount };
+    // In their own step the roofs and the panels to check are said at the foot; the steel's dot also
+    // stands in the head there (`M23`).
+    const away = (step: StudioStep, count: number) => (steps.step === step ? 0 : count);
+    const toCheck: Partial<Record<StudioStep, number>> = {
+      roof: away('roof', roofsWaiting),
+      panels: away('panels', cutCount),
+      structure: steelCheck,
+    };
     return steps.rail.map((place) => ({ ...place, toCheck: toCheck[place.step] ?? 0 }));
-  }, [steps.rail, cutCount, roofsWaiting]);
+  }, [steps.rail, steps.step, cutCount, roofsWaiting, steelCheck]);
   return {
-    ...{ objects, panels, measure, toStep, rail },
-    stepBack: () => objects.screen.moves.back() || panels.screen.moves.back(),
-    /** With nothing left open in a step opened from the Panels step, the way back is *Back to Panels*. */
-    tripBack: () => leadsBack && steps.step !== 'panels' && toStep('panels'),
+    ...{ objects, panels, steel, measure, toStep, rail },
+    /** The step's own part stands at the foot: the Panels step's, or the Structure step's. */
+    footOpen: panels.screen.footOpen || steel.screen.footOpen,
+    stepBack: () =>
+      objects.screen.moves.back() || panels.screen.moves.back() || steel.screen.moves.back(),
+    /** With nothing left open in a step opened from another, the way back is *Back to* that step. */
+    tripBack: () => sentBy !== null && steps.step !== sentBy && toStep(sentBy),
     ...{
       objectsInHand,
       numberHolder: objectsHolderOf(objectsInHand) ?? rowHolderOf(panels.screen.row),

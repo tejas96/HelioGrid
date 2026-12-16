@@ -21,7 +21,11 @@ export function useStudioSlices(
 ) {
   const { focus, moves, bar, lidar, sunBar, magnet, pencil, panel, objects, units, measure } =
     studio;
-  const { panels } = studio;
+  const { panels, step } = studio;
+  const addLeg = studio.steel.legs.add;
+  // All steel (`E11`) on the laptop's left bar, while rows have steel.
+  const steelRows = studio.steel.hand.rowsCount;
+  const allSteel = studio.steel.hand.moves.openRows;
   // Yes-or-no facts, not the objects they are read from: a hover moves the bar, a slide the sun.
   const roofPicked = bar?.kind === 'roofs' && bar.picked !== null;
   const sunOpen = sunBar.view !== null;
@@ -39,8 +43,28 @@ export function useStudioSlices(
       panels,
       units,
       measure,
+      step,
+      addLeg,
+      steelRows,
+      allSteel,
     }),
-    [moves, lidar, magnet, pencil, panel, roofPicked, sunOpen, objects, panels, units, measure],
+    [
+      moves,
+      lidar,
+      magnet,
+      pencil,
+      panel,
+      roofPicked,
+      sunOpen,
+      objects,
+      panels,
+      units,
+      measure,
+      step,
+      addLeg,
+      steelRows,
+      allSteel,
+    ],
   );
   const zoomIn = useCallback(() => drive.current?.zoomIn(), [drive]);
   const zoomOut = useCallback(() => drive.current?.zoomOut(), [drive]);

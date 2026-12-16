@@ -28,6 +28,8 @@ export interface FramingInputs {
   readonly square: boolean;
   /** The Objects step: the camera comes nearer, and the aim rises to a thing on the roof. */
   readonly near?: boolean;
+  /** The Structure step: the camera comes to a bar of steel, whatever the picture's sharpness. */
+  readonly steel?: boolean;
 }
 
 /** Where a frame flies the camera to. */
@@ -84,7 +86,7 @@ export class CameraFraming {
     const { clear, metresPerPixel, size, free, still, view, lidar, square, near } = this.inputs;
     this.limitedAt = tilt;
     const hold = cameraHoldOf(view, lidar, square);
-    const reach = reachOf(clear, metresPerPixel, size, free, tilt, hold, near);
+    const reach = reachOf(clear, metresPerPixel, size, free, tilt, hold, near, this.inputs.steel);
     // A frame it was flown to holds while the view looks no lower than it did (`frameHoldsAt`).
     const framed = frameHoldsAt(tilt, this.framedTilt) ? this.framed : 0;
     rig.maxDistance = Math.max(reach.farthest, framed);

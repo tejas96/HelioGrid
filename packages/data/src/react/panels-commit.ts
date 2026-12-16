@@ -1,32 +1,47 @@
-import { type History, historyAfter, panelsReadable, type StudioDocument } from '@heliogrid/domain';
+import {
+  type History,
+  historyAfter,
+  panelsReadable,
+  type StudioDocument,
+  steelReadable,
+} from '@heliogrid/domain';
 
 /** One change of the design; `false` where it was refused: a reader, the save's size, a limit. */
 export type PanelsCommit = (make: (now: StudioDocument) => StudioDocument | null) => boolean;
 
-/** The panels as a person sees them: who set a number changes nothing on the screen. */
-const seen = ({ panels }: StudioDocument): string =>
-  JSON.stringify(panels ?? null, (key, value) => (key === 'setBy' ? undefined : value));
+/** The part of the design a step changes: the Panels step's panels, the Structure step's steel. */
+type StepPart = 'panels' | 'steel';
 
-/** Only the panels were made anew, and they are what they were: a slider moved and put back. */
-const sameSeen = (was: StudioDocument, next: StudioDocument): boolean =>
+/** The part as a person sees it: who set a number changes nothing on the screen. */
+const seen = (document: StudioDocument, part: StepPart): string =>
+  JSON.stringify(document[part] ?? null, (key, value) => (key === 'setBy' ? undefined : value));
+
+/** Only the part was made anew, and it is what it was: a slider moved and put back. */
+const sameSeen = (was: StudioDocument, next: StudioDocument, part: StepPart): boolean =>
   (Object.keys(next) as (keyof StudioDocument)[]).every(
-    (key) => key === 'panels' || was[key] === next[key],
-  ) && seen(was) === seen(next);
+    (key) => key === part || was[key] === next[key],
+  ) && seen(was, part) === seen(next, part);
 
-/** Each yes, each release of a hand is one change, one Undo step (`T-M05-004`). */
+/**
+ * Each yes, each release of a hand is one change, one Undo step (`T-M05-004`, `T-M05-005`): the
+ * Panels step's, and with `part` the Structure step's.
+ */
 export const panelsCommitOf =
-  (context: {
-    readonly latest: { readonly current: History<StudioDocument> | null };
-    readonly change: (next: History<StudioDocument>) => boolean;
-    /** A change past a limit of the design: it is full. */
-    readonly setFull: (full: boolean) => void;
-  }): PanelsCommit =>
+  (
+    context: {
+      readonly latest: { readonly current: History<StudioDocument> | null };
+      readonly change: (next: History<StudioDocument>) => boolean;
+      /** A change past a limit of the design: it is full. */
+      readonly setFull: (full: boolean) => void;
+    },
+    part: StepPart = 'panels',
+  ): PanelsCommit =>
   (make) => {
     const at = context.latest.current;
     if (at === null) return false;
     const made = make(at.present);
-    const next = made !== null && panelsReadable(made) ? made : null;
+    const next = made !== null && panelsReadable(made) && steelReadable(made) ? made : null;
     context.setFull(next === null);
     if (next === null || next === at.present) return false;
-    return sameSeen(at.present, next) || context.change(historyAfter(at, next));
+    return sameSeen(at.present, next, part) || context.change(historyAfter(at, next));
   };

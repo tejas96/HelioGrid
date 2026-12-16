@@ -1,0 +1,252 @@
+/* The Structure step on every roof (`T-M05-005`, `R01`–`R24`, `E01`, `E02`, `E32`): the kinds of roof
+   on the card, a roof that takes no steel, the questions' sheets, the floor and the makers' tables. */
+
+/* A question's or a sheet's body: its numbers and choices, scrolling inside when the sheet is taller
+   than its room; the title and the foot stay in sight. */
+.hg-steel-ask-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.hg-steel-ask-number {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+/* The number's name, its figure large, and the small keyboard that turns its slider into a box. */
+.hg-steel-ask-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-body-sm);
+  color: var(--text-secondary);
+}
+
+.hg-steel-ask-head > span {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.hg-steel-ask-head > b {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.hg-steel-ask-info,
+.hg-steel-ask-warn,
+.hg-steel-ask-quiet,
+.hg-steel-none-why,
+.hg-steel-turn {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  margin: 0;
+  font-size: var(--fs-body-sm);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.hg-steel-ask-info {
+  color: var(--text-primary);
+}
+
+.hg-steel-ask-warn,
+.hg-steel-none-why[data-warns="true"] {
+  color: var(--warning-text);
+}
+
+.hg-steel-ask-quiet {
+  font-size: var(--fs-caption);
+  color: var(--text-secondary);
+}
+
+.hg-steel-ask-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+/* Two or more boxes side by side: a clamp range's two ends, a maker's numbers. */
+.hg-steel-ask-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+
+.hg-steel-ask-pair[data-count="3"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* A fact beside its glyph, with one act at its end: a pergola's head room, a maker the company typed. */
+.hg-steel-ask-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-block-size: var(--touch-min);
+  color: var(--text-primary);
+}
+
+.hg-steel-ask-foot {
+  align-items: center;
+}
+
+.hg-steel-kit-ask {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.hg-steel-kit-ask > legend {
+  padding: 0;
+  margin-block-end: var(--sp-2);
+  font-size: var(--fs-body-sm);
+  color: var(--text-secondary);
+}
+
+/* A part of a maker's table: its name, what it counts by, how many, whether others count by it. */
+.hg-steel-maker-part {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--sp-2);
+  padding-block-end: var(--sp-2);
+  border-block-end: var(--hg-studio-line) solid var(--line-soft);
+}
+
+@media (width < 968px) {
+  .hg-steel-maker-part {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .hg-steel-ask-pair[data-count="3"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The kinds of roof (`R11`): a picture of the picked frame, "RCC: C section", its numbers. */
+.hg-steel-lines {
+  display: flex;
+  flex-direction: column;
+}
+
+.hg-steel-line {
+  display: grid;
+  grid-template-columns: calc(var(--sp-24) * 1.1) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-3);
+  min-block-size: var(--touch-min);
+  padding-block: var(--sp-2);
+  border-block-end: var(--hg-studio-line) solid var(--line-soft);
+  color: var(--text-primary);
+  text-align: start;
+}
+
+.hg-steel-line:last-child {
+  border-block-end: 0;
+}
+
+.hg-steel-line:focus-visible {
+  outline: var(--sp-0-5) solid var(--accent);
+  outline-offset: var(--sp-0-5);
+}
+
+.hg-steel-line-art {
+  display: block;
+  block-size: calc(var(--sp-12) + var(--sp-2));
+}
+
+.hg-steel-line-said {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  font-size: var(--fs-body-sm);
+  line-height: 1.4;
+}
+
+.hg-steel-line-said b {
+  font-weight: var(--fw-medium);
+}
+
+.hg-steel-line-said span {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.hg-steel-line[data-none="true"] .hg-steel-line-said b {
+  color: var(--warning-text);
+}
+
+/* A roof that takes no steel: why, and its one way on. */
+.hg-steel-none {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.hg-steel-none-title {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+}
+
+.hg-steel-none-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+}
+
+/* A frame the roof refuses stands grey, its reason under it; a frame's first honest word in amber. */
+.hg-steel-tile[data-off="true"] {
+  color: var(--text-tertiary);
+  box-shadow: inset 0 0 0 var(--hg-studio-line) var(--line-soft);
+}
+
+.hg-steel-tile[data-off="true"] .hg-steel-tile-art {
+  opacity: 0.45;
+}
+
+.hg-steel-tile-says {
+  font-size: var(--fs-caption);
+  line-height: 1.35;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+.hg-steel-tile-says[data-tone="warns"] {
+  color: var(--warning-text);
+}
+
+/* A question the card puts first: its sign in amber, as every thing a person must look at. */
+.hg-steel-notes-row[data-asks] > :first-child {
+  color: var(--warning);
+}
+
+.hg-steel-turn {
+  color: var(--text-primary);
+}
+
+/* The roof's plane under a frame that lies on it, and panels set flush into it. */
+.hg-steel-frame-art [data-is="roof"] {
+  fill: var(--canvas-sunken);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.hg-steel-frame-art [data-is="glass"][data-flush="true"] {
+  fill: color-mix(in srgb, var(--scene-panel-offer) 42%, transparent);
+}

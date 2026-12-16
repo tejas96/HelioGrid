@@ -20,6 +20,14 @@ export {
   STEEL_FAILED,
   type SteelFailed,
 } from './site-readers';
+// A finger on the steel works out the bars on the screen with the maker's own codes.
+export {
+  STEEL_FINGER_PX,
+  type SteelScreenOf,
+  steelBarsNear,
+  steelBarTapped,
+  steelPickOfBar,
+} from './steel-pick';
 export { useRoofDresses } from './use-roof-dresses';
 export type { SiteSunlightReader } from './use-site-sunlight';
 export { useStudioScreen } from './use-studio-screen';

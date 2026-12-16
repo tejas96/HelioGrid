@@ -1,0 +1,127 @@
+'use client';
+import {
+  type GroundPoint,
+  type RoofScene,
+  STEEL_WALK_POINTS_MAX,
+  type SteelMarketFacts,
+  type SteelWalk,
+  type StudioDocument,
+  type WalkCount,
+  type WalkFault,
+  type WalkId,
+  type WalkOffers,
+  type WalkSite,
+  walkLengthOf,
+} from '@heliogrid/domain';
+import { useMemo } from 'react';
+import { walksDrawnOf } from './steel-walks-drawn';
+import type { WalksPage } from './steel-walks-page';
+import { offersViewOf, oneViewOf, shapeViewOf } from './steel-walks-shown';
+import { rowsBeside } from './steel-walks-snap';
+import { NO_WALKS_DRAWN, type WalksSheet } from './steel-walks-view';
+
+/**
+ * What the walkways show (`T-M05-005`, §7.6): the list offered, one walkway's sheet, its shape, a walkway
+ * being drawn, and what the scene draws — the walkway in hand as it is pulled, before it is let go.
+ */
+export function useWalksViews(input: {
+  readonly here: boolean;
+  readonly sheet: WalksSheet | null;
+  readonly page: WalksPage;
+  readonly document: StudioDocument | null;
+  readonly scene: RoofScene;
+  readonly site: WalkSite | null;
+  readonly facts: SteelMarketFacts;
+  readonly offers: WalkOffers | null;
+  readonly counts: ReadonlyMap<WalkId, WalkCount>;
+  readonly faults: readonly WalkFault[];
+  /** Offered by itself with the first steel, not opened from More. */
+  readonly first: boolean;
+}) {
+  const { here, sheet, page, document, scene, site, facts, offers, counts, faults, first } = input;
+  const walks = document?.steel?.walks ?? NO_WALKS;
+  const use = document?.steel?.use;
+  const inHand =
+    sheet?.kind === 'one' || sheet?.kind === 'shape'
+      ? walks.find((one) => one.id === sheet.walk)
+      : undefined;
+  const shownWalks = useMemo(() => {
+    const { pulling } = page;
+    if (pulling === null || inHand === undefined) return walks;
+    return walks.map((walk) =>
+      walk.id === inHand.id
+        ? { ...walk, line: walk.line.map((at, i) => (i === pulling.index ? pulling.to : at)) }
+        : walk,
+    );
+  }, [walks, page, inHand]);
+
+  const offersView = useMemo(
+    () =>
+      offers === null || site === null || sheet?.kind !== 'offers'
+        ? null
+        : offersViewOf({
+            offers,
+            site,
+            facts,
+            use,
+            unticked: page.unticked,
+            raised: page.raised,
+            first,
+          }),
+    [offers, site, sheet, facts, use, page.unticked, page.raised, first],
+  );
+  const one = useMemo(() => {
+    const count = inHand === undefined ? undefined : counts.get(inHand.id);
+    if (sheet?.kind !== 'one' || inHand === undefined || site === null || count === undefined)
+      return null;
+    return oneViewOf({
+      ...{ walk: inHand, walks, site, facts, headRoomM: facts.rules.headRoomM, count, faults },
+      where: { why: null, rows: rowsBeside(site, inHand.on, inHand.line) },
+      all: page.all,
+    });
+  }, [sheet, inHand, site, counts, walks, facts, faults, page.all]);
+  const shape = useMemo(
+    () =>
+      sheet?.kind !== 'shape' || inHand === undefined
+        ? null
+        : shapeViewOf({
+            walk: inHand,
+            at: page.at,
+            splitting: page.splitting,
+            canAdd: inHand.line.length < STEEL_WALK_POINTS_MAX,
+          }),
+    [sheet, inHand, page.at, page.splitting],
+  );
+  const { draft } = page;
+  const drawing = useMemo(
+    () =>
+      sheet?.kind === 'draw'
+        ? { points: draft?.points.length ?? 0, lengthM: walkLengthOf(draft?.points ?? NO_POINTS) }
+        : null,
+    [sheet, draft],
+  );
+  const ticked = useMemo(
+    () =>
+      offersView === null || offers === null
+        ? []
+        : offers.offers.filter((one) => !page.unticked.has(one.key)),
+    [offersView, offers, page.unticked],
+  );
+  const drawn = useMemo(() => {
+    if (!here || document === null || site === null) return NO_WALKS_DRAWN;
+    const shaping =
+      sheet?.kind === 'shape' && inHand !== undefined
+        ? shownWalks.find((walk) => walk.id === inHand.id)
+        : undefined;
+    return walksDrawnOf({
+      ...{ document, scene, site, facts, walks: shownWalks, offers: ticked },
+      picked: inHand?.id ?? null,
+      shaping: shaping ?? null,
+      draft: sheet?.kind === 'draw' ? draft : null,
+    });
+  }, [here, document, site, scene, facts, shownWalks, ticked, inHand, sheet, draft]);
+  return { offersView, one, shape, drawing, drawn };
+}
+
+const NO_WALKS: readonly SteelWalk[] = [];
+const NO_POINTS: readonly GroundPoint[] = [];

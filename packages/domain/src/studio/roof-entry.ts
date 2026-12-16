@@ -148,6 +148,29 @@ export function entryMetres(entry: LengthEntry, system: MeasurementSystem): numb
   return read.kind === 'metres' ? read.metres : null;
 }
 
+/** Feet and inches in one box with a space between: `6 9`, `6 9"`. */
+const FEET_SPACE_INCHES = /^(\d+)\s+(\d+(?:\.\d+)?)\s*(?:"|″|in)?$/i;
+/** Metres in one box, its unit typed or not: `1.8`, `1.8 m`. */
+const METRES_TYPED = /^(.*?)\s*m$/i;
+
+/**
+ * A length typed in one box (`T-M05-005`, §14 row 128): metres; or in feet `6 9`, `6'9`, `6′ 9″` and
+ * `6.75` alike. A decimal comma is a point. `null` while it holds no length.
+ */
+export function lengthTypedOf(text: string, system: MeasurementSystem): number | null {
+  const typed = asTyped(text.trim());
+  if (typed === '') return null;
+  if (system === 'metric') return plain(METRES_TYPED.exec(typed)?.[1] ?? typed);
+  const spaced = FEET_SPACE_INCHES.exec(typed);
+  const both = spaced ?? FEET_INCHES.exec(typed);
+  if (both !== null) {
+    const read = feetBoxRead(both[1] as string, both[2]);
+    return read.kind === 'metres' ? read.metres : null;
+  }
+  const feet = plain(typed);
+  return feet === null ? null : metresOfFeetAndInches(feet, 0);
+}
+
 /**
  * A length and a width typed in one box, in metres (`13.2x8.6`): the two numbers as their own
  * boxes would hold them; `null` when the box is not two numbers.

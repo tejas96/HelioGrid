@@ -13,6 +13,11 @@ export const OBJECT_DRAW_CALLS_MAX = 150;
 export const OBJECT_TRIANGLES_MAX = 300_000;
 /** What a design's panels may take of that, however many they are (`StudioPanelRows`). */
 export const PANELS_DRAW_COST: ObjectDrawCost = { calls: 10, triangles: 100_000 };
+/**
+ * What the steel under them may take (`T-M05-005`, §12): a draw for each of at most 10 sections and 6
+ * kinds of small part, and the plain boxes; its true shapes stop at `STEEL_DRAW.trueTriangles`.
+ */
+export const STEEL_DRAW_COST: ObjectDrawCost = { calls: 17, triangles: 115_000 };
 const NO_PANELS: ObjectDrawCost = { calls: 0, triangles: 0 };
 /** The trees drawn in full; the rest cast their shade and are not drawn. */
 export const OBJECT_TREES_FULL = 6;
@@ -131,15 +136,18 @@ const STEPS: readonly ObjectDrawn[] = ['lod0', 'lod1', 'lod2', 'box'];
  * Each thing's look, most important first: the 6 most important trees in full and the rest by
  * shade; every other model starts in full and, while the budget is passed, the least important
  * steps down a level, then to its plain box — so the plan never passes the budget, the panels' part
- * of it left to them where the design holds any.
+ * of it left to them where the design holds any, and the steel's where it holds steel.
  */
 export function objectDrawPlanOf(
   things: readonly ObjectToDraw[],
   hasPanels: boolean,
+  hasSteel = false,
 ): ReadonlyMap<string, ObjectDrawn> {
   const order = [...things].sort((a, b) => a.rank - b.rank);
   const drawn = firstLooks(order);
-  const panels = hasPanels ? PANELS_DRAW_COST : NO_PANELS;
+  const own = hasPanels ? PANELS_DRAW_COST : NO_PANELS;
+  const steel = hasSteel ? STEEL_DRAW_COST : NO_PANELS;
+  const panels = { calls: own.calls + steel.calls, triangles: own.triangles + steel.triangles };
   for (let step = 0; step < STEPS.length - 1; step += 1) {
     const from = STEPS[step] as ObjectDrawn;
     const to = STEPS[step + 1] as ObjectDrawn;

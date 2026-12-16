@@ -6,6 +6,8 @@ import {
 } from '@heliogrid/data/react';
 import type { RefObject } from 'react';
 import { sheetCardOf } from './StudioSheetFit';
+import { awayAtFoot } from './StudioSteelAway';
+import { walkLineAtFoot } from './StudioSteelWalkLine';
 
 /** The picked thing's sheet is open: it holds the foot as a roof's sheet does (`T-M05-003`). */
 export function objectSheetOpen(studio: StudioScreen): boolean {
@@ -21,7 +23,15 @@ export function studioOpenNow(studio: StudioScreen, phone: boolean) {
     sheetOpen:
       studio.roofSheet !== null || objectSheetOpen(studio) || studio.lidar.scanCard !== null,
     measuring: studio.measure.on,
-    panelsOpen: studio.panels.footOpen || (phone && studio.panels.besideOpen),
+    panelsOpen:
+      studio.panels.footOpen ||
+      (phone && studio.panels.besideOpen) ||
+      // A phone's walkway rail line, or the note of what changed while away, each with its act,
+      // holds the foot by itself (§13).
+      (studio.step === 'structure' &&
+        (walkLineAtFoot(studio.steel, phone) || awayAtFoot(studio.steel, phone))) ||
+      // A question about steel changed by hand holds the foot in any step (`E33`).
+      studio.steelAsk !== null,
   });
 }
 

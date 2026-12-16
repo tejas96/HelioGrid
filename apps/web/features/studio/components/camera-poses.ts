@@ -26,6 +26,8 @@ export interface SceneFit extends GroundBox {
   readonly upM?: number;
   /** The Objects step: the camera comes nearer, the aim up to the roof's top (`T-M05-003`). */
   readonly near?: boolean;
+  /** The Structure step: the camera comes as near as a bar of steel (`T-M05-005`). */
+  readonly steel?: boolean;
   /**
    * The Panels step's part at the foot: the roofs fill the room over it, each of their sides against
    * its own, because the picker and the card leave a low, wide room.

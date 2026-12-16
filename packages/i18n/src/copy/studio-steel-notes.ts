@@ -1,0 +1,119 @@
+import type { TranslatedText } from '@heliogrid/contracts';
+import type { SteelCardNote } from '@heliogrid/domain';
+import type { Translator } from '../runtime';
+
+type T = Translator['t'];
+
+/**
+ * The Structure step's notes and its More (`T-M05-005`, `M21`, `M22`): what the app took as true, each
+ * with one plain line on what it means. None says strong, safe or enough.
+ */
+const NOTE = {
+  beams: /*i18n*/ { id: 'Beams below not known' },
+  beamsWhy: /*i18n*/ { id: 'Tall legs may stand on the slab between beams.' },
+  tall: /*i18n*/ {
+    id: '{count, plural, one {# row stands} other {# rows stand}} over 2 m',
+  },
+  tallWhy: /*i18n*/ { id: 'An engineer draws a frame this tall.' },
+  slab: /*i18n*/ { id: 'Slab thickness not known' },
+  slabWhy: /*i18n*/ {
+    id: 'A bolt may go only part of the way into the slab. Measure it before anyone drills.',
+  },
+  blocks: /*i18n*/ {
+    id: '{count, plural, one {# block puts {kg} on the roof} other {# blocks put {kg} on the roof}}',
+  },
+  blocksWhy: /*i18n*/ { id: 'Ask who built the house. Your engineer looks at it.' },
+  moved: /*i18n*/ {
+    id: '{count, plural, one {# line of legs moved off a thing on the roof} other {# lines of legs moved off things on the roof}}',
+  },
+  movedWhy: /*i18n*/ { id: 'Each moved the shortest way along its row.' },
+  stuck: /*i18n*/ {
+    id: '{count, plural, one {# leg has no free place} other {# legs have no free place}}',
+  },
+  stuckWhy: /*i18n*/ { id: 'A thing stands where it would go. Your engineer looks at it.' },
+  notMade: /*i18n*/ {
+    id: '{count, plural, one {# row gets no steel here yet} other {# rows get no steel here yet}}',
+  },
+  notMadeWhy: /*i18n*/ { id: 'The app has no frame for its roof yet.' },
+  level: /*i18n*/ { id: 'The floor is taken as level' },
+  levelWhy: /*i18n*/ { id: 'It may fall to a drain. Then each leg gets its own length.' },
+  coat: /*i18n*/ { id: 'Is there paint or a waterproof coat?' },
+  coatWhy: /*i18n*/ { id: 'Grout holds on bare concrete only.' },
+  storms: /*i18n*/ { id: 'Cyclones passed near here: feet start tied to the slab' },
+  windTied: /*i18n*/ { id: 'The code’s wind here is {wind}: feet start tied to the slab' },
+  tiedWhy: /*i18n*/ { id: 'A start from the facts. Plain blocks are one tap away.' },
+  title: /*i18n*/ { id: '{count, plural, one {# note} other {# notes}}' },
+  more: /*i18n*/ { id: '{count, plural, one {# more note} other {# more notes}}' },
+  took: /*i18n*/ { id: 'what the app took as true' },
+} as const;
+
+const MORE = {
+  title: /*i18n*/ { id: 'More' },
+  change: /*i18n*/ { id: 'Change' },
+  share: /*i18n*/ { id: 'See and share' },
+  redoWhat: /*i18n*/ { id: 'what you just took back' },
+  measure: /*i18n*/ { id: 'Measure' },
+  measureWhat: /*i18n*/ { id: 'a length, an area or a height' },
+  count: /*i18n*/ { id: '{count, plural, one {# note waits} other {# notes wait}}' },
+} as const;
+
+/** A note's own line, with the figures already in the reader's format. */
+function noteLine(t: T, note: SteelCardNote, kg: string): TranslatedText {
+  switch (note.kind) {
+    case 'beams':
+      return t(NOTE.beams);
+    case 'tall':
+      return t(NOTE.tall, { count: note.rows });
+    case 'slab':
+      return t(NOTE.slab);
+    case 'blocks':
+      return t(NOTE.blocks, { count: note.count, kg });
+    case 'moved':
+      return t(NOTE.moved, { count: note.lines });
+    case 'stuck':
+      return t(NOTE.stuck, { count: note.legs });
+    case 'not_made':
+      return t(NOTE.notMade, { count: note.rows });
+    case 'floor_level':
+      return t(NOTE.level);
+    case 'coat':
+      return t(NOTE.coat);
+    case 'cyclones':
+      return note.why.kind === 'storms' ? t(NOTE.storms) : t(NOTE.windTied, { wind: kg });
+  }
+}
+
+const WHY: Readonly<Record<SteelCardNote['kind'], { id: string }>> = {
+  beams: NOTE.beamsWhy,
+  tall: NOTE.tallWhy,
+  slab: NOTE.slabWhy,
+  blocks: NOTE.blocksWhy,
+  moved: NOTE.movedWhy,
+  stuck: NOTE.stuckWhy,
+  not_made: NOTE.notMadeWhy,
+  floor_level: NOTE.levelWhy,
+  coat: NOTE.coatWhy,
+  cyclones: NOTE.tiedWhy,
+};
+
+export function studioSteelNotesWords(t: T) {
+  return {
+    /**
+     * "64 blocks put 7,373 kg on the roof": `kg` is the note's figure already in the reader's format —
+     * a block's kilos, or the code's wind of a cyclone note.
+     */
+    noteLine: (note: SteelCardNote, kg: string) => noteLine(t, note, kg),
+    noteWhy: (note: SteelCardNote) => t(WHY[note.kind]),
+    notesTitle: (count: number) => t(NOTE.title, { count }),
+    notesMore: (count: number) => t(NOTE.more, { count }),
+    notesTook: t(NOTE.took),
+    moreTitle: t(MORE.title),
+    moreChange: t(MORE.change),
+    moreShare: t(MORE.share),
+    redoWhat: t(MORE.redoWhat),
+    measure: t(MORE.measure),
+    measureWhat: t(MORE.measureWhat),
+    /** What More's orange number says to a screen reader. */
+    notesWaiting: (count: number) => t(MORE.count, { count }),
+  };
+}

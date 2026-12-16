@@ -1,0 +1,249 @@
+/* The Structure step's bar at rest, its lines with no steel, and the laptop's left bar (`M02`, `M01`, `M23`, `E06`). */
+
+/* The bar at rest: the steel, its places, and one blue button, in one line on a laptop. */
+.hg-steel-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-block-size: var(--studio-piece);
+  color: var(--text-primary);
+  font-size: var(--fs-body-sm);
+}
+
+.hg-steel-bar-steel {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-1);
+  min-block-size: var(--touch-min);
+  padding-inline: var(--sp-2);
+  border-radius: var(--r-pill);
+  font-weight: var(--fw-semibold);
+}
+
+@media (hover: hover) {
+  button.hg-steel-bar-steel:hover {
+    background: var(--fill);
+  }
+}
+
+.hg-steel-bar-figures {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding-inline-end: var(--sp-3);
+  border-inline-end: var(--hg-studio-line) solid var(--line-strong);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: opacity var(--dur-base) var(--ease-standard);
+}
+
+.hg-steel-bar-figures .hg-panel-bone {
+  inline-size: var(--sp-12);
+}
+
+/* Worked out again after a change: the last figures stand, quiet, until the new ones are in. */
+.hg-steel-bar-figures[data-coming="true"] {
+  opacity: 0.55;
+}
+
+.hg-steel-places {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.hg-steel-place {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-0-5);
+  min-inline-size: var(--touch-min);
+  min-block-size: var(--touch-min);
+  padding: var(--sp-0-5) var(--sp-2);
+  border-radius: var(--r-md);
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+  white-space: nowrap;
+}
+
+.hg-steel-place:focus-visible {
+  outline: var(--sp-0-5) solid var(--accent);
+}
+
+@media (hover: hover) {
+  .hg-steel-place:hover {
+    background: var(--fill);
+    color: var(--text-primary);
+  }
+}
+
+.hg-steel-place-glyph {
+  position: relative;
+  display: inline-flex;
+}
+
+.hg-steel-place-glyph > .hg-steel-count {
+  position: absolute;
+  inset-block-start: calc(-1 * var(--sp-2));
+  inset-inline-end: calc(-1 * var(--sp-2));
+}
+
+.hg-steel-next {
+  display: flex;
+  flex: none;
+  margin-inline-start: var(--sp-1);
+}
+
+/* A line while there is no steel to show, and its acts. */
+.hg-steel-said {
+  padding-inline: var(--sp-3) var(--sp-1);
+}
+
+.hg-steel-said-line {
+  min-inline-size: 0;
+  font-weight: var(--fw-medium);
+}
+
+.hg-steel-said-acts {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/* Making the steel: one quiet ring; with less motion it stands still. */
+.hg-steel-spin {
+  flex: none;
+  inline-size: var(--sp-5);
+  block-size: var(--sp-5);
+  box-sizing: border-box;
+  border: var(--sp-0-5) solid var(--line-strong);
+  border-block-start-color: var(--accent);
+  border-radius: var(--r-pill);
+  animation: hg-steel-spin calc(var(--dur-slow) * 2) linear infinite;
+}
+
+@keyframes hg-steel-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hg-steel-spin {
+    animation: none;
+  }
+}
+
+/* The laptop's left bar: each tool with its word. */
+.hg-steel-tools {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-1);
+  padding: var(--sp-2) var(--sp-1);
+  border-radius: var(--r-xl);
+}
+
+.hg-steel-tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-0-5);
+  min-inline-size: calc(var(--sp-12) + var(--sp-4));
+  min-block-size: var(--touch-min);
+  padding: var(--sp-1);
+  border-radius: var(--r-md);
+  color: var(--text-primary);
+  font-size: var(--fs-caption);
+}
+
+.hg-steel-tool[aria-disabled="true"] {
+  color: var(--text-tertiary);
+}
+
+.hg-steel-tool[aria-pressed="true"] {
+  background: var(--accent-subtle);
+  color: var(--accent-text);
+}
+
+@media (hover: hover) {
+  .hg-steel-tool:not([aria-disabled="true"]):hover {
+    background: var(--fill);
+  }
+}
+
+/* The amber dot alone, beside the step in hand's name in the head (`M23`). */
+.hg-studio-step-check[data-alone="true"] {
+  align-self: center;
+}
+
+@media (width < 968px) {
+  /* The phone's foot is one thing, full width: the bar, the card, a sheet. */
+  .hg-studio-bar:has(.hg-steel-bar, .hg-steel-said) {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    max-inline-size: none;
+    border-radius: var(--r-xl);
+  }
+
+  .hg-studio-bar:has(.hg-steel-bar, .hg-steel-said) .hg-studio-bar-acts {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  /* Two rows: the steel and the blue button, then Undo and the places under the thumb. */
+  .hg-steel-bar {
+    display: grid;
+    flex: 1;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "steel figures next"
+      "places places places";
+    row-gap: var(--sp-1);
+  }
+
+  .hg-steel-bar > .hg-steel-bar-steel {
+    grid-area: steel;
+  }
+
+  .hg-steel-bar > .hg-steel-bar-figures {
+    grid-area: figures;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    padding-inline-end: 0;
+    border-inline-end: 0;
+    line-height: 1.3;
+    color: var(--text-secondary);
+  }
+
+  .hg-steel-bar > .hg-steel-next {
+    grid-area: next;
+  }
+
+  .hg-steel-bar > .hg-steel-places {
+    grid-area: places;
+    justify-content: space-around;
+    padding-block-start: var(--sp-1);
+    border-block-start: var(--hg-studio-line) solid var(--line-soft);
+  }
+
+  .hg-steel-said {
+    flex: 1;
+    flex-wrap: wrap;
+    row-gap: var(--sp-2);
+    padding: var(--sp-2);
+  }
+
+  .hg-steel-said-line {
+    flex: 1 1 calc(100% - var(--sp-8));
+  }
+
+  .hg-steel-said-acts {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+  }
+}

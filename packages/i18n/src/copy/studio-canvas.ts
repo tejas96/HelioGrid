@@ -21,8 +21,12 @@ import { studioSheetWords } from './studio-sheet';
 import { studioSiteWords } from './studio-site';
 import { studioSizeWords } from './studio-size';
 import { studioStairsWords } from './studio-stairs';
+import { studioSteelWords } from './studio-steel';
 import { STEP_NAME } from './studio-step-names';
 import { studioSunWords } from './studio-sun';
+import { studioWeatherWords } from './studio-weather';
+
+export { type StudioWeatherWords, studioWeatherWords } from './studio-weather';
 
 type T = Translator['t'];
 
@@ -214,6 +218,10 @@ export function studioCanvasWords(t: T) {
     ...studioMeasureWords(t),
     /** The Panels step's own words. */
     panel: studioPanelsWords(t, objects.objectKind),
+    /** The Structure step's own words. */
+    steel: studioSteelWords(t),
+    /** The Structure step's weather view. */
+    weather: studioWeatherWords(t),
     noScene: t(CANVAS.noScene),
   };
 }

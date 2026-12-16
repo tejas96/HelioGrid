@@ -90,11 +90,14 @@ function RoofModel({
   palette,
   rise,
   highest,
+  floorM,
   children,
 }: {
   scene: RoofScene;
   /** The whole model's highest point: while parts move on their own, the group still stands. */
   highest: number;
+  /** The lowest floor, where the house is seen through to the steel; `null` in every other step. */
+  floorM: number | null;
   top: RoofTopPicture | null;
   pictureComing: boolean;
   /** The picture the photo's tops wear; `null` while it comes. */
@@ -113,7 +116,7 @@ function RoofModel({
       name="roofs"
       userData={{ rises: true, metres: Math.max(model.topM, highest) }}
     >
-      <StudioRoofLooks model={model} palette={palette} photo={map} />
+      <StudioRoofLooks model={model} palette={palette} photo={map} floorM={floorM} />
       {children}
     </group>
   );
@@ -177,6 +180,7 @@ export const StudioRoofs = memo(function StudioRoofs({
   screen,
   motion,
   pictureComing,
+  seeThrough,
 }: {
   /** The 3D model of the design drawn: the kernel's solids and faces. */
   scene: RoofScene;
@@ -195,6 +199,8 @@ export const StudioRoofs = memo(function StudioRoofs({
   screen: SceneScreen;
   /** How the model moves into the last change; each is played once, in 3D. */
   motion: RoofSceneMotion | null;
+  /** The Structure step: the house is seen through to its steel, and the floor is plain. */
+  seeThrough: boolean;
 }) {
   const scene = useThree((three) => three.scene);
   const camera = useThree((three) => three.camera);
@@ -229,10 +235,12 @@ export const StudioRoofs = memo(function StudioRoofs({
   useEffect(() => () => map?.dispose(), [map]);
   const playing = usePlayed(motion, model, view, still, invalidate);
   const highest = Math.max(0, ...model.levels.map((level) => level.topM));
+  const lowest = Math.min(highest, ...model.levels.map((level) => level.topM));
   return (
     <RoofModel
       scene={playing.motion?.still ?? model}
       highest={highest}
+      floorM={seeThrough ? lowest : null}
       top={top}
       pictureComing={pictureComing}
       map={map}

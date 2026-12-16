@@ -1,0 +1,88 @@
+'use client';
+import type { FocusParts } from '@heliogrid/domain';
+import type { StudioCanvasWords } from '@heliogrid/i18n';
+import { Pressable, ShellGlyph, type ShellGlyphName } from '@heliogrid/ui';
+
+/** A tool of the left bar: its glyph over its word. */
+function Tool({
+  glyph,
+  label,
+  pressed,
+  disabled = false,
+  onPress,
+}: {
+  glyph: ShellGlyphName;
+  label: string;
+  pressed?: boolean;
+  disabled?: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      className="hg-steel-tool"
+      accessibilityState={pressed === undefined ? { disabled } : { disabled, selected: pressed }}
+      disabled={disabled}
+      onPress={onPress}
+    >
+      <ShellGlyph name={glyph} size="md" tone="current" />
+      <span>{label}</span>
+    </Pressable>
+  );
+}
+
+/**
+ * The Structure step's left bar on a wide screen (`T-M05-005`, `M02`): each tool with its word, so a
+ * person who has never seen a steel tool knows what it does. Only the tools that work stand here; Undo and Redo keep their places,
+ * dim while they cannot act. A phone holds Undo in the bar and the rest under More.
+ */
+export function StudioSteelTools({
+  parts,
+  editable,
+  measuring,
+  canUndo,
+  canRedo,
+  words,
+  onMeasure,
+  onUndo,
+  onRedo,
+  onAddLeg,
+  steelRows = 0,
+  onAllSteel,
+}: {
+  parts: FocusParts;
+  editable: boolean;
+  measuring: boolean;
+  canUndo: boolean;
+  canRedo: boolean;
+  words: StudioCanvasWords;
+  onMeasure: () => void;
+  onUndo: () => void;
+  onRedo: () => void;
+  /** *Add leg* (`M16`): legs to place; `null` where the steel has no lines of legs to add to. */
+  onAddLeg: (() => void) | null;
+  /** Rows with steel: *All steel* (`E11`) stands while there is one. */
+  steelRows?: number;
+  onAllSteel?: () => void;
+}) {
+  const measure = parts.measure === 'shown';
+  const undo = editable && parts.undo === 'shown';
+  const redo = editable && parts.redo === 'shown';
+  const addLeg = editable && onAddLeg !== null;
+  const all = steelRows > 0 ? (onAllSteel ?? null) : null;
+  if (!measure && !undo && !redo && !addLeg && all === null) return null;
+  return (
+    <div className="hg-studio-glass hg-steel-tools" role="toolbar" aria-label={words.steel.tools}>
+      {all === null ? null : (
+        <Tool glyph="layers" label={words.steel.rows.list.title} onPress={all} />
+      )}
+      {addLeg && onAddLeg !== null ? (
+        <Tool glyph="plus" label={words.steel.hand.place.addLegShort} onPress={onAddLeg} />
+      ) : null}
+      {measure ? (
+        <Tool glyph="measure" label={words.steel.measure} pressed={measuring} onPress={onMeasure} />
+      ) : null}
+      {undo ? <Tool glyph="undo" label={words.undo} disabled={!canUndo} onPress={onUndo} /> : null}
+      {redo ? <Tool glyph="redo" label={words.redo} disabled={!canRedo} onPress={onRedo} /> : null}
+    </div>
+  );
+}

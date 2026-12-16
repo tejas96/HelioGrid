@@ -48,6 +48,30 @@ const PANELS_FOOT: Partial<FocusParts> = {
   measure: 'hidden',
 };
 
+/**
+ * The Structure step lives in 3D (`T-M05-005`, §13): the step names stay at the top there, as the step
+ * has no other view, and the ways to another view — the 2D switch, LiDAR, Road view — step aside. Its own
+ * tools stand in a left bar with words on a wide screen; a phone holds Undo in the step's bar and the
+ * rest under More, and zooms with a pinch.
+ */
+const STRUCTURE_STEP: Partial<FocusParts> = {
+  ...PANELS_STEP,
+  road: 'hidden',
+  roadSun: 'hidden',
+  roadDesign: 'hidden',
+  lidar: 'hidden',
+  layers: 'hidden',
+  closeThreeD: 'hidden',
+  sun: 'hidden',
+};
+
+const STRUCTURE_ON_PHONE: Partial<FocusParts> = {
+  undo: 'hidden',
+  redo: 'hidden',
+  measure: 'hidden',
+  zoom: 'hidden',
+};
+
 /** The Objects step's parts: its own tools; the roofs' lengths only on a person's ask (Dims), to read. */
 function objectsStepParts(shown: FocusParts, facts: FocusFacts): FocusParts {
   const lengthLabels = facts.objectsLengths === true ? 'read' : 'hidden';
@@ -61,6 +85,19 @@ function panelsStepParts(shown: FocusParts, facts: FocusFacts): FocusParts {
   return { ...parts, ...PANELS_FOOT, zoom: facts.phone ? 'hidden' : shown.zoom };
 }
 
+/** The Structure step's parts; while its card, More or its notes stand at the foot, Measure waits. */
+function structureStepParts(shown: FocusParts, facts: FocusFacts): FocusParts {
+  const stepSwitcher: FocusParts['stepSwitcher'] =
+    shown.stepSwitcher === 'hidden' ? 'hidden' : 'shown';
+  const parts: FocusParts = {
+    ...shown,
+    ...STRUCTURE_STEP,
+    stepSwitcher,
+    ...(facts.phone && STRUCTURE_ON_PHONE),
+  };
+  return facts.panelsFoot === true ? { ...parts, measure: 'hidden' } : parts;
+}
+
 /** What each step in hand keeps of the parts. */
 const STEP_PARTS: Readonly<
   Record<StepInHand, (shown: FocusParts, facts: FocusFacts) => FocusParts>
@@ -68,6 +105,7 @@ const STEP_PARTS: Readonly<
   roof: (shown) => shown,
   objects: objectsStepParts,
   panels: panelsStepParts,
+  structure: structureStepParts,
 };
 
 /** The parts of the step in hand; the roof's where none is said. */

@@ -20,7 +20,7 @@ import type { MeasureInScene } from './measure-in-scene';
 import type { ObjectsInScene } from './objects-bar-note';
 import { ObjectsFollower } from './objects-follower';
 import type { PanelsInScene } from './panels-in-scene';
-import { StudioCameraRig, type StudioDrive } from './StudioCameraRig';
+import { StudioCameraRig, type StudioDrive, StudioSteelCameraSwap } from './StudioCameraRig';
 import { drawnSide } from './StudioLidarCompare';
 import { type LidarLayerShown, StudioLidarLayer } from './StudioLidarLayer';
 import { type MatchCorner, StudioLineUpMarks } from './StudioLineUpMarks';
@@ -58,7 +58,7 @@ export interface StudioSceneProps {
   palette: ThemePalette;
   /** What stands on and round the roof (`T-M05-003`), and the picked thing's Sun label. */
   objects: ObjectsInScene;
-  /** The design's panels (`T-M05-004`), placed and offered. */
+  /** The design's panels (`T-M05-004`), placed and offered, and the steel under them (`T-M05-005`). */
   panels: PanelsInScene;
   /** Measure's marks, in every step and view; `null` while Measure is off. */
   measure: MeasureInScene | null;
@@ -284,6 +284,7 @@ export function StudioScene({
               marks={roofMarks}
               screen={screen}
               motion={roofMotion}
+              seeThrough={panels.steel.here}
             />
             {objects.flat ? (
               <StudioObjectsFlat objects={objects} palette={palette} />
@@ -319,24 +320,26 @@ export function StudioScene({
           palette={palette}
           seeThrough={look.seeThroughScan}
         />
-        <StudioCameraRig
-          view={view}
-          free={free}
-          still={still}
-          heldView={heldView}
-          clear={clear}
-          sharpness={sharpness}
-          room={room}
-          drive={drive}
-          onTurn={onTurn}
-          onZoomEnds={onZoomEnds}
-          fit={rigFit}
-          frameOn={frameOn}
-          kept={kept}
-          reveal={reveal}
-          lidar={lidar.on}
-          sun={sunPath.frame}
-        />
+        <StudioSteelCameraSwap views={panels.views} {...{ free, still, drive, onTurn }}>
+          <StudioCameraRig
+            view={view}
+            free={free}
+            still={still}
+            heldView={heldView}
+            clear={clear}
+            sharpness={sharpness}
+            room={room}
+            drive={drive}
+            onTurn={onTurn}
+            onZoomEnds={onZoomEnds}
+            fit={rigFit}
+            frameOn={frameOn}
+            kept={kept}
+            reveal={reveal}
+            lidar={lidar.on}
+            sun={sunPath.frame}
+          />
+        </StudioSteelCameraSwap>
       </Canvas>
     </SceneCannotStart>
   );

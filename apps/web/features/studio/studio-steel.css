@@ -1,0 +1,167 @@
+/* The Structure step's More and its notes (`T-M05-005`, `M21`, `M22`). */
+
+/* More and the notes: a narrower sheet. More stands at the end, over its own button. */
+.hg-panels-card.hg-steel-sheet {
+  inline-size: min(100%, calc(var(--sp-24) * 7));
+}
+
+.hg-panels-card.hg-steel-sheet[data-part="steel-more"] {
+  inline-size: min(100%, calc(var(--sp-24) * 4.25));
+}
+
+@media (width >= 968px) {
+  .hg-panels-card.hg-steel-sheet[data-part="steel-more"] {
+    justify-self: end;
+    margin-inline-end: calc(var(--studio-tool) + var(--studio-gap));
+    margin-block-end: calc(var(--studio-bar) + var(--studio-gap) * 2);
+  }
+}
+
+.hg-steel-more-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-block-size: var(--touch-min);
+  padding-block: var(--sp-2);
+  border-block-end: var(--hg-studio-line) solid var(--line-soft);
+  color: var(--text-primary);
+  text-align: start;
+}
+
+.hg-steel-more-item:last-child {
+  border-block-end: 0;
+}
+
+.hg-steel-more-item[aria-disabled="true"] {
+  color: var(--text-tertiary);
+}
+
+.hg-steel-more-said {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+  font-size: var(--fs-body-sm);
+  line-height: 1.35;
+}
+
+.hg-steel-more-said b {
+  font-weight: var(--fw-medium);
+}
+
+.hg-steel-more-said span {
+  font-size: var(--fs-caption);
+  color: var(--text-secondary);
+}
+
+.hg-steel-more-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.hg-steel-more-head {
+  margin: 0;
+  padding-block-start: var(--sp-1);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  color: var(--text-secondary);
+}
+
+/* Something waits there: the orange number, the same on More's button and on its notes. */
+.hg-steel-count {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: var(--sp-5);
+  block-size: var(--sp-5);
+  padding-inline: var(--sp-1);
+  box-sizing: border-box;
+  border-radius: var(--r-pill);
+  background: var(--warning);
+  color: var(--text-inverse);
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-semibold);
+  line-height: 1;
+}
+
+.hg-steel-notes {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.hg-steel-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding-block: var(--sp-3);
+  border-block-end: var(--hg-studio-line) solid var(--line-soft);
+}
+
+.hg-steel-note:last-child {
+  border-block-end: 0;
+}
+
+.hg-steel-note-said {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-0-5);
+  min-inline-size: 0;
+}
+
+.hg-steel-note-line {
+  font-size: var(--fs-body-sm);
+  color: var(--text-primary);
+}
+
+@media (width < 968px) {
+  /* The frames slide sideways, each a little under half the card, so the next one shows it is there. */
+  .hg-steel-tiles {
+    grid-auto-columns: 44%;
+    margin-inline: calc(-1 * var(--sp-3));
+    padding-inline: var(--sp-3);
+    overflow-x: auto;
+    scroll-padding-inline: var(--sp-3);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .hg-steel-tile {
+    scroll-snap-align: start;
+  }
+
+  .hg-steel-tile-art {
+    block-size: var(--sp-12);
+  }
+
+  .hg-steel-tile-line {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  /* A phone sheet is at most about half the screen; past that it scrolls inside. */
+  .hg-panels-card:is(.hg-steel-card, .hg-steel-sheet) {
+    max-block-size: min(100%, 62dvh);
+  }
+}
+
+/* A phone on its side: the sheet stands at the right, 352 px, and the roof keeps the rest. */
+@media (width < 968px) and (orientation: landscape) {
+  .hg-panels-card:is(.hg-steel-card, .hg-steel-sheet) {
+    grid-row: 2 / -1;
+    justify-self: end;
+    inline-size: min(100%, calc(var(--sp-4) * 22));
+    max-block-size: 100%;
+  }
+
+  .hg-steel-tiles {
+    grid-auto-columns: 46%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}

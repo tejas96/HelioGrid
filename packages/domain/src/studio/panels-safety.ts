@@ -96,6 +96,22 @@ export function safetyRemoved(document: StudioDocument, { kind, id }: SafetyItem
   );
 }
 
+/**
+ * A rod on its own foot at another place (`T-M05-005`, `E24`): the Structure step shows and moves it,
+ * never onto the frame. The same document where it is gone.
+ */
+export const rodMovedTo = (
+  document: StudioDocument,
+  id: string,
+  at: GroundPoint,
+): StudioDocument =>
+  panelsOf(document).safety.rods.some((rod) => rod.id === id)
+    ? withSafety(document, (safety) => ({
+        ...safety,
+        rods: safety.rods.map((rod) => (rod.id === id ? { ...rod, at: savedPoint(at) } : rod)),
+      }))
+    : document;
+
 /** A rail, a lifeline or a rod at another height. */
 export const safetyHeightSet = (
   document: StudioDocument,

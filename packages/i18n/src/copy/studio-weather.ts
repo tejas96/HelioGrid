@@ -1,0 +1,296 @@
+import type { TranslatedText } from '@heliogrid/contracts';
+import type { WindWay } from '@heliogrid/domain';
+import type { Translator } from '../runtime';
+
+type T = Translator['t'];
+
+/**
+ * The weather view of the Structure step (`T-M05-005`, `W01`–`W10`): facts of the place, never a word
+ * about the steel; never strong, safe, enough or passed. A figure comes in already in the reader's
+ * format with its unit (km/h, mm, °C, km, cm), and a source's name (IMD, IS 875 Part 3) as it is.
+ */
+
+const CHIP = {
+  wind: /*i18n*/ { id: 'Wind' },
+  storms: /*i18n*/ { id: 'Storms' },
+  edges: /*i18n*/ { id: 'Edges' },
+  rain: /*i18n*/ { id: 'Rain' },
+  heat: /*i18n*/ { id: 'Heat' },
+  snow: /*i18n*/ { id: 'Snow' },
+  all: /*i18n*/ { id: 'All facts' },
+} as const;
+
+const WAY: Readonly<Record<WindWay, { id: string }>> = {
+  north: /*i18n*/ { id: 'the north' },
+  north_east: /*i18n*/ { id: 'the north-east' },
+  east: /*i18n*/ { id: 'the east' },
+  south_east: /*i18n*/ { id: 'the south-east' },
+  south: /*i18n*/ { id: 'the south' },
+  south_west: /*i18n*/ { id: 'the south-west' },
+  west: /*i18n*/ { id: 'the west' },
+  north_west: /*i18n*/ { id: 'the north-west' },
+};
+
+const VIEW = {
+  chips: /*i18n*/ { id: 'Weather facts' },
+  close: /*i18n*/ { id: 'Close the weather' },
+  getting: /*i18n*/ { id: 'Getting the weather for this place…' },
+  failed: /*i18n*/ { id: 'Could not load the weather' },
+  failedWhy: /*i18n*/ { id: 'Your steel is saved. The weather needs the internet.' },
+  retry: /*i18n*/ { id: 'Try again' },
+  asOf: /*i18n*/ { id: 'As of {day}' },
+  oneSource: /*i18n*/ { id: 'One source only' },
+  unknown: /*i18n*/ { id: 'Not known' },
+  none: /*i18n*/ { id: 'None' },
+  showSource: /*i18n*/ { id: 'Where {fact} comes from' },
+} as const;
+
+const WIND = {
+  mostly: /*i18n*/ { id: 'Mostly from {way}' },
+  from: /*i18n*/ { id: 'From {way}' },
+  hours: /*i18n*/ {
+    id: '{tenths, plural, =0 {Few hours come} =5 {About half of all hours come} =10 {Nearly all hours come} one {About 1 hour in 10 comes} other {About # hours in 10 come}} from {way} or close beside it, at {low} to {high}.',
+  },
+  second: /*i18n*/ { id: 'A smaller part comes from {way}.' },
+  loose: /*i18n*/ { id: 'The wind here is not known well' },
+  looseWhy: /*i18n*/ { id: 'Two weather models agree on only {agree} of 100 hours here.' },
+  agree: /*i18n*/ { id: '{source}. Two sources agree on {agree} of 100 hours.' },
+  unknown: /*i18n*/ { id: 'The wind here is not known' },
+  play: /*i18n*/ { id: 'Play the wind round the compass' },
+  stop: /*i18n*/ { id: 'Stop' },
+  side: /*i18n*/ { id: 'The side the wind comes from' },
+  north: /*i18n*/ { id: 'N' },
+  east: /*i18n*/ { id: 'E' },
+  south: /*i18n*/ { id: 'S' },
+  westLetter: /*i18n*/ { id: 'W' },
+} as const;
+
+const STORM = {
+  cyclone: /*i18n*/ { id: 'Cyclone {name} passed {km} from here' },
+  cycloneNoName: /*i18n*/ { id: 'A cyclone passed {km} from here' },
+  cycloneDay: /*i18n*/ { id: '{day}: winds of {wind}, by {agency}.' },
+  more: /*i18n*/ {
+    id: '{count, plural, one {# more cyclone came} other {# more cyclones came}} within {km} since {year}.',
+  },
+  noCyclone: /*i18n*/ { id: 'No cyclone came within {km} since {year}.' },
+  cyclonesUnknown: /*i18n*/ { id: 'Cyclones near here are not known yet.' },
+  anySide: /*i18n*/ { id: '{wind}, from any side' },
+  codeGust: /*i18n*/ {
+    id: 'The gust to expect about once in {years} years, in {code}, on {share} of this district.',
+  },
+  codeBand: /*i18n*/ { id: '{share} of the district has {wind}.' },
+  codeHere: /*i18n*/ { id: 'The gust in {code} here: {wind}.' },
+  picks: /*i18n*/ { id: 'Your engineer picks.' },
+  either: /*i18n*/ { id: '{low} or {high}' },
+  district: /*i18n*/ { id: "Set the site's district" },
+  districtWhy: /*i18n*/ { id: "The code's wind and the earthquake zone are read by district." },
+  toSite: /*i18n*/ { id: 'Site details' },
+  districtUnknown: /*i18n*/ { id: 'Not known for this district: your engineer picks' },
+  countryUnknown: /*i18n*/ { id: 'Not known for this country yet' },
+  gust: /*i18n*/ { id: 'The strongest gust measured: {wind} at {station}, {km} away, {day}.' },
+  noGust: /*i18n*/ { id: 'No station within {km} has measured gusts.' },
+} as const;
+
+const EDGE = {
+  title: /*i18n*/ { id: 'Wind lifts hardest at the edges' },
+  count: /*i18n*/ {
+    id: '{panels, plural, one {In the strip: {inStrip} of # panel.} other {In the strip: {inStrip} of # panels.}}',
+  },
+  source: /*i18n*/ {
+    id: 'Strips of {widths}, {source}. The code speaks of the roof, not of the panels.',
+  },
+  unknown: /*i18n*/ { id: "This country's code names no edge strip yet" },
+} as const;
+
+const RAIN = {
+  title: /*i18n*/ { id: 'Up to {mm} in one day' },
+  litres: /*i18n*/ {
+    id: '{roofs, plural, one {On this roof: about {litres} litres.} other {On these # roofs: about {litres} litres.}}',
+  },
+  drains: /*i18n*/ {
+    id: '{count, plural, one {It runs to your drain.} other {It runs to your # drains.}}',
+  },
+  source: /*i18n*/ { id: '{source}, {station}, {day}.' },
+  hour: /*i18n*/ { id: 'The worst hour: {mm}, about once in {years} years ({source}).' },
+  noHour: /*i18n*/ {
+    id: "The worst hour is not known from a free source. Your engineer uses the code's figure.",
+  },
+  noStation: /*i18n*/ { id: 'No station within {km} has measured rain.' },
+  unknown: /*i18n*/ { id: 'The wettest day here is not known' },
+} as const;
+
+const HEAT = {
+  grows: /*i18n*/ { id: 'The longest bar grows {mm} with heat' },
+  air: /*i18n*/ { id: 'Coldest {low}, hottest {high}' },
+  span: /*i18n*/ {
+    id: 'From the coldest night, {low}, to steel in the summer sun, {sun}: the hottest air, {high}, and 30 more on metal.',
+  },
+  source: /*i18n*/ {
+    id: '{source}, {station}, {km} away. EN 1991-1-5 for the sun; steel grows 0.012 mm a metre for each degree.',
+  },
+  mark: /*i18n*/ { id: '{length} long, grows {mm}' },
+  noStation: /*i18n*/ { id: 'No station within {km} has measured the air.' },
+  unknown: /*i18n*/ { id: 'The heat here is not known' },
+} as const;
+
+const SNOW = {
+  title: /*i18n*/ { id: '{cm} of snow' },
+  day: /*i18n*/ { id: '{day}, the deepest measured near here.' },
+  none: /*i18n*/ { id: 'No snow' },
+  noneWhy: /*i18n*/ { id: 'The air here never fell under {c}.' },
+  unknown: /*i18n*/ { id: 'Snow here is not known' },
+} as const;
+
+const ALL = {
+  title: /*i18n*/ { id: 'Weather here' },
+  sub: /*i18n*/ { id: 'Facts, not a check of the steel. As of {day}' },
+  codeWind: /*i18n*/ { id: 'Wind in the code' },
+  usualWind: /*i18n*/ { id: 'Usual wind' },
+  cyclones: /*i18n*/ { id: 'Cyclones within {km}' },
+  gust: /*i18n*/ { id: 'Strongest gust' },
+  rainDay: /*i18n*/ { id: 'Wettest day' },
+  rainHour: /*i18n*/ { id: 'Worst hour of rain' },
+  heat: /*i18n*/ { id: 'Coldest, hottest air' },
+  snow: /*i18n*/ { id: 'Snow' },
+  sea: /*i18n*/ { id: 'To the sea' },
+  quakeZone: /*i18n*/ { id: 'Earthquake zone' },
+  quakes: /*i18n*/ { id: 'Strongest quake within {km}' },
+  seaFar: /*i18n*/ { id: 'More than {km}' },
+  zoneShare: /*i18n*/ { id: '{zone} on {share}' },
+  quake: /*i18n*/ { id: 'M {mag}' },
+  quakeSaid: /*i18n*/ { id: '{km} away, {day}' },
+  range: /*i18n*/ { id: '{low} to {high}' },
+  factory: /*i18n*/ { id: 'Is there a factory, a chemical plant or a power plant within 1 km?' },
+  yes: /*i18n*/ { id: 'Yes' },
+  no: /*i18n*/ { id: 'No' },
+  kept: /*i18n*/ { id: "Kept for the engineer's list" },
+} as const;
+
+/** The weather view's words, one group of the studio canvas's (`studioCanvasWords`). */
+export function studioWeatherWords(t: T) {
+  const way = (side: WindWay): TranslatedText => t(WAY[side]);
+  return {
+    chip: {
+      wind: t(CHIP.wind),
+      storms: t(CHIP.storms),
+      edges: t(CHIP.edges),
+      rain: t(CHIP.rain),
+      heat: t(CHIP.heat),
+      snow: t(CHIP.snow),
+      all: t(CHIP.all),
+    },
+    chips: t(VIEW.chips),
+    close: t(VIEW.close),
+    getting: t(VIEW.getting),
+    failed: t(VIEW.failed),
+    failedWhy: t(VIEW.failedWhy),
+    retry: t(VIEW.retry),
+    asOf: (day: string) => t(VIEW.asOf, { day }),
+    oneSource: t(VIEW.oneSource),
+    unknown: t(VIEW.unknown),
+    none: t(VIEW.none),
+    showSource: (fact: string) => t(VIEW.showSource, { fact }),
+    wind: {
+      mostly: (side: WindWay) => t(WIND.mostly, { way: way(side) }),
+      from: (side: WindWay) => t(WIND.from, { way: way(side) }),
+      /** `low` and `high` already say km/h. */
+      hours: (tenths: number, side: WindWay, low: string, high: string) =>
+        t(WIND.hours, { tenths, way: way(side), low, high }),
+      second: (side: WindWay) => t(WIND.second, { way: way(side) }),
+      loose: t(WIND.loose),
+      looseWhy: (agree: string) => t(WIND.looseWhy, { agree }),
+      agree: (source: string, agree: string) => t(WIND.agree, { source, agree }),
+      unknown: t(WIND.unknown),
+      play: t(WIND.play),
+      stop: t(WIND.stop),
+      side: t(WIND.side),
+      /** The compass's four letters, north first, clockwise. */
+      letters: [t(WIND.north), t(WIND.east), t(WIND.south), t(WIND.westLetter)] as const,
+    },
+    storm: {
+      cyclone: (name: string | null, km: string) =>
+        name === null ? t(STORM.cycloneNoName, { km }) : t(STORM.cyclone, { name, km }),
+      /** The day alone where the agency gave no wind. */
+      cycloneDay: (day: string, wind: string | null, agency: string | null): string =>
+        wind === null || agency === null ? day : t(STORM.cycloneDay, { day, wind, agency }),
+      more: (count: number, km: string, year: number) => t(STORM.more, { count, km, year }),
+      noCyclone: (km: string, year: number) => t(STORM.noCyclone, { km, year }),
+      cyclonesUnknown: t(STORM.cyclonesUnknown),
+      anySide: (wind: string) => t(STORM.anySide, { wind }),
+      codeGust: (years: number, code: string, share: string) =>
+        t(STORM.codeGust, { years, code, share }),
+      codeBand: (share: string, wind: string) => t(STORM.codeBand, { share, wind }),
+      codeHere: (code: string, wind: string) => t(STORM.codeHere, { code, wind }),
+      picks: t(STORM.picks),
+      either: (low: string, high: string) => t(STORM.either, { low, high }),
+      district: t(STORM.district),
+      districtWhy: t(STORM.districtWhy),
+      toSite: t(STORM.toSite),
+      districtUnknown: t(STORM.districtUnknown),
+      countryUnknown: t(STORM.countryUnknown),
+      gust: (wind: string, station: string, km: string, day: string) =>
+        t(STORM.gust, { wind, station, km, day }),
+      noGust: (km: string) => t(STORM.noGust, { km }),
+    },
+    edge: {
+      title: t(EDGE.title),
+      count: (inStrip: number, panels: number) => t(EDGE.count, { inStrip, panels }),
+      source: (widths: string, source: string) => t(EDGE.source, { widths, source }),
+      unknown: t(EDGE.unknown),
+    },
+    rain: {
+      title: (mm: string) => t(RAIN.title, { mm }),
+      litres: (roofs: number, litres: string) => t(RAIN.litres, { roofs, litres }),
+      drains: (count: number) => t(RAIN.drains, { count }),
+      source: (source: string, station: string, day: string) =>
+        t(RAIN.source, { source, station, day }),
+      hour: (mm: string, years: number, source: string) => t(RAIN.hour, { mm, years, source }),
+      noHour: t(RAIN.noHour),
+      noStation: (km: string) => t(RAIN.noStation, { km }),
+      unknown: t(RAIN.unknown),
+    },
+    heat: {
+      grows: (mm: string) => t(HEAT.grows, { mm }),
+      air: (low: string, high: string) => t(HEAT.air, { low, high }),
+      span: (low: string, sun: string, high: string) => t(HEAT.span, { low, sun, high }),
+      source: (source: string, station: string, km: string) =>
+        t(HEAT.source, { source, station, km }),
+      mark: (length: string, mm: string) => t(HEAT.mark, { length, mm }),
+      noStation: (km: string) => t(HEAT.noStation, { km }),
+      unknown: t(HEAT.unknown),
+    },
+    snow: {
+      title: (cm: string) => t(SNOW.title, { cm }),
+      day: (day: string) => t(SNOW.day, { day }),
+      none: t(SNOW.none),
+      noneWhy: (c: string) => t(SNOW.noneWhy, { c }),
+      unknown: t(SNOW.unknown),
+    },
+    all: {
+      title: t(ALL.title),
+      sub: (day: string) => t(ALL.sub, { day }),
+      codeWind: t(ALL.codeWind),
+      usualWind: t(ALL.usualWind),
+      cyclones: (km: string) => t(ALL.cyclones, { km }),
+      gust: t(ALL.gust),
+      rainDay: t(ALL.rainDay),
+      rainHour: t(ALL.rainHour),
+      heat: t(ALL.heat),
+      snow: t(ALL.snow),
+      sea: t(ALL.sea),
+      quakeZone: t(ALL.quakeZone),
+      quakes: (km: string) => t(ALL.quakes, { km }),
+      seaFar: (km: string) => t(ALL.seaFar, { km }),
+      zoneShare: (zone: string, share: string) => t(ALL.zoneShare, { zone, share }),
+      quake: (mag: string) => t(ALL.quake, { mag }),
+      quakeSaid: (km: string, day: string) => t(ALL.quakeSaid, { km, day }),
+      range: (low: string, high: string) => t(ALL.range, { low, high }),
+      factory: t(ALL.factory),
+      yes: t(ALL.yes),
+      no: t(ALL.no),
+      kept: t(ALL.kept),
+    },
+  };
+}
+
+export type StudioWeatherWords = ReturnType<typeof studioWeatherWords>;

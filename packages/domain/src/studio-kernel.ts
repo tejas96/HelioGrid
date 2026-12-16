@@ -306,5 +306,7 @@ export {
   yearSunSamples,
 } from './studio/site-sunlight';
 export { type UtmPoint, type UtmZone, utmOf, utmZoneOfEpsg } from './studio/site-utm';
+// A long bar's join taken out by hand (`M15`): where it goes, by the maker's own join places.
+export { type JoinDrop, joinDropOf } from './studio/steel-cuts-hand';
 export * from './studio/steel-kernel';
 export * from './studio/steel-maker-kernel';

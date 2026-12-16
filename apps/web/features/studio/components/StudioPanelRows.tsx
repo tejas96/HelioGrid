@@ -125,6 +125,10 @@ interface RowsLook {
   readonly flat: boolean;
   readonly materials: ReturnType<typeof usePanelMaterials>;
   readonly shapes: ReturnType<typeof usePanelShapes>;
+  /** The Structure step: the panels are glass over the steel. */
+  readonly glass?: boolean;
+  /** Rows with steel under them: their plain legs step aside for it. */
+  readonly bare?: ReadonlySet<string>;
 }
 
 const lookedAs = (rows: readonly PanelRowShown[], look: PanelRowShown['look']) =>
@@ -156,30 +160,31 @@ function Marks({ rows, flat, materials, shapes }: RowsLook) {
 }
 
 /** Each panel by itself, with its frame and its feet. */
-function Each({ rows, flat, materials, shapes }: RowsLook) {
+function Each({ rows, flat, materials, shapes, glass = false, bare }: RowsLook) {
   const laid = useMemo(() => {
     const real = lookedAs(rows, 'real');
     const isCut = ({ cut }: PanelRowShown) => cut.size > 0;
     const legs = !flat && panelsIn(rows) <= LEGS_UP_TO;
+    const legged = bare === undefined ? rows : rows.filter((row) => !bare.has(row.id));
     const flatM = flat ? FLAT_M : null;
     const overM = flat ? FLAT_M + OFFER_OVER_M : null;
     return {
       placed: panelMatricesOf(flat ? real.filter((row) => !isCut(row)) : real, THICK_M, flatM),
       blocked: flat ? panelMatricesOf(real.filter(isCut), THICK_M, flatM) : [],
       offered: panelMatricesOf(lookedAs(rows, 'offer'), THIN_M, overM),
-      frames: legs ? frameMatricesOf(rows) : [],
-      feet: legs ? footMatricesOf(rows) : [],
+      frames: legs ? frameMatricesOf(legged) : [],
+      feet: legs ? footMatricesOf(legged) : [],
     };
-  }, [rows, flat]);
+  }, [rows, flat, bare]);
   const depth = usePanelDepth(rows, 'each');
   return (
     <>
       <Instances
         geometry={flat ? shapes.face : shapes.box}
-        material={flat ? materials.flat : materials.real}
+        material={flat ? materials.flat : glass ? materials.glass : materials.real}
         matrices={laid.placed}
         order={flat ? FLAT_ORDER : 0}
-        shadows={!flat}
+        shadows={!flat && !glass}
         depth={depth}
       />
       <Instances

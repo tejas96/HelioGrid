@@ -9,6 +9,10 @@
  * engineer confirm it before the Structure step ships.
  */
 
+import type { WalkwayBuild } from './walkway-build';
+
+export type { WalkwayBuild } from './walkway-build';
+
 /** A section's shape. Read as an open name: a later maker may carry another. */
 export const STEEL_SHAPES = [
   'c',
@@ -288,6 +292,7 @@ export interface SteelMarketFacts {
     readonly busyWidthM: number;
     readonly busy: { readonly days: number; readonly hours: number };
     readonly rule: WalkwayRule | null;
+    readonly build: WalkwayBuild;
   };
   /** Wet soil on a roof garden, each 10 cm deep. */
   readonly soilKgM2Per10Cm: number;

@@ -1,0 +1,104 @@
+'use client';
+import type {
+  Coordinate,
+  FormatPack,
+  History,
+  RoofFacts,
+  RoofScene,
+  StepInHand,
+  StudioDocument,
+  StudioView,
+} from '@heliogrid/domain';
+import { useMemo } from 'react';
+import { panelsCommitOf } from './panels-commit';
+import type { SteelDrawn } from './steel-drawn';
+import type { SteelScreen } from './steel-screen-view';
+import { steelTiedOf } from './steel-tied';
+import { useSiteWeather } from './use-site-weather';
+import { useSteelAround } from './use-steel-around';
+import { heatCOf } from './use-steel-rows';
+import { useSteelStep } from './use-steel-step';
+import type { StepsInHand } from './use-step-in-hand';
+import { useStudioWeather } from './use-studio-weather';
+
+/**
+ * The Structure step as the studio holds it (`T-M05-005`): true steel under the panels, offered on one
+ * card and taken with one yes, its bar at rest, and what the 3D draws of it; the code's wind of the
+ * place on the card once the site's weather says it, block feet tied where cyclones passed or that wind
+ * is high, and the weather view opened from the bar. LiDAR
+ * only looks: no act of this step works inside it.
+ */
+export function useStudioSteel(input: {
+  readonly designId: string;
+  readonly formats: FormatPack;
+  readonly document: StudioDocument | null;
+  readonly latest: { readonly current: History<StudioDocument> | null };
+  readonly change: (next: History<StudioDocument>) => boolean;
+  /** A quiet write: shown, saved for an editor, never an Undo step. */
+  readonly system: (next: History<StudioDocument>) => void;
+  readonly setFull: (full: boolean) => void;
+  readonly editable: boolean;
+  readonly lidarOn: boolean;
+  readonly facts: RoofFacts;
+  readonly scene: RoofScene;
+  readonly pin: Coordinate | null;
+  readonly steps: StepsInHand;
+  readonly view: StudioView;
+  readonly see: (view: StudioView) => void;
+  readonly toStep: (step: StepInHand) => boolean;
+}): { readonly screen: SteelScreen; readonly drawn: SteelDrawn } {
+  const here = input.steps.step === 'structure';
+  const site = useSiteWeather(input.designId, here);
+  const editable = input.editable && !input.lidarOn;
+  const weatherNow = site.read.kind === 'ready' ? site.read.value : null;
+  const tieFrom = input.formats.steel.tieFromWindMs;
+  const tiedNow = steelTiedOf(weatherNow, tieFrom);
+  const tiedKey = tiedNow === null ? '' : tiedNow.kind === 'wind' ? `w${tiedNow.kmh}` : 's';
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the key is the fact's whole data
+  const tied = useMemo(() => tiedNow, [tiedKey]);
+  const heatNow = heatCOf(weatherNow);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the two numbers are the fact's whole data
+  const heat = useMemo(() => heatNow, [heatNow?.lowC, heatNow?.highC]);
+  const steel = useSteelStep({
+    ...input,
+    here,
+    editable,
+    latitude: input.pin?.latitude ?? 0,
+    windKmh: site.codeWindKmh,
+    tied,
+    heat,
+  });
+  const weather = useStudioWeather({
+    site,
+    open: steel.screen.foot?.kind === 'weather',
+    document: input.document,
+    scene: input.scene,
+    facts: input.facts,
+    rule: input.formats.steel.edgeStrip,
+    made: steel.drawn.made,
+    editable,
+    commit: panelsCommitOf(input, 'steel'),
+    close: steel.screen.moves.close,
+  });
+  const around = useSteelAround({
+    ...{ here, editable, site, own: steel.own, foot: steel.screen.foot, moves: steel.screen.moves },
+    ...{ document: input.document, latest: input.latest, system: input.system },
+    ...{ formats: input.formats, scene: input.scene, facts: input.facts },
+    commit: panelsCommitOf(input, 'steel'),
+  });
+  const screen = useMemo(
+    () => ({
+      ...steel.screen,
+      weather: weather.screen,
+      ...around.screen,
+      // The rows that changed while the step was away count on the amber dot too (`E34`).
+      toCheck: steel.screen.toCheck + around.screen.follow.count,
+    }),
+    [steel.screen, weather.screen, around.screen],
+  );
+  const drawn = useMemo(
+    () => ({ ...steel.drawn, weather: weather.drawn, lit: around.lit }),
+    [steel.drawn, weather.drawn, around.lit],
+  );
+  return { screen, drawn };
+}

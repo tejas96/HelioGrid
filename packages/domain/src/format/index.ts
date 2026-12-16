@@ -98,6 +98,7 @@ export {
   formatRoofHeight,
   formatRoofLength,
   formatRoofSlope,
+  formatSteelLength,
   formatWithUnit,
   metresOfFeetAndInches,
   PROCUREMENT_SYSTEM,
@@ -201,6 +202,7 @@ export {
   type SteelMarketFacts,
   type SteelSectionFact,
   type SteelTorqueRow,
+  type WalkwayBuild,
   type WalkwayRule,
 } from './steel-facts';
 export { PHASE_COUNT, SUPPLY_PHASES, type SupplyPhase } from './supply-phase';

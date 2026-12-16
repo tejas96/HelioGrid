@@ -51,13 +51,13 @@ export function useCanvasFrame(
   const check = useCheckFrame(studio);
   const rowClose = useRowFrame(studio, drive, free, frame);
   const thing = useThingReveal(studio, frame, free.bottom);
-  const inPanels = studio.step === 'panels';
+  const { inPanels, inSteel, inRows } = rowsStepOf(studio.step);
   const panelsOpen = footHolder === 'panels';
   const onOne = keepsOne(studio);
-  const aimM = aimHeightOf(studio, later, inPanels);
+  const aimM = aimHeightOf(studio, later, inRows);
   const wayUp = useWayUpReveal(studio.panels, aimM, free.bottom);
   const pages = card === REST ? null : card;
-  const panels = usePanelsFrame(inPanels, panelsOpen, pages, onOne, free, frame);
+  const panels = usePanelsFrame(inRows, panelsOpen, pages, onOne, free, frame);
   const frameOn = useNewestFrame([
     sheetFraming,
     typingFrame,
@@ -87,15 +87,25 @@ export function useCanvasFrame(
   // A thing checked is looked at its middle height; every other frame at the roofs' top.
   const upM = own?.upM ?? aimM;
   const dropM = dropOf(studio);
-  const tops = useRoofTops(studio, inPanels);
+  const tops = useRoofTops(studio, inRows);
   const rigFit = useMemo(
-    () => rigFitOf(box, fit, { upM, dropM, tops, near: later, close: inPanels }),
-    [box, fit, upM, dropM, tops, later, inPanels],
+    () => rigFitOf(box, fit, { upM, dropM, tops, near: later, close: inRows, steel: inSteel }),
+    [box, fit, upM, dropM, tops, later, inRows, inSteel],
   );
   // A row in hand, or a place just shown, stays under the finger as the foot under it changes: only its own
   // frame moves it.
   const heldView = inPanels && onOne ? FIRM : studio.heldView;
   return { fit, rigFit, reveal, frameOn, kept, free, heldView };
+}
+
+/**
+ * The steps that frame the panels: the Panels step, and the Structure step, which frames its steel as
+ * the panels are framed — every panel as large as the room over the foot lets it.
+ */
+function rowsStepOf(step: StudioScreen['step']) {
+  const inPanels = step === 'panels';
+  const inSteel = step === 'structure';
+  return { inPanels, inSteel, inRows: inPanels || inSteel };
 }
 
 /** One row is in hand; several are picked on the whole roofs. */
@@ -112,7 +122,8 @@ const FIRM: NonNullable<StudioScreen['heldView']> = { clear: null };
  * its own; or the foot at rest, its pill, a row's bar or one line about the roof. A phone's street photo
  * stands in the bar's place and is neither.
  */
-function cardAt({ step, panels, road }: StudioScreen, holder: FootHolder): string | null {
+function cardAt({ step, panels, steel, road }: StudioScreen, holder: FootHolder): string | null {
+  if (step === 'structure') return steelCardAt(steel, holder);
   if (step !== 'panels') return null;
   if (holder === 'bar') return road.view.open === 'closed' ? REST : null;
   if (holder !== 'panels') return null;
@@ -122,6 +133,16 @@ function cardAt({ step, panels, road }: StudioScreen, holder: FootHolder): strin
   const tall = [picker, cut, safety, list, add, row?.numbers ?? null];
   // One line about the roof; also while its words are still read.
   return tall.some((part) => part !== null) ? null : REST;
+}
+
+/** What stands at the Structure step's foot, as the camera counts its room: the card, its bar or a line. */
+function steelCardAt(steel: StudioScreen['steel'], holder: FootHolder): string | null {
+  if (holder === 'bar') return REST;
+  if (holder !== 'panels') return null;
+  // The weather's caption and chips, or its list: the roof keeps the room over them, the tallest one
+  // seen, so a chip's longer line never moves the view.
+  if (steel.weather !== null) return steel.weather.on === 'all' ? 'weather-facts' : 'weather';
+  return steel.card !== null ? 'steel' : steel.said?.kind === 'failed' ? REST : null;
 }
 
 /**
@@ -166,11 +187,13 @@ function rigFitOf(
     tops,
     near,
     close,
-  }: Required<Pick<SceneFit, 'upM' | 'dropM' | 'near' | 'close'>> & Pick<SceneFit, 'tops'>,
+    steel,
+  }: Required<Pick<SceneFit, 'upM' | 'dropM' | 'near' | 'close' | 'steel'>> &
+    Pick<SceneFit, 'tops'>,
 ): SceneFit | null {
-  if (own !== null) return near ? { ...own, upM, near, close } : { ...own, upM };
+  if (own !== null) return near ? { ...own, upM, near, close, steel } : { ...own, upM };
   if (roofs === null || !near) return roofs;
-  return { ...roofs, upM, near, close, dropM: close ? dropM : 0, ...(tops && { tops }) };
+  return { ...roofs, upM, near, close, steel, dropM: close ? dropM : 0, ...(tops && { tops }) };
 }
 
 /**

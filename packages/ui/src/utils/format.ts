@@ -19,6 +19,7 @@ import {
   formatRoofHeight,
   formatRoofLength,
   formatRoofSlope,
+  formatSteelLength,
   formatTime,
   formatWeekday,
   formatWithUnit,
@@ -104,6 +105,8 @@ export interface MarketFormat {
   roofLength: (metres: number, system: MeasurementSystem, traced: boolean) => string;
   /** A roof's height: `3.0 m`, `9 ft 10 in` (`T-M05-002`). */
   roofHeight: (metres: number, system: MeasurementSystem) => string;
+  /** A length of the steel: `2.05 m`, `6′ 9″` (`T-M05-005`). */
+  steelLength: (metres: number, system: MeasurementSystem) => string;
   /** An area held in square metres, whole: `66 m²`, `706 sq ft`. */
   area: (squareMetres: number, system: MeasurementSystem) => string;
   /** A roof's slope: `30°`, or `3/12 · 14°` where feet are used (`T-M05-002`). */
@@ -155,6 +158,7 @@ export function createFormat(
     length: (metres, system) => formatLength(pack, metres, system),
     roofLength: (metres, system, traced) => formatRoofLength(pack, metres, system, traced),
     roofHeight: (metres, system) => formatRoofHeight(pack, metres, system),
+    steelLength: (metres, system) => formatSteelLength(pack, metres, system),
     area: (squareMetres, system) => formatArea(pack, squareMetres, system),
     roofSlope: (degrees, system) => formatRoofSlope(pack, degrees, system),
     weekday: (value) => formatWeekday(pack, value, language),

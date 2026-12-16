@@ -1,0 +1,93 @@
+import {
+  barGrowthMm,
+  type PanelRow,
+  type SteelFrame,
+  type StructureFoot,
+  steelInSunC,
+} from '@heliogrid/domain';
+import { type HeatC, joinDropFor, partTargetOf } from './steel-acts-of';
+import { steelRowAt } from './steel-number-of';
+import type { RowsSource } from './steel-rows-of';
+import type { SteelBarActs, SteelHeatView } from './steel-rows-view';
+
+/**
+ * What a picked part that is no leg offers at the foot (`T-M05-005`, `M10`, `M14`, `M15`, `E29`): a
+ * purlin's place and the panel's clamp zones it may stand in, a brace's way, a long bar's join with
+ * the row's growth in the heat, a beam's bolts and the lines it may move to.
+ */
+
+const MM = 1_000;
+
+/** Where a clamp may hold a panel up its tier, metres from the tier's low edge, both ends. */
+function zonesOf(source: RowsSource, row: PanelRow, frame: SteelFrame, upM: number) {
+  const spec = source.document?.panels?.kinds.find((kind) => kind.id === row.kind)?.spec;
+  const from = spec?.clampFromMm;
+  const to = spec?.clampToMm;
+  if (from != null && to != null && row.way === 'upright') {
+    const [a, b] = [from / MM, to / MM];
+    return [[a, b] as const, [upM - b, upM - a] as const];
+  }
+  const share = frame.clampShare.share * upM;
+  const slack = source.facts.clamp.slackMm / MM;
+  return [
+    [share - slack, share + slack] as const,
+    [upM - share - slack, upM - share + slack] as const,
+  ];
+}
+
+/** How much a row grows from the coldest night to steel in the sun, where the weather says it. */
+function heatOf(lengthM: number, frame: SteelFrame, heat: HeatC | null): SteelHeatView | null {
+  if (heat === null) return null;
+  return {
+    lengthM,
+    growMm: Math.round(barGrowthMm(lengthM, heat.lowC, heat.highC)),
+    lowC: heat.lowC,
+    sunC: steelInSunC(heat.highC),
+    due: lengthM > frame.runM.metres,
+    runM: frame.runM.metres,
+  };
+}
+
+/** The acts the picked part offers at the foot; `null` for a leg or a part with none of these. */
+export function partActsOf(
+  source: RowsSource,
+  foot: StructureFoot | null,
+  heat: HeatC | null,
+): SteelBarActs | null {
+  if (foot?.kind !== 'part') return null;
+  const target = partTargetOf(source, foot.pick);
+  if (target === null) return null;
+  if (target.kind === 'purlin') {
+    const { row, frame, at, index } = target;
+    const spec = source.document?.panels?.kinds.find((kind) => kind.id === row.kind)?.spec;
+    const upM = (row.way === 'upright' ? spec?.lengthMm : spec?.widthMm) ?? 0;
+    const zones = zonesOf(source, row, frame, upM / MM);
+    return {
+      kind: 'purlin',
+      atM: at.places[index] ?? 0,
+      lengths: target.lengths,
+      zones,
+      canDrop: at.places.length > 1,
+      bolted: frame.hold === 'bolts',
+      row: row.id,
+    };
+  }
+  if (target.kind === 'brace')
+    return { kind: 'brace', way: target.way, canCopy: target.way === 'along' && target.bays > 1 };
+  if (target.kind === 'join') {
+    const x = target.joins[target.index] ?? 0;
+    const fromLegM = Math.min(...target.lines.map((line) => Math.abs(line - x)));
+    return {
+      kind: 'join',
+      fromLegM,
+      drop: joinDropFor(target)?.kind ?? null,
+      heat: heatOf(target.run.to - target.run.from, target.frame, heat),
+      barM: target.frame.barM.metres,
+    };
+  }
+  const frame = steelRowAt(source.document, source.made, foot.pick.row)?.frame;
+  if (frame === undefined) return null;
+  const ids = target.ids;
+  const [a, b] = [ids.indexOf(target.beam.from), ids.indexOf(target.beam.to)];
+  return { kind: 'beam', bolt: frame.bolts.leg_rafter, canMove: [a > 0, b + 1 < ids.length] };
+}

@@ -1,0 +1,191 @@
+/* The sizes on the steel, a picked part and a row's number (`T-M05-005`, §9, `M03`–`M06`, `M24`, `E19`). */
+
+/* The marks' layer over the 3D, under the tools: only a mark with an act takes a press. Its type is the
+   marks' own; the page measures each mark's words in it. */
+.hg-steel-marks {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  font-family: var(--font-sans);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+}
+
+.hg-steel-marks > svg {
+  position: absolute;
+  inset: 0;
+}
+
+/* A size's line with its ticks, and the thin line to a mark beside it: white on a dark edge, so it
+   reads on the roof and on the sky alike. */
+.hg-steel-dim path {
+  fill: none;
+  stroke: var(--scene-mark);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.hg-steel-dim .hg-steel-dim-edge {
+  stroke: color-mix(in srgb, var(--scene-shade) 62%, transparent);
+  stroke-width: 4.2;
+}
+
+.hg-steel-dim .hg-steel-dim-lead {
+  stroke-width: 1.4;
+}
+
+.hg-steel-dim circle {
+  fill: var(--scene-mark);
+  stroke: color-mix(in srgb, var(--scene-shade) 60%, transparent);
+  stroke-width: 1.2;
+}
+
+.hg-steel-dim[data-tone="picked"] path:not(.hg-steel-dim-edge) {
+  stroke: var(--scene-line);
+}
+
+.hg-steel-dim[data-tone="look"] path:not(.hg-steel-dim-edge) {
+  stroke: var(--warning);
+}
+
+/* A mark: its number on a dark pill; the weight on a foot on a white one, as the boards draw it. */
+.hg-steel-mark {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--scene-shade) 82%, transparent);
+  color: var(--scene-mark);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 0 0 var(--hg-studio-line) color-mix(in srgb, var(--scene-mark) 28%, transparent);
+}
+
+/* A mark with an act is pressed over its width and a whole finger's height (§13), drawn 24 px tall. */
+.hg-steel-mark-hit {
+  position: absolute;
+  inset-block: calc((100% - var(--touch-min)) / 2);
+  inset-inline: min(0px, calc((100% - var(--touch-min)) / 2));
+  border-radius: var(--r-pill);
+  pointer-events: auto;
+}
+
+.hg-steel-mark[data-kind="weight"] {
+  background: color-mix(in srgb, var(--scene-mark) 94%, transparent);
+  color: var(--scene-shade);
+  box-shadow: 0 0 0 var(--hg-studio-line) color-mix(in srgb, var(--scene-shade) 35%, transparent);
+}
+
+/* The picked part's own, in the studio blue; what a person must look at, in orange. */
+.hg-steel-mark[data-tone="picked"],
+.hg-steel-mark[data-tone="look"] {
+  background: var(--scene-mark);
+  color: var(--scene-shade);
+  box-shadow: 0 0 0 var(--sp-0-5) var(--scene-line);
+}
+
+.hg-steel-mark[data-tone="look"] {
+  box-shadow: 0 0 0 var(--sp-0-5) var(--warning);
+}
+
+/* After the view stops, a mark at a new place fades in where it stands; with less motion it is there. */
+.hg-steel-mark[data-fresh="true"],
+.hg-steel-dim[data-fresh="true"] {
+  animation: hg-steel-mark-in var(--dur-base) var(--ease-standard) backwards;
+}
+
+@keyframes hg-steel-mark-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hg-steel-mark[data-fresh="true"],
+  .hg-steel-dim[data-fresh="true"] {
+    animation: none;
+  }
+}
+
+/* *Sizes* on the bar is a switch: on, it stands tinted, as the boards draw it. */
+.hg-steel-place[aria-pressed="true"] {
+  background: var(--accent-subtle);
+  color: var(--accent-text);
+}
+
+/* A row's number: the box to type it, its unit, and the feet and inch signs the phone's keys lack. */
+.hg-steel-number-typed {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-1);
+}
+
+.hg-steel-number-typed > .hg-input {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.hg-steel-number-unit {
+  padding-inline-end: var(--sp-2);
+  color: var(--text-secondary);
+}
+
+.hg-steel-number-sign {
+  font-size: var(--fs-card-title);
+  font-weight: var(--fw-semibold);
+  line-height: 1;
+}
+
+.hg-steel-number-range,
+.hg-steel-number-range-short {
+  display: block;
+  padding-block-start: var(--sp-1);
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+}
+
+.hg-steel-number-range-short {
+  display: none;
+}
+
+/* The phone's keyboard is up: the sheet shrinks to the one box, with Done beside it (`M24`). */
+.hg-studio[data-keyboard="true"]
+  .hg-steel-number-sheet
+  :is(.hg-panels-head, .hg-sheet-row-value, .hg-steel-number-range),
+.hg-studio[data-keyboard="true"] .hg-steel-number-sheet .hg-panels-foot > :not(.hg-panels-acts) {
+  display: none;
+}
+
+.hg-studio[data-keyboard="true"] .hg-steel-number-sheet .hg-panels-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--sp-2);
+}
+
+.hg-studio[data-keyboard="true"] .hg-steel-number-sheet .hg-steel-number {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--sp-2);
+}
+
+.hg-studio[data-keyboard="true"] .hg-steel-number-sheet .hg-steel-number-range-short {
+  display: block;
+}
+
+.hg-studio[data-keyboard="true"] .hg-steel-number-sheet .hg-panels-foot {
+  border: 0;
+  padding: 0;
+}

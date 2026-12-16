@@ -1,0 +1,238 @@
+import type { TranslatedText } from '@heliogrid/contracts';
+import type { SteelJoint } from '@heliogrid/domain';
+import type { Translator } from '../runtime';
+import { studioSteelRowActsWords } from './studio-steel-row-acts';
+
+type T = Translator['t'];
+
+/**
+ * The changes by hand to rows, joints and feet (`T-M05-005`, `M09`–`M15`, `M18`, `M20`, `E03`, `E04`,
+ * `E11`, `E12`, `E24`, `E29`): a row's sheet, a joint's bolts, a leg's feet and the slab, All steel,
+ * the floor's fall and a slab joint (`studio-steel-row-acts.ts`: a part's own acts). Section
+ * and bolt names (C 70 × 40 × 15 × 2.0, M12 × 30), mm, kg, Nm and MNRE are never translated; never a
+ * word that says strong, safe, enough or passed.
+ */
+
+const ROW = {
+  title: /*i18n*/ { id: 'Row {number}' },
+  picked: /*i18n*/ { id: '{count, plural, one {# row picked} other {# rows picked}}' },
+  panels: /*i18n*/ { id: '{count, plural, one {# panel} other {# panels}}' },
+  apart: /*i18n*/ {
+    id: '{count, plural, one {# pair of legs stands {apart} apart.} other {# pairs of legs stand {apart} apart.}}',
+  },
+  end: /*i18n*/ { id: 'Bar past the last leg' },
+  purlins: /*i18n*/ { id: 'Purlins under each panel' },
+  braces: /*i18n*/ { id: 'Braces' },
+  bracesNone: /*i18n*/ { id: 'None' },
+  bracesRule: /*i18n*/ { id: 'Every third bay' },
+  bracesEvery: /*i18n*/ { id: 'Every bay' },
+  shield: /*i18n*/ { id: 'Wind shield at the top edge' },
+  shieldWhy: /*i18n*/ { id: 'MNRE 3.7, a small gap for air' },
+  handLegs: /*i18n*/ { id: 'You placed these legs by hand. A new spacing places them all again.' },
+  again: /*i18n*/ { id: 'Space them again' },
+  keep: /*i18n*/ { id: 'Keep my legs' },
+  fewer: /*i18n*/ { id: 'Fewer purlins' },
+  more: /*i18n*/ { id: 'More purlins' },
+} as const;
+
+const SCOPE = {
+  joint: /*i18n*/ { id: 'This joint' },
+  foot: /*i18n*/ { id: 'This foot' },
+} as const;
+
+/** What a joint holds together, as its bolt's line says it. */
+const JOINT: Readonly<Record<SteelJoint, { id: string }>> = {
+  leg_plate: /*i18n*/ { id: 'Leg to its plate' },
+  leg_rafter: /*i18n*/ { id: 'Leg to rafter' },
+  rafter_purlin: /*i18n*/ { id: 'Angle cleat, rafter to purlin' },
+  brace: /*i18n*/ { id: 'Brace to leg' },
+  clamp: /*i18n*/ { id: 'Clamp to purlin' },
+  panel_bolt: /*i18n*/ { id: 'Panel to purlin' },
+  bar_join: /*i18n*/ { id: 'Joint of two bars' },
+  anchor: /*i18n*/ { id: 'Anchor into the floor' },
+};
+
+const BOLT = {
+  title: /*i18n*/ { id: 'Bolts of this joint' },
+  line: /*i18n*/ { id: '{joint}, {count, plural, one {# bolt} other {# bolts}}' },
+  ss304: /*i18n*/ { id: 'stainless SS-304' },
+  hdg88: /*i18n*/ { id: 'hot-dip zinc, grade 8.8' },
+  clampNm: /*i18n*/ { id: 'Tighten the clamp to' },
+  clampWhy: /*i18n*/ { id: 'this panel’s manual decides' },
+  torque: /*i18n*/ { id: 'Tighten to {nm}' },
+  torqueMaker: /*i18n*/ { id: 'Tighten to the maker’s value' },
+  size: /*i18n*/ { id: 'Thickness' },
+  long: /*i18n*/ { id: 'Length' },
+  count: /*i18n*/ { id: 'How many' },
+  back: /*i18n*/ { id: 'Back to the joint’s bolts' },
+  change: /*i18n*/ { id: 'Change {bolt}' },
+} as const;
+
+const FEET = {
+  title: /*i18n*/ { id: 'Feet' },
+  block: /*i18n*/ { id: 'Blocks' },
+  tied: /*i18n*/ { id: 'Tied blocks' },
+  bolt: /*i18n*/ { id: 'Bolts' },
+  blocksSay: /*i18n*/ { id: 'Stuck with bonding grout on bare concrete. No hole in the slab.' },
+  tiedSay: /*i18n*/ {
+    id: '{count, plural, one {Tied blocks also take # bar glued into the slab; the engineer sets it.} other {Tied blocks also take # bars glued into the slab; the engineer sets them.}}',
+  },
+  depth: /*i18n*/ {
+    id: 'The bolt goes {depth} deep here, {share} of the slab. Your engineer decides.',
+  },
+  slab: /*i18n*/ { id: 'The slab of this roof' },
+  thickness: /*i18n*/ { id: 'Thickness' },
+  notSaid: /*i18n*/ { id: 'Not said yet: {start} to start' },
+  cables: /*i18n*/ { id: 'Cables or hollows in it?' },
+  cablesWhy: /*i18n*/ { id: 'then blocks, never bolts' },
+  useBlocks: /*i18n*/ { id: 'Use blocks' },
+  blocksCount: /*i18n*/ {
+    id: '{count, plural, one {# block, {kg} on the roof} other {# blocks, {kg} on the roof}}',
+  },
+  boltsCount: /*i18n*/ {
+    id: '{count, plural, one {# foot on bolts, legs {longer} longer} other {# feet on bolts, legs {longer} longer}}',
+  },
+  slabPicture: /*i18n*/ { id: 'The slab {slab} thick, the bolt {depth} into it' },
+  other: /*i18n*/ { id: 'This leg stands on its roof’s own foot.' },
+} as const;
+
+const LIST = {
+  title: /*i18n*/ { id: 'All steel' },
+  rows: /*i18n*/ { id: '{count, plural, one {# row} other {# rows}}' },
+  line: /*i18n*/ {
+    id: '{panels, plural, one {# panel} other {# panels}}, {legs, plural, one {# leg} other {# legs}}',
+  },
+  changed: /*i18n*/ { id: '{line}, changed by you' },
+  undo: /*i18n*/ { id: 'Undo my changes…' },
+  ask: /*i18n*/ {
+    id: '{count, plural, one {Take back # row you changed?} other {Take back # rows you changed?}}',
+  },
+  askWhy: /*i18n*/ { id: 'The app works their legs, bolts and feet out again.' },
+  takeBack: /*i18n*/ { id: 'Take back' },
+  keep: /*i18n*/ { id: 'Keep them' },
+  pickMany: /*i18n*/ { id: 'Pick many' },
+  pickAll: /*i18n*/ { id: 'Pick all' },
+  change: /*i18n*/ { id: 'Change them' },
+  open: /*i18n*/ { id: 'Its numbers' },
+  pick: /*i18n*/ { id: 'Pick row {number}' },
+  keepOwn: /*i18n*/ {
+    id: '{count, plural, one {Keep the # row I changed} other {Keep the # rows I changed}}',
+  },
+  noSteel: /*i18n*/ { id: 'No steel' },
+  noRoof: /*i18n*/ { id: 'Rows' },
+} as const;
+
+const SLOPE = {
+  title: /*i18n*/ { id: 'The floor slopes' },
+  by: /*i18n*/ { id: 'It falls to the drain by' },
+  oneIn: /*i18n*/ { id: '1 in {n}' },
+  perMetre: /*i18n*/ { id: 'That is {cm} in each metre.' },
+  legs: /*i18n*/ { id: 'Front legs here: {from} to {to}.' },
+  string: /*i18n*/ { id: 'On the roof, level the tops with a string line.' },
+  level: /*i18n*/ { id: 'Level' },
+  isLevel: /*i18n*/ { id: 'Taken as level until you set a fall.' },
+} as const;
+
+const SPLIT = {
+  title: /*i18n*/ { id: 'Split the row at the slab joint?' },
+  why: /*i18n*/ {
+    id: 'The two halves of the house move apart and back. No bar may cross. The two rows stand {apart} apart there.',
+  },
+  notHere: /*i18n*/ { id: 'The joint is not here' },
+  split: /*i18n*/ { id: 'Split it: {first} + {second}' },
+} as const;
+
+/** The words of the changes by hand to rows, joints and feet, one group of the Structure step's. */
+export function studioSteelRowsWords(t: T) {
+  return {
+    row: {
+      title: (number: number) => t(ROW.title, { number }),
+      picked: (count: number) => t(ROW.picked, { count }),
+      panels: (count: number) => t(ROW.panels, { count }),
+      /** "5 pairs of legs stand 1.58 m apart.": `apart` already in its unit. */
+      apart: (count: number, apart: string) => t(ROW.apart, { count, apart }),
+      end: t(ROW.end),
+      purlins: t(ROW.purlins),
+      braces: t(ROW.braces),
+      bracesWay: { none: t(ROW.bracesNone), rule: t(ROW.bracesRule), every: t(ROW.bracesEvery) },
+      shield: t(ROW.shield),
+      shieldWhy: t(ROW.shieldWhy),
+      handLegs: t(ROW.handLegs),
+      again: t(ROW.again),
+      keep: t(ROW.keep),
+      fewer: t(ROW.fewer),
+      more: t(ROW.more),
+    },
+    scope: { joint: t(SCOPE.joint), foot: t(SCOPE.foot) },
+    bolt: {
+      title: t(BOLT.title),
+      joint: (joint: SteelJoint) => t(JOINT[joint]),
+      line: (joint: SteelJoint, count: number) => t(BOLT.line, { joint: t(JOINT[joint]), count }),
+      finish: (finish: string): TranslatedText => t(finish === 'ss304' ? BOLT.ss304 : BOLT.hdg88),
+      clampNm: t(BOLT.clampNm),
+      clampWhy: t(BOLT.clampWhy),
+      /** "Tighten to 40 Nm": `nm` already with its unit; `null`, the maker's value. */
+      torque: (nm: string | null) => (nm === null ? t(BOLT.torqueMaker) : t(BOLT.torque, { nm })),
+      size: t(BOLT.size),
+      long: t(BOLT.long),
+      count: t(BOLT.count),
+      back: t(BOLT.back),
+      change: (bolt: string) => t(BOLT.change, { bolt }),
+    },
+    feet: {
+      title: t(FEET.title),
+      kind: { block: t(FEET.block), tied: t(FEET.tied), bolt: t(FEET.bolt) },
+      blocksSay: t(FEET.blocksSay),
+      tiedSay: (count: number) => t(FEET.tiedSay, { count }),
+      depth: (depth: string, share: string) => t(FEET.depth, { depth, share }),
+      slab: t(FEET.slab),
+      thickness: t(FEET.thickness),
+      notSaid: (start: string) => t(FEET.notSaid, { start }),
+      cables: t(FEET.cables),
+      cablesWhy: t(FEET.cablesWhy),
+      useBlocks: t(FEET.useBlocks),
+      blocksCount: (count: number, kg: string) => t(FEET.blocksCount, { count, kg }),
+      boltsCount: (count: number, longer: string) => t(FEET.boltsCount, { count, longer }),
+      slabPicture: (slab: string, depth: string) => t(FEET.slabPicture, { slab, depth }),
+      other: t(FEET.other),
+    },
+    list: {
+      title: t(LIST.title),
+      rows: (count: number) => t(LIST.rows, { count }),
+      line: (panels: number, legs: number, changed: boolean): TranslatedText => {
+        const line = t(LIST.line, { panels, legs });
+        return changed ? t(LIST.changed, { line }) : line;
+      },
+      undo: t(LIST.undo),
+      ask: (count: number) => t(LIST.ask, { count }),
+      askWhy: t(LIST.askWhy),
+      takeBack: t(LIST.takeBack),
+      keep: t(LIST.keep),
+      pickMany: t(LIST.pickMany),
+      pickAll: t(LIST.pickAll),
+      change: t(LIST.change),
+      open: t(LIST.open),
+      pick: (number: number) => t(LIST.pick, { number }),
+      keepOwn: (count: number) => t(LIST.keepOwn, { count }),
+      noSteel: t(LIST.noSteel),
+      noRoof: t(LIST.noRoof),
+    },
+    slope: {
+      title: t(SLOPE.title),
+      by: t(SLOPE.by),
+      oneIn: (n: string) => t(SLOPE.oneIn, { n }),
+      perMetre: (cm: string) => t(SLOPE.perMetre, { cm }),
+      legs: (from: string, to: string) => t(SLOPE.legs, { from, to }),
+      string: t(SLOPE.string),
+      level: t(SLOPE.level),
+      isLevel: t(SLOPE.isLevel),
+    },
+    split: {
+      title: t(SPLIT.title),
+      why: (apart: string) => t(SPLIT.why, { apart }),
+      notHere: t(SPLIT.notHere),
+      split: (first: number, second: number) => t(SPLIT.split, { first, second }),
+    },
+    act: studioSteelRowActsWords(t),
+  };
+}

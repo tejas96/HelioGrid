@@ -1,0 +1,166 @@
+'use client';
+import type { SteelPergolaView, SteelRibsView, SteelRoofMoves } from '@heliogrid/data/react';
+import { PERGOLA_RAINS, STEEL_PERGOLA_SPAN_M } from '@heliogrid/domain';
+import type { StudioCanvasWords } from '@heliogrid/i18n';
+import { Button, SegmentedControl, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { ReactNode, Ref } from 'react';
+import { StudioSteelAskNumber } from './StudioSteelAskNumber';
+
+interface SheetFacts {
+  readonly moves: SteelRoofMoves;
+  readonly words: StudioCanvasWords;
+  readonly canUndo: boolean;
+  readonly onUndo: () => void;
+  readonly onDone: () => void;
+  readonly footRef: Ref<HTMLElement> | null;
+}
+
+/** A sheet that changes the steel: its title, its body, and *Undo* with its own act at the foot. */
+function Sheet({
+  part,
+  title,
+  line,
+  children,
+  act,
+  facts,
+}: {
+  part: string;
+  title: string;
+  line?: string;
+  children: ReactNode;
+  act: ReactNode;
+  facts: SheetFacts;
+}) {
+  return (
+    <section
+      ref={facts.footRef}
+      className="hg-studio-glass hg-panels-card hg-steel-sheet"
+      data-part={part}
+      aria-label={title}
+    >
+      <div className="hg-panels-page">
+        <div className="hg-panels-head">
+          <span className="hg-panels-names">
+            <span className="hg-panels-title">{title}</span>
+            {line === undefined ? null : <span className="hg-panels-line">{line}</span>}
+          </span>
+        </div>
+        <div className="hg-steel-ask-body">{children}</div>
+        <div className="hg-panels-foot hg-steel-ask-foot">
+          <Button
+            variant="ghost"
+            size="md"
+            disabled={!facts.canUndo}
+            onClick={facts.onUndo}
+            icon={<ShellGlyph name="undo" size="md" tone="current" />}
+          >
+            {facts.words.undo}
+          </Button>
+          <span className="hg-panels-acts">{act}</span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * A pergola (`T-M05-005`, `R18`): its posts apart at most, how rain goes, and its head room under the
+ * lowest steel against what is asked, with *Raise* where it falls short. Its beams are an engineer's.
+ */
+export function StudioSteelPergola({
+  pergola,
+  ...facts
+}: SheetFacts & { pergola: SteelPergolaView }) {
+  const format = useFormat();
+  const said = facts.words.steel.roofs.sheets;
+  const own = said.pergola;
+  const metres = (m: number) => format.withUnit(m.toFixed(2), 'm');
+  return (
+    <Sheet
+      part="steel-pergola"
+      title={own.title}
+      facts={facts}
+      act={
+        <Button variant="primary" size="md" onClick={facts.onDone}>
+          {facts.words.steel.done}
+        </Button>
+      }
+    >
+      <StudioSteelAskNumber
+        name={own.span}
+        typeIt={facts.words.typeIt(own.span)}
+        slideIt={facts.words.slideIt(own.span)}
+        value={pergola.spanM}
+        min={STEEL_PERGOLA_SPAN_M.min}
+        max={STEEL_PERGOLA_SPAN_M.max}
+        step={0.1}
+        unit="m"
+        digits={2}
+        onSet={(spanM) => facts.moves.pergolaSaid({ spanM })}
+      />
+      <SegmentedControl
+        label={own.rain}
+        value={pergola.rain}
+        options={PERGOLA_RAINS.map((value) => ({ value, label: said.rain(value) }))}
+        onChange={(value) => {
+          const rain = PERGOLA_RAINS.find((each) => each === value);
+          if (rain !== undefined) facts.moves.pergolaSaid({ rain });
+        }}
+      />
+      {pergola.headM === null ? null : (
+        <div className="hg-steel-ask-row">
+          <ShellGlyph name="ruler" size="md" tone="current" />
+          <span className="hg-steel-more-said">
+            <b>{own.head(metres(pergola.headM))}</b>
+            <span>{own.asked(metres(pergola.askedM))}</span>
+          </span>
+          {pergola.raiseM === null ? null : (
+            <Button variant="ghost" size="md" onClick={facts.moves.raise}>
+              {own.raise(metres(pergola.raiseM))}
+            </Button>
+          )}
+        </div>
+      )}
+      <p className="hg-steel-ask-quiet">{own.beams}</p>
+    </Sheet>
+  );
+}
+
+/**
+ * Rail-less clamp points with no rib in the panel's range (`T-M05-005`, `R23`): how many, what *Fit to
+ * the ribs* would leave, and the two ways on — the slide in Panels with one yes, or rails.
+ */
+export function StudioSteelRibs({
+  ribs,
+  onRails,
+  ...facts
+}: SheetFacts & { ribs: SteelRibsView; onRails: () => void }) {
+  const format = useFormat();
+  const said = facts.words.steel.roofs.sheets.noRib;
+  return (
+    <Sheet
+      part="steel-ribs"
+      title={said.title}
+      {...(ribs.rangeMm === null ? {} : { line: said.range(format.withUnit(ribs.rangeMm, 'mm')) })}
+      facts={facts}
+      act={
+        <>
+          <Button variant="ghost" size="md" onClick={onRails}>
+            {said.useRails}
+          </Button>
+          <Button
+            variant="primary"
+            size="md"
+            disabled={ribs.slideM === 0}
+            onClick={facts.moves.fitRibs}
+          >
+            {said.fitIt}
+          </Button>
+        </>
+      }
+    >
+      <p className="hg-steel-ask-quiet">{said.points(ribs.points)}</p>
+      <p className="hg-steel-ask-quiet">{said.fit(ribs.after)}</p>
+    </Sheet>
+  );
+}

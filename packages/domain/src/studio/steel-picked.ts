@@ -1,0 +1,165 @@
+import type { PanelMarketFacts } from '../format/panel-facts';
+import type { SteelMarketFacts } from '../format/steel-facts';
+import type { StudioDocument } from './document';
+import { lowOf } from './panel-holds';
+import { PANEL_HOLDS } from './panel-layout';
+import { rowLowSet } from './panel-row-edit';
+import type { PanelRow } from './panels';
+import { panelsOf } from './panels-edit';
+import {
+  laidOf,
+  STEEL_FRAMES_MAX,
+  STEEL_MAKER,
+  type SteelCable,
+  type SteelFrame,
+  type SteelInRoof,
+  type SteelRow,
+  type StudioSteel,
+  steelFrameIdOf,
+} from './steel';
+import { type CardLine, rowFrameOf } from './steel-card';
+import {
+  type CardFrame,
+  heightBandOf,
+  LEG_FRAMES,
+  type LegFrame,
+  type RoofFrame,
+  readyFrameOf,
+} from './steel-ready';
+import { frameLowM, roofFrameOf } from './steel-ready-roofs';
+
+/**
+ * The steel a yes on the card writes (`T-M05-005`, §7.4, §7.7): each line's rows on its picked frame,
+ * one frame for each kind, hold and height band, every number copied in from the market's facts. A
+ * cable frame and an in-roof kit come with the maker the company typed; block feet start tied into the
+ * slab where a cyclone passed near or the code's wind is high (§7.1).
+ */
+
+/** A line and the frame picked on it. */
+export interface CardPick {
+  readonly line: CardLine;
+  readonly ready: CardFrame;
+}
+
+/** What a pick reads besides the market's facts. */
+export interface PickKits {
+  readonly cable: SteelCable | null;
+  readonly inRoof: SteelInRoof | null;
+  /** Block feet start tied into the slab. */
+  readonly tied: boolean;
+}
+
+const isLeg = (ready: CardFrame): ready is LegFrame | 'weights' =>
+  ready === 'weights' || (LEG_FRAMES as readonly string[]).includes(ready);
+
+/** One frame of a kind for rows of one hold and height; `null` where the pack or the maker lacks a part. */
+function frameMade(
+  ready: CardFrame,
+  row: PanelRow,
+  facts: SteelMarketFacts,
+  id: SteelFrame['id'],
+  kits: PickKits,
+): SteelFrame | null {
+  if (isLeg(ready)) {
+    const band = ready === 'weights' ? 0 : heightBandOf(facts, row.low.metres);
+    const frame = readyFrameOf(ready, facts, row.hold, band, id);
+    if (frame === null || !kits.tied || frame.foot.kind !== 'block') return frame;
+    return { ...frame, foot: { ...frame.foot, kind: 'tied', bars: facts.foot.tiedBars } };
+  }
+  // A cable frame or an in-roof kit is a maker's system: with none typed there is nothing to lay out.
+  if (ready === 'cable' && kits.cable === null) return null;
+  if (ready === 'in_roof' && kits.inRoof === null) return null;
+  return roofFrameOf(ready satisfies RoofFrame, facts, id, {
+    ...(kits.cable === null ? {} : { cable: kits.cable }),
+    ...(kits.inRoof === null ? {} : { inRoof: kits.inRoof }),
+    lowM: row.low.metres,
+  });
+}
+
+/** The key rows share a frame by: its kind, the hold, and the height band a frame on legs reads. */
+function keyOf(ready: CardFrame, row: PanelRow, facts: SteelMarketFacts): string {
+  const band = isLeg(ready) || ready === 'pergola' ? heightBandOf(facts, row.low.metres) : 0;
+  return `${ready}|${row.hold}|${band}`;
+}
+
+/**
+ * The steel the picks would write: each picked line's rows on its frame, in step with its panels; what
+ * a person said of the floors, walkways and land stays, and so does each row's own hand. `null` where no
+ * row takes a frame.
+ */
+export function steelPickedOf(
+  document: StudioDocument,
+  facts: SteelMarketFacts,
+  picks: readonly CardPick[],
+  kits: PickKits,
+): StudioSteel | null {
+  const { rows, kinds } = panelsOf(document);
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const handOf = new Map((document.steel?.rows ?? []).map((row) => [row.row, row.hand]));
+  const frames: SteelFrame[] = [];
+  const made = new Map<string, SteelFrame | null>();
+  /** A row's frame of a kind: made once a kind, hold and band, no more than a design keeps. */
+  const frameFor = (kind: CardFrame, row: PanelRow): SteelFrame | null => {
+    const key = keyOf(kind, row, facts);
+    const had = made.get(key);
+    if (had !== undefined) return had;
+    const id = frames.length < STEEL_FRAMES_MAX ? steelFrameIdOf(frames.length + 1) : null;
+    const frame = id === null ? null : frameMade(kind, row, facts, id, kits);
+    if (frame !== null) frames.push(frame);
+    made.set(key, frame);
+    return frame;
+  };
+  const steelRows = picks.flatMap(({ line, ready }) =>
+    line.rows.flatMap((id): SteelRow[] => {
+      const row = byId.get(id);
+      const kind = row === undefined ? null : rowFrameOf(line, ready, row.hold);
+      const frame = row === undefined || kind === null ? null : frameFor(kind, row);
+      if (row === undefined || frame === null) return [];
+      const panel = kinds.find((each) => each.id === row.kind)?.spec;
+      const hand = handOf.get(row.id);
+      return [{ row: row.id, frame: frame.id, laid: laidOf(row, panel), ...(hand && { hand }) }];
+    }),
+  );
+  if (steelRows.length === 0) return null;
+  return {
+    ...(document.steel ?? { floors: [], walks: [] }),
+    maker: STEEL_MAKER,
+    frames,
+    rows: steelRows,
+  };
+}
+
+/**
+ * The design with the chosen steel, in one change: a row on a rail-less bracket or in an in-roof kit
+ * takes the low edge its frame asks, and a row that leaves them for a framed frame gets its hold's own
+ * back (`rowLowSet`, §7.7); each row's sum is taken again after it.
+ */
+export function steelPickUsed(
+  document: StudioDocument,
+  steel: StudioSteel,
+  panelFacts: PanelMarketFacts,
+): StudioDocument {
+  const panels = panelsOf(document);
+  const frameOf = new Map(steel.frames.map((frame) => [frame.id, frame]));
+  const was = new Map((document.steel?.frames ?? []).map((frame) => [frame.id, frame]));
+  const wasOn = new Map((document.steel?.rows ?? []).map((row) => [row.row, row.frame]));
+  const onFrame = new Map(steel.rows.map((row) => [row.row, frameOf.get(row.frame)]));
+  const rows = panels.rows.map((row) => {
+    const frame = onFrame.get(row.id);
+    if (frame === undefined) return row;
+    const low = frameLowM(frame);
+    if (low !== null) return rowLowSet(row, low);
+    const before = wasOn.get(row.id);
+    const old = before === undefined ? undefined : was.get(before);
+    const hold = PANEL_HOLDS.find((each) => each === row.hold);
+    if (old === undefined || frameLowM(old) === null || hold === undefined) return row;
+    return rowLowSet(row, lowOf(hold, panelFacts));
+  });
+  const kinds = new Map(panels.kinds.map((kind) => [kind.id, kind.spec]));
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const relaid = steel.rows.map((own) => {
+    const row = byId.get(own.row);
+    return row === undefined ? own : { ...own, laid: laidOf(row, kinds.get(row.kind)) };
+  });
+  return { ...document, panels: { ...panels, rows }, steel: { ...steel, rows: relaid } };
+}

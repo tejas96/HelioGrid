@@ -19,6 +19,7 @@ import {
   type ViewPlace,
 } from '@heliogrid/domain';
 import { useMemo, useState } from 'react';
+import { type SteelGuard, useSteelHeld } from './steel-held';
 import type { StudioPicture } from './studio-document-state';
 import { fitsSave } from './studio-document-wire';
 
@@ -107,17 +108,22 @@ export function changeOf(
   /** Told whether the design is full: a change whose save would pass the api's size limit. */
   full: (on: boolean) => void,
   facts: RoofFacts,
+  /** The steel's guard (`steel-held.ts`): new rows take steel; steel a hand changed is asked of first. */
+  steel?: SteelGuard,
 ): (next: History<StudioDocument>) => boolean {
   return (next) => {
     if (!editable || next === latest.current) return false;
     // What stands on a roof — a thing, a row of panels — rides with it in the same step
     // (`T-M05-003`, `T-M05-004`), so one Undo brings both back; a thing on the ground goes to its
     // place on a picture switched to, in the same step too.
-    const kept = historyWithObjectPlaces(
+    const ridden = historyWithObjectPlaces(
       latest.current,
       historyWithRiders(latest.current, historyWithPlacesKept(latest.current, next)),
       facts,
     );
+    const guarded = steel?.check(latest.current, ridden) ?? { kind: 'go', history: ridden };
+    if (guarded.kind === 'wait') return false;
+    const kept = guarded.kind === 'go' ? guarded.history : guarded.held.shown;
     // Roofs and things each fit at their caps, but not both at once: a change whose save would pass
     // the api's size limit is refused here, for every step, and the bar says the design is full.
     if (!fitsSave(kept.present)) {
@@ -126,7 +132,9 @@ export function changeOf(
     }
     full(false);
     setHistory(kept);
-    queue.put(kept.present);
+    // A change held for its question is shown, and saved only with the answer.
+    if (guarded.kind === 'held') steel?.hold(guarded.held);
+    else queue.put(kept.present);
     return true;
   };
 }
@@ -141,15 +149,16 @@ export function useStudioChanges(
 ) {
   // A change refused for the save's size: the bar says so until the next change is kept, or ×.
   const [full, setFull] = useState(false);
+  const { guard, ask } = useSteelHeld(latest, setHistory, queue);
   const change = useMemo(
-    () => changeOf(editable, latest, setHistory, queue, setFull, facts),
-    [editable, latest, setHistory, queue, facts],
+    () => changeOf(editable, latest, setHistory, queue, setFull, facts, guard),
+    [editable, latest, setHistory, queue, facts, guard],
   );
   const system = useMemo(
     () => systemChangeOf(editable, setHistory, queue),
     [editable, setHistory, queue],
   );
-  return { change, system, full, setFull, closeFull: () => setFull(false) };
+  return { change, system, full, setFull, closeFull: () => setFull(false), steelAsk: ask };
 }
 
 /**

@@ -1,0 +1,159 @@
+'use client';
+import type { SteadyStudio } from '@heliogrid/data/react';
+import type { LegOutSaid } from '@heliogrid/domain';
+import type { StudioCanvasWords } from '@heliogrid/i18n';
+import { Button, IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { ReactNode, Ref } from 'react';
+import { useLegHeld } from '../hooks/steel-leg-held';
+
+type PlaceStudio = Pick<SteadyStudio, 'steel' | 'canUndo' | 'moves' | 'units'>;
+
+/**
+ * Legs to place (`T-M05-005`, `M16`, `M25`): one line at the foot while a faint copy follows the finger
+ * along a row and snaps to a free place, never on a drain or a tank. One tap drops it; *Undo* takes it
+ * back; × stops placing.
+ */
+export function StudioSteelPartPlace({
+  studio,
+  words,
+  footRef,
+}: {
+  studio: PlaceStudio;
+  words: StudioCanvasWords;
+  footRef: Ref<HTMLElement> | null;
+}) {
+  const format = useFormat();
+  const { ghost } = useLegHeld();
+  const { placing } = studio.steel.legs;
+  if (placing === null) return null;
+  const { place, apart, between } = words.steel.hand;
+  const length = (metres: number) => format.steelLength(metres, studio.units);
+  // The copy's distances to the lines either side, as it moves (`M25`).
+  const near = (() => {
+    if (ghost === null) return null;
+    const { prevM, nextM } = ghost;
+    if (prevM !== null && nextM !== null) return apart(length(prevM), length(nextM));
+    const one = prevM ?? nextM;
+    return one === null ? null : between(length(one));
+  })();
+  return (
+    <section
+      ref={footRef}
+      className="hg-studio-glass hg-panels-pill hg-steel-said"
+      data-part="steel-place"
+      aria-live="polite"
+    >
+      <ShellGlyph name={placing.copy ? 'copy' : 'plus'} size="md" tone="current" />
+      <span className="hg-steel-picked-said hg-steel-said-line">
+        <b>{placing.copy ? place.copy : place.add}</b>
+        {near === null ? null : <small>{near}</small>}
+      </span>
+      <span className="hg-steel-said-acts">
+        <IconButton
+          label={words.undo}
+          variant="ghost"
+          disabled={!studio.canUndo}
+          onClick={studio.moves.undo}
+        >
+          <ShellGlyph name="undo" size="md" />
+        </IconButton>
+        <IconButton label={words.closeCard} variant="ghost" onClick={studio.steel.moves.close}>
+          <ShellGlyph name="close" size="md" />
+        </IconButton>
+      </span>
+    </section>
+  );
+}
+
+/** A card with what the step says of a leg and its acts: it changed the steel, so it has no ×. */
+function OutCard({
+  title,
+  line,
+  acts,
+  footRef,
+}: {
+  title: string;
+  line: string;
+  acts: ReactNode;
+  footRef: Ref<HTMLElement> | null;
+}) {
+  return (
+    <section
+      ref={footRef}
+      className="hg-studio-glass hg-panels-card"
+      data-part="steel-leg-out"
+      data-wide="true"
+      aria-label={title}
+    >
+      <div className="hg-panels-head">
+        <span className="hg-panels-names">
+          <span className="hg-panels-title">{title}</span>
+          <span className="hg-panels-line">{line}</span>
+        </span>
+      </div>
+      <div className="hg-panels-foot">
+        <span className="hg-panels-acts">{acts}</span>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * A leg taken out (`T-M05-005`, `M17`): the bay it left and the rule-book line that bay passes, with
+ * *Leave it so* and a blue *Put the legs back*; or, where the leg may not go, why it stays.
+ */
+export function StudioSteelPartOut({
+  said,
+  studio,
+  words,
+  footRef,
+}: {
+  said: LegOutSaid;
+  studio: PlaceStudio;
+  words: StudioCanvasWords;
+  footRef: Ref<HTMLElement> | null;
+}) {
+  const format = useFormat();
+  const { out } = words.steel.hand;
+  const { moves } = studio.steel;
+  const length = (metres: number) => format.steelLength(metres, studio.units);
+  if (said.kind === 'stays') {
+    return (
+      <OutCard
+        title={out.stays}
+        line={out.why(said.why)}
+        footRef={footRef}
+        acts={
+          <Button variant="primary" size="md" onClick={moves.close}>
+            {words.steel.done}
+          </Button>
+        }
+      />
+    );
+  }
+  const { rule } = said;
+  return (
+    <OutCard
+      title={out.title(length(said.bayM))}
+      line={rule.rule === 'sag_rod' ? out.sagRod(length(rule.ruleM)) : out.span(length(rule.ruleM))}
+      footRef={footRef}
+      acts={
+        <>
+          <Button variant="ghost" size="md" onClick={moves.close}>
+            {out.leave}
+          </Button>
+          <Button
+            variant="primary"
+            size="md"
+            onClick={() => {
+              studio.moves.undo();
+              moves.close();
+            }}
+          >
+            {out.back}
+          </Button>
+        </>
+      }
+    />
+  );
+}
