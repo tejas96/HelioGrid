@@ -130,7 +130,7 @@ const NONE: Readonly<Record<ReadyNone, { title: { id: string }; why: { id: strin
   },
   people_fall: {
     title: /*i18n*/ { id: 'People fall through these' },
-    why: /*i18n*/ { id: 'Keep 0.50 m clear round it, and put the panels on another roof.' },
+    why: /*i18n*/ { id: 'Keep {gap} clear round it, and put the panels on another roof.' },
   },
   thatch_burns: {
     title: /*i18n*/ { id: 'Thatch burns' },
@@ -145,7 +145,7 @@ const NONE: Readonly<Record<ReadyNone, { title: { id: string }; why: { id: strin
 const CARD = {
   line: /*i18n*/ { id: '{roof}: {frame}' },
   lineFigures: /*i18n*/ {
-    id: '{count, plural, one {# panel} other {# panels}}, {legs}, {kg}',
+    id: '{count, plural, one {# panel} other {# panels}}, {holds}, {kg}',
   },
   linePanels: /*i18n*/ { id: '{count, plural, one {# panel} other {# panels}}' },
   noDrill: /*i18n*/ { id: 'No steel: do not drill' },
@@ -159,7 +159,7 @@ const CARD = {
   useKit: /*i18n*/ { id: 'Use the in-roof kit' },
   useBoth: /*i18n*/ { id: 'Use both' },
   useAll: /*i18n*/ { id: 'Use all {count}' },
-  /** `roof` is the roof's material, as the card's own lines name each kind of roof. */
+  /** `roof` is the roof's name, as the card's own lines name each kind of roof. */
   useFor: /*i18n*/ { id: 'Use it for {roof}' },
   turn: /*i18n*/ { id: 'Turn them in Panels' },
   turnNone: /*i18n*/ { id: 'Nothing turns before your yes.' },
@@ -211,12 +211,13 @@ export function studioSteelRoofsWords(t: T) {
             : t(ASK_SAID.taken, { value: said.start }),
     purlinsTaken: (value: string) => t(ASK_SAID.purlinsTaken, { value }),
     noneTitle: (none: ReadyNone) => t(NONE[none].title),
-    noneWhy: (none: ReadyNone) => t(NONE[none].why),
-    /** "RCC: C section"; a company frame by its name as typed. */
+    /** Why a roof takes no steel; `gap`, how far people keep clear round a fragile one, already in its unit. */
+    noneWhy: (none: ReadyNone, gap: string) => t(NONE[none].why, { gap }),
+    /** "Roof 1: C section"; a company frame by its name as typed. */
     line: (roof: TranslatedText, frame: TranslatedText | string) => t(CARD.line, { roof, frame }),
-    /** "20 panels, 30 legs, 366 kg": legs and kg already in the reader's words. */
-    lineFigures: (panels: number, legs: string, kg: string) =>
-      t(CARD.lineFigures, { count: panels, legs, kg }),
+    /** "20 panels, 30 legs, 366 kg", "3 panels, 17 rails, 17 kg": `holds` and `kg` already in words. */
+    lineFigures: (panels: number, holds: string, kg: string) =>
+      t(CARD.lineFigures, { count: panels, holds, kg }),
     linePanels: (panels: number) => t(CARD.linePanels, { count: panels }),
     noDrill: t(CARD.noDrill),
     noneLine: t(CARD.noneLine),
@@ -224,7 +225,8 @@ export function studioSteelRoofsWords(t: T) {
     open: (roof: TranslatedText) => t(CARD.open, { roof }),
     yesWith: (ready: CardFrame) => yesWord(t, ready),
     yesAll: (count: number) => (count === 2 ? t(CARD.useBoth) : t(CARD.useAll, { count })),
-    yesFor: (on: RoofMaterial) => t(CARD.useFor, { roof: material(on) }),
+    /** "Use it for Roof 2": `roof` already the name the card's line says. */
+    yesFor: (roof: TranslatedText) => t(CARD.useFor, { roof }),
     turn: t(CARD.turn),
     turnNone: t(CARD.turnNone),
     noHole: t(CARD.noHole),

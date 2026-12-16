@@ -1,5 +1,6 @@
 import {
   type GroundPoint,
+  historyWithWalksPutOff,
   type SteelUse,
   type SteelWalk,
   type StudioDocument,
@@ -23,7 +24,7 @@ import {
   upChanged,
   widthChanged,
 } from './steel-walks-changes';
-import { PICK_M, roofTapped, type WalksMovesContext, walkAt } from './steel-walks-page';
+import { PICK_M, roofTapped, type WalksMovesContext, walkTapped } from './steel-walks-page';
 import { walkShapeMovesOf } from './steel-walks-shape-moves';
 import type { WalksMoves, WalksSheet } from './steel-walks-view';
 
@@ -73,6 +74,12 @@ export function walksMovesOf(c: WalksMovesContext): WalksMoves {
     if (c.footOpen) c.dispatch({ type: 'close' });
     else c.set((page) => ({ ...page, declined: true }));
   };
+  // *Not now* (or ×) on the first offer is kept in the design, quietly — no Undo step: it waits under
+  // All steel and is not asked again on the next visit (`E26`). The list opened from More only closes.
+  const putOff = () => {
+    if (!c.footOpen && c.editable) c.keep(historyWithWalksPutOff);
+    closeAll();
+  };
   return {
     open: () => {
       c.set((page) => ({ ...page, sheet: { kind: 'offers' } }));
@@ -108,12 +115,15 @@ export function walksMovesOf(c: WalksMovesContext): WalksMoves {
           };
         });
       if (drafts.length === 0) return;
-      if (c.commit((now) => walksAdded(now, drafts)?.document ?? null)) closeAll();
+      if (!c.commit((now) => walksAdded(now, drafts)?.document ?? null)) return;
+      // From More the list stays, the walkways just added at its top; the first offer is done.
+      if (c.footOpen) c.set((page) => ({ ...page, unticked: new Set() }));
+      else closeAll();
     },
     raisedRails: (rails) => c.set((page) => ({ ...page, raised: { ...page.raised, rails } })),
     raisedUp: (up) => c.set((page) => ({ ...page, raised: { ...page.raised, up } })),
-    notNow: closeAll,
-    close: closeAll,
+    notNow: putOff,
+    close: putOff,
     setUse: (use: SteelUse) =>
       c.commit((now) => {
         const told = steelUseSet(now, use);
@@ -121,14 +131,19 @@ export function walksMovesOf(c: WalksMovesContext): WalksMoves {
           ? null
           : walksChanged(told, (walk) => startApplied(walk, c.facts, use));
       }),
-    draw: () => c.set((page) => ({ ...page, sheet: { kind: 'draw' }, draft: null })),
+    draw: () => {
+      c.set((page) => ({ ...page, sheet: { kind: 'draw' }, draft: null }));
+      // From the first offer, which stands by itself, the walkways' own foot opens to draw in.
+      if (!c.footOpen) c.dispatch({ type: 'open_walks' });
+    },
     tapAt: (sight) => {
       const document = c.document;
       if (document === null || !c.editable) return false;
-      const hit = roofTapped(document, c.scene, sight);
-      if (hit === null) return false;
-      if (c.page.sheet?.kind === 'draw') return drawTapped(c, hit);
-      const walk = walkAt(walks, hit.on, hit.at);
+      if (c.page.sheet?.kind === 'draw') {
+        const hit = roofTapped(document, c.scene, sight);
+        return hit !== null && drawTapped(c, hit);
+      }
+      const walk = walkTapped(document, c.scene, sight, walks);
       if (walk === undefined) return false;
       c.set((page) => ({ ...page, sheet: { kind: 'one', walk: walk.id }, all: false }));
       if (!c.footOpen) c.dispatch({ type: 'open_walks' });

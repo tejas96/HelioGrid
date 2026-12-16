@@ -12,6 +12,7 @@ import { Button, IconButton, SegmentedControl, ShellGlyph, Switch, useFormat } f
 import { type Ref, useState } from 'react';
 import { StudioSteelNumber } from './StudioSteelNumber';
 import { type SheetStudio, StudioSteelSheetFrame } from './StudioSteelSheetFrame';
+import { StudioSteelValue } from './StudioSteelValue';
 
 const BRACES: readonly SteelBracesWay[] = ['none', 'rule', 'every'];
 
@@ -25,7 +26,7 @@ interface Asked {
  * A row's sheet (`T-M05-005`, `M09`, `E12`): its legs apart at most, how far its bars pass the last
  * leg, its purlins, its braces and the wind shield at its top edge (on for Indian subsidy jobs); for
  * this row, all rows, or each row picked in All steel. A row whose legs were placed by hand asks once
- * before a new spacing: *Space them again* or *Keep my legs* (§5).
+ * before a new spacing: *Space them again* or *Keep my legs*.
  */
 export function StudioSteelSheetRow({
   sheet,
@@ -48,17 +49,21 @@ export function StudioSteelSheetRow({
     if (sheet.lines) setAsked({ number, metres });
     else moves.rowNumber(number, metres, false);
   };
-  const length = (number: SteelRowNumber, value: SteelLengthView, name: TranslatedText) => (
-    <StudioSteelNumber
-      name={name}
-      length={value}
-      units={studio.units}
-      typing={steelLengthTypingOf(studio.units)}
-      words={{ slideIt: words.slideIt, typeIt: words.typeIt, marks }}
-      onSet={(metres) => set(number, metres)}
-      onAuto={() => set(number, null)}
-    />
-  );
+  // A reader who may only look reads each number and choice as it stands (`E09`).
+  const length = (number: SteelRowNumber, value: SteelLengthView, name: TranslatedText) =>
+    editable ? (
+      <StudioSteelNumber
+        name={name}
+        length={value}
+        units={studio.units}
+        typing={steelLengthTypingOf(studio.units)}
+        words={{ slideIt: words.slideIt, typeIt: words.typeIt, marks }}
+        onSet={(metres) => set(number, metres)}
+        onAuto={() => set(number, null)}
+      />
+    ) : (
+      <StudioSteelValue name={name} value={format.steelLength(value.metres, studio.units)} />
+    );
   const title = sheet.picked === null ? own.title(sheet.name) : own.picked(sheet.picked);
   const purlins = sheet.purlins;
   return (
@@ -100,39 +105,47 @@ export function StudioSteelSheetRow({
         <div className="hg-steel-hand-row">
           <ShellGlyph name="lines" size="md" tone="current" />
           <span className="hg-steel-hand-row-name">{own.purlins}</span>
-          <span className="hg-steel-hand-count">
-            <IconButton
-              label={own.fewer}
-              variant="ghost"
-              disabled={!editable || !purlins.fewer}
-              onClick={() => moves.purlins(-1)}
-            >
-              <ShellGlyph name="minus" size="md" />
-            </IconButton>
-            <b>{purlins.n}</b>
-            <IconButton
-              label={own.more}
-              variant="ghost"
-              disabled={!editable || !purlins.more}
-              onClick={() => moves.purlins(1)}
-            >
-              <ShellGlyph name="plus" size="md" />
-            </IconButton>
-          </span>
+          {editable ? (
+            <span className="hg-steel-hand-count">
+              <IconButton
+                label={own.fewer}
+                variant="ghost"
+                disabled={!purlins.fewer}
+                onClick={() => moves.purlins(-1)}
+              >
+                <ShellGlyph name="minus" size="md" />
+              </IconButton>
+              <b>{purlins.n}</b>
+              <IconButton
+                label={own.more}
+                variant="ghost"
+                disabled={!purlins.more}
+                onClick={() => moves.purlins(1)}
+              >
+                <ShellGlyph name="plus" size="md" />
+              </IconButton>
+            </span>
+          ) : (
+            <b className="hg-steel-hand-count">{purlins.n}</b>
+          )}
         </div>
       )}
-      <div className="hg-steel-hand-field">
-        <span className="hg-steel-hand-row-name">{own.braces}</span>
-        <SegmentedControl
-          ariaLabel={own.braces}
-          value={sheet.braces}
-          options={BRACES.map((way) => ({ value: way, label: own.bracesWay[way] }))}
-          onChange={(value) => {
-            const way = BRACES.find((one) => one === value);
-            if (way !== undefined && editable) moves.braces(way);
-          }}
-        />
-      </div>
+      {editable ? (
+        <div className="hg-steel-hand-field">
+          <span className="hg-steel-hand-row-name">{own.braces}</span>
+          <SegmentedControl
+            ariaLabel={own.braces}
+            value={sheet.braces}
+            options={BRACES.map((way) => ({ value: way, label: own.bracesWay[way] }))}
+            onChange={(value) => {
+              const way = BRACES.find((one) => one === value);
+              if (way !== undefined) moves.braces(way);
+            }}
+          />
+        </div>
+      ) : (
+        <StudioSteelValue name={own.braces} value={own.bracesWay[sheet.braces]} />
+      )}
       <Switch
         checked={sheet.shield}
         label={own.shield}

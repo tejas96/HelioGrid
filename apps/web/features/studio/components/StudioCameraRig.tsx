@@ -79,7 +79,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
    * new roof is in it. The camera stays in its view.
    */
   frameOn: object | null;
-  /** The size card's frame: left with no roof placed, the camera goes back where it stood. */
+  /** The size card's or the change card's frame: left, the camera goes back where it stood. */
   kept: FrameKept;
   /** A roof just closed: kept in view by the smallest move, the zoom kept; `null` with none. */
   reveal: Reveal | null;
@@ -167,7 +167,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
     }
   });
 
-  const settleMiddle = useGlidingMiddle(
+  const middle = useGlidingMiddle(
     camera,
     size,
     free,
@@ -194,11 +194,12 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   useStudioWheel(controls, map, drive, still, invalidate, touched);
   useCameraHands(controls, map, view === 'top');
 
-  useFrameKept(kept, controls, still, invalidate);
-  useFrameOn(frameOn, reveal, controls, { camera, size, free, still, invalidate }, () => {
-    settleMiddle();
-    poseFor(view, !still, true, false);
+  useFrameKept(kept, controls, (back) => {
+    if (controls.current !== null) flyTo(controls.current, { ...back, move: !still, fade: true });
   });
+  const { ahead, settle } = middle;
+  const frameView = { camera, size, free, still, invalidate, ahead, settle };
+  useFrameOn(frameOn, reveal, controls, frameView, (move) => poseFor(view, move, true, false));
   useLookHeight(controls, posed, framing.lookUp, fit?.upM ?? 0, still, invalidate);
 
   // LiDAR's limits are the scan's whole ground, the top view's the whole square: worked afresh either

@@ -1,13 +1,7 @@
 import type { SteelFrame } from './steel';
 import type { SteelHole } from './steel-holes';
-import {
-  barKindOf,
-  barSizeKey,
-  type SizeKey,
-  type SteelBarKind,
-  type SteelMade,
-  sizeAt,
-} from './steel-maker';
+import { barKindOf, barSizeKey, type SizeKey, type SteelMade, sizeAt } from './steel-maker';
+import type { SteelBarKind } from './steel-parts';
 
 /**
  * The bars to cut (`T-M05-005`): pieces to the millimetre, the saw's cut between them, the bar's ragged

@@ -40,6 +40,22 @@ export type SteelRowNumber = (typeof STEEL_ROW_NUMBERS)[number];
 export const PART_SCOPES = ['part', 'row', 'all'] as const;
 export type PartScope = (typeof PART_SCOPES)[number];
 
+/**
+ * The switch as a sheet shows it: *All* only where it reaches more than the one row — over one row it
+ * is *This row* said twice, "All 1 row" — and the choice it stands on, *All* over one row read as
+ * that row.
+ */
+export function partScopesShown(
+  scopes: readonly PartScope[],
+  on: PartScope,
+  rows: number,
+): { readonly scopes: readonly PartScope[]; readonly on: PartScope } {
+  const shown = rows > 1 ? scopes : scopes.filter((one) => one !== 'all');
+  if (shown.includes(on)) return { scopes: shown, on };
+  const row = on === 'all' && shown.includes('row');
+  return { scopes: shown, on: row ? 'row' : (shown[0] ?? on) };
+}
+
 /** The frames a maker's own table makes: a cable frame, an in-roof kit. */
 export const STEEL_MAKER_FRAMES = ['cable', 'in_roof'] as const;
 export type SteelMakerFrame = (typeof STEEL_MAKER_FRAMES)[number];
@@ -65,10 +81,14 @@ export interface LegBayRule {
   readonly ruleM: number;
 }
 
-/** What the step says of a leg taken out: the bay it left and the line that bay passes, or why it stays. */
-export type LegOutSaid =
-  | { readonly kind: 'out'; readonly bayM: number; readonly rule: LegBayRule }
-  | { readonly kind: 'stays'; readonly why: LegOutRefused };
+/**
+ * What the step says of a leg that may not be taken out: why it stays. A leg taken out that leaves a bay
+ * past the rule asks of its change instead, which waits unsaved for the answer.
+ */
+export interface LegOutSaid {
+  readonly kind: 'stays';
+  readonly why: LegOutRefused;
+}
 
 /** What stands at the foot; with nothing open, the step's bar does (or its one line, while it has no steel). */
 export type StructureFoot =
@@ -101,10 +121,10 @@ export type StructureFoot =
     }
   /** Legs to place: a new line, or a copy of the picked leg's (`pick`). */
   | { readonly kind: 'place'; readonly pick: SteelPick | null }
-  /** A leg taken out and the rule-book line its bay passes, or why it stays. */
+  /** A leg that may not be taken out, and why it stays. */
   | { readonly kind: 'leg_out'; readonly pick: SteelPick; readonly said: LegOutSaid }
   /**
-   * A row's own numbers: spacing, ends, purlins, braces, the wind shield; `from` the list it was
+   * A row's own numbers: spacing, ends, purlins, braces, the wind shield; `from` All steel as it was
    * opened from, which comes back once it closes. With rows picked in the list every change goes
    * to each of them.
    */
@@ -112,25 +132,34 @@ export type StructureFoot =
       readonly kind: 'row';
       readonly row: number;
       readonly scope: Exclude<PartScope, 'part'>;
-      readonly from: 'rows' | null;
+      readonly from: AllSteelFoot | null;
     }
-  /** The bolts of a joint, and one of them open to change. */
+  /** The bolts of a joint, and one of them open to change; `from` the picked part they opened over. */
   | {
       readonly kind: 'joint';
       readonly pick: SteelPick;
       readonly scope: PartScope;
       readonly bolt: SteelJoint | null;
+      readonly from: SteelPick | null;
     }
-  /** What a leg stands on, bolts and the slab. */
-  | { readonly kind: 'feet'; readonly pick: SteelPick; readonly scope: PartScope }
-  /** All steel, row by row; rows picked there live in the step's state. */
-  | { readonly kind: 'rows' }
+  /** What a leg stands on, bolts and the slab; `from` the picked part it opened over. */
+  | {
+      readonly kind: 'feet';
+      readonly pick: SteelPick;
+      readonly scope: PartScope;
+      readonly from: SteelPick | null;
+    }
+  /** All steel, row by row; rows picked there live in the step's state. `from`: opened from More. */
+  | { readonly kind: 'rows'; readonly from: 'more' | null }
   /** A floor that falls to its drain, one roof. */
   | { readonly kind: 'slope'; readonly roof: string }
   /** A lightning rod on its own foot: the Panels step's rod, shown and moved here. */
   | { readonly kind: 'rod'; readonly id: string }
-  /** A picked rail's supports: apart in the middle and near the edges, from its frame's rail table. */
-  | { readonly kind: 'rails'; readonly pick: SteelPick }
+  /**
+   * A picked rail's supports: apart in the middle and near the edges, from its frame's rail table;
+   * `from` All steel as it was opened from, else the rail's pill comes back once it closes.
+   */
+  | { readonly kind: 'rails'; readonly pick: SteelPick; readonly from: AllSteelFoot | null }
   /** One number of a row, opened by a tap on its mark: the slider, and the small keyboard. */
   | { readonly kind: 'number'; readonly row: number; readonly number: SteelRowNumber }
   | { readonly kind: 'parts' }
@@ -143,16 +172,17 @@ export type StructureFoot =
   /** What the customer sees: no kilos, no price, no buttons. */
   | { readonly kind: 'customer' }
   | { readonly kind: 'weather' }
-  /** The floor: its fall, drains, joints, thickness and coat. */
-  | { readonly kind: 'floor' }
+  /** The floor: its fall, drains, joints, thickness and coat; `from` the notes its *Set it* was pressed on. */
+  | { readonly kind: 'floor'; readonly from: NotesFoot | null }
   /**
-   * A question a line of the card asks before its steel stands true: the line by its key; `from` the card it came back to once answered.
+   * A question a line of the card asks before its steel stands true: the line by its key. `from`: the
+   * card, or the notes whose *Set it* opened it — what comes back once it closes.
    */
   | {
       readonly kind: 'ask';
       readonly line: string;
       readonly ask: ReadyAsk;
-      readonly from: 'card' | null;
+      readonly from: 'card' | NotesFoot | null;
     }
   /** *Add a maker*: a cable frame's or an in-roof kit's table, typed once from its sheet. */
   | { readonly kind: 'maker'; readonly ready: SteelMakerFrame; readonly from: 'card' | null }
@@ -167,8 +197,10 @@ export type StructureFoot =
   | {
       readonly kind: 'tap';
       readonly tap: SteelTap;
-      readonly on: readonly string[];
-      readonly from: StructureFoot | null;
+      /** The roofs tapped on, by id: one at least. */
+      readonly on: readonly [string, ...string[]];
+      /** The sheet the taps came over; a new kind of tap takes the place of one running, never over it. */
+      readonly from: Exclude<StructureFoot, { readonly kind: 'tap' }> | null;
     }
   | { readonly kind: 'walks' }
   /** The company's own frames. */
@@ -177,6 +209,16 @@ export type StructureFoot =
   | { readonly kind: 'engineer' };
 
 export type StructureFootKind = StructureFoot['kind'];
+
+/** The notes as they stand open: a part their *Set it* opened goes back to them. */
+type NotesFoot = Extract<StructureFoot, { readonly kind: 'notes' }>;
+
+/** All steel as it stands open: a row's sheet opened from it goes back to it. */
+type AllSteelFoot = Extract<StructureFoot, { readonly kind: 'rows' }>;
+
+/** The picked part a sheet opens over: its pill comes back once the sheet closes; `null` with none. */
+export const steelPartUnder = (foot: StructureFoot | null): SteelPick | null =>
+  foot?.kind === 'part' ? foot.pick : null;
 
 /** The views of the steel a person opens and leaves: each stands alone at the foot. */
 export type SteelViewKind = Extract<
@@ -191,31 +233,55 @@ const SCENE_VIEWS: readonly StructureFootKind[] = ['plan', 'build', 'walk', 'cus
 export const steelViewHoldsScene = (foot: StructureFoot | null): boolean =>
   foot !== null && SCENE_VIEWS.includes(foot.kind);
 
-/** What stands at the foot once the part on top of it closes: the part that opened it, else nothing. */
+/**
+ * What stands at the foot once the part on top of it closes: the part that opened it, else nothing.
+ * Esc, *Done* and × all close this way, one part at a time, so nothing the person still needs goes
+ * with it: a sheet goes back to the picked part it opened over, the part is let go next, then the step
+ * is left.
+ */
 export function structureFootUnder(foot: StructureFoot | null): StructureFoot | null {
-  if (foot?.kind === 'notes') return { kind: foot.from };
-  if (foot?.kind === 'tap') return foot.from;
-  // One bolt open goes back to its joint's bolts; the joint's list then closes.
-  if (foot?.kind === 'joint' && foot.bolt !== null) return { ...foot, bolt: null };
-  if (foot?.kind === 'row' && foot.from !== null) return { kind: foot.from };
-  // A leg's sheet, a rail's supports, a copy waiting to be placed, a leg that stays: back to the part
-  // they opened from.
-  if (
-    foot?.kind === 'leg' ||
-    foot?.kind === 'rails' ||
-    (foot?.kind === 'leg_out' && foot.said.kind === 'stays')
-  )
-    return { kind: 'part', pick: foot.pick };
-  if (foot?.kind === 'place') return foot.pick === null ? null : { kind: 'part', pick: foot.pick };
-  const over = foot?.kind === 'ask' || foot?.kind === 'maker';
-  return over && foot.from !== null ? { kind: foot.from } : null;
+  switch (foot?.kind) {
+    case 'notes':
+      return { kind: foot.from };
+    case 'tap':
+    case 'row':
+    case 'floor':
+      return foot.from;
+    // One bolt open goes back to its joint's bolts; the joint's list then to the part it opened over.
+    case 'joint':
+      return foot.bolt === null ? partPicked(foot.from) : { ...foot, bolt: null };
+    case 'feet':
+      return partPicked(foot.from);
+    case 'rows':
+      return foot.from === null ? null : { kind: foot.from };
+    // A rail's supports opened from All steel go back to it; else to the rail's pill.
+    case 'rails':
+      return foot.from ?? partPicked(foot.pick);
+    // A leg's sheet, a copy waiting to be placed, a leg that stays: back to the part they opened from.
+    case 'leg':
+    case 'place':
+    case 'leg_out':
+      return partPicked(foot.pick);
+    case 'ask':
+      return foot.from === 'card' ? { kind: 'card' } : foot.from;
+    case 'maker':
+      return foot.from === null ? null : { kind: foot.from };
+    default:
+      return null;
+  }
 }
 
-/** The card stands at the foot, or waits under its notes or a question it asked. */
+/** A picked part's pill at the foot; `null` with no part. */
+const partPicked = (pick: SteelPick | null): StructureFoot | null =>
+  pick === null ? null : { kind: 'part', pick };
+
+/** The card stands at the foot, or waits under its notes, a question it asked, or what they opened. */
 export function steelCardStands(foot: StructureFoot | null): boolean {
   if (foot?.kind === 'card') return true;
-  // Taps started from a question of the card keep the card's offer under them.
-  if (foot?.kind === 'tap') return steelCardStands(foot.from);
-  const over = foot?.kind === 'notes' || foot?.kind === 'ask' || foot?.kind === 'maker';
+  // Taps started from a question of the card keep the card's offer under them; so does the floor or
+  // a question its notes' *Set it* opened.
+  if (foot?.kind === 'tap' || foot?.kind === 'floor') return steelCardStands(foot.from);
+  if (foot?.kind === 'ask') return foot.from === 'card' || steelCardStands(foot.from);
+  const over = foot?.kind === 'notes' || foot?.kind === 'maker';
   return over && foot.from === 'card';
 }

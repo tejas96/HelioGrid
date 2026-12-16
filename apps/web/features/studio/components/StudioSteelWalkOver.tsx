@@ -6,10 +6,11 @@ import type { Ref } from 'react';
 import { SteelAskCard } from './StudioSteelLost';
 
 /**
- * A panel laid over a walkway asks first (`T-M05-005`, §6 rule 1, §7.6), in the step where it was laid,
+ * A panel laid over a walkway asks first (`T-M05-005`), in the step where it was laid,
  * at its foot, alone: *Move the walkway* off the new glass, or *Keep the panel* and take out the
  * walkway's stretch under it; × puts the panels back. The change shows and is not saved before the
- * answer, and the two are one Undo.
+ * answer, and the two are one Undo. An answer that could not change the walkway keeps the question,
+ * and says so.
  */
 export function StudioSteelWalkOver({
   ask,
@@ -26,7 +27,10 @@ export function StudioSteelWalkOver({
       title={said.title(ask.numbers)}
       part="steel-walk-over"
       lead={{ glyph: 'walkway', line: said.why }}
-      lines={ask.stuck === 0 ? [] : [said.stuck(ask.stuck)]}
+      lines={[
+        ...(ask.failed ? [said.failed] : []),
+        ...(ask.stuck === 0 ? [] : [said.stuck(ask.stuck)]),
+      ]}
       {...{ words, footRef }}
       onClose={ask.back}
     >

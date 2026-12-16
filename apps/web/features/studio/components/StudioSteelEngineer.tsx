@@ -1,7 +1,6 @@
 'use client';
 import type { EngineerScreen } from '@heliogrid/data/react';
 import {
-  CARD_FRAMES,
   type EngineerFrame,
   type MeasurementSystem,
   OWN_LIMIT_KEYS,
@@ -16,12 +15,15 @@ import {
   EngineerLine,
   EngineerNotes,
   EngineerPlace,
+  lookOf,
 } from './StudioSteelEngineerLines';
+import { frameNameOf } from './steel-frame-name';
 
 /**
  * More → *For the engineer* (`T-M05-005`, `E25`): the list to check, in groups, each line a fact and
- * where it comes from. It says nothing is safe or enough; who signs, and the papers, are the Result
- * step's, so this view only shows the list, with the disclaimer at its foot.
+ * where it comes from, and a tap on it flies to its place. It says nothing is safe or enough; who signs,
+ * and printing or sending the papers, are the Result step's (every print and export lives there), so
+ * this view only shows the list, with the disclaimer at its foot.
  */
 
 const KMH_PER_MS = 3.6;
@@ -48,15 +50,9 @@ function limitFigure(
       return limits.tiltDeg === undefined ? null : format.roofSlope(limits.tiltDeg, units);
     default: {
       const value = limits[key];
-      return value === undefined ? null : format.roofLength(value, units, false);
+      return value === undefined ? null : format.steelLength(value, units);
     }
   }
-}
-
-/** The name of a frame of the design: the company's, else its kind's. */
-function nameOf(frame: EngineerFrame, words: StudioCanvasWords): string {
-  const ready = CARD_FRAMES.find((kind) => kind === frame.ready);
-  return frame.name ?? (ready === undefined ? frame.ready : words.steel.frame(ready));
 }
 
 /** The weight on the roof; before the steel is made it says the weight waits for it. */
@@ -73,7 +69,7 @@ function EngineerWeight({
   if (weight === null) {
     return engineer.made ? null : (
       <EngineerGroup head={said.group.weight}>
-        <EngineerLine glyph="scales" fact={said.notMade} from={said.makerFrom} />
+        <EngineerLine glyph="scales" fact={said.notMade} from={said.notMadeFrom} />
       </EngineerGroup>
     );
   }
@@ -83,12 +79,14 @@ function EngineerWeight({
         glyph="scales"
         fact={said.foot(format.withUnit(Math.round(weight.footKg), 'kg'))}
         from={said.footFrom(weight.feet)}
+        onLook={lookOf(engineer)}
       />
       <EngineerLine
         glyph="scales"
-        fact={said.load(format.withUnit(Math.round(weight.kgM2), 'kg/m²'))}
+        fact={said.load(format.withUnit(Math.round(weight.kgM2), 'kg'))}
         from={said.loadFrom}
         more={weight.panelKg ? null : said.panelKg}
+        onLook={lookOf(engineer)}
       />
     </EngineerGroup>
   );
@@ -115,6 +113,7 @@ function EngineerWalks({
           fact={said.walk(number, kg(count.kg))}
           more={said.legs(count.legs, count.legKg === null ? null : kg(count.legKg))}
           from={said.person}
+          onLook={lookOf(engineer, { kind: 'walk', number })}
         />
       ))}
     </EngineerGroup>
@@ -164,12 +163,13 @@ export function StudioSteelEngineer({
               <EngineerLine
                 key={frame.id}
                 glyph="frame-side"
-                fact={said.frame(nameOf(frame, words), frame.rows)}
+                fact={said.frame(frameNameOf(frame, words), frame.rows)}
                 more={said.limits(limitsOf(frame))}
                 from={said.frameFrom(
                   frame.limits.source === OWN_SIZES_SOURCE ? null : frame.limits.source,
                 )}
                 tag={frame.own === null ? null : said.company}
+                onLook={lookOf(engineer, { kind: 'frame', id: frame.id })}
               />
             ))}
           </EngineerGroup>
@@ -180,10 +180,11 @@ export function StudioSteelEngineer({
                 fact={said.starts(starts)}
                 more={said.startsNamed(list.starts, list.torqueNm)}
                 from={said.startsFrom}
+                onLook={lookOf(engineer)}
               />
             </EngineerGroup>
           )}
-          <EngineerNotes notes={list.notes} words={words} units={units} />
+          <EngineerNotes engineer={engineer} words={words} units={units} />
           <EngineerPlace engineer={engineer} words={words} />
           <EngineerWeight engineer={engineer} words={words} />
           <EngineerWalks engineer={engineer} words={words} />

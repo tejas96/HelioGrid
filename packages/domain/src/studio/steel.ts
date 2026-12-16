@@ -1,3 +1,5 @@
+import { savedPoint } from './ground';
+import { savedTurnDeg } from './panel-places';
 import { filledCells } from './panel-rows';
 import type { PanelFacts, PanelRow } from './panels';
 import type { SetMetres } from './roof-parts';
@@ -104,6 +106,17 @@ export interface SteelHand {
   readonly was: { readonly across: number; readonly way: PanelRow['way']; readonly up: number };
 }
 
+/**
+ * The word for a row's braces where no line says its own: the row's own *none* or *every*, else its
+ * frame's *All rows* word; `null` leaves them to the maker's rule. The steel and the row's sheet both
+ * read this one.
+ */
+export const bracesWordOf = (
+  hand: Pick<SteelHand, 'braces'> | null | undefined,
+  frame: Pick<SteelFrame, 'braces'>,
+): SteelBracesWord | null =>
+  typeof hand?.braces === 'string' ? hand.braces : (frame.braces ?? null);
+
 /** A panel row that has steel. */
 export interface SteelRow {
   /**
@@ -132,6 +145,11 @@ export interface StudioSteel {
   /** How often people come to clean and check. */
   readonly use?: SteelUse;
   readonly walks: readonly SteelWalk[];
+  /**
+   * The first walkway offer was put off with *Not now* (`E26`): it is not asked again, and waits
+   * under All steel at the rows that need a walkway. Absent: it was never put off.
+   */
+  readonly walkLater?: true;
   readonly pergolas?: readonly SteelPergola[];
 }
 
@@ -191,14 +209,21 @@ const CM = 100;
 const MM = 1_000;
 
 /**
- * A short sum of a row's panels (`T-M05-005`): the steel of a row whose panels no longer give the same
- * sum changed while a person was away. The text `v1|<across>x<up>|<way>|<form>|<hold>|<tilt to
- * 0.5°>|<low edge in cm>|<gap in mm>|<long side>x<short side in mm>|<filled cells>`, hashed with
- * 64-bit FNV-1a over UTF-8, in base 36, padded with 0 to 12 characters and cut to its last 12. How it
- * is made never changes: a saved `laid` is compared with it on every device.
+ * A short sum of a row's panels and where they stand (`T-M05-005`): the steel of a row whose panels
+ * no longer give the same sum changed while a person was away, a row moved whole too, since its steel
+ * went with it. The text `v2|<across>x<up>|<way>|<form>|<hold>|<tilt to 0.5°>|<low edge in
+ * cm>|<gap in mm>|<long side>x<short side in mm>|<filled cells>|<middle east>x<north in
+ * cm>|<direction in hundredths of a degree>`, hashed with 64-bit FNV-1a over UTF-8, in base 36, padded
+ * with 0 to 12 characters and cut to its last 12. The place is read as the save keeps it, so a row
+ * reads the same sum before and after its save. A saved `laid` is compared with it on every device,
+ * so how it is made changes only with its `v`: a sum of `v1` (no place) reads as changed once, and
+ * the note's answer writes the new one.
  */
 export function laidOf(
-  row: Pick<PanelRow, 'across' | 'up' | 'way' | 'form' | 'hold' | 'tilt' | 'low' | 'gap' | 'out'>,
+  row: Pick<
+    PanelRow,
+    'across' | 'up' | 'way' | 'form' | 'hold' | 'tilt' | 'low' | 'gap' | 'out' | 'at' | 'turnDeg'
+  >,
   panel: Pick<PanelFacts, 'lengthMm' | 'widthMm'> | undefined,
 ): string {
   const length = panel?.lengthMm ?? null;
@@ -208,8 +233,9 @@ export function laidOf(
       ? [Math.max(length, width), Math.min(length, width)]
       : [length, width];
   const mm = (side: number | null) => (side === null ? '' : String(Math.round(side)));
+  const at = savedPoint(row.at);
   const text = [
-    'v1',
+    'v2',
     `${row.across}x${row.up}`,
     row.way,
     row.form,
@@ -219,6 +245,8 @@ export function laidOf(
     String(Math.round(row.gap.metres * MM)),
     `${mm(long)}x${mm(short)}`,
     filledCells(row).join(','),
+    `${Math.round(at.east * CM)}x${Math.round(at.north * CM)}`,
+    String(Math.round(savedTurnDeg(row.turnDeg) * CM)),
   ].join('|');
   return fnv1a64(text).padStart(STEEL_LAID_LENGTH, '0').slice(-STEEL_LAID_LENGTH);
 }

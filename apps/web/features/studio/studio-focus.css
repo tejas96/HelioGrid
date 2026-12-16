@@ -83,9 +83,10 @@
   visibility: hidden;
 }
 
-/* A bare job pill's worded buttons stand as high as the foot's note, keeping their 44px target. */
+/* A bare job pill's worded buttons stand as high as the foot's note, keeping their 44px target; a pill
+   whose acts stand a whole finger tall says so with `--hg-studio-act` (`studio-canvas.css`). */
 .hg-studio .hg-studio-bar[data-kind="pill"] .hg-button {
-  block-size: var(--studio-bar);
+  block-size: var(--hg-studio-act, var(--studio-bar));
 }
 
 .hg-studio .hg-studio-bar[data-kind="pill"] .hg-button::before {

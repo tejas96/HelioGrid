@@ -19,6 +19,7 @@ import {
   type ViewPlace,
 } from '@heliogrid/domain';
 import { useMemo, useState } from 'react';
+import type { DesignChange } from './panels-commit';
 import { type SteelGuard, useSteelHeld } from './steel-held';
 import type { StudioPicture } from './studio-document-state';
 import { fitsSave } from './studio-document-wire';
@@ -97,8 +98,9 @@ export function drawOf(
 }
 
 /**
- * A person's change: shown and saved, refused where the reader may not edit. A roof moved whole
- * moves on the picture on screen alone (RFC "Lines go with the picture").
+ * A person's change: shown and saved, refused where the reader may not edit; held unsaved where it
+ * asks a question first, the step's own too (`asks`). A roof moved whole moves on the picture on screen
+ * alone (RFC "Lines go with the picture").
  */
 export function changeOf(
   editable: boolean,
@@ -110,8 +112,8 @@ export function changeOf(
   facts: RoofFacts,
   /** The steel's guard (`steel-held.ts`): new rows take steel; steel a hand changed is asked of first. */
   steel?: SteelGuard,
-): (next: History<StudioDocument>) => boolean {
-  return (next) => {
+): DesignChange {
+  return (next, asks) => {
     if (!editable || next === latest.current) return false;
     // What stands on a roof — a thing, a row of panels — rides with it in the same step
     // (`T-M05-003`, `T-M05-004`), so one Undo brings both back; a thing on the ground goes to its
@@ -121,9 +123,9 @@ export function changeOf(
       historyWithRiders(latest.current, historyWithPlacesKept(latest.current, next)),
       facts,
     );
-    const guarded = steel?.check(latest.current, ridden) ?? { kind: 'go', history: ridden };
+    const guarded = steel?.check(latest.current, ridden, asks) ?? { kind: 'go', history: ridden };
     if (guarded.kind === 'wait') return false;
-    const kept = guarded.kind === 'go' ? guarded.history : guarded.held.shown;
+    const kept = guarded.kind === 'held' ? guarded.held.shown : guarded.history;
     // Roofs and things each fit at their caps, but not both at once: a change whose save would pass
     // the api's size limit is refused here, for every step, and the bar says the design is full.
     if (!fitsSave(kept.present)) {
@@ -132,9 +134,10 @@ export function changeOf(
     }
     full(false);
     setHistory(kept);
-    // A change held for its question is shown, and saved only with the answer.
+    // A change held for its question is shown, and saved only with the answer; an Undo back to the
+    // design as saved saves nothing.
     if (guarded.kind === 'held') steel?.hold(guarded.held);
-    else queue.put(kept.present);
+    else if (guarded.kind === 'go') queue.put(kept.present);
     return true;
   };
 }
@@ -163,8 +166,9 @@ export function useStudioChanges(
 
 /**
  * A system value written in — the system's place on the scan: shown, and for an editor saved in one
- * quiet write; never an Undo step, and never saved for a reader. While a question about steel changed
- * by hand waits, it rides on the held change and is saved only with the answer (`steel-held.ts`).
+ * quiet write; never an Undo step, and never saved for a reader. While a held question waits — steel
+ * changed by hand, or a panel over a walkway — it rides on the held change and is saved only with the
+ * answer (`steel-held.ts`).
  */
 export function systemChangeOf(
   editable: boolean,

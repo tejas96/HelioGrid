@@ -76,6 +76,8 @@ export function useSteelAround(input: {
     open: here && foot?.kind === 'engineer',
     document,
     formats,
+    scene,
+    facts,
     weather: site.read,
     answer: own.answer,
     notes: own.notes,

@@ -1,10 +1,11 @@
-import { type GroundPoint, ringBox } from './ground';
+import { boxShared, type GroundPoint, ringBox } from './ground';
 import { distanceToSegment, pointInside } from './roof-shape';
 import { walkFloorStands } from './steel-walks-kinds';
 import {
   minus,
   moved,
   nearestOn,
+  nearOf,
   rightOf,
   samplesOf,
   sidesOf,
@@ -40,11 +41,15 @@ function floorRound(
   things: readonly WalkThing[],
 ) {
   if (!walkFloorStands(roof) || row.tall) return [];
-  const others = rows.filter((other) => other.on === row.on && other.id !== row.id);
+  // A floor point stands FLOOR_OUT_M off the row: only a row or a thing whose box comes that near holds it.
+  const others = nearOf(rows, row.ring, FLOOR_OUT_M).filter(
+    (other) => other.on === row.on && other.id !== row.id,
+  );
+  const near = nearOf(things, row.ring, FLOOR_OUT_M).filter((thing) => thing.on === row.on);
   const blocked = (at: GroundPoint) =>
     !pointInside(at, roof.ring) ||
     others.some((other) => pointInside(at, other.ring)) ||
-    things.some((thing) => thing.on === row.on && pointInside(at, thing.ring));
+    near.some((thing) => pointInside(at, thing.ring));
   return sidesOf(row.ring).flatMap(([a, b]) => {
     // The row's corners go round the right way or the left: step away from its middle either way.
     const out = rightOf(unit(minus(b, a)));
@@ -66,18 +71,31 @@ export interface RowReach {
   readonly inReach: number;
 }
 
-/** How far a corner stands from the nearest place a person may stand: a walkway's edge or the floor. */
-function farOf(
+/** A corner lies within `reachM` of a place a person may stand: a walkway's edge or the floor. */
+function reaches(
   at: GroundPoint,
   floor: readonly GroundPoint[],
   stands: readonly WalkStand[],
-): number {
-  let least = Number.POSITIVE_INFINITY;
-  for (const spot of floor)
-    least = Math.min(least, Math.hypot(at.east - spot.east, at.north - spot.north));
-  for (const stand of stands)
-    least = Math.min(least, Math.max(0, nearestOn(stand.line, at).off - stand.halfM));
-  return least;
+  reachM: number,
+): boolean {
+  return (
+    floor.some((spot) => Math.hypot(at.east - spot.east, at.north - spot.north) <= reachM) ||
+    stands.some((stand) => Math.max(0, nearestOn(stand.line, at).off - stand.halfM) <= reachM)
+  );
+}
+
+/** The floor a person may stand on round each row, by its id: it never changes with the walkways. */
+export type WalkFloors = ReadonlyMap<string, readonly GroundPoint[]>;
+
+/** The floor round each of the site's rows, worked out once for every count of reach that reads it. */
+export function walkFloorsOf(site: Pick<WalkSite, 'roofs' | 'rows' | 'things'>): WalkFloors {
+  const roofs = new Map(site.roofs.map((roof) => [roof.id, roof]));
+  return new Map(
+    site.rows.map((row) => {
+      const roof = roofs.get(row.on);
+      return [row.id, roof === undefined ? [] : floorRound(row, roof, site.rows, site.things)];
+    }),
+  );
 }
 
 /** Each row's panels, and how many of them lie in reach of the floor and the walkways given. */
@@ -85,25 +103,17 @@ export function walkReachOf(
   site: Pick<WalkSite, 'roofs' | 'rows' | 'things'>,
   stands: readonly WalkStand[],
   reachM: number,
+  floors: WalkFloors = walkFloorsOf(site),
 ): readonly RowReach[] {
-  const roofs = new Map(site.roofs.map((roof) => [roof.id, roof]));
   return site.rows.map((row) => {
-    const roof = roofs.get(row.on);
-    const floor = roof === undefined ? [] : floorRound(row, roof, site.rows, site.things);
+    const floor = floors.get(row.id) ?? [];
     const box = ringBox(row.ring, reachM + 2);
+    // A walkway's whole width is boxed, not its corners: a long one beside the row's middle reaches it.
     const near = stands.filter(
-      (stand) =>
-        stand.on === row.on &&
-        stand.line.some(
-          (p) =>
-            p.east >= box.west &&
-            p.east <= box.east &&
-            p.north >= box.south &&
-            p.north <= box.north,
-        ),
+      (stand) => stand.on === row.on && boxShared(box, ringBox(stand.line, stand.halfM)) !== null,
     );
     const inReach = row.panels.filter((corners) =>
-      corners.every((corner) => farOf(corner, floor, near) <= reachM),
+      corners.every((corner) => reaches(corner, floor, near, reachM)),
     ).length;
     return { row: row.id, panels: row.panels.length, inReach };
   });

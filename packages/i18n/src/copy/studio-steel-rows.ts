@@ -70,7 +70,8 @@ const BOLT = {
 } as const;
 
 const FEET = {
-  title: /*i18n*/ { id: 'Feet under the legs' },
+  /** The sheet's name; its one branch keeps it apart from the length unit "Feet" (`studio-length.ts`). */
+  title: /*i18n*/ { id: '{sheet, select, other {Feet}}' },
   block: /*i18n*/ { id: 'Blocks' },
   tied: /*i18n*/ { id: 'Tied blocks' },
   bolt: /*i18n*/ { id: 'Bolts' },
@@ -102,9 +103,7 @@ const LIST = {
   rows: /*i18n*/ {
     id: '{count, plural, one {# row and its numbers} other {# rows and their numbers}}',
   },
-  line: /*i18n*/ {
-    id: '{panels, plural, one {# panel} other {# panels}}, {legs, plural, one {# leg} other {# legs}}',
-  },
+  line: /*i18n*/ { id: '{panels, plural, one {# panel} other {# panels}}, {holds}' },
   changed: /*i18n*/ { id: '{line}, changed by you' },
   undo: /*i18n*/ { id: 'All automatic…' },
   ask: /*i18n*/ {
@@ -123,8 +122,8 @@ const LIST = {
   },
   noSteel: /*i18n*/ { id: 'No steel' },
   noRoof: /*i18n*/ { id: 'Rows' },
-  walkLater: /*i18n*/ { id: 'Its walkway waits: you said Not now' },
-  walkOffer: /*i18n*/ { id: 'Offer it' },
+  walkLater: /*i18n*/ { id: 'The walkways wait: you said Not now' },
+  walkOffer: /*i18n*/ { id: 'Offer them' },
 } as const;
 
 const SLOPE = {
@@ -139,7 +138,7 @@ const SLOPE = {
 } as const;
 
 const SPLIT = {
-  title: /*i18n*/ { id: 'Split the row at the slab joint?' },
+  title: /*i18n*/ { id: 'Split row {number} at the slab joint?' },
   why: /*i18n*/ {
     id: 'The two halves of the house move apart and back. No bar may cross. The two rows stand {apart} apart there.',
   },
@@ -185,7 +184,8 @@ export function studioSteelRowsWords(t: T) {
       change: (bolt: string) => t(BOLT.change, { bolt }),
     },
     feet: {
-      title: t(FEET.title),
+      /** The sheet's title, as the board's: "Feet", on *This foot* too, as *Legs* is on *This leg*. */
+      title: t(FEET.title, { sheet: 'feet' }),
       kind: { block: t(FEET.block), tied: t(FEET.tied), bolt: t(FEET.bolt) },
       blocksSay: t(FEET.blocksSay),
       tiedSay: (count: number) => t(FEET.tiedSay, { count }),
@@ -204,8 +204,9 @@ export function studioSteelRowsWords(t: T) {
     list: {
       title: t(LIST.title),
       rows: (count: number) => t(LIST.rows, { count }),
-      line: (panels: number, legs: number, changed: boolean): TranslatedText => {
-        const line = t(LIST.line, { panels, legs });
+      /** "3 panels, 17 rails": `holds` already in the reader's words, its legs, rails or brackets. */
+      line: (panels: number, holds: TranslatedText, changed: boolean): TranslatedText => {
+        const line = t(LIST.line, { panels, holds });
         return changed ? t(LIST.changed, { line }) : line;
       },
       undo: t(LIST.undo),
@@ -235,7 +236,7 @@ export function studioSteelRowsWords(t: T) {
       isLevel: t(SLOPE.isLevel),
     },
     split: {
-      title: t(SPLIT.title),
+      title: (number: number) => t(SPLIT.title, { number }),
       why: (apart: string) => t(SPLIT.why, { apart }),
       notHere: t(SPLIT.notHere),
       split: (first: number, second: number) => t(SPLIT.split, { first, second }),

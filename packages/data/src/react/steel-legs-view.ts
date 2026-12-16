@@ -95,16 +95,22 @@ export interface SteelShapeSheet {
   /** What a size typed of each shape is made of and graded, as the pack's own of it. */
   readonly like: Readonly<Record<LegShape, Pick<SteelSize, 'mat' | 'grade'>>>;
   readonly scope: PartScope;
-  /** What the switch offers for this part (`SIZED_SCOPES`): a purlin has no *This part*. */
+  /**
+   * What the switch offers for this part (`SIZED_SCOPES`): a purlin has no *This part*, and *All* stands
+   * only where it reaches more than the one row.
+   */
   readonly scopes: readonly PartScope[];
   /** The rows on the part's frame, and how many keep a size of their own for it. */
   readonly rows: number;
   readonly keep: number;
-  /** Kilos of steel more (or less) since the sheet opened; `null` while the maker has not answered. */
+  /**
+   * Kilos of steel more (or less) since the sheet opened, whole, or to a tenth under 10 kg; `null` while
+   * the maker has not answered.
+   */
   readonly kgMore: number | null;
 }
 
-/** A length of the height sheet, in metres, with its slider's ends: a sheet's length, as every sheet's. */
+/** A length of the height sheet, in metres: its slider's stretch and what may be typed. */
 export type SteelLegLength = SteelLengthView;
 
 /** The small side view of the height sheet, true to size: metres over the floor, from the front foot. */
@@ -135,6 +141,8 @@ export interface SteelHeightSheet {
   readonly sun: SteelHeightSun | null;
   readonly figure: SteelHeightFigure | null;
   readonly scope: Exclude<PartScope, 'part'>;
+  /** What the switch offers: *This row*, and *All* where it reaches more than the one row. */
+  readonly scopes: readonly PartScope[];
   /** The rows *All* changes: every one held and standing as this one does. */
   readonly rows: number;
 }

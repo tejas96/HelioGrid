@@ -2,13 +2,17 @@
 import type { SteadyStudio, SteelBarView, SteelPlace } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, Pressable, ShellGlyph, type ShellGlyphName, useFormat } from '@heliogrid/ui';
-import type { ReactNode } from 'react';
+import { type ReactNode, useRef } from 'react';
 import { useFlashOn } from '../hooks/use-flash-on';
 import { SteelSectionGlyph } from './StudioSteelArt';
+import { MORE_OPENER, type MoreStudio, StudioSteelMorePop, useMorePop } from './StudioSteelMore';
 import { StudioSteelPart } from './StudioSteelPart';
+import { Working } from './StudioSteelTile';
+import { holdsWord } from './steel-holds-word';
 
 interface BarFacts {
-  readonly studio: Pick<SteadyStudio, 'steel' | 'editing' | 'canUndo' | 'moves' | 'units'>;
+  readonly studio: Pick<SteadyStudio, 'steel' | 'editing' | 'canUndo' | 'moves' | 'units'> &
+    MoreStudio;
   readonly words: StudioCanvasWords;
   readonly phone: boolean;
   /** *Done*: back to the lead's designs, saved. */
@@ -29,6 +33,9 @@ function Place({
   count = 0,
   said,
   on,
+  open,
+  disabled = false,
+  className = '',
   onPress,
 }: {
   glyph: ShellGlyphName;
@@ -38,13 +45,23 @@ function Place({
   said?: string;
   /** A place that is a switch (*Sizes*): whether it is on; absent for a place that opens. */
   on?: boolean;
+  /** A place whose part opens over it (More on a laptop): whether that part stands open. */
+  open?: boolean;
+  /** Off for now, still in its place (Undo with nothing to take back). */
+  disabled?: boolean;
+  className?: string;
   onPress: () => void;
 }) {
+  const state = {
+    ...(on === undefined ? {} : { selected: on }),
+    ...(open === undefined ? {} : { expanded: open }),
+  };
   return (
     <Pressable
-      className="hg-steel-place"
+      className={`hg-steel-place ${className}`.trim()}
       accessibilityLabel={count > 0 && said !== undefined ? `${label}, ${said}` : label}
-      {...(on === undefined ? {} : { accessibilityState: { selected: on } })}
+      accessibilityState={state}
+      disabled={disabled}
       onPress={onPress}
     >
       <span className="hg-steel-place-glyph">
@@ -73,6 +90,7 @@ function SteelSaid({ bar, facts }: { bar: SteelBarView; facts: BarFacts }) {
       <span className="hg-steel-bar-name">{name}</span>
     </>
   );
+  const holds = holdsWord(bar, bar.frame, words.steel);
   const figure = (shown: string | null, short = false) =>
     shown === null ? <span className="hg-panel-bone" data-short={short} /> : <span>{shown}</span>;
   return (
@@ -91,12 +109,22 @@ function SteelSaid({ bar, facts }: { bar: SteelBarView; facts: BarFacts }) {
       )}
       <span
         className="hg-steel-bar-figures"
-        data-coming={bar.coming}
         data-flash={flashing.size > 0}
+        aria-busy={bar.coming}
         aria-live="polite"
       >
-        {figure(bar.legs === null ? null : words.steel.legs(bar.legs), true)}
-        {figure(bar.kg === null ? null : format.withUnit(Math.round(bar.kg), 'kg'))}
+        {/* Legs, or the rails of a frame lying on its roof: never "0 legs". */}
+        {bar.legs === null ? figure(null, true) : holds === null ? null : figure(holds)}
+        {/* Worked out again after a change: the last figures stand, never faded, the quiet ring beside
+            the kilos until the new ones are in. */}
+        {bar.kg === null ? (
+          figure(null)
+        ) : (
+          <span className="hg-steel-bar-kg">
+            {format.withUnit(Math.round(bar.kg), 'kg')}
+            {bar.coming ? <Working /> : null}
+          </span>
+        )}
         {phone
           ? null
           : figure(
@@ -111,19 +139,30 @@ function SteelSaid({ bar, facts }: { bar: SteelBarView; facts: BarFacts }) {
 
 /**
  * The Structure step at rest (`T-M05-005`, `M02`, `E13`): the steel in one line, its places, and one
- * blue button. A phone puts the places in a second row with Undo first, under the thumb; a laptop holds
- * it all in one line. A place shows once its screen is there: no control is dead (`F7-48`).
+ * blue button. A phone puts the places in a second row with Undo first, under the thumb — always there,
+ * off while there is nothing to take back; a laptop holds it all in one line, More opening over
+ * its own button. A place shows once its screen is there: no control is dead (`F7-48`). A reader who
+ * may only look has no Undo and no blue button: nothing of theirs is changed or saved (`E09`, `E10`);
+ * More then holds no orange count, since its notes wait on an editor to set them.
  */
 function SteelBar({ bar, facts }: { bar: SteelBarView; facts: BarFacts }) {
   const { studio, words, phone, onLeave } = facts;
   const { steel } = studio;
   const editable = studio.editing.kind === 'editor';
+  const moreOpen = steel.held?.kind === 'more';
+  const opener = useRef<HTMLSpanElement>(null);
+  const pop = useMorePop(moreOpen && !phone, steel.moves.close, opener);
   return (
     <span className="hg-steel-bar" data-phone={phone}>
       <SteelSaid bar={bar} facts={facts} />
       <span className="hg-steel-places">
         {phone && editable ? (
-          <Place glyph="undo" label={words.undo} onPress={studio.moves.undo} />
+          <Place
+            glyph="undo"
+            label={words.undo}
+            disabled={!studio.canUndo}
+            onPress={studio.moves.undo}
+          />
         ) : null}
         {steel.places.map((place) => (
           <Place
@@ -134,19 +173,26 @@ function SteelBar({ bar, facts }: { bar: SteelBarView; facts: BarFacts }) {
             onPress={() => steel.moves.openPlace(place)}
           />
         ))}
-        <Place
-          glyph="dots"
-          label={words.steel.place.more}
-          count={bar.notes}
-          said={words.steel.notesWaiting(bar.notes)}
-          onPress={steel.moves.openMore}
-        />
+        <span ref={opener} className="hg-steel-more-at">
+          <Place
+            glyph="dots"
+            label={words.steel.place.more}
+            count={editable ? bar.notes : 0}
+            said={words.steel.notesWaiting(bar.notes)}
+            className={MORE_OPENER}
+            {...(phone ? {} : { open: moreOpen })}
+            onPress={moreOpen ? steel.moves.close : steel.moves.openMore}
+          />
+        </span>
       </span>
-      <span className="hg-steel-next">
-        <Button variant="primary" size="md" onClick={onLeave}>
-          {words.steel.done}
-        </Button>
-      </span>
+      {editable ? (
+        <span className="hg-steel-next">
+          <Button variant="primary" size="md" onClick={onLeave}>
+            {words.steel.done}
+          </Button>
+        </span>
+      ) : null}
+      {moreOpen && !phone ? <StudioSteelMorePop studio={studio} words={words} panel={pop} /> : null}
     </span>
   );
 }
@@ -169,7 +215,9 @@ function SaidLine({ glyph, line, acts }: { glyph: ReactNode; line: string; acts:
  */
 export function StudioSteelBar(facts: BarFacts) {
   const { studio, words, onLeave } = facts;
-  const { bar, said, moves, editable, sizes } = studio.steel;
+  const { bar, said, moves, editable, sizes, held } = studio.steel;
+  // On a phone More is a sheet that holds the foot by itself (`StudioSteelFoot`).
+  if (facts.phone && held?.kind === 'more') return null;
   // A part picked on the steel stands in the bar's own place (`M06`).
   const part = sizes?.part ?? null;
   if (bar !== null && part !== null)

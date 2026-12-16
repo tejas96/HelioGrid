@@ -5,7 +5,7 @@ import { legsOf, type MarkedLeg } from './steel-legs-of';
 import type { SteelScreenOf } from './steel-pick';
 
 /**
- * A finger on an empty bay of the steel (`T-M05-005`, §13): the space between two lines of legs along
+ * A finger on an empty bay of the steel (`T-M05-005`): the space between two lines of legs along
  * a row with no brace in it, seen on the screen between the two legs from foot to top. A tap there puts
  * a brace in that bay.
  */
@@ -60,7 +60,7 @@ function baysOf(made: SteelPartsDrawn, row: SteelPartsDrawn['rows'][number]) {
   });
 }
 
-/** The empty bay a tap lands in, on any table's front or back legs; `null` with none. */
+/** The empty bay a tap lands in, on any line of a table's legs — front, back or middle; `null` with none. */
 export function steelBayTapped(
   made: SteelPartsDrawn,
   screenOf: SteelScreenOf,

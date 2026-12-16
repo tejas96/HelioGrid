@@ -177,6 +177,7 @@ export {
   type SetbackByEdge,
   type SetbackMeasure,
 } from './roof-facts';
+export { sameContent } from './same-content';
 export {
   type FamilyCoverage,
   isBrandFaceRun,

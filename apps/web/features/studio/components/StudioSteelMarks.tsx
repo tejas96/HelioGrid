@@ -6,18 +6,10 @@ import {
   useViewCalm,
   type WorldPoint,
 } from '@heliogrid/data/react';
-import {
-  type SteelScreenOf,
-  steelBayTapped,
-  steelPartsNear,
-  steelPartTapped,
-  steelRodTapped,
-} from '@heliogrid/data/react/studio';
-import type { ScreenBox, ScreenProjector } from '@heliogrid/domain';
+import type { CameraPose, ScreenBox, ScreenProjector } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Pressable, useFormat } from '@heliogrid/ui';
 import {
-  type RefObject,
   useEffect,
   useImperativeHandle,
   useInsertionEffect,
@@ -36,76 +28,41 @@ import {
   sizeMovedOf,
   worldOnScreen,
 } from './steel-marks-lines';
-import { markWidthReader, sizeSayOf } from './steel-marks-say';
+import { type MarkMeasure, markMeasureOf, sizeSayOf } from './steel-marks-say';
+import { type SizesHeld, steelTapped } from './steel-marks-tap';
 
 /**
- * The sizes on the steel (`T-M05-005`, §9, `M03`–`M06`, `E19`): marks over the 3D, placed on the screen
+ * The sizes on the steel (`T-M05-005`, `M03`–`M06`, `E19`): marks over the 3D, placed on the screen
  * by the studio's one rule, never on each other, on a button or off the screen. While the view moves
  * they keep their place on the steel and none is added; once it stops they settle again, with a fade
  * (none with less motion). A tap on one opens its number or picks its part. A tap on the steel itself
- * picks the nearest bar within a finger (§14 row 122).
+ * picks the nearest bar within a finger.
  */
-
-/** What the scene hands the marks each frame it draws, and a tap on the map. */
-export interface SteelMarksHandle {
-  /** Where the world falls on the screen now, the screen's size, and where the eye stands and looks. */
-  frame(
-    screen: ScreenProjector,
-    size: { readonly width: number; readonly height: number },
-    eye: { readonly x: number; readonly y: number; readonly z: number },
-    turn: { readonly x: number; readonly y: number; readonly z: number; readonly w: number },
-  ): void;
-  /** A tap on the map that no mark took: the steel's while its step is in hand. */
-  tapAt(clientX: number, clientY: number): boolean;
-}
-
-/** The marks' own part of the scene's props: the handle the scene feeds. */
-interface SizesHeld {
-  readonly handle: RefObject<SteelMarksHandle | null>;
-}
-
-/** A tap on the map: the steel's first, in the Structure step; else the map's own. */
-export const steelTapFirst =
-  ({ handle }: SizesHeld, mapTap: (x: number, y: number) => void) =>
-  (x: number, y: number) => {
-    if (handle.current?.tapAt(x, y) !== true) mapTap(x, y);
-  };
-
-/**
- * A tap on the steel: a lightning rod opens on its own foot; else the part within a finger is picked —
- * a bar or a long bar's join, the next one under it on a second tap; else, with nothing picked, an empty
- * bay takes a brace; else the picked part is let go.
- */
-function steelTapped(
-  steel: StudioScreen['steel'],
-  drawn: StudioScreen['steelDrawn'],
-  screenOf: SteelScreenOf,
-  at: { readonly x: number; readonly y: number },
-): void {
-  const { made } = drawn;
-  const rod = steelRodTapped(drawn.rods, screenOf, at);
-  if (rod !== null) {
-    steel.hand.moves.openRod(rod);
-    return;
-  }
-  if (made === null) return;
-  const part = steelPartTapped(steelPartsNear(made, screenOf, at), steel.sizes?.part?.pick ?? null);
-  const loose = part === null && steel.editable && steel.sizes?.part == null;
-  const bay = loose ? steelBayTapped(made, screenOf, at) : null;
-  if (bay !== null) steel.hand.moves.braceAt(bay.table, bay.line);
-  else steel.moves.pickPart(part);
-}
 
 const NONE: readonly SizeLaid[] = [];
 /** The eye's stand, to the mm and the thousandth: a frame drawn for anything else moves no mark. */
 const STAND_DIGITS = 3;
+/** The lens, finer: a view's middle gliding a pixel moves its numbers by about a thousandth. */
+const LENS_DIGITS = 6;
+
+/**
+ * Where the view stands, as one word: the eye, its turn, the lens and the screen. The lens counts: a sheet
+ * sliding in or a bar growing glides the view's middle by the lens alone (`useGlidingMiddle`), with the
+ * camera still, and the marks must go with the steel then too.
+ */
+function standOf(pose: CameraPose, size: { readonly width: number; readonly height: number }) {
+  const { position: at, quaternion: turn } = pose;
+  const stand = [at.x, at.y, at.z, turn.x, turn.y, turn.z, turn.w, size.width, size.height];
+  const lens = Array.from(pose.projection, (n) => n.toFixed(LENS_DIGITS));
+  return [...stand.map((n) => n.toFixed(STAND_DIGITS)), ...lens].join('|');
+}
 
 type SteelMarksStudio = Pick<StudioScreen, 'steel' | 'steelDrawn' | 'units' | 'view'>;
 
 /** Where a mark stands, as one word: a mark at a new place fades in. */
 const placeOf = (one: SizeLaid): string => `${one.box.x},${one.box.y}`;
 
-/** One mark: its words, and a press on it where it has an act — a whole finger tall (§13). */
+/** One mark: its words, and a press on it where it has an act — a whole finger tall. */
 function Mark({
   one,
   fresh,
@@ -204,22 +161,26 @@ export function StudioSteelMarks({
     eye: { readonly x: number; readonly y: number; readonly z: number };
     stand: string;
   }>({ screen: null, size: { width: 0, height: 0 }, eye: { x: 0, y: 0, z: 0 }, stand: '' });
-  const widthOf = useRef<((text: string) => number) | null>(null);
+  const measure = useRef<MarkMeasure | null>(null);
 
   /** Lay the marks again for the view as it stands now. */
   const lay = () => {
     const { screen, size, eye } = seen.current;
     const marks = (() => {
       if (view === null || screen === null) return NONE;
-      widthOf.current ??= markWidthReader(layer.current);
+      measure.current = markMeasureOf(layer.current, measure.current);
+      const { widthOf, tall } = measure.current;
       const onScreen = worldOnScreen(screen);
       const screenOf = (point: WorldPoint) => {
         const at = onScreen(point);
         const far = Math.hypot(point[0] - eye.x, point[2] - eye.y, -point[1] - eye.z);
         return at === null ? null : { ...at, far };
       };
-      const room = { w: size.width, h: size.height, keep: kept, phone };
-      return steelSizesLaid(view, screenOf, room, say, widthOf.current);
+      const room = {
+        ...{ w: size.width, h: size.height, keep: kept, phone },
+        ...(tall === null ? {} : { markH: tall }),
+      };
+      return steelSizesLaid(view, screenOf, room, say, widthOf);
     })();
     setLaid((now) =>
       now.marks.length === 0 && marks.length === 0
@@ -247,12 +208,10 @@ export function StudioSteelMarks({
   useImperativeHandle(
     sizes.handle,
     () => ({
-      frame(screen, size, eye, turn) {
-        const stand = [eye.x, eye.y, eye.z, turn.x, turn.y, turn.z, turn.w, size.width, size.height]
-          .map((n) => n.toFixed(STAND_DIGITS))
-          .join('|');
+      frame(screen, size, pose) {
+        const stand = standOf(pose, size);
         const moved = stand !== seen.current.stand;
-        seen.current = { screen, size, eye, stand };
+        seen.current = { screen, size, eye: pose.position, stand };
         if (!moved) return;
         latest.current.follow();
         latest.current.moved();

@@ -9,7 +9,7 @@ import {
   type StudioSteel,
   steelNotesOf,
 } from '@heliogrid/domain';
-import { roofMaterialLike, type SteelAnswer } from '@heliogrid/domain/studio-kernel';
+import { roofMaterialLike, type SteelAnswer, tableRailsOf } from '@heliogrid/domain/studio-kernel';
 import type { SteelBarView, SteelShown } from './steel-screen-view';
 import type { SteelGot } from './use-steel-reads';
 
@@ -21,6 +21,8 @@ import type { SteelGot } from './use-steel-reads';
 /** What a screen reads of one made steel. */
 export interface SteelFigures {
   readonly legs: number;
+  /** The rails of the frames that lie on their roof: what such a steel is counted by, having no legs. */
+  readonly rails: number;
   /** Steel and aluminium, small parts in. */
   readonly kg: number;
   /** Whole bars to buy. */
@@ -45,7 +47,7 @@ function legNotes(answer: SteelAnswer) {
   for (const table of answer.made.rows) {
     for (const note of table.notes) {
       if (note.kind === 'moved') moved += 1;
-      else if (note.kind === 'stuck') stuck += 1;
+      else if (note.kind === 'stuck') stuck += note.legs;
       else if (note.kind === 'not_made') notMade += table.rows.length;
     }
   }
@@ -63,6 +65,7 @@ export function steelFiguresOf(
   if (got === undefined || got === 'failed') return null;
   const { list } = got;
   const legs = got.made.rows.reduce((sum, table) => sum + table.legs, 0);
+  const rails = got.made.rows.reduce((sum, table) => sum + tableRailsOf(got.made, table), 0);
   const kg = list === null ? 0 : list.kg.steel + list.kg.aluminium;
   const bars = list === null ? 0 : list.sections.reduce((sum, section) => sum + section.bars, 0);
   const counts = legNotes(got);
@@ -79,7 +82,7 @@ export function steelFiguresOf(
     notMade: counts.notMade + Math.max(0, panelRows - steel.rows.length),
     ...(tied === null ? {} : { tied }),
   });
-  return { legs, kg, bars, notes };
+  return { legs, rails, kg, bars, notes };
 }
 
 /** How many panels the design holds. */
@@ -152,6 +155,7 @@ export function steelBarOf(
   return {
     ...frameNamed(document, steel),
     legs: figures?.legs ?? null,
+    rails: figures?.rails ?? null,
     kg: figures?.kg ?? null,
     bars: figures?.bars ?? null,
     barM: steel.frames[0]?.barM.metres ?? 0,

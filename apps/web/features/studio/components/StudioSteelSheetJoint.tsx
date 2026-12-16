@@ -63,10 +63,12 @@ function BoltOpen({
         step={1}
         unit=""
         digits={0}
+        precision={0}
         shownAs={(n) => format.number(n)}
         disabled={!editable}
         typeIt={words.typeIt(own.count)}
         slideIt={words.slideIt(own.count)}
+        done={words.steel.marks.done}
         onSet={(n) => {
           if (n !== bolt.n) set({ n });
         }}

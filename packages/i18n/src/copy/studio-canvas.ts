@@ -35,6 +35,7 @@ const CANVAS = {
   saved: /*i18n*/ { id: 'Saved' },
   saving: /*i18n*/ { id: 'Saving' },
   offline: /*i18n*/ { id: 'No connection · not saved' },
+  offlineGoOn: /*i18n*/ { id: 'No connection. Not saved yet, you can go on.' },
   leaveUnsaved: /*i18n*/ {
     id: 'Your last change is not saved yet. If you leave now, it is lost.',
   },
@@ -127,6 +128,7 @@ export function studioCanvasWords(t: T) {
     saved: t(CANVAS.saved),
     saving: t(CANVAS.saving),
     offline: t(CANVAS.offline),
+    offlineGoOn: t(CANVAS.offlineGoOn),
     leaveUnsaved: t(CANVAS.leaveUnsaved),
     failed: t(CANVAS.failed),
     tryAgain: t(CANVAS.tryAgain),

@@ -14,8 +14,8 @@ export const OBJECT_TRIANGLES_MAX = 300_000;
 /** What a design's panels may take of that, however many they are (`StudioPanelRows`). */
 export const PANELS_DRAW_COST: ObjectDrawCost = { calls: 10, triangles: 100_000 };
 /**
- * What the steel under them may take (`T-M05-005`, §12): a draw for each of at most 10 sections and 6
- * kinds of small part, and the plain boxes; its true shapes stop at `STEEL_DRAW.trueTriangles`.
+ * What the steel under them may take (`T-M05-005`): a draw for each of at most 10 sections and 5
+ * kinds of small part, and the plain boxes; its triangles stop at `STEEL_DRAW.trueTriangles`.
  */
 export const STEEL_DRAW_COST: ObjectDrawCost = { calls: 17, triangles: 115_000 };
 const NO_PANELS: ObjectDrawCost = { calls: 0, triangles: 0 };

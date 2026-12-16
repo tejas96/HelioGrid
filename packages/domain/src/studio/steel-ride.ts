@@ -1,8 +1,9 @@
 import type { StudioDocument } from './document';
 import type { GroundPoint } from './ground';
 import { roofMovesOf } from './objects-ride';
+import type { PanelRow } from './panels';
 import { sizedMoveOn } from './panels-ride';
-import type { StudioSteel } from './steel';
+import { laidOf, type StudioSteel } from './steel';
 import { steelPlaced } from './steel-places';
 
 /**
@@ -16,6 +17,32 @@ import { steelPlaced } from './steel-places';
 const rowsOf = (document: StudioDocument) => document.panels?.rows ?? [];
 
 /**
+ * The design with each steel row that was in step with its panels before its roof carried them in
+ * step after: the roof moved the row, not a person, so the Structure step does not name it (`laid`
+ * holds the row's place). A row out of step before keeps its old sum, to be named still.
+ */
+export function steelKeptInStep(before: StudioDocument, after: StudioDocument): StudioDocument {
+  const { steel } = after;
+  if (steel === undefined || before.panels === after.panels) return after;
+  const kinds = [...(before.panels?.kinds ?? []), ...(after.panels?.kinds ?? [])];
+  const specOf = new Map(kinds.map((kind) => [kind.id, kind.spec]));
+  const sumOf = (row: PanelRow) => laidOf(row, specOf.get(row.kind));
+  const was = new Map(rowsOf(before).map((row) => [row.id, row]));
+  const now = new Map(rowsOf(after).map((row) => [row.id, row]));
+  let changed = false;
+  const rows = steel.rows.map((own) => {
+    const row = was.get(own.row);
+    const moved = now.get(own.row);
+    if (row === undefined || moved === undefined || own.laid !== sumOf(row)) return own;
+    const laid = sumOf(moved);
+    if (laid === own.laid) return own;
+    changed = true;
+    return { ...own, laid };
+  });
+  return changed ? { ...after, steel: { ...steel, rows } } : after;
+}
+
+/**
  * The design after a change, its steel gone with each roof that moved whole, after the panels
  * (`withRiders`). A change that placed the steel itself is left as it is.
  */
@@ -24,7 +51,8 @@ export function steelRiding(before: StudioDocument, after: StudioDocument): Stud
   if (steel === undefined || steel !== before.steel || before.roofs === after.roofs) return after;
   const moves = roofMovesOf(before, after);
   if (moves.size === 0) return after;
-  return { ...after, steel: steelPlaced(steel, rowsOf(after), (id) => moves.get(id)) };
+  const ridden = { ...after, steel: steelPlaced(steel, rowsOf(after), (id) => moves.get(id)) };
+  return steelKeptInStep(before, ridden);
 }
 
 /** The design with the steel places of `roofs` stretched with them (a first true length). */

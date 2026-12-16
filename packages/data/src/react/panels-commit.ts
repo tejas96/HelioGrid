@@ -5,9 +5,20 @@ import {
   type StudioDocument,
   steelReadable,
 } from '@heliogrid/domain';
+import type { SteelBayQuestion } from './steel-held';
 
-/** One change of the design; `false` where it was refused: a reader, the save's size, a limit. */
-export type PanelsCommit = (make: (now: StudioDocument) => StudioDocument | null) => boolean;
+/**
+ * One change of the design; `false` where it was refused: a reader, the save's size, a limit, a
+ * question still waiting. `asks`: a question the step asks of the change itself — it is shown, and
+ * saved only with its answer (`steel-held.ts`).
+ */
+export type PanelsCommit = (
+  make: (now: StudioDocument) => StudioDocument | null,
+  asks?: SteelBayQuestion,
+) => boolean;
+
+/** A person's change of the whole design, with the question the step asks of it itself, if any. */
+export type DesignChange = (next: History<StudioDocument>, asks?: SteelBayQuestion) => boolean;
 
 /** The part of the design a step changes: the Panels step's panels, the Structure step's steel. */
 type StepPart = 'panels' | 'steel';
@@ -30,18 +41,18 @@ export const panelsCommitOf =
   (
     context: {
       readonly latest: { readonly current: History<StudioDocument> | null };
-      readonly change: (next: History<StudioDocument>) => boolean;
+      readonly change: DesignChange;
       /** A change past a limit of the design: it is full. */
       readonly setFull: (full: boolean) => void;
     },
     part: StepPart = 'panels',
   ): PanelsCommit =>
-  (make) => {
+  (make, asks) => {
     const at = context.latest.current;
     if (at === null) return false;
     const made = make(at.present);
     const next = made !== null && panelsReadable(made) && steelReadable(made) ? made : null;
     context.setFull(next === null);
     if (next === null || next === at.present) return false;
-    return sameSeen(at.present, next, part) || context.change(historyAfter(at, next));
+    return sameSeen(at.present, next, part) || context.change(historyAfter(at, next), asks);
   };

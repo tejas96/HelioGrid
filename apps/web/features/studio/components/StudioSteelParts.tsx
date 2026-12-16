@@ -1,6 +1,12 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { SteelPartLine, SteelPartsView, SteelPrice } from '@heliogrid/data/react';
+import type {
+  SteelPartLine,
+  SteelPartsView,
+  SteelPrice,
+  SteelWalkPartLine,
+} from '@heliogrid/data/react';
+import type { MeasurementSystem } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
 import type { Ref } from 'react';
@@ -8,70 +14,61 @@ import type { Ref } from 'react';
 type PartsWords = StudioCanvasWords['steel']['parts'];
 type Format = ReturnType<typeof useFormat>;
 
-/** How finely each unit is written: a cubic metre of concrete to a hundredth, metres to a tenth. */
-const FRACTION: Readonly<Record<NonNullable<SteelPartLine['unit']>, number>> = {
-  m: 1,
+/** How finely each unit is written: a cubic metre of concrete to a hundredth, the rest to a tenth. */
+const FRACTION: Readonly<Record<Exclude<NonNullable<SteelPartLine['unit']>, 'm'>, number>> = {
   'm²': 1,
   'm³': 2,
   L: 1,
 };
 const PERCENT = 100;
 
-/** A line's count in the reader's format, its unit beside it where it has one. */
-function countOf(line: SteelPartLine, format: Format, words: PartsWords): string {
+/**
+ * A line's count in the reader's format, its unit beside it where it has one; How it is built's too. A
+ * length is the steel's own, in the reader's m or ft.
+ */
+export function countOf(
+  line: SteelPartLine,
+  format: Format,
+  words: PartsWords,
+  units: MeasurementSystem,
+): string {
   if (line.count === null) return words.notTyped;
   if (line.unit === null) return format.number(line.count);
+  if (line.unit === 'm') return format.steelLength(line.count, units);
   return format.withUnit(line.count, line.unit, { maximumFractionDigits: FRACTION[line.unit] });
 }
 
-type WalkPart = Parameters<PartsWords['walkPart']>[0];
-/** A walkway's parts in the order a yard reads them; lengths in metres, the rest counted. */
-const WALK_PARTS: readonly WalkPart[] = [
-  'metres',
-  'gratings',
-  'stringerBars',
-  'brackets',
-  'posts',
-  'hangers',
-  'shortRails',
-  'screws',
-  'clamps',
-  'hookBolts',
-  'clips',
-  'steps',
-  'railM',
-  'railPosts',
-  'toeM',
-  'gates',
-  'ladders',
-  'stairs',
-  'bridges',
-  'kg',
-];
-const WALK_METRES: ReadonlySet<WalkPart> = new Set(['metres', 'railM', 'toeM']);
+/** A walkway's part in the reader's format: kilos whole, a length as the steel's, the rest counted. */
+function walkFigure(line: SteelWalkPartLine, format: Format, units: MeasurementSystem): string {
+  if (line.unit === 'kg') return format.withUnit(Math.round(line.count), 'kg');
+  if (line.unit === 'm') return format.steelLength(line.count, units);
+  return format.number(line.count);
+}
 
-/** Each walkway's own parts, by its number: only what it has (`T-M05-005`, §7.6). */
-function PartsWalks({ walks, words }: { walks: SteelPartsView['walks']; words: PartsWords }) {
+/** Each walkway's own parts, by its number: only what it has (`T-M05-005`). */
+function PartsWalks({
+  walks,
+  words,
+  units,
+}: {
+  walks: SteelPartsView['walks'];
+  words: PartsWords;
+  units: MeasurementSystem;
+}) {
   const format = useFormat();
   if (walks.length === 0) return null;
-  const figure = (part: WalkPart, value: number) =>
-    part === 'kg'
-      ? format.withUnit(Math.round(value), 'kg')
-      : WALK_METRES.has(part)
-        ? format.withUnit(value, 'm', { maximumFractionDigits: 1 })
-        : format.number(value);
   return (
     <section className="hg-steel-parts-group" aria-label={words.walks}>
       <h3 className="hg-steel-more-head">{words.walks}</h3>
-      {walks.map(({ number, count }) => (
+      {walks.map(({ number, lines }) => (
         <ul key={number} className="hg-steel-parts" aria-label={words.walk(number)}>
           <li className="hg-steel-part">
             <b className="hg-steel-part-name">{words.walk(number)}</b>
           </li>
-          {WALK_PARTS.filter((part) => count[part] > 0).map((part) => (
-            <li key={part} className="hg-steel-part">
-              <span className="hg-steel-part-name">{words.walkPart(part)}</span>
-              <span className="hg-steel-part-count">{figure(part, count[part])}</span>
+          {lines.map((line) => (
+            <li key={line.part} className="hg-steel-part">
+              <span className="hg-steel-part-name">{words.walkPart(line.part)}</span>
+              <span className="hg-steel-part-count">{walkFigure(line, format, units)}</span>
             </li>
           ))}
         </ul>
@@ -103,6 +100,9 @@ function PriceFigure({
   const format = useFormat();
   switch (price.kind) {
     case 'priced':
+      // Each to the smallest coin (paise for INR) only where it has some, never rounded: a whole sum
+      // reads "₹95,990", not ".00". The rate is a figure of its own, in the words under the sum, not a
+      // column beside it.
       return (
         <Figure
           value={format.moneyPlain(price.amount)}
@@ -149,14 +149,16 @@ function PriceFigure({
 function Figures({
   parts,
   words,
+  units,
   again,
 }: {
   parts: SteelPartsView;
   words: PartsWords;
+  units: MeasurementSystem;
   again: TranslatedText;
 }) {
   const format = useFormat();
-  const bar = format.withUnit(parts.barM, 'm');
+  const bar = format.steelLength(parts.barM, units);
   return (
     <div className="hg-steel-figures" data-priced={parts.price !== null}>
       <Figure value={format.withUnit(Math.round(parts.kg), 'kg')} said={words.inFrames} />
@@ -181,12 +183,14 @@ function Figures({
 export function StudioSteelParts({
   parts,
   words,
+  units,
   onClose,
   footRef,
 }: {
   /** `null` while the parts are counted. */
   parts: SteelPartsView | null;
   words: StudioCanvasWords;
+  units: MeasurementSystem;
   onClose: () => void;
   footRef: Ref<HTMLElement> | null;
 }) {
@@ -214,7 +218,7 @@ export function StudioSteelParts({
           </div>
         ) : (
           <>
-            <Figures parts={parts} words={own} again={words.steel.retry} />
+            <Figures parts={parts} words={own} units={units} again={words.steel.retry} />
             {parts.groups.map(({ group, lines }) => (
               <section key={group} className="hg-steel-parts-group" aria-label={own.group(group)}>
                 <h3 className="hg-steel-more-head">{own.group(group)}</h3>
@@ -228,14 +232,14 @@ export function StudioSteelParts({
                         )}
                       </span>
                       <span className="hg-steel-part-count" data-said={line.count === null}>
-                        {countOf(line, format, own)}
+                        {countOf(line, format, own, units)}
                       </span>
                     </li>
                   ))}
                 </ul>
               </section>
             ))}
-            <PartsWalks walks={parts.walks} words={own} />
+            <PartsWalks walks={parts.walks} words={own} units={units} />
           </>
         )}
         <p className="hg-panels-line hg-steel-disclaimer">

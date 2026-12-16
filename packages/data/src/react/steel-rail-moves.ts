@@ -19,7 +19,7 @@ export function steelRailMoves(context: {
     if (now !== null) commit((at) => steelRailSpacingSet(at, now.frame, change, facts.rules));
   };
   return {
-    openRails: (pick) => dispatch({ type: 'open_rails', pick }),
+    openRails: (pick) => dispatch({ type: 'open_rails', pick, from: null }),
     railMiddle: (metres) => set({ everyM: metres }),
     railEdges: (metres) => set({ edgeM: metres }),
     railSame: () => set({ edgeM: null }),

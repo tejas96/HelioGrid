@@ -26,7 +26,7 @@ const DISTANCE_MIN = 4;
 const NEAR_SHARE = 0.3;
 /**
  * In the Structure step the camera comes this near, whatever the picture's sharpness: a person looks
- * at a bar of steel there, not at the picture (`T-M05-005`, §12).
+ * at a bar of steel there, not at the picture (`T-M05-005`).
  */
 const STEEL_DISTANCE_MIN = 0.6;
 /**

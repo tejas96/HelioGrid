@@ -29,7 +29,13 @@ export {
 } from './steel-faults';
 export { type SteelFootLoad, type SteelTableLoad, steelFeetOf } from './steel-feet';
 export { type HoleSide, type SteelHole, steelHolesOf } from './steel-holes';
-export { type SteelTapStarts, steelTapped } from './steel-kernel-taps';
+export {
+  type SteelTapGrid,
+  type SteelTapLine,
+  type SteelTapLines,
+  steelTapLinesOf,
+} from './steel-kernel-tap-lines';
+export { type SteelTapped, steelTapped } from './steel-kernel-taps';
 export {
   barKg,
   CLEAT_M,
@@ -39,8 +45,9 @@ export {
   spotKg,
   steelListOf,
 } from './steel-list';
+export { tableRailsOf, tablesKgOf } from './steel-list-table';
 export * from './steel-maker';
-export { steelMadeOf } from './steel-maker-all';
+export { type SteelOverEnd, steelLowestEndsOf, steelMadeOf } from './steel-maker-all';
 export { type SteelAnswer, type SteelAsk, steelAnswerOf } from './steel-maker-answer';
 export { steelAsksOf } from './steel-maker-asks';
 export type { TableMade } from './steel-maker-frame';

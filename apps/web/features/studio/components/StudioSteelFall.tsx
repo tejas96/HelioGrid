@@ -1,5 +1,5 @@
 'use client';
-import type { SteelDrawn } from '@heliogrid/data/react';
+import { STEEL_FALL_ARROW_M, type SteelDrawn } from '@heliogrid/data/react';
 import type { ThemePalette } from '@heliogrid/theme';
 import { Line } from '@react-three/drei';
 import { memo, useMemo } from 'react';
@@ -7,16 +7,16 @@ import { useFallHeld } from '../hooks/steel-fall-held';
 import { type ScenePoint, sceneAt } from './scene-point';
 
 /**
- * The floor's fall in the Structure step (`T-M05-005`, `E03`): small arrows on the floor toward the
+ * The floor's fall in the Structure step (`T-M05-005`, `E03`): arrows on the floor toward the
  * drains, or the way a person turned; never over the panels' glass. While the fall sheet's arrow
  * slider moves, its roof's arrows turn with it.
  */
 
-/** An arrow this long, its head this long and this far off its line. */
-const ARROW_M = 0.9;
-const HEAD_M = 0.25;
-const HEAD_DEG = 28;
-const LINE_PX = 2;
+/** An arrow's head this long and this far off its line, and its stroke this wide. */
+const ARROW_M = STEEL_FALL_ARROW_M;
+const HEAD_M = 0.55;
+const HEAD_DEG = 30;
+const LINE_PX = 3;
 const HALF_TURN_DEG = 180;
 const RADIANS = Math.PI / HALF_TURN_DEG;
 

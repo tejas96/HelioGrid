@@ -5,7 +5,6 @@ import {
   type RoofScene,
   type SteelStepEvent,
   type SteelWalk,
-  type StructureFoot,
   type StudioDocument,
   type WalkCount,
   type WalkId,
@@ -20,18 +19,20 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PanelsCommit } from './panels-commit';
 import { useSameData, useSameFields } from './same-data';
 import { useStableMoves } from './stable-moves';
+import {
+  firstOfferStands,
+  offersOwnFoot,
+  type WalksAt,
+  walksGatesOf,
+  walksWaitOn,
+} from './steel-walks-gates';
+import { type WalksLine, walksLineOf } from './steel-walks-line';
 import { WALKS_PAGE_START, type WalksPage, walksMovesOf } from './steel-walks-moves';
 import type { WalksMovesContext } from './steel-walks-page';
-import { walkNumberOf, walksLineOf } from './steel-walks-shown';
+import { walkNumberOf } from './steel-walks-shown';
 import { walkLoadsOf, walkSiteOf } from './steel-walks-site-of';
 import { drawnDraftOf, snapOf } from './steel-walks-snap';
-import type {
-  WalkCounted,
-  WalksDrawn,
-  WalksLine,
-  WalksScreen,
-  WalksSheet,
-} from './steel-walks-view';
+import type { WalkCounted, WalksDrawn, WalksScreen, WalksSheet } from './steel-walks-view';
 import { useWalksViews } from './use-steel-walks-views';
 
 /**
@@ -41,31 +42,16 @@ import { useWalksViews } from './use-steel-walks-views';
  * only while they are needed.
  */
 
-/** A first offer stands by itself only where no one may walk without a walkway. */
-const FIRST_LOOKS = new Set(['sheet', 'cover', 'fragile', 'tall', 'tiles']);
-
-/** The first offer is asked: the step at rest for a person who may change it, steel and no walkway, not put aside. */
-const firstAskedOf = (open: boolean, document: StudioDocument | null, declined: boolean): boolean =>
-  open && document?.steel !== undefined && document.steel.walks.length === 0 && !declined;
-
-/** The offer holds the foot by itself: paths to offer, on a roof no one may walk without one. */
-const offersOwnFoot = (offers: WalkOffers | null): boolean =>
-  offers !== null && offers.offers.length > 0 && FIRST_LOOKS.has(offers.look);
-
-export interface WalksInput {
-  readonly here: boolean;
-  readonly editable: boolean;
-  readonly foot: StructureFoot | null;
+export interface WalksInput extends WalksAt {
   readonly dispatch: (event: SteelStepEvent) => void;
-  readonly document: StudioDocument | null;
   readonly commit: PanelsCommit;
+  /** A quiet write: the first offer put off is kept, never an Undo step. */
+  readonly keep: WalksMovesContext['keep'];
   readonly facts: RoofFacts;
   readonly formats: FormatPack;
   readonly scene: RoofScene;
   readonly latitude: number;
   readonly made: SteelMade | null;
-  /** The card stands: nothing else is offered over it. */
-  readonly cardShown: boolean;
 }
 
 /** The walkways' counts, each by its id, and their faults. */
@@ -176,34 +162,12 @@ function useWalkMoves(c: {
         line: c.line,
         editable: c.editable,
       },
+      keep: input.keep,
       drawnDraft: (on, points) =>
         site === null ? null : drawnDraftOf({ site, on, points, facts, use }),
       snapped: (on, at, before) => snap?.(on, at, before) ?? at,
     }),
   );
-}
-
-/** The tall rows whose walkway offer waits under All steel. */
-const tallRowsOf = (site: WalkSite | null): readonly string[] =>
-  (site?.rows ?? []).filter((row) => row.tall).map((row) => row.id);
-const NO_ROWS: readonly string[] = [];
-
-/** When the walkways are read, offered and shown: their foot open, the step at rest, the first offer asked. */
-function gatesOf(input: WalksInput, page: WalksPage) {
-  const { here, editable, document } = input;
-  const steel = document?.steel;
-  const footOpen = here && input.foot?.kind === 'walks';
-  const atRest = here && input.foot === null && !input.cardShown;
-  const firstAsked = firstAskedOf(atRest && editable, document, page.declined);
-  const anyWalk = (steel?.walks.length ?? 0) > 0;
-  return {
-    footOpen,
-    atRest,
-    firstAsked,
-    needed: here && steel !== undefined && (footOpen || firstAsked || anyWalk),
-    offersWanted: firstAsked || (footOpen && page.sheet?.kind === 'offers'),
-    later: page.declined && !anyWalk,
-  };
 }
 
 export function useSteelWalks(input: WalksInput): {
@@ -219,7 +183,7 @@ export function useSteelWalks(input: WalksInput): {
   const steelFacts = formats.steel;
   const [page, setPage] = useState<WalksPage>(WALKS_PAGE_START);
   const walks = document?.steel?.walks ?? NO_WALKS;
-  const gates = gatesOf(input, page);
+  const gates = walksGatesOf(input, page);
   const { footOpen, atRest, firstAsked } = gates;
   // The foot opened from More starts at the list, or at the walkway a tap picked; it closes with it.
   useEffect(() => {
@@ -230,7 +194,10 @@ export function useSteelWalks(input: WalksInput): {
     }));
   }, [footOpen]);
   const site = useWalkSite(gates.needed ? document : null, { facts, latitude, made, steelFacts });
-  const offers = useWalkOffers(gates.offersWanted ? site : null, steelFacts, document?.steel);
+  // At rest the offers are worked out only where the first one may stand alone (a sheet, a cover, a
+  // fragile roof, tall frames, tiles); on a floor to stand on they wait for the Walkways sheet.
+  const offersWanted = gates.sheetOffers || (firstAsked && firstOfferStands(site));
+  const offers = useWalkOffers(offersWanted ? site : null, steelFacts, document?.steel);
   const firstShown = firstAsked && offersOwnFoot(offers);
   const sheet: WalksSheet | null = footOpen ? page.sheet : firstShown ? { kind: 'offers' } : null;
   const { counts, faults } = useWalkChecks(site, document, steelFacts);
@@ -257,7 +224,7 @@ export function useSteelWalks(input: WalksInput): {
   const moves = useWalkMoves({
     ...{ page, setPage, input, site, offered, footOpen, line, editable, facts: steelFacts },
   });
-  const later = useSameData(gates.later ? tallRowsOf(site) : NO_ROWS);
+  const later = gates.later && walksWaitOn(site);
   const screen = useSameFields<WalksScreen>({
     open: sheet,
     offers: views.offersView,

@@ -5,7 +5,9 @@ import {
   steelRemoved,
 } from '@heliogrid/domain';
 import type { PanelsCommit } from './panels-commit';
+import { rowOpened, steelRailPickOf } from './steel-rails-of';
 import type { SteelRowsMoves } from './steel-rows-moves-view';
+import type { RowsSource } from './steel-rows-of';
 
 /**
  * All steel, row by row, and many rows at once (`T-M05-005`): a tap lights a
@@ -18,6 +20,8 @@ export function steelManyMoves(context: {
   readonly commit: PanelsCommit;
   readonly editable: boolean;
   readonly light: (table: number | null) => void;
+  /** The design now and the steel its list was read off: a row on the roof's rails has no legs. */
+  readonly source: () => RowsSource;
 }): Pick<
   SteelRowsMoves,
   'openRows' | 'lightRow' | 'pickRows' | 'changeThem' | 'allAutomatic' | 'keepOwn' | 'noSteel'
@@ -31,10 +35,12 @@ export function steelManyMoves(context: {
     lightRow: (table) => context.light(table),
     pickRows: (tables) =>
       dispatch({ type: 'pick_rows', rows: tables === null ? null : [...new Set(tables)] }),
+    // The legs' sheet goes to the picked rows on legs; only rows all on the roof's rails open their supports.
     changeThem: () => {
-      const [first] = state.picked ?? [];
-      if (first !== undefined && context.editable)
-        dispatch({ type: 'open_row', row: first, from: 'rows' });
+      const picked = state.picked ?? [];
+      const { made } = context.source();
+      const first = picked.find((table) => steelRailPickOf(made, table) === null) ?? picked[0];
+      if (first !== undefined && context.editable) dispatch(rowOpened(made, first, true));
     },
     allAutomatic: () => {
       if (context.editable) context.commit(steelHandsTakenBack);

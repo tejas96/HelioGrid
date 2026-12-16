@@ -17,7 +17,7 @@ import { StudioSteelFall } from './StudioSteelFall';
 import { StudioSteelPartPull } from './StudioSteelPartPull';
 import { StudioSteelPicked } from './StudioSteelPicked';
 import { StudioSteelRods } from './StudioSteelRods';
-import { StudioSteelTapMarks } from './StudioSteelTapMarks';
+import { StudioSteelTapMarks, StudioSteelThingMark } from './StudioSteelTapMarks';
 import { StudioSteelViewMarks } from './StudioSteelViewMarks';
 import { StudioSteelWalkways } from './StudioSteelWalkways';
 import { StudioSteelZones } from './StudioSteelZones';
@@ -43,9 +43,9 @@ export const StudioPanels = memo(function StudioPanels({
   sizes,
   walks,
 }: {
-  /** The sizes on the steel and the picked part (`T-M05-005`, §9). */
+  /** The sizes on the steel and the picked part (`T-M05-005`). */
   sizes: PanelsInScene['sizes'];
-  /** The walkways' handles over the 3D, which hear where the view stands (§7.6). */
+  /** The walkways' handles over the 3D, which hear where the view stands. */
   walks: PanelsInScene['walks'];
   drawn: PanelsDrawn;
   /**
@@ -101,8 +101,20 @@ export const StudioPanels = memo(function StudioPanels({
         <>
           <StudioSteelPicked {...sizes} made={steel.made} palette={palette} />
           <StudioSteelZones zones={steel.zones} rows={rows} palette={palette} />
-          <StudioSteelTapMarks taps={steel.taps} palette={palette} />
-          <StudioSteelRods rods={steel.rods} palette={palette} />
+          <StudioSteelTapMarks
+            taps={steel.taps}
+            palette={palette}
+            words={views.taps}
+            units={views.units}
+          />
+          <StudioSteelThingMark thing={views.thing} layer={marks.layer} />
+          <StudioSteelRods
+            rods={steel.rods}
+            palette={palette}
+            words={views.rod}
+            layer={marks.layer}
+            room={free}
+          />
           <StudioSteelFall fall={steel.fall} palette={palette} />
           <StudioSteelPartPull made={steel.made} screen={sizes.screen} palette={palette} />
           <StudioSteelWalkways
@@ -118,6 +130,7 @@ export const StudioPanels = memo(function StudioPanels({
           drawn={steel.weather}
           rows={rows}
           palette={palette}
+          units={marks.units}
           layer={marks.layer}
         />
       )}

@@ -1,5 +1,5 @@
 'use client';
-import type { SteelPartsDrawn, SteelPartView, StudioScreen } from '@heliogrid/data/react';
+import type { SteelLit, SteelPartsDrawn, StudioScreen } from '@heliogrid/data/react';
 import { type RefObject, useMemo, useState } from 'react';
 import type { GroundBox } from '../components/camera-poses';
 import type { Reveal, RevealRoom } from '../components/camera-reveal';
@@ -43,8 +43,8 @@ interface Reach {
   readonly upM: number;
 }
 
-/** The ground a part's bars cover, with a little room round a short one, and their middle height. */
-function reachOf(part: SteelPartView, made: SteelPartsDrawn): Reach | null {
+/** The ground a part's bars and small parts cover, with a little room round a short one, and their middle height. */
+function reachOf(part: SteelLit, made: SteelPartsDrawn): Reach | null {
   let [west, east, south, north, up, count] = [
     Number.POSITIVE_INFINITY,
     Number.NEGATIVE_INFINITY,
@@ -53,20 +53,23 @@ function reachOf(part: SteelPartView, made: SteelPartsDrawn): Reach | null {
     0,
     0,
   ];
+  const take = (list: ArrayLike<number>, i: number) => {
+    const at = i * XYZ;
+    const [e, n, u] = [list[at + EAST] ?? 0, list[at + NORTH] ?? 0, list[at + UP] ?? 0];
+    west = Math.min(west, e);
+    east = Math.max(east, e);
+    south = Math.min(south, n);
+    north = Math.max(north, n);
+    up += u;
+    count += 1;
+  };
   const { from, to, count: bars } = made.bars;
   for (const bar of part.bars) {
     if (bar >= bars) continue;
-    for (const list of [from, to]) {
-      const at = bar * XYZ;
-      const [e, n, u] = [list[at + EAST] ?? 0, list[at + NORTH] ?? 0, list[at + UP] ?? 0];
-      west = Math.min(west, e);
-      east = Math.max(east, e);
-      south = Math.min(south, n);
-      north = Math.max(north, n);
-      up += u;
-      count += 1;
-    }
+    take(from, bar);
+    take(to, bar);
   }
+  for (const spot of part.spots) if (spot < made.spots.count) take(made.spots.at, spot);
   if (count === 0) return null;
   const [middleE, middleN] = [(west + east) / 2, (south + north) / 2];
   const halfE = Math.max(LEAST_HALF_M, (east - west) / 2);
@@ -83,18 +86,19 @@ function reachOf(part: SteelPartView, made: SteelPartsDrawn): Reach | null {
 }
 
 /**
- * A part picked on the steel comes whole into the free room by the smallest move (`T-M05-005`, `E01`,
- * `M13`): *Show* on the legs moved off a thing picks a leg the person may not see, and a sheet opening at a
- * laptop's right may stand over the part it changes. A part already in view moves nothing; the zoom and
- * the angle stay. Each pick, and each new room at the foot or the side while it is picked, asks once.
- * The last ask stands after the part is let go: an older frame never takes over and flies the view back.
+ * What is in hand on the steel — a picked part, or the part or row a sheet changes — comes whole into the
+ * free room by the smallest move (`T-M05-005`, `E01`, `M08`, `M13`, `M19`): *Show* on the legs moved off a
+ * thing picks a leg the person may not see, and a sheet opening at a laptop's right or a phone's foot may
+ * stand over the part it changes. A part already in view moves nothing; the zoom and the angle stay. Each
+ * new thing in hand, and each new room at the foot or the side while it is held, asks once. The last ask
+ * stands after it is let go: an older frame never takes over and flies the view back.
  */
 export function useSteelPartReveal(
   studio: StudioScreen,
   frame: RefObject<HTMLElement | null>,
   room: { readonly bottom: number; readonly end: number },
 ): Reveal | null {
-  const part = studio.step === 'structure' ? (studio.steel.sizes?.part ?? null) : null;
+  const part = studio.step === 'structure' ? studio.steel.hand.inHand.near : null;
   const made = studio.steelDrawn.made;
   const reach = useMemo(
     () => (part === null || made === null ? null : reachOf(part, made)),
@@ -102,17 +106,24 @@ export function useSteelPartReveal(
   );
   const key =
     part === null || reach === null ? null : `${part.bars.join(',')}|${part.spots.join(',')}`;
-  const [held, setHeld] = useState<{ readonly key: string; readonly reach: Reach } | null>(null);
-  if (key !== null && reach !== null && (held?.key !== key || held.reach !== reach)) {
-    setHeld({ key, reach });
+  // The room is read only while something is in hand: letting go changes nothing the ask is keyed by.
+  const roomKey = `${room.bottom}|${room.end}`;
+  const [held, setHeld] = useState<{
+    readonly key: string;
+    readonly reach: Reach;
+    readonly room: string;
+  } | null>(null);
+  if (
+    key !== null &&
+    reach !== null &&
+    (held?.key !== key || held.reach !== reach || held.room !== roomKey)
+  ) {
+    setHeld({ key, reach, room: roomKey });
   }
-  const picked = key !== null;
   const asked = held?.key ?? null;
+  const askedRoom = held?.room ?? null;
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new pick, or a new room while one is picked, asks again
-  const ask = useMemo(
-    () => (asked === null ? null : {}),
-    [asked, picked ? room.bottom : null, picked ? room.end : null],
-  );
+  const ask = useMemo(() => (asked === null ? null : {}), [asked, askedRoom]);
   const shown = studio.view !== 'top';
   return useMemo(
     () =>

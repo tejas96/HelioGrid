@@ -1,4 +1,5 @@
 import type { PanelMarketFacts } from '../format/panel-facts';
+import { sameContent } from '../format/same-content';
 import type { SteelMarketFacts } from '../format/steel-facts';
 import type { StudioDocument } from './document';
 import { lowOf } from './panel-holds';
@@ -63,8 +64,49 @@ function spaced(frame: SteelFrame | null, spanM: number | null): SteelFrame | nu
   return { ...frame, spanM: { metres, setBy: 'person' } };
 }
 
-const isLeg = (ready: CardFrame): ready is LegFrame | 'weights' =>
+/** A frame that stands on legs: the card's legs apart at most change it. */
+export const frameOnLegs = (ready: CardFrame): ready is LegFrame | 'weights' =>
   ready === 'weights' || (LEG_FRAMES as readonly string[]).includes(ready);
+
+/**
+ * Half an inch: a slider in feet steps by the inch and never lands on a Now in metres, so a spacing this
+ * near where the steel stands is where it stands.
+ */
+const NOW_NEAR_M = 0.0127;
+
+/**
+ * The legs apart at most the card that changes the steel holds after a slide: `null` (each frame's own,
+ * the steel as it is) where it lands on *Now*.
+ */
+export const cardSpanOf = (metres: number | null, now: number): number | null =>
+  metres === null || Math.abs(metres - now) < NOW_NEAR_M ? null : metres;
+
+/**
+ * Two steels the yes would write alike: each row on a frame of the same make, with the same hand, and the
+ * same floors, walkways and land. A frame's id and a row's sum of its panels (`laid`) do not count: a
+ * steel made again numbers its frames in the order it meets the rows.
+ */
+export function steelSame(a: StudioSteel, b: StudioSteel): boolean {
+  if (a === b) return true;
+  const { frames: framesA, rows: rowsA, ...restA } = a;
+  const { frames: framesB, rows: rowsB, ...restB } = b;
+  if (rowsA.length !== rowsB.length || !sameContent(restA, restB)) return false;
+  const make = (frame: SteelFrame) => ({ ...frame, id: null });
+  const alike = new Map<string, Set<string>>();
+  for (const one of framesA) {
+    const twins = framesB.filter((other) => sameContent(make(one), make(other)));
+    alike.set(one.id, new Set(twins.map((other) => other.id)));
+  }
+  const byRow = new Map(rowsB.map((row) => [row.row, row]));
+  return rowsA.every((row) => {
+    const other = byRow.get(row.row);
+    return (
+      other !== undefined &&
+      alike.get(row.frame)?.has(other.frame) === true &&
+      sameContent(row.hand, other.hand)
+    );
+  });
+}
 
 /** One frame of a kind for rows of one hold and height; `null` where the pack or the maker lacks a part. */
 function frameMade(
@@ -74,7 +116,7 @@ function frameMade(
   id: SteelFrame['id'],
   kits: PickKits,
 ): SteelFrame | null {
-  if (isLeg(ready)) {
+  if (frameOnLegs(ready)) {
     const band = ready === 'weights' ? 0 : heightBandOf(facts, row.low.metres);
     const frame = spaced(readyFrameOf(ready, facts, row.hold, band, id), kits.spanM ?? null);
     if (frame === null || !kits.tied || frame.foot.kind !== 'block') return frame;
@@ -92,7 +134,7 @@ function frameMade(
 
 /** The key rows share a frame by: its kind, the hold, and the height band a frame on legs reads. */
 function keyOf(ready: CardFrame, row: PanelRow, facts: SteelMarketFacts): string {
-  const band = isLeg(ready) || ready === 'pergola' ? heightBandOf(facts, row.low.metres) : 0;
+  const band = frameOnLegs(ready) || ready === 'pergola' ? heightBandOf(facts, row.low.metres) : 0;
   return `${ready}|${row.hold}|${band}`;
 }
 

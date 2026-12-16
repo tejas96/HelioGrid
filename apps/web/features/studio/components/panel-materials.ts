@@ -165,7 +165,7 @@ export function usePanelMaterials(palette: ThemePalette) {
           side: DoubleSide,
         }),
       ],
-      // In the Structure step the panels are glass, so the steel under them shows (`T-M05-005`, §12).
+      // In the Structure step the panels are glass, so the steel under them shows (`T-M05-005`).
       glass: [
         new MeshStandardMaterial({
           map: placed,

@@ -1,13 +1,15 @@
 import type { TranslatedText } from '@heliogrid/contracts';
-import type {
-  CABLE_ANCHORS,
-  FLOOR_COATS,
-  FLOOR_PURLINS,
-  MakerPartPer,
-  PergolaRain,
-  TAKES_WEIGHTS,
+import {
+  type CABLE_ANCHORS,
+  compassOf,
+  type FLOOR_COATS,
+  type FLOOR_PURLINS,
+  type MakerPartPer,
+  type PergolaRain,
+  type TAKES_WEIGHTS,
 } from '@heliogrid/domain';
 import type { Translator } from '../runtime';
+import { compassFacing } from './studio-panels-row';
 import { studioSteelKitsWords } from './studio-steel-kits';
 
 type T = Translator['t'];
@@ -107,7 +109,7 @@ const FLOOR = {
   fall: /*i18n*/ { id: 'Fall' },
   level: /*i18n*/ { id: 'level, until you set it' },
   fallIn: /*i18n*/ { id: '1 in {n}' },
-  setLevel: /*i18n*/ { id: 'Level' },
+  setLevel: /*i18n*/ { id: 'Make it level' },
   toward: /*i18n*/ { id: 'Falls toward' },
   towardDrains: /*i18n*/ { id: 'The drains' },
   towardArrow: /*i18n*/ { id: 'An arrow' },
@@ -182,6 +184,8 @@ export function studioSteelSheetsWords(t: T) {
       towardDrains: t(FLOOR.towardDrains),
       towardArrow: t(FLOOR.towardArrow),
       way: t(FLOOR.way),
+      /** "90° E": the way the floor falls, to the whole degree, with its compass way. */
+      wayFacing: (deg: number) => compassFacing(t, String(Math.round(deg)), compassOf(deg)),
       drains: (count: number) => t(FLOOR.drains, { count }),
       joints: (count: number) => t(FLOOR.joints, { count }),
       ends: (count: number) => t(FLOOR.ends, { count }),

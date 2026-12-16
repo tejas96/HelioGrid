@@ -1,6 +1,6 @@
 'use client';
 import type { SteelPergolaView, SteelRibsView, SteelRoofMoves } from '@heliogrid/data/react';
-import { PERGOLA_RAINS, STEEL_PERGOLA_SPAN_M } from '@heliogrid/domain';
+import { type MeasurementSystem, PERGOLA_RAINS, STEEL_PERGOLA_SPAN_M } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, SegmentedControl, ShellGlyph, useFormat } from '@heliogrid/ui';
 import type { ReactNode, Ref } from 'react';
@@ -67,15 +67,17 @@ function Sheet({
 /**
  * A pergola (`T-M05-005`, `R18`): its posts apart at most, how rain goes, and its head room under the
  * lowest steel against what is asked, with *Raise* where it falls short. Its beams are an engineer's.
+ * Every length is in the design's units, shown and typed alike, as every other length of the steel.
  */
 export function StudioSteelPergola({
   pergola,
+  units,
   ...facts
-}: SheetFacts & { pergola: SteelPergolaView }) {
+}: SheetFacts & { pergola: SteelPergolaView; units: MeasurementSystem }) {
   const format = useFormat();
   const said = facts.words.steel.roofs.sheets;
   const own = said.pergola;
-  const metres = (m: number) => format.withUnit(m.toFixed(2), 'm');
+  const metres = (m: number) => format.steelLength(m, units);
   return (
     <Sheet
       part="steel-pergola"
@@ -91,11 +93,13 @@ export function StudioSteelPergola({
         name={own.span}
         typeIt={facts.words.typeIt(own.span)}
         slideIt={facts.words.slideIt(own.span)}
+        done={facts.words.steel.marks.done}
         value={pergola.spanM}
         min={STEEL_PERGOLA_SPAN_M.min}
         max={STEEL_PERGOLA_SPAN_M.max}
         step={0.1}
         unit="m"
+        length={{ units, marks: facts.words.steel.marks }}
         digits={2}
         onSet={(spanM) => facts.moves.pergolaSaid({ spanM })}
       />

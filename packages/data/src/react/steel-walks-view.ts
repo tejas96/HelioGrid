@@ -14,10 +14,10 @@ import type {
   WalkKindName,
   WalkMadeName,
   WalkOffersLook,
-  WalkSide,
   WalkStart,
   WalkWhy,
 } from '@heliogrid/domain';
+import type { WalksLine } from './steel-walks-line';
 
 /**
  * What the Structure step shows of its walkways (`T-M05-005`): the paths it
@@ -52,6 +52,8 @@ export interface WalkOfferView {
     readonly rails: boolean;
     readonly source: string;
   } | null;
+  /** A way in out of a door or a hatch: "From the roof door"; any other starts at a way up. */
+  readonly door: boolean;
   readonly kind: WalkKindName;
   readonly made: WalkMadeName | 'own';
   readonly widthM: number;
@@ -80,6 +82,17 @@ export interface WalksOffersView {
   readonly noRule: boolean;
   /** Nothing to offer: every row is in reach. */
   readonly none: boolean;
+  /** The walkways the design has, listed from More over what is still offered: each opens its sheet. */
+  readonly walks: readonly WalkListed[];
+}
+
+/** A walkway the design has, as the list from More names it. */
+export interface WalkListed {
+  readonly id: WalkId;
+  readonly number: number;
+  readonly kind: WalkKindName;
+  /** The rows it runs beside. */
+  readonly rows: readonly number[];
 }
 
 /** An edge of a walkway as its sheet offers it. */
@@ -146,22 +159,6 @@ export interface WalkShapeView {
   readonly canAdd: boolean;
 }
 
-/** The one line at the top while the walkways rest. */
-export type WalksLine =
-  | {
-      readonly kind: 'no_rail';
-      readonly walk: WalkId;
-      readonly side: WalkSide;
-      readonly fallM: number;
-      readonly toGround: boolean;
-      readonly fromM: number | null;
-      /** The rule's own clause, short: `IS 4912 cl. 5.2`. */
-      readonly clause: string;
-    }
-  | { readonly kind: 'no_rule'; readonly walk: WalkId; readonly fallM: number }
-  /** A raised walkway on brackets: its legs' size is not from the code, which carries no people. */
-  | { readonly kind: 'legs'; readonly code: string | null };
-
 export interface WalksDrawing {
   readonly points: number;
   readonly lengthM: number;
@@ -171,12 +168,12 @@ export interface WalksMoves {
   /** More, *Walkways*. */
   readonly open: () => void;
   readonly tick: (key: string) => void;
-  /** *Add these*: the ticked paths, one Undo step. */
+  /** *Add these*: the ticked paths, one Undo step; from More the list stays, naming them. */
   readonly addTicked: () => void;
   /** The raised offer's rails and way up. */
   readonly raisedRails: (on: boolean) => void;
   readonly raisedUp: (up: 'stairs' | 'ladder') => void;
-  /** *Not now* on the first offer: it waits under All steel, at its rows. */
+  /** *Not now* on the first offer: it waits in All steel. */
   readonly notNow: () => void;
   readonly close: () => void;
   /** "How often do people clean, and for how long?" */
@@ -278,8 +275,8 @@ export interface WalksScreen {
   readonly line: WalksLine | null;
   /** The walkways the design has. */
   readonly count: number;
-  /** The rows whose walkway offer waits under All steel, by id (*Not now*). */
-  readonly later: readonly string[];
+  /** The walkway offer put off with *Not now* waits in All steel: said once at its head. */
+  readonly later: boolean;
   readonly editable: boolean;
   readonly moves: WalksMoves;
 }

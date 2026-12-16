@@ -1,9 +1,11 @@
 import {
+  isSizedPart,
   LEG_SHAPES,
   type LegShape,
   type PartScope,
   panelsOf,
   partRowsOf,
+  partScopesShown,
   SIZED_SCOPES,
   type SizedPart,
   type SteelMarketFacts,
@@ -45,7 +47,6 @@ import { steelPartAt } from './steel-pick';
  * numbers, so the two steps say one height.
  */
 
-const MM = 1_000;
 const RAFTER = barCodeOf('rafter');
 const FRONT = legEndCode('front');
 const BACK = legEndCode('back');
@@ -70,13 +71,22 @@ export function legOffersOf(facts: SteelMarketFacts) {
   return { offers, like };
 }
 
+/** Under this many kilos a change is said to a tenth: one leg's new section moves less than a kilo. */
+const KG_TENTHS_UNDER = 10;
+
+/** Kilos more or less as the foot of the sheet says them: whole kilos, a small change to a tenth. */
+const kgSaid = (kg: number): number =>
+  Math.abs(kg) < KG_TENTHS_UNDER ? Math.round(kg * 10) / 10 : Math.round(kg);
+
+/** What the height's switch offers: a height is its row's, so it has no *This leg*. */
+const HEIGHT_SCOPES: readonly PartScope[] = ['row', 'all'];
+
 /** The part a section sheet sizes, by the bar picked; `null` for a pick no sheet sizes. */
 export function sizedPartOf(pick: SteelPick): SizedPart | null {
   if (pick.part !== 'bar') return null;
   const kind = barKindOf(pick.kind);
   if (kind === 'cross' || kind === 'knee') return 'brace';
-  const sized: readonly string[] = ['leg', 'rafter', 'purlin', 'brace', 'beam'];
-  return kind !== null && sized.includes(kind) ? (kind as SizedPart) : null;
+  return kind !== null && isSizedPart(kind) ? kind : null;
 }
 
 /** The switch as this part reads it: a scope it has no room for starts at its first. */
@@ -103,16 +113,17 @@ export function shapeSheetOf(input: {
   const size = made.sizes[barSizeKey(made.bars, bar)] ?? null;
   const { rows, keep } = partRowsOf(input.document?.steel, lead, part);
   const { kgFrom, kgNow } = input;
+  const shown = partScopesShown(SIZED_SCOPES[part], sizedScopeOf(part, input.scope), rows);
   return {
     part,
     size,
     offers: input.offers.offers,
     like: input.offers.like,
-    scope: sizedScopeOf(part, input.scope),
-    scopes: SIZED_SCOPES[part],
+    scope: shown.on,
+    scopes: shown.scopes,
     rows,
     keep,
-    kgMore: kgFrom === null || kgNow === null ? null : Math.round(kgNow - kgFrom),
+    kgMore: kgFrom === null || kgNow === null ? null : kgSaid(kgNow - kgFrom),
   };
 }
 
@@ -130,12 +141,13 @@ function figureOf(made: SteelMade, axis: TableAxis, line: number, lowM: number, 
   const across = flat3([axis.up[0], axis.up[1], 0]);
   const floor = front.floor[2];
   const xOf = (at: readonly [number, number, number]) => dot3(minus3(at, front.base), across);
-  // Each leg is said by its own length, as the line under the figure says it; `top` only draws it.
+  // Each leg is said by its own length, as its mark on the steel and the line under the figure say it,
+  // rounded once where it is written; `top` only draws it.
   const shown = legs
     .map((leg) => ({
       x: xOf(leg.base),
       top: leg.top[2] - floor,
-      long: Math.round((made.bars.long[leg.bar] ?? 0) * MM) / MM,
+      long: made.bars.long[leg.bar] ?? 0,
     }))
     .sort((a, b) => a.x - b.x);
   const row = made.rows[axis.table];
@@ -178,20 +190,23 @@ export function heightSheetOf(input: {
   const legs = axis.legs.filter((leg) => leg.line === pick.line);
   const lengthOf = (end: number) => {
     const leg = legs.find((one) => one.end === end);
-    return leg === undefined ? null : Math.round((made.bars.long[leg.bar] ?? 0) * MM) / MM;
+    return leg === undefined ? null : (made.bars.long[leg.bar] ?? 0);
   };
   const rows = panelsOf(ready.design.document).rows;
   const all = rowsNumberHeld(ready, 'low', metres, true);
-  const shade = rowsShadeOf(ready, rows, scope === 'all');
+  const shown = partScopesShown(HEIGHT_SCOPES, scope, all.length);
+  const shade = rowsShadeOf(ready, rows, shown.on === 'all');
   return {
     number: rows.findIndex((one) => one.id === row.id) + 1,
-    low: { metres, hand: row.low.setBy === 'person', min, max, slideMin: min, slideMax: max },
+    // The Panels step's own number: typed as far as it slides, as on that step.
+    low: { metres, hand: row.low.setBy === 'person', min, max, typed: { min, max } },
     leastM,
     walkUnderM: facts.rules.walkUnderFreeM ?? facts.rules.headRoomM,
     frontM: lengthOf(FRONT),
     backM: lengthOf(BACK),
     figure: pick.line === null ? null : figureOf(made, axis, pick.line, metres, row.tilt.degrees),
-    scope,
+    scope: shown.on === 'all' ? 'all' : 'row',
+    scopes: shown.scopes,
     rows: all.length,
     shaded: shade?.rows ?? null,
   };

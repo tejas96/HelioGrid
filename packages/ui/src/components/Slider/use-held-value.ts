@@ -7,6 +7,8 @@ import { useRef, useState } from 'react';
  *
  * `hold` says whether the value is another than the last one held: a finger that rests still moves by
  * a pixel, and a caller that answers one value with its neighbour would be asked again and swing.
+ * `holding` says whether anything moved it since the last `let`: a key let go or a focus leaving
+ * that moved nothing commits nothing.
  */
 export function useHeldValue(value: number) {
   const [held, setHeld] = useState<number | null>(null);
@@ -19,6 +21,7 @@ export function useHeldValue(value: number) {
       setHeld(next);
       return true;
     },
+    holding: (): boolean => last.current !== null,
     let: () => {
       last.current = null;
       setHeld(null);

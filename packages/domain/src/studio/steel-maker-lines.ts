@@ -1,7 +1,7 @@
 import type { LegEnd, PartId, SteelLine } from './steel';
 import { legEndCode, placeOn, type SteelNote, type SteelTable, sizeB } from './steel-maker';
 import { endShareMostOf, RULE_STARTS, typedEndOf } from './steel-maker-hand';
-import { clashAt, type SteelRoofSite, type SteelRowAsk } from './steel-maker-input';
+import { clashAt, clashOf, type SteelRoofSite, type SteelRowAsk } from './steel-maker-input';
 import type { FrameRun } from './steel-maker-run';
 
 /**
@@ -205,14 +205,37 @@ export function footPlace(run: FrameRun, x: number, s: number) {
   return placeOn(run.table, x + beside, s, run.hRaf);
 }
 
-/** The first foot of a line that meets something, with what it meets. */
+/** The first foot of a line that meets something, with what it meets and the thing's id where it is one. */
 export function lineClash(run: FrameRun, line: RunLine, x = line.x) {
   if (run.roof === undefined) return null;
   for (const { s, end, mid } of ownLegs(run)) {
-    const why = clashAt(run.roof, footPlace(run, x, s + slideOf(line, end, mid)), run.half);
-    if (why !== null) return { why, end, mid };
+    const hit = clashOf(run.roof, footPlace(run, x, s + slideOf(line, end, mid)), run.half);
+    if (hit !== null) return { why: hit.why, thing: hit.id, end, mid };
   }
   return null;
+}
+
+/** How many feet of a line meet something where it stands: a line across a slab joint stands on it twice. */
+function feetClashing(run: FrameRun, line: RunLine): number {
+  const roof = run.roof;
+  if (roof === undefined) return 0;
+  return ownLegs(run).filter(
+    ({ s, end, mid }) =>
+      clashAt(roof, footPlace(run, line.x, s + slideOf(line, end, mid)), run.half) !== null,
+  ).length;
+}
+
+/** A line with no free place: its first foot that meets something, what it meets, and how many feet do. */
+function stuckNote(
+  run: FrameRun,
+  line: RunLine,
+  clash: NonNullable<ReturnType<typeof lineClash>>,
+  at: number,
+): SteelNote {
+  const { why, thing } = clash;
+  const legs = feetClashing(run, line);
+  const end = legEndCode(clash.end, clash.mid);
+  return { kind: 'stuck', line: at, end, why, legs, ...(thing === undefined ? {} : { thing }) };
 }
 
 /**
@@ -263,12 +286,7 @@ export function linesOf(run: FrameRun, notes: SteelNote[], first: number): RunLi
     // A line a person put stands where they put it; its foot is marked.
     const to = clash === null || line.hand ? null : moved(run, line, near);
     if (clash !== null && to === null) {
-      notes.push({
-        kind: 'stuck',
-        line: first + i,
-        end: legEndCode(clash.end, clash.mid),
-        why: clash.why,
-      });
+      notes.push(stuckNote(run, line, clash, first + i));
     } else if (clash !== null && to !== null) {
       notes.push({ kind: 'moved', line: first + i, why: clash.why, by: to - line.x });
     }

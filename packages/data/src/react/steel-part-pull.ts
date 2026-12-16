@@ -1,4 +1,4 @@
-import type { StructureFoot, StudioDocument } from '@heliogrid/domain';
+import { rodRoomOf, type StructureFoot, type StudioDocument } from '@heliogrid/domain';
 import { flat3, pointOf, type V3 } from '@heliogrid/domain/studio-kernel';
 import { partTargetOf } from './steel-acts-of';
 import type { RodFoot } from './steel-drawn';
@@ -6,13 +6,10 @@ import type { RowsSource } from './steel-rows-of';
 import type { SteelPartPull } from './steel-rows-view';
 
 /**
- * What a drag of the picked purlin, join or lightning rod reads (`T-M05-005`, §13): the same ways and
+ * What a drag of the picked purlin, join or lightning rod reads (`T-M05-005`): the same ways and
  * the same edits the arrows and the pill use — a purlin up its panel, a join along the row, a rod over
  * the roof — so a drag and an arrow write one thing.
  */
-
-/** A rod goes this far either way at most in one drag: a drag that runs off the roof is put back. */
-const ROD_REACH_M = 30;
 
 /** The drag of the picked purlin or join; `null` for another part. */
 function barPullOf(source: RowsSource, foot: StructureFoot | null): SteelPartPull | null {
@@ -25,22 +22,25 @@ function barPullOf(source: RowsSource, foot: StructureFoot | null): SteelPartPul
     const b = pointOf(source.made.bars.to, first);
     const at: V3 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
     return {
-      ...{ kind: 'purlin', bars: target.bars, spots: [], at, top: null, ways: [target.up] },
-      ...{ min: -target.onM, max: target.upM - target.onM },
+      ...{ kind: 'purlin', bars: target.bars, at, ways: [target.up] },
+      reach: [[-target.onM, target.upM - target.onM]],
     };
   }
   if (target?.kind === 'join') {
     const x = target.joins[target.index] ?? 0;
     const at = pointOf(source.made.spots.at, target.spot);
     return {
-      ...{ kind: 'join', bars: [], spots: [target.spot], at, top: null },
-      ...{ ways: [flat3(target.way)], min: target.run.from - x, max: target.run.to - x },
+      ...{ kind: 'join', spot: target.spot, at, ways: [flat3(target.way)] },
+      reach: [[target.run.from - x, target.run.to - x]],
     };
   }
   return null;
 }
 
-/** The drag of the rod open at the foot: along its nearest row's way or across it, on its roof's floor. */
+/**
+ * The drag of the rod open at the foot: along its nearest row's way or across it, on its roof's floor,
+ * and each way only as far as its roof's edge, so the rod is never let go off its roof.
+ */
 function rodPullOf(
   document: StudioDocument | null,
   foot: StructureFoot | null,
@@ -59,10 +59,9 @@ function rodPullOf(
   const along: V3 = [Math.cos(r), -Math.sin(r), 0];
   const across: V3 = [Math.sin(r), Math.cos(r), 0];
   const top: V3 = [rod.foot[0], rod.foot[1], rod.foot[2] + rod.heightM];
-  return {
-    ...{ kind: 'rod', bars: [], spots: [], at: rod.foot, top, ways: [along, across] },
-    ...{ min: -ROD_REACH_M, max: ROD_REACH_M },
-  };
+  const ways = [along, across];
+  const reach = ways.map((way) => rodRoomOf(document, rod.id, { east: way[0], north: way[1] }));
+  return { kind: 'rod', at: rod.foot, top, ways, reach };
 }
 
 /** What a drag of the picked part reads: a purlin, a join, or the rod open at the foot. */

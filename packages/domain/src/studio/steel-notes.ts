@@ -57,6 +57,13 @@ export type SteelTiedWhy =
   | { readonly kind: 'storms' }
   | { readonly kind: 'wind'; readonly kmh: number };
 
+/**
+ * A storm fact block feet start from that the place's weather does not know once its asking is done:
+ * the site has no district, so no code wind; the code names no wind for it; or the cyclones near it.
+ * Feet then start plain, and the step says which fact was missing.
+ */
+export type SteelStormUnknown = 'district' | 'wind' | 'cyclones';
+
 /** A cubic metre of the concrete a block is cast of, in kg. */
 export const CONCRETE_KG_M3 = 2_400;
 /** Over this free height under the panels an engineer draws the frame. */
@@ -83,22 +90,64 @@ export interface SteelNotesInput {
 
 const rank = (note: SteelCardNote): number => STEEL_NOTE_ORDER.indexOf(note.kind);
 
+type NoteRow = SteelNotesInput['rows'][number];
+
+/** A row an engineer draws: walked under, or standing over 2 m. */
+const tallRow = (row: NoteRow): boolean => row.hold === 'walk_under' || row.lowM > TALL_FRAME_M;
+
+/**
+ * The notes a person answers, and where: the floor's sheet (its fall, its slab, its coat), or the
+ * question of the beams below. The rest only say something (`M22`): they have no *Set it*.
+ */
+export const STEEL_NOTE_SETS = {
+  beams: 'beams',
+  slab: 'floor',
+  floor_level: 'floor',
+  coat: 'floor',
+} as const satisfies Partial<Record<SteelNoteKind, 'floor' | 'beams'>>;
+export type SteelNoteSet = keyof typeof STEEL_NOTE_SETS;
+
+/** Whether a note may be answered by a person: it has a *Set it*. */
+export const steelNoteIsSet = (kind: SteelNoteKind): kind is SteelNoteSet =>
+  Object.hasOwn(STEEL_NOTE_SETS, kind);
+
+/** What each note a person answers leaves open on a row's floor. */
+const OPEN_ON: Readonly<
+  Record<SteelNoteSet, (row: NoteRow, floor: SteelFloor | undefined) => boolean>
+> = {
+  beams: (row, floor) => tallRow(row) && floor?.beams === undefined,
+  slab: (row, floor) => row.hold === 'bolted' && floor?.slabMm === undefined,
+  // A row lying on its roof follows the roof's own slope: only frames on a floor ask its fall.
+  floor_level: (row, floor) => row.hold !== 'flat_on' && floor?.fallIn === undefined,
+  coat: (row, floor) => row.hold === 'blocks' && floor?.coat === undefined,
+};
+
+/** The rows a note a person answers is about, in the design's order: its *Set it* opens the first. */
+export function steelNoteRows(
+  kind: SteelNoteSet,
+  input: Pick<SteelNotesInput, 'rows' | 'floors'>,
+): readonly NoteRow[] {
+  const open = OPEN_ON[kind];
+  return input.rows.filter((row) =>
+    open(
+      row,
+      input.floors.find((floor) => floor.on === row.roof),
+    ),
+  );
+}
+
 /** Every note of the steel, the most serious first. */
 export function steelNotesOf(input: SteelNotesInput): readonly SteelCardNote[] {
-  const { rows, floors, blocks } = input;
-  const floorOf = (roof: string) => floors.find((floor) => floor.on === roof);
-  const tall = rows.filter((row) => row.hold === 'walk_under' || row.lowM > TALL_FRAME_M);
-  const beamsUnknown = tall.filter((row) => floorOf(row.roof)?.beams === undefined);
-  const boltedRoofs = new Set(rows.filter((row) => row.hold === 'bolted').map((row) => row.roof));
-  const slabUnknown = [...boltedRoofs].filter((roof) => floorOf(roof)?.slabMm === undefined);
-  const roofs = new Set(rows.map((row) => row.roof));
-  const level = [...roofs].some((roof) => floorOf(roof)?.fallIn === undefined);
-  const blockRoofs = new Set(rows.filter((row) => row.hold === 'blocks').map((row) => row.roof));
-  const coatUnknown = [...blockRoofs].some((roof) => floorOf(roof)?.coat === undefined);
+  const { rows, blocks } = input;
+  const tall = rows.filter(tallRow);
+  const beamsUnknown = steelNoteRows('beams', input);
+  const slabUnknown = new Set(steelNoteRows('slab', input).map((row) => row.roof));
+  const level = steelNoteRows('floor_level', input).length > 0;
+  const coatUnknown = steelNoteRows('coat', input).length > 0;
   const notes: SteelCardNote[] = [];
   if (beamsUnknown.length > 0) notes.push({ kind: 'beams', rows: beamsUnknown.length });
   if (tall.length > 0) notes.push({ kind: 'tall', rows: tall.length });
-  if (slabUnknown.length > 0) notes.push({ kind: 'slab', roofs: slabUnknown.length });
+  if (slabUnknown.size > 0) notes.push({ kind: 'slab', roofs: slabUnknown.size });
   if (input.tied !== undefined && rows.some((row) => row.hold === 'blocks')) {
     notes.push({ kind: 'cyclones', why: input.tied });
   }
@@ -109,7 +158,7 @@ export function steelNotesOf(input: SteelNotesInput): readonly SteelCardNote[] {
   if (input.moved > 0) notes.push({ kind: 'moved', lines: input.moved });
   if (input.stuck > 0) notes.push({ kind: 'stuck', legs: input.stuck });
   if (input.notMade > 0) notes.push({ kind: 'not_made', rows: input.notMade });
-  if (level && rows.length > 0) notes.push({ kind: 'floor_level' });
+  if (level) notes.push({ kind: 'floor_level' });
   if (coatUnknown) notes.push({ kind: 'coat' });
   return notes.sort((a, b) => rank(a) - rank(b));
 }

@@ -1,13 +1,11 @@
 import type { GroundPoint } from './ground';
-import { distanceToSegment, pointInside } from './roof-shape';
+import { clearAt, clearNear, type LaneRoom } from './steel-walks-clear';
 import {
   apart,
   dot,
   minus,
-  offRing,
   rightOf,
   samplesOf,
-  sidesOf,
   unit,
   type WalkRoof,
   type WalkRow,
@@ -37,15 +35,6 @@ export interface WalkLane {
   readonly tall: boolean;
 }
 
-/** What a lane keeps clear of, and by how much. */
-export interface LaneRoom {
-  readonly halfM: number;
-  /** A person's room round a tank or a hatch. */
-  readonly clearM: number;
-  /** From a fragile sheet or a skylight; 0 for a staging, which spans them. */
-  readonly fragileM: number;
-}
-
 /** Rows this near to the same way are laid together. */
 const SAME_WAY_DEG = 5;
 /** Two rows overlap along the row by this much at least to have a gap between them. */
@@ -58,32 +47,6 @@ const OFF_ROW_M = 0.1;
 const RUN_LEAST_M = 1;
 const STEP_M = 0.1;
 const ROUTE_STEP_M = 0.25;
-
-/** A point stands clear: on the roof, in from its walls, off rows, things and fragile places. */
-export function clearAt(
-  at: GroundPoint,
-  roof: WalkRoof,
-  site: Pick<WalkSite, 'rows' | 'things'>,
-  room: LaneRoom,
-): boolean {
-  if (!pointInside(at, roof.ring)) return false;
-  const sides = sidesOf(roof.ring);
-  if (
-    sides.some(
-      ([a, b], side) => distanceToSegment(at, a, b) < (roof.wallIn[side] ?? 0) + room.halfM,
-    )
-  )
-    return false;
-  if (site.rows.some((row) => row.on === roof.id && offRing(at, row.ring) < room.halfM))
-    return false;
-  if (
-    site.things.some(
-      (thing) => thing.on === roof.id && offRing(at, thing.ring) < room.halfM + room.clearM,
-    )
-  )
-    return false;
-  return roof.fragile.every((ring) => offRing(at, ring) >= room.halfM + room.fragileM);
-}
 
 /** The clear pieces of a straight line, each long enough to walk. */
 function clearPieces(
@@ -144,7 +107,6 @@ export function rowLanesOf(
   room: LaneRoom,
 ): readonly WalkLane[] {
   const on = site.rows.filter((row) => row.on === roof.id);
-  const ok = (at: GroundPoint) => clearAt(at, roof, site, room);
   const lanes: WalkLane[] = [];
   for (const { u, v, rows } of groupsOf(on)) {
     const laid = rows.map((row) => laidOf(row, u, v));
@@ -153,6 +115,7 @@ export function rowLanesOf(
       north: u.north * pu + v.north * pv,
     });
     const push = (lane: Omit<WalkLane, 'line' | 'on'>, from: GroundPoint, to: GroundPoint) => {
+      const ok = clearNear(from, to, roof, site, room);
       for (const line of clearPieces(from, to, ok)) lanes.push({ ...lane, on: roof.id, line });
     };
     const off = room.halfM + OFF_ROW_M;
@@ -205,8 +168,13 @@ export function rowLanesOf(
 }
 
 /** Whether a straight stretch stands clear all along. */
-const stretchClear = (a: GroundPoint, b: GroundPoint, ok: (at: GroundPoint) => boolean) =>
-  samplesOf([a, b], ROUTE_STEP_M).every(ok);
+const stretchClear = (
+  a: GroundPoint,
+  b: GroundPoint,
+  roof: WalkRoof,
+  site: Pick<WalkSite, 'rows' | 'things'>,
+  room: LaneRoom,
+) => samplesOf([a, b], ROUTE_STEP_M).every(clearNear(a, b, roof, site, room));
 
 /**
  * The shortest clear way from `from` to `to` on a roof: straight where nothing stands between, else round
@@ -220,7 +188,7 @@ export function routeOf(
   room: LaneRoom,
 ): readonly GroundPoint[] | null {
   const ok = (at: GroundPoint) => clearAt(at, roof, site, room);
-  if (stretchClear(from, to, ok)) return [from, to];
+  if (stretchClear(from, to, roof, site, room)) return [from, to];
   const grow = room.halfM + room.clearM + STEP_M;
   const rings = [
     ...site.rows.filter((row) => row.on === roof.id).map((row) => row.ring),
@@ -260,7 +228,7 @@ export function routeOf(
     nodes.forEach((there, i) => {
       if (done[i] || i === next) return;
       const by = (far[next] as number) + apart(here, there);
-      if (by < (far[i] as number) && stretchClear(here, there, ok)) {
+      if (by < (far[i] as number) && stretchClear(here, there, roof, site, room)) {
         far[i] = by;
         back[i] = next;
       }

@@ -18,7 +18,8 @@ import {
   steelPickedOf,
 } from '@heliogrid/domain';
 import { useMemo } from 'react';
-import { linePickOf, linesTaking, PICKED, tileKey } from './steel-card-of';
+import { FEWER, linePickOf, linesTaking, PICKED, tileKey } from './steel-card-keys';
+import { asNowOf, type CardLeads, leadsOf, picksOver } from './steel-card-leads';
 import {
   type CardOwn,
   ownedPicks,
@@ -128,8 +129,8 @@ function cardOwnsOf(
 }
 
 /**
- * The steel the card's yes writes: every line on its frame now, a company frame's copy under the rows
- * of each line it was picked on. `null` where no row takes a frame.
+ * The steel the card's yes writes: *As now*, the steel as it stands; else every line on its frame now,
+ * a company frame's copy under the rows of each line it was picked on. `null` where no row takes a frame.
  */
 export function cardSteelOf(
   document: StudioDocument,
@@ -139,7 +140,8 @@ export function cardSteelOf(
   ownPicks: Readonly<Record<string, string>>,
 ): StudioSteel | null {
   const owned = ownedPicks(cardOwnsOf(document, source, lines).owns, ownPicks);
-  return togetherOf(document, source, lines, picks, owned);
+  if (asNowOf(document, source.spanM, picks, owned)) return document.steel ?? null;
+  return togetherOf(document, source, lines, picksOver(document, lines, picks), owned);
 }
 
 /** The picks together, each company frame picked put under its own line's rows. */
@@ -156,9 +158,37 @@ function togetherOf(
 }
 
 /**
- * The steels the card asks the maker for: the picks together first, then each frame of each line that
- * takes steel, then each company frame that suits a line; one line alone shares its pick's steel with
- * the picks together.
+ * Each frame of each line that takes steel, for its tile; one line alone shares its pick's steel with the
+ * picks together.
+ */
+function tilesMade(
+  document: StudioDocument,
+  source: CardSource,
+  lines: readonly CardLine[],
+  picks: Readonly<Record<string, CardFrame>>,
+  owned: readonly CardOwn[],
+  together: StudioSteel | null,
+): ReadonlyMap<string, StudioSteel> {
+  const kits = pickKitsOf(source);
+  const made = new Map<string, StudioSteel>();
+  const [only, ...more] = cardPicksOf(lines, picksWithOwns(picks, owned));
+  const alone = more.length === 0 && owned.length === 0;
+  for (const line of linesTaking(lines)) {
+    for (const offer of line.offers.filter((each) => each.off === null)) {
+      const shared = alone && only?.line === line && only.ready === offer.ready;
+      const steel = shared
+        ? together
+        : steelPickedOf(document, source.formats.steel, [{ line, ready: offer.ready }], kits);
+      if (steel !== null) made.set(tileKey(line.key, offer.ready), steel);
+    }
+  }
+  return made;
+}
+
+/**
+ * The steels the card asks the maker for: the picks together first — over steel that stands, the steel
+ * as it is while nothing is picked — then *Fewer legs*, each frame's tile, and each company frame that
+ * suits a line.
  */
 function cardOffersOf(
   document: StudioDocument,
@@ -167,26 +197,27 @@ function cardOffersOf(
   picks: Readonly<Record<string, CardFrame>>,
   owned: readonly CardOwn[],
   ownSteels: ReadonlyMap<string, StudioSteel>,
-): ReadonlyMap<string, StudioSteel> {
-  const facts = source.formats.steel;
-  const kits = pickKitsOf(source);
-  const made = new Map<string, StudioSteel>();
-  const chosen = cardPicksOf(lines, picksWithOwns(picks, owned));
-  const together = togetherOf(document, source, lines, picks, owned);
-  if (together !== null) made.set(PICKED, together);
-  const [only, ...more] = chosen;
-  const alone = more.length === 0 && owned.length === 0;
-  for (const line of linesTaking(lines)) {
-    for (const offer of line.offers.filter((each) => each.off === null)) {
-      const shared = alone && only?.line === line && only.ready === offer.ready;
-      const steel = shared
-        ? together
-        : steelPickedOf(document, facts, [{ line, ready: offer.ready }], kits);
-      if (steel !== null) made.set(tileKey(line.key, offer.ready), steel);
-    }
-  }
-  for (const [key, steel] of ownSteels) made.set(key, steel);
-  return made;
+): { readonly offers: ReadonlyMap<string, StudioSteel>; readonly leads: CardLeads | null } {
+  const over = picksOver(document, lines, picks);
+  const together = togetherOf(document, source, lines, over, owned);
+  const asNow = asNowOf(document, source.spanM, picks, owned);
+  const picked = asNow ? (document.steel ?? null) : together;
+  const tiles = new Map(tilesMade(document, source, lines, over, owned, together));
+  for (const [key, steel] of ownSteels) tiles.set(key, steel);
+  const leads = leadsOf({
+    ...{ document, lines, spanM: source.spanM, picked, together, tiles },
+    mostM: source.formats.steel.spanM.walkUnder,
+    bare: Object.keys(picks).length === 0 && owned.length === 0,
+    respaced: (metres, nows) => togetherOf(document, { ...source, spanM: metres }, lines, nows, []),
+  });
+  // *Fewer legs* is the second tile: asked right after the picks together.
+  const fewer = leads?.fewer ?? null;
+  const offers = new Map<string, StudioSteel>([
+    ...(picked === null ? [] : [[PICKED, picked] as const]),
+    ...(fewer === null ? [] : [[FEWER, fewer] as const]),
+    ...tiles,
+  ]);
+  return { offers, leads };
 }
 
 /** What the card holds: its lines, the steels it asks for, and the company frames on its lines. */
@@ -196,9 +227,16 @@ export interface SteelCardOffered {
   readonly owns: readonly CardOwn[];
   /** The company frames picked, among those that suit their line. */
   readonly owned: readonly CardOwn[];
+  /** Each line's frame as the steel is made: over steel that stands, its frame now until one is picked. */
+  readonly picks: Readonly<Record<string, CardFrame>>;
+  /** Over steel that stands, *As now* and *Fewer legs*; `null` on the first card. */
+  readonly leads: CardLeads | null;
+  /** `CardLeads.repeats`; none on the first card. */
+  readonly repeats: ReadonlySet<string>;
 }
 
 const NO_OWNS: readonly CardOwn[] = [];
+const NO_REPEATS: ReadonlySet<string> = new Set();
 
 /**
  * The card's lines, one a kind of roof, and the steels it asks the maker for (`T-M05-005`): the
@@ -232,12 +270,24 @@ export function useSteelCard(
     () => (own === null ? NO_OWNS : ownedPicks(own.owns, ownPicks)),
     [own, ownPicks],
   );
-  const offers = useMemo(
+  const made = useMemo(
     () =>
       document === null || own === null
         ? null
         : cardOffersOf(document, card, lines, picks, owned, own.steels),
     [document, own, card, lines, picks, owned],
   );
-  return { lines, offers, owns: own?.owns ?? NO_OWNS, owned };
+  const over = useMemo(
+    () => (document === null ? picks : picksOver(document, lines, picks)),
+    [document, lines, picks],
+  );
+  return {
+    lines,
+    offers: made?.offers ?? null,
+    owns: own?.owns ?? NO_OWNS,
+    owned,
+    picks: over,
+    leads: made?.leads ?? null,
+    repeats: made?.leads?.repeats ?? NO_REPEATS,
+  };
 }

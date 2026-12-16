@@ -11,9 +11,11 @@ import { type MarketFormat, useFormat } from '@heliogrid/ui';
  */
 
 const KMH_PER_MS = 3.6;
-const TWO = { minimumFractionDigits: 2, maximumFractionDigits: 2 } as const;
 
-/** A number of a limit's own kind, in the reader's format. */
+/**
+ * A number of a limit's own kind, in the reader's format: a length as the steel's own, in m or ft; the
+ * house's height in whole metres as it is signed for, or in feet as the steel's.
+ */
 function figureOf(
   key: LimitLine['key'],
   value: number,
@@ -26,9 +28,11 @@ function figureOf(
     case 'windMs':
       return format.withUnit(Math.round(value * KMH_PER_MS), 'km/h');
     case 'houseM':
-      return format.roofHeight(value, units);
+      return units === 'metric'
+        ? format.withUnit(value, 'm', { maximumFractionDigits: 1 })
+        : format.steelLength(value, units);
     default:
-      return units === 'metric' ? format.withUnit(value, 'm', TWO) : format.length(value, units);
+      return format.steelLength(value, units);
   }
 }
 

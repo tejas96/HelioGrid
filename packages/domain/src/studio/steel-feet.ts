@@ -1,14 +1,8 @@
 import { barKg, spotKg } from './steel-list';
-import {
-  barKindOf,
-  flat3,
-  placeOn,
-  type SteelBarKind,
-  type SteelMade,
-  type SteelRowMade,
-} from './steel-maker';
+import { barKindOf, flat3, placeOn, type SteelMade, type SteelRowMade } from './steel-maker';
 import { handBeams } from './steel-maker-hand';
 import { askFor, pitchOf, type SteelRowAsk, tierLowOf } from './steel-maker-input';
+import type { SteelBarKind } from './steel-parts';
 
 /**
  * What rests on each foot when nothing blows (`T-M05-005`): the panels from their datasheet, every bar

@@ -10,9 +10,10 @@ import { castDepthOf } from './sun-shadow-filter';
 import { walkBoxesOf } from './walk-boxes';
 
 /**
- * The walkways in the scene (`T-M05-005`, §7.6, §12): each in the colour of what it is made of — FRP
- * grating's grey, aluminium, the steel's zinc, rubber pads, concrete pavers —, the one picked in the
- * studio's blue, the paths offered as blue glass. No colour, tick or glyph says a walkway is safe.
+ * The walkways in the scene (`T-M05-005`): each in the colour of what it is made of — FRP
+ * grating's grey, aluminium, the steel's zinc, rubber pads, concrete pavers —, a free path in the Panels
+ * step's free-path green, the one picked in the studio's blue, the paths offered as blue glass. No
+ * colour, tick or glyph says a walkway is safe.
  * Each frame the scene draws, the ends and corners of the walkway being shaped hear where the world
  * falls on the screen (`StudioSteelWalkHandles`).
  */
@@ -47,8 +48,10 @@ function lookOf(walk: WalkDrawn, metal: boolean): { token: Token; glass: number 
   if (walk.picked) return { token: 'scene-line', glass: 1 };
   if (metal)
     return { token: walk.made === 'aluminium' ? 'scene-walk-aluminium' : 'scene-steel', glass: 1 };
-  // A free path builds nothing: a faint strip on the floor shows where legs and things keep off.
-  return { token: SURFACE[walk.made], glass: walk.look === 'path' ? PATH_OPACITY : 1 };
+  // A free path builds nothing: the Panels step's own free-path green on the floor shows where legs
+  // and things keep off — a concrete strip on a concrete roof could not be seen, or tapped.
+  if (walk.look === 'path') return { token: 'scene-clear', glass: PATH_OPACITY };
+  return { token: SURFACE[walk.made], glass: 1 };
 }
 
 interface Group {

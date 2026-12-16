@@ -12,7 +12,7 @@ const NOTE = {
   beams: /*i18n*/ { id: 'Beams below not known' },
   beamsWhy: /*i18n*/ { id: 'Tall legs may stand on the slab between beams.' },
   tall: /*i18n*/ {
-    id: '{count, plural, one {# row stands} other {# rows stand}} over 2 m',
+    id: '{count, plural, one {# row stands} other {# rows stand}} over {height}',
   },
   tallWhy: /*i18n*/ { id: 'An engineer draws a frame this tall.' },
   slab: /*i18n*/ { id: 'Slab thickness not known' },
@@ -45,6 +45,8 @@ const NOTE = {
   title: /*i18n*/ { id: '{count, plural, one {# note} other {# notes}}' },
   more: /*i18n*/ { id: '{count, plural, one {# more note} other {# more notes}}' },
   took: /*i18n*/ { id: 'what the app took as true' },
+  /** Beside a note a person answers: opens the place where it is set (`M22`). */
+  setIt: /*i18n*/ { id: 'Set it' },
 } as const;
 
 const MORE = {
@@ -58,16 +60,16 @@ const MORE = {
 } as const;
 
 /** A note's own line, with the figures already in the reader's format. */
-function noteLine(t: T, note: SteelCardNote, kg: string): TranslatedText {
+function noteLine(t: T, note: SteelCardNote, figure: string): TranslatedText {
   switch (note.kind) {
     case 'beams':
       return t(NOTE.beams);
     case 'tall':
-      return t(NOTE.tall, { count: note.rows });
+      return t(NOTE.tall, { count: note.rows, height: figure });
     case 'slab':
       return t(NOTE.slab);
     case 'blocks':
-      return t(NOTE.blocks, { count: note.count, kg });
+      return t(NOTE.blocks, { count: note.count, kg: figure });
     case 'moved':
       return t(NOTE.moved, { count: note.lines });
     case 'stuck':
@@ -79,7 +81,7 @@ function noteLine(t: T, note: SteelCardNote, kg: string): TranslatedText {
     case 'coat':
       return t(NOTE.coat);
     case 'cyclones':
-      return note.why.kind === 'storms' ? t(NOTE.storms) : t(NOTE.windTied, { wind: kg });
+      return note.why.kind === 'storms' ? t(NOTE.storms) : t(NOTE.windTied, { wind: figure });
   }
 }
 
@@ -99,14 +101,15 @@ const WHY: Readonly<Record<SteelCardNote['kind'], { id: string }>> = {
 export function studioSteelNotesWords(t: T) {
   return {
     /**
-     * "64 blocks put 7,373 kg on the roof": `kg` is the note's figure already in the reader's format —
-     * a block's kilos, or the code wind of a cyclone note.
+     * "64 blocks put 7,373 kg on the roof": `figure` is the note's figure already in the reader's format —
+     * a block's kilos, the code wind of a cyclone note, or the height a tall frame stands over.
      */
-    noteLine: (note: SteelCardNote, kg: string) => noteLine(t, note, kg),
+    noteLine: (note: SteelCardNote, figure: string) => noteLine(t, note, figure),
     noteWhy: (note: SteelCardNote) => t(WHY[note.kind]),
     notesTitle: (count: number) => t(NOTE.title, { count }),
     notesMore: (count: number) => t(NOTE.more, { count }),
     notesTook: t(NOTE.took),
+    noteSetIt: t(NOTE.setIt),
     moreTitle: t(MORE.title),
     moreChange: t(MORE.change),
     moreShare: t(MORE.share),

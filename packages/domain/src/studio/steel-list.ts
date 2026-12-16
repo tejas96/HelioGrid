@@ -9,9 +9,7 @@ import {
   type SizeKey,
   SPOT_LENGTHS,
   SPOT_MARKS,
-  STEEL_BAR_KINDS,
   STEEL_SPOT_KINDS,
-  type SteelBarKind,
   type SteelMade,
   type SteelRowMade,
   type SteelSpotKind,
@@ -24,6 +22,7 @@ import {
 import { LIP_PLATE_MM } from './steel-maker-braces';
 import { askFor, bandWideOf, type SteelRowAsk, type SteelSite } from './steel-maker-input';
 import { makerPartsOf, type SteelKit, steelKitsOf } from './steel-maker-kits';
+import { STEEL_BAR_KINDS, type SteelBarKind } from './steel-parts';
 
 export type { SteelCivil } from './steel-list-feet';
 
@@ -93,8 +92,10 @@ export interface SteelList {
     readonly joint: SteelJoint;
     readonly n: number;
   }[];
+  /** Base plates by their sides, and whether they sit on J-bolts cast in a block or on anchors in the slab. */
   readonly plates: readonly {
     readonly mm: readonly [number, number, number];
+    readonly cast: boolean;
     readonly n: number;
   }[];
   /** J-bolts cast in a block, and anchors in the slab. */

@@ -5,7 +5,6 @@ import {
   placeOn,
   plus3,
   raised3,
-  type SteelBarKind,
   type SteelPieces,
   sizeB,
   sizeH,
@@ -17,6 +16,7 @@ import {
 import { boltFor, braceStands, sizeFor } from './steel-maker-hand';
 import type { LegMade, LineMade } from './steel-maker-legs';
 import { type FrameRun, placeOf } from './steel-maker-run';
+import type { SteelBarKind } from './steel-parts';
 
 /**
  * The braces of a tilted frame (`T-M05-005`): a crossed pair between back legs in the first bay and

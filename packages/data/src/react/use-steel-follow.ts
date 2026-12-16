@@ -19,7 +19,7 @@ import type { SteelFollowScreen } from './steel-follow-view';
 
 /**
  * What changed under the steel while the Structure step was away (`T-M05-005`): one note
- * names the rows — new steel, changed on an older app, gone with their panels. *Show* lights them on
+ * names the rows — new steel, the steel a hand changed kept, gone with their panels. *Show* lights them on
  * the 3D; *Show* or × writes their new sums in one quiet save, never an Undo step, so the note comes
  * once on any device. A reader who may not change the design sees the note, and × only puts it away
  * here. The step list's amber dot counts the same rows, from any step.
@@ -53,7 +53,7 @@ export function useSteelFollow(input: {
   const note = useSameData(quiet && document !== null ? steelAwayNumbered(document, away) : null);
   const moves = useStableMoves({
     show: () => {
-      setLit([...away.fresh, ...away.older]);
+      setLit([...away.fresh, ...away.kept]);
       seenNow();
     },
     seen: () => seenNow(),

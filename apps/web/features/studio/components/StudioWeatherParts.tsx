@@ -1,4 +1,5 @@
 'use client';
+import type { TranslatedText } from '@heliogrid/contracts';
 import {
   WEATHER_CHIPS,
   type WeatherChip,
@@ -15,7 +16,7 @@ import {
   Slider,
   useFormat,
 } from '@heliogrid/ui';
-import { useEffect, useId, useRef, useState } from 'react';
+import { type RefObject, useEffect, useId, useRef, useState } from 'react';
 import type { WeatherCaption } from './weather-said';
 
 /** One glyph a chip, each with one meaning (drop = rain, the dashed box = the edge strip). */
@@ -33,55 +34,114 @@ const CHIP_GLYPH: Readonly<Record<WeatherChip, ShellGlyphName>> = {
 const WAITING_CHIPS = { phone: 4, laptop: WEATHER_CHIPS.length } as const;
 
 /**
- * The chips, × first in the same corner on a phone and a laptop (decision 31). A phone scrolls them
- * sideways and keeps the chip shown in sight.
+ * The step's Undo while the weather stands in a phone's bar's place, dim with nothing to take back: a
+ * drain set by a tap on Rain is undone where the thumb is. `null` on a laptop, whose tools hold it.
+ */
+export interface WeatherUndo {
+  readonly label: TranslatedText;
+  readonly can: boolean;
+  readonly onPress: () => void;
+}
+
+/**
+ * Each end of the chips says whether chips lie past it (`data-before`, `data-after`), so a phone fades
+ * that end alone: a chip scrolled past the Undo beside the row fades out, never a hard cut, and the
+ * first chip at rest stands whole. Marked on the node as it scrolls, never a render; again once the
+ * chips take the waiting bones' places.
+ */
+function useChipEnds(row: RefObject<HTMLElement | null>, waiting: boolean) {
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the chips coming in for the bones widen the row's content
+  useEffect(() => {
+    const node = row.current;
+    if (node === null) return;
+    const mark = () => {
+      const from = Math.abs(node.scrollLeft);
+      node.dataset.before = String(from > 1);
+      node.dataset.after = String(from + node.clientWidth < node.scrollWidth - 1);
+    };
+    mark();
+    node.addEventListener('scroll', mark, { passive: true });
+    const sized = new ResizeObserver(mark);
+    sized.observe(node);
+    return () => {
+      node.removeEventListener('scroll', mark);
+      sized.disconnect();
+    };
+  }, [row, waiting]);
+}
+
+/**
+ * The chips, × first in the same corner on a phone and a laptop (decision 31), and on a phone Undo
+ * beside it; both stand still while a phone scrolls the chips sideways, keeping the chip shown in sight.
  */
 export function WeatherChips({
   weather,
   words,
   phone,
+  undo,
   onClose,
 }: {
   /** `null`: the first answer is still out, and grey chips wait in their places. */
   weather: WeatherScreen | null;
   words: StudioWeatherWords;
   phone: boolean;
+  undo: WeatherUndo | null;
   /** × while the first answer is out, when there is no view yet to close it with. */
   onClose: () => void;
 }) {
   const row = useRef<HTMLFieldSetElement>(null);
   const on = weather?.on ?? null;
+  // The chip shown is the one pressed: the primitive says so as `aria-pressed`.
   useEffect(() => {
     if (on === null) return;
     row.current
-      ?.querySelector<HTMLElement>(`[data-chip="${on}"]`)
+      ?.querySelector<HTMLElement>('.hg-weather-chip[aria-pressed="true"]')
       ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }, [on]);
+  useChipEnds(row, weather === null);
   return (
-    <fieldset className="hg-weather-chips" ref={row} aria-label={words.chips}>
+    <div className="hg-weather-row">
       <span className="hg-weather-x">
         <IconButton label={words.close} variant="ghost" onClick={onClose}>
           <ShellGlyph name="close" size="md" />
         </IconButton>
       </span>
-      {weather === null
-        ? Array.from({ length: phone ? WAITING_CHIPS.phone : WAITING_CHIPS.laptop }, (_, i) => (
-            <span key={WEATHER_CHIPS[i]} className="hg-weather-chip-bone" aria-hidden="true" />
-          ))
-        : WEATHER_CHIPS.map((chip) => (
-            <Pressable
-              key={chip}
-              className="hg-weather-chip"
-              data-chip={chip}
-              data-resting={weather.resting.includes(chip)}
-              aria-pressed={chip === weather.on}
-              onPress={() => weather.moves.pick(chip)}
-            >
-              <ShellGlyph name={CHIP_GLYPH[chip]} size="sm" tone="current" />
-              <span>{words.chip[chip]}</span>
-            </Pressable>
-          ))}
-    </fieldset>
+      {undo === null ? null : (
+        <span className="hg-weather-x">
+          <IconButton
+            label={undo.label}
+            variant="ghost"
+            disabled={!undo.can}
+            onClick={undo.onPress}
+          >
+            <ShellGlyph name="undo" size="md" />
+          </IconButton>
+        </span>
+      )}
+      <fieldset className="hg-weather-chips" ref={row} aria-label={words.chips}>
+        {weather === null
+          ? Array.from({ length: phone ? WAITING_CHIPS.phone : WAITING_CHIPS.laptop }, (_, i) => (
+              <span key={WEATHER_CHIPS[i]} className="hg-weather-chip-bone" aria-hidden="true" />
+            ))
+          : WEATHER_CHIPS.map((chip) => (
+              // `Pressable` takes no `data-*` or `aria-*` of its own: the chip shown is its selected
+              // state, and a chip with nothing here rests by its class.
+              <Pressable
+                key={chip}
+                className={
+                  weather.resting.includes(chip)
+                    ? 'hg-weather-chip hg-weather-rests'
+                    : 'hg-weather-chip'
+                }
+                accessibilityState={{ selected: chip === weather.on }}
+                onPress={() => weather.moves.pick(chip)}
+              >
+                <ShellGlyph name={CHIP_GLYPH[chip]} size="sm" tone="current" />
+                <span>{words.chip[chip]}</span>
+              </Pressable>
+            ))}
+      </fieldset>
+    </div>
   );
 }
 

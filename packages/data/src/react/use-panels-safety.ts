@@ -4,6 +4,7 @@ import {
   type GroundPoint,
   linesAdded,
   objectSpotAt,
+  PANEL_ROD_LEAST_M,
   type PanelMarketFacts,
   type PanelsStepEvent,
   type PanelsStepState,
@@ -47,7 +48,7 @@ import { useRoofEdges } from './use-roof-edges';
 
 const WAY = { max: 1.5, step: 0.05 } as const;
 /** What each starts at and its slider's ends, in metres. */
-const ROD = { start: 3, min: 1, max: 10, step: 0.5 } as const;
+const ROD = { start: 3, min: PANEL_ROD_LEAST_M, max: 10, step: 0.5 } as const;
 const LINE = { max: 2, step: 0.05 } as const;
 const LIFELINE_MIN_M = 0.5;
 /** A line or an area shorter than this is a tap that slipped. */

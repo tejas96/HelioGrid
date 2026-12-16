@@ -3,29 +3,23 @@ import {
   OWN_SIZES_SOURCE,
   roofNameOf,
   STEEL_RAIL_EVERY_M,
+  type SteelPick,
+  type SteelStepEvent,
   type StructureFoot,
   type StudioDocument,
 } from '@heliogrid/domain';
-import { barKindOf, type SteelMade } from '@heliogrid/domain/studio-kernel';
-import { steelRowAt } from './steel-number-of';
+import { ROOF_RAIL_BARS, type SteelMade } from '@heliogrid/domain/studio-kernel';
+import { steelLengthIn, steelRowAt } from './steel-number-of';
+import { steelPickOfBar } from './steel-pick';
 import type { SteelRailsView } from './steel-rails-view';
 import type { SteelLengthView } from './steel-sizes-view';
 
-/** The slider's own stretch for a support spacing, widened to hold the spacing now. */
+/** A support spacing's slider, in metres: the usual stretch; the box takes all a reader does. */
 const SLIDE = { min: 0.4, max: 2 } as const;
 
-/** A support spacing as the sheet's slider holds it. */
-function lengthOf(metres: number, hand: boolean): SteelLengthView {
-  const { min, max } = STEEL_RAIL_EVERY_M;
-  return {
-    metres,
-    hand,
-    min,
-    max,
-    slideMin: Math.max(min, Math.min(SLIDE.min, metres)),
-    slideMax: Math.min(max, Math.max(SLIDE.max, metres)),
-  };
-}
+/** A support spacing as the sheet holds it. */
+const lengthOf = (metres: number, hand: boolean): SteelLengthView =>
+  steelLengthIn(metres, hand, STEEL_RAIL_EVERY_M, SLIDE);
 
 /** The supports sheet of the picked rail; `null` while it is not open or the rail is no more. */
 export function steelRailsOf(
@@ -34,7 +28,8 @@ export function steelRailsOf(
   foot: StructureFoot | null,
   rule: EdgeStripRule | null,
 ): SteelRailsView | null {
-  if (foot?.kind !== 'rails' || barKindOf(foot.pick.kind) !== 'rail') return null;
+  if (foot?.kind !== 'rails' || foot.pick.part !== 'bar' || !ROOF_RAIL_BARS.has(foot.pick.kind))
+    return null;
   const table = foot.pick.row;
   const at = steelRowAt(document, made, table);
   const rail = at?.frame.rail ?? null;
@@ -55,4 +50,33 @@ export function steelRailsOf(
     strip: rule === null ? null : { source: rule.source },
     source: source === OWN_SIZES_SOURCE ? null : source,
   };
+}
+
+/**
+ * The first rail on the roof of row `table`, as a finger would pick it; `null` for a row of any other
+ * frame. A row on the roof's rails has no legs: its sheet is its rails' supports (`R14`), never a
+ * legs' row.
+ */
+export function steelRailPickOf(made: SteelMade | null, table: number): SteelPick | null {
+  const range = made?.rows[table]?.bars;
+  if (made === null || range === undefined) return null;
+  for (let bar = range[0]; bar < range[1]; bar++)
+    if (ROOF_RAIL_BARS.has(made.bars.kind[bar] as number)) return steelPickOfBar(made, bar);
+  return null;
+}
+
+/**
+ * What opening row `table` opens: its numbers, or for a row on the roof's rails, which has no legs, its
+ * rails' supports (`R14`). Opened from All steel, either comes back to it.
+ */
+export function rowOpened(
+  made: SteelMade | null,
+  table: number,
+  fromList: boolean,
+): SteelStepEvent {
+  const from = fromList ? 'rows' : null;
+  const rail = steelRailPickOf(made, table);
+  return rail === null
+    ? { type: 'open_row', row: table, from }
+    : { type: 'open_rails', pick: rail, from };
 }

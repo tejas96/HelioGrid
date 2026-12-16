@@ -1,15 +1,50 @@
 'use client';
-import type { SteelCardLine, SteelCardView, SteelRoofMoves } from '@heliogrid/data/react';
+import type {
+  SteelCardLine,
+  SteelCardView,
+  SteelLineRoofs,
+  SteelRoofMoves,
+} from '@heliogrid/data/react';
+import { FALL_THROUGH_CLEAR_M, type MeasurementSystem } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
 import type { Ref } from 'react';
 import { SteelFrameArt } from './StudioSteelArt';
+import { Working } from './StudioSteelTile';
+import { holdsWord } from './steel-holds-word';
 
-/** A line's roof as the card names it: its material's word. */
-const roofWord = (line: SteelCardLine, words: StudioCanvasWords) =>
-  words.steel.roofs.material(line.material);
+/**
+ * A line's roofs as the card names them (`R11`): its first roof's own name — "Roof 1", "Stair room" —
+ * and how many more of its kind; its material only where the roof has no name.
+ */
+export function roofsWord(roofs: SteelLineRoofs, words: StudioCanvasWords) {
+  const said = words.steel.roofs;
+  if (roofs.roof === null) return said.material(roofs.material);
+  return words.steel.barName(said.roofName(roofs.roof), roofs.others);
+}
 
-/** One kind of roof: its picked frame as a picture, "RCC: C section", and its numbers. */
+/** A line's figures: its panels, what holds them and their kilos; the maker failing on it, said. */
+function LineFigures({ line, words }: { line: SteelCardLine; words: StudioCanvasWords }) {
+  const format = useFormat();
+  const said = words.steel.roofs;
+  if (line.failed) return <span data-tone="warns">{words.steel.card.tileFailed}</span>;
+  const holds = holdsWord(line, line.picked, words.steel);
+  const kg = line.kg === null || line.kg <= 0 ? null : format.withUnit(Math.round(line.kg), 'kg');
+  const figures =
+    holds === null
+      ? said.linePanels(line.panels)
+      : kg === null
+        ? words.steel.rows.list.line(line.panels, holds, false)
+        : said.lineFigures(line.panels, holds, kg);
+  return (
+    <span aria-busy={line.coming}>
+      {figures}
+      {line.coming ? <Working /> : null}
+    </span>
+  );
+}
+
+/** One kind of roof: its picked frame as a picture, "Roof 1: C section", and its numbers. */
 function Line({
   line,
   roofs,
@@ -19,9 +54,8 @@ function Line({
   roofs: SteelRoofMoves;
   words: StudioCanvasWords;
 }) {
-  const format = useFormat();
   const said = words.steel.roofs;
-  const roof = roofWord(line, words);
+  const roof = roofsWord(line, words);
   const frame =
     line.none !== null
       ? line.none === 'asbestos'
@@ -30,18 +64,9 @@ function Line({
       : line.picked === null
         ? said.noneLine
         : (line.name ?? words.steel.frame(line.picked, line.material));
-  const figures =
-    line.kg === null || line.legs === null
-      ? said.linePanels(line.panels)
-      : said.lineFigures(
-          line.panels,
-          words.steel.legs(line.legs),
-          format.withUnit(Math.round(line.kg), 'kg'),
-        );
   return (
     <Pressable
-      className="hg-steel-line"
-      data-none={line.none !== null}
+      className={line.none === null ? 'hg-steel-line' : 'hg-steel-line hg-steel-line-none'}
       accessibilityLabel={said.open(roof)}
       onPress={() => roofs.openLine(line.key)}
     >
@@ -50,7 +75,7 @@ function Line({
       </span>
       <span className="hg-steel-line-said">
         <b>{said.line(roof, frame)}</b>
-        <span>{figures}</span>
+        <LineFigures line={line} words={words} />
       </span>
       <ShellGlyph name="chevron-right" size="md" tone="current" />
     </Pressable>
@@ -85,6 +110,7 @@ export function StudioSteelNone({
   line,
   roofs,
   words,
+  units,
   footRef,
   alone,
   onClose,
@@ -92,11 +118,13 @@ export function StudioSteelNone({
   line: SteelCardLine;
   roofs: SteelRoofMoves;
   words: StudioCanvasWords;
+  units: MeasurementSystem;
   footRef: Ref<HTMLElement> | null;
   alone: boolean;
   /** × on the card alone: not now, nothing saved. */
   onClose: () => void;
 }) {
+  const format = useFormat();
   const said = words.steel.roofs;
   const none = line.none;
   if (none === null) return null;
@@ -119,7 +147,7 @@ export function StudioSteelNone({
     <>
       <p className="hg-steel-none-why" data-warns={asbestos}>
         {asbestos ? <ShellGlyph name="alert-triangle" size="sm" tone="current" /> : null}
-        {said.noneWhy(none)}
+        {said.noneWhy(none, format.steelLength(FALL_THROUGH_CLEAR_M, units))}
       </p>
       <div className="hg-steel-none-acts">{acts}</div>
     </>

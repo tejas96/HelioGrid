@@ -12,6 +12,7 @@ import { StudioPanelsFoot } from './StudioPanelsFoot';
 import { StudioRoofSheet } from './StudioRoofSheet';
 import { StudioSteelFoot } from './StudioSteelFoot';
 import { StudioSteelLost } from './StudioSteelLost';
+import { StudioSteelBayAsk } from './StudioSteelPartPlace';
 import { StudioSteelWalkOver } from './StudioSteelWalkOver';
 
 /**
@@ -72,6 +73,10 @@ export function StudioFootSheet({
       }
       case 'walk':
         return <StudioSteelWalkOver ask={ask} words={words} footRef={panelsRef} />;
+      case 'bay':
+        return (
+          <StudioSteelBayAsk ask={ask} units={studio.units} words={words} footRef={panelsRef} />
+        );
     }
   }
   if (studio.step === 'panels') {

@@ -33,7 +33,7 @@ export function StudioSteelWalk({
   const format = useFormat();
   const own = words.steel.views.walk;
   const length = (metres: number | null) =>
-    metres === null ? null : format.roofLength(metres, units, false);
+    metres === null ? null : format.steelLength(metres, units);
   const said = own.said(length(walk.freeM), length(walk.askedM), phone);
   const raise = editable && walk.raiseM !== null ? walk.raiseM : null;
   return (
@@ -48,7 +48,7 @@ export function StudioSteelWalk({
         acts={
           raise === null ? null : (
             <Button variant="primary" size="md" onClick={moves.raise}>
-              {own.raise(format.roofLength(raise, units, false))}
+              {own.raise(format.steelLength(raise, units))}
             </Button>
           )
         }

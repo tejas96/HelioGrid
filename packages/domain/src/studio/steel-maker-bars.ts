@@ -2,7 +2,6 @@ import type { PartId, SteelSize } from './steel';
 import {
   type BoltKey,
   placeOn,
-  type SteelBarKind,
   type SteelNote,
   type SteelPieces,
   sizeB,
@@ -21,6 +20,7 @@ import {
 import { barCuts, joinSpots, joinsKept } from './steel-maker-joins';
 import type { RunLine } from './steel-maker-lines';
 import { BAR_PAST_M, type ClampLine, type FrameRun, placeOf } from './steel-maker-run';
+import type { SteelBarKind } from './steel-parts';
 
 /**
  * The long bars of a run (`T-M05-005`): purlins along the row, or a sideways row's long bars and its

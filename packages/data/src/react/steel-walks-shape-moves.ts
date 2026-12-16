@@ -10,14 +10,10 @@ import {
   walkSplit,
 } from '@heliogrid/domain';
 import { edgeChanged, endChanged, lifelineSet, pathChanged } from './steel-walks-changes';
+import { lineKeys } from './steel-walks-line';
 import type { WalksMovesContext } from './steel-walks-page';
 import type { WalksMoves, WalksSheet } from './steel-walks-view';
 
-/**
- * A walkway's path by hand, and the line at the top (`T-M05-005`): a point pressed, pulled and let go
- * (one Undo), or put back; a corner added; a split with its piece; the walkway taken away with its
- * lifeline; *Add a rail* and × on the line. A lifeline moves with every change of the path.
- */
 /** One walkway's path changed, its lifeline laid again along it. */
 const alone = (
   document: StudioDocument,
@@ -33,6 +29,12 @@ const alone = (
 const moved = (document: StudioDocument, id: WalkId, index: number, to: GroundPoint) =>
   alone(document, id, (now) => walkPointMoved(now, id, index, to));
 
+/**
+ * A walkway's path by hand, and the line at the top (`T-M05-005`): a point pressed, pulled and let go
+ * (one Undo), or put back; a corner added; a split with its piece; the walkway taken away with its
+ * lifeline; *Add a rail* and × on the line, for every walkway it names. A lifeline moves with every
+ * change of the path.
+ */
 export function walkShapeMovesOf(
   c: WalksMovesContext,
   sheetWalk: WalkId | null,
@@ -109,23 +111,30 @@ export function walkShapeMovesOf(
       });
       if (done) toSheet({ kind: 'offers' });
     },
+    // Every side the line names gets its rail in one change: one Undo.
     addRail: () => {
       const line = c.line;
       if (line?.kind !== 'no_rail') return;
-      const { side, walk } = line;
       c.commit((now) =>
-        walkChanged(now, walk, (one) =>
-          side === 'left' || side === 'right'
-            ? edgeChanged(one, side, 'rail')
-            : endChanged(one, side, true),
+        line.sides.reduce<StudioDocument | null>(
+          (doc, { walk, side }) =>
+            doc === null
+              ? null
+              : walkChanged(doc, walk, (one) =>
+                  side === 'left' || side === 'right'
+                    ? edgeChanged(one, side, 'rail')
+                    : endChanged(one, side, true),
+                ),
+          now,
         ),
       );
     },
     hideLine: () => {
       const line = c.line;
-      if (line === null || line.kind === 'legs') return;
-      const key = line.kind === 'no_rail' ? `${line.walk}:${line.side}` : `${line.walk}:rule`;
-      c.set((page) => ({ ...page, hidden: new Set([...page.hidden, key]) }));
+      if (line === null) return;
+      const keys = lineKeys(line);
+      if (keys.length > 0)
+        c.set((page) => ({ ...page, hidden: new Set([...page.hidden, ...keys]) }));
     },
   };
 }

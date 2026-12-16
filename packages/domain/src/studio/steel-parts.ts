@@ -4,6 +4,34 @@
  * quantities are priced in the Result step, never here.
  */
 
+/**
+ * The bars, each code its place in this list. A code never changes once given: a new kind goes at the
+ * end. `long` is a long bar of a sideways row lying on the legs; `rail` a short rail up its tilt;
+ * `cross` a brace front to back on one line; `knee` a walk-under frame's short brace. The kinds after
+ * `shield` are the sloped roofs' (`steel-maker-roof.ts`). The steel maker codes them
+ * (`steel-maker-kinds.ts`).
+ */
+export const STEEL_BAR_KINDS = [
+  'leg',
+  'rafter',
+  'purlin',
+  'long',
+  'rail',
+  'brace',
+  'cross',
+  'knee',
+  'beam',
+  'base',
+  'rod',
+  'shield',
+  'roof_rail',
+  'short_rail',
+  'under_rail',
+  'cable',
+  'post',
+] as const;
+export type SteelBarKind = (typeof STEEL_BAR_KINDS)[number];
+
 export const STEEL_PART_GROUPS = ['steel', 'buy', 'feet', 'fixings', 'more', 'civil'] as const;
 export type SteelPartGroup = (typeof STEEL_PART_GROUPS)[number];
 

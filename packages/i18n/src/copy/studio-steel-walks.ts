@@ -102,22 +102,22 @@ const LINE = {
   },
   legsOwn: /*i18n*/ { id: 'The legs that hold the walkway carry people: an engineer sizes them.' },
   railRoof: /*i18n*/ {
-    id: 'No rail on this walkway. A fall of {fall} to the roof here. {clause} asks a rail from {from}.',
+    id: '{count, plural, one {No rail on this walkway. A fall of {fall} to the roof here.} other {No rail on # walkways. A fall of up to {fall} to the roof here.}} {clause} asks a rail from {from}.',
   },
   railGround: /*i18n*/ {
-    id: 'No rail on this walkway. A fall of {fall} to the ground here. {clause} asks a rail from {from}.',
+    id: '{count, plural, one {No rail on this walkway. A fall of {fall} to the ground here.} other {No rail on # walkways. A fall of up to {fall} to the ground here.}} {clause} asks a rail from {from}.',
   },
   railRoofShort: /*i18n*/ {
-    id: 'No rail. A fall of {fall} to the roof. {clause}: a rail from {from}.',
+    id: '{count, plural, one {No rail. A fall of {fall} to the roof.} other {No rail on # walkways. A fall of up to {fall} to the roof.}} {clause}: a rail from {from}.',
   },
   railGroundShort: /*i18n*/ {
-    id: 'No rail. A fall of {fall} to the ground. {clause}: a rail from {from}.',
+    id: '{count, plural, one {No rail. A fall of {fall} to the ground.} other {No rail on # walkways. A fall of up to {fall} to the ground.}} {clause}: a rail from {from}.',
   },
   railEdge: /*i18n*/ {
-    id: 'No rail on this walkway, near an edge with a fall of {fall}. {clause} asks one there.',
+    id: '{count, plural, one {No rail on this walkway, near an edge with a fall of {fall}.} other {No rail on # walkways, near an edge with a fall of up to {fall}.}} {clause} asks one there.',
   },
   noRule: /*i18n*/ {
-    id: "No rail on this walkway. A fall of {fall} here. Check your country's rule.",
+    id: "{count, plural, one {No rail on this walkway. A fall of {fall} here.} other {No rail on # walkways. A fall of up to {fall} here.}} Check your country's rule.",
   },
   addRail: /*i18n*/ { id: 'Add a rail' },
 } as const;
@@ -155,7 +155,12 @@ function offerTitle(
 /** The walkways' words, a group of the Structure step's. */
 export function studioSteelWalksWords(t: T) {
   return {
-    title: (look: WalkOffersLook) => t(TITLE[look]),
+    /**
+     * The sheet's title by what it shows: on a tall roof it asks for a way to clean it until one is
+     * laid, then it lists the walkways, so it names them.
+     */
+    title: (look: WalkOffersLook, laid: boolean) =>
+      t(look === 'tall' && laid ? TITLE.floor : TITLE[look]),
     note: (look: WalkOffersLook, reach: { inFirst: number; panels: number; reach: string }) =>
       t(NOTE[look], reach),
     paths: (count: number, wayIn: boolean) =>
@@ -204,19 +209,24 @@ export function studioSteelWalksWords(t: T) {
         if (code === null) return t(LINE.legsOwn);
         return t(short ? LINE.legsShort : LINE.legs, { code });
       },
+      /** One line for every walkway that lacks a rail: `count` of them, the highest fall. */
       rail: (
-        fall: string,
-        toGround: boolean,
-        clause: string,
-        from: string | null,
+        rail: {
+          readonly count: number;
+          readonly fall: string;
+          readonly toGround: boolean;
+          readonly clause: string;
+          readonly from: string | null;
+        },
         short: boolean,
       ): TranslatedText => {
-        if (from === null) return t(LINE.railEdge, { fall, clause });
-        if (short)
-          return t(toGround ? LINE.railGroundShort : LINE.railRoofShort, { fall, clause, from });
-        return t(toGround ? LINE.railGround : LINE.railRoof, { fall, clause, from });
+        const { count, fall, toGround, clause, from } = rail;
+        if (from === null) return t(LINE.railEdge, { count, fall, clause });
+        const values = { count, fall, clause, from };
+        if (short) return t(toGround ? LINE.railGroundShort : LINE.railRoofShort, values);
+        return t(toGround ? LINE.railGround : LINE.railRoof, values);
       },
-      noRule: (fall: string) => t(LINE.noRule, { fall }),
+      noRule: (count: number, fall: string) => t(LINE.noRule, { count, fall }),
       addRail: t(LINE.addRail),
     },
     more: { walks: t(MORE.walks), walksWhat: t(MORE.walksWhat) },

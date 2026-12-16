@@ -1,0 +1,43 @@
+import type { Translator } from '../runtime';
+
+type T = Translator['t'];
+
+/**
+ * Rain in the weather view of the Structure step (`T-M05-005`, `W05`): the wettest day on these roofs,
+ * the drains a person set, and how to set one by a tap on the floor. A figure comes in already in the
+ * reader's format with its unit (mm), and a source's name as it is.
+ */
+const RAIN = {
+  title: /*i18n*/ { id: 'Up to {mm} in one day' },
+  litres: /*i18n*/ {
+    id: '{roofs, plural, one {On this roof: about {litres} litres.} other {On these # roofs: about {litres} litres.}}',
+  },
+  drains: /*i18n*/ {
+    id: '{count, plural, one {It runs to your drain.} other {It runs to your # drains.}}',
+  },
+  source: /*i18n*/ { id: '{source}, {station}, {day}.' },
+  hour: /*i18n*/ { id: 'The worst hour: {mm}, about once in {years} years ({source}).' },
+  noHour: /*i18n*/ {
+    id: "The worst hour is not known from a free source. Your engineer uses the code's figure.",
+  },
+  noStation: /*i18n*/ { id: 'No station within {km} has measured rain.' },
+  unknown: /*i18n*/ { id: 'The wettest day here is not known' },
+  tapFirst: /*i18n*/ { id: 'Tap the floor to set a drain.' },
+  tapMore: /*i18n*/ { id: 'Tap the floor to set another.' },
+} as const;
+
+export function studioWeatherRainWords(t: T) {
+  return {
+    title: (mm: string) => t(RAIN.title, { mm }),
+    litres: (roofs: number, litres: string) => t(RAIN.litres, { roofs, litres }),
+    drains: (count: number) => t(RAIN.drains, { count }),
+    /** How to set a drain: the first, or one more beside those set. */
+    tap: (drains: number) => t(drains === 0 ? RAIN.tapFirst : RAIN.tapMore),
+    source: (source: string, station: string, day: string) =>
+      t(RAIN.source, { source, station, day }),
+    hour: (mm: string, years: number, source: string) => t(RAIN.hour, { mm, years, source }),
+    noHour: t(RAIN.noHour),
+    noStation: (km: string) => t(RAIN.noStation, { km }),
+    unknown: t(RAIN.unknown),
+  };
+}

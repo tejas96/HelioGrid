@@ -2,15 +2,15 @@
 import type { SteelScreen, WalksLine } from '@heliogrid/data/react';
 import type { MeasurementSystem } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, ShellGlyph, useFormat } from '@heliogrid/ui';
+import { Button, IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
 import type { Ref } from 'react';
-import { StudioPanelsNotice } from './StudioPanelsNotice';
 
 /**
- * The walkways' one line while the step rests (`T-M05-005`, §7.6, `K05`, `K06`): a rail the market's rule
- * asks that is not there, with *Add a rail*; a market with no rule; the legs that carry a raised walkway,
- * which an engineer sizes. A line that only says something stands at the top; one with an act takes a
- * phone's foot, with ×, and the bar comes back after it (§13).
+ * The walkways' one line while the step rests (`T-M05-005`, `K05`, `K06`): every rail the market's
+ * rule asks that is not there, said once for all the walkways that lack one, with *Add a rail*; a market
+ * with no rule; the legs that carry a raised walkway, which an engineer sizes. A line that only says
+ * something stands at the top; one with an act takes a phone's foot, with ×, and the bar comes back after
+ * it.
  */
 
 type WalksStep = Pick<SteelScreen, 'here' | 'foot' | 'walks' | 'footOpen' | 'editable'>;
@@ -29,21 +29,34 @@ function useLineWords(
 ) {
   const format = useFormat();
   const own = words.steel.walks.line;
-  const metres = (value: number) => format.roofLength(value, units, false);
+  const metres = (value: number) => format.steelLength(value, units);
   switch (line.kind) {
     case 'legs':
       return own.legs(line.code, short);
     case 'no_rule':
-      return own.noRule(metres(line.fallM));
+      return own.noRule(line.walks.length, metres(line.fallM));
     case 'no_rail':
       return own.rail(
-        metres(line.fallM),
-        line.toGround,
-        line.clause,
-        line.fromM === null ? null : metres(line.fromM),
+        {
+          count: line.walks,
+          fall: metres(line.fallM),
+          toGround: line.toGround,
+          clause: line.clause,
+          from: line.fromM === null ? null : metres(line.fromM),
+        },
         short,
       );
   }
+}
+
+/** *Add a rail*: a real button a finger finds, for every walkway the line names. */
+function AddRail({ steel, words }: { steel: WalksStep; words: StudioCanvasWords }) {
+  if (steel.walks.line?.kind !== 'no_rail' || !steel.editable) return null;
+  return (
+    <Button variant="secondary" size="md" onClick={steel.walks.moves.addRail}>
+      {words.steel.walks.line.addRail}
+    </Button>
+  );
 }
 
 /** The line at the top, under the step's name: the legs' line on both, the rail's on a laptop. */
@@ -83,16 +96,12 @@ function TopLine({
     <p className="hg-studio-glass hg-walks-top" data-warn={warn} role="status">
       <ShellGlyph name={warn ? 'alert-triangle' : 'info'} size="md" tone="current" />
       <span>{said}</span>
-      {line.kind === 'no_rail' && steel.editable ? (
-        <Button variant="ghost" size="sm" onClick={steel.walks.moves.addRail}>
-          {words.steel.walks.line.addRail}
-        </Button>
-      ) : null}
+      <AddRail steel={steel} words={words} />
     </p>
   );
 }
 
-/** The rail line at a phone's foot: its words, *Add a rail* and ×. */
+/** The rail line at a phone's foot, alone and full width: its words, *Add a rail* and ×. */
 export function StudioSteelWalkFootLine({
   steel,
   words,
@@ -123,22 +132,21 @@ function FootLine({
   footRef: Ref<HTMLElement> | null;
 }) {
   const said = useLineWords(line, words, units, true);
-  const { moves } = steel.walks;
   return (
-    <StudioPanelsNotice
-      title={said}
-      lines={[]}
-      words={words}
-      footRef={footRef}
-      onClose={moves.hideLine}
-      wide
-      act={
-        line.kind === 'no_rail' ? (
-          <Button variant="ghost" size="md" onClick={moves.addRail}>
-            {words.steel.walks.line.addRail}
-          </Button>
-        ) : null
-      }
-    />
+    <section
+      ref={footRef}
+      className="hg-studio-glass hg-panels-card hg-walks-foot-line"
+      data-part="steel-walk-line"
+      aria-label={said}
+    >
+      <ShellGlyph name="alert-triangle" size="md" tone="current" />
+      <p className="hg-walks-foot-said" role="status">
+        {said}
+      </p>
+      <AddRail steel={steel} words={words} />
+      <IconButton label={words.closeCard} variant="ghost" onClick={steel.walks.moves.hideLine}>
+        <ShellGlyph name="close" size="md" />
+      </IconButton>
+    </section>
   );
 }

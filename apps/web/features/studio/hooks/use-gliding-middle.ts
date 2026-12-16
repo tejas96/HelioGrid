@@ -5,6 +5,7 @@ import type CameraControlsImpl from 'camera-controls';
 import { type RefObject, useEffect, useRef } from 'react';
 import { type PerspectiveCamera, Vector3 } from 'three';
 import { fieldOfView } from '../components/camera-limits';
+import type { MiddleShift } from '../components/camera-reveal';
 import { eased } from '../components/StudioRoofMotion';
 import type { ChromeRoom } from './use-chrome-room';
 
@@ -39,7 +40,10 @@ function roofsClear(
  * picture. Under reduced motion, and on the first measure, it is there at once.
  *
  * It gives back the way to settle a held view: a frame that poses the camera anew counts on the
- * middle of the room as it is now, or its roof comes to stand behind the sheet that asked for it.
+ * middle of the room as it is now, or its roof comes to stand behind the sheet that asked for it. And
+ * how far the middle has still to glide: a reveal asked as a sheet slides in is judged where the view
+ * will stand, or it moves the camera for room the glide gives anyway, and the house stays off to one
+ * side once the sheet closes.
  */
 export function useGlidingMiddle(
   camera: PerspectiveCamera,
@@ -55,8 +59,10 @@ export function useGlidingMiddle(
     readonly flying: () => boolean;
   },
   invalidate: () => void,
-): () => void {
-  const middle = useRef<{ readonly across: number; readonly down: number } | null>(null);
+): { readonly settle: () => void; readonly ahead: () => MiddleShift } {
+  const middle = useRef<MiddleShift | null>(null);
+  /** Where the middle is gliding to; where it stands while it holds. */
+  const goal = useRef<MiddleShift | null>(null);
   const gliding = useRef(0);
   // What the middle was last laid for: kept only while the screen and the view stay the same.
   const laidFor = useRef('');
@@ -72,6 +78,7 @@ export function useGlidingMiddle(
   const settle = () => {
     const to = { across: (free.end - free.start) / 2, down: (free.bottom - free.top) / 2 };
     const from = middle.current;
+    goal.current = to;
     cancelAnimationFrame(gliding.current);
     if (from === null || still || (from.down === to.down && from.across === to.across)) {
       lay(to.across, to.down);
@@ -101,6 +108,8 @@ export function useGlidingMiddle(
       held !== null &&
       (held.clear === null || (!flying() && roofsClear(camera, held.clear, size, free)))
     ) {
+      // A glide the change cut short stays where it stopped.
+      goal.current = middle.current;
       invalidate();
       return;
     }
@@ -119,7 +128,12 @@ export function useGlidingMiddle(
     holding,
     view,
   ]);
-  return settle;
+  const ahead = (): MiddleShift => {
+    const [now, to] = [middle.current, goal.current];
+    if (now === null || to === null) return { across: 0, down: 0 };
+    return { across: to.across - now.across, down: to.down - now.down };
+  };
+  return { settle, ahead };
 }
 
 /**

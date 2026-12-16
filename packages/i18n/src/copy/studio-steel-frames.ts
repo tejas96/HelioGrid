@@ -11,12 +11,16 @@ type T = Translator['t'];
  */
 const FRAMES = {
   more: /*i18n*/ { id: 'Your own frames' },
-  moreWhat: /*i18n*/ { id: 'keep a frame for your company, and who signed it' },
+  moreWhat: /*i18n*/ { id: 'keep this one, or use an old one' },
   title: /*i18n*/ { id: 'Your own frames' },
   inDesign: /*i18n*/ { id: 'In this design' },
   company: /*i18n*/ { id: 'Your company’s' },
   none: /*i18n*/ { id: 'No frame kept yet. Keep this design’s frame for every design to take.' },
   rows: /*i18n*/ { id: '{count, plural, one {On # row} other {On # rows}}' },
+  /** A frame of the design, by its legs' section as they stand: never translated. */
+  rowsLegs: /*i18n*/ {
+    id: '{count, plural, one {On # row, legs {legs}} other {On # rows, legs {legs}}}',
+  },
   saved: /*i18n*/ { id: 'Saved' },
   keepThis: /*i18n*/ { id: 'Keep this frame' },
   reading: /*i18n*/ { id: 'Reading your frames…' },
@@ -109,6 +113,9 @@ export function studioSteelFramesWords(t: T) {
     company: t(FRAMES.company),
     none: t(FRAMES.none),
     rows: (count: number) => t(FRAMES.rows, { count }),
+    /** "On 9 rows, legs SHS 50 × 50 × 2.6"; with no legs, the rows alone. */
+    rowsLegs: (count: number, legs: string | null) =>
+      legs === null ? t(FRAMES.rows, { count }) : t(FRAMES.rowsLegs, { count, legs }),
     saved: t(FRAMES.saved),
     keepThis: t(FRAMES.keepThis),
     reading: t(FRAMES.reading),

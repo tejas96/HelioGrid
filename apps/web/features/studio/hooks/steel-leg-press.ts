@@ -9,12 +9,12 @@ import { sightThrough } from './map-sights';
 import { type LegPullHeld, legHeld, onPageAway } from './steel-leg-held';
 
 /**
- * A finger on the picked leg (`T-M05-005`, §13, `M07`, `M16`, `M25`): a press on it takes its line, the
+ * A finger on the picked leg (`T-M05-005`, `M07`, `M16`, `M25`): a press on it takes its line, the
  * camera holds still, and the first 8 px choose the way — along the row the line goes with both legs
  * and the rafter, front or back only that foot slides along its rafter. One release keeps it, one Undo
  * step. While legs are placed, a tap puts them where the ghost stands; the camera still turns. Delete
  * takes the picked leg out, Enter lets it go or drops the ghost, Esc puts a pull back; so does a call
- * or a notice that takes the page away mid-pull (§14 row 129).
+ * or a notice that takes the page away mid-pull.
  */
 
 /** The first this many pixels choose the way the pull goes. */

@@ -2,7 +2,9 @@ import type { StudioDocument } from './document';
 import type { PanelRow } from './panels';
 import { panelsOf } from './panels-edit';
 import {
+  BRACE_WAYS,
   type BraceWay,
+  bracesWordOf,
   type LegEnd,
   STEEL_END_M,
   STEEL_SPAN_M,
@@ -168,7 +170,8 @@ export function steelBracesSet(
 
 /**
  * One brace on or off: along the bay that starts at a line, or front to back on it. The row's
- * lines are written down first; a row with no brace or every brace names each line's then.
+ * lines are written down first; a row under *none* or *every* — its own word, else its frame's for
+ * every row — names each line's then, so the one brace changes and no other.
  */
 export function steelBraceSet(
   document: StudioDocument,
@@ -176,6 +179,7 @@ export function steelBraceSet(
   way: BraceWay,
   on: boolean,
 ): StudioDocument | null {
+  const frame = frameOfRow(document)(at.row);
   let refused = false;
   const next = steelHandsChanged(document, [at.row], (hand) => {
     const written = handWithLines(hand, hand.was, at.lines);
@@ -185,17 +189,15 @@ export function steelBraceSet(
       refused = true;
       return null;
     }
-    const all = written.braces;
+    const word = bracesWordOf(written, frame ?? {});
     const listed =
-      all === 'none' || all === 'every'
-        ? ids.flatMap((line) =>
-            (['along', 'across'] as const).map((each) => ({
-              at: line,
-              way: each,
-              on: all === 'every',
-            })),
-          )
-        : (all ?? []);
+      typeof written.braces === 'object'
+        ? written.braces
+        : word === null
+          ? []
+          : ids.flatMap((line) =>
+              BRACE_WAYS.map((each) => ({ at: line, way: each, on: word === 'every' })),
+            );
     const others = listed.filter((brace) => brace.at !== id || brace.way !== way);
     return { ...written, braces: [...others, { at: id, way, on }] };
   });

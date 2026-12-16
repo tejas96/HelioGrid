@@ -15,6 +15,7 @@ import {
   rightOf,
   samplesOf,
   sidesOf,
+  WALK_MEETS_M,
   type WalkRoof,
   type WalkSite,
 } from './steel-walks-site';
@@ -62,8 +63,6 @@ export interface WalkFaultFacts {
 
 /** A fall under this asks nothing of any rule. */
 const NO_FALL_M = 0.5;
-/** A walkway's end this near a way up, or another walkway, reaches it. */
-const MEETS_M = 1;
 const SAMPLE_M = 0.5;
 
 /** The highest fall beside one side of a walkway, and the nearest open edge there. */
@@ -107,7 +106,9 @@ function reachingUp(walks: readonly SteelWalk[], site: WalkSite): ReadonlySet<Wa
         (walk) =>
           walk.up !== undefined ||
           (standing.has(walk.on) && walk.heightM === undefined) ||
-          site.ups.some((up) => up.on === walk.on && nearestOn(walk.line, up.at).off <= MEETS_M),
+          site.ups.some(
+            (up) => up.on === walk.on && nearestOn(walk.line, up.at).off <= WALK_MEETS_M,
+          ),
       )
       .map((walk) => walk.id),
   );
@@ -116,7 +117,7 @@ function reachingUp(walks: readonly SteelWalk[], site: WalkSite): ReadonlySet<Wa
     (b.joins ?? []).some((join) => join.walk === a.id) ||
     (a.on === b.on &&
       [a.line[0], a.line[a.line.length - 1]].some(
-        (end) => end !== undefined && nearestOn(b.line, end).off <= MEETS_M,
+        (end) => end !== undefined && nearestOn(b.line, end).off <= WALK_MEETS_M,
       ));
   for (let grew = true; grew; ) {
     grew = false;
@@ -140,7 +141,7 @@ function edgeFaults(
 ): WalkFault[] {
   const out: WalkFault[] = [];
   const guarded = (side: 1 | -1) =>
-    sideGuarded(walk, side, facts.site.guards) || walk.restraint !== undefined;
+    sideGuarded(walk, side, facts.site.guards) || walk.wires !== undefined;
   const check = (
     side: WalkSide,
     edge: WalkEdge,
@@ -172,10 +173,12 @@ function edgeFaults(
     const last = walk.line[walk.line.length - 1] as GroundPoint;
     // An end that meets its way up or another walkway is open to it, not a fall.
     const met = (at: GroundPoint) =>
-      (walk.up !== undefined && apart(walk.up.at, at) <= MEETS_M) ||
+      (walk.up !== undefined && apart(walk.up.at, at) <= WALK_MEETS_M) ||
       walks.some(
         (other) =>
-          other.id !== walk.id && other.on === walk.on && nearestOn(other.line, at).off <= MEETS_M,
+          other.id !== walk.id &&
+          other.on === walk.on &&
+          nearestOn(other.line, at).off <= WALK_MEETS_M,
       );
     check('start', walk.edges.start, endFall(walk, first, facts), met(first));
     check('end', walk.edges.end, endFall(walk, last, facts), met(last));

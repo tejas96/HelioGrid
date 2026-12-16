@@ -220,7 +220,7 @@ export interface StudioScreen
    */
   readonly steelAsk: SteelHeldAsk | null;
   /**
-   * A thing put in the Objects step that a leg now stands on (`T-M05-005`, §6): said at that step's
+   * A thing put in the Objects step that a leg now stands on (`T-M05-005`): said at that step's
    * foot with *Look*, until Structure is opened or × is pressed. `null` with none.
    */
   readonly objectsFeet: ObjectsFeetView | null;

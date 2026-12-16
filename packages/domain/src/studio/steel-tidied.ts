@@ -2,27 +2,25 @@ import type { StudioDocument } from './document';
 import { tidying } from './panels-ride';
 import { STEEL_ROWS_READ_MAX, type SteelPergola, type SteelWalk, type StudioSteel } from './steel';
 
-type Tidying = Pick<ReturnType<typeof tidying>, 'only' | 'drop'>;
+type Tidying = Pick<ReturnType<typeof tidying>, 'only'>;
 
-/** A walkway without its joins to walkways that are gone, and without a lifeline or wire that is gone. */
+/**
+ * A walkway without its joins to walkways that are gone, and without a wire of its lifeline that is
+ * gone: any wire left keeps it tied; with none left, it has no lifeline.
+ */
 function walkKept(
   walk: SteelWalk,
   walkIds: ReadonlySet<string>,
   lifelines: ReadonlySet<string>,
-  { only, drop }: Tidying,
+  { only }: Tidying,
 ): SteelWalk {
-  const { joins, restraint, wires, ...rest } = walk;
+  const { joins, wires, ...rest } = walk;
   const kept = joins === undefined ? undefined : only(joins, (join) => walkIds.has(join.walk));
-  const tied = restraint !== undefined && lifelines.has(restraint);
-  if (restraint !== undefined && !tied) drop();
-  // A lifeline that is gone takes its wires' ids with it; one wire gone leaves the others.
-  const strung = !tied || wires === undefined ? [] : only(wires, (wire) => lifelines.has(wire));
-  if (!tied && wires !== undefined) drop();
+  const [first, ...more] = wires === undefined ? [] : only(wires, (wire) => lifelines.has(wire));
   return {
     ...rest,
     ...(kept === undefined ? {} : { joins: kept }),
-    ...(tied ? { restraint } : {}),
-    ...(strung.length > 0 ? { wires: strung } : {}),
+    ...(first === undefined ? {} : { wires: [first, ...more] }),
   };
 }
 
@@ -43,10 +41,10 @@ export function steelTidied(document: StudioDocument): StudioDocument {
   const rows = new Set((document.panels?.rows ?? []).map((row) => row.id));
   const frames = new Set<string>(steel.frames.map((frame) => frame.id));
   const lifelines = new Set((document.panels?.safety.lines ?? []).map((line) => line.id));
-  const { only, drop, dropped } = tidying();
+  const { only, dropped } = tidying();
   const walks = only(steel.walks, (walk) => roofs.has(walk.on));
   const walkIds = new Set<string>(walks.map((walk) => walk.id));
-  const walkTidied = (walk: SteelWalk) => walkKept(walk, walkIds, lifelines, { only, drop });
+  const walkTidied = (walk: SteelWalk) => walkKept(walk, walkIds, lifelines, { only });
   const pergolaTidied = (pergola: SteelPergola): SteelPergola => ({
     ...pergola,
     rows: only(pergola.rows, (row) => rows.has(row)),

@@ -1,5 +1,6 @@
 import type { SteelMarketFacts } from '../format/steel-facts';
-import type { GroundPoint } from './ground';
+import { type GroundPoint, ringBox } from './ground';
+import { inBox } from './objects-found-reads';
 import type { SteelUse, SteelWalk } from './steel-ground';
 import {
   type WalkKindName,
@@ -13,7 +14,14 @@ import {
 import type { WalkLane } from './steel-walks-lanes';
 import type { WalkStand } from './steel-walks-reach';
 import { walkGuardOf } from './steel-walks-rules';
-import { apart, type WalkRoof, type WalkSite } from './steel-walks-site';
+import {
+  apart,
+  nearestOn,
+  type WalkLeg,
+  type WalkRoof,
+  type WalkSite,
+  type WalkUp,
+} from './steel-walks-site';
 
 /**
  * A walkway as the studio first lays it (`T-M05-005`): its kind's own fixing and material, the width
@@ -34,6 +42,12 @@ export interface WalkDraftFacts {
 /** What the offer stands for, as its card names it. */
 export type WalkOffersLook = 'floor' | 'sheet' | 'cover' | 'tiles' | 'fragile' | 'tall';
 
+/**
+ * No one may walk there without a walkway: every look but a floor to stand on. Its first offer stands
+ * by itself, and an offer put off waits at its rows.
+ */
+export const walkLookAsks = (look: WalkOffersLook): boolean => look !== 'floor';
+
 /** A raised walkway's grating stands this far under the low edge of the row it serves: ours, confirm. */
 const UNDER_LOW_M = 0.3;
 const STEP_M = 0.05;
@@ -43,6 +57,22 @@ const TILE_LIKE = new Set(['slate', 'asphalt_shingle']);
 
 export const systemMetres = (metres: number) => ({ metres, setBy: 'system' as const });
 const floorDown = (metres: number) => Math.max(0, Math.floor(metres / STEP_M) * STEP_M);
+
+/** A raised walkway's height to start: under the low edge of the row it serves; 0 with no row. */
+export const walkHeightUnder = (lowM: number | null): number =>
+  floorDown((lowM ?? UNDER_LOW_M) - UNDER_LOW_M);
+
+/** A leg of the steel stands beside some stretch of the line, near enough to carry a bracket. */
+export function walkLegsNear(
+  on: string,
+  line: readonly GroundPoint[],
+  legs: readonly WalkLeg[],
+): boolean {
+  const box = ringBox(line, LEG_NEAR_M);
+  return legs.some(
+    (leg) => leg.on === on && inBox(leg.at, box) && nearestOn(line, leg.at).off <= LEG_NEAR_M,
+  );
+}
 
 export function walkLookOf(roof: WalkRoof, tall: boolean): WalkOffersLook {
   if (tall) return 'tall';
@@ -80,27 +110,27 @@ function endNear(line: readonly GroundPoint[], door: GroundPoint | undefined): G
 
 /**
  * A walkway's way up: a raised one's stairs or ladder at the end nearer the door, with its gate; the way
- * in's door, or the ladder at a way up a person marked; none for the others.
+ * in's own start — its door, or the ladder at a way up a person marked; none for the others.
  */
 function upOf(
   facts: WalkDraftFacts,
   roof: WalkRoof,
   line: readonly GroundPoint[],
   heightM: number | null,
-  wayIn: boolean,
+  wayIn: WalkUp | null,
 ): WalkDraft['up'] {
   const { walkway } = facts;
-  const ups = facts.site.ups.filter((up) => up.on === roof.id);
-  const door = ups.find((up) => up.door) ?? ups[0];
   if (heightM !== null) {
+    const ups = facts.site.ups.filter((up) => up.on === roof.id);
+    const door = ups.find((up) => up.door) ?? ups[0];
     const kind = walkStartOf(facts.use, walkway).up;
     const guard = walkGuardOf(heightM, walkway.rule, walkway.build);
     return { kind, at: endNear(line, door?.at), guard, gate: true };
   }
-  if (!wayIn || door === undefined) return undefined;
-  if (door.door) return { kind: 'door', at: door.at, guard: 'none', gate: false };
+  if (wayIn === null) return undefined;
+  if (wayIn.door) return { kind: 'door', at: wayIn.at, guard: 'none', gate: false };
   const guard = walkGuardOf(roof.upM, walkway.rule, walkway.build);
-  return { kind: 'ladder', at: door.at, guard, gate: false };
+  return { kind: 'ladder', at: wayIn.at, guard, gate: false };
 }
 
 /** A walkway's draft along a line, each part as its kind starts. */
@@ -109,14 +139,17 @@ export function walkDraftOf(
   roof: WalkRoof,
   line: readonly GroundPoint[],
   kind: WalkKindName,
-  extra: { readonly widthM: number; readonly lowM: number | null; readonly wayIn: boolean },
+  extra: {
+    readonly widthM: number;
+    readonly lowM: number | null;
+    /** The way in: the place people come up that it starts from. */
+    readonly wayIn: WalkUp | null;
+  },
 ): WalkDraft {
   const raised = walkRaised(kind);
-  const heightM = raised ? floorDown((extra.lowM ?? UNDER_LOW_M) - UNDER_LOW_M) : null;
-  const legsNear = facts.site.legs.some(
-    (leg) => leg.on === roof.id && line.some((at) => apart(at, leg.at) <= LEG_NEAR_M),
-  );
-  const handRails = extra.wayIn && facts.walkway.rule?.wayIn?.rails === true;
+  const heightM = raised ? walkHeightUnder(extra.lowM) : null;
+  const legsNear = walkLegsNear(roof.id, line, facts.site.legs);
+  const handRails = extra.wayIn !== null && facts.walkway.rule?.wayIn?.rails === true;
   const up = upOf(facts, roof, line, heightM, extra.wayIn);
   return {
     on: roof.id,

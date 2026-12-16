@@ -1,5 +1,6 @@
 import type { StudioDocument } from './document';
 import { type GroundPoint, savedPoint } from './ground';
+import type { History } from './history';
 import type { SteelUse, SteelWalk, WALK_PIECES } from './steel-ground';
 import { isWalkId, type WalkId, walkIdOf } from './steel-ids';
 import { STEEL_WALK_POINTS_MAX, STEEL_WALK_POINTS_MIN, STEEL_WALKS_MAX } from './steel-values';
@@ -10,7 +11,9 @@ import { alongOf, apart, lengthOf, nearestOn } from './steel-walks-site';
  * What a person does to the walkways (`T-M05-005`): add the ones offered or
  * drawn, change one or all, pull an end or a corner, add a corner, split one with a piece between, join
  * two at a T, take one away; and say how often people come. Each takes the design and gives the next, one
- * Undo step; `null` where it cannot be done: no steel yet, past the most a design holds.
+ * Undo step; `null` where it cannot be done: no steel yet, past the most a design holds. Putting the
+ * first offer off is kept too, but quietly: it changes no part of the steel itself, so it is no Undo
+ * step.
  */
 
 type Piece = (typeof WALK_PIECES)[number];
@@ -220,3 +223,31 @@ export function walksJoined(document: StudioDocument, a: WalkId, b: WalkId): Stu
 /** How often people come, and for how long: asked once a design. */
 export const steelUseSet = (document: StudioDocument, use: SteelUse): StudioDocument | null =>
   document.steel === undefined ? null : { ...document, steel: { ...document.steel, use } };
+
+/**
+ * *Not now* on the first walkway offer, kept so it waits under All steel and is not asked again
+ * (`E26`).
+ */
+export const walksPutOff = (document: StudioDocument): StudioDocument | null => {
+  const steel = document.steel;
+  if (steel === undefined) return null;
+  return steel.walkLater === true
+    ? document
+    : { ...document, steel: { ...steel, walkLater: true } };
+};
+
+/**
+ * *Not now* written into every state of the history that has steel, not as an Undo step: an Undo or a
+ * Redo never lands on a state that asks the offer again. The same history when nothing changes.
+ */
+export function historyWithWalksPutOff(history: History<StudioDocument>): History<StudioDocument> {
+  const putOff = (state: StudioDocument) => walksPutOff(state) ?? state;
+  const present = putOff(history.present);
+  const past = history.past.map(putOff);
+  const future = history.future.map(putOff);
+  const same =
+    present === history.present &&
+    past.every((state, i) => state === history.past[i]) &&
+    future.every((state, i) => state === history.future[i]);
+  return same ? history : { ...history, past, present, future };
+}

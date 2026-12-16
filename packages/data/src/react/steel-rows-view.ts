@@ -1,16 +1,22 @@
 import type {
   BoltSize,
   FootKind,
+  GroundBox,
+  GroundPoint,
   PartScope,
   RoofName,
+  RowCut,
   SteelBolt,
   SteelFloor,
   SteelJoint,
   SteelPick,
   SteelPurlinCount,
+  SteelReady,
   SteelTiedWhy,
 } from '@heliogrid/domain';
 import type { SteelRailMoves, SteelRailsView } from './steel-rails-view';
+import type { SteelRodActs } from './steel-rod-view';
+import type { SteelStormSaid } from './steel-roofs-view';
 import type { SteelBracesWay, SteelFeetChoice, SteelRowsMoves } from './steel-rows-moves-view';
 import type { SteelLengthView, SteelShown, WorldPoint } from './steel-sizes-view';
 
@@ -113,6 +119,8 @@ export interface SteelFeetView {
   readonly count: { readonly feet: number; readonly kg: number | null; readonly longerM: number };
   /** Feet start tied, and why. */
   readonly tied: SteelTiedWhy | null;
+  /** Feet start plain because a storm fact is not in: said as the card says it. */
+  readonly storm: SteelStormSaid | null;
   readonly scope: SteelScopeView;
 }
 
@@ -122,12 +130,14 @@ export interface SteelRowLine {
   readonly name: number;
   readonly panels: number;
   readonly legs: number;
+  /** Its rails, where its frame lies on the roof with no legs to count. */
+  readonly rails: number;
+  /** Its frame's kind: rail-less brackets are said as such. */
+  readonly ready: SteelReady | null;
   readonly kg: number | null;
   /** Changed by hand. */
   readonly changed: boolean;
   readonly size: SteelShown | null;
-  /** Its walkway was put off with *Not now*: the offer waits here, at its row. */
-  readonly walkLater: boolean;
 }
 
 /** All steel, rows grouped by roof, and the rows picked. */
@@ -143,6 +153,8 @@ export interface SteelRowsView {
   readonly picked: readonly number[] | null;
   /** The row lit on the roof and in the list. */
   readonly lit: number | null;
+  /** The walkway offer put off with *Not now* waits: said once, at the head. */
+  readonly walkLater: boolean;
 }
 
 /** A floor that falls to its drain. */
@@ -157,14 +169,27 @@ export interface SteelSlopeView {
   readonly legsM: readonly [number, number] | null;
 }
 
-/** A row crossed by a slab joint, offered as two. */
+/** A row crossed by a slab joint, offered as two (`E04`): each row the joint crosses, once. */
 export interface SteelSplitView {
   readonly key: string;
   readonly row: string;
+  /** Its number, as All steel says it. */
+  readonly name: number;
   /** Panels along the two halves. */
   readonly first: number;
   readonly second: number;
+  /** Where the halves part, and the stretch of the joint the gap between them holds. */
+  readonly cut: RowCut;
   readonly apartM: number;
+  /** Its roof, the joint as marked there, where it crosses the row's middle line, the row's way. */
+  readonly roof: string;
+  readonly joint: readonly GroundPoint[];
+  readonly at: GroundPoint;
+  readonly along: GroundPoint;
+  /** Where the joint is named on the floor, out past the row's front edge. */
+  readonly label: GroundPoint;
+  /** The ground the camera frames: the joint on this row, its legs each side, and the name. */
+  readonly box: GroundBox;
 }
 
 /** What a picked part that is no leg offers at the foot. */
@@ -205,31 +230,26 @@ export type SteelBarActs =
       readonly bolt: SteelBolt;
       readonly canMove: readonly [boolean, boolean];
     }
-  /** A lightning rod on its own foot: its height and how far it stands from the row. */
-  | {
-      readonly kind: 'rod';
-      readonly id: string;
-      readonly heightM: number;
-      readonly fromRowM: number | null;
-    };
+  /** A lightning rod on its own foot. */
+  | SteelRodActs;
 
 /**
- * What a drag of the picked purlin, join or lightning rod reads (`T-M05-005`, §13): what moves with it
- * in the maker's lists, a point on it whose height the floor under the finger is read at, and the ways
- * it goes — a purlin up its panel, a join along the row, a rod along the row or across it — each a
- * unit way in the world, and how far either way it may go.
+ * What a drag of the picked purlin, join or lightning rod reads (`T-M05-005`): what moves with it
+ * — a purlin's bars in the maker's lists, a join's small part, a rod's top (a finger anywhere on it,
+ * from its foot up, takes it) —, a point on it whose height the floor under the finger is read at, and
+ * the ways it goes — a purlin up its panel, a join along the row, a rod along the row or across it —
+ * each a unit way in the world, and how far back and on it may go along each (a rod: to its roof's edge).
  */
-export interface SteelPartPull {
-  readonly kind: 'purlin' | 'join' | 'rod';
-  readonly bars: readonly number[];
-  readonly spots: readonly number[];
+export type SteelPartPull = {
   readonly at: WorldPoint;
-  /** A rod's top: a finger anywhere on it, from its foot up, takes it; `null` for a part on the steel. */
-  readonly top: WorldPoint | null;
   readonly ways: readonly WorldPoint[];
-  readonly min: number;
-  readonly max: number;
-}
+  /** Back (≤ 0) and on (≥ 0), in metres, one pair for each way. */
+  readonly reach: readonly (readonly [number, number])[];
+} & (
+  | { readonly kind: 'purlin'; readonly bars: readonly number[] }
+  | { readonly kind: 'join'; readonly spot: number }
+  | { readonly kind: 'rod'; readonly top: WorldPoint }
+);
 
 /** How much a row grows from the coldest night to steel in the sun. */
 export interface SteelHeatView {
@@ -240,6 +260,20 @@ export interface SteelHeatView {
   /** A heat gap is due: the run is past the frame's longest, `runM`. */
   readonly due: boolean;
   readonly runM: number;
+}
+
+/** Bars and small parts, by their place in the maker's lists. */
+export interface SteelLit {
+  readonly bars: readonly number[];
+  readonly spots: readonly number[];
+}
+
+/** What is in hand on the steel (`steelInHandOf`). */
+export interface SteelInHand {
+  /** Drawn in the studio blue. */
+  readonly lit: SteelLit;
+  /** Kept in view by the smallest move as the room round it changes; `null`: the view stays the person's. */
+  readonly near: SteelLit | null;
 }
 
 /** The changes by hand of rows, joints and feet, as the step shows them. */
@@ -270,7 +304,10 @@ export interface SteelRowsScreen {
    * and *No steel*; `null` while the card offers the first steel.
    */
   readonly change: { readonly changed: number; readonly keep: boolean } | null;
-  /** The bars of the row lit in All steel and of the rows picked there: the 3D draws them in blue. */
-  readonly lit: readonly number[];
+  /**
+   * What is in hand: the picked part, what an open sheet changes, All steel's lit and picked rows — the
+   * 3D draws them in blue — and the part or row the camera keeps in view.
+   */
+  readonly inHand: SteelInHand;
   readonly moves: SteelRowsMoves & SteelRailMoves;
 }

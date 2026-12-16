@@ -85,6 +85,9 @@ export interface ReadyOffer {
   readonly off: ReadyOff | null;
 }
 
+/** How far people keep clear round a roof they would fall through (`people_fall`), as its word says. */
+export const FALL_THROUGH_CLEAR_M = 0.5;
+
 /** A roof's own word where it takes no frame at all. */
 export type ReadyNone =
   | 'no_panels'

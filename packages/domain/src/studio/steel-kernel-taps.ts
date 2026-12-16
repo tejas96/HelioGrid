@@ -1,30 +1,27 @@
+import type { SteelMarketFacts } from '../format/steel-facts';
 import { STEEL_SPAN_M } from '../format/steel-ranges';
 import type { StudioDocument } from './document';
 import type { GroundPoint } from './ground';
+import { roofMaterialLike } from './panel-holds';
 import { rowSurfaceOf } from './panel-stand';
 import { upOn } from './roof-cuts';
 import type { SetMetres } from './roof-parts';
 import type { RoofScene } from './roof-scene';
 import type { SteelFloor } from './steel';
 import { type FloorSaid, steelFloorsSaid } from './steel-answers';
+import { steelAskStartsOf } from './steel-ask-starts';
 import { floorOn } from './steel-card';
 import type { V3 } from './steel-maker';
 import type { P2 } from './steel-maker-input';
 import { alongOf, type SideMeasure, sideMeasureOf, upOf } from './steel-maker-roof-site';
-import { type SteelTap, steelTapWaits } from './steel-taps';
-import { STEEL_RIB_M } from './steel-values';
+import { type SteelTap, type SteelTapRefusal, steelTapPair, steelTapWaits } from './steel-taps';
+import { STEEL_FLOOR_MARKS_MAX, STEEL_RIB_M } from './steel-values';
 
 /**
  * What a tap on the roof writes of its floor (`T-M05-005`, `R09`, `R12`, `R13`, `R15`, `E32`): read in
  * the side's own measure, the one the steel maker lays rails by, so a purlin tapped is the purlin it
  * lays. Each tap that writes is one change, one Undo; the first of a line of two writes nothing.
  */
-
-/** The spacings a tap keeps where a person has said none: purlins and beams apart. */
-export interface SteelTapStarts {
-  readonly purlinsM: number;
-  readonly beamsM: number;
-}
 
 const CM = 100;
 const MM = 1_000;
@@ -82,11 +79,11 @@ function beamsRun(corners: readonly GroundPoint[], a: GroundPoint, b: GroundPoin
 function beamsSaid(
   floor: SteelFloor | undefined,
   corners: readonly GroundPoint[],
-  taps: readonly GroundPoint[],
-  starts: SteelTapStarts,
+  at: GroundPoint,
+  pair: readonly [GroundPoint, GroundPoint] | null,
+  beamsM: number,
 ): FloorSaid | null {
-  const b = taps.at(-1) as GroundPoint;
-  if (taps.length % 2 === 1) {
+  if (pair === null) {
     // One beam: it is the first; the spacing and the run stay as said, else the start and the first edge.
     const [from, to] = corners;
     const deg =
@@ -94,49 +91,74 @@ function beamsSaid(
       (from === undefined || to === undefined
         ? 0
         : round(wayOf(to.east - from.east, to.north - from.north), 1));
-    return { beams: { every: floor?.beams?.every ?? system(starts.beamsM), from: b, deg } };
+    return { beams: { every: floor?.beams?.every ?? system(beamsM), from: at, deg } };
   }
-  const a = taps.at(-2) as GroundPoint;
-  const run = beamsRun(corners, a, b);
-  return run === null ? null : { beams: { every: person(run.every), from: a, deg: run.deg } };
+  const run = beamsRun(corners, ...pair);
+  return run === null ? null : { beams: { every: person(run.every), from: pair[0], deg: run.deg } };
 }
 
 /** What two ribs tapped side by side say: one of them, then their spacing along the eave. */
 function ribsSaid(
-  taps: readonly GroundPoint[],
+  at: GroundPoint,
+  pair: readonly [GroundPoint, GroundPoint] | null,
   along: (at: GroundPoint) => number,
 ): FloorSaid | null {
-  const b = taps.at(-1) as GroundPoint;
-  if (taps.length % 2 === 1) return { ribAt: b };
-  const a = taps.at(-2) as GroundPoint;
+  if (pair === null) return { ribAt: at };
+  const [a, b] = pair;
   const ribM = round(Math.abs(along(b) - along(a)), MM);
   if (ribM < STEEL_RIB_M.min || ribM > STEEL_RIB_M.max) return null;
   return { ribAt: a, ribM: person(ribM) };
 }
 
-/** What the newest tap of a kind says of the floor; `null` where it says nothing yet. */
+/** How many marks a floor keeps of a kind of tap that adds one each time; `null` for a kind that sets one. */
+function marksOn(tap: SteelTap, floor: SteelFloor | undefined): number | null {
+  switch (tap) {
+    case 'drains':
+      return floor?.drains?.length ?? 0;
+    case 'joints':
+      return floor?.joints?.length ?? 0;
+    case 'ends':
+      return floor?.ends?.length ?? 0;
+    default:
+      return null;
+  }
+}
+
+/**
+ * What a run of taps on roof `roof` came to (`steelTapped`): the first of a line waits for its second;
+ * a tap kept writes the floor (the same design where it changed nothing); or it was refused, and why.
+ */
+export type SteelTapped =
+  | { readonly kind: 'waits' }
+  | { readonly kind: 'kept'; readonly document: StudioDocument }
+  | { readonly kind: 'refused'; readonly refusal: SteelTapRefusal };
+
+/** What the newest tap of a run says of its roof's floor; `null` where two taps are not neighbours. */
 function tapSaid(
   document: StudioDocument,
   scene: Pick<RoofScene, 'faces' | 'levels'>,
-  facts: { readonly tap: SteelTap; readonly roof: number; readonly taps: readonly GroundPoint[] },
-  starts: SteelTapStarts,
+  facts: { readonly tap: SteelTap; readonly roof: number; readonly at: GroundPoint },
+  taps: readonly GroundPoint[],
+  market: SteelMarketFacts,
 ): FloorSaid | null {
-  const { tap, roof, taps } = facts;
-  const id = document.roofs[roof]?.id;
-  const at = taps.at(-1);
-  if (id === undefined || at === undefined || steelTapWaits(tap, taps.length)) return null;
-  const floor = floorOn(document, id);
-  const corners = document.roofs[roof]?.corners ?? [];
+  const { tap, roof, at } = facts;
+  const held = document.roofs[roof];
+  const floor = held === undefined ? undefined : floorOn(document, held.id);
+  const corners = held?.corners ?? [];
+  const pair = steelTapPair(tap, taps);
   switch (tap) {
     case 'screws': {
       const { side, p } = sideAt(scene, document, roof, at);
-      const every = floor?.lowBars?.every ?? system(starts.purlinsM);
+      const every = floor?.lowBars?.every ?? system(market.sheetPurlinsM);
       return { lowBars: { every, from: Math.max(0, round(upOf(side, p), CM)) } };
     }
-    case 'beams':
-      return beamsSaid(floor, corners, taps, starts);
+    case 'beams': {
+      // A roof said to be like a stone slab starts at a stone slab's beams, as its card does.
+      const material = held === undefined ? null : roofMaterialLike(held, document.steel?.floors);
+      return beamsSaid(floor, corners, at, pair, steelAskStartsOf(market, material).beamsM);
+    }
     case 'ribs':
-      return ribsSaid(taps, (one) => {
+      return ribsSaid(at, pair, (one) => {
         const { side, p } = sideAt(scene, document, roof, one);
         return alongOf(side, p);
       });
@@ -147,26 +169,33 @@ function tapSaid(
     case 'drains':
       return { drains: [...(floor?.drains ?? []), at] };
     case 'joints':
-      return { joints: [...(floor?.joints ?? []), [taps.at(-2) as GroundPoint, at]] };
+      return pair === null ? null : { joints: [...(floor?.joints ?? []), pair] };
     case 'ends':
-      return { ends: [...(floor?.ends ?? []), [taps.at(-2) as GroundPoint, at]] };
+      return pair === null ? null : { ends: [...(floor?.ends ?? []), pair] };
   }
 }
 
 /**
- * The design with the newest of a run of taps on roof `roof` written on its floor, the taps already
- * snapped (`steelTapSnapped`), the newest last; `null` where it writes nothing yet, or what it says
- * lies outside what a floor takes.
+ * The newest of a run of taps on roof `roof` written on its floor, the taps already snapped
+ * (`steelTapSnapped`), the newest last. A roof that keeps the most drains, joints or house ends a floor
+ * takes refuses one more, even the first tap of a line; two taps too near or too far apart to be
+ * neighbours are refused too.
  */
 export function steelTapped(
   document: StudioDocument,
   scene: Pick<RoofScene, 'faces' | 'levels'>,
   facts: { readonly tap: SteelTap; readonly roof: number; readonly taps: readonly GroundPoint[] },
-  starts: SteelTapStarts,
-): StudioDocument | null {
-  const id = document.roofs[facts.roof]?.id;
-  const said = tapSaid(document, scene, facts, starts);
-  if (id === undefined || said === null) return null;
-  const next = steelFloorsSaid(document, [id], said);
-  return next === document ? null : next;
+  market: SteelMarketFacts,
+): SteelTapped {
+  const { tap, roof, taps } = facts;
+  const id = document.roofs[roof]?.id;
+  const at = taps.at(-1);
+  if (id === undefined || at === undefined) return { kind: 'kept', document };
+  const marks = marksOn(tap, floorOn(document, id));
+  if (marks !== null && marks >= STEEL_FLOOR_MARKS_MAX)
+    return { kind: 'refused', refusal: { why: 'most', most: STEEL_FLOOR_MARKS_MAX } };
+  if (steelTapWaits(tap, taps.length)) return { kind: 'waits' };
+  const said = tapSaid(document, scene, { tap, roof, at }, taps, market);
+  if (said === null) return { kind: 'refused', refusal: { why: 'apart' } };
+  return { kind: 'kept', document: steelFloorsSaid(document, [id], said) };
 }

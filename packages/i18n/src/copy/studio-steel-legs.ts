@@ -60,8 +60,8 @@ const SCOPE = {
   part: /*i18n*/ { id: 'This leg' },
   row: /*i18n*/ { id: 'This row' },
   all: /*i18n*/ { id: '{count, plural, one {All # row} other {All # rows}}' },
-  allKeep: /*i18n*/ {
-    id: '{count, plural, one {All # row} other {All # rows}} · {keep, plural, one {# keeps yours} other {# keep yours}}',
+  keeps: /*i18n*/ {
+    id: '{count, plural, one {# row keeps yours} other {# rows keep yours}}',
   },
   scope: /*i18n*/ { id: 'What it changes' },
 } as const;
@@ -106,7 +106,7 @@ const PLACE = {
   add: /*i18n*/ { id: 'Tap the row where the legs go' },
   addLeg: /*i18n*/ { id: 'Add a leg' },
   addLegShort: /*i18n*/ { id: 'Add leg' },
-  addWhat: /*i18n*/ { id: 'A new line of legs where you tap' },
+  addWhat: /*i18n*/ { id: 'then tap a row' },
 } as const;
 
 const OUT = {
@@ -127,8 +127,6 @@ const STAYS: Readonly<Record<LegOutRefused, { id: string }>> = {
 
 /** The words of a leg changed by hand, one group of the Structure step's (`studioSteelWords`). */
 export function studioSteelLegsWords(t: T) {
-  const all = (count: number, keep: number): TranslatedText =>
-    keep > 0 ? t(SCOPE.allKeep, { count, keep }) : t(SCOPE.all, { count });
   return {
     act: {
       copy: t(ACT.copy),
@@ -166,10 +164,12 @@ export function studioSteelLegsWords(t: T) {
     ownWrong: t(SHEET.ownWrong),
     sizesOf: (shape: LegShape) => t(SHEET.sizes, { shape: t(SHAPE[shape]) }),
     /** The switch's word for a scope; *This part* names the part: "This leg", "This rafter". */
-    scope: (scope: PartScope, count: number, keep: number, part: SizedPart = 'leg') => {
-      if (scope === 'all') return all(count, keep);
+    scope: (scope: PartScope, count: number, part: SizedPart = 'leg'): TranslatedText => {
+      if (scope === 'all') return t(SCOPE.all, { count });
       return t(scope === 'part' && part !== 'purlin' ? PART_HERE[part] : SCOPE.row);
     },
+    /** Under *All 11 rows*: "1 row keeps yours", the rows with a change of their own it leaves. */
+    keeps: (count: number) => t(SCOPE.keeps, { count }),
     scopeName: t(SCOPE.scope),
     height: {
       title: (number: number) => t(HEIGHT.title, { number }),

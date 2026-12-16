@@ -1,19 +1,27 @@
 'use client';
-import type { EngineerScreen, PlaceFact } from '@heliogrid/data/react';
-import type { EngineerNote, MeasurementSystem, SteelCardNote } from '@heliogrid/domain';
+import type { EngineerLookAt, EngineerScreen, PlaceFact } from '@heliogrid/data/react';
+import {
+  type EngineerNote,
+  type MeasurementSystem,
+  type SteelCardNote,
+  WEATHER_CYCLONE_REACH_KM,
+} from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import {
   Button,
   type MarketFormat,
+  Pressable,
   ShellGlyph,
   type ShellGlyphName,
   useFormat,
 } from '@heliogrid/ui';
 import type { ReactNode } from 'react';
+import { noteFigureOf } from './steel-note-line';
 
 /**
  * The lines of the engineer's list (`T-M05-005`, `E25`): each a fact, what it means, and where it comes
- * from; the notes the maker raised, and the facts of the place from the weather route.
+ * from; the notes the design raised, and the facts of the place from the weather route. A line with a
+ * place is one tap that flies the camera there, the list kept open.
  */
 
 const CARD_NOTES: ReadonlySet<string> = new Set([
@@ -30,13 +38,20 @@ const CARD_NOTES: ReadonlySet<string> = new Set([
 ]);
 const isCardNote = (note: EngineerNote): note is SteelCardNote => CARD_NOTES.has(note.kind);
 
-/** One line: its glyph, the fact, what it means, where it comes from, and a short word beside it. */
+/** Where a line flies to: the roofs, unless it names its own place. */
+const ROOFS: EngineerLookAt = { kind: 'roofs' };
+
+/**
+ * One line: its glyph, the fact, what it means, where it comes from, and a short word beside it. With
+ * `onLook` the whole line is the tap that flies to its place, a chevron at its end.
+ */
 export function EngineerLine({
   glyph,
   fact,
   from,
   more = null,
   tag = null,
+  onLook = null,
 }: {
   glyph: ShellGlyphName;
   fact: string;
@@ -44,9 +59,10 @@ export function EngineerLine({
   more?: string | null;
   /** A short word beside the fact: a company's own frame. */
   tag?: string | null;
+  onLook?: (() => void) | null;
 }) {
-  return (
-    <li className="hg-steel-engineer-line">
+  const said = (
+    <>
       <ShellGlyph name={glyph} size="md" tone="current" />
       <span className="hg-steel-more-said">
         <b>{fact}</b>
@@ -54,9 +70,27 @@ export function EngineerLine({
         <span className="hg-steel-engineer-from">{from}</span>
       </span>
       {tag === null ? null : <span className="hg-steel-saved">{tag}</span>}
+    </>
+  );
+  return (
+    <li className="hg-steel-engineer-line">
+      {onLook === null ? (
+        said
+      ) : (
+        <Pressable className="hg-steel-engineer-look" onPress={onLook}>
+          {said}
+          <ShellGlyph name="chevron-right" size="sm" tone="current" />
+        </Pressable>
+      )}
     </li>
   );
 }
+
+/** The tap of a line that flies to `at`, the roofs unless it names its own place. */
+export const lookOf =
+  (engineer: EngineerScreen, at: EngineerLookAt = ROOFS) =>
+  () =>
+    engineer.look(at);
 
 export function EngineerGroup({ head, children }: { head: string; children: ReactNode }) {
   return (
@@ -76,9 +110,9 @@ function noteFigures(
 ): Readonly<Record<string, string>> {
   switch (note.kind) {
     case 'low_edge':
-      return { least: format.roofLength(note.leastM, units, false) };
+      return { least: format.steelLength(note.leastM, units) };
     case 'walk_under':
-      return note.freeM === null ? {} : { free: format.roofLength(note.freeM, units, false) };
+      return note.freeM === null ? {} : { free: format.steelLength(note.freeM, units) };
     case 'railless':
       return { sheet: format.withUnit(note.sheetMm, 'mm'), rib: format.withUnit(note.ribMm, 'mm') };
     case 'cable':
@@ -88,26 +122,19 @@ function noteFigures(
   }
 }
 
-/** A card note's figure: a block's kilos, or the code's wind of a cyclone note. */
-function cardFigure(note: SteelCardNote, format: MarketFormat): string {
-  if (note.kind === 'blocks') return format.withUnit(note.kg, 'kg');
-  if (note.kind === 'cyclones' && note.why.kind === 'wind')
-    return format.withUnit(Math.round(note.why.kmh), 'km/h');
-  return '';
-}
-
-/** Every note the maker and the design raised, the card's own with what each means. */
+/** Every note the design raised, the card's own with what each means and what raised it. */
 export function EngineerNotes({
-  notes,
+  engineer,
   words,
   units,
 }: {
-  notes: readonly EngineerNote[];
+  engineer: EngineerScreen;
   words: StudioCanvasWords;
   units: MeasurementSystem;
 }) {
   const format = useFormat();
   const said = words.steel.follow.engineer;
+  const { notes } = engineer.list;
   if (notes.length === 0) return null;
   return (
     <EngineerGroup head={said.group.notes}>
@@ -117,30 +144,41 @@ export function EngineerNotes({
             <EngineerLine
               key={note.kind}
               glyph="note"
-              fact={words.steel.noteLine(note, cardFigure(note, format))}
+              fact={words.steel.noteLine(note, noteFigureOf(note, format, units))}
               more={words.steel.noteWhy(note)}
-              from={said.makerFrom}
+              from={said.noteFrom(note.kind)}
+              onLook={lookOf(engineer)}
             />
           );
         const [fact = '', from = ''] = said.note(note, noteFigures(note, words, format, units));
-        return <EngineerLine key={note.kind} glyph="note" fact={fact} from={from} />;
+        return (
+          <EngineerLine
+            key={note.kind}
+            glyph="note"
+            fact={fact}
+            from={from}
+            onLook={lookOf(engineer)}
+          />
+        );
       })}
     </EngineerGroup>
   );
 }
 
-/** A fact of the place in words: still read, not known here, or what it is. */
+/** A fact of the place in words, by its name while still read or not known here, else what it is. */
 function factOf<Value>(
   fact: PlaceFact<Value>,
   said: StudioCanvasWords['steel']['follow']['engineer'],
+  name: string,
   known: (value: Value) => string,
 ): string {
-  if (fact.kind === 'coming') return said.coming;
-  return fact.kind === 'unknown' ? said.notKnown : known(fact.value);
+  if (fact.kind === 'coming') return said.comingNamed(name);
+  return fact.kind === 'unknown' ? said.unknownNamed(name) : known(fact.value);
 }
 
 /**
- * The facts of the place: the code's wind, cyclones, the sea beside the zinc, a factory, the quake zone.
+ * The facts of the place: the code's wind, its edge strip, cyclones, the sea beside the zinc, a factory,
+ * the quake zone.
  * A fact still asked reads as not read yet, never as not known; where the weather could not be read
  * the group says so first, with *Try again*.
  */
@@ -165,6 +203,10 @@ export function EngineerPlace({
   const zinc = engineer.zincUm === null ? said.notKnown : format.withUnit(engineer.zincUm, 'µm');
   const nearest = cyclones.value?.nearest ?? null;
   const retry = engineer.weatherRetry;
+  // Each fact by the name the weather's own list gives it, so none stands unnamed while not known.
+  const named = words.weather.all;
+  const { strip } = engineer;
+  const look = lookOf(engineer);
   return (
     <EngineerGroup head={said.group.place}>
       {retry === null ? null : (
@@ -180,7 +222,9 @@ export function EngineerPlace({
       )}
       <EngineerLine
         glyph="wind"
-        fact={said.codeWind(factOf(codeWind, said, (wind) => wind.kmh.map(kmh).join(', ')))}
+        fact={factOf(codeWind, said, named.codeWind, (wind) =>
+          said.codeWind(wind.kmh.map(kmh).join(', ')),
+        )}
         from={
           codeWind.kind !== 'known'
             ? read(codeWind)
@@ -188,26 +232,47 @@ export function EngineerPlace({
               ? codeWind.value.code
               : said.codeWindFrom(codeWind.value.code, codeWind.value.version)
         }
+        onLook={look}
       />
+      {strip === null ? null : (
+        <EngineerLine
+          glyph="box-select"
+          fact={said.strip(strip.inStrip, strip.panels)}
+          from={strip.source}
+          onLook={look}
+        />
+      )}
       <EngineerLine
         glyph="tornado"
-        fact={factOf(cyclones, said, (value) => said.cyclones(value.count))}
+        fact={factOf(cyclones, said, named.cyclones(km(WEATHER_CYCLONE_REACH_KM)), (value) =>
+          said.cyclones(value.count),
+        )}
         from={
           nearest === null
             ? read(cyclones)
             : said.nearest(nearest.name ?? said.notKnown, km(nearest.km), format.date(nearest.day))
         }
+        onLook={look}
       />
       <EngineerLine
         glyph="waves"
-        fact={factOf(sea, said, (value) => said.sea(km(value.km), zinc, value.far))}
+        fact={factOf(sea, said, named.sea, (value) => said.sea(km(value.km), zinc, value.far))}
         from={read(sea)}
+        onLook={look}
       />
-      <EngineerLine glyph="building" fact={said.factory(factory)} from={said.factoryFrom} />
+      <EngineerLine
+        glyph="building"
+        fact={said.factory(factory)}
+        from={said.factoryFrom}
+        onLook={look}
+      />
       <EngineerLine
         glyph="activity"
-        fact={factOf(quake, said, (value) => said.quake(value.zones.join(', '), engineer.weights))}
+        fact={factOf(quake, said, named.quakeZone, (value) =>
+          said.quake(value.zones.join(', '), engineer.weights),
+        )}
         from={quake.kind === 'known' ? quake.value.code : read(quake)}
+        onLook={look}
       />
     </EngineerGroup>
   );

@@ -14,7 +14,10 @@ export const STEEL_DRAW = {
   boxFromPx: 0.1,
   /** A plain box is drawn at least this many CSS pixels wide: widened, never hidden. */
   boxLeastPx: 2,
-  /** True shapes of steel stop at this many triangles, the nearest tables first. */
+  /**
+   * The steel's triangles stop at this many: plain boxes and feet first, then true shapes, nearest
+   * first; layers drawn at once share it.
+   */
   trueTriangles: 90_000,
   /** How often a second the looks are chosen again. */
   looksPerSecond: 4,

@@ -20,10 +20,7 @@ import { pictureDataOf } from './StudioPictureData';
 import { StudioPlanRow } from './StudioPlanRow';
 import { StudioSaveMark } from './StudioSaveMark';
 import { StudioSizeCard } from './StudioSizeCard';
-import { StudioSteelAwayLine } from './StudioSteelAway';
-import { StudioSteelSheetNote } from './StudioSteelSheets';
-import { StudioSteelTapLine } from './StudioSteelTaps';
-import { StudioSteelWalkLine } from './StudioSteelWalkLine';
+import { StudioSteelHeadLines } from './StudioSteelHeadLines';
 import { StudioStepLine } from './StudioStepLine';
 import { StudioStepSwitcher } from './StudioStepSwitcher';
 import { StudioSunBearing } from './StudioSunBearing';
@@ -186,22 +183,7 @@ export const StudioCanvasHead = memo(function StudioCanvasHead({
         <div className="hg-studio-under-head" data-phone={phone}>
           <MeasureHint studio={studio} words={words} />
           {studio.step === 'structure' ? (
-            <>
-              <StudioSteelAwayLine steel={studio.steel} words={words} phone={phone} />
-              <StudioSteelWalkLine
-                steel={studio.steel}
-                words={words}
-                units={studio.units}
-                phone={phone}
-              />
-              <StudioSteelSheetNote
-                steel={studio.steel}
-                words={words}
-                units={studio.units}
-                phone={phone}
-              />
-              <StudioSteelTapLine steel={studio.steel} words={words} />
-            </>
+            <StudioSteelHeadLines studio={studio} words={words} phone={phone} />
           ) : null}
           <LidarHint studio={studio} words={words} />
           {studio.lineUp.sheet.open && studio.lineUp.sheet.match === null ? (

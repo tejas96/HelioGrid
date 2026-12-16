@@ -1,103 +1,79 @@
 'use client';
 import {
-  floorOn,
   type GroundPoint,
   type History,
-  type ModelPoint,
   type RoofScene,
-  roofMaterialNow,
   type SightAt,
-  type SteelFloor,
+  type SteelMarketFacts,
   type SteelTap,
+  type SteelTapRefusal,
   type StructureFoot,
   type StudioDocument,
   steelTapSecond,
   steelTapSnapped,
   steelTapWaits,
 } from '@heliogrid/domain';
-import { steelTapped } from '@heliogrid/domain/studio-kernel';
+import { type SteelTapped, steelTapped } from '@heliogrid/domain/studio-kernel';
 import { useMemo, useRef, useState } from 'react';
 import type { PanelsCommit } from './panels-commit';
-import type { SteelTapsDrawn } from './steel-drawn';
-import type { SteelAskStarts } from './steel-roofs-view';
+import { type SteelTapsShown, steelTapsDrawnOf } from './steel-taps-drawn';
 import type { SteelTapView } from './steel-taps-view';
 import { roofTapped } from './steel-walks-page';
-import { floorUpAt } from './steel-walks-site-of';
 import { useDesignWalked } from './use-design-walked';
 
 /**
  * Taps on the 3D that mark a thing of the floor (`T-M05-005`, `R09`, `R12`, `R13`, `R15`, `E32`): where
  * each lands, on which roof, snapped to its edges where it helps, and written on that roof's floor as
  * one change. What the 3D shows is read from the floor itself, so an Undo shows at once; the run keeps
- * only the taps of a line or a pair not yet whole, and starts again whenever the design walks.
+ * only the taps of a line or a pair not yet whole, and starts again whenever the design walks. A tap
+ * refused is said on the foot until the next one, and never kept in the run.
  */
 
 type TapFoot = Extract<StructureFoot, { readonly kind: 'tap' }>;
 
-/** The taps of this run on one roof, the newest last. */
+/** The taps of this run on one roof, the newest last, and why the last tap was refused. */
 interface TapRun {
   readonly key: string;
   readonly roof: string | null;
   readonly taps: readonly GroundPoint[];
+  readonly refused: SteelTapRefusal | null;
 }
 
-const NO_RUN: TapRun = { key: '', roof: null, taps: [] };
+const NO_RUN: TapRun = { key: '', roof: null, taps: [], refused: null };
 const keyOf = (foot: TapFoot) => `${foot.tap}|${foot.on.join(',')}`;
 
-/** What a floor keeps of a kind of tap, as points and lines of two. */
-function marksOf(tap: SteelTap, floor: SteelFloor | undefined) {
-  const points: GroundPoint[] = [];
-  const lines: (readonly GroundPoint[])[] = [];
-  switch (tap) {
-    case 'screws':
-      break;
-    case 'beams':
-      if (floor?.beams !== undefined) points.push(floor.beams.from);
-      break;
-    case 'ribs':
-    case 'rib':
-      if (floor?.ribAt !== undefined) points.push(floor.ribAt);
-      break;
-    case 'lap':
-      if (floor?.lapAt !== undefined) points.push(floor.lapAt);
-      break;
-    case 'drains':
-      points.push(...(floor?.drains ?? []));
-      break;
-    case 'joints':
-      lines.push(...(floor?.joints ?? []));
-      break;
-    case 'ends':
-      lines.push(...(floor?.ends ?? []));
-      break;
-  }
-  return { points, lines };
-}
-
-/** The marks of the roofs a run taps, raised onto each roof's floor, and how many there are. */
-function drawnOf(
-  document: StudioDocument,
-  scene: RoofScene,
-  foot: TapFoot,
-  waiting: { readonly roof: string; readonly at: GroundPoint } | null,
-) {
-  const points: ModelPoint[] = [];
-  const lines: (readonly [ModelPoint, ModelPoint])[] = [];
-  let marked = 0;
-  let waits: ModelPoint | null = null;
-  document.roofs.forEach((roof, index) => {
-    if (!foot.on.includes(roof.id)) return;
-    const up = (at: GroundPoint): ModelPoint => ({ ...at, up: floorUpAt(scene, index, at) });
-    const floor = floorOn(document, roof.id);
-    const own = marksOf(foot.tap, floor);
-    points.push(...own.points.map(up));
-    for (const [a, b] of own.lines)
-      if (a !== undefined && b !== undefined) lines.push([up(a), up(b)]);
-    marked +=
-      own.points.length + own.lines.length + (foot.tap === 'screws' && floor?.lowBars ? 1 : 0);
-    if (waiting?.roof === roof.id) waits = up(waiting.at);
+/**
+ * The run after a tap at `at` on roof `on`: refused, and kept out of the run (a pair's first tap still
+ * waits for its neighbour); the first of a line, waiting for its second with nothing written; or
+ * written as one change. A change the design refuses (it would be full) keeps no tap: the design's bar
+ * says why.
+ */
+function runAfter(
+  prior: TapRun,
+  tap: { readonly tap: SteelTap; readonly on: string; readonly at: GroundPoint },
+  context: {
+    readonly now: StudioDocument;
+    readonly scene: RoofScene;
+    readonly facts: SteelMarketFacts;
+    readonly commit: PanelsCommit;
+  },
+): TapRun {
+  const { now, scene, facts } = context;
+  const next: TapRun = { ...prior, taps: [...prior.taps, tap.at], refused: null };
+  const tapped = (doc: StudioDocument): SteelTapped => {
+    const roof = doc.roofs.findIndex((one) => one.id === tap.on);
+    return roof < 0
+      ? { kind: 'kept', document: doc }
+      : steelTapped(doc, scene, { tap: tap.tap, roof, taps: next.taps }, facts);
+  };
+  const told = tapped(now);
+  if (told.kind === 'refused') return { ...prior, refused: told.refusal };
+  if (told.kind === 'waits' || told.document === now) return next;
+  const written = context.commit((doc) => {
+    const again = doc === now ? told : tapped(doc);
+    return again.kind === 'kept' ? again.document : doc;
   });
-  return { drawn: { points, lines, waits } satisfies SteelTapsDrawn, marked };
+  return written ? next : { ...prior, refused: null };
 }
 
 export function useSteelTaps(input: {
@@ -107,10 +83,15 @@ export function useSteelTaps(input: {
   readonly history: { readonly current: History<StudioDocument> | null };
   readonly scene: RoofScene;
   readonly editable: boolean;
-  readonly starts: SteelAskStarts;
+  readonly facts: SteelMarketFacts;
   readonly commit: PanelsCommit;
+  /**
+   * The sheet that starts a kind of tap, open with no taps running: its roofs' floors show what was
+   * tapped (`R02`, `R15`).
+   */
+  readonly asked: SteelTapsShown | null;
 }) {
-  const { foot: open, document, scene, starts, commit } = input;
+  const { foot: open, document, scene, facts, commit } = input;
   const foot = open?.kind === 'tap' ? open : null;
   const [kept, setKept] = useState<TapRun>(NO_RUN);
   // What a tap reads at the moment it lands, never a render behind: two quick taps make a line.
@@ -124,42 +105,35 @@ export function useSteelTaps(input: {
   // An Undo or a Redo walks the design: the run starts again.
   useDesignWalked(input.history, document, () => setRun(NO_RUN));
   const waits = foot !== null && run.roof !== null && steelTapWaits(foot.tap, run.taps.length);
-  const waitRoof = waits ? run.roof : null;
-  const waitAt = waits ? (run.taps.at(-1) ?? null) : null;
+  const newestAt = run.taps.at(-1) ?? null;
+  const shows = foot ?? input.asked;
   const shown = useMemo(() => {
-    if (foot === null || document === null) return null;
-    const waiting = waitRoof === null || waitAt === null ? null : { roof: waitRoof, at: waitAt };
-    return drawnOf(document, scene, foot, waiting);
-  }, [foot, document, scene, waitRoof, waitAt]);
+    if (shows === null || document === null) return null;
+    const newest = run.roof === null || newestAt === null ? null : { roof: run.roof, at: newestAt };
+    return steelTapsDrawnOf(document, scene, shows, {
+      waiting: waits ? newest : null,
+      newest: waits ? null : newest,
+    });
+  }, [shows, document, scene, run.roof, newestAt, waits]);
   const second = foot !== null && run.roof !== null && steelTapSecond(foot.tap, run.taps.length);
   const view = useMemo(
     (): SteelTapView | null =>
       foot === null || shown === null
         ? null
-        : { tap: foot.tap, marked: shown.marked, waits, second },
-    [foot, shown, waits, second],
+        : { tap: foot.tap, marked: shown.marked, waits, second, refused: run.refused },
+    [foot, shown, waits, second, run.refused],
   );
   const tapAt = (sight: SightAt): boolean => {
     const now = input.latest();
     if (foot === null) return false;
     if (!input.editable || now === null) return true;
     const hit = roofTapped(now, scene, sight);
-    const index = hit === null ? -1 : now.roofs.findIndex((roof) => roof.id === hit.on);
-    const roof = now.roofs[index];
+    const roof = hit === null ? undefined : now.roofs.find((one) => one.id === hit.on);
     if (hit === null || roof === undefined || !foot.on.includes(hit.on)) return true;
     const at = steelTapSnapped(foot.tap, roof.corners, hit.at);
     const before = runOf(newest.current);
-    const taps = before.roof === hit.on ? [...before.taps, at] : [at];
-    setRun({ key: keyOf(foot), roof: hit.on, taps });
-    const stone = roofMaterialNow(roof) === 'stone_slab';
-    const spaced = {
-      purlinsM: starts.purlinsM,
-      beamsM: stone ? starts.stoneBeamsM : starts.beamsM,
-    };
-    void commit((doc) => {
-      const at2 = doc.roofs.findIndex((one) => one.id === hit.on);
-      return at2 < 0 ? null : steelTapped(doc, scene, { tap: foot.tap, roof: at2, taps }, spaced);
-    });
+    const prior = before.roof === hit.on ? before : { ...NO_RUN, key: keyOf(foot), roof: hit.on };
+    setRun(runAfter(prior, { tap: foot.tap, on: hit.on, at }, { now, scene, facts, commit }));
     return true;
   };
   const tapBack = (): boolean => {

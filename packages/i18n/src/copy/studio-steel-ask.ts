@@ -7,7 +7,7 @@ import { listOf } from './list-of';
 type T = Translator['t'];
 
 /**
- * What another step says of the steel (`T-M05-005`, §6): a panel laid over a walkway asks first, in the
+ * What another step says of the steel (`T-M05-005`): a panel laid over a walkway asks first, in the
  * step where it was laid; a thing put in the Objects step that a leg now stands on is said there, with
  * *Look*. Never strong, safe, enough or passed.
  */
@@ -23,6 +23,8 @@ const WALK = {
   },
   move: /*i18n*/ { id: 'Move the walkway' },
   keep: /*i18n*/ { id: 'Keep the panel' },
+  /** An answer could not change the walkway: the question stays. */
+  failed: /*i18n*/ { id: 'Could not change the walkway. Nothing is saved yet.' },
 } as const;
 
 const FEET = {
@@ -34,6 +36,8 @@ const FEET = {
   },
   /** Its own English: "Look" alone already means a design's look elsewhere. */
   look: /*i18n*/ { id: 'Look at the leg' },
+  /** The steel could not be made to check the legs: nothing is known of them yet. */
+  failed: /*i18n*/ { id: 'Could not check the legs near the {thing}' },
 } as const;
 
 export function studioSteelAskWords(t: T) {
@@ -52,12 +56,15 @@ export function studioSteelAskWords(t: T) {
       stuck: (count: number) => t(WALK.stuck, { count }),
       move: t(WALK.move),
       keep: t(WALK.keep),
+      failed: t(WALK.failed),
     },
     feet: {
       /** "1 leg now stands on the water tank": `thing` is the thing's kind by its name. */
       line: (count: number, hand: boolean, thing: TranslatedText) =>
         t(hand ? FEET.hand : FEET.legs, { count, thing: nameInLine(thing) }),
       look: t(FEET.look),
+      /** "Could not check the legs near the water tank": `thing` by its name. */
+      failed: (thing: TranslatedText) => t(FEET.failed, { thing: nameInLine(thing) }),
     },
   };
 }

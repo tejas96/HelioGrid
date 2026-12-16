@@ -11,6 +11,7 @@ import {
   length3,
   minus3,
   pointOf,
+  ROOF_RAIL_BARS,
   type SteelMade,
   spotCodeOf,
 } from '@heliogrid/domain/studio-kernel';
@@ -22,9 +23,9 @@ import type { RowsSource } from './steel-rows-of';
 import type { SteelBarActs, SteelHeatView } from './steel-rows-view';
 
 /**
- * What a picked part that is no leg offers at the foot (`T-M05-005`): a
- * purlin's place and the panel's clamp zones it may stand in, a brace's way, a long bar's join with
- * the row's growth in the heat, a beam's bolts and the lines it may move to.
+ * What a picked part that is no leg offers at the foot (`T-M05-005`): a purlin's place and the panel's
+ * clamp zones it may stand in, a brace's way, a long bar's join with the row's growth in the heat, a
+ * beam's bolts and the lines it may move to, a rafter's *Shape* (its section) and a rail's *Supports*.
  */
 
 const MM = 1_000;
@@ -79,8 +80,8 @@ function heatOf(lengthM: number, frame: SteelFrame, heat: HeatC | null): SteelHe
 function rafterOf(source: RowsSource, pick: SteelPick): SteelBarActs | null {
   const at = source.made === null ? null : steelPartAt(source.made, pick);
   if (pick.part !== 'bar' || at === null) return null;
-  const kind = barKindOf(pick.kind);
-  return kind === 'rafter' || kind === 'rail' ? { kind } : null;
+  if (ROOF_RAIL_BARS.has(pick.kind)) return { kind: 'rail' };
+  return barKindOf(pick.kind) === 'rafter' ? { kind: 'rafter' } : null;
 }
 
 /** The acts the picked part offers at the foot; `null` for a leg or a part with none of these. */

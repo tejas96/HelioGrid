@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { STEEL_USE_DAYS } from './steel-ranges';
 
 /**
- * `pack.formats.steel.walkway.build` as a row stores it (`T-M05-005`, §7.6): what a walkway is built of
+ * `pack.formats.steel.walkway.build` as a row stores it (`T-M05-005`): what a walkway is built of
  * and how close its supports stand. A row stored before it reads the code's start, whole.
  */
 

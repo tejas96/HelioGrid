@@ -1,15 +1,21 @@
+import type { MeasurementSystem } from '@heliogrid/domain';
 import type { StudioWeatherWords } from '@heliogrid/i18n';
 import type { MarketFormat } from '@heliogrid/ui';
 
 /**
  * The weather's figures as a reader reads them (`T-M05-005`): each in the reader's grouping with its
- * unit, km/h, km, mm, °C, %, one unit a screen.
+ * unit, km/h, km, mm, °C, %, one unit a screen; a length of the roof or the steel in the reader's m or ft.
  */
 
 export interface Say {
   readonly words: StudioWeatherWords;
   readonly format: MarketFormat;
+  readonly units: MeasurementSystem;
 }
+
+/** A length of the roof or the steel, as the steel's own marks say it: `2.40 m`, `7′ 10″`. */
+export const length = ({ format, units }: Say, metres: number): string =>
+  format.steelLength(metres, units);
 
 /** A speed already in whole km/h. */
 export const speed = ({ format }: Say, value: number): string => format.withUnit(value, 'km/h');
@@ -25,10 +31,16 @@ export function bandWind(say: Say, speeds: readonly number[]): string {
   return say.words.storm.either(say.format.number(low), say.format.withUnit(high, 'km/h'));
 }
 
+/** The wind's slowest to fastest hours from a side, or the one speed where both round alike: never "19 to 19 km/h". */
+export function windSpeeds(say: Say, lowKmh: number, highKmh: number): string {
+  if (lowKmh === highKmh) return speed(say, highKmh);
+  return say.words.all.range(say.format.number(lowKmh), speed(say, highKmh));
+}
+
 /** A growth of a few millimetres keeps one decimal under 1 mm, so it never reads as none. */
 export const growth = ({ format }: Say, value: number): string =>
   format.withUnit(value, 'mm', { maximumFractionDigits: value < 1 ? 1 : 0 });
 
 /** A 3D mark's words: the longest bar's growth, the snow's depth. */
 export const barMarkOf = (say: Say, lengthM: number, growthMm: number): string =>
-  say.words.heat.mark(say.format.withUnit(lengthM, 'm'), growth(say, growthMm));
+  say.words.heat.mark(length(say, lengthM), growth(say, growthMm));

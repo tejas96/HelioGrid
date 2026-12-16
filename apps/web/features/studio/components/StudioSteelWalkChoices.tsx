@@ -18,7 +18,7 @@ import { useState } from 'react';
 import type { WalksFacts } from './walks-facts';
 
 /**
- * The parts of one walkway's sheet (`T-M05-005`, §7.6, `K02`): a number as a slider with − and + and a
+ * The parts of one walkway's sheet (`T-M05-005`, `K02`): a number as a slider with − and + and a
  * switch to type it, the kinds that fit with the rest behind *Other kinds*, what it is made of with a
  * person's own, and one fault with the act that answers it.
  */
@@ -47,7 +47,7 @@ export function WalkNumber({
   const [typing, setTyping] = useState(false);
   const [held, setHeld] = useState<number | null>(null);
   const [draft, setDraft] = useState<string | null>(null);
-  const text = (value: number) => format.roofLength(value, facts.units, false);
+  const text = (value: number) => format.steelLength(value, facts.units);
   const typed = (given: string) => {
     const value = Number.parseFloat(given.replace(',', '.'));
     if (Number.isFinite(value) && value >= range.min && value <= range.max) onSet(value);
@@ -131,7 +131,7 @@ export function KindChoice({ one, facts }: { one: WalkOneView; facts: WalksFacts
               <span className="hg-panels-line">
                 {fit.why === null
                   ? null
-                  : own.misfit(fit.why, format.roofLength(fit.needM ?? 0, facts.units, false))}
+                  : own.misfit(fit.why, format.steelLength(fit.needM ?? 0, facts.units))}
               </span>
             </li>
           ))}
@@ -215,7 +215,7 @@ export function MadeChoice({ one, facts }: { one: WalkOneView; facts: WalksFacts
 export function FaultLine({ fault, facts }: { fault: WalkFault; facts: WalksFacts }) {
   const format = useFormat();
   const own = facts.words.steel.walks;
-  const metres = (value: number) => format.roofLength(value, facts.units, false);
+  const metres = (value: number) => format.steelLength(value, facts.units);
   const { moves } = facts.walks;
   const line = (() => {
     switch (fault.kind) {

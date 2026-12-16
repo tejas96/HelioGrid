@@ -1,8 +1,8 @@
 import { STEEL_DRAW } from '@heliogrid/domain';
-import type { Vector3 } from 'three';
+import { MathUtils, type PerspectiveCamera, type Vector3 } from 'three';
 
 /**
- * How much of each table of steel an eye can see (`T-M05-005`, §12, `STEEL_DRAW`): the true shape, a
+ * How much of each table of steel an eye can see (`T-M05-005`, `STEEL_DRAW`): the true shape, a
  * plain box, or nothing. Every table in sight is a plain box first; the nearest then take their true
  * shape while the cap lasts. The cap counts everything drawn — true bars, their bolts and clamps, the
  * plain boxes and the feet — and is shared by the steel layers drawn at once (`share`). A plain box
@@ -19,6 +19,8 @@ const NEAREST_M = 0.01;
  * fills the meshes again only when a step changes; a box stands at most a fifth over its least.
  */
 const WIDTH_STEPS = 4;
+/** The field of view a camera has where it says none, in degrees. */
+const FIELD_DEG = 50;
 
 export interface SteelEye {
   readonly at: Vector3;
@@ -42,6 +44,19 @@ export interface RowLooks {
 
 /** A width rounded up to its step. */
 const stepped = (m: number): number => 2 ** (Math.ceil(Math.log2(m) * WIDTH_STEPS) / WIDTH_STEPS);
+
+/** The eye a camera is, on a view `heightPx` tall. */
+export function steelEyeOf(camera: PerspectiveCamera, heightPx: number): SteelEye {
+  const field = MathUtils.degToRad((camera.fov ?? FIELD_DEG) / 2);
+  return { at: camera.position, pxPerUnit: heightPx / Math.tan(field) };
+}
+
+/**
+ * The least width and height a plain box of a table `far` metres off is drawn at, so it never thins
+ * below `boxLeastPx` on the screen. What lights a bar in blue stands round this too, or it sinks inside.
+ */
+export const boxLeastMOf = (far: number, eye: SteelEye): number =>
+  stepped((2 * Math.max(far, NEAREST_M) * STEEL_DRAW.boxLeastPx) / eye.pxPerUnit);
 
 /** Each table's look from this eye, inside this layer's share of the cap. */
 export function rowLooksOf(
@@ -67,7 +82,7 @@ export function rowLooksOf(
     if (spent + own > cap) break;
     spent += own;
     look[row] = BOX;
-    leastM[row] = stepped((2 * far * STEEL_DRAW.boxLeastPx) / eye.pxPerUnit);
+    leastM[row] = boxLeastMOf(far, eye);
   }
   // The nearest take their true shape for what it costs over their boxes.
   for (const { row, near } of seen) {

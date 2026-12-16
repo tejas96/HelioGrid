@@ -44,7 +44,7 @@ export function useStepInHand(document: StudioDocument | null): StepsInHand {
   };
 }
 
-/** The view a step starts in: the top view, where 3D waits to be asked; the steel lives in 3D (§13). */
+/** The view a step starts in: the top view, where 3D waits to be asked; the steel lives in 3D. */
 export const startViewOf = (step: StepInHand): StudioView => (step === 'structure' ? '3d' : 'top');
 
 /**

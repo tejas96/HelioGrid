@@ -5,26 +5,37 @@ import { useEffect, useRef, useState } from 'react';
 import type { SteelFlash } from './steel-screen-view';
 
 /**
- * The rows whose steel changed by itself (`T-M05-005`, steel follows the panels): a row nobody changed
- * by hand whose legs or spacing the maker gave anew after its panels changed in another step — an end
- * pulled, a panel put in, a row added after the yes. Their numbers flash once as the Structure step is
- * taken in hand again; a change a person makes in the step itself never flashes, since every answer
- * the step sees while in hand is the one the next comparison starts from.
+ * The rows whose steel followed their panels by itself (`T-M05-005`, steel follows the panels): a row
+ * nobody changed by hand that was moved or turned in another step, or whose legs or spacing the maker
+ * gave anew — an end pulled, a panel put in, a row added after the yes. Their numbers flash once as the
+ * Structure step is taken in hand again; a change a person makes in the step itself never flashes,
+ * since every answer the step sees while in hand is the one the next comparison starts from.
  */
 
-/** Each panel row's made numbers, in one word: its legs and its spans to the centimetre. */
-function steelSumsOf(answer: SteelAnswer): ReadonlyMap<string, string> {
+const CM = 100;
+
+/**
+ * Each panel row's made steel, in one word: its legs and its spans, and where its panels stand and
+ * which way they look — a row moved whole keeps its numbers, yet its steel went with it.
+ */
+function steelSumsOf(answer: SteelAnswer, document: StudioDocument): ReadonlyMap<string, string> {
+  const placeOf = new Map(
+    (document.panels?.rows ?? []).map((row) => [
+      row.id,
+      `${Math.round(row.at.east * CM)},${Math.round(row.at.north * CM)},${row.turnDeg}`,
+    ]),
+  );
   const sums = new Map<string, string>();
   for (const table of answer.made.rows) {
-    const sum = `${table.legs}|${table.spans.map((span) => Math.round(span * 100)).join(',')}`;
-    for (const row of table.rows) sums.set(row, sum);
+    const sum = `${table.legs}|${table.spans.map((span) => Math.round(span * CM)).join(',')}`;
+    for (const row of table.rows) sums.set(row, `${sum}|${placeOf.get(row) ?? ''}`);
   }
   return sums;
 }
 
 /**
  * The tables of `answer` that changed by themselves since `before` was seen: an untouched row whose
- * numbers differ, or a row with steel that was not there. Nothing before: nothing to compare.
+ * numbers or place differ, or a row with steel that was not there. Nothing before: nothing to compare.
  */
 function steelFlashedOf(
   before: ReadonlyMap<string, string> | null,
@@ -32,7 +43,7 @@ function steelFlashedOf(
   document: StudioDocument,
 ): ReadonlySet<number> {
   if (before === null || before.size === 0) return NONE;
-  const sums = steelSumsOf(answer);
+  const sums = steelSumsOf(answer, document);
   const hand = new Set(
     (document.steel?.rows ?? []).filter((row) => row.hand !== undefined).map((row) => row.row),
   );
@@ -72,7 +83,7 @@ export function useSteelFlash(
       const tables = steelFlashedOf(seen.current, answer, document);
       setFlash((was) => (tables.size === 0 ? null : { tables, id: (was?.id ?? 0) + 1 }));
     }
-    seen.current = steelSumsOf(answer);
+    seen.current = steelSumsOf(answer, document);
   }, [here, fresh, answer, document]);
   return flash;
 }

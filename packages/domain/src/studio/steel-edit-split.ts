@@ -7,77 +7,123 @@ import { rowsMoved } from './panels-edit';
 import type { SteelSection } from './steel';
 
 /**
- * A row split where the slab under it has a joint (`T-M05-005`): the two halves of the
- * house move apart and back, so no bar may cross. The cut falls in the gap between two panels nearest
- * the joint, by the Panels step's own split, and the halves stand the frame's split gap apart. And the
+ * A row split where the slab under it has a joint (`T-M05-005`, `E04`): the two halves of the house
+ * move apart and back, so no bar may cross. The cut falls in the gap between two panels nearest the
+ * joint, by the Panels step's own split, and the halves part so the joint lies in the gap between
+ * them, the frame's split gap wide: the half the panel over the joint went to moves to its side, by
+ * less than a panel. A row the joint split is never crossed by it again, so it is asked once. And the
  * sizes a bolt is offered in and how deep it goes in a slab.
  */
 
-/** A row's way along itself, flat and one long; its first panel edge; and how long it is. */
+/** Where a row is cut in two: the panels before the cut, and the stretch along the row the gap holds. */
+export interface RowCut {
+  readonly first: number;
+  /** Metres from the row's first panel edge: from here to `toM` stands in the gap, half a gap clear. */
+  readonly fromM: number;
+  readonly toM: number;
+}
+
+/** A slab joint's cut, with where it crosses the row's middle line and the row's way along itself. */
+export interface SlabJointCut extends RowCut {
+  readonly at: GroundPoint;
+  readonly along: GroundPoint;
+}
+
+/** A row's way along itself and across it, flat and one long; its first panel edge; and how long it is. */
 function axisOf(row: Pick<PanelRow, 'at'>, lay: RowLay) {
   const along = lay.sides[0]?.along ?? { east: 1, north: 0 };
   const flat = Math.hypot(along.east, along.north) || 1;
   const u = { east: along.east / flat, north: along.north / flat };
+  const v = { east: -u.north, north: u.east };
   const half = lay.wideM / 2;
   const first = { east: row.at.east - u.east * half, north: row.at.north - u.north * half };
-  return { u, first, wide: lay.wideM };
+  return { u, v, first, wide: lay.wideM };
 }
 
-/** Where a segment crosses another, as a share of the first; `null` where they do not meet. */
-function crossShare(a: GroundPoint, b: GroundPoint, c: GroundPoint, d: GroundPoint): number | null {
-  const r = { east: b.east - a.east, north: b.north - a.north };
-  const s = { east: d.east - c.east, north: d.north - c.north };
-  const across = r.east * s.north - r.north * s.east;
-  if (Math.abs(across) < 1e-9) return null;
-  const q = { east: c.east - a.east, north: c.north - a.north };
-  const t = (q.east * s.north - q.north * s.east) / across;
-  const v = (q.east * r.north - q.north * r.east) / across;
-  return t >= 0 && t <= 1 && v >= 0 && v <= 1 ? t : null;
+const pitchOf = (lay: RowLay): number => lay.size.alongM + lay.gapM;
+
+/** The panels before a cut in the gap between two panels nearest `atM`: never none, never all. */
+const firstNear = (row: Pick<PanelRow, 'across'>, lay: RowLay, atM: number): number =>
+  Math.min(row.across - 1, Math.max(1, Math.round((atM + lay.gapM / 2) / pitchOf(lay))));
+
+/**
+ * The cut in the gap between two panels nearest `atM`, metres along the row: the gap alone stands
+ * clear, so the halves part evenly about it (a heat gap at a bar's join).
+ */
+export function rowCutNear(row: Pick<PanelRow, 'across'>, lay: RowLay, atM: number): RowCut {
+  const first = firstNear(row, lay, atM);
+  const middle = first * pitchOf(lay) - lay.gapM / 2;
+  return { first, fromM: middle, toM: middle };
+}
+
+/** A point in the row's own measure: along from its first panel edge, across from its middle line. */
+type Local = { readonly s: number; readonly w: number };
+
+/** The share of a segment from `a` to `b` that lies within `half` of the middle line; `null` with none. */
+function withinOf(a: Local, b: Local, half: number): readonly [number, number] | null {
+  const dw = b.w - a.w;
+  if (dw === 0) return Math.abs(a.w) <= half ? [0, 1] : null;
+  const [t1, t2] = [(-half - a.w) / dw, (half - a.w) / dw];
+  const [lo, hi] = [Math.max(0, Math.min(t1, t2)), Math.min(1, Math.max(t1, t2))];
+  return lo > hi ? null : [lo, hi];
 }
 
 /**
- * The columns before the cut where a slab joint crosses a row's middle line: the gap between two panels
- * nearest it; `null` where the joint misses the row or it has one column.
+ * Where a slab joint crosses a row: the cut in the gap between two panels nearest it, and the stretch
+ * along the row its segment covers across the row's whole depth — a slanting joint covers more — which
+ * the gap must hold. `null` where the joint misses the row's middle line or the row has one column.
  */
 export function slabJointCutOf(
   row: Pick<PanelRow, 'at' | 'across'>,
   lay: RowLay,
   joint: readonly GroundPoint[],
-): number | null {
+): SlabJointCut | null {
   if (row.across < 2) return null;
-  const { u, first, wide } = axisOf(row, lay);
-  const last = { east: first.east + u.east * wide, north: first.north + u.north * wide };
-  for (let i = 0; i + 1 < joint.length; i++) {
-    const t = crossShare(first, last, joint[i] as GroundPoint, joint[i + 1] as GroundPoint);
-    if (t === null) continue;
-    const pitch = lay.size.alongM + lay.gapM;
-    const cut = Math.round((t * wide + lay.gapM / 2) / pitch);
-    return Math.min(row.across - 1, Math.max(1, cut));
+  const { u, v, first, wide } = axisOf(row, lay);
+  const local = joint.map((p): Local => {
+    const [east, north] = [p.east - first.east, p.north - first.north];
+    return { s: east * u.east + north * u.north, w: east * v.east + north * v.north };
+  });
+  for (let i = 0; i + 1 < local.length; i++) {
+    const [a, b] = [local[i] as Local, local[i + 1] as Local];
+    // Along the middle line, or not reaching it: this segment does not cross the row.
+    if (a.w === b.w || Math.sign(a.w) === Math.sign(b.w)) continue;
+    const t = a.w / (a.w - b.w);
+    const s = a.s + (b.s - a.s) * t;
+    const within = withinOf(a, b, lay.deepM / 2);
+    if (s < 0 || s > wide || within === null) continue;
+    const [fromM, toM] = within.map((share) => a.s + (b.s - a.s) * share).sort((x, y) => x - y);
+    const at = { east: first.east + u.east * s, north: first.north + u.north * s };
+    return { first: firstNear(row, lay, s), fromM: fromM ?? s, toM: toM ?? s, at, along: u };
   }
   return null;
 }
 
 /**
- * *Split it*: the row as two at `first` columns, by the Panels step's split — each half takes
- * its own steel — then each half moved away from the cut so the two stand `apartM` apart. `null` past
- * the rows a design holds.
+ * *Split it*: the row as two at `cut.first` columns, by the Panels step's split — each half takes its
+ * own steel — then each half moved only as far as the gap needs, so the stretch the cut names stands in
+ * it with half of `apartM` clear each side. `null` past the rows a design holds.
  */
 export function steelSplitAtJoint(
   document: StudioDocument,
   row: PanelRow,
   lay: RowLay,
   newId: string,
-  first: number,
+  cut: RowCut,
   apartM: number,
 ): StudioDocument | null {
-  const pieces = rowSplit(row, lay, newId, first);
+  const pieces = rowSplit(row, lay, newId, cut.first);
   if (pieces.length < 2) return null;
   const split = rowReplaced(document, row.id, pieces, lay);
   if (split === null) return null;
   const { u } = axisOf(row, lay);
-  const step = Math.max(0, apartM - lay.gapM) / 2;
+  // The first half's last panel edge and the second half's first, as the row stood.
+  const end = cut.first * pitchOf(lay) - lay.gapM;
+  const start = cut.first * pitchOf(lay);
+  const clear = apartM / 2;
+  const ways = [Math.min(0, cut.fromM - clear - end), Math.max(0, cut.toM + clear - start)];
   const moved = pieces.map((piece, i) => {
-    const way = i === 0 ? -step : step;
+    const way = ways[i] ?? 0;
     return rowMovedTo(piece, {
       east: piece.at.east + u.east * way,
       north: piece.at.north + u.north * way,

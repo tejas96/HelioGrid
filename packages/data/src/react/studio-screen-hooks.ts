@@ -127,7 +127,10 @@ export type {
   SteelPartsDrawn,
   SteelRodDrawn,
 } from './steel-drawn';
+export { STEEL_FALL_ARROW_M } from './steel-drawn';
 export type {
+  EngineerLookAt,
+  EngineerLooked,
   EngineerPlace,
   EngineerScreen,
   PlaceFact,
@@ -142,7 +145,7 @@ export type {
   FrameTyped,
   OwnFrameShown,
 } from './steel-frames-view';
-export type { SteelHeldAsk, SteelLostAsk, SteelWalkAsk } from './steel-held';
+export type { SteelBayAsk, SteelHeldAsk, SteelLostAsk, SteelWalkAsk } from './steel-held';
 export type * from './steel-legs-view';
 export { type SteelLengthTyping, steelLengthTypingOf } from './steel-length-typing';
 export {
@@ -168,6 +171,7 @@ export {
   type SteelShown,
   type SteelTile,
 } from './steel-screen-view';
+export * from './steel-side-laid';
 export type {
   SteelNumberView,
   SteelPartName,
@@ -181,30 +185,17 @@ export type {
   WorldPoint,
 } from './steel-sizes-view';
 export type { SteelTapView } from './steel-taps-view';
-export type {
-  SteelBuildView,
-  SteelCamera,
-  SteelPartLine,
-  SteelPartsGroup,
-  SteelPartsView,
-  SteelPlanSize,
-  SteelPlanView,
-  SteelPoint,
-  SteelPrice,
-  SteelViewDrawn,
-  SteelViewMoves,
-  SteelViewsScreen,
-  SteelWalkView,
-} from './steel-views-view';
+export type * from './steel-views-view';
 export { steelWalkTo } from './steel-walk-floor';
+export type { WalksLine, WalksSeen } from './steel-walks-line';
 export type {
   WalkDrawn,
   WalkEdgeChoice,
+  WalkListed,
   WalkOfferView,
   WalkOneView,
   WalkShapeView,
   WalksDrawn,
-  WalksLine,
   WalksMoves,
   WalksOffersView,
   WalksScreen,

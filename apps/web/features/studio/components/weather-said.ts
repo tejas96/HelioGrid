@@ -13,7 +13,18 @@ import {
   WEATHER_CYCLONES_SINCE_YEAR,
   WEATHER_NO_SNOW_ABOVE_C,
 } from '@heliogrid/domain';
-import { bandWind, celsius, growth, km, mm, percent, type Say, speed } from './weather-units';
+import {
+  bandWind,
+  celsius,
+  growth,
+  km,
+  length,
+  mm,
+  percent,
+  type Say,
+  speed,
+  windSpeeds,
+} from './weather-units';
 
 const MM_A_METRE = 1_000;
 /** What a metre of steel grows for each degree, mm: the domain's share of its length, per metre. */
@@ -73,7 +84,7 @@ function windSaid(say: Say, screen: WeatherScreen): WeatherCaption {
   }
   const tenths = Math.round(wind.near / 10);
   const lines = [
-    words.wind.hours(tenths, wind.way, say.format.number(wind.lowKmh), speed(say, wind.highKmh)),
+    words.wind.hours(tenths, wind.way, windSpeeds(say, wind.lowKmh, wind.highKmh)),
     ...(wind.second === null ? [] : [words.wind.second(wind.second)]),
   ];
   const source =
@@ -190,7 +201,7 @@ function edgesSaid(say: Say, screen: WeatherScreen): WeatherCaption {
   const { edge } = say.words;
   const { edges } = screen;
   if (edges === null) return plain(edge.unknown);
-  const widths = edges.widthsM.map((w) => say.format.withUnit(w, 'm')).join(', ');
+  const widths = edges.widthsM.map((w) => length(say, w)).join(', ');
   return plain(edge.title, {
     lines: [edge.count(edges.inStrip, edges.panels)],
     source: edge.source(widths, edges.source),
@@ -211,10 +222,11 @@ function rainSaid(say: Say, screen: WeatherScreen): WeatherCaption {
   if (!('mm' in value)) {
     return plain(rain.noStation(km(say, value.withinKm)), { lines: [hourLine], said });
   }
-  const { litres, roofs, drains } = screen.rain;
+  const { litres, roofs, drains, tapDrains } = screen.rain;
   const lines = [
     ...(litres === null ? [] : [rain.litres(roofs, say.format.number(litres))]),
     ...(drains > 0 ? [rain.drains(drains)] : []),
+    ...(tapDrains ? [rain.tap(drains)] : []),
     hourLine,
   ];
   const source = rain.source(said.source, value.station, say.format.date(value.day));

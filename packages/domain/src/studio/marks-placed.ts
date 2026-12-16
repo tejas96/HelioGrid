@@ -99,6 +99,8 @@ export interface MarkAsk {
   readonly h?: number;
   /** Equal sizes of one group join into one mark. */
   readonly group?: string;
+  /** `false`: a point's name, not a size (a leg's number on the leg plan): never held back by `most`. */
+  readonly counted?: boolean;
   /** How many equal sizes it stands for (`marksGrouped`). */
   readonly count?: number;
 }
@@ -119,7 +121,7 @@ export function markWidthOf(text: string): number {
 }
 
 /** Whether a line passes through a box (Liang–Barsky). */
-function cuts(box: ScreenBox, a: ScreenPoint, b: ScreenPoint): boolean {
+export function cutsBox(box: ScreenBox, a: ScreenPoint, b: ScreenPoint): boolean {
   let [t0, t1] = [0, 1];
   const [dx, dy] = [b.x - a.x, b.y - a.y];
   const edges = [
@@ -209,7 +211,7 @@ const clearOfEnds = (box: ScreenBox, { ends }: Laying) =>
       e.y > box.y + box.h + END_PX,
   );
 const alone = (box: ScreenBox, me: string, { lines }: Laying) =>
-  lines.every((line) => line.id === me || line.b === undefined || !cuts(box, line.a, line.b));
+  lines.every((line) => line.id === me || line.b === undefined || !cutsBox(box, line.a, line.b));
 
 /** Whether a box is free for a mark: on the screen, clear of what is laid; tidy, off every line and line end. */
 const fits = (box: ScreenBox, mark: MarkAsk, laying: Laying, tidy: boolean) =>
@@ -233,10 +235,15 @@ function placeOne(mark: MarkAsk, laying: Laying): MarkPlaced | null {
   return null;
 }
 
+/** Held back untried: a size past the cap, or one too short to read; never one that must show. */
+const heldBack = ({ a, b, always, counted, min = 20 }: MarkAsk, full: boolean) =>
+  always !== true &&
+  ((full && counted !== false) || (b !== undefined && Math.hypot(b.x - a.x, b.y - a.y) < min));
+
 /**
- * The marks that stand, each with its box, and how many stay hidden: at most `most` (40 with none; a
- * phone asks 9 and a laptop 18), though the picked part's own is never held back by it; the buttons'
- * boxes `keep` laid first.
+ * The marks that stand, each with its box, and how many stay hidden: at most `most` sizes (40 with
+ * none; a phone asks 9 and a laptop 18), though the picked part's own and a point's name are never held
+ * back by it; the buttons' boxes `keep` laid first.
  */
 export function marksPlacedOf(
   marks: readonly MarkAsk[],
@@ -262,18 +269,16 @@ export function marksPlacedOf(
   );
   const out: MarkPlaced[] = [];
   let hidden = 0;
+  let sizes = 0;
   for (const mark of order) {
-    const b = mark.b ?? mark.a;
-    const short =
-      mark.b !== undefined && Math.hypot(b.x - mark.a.x, b.y - mark.a.y) < (mark.min ?? 20);
-    const got =
-      (out.length >= most || short) && mark.always !== true ? null : placeOne(mark, laying);
+    const got = heldBack(mark, sizes >= most) ? null : placeOne(mark, laying);
     if (got === null) {
       hidden += 1;
       continue;
     }
     room.lay(got.box, null);
     out.push(got);
+    if (mark.counted !== false) sizes += 1;
   }
   return { out, hidden };
 }

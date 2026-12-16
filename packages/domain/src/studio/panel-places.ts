@@ -80,6 +80,9 @@ export function panelPoints(panels: StudioPanels): readonly GroundPoint[] {
 const CM = 100;
 const toCm = (value: number) => Math.round(value * CM) / CM;
 
+/** A row's direction as the save keeps it: to a hundredth of a degree. */
+export const savedTurnDeg = toCm;
+
 /**
  * The panels as the save keeps them: places to the centimetre (E032), a direction to a hundredth of
  * a degree, and the typed size to the two decimals it is typed with.
@@ -88,7 +91,7 @@ export function panelsToCentimetre(panels: StudioPanels): StudioPanels {
   const kept = panelsPlaced(panels, () => ({ place: savedPoint, turnDeg: 0 }));
   return {
     ...kept,
-    rows: kept.rows.map((row) => ({ ...row, turnDeg: toCm(row.turnDeg) })),
+    rows: kept.rows.map((row) => ({ ...row, turnDeg: savedTurnDeg(row.turnDeg) })),
     ...(kept.askedKwp === undefined ? {} : { askedKwp: toCm(kept.askedKwp) }),
   };
 }

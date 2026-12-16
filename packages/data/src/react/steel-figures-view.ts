@@ -1,0 +1,19 @@
+import type { SteelShown } from './steel-sizes-view';
+
+/**
+ * A steel's figures on the Structure step's card (`T-M05-005`), its tiles and the card that changes it: its section, kilos, legs and — for a frame lying on its roof, which has
+ * no legs — its rails; whether they are still worked out, and whether the maker could not make it.
+ */
+export interface SteelTileFigures {
+  readonly size: SteelShown | null;
+  readonly kg: number | null;
+  readonly legs: number | null;
+  readonly rails: number | null;
+  /**
+   * Its own answer is not in yet: a figure shown is the one it showed before — for the same steel, or
+   * its own before its steel changed — and a quiet working mark sits on it; none shown, its place waits.
+   */
+  readonly coming: boolean;
+  /** The maker could not make its steel: "Could not make this one", never a bone that waits. */
+  readonly failed: boolean;
+}

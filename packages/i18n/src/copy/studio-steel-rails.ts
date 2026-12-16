@@ -11,7 +11,7 @@ type T = Translator['t'];
  */
 const TURN = {
   turned: /*i18n*/ {
-    id: 'Rail-less needs the panels turned: now {panels}, {kwp}; turned {count}, {turnedKwp}.',
+    id: 'Rail-less needs the panels turned: now {panels}, {kwp}; turned {turned}, {turnedKwp}.',
   },
   coming: /*i18n*/ {
     id: 'Rail-less needs the panels turned: now {panels}, {kwp}. Working out the turned layout…',
@@ -42,17 +42,18 @@ const SUPPORTS = {
 export function studioSteelRailsWords(t: T) {
   return {
     /**
-     * The turning line: `panels` and `kwp` now, already in the reader's words; the turned count and
-     * its kWp once the layout is in, `null` while it is worked out, `false` where it could not be.
+     * The turning line: `panels` and `kwp` now, already in the reader's words ("56 panels"); the turned
+     * panels and their kWp once the layout is in, alike, `null` while it is worked out, `false` where
+     * it could not be.
      */
     turn: (
       panels: string,
       kwp: string,
-      turned: { readonly count: number; readonly kwp: string } | null | false,
+      turned: { readonly panels: string; readonly kwp: string } | null | false,
     ) => {
       if (turned === null) return t(TURN.coming, { panels, kwp });
       if (turned === false) return t(TURN.failed, { panels, kwp });
-      return t(TURN.turned, { panels, kwp, count: turned.count, turnedKwp: turned.kwp });
+      return t(TURN.turned, { panels, kwp, turned: turned.panels, turnedKwp: turned.kwp });
     },
     supports: {
       act: t(SUPPORTS.act),

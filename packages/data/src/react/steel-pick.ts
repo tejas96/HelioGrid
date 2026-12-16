@@ -3,10 +3,10 @@ import { legEndCode, legEndOf, NO_LINE, spotCodeOf } from '@heliogrid/domain/stu
 import type { SteelPartsDrawn, WholeList } from './steel-drawn';
 
 /**
- * A finger on the steel (`T-M05-005`): a bar is thinner than a finger, so the nearest
- * bar within 22 px on the screen is found by the maths, never by the meshes; a second tap takes the
- * next one under it. A pick names its part by its table, line, end and kind, so it stays on the same
- * part when the steel is made again.
+ * A finger on the steel (`T-M05-005`): a bar is thinner than a finger, so the nearest part — a bar or
+ * a long bar's join — within `STEEL_FINGER_PX` on the screen is found by the maths, never by the
+ * meshes; a second tap takes the next one under it. A pick names its part by its table, line, end and
+ * kind, so it stays on the same part when the steel is made again.
  */
 
 /** Half a finger and more, in CSS pixels: a bar this near a tap is under it. */

@@ -70,6 +70,7 @@ export function steelRoofSheet({
         floor={roofs.floor}
         moves={roofs.moves}
         words={words}
+        units={studio.units}
         {...undo}
         onDone={moves.close}
         footRef={footRef}
@@ -80,6 +81,7 @@ export function steelRoofSheet({
     return (
       <StudioSteelPergola
         pergola={roofs.pergola}
+        units={studio.units}
         moves={roofs.moves}
         words={words}
         {...undo}
@@ -103,7 +105,12 @@ export function steelRoofSheet({
   }
   if (roofs.feet !== null) {
     return (
-      <StudioSteelFeet feet={roofs.feet} moves={roofs.moves} words={words} footRef={footRef} />
+      <StudioSteelFeet
+        feet={roofs.feet}
+        moves={roofs.moves}
+        units={studio.units}
+        {...{ words, footRef }}
+      />
     );
   }
   return null;

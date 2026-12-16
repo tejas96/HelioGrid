@@ -49,7 +49,7 @@ const PANELS_FOOT: Partial<FocusParts> = {
 };
 
 /**
- * The Structure step lives in 3D (`T-M05-005`, §13): the step names stay at the top there, as the step
+ * The Structure step lives in 3D (`T-M05-005`): the step names stay at the top there, as the step
  * has no other view, and the ways to another view — the 2D switch, LiDAR, Road view — step aside. Its own
  * tools stand in a left bar with words on a wide screen; a phone holds Undo in the step's bar and the
  * rest under More, and zooms with a pinch.

@@ -198,8 +198,9 @@ export function useDrawPress(
     const scale = pointerScaleAt(drive.current, x, y, touch);
     if (!drawing && studio.panels.moves.tapAt(sightThrough(drive, x, y), near(), scale)) return;
     if (!drawing) onTapAt(x, y);
-    // In 3D a tap is the roofs' own (their sheet): the ground under it is not what was tapped.
-    const at = studio.view === 'top' ? groundAt(x, y) : null;
+    // In 3D a tap is the roofs' own (their sheet): the ground under it is not what was tapped. The
+    // Structure step picks no roof in either view (`useMapTap`).
+    const at = studio.view === 'top' && studio.step !== 'structure' ? groundAt(x, y) : null;
     if (at !== null) moves.tap(at, scale);
   };
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {

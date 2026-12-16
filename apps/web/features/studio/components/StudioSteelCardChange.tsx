@@ -1,54 +1,69 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
-import { type SteelCardView, type SteelMoves, steelLengthTypingOf } from '@heliogrid/data/react';
+import {
+  type SteelCardView,
+  type SteelMoves,
+  type SteelRoofMoves,
+  type SteelStormSaid,
+  steelLengthTypingOf,
+} from '@heliogrid/data/react';
 import type { MeasurementSystem } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
-import { SteelFrameArt, SteelSectionArt } from './StudioSteelArt';
+import { Button, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { StudioSteelNumber } from './StudioSteelNumber';
+import type { TileLead } from './StudioSteelTile';
 
 type Change = NonNullable<SteelCardView['change']>;
 
 /**
- * The card over steel that stands (`T-M05-005`, `M18`): *As now* the first tile, the legs apart at most
- * the new steel takes, and a yes that names the legs before and after. Nothing is saved before the yes.
+ * The card over steel that stands (`T-M05-005`, `M18`): *As now* the first tile and picked as it opens,
+ * *Fewer legs* beside it, the legs apart at most the new steel takes, and a yes that names the legs
+ * before and after, or waits while nothing would change. Nothing is saved before the yes.
  */
 
-/** *As now*: the steel as it stands, first of the tiles; a press keeps it and closes the card. */
-export function AsNowTile({
-  change,
-  words,
-  onKeep,
-}: {
-  change: Change;
-  words: StudioCanvasWords['steel'];
-  onKeep: () => void;
-}) {
+/**
+ * The two tiles before the frames: *As now*, the steel as it stands, and the same steel with its legs
+ * moved apart — at the card's spacing, else at the most before a sag rod, grey where that moves no leg
+ * or where the spacing set makes the steel as it stands. Each is drawn as a frame's tile is
+ * (`StudioSteelTiles`), *Lightest* where it weighs least.
+ */
+export function useChangeLeads(
+  change: Change | null,
+  words: StudioCanvasWords['steel'],
+  moves: Pick<SteelMoves, 'cardNow'>,
+  units: MeasurementSystem,
+): readonly TileLead[] {
   const format = useFormat();
-  const { now } = change;
-  const kg = now.kg === null ? null : format.withUnit(Math.round(now.kg), 'kg');
-  const legs = now.legs === null || now.legs === 0 ? null : words.legs(now.legs);
+  if (change === null) return [];
   const said = words.card.change;
-  return (
-    <Pressable
-      className="hg-steel-tile"
-      data-now="true"
-      accessibilityLabel={kg === null ? said.asNow : said.asNowSaid(kg, legs ?? '')}
-      onPress={onKeep}
-    >
-      <span className="hg-steel-tile-art">
-        {now.size === null ? null : <SteelSectionArt size={now.size} />}
-        {now.frame === null ? null : <SteelFrameArt frame={now.frame} />}
-      </span>
-      <span className="hg-steel-tile-name">
-        <span>{said.asNow}</span>
-      </span>
-      <span className="hg-steel-tile-line" aria-busy={kg === null}>
-        {kg === null ? <span className="hg-panel-bone" /> : <b>{kg}</b>}
-        {legs === null ? null : <span>{legs}</span>}
-      </span>
-    </Pressable>
-  );
+  const { now, fewer } = change;
+  const asNow: TileLead = {
+    key: 'now',
+    name: said.asNow,
+    frame: now.frame,
+    figures: now,
+    picked: change.asNow,
+    off: null,
+    waits: false,
+    lightest: change.lightest === 'now',
+    pick: () => moves.cardNow(null),
+    spoken: (kg, holds) => said.asNowSaid(kg, holds ?? ''),
+  };
+  if (fewer === null) return [asNow];
+  return [
+    asNow,
+    {
+      key: 'fewer',
+      name: said.respaced(fewer.legsAre, format.steelLength(fewer.metres, units)),
+      frame: now.frame,
+      figures: fewer,
+      picked: fewer.picked,
+      off: fewer.off === null ? null : fewer.off === 'fewest' ? said.fewest : said.same,
+      waits: false,
+      lightest: change.lightest === 'fewer',
+      pick: () => moves.cardNow(fewer.metres),
+    },
+  ];
 }
 
 /** The legs apart at most the new steel takes, with *Now* marked where it stands (`M18`). */
@@ -78,40 +93,84 @@ export function ChangeSpan({
   );
 }
 
-/** "Change 64 to 56 legs" where the legs change; `null`: the yes keeps its own words. */
+/**
+ * The yes over steel that stands: "Nothing to change" while *As now* keeps every row, "Take back 2
+ * rows" with them let go, "Change 46 to 52 legs" where the legs change; `null`: the card's own words.
+ */
 export function useChangeYes(
   change: Change | null,
   words: StudioCanvasWords['steel'],
 ): TranslatedText | null {
   const format = useFormat();
-  const from = change?.now.legs ?? null;
-  const to = change?.legsThen ?? null;
-  if (from === null || to === null || from === to) return null;
-  return words.card.change.legs(format.number(from), to);
+  const yes = change?.yes;
+  const said = words.card.change;
+  if (yes === undefined || yes.kind === 'use') return null;
+  if (yes.kind === 'same') return said.same;
+  if (yes.kind === 'back') return said.back(yes.rows);
+  return said.legs(format.number(yes.from), yes.to);
 }
 
 /**
- * What the card says while a part of it is not in: the storm facts still read or not read, so block
- * feet start plain (*Try again*); a frame the maker could not make, so the yes waits (*Try again*).
+ * Why block feet start plain while a storm fact is not in: still read, not read, or not known once the
+ * weather is in — then which fact, and the source that would hold it. The card and the feet's sheet
+ * say it alike.
+ */
+export function StormSaid({
+  storm,
+  words,
+}: {
+  storm: SteelStormSaid;
+  words: StudioCanvasWords['steel'];
+}) {
+  if (storm.kind !== 'unknown') {
+    return (
+      <span className="hg-steel-notes-said">
+        <span>{words.card.storm(storm.kind === 'failed')}</span>
+      </span>
+    );
+  }
+  return (
+    <span className="hg-steel-notes-said">
+      <span>{words.card.stormUnknown(storm.fact)}</span>
+      {storm.source === null ? null : <small>{storm.source}</small>}
+    </span>
+  );
+}
+
+/**
+ * What the card says while a part of it is not in: the company's frames not read, so only ready frames
+ * show (*Try again*); the storm facts still read, not read or not known, so block feet start plain
+ * (*Try again* where they were not read); a frame the maker could not make, so the yes waits (*Try again*).
  */
 export function CardSaid({
   card,
   moves,
+  roofs,
   words,
 }: {
   card: SteelCardView;
   moves: Pick<SteelMoves, 'weatherAgain' | 'retry'>;
+  roofs: Pick<SteelRoofMoves, 'makersAgain'>;
   words: StudioCanvasWords['steel'];
 }) {
   return (
     <>
+      {card.ownsFailed ? (
+        <div className="hg-steel-notes-row" role="status">
+          <ShellGlyph name="cloud-off" size="md" />
+          <span className="hg-steel-notes-said">
+            <span>{words.card.ownsFailed}</span>
+          </span>
+          <Button variant="ghost" size="sm" onClick={roofs.makersAgain}>
+            {words.retry}
+          </Button>
+        </div>
+      ) : null}
       {card.storm === null ? null : (
         <div className="hg-steel-notes-row" role="status">
-          <ShellGlyph name={card.storm === 'failed' ? 'cloud-off' : 'wind'} size="md" />
-          <span className="hg-steel-notes-said">
-            <span>{words.card.storm(card.storm === 'failed')}</span>
-          </span>
-          {card.storm === 'failed' ? (
+          <ShellGlyph name={card.storm.kind === 'failed' ? 'cloud-off' : 'wind'} size="md" />
+          <StormSaid storm={card.storm} words={words} />
+          {card.storm.kind === 'failed' ? (
             <Button variant="ghost" size="sm" onClick={moves.weatherAgain}>
               {words.retry}
             </Button>
@@ -119,7 +178,7 @@ export function CardSaid({
         </div>
       )}
       {card.failed ? (
-        <div className="hg-steel-notes-row" data-asks="true" role="alert">
+        <div className="hg-steel-notes-row hg-steel-asks" role="alert">
           <ShellGlyph name="alert-triangle" size="md" tone="current" />
           <span className="hg-steel-notes-said">
             <b>{words.card.yesWaits}</b>

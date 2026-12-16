@@ -15,6 +15,7 @@ import { useStableMoves } from './stable-moves';
 import type { HeatC } from './steel-acts-of';
 import { partActsOf } from './steel-acts-shown';
 import type { RodFoot } from './steel-drawn';
+import { steelInHandOf } from './steel-in-hand';
 import { feetOf, jointOf } from './steel-joints-of';
 import { steelManyMoves } from './steel-many-moves';
 import { steelPartExtraMoves } from './steel-part-extra-moves';
@@ -22,9 +23,11 @@ import { steelPartPullOf } from './steel-part-pull';
 import { steelRailMoves } from './steel-rail-moves';
 import { steelRailsOf } from './steel-rails-of';
 import { firstRodOf, rodActsOf } from './steel-rod-of';
+import type { SteelStormSaid } from './steel-roofs-view';
 import { steelRowMoves } from './steel-row-moves';
-import { rowSheetOf, rowsListOf, slopeOf, splitOf } from './steel-rows-of';
+import { rowSheetOf, rowsListOf, slopeOf } from './steel-rows-of';
 import type { SteelRowsScreen } from './steel-rows-view';
+import { splitOf, steelSplitMoves } from './steel-split-of';
 import type { StepSteels } from './use-steel-made';
 import { weatherFactsOf } from './weather-shown';
 
@@ -36,27 +39,11 @@ export function heatCOf(wire: SiteWeatherWire | null): HeatC | null {
     : null;
 }
 
-/** Each table's bars, by its place in the maker's list. */
-function barsOf(answers: StepSteels['answers'], tables: readonly number[]): readonly number[] {
-  const got = answers.get('steel');
-  if (got === undefined || got === 'failed') return [];
-  return tables.flatMap((table) => {
-    const range = got.made.rows[table]?.bars;
-    return range === undefined
-      ? []
-      : Array.from({ length: range[1] - range[0] }, (_, i) => range[0] + i);
-  });
-}
-
 /** The design's own steel as the maker made it; `null` while the card stands or it is not in. */
 function ownMadeOf(answers: StepSteels['answers'], cardShown: boolean) {
   const got = cardShown ? undefined : answers.get('steel');
   return got === undefined || got === 'failed' ? null : got.made;
 }
-
-/** The tables All steel lights: the ticked ones and the one tapped, as a key. */
-const litOf = (picked: readonly number[] | null, lit: number | null): string =>
-  [...(picked ?? []), ...(lit === null ? [] : [lit])].join();
 
 /** What More and the card read of the design: the roof whose fall opens, a rod, the rows and the changed ones. */
 function moreOf(document: StudioDocument | null) {
@@ -87,9 +74,11 @@ export function useSteelRows(input: {
   readonly commit: PanelsCommit;
   readonly facts: SteelMarketFacts;
   readonly tied: SteelTiedWhy | null;
+  /** The storm facts a plain start lacks, said on the feet's sheet as on the card. */
+  readonly storm: SteelStormSaid | null;
   readonly heat: HeatC | null;
-  /** The panel rows whose walkway offer was put off, by id: All steel says so at each. */
-  readonly walksLater: readonly string[];
+  /** The walkway offer was put off with *Not now*: All steel says so once, at its head. */
+  readonly walksLater: boolean;
   /** The lightning rods on their roofs' floors: a drag of the open one reads its foot. */
   readonly rods: readonly RodFoot[];
 }): SteelRowsScreen {
@@ -100,7 +89,7 @@ export function useSteelRows(input: {
   const source = useMemo(() => ({ document, made, facts }), [document, made, facts]);
   const row = useSameData(rowSheetOf(source, foot, foot?.kind === 'row' ? state.picked : null));
   const joint = useSameData(jointOf(source, foot));
-  const feet = useSameData(feetOf(source, foot, input.tied));
+  const feet = useSameData(feetOf(source, foot, { tied: input.tied, storm: input.storm }));
   const rows = useSameData(rowsListOf(source, foot, state.picked, lit, input.walksLater));
   const slope = useSameData(slopeOf(source, foot));
   const rest = here && foot === null && input.editable && made !== null;
@@ -118,14 +107,14 @@ export function useSteelRows(input: {
   const sourceNow = () => ({ document: input.latest.current?.present ?? null, made, facts });
   const moves = useStableMoves({
     ...steelRowMoves({ ...context, source: sourceNow }),
-    ...steelManyMoves(context),
+    ...steelSplitMoves({ ...context, source: sourceNow }),
+    ...steelManyMoves({ ...context, source: sourceNow }),
     ...steelPartExtraMoves({ ...context, source: sourceNow }),
     ...steelRailMoves({ ...context, rails: () => rails, facts }),
   });
-  const shown = foot?.kind === 'rows' ? litOf(state.picked, lit) : '';
-  const litBars = useMemo(
-    () => barsOf(answers, shown === '' ? [] : shown.split(',').map(Number)),
-    [answers, shown],
+  const inHand = useMemo(
+    () => steelInHandOf(made, document, foot, state.picked, lit),
+    [made, document, foot, state.picked, lit],
   );
   const { slopeRoof, rod, rowsCount, changed } = useSameData(moreOf(document));
   const keep = state.keepOwn;
@@ -149,7 +138,7 @@ export function useSteelRows(input: {
       rod,
       rowsCount,
       change,
-      lit: litBars,
+      inHand,
       moves,
     }),
     [
@@ -167,7 +156,7 @@ export function useSteelRows(input: {
       rod,
       rowsCount,
       change,
-      litBars,
+      inHand,
       moves,
     ],
   );

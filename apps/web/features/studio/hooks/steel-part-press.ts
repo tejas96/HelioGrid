@@ -7,7 +7,7 @@ import type { StudioDrive } from '../components/StudioCameraRig';
 import { legHeld, onPageAway, type PartPullHeld } from './steel-leg-held';
 
 /**
- * A finger on the picked purlin, join or lightning rod (`T-M05-005`, §13, `M10`, `M15`, `E24`), as a leg
+ * A finger on the picked purlin, join or lightning rod (`T-M05-005`, `M10`, `M15`, `E24`), as a leg
  * is pulled: a press on it takes it, the camera holds still, and the first 8 px choose the way — a
  * purlin up its panel, a join along the row, a rod along the row or across it; then it follows the
  * finger on that way. One release keeps it, one Undo step, through the same edit its arrows make; Esc,
@@ -46,7 +46,7 @@ function pxFromPart(
   }
   const a = seen(pull.at);
   if (a === null) return Number.POSITIVE_INFINITY;
-  if (pull.top === null) return Math.hypot(at.x - a.x, at.y - a.y);
+  if (pull.kind === 'join') return Math.hypot(at.x - a.x, at.y - a.y);
   const b = seen(pull.top);
   if (b === null) return Number.POSITIVE_INFINITY;
   // A rod: the nearest point of its line from foot to top.
@@ -62,7 +62,10 @@ function alongWay(way: readonly [number, number, number], over: readonly [number
   return (over[0] * way[0] + over[1] * way[1]) / (flat * flat);
 }
 
-/** The drag as far as the finger is: the way chosen once it has gone `chosen` far, inside its reach. */
+/**
+ * The drag as far as the finger is: the way chosen once it has gone `chosen` far, inside that way's
+ * reach — a rod stops at its roof's edge while the finger goes on.
+ */
 function draggedTo(now: PartPullHeld, from: GroundPoint, at: GroundPoint, chosen: boolean) {
   const { facts } = now;
   const over = [at.east - from.east, at.north - from.north] as const;
@@ -70,7 +73,8 @@ function draggedTo(now: PartPullHeld, from: GroundPoint, at: GroundPoint, chosen
   const most = bys.reduce((best, by, i) => (Math.abs(by) > Math.abs(bys[best] ?? 0) ? i : best), 0);
   const way = now.way ?? (chosen ? most : null);
   if (way === null) return null;
-  return { way, by: clamp(bys[way] ?? 0, facts.min, facts.max), facts };
+  const [back, ahead] = facts.reach[way] ?? [0, 0];
+  return { way, by: clamp(bys[way] ?? 0, back, ahead), facts };
 }
 
 export function useSteelPartPress(studio: PartStudio, drive: RefObject<StudioDrive | null>) {
@@ -141,7 +145,9 @@ export function useSteelPartPress(studio: PartStudio, drive: RefObject<StudioDri
       if (event.pointerId !== held.pointer) return true;
       const now = legHeld.now().part;
       putBack();
-      if (now !== null && now.way !== null && now.by !== 0) partDragged(steel, now);
+      // A press that never chose a way is a tap: it goes on to the tap, which picks the part under it.
+      if (now === null || now.way === null) return false;
+      if (now.by !== 0) partDragged(steel, now);
       return true;
     },
     cancel: (event?: PointerEvent<HTMLDivElement>) => {

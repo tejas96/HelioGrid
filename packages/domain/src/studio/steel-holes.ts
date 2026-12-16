@@ -7,7 +7,6 @@ import {
   minus3,
   plus3,
   pointOf,
-  type SteelBarKind,
   type SteelMade,
   type SteelRowMade,
   type SteelSpotKind,
@@ -21,6 +20,7 @@ import { BRACE_PAST_M } from './steel-maker-braces';
 import { boltFor } from './steel-maker-hand';
 import { askFor, type SteelRowAsk } from './steel-maker-input';
 import { placeOf } from './steel-maker-run';
+import type { SteelBarKind } from './steel-parts';
 
 /**
  * The holes of each piece for the workshop (`T-M05-005`): each hole's distance from the piece's first

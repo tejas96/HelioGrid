@@ -84,9 +84,18 @@ export function rowEndsOf(made: SteelMade, t: number): readonly number[] {
   return row === undefined ? [] : endsOf(made, row, frontOf(legsOf(made, row))).map((end) => end.m);
 }
 
-/** The tilt of each table's leading panel row, in degrees. */
-function tiltsOf(document: StudioDocument | null): ReadonlyMap<string, number> {
-  return new Map((document?.panels?.rows ?? []).map((row) => [row.id, row.tilt.degrees]));
+/** Each panel row's tilt in degrees, and the roof it stands on, by its id. */
+interface RowsSaid {
+  readonly tilts: ReadonlyMap<string, number>;
+  readonly roofs: ReadonlyMap<string, string>;
+}
+
+function rowsSaidOf(document: StudioDocument | null): RowsSaid {
+  const rows = document?.panels?.rows ?? [];
+  return {
+    tilts: new Map(rows.map((row) => [row.id, row.tilt.degrees])),
+    roofs: new Map(rows.map((row) => [row.id, row.on])),
+  };
 }
 
 /** The legs a note says have no free place: their marks are orange. */
@@ -103,7 +112,7 @@ function rafterMiddle(made: SteelMade, row: SteelRowMade, line: number): V3 | nu
 }
 
 /** The marks of one table. */
-function tableMarks(answer: SteelAnswer, t: number, tilts: ReadonlyMap<string, number>) {
+function tableMarks(answer: SteelAnswer, t: number, { tilts, roofs }: RowsSaid) {
   const { made } = answer;
   const row = made.rows[t];
   if (row === undefined) return [];
@@ -150,6 +159,8 @@ function tableMarks(answer: SteelAnswer, t: number, tilts: ReadonlyMap<string, n
         a: at,
         b: raised3(at, row.lowestM),
         said: { kind: 'free', m: row.lowestM },
+        // Equal free heights of a roof's rows join into one mark that counts them: "2.44 m free × 8".
+        group: `c${roofs.get(row.rows[0] ?? '') ?? ''}`,
         opens: null,
       });
     }
@@ -240,7 +251,7 @@ export function steelMarksOf(
   document: StudioDocument | null,
   loads: ReadonlyMap<number, number> = new Map(),
 ): SteelSizeMark[] {
-  const tilts = tiltsOf(document);
-  const marks = answer.made.rows.flatMap((_, t) => tableMarks(answer, t, tilts));
+  const said = rowsSaidOf(document);
+  const marks = answer.made.rows.flatMap((_, t) => tableMarks(answer, t, said));
   return [...marks, ...weightMarks(answer, loads)];
 }

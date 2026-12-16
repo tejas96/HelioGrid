@@ -34,7 +34,7 @@ function Tool({
 }
 
 /**
- * Delete on a picked part that is no leg takes it out where it may go (§13), wherever the focus is but a
+ * Delete on a picked part that is no leg takes it out where it may go, wherever the focus is but a
  * control that answers Delete itself. Its arrows are the 3D's own keys (`useMapKeys`): one key, one act.
  */
 function usePartKeys(acts: SteelBarActs | null, moves: SteelRowsMoves, editable: boolean) {
@@ -85,9 +85,9 @@ function JoinActs({
 
 /**
  * The acts of a picked part that is no leg, in the part's pill (`T-M05-005`, `M10`, `M14`, `M15`,
- * `E29`): a purlin moved up or down its panel, one more, or one less; a brace copied to the next bay or
- * taken out; a long bar's join moved along the row or taken out — grey where a bar is only so long; a
- * beam moved a line along or taken away.
+ * `E29`, `R14`): a purlin moved up or down its panel, one more, or one less; a brace copied to the next
+ * bay or taken out; a long bar's join moved along the row or taken out — grey where a bar is only so
+ * long; a beam moved a line along or taken away; *Shape*, the part's section; a rail's *Supports*.
  */
 export function StudioSteelSheetActs({
   acts,

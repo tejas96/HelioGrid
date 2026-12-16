@@ -1,6 +1,7 @@
 'use client';
 import {
   type Coordinate,
+  cardSpanOf,
   type FormatPack,
   type History,
   type RoofFacts,
@@ -14,15 +15,17 @@ import {
   type StudioDocument,
   type StudioSteel,
   type StudioView,
+  steelAskStartsOf,
   steelStepAfter,
 } from '@heliogrid/domain';
 import type { SteelAnswer } from '@heliogrid/domain/studio-kernel';
 import { useEffect, useMemo, useReducer } from 'react';
-import { panelsCommitOf } from './panels-commit';
+import { type DesignChange, panelsCommitOf } from './panels-commit';
 import { useSameData, useSameFields } from './same-data';
 import { useStableMoves } from './stable-moves';
 import type { HeatC } from './steel-acts-of';
-import { steelAskStartsOf } from './steel-ask-starts';
+import { openAmongOf } from './steel-card-keys';
+import { changeOf, spanNowOf } from './steel-change-of';
 import type { SteelDrawn } from './steel-drawn';
 import { steelOfferMoves } from './steel-offer-moves';
 import type { SteelCardView, SteelPlace, SteelScreen, SteelStorm } from './steel-screen-view';
@@ -31,13 +34,13 @@ import {
   barOf,
   cardFrameOf,
   cardOf,
-  changeOf,
   notesShownOf,
   steelCardShown,
-  steelDrawnOf,
   steelNowOf,
   steelSaidOf,
 } from './steel-step-shown';
+import { stormSaidOf } from './steel-tied';
+import { quietWriteOf } from './steel-walks-page';
 import type { WalkCounted } from './steel-walks-view';
 import { useCardOwns } from './use-card-owns';
 import { useDesignWalked } from './use-design-walked';
@@ -51,6 +54,7 @@ import { type StepSteels, steelChosen, useSteelMade } from './use-steel-made';
 import { useSteelRoofs } from './use-steel-roofs';
 import { useSteelRows } from './use-steel-rows';
 import { useStepSizes } from './use-steel-sizes';
+import { useSteelStepDrawn } from './use-steel-step-drawn';
 import { useSteelTurn } from './use-steel-turn';
 import { useSteelViews } from './use-steel-views';
 import { useSteelWalks } from './use-steel-walks';
@@ -60,7 +64,9 @@ export interface SteelInput {
   readonly designId: string;
   readonly document: StudioDocument | null;
   readonly latest: { readonly current: History<StudioDocument> | null };
-  readonly change: (next: History<StudioDocument>) => boolean;
+  readonly change: DesignChange;
+  /** A quiet write: shown, saved for an editor, never an Undo step (a walkway offer put off). */
+  readonly system: (next: History<StudioDocument>) => void;
   readonly setFull: (full: boolean) => void;
   /** The Structure step is in hand. */
   readonly here: boolean;
@@ -78,8 +84,9 @@ export interface SteelInput {
   /** Block feet start tied into the slab, and why; `null`: they start plain. */
   readonly tied: SteelTiedWhy | null;
   /**
-   * The storm facts the feet start from are not in yet: still asked, or the weather could not be read
-   * (`retry` asks again); `null` once they are. The card says so: plain feet are never a silent start.
+   * The storm facts the feet start from are not in: still asked, the weather could not be read (`retry`
+   * asks again), or one is not known once the asking is done; `null` once they are, or feet start tied.
+   * The card and the feet's sheet say so: plain feet are never a silent start.
    */
   readonly storm: SteelStorm | null;
   /** The design's pin: a row's height is read with the winter sun of its place. */
@@ -146,12 +153,13 @@ export function useSteelStep(input: SteelInput): {
   const rows = document?.panels?.rows;
   const cardShown = steelCardShown({ here, editable, document, state });
   const { tied } = input;
+  const stormSaid = stormSaidOf(input.storm);
   const { source, makers } = useCardSource({ ...input, here, editable, spanM: state.spanM });
   const kits = source.makers;
   const { picks, ownPicks } = state;
   const offered = useSteelCard({ ...source, cardShown, picks, ownPicks });
   const owns = useCardOwns({
-    ...{ document, offered, picks, scene: input.scene, facts: input.facts },
+    ...{ document, offered, picks: offered.picks, scene: input.scene, facts: input.facts },
     ...{ rule: formats.steel.edgeStrip, windKmh: input.windKmh },
   });
   const steels = useSteelMade({ ...input, here, offers: offered.offers, tries: state.tries });
@@ -170,7 +178,7 @@ export function useSteelStep(input: SteelInput): {
   const said = useSameData(steelSaidOf({ here, document, declined, cardShown, now, making }));
   const { own } = steels;
   const shown = { document, steels, said, cardShown, firstIn: now.cardIn };
-  const starts = useMemo(() => steelAskStartsOf(formats.steel), [formats.steel]);
+  const starts = useMemo(() => steelAskStartsOf(formats.steel, null), [formats.steel]);
   const offeredCard = useSameData(
     cardOf(shown, {
       lines: offered.lines,
@@ -178,10 +186,15 @@ export function useSteelStep(input: SteelInput): {
       open: state.line,
       windKmh: input.windKmh,
       tied,
-      storm: input.storm?.kind ?? null,
+      storm: stormSaid,
       starts,
       makers: { ...kits, read: makers.read },
-      change: changeOf(document, steels, state.spanM),
+      change: changeOf(document, steels, {
+        ...{ spanM: state.spanM, keepOwn: state.keepOwn, leads: offered.leads },
+        line: openAmongOf(offered.lines, state.line),
+      }),
+      repeats: offered.repeats,
+      making,
     }),
   );
   const turned = useSteelTurn({
@@ -201,7 +214,7 @@ export function useSteelStep(input: SteelInput): {
   const walks = useSteelWalks({
     ...{ here, editable, foot, dispatch, document, commit, cardShown },
     ...{ facts: input.facts, formats, scene: input.scene, latitude: input.latitude },
-    made: ownGot?.made ?? null,
+    ...{ made: ownGot?.made ?? null, keep: quietWriteOf(input.latest, input.system) },
   });
   const sized = useStepSizes({
     ...{ here, state, dispatch, cardShown, answers: steels.answers, document, editable, commit },
@@ -232,7 +245,7 @@ export function useSteelStep(input: SteelInput): {
   const floorDrawn = useSteelFloorDrawn(here, document, input.scene, foot);
   const hand = useSteelRows({
     ...{ here, state, dispatch, cardShown, answers: steels.answers, document, editable, commit },
-    ...{ latest: input.latest, facts: formats.steel, tied, heat: input.heat },
+    ...{ latest: input.latest, facts: formats.steel, tied, storm: stormSaid, heat: input.heat },
     ...{ walksLater: walks.screen.later, rods: floorDrawn.rods },
   });
   const moves = useStableMoves({
@@ -243,6 +256,7 @@ export function useSteelStep(input: SteelInput): {
       commit,
       source: () => source,
       hasSteel: () => steelChosen(latest()),
+      asNow: () => card?.change?.asNow === true,
       cardAlone: () => cardShown && state.foot === null,
       // The first walkway offer stands by itself at the foot: the way back is its *Not now*.
       offerAlone: () =>
@@ -250,7 +264,10 @@ export function useSteelStep(input: SteelInput): {
       toStep: input.toStep,
       openPlace: (place) => placeOpened(dispatch, place),
     }),
-    cardSpan: (metres: number | null) => dispatch({ type: 'card_span', metres }),
+    // A slide that lands on *Now* is the steel as it is: each frame keeps its own spacing.
+    cardSpan: (metres: number | null) =>
+      dispatch({ type: 'card_span', metres: cardSpanOf(metres, spanNowOf(steel)) }),
+    cardNow: (metres: number | null) => dispatch({ type: 'card_now', metres }),
     turnRows: turned.turn,
     turnAgain: turned.again,
     weatherAgain: () => {
@@ -271,23 +288,11 @@ export function useSteelStep(input: SteelInput): {
     hand,
     flash,
   });
-  const { answers } = steels;
-  const { acts } = hand;
-  const zones = useMemo(
-    () => (acts?.kind === 'purlin' ? { row: acts.row, zones: acts.zones } : null),
-    [acts],
-  );
-  const frame = cardShown ? lookedOf(card) : chosenOf(document, steel);
-  const drawn = useMemo(
-    () => ({
-      ...steelDrawnOf(here, answers, frame, cardShown),
-      walks: walks.drawn,
-      zones,
-      taps: roofs.taps,
-      ...floorDrawn,
-    }),
-    [here, answers, frame, cardShown, walks.drawn, zones, roofs.taps, floorDrawn],
-  );
+  const drawn = useSteelStepDrawn({
+    ...{ here, answers: steels.drawn, cardShown, walks: walks.drawn, acts: hand.acts },
+    ...{ taps: roofs.taps, split: hand.split, document, scene: input.scene, floor: floorDrawn },
+    frame: cardShown ? lookedOf(card) : chosenOf(document, steel),
+  });
   const notesOwn = own?.notes ?? NO_NOTES;
   const ownSaid = { answer: ownGot, notes: notesOwn, walks: walks.counted, loads: walks.loads };
   return { screen, drawn, own: ownSaid };

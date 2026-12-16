@@ -6,12 +6,16 @@ import {
   type StudioDocument,
   safetyRemoved,
   WALK_KIND_PARTS,
+  type WALK_UPS,
   type WalkFix,
   type WalkKindName,
+  type WalkPathChange,
   type WalkSite,
   walkChanged,
   walkFixFirst,
   walkGuardOf,
+  walkHeightUnder,
+  walkLegsNear,
   walkMadeFirst,
   walkRaised,
   walkStartOf,
@@ -26,38 +30,21 @@ import type { WalkEdgeChoice } from './steel-walks-view';
  * the Panels step's own part: choosing it runs one along the walkway, in the same Undo step.
  */
 
-/** A raised walkway's grating stands this far under the low edge of the row nearest it: ours, confirm. */
-const UNDER_LOW_M = 0.3;
-const STEP_M = 0.05;
-/** A leg this near the line can carry a bracket. */
-const LEG_NEAR_M = 1;
-/** A lifeline's ends lie this near the walkway's own corners. */
-const SAME_M = 0.05;
-
 const person = (metres: number) => ({
   metres: Math.round(metres * 100) / 100,
   setBy: 'person' as const,
 });
-const near = (a: GroundPoint, b: GroundPoint) =>
-  Math.hypot(a.east - b.east, a.north - b.north) <= SAME_M;
 
 /** The height a raised walkway starts at under the nearest tall row of its roof. */
 function raisedStartM(walk: SteelWalk, site: WalkSite): number {
   const tall = site.rows.filter((row) => row.on === walk.on && row.tall);
-  const lowM = tall.length === 0 ? null : Math.min(...tall.map((row) => row.lowM));
-  return lowM === null ? 0 : Math.max(0, Math.floor((lowM - UNDER_LOW_M) / STEP_M) * STEP_M);
+  return walkHeightUnder(tall.length === 0 ? null : Math.min(...tall.map((row) => row.lowM)));
 }
 
 /** Another kind: its own fixing, a material it may be made of, a height for a raised one, closed rails. */
 export function kindChanged(walk: SteelWalk, kind: WalkKindName, site: WalkSite): SteelWalk {
   const parts = WALK_KIND_PARTS[kind];
-  const legsNear = site.legs.some(
-    (leg) =>
-      leg.on === walk.on &&
-      walk.line.some(
-        (at) => Math.hypot(at.east - leg.at.east, at.north - leg.at.north) <= LEG_NEAR_M,
-      ),
-  );
+  const legsNear = walkLegsNear(walk.on, walk.line, site.legs);
   const made =
     typeof walk.made === 'object' || (parts.made as readonly string[]).includes(walk.made)
       ? walk.made
@@ -130,7 +117,7 @@ export const endChanged = (walk: SteelWalk, end: 'start' | 'end', closed: boolea
  */
 export function upChanged(
   walk: SteelWalk,
-  kind: 'ladder' | 'stairs' | 'door' | null,
+  kind: (typeof WALK_UPS)[number] | null,
   facts: SteelMarketFacts,
   roofUpM: number,
 ): SteelWalk {
@@ -143,30 +130,8 @@ export function upChanged(
   return { ...rest, up: { kind, at, guard, gate: kind !== 'door' && walk.heightM !== undefined } };
 }
 
-/**
- * The Panels step's wires of a walkway's lifeline, by id: those it keeps; a walkway saved before it
- * kept them, those that run along its line, stretch by stretch.
- */
-function wiresOf(document: StudioDocument, walk: SteelWalk): readonly string[] {
-  if (walk.wires !== undefined) return walk.wires;
-  return (document.panels?.safety.lines ?? [])
-    .filter(
-      (line) =>
-        line.on === walk.on &&
-        line.kind === 'lifeline' &&
-        walk.line.some((a, i) => {
-          const b = walk.line[i + 1];
-          return (
-            b !== undefined &&
-            ((near(line.from, a) && near(line.to, b)) || (near(line.from, b) && near(line.to, a)))
-          );
-        }),
-    )
-    .map((line) => line.id);
-}
-
 /** A walkway with no lifeline named on it. */
-const unguarded = ({ restraint: _first, wires: _all, ...walk }: SteelWalk): SteelWalk => walk;
+const unguarded = ({ wires: _all, ...walk }: SteelWalk): SteelWalk => walk;
 
 /**
  * A lifeline along the walkway, one wire a stretch, kept as the Panels step keeps its own, its wires'
@@ -180,7 +145,7 @@ export function lifelineSet(
   const walk = document.steel?.walks.find((one) => one.id === id);
   if (walk === undefined) return null;
   if (on) {
-    if (walk.restraint !== undefined) return document;
+    if (walk.wires !== undefined) return document;
     const lines = walk.line.slice(1).map((to, i) => ({
       id: aKey(),
       on: walk.on,
@@ -189,12 +154,11 @@ export function lifelineSet(
       to,
     }));
     const withLines = linesAdded(document, lines);
-    const first = lines[0];
+    const [first, ...more] = lines.map((line) => line.id);
     if (withLines === null || first === undefined) return null;
-    const wires = lines.map((line) => line.id);
-    return walkChanged(withLines, id, (one) => ({ ...one, restraint: first.id, wires }));
+    return walkChanged(withLines, id, (one) => ({ ...one, wires: [first, ...more] }));
   }
-  const cleared = wiresOf(document, walk).reduce(
+  const cleared = (walk.wires ?? []).reduce(
     (now, wire) => safetyRemoved(now, { kind: 'lifeline', id: wire }),
     document,
   );
@@ -209,12 +173,10 @@ export function lifelineSet(
 export function pathChanged(
   document: StudioDocument,
   id: SteelWalk['id'],
-  change: (
-    now: StudioDocument,
-  ) => { readonly document: StudioDocument; readonly walks: readonly SteelWalk['id'][] } | null,
+  change: (now: StudioDocument) => WalkPathChange | null,
 ): StudioDocument | null {
   const walk = document.steel?.walks.find((one) => one.id === id);
-  if (walk?.restraint === undefined) return change(document)?.document ?? null;
+  if (walk?.wires === undefined) return change(document)?.document ?? null;
   const freed = lifelineSet(document, id, false);
   const changed = freed === null ? null : change(freed);
   if (changed === null) return null;

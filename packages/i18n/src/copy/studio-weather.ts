@@ -1,6 +1,7 @@
 import type { TranslatedText } from '@heliogrid/contracts';
 import type { WindWay } from '@heliogrid/domain';
 import type { Translator } from '../runtime';
+import { studioWeatherRainWords } from './studio-weather-rain';
 
 type T = Translator['t'];
 
@@ -49,7 +50,7 @@ const WIND = {
   mostly: /*i18n*/ { id: 'Mostly from {way}' },
   from: /*i18n*/ { id: 'From {way}' },
   hours: /*i18n*/ {
-    id: '{tenths, plural, =0 {Few hours come} =5 {About half of all hours come} =10 {Nearly all hours come} one {About 1 hour in 10 comes} other {About # hours in 10 come}} from {way} or close beside it, at {low} to {high}.',
+    id: '{tenths, plural, =0 {Few hours come} =5 {About half of all hours come} =10 {Nearly all hours come} one {About 1 hour in 10 comes} other {About # hours in 10 come}} from {way} or close beside it, at {speed}.',
   },
   second: /*i18n*/ { id: 'A smaller part comes from {way}.' },
   loose: /*i18n*/ { id: 'The wind here is not known well' },
@@ -102,23 +103,6 @@ const EDGE = {
   unknown: /*i18n*/ { id: "This country's code names no edge strip yet" },
 } as const;
 
-const RAIN = {
-  title: /*i18n*/ { id: 'Up to {mm} in one day' },
-  litres: /*i18n*/ {
-    id: '{roofs, plural, one {On this roof: about {litres} litres.} other {On these # roofs: about {litres} litres.}}',
-  },
-  drains: /*i18n*/ {
-    id: '{count, plural, one {It runs to your drain.} other {It runs to your # drains.}}',
-  },
-  source: /*i18n*/ { id: '{source}, {station}, {day}.' },
-  hour: /*i18n*/ { id: 'The worst hour: {mm}, about once in {years} years ({source}).' },
-  noHour: /*i18n*/ {
-    id: "The worst hour is not known from a free source. Your engineer uses the code's figure.",
-  },
-  noStation: /*i18n*/ { id: 'No station within {km} has measured rain.' },
-  unknown: /*i18n*/ { id: 'The wettest day here is not known' },
-} as const;
-
 const HEAT = {
   grows: /*i18n*/ { id: 'The longest bar grows {mm} with heat' },
   air: /*i18n*/ { id: 'Coldest {low}, hottest {high}' },
@@ -164,6 +148,7 @@ const ALL = {
   yes: /*i18n*/ { id: 'Yes' },
   no: /*i18n*/ { id: 'No' },
   kept: /*i18n*/ { id: "Kept for the engineer's list" },
+  engineer: /*i18n*/ { id: "Engineer's list" },
 } as const;
 
 /** The weather view's words, one group of the studio canvas's (`studioCanvasWords`). */
@@ -193,9 +178,9 @@ export function studioWeatherWords(t: T) {
     wind: {
       mostly: (side: WindWay) => t(WIND.mostly, { way: way(side) }),
       from: (side: WindWay) => t(WIND.from, { way: way(side) }),
-      /** `low` and `high` already say km/h. */
-      hours: (tenths: number, side: WindWay, low: string, high: string) =>
-        t(WIND.hours, { tenths, way: way(side), low, high }),
+      /** `speed` already says km/h: one speed, or the side's slowest to fastest (`all.range`). */
+      hours: (tenths: number, side: WindWay, speed: string) =>
+        t(WIND.hours, { tenths, way: way(side), speed }),
       second: (side: WindWay) => t(WIND.second, { way: way(side) }),
       loose: t(WIND.loose),
       looseWhy: (agree: string) => t(WIND.looseWhy, { agree }),
@@ -238,17 +223,7 @@ export function studioWeatherWords(t: T) {
       source: (widths: string, source: string) => t(EDGE.source, { widths, source }),
       unknown: t(EDGE.unknown),
     },
-    rain: {
-      title: (mm: string) => t(RAIN.title, { mm }),
-      litres: (roofs: number, litres: string) => t(RAIN.litres, { roofs, litres }),
-      drains: (count: number) => t(RAIN.drains, { count }),
-      source: (source: string, station: string, day: string) =>
-        t(RAIN.source, { source, station, day }),
-      hour: (mm: string, years: number, source: string) => t(RAIN.hour, { mm, years, source }),
-      noHour: t(RAIN.noHour),
-      noStation: (km: string) => t(RAIN.noStation, { km }),
-      unknown: t(RAIN.unknown),
-    },
+    rain: studioWeatherRainWords(t),
     heat: {
       grows: (mm: string) => t(HEAT.grows, { mm }),
       air: (low: string, high: string) => t(HEAT.air, { low, high }),
@@ -292,6 +267,7 @@ export function studioWeatherWords(t: T) {
       yes: t(ALL.yes),
       no: t(ALL.no),
       kept: t(ALL.kept),
+      engineer: t(ALL.engineer),
     },
   };
 }

@@ -38,32 +38,40 @@ export type SteelRoofsEvent =
   /** A question of a line: on its card, or from the notes once the steel stands. */
   | { readonly type: 'open_ask'; readonly line: string; readonly ask: ReadyAsk }
   | { readonly type: 'open_maker'; readonly ready: SteelMakerFrame }
-  /** More: the floor, a pergola, the clamp points with no rib. */
+  /** More, or a note's *Set it*: the floor; a pergola, the clamp points with no rib. */
   | { readonly type: 'open_floor' }
   | { readonly type: 'open_frame'; readonly frame: SteelFrameSheet }
   /** The moved and stuck legs were looked at. */
   | { readonly type: 'feet_seen' }
   /** Taps on the 3D mark a thing of the floor of these roofs, over the sheet that started them. */
-  | { readonly type: 'open_tap'; readonly tap: SteelTap; readonly on: readonly string[] };
+  | {
+      readonly type: 'open_tap';
+      readonly tap: SteelTap;
+      readonly on: readonly [string, ...string[]];
+    };
 
-const ROOF_EVENTS: ReadonlySet<string> = new Set<SteelRoofsEvent['type']>([
-  'pick',
-  'pick_own',
-  'open_line',
-  'open_ask',
-  'open_maker',
-  'open_floor',
-  'open_frame',
-  'feet_seen',
-  'open_tap',
-]);
+/** Every event of the card's roofs, by its type: a new one is named here, or nothing compiles. */
+const ROOF_EVENTS = {
+  pick: true,
+  pick_own: true,
+  open_line: true,
+  open_ask: true,
+  open_maker: true,
+  open_floor: true,
+  open_frame: true,
+  feet_seen: true,
+  open_tap: true,
+} as const satisfies Record<SteelRoofsEvent['type'], true>;
 
 export const isSteelRoofsEvent = (event: { readonly type: string }): event is SteelRoofsEvent =>
-  ROOF_EVENTS.has(event.type);
+  Object.hasOwn(ROOF_EVENTS, event.type);
 
 /** A question opened over the card comes back to it; else to the bar. */
 const cardOf = (state: SteelRoofsState): 'card' | null =>
   state.foot === null || steelCardStands(state.foot) ? 'card' : null;
+
+/** The notes a *Set it* was pressed on: what comes back once the part it opened closes. */
+const notesOf = (state: SteelRoofsState) => (state.foot?.kind === 'notes' ? state.foot : null);
 
 /** The state after an event of the card's roofs; the same object where nothing changed. */
 export function steelRoofsAfter<State extends SteelRoofsState>(
@@ -85,12 +93,17 @@ export function steelRoofsAfter<State extends SteelRoofsState>(
     case 'open_ask':
       return {
         ...state,
-        foot: { kind: 'ask', line: event.line, ask: event.ask, from: cardOf(state) },
+        foot: {
+          kind: 'ask',
+          line: event.line,
+          ask: event.ask,
+          from: notesOf(state) ?? cardOf(state),
+        },
       };
     case 'open_maker':
       return { ...state, foot: { kind: 'maker', ready: event.ready, from: cardOf(state) } };
     case 'open_floor':
-      return { ...state, foot: { kind: 'floor' } };
+      return { ...state, foot: { kind: 'floor', from: notesOf(state) } };
     case 'open_frame':
       return { ...state, foot: { kind: event.frame } };
     case 'feet_seen':

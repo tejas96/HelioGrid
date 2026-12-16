@@ -29,6 +29,8 @@ export interface SizesScreen {
   /** The buttons and bars over the map: no mark stands under one. */
   readonly keep: readonly ScreenBox[];
   readonly phone: boolean;
+  /** A mark's height as the page draws it, where it draws marks larger (field mode, `E16`). */
+  readonly markH?: number;
 }
 
 /** A size as it stands on the screen. */
@@ -179,7 +181,12 @@ export function steelSizesLaid(
   const joined = marksGrouped(asks, all).map((ask) => {
     const mark = byId.get(ask.id)?.mark;
     const text = mark === undefined ? ask.text : say(mark.said, ask.count ?? 1);
-    return { ...ask, text, w: widthOf(text) };
+    return {
+      ...ask,
+      text,
+      w: widthOf(text),
+      ...(screen.markH !== undefined && { h: screen.markH }),
+    };
   });
   const most = screen.phone ? STEEL_MARKS_MOST.phone : STEEL_MARKS_MOST.laptop;
   const { out } = marksPlacedOf(joined, { w: screen.w, h: screen.h, keep: screen.keep, most });

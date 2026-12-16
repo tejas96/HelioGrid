@@ -1,8 +1,12 @@
 import type { StudioDocument } from './document';
+import { roofMaterialLike } from './panel-holds';
 import { panelsOf } from './panels-edit';
 import type { SteelFloor, SteelFrame, SteelFrameId, SteelLimits, SteelReady } from './steel';
+import { floorOn } from './steel-card';
+import { floorIsSlab } from './steel-floor-asks';
 import type { SteelCardNote } from './steel-notes';
 import { rowsOnFrames } from './steel-own-frames';
+import { frameNamedBy } from './steel-ready';
 
 /**
  * The list an engineer checks (`T-M05-005`): each line one fact and where it comes from — the
@@ -60,6 +64,8 @@ export interface EngineerFrame {
   readonly id: SteelFrameId;
   readonly ready: SteelReady;
   readonly name: string | null;
+  /** The kind it is named by: a frame on legs by its real legs (`frameNamedBy`). */
+  readonly named: SteelReady;
   /** The company frame it came from, by its row's id. */
   readonly own: string | null;
   readonly limits: SteelLimits;
@@ -93,6 +99,14 @@ function startsOf(frames: readonly SteelFrame[], document: StudioDocument): Engi
   const system = (set: { readonly setBy: string } | null) => set !== null && set.setBy === 'system';
   const handed = (key: 'sizes' | 'feet' | 'bolts' | 'braces') =>
     rows.some((row) => row.hand?.[key] !== undefined);
+  // A level floor and bare concrete are a slab's own starts: a sheet or tiled roof has neither.
+  const onSteel = new Set(rows.map((row) => row.row));
+  const steelRoofs = new Set(
+    panelsOf(document).rows.flatMap((row) => (onSteel.has(row.id) ? [row.on] : [])),
+  );
+  const slabs = document.roofs
+    .filter((roof) => steelRoofs.has(roof.id) && floorIsSlab(roofMaterialLike(roof, steel?.floors)))
+    .map((roof) => floorOn(document, roof.id));
   const has: Record<EngineerStart, boolean> = {
     sizes: !handed('sizes') && frames.some((frame) => Object.values(frame.parts).some(system)),
     spacing: frames.some((frame) => system(frame.spanM)),
@@ -103,8 +117,8 @@ function startsOf(frames: readonly SteelFrame[], document: StudioDocument): Engi
     bolts: !handed('bolts'),
     braces: !handed('braces'),
     zinc: frames.some((frame) => frame.zincUm !== null),
-    level: (steel?.floors ?? []).every((floor) => floor.fallIn === undefined),
-    coat: (steel?.floors ?? []).every((floor) => floor.coat === undefined),
+    level: slabs.length > 0 && slabs.every((floor) => floor?.fallIn === undefined),
+    coat: slabs.length > 0 && slabs.every((floor) => floor?.coat === undefined),
   };
   return frames.length === 0 ? [] : ENGINEER_STARTS.filter((start) => has[start]);
 }
@@ -188,6 +202,7 @@ export function engineerListOf(document: StudioDocument, input: EngineerInput): 
       id: frame.id,
       ready: frame.ready,
       name: frame.name ?? null,
+      named: frameNamedBy(frame),
       own: frame.own ?? null,
       limits: frame.limits,
       rows: counts.get(frame.id) ?? 0,

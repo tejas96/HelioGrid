@@ -1,5 +1,6 @@
 import type {
   GroundPoint,
+  History,
   RoofScene,
   SightAt,
   SteelMarketFacts,
@@ -11,8 +12,9 @@ import type {
 } from '@heliogrid/domain';
 import { pointInside, walkNearestOn } from '@heliogrid/domain';
 import type { PanelsCommit } from './panels-commit';
+import type { WalksLine } from './steel-walks-line';
 import { floorUpAt } from './steel-walks-site-of';
-import type { WalksLine, WalksSheet } from './steel-walks-view';
+import type { WalksSheet } from './steel-walks-view';
 
 /**
  * What the walkways keep on the page (`T-M05-005`): the sheet open, the ticks, a walkway being drawn,
@@ -32,7 +34,7 @@ export interface WalksPage {
   readonly pulling: { readonly index: number; readonly to: GroundPoint } | null;
   readonly splitting: boolean;
   readonly declined: boolean;
-  /** The lines × put away, each by its walkway and side: the next one still shows. */
+  /** The sides × put away, each by its walkway and side: one that comes to lack a rail later still shows. */
   readonly hidden: ReadonlySet<string>;
 }
 
@@ -56,6 +58,8 @@ export interface WalksMovesContext {
   readonly pulled: { current: WalksPage['pulling'] };
   readonly dispatch: (event: SteelStepEvent) => void;
   readonly commit: PanelsCommit;
+  /** A quiet write into every state of the history: shown, saved for an editor, never an Undo step. */
+  readonly keep: (make: (now: History<StudioDocument>) => History<StudioDocument>) => void;
   readonly document: StudioDocument | null;
   readonly scene: RoofScene;
   readonly facts: SteelMarketFacts;
@@ -71,6 +75,21 @@ export interface WalksMovesContext {
   readonly line: WalksLine | null;
   readonly editable: boolean;
 }
+
+/**
+ * A quiet write: shown, saved for an editor, never an Undo step. It goes into every state of the
+ * history, so an Undo or a Redo never lands on one without it.
+ */
+export const quietWriteOf =
+  (
+    latest: { readonly current: History<StudioDocument> | null },
+    system: (next: History<StudioDocument>) => void,
+  ): WalksMovesContext['keep'] =>
+  (make) => {
+    const at = latest.current;
+    const next = at === null ? null : make(at);
+    if (at !== null && next !== null && next !== at) system(next);
+  };
 
 /** Which roof a tap lands on, and where: the highest roof whose outline holds it. */
 export function roofTapped(
@@ -91,11 +110,31 @@ export function roofTapped(
 }
 
 /** The walkway a point lies on, if any. */
-export const walkAt = (
-  walks: readonly SteelWalk[],
-  on: string,
-  at: GroundPoint,
-): SteelWalk | undefined =>
+const walkAt = (walks: readonly SteelWalk[], on: string, at: GroundPoint): SteelWalk | undefined =>
   walks.find(
     (walk) => walk.on === on && walkNearestOn(walk.line, at).off <= walk.widthM.metres / 2 + PICK_M,
   );
+
+/**
+ * The walkway a tap lands on: one on its roof's floor where the tap meets the floor, a raised one where
+ * the tap meets its own grating — from a slant, the floor under a raised walkway lies off to one side.
+ */
+export function walkTapped(
+  document: StudioDocument,
+  scene: RoofScene,
+  sight: SightAt,
+  walks: readonly SteelWalk[],
+): SteelWalk | undefined {
+  const hit = roofTapped(document, scene, sight);
+  const onFloor = hit === null ? undefined : walkAt(walks, hit.on, hit.at);
+  if (onFloor !== undefined) return onFloor;
+  return walks.find((walk) => {
+    const upM = walk.heightM?.metres;
+    if (upM === undefined) return false;
+    const index = document.roofs.findIndex((roof) => roof.id === walk.on);
+    const rough = sight((scene.levels[index]?.topM ?? 0) + upM);
+    if (rough === null) return false;
+    const at = sight(floorUpAt(scene, index, rough) + upM) ?? rough;
+    return walkNearestOn(walk.line, at).off <= walk.widthM.metres / 2 + PICK_M;
+  });
+}

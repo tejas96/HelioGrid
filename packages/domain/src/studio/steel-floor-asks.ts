@@ -1,0 +1,49 @@
+import type { RoofMaterial } from './roof-material';
+
+/**
+ * What *The floor* asks of a roof (`T-M05-005`, `E32`), by what it is made of, as the roof table gives
+ * each: a slab's own facts — its fall and drains, its joints, where the house below ends, its
+ * thickness and what is in it, its coat — only where a slab carries the steel (a concrete roof, a
+ * cover or a garden laid on one); a sheet roof's purlins and ribs, a seam roof's seams, a tiled
+ * roof's rafters. A roof asked nothing here (asbestos, a hand-made tile) answers on its card.
+ */
+export type FloorAsk = 'slab' | 'purlins' | 'ribs' | 'seams' | 'rafters';
+
+const RAFTERS: readonly FloorAsk[] = ['rafters'];
+const SHEET: readonly FloorAsk[] = ['purlins', 'ribs'];
+const SLAB: readonly FloorAsk[] = ['slab'];
+const NONE: readonly FloorAsk[] = [];
+
+const FLOOR_ASKS: Readonly<Record<RoofMaterial, readonly FloorAsk[]>> = {
+  rcc: SLAB,
+  tiles_on_rcc: SLAB,
+  brick_terrace: SLAB,
+  stone_slab: SLAB,
+  trapezoidal_sheet: SHEET,
+  corrugated_gi: SHEET,
+  standing_seam: ['seams'],
+  puf_panel: ['purlins'],
+  stone_coated_metal_tile: RAFTERS,
+  clay_tile: RAFTERS,
+  country_tile: NONE,
+  concrete_tile: RAFTERS,
+  slate: RAFTERS,
+  wood_shake: RAFTERS,
+  ac_sheet: NONE,
+  fibre_cement: ['purlins'],
+  asphalt_shingle: RAFTERS,
+  membrane: SLAB,
+  gravel_built_up: SLAB,
+  roof_garden: SLAB,
+  glass: NONE,
+  skylight_polycarbonate: NONE,
+  thatch: NONE,
+  // Asked first what it is like; until then it is read as a cover laid on a slab.
+  other: SLAB,
+};
+
+export const floorAsksOf = (material: RoofMaterial): readonly FloorAsk[] => FLOOR_ASKS[material];
+
+/** Whether the roof's floor is a slab: drains, joints, thickness and coat are asked of it. */
+export const floorIsSlab = (material: RoofMaterial): boolean =>
+  FLOOR_ASKS[material].includes('slab');

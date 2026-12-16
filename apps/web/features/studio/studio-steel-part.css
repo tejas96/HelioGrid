@@ -1,5 +1,6 @@
 /* A leg changed by hand (`T-M05-005`, `M06`–`M08`, `M16`, `M17`, `M19`, `M25`): the picked part's pill,
-   its acts, its two sheets, the line while legs are placed, and a leg taken out. */
+   its acts, its two sheets (the height's drawing: `studio-steel-hand.css`), the line while legs are
+   placed, and a leg taken out. */
 
 /* The picked part in the bar's own place: its name and size, its acts, then Undo and Done (`M06`). */
 .hg-steel-picked {
@@ -57,9 +58,19 @@
   gap: var(--sp-1);
 }
 
-/* Legs to place (`M16`, `M25`): one pill at the foot in the bar's place, never a column of the grid; a
-   phone's is full width. It is solid, as the bar is: its words stand over the 3D. */
-.hg-studio > .hg-studio-glass.hg-steel-said {
+/* A reader who may only look: one plain line in the acts' place, why nothing changes (`E09`, `E10`). */
+.hg-steel-picked-look {
+  min-inline-size: 0;
+  padding-inline: var(--sp-3);
+  border-inline-start: var(--hg-studio-line) solid var(--line-strong);
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+}
+
+/* Legs to place (`M16`, `M25`), a walkway drawn or shaped (`K07`) and a lightning rod picked (`E24`): one
+   pill at the foot in the bar's place, never a cell of the grid; a phone's is full width. It is solid, as
+   the bar is: its words stand over the 3D. */
+.hg-studio > .hg-studio-glass:is(.hg-steel-said, .hg-walks-bar, .hg-steel-picked) {
   grid-row: 2 / -1;
   grid-column: 1 / -1;
   justify-self: center;
@@ -74,7 +85,7 @@
 }
 
 @media (width < 968px) {
-  .hg-studio > .hg-studio-glass.hg-steel-said {
+  .hg-studio > .hg-studio-glass:is(.hg-steel-said, .hg-walks-bar, .hg-steel-picked) {
     justify-self: stretch;
     max-inline-size: none;
     border-radius: var(--r-xl);
@@ -82,7 +93,9 @@
 }
 
 /* A sheet that changes a leg: its switch is pinned above Undo and Done, so a slider never changes rows
-   the person cannot see (§13). */
+   the person cannot see. The body scrolls; nothing in it is squeezed to make room — a row of
+   shapes that scrolls sideways, or a drawing, would shrink to nothing under the next part (`M08`,
+   `M13`). */
 .hg-steel-leg-sheet > .hg-panels-page {
   overflow: hidden;
 }
@@ -95,8 +108,22 @@
   overflow-y: auto;
 }
 
+.hg-steel-leg-body > * {
+  flex-shrink: 0;
+}
+
+/* The switch runs the sheet's width, its words in equal shares; what *All* leaves stands under it. */
 .hg-steel-leg-scope {
+  display: flex;
   flex: none;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.hg-steel-leg-keeps {
+  padding-inline: var(--sp-1);
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
 }
 
 .hg-steel-leg-more {
@@ -184,43 +211,6 @@
   justify-self: end;
 }
 
-/* The row's height: its side view, true to size, then its number and what it gives (`M19`). */
-.hg-steel-figure {
-  display: block;
-  inline-size: 100%;
-  block-size: calc(var(--sp-24) + var(--sp-8));
-  border-radius: var(--r-lg);
-  background: var(--fill);
-  color: var(--text-primary);
-}
-
-.hg-steel-figure-floor {
-  stroke: var(--line-strong);
-  stroke-width: 1.5;
-}
-
-.hg-steel-figure-leg {
-  stroke: var(--text-secondary);
-  stroke-width: 3;
-}
-
-.hg-steel-figure-panel {
-  stroke: var(--accent);
-  stroke-width: 4;
-  stroke-linecap: round;
-}
-
-.hg-steel-figure-dim {
-  stroke: var(--accent);
-  stroke-width: 1;
-}
-
-.hg-steel-figure text {
-  fill: var(--text-primary);
-  font-size: var(--fs-caption);
-  font-variant-numeric: tabular-nums;
-}
-
 .hg-steel-height-ends {
   display: flex;
   justify-content: space-between;
@@ -253,11 +243,18 @@
   font-size: var(--fs-caption);
 }
 
-/* A leg taken out: what its bay passes, and the blue button that puts the legs back (`M17`). */
+/* A leg taken out: what its bay passes, and the blue button that puts the legs back (`M17`). On a
+   laptop the card is as wide as the board's, about 560 px: its two lines read as one thought. */
 .hg-steel-out-why {
   margin: 0;
   color: var(--text-secondary);
   font-size: var(--fs-body-sm);
+}
+
+@media (width >= 968px) {
+  .hg-panels-card[data-part="steel-leg-out"] {
+    inline-size: min(100%, calc(var(--sp-24) * 5.85));
+  }
 }
 
 @media (width < 968px) {
@@ -282,6 +279,13 @@
 
   .hg-steel-picked > .hg-steel-picked-end {
     grid-area: end;
+  }
+
+  .hg-steel-picked > .hg-steel-picked-look {
+    grid-area: acts;
+    padding: var(--sp-2) var(--sp-2) var(--sp-1);
+    border-inline-start: 0;
+    border-block-start: var(--hg-studio-line) solid var(--line-soft);
   }
 
   .hg-steel-picked > .hg-steel-picked-acts {

@@ -1,14 +1,16 @@
 import type {
+  GroundBox,
   GroundPoint,
   SteelBuildStep,
-  SteelJoint,
+  SteelBuildTight,
   SteelPartGroup,
   SteelPartName,
   SteelViewKind,
   SteelWalkFloor,
+  WalkPartName,
+  WalkPartUnit,
 } from '@heliogrid/domain';
 import type { SteelPartsDrawn } from './steel-drawn';
-import type { WalkCounted } from './steel-walks-view';
 
 /**
  * The views of the Structure step's steel (`T-M05-005`): Parts, the leg plan as a view on the 3D, how it
@@ -25,6 +27,19 @@ export interface SteelPartLine {
   /** How many, or how much in `unit`; `null`: not known here, for the frame maker or the engineer to give. */
   readonly count: number | null;
   readonly unit: 'm' | 'm²' | 'm³' | 'L' | null;
+}
+
+/** A walkway's part as Parts lists it: how many, or how long in metres, or its kilos. */
+export interface SteelWalkPartLine {
+  readonly part: WalkPartName;
+  readonly count: number;
+  readonly unit: WalkPartUnit;
+}
+
+/** A walkway's own parts, only those it has, by the number it is named by. */
+export interface SteelWalkParts {
+  readonly number: number;
+  readonly lines: readonly SteelWalkPartLine[];
 }
 
 export interface SteelPartsGroup {
@@ -62,7 +77,7 @@ export interface SteelPartsView {
   readonly buyKg: number;
   readonly groups: readonly SteelPartsGroup[];
   /** Each walkway's own parts (grating, stringers, brackets, rails), by its number. */
-  readonly walks: readonly WalkCounted[];
+  readonly walks: readonly SteelWalkParts[];
   /** `null`: the reader has no right to prices. */
   readonly price: SteelPrice | null;
 }
@@ -85,6 +100,12 @@ export interface SteelPlanSize {
   /** The leg it ends at, by its number on the plan; for `on`, the leg it is measured from too. */
   readonly leg: number;
   readonly from?: number;
+  /**
+   * A length along the wall is drawn on the wall and stands off it, the way the plan's `off` says, one
+   * place further for each length before it: the screen sets how far a place is, so every length keeps
+   * room for its figure.
+   */
+  readonly tier?: number;
 }
 
 /** The leg plan of one table: its tape corner, each leg's distances from it, and the start block. */
@@ -96,6 +117,8 @@ export interface SteelPlanView {
   readonly of: number;
   /** Where the tape starts, by its letter; `null` where no two walls meet near the table. */
   readonly corner: { readonly letter: string; readonly at: SteelPoint } | null;
+  /** The way out from the wall, on the floor, that the lengths along it stand off; `null` with no corner. */
+  readonly off: GroundPoint | null;
   readonly sizes: readonly SteelPlanSize[];
   readonly legs: readonly { readonly n: number; readonly at: SteelPoint }[];
   /** The block set first, every other levelled to it with a string line; `null` with no block. */
@@ -110,21 +133,34 @@ export interface SteelPlanView {
   readonly tapped: GroundPoint | null;
 }
 
+/** A part a step of how it is built puts up, as Parts lists it. */
+export interface SteelBuildPart extends SteelPartLine {
+  /** The part the step is named by: its name is the step's title, so its line says only count and size. */
+  readonly own: boolean;
+}
+
 /** One step of how the steel is built. */
 export interface SteelBuildView {
   readonly step: SteelBuildStep;
   /** Its place among the steps this roof has, from 0. */
   readonly at: number;
   readonly of: number;
-  /** How many parts it puts up (the panels' step: how many panels), and the section most are cut from. */
-  readonly count: number;
-  readonly size: string | null;
+  /** Each part it puts up, one line for each size, counted as Parts counts it; the step's own part first. */
+  readonly parts: readonly SteelBuildPart[];
+  /** The panels' step: how many panels; `null` for every other step. */
+  readonly panels: number | null;
+  /** The bolts it puts in, one line for each bolt as it is bought, however many joints take it. */
+  readonly bolts: readonly { readonly bolt: string; readonly n: number }[];
+  /**
+   * The plates' step: how many plates stand on J-bolts cast in their blocks (`cast`), and how many on
+   * anchors set in the slab; none for another step.
+   */
+  readonly fixings: readonly { readonly cast: boolean; readonly plates: number }[];
   /** Each joint it tightens: its bolt, and the torque of the pack's table (`null`: the maker's value). */
   readonly tightens: readonly {
-    readonly joint: SteelJoint;
+    readonly joint: SteelBuildTight;
     /** As it is bought: `M12 × 30, SS 304`. */
     readonly bolt: string;
-    readonly n: number;
     readonly nm: number | null;
   }[];
   /** Days a block cast on site cures before steel stands on it; for the blocks' step alone. */
@@ -192,20 +228,40 @@ export type SteelCamera =
       readonly eyeM: number;
       readonly look: SteelPoint;
       readonly floors: readonly SteelWalkFloor[];
-      /** The free height's mark: from the floor up to the lowest steel. */
-      readonly free: {
-        readonly a: SteelPoint;
-        readonly b: SteelPoint;
-        readonly metres: number;
-      } | null;
+      /** The free height's mark, from the floor up to the lowest steel. */
+      readonly free: SteelWalkFree | null;
     };
+
+/** A line up from the floor, `a`, to a point over it, `b`. */
+export interface SteelUp {
+  readonly a: SteelPoint;
+  readonly b: SteelPoint;
+}
+
+/**
+ * The free height under the table walked under: each place its lowest steel stands, from the floor up
+ * to the steel's underside — the scene marks the nearest one the eye sees — and the table's legs, which
+ * the mark's figure keeps off.
+ */
+export interface SteelWalkFree {
+  readonly metres: number;
+  readonly at: readonly SteelUp[];
+  readonly legs: readonly SteelUp[];
+}
 
 /** What the scene draws differently while a view stands. */
 export interface SteelViewDrawn {
   /** Glass in the step; solid in the walk and for the customer; none while the build has not reached them. */
   readonly panels: 'glass' | 'solid' | 'none';
-  /** How it is built: the steps done in zinc, the step shown lit in the studio blue. */
-  readonly build: { readonly done: SteelPartsDrawn; readonly lit: SteelPartsDrawn } | null;
+  /**
+   * How it is built: the steps done in zinc, the step shown lit in the studio blue, and the table the
+   * camera goes close on — the first with a part lit, whole, at its parts' middle height.
+   */
+  readonly build: {
+    readonly done: SteelPartsDrawn;
+    readonly lit: SteelPartsDrawn;
+    readonly near: { readonly box: GroundBox; readonly upM: number } | null;
+  } | null;
   readonly camera: SteelCamera | null;
   /** The leg plan's tape lengths, on the roof. */
   readonly plan: SteelPlanView | null;

@@ -6,10 +6,10 @@ import {
   type FootSpot,
   SIZE_SPOTS,
   type SizeSpot,
-  type SteelBarKind,
   type SteelSpotKind,
 } from './steel-maker-kinds';
 import type { SteelNote } from './steel-maker-notes';
+import type { SteelBarKind } from './steel-parts';
 
 export type { SteelClash, SteelNote } from './steel-maker-notes';
 
@@ -38,19 +38,19 @@ export const flat3 = (a: V3): V3 => unit3([a[0], a[1], 0]);
 /** Straight up. */
 export const UP: V3 = [0, 0, 1];
 
-// The kinds of every part and the sets they are read by, kept apart: one list, read from here.
+// The kinds of every small part and the sets they are read by, kept apart: one list, read from here.
+// The bars' own list is on the index (`steel-parts.ts`), and is read from there alone.
 export {
   barCodeOf,
   barKindOf,
   FOOT_SPOT_KINDS,
   OPENING_BARS,
   OVERHEAD_BARS,
+  ROOF_RAIL_BARS,
   SPOT_HALF_M,
   SPOT_LENGTHS,
   SPOT_MARKS,
-  STEEL_BAR_KINDS,
   STEEL_SPOT_KINDS,
-  type SteelBarKind,
   type SteelSpotKind,
   spotCodeOf,
   spotKindOf,

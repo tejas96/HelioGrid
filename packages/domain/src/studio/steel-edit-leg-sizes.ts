@@ -33,8 +33,8 @@ export type LegShape = (typeof LEG_SHAPES)[number];
 export type SizedPart = Extract<SteelPart, 'leg' | 'rafter' | 'purlin' | 'brace' | 'beam'>;
 
 /**
- * What *This part* reaches for each part: a leg, a rafter or a brace stands on its line; a purlin runs
- * the whole row and a beam's own section is its beam's; neither has a frame-wide size of the other.
+ * What *This part* reaches for each part: a leg, a rafter or a brace stands on its line. A purlin runs
+ * the whole row, so it has no *This part*; a beam's section is its own, so it has no *All rows*.
  */
 export const SIZED_SCOPES: Readonly<Record<SizedPart, readonly PartScope[]>> = {
   leg: ['part', 'row', 'all'],
@@ -43,6 +43,9 @@ export const SIZED_SCOPES: Readonly<Record<SizedPart, readonly PartScope[]>> = {
   purlin: ['row', 'all'],
   beam: ['part', 'row'],
 };
+
+/** Whether a part's kind is one a section sheet sizes (`SIZED_SCOPES`). */
+export const isSizedPart = (kind: string): kind is SizedPart => Object.hasOwn(SIZED_SCOPES, kind);
 
 /**
  * One part's own section (*This leg*, *This rafter*, *This brace*): it names its line — a leg its end

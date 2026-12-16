@@ -28,7 +28,7 @@ import { segmentMeets } from './steel-maker-segments';
  * never sizes a cable or an anchor, and never draws a part the table lacks.
  */
 
-/** The roofs a cable frame is offered on: covers where blocks cannot go (§8). */
+/** The roofs a cable frame is offered on: covers where blocks cannot go. */
 const CABLE_ON: ReadonlySet<RoofMaterial> = new Set(['membrane', 'gravel_built_up']);
 
 /** One line of a row: on which side's table, how far up it, and where it meets the roof's edge, along the row. */

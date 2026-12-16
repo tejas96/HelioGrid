@@ -127,3 +127,54 @@ export function ticksOnTrack<Tick extends { readonly value: number }>(
     .filter((tick) => tick.value >= min && tick.value <= max)
     .map((tick) => ({ tick, percent: fillPercent(tick.value, min, max) }));
 }
+
+/**
+ * Where each tick's word starts on its row, so none touches another or leaves the row: each centred
+ * under its tick where it can; words that would touch move apart as one group, centred where their
+ * ticks are, `gap` kept between two, and the group kept inside the row. `centres` and `widths` in the
+ * ticks' order along the track; a group wider than the row starts at the row's start and runs past
+ * its end, still with no two words touching.
+ */
+export function wordsApart(
+  centres: readonly number[],
+  widths: readonly number[],
+  row: number,
+  gap: number,
+): number[] {
+  /** Words side by side from `first`: `shift` is the sum of how far each would sit from its own place. */
+  interface Group {
+    readonly first: number;
+    readonly count: number;
+    readonly wide: number;
+    readonly shift: number;
+  }
+  const wide = (i: number) => widths[i] ?? 0;
+  const startOf = ({ count, wide: w, shift }: Group) =>
+    Math.max(0, Math.min(shift / count, row - w));
+  const groups: Group[] = [];
+  centres.forEach((centre, i) => {
+    let group: Group = { first: i, count: 1, wide: wide(i), shift: centre - wide(i) / 2 };
+    for (let before = groups.at(-1); before !== undefined; before = groups.at(-1)) {
+      if (startOf(before) + before.wide + gap <= startOf(group)) break;
+      groups.pop();
+      // Each word of the later group sits that much farther along inside the joined one.
+      const along = before.wide + gap;
+      group = {
+        first: before.first,
+        count: before.count + group.count,
+        wide: along + group.wide,
+        shift: before.shift + group.shift - along * group.count,
+      };
+    }
+    groups.push(group);
+  });
+  const lefts: number[] = [];
+  for (const group of groups) {
+    let at = startOf(group);
+    for (let i = group.first; i < group.first + group.count; i++) {
+      lefts.push(at);
+      at += wide(i) + gap;
+    }
+  }
+  return lefts;
+}

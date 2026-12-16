@@ -25,6 +25,7 @@ import {
 
 // The Structure step's screen modules reach the index through this one: its foot, what it draws, its notes.
 export * from './steel-answers';
+export * from './steel-ask-starts';
 export * from './steel-away';
 export * from './steel-build';
 export * from './steel-card';
@@ -37,6 +38,7 @@ export * from './steel-edit-rails';
 export * from './steel-edit-rows';
 export * from './steel-edit-split';
 export * from './steel-engineer';
+export * from './steel-floor-asks';
 export * from './steel-foot';
 export * from './steel-lost';
 export * from './steel-notes';
@@ -93,6 +95,11 @@ export type SteelStepEvent =
   | { readonly type: 'open_card' }
   /** The card's legs apart at most, or back to each frame's own with `null`. */
   | { readonly type: 'card_span'; readonly metres: number | null }
+  /**
+   * The card over steel that stands: the steel as it is, its picks let go — *As now* with `null`,
+   * *Fewer legs* with the legs apart at most it stands at.
+   */
+  | { readonly type: 'card_now'; readonly metres: number | null }
   /** × on the card: with no steel, the design goes on without it. */
   | { readonly type: 'card_closed'; readonly hasSteel: boolean }
   /** The yes was saved. */
@@ -178,6 +185,8 @@ export function steelStepAfter(state: SteelStepState, event: SteelStepEvent): St
       };
     case 'card_span':
       return state.spanM === event.metres ? state : { ...state, spanM: event.metres };
+    case 'card_now':
+      return { ...state, picks: {}, ownPicks: {}, spanM: event.metres };
     case 'card_closed':
       return {
         ...state,

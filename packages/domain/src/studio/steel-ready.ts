@@ -8,7 +8,14 @@ import type {
 import { STEEL_JOINTS } from '../format/steel-facts';
 import type { PanelHold } from './panels';
 import type { ValueSource } from './roof-parts';
-import type { SteelBolt, SteelFoot, SteelFrame, SteelFramePart, SteelSize } from './steel';
+import type {
+  SteelBolt,
+  SteelFoot,
+  SteelFrame,
+  SteelFramePart,
+  SteelReady,
+  SteelSize,
+} from './steel';
 
 /**
  * The ready frames a card offers (`T-M05-005`): each made from the market's own facts — its
@@ -21,6 +28,25 @@ import type { SteelBolt, SteelFoot, SteelFrame, SteelFramePart, SteelSize } from
 /** The flat roof's frames on legs, in the card's order; a frame held by weight alone has its own. */
 export const LEG_FRAMES = ['channel', 'strut', 'tube'] as const;
 export type LegFrame = (typeof LEG_FRAMES)[number];
+
+/** The frame on legs a leg's section shape names; `null`: none. */
+function legFrameOfShape(shape: string): LegFrame | null {
+  if (shape === 'c') return 'channel';
+  if (shape === 'strut') return 'strut';
+  return shape === 'square' ? 'tube' : null;
+}
+
+/**
+ * The kind a frame of the design is named by in a list: a frame on legs by its real legs, as a hand
+ * may have changed them (a C section frame given square tubes is a square tube frame); else its own.
+ */
+export function frameNamedBy(frame: Pick<SteelFrame, 'ready' | 'parts'>): SteelReady {
+  const onLegs = LEG_FRAMES.find((kind) => kind === frame.ready);
+  const legs = frame.parts.leg;
+  return (
+    (onLegs === undefined || legs === null ? null : legFrameOfShape(legs.shape)) ?? frame.ready
+  );
+}
 /** The frames of a row that lies on its roof, and the pergola (`steel-ready-roofs.ts` offers them). */
 export const ROOF_FRAMES = [
   'long_rail',

@@ -1,5 +1,6 @@
 'use client';
 import type { PanelRowShown, WeatherDrawn } from '@heliogrid/data/react';
+import type { MeasurementSystem } from '@heliogrid/domain';
 import { studioWeatherWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
 import type { ThemePalette } from '@heliogrid/theme';
@@ -227,12 +228,14 @@ export const StudioWeatherPlay = memo(function StudioWeatherPlay({
   drawn,
   rows,
   palette,
+  units,
   layer,
 }: {
   drawn: WeatherDrawn;
   /** The panels the snow lies on. */
   rows: readonly PanelRowShown[];
   palette: ThemePalette;
+  units: MeasurementSystem;
   /** The page's layer the marks are written into. */
   layer: RefObject<HTMLDivElement | null>;
 }) {
@@ -273,7 +276,7 @@ export const StudioWeatherPlay = memo(function StudioWeatherPlay({
               north: (bar.from.north + bar.to.north) / 2,
               up: (bar.from.up + bar.to.up) / 2 + MARK_UP_M,
             })}
-            text={barMarkOf({ words, format }, bar.lengthM, bar.growthMm)}
+            text={barMarkOf({ words, format, units }, bar.lengthM, bar.growthMm)}
             layer={layer}
           />
         </>

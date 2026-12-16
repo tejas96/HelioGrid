@@ -1,29 +1,37 @@
 import {
   type CardFrame,
   type CardLine,
-  type CardOffer,
-  filledCells,
+  kwpShown,
   lineBlocked,
-  lineStartOf,
+  lineKwpOf,
   offerWaits,
   type ReadyAsk,
   roofNameOf,
+  type SteelAskStarts,
   type SteelTiedWhy,
   type StudioDocument,
-  type StudioSteel,
 } from '@heliogrid/domain';
-import { type CardOwnShown, ownKey } from './steel-card-owns';
+import { linePickOf, linesTaking, PICKED, tileKey } from './steel-card-keys';
+import { ownKey } from './steel-card-owns';
+import {
+  type CardTilesInput,
+  figuresOn,
+  type LeadWeight,
+  leadWeightsOf,
+  lightestKgOf,
+  tilesOf,
+} from './steel-card-tiles';
+import type { SteelChangeView } from './steel-change-view';
 import type {
-  SteelAskStarts,
   SteelCardAsk,
   SteelCardLine,
   SteelCardView,
-  SteelChangeView,
   SteelKitView,
-  SteelTile,
+  SteelLineRoofs,
+  SteelStormSaid,
   SteelYes,
 } from './steel-roofs-view';
-import { codeOf, type SteelFigures, shownOf } from './steel-shown';
+import { codeOf } from './steel-shown';
 import type { SteelMakers } from './use-steel-makers';
 
 /**
@@ -31,25 +39,6 @@ import type { SteelMakers } from './use-steel-makers';
  * frame's numbers, the open line's frames, the question that comes first, and one yes for every roof
  * that can take steel. Pure: the hook hands it the lines, the picks and the maker's figures.
  */
-
-/** The steel of every line's pick together: what the 3D draws and the notes speak of. */
-export const PICKED = 'picked';
-/** The steel of one frame on one line: its tile's numbers. */
-export const tileKey = (line: string, ready: CardFrame): string => `${line}#${ready}`;
-
-/** A line's frame now: the person's pick where the line still offers it, else its start. */
-export function linePickOf(
-  line: CardLine,
-  picks: Readonly<Record<string, CardFrame>>,
-): CardFrame | null {
-  const pick = picks[line.key];
-  const open = line.offers.some((offer) => offer.ready === pick && offer.off === null);
-  return open && pick !== undefined ? pick : lineStartOf(line);
-}
-
-/** The lines that take steel with the yes: a roof with no word of its own and no blocking question. */
-export const linesTaking = (lines: readonly CardLine[]): readonly CardLine[] =>
-  lines.filter((line) => line.none === null && !lineBlocked(line) && line.offers.length > 0);
 
 /** The questions in the order the card puts them: those that block, then those a yes waits on. */
 function askRank(ask: ReadyAsk, line: CardLine, ready: CardFrame | null): number {
@@ -91,40 +80,18 @@ function firstAsk(
   };
 }
 
-/** A line's panels and their kWp, from its rows' panels. */
-function lineKwp(document: StudioDocument, line: CardLine): number | null {
-  const kinds = new Map((document.panels?.kinds ?? []).map((kind) => [kind.id, kind.spec.watt]));
-  let watts = 0;
-  for (const row of document.panels?.rows ?? []) {
-    if (!line.rows.includes(row.id)) continue;
-    const watt = kinds.get(row.kind);
-    if (watt == null) return null;
-    watts += watt * filledCells(row).length;
-  }
-  return watts / 1_000;
-}
-
-export interface CardInput {
+export interface CardInput extends CardTilesInput {
   readonly document: StudioDocument;
   readonly lines: readonly CardLine[];
-  readonly picks: Readonly<Record<string, CardFrame>>;
   /** The line a person opened; one line stands open by itself. */
   readonly open: string | null;
-  readonly offers: ReadonlyMap<string, StudioSteel>;
-  readonly figures: ReadonlyMap<string, SteelFigures | null>;
-  /** The steels the maker could not make, by key: said as such, never as still coming. */
-  readonly failed: ReadonlySet<string>;
   readonly windKmh: readonly number[] | null;
   readonly tied: SteelTiedWhy | null;
-  readonly storm: 'asking' | 'failed' | null;
+  readonly storm: SteelStormSaid | null;
   readonly starts: SteelAskStarts;
   readonly makers: Pick<SteelMakers, 'cable' | 'inRoof' | 'read'>;
-  /** Over steel that stands: what the card changes. */
-  readonly change: SteelChangeView | null;
-  /** The company frames that suit a line, each a tile after the line's ready frames. */
-  readonly owns: readonly CardOwnShown[];
-  /** The company frame picked on a line, by the line's key; `picks` holds its kind there. */
-  readonly ownPicked: Readonly<Record<string, string>>;
+  /** "Making the steel…" is said: the steel the yes saves has taken longer than a moment. */
+  readonly making: boolean;
 }
 
 /** The steel a line's numbers come from: its company frame's, else its picked frame's. */
@@ -135,106 +102,85 @@ function lineKeyOf(input: CardInput, line: CardLine): string | null {
   return picked === null ? null : tileKey(line.key, picked);
 }
 
+/** A line's roofs as the card names them: its first roof, and how many more of its kind. */
+function roofsOf(document: StudioDocument, line: CardLine): SteelLineRoofs {
+  const first = line.roofs[0];
+  return {
+    roof: first === undefined ? null : roofNameOf(document, first),
+    others: Math.max(0, line.roofs.length - 1),
+    material: line.material,
+  };
+}
+
 /** A line of the card with its picked frame's numbers. */
 function lineOf(input: CardInput, line: CardLine): SteelCardLine {
-  const picked = linePickOf(line, input.picks);
-  const key = lineKeyOf(input, line);
-  const figures = key === null ? null : (input.figures.get(key) ?? null);
-  const index = line.roofs[0];
   const own = input.owns.find(
     (each) => each.line === line.key && each.id === input.ownPicked[line.key],
   );
   return {
+    ...figuresOn(input, lineKeyOf(input, line)),
+    ...roofsOf(input.document, line),
     key: line.key,
-    material: line.material,
-    roof: index === undefined ? null : roofNameOf(input.document, index),
     panels: line.panels,
-    picked,
+    picked: linePickOf(line, input.picks),
     name: own?.name ?? null,
-    size: key === null ? null : shownOf(input.offers.get(key)?.frames[0]),
-    kg: figures?.kg ?? null,
-    legs: figures?.legs ?? null,
     none: line.none,
     blocked: lineBlocked(line),
   };
 }
 
-/** The company frames that suit a line, after its ready frames: *Saved*, and the limits it goes past. */
-function ownTilesOf(input: CardInput, line: CardLine): SteelTile[] {
-  return input.owns
-    .filter((each) => each.line === line.key)
-    .map((each) => {
-      const key = ownKey(line.key, each.id);
-      const figures = input.figures.get(key) ?? null;
-      return {
-        ready: each.ready,
-        size: shownOf(input.offers.get(key)?.frames[0]),
-        kg: figures?.kg ?? null,
-        legs: figures?.legs ?? null,
-        lightest: false,
-        picked: input.ownPicked[line.key] === each.id,
-        off: null,
-        ask: null,
-        waits: false,
-        says: [],
-        failed: input.failed.has(key),
-        own: { id: each.id, name: each.name, past: each.past },
-      };
-    });
-}
-
-/** The open line's frames, the lightest marked once every weight is in. */
-function tilesOf(input: CardInput, line: CardLine): SteelTile[] {
-  const picked = linePickOf(line, input.picks);
-  const blocked = lineBlocked(line);
-  const figuresOf = (offer: CardOffer) => input.figures.get(tileKey(line.key, offer.ready)) ?? null;
-  const open = line.offers.filter((offer) => offer.off === null && !offerWaits(offer));
-  const weights = open.map((offer) => figuresOf(offer)?.kg ?? null);
-  const known = weights.length > 1 && weights.every((kg) => kg !== null);
-  const lightest = known ? Math.min(...weights.map((kg) => kg ?? Infinity)) : null;
-  return line.offers.map((offer) => {
-    const figures = figuresOf(offer);
-    return {
-      ready: offer.ready,
-      size: shownOf(input.offers.get(tileKey(line.key, offer.ready))?.frames[0]),
-      kg: figures?.kg ?? null,
-      legs: figures?.legs ?? null,
-      lightest: figures !== null && figures.kg === lightest && open.includes(offer),
-      picked: offer.ready === picked && input.ownPicked[line.key] === undefined,
-      off: offer.off,
-      ask: offer.ask,
-      // A line that blocks all steel makes none for its tiles: each waits on the answer.
-      waits: offerWaits(offer) || blocked,
-      says: offer.says,
-      failed: input.failed.has(tileKey(line.key, offer.ready)),
-      own: null,
-    };
+/**
+ * The line that takes steel on rail-less over panels that clamp on their long sides: they turn in Panels
+ * first (`R19`), on one roof or among several.
+ */
+function turningOf(input: CardInput, taking: readonly CardLine[]): CardLine | undefined {
+  return taking.find((line) => {
+    if (input.ownPicked[line.key] !== undefined) return false;
+    const picked = linePickOf(line, input.picks);
+    const offer = line.offers.find((each) => each.ready === picked);
+    return picked === 'railless' && offer?.says.includes('turn_panels') === true;
   });
 }
 
-/** The yes: one line, several, the others of a roof that holds none, or turning the panels first. */
-function yesOf(input: CardInput, taking: readonly CardLine[]): SteelYes | null {
+/** The yes: turning the panels first, one line, several, or the others of a roof that holds none. */
+function yesOf(
+  input: CardInput,
+  taking: readonly CardLine[],
+  turning: CardLine | undefined,
+): SteelYes | null {
   const [only, ...more] = taking;
   if (only === undefined) return null;
+  if (turning !== undefined) return { kind: 'turn' };
   if (more.length > 0) return { kind: 'all', lines: taking.length };
-  if (input.lines.length > 1) return { kind: 'for', material: only.material };
+  if (input.lines.length > 1) return { kind: 'for', ...roofsOf(input.document, only) };
   const picked = linePickOf(only, input.picks);
-  const offer = only.offers.find((each) => each.ready === picked);
-  if (picked === null) return null;
-  return picked === 'railless' && offer?.says.includes('turn_panels') === true
-    ? { kind: 'turn' }
-    : { kind: 'use', ready: picked };
+  return picked === null ? null : { kind: 'use', ready: picked };
 }
 
-/** Every steel the yes takes is made, and none of its frames waits on a question. */
-function readyOf(input: CardInput, taking: readonly CardLine[], yes: SteelYes | null): boolean {
+/** A line's frame now waits on a question its roof asks first. */
+function pickWaits(input: CardInput, line: CardLine): boolean {
+  const picked = linePickOf(line, input.picks);
+  const offer = line.offers.find((each) => each.ready === picked);
+  return offer === undefined || offerWaits(offer);
+}
+
+/**
+ * The yes may be pressed: the steel it saves is made as asked now, and none of its frames waits on a
+ * question. Turning the panels waits on rail-less's own questions only: a rib too wide would leave
+ * the panels turned for nothing.
+ */
+function readyOf(
+  input: CardInput,
+  taking: readonly CardLine[],
+  yes: SteelYes | null,
+  turning: CardLine | undefined,
+): boolean {
   if (yes === null) return false;
-  if (yes.kind === 'turn') return true;
+  if (yes.kind === 'turn') return turning !== undefined && !pickWaits(input, turning);
+  if (input.coming.has(PICKED) || (input.figures.get(PICKED) ?? null) === null) return false;
   return taking.every((line) => {
-    const picked = linePickOf(line, input.picks);
-    const offer = line.offers.find((each) => each.ready === picked);
     const key = lineKeyOf(input, line);
-    if (key === null || offer === undefined || offerWaits(offer)) return false;
+    if (key === null || pickWaits(input, line)) return false;
     return (input.figures.get(key) ?? null) !== null;
   });
 }
@@ -264,6 +210,30 @@ function kitOf(input: CardInput, line: CardLine | undefined): SteelKitView | nul
   };
 }
 
+/** The turning line's panels and their kWp, as the Panels step shows a size; `null` with none turning. */
+function turnOf(document: StudioDocument, turning: CardLine | undefined): SteelCardView['turn'] {
+  if (turning === undefined) return null;
+  const kw = lineKwpOf(document, turning);
+  return {
+    panels: turning.panels,
+    kwp: kw === null ? null : kwpShown(kw),
+    rows: turning.rows,
+    turned: null,
+  };
+}
+
+/** Over steel that stands, the change with the lead that weighs least among the open line's tiles. */
+function changeWeighed(
+  input: CardInput,
+  line: CardLine | undefined,
+  leads: readonly LeadWeight[],
+): SteelChangeView | null {
+  if (input.change === null) return null;
+  const kg = line === undefined ? null : lightestKgOf(input, line, leads);
+  const lightest = kg === null ? null : (leads.find((each) => each.kg === kg)?.lead ?? null);
+  return { ...input.change, lightest };
+}
+
 /** The card; `null` with no roof that has panels. */
 export function steelCardOf(input: CardInput): SteelCardView | null {
   const { lines, document } = input;
@@ -272,33 +242,33 @@ export function steelCardOf(input: CardInput): SteelCardView | null {
   const openLine = lines.length === 1 ? lines[0] : lines.find((line) => line.key === input.open);
   const open = openLine === undefined ? null : (views[lines.indexOf(openLine)] ?? null);
   const taking = linesTaking(lines);
-  const yes = yesOf(input, taking);
-  const turning = yes?.kind === 'turn' ? openLine : undefined;
+  const turning = turningOf(input, taking);
+  const yes = yesOf(input, taking, turning);
+  const kit = kitOf(input, openLine);
+  const coming = yes !== null && yes.kind !== 'turn' && input.coming.has(PICKED);
+  const leads = leadWeightsOf(input.change);
   return {
     panels: lines.reduce((sum, line) => sum + line.panels, 0),
     lines: views,
     open,
-    tiles:
-      openLine === undefined ? [] : [...tilesOf(input, openLine), ...ownTilesOf(input, openLine)],
+    tiles: openLine === undefined ? [] : tilesOf(input, openLine, leads),
     notes: input.figures.get(PICKED)?.notes ?? [],
+    notesComing: input.coming.has(PICKED) && (input.figures.get(PICKED) ?? null) === null,
     first: firstAsk(lines, input.picks, input.starts),
     code: codeOf(input.offers.get(PICKED) ?? null),
     windKmh: input.windKmh,
     tied: input.tied,
     storm: input.storm,
     yes,
-    ready: readyOf(input, taking, yes),
-    failed: failedOf(input, taking),
-    turn:
-      turning === undefined
-        ? null
-        : {
-            panels: turning.panels,
-            kwp: lineKwp(document, turning),
-            rows: turning.rows,
-            turned: null,
-          },
-    kit: kitOf(input, openLine),
-    change: input.change,
+    // Over steel that stands, a yes that would change nothing waits.
+    ready: readyOf(input, taking, yes, turning) && input.change?.yes.kind !== 'same',
+    busy: coming,
+    making: coming && input.making,
+    // A yes that turns the panels saves no steel: no steel of the card holds it back.
+    failed: yes?.kind !== 'turn' && failedOf(input, taking),
+    ownsFailed: input.makers.read === 'failed' && kit === null,
+    turn: turnOf(document, turning),
+    kit,
+    change: changeWeighed(input, openLine, leads),
   };
 }

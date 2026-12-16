@@ -1,8 +1,8 @@
-import type { SteelTap } from '@heliogrid/domain';
+import type { SteelTap, SteelTapRefusal } from '@heliogrid/domain';
 
 /**
  * Taps on the 3D while a kind runs (`R09`, `R12`, `R13`, `R15`, `E32`): what is marked, how many of it
- * the roofs now keep, and whether the first of a line waits for its second.
+ * the roofs now keep, whether the first of a line waits for its second, and why a tap was refused.
  */
 export interface SteelTapView {
   readonly tap: SteelTap;
@@ -11,4 +11,6 @@ export interface SteelTapView {
   readonly waits: boolean;
   /** The next tap pairs with the last: a beam's or a rib's neighbour, a line's end. */
   readonly second: boolean;
+  /** Why the last tap kept nothing, until the next one; `null` where it was kept. */
+  readonly refused: SteelTapRefusal | null;
 }

@@ -10,11 +10,13 @@ import type {
   StudioView,
 } from '@heliogrid/domain';
 import { useMemo } from 'react';
-import { panelsCommitOf } from './panels-commit';
+import { type DesignChange, panelsCommitOf } from './panels-commit';
+import { useSameData } from './same-data';
 import type { SteelDrawn } from './steel-drawn';
+import type { SteelStorm } from './steel-roofs-view';
 import { footHolds, type SteelScreen } from './steel-screen-view';
 import { steelFootHeldOf } from './steel-step-shown';
-import { steelTiedOf } from './steel-tied';
+import { steelStormMissingOf, steelTiedOf } from './steel-tied';
 import type { PanelGround } from './use-panel-design';
 import { useSiteWeather } from './use-site-weather';
 import { useSteelAround } from './use-steel-around';
@@ -35,7 +37,7 @@ export function useStudioSteel(input: {
   readonly formats: FormatPack;
   readonly document: StudioDocument | null;
   readonly latest: { readonly current: History<StudioDocument> | null };
-  readonly change: (next: History<StudioDocument>) => boolean;
+  readonly change: DesignChange;
   /** A quiet write: shown, saved for an editor, never an Undo step. */
   readonly system: (next: History<StudioDocument>) => void;
   readonly setFull: (full: boolean) => void;
@@ -63,13 +65,18 @@ export function useStudioSteel(input: {
   const heatNow = heatCOf(weatherNow);
   // biome-ignore lint/correctness/useExhaustiveDependencies: the two numbers are the fact's whole data
   const heat = useMemo(() => heatNow, [heatNow?.lowC, heatNow?.highC]);
-  // Whether the storm facts the feet start from are in: still asked, or could not be read.
-  const storm =
-    site.read.kind === 'failed'
-      ? { kind: 'failed' as const, retry: site.read.retry }
-      : site.read.kind === 'ready' && !site.read.value.asking
-        ? null
-        : { kind: 'asking' as const };
+  // A storm fact the feet start from that is not in: could not be read (the facts read before stay,
+  // and so do tied feet and the heat gap), still asked, or not known once the asking is done — a plain
+  // start is never a silent one. Once they are in, or a fact read ties the feet, nothing is said.
+  const missing = useSameData(weatherNow === null ? null : steelStormMissingOf(weatherNow, tied));
+  const storm: SteelStorm | null =
+    weatherNow !== null && missing === null
+      ? null
+      : site.failed !== null
+        ? { kind: 'failed', retry: site.failed }
+        : weatherNow === null || weatherNow.asking
+          ? { kind: 'asking' }
+          : missing;
   const steel = useSteelStep({
     ...input,
     here,
@@ -89,8 +96,11 @@ export function useStudioSteel(input: {
     rule: input.formats.steel.edgeStrip,
     made: steel.drawn.made,
     editable,
+    latest: () => input.latest.current?.present ?? null,
+    steel: input.formats.steel,
     commit: panelsCommitOf(input, 'steel'),
     close: steel.screen.moves.close,
+    engineer: () => steel.screen.moves.openOwn('engineer'),
   });
   const around = useSteelAround({
     ...{ here, editable, site, own: steel.own, foot: steel.screen.foot, moves: steel.screen.moves },

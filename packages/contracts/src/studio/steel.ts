@@ -189,6 +189,7 @@ const steelShape = {
   land: steelLandSchema.optional(),
   use: steelUseSchema.optional(),
   walks: listed(steelWalkSchema, STEEL_WALKS_MAX),
+  walkLater: z.literal(true).optional(),
   pergolas: listed(steelPergolaSchema, STEEL_PERGOLAS_MAX).optional(),
 };
 

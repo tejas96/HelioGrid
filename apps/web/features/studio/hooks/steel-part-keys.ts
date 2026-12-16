@@ -1,11 +1,12 @@
 import type { SteelBarActs, SteelRowsMoves } from '@heliogrid/data/react';
 
 /**
- * The keys of a picked part that is no leg (`T-M05-005`, §13): the arrows move a purlin up or down its
- * panel and a join or a beam along the row, 5 cm, 1 cm with Shift; Delete takes it out where it may go.
+ * The keys of a picked part that is no leg (`T-M05-005`): the arrows move a purlin up or down its
+ * panel and a join along the row, 5 cm (1 cm with Shift), and a beam one leg line along the row;
+ * Delete takes it out where it may go.
  */
 
-/** An arrow key, or an arrow of the part's pill, moves a picked part this far; with Shift this little. */
+/** An arrow key, or an arrow of the part's pill, moves a purlin or a join this far; with Shift this little. */
 const STEP_M = 0.05;
 const FINE_M = 0.01;
 

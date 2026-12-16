@@ -1,5 +1,5 @@
 import type { SteelJoint } from './steel';
-import type { PartScope, SteelPick, StructureFoot } from './steel-foot';
+import { type PartScope, type SteelPick, type StructureFoot, steelPartUnder } from './steel-foot';
 
 /**
  * The Structure step's state for the changes by hand to rows, joints and feet (`T-M05-005`): which sheet stands at the foot and on what scope,
@@ -20,11 +20,14 @@ export interface SteelHandState {
 export type SteelHandEvent =
   /** A row's sheet: from a tap on the row, or from All steel. */
   | { readonly type: 'open_row'; readonly row: number; readonly from: 'rows' | null }
-  /** A joint's bolts; one bolt of it to change, or back to them all with `null`. */
-  | { readonly type: 'open_joint'; readonly pick: SteelPick }
+  /**
+   * A joint's bolts; one bolt of it to change, or back to them all with `null`. `fromPart`: opened by
+   * the picked part's own act, whose pill comes back once it closes; else by a tap on the joint.
+   */
+  | { readonly type: 'open_joint'; readonly pick: SteelPick; readonly fromPart: boolean }
   | { readonly type: 'open_bolt'; readonly joint: SteelJoint | null }
-  /** What a leg stands on. */
-  | { readonly type: 'open_feet'; readonly pick: SteelPick }
+  /** What a leg stands on: by the picked leg's *Foot* (`fromPart`), or by a tap on the foot. */
+  | { readonly type: 'open_feet'; readonly pick: SteelPick; readonly fromPart: boolean }
   /** All steel, and rows ticked in it; `null` leaves the ticks. */
   | { readonly type: 'open_rows' }
   | { readonly type: 'pick_rows'; readonly rows: readonly number[] | null }
@@ -32,8 +35,11 @@ export type SteelHandEvent =
   | { readonly type: 'open_slope'; readonly roof: string }
   /** More, *Lightning rod*: the rod on its own foot. */
   | { readonly type: 'open_rod'; readonly id: string }
-  /** A picked rail's supports. */
-  | { readonly type: 'open_rails'; readonly pick: SteelPick }
+  /**
+   * A rail's supports: by a tap on the rail or its pill's *Supports*, whose pill comes back once they
+   * close; or from All steel (`rows`), a row with no legs, which comes back instead.
+   */
+  | { readonly type: 'open_rails'; readonly pick: SteelPick; readonly from: 'rows' | null }
   /** *Keep the rows I changed* on the card that changes the steel. */
   | { readonly type: 'keep_own'; readonly keep: boolean }
   /** *The joint is not here*: that slab joint's split is offered no more this time. */
@@ -51,6 +57,22 @@ export function withScope<State extends SteelHandState>(state: State, scope: Par
   return { ...state, foot: { ...foot, scope } };
 }
 
+type AllSteel = Extract<StructureFoot, { readonly kind: 'rows' }>;
+
+/** All steel as a row's sheet opened from it leaves it: what comes back once the sheet closes. */
+function allSteelOf(foot: StructureFoot | null, from: 'rows' | null): AllSteel | null {
+  if (from === null) return null;
+  return foot?.kind === 'rows' ? foot : { kind: 'rows', from: null };
+}
+
+/** The picked part a sheet opened by its own act goes back to; a tap on the 3D opens over none. */
+const partUnder = (foot: StructureFoot | null, fromPart: boolean): SteelPick | null =>
+  fromPart ? steelPartUnder(foot) : null;
+
+/** All steel opened from More goes back to it. */
+const moreUnder = (foot: StructureFoot | null): 'more' | null =>
+  foot?.kind === 'more' ? 'more' : null;
+
 /** A sheet opened at the foot. */
 const opened = <State extends SteelHandState>(state: State, foot: StructureFoot): State => ({
   ...state,
@@ -64,17 +86,30 @@ export function steelHandAfter<State extends SteelHandState>(
 ): State {
   switch (event.type) {
     case 'open_row':
-      return opened(state, { kind: 'row', row: event.row, scope: 'row', from: event.from });
+      return opened(state, {
+        ...{ kind: 'row', row: event.row, scope: 'row' },
+        from: allSteelOf(state.foot, event.from),
+      });
     case 'open_joint':
-      return opened(state, { kind: 'joint', pick: event.pick, scope: 'part', bolt: null });
+      return opened(state, {
+        ...{ kind: 'joint', pick: event.pick, scope: 'part', bolt: null },
+        from: partUnder(state.foot, event.fromPart),
+      });
     case 'open_bolt':
       return state.foot?.kind === 'joint' && state.foot.bolt !== event.joint
         ? opened(state, { ...state.foot, bolt: event.joint })
         : state;
     case 'open_feet':
-      return opened(state, { kind: 'feet', pick: event.pick, scope: 'part' });
+      return opened(state, {
+        ...{ kind: 'feet', pick: event.pick, scope: 'part' },
+        from: partUnder(state.foot, event.fromPart),
+      });
     case 'open_rows':
-      return { ...state, foot: { kind: 'rows' }, picked: null };
+      return {
+        ...state,
+        foot: { kind: 'rows', from: moreUnder(state.foot) },
+        picked: null,
+      };
     case 'pick_rows':
       return { ...state, picked: event.rows };
     case 'open_slope':
@@ -82,7 +117,10 @@ export function steelHandAfter<State extends SteelHandState>(
     case 'open_rod':
       return opened(state, { kind: 'rod', id: event.id });
     case 'open_rails':
-      return opened(state, { kind: 'rails', pick: event.pick });
+      return opened(state, {
+        ...{ kind: 'rails', pick: event.pick },
+        from: allSteelOf(state.foot, event.from),
+      });
     case 'keep_own':
       return state.keepOwn === event.keep ? state : { ...state, keepOwn: event.keep };
     case 'not_here':

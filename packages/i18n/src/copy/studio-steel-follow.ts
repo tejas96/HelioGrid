@@ -21,10 +21,12 @@ const AWAY = {
     id: '{count, plural, one {The panels changed: row {rows} has new steel.} other {The panels changed: rows {rows} have new steel.}}',
   },
   freshMany: /*i18n*/ { id: 'The panels changed: {count} rows have new steel.' },
-  older: /*i18n*/ {
-    id: '{count, plural, one {Row {rows} changed on an older app: check your legs.} other {Rows {rows} changed on an older app: check your legs.}}',
+  kept: /*i18n*/ {
+    id: '{count, plural, one {Row {rows} moved or changed. The steel you changed on it stays: check its legs.} other {Rows {rows} moved or changed. The steel you changed on them stays: check their legs.}}',
   },
-  olderMany: /*i18n*/ { id: '{count} rows changed on an older app: check your legs.' },
+  keptMany: /*i18n*/ {
+    id: '{count} rows you changed moved or changed. Your steel on them stays: check their legs.',
+  },
   gone: /*i18n*/ {
     id: '{count, plural, one {A row you changed is gone with its panels.} other {# rows you changed are gone with their panels.}}',
   },
@@ -76,16 +78,15 @@ const rowsOf = (t: T, numbers: readonly number[]): TranslatedText =>
   );
 
 /** The one note of what changed while away, each kind its own sentence; `short` for a phone. */
-function awayLine(t: T, { fresh, older, gone }: SteelAwayNumbers, short: boolean) {
+function awayLine(t: T, { fresh, kept, gone }: SteelAwayNumbers, short: boolean) {
   const lines: TranslatedText[] = [];
   if (fresh.length > NAMED_MOST) lines.push(t(AWAY.freshMany, { count: fresh.length }));
   else if (fresh.length > 0)
     lines.push(
       t(short ? AWAY.freshShort : AWAY.fresh, { count: fresh.length, rows: rowsOf(t, fresh) }),
     );
-  if (older.length > NAMED_MOST) lines.push(t(AWAY.olderMany, { count: older.length }));
-  else if (older.length > 0)
-    lines.push(t(AWAY.older, { count: older.length, rows: rowsOf(t, older) }));
+  if (kept.length > NAMED_MOST) lines.push(t(AWAY.keptMany, { count: kept.length }));
+  else if (kept.length > 0) lines.push(t(AWAY.kept, { count: kept.length, rows: rowsOf(t, kept) }));
   if (gone > 0) lines.push(t(AWAY.gone, { count: gone }));
   return assembled(lines.join(' '));
 }

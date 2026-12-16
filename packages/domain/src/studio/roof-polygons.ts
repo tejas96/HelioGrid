@@ -1,5 +1,5 @@
 import polygonClipping, { type MultiPolygon, type Pair, type Polygon } from 'polygon-clipping';
-import type { GroundPoint } from './ground';
+import { type GroundPoint, keptBox } from './ground';
 import { nearestOn, withoutLeftCorners, withSharedCorners } from './roof-polygon-corners';
 import { type PlanPoint, ringArea } from './wavefront-lines';
 
@@ -152,38 +152,10 @@ export function metWith(
   });
 }
 
-interface Box {
-  readonly west: number;
-  readonly east: number;
-  readonly south: number;
-  readonly north: number;
-}
-
-/** Each set of points' box, worked out once: a design's corners are never changed in place. */
-const BOXES = new WeakMap<readonly GroundPoint[], Box>();
-
-function boxOf(points: readonly GroundPoint[]): Box {
-  const known = BOXES.get(points);
-  if (known !== undefined) return known;
-  let west = Number.POSITIVE_INFINITY;
-  let east = Number.NEGATIVE_INFINITY;
-  let south = Number.POSITIVE_INFINITY;
-  let north = Number.NEGATIVE_INFINITY;
-  for (const point of points) {
-    west = Math.min(west, point.east);
-    east = Math.max(east, point.east);
-    south = Math.min(south, point.north);
-    north = Math.max(north, point.north);
-  }
-  const box = { west, east, south, north };
-  BOXES.set(points, box);
-  return box;
-}
-
 /** Whether two sets of points lie too far apart to meet: their boxes are more than `MET_M` apart. */
 export function farApart(one: readonly GroundPoint[], other: readonly GroundPoint[]): boolean {
-  const a = boxOf(one);
-  const b = boxOf(other);
+  const a = keptBox(one);
+  const b = keptBox(other);
   return (
     b.west - MET_REACH_M > a.east + MET_REACH_M ||
     b.east + MET_REACH_M < a.west - MET_REACH_M ||

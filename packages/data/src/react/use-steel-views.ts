@@ -18,10 +18,11 @@ import { useEffect, useMemo, useState } from 'react';
 import type { PanelsCommit } from './panels-commit';
 import { useStableMoves } from './stable-moves';
 import { buildDrawnOf, buildStepsOf, steelBuildOf } from './steel-build-of';
-import { steelGroundOf, steelPlanOf, steelWalkStartOf } from './steel-ground-of';
-import { steelPartsOf } from './steel-parts-of';
+import { steelGroundOf, steelPlanOf } from './steel-ground-of';
+import { steelPartLinesOf, steelPartsOf, steelWalkPartsOf } from './steel-parts-of';
 import { panelsIn } from './steel-shown';
 import type { SteelViewDrawn, SteelViewsScreen } from './steel-views-view';
+import { steelWalkStartOf } from './steel-walk-start';
 import type { WalkCounted } from './steel-walks-view';
 import { useSession } from './use-session';
 import { useSteelCost } from './use-steel-cost';
@@ -81,9 +82,10 @@ export function useSteelViews(input: {
   );
   const price = useSteelCost(input.designId, partsBase?.buyKg ?? null, prices && kind === 'parts');
   const { walks } = input;
+  const walkParts = useMemo(() => steelWalkPartsOf(walks), [walks]);
   const parts = useMemo(
-    () => (partsBase === null ? null : { ...partsBase, walks, price }),
-    [partsBase, walks, price],
+    () => (partsBase === null ? null : { ...partsBase, walks: walkParts, price }),
+    [partsBase, walkParts, price],
   );
 
   const { facts, latitude } = input;
@@ -103,22 +105,28 @@ export function useSteelViews(input: {
     [kind, ground, answer, planAt, tapped],
   );
 
+  const concrete = formats.steel.foot.block.concrete;
   const steps = useMemo(
     () => (kind === 'build' && answer !== null ? buildStepsOf(answer.made) : null),
     [kind, answer],
+  );
+  // Each step counts its parts from the very lines Parts lists.
+  const buildLines = useMemo(
+    () => (kind === 'build' && answer !== null ? steelPartLinesOf(answer, concrete) : null),
+    [kind, answer, concrete],
   );
   const coat = steel?.floors.some(
     (floor) => floor.coat === 'waterproof' && floor.coatScope !== 'ours',
   );
   const build = useMemo(() => {
-    if (steps === null || answer === null || document === null) return null;
-    const view = steelBuildOf(answer, steps, buildAt, {
+    if (steps === null || buildLines === null || answer === null || document === null) return null;
+    const view = steelBuildOf(answer, buildLines, steps, buildAt, {
       cureDays: formats.steel.foot.cureDays,
       coat: coat === true,
     });
     if (view === null) return null;
-    return { ...view, playing, ...(view.step === 'panels' && { count: panelsIn(document) }) };
-  }, [steps, answer, document, buildAt, formats.steel.foot.cureDays, coat, playing]);
+    return { ...view, playing, ...(view.step === 'panels' && { panels: panelsIn(document) }) };
+  }, [steps, buildLines, answer, document, buildAt, formats.steel.foot.cureDays, coat, playing]);
   // Play shows each step a while, then the next; it stops at the last.
   const lastStep = build === null || build.at >= build.of - 1;
   // biome-ignore lint/correctness/useExhaustiveDependencies: each step shown asks for the next

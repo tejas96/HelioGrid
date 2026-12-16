@@ -10,7 +10,7 @@ import { type SheetStudio, StudioSteelSheetFrame } from './StudioSteelSheetFrame
 const CM_IN_M = 100;
 
 /**
- * A floor that falls to its drain (`T-M05-005`, `E03`, §14 row 21): taken as level until a person sets
+ * A floor that falls to its drain (`T-M05-005`, `E03`): taken as level until a person sets
  * the fall once; then each leg gets its own length, so the panels stay level, and the front legs of the
  * rows here say how long. *Level* takes it back. One Undo step each.
  */
@@ -84,9 +84,10 @@ export function StudioSteelSheetSlope({
 }
 
 /**
- * A row a slab joint crosses (`T-M05-005`, `E04`): split it in the gap between two panels there, the
- * Panels step's own split, the halves standing apart, or say the joint is not there. An offer, so it
- * has ×, which means *not now*.
+ * A row a slab joint crosses (`T-M05-005`, `E04`), named by its number while the camera stands close on
+ * the joint there: split it in the gap between two panels there, the Panels step's own split, the
+ * halves standing apart, or say the joint is not there. Each row the joint crosses asks once. An offer,
+ * so it has ×, which means *not now*.
  */
 export function StudioSteelSheetSplit({
   split,
@@ -104,7 +105,7 @@ export function StudioSteelSheetSplit({
   const { moves } = studio.steel.hand;
   return (
     <StudioPanelsNotice
-      title={own.title}
+      title={own.title(split.name)}
       lines={[own.why(format.steelLength(split.apartM, studio.units))]}
       words={words}
       footRef={footRef}

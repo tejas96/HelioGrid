@@ -1,4 +1,4 @@
-import type { EngineerList, SteelAwayNumbers } from '@heliogrid/domain';
+import type { EngineerList, SteelAwayNumbers, SteelFrameId, SteelWalk } from '@heliogrid/domain';
 import type { WalkCounted } from './steel-walks-view';
 import type { PlaceFact } from './weather-view';
 
@@ -47,6 +47,19 @@ export interface EngineerPlace {
   readonly factory: boolean | null;
 }
 
+/** Where a line of the engineer's list flies to (`E25`): a frame's rows, a walkway, or the roofs. */
+export type EngineerLookAt =
+  | { readonly kind: 'frame'; readonly id: SteelFrameId }
+  | { readonly kind: 'walk'; readonly number: number }
+  | { readonly kind: 'roofs' };
+
+/** The place a line flew to, each tap its own ask: its rows, its walkway, or every roof (both `null`). */
+export interface EngineerLooked {
+  readonly ask: object;
+  readonly rows: readonly string[] | null;
+  readonly walk: SteelWalk | null;
+}
+
 export interface EngineerScreen {
   readonly list: EngineerList;
   readonly place: EngineerPlace;
@@ -71,5 +84,15 @@ export interface EngineerScreen {
    * again. `null` while it answers or is asking.
    */
   readonly weatherRetry: (() => void) | null;
+  /** The market code's edge strip: the panels in it, of all; `null` where the code names none. */
+  readonly strip: {
+    readonly inStrip: number;
+    readonly panels: number;
+    readonly source: string;
+  } | null;
+  /** The place the last line tapped flies to; `null` before any. */
+  readonly looked: EngineerLooked | null;
+  /** A line tapped: the camera flies to its place, and the list stays open. */
+  readonly look: (at: EngineerLookAt) => void;
   readonly close: () => void;
 }

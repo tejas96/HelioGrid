@@ -1,11 +1,12 @@
 'use client';
 import type { WeatherScreen } from '@heliogrid/data/react';
+import type { MeasurementSystem } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, useFormat } from '@heliogrid/ui';
 import type { Ref } from 'react';
 import { StudioPanelsNotice } from './StudioPanelsNotice';
 import { StudioWeatherFacts } from './StudioWeatherFacts';
-import { WeatherChips, WeatherSay, WindLine } from './StudioWeatherParts';
+import { WeatherChips, WeatherSay, type WeatherUndo, WindLine } from './StudioWeatherParts';
 import { weatherCaptionOf } from './weather-said';
 
 /**
@@ -18,13 +19,18 @@ export function StudioWeather({
   weather,
   words,
   phone,
+  units,
   footRef,
+  undo,
   onSite,
 }: {
   weather: WeatherScreen;
   words: StudioCanvasWords;
   phone: boolean;
+  units: MeasurementSystem;
   footRef: Ref<HTMLElement> | null;
+  /** The step's Undo, at a phone's foot while the weather stands there; `null` elsewhere. */
+  undo: WeatherUndo | null;
   /** Site details, where the district is set; `null` for a reader who may not change it. */
   onSite: (() => void) | null;
 }) {
@@ -53,12 +59,16 @@ export function StudioWeather({
         weather={weather}
         asOf={read.value}
         words={said}
+        units={units}
         footRef={footRef}
         toWay={(way) => said.wind.from(way)}
+        undo={undo}
+        canvas={words}
       />
     );
   }
-  const caption = read.kind === 'ready' ? weatherCaptionOf({ words: said, format }, weather) : null;
+  const caption =
+    read.kind === 'ready' ? weatherCaptionOf({ words: said, format, units }, weather) : null;
   const wind =
     weather.on === 'wind' && weather.wind !== null && !weather.wind.loose ? weather.wind : null;
   return (
@@ -92,6 +102,7 @@ export function StudioWeather({
         weather={read.kind === 'ready' ? weather : null}
         words={said}
         phone={phone}
+        undo={undo}
         onClose={moves.close}
       />
     </section>

@@ -1,10 +1,13 @@
 import {
   STEEL_PART_GROUPS,
   STEEL_PART_NAMES,
+  type SteelBarKind,
   type SteelPartName,
   steelBoltName,
   steelPartGroupOf,
   steelSectionName,
+  WALK_PART_NAMES,
+  WALK_PART_UNITS,
 } from '@heliogrid/domain';
 import {
   CLEAT_M,
@@ -12,12 +15,17 @@ import {
   SPOT_LENGTHS,
   STEEL_SPOT_KINDS,
   type SteelAnswer,
-  type SteelBarKind,
   type SteelMade,
   type SteelSpotKind,
   spotKindOf,
 } from '@heliogrid/domain/studio-kernel';
-import type { SteelPartLine, SteelPartsGroup, SteelPartsView } from './steel-views-view';
+import type {
+  SteelPartLine,
+  SteelPartsGroup,
+  SteelPartsView,
+  SteelWalkParts,
+} from './steel-views-view';
+import type { WalkCounted } from './steel-walks-view';
 
 /**
  * Parts as the Structure step shows them (`T-M05-005`): every count of the maker's parts list,
@@ -28,7 +36,7 @@ const MM = 1_000;
 const BY = ' × ';
 
 /** Which line each bar stands on; the sag rods and the wind shield are counted in metres apart. */
-const BAR_PART: Readonly<Record<SteelBarKind, SteelPartName | null>> = {
+export const BAR_PART: Readonly<Record<SteelBarKind, SteelPartName | null>> = {
   leg: 'leg',
   rafter: 'rafter',
   purlin: 'purlin',
@@ -52,7 +60,7 @@ const BAR_PART: Readonly<Record<SteelBarKind, SteelPartName | null>> = {
  * Which line each small part stands on. Plates, anchors and bolts are counted by the list itself, and
  * a clamp point with no rib is a mark, not a part.
  */
-const SPOT_PART: Readonly<Record<SteelSpotKind, SteelPartName | null>> = {
+export const SPOT_PART: Readonly<Record<SteelSpotKind, SteelPartName | null>> = {
   plate: null,
   block: 'block',
   anchor: null,
@@ -185,7 +193,8 @@ function measuredLines({ list }: Answered, concrete: string, lines: Lines) {
   lines.add('grout', null, civil.groutL, 'L');
   lines.add('shuttering', null, civil.shutteringM2, 'm²');
   const ties = civil.tieBars;
-  if (ties !== null) lines.add('tie_bars', `Ø${ties.dMm}, ${ties.m.toFixed(1)} m`, ties.n);
+  // A bar's cut is said in mm, as every cut of the steel is, in either unit.
+  if (ties !== null) lines.add('tie_bars', `Ø${ties.dMm}, ${Math.round(ties.m * MM)} mm`, ties.n);
 }
 
 /** Every part the maker made, by its line. */
@@ -201,16 +210,23 @@ function partLines(answer: Answered, concrete: string) {
 
 const order = (part: SteelPartName) => STEEL_PART_NAMES.indexOf(part);
 
+/**
+ * Every line of Parts, in its order: a part with none (no shield on this job, no tied block) has no
+ * line; a count not known yet keeps one. How it is built counts its steps from these same lines.
+ */
+export function steelPartLinesOf(answer: Answered, concrete: string): readonly SteelPartLine[] {
+  return partLines(answer, concrete)
+    .filter((line) => line.count === null || line.count > 0)
+    .sort((a, b) => order(a.part) - order(b.part) || (a.size ?? '').localeCompare(b.size ?? ''));
+}
+
 /** Parts of a steel the maker answered for every row; `price` is the hook's to add. */
 export function steelPartsOf(
   answer: Answered,
   concrete: string,
 ): Omit<SteelPartsView, 'price' | 'walks'> {
   const { list, cuts } = answer;
-  // A part with none (no shield on this job, no tied block) has no line; a count not known yet keeps one.
-  const lines = partLines(answer, concrete)
-    .filter((line) => line.count === null || line.count > 0)
-    .sort((a, b) => order(a.part) - order(b.part) || (a.size ?? '').localeCompare(b.size ?? ''));
+  const lines = steelPartLinesOf(answer, concrete);
   const groups: SteelPartsGroup[] = STEEL_PART_GROUPS.flatMap((group) => {
     const own = lines.filter((line) => steelPartGroupOf(line.part) === group);
     return own.length === 0 ? [] : [{ group, lines: own }];
@@ -225,4 +241,16 @@ export function steelPartsOf(
     buyKg: list.kg.wholeBars,
     groups,
   };
+}
+
+/** Each walkway's own parts as Parts lists them: only what it has, in the order a yard reads them. */
+export function steelWalkPartsOf(walks: readonly WalkCounted[]): readonly SteelWalkParts[] {
+  return walks.map(({ number, count }) => ({
+    number,
+    lines: WALK_PART_NAMES.filter((part) => count[part] > 0).map((part) => ({
+      part,
+      count: count[part],
+      unit: WALK_PART_UNITS[part],
+    })),
+  }));
 }

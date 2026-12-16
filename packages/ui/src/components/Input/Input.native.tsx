@@ -91,6 +91,7 @@ export function Input({
   commitOnBlur = false,
   onCommit,
   focusRequest,
+  selectOnFocus = false,
   override,
   attribution,
   style,
@@ -145,6 +146,7 @@ export function Input({
           value={shown}
           maxLength={maxLength}
           onChangeText={change}
+          selectTextOnFocus={selectOnFocus}
           onFocus={() => setFocus(true)}
           onBlur={leave}
           onSubmitEditing={commitOnBlur ? commit : undefined}

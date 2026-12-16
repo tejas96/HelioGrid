@@ -54,6 +54,7 @@ const FRAME: Readonly<Record<LegFrame | 'weights', { id: string }>> = {
 const CARD = {
   title: /*i18n*/ { id: '{count, plural, one {Steel for # panel} other {Steel for # panels}}' },
   legs: /*i18n*/ { id: '{count, plural, one {# leg} other {# legs}}' },
+  rails: /*i18n*/ { id: '{count, plural, one {# rail} other {# rails}}' },
   lightest: /*i18n*/ { id: 'Lightest' },
   which: /*i18n*/ { id: 'Which steel?' },
   working: /*i18n*/ { id: 'Working out' },
@@ -75,6 +76,7 @@ const CARD = {
   sizesOwnShort: /*i18n*/ { id: "Sizes: HelioGrid's own, not a code. Your engineer checks." },
   use: /*i18n*/ { id: 'Use this steel' },
   pick: /*i18n*/ { id: 'Use {frame}: {kg}, {legs}' },
+  pickKg: /*i18n*/ { id: 'Use {frame}: {kg}' },
 } as const;
 
 const BAR = {
@@ -95,6 +97,9 @@ const SAID = {
   failed: /*i18n*/ { id: 'Could not make the steel' },
   failedWhy: /*i18n*/ { id: 'Your panels are as you left them.' },
   failedKept: /*i18n*/ { id: 'Your steel stays as it was saved.' },
+  /** The card's new steel failed over steel the design has: that steel stays. */
+  failedOver: /*i18n*/ { id: 'The steel you have now stays.' },
+  change: /*i18n*/ { id: 'Change the steel' },
   retry: /*i18n*/ { id: 'Try again' },
   without: /*i18n*/ { id: 'Go on without' },
   none: /*i18n*/ {
@@ -103,6 +108,11 @@ const SAID = {
   choose: /*i18n*/ { id: 'Choose steel' },
   noPanels: /*i18n*/ { id: 'Put panels first' },
   backTo: /*i18n*/ { id: 'Back to {step}' },
+  /**
+   * A reader who may only look, with no one holding the turn (`E09`); while someone does,
+   * `editingNow` names them.
+   */
+  lookOnly: /*i18n*/ { id: 'You may look, not change' },
 } as const;
 
 /** The Structure step's words, one group of the studio canvas's (`studioCanvasWords`). */
@@ -147,17 +157,21 @@ export function studioSteelWords(t: T) {
     frame,
     cardTitle: (panels: number) => t(CARD.title, { count: panels }),
     legs,
+    /** A frame lying on its roof is counted by its rails: it has no legs. */
+    railsCount: (count: number) => t(CARD.rails, { count }),
     lightest: t(CARD.lightest),
     which: t(CARD.which),
     working: t(CARD.working),
     sizes,
     use: t(CARD.use),
-    /** A tile as a screen reader says it; `kg` already in the reader's format. */
-    pickFrame: (ready: CardFrame, kg: string, count: number, on?: RoofMaterial) =>
-      t(CARD.pick, { frame: frame(ready, on), kg, legs: legs(count) }),
-    /** A company frame's tile as a screen reader says it: its name as typed. */
-    pickNamed: (name: string, kg: string, count: number) =>
-      t(CARD.pick, { frame: name, kg, legs: legs(count) }),
+    /**
+     * A tile as a screen reader says it: its name, then `kg` and what holds it ("64 legs", "17 rails"),
+     * already in the reader's words; `holds` `null` where nothing is counted.
+     */
+    pickNamed: (name: TranslatedText | string, kg: string, holds: TranslatedText | null) =>
+      holds === null
+        ? t(CARD.pickKg, { frame: name, kg })
+        : t(CARD.pick, { frame: name, kg, legs: holds }),
     /** "C section and 1 more": the name most rows have, and how many other frames there are. */
     barName: (name: TranslatedText, others: number): TranslatedText =>
       others === 0 ? name : t(BAR.andMore, { name, count: others }),
@@ -177,11 +191,14 @@ export function studioSteelWords(t: T) {
     failed: t(SAID.failed),
     failedWhy: t(SAID.failedWhy),
     failedKept: t(SAID.failedKept),
+    failedOver: t(SAID.failedOver),
+    change: t(SAID.change),
     retry: t(SAID.retry),
     without: t(SAID.without),
     none: (panels: number) => t(SAID.none, { count: panels }),
     choose: t(SAID.choose),
     noPanels: t(SAID.noPanels),
+    lookOnly: t(SAID.lookOnly),
     /** "Back to Panels": the step that sent the person here, by its name. */
     backTo: (step: TranslatedText) => t(SAID.backTo, { step }),
   };

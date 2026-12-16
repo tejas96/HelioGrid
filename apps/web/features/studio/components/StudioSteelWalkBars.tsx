@@ -4,16 +4,17 @@ import { Button, ShellGlyph, useFormat } from '@heliogrid/ui';
 import type { WalksFacts } from './walks-facts';
 
 /**
- * The walkway bars at the foot (`T-M05-005`, §7.6, `K07`): drawing one by taps along the roof, and shaping
+ * The walkway bars at the foot (`T-M05-005`, `K07`): drawing one by taps along the roof, and shaping
  * one — its ends and corners pulled in the 3D, a corner added, split with a piece between, deleted. One
- * white pill on a laptop, full width on a phone; *Undo* beside *Done*.
+ * white pill on a laptop; full width on a phone, the blue button beside the words and the other acts in
+ * a row under them.
  */
 export function StudioSteelWalkBars(facts: WalksFacts) {
   const { walks, words, footRef } = facts;
   const own = words.steel.walks;
   const format = useFormat();
   const { moves } = walks;
-  const metres = (value: number) => format.roofLength(value, facts.units, false);
+  const metres = (value: number) => format.steelLength(value, facts.units);
   const drawing = walks.drawing;
   if (drawing !== null) {
     return (
@@ -45,15 +46,10 @@ export function StudioSteelWalkBars(facts: WalksFacts) {
           <Button variant="ghost" size="md" onClick={moves.open}>
             {own.notNow}
           </Button>
-          <Button
-            variant="primary"
-            size="md"
-            disabled={drawing.points < 2}
-            onClick={moves.drawDone}
-          >
-            {own.add(1, 'floor')}
-          </Button>
         </span>
+        <Button variant="primary" size="md" disabled={drawing.points < 2} onClick={moves.drawDone}>
+          {own.add(1, 'floor')}
+        </Button>
       </section>
     );
   }
@@ -122,10 +118,12 @@ export function StudioSteelWalkBars(facts: WalksFacts) {
           >
             {own.one.remove}
           </Button>
-          <Button variant="primary" size="md" onClick={moves.close}>
-            {words.steel.done}
-          </Button>
         </span>
+      )}
+      {shape.splitting ? null : (
+        <Button variant="primary" size="md" onClick={moves.close}>
+          {words.steel.done}
+        </Button>
       )}
     </section>
   );

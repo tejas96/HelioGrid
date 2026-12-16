@@ -5,14 +5,23 @@ import {
   engineerListOf,
   type FormatPack,
   type Read,
+  type RoofFacts,
+  type RoofScene,
   type SteelCardNote,
   type StudioDocument,
 } from '@heliogrid/domain';
 import type { SteelAnswer } from '@heliogrid/domain/studio-kernel';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useSameData } from './same-data';
-import type { EngineerPlace, EngineerScreen } from './steel-follow-view';
+import type {
+  EngineerLookAt,
+  EngineerLooked,
+  EngineerPlace,
+  EngineerScreen,
+} from './steel-follow-view';
+import { walkNumberOf } from './steel-walks-shown';
 import type { WalkCounted } from './steel-walks-view';
+import { roofsWithPanels, weatherEdgesOf } from './weather-roofs';
 import { codeVersionOf, weatherFactsOf } from './weather-shown';
 import type { WeatherSaid } from './weather-view';
 
@@ -94,10 +103,27 @@ function weightOf(
   };
 }
 
+/** The place a line flies to, read from the design as it is now. */
+function lookedOf(document: StudioDocument, at: EngineerLookAt, ask: object): EngineerLooked {
+  const steel = document.steel;
+  if (at.kind === 'frame') {
+    const rows = (steel?.rows ?? []).filter((row) => row.frame === at.id).map((row) => row.row);
+    return { ask, rows, walk: null };
+  }
+  if (at.kind === 'walk') {
+    const walk = steel?.walks?.find((one) => walkNumberOf(one.id) === at.number) ?? null;
+    return { ask, rows: null, walk };
+  }
+  return { ask, rows: null, walk: null };
+}
+
 export function useSteelEngineer(input: {
   readonly open: boolean;
   readonly document: StudioDocument | null;
   readonly formats: FormatPack;
+  /** The roofs as drawn and their facts: the edge strip reads each roof's true size. */
+  readonly scene: RoofScene;
+  readonly facts: RoofFacts;
   /** The weather route's answer itself: failed and still asking each read as such, never not known. */
   readonly weather: Read<SiteWeatherWire>;
   readonly answer: SteelAnswer | null;
@@ -130,12 +156,36 @@ export function useSteelEngineer(input: {
   const frames = document?.steel?.frames ?? [];
   const zincUm = frames.find((frame) => frame.zincUm !== null)?.zincUm ?? null;
   const weights = frames.some((frame) => frame.ready === 'weights');
-  const { close } = input;
+  const { close, scene } = input;
+  const rule = facts.edgeStrip;
+  const roofFacts = input.facts;
+  const edges =
+    open && document !== null
+      ? weatherEdgesOf(document, scene, roofFacts, rule, roofsWithPanels(document)).shown
+      : null;
+  const strip = useSameData(
+    edges === null ? null : { inStrip: edges.inStrip, panels: edges.panels, source: edges.source },
+  );
+  const [lookAt, setLookAt] = useState<{
+    readonly at: EngineerLookAt;
+    readonly ask: object;
+  } | null>(null);
+  // Each tap is its own ask, so a second tap on the same line flies there again.
+  const look = useMemo(() => (at: EngineerLookAt) => setLookAt({ at, ask: {} }), []);
+  const looked = useMemo(
+    () => (lookAt === null || document === null ? null : lookedOf(document, lookAt.at, lookAt.ask)),
+    [lookAt, document],
+  );
   return useMemo(
     () =>
       list === null
         ? null
-        : { list, place, zincUm, weights, weight, made, weatherRetry, walks, close },
-    [list, place, zincUm, weights, weight, made, weatherRetry, walks, close],
+        : {
+            ...{ list, place, zincUm, weights, weight, made, weatherRetry, walks, close },
+            strip,
+            looked,
+            look,
+          },
+    [list, place, zincUm, weights, weight, made, weatherRetry, walks, close, strip, looked, look],
   );
 }

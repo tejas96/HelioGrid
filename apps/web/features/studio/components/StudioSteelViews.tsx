@@ -47,7 +47,12 @@ export function StudioSteelViews({
   switch (foot?.kind) {
     case 'parts':
       return (
-        <StudioSteelParts parts={views.parts} words={words} onClose={onBack} footRef={footRef} />
+        <StudioSteelParts
+          parts={views.parts}
+          units={studio.units}
+          {...{ words, footRef }}
+          onClose={onBack}
+        />
       );
     case 'plan':
       return views.plan === null ? (
@@ -59,7 +64,12 @@ export function StudioSteelViews({
       return views.build === null ? (
         waiting
       ) : (
-        <StudioSteelBuild build={views.build} moves={views.moves} {...{ words, onBack, footRef }} />
+        <StudioSteelBuild
+          build={views.build}
+          moves={views.moves}
+          units={studio.units}
+          {...{ words, onBack, footRef }}
+        />
       );
     case 'walk':
       return views.walk === null ? (

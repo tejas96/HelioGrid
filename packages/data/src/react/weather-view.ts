@@ -1,5 +1,5 @@
 import type { WeatherFact, WeatherFactKey } from '@heliogrid/contracts';
-import type { CodeWindBand, ModelPoint, Read, WindWay } from '@heliogrid/domain';
+import type { CodeWindBand, ModelPoint, Read, SightAt, WindWay } from '@heliogrid/domain';
 
 /**
  * The weather view of the Structure step (`T-M05-005`): one chip a fact, each with one
@@ -110,6 +110,8 @@ export interface RainShown {
   /** The wettest day on them; `null` while that day is not known. */
   readonly litres: number | null;
   readonly drains: number;
+  /** A tap on a slab's floor sets a drain there: an editor, with a slab among the roofs. */
+  readonly tapDrains: boolean;
 }
 
 /** Heat on the longest bar. */
@@ -131,6 +133,10 @@ export interface WeatherMoves {
   readonly close: () => void;
   /** A factory, a chemical plant or a power plant within 1 km: asked once, kept for the engineer. */
   readonly factory: (yes: boolean) => void;
+  /** *Engineer's list* (`W08`): the list where every fact of the place stands. */
+  readonly engineer: () => void;
+  /** A tap on the map while Rain shows: on a slab's floor it sets a drain, `true`; else `false`. */
+  readonly tapAt: (sight: SightAt) => boolean;
 }
 
 export interface WeatherScreen {

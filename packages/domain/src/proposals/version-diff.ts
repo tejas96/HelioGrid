@@ -1,5 +1,5 @@
+import { sameContent } from '../format/same-content';
 import type { MinorUnits } from '../money/minor-units';
-import { sameContent } from '../tenancy/settings-page';
 import type { ComponentCategory } from './component-category';
 import type { ProposalVersionSnapshot } from './snapshot';
 import { PROPOSAL_PAGES, type ProposalPage } from './steps';

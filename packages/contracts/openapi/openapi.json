@@ -265556,16 +265556,13 @@
                                     ],
                                     "additionalProperties": true
                                   },
-                                  "restraint": {
-                                    "type": "string",
-                                    "format": "uuid"
-                                  },
                                   "wires": {
                                     "type": "array",
                                     "items": {
                                       "type": "string",
                                       "format": "uuid"
                                     },
+                                    "minItems": 1,
                                     "maxItems": 19
                                   },
                                   "joins": {
@@ -265695,6 +265692,12 @@
                                 "additionalProperties": true
                               },
                               "maxItems": 99
+                            },
+                            "walkLater": {
+                              "type": "boolean",
+                              "enum": [
+                                true
+                              ]
                             },
                             "pergolas": {
                               "type": "array",
@@ -272214,16 +272217,13 @@
                                   ],
                                   "additionalProperties": true
                                 },
-                                "restraint": {
-                                  "type": "string",
-                                  "format": "uuid"
-                                },
                                 "wires": {
                                   "type": "array",
                                   "items": {
                                     "type": "string",
                                     "format": "uuid"
                                   },
+                                  "minItems": 1,
                                   "maxItems": 19
                                 },
                                 "joins": {
@@ -272353,6 +272353,12 @@
                               "additionalProperties": true
                             },
                             "maxItems": 99
+                          },
+                          "walkLater": {
+                            "type": "boolean",
+                            "enum": [
+                              true
+                            ]
                           },
                           "pergolas": {
                             "type": "array",

@@ -30,6 +30,28 @@ export function ringBox(ring: readonly GroundPoint[], marginM = 0): GroundBox {
   };
 }
 
+/** Each set of points' box, worked out once: a design's corners are never changed in place. */
+const KEPT_BOXES = new WeakMap<readonly GroundPoint[], GroundBox>();
+
+/** The box round a set of points, kept by the points: the same set asked again costs nothing. */
+export function keptBox(points: readonly GroundPoint[]): GroundBox {
+  const known = KEPT_BOXES.get(points);
+  if (known !== undefined) return known;
+  let west = Number.POSITIVE_INFINITY;
+  let east = Number.NEGATIVE_INFINITY;
+  let south = Number.POSITIVE_INFINITY;
+  let north = Number.NEGATIVE_INFINITY;
+  for (const point of points) {
+    west = Math.min(west, point.east);
+    east = Math.max(east, point.east);
+    south = Math.min(south, point.north);
+    north = Math.max(north, point.north);
+  }
+  const box = { west, east, south, north };
+  KEPT_BOXES.set(points, box);
+  return box;
+}
+
 /** Whether `outer` holds `inner`, give or take `slack` metres on each side. */
 export function boxHolds(outer: GroundBox, inner: GroundBox, slack = 0): boolean {
   return (

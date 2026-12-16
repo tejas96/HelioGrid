@@ -1,12 +1,13 @@
 'use client';
 import type { SteelFloorView, SteelRoofMoves } from '@heliogrid/data/react';
-import { FLOOR_COATS, STEEL_FALL_IN } from '@heliogrid/domain';
+import { FLOOR_COATS, type MeasurementSystem, STEEL_FALL_IN } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, Chip, SegmentedControl, Switch } from '@heliogrid/ui';
-import type { Ref } from 'react';
+import { Fragment, type Ref } from 'react';
 import { fallHeld } from '../hooks/steel-fall-held';
 import { StudioSteelAskNumber } from './StudioSteelAskNumber';
 import { namedOf, person } from './StudioSteelAskParts';
+import { Purlins, Rafters, Ribs } from './StudioSteelAskSheet';
 import { StudioSteelPartFoot } from './StudioSteelPartFoot';
 import { SteelTapButton } from './StudioSteelTaps';
 
@@ -21,6 +22,37 @@ interface FloorFacts {
   readonly floor: SteelFloorView;
   readonly moves: SteelRoofMoves;
   readonly words: StudioCanvasWords;
+  readonly units: MeasurementSystem;
+}
+
+/**
+ * What this roof is asked, as the roof table gives it: a slab's fall, marks, layer and slab; else a
+ * sheet's purlins and ribs, a seam roof's seams, a tiled roof's rafters — the card's own questions,
+ * said here of this roof alone.
+ */
+function RoofRows(facts: FloorFacts) {
+  const { floor, moves, words, units } = facts;
+  const said = { ask: { floor: floor.floor, starts: floor.starts }, words, units };
+  const own = { ...said, moves: { ...moves, answer: moves.floorSaid } };
+  return floor.asks.map((ask) => {
+    switch (ask) {
+      case 'slab':
+        return (
+          <Fragment key={ask}>
+            <FallRows {...facts} />
+            <LayerRow {...facts} />
+            <SlabRows {...facts} />
+          </Fragment>
+        );
+      case 'purlins':
+        return <Purlins key={ask} {...own} />;
+      case 'ribs':
+      case 'seams':
+        return <Ribs key={ask} {...own} seams={ask === 'seams'} />;
+      default:
+        return <Rafters key={ask} {...own} />;
+    }
+  });
 }
 
 /** How the floor falls: level until set, then 1 in N toward the drains or an arrow turned (`E32`). */
@@ -76,7 +108,7 @@ function FallRows({ floor, moves, words }: FloorFacts) {
           step={WAY_STEP_DEG}
           unit="°"
           digits={0}
-          shownAs={(deg) => `${Math.round(deg)}°`}
+          shownAs={own.wayFacing}
           onLive={(deg) => fallHeld.set(deg === null ? null : { roof: floor.roof, deg })}
           onSet={(deg) => moves.floorSaid({ fallTo: { deg } })}
         />
@@ -104,7 +136,7 @@ function FallRows({ floor, moves, words }: FloorFacts) {
 }
 
 /** The layer on the slab a material has: a garden's soil, tile and screed, a coba; `null` with none. */
-function layerOf({ floor, words }: Omit<FloorFacts, 'moves'>) {
+function layerOf({ floor, words }: Pick<FloorFacts, 'floor' | 'words'>) {
   const said = words.steel.roofs.sheets;
   const now = floor.floor;
   if (floor.material === 'roof_garden') {
@@ -241,9 +273,7 @@ export function StudioSteelFloor({
               ))}
             </div>
           ) : null}
-          <FallRows {...facts} />
-          <LayerRow {...facts} />
-          <SlabRows {...facts} />
+          <RoofRows {...facts} />
         </div>
         <StudioSteelPartFoot kind="ask" {...{ canUndo, words, onUndo, onDone }} />
       </div>

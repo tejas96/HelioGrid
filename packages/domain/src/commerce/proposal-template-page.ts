@@ -1,10 +1,6 @@
+import { sameContent } from '../format/same-content';
 import { termsFitTheirPages } from '../proposals/terms-pages';
-import {
-  type SettingsLastSave,
-  type SettingsStanding,
-  sameContent,
-  standingOf,
-} from '../tenancy/settings-page';
+import { type SettingsLastSave, type SettingsStanding, standingOf } from '../tenancy/settings-page';
 import type { DocumentDefaults, ProposalTemplateSettings } from './effective-settings';
 import {
   DEFAULT_SECTIONS_INCLUDED,

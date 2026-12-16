@@ -1,54 +1,6 @@
 /* The Structure step's views of the steel (`T-M05-005`): Parts (`P01`, `P03`, `E35`), the leg plan
    (`P04`), how it is built (`P06`), the walk (`P07`) and what the customer sees (`P08`). */
 
-/* Parts: the figures at the top, each big over what it is. */
-.hg-steel-figures {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-3) var(--sp-4);
-}
-
-.hg-steel-figures[data-priced="true"] {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.hg-steel-figure {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-0-5);
-  min-inline-size: 0;
-  font-size: var(--fs-caption);
-  line-height: 1.35;
-  color: var(--text-secondary);
-}
-
-.hg-steel-figure > b {
-  font-family: var(--font-display);
-  font-size: var(--fs-card-title);
-  font-weight: var(--fw-regular);
-  font-variant-numeric: tabular-nums;
-  line-height: 1.2;
-  color: var(--text-primary);
-  white-space: nowrap;
-}
-
-/* No price here, and why: a quiet line with its glyph, never a figure. */
-.hg-steel-figure[data-quiet="true"] {
-  flex-direction: row;
-  align-items: flex-start;
-  gap: var(--sp-2);
-}
-
-.hg-steel-figure-said {
-  display: flex;
-  flex-direction: column;
-}
-
-.hg-steel-figure-word {
-  font-weight: var(--fw-medium);
-  color: var(--text-primary);
-}
-
 .hg-steel-parts-group {
   display: flex;
   flex-direction: column;
@@ -289,10 +241,5 @@
 @media (width < 968px) {
   .hg-panels-card.hg-steel-pill {
     max-inline-size: 100%;
-  }
-
-  .hg-steel-figures[data-priced="true"] {
-    grid-template-columns: repeat(4, minmax(0, auto));
-    gap: var(--sp-3);
   }
 }

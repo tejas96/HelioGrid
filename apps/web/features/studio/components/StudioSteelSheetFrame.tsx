@@ -42,10 +42,11 @@ export function SheetChoice({
 }
 
 /**
- * A sheet that changes the steel by hand (`T-M05-005`, §13, `M09`, `M11`, `M12`, `E03`, `E12`): its
+ * A sheet that changes the steel by hand (`T-M05-005`, `M09`, `M11`, `M12`, `E03`, `E12`): its
  * title, its body that scrolls inside, the switch pinned above *Undo* and a blue *Done*. It has no ×:
  * each change stands at once, *Undo* takes it back, *Done* closes. `part` names the switch's first
- * choice: this joint, this foot.
+ * choice: this joint, this foot. A reader who may only look (`E09`) gets no switch, no *Undo* and no
+ * *Done*: the sheet only says, and × closes it.
  */
 export function StudioSteelSheetFrame({
   name,
@@ -82,8 +83,8 @@ export function StudioSteelSheetFrame({
   const { moves } = studio.steel.hand;
   const scopeWords = {
     ...hand,
-    scope: (one: PartScope, rows: number, keep: number): TranslatedText =>
-      one === 'part' && part !== undefined ? part : hand.scope(one, rows, keep),
+    scope: (one: PartScope, rows: number): TranslatedText =>
+      one === 'part' && part !== undefined ? part : hand.scope(one, rows),
   };
   const editable = studio.editing.kind === 'editor';
   return (
@@ -104,6 +105,12 @@ export function StudioSteelSheetFrame({
             <span className="hg-panels-title">{title}</span>
             {sub == null ? null : <span className="hg-steel-hand-sub">{sub}</span>}
           </span>
+          {/* A reader who may only look changes nothing here: × closes, as it closes what only says. */}
+          {editable ? null : (
+            <IconButton label={words.closeCard} variant="ghost" onClick={studio.steel.moves.close}>
+              <ShellGlyph name="close" size="md" />
+            </IconButton>
+          )}
         </div>
         <div className="hg-steel-leg-body">{children}</div>
         {scope === null || !editable ? null : (
@@ -116,15 +123,16 @@ export function StudioSteelSheetFrame({
             onScope={moves.scope}
           />
         )}
-        <StudioSteelPartFoot
-          canUndo={studio.canUndo}
-          words={words}
-          undo={editable}
-          said={said == null ? null : <span className="hg-steel-hand-said">{said}</span>}
-          extra={extra}
-          onUndo={studio.moves.undo}
-          onDone={studio.steel.moves.close}
-        />
+        {editable ? (
+          <StudioSteelPartFoot
+            canUndo={studio.canUndo}
+            words={words}
+            said={said == null ? null : <span className="hg-steel-hand-said">{said}</span>}
+            extra={extra}
+            onUndo={studio.moves.undo}
+            onDone={studio.steel.moves.close}
+          />
+        ) : null}
       </div>
     </section>
   );

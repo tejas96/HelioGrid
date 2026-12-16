@@ -12,10 +12,10 @@ import {
 
 /**
  * What changed under the steel while the Structure step was away (`T-M05-005`). Each row
- * keeps `laid`, a short sum of its panels: a row whose panels give another sum changed while a person
- * worked in another step, on another phone, or on an older app. The step names every such row once, in
- * one note; *Show* or × writes the new sums in one save, so the note never comes again, on any device.
- * The amber dot in the step list counts the same rows.
+ * keeps `laid`, a short sum of its panels and where they stand: a row whose panels give another sum
+ * changed, or was moved, while a person worked in another step or on another phone. The step names
+ * every such row once, in one note; *Show* or × writes the new sums in one save, so the note never
+ * comes again, on any device. The amber dot in the step list counts the same rows.
  */
 
 /**
@@ -31,18 +31,21 @@ export interface SteelAway {
    * their steel is new.
    */
   readonly fresh: readonly string[];
-  /** Rows a hand changed whose panels changed with nothing asked: a page of an older app. */
-  readonly older: readonly string[];
+  /**
+   * Rows a hand changed whose panels moved or changed with nothing asked — no line the hand placed was
+   * lost, else the change asked first: what the hand made stands, and its legs are worth a look.
+   */
+  readonly kept: readonly string[];
   /** Rows a hand changed whose panels are gone, by the panel row they stood under. */
   readonly gone: readonly string[];
 }
 
-export const NO_STEEL_AWAY: SteelAway = { fresh: [], older: [], gone: [] };
+export const NO_STEEL_AWAY: SteelAway = { fresh: [], kept: [], gone: [] };
 
 /** What the note names, by each row's number among the design's rows, from 1; rows gone are counted. */
 export interface SteelAwayNumbers {
   readonly fresh: readonly number[];
-  readonly older: readonly number[];
+  readonly kept: readonly number[];
   readonly gone: number;
 }
 
@@ -50,12 +53,12 @@ export interface SteelAwayNumbers {
 export function steelAwayNumbered(document: StudioDocument, away: SteelAway): SteelAwayNumbers {
   const order = new Map(panelsOf(document).rows.map((row, at) => [row.id, at + 1]));
   const numbers = (ids: readonly string[]) => ids.map((id) => order.get(id) ?? 0);
-  return { fresh: numbers(away.fresh), older: numbers(away.older), gone: away.gone.length };
+  return { fresh: numbers(away.fresh), kept: numbers(away.kept), gone: away.gone.length };
 }
 
 /** How many rows the note names: the amber dot's number. */
-export const steelAwayCount = ({ fresh, older, gone }: SteelAway): number =>
-  fresh.length + older.length + gone.length;
+export const steelAwayCount = ({ fresh, kept, gone }: SteelAway): number =>
+  fresh.length + kept.length + gone.length;
 
 /** The key rows share a frame by on one roof: the roof and how the row is held. */
 const placeKey = (row: Pick<PanelRow, 'on' | 'hold'>) => `${row.on}|${row.hold}`;
@@ -84,7 +87,7 @@ function framesByPlace(steel: StudioSteel, rows: readonly PanelRow[]) {
   return (row: PanelRow): SteelFrameId | null => most.get(placeKey(row)) ?? null;
 }
 
-/** The rows a design's steel has, by panel row id; `null` with no steel chosen yet. */
+/** The design's steel; `null` while it has no rows (none chosen, or only answers kept). */
 const steelOf = (document: StudioDocument): StudioSteel | null =>
   document.steel === undefined || document.steel.rows.length === 0 ? null : document.steel;
 
@@ -97,7 +100,7 @@ export function steelAwayOf(document: StudioDocument): SteelAway {
   const own = new Map(steel.rows.map((row) => [row.row, row]));
   const frameFor = framesByPlace(steel, rows);
   const fresh: string[] = [];
-  const older: string[] = [];
+  const kept: string[] = [];
   for (const row of rows) {
     const mine = own.get(row.id);
     if (mine === undefined) {
@@ -105,14 +108,14 @@ export function steelAwayOf(document: StudioDocument): SteelAway {
       continue;
     }
     if (mine.laid === laidOf(row, specOf.get(row.kind))) continue;
-    if (mine.hand !== undefined && mine.laid !== STEEL_LAID_NEW) older.push(row.id);
+    if (mine.hand !== undefined && mine.laid !== STEEL_LAID_NEW) kept.push(row.id);
     else fresh.push(row.id);
   }
   const standing = new Set(rows.map((row) => row.id));
   const gone = steel.rows
     .filter((row) => row.hand !== undefined && !standing.has(row.row))
     .map((row) => row.row);
-  return fresh.length + older.length + gone.length === 0 ? NO_STEEL_AWAY : { fresh, older, gone };
+  return fresh.length + kept.length + gone.length === 0 ? NO_STEEL_AWAY : { fresh, kept, gone };
 }
 
 /** New steel rows for panel rows `wanted` keeps that have none: each on its roof and hold's frame. */

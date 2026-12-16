@@ -7,6 +7,7 @@ import {
 import type { RefObject } from 'react';
 import { sheetCardOf } from './StudioSheetFit';
 import { awayAtFoot } from './StudioSteelAway';
+import { moreAtFoot } from './StudioSteelMore';
 import { walkLineAtFoot } from './StudioSteelWalkLine';
 
 /** The picked thing's sheet is open: it holds the foot as a roof's sheet does (`T-M05-003`). */
@@ -26,13 +27,16 @@ export function studioOpenNow(studio: StudioScreen, phone: boolean) {
     panelsOpen:
       studio.panels.footOpen ||
       (phone && studio.panels.besideOpen) ||
-      // What the Structure step opens at its foot (the card, More, a sheet) stands in the bar's place,
-      // and the bar hides; so does a phone's walkway rail line, or the note of what changed while away.
+      // What the Structure step opens at its foot (the card, a sheet) stands in the bar's place, and the
+      // bar hides; so do a phone's More, its walkway rail line, or the note of what changed while away.
+      // A laptop opens More over the bar, which stays.
       (studio.step === 'structure' &&
         (studio.steel.footOpen ||
+          moreAtFoot(studio.steel, phone) ||
           walkLineAtFoot(studio.steel, phone) ||
           awayAtFoot(studio.steel, phone))) ||
-      // A question about steel changed by hand holds the foot in any step (`E33`).
+      // A held question — steel changed by hand, or a panel over a walkway — holds the foot in any
+      // step (`E33`).
       studio.steelAsk !== null,
   });
 }

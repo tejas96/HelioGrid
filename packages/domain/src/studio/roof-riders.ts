@@ -7,7 +7,7 @@ import { panelPoints } from './panel-places';
 import { panelsRiding, panelsSizedWith, panelsTidied } from './panels-ride';
 import { pastReach } from './roof-check';
 import { steelPoints } from './steel-places';
-import { steelRiding, steelSizedWith } from './steel-ride';
+import { steelKeptInStep, steelRiding, steelSizedWith } from './steel-ride';
 import { steelTidied } from './steel-tidied';
 
 /**
@@ -49,7 +49,7 @@ export function ridersSizedWith(
     roofs,
     scaled,
   );
-  return steelSizedWith(panels, roofs, scaled);
+  return steelKeptInStep(document, steelSizedWith(panels, roofs, scaled));
 }
 
 /** Whether a thing, a panel or a place of the steel stands past the site's reach, where no save takes it. */

@@ -1,16 +1,21 @@
+import type { SteelLegsAre, SteelStormUnknown } from '@heliogrid/domain';
 import type { Translator } from '../runtime';
 
 type T = Translator['t'];
 
 /**
  * The Structure step's card while something is not in yet, and the card over steel that stands
- * (`T-M05-005`): the storm facts still read or not read, a frame the maker could not make, why the yes
- * waits, *As now* and the legs before and after, and the company's makers still read. Figures come in
- * the reader's format; never a word that says strong, safe, enough or passed.
+ * (`T-M05-005`): the storm facts still read, not read or not known, a frame the maker could not make,
+ * why the yes waits, *As now*, *Fewer legs* and the legs before and after, the company's frames and
+ * makers still read or not read. Figures come in the reader's format; never a word that says strong,
+ * safe, enough or passed.
  */
 const STORM = {
   asking: /*i18n*/ { id: 'Reading the storms here. Block feet start plain until then.' },
   failed: /*i18n*/ { id: 'The storms here could not be read. Block feet start plain.' },
+  unknown: /*i18n*/ {
+    id: '{fact, select, district {The site has no district, so its code wind is not known} wind {The code wind here is not known} other {Cyclones near here are not known}}. Block feet start plain.',
+  },
 } as const;
 
 const MADE = {
@@ -20,6 +25,7 @@ const MADE = {
 
 const OWN = {
   past: /*i18n*/ { id: 'Goes past a signed limit' },
+  failed: /*i18n*/ { id: 'Your company’s frames could not be read. Only ready frames show.' },
 } as const;
 
 const CHANGE = {
@@ -30,6 +36,14 @@ const CHANGE = {
     id: '{count, plural, one {Change {from} to # leg} other {Change {from} to # legs}}',
   },
   now: /*i18n*/ { id: 'Now' },
+  fewer: /*i18n*/ { id: 'Fewer legs' },
+  more: /*i18n*/ { id: 'More legs' },
+  apart: /*i18n*/ { id: 'Legs {spacing} apart' },
+  fewest: /*i18n*/ { id: 'Already the fewest legs' },
+  same: /*i18n*/ { id: 'Nothing to change' },
+  back: /*i18n*/ {
+    id: '{count, plural, one {Take back # row} other {Take back # rows}}',
+  },
 } as const;
 
 const MAKERS = {
@@ -44,10 +58,14 @@ const MAKERS = {
 export function studioSteelCardWords(t: T) {
   return {
     storm: (failed: boolean) => t(failed ? STORM.failed : STORM.asking),
+    /** The weather is in, and a storm fact the feet start from is not known: which one. */
+    stormUnknown: (fact: SteelStormUnknown) => t(STORM.unknown, { fact }),
     tileFailed: t(MADE.tile),
     yesWaits: t(MADE.yesWaits),
     /** A company frame's tile where the roof goes past a limit its signer named. */
     ownPast: t(OWN.past),
+    /** The company's own frames could not be read: the lines show ready frames alone. */
+    ownsFailed: t(OWN.failed),
     change: {
       title: t(CHANGE.title),
       asNow: t(CHANGE.asNow),
@@ -56,6 +74,25 @@ export function studioSteelCardWords(t: T) {
       /** "Change 64 to 56 legs": `from` already in the reader's format. */
       legs: (from: string, count: number) => t(CHANGE.legs, { from, count }),
       now: t(CHANGE.now),
+      /**
+       * The steel as now with its legs moved apart, named by its legs against now: fewer, more, or as many
+       * at another spacing (`spacing` already in the reader's units).
+       */
+      respaced: (legs: SteelLegsAre, spacing: string) =>
+        legs === 'fewer'
+          ? t(CHANGE.fewer)
+          : legs === 'more'
+            ? t(CHANGE.more)
+            : t(CHANGE.apart, { spacing }),
+      /** *Fewer legs* at the most before a sag rod moves no leg. */
+      fewest: t(CHANGE.fewest),
+      /**
+       * The yes on *As now* when nothing would change: it waits. Also under *Fewer legs* where the
+       * spacing set makes the steel as it stands.
+       */
+      same: t(CHANGE.same),
+      /** The yes on *As now* with the rows changed by hand let go. */
+      back: (count: number) => t(CHANGE.back, { count }),
     },
     makers: {
       reading: t(MAKERS.reading),

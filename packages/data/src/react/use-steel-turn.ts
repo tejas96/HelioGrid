@@ -1,6 +1,8 @@
 'use client';
 import {
   filledCells,
+  kwOfPanels,
+  kwpShown,
   type PanelKind,
   type PanelRow,
   type PanelSetup,
@@ -105,8 +107,9 @@ export function useSteelTurn<Card extends TurnCard>(input: {
   const view = useMemo((): SteelTurnedView | null => {
     if (turning === null || read === null) return null;
     if (typeof read === 'string') return read;
+    // Sized as the Panels step sizes a layout, and shown to its one decimal.
     const watt = turning.kind.spec.watt;
-    return { panels: count, kwp: watt == null ? null : (watt * count) / 1_000 };
+    return { panels: count, kwp: watt == null ? null : kwpShown(kwOfPanels(count, watt)) };
   }, [turning, read, count]);
   const card = useCardTurned(input.card, view);
   const turn = () => {
@@ -115,27 +118,33 @@ export function useSteelTurn<Card extends TurnCard>(input: {
       const offered = rowsOffered(laid, count, turning.kind.spec).map(
         (row): PanelRow => ({ ...row, id: aKey(), kind: turning.kind.id }),
       );
-      return offered.length === 0 ? null : panelsLaidOn(now, laidOf(now, turning, offered));
+      // None fits turned: nothing to lay (the yes waits while the count is 0).
+      return offered.length === 0 ? now : panelsLaidOn(now, laidOf(now, turning, offered));
     });
   };
   return { card, turn, again: layouts.retry };
 }
 
-/** What the turn reads of the card: its turning line's rows, and where the turned count goes. */
+/** What the turn reads of the card: its yes, its turning line's rows, and where the turned count goes. */
 interface TurnCard {
+  readonly ready: boolean;
   readonly turn: {
     readonly rows: readonly string[];
     readonly turned: SteelTurnedView | null;
   } | null;
 }
 
-/** The card with its turning line's turned count in; the same card while there is none. */
+/**
+ * The card with its turning line's turned count in; the same card while no line turns. Its yes turns the
+ * panels only once the turned count is in and lays at least one.
+ */
 function useCardTurned<Card extends TurnCard>(
   card: Card | null,
   turned: SteelTurnedView | null,
 ): Card | null {
   return useMemo(() => {
-    if (card === null || card.turn === null || turned === null) return card;
-    return { ...card, turn: { ...card.turn, turned } };
+    if (card === null || card.turn === null) return card;
+    const lays = turned !== null && typeof turned === 'object' && turned.panels > 0;
+    return { ...card, ready: card.ready && lays, turn: { ...card.turn, turned } };
   }, [card, turned]);
 }

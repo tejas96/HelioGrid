@@ -7,6 +7,7 @@ import type { ShellGlyphName } from '../AppShell/AppShell.types';
 import { ShellGlyph } from '../AppShell/ShellGlyph';
 import { renderProvenance } from '../Provenance';
 import type { SliderProps } from './Slider.types';
+import { KNOB_HALF_PX, SliderTicks, underKnob } from './SliderTicks';
 import {
   clampToRange,
   fillPercent,
@@ -23,13 +24,6 @@ interface WebSliderProps extends SliderProps {
   className?: string;
   style?: CSSProperties;
 }
-
-/** Half the knob's width (`Slider.css`, the thumb's 22px): its centre's inset at either end. */
-const KNOB_HALF_PX = 11;
-
-/** Where the knob's middle stands for a share of the range: a tick, its word and the mark stand there too. */
-const underKnob = (percent: number) =>
-  `calc(${KNOB_HALF_PX}px + (100% - ${2 * KNOB_HALF_PX}px) * ${percent / 100})`;
 
 interface StepButtonProps {
   disabled: boolean;
@@ -55,8 +49,10 @@ function StepButton({ disabled, glyph, label, onPress }: StepButtonProps) {
 
 /**
  * Slider with stepper buttons. The step-wide law (MS3-27): a drag reports live via `onInput` and
- * commits exactly once via `onCommit`, so one drag is one undo entry. A component with a single
- * callback forces every studio screen to invent its own debounce, and they diverge.
+ * commits exactly once via `onCommit`, so one drag is one undo entry. A key let go or a focus leaving
+ * that moved nothing commits nothing: a slider the keyboard only passes through (or a part that opens
+ * on it) never saves its value snapped to the step. A component with a single callback forces every
+ * studio screen to invent its own debounce, and they diverge.
  */
 export function Slider({
   value = 0,
@@ -247,8 +243,12 @@ export function Slider({
             disabled={disabled}
             aria-valuetext={shown}
             onChange={(event) => live(Number(event.target.value))}
-            onKeyUp={(event) => commit(Number(event.currentTarget.value))}
-            onBlur={(event) => commit(Number(event.currentTarget.value))}
+            onKeyUp={(event) => {
+              if (held.holding()) commit(Number(event.currentTarget.value));
+            }}
+            onBlur={(event) => {
+              if (held.holding()) commit(Number(event.currentTarget.value));
+            }}
           />
         </div>
         {steppers ? (
@@ -259,19 +259,7 @@ export function Slider({
             onPress={() => press(1)}
           />
         ) : null}
-        {named.length === 0 ? null : (
-          <div className="hg-slider-ticks" aria-hidden="true">
-            {named.map(({ tick, percent: at }) => (
-              <span
-                key={tick.value}
-                className="hg-slider-tick-word"
-                style={{ left: underKnob(at) }}
-              >
-                {tick.label}
-              </span>
-            ))}
-          </div>
-        )}
+        {named.length === 0 ? null : <SliderTicks named={named} />}
       </div>
       {provenanceNode === null ? null : (
         <div className="hg-slider-provenance">{provenanceNode}</div>

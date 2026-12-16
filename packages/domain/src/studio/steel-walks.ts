@@ -1,4 +1,6 @@
 // The walkways of the Structure step (`T-M05-005`) reach the index through this one.
+
+export { clearAt as walkClearAt, type LaneRoom } from './steel-walks-clear';
 export * from './steel-walks-count';
 export * from './steel-walks-covered';
 export * from './steel-walks-drafts';
@@ -6,8 +8,6 @@ export * from './steel-walks-edit';
 export * from './steel-walks-faults';
 export * from './steel-walks-kinds';
 export {
-  clearAt as walkClearAt,
-  type LaneRoom,
   routeOf as walkRouteOf,
   rowLanesOf as walkLanesFor,
   type WalkLane,

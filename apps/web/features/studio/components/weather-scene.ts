@@ -122,6 +122,37 @@ export function petalsOf({ middle, reachM, rose }: WeatherDrawn, picked: boolean
   return geometryOf(points);
 }
 
+/**
+ * How far from the roofs' middle the weather draws round them: the wind's longest petal to its outer
+ * corner (`W01`), or where a storm's arrows start (`W02`); 0 for a chip that draws nothing round them.
+ * The camera keeps all of it in the room over the caption.
+ */
+export function weatherRoundM({ on, reachM, rose }: WeatherDrawn): number {
+  if (on === 'wind' && rose !== null) {
+    const most = Math.max(0, ...rose.sides.map((side) => side.share));
+    return Math.hypot(reachM * (1 + PETAL.least + most * PETAL.perShare), reachM * PETAL.outer);
+  }
+  return on === 'storms' ? reachM * STORM.from : 0;
+}
+
+/** Points round the ring the camera frames, on a circle drawn round it. */
+const ROUND_POINTS = 16;
+
+/** Points on a circle round all the weather draws round the roofs, at their top; none for no ring. */
+export function weatherRoundTops(
+  drawn: WeatherDrawn,
+): readonly { readonly east: number; readonly north: number; readonly upM: number }[] {
+  const roundM = weatherRoundM(drawn);
+  if (roundM === 0) return [];
+  // Each point stands out far enough that the lines between them pass round the circle.
+  const outM = roundM / Math.cos(Math.PI / ROUND_POINTS);
+  const { middle } = drawn;
+  return Array.from({ length: ROUND_POINTS }, (_, i) => {
+    const [e, n] = wayOf((i * FULL_TURN_DEG) / ROUND_POINTS);
+    return { east: middle.east + e * outM, north: middle.north + n * outM, upM: middle.up };
+  });
+}
+
 /** A four-cornered piece as two triangles. */
 const quadOf = ([a, b, c, d]: readonly Point3[]): number[] =>
   a === undefined || b === undefined || c === undefined || d === undefined

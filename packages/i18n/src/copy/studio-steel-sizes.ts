@@ -65,6 +65,7 @@ const TYPED = {
   rangeShort: /*i18n*/ { id: '{min} to {max}' },
   auto: /*i18n*/ { id: 'Back to automatic' },
   notLength: /*i18n*/ { id: 'Type a length from {min} to {max}' },
+  done: /*i18n*/ { id: 'Done' },
   feet: /*i18n*/ { id: 'Feet mark' },
   inches: /*i18n*/ { id: 'Inches mark' },
 } as const;
@@ -112,6 +113,8 @@ export function studioSteelSizesWords(t: T) {
       t(short ? TYPED.rangeShort : TYPED.range, { min, max }),
     auto: t(TYPED.auto),
     notLength: (min: string, max: string) => t(TYPED.notLength, { min, max }),
+    /** Beside the box while the phone's keyboard is up: keeps what was typed, and the keyboard goes. */
+    done: t(TYPED.done),
     feet: t(TYPED.feet),
     inches: t(TYPED.inches),
   };

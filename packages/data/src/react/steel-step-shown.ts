@@ -1,17 +1,19 @@
 import {
   CARD_FRAMES,
   type CardFrame,
+  type SteelCardNote,
+  type SteelNoteSet,
   type SteelStepState,
   type StructureFoot,
   type StudioDocument,
   type StudioSteel,
   steelCardStands,
+  steelNoteIsSet,
 } from '@heliogrid/domain';
 import { STEEL_SPOT_KINDS, type SteelSpotKind } from '@heliogrid/domain/studio-kernel';
-import { type CardInput, PICKED, steelCardOf } from './steel-card-of';
+import { PICKED } from './steel-card-keys';
+import { type CardInput, steelCardOf } from './steel-card-of';
 import { NO_STEEL_DRAWN, type SpotFamily, type SteelDrawn } from './steel-drawn';
-import { steelLengthOf } from './steel-number-of';
-import type { SteelChangeView } from './steel-roofs-view';
 import type { SteelFootHeld, SteelSaid, SteelScreen } from './steel-screen-view';
 import { panelsIn, steelBarOf } from './steel-shown';
 import { type StepSteels, steelChosen } from './use-steel-made';
@@ -47,15 +49,33 @@ export interface SteelNow {
   readonly waiting: boolean;
 }
 
-/** How the first steel stands: the card's picks together, or the design's own. */
+/**
+ * The card's own steel failed, and so did every other steel on it: no frame is left that could be
+ * picked instead. Only then does the failure stand in the card's place; else the card stays, the failed
+ * frame says so and the yes waits with *Try again*.
+ */
+function cardStuck({ offers, answers, coming }: StepSteels): boolean {
+  if (offers === null || offers.size === 0) return false;
+  const own = answers.has('steel') || coming.has('steel') ? ['steel'] : [];
+  return [...offers.keys(), ...own].every((key) => answers.get(key) === 'failed');
+}
+
+/**
+ * How the first steel stands: the card's picks together, or the design's own. While a newer ask of the
+ * card is made — its legs apart changed, a frame picked — the steel drawn before stands, so the card
+ * keeps its place until the new numbers come, never going blank or making the camera move; its figures
+ * say they are worked out meanwhile.
+ */
 export function steelNowOf(steels: StepSteels, cardShown: boolean): SteelNow {
   const primary = cardShown ? (steels.offers?.has(PICKED) === true ? PICKED : null) : 'steel';
   const got = primary === null ? undefined : steels.answers.get(primary);
-  const primaryIn = steels.fresh && got !== undefined;
+  const primaryIn = primary !== null && !steels.coming.has(primary) && got !== undefined;
+  const before = primary === null ? undefined : steels.drawn.get(primary);
+  const standing = !primaryIn && before !== undefined && before !== 'failed';
   return {
     primaryIn,
-    cardIn: primaryIn || (steels.offers !== null && primary === null),
-    failed: primaryIn && got === 'failed',
+    cardIn: primaryIn || standing || (steels.offers !== null && primary === null),
+    failed: cardShown ? cardStuck(steels) : primaryIn && got === 'failed',
     waiting: steels.asking && primary !== null && !primaryIn,
   };
 }
@@ -75,8 +95,9 @@ export function steelSaidOf(facts: {
   // With steel chosen the failure stays said: the steel is in the design, and going on without it is
   // no way out. Before any is chosen, *Go on without* puts it aside.
   const chosen = steelChosen(document);
-  if (now.failed && (chosen || !facts.declined)) return { kind: 'failed', chosen };
-  if (facts.cardShown && !now.primaryIn) return facts.making ? { kind: 'making' } : null;
+  if (now.failed && (chosen || !facts.declined))
+    return { kind: 'failed', chosen, card: facts.cardShown };
+  if (facts.cardShown && !now.cardIn) return facts.making ? { kind: 'making' } : null;
   if (steelChosen(document) || facts.cardShown) return null;
   return { kind: 'none', panels: panelsIn(document) };
 }
@@ -100,6 +121,10 @@ type HeldFrom = Pick<
   | 'follow'
 >;
 
+/** The kinds of notes a person answers, among those shown: each has its *Set it*. */
+const notesSetOf = (notes: readonly SteelCardNote[]): readonly SteelNoteSet[] =>
+  notes.flatMap((note) => (steelNoteIsSet(note.kind) ? [note.kind] : []));
+
 /** A part that holds the foot when its view is there; `null` while it is not. */
 const heldIf = (shown: boolean, held: SteelFootHeld): SteelFootHeld | null => (shown ? held : null);
 
@@ -112,7 +137,7 @@ function openHeld(screen: HeldFrom, foot: StructureFoot): SteelFootHeld | null {
     case 'more':
       return { kind: 'more' };
     case 'notes':
-      return notes === null ? null : { kind: 'notes', notes };
+      return notes === null ? null : { kind: 'notes', notes, sets: notesSetOf(notes) };
     // A picked part's pill stands in the bar's own place: it holds no foot.
     case 'part':
       return null;
@@ -170,11 +195,15 @@ function openHeld(screen: HeldFrom, foot: StructureFoot): SteelFootHeld | null {
 /**
  * What holds the step's foot now: the part opened over it, else what stands there by itself — a slab
  * joint's split or legs that met a thing, the first walkway offer, the card alone, the maker's failure,
- * then on a phone the note of what changed while away and a rail the rule asks. `null`: the bar.
+ * then on a phone the note of what changed while away and a rail the rule asks. `null`: the bar. Every
+ * steel of the card failing holds the foot in the card's place, so the foot is never blank.
  */
 export function steelFootHeldOf(screen: HeldFrom): SteelFootHeld | null {
   const { foot, card, said, walks } = screen;
   if (!screen.here) return null;
+  // Over the card or a question it opened, the failure stands in their place only once no frame on
+  // the card is left to pick: before that the card stays, its failed frame says so, and the yes waits.
+  if (steelCardStands(foot) && said?.kind === 'failed') return { kind: 'failed' };
   if (foot !== null) return openHeld(screen, foot);
   if (screen.hand.split !== null || screen.roofs.feet !== null) {
     return screen.hand.split !== null ? { kind: 'hand' } : { kind: 'roofs' };
@@ -199,46 +228,23 @@ export interface StepShown {
 /** The card, once nothing else is said in its place. */
 export function cardOf(
   { document, steels, said, cardShown, firstIn }: StepShown,
-  card: Omit<CardInput, 'document' | 'offers' | 'figures' | 'failed'>,
+  card: Omit<CardInput, 'document' | 'offers' | 'figures' | 'failed' | 'coming' | 'before'>,
 ) {
-  const { offers, tiles, answers } = steels;
+  const { offers, tiles, answers, coming, before } = steels;
   if (!cardShown || !firstIn || said !== null || offers === null || document === null) return null;
   const failed = new Set([...answers].flatMap(([key, got]) => (got === 'failed' ? [key] : [])));
-  return steelCardOf({ ...card, document, offers, figures: tiles, failed });
+  return steelCardOf({ ...card, document, offers, figures: tiles, failed, coming, before });
 }
 
 /**
- * What the card over steel that stands changes: the steel as it is, the legs apart at most the new one
- * takes, and its legs once made; `null` on the first card.
- */
-export function changeOf(
-  document: StudioDocument | null,
-  steels: StepSteels,
-  spanM: number | null,
-): SteelChangeView | null {
-  const steel = document?.steel;
-  if (document === null || steel === undefined || !steelChosen(document)) return null;
-  const bar = steelBarOf(document, steel, steels.own, false);
-  const now = steel.frames[0]?.spanM.metres ?? 0;
-  const set = spanM === null ? undefined : { metres: spanM, setBy: 'person' as const };
-  return {
-    now: { frame: bar.frame, size: bar.size, kg: bar.kg, legs: bar.legs },
-    legsThen: steels.tiles.get(PICKED)?.legs ?? null,
-    span: { ...steelLengthOf('span', set, now), now },
-  };
-}
-
-/**
- * The bar at rest: the steel there is, with nothing over it. Just after the yes the card's figures of
- * the same picks stand in, quiet, until the design's own steel is made.
+ * The bar at rest: the steel there is, with nothing over it. Just after the yes the answer of the picks
+ * it was chosen as stands in, quiet, until the design's own steel is made.
  */
 export function barOf({ document, steels, said, cardShown }: StepShown) {
   const steel = document?.steel;
   if (document === null || steel === undefined || !steelChosen(document)) return null;
   if (said !== null || cardShown) return null;
-  const coming = !steels.fresh || !steels.answers.has('steel');
-  const figures = steels.own ?? steels.tiles.get(PICKED) ?? null;
-  return steelBarOf(document, steel, figures, coming);
+  return steelBarOf(document, steel, steels.own, steels.coming.has('steel'));
 }
 
 /** The foot's notes: of the card's picks, or of the design's own steel. */
@@ -279,7 +285,7 @@ export function cardFrameOf(steel: StudioSteel): CardFrame | null {
  */
 export function steelDrawnOf(
   here: boolean,
-  answers: StepSteels['answers'],
+  answers: StepSteels['drawn'],
   frame: CardFrame | null,
   cardShown: boolean,
 ): Omit<SteelDrawn, 'weather' | 'walks' | 'zones' | 'lit' | 'taps' | 'rods' | 'fall'> {

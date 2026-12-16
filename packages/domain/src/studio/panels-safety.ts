@@ -8,6 +8,7 @@ import {
   type PanelSafety,
 } from './panels';
 import { panelsOf } from './panels-edit';
+import { cornerAfter, pointInside } from './roof-shape';
 
 /**
  * Safety and free space (`T-M05-004`, S35): the way's least width, rails, lifelines, lightning rods and
@@ -96,21 +97,82 @@ export function safetyRemoved(document: StudioDocument, { kind, id }: SafetyItem
   );
 }
 
+/** A rod with its roof's corners; `null` where either is gone. */
+function rodOnRoof(document: StudioDocument, id: string) {
+  const rod = panelsOf(document).safety.rods.find((one) => one.id === id);
+  const corners = document.roofs.find((roof) => roof.id === rod?.on)?.corners;
+  return rod === undefined || corners === undefined ? null : { rod, corners };
+}
+
 /**
- * A rod on its own foot at another place (`T-M05-005`, `E24`): the Structure step shows and moves it,
- * never onto the frame. The same document where it is gone.
+ * A rod on its own foot at another place on its roof (`T-M05-005`, `E24`): the Structure step shows and
+ * moves it. The same document where it is gone, or where the place lies off its roof's corners.
  */
-export const rodMovedTo = (
+export function rodMovedTo(document: StudioDocument, id: string, at: GroundPoint): StudioDocument {
+  const on = rodOnRoof(document, id);
+  if (on === null || !pointInside(at, on.corners)) return document;
+  return withSafety(document, (safety) => ({
+    ...safety,
+    rods: safety.rods.map((one) => (one.id === id ? { ...one, at: savedPoint(at) } : one)),
+  }));
+}
+
+/**
+ * A rod moved keeps this far inside its roof's edge: a place on the edge itself reads as off the roof,
+ * and the save keeps a place to the centimetre, which may carry it up to 7 mm nearer.
+ */
+const ROD_EDGE_M = 0.02;
+
+/**
+ * How far a rod may go back (≤ 0) and on (≥ 0) along a way, in whole centimetres as the save keeps a
+ * place, and still stand on its roof (`E24`): a drag stops at the roof's edge, never past it. `[0, 0]`
+ * where it is gone or already off.
+ */
+export function rodRoomOf(
   document: StudioDocument,
   id: string,
-  at: GroundPoint,
-): StudioDocument =>
-  panelsOf(document).safety.rods.some((rod) => rod.id === id)
-    ? withSafety(document, (safety) => ({
-        ...safety,
-        rods: safety.rods.map((rod) => (rod.id === id ? { ...rod, at: savedPoint(at) } : rod)),
-      }))
-    : document;
+  way: GroundPoint,
+): readonly [number, number] {
+  const on = rodOnRoof(document, id);
+  const long = Math.hypot(way.east, way.north);
+  if (on === null || long === 0 || !pointInside(on.rod.at, on.corners)) return [0, 0];
+  const [we, wn] = [way.east / long, way.north / long];
+  const { at } = on.rod;
+  let back = Number.NEGATIVE_INFINITY;
+  let ahead = Number.POSITIVE_INFINITY;
+  // Where the way's line crosses each edge: `s` along the way, `t` along the edge.
+  on.corners.forEach((a, i) => {
+    const b = cornerAfter(on.corners, i);
+    const [ee, en] = [b.east - a.east, b.north - a.north];
+    const cross = we * en - wn * ee;
+    if (cross === 0) return;
+    const [de, dn] = [a.east - at.east, a.north - at.north];
+    const s = (de * en - dn * ee) / cross;
+    const t = (de * wn - dn * we) / cross;
+    if (t < 0 || t > 1) return;
+    if (s > 0) ahead = Math.min(ahead, s);
+    else back = Math.max(back, s);
+  });
+  return [
+    Math.min(0, Math.ceil((back + ROD_EDGE_M) * CM) / CM),
+    Math.max(0, Math.floor((ahead - ROD_EDGE_M) * CM) / CM),
+  ];
+}
+
+/**
+ * A rod moved by this much — an arrow's nudge or a drag let go —, as far as its roof lets it: at the
+ * edge it stops there. The same document where it cannot go that way at all.
+ */
+export function rodMovedBy(document: StudioDocument, id: string, by: GroundPoint): StudioDocument {
+  const on = rodOnRoof(document, id);
+  const long = Math.hypot(by.east, by.north);
+  if (on === null || long === 0) return document;
+  const go = Math.min(long, rodRoomOf(document, id, by)[1]);
+  if (go <= 0) return document;
+  const { at } = on.rod;
+  const to = { east: at.east + (by.east / long) * go, north: at.north + (by.north / long) * go };
+  return rodMovedTo(document, id, to);
+}
 
 /** A rail, a lifeline or a rod at another height. */
 export const safetyHeightSet = (

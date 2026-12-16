@@ -119,7 +119,7 @@ export function drawnDraftOf(input: {
   return walkDraftOf({ site, walkway: facts.walkway, use }, roof, points, kind, {
     widthM: start.widthM,
     lowM: tall?.lowM ?? null,
-    wayIn: false,
+    wayIn: null,
   });
 }
 

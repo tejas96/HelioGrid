@@ -1,24 +1,21 @@
 import type {
   CardFrame,
+  FloorAsk,
   FloorSaid,
+  GroundBox,
+  ModelPoint,
+  ObjectKind,
   PergolaRain,
-  ReadKind,
   ReadyAsk,
-  ReadyNone,
-  ReadyOff,
-  ReadyWord,
   RoofMaterial,
   RoofName,
   SightAt,
-  SteelCardNote,
+  SteelAskStarts,
   SteelFloor,
   SteelFrameSheet,
   SteelMakerFrame,
-  SteelTiedWhy,
+  SteelNoteSet,
 } from '@heliogrid/domain';
-import type { SteelChangeView } from './steel-change-view';
-import type { SteelTurnedView } from './steel-rails-view';
-import type { SteelShown } from './steel-sizes-view';
 import type { SteelTapView } from './steel-taps-view';
 import type { MakerTyped } from './use-steel-makers';
 
@@ -28,141 +25,21 @@ import type { MakerTyped } from './use-steel-makers';
  * that comes first, the floor, the legs that met a thing, and the four more frames' own sheets.
  */
 
-export type { SteelChangeView } from './steel-change-view';
-/** The section a frame is pictured by: its legs' (a frame on weights or on the roof, its rails'). */
+export type {
+  SteelCardAsk,
+  SteelCardLine,
+  SteelCardView,
+  SteelKitView,
+  SteelLineRoofs,
+  SteelStorm,
+  SteelStormMissing,
+  SteelStormSaid,
+  SteelTile,
+  SteelYes,
+} from './steel-card-view';
+export type { SteelChangeView, SteelChangeYes, SteelFewerView } from './steel-change-view';
+export type { SteelTileFigures } from './steel-figures-view';
 export type { SteelShown } from './steel-sizes-view';
-
-/** A ready frame on the card: its name, weight and legs, and what its roof says of it. */
-export interface SteelTile {
-  readonly ready: CardFrame;
-  readonly size: SteelShown | null;
-  readonly kg: number | null;
-  readonly legs: number | null;
-  readonly lightest: boolean;
-  readonly picked: boolean;
-  /** Why it stands grey; a grey frame is never picked. */
-  readonly off: ReadyOff | null;
-  /** The question it asks first, and whether its yes waits for the answer. */
-  readonly ask: ReadyAsk | null;
-  readonly waits: boolean;
-  /** Its honest words: "Not on the purlins: MNRE asks it", "Needs the panels turned". */
-  readonly says: readonly ReadyWord[];
-  /** The maker could not make its steel: "Could not make this one", never a bone that waits. */
-  readonly failed: boolean;
-  /** A company frame's tile (*Saved*): its id, its typed name, the signed limits the roof passes. */
-  readonly own: { readonly id: string; readonly name: string; readonly past: number } | null;
-}
-
-/** One kind of roof on the card: its picked frame and that frame's numbers. */
-export interface SteelCardLine {
-  readonly key: string;
-  readonly material: RoofMaterial;
-  /** Its first roof's name. */
-  readonly roof: RoofName | null;
-  readonly panels: number;
-  readonly picked: CardFrame | null;
-  /** The company frame picked on the line, by its name; `null`: a ready frame. */
-  readonly name: string | null;
-  readonly size: SteelShown | null;
-  readonly kg: number | null;
-  readonly legs: number | null;
-  /** The roof takes no frame, and why. */
-  readonly none: ReadyNone | null;
-  /** One of the three questions without which no steel is drawn waits. */
-  readonly blocked: boolean;
-}
-
-/** The question the card puts first, the most serious one of every line. */
-export interface SteelCardAsk {
-  readonly line: string;
-  readonly ask: ReadyAsk;
-  /** The yes waits for it; else the steel stands on a start value until it is answered. */
-  readonly waits: boolean;
-  /** The start value the steel stands on meanwhile, in the question's own unit; `null` with none. */
-  readonly start: number | null;
-}
-
-/** The yes, and what it says. */
-export type SteelYes =
-  /** One kind of roof: *Use this steel*, *Use these rails*, *Use the in-roof kit*… */
-  | { readonly kind: 'use'; readonly ready: CardFrame }
-  /** Several: *Use both*, *Use all 3*. */
-  | { readonly kind: 'all'; readonly lines: number }
-  /** A roof holds no steel: the yes is for the other one. */
-  | { readonly kind: 'for'; readonly material: RoofMaterial }
-  /** Rail-less on upright panels: they turn in Panels first. */
-  | { readonly kind: 'turn' };
-
-/** A maker's system picked on the card: its own words in place of the frames. */
-export interface SteelKitView {
-  readonly ready: SteelMakerFrame;
-  /** The maker the company typed; `null`: none yet, or its list is not in (`read`). */
-  readonly maker: string | null;
-  /**
-   * The company's frames are being read, are in, or could not be read (*Try again*: `makersAgain`).
-   * Only once they are in does a missing maker say "add one first".
-   */
-  readonly read: ReadKind;
-  readonly floor: SteelFloor | null;
-  readonly line: string;
-}
-
-export interface SteelCardView {
-  readonly panels: number;
-  readonly lines: readonly SteelCardLine[];
-  /** The line whose frames stand open; `null`: the lines stand, one a kind of roof. */
-  readonly open: SteelCardLine | null;
-  /** The open line's frames. */
-  readonly tiles: readonly SteelTile[];
-  /** Every note of the steel picked, the most serious first. */
-  readonly notes: readonly SteelCardNote[];
-  readonly first: SteelCardAsk | null;
-  /** The code its start sizes come from (`MNRE 318/17/2024`); `null`: the app's own sizes. */
-  readonly code: string | null;
-  /** The code's wind of the place, in km/h, each band; `null` where it is not known here. */
-  readonly windKmh: readonly number[] | null;
-  /** Block feet start tied into the slab, and why. */
-  readonly tied: SteelTiedWhy | null;
-  /**
-   * The storm facts are not in, so feet start plain until they are: still asked, or the weather could
-   * not be read (*Try again*: `moves.weatherAgain`). `null` once they are in.
-   */
-  readonly storm: 'asking' | 'failed' | null;
-  /** The yes; `null`: no roof can take steel until a question is answered. */
-  readonly yes: SteelYes | null;
-  /** Every steel the yes takes is made, and no question it waits on is open. */
-  readonly ready: boolean;
-  /** A steel the yes takes could not be made: why the yes stands off (*Try again*: `moves.retry`). */
-  readonly failed: boolean;
-  /** The panels on the roofs and their kWp, said beside *Turn them in Panels*. */
-  readonly turn: {
-    readonly panels: number;
-    readonly kwp: number | null;
-    /** Its panel rows, by id: what turning lays again. */
-    readonly rows: readonly string[];
-    /** The same rows turned, by the Panels step's own layout; `null` until it is asked. */
-    readonly turned: SteelTurnedView | null;
-  } | null;
-  readonly kit: SteelKitView | null;
-  /** Over steel that stands: what it changes; `null` on the first card. */
-  readonly change: SteelChangeView | null;
-}
-
-/** The values a question starts at where nothing is said yet, from the market's facts. */
-export interface SteelAskStarts {
-  readonly purlinsM: number;
-  readonly raftersM: number;
-  readonly ribM: number;
-  readonly ribWideMm: number;
-  readonly ribMostMm: number;
-  readonly sheetMm: number;
-  readonly sheetLeastMm: number;
-  readonly slabMm: number;
-  readonly tileMm: number;
-  readonly cobaMm: number;
-  readonly beamsM: number;
-  readonly stoneBeamsM: number;
-}
 
 /** A question's sheet. */
 export interface SteelAskView {
@@ -177,6 +54,11 @@ export interface SteelAskView {
   readonly clamp: { readonly fromMm: number | null; readonly toMm: number | null };
   /** No steel stands on this roof until it is answered. */
   readonly blocks: boolean;
+  /**
+   * The numbers the sheet shows that the roof has no answer for yet, at the value each stands on: *Done*
+   * says them, so a value already right takes one tap (`R15`, `R19`); `null` where none waits.
+   */
+  readonly shown: FloorSaid | null;
 }
 
 /** The floor's sheet: one roof at a time. */
@@ -188,6 +70,8 @@ export interface SteelFloorView {
   }[];
   readonly roof: string;
   readonly material: RoofMaterial;
+  /** What the floor asks of this roof, by what it is made of: a slab's facts, a sheet's, rafters. */
+  readonly asks: readonly FloorAsk[];
   readonly floor: SteelFloor | null;
   /** A fall a person sets starts at 1 in this. */
   readonly fallStart: number;
@@ -195,7 +79,15 @@ export interface SteelFloorView {
 }
 
 /** What a leg met, as the line says it. */
-export type FeetThing = 'drain' | 'opening' | 'edge' | 'joint' | 'thing';
+export type FeetThing =
+  | 'drain'
+  | 'opening'
+  | 'edge'
+  | 'joint'
+  | 'walk'
+  | 'free'
+  | 'safety'
+  | 'thing';
 
 /** The legs that met a thing on the floor, of the design's own steel. */
 export interface SteelThingsView {
@@ -205,11 +97,24 @@ export interface SteelThingsView {
     readonly thing: FeetThing;
     readonly byM: number;
   } | null;
-  /** A leg with no free place: the first, and how many. */
+  /** Legs with no free place: how many, and the first — what it stands on, and where. */
   readonly stuck: {
     readonly legs: number;
     readonly thing: FeetThing;
+    /** The thing on the roof the first stands on, by its kind: the note names it. */
+    readonly named: ObjectKind | null;
+    /** Some of the legs stand on other things than the first. */
+    readonly others: boolean;
     readonly beam: boolean;
+    /**
+     * Where its name stands on the 3D, the ground the camera frames round it and the floor it stands
+     * on; `null`: not found.
+     */
+    readonly look: {
+      readonly at: ModelPoint;
+      readonly box: GroundBox;
+      readonly upM: number;
+    } | null;
   } | null;
 }
 
@@ -260,6 +165,11 @@ export interface SteelRoofMoves {
   /** The company's frames read again, after they could not be read. */
   readonly makersAgain: () => void;
   readonly openFloor: () => void;
+  /**
+   * A note's *Set it* (`M22`): the floor's sheet on the first roof the note is about, or the question
+   * of the beams below on its line; closing it goes back to the notes.
+   */
+  readonly setNote: (kind: SteelNoteSet) => void;
   readonly floorRoof: (roof: string) => void;
   readonly floorSaid: (said: FloorSaid) => void;
   readonly openFrame: (frame: SteelFrameSheet) => void;

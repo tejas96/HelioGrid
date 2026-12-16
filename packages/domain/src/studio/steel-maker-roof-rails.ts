@@ -1,4 +1,4 @@
-import { placeOn, type SteelBarKind, type SteelNote, sizeH, type V3 } from './steel-maker';
+import { placeOn, type SteelNote, sizeH, type V3 } from './steel-maker';
 import { barCuts, joinSpots } from './steel-maker-bars';
 import { bandDeepOf, inRing, type P2, toSegment } from './steel-maker-input';
 import { stationsOf } from './steel-maker-lines';
@@ -21,6 +21,7 @@ import {
   supportsOf,
 } from './steel-maker-roof-site';
 import { BAR_PAST_M } from './steel-maker-run';
+import type { SteelBarKind } from './steel-parts';
 
 /**
  * Rails on a sloped roof's own feet (`T-M05-005`): one layer along the row, or two — on tiles and

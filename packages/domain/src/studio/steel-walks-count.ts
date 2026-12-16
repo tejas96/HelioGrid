@@ -54,6 +54,58 @@ export interface WalkCount {
   readonly spanM: number;
 }
 
+/** A walkway's own parts as Parts lists them, in the order a yard reads them. */
+export const WALK_PART_NAMES = [
+  'metres',
+  'gratings',
+  'stringerBars',
+  'brackets',
+  'posts',
+  'hangers',
+  'shortRails',
+  'screws',
+  'clamps',
+  'hookBolts',
+  'clips',
+  'steps',
+  'railM',
+  'railPosts',
+  'toeM',
+  'gates',
+  'ladders',
+  'stairs',
+  'bridges',
+  'kg',
+] as const satisfies readonly (keyof WalkCount)[];
+export type WalkPartName = (typeof WALK_PART_NAMES)[number];
+
+/** What a walkway's part is counted in: a length in metres, its weight in kilos; `null` by number. */
+export type WalkPartUnit = 'm' | 'kg' | null;
+
+/** Each walkway part's unit, every part named: a new count is never shown as a bare number by mistake. */
+export const WALK_PART_UNITS: Readonly<Record<WalkPartName, WalkPartUnit>> = {
+  metres: 'm',
+  gratings: null,
+  stringerBars: null,
+  brackets: null,
+  posts: null,
+  hangers: null,
+  shortRails: null,
+  screws: null,
+  clamps: null,
+  hookBolts: null,
+  clips: null,
+  steps: null,
+  railM: 'm',
+  railPosts: null,
+  toeM: 'm',
+  gates: null,
+  ladders: null,
+  stairs: null,
+  bridges: null,
+  kg: 'kg',
+};
+
 export interface WalkCountFacts {
   readonly build: WalkwayBuild;
   readonly sections: readonly SteelSectionFact[];

@@ -1,5 +1,5 @@
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { SteelPartGroup, SteelPartName } from '@heliogrid/domain';
+import type { SteelPartGroup, SteelPartName, WalkPartName } from '@heliogrid/domain';
 import type { Translator } from '../runtime';
 import { STRUCTURE_DISCLAIMER } from './structure-disclaimer';
 
@@ -84,8 +84,8 @@ const PART: Readonly<Record<SteelPartName, { id: string }>> = {
   tie_bars: /*i18n*/ { id: 'Bars to tie the blocks' },
 };
 
-/** A walkway's own parts, by the names its count carries (`WalkCount`). */
-const WALK_PART = {
+/** A walkway's own parts, by the names its count carries (`WALK_PART_NAMES`). */
+const WALK_PART: Readonly<Record<WalkPartName, { id: string }>> = {
   metres: /*i18n*/ { id: 'Length' },
   gratings: /*i18n*/ { id: 'Grating panels' },
   stringerBars: /*i18n*/ { id: 'Stringer bars' },
@@ -106,8 +106,7 @@ const WALK_PART = {
   stairs: /*i18n*/ { id: 'Stairs' },
   bridges: /*i18n*/ { id: 'Bridge pieces' },
   kg: /*i18n*/ { id: 'Weight' },
-} as const;
-export type WalkPartName = keyof typeof WALK_PART;
+};
 
 const PARTS = {
   title: /*i18n*/ { id: 'Parts' },

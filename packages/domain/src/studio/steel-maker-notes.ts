@@ -24,13 +24,16 @@ export type SteelNote =
   | { readonly kind: 'moved'; readonly line: number; readonly why: SteelClash; readonly by: number }
   /**
    * A foot that meets something and found no free place within the rule, or stands where a person
-   * put its line: the leg is marked and the person is asked what to do.
+   * put its line: the leg is marked and the person is asked what to do. `legs`: how many feet of the
+   * line meet something there; `thing`: the thing the first meets, by its id, where it is one.
    */
   | {
       readonly kind: 'stuck';
       readonly line: number;
       readonly end: number;
       readonly why: SteelClash;
+      readonly legs: number;
+      readonly thing?: string;
     }
   /** A run of bars past `runM`: offered as two rows split at `at`, metres along the row. */
   | { readonly kind: 'run_long'; readonly at: number }

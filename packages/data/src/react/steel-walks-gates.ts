@@ -1,0 +1,66 @@
+import {
+  type StructureFoot,
+  type StudioDocument,
+  type WalkOffers,
+  type WalkSite,
+  walkLookAsks,
+  walkLookOf,
+  walkOffersLookOf,
+} from '@heliogrid/domain';
+import type { WalksPage } from './steel-walks-page';
+
+/**
+ * When the Structure step's walkways are read, offered and shown (`T-M05-005`, `E26`): their foot
+ * open, the step at rest, the first offer asked — never again once put off with *Not now*, on this visit
+ * or kept in the design from an earlier one — and All steel, where a put-off offer waits, said once.
+ */
+
+/** Where the walkways stand in the step, as their gates read it. */
+export interface WalksAt {
+  readonly here: boolean;
+  readonly editable: boolean;
+  readonly foot: StructureFoot | null;
+  readonly document: StudioDocument | null;
+  /** The card stands: nothing else is offered over it. */
+  readonly cardShown: boolean;
+}
+
+/** The offer holds the foot by itself: paths to offer, on a roof no one may walk without one. */
+export const offersOwnFoot = (offers: WalkOffers | null): boolean =>
+  offers !== null && offers.offers.length > 0 && walkLookAsks(offers.look);
+
+/** The first offer may stand by itself on this site: its look asks a walkway to every row. */
+export const firstOfferStands = (site: WalkSite | null): boolean =>
+  site !== null && walkLookAsks(walkOffersLookOf(site));
+
+/** A put-off offer still waits in All steel: some row stands tall, or on a floor no one stands on. */
+export function walksWaitOn(site: WalkSite | null): boolean {
+  const roofs = new Map((site?.roofs ?? []).map((roof) => [roof.id, roof]));
+  return (site?.rows ?? []).some((row) => {
+    const roof = roofs.get(row.on);
+    return roof !== undefined && walkLookAsks(walkLookOf(roof, row.tall));
+  });
+}
+
+/** The gates: the first offer is asked at rest, to a person who may change it, over steel with no walkway. */
+export function walksGatesOf(at: WalksAt, page: WalksPage) {
+  const { here, editable, document } = at;
+  const steel = document?.steel;
+  const footOpen = here && at.foot?.kind === 'walks';
+  const atRest = here && at.foot === null && !at.cardShown;
+  const putOff = page.declined || steel?.walkLater === true;
+  const anyWalk = (steel?.walks.length ?? 0) > 0;
+  const firstAsked = atRest && editable && steel !== undefined && !anyWalk && !putOff;
+  const later = putOff && !anyWalk;
+  // The roofs are read for the rows a put-off offer waits at only while All steel stands open.
+  const rowsOpen = here && at.foot?.kind === 'rows';
+  return {
+    footOpen,
+    atRest,
+    firstAsked,
+    needed:
+      here && steel !== undefined && (footOpen || firstAsked || anyWalk || (later && rowsOpen)),
+    sheetOffers: footOpen && page.sheet?.kind === 'offers',
+    later,
+  };
+}

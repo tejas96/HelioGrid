@@ -20,7 +20,7 @@ const sameSize = (a: SteelSize | null, b: SteelSize) =>
 const legShapeOf = (shape: string | undefined): LegShape | null =>
   LEG_SHAPES.find((one) => one === shape) ?? null;
 
-/** *Your own size*: four numbers and the weight a metre, from the maker's table (§14 row 64). */
+/** *Your own size*: four numbers and the weight a metre, from the maker's table. */
 function OwnSize({
   shape,
   words,
@@ -79,7 +79,7 @@ function OwnSize({
 
 /**
  * Another shape for a part — the legs, a purlin, a brace, a rafter or a beam, the sheet named for it
- * (`T-M05-005`, `M08`, §14 row 64): the eight shapes in their one order, the
+ * (`T-M05-005`, `M08`): the eight shapes in their one order, the
  * shape's sizes from the market's pack with their weight a metre and the table they come from, and
  * *Your own size*. The model changes as a size is tapped, as far as the switch reaches; the sheet changes
  * the steel, so it has no ×: *Undo* takes a change back, *Done* closes.
@@ -99,14 +99,23 @@ export function StudioSteelPartShape({
   const { hand } = words.steel;
   const { moves } = studio.steel.legs;
   const now = legShapeOf(sheet.size?.shape);
-  const [shown, setShown] = useState<LegShape>(now ?? 'c');
-  const [own, setOwn] = useState(false);
+  // The sheet shows the part's own shape. A shape tapped that has no size in the pack (its own size
+  // to type) stays shown only while the part keeps the shape it had then: an Undo, or a size set from
+  // elsewhere, shows the part's own again.
+  const [opened, setOpened] = useState<{
+    readonly shape: LegShape;
+    readonly over: LegShape | null;
+  }>();
+  const kept = opened !== undefined && opened.over === now;
+  const shown = kept ? opened.shape : (now ?? 'c');
+  const [ownFor, setOwnFor] = useState<LegShape | null>(null);
+  const own = ownFor !== null && ownFor === shown;
   const offers = sheet.offers[shown];
   const source = offers.find((offer) => sameSize(sheet.size, offer.size))?.source ?? null;
   const pickShape = (shape: LegShape) => {
-    setShown(shape);
     const first = sheet.offers[shape][0];
-    setOwn(first === undefined);
+    setOpened(first === undefined ? { shape, over: now } : undefined);
+    setOwnFor(first === undefined ? shape : null);
     // A tap on a shape takes its lightest size at once: the model changes as a person taps.
     if (first !== undefined && shape !== now) moves.setSize(first.size);
   };
@@ -157,7 +166,7 @@ export function StudioSteelPartShape({
             <Pressable
               className="hg-steel-size"
               accessibilityState={{ expanded: own }}
-              onPress={() => setOwn((open) => !open)}
+              onPress={() => setOwnFor(own ? null : shown)}
             >
               <ShellGlyph name="plus" size="sm" tone="current" />
               {hand.own}

@@ -169,10 +169,10 @@ const walkShape = {
       toe: z.object({ left: z.boolean(), right: z.boolean() }).passthrough(),
     })
     .passthrough(),
-  restraint: uuidSchema.optional(),
-  // Read from this release; absent: the wires are found along the walkway's line.
+  // The lifeline along it, one wire a stretch; never empty, absent with no lifeline.
   wires: z
     .array(uuidSchema)
+    .nonempty()
     .max(STEEL_WALK_POINTS_MAX - 1)
     .optional(),
   joins: z

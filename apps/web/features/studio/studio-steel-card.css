@@ -6,7 +6,7 @@
 }
 
 /* Its frames and its note scroll inside when the card is taller than its room (large text); the title
-   and the yes stay in sight. */
+   and the yes stay in sight. On a phone the page under the title scrolls (`studio-steel.css`). */
 .hg-steel-card > .hg-panels-page {
   overflow: hidden;
 }
@@ -54,13 +54,17 @@
   }
 }
 
-/* The section and the frame, side by side. */
+/* The section and the frame, side by side; a frame that lies on its roof is its own picture, alone. */
 .hg-steel-tile-art {
   display: grid;
   grid-template-columns: 2fr 3fr;
   align-items: end;
   gap: var(--sp-2);
   block-size: calc(var(--sp-12) + var(--sp-6));
+}
+
+.hg-steel-tile-art[data-alone="true"] {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .hg-steel-art,
@@ -116,7 +120,7 @@
 }
 
 .hg-steel-tile-name > span {
-  /* A long name takes two lines, then … (§13). */
+  /* A long name takes two lines, then …. */
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
@@ -139,6 +143,35 @@
   font-size: var(--fs-body-sm);
   font-weight: var(--fw-medium);
   color: var(--text-primary);
+}
+
+/* A figure worked out again keeps its place with a small ring beside it: never faded, never grey. */
+.hg-steel-tile-kg {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+/* The ring stands once the maker takes longer than a moment: a figure whose answer comes at once
+   changes with nothing blinking beside it. */
+.hg-steel-spin[data-size="sm"] {
+  inline-size: var(--sp-3);
+  block-size: var(--sp-3);
+  animation:
+    hg-steel-spin calc(var(--dur-emphasised) * 3) linear infinite,
+    hg-steel-spin-later var(--dur-standard) step-end;
+}
+
+@keyframes hg-steel-spin-later {
+  from {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hg-steel-spin[data-size="sm"] {
+    animation: hg-steel-spin-later var(--dur-standard) step-end;
+  }
 }
 
 /* *Lightest*, on one line. */
@@ -206,12 +239,17 @@
   color: var(--text-secondary);
 }
 
+/* Who would hold a fact that is not known: quieter than what it says. */
+.hg-steel-notes-said small {
+  font-size: var(--fs-caption);
+  color: var(--text-tertiary);
+}
+
 .hg-steel-foot {
   align-items: flex-end;
 }
 
 .hg-steel-source {
-  flex: 1;
   min-inline-size: 0;
   font-size: var(--fs-caption);
   line-height: 1.45;
@@ -225,8 +263,10 @@
 
 @media (width < 968px) {
   /* The frames slide sideways, each a little under half the card, so the next one peeks in and says it is
-     there; the picked one comes whole into view. */
+     there; the picked one comes whole into view. They never give up their height: the card scrolls
+     instead (`studio-steel.css`). */
   .hg-steel-card .hg-steel-tiles {
+    flex: none;
     grid-auto-columns: 42%;
     margin-inline: calc(-1 * var(--sp-3));
     padding-inline: var(--sp-3);
@@ -248,11 +288,6 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 0;
-  }
-
-  /* The yes under the thumb is a whole finger tall. */
-  .hg-steel-foot .hg-button {
-    min-block-size: var(--touch-min);
   }
 }
 

@@ -1,3 +1,4 @@
+import { sameContent } from '../format/same-content';
 import {
   type BasisPoints,
   basisPoints,
@@ -5,12 +6,7 @@ import {
   percentToBasisPoints,
 } from '../money/basis-points';
 import { PROJECT_STAGE_CHAIN, type ProjectChainStage } from '../projects/stages';
-import {
-  type SettingsLastSave,
-  type SettingsStanding,
-  sameContent,
-  standingOf,
-} from '../tenancy/settings-page';
+import { type SettingsLastSave, type SettingsStanding, standingOf } from '../tenancy/settings-page';
 import { type AllocationVerdict, allocationVerdict, WHOLE_ALLOCATION } from './tranche-allocation';
 import { TRANCHE_LINE_LIMIT, type TrancheTemplateDefault } from './tranche-template-defaults';
 

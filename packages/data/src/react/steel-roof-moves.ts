@@ -8,11 +8,13 @@ import {
   roofsMadeOf,
   rowsRaised,
   rowsSlidAlong,
+  STEEL_NOTE_SETS,
   type SteelStepEvent,
   type StepInHand,
   type StudioDocument,
   steelBeamPut,
   steelFloorsSaid,
+  steelNoteRows,
   steelPergolaSaid,
   steelRelaid,
   steelSizeOf,
@@ -75,6 +77,18 @@ function lineOf(context: RoofMovesContext, key: string | null): CardLine | undef
   return cardLinesOf(document, cardFactsOf(context.source(), document)).find(
     (line) => line.key === key,
   );
+}
+
+/** The rows a note speaks of, as they stand in the design now, and what was said of their floors. */
+function noteRowsOf(document: StudioDocument) {
+  return {
+    rows: (document.panels?.rows ?? []).map((row) => ({
+      roof: row.on,
+      hold: row.hold,
+      lowM: row.low.metres,
+    })),
+    floors: document.steel?.floors ?? [],
+  };
 }
 
 /** Each roof of a line picked as a material, in one change. */
@@ -168,6 +182,20 @@ export function steelRoofMoves(context: RoofMovesContext): SteelRoofMoves {
       });
     },
     openFloor: () => dispatch({ type: 'open_floor' }),
+    setNote: (kind) => {
+      const document = context.document();
+      if (document === null) return;
+      const [first] = steelNoteRows(kind, noteRowsOf(document));
+      if (first === undefined) return;
+      if (STEEL_NOTE_SETS[kind] === 'floor') {
+        context.setFloorRoof(first.roof);
+        dispatch({ type: 'open_floor' });
+        return;
+      }
+      const lines = cardLinesOf(document, cardFactsOf(context.source(), document));
+      const line = lines.find((each) => each.roofIds.includes(first.roof));
+      if (line !== undefined) dispatch({ type: 'open_ask', line: line.key, ask: 'beams' });
+    },
     floorRoof: (roof) => context.setFloorRoof(roof),
     floorSaid: (said) => {
       if (context.floorRoof !== null) sayOn([context.floorRoof], said);
@@ -216,8 +244,8 @@ export function steelRoofMoves(context: RoofMovesContext): SteelRoofMoves {
       );
     },
     openTap: (tap) => {
-      const on = tapRoofsOf(context, asked());
-      if (on.length > 0) dispatch({ type: 'open_tap', tap, on });
+      const [first, ...rest] = tapRoofsOf(context, asked());
+      if (first !== undefined) dispatch({ type: 'open_tap', tap, on: [first, ...rest] });
     },
     tapAt: (sight) => context.taps.tapAt(sight),
     tapBack: () => context.taps.tapBack(),

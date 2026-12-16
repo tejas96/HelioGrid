@@ -2,6 +2,7 @@ import type {
   CardFrame,
   RoofMaterial,
   SteelCardNote,
+  SteelNoteSet,
   SteelOwnSheet,
   StructureFoot,
 } from '@heliogrid/domain';
@@ -16,7 +17,7 @@ import type { WalksScreen } from './steel-walks-view';
 import type { WeatherScreen } from './weather-view';
 
 // The card's own shapes live with the roofs' screens: one copy.
-export type { SteelCardView, SteelShown, SteelTile } from './steel-roofs-view';
+export type { SteelCardView, SteelShown, SteelStorm, SteelTile } from './steel-roofs-view';
 
 /**
  * What the Structure step shows (`T-M05-005`): its first card, its bar at rest, More, its notes, and
@@ -33,6 +34,8 @@ export interface SteelBarView {
   readonly size: SteelShown | null;
   readonly others: number;
   readonly legs: number | null;
+  /** Rails of the frames that lie on their roof, which have no legs to count. */
+  readonly rails: number | null;
   readonly kg: number | null;
   /** Whole bars to buy, and their length. */
   readonly bars: number | null;
@@ -50,17 +53,15 @@ export type SteelSaid =
   /** The maker takes longer than a moment. */
   | { readonly kind: 'making' }
   /**
-   * The maker failed; the panels stay. `chosen`: the design has steel, which stays saved, so the only
-   * way on is *Try again*; else *Go on without* puts the card aside.
+   * The maker failed; the panels stay. `card`: every steel of the card failed, so no frame is left to
+   * pick — over steel the design has (`chosen`) or as its first. `chosen`: the design has steel, which
+   * stays saved: × on the card goes back to it, and the design's own steel failing offers *Try again*,
+   * *Change the steel* (whose card marks that steel as not made and keeps every other frame) or *No
+   * steel*. With none chosen, *Go on without* puts the card aside.
    */
-  | { readonly kind: 'failed'; readonly chosen: boolean }
+  | { readonly kind: 'failed'; readonly chosen: boolean; readonly card: boolean }
   /** × on the first card: no steel, nothing saved. */
   | { readonly kind: 'none'; readonly panels: number };
-
-/** The storm facts the feet start from, while they are not in: still asked, or not read. */
-export type SteelStorm =
-  | { readonly kind: 'asking' }
-  | { readonly kind: 'failed'; readonly retry: () => void };
 
 /** Rows whose steel changed by itself while the step was away (`useSteelFlash`): they flash once. */
 export interface SteelFlash {
@@ -78,12 +79,18 @@ export type SteelPlace = (typeof STEEL_PLACES)[number];
  * What holds the step's foot over the bar, one part at a time; the page draws it by its kind. A part
  * with a view of its own carries it. `away` (what changed while the step was away) and `walk_line` (a
  * rail the rule asks) hold the foot on a phone only: on a laptop they stand at the top, and the bar
- * keeps the foot. A picked part is no holder: its pill stands in the bar's own place.
+ * keeps the foot. So does `more`: on a laptop it opens over its own button, the bar staying (`M21`).
+ * A picked part is no holder: its pill stands in the bar's own place.
  */
 export type SteelFootHeld =
   | { readonly kind: 'card'; readonly card: SteelCardView }
   | { readonly kind: 'more' }
-  | { readonly kind: 'notes'; readonly notes: readonly SteelCardNote[] }
+  /** Every note; `sets`, the kinds among them a person answers, each with its *Set it* (`M22`). */
+  | {
+      readonly kind: 'notes';
+      readonly notes: readonly SteelCardNote[];
+      readonly sets: readonly SteelNoteSet[];
+    }
   /** Parts, the leg plan, how it is built, the walk, the customer's look: `views` says which. */
   | { readonly kind: 'view' }
   | { readonly kind: 'weather'; readonly weather: WeatherScreen }
@@ -105,9 +112,12 @@ export type SteelFootHeld =
   | { readonly kind: 'away' }
   | { readonly kind: 'walk_line' };
 
+/** What holds the foot on a phone only: a laptop keeps its bar under it. */
+const PHONE_HOLDS: ReadonlySet<SteelFootHeld['kind']> = new Set(['away', 'walk_line', 'more']);
+
 /** Whether what holds the foot holds it on a laptop too, where the bar then gives way. */
 export const footHolds = (held: SteelFootHeld | null): boolean =>
-  held !== null && held.kind !== 'away' && held.kind !== 'walk_line';
+  held !== null && !PHONE_HOLDS.has(held.kind);
 
 export interface SteelMoves {
   /** The card: *Choose steel*, or the steel's name on the bar. */
@@ -145,6 +155,11 @@ export interface SteelMoves {
    * steels are made again with it. Nothing is saved until the yes.
    */
   readonly cardSpan: (metres: number | null) => void;
+  /**
+   * The card that changes the steel: the steel as it is, its picks let go — *As now* with `null`,
+   * *Fewer legs* with the legs apart at most it stands at.
+   */
+  readonly cardNow: (metres: number | null) => void;
 }
 
 /** More's own sheets: the company's frames, and the engineer's list. */

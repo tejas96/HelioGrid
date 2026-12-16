@@ -67,7 +67,12 @@
   grid-column: 2;
 }
 
+/* On a phone it holds the foot by itself: on the foot's rows, its own height, never stretched. */
 .hg-steel-away[data-at="foot"] {
+  grid-row: 2 / -1;
+  grid-column: 1 / -1;
+  align-self: end;
+  z-index: 4;
   inline-size: 100%;
   max-inline-size: none;
   padding-block: var(--sp-2);
@@ -173,6 +178,14 @@
   min-inline-size: 0;
 }
 
+/* A length's own box inside its field: none of a fieldset's own frame shows. */
+.hg-steel-frame-length {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
 .hg-steel-frame-hint,
 .hg-steel-frame-said {
   margin: 0;
@@ -240,10 +253,38 @@
   border-block-end: 0;
 }
 
-.hg-steel-engineer-line > svg {
+.hg-steel-engineer-line > svg,
+.hg-steel-engineer-look > svg {
   flex: none;
   margin-block-start: var(--sp-0-5);
   color: var(--text-secondary);
+}
+
+/* A line with a place is one tap that flies there: the whole line, a chevron at its end (`E25`). */
+.hg-steel-engineer-look {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  min-inline-size: 0;
+  min-block-size: var(--touch-min);
+  color: inherit;
+  text-align: start;
+}
+
+.hg-steel-engineer-look > .hg-steel-more-said {
+  flex: 1;
+}
+
+.hg-steel-engineer-look > svg:last-child {
+  align-self: center;
+  margin-block-start: 0;
+  color: var(--text-tertiary);
+}
+
+.hg-steel-engineer-look:focus-visible {
+  outline: var(--sp-0-5) solid var(--accent);
+  outline-offset: calc(-1 * var(--sp-0-5));
 }
 
 .hg-steel-engineer-from {

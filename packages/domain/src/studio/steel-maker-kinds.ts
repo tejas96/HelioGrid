@@ -1,34 +1,10 @@
-/**
- * The kinds of the steel maker's parts (`T-M05-005`): each bar's and each small part's code, and the
- * sets the makers, the checker and the list read them by. Read from `steel-maker.ts`.
- */
+import { STEEL_BAR_KINDS, type SteelBarKind } from './steel-parts';
 
 /**
- * The bars, each code its place in this list. A code never changes once given: a new kind goes at the
- * end. `long` is a long bar of a sideways row lying on the legs; `rail` a short rail up its tilt;
- * `cross` a brace front to back on one line; `knee` a walk-under frame's short brace. The kinds after
- * `shield` are the sloped roofs' (`steel-maker-roof.ts`).
+ * The kinds of the steel maker's parts (`T-M05-005`): each bar's and each small part's code, and the
+ * sets the makers, the checker and the list read them by. Read from `steel-maker.ts`. The bars' list
+ * is on the index (`steel-parts.ts`), and read from there alone: every device names a picked bar by it.
  */
-export const STEEL_BAR_KINDS = [
-  'leg',
-  'rafter',
-  'purlin',
-  'long',
-  'rail',
-  'brace',
-  'cross',
-  'knee',
-  'beam',
-  'base',
-  'rod',
-  'shield',
-  'roof_rail',
-  'short_rail',
-  'under_rail',
-  'cable',
-  'post',
-] as const;
-export type SteelBarKind = (typeof STEEL_BAR_KINDS)[number];
 
 /**
  * The small parts, coded as the bars are. The kinds after `cap` are the sloped roofs', and a new kind
@@ -115,6 +91,13 @@ const OVERHEAD_KINDS = [
 ] as const satisfies readonly SteelBarKind[];
 /** The bars a person could stand under: not the legs, the posts or what lies on the floor. */
 export const OVERHEAD_BARS: ReadonlySet<number> = new Set(OVERHEAD_KINDS.map(barCodeOf));
+/**
+ * The rails that lie on a sloped roof, each on its supports — its feet on the roof, or its cleats on the
+ * rails under it — laid by their frame's rail table (`R14`). A short rail across two crests has none.
+ */
+export const ROOF_RAIL_BARS: ReadonlySet<number> = new Set(
+  (['roof_rail', 'under_rail'] as const satisfies readonly SteelBarKind[]).map(barCodeOf),
+);
 /**
  * The bars that may not pass over a hatch, a skylight or a vent: every bar over the floor, the rails
  * and short rails that lie on a sloped roof, a cable frame's lines and a weights frame's base rail.

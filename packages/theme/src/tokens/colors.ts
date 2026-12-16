@@ -269,7 +269,8 @@ export const DARK: ThemePalette = {
 
 /**
  * Field mode: light pushed up for sunlight on a roof. Words go darker, lines go visible, the page
- * goes white so every card edge is a line, not a shade.
+ * goes white so every card edge is a line, not a shade; the steel under the panels goes dark, so a
+ * thin bar reads against a bright roof (`T-M05-005`, `E16`).
  */
 export const FIELD: Partial<ThemePalette> = {
   canvas: '#FFFFFF',
@@ -297,6 +298,7 @@ export const FIELD: Partial<ThemePalette> = {
   'danger-text': '#801F11',
   'info-text': '#1B3B5C',
   'neutral-text': '#2B343B',
+  'scene-steel': '#28303A',
 };
 
 export const PALETTES: Readonly<Record<ColorScheme, ThemePalette>> = { light: LIGHT, dark: DARK };

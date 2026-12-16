@@ -1,10 +1,8 @@
 import {
   isSteelPurlinCount,
   type PartTo,
-  panelSizeOf,
   type RowsTo,
-  rodMovedTo,
-  rowLayOf,
+  rodMovedBy,
   rowsWithLines,
   STEEL_FALL_IN,
   type SteelFrame,
@@ -31,22 +29,20 @@ import {
   steelPurlinsSet,
   steelShieldSet,
   steelSpacedAgain,
-  steelSplitAtJoint,
 } from '@heliogrid/domain';
-import { aKey } from '../client/creation-key';
 import type { PanelsCommit } from './panels-commit';
 import { joinDropFor, type PartTarget, partTargetOf } from './steel-acts-of';
 import { footChosen, footUnder } from './steel-joints-of';
 import { steelRowAt } from './steel-number-of';
+import { rowOpened } from './steel-rails-of';
 import { firstRodOf } from './steel-rod-of';
 import type { SteelRowsMoves } from './steel-rows-moves-view';
-import { type RowsSource, rowSheetOf, splitOf } from './steel-rows-of';
+import { type RowsSource, rowSheetOf } from './steel-rows-of';
 
 /**
- * The acts of the changes by hand to a row, a joint, a leg's feet, the floor's fall, a slab joint and a
- * picked part that is no leg (`T-M05-005`). Made each
- * render and kept stable by the caller (`useStableMoves`), so each reads the newest state; each change
- * is one Undo step through the step's one commit.
+ * The acts of the changes by hand to a row, a joint, a leg's feet, the floor's fall and a picked part
+ * that is no leg (`T-M05-005`). Made each render and kept stable by the caller (`useStableMoves`), so
+ * each reads the newest state; each change is one Undo step through the step's one commit.
  */
 
 /** A table's lead panel row, by id. */
@@ -73,6 +69,8 @@ export function steelRowMoves(context: {
   | 'noSteel'
   | 'braceAt'
   | 'heatGap'
+  | 'split'
+  | 'notHere'
 > {
   const { state, dispatch, editable } = context;
   const foot = state.foot;
@@ -125,8 +123,7 @@ export function steelRowMoves(context: {
   const rodId = foot?.kind === 'rod' ? foot.id : null;
 
   return {
-    openRow: (table, fromList) =>
-      dispatch({ type: 'open_row', row: table, from: fromList ? 'rows' : null }),
+    openRow: (table, fromList) => dispatch(rowOpened(context.source().made, table, fromList)),
     scope: (scope) => dispatch({ type: 'scope', scope }),
     rowNumber: (number, metres, again) =>
       commit((now, source) => {
@@ -159,8 +156,10 @@ export function steelRowMoves(context: {
         const row = foot?.kind === 'joint' ? foot.pick.row : -1;
         const frame = steelRowAt(source.document, source.made, row)?.frame;
         if (to === null || frame === undefined) return now;
+        // A count is whole: a typed 2.5 is kept as the nearest whole bolt count.
         const bolt = steelBoltOf(source.facts, joint, {
           ...size,
+          n: Math.round(size.n),
           finish: frame.bolts[joint].finish,
         });
         // A clamp takes the value the panel makers share, an anchor its maker's: never the table's.
@@ -199,20 +198,6 @@ export function steelRowMoves(context: {
         const fallIn = value === null ? null : { value, setBy: 'person' as const };
         return steelFloorsSaid(now, [foot.roof], { fallIn });
       }),
-    split: () =>
-      commit((now, source) => {
-        const offer = splitOf(source, state.notHere);
-        const row = now.panels?.rows.find((one) => one.id === offer?.row);
-        const spec = now.panels?.kinds.find((kind) => kind.id === row?.kind)?.spec;
-        const size = spec === undefined || row === undefined ? null : panelSizeOf(spec, row.way);
-        if (offer === null || row === undefined || size === null) return now;
-        const lay = rowLayOf(row, size);
-        return steelSplitAtJoint(now, row, lay, aKey(), offer.first, offer.apartM);
-      }),
-    notHere: () => {
-      const offer = splitOf(context.source(), state.notHere);
-      if (offer !== null) dispatch({ type: 'not_here', key: offer.key });
-    },
     purlinBy: (metres) =>
       onPart(false, (now, target) =>
         target.kind === 'purlin'
@@ -264,11 +249,7 @@ export function steelRowMoves(context: {
         target.kind === 'beam' ? steelBeamDropped(now, target.row, target.beam) : now,
       ),
     rodBy: (east, north) =>
-      commit((now) => {
-        const rod = now.panels?.safety.rods.find((one) => one.id === rodId);
-        if (rod === undefined) return now;
-        return rodMovedTo(now, rod.id, { east: rod.at.east + east, north: rod.at.north + north });
-      }),
+      commit((now) => (rodId === null ? now : rodMovedBy(now, rodId, { east, north }))),
     rodHeight: (metres) =>
       commit((now) =>
         rodId === null ? now : safetyHeightSet(now, { kind: 'rod', id: rodId }, metres),
@@ -279,8 +260,8 @@ export function steelRowMoves(context: {
         dispatch({ type: 'close' });
     },
     holdPanels: (hold) => commit((now) => steelHoldSet(now, hold)),
-    openJointOf: (pick) => dispatch({ type: 'open_joint', pick }),
-    openFeetOf: (pick) => dispatch({ type: 'open_feet', pick }),
+    openJointOf: (pick) => dispatch({ type: 'open_joint', pick, fromPart: true }),
+    openFeetOf: (pick) => dispatch({ type: 'open_feet', pick, fromPart: true }),
     openRod: (picked) => {
       const id = picked ?? firstRodOf(context.source().document);
       if (id !== null) dispatch({ type: 'open_rod', id });

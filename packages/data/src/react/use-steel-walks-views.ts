@@ -17,7 +17,7 @@ import { useMemo } from 'react';
 import { walksDrawnOf } from './steel-walks-drawn';
 import type { WalksPage } from './steel-walks-page';
 import { offersViewOf, oneViewOf, shapeViewOf } from './steel-walks-shown';
-import { rowsBeside } from './steel-walks-snap';
+import { drawnDraftOf, rowsBeside } from './steel-walks-snap';
 import { NO_WALKS_DRAWN, type WalksSheet } from './steel-walks-view';
 
 /**
@@ -67,8 +67,9 @@ export function useWalksViews(input: {
             unticked: page.unticked,
             raised: page.raised,
             first,
+            walks,
           }),
-    [offers, site, sheet, facts, use, page.unticked, page.raised, first],
+    [offers, site, sheet, facts, use, page.unticked, page.raised, first, walks],
   );
   const one = useMemo(() => {
     const count = inHand === undefined ? undefined : counts.get(inHand.id);
@@ -107,6 +108,16 @@ export function useWalksViews(input: {
         : offers.offers.filter((one) => !page.unticked.has(one.key)),
     [offersView, offers, page.unticked],
   );
+  // From its second point a walkway being drawn shows as the glass of a path offered (`K01`): the one
+  // *Add it* would make, so the line between the taps is seen before it is added.
+  const shownOffers = useMemo(() => {
+    const points = sheet?.kind === 'draw' ? (draft?.points ?? NO_POINTS) : NO_POINTS;
+    const made =
+      draft === null || site === null || points.length < 2
+        ? null
+        : drawnDraftOf({ site, on: draft.on, points, facts, use });
+    return made === null ? ticked : [...ticked, { key: DRAWING_KEY, draft: made }];
+  }, [ticked, sheet, draft, site, facts, use]);
   const drawn = useMemo(() => {
     if (!here || document === null || site === null) return NO_WALKS_DRAWN;
     const shaping =
@@ -114,14 +125,16 @@ export function useWalksViews(input: {
         ? shownWalks.find((walk) => walk.id === inHand.id)
         : undefined;
     return walksDrawnOf({
-      ...{ document, scene, site, facts, walks: shownWalks, offers: ticked },
+      ...{ document, scene, site, facts, walks: shownWalks, offers: shownOffers },
       picked: inHand?.id ?? null,
       shaping: shaping ?? null,
       draft: sheet?.kind === 'draw' ? draft : null,
     });
-  }, [here, document, site, scene, facts, shownWalks, ticked, inHand, sheet, draft]);
+  }, [here, document, site, scene, facts, shownWalks, shownOffers, inHand, sheet, draft]);
   return { offersView, one, shape, drawing, drawn };
 }
 
 const NO_WALKS: readonly SteelWalk[] = [];
 const NO_POINTS: readonly GroundPoint[] = [];
+/** The walkway being drawn, among the paths offered: no offer's key is this. */
+const DRAWING_KEY = 'drawing';

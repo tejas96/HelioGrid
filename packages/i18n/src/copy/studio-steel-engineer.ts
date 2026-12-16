@@ -13,7 +13,7 @@ type T = Translator['t'];
  */
 const LIST = {
   more: /*i18n*/ { id: 'For the engineer' },
-  moreWhat: /*i18n*/ { id: 'every fact to check, with its source' },
+  moreWhat: /*i18n*/ { id: 'the list to check and sign' },
   title: /*i18n*/ { id: 'For the engineer' },
   said: /*i18n*/ { id: 'Each fact, and where it comes from' },
   frames: /*i18n*/ { id: 'The frames' },
@@ -83,8 +83,21 @@ const NOTE = {
     id: '{count, plural, one {No wind shield at the high edge of # row} other {No wind shield at the high edge of # rows}}',
   },
   shieldFrom: /*i18n*/ { id: 'The government rule asks for one' },
-  makerFrom: /*i18n*/ { id: 'Raised by the steel maker' },
 } as const;
+
+/** What raised each of the card's notes, in plain words: what the design says, or does not say yet. */
+const NOTE_FROM: Readonly<Record<SteelCardNote['kind'], { id: string }>> = {
+  beams: /*i18n*/ { id: 'Tall rows on a slab with no beams marked' },
+  tall: /*i18n*/ { id: 'The rows’ height in Panels' },
+  slab: /*i18n*/ { id: 'Bolts in a slab whose thickness is not given' },
+  blocks: /*i18n*/ { id: 'The blocks under the legs' },
+  moved: /*i18n*/ { id: 'Things on the roof, from the Objects step' },
+  stuck: /*i18n*/ { id: 'Things on the roof, from the Objects step' },
+  not_made: /*i18n*/ { id: 'Rows of a kind this app makes no frame for yet' },
+  floor_level: /*i18n*/ { id: 'No fall given for the floor' },
+  coat: /*i18n*/ { id: 'Blocks on a floor whose coat is not given' },
+  cyclones: /*i18n*/ { id: 'The weather of this place' },
+};
 
 const PLACE = {
   codeWind: /*i18n*/ { id: 'The code wind here: {wind}' },
@@ -105,6 +118,11 @@ const PLACE = {
   codeKnown: /*i18n*/ { id: 'Not known for this place' },
   coming: /*i18n*/ { id: 'Not read yet' },
   weatherFailed: /*i18n*/ { id: 'The weather of the place could not be read.' },
+  strip: /*i18n*/ {
+    id: '{panels, plural, one {{inStrip} of # panel in an edge strip} other {{inStrip} of # panels in an edge strip}}',
+  },
+  unknownNamed: /*i18n*/ { id: '{name}: not known' },
+  comingNamed: /*i18n*/ { id: '{name}: not read yet' },
 } as const;
 
 const WALKS = {
@@ -126,6 +144,7 @@ const WEIGHT = {
   loadFrom: /*i18n*/ { id: 'Panels and steel on the roof they cover, no wind counted' },
   panelKg: /*i18n*/ { id: 'A panel with no weight on its sheet is left out' },
   notMade: /*i18n*/ { id: 'The steel is not made yet, so its weight waits' },
+  notMadeFrom: /*i18n*/ { id: 'The parts, once the steel is made' },
 } as const;
 
 type ExtraNote = Exclude<EngineerNote, SteelCardNote>;
@@ -204,7 +223,8 @@ export function studioSteelEngineerWords(t: T) {
       ),
     /** An extra note's title and source, its figures in `said` by the note's own names. */
     note: (note: ExtraNote, said: Readonly<Record<string, string>> = {}) => noteSaid(t, note, said),
-    makerFrom: t(NOTE.makerFrom),
+    /** What raised a card note, in plain words. */
+    noteFrom: (kind: SteelCardNote['kind']) => t(NOTE_FROM[kind]),
     notKnown: t(LIST.noneUnknown),
     factFrom: (source: string, day: string) => t(LIST.factFrom, { source, day }),
     codeWind: (wind: string) => t(PLACE.codeWind, { wind }),
@@ -223,6 +243,10 @@ export function studioSteelEngineerWords(t: T) {
     /** A fact of the place still asked, or asked again after it could not be read. */
     coming: t(PLACE.coming),
     weatherFailed: t(PLACE.weatherFailed),
+    strip: (inStrip: number, panels: number) => t(PLACE.strip, { inStrip, panels }),
+    /** A fact of the place by its name, not known here or not read yet. */
+    unknownNamed: (name: string) => t(PLACE.unknownNamed, { name }),
+    comingNamed: (name: string) => t(PLACE.comingNamed, { name }),
     walks: {
       group: t(WALKS.group),
       /** "Walkway 2: 84 kg": `kg` already in the reader's format. */
@@ -238,6 +262,7 @@ export function studioSteelEngineerWords(t: T) {
     loadFrom: t(WEIGHT.loadFrom),
     panelKg: t(WEIGHT.panelKg),
     notMade: t(WEIGHT.notMade),
+    notMadeFrom: t(WEIGHT.notMadeFrom),
     disclaimer: t(LIST.disclaimer),
   };
 }

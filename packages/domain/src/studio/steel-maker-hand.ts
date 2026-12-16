@@ -1,17 +1,18 @@
 import { STEEL_FACTS_DEFAULT } from '../format/steel-facts-values';
 import { STEEL_SPAN_M } from '../format/steel-ranges';
-import type {
-  BraceWay,
-  LegEnd,
-  PartId,
-  SteelBolt,
-  SteelFoot,
-  SteelFrame,
-  SteelHand,
-  SteelJoint,
-  SteelOnLine,
-  SteelPart,
-  SteelSize,
+import {
+  type BraceWay,
+  bracesWordOf,
+  type LegEnd,
+  type PartId,
+  type SteelBolt,
+  type SteelFoot,
+  type SteelFrame,
+  type SteelHand,
+  type SteelJoint,
+  type SteelOnLine,
+  type SteelPart,
+  type SteelSize,
 } from './steel';
 import { legEndCode } from './steel-maker';
 
@@ -84,8 +85,9 @@ export function boltFor(
 }
 
 /**
- * Whether a brace stands: the hand's word for it, where it gave one; else its frame's word for every
- * row (*All rows*); else the maker's own rule (`auto`). `none` and `every` say it for the whole row.
+ * Whether a brace stands: the hand's word for its own line, where it gave one; else the row's word
+ * for every brace (`bracesWordOf`: its own *none* or *every*, else its frame's *All rows*); else the
+ * maker's own rule (`auto`).
  */
 export function braceStands(
   hand: SteelHand | null,
@@ -94,11 +96,11 @@ export function braceStands(
   way: BraceWay,
   auto: boolean,
 ): boolean {
-  const braces = hand?.braces ?? frame.braces;
-  if (braces === 'none') return false;
-  if (braces === 'every') return true;
-  const own = line === null ? undefined : braces?.find((one) => one.at === line && one.way === way);
-  return own?.on ?? auto;
+  const listed = typeof hand?.braces === 'string' ? undefined : hand?.braces;
+  const own = line === null ? undefined : listed?.find((one) => one.at === line && one.way === way);
+  if (own !== undefined) return own.on;
+  const word = bracesWordOf(hand, frame);
+  return word === null ? auto : word === 'every';
 }
 
 /** A row's wind shield: its own word, else its frame's. */

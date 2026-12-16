@@ -15,13 +15,10 @@ const KG_STEP = 1;
 
 /** The price as Parts says it, from the server's answer for `kg`. */
 function priceOf(read: Read<SteelCostWire>, online: boolean, kg: number | null): SteelPrice {
+  // Offline only while the device is: an api out of reach on a working connection, a late answer
+  // included, offers *Try again*.
   if (!online) return { kind: 'offline' };
-  if (read.kind === 'failed') {
-    // No connection is said as such; an answer that did not come in time is asked again.
-    return read.failure === 'no_connection'
-      ? { kind: 'offline' }
-      : { kind: 'failed', retry: read.retry };
-  }
+  if (read.kind === 'failed') return { kind: 'failed', retry: read.retry };
   if (read.kind !== 'ready' || kg === null) return { kind: 'asking' };
   const { value } = read;
   const amount = value.ratePerKg === null ? undefined : value.amounts[0];

@@ -94,11 +94,12 @@ function platesOf(made: SteelMade, civil: Civil) {
     placed.set(placeKey(made, i), foot);
     byFoot.set(key, (byFoot.get(key) ?? 0) + 1);
   }
-  // Two feet of one plate are one line: the plate is what is bought.
-  const plates = tally<{ mm: readonly [number, number, number] }>();
+  // Two feet of one plate are one line: the plate is what is bought, and what holds it down.
+  const plates = tally<{ mm: readonly [number, number, number]; cast: boolean }>();
   for (const [key, n] of byFoot) {
     const foot = footAt(made, key) as SteelFoot;
-    plates.add(foot.plateMm.join('x'), { mm: foot.plateMm }, n);
+    const cast = CAST.includes(foot.kind);
+    plates.add(`${foot.plateMm.join('x')}|${cast}`, { mm: foot.plateMm, cast }, n);
     if (foot.kind === 'bolt')
       civil.groutL += n * (foot.plateMm[0] / MM) * (foot.plateMm[1] / MM) * GROUT_M * MM;
   }

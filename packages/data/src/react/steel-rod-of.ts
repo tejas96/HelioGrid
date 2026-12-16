@@ -1,12 +1,16 @@
 import {
   type GroundPoint,
+  PANEL_ROD_LEAST_M,
+  PANEL_ROD_MAX_M,
   type PanelRow,
   panelSizeOf,
+  rodRoomOf,
   rowLayOf,
   type StructureFoot,
   type StudioDocument,
 } from '@heliogrid/domain';
-import type { SteelBarActs } from './steel-rows-view';
+import { steelLengthIn } from './steel-number-of';
+import type { SteelRodActs } from './steel-rod-view';
 
 /**
  * A lightning rod as the Structure step shows it (`T-M05-005`): the Panels step's
@@ -35,6 +39,13 @@ export function inRowOf(document: StudioDocument, row: PanelRow, at: GroundPoint
   };
 }
 
+/**
+ * A rod's height: what may be typed is what a reader takes — never less than the Panels step sets —
+ * and the slider runs its usual stretch.
+ */
+const ROD_HEIGHT = { min: PANEL_ROD_LEAST_M, max: PANEL_ROD_MAX_M } as const;
+const ROD_SLIDE = { min: 1, max: 5 } as const;
+
 /** How far a point stands from a row's footprint seen from above; `null` without the panel's size. */
 function fromRowM(document: StudioDocument, row: PanelRow, at: GroundPoint): number | null {
   const own = inRowOf(document, row, at);
@@ -46,20 +57,26 @@ function fromRowM(document: StudioDocument, row: PanelRow, at: GroundPoint): num
 export function rodActsOf(
   document: StudioDocument | null,
   foot: StructureFoot | null,
-): Extract<SteelBarActs, { kind: 'rod' }> | null {
+): SteelRodActs | null {
   if (foot?.kind !== 'rod' || document === null) return null;
-  const rod = document.panels?.safety.rods.find((one) => one.id === foot.id);
+  const rods = document.panels?.safety.rods ?? [];
+  const at = rods.findIndex((one) => one.id === foot.id);
+  const rod = rods[at];
   if (rod === undefined) return null;
   const rows = (document.panels?.rows ?? []).filter((row) => row.on === rod.on);
   const far = rows.flatMap((row) => {
     const metres = fromRowM(document, row, rod.at);
     return metres === null ? [] : [metres];
   });
+  const [south, north] = rodRoomOf(document, rod.id, { east: 0, north: 1 });
+  const [west, east] = rodRoomOf(document, rod.id, { east: 1, north: 0 });
   return {
     kind: 'rod',
     id: rod.id,
-    heightM: rod.height.metres,
+    height: steelLengthIn(rod.height.metres, false, ROD_HEIGHT, ROD_SLIDE),
     fromRowM: far.length === 0 ? null : Math.min(...far),
+    n: rods.length > 1 ? at + 1 : null,
+    free: { north: north > 0, south: south < 0, east: east > 0, west: west < 0 },
   };
 }
 

@@ -4,6 +4,8 @@ import {
   mapRead,
   type RoofFacts,
   type RoofScene,
+  type SightAt,
+  type SteelMarketFacts,
   type StudioDocument,
   steelLandSaid,
 } from '@heliogrid/domain';
@@ -13,6 +15,7 @@ import { useSameFields } from './same-data';
 import { useStableMoves } from './stable-moves';
 import type { SteelPartsDrawn } from './steel-drawn';
 import type { SiteWeatherRead } from './use-site-weather';
+import { drainsTaken, drainTapped } from './weather-drain-tap';
 import {
   longestBarOf,
   roofsWithPanels,
@@ -59,8 +62,14 @@ export function useStudioWeather(input: {
   /** The steel the scene draws: its longest bar grows with heat. */
   readonly made: SteelPartsDrawn | null;
   readonly editable: boolean;
+  /** The design as it stands at the moment of a tap, never a render behind. */
+  readonly latest: () => StudioDocument | null;
+  /** The steel's market facts: a drain tapped is kept as *The floor*'s are. */
+  readonly steel: SteelMarketFacts;
   readonly commit: PanelsCommit;
   readonly close: () => void;
+  /** *Engineer's list* on All facts: the list the facts of the place stand in. */
+  readonly engineer: () => void;
 }): { readonly screen: WeatherScreen | null; readonly drawn: WeatherDrawn } {
   const { site, open, document, scene } = input;
   const [on, setOn] = useState<WeatherChip>('wind');
@@ -113,12 +122,20 @@ export function useStudioWeather(input: {
     },
     play: () => setPlaying((was) => !was),
     close: input.close,
+    engineer: input.engineer,
+    tapAt: (sight: SightAt): boolean => {
+      const now = input.latest();
+      if (on !== 'rain' || !input.editable || now === null) return false;
+      const { scene: at, steel: facts, commit } = input;
+      return drainTapped({ now, scene: at, sight, roofs, facts, commit });
+    },
     // Kept with or without steel chosen: an Undo of the yes never loses the answer.
     factory: (yes: boolean) => void input.commit((now) => steelLandSaid(now, { factory: yes })),
   });
+  const tapDrains = input.editable && document !== null && drainsTaken(document, roofs);
   const rain = useMemo(
-    () => ({ roofs: roofs.length, litres, drains: places?.rain.drains.length ?? 0 }),
-    [roofs.length, litres, places],
+    () => ({ roofs: roofs.length, litres, drains: places?.rain.drains.length ?? 0, tapDrains }),
+    [roofs.length, litres, places, tapDrains],
   );
   const resting = useMemo(() => restingChipsOf(facts, edges !== null), [facts, edges]);
   const screen = useSameFields<WeatherScreen>({

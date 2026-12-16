@@ -2,6 +2,7 @@ import type { StudioDocument } from './document';
 import { roofMaterialLike } from './panel-holds';
 import { type KnownHold, PANEL_HOLDS } from './panel-layout';
 import { filledCells } from './panel-rows';
+import { kwOfPanels } from './panel-size';
 import type { PanelHold, PanelRow } from './panels';
 import { panelsOf } from './panels-edit';
 import type { RoofMaterial } from './roof-material';
@@ -58,6 +59,13 @@ export interface CardLine {
 export type CardFacts = Omit<ReadyRoofFacts, 'floor'>;
 
 /**
+ * How the steel's legs stand against the steel as it is, once their spacing is changed on the card over
+ * steel that stands (`M18`): fewer, more, or as many at another spacing — its tile is named by it.
+ */
+export const STEEL_LEGS_ARE = ['fewer', 'more', 'same'] as const;
+export type SteelLegsAre = (typeof STEEL_LEGS_ARE)[number];
+
+/**
  * The three questions without which no steel can be drawn on a roof: an asbestos sheet, a
  * stone slab's beams, a roof of `other` not yet said. They turn the yes off for that line.
  */
@@ -71,8 +79,9 @@ export function lineBlocked(line: CardLine): boolean {
 
 /**
  * The questions a frame waits on before its yes: whether the roof carries weights, where
- * a cable frame pulls, the maker's table, the panel's clamp range, and rail-less's sheet (it is
- * asked before rail-less is offered). Every other question has a start value the steel stands on
+ * a cable frame pulls, the maker's table, the panel's clamp range, rail-less's sheet (it is
+ * asked before rail-less is offered), and the sheet a short rail is screwed into (the maker lays
+ * none before its thickness is known). Every other question has a start value the steel stands on
  * until a person answers.
  */
 const WAITS: ReadonlySet<ReadyAsk> = new Set([
@@ -81,10 +90,12 @@ const WAITS: ReadonlySet<ReadyAsk> = new Set([
   'maker',
   'clamp_range',
 ]);
-const RAILLESS_WAITS: ReadonlySet<ReadyAsk> = new Set(['ribs', 'seams', 'rib_wide', 'sheet_mm']);
+const OWN_WAITS: Partial<Record<CardFrame, ReadonlySet<ReadyAsk>>> = {
+  railless: new Set(['ribs', 'seams', 'rib_wide', 'sheet_mm']),
+  short_rail: new Set(['sheet_mm']),
+};
 export const offerWaits = (offer: Pick<CardOffer, 'ask' | 'ready'>): boolean =>
-  offer.ask !== null &&
-  (WAITS.has(offer.ask) || (offer.ready === 'railless' && RAILLESS_WAITS.has(offer.ask)));
+  offer.ask !== null && (WAITS.has(offer.ask) || OWN_WAITS[offer.ready]?.has(offer.ask) === true);
 
 /** A floor a person spoke of: the roof's own, never one side's. */
 export const floorOn = (document: StudioDocument, roof: string): SteelFloor | undefined =>
@@ -178,4 +189,20 @@ export function rowFrameOf(line: CardLine, ready: CardFrame, hold: PanelHold): C
   const takes = (offer: CardOffer) => offer.off === null && offer.holds.includes(hold);
   const picked = line.offers.find((offer) => offer.ready === ready && takes(offer));
   return (picked ?? line.offers.find(takes))?.ready ?? null;
+}
+
+/**
+ * A line's size in kW, from its rows' panels as the Panels step sizes them (`kwOfPanels`); `null` where a
+ * row's panel is not in the design's kinds or has no watts.
+ */
+export function lineKwpOf(document: StudioDocument, line: CardLine): number | null {
+  const kinds = new Map((document.panels?.kinds ?? []).map((kind) => [kind.id, kind.spec.watt]));
+  let kw = 0;
+  for (const row of document.panels?.rows ?? []) {
+    if (!line.rows.includes(row.id)) continue;
+    const watt = kinds.get(row.kind);
+    if (watt == null) return null;
+    kw += kwOfPanels(filledCells(row).length, watt);
+  }
+  return kw;
 }

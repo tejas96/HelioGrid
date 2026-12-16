@@ -119,9 +119,30 @@ function RoofFrameArt({ frame }: { frame: CardFrame }) {
   );
 }
 
+/** A frame lies on its roof, or is a pergola: its own picture shows what holds it. */
+const lies = (frame: CardFrame): boolean => frame === 'pergola' || ON_ROOF[frame] !== undefined;
+
+/** The section's end stands beside a frame's name only where its picture shows the section. */
+export const sectionShown = (frame: CardFrame | null): boolean => frame === null || !lies(frame);
+
+/**
+ * A tile's picture (`A1`, `R01`): a frame on legs as its section and the frame side by side; a frame
+ * that lies on its roof as its own picture alone, so rails on the purlins, short rails and rail-less
+ * each look like themselves, never like the rail's tube.
+ */
+export function SteelTileArt({ size, frame }: { size: Size | null; frame: CardFrame | null }) {
+  const alone = !sectionShown(frame);
+  return (
+    <span className="hg-steel-tile-art" data-alone={alone}>
+      {size === null || alone ? null : <SteelSectionArt size={size} />}
+      {frame === null ? null : <SteelFrameArt frame={frame} />}
+    </span>
+  );
+}
+
 /** A tilted frame on its feet, seen from the front corner; a frame on weights sits low on its rails. */
 export function SteelFrameArt({ frame }: { frame: CardFrame }) {
-  if (frame === 'pergola' || ON_ROOF[frame] !== undefined) return <RoofFrameArt frame={frame} />;
+  if (lies(frame)) return <RoofFrameArt frame={frame} />;
   const low = frame === 'weights';
   const lift = low ? LOW_LIFT : 0;
   // The panels' face, its low edge to the front.

@@ -16,12 +16,13 @@ import {
 } from '@heliogrid/ui';
 import { type LegPullHeld, useLegHeld } from '../hooks/steel-leg-held';
 import { SteelSectionGlyph } from './StudioSteelArt';
+import { steelLookSaid } from './StudioSteelLook';
 import { StudioSteelSheetActs, steelBarName, steelBarSaid } from './StudioSteelSheetActs';
 
 type PartStudio = Pick<SteadyStudio, 'steel' | 'editing' | 'canUndo' | 'moves' | 'units'>;
 
 /** One act on the picked part: its glyph over its word, a whole finger tall. */
-function Act({
+export function SteelPartAct({
   glyph,
   label,
   onPress,
@@ -54,19 +55,27 @@ function Acts({
   const { moves } = studio.steel.legs;
   return (
     <span className="hg-steel-picked-acts" role="toolbar" aria-label={hand.acts}>
-      {acts.copy ? <Act glyph="copy" label={hand.act.copy} onPress={moves.copy} /> : null}
+      {acts.copy ? <SteelPartAct glyph="copy" label={hand.act.copy} onPress={moves.copy} /> : null}
       {acts.shape ? (
-        <Act glyph="shapes" label={hand.act.shape} onPress={() => moves.openSheet('shape')} />
+        <SteelPartAct
+          glyph="shapes"
+          label={hand.act.shape}
+          onPress={() => moves.openSheet('shape')}
+        />
       ) : null}
       {acts.height ? (
-        <Act
+        <SteelPartAct
           glyph="chevrons-up-down"
           label={hand.act.height}
           onPress={() => moves.openSheet('height')}
         />
       ) : null}
-      {acts.foot ? <Act glyph="post-plate" label={hand.act.foot} onPress={moves.openFoot} /> : null}
-      {acts.out ? <Act glyph="trash" label={hand.act.out} onPress={moves.takeOut} /> : null}
+      {acts.foot ? (
+        <SteelPartAct glyph="post-plate" label={hand.act.foot} onPress={moves.openFoot} />
+      ) : null}
+      {acts.out ? (
+        <SteelPartAct glyph="trash" label={hand.act.out} onPress={moves.takeOut} />
+      ) : null}
     </span>
   );
 }
@@ -127,10 +136,11 @@ function PullPast({
 }
 
 /**
- * A part picked on the steel (`T-M05-005`, §13, `M06`, `M07`): it stands in the bar's own place, in the
+ * A part picked on the steel (`T-M05-005`, `M06`, `M07`): it stands in the bar's own place, in the
  * same pill, its name and its section and length, a picked leg's acts, then *Undo* and a blue *Done*
  * that lets it go. While a finger pulls it the line says the bays either side, and past the row's
- * spacing the pill gives its place to the one line that says so.
+ * spacing the pill gives its place to the one line that says so. A reader who may only look gets one
+ * plain line in the acts' place, why it cannot change (`E09`, `E10`).
  */
 export function StudioSteelPart({
   part,
@@ -159,6 +169,7 @@ export function StudioSteelPart({
   const barSaid = steelBarSaid(bar, part.section, words.steel.rows.act, length);
   const shown = barSaid ?? shownOf(part, pull, said, words.steel, length);
   const editable = studio.editing.kind === 'editor';
+  const look = steelLookSaid(studio.editing, words);
   return (
     <span
       className="hg-steel-bar hg-steel-picked"
@@ -174,6 +185,7 @@ export function StudioSteelPart({
         </span>
       </span>
       {legs.acts === null ? null : <Acts acts={legs.acts} studio={studio} words={words} />}
+      {look === null ? null : <span className="hg-steel-picked-look">{look}</span>}
       {legs.acts !== null || bar === null || bar.kind === 'rod' ? null : (
         <StudioSteelSheetActs
           acts={bar}

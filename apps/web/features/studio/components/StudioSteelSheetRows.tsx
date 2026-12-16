@@ -1,12 +1,14 @@
 'use client';
 import type { SteelRowLine, SteelRowsView } from '@heliogrid/data/react';
+import { CARD_FRAMES } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, Checkbox, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { type Ref, useState } from 'react';
 import { SteelSectionGlyph } from './StudioSteelArt';
 import type { SheetStudio } from './StudioSteelSheetFrame';
+import { holdsWord } from './steel-holds-word';
 
-/** One row of All steel: its frame's section, its number, its panels and legs, its kilos. */
+/** One row of All steel: its frame's section, its number, its panels and what holds them, its kilos. */
 function RowLine({
   line,
   rows,
@@ -23,7 +25,13 @@ function RowLine({
   const { moves } = studio.steel.hand;
   const { picked } = rows;
   const name = words.steel.rows.row.title(line.name);
-  const said = own.line(line.panels, line.legs, line.changed);
+  // Its legs, its rails or rail-less's brackets; a maker's kit or cable is said by its own name.
+  const frame =
+    line.ready === null ? null : (CARD_FRAMES.find((kind) => kind === line.ready) ?? null);
+  const holds =
+    holdsWord(line, line.ready, words.steel) ??
+    (frame === null ? words.steel.legs(line.legs) : words.steel.frame(frame));
+  const said = own.line(line.panels, holds, line.changed);
   const kg = line.kg === null ? null : format.withUnit(line.kg, 'kg');
   const body = (
     <>
@@ -52,29 +60,22 @@ function RowLine({
   }
   const lit = rows.lit === line.table;
   return (
-    <>
-      <div className="hg-steel-hand-pick" data-on={lit}>
-        <Pressable
-          className="hg-steel-hand-line-press"
-          accessibilityState={{ selected: lit }}
-          onPress={() => moves.lightRow(line.table)}
-        >
-          {body}
-        </Pressable>
-        <IconButton
-          label={own.open}
-          variant="ghost"
-          onClick={() => moves.openRow(line.table, true)}
-        >
-          <ShellGlyph name="chevron-right" size="md" />
-        </IconButton>
-      </div>
-      {line.walkLater ? <WalkLater studio={studio} words={words} /> : null}
-    </>
+    <div className="hg-steel-hand-pick" data-on={lit}>
+      <Pressable
+        className="hg-steel-hand-line-press"
+        accessibilityState={{ selected: lit }}
+        onPress={() => moves.lightRow(line.table)}
+      >
+        {body}
+      </Pressable>
+      <IconButton label={own.open} variant="ghost" onClick={() => moves.openRow(line.table, true)}>
+        <ShellGlyph name="chevron-right" size="md" />
+      </IconButton>
+    </div>
   );
 }
 
-/** A row whose walkway was put off with *Not now* (`E26`): the offer waits here, at its row. */
+/** The walkway offer put off with *Not now* (`E26`, `E11`): it waits here, said once over the rows. */
 function WalkLater({ studio, words }: { studio: SheetStudio; words: StudioCanvasWords }) {
   const own = words.steel.rows.list;
   const editable = studio.editing.kind === 'editor';
@@ -139,6 +140,7 @@ export function StudioSteelSheetRows({
           </IconButton>
         </div>
         <div className="hg-steel-leg-body">
+          {rows.walkLater && picked === null ? <WalkLater studio={studio} words={words} /> : null}
           {rows.groups.map((group) => (
             <div key={group.rows[0]?.table ?? 0} className="hg-steel-hand-list">
               {rows.groups.length > 1 ? (

@@ -11,8 +11,8 @@ import {
   type SteelJoint,
   type SteelPick,
   type SteelStepEvent,
-  type SteelTiedWhy,
   type StructureFoot,
+  steelAskStartsOf,
 } from '@heliogrid/domain';
 import {
   barCodeOf,
@@ -22,13 +22,13 @@ import {
   minus3,
   NO_LINE,
   pointOf,
+  ROOF_RAIL_BARS,
   type SteelMade,
   type SteelSpotKind,
   spotCodeOf,
   spotKindOf,
   type V3,
 } from '@heliogrid/domain/studio-kernel';
-import { steelAskStartsOf } from './steel-ask-starts';
 import { steelRowAt } from './steel-number-of';
 import { steelPartAt } from './steel-pick';
 import { STEEL_FEET_CHOICES, type SteelFeetChoice } from './steel-rows-moves-view';
@@ -202,7 +202,7 @@ function countOf(made: SteelMade, kind: FootKind) {
 export function feetOf(
   { document, made, facts }: RowsSource,
   foot: StructureFoot | null,
-  tied: SteelTiedWhy | null,
+  start: Pick<SteelFeetView, 'tied' | 'storm'>,
 ): SteelFeetView | null {
   if (foot?.kind !== 'feet' || made === null || document === null) return null;
   const now = footAt(made, foot.pick);
@@ -211,7 +211,7 @@ export function feetOf(
   if (now === null || roof === undefined) return null;
   const onSlab = (STEEL_FEET_CHOICES as readonly string[]).includes(now.kind);
   const floor = document.steel?.floors.find((one) => one.on === roof && one.side === undefined);
-  const startMm = steelAskStartsOf(facts).slabMm;
+  const startMm = steelAskStartsOf(facts, null).slabMm;
   const slabMm = floor?.slabMm?.value ?? null;
   const share = facts.foot.slabDepthShare;
   return {
@@ -239,7 +239,7 @@ export function feetOf(
       ...countOf(made, now.kind),
       longerM: now.kind === 'bolt' ? (facts.foot.block.sizeMm[2] ?? 0) / MM : 0,
     },
-    tied,
+    ...start,
     scope: scopeOf(document, PART_SCOPES, foot.scope, (hand) => hand.feet !== undefined),
   };
 }
@@ -264,9 +264,16 @@ export function footChosen(
 export const footUnder = (made: SteelMade | null, foot: StructureFoot | null): SteelFoot | null =>
   made === null || foot?.kind !== 'feet' ? null : footAt(made, foot.pick);
 
-/** What a finger on a part opens: a small part of a joint its bolts, one under a leg its feet, else its pill. */
+/**
+ * What a finger on a part opens: a small part of a joint its bolts, one under a leg its feet, a rail its
+ * supports over its pill (`R14`), else its pill.
+ */
 export function steelPickEvent(pick: SteelPick): SteelStepEvent {
+  if (pick.part === 'bar' && ROOF_RAIL_BARS.has(pick.kind))
+    return { type: 'open_rails', pick, from: null };
   const sheet = spotSheetOf(pick);
-  if (sheet === 'joint') return { type: 'open_joint', pick };
-  return sheet === 'feet' ? { type: 'open_feet', pick } : { type: 'pick_part', pick };
+  if (sheet === 'joint') return { type: 'open_joint', pick, fromPart: false };
+  return sheet === 'feet'
+    ? { type: 'open_feet', pick, fromPart: false }
+    : { type: 'pick_part', pick };
 }

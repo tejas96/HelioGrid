@@ -11,7 +11,7 @@ import {
 } from './steel-meshes';
 
 /**
- * The steel's meshes, filled by the looks (`T-M05-005`, §12): each section's true bars, the plain boxes,
+ * The steel's meshes, filled by the looks (`T-M05-005`): each section's true bars, the plain boxes,
  * and the small parts — the feet stay on a plain box's table, a bolt or a clamp only on a true one.
  */
 
@@ -20,7 +20,7 @@ const STRIP_WIDE_M = 0.02;
 const STRIP_THIN_M = 0.002;
 /** A bar whose section the frame does not name, in triangles: a plain box. */
 const BOX_TRIANGLES = 12;
-/** At most this many sections take a draw of their own at once; the rest join the plain boxes (§12). */
+/** At most this many sections take a draw of their own at once; the rest join the plain boxes. */
 const SECTIONS_DRAWN = 10;
 export const FAMILIES: readonly SpotFamily[] = ['block', 'plate', 'bolt', 'clamp', 'small'];
 /** The small parts a plain box's table still shows: the feet, which stand far larger than a bolt. */

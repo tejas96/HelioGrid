@@ -21,6 +21,10 @@ export interface DesignFrameShown {
   readonly ready: SteelReady;
   /** The company's name for it, where it came from or was kept as the company's. */
   readonly name: string | null;
+  /** The kind it is named by: a frame on legs by its real legs (`frameNamedBy`). */
+  readonly named: SteelReady;
+  /** Its legs' section by name, as they stand; `null`: no legs. */
+  readonly legs: string | null;
   readonly rows: number;
   /** Kept as the company's frame, by its row: drawn with *Saved*. */
   readonly own: string | null;

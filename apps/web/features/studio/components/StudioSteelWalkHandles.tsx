@@ -13,11 +13,11 @@ import {
   useRef,
 } from 'react';
 import type { StudioDrive } from './camera-drive';
-import { steelTapFirst } from './StudioSteelMarks';
 import type { WalkHandlesFeed } from './StudioSteelWalkways';
+import { steelTapFirst } from './steel-marks-tap';
 
 /**
- * The ends and corners of the walkway being shaped, over the 3D (`T-M05-005`, §7.6, `K07`): each a round
+ * The ends and corners of the walkway being shaped, over the 3D (`T-M05-005`, `K07`): each a round
  * handle a finger reaches (44 px), pulled across the roof at the walkway's own height; a *T* where it joins
  * another; the points tapped while one is drawn. They keep to the walkway as the view moves, placed each
  * frame without a render. The arrow keys move a handle 5 cm, with Shift 1 cm; each release is one Undo,
@@ -173,8 +173,8 @@ type Tap = (x: number, y: number) => void;
 
 /**
  * Where a tap on the map goes in the Structure step: while taps mark a thing of the floor, theirs alone;
- * while the walkways are open, a point drawn or a walkway picked; then a bar of the steel within a
- * finger; at rest, a walkway no bar took; then the map.
+ * while the walkways are open, a point drawn or a walkway picked; while Rain shows, a drain on a slab;
+ * then a bar of the steel within a finger; at rest, a walkway no bar took; then the map.
  */
 export function walkTaps(
   studio: Pick<StudioScreen, 'step' | 'steel'>,
@@ -192,10 +192,13 @@ export function walkTaps(
       return;
     mapTap(x, y);
   });
+  const weather = here ? studio.steel.weather : null;
   return (x, y) => {
     // Taps that mark the floor take every tap while they run, on a roof or not.
     if (roofs?.tap != null && roofs.moves.tapAt(tapped(x, y))) return;
     if (walks?.open != null && walks.moves.tapAt(tapped(x, y))) return;
+    // While Rain shows, a tap on a slab's floor sets a drain there (`W05`).
+    if (weather?.on === 'rain' && weather.moves.tapAt(tapped(x, y))) return;
     atRest(x, y);
   };
 }

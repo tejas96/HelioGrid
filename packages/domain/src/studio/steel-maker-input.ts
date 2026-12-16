@@ -236,15 +236,19 @@ function pastEdge(roof: SteelRoofSite, e: number, n: number, half: number): bool
   return false;
 }
 
-/**
- * Why a foot of half-width `half` (its own half and the clear gap) cannot stand at a point of a
- * roof: the first thing it meets; `null` where it may.
- */
-export function clashAt(roof: SteelRoofSite, at: V3, half: number): SteelClash | null {
+type Clash = Pick<SteelKeepOff, 'why' | 'id'>;
+const EDGE: Clash = { why: 'edge' };
+
+/** What a foot (half-width `half`, its gap in) meets first at a point: a thing by its id, or the edge. */
+export function clashOf(roof: SteelRoofSite, at: V3, half: number): Clash | null {
   const [e, n] = at;
-  for (const off of roof.keepOff) if (keptOff(off, e, n, half)) return off.why;
-  return pastEdge(roof, e, n, half) ? 'edge' : null;
+  for (const off of roof.keepOff) if (keptOff(off, e, n, half)) return off;
+  return pastEdge(roof, e, n, half) ? EDGE : null;
 }
+
+/** Why a foot cannot stand at a point of a roof; `null` where it may. */
+export const clashAt = (roof: SteelRoofSite, at: V3, half: number): SteelClash | null =>
+  clashOf(roof, at, half)?.why ?? null;
 
 /** Upright panels: their long side up the tilt. Sideways panels lie with it along the row. */
 export const isSideways = (band: SteelBand): boolean => band.size.alongM > band.size.upM;

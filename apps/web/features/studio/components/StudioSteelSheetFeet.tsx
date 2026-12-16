@@ -10,34 +10,50 @@ import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, SegmentedControl, ShellGlyph, Switch, useFormat } from '@heliogrid/ui';
 import type { Ref } from 'react';
 import { StudioSteelAskNumber } from './StudioSteelAskNumber';
+import { StormSaid } from './StudioSteelCardChange';
 import { SheetChoice, type SheetStudio, StudioSteelSheetFrame } from './StudioSteelSheetFrame';
 
-/** The slab's picture: its room, the margin round the drawing, and the slab's edge, in its own units. */
-const VIEW = { w: 320, h: 96, pad: 12, edge: 4, dim: 16 } as const;
+/** The slab's picture: its room, its margins (the plate and its bolts' heads above), in its own units. */
+const VIEW = { w: 320, h: 104, over: 20, foot: 8, edge: 4 } as const;
 /** The plate's two bolts stand this far apart in the picture, and the plate this far past them. */
 const BOLTS_APART = 76;
 const PLATE_PAST = 20;
-/** The plate's thickness in the picture, and the slab slider's step in mm. */
+/** The plate's thickness in the picture, a bolt's head over it, and the slab slider's step in mm. */
 const PLATE = 5;
+const HEAD = { up: 4, wide: 7 } as const;
 const SLAB_STEP_MM = 5;
+/** A size line: where it stands in from its side, its end ticks, and its words beside it. */
+const DIM = { in: 24, tick: 4, words: 6, past: 34 } as const;
 
-/** The slab with the bolt in it, true to size: its thickness, the bolt's depth, the plate on top. */
+/** A size line with its two ticks, as the boards draw one. */
+const dimPath = (x: number, from: number, to: number) =>
+  `M${x - DIM.tick} ${from}H${x + DIM.tick}M${x} ${from}V${to}M${x - DIM.tick} ${to}H${x + DIM.tick}`;
+
+/**
+ * The slab with the bolt in it, true to size: its thickness and the bolt's depth, each by its size
+ * line and its words — "125 mm", "75 mm" — and the plate on top.
+ */
 function SlabPicture({
   slabMm,
   depthMm,
+  slabSaid,
+  depthSaid,
   said,
 }: {
   slabMm: number;
   depthMm: number;
+  slabSaid: string;
+  depthSaid: string;
   said: TranslatedText;
 }) {
-  const scale = (VIEW.h - VIEW.pad * 2) / Math.max(slabMm, depthMm, 1);
-  const top = VIEW.pad;
+  const scale = (VIEW.h - VIEW.over - VIEW.foot) / Math.max(slabMm, depthMm, 1);
+  const top = VIEW.over;
   const slab = slabMm * scale;
   const bolt = depthMm * scale;
   const left = (VIEW.w - BOLTS_APART) / 2;
   const right = left + BOLTS_APART;
-  const far = VIEW.w - VIEW.dim;
+  const deep = right + PLATE_PAST + DIM.past;
+  const head = top - PLATE - HEAD.up;
   return (
     <svg className="hg-steel-slab" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} role="img" aria-label={said}>
       <rect
@@ -55,10 +71,20 @@ function SlabPicture({
         height={PLATE}
       />
       {[left, right].map((x) => (
-        <line key={x} className="hg-steel-slab-bolt" x1={x} x2={x} y1={top} y2={top + bolt} />
+        <path
+          key={x}
+          className="hg-steel-slab-bolt"
+          d={`M${x - HEAD.wide} ${head}H${x + HEAD.wide}M${x} ${head}V${top + bolt}`}
+        />
       ))}
-      <line className="hg-steel-slab-dim" x1={VIEW.dim} x2={VIEW.dim} y1={top} y2={top + slab} />
-      <line className="hg-steel-slab-dim" x1={far} x2={far} y1={top} y2={top + bolt} />
+      <path className="hg-steel-slab-dim" d={dimPath(DIM.in, top, top + slab)} />
+      <text className="hg-steel-slab-said" x={DIM.in + DIM.words} y={top + slab / 2}>
+        {slabSaid}
+      </text>
+      <path className="hg-steel-slab-dim" d={dimPath(deep, top, top + bolt)} />
+      <text className="hg-steel-slab-said" x={deep + DIM.words} y={top + bolt / 2}>
+        {depthSaid}
+      </text>
     </svg>
   );
 }
@@ -67,11 +93,13 @@ function SlabPicture({
 function Blocks({
   feet,
   kind,
+  title,
   studio,
   words,
 }: {
   feet: SteelFeetView;
   kind: 'block' | 'tied';
+  title: TranslatedText;
   studio: SheetStudio;
   words: StudioCanvasWords['steel']['rows']['feet'];
 }) {
@@ -80,7 +108,7 @@ function Blocks({
   const editable = studio.editing.kind === 'editor';
   return (
     <>
-      <div className="hg-steel-hand-blocks" role="radiogroup" aria-label={words.title}>
+      <div className="hg-steel-hand-blocks" role="radiogroup" aria-label={title}>
         {feet.blocks.map((block) => (
           <SheetChoice
             key={block.mm.join()}
@@ -110,7 +138,7 @@ function Slab({
   slab: NonNullable<SteelFeetView['slab']>;
   studio: SheetStudio;
   words: StudioCanvasWords['steel']['rows']['feet'];
-  ask: Pick<StudioCanvasWords, 'typeIt' | 'slideIt'>;
+  ask: Pick<StudioCanvasWords, 'typeIt' | 'slideIt'> & { readonly done: TranslatedText };
 }) {
   const format = useFormat();
   const { moves } = studio.steel.hand;
@@ -122,6 +150,8 @@ function Slab({
       <SlabPicture
         slabMm={thick}
         depthMm={slab.depthMm}
+        slabSaid={mm(thick)}
+        depthSaid={mm(slab.depthMm)}
         said={words.slabPicture(mm(thick), mm(slab.depthMm))}
       />
       <p className="hg-steel-hand-line" data-warn={slab.depthMm < slab.anchorMm}>
@@ -141,6 +171,7 @@ function Slab({
         disabled={!editable}
         typeIt={ask.typeIt(words.thickness)}
         slideIt={ask.slideIt(words.thickness)}
+        done={ask.done}
         onSet={(value) => moves.slab(value)}
       />
       {slab.mm === null ? (
@@ -205,10 +236,11 @@ export function StudioSteelSheetFeet({
   const wind = why?.kind === 'wind' ? format.withUnit(why.kmh, 'km/h') : '';
   const tied = why === null ? null : words.steel.noteLine({ kind: 'cyclones', why }, wind);
   const onSlab = feet.choices.length > 0;
+  const title = own.title;
   return (
     <StudioSteelSheetFrame
       name="feet"
-      title={own.title}
+      title={title}
       scope={onSlab ? feet.scope : null}
       part={words.steel.rows.scope.foot}
       said={said}
@@ -216,7 +248,7 @@ export function StudioSteelSheetFeet({
     >
       {onSlab ? (
         <SegmentedControl
-          ariaLabel={own.title}
+          ariaLabel={title}
           value={kind ?? ''}
           options={feet.choices.map((one) => ({ value: one, label: own.kind[one] }))}
           onChange={(value) => {
@@ -228,11 +260,28 @@ export function StudioSteelSheetFeet({
         <p className="hg-steel-hand-line">{own.other}</p>
       )}
       {tied === null || kind === 'bolt' ? null : <p className="hg-steel-hand-line">{tied}</p>}
+      {/* A plain start for want of a storm fact says which, as the card does: not read, with
+       *Try again*, so the person need not go back to the card to ask again. */}
+      {feet.storm === null || tied !== null || kind === 'bolt' ? null : (
+        <div className="hg-steel-hand-line hg-steel-hand-storm" role="status">
+          <StormSaid storm={feet.storm} words={words.steel} />
+          {feet.storm.kind === 'failed' ? (
+            <Button variant="ghost" size="sm" onClick={studio.steel.moves.weatherAgain}>
+              {words.steel.retry}
+            </Button>
+          ) : null}
+        </div>
+      )}
       {kind === 'block' || kind === 'tied' ? (
-        <Blocks feet={feet} kind={kind} studio={studio} words={own} />
+        <Blocks feet={feet} kind={kind} title={title} studio={studio} words={own} />
       ) : null}
       {feet.slab === null ? null : (
-        <Slab slab={feet.slab} studio={studio} words={own} ask={words} />
+        <Slab
+          slab={feet.slab}
+          studio={studio}
+          words={own}
+          ask={{ ...words, done: words.steel.marks.done }}
+        />
       )}
     </StudioSteelSheetFrame>
   );

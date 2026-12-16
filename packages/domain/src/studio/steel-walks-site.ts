@@ -1,6 +1,6 @@
-import type { GroundPoint } from './ground';
+import { boxShared, type GroundPoint, keptBox, ringBox } from './ground';
 import type { RoofMaterial, RoofShape } from './roof-material';
-import { distanceToSegment, pointInside } from './roof-shape';
+import { distanceToSegment, pointInside, segmentsCross } from './roof-shape';
 
 /**
  * The roofs as a walkway meets them (`T-M05-005`): what a person walks on, what keeps them off,
@@ -81,6 +81,9 @@ export interface WalkSite {
   readonly guards: readonly WalkGuard[];
 }
 
+/** A walkway this near a way up, or another walkway, reaches it. */
+export const WALK_MEETS_M = 1;
+
 /** A way across the ground, east and north, of length 1. */
 export interface Way {
   readonly east: number;
@@ -154,6 +157,44 @@ export function offRing(at: GroundPoint, ring: readonly GroundPoint[]): number {
   if (pointInside(at, ring)) return 0;
   return sidesOf(ring).reduce(
     (least, [a, b]) => Math.min(least, distanceToSegment(at, a, b)),
+    Number.POSITIVE_INFINITY,
+  );
+}
+
+/** What stands within `reachM` of the box round `points`: nothing else comes that near any point in it. */
+export function nearOf<Item extends { readonly ring: readonly GroundPoint[] }>(
+  items: readonly Item[],
+  points: readonly GroundPoint[],
+  reachM: number,
+): Item[] {
+  const box = ringBox(points, reachM);
+  return items.filter((item) => boxShared(box, keptBox(item.ring)) !== null);
+}
+
+/** How near two stretches that do not cross pass each other. */
+export const stretchesApart = (
+  a: GroundPoint,
+  b: GroundPoint,
+  c: GroundPoint,
+  d: GroundPoint,
+): number =>
+  Math.min(
+    distanceToSegment(a, c, d),
+    distanceToSegment(b, c, d),
+    distanceToSegment(c, a, b),
+    distanceToSegment(d, a, b),
+  );
+
+/** How far the stretch from `a` to `b` passes from a ring's nearest side; 0 where it enters the ring. */
+export function stretchOffRing(
+  a: GroundPoint,
+  b: GroundPoint,
+  ring: readonly GroundPoint[],
+): number {
+  const sides = sidesOf(ring);
+  if (pointInside(a, ring) || sides.some(([c, d]) => segmentsCross(a, b, c, d))) return 0;
+  return sides.reduce(
+    (least, [c, d]) => Math.min(least, stretchesApart(a, b, c, d)),
     Number.POSITIVE_INFINITY,
   );
 }

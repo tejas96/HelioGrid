@@ -22,46 +22,56 @@ export type SteelTap = (typeof STEEL_TAPS)[number];
 
 /** What a tap is snapped to before it is kept: what stands at the roof's edge snaps there. */
 type TapSnap = 'corners' | 'edges' | 'none';
-const SNAPS: Readonly<Record<SteelTap | 'start', TapSnap>> = {
+
+/**
+ * How each kind of tap is kept: what it snaps to, how many taps make one mark (a slab joint or a
+ * house's end is a line of two), and whether the next tap pairs with the last (a beam and the one
+ * beside it, a rib and its neighbour, a line's ends).
+ */
+const TAP_RULES: Readonly<
+  Record<SteelTap, { readonly snap: TapSnap; readonly each: 1 | 2; readonly paired: boolean }>
+> = {
   // A line inside the roof (a purlin, a beam, a rib, a lap) stands where the finger put it.
-  screws: 'none',
-  beams: 'none',
-  ribs: 'none',
-  lap: 'none',
-  rib: 'none',
+  screws: { snap: 'none', each: 1, paired: false },
+  beams: { snap: 'none', each: 1, paired: true },
+  ribs: { snap: 'none', each: 1, paired: true },
+  lap: { snap: 'none', each: 1, paired: false },
+  rib: { snap: 'none', each: 1, paired: false },
   // A drain sits at the parapet, a slab joint and the house's end run from edge to edge.
-  drains: 'edges',
-  joints: 'edges',
-  ends: 'edges',
-  // The tape starts at a corner where one is near.
-  start: 'corners',
+  drains: { snap: 'edges', each: 1, paired: false },
+  joints: { snap: 'edges', each: 2, paired: true },
+  ends: { snap: 'edges', each: 2, paired: true },
 };
+/** The tape starts at a corner where one is near. */
+const START_SNAP: TapSnap = 'corners';
 /** A corner this near takes a tap that snaps to corners; an edge this near, one that snaps to edges. */
 const CORNER_REACH_M = 0.5;
 const EDGE_REACH_M = 0.3;
 
-/** Taps a kind keeps as one: a slab joint or a house's end is a line of two. */
-const TAPS_EACH: Readonly<Record<SteelTap, 1 | 2>> = {
-  screws: 1,
-  beams: 1,
-  ribs: 1,
-  lap: 1,
-  rib: 1,
-  drains: 1,
-  joints: 2,
-  ends: 2,
-};
-
-/** Kinds read from two taps: a beam and the one beside it, a rib and its neighbour, a line's ends. */
-const PAIRED: ReadonlySet<SteelTap> = new Set(['beams', 'ribs', 'joints', 'ends']);
-
 /** The first tap of a line waits for its second: it is shown, and nothing is kept yet. */
 export const steelTapWaits = (tap: SteelTap, taps: number): boolean =>
-  TAPS_EACH[tap] === 2 && taps % 2 === 1;
+  TAP_RULES[tap].each === 2 && taps % 2 === 1;
 
 /** The next tap pairs with the last: it gives the spacing, or ends the line. */
 export const steelTapSecond = (tap: SteelTap, taps: number): boolean =>
-  PAIRED.has(tap) && taps % 2 === 1;
+  TAP_RULES[tap].paired && taps % 2 === 1;
+
+/** The newest tap and the one before it, where the newest pairs with it; else `null`. */
+export function steelTapPair(
+  tap: SteelTap,
+  taps: readonly GroundPoint[],
+): readonly [GroundPoint, GroundPoint] | null {
+  const [a, b] = taps.slice(-2);
+  return steelTapSecond(tap, taps.length - 1) && a !== undefined && b !== undefined ? [a, b] : null;
+}
+
+/**
+ * Why a tap kept nothing: two taps too near or too far apart to be neighbours, or a roof that already
+ * keeps the most marks of the kind a floor takes.
+ */
+export type SteelTapRefusal =
+  | { readonly why: 'apart' }
+  | { readonly why: 'most'; readonly most: number };
 
 const far = (a: GroundPoint, b: GroundPoint) => Math.hypot(a.east - b.east, a.north - b.north);
 
@@ -74,7 +84,7 @@ export function steelTapSnapped(
   corners: readonly GroundPoint[],
   at: GroundPoint,
 ): GroundPoint {
-  const snap = SNAPS[tap];
+  const snap = tap === 'start' ? START_SNAP : TAP_RULES[tap].snap;
   if (snap === 'none' || corners.length < 2) return at;
   if (snap === 'corners') {
     const corner = corners.find((one) => far(one, at) <= CORNER_REACH_M);

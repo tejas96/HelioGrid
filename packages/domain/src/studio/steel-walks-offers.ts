@@ -1,5 +1,7 @@
 import type { SteelMarketFacts } from '../format/steel-facts';
+import { pointInside } from './roof-shape';
 import type { SteelUse, SteelWalk } from './steel-ground';
+import type { LaneRoom } from './steel-walks-clear';
 import {
   systemMetres,
   type WalkDraft,
@@ -14,11 +16,9 @@ import {
   walkFloorStands,
   walkKindFirst,
   walkKindsOf,
-  walkRaised,
   walkStartOf,
 } from './steel-walks-kinds';
 import {
-  type LaneRoom,
   nearestLane,
   routeOf,
   rowLanesOf,
@@ -26,8 +26,22 @@ import {
   type WalkLane,
   type WalkWhy,
 } from './steel-walks-lanes';
-import { panelsInReach, type WalkStand, walkReachOf } from './steel-walks-reach';
-import { lengthOf, type WalkRoof, type WalkSite } from './steel-walks-site';
+import {
+  panelsInReach,
+  type WalkFloors,
+  type WalkStand,
+  walkFloorsOf,
+  walkReachOf,
+} from './steel-walks-reach';
+import {
+  apart,
+  lengthOf,
+  nearestOn,
+  WALK_MEETS_M,
+  type WalkRoof,
+  type WalkSite,
+  type WalkUp,
+} from './steel-walks-site';
 
 /**
  * The walkways the studio offers (`T-M05-005`): from each roof's way up to
@@ -84,10 +98,13 @@ interface RoofAsk {
   readonly site: WalkSite;
   readonly lanes: readonly WalkLane[];
   readonly room: LaneRoom;
-  readonly offer: (lane: WalkLane, brings: number) => WalkOffer;
+  /** The floor round each row, worked out once for every count of reach. */
+  readonly floors: WalkFloors;
+  /** One lane offered; a way in names the place people come up that it starts from. */
+  readonly offer: (lane: WalkLane, brings: number, from?: WalkUp) => WalkOffer;
 }
 
-function roofAskOf(ask: WalkAsk, roof: WalkRoof): RoofAsk | null {
+function roofAskOf(ask: WalkAsk, roof: WalkRoof, floors: WalkFloors): RoofAsk | null {
   const { walkway } = ask;
   const rows = ask.site.rows.filter((row) => row.on === roof.id);
   if (rows.length === 0) return null;
@@ -114,12 +131,12 @@ function roofAskOf(ask: WalkAsk, roof: WalkRoof): RoofAsk | null {
   const kindOf = (lane: WalkLane): WalkKindName =>
     lane.tall && raisedFits && lane.why !== 'way_in' ? 'raised' : floorKind;
   let made = 0;
-  const offer = (lane: WalkLane, brings: number): WalkOffer => {
+  const offer = (lane: WalkLane, brings: number, from?: WalkUp): WalkOffer => {
     const wayIn = lane.why === 'way_in';
     const draft = walkDraftOf(ask, roof, lane.line, kindOf(lane), {
       widthM: start.widthM,
       lowM: lowOf(lane),
-      wayIn,
+      wayIn: from ?? null,
     });
     made += 1;
     return {
@@ -129,7 +146,7 @@ function roofAskOf(ask: WalkAsk, roof: WalkRoof): RoofAsk | null {
       wayIn: wayIn && walkway.rule?.wayIn != null,
     };
   };
-  return { ask, roof, site, lanes, room, offer };
+  return { ask, roof, site, lanes, room, floors, offer };
 }
 
 /** A floor to stand on: only the narrow gaps between rows are kept free. */
@@ -139,7 +156,10 @@ const floorPicks = ({ lanes, offer }: RoofAsk): WalkOffer[] =>
     .map((lane) => offer(lane, 0));
 
 /** Every row needs a walkway: each in turn the one that brings most panels in reach. */
-function reachPicks({ ask, site, lanes, room, offer }: RoofAsk, stands: WalkStand[]): WalkOffer[] {
+function reachPicks(
+  { ask, site, lanes, room, floors, offer }: RoofAsk,
+  stands: WalkStand[],
+): WalkOffer[] {
   // A big roof: a walkway in every gap and before the first row, without weighing each one.
   if (lanes.length > MANY_LANES)
     return lanes
@@ -147,7 +167,7 @@ function reachPicks({ ask, site, lanes, room, offer }: RoofAsk, stands: WalkStan
       .map((lane) => offer(lane, 0));
   const picked: WalkOffer[] = [];
   const reach = (with_: readonly WalkStand[]) =>
-    panelsInReach(walkReachOf(site, with_, ask.reachM));
+    panelsInReach(walkReachOf(site, with_, ask.reachM, floors));
   let left = [...lanes];
   let had = reach(stands);
   for (;;) {
@@ -166,28 +186,49 @@ function reachPicks({ ask, site, lanes, room, offer }: RoofAsk, stands: WalkStan
   return picked;
 }
 
-/** From the roof's way up to the nearest walkway offered, or to the nearest row where none is. */
+/**
+ * Where a way in may end: a raised walkway offered is met at its own stairs or ladder (a lane of one
+ * point), any other at its nearest point; with none offered, the nearest lane.
+ */
+function wayInEnds(roof: WalkRoof, picked: readonly WalkOffer[], lanes: readonly WalkLane[]) {
+  if (picked.length === 0) return lanes;
+  return picked.map((one): WalkLane => {
+    const { draft } = one;
+    const up = draft.heightM === undefined ? undefined : draft.up;
+    const line = up === undefined ? draft.line : [up.at, up.at];
+    return { on: roof.id, why: one.why, rows: one.rows, line, freeM: null, tall: false };
+  });
+}
+
+/** A walkway the design has starts at this place people come up, or passes by it: its way in is laid. */
+const wayInLaid = (walks: readonly SteelWalk[], up: WalkUp): boolean =>
+  walks.some(
+    (walk) =>
+      walk.on === up.on &&
+      ((walk.up !== undefined && apart(walk.up.at, up.at) <= WALK_MEETS_M) ||
+        nearestOn(walk.line, up.at).off <= WALK_MEETS_M),
+  );
+
+/**
+ * From each place people come up on the roof — its door or hatch, or a way up a person marked — to the
+ * nearest walkway offered, or to the nearest row where none is; none where a walkway already starts there.
+ */
 function wayInPicks(roofAsk: RoofAsk, picked: readonly WalkOffer[]): WalkOffer[] {
   const { ask, roof, lanes, room, offer } = roofAsk;
-  const standable = walkFloorStands(roof);
-  // A raised walkway on a floor to stand on is reached by its own stairs or ladder.
-  if (standable && picked.length > 0 && picked.every((one) => walkRaised(one.draft.kind)))
-    return [];
   const wayIn = ask.walkway.rule?.wayIn;
-  const half = standable && wayIn != null ? wayIn.widthM / 2 : room.halfM;
-  const targets: readonly WalkLane[] =
-    picked.length > 0
-      ? picked.map((one) => ({
-          ...{ on: roof.id, why: one.why, rows: one.rows, line: one.draft.line },
-          ...{ freeM: null, tall: false },
-        }))
-      : lanes;
+  const half = walkFloorStands(roof) && wayIn != null ? wayIn.widthM / 2 : room.halfM;
+  const ends = wayInEnds(roof, picked, lanes);
   return ask.site.ups
-    .filter((up) => up.on === roof.id)
+    .filter((up) => up.on === roof.id && !wayInLaid(ask.walks, up))
     .flatMap((up): WalkOffer[] => {
-      const near = nearestLane(targets, up.at);
+      const near = nearestLane(ends, up.at);
       if (near === null || near.far <= half) return [];
-      const line = routeOf(up.at, near.to, roof, roofAsk.site, { ...room, halfM: half });
+      // The hatch or door a way in starts from is where a person steps out, and a row with head room
+      // under it is walked under: neither keeps the way off.
+      const things = roofAsk.site.things.filter((thing) => !pointInside(up.at, thing.ring));
+      const rows = roofAsk.site.rows.filter((row) => row.lowM < ask.headRoomM);
+      const site = { ...roofAsk.site, rows, things };
+      const line = routeOf(up.at, near.to, roof, site, { ...room, halfM: half });
       if (line === null) return [];
       const lane: WalkLane = {
         on: roof.id,
@@ -197,37 +238,48 @@ function wayInPicks(roofAsk: RoofAsk, picked: readonly WalkOffer[]): WalkOffer[]
         freeM: null,
         tall: false,
       };
-      const made = offer(lane, 0);
+      const made = offer(lane, 0, up);
       return [{ ...made, draft: { ...made.draft, widthM: systemMetres(half * 2) } }];
     });
+}
+
+/** How the walkways of a site are offered: by its first roof with rows, and whether any row is tall. */
+export function walkOffersLookOf(site: Pick<WalkSite, 'roofs' | 'rows'>): WalkOffersLook {
+  const lead = site.roofs.find((roof) => site.rows.some((row) => row.on === roof.id));
+  return lead === undefined
+    ? 'floor'
+    : walkLookOf(
+        lead,
+        site.rows.some((row) => row.tall),
+      );
 }
 
 /** Every walkway worth offering on the design's roofs, and what they bring in reach. */
 export function walkOffersOf(ask: WalkAsk): WalkOffers {
   const stands: WalkStand[] = ask.walks.map(walkStandOf);
+  const floors = walkFloorsOf(ask.site);
   const roofs = ask.site.roofs.filter((roof) => ask.site.rows.some((row) => row.on === roof.id));
   const offers = roofs.flatMap((roof) => {
-    const roofAsk = roofAskOf(ask, roof);
+    const roofAsk = roofAskOf(ask, roof, floors);
     if (roofAsk === null) return [];
     const tall = roofAsk.site.rows.some((row) => row.tall);
     const picked =
       walkFloorStands(roof) && !tall ? floorPicks(roofAsk) : reachPicks(roofAsk, stands);
     return [...wayInPicks(roofAsk, picked), ...picked];
   });
-  const lead = roofs[0];
-  const tall = ask.site.rows.some((row) => row.tall);
   const reach = (with_: readonly WalkOffer[]) =>
     panelsInReach(
       walkReachOf(
         ask.site,
         [...ask.walks.map(walkStandOf), ...with_.map((one) => walkStandOf(one.draft))],
         ask.reachM,
+        floors,
       ),
     );
   const first = offers.find((one) => one.why !== 'way_in');
   return {
     offers,
-    look: lead === undefined ? 'floor' : walkLookOf(lead, tall),
+    look: walkOffersLookOf(ask.site),
     panels: ask.site.rows.reduce((sum, row) => sum + row.panels.length, 0),
     inFirst: reach(first === undefined ? [] : [first]),
     inAll: reach(offers),

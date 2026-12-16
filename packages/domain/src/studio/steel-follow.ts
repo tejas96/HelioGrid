@@ -189,18 +189,26 @@ export function steelSplit(
 
 /**
  * The design with steel for each copy of a row that has steel, as on the row it copies: the same
- * frame, the same hand and the same sum, since its panels are the same.
+ * frame and the same hand. A copy stands elsewhere, so it takes its own sum where the row's steel was
+ * in step with its panels, and the row's old one where it was not, to be named as the row is.
  */
 export function steelCopied(
   document: StudioDocument,
   copies: readonly { readonly row: string; readonly of: string }[],
 ): StudioDocument {
-  const { steel } = document;
+  const { steel, panels } = document;
   if (steel === undefined || copies.length === 0) return document;
   const of = new Map(steel.rows.map((row) => [row.row, row]));
-  const added = copies.flatMap(({ row, of: from }) => {
+  const rows = new Map((panels?.rows ?? []).map((row) => [row.id, row]));
+  const specOf = new Map((panels?.kinds ?? []).map((kind) => [kind.id, kind.spec]));
+  const sumOf = (row: PanelRow) => laidOf(row, specOf.get(row.kind));
+  const added = copies.flatMap(({ row, of: from }): SteelRow[] => {
     const source = of.get(from);
-    return source === undefined ? [] : [{ ...source, row }];
+    if (source === undefined) return [];
+    const copy = rows.get(row);
+    const original = rows.get(from);
+    const inStep = copy !== undefined && original !== undefined && source.laid === sumOf(original);
+    return [{ ...source, row, laid: inStep ? sumOf(copy) : source.laid }];
   });
   return added.length === 0
     ? document

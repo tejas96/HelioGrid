@@ -5,21 +5,21 @@ import {
   type RoofScene,
   type StudioDocument,
 } from '@heliogrid/domain';
-import type { SteelFallDrawn } from './steel-drawn';
+import { STEEL_FALL_ARROW_M, type SteelFallDrawn } from './steel-drawn';
 import { inRowOf } from './steel-rod-of';
 import { floorUpAt } from './steel-walks-site-of';
 
 /**
- * The floor's fall on the 3D (`T-M05-005`, `E03`): where a person said a roof's floor falls, small
- * arrows on the floor toward its drains, or the way the arrow they turned points; never under the
- * panels, so no arrow sits over the glass.
+ * The floor's fall on the 3D (`T-M05-005`, `E03`): where a person said a roof's floor falls, arrows
+ * on the floor toward its drains, or the way the arrow they turned points; never under the panels,
+ * so no arrow sits over the glass.
  */
 
 /** The arrows stand this far apart, and a roof holds this many at most. */
 const EVERY_M = 3;
 const MOST = 40;
-/** Clear of a row's panels by this much, seen from above. */
-const CLEAR_M = 0.3;
+/** An arrow's middle stands clear of a row's panels by its half length and a little more. */
+const CLEAR_M = STEEL_FALL_ARROW_M / 2 + 0.2;
 /** Over the floor by this much, so the floor never covers them. */
 const LIFT_M = 0.02;
 const DEGREES = 180 / Math.PI;
@@ -66,12 +66,12 @@ export function steelFallOf(document: StudioDocument | null, scene: RoofScene): 
     if (floor?.fallIn === undefined) return [];
     const to = floor.fallTo;
     const drains = floor.drains ?? [];
-    // Toward the drains with none marked, there is no way to point.
     if (to !== undefined && to !== 'drains') {
       return placesOn(document, roof).map((at) =>
         arrowAt(scene, index, roof.id, at, to.deg, 'arrow'),
       );
     }
+    // Toward the drains with none marked, there is no way to point.
     if (drains.length === 0) return [];
     return placesOn(document, roof).map((at) => {
       const near = drains.reduce((best, one) =>

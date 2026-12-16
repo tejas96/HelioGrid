@@ -23,8 +23,9 @@ export interface ObjectsNoteCandidate {
 }
 
 /**
- * A thing put here that a leg of the steel now stands on (`T-M05-005`, §6): said once with *Look*,
- * which opens Structure where the leg shows; × says it is seen. Behind every note of the step's own.
+ * A thing put here that a leg of the steel now stands on (`T-M05-005`): said once with *Look*,
+ * which opens Structure where the leg shows; a steel that could not be made to check it, with *Try
+ * again*. × says it is seen. Behind every note of the step's own.
  */
 function feetCandidate(
   studio: SteadyStudio,
@@ -33,12 +34,20 @@ function feetCandidate(
   const feet = studio.objectsFeet;
   if (feet === null) return null;
   const said = words.steel.ask.feet;
-  return {
-    tone: 'warning',
-    line: said.line(feet.legs, feet.hand, words.objectKind(feet.what)),
-    act: { label: said.look, onPress: feet.look },
-    onClose: feet.seen,
-  };
+  const thing = words.objectKind(feet.what);
+  return feet.kind === 'failed'
+    ? {
+        tone: 'warning',
+        line: said.failed(thing),
+        act: { label: words.steel.retry, onPress: feet.again },
+        onClose: feet.seen,
+      }
+    : {
+        tone: 'warning',
+        line: said.line(feet.legs, feet.hand, thing),
+        act: { label: said.look, onPress: feet.look },
+        onClose: feet.seen,
+      };
 }
 
 /**

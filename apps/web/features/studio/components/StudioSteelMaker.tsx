@@ -1,6 +1,6 @@
 'use client';
 import type { SteelRoofMoves } from '@heliogrid/data/react';
-import { STEEL_NAME_MAX } from '@heliogrid/domain';
+import { STEEL_MAKER_FRAMES, STEEL_NAME_MAX, type SteelMakerFrame } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, Input, SegmentedControl, ShellGlyph } from '@heliogrid/ui';
 import { type Ref, useState } from 'react';
@@ -13,7 +13,6 @@ import {
   partsOf,
 } from './StudioSteelMakerParts';
 
-type Ready = 'cable' | 'in_roof';
 const person = { setBy: 'person' } as const;
 
 /**
@@ -31,7 +30,7 @@ export function StudioSteelMaker({
   onClose,
   footRef,
 }: {
-  ready: Ready;
+  ready: SteelMakerFrame;
   adding: boolean;
   failed: boolean;
   /** The market's pack has the rail a maker's frame stands on; without it nothing can be kept. */
@@ -43,7 +42,7 @@ export function StudioSteelMaker({
 }) {
   const sheets = words.steel.roofs.sheets;
   const said = sheets.maker;
-  const [ready, setReady] = useState<Ready>(first);
+  const [ready, setReady] = useState<SteelMakerFrame>(first);
   const [name, setName] = useState('');
   const [numbers, setNumbers] = useState(makerStart);
   const [rows, setRows] = useState<readonly PartRow[]>([
@@ -114,7 +113,9 @@ export function StudioSteelMaker({
               { value: 'cable', label: said.cable },
               { value: 'in_roof', label: said.inRoof },
             ]}
-            onChange={(value) => setReady(value === 'in_roof' ? 'in_roof' : 'cable')}
+            onChange={(value) =>
+              setReady(STEEL_MAKER_FRAMES.find((one) => one === value) ?? 'cable')
+            }
           />
           <Input label={said.name} value={name} onChange={setName} maxLength={STEEL_NAME_MAX} />
           {ready === 'cable' ? (

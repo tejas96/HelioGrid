@@ -1,6 +1,6 @@
 'use client';
-import type { SteadyStudio } from '@heliogrid/data/react';
-import type { LegOutSaid } from '@heliogrid/domain';
+import type { SteadyStudio, SteelBayAsk } from '@heliogrid/data/react';
+import type { LegOutSaid, MeasurementSystem } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
 import type { ReactNode, Ref } from 'react';
@@ -65,7 +65,7 @@ export function StudioSteelPartPlace({
   );
 }
 
-/** A card with what the step says of a leg and its acts: it changed the steel, so it has no ×. */
+/** A card with what the step says of a leg and its acts: one of them closes it, so it has no ×. */
 function OutCard({
   title,
   line,
@@ -100,10 +100,7 @@ function OutCard({
   );
 }
 
-/**
- * A leg taken out (`T-M05-005`, `M17`): the bay it left and the rule-book line that bay passes, with
- * *Leave it so* and a blue *Put the legs back*; or, where the leg may not go, why it stays.
- */
+/** A leg that may not be taken out (`T-M05-005`, `M17`): why it stays, and *Done*. */
 export function StudioSteelPartOut({
   said,
   studio,
@@ -115,43 +112,52 @@ export function StudioSteelPartOut({
   words: StudioCanvasWords;
   footRef: Ref<HTMLElement> | null;
 }) {
-  const format = useFormat();
   const { out } = words.steel.hand;
-  const { moves } = studio.steel;
-  const length = (metres: number) => format.steelLength(metres, studio.units);
-  if (said.kind === 'stays') {
-    return (
-      <OutCard
-        title={out.stays}
-        line={out.why(said.why)}
-        footRef={footRef}
-        acts={
-          <Button variant="primary" size="md" onClick={moves.close}>
-            {words.steel.done}
-          </Button>
-        }
-      />
-    );
-  }
-  const { rule } = said;
   return (
     <OutCard
-      title={out.title(length(said.bayM))}
+      title={out.stays}
+      line={out.why(said.why)}
+      footRef={footRef}
+      acts={
+        <Button variant="primary" size="md" onClick={studio.steel.moves.close}>
+          {words.steel.done}
+        </Button>
+      }
+    />
+  );
+}
+
+/**
+ * A leg taken out that left a bay past the rule (`T-M05-005`, `M17`): the bay and the rule-book line it
+ * passes, with *Leave it so* and a blue *Put the legs back*. The change waits unsaved for the answer;
+ * Undo puts the question away and Redo asks it again.
+ */
+export function StudioSteelBayAsk({
+  ask,
+  units,
+  words,
+  footRef,
+}: {
+  ask: SteelBayAsk;
+  units: MeasurementSystem;
+  words: StudioCanvasWords;
+  footRef: Ref<HTMLElement> | null;
+}) {
+  const format = useFormat();
+  const { out } = words.steel.hand;
+  const length = (metres: number) => format.steelLength(metres, units);
+  const { rule } = ask;
+  return (
+    <OutCard
+      title={out.title(length(ask.bayM))}
       line={rule.rule === 'sag_rod' ? out.sagRod(length(rule.ruleM)) : out.span(length(rule.ruleM))}
       footRef={footRef}
       acts={
         <>
-          <Button variant="ghost" size="md" onClick={moves.close}>
+          <Button variant="ghost" size="md" onClick={ask.leave}>
             {out.leave}
           </Button>
-          <Button
-            variant="primary"
-            size="md"
-            onClick={() => {
-              studio.moves.undo();
-              moves.close();
-            }}
-          >
+          <Button variant="primary" size="md" onClick={ask.back}>
             {out.back}
           </Button>
         </>

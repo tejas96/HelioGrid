@@ -1,16 +1,23 @@
 'use client';
 import type { SteelBuildView, SteelViewMoves } from '@heliogrid/data/react';
+import type { MeasurementSystem } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
 import type { Ref } from 'react';
+import { countOf } from './StudioSteelParts';
 
-/** The step's own lines: what to do, the days the blocks cure, each torque, the coat the blocks cut. */
+/**
+ * The step's own lines: what to do — for the plates, as each kind of fixing holds them — the days the
+ * blocks cure, each torque, the coat the blocks cut.
+ */
 function useBuildLines(build: SteelBuildView, words: StudioCanvasWords): string[] {
   const format = useFormat();
   const own = words.steel.views.build;
   const lines: string[] = [];
   if (build.step === 'blocks') {
     if (build.cureDays !== null) lines.push(own.cure(build.cureDays));
+  } else if (build.step === 'plates') {
+    for (const one of build.fixings) lines.push(own.plates(one.cast, one.plates));
   } else {
     lines.push(own.does(build.step));
   }
@@ -23,35 +30,72 @@ function useBuildLines(build: SteelBuildView, words: StudioCanvasWords): string[
 }
 
 /**
+ * The counts of a step: each part it puts up, as Parts counts it — the part the step is named by with
+ * its count and size alone, any other by its name too — the panels, and each bolt as it is bought.
+ */
+function BuildCounts({
+  build,
+  words,
+  units,
+}: {
+  build: SteelBuildView;
+  words: StudioCanvasWords;
+  units: MeasurementSystem;
+}) {
+  const format = useFormat();
+  const { parts } = words.steel;
+  const own = words.steel.views.build;
+  return (
+    <span className="hg-steel-build-counts">
+      {build.parts.map((line) => (
+        <span key={`${line.part}|${line.size ?? ''}`} className="hg-steel-build-count">
+          <ShellGlyph name="steps" size="sm" tone="current" />
+          <b>{countOf(line, format, parts, units)}</b>
+          {line.own ? null : <span>{parts.part(line.part)}</span>}
+          {line.size === null ? null : <span className="hg-steel-part-size">{line.size}</span>}
+        </span>
+      ))}
+      {build.panels === null ? null : (
+        <span className="hg-steel-build-count">
+          <ShellGlyph name="steps" size="sm" tone="current" />
+          {own.panels(build.panels)}
+        </span>
+      )}
+      {build.bolts.map((one) => (
+        <span key={one.bolt} className="hg-steel-build-count">
+          <ShellGlyph name="wrench" size="sm" tone="current" />
+          {own.bolts(one.n, one.bolt)}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/**
  * How it is built (`T-M05-005`, `P06`): the order of work as steps on the 3D, each lighting its own
- * parts in the studio blue over the steps done. It says what a person does, the days the blocks cure,
- * and the torque of each bolt it tightens from the pack's table. Play steps through by itself; × leaves.
+ * parts in the studio blue over the steps done, the camera close on a table. It counts each part as
+ * Parts does, says what a person does, the days the blocks cure, and the torque of each bolt it
+ * tightens from the pack's table. Play steps through by itself; × leaves.
  */
 export function StudioSteelBuild({
   build,
   moves,
   words,
+  units,
   onBack,
   footRef,
 }: {
   build: SteelBuildView;
   moves: SteelViewMoves;
   words: StudioCanvasWords;
+  units: MeasurementSystem;
   onBack: () => void;
   footRef: Ref<HTMLElement> | null;
 }) {
-  const format = useFormat();
   const own = words.steel.views.build;
   const lines = useBuildLines(build, words);
   const { playing } = build;
   const last = build.at >= build.of - 1;
-  const title = own.step(build.step);
-  const counted =
-    build.step === 'panels'
-      ? own.panels(build.count)
-      : build.size === null
-        ? format.number(build.count)
-        : `${format.number(build.count)}  ${build.size}`;
   return (
     <section
       ref={footRef}
@@ -63,7 +107,7 @@ export function StudioSteelBuild({
         <div className="hg-panels-head">
           <span className="hg-steel-build-head" aria-live="polite">
             <span className="hg-steel-build-of">{own.of(build.at + 1, build.of)}</span>
-            <span className="hg-panels-title">{title}</span>
+            <span className="hg-panels-title">{own.step(build.step)}</span>
           </span>
           <IconButton label={words.back} variant="ghost" onClick={onBack}>
             <ShellGlyph name="close" size="md" />
@@ -75,18 +119,7 @@ export function StudioSteelBuild({
             <span key={at} className="hg-steel-build-step" data-done={at <= build.at} />
           ))}
         </span>
-        <span className="hg-steel-build-counts">
-          <span className="hg-steel-build-count">
-            <ShellGlyph name="steps" size="sm" tone="current" />
-            {counted}
-          </span>
-          {build.tightens.map((one) => (
-            <span key={`${one.joint}|${one.bolt}`} className="hg-steel-build-count">
-              <ShellGlyph name="wrench" size="sm" tone="current" />
-              {own.bolts(one.n, one.bolt)}
-            </span>
-          ))}
-        </span>
+        <BuildCounts build={build} words={words} units={units} />
         {lines.map((line) => (
           <p key={line} className="hg-panels-line">
             {line}

@@ -1,15 +1,24 @@
 'use client';
-import type { WalkOfferView, WalksOffersView } from '@heliogrid/data/react';
-import { Button, Checkbox, Chip, IconButton, ShellGlyph, useFormat } from '@heliogrid/ui';
+import type { WalkListed, WalkOfferView, WalksOffersView } from '@heliogrid/data/react';
+import {
+  Button,
+  Checkbox,
+  Chip,
+  IconButton,
+  Pressable,
+  ShellGlyph,
+  useFormat,
+} from '@heliogrid/ui';
 import { useState } from 'react';
 import { StudioSteelWalkBars } from './StudioSteelWalkBars';
 import { StudioSteelWalkOne } from './StudioSteelWalkOne';
 import type { WalksFacts } from './walks-facts';
 
 /**
- * The walkways at the foot of the Structure step (`T-M05-005`, §7.6): the paths offered (`K01`, `K03`,
- * `K04`, `E26`), one walkway's choices (`K02`), drawing one, and its ends and corners (`K07`). An offer
- * has ×, which means *not now*; a sheet that changes the steel has *Undo* and *Done*.
+ * The walkways at the foot of the Structure step (`T-M05-005`): the paths offered (`K01`, `K03`,
+ * `K04`, `E26`), from More with the walkways already laid listed first, each opening its own sheet; one
+ * walkway's choices (`K02`), drawing one, and its ends and corners (`K07`). An offer has ×, which means
+ * *not now*; a sheet that changes the steel has *Undo* and *Done*.
  */
 
 export function StudioSteelWalks(facts: WalksFacts) {
@@ -76,7 +85,7 @@ function UseAsk({ offers, facts }: { offers: WalksOffersView; facts: WalksFacts 
 function OfferRow({ offer, facts }: { offer: WalkOfferView; facts: WalksFacts }) {
   const format = useFormat();
   const own = facts.words.steel.walks;
-  const length = format.roofLength(offer.lengthM, facts.units, false);
+  const length = format.steelLength(offer.lengthM, facts.units);
   const raised = offer.heightM !== null;
   const title = own.offerTitle(
     {
@@ -84,11 +93,11 @@ function OfferRow({ offer, facts }: { offer: WalkOfferView; facts: WalksFacts })
       rows: offer.rows,
       raised,
       ridge: offer.ridge,
-      door: offer.wayIn !== null || offer.why === 'way_in',
+      door: offer.door,
     },
     length,
   );
-  const metres = (value: number) => format.roofLength(value, facts.units, false);
+  const metres = (value: number) => format.steelLength(value, facts.units);
   const what = (() => {
     if (offer.wayIn !== null) return own.wayIn(metres(offer.wayIn.widthM), offer.wayIn.source);
     if (offer.brings > 0 && raised && offer.why !== 'front') return own.brings(offer.brings);
@@ -116,14 +125,36 @@ function OfferRow({ offer, facts }: { offer: WalkOfferView; facts: WalksFacts })
   );
 }
 
+/** A walkway the design has: its number and where it runs; a press opens its own sheet (`K02`). */
+function ListedRow({ walk, facts }: { walk: WalkListed; facts: WalksFacts }) {
+  const own = facts.words.steel.walks;
+  const title = own.one.title(walk.number);
+  return (
+    <li className="hg-walks-offer">
+      <Pressable
+        className="hg-walks-listed"
+        accessibilityLabel={title}
+        onPress={() => facts.walks.moves.pick(walk.id)}
+      >
+        <ShellGlyph name="walkway" size="md" tone="current" />
+        <span className="hg-walks-offer-said">
+          <b>{title}</b>
+          <span className="hg-panels-line">{own.one.where(walk.kind, walk.rows)}</span>
+        </span>
+        <ShellGlyph name="chevron-right" size="md" tone="current" />
+      </Pressable>
+    </li>
+  );
+}
+
 function OffersSheet({ offers, ...facts }: WalksFacts & { offers: WalksOffersView }) {
   const { walks, words, footRef } = facts;
   const own = words.steel.walks;
   const format = useFormat();
   const ticked = offers.offers.filter((offer) => offer.ticked).length;
   const wayIn = offers.offers.some((offer) => offer.why === 'way_in');
-  const title = own.title(offers.look);
-  const reach = format.roofLength(offers.reachM, facts.units, false);
+  const title = own.title(offers.look, offers.walks.length > 0);
+  const reach = format.steelLength(offers.reachM, facts.units);
   const raised = offers.raised;
   const warn = offers.look === 'sheet' || offers.look === 'tiles' || offers.look === 'fragile';
   return (
@@ -146,6 +177,13 @@ function OffersSheet({ offers, ...facts }: WalksFacts & { offers: WalksOffersVie
           </IconButton>
         </div>
         <div className="hg-walks-scroll">
+          {offers.walks.length === 0 ? null : (
+            <ul className="hg-walks-offers">
+              {offers.walks.map((walk) => (
+                <ListedRow key={walk.id} walk={walk} facts={facts} />
+              ))}
+            </ul>
+          )}
           <UseAsk offers={offers} facts={facts} />
           {offers.none ? <p className="hg-panels-line">{own.none}</p> : null}
           <ul className="hg-walks-offers">
@@ -200,14 +238,21 @@ function OffersSheet({ offers, ...facts }: WalksFacts & { offers: WalksOffersVie
             </Button>
           )}
           <span className="hg-panels-acts">
-            <Button
-              variant="primary"
-              size="md"
-              disabled={ticked === 0}
-              onClick={walks.moves.addTicked}
-            >
-              {own.add(ticked, offers.look)}
-            </Button>
+            {/* With nothing left to offer, the walkways laid stand listed: Done closes the list. */}
+            {offers.none && offers.walks.length > 0 ? (
+              <Button variant="primary" size="md" onClick={walks.moves.close}>
+                {words.steel.done}
+              </Button>
+            ) : (
+              <Button
+                variant="primary"
+                size="md"
+                disabled={ticked === 0}
+                onClick={walks.moves.addTicked}
+              >
+                {own.add(ticked, offers.look)}
+              </Button>
+            )}
           </span>
         </div>
       </div>

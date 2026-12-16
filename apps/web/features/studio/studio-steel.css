@@ -1,6 +1,6 @@
 /* The Structure step's More and its notes (`T-M05-005`, `M21`, `M22`). */
 
-/* A sheet of the step: narrower than the card. More stands at the end, over its own button. */
+/* A sheet of the step: narrower than the card; More's, on a phone, narrower still. */
 .hg-panels-card.hg-steel-sheet {
   inline-size: min(100%, calc(var(--sp-24) * 7));
 }
@@ -12,8 +12,9 @@
 @media (width >= 968px) {
   /* A laptop's sheet stands at the right, under the head, beside the roof: the view slides over into the
      room left of it (`--hg-room`, `useChromeRoom`), so the part it changes stays in sight (`M13`, `E11`).
-     The notes stand at the foot, as the card does (`M22`). */
-  .hg-panels-card.hg-steel-sheet:not([data-part="steel-notes"]) {
+     The notes stand at the foot, as the card does (`M22`), and so does How it is built, under the table
+     the camera goes close on (`P06`). */
+  .hg-panels-card.hg-steel-sheet:not([data-part="steel-notes"], [data-part="steel-build"]) {
     --hg-room: end;
     justify-self: end;
     align-self: start;
@@ -21,11 +22,42 @@
     margin-inline-end: calc(var(--studio-tool) + var(--studio-gap));
   }
 
-  .hg-panels-card.hg-steel-sheet[data-part="steel-more"] {
-    align-self: end;
-    inline-size: min(100%, calc(var(--sp-24) * 4.25));
-    margin-block-end: calc(var(--studio-bar) + var(--studio-gap) * 2);
+  .hg-panels-card.hg-steel-sheet[data-part="steel-build"] {
+    inline-size: min(100%, calc(var(--sp-24) * 5));
   }
+}
+
+/* More's holder: the button the pop-up gives the focus back to. */
+.hg-steel-more-at {
+  display: flex;
+}
+
+/* More while its pop-up stands over it (`M21`). */
+.hg-steel-place[aria-expanded="true"] {
+  background: var(--accent-subtle);
+  color: var(--accent-text);
+}
+
+/* More on a laptop: a pop-up over its own button at the bar's end, the bar staying under it (`M21`).
+   It is solid, as the bar is: its words stand over the 3D. */
+.hg-steel-more-pop {
+  position: absolute;
+  z-index: 1;
+  inset-block-end: calc(100% + var(--sp-1) + var(--sp-2));
+  inset-inline-end: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  inline-size: calc(var(--sp-4) * 21);
+  max-block-size: min(calc(var(--sp-24) * 6.5), 72dvh);
+  padding: var(--sp-2) var(--sp-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--r-xl);
+  /* biome-ignore lint/plugin/raw-white-css: the pop-up's words stand over the 3D, solid as the bar */
+  background: var(--surface);
+  font-size: var(--fs-body-sm);
+  white-space: normal;
 }
 
 .hg-steel-more-item {
@@ -95,6 +127,12 @@
   line-height: 1;
 }
 
+/* The notes stand at most half the view tall, their list scrolling under the title and over *Done*: the
+   roofs are framed in the room above them (`M22`), never squeezed to a strip behind the step's name. */
+.hg-panels-card.hg-steel-sheet[data-part="steel-notes"] {
+  max-block-size: calc(var(--hg-seen-height, 100dvh) / 2);
+}
+
 .hg-steel-notes {
   display: flex;
   flex-direction: column;
@@ -129,12 +167,28 @@
   color: var(--text-primary);
 }
 
+/* *Set it* at the end of a note a person answers, level with its line (`M22`), in the link's blue. */
+.hg-steel-note-said {
+  flex: 1;
+}
+
+.hg-steel-note-set {
+  flex: none;
+  margin-block-start: calc((var(--fs-body-sm) * 1.35 - var(--studio-tool)) / 2);
+}
+
+.hg-steel-note-set .hg-button[data-variant="ghost"] {
+  padding-inline: var(--sp-2);
+  color: var(--accent-text);
+}
+
 @media (width < 968px) {
   /* A phone sheet is at most about half the screen; past that it scrolls inside, its title and × at the
-     top and its acts at the foot staying in sight. It is solid: the 3D and its marks never show through
-     the words. */
+     top and its acts at the foot staying in sight. Large text lets it grow, in its own letters, to two
+     thirds: the roof keeps a third (`E28`). It is solid: the 3D and its marks never show through the
+     words. */
   .hg-panels-card:is(.hg-steel-card, .hg-steel-sheet) {
-    max-block-size: min(100%, 50dvh);
+    max-block-size: min(100%, max(50dvh, min(33ch, 66dvh)));
   }
 
   .hg-studio-glass.hg-panels-card:is(.hg-steel-card, .hg-steel-sheet) {
@@ -142,12 +196,8 @@
     background: var(--surface);
   }
 
-  :is(.hg-steel-sheet, .hg-steel-card[data-change="true"])
-    > .hg-panels-page
-    > .hg-panels-head:first-child,
-  :is(.hg-steel-sheet, .hg-steel-card[data-change="true"])
-    > .hg-panels-page
-    > .hg-panels-foot:last-child {
+  :is(.hg-steel-sheet, .hg-steel-card) > .hg-panels-page > .hg-panels-head:first-child,
+  :is(.hg-steel-sheet, .hg-steel-card) > .hg-panels-page > .hg-panels-foot:last-child {
     position: sticky;
     z-index: 2;
     margin-inline: calc(-1 * var(--sp-3));
@@ -155,30 +205,71 @@
     background: inherit;
   }
 
-  :is(.hg-steel-sheet, .hg-steel-card[data-change="true"])
-    > .hg-panels-page
-    > .hg-panels-head:first-child {
+  :is(.hg-steel-sheet, .hg-steel-card) > .hg-panels-page > .hg-panels-head:first-child {
     inset-block-start: calc(-1 * var(--sp-3));
     margin-block-start: calc(-1 * var(--sp-3));
     padding-block: var(--sp-3) var(--sp-1);
   }
 
-  :is(.hg-steel-sheet, .hg-steel-card[data-change="true"])
-    > .hg-panels-page
-    > .hg-panels-foot:last-child {
+  /* With large text its acts wrap, the blue one at the end, rather than run off the sheet (`E28`). */
+  :is(.hg-steel-sheet, .hg-steel-card) > .hg-panels-page > .hg-panels-foot:last-child {
+    flex-wrap: wrap;
     inset-block-end: calc(-1 * var(--sp-3));
     margin-block-end: calc(-1 * var(--sp-3));
     padding-block: var(--sp-1) var(--sp-3);
   }
 
-  /* The page passes the sheet's ground on to its sticky head and foot. The card that changes the steel
-     scrolls inside as a sheet does: its frames keep their room. */
-  :is(.hg-steel-sheet, .hg-steel-card[data-change="true"]) > .hg-panels-page {
+  /* The page passes the sheet's ground on to its sticky head and foot. Each card scrolls inside as a
+     sheet does: its frames keep their room, the *Lightest* tag and every figure whole (`A1`, `M18`). */
+  :is(.hg-steel-sheet, .hg-steel-card) > .hg-panels-page {
     background: inherit;
   }
 
-  .hg-steel-card[data-change="true"] > .hg-panels-page {
+  .hg-panels-card.hg-steel-card > .hg-panels-page {
     overflow-y: auto;
+  }
+
+  /* The step's acts at a phone's foot stand a whole finger tall, as the boards draw them: the bar's
+     *Done*, a picked part's, the card's yes, each sheet's *Undo* and *Done*, a view's *× Back* and its
+     own acts, the rail line's *Add a rail*, a walkway's bars (`studio-canvas.css`, `P04`, `P07`, `K06`,
+     `K07`). */
+  .hg-studio[data-step="structure"]
+  :is(
+    .hg-studio-bar[data-kind="pill"],
+    .hg-panels-foot,
+    .hg-steel-pill,
+    .hg-walks-foot-line,
+    .hg-walks-bar
+  ) {
+    --hg-studio-act: var(--touch-min);
+  }
+
+  /* A whole finger already: no halo past the button. */
+  .hg-studio[data-step="structure"]
+    :is(
+      .hg-studio-bar[data-kind="pill"],
+      .hg-panels-foot,
+      .hg-steel-pill,
+      .hg-walks-foot-line,
+      .hg-walks-bar
+    )
+    .hg-button:is([data-size="sm"], [data-size="md"])::before {
+    inset: 0;
+  }
+
+  /* The card's × is a whole finger too (`A1`), and so are a view's ‹ › (`P04`) and the round Undo and ×
+     of legs being placed, whose pill then stands as tall as the board draws it (`M16`, `M25`). */
+  .hg-studio
+    :is(.hg-steel-card > .hg-panels-page > .hg-panels-head, .hg-steel-pill, .hg-steel-said-acts)
+    .hg-icon-button {
+    inline-size: var(--touch-min);
+    block-size: var(--touch-min);
+  }
+
+  .hg-studio
+    :is(.hg-steel-card > .hg-panels-page > .hg-panels-head, .hg-steel-pill, .hg-steel-said-acts)
+    .hg-icon-button::before {
+    inset: 0;
   }
 }
 

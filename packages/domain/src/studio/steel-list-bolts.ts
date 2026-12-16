@@ -2,7 +2,6 @@ import type { SteelBolt, SteelFrame, SteelJoint } from './steel';
 import { boltKey, type Tally } from './steel-list-feet';
 import {
   barKindOf,
-  type SteelBarKind,
   type SteelMade,
   type SteelRowMade,
   type SteelSpotKind,
@@ -12,6 +11,7 @@ import {
 import { boltFor } from './steel-maker-hand';
 import type { SteelRowAsk } from './steel-maker-input';
 import { placeOf } from './steel-maker-run';
+import type { SteelBarKind } from './steel-parts';
 
 /**
  * The bolts of the parts list (`T-M05-005`): each small part's own bolt — a person's, where they set

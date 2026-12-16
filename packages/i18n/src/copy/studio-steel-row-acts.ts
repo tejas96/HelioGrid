@@ -45,8 +45,17 @@ const ACT = {
   },
   beamFree: /*i18n*/ { id: 'An engineer looks at each beam' },
   rod: /*i18n*/ { id: 'Lightning rod' },
+  /** One of the design's rods, by its number, where it has two or more. */
+  rodOf: /*i18n*/ { id: 'Lightning rod {n}' },
+  /** On the 3D, at the picked rod's top: its height. */
+  rodMark: /*i18n*/ { id: 'Rod, {length}' },
+  rodMarkOf: /*i18n*/ { id: 'Rod {n}, {length}' },
+  /** On the 3D, along the rod's own earth strip. */
+  rodWire: /*i18n*/ { id: 'Earth wire of the rod' },
   rodFar: /*i18n*/ { id: 'on its own foot, {length} from the row, with its own pit' },
   rodOwn: /*i18n*/ { id: 'on its own foot, with its own pit' },
+  /** More's line under *Lightning rod* (`M21`). */
+  rodWhat: /*i18n*/ { id: 'its own foot and earth' },
   rodHeight: /*i18n*/ { id: 'Height of the rod' },
   joint: /*i18n*/ { id: 'Joint' },
   heatGap: /*i18n*/ { id: 'Heat gap here' },
@@ -83,8 +92,15 @@ export function studioSteelRowActsWords(t: T) {
       t(ACT.beamSaid, { section, count, bolt }),
     beamFree: t(ACT.beamFree),
     rod: t(ACT.rod),
+    /** "Lightning rod 2": `n` is the rod's number among the design's rods, `null` for the only one. */
+    rodName: (n: number | null) => (n === null ? t(ACT.rod) : t(ACT.rodOf, { n })),
+    /** "Rod 2, 9′ 10″": `length` already in the reader's units. */
+    rodMark: (n: number | null, length: string) =>
+      n === null ? t(ACT.rodMark, { length }) : t(ACT.rodMarkOf, { n, length }),
+    rodWire: t(ACT.rodWire),
     rodSaid: (length: string | null) =>
       length === null ? t(ACT.rodOwn) : t(ACT.rodFar, { length }),
+    rodWhat: t(ACT.rodWhat),
     rodHeight: t(ACT.rodHeight),
     /** A purlin's *Joint*: the bolts that hold it to a rafter. */
     joint: t(ACT.joint),

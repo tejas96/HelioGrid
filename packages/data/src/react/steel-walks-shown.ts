@@ -18,16 +18,16 @@ import {
   walkSlopeOf,
   walkStartOf,
 } from '@heliogrid/domain';
+import { rowsBeside } from './steel-walks-snap';
 import type {
   WalkEdgeChoice,
   WalkOfferView,
   WalkOneView,
   WalkShapeView,
-  WalksLine,
   WalksOffersView,
 } from './steel-walks-view';
 
-/** The views of the walkways (`T-M05-005`): the list offered, one walkway's sheet, its shape, the line at the top. */
+/** The views of the walkways (`T-M05-005`): the list offered, one walkway's sheet, its shape. */
 
 type Walkway = SteelMarketFacts['walkway'];
 
@@ -65,6 +65,7 @@ function offerViewOf(
     brings: offer.brings,
     ticked: !unticked.has(offer.key),
     wayIn: offer.wayIn && wayIn !== null ? wayIn : null,
+    door: draft.up?.kind === 'door',
     kind: draft.kind as WalkKindName,
     made: madeOf(draft.made),
     widthM: draft.widthM.metres,
@@ -82,6 +83,7 @@ export function offersViewOf(input: {
   readonly unticked: ReadonlySet<string>;
   readonly raised: { readonly rails: boolean; readonly up: 'stairs' | 'ladder' | null };
   readonly first: boolean;
+  readonly walks: readonly SteelWalk[];
 }): WalksOffersView {
   const { offers, site, facts, unticked, use } = input;
   const start = walkStartOf(use, facts.walkway);
@@ -99,12 +101,21 @@ export function offersViewOf(input: {
     raised: anyRaised ? { rails: input.raised.rails, up: input.raised.up ?? start.up } : null,
     noRule: facts.walkway.rule === null,
     none: offers.offers.length === 0,
+    // The first offer stands for walkways not yet laid; from More, those laid come first.
+    walks: input.first
+      ? []
+      : input.walks.map((walk) => ({
+          id: walk.id,
+          number: walkNumberOf(walk.id),
+          kind: walk.kind as WalkKindName,
+          rows: rowsBeside(site, walk.on, walk.line),
+        })),
   };
 }
 
 const choiceOf = (walk: SteelWalk, side: 'left' | 'right'): WalkEdgeChoice => {
   if (walk.edges[side] === 'rail') return walk.edges.toe[side] ? 'toe' : 'rail';
-  return walk.restraint !== undefined ? 'lifeline' : 'none';
+  return walk.wires !== undefined ? 'lifeline' : 'none';
 };
 
 export function oneViewOf(input: {
@@ -181,41 +192,4 @@ export function shapeViewOf(input: {
     splitting: input.splitting,
     canAdd: input.canAdd,
   };
-}
-
-/** The rule's own clause, short: its first part (`IS 4912 cl. 5.2`). */
-const clauseOf = (source: string): string => source.split(/[,;]/)[0]?.trim() ?? source;
-
-/**
- * The line at the top while the walkways rest: a rail the rule asks that is not there first, then a
- * market with no rule, then the legs that carry a raised walkway.
- */
-export function walksLineOf(
-  walks: readonly SteelWalk[],
-  faults: readonly WalkFault[],
-  code: string | null,
-  hidden: ReadonlySet<string>,
-): WalksLine | null {
-  // Each rail is its own line: × on one leaves the next walkway's to show.
-  const rail = faults.find(
-    (fault) => fault.kind === 'no_rail' && !hidden.has(`${fault.walk}:${fault.side}`),
-  );
-  if (rail?.kind === 'no_rail')
-    return {
-      kind: 'no_rail',
-      walk: rail.walk,
-      side: rail.side,
-      fallM: rail.fallM,
-      toGround: rail.toGround,
-      fromM: rail.fromM,
-      clause: clauseOf(rail.source),
-    };
-  const unknown = faults.find(
-    (fault) => fault.kind === 'no_rule' && !hidden.has(`${fault.walk}:rule`),
-  );
-  if (unknown?.kind === 'no_rule')
-    return { kind: 'no_rule', walk: unknown.walk, fallM: unknown.fallM };
-  if (walks.some((walk) => walk.kind === 'raised' && walk.fix === 'legs'))
-    return { kind: 'legs', code: code === null ? null : (code.split(' ')[0] ?? code) };
-  return null;
 }

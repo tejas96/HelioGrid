@@ -22,13 +22,18 @@ export function steelOfferMoves(context: {
   /** What the card is worked out from, as it stands now. */
   readonly source: () => CardSource;
   readonly hasSteel: () => boolean;
+  /**
+   * Over steel that stands, *As now* is picked — also where the spacing set makes the steel as it
+   * stands: the yes keeps the steel as it is.
+   */
+  readonly asNow: () => boolean;
   /** The card stands by itself: the design has no steel yet, and × did not put it aside. */
   readonly cardAlone: () => boolean;
   /** An offer that stands by itself at the foot (the first walkways): its *Not now*; `null` with none. */
   readonly offerAlone: () => (() => void) | null;
   readonly toStep: (step: StepInHand) => boolean;
   readonly openPlace: (place: SteelPlace) => void;
-}): Omit<SteelMoves, 'weatherAgain' | 'cardSpan' | 'turnRows' | 'turnAgain'> {
+}): Omit<SteelMoves, 'weatherAgain' | 'cardSpan' | 'cardNow' | 'turnRows' | 'turnAgain'> {
   const { dispatch, state } = context;
   const closeCard = () => dispatch({ type: 'card_closed', hasSteel: context.hasSteel() });
   return {
@@ -40,7 +45,9 @@ export function steelOfferMoves(context: {
       // Worked out again from the newest design: what the card showed is what it holds.
       const used = context.commit((now) => {
         const lines = cardLinesOf(now, cardFactsOf(source, now));
-        const steel = cardSteelOf(now, source, lines, state.picks, state.ownPicks);
+        const steel = context.asNow()
+          ? (now.steel ?? null)
+          : cardSteelOf(now, source, lines, state.picks, state.ownPicks);
         if (steel === null) return null;
         const picked = steelPickUsed(now, steel, source.formats.panels);
         // *Keep the rows I changed* off: the new steel takes every row's own changes back.

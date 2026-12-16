@@ -1,11 +1,12 @@
 'use client';
-import type { DesignFrameShown, FramesScreen, OwnFrameShown } from '@heliogrid/data/react';
-import { CARD_FRAMES, type MeasurementSystem } from '@heliogrid/domain';
+import type { FramesScreen, OwnFrameShown } from '@heliogrid/data/react';
+import type { MeasurementSystem } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
 import type { ReactNode, Ref } from 'react';
 import { framesSaidOf, StudioSteelFrameForm } from './StudioSteelFrameForm';
 import { StudioSteelFrameLimits } from './StudioSteelFrameLimits';
+import { frameNameOf as nameOf, frameRowsOf as rowsOf } from './steel-frame-name';
 
 /**
  * More → *Your own frames* (`T-M05-005`, `E20`, `E21`): the design's frames, each kept as the company's
@@ -20,13 +21,6 @@ interface Facts {
   readonly phone: boolean;
   readonly units: MeasurementSystem;
   readonly footRef: Ref<HTMLElement> | null;
-}
-
-/** A frame's name: the company's, else its kind's. */
-function nameOf(frame: Pick<DesignFrameShown, 'name' | 'ready'>, words: StudioCanvasWords) {
-  if (frame.name !== null) return frame.name;
-  const ready = CARD_FRAMES.find((kind) => kind === frame.ready);
-  return ready === undefined ? frame.ready : words.steel.frame(ready);
 }
 
 /** The sheet round a page: its title, its line under it, × and the page's own foot. */
@@ -145,7 +139,7 @@ function ListPage({ facts }: { facts: Facts }) {
               <ShellGlyph name="frame-side" size="md" tone="current" />
               <span className="hg-steel-more-said">
                 <b>{nameOf(frame, words)}</b>
-                <span>{said.rows(frame.rows)}</span>
+                <span>{rowsOf(frame, words)}</span>
               </span>
               {frame.own !== null ? (
                 <span className="hg-steel-saved">{said.saved}</span>
@@ -318,7 +312,7 @@ export function StudioSteelFrames(facts: Facts) {
             <ShellGlyph name="frame-side" size="md" tone="current" />
             <span className="hg-steel-more-said">
               <b>{said.instead(nameOf(each, words))}</b>
-              <span>{said.rows(each.rows)}</span>
+              <span>{rowsOf(each, words)}</span>
             </span>
             <ShellGlyph name="chevron-right" size="md" tone="current" />
           </Pressable>

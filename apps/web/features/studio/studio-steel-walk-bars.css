@@ -1,16 +1,14 @@
 /* The walkways' bars at the foot, their line at the top, and the handles over the 3D (`T-M05-005`,
-   §7.6, `K05`–`K07`). */
+   `K05`–`K07`). */
 
-/* The draw and shape bars: the white pill of every foot bar on a laptop, full width on a phone. */
+/* The draw and shape bars: placed and coloured as the pill of legs to place (`studio-steel-part.css`),
+   one line on a laptop; on a phone the blue button stands beside the words and the other acts take a
+   row of their own under them. */
 .hg-walks-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-2) var(--sp-3);
-  justify-self: center;
-  inline-size: min(100%, max-content);
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-pill);
 }
 
 .hg-walks-bar-lines {
@@ -27,12 +25,8 @@
 }
 
 @media (width < 968px) {
-  .hg-walks-bar {
-    inline-size: 100%;
-    border-radius: var(--r-lg);
-  }
-
   .hg-walks-bar-acts {
+    order: 1;
     inline-size: 100%;
     justify-content: space-between;
   }
@@ -57,8 +51,47 @@
   color: var(--warning);
 }
 
+.hg-walks-top > span {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.hg-walks-top > .hg-button {
+  flex: none;
+}
+
 .hg-studio-under-head > .hg-walks-top {
   grid-column: 2;
+}
+
+/* The rail line at a phone's foot (`K06`): alone and full width, its words in the body's own type
+   beside the warning glyph, then *Add a rail* and ×, each a finger's 44 px. */
+.hg-panels-card.hg-walks-foot-line {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--sp-2);
+  inline-size: 100%;
+  padding-inline: var(--sp-3) var(--sp-1);
+}
+
+.hg-panels-card.hg-walks-foot-line > svg {
+  flex: none;
+  align-self: flex-start;
+  margin-block-start: var(--sp-0-5);
+  color: var(--warning);
+}
+
+.hg-walks-foot-said {
+  flex: 1;
+  min-inline-size: 0;
+  margin: 0;
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body-sm);
+  color: var(--text-primary);
+}
+
+.hg-walks-foot-line > .hg-button {
+  flex: none;
 }
 
 .hg-studio-under-head[data-phone="true"] > .hg-walks-top {

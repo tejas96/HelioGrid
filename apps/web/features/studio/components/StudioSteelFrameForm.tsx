@@ -1,16 +1,11 @@
 'use client';
 import type { FramesScreen, FrameTyped } from '@heliogrid/data/react';
-import { STEEL_NAME_MAX, type SteelLimits } from '@heliogrid/domain';
+import { type MeasurementSystem, STEEL_NAME_MAX, type SteelLimits } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, Input, ShellGlyph } from '@heliogrid/ui';
 import { type Ref, useRef, useState } from 'react';
-import {
-  FrameField,
-  LimitFields,
-  NUMBER_LIMITS,
-  SignerFields,
-  type Typing,
-} from './StudioSteelFrameFields';
+import { FrameField, NUMBER_LIMITS, type Typing } from './StudioSteelFrameField';
+import { LimitFields, SignerFields } from './StudioSteelFrameFields';
 
 /** A field a phone types in alone. */
 type Typed = NonNullable<Typing['on']>;
@@ -61,6 +56,7 @@ export function StudioSteelFrameForm({
   frames,
   words,
   phone,
+  units,
   title,
   start,
   named,
@@ -70,6 +66,7 @@ export function StudioSteelFrameForm({
   frames: FramesScreen;
   words: StudioCanvasWords;
   phone: boolean;
+  units: MeasurementSystem;
   title: string;
   /** What the fields start from: the frame's own limits, name and signer. */
   start: FrameTyped;
@@ -131,7 +128,12 @@ export function StudioSteelFrameForm({
         </div>
         <div ref={holder} className="hg-steel-frame-fields">
           {named ? (
-            <FrameField field="name" label={keep.name} typing={typing}>
+            <FrameField
+              field="name"
+              label={keep.name}
+              typing={typing}
+              kept={{ value: name, set: setName }}
+            >
               <Input label={keep.name} value={name} onChange={setName} maxLength={STEEL_NAME_MAX} />
             </FrameField>
           ) : null}
@@ -141,7 +143,7 @@ export function StudioSteelFrameForm({
             <p className="hg-steel-frame-said">{said.approverAdds}</p>
           )}
           <h3 className="hg-steel-more-head">{keep.limits}</h3>
-          <LimitFields {...{ limits, setLimits, typing, words }} />
+          <LimitFields {...{ limits, setLimits, typing, words, units }} />
           {refused === null ? null : (
             <p className="hg-steel-frame-said" data-warn="true" role="alert">
               {refused}

@@ -9,8 +9,8 @@ import {
   minus3,
   OPENING_BARS,
   pointOf,
+  ROOF_RAIL_BARS,
   SPOT_HALF_M,
-  type SteelBarKind,
   type SteelClash,
   type SteelMade,
   type SteelRowMade,
@@ -201,8 +201,6 @@ export function openingFaults(
   }
 }
 
-/** The rails that lie on a sloped roof, each on its supports: its feet on the roof, or its cleats on the rails under it. */
-const ROOF_RAILS: ReadonlySet<SteelBarKind> = new Set(['roof_rail', 'under_rail']);
 const RAIL_HOLDS: ReadonlySet<SteelSpotKind> = new Set([...SMALL_FEET, 'cleat']);
 /** A support stands under a rail when it is this near its line seen from above. */
 const UNDER_M = 0.15;
@@ -212,8 +210,7 @@ function railRuns(made: SteelMade, row: SteelRowMade): number[][] {
   const { bars } = made;
   const runs: number[][] = [];
   for (let i = row.bars[0]; i < row.bars[1]; i++) {
-    const kind = barKindOf(bars.kind[i] as number);
-    if (kind === null || !ROOF_RAILS.has(kind)) continue;
+    if (!ROOF_RAIL_BARS.has(bars.kind[i] as number)) continue;
     const last = runs.at(-1);
     const prev = last?.at(-1);
     const joined =

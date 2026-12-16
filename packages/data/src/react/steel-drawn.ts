@@ -100,7 +100,6 @@ export interface SteelDrawn {
   readonly fall: readonly SteelFallDrawn[];
 }
 
-/** The marks of a floor while taps run: points, lines of two, and the first of a line that waits. */
 /** A rod as a drag reads it: its roof, its foot on the roof's floor (east, north, up) and its height. */
 export interface RodFoot {
   readonly id: string;
@@ -119,6 +118,12 @@ export interface SteelRodDrawn extends RodFoot {
   readonly picked: boolean;
 }
 
+/**
+ * A fall arrow's length: seen from the whole house it still reads as an arrow, and on its 3 m grid it
+ * never meets the next one.
+ */
+export const STEEL_FALL_ARROW_M = 1.8;
+
 /** One fall arrow on a roof's floor (`E03`): where it stands and the compass way it points. */
 export interface SteelFallDrawn {
   readonly roof: string;
@@ -129,10 +134,28 @@ export interface SteelFallDrawn {
   readonly toward: 'arrow' | 'drains';
 }
 
+/**
+ * The marks of a floor while taps run, or while the sheet that starts them stands: points, lines of
+ * two, and the first of a line that waits; the purlins, ribs or laps a tap gives across its roof, the
+ * one the finger gave marked `tapped`; where "You tapped here" stands; and the spacing to the next line.
+ */
 export interface SteelTapsDrawn {
   readonly points: readonly ModelPoint[];
   readonly lines: readonly (readonly [ModelPoint, ModelPoint])[];
   readonly waits: ModelPoint | null;
+  readonly grid: readonly {
+    readonly a: ModelPoint;
+    readonly b: ModelPoint;
+    readonly tapped: boolean;
+  }[];
+  readonly tapped: ModelPoint | null;
+  readonly apart: {
+    readonly a: ModelPoint;
+    readonly b: ModelPoint;
+    readonly metres: number;
+  } | null;
+  /** Where a slab joint a split asks about is named (`E04`); `null` with none asked. */
+  readonly joint: ModelPoint | null;
 }
 
 export const NO_STEEL_DRAWN: SteelDrawn = {

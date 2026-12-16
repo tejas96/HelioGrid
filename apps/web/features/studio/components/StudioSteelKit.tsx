@@ -9,6 +9,7 @@ import { CABLE_ANCHORS, TAKES_WEIGHTS } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, Chip, IconButton, ShellGlyph, Switch } from '@heliogrid/ui';
 import type { Ref } from 'react';
+import { CardSaid } from './StudioSteelCardChange';
 import { yesWord } from './steel-yes-word';
 
 interface KitFacts {
@@ -91,8 +92,11 @@ export function StudioSteelKit({ card, kit, moves, roofs, words, footRef }: KitF
   const maker = sheets.maker;
   const cable = kit.ready === 'cable';
   const title = cable ? maker.cableTitle : maker.kitTitle;
-  const other = card.tiles.find((tile) => tile.ready !== kit.ready && tile.off === null);
-  const tile = card.tiles.find((each) => each.ready === kit.ready);
+  const other = card.tiles.find(
+    (tile) => tile.kind === 'ready' && tile.ready !== kit.ready && tile.off === null,
+  );
+  const tile = card.tiles.find((each) => each.kind === 'ready' && each.ready === kit.ready);
+  const says = tile?.kind === 'ready' ? tile.says : [];
   return (
     <section
       ref={footRef}
@@ -141,11 +145,12 @@ export function StudioSteelKit({ card, kit, moves, roofs, words, footRef }: KitF
               onChange={(on) => roofs.sayOn(kit.line, { coverScope: on ? 'ours' : null })}
             />
           ) : null}
-          {(tile?.says ?? []).map((word) => (
+          {says.map((word) => (
             <p key={word} className="hg-steel-ask-quiet">
               {said.says(word)}
             </p>
           ))}
+          <CardSaid card={card} moves={moves} roofs={roofs} words={words.steel} />
         </div>
         <div className="hg-panels-foot hg-steel-ask-foot">
           {other === undefined ? null : (
@@ -154,7 +159,13 @@ export function StudioSteelKit({ card, kit, moves, roofs, words, footRef }: KitF
             </Button>
           )}
           <span className="hg-panels-acts">
-            <Button variant="primary" size="md" disabled={!card.ready} onClick={moves.use}>
+            <Button
+              variant="primary"
+              size="md"
+              disabled={!card.ready && !card.busy}
+              loading={card.busy}
+              onClick={moves.use}
+            >
               {yesWord(card.yes, words)}
             </Button>
           </span>

@@ -6,7 +6,7 @@ import type { RoofNone } from './steel-maker-roof-say';
 import type { RoofSide } from './steel-maker-roof-site';
 
 /**
- * What the roof table (§8) says of a row's rails on a sloped roof (`T-M05-005`): each material's own
+ * What each sloped roof's material says of a row's rails on it (`T-M05-005`): each material's own
  * foot; where it says no, why; where it says ask, the fact a person gives before steel is drawn; and
  * what it says beside the steel.
  */

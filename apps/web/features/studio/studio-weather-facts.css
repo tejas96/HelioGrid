@@ -6,7 +6,10 @@
 }
 
 @media (width >= 968px) {
+  /* It takes the end's room, as the step's sheets do (`--hg-room`, `useChromeRoom`): the roofs slide
+     over beside it, never squeezed into the strip above it. */
   .hg-panels-card.hg-weather-facts {
+    --hg-room: end;
     justify-self: end;
     margin-inline-end: calc(var(--studio-tool) + var(--studio-gap));
   }
@@ -16,6 +19,16 @@
   .hg-panels-card.hg-weather-facts {
     max-block-size: min(100%, 52dvh);
   }
+}
+
+/* The facts and the question scroll inside; *Engineer's list* stays at the foot, under the thumb. */
+.hg-weather-facts-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .hg-weather-fact-list {

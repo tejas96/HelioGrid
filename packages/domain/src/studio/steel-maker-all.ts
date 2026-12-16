@@ -82,22 +82,60 @@ function underOf(made: SteelMade, i: number, from: V3, to: V3): number {
   return (Math.abs(up[2]) * sizeH(size) + Math.abs(side[2]) * sizeB(size)) / 2;
 }
 
-/** The lowest steel over the floor under it, of one table's bars: to each bar's underside. */
-function lowestOf(made: SteelMade, site: SteelSite, ask: SteelRowAsk, row: SteelRowMade) {
+/** An end of a bar overhead, on the bar's underside, and the floor's height under it. */
+export interface SteelOverEnd {
+  readonly at: V3;
+  readonly floorM: number;
+}
+
+/** Each end of a table's bars overhead. */
+function overheadEnds(made: SteelMade, site: SteelSite, ask: SteelRowAsk, row: SteelRowMade) {
   const { bars } = made;
   const deck = ask.sides[0]?.table.deck;
-  if (deck === undefined) return null;
-  let lowest: number | null = null;
+  const ends: SteelOverEnd[] = [];
+  if (deck === undefined) return ends;
   for (let i = row.bars[0]; i < row.bars[1]; i++) {
     if (!OVERHEAD_BARS.has(bars.kind[i] as number)) continue;
     const [from, to] = [pointOf(bars.from, i), pointOf(bars.to, i)];
     const under = underOf(made, i, from, to);
     for (const p of [from, to]) {
-      const over = p[2] - under - floorAt(site.roofs[ask.roof], deck, p[0], p[1]);
-      if (lowest === null || over < lowest) lowest = over;
+      const floorM = floorAt(site.roofs[ask.roof], deck, p[0], p[1]);
+      ends.push({ at: [p[0], p[1], p[2] - under], floorM });
     }
   }
+  return ends;
+}
+
+const overOf = ({ at, floorM }: SteelOverEnd) => at[2] - floorM;
+
+/** The least height of steel over the floor of some ends; `null` with none. */
+function leastOver(ends: readonly SteelOverEnd[]): number | null {
+  let lowest: number | null = null;
+  for (const end of ends) if (lowest === null || overOf(end) < lowest) lowest = overOf(end);
   return lowest;
+}
+
+/** The lowest steel over the floor under it, of one table's bars: to each bar's underside. */
+const lowestOf = (made: SteelMade, site: SteelSite, ask: SteelRowAsk, row: SteelRowMade) =>
+  leastOver(overheadEnds(made, site, ask, row));
+
+/** Two ends this near in height are both the lowest steel. */
+const LOWEST_SAME_M = 0.01;
+
+/**
+ * Where a table's lowest steel is: each end of a bar overhead whose underside stands at the table's
+ * free height (`lowestM`), with the floor's height under it — where the walk under the panels measures
+ * the free height from the floor up.
+ */
+export function steelLowestEndsOf(
+  made: SteelMade,
+  site: SteelSite,
+  ask: SteelRowAsk,
+  row: SteelRowMade,
+): readonly SteelOverEnd[] {
+  const ends = overheadEnds(made, site, ask, row);
+  const lowest = leastOver(ends);
+  return lowest === null ? [] : ends.filter((end) => overOf(end) <= lowest + LOWEST_SAME_M);
 }
 
 /** How each table's floor falls, for the blocks that would join. */

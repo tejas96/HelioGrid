@@ -3,6 +3,7 @@ import type { SteelScreen, StudioScreen } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button } from '@heliogrid/ui';
 import type { Ref } from 'react';
+import { useSteelFootFocus } from '../hooks/use-steel-foot-focus';
 import { StudioPanelsNotice } from './StudioPanelsNotice';
 import { awayAtFoot, StudioSteelAwayFoot } from './StudioSteelAway';
 import { StudioSteelCard } from './StudioSteelCard';
@@ -13,7 +14,7 @@ import { StudioSteelNotes } from './StudioSteelNotes';
 import { steelLegSheet } from './StudioSteelPartSheets';
 import { steelRoofSheet } from './StudioSteelRoofSheets';
 import { StudioSteelRowNumber } from './StudioSteelRowNumber';
-import { StudioSteelSheetChange } from './StudioSteelSheetChange';
+import { steelChangeActs } from './StudioSteelSheetChange';
 import { steelHandSheet } from './StudioSteelSheets';
 import { StudioSteelViews } from './StudioSteelViews';
 import { StudioSteelWalkFootLine, walkLineAtFoot } from './StudioSteelWalkLine';
@@ -38,13 +39,13 @@ type SteelStudio = Pick<
  * it (`SteelScreen.held`): the card, More, the notes, a view, the weather, a row's number, the
  * company's frames, the engineer's list, a part's sheet, a question of the card, the walkways, or the
  * line that says the steel could not be made (`E07`). `null` with none, where the step's bar stands.
- * What changed while away and a rail the rule asks hold the foot on a phone only.
+ * What changed while away, a rail the rule asks and More hold the foot on a phone only.
  */
 export function StudioSteelFoot({
   studio,
   words,
   phone,
-  footRef,
+  footRef: given,
   onSite,
 }: {
   studio: SteelStudio;
@@ -54,6 +55,8 @@ export function StudioSteelFoot({
   /** Site details, where the weather's district is set; `null` for a reader who may not change it. */
   onSite: (() => void) | null;
 }) {
+  // The part that opens here takes the keyboard's focus, and gives it back to its opener as it closes.
+  const footRef = useSteelFootFocus(given);
   const { steel, units } = studio;
   const { held, moves } = steel;
   if (!steel.here || held === null) return null;
@@ -65,19 +68,37 @@ export function StudioSteelFoot({
           {...{ moves, words, phone, units, footRef }}
           card={held.card}
           roofs={steel.roofs.moves}
-          change={
-            <StudioSteelSheetChange hand={steel.hand} words={words} editable={steel.editable} />
-          }
+          change={steelChangeActs({ hand: steel.hand, words, editable: steel.editable })}
         />
       );
+    // A laptop opens More over its own button, in the bar (`StudioSteelBar`).
     case 'more':
-      return <StudioSteelMore {...{ studio, words, phone, footRef }} />;
+      return phone ? <StudioSteelMore {...{ studio, words, footRef }} /> : null;
     case 'notes':
-      return <StudioSteelNotes notes={held.notes} {...{ moves, words, footRef }} />;
+      return (
+        <StudioSteelNotes
+          notes={held.notes}
+          sets={held.sets}
+          roofs={steel.roofs.moves}
+          editable={steel.editable}
+          {...{ moves, words, units, footRef }}
+        />
+      );
     case 'view':
       return <StudioSteelViews {...{ studio, words, phone, footRef }} />;
     case 'weather':
-      return <StudioWeather weather={held.weather} {...{ words, phone, footRef, onSite }} />;
+      return (
+        <StudioWeather
+          weather={held.weather}
+          {...{ words, phone, units, footRef, onSite }}
+          // Undo stands at a phone's foot always: the weather stands there in the bar's place.
+          undo={
+            phone && steel.editable
+              ? { label: words.undo, can: studio.canUndo, onPress: studio.moves.undo }
+              : null
+          }
+        />
+      );
     case 'number':
       return <StudioSteelRowNumber {...{ studio, words, footRef }} />;
     case 'frames':
@@ -100,7 +121,14 @@ export function StudioSteelFoot({
         />
       );
     case 'failed':
-      return <SteelFailed said={steel.said} {...{ moves, words, footRef }} />;
+      return (
+        <SteelFailed
+          said={steel.said}
+          editable={steel.editable}
+          noSteel={steel.hand.moves.noSteel}
+          {...{ moves, words, footRef }}
+        />
+      );
     case 'away':
       return awayAtFoot(steel, phone) ? (
         <StudioSteelAwayFoot steel={steel} words={words} footRef={footRef} />
@@ -113,40 +141,83 @@ export function StudioSteelFoot({
 }
 
 /**
- * The steel could not be made (`E07`): the panels stay. Before any steel is chosen *Go on without* puts
- * the card aside; with steel chosen it stays saved, so *Try again* is the only way on.
+ * The steel could not be made (`E07`): the panels stay, and *Try again* always stands. On the card it
+ * stands only once every frame there failed; before that the card keeps its frames to pick. Before any
+ * steel is chosen *Go on without* puts the card aside. Every new steel failing over steel the design has
+ * leaves that steel: × goes back to it. The design's own steel failing keeps it saved; an editor may
+ * also *Change the steel* — its card marks that steel as not made and offers every other frame — or
+ * take it off with *No steel* (one Undo brings it back).
  */
 function SteelFailed({
   said,
+  editable,
+  noSteel,
   moves,
   words,
   footRef,
 }: {
   said: SteelScreen['said'];
+  /** The reader may change the design: *Change the steel* and *No steel* are theirs. */
+  editable: boolean;
+  noSteel: () => void;
   moves: SteelScreen['moves'];
   words: StudioCanvasWords;
   footRef: Ref<HTMLElement> | null;
 }) {
-  const chosen = said?.kind === 'failed' && said.chosen;
+  if (said?.kind !== 'failed') return null;
+  const own = words.steel;
+  const retry = (
+    <Button variant="primary" size="md" onClick={moves.retry}>
+      {own.retry}
+    </Button>
+  );
+  const facts = { title: own.failed, words, footRef, wide: true } as const;
+  if (!said.chosen) {
+    return (
+      <StudioPanelsNotice
+        {...facts}
+        lines={[own.failedWhy]}
+        onClose={moves.goWithout}
+        act={
+          <>
+            <Button variant="ghost" size="md" onClick={moves.goWithout}>
+              {own.without}
+            </Button>
+            {retry}
+          </>
+        }
+      />
+    );
+  }
+  if (said.card) {
+    return (
+      <StudioPanelsNotice
+        {...facts}
+        lines={[own.failedOver]}
+        onClose={moves.closeCard}
+        act={retry}
+      />
+    );
+  }
   return (
     <StudioPanelsNotice
-      title={words.steel.failed}
-      lines={[chosen ? words.steel.failedKept : words.steel.failedWhy]}
-      words={words}
-      footRef={footRef}
-      onClose={chosen ? null : moves.goWithout}
-      wide
+      {...facts}
+      lines={[own.failedKept]}
+      onClose={null}
       act={
-        <>
-          {chosen ? null : (
-            <Button variant="ghost" size="md" onClick={moves.goWithout}>
-              {words.steel.without}
+        editable ? (
+          <>
+            <Button variant="ghost" size="md" onClick={noSteel}>
+              {own.rows.list.noSteel}
             </Button>
-          )}
-          <Button variant="primary" size="md" onClick={moves.retry}>
-            {words.steel.retry}
-          </Button>
-        </>
+            <Button variant="ghost" size="md" onClick={moves.openCard}>
+              {own.change}
+            </Button>
+            {retry}
+          </>
+        ) : (
+          retry
+        )
       }
     />
   );

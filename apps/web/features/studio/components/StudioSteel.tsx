@@ -9,17 +9,16 @@ import {
   type Group,
   type InstancedMesh,
   type Material,
-  MathUtils,
   MeshStandardMaterial,
   type PerspectiveCamera,
 } from 'three';
-import { type RowLooks, rowLooksOf, sameLooks } from './steel-detail';
+import { type RowLooks, rowLooksOf, sameLooks, steelEyeOf } from './steel-detail';
 import { FAMILIES, fill, roomsOf, type SteelMeshes, shapesOf } from './steel-fill';
 import { rowMiddlesOf } from './steel-meshes';
 import { castDepthOf } from './sun-shadow-filter';
 
 /**
- * The steel under the panels in the scene (`T-M05-005`, §12): one instanced mesh for each section, its
+ * The steel under the panels in the scene (`T-M05-005`): one instanced mesh for each section, its
  * true shape stretched to each bar; a plain box for the bars too small to show their shape; one mesh
  * for each kind of small part. Which tables show their true shape is chosen four times a second from
  * how wide a bar stands on the screen, the nearest first under a cap. The offer stands in blue glass
@@ -35,8 +34,6 @@ const { riseM: RISE_M, riseMs: RISE_MS } = STEEL_DRAW;
 const OFFER_OPACITY = 0.6;
 /** The zinc's shine: a little, so the light zinc stays light where nothing mirrors in it. */
 const ZINC_METALNESS = 0.15;
-/** The field of view a camera has where it says none, in degrees. */
-const FIELD_DEG = 50;
 const untouched = () => null;
 /** The rise slows to a stop: fast at first, as a thing set down. */
 const EASE_POWER = 3;
@@ -170,10 +167,7 @@ export const StudioSteel = memo(function StudioSteel({
       }, LOOK_EVERY_MS - since);
       return;
     }
-    const camera = state.camera as PerspectiveCamera;
-    const field = MathUtils.degToRad((camera.fov ?? FIELD_DEG) / 2);
-    const pxPerUnit = state.size.height / Math.tan(field);
-    const eye = { at: camera.position, pxPerUnit };
+    const eye = steelEyeOf(state.camera as PerspectiveCamera, state.size.height);
     const looks = rowLooksOf(middles, shapes.rowCost, eye, share);
     if (shown.current.of !== made || !sameLooks(shown.current.looks, looks)) {
       fill(made, families, looks, meshes.current);

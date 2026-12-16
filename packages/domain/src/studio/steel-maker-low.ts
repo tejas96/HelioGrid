@@ -143,7 +143,7 @@ function matPlace(
   const why = clashAt(roof, own, mat.half);
   if (why === null) return own;
   const moved = slid(roof, mat, rail, t);
-  if (moved === null) low.notes.push({ kind: 'stuck', ...at, why });
+  if (moved === null) low.notes.push({ kind: 'stuck', ...at, why, legs: 1 });
   return moved ?? own;
 }
 

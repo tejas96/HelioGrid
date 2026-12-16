@@ -38,7 +38,11 @@ export function SteelTapButton({
   );
 }
 
-/** The foot while taps run: *Undo*, how many are marked, *Done*. */
+/**
+ * The foot while taps run: *Undo*, how many are marked (or why the last tap kept nothing), *Done*. Before
+ * a line of screws is tapped, *I cannot see them* stands in what is marked (`R13`): the purlins' sheet
+ * comes back with its slider at the start, and its note stays to be set.
+ */
 export function StudioSteelTapFoot({
   tap,
   moves,
@@ -58,6 +62,7 @@ export function StudioSteelTapFoot({
 }) {
   const own = words.steel.taps;
   const hint = own.hint(tap.tap, tap.second);
+  const unseen = tap.tap === 'screws' && tap.marked === 0 && tap.refused === null;
   return (
     <section
       ref={footRef}
@@ -70,9 +75,17 @@ export function StudioSteelTapFoot({
         canUndo={canUndo || tap.waits}
         words={words}
         said={
-          <span className="hg-steel-tap-said" aria-live="polite">
-            {own.marked(tap.marked)}
-          </span>
+          unseen ? (
+            <span className="hg-steel-tap-said">
+              <Button variant="ghost" size="md" onClick={onDone}>
+                {own.unseen}
+              </Button>
+            </span>
+          ) : (
+            <span className="hg-steel-tap-said" aria-live="polite">
+              {tap.refused === null ? own.marked(tap.marked) : own.refused(tap.tap, tap.refused)}
+            </span>
+          )
         }
         onUndo={() => {
           // The first of a line goes first; else the design's own Undo takes the last tap kept.

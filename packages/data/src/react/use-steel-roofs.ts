@@ -1,34 +1,36 @@
 'use client';
 import {
   cardLinesOf,
+  floorAsksOf,
   floorOn,
   type History,
   lineBlocked,
   type RoofScene,
+  ribsShownOf,
   roofMaterialNow,
   roofNameOf,
   type SteelStepEvent,
   type SteelStepState,
   type StepInHand,
   type StudioDocument,
+  steelAskStartsOf,
 } from '@heliogrid/domain';
-import { raiseOf, type SteelAnswer, type SteelClash } from '@heliogrid/domain/studio-kernel';
+import { raiseOf, type SteelAnswer } from '@heliogrid/domain/studio-kernel';
 import { useMemo, useState } from 'react';
 import type { PanelsCommit } from './panels-commit';
 import { useSameData, useSameFields } from './same-data';
 import { useStableMoves } from './stable-moves';
-import { steelAskStartsOf } from './steel-ask-starts';
 import type { SteelTapsDrawn } from './steel-drawn';
+import { steelFeetOf } from './steel-feet-of';
 import { steelRoofMoves } from './steel-roof-moves';
 import type {
-  FeetThing,
   SteelAskView,
   SteelFloorView,
   SteelPergolaView,
   SteelRibsView,
   SteelRoofsScreen,
-  SteelThingsView,
 } from './steel-roofs-view';
+import { type SteelTapsShown, steelTapsAskedOf } from './steel-taps-drawn';
 import { type CardSource, cardFactsOf } from './use-steel-card';
 import type { SteelMakers } from './use-steel-makers';
 import { useSteelTaps } from './use-steel-taps';
@@ -38,42 +40,35 @@ import { useSteelTaps } from './use-steel-taps';
  * thing, a pergola's head room and the rail-less points with no rib, with their acts.
  */
 
-/** What a leg met, in the words a line says. */
-const THING: Readonly<Record<SteelClash, FeetThing>> = {
-  thing: 'thing',
-  opening: 'opening',
-  edge: 'edge',
-  drain: 'drain',
-  joint: 'joint',
-  house_end: 'edge',
-  keep_free: 'thing',
-  safety: 'thing',
-  walk: 'thing',
-};
+const NOT_ASKED = { view: null, shown: null } as const;
 
-/** The legs of the design's own steel that met a thing: moved off it, or with no free place. */
-function feetOf(answer: SteelAnswer | null): SteelThingsView | null {
-  const tables = answer?.made.rows ?? [];
-  const notes = tables.flatMap((table) => table.notes.map((note) => ({ table, note })));
-  const moved = notes.flatMap(({ note }) => (note.kind === 'moved' ? [note] : []));
-  const stuck = notes.flatMap(({ table, note }) =>
-    note.kind === 'stuck'
-      ? [{ note, beam: note.line > 0 && note.line + 1 < table.lines.length }]
-      : [],
-  );
-  const [firstMoved] = moved;
-  const [firstStuck] = stuck;
-  if (firstMoved === undefined && firstStuck === undefined) return null;
-  return {
-    moved:
-      firstMoved === undefined
-        ? null
-        : { lines: moved.length, thing: THING[firstMoved.why], byM: Math.abs(firstMoved.by) },
-    stuck:
-      firstStuck === undefined
-        ? null
-        : { legs: stuck.length, thing: THING[firstStuck.note.why], beam: firstStuck.beam },
+/**
+ * A question the card asked, as its sheet shows it, and what it shows on its line's roofs of a tap
+ * that answers it; both `null` with none.
+ */
+function askedOf(
+  foot: SteelStepState['foot'],
+  document: StudioDocument | null,
+  source: CardSource,
+): { readonly view: SteelAskView | null; readonly shown: SteelTapsShown | null } {
+  if (foot?.kind !== 'ask' || document === null) return NOT_ASKED;
+  const facts = source.formats.steel;
+  const lines = cardLinesOf(document, cardFactsOf(source, document));
+  const line = lines.find((each) => each.key === foot.line);
+  const first = line?.roofs[0];
+  if (line === undefined || first === undefined) return NOT_ASKED;
+  const rows = document.panels?.rows.filter((row) => line.rows.includes(row.id)) ?? [];
+  const spec = document.panels?.kinds.find((kind) => kind.id === rows[0]?.kind)?.spec;
+  const floor = floorOn(document, line.roofIds[0] ?? '') ?? null;
+  const starts = steelAskStartsOf(facts, line.material);
+  const view: SteelAskView = {
+    ...{ ask: foot.ask, line: line.key, material: line.material, floor, starts },
+    roof: roofNameOf(document, first),
+    clamp: { fromMm: spec?.clampFromMm ?? null, toMm: spec?.clampToMm ?? null },
+    blocks: lineBlocked(line),
+    shown: ribsShownOf(foot.ask, floor, starts),
   };
+  return { view, shown: steelTapsAskedOf(foot.ask, line.roofIds) };
 }
 
 /** The rail-less points with no rib, and the slide of each row that lands the most. */
@@ -124,50 +119,38 @@ export function useSteelRoofs(input: {
   const foot = input.here ? state.foot : null;
   const facts = source.formats.steel;
   const [floorPick, setFloorPick] = useState<string | null>(null);
-  const starts = useMemo(() => steelAskStartsOf(facts), [facts]);
 
-  const ask = useMemo((): SteelAskView | null => {
-    if (foot?.kind !== 'ask' || document === null) return null;
-    const lines = cardLinesOf(document, cardFactsOf(source, document));
-    const line = lines.find((each) => each.key === foot.line);
-    const first = line?.roofs[0];
-    if (line === undefined || first === undefined) return null;
-    const rows = document.panels?.rows.filter((row) => line.rows.includes(row.id)) ?? [];
-    const spec = document.panels?.kinds.find((kind) => kind.id === rows[0]?.kind)?.spec;
-    const stone = line.material === 'stone_slab';
-    return {
-      ask: foot.ask,
-      line: line.key,
-      material: line.material,
-      roof: roofNameOf(document, first),
-      floor: floorOn(document, line.roofIds[0] ?? '') ?? null,
-      starts: stone ? { ...starts, beamsM: starts.stoneBeamsM } : starts,
-      clamp: { fromMm: spec?.clampFromMm ?? null, toMm: spec?.clampToMm ?? null },
-      blocks: lineBlocked(line),
-    };
-  }, [foot, document, source, starts]);
+  const { view: ask, shown: tapsShown } = useMemo(
+    () => askedOf(foot, document, source),
+    [foot, document, source],
+  );
 
   const floor = useMemo((): SteelFloorView | null => {
     if (foot?.kind !== 'floor' || document === null) return null;
     const withPanels = new Set(document.panels?.rows.map((row) => row.on) ?? []);
-    const roofs = document.roofs.flatMap((roof, index) =>
-      withPanels.has(roof.id)
-        ? [{ id: roof.id, roof: roofNameOf(document, index), material: roofMaterialNow(roof) }]
-        : [],
-    );
+    // Only roofs the floor asks something of: a slab's facts, a sheet's purlins and ribs, rafters.
+    const roofs = document.roofs.flatMap((roof, index) => {
+      const material = roofMaterialNow(roof);
+      return withPanels.has(roof.id) && floorAsksOf(material).length > 0
+        ? [{ id: roof.id, roof: roofNameOf(document, index), material }]
+        : [];
+    });
     const shown = roofs.find((roof) => roof.id === floorPick) ?? roofs[0];
     if (shown === undefined) return null;
     return {
       roofs,
       roof: shown.id,
       material: shown.material,
+      asks: floorAsksOf(shown.material),
       floor: floorOn(document, shown.id) ?? null,
       fallStart: facts.fallIn,
-      starts,
+      starts: steelAskStartsOf(facts, shown.material),
     };
-  }, [foot, document, floorPick, facts, starts]);
+  }, [foot, document, floorPick, facts]);
 
-  const feet = useSameData(input.atRest && input.editable && !state.feetSeen ? feetOf(own) : null);
+  const feet = useSameData(
+    input.atRest && input.editable && !state.feetSeen ? steelFeetOf(own, document) : null,
+  );
   const ribsMade = useMemo(() => ribsOf(own), [own]);
   const steel = document?.steel;
   const pergolaFrame = steel?.frames.find((frame) => frame.pergola !== undefined);
@@ -221,7 +204,7 @@ export function useSteelRoofs(input: {
 
   const taps = useSteelTaps({
     ...{ foot, document, latest: input.latest, history: input.history, scene: input.scene },
-    ...{ editable: input.editable, starts, commit: input.commitSteel },
+    ...{ editable: input.editable, facts, commit: input.commitSteel, asked: tapsShown },
   });
   const moves = useStableMoves(
     steelRoofMoves({

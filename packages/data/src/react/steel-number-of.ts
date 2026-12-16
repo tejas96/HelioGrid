@@ -2,22 +2,23 @@ import {
   rowNumberOf,
   type SetMetres,
   STEEL_ROW_NUMBER_RANGE,
+  type SteelRange,
   type SteelRowNumber,
   type StructureFoot,
   type StudioDocument,
 } from '@heliogrid/domain';
 import type { SteelMade } from '@heliogrid/domain/studio-kernel';
 import { rowEndsOf } from './steel-marks-of';
-import type { SteelNumberView } from './steel-sizes-view';
+import type { SteelLengthView, SteelNumberView } from './steel-sizes-view';
 
 /**
  * A row's number open at the foot (`T-M05-005`): what it stands at — a person's, else its
- * frame's — and the stretch of its slider. Only while the row's leg lines are not written down: a hand
- * that put its lines decides the spacing leg by leg.
+ * frame's — the stretch of its slider and what may be typed. Only while the row's leg lines are not
+ * written down: a hand that put its lines decides the spacing leg by leg.
  */
 
-/** The slider's usual stretch, in metres ("1.00 to 3.00 m"); typed, a reader's whole range. */
-const SLIDE: Readonly<Record<SteelRowNumber, { readonly min: number; readonly max: number }>> = {
+/** A row number's slider, in metres: the usual stretch, shorter than what may be typed. */
+const SLIDE: Readonly<Record<SteelRowNumber, SteelRange>> = {
   span: { min: 1, max: 3 },
   end: { min: 0, max: 1 },
 };
@@ -66,19 +67,34 @@ export function steelNumberOf(
 }
 
 /**
- * A row's number as a sheet holds it: what it stands at — a person's, else `auto` — who set it, what a
- * reader takes, and the slider's own ends.
+ * A length as a sheet holds it: the slider runs the usual stretch, widened to hold the length now,
+ * inside what a reader takes; the box takes all a reader takes, so a length past the slider's end is
+ * typed, never refused.
  */
-export function steelLengthOf(number: SteelRowNumber, set: SetMetres | undefined, auto: number) {
-  const metres = set?.metres ?? auto;
-  const range = STEEL_ROW_NUMBER_RANGE[number];
-  const slide = SLIDE[number];
+export function steelLengthIn(
+  metres: number,
+  hand: boolean,
+  reader: SteelRange,
+  usual: SteelRange,
+): SteelLengthView {
   return {
     metres,
-    hand: set?.setBy === 'person',
-    min: range.min,
-    max: range.max,
-    slideMin: Math.max(range.min, Math.min(slide.min, metres)),
-    slideMax: Math.min(range.max, Math.max(slide.max, metres)),
+    hand,
+    min: Math.max(reader.min, Math.min(usual.min, metres)),
+    max: Math.min(reader.max, Math.max(usual.max, metres)),
+    typed: reader,
   };
 }
+
+/** A row's number as a sheet holds it: what it stands at — a person's, else `auto` — and who set it. */
+export const steelLengthOf = (
+  number: SteelRowNumber,
+  set: SetMetres | undefined,
+  auto: number,
+): SteelLengthView =>
+  steelLengthIn(
+    set?.metres ?? auto,
+    set?.setBy === 'person',
+    STEEL_ROW_NUMBER_RANGE[number],
+    SLIDE[number],
+  );

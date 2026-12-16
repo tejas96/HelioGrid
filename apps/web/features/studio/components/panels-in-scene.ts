@@ -5,10 +5,10 @@ import { useFormat } from '@heliogrid/ui';
 import { type RefObject, useMemo, useRef } from 'react';
 import type { MarkBox } from './row-handle-place';
 import type { RowMarksFacts } from './row-marks-layer';
-import type { SteelMarksHandle } from './StudioSteelMarks';
 import type { WalkHandlesFeed } from './StudioSteelWalkways';
 import type { SceneScreen } from './scene-screen';
 import { type SteelInScene, useSteelInScene } from './steel-in-scene';
+import type { SteelMarksHandle } from './steel-marks-tap';
 
 /**
  * The Panels step as the scene takes it: what it draws, and what the marks round a row say and do; and
@@ -34,8 +34,6 @@ export interface PanelsInScene {
   readonly walks: RefObject<WalkHandlesFeed | null>;
 }
 
-const NO_BARS: readonly number[] = [];
-
 export function usePanelsInScene(
   studio: StudioScreen,
   canvasWords: StudioCanvasWords,
@@ -56,11 +54,9 @@ export function usePanelsInScene(
     [units, words, moves, layer, format],
   );
   const handle = useRef<SteelMarksHandle>(null);
-  // The picked part, or the rows lit and picked in All steel (`E11`, `E12`), in the studio blue.
-  const lit = step.hand.lit;
-  const bars = lit.length > 0 ? lit : (step.sizes?.part?.bars ?? NO_BARS);
-  // A picked small part — a long bar's join — stands in the studio blue too.
-  const spots = lit.length > 0 ? NO_BARS : (step.sizes?.part?.spots ?? NO_BARS);
+  // What is in hand, in the studio blue: the picked part, what an open sheet changes (`M08`, `M09`,
+  // `M19`), or the rows lit and picked in All steel (`E11`, `E12`).
+  const { bars, spots } = step.hand.inHand.lit;
   const sizes = useMemo(() => ({ handle, bars, spots, screen }), [bars, spots, screen]);
   const views = useSteelInScene(studio, canvasWords);
   const walks = useRef<WalkHandlesFeed>(null);

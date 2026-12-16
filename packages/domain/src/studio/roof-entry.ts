@@ -154,7 +154,7 @@ const FEET_SPACE_INCHES = /^(\d+)\s+(\d+(?:\.\d+)?)\s*(?:"|″|in)?$/i;
 const METRES_TYPED = /^(.*?)\s*m$/i;
 
 /**
- * A length typed in one box (`T-M05-005`, §14 row 128): metres; or in feet `6 9`, `6'9`, `6′ 9″` and
+ * A length typed in one box (`T-M05-005`): metres; or in feet `6 9`, `6'9`, `6′ 9″` and
  * `6.75` alike. A decimal comma is a point. `null` while it holds no length.
  */
 export function lengthTypedOf(text: string, system: MeasurementSystem): number | null {

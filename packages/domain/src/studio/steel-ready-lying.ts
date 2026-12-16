@@ -86,18 +86,22 @@ function inRoof(seen: Seen): ReadyOffer {
     : lie('in_roof', { off: 'kit_size' });
 }
 
-/** Short rails across two high ribs, on a sheet thick enough. */
-function shortRail(seen: Seen): ReadyOffer {
+/**
+ * Short rails across two high ribs, on a sheet thick enough — on a flat sheet roof and on a curved
+ * one alike. The sheet is asked first: none is laid before its thickness is known, while ribs not
+ * known only leave each rail to slide to a crest.
+ */
+function shortRail(seen: Seen, says: readonly ReadyWord[]): ReadyOffer {
   const { floor } = seen;
   const sheet = floor?.sheetMm?.value;
   if (sheet !== undefined && sheet < SHEET_LEAST_MM)
     return lie('short_rail', { off: 'sheet_thin' });
   return lie('short_rail', {
     ask: firstAsk([
-      ['ribs', floor?.ribM === undefined],
       ['sheet_mm', sheet === undefined],
+      ['ribs', floor?.ribM === undefined],
     ]),
-    says: subsidy(seen),
+    says,
   });
 }
 
@@ -134,7 +138,7 @@ const hangers = (seen: Seen): ReadyOffer =>
 
 /** The frames of each material that holds a row lying on it. */
 const LYING: Partial<Record<RoofMaterial, (seen: Seen) => readonly ReadyOffer[]>> = {
-  trapezoidal_sheet: (seen) => [onPurlins(seen), shortRail(seen), railless(seen)],
+  trapezoidal_sheet: (seen) => [onPurlins(seen), shortRail(seen, subsidy(seen)), railless(seen)],
   corrugated_gi: (seen) => [onPurlins(seen), railless(seen)],
   puf_panel: (seen) => [onPurlins(seen)],
   fibre_cement: (seen) => [onPurlins(seen)],
@@ -163,12 +167,6 @@ const LYING: Partial<Record<RoofMaterial, (seen: Seen) => readonly ReadyOffer[]>
 
 /** The frames of a row that lies on its roof; a curved roof takes short rails only. */
 export function lyingOffers(seen: Seen, curved: boolean): readonly ReadyOffer[] {
-  if (curved)
-    return [
-      lie('short_rail', {
-        ask: seen.floor?.ribM === undefined ? 'ribs' : null,
-        says: ['engineer_draws'],
-      }),
-    ];
+  if (curved) return [shortRail(seen, ['engineer_draws'])];
   return LYING[seen.material]?.(seen) ?? [];
 }

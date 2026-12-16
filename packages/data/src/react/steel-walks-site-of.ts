@@ -13,8 +13,6 @@ import {
   rowLayOf,
   type SteelWalk,
   type StudioDocument,
-  stairsOf,
-  standsOn,
   type WalkCount,
   type WalkGuard,
   type WalkId,
@@ -34,6 +32,7 @@ import {
   type SteelMade,
   type SteelRoofSite,
   steelSiteOf,
+  waysOnto,
 } from '@heliogrid/domain/studio-kernel';
 import { legsOf } from './steel-legs-of';
 
@@ -112,27 +111,17 @@ function thingsOf(document: StudioDocument, sites: readonly SteelRoofSite[]): Wa
   });
 }
 
-/** The roof's door, at the middle of the clear strip in front of the stairs; and each way up a person marked. */
+/**
+ * Where people come onto each roof, as the Panels step reads it (`waysOnto`): out of a hatch or a stair
+ * room's door, or up at an edge a person marked. A floor walked across from the roof beside it starts no
+ * way in: a walkway stays on its own roof.
+ */
 function upsOf({ document, facts, worked }: SiteInput): WalkUp[] {
-  const marked = (document.panels?.safety.waysUp ?? []).map((way) => ({
-    on: way.on,
-    at: way.at,
-    door: false,
-  }));
-  const stairs = stairsOf(document, worked.edges, facts.clearPathM);
-  const holder = stairs === null ? undefined : document.roofs[stairs.roof];
-  if (stairs === null || holder === undefined) return marked;
-  const onto = stairs.outside ? stairs.roof : standsOn(document, holder);
-  const roof = onto === null ? undefined : document.roofs[onto];
-  if (roof === undefined) return marked;
-  const at = stairs.strip.reduce(
-    (sum, p) => ({
-      east: sum.east + p.east / stairs.strip.length,
-      north: sum.north + p.north / stairs.strip.length,
-    }),
-    { east: 0, north: 0 },
+  return document.roofs.flatMap((roof, index) =>
+    waysOnto({ document, facts, worked }, index)
+      .filter((way) => way.by !== 'floor')
+      .map((way) => ({ on: roof.id, at: way.at, door: way.by === 'door' })),
   );
-  return [{ on: roof.id, at, door: true }, ...marked];
 }
 
 /**

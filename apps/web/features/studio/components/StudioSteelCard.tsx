@@ -1,14 +1,16 @@
 'use client';
 import type { SteelCardView, SteelMoves, SteelRoofMoves } from '@heliogrid/data/react';
-import type { MeasurementSystem, SteelCardNote } from '@heliogrid/domain';
+import type { MeasurementSystem } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
-import type { ReactNode, Ref } from 'react';
-import { AsNowTile, CardSaid, ChangeSpan, useChangeYes } from './StudioSteelCardChange';
+import { type ReactNode, type Ref, useEffect, useState } from 'react';
+import { CardSaid, ChangeSpan, useChangeLeads, useChangeYes } from './StudioSteelCardChange';
 import { StudioSteelKit } from './StudioSteelKit';
 import { StudioSteelLines, StudioSteelNone } from './StudioSteelLines';
+import { Working } from './StudioSteelTile';
 import { StudioSteelTiles } from './StudioSteelTiles';
-import { StudioSteelTurn, turnReady } from './StudioSteelTurn';
+import { StudioSteelTurn } from './StudioSteelTurn';
+import { useNoteLine } from './steel-note-line';
 import { yesWord } from './steel-yes-word';
 
 interface CardFacts {
@@ -20,27 +22,18 @@ interface CardFacts {
   readonly units: MeasurementSystem;
 }
 
-/** A note's line, its figures in the reader's own format: a block's kilos, a cyclone note's wind. */
-export function useNoteLine(words: StudioCanvasWords['steel']) {
-  const format = useFormat();
-  return (note: SteelCardNote) =>
-    words.noteLine(
-      note,
-      note.kind === 'blocks'
-        ? format.withUnit(note.kg, 'kg')
-        : note.kind === 'cyclones' && note.why.kind === 'wind'
-          ? format.withUnit(note.why.kmh, 'km/h')
-          : '',
-    );
-}
-
 /** The question that comes first (`R02`, `R03`, `R05`, `R06`, `R12`): a press opens its sheet. */
-function AskRow({ card, roofs, words }: Pick<CardFacts, 'card' | 'roofs' | 'words'>) {
+function AskRow({
+  card,
+  roofs,
+  words,
+  units,
+}: Pick<CardFacts, 'card' | 'roofs' | 'words' | 'units'>) {
   const format = useFormat();
   const first = card.first;
   if (first === null) return null;
   const said = words.steel.roofs;
-  const start = first.start === null ? null : format.withUnit(first.start.toFixed(2), 'm');
+  const start = first.start === null ? null : format.steelLength(first.start, units);
   const blocks = card.lines.find((line) => line.key === first.line)?.blocked ?? false;
   const title =
     first.ask === 'purlins' && start !== null && !first.waits
@@ -52,7 +45,7 @@ function AskRow({ card, roofs, words }: Pick<CardFacts, 'card' | 'roofs' | 'word
     else roofs.openAsk(first.line, first.ask);
   };
   return (
-    <Pressable className="hg-steel-notes-row" data-asks={first.waits} onPress={open}>
+    <Pressable className="hg-steel-notes-row hg-steel-asks" onPress={open}>
       <ShellGlyph name="alert-triangle" size="md" tone="current" />
       <span className="hg-steel-notes-said">
         <b>{title}</b>
@@ -69,11 +62,35 @@ function AskRow({ card, roofs, words }: Pick<CardFacts, 'card' | 'roofs' | 'word
   );
 }
 
-/** The most serious note, and how many more wait behind it; a press opens them all (`M22`). */
-function NotesRow({ card, moves, words }: Pick<CardFacts, 'card' | 'moves' | 'words'>) {
-  const lineOf = useNoteLine(words.steel);
+/**
+ * The most serious note, and how many more wait behind it; a press opens them all (`M22`). While the
+ * steel they speak of is worked out again the row keeps its place, quiet, where it stood a moment ago.
+ */
+function NotesRow({
+  card,
+  moves,
+  words,
+  units,
+}: Pick<CardFacts, 'card' | 'moves' | 'words' | 'units'>) {
+  const lineOf = useNoteLine(words.steel, units);
   const [first, ...rest] = card.notes;
-  if (first === undefined) return null;
+  // Whether the row stood a moment ago: a steel worked out again keeps it, one with no notes leaves it.
+  const [stood, setStood] = useState(false);
+  const shown = first !== undefined;
+  useEffect(() => {
+    if (shown) setStood(true);
+    else if (!card.notesComing) setStood(false);
+  }, [shown, card.notesComing]);
+  if (first === undefined) {
+    return card.notesComing && stood ? (
+      <span className="hg-steel-notes-row" aria-busy="true">
+        <Working />
+        <span className="hg-steel-notes-said">
+          <span className="hg-panel-bone" />
+        </span>
+      </span>
+    ) : null;
+  }
   return (
     <Pressable className="hg-steel-notes-row" onPress={moves.openNotes}>
       <ShellGlyph name="info" size="md" tone="current" />
@@ -102,27 +119,73 @@ function SourceLine({ card, words, phone }: Pick<CardFacts, 'card' | 'words' | '
   return <span className="hg-steel-source">{words.steel.sizes(code, wind, phone)}</span>;
 }
 
+/**
+ * What leads the foot, beside the yes: where the sizes come from, or *Keep the rows I changed*; once the
+ * steel the yes saves has been worked out longer than a moment, "Making the steel…" in that same place,
+ * so nothing moves.
+ */
+function FootLead({
+  lead,
+  making,
+  words,
+}: {
+  lead: ReactNode;
+  making: boolean;
+  words: StudioCanvasWords;
+}) {
+  return (
+    <span className="hg-steel-foot-lead" data-making={making}>
+      {lead}
+      {making ? (
+        <span className="hg-steel-making" role="status">
+          <span className="hg-steel-spin" aria-hidden="true" />
+          {words.steel.making}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+/** On steel that stands (`M18`): keep the rows changed by hand, and *No steel*. */
+export interface ChangeActs {
+  readonly keep: ReactNode;
+  readonly drop: ReactNode;
+}
+
 /** The yes at the card's foot, with where its sizes come from beside it. */
 export function CardFoot({
   card,
   moves,
   words,
   phone,
-  lead = null,
+  change: hand = null,
 }: Omit<CardFacts, 'units'> & {
-  /** Over steel that stands (`M18`): what keeps or drops it, in the source line's place. */
-  lead?: ReactNode;
+  /**
+   * Over steel that stands (`M18`): *Keep the rows I changed* in the source line's place on a laptop
+   * (a phone has it over the foot), and *No steel* beside the yes.
+   */
+  change?: ChangeActs | null;
 }) {
   const turn = card.yes?.kind === 'turn';
   const change = useChangeYes(card.change, words.steel);
+  const lead =
+    hand === null ? (
+      <SourceLine card={card} words={words} phone={phone} />
+    ) : phone ? null : (
+      hand.keep
+    );
   return (
     <div className="hg-panels-foot hg-steel-foot">
-      {lead ?? <SourceLine card={card} words={words} phone={phone} />}
+      <FootLead lead={lead} making={card.making} words={words} />
       <span className="hg-panels-acts">
+        {hand?.drop}
+        {/* While the steel it saves is worked out, the yes holds a quiet ring in place of its words: it
+            never says legs of a steel not made yet, and a press sends nothing. */}
         <Button
           variant="primary"
           size="md"
-          disabled={!card.ready || (turn && !turnReady(card))}
+          disabled={!card.ready && !card.busy}
+          loading={card.busy}
           onClick={turn ? moves.turnRows : moves.use}
         >
           {turn ? yesWord(card.yes, words) : (change ?? yesWord(card.yes, words))}
@@ -136,8 +199,9 @@ export function CardFoot({
  * The card's middle: the lines, one a kind of roof; a roof that takes no steel; or the open line's
  * frames, after the steel *As now* on the card that changes it (`M18`).
  */
-function CardBody({ card, moves, roofs, words, phone }: CardFacts) {
+function CardBody({ card, moves, roofs, words, phone, units }: CardFacts) {
   const { open, change } = card;
+  const leads = useChangeLeads(change, words.steel, moves, units);
   if (open === null) return <StudioSteelLines card={card} roofs={roofs} words={words} />;
   if (open.none !== null) {
     return (
@@ -145,6 +209,7 @@ function CardBody({ card, moves, roofs, words, phone }: CardFacts) {
         line={open}
         roofs={roofs}
         words={words}
+        units={units}
         footRef={null}
         alone={false}
         onClose={moves.closeCard}
@@ -158,11 +223,7 @@ function CardBody({ card, moves, roofs, words, phone }: CardFacts) {
       words={words.steel}
       moves={moves}
       phone={phone}
-      first={
-        change === null ? null : (
-          <AsNowTile change={change} words={words.steel} onKeep={moves.closeCard} />
-        )
-      }
+      leads={leads}
     />
   );
 }
@@ -181,7 +242,7 @@ export function StudioSteelCard({
 }: CardFacts & {
   footRef: Ref<HTMLElement> | null;
   /** On steel that stands (`M18`): keep the rows changed by hand, or *No steel*. */
-  change?: ReactNode;
+  change?: ChangeActs | null;
 }) {
   const { card, moves, roofs, words, units } = facts;
   const { open, change: changing } = card;
@@ -192,6 +253,7 @@ export function StudioSteelCard({
         line={open}
         roofs={roofs}
         words={words}
+        units={units}
         footRef={footRef}
         alone
         onClose={moves.closeCard}
@@ -231,13 +293,15 @@ export function StudioSteelCard({
         {changing === null ? null : (
           <ChangeSpan change={changing} moves={moves} words={words} units={units} />
         )}
+        {/* A phone keeps *Keep the rows I changed* over the foot, in the part that scrolls. */}
+        {changing !== null && facts.phone ? change?.keep : null}
         <StudioSteelTurn card={card} moves={moves} words={words.steel} />
-        <CardSaid card={card} moves={moves} words={words.steel} />
         <div className="hg-steel-card-rows">
-          <AskRow card={card} roofs={roofs} words={words} />
-          <NotesRow card={card} moves={moves} words={words} />
+          <CardSaid card={card} moves={moves} roofs={roofs} words={words.steel} />
+          <AskRow card={card} roofs={roofs} words={words} units={units} />
+          <NotesRow card={card} moves={moves} words={words} units={units} />
         </div>
-        <CardFoot {...facts} lead={changing === null ? null : change} />
+        <CardFoot {...facts} change={changing === null ? null : change} />
       </div>
     </section>
   );

@@ -1,7 +1,8 @@
 import type {
   LegEnd,
-  SteelPartName,
+  SteelBarKind,
   SteelPick,
+  SteelRange,
   SteelRowNumber,
   SteelSize,
 } from '@heliogrid/domain';
@@ -36,7 +37,7 @@ export type SteelSizeSaid =
   /** The weight on a foot when nothing blows, and what the foot is. */
   | { readonly kind: 'weight'; readonly kg: number; readonly on: 'block' | 'foot' }
   /** A bar's name: its part and its section (`C 70 × 40 × 15 × 2.0`). */
-  | { readonly kind: 'part'; readonly part: SteelPartName; readonly section: string }
+  | { readonly kind: 'part'; readonly part: SteelBarKind; readonly section: string }
   /** A block: its size in mm and its own weight. */
   | {
       readonly kind: 'block';
@@ -74,7 +75,7 @@ export interface SteelSizeMark {
 export interface SteelPartView {
   readonly pick: SteelPick;
   /** A bar's kind; `null` for a small part. */
-  readonly part: SteelPartName | null;
+  readonly part: SteelBarKind | null;
   /** A small part's kind, by the maker's name (`STEEL_SPOT_KINDS`); `null` for a bar. */
   readonly spot: string | null;
   readonly end: LegEnd | null;
@@ -111,19 +112,17 @@ export interface SteelNumberView {
   readonly metres: number;
   /** A person set it: the arrow back to automatic shows. */
   readonly hand: boolean;
-  /** What a reader takes. */
+  /**
+   * The slider's ends: the usual stretch, widened to hold the number now, inside what a reader takes.
+   */
   readonly min: number;
   readonly max: number;
-  /** The slider's own ends: the usual stretch, widened to hold the number now. */
-  readonly slideMin: number;
-  readonly slideMax: number;
+  /** What may be typed, and the range said while typing: what a reader takes. */
+  readonly typed: SteelRange;
 }
 
 /** A length of a sheet, as `StudioSteelNumber` takes it. */
-export type SteelLengthView = Pick<
-  SteelNumberView,
-  'metres' | 'hand' | 'min' | 'max' | 'slideMin' | 'slideMax'
->;
+export type SteelLengthView = Pick<SteelNumberView, 'metres' | 'hand' | 'min' | 'max' | 'typed'>;
 
 /** The acts of the sizes on the steel and of a picked part (`T-M05-005`). */
 export interface SteelSizesMoves {

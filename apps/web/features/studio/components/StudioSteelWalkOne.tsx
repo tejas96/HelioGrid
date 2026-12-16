@@ -1,27 +1,32 @@
 'use client';
 import type { WalkEdgeChoice, WalkOneView } from '@heliogrid/data/react';
-import { STEEL_WALK_HEIGHT_M, STEEL_WALK_WIDTH_M, type WalkKindName } from '@heliogrid/domain';
+import {
+  STEEL_WALK_HEIGHT_M,
+  STEEL_WALK_WIDTH_M,
+  WALK_UPS,
+  type WalkKindName,
+} from '@heliogrid/domain';
 import { Button, SegmentedControl, useFormat } from '@heliogrid/ui';
 import { StudioSteelPartFoot } from './StudioSteelPartFoot';
 import { FaultLine, KindChoice, MadeChoice, WalkNumber } from './StudioSteelWalkChoices';
 import type { WalksFacts } from './walks-facts';
 
 /**
- * One walkway's choices (`T-M05-005`, §7.6, `K02`): its kind — only those that fit this roof, the rest behind
+ * One walkway's choices (`T-M05-005`, `K02`): its kind — only those that fit this roof, the rest behind
  * *Other kinds* with their reason —, what it is made of, its width and height, each edge on its own, its way
  * up, what holds it, and its faults. Each change stands at once and is one Undo; *This walkway · All
  * walkways* stays pinned above *Undo* and *Done*, and starts on this walkway each time.
  */
 
 const EDGE_CHOICES: readonly WalkEdgeChoice[] = ['none', 'rail', 'toe', 'lifeline'];
-const UPS = ['ladder', 'stairs', 'door', 'none'] as const;
+const UPS = [...WALK_UPS, 'none'] as const;
 
 /** Each edge on its own, the ends of a raised one, and its way up with what the rule asks of it. */
 function EdgesAndUp({ one, facts }: { one: WalkOneView; facts: WalksFacts }) {
   const own = facts.words.steel.walks;
   const format = useFormat();
   const { moves } = facts.walks;
-  const metres = (value: number) => format.roofLength(value, facts.units, false);
+  const metres = (value: number) => format.steelLength(value, facts.units);
   const edgeOptions = EDGE_CHOICES.map((value) => ({
     value,
     label: {
@@ -71,9 +76,7 @@ function EdgesAndUp({ one, facts }: { one: WalkOneView; facts: WalksFacts }) {
           label={own.one.up}
           value={one.up?.kind ?? 'none'}
           options={upOptions}
-          onChange={(value) =>
-            moves.up(value === 'none' ? null : (value as 'ladder' | 'stairs' | 'door'))
-          }
+          onChange={(value) => moves.up(WALK_UPS.find((up) => up === value) ?? null)}
         />
         {guarded && one.up !== null && one.guardFrom !== null ? (
           <span className="hg-panels-line">
@@ -122,7 +125,7 @@ export function StudioSteelWalkOne({ one, ...facts }: WalksFacts & { one: WalkOn
   const format = useFormat();
   const { moves } = walks;
   const title = own.one.title(one.number);
-  const metres = (value: number) => format.roofLength(value, facts.units, false);
+  const metres = (value: number) => format.steelLength(value, facts.units);
   const { count } = one;
   const kg = one.kind === 'path' ? null : format.withUnit(Math.round(count.kg), 'kg');
   const grating = count.stringerLines > 0 || count.shortRails > 0 || count.clamps > 0;
@@ -203,6 +206,7 @@ export function StudioSteelWalkOne({ one, ...facts }: WalksFacts & { one: WalkOn
           <SegmentedControl
             ariaLabel={own.one.thisOne}
             value={one.all ? 'all' : 'one'}
+            fill
             options={[
               { value: 'one', label: own.one.thisOne },
               { value: 'all', label: own.one.all },

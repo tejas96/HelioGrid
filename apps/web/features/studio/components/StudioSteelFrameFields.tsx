@@ -1,53 +1,37 @@
 'use client';
-import type { TranslatedText } from '@heliogrid/contracts';
-import { STEEL_NAME_MAX, STEEL_SIGNER_NUMBER_MAX, type SteelLimits } from '@heliogrid/domain';
+import {
+  type MeasurementSystem,
+  STEEL_NAME_MAX,
+  STEEL_SIGNER_NUMBER_MAX,
+  type SteelLimits,
+} from '@heliogrid/domain';
 import { datePickerWords, numberFieldWords, type StudioCanvasWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
-import {
-  Button,
-  type CalendarValue,
-  DatePicker,
-  Input,
-  NumberField,
-  SegmentedControl,
-} from '@heliogrid/ui';
-import type { ReactNode, RefObject } from 'react';
+import { type CalendarValue, DatePicker, Input, NumberField, Select } from '@heliogrid/ui';
+import { FrameField, NUMBER_LIMITS, type NumberLimit, type Typing } from './StudioSteelFrameField';
+import { FrameLengthInput } from './StudioSteelFrameLength';
 
 /**
  * The fields of a company frame's form (`T-M05-005`, `E21`, `E37`): who signed, and every limit its
- * signer named, each a field. On a phone the field typed in stands alone over the keyboard, with *Next*.
+ * signer named, each a field (`FrameField`).
  */
 
 const KMH_PER_MS = 3.6;
-export const NUMBER_LIMITS = [
-  'panelLongM',
-  'lowM',
-  'spanM',
-  'tiltDeg',
-  'windMs',
-  'houseM',
-] as const;
-type NumberLimit = (typeof NUMBER_LIMITS)[number];
-const UNIT: Readonly<Record<NumberLimit, string>> = {
-  panelLongM: 'm',
-  lowM: 'm',
-  spanM: 'm',
-  tiltDeg: '°',
-  windMs: 'km/h',
-  houseM: 'm',
+/** The limits that are lengths: typed in the reader's m or ft, as the steel's own lengths are. */
+type LengthLimit = Exclude<NumberLimit, 'tiltDeg' | 'windMs'>;
+const isLength = (key: NumberLimit): key is LengthLimit => key !== 'tiltDeg' && key !== 'windMs';
+/** What a length's field takes, in metres: a panel, a row's low edge, its legs apart, the house. */
+const LENGTH_RANGE: Readonly<
+  Record<LengthLimit, { readonly least: number; readonly most: number }>
+> = {
+  panelLongM: { least: 0.5, most: 3 },
+  lowM: { least: 0.05, most: 8 },
+  spanM: { least: 0.5, most: 8 },
+  houseM: { least: 1, most: 300 },
 };
-const MOST: Readonly<Record<NumberLimit, number>> = {
-  panelLongM: 3,
-  lowM: 8,
-  spanM: 8,
-  tiltDeg: 60,
-  windMs: 400,
-  houseM: 300,
-};
-/** Whole numbers: degrees, km/h and the house's metres. */
-const WHOLE: ReadonlySet<NumberLimit> = new Set(['tiltDeg', 'windMs', 'houseM']);
-/** A field a phone types in alone, in the order *Next* goes. */
-type Typed = 'name' | 'by' | 'number' | NumberLimit | 'ground';
+/** Degrees and km/h: whole numbers, each with its unit. */
+const UNIT = { tiltDeg: '°', windMs: 'km/h' } as const;
+const MOST = { tiltDeg: 60, windMs: 400 } as const;
 
 /** A limit as its field shows it: wind in km/h, the rest as named. */
 function shownOf(limits: SteelLimits, key: NumberLimit): number | undefined {
@@ -63,127 +47,84 @@ function limitSet(limits: SteelLimits, key: NumberLimit, value: number | null): 
   return value === null ? rest : { ...rest, [key]: value };
 }
 
-/** What a phone types now: one field at a time over the keyboard, its *Next* going to the one after. */
-export interface Typing {
-  readonly on: Typed | null;
-  readonly order: readonly Typed[];
-  readonly phone: boolean;
-  readonly set: (on: Typed | null) => void;
-  readonly holder: RefObject<HTMLDivElement | null>;
-  readonly words: { readonly next: TranslatedText; readonly done: TranslatedText };
-}
-
-/** *Next* to the field after, on the same keyboard; *Done* after the last puts the keyboard away. */
-function typedNext(typing: Typing, key: Typed) {
-  const after = typing.order[typing.order.indexOf(key) + 1];
-  const input =
-    after === undefined
-      ? null
-      : typing.holder.current?.querySelector<HTMLInputElement>(`[data-field="${after}"] input`);
-  if (after === undefined || input === null || input === undefined) {
-    typing.set(null);
-    (document.activeElement as HTMLElement | null)?.blur();
-    return;
-  }
-  typing.set(after);
-  input.focus();
-}
-
-/** A field: on a phone a tap shrinks the sheet to it, with its *Next* or *Done* beside it. */
-export function FrameField({
-  field,
-  label,
-  typing,
-  hint = null,
-  children,
-}: {
-  field: Typed;
-  label: string;
-  typing: Typing;
-  hint?: string | null;
-  children: ReactNode;
-}) {
-  const on = typing.on === field;
-  return (
-    <fieldset
-      aria-label={label}
-      className="hg-steel-frame-field"
-      data-field={field}
-      data-on={on}
-      onFocus={() => typing.phone && typing.set(field)}
-      onBlur={(event) => {
-        if (!typing.holder.current?.contains(event.relatedTarget as Node | null)) typing.set(null);
-      }}
-      // A press on *Next* keeps the keyboard: focus stays in the field until *Next* moves it.
-      onMouseDown={(event) => {
-        if ((event.target as Element).closest('.hg-steel-frame-next')) event.preventDefault();
-      }}
-    >
-      {children}
-      {on ? (
-        <span className="hg-steel-frame-next">
-          <Button variant="primary" size="md" onClick={() => typedNext(typing, field)}>
-            {field === typing.order.at(-1) ? typing.words.done : typing.words.next}
-          </Button>
-        </span>
-      ) : null}
-      {hint === null ? null : <span className="hg-steel-frame-hint">{hint}</span>}
-    </fieldset>
-  );
-}
-
-/** The limits the signer named, each a field: the six numbers, the land, and the edge strip. */
+/**
+ * The limits the signer named, each a field (never a chip): the four lengths in the reader's m or ft,
+ * the tilt and the wind, the land, and whether the edge strip was signed for.
+ */
 export function LimitFields({
   limits,
   setLimits,
   typing,
   words,
+  units,
 }: {
   limits: SteelLimits;
   setLimits: (change: (now: SteelLimits) => SteelLimits) => void;
   typing: Typing;
   words: StudioCanvasWords;
+  units: MeasurementSystem;
 }) {
   const t = useTranslate();
   const said = words.steel.follow.frames;
+  const setGround = (text: string) =>
+    setLimits(({ ground: _was, ...rest }) =>
+      text.trim() === '' ? rest : { ...rest, ground: text },
+    );
   return (
     <div className="hg-steel-frame-grid">
       {NUMBER_LIMITS.map((key) => {
         const value = shownOf(limits, key);
         const set = (next: number | null) => setLimits((now) => limitSet(now, key, next));
+        // A length is set as it is typed, so Esc puts back the one it had; a number keeps a draft.
+        const kept = isLength(key) ? { value: value ?? null, set } : undefined;
         return (
-          <FrameField key={key} field={key} label={said.field(key)} typing={typing}>
-            <NumberField
-              label={said.field(key)}
-              words={numberFieldWords(t)}
-              {...(value === undefined ? {} : { value })}
-              min={0}
-              max={MOST[key]}
-              precision={WHOLE.has(key) ? 0 : 2}
-              unit={UNIT[key]}
-              density="functional"
-              steppers={false}
-              onCommit={set}
-              onClear={() => set(null)}
-            />
+          <FrameField key={key} field={key} label={said.field(key)} typing={typing} kept={kept}>
+            {isLength(key) ? (
+              <FrameLengthInput
+                label={said.field(key)}
+                metres={value}
+                {...LENGTH_RANGE[key]}
+                units={units}
+                words={words}
+                onSet={set}
+              />
+            ) : (
+              <NumberField
+                label={said.field(key)}
+                words={numberFieldWords(t)}
+                {...(value === undefined ? {} : { value })}
+                min={0}
+                max={MOST[key]}
+                precision={0}
+                unit={UNIT[key]}
+                density="functional"
+                steppers={false}
+                onCommit={set}
+                onClear={() => set(null)}
+              />
+            )}
           </FrameField>
         );
       })}
-      <FrameField field="ground" label={said.field('ground')} typing={typing}>
+      <FrameField
+        field="ground"
+        label={said.field('ground')}
+        typing={typing}
+        kept={{ value: limits.ground ?? '', set: setGround }}
+      >
         <Input
           label={said.field('ground')}
           value={limits.ground ?? ''}
           maxLength={STEEL_NAME_MAX}
-          onChange={(text) =>
-            setLimits(({ ground: _was, ...rest }) =>
-              text.trim() === '' ? rest : { ...rest, ground: text },
-            )
-          }
+          onChange={setGround}
         />
       </FrameField>
       <div className="hg-steel-frame-field" data-field="edgeStrip">
-        <SegmentedControl
-          ariaLabel={said.field('edgeStrip')}
+        <Select
+          label={said.field('edgeStrip')}
+          placeholder={said.strip(false)}
+          closeLabel={words.closeCard}
+          density="functional"
           value={limits.edgeStrip === true ? 'yes' : 'no'}
           options={[
             { value: 'no', label: said.strip(false) },
@@ -225,6 +166,7 @@ export function SignerFields({
         field="by"
         label={keep.signer}
         typing={typing}
+        kept={{ value: by, set: setBy }}
         hint={phone ? keep.signerHint : null}
       >
         <Input label={keep.signer} value={by} onChange={setBy} maxLength={STEEL_NAME_MAX} />
@@ -234,6 +176,7 @@ export function SignerFields({
           field="number"
           label={keep.number}
           typing={typing}
+          kept={{ value: number, set: setNumber }}
           hint={phone ? keep.numberHint : null}
         >
           <Input

@@ -1,11 +1,9 @@
 import {
+  bracesWordOf,
   filledCells,
-  frameOfRow,
-  type PanelRow,
   type PartScope,
-  panelSizeOf,
+  partScopesShown,
   roofNameOf,
-  rowLayOf,
   rowsWithLines,
   STEEL_FALL_IN,
   STEEL_PURLIN_COUNTS,
@@ -14,9 +12,13 @@ import {
   type SteelMarketFacts,
   type StructureFoot,
   type StudioDocument,
-  slabJointCutOf,
 } from '@heliogrid/domain';
-import { barSizeKey, legEndCode, type SteelMade } from '@heliogrid/domain/studio-kernel';
+import {
+  legEndCode,
+  type SteelMade,
+  tableRailsOf,
+  tablesKgOf,
+} from '@heliogrid/domain/studio-kernel';
 import { frontOf, legsOf } from './steel-legs-of';
 import { apartOf, rowEndsOf } from './steel-marks-of';
 import { steelLengthOf, steelRowAt } from './steel-number-of';
@@ -27,12 +29,11 @@ import type {
   SteelRowsView,
   SteelScopeView,
   SteelSlopeView,
-  SteelSplitView,
 } from './steel-rows-view';
 import { shownOf } from './steel-shown';
 
 /**
- * What the sheets of a row, of All steel, of the floor's fall and of a slab joint show
+ * What the sheets of a row, of All steel and of the floor's fall show
  * (`T-M05-005`), from the design and the steel its maker made.
  */
 
@@ -52,7 +53,10 @@ const rowPanels = (document: StudioDocument | null, row: string | undefined): nu
   return panel === undefined ? 0 : filledCells(panel).length;
 };
 
-/** The switch of a sheet: what *All rows* reaches, and the rows that keep their own. */
+/**
+ * The switch of a sheet: what *All rows* reaches — shown only where it reaches more than the one
+ * row — and the rows that keep their own.
+ */
 export function scopeOf(
   document: StudioDocument | null,
   scopes: readonly PartScope[],
@@ -61,14 +65,12 @@ export function scopeOf(
 ): SteelScopeView {
   const rows = document?.steel?.rows ?? [];
   const keep = rows.filter((row) => row.hand !== undefined && own(row.hand)).length;
-  return { scopes, on, rows: rows.length, keep };
+  return { ...partScopesShown(scopes, on, rows.length), rows: rows.length, keep };
 }
 
-/** The braces a sheet shows: the row's own word, else its frame's for every row, else the rule. */
-const bracesOf = (frame: SteelFrame, hand: SteelHand | undefined): SteelBracesWay => {
-  const word = typeof hand?.braces === 'string' ? hand.braces : frame.braces;
-  return word ?? 'rule';
-};
+/** The braces a sheet shows: the word the steel reads (`bracesWordOf`), else the maker's rule. */
+const bracesOf = (frame: SteelFrame, hand: SteelHand | undefined): SteelBracesWay =>
+  bracesWordOf(hand, frame) ?? 'rule';
 
 /** How many tiers of panels a row stands in. */
 const tiersOf = (document: StudioDocument | null, row: string): number =>
@@ -141,24 +143,14 @@ export function rowSheetOf(
   };
 }
 
-/** A table's own steel, kg: each bar's length by its section's weight a metre. */
-function kgOf(made: SteelMade, table: number): number | null {
-  const row = made.rows[table];
-  if (row === undefined) return null;
-  let kg = 0;
-  for (let i = row.bars[0]; i < row.bars[1]; i++)
-    kg += (made.bars.long[i] as number) * (made.sizes[barSizeKey(made.bars, i)]?.kgM ?? 0);
-  return Math.round(kg);
-}
-
 /** All steel, rows grouped by roof, and the rows picked. */
 export function rowsListOf(
   { document, made }: RowsSource,
   foot: StructureFoot | null,
   picked: readonly number[] | null,
   lit: number | null,
-  /** The panel rows whose walkway offer was put off (*Not now*), by id. */
-  later: readonly string[] = [],
+  /** The walkway offer was put off (*Not now*) and waits here. */
+  walkLater = false,
 ): SteelRowsView | null {
   if (foot?.kind !== 'rows' || made === null || document === null) return null;
   const steel = document.steel;
@@ -166,6 +158,7 @@ export function rowsListOf(
   const ownOf = new Map((steel?.rows ?? []).map((row) => [row.row, row]));
   const roofOf = new Map((document.panels?.rows ?? []).map((row) => [row.id, row.on]));
   const groups = new Map<string, SteelRowLine[]>();
+  const kgs = tablesKgOf(made);
   made.rows.forEach((row, table) => {
     const lead = row.rows[0];
     const own = lead === undefined ? undefined : ownOf.get(lead);
@@ -175,10 +168,12 @@ export function rowsListOf(
       name: rowNameOf(table),
       panels: row.rows.reduce((sum, id) => sum + rowPanels(document, id), 0),
       legs: row.legs,
-      kg: kgOf(made, table),
+      rails: tableRailsOf(made, row),
+      ready: frames.get(row.frame)?.ready ?? null,
+      // The steel's own list's sum for this table, small parts in: the rows add up to the bar's kilos.
+      kg: kgs[table] ?? 0,
       changed: own?.hand !== undefined,
       size: shownOf(frames.get(row.frame)),
-      walkLater: row.rows.some((id) => later.includes(id)),
     };
     groups.set(roof, [...(groups.get(roof) ?? []), line]);
   });
@@ -195,6 +190,7 @@ export function rowsListOf(
     changed,
     picked,
     lit,
+    walkLater,
   };
 }
 
@@ -233,36 +229,4 @@ export function slopeOf(
     max: STEEL_FALL_IN.max,
     legsM: made === null ? null : frontLegsOf(made, document, foot.roof),
   };
-}
-
-/** The cut a slab joint of its floor makes in a row, not said to be elsewhere; `null` with none. */
-function rowCutOf(document: StudioDocument, row: PanelRow, notHere: readonly string[]) {
-  const spec = document.panels?.kinds.find((kind) => kind.id === row.kind)?.spec;
-  const size = spec === undefined ? null : panelSizeOf(spec, row.way);
-  const floor = document.steel?.floors.find((one) => one.on === row.on && one.side === undefined);
-  if (size === null) return null;
-  for (const [i, joint] of (floor?.joints ?? []).entries()) {
-    const key = `${row.id}|${row.on}|${i}`;
-    const first = notHere.includes(key) ? null : slabJointCutOf(row, rowLayOf(row, size), joint);
-    if (first !== null) return { key, first };
-  }
-  return null;
-}
-
-/** The first row with steel a marked slab joint crosses, not said to be elsewhere. */
-export function splitOf(
-  { document, facts }: RowsSource,
-  notHere: readonly string[],
-): SteelSplitView | null {
-  const steel = document?.steel;
-  if (document === null || steel === undefined) return null;
-  const frameOf = frameOfRow(document);
-  for (const own of steel.rows) {
-    const row = document.panels?.rows.find((one) => one.id === own.row);
-    const cut = row === undefined ? null : rowCutOf(document, row, notHere);
-    if (row === undefined || cut === null) continue;
-    const apartM = frameOf(row.id)?.rules.splitGapM ?? facts.rules.splitGapM;
-    return { key: cut.key, row: row.id, first: cut.first, second: row.across - cut.first, apartM };
-  }
-  return null;
 }

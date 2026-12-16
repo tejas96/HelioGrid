@@ -112,8 +112,17 @@
   color: var(--text-secondary);
 }
 
+/* A question's own acts beside Undo (*I do not know*, *Tap the beams*): with no room for them all in one
+   line, the acts stand under Undo at the foot's end, whole, never cut at the sheet's edge. */
 .hg-steel-ask-foot {
+  flex-wrap: wrap;
   align-items: center;
+  row-gap: var(--sp-2);
+}
+
+.hg-steel-ask-foot > .hg-panels-acts {
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .hg-steel-kit-ask {
@@ -201,7 +210,18 @@
   font-variant-numeric: tabular-nums;
 }
 
-.hg-steel-line[data-none="true"] .hg-steel-line-said b {
+/* A line's figures worked out again: the ring after them; a line the maker failed on, in amber. */
+.hg-steel-line-said .hg-steel-spin {
+  display: inline-block;
+  margin-inline-start: var(--sp-1);
+  vertical-align: middle;
+}
+
+.hg-steel-line-said [data-tone="warns"] {
+  color: var(--warning-text);
+}
+
+.hg-steel-line-none .hg-steel-line-said b {
   color: var(--warning-text);
 }
 
@@ -225,12 +245,12 @@
 }
 
 /* A frame the roof refuses stands grey, its reason under it; a frame's first honest word in amber. */
-.hg-steel-tile[data-off="true"] {
+.hg-steel-tile:disabled {
   color: var(--text-tertiary);
   box-shadow: inset 0 0 0 var(--hg-studio-line) var(--line-soft);
 }
 
-.hg-steel-tile[data-off="true"] .hg-steel-tile-art {
+.hg-steel-tile:disabled .hg-steel-tile-art {
   opacity: 0.45;
 }
 
@@ -246,7 +266,7 @@
 }
 
 /* A question the card puts first: its sign in amber, as every thing a person must look at. */
-.hg-steel-notes-row[data-asks] > :first-child {
+.hg-steel-asks > :first-child {
   color: var(--warning);
 }
 

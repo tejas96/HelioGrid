@@ -1,5 +1,6 @@
 import type { TranslatedText } from '@heliogrid/contracts';
 import type { Translator } from '../runtime';
+import { nameInLine } from './in-line';
 
 type T = Translator['t'];
 
@@ -57,12 +58,17 @@ const FEET = {
     id: '{count, plural, one {# line of legs moved {by} along the row, off {thing}} other {# lines of legs moved off things; the first {by}, off {thing}}}',
   },
   stuck: /*i18n*/ {
+    id: '{count, plural, one {# leg stands on {thing}} other {# legs stand on {thing}}}',
+  },
+  stuckOthers: /*i18n*/ {
     id: '{count, plural, one {# leg stands on {thing}} other {# legs stand on {thing} and other things}}',
   },
   stuckWhy: /*i18n*/ {
-    id: 'The two legs beside it can carry a beam over it. Your engineer sees this place in a list.',
+    id: '{count, plural, one {The two legs beside it can carry a beam over it. Your engineer sees this place in a list.} other {The two legs beside the first can carry a beam over it. Your engineer sees each place in a list.}}',
   },
-  stuckEnd: /*i18n*/ { id: 'It stands at the row’s end: move the row in Panels.' },
+  stuckEnd: /*i18n*/ {
+    id: '{count, plural, one {It stands at the row’s end: move the row in Panels.} other {The first stands at the row’s end: move the row in Panels.}}',
+  },
   show: /*i18n*/ { id: 'Show' },
   moveRow: /*i18n*/ { id: 'Move this row' },
   beam: /*i18n*/ { id: 'Put a beam over it' },
@@ -73,7 +79,12 @@ const THING = {
   opening: /*i18n*/ { id: 'a skylight or a hatch' },
   edge: /*i18n*/ { id: 'an edge' },
   joint: /*i18n*/ { id: 'a slab joint' },
+  walk: /*i18n*/ { id: 'a walkway' },
+  free: /*i18n*/ { id: 'a place kept free of panels' },
+  safety: /*i18n*/ { id: 'a rail, a lifeline or a lightning rod' },
   thing: /*i18n*/ { id: 'a thing on the roof' },
+  /** A thing of the Objects step by its kind's name: "the water tank". */
+  named: /*i18n*/ { id: 'the {thing}' },
 } as const;
 
 const PERGOLA = {
@@ -103,7 +114,7 @@ const RIBS = {
 
 const MORE = {
   floor: /*i18n*/ { id: 'The floor' },
-  floorWhat: /*i18n*/ { id: 'fall, thickness and coat' },
+  floorWhat: /*i18n*/ { id: 'fall, drains, joints, paint' },
   pergola: KIT_FRAME.pergola,
   pergolaWhat: /*i18n*/ { id: 'posts, rain and head room' },
   ribs: /*i18n*/ { id: 'Points with no rib' },
@@ -150,13 +161,17 @@ export function studioSteelKitsWords(t: T) {
       /** `by` already in the reader's units; `thing` from `thing`. */
       moved: (count: number, by: string, thing: TranslatedText) =>
         t(FEET.moved, { count, by, thing }),
-      stuck: (count: number, thing: TranslatedText) => t(FEET.stuck, { count, thing }),
-      stuckWhy: t(FEET.stuckWhy),
-      stuckEnd: t(FEET.stuckEnd),
+      /** "2 legs stand on the water tank"; with `others`, "… and other things". */
+      stuck: (count: number, thing: TranslatedText, others: boolean) =>
+        t(others ? FEET.stuckOthers : FEET.stuck, { count, thing }),
+      stuckWhy: (count: number) => t(FEET.stuckWhy, { count }),
+      stuckEnd: (count: number) => t(FEET.stuckEnd, { count }),
       show: t(FEET.show),
       moveRow: t(FEET.moveRow),
       beam: t(FEET.beam),
-      thing: (thing: keyof typeof THING) => t(THING[thing]),
+      thing: (thing: Exclude<keyof typeof THING, 'named'>) => t(THING[thing]),
+      /** A thing of the Objects step by its kind's name, as a line says it: "the water tank". */
+      named: (kind: TranslatedText) => t(THING.named, { thing: nameInLine(kind) }),
     },
     pergola: {
       title: t(PERGOLA.title),

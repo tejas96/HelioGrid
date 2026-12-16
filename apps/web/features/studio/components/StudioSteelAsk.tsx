@@ -2,17 +2,8 @@
 import { CABLE_ANCHORS, type ReadyAsk, ROOF_MATERIALS, TAKES_WEIGHTS } from '@heliogrid/domain';
 import { Button, IconButton, Input, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { type ReactNode, type Ref, useState } from 'react';
-import { StudioSteelAskNumber } from './StudioSteelAskNumber';
-import {
-  type AskFacts,
-  Beams,
-  Choice,
-  ClampRange,
-  Layers,
-  Purlins,
-  person,
-  Ribs,
-} from './StudioSteelAskParts';
+import { type AskFacts, Beams, Choice, ClampRange, Layers } from './StudioSteelAskParts';
+import { Purlins, Rafters, Ribs } from './StudioSteelAskSheet';
 import { StudioSteelPartFoot } from './StudioSteelPartFoot';
 
 /** The answers a question's sheet writes once, with its own button, not as each number moves. */
@@ -34,22 +25,7 @@ function Body(facts: AskFacts & { lab: string; onLab: (n: string) => void }) {
     case 'seams':
       return <Ribs {...facts} seams />;
     case 'rafters':
-      return (
-        <StudioSteelAskNumber
-          name={said.rafters}
-          typeIt={words.typeIt(said.rafters)}
-          slideIt={words.slideIt(said.rafters)}
-          value={ask.floor?.rafters?.every.metres ?? ask.starts.raftersM}
-          min={0.3}
-          max={1.2}
-          step={0.05}
-          unit="m"
-          units={facts.units}
-          digits={2}
-          mark={ask.starts.raftersM}
-          onSet={(metres) => moves.answer({ rafters: { every: { metres, ...person }, from: 0 } })}
-        />
-      );
+      return <Rafters {...facts} />;
     case 'slab_mm':
     case 'tile_mm':
     case 'coba_mm':
@@ -112,8 +88,8 @@ function Body(facts: AskFacts & { lab: string; onLab: (n: string) => void }) {
 /**
  * A question of the card (`T-M05-005`, `R02`, `R03`, `R09`, `R12`, `R15`, `R24`): its title, its own
  * numbers or choices, and at its foot *Undo* and *Done*. Each number released is one change, said of
- * every roof of its kind; × means not now. The beams, a lab paper and what a roof is like are said with
- * their own button.
+ * every roof of its kind; *Done* also says a ribs number shown and not answered yet, as it stands; ×
+ * means not now. The beams, a lab paper and what a roof is like are said with their own button.
  */
 export function StudioSteelAsk({
   ask,
@@ -139,8 +115,14 @@ export function StudioSteelAsk({
         format.steelLength(ask.floor?.lowBars?.every.metres ?? ask.starts.purlinsM, units),
       )
     : words.steel.roofs.ask(ask.ask);
+  // *Done* says the numbers the sheet shows and the roof had no answer for: a value already right is
+  // kept with this one tap, never a nudge of its slider (`R15`, `R19`).
+  const done = () => {
+    if (ask.shown !== null) moves.answer(ask.shown);
+    onClose();
+  };
   let act: ReactNode = (
-    <Button variant="primary" size="md" onClick={onClose}>
+    <Button variant="primary" size="md" onClick={done}>
       {words.steel.done}
     </Button>
   );

@@ -154,7 +154,7 @@ export function rowCopied(
 }
 
 /**
- * The row with its low edge at the height its frame asks (`T-M05-005`, §7.7): a rail-less bracket's or
+ * The row with its low edge at the height its frame asks (`T-M05-005`): a rail-less bracket's or
  * an in-roof kit's own, or back to its hold's own when it leaves them. The frame sets it, not a hand:
  * a later layout may move it again. The same row where nothing changes.
  */
@@ -164,7 +164,7 @@ export function rowLowSet(row: PanelRow, metres: number): PanelRow {
 }
 
 /**
- * The row held another way to its floor (`T-M05-005`, §5): blocks or bolts, as the Structure step's
+ * The row held another way to its floor (`T-M05-005`): blocks or bolts, as the Structure step's
  * feet say for a row or for all, in one change with the steel — the row's hold stays the one truth of
  * it. The same row where nothing changes.
  */

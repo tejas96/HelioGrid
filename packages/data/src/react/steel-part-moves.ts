@@ -109,7 +109,7 @@ export function steelPartMoves(context: PartMovesContext): SteelLegMoves {
         dispatch({ type: 'open_leg', sheet, pick, kgFrom: context.kgNow });
     },
     openFoot: () => {
-      if (pick !== null) dispatch({ type: 'open_feet', pick });
+      if (pick !== null) dispatch({ type: 'open_feet', pick, fromPart: true });
     },
     setScope: (scope) => dispatch({ type: 'scope', scope }),
     setSize,
@@ -158,10 +158,12 @@ export function steelPartMoves(context: PartMovesContext): SteelLegMoves {
         dispatch({ type: 'leg_out', pick, said: { kind: 'stays', why: refused } });
         return;
       }
-      if (!context.commit((now) => steelLineTakenOut(now, axis.laid, pull.line))) return;
+      // A bay past the rule asks first (`M17`): the change is shown, and saved only with *Leave it so*.
       const bayM = (pull.next ?? pull.at) - (pull.prev ?? pull.at);
       const rule = legBayRuleOf(bayM, pull.spanM, pull.sagRodM);
-      dispatch({ type: 'leg_out', pick, said: rule === null ? null : { kind: 'out', bayM, rule } });
+      const asks = rule === null ? undefined : ({ kind: 'bay', bayM, rule } as const);
+      if (!context.commit((now) => steelLineTakenOut(now, axis.laid, pull.line), asks)) return;
+      dispatch({ type: 'leg_out', pick, said: null });
     },
     copy: () => {
       if (pick !== null && context.editable) dispatch({ type: 'place', pick });
