@@ -9,6 +9,7 @@ import { MathUtils, type PerspectiveCamera, Plane, Raycaster, Vector2, Vector3 }
 import type { ChromeRoom } from '../hooks/use-chrome-room';
 import type { StudioDrive } from './camera-drive';
 import { fieldOfView } from './camera-limits';
+import { sceneVectorAt } from './scene-point';
 import type { SteelInScene } from './steel-in-scene';
 
 /**
@@ -48,7 +49,7 @@ const WALK_NEAR_M = 0.05;
 /** Zoom in and out by this much a press, as the studio's own buttons do. */
 const ZOOM_STEP = 1.6;
 
-const sceneOf = (p: SteelPoint, up = p.upM) => new Vector3(p.east, up, -p.north);
+const sceneOf = (p: SteelPoint) => sceneVectorAt(p.east, p.north, p.upM);
 
 /** Taps on the canvas: a press that hardly moved, let go soon. */
 function useTaps(map: HTMLElement, onTap: (clientX: number, clientY: number) => void) {
@@ -163,6 +164,9 @@ function DownRig({
   const map = useThree((three) => three.gl.domElement);
   const groundAt = useGroundAt();
   const { middle, alongM, acrossM, turn } = down;
+  const { east, north, upM } = middle;
+  const { width, height } = size;
+  // Keyed on numbers: a tap that remakes the same table's facts never flies the view back.
   useEffect(() => {
     const rig = controls.current;
     if (rig === null) return;
@@ -179,21 +183,21 @@ function DownRig({
     rig.maxDistance = DOWN_FARTHEST_M;
     // The table and the lengths off its wall fit the room between the bars, its rows across.
     const field = Math.tan((fieldOfView() / 2) * RADIANS);
-    const freeHeight = Math.max(1, size.height - free.top - free.bottom);
+    const freeHeight = Math.max(1, height - free.top - free.bottom);
     const across = (acrossM + DOWN_OFF_M * 2) * DOWN_ROOM;
     const along = (alongM + DOWN_OFF_M) * DOWN_ROOM;
     const distance = Math.max(
-      across / 2 / field / (freeHeight / size.height),
-      along / 2 / field / (size.width / size.height),
+      across / 2 / field / (freeHeight / height),
+      along / 2 / field / (width / height),
     );
     // The room between the bars is off the screen's middle: the table stands in its middle.
-    const shift = ((free.bottom - free.top) / size.height) * distance * field;
-    const at = sceneOf(middle);
+    const shift = ((free.bottom - free.top) / height) * distance * field;
+    const at = sceneOf({ east, north, upM });
     at.x += Math.sin(turn) * shift;
     at.z += Math.cos(turn) * shift;
     void rig.setLookAt(at.x, at.y + distance, at.z + DOWN_START_OFF_M, at.x, at.y, at.z, false);
     void rig.rotateTo(turn, DOWN_TILT, !still);
-  }, [middle, alongM, acrossM, turn, free.top, free.bottom, size, still]);
+  }, [east, north, upM, alongM, acrossM, turn, free.top, free.bottom, width, height, still]);
   useTurnTold(controls, onTurn);
   useTaps(map, (x, y) => {
     const at = groundAt(x, y, middle.upM);
@@ -234,6 +238,9 @@ function WalkRig({
   const groundAt = useGroundAt();
   const standing = useRef<SteelPoint>(walk.eye);
   usePersonLens(camera);
+  // The eye is laid once, as the walk opens: *Raise this row* remakes the walk's facts, and the eye stays
+  // where the person walked it.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the walk's own start, read as it opens
   useEffect(() => {
     const rig = controls.current;
     if (rig === null) return;
@@ -254,7 +261,7 @@ function WalkRig({
     const look = sceneOf(walk.look).sub(eye).normalize().multiplyScalar(EYE_M).add(eye);
     void rig.setLookAt(eye.x, eye.y, eye.z, look.x, look.y, look.z, false);
     standing.current = walk.eye;
-  }, [walk]);
+  }, []);
   useTurnTold(controls, onTurn);
   useTaps(map, (x, y) => {
     const rig = controls.current;

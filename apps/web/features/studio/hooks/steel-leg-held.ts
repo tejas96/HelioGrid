@@ -1,11 +1,11 @@
 'use client';
-import type { SteelLegPull, SteelPlaced } from '@heliogrid/data/react';
+import type { SteelLegPull, SteelPartPull, SteelPlaced } from '@heliogrid/data/react';
 import type { ScreenProjector } from '@heliogrid/domain';
 import { useSyncExternalStore } from 'react';
 
 /**
  * What a finger holds on the steel while it moves (`T-M05-005`, `M07`, `M16`, `M25`): a leg pulled and
- * how far, or the place legs would go. It lives on the page alone, 60 times a second, and reaches the
+ * how far, a purlin, a join or a rod dragged, or the place legs would go. It lives on the page alone, 60 times a second, and reaches the
  * design only once the finger lets go: the scene draws it, the foot says it, and nothing re-makes the
  * steel while it moves.
  */
@@ -17,12 +17,23 @@ export interface LegPullHeld {
   readonly facts: SteelLegPull;
 }
 
+/**
+ * A purlin, a join or a rod on the move: the way chosen in its first 8 px (its place in `facts.ways`,
+ * `null` before) and how far along it.
+ */
+export interface PartPullHeld {
+  readonly way: number | null;
+  readonly by: number;
+  readonly facts: SteelPartPull;
+}
+
 export interface LegHeld {
   readonly pull: LegPullHeld | null;
   readonly ghost: SteelPlaced | null;
+  readonly part: PartPullHeld | null;
 }
 
-const NOTHING: LegHeld = { pull: null, ghost: null };
+const NOTHING: LegHeld = { pull: null, ghost: null, part: null };
 let held = NOTHING;
 const listeners = new Set<() => void>();
 /** Where the scene's points fell on the screen in the frame last drawn: a press finds the leg by it. */
@@ -33,8 +44,8 @@ export const legHeld = {
   now: (): LegHeld => held,
   set(next: Partial<LegHeld>) {
     const after = { ...held, ...next };
-    if (after.pull === held.pull && after.ghost === held.ghost) return;
-    held = after.pull === null && after.ghost === null ? NOTHING : after;
+    if (after.pull === held.pull && after.ghost === held.ghost && after.part === held.part) return;
+    held = after.pull === null && after.ghost === null && after.part === null ? NOTHING : after;
     for (const listener of listeners) listener();
   },
   subscribe(listener: () => void) {
@@ -47,6 +58,22 @@ export const legHeld = {
   },
   projector: (): ScreenProjector | null => projector,
 };
+
+/**
+ * A call, a notice or another app takes the page away mid-drag: `putBack` puts what was held back.
+ * Returns what stops listening.
+ */
+export function onPageAway(putBack: () => void): () => void {
+  const away = () => {
+    if (document.visibilityState === 'hidden' || !document.hasFocus()) putBack();
+  };
+  window.addEventListener('blur', away);
+  document.addEventListener('visibilitychange', away);
+  return () => {
+    window.removeEventListener('blur', away);
+    document.removeEventListener('visibilitychange', away);
+  };
+}
 
 export const useLegHeld = (): LegHeld =>
   useSyncExternalStore(legHeld.subscribe, legHeld.now, legHeld.now);

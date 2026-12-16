@@ -97,6 +97,21 @@
   color: var(--text-primary);
 }
 
+/* A tap on the roof marks a thing of the floor: what is marked, then the button that starts the taps. */
+.hg-steel-tap-row > .hg-steel-more-said {
+  flex: 1;
+  min-inline-size: 0;
+  font-size: var(--fs-body-sm);
+  color: var(--text-secondary);
+}
+
+.hg-steel-tap-said {
+  flex: 1;
+  min-inline-size: 0;
+  font-size: var(--fs-body-sm);
+  color: var(--text-secondary);
+}
+
 .hg-steel-ask-foot {
   align-items: center;
 }

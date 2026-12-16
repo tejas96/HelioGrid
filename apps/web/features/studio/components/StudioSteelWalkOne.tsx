@@ -1,7 +1,8 @@
 'use client';
 import type { WalkEdgeChoice, WalkOneView } from '@heliogrid/data/react';
 import { STEEL_WALK_HEIGHT_M, STEEL_WALK_WIDTH_M, type WalkKindName } from '@heliogrid/domain';
-import { Button, SegmentedControl, ShellGlyph, useFormat } from '@heliogrid/ui';
+import { Button, SegmentedControl, useFormat } from '@heliogrid/ui';
+import { StudioSteelPartFoot } from './StudioSteelPartFoot';
 import { FaultLine, KindChoice, MadeChoice, WalkNumber } from './StudioSteelWalkChoices';
 import type { WalksFacts } from './walks-facts';
 
@@ -209,25 +210,18 @@ export function StudioSteelWalkOne({ one, ...facts }: WalksFacts & { one: WalkOn
             onChange={(value) => moves.all(value === 'all')}
           />
         ) : null}
-        <div className="hg-panels-foot hg-walks-foot">
-          <Button
-            variant="ghost"
-            size="md"
-            disabled={!facts.canUndo}
-            onClick={facts.undo}
-            icon={<ShellGlyph name="undo" size="md" tone="current" />}
-          >
-            {words.undo}
-          </Button>
-          <span className="hg-walks-counted">
-            {own.one.counted(metres(count.metres), kg, grating)}
-          </span>
-          <span className="hg-panels-acts">
-            <Button variant="primary" size="md" onClick={moves.close}>
-              {words.steel.done}
-            </Button>
-          </span>
-        </div>
+        <StudioSteelPartFoot
+          kind="walks"
+          canUndo={facts.canUndo}
+          words={words}
+          said={
+            <span className="hg-walks-counted">
+              {own.one.counted(metres(count.metres), kg, grating)}
+            </span>
+          }
+          onUndo={facts.undo}
+          onDone={moves.close}
+        />
       </div>
     </section>
   );

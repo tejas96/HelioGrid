@@ -5,6 +5,7 @@ import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, SegmentedControl, ShellGlyph, useFormat } from '@heliogrid/ui';
 import type { ReactNode, Ref } from 'react';
 import { StudioSteelAskNumber } from './StudioSteelAskNumber';
+import { SteelTapButton } from './StudioSteelTaps';
 
 interface SheetFacts {
   readonly moves: SteelRoofMoves;
@@ -161,6 +162,12 @@ export function StudioSteelRibs({
     >
       <p className="hg-steel-ask-quiet">{said.points(ribs.points)}</p>
       <p className="hg-steel-ask-quiet">{said.fit(ribs.after)}</p>
+      <SteelTapButton
+        tap="rib"
+        said={facts.words.steel.taps.tapped(ribs.ribTapped)}
+        moves={facts.moves}
+        words={facts.words}
+      />
     </Sheet>
   );
 }

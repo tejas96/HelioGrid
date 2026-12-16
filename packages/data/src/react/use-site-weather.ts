@@ -1,8 +1,8 @@
 'use client';
 import type { SiteWeatherWire } from '@heliogrid/contracts';
-import { kmhOf, type Read } from '@heliogrid/domain';
+import { type Coordinate, codeWindKmhOf, type Read } from '@heliogrid/domain';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { queryKeys } from '../cache/keys';
 import { useRepositories } from './context';
 import { useRead } from './read';
@@ -26,8 +26,7 @@ const waitedOf = (asks: number): number =>
 function codeWindOf(weather: SiteWeatherWire | null): readonly number[] | null {
   const fact = weather?.facts.find((each) => each.key === 'code_wind');
   if (fact?.key !== 'code_wind' || fact.value === null || !('bands' in fact.value)) return null;
-  const speeds = fact.value.bands.flatMap((band) => band.ms).map(kmhOf);
-  const bands = [...new Set(speeds)].sort((a, b) => a - b);
+  const bands = codeWindKmhOf(fact.value.bands);
   return bands.length === 0 ? null : bands;
 }
 
@@ -42,12 +41,30 @@ export interface SiteWeatherRead {
   readonly read: Read<SiteWeatherWire>;
 }
 
-export function useSiteWeather(designId: string, wanted: boolean): SiteWeatherRead {
+export function useSiteWeather(
+  designId: string,
+  wanted: boolean,
+  /** The design's pin: the place's weather is its own, so a pin moved asks anew. */
+  pin: Coordinate | null,
+): SiteWeatherRead {
   const repositories = useRepositories();
   const tenantId = useTenantId();
-  const [asks, setAsks] = useState(0);
+  // The asks are counted for one place: a pin moved starts the count again.
+  const place = `${pin?.latitude ?? ''}|${pin?.longitude ?? ''}`;
+  const [asked, setAsked] = useState({ place, n: 0 });
+  const asks = asked.place === place ? asked.n : 0;
+  const setAsks = useCallback(
+    (next: (n: number) => number) =>
+      setAsked((now) => ({ place, n: next(now.place === place ? now.n : 0) })),
+    [place],
+  );
   const query = useQuery({
-    queryKey: [...queryKeys.studio.design(tenantId, designId), 'weather'],
+    queryKey: [
+      ...queryKeys.studio.design(tenantId, designId),
+      'weather',
+      pin?.latitude ?? null,
+      pin?.longitude ?? null,
+    ],
     queryFn: ({ signal }) => repositories.studio.weather(designId, signal),
     enabled: tenantId !== '' && wanted,
     staleTime: Number.POSITIVE_INFINITY,
@@ -56,28 +73,28 @@ export function useSiteWeather(designId: string, wanted: boolean): SiteWeatherRe
   const read = useRead(query);
   const value = read.kind === 'ready' ? read.value : null;
   const stillAsking = value?.asking === true && waitedOf(asks) < ASKING_FOR_MS;
-  const wait = stillAsking ? waitOf(asks) : undefined;
+  // Each ask arms the next, so the count keys the timer: past the third ask the wait stays the same.
   useEffect(() => {
-    if (wait === undefined) return;
+    if (!stillAsking) return;
     const timer = setTimeout(() => {
       setAsks((done) => done + 1);
       void refetch();
-    }, wait);
+    }, waitOf(asks));
     return () => clearTimeout(timer);
-  }, [wait, refetch]);
+  }, [stillAsking, asks, refetch, setAsks]);
   const weather = useMemo((): Read<SiteWeatherWire> => {
     if (read.kind === 'failed') {
       return {
         ...read,
         retry: () => {
-          setAsks(0);
+          setAsks(() => 0);
           read.retry();
         },
       };
     }
     if (value === null || value.asking === stillAsking) return read;
     return { kind: 'ready', value: { ...value, asking: false } };
-  }, [read, value, stillAsking]);
+  }, [read, value, stillAsking, setAsks]);
   const codeWind = codeWindOf(value);
   const key = codeWind?.join(',') ?? '';
   // biome-ignore lint/correctness/useExhaustiveDependencies: the key is the bands' whole data

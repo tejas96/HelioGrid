@@ -18,7 +18,7 @@ import type { SteelPartsDrawn } from './steel-drawn';
 import type { EdgesShown, WeatherFlow } from './weather-view';
 
 /**
- * The weather on the customer's own roofs (`T-M05-005`, `W04`–`W06`): where the roofs with panels
+ * The weather on the customer's own roofs (`T-M05-005`): where the roofs with panels
  * stand, the edge strip of the market's code on each, the drains and the way the water runs to them,
  * and the longest bar of the steel. All of it worked out on the device from the roofs' true size: none
  * of it is a weather fact.
@@ -112,7 +112,7 @@ const turnOf = (ring: readonly GroundPoint[]): number =>
   }, 0);
 
 /**
- * The edge strip of each roof with panels (`W04`): its width, how many of the panels stand in it, and
+ * The edge strip of each roof with panels: its width, how many of the panels stand in it, and
  * the pieces the scene lays on the roofs; `null` where the market's code names no strip.
  */
 export function weatherEdgesOf(
@@ -203,7 +203,7 @@ function flowEnd(
 }
 
 /**
- * Rain on the roofs with panels (`W05`): their area, the drains a person marked on their floors, and
+ * Rain on the roofs with panels: their area, the drains a person marked on their floors, and
  * the way the water runs. A floor with no drain and no fall turned shows no arrows: the app never
  * guesses which way a roof falls.
  */

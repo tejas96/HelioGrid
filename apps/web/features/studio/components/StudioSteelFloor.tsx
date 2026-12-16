@@ -2,10 +2,13 @@
 import type { SteelFloorView, SteelRoofMoves } from '@heliogrid/data/react';
 import { FLOOR_COATS, STEEL_FALL_IN } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, Chip, SegmentedControl, ShellGlyph, Switch } from '@heliogrid/ui';
+import { Button, Chip, SegmentedControl, Switch } from '@heliogrid/ui';
 import type { Ref } from 'react';
+import { fallHeld } from '../hooks/steel-fall-held';
 import { StudioSteelAskNumber } from './StudioSteelAskNumber';
 import { namedOf, person } from './StudioSteelAskParts';
+import { StudioSteelPartFoot } from './StudioSteelPartFoot';
+import { SteelTapButton } from './StudioSteelTaps';
 
 /** The arrow a fall turns, by 5° a step. */
 const WAY_STEP_DEG = 5;
@@ -74,12 +77,28 @@ function FallRows({ floor, moves, words }: FloorFacts) {
           unit="°"
           digits={0}
           shownAs={(deg) => `${Math.round(deg)}°`}
+          onLive={(deg) => fallHeld.set(deg === null ? null : { roof: floor.roof, deg })}
           onSet={(deg) => moves.floorSaid({ fallTo: { deg } })}
         />
       )}
-      <p className="hg-steel-ask-quiet">{own.drains(now?.drains?.length ?? 0)}</p>
-      <p className="hg-steel-ask-quiet">{own.joints(now?.joints?.length ?? 0)}</p>
-      <p className="hg-steel-ask-quiet">{own.ends(now?.ends?.length ?? 0)}</p>
+      <SteelTapButton
+        tap="drains"
+        said={own.drains(now?.drains?.length ?? 0)}
+        moves={moves}
+        words={words}
+      />
+      <SteelTapButton
+        tap="joints"
+        said={own.joints(now?.joints?.length ?? 0)}
+        moves={moves}
+        words={words}
+      />
+      <SteelTapButton
+        tap="ends"
+        said={own.ends(now?.ends?.length ?? 0)}
+        moves={moves}
+        words={words}
+      />
     </>
   );
 }
@@ -226,22 +245,7 @@ export function StudioSteelFloor({
           <LayerRow {...facts} />
           <SlabRows {...facts} />
         </div>
-        <div className="hg-panels-foot hg-steel-ask-foot">
-          <Button
-            variant="ghost"
-            size="md"
-            disabled={!canUndo}
-            onClick={onUndo}
-            icon={<ShellGlyph name="undo" size="md" tone="current" />}
-          >
-            {words.undo}
-          </Button>
-          <span className="hg-panels-acts">
-            <Button variant="primary" size="md" onClick={onDone}>
-              {words.steel.done}
-            </Button>
-          </span>
-        </div>
+        <StudioSteelPartFoot kind="ask" {...{ canUndo, words, onUndo, onDone }} />
       </div>
     </section>
   );

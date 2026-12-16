@@ -5,7 +5,7 @@ import {
   type RoofFacts,
   type RoofScene,
   type StudioDocument,
-  steelUsed,
+  steelLandSaid,
 } from '@heliogrid/domain';
 import { useEffect, useMemo, useState } from 'react';
 import type { PanelsCommit } from './panels-commit';
@@ -42,7 +42,7 @@ import {
 const PLAY_STEP_MS = 450;
 
 /**
- * The weather view of the Structure step (`T-M05-005`, `W01`–`W10`): the facts of the place, one chip
+ * The weather view of the Structure step (`T-M05-005`): the facts of the place, one chip
  * at a time, and their play on the customer's own roofs. It opens from the step's bar and closes with ×;
  * the steel never waits for it. The one thing it saves is the answer about a factory near the house,
  * one change, one Undo step, kept for the engineer's list.
@@ -113,12 +113,8 @@ export function useStudioWeather(input: {
     },
     play: () => setPlaying((was) => !was),
     close: input.close,
-    factory: (yes: boolean) =>
-      void input.commit((now) =>
-        now.steel === undefined
-          ? null
-          : steelUsed(now, { ...now.steel, land: { ...now.steel.land, factory: yes } }),
-      ),
+    // Kept with or without steel chosen: an Undo of the yes never loses the answer.
+    factory: (yes: boolean) => void input.commit((now) => steelLandSaid(now, { factory: yes })),
   });
   const rain = useMemo(
     () => ({ roofs: roofs.length, litres, drains: places?.rain.drains.length ?? 0 }),

@@ -1,0 +1,104 @@
+import {
+  type SteelFrameSheet,
+  type SteelMakerFrame,
+  type StructureFoot,
+  steelCardStands,
+} from './steel-foot';
+import type { CardFrame } from './steel-ready';
+import type { ReadyAsk } from './steel-ready-words';
+import type { SteelTap } from './steel-taps';
+
+/**
+ * The Structure step's state for the card's roofs (`T-M05-005`): the frame picked on each line, the
+ * line open, a question or a sheet of the floor, and taps on the 3D. `steel-step.ts` hands these
+ * events here.
+ */
+
+export interface SteelRoofsState {
+  readonly foot: StructureFoot | null;
+  /** The frame picked on each line of the card, by the line's key; a line with none takes its first. */
+  readonly picks: Readonly<Record<string, CardFrame>>;
+  /**
+   * A company frame picked on a line of the card, by the line's key: its row id. It stands in for the
+   * line's ready pick while it suits the line; a ready frame picked there puts it down.
+   */
+  readonly ownPicks: Readonly<Record<string, string>>;
+  /** The line of the card whose frames stand open; `null`: the lines, or the one line's frames. */
+  readonly line: string | null;
+  /** The legs moved off a thing or with no free place were looked at, until the next yes. */
+  readonly feetSeen: boolean;
+}
+
+export type SteelRoofsEvent =
+  | { readonly type: 'pick'; readonly line: string; readonly ready: CardFrame }
+  /** A company frame's tile picked on a line (`A1`, `E20`): the company frame's row id. */
+  | { readonly type: 'pick_own'; readonly line: string; readonly own: string }
+  /** A line of the card opened, or back to the lines with `null`. */
+  | { readonly type: 'open_line'; readonly line: string | null }
+  /** A question of a line: on its card, or from the notes once the steel stands. */
+  | { readonly type: 'open_ask'; readonly line: string; readonly ask: ReadyAsk }
+  | { readonly type: 'open_maker'; readonly ready: SteelMakerFrame }
+  /** More: the floor, a pergola, the clamp points with no rib. */
+  | { readonly type: 'open_floor' }
+  | { readonly type: 'open_frame'; readonly frame: SteelFrameSheet }
+  /** The moved and stuck legs were looked at. */
+  | { readonly type: 'feet_seen' }
+  /** Taps on the 3D mark a thing of the floor of these roofs, over the sheet that started them. */
+  | { readonly type: 'open_tap'; readonly tap: SteelTap; readonly on: readonly string[] };
+
+const ROOF_EVENTS: ReadonlySet<string> = new Set<SteelRoofsEvent['type']>([
+  'pick',
+  'pick_own',
+  'open_line',
+  'open_ask',
+  'open_maker',
+  'open_floor',
+  'open_frame',
+  'feet_seen',
+  'open_tap',
+]);
+
+export const isSteelRoofsEvent = (event: { readonly type: string }): event is SteelRoofsEvent =>
+  ROOF_EVENTS.has(event.type);
+
+/** A question opened over the card comes back to it; else to the bar. */
+const cardOf = (state: SteelRoofsState): 'card' | null =>
+  state.foot === null || steelCardStands(state.foot) ? 'card' : null;
+
+/** The state after an event of the card's roofs; the same object where nothing changed. */
+export function steelRoofsAfter<State extends SteelRoofsState>(
+  state: State,
+  event: SteelRoofsEvent,
+): State {
+  switch (event.type) {
+    case 'pick': {
+      const { [event.line]: had, ...ownPicks } = state.ownPicks;
+      if (state.picks[event.line] === event.ready && had === undefined) return state;
+      return { ...state, picks: { ...state.picks, [event.line]: event.ready }, ownPicks };
+    }
+    case 'pick_own':
+      return state.ownPicks[event.line] === event.own
+        ? state
+        : { ...state, ownPicks: { ...state.ownPicks, [event.line]: event.own } };
+    case 'open_line':
+      return state.line === event.line ? state : { ...state, line: event.line };
+    case 'open_ask':
+      return {
+        ...state,
+        foot: { kind: 'ask', line: event.line, ask: event.ask, from: cardOf(state) },
+      };
+    case 'open_maker':
+      return { ...state, foot: { kind: 'maker', ready: event.ready, from: cardOf(state) } };
+    case 'open_floor':
+      return { ...state, foot: { kind: 'floor' } };
+    case 'open_frame':
+      return { ...state, foot: { kind: event.frame } };
+    case 'feet_seen':
+      return state.feetSeen ? state : { ...state, feetSeen: true };
+    case 'open_tap': {
+      // One kind of tap at a time: a new one takes the place of the one running, over the same sheet.
+      const from = state.foot?.kind === 'tap' ? state.foot.from : state.foot;
+      return { ...state, foot: { kind: 'tap', tap: event.tap, on: event.on, from } };
+    }
+  }
+}

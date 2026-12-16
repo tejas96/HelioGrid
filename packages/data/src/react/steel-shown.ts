@@ -1,6 +1,7 @@
 import {
   CARD_FRAMES,
   OWN_SIZES_SOURCE,
+  type RoofMaterial,
   type SteelCardNote,
   type SteelFrame,
   type SteelTiedWhy,
@@ -8,7 +9,7 @@ import {
   type StudioSteel,
   steelNotesOf,
 } from '@heliogrid/domain';
-import type { SteelAnswer } from '@heliogrid/domain/studio-kernel';
+import { roofMaterialLike, type SteelAnswer } from '@heliogrid/domain/studio-kernel';
 import type { SteelBarView, SteelShown } from './steel-screen-view';
 import type { SteelGot } from './use-steel-reads';
 
@@ -99,8 +100,11 @@ export function codeOf(steel: StudioSteel | null): string | null {
   return source === null || source === OWN_SIZES_SOURCE ? null : source;
 }
 
-/** The frame most rows stand on, and how many other kinds of frame the steel has. */
-function frameNamed(steel: StudioSteel) {
+/**
+ * The frame most rows stand on, how many other kinds of frame the steel has, and the material of the
+ * roof most of its rows stand on: a rail frame is named by what its roof gives ("Rails on the purlins").
+ */
+function frameNamed(document: StudioDocument, steel: StudioSteel) {
   const rowsOf = new Map<string, number>();
   const kindOf = new Map(steel.frames.map((frame) => [frame.id, frame.ready]));
   for (const row of steel.rows) {
@@ -110,24 +114,48 @@ function frameNamed(steel: StudioSteel) {
   const [most] = [...rowsOf.entries()].sort((a, b) => b[1] - a[1]);
   const frame = CARD_FRAMES.find((kind) => kind === most?.[0]) ?? null;
   const size = shownOf(steel.frames.find((each) => each.ready === frame));
-  return { frame, size, others: Math.max(0, rowsOf.size - 1) };
+  return {
+    frame,
+    size,
+    others: Math.max(0, rowsOf.size - 1),
+    material: frameMaterialOf(document, steel, frame),
+  };
+}
+
+/** The material of the roof most rows of a frame stand on; a design with no such row, plain RCC. */
+function frameMaterialOf(
+  document: StudioDocument,
+  steel: StudioSteel,
+  frame: string | null,
+): RoofMaterial {
+  const framed = new Set(
+    steel.frames.filter((each) => each.ready === frame).map((each) => each.id),
+  );
+  const roofOf = new Map((document.panels?.rows ?? []).map((row) => [row.id, row.on]));
+  const counts = new Map<string, number>();
+  for (const row of steel.rows) {
+    const roof = framed.has(row.frame) ? roofOf.get(row.row) : undefined;
+    if (roof !== undefined) counts.set(roof, (counts.get(roof) ?? 0) + 1);
+  }
+  const [top] = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  const roof = document.roofs.find((each) => each.id === top?.[0]);
+  return roof === undefined ? 'rcc' : roofMaterialLike(roof, steel.floors);
 }
 
 /** The bar at rest. */
 export function steelBarOf(
+  document: StudioDocument,
   steel: StudioSteel,
   figures: SteelFigures | null,
   coming: boolean,
-  next: SteelBarView['next'],
 ): SteelBarView {
   return {
-    ...frameNamed(steel),
+    ...frameNamed(document, steel),
     legs: figures?.legs ?? null,
     kg: figures?.kg ?? null,
     bars: figures?.bars ?? null,
     barM: steel.frames[0]?.barM.metres ?? 0,
     coming,
     notes: figures?.notes.length ?? 0,
-    next,
   };
 }

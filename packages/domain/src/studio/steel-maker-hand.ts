@@ -84,16 +84,17 @@ export function boltFor(
 }
 
 /**
- * Whether a brace stands: the hand's word for it, where it gave one; else the maker's own rule
- * (`auto`). `none` and `every` say it for the whole row.
+ * Whether a brace stands: the hand's word for it, where it gave one; else its frame's word for every
+ * row (*All rows*); else the maker's own rule (`auto`). `none` and `every` say it for the whole row.
  */
 export function braceStands(
   hand: SteelHand | null,
+  frame: Pick<SteelFrame, 'braces'>,
   line: PartId | null,
   way: BraceWay,
   auto: boolean,
 ): boolean {
-  const braces = hand?.braces;
+  const braces = hand?.braces ?? frame.braces;
   if (braces === 'none') return false;
   if (braces === 'every') return true;
   const own = line === null ? undefined : braces?.find((one) => one.at === line && one.way === way);

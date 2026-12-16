@@ -1,11 +1,10 @@
 import type { Roof } from './document';
-import { holdsFor } from './panel-holds';
+import { holdsFor, roofMaterialLike } from './panel-holds';
 import type { KnownHold } from './panel-layout';
 import type { PanelRow } from './panels';
-import { roofMaterialNow, roofShapeNow } from './roof-levels';
+import { roofShapeNow } from './roof-levels';
 import {
   isRoofFixedLike,
-  isRoofMaterial,
   materialMounting,
   materialSlopeDeg,
   type RoofMaterial,
@@ -139,20 +138,14 @@ function offersFor(seen: Seen, hold: KnownHold, curved: boolean): readonly Ready
   return hold === 'blocks' ? onBlocks(seen) : walkUnder(seen);
 }
 
-/** A roof's material, `other` read as the material a person said it is like. */
-function materialOf(roof: Roof, facts: ReadyRoofFacts): RoofMaterial {
-  const own = roofMaterialNow(roof);
-  const like = facts.floor?.like;
-  return own === 'other' && like !== undefined && isRoofMaterial(like) ? like : own;
-}
-
 /** What a roof offers its rows: the frames of each way they are held (all its ways with none yet). */
 export function readyFramesFor(
   roof: Roof,
   rows: readonly PanelRow[],
   facts: ReadyRoofFacts,
 ): ReadyRoof {
-  const material = materialOf(roof, facts);
+  // `other` reads as the material a person said it is like, as the panels read it.
+  const material = roofMaterialLike(roof, facts.floor === undefined ? undefined : [facts.floor]);
   if (material === 'other') return { offers: [], none: null, ask: 'like' };
   const shape = roofShapeNow(roof, facts.roofFacts);
   const word = shape === 'dome' ? 'no_panels' : (NONE[material] ?? null);

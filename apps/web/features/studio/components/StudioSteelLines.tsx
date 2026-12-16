@@ -29,7 +29,7 @@ function Line({
         : said.noneLine
       : line.picked === null
         ? said.noneLine
-        : words.steel.frame(line.picked, line.material);
+        : (line.name ?? words.steel.frame(line.picked, line.material));
   const figures =
     line.kg === null || line.legs === null
       ? said.linePanels(line.panels)

@@ -8,6 +8,7 @@ import { keyFieldOf } from './key-field';
 import { sightsNear, sightThrough } from './map-sights';
 import { useObjectsDrag } from './objects-hover';
 import { useSteelLegPress } from './steel-leg-press';
+import { useSteelPartPress } from './steel-part-press';
 
 /** A press that moves less than this, in CSS pixels, is a tap; more drags what it holds. */
 const DRAG_PX = 6;
@@ -127,6 +128,7 @@ export function useModelDrags(studio: StudioScreen, drive: RefObject<StudioDrive
   const safety = useGroundDrag(studio, drive);
   const box = useBoxDrag(studio, drive);
   const leg = useSteelLegPress(studio, drive);
+  const part = useSteelPartPress(studio, drive);
   useRowKeys(studio);
   return {
     // While Measure runs nothing is taken in hand: Measure only looks.
@@ -136,21 +138,29 @@ export function useModelDrags(studio: StudioScreen, drive: RefObject<StudioDrive
         thing.down(event) ||
         row.down(event) ||
         box.down(event) ||
-        leg.down(event)),
+        leg.down(event) ||
+        part.down(event)),
     move: (event: PointerEvent<HTMLDivElement>) =>
       safety.move(event) ||
       thing.move(event) ||
       row.move(event) ||
       box.move(event) ||
-      leg.move(event),
+      leg.move(event) ||
+      part.move(event),
     up: (event: PointerEvent<HTMLDivElement>) =>
-      safety.up(event) || thing.up(event) || row.up(event) || box.up(event) || leg.up(event),
+      safety.up(event) ||
+      thing.up(event) ||
+      row.up(event) ||
+      box.up(event) ||
+      leg.up(event) ||
+      part.up(event),
     cancel: (event?: PointerEvent<HTMLDivElement>) => {
       safety.cancel(event);
       thing.cancel(event);
       row.cancel(event);
       box.cancel(event);
       leg.cancel(event);
+      part.cancel(event);
     },
   };
 }

@@ -34,6 +34,15 @@ export interface StepSteels {
 export const steelChosen = (document: StudioDocument | null): boolean =>
   (document?.steel?.rows.length ?? 0) > 0;
 
+/** What the maker in the worker is asked for a steel of the design: one shape for every asker. */
+export const steelAskOf = (
+  document: StudioDocument,
+  steel: StudioSteel,
+  facts: RoofFacts,
+  latitude: number,
+  formats: FormatPack,
+): SteelAsk => ({ document, facts, latitude, steel, walkUnderFreeM: null, pack: formats.steel });
+
 /**
  * The steels of the Structure step, made in the worker (`T-M05-005`): with the card shown, each steel
  * it offers in the order given — the picks together first — one ask for a steel two keys share; with
@@ -54,14 +63,7 @@ export function useSteelMade(input: {
   const steel = steelChosen(document) ? (document?.steel ?? null) : null;
   const reads = useMemo((): SteelRead<SteelKey>[] | null => {
     if (!here || document === null) return null;
-    const askOf = (of: StudioSteel): SteelAsk => ({
-      document,
-      facts,
-      latitude,
-      steel: of,
-      walkUnderFreeM: null,
-      pack: formats.steel,
-    });
+    const askOf = (of: StudioSteel) => steelAskOf(document, of, facts, latitude, formats);
     // A steel two keys share is asked once, under its first key.
     const asked = new Set<StudioSteel>();
     const asks: SteelRead<SteelKey>[] = [];
@@ -72,7 +74,7 @@ export function useSteelMade(input: {
     }
     if (steel !== null) asks.push({ key: 'steel', ask: askOf(steel) });
     return asks.length === 0 ? null : asks;
-  }, [here, document, offers, steel, facts, latitude, formats.steel]);
+  }, [here, document, offers, steel, facts, latitude, formats]);
   const { answers: made, fresh } = useSteelReads(reads, input.tries);
   const answers = useMemo(() => {
     // Every key of a shared steel reads its one answer.

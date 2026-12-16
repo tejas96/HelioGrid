@@ -2,15 +2,15 @@ import type { TranslatedText } from '@heliogrid/contracts';
 import type { SteelJoint } from '@heliogrid/domain';
 import type { Translator } from '../runtime';
 import { studioSteelRowActsWords } from './studio-steel-row-acts';
+import { STEEL_ROW_NUMBER } from './studio-steel-sizes';
 
 type T = Translator['t'];
 
 /**
- * The changes by hand to rows, joints and feet (`T-M05-005`, `M09`–`M15`, `M18`, `M20`, `E03`, `E04`,
- * `E11`, `E12`, `E24`, `E29`): a row's sheet, a joint's bolts, a leg's feet and the slab, All steel,
- * the floor's fall and a slab joint (`studio-steel-row-acts.ts`: a part's own acts). Section
- * and bolt names (C 70 × 40 × 15 × 2.0, M12 × 30), mm, kg, Nm and MNRE are never translated; never a
- * word that says strong, safe, enough or passed.
+ * The changes by hand to rows, joints and feet (`T-M05-005`): a row's sheet, a joint's bolts, a leg's
+ * feet and the slab, All steel, the floor's fall and a slab joint (`studio-steel-row-acts.ts`: a
+ * part's own acts). Section and bolt names (C 70 × 40 × 15 × 2.0, M12 × 30), mm, kg, Nm and MNRE are
+ * never translated; never a word that says strong, safe, enough or passed.
  */
 
 const ROW = {
@@ -20,7 +20,8 @@ const ROW = {
   apart: /*i18n*/ {
     id: '{count, plural, one {# pair of legs stands {apart} apart.} other {# pairs of legs stand {apart} apart.}}',
   },
-  end: /*i18n*/ { id: 'Bar past the last leg' },
+  /** The same number its mark opens, by the same name. */
+  end: STEEL_ROW_NUMBER.end,
   purlins: /*i18n*/ { id: 'Purlins under each panel' },
   braces: /*i18n*/ { id: 'Braces' },
   bracesNone: /*i18n*/ { id: 'None' },
@@ -69,7 +70,7 @@ const BOLT = {
 } as const;
 
 const FEET = {
-  title: /*i18n*/ { id: 'Feet' },
+  title: /*i18n*/ { id: 'Feet under the legs' },
   block: /*i18n*/ { id: 'Blocks' },
   tied: /*i18n*/ { id: 'Tied blocks' },
   bolt: /*i18n*/ { id: 'Bolts' },
@@ -98,12 +99,14 @@ const FEET = {
 
 const LIST = {
   title: /*i18n*/ { id: 'All steel' },
-  rows: /*i18n*/ { id: '{count, plural, one {# row} other {# rows}}' },
+  rows: /*i18n*/ {
+    id: '{count, plural, one {# row and its numbers} other {# rows and their numbers}}',
+  },
   line: /*i18n*/ {
     id: '{panels, plural, one {# panel} other {# panels}}, {legs, plural, one {# leg} other {# legs}}',
   },
   changed: /*i18n*/ { id: '{line}, changed by you' },
-  undo: /*i18n*/ { id: 'Undo my changes…' },
+  undo: /*i18n*/ { id: 'All automatic…' },
   ask: /*i18n*/ {
     id: '{count, plural, one {Take back # row you changed?} other {Take back # rows you changed?}}',
   },
@@ -120,6 +123,8 @@ const LIST = {
   },
   noSteel: /*i18n*/ { id: 'No steel' },
   noRoof: /*i18n*/ { id: 'Rows' },
+  walkLater: /*i18n*/ { id: 'Its walkway waits: you said Not now' },
+  walkOffer: /*i18n*/ { id: 'Offer it' },
 } as const;
 
 const SLOPE = {
@@ -216,6 +221,8 @@ export function studioSteelRowsWords(t: T) {
       keepOwn: (count: number) => t(LIST.keepOwn, { count }),
       noSteel: t(LIST.noSteel),
       noRoof: t(LIST.noRoof),
+      walkLater: t(LIST.walkLater),
+      walkOffer: t(LIST.walkOffer),
     },
     slope: {
       title: t(SLOPE.title),

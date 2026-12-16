@@ -6,9 +6,9 @@ import { STRUCTURE_DISCLAIMER } from './structure-disclaimer';
 type T = Translator['t'];
 
 /**
- * Parts in the Structure step (`T-M05-005`, `P01`, `P03`, `E35`): every part of the steel by its group,
- * the kilos, the whole bars to buy and their price for a reader who may see it. A section's name, mm,
- * kg and a bolt's size are never translated; nothing says strong, safe or enough.
+ * Parts in the Structure step (`T-M05-005`): every part of the steel by its group, the kilos, the
+ * whole bars to buy and their price for a reader who may see it. A section's name, mm, kg and a bolt's
+ * size are never translated; nothing says strong, safe or enough.
  */
 
 const GROUP: Readonly<Record<SteelPartGroup, { id: string }>> = {
@@ -20,35 +20,42 @@ const GROUP: Readonly<Record<SteelPartGroup, { id: string }>> = {
   civil: /*i18n*/ { id: 'Civil' },
 };
 
+/** One part named alone (`one`: a mark, a picked part) or as a kind in Parts (`other`). */
+export type PartForm = 'one' | 'other';
+
+/**
+ * Each part's one name, on a mark, a picked part and in Parts alike, so a screen never calls one part
+ * by two names. A part a mark or a pick can name says both forms; one Parts alone lists, its plural.
+ */
 const PART: Readonly<Record<SteelPartName, { id: string }>> = {
-  leg: /*i18n*/ { id: 'Legs' },
-  rafter: /*i18n*/ { id: 'Rafters' },
-  purlin: /*i18n*/ { id: 'Purlins' },
-  long: /*i18n*/ { id: 'Long bars' },
-  rail: /*i18n*/ { id: 'Rails up the tilt' },
-  brace: /*i18n*/ { id: 'Braces' },
-  cross: /*i18n*/ { id: 'Front to back braces' },
-  knee: /*i18n*/ { id: 'Knee braces' },
-  beam: /*i18n*/ { id: 'Beams' },
-  base: /*i18n*/ { id: 'Base rails' },
-  post: /*i18n*/ { id: 'Posts' },
-  roof_rail: /*i18n*/ { id: 'Rails' },
-  short_rail: /*i18n*/ { id: 'Short rails' },
-  under_rail: /*i18n*/ { id: 'Lower rails' },
-  cable: /*i18n*/ { id: 'Cables' },
+  leg: /*i18n*/ { id: '{form, select, one {Leg} other {Legs}}' },
+  rafter: /*i18n*/ { id: '{form, select, one {Rafter} other {Rafters}}' },
+  purlin: /*i18n*/ { id: '{form, select, one {Purlin} other {Purlins}}' },
+  long: /*i18n*/ { id: '{form, select, one {Long bar} other {Long bars}}' },
+  rail: /*i18n*/ { id: '{form, select, one {Rail up the tilt} other {Rails up the tilt}}' },
+  brace: /*i18n*/ { id: '{form, select, one {Brace} other {Braces}}' },
+  cross: /*i18n*/ { id: '{form, select, one {Front to back brace} other {Front to back braces}}' },
+  knee: /*i18n*/ { id: '{form, select, one {Knee brace} other {Knee braces}}' },
+  beam: /*i18n*/ { id: '{form, select, one {Beam} other {Beams}}' },
+  base: /*i18n*/ { id: '{form, select, one {Base rail} other {Base rails}}' },
+  post: /*i18n*/ { id: '{form, select, one {Post} other {Posts}}' },
+  roof_rail: /*i18n*/ { id: '{form, select, one {Roof rail} other {Roof rails}}' },
+  short_rail: /*i18n*/ { id: '{form, select, one {Short rail} other {Short rails}}' },
+  under_rail: /*i18n*/ { id: '{form, select, one {Lower rail} other {Lower rails}}' },
+  cable: /*i18n*/ { id: '{form, select, one {Cable} other {Cables}}' },
   cleat: /*i18n*/ { id: 'Angle cleats' },
   joint_plate: /*i18n*/ { id: 'Joint plates' },
   lip_plate: /*i18n*/ { id: 'Plates over the lips' },
   kit: /*i18n*/ { id: "From the maker's table" },
   stock: /*i18n*/ { id: 'Bars' },
   over: /*i18n*/ { id: 'Bought at its own length' },
-  plate: /*i18n*/ { id: 'Base plates' },
-  block: /*i18n*/ { id: 'Blocks' },
+  plate: /*i18n*/ { id: '{form, select, one {Base plate} other {Base plates}}' },
+  block: /*i18n*/ { id: '{form, select, one {Block} other {Blocks}}' },
   ballast: /*i18n*/ { id: 'Weight blocks' },
-  cap: /*i18n*/ { id: 'Caps on column stubs' },
-  mat: /*i18n*/ { id: 'Rubber mats' },
+  cap: /*i18n*/ { id: '{form, select, one {Cap on a column stub} other {Caps on column stubs}}' },
+  mat: /*i18n*/ { id: '{form, select, one {Rubber mat} other {Rubber mats}}' },
   j_bolt: /*i18n*/ { id: 'J-bolts' },
-  anchor: /*i18n*/ { id: 'Anchors' },
+  anchor: /*i18n*/ { id: '{form, select, one {Anchor} other {Anchors}}' },
   cast_plate: /*i18n*/ { id: 'Wooden plate to cast the J-bolts' },
   roof_foot: /*i18n*/ { id: 'Roof feet' },
   hook: /*i18n*/ { id: 'Roof hooks' },
@@ -57,14 +64,14 @@ const PART: Readonly<Record<SteelPartName, { id: string }>> = {
   screw: /*i18n*/ { id: 'Screws' },
   hanger: /*i18n*/ { id: 'Hanger bolts' },
   line_anchor: /*i18n*/ { id: 'Cable anchors' },
-  bolt: /*i18n*/ { id: 'Bolts' },
-  mid_clamp: /*i18n*/ { id: 'Mid clamps' },
-  end_clamp: /*i18n*/ { id: 'End clamps' },
+  bolt: /*i18n*/ { id: '{form, select, one {Bolt} other {Bolts}}' },
+  mid_clamp: /*i18n*/ { id: '{form, select, one {Mid clamp} other {Mid clamps}}' },
+  end_clamp: /*i18n*/ { id: '{form, select, one {End clamp} other {End clamps}}' },
   shield: /*i18n*/ { id: 'Wind shield' },
   shield_screw: /*i18n*/ { id: 'Shield screws' },
   clip: /*i18n*/ { id: 'Cable clips' },
   earth: /*i18n*/ { id: 'Earth points' },
-  rod: /*i18n*/ { id: 'Sag rods' },
+  rod: /*i18n*/ { id: '{form, select, one {Sag rod} other {Sag rods}}' },
   flashing: /*i18n*/ { id: 'Flashed feet' },
   edge_flashing: /*i18n*/ { id: 'Edge flashing' },
   tray: /*i18n*/ { id: 'Trays' },
@@ -76,6 +83,31 @@ const PART: Readonly<Record<SteelPartName, { id: string }>> = {
   shuttering: /*i18n*/ { id: 'Shuttering' },
   tie_bars: /*i18n*/ { id: 'Bars to tie the blocks' },
 };
+
+/** A walkway's own parts, by the names its count carries (`WalkCount`). */
+const WALK_PART = {
+  metres: /*i18n*/ { id: 'Length' },
+  gratings: /*i18n*/ { id: 'Grating panels' },
+  stringerBars: /*i18n*/ { id: 'Stringer bars' },
+  brackets: /*i18n*/ { id: 'Brackets' },
+  posts: /*i18n*/ { id: 'Posts' },
+  hangers: /*i18n*/ { id: 'Hangers' },
+  shortRails: /*i18n*/ { id: 'Short rails' },
+  screws: /*i18n*/ { id: 'Screws' },
+  clamps: /*i18n*/ { id: 'Clamps' },
+  hookBolts: /*i18n*/ { id: 'Hook bolts' },
+  clips: /*i18n*/ { id: 'Clips' },
+  steps: /*i18n*/ { id: 'Steps between stretches' },
+  railM: /*i18n*/ { id: 'Hand rail' },
+  railPosts: /*i18n*/ { id: 'Hand rail posts' },
+  toeM: /*i18n*/ { id: 'Toe board' },
+  gates: /*i18n*/ { id: 'Gates' },
+  ladders: /*i18n*/ { id: 'Ladders' },
+  stairs: /*i18n*/ { id: 'Stairs' },
+  bridges: /*i18n*/ { id: 'Bridge pieces' },
+  kg: /*i18n*/ { id: 'Weight' },
+} as const;
+export type WalkPartName = keyof typeof WALK_PART;
 
 const PARTS = {
   title: /*i18n*/ { id: 'Parts' },
@@ -90,14 +122,22 @@ const PARTS = {
   notTyped: /*i18n*/ { id: "From your frame maker's table or your engineer" },
   result: /*i18n*/ { id: 'The bars to cut and the papers: in the Result step.' },
   making: /*i18n*/ { id: 'Counting the parts…' },
+  walks: /*i18n*/ { id: 'Walkways' },
+  walk: /*i18n*/ { id: 'Walkway {number}' },
 } as const;
+
+/** A part's name by the maker's name of its kind; `null` for a kind a later maker brings. */
+export function steelPartWord(t: T, part: string, form: PartForm): TranslatedText | null {
+  const own = (PART as Readonly<Record<string, { id: string }>>)[part];
+  return own === undefined ? null : t(own, { form });
+}
 
 /** The words of Parts, a group of the Structure step's words. */
 export function studioSteelPartsWords(t: T) {
   return {
     title: t(PARTS.title),
     group: (group: SteelPartGroup) => t(GROUP[group]),
-    part: (part: SteelPartName) => t(PART[part]),
+    part: (part: SteelPartName) => t(PART[part], { form: 'other' }),
     inFrames: t(PARTS.inFrames),
     /** "bars of 6 m", under the count: `bar` already says its unit. */
     barsOf: (count: number, bar: string) => t(PARTS.barsOf, { count, bar }),
@@ -112,5 +152,8 @@ export function studioSteelPartsWords(t: T) {
     disclaimer: t(STRUCTURE_DISCLAIMER),
     result: t(PARTS.result),
     making: t(PARTS.making),
+    walks: t(PARTS.walks),
+    walk: (number: number) => t(PARTS.walk, { number }),
+    walkPart: (part: WalkPartName) => t(WALK_PART[part]),
   };
 }

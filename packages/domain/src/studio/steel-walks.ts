@@ -1,5 +1,6 @@
-// The walkways of the Structure step (`T-M05-005`, §7.6) reach the index through this one.
+// The walkways of the Structure step (`T-M05-005`) reach the index through this one.
 export * from './steel-walks-count';
+export * from './steel-walks-covered';
 export * from './steel-walks-drafts';
 export * from './steel-walks-edit';
 export * from './steel-walks-faults';

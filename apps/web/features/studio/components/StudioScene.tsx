@@ -284,7 +284,7 @@ export function StudioScene({
               marks={roofMarks}
               screen={screen}
               motion={roofMotion}
-              seeThrough={panels.steel.here}
+              steel={panels.steel.here ? panels.steel.made : null}
             />
             {objects.flat ? (
               <StudioObjectsFlat objects={objects} palette={palette} />

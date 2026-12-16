@@ -1,7 +1,7 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
 import type { SteadyStudio, SteelOwnSize, SteelShapeSheet } from '@heliogrid/data/react';
-import { LEG_SHAPES, type LegShape, PART_SCOPES, type SteelSize } from '@heliogrid/domain';
+import { LEG_SHAPES, type LegShape, type SteelSize } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, Input, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
 import { type Ref, useState } from 'react';
@@ -78,7 +78,8 @@ function OwnSize({
 }
 
 /**
- * Another shape for the legs (`T-M05-005`, `M08`, §14 row 64): the eight shapes in their one order, the
+ * Another shape for a part — the legs, a purlin, a brace, a rafter or a beam, the sheet named for it
+ * (`T-M05-005`, `M08`, §14 row 64): the eight shapes in their one order, the
  * shape's sizes from the market's pack with their weight a metre and the table they come from, and
  * *Your own size*. The model changes as a size is tapped, as far as the switch reaches; the sheet changes
  * the steel, so it has no ×: *Undo* takes a change back, *Done* closes.
@@ -115,12 +116,12 @@ export function StudioSteelPartShape({
       ref={footRef}
       className="hg-studio-glass hg-panels-card hg-steel-sheet hg-steel-leg-sheet hg-steel-shape-sheet"
       data-part="steel-shape"
-      aria-label={hand.legs}
+      aria-label={hand.partTitle(sheet.part)}
     >
       <div className="hg-panels-page">
         <div className="hg-panels-head">
           <span className="hg-panels-names">
-            <span className="hg-panels-title">{hand.legs}</span>
+            <span className="hg-panels-title">{hand.partTitle(sheet.part)}</span>
           </span>
         </div>
         <div className="hg-steel-leg-body">
@@ -170,8 +171,9 @@ export function StudioSteelPartShape({
           )}
         </div>
         <StudioSteelPartScope
-          scopes={PART_SCOPES}
+          scopes={sheet.scopes}
           scope={sheet.scope}
+          part={sheet.part}
           rows={sheet.rows}
           keep={sheet.keep}
           words={hand}

@@ -21,7 +21,7 @@ import { rowsBeside } from './steel-walks-snap';
 import { NO_WALKS_DRAWN, type WalksSheet } from './steel-walks-view';
 
 /**
- * What the walkways show (`T-M05-005`, §7.6): the list offered, one walkway's sheet, its shape, a walkway
+ * What the walkways show (`T-M05-005`): the list offered, one walkway's sheet, its shape, a walkway
  * being drawn, and what the scene draws — the walkway in hand as it is pulled, before it is let go.
  */
 export function useWalksViews(input: {

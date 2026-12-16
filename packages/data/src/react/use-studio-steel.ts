@@ -12,8 +12,10 @@ import type {
 import { useMemo } from 'react';
 import { panelsCommitOf } from './panels-commit';
 import type { SteelDrawn } from './steel-drawn';
-import type { SteelScreen } from './steel-screen-view';
+import { footHolds, type SteelScreen } from './steel-screen-view';
+import { steelFootHeldOf } from './steel-step-shown';
 import { steelTiedOf } from './steel-tied';
+import type { PanelGround } from './use-panel-design';
 import { useSiteWeather } from './use-site-weather';
 import { useSteelAround } from './use-steel-around';
 import { heatCOf } from './use-steel-rows';
@@ -46,9 +48,11 @@ export function useStudioSteel(input: {
   readonly view: StudioView;
   readonly see: (view: StudioView) => void;
   readonly toStep: (step: StepInHand) => boolean;
+  /** What the Panels step's layout stands on, for the card's turned count (`R19`). */
+  readonly ground: PanelGround | null;
 }): { readonly screen: SteelScreen; readonly drawn: SteelDrawn } {
   const here = input.steps.step === 'structure';
-  const site = useSiteWeather(input.designId, here);
+  const site = useSiteWeather(input.designId, here, input.pin);
   const editable = input.editable && !input.lidarOn;
   const weatherNow = site.read.kind === 'ready' ? site.read.value : null;
   const tieFrom = input.formats.steel.tieFromWindMs;
@@ -59,6 +63,13 @@ export function useStudioSteel(input: {
   const heatNow = heatCOf(weatherNow);
   // biome-ignore lint/correctness/useExhaustiveDependencies: the two numbers are the fact's whole data
   const heat = useMemo(() => heatNow, [heatNow?.lowC, heatNow?.highC]);
+  // Whether the storm facts the feet start from are in: still asked, or could not be read.
+  const storm =
+    site.read.kind === 'failed'
+      ? { kind: 'failed' as const, retry: site.read.retry }
+      : site.read.kind === 'ready' && !site.read.value.asking
+        ? null
+        : { kind: 'asking' as const };
   const steel = useSteelStep({
     ...input,
     here,
@@ -66,6 +77,7 @@ export function useStudioSteel(input: {
     latitude: input.pin?.latitude ?? 0,
     windKmh: site.codeWindKmh,
     tied,
+    storm,
     heat,
   });
   const weather = useStudioWeather({
@@ -86,16 +98,20 @@ export function useStudioSteel(input: {
     ...{ formats: input.formats, scene: input.scene, facts: input.facts },
     commit: panelsCommitOf(input, 'steel'),
   });
-  const screen = useMemo(
-    () => ({
-      ...steel.screen,
-      weather: weather.screen,
-      ...around.screen,
-      // The rows that changed while the step was away count on the amber dot too (`E34`).
+  const screen = useMemo((): SteelScreen => {
+    const all = { ...steel.screen, weather: weather.screen, ...around.screen };
+    const held = steelFootHeldOf(all);
+    const footOpen = footHolds(held);
+    return {
+      ...all,
+      held,
+      footOpen,
+      // The bar gives way to what holds the foot: never a sheet drawn over it.
+      bar: footOpen ? null : all.bar,
+      // The rows that changed while the step was away count on the amber dot too.
       toCheck: steel.screen.toCheck + around.screen.follow.count,
-    }),
-    [steel.screen, weather.screen, around.screen],
-  );
+    };
+  }, [steel.screen, weather.screen, around.screen]);
   const drawn = useMemo(
     () => ({ ...steel.drawn, weather: weather.drawn, lit: around.lit }),
     [steel.drawn, weather.drawn, around.lit],

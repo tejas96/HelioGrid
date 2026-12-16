@@ -18,7 +18,7 @@ import { steelPickOfBar, steelPickOfSpot } from './steel-pick';
 import type { SteelSizeMark } from './steel-sizes-view';
 
 /**
- * Every size a person may read off the steel (`T-M05-005`, §9), at its points in the world: from far
+ * Every size a person may read off the steel (`T-M05-005`), at its points in the world: from far
  * one mark a row; closer its spacing, its ends, its free height, its tilt, each leg and the weight on
  * each foot. Made once for each steel the maker answers; the page shows what its screen has room for.
  */
@@ -111,6 +111,9 @@ function tableMarks(answer: SteelAnswer, t: number, tilts: ReadonlyMap<string, n
   const front = frontOf(legs);
   const marks: SteelSizeMark[] = [];
   const apart = apartOf(row);
+  // A row whose legs a hand wrote down has no spacing or ends of its own to set: its sheet moves legs.
+  const free = row.ids.every((id) => id === null);
+  const number = (of: 'span' | 'end') => (free ? { number: of, row: t } : null);
   if (legs.length > 0) {
     const said = { kind: 'row', legs: row.legs, apartM: apart ?? 0 } as const;
     marks.push({
@@ -119,7 +122,7 @@ function tableMarks(answer: SteelAnswer, t: number, tilts: ReadonlyMap<string, n
       table: t,
       a: middleOf(legs.map((leg) => leg.top)),
       said,
-      opens: { number: 'span', row: t },
+      opens: number('span'),
     });
   }
   front.slice(1).forEach((leg, i) => {
@@ -134,7 +137,9 @@ function tableMarks(answer: SteelAnswer, t: number, tilts: ReadonlyMap<string, n
       a,
       b,
       said: { kind: 'length', m },
-      opens: { number: 'span', row: t },
+      // Equal bays of a row join into one mark that counts them: "2.18 m × 5".
+      group: `s${t}`,
+      opens: number('span'),
     });
     if (i === 0 && row.lowestM !== null) {
       const at = times3(plus3(before.floor, leg.floor), 1 / 2);
@@ -158,7 +163,7 @@ function tableMarks(answer: SteelAnswer, t: number, tilts: ReadonlyMap<string, n
       b: end.b,
       said: { kind: 'length', m: end.m },
       group: `e${t}`,
-      opens: { number: 'end', row: t },
+      opens: number('end'),
     });
   });
   const tilt = tilts.get(row.rows[0] ?? '') ?? 0;
@@ -193,8 +198,11 @@ function tableMarks(answer: SteelAnswer, t: number, tilts: ReadonlyMap<string, n
   return marks;
 }
 
-/** The weight on each foot (`steelFeetOf`), at the top of the block or the plate it rests on. */
-function weightMarks(answer: SteelAnswer): SteelSizeMark[] {
+/**
+ * The weight on each foot (`steelFeetOf`), at the top of the block or the plate it rests on, with the
+ * kilos a raised walkway puts on the leg that carries it (`loads`, by the leg's bar).
+ */
+function weightMarks(answer: SteelAnswer, loads: ReadonlyMap<number, number>): SteelSizeMark[] {
   const { made } = answer;
   const legsAt = new Map<number, MarkedLeg>();
   const marks: SteelSizeMark[] = [];
@@ -207,7 +215,7 @@ function weightMarks(answer: SteelAnswer): SteelSizeMark[] {
     const block = blockOf(made, row, leg);
     const said = {
       kind: 'weight',
-      kg: Math.round(load.kg),
+      kg: Math.round(load.kg + (loads.get(load.bar) ?? 0)),
       on: block === null ? 'foot' : 'block',
     } as const;
     const opens = {
@@ -230,8 +238,9 @@ function weightMarks(answer: SteelAnswer): SteelSizeMark[] {
 export function steelMarksOf(
   answer: SteelAnswer,
   document: StudioDocument | null,
+  loads: ReadonlyMap<number, number> = new Map(),
 ): SteelSizeMark[] {
   const tilts = tiltsOf(document);
   const marks = answer.made.rows.flatMap((_, t) => tableMarks(answer, t, tilts));
-  return [...marks, ...weightMarks(answer)];
+  return [...marks, ...weightMarks(answer, loads)];
 }

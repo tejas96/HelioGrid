@@ -22,6 +22,7 @@ import { StudioSaveMark } from './StudioSaveMark';
 import { StudioSizeCard } from './StudioSizeCard';
 import { StudioSteelAwayLine } from './StudioSteelAway';
 import { StudioSteelSheetNote } from './StudioSteelSheets';
+import { StudioSteelTapLine } from './StudioSteelTaps';
 import { StudioSteelWalkLine } from './StudioSteelWalkLine';
 import { StudioStepLine } from './StudioStepLine';
 import { StudioStepSwitcher } from './StudioStepSwitcher';
@@ -199,6 +200,7 @@ export const StudioCanvasHead = memo(function StudioCanvasHead({
                 units={studio.units}
                 phone={phone}
               />
+              <StudioSteelTapLine steel={studio.steel} words={words} />
             </>
           ) : null}
           <LidarHint studio={studio} words={words} />

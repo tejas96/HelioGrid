@@ -13,7 +13,7 @@ import {
   MeshStandardMaterial,
   type PerspectiveCamera,
 } from 'three';
-import { rowLooksOf, sameLooks } from './steel-detail';
+import { type RowLooks, rowLooksOf, sameLooks } from './steel-detail';
 import { FAMILIES, fill, roomsOf, type SteelMeshes, shapesOf } from './steel-fill';
 import { rowMiddlesOf } from './steel-meshes';
 import { castDepthOf } from './sun-shadow-filter';
@@ -33,6 +33,8 @@ const LOOK_EVERY_MS = MS_A_SECOND / STEEL_DRAW.looksPerSecond;
 const { riseM: RISE_M, riseMs: RISE_MS } = STEEL_DRAW;
 /** The offer's glass: the steel to come shows through it, and so do the panels over it. */
 const OFFER_OPACITY = 0.6;
+/** The zinc's shine: a little, so the light zinc stays light where nothing mirrors in it. */
+const ZINC_METALNESS = 0.15;
 /** The field of view a camera has where it says none, in degrees. */
 const FIELD_DEG = 50;
 const untouched = () => null;
@@ -54,7 +56,8 @@ function useSteelMaterials(palette: ThemePalette, offer: boolean) {
       : new MeshStandardMaterial({
           color: palette['scene-steel'],
           roughness: 0.55,
-          metalness: 0.45,
+          // The scene has no sky map for a metal to mirror: much metalness only darkens the zinc.
+          metalness: ZINC_METALNESS,
         });
     const block = offer
       ? zinc
@@ -107,15 +110,18 @@ export const StudioSteel = memo(function StudioSteel({
   drawn,
   palette,
   still,
+  share = 1,
 }: {
   drawn: SteelDrawn;
   palette: ThemePalette;
   /** The device asks for less motion: the offer fades in where it stands. */
   still: boolean;
+  /** This layer's share of the steel's triangles, where two layers of steel are drawn at once. */
+  share?: number;
 }) {
   const { made, families, look, rise } = drawn;
   const offer = look === 'offer';
-  const shapes = useMemo(() => (made === null ? null : shapesOf(made)), [made]);
+  const shapes = useMemo(() => (made === null ? null : shapesOf(made, families)), [made, families]);
   useEffect(
     () => () => {
       if (shapes === null) return;
@@ -128,7 +134,7 @@ export const StudioSteel = memo(function StudioSteel({
   const rooms = useMemo(() => (made === null ? null : roomsOf(made, families)), [made, families]);
   const middles = useMemo(() => (made === null ? [] : rowMiddlesOf(made)), [made]);
   const meshes = useRef<SteelMeshes>({ sections: [], plain: null, spots: {} });
-  const shown = useRef<{ looks: Uint8Array | null; at: number; of: SteelPartsDrawn | null }>({
+  const shown = useRef<{ looks: RowLooks | null; at: number; of: SteelPartsDrawn | null }>({
     looks: null,
     at: 0,
     of: null,
@@ -137,20 +143,38 @@ export const StudioSteel = memo(function StudioSteel({
   const risen = useRef<{ key: string | null; from: number }>({ key: null, from: 0 });
   const invalidate = useThree((state) => state.invalidate);
   const height = useThree((state) => state.size.height);
+  const later = useRef<number | null>(null);
+  useEffect(
+    () => () => {
+      if (later.current !== null) window.clearTimeout(later.current);
+    },
+    [],
+  );
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new steel or a new size is chosen again at once
   useEffect(() => {
     shown.current = { looks: null, at: 0, of: null };
     invalidate();
-  }, [made, height, invalidate]);
+  }, [made, height, share, invalidate]);
 
-  /** Choose each table's look again, at most four times a second; fill the meshes where it changed. */
+  /**
+   * Choose each table's look again, at most four times a second; fill the meshes where it changed. A
+   * choice skipped for that pace asks for a frame when the pace allows it: the camera may have stopped.
+   */
   const chooseLooks = (state: RootState, now: number) => {
     if (made === null || shapes === null) return;
-    if (shown.current.of === made && now - shown.current.at < LOOK_EVERY_MS) return;
+    const since = now - shown.current.at;
+    if (shown.current.of === made && since < LOOK_EVERY_MS) {
+      later.current ??= window.setTimeout(() => {
+        later.current = null;
+        state.invalidate();
+      }, LOOK_EVERY_MS - since);
+      return;
+    }
     const camera = state.camera as PerspectiveCamera;
     const field = MathUtils.degToRad((camera.fov ?? FIELD_DEG) / 2);
     const pxPerUnit = state.size.height / Math.tan(field);
-    const looks = rowLooksOf(middles, shapes.rowTriangles, { at: camera.position, pxPerUnit });
+    const eye = { at: camera.position, pxPerUnit };
+    const looks = rowLooksOf(middles, shapes.rowCost, eye, share);
     if (shown.current.of !== made || !sameLooks(shown.current.looks, looks)) {
       fill(made, families, looks, meshes.current);
       state.invalidate();

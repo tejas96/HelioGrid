@@ -18,8 +18,8 @@ const NOTE_GLYPH: Readonly<Record<SteelNoteKind, ShellGlyphName>> = {
   stuck: 'alert-triangle',
   signed: 'pencil',
   not_made: 'minus-circle',
-  floor_level: 'layers',
-  coat: 'droplet',
+  floor_level: 'slab',
+  coat: 'roller',
 };
 
 /**

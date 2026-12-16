@@ -54,7 +54,7 @@ export function seeOf(input: {
   };
 }
 
-/** The picture the roofs were drawn on is newer now (board 5.1). */
+/** The picture the roofs were drawn on is newer now. */
 export function pictureUpdatedFor(
   document: StudioDocument | null,
   sky: SkyPictureRead,
@@ -155,24 +155,28 @@ export function useStudioChanges(
     [editable, latest, setHistory, queue, facts, guard],
   );
   const system = useMemo(
-    () => systemChangeOf(editable, setHistory, queue),
-    [editable, setHistory, queue],
+    () => systemChangeOf(editable, setHistory, queue, guard),
+    [editable, setHistory, queue, guard],
   );
   return { change, system, full, setFull, closeFull: () => setFull(false), steelAsk: ask };
 }
 
 /**
  * A system value written in — the system's place on the scan: shown, and for an editor saved in one
- * quiet write; never an Undo step, and never saved for a reader.
+ * quiet write; never an Undo step, and never saved for a reader. While a question about steel changed
+ * by hand waits, it rides on the held change and is saved only with the answer (`steel-held.ts`).
  */
 export function systemChangeOf(
   editable: boolean,
   setHistory: (next: History<StudioDocument>) => void,
   queue: { readonly put: (document: StudioDocument) => void },
+  steel?: Pick<SteelGuard, 'ride'>,
 ): (next: History<StudioDocument>) => void {
   return (next) => {
+    // Asked before the screen moves on: the question stands while the screen shows its change.
+    const held = steel?.ride(next) === true;
     setHistory(next);
-    if (editable) queue.put(next.present);
+    if (!held && editable) queue.put(next.present);
   };
 }
 

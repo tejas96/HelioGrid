@@ -1,4 +1,10 @@
-import type { CardFrame, SteelCardNote, StructureFoot } from '@heliogrid/domain';
+import type {
+  CardFrame,
+  RoofMaterial,
+  SteelCardNote,
+  SteelOwnSheet,
+  StructureFoot,
+} from '@heliogrid/domain';
 import type { EngineerScreen, SteelFollowScreen } from './steel-follow-view';
 import type { FramesScreen } from './steel-frames-view';
 import type { SteelLegsScreen } from './steel-legs-view';
@@ -22,6 +28,8 @@ export type { SteelCardView, SteelShown, SteelTile } from './steel-roofs-view';
 export interface SteelBarView {
   /** The frame most rows stand on, and how many other frames the steel has. */
   readonly frame: CardFrame | null;
+  /** The material of the roof most of its rows stand on: a rail frame is named by it. */
+  readonly material: RoofMaterial;
   readonly size: SteelShown | null;
   readonly others: number;
   readonly legs: number | null;
@@ -33,33 +41,81 @@ export interface SteelBarView {
   readonly coming: boolean;
   /** Notes that wait under More. */
   readonly notes: number;
-  /**
-   * The blue button. Wiring is not a step a person works in yet, so it says *Done* and goes back to the
-   * lead's designs, saved; the Wiring task makes it *Next: Wiring*.
-   */
-  readonly next: 'done';
 }
 
 /** What the step says while it has no steel to show. */
 export type SteelSaid =
-  /** No panels yet (`E06`). */
+  /** No panels yet. */
   | { readonly kind: 'no_panels' }
-  /** The maker takes longer than a moment (`M01`). */
+  /** The maker takes longer than a moment. */
   | { readonly kind: 'making' }
-  /** The maker failed (`E07`); the panels stay. */
-  | { readonly kind: 'failed' }
-  /** × on the first card: no steel, nothing saved (`M23`). */
+  /**
+   * The maker failed; the panels stay. `chosen`: the design has steel, which stays saved, so the only
+   * way on is *Try again*; else *Go on without* puts the card aside.
+   */
+  | { readonly kind: 'failed'; readonly chosen: boolean }
+  /** × on the first card: no steel, nothing saved. */
   | { readonly kind: 'none'; readonly panels: number };
 
-/** The places on the bar a later screen fills; each shows once its screen is there. */
+/** The storm facts the feet start from, while they are not in: still asked, or not read. */
+export type SteelStorm =
+  | { readonly kind: 'asking' }
+  | { readonly kind: 'failed'; readonly retry: () => void };
+
+/** Rows whose steel changed by itself while the step was away (`useSteelFlash`): they flash once. */
+export interface SteelFlash {
+  /** The tables that flash, by their place in the maker's answer. */
+  readonly tables: ReadonlySet<number>;
+  /** New for each flash, so the page starts it again. */
+  readonly id: number;
+}
+
+/** The places on the bar, in their order: Sizes turns the marks on; each other opens its view. */
 export const STEEL_PLACES = ['sizes', 'parts', 'plan', 'weather'] as const;
 export type SteelPlace = (typeof STEEL_PLACES)[number];
+
+/**
+ * What holds the step's foot over the bar, one part at a time; the page draws it by its kind. A part
+ * with a view of its own carries it. `away` (what changed while the step was away) and `walk_line` (a
+ * rail the rule asks) hold the foot on a phone only: on a laptop they stand at the top, and the bar
+ * keeps the foot. A picked part is no holder: its pill stands in the bar's own place.
+ */
+export type SteelFootHeld =
+  | { readonly kind: 'card'; readonly card: SteelCardView }
+  | { readonly kind: 'more' }
+  | { readonly kind: 'notes'; readonly notes: readonly SteelCardNote[] }
+  /** Parts, the leg plan, how it is built, the walk, the customer's look: `views` says which. */
+  | { readonly kind: 'view' }
+  | { readonly kind: 'weather'; readonly weather: WeatherScreen }
+  | { readonly kind: 'number'; readonly number: SteelNumberView }
+  | { readonly kind: 'frames'; readonly frames: FramesScreen }
+  | { readonly kind: 'engineer'; readonly engineer: EngineerScreen }
+  /** A leg's shape or height, legs being placed, a leg taken out: `legs` holds the sheet. */
+  | { readonly kind: 'legs' }
+  /** A row's, a joint's, a foot's sheet, All steel, the fall, a rod, a slab joint: `hand` holds it. */
+  | { readonly kind: 'hand' }
+  /**
+   * A question of the card, the floor, a maker, a pergola, the ribs, legs that met a thing, taps on
+   * the 3D: `roofs`.
+   */
+  | { readonly kind: 'roofs' }
+  | { readonly kind: 'walks' }
+  /** The maker failed (`said`). */
+  | { readonly kind: 'failed' }
+  | { readonly kind: 'away' }
+  | { readonly kind: 'walk_line' };
+
+/** Whether what holds the foot holds it on a laptop too, where the bar then gives way. */
+export const footHolds = (held: SteelFootHeld | null): boolean =>
+  held !== null && held.kind !== 'away' && held.kind !== 'walk_line';
 
 export interface SteelMoves {
   /** The card: *Choose steel*, or the steel's name on the bar. */
   readonly openCard: () => void;
   /** A frame picked on a line of the card, by the line's key. */
   readonly pick: (line: string, ready: CardFrame) => void;
+  /** A company frame's tile picked on a line of the card: the frame's row id (`A1`, `E20`). */
+  readonly pickOwn: (line: string, own: string) => void;
   /** *Use this steel*: one Undo step. */
   readonly use: () => void;
   /** × on the card: with no steel, the design goes on without it, and nothing is saved. */
@@ -78,22 +134,35 @@ export interface SteelMoves {
   readonly leave: () => void;
   /** The way back (Esc, the phone's back): closes what is open; `false` with nothing open. */
   readonly back: () => boolean;
+  /** *Turn them in Panels*: the turning line's rows laid again the other way, one Undo (`R19`). */
+  readonly turnRows: () => void;
+  /** The turned layout asked again, after it could not be worked out. */
+  readonly turnAgain: () => void;
+  /** The weather asked again, where the storm facts could not be read (`SteelCardView.storm`). */
+  readonly weatherAgain: () => void;
+  /**
+   * The card that changes the steel: its legs apart at most, or back to each frame's own (`null`); its
+   * steels are made again with it. Nothing is saved until the yes.
+   */
+  readonly cardSpan: (metres: number | null) => void;
 }
 
 /** More's own sheets: the company's frames, and the engineer's list. */
 export interface SteelOwnMoves {
-  readonly openOwn: (part: 'frames' | 'engineer') => void;
+  readonly openOwn: (part: SteelOwnSheet) => void;
 }
 
 export interface SteelScreen {
   /** The Structure step is in hand. */
   readonly here: boolean;
-  /** A part of the step stands at the foot over the bar: the card, More, the notes. */
+  /** What holds the foot now, over the bar; `null`: the bar does (`footHolds`). */
+  readonly held: SteelFootHeld | null;
+  /** A part of the step holds the foot on a laptop too: `footHolds(held)`. */
   readonly footOpen: boolean;
   readonly foot: StructureFoot | null;
   /** The card; `null` while it is not shown. */
   readonly card: SteelCardView | null;
-  /** The bar at rest; `null` with no steel, or while something holds the foot. */
+  /** The bar at rest; `null` with no steel, or while something holds the foot (`footOpen`). */
   readonly bar: SteelBarView | null;
   /** More; `null` while it is closed. */
   readonly more: { readonly notes: number } | null;
@@ -105,7 +174,7 @@ export interface SteelScreen {
   readonly toCheck: number;
   /** The reader may change the design: a reader who may not sees the steel alone. */
   readonly editable: boolean;
-  /** The bar's places whose screens are there. */
+  /** The bar's places, in their order. */
   readonly places: readonly SteelPlace[];
   /** The step's acts, with those of the sizes, a picked part and More's own sheets. */
   readonly moves: SteelMoves & SteelSizesMoves & SteelOwnMoves;
@@ -115,7 +184,7 @@ export interface SteelScreen {
   readonly sizesOn: boolean;
   /** The sizes on the steel, and the picked part; `null` with Sizes off and nothing picked. */
   readonly sizes: SteelSizesView | null;
-  /** A row's number open at the foot (`M24`); `null` while none is. */
+  /** A row's number open at the foot; `null` while none is. */
   readonly number: SteelNumberView | null;
   /** Parts, the leg plan, how it is built, the walk and what the customer sees: the one open, and their acts. */
   readonly views: SteelViewsScreen;
@@ -127,10 +196,12 @@ export interface SteelScreen {
   readonly legs: SteelLegsScreen;
   /** A row's, a joint's and a foot's sheets, All steel, the floor's fall, a slab joint, a part's acts. */
   readonly hand: SteelRowsScreen;
-  /** What changed while the step was away (`E34`): its one note, and the rows it names. */
+  /** What changed while the step was away: its one note, and the rows it names. */
   readonly follow: SteelFollowScreen;
-  /** The company's own frames, while their sheet is open (`E20`, `E21`). */
+  /** The company's own frames, while their sheet is open. */
   readonly frames: FramesScreen | null;
-  /** The engineer's list, while it is open (`E25`). */
+  /** The engineer's list, while it is open. */
   readonly engineer: EngineerScreen | null;
+  /** Rows whose steel changed by itself while the step was away: their numbers flash once. */
+  readonly flash: SteelFlash | null;
 }

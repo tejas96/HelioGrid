@@ -8,12 +8,11 @@ import {
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { ShellGlyph, useFormat } from '@heliogrid/ui';
 import type { Ref } from 'react';
-import type { NumberEntryPick } from './StudioNumberLine';
 import { StudioSteelNumber } from './StudioSteelNumber';
 import { StudioSteelPartFoot } from './StudioSteelPartFoot';
 import { StudioSteelPartScope } from './StudioSteelPartScope';
 
-type HeightStudio = Pick<SteadyStudio, 'steel' | 'canUndo' | 'moves' | 'units' | 'numberEntry'>;
+type HeightStudio = Pick<SteadyStudio, 'steel' | 'canUndo' | 'moves' | 'units'>;
 
 /** The side view's room, and its margin round the drawing, in its own units. */
 const VIEW = { w: 320, h: 132, pad: 26 } as const;
@@ -64,7 +63,7 @@ function Figure({
             y2={y(leg.top)}
           />
           <text x={x(leg.x) + GAP.beside} y={y(leg.top / 2)}>
-            {said(leg.top)}
+            {said(leg.long)}
           </text>
         </g>
       ))}
@@ -113,10 +112,6 @@ export function StudioSteelPartHeight({
   const { hand, marks } = words.steel;
   const { moves } = studio.steel.legs;
   const said = (metres: number) => format.steelLength(metres, studio.units);
-  const entry: NumberEntryPick = {
-    entry: studio.numberEntry,
-    choose: studio.moves.chooseNumberEntry,
-  };
   const name = hand.height.low;
   const { frontM, backM, sun } = sheet;
   return (
@@ -154,7 +149,6 @@ export function StudioSteelPartHeight({
             length={{ ...sheet.low, hand: false }}
             units={studio.units}
             typing={steelLengthTypingOf(studio.units)}
-            entry={entry}
             words={{ slideIt: words.slideIt, typeIt: words.typeIt, marks }}
             onSet={moves.setHeight}
             onAuto={() => undefined}

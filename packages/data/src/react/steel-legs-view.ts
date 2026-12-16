@@ -5,18 +5,18 @@ import type {
   LegShape,
   LegSheet,
   PartScope,
+  SizedPart,
   SteelSize,
 } from '@heliogrid/domain';
-import type { WorldPoint } from './steel-sizes-view';
+import type { SteelLengthView, WorldPoint } from './steel-sizes-view';
 
 /**
- * A picked leg as the Structure step hands it to the page (`T-M05-005`, `M06`–`M08`, `M16`, `M17`,
- * `M19`, `M25`): the acts its pill holds, what a pull of it may do, its two sheets, and the legs a
+ * A picked leg as the Structure step hands it to the page (`T-M05-005`): the acts its pill holds, what a pull of it may do, its two sheets, and the legs a
  * finger places. Lengths in metres, points east, north and up from the pin; the page writes them in
  * the reader's units.
  */
 
-/** The acts on the picked part's pill (`M06`): each shows only where it works on this part. */
+/** The acts on the picked part's pill: each shows only where it works on this part. */
 export interface SteelLegActs {
   readonly copy: boolean;
   readonly shape: boolean;
@@ -26,7 +26,7 @@ export interface SteelLegActs {
   readonly out: boolean;
 }
 
-/** What a pull of the picked leg reads (`M07`): the ways it goes, how far, and the spacing it is told against. */
+/** What a pull of the picked leg reads: the ways it goes, how far, and the spacing it is told against. */
 export interface SteelLegPull {
   readonly table: number;
   readonly line: number;
@@ -56,7 +56,7 @@ export interface SteelLegPull {
   readonly sagRodM: number;
 }
 
-/** A place for legs a finger found (`M16`, `M25`): its table, where along it, the ghost's way there. */
+/** A place for legs a finger found: its table, where along it, the ghost's way there. */
 export interface SteelPlaced {
   readonly table: number;
   readonly at: number;
@@ -77,55 +77,52 @@ export interface SteelSizeOffer {
   readonly source: string;
 }
 
-/** What a pull under way says (`M07`): the bays either side, and the rule-book line the longer passes. */
+/** What a pull under way says: the bays either side, and the rule-book line the longer passes. */
 export interface SteelPullSaid {
   readonly before: number | null;
   readonly after: number | null;
   readonly past: { readonly bayM: number; readonly rule: LegBayRule } | null;
 }
 
-/** The legs' section (`M08`): the eight shapes, each shape's sizes, the switch and what changed. */
+/** A part's section: the eight shapes, each shape's sizes, the switch and what changed. */
 export interface SteelShapeSheet {
-  /** The picked leg's section now. */
+  /** The part the sheet sizes: the picked leg, rafter, purlin, brace or beam. */
+  readonly part: SizedPart;
+  /** The picked part's section now. */
   readonly size: SteelSize | null;
   /** Each shape's sizes in the pack, smallest first; a shape with none takes a size typed. */
   readonly offers: Readonly<Record<LegShape, readonly SteelSizeOffer[]>>;
   /** What a size typed of each shape is made of and graded, as the pack's own of it. */
   readonly like: Readonly<Record<LegShape, Pick<SteelSize, 'mat' | 'grade'>>>;
   readonly scope: PartScope;
-  /** The rows on the leg's frame, and how many keep legs of their own. */
+  /** What the switch offers for this part (`SIZED_SCOPES`): a purlin has no *This part*. */
+  readonly scopes: readonly PartScope[];
+  /** The rows on the part's frame, and how many keep a size of their own for it. */
   readonly rows: number;
   readonly keep: number;
   /** Kilos of steel more (or less) since the sheet opened; `null` while the maker has not answered. */
   readonly kgMore: number | null;
 }
 
-/** A length of the height sheet, in metres, with its slider's ends. */
-export interface SteelLegLength {
-  readonly metres: number;
-  readonly hand: boolean;
-  readonly min: number;
-  readonly max: number;
-  readonly slideMin: number;
-  readonly slideMax: number;
-}
+/** A length of the height sheet, in metres, with its slider's ends: a sheet's length, as every sheet's. */
+export type SteelLegLength = SteelLengthView;
 
 /** The small side view of the height sheet, true to size: metres over the floor, from the front foot. */
 export interface SteelHeightFigure {
   readonly tiltDeg: number;
   readonly lowM: number;
-  /** Each leg, front to back: its place over the floor and its top. */
-  readonly legs: readonly { readonly x: number; readonly top: number }[];
+  /** Each leg, front to back: where it stands across, its top (to draw it), its own length. */
+  readonly legs: readonly { readonly x: number; readonly top: number; readonly long: number }[];
   /** The panels' edge, low to high. */
   readonly panel: readonly [readonly [number, number], readonly [number, number]];
 }
 
-/** What the panels behind see of the height (`M19`): as before, or how many lie in shade at midwinter. */
+/** What the panels behind see of the height: as before, or how many lie in shade at midwinter. */
 export type SteelHeightSun =
   | { readonly kind: 'same' }
   | { readonly kind: 'shades'; readonly rows: number };
 
-/** The row's height (`M19`): the Panels step's own number, the rule's least, the legs it gives. */
+/** The row's height: the Panels step's own number, the rule's least, the legs it gives. */
 export interface SteelHeightSheet {
   /** The row's number among the design's rows, from 1. */
   readonly number: number;
@@ -152,7 +149,7 @@ export interface SteelOwnSize {
   readonly kgM: number;
 }
 
-/** The acts on a picked leg (`T-M05-005`, §13): each change one Undo step through the step's commit. */
+/** The acts on a picked leg (`T-M05-005`): each change one Undo step through the step's commit. */
 export interface SteelLegMoves {
   readonly openSheet: (sheet: LegSheet) => void;
   /** The foot's sheet of the picked leg. */

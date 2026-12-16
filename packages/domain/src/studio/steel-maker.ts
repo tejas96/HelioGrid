@@ -247,7 +247,7 @@ export interface SteelPieces {
 }
 
 /** A point of a list of points, three numbers each. */
-export const pointOf = (list: Float32Array, i: number): V3 => [
+export const pointOf = (list: ArrayLike<number>, i: number): V3 => [
   list[3 * i] as number,
   list[3 * i + 1] as number,
   list[3 * i + 2] as number,

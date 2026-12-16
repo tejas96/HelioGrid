@@ -9,9 +9,9 @@ import { studioSteelFramesWords } from './studio-steel-frames';
 type T = Translator['t'];
 
 /**
- * The steel following the panels (`T-M05-005`, §6): what changed while the Structure step was away
- * (`E34`), and the question a change asks before it takes steel a person changed by hand (`E05`,
- * `E33`). Rows are named by their numbers; past four, they are counted.
+ * The steel following the panels (`T-M05-005`): what changed while the Structure step was away, and
+ * the question a change asks before it takes steel a person changed by hand. Rows are named by their
+ * numbers; past four, they are counted.
  */
 const AWAY = {
   fresh: /*i18n*/ {

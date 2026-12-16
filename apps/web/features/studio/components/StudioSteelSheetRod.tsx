@@ -67,7 +67,6 @@ export function StudioSteelSheetRod({
         }}
         units={studio.units}
         typing={steelLengthTypingOf(studio.units)}
-        entry={{ entry: studio.numberEntry, choose: studio.moves.chooseNumberEntry }}
         words={{ slideIt: words.slideIt, typeIt: words.typeIt, marks: words.steel.marks }}
         onSet={moves.rodHeight}
         onAuto={() => undefined}

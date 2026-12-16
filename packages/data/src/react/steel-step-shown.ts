@@ -8,10 +8,12 @@ import {
   steelCardStands,
 } from '@heliogrid/domain';
 import { STEEL_SPOT_KINDS, type SteelSpotKind } from '@heliogrid/domain/studio-kernel';
-import { PICKED } from './steel-card-of';
+import { type CardInput, PICKED, steelCardOf } from './steel-card-of';
 import { NO_STEEL_DRAWN, type SpotFamily, type SteelDrawn } from './steel-drawn';
-import type { SteelSaid } from './steel-screen-view';
-import { panelsIn } from './steel-shown';
+import { steelLengthOf } from './steel-number-of';
+import type { SteelChangeView } from './steel-roofs-view';
+import type { SteelFootHeld, SteelSaid, SteelScreen } from './steel-screen-view';
+import { panelsIn, steelBarOf } from './steel-shown';
 import { type StepSteels, steelChosen } from './use-steel-made';
 
 /**
@@ -70,10 +72,173 @@ export function steelSaidOf(facts: {
   const { document, now } = facts;
   if (!facts.here || document === null) return null;
   if ((document.panels?.rows.length ?? 0) === 0) return { kind: 'no_panels' };
-  if (now.failed && !facts.declined) return { kind: 'failed' };
+  // With steel chosen the failure stays said: the steel is in the design, and going on without it is
+  // no way out. Before any is chosen, *Go on without* puts it aside.
+  const chosen = steelChosen(document);
+  if (now.failed && (chosen || !facts.declined)) return { kind: 'failed', chosen };
   if (facts.cardShown && !now.primaryIn) return facts.making ? { kind: 'making' } : null;
   if (steelChosen(document) || facts.cardShown) return null;
   return { kind: 'none', panels: panelsIn(document) };
+}
+
+/** What the holder of the foot reads of the step's screen. */
+type HeldFrom = Pick<
+  SteelScreen,
+  | 'here'
+  | 'foot'
+  | 'card'
+  | 'notes'
+  | 'said'
+  | 'number'
+  | 'weather'
+  | 'frames'
+  | 'engineer'
+  | 'legs'
+  | 'hand'
+  | 'roofs'
+  | 'walks'
+  | 'follow'
+>;
+
+/** A part that holds the foot when its view is there; `null` while it is not. */
+const heldIf = (shown: boolean, held: SteelFootHeld): SteelFootHeld | null => (shown ? held : null);
+
+/** What an open part holds, by the foot's kind: every kind is named, so a new one cannot be missed. */
+function openHeld(screen: HeldFrom, foot: StructureFoot): SteelFootHeld | null {
+  const { card, notes, number, weather, frames, engineer, legs, hand, roofs } = screen;
+  switch (foot.kind) {
+    case 'card':
+      return card === null ? null : { kind: 'card', card };
+    case 'more':
+      return { kind: 'more' };
+    case 'notes':
+      return notes === null ? null : { kind: 'notes', notes };
+    // A picked part's pill stands in the bar's own place: it holds no foot.
+    case 'part':
+      return null;
+    case 'leg':
+      return heldIf(legs.shape !== null || legs.height !== null, { kind: 'legs' });
+    case 'place':
+      return heldIf(legs.placing !== null, { kind: 'legs' });
+    case 'leg_out':
+      return { kind: 'legs' };
+    case 'row':
+      return heldIf(hand.row !== null, { kind: 'hand' });
+    case 'joint':
+      return heldIf(hand.joint !== null, { kind: 'hand' });
+    case 'feet':
+      return heldIf(hand.feet !== null, { kind: 'hand' });
+    case 'rows':
+      return heldIf(hand.rows !== null, { kind: 'hand' });
+    case 'slope':
+      return heldIf(hand.slope !== null, { kind: 'hand' });
+    case 'rod':
+      return heldIf(hand.acts?.kind === 'rod', { kind: 'hand' });
+    case 'rails':
+      return heldIf(hand.rails !== null, { kind: 'hand' });
+    case 'number':
+      return number === null ? null : { kind: 'number', number };
+    case 'parts':
+    case 'plan':
+    case 'build':
+    case 'walk':
+    case 'customer':
+      return { kind: 'view' };
+    case 'weather':
+      return weather === null ? null : { kind: 'weather', weather };
+    case 'ask':
+      return heldIf(roofs.ask !== null, { kind: 'roofs' });
+    case 'maker':
+      return heldIf(roofs.maker !== null, { kind: 'roofs' });
+    case 'floor':
+      return heldIf(roofs.floor !== null, { kind: 'roofs' });
+    case 'pergola':
+      return heldIf(roofs.pergola !== null, { kind: 'roofs' });
+    case 'ribs':
+      return heldIf(roofs.ribs !== null, { kind: 'roofs' });
+    case 'tap':
+      return heldIf(roofs.tap !== null, { kind: 'roofs' });
+    case 'walks':
+      return heldIf(screen.walks.open !== null, { kind: 'walks' });
+    case 'frames':
+      return frames === null ? null : { kind: 'frames', frames };
+    case 'engineer':
+      return engineer === null ? null : { kind: 'engineer', engineer };
+  }
+}
+
+/**
+ * What holds the step's foot now: the part opened over it, else what stands there by itself — a slab
+ * joint's split or legs that met a thing, the first walkway offer, the card alone, the maker's failure,
+ * then on a phone the note of what changed while away and a rail the rule asks. `null`: the bar.
+ */
+export function steelFootHeldOf(screen: HeldFrom): SteelFootHeld | null {
+  const { foot, card, said, walks } = screen;
+  if (!screen.here) return null;
+  if (foot !== null) return openHeld(screen, foot);
+  if (screen.hand.split !== null || screen.roofs.feet !== null) {
+    return screen.hand.split !== null ? { kind: 'hand' } : { kind: 'roofs' };
+  }
+  if (walks.open !== null) return { kind: 'walks' };
+  if (card !== null) return { kind: 'card', card };
+  if (said?.kind === 'failed') return { kind: 'failed' };
+  if (screen.follow.note !== null) return { kind: 'away' };
+  return walks.line === null ? null : { kind: 'walk_line' };
+}
+
+/** What the card and the bar are worked out from. */
+export interface StepShown {
+  /** The card's first steel is in: before it the foot stays quiet, then says it is making. */
+  readonly firstIn: boolean;
+  readonly document: StudioDocument | null;
+  readonly steels: StepSteels;
+  readonly said: SteelSaid | null;
+  readonly cardShown: boolean;
+}
+
+/** The card, once nothing else is said in its place. */
+export function cardOf(
+  { document, steels, said, cardShown, firstIn }: StepShown,
+  card: Omit<CardInput, 'document' | 'offers' | 'figures' | 'failed'>,
+) {
+  const { offers, tiles, answers } = steels;
+  if (!cardShown || !firstIn || said !== null || offers === null || document === null) return null;
+  const failed = new Set([...answers].flatMap(([key, got]) => (got === 'failed' ? [key] : [])));
+  return steelCardOf({ ...card, document, offers, figures: tiles, failed });
+}
+
+/**
+ * What the card over steel that stands changes: the steel as it is, the legs apart at most the new one
+ * takes, and its legs once made; `null` on the first card.
+ */
+export function changeOf(
+  document: StudioDocument | null,
+  steels: StepSteels,
+  spanM: number | null,
+): SteelChangeView | null {
+  const steel = document?.steel;
+  if (document === null || steel === undefined || !steelChosen(document)) return null;
+  const bar = steelBarOf(document, steel, steels.own, false);
+  const now = steel.frames[0]?.spanM.metres ?? 0;
+  const set = spanM === null ? undefined : { metres: spanM, setBy: 'person' as const };
+  return {
+    now: { frame: bar.frame, size: bar.size, kg: bar.kg, legs: bar.legs },
+    legsThen: steels.tiles.get(PICKED)?.legs ?? null,
+    span: { ...steelLengthOf('span', set, now), now },
+  };
+}
+
+/**
+ * The bar at rest: the steel there is, with nothing over it. Just after the yes the card's figures of
+ * the same picks stand in, quiet, until the design's own steel is made.
+ */
+export function barOf({ document, steels, said, cardShown }: StepShown) {
+  const steel = document?.steel;
+  if (document === null || steel === undefined || !steelChosen(document)) return null;
+  if (said !== null || cardShown) return null;
+  const coming = !steels.fresh || !steels.answers.has('steel');
+  const figures = steels.own ?? steels.tiles.get(PICKED) ?? null;
+  return steelBarOf(document, steel, figures, coming);
 }
 
 /** The foot's notes: of the card's picks, or of the design's own steel. */
@@ -117,7 +282,7 @@ export function steelDrawnOf(
   answers: StepSteels['answers'],
   frame: CardFrame | null,
   cardShown: boolean,
-): Omit<SteelDrawn, 'weather' | 'walks' | 'zones' | 'lit'> {
+): Omit<SteelDrawn, 'weather' | 'walks' | 'zones' | 'lit' | 'taps' | 'rods' | 'fall'> {
   if (!here) return NO_STEEL_DRAWN;
   const own = cardShown ? undefined : answers.get('steel');
   const got = own ?? answers.get(PICKED);

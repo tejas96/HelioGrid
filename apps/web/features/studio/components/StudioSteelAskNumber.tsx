@@ -1,8 +1,16 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
+import type { MeasurementSystem } from '@heliogrid/domain';
 import { numberFieldWords, sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
-import { IconButton, NumberField, ShellGlyph, Slider, type SliderTick } from '@heliogrid/ui';
+import {
+  IconButton,
+  NumberField,
+  ShellGlyph,
+  Slider,
+  type SliderTick,
+  useFormat,
+} from '@heliogrid/ui';
 import { useState } from 'react';
 
 /**
@@ -17,6 +25,7 @@ export function StudioSteelAskNumber({
   max,
   step,
   unit,
+  units,
   digits,
   mark,
   ticks,
@@ -24,6 +33,7 @@ export function StudioSteelAskNumber({
   shownAs,
   typeIt,
   slideIt,
+  onLive,
   onSet,
 }: {
   name: TranslatedText;
@@ -33,6 +43,8 @@ export function StudioSteelAskNumber({
   step: number;
   /** Shown after the figure, never translated: m, mm. */
   unit: string;
+  /** A length in metres shown as the design shows lengths: metres, or feet and inches. */
+  units?: MeasurementSystem;
   /** Places after the point the figure shows. */
   digits: number;
   /** The start the steel stands on until a person sets it. */
@@ -43,13 +55,21 @@ export function StudioSteelAskNumber({
   shownAs?: (value: number) => string;
   typeIt: TranslatedText;
   slideIt: TranslatedText;
+  /** The value as the slider moves, before it is let go; `null` once it is (the 3D follows it). */
+  onLive?: (value: number | null) => void;
   onSet: (value: number) => void;
 }) {
   const t = useTranslate();
+  const format = useFormat();
   const [typing, setTyping] = useState(false);
   const [held, setHeld] = useState<number | null>(null);
   const shown = held ?? value;
-  const text = shownAs ?? ((each: number) => `${each.toFixed(digits)} ${unit}`);
+  const system = unit === 'm' ? units : undefined;
+  const text =
+    shownAs ??
+    (system === undefined
+      ? (each: number) => `${each.toFixed(digits)} ${unit}`
+      : (metres: number) => format.steelLength(metres, system));
   return (
     <fieldset className="hg-steel-ask-number" aria-label={name} disabled={disabled}>
       <span className="hg-steel-ask-head">
@@ -91,9 +111,13 @@ export function StudioSteelAskNumber({
           disabled={disabled}
           {...(mark === undefined ? {} : { mark })}
           {...(ticks === undefined ? {} : { ticks })}
-          onInput={setHeld}
+          onInput={(each) => {
+            setHeld(each);
+            onLive?.(each);
+          }}
           onCommit={(each) => {
             setHeld(null);
+            onLive?.(null);
             onSet(each);
           }}
         />

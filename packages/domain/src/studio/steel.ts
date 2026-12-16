@@ -3,6 +3,7 @@ import type { PanelFacts, PanelRow } from './panels';
 import type { SetMetres } from './roof-parts';
 import type {
   SteelBolt,
+  SteelBracesWord,
   SteelFoot,
   SteelFrame,
   SteelJoint,
@@ -82,8 +83,7 @@ export interface SteelHand {
   /** `along`: the bay that starts at this line; `across`: front to back on this line. */
   readonly braces?:
     | readonly { readonly at: PartId; readonly way: BraceWay; readonly on: boolean }[]
-    | 'none'
-    | 'every';
+    | SteelBracesWord;
   /** Where a long bar joins, metres along the row. */
   readonly joins?: readonly { readonly purlin: PartId; readonly at: number }[];
   /** A beam from leg to leg over a thing. */

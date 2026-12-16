@@ -10,6 +10,7 @@ import {
   laidOf,
   STEEL_FRAMES_MAX,
   STEEL_MAKER,
+  STEEL_SPAN_M,
   type SteelCable,
   type SteelFrame,
   type SteelInRoof,
@@ -18,6 +19,7 @@ import {
   steelFrameIdOf,
 } from './steel';
 import { type CardLine, rowFrameOf } from './steel-card';
+import { toMm } from './steel-edit';
 import {
   type CardFrame,
   heightBandOf,
@@ -29,10 +31,10 @@ import {
 import { frameLowM, roofFrameOf } from './steel-ready-roofs';
 
 /**
- * The steel a yes on the card writes (`T-M05-005`, §7.4, §7.7): each line's rows on its picked frame,
+ * The steel a yes on the card writes (`T-M05-005`): each line's rows on its picked frame,
  * one frame for each kind, hold and height band, every number copied in from the market's facts. A
  * cable frame and an in-roof kit come with the maker the company typed; block feet start tied into the
- * slab where a cyclone passed near or the code's wind is high (§7.1).
+ * slab where a cyclone passed near or the code's wind is high.
  */
 
 /** A line and the frame picked on it. */
@@ -47,6 +49,18 @@ export interface PickKits {
   readonly inRoof: SteelInRoof | null;
   /** Block feet start tied into the slab. */
   readonly tied: boolean;
+  /**
+   * The legs apart at most a person set on the card that changes the steel, metres; absent or `null`:
+   * each frame's own start.
+   */
+  readonly spanM?: number | null;
+}
+
+/** A frame on legs at the spacing a person set on the card; as it came with none. */
+function spaced(frame: SteelFrame | null, spanM: number | null): SteelFrame | null {
+  if (frame === null || spanM === null) return frame;
+  const metres = toMm(Math.min(STEEL_SPAN_M.max, Math.max(STEEL_SPAN_M.min, spanM)));
+  return { ...frame, spanM: { metres, setBy: 'person' } };
 }
 
 const isLeg = (ready: CardFrame): ready is LegFrame | 'weights' =>
@@ -62,7 +76,7 @@ function frameMade(
 ): SteelFrame | null {
   if (isLeg(ready)) {
     const band = ready === 'weights' ? 0 : heightBandOf(facts, row.low.metres);
-    const frame = readyFrameOf(ready, facts, row.hold, band, id);
+    const frame = spaced(readyFrameOf(ready, facts, row.hold, band, id), kits.spanM ?? null);
     if (frame === null || !kits.tied || frame.foot.kind !== 'block') return frame;
     return { ...frame, foot: { ...frame.foot, kind: 'tied', bars: facts.foot.tiedBars } };
   }
@@ -132,7 +146,7 @@ export function steelPickedOf(
 /**
  * The design with the chosen steel, in one change: a row on a rail-less bracket or in an in-roof kit
  * takes the low edge its frame asks, and a row that leaves them for a framed frame gets its hold's own
- * back (`rowLowSet`, §7.7); each row's sum is taken again after it.
+ * back (`rowLowSet`); each row's sum is taken again after it.
  */
 export function steelPickUsed(
   document: StudioDocument,

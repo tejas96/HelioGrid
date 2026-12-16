@@ -31,8 +31,7 @@ import { steelPartAt } from './steel-pick';
 import type { RowsSource } from './steel-rows-of';
 
 /**
- * What a picked part that is no leg offers, and what its acts change (`T-M05-005`, `M10`, `M14`,
- * `M15`, `E29`): a purlin's place up the panels, a brace's bay or line, a long bar's join along the
+ * What a picked part that is no leg offers, and what its acts change (`T-M05-005`): a purlin's place up the panels, a brace's bay or line, a long bar's join along the
  * row, a beam's two lines. Each is read off the steel the maker made, so it names the part on screen.
  */
 
@@ -98,6 +97,12 @@ export type PartTarget =
       readonly frame: SteelFrame;
       readonly row: PanelRow;
       readonly lengths: readonly number[];
+      /** Its pieces in the maker's list, and the way up the rafters it moves by. */
+      readonly bars: readonly number[];
+      readonly up: V3;
+      /** Where it stands up the rafters, and how far they run: a purlin stays on them. */
+      readonly onM: number;
+      readonly upM: number;
     }
   | { readonly kind: 'brace'; readonly at: LineAt; readonly way: BraceWay; readonly bays: number }
   | {
@@ -109,6 +114,9 @@ export type PartTarget =
       readonly lines: readonly number[];
       readonly run: { readonly from: number; readonly to: number };
       readonly frame: SteelFrame;
+      /** The join in the maker's list, and the way along the row it moves by. */
+      readonly spot: number;
+      readonly way: V3;
     }
   | {
       readonly kind: 'beam';
@@ -164,25 +172,49 @@ function purlinTarget(picked: Picked, join: boolean): PartTarget | null {
   const purlins = { row: row.id, places };
   if (!join) {
     const lengths = bars.map((bar) => made.bars.long[bar] as number);
-    return { kind: 'purlin', at: purlins, index, frame, row, lengths };
+    const up = ways.up?.u ?? ([0, 0, 1] as V3);
+    // The rafters pass the first and the last purlin by the same length.
+    const upM = Math.max(0, ...groups.map((group) => group.d)) + (groups[0]?.d ?? 0);
+    const onM = groups[index]?.d ?? 0;
+    return { kind: 'purlin', at: purlins, index, frame, row, lengths, bars, up, onM, upM };
   }
+  return joinTarget(picked, { ways, purlins, index, d: groups[index]?.d ?? 0, bars, point });
+}
+
+/** A long bar's join on the purlin found: its place among the purlin's joins, and the run it splits. */
+function joinTarget(
+  picked: Picked,
+  on: {
+    readonly ways: NonNullable<ReturnType<typeof waysOf>>;
+    readonly purlins: PurlinsAt;
+    readonly index: number;
+    /** The purlin's place up the rafters. */
+    readonly d: number;
+    readonly bars: readonly number[];
+    readonly point: V3;
+  },
+): PartTarget | null {
+  const { made, pick, at, frame, lines } = picked;
+  const { ways, bars } = on;
   const table = made.rows[pick.row];
   const joins: number[] = [];
   for (let i = table?.spots[0] ?? 0; i < (table?.spots[1] ?? 0); i++) {
     const spot = pointOf(made.spots.at, i);
-    const onIt = Math.abs(upOf(ways.up, spot) - (groups[index]?.d ?? 0)) < JOIN_ON_M;
+    const onIt = Math.abs(upOf(ways.up, spot) - on.d) < JOIN_ON_M;
     if (made.spots.kind[i] === SPLICE && onIt) joins.push(ways.alongOf(spot));
   }
   joins.sort((p, q) => p - q);
-  const here = ways.alongOf(point);
+  const here = ways.alongOf(on.point);
   const which = joins.findIndex((x) => Math.abs(x - here) < SAME_M);
   if (which < 0) return null;
   const along = bars.flatMap((bar) =>
     [pointOf(made.bars.from, bar), pointOf(made.bars.to, bar)].map(ways.alongOf),
   );
   const run = { from: Math.min(...along), to: Math.max(...along) };
-  const { lines } = picked;
-  return { kind: 'join', at: purlins, purlin: index, joins, index: which, lines, run, frame };
+  return {
+    ...{ kind: 'join' as const, at: on.purlins, purlin: on.index, joins, index: which, lines },
+    ...{ run, frame, spot: at, way: ways.way },
+  };
 }
 
 /** A brace: along the bay it stands in, or front to back on its line. */

@@ -5,15 +5,23 @@ type T = Translator['t'];
 
 /**
  * The Structure step's sheets for a maker's table, the legs that met a thing, a pergola and the
- * rail-less points with no rib (`T-M05-005`, `R18`, `R20`, `R23`, `E01`, `E02`), and More's items for
- * them. mm, kg, m², ° and MNRE are never translated.
+ * rail-less points with no rib (`T-M05-005`), and More's items for them. mm, kg, m², ° and MNRE are
+ * never translated.
  */
+
+/** These sheets' roof frames by the one name the card's tiles call them too (`studio-steel-roofs.ts`). */
+export const KIT_FRAME = {
+  cable: /*i18n*/ { id: 'Cable frame' },
+  in_roof: /*i18n*/ { id: 'In-roof kit' },
+  railless: /*i18n*/ { id: 'Rail-less' },
+  pergola: /*i18n*/ { id: 'Pergola' },
+} as const;
 
 const MAKER = {
   title: /*i18n*/ { id: 'Add a maker' },
   from: /*i18n*/ { id: 'From the maker’s own sheet.' },
-  cable: /*i18n*/ { id: 'Cable frame' },
-  inRoof: /*i18n*/ { id: 'In-roof kit' },
+  cable: KIT_FRAME.cable,
+  inRoof: KIT_FRAME.in_roof,
   name: /*i18n*/ { id: 'Maker and system' },
   mostDeg: /*i18n*/ { id: 'Most slope, °' },
   kgM2: /*i18n*/ { id: 'kg a m²' },
@@ -29,15 +37,15 @@ const MAKER = {
   per: /*i18n*/ { id: 'For each' },
   n: /*i18n*/ { id: 'How many' },
   anchorPart: /*i18n*/ { id: 'Others count per this one' },
-  addPart: /*i18n*/ { id: 'Add a part' },
+  addPart: /*i18n*/ { id: 'Add another part' },
   dropPart: /*i18n*/ { id: 'Take out {part}' },
   notNow: /*i18n*/ { id: 'Not now' },
-  keep: /*i18n*/ { id: 'Keep it' },
+  keep: /*i18n*/ { id: 'Keep this maker' },
   failed: /*i18n*/ { id: 'Could not keep it. Try again.' },
   typed: /*i18n*/ { id: 'Typed by your company: {maker}' },
   noneCable: /*i18n*/ { id: 'Add your cable frame’s maker first' },
   noneKit: /*i18n*/ { id: 'Add your in-roof kit’s maker first' },
-  cableTitle: /*i18n*/ { id: 'A cable frame' },
+  cableTitle: KIT_FRAME.cable,
   cableFrom: /*i18n*/ { id: 'From a maker your company typed' },
   kitTitle: /*i18n*/ { id: 'No frame: these panels are the roof' },
   kitScope: /*i18n*/ { id: 'Old cover off, roof made good' },
@@ -69,7 +77,7 @@ const THING = {
 } as const;
 
 const PERGOLA = {
-  title: /*i18n*/ { id: 'Pergola' },
+  title: KIT_FRAME.pergola,
   span: /*i18n*/ { id: 'Posts apart, at most' },
   rain: /*i18n*/ { id: 'Rain' },
   head: /*i18n*/ { id: 'Head room {value}' },
@@ -81,7 +89,7 @@ const PERGOLA = {
 } as const;
 
 const RIBS = {
-  title: /*i18n*/ { id: 'No rails' },
+  title: KIT_FRAME.railless,
   range: /*i18n*/ { id: 'This panel’s clamp range: {value}' },
   points: /*i18n*/ {
     id: '{count, plural, one {# clamp point has no rib in the panel’s range. It is marked.} other {# clamp points have no rib in the panel’s range. They are marked.}}',
@@ -96,7 +104,7 @@ const RIBS = {
 const MORE = {
   floor: /*i18n*/ { id: 'The floor' },
   floorWhat: /*i18n*/ { id: 'fall, thickness and coat' },
-  pergola: /*i18n*/ { id: 'Pergola' },
+  pergola: KIT_FRAME.pergola,
   pergolaWhat: /*i18n*/ { id: 'posts, rain and head room' },
   ribs: /*i18n*/ { id: 'Points with no rib' },
   ribsWhat: /*i18n*/ { id: 'fit them to the ribs' },

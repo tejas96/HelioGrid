@@ -7,10 +7,10 @@ import { rowsMoved } from './panels-edit';
 import type { SteelSection } from './steel';
 
 /**
- * A row split where the slab under it has a joint (`T-M05-005`, §7.1, `E04`): the two halves of the
+ * A row split where the slab under it has a joint (`T-M05-005`): the two halves of the
  * house move apart and back, so no bar may cross. The cut falls in the gap between two panels nearest
  * the joint, by the Panels step's own split, and the halves stand the frame's split gap apart. And the
- * sizes a bolt is offered in (`M20`) and how deep it goes in a slab (`M13`).
+ * sizes a bolt is offered in and how deep it goes in a slab.
  */
 
 /** A row's way along itself, flat and one long; its first panel edge; and how long it is. */
@@ -58,7 +58,7 @@ export function slabJointCutOf(
 }
 
 /**
- * *Split it* (`E04`): the row as two at `first` columns, by the Panels step's split — each half takes
+ * *Split it*: the row as two at `first` columns, by the Panels step's split — each half takes
  * its own steel — then each half moved away from the cut so the two stand `apartM` apart. `null` past
  * the rows a design holds.
  */
@@ -98,7 +98,7 @@ const gripOf = (size: Pick<SteelSection, 'shape' | 'b' | 't'> | null): number =>
   size === null ? 0 : CLOSED.includes(size.shape) ? size.b : size.t;
 
 /**
- * The lengths a bolt of size `d` is offered in through these parts (`M20`): one too short for what it
+ * The lengths a bolt of size `d` is offered in through these parts: one too short for what it
  * goes through is not offered — a square tube of 50 mm starts at 80 mm. The length it has now stays
  * in the list.
  */
@@ -113,6 +113,6 @@ export function boltLongsFor(
   return [...new Set([...fit, now])].sort((a, b) => a - b);
 }
 
-/** How deep a slab bolt goes (`M13`, §7.4): its own length, at most this share of the slab. */
+/** How deep a slab bolt goes: its own length, at most this share of the slab. */
 export const boltDepthMm = (anchorMm: number, slabMm: number, share: number): number =>
   Math.min(anchorMm, Math.round(slabMm * share));

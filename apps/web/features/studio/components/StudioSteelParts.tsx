@@ -24,6 +24,62 @@ function countOf(line: SteelPartLine, format: Format, words: PartsWords): string
   return format.withUnit(line.count, line.unit, { maximumFractionDigits: FRACTION[line.unit] });
 }
 
+type WalkPart = Parameters<PartsWords['walkPart']>[0];
+/** A walkway's parts in the order a yard reads them; lengths in metres, the rest counted. */
+const WALK_PARTS: readonly WalkPart[] = [
+  'metres',
+  'gratings',
+  'stringerBars',
+  'brackets',
+  'posts',
+  'hangers',
+  'shortRails',
+  'screws',
+  'clamps',
+  'hookBolts',
+  'clips',
+  'steps',
+  'railM',
+  'railPosts',
+  'toeM',
+  'gates',
+  'ladders',
+  'stairs',
+  'bridges',
+  'kg',
+];
+const WALK_METRES: ReadonlySet<WalkPart> = new Set(['metres', 'railM', 'toeM']);
+
+/** Each walkway's own parts, by its number: only what it has (`T-M05-005`, §7.6). */
+function PartsWalks({ walks, words }: { walks: SteelPartsView['walks']; words: PartsWords }) {
+  const format = useFormat();
+  if (walks.length === 0) return null;
+  const figure = (part: WalkPart, value: number) =>
+    part === 'kg'
+      ? format.withUnit(Math.round(value), 'kg')
+      : WALK_METRES.has(part)
+        ? format.withUnit(value, 'm', { maximumFractionDigits: 1 })
+        : format.number(value);
+  return (
+    <section className="hg-steel-parts-group" aria-label={words.walks}>
+      <h3 className="hg-steel-more-head">{words.walks}</h3>
+      {walks.map(({ number, count }) => (
+        <ul key={number} className="hg-steel-parts" aria-label={words.walk(number)}>
+          <li className="hg-steel-part">
+            <b className="hg-steel-part-name">{words.walk(number)}</b>
+          </li>
+          {WALK_PARTS.filter((part) => count[part] > 0).map((part) => (
+            <li key={part} className="hg-steel-part">
+              <span className="hg-steel-part-name">{words.walkPart(part)}</span>
+              <span className="hg-steel-part-count">{figure(part, count[part])}</span>
+            </li>
+          ))}
+        </ul>
+      ))}
+    </section>
+  );
+}
+
 /** One figure: big, with what it is under it. */
 function Figure({ value, said }: { value: string; said: string }) {
   return (
@@ -179,6 +235,7 @@ export function StudioSteelParts({
                 </ul>
               </section>
             ))}
+            <PartsWalks walks={parts.walks} words={own} />
           </>
         )}
         <p className="hg-panels-line hg-steel-disclaimer">

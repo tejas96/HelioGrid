@@ -1,8 +1,10 @@
 'use client';
 import type { SiteWeatherWire } from '@heliogrid/contracts';
 import {
+  codeWindKmhOf,
   engineerListOf,
   type FormatPack,
+  type Read,
   type SteelCardNote,
   type StudioDocument,
 } from '@heliogrid/domain';
@@ -10,17 +12,22 @@ import type { SteelAnswer } from '@heliogrid/domain/studio-kernel';
 import { useMemo } from 'react';
 import { useSameData } from './same-data';
 import type { EngineerPlace, EngineerScreen } from './steel-follow-view';
+import type { WalkCounted } from './steel-walks-view';
 import { codeVersionOf, weatherFactsOf } from './weather-shown';
+import type { WeatherSaid } from './weather-view';
 
 /**
- * The engineer's list in the Structure step (`T-M05-005`, `E25`): the design's frames, their sources and
+ * The engineer's list in the Structure step (`T-M05-005`): the design's frames, their sources and
  * limits, the start values nobody changed, every note the maker raised, the facts of the place from the
  * weather route, and the weight on the feet with no wind counted. It only shows: who signs, and the
  * papers, are the Result step's.
  */
 
-const KMH_PER_MS = 3.6;
-const NO_SAID = { value: null, said: null } as const;
+const COMING = { kind: 'coming', value: null, said: null } as const;
+
+/** A fact the route did not give: not known, with who would hold it where it names one. */
+const unknownOf = (fact: { readonly kind: string; readonly said: WeatherSaid | null }) =>
+  fact.kind === 'coming' ? COMING : ({ kind: 'unknown', value: null, said: fact.said } as const);
 
 /** The place's facts the list names, from the weather route's answer. */
 function placeOf(wire: SiteWeatherWire | null, factory: boolean | null): EngineerPlace {
@@ -30,47 +37,57 @@ function placeOf(wire: SiteWeatherWire | null, factory: boolean | null): Enginee
     codeWind:
       wind.kind === 'known' && 'bands' in wind.value
         ? {
+            kind: 'known',
             value: {
-              kmh: wind.value.bands.flatMap((band) => band.ms).map((ms) => ms * KMH_PER_MS),
+              kmh: codeWindKmhOf(wind.value.bands),
               code: wind.value.code,
               version: codeVersionOf(wire, 'code_wind'),
             },
             said: wind.said,
           }
-        : { value: null, said: wind.kind === 'unknown' ? wind.said : null },
+        : unknownOf(wind),
     cyclones:
       cyclones.kind === 'known'
         ? {
+            kind: 'known',
             value: { count: cyclones.value.length, nearest: cyclones.value[0] ?? null },
             said: cyclones.said,
           }
-        : NO_SAID,
+        : cyclones,
     sea:
       sea.kind === 'known'
         ? {
+            kind: 'known',
             value:
               'km' in sea.value
                 ? { km: sea.value.km, far: false }
                 : { km: sea.value.moreThanKm, far: true },
             said: sea.said,
           }
-        : NO_SAID,
+        : sea,
     quake:
       quake.kind === 'known' && 'zones' in quake.value
         ? {
+            kind: 'known',
             value: { zones: quake.value.zones.map((one) => one.zone), code: quake.value.code },
             said: quake.said,
           }
-        : NO_SAID,
+        : unknownOf(quake),
     factory,
   };
 }
 
-/** The most on one foot and on a square metre, from the maker's answer of every row. */
-function weightOf(answer: SteelAnswer | null): EngineerScreen['weight'] {
+/**
+ * The most on one foot and on a square metre, from the maker's answer of every row, a raised walkway's
+ * kilos on the legs that carry it.
+ */
+function weightOf(
+  answer: SteelAnswer | null,
+  loads: ReadonlyMap<number, number>,
+): EngineerScreen['weight'] {
   if (answer === null || answer.feet.length === 0) return null;
   return {
-    footKg: Math.max(...answer.feet.map((foot) => foot.kg)),
+    footKg: Math.max(...answer.feet.map((foot) => foot.kg + (loads.get(foot.bar) ?? 0))),
     feet: answer.feet.length,
     kgM2: Math.max(0, ...answer.tables.map((table) => table.kgM2)),
     panelKg: answer.tables.every((table) => table.panelKgKnown),
@@ -81,10 +98,14 @@ export function useSteelEngineer(input: {
   readonly open: boolean;
   readonly document: StudioDocument | null;
   readonly formats: FormatPack;
-  readonly weather: SiteWeatherWire | null;
+  /** The weather route's answer itself: failed and still asking each read as such, never not known. */
+  readonly weather: Read<SiteWeatherWire>;
   readonly answer: SteelAnswer | null;
   /** The card's notes of the design's own steel. */
   readonly notes: readonly SteelCardNote[];
+  /** Each walkway's count, and the kilos raised walkways put on their legs' feet. */
+  readonly walks: readonly WalkCounted[];
+  readonly loads: ReadonlyMap<number, number>;
   readonly close: () => void;
 }): EngineerScreen | null {
   const { open, document, formats, weather, answer, notes } = input;
@@ -100,14 +121,21 @@ export function useSteelEngineer(input: {
       : null,
   );
   const factory = document?.steel?.land?.factory ?? null;
-  const place = useMemo(() => placeOf(weather, factory), [weather, factory]);
-  const weight = useSameData(open ? weightOf(answer) : null);
+  const wire = weather.kind === 'ready' ? weather.value : null;
+  const place = useMemo(() => placeOf(wire, factory), [wire, factory]);
+  const weatherRetry = weather.kind === 'failed' ? weather.retry : null;
+  const made = answer !== null;
+  const { loads, walks } = input;
+  const weight = useSameData(open ? weightOf(answer, loads) : null);
   const frames = document?.steel?.frames ?? [];
   const zincUm = frames.find((frame) => frame.zincUm !== null)?.zincUm ?? null;
   const weights = frames.some((frame) => frame.ready === 'weights');
   const { close } = input;
   return useMemo(
-    () => (list === null ? null : { list, place, zincUm, weights, weight, close }),
-    [list, place, zincUm, weights, weight, close],
+    () =>
+      list === null
+        ? null
+        : { list, place, zincUm, weights, weight, made, weatherRetry, walks, close },
+    [list, place, zincUm, weights, weight, made, weatherRetry, walks, close],
   );
 }

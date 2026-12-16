@@ -18,7 +18,7 @@ import type { SteelPartsDrawn } from './steel-drawn';
 import type { SteelFollowScreen } from './steel-follow-view';
 
 /**
- * What changed under the steel while the Structure step was away (`T-M05-005`, §6, `E34`): one note
+ * What changed under the steel while the Structure step was away (`T-M05-005`): one note
  * names the rows — new steel, changed on an older app, gone with their panels. *Show* lights them on
  * the 3D; *Show* or × writes their new sums in one quiet save, never an Undo step, so the note comes
  * once on any device. A reader who may not change the design sees the note, and × only puts it away

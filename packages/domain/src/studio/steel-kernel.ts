@@ -29,6 +29,7 @@ export {
 } from './steel-faults';
 export { type SteelFootLoad, type SteelTableLoad, steelFeetOf } from './steel-feet';
 export { type HoleSide, type SteelHole, steelHolesOf } from './steel-holes';
+export { type SteelTapStarts, steelTapped } from './steel-kernel-taps';
 export {
   barKg,
   CLEAT_M,

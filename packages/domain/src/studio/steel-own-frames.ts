@@ -10,7 +10,7 @@ import {
 import { LEG_FRAMES } from './steel-ready';
 
 /**
- * A company's own frames in a design (`T-M05-005`, §5, `E20`, `E21`): a frame kept once for every design
+ * A company's own frames in a design (`T-M05-005`): a frame kept once for every design
  * to take, its limits as its signer named them beside this roof's own facts, and the design's copy of
  * it. A design copies the frame whole, so a new signature or an archive at the company moves nothing
  * here. A design holds twelve frames at most.
@@ -26,7 +26,7 @@ export interface OwnFrameTaken {
   readonly frame: OwnFrameSteel;
 }
 
-/** The limits a signer names, in the order the frame's sheet lists them (`E20`, `E21`). */
+/** The limits a signer names, in the order the frame's sheet lists them. */
 export const OWN_LIMIT_KEYS = [
   'panelLongM',
   'edgeStrip',
@@ -166,12 +166,14 @@ export type OwnFrameUsed =
  * *Use it*: every row on a frame of the company frame's family and hold stands on the company's frame,
  * in one change. A frame left with no row goes; the company's takes the main place when it took the
  * main frame's rows. With `instead`, that frame of the design gives its place to the company's
- * (`12 frames are the most`), and its rows go with it.
+ * (`12 frames are the most`), and its rows go with it. With `only`, only those rows move (the card's
+ * company tile takes its own line's rows): a frame other rows still stand on stays.
  */
 export function steelOwnUsed(
   document: StudioDocument,
   own: OwnFrameTaken,
   instead: SteelFrameId | null = null,
+  only: ReadonlySet<string> | null = null,
 ): OwnFrameUsed {
   const steel = document.steel;
   if (steel === undefined || steel.rows.length === 0) return { kind: 'none' };
@@ -179,14 +181,17 @@ export function steelOwnUsed(
   const fits = (frame: SteelFrame) =>
     frame.id === instead || (familyOf(frame.ready) === family && frame.hold === own.frame.hold);
   const moving = new Set(steel.frames.filter(fits).map((frame) => frame.id));
-  if (!steel.rows.some((row) => moving.has(row.frame))) return { kind: 'none' };
+  const moves = (row: StudioSteel['rows'][number]) =>
+    moving.has(row.frame) && (only === null || only.has(row.row) || row.frame === instead);
+  if (!steel.rows.some(moves)) return { kind: 'none' };
+  const stays = new Set(steel.rows.filter((row) => !moves(row)).map((row) => row.frame));
   const had = steel.frames.find((frame) => frame.own === own.id && moving.has(frame.id));
-  const kept = steel.frames.filter((frame) => !moving.has(frame.id) || frame === had);
+  const kept = steel.frames.filter(
+    (frame) => !moving.has(frame.id) || frame === had || stays.has(frame.id),
+  );
   const free = (n: number): SteelFrameId | null => {
     const id = steelFrameIdOf(n);
-    return id === null || steel.frames.some((frame) => frame.id === id && !moving.has(id))
-      ? free(n + 1)
-      : id;
+    return id === null || kept.some((frame) => frame.id === id && frame !== had) ? free(n + 1) : id;
   };
   const id = had?.id ?? (instead !== null ? instead : free(1));
   if (id === null) return { kind: 'full', frames: framesLeastUsed(steel) };
@@ -194,9 +199,9 @@ export function steelOwnUsed(
     return { kind: 'full', frames: framesLeastUsed(steel) };
   const taken = takenAs(id, own);
   const main = steel.frames[0];
-  const leads = main !== undefined && moving.has(main.id);
+  const leads = main !== undefined && moving.has(main.id) && !stays.has(main.id);
   const others = kept.filter((frame) => frame.id !== id);
   const frames = leads ? [taken, ...others] : [...others, taken];
-  const rows = steel.rows.map((row) => (moving.has(row.frame) ? { ...row, frame: id } : row));
+  const rows = steel.rows.map((row) => (moves(row) ? { ...row, frame: id } : row));
   return { kind: 'used', document: { ...document, steel: { ...steel, frames, rows } } };
 }

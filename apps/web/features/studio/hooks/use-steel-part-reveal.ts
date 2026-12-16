@@ -1,0 +1,124 @@
+'use client';
+import type { SteelPartsDrawn, SteelPartView, StudioScreen } from '@heliogrid/data/react';
+import { type RefObject, useMemo, useState } from 'react';
+import type { GroundBox } from '../components/camera-poses';
+import type { Reveal, RevealRoom } from '../components/camera-reveal';
+
+const NO_ROOM: RevealRoom = { left: 0, right: 0, under: 0, over: 0 };
+
+/** A part this short still keeps this much ground round it in view, in metres. */
+const LEAST_HALF_M = 0.3;
+/** A bar's ends in the maker's lists: east, north and up, one after the other. */
+const XYZ = 3;
+const [EAST, NORTH, UP] = [0, 1, 2] as const;
+
+/**
+ * The room a picked part keeps clear of, read off the page as the camera moves: the tool columns at each
+ * side, and a laptop's sheet at the right, beside which the view slides (`--hg-room: end`).
+ */
+function partRoomOf(frame: HTMLElement | null): RevealRoom {
+  if (frame === null) return NO_ROOM;
+  const box = frame.getBoundingClientRect();
+  const reach = (selector: string, from: 'left' | 'right') => {
+    const part = frame.querySelector(selector)?.getBoundingClientRect();
+    if (part === undefined || part.width === 0) return 0;
+    return Math.max(0, from === 'left' ? part.right - box.left : box.right - part.left);
+  };
+  const sheet = frame.querySelector<HTMLElement>(':scope > .hg-steel-sheet');
+  const beside =
+    sheet !== null && getComputedStyle(sheet).getPropertyValue('--hg-room').trim() === 'end';
+  return {
+    left: reach('.hg-studio-tools[data-side="left"]', 'left'),
+    right: Math.max(
+      reach('.hg-studio-tools[data-side="right"]', 'right'),
+      beside ? reach(':scope > .hg-steel-sheet', 'right') : 0,
+    ),
+    under: 0,
+    over: 0,
+  };
+}
+
+interface Reach {
+  readonly box: GroundBox;
+  readonly upM: number;
+}
+
+/** The ground a part's bars cover, with a little room round a short one, and their middle height. */
+function reachOf(part: SteelPartView, made: SteelPartsDrawn): Reach | null {
+  let [west, east, south, north, up, count] = [
+    Number.POSITIVE_INFINITY,
+    Number.NEGATIVE_INFINITY,
+    Number.POSITIVE_INFINITY,
+    Number.NEGATIVE_INFINITY,
+    0,
+    0,
+  ];
+  const { from, to, count: bars } = made.bars;
+  for (const bar of part.bars) {
+    if (bar >= bars) continue;
+    for (const list of [from, to]) {
+      const at = bar * XYZ;
+      const [e, n, u] = [list[at + EAST] ?? 0, list[at + NORTH] ?? 0, list[at + UP] ?? 0];
+      west = Math.min(west, e);
+      east = Math.max(east, e);
+      south = Math.min(south, n);
+      north = Math.max(north, n);
+      up += u;
+      count += 1;
+    }
+  }
+  if (count === 0) return null;
+  const [middleE, middleN] = [(west + east) / 2, (south + north) / 2];
+  const halfE = Math.max(LEAST_HALF_M, (east - west) / 2);
+  const halfN = Math.max(LEAST_HALF_M, (north - south) / 2);
+  return {
+    box: {
+      west: middleE - halfE,
+      east: middleE + halfE,
+      south: middleN - halfN,
+      north: middleN + halfN,
+    },
+    upM: up / count,
+  };
+}
+
+/**
+ * A part picked on the steel comes whole into the free room by the smallest move (`T-M05-005`, `E01`,
+ * `M13`): *Show* on the legs moved off a thing picks a leg the person may not see, and a sheet opening at a
+ * laptop's right may stand over the part it changes. A part already in view moves nothing; the zoom and
+ * the angle stay. Each pick, and each new room at the foot or the side while it is picked, asks once.
+ * The last ask stands after the part is let go: an older frame never takes over and flies the view back.
+ */
+export function useSteelPartReveal(
+  studio: StudioScreen,
+  frame: RefObject<HTMLElement | null>,
+  room: { readonly bottom: number; readonly end: number },
+): Reveal | null {
+  const part = studio.step === 'structure' ? (studio.steel.sizes?.part ?? null) : null;
+  const made = studio.steelDrawn.made;
+  const reach = useMemo(
+    () => (part === null || made === null ? null : reachOf(part, made)),
+    [part, made],
+  );
+  const key =
+    part === null || reach === null ? null : `${part.bars.join(',')}|${part.spots.join(',')}`;
+  const [held, setHeld] = useState<{ readonly key: string; readonly reach: Reach } | null>(null);
+  if (key !== null && reach !== null && (held?.key !== key || held.reach !== reach)) {
+    setHeld({ key, reach });
+  }
+  const picked = key !== null;
+  const asked = held?.key ?? null;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new pick, or a new room while one is picked, asks again
+  const ask = useMemo(
+    () => (asked === null ? null : {}),
+    [asked, picked ? room.bottom : null, picked ? room.end : null],
+  );
+  const shown = studio.view !== 'top';
+  return useMemo(
+    () =>
+      ask === null || held === null || !shown
+        ? null
+        : { on: ask, ...held.reach, room: () => partRoomOf(frame.current) },
+    [ask, held, shown, frame],
+  );
+}

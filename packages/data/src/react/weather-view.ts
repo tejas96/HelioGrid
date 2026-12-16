@@ -2,7 +2,7 @@ import type { WeatherFact, WeatherFactKey } from '@heliogrid/contracts';
 import type { CodeWindBand, ModelPoint, Read, WindWay } from '@heliogrid/domain';
 
 /**
- * The weather view of the Structure step (`T-M05-005`, `W01`–`W10`): one chip a fact, each with one
+ * The weather view of the Structure step (`T-M05-005`): one chip a fact, each with one
  * short line, one picture on the customer's own roof and its source. Facts only: never a word about
  * the steel. The words are the screen's; this names what each chip shows.
  */
@@ -24,18 +24,22 @@ export type WeatherValue<K extends WeatherFactKey> = NonNullable<
 >;
 
 /**
- * A fact as the view reads it: still being asked, not known (who would hold it, where the server names
- * one), or its value with who said it.
+ * A fact of the place as a screen reads it: still being asked, not known (who would hold it, where
+ * the server names one), or its value with who said it. `value` and `said` stand on every kind, so a
+ * reader that only prints them needs no switch.
  */
-export type WeatherRead<K extends WeatherFactKey> =
-  | { readonly kind: 'coming' }
-  | { readonly kind: 'unknown'; readonly said: WeatherSaid | null }
-  | { readonly kind: 'known'; readonly value: WeatherValue<K>; readonly said: WeatherSaid };
+export type PlaceFact<Value> =
+  | { readonly kind: 'coming'; readonly value: null; readonly said: null }
+  | { readonly kind: 'unknown'; readonly value: null; readonly said: WeatherSaid | null }
+  | { readonly kind: 'known'; readonly value: Value; readonly said: WeatherSaid };
+
+/** A fact of the weather route, as the view reads it. */
+export type WeatherRead<K extends WeatherFactKey> = PlaceFact<WeatherValue<K>>;
 
 /** Every fact the view knows, by its key. */
 export type WeatherFacts = { readonly [K in WeatherFactKey]: WeatherRead<K> };
 
-/** The wind from each side (`W01`), at the side looked at. */
+/** The wind from each side, at the side looked at. */
 export interface WindShown {
   /** The side looked at, by its place among the sides; it starts where most hours come from. */
   readonly side: number;
@@ -56,7 +60,7 @@ export interface WindShown {
   readonly said: WeatherSaid;
 }
 
-/** The code's wind (`W02`, `W08`). */
+/** The code's wind. */
 export type CodeWindShown =
   | { readonly kind: 'coming' }
   | {
@@ -83,7 +87,7 @@ export interface CycloneShown {
   readonly agency: string | null;
 }
 
-/** Storms near here (`W02`, `W03`), each wind in km/h. */
+/** Storms near here, each wind in km/h. */
 export interface StormsShown {
   /** The nearest cyclone; `null` with none, or while they are not known. */
   readonly nearest: CycloneShown | null;
@@ -91,7 +95,7 @@ export interface StormsShown {
   readonly gustKmh: number | null;
 }
 
-/** Where wind lifts hardest (`W04`): the strip of the market's code, from each roof's true size. */
+/** Where wind lifts hardest: the strip of the market's code, from each roof's true size. */
 export interface EdgesShown {
   /** Each strip's width, m, each once. */
   readonly widthsM: readonly number[];
@@ -100,7 +104,7 @@ export interface EdgesShown {
   readonly source: string;
 }
 
-/** Rain on the roofs with panels (`W05`). */
+/** Rain on the roofs with panels. */
 export interface RainShown {
   readonly roofs: number;
   /** The wettest day on them; `null` while that day is not known. */
@@ -108,7 +112,7 @@ export interface RainShown {
   readonly drains: number;
 }
 
-/** Heat on the longest bar (`W06`). */
+/** Heat on the longest bar. */
 export interface HeatShown {
   /** The longest bar, m; `null` while the steel is not made. */
   readonly longestM: number | null;
@@ -131,7 +135,7 @@ export interface WeatherMoves {
 
 export interface WeatherScreen {
   /**
-   * The first answer is still out (`W10`), the api could not be reached (`W09`, with *Try again*), or
+   * The first answer is still out, the api could not be reached (with *Try again*), or
    * it is in: the day of the answer.
    */
   readonly read: Read<string>;

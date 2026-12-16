@@ -7,13 +7,15 @@ import { StudioSteelFeet } from './StudioSteelFeet';
 import { StudioSteelFloor } from './StudioSteelFloor';
 import { StudioSteelPergola, StudioSteelRibs } from './StudioSteelFrameSheets';
 import { StudioSteelMaker } from './StudioSteelMaker';
+import { StudioSteelTapFoot } from './StudioSteelTaps';
 
-type RoofsStudio = Pick<StudioScreen, 'steel' | 'moves' | 'canUndo'>;
+type RoofsStudio = Pick<StudioScreen, 'steel' | 'moves' | 'canUndo' | 'units'>;
 
 /**
  * The sheet a question of the card or More opened (`T-M05-005`, `R02`–`R24`, `E32`), or the legs that
- * met a thing (`E01`, `E02`) while the steel rests; `null` with none, and the foot goes on to the card
- * or the bar. Undo here is the studio's own: each answer was one change.
+ * met a thing (`E01`, `E02`) while the steel rests, or the foot of taps on the 3D; `null` with none,
+ * and the foot goes on to the card or the bar. Undo here is the studio's own: each answer was one
+ * change.
  */
 export function steelRoofSheet({
   studio,
@@ -26,12 +28,25 @@ export function steelRoofSheet({
 }): ReactElement | null {
   const { roofs, moves } = studio.steel;
   const undo = { canUndo: studio.canUndo, onUndo: studio.moves.undo };
+  if (roofs.tap !== null) {
+    return (
+      <StudioSteelTapFoot
+        tap={roofs.tap}
+        moves={roofs.moves}
+        words={words}
+        {...undo}
+        onDone={moves.close}
+        footRef={footRef}
+      />
+    );
+  }
   if (roofs.ask !== null) {
     return (
       <StudioSteelAsk
         ask={roofs.ask}
         moves={roofs.moves}
         words={words}
+        units={studio.units}
         {...undo}
         onClose={moves.close}
         footRef={footRef}

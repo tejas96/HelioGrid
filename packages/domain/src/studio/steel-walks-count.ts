@@ -15,7 +15,7 @@ import {
 } from './steel-walks-site';
 
 /**
- * What a walkway is built of, counted (`T-M05-005`, §7.6): metres, grating panels in their stock length,
+ * What a walkway is built of, counted (`T-M05-005`): metres, grating panels in their stock length,
  * stringers, brackets, posts, short rails and their screws, seam clamps, hook bolts, clips, roof steps,
  * rails and toe boards, gates, the ladder or stairs and the pieces that join its stretches; and its kilos,
  * shared by the legs that carry it on brackets.
@@ -97,13 +97,20 @@ export function sideGuarded(
   });
 }
 
+/**
+ * The legs that carry a walkway on brackets, by their place in `legs`: each leg on its roof near enough
+ * its line. The count, the kilos on each and a leg's foot all read this one choice.
+ */
+export function walkCarriersOf(walk: SteelWalk, legs: readonly WalkLeg[]): number[] {
+  const half = walk.widthM.metres / 2;
+  return legs.flatMap((leg, i) =>
+    leg.on === walk.on && nearestOn(walk.line, leg.at).off <= half + LEG_NEAR_M ? [i] : [],
+  );
+}
+
 /** The places along the line where a leg carries it, metres along, the ends of the line among them. */
 function supportsOf(walk: SteelWalk, legs: readonly WalkLeg[]): { m: number[]; legs: number } {
-  const half = walk.widthM.metres / 2;
-  const at = legs
-    .filter((leg) => leg.on === walk.on)
-    .map((leg) => nearestOn(walk.line, leg.at))
-    .filter((near) => near.off <= half + LEG_NEAR_M);
+  const at = walkCarriersOf(walk, legs).map((i) => nearestOn(walk.line, (legs[i] as WalkLeg).at));
   return { m: at.map((near) => near.m).sort((a, b) => a - b), legs: at.length };
 }
 

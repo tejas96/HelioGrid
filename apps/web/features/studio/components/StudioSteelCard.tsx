@@ -1,12 +1,14 @@
 'use client';
 import type { SteelCardView, SteelMoves, SteelRoofMoves } from '@heliogrid/data/react';
-import type { SteelCardNote } from '@heliogrid/domain';
+import type { MeasurementSystem, SteelCardNote } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
 import type { ReactNode, Ref } from 'react';
+import { AsNowTile, CardSaid, ChangeSpan, useChangeYes } from './StudioSteelCardChange';
 import { StudioSteelKit } from './StudioSteelKit';
 import { StudioSteelLines, StudioSteelNone } from './StudioSteelLines';
 import { StudioSteelTiles } from './StudioSteelTiles';
+import { StudioSteelTurn, turnReady } from './StudioSteelTurn';
 import { yesWord } from './steel-yes-word';
 
 interface CardFacts {
@@ -15,6 +17,7 @@ interface CardFacts {
   readonly roofs: SteelRoofMoves;
   readonly words: StudioCanvasWords;
   readonly phone: boolean;
+  readonly units: MeasurementSystem;
 }
 
 /** A note's line, its figures in the reader's own format: a block's kilos, a cyclone note's wind. */
@@ -100,22 +103,67 @@ function SourceLine({ card, words, phone }: Pick<CardFacts, 'card' | 'words' | '
 }
 
 /** The yes at the card's foot, with where its sizes come from beside it. */
-export function CardFoot({ card, moves, roofs, words, phone }: CardFacts) {
+export function CardFoot({
+  card,
+  moves,
+  words,
+  phone,
+  lead = null,
+}: Omit<CardFacts, 'units'> & {
+  /** Over steel that stands (`M18`): what keeps or drops it, in the source line's place. */
+  lead?: ReactNode;
+}) {
   const turn = card.yes?.kind === 'turn';
+  const change = useChangeYes(card.change, words.steel);
   return (
     <div className="hg-panels-foot hg-steel-foot">
-      <SourceLine card={card} words={words} phone={phone} />
+      {lead ?? <SourceLine card={card} words={words} phone={phone} />}
       <span className="hg-panels-acts">
         <Button
           variant="primary"
           size="md"
-          disabled={!card.ready}
-          onClick={turn ? roofs.toPanels : moves.use}
+          disabled={!card.ready || (turn && !turnReady(card))}
+          onClick={turn ? moves.turnRows : moves.use}
         >
-          {yesWord(card.yes, words)}
+          {turn ? yesWord(card.yes, words) : (change ?? yesWord(card.yes, words))}
         </Button>
       </span>
     </div>
+  );
+}
+
+/**
+ * The card's middle: the lines, one a kind of roof; a roof that takes no steel; or the open line's
+ * frames, after the steel *As now* on the card that changes it (`M18`).
+ */
+function CardBody({ card, moves, roofs, words, phone }: CardFacts) {
+  const { open, change } = card;
+  if (open === null) return <StudioSteelLines card={card} roofs={roofs} words={words} />;
+  if (open.none !== null) {
+    return (
+      <StudioSteelNone
+        line={open}
+        roofs={roofs}
+        words={words}
+        footRef={null}
+        alone={false}
+        onClose={moves.closeCard}
+      />
+    );
+  }
+  return (
+    <StudioSteelTiles
+      card={card}
+      line={open}
+      words={words.steel}
+      moves={moves}
+      phone={phone}
+      first={
+        change === null ? null : (
+          <AsNowTile change={change} words={words.steel} onKeep={moves.closeCard} />
+        )
+      }
+    />
   );
 }
 
@@ -135,9 +183,8 @@ export function StudioSteelCard({
   /** On steel that stands (`M18`): keep the rows changed by hand, or *No steel*. */
   change?: ReactNode;
 }) {
-  const format = useFormat();
-  const { card, moves, roofs, words, phone } = facts;
-  const { open } = card;
+  const { card, moves, roofs, words, units } = facts;
+  const { open, change: changing } = card;
   const many = card.lines.length > 1;
   if (!many && open?.none != null) {
     return (
@@ -152,13 +199,14 @@ export function StudioSteelCard({
     );
   }
   if (card.kit !== null) return <StudioSteelKit {...facts} kit={card.kit} footRef={footRef} />;
-  const title = words.steel.cardTitle(card.panels);
-  const turn = card.turn;
+  const title =
+    changing === null ? words.steel.cardTitle(card.panels) : words.steel.card.change.title;
   return (
     <section
       ref={footRef}
       className="hg-studio-glass hg-panels-card hg-steel-card"
       data-part="steel"
+      data-change={changing !== null}
       aria-label={title}
     >
       <div className="hg-panels-page">
@@ -179,38 +227,17 @@ export function StudioSteelCard({
             <ShellGlyph name="close" size="md" />
           </IconButton>
         </div>
-        {open === null ? (
-          <StudioSteelLines card={card} roofs={roofs} words={words} />
-        ) : open.none !== null ? (
-          <StudioSteelNone
-            line={open}
-            roofs={roofs}
-            words={words}
-            footRef={null}
-            alone={false}
-            onClose={moves.closeCard}
-          />
-        ) : (
-          <StudioSteelTiles
-            card={card}
-            line={open}
-            words={words.steel}
-            moves={moves}
-            phone={phone}
-          />
+        <CardBody {...facts} />
+        {changing === null ? null : (
+          <ChangeSpan change={changing} moves={moves} words={words} units={units} />
         )}
-        {turn === null ? null : (
-          <p className="hg-steel-turn">
-            {words.steel.roofs.turnLine(
-              words.steel.roofs.linePanels(turn.panels),
-              turn.kwp === null ? '' : format.withUnit(turn.kwp.toFixed(1), 'kWp'),
-            )}
-          </p>
-        )}
-        <AskRow card={card} roofs={roofs} words={words} />
-        <NotesRow card={card} moves={moves} words={words} />
-        {change}
-        <CardFoot {...facts} />
+        <StudioSteelTurn card={card} moves={moves} words={words.steel} />
+        <CardSaid card={card} moves={moves} words={words.steel} />
+        <div className="hg-steel-card-rows">
+          <AskRow card={card} roofs={roofs} words={words} />
+          <NotesRow card={card} moves={moves} words={words} />
+        </div>
+        <CardFoot {...facts} lead={changing === null ? null : change} />
       </div>
     </section>
   );

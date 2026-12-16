@@ -1,15 +1,19 @@
 /**
- * How the scene draws the steel (`T-M05-005`, §12): only what an eye can see. A bar 70 mm wide is drawn
- * true where it stands 6 px wide or more, as a plain box down to 1.5 px, and not at all below that;
- * the choice is made by table, four times a second. True shapes stop at a hard cap of triangles, the
- * nearest tables first. Its share of the frame budget is `STEEL_DRAW_COST` (`object-draw-plan.ts`).
+ * How the scene draws the steel (`T-M05-005`): only what an eye can see. A bar 70 mm wide is drawn
+ * true where it stands 6 px wide or more, as a plain box down to 0.1 px — some 1 km off, past every
+ * view of one house, the card's included — and not at all below that; the choice is made by table,
+ * four times a second. A plain box thinner than 2 px on the screen is drawn 2 px wide, so a low frame
+ * seen with its whole house stays in sight. The triangles stop at a hard cap, the nearest tables
+ * first. Its share of the frame budget is `STEEL_DRAW_COST` (`object-draw-plan.ts`).
  */
 export const STEEL_DRAW = {
   /** The bar the rule measures, in metres. */
   barM: 0.07,
   /** True shape from this many CSS pixels wide; a plain box from the second; nothing below it. */
   trueFromPx: 6,
-  boxFromPx: 1.5,
+  boxFromPx: 0.1,
+  /** A plain box is drawn at least this many CSS pixels wide: widened, never hidden. */
+  boxLeastPx: 2,
   /** True shapes of steel stop at this many triangles, the nearest tables first. */
   trueTriangles: 90_000,
   /** How often a second the looks are chosen again. */

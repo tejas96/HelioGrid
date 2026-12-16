@@ -4,7 +4,7 @@ import { CARD_FRAMES, type MeasurementSystem } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
 import type { ReactNode, Ref } from 'react';
-import { StudioSteelFrameForm } from './StudioSteelFrameForm';
+import { framesSaidOf, StudioSteelFrameForm } from './StudioSteelFrameForm';
 import { StudioSteelFrameLimits } from './StudioSteelFrameLimits';
 
 /**
@@ -142,7 +142,7 @@ function ListPage({ facts }: { facts: Facts }) {
           .filter((frame) => frame.rows > 0)
           .map((frame) => (
             <div key={frame.id} className="hg-steel-more-item">
-              <ShellGlyph name="layers" size="md" tone="current" />
+              <ShellGlyph name="frame-side" size="md" tone="current" />
               <span className="hg-steel-more-said">
                 <b>{nameOf(frame, words)}</b>
                 <span>{said.rows(frame.rows)}</span>
@@ -165,7 +165,19 @@ function ListPage({ facts }: { facts: Facts }) {
         <h3 className="hg-steel-more-head">{said.company}</h3>
         <CompanyRows facts={facts} />
       </div>
+      <FramesSaid facts={facts} />
     </Sheet>
+  );
+}
+
+/** What the last send met, said on the page where it was sent from. */
+function FramesSaid({ facts }: { facts: Facts }) {
+  const line = framesSaidOf(facts.frames.said, facts.words.steel.follow.frames);
+  if (line === null) return null;
+  return (
+    <p className="hg-steel-frames-said" data-warn="true" role="alert">
+      {line}
+    </p>
   );
 }
 
@@ -208,11 +220,7 @@ function FramePage({ frame, facts }: { frame: OwnFrameShown; facts: Facts }) {
           {said.past(frame.past)}
         </p>
       )}
-      {frames.said === 'no_rows' ? (
-        <p className="hg-steel-frames-said" role="alert">
-          {said.noRows}
-        </p>
-      ) : null}
+      <FramesSaid facts={facts} />
       <p className="hg-steel-frames-said">{words.steel.follow.engineer.disclaimer}</p>
       {editable ? (
         <span className="hg-steel-frames-acts">
@@ -293,6 +301,7 @@ export function StudioSteelFrames(facts: Facts) {
         }
       >
         <p className="hg-steel-frames-said">{said.archiveSure(frame.name)}</p>
+        <FramesSaid facts={facts} />
       </Sheet>
     );
   }
@@ -306,7 +315,7 @@ export function StudioSteelFrames(facts: Facts) {
             className="hg-steel-more-item"
             onPress={() => frames.moves.use(frame.id, each.id)}
           >
-            <ShellGlyph name="layers" size="md" tone="current" />
+            <ShellGlyph name="frame-side" size="md" tone="current" />
             <span className="hg-steel-more-said">
               <b>{said.instead(nameOf(each, words))}</b>
               <span>{said.rows(each.rows)}</span>

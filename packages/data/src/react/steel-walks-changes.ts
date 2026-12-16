@@ -21,7 +21,7 @@ import { aKey } from '../client/creation-key';
 import type { WalkEdgeChoice } from './steel-walks-view';
 
 /**
- * One walkway's choices as changes of the design (`T-M05-005`, §7.6, `K02`): each takes the walkway as it
+ * One walkway's choices as changes of the design (`T-M05-005`): each takes the walkway as it
  * stands and gives it changed, so *This walkway* and *All walkways* make the same change. A lifeline is
  * the Panels step's own part: choosing it runs one along the walkway, in the same Undo step.
  */
@@ -143,22 +143,35 @@ export function upChanged(
   return { ...rest, up: { kind, at, guard, gate: kind !== 'door' && walk.heightM !== undefined } };
 }
 
-/** The Panels step's lifelines that run along a walkway, stretch by stretch. */
-const lifelinesOf = (document: StudioDocument, walk: SteelWalk) =>
-  (document.panels?.safety.lines ?? []).filter(
-    (line) =>
-      line.on === walk.on &&
-      line.kind === 'lifeline' &&
-      walk.line.some((a, i) => {
-        const b = walk.line[i + 1];
-        return (
-          b !== undefined &&
-          ((near(line.from, a) && near(line.to, b)) || (near(line.from, b) && near(line.to, a)))
-        );
-      }),
-  );
+/**
+ * The Panels step's wires of a walkway's lifeline, by id: those it keeps; a walkway saved before it
+ * kept them, those that run along its line, stretch by stretch.
+ */
+function wiresOf(document: StudioDocument, walk: SteelWalk): readonly string[] {
+  if (walk.wires !== undefined) return walk.wires;
+  return (document.panels?.safety.lines ?? [])
+    .filter(
+      (line) =>
+        line.on === walk.on &&
+        line.kind === 'lifeline' &&
+        walk.line.some((a, i) => {
+          const b = walk.line[i + 1];
+          return (
+            b !== undefined &&
+            ((near(line.from, a) && near(line.to, b)) || (near(line.from, b) && near(line.to, a)))
+          );
+        }),
+    )
+    .map((line) => line.id);
+}
 
-/** A lifeline along the walkway, one wire a stretch, kept as the Panels step keeps its own; or taken away. */
+/** A walkway with no lifeline named on it. */
+const unguarded = ({ restraint: _first, wires: _all, ...walk }: SteelWalk): SteelWalk => walk;
+
+/**
+ * A lifeline along the walkway, one wire a stretch, kept as the Panels step keeps its own, its wires'
+ * ids kept on the walkway; or taken away with every wire.
+ */
 export function lifelineSet(
   document: StudioDocument,
   id: SteelWalk['id'],
@@ -166,7 +179,6 @@ export function lifelineSet(
 ): StudioDocument | null {
   const walk = document.steel?.walks.find((one) => one.id === id);
   if (walk === undefined) return null;
-  const had = lifelinesOf(document, walk);
   if (on) {
     if (walk.restraint !== undefined) return document;
     const lines = walk.line.slice(1).map((to, i) => ({
@@ -179,13 +191,37 @@ export function lifelineSet(
     const withLines = linesAdded(document, lines);
     const first = lines[0];
     if (withLines === null || first === undefined) return null;
-    return walkChanged(withLines, id, (one) => ({ ...one, restraint: first.id }));
+    const wires = lines.map((line) => line.id);
+    return walkChanged(withLines, id, (one) => ({ ...one, restraint: first.id, wires }));
   }
-  const cleared = had.reduce(
-    (now, line) => safetyRemoved(now, { kind: 'lifeline', id: line.id }),
+  const cleared = wiresOf(document, walk).reduce(
+    (now, wire) => safetyRemoved(now, { kind: 'lifeline', id: wire }),
     document,
   );
-  return walkChanged(cleared, id, ({ restraint: _gone, ...one }) => one);
+  return walkChanged(cleared, id, unguarded);
+}
+
+/**
+ * A change of walkways' paths (a point pulled, a corner, a split) with the lifeline of each guarded
+ * one laid again along its new path, in the same change: a wire never stays where the walkway was.
+ * `walks` are the walkways the change leaves guarded, by id: a split names both stretches.
+ */
+export function pathChanged(
+  document: StudioDocument,
+  id: SteelWalk['id'],
+  change: (
+    now: StudioDocument,
+  ) => { readonly document: StudioDocument; readonly walks: readonly SteelWalk['id'][] } | null,
+): StudioDocument | null {
+  const walk = document.steel?.walks.find((one) => one.id === id);
+  if (walk?.restraint === undefined) return change(document)?.document ?? null;
+  const freed = lifelineSet(document, id, false);
+  const changed = freed === null ? null : change(freed);
+  if (changed === null) return null;
+  return changed.walks.reduce<StudioDocument | null>(
+    (now, each) => (now === null ? null : lifelineSet(now, each, true)),
+    changed.document,
+  );
 }
 
 /** A change to this walkway, or to every walkway with *All walkways*. */

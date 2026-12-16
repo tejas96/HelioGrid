@@ -17,8 +17,8 @@ const KG_STEP = 1;
 function priceOf(read: Read<SteelCostWire>, online: boolean, kg: number | null): SteelPrice {
   if (!online) return { kind: 'offline' };
   if (read.kind === 'failed') {
-    // No answer came: the connection's, not the server's refusal.
-    return read.failure === 'no_connection' || read.failure === 'no_answer'
+    // No connection is said as such; an answer that did not come in time is asked again.
+    return read.failure === 'no_connection'
       ? { kind: 'offline' }
       : { kind: 'failed', retry: read.retry };
   }

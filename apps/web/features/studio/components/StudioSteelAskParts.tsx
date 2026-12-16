@@ -1,12 +1,13 @@
 'use client';
 import type { SteelAskView, SteelRoofMoves } from '@heliogrid/data/react';
-import { FLOOR_PURLINS } from '@heliogrid/domain';
+import { FLOOR_PURLINS, type MeasurementSystem } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { numberFieldWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
 import { Chip, NumberField, SegmentedControl, ShellGlyph, Switch } from '@heliogrid/ui';
 import { useState } from 'react';
 import { StudioSteelAskNumber } from './StudioSteelAskNumber';
+import { SteelTapButton } from './StudioSteelTaps';
 
 /** The parts of a question's sheet (`T-M05-005`): each question's own numbers and choices. */
 
@@ -15,6 +16,8 @@ export interface AskFacts {
   readonly ask: SteelAskView;
   readonly moves: SteelRoofMoves;
   readonly words: Words;
+  /** Metres or feet: a length a question asks follows the design's units. */
+  readonly units: MeasurementSystem;
 }
 
 export const person = { setBy: 'person' } as const;
@@ -29,7 +32,7 @@ export function namedOf(words: Words) {
 }
 
 /** A sheet roof's purlins (`R02`): how far apart, what they are and how thick. */
-export function Purlins({ ask, moves, words }: AskFacts) {
+export function Purlins({ ask, moves, words, units }: AskFacts) {
   const said = words.steel.roofs.sheets;
   const named = namedOf(words);
   const lowBars = ask.floor?.lowBars?.every.metres ?? ask.starts.purlinsM;
@@ -47,9 +50,20 @@ export function Purlins({ ask, moves, words }: AskFacts) {
         max={2.5}
         step={0.05}
         unit="m"
+        units={units}
         digits={2}
         mark={ask.starts.purlinsM}
-        onSet={(metres) => moves.answer({ lowBars: { every: { metres, ...person }, from: 0 } })}
+        onSet={(metres) =>
+          moves.answer({
+            lowBars: { every: { metres, ...person }, from: ask.floor?.lowBars?.from ?? 0 },
+          })
+        }
+      />
+      <SteelTapButton
+        tap="screws"
+        said={words.steel.taps.tapped((ask.floor?.lowBars?.from ?? 0) > 0)}
+        moves={moves}
+        words={words}
       />
       <SegmentedControl
         label={said.purlinKind}
@@ -78,7 +92,7 @@ export function Purlins({ ask, moves, words }: AskFacts) {
 }
 
 /** A sheet's ribs (`R15`): apart, wide at the top, the sheet's thickness; a seam's spacing alone. */
-export function Ribs({ ask, moves, words, seams }: AskFacts & { seams: boolean }) {
+export function Ribs({ ask, moves, words, seams, units }: AskFacts & { seams: boolean }) {
   const said = words.steel.roofs.sheets;
   const named = namedOf(words);
   const { starts, floor } = ask;
@@ -91,8 +105,15 @@ export function Ribs({ ask, moves, words, seams }: AskFacts & { seams: boolean }
         max={1}
         step={0.01}
         unit="m"
+        units={units}
         digits={2}
         onSet={(metres) => moves.answer({ ribM: { metres, ...person } })}
+      />
+      <SteelTapButton
+        tap={floor?.ribM === undefined ? 'ribs' : 'rib'}
+        said={words.steel.taps.tapped(floor?.ribAt !== undefined)}
+        moves={moves}
+        words={words}
       />
       {seams ? null : (
         <>
@@ -118,7 +139,12 @@ export function Ribs({ ask, moves, words, seams }: AskFacts & { seams: boolean }
             ticks={[{ value: starts.sheetLeastMm }]}
             onSet={(value) => moves.answer({ sheetMm: { value, ...person } })}
           />
-          <p className="hg-steel-ask-quiet">{said.laps}</p>
+          <SteelTapButton
+            tap="lap"
+            said={floor?.lapAt === undefined ? said.laps : words.steel.taps.tapped(true)}
+            moves={moves}
+            words={words}
+          />
         </>
       )}
     </>
@@ -177,13 +203,11 @@ export function Layers({ ask, moves, words }: AskFacts) {
   );
 }
 
-/** Where the beams below stand (`R09`, `R12`): stone never drilled; not known goes to the engineer. */
-export function Beams({
-  ask,
-  words,
-  held,
-  onHeld,
-}: AskFacts & { held: number; onHeld: (m: number) => void }) {
+/**
+ * Where the beams below stand (`R09`, `R12`): their spacing, and a tap on two of them on the roof for
+ * where they lie and run; stone is never drilled; not known goes to the engineer.
+ */
+export function Beams({ ask, moves, words, units }: AskFacts) {
   const said = words.steel.roofs.sheets;
   const named = namedOf(words);
   return (
@@ -196,14 +220,15 @@ export function Beams({
       ) : null}
       <StudioSteelAskNumber
         {...named(said.beams)}
-        value={held}
+        value={ask.floor?.beams?.every.metres ?? ask.starts.beamsM}
         min={0.3}
         max={8}
         step={0.05}
         unit="m"
+        units={units}
         digits={2}
         mark={ask.starts.beamsM}
-        onSet={onHeld}
+        onSet={moves.beams}
       />
       <p className="hg-steel-ask-quiet">{said.beamsLook}</p>
     </>

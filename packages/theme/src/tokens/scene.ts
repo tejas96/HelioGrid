@@ -147,8 +147,9 @@ export const SKY_TOKENS = [
 ] as const satisfies readonly (keyof typeof DAYLIGHT)[];
 
 /**
- * Every scene colour's name: daylight's; the roof's line, which steps brighter in dark; and the zinc of
- * the steel under the panels (`T-M05-005`), a little lighter in dark so a thin bar still reads.
+ * Every scene colour's name: daylight's; the roof's line, which steps brighter in dark; and the light
+ * zinc of the hot-dip steel under the panels (`T-M05-005`), a little lighter in dark so a thin bar
+ * still reads.
  */
 export const SCENE_TOKENS = [
   ...(Object.keys(DAYLIGHT) as (keyof typeof DAYLIGHT)[]),

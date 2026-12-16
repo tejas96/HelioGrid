@@ -2,21 +2,48 @@ import {
   barGrowthMm,
   type PanelRow,
   type SteelFrame,
+  type SteelPick,
   type StructureFoot,
   steelInSunC,
 } from '@heliogrid/domain';
+import {
+  barKindOf,
+  length3,
+  minus3,
+  pointOf,
+  type SteelMade,
+  spotCodeOf,
+} from '@heliogrid/domain/studio-kernel';
 import { type HeatC, joinDropFor, partTargetOf } from './steel-acts-of';
+import { nearestOn } from './steel-joint-of';
 import { steelRowAt } from './steel-number-of';
+import { steelPartAt, steelPickOfSpot } from './steel-pick';
 import type { RowsSource } from './steel-rows-of';
 import type { SteelBarActs, SteelHeatView } from './steel-rows-view';
 
 /**
- * What a picked part that is no leg offers at the foot (`T-M05-005`, `M10`, `M14`, `M15`, `E29`): a
+ * What a picked part that is no leg offers at the foot (`T-M05-005`): a
  * purlin's place and the panel's clamp zones it may stand in, a brace's way, a long bar's join with
  * the row's growth in the heat, a beam's bolts and the lines it may move to.
  */
 
 const MM = 1_000;
+const CLEAT = spotCodeOf('cleat');
+/** A cleat this near a purlin holds it. */
+const CLEAT_ON_M = 0.15;
+
+/** The first cleat that bolts a purlin to a rafter, as a pick: its sheet names the purlin's bolts. */
+function cleatOf(made: SteelMade, table: number, bars: readonly number[]) {
+  const range = made.rows[table]?.spots;
+  if (range === undefined) return null;
+  for (let i = range[0]; i < range[1]; i++) {
+    if (made.spots.kind[i] !== CLEAT) continue;
+    const at = pointOf(made.spots.at, i);
+    if (bars.some((bar) => length3(minus3(nearestOn(made, bar, at), at)) < CLEAT_ON_M))
+      return steelPickOfSpot(made, i);
+  }
+  return null;
+}
 
 /** Where a clamp may hold a panel up its tier, metres from the tier's low edge, both ends. */
 function zonesOf(source: RowsSource, row: PanelRow, frame: SteelFrame, upM: number) {
@@ -48,6 +75,14 @@ function heatOf(lengthM: number, frame: SteelFrame, heat: HeatC | null): SteelHe
   };
 }
 
+/** A picked rafter (its section) or a rail (its supports); `null` for any other part. */
+function rafterOf(source: RowsSource, pick: SteelPick): SteelBarActs | null {
+  const at = source.made === null ? null : steelPartAt(source.made, pick);
+  if (pick.part !== 'bar' || at === null) return null;
+  const kind = barKindOf(pick.kind);
+  return kind === 'rafter' || kind === 'rail' ? { kind } : null;
+}
+
 /** The acts the picked part offers at the foot; `null` for a leg or a part with none of these. */
 export function partActsOf(
   source: RowsSource,
@@ -56,7 +91,7 @@ export function partActsOf(
 ): SteelBarActs | null {
   if (foot?.kind !== 'part') return null;
   const target = partTargetOf(source, foot.pick);
-  if (target === null) return null;
+  if (target === null) return rafterOf(source, foot.pick);
   if (target.kind === 'purlin') {
     const { row, frame, at, index } = target;
     const spec = source.document?.panels?.kinds.find((kind) => kind.id === row.kind)?.spec;
@@ -70,6 +105,7 @@ export function partActsOf(
       canDrop: at.places.length > 1,
       bolted: frame.hold === 'bolts',
       row: row.id,
+      joint: source.made === null ? null : cleatOf(source.made, foot.pick.row, target.bars),
     };
   }
   if (target.kind === 'brace')

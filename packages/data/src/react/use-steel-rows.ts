@@ -14,8 +14,13 @@ import { useSameData } from './same-data';
 import { useStableMoves } from './stable-moves';
 import type { HeatC } from './steel-acts-of';
 import { partActsOf } from './steel-acts-shown';
+import type { RodFoot } from './steel-drawn';
 import { feetOf, jointOf } from './steel-joints-of';
 import { steelManyMoves } from './steel-many-moves';
+import { steelPartExtraMoves } from './steel-part-extra-moves';
+import { steelPartPullOf } from './steel-part-pull';
+import { steelRailMoves } from './steel-rail-moves';
+import { steelRailsOf } from './steel-rails-of';
 import { firstRodOf, rodActsOf } from './steel-rod-of';
 import { steelRowMoves } from './steel-row-moves';
 import { rowSheetOf, rowsListOf, slopeOf, splitOf } from './steel-rows-of';
@@ -66,8 +71,8 @@ function moreOf(document: StudioDocument | null) {
 }
 
 /**
- * The changes by hand to rows, joints and feet as the Structure step holds them (`T-M05-005`, §5,
- * `M09`–`M15`, `M18`, `M20`, `E03`, `E04`, `E11`, `E12`, `E24`, `E29`): each sheet read off the design's
+ * The changes by hand to rows, joints and feet as the Structure step holds them (`T-M05-005`):
+ * each sheet read off the design's
  * own steel, the row lit in All steel, the rows picked there, and their acts.
  */
 export function useSteelRows(input: {
@@ -83,6 +88,10 @@ export function useSteelRows(input: {
   readonly facts: SteelMarketFacts;
   readonly tied: SteelTiedWhy | null;
   readonly heat: HeatC | null;
+  /** The panel rows whose walkway offer was put off, by id: All steel says so at each. */
+  readonly walksLater: readonly string[];
+  /** The lightning rods on their roofs' floors: a drag of the open one reads its foot. */
+  readonly rods: readonly RodFoot[];
 }): SteelRowsScreen {
   const { here, state, document, facts, answers } = input;
   const [lit, setLit] = useState<number | null>(null);
@@ -92,23 +101,26 @@ export function useSteelRows(input: {
   const row = useSameData(rowSheetOf(source, foot, foot?.kind === 'row' ? state.picked : null));
   const joint = useSameData(jointOf(source, foot));
   const feet = useSameData(feetOf(source, foot, input.tied));
-  const rows = useSameData(rowsListOf(source, foot, state.picked, lit));
+  const rows = useSameData(rowsListOf(source, foot, state.picked, lit, input.walksLater));
   const slope = useSameData(slopeOf(source, foot));
   const rest = here && foot === null && input.editable && made !== null;
   const split = useSameData(rest ? splitOf(source, state.notHere) : null);
   const acts = useSameData(partActsOf(source, foot, input.heat) ?? rodActsOf(document, foot));
+  const rails = useSameData(steelRailsOf(document, made, foot, facts.edgeStrip));
+  const pull = useSameData(input.editable ? steelPartPullOf(source, foot, input.rods) : null);
   const open =
-    [row, joint, feet, rows, slope, split].some((one) => one !== null) || foot?.kind === 'rod';
+    [row, joint, feet, rows, slope, split, rails].some((one) => one !== null) ||
+    foot?.kind === 'rod';
   const context = {
     ...{ state, dispatch: input.dispatch, commit: input.commit, editable: input.editable },
     light: setLit,
   };
+  const sourceNow = () => ({ document: input.latest.current?.present ?? null, made, facts });
   const moves = useStableMoves({
-    ...steelRowMoves({
-      ...context,
-      source: () => ({ document: input.latest.current?.present ?? null, made, facts }),
-    }),
+    ...steelRowMoves({ ...context, source: sourceNow }),
     ...steelManyMoves(context),
+    ...steelPartExtraMoves({ ...context, source: sourceNow }),
+    ...steelRailMoves({ ...context, rails: () => rails, facts }),
   });
   const shown = foot?.kind === 'rows' ? litOf(state.picked, lit) : '';
   const litBars = useMemo(
@@ -130,6 +142,8 @@ export function useSteelRows(input: {
       slope,
       split,
       acts,
+      rails,
+      pull,
       open,
       slopeRoof,
       rod,
@@ -146,6 +160,8 @@ export function useSteelRows(input: {
       slope,
       split,
       acts,
+      rails,
+      pull,
       open,
       slopeRoof,
       rod,

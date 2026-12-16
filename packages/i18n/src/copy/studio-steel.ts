@@ -1,13 +1,17 @@
 import type { TranslatedText } from '@heliogrid/contracts';
 import type { CardFrame, LegFrame, RoofMaterial } from '@heliogrid/domain';
 import type { Translator } from '../runtime';
+import { studioSteelAskWords } from './studio-steel-ask';
+import { studioSteelCardWords } from './studio-steel-card';
 import { studioSteelFollowWords } from './studio-steel-follow';
 import { studioSteelLegsWords } from './studio-steel-legs';
 import { studioSteelNotesWords } from './studio-steel-notes';
 import { studioSteelPartsWords } from './studio-steel-parts';
+import { studioSteelRailsWords } from './studio-steel-rails';
 import { studioSteelRoofsWords } from './studio-steel-roofs';
 import { studioSteelRowsWords } from './studio-steel-rows';
 import { studioSteelSizesWords } from './studio-steel-sizes';
+import { studioSteelTapsWords } from './studio-steel-taps';
 import { studioSteelViewsWords } from './studio-steel-views';
 import { studioSteelWalksWords } from './studio-steel-walks';
 
@@ -17,6 +21,28 @@ type T = Translator['t'];
  * The Structure step (`T-M05-005`): its first card, its bar at rest, and the lines it says while it
  * has no steel. A section's name (C 70 × 40 × 15 × 2.0), mm, kg and a code's name (MNRE) are never
  * translated; never a word that says strong, safe, enough or passed.
+ *
+ * One word per thing, in every steel and weather line (`studio-steel-*.ts`, `studio-weather.ts`) and
+ * its Hindi and Marathi in the catalogs. English names each part once (`steelPartWord`); a frame by
+ * its name alone ("Cable frame", "Rail-less"); the code's wind is "the code wind".
+ *
+ * | English          | Hindi                                   | Marathi                                  |
+ * | ---------------- | --------------------------------------- | ---------------------------------------- |
+ * | leg              | पाया · पाये · पायों; never लेग, पैर, टांग    | पाय · पायाला · पायांचे; never पाया, लेग, फूट  |
+ * | foot (a leg's)   | आधार · आधारों; never पैर, पाया             | आधार · आधारावर; never पाय, पाया, पायथा     |
+ * | row (of panels)  | पंक्ति · पंक्तियाँ; never रो, कतार           | रांग · रांगा; never ओळ                      |
+ * | line (of legs)   | पायों की लाइन · लाइनें; never पंक्ति          | पायांची ओळ · ओळी; never रांग               |
+ * | bar              | छड़ · छड़ें · छड़ों; never बार, पट्टी, सरिया     | बार; never पट्टी, सळई, दांडा                |
+ * | purlin           | पर्लिन · पर्लिनों                           | पर्लिन                                    |
+ * | rafter           | राफ्टर · राफ्टरों                            | राफ्टर; never रॅफ्टर                       |
+ * | brace            | ब्रेस                                     | ब्रेस                                     |
+ * | block            | ब्लॉक · ब्लॉकों                            | ब्लॉक                                     |
+ * | rail (panels')   | रेल                                      | रेल                                       |
+ * | rail (walkway's) | रेलिंग                                    | रेलिंग                                     |
+ * | the code wind    | कोड की हवा                               | कोडचा वारा                                 |
+ *
+ * A person's own foot ("breaks under a foot") is said without the leg's or the foot's word. The unit
+ * foot (ft) stays फ़ुट / फूट.
  */
 const FRAME: Readonly<Record<LegFrame | 'weights', { id: string }>> = {
   channel: /*i18n*/ { id: 'C section' },
@@ -68,6 +94,7 @@ const SAID = {
   making: /*i18n*/ { id: 'Making the steel…' },
   failed: /*i18n*/ { id: 'Could not make the steel' },
   failedWhy: /*i18n*/ { id: 'Your panels are as you left them.' },
+  failedKept: /*i18n*/ { id: 'Your steel stays as it was saved.' },
   retry: /*i18n*/ { id: 'Try again' },
   without: /*i18n*/ { id: 'Go on without' },
   none: /*i18n*/ {
@@ -95,7 +122,7 @@ export function studioSteelWords(t: T) {
   };
   return {
     ...studioSteelNotesWords(t),
-    /** The sizes on the steel, a picked part and a row's number (§9). */
+    /** The sizes on the steel, a picked part and a row's number. */
     marks: studioSteelSizesWords(t),
     /** A leg changed by hand: its acts, a pull, its section, its row's height, legs placed and taken out. */
     hand: studioSteelLegsWords(t),
@@ -103,12 +130,20 @@ export function studioSteelWords(t: T) {
     rows: studioSteelRowsWords(t),
     parts: studioSteelPartsWords(t),
     views: studioSteelViewsWords(t),
-    /** The walkways: the paths offered, each one's choices, the line at the top (§7.6). */
+    /** The walkways: the paths offered, each one's choices, the line at the top. */
     walks: studioSteelWalksWords(t),
     /** What changed while away, the question before steel a hand changed goes, own frames, the engineer's list. */
     follow: studioSteelFollowWords(t),
     /** Every roof on the card: its frames, their words, its questions and their sheets. */
     roofs,
+    /** The card while a part of it is not in, and over steel that stands. */
+    card: studioSteelCardWords(t),
+    /** What another step says of the steel: a panel over a walkway, a leg on a thing. */
+    ask: studioSteelAskWords(t),
+    /** Rails on a sheet or tile roof: the panels turned for rail-less, a rail's supports. */
+    rails: studioSteelRailsWords(t),
+    /** Taps on the 3D that mark a thing of a roof's floor. */
+    taps: studioSteelTapsWords(t),
     frame,
     cardTitle: (panels: number) => t(CARD.title, { count: panels }),
     legs,
@@ -120,6 +155,9 @@ export function studioSteelWords(t: T) {
     /** A tile as a screen reader says it; `kg` already in the reader's format. */
     pickFrame: (ready: CardFrame, kg: string, count: number, on?: RoofMaterial) =>
       t(CARD.pick, { frame: frame(ready, on), kg, legs: legs(count) }),
+    /** A company frame's tile as a screen reader says it: its name as typed. */
+    pickNamed: (name: string, kg: string, count: number) =>
+      t(CARD.pick, { frame: name, kg, legs: legs(count) }),
     /** "C section and 1 more": the name most rows have, and how many other frames there are. */
     barName: (name: TranslatedText, others: number): TranslatedText =>
       others === 0 ? name : t(BAR.andMore, { name, count: others }),
@@ -138,6 +176,7 @@ export function studioSteelWords(t: T) {
     making: t(SAID.making),
     failed: t(SAID.failed),
     failedWhy: t(SAID.failedWhy),
+    failedKept: t(SAID.failedKept),
     retry: t(SAID.retry),
     without: t(SAID.without),
     none: (panels: number) => t(SAID.none, { count: panels }),

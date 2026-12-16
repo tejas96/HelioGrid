@@ -52,17 +52,41 @@ function RowLine({
   }
   const lit = rows.lit === line.table;
   return (
-    <div className="hg-steel-hand-pick" data-on={lit}>
-      <Pressable
-        className="hg-steel-hand-line-press"
-        accessibilityState={{ selected: lit }}
-        onPress={() => moves.lightRow(line.table)}
-      >
-        {body}
-      </Pressable>
-      <IconButton label={own.open} variant="ghost" onClick={() => moves.openRow(line.table, true)}>
-        <ShellGlyph name="chevron-right" size="md" />
-      </IconButton>
+    <>
+      <div className="hg-steel-hand-pick" data-on={lit}>
+        <Pressable
+          className="hg-steel-hand-line-press"
+          accessibilityState={{ selected: lit }}
+          onPress={() => moves.lightRow(line.table)}
+        >
+          {body}
+        </Pressable>
+        <IconButton
+          label={own.open}
+          variant="ghost"
+          onClick={() => moves.openRow(line.table, true)}
+        >
+          <ShellGlyph name="chevron-right" size="md" />
+        </IconButton>
+      </div>
+      {line.walkLater ? <WalkLater studio={studio} words={words} /> : null}
+    </>
+  );
+}
+
+/** A row whose walkway was put off with *Not now* (`E26`): the offer waits here, at its row. */
+function WalkLater({ studio, words }: { studio: SheetStudio; words: StudioCanvasWords }) {
+  const own = words.steel.rows.list;
+  const editable = studio.editing.kind === 'editor';
+  return (
+    <div className="hg-steel-hand-later">
+      <ShellGlyph name="walkway" size="md" tone="current" />
+      <span>{own.walkLater}</span>
+      {editable ? (
+        <Button variant="ghost" size="sm" onClick={studio.steel.walks.moves.open}>
+          {own.walkOffer}
+        </Button>
+      ) : null}
     </div>
   );
 }

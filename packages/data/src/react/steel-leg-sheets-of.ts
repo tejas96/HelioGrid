@@ -1,8 +1,11 @@
 import {
   LEG_SHAPES,
   type LegShape,
-  legRowsOf,
+  type PartScope,
   panelsOf,
+  partRowsOf,
+  SIZED_SCOPES,
+  type SizedPart,
   type SteelMarketFacts,
   type SteelPick,
   type SteelSize,
@@ -12,6 +15,7 @@ import {
 } from '@heliogrid/domain';
 import {
   barCodeOf,
+  barKindOf,
   barSizeKey,
   dot3,
   flat3,
@@ -26,16 +30,17 @@ import {
   rowsShadeOf,
   type SteelMade,
 } from '@heliogrid/domain/studio-kernel';
-import { pickedLeg, type TableAxis } from './steel-leg-of';
+import type { TableAxis } from './steel-leg-of';
 import type {
   SteelHeightFigure,
   SteelHeightSheet,
   SteelShapeSheet,
   SteelSizeOffer,
 } from './steel-legs-view';
+import { steelPartAt } from './steel-pick';
 
 /**
- * The picked leg's two sheets as the step shows them (`T-M05-005`, `M08`, `M19`): the sections the
+ * The picked leg's two sheets as the step shows them (`T-M05-005`): the sections the
  * market carries for each of the eight shapes, and the row's height read with the Panels step's own
  * numbers, so the two steps say one height.
  */
@@ -65,7 +70,22 @@ export function legOffersOf(facts: SteelMarketFacts) {
   return { offers, like };
 }
 
-/** The legs' section sheet (`M08`) for the picked leg; `null` where the pick is no leg. */
+/** The part a section sheet sizes, by the bar picked; `null` for a pick no sheet sizes. */
+export function sizedPartOf(pick: SteelPick): SizedPart | null {
+  if (pick.part !== 'bar') return null;
+  const kind = barKindOf(pick.kind);
+  if (kind === 'cross' || kind === 'knee') return 'brace';
+  const sized: readonly string[] = ['leg', 'rafter', 'purlin', 'brace', 'beam'];
+  return kind !== null && sized.includes(kind) ? (kind as SizedPart) : null;
+}
+
+/** The switch as this part reads it: a scope it has no room for starts at its first. */
+export function sizedScopeOf(part: SizedPart, scope: PartScope): PartScope {
+  const scopes = SIZED_SCOPES[part];
+  return scopes.includes(scope) ? scope : (scopes[0] ?? 'row');
+}
+
+/** The section sheet for the picked part; `null` where the pick is no part a sheet sizes. */
 export function shapeSheetOf(input: {
   readonly made: SteelMade;
   readonly document: StudioDocument | null;
@@ -76,17 +96,20 @@ export function shapeSheetOf(input: {
   readonly kgNow: number | null;
 }): SteelShapeSheet | null {
   const { made, pick } = input;
-  const leg = pickedLeg(made, pick);
+  const part = sizedPartOf(pick);
+  const bar = steelPartAt(made, pick);
   const lead = made.rows[pick.row]?.rows[0];
-  if (leg === null || lead === undefined) return null;
-  const size = made.sizes[barSizeKey(made.bars, leg.bar)] ?? null;
-  const { rows, keep } = legRowsOf(input.document?.steel, lead);
+  if (part === null || bar === null || lead === undefined) return null;
+  const size = made.sizes[barSizeKey(made.bars, bar)] ?? null;
+  const { rows, keep } = partRowsOf(input.document?.steel, lead, part);
   const { kgFrom, kgNow } = input;
   return {
+    part,
     size,
     offers: input.offers.offers,
     like: input.offers.like,
-    scope: input.scope,
+    scope: sizedScopeOf(part, input.scope),
+    scopes: SIZED_SCOPES[part],
     rows,
     keep,
     kgMore: kgFrom === null || kgNow === null ? null : Math.round(kgNow - kgFrom),
@@ -107,8 +130,13 @@ function figureOf(made: SteelMade, axis: TableAxis, line: number, lowM: number, 
   const across = flat3([axis.up[0], axis.up[1], 0]);
   const floor = front.floor[2];
   const xOf = (at: readonly [number, number, number]) => dot3(minus3(at, front.base), across);
+  // Each leg is said by its own length, as the line under the figure says it; `top` only draws it.
   const shown = legs
-    .map((leg) => ({ x: xOf(leg.base), top: leg.top[2] - floor }))
+    .map((leg) => ({
+      x: xOf(leg.base),
+      top: leg.top[2] - floor,
+      long: Math.round((made.bars.long[leg.bar] ?? 0) * MM) / MM,
+    }))
     .sort((a, b) => a.x - b.x);
   const row = made.rows[axis.table];
   let span: [number, number] = [(shown[0]?.x ?? 0) - lowM / 2, (shown.at(-1)?.x ?? 0) + lowM / 2];
@@ -129,7 +157,7 @@ function figureOf(made: SteelMade, axis: TableAxis, line: number, lowM: number, 
   return figure;
 }
 
-/** The row's height sheet (`M19`) for the picked leg's table; `null` where the row cannot be read. */
+/** The row's height sheet for the picked leg's table; `null` where the row cannot be read. */
 export function heightSheetOf(input: {
   readonly made: SteelMade;
   readonly ready: HandReady;
@@ -142,7 +170,10 @@ export function heightSheetOf(input: {
   const { row } = ready;
   const low = rowNumbersOf(ready, row).find((number) => number.key === 'low');
   const metres = row.low.metres;
-  const min = low?.min ?? metres;
+  const leastM = facts.rules.lowEdgeM;
+  // The rule's least is the sheet's own floor: the slider never offers a low edge under what it says,
+  // unless the row stands lower now, which the slider still holds.
+  const min = Math.max(low?.min ?? metres, Math.min(leastM, metres));
   const max = low?.max ?? metres;
   const legs = axis.legs.filter((leg) => leg.line === pick.line);
   const lengthOf = (end: number) => {
@@ -155,7 +186,7 @@ export function heightSheetOf(input: {
   return {
     number: rows.findIndex((one) => one.id === row.id) + 1,
     low: { metres, hand: row.low.setBy === 'person', min, max, slideMin: min, slideMax: max },
-    leastM: facts.rules.lowEdgeM,
+    leastM,
     walkUnderM: facts.rules.walkUnderFreeM ?? facts.rules.headRoomM,
     frontM: lengthOf(FRONT),
     backM: lengthOf(BACK),

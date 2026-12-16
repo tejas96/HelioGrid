@@ -5,7 +5,7 @@ import { laidOf, type SteelHand, type SteelRow, type StudioSteel } from './steel
 
 /**
  * What a change of the panels or the roofs would take of the steel a person changed by hand
- * (`T-M05-005`, §6, `E05`, `E33`). The steel follows the panels' own acts in the same change
+ * (`T-M05-005`). The steel follows the panels' own acts in the same change
  * (`steel-follow.ts`): a piece keeps the lines that stand on it, a row gone leaves its steel aside. What
  * a hand placed and no piece kept would go in silence; so the step where the change is made asks
  * first, once for every row, and nothing is saved before the answer. Rows nobody changed by hand never

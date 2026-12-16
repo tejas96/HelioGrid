@@ -175,8 +175,13 @@ export interface SteelWalk {
     readonly end: WalkEdge;
     readonly toe: { readonly left: boolean; readonly right: boolean };
   };
-  /** The Panels step's lifeline that runs along it, by id. */
+  /** The Panels step's lifeline that runs along it, by its first wire's id. */
   readonly restraint?: string;
+  /**
+   * Every wire of that lifeline, one a stretch, by id: they move, split and go with the walkway in the
+   * same change. A walkway saved before it kept them finds its wires along its line.
+   */
+  readonly wires?: readonly string[];
   /** A T or a stretch joined to another walkway, metres along this one. */
   readonly joins?: readonly {
     readonly walk: WalkId;

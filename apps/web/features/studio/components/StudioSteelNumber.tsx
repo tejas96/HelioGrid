@@ -6,14 +6,14 @@ import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
 import { useTranslate } from '@heliogrid/i18n/react';
 import { IconButton, Input, ShellGlyph, Slider, useFormat } from '@heliogrid/ui';
 import { type FocusEvent, type KeyboardEvent, useState } from 'react';
-import type { NumberEntryPick } from './StudioNumberLine';
 import { boxOnDigit } from './slider-digit';
 
 /**
  * One length of the steel (`T-M05-005`, §13, `M24`): the slider first, with − and +; the small keyboard
  * to type it, in metres or in feet and inches (`6 9`, `6'9`, `6.75`; a comma is a point; ′ and ″ beside
  * the box when feet are on); and the arrow back to automatic where a person set it. Each release, each
- * Enter, is one Undo step. On a phone with the keyboard up, the sheet shrinks to this one box.
+ * Enter, is one Undo step. On a phone with the keyboard up, the sheet shrinks to this one box. The
+ * slider or the box is this number's own pick: it opens on its slider each time its sheet opens.
  */
 
 /** A length of the steel as the sheet holds it, all in metres. */
@@ -37,8 +37,8 @@ export function StudioSteelNumber({
   length,
   units,
   typing,
-  entry,
   words,
+  now,
   onSet,
   onAuto,
 }: {
@@ -46,10 +46,11 @@ export function StudioSteelNumber({
   length: SteelLength;
   units: MeasurementSystem;
   typing: SteelLengthTyping;
-  entry: NumberEntryPick;
   words: Pick<StudioCanvasWords, 'slideIt' | 'typeIt'> & {
     readonly marks: StudioCanvasWords['steel']['marks'];
   };
+  /** Where the steel stands now, marked on the track with its word (`M18`). */
+  now?: { readonly metres: number; readonly label: TranslatedText };
   onSet: (metres: number) => void;
   onAuto: () => void;
 }) {
@@ -61,7 +62,7 @@ export function StudioSteelNumber({
   const [wrong, setWrong] = useState(false);
   // Each turn to typing, and each ′ or ″, gives the box the focus again.
   const [focus, setFocus] = useState(0);
-  const boxed = entry.entry === 'box';
+  const [boxed, setBoxed] = useState(false);
   const { marks } = words;
   const range = [text(length.min), text(length.max)] as const;
   const set = (metres: number) => {
@@ -85,7 +86,7 @@ export function StudioSteelNumber({
     boxOnDigit(boxed, (digit) => {
       setDraft(digit);
       setFocus((times) => times + 1);
-      entry.choose('box');
+      setBoxed(true);
     })(event);
     if (!boxed) return;
     if (event.key === 'Enter') {
@@ -121,7 +122,7 @@ export function StudioSteelNumber({
             pressed={boxed}
             onClick={() => {
               setFocus((times) => times + 1);
-              entry.choose(boxed ? 'slider' : 'box');
+              setBoxed((on) => !on);
             }}
           >
             <ShellGlyph name="keyboard" size="md" />
@@ -172,6 +173,9 @@ export function StudioSteelNumber({
             labelSpokenOnly
             format={text}
             words={sliderWords(t)}
+            {...(now === undefined
+              ? {}
+              : { ticks: [{ value: now.metres, label: now.label }], nudge: 'step' as const })}
             onInput={setHeld}
             onCommit={(metres) => {
               setHeld(null);

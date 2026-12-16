@@ -1,9 +1,9 @@
-import type { SteelSize } from '@heliogrid/domain';
+import type { ModelPoint, SteelSize } from '@heliogrid/domain';
 import { NO_WALKS_DRAWN, type WalksDrawn } from './steel-walks-view';
 import { NO_WEATHER_DRAWN, type WeatherDrawn } from './weather-view';
 
 /**
- * What the scene draws of the steel (`T-M05-005`, §12): every bar and small part the maker made, as
+ * What the scene draws of the steel (`T-M05-005`): every bar and small part the maker made, as
  * its typed lists, each part keeping its table, line, end and kind, so a pick and a size mark read the
  * same part the eye sees. Only the lists the page reads are named here: the maker's own answer is one
  * of these, and the page never reaches the kernel that makes it.
@@ -83,15 +83,56 @@ export interface SteelDrawn {
   /** The walkways, the paths offered, and the one being shaped or drawn. */
   readonly walks: WalksDrawn;
   /**
-   * Where a picked purlin may hold its panels (`M10`): on each panel of its row, metres up from the
+   * Where a picked purlin may hold its panels: on each panel of its row, metres up from the
    * panel's own low edge; `null` with no purlin picked.
    */
   readonly zones: {
     readonly row: string;
     readonly zones: readonly (readonly [number, number])[];
   } | null;
-  /** The rows *Show* lit after the panels changed while the step was away (`E34`); `null` with none. */
+  /** The rows *Show* lit after the panels changed while the step was away; `null` with none. */
   readonly lit: SteelPartsDrawn | null;
+  /** What the floor keeps of the kind being tapped, on the 3D; `null` while no taps run. */
+  readonly taps: SteelTapsDrawn | null;
+  /** The lightning rods on their own feet, with their earth strips; the one open at the foot picked. */
+  readonly rods: readonly SteelRodDrawn[];
+  /** Where the floor falls: small arrows toward the drains or the way a person turned. */
+  readonly fall: readonly SteelFallDrawn[];
+}
+
+/** The marks of a floor while taps run: points, lines of two, and the first of a line that waits. */
+/** A rod as a drag reads it: its roof, its foot on the roof's floor (east, north, up) and its height. */
+export interface RodFoot {
+  readonly id: string;
+  readonly on: string;
+  readonly foot: readonly [number, number, number];
+  readonly heightM: number;
+}
+
+/**
+ * A lightning rod as the Structure step draws it (`E24`): on its own foot on the roof's floor, never
+ * on the frame, with its earth strip across the roof to the nearest edge and down the wall.
+ */
+export interface SteelRodDrawn extends RodFoot {
+  /** The earth strip: the foot, the roof's nearest edge on its floor, the ground under that edge. */
+  readonly strip: readonly (readonly [number, number, number])[];
+  readonly picked: boolean;
+}
+
+/** One fall arrow on a roof's floor (`E03`): where it stands and the compass way it points. */
+export interface SteelFallDrawn {
+  readonly roof: string;
+  readonly at: readonly [number, number, number];
+  /** Clockwise from north. */
+  readonly deg: number;
+  /** It follows the arrow a person turned (the sheet turns it live), or points to the nearest drain. */
+  readonly toward: 'arrow' | 'drains';
+}
+
+export interface SteelTapsDrawn {
+  readonly points: readonly ModelPoint[];
+  readonly lines: readonly (readonly [ModelPoint, ModelPoint])[];
+  readonly waits: ModelPoint | null;
 }
 
 export const NO_STEEL_DRAWN: SteelDrawn = {
@@ -105,4 +146,7 @@ export const NO_STEEL_DRAWN: SteelDrawn = {
   walks: NO_WALKS_DRAWN,
   zones: null,
   lit: null,
+  taps: null,
+  rods: [],
+  fall: [],
 };

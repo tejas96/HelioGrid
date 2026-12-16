@@ -102,7 +102,7 @@
 /* After the view stops, a mark at a new place fades in where it stands; with less motion it is there. */
 .hg-steel-mark[data-fresh="true"],
 .hg-steel-dim[data-fresh="true"] {
-  animation: hg-steel-mark-in var(--dur-base) var(--ease-standard) backwards;
+  animation: hg-steel-mark-in var(--dur-standard) var(--ease-standard) backwards;
 }
 
 @keyframes hg-steel-mark-in {
@@ -111,9 +111,34 @@
   }
 }
 
+/* A row whose steel changed by itself while the step was away: its number flashes once, in the mark and
+   on the bar; with less motion it does not. */
+.hg-steel-mark[data-flash="true"] {
+  animation: hg-steel-flash calc(var(--dur-emphasised) * 2) var(--ease-standard) 2;
+}
+
+.hg-steel-bar-figures[data-flash="true"] {
+  animation: hg-steel-flash-words calc(var(--dur-emphasised) * 2) var(--ease-standard) 2;
+}
+
+@keyframes hg-steel-flash {
+  50% {
+    background: var(--accent);
+    color: var(--text-inverse);
+  }
+}
+
+@keyframes hg-steel-flash-words {
+  50% {
+    color: var(--accent-text);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hg-steel-mark[data-fresh="true"],
-  .hg-steel-dim[data-fresh="true"] {
+  .hg-steel-dim[data-fresh="true"],
+  .hg-steel-mark[data-flash="true"],
+  .hg-steel-bar-figures[data-flash="true"] {
     animation: none;
   }
 }
@@ -122,6 +147,17 @@
 .hg-steel-place[aria-pressed="true"] {
   background: var(--accent-subtle);
   color: var(--accent-text);
+}
+
+/* A steel number's value in the sans face, its figures in step: the mono face spreads ′ and ″ away from
+   their figures and a long feet-and-inches value wraps its name on a phone (`M19`). */
+.hg-steel-number .hg-sheet-number-value {
+  font-family: var(--font-sans);
+  font-weight: var(--fw-semibold);
+}
+
+.hg-steel-number .hg-sheet-row-label {
+  min-inline-size: 0;
 }
 
 /* A row's number: the box to type it, its unit, and the feet and inch signs the phone's keys lack. */

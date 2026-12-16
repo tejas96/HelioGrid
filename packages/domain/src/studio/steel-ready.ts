@@ -11,7 +11,7 @@ import type { ValueSource } from './roof-parts';
 import type { SteelBolt, SteelFoot, SteelFrame, SteelFramePart, SteelSize } from './steel';
 
 /**
- * The ready frames a card offers (`T-M05-005`, §7, §7.4): each made from the market's own facts — its
+ * The ready frames a card offers (`T-M05-005`): each made from the market's own facts — its
  * sections with their printed weight, its start sizes by the free height under the panels, its feet,
  * bolts and rules — and copied whole into the frame, so a pack revised later moves no saved design.
  * The rows of one hold and one height band share a frame (`steel-picked.ts` writes the steel a yes

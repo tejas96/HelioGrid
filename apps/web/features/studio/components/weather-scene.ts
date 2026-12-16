@@ -1,6 +1,7 @@
 import type { PanelRowShown, WeatherDrawn } from '@heliogrid/data/react';
 import type { ModelPoint } from '@heliogrid/domain';
 import { BufferGeometry, Float32BufferAttribute, Matrix4, Vector3 } from 'three';
+import { type ScenePoint, sceneAt } from './scene-point';
 
 /**
  * The weather's shapes in the scene (`T-M05-005`, `W01`–`W07`): the wind's ring of sides round the
@@ -9,9 +10,9 @@ import { BufferGeometry, Float32BufferAttribute, Matrix4, Vector3 } from 'three'
  * up and south.
  */
 
-export type Point3 = [number, number, number];
+export type Point3 = ScenePoint;
 
-export const sceneOf = (at: ModelPoint): Point3 => [at.east, at.up, -at.north];
+export const sceneOf = (at: ModelPoint): Point3 => sceneAt(at.east, at.north, at.up);
 
 const HALF_TURN_DEG = 180;
 const FULL_TURN_DEG = 360;

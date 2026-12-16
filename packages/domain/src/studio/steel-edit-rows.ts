@@ -4,19 +4,18 @@ import { panelsOf } from './panels-edit';
 import {
   type BraceWay,
   type LegEnd,
-  laidOf,
   STEEL_END_M,
   STEEL_SPAN_M,
+  type SteelBracesWord,
   type SteelFrame,
   type SteelHand,
-  type SteelRow,
 } from './steel';
-import { handWithLines } from './steel-answers';
-import { handEmpty, steelRowNumberSet, withHand } from './steel-edit';
+import { handEmpty, handWasOf, steelRowNumberSet, toMm, withHand } from './steel-edit';
+import { handWithLines } from './steel-edit-lines';
 import type { SteelRowNumber } from './steel-foot';
 
 /**
- * A row's steel changed by hand (`T-M05-005`, §5, `M09`, `M10`, `M14`, `E11`, `E12`): its spacing and
+ * A row's steel changed by hand (`T-M05-005`): its spacing and
  * ends, its braces and its wind shield, for one row, for rows picked, or for every row.
  * Every row's change is its own `hand`; *All rows* changes the frame, so an untouched row stays
  * untouched and a row with a change of its own keeps it. Each act is a whole new document, one Undo
@@ -36,17 +35,9 @@ export interface LineAt {
   readonly mid: number;
 }
 
-const MM = 1_000;
 const byPerson = (metres: number) => ({ metres, setBy: 'person' as const });
 const inside = (range: { min: number; max: number }, value: number) =>
-  Math.round(Math.min(range.max, Math.max(range.min, value)) * MM) / MM;
-
-/** The row as it stands: what a new hand keeps of it. */
-const wasOf = (row: PanelRow): SteelHand['was'] => ({
-  across: row.across,
-  way: row.way,
-  up: row.up,
-});
+  toMm(Math.min(range.max, Math.max(range.min, value)));
 
 /**
  * The design with each named row's hand as `change` makes it, from the hand it has (or a new one on the
@@ -65,7 +56,7 @@ export function steelHandsChanged(
   const next = steel.rows.map((own) => {
     const row = panels.get(own.row);
     if (!wanted.has(own.row) || row === undefined) return own;
-    const made = change(own.hand ?? { was: wasOf(row) }, row);
+    const made = change(own.hand ?? { was: handWasOf(row) }, row);
     if (made === null || made === own.hand) return own;
     changed = true;
     return withHand(own, handEmpty(made) ? undefined : made);
@@ -86,23 +77,6 @@ export function steelFramesChanged(
     : { ...document, steel: { ...steel, frames } };
 }
 
-/** The rows of a design's steel, each with its panel sum taken again: a row whose hold the step wrote. */
-export function steelLaidAgain(document: StudioDocument, rows: readonly string[]): StudioDocument {
-  const steel = document.steel;
-  if (steel === undefined) return document;
-  const panels = panelsOf(document);
-  const byId = new Map(panels.rows.map((row) => [row.id, row]));
-  const kinds = new Map(panels.kinds.map((kind) => [kind.id, kind.spec]));
-  const wanted = new Set(rows);
-  const next = steel.rows.map((own): SteelRow => {
-    const row = byId.get(own.row);
-    if (!wanted.has(own.row) || row === undefined) return own;
-    const laid = laidOf(row, kinds.get(row.kind));
-    return laid === own.laid ? own : { ...own, laid };
-  });
-  return { ...document, steel: { ...steel, rows: next } };
-}
-
 /** Each row's frame, by the panel row's id. */
 export function frameOfRow(document: StudioDocument): (row: string) => SteelFrame | undefined {
   const frames = new Map((document.steel?.frames ?? []).map((frame) => [frame.id, frame]));
@@ -114,7 +88,7 @@ export function frameOfRow(document: StudioDocument): (row: string) => SteelFram
 }
 
 /**
- * A row's spacing or its ends (`M09`, `E12`): for these rows, their own hand (`steelRowNumberSet`);
+ * A row's spacing or its ends: for these rows, their own hand (`steelRowNumberSet`);
  * for all, every frame's — back to `start` of a frame where `null`, and a frame's typed ends taken
  * back to its share. A row with its legs written down keeps them: *Space them again* first.
  */
@@ -154,7 +128,7 @@ function frameEndSet(frame: SteelFrame, metres: number | null): SteelFrame {
 }
 
 /**
- * *Space them again* (§5, §14 row 72): the rows' written leg lines go, so the maker spaces them by the
+ * *Space them again*: the rows' written leg lines go, so the maker spaces them by the
  * spacing; what named a gone line is left to `steelTidied`.
  */
 export const steelSpacedAgain = (document: StudioDocument, rows: readonly string[]) =>
@@ -170,20 +144,30 @@ export const rowsWithLines = (document: StudioDocument, rows: RowsTo): readonly 
     own.hand?.lines !== undefined && (rows === 'all' || rows.includes(own.row)) ? [own.row] : [],
   );
 
-/** Braces of these rows (`M09`, `M14`): none, in every bay, or back to the rule (`null`). */
-export const steelBracesSet = (
+/**
+ * Braces: none, in every bay, or back to the rule (`null`). *All rows* says it on every frame, so a row
+ * nobody changed stays so and a row with its own word keeps it; these rows each take it in their hand.
+ */
+export function steelBracesSet(
   document: StudioDocument,
-  rows: readonly string[],
-  braces: 'none' | 'every' | null,
-) =>
-  steelHandsChanged(document, rows, (hand) => {
+  to: RowsTo,
+  braces: SteelBracesWord | null,
+): StudioDocument {
+  if (to === 'all')
+    return steelFramesChanged(document, (frame) => {
+      if (frame.braces === (braces ?? undefined)) return frame;
+      const { braces: _old, ...rest } = frame;
+      return braces === null ? rest : { ...rest, braces };
+    });
+  return steelHandsChanged(document, to, (hand) => {
     if (hand.braces === braces || (braces === null && hand.braces === undefined)) return null;
     const { braces: _old, ...rest } = hand;
     return braces === null ? rest : { ...rest, braces };
   });
+}
 
 /**
- * One brace on or off (`M14`): along the bay that starts at a line, or front to back on it. The row's
+ * One brace on or off: along the bay that starts at a line, or front to back on it. The row's
  * lines are written down first; a row with no brace or every brace names each line's then.
  */
 export function steelBraceSet(
@@ -218,7 +202,7 @@ export function steelBraceSet(
   return refused ? null : next;
 }
 
-/** The wind shield (`M09`, MNRE 3.7): every frame's, or these rows' own word. */
+/** The wind shield (MNRE 3.7): every frame's, or these rows' own word. */
 export function steelShieldSet(document: StudioDocument, to: RowsTo, on: boolean): StudioDocument {
   if (to === 'all')
     return steelFramesChanged(document, (frame) =>
@@ -237,7 +221,7 @@ export function steelShieldSet(document: StudioDocument, to: RowsTo, on: boolean
 }
 
 /**
- * *All automatic* (`E11`, §14 row 73): every row's hand goes, so the maker works out each row again;
+ * *All automatic*: every row's hand goes, so the maker works out each row again;
  * the frames, floors and walkways stay. The design asks first how many rows it takes back.
  */
 export function steelHandsTakenBack(document: StudioDocument): StudioDocument {

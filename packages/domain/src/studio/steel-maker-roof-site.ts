@@ -1,4 +1,5 @@
 import type { EdgeStripRule } from '../format/steel-facts';
+import type { SceneFace } from './roof-scene';
 import { type RoofZones, ridgesOf, roofZonesOf, zonesAlong } from './roof-zones';
 import type { SteelBarsAt, SteelFloor } from './steel';
 import { dot3, minus3, placeOn, type SteelTable, times3, unit3, type V3 } from './steel-maker';
@@ -56,6 +57,32 @@ function eaveOf(corners: readonly V3[], edges: readonly string[]): number {
   return best;
 }
 
+/** A side's own measure alone: the first corner of its eave, the way along the eave and up the slope. */
+export type SideMeasure = Pick<RoofSide, 'origin' | 'along' | 'up'>;
+
+/**
+ * A side's measure from its face; a sheet or tile roof read as flat (no face) has its outline's first
+ * edge for an eave. The maker measures rails by it, and a tap on the roof is read by it too.
+ */
+export function sideMeasureOf(
+  face: Pick<SceneFace, 'corners' | 'edges'> | null,
+  ring: readonly P2[],
+): SideMeasure {
+  const corners: V3[] = face?.corners.map((c): V3 => [c.east, c.north, c.up]) ?? [];
+  if (face === null || corners.length < 3) {
+    const [a, b] = [ring[0] ?? [0, 0], ring[1] ?? [1, 0]];
+    const along = unit3([b[0] - a[0], b[1] - a[1], 0]);
+    return { origin: [a[0], a[1], 0], along, up: [-along[1], along[0], 0] };
+  }
+  const i = eaveOf(corners, face.edges);
+  const origin = corners[i] as V3;
+  const along = unit3(minus3(corners[(i + 1) % corners.length] as V3, origin));
+  // Up the slope, in the side's plane: square to the eave, on the side's far side from it.
+  const out = unit3(cross(along, minus3(corners[(i + 2) % corners.length] as V3, origin)));
+  const up = unit3(cross(out[2] < 0 ? times3(out, -1) : out, along));
+  return { origin, along, up };
+}
+
 /**
  * The side a table lies on, in its own measure, with the market's edge strip (`rule`) over it; a
  * sheet or tile roof read as flat has its outline's first edge for an eave.
@@ -66,22 +93,10 @@ export function roofSideOf(
   rule: EdgeStripRule | null | undefined,
 ): RoofSide {
   const face = ask.face;
-  const corners: V3[] = face?.corners.map((c): V3 => [c.east, c.north, c.up]) ?? [];
   const zones = roofZonesOf(roof.ring, roof.wallM, face === null ? [] : ridgesOf([face]), rule);
-  if (face === null || corners.length < 3) {
-    // A sheet or tile roof read as flat: the eave is the outline's first edge.
-    const [a, b] = [roof.ring[0] ?? [0, 0], roof.ring[1] ?? [1, 0]];
-    const along = unit3([b[0] - a[0], b[1] - a[1], 0]);
-    const up: V3 = [-along[1], along[0], 0];
-    return { floor: floorOf(roof, null), origin: [a[0], a[1], 0], along, up, zones };
-  }
-  const i = eaveOf(corners, face.edges);
-  const origin = corners[i] as V3;
-  const along = unit3(minus3(corners[(i + 1) % corners.length] as V3, origin));
-  // Up the slope, in the side's plane: square to the eave, on the side's far side from it.
-  const out = unit3(cross(along, minus3(corners[(i + 2) % corners.length] as V3, origin)));
-  const up = unit3(cross(out[2] < 0 ? times3(out, -1) : out, along));
-  return { floor: floorOf(roof, corners.map(plan)), origin, along, up, zones };
+  const flat = face === null || face.corners.length < 3;
+  const ring = flat ? null : face.corners.map((c): P2 => [c.east, c.north]);
+  return { floor: floorOf(roof, ring), ...sideMeasureOf(face, roof.ring), zones };
 }
 
 const cross = (a: V3, b: V3): V3 => [
@@ -123,11 +138,14 @@ export function lapsOf(side: RoofSide): SideGrid | null {
 }
 
 /** How far a point stands along the eave from its first corner, seen from above. */
-function alongOf(side: RoofSide, p: V3): number {
+export function alongOf(side: SideMeasure, p: V3): number {
   const flat = unit3([side.along[0], side.along[1], 0]);
   const d = minus3(p, side.origin);
   return (d[0] * flat[0] + d[1] * flat[1]) / Math.hypot(side.along[0], side.along[1]);
 }
+
+/** How far a point of the side stands up the slope from the eave line, as purlins are measured. */
+export const upOf = (side: SideMeasure, p: V3): number => dot3(minus3(p, side.origin), side.up);
 
 /** A grid's lines between two places of its measure, in order. */
 export function gridBetween(grid: SideGrid, lo: number, hi: number): number[] {

@@ -20,20 +20,20 @@ import type {
 } from '@heliogrid/domain';
 
 /**
- * What the Structure step shows of its walkways (`T-M05-005`, §7.6, `K01`–`K07`, `E26`): the paths it
+ * What the Structure step shows of its walkways (`T-M05-005`): the paths it
  * offers, one walkway's choices, drawing one by hand, pulling its ends and corners, and the one line at
  * the top that names a rail the rule asks or the legs an engineer sizes. Every change is one Undo step.
  */
 
 /** What stands at the foot while the walkways are open. */
 export type WalksSheet =
-  /** The paths offered, each ticked or not (`K01`, `K03`, `K04`, `E26`). */
+  /** The paths offered, each ticked or not. */
   | { readonly kind: 'offers' }
-  /** One walkway's choices (`K02`). */
+  /** One walkway's choices. */
   | { readonly kind: 'one'; readonly walk: WalkId }
   /** *Draw your own*: taps along the roof. */
   | { readonly kind: 'draw' }
-  /** Its ends and corners, pulled; split; joined (`K07`). */
+  /** Its ends and corners, pulled; split; joined. */
   | { readonly kind: 'shape'; readonly walk: WalkId };
 
 export interface WalkOfferView {
@@ -146,7 +146,7 @@ export interface WalkShapeView {
   readonly canAdd: boolean;
 }
 
-/** The one line at the top while the walkways rest (`K05`, `K06`). */
+/** The one line at the top while the walkways rest. */
 export type WalksLine =
   | {
       readonly kind: 'no_rail';
@@ -173,7 +173,7 @@ export interface WalksMoves {
   readonly tick: (key: string) => void;
   /** *Add these*: the ticked paths, one Undo step. */
   readonly addTicked: () => void;
-  /** The raised offer's rails and way up (`E26`). */
+  /** The raised offer's rails and way up. */
   readonly raisedRails: (on: boolean) => void;
   readonly raisedUp: (up: 'stairs' | 'ladder') => void;
   /** *Not now* on the first offer: it waits under All steel, at its rows. */
@@ -203,7 +203,7 @@ export interface WalksMoves {
   readonly end: (end: 'start' | 'end' | 'both', closed: boolean) => void;
   readonly up: (kind: (typeof WALK_UPS)[number] | null) => void;
   readonly all: (all: boolean) => void;
-  /** Its ends and corners, from its sheet (`K07`). */
+  /** Its ends and corners, from its sheet. */
   readonly shape: () => void;
   /** A press on an end or a corner; `to` while it is pulled; `null` to let go and keep it. */
   readonly press: (index: number) => void;
@@ -244,7 +244,7 @@ export interface WalkDrawn {
   /** Where it is carried, under the walking surface: its own posts reach `downM` to the floor; a bracket on a leg, 0. */
   readonly posts: readonly { readonly at: ModelPoint; readonly downM: number }[];
   readonly up: {
-    readonly kind: 'ladder' | 'stairs' | 'door';
+    readonly kind: (typeof WALK_UPS)[number];
     readonly at: ModelPoint;
     readonly downM: number;
     readonly cage: boolean;
@@ -278,8 +278,14 @@ export interface WalksScreen {
   readonly line: WalksLine | null;
   /** The walkways the design has. */
   readonly count: number;
-  /** The rows whose walkway offer waits under All steel, by id (`E26`, *Not now*). */
+  /** The rows whose walkway offer waits under All steel, by id (*Not now*). */
   readonly later: readonly string[];
   readonly editable: boolean;
   readonly moves: WalksMoves;
+}
+
+/** A walkway's count, by the number it is named by: Parts and the engineer's list read it. */
+export interface WalkCounted {
+  readonly number: number;
+  readonly count: WalkCount;
 }

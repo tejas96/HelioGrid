@@ -20,7 +20,7 @@ import {
 import type { SteelPartLine, SteelPartsGroup, SteelPartsView } from './steel-views-view';
 
 /**
- * Parts as the Structure step shows them (`T-M05-005`, `P01`): every count of the maker's parts list,
+ * Parts as the Structure step shows them (`T-M05-005`): every count of the maker's parts list,
  * grouped, each part a line for each size it comes in. Pure; no money — the price is the server's.
  */
 
@@ -202,7 +202,10 @@ function partLines(answer: Answered, concrete: string) {
 const order = (part: SteelPartName) => STEEL_PART_NAMES.indexOf(part);
 
 /** Parts of a steel the maker answered for every row; `price` is the hook's to add. */
-export function steelPartsOf(answer: Answered, concrete: string): Omit<SteelPartsView, 'price'> {
+export function steelPartsOf(
+  answer: Answered,
+  concrete: string,
+): Omit<SteelPartsView, 'price' | 'walks'> {
   const { list, cuts } = answer;
   // A part with none (no shield on this job, no tied block) has no line; a count not known yet keeps one.
   const lines = partLines(answer, concrete)

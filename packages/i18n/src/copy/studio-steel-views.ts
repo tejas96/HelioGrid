@@ -5,9 +5,9 @@ import type { Translator } from '../runtime';
 type T = Translator['t'];
 
 /**
- * The Structure step's views on the 3D (`T-M05-005`): the leg plan (`P04`), how it is built (`P06`), the
- * walk under the panels (`P07`) and what the customer sees (`P08`), and their places under More. A view
- * leaves by *Back*; nothing here prints or sends. Never a word that says safe, strong or enough.
+ * The Structure step's views on the 3D (`T-M05-005`): the leg plan, how it is built, the walk under
+ * the panels and what the customer sees, and their places under More. A view leaves by *Back*;
+ * nothing here prints or sends. Never a word that says safe, strong or enough.
  */
 
 const PLAN = {
@@ -118,8 +118,8 @@ const MORE = {
   customerWhat: /*i18n*/ { id: 'no kilos, no price, no buttons' },
   build: /*i18n*/ { id: 'How it is built' },
   buildWhat: /*i18n*/ { id: 'the order of work, step by step' },
-  walk: /*i18n*/ { id: 'Walk under' },
-  walkWhat: /*i18n*/ { id: 'stand under the panels at eye height' },
+  walk: /*i18n*/ { id: 'Walk under the panels' },
+  walkWhat: /*i18n*/ { id: 'see the steel at eye height' },
 } as const;
 
 /** The words of the steel's views, a group of the Structure step's words. */

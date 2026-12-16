@@ -2,7 +2,7 @@ import type { SiteWeatherWire } from '@heliogrid/contracts';
 import { kmhOf, type SteelTiedWhy } from '@heliogrid/domain';
 
 /**
- * Whether block feet start tied into the slab (`T-M05-005`, §7.1): a cyclone passed within the
+ * Whether block feet start tied into the slab (`T-M05-005`): a cyclone passed within the
  * weather's reach of the site (100 km since 1980), or the code's wind of its district is this high. A
  * start from the facts, never a verdict: plain blocks stay one tap away. `null` where neither is known.
  */

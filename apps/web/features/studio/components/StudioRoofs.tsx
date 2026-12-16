@@ -1,4 +1,5 @@
 'use client';
+import type { SteelPartsDrawn } from '@heliogrid/data/react';
 import type { GroundPoint, RoofScene, SceneMotion, StudioView } from '@heliogrid/domain';
 import { type ThemePalette, theme } from '@heliogrid/theme';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -8,6 +9,7 @@ import type { RoofTopPicture } from './photo-reader';
 import { StudioRoofLooks, useRoofMeshes } from './StudioRoofLooks';
 import { quietKind, RoofMove } from './StudioRoofMotion';
 import { type SceneScreen, screenOfFrame } from './scene-screen';
+import { type SteelBoxes, steelBoxesOf } from './steel-see-through';
 
 /** A roof in the top view lies flat on its picture: the marks over it sit where the picture is. */
 const FLAT = 0;
@@ -90,14 +92,14 @@ function RoofModel({
   palette,
   rise,
   highest,
-  floorM,
+  steel,
   children,
 }: {
   scene: RoofScene;
   /** The whole model's highest point: while parts move on their own, the group still stands. */
   highest: number;
-  /** The lowest floor, where the house is seen through to the steel; `null` in every other step. */
-  floorM: number | null;
+  /** The Structure step's steel on each roof, which a parapet before it lets through; `null` elsewhere. */
+  steel: SteelBoxes | null;
   top: RoofTopPicture | null;
   pictureComing: boolean;
   /** The picture the photo's tops wear; `null` while it comes. */
@@ -116,7 +118,7 @@ function RoofModel({
       name="roofs"
       userData={{ rises: true, metres: Math.max(model.topM, highest) }}
     >
-      <StudioRoofLooks model={model} palette={palette} photo={map} floorM={floorM} />
+      <StudioRoofLooks model={model} palette={palette} photo={map} steel={steel} />
       {children}
     </group>
   );
@@ -180,7 +182,7 @@ export const StudioRoofs = memo(function StudioRoofs({
   screen,
   motion,
   pictureComing,
-  seeThrough,
+  steel,
 }: {
   /** The 3D model of the design drawn: the kernel's solids and faces. */
   scene: RoofScene;
@@ -199,8 +201,8 @@ export const StudioRoofs = memo(function StudioRoofs({
   screen: SceneScreen;
   /** How the model moves into the last change; each is played once, in 3D. */
   motion: RoofSceneMotion | null;
-  /** The Structure step: the house is seen through to its steel, and the floor is plain. */
-  seeThrough: boolean;
+  /** The Structure step's steel: a parapet that stands before it lets it through; `null` elsewhere. */
+  steel: SteelPartsDrawn | null;
 }) {
   const scene = useThree((three) => three.scene);
   const camera = useThree((three) => three.camera);
@@ -235,12 +237,15 @@ export const StudioRoofs = memo(function StudioRoofs({
   useEffect(() => () => map?.dispose(), [map]);
   const playing = usePlayed(motion, model, view, still, invalidate);
   const highest = Math.max(0, ...model.levels.map((level) => level.topM));
-  const lowest = Math.min(highest, ...model.levels.map((level) => level.topM));
+  const boxes = useMemo(() => {
+    const found = steel === null ? null : steelBoxesOf(steel, model);
+    return found === null || found.size === 0 ? null : found;
+  }, [steel, model]);
   return (
     <RoofModel
       scene={playing.motion?.still ?? model}
       highest={highest}
-      floorM={seeThrough ? lowest : null}
+      steel={boxes}
       top={top}
       pictureComing={pictureComing}
       map={map}

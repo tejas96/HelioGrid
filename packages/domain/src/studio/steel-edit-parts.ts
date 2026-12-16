@@ -12,18 +12,13 @@ import type {
   SteelOnLine,
   SteelSize,
 } from './steel';
-import { handWithLines } from './steel-answers';
-import { handWithPurlins, nextPartIdOf } from './steel-edit-purlins';
-import {
-  frameOfRow,
-  type LineAt,
-  steelFramesChanged,
-  steelHandsChanged,
-  steelLaidAgain,
-} from './steel-edit-rows';
+import { steelRelaid, toMm } from './steel-edit';
+import { handWithLines, idsFrom } from './steel-edit-lines';
+import { handWithPurlins } from './steel-edit-purlins';
+import { frameOfRow, type LineAt, steelFramesChanged, steelHandsChanged } from './steel-edit-rows';
 
 /**
- * A part of a row's steel changed by hand (`T-M05-005`, §5, `M10`–`M13`, `M15`, `M20`, `E29`): a joint's
+ * A part of a row's steel changed by hand (`T-M05-005`): a joint's
  * bolt, a leg's foot, a purlin's place, where a long bar joins, a beam over a thing. The first change
  * of a part on a line writes all the row's lines down, each with an id it keeps; *This row* names no
  * line; *All rows* changes every frame and leaves each row's own change as it is. One Undo step each.
@@ -31,9 +26,6 @@ import {
 
 /** Where a change of a part goes: the part tapped, these rows, or every frame. */
 export type PartTo = { readonly at: LineAt } | { readonly rows: readonly string[] } | 'all';
-
-const MM = 1_000;
-const toMm = (metres: number) => Math.round(metres * MM) / MM;
 
 /** A place on a line as a hand names it. */
 const placeOf = (id: PartId, end: LegEnd | null, mid: number): SteelOnLine => ({
@@ -72,7 +64,7 @@ const sameBolt = (a: SteelBolt, b: SteelBolt) =>
   a.torqueNm === b.torqueNm;
 
 /**
- * A joint's bolt (`M11`, `M20`): at this joint, the joints of its kind in these rows (a joint of its
+ * A joint's bolt: at this joint, the joints of its kind in these rows (a joint of its
  * own there gives way), or every frame's.
  */
 export function steelBoltSet(
@@ -112,7 +104,7 @@ function rowsHeld(document: StudioDocument, rows: readonly string[], hold: Panel
     wanted.has(row.id) && SWAPPED.includes(row.hold) ? rowHeldOn(row, hold) : row,
   );
   if (next.every((row, i) => row === panels.rows[i])) return document;
-  return steelLaidAgain({ ...document, panels: { ...panels, rows: next } }, rows);
+  return steelRelaid({ ...document, panels: { ...panels, rows: next } }, rows);
 }
 
 /** The feet that stand on a slab's floor: what *All rows* changes. */
@@ -120,8 +112,8 @@ export const STEEL_SLAB_FEET = ['block', 'tied', 'bolt'] as const;
 const SLAB_FEET: readonly string[] = STEEL_SLAB_FEET;
 
 /**
- * What a leg stands on (`M12`, `M13`): this foot alone (its row keeps its hold); these rows, which the
- * hold follows (`rowHeldOn`, §5); or every frame on a slab, and every row on them.
+ * What a leg stands on: this foot alone (its row keeps its hold); these rows, which the
+ * hold follows (`rowHeldOn`); or every frame on a slab, and every row on them.
  */
 export function steelFootSet(
   document: StudioDocument,
@@ -179,7 +171,7 @@ function purlinsChanged(
   return refused ? null : next;
 }
 
-/** A purlin pulled up or down the panels (`M10`), to `toM` from the low edge. */
+/** A purlin pulled up or down the panels, to `toM` from the low edge. */
 export const steelPurlinMoved = (
   document: StudioDocument,
   at: PurlinsAt,
@@ -195,11 +187,11 @@ export const steelPurlinMoved = (
     };
   });
 
-/** *Add one* (`M10`): a purlin halfway to the next one up, or as far past the top one as the one below it. */
+/** *Add one*: a purlin halfway to the next one up, or as far past the top one as the one below it. */
 export const steelPurlinAdded = (document: StudioDocument, at: PurlinsAt, index: number) =>
   purlinsChanged(document, at, (purlins, hand) => {
     const one = purlins[index];
-    const id = nextPartIdOf(hand);
+    const id = idsFrom(hand)();
     if (one === undefined || id === null) return null;
     const up = purlins[index + 1];
     const down = purlins[index - 1];
@@ -207,7 +199,7 @@ export const steelPurlinAdded = (document: StudioDocument, at: PurlinsAt, index:
     return { ...hand, last: id, purlins: [...purlins, { id, at: toMm(place) }] };
   });
 
-/** A purlin taken out (`M10`); the bar's joins go with it. The maker names a tier left with one. */
+/** A purlin taken out; the bar's joins go with it. The maker names a tier left with one. */
 export const steelPurlinDropped = (document: StudioDocument, at: PurlinsAt, index: number) =>
   purlinsChanged(document, at, (purlins, hand) => {
     const one = purlins[index];
@@ -222,7 +214,7 @@ export const steelPurlinDropped = (document: StudioDocument, at: PurlinsAt, inde
   });
 
 /**
- * Where one long bar joins (`M15`): the purlin's joins as they stand, one moved or taken out; the
+ * Where one long bar joins: the purlin's joins as they stand, one moved or taken out; the
  * purlins are written down first, since a join names its purlin.
  */
 export const steelJoinsSet = (
@@ -260,11 +252,11 @@ function beamChanged(
   });
 }
 
-/** *Delete* on a beam (`E29`): the leg it stood for comes back, and the thing under it is marked again. */
+/** *Delete* on a beam: the leg it stood for comes back, and the thing under it is marked again. */
 export const steelBeamDropped = (document: StudioDocument, row: string, beam: BeamOf) =>
   beamChanged(document, row, beam, (one, hand) => hand.beams?.filter((each) => each !== one));
 
-/** *Shape* on a beam (`E29`): its section, a person's. */
+/** *Shape* on a beam: its section, a person's. */
 export const steelBeamSized = (
   document: StudioDocument,
   row: string,
@@ -275,7 +267,15 @@ export const steelBeamSized = (
     hand.beams?.map((each) => (each === one ? { ...each, size } : each)),
   );
 
-/** *Move* on a beam (`E29`): one line along the row each way, as long as both its lines are there. */
+/** *Shape* on a beam, *This row*: every beam of the row takes the section, a person's. */
+export const steelBeamsSized = (document: StudioDocument, row: string, size: SteelSize) =>
+  steelHandsChanged(document, [row], (hand) =>
+    hand.beams === undefined || hand.beams.length === 0
+      ? null
+      : { ...hand, beams: hand.beams.map((each) => ({ ...each, size })) },
+  );
+
+/** *Move* on a beam: one line along the row each way, as long as both its lines are there. */
 export const steelBeamMoved = (document: StudioDocument, row: string, beam: BeamOf, by: 1 | -1) =>
   beamChanged(document, row, beam, (one, hand) => {
     const ids = hand.lines?.map((line) => line.id) ?? [];

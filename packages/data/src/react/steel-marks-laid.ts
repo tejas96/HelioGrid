@@ -14,7 +14,7 @@ import type {
 } from './steel-sizes-view';
 
 /**
- * Which sizes stand on the screen now, and where (`T-M05-005`, §9): from far one mark a row; once a
+ * Which sizes stand on the screen now, and where (`T-M05-005`): from far one mark a row; once a
  * row's bays stand wide enough on the screen, each of its sizes; very close to a leg, the names at its
  * joint. The picked part's own always stand. Equal sizes of a row join and count the whole row, so a
  * phone and a laptop say the same. They are laid by the studio's one placing rule (`marks-placed.ts`).
@@ -46,13 +46,13 @@ export interface SizeLaid {
   readonly tone: 'picked' | 'look' | null;
 }
 
-/** At most this many marks: 9 on a phone, 18 on a laptop (§9). */
+/** At most this many marks: 9 on a phone, 18 on a laptop. */
 export const STEEL_MARKS_MOST = { phone: 9, laptop: 18 } as const;
 /** A row opens into its sizes once its widest bay stands this wide on the screen. */
 const OPEN_PX = 64;
 /** A leg this long on the screen names the parts at its joint. */
 const JOINT_PX = 200;
-/** Who stands first (§9): what a person must look at, then free height and spacing, tilt, legs, weights, names. */
+/** Who stands first: what a person must look at, then free height and spacing, tilt, legs, weights, names. */
 const PRIO: Readonly<Record<SteelSizeKind, number>> = {
   row: 2,
   span: 2,
@@ -162,7 +162,7 @@ export function steelSizesLaid(
     }),
   );
   const groups = new Set(asks.flatMap((ask) => (ask.group === undefined ? [] : [ask.group])));
-  // The picked part stands alone: its row's joined mark counts the others (`M06`, "0.55 m × 3").
+  // The picked part stands alone: its row's joined mark counts the others ("0.55 m × 3").
   const all = [...groups].flatMap((group) =>
     (view.groups.get(group) ?? [])
       .filter((mark) => !picked.has(mark.id))

@@ -7,6 +7,8 @@ export interface ChromeRoom {
   readonly bottom: number;
   /** How far a part open at the canvas's start reaches in (a list beside its tool); 0 with none. */
   readonly start: number;
+  /** How far the part at the foot reaches in from the canvas's end, where it stands there (a laptop's sheet); else 0. */
+  readonly end: number;
   /** The part at the foot as it stands, its height up from the canvas's end: a mark keeps clear of it. */
   readonly foot: { readonly left: number; readonly right: number; readonly tall: number } | null;
   /** Each block of tools over the map, from the canvas's corner: a mark keeps clear of them too. */
@@ -22,7 +24,7 @@ export interface ChromeRoom {
 }
 
 const NONE: ChromeRoom = {
-  ...{ top: 0, bottom: 0, start: 0, wide: 0, high: 0 },
+  ...{ top: 0, bottom: 0, start: 0, end: 0, wide: 0, high: 0 },
   foot: null,
   tools: [],
 };
@@ -45,13 +47,19 @@ function roomIn(
       ...{ wide: tools.offsetWidth, high: tools.offsetHeight },
     })),
   };
-  if (lower === null) return { ...beside, bottom: 0, foot: null };
+  if (lower === null) return { ...beside, bottom: 0, end: 0, foot: null };
   // A part standing on the foot's top edge, over the map (the height map's line over a roof's
   // sheet), is the foot's too: the roof is framed above it, never under it.
   const over = lower.querySelector<HTMLElement>(':scope > [data-over-foot]');
   const { offsetLeft: left, offsetWidth, offsetTop } = lower;
   const tall = box.offsetHeight - offsetTop - Math.min(0, over?.offsetTop ?? 0);
-  return { ...beside, bottom: tall, foot: { left, right: left + offsetWidth, tall } };
+  const foot = { left, right: left + offsetWidth, tall };
+  // A part its stylesheet stands at the end (`--hg-room: end`) takes the end's room, not the foot's: the
+  // view slides over beside it, never squeezed above it.
+  if (getComputedStyle(lower).getPropertyValue('--hg-room').trim() === 'end') {
+    return { ...beside, bottom: 0, end: Math.max(0, box.offsetWidth - left), foot };
+  }
+  return { ...beside, bottom: tall, end: 0, foot };
 }
 
 /**

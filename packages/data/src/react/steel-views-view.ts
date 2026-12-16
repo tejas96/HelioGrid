@@ -8,6 +8,7 @@ import type {
   SteelWalkFloor,
 } from '@heliogrid/domain';
 import type { SteelPartsDrawn } from './steel-drawn';
+import type { WalkCounted } from './steel-walks-view';
 
 /**
  * The views of the Structure step's steel (`T-M05-005`): Parts, the leg plan as a view on the 3D, how it
@@ -60,6 +61,8 @@ export interface SteelPartsView {
   /** The kilos the yard sells: whole steel bars, pieces longer than a bar, small parts. */
   readonly buyKg: number;
   readonly groups: readonly SteelPartsGroup[];
+  /** Each walkway's own parts (grating, stringers, brackets, rails), by its number. */
+  readonly walks: readonly WalkCounted[];
   /** `null`: the reader has no right to prices. */
   readonly price: SteelPrice | null;
 }

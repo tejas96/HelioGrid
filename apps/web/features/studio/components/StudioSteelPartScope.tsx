@@ -1,5 +1,5 @@
 'use client';
-import { PART_SCOPES, type PartScope } from '@heliogrid/domain';
+import { PART_SCOPES, type PartScope, type SizedPart } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { SegmentedControl } from '@heliogrid/ui';
 
@@ -11,6 +11,7 @@ import { SegmentedControl } from '@heliogrid/ui';
 export function StudioSteelPartScope({
   scopes,
   scope,
+  part = 'leg',
   rows,
   keep,
   words,
@@ -18,6 +19,8 @@ export function StudioSteelPartScope({
 }: {
   scopes: readonly PartScope[];
   scope: PartScope;
+  /** The part *This part* names: "This leg", "This rafter". */
+  part?: SizedPart;
   /** The rows *All* changes, and those of them that keep their own. */
   rows: number;
   keep: number;
@@ -29,7 +32,7 @@ export function StudioSteelPartScope({
       <SegmentedControl
         ariaLabel={words.scopeName}
         value={scope}
-        options={scopes.map((one) => ({ value: one, label: words.scope(one, rows, keep) }))}
+        options={scopes.map((one) => ({ value: one, label: words.scope(one, rows, keep, part) }))}
         onChange={(value) => {
           const picked = PART_SCOPES.find((one) => one === value);
           if (picked !== undefined) onScope(picked);

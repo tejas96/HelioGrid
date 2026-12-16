@@ -43,7 +43,7 @@ export function StudioSteelPartPlace({
       data-part="steel-place"
       aria-live="polite"
     >
-      <ShellGlyph name={placing.copy ? 'copy' : 'plus'} size="md" tone="current" />
+      <ShellGlyph name={placing.copy ? 'copy' : 'post-plus'} size="md" tone="current" />
       <span className="hg-steel-picked-said hg-steel-said-line">
         <b>{placing.copy ? place.copy : place.add}</b>
         {near === null ? null : <small>{near}</small>}
@@ -85,14 +85,16 @@ function OutCard({
       data-wide="true"
       aria-label={title}
     >
-      <div className="hg-panels-head">
-        <span className="hg-panels-names">
-          <span className="hg-panels-title">{title}</span>
-          <span className="hg-panels-line">{line}</span>
-        </span>
-      </div>
-      <div className="hg-panels-foot">
-        <span className="hg-panels-acts">{acts}</span>
+      <div className="hg-panels-page">
+        <div className="hg-panels-head">
+          <span className="hg-panels-names">
+            <span className="hg-panels-title">{title}</span>
+            <span className="hg-panels-line">{line}</span>
+          </span>
+        </div>
+        <div className="hg-panels-foot">
+          <span className="hg-panels-acts">{acts}</span>
+        </div>
       </div>
     </section>
   );

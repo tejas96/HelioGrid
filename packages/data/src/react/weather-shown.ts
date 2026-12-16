@@ -23,7 +23,7 @@ import type {
 } from './weather-view';
 
 /**
- * What each chip of the weather view shows (`T-M05-005`, `W01`–`W10`), read from the server's answer.
+ * What each chip of the weather view shows (`T-M05-005`), read from the server's answer.
  * A fact still being asked stands as coming, so its place waits in grey and fills as it arrives.
  */
 
@@ -34,7 +34,7 @@ const FROM_THE_PACK: ReadonlySet<WeatherFactKey> = new Set([
   'rain_hour',
 ]);
 
-const COMING = { kind: 'coming' } as const;
+const COMING = { kind: 'coming', value: null, said: null } as const;
 
 function readOf<K extends WeatherFactKey>(wire: SiteWeatherWire | null, key: K): WeatherRead<K> {
   if (wire === null) return COMING;
@@ -42,10 +42,11 @@ function readOf<K extends WeatherFactKey>(wire: SiteWeatherWire | null, key: K):
   const fact = wire.facts.find(
     (each): each is Extract<WeatherFact, { readonly key: K }> => each.key === key,
   );
-  if (fact === undefined) return wire.asking ? COMING : { kind: 'unknown', said: null };
+  if (fact === undefined)
+    return wire.asking ? COMING : { kind: 'unknown', value: null, said: null };
   const said = { source: fact.source, at: fact.at, oneSource: fact.oneSource };
   if (fact.value === null) {
-    return wire.asking && !FROM_THE_PACK.has(key) ? COMING : { kind: 'unknown', said };
+    return wire.asking && !FROM_THE_PACK.has(key) ? COMING : { kind: 'unknown', value: null, said };
   }
   return { kind: 'known', value: fact.value as WeatherValue<K>, said };
 }
@@ -173,7 +174,7 @@ export function snowCmOf(read: WeatherRead<'snow'>): number | null {
 }
 
 /**
- * The chips with nothing to show at this place, drawn faint (`W01`: Snow rests at Sangli): snow where
+ * The chips with nothing to show at this place, drawn faint (Snow rests at Sangli): snow where
  * none falls, edges where the market's code names no strip.
  */
 export function restingChipsOf(facts: WeatherFacts, edges: boolean): WeatherChip[] {

@@ -1,12 +1,12 @@
 'use client';
-import { type StudioScreen, typesText } from '@heliogrid/data/react';
+import type { StudioScreen } from '@heliogrid/data/react';
 import { steelBarsNear } from '@heliogrid/data/react/studio';
 import type { GroundPoint } from '@heliogrid/domain';
 import { type PointerEvent, type RefObject, useEffect, useInsertionEffect, useRef } from 'react';
 import type { StudioDrive } from '../components/StudioCameraRig';
-import { keyFieldOf } from './key-field';
+import { keyForScene } from './key-field';
 import { sightThrough } from './map-sights';
-import { type LegPullHeld, legHeld } from './steel-leg-held';
+import { type LegPullHeld, legHeld, onPageAway } from './steel-leg-held';
 
 /**
  * A finger on the picked leg (`T-M05-005`, §13, `M07`, `M16`, `M25`): a press on it takes its line, the
@@ -125,20 +125,17 @@ export function useSteelLegPress(studio: LegStudio, drive: RefObject<StudioDrive
         latest.current.putBack();
         return;
       }
-      if (event.defaultPrevented || typesText(keyFieldOf(event.target))) return;
+      // Enter on a focused *Undo* is Undo's, Delete on a slider's − is the slider's: only a key the
+      // 3D may take acts on the leg.
+      if (!keyForScene(event)) return;
       if (keyActed(event.key, latest.current.studio)) event.preventDefault();
     };
-    // A call, a notice or another app takes the page away: what was pulled goes back.
-    const onAway = () => {
-      if (document.visibilityState === 'hidden' || !document.hasFocus()) latest.current.putBack();
-    };
     window.addEventListener('keydown', onKey, { capture: true });
-    window.addEventListener('blur', onAway);
-    document.addEventListener('visibilitychange', onAway);
+    // A call, a notice or another app takes the page away: what was pulled goes back.
+    const away = onPageAway(() => latest.current.putBack());
     return () => {
       window.removeEventListener('keydown', onKey, { capture: true });
-      window.removeEventListener('blur', onAway);
-      document.removeEventListener('visibilitychange', onAway);
+      away();
     };
   }, []);
 

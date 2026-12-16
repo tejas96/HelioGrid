@@ -26,10 +26,12 @@ export function studioOpenNow(studio: StudioScreen, phone: boolean) {
     panelsOpen:
       studio.panels.footOpen ||
       (phone && studio.panels.besideOpen) ||
-      // A phone's walkway rail line, or the note of what changed while away, each with its act,
-      // holds the foot by itself (§13).
+      // What the Structure step opens at its foot (the card, More, a sheet) stands in the bar's place,
+      // and the bar hides; so does a phone's walkway rail line, or the note of what changed while away.
       (studio.step === 'structure' &&
-        (walkLineAtFoot(studio.steel, phone) || awayAtFoot(studio.steel, phone))) ||
+        (studio.steel.footOpen ||
+          walkLineAtFoot(studio.steel, phone) ||
+          awayAtFoot(studio.steel, phone))) ||
       // A question about steel changed by hand holds the foot in any step (`E33`).
       studio.steelAsk !== null,
   });

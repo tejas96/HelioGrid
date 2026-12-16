@@ -15,9 +15,6 @@ import {
   type StructureFoot,
   type StudioDocument,
   steelFootSlid,
-  steelLegSizedAll,
-  steelLegSizedHere,
-  steelLegSizedRow,
   steelLineAdded,
   steelLineMoved,
   steelLineTakenOut,
@@ -37,10 +34,11 @@ import { linesIn, runAt, tableAxisOf } from './steel-leg-of';
 import { legPlaceOf, placedPick } from './steel-leg-place';
 import { heightReadyOf, type legOffersOf } from './steel-leg-sheets-of';
 import type { SteelLegMoves, SteelLegPull } from './steel-legs-view';
+import { steelPartSized } from './steel-part-sized';
 
 /**
- * The acts on a picked leg (`T-M05-005`, `M06`–`M08`, `M16`, `M17`, `M19`, `M25`): a pull let go, an
- * arrow key, a section, a height, a copy, a new line, one taken out. Each is one change, one Undo step
+ * The acts on a picked leg (`T-M05-005`): a pull let go, an arrow key, a section, a height, a copy, a
+ * new line, one taken out. Each is one change, one Undo step
  * through the step's one commit. Made each render and kept stable by the caller (`useStableMoves`), so
  * each reads the newest state.
  */
@@ -95,19 +93,15 @@ export function steelPartMoves(context: PartMovesContext): SteelLegMoves {
         : steelFootSlid(now, axis.laid, leg(pull), by),
     );
   };
-  /** A section for the legs, as far as the sheet's switch reaches. */
+  /** A section for the picked part, as far as the sheet's switch reaches. */
   const setSize = (size: SteelSize) => {
     const foot = state.foot;
-    const axis = pick === null ? null : laidOf(pick.row);
-    if (!context.editable || foot?.kind !== 'leg' || axis === null) return;
-    if (pick === null || pick.line === null) return;
+    if (!context.editable || foot?.kind !== 'leg' || made === null) return;
     const own = { ...size, setBy: 'person' as const };
-    const at: LegAt = { line: pick.line, end: pick.end ?? 'front', mid: pick.mid };
-    context.commit((now) => {
-      if (foot.scope === 'part') return steelLegSizedHere(now, axis.laid, at, own);
-      if (foot.scope === 'row') return steelLegSizedRow(now, axis.laid.row, own);
-      return steelLegSizedAll(now, axis.laid.row, own);
-    });
+    const { facts } = context;
+    context.commit((now) =>
+      steelPartSized(now, { made, pick: foot.pick, scope: foot.scope, size: own, facts }),
+    );
   };
   return {
     openSheet: (sheet) => {
@@ -131,7 +125,10 @@ export function steelPartMoves(context: PartMovesContext): SteelLegMoves {
       if (!context.editable || foot?.kind !== 'leg' || design === null || made === null) return;
       const ready = heightReadyOf(design, made, foot.pick.row);
       if (ready === null) return;
-      const { rows } = rowsNumberSet(ready, 'low', metres, foot.scope === 'all');
+      // Never under the rule's least the sheet says, unless the row already stands lower.
+      const least = Math.min(context.facts.rules.lowEdgeM, ready.row.low.metres);
+      const to = Math.max(least, metres);
+      const { rows } = rowsNumberSet(ready, 'low', to, foot.scope === 'all');
       if (rows.length === 0) return;
       const ids = new Set(rows.map((row) => row.id));
       // The panels and their steel in one change: no row reads as changed while the steel was away.

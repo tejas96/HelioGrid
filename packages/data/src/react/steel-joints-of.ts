@@ -28,7 +28,7 @@ import {
   spotKindOf,
   type V3,
 } from '@heliogrid/domain/studio-kernel';
-import { steelAskStartsOf } from './steel-card-of';
+import { steelAskStartsOf } from './steel-ask-starts';
 import { steelRowAt } from './steel-number-of';
 import { steelPartAt } from './steel-pick';
 import { STEEL_FEET_CHOICES, type SteelFeetChoice } from './steel-rows-moves-view';
@@ -36,7 +36,7 @@ import { type RowsSource, scopeOf } from './steel-rows-of';
 import type { SteelBoltLine, SteelFeetView, SteelJointView } from './steel-rows-view';
 
 /**
- * What the sheets of a joint and of a leg's feet show (`T-M05-005`, `M11`, `M12`, `M13`, `M20`): each
+ * What the sheets of a joint and of a leg's feet show (`T-M05-005`): each
  * read off the steel the maker made at the part picked, so they say what stands there now.
  */
 
@@ -126,7 +126,7 @@ function throughOf(frame: SteelFrame | undefined, joint: SteelJoint | null) {
   return [parts?.purlin ?? null];
 }
 
-/** The bolts of a joint (`M11`) and the one open (`M20`). */
+/** The bolts of a joint and the one open. */
 export function jointOf(
   { document, made }: RowsSource,
   foot: StructureFoot | null,
@@ -198,7 +198,7 @@ function countOf(made: SteelMade, kind: FootKind) {
   return { feet, kg: kind === 'bolt' ? null : kg };
 }
 
-/** What a leg stands on (`M12`), and on bolts the slab (`M13`). */
+/** What a leg stands on, and on bolts the slab. */
 export function feetOf(
   { document, made, facts }: RowsSource,
   foot: StructureFoot | null,

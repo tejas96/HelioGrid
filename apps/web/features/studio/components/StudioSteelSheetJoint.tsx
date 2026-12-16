@@ -1,10 +1,10 @@
 'use client';
 import type { SteelBoltOpen, SteelJointView } from '@heliogrid/data/react';
 import type { SteelBolt } from '@heliogrid/domain';
-import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { Pressable, ShellGlyph, Slider, useFormat } from '@heliogrid/ui';
+import type { StudioCanvasWords } from '@heliogrid/i18n';
+import { Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
 import type { Ref } from 'react';
+import { StudioSteelAskNumber } from './StudioSteelAskNumber';
 import { SheetChoice, type SheetStudio, StudioSteelSheetFrame } from './StudioSteelSheetFrame';
 
 /** A bolt by its maker's name: `M12 × 30`. Never translated. */
@@ -21,7 +21,6 @@ function BoltOpen({
   studio: SheetStudio;
   words: StudioCanvasWords;
 }) {
-  const t = useTranslate();
   const format = useFormat();
   const own = words.steel.rows.bolt;
   const { moves } = studio.steel.hand;
@@ -56,28 +55,22 @@ function BoltOpen({
           ))}
         </div>
       </div>
-      <div className="hg-sheet-row hg-steel-number" data-open="true">
-        <div className="hg-sheet-row-head">
-          <span className="hg-sheet-row-label">{own.count}</span>
-          <span className="hg-sheet-row-value">
-            <span className="hg-sheet-number-value">{bolt.n}</span>
-          </span>
-        </div>
-        <Slider
-          value={bolt.n}
-          min={1}
-          max={open.most}
-          step={1}
-          label={own.count}
-          labelSpokenOnly
-          format={(n) => String(n)}
-          words={sliderWords(t)}
-          disabled={!editable}
-          onCommit={(n) => {
-            if (n !== bolt.n) set({ n });
-          }}
-        />
-      </div>
+      <StudioSteelAskNumber
+        name={own.count}
+        value={bolt.n}
+        min={1}
+        max={open.most}
+        step={1}
+        unit=""
+        digits={0}
+        shownAs={(n) => format.number(n)}
+        disabled={!editable}
+        typeIt={words.typeIt(own.count)}
+        slideIt={words.slideIt(own.count)}
+        onSet={(n) => {
+          if (n !== bolt.n) set({ n });
+        }}
+      />
       <p className="hg-steel-hand-line">
         {own.torque(bolt.torqueNm === null ? null : format.withUnit(bolt.torqueNm, 'Nm'))}
       </p>
@@ -136,7 +129,7 @@ export function StudioSteelSheetJoint({
             accessibilityLabel={own.change(boltName(line.bolt))}
             onPress={() => moves.openBolt(line.joint)}
           >
-            <ShellGlyph name="bolt" size="md" tone="current" />
+            <ShellGlyph name="nut" size="md" tone="current" />
             <span className="hg-steel-more-said">
               <b>{boltName(line.bolt)}</b>
               <span>{`${own.line(line.joint, line.bolt.n)} · ${own.finish(line.bolt.finish)}`}</span>

@@ -172,8 +172,9 @@ export function StudioSteelWalkHandles({
 type Tap = (x: number, y: number) => void;
 
 /**
- * Where a tap on the map goes in the Structure step: while the walkways are open, a point drawn or a
- * walkway picked; then a bar of the steel within a finger; at rest, a walkway no bar took; then the map.
+ * Where a tap on the map goes in the Structure step: while taps mark a thing of the floor, theirs alone;
+ * while the walkways are open, a point drawn or a walkway picked; then a bar of the steel within a
+ * finger; at rest, a walkway no bar took; then the map.
  */
 export function walkTaps(
   studio: Pick<StudioScreen, 'step' | 'steel'>,
@@ -181,7 +182,9 @@ export function walkTaps(
   sizes: Parameters<typeof steelTapFirst>[0],
   mapTap: Tap,
 ): Tap {
-  const walks: WalksScreen | null = studio.step === 'structure' ? studio.steel.walks : null;
+  const here = studio.step === 'structure';
+  const walks: WalksScreen | null = here ? studio.steel.walks : null;
+  const roofs = here ? studio.steel.roofs : null;
   const tapped = (x: number, y: number) => (heightM: number) =>
     drive.current?.groundAt(x, y, heightM) ?? null;
   const atRest = steelTapFirst(sizes, (x, y) => {
@@ -190,6 +193,8 @@ export function walkTaps(
     mapTap(x, y);
   });
   return (x, y) => {
+    // Taps that mark the floor take every tap while they run, on a roof or not.
+    if (roofs?.tap != null && roofs.moves.tapAt(tapped(x, y))) return;
     if (walks?.open != null && walks.moves.tapAt(tapped(x, y))) return;
     atRest(x, y);
   };

@@ -44,7 +44,7 @@ import { type RowsSource, rowSheetOf, splitOf } from './steel-rows-of';
 
 /**
  * The acts of the changes by hand to a row, a joint, a leg's feet, the floor's fall, a slab joint and a
- * picked part that is no leg (`T-M05-005`, `M09`–`M15`, `M20`, `E03`, `E04`, `E24`, `E29`). Made each
+ * picked part that is no leg (`T-M05-005`). Made each
  * render and kept stable by the caller (`useStableMoves`), so each reads the newest state; each change
  * is one Undo step through the step's one commit.
  */
@@ -64,7 +64,15 @@ export function steelRowMoves(context: {
   readonly light: (table: number | null) => void;
 }): Omit<
   SteelRowsMoves,
-  'openRows' | 'lightRow' | 'pickRows' | 'changeThem' | 'allAutomatic' | 'keepOwn' | 'noSteel'
+  | 'openRows'
+  | 'lightRow'
+  | 'pickRows'
+  | 'changeThem'
+  | 'allAutomatic'
+  | 'keepOwn'
+  | 'noSteel'
+  | 'braceAt'
+  | 'heatGap'
 > {
   const { state, dispatch, editable } = context;
   const foot = state.foot;
@@ -83,9 +91,6 @@ export function steelRowMoves(context: {
     const lead = leadOf(source, foot.row);
     return lead === undefined ? null : [lead];
   };
-  /** The rows a change for every row reaches, by id. */
-  const listed = (document: StudioDocument, to: RowsTo) =>
-    to === 'all' ? (document.steel?.rows ?? []).map((own) => own.row) : to;
   /** Where the joint's or the feet's change goes, by the switch. */
   const partTo = (source: RowsSource): PartTo | null => {
     if (foot?.kind !== 'joint' && foot?.kind !== 'feet') return null;
@@ -140,9 +145,7 @@ export function steelRowMoves(context: {
     braces: (way) =>
       commit((now, source) => {
         const to = rowsTo(source);
-        return to === null
-          ? now
-          : steelBracesSet(now, listed(now, to), way === 'rule' ? null : way);
+        return to === null ? now : steelBracesSet(now, to, way === 'rule' ? null : way);
       }),
     shield: (on) =>
       commit((now, source) => {
@@ -278,8 +281,8 @@ export function steelRowMoves(context: {
     holdPanels: (hold) => commit((now) => steelHoldSet(now, hold)),
     openJointOf: (pick) => dispatch({ type: 'open_joint', pick }),
     openFeetOf: (pick) => dispatch({ type: 'open_feet', pick }),
-    openRod: () => {
-      const id = firstRodOf(context.source().document);
+    openRod: (picked) => {
+      const id = picked ?? firstRodOf(context.source().document);
       if (id !== null) dispatch({ type: 'open_rod', id });
     },
   };

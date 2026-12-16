@@ -245109,6 +245109,13 @@
                               "purlins": {
                                 "type": "number"
                               },
+                              "braces": {
+                                "type": "string",
+                                "enum": [
+                                  "none",
+                                  "every"
+                                ]
+                              },
                               "clampShare": {
                                 "type": "object",
                                 "properties": {
@@ -247553,6 +247560,13 @@
                       "purlins": {
                         "type": "number"
                       },
+                      "braces": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "every"
+                        ]
+                      },
                       "clampShare": {
                         "type": "object",
                         "properties": {
@@ -249590,6 +249604,13 @@
                         },
                         "purlins": {
                           "type": "number"
+                        },
+                        "braces": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "every"
+                          ]
                         },
                         "clampShare": {
                           "type": "object",
@@ -252091,6 +252112,13 @@
                       "purlins": {
                         "type": "number"
                       },
+                      "braces": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "every"
+                        ]
+                      },
                       "clampShare": {
                         "type": "object",
                         "properties": {
@@ -254178,6 +254206,13 @@
                         },
                         "purlins": {
                           "type": "number"
+                        },
+                        "braces": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "every"
+                          ]
                         },
                         "clampShare": {
                           "type": "object",
@@ -263016,6 +263051,13 @@
                                   "purlins": {
                                     "type": "number"
                                   },
+                                  "braces": {
+                                    "type": "string",
+                                    "enum": [
+                                      "none",
+                                      "every"
+                                    ]
+                                  },
                                   "clampShare": {
                                     "type": "object",
                                     "properties": {
@@ -264261,12 +264303,7 @@
                                           {
                                             "type": "string",
                                             "enum": [
-                                              "none"
-                                            ]
-                                          },
-                                          {
-                                            "type": "string",
-                                            "enum": [
+                                              "none",
                                               "every"
                                             ]
                                           }
@@ -265522,6 +265559,14 @@
                                   "restraint": {
                                     "type": "string",
                                     "format": "uuid"
+                                  },
+                                  "wires": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "format": "uuid"
+                                    },
+                                    "maxItems": 19
                                   },
                                   "joins": {
                                     "type": "array",
@@ -269664,6 +269709,13 @@
                                 "purlins": {
                                   "type": "number"
                                 },
+                                "braces": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "every"
+                                  ]
+                                },
                                 "clampShare": {
                                   "type": "object",
                                   "properties": {
@@ -270909,12 +270961,7 @@
                                         {
                                           "type": "string",
                                           "enum": [
-                                            "none"
-                                          ]
-                                        },
-                                        {
-                                          "type": "string",
-                                          "enum": [
+                                            "none",
                                             "every"
                                           ]
                                         }
@@ -272170,6 +272217,14 @@
                                 "restraint": {
                                   "type": "string",
                                   "format": "uuid"
+                                },
+                                "wires": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "maxItems": 19
                                 },
                                 "joins": {
                                   "type": "array",

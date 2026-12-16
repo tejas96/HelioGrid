@@ -24,7 +24,7 @@ import type { SteelPlaced } from './steel-legs-view';
 import { steelRowAt } from './steel-number-of';
 
 /**
- * Where legs a finger places go (`T-M05-005`, `M16`, `M25`): on the table it points at, at the free
+ * Where legs a finger places go (`T-M05-005`): on the table it points at, at the free
  * place nearest along the row — the shortest way first, inside a run, clear of the other lines and of
  * what a foot may not stand on, never on a drain or a tank.
  */

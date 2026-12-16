@@ -5,7 +5,7 @@ import type { Translator } from '../runtime';
 type T = Translator['t'];
 
 /**
- * The weather view of the Structure step (`T-M05-005`, `W01`–`W10`): facts of the place, never a word
+ * The weather view of the Structure step (`T-M05-005`): facts of the place, never a word
  * about the steel; never strong, safe, enough or passed. A figure comes in already in the reader's
  * format with its unit (km/h, mm, °C, km, cm), and a source's name (IMD, IS 875 Part 3) as it is.
  */
@@ -79,11 +79,11 @@ const STORM = {
     id: 'The gust to expect about once in {years} years, in {code}, on {share} of this district.',
   },
   codeBand: /*i18n*/ { id: '{share} of the district has {wind}.' },
-  codeHere: /*i18n*/ { id: 'The gust in {code} here: {wind}.' },
+  codeHere: /*i18n*/ { id: 'The code wind here: {wind}, from {code}.' },
   picks: /*i18n*/ { id: 'Your engineer picks.' },
   either: /*i18n*/ { id: '{low} or {high}' },
   district: /*i18n*/ { id: "Set the site's district" },
-  districtWhy: /*i18n*/ { id: "The code's wind and the earthquake zone are read by district." },
+  districtWhy: /*i18n*/ { id: 'The code wind and the earthquake zone are read by district.' },
   toSite: /*i18n*/ { id: 'Site details' },
   districtUnknown: /*i18n*/ { id: 'Not known for this district: your engineer picks' },
   countryUnknown: /*i18n*/ { id: 'Not known for this country yet' },
@@ -123,10 +123,10 @@ const HEAT = {
   grows: /*i18n*/ { id: 'The longest bar grows {mm} with heat' },
   air: /*i18n*/ { id: 'Coldest {low}, hottest {high}' },
   span: /*i18n*/ {
-    id: 'From the coldest night, {low}, to steel in the summer sun, {sun}: the hottest air, {high}, and 30 more on metal.',
+    id: 'From the coldest night, {low}, to steel in the summer sun, {sun}: the hottest air, {high}, and {more} more on metal.',
   },
   source: /*i18n*/ {
-    id: '{source}, {station}, {km} away. EN 1991-1-5 for the sun; steel grows 0.012 mm a metre for each degree.',
+    id: '{source}, {station}, {km} away. EN 1991-1-5 for the sun; steel grows {grows} a metre for each degree.',
   },
   mark: /*i18n*/ { id: '{length} long, grows {mm}' },
   noStation: /*i18n*/ { id: 'No station within {km} has measured the air.' },
@@ -144,7 +144,7 @@ const SNOW = {
 const ALL = {
   title: /*i18n*/ { id: 'Weather here' },
   sub: /*i18n*/ { id: 'Facts, not a check of the steel. As of {day}' },
-  codeWind: /*i18n*/ { id: 'Wind in the code' },
+  codeWind: /*i18n*/ { id: 'The code wind here' },
   usualWind: /*i18n*/ { id: 'Usual wind' },
   cyclones: /*i18n*/ { id: 'Cyclones within {km}' },
   gust: /*i18n*/ { id: 'Strongest gust' },
@@ -252,9 +252,12 @@ export function studioWeatherWords(t: T) {
     heat: {
       grows: (mm: string) => t(HEAT.grows, { mm }),
       air: (low: string, high: string) => t(HEAT.air, { low, high }),
-      span: (low: string, sun: string, high: string) => t(HEAT.span, { low, sun, high }),
-      source: (source: string, station: string, km: string) =>
-        t(HEAT.source, { source, station, km }),
+      /** `more`: how far metal in the sun stands over the air, already with its unit. */
+      span: (low: string, sun: string, high: string, more: string) =>
+        t(HEAT.span, { low, sun, high, more }),
+      /** `grows`: what a metre of steel grows for each degree, already with its unit. */
+      source: (source: string, station: string, km: string, grows: string) =>
+        t(HEAT.source, { source, station, km, grows }),
       mark: (length: string, mm: string) => t(HEAT.mark, { length, mm }),
       noStation: (km: string) => t(HEAT.noStation, { km }),
       unknown: t(HEAT.unknown),

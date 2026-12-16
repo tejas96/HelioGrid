@@ -49,6 +49,37 @@ function Chips<Value extends string>({
 }
 
 /**
+ * The maker the company typed for this system; while the company's frames are read it says so, and
+ * where they could not be read it asks again: only once they are in does a missing maker say "add one".
+ */
+function MakerRow({ kit, roofs, words }: Pick<KitFacts, 'kit' | 'roofs' | 'words'>) {
+  const maker = words.steel.roofs.sheets.maker;
+  const makers = words.steel.card.makers;
+  const cable = kit.ready === 'cable';
+  const none = cable ? maker.noneCable : maker.noneKit;
+  const said =
+    kit.read === 'loading' ? makers.reading : kit.read === 'failed' ? makers.failed : none;
+  return (
+    <div
+      className="hg-steel-ask-row"
+      aria-busy={kit.read === 'loading'}
+      role={kit.read === 'failed' ? 'alert' : undefined}
+    >
+      <ShellGlyph name={cable ? 'lines' : 'package'} size="md" tone="current" />
+      <span className="hg-steel-more-said">
+        <b>{kit.maker ?? said}</b>
+        {kit.maker === null ? null : <span>{maker.typed(kit.maker)}</span>}
+      </span>
+      {kit.maker === null && kit.read === 'failed' ? (
+        <Button variant="ghost" size="sm" onClick={roofs.makersAgain}>
+          {words.steel.retry}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+/**
  * A maker's system picked on the card (`T-M05-005`, `R16`, `R17`, `R24`): a cable frame asks where its
  * cables pull and whether the roof carries weights, with no answer picked at the start; an in-roof kit
  * says the panels are the roof, and who makes the roof good round them. Only makers the company typed
@@ -80,13 +111,7 @@ export function StudioSteelKit({ card, kit, moves, roofs, words, footRef }: KitF
           </IconButton>
         </div>
         <div className="hg-steel-ask-body">
-          <div className="hg-steel-ask-row">
-            <ShellGlyph name={cable ? 'lines' : 'layers'} size="md" tone="current" />
-            <span className="hg-steel-more-said">
-              <b>{kit.maker === null ? (cable ? maker.noneCable : maker.noneKit) : kit.maker}</b>
-              {kit.maker === null ? null : <span>{maker.typed(kit.maker)}</span>}
-            </span>
-          </div>
+          <MakerRow kit={kit} roofs={roofs} words={words} />
           <Button variant="ghost" size="md" onClick={() => roofs.openMaker(kit.ready)}>
             {maker.title}
           </Button>

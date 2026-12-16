@@ -58,6 +58,7 @@ import './studio-panels-add.css';
 import './studio-panels-safety.css';
 import './studio-steel.css';
 import './studio-steel-card.css';
+import './studio-steel-change.css';
 import './studio-steel-roofs.css';
 import './studio-steel-bar.css';
 import './studio-steel-marks.css';

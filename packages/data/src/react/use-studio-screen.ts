@@ -271,7 +271,7 @@ export function useStudioScreen(designId: string, formats: FormatPack): StudioSc
     ...shade,
     editing,
     saving,
-    ...{ designFull: full, steelAsk },
+    ...{ designFull: full, steelAsk, objectsFeet: later.objectsFeet },
     // A save in flight is unsent too: leaving now would lose it.
     unsent: saving.kind === 'offline' || saving.kind === 'failed' || saving.kind === 'saving',
     units,

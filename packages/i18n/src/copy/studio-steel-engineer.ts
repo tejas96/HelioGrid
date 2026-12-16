@@ -7,7 +7,7 @@ import { STRUCTURE_DISCLAIMER } from './structure-disclaimer';
 type T = Translator['t'];
 
 /**
- * The list an engineer checks (`T-M05-005`, `E25`): each line a fact and, under it, where it comes
+ * The list an engineer checks (`T-M05-005`): each line a fact and, under it, where it comes
  * from. A figure comes in the reader's format with its unit; a code's name, a maker's and a section's
  * are shown as written. Nothing says safe, strong, enough or passed.
  */
@@ -31,7 +31,7 @@ const LIST = {
   startsCount: /*i18n*/ {
     id: '{count, plural, one {# start value nobody changed} other {# start values nobody changed}}',
   },
-  startsFrom: /*i18n*/ { id: 'Ours and the market’s start values: ours, confirm' },
+  startsFrom: /*i18n*/ { id: 'HelioGrid’s own and the market’s start values: check each' },
   torque: /*i18n*/ { id: '{nm} Nm' },
   noneUnknown: /*i18n*/ { id: 'Not known' },
   factFrom: /*i18n*/ { id: '{source}, read {day}' },
@@ -87,7 +87,7 @@ const NOTE = {
 } as const;
 
 const PLACE = {
-  codeWind: /*i18n*/ { id: 'Wind in the code: {wind}' },
+  codeWind: /*i18n*/ { id: 'The code wind here: {wind}' },
   codeWindFrom: /*i18n*/ { id: '{code}, table of {version}' },
   cyclones: /*i18n*/ {
     id: '{count, plural, =0 {No cyclone passed within 100 km} one {# cyclone passed within 100 km} other {# cyclones passed within 100 km}}',
@@ -103,6 +103,18 @@ const PLACE = {
   quake: /*i18n*/ { id: 'Earthquake zone {zone}' },
   quakeLoose: /*i18n*/ { id: 'Earthquake zone {zone}: loose weights can slide' },
   codeKnown: /*i18n*/ { id: 'Not known for this place' },
+  coming: /*i18n*/ { id: 'Not read yet' },
+  weatherFailed: /*i18n*/ { id: 'The weather of the place could not be read.' },
+} as const;
+
+const WALKS = {
+  group: /*i18n*/ { id: 'Walkways' },
+  walk: /*i18n*/ { id: 'Walkway {number}: {kg}' },
+  legs: /*i18n*/ {
+    id: '{count, plural, one {On # leg, {kg} on it} other {On # legs, {kg} on each}}',
+  },
+  noLegs: /*i18n*/ { id: 'On the roof: no leg carries it' },
+  person: /*i18n*/ { id: 'A person stands on it: the app does not check that weight' },
 } as const;
 
 const WEIGHT = {
@@ -113,6 +125,7 @@ const WEIGHT = {
   load: /*i18n*/ { id: 'Up to {kg} on a square metre' },
   loadFrom: /*i18n*/ { id: 'Panels and steel on the roof they cover, no wind counted' },
   panelKg: /*i18n*/ { id: 'A panel with no weight on its sheet is left out' },
+  notMade: /*i18n*/ { id: 'The steel is not made yet, so its weight waits' },
 } as const;
 
 type ExtraNote = Exclude<EngineerNote, SteelCardNote>;
@@ -207,11 +220,24 @@ export function studioSteelEngineerWords(t: T) {
     factoryFrom: t(PLACE.factoryFrom),
     quake: (zone: string, loose: boolean) => t(loose ? PLACE.quakeLoose : PLACE.quake, { zone }),
     notKnownHere: t(PLACE.codeKnown),
+    /** A fact of the place still asked, or asked again after it could not be read. */
+    coming: t(PLACE.coming),
+    weatherFailed: t(PLACE.weatherFailed),
+    walks: {
+      group: t(WALKS.group),
+      /** "Walkway 2: 84 kg": `kg` already in the reader's format. */
+      walk: (number: number, kg: string) => t(WALKS.walk, { number, kg }),
+      /** The legs that carry it and the kilos on each; none, it stands on the roof. */
+      legs: (count: number, kg: string | null) =>
+        count === 0 || kg === null ? t(WALKS.noLegs) : t(WALKS.legs, { count, kg }),
+      person: t(WALKS.person),
+    },
     foot: (kg: string) => t(WEIGHT.foot, { kg }),
     footFrom: (count: number) => t(WEIGHT.footFrom, { count }),
     load: (kg: string) => t(WEIGHT.load, { kg }),
     loadFrom: t(WEIGHT.loadFrom),
     panelKg: t(WEIGHT.panelKg),
+    notMade: t(WEIGHT.notMade),
     disclaimer: t(LIST.disclaimer),
   };
 }

@@ -12,25 +12,27 @@ import type {
 import type { Translator } from '../runtime';
 import { roofNameWord } from './studio-roof-kinds';
 import { roofMaterialWord } from './studio-roof-list';
+import { KIT_FRAME } from './studio-steel-kits';
 import { studioSteelSheetsWords } from './studio-steel-sheets';
 
 type T = Translator['t'];
 
 /**
- * The Structure step's card on every roof (`T-M05-005`, §8, §13, `R01`–`R24`): each roof frame's name,
- * the honest words on its tile, why one stands grey, the questions that come first, a roof that takes
- * no steel, and the yes. Never strong, safe, enough or passed; MNRE, mm and kg are never translated.
+ * The Structure step's card on every roof (`T-M05-005`): each roof frame's name, the honest words on
+ * its tile, why one stands grey, the questions that come first, a roof that takes no steel, and the
+ * yes. Never strong, safe, enough or passed; MNRE, mm and kg are never translated.
  */
 
+/** A frame's name is a name, never a phrase: it stands alone on a tile and inside "Use {frame}". */
 const FRAME: Readonly<Record<Exclude<RoofFrame, 'long_rail'>, { id: string }>> = {
   short_rail: /*i18n*/ { id: 'Short rails' },
   hook: /*i18n*/ { id: 'Hooks under the tiles' },
   clamp: /*i18n*/ { id: 'Clamps on the seams' },
   flashed: /*i18n*/ { id: 'Flashed feet' },
-  railless: /*i18n*/ { id: 'No rails' },
-  cable: /*i18n*/ { id: 'A cable frame' },
-  in_roof: /*i18n*/ { id: 'In-roof kit' },
-  pergola: /*i18n*/ { id: 'Pergola' },
+  railless: KIT_FRAME.railless,
+  cable: KIT_FRAME.cable,
+  in_roof: KIT_FRAME.in_roof,
+  pergola: KIT_FRAME.pergola,
 };
 
 /** Long rails stand on what the roof gives: a sheet's purlins, a cover's sealed posts, else hanger bolts. */
@@ -157,9 +159,9 @@ const CARD = {
   useKit: /*i18n*/ { id: 'Use the in-roof kit' },
   useBoth: /*i18n*/ { id: 'Use both' },
   useAll: /*i18n*/ { id: 'Use all {count}' },
-  useFor: /*i18n*/ { id: 'Use it for the {roof}' },
+  /** `roof` is the roof's material, as the card's own lines name each kind of roof. */
+  useFor: /*i18n*/ { id: 'Use it for {roof}' },
   turn: /*i18n*/ { id: 'Turn them in Panels' },
-  turnLine: /*i18n*/ { id: 'Rail-less needs the panels turned: now {panels}, {kwp}.' },
   turnNone: /*i18n*/ { id: 'Nothing turns before your yes.' },
   noHole: /*i18n*/ { id: 'No hole' },
   brackets: /*i18n*/ { id: 'Brackets on the ribs' },
@@ -210,8 +212,8 @@ export function studioSteelRoofsWords(t: T) {
     purlinsTaken: (value: string) => t(ASK_SAID.purlinsTaken, { value }),
     noneTitle: (none: ReadyNone) => t(NONE[none].title),
     noneWhy: (none: ReadyNone) => t(NONE[none].why),
-    /** "RCC: C section". */
-    line: (roof: TranslatedText, frame: TranslatedText) => t(CARD.line, { roof, frame }),
+    /** "RCC: C section"; a company frame by its name as typed. */
+    line: (roof: TranslatedText, frame: TranslatedText | string) => t(CARD.line, { roof, frame }),
     /** "20 panels, 30 legs, 366 kg": legs and kg already in the reader's words. */
     lineFigures: (panels: number, legs: string, kg: string) =>
       t(CARD.lineFigures, { count: panels, legs, kg }),
@@ -224,8 +226,6 @@ export function studioSteelRoofsWords(t: T) {
     yesAll: (count: number) => (count === 2 ? t(CARD.useBoth) : t(CARD.useAll, { count })),
     yesFor: (on: RoofMaterial) => t(CARD.useFor, { roof: material(on) }),
     turn: t(CARD.turn),
-    /** `panels` and `kwp` already in the reader's words. */
-    turnLine: (panels: string, kwp: string) => t(CARD.turnLine, { panels, kwp }),
     turnNone: t(CARD.turnNone),
     noHole: t(CARD.noHole),
     brackets: t(CARD.brackets),

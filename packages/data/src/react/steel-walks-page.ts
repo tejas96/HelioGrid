@@ -15,7 +15,7 @@ import { floorUpAt } from './steel-walks-site-of';
 import type { WalksLine, WalksSheet } from './steel-walks-view';
 
 /**
- * What the walkways keep on the page (`T-M05-005`, §7.6): the sheet open, the ticks, a walkway being drawn,
+ * What the walkways keep on the page (`T-M05-005`): the sheet open, the ticks, a walkway being drawn,
  * the point in hand; and what their acts read of the studio. Nothing here is saved.
  */
 
@@ -32,7 +32,8 @@ export interface WalksPage {
   readonly pulling: { readonly index: number; readonly to: GroundPoint } | null;
   readonly splitting: boolean;
   readonly declined: boolean;
-  readonly hidden: string | null;
+  /** The lines × put away, each by its walkway and side: the next one still shows. */
+  readonly hidden: ReadonlySet<string>;
 }
 
 export const WALKS_PAGE_START: WalksPage = {
@@ -45,12 +46,14 @@ export const WALKS_PAGE_START: WalksPage = {
   pulling: null,
   splitting: false,
   declined: false,
-  hidden: null,
+  hidden: new Set(),
 };
 
 export interface WalksMovesContext {
   readonly page: WalksPage;
   readonly set: (change: (page: WalksPage) => WalksPage) => void;
+  /** The point in hand as the last pointer move left it: a let-go reads it, never a render behind. */
+  readonly pulled: { current: WalksPage['pulling'] };
   readonly dispatch: (event: SteelStepEvent) => void;
   readonly commit: PanelsCommit;
   readonly document: StudioDocument | null;

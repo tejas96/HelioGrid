@@ -9,10 +9,10 @@ import type {
 } from '@heliogrid/domain';
 
 /**
- * A company's own frames in the Structure step (`T-M05-005`, `E20`, `E21`, `E37`): More → *Your own
- * frames* lists the design's frames and the company's; a company frame opens with this roof's facts
- * beside its signed limits; *Keep this frame* keeps a design's frame as the company's with who signed
- * it; *Use it* puts the company's frame under the design's rows, one Undo step.
+ * A company's own frames in the Structure step (`T-M05-005`): More → *Your own frames* lists the
+ * design's frames and the company's; a company frame opens with this roof's facts beside its signed
+ * limits; *Keep this frame* keeps a design's frame as the company's with who signed it; *Use it* puts
+ * the company's frame under the design's rows, one Undo step.
  */
 
 /** A frame of the design, as the list names it. */
@@ -49,11 +49,11 @@ export interface OwnFrameShown {
 /** What stands in the frames' sheet. */
 export type FramesPage =
   | { readonly kind: 'list' }
-  /** A company frame, its limits beside this roof (`E20`). */
+  /** A company frame, its limits beside this roof. */
   | { readonly kind: 'frame'; readonly id: string }
-  /** A design's frame kept as the company's (`E21`). */
+  /** A design's frame kept as the company's. */
   | { readonly kind: 'keep'; readonly frame: SteelFrameId }
-  /** Who signed a company frame, and up to what (`E21`). */
+  /** Who signed a company frame, and up to what. */
   | { readonly kind: 'sign'; readonly id: string }
   /** Twelve frames stand: one gives its place, the least used first. */
   | { readonly kind: 'full'; readonly id: string; readonly frames: readonly SteelFrameId[] }
@@ -92,7 +92,11 @@ export interface FramesScreen {
   readonly editable: boolean;
   /** A send is out: the sheet's buttons wait. */
   readonly sending: boolean;
-  /** What the last send met; `null` with nothing to say. */
-  readonly said: 'failed' | 'conflict' | 'signed' | 'no_rows' | null;
+  /**
+   * What the last send met; `null` with nothing to say. `gone`: the frame is no longer in this design
+   * (or no longer listed), so nothing was sent; `unlinked`: the company kept it, but this design could
+   * not take the link (full, a question waiting) — *Keep* again would make a second one.
+   */
+  readonly said: 'failed' | 'conflict' | 'signed' | 'no_rows' | 'gone' | 'unlinked' | null;
   readonly moves: FramesMoves;
 }

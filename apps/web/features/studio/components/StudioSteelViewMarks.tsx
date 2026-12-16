@@ -10,6 +10,7 @@ import { useMemo, useRef } from 'react';
 import { type Camera, type Group, type Matrix4, Vector3 } from 'three';
 import type { ChromeRoom } from '../hooks/use-chrome-room';
 import { lengthLook } from './StudioObjectMarks';
+import { sceneAt } from './scene-point';
 import type { SteelInScene } from './steel-in-scene';
 
 /**
@@ -31,7 +32,7 @@ const PRIO = { start: 1, along: 2, in: 2, on: 2, diagonal: 3, leg: 6 } as const;
 type Words = StudioCanvasWords['steel']['views'];
 type At = readonly [number, number, number];
 
-const sceneOf = (p: SteelPoint, lift = LIFT_M): At => [p.east, p.upM + lift, -p.north];
+const sceneOf = (p: SteelPoint, lift = LIFT_M): At => sceneAt(p.east, p.north, p.upM + lift);
 const middleOf = (a: SteelPoint, b: SteelPoint): SteelPoint => ({
   east: (a.east + b.east) / 2,
   north: (a.north + b.north) / 2,

@@ -115,6 +115,23 @@
   background: var(--accent-subtle);
 }
 
+/* A walkway put off with Not now waits under its row: one quiet line and its way back. */
+.hg-steel-hand-later {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-block-size: var(--touch-min);
+  padding-inline-start: var(--sp-6);
+  font-size: var(--fs-caption);
+  color: var(--text-secondary);
+  border-block-end: var(--hg-studio-line) solid var(--line-soft);
+}
+
+.hg-steel-hand-later > span {
+  flex: 1;
+  min-inline-size: 0;
+}
+
 .hg-steel-hand-line-press {
   display: flex;
   flex: 1;
@@ -154,10 +171,9 @@
 }
 
 /* The card opened on steel that stands (`M18`): keep the rows changed, or no steel. */
-.hg-steel-hand-change {
+.hg-steel-hand-keep {
   display: flex;
-  flex-wrap: wrap;
+  flex: 1;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-2);
+  min-inline-size: 0;
 }

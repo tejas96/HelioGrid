@@ -8,6 +8,7 @@ import {
   type SteelLine,
   type SteelOnLine,
 } from './steel';
+import { toMm } from './steel-edit';
 import {
   idsFrom,
   type LegAt,
@@ -16,25 +17,25 @@ import {
   linesChanged,
   linesSorted,
   type SteelRowLines,
-  toMm,
   type Written,
 } from './steel-edit-lines';
+import type { LegBayRule, LegOutRefused } from './steel-foot';
 
 export { type LegAt, LINE_GAP_LEAST_M, type SteelRowLines } from './steel-edit-lines';
 
 /**
- * A person's changes to the legs of a row (`T-M05-005`, §5, `M07`, `M16`, `M17`, `M25`): pull a line
+ * A person's changes to the legs of a row (`T-M05-005`): pull a line
  * along the row, slide one foot along its rafter, put a line in, copy one, take one out. Each act
  * writes the row's lines down first (`steel-edit-lines.ts`), and is a whole new document, one Undo step
  * through the step's one commit; the same document where nothing changes.
  */
 
-/** An arrow key moves a picked leg this far, and with Shift this far (§13). */
+/** An arrow key moves a picked leg this far, and with Shift this far. */
 export const LEG_NUDGE_M = 0.05;
 export const LEG_NUDGE_FINE_M = 0.01;
 
 /**
- * A line pulled along the row (`M07`): both its legs and its rafter go. It stops short of its
+ * A line pulled along the row: both its legs and its rafter go. It stops short of its
  * neighbours, so lines keep their order.
  */
 export function steelLineMoved(
@@ -84,7 +85,7 @@ function slid(line: SteelLine, end: LegEnd, mid: number, slide: number): SteelLi
   };
 }
 
-/** One foot slid along its rafter (`M07`): front or back, the others stay. A top leg stays put. */
+/** One foot slid along its rafter: front or back, the others stay. A top leg stays put. */
 export function steelFootSlid(
   document: StudioDocument,
   laid: SteelRowLines,
@@ -129,7 +130,7 @@ function withCopies(hand: Written, from: PartId, to: PartId): Written {
 }
 
 /**
- * A new line where a person put it (`M16`), or a copy of one (`M25`): the copy takes the line's slides
+ * A new line where a person put it, or a copy of one: the copy takes the line's slides
  * and every size, foot and bolt a hand gave it. Refused where it would stand on another line, or past
  * the most lines or ids a row holds.
  */
@@ -159,22 +160,8 @@ export function steelLineAdded(
   });
 }
 
-/** Why a line may not be taken out: it ends its run, or the bay left would pass the longest a bay spans. */
-export type LegOutRefused = 'end' | 'too_long';
-
-/** A rule-book line a bay passes: the row's own spacing at most, or the one past which a sag rod is asked. */
-export interface LegBayRule {
-  readonly rule: 'span' | 'sag_rod';
-  readonly ruleM: number;
-}
-
-/** What the step says of a leg taken out (`M17`): the bay it left and the line that bay passes, or why it stays. */
-export type LegOutSaid =
-  | { readonly kind: 'out'; readonly bayM: number; readonly rule: LegBayRule }
-  | { readonly kind: 'stays'; readonly why: LegOutRefused };
-
 /**
- * Whether a line of a run may go (`M17`): an end line never does, since its bars would hang a whole
+ * Whether a line of a run may go: an end line never does, since its bars would hang a whole
  * bay past the last leg; a middle one does while the bay it leaves stays inside what any frame spans.
  */
 export function legOutRefusedOf(run: readonly number[], index: number): LegOutRefused | null {
@@ -190,7 +177,7 @@ export function legBayRuleOf(bayM: number, spanM: number, sagRodM: number): LegB
 }
 
 /**
- * A line taken out (`M17`), with every change a hand made that names it: its sizes, feet, bolts,
+ * A line taken out, with every change a hand made that names it: its sizes, feet, bolts,
  * braces, beams and sag rods. The ids it had are never given again.
  */
 export function steelLineTakenOut(

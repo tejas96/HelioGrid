@@ -54,6 +54,10 @@ export type SteelReady = Stored<(typeof STEEL_READY)[number]>;
 export const STEEL_HOLDS = ['clamps', 'bolts'] as const;
 export type SteelHold = (typeof STEEL_HOLDS)[number];
 
+/** A word for every brace of a row at once: none, or one in every bay. */
+export const STEEL_BRACES_WORDS = ['none', 'every'] as const;
+export type SteelBracesWord = (typeof STEEL_BRACES_WORDS)[number];
+
 /** The parts a frame names a size for. */
 export const STEEL_FRAME_PARTS = ['leg', 'rafter', 'purlin', 'brace', 'rail'] as const;
 export type SteelFramePart = (typeof STEEL_FRAME_PARTS)[number];
@@ -235,6 +239,11 @@ export interface SteelFrame {
   readonly endM?: SetMetres;
   /** Purlins under one tier of panels. */
   readonly purlins: SteelPurlinCount;
+  /**
+   * *All rows* said of the braces: none, or in every bay; absent, the maker's own rule. A row's own
+   * word wins over it.
+   */
+  readonly braces?: SteelBracesWord;
   /** Where the purlins hold the panel, as a share of its length. */
   readonly clampShare: SetShare;
   /**

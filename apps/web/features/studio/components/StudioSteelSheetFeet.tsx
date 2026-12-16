@@ -6,10 +6,10 @@ import {
   type SteelFeetView,
 } from '@heliogrid/data/react';
 import { type MeasurementSystem, STEEL_SLAB_MM } from '@heliogrid/domain';
-import { type StudioCanvasWords, sliderWords } from '@heliogrid/i18n';
-import { useTranslate } from '@heliogrid/i18n/react';
-import { Button, SegmentedControl, ShellGlyph, Slider, Switch, useFormat } from '@heliogrid/ui';
+import type { StudioCanvasWords } from '@heliogrid/i18n';
+import { Button, SegmentedControl, ShellGlyph, Switch, useFormat } from '@heliogrid/ui';
 import type { Ref } from 'react';
+import { StudioSteelAskNumber } from './StudioSteelAskNumber';
 import { SheetChoice, type SheetStudio, StudioSteelSheetFrame } from './StudioSteelSheetFrame';
 
 /** The slab's picture: its room, the margin round the drawing, and the slab's edge, in its own units. */
@@ -105,12 +105,13 @@ function Slab({
   slab,
   studio,
   words,
+  ask,
 }: {
   slab: NonNullable<SteelFeetView['slab']>;
   studio: SheetStudio;
   words: StudioCanvasWords['steel']['rows']['feet'];
+  ask: Pick<StudioCanvasWords, 'typeIt' | 'slideIt'>;
 }) {
-  const t = useTranslate();
   const format = useFormat();
   const { moves } = studio.steel.hand;
   const editable = studio.editing.kind === 'editor';
@@ -127,29 +128,24 @@ function Slab({
         <ShellGlyph name="alert-triangle" size="sm" tone="current" />
         {words.depth(mm(slab.depthMm), format.withUnit(slab.sharePct, '%'))}
       </p>
-      <div className="hg-sheet-row hg-steel-number" data-open="true">
-        <div className="hg-sheet-row-head">
-          <span className="hg-sheet-row-label">{words.thickness}</span>
-          <span className="hg-sheet-row-value">
-            <span className="hg-sheet-number-value">{mm(thick)}</span>
-          </span>
-        </div>
-        <Slider
-          value={thick}
-          min={STEEL_SLAB_MM.min}
-          max={STEEL_SLAB_MM.max}
-          step={SLAB_STEP_MM}
-          label={words.thickness}
-          labelSpokenOnly
-          format={mm}
-          words={sliderWords(t)}
-          disabled={!editable}
-          onCommit={(value) => moves.slab(value)}
-        />
-        {slab.mm === null ? (
-          <span className="hg-steel-number-range">{words.notSaid(mm(slab.startMm))}</span>
-        ) : null}
-      </div>
+      <StudioSteelAskNumber
+        name={words.thickness}
+        value={thick}
+        min={STEEL_SLAB_MM.min}
+        max={STEEL_SLAB_MM.max}
+        step={SLAB_STEP_MM}
+        unit="mm"
+        digits={0}
+        mark={slab.startMm}
+        shownAs={mm}
+        disabled={!editable}
+        typeIt={ask.typeIt(words.thickness)}
+        slideIt={ask.slideIt(words.thickness)}
+        onSet={(value) => moves.slab(value)}
+      />
+      {slab.mm === null ? (
+        <span className="hg-steel-number-range">{words.notSaid(mm(slab.startMm))}</span>
+      ) : null}
       <Switch
         checked={slab.has !== null}
         label={words.cables}
@@ -235,7 +231,9 @@ export function StudioSteelSheetFeet({
       {kind === 'block' || kind === 'tied' ? (
         <Blocks feet={feet} kind={kind} studio={studio} words={own} />
       ) : null}
-      {feet.slab === null ? null : <Slab slab={feet.slab} studio={studio} words={own} />}
+      {feet.slab === null ? null : (
+        <Slab slab={feet.slab} studio={studio} words={own} ask={words} />
+      )}
     </StudioSteelSheetFrame>
   );
 }

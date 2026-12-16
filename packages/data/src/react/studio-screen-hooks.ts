@@ -13,6 +13,7 @@ export type {
 } from './lidar-view';
 export type { LineUpMoves, LineUpScreen } from './line-up-view';
 export type { MeasureDrawn, MeasureMoves, MeasureScreen } from './measure-view';
+export type { ObjectsFeetView } from './objects-feet-view';
 export { objectsEnterOf } from './objects-keys';
 export { objectGapSlide, objectGapTyped, objectNumberTyped } from './objects-lengths';
 export type { FoundCounts, ObjectsNote } from './objects-note-view';
@@ -118,7 +119,14 @@ export type { GroundSpan, HeightLayer } from './site-layer';
 export { useStableMoves } from './stable-moves';
 export type { SteadyStudio, SunlessStudio } from './steady-studio';
 export { STUDIO_HELD_FIELDS, useSteadyStudio, useSunlessStudio } from './steady-studio';
-export type { FloatList, SpotFamily, SteelDrawn, SteelPartsDrawn } from './steel-drawn';
+export type {
+  FloatList,
+  SpotFamily,
+  SteelDrawn,
+  SteelFallDrawn,
+  SteelPartsDrawn,
+  SteelRodDrawn,
+} from './steel-drawn';
 export type {
   EngineerPlace,
   EngineerScreen,
@@ -134,7 +142,7 @@ export type {
   FrameTyped,
   OwnFrameShown,
 } from './steel-frames-view';
-export type { SteelLostAsk } from './steel-held';
+export type { SteelHeldAsk, SteelLostAsk, SteelWalkAsk } from './steel-held';
 export type * from './steel-legs-view';
 export { type SteelLengthTyping, steelLengthTypingOf } from './steel-length-typing';
 export {
@@ -145,6 +153,7 @@ export {
   steelSizesLaid,
 } from './steel-marks-laid';
 export { steelPlanLaid } from './steel-plan-laid';
+export type { SteelRailsView } from './steel-rails-view';
 export type * from './steel-roofs-view';
 export * from './steel-rows-moves-view';
 export * from './steel-rows-view';
@@ -171,6 +180,7 @@ export type {
   SteelSizesView,
   WorldPoint,
 } from './steel-sizes-view';
+export type { SteelTapView } from './steel-taps-view';
 export type {
   SteelBuildView,
   SteelCamera,

@@ -14,7 +14,7 @@ import type { PanelsDrawn } from './panels-drawn';
 import type { ChangeAt, PanelsScreen } from './panels-screen-view';
 import { panelsDrawnOf, rowsHeldStanding, rowsStanding, withCuts } from './panels-shown';
 import { usePanelCheck } from './use-panel-check';
-import { usePanelDesign } from './use-panel-design';
+import { type PanelGround, usePanelDesign } from './use-panel-design';
 import { usePanelsStep } from './use-panels-step';
 import type { StepsInHand } from './use-step-in-hand';
 import { useSunYield } from './use-sun-yield';
@@ -46,13 +46,21 @@ export function useStudioPanels(input: {
   readonly leadsBack: boolean;
   readonly changeAt: (at: ChangeAt) => void;
   readonly comeBack: () => void;
-}): { readonly screen: PanelsScreen; readonly drawn: PanelsDrawn } {
+}): {
+  readonly screen: PanelsScreen;
+  readonly drawn: PanelsDrawn;
+  /** What the panels' layout stands on, in the Panels and Structure steps; `null` while it is read. */
+  readonly ground: PanelGround | null;
+} {
   const { document, shown, scene, formats, steps, opened } = input;
   const here = steps.step === 'panels';
   const roofStands = (document?.roofs.length ?? 0) > 0;
   const sun = useSunYield(input.designId, roofStands);
+  // The Structure step reads the same ground: rail-less turns the panels with this step's own layout.
+  const grounded = here || steps.step === 'structure';
   const ground = usePanelDesign({
-    ...{ here, document, facts: input.facts, formats, pin: input.pin, site: input.site, sun },
+    ...{ here: grounded, document, facts: input.facts, formats, pin: input.pin, site: input.site },
+    sun,
   });
   const latitude = input.pin?.latitude ?? 0;
   const faults = usePanelCheck({ document, facts: input.facts, panel: formats.panels, latitude });
@@ -103,5 +111,5 @@ export function useStudioPanels(input: {
     const [row = hand.row] = withCuts([hand.row], faults);
     return { ...steady, hand: { ...hand, row } };
   }, [steady, hand, faults]);
-  return { screen, drawn };
+  return { screen, drawn, ground };
 }

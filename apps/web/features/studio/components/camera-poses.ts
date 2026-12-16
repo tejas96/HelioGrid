@@ -33,9 +33,15 @@ export interface SceneFit extends GroundBox {
    * its own, because the picker and the card leave a low, wide room.
    */
   readonly close?: boolean;
-  /** How far under `upM` the lowest of the roofs framed has its top: seen from the side it shows lower. */
+  /**
+   * How far under `upM` the lowest of the roofs framed has its top — in the Structure step, the
+   * building's foot: seen from the side it shows lower.
+   */
   readonly dropM?: number;
-  /** Each corner of those roofs, at its roof's top: an upright window, which has no width to spare, fits them. */
+  /**
+   * Each corner of those roofs, at its roof's top — in the Structure step at its foot too, and round
+   * each row's panels: an upright window, which has no width to spare, fits them.
+   */
   readonly tops?: readonly RoofTop[];
 }
 
@@ -117,7 +123,12 @@ const CLOSE_ROOM_PX = 144;
 
 interface CloseRoom {
   readonly size: { readonly width: number; readonly height: number };
-  readonly free: { readonly top: number; readonly bottom: number; readonly start: number };
+  readonly free: {
+    readonly top: number;
+    readonly bottom: number;
+    readonly start: number;
+    readonly end: number;
+  };
 }
 
 /** The room between the roofs' corners and an upright window's sides, in CSS pixels. */
@@ -134,7 +145,7 @@ function topsDistance(
   const { east, north, upM } = fitMiddle(fit);
   const perPixel = (2 * Math.tan((fieldOfView() / 2) * RADIANS)) / size.height;
   const half = (px: number) => (Math.max(CLOSE_ROOM_PX, px) / 2 - TOPS_ROOM_PX) * perPixel;
-  const across = half(size.width - free.start);
+  const across = half(size.width - free.start - free.end);
   const along = half(size.height - free.top - free.bottom);
   const [c, s] = [Math.cos(turn), Math.sin(turn)];
   return Math.max(
@@ -164,7 +175,8 @@ export function poseOf(view: StudioView, room: CloseRoom, fit: SceneFit | null) 
   if (view === 'top' || fit === null || tops.length === 0 || !isUpright(room.size)) {
     return POSE[view];
   }
-  const tilt = VIEW_TILT_PANELS;
+  // The steel stands under the panels: from as steep as the Panels step looks, a phone sees no bar of it.
+  const tilt = fit.steel === true ? VIEW_TILT_3D : VIEW_TILT_PANELS;
   const turns = Array.from({ length: 2 * TURN_MOST + 1 }, (_, i) => (i - TURN_MOST) * RADIANS);
   const far = turns.map((turn) => topsDistance(room, fit, tops, turn, tilt));
   return { tilt, turn: turns[far.indexOf(Math.min(...far))] ?? TURN_3D };
@@ -173,11 +185,12 @@ export function poseOf(view: StudioView, room: CloseRoom, fit: SceneFit | null) 
 /**
  * How far the camera stands for the roofs to fill the room the bars leave free (`SceneFit.close`),
  * turned by `turn` from north up and tilted by `tilt`: tilted, the ground's depth shows shorter, and a
- * lower roof stands under the top one.
+ * lower roof stands under the top one. The Structure step's whole building, walls and steel, is fitted
+ * corner by corner in any window: a box seen from the side would cut its walls.
  */
 export function closeDistance(room: CloseRoom, fit: SceneFit, turn: number, tilt: number): number {
   const { size, free } = room;
-  if (fit.tops !== undefined && isUpright(size)) {
+  if (fit.tops !== undefined && (isUpright(size) || fit.steel === true)) {
     return topsDistance(room, fit, fit.tops, turn, tilt);
   }
   const [east, north] = [fit.east - fit.west, fit.north - fit.south];
@@ -185,7 +198,7 @@ export function closeDistance(room: CloseRoom, fit: SceneFit, turn: number, tilt
   const across = east * c + north * s;
   const deep = (east * s + north * c) * Math.cos(tilt) + (fit.dropM ?? 0) * Math.sin(tilt);
   const freeHeight = Math.max(CLOSE_ROOM_PX, size.height - free.top - free.bottom);
-  const freeWidth = Math.max(CLOSE_ROOM_PX, size.width - free.start);
+  const freeWidth = Math.max(CLOSE_ROOM_PX, size.width - free.start - free.end);
   const perMetre = Math.max(deep / freeHeight, across / freeWidth);
   const shown = (perMetre * size.height * FIT_ROOM_CLOSE) / 2;
   return shown / Math.tan((fieldOfView() / 2) * RADIANS);

@@ -3,6 +3,7 @@ import type { SteadyStudio, SteelBarView, SteelPlace } from '@heliogrid/data/rea
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, Pressable, ShellGlyph, type ShellGlyphName, useFormat } from '@heliogrid/ui';
 import type { ReactNode } from 'react';
+import { useFlashOn } from '../hooks/use-flash-on';
 import { SteelSectionGlyph } from './StudioSteelArt';
 import { StudioSteelPart } from './StudioSteelPart';
 
@@ -17,7 +18,7 @@ interface BarFacts {
 const PLACE_GLYPH: Readonly<Record<SteelPlace, ShellGlyphName>> = {
   sizes: 'ruler',
   parts: 'list-bullet',
-  plan: 'grid',
+  plan: 'dots-square',
   weather: 'wind',
 };
 
@@ -63,7 +64,8 @@ function Place({
 function SteelSaid({ bar, facts }: { bar: SteelBarView; facts: BarFacts }) {
   const format = useFormat();
   const { words, phone, studio } = facts;
-  const frame = bar.frame === null ? null : words.steel.frame(bar.frame);
+  const flashing = useFlashOn(studio.steel.flash);
+  const frame = bar.frame === null ? null : words.steel.frame(bar.frame, bar.material);
   const name = frame === null ? null : words.steel.barName(frame, bar.others);
   const named = (
     <>
@@ -87,7 +89,12 @@ function SteelSaid({ bar, facts }: { bar: SteelBarView; facts: BarFacts }) {
       ) : (
         <span className="hg-steel-bar-steel">{named}</span>
       )}
-      <span className="hg-steel-bar-figures" data-coming={bar.coming} aria-live="polite">
+      <span
+        className="hg-steel-bar-figures"
+        data-coming={bar.coming}
+        data-flash={flashing.size > 0}
+        aria-live="polite"
+      >
         {figure(bar.legs === null ? null : words.steel.legs(bar.legs), true)}
         {figure(bar.kg === null ? null : format.withUnit(Math.round(bar.kg), 'kg'))}
         {phone

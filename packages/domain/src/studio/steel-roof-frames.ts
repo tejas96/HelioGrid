@@ -27,7 +27,14 @@ const RAILLESS_START: SteelRailless = {
   parts: [],
 };
 /** Frames whose rails stand on hooks, flashed feet or seam clamps take the hook spacing. */
-const AT_HOOKS: ReadonlySet<RoofFrame> = new Set(['hook', 'flashed', 'clamp']);
+const AT_HOOKS: ReadonlySet<string> = new Set(['hook', 'flashed', 'clamp']);
+
+/**
+ * A roof frame's rail supports apart at the start: the rule's hook spacing for a frame on hooks, flashed
+ * feet or seam clamps, else its rail-foot spacing over the purlins.
+ */
+export const railStartM = (ready: string, rules: SteelMarketFacts['rules']): number =>
+  AT_HOOKS.has(ready) ? rules.hookM : rules.railFootM;
 
 /** The frame of a pergola: the walk-under frame's sizes for its height, its span and overhang. */
 function pergolaOf(facts: SteelMarketFacts, id: SteelFrameId, lowM: number): SteelFrame | null {
@@ -62,7 +69,7 @@ export function roofFrameOf(
   const section = facts.sections.find((one) => one.key === key);
   if (base === null || section === undefined) return null;
   const { shape, h, b, t, kgM, mat, grade } = section;
-  const everyM = AT_HOOKS.has(ready) ? facts.rules.hookM : facts.rules.railFootM;
+  const everyM = railStartM(ready, facts.rules);
   return {
     ...base,
     ready,

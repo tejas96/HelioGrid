@@ -1,17 +1,21 @@
-import type { LegEnd, SteelPick, SteelRowNumber, SteelSize } from '@heliogrid/domain';
+import type {
+  LegEnd,
+  SteelPartName,
+  SteelPick,
+  SteelRowNumber,
+  SteelSize,
+} from '@heliogrid/domain';
+
+export type { SteelPartName } from '@heliogrid/domain';
 
 /**
- * The sizes on the steel (`T-M05-005`, §9), as the step hands them to the page: each size a person may
+ * The sizes on the steel (`T-M05-005`), as the step hands them to the page: each size a person may
  * read off the steel, at its world points, in the order a person looks at them, and what a tap on it
  * opens. The page places them on its screen (`steelSizesLaid`) and writes each in the reader's words.
  */
 
-/**
- * A bar's kind by the maker's name (`STEEL_BAR_KINDS`): `leg`, `rafter`, `purlin`… Read as an open
- * name, since the maker's list lives in the kernel the phone never bundles; a name a later maker
- * brings is said as a plain part.
- */
-export type SteelPartName = string;
+/** The section a part is pictured by: its glyph draws these. */
+export type SteelShown = Pick<SteelSize, 'shape' | 'h' | 'b' | 't' | 'lip'>;
 
 /** A point of the world: east, north and up from the pin, in metres. */
 export type WorldPoint = readonly [number, number, number];
@@ -76,7 +80,7 @@ export interface SteelPartView {
   readonly end: LegEnd | null;
   /** Its section's name, and the section as its glyph draws it; `null` for a part with none. */
   readonly section: string | null;
-  readonly size: Pick<SteelSize, 'shape' | 'h' | 'b' | 't' | 'lip'> | null;
+  readonly size: SteelShown | null;
   /** How long it is; `null` for a small part. */
   readonly lengthM: number | null;
   /** In the maker's lists: the 3D draws them in the studio blue. */
@@ -97,7 +101,7 @@ export interface SteelSizesView {
   readonly part: SteelPartView | null;
 }
 
-/** One number of a row, open at the foot (`M24`). Metres; the page writes them in the reader's units. */
+/** One number of a row, open at the foot. Metres; the page writes them in the reader's units. */
 export interface SteelNumberView {
   readonly table: number;
   readonly number: SteelRowNumber;
@@ -115,7 +119,13 @@ export interface SteelNumberView {
   readonly slideMax: number;
 }
 
-/** The acts of the sizes on the steel and of a picked part (`T-M05-005`, §9, §13). */
+/** A length of a sheet, as `StudioSteelNumber` takes it. */
+export type SteelLengthView = Pick<
+  SteelNumberView,
+  'metres' | 'hand' | 'min' | 'max' | 'slideMin' | 'slideMax'
+>;
+
+/** The acts of the sizes on the steel and of a picked part (`T-M05-005`). */
 export interface SteelSizesMoves {
   /** A part picked on the steel; `null` lets the picked one go. */
   readonly pickPart: (pick: SteelPick | null) => void;

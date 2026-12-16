@@ -1,10 +1,10 @@
 import type { StudioDocument } from './document';
+import { roofMaterialLike } from './panel-holds';
 import { type KnownHold, PANEL_HOLDS } from './panel-layout';
 import { filledCells } from './panel-rows';
 import type { PanelHold, PanelRow } from './panels';
 import { panelsOf } from './panels-edit';
-import { roofMaterialNow } from './roof-levels';
-import { isRoofMaterial, type RoofMaterial } from './roof-material';
+import type { RoofMaterial } from './roof-material';
 import type { SteelFloor } from './steel';
 import type { CardFrame } from './steel-ready';
 import {
@@ -18,7 +18,7 @@ import {
 } from './steel-ready-roofs';
 
 /**
- * The Structure step's card, roof by roof (`T-M05-005`, §13, `R11`): the roofs of one kind make one
+ * The Structure step's card, roof by roof (`T-M05-005`): the roofs of one kind make one
  * line, each line its own frames from `readyFramesFor`, one of them picked, and one yes for all. A
  * roof that holds no steel has its own line, and the yes is for the others.
  */
@@ -38,7 +38,7 @@ export interface CardOffer {
 
 /** One kind of roof on the card. */
 export interface CardLine {
-  /** Its material, its own word and its frames: the same key for the same kind. */
+  /** Its first roof's id: the line keeps it whatever is answered of it. */
   readonly key: string;
   readonly material: RoofMaterial;
   /** Its roofs, by their place in the design; the first names the line. */
@@ -58,7 +58,7 @@ export interface CardLine {
 export type CardFacts = Omit<ReadyRoofFacts, 'floor'>;
 
 /**
- * The three questions without which no steel can be drawn on a roof (§13): an asbestos sheet, a
+ * The three questions without which no steel can be drawn on a roof: an asbestos sheet, a
  * stone slab's beams, a roof of `other` not yet said. They turn the yes off for that line.
  */
 export function lineBlocked(line: CardLine): boolean {
@@ -70,8 +70,8 @@ export function lineBlocked(line: CardLine): boolean {
 }
 
 /**
- * The questions a frame waits on before its yes (§7.1, §7.7): whether the roof carries weights, where
- * a cable frame pulls, the maker's table, the panel's clamp range, and rail-less's sheet (`R15`: it is
+ * The questions a frame waits on before its yes: whether the roof carries weights, where
+ * a cable frame pulls, the maker's table, the panel's clamp range, and rail-less's sheet (it is
  * asked before rail-less is offered). Every other question has a start value the steel stands on
  * until a person answers.
  */
@@ -130,9 +130,7 @@ export function cardLinesOf(document: StudioDocument, facts: CardFacts): readonl
     if (own.length === 0) return;
     const floor = floorOn(document, roof.id);
     const said = readyFramesFor(roof, own, { ...facts, ...(floor && { floor }) });
-    const bare = roofMaterialNow(roof);
-    const like = floor?.like;
-    const material = bare === 'other' && like !== undefined && isRoofMaterial(like) ? like : bare;
+    const material = roofMaterialLike(roof, floor === undefined ? undefined : [floor]);
     const kinds = [...new Set(said.offers.map((offer) => offer.ready))].join(',');
     const key = `${material}|${said.none ?? ''}|${said.ask ?? ''}|${kinds}`;
     const draft = drafts.get(key) ?? {
@@ -150,8 +148,10 @@ export function cardLinesOf(document: StudioDocument, facts: CardFacts): readonl
     draft.offers.push(...said.offers.map((offer) => ({ ...offer, on: roof.id })));
     drafts.set(key, draft);
   });
-  return [...drafts].map(([key, draft]) => ({
-    key,
+  // A line is named by its first roof, never by what was said of it: an answer that changes what the
+  // line asks keeps it open, and keeps its pick.
+  return [...drafts].map(([group, draft]) => ({
+    key: draft.roofIds[0] ?? group,
     material: draft.material,
     roofs: draft.roofs,
     roofIds: draft.roofIds,

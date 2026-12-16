@@ -208,11 +208,14 @@ function Snow({
     at.computeBoundingSphere();
   }, [matrices]);
   if (matrices.length === 0) return null;
+  // The count alone makes the mesh: a light or dark switch gives it a new material, its boxes kept.
   return (
     <instancedMesh
       key={matrices.length}
       ref={mesh}
-      args={[box, material, matrices.length]}
+      args={[undefined, undefined, matrices.length]}
+      geometry={box}
+      material={material}
       castShadow
       receiveShadow
       raycast={untouched}

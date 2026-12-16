@@ -225,7 +225,7 @@ export function useEditTurn(
         return;
       }
       // A turn that comes free reads the design as its last editor left it; while another person
-      // holds it, each renewal reads it again, so the reader sees each change (`T-M05-005`, `E10`).
+      // holds it, each renewal reads it again, so the reader sees each change (`T-M05-005`).
       if (held === 'theirs') void readAgain();
       held = next.kind;
       setTurn(next);

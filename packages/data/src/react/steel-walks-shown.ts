@@ -27,7 +27,7 @@ import type {
   WalksOffersView,
 } from './steel-walks-view';
 
-/** The views of the walkways (`T-M05-005`, §7.6): the list offered, one walkway's sheet, its shape, the line at the top. */
+/** The views of the walkways (`T-M05-005`): the list offered, one walkway's sheet, its shape, the line at the top. */
 
 type Walkway = SteelMarketFacts['walkway'];
 
@@ -187,17 +187,20 @@ export function shapeViewOf(input: {
 const clauseOf = (source: string): string => source.split(/[,;]/)[0]?.trim() ?? source;
 
 /**
- * The line at the top while the walkways rest: a rail the rule asks that is not there first (`K06`), then
- * a market with no rule, then the legs that carry a raised walkway (`K05`).
+ * The line at the top while the walkways rest: a rail the rule asks that is not there first, then a
+ * market with no rule, then the legs that carry a raised walkway.
  */
 export function walksLineOf(
   walks: readonly SteelWalk[],
   faults: readonly WalkFault[],
   code: string | null,
-  hidden: string | null,
+  hidden: ReadonlySet<string>,
 ): WalksLine | null {
-  const rail = faults.find((fault) => fault.kind === 'no_rail');
-  if (rail?.kind === 'no_rail' && hidden !== `${rail.walk}:${rail.side}`)
+  // Each rail is its own line: × on one leaves the next walkway's to show.
+  const rail = faults.find(
+    (fault) => fault.kind === 'no_rail' && !hidden.has(`${fault.walk}:${fault.side}`),
+  );
+  if (rail?.kind === 'no_rail')
     return {
       kind: 'no_rail',
       walk: rail.walk,
@@ -207,8 +210,10 @@ export function walksLineOf(
       fromM: rail.fromM,
       clause: clauseOf(rail.source),
     };
-  const unknown = faults.find((fault) => fault.kind === 'no_rule');
-  if (unknown?.kind === 'no_rule' && hidden !== `${unknown.walk}:rule`)
+  const unknown = faults.find(
+    (fault) => fault.kind === 'no_rule' && !hidden.has(`${fault.walk}:rule`),
+  );
+  if (unknown?.kind === 'no_rule')
     return { kind: 'no_rule', walk: unknown.walk, fallM: unknown.fallM };
   if (walks.some((walk) => walk.kind === 'raised' && walk.fix === 'legs'))
     return { kind: 'legs', code: code === null ? null : (code.split(' ')[0] ?? code) };

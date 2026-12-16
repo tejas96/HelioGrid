@@ -1,4 +1,5 @@
 import * as Lucide from './ShellGlyph.lucide';
+import { STEEL_GLYPHS } from './ShellGlyph.shapes';
 
 /** An alert's bare mark, for a part that draws its own ring or badge: Lucide draws it only in a circle. */
 const AlertMarkIcon = Lucide.createLucideIcon({
@@ -123,6 +124,7 @@ const TrimIcon = Lucide.createLucideIcon({
  * stands for — the caller picks which shape means what.
  */
 export const SHELL_GLYPHS = {
+  ...STEEL_GLYPHS,
   alert: AlertMarkIcon,
   'alert-circle': Lucide.CircleAlertIcon,
   'alert-triangle': Lucide.TriangleAlertIcon,

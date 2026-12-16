@@ -13,9 +13,9 @@ import { studioSteelKitsWords } from './studio-steel-kits';
 type T = Translator['t'];
 
 /**
- * The sheets the Structure step's card opens (`T-M05-005`, `R02`–`R24`, `E01`, `E02`, `E32`): each
- * question's own numbers and choices, the floor, *Add a maker*, the legs that met a thing, a pergola's
- * posts and rain, and the rail-less points with no rib. mm, kg, m², ° and MNRE are never translated.
+ * The sheets the Structure step's card opens (`T-M05-005`): each question's own numbers and choices,
+ * the floor, *Add a maker*, the legs that met a thing, a pergola's posts and rain, and the rail-less
+ * points with no rib. mm, kg, m², ° and MNRE are never translated.
  */
 
 const PURLIN: Readonly<Record<(typeof FLOOR_PURLINS)[number], { id: string }>> = {
@@ -84,7 +84,6 @@ const ASK = {
   },
   beamsLook: /*i18n*/ { id: 'Look from the room below.' },
   beamsUnknown: /*i18n*/ { id: 'I do not know' },
-  beamsHere: /*i18n*/ { id: 'The beams are here' },
   slab: /*i18n*/ { id: 'Slab thickness' },
   slabHas: /*i18n*/ { id: 'Cables or hollows in it' },
   tile: /*i18n*/ { id: 'Tile and screed' },
@@ -99,7 +98,7 @@ const ASK = {
   solidBoard: /*i18n*/ { id: 'A hanger bolt holds only in a solid board or concrete.' },
   makerLetter: /*i18n*/ { id: 'Rails on the skin alone only with the panel maker’s paper.' },
   likeWhy: /*i18n*/ { id: 'The steel follows the roof it is most like.' },
-  weightsWhy: /*i18n*/ { id: 'The app never judges a roof’s strength.' },
+  weightsWhy: /*i18n*/ { id: 'The app never judges what a roof can carry.' },
 } as const;
 
 const FLOOR = {
@@ -156,7 +155,6 @@ export function studioSteelSheetsWords(t: T) {
     stone: t(ASK.stone),
     beamsLook: t(ASK.beamsLook),
     beamsUnknown: t(ASK.beamsUnknown),
-    beamsHere: t(ASK.beamsHere),
     slab: t(ASK.slab),
     slabHas: t(ASK.slabHas),
     tile: t(ASK.tile),

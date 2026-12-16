@@ -16,20 +16,26 @@ import {
   walkOffersOf,
 } from '@heliogrid/domain';
 import { roofsWorked, type SteelMade } from '@heliogrid/domain/studio-kernel';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PanelsCommit } from './panels-commit';
 import { useSameData, useSameFields } from './same-data';
 import { useStableMoves } from './stable-moves';
 import { WALKS_PAGE_START, type WalksPage, walksMovesOf } from './steel-walks-moves';
 import type { WalksMovesContext } from './steel-walks-page';
-import { walksLineOf } from './steel-walks-shown';
-import { walkSiteOf } from './steel-walks-site-of';
+import { walkNumberOf, walksLineOf } from './steel-walks-shown';
+import { walkLoadsOf, walkSiteOf } from './steel-walks-site-of';
 import { drawnDraftOf, snapOf } from './steel-walks-snap';
-import type { WalksDrawn, WalksLine, WalksScreen, WalksSheet } from './steel-walks-view';
+import type {
+  WalkCounted,
+  WalksDrawn,
+  WalksLine,
+  WalksScreen,
+  WalksSheet,
+} from './steel-walks-view';
 import { useWalksViews } from './use-steel-walks-views';
 
 /**
- * The Structure step's walkways (`T-M05-005`, §7.6, `K01`–`K07`, `E26`): offered from More, or by
+ * The Structure step's walkways (`T-M05-005`): offered from More, or by
  * themselves once with the first steel on a sheet, a cover, a fragile roof or tall frames; each one's
  * choices, drawn by hand, its ends and corners pulled; the line at the top. The roofs are read for them
  * only while they are needed.
@@ -146,6 +152,7 @@ function useWalkMoves(c: {
   const { site, facts, input } = c;
   const { document, scene } = input;
   const use = document?.steel?.use;
+  const pulled = useRef<WalksPage['pulling']>(null);
   const snap = useMemo(
     () => (site === null ? null : snapOf(site, scene, document, facts, use)),
     [site, scene, document, facts, use],
@@ -155,6 +162,7 @@ function useWalkMoves(c: {
       ...{
         page: c.page,
         set: c.setPage,
+        pulled,
         dispatch: input.dispatch,
         commit: input.commit,
         document,
@@ -202,6 +210,10 @@ export function useSteelWalks(input: WalksInput): {
   readonly screen: WalksScreen;
   readonly drawn: WalksDrawn;
   readonly open: boolean;
+  /** Each walkway's count, by its number, for Parts and the engineer's list. */
+  readonly counted: readonly WalkCounted[];
+  /** The kilos raised walkways put on their carrying legs' feet, by the leg's bar. */
+  readonly loads: ReadonlyMap<number, number>;
 } {
   const { editable, document, formats, facts, scene, latitude, made } = input;
   const steelFacts = formats.steel;
@@ -258,8 +270,24 @@ export function useSteelWalks(input: WalksInput): {
     editable,
     moves,
   });
-  return { screen, drawn: views.drawn, open: sheet !== null };
+  const counted = useMemo(
+    () =>
+      walks.flatMap((walk) => {
+        const count = counts.get(walk.id);
+        return count === undefined ? [] : [{ number: walkNumberOf(walk.id), count }];
+      }),
+    [walks, counts],
+  );
+  const loads = useMemo(
+    () =>
+      document === null || counts.size === 0
+        ? NO_LOADS
+        : walkLoadsOf(walks, counts, document, made),
+    [walks, counts, document, made],
+  );
+  return { screen, drawn: views.drawn, open: sheet !== null, counted, loads };
 }
 
 const NO_WALKS: readonly SteelWalk[] = [];
+const NO_LOADS: ReadonlyMap<number, number> = new Map();
 const NO_OFFERS: WalksMovesContext['offered'] = [];

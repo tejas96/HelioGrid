@@ -106,11 +106,15 @@ function WalkMesh({
     });
     held.instanceMatrix.needsUpdate = true;
   }, [group]);
+  // The count alone makes the mesh: a light or dark switch gives it a new material and keeps its boxes
+  // where they stand.
   return (
     <instancedMesh
       key={group.matrices.length}
       ref={mesh}
-      args={[geometry, material, group.matrices.length]}
+      args={[undefined, undefined, group.matrices.length]}
+      geometry={geometry}
+      material={material}
       castShadow={solid}
       receiveShadow={solid}
       customDepthMaterial={depth}

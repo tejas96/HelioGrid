@@ -29,6 +29,7 @@ import type {
 import type { LidarCuts, LidarScreen } from './lidar-view';
 import type { LineUpScreen } from './line-up-view';
 import type { MeasureDrawn, MeasureScreen } from './measure-view';
+import type { ObjectsFeetView } from './objects-feet-view';
 import type { ObjectsDrawn, ObjectsScreen } from './objects-screen-view';
 import type { PanelsDrawn } from './panels-drawn';
 import type { PanelsScreen } from './panels-screen-view';
@@ -39,7 +40,7 @@ import type { RoofMoves, RoofPlaceMoves, RoofStepView } from './roof-step-view';
 import type { RoofsPanelMoves, RoofsPanelView } from './roofs-panel-view';
 import type { HeightLayer } from './site-layer';
 import type { SteelDrawn } from './steel-drawn';
-import type { SteelLostAsk } from './steel-held';
+import type { SteelHeldAsk } from './steel-held';
 import type { SteelScreen } from './steel-screen-view';
 import type { StreetSunlight } from './street-sunlight-view';
 import type { SkyFacts, StudioEditing, StudioPicture } from './studio-document-state';
@@ -111,7 +112,7 @@ export interface StudioScreen
    */
   readonly refuseGround: () => void;
   readonly own: OwnPictureView; // Your picture and the plan (`T-M05-002d`).
-  /** The picture the roofs were drawn on is newer now, and the note is not seen yet (board 5.1). */
+  /** The picture the roofs were drawn on is newer now, and the note is not seen yet. */
   readonly pictureUpdated: boolean;
   /**
    * The sky picture's own sharpness and date, for its row in the picture menu, whichever picture
@@ -215,9 +216,14 @@ export interface StudioScreen
   readonly designFull: boolean;
   /**
    * A change held for one question, in the step where it was made: it would take steel a person changed
-   * by hand (`T-M05-005`, `E05`, `E33`). `null` with none.
+   * by hand, or lay a panel over a walkway (`T-M05-005`). `null` with none.
    */
-  readonly steelAsk: SteelLostAsk | null;
+  readonly steelAsk: SteelHeldAsk | null;
+  /**
+   * A thing put in the Objects step that a leg now stands on (`T-M05-005`, §6): said at that step's
+   * foot with *Look*, until Structure is opened or × is pressed. `null` with none.
+   */
+  readonly objectsFeet: ObjectsFeetView | null;
   /** A change waits, not sent: no connection, or the api did not save it. Leaving loses it. */
   readonly unsent: boolean;
   readonly units: MeasurementSystem;

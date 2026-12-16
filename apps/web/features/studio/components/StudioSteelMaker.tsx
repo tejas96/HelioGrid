@@ -25,6 +25,7 @@ export function StudioSteelMaker({
   ready: first,
   adding,
   failed,
+  addable,
   moves,
   words,
   onClose,
@@ -33,6 +34,8 @@ export function StudioSteelMaker({
   ready: Ready;
   adding: boolean;
   failed: boolean;
+  /** The market's pack has the rail a maker's frame stands on; without it nothing can be kept. */
+  addable: boolean;
   moves: SteelRoofMoves;
   words: StudioCanvasWords;
   onClose: () => void;
@@ -203,6 +206,9 @@ export function StudioSteelMaker({
             </>
           )}
           <MakerParts rows={rows} setRows={setRows} words={words} />
+          {addable ? null : (
+            <p className="hg-steel-ask-warn">{words.steel.card.makers.notAddable}</p>
+          )}
           {failed ? <p className="hg-steel-ask-warn">{said.failed}</p> : null}
         </div>
         <div className="hg-panels-foot hg-steel-ask-foot">
@@ -213,7 +219,7 @@ export function StudioSteelMaker({
             <Button
               variant="primary"
               size="md"
-              disabled={maker === '' || partsOf(rows).length === 0 || adding}
+              disabled={!addable || maker === '' || partsOf(rows).length === 0 || adding}
               onClick={keep}
             >
               {said.keep}

@@ -21,7 +21,8 @@ export function StudioPanelsNotice({
   act: ReactNode;
   words: StudioCanvasWords;
   footRef: Ref<HTMLElement> | null;
-  onClose: () => void;
+  /** ×; `null` where closing is no way on (steel that stays saved, `E07`). */
+  onClose: (() => void) | null;
   /** More than one act: the card has the room for them in one row. */
   wide?: boolean;
 }) {
@@ -42,9 +43,11 @@ export function StudioPanelsNotice({
             </span>
           ))}
         </span>
-        <IconButton label={words.closeCard} variant="ghost" onClick={onClose}>
-          <ShellGlyph name="close" size="md" />
-        </IconButton>
+        {onClose === null ? null : (
+          <IconButton label={words.closeCard} variant="ghost" onClick={onClose}>
+            <ShellGlyph name="close" size="md" />
+          </IconButton>
+        )}
       </div>
       {act === null ? null : (
         <div className="hg-panels-foot">

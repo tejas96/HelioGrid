@@ -1,8 +1,14 @@
 'use client';
-import type { EngineerScreen } from '@heliogrid/data/react';
+import type { EngineerScreen, PlaceFact } from '@heliogrid/data/react';
 import type { EngineerNote, MeasurementSystem, SteelCardNote } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { type MarketFormat, ShellGlyph, type ShellGlyphName, useFormat } from '@heliogrid/ui';
+import {
+  Button,
+  type MarketFormat,
+  ShellGlyph,
+  type ShellGlyphName,
+  useFormat,
+} from '@heliogrid/ui';
 import type { ReactNode } from 'react';
 
 /**
@@ -123,7 +129,21 @@ export function EngineerNotes({
   );
 }
 
-/** The facts of the place: the code's wind, cyclones, the sea beside the zinc, a factory, the quake zone. */
+/** A fact of the place in words: still read, not known here, or what it is. */
+function factOf<Value>(
+  fact: PlaceFact<Value>,
+  said: StudioCanvasWords['steel']['follow']['engineer'],
+  known: (value: Value) => string,
+): string {
+  if (fact.kind === 'coming') return said.coming;
+  return fact.kind === 'unknown' ? said.notKnown : known(fact.value);
+}
+
+/**
+ * The facts of the place: the code's wind, cyclones, the sea beside the zinc, a factory, the quake zone.
+ * A fact still asked reads as not read yet, never as not known; where the weather could not be read
+ * the group says so first, with *Try again*.
+ */
 export function EngineerPlace({
   engineer,
   words,
@@ -134,33 +154,44 @@ export function EngineerPlace({
   const format = useFormat();
   const said = words.steel.follow.engineer;
   const { codeWind, cyclones, sea, quake, factory } = engineer.place;
-  const read = (fact: {
-    readonly said: { readonly source: string; readonly at: string } | null;
-  }) =>
-    fact.said === null
+  const read = (fact: PlaceFact<unknown>) => {
+    if (fact.kind === 'coming') return said.coming;
+    return fact.said === null
       ? said.notKnownHere
       : said.factFrom(fact.said.source, format.date(fact.said.at));
+  };
   const kmh = (value: number) => format.withUnit(Math.round(value), 'km/h');
   const km = (value: number) => format.withUnit(Math.round(value), 'km');
   const zinc = engineer.zincUm === null ? said.notKnown : format.withUnit(engineer.zincUm, 'µm');
-  const wind = codeWind.value;
   const nearest = cyclones.value?.nearest ?? null;
+  const retry = engineer.weatherRetry;
   return (
     <EngineerGroup head={said.group.place}>
+      {retry === null ? null : (
+        <li className="hg-steel-engineer-line" role="alert">
+          <ShellGlyph name="cloud-off" size="md" tone="current" />
+          <span className="hg-steel-more-said">
+            <b>{said.weatherFailed}</b>
+          </span>
+          <Button variant="ghost" size="sm" onClick={retry}>
+            {words.steel.retry}
+          </Button>
+        </li>
+      )}
       <EngineerLine
         glyph="wind"
-        fact={said.codeWind(wind === null ? said.notKnown : wind.kmh.map(kmh).join(', '))}
+        fact={said.codeWind(factOf(codeWind, said, (wind) => wind.kmh.map(kmh).join(', ')))}
         from={
-          wind === null
-            ? said.notKnownHere
-            : wind.version === null
-              ? wind.code
-              : said.codeWindFrom(wind.code, wind.version)
+          codeWind.kind !== 'known'
+            ? read(codeWind)
+            : codeWind.value.version === null
+              ? codeWind.value.code
+              : said.codeWindFrom(codeWind.value.code, codeWind.value.version)
         }
       />
       <EngineerLine
         glyph="tornado"
-        fact={cyclones.value === null ? said.notKnown : said.cyclones(cyclones.value.count)}
+        fact={factOf(cyclones, said, (value) => said.cyclones(value.count))}
         from={
           nearest === null
             ? read(cyclones)
@@ -169,18 +200,14 @@ export function EngineerPlace({
       />
       <EngineerLine
         glyph="waves"
-        fact={sea.value === null ? said.notKnown : said.sea(km(sea.value.km), zinc, sea.value.far)}
+        fact={factOf(sea, said, (value) => said.sea(km(value.km), zinc, value.far))}
         from={read(sea)}
       />
       <EngineerLine glyph="building" fact={said.factory(factory)} from={said.factoryFrom} />
       <EngineerLine
         glyph="activity"
-        fact={
-          quake.value === null
-            ? said.notKnown
-            : said.quake(quake.value.zones.join(', '), engineer.weights)
-        }
-        from={quake.value === null ? said.notKnownHere : quake.value.code}
+        fact={factOf(quake, said, (value) => said.quake(value.zones.join(', '), engineer.weights))}
+        from={quake.kind === 'known' ? quake.value.code : read(quake)}
       />
     </EngineerGroup>
   );

@@ -12,7 +12,7 @@ import {
 import type { StudioDrive } from '../components/StudioCameraRig';
 import { pointerScaleAt, pressMoved } from '../snap-reach';
 import { type Finger, replayDown } from './finger-replay';
-import { keyFieldOf } from './key-field';
+import { keyFieldOf, keysOwnedAt } from './key-field';
 import { sightsNear, sightThrough } from './map-sights';
 import { measureKey, useMeasurePress } from './measure-press';
 import { objectsTookTap, useObjectsMiddleAim, withObjectsHover } from './objects-hover';
@@ -31,16 +31,6 @@ function historyKey(
   if (redo && can.redo) moves.redo();
   if (!redo && can.undo) moves.undo();
 }
-
-/**
- * The parts that keep a letter or Delete typed in them: a menu, a list of options, a sheet. A panel
- * marked `data-studio-keys` (Roofs) keeps none: the studio's letters work from inside it.
- */
-const OWN_KEYS = '[role="dialog"], [role="menu"], [role="listbox"], [contenteditable="true"]';
-const keysOwnedAt = (target: EventTarget | null) => {
-  const owner = target instanceof Element ? target.closest(OWN_KEYS) : null;
-  return owner !== null && !owner.hasAttribute('data-studio-keys');
-};
 
 /**
  * The desktop's roof keys, in the Roof step with nothing in hand: R opens or closes Roofs for anyone once a roof

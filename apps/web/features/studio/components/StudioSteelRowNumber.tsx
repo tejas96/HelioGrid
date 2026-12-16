@@ -1,14 +1,11 @@
 'use client';
 import { type StudioScreen, steelLengthTypingOf } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, ShellGlyph } from '@heliogrid/ui';
 import type { Ref } from 'react';
 import { StudioSteelNumber } from './StudioSteelNumber';
+import { StudioSteelPartFoot } from './StudioSteelPartFoot';
 
-type NumberStudio = Pick<
-  StudioScreen,
-  'steel' | 'units' | 'numberEntry' | 'moves' | 'canUndo' | 'editing'
->;
+type NumberStudio = Pick<StudioScreen, 'steel' | 'units' | 'moves' | 'canUndo' | 'editing'>;
 
 /**
  * A row's own number, opened by a tap on its mark (`T-M05-005`, §9, `M24`): its legs apart at most, or
@@ -46,27 +43,16 @@ export function StudioSteelRowNumber({
           length={number}
           units={studio.units}
           typing={steelLengthTypingOf(studio.units)}
-          entry={{ entry: studio.numberEntry, choose: studio.moves.chooseNumberEntry }}
           words={{ slideIt: words.slideIt, typeIt: words.typeIt, marks }}
           onSet={moves.setNumber}
           onAuto={() => moves.setNumber(null)}
         />
-        <div className="hg-panels-foot">
-          <Button
-            variant="ghost"
-            size="md"
-            disabled={!studio.canUndo}
-            onClick={studio.moves.undo}
-            icon={<ShellGlyph name="undo" size="md" tone="current" />}
-          >
-            {words.undo}
-          </Button>
-          <span className="hg-panels-acts">
-            <Button variant="primary" size="md" onClick={moves.close}>
-              {words.steel.done}
-            </Button>
-          </span>
-        </div>
+        <StudioSteelPartFoot
+          canUndo={studio.canUndo}
+          words={words}
+          onUndo={studio.moves.undo}
+          onDone={moves.close}
+        />
       </div>
     </section>
   );

@@ -4,12 +4,11 @@ import {
   type SteelStepState,
   type StepInHand,
   steelHandsTakenBack,
-  steelPickedOf,
   steelPickUsed,
 } from '@heliogrid/domain';
 import type { PanelsCommit } from './panels-commit';
 import type { SteelMoves, SteelPlace } from './steel-screen-view';
-import { type CardSource, cardFactsOf, cardPicksOf, pickKitsOf } from './use-steel-card';
+import { type CardSource, cardFactsOf, cardSteelOf } from './use-steel-card';
 
 /**
  * The Structure step's acts (`T-M05-005`): the card's pick and yes, its ×, More and the notes, and
@@ -25,24 +24,26 @@ export function steelOfferMoves(context: {
   readonly hasSteel: () => boolean;
   /** The card stands by itself: the design has no steel yet, and × did not put it aside. */
   readonly cardAlone: () => boolean;
+  /** An offer that stands by itself at the foot (the first walkways): its *Not now*; `null` with none. */
+  readonly offerAlone: () => (() => void) | null;
   readonly toStep: (step: StepInHand) => boolean;
   readonly openPlace: (place: SteelPlace) => void;
-}): SteelMoves {
+}): Omit<SteelMoves, 'weatherAgain' | 'cardSpan' | 'turnRows' | 'turnAgain'> {
   const { dispatch, state } = context;
   const closeCard = () => dispatch({ type: 'card_closed', hasSteel: context.hasSteel() });
   return {
     openCard: () => dispatch({ type: 'open_card' }),
     pick: (line, ready) => dispatch({ type: 'pick', line, ready }),
+    pickOwn: (line, own) => dispatch({ type: 'pick_own', line, own }),
     use: () => {
       const source = context.source();
       // Worked out again from the newest design: what the card showed is what it holds.
       const used = context.commit((now) => {
         const lines = cardLinesOf(now, cardFactsOf(source, now));
-        const picks = cardPicksOf(lines, state.picks);
-        const steel = steelPickedOf(now, source.formats.steel, picks, pickKitsOf(source));
+        const steel = cardSteelOf(now, source, lines, state.picks, state.ownPicks);
         if (steel === null) return null;
         const picked = steelPickUsed(now, steel, source.formats.panels);
-        // *Keep the rows I changed* off (`M18`): the new steel takes every row's own changes back.
+        // *Keep the rows I changed* off: the new steel takes every row's own changes back.
         return state.keepOwn ? picked : steelHandsTakenBack(picked);
       });
       if (used) dispatch({ type: 'used' });
@@ -59,6 +60,11 @@ export function steelOfferMoves(context: {
     back: () => {
       if (state.foot !== null) {
         dispatch({ type: 'close' });
+        return true;
+      }
+      const notNow = context.offerAlone();
+      if (notNow !== null) {
+        notNow();
         return true;
       }
       // The first card standing alone is an offer: the way back is its ×.

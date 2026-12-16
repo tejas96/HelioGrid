@@ -92,6 +92,10 @@ export function codeWindBandsOf(
     .sort((a, b) => b.share - a.share);
 }
 
+/** Every speed of the code's wind bands in km/h, once each, the least first: one line says them all. */
+export const codeWindKmhOf = (bands: readonly { readonly ms: readonly number[] }[]): number[] =>
+  [...new Set(bands.flatMap((band) => band.ms).map(kmhOf))].sort((a, b) => a - b);
+
 /** Steel grows this share of its length for each degree it warms (IS 800: 12 millionths, 0.012 mm a metre). */
 export const STEEL_GROWS_PER_C = 12e-6;
 /** Metal in the summer sun stands this far over the air, °C (EN 1991-1-5). */

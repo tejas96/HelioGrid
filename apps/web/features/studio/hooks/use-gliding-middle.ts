@@ -44,7 +44,7 @@ function roofsClear(
 export function useGlidingMiddle(
   camera: PerspectiveCamera,
   size: { readonly width: number; readonly height: number },
-  free: Pick<ChromeRoom, 'top' | 'bottom' | 'start'>,
+  free: Pick<ChromeRoom, 'top' | 'bottom' | 'start' | 'end'>,
   how: {
     readonly still: boolean;
     /** The view held still as the bars change, while its ground stays clear of them; `null` settles it. */
@@ -70,7 +70,7 @@ export function useGlidingMiddle(
     invalidate();
   };
   const settle = () => {
-    const to = { across: -free.start / 2, down: (free.bottom - free.top) / 2 };
+    const to = { across: (free.end - free.start) / 2, down: (free.bottom - free.top) / 2 };
     const from = middle.current;
     cancelAnimationFrame(gliding.current);
     if (from === null || still || (from.down === to.down && from.across === to.across)) {
@@ -106,7 +106,19 @@ export function useGlidingMiddle(
     }
     settle();
     return () => cancelAnimationFrame(gliding.current);
-  }, [free.top, free.bottom, free.start, width, height, camera, invalidate, still, holding, view]);
+  }, [
+    free.top,
+    free.bottom,
+    free.start,
+    free.end,
+    width,
+    height,
+    camera,
+    invalidate,
+    still,
+    holding,
+    view,
+  ]);
   return settle;
 }
 

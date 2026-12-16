@@ -11,12 +11,12 @@ import { rowEndsOf } from './steel-marks-of';
 import type { SteelNumberView } from './steel-sizes-view';
 
 /**
- * A row's number open at the foot (`T-M05-005`, §9, `M24`): what it stands at — a person's, else its
+ * A row's number open at the foot (`T-M05-005`): what it stands at — a person's, else its
  * frame's — and the stretch of its slider. Only while the row's leg lines are not written down: a hand
  * that put its lines decides the spacing leg by leg.
  */
 
-/** The slider's usual stretch, in metres (`M24`: "1.00 to 3.00 m"); typed, a reader's whole range. */
+/** The slider's usual stretch, in metres ("1.00 to 3.00 m"); typed, a reader's whole range. */
 const SLIDE: Readonly<Record<SteelRowNumber, { readonly min: number; readonly max: number }>> = {
   span: { min: 1, max: 3 },
   end: { min: 0, max: 1 },

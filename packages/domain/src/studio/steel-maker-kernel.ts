@@ -6,6 +6,7 @@
  */
 
 export {
+  edgeStripWidthOf,
   inZones,
   panelInZones,
   panelsInZones,

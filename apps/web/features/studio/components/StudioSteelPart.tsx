@@ -65,7 +65,7 @@ function Acts({
           onPress={() => moves.openSheet('height')}
         />
       ) : null}
-      {acts.foot ? <Act glyph="box" label={hand.act.foot} onPress={moves.openFoot} /> : null}
+      {acts.foot ? <Act glyph="post-plate" label={hand.act.foot} onPress={moves.openFoot} /> : null}
       {acts.out ? <Act glyph="trash" label={hand.act.out} onPress={moves.takeOut} /> : null}
     </span>
   );
@@ -181,6 +181,8 @@ export function StudioSteelPart({
           words={words}
           editable={editable}
           barM={bar.kind === 'join' ? length(bar.barM) : ''}
+          onShape={() => legs.moves.openSheet('shape')}
+          onSupports={() => studio.steel.hand.moves.openRails(part.pick)}
         />
       )}
       <span className="hg-steel-picked-end">

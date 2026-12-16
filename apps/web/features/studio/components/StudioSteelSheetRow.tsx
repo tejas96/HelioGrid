@@ -54,7 +54,6 @@ export function StudioSteelSheetRow({
       length={value}
       units={studio.units}
       typing={steelLengthTypingOf(studio.units)}
-      entry={{ entry: studio.numberEntry, choose: studio.moves.chooseNumberEntry }}
       words={{ slideIt: words.slideIt, typeIt: words.typeIt, marks }}
       onSet={(metres) => set(number, metres)}
       onAuto={() => set(number, null)}

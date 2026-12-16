@@ -36,7 +36,7 @@ export function StudioSteelPlan({
       part="steel-plan"
       title={
         <span className="hg-steel-plan-title">
-          <ShellGlyph name="grid" size="md" tone="current" />
+          <ShellGlyph name="dots-square" size="md" tone="current" />
           <span aria-live="polite">{title}</span>
         </span>
       }

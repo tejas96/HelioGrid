@@ -1,5 +1,6 @@
 'use client';
 import {
+  can,
   type FormatPack,
   type GroundPoint,
   type RoofFacts,
@@ -9,7 +10,9 @@ import {
   type StructureFoot,
   type StudioDocument,
   steelRaiseOf,
+  steelRelaid,
   steelTapeStarted,
+  steelTapSnapped,
 } from '@heliogrid/domain';
 import { useEffect, useMemo, useState } from 'react';
 import type { PanelsCommit } from './panels-commit';
@@ -19,7 +22,8 @@ import { steelGroundOf, steelPlanOf, steelWalkStartOf } from './steel-ground-of'
 import { steelPartsOf } from './steel-parts-of';
 import { panelsIn } from './steel-shown';
 import type { SteelViewDrawn, SteelViewsScreen } from './steel-views-view';
-import { usePanelRights } from './use-panel-rights';
+import type { WalkCounted } from './steel-walks-view';
+import { useSession } from './use-session';
 import { useSteelCost } from './use-steel-cost';
 import type { StepSteels } from './use-steel-made';
 
@@ -44,6 +48,8 @@ export function useSteelViews(input: {
   /** One change of the design's steel, and of its panels: each one Undo step. */
   readonly commitSteel: PanelsCommit;
   readonly commitPanels: PanelsCommit;
+  /** Each walkway's count: Parts lists their parts too. */
+  readonly walks: readonly WalkCounted[];
 }): { readonly views: SteelViewsScreen; readonly open: boolean } {
   const { document, foot, formats, editable } = input;
   const kind = foot?.kind ?? null;
@@ -63,7 +69,9 @@ export function useSteelViews(input: {
     setPlaying(false);
   }, [kind]);
 
-  const { prices } = usePanelRights(editable);
+  // Whoever the price route admits sees the price, by the route's own rule: finance's view-only too.
+  const roles = useSession().user?.tenant?.roles;
+  const prices = useMemo(() => can(roles ?? [], 'onboarding.manage_catalog'), [roles]);
   const partsBase = useMemo(
     () =>
       kind === 'parts' && answer !== null
@@ -72,9 +80,10 @@ export function useSteelViews(input: {
     [kind, answer, formats.steel.foot.block.concrete],
   );
   const price = useSteelCost(input.designId, partsBase?.buyKg ?? null, prices && kind === 'parts');
+  const { walks } = input;
   const parts = useMemo(
-    () => (partsBase === null ? null : { ...partsBase, price }),
-    [partsBase, price],
+    () => (partsBase === null ? null : { ...partsBase, walks, price }),
+    [partsBase, walks, price],
   );
 
   const { facts, latitude } = input;
@@ -158,15 +167,18 @@ export function useSteelViews(input: {
       setTapped(null);
       setPlanAt((at) => (ofPlan === 0 ? 0 : (at + by + ofPlan) % ofPlan));
     },
-    planTap: (at: GroundPoint) => {
+    planTap: (tap: GroundPoint) => {
       const plan = planned?.plan;
       if (plan === undefined || !plan.taps || !editable || ground === null) return;
+      const roof = ground.asks.find((ask) => ask.index === plan.row)?.roof;
+      const own = roof === undefined ? undefined : document?.roofs[roof];
+      // The tape starts at the roof's corner where one is near, else on its edge.
+      const at = steelTapSnapped('start', own?.corners ?? [], tap);
       if (tapped === null) {
         setTapped(at);
         return;
       }
-      const roof = ground.asks.find((ask) => ask.index === plan.row)?.roof;
-      const id = roof === undefined ? undefined : document?.roofs[roof]?.id;
+      const id = own?.id;
       if (id !== undefined) input.commitSteel((now) => steelTapeStarted(now, id, tapped, at));
       setTapped(null);
     },
@@ -180,7 +192,10 @@ export function useSteelViews(input: {
       const rows = walkStart?.rows ?? [];
       const lead = (panelRows ?? []).find((row) => row.id === rows[0]);
       if (by === null || lead === undefined) return;
-      input.commitPanels((now) => rowsRaised(now, new Set(rows), lead.low.metres + by));
+      // The panels and their steel in one change: the raised rows never read as changed while away.
+      input.commitPanels((now) =>
+        steelRelaid(rowsRaised(now, new Set(rows), lead.low.metres + by), rows),
+      );
     },
   });
 

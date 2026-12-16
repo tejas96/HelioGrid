@@ -9,21 +9,22 @@ import {
   type LegEnd,
   type PartId,
   type PergolaRain,
-  partIdOf,
   STEEL_FLOORS_MAX,
   STEEL_MAKER,
   STEEL_PERGOLA_SPAN_M,
   type SteelFloor,
   type SteelHand,
-  type SteelLine,
+  type SteelLand,
   type SteelSize,
   type StudioSteel,
 } from './steel';
+import { handWasOf } from './steel-edit';
+import { handWithLines } from './steel-edit-lines';
 
 /**
- * What a person answers in the Structure step before and after its yes (`T-M05-005`, §5, §7.1): the
- * facts of a roof's floor, a panel's clamp range from its manual, and a beam over a thing a leg cannot
- * stand on. Each is one change of the design, one Undo step. An answer given before any steel is chosen
+ * What a person answers in the Structure step before and after its yes (`T-M05-005`): the facts of a
+ * roof's floor and of the ground round the house, a panel's clamp range from its manual, and a beam
+ * over a thing a leg cannot stand on. Each is one change of the design, one Undo step. An answer given before any steel is chosen
  * is kept in a steel with no frame and no row yet, so the yes later finds it.
  */
 
@@ -71,11 +72,21 @@ export function steelFloorsSaid(
   return { ...document, steel: { ...steel, floors } };
 }
 
+/**
+ * What a person says of the ground round the house (a factory near it): kept with the steel, or before
+ * any steel is chosen in a steel with no frame yet, so it is never lost to an Undo of the yes.
+ */
+export function steelLandSaid(document: StudioDocument, said: SteelLand): StudioDocument {
+  const steel = document.steel ?? EMPTY_STEEL;
+  const land = { ...steel.land, ...said };
+  return { ...document, steel: { ...steel, land } };
+}
+
 /** The clamp facts a panel's manual gives, as the design keeps them. */
 const CLAMP_FACTS = ['clampFromMm', 'clampToMm'] as const satisfies readonly (keyof PanelFacts)[];
 
 /**
- * The design with a panel's clamp range typed from its manual (§5, §7.7): where a clamp may hold it on
+ * The design with a panel's clamp range typed from its manual: where a clamp may hold it on
  * its clamped edge, from its corner, in mm. It joins the facts a person filled in, as any missing
  * datasheet fact does; the smaller number is always the start.
  */
@@ -100,28 +111,7 @@ export function panelClampSaid(
 }
 
 /**
- * A row's hand with every leg line written down, each with an id that never changes (§5): a change that
- * names a line needs them. `lines` are the maker's, metres along the row.
- */
-export function handWithLines(
-  hand: SteelHand | undefined,
-  was: SteelHand['was'],
-  lines: readonly number[],
-): SteelHand | null {
-  if (hand?.lines !== undefined) return hand;
-  const written: SteelLine[] = [];
-  for (const [i, at] of lines.entries()) {
-    const id = partIdOf(i + 1);
-    if (id === null) return null;
-    written.push({ id, at });
-  }
-  const last = written.at(-1)?.id;
-  const { spanM: _span, endM: _end, ...rest } = hand ?? { was };
-  return { ...rest, was: hand?.was ?? was, lines: written, ...(last && { last }) };
-}
-
-/**
- * *Put a beam over it* (`E02`, `E29`): the two legs beside a leg that has no free place carry a beam
+ * *Put a beam over it*: the two legs beside a leg that has no free place carry a beam
  * from one to the other over the thing. The row's lines are written down first, so the beam stays on
  * its legs whatever the row does later. `null` where the leg has no line on each side, or nothing changes.
  */
@@ -137,8 +127,7 @@ export function steelBeamPut(
   const own = steel?.rows.find((one) => one.row === row);
   const panels = document.panels?.rows.find((one) => one.id === row);
   if (steel === undefined || own === undefined || panels === undefined) return null;
-  const was = { across: panels.across, way: panels.way, up: panels.up };
-  const hand = handWithLines(own.hand, was, lines);
+  const hand = handWithLines(own.hand, handWasOf(panels), lines);
   const ids = hand?.lines?.map((one) => one.id) ?? [];
   const from: PartId | undefined = ids[line - 1];
   const to: PartId | undefined = ids[line + 1];
@@ -155,7 +144,7 @@ export function steelBeamPut(
   };
 }
 
-/** What a person sets of a pergola (`R18`): its posts apart at most, and how rain goes. */
+/** What a person sets of a pergola: its posts apart at most, and how rain goes. */
 export interface PergolaSaid {
   readonly spanM?: number;
   readonly rain?: PergolaRain;
@@ -184,7 +173,7 @@ export function steelPergolaSaid(document: StudioDocument, said: PergolaSaid): S
 }
 
 /**
- * *Fit to the ribs* (`R23`): each row slid along itself by its own offset, the Panels step's move, so
+ * *Fit to the ribs*: each row slid along itself by its own offset, the Panels step's move, so
  * the most clamp points land on a rib. A row moved whole keeps its steel.
  */
 export function rowsSlidAlong(
@@ -210,7 +199,7 @@ export function rowsSlidAlong(
 }
 
 /**
- * The roofs read as another material, as a person picks it (§13): *Plan a new metal sheet* makes an
+ * The roofs read as another material, as a person picks it: *Plan a new metal sheet* makes an
  * asbestos roof a trapezoidal sheet in this design, and *I have a lab paper* makes it fibre cement.
  */
 export function roofsMadeOf(

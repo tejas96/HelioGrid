@@ -11,7 +11,7 @@ import {
 } from './steel';
 
 /**
- * What changed under the steel while the Structure step was away (`T-M05-005`, §6, `E34`). Each row
+ * What changed under the steel while the Structure step was away (`T-M05-005`). Each row
  * keeps `laid`, a short sum of its panels: a row whose panels give another sum changed while a person
  * worked in another step, on another phone, or on an older app. The step names every such row once, in
  * one note; *Show* or × writes the new sums in one save, so the note never comes again, on any device.
@@ -84,7 +84,7 @@ function framesByPlace(steel: StudioSteel, rows: readonly PanelRow[]) {
   return (row: PanelRow): SteelFrameId | null => most.get(placeKey(row)) ?? null;
 }
 
-/** The rows a design's steel has, by panel row id; `null` with no steel chosen yet (`M23`). */
+/** The rows a design's steel has, by panel row id; `null` with no steel chosen yet. */
 const steelOf = (document: StudioDocument): StudioSteel | null =>
   document.steel === undefined || document.steel.rows.length === 0 ? null : document.steel;
 
@@ -164,7 +164,7 @@ export function steelAwaySeen(document: StudioDocument): StudioDocument {
 
 /**
  * The design after a change with each panel row it added given steel at once, on the frame its roof's
- * rows stand on (§6: a new row after the yes): a sum no panels give, so the Structure step names it
+ * rows stand on (a new row after the yes): a sum no panels give, so the Structure step names it
  * once. Rows that were there before the change are left to the step's note. The same design with
  * nothing to add, or no steel chosen.
  */

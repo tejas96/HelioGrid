@@ -4,14 +4,16 @@ import type { ThemePalette } from '@heliogrid/theme';
 import { useFrame, useThree } from '@react-three/fiber';
 import { memo, useEffect, useMemo } from 'react';
 import { Matrix4, MeshBasicMaterial, Quaternion, Vector3 } from 'three';
-import { type LegPullHeld, legHeld, useLegHeld } from '../hooks/steel-leg-held';
-import { pickedBarMatrix } from './StudioSteelPicked';
+import { type LegPullHeld, legHeld, type PartPullHeld, useLegHeld } from '../hooks/steel-leg-held';
+import { pickedBarMatrix, pointAt } from './StudioSteelPicked';
+import { sceneVectorAt } from './scene-point';
 import { type SceneScreen, screenOfFrame } from './scene-screen';
 import { plainBarOf } from './steel-meshes';
 
 /**
  * A leg on the move, in the scene (`T-M05-005`, `M07`, `M16`, `M25`): while a finger pulls it, its line
- * (or its one leg) in the studio blue where it would stand, with a thin guide along the way it goes;
+ * (or its one leg) in the studio blue where it would stand, with a thin guide along the way it goes —
+ * a purlin or a join dragged the same way;
  * while legs are placed, a faint copy of a line where they would go. Each frame it also hands the page
  * where the scene falls on the screen, so a press finds the picked leg by the maths.
  */
@@ -27,9 +29,6 @@ const untouched = () => null;
 /** The mark each frame drawn during a pull leaves in the page's performance timeline. */
 export const PULL_FRAME = 'steel-pull-frame';
 const Z = new Vector3(0, 0, 1);
-
-/** A world point (east, north, up) as the scene holds it. */
-const sceneOf = (east: number, north: number, up: number) => new Vector3(east, up, -north);
 
 /** A thin bar from one scene point to another. */
 function segmentMatrix(a: Vector3, b: Vector3, thick: number): Matrix4 {
@@ -52,9 +51,9 @@ function pullMatrices(made: SteelPartsDrawn, pull: LegPullHeld): Matrix4[] {
     );
     const grow = (long + uu * by) / (long || 1);
     const leg = pickedBarMatrix(made, facts.legBar).multiply(new Matrix4().makeScale(1, 1, grow));
-    const move = new Matrix4().makeTranslation(sceneOf(ue * by, un * by, 0));
+    const move = new Matrix4().makeTranslation(sceneVectorAt(ue * by, un * by, 0));
     const [te, tn, tu] = facts.top;
-    const upRafter = (s: number) => sceneOf(te + ue * s, tn + un * s, tu + uu * s);
+    const upRafter = (s: number) => sceneVectorAt(te + ue * s, tn + un * s, tu + uu * s);
     const guide = segmentMatrix(
       upRafter(facts.slideMin - GUIDE_PAST_M),
       upRafter(facts.slideMax + GUIDE_PAST_M),
@@ -62,24 +61,57 @@ function pullMatrices(made: SteelPartsDrawn, pull: LegPullHeld): Matrix4[] {
     );
     return [move.multiply(leg), guide];
   }
-  const move = new Matrix4().makeTranslation(sceneOf(ae * by, an * by, 0));
+  const move = new Matrix4().makeTranslation(sceneVectorAt(ae * by, an * by, 0));
   const bars = facts.lineBars.map((bar) => move.clone().multiply(pickedBarMatrix(made, bar)));
   const [be, bn, bu] = facts.base;
   const low = facts.alongMin - GUIDE_PAST_M;
   const high = facts.alongMax + GUIDE_PAST_M;
   const guide = segmentMatrix(
-    sceneOf(be + ae * low, bn + an * low, bu),
-    sceneOf(be + ae * high, bn + an * high, bu),
+    sceneVectorAt(be + ae * low, bn + an * low, bu),
+    sceneVectorAt(be + ae * high, bn + an * high, bu),
     GUIDE_M,
   );
   return way === null ? [guide] : [...bars, guide];
+}
+
+/** A join dragged is drawn as a small block this wide where it would stand. */
+const JOIN_M = 0.08;
+/** A rod's guide runs this far either way at most: its reach is the roof. */
+const ROD_GUIDE_M = 3;
+
+/**
+ * A purlin or a join on the move: its pieces where they would stand, and the guide along its way. The
+ * rod draws itself where it would stand (`StudioSteelRods`); here only its guide.
+ */
+function partMatrices(made: SteelPartsDrawn, part: PartPullHeld): Matrix4[] {
+  const { facts, by, way } = part;
+  const ways = way === null ? facts.ways : [facts.ways[way] ?? facts.ways[0] ?? [1, 0, 0]];
+  const [ae, an, au] = facts.at;
+  const reach = facts.kind === 'rod' ? ROD_GUIDE_M : Number.POSITIVE_INFINITY;
+  const guides = ways.map(([we, wn, wu]) => {
+    const [low, high] = [Math.max(facts.min, -reach), Math.min(facts.max, reach)];
+    const at = (s: number) => sceneVectorAt(ae + we * s, an + wn * s, au + wu * s);
+    return segmentMatrix(at(low - GUIDE_PAST_M), at(high + GUIDE_PAST_M), GUIDE_M);
+  });
+  if (way === null || facts.kind === 'rod') return guides;
+  const [we, wn, wu] = facts.ways[way] ?? [0, 0, 0];
+  const move = new Matrix4().makeTranslation(sceneVectorAt(we * by, wn * by, wu * by));
+  const bars = facts.bars.map((bar) => move.clone().multiply(pickedBarMatrix(made, bar)));
+  const joins = facts.spots.map((spot) => {
+    const [se, sn, su] = pointAt(made.spots.at, spot);
+    const centre = sceneVectorAt(se + we * by, sn + wn * by, su + wu * by);
+    // The bar shape stands on its end: half a block back puts the block's middle on the join.
+    centre.z -= JOIN_M / 2;
+    return new Matrix4().compose(centre, new Quaternion(), new Vector3(JOIN_M, JOIN_M, JOIN_M));
+  });
+  return [...bars, ...guides, ...joins];
 }
 
 /** A faint copy of a line where legs would be placed. */
 function ghostMatrices(made: SteelPartsDrawn, placed: SteelPlaced): Matrix4[] {
   const range = made.rows[placed.table]?.bars;
   if (range === undefined) return [];
-  const move = new Matrix4().makeTranslation(sceneOf(...placed.by));
+  const move = new Matrix4().makeTranslation(sceneVectorAt(...placed.by));
   const out: Matrix4[] = [];
   for (let bar = range[0]; bar < range[1]; bar++) {
     if (made.bars.line[bar] === placed.line)
@@ -101,12 +133,13 @@ export const StudioSteelPartPull = memo(function StudioSteelPartPull({
   const camera = useThree((three) => three.camera);
   const size = useThree((three) => three.size);
   const invalidate = useThree((three) => three.invalidate);
-  const { pull, ghost } = useLegHeld();
-  const pulling = pull !== null;
+  const { pull, ghost, part } = useLegHeld();
+  const pulling = pull !== null || part !== null;
   useFrame(() => {
     legHeld.seen(screenOfFrame(screen, camera, size));
     // Each frame drawn while a finger pulls is marked, so its rate can be read off the page (§18).
-    if (legHeld.now().pull !== null) performance.mark(PULL_FRAME);
+    const now = legHeld.now();
+    if (now.pull !== null || now.part !== null) performance.mark(PULL_FRAME);
   });
   // A new pull counts its frames from nought.
   useEffect(() => {
@@ -114,7 +147,7 @@ export const StudioSteelPartPull = memo(function StudioSteelPartPull({
   }, [pulling]);
   // Each move of the finger draws one frame.
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new pull or ghost asks for one frame
-  useEffect(() => invalidate(), [pull, ghost, invalidate]);
+  useEffect(() => invalidate(), [pull, ghost, part, invalidate]);
   const shape = useMemo(() => plainBarOf(), []);
   const solid = useMemo(
     () =>
@@ -139,10 +172,13 @@ export const StudioSteelPartPull = memo(function StudioSteelPartPull({
   useEffect(() => () => shape.dispose(), [shape]);
   useEffect(() => () => solid.dispose(), [solid]);
   useEffect(() => () => faint.dispose(), [faint]);
-  const pulled = useMemo(
-    () => (made === null || pull === null ? [] : pullMatrices(made, pull)),
-    [made, pull],
-  );
+  const pulled = useMemo(() => {
+    if (made === null) return [];
+    return [
+      ...(pull === null ? [] : pullMatrices(made, pull)),
+      ...(part === null ? [] : partMatrices(made, part)),
+    ];
+  }, [made, pull, part]);
   const placed = useMemo(
     () => (made === null || ghost === null ? [] : ghostMatrices(made, ghost)),
     [made, ghost],

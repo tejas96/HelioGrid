@@ -5,6 +5,7 @@ import {
   STEEL_BALLAST_COUNT,
   STEEL_BALLAST_KG,
   STEEL_BAR_M,
+  STEEL_BRACES_WORDS,
   STEEL_CABLE_MOST_DEG,
   STEEL_CLAMP_SHARE,
   STEEL_COATS,
@@ -191,6 +192,8 @@ export const steelFrameSchema = z
     endShare: setShare(STEEL_END_SHARE),
     endM: setRange(STEEL_END_M).optional(),
     purlins: z.number().refine(isSteelPurlinCount, 'A tier stands on 2, 3 or 4 purlins.'),
+    // Read from this release; absent: the maker's own rule for the braces.
+    braces: z.enum(STEEL_BRACES_WORDS).optional(),
     clampShare: setShare(STEEL_CLAMP_SHARE),
     shield: z.boolean(),
     foot: steelFootSchema,

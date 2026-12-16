@@ -13,8 +13,11 @@ import { StudioRowMarks } from './StudioRowMarks';
 import { StudioRowsPicked } from './StudioRowsPicked';
 import { StudioSafety } from './StudioSafety';
 import { StudioSteel } from './StudioSteel';
+import { StudioSteelFall } from './StudioSteelFall';
 import { StudioSteelPartPull } from './StudioSteelPartPull';
 import { StudioSteelPicked } from './StudioSteelPicked';
+import { StudioSteelRods } from './StudioSteelRods';
+import { StudioSteelTapMarks } from './StudioSteelTapMarks';
 import { StudioSteelViewMarks } from './StudioSteelViewMarks';
 import { StudioSteelWalkways } from './StudioSteelWalkways';
 import { StudioSteelZones } from './StudioSteelZones';
@@ -68,12 +71,15 @@ export const StudioPanels = memo(function StudioPanels({
   const shapes = usePanelShapes();
   const { view } = views;
   const panelsAs = view?.panels ?? 'glass';
+  const bare = useSameRows(steel.rows);
   const look = {
     flat,
     materials,
     shapes,
-    glass: steel.here && panelsAs === 'glass',
-    bare: steel.rows,
+    // Glass only over steel drawn: with none chosen the panels stand solid, as the Panels step left them.
+    glass: steel.here && steel.made !== null && panelsAs === 'glass',
+    bare,
+    legs: !steel.here,
   };
   const { rows, hand } = drawn;
   const inHand = hand?.row ?? null;
@@ -95,6 +101,9 @@ export const StudioPanels = memo(function StudioPanels({
         <>
           <StudioSteelPicked {...sizes} made={steel.made} palette={palette} />
           <StudioSteelZones zones={steel.zones} rows={rows} palette={palette} />
+          <StudioSteelTapMarks taps={steel.taps} palette={palette} />
+          <StudioSteelRods rods={steel.rods} palette={palette} />
+          <StudioSteelFall fall={steel.fall} palette={palette} />
           <StudioSteelPartPull made={steel.made} screen={sizes.screen} palette={palette} />
           <StudioSteelWalkways
             drawn={steel.walks}
@@ -137,6 +146,18 @@ export const StudioPanels = memo(function StudioPanels({
 
 const NO_ROWS: readonly PanelRowShown[] = [];
 
+/**
+ * The rows with steel, the same set while the same rows have it: a walkway's handle pulled remakes the
+ * step's facts on every move, and the panels' matrices are laid again only when these rows change.
+ */
+function useSameRows(rows: ReadonlySet<string>): ReadonlySet<string> {
+  const key = [...rows].sort().join('\n');
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the rows' names are what the set is kept by
+  return useMemo(() => rows, [key]);
+}
+/** Each of two layers of steel drawn at once takes half the steel's cap. */
+const HALF = 0.5;
+
 /** The steel as the step draws it; how it is built draws the steps done, and the step shown lit over them. */
 function SteelDrawnAs({
   steel,
@@ -165,17 +186,22 @@ function SteelDrawnAs({
       steel.lit === null ? null : { ...steel, made: steel.lit, look: 'offer' as const, rise: null },
     [steel],
   );
-  if (done === null || lit === null)
+  // Two layers drawn at once share the steel's one cap of triangles.
+  if (done === null || lit === null) {
+    const share = shown === null ? 1 : HALF;
     return (
       <>
-        <StudioSteel drawn={steel} palette={palette} still={still} />
-        {shown === null ? null : <StudioSteel drawn={shown} palette={palette} still={still} />}
+        <StudioSteel drawn={steel} palette={palette} still={still} share={share} />
+        {shown === null ? null : (
+          <StudioSteel drawn={shown} palette={palette} still={still} share={share} />
+        )}
       </>
     );
+  }
   return (
     <>
-      <StudioSteel drawn={done} palette={palette} still={still} />
-      <StudioSteel drawn={lit} palette={palette} still={still} />
+      <StudioSteel drawn={done} palette={palette} still={still} share={HALF} />
+      <StudioSteel drawn={lit} palette={palette} still={still} share={HALF} />
     </>
   );
 }

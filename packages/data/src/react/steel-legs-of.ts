@@ -2,14 +2,17 @@ import {
   barCodeOf,
   legEndCode,
   pointOf,
-  type SteelMade,
-  type SteelRowMade,
   spotCodeOf,
   type V3,
 } from '@heliogrid/domain/studio-kernel';
+import type { SteelPartsDrawn } from './steel-drawn';
+
+/** The maker's lists as the legs are read off them: the answer's own, or as the 3D holds them. */
+type Made = Pick<SteelPartsDrawn, 'bars' | 'spots'>;
+type RowMade = SteelPartsDrawn['rows'][number];
 
 /**
- * The legs of a table as the sizes on the steel read them (`T-M05-005`, §9): each with the floor under
+ * The legs of a table as the sizes on the steel read them (`T-M05-005`): each with the floor under
  * it and the block it stands on, and the line of legs along its front.
  */
 
@@ -29,7 +32,7 @@ export interface MarkedLeg {
 }
 
 /** The floor under each leg: its block's place, else its plate's, by line and end. */
-function floorsOf(made: SteelMade, row: SteelRowMade): Map<string, V3> {
+function floorsOf(made: Made, row: RowMade): Map<string, V3> {
   const floors = new Map<string, V3>();
   const { spots } = made;
   for (let i = row.spots[0]; i < row.spots[1]; i++) {
@@ -42,7 +45,7 @@ function floorsOf(made: SteelMade, row: SteelRowMade): Map<string, V3> {
 }
 
 /** The legs of a table, each with the floor under it. */
-export function legsOf(made: SteelMade, row: SteelRowMade): MarkedLeg[] {
+export function legsOf(made: Made, row: RowMade): MarkedLeg[] {
   const floors = floorsOf(made, row);
   const legs: MarkedLeg[] = [];
   const { bars } = made;
@@ -72,7 +75,7 @@ export function frontOf(legs: readonly MarkedLeg[]): MarkedLeg[] {
 }
 
 /** The block a leg stands on, by its line and end; `null` for a leg on a plate alone. */
-export function blockOf(made: SteelMade, row: SteelRowMade, leg: MarkedLeg): number | null {
+export function blockOf(made: Made, row: RowMade, leg: MarkedLeg): number | null {
   for (let i = row.spots[0]; i < row.spots[1]; i++) {
     if (
       made.spots.kind[i] === BLOCK &&

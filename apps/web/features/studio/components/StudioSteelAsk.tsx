@@ -13,19 +13,13 @@ import {
   person,
   Ribs,
 } from './StudioSteelAskParts';
+import { StudioSteelPartFoot } from './StudioSteelPartFoot';
 
 /** The answers a question's sheet writes once, with its own button, not as each number moves. */
-const ANSWERED_BY_BUTTON: ReadonlySet<ReadyAsk> = new Set(['beams', 'asbestos', 'like']);
+const ANSWERED_BY_BUTTON: ReadonlySet<ReadyAsk> = new Set(['asbestos', 'like']);
 
 /** The question's own body. */
-function Body(
-  facts: AskFacts & {
-    held: number;
-    onHeld: (m: number) => void;
-    lab: string;
-    onLab: (n: string) => void;
-  },
-) {
+function Body(facts: AskFacts & { lab: string; onLab: (n: string) => void }) {
   const { ask, moves, words } = facts;
   const said = words.steel.roofs.sheets;
   const roofs = words.steel.roofs;
@@ -50,6 +44,7 @@ function Body(
           max={1.2}
           step={0.05}
           unit="m"
+          units={facts.units}
           digits={2}
           mark={ask.starts.raftersM}
           onSet={(metres) => moves.answer({ rafters: { every: { metres, ...person }, from: 0 } })}
@@ -124,6 +119,7 @@ export function StudioSteelAsk({
   ask,
   moves,
   words,
+  units,
   canUndo,
   onUndo,
   onClose,
@@ -136,12 +132,11 @@ export function StudioSteelAsk({
 }) {
   const format = useFormat();
   const said = words.steel.roofs.sheets;
-  const [held, setHeld] = useState(ask.floor?.beams?.every.metres ?? ask.starts.beamsM);
   const [lab, setLab] = useState(ask.floor?.labNumber ?? '');
   const purlins = ask.ask === 'purlins' || ask.ask === 'purlin_kind';
   const title = purlins
     ? said.purlinsTitle(
-        format.withUnit(ask.floor?.lowBars?.every.metres ?? ask.starts.purlinsM, 'm'),
+        format.steelLength(ask.floor?.lowBars?.every.metres ?? ask.starts.purlinsM, units),
       )
     : words.steel.roofs.ask(ask.ask);
   let act: ReactNode = (
@@ -155,8 +150,8 @@ export function StudioSteelAsk({
         <Button variant="ghost" size="md" onClick={onClose}>
           {said.beamsUnknown}
         </Button>
-        <Button variant="primary" size="md" onClick={() => moves.beams(held)}>
-          {said.beamsHere}
+        <Button variant="primary" size="md" onClick={() => moves.openTap('beams')}>
+          {words.steel.taps.start('beams')}
         </Button>
       </>
     );
@@ -190,22 +185,15 @@ export function StudioSteelAsk({
           </IconButton>
         </div>
         <div className="hg-steel-ask-body">
-          <Body {...{ ask, moves, words, held, onHeld: setHeld, lab, onLab: setLab }} />
+          <Body {...{ ask, moves, words, units, lab, onLab: setLab }} />
         </div>
-        <div className="hg-panels-foot hg-steel-ask-foot">
-          {ANSWERED_BY_BUTTON.has(ask.ask) ? null : (
-            <Button
-              variant="ghost"
-              size="md"
-              disabled={!canUndo}
-              onClick={onUndo}
-              icon={<ShellGlyph name="undo" size="md" tone="current" />}
-            >
-              {words.undo}
-            </Button>
-          )}
-          <span className="hg-panels-acts">{act}</span>
-        </div>
+        <StudioSteelPartFoot
+          kind="ask"
+          undo={!ANSWERED_BY_BUTTON.has(ask.ask)}
+          extra={act}
+          {...{ canUndo, words, onUndo }}
+          onDone={null}
+        />
       </div>
     </section>
   );

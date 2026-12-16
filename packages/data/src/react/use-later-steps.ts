@@ -6,6 +6,7 @@ import type { RowInBar } from './row-hand-view';
 import { objectsHolderOf } from './size-card';
 import { roofStepLeft } from './studio-undo-back';
 import { measureClears } from './studio-views';
+import { useObjectsFeet } from './use-objects-feet';
 import { type StepsInHand, stepTaken } from './use-step-in-hand';
 import { useStudioMeasure } from './use-studio-measure';
 import { useStudioObjects } from './use-studio-objects';
@@ -28,7 +29,7 @@ const rowHolderOf = (row: RowInBar | null): string | null =>
 export function useLaterSteps(
   input: Objects &
     Omit<Panels, 'leadsBack' | 'changeAt' | 'comeBack'> &
-    Omit<Steel, 'toStep'> &
+    Omit<Steel, 'toStep' | 'ground'> &
     Pick<Measure, 'view' | 'lidarOn' | 'scan'> & {
       readonly steps: StepsInHand;
       readonly see: (view: StudioView) => void;
@@ -55,7 +56,11 @@ export function useLaterSteps(
     },
     comeBack: () => toStep(sentBy ?? 'panels'),
   });
-  const steel = useStudioSteel({ ...input, toStep: (next) => toStep(next) });
+  const steel = useStudioSteel({
+    ...input,
+    ground: panels.ground,
+    toStep: (next) => toStep(next),
+  });
   const measure = useStudioMeasure({
     ...{ view: input.view, grids: site.grids, lineUp: site.lineUp, scene: input.scene },
     ...{ lidarOn: input.lidarOn, scan: input.scan, shown: input.shown, step: steps.step },
@@ -91,11 +96,18 @@ export function useLaterSteps(
   };
   /** The Objects step's state while it is in hand. */
   const objectsInHand = steps.step === 'objects' ? objects.screen.state : null;
+  // A thing put in the Objects step that a leg now stands on: said there, and on Structure's dot.
+  const feet = useObjectsFeet({
+    ...{ here: steps.step === 'objects', structure: steps.step === 'structure' },
+    ...{ document: input.document, facts: input.facts, formats: input.formats },
+    latitude: input.pin?.latitude ?? 0,
+    look: () => void toStep('structure'),
+  });
   const { cutCount } = panels.screen;
-  const steelCheck = steel.screen.toCheck;
+  const steelCheck = steel.screen.toCheck + feet.count;
   const rail = useMemo(() => {
     // In their own step the roofs and the panels to check are said at the foot; the steel's dot also
-    // stands in the head there (`M23`).
+    // stands in the head there.
     const away = (step: StudioStep, count: number) => (steps.step === step ? 0 : count);
     const toCheck: Partial<Record<StudioStep, number>> = {
       roof: away('roof', roofsWaiting),
@@ -106,12 +118,19 @@ export function useLaterSteps(
   }, [steps.rail, steps.step, cutCount, roofsWaiting, steelCheck]);
   return {
     ...{ objects, panels, steel, measure, toStep, rail },
+    /** The legs a thing put in the Objects step now stands under; `null` with none to say. */
+    objectsFeet: feet.view,
     /** The step's own part stands at the foot: the Panels step's, or the Structure step's. */
     footOpen: panels.screen.footOpen || steel.screen.footOpen,
     stepBack: () =>
       objects.screen.moves.back() || panels.screen.moves.back() || steel.screen.moves.back(),
-    /** With nothing left open in a step opened from another, the way back is *Back to* that step. */
-    tripBack: () => sentBy !== null && steps.step !== sentBy && toStep(sentBy),
+    /**
+     * With nothing left open in a step opened from another, the way back is *Back to* that step. In
+     * the Structure step at rest the way back leaves the step, to the panels it stands under.
+     */
+    tripBack: () =>
+      (sentBy !== null && steps.step !== sentBy && toStep(sentBy)) ||
+      (steps.step === 'structure' && toStep('panels')),
     ...{
       objectsInHand,
       numberHolder: objectsHolderOf(objectsInHand) ?? rowHolderOf(panels.screen.row),

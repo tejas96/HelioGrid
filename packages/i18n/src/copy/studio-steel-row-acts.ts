@@ -3,14 +3,14 @@ import type { Translator } from '../runtime';
 type T = Translator['t'];
 
 /**
- * The acts of a picked part that is no leg (`T-M05-005`, `M10`, `M14`, `M15`, `E24`, `E29`): a purlin in
- * the panel's clamp zone, a brace, a long bar's join and the row's growth in the heat, a beam over a
- * thing, a lightning rod on its own foot. Section and bolt names, mm and °C are never translated.
+ * The acts of a picked part that is no leg (`T-M05-005`): a purlin in the panel's clamp zone, a brace,
+ * a long bar's join and the row's growth in the heat, a beam over a thing, a lightning rod on its own
+ * foot. Section and bolt names, mm and °C are never translated.
  */
 
 const ACT = {
-  addOne: /*i18n*/ { id: 'Add one' },
-  move: /*i18n*/ { id: 'Move' },
+  addOne: /*i18n*/ { id: 'Add a purlin' },
+  move: /*i18n*/ { id: 'Move it' },
   up: /*i18n*/ { id: 'Up the panel' },
   down: /*i18n*/ { id: 'Down the panel' },
   back: /*i18n*/ { id: 'Back along the row' },
@@ -48,6 +48,8 @@ const ACT = {
   rodFar: /*i18n*/ { id: 'on its own foot, {length} from the row, with its own pit' },
   rodOwn: /*i18n*/ { id: 'on its own foot, with its own pit' },
   rodHeight: /*i18n*/ { id: 'Height of the rod' },
+  joint: /*i18n*/ { id: 'Joint' },
+  heatGap: /*i18n*/ { id: 'Heat gap here' },
 } as const;
 
 /** The words of a picked part's acts, one group of the rows' (`studioSteelRowsWords`). */
@@ -84,5 +86,9 @@ export function studioSteelRowActsWords(t: T) {
     rodSaid: (length: string | null) =>
       length === null ? t(ACT.rodOwn) : t(ACT.rodFar, { length }),
     rodHeight: t(ACT.rodHeight),
+    /** A purlin's *Joint*: the bolts that hold it to a rafter. */
+    joint: t(ACT.joint),
+    /** On a join past the frame's longest run: the row as two, a heat gap between them. */
+    heatGap: t(ACT.heatGap),
   };
 }

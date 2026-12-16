@@ -2,16 +2,18 @@
 import type { SteelPartsDrawn } from '@heliogrid/data/react';
 import type { ThemePalette } from '@heliogrid/theme';
 import { useFrame, useThree } from '@react-three/fiber';
-import { memo, type RefObject, useEffect, useMemo } from 'react';
-import { type Matrix4, MeshBasicMaterial } from 'three';
+import { memo, type RefObject, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { BoxGeometry, type InstancedMesh, type Matrix4, MeshBasicMaterial } from 'three';
 import type { SteelMarksHandle } from './StudioSteelMarks';
+import { sceneVectorAt } from './scene-point';
 import { type SceneScreen, screenOfFrame } from './scene-screen';
 import { barMatrixOf, plainBarOf } from './steel-meshes';
 
 /**
  * The picked part in the studio blue (`T-M05-005`, `M06`), a little wider than its own bar so it shows
  * over the zinc; and each frame the scene draws, where the world falls on the screen, handed to the
- * sizes over the 3D (`StudioSteelMarks`) so they keep to the steel.
+ * sizes over the 3D (`StudioSteelMarks`) so they keep to the steel. Every picked or lit bar is one
+ * instance of one mesh: All steel lighting every row of a factory roof is one draw, not thousands.
  */
 
 /** The blue stands this much wider than the bar, and at least this far round it, in metres. */
@@ -31,10 +33,14 @@ export function pickedBarMatrix(made: SteelPartsDrawn, bar: number): Matrix4 {
   return barMatrixOf(made, bar, across(section?.b ?? THIN_MM), across(section?.h ?? THIN_MM));
 }
 
+/** A picked small part is drawn as a block this wide round it, so it shows over its own part. */
+const SPOT_M = 0.09;
+
 export const StudioSteelPicked = memo(function StudioSteelPicked({
   handle,
   made,
   bars,
+  spots,
   screen,
   palette,
 }: {
@@ -42,8 +48,9 @@ export const StudioSteelPicked = memo(function StudioSteelPicked({
   screen: SceneScreen;
   handle: RefObject<SteelMarksHandle | null>;
   made: SteelPartsDrawn | null;
-  /** The picked bars, by their place in the maker's list. */
+  /** The picked bars, and a picked small part, by their place in the maker's lists. */
   bars: readonly number[];
+  spots: readonly number[];
   palette: ThemePalette;
 }) {
   const camera = useThree((three) => three.camera);
@@ -57,6 +64,8 @@ export const StudioSteelPicked = memo(function StudioSteelPicked({
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new pick or new steel asks for one frame
   useEffect(() => invalidate(), [bars, made, invalidate]);
   const shape = useMemo(() => plainBarOf(), []);
+  const block = useMemo(() => new BoxGeometry(1, 1, 1), []);
+  useEffect(() => () => block.dispose(), [block]);
   const material = useMemo(
     () =>
       new MeshBasicMaterial({
@@ -69,23 +78,61 @@ export const StudioSteelPicked = memo(function StudioSteelPicked({
   );
   useEffect(() => () => shape.dispose(), [shape]);
   useEffect(() => () => material.dispose(), [material]);
-  const matrices = useMemo(() => {
-    if (made === null) return [];
-    return bars.flatMap((bar) => (bar >= made.bars.count ? [] : [pickedBarMatrix(made, bar)]));
-  }, [made, bars]);
+  const shown = useMemo(
+    () => (made === null ? [] : bars.filter((bar) => bar < made.bars.count)),
+    [made, bars],
+  );
+  const mesh = useRef<InstancedMesh>(null);
+  // The room is the count alone: a new count is a new mesh, its matrices laid again with the new list.
+  const room = shown.length;
+  useLayoutEffect(() => {
+    const held = mesh.current;
+    if (held === null || made === null) return;
+    shown.forEach((bar, i) => {
+      held.setMatrixAt(i, pickedBarMatrix(made, bar));
+    });
+    held.instanceMatrix.needsUpdate = true;
+    invalidate();
+  }, [made, shown, invalidate]);
+  const blocks = made === null ? [] : spots.filter((spot) => spot < made.spots.count);
+  if (room === 0 && blocks.length === 0) return null;
   return (
-    <group name="steel-picked">
-      {matrices.map((matrix) => (
-        <mesh
-          key={matrix.elements.join()}
+    <>
+      {made === null
+        ? null
+        : blocks.map((spot) => (
+            <mesh
+              key={spot}
+              geometry={block}
+              material={material}
+              position={sceneVectorAt(...pointAt(made.spots.at, spot))}
+              scale={[SPOT_M, SPOT_M, SPOT_M]}
+              renderOrder={PICKED_ORDER}
+              raycast={untouched}
+            />
+          ))}
+      {room === 0 ? null : (
+        <instancedMesh
+          key={room}
+          ref={mesh}
+          name="steel-picked"
+          args={[undefined, undefined, room]}
           geometry={shape}
           material={material}
-          matrix={matrix}
-          matrixAutoUpdate={false}
           renderOrder={PICKED_ORDER}
           raycast={untouched}
+          frustumCulled={false}
         />
-      ))}
-    </group>
+      )}
+    </>
   );
 });
+
+const XYZ = 3;
+
+/** A point of the maker's list of points, three numbers each: east, north and up. */
+export const pointAt = (list: ArrayLike<number>, i: number): [number, number, number] => [
+  list[XYZ * i] ?? 0,
+  list[XYZ * i + 1] ?? 0,
+  list[XYZ * i + 2] ?? 0,
+];

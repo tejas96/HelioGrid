@@ -25,6 +25,7 @@ export interface PanelsInScene {
   readonly sizes: {
     readonly handle: RefObject<SteelMarksHandle | null>;
     readonly bars: readonly number[];
+    readonly spots: readonly number[];
     readonly screen: SceneScreen;
   };
   /** A view of the steel: how it draws the panels and the steel, its marks, and the camera it takes over. */
@@ -58,7 +59,9 @@ export function usePanelsInScene(
   // The picked part, or the rows lit and picked in All steel (`E11`, `E12`), in the studio blue.
   const lit = step.hand.lit;
   const bars = lit.length > 0 ? lit : (step.sizes?.part?.bars ?? NO_BARS);
-  const sizes = useMemo(() => ({ handle, bars, screen }), [bars, screen]);
+  // A picked small part — a long bar's join — stands in the studio blue too.
+  const spots = lit.length > 0 ? NO_BARS : (step.sizes?.part?.spots ?? NO_BARS);
+  const sizes = useMemo(() => ({ handle, bars, spots, screen }), [bars, spots, screen]);
   const views = useSteelInScene(studio, canvasWords);
   const walks = useRef<WalkHandlesFeed>(null);
   return useMemo(

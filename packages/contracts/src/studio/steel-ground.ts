@@ -170,6 +170,11 @@ const walkShape = {
     })
     .passthrough(),
   restraint: uuidSchema.optional(),
+  // Read from this release; absent: the wires are found along the walkway's line.
+  wires: z
+    .array(uuidSchema)
+    .max(STEEL_WALK_POINTS_MAX - 1)
+    .optional(),
   joins: z
     .array(
       z

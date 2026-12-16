@@ -1,8 +1,8 @@
 'use client';
 import type { SteelLostAsk } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, ShellGlyph } from '@heliogrid/ui';
-import type { Ref } from 'react';
+import { Button, IconButton, ShellGlyph, type ShellGlyphName } from '@heliogrid/ui';
+import type { ReactNode, Ref } from 'react';
 
 /**
  * The question a change asks before it takes steel a person changed by hand (`T-M05-005`, §6): in the
@@ -25,27 +25,75 @@ export function StudioSteelLost({
 }) {
   const said = words.steel.follow;
   const { lost } = ask;
-  const title = said.askTitle(lost, structure);
-  const [hand, ...lines] = said.askLines(lost, structure);
+  const [hand = '', ...lines] = said.askLines(lost, structure);
+  return (
+    <SteelAskCard
+      title={said.askTitle(lost, structure)}
+      part="steel-lost"
+      lead={{ glyph: 'alert-triangle', line: hand }}
+      {...{ lines, words, footRef }}
+      onClose={ask.back}
+    >
+      {lost.why === 'changed' ? (
+        <>
+          <Button variant="ghost" size="md" onClick={() => ask.answer(true)}>
+            {said.makeNew}
+          </Button>
+          <Button variant="primary" size="md" onClick={() => ask.answer(false)}>
+            {said.keepLegs}
+          </Button>
+        </>
+      ) : (
+        <Button variant="primary" size="md" onClick={() => ask.answer(false)}>
+          {said.goOn(lost.why)}
+        </Button>
+      )}
+    </SteelAskCard>
+  );
+}
+
+/**
+ * The card a held change asks from, at the foot of the step where the change was made, alone: its
+ * title and ×, the first line with its sign, what more it says, and its answers.
+ */
+export function SteelAskCard({
+  title,
+  part,
+  lead,
+  lines,
+  words,
+  footRef,
+  onClose,
+  children,
+}: {
+  title: string;
+  part: string;
+  lead: { readonly glyph: ShellGlyphName; readonly line: string };
+  lines: readonly string[];
+  words: StudioCanvasWords;
+  footRef: Ref<HTMLElement> | null;
+  onClose: () => void;
+  children: ReactNode;
+}) {
   return (
     <section
       ref={footRef}
       className="hg-studio-glass hg-panels-card hg-steel-lost"
-      data-part="steel-lost"
+      data-part={part}
       aria-label={title}
     >
       <div className="hg-panels-head">
         <span className="hg-panels-names">
           <span className="hg-panels-title">{title}</span>
         </span>
-        <IconButton label={words.closeCard} variant="ghost" onClick={ask.back}>
+        <IconButton label={words.closeCard} variant="ghost" onClick={onClose}>
           <ShellGlyph name="close" size="md" />
         </IconButton>
       </div>
       <div className="hg-steel-lost-said">
         <p className="hg-steel-lost-hand">
-          <ShellGlyph name="alert-triangle" size="sm" tone="current" />
-          <span>{hand}</span>
+          <ShellGlyph name={lead.glyph} size="sm" tone="current" />
+          <span>{lead.line}</span>
         </p>
         {lines.map((line) => (
           <p key={line} className="hg-steel-lost-line">
@@ -54,22 +102,7 @@ export function StudioSteelLost({
         ))}
       </div>
       <div className="hg-panels-foot">
-        <span className="hg-panels-acts">
-          {lost.why === 'changed' ? (
-            <>
-              <Button variant="ghost" size="md" onClick={() => ask.answer(true)}>
-                {said.makeNew}
-              </Button>
-              <Button variant="primary" size="md" onClick={() => ask.answer(false)}>
-                {said.keepLegs}
-              </Button>
-            </>
-          ) : (
-            <Button variant="primary" size="md" onClick={() => ask.answer(false)}>
-              {said.goOn(lost.why)}
-            </Button>
-          )}
-        </span>
+        <span className="hg-panels-acts">{children}</span>
       </div>
     </section>
   );

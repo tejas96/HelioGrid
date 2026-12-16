@@ -5,7 +5,7 @@ import type { SteelCardNote } from './steel-notes';
 import { rowsOnFrames } from './steel-own-frames';
 
 /**
- * The list an engineer checks (`T-M05-005`, `E25`): each line one fact and where it comes from — the
+ * The list an engineer checks (`T-M05-005`): each line one fact and where it comes from — the
  * frames and the source of their sizes, every start value nobody changed, every note the maker raised,
  * the facts of the place, the weight on the feet. It judges nothing: never safe, never enough. Who
  * signs, and the papers, are the Result step's; this list only shows.

@@ -1,5 +1,6 @@
 import type { WalkDrawn } from '@heliogrid/data/react';
 import { Quaternion, Vector3 } from 'three';
+import { sceneVectorAt } from './scene-point';
 
 /**
  * A walkway's parts as boxes in the scene (`T-M05-005`, §7.6): its walking surface and the slats of a
@@ -42,7 +43,7 @@ const THINNEST_M = 1e-3;
 
 const X = new Vector3(1, 0, 0);
 const scene = (at: { east: number; north: number; up: number }) =>
-  new Vector3(at.east, at.up, -at.north);
+  sceneVectorAt(at.east, at.north, at.up);
 
 /** A box from `a` to `b`, `wide` across and `high` up, its top at their height plus `top`. */
 function between(

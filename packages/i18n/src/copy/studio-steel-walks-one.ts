@@ -5,9 +5,9 @@ import type { Translator } from '../runtime';
 type T = Translator['t'];
 
 /**
- * One walkway's choices (`T-M05-005`, §7.6, `K02`, `K07`): its kind, what it is made of, its width and
- * height, each edge, its way up, what holds it, its faults, and its path pulled by hand. Never a word that
- * says safe, strong or enough.
+ * One walkway's choices (`T-M05-005`): its kind, what it is made of, its width and height, each edge,
+ * its way up, what holds it, its faults, and its path pulled by hand. A walkway's rail is a hand rail,
+ * never the rail panels stand on. Never a word that says safe, strong or enough.
  */
 
 const KIND: Readonly<Record<WalkKindName, { id: string }>> = {
@@ -45,7 +45,7 @@ const MADE: Readonly<Record<WalkMadeName, { id: string }>> = {
 };
 
 const FIX: Readonly<Record<WalkFix, { id: string }>> = {
-  none: /*i18n*/ { id: 'Nothing to fix' },
+  none: /*i18n*/ { id: 'No fixing' },
   loose: /*i18n*/ { id: 'Laid loose' },
   welded: /*i18n*/ { id: 'Welded, taped or bonded' },
   crest: /*i18n*/ { id: 'Short rails on the crests' },
@@ -96,8 +96,8 @@ const ONE = {
   toe: /*i18n*/ { id: 'Rail and toe board' },
   lifeline: /*i18n*/ { id: 'Lifeline' },
   guarded: /*i18n*/ { id: "The Panels step's rail stands on this side" },
-  ends: /*i18n*/ { id: 'Ends' },
-  open: /*i18n*/ { id: 'Open' },
+  ends: /*i18n*/ { id: 'Its ends' },
+  open: /*i18n*/ { id: 'Left open' },
   closed: /*i18n*/ { id: 'Closed' },
   up: /*i18n*/ { id: 'Way up' },
   ladder: /*i18n*/ { id: 'Ladder' },

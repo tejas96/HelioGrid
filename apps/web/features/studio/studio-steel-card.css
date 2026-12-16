@@ -25,6 +25,8 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
+  /* Every tile's art, name and kilos on the same lines, from the top: never centred in a taller tile. */
+  justify-content: flex-start;
   gap: var(--sp-1);
   min-inline-size: 0;
   padding: var(--sp-2) var(--sp-2) var(--sp-3);
@@ -114,9 +116,12 @@
 }
 
 .hg-steel-tile-name > span {
+  /* A long name takes two lines, then … (§13). */
+  display: -webkit-box;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .hg-steel-tile-line {
@@ -216,4 +221,44 @@
 
 .hg-steel-foot .hg-panels-acts {
   flex: none;
+}
+
+@media (width < 968px) {
+  /* The frames slide sideways, each a little under half the card, so the next one peeks in and says it is
+     there; the picked one comes whole into view. */
+  .hg-steel-card .hg-steel-tiles {
+    grid-auto-columns: 42%;
+    margin-inline: calc(-1 * var(--sp-3));
+    padding-inline: var(--sp-3);
+    overflow-x: auto;
+    scroll-padding-inline: var(--sp-3);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .hg-steel-card .hg-steel-tile {
+    scroll-snap-align: start;
+  }
+
+  .hg-steel-card .hg-steel-tile-art {
+    block-size: var(--sp-12);
+  }
+
+  .hg-steel-card .hg-steel-tile-line {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  /* The yes under the thumb is a whole finger tall. */
+  .hg-steel-foot .hg-button {
+    min-block-size: var(--touch-min);
+  }
+}
+
+/* A phone on its side: the card at the right, its frames sliding. */
+@media (width < 968px) and (orientation: landscape) {
+  .hg-steel-card .hg-steel-tiles {
+    grid-auto-columns: 46%;
+  }
 }

@@ -21,13 +21,15 @@ export {
   type SteelFailed,
 } from './site-readers';
 // A finger on the steel works out the bars on the screen with the maker's own codes.
+export { type SteelBay, steelBayTapped } from './steel-bay';
 export {
   STEEL_FINGER_PX,
   type SteelScreenOf,
   steelBarsNear,
-  steelBarTapped,
-  steelPickOfBar,
+  steelPartsNear,
+  steelPartTapped,
 } from './steel-pick';
+export { steelRodTapped } from './steel-rods-drawn';
 export { useRoofDresses } from './use-roof-dresses';
 export type { SiteSunlightReader } from './use-site-sunlight';
 export { useStudioScreen } from './use-studio-screen';

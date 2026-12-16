@@ -4,11 +4,10 @@ import type {
   History,
   RoofFacts,
   RoofScene,
-  SteelCardNote,
+  SteelOwnSheet,
   StructureFoot,
   StudioDocument,
 } from '@heliogrid/domain';
-import type { SteelAnswer } from '@heliogrid/domain/studio-kernel';
 import { useMemo } from 'react';
 import type { PanelsCommit } from './panels-commit';
 import type { SteelPartsDrawn } from './steel-drawn';
@@ -19,11 +18,11 @@ import type { SiteWeatherRead } from './use-site-weather';
 import { useSteelEngineer } from './use-steel-engineer';
 import { useSteelFollow } from './use-steel-follow';
 import { useSteelFrames } from './use-steel-frames';
+import type { SteelOwnSaid } from './use-steel-step';
 
 /**
- * What stands round the Structure step's own work (`T-M05-005`): what changed while it was away
- * (`E34`), the company's own frames (`E20`, `E21`) and the engineer's list (`E25`), each opened from More
- * and closed back to the bar.
+ * What stands round the Structure step's own work (`T-M05-005`): what changed while it was away, the
+ * company's own frames and the engineer's list, each opened from More and closed back to the bar.
  */
 export function useSteelAround(input: {
   readonly here: boolean;
@@ -37,10 +36,10 @@ export function useSteelAround(input: {
   readonly facts: RoofFacts;
   readonly site: SiteWeatherRead;
   readonly foot: StructureFoot | null;
-  readonly own: { readonly answer: SteelAnswer | null; readonly notes: readonly SteelCardNote[] };
+  readonly own: SteelOwnSaid;
   readonly moves: {
     readonly close: () => void;
-    readonly openOwn: (part: 'frames' | 'engineer') => void;
+    readonly openOwn: (part: SteelOwnSheet) => void;
   };
 }): {
   readonly screen: {
@@ -77,9 +76,11 @@ export function useSteelAround(input: {
     open: here && foot?.kind === 'engineer',
     document,
     formats,
-    weather: site.read.kind === 'ready' ? site.read.value : null,
+    weather: site.read,
     answer: own.answer,
     notes: own.notes,
+    walks: own.walks,
+    loads: own.loads,
     close: moves.close,
   });
   const screen = useMemo(

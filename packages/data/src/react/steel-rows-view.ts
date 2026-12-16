@@ -4,17 +4,19 @@ import type {
   PartScope,
   RoofName,
   SteelBolt,
+  SteelFloor,
   SteelJoint,
+  SteelPick,
   SteelPurlinCount,
   SteelTiedWhy,
 } from '@heliogrid/domain';
-import type { SteelShown } from './steel-roofs-view';
+import type { SteelRailMoves, SteelRailsView } from './steel-rails-view';
 import type { SteelBracesWay, SteelFeetChoice, SteelRowsMoves } from './steel-rows-moves-view';
-import type { SteelNumberView } from './steel-sizes-view';
+import type { SteelLengthView, SteelShown, WorldPoint } from './steel-sizes-view';
 
 /**
- * What the Structure step shows of the changes by hand to rows, joints and feet (`T-M05-005`, §5, §13,
- * `M09`–`M15`, `M18`, `M20`, `E03`, `E04`, `E11`, `E12`, `E24`, `E29`): each sheet's numbers, its scope
+ * What the Structure step shows of the changes by hand to rows, joints and feet (`T-M05-005`):
+ * each sheet's numbers, its scope
  * switch, and the acts on a picked part that is no leg. Lengths are metres and sizes mm; the page
  * writes them in the reader's units.
  */
@@ -29,13 +31,9 @@ export interface SteelScopeView {
   readonly keep: number;
 }
 
-/** A length of a sheet, as `StudioSteelNumber` takes it. */
-export type SteelLengthView = Pick<
-  SteelNumberView,
-  'metres' | 'hand' | 'min' | 'max' | 'slideMin' | 'slideMax'
->;
+export type { SteelLengthView } from './steel-sizes-view';
 
-/** A row's sheet (`M09`), or the rows picked in All steel (`E12`). */
+/** A row's sheet, or the rows picked in All steel. */
 export interface SteelRowSheetView {
   readonly table: number;
   /** The row's number as the list says it ("Row 6"), and its panels. */
@@ -61,13 +59,13 @@ export interface SteelRowSheetView {
   readonly scope: SteelScopeView | null;
 }
 
-/** A bolt of a joint (`M11`): what it joins, and the bolt as it stands there. */
+/** A bolt of a joint: what it joins, and the bolt as it stands there. */
 export interface SteelBoltLine {
   readonly joint: SteelJoint;
   readonly bolt: SteelBolt;
 }
 
-/** One bolt open to change (`M20`): the sizes and lengths it is offered in, and how many. */
+/** One bolt open to change: the sizes and lengths it is offered in, and how many. */
 export interface SteelBoltOpen {
   readonly joint: SteelJoint;
   readonly bolt: SteelBolt;
@@ -76,7 +74,7 @@ export interface SteelBoltOpen {
   readonly most: number;
 }
 
-/** The bolts of a joint (`M11`), and one open (`M20`). */
+/** The bolts of a joint, and one open. */
 export interface SteelJointView {
   readonly bolts: readonly SteelBoltLine[];
   /** A clamp's bolt is tightened to this, the one value the panel makers share; `null`: not at this joint. */
@@ -85,14 +83,14 @@ export interface SteelJointView {
   readonly scope: SteelScopeView;
 }
 
-/** A block size offered (`M12`), mm, with its own weight. */
+/** A block size offered, mm, with its own weight. */
 export interface SteelBlockChoice {
   readonly mm: readonly [number, number, number];
   readonly kg: number;
   readonly on: boolean;
 }
 
-/** What a leg stands on (`M12`), bolts and the slab (`M13`). */
+/** What a leg stands on, bolts and the slab. */
 export interface SteelFeetView {
   readonly kind: FootKind;
   /** The three feet of a slab; empty where the leg stands on another floor (a mat, a roof's own foot). */
@@ -104,7 +102,7 @@ export interface SteelFeetView {
   readonly slab: {
     readonly mm: number | null;
     readonly startMm: number;
-    readonly has: 'cables' | 'hollows' | null;
+    readonly has: NonNullable<SteelFloor['slabHas']> | null;
     readonly depthMm: number;
     readonly anchorMm: number;
     readonly sharePct: number;
@@ -113,12 +111,12 @@ export interface SteelFeetView {
   readonly roof: string;
   /** Blocks on the roof and their weight; on bolts, how many and how much longer the legs are. */
   readonly count: { readonly feet: number; readonly kg: number | null; readonly longerM: number };
-  /** Feet start tied, and why (§7.1). */
+  /** Feet start tied, and why. */
   readonly tied: SteelTiedWhy | null;
   readonly scope: SteelScopeView;
 }
 
-/** A row in All steel (`E11`). */
+/** A row in All steel. */
 export interface SteelRowLine {
   readonly table: number;
   readonly name: number;
@@ -128,9 +126,11 @@ export interface SteelRowLine {
   /** Changed by hand. */
   readonly changed: boolean;
   readonly size: SteelShown | null;
+  /** Its walkway was put off with *Not now*: the offer waits here, at its row. */
+  readonly walkLater: boolean;
 }
 
-/** All steel, rows grouped by roof (`E11`), and the rows picked (`E12`). */
+/** All steel, rows grouped by roof, and the rows picked. */
 export interface SteelRowsView {
   readonly groups: readonly {
     readonly roof: RoofName | null;
@@ -145,7 +145,7 @@ export interface SteelRowsView {
   readonly lit: number | null;
 }
 
-/** A floor that falls to its drain (`E03`). */
+/** A floor that falls to its drain. */
 export interface SteelSlopeView {
   readonly roof: string;
   /** 1 in this; `null`: taken as level. */
@@ -157,7 +157,7 @@ export interface SteelSlopeView {
   readonly legsM: readonly [number, number] | null;
 }
 
-/** A row crossed by a slab joint, offered as two (`E04`). */
+/** A row crossed by a slab joint, offered as two. */
 export interface SteelSplitView {
   readonly key: string;
   readonly row: string;
@@ -167,7 +167,7 @@ export interface SteelSplitView {
   readonly apartM: number;
 }
 
-/** What a picked part that is no leg offers at the foot (`M10`, `M14`, `M15`, `E24`, `E29`). */
+/** What a picked part that is no leg offers at the foot. */
 export type SteelBarActs =
   /** A purlin: its place in the panel's clamp zone, *Add one*, *Joint* (its bolts), *Delete*. */
   | {
@@ -182,7 +182,13 @@ export type SteelBarActs =
       readonly bolted: boolean;
       /** The panel row its zones are drawn on. */
       readonly row: string;
+      /** *Joint*: the cleat that bolts it to a rafter, whose sheet names its bolts; `null` with none. */
+      readonly joint: SteelPick | null;
     }
+  /** A rafter: its section is its own act (*Shape*). */
+  | { readonly kind: 'rafter' }
+  /** A rail on a sheet or tile roof: *Supports*, apart in the middle and near the edges. */
+  | { readonly kind: 'rail' }
   /** A brace: on its bay or front to back on its line; *Copy* puts one in the next bay with none. */
   | { readonly kind: 'brace'; readonly way: 'along' | 'across'; readonly canCopy: boolean }
   /** A long bar's join: how far from a leg; *Delete* goes, moves on, or stays (`null`: a bar is that long). */
@@ -193,13 +199,13 @@ export type SteelBarActs =
       readonly heat: SteelHeatView | null;
       readonly barM: number;
     }
-  /** A beam over a thing (`E29`): its two bolts at each leg. */
+  /** A beam over a thing: its two bolts at each leg. */
   | {
       readonly kind: 'beam';
       readonly bolt: SteelBolt;
       readonly canMove: readonly [boolean, boolean];
     }
-  /** A lightning rod on its own foot (`E24`): its height and how far it stands from the row. */
+  /** A lightning rod on its own foot: its height and how far it stands from the row. */
   | {
       readonly kind: 'rod';
       readonly id: string;
@@ -207,7 +213,25 @@ export type SteelBarActs =
       readonly fromRowM: number | null;
     };
 
-/** How much a row grows from the coldest night to steel in the sun (`M15`). */
+/**
+ * What a drag of the picked purlin, join or lightning rod reads (`T-M05-005`, §13): what moves with it
+ * in the maker's lists, a point on it whose height the floor under the finger is read at, and the ways
+ * it goes — a purlin up its panel, a join along the row, a rod along the row or across it — each a
+ * unit way in the world, and how far either way it may go.
+ */
+export interface SteelPartPull {
+  readonly kind: 'purlin' | 'join' | 'rod';
+  readonly bars: readonly number[];
+  readonly spots: readonly number[];
+  readonly at: WorldPoint;
+  /** A rod's top: a finger anywhere on it, from its foot up, takes it; `null` for a part on the steel. */
+  readonly top: WorldPoint | null;
+  readonly ways: readonly WorldPoint[];
+  readonly min: number;
+  readonly max: number;
+}
+
+/** How much a row grows from the coldest night to steel in the sun. */
 export interface SteelHeatView {
   readonly lengthM: number;
   readonly growMm: number;
@@ -229,20 +253,24 @@ export interface SteelRowsScreen {
   readonly split: SteelSplitView | null;
   /** The acts of the picked part, where it is no leg. */
   readonly acts: SteelBarActs | null;
+  /** A picked rail's supports, while their sheet stands at the foot. */
+  readonly rails: SteelRailsView | null;
+  /** What a drag of the picked purlin, join or rod reads; `null` for another part, or a reader. */
+  readonly pull: SteelPartPull | null;
   /** A sheet of these holds the foot. */
   readonly open: boolean;
-  /** The roof whose fall More opens (`E03`): the first with steel; `null` with none. */
+  /** The roof whose fall More opens: the first with steel; `null` with none. */
   readonly slopeRoof: string | null;
-  /** The design has a lightning rod: More shows it on its own foot (`E24`). */
+  /** The design has a lightning rod: More shows it on its own foot. */
   readonly rod: boolean;
   /** Rows with steel: what More says of All steel. */
   readonly rowsCount: number;
   /**
-   * The card opened on steel that stands (`M18`): the rows a hand changed, whether the yes keeps them,
+   * The card opened on steel that stands: the rows a hand changed, whether the yes keeps them,
    * and *No steel*; `null` while the card offers the first steel.
    */
   readonly change: { readonly changed: number; readonly keep: boolean } | null;
   /** The bars of the row lit in All steel and of the rows picked there: the 3D draws them in blue. */
   readonly lit: readonly number[];
-  readonly moves: SteelRowsMoves;
+  readonly moves: SteelRowsMoves & SteelRailMoves;
 }

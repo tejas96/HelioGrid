@@ -2,9 +2,12 @@
 import type { StudioScreen } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { IconButton, Pressable, ShellGlyph, type ShellGlyphName } from '@heliogrid/ui';
-import type { Ref } from 'react';
+import type { ReactNode, Ref } from 'react';
 
-type MoreStudio = Pick<StudioScreen, 'steel' | 'canRedo' | 'moves' | 'measure' | 'editing'>;
+type MoreStudio = Pick<
+  StudioScreen,
+  'steel' | 'canRedo' | 'moves' | 'measure' | 'editing' | 'panels'
+>;
 
 /** One act under More: its glyph, its name and what it does, in plain words. */
 function MoreItem({
@@ -32,22 +35,113 @@ function MoreItem({
   );
 }
 
-/** *Add a leg* (`M16`): legs to place, where the steel has lines of legs to add to. */
-function AddLeg({
-  add,
-  words,
-}: {
-  add: (() => void) | null;
-  words: StudioCanvasWords['steel']['hand']['place'];
-}) {
-  if (add === null) return null;
-  return <MoreItem glyph="plus" name={words.addLeg} what={words.addWhat} onPress={add} />;
+/** A group under its heading; with nothing in it, it is left out. */
+function MoreGroup({ head, children }: { head: string; children: ReactNode }) {
+  return (
+    <div className="hg-steel-more-group">
+      <h3 className="hg-steel-more-head">{head}</h3>
+      {children}
+    </div>
+  );
 }
 
 /**
- * More (`T-M05-005`, `M21`): the notes first, then the acts with their names. A phone holds Redo and
- * Measure here; a laptop has them in its left bar. An act whose screen is not there yet is left out, never
- * shown grey: a group with nothing in it is left out with it.
+ * *Change* (§13, `M21`): a phone's Redo and *Add a leg* first, then walkways, the lightning rod and the
+ * floor, and a phone's Measure last. A laptop holds Redo, Add leg and Measure in its left bar.
+ */
+function ChangeGroup({
+  studio,
+  words,
+  phone,
+}: {
+  studio: MoreStudio;
+  words: StudioCanvasWords;
+  phone: boolean;
+}) {
+  const { steel } = studio;
+  const { hand } = steel;
+  const roofs = words.steel.roofs.sheets.more;
+  const handWords = words.steel.rows;
+  const place = words.steel.hand.place;
+  // The design's rod opens on its own foot; with none yet, the Panels step puts one on the roof.
+  const rod = hand.rod
+    ? () => hand.moves.openRod(null)
+    : () => {
+        steel.moves.toPanels();
+        studio.panels.safetyMoves.openSafety();
+      };
+  return (
+    <MoreGroup head={words.steel.moreChange}>
+      {phone ? (
+        <MoreItem
+          glyph="redo"
+          name={words.redo}
+          what={words.steel.redoWhat}
+          disabled={!studio.canRedo}
+          onPress={studio.moves.redo}
+        />
+      ) : null}
+      {phone && steel.legs.add !== null ? (
+        <MoreItem
+          glyph="post-plus"
+          name={place.addLeg}
+          what={place.addWhat}
+          onPress={steel.legs.add}
+        />
+      ) : null}
+      <MoreItem
+        glyph="walkway"
+        name={words.steel.walks.more.walks}
+        what={words.steel.walks.more.walksWhat}
+        onPress={steel.walks.moves.open}
+      />
+      <MoreItem
+        glyph="rod"
+        name={handWords.act.rod}
+        what={handWords.act.rodSaid(null)}
+        onPress={rod}
+      />
+      <MoreItem
+        glyph="slab"
+        name={roofs.floor}
+        what={roofs.floorWhat}
+        onPress={steel.roofs.moves.openFloor}
+      />
+      {steel.roofs.more.pergola ? (
+        <MoreItem
+          glyph="canopy"
+          name={roofs.pergola}
+          what={roofs.pergolaWhat}
+          onPress={() => steel.roofs.moves.openFrame('pergola')}
+        />
+      ) : null}
+      {steel.roofs.more.ribs ? (
+        <MoreItem
+          glyph="lines"
+          name={roofs.ribs}
+          what={roofs.ribsWhat}
+          onPress={() => steel.roofs.moves.openFrame('ribs')}
+        />
+      ) : null}
+      {phone ? (
+        <MoreItem
+          glyph="measure"
+          name={words.steel.measure}
+          what={words.steel.measureWhat}
+          onPress={() => {
+            steel.moves.close();
+            studio.measure.moves.toggle();
+          }}
+        />
+      ) : null}
+    </MoreGroup>
+  );
+}
+
+/**
+ * More (`T-M05-005`, `M21`): the notes first, then two short groups with headings, *Change* and *See and
+ * share*. A phone holds Redo, Add a leg, Measure and All steel here; a laptop has them in its left bar.
+ * An act whose screen is not there yet is left out, never shown grey.
  */
 export function StudioSteelMore({
   studio,
@@ -64,8 +158,6 @@ export function StudioSteelMore({
   const notes = steel.more?.notes ?? 0;
   const editable = studio.editing.kind === 'editor';
   const views = words.steel.views.more;
-  const roofs = words.steel.roofs.sheets.more;
-  const { more: has, moves: roofMoves } = steel.roofs;
   const { hand } = steel;
   const handWords = words.steel.rows;
   return (
@@ -97,101 +189,31 @@ export function StudioSteelMore({
             <ShellGlyph name="chevron-right" size="md" tone="current" />
           </Pressable>
         ) : null}
-        {editable ? (
-          <div className="hg-steel-more-group">
-            <h3 className="hg-steel-more-head">{words.steel.moreChange}</h3>
-            {phone ? (
-              <>
-                <MoreItem
-                  glyph="redo"
-                  name={words.redo}
-                  what={words.steel.redoWhat}
-                  disabled={!studio.canRedo}
-                  onPress={studio.moves.redo}
-                />
-                <AddLeg add={steel.legs.add} words={words.steel.hand.place} />
-                <MoreItem
-                  glyph="measure"
-                  name={words.steel.measure}
-                  what={words.steel.measureWhat}
-                  onPress={() => {
-                    steel.moves.close();
-                    studio.measure.moves.toggle();
-                  }}
-                />
-              </>
-            ) : null}
-            <MoreItem
-              glyph="walkway"
-              name={words.steel.walks.more.walks}
-              what={words.steel.walks.more.walksWhat}
-              onPress={steel.walks.moves.open}
-            />
-            <MoreItem
-              glyph="layers"
-              name={roofs.floor}
-              what={roofs.floorWhat}
-              onPress={roofMoves.openFloor}
-            />
-            {hand.slopeRoof === null ? null : (
-              <MoreItem
-                glyph="arrow-down"
-                name={handWords.slope.title}
-                what={handWords.slope.isLevel}
-                onPress={() => {
-                  if (hand.slopeRoof !== null) hand.moves.openSlope(hand.slopeRoof);
-                }}
-              />
-            )}
-            {hand.rod ? (
-              <MoreItem
-                glyph="bolt"
-                name={handWords.act.rod}
-                what={handWords.act.rodSaid(null)}
-                onPress={hand.moves.openRod}
-              />
-            ) : null}
-            {has.pergola ? (
-              <MoreItem
-                glyph="canopy"
-                name={roofs.pergola}
-                what={roofs.pergolaWhat}
-                onPress={() => roofMoves.openFrame('pergola')}
-              />
-            ) : null}
-            {has.ribs ? (
-              <MoreItem
-                glyph="lines"
-                name={roofs.ribs}
-                what={roofs.ribsWhat}
-                onPress={() => roofMoves.openFrame('ribs')}
-              />
-            ) : null}
-          </div>
-        ) : null}
-        <div className="hg-steel-more-group">
-          <h3 className="hg-steel-more-head">{words.steel.moreShare}</h3>
+        {editable ? <ChangeGroup {...{ studio, words, phone }} /> : null}
+        <MoreGroup head={words.steel.moreShare}>
           <MoreItem
-            glyph="list-bullet"
-            name={handWords.list.title}
-            what={handWords.list.rows(hand.rowsCount)}
-            onPress={hand.moves.openRows}
-          />
-          <MoreItem
-            glyph="eye"
+            glyph="people"
             name={views.customer}
             what={views.customerWhat}
             onPress={() => steel.views.moves.open('customer')}
           />
+          {phone ? (
+            <MoreItem
+              glyph="layers"
+              name={handWords.list.title}
+              what={handWords.list.rows(hand.rowsCount)}
+              onPress={hand.moves.openRows}
+            />
+          ) : null}
           <MoreItem
-            glyph="steps"
+            glyph="play"
             name={views.build}
             what={views.buildWhat}
             onPress={() => steel.views.moves.open('build')}
           />
           {steel.views.walkable ? (
             <MoreItem
-              glyph="person-standing"
+              glyph="person-under"
               name={views.walk}
               what={views.walkWhat}
               onPress={() => steel.views.moves.open('walk')}
@@ -199,19 +221,19 @@ export function StudioSteelMore({
           ) : null}
           {editable ? (
             <MoreItem
-              glyph="shield-check"
+              glyph="frame-side"
               name={words.steel.follow.frames.more}
               what={words.steel.follow.frames.moreWhat}
               onPress={() => steel.moves.openOwn('frames')}
             />
           ) : null}
           <MoreItem
-            glyph="clipboard"
+            glyph="signature"
             name={words.steel.follow.engineer.more}
             what={words.steel.follow.engineer.moreWhat}
             onPress={() => steel.moves.openOwn('engineer')}
           />
-        </div>
+        </MoreGroup>
       </div>
     </section>
   );

@@ -1,13 +1,13 @@
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { LegOutRefused, LegShape, PartScope } from '@heliogrid/domain';
+import type { LegOutRefused, LegShape, PartScope, SizedPart } from '@heliogrid/domain';
 import type { Translator } from '../runtime';
 
 type T = Translator['t'];
 
 /**
- * A leg changed by hand (`T-M05-005`, `M06`–`M08`, `M16`, `M17`, `M19`, `M25`): the picked leg's acts,
- * a pull, its section, its row's height, legs placed and taken out. A section's letter (C, U, Z), mm,
- * kg and a maker's table are never translated; never a word that says strong, safe, enough or passed.
+ * A leg changed by hand (`T-M05-005`): the picked leg's acts, a pull, its section, its row's height,
+ * legs placed and taken out. A section's letter (C, U, Z), mm, kg and a maker's table are never
+ * translated; never a word that says strong, safe, enough or passed.
  */
 const ACT = {
   copy: /*i18n*/ { id: 'Copy' },
@@ -65,6 +65,23 @@ const SCOPE = {
   },
   scope: /*i18n*/ { id: 'What it changes' },
 } as const;
+
+/** The section sheet's title for each part it sizes. */
+const PART_TITLE: Readonly<Record<SizedPart, { id: string }>> = {
+  leg: SHEET.legs,
+  rafter: /*i18n*/ { id: 'Rafters' },
+  purlin: /*i18n*/ { id: 'Purlins' },
+  brace: /*i18n*/ { id: 'Braces' },
+  beam: /*i18n*/ { id: 'Beams' },
+};
+
+/** *This part* on the switch; a purlin runs the whole row, so it has none. */
+const PART_HERE: Readonly<Record<Exclude<SizedPart, 'purlin'>, { id: string }>> = {
+  leg: SCOPE.part,
+  rafter: /*i18n*/ { id: 'This rafter' },
+  brace: /*i18n*/ { id: 'This brace' },
+  beam: /*i18n*/ { id: 'This beam' },
+};
 
 const HEIGHT = {
   title: /*i18n*/ { id: 'Height of row {number}' },
@@ -129,6 +146,8 @@ export function studioSteelLegsWords(t: T) {
     slide: (length: string) => t(PULL.slide, { length }),
     shapeName: (shape: LegShape) => t(SHAPE[shape]),
     legs: t(SHEET.legs),
+    /** The section sheet's title: "Legs", "Purlins", "Beams". */
+    partTitle: (part: SizedPart) => t(PART_TITLE[part]),
     own: t(SHEET.own),
     /** "3.74 kg a metre. Makers' tables: APL Apollo, Tata Structura." `kg` already in its unit. */
     kgSource: (kg: string, source: string | null) =>
@@ -146,8 +165,11 @@ export function studioSteelLegsWords(t: T) {
     useOwn: t(SHEET.useOwn),
     ownWrong: t(SHEET.ownWrong),
     sizesOf: (shape: LegShape) => t(SHEET.sizes, { shape: t(SHAPE[shape]) }),
-    scope: (scope: PartScope, count: number, keep: number): TranslatedText =>
-      scope === 'all' ? all(count, keep) : t(scope === 'part' ? SCOPE.part : SCOPE.row),
+    /** The switch's word for a scope; *This part* names the part: "This leg", "This rafter". */
+    scope: (scope: PartScope, count: number, keep: number, part: SizedPart = 'leg') => {
+      if (scope === 'all') return all(count, keep);
+      return t(scope === 'part' && part !== 'purlin' ? PART_HERE[part] : SCOPE.row);
+    },
     scopeName: t(SCOPE.scope),
     height: {
       title: (number: number) => t(HEIGHT.title, { number }),

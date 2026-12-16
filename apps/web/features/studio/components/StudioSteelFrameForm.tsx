@@ -34,13 +34,27 @@ function signerOf(approver: boolean, by: string, number: string, on: string | nu
 }
 
 /** Why the last send did not save, in words; `null` with nothing to say. */
-function refusalOf(
+/** What the last send met, in words; `null` with nothing to say. Every sheet of the frames says it. */
+export function framesSaidOf(
   said: FramesScreen['said'],
   words: StudioCanvasWords['steel']['follow']['frames'],
 ): string | null {
-  if (said === 'conflict') return words.conflict;
-  if (said === 'signed') return words.signedStays;
-  return said === 'failed' ? words.failed : null;
+  switch (said) {
+    case 'conflict':
+      return words.conflict;
+    case 'signed':
+      return words.signedStays;
+    case 'failed':
+      return words.failed;
+    case 'no_rows':
+      return words.noRows;
+    case 'gone':
+      return words.gone;
+    case 'unlinked':
+      return words.unlinked;
+    case null:
+      return null;
+  }
 }
 
 export function StudioSteelFrameForm({
@@ -97,7 +111,7 @@ export function StudioSteelFrameForm({
       signed,
       limits: signed === null ? limits : { ...limits, source: 'engineer' },
     });
-  const refused = refusalOf(frames.said, said);
+  const refused = framesSaidOf(frames.said, said);
   return (
     <section
       ref={footRef}

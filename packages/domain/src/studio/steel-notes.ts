@@ -2,7 +2,7 @@ import type { PanelHold } from './panels';
 import type { SteelFloor } from './steel';
 
 /**
- * What the Structure step's card says beside its frames (`T-M05-005`, §13): one note a fact a person
+ * What the Structure step's card says beside its frames (`T-M05-005`): one note a fact a person
  * should know, the most serious first. None says strong, safe or enough; none turns the yes off.
  */
 
@@ -52,7 +52,7 @@ export type SteelCardNote =
   /** Block feet start tied into the slab: a cyclone passed near, or the code's wind is this high. */
   | { readonly kind: 'cyclones'; readonly why: SteelTiedWhy };
 
-/** Why block feet start tied (§7.1): cyclones passed within 100 km, or the code's wind, in km/h. */
+/** Why block feet start tied: cyclones passed within 100 km, or the code's wind, in km/h. */
 export type SteelTiedWhy =
   | { readonly kind: 'storms' }
   | { readonly kind: 'wind'; readonly kmh: number };

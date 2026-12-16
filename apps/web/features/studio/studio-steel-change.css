@@ -1,0 +1,47 @@
+/* The Structure step's card (`T-M05-005`): its lines under the frames, and the card that changes the steel
+   that stands (M18). */
+
+/* The card's lines under the frames: what is not in yet, the first question, the most serious note. */
+.hg-steel-card-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.hg-steel-card-rows:empty {
+  display: none;
+}
+
+/* The card that changes the steel (M18) keeps the building large over it: the spacing's range is said only
+   when a typed length falls outside it, the frames never give up their room, and *Keep the rows I changed*,
+   *No steel* and the yes share the foot. On a laptop its lines stand side by side; on a phone it scrolls
+   inside, its title and its foot in sight. */
+.hg-steel-card[data-change="true"] .hg-steel-number-range {
+  display: none;
+}
+
+.hg-steel-card[data-change="true"] .hg-steel-tiles {
+  flex: none;
+}
+
+.hg-steel-card[data-change="true"] .hg-steel-foot {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+@media (width >= 968px) {
+  .hg-steel-card[data-change="true"] .hg-steel-card-rows {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(calc(var(--sp-24) * 3), 1fr));
+  }
+}
+
+@media (width < 968px) {
+  .hg-steel-card[data-change="true"] .hg-steel-hand-keep {
+    flex-basis: 100%;
+  }
+
+  .hg-steel-card[data-change="true"] .hg-steel-foot .hg-panels-acts {
+    margin-inline-start: auto;
+  }
+}

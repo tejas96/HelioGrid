@@ -17,7 +17,7 @@ import {
 } from '@heliogrid/domain';
 
 /**
- * Where a tap of *Draw your own* lands (`T-M05-005`, §7.6, `K01`): on the middle of a gap between rows
+ * Where a tap of *Draw your own* lands (`T-M05-005`): on the middle of a gap between rows
  * when it falls near one, on another walkway's line to join it at a T, and on a sloped roof along the way
  * its ribs run, down the slope, or the way its purlins run, across it.
  */

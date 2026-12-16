@@ -6,15 +6,14 @@ import {
   mapRead,
   type RoofHere,
   rowsOnFrames,
+  type SteelFrame,
   type SteelFrameId,
   type SteelLimits,
   type StudioDocument,
   steelFrameKept,
   steelOwnUsed,
 } from '@heliogrid/domain';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
-import { queryKeys } from '../cache/keys';
 import { answerOf } from '../errors/errors';
 import { useAction } from './action';
 import { useRepositories } from './context';
@@ -30,15 +29,17 @@ import type {
   OwnFrameShown,
 } from './steel-frames-view';
 import { useSession } from './use-session';
-import { useTenantId } from './use-tenant-id';
+import { useCompanyFrames } from './use-steel-makers';
 
 /**
- * A company's own frames, from the Structure step (`T-M05-005`, `E20`, `E21`): read while the sheet is
- * open; *Keep this frame* sends the design's frame with what was typed and links the design's copy to
+ * A company's own frames, from the Structure step (`T-M05-005`): read while the sheet is open; *Keep this frame* sends the design's frame with what was typed and links the design's copy to
  * the company's row, one Undo step; a signature is the approver's, sent on the version last read; *Use
  * it* puts the company's frame under the design's rows. The company's later changes move nothing in a
  * design: it keeps the copy it took, and says when the company signed again.
  */
+
+/** A design's frame as the company keeps it: no id, no link and no name of the design's own. */
+type KeptFrame = Omit<SteelFrame, 'id' | 'own' | 'name'>;
 
 /** The send a refusal met: someone changed the frame since it was read, or a signed frame's limits. */
 function saidOf(error: unknown): FramesScreen['said'] {
@@ -112,23 +113,15 @@ export function useSteelFrames(input: {
 }): FramesScreen | null {
   const { open, document, editable, here } = input;
   const repositories = useRepositories();
-  const tenantId = useTenantId();
-  const queryClient = useQueryClient();
   const roles = useSession().user?.tenant?.roles;
   const approver = useMemo(() => holdsOutright(roles ?? [], 'studio.approve_designs'), [roles]);
-  const queryKey = [...queryKeys.studio.all(tenantId), 'steel-frames'] as const;
-  const query = useQuery({
-    queryKey,
-    queryFn: ({ signal }) => repositories.studio.steelFrames(signal),
-    enabled: tenantId !== '' && open,
-  });
+  const { query, reread } = useCompanyFrames(open);
   const [page, setPage] = useState<FramesPage>({ kind: 'list' });
   const [said, setSaid] = useState<FramesScreen['said']>(null);
   // Every opening starts at the list.
   useEffect(() => {
     if (!open) setPage({ kind: 'list' });
   }, [open]);
-  const reread = () => queryClient.invalidateQueries({ queryKey });
   const rows = query.data;
   const rowOf = (id: string) => rows?.find((row) => row.id === id);
   const failed = (error: unknown) => {
@@ -136,10 +129,7 @@ export function useSteelFrames(input: {
     if (answerOf(error)?.status === 409) void reread();
   };
   const keeping = useAction(
-    async ({ frame, typed }: { frame: SteelFrameId; typed: FrameTyped }) => {
-      const own = input.latest()?.steel?.frames.find((each) => each.id === frame);
-      if (own === undefined) throw new Error('The frame is no longer in this design.');
-      const { id: _id, own: _link, name: _name, ...steel } = own;
+    async ({ steel, typed }: { frame: SteelFrameId; steel: KeptFrame; typed: FrameTyped }) => {
       const signed = approver && typed.signed !== null ? { signed: typed.signed } : {};
       return repositories.studio.addSteelFrame({
         name: typed.name,
@@ -149,21 +139,21 @@ export function useSteelFrames(input: {
     },
     {
       onDone: async (row, { frame, typed }) => {
-        void input.commit((now) =>
+        const linked = input.commit((now) =>
           steelFrameKept(now, frame, { id: row.id, name: row.name, limits: typed.limits }),
         );
-        setPage({ kind: 'list' });
+        // The company keeps it either way; a design that could not take the link says so.
+        if (!linked) setSaid('unlinked');
+        else setPage({ kind: 'list' });
         await reread();
       },
       onFailed: failed,
     },
   );
   const signing = useAction(
-    async ({ id, typed }: { id: string; typed: FrameTyped }) => {
-      const row = rowOf(id);
-      if (row === undefined) throw new Error('The frame is no longer listed.');
+    async ({ id, version, typed }: { id: string; version: number; typed: FrameTyped }) => {
       const signed = approver && typed.signed !== null ? { signed: typed.signed } : {};
-      return repositories.studio.saveSteelFrame(id, row.version, {
+      return repositories.studio.saveSteelFrame(id, version, {
         limits: { ...typed.limits },
         ...signed,
       });
@@ -195,8 +185,24 @@ export function useSteelFrames(input: {
         setPage({ kind: 'frame', id: page.id });
       else setPage({ kind: 'list' });
     },
-    keep: (frame: SteelFrameId, typed: FrameTyped) => void keeping.run({ frame, typed }),
-    sign: (id: string, typed: FrameTyped) => void signing.run({ id, typed }),
+    keep: (frame: SteelFrameId, typed: FrameTyped) => {
+      // Checked before sending: a frame gone from the design is said as such, never as a failed send.
+      const own = input.latest()?.steel?.frames.find((each) => each.id === frame);
+      if (own === undefined) {
+        setSaid('gone');
+        return;
+      }
+      const { id: _id, own: _link, name: _name, ...steel } = own;
+      void keeping.run({ frame, steel, typed });
+    },
+    sign: (id: string, typed: FrameTyped) => {
+      const row = rowOf(id);
+      if (row === undefined) {
+        setSaid('gone');
+        return;
+      }
+      void signing.run({ id, version: row.version, typed });
+    },
     use: (id: string, instead?: SteelFrameId) => {
       const row = rowOf(id);
       const now = input.latest();
@@ -207,8 +213,9 @@ export function useSteelFrames(input: {
       else if (used.kind === 'full') setPage({ kind: 'full', id, frames: used.frames });
       else {
         const document = used.document;
-        void input.commit(() => document);
-        setPage({ kind: 'frame', id });
+        // A design that could not take it (full, a question waiting) keeps the sheet and says so.
+        if (document === now || input.commit(() => document)) setPage({ kind: 'frame', id });
+        else setSaid('failed');
       }
     },
     archive: (id: string) => void archiving.run(id),

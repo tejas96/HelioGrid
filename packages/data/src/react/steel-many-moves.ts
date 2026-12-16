@@ -8,7 +8,7 @@ import type { PanelsCommit } from './panels-commit';
 import type { SteelRowsMoves } from './steel-rows-moves-view';
 
 /**
- * All steel, row by row, and many rows at once (`T-M05-005`, `E11`, `E12`, §14 row 73): a tap lights a
+ * All steel, row by row, and many rows at once (`T-M05-005`): a tap lights a
  * row, ticks pick rows, *Change them* opens the row's sheet for every picked row — one change goes to
  * each as its own hand, one Undo — and *All automatic* takes every hand back after its question.
  */
@@ -40,7 +40,7 @@ export function steelManyMoves(context: {
       if (context.editable) context.commit(steelHandsTakenBack);
     },
     keepOwn: (keep) => dispatch({ type: 'keep_own', keep }),
-    // One Undo brings the steel back (§14 row 127).
+    // One Undo brings the steel back.
     noSteel: () => {
       if (context.editable) context.commit(steelRemoved);
     },

@@ -129,6 +129,8 @@ interface RowsLook {
   readonly glass?: boolean;
   /** Rows with steel under them: their plain legs step aside for it. */
   readonly bare?: ReadonlySet<string>;
+  /** The plain legs stand at all: the Panels step's; the Structure step draws only its own steel. */
+  readonly legs?: boolean;
 }
 
 const lookedAs = (rows: readonly PanelRowShown[], look: PanelRowShown['look']) =>
@@ -160,11 +162,19 @@ function Marks({ rows, flat, materials, shapes }: RowsLook) {
 }
 
 /** Each panel by itself, with its frame and its feet. */
-function Each({ rows, flat, materials, shapes, glass = false, bare }: RowsLook) {
+function Each({
+  rows,
+  flat,
+  materials,
+  shapes,
+  glass = false,
+  bare,
+  legs: legsOn = true,
+}: RowsLook) {
   const laid = useMemo(() => {
     const real = lookedAs(rows, 'real');
     const isCut = ({ cut }: PanelRowShown) => cut.size > 0;
-    const legs = !flat && panelsIn(rows) <= LEGS_UP_TO;
+    const legs = legsOn && !flat && panelsIn(rows) <= LEGS_UP_TO;
     const legged = bare === undefined ? rows : rows.filter((row) => !bare.has(row.id));
     const flatM = flat ? FLAT_M : null;
     const overM = flat ? FLAT_M + OFFER_OVER_M : null;
@@ -175,7 +185,7 @@ function Each({ rows, flat, materials, shapes, glass = false, bare }: RowsLook) 
       frames: legs ? frameMatricesOf(legged) : [],
       feet: legs ? footMatricesOf(legged) : [],
     };
-  }, [rows, flat, bare]);
+  }, [rows, flat, bare, legsOn]);
   const depth = usePanelDepth(rows, 'each');
   return (
     <>
@@ -212,7 +222,7 @@ function Each({ rows, flat, materials, shapes, glass = false, bare }: RowsLook) 
 
 /** Some rows with their frames and feet: a few draws for them all, however many there are. */
 export const PanelRows = memo(function PanelRows(look: RowsLook) {
-  const { rows, flat, materials } = look;
+  const { rows, flat, materials, glass = false } = look;
   const slabs = useMemo(() => panelsIn(rows) > EACH_UP_TO, [rows]);
   const real = useMemo(() => lookedAs(rows, 'real'), [rows]);
   const offered = useMemo(() => lookedAs(rows, 'offer'), [rows]);
@@ -223,9 +233,9 @@ export const PanelRows = memo(function PanelRows(look: RowsLook) {
           <Slabs
             rows={real}
             flat={flat}
-            material={flat ? materials.flatSlab : materials.realSlab}
+            material={flat ? materials.flatSlab : glass ? materials.glassSlab : materials.realSlab}
             order={flat ? FLAT_ORDER : 0}
-            shadows={!flat}
+            shadows={!flat && !glass}
           />
           <Slabs rows={offered} flat={flat} material={materials.offerSlab} order={OFFER_ORDER} />
         </>

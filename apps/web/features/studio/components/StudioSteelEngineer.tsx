@@ -59,6 +59,68 @@ function nameOf(frame: EngineerFrame, words: StudioCanvasWords): string {
   return frame.name ?? (ready === undefined ? frame.ready : words.steel.frame(ready));
 }
 
+/** The weight on the roof; before the steel is made it says the weight waits for it. */
+function EngineerWeight({
+  engineer,
+  words,
+}: {
+  engineer: EngineerScreen;
+  words: StudioCanvasWords;
+}) {
+  const format = useFormat();
+  const said = words.steel.follow.engineer;
+  const { weight } = engineer;
+  if (weight === null) {
+    return engineer.made ? null : (
+      <EngineerGroup head={said.group.weight}>
+        <EngineerLine glyph="scales" fact={said.notMade} from={said.makerFrom} />
+      </EngineerGroup>
+    );
+  }
+  return (
+    <EngineerGroup head={said.group.weight}>
+      <EngineerLine
+        glyph="scales"
+        fact={said.foot(format.withUnit(Math.round(weight.footKg), 'kg'))}
+        from={said.footFrom(weight.feet)}
+      />
+      <EngineerLine
+        glyph="scales"
+        fact={said.load(format.withUnit(Math.round(weight.kgM2), 'kg/m²'))}
+        from={said.loadFrom}
+        more={weight.panelKg ? null : said.panelKg}
+      />
+    </EngineerGroup>
+  );
+}
+
+/** Each walkway: its kilos, the legs that carry it and the kilos on each; a person stands there. */
+function EngineerWalks({
+  engineer,
+  words,
+}: {
+  engineer: EngineerScreen;
+  words: StudioCanvasWords;
+}) {
+  const format = useFormat();
+  const said = words.steel.follow.engineer.walks;
+  if (engineer.walks.length === 0) return null;
+  const kg = (value: number) => format.withUnit(Math.round(value), 'kg');
+  return (
+    <EngineerGroup head={said.group}>
+      {engineer.walks.map(({ number, count }) => (
+        <EngineerLine
+          key={number}
+          glyph="walkway"
+          fact={said.walk(number, kg(count.kg))}
+          more={said.legs(count.legs, count.legKg === null ? null : kg(count.legKg))}
+          from={said.person}
+        />
+      ))}
+    </EngineerGroup>
+  );
+}
+
 export function StudioSteelEngineer({
   engineer,
   words,
@@ -72,7 +134,7 @@ export function StudioSteelEngineer({
 }) {
   const format = useFormat();
   const said = words.steel.follow.engineer;
-  const { list, weight } = engineer;
+  const { list } = engineer;
   const limitsOf = (frame: EngineerFrame) =>
     OWN_LIMIT_KEYS.flatMap((key) => {
       const value = limitFigure(frame, key, words, format, units);
@@ -101,7 +163,7 @@ export function StudioSteelEngineer({
             {list.frames.map((frame) => (
               <EngineerLine
                 key={frame.id}
-                glyph="layers"
+                glyph="frame-side"
                 fact={said.frame(nameOf(frame, words), frame.rows)}
                 more={said.limits(limitsOf(frame))}
                 from={said.frameFrom(
@@ -123,21 +185,8 @@ export function StudioSteelEngineer({
           )}
           <EngineerNotes notes={list.notes} words={words} units={units} />
           <EngineerPlace engineer={engineer} words={words} />
-          {weight === null ? null : (
-            <EngineerGroup head={said.group.weight}>
-              <EngineerLine
-                glyph="scales"
-                fact={said.foot(format.withUnit(Math.round(weight.footKg), 'kg'))}
-                from={said.footFrom(weight.feet)}
-              />
-              <EngineerLine
-                glyph="scales"
-                fact={said.load(format.withUnit(Math.round(weight.kgM2), 'kg/m²'))}
-                from={said.loadFrom}
-                more={weight.panelKg ? null : said.panelKg}
-              />
-            </EngineerGroup>
-          )}
+          <EngineerWeight engineer={engineer} words={words} />
+          <EngineerWalks engineer={engineer} words={words} />
         </div>
         <p className="hg-steel-engineer-foot">{said.disclaimer}</p>
       </div>

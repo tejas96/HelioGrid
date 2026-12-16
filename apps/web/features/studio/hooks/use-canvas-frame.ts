@@ -1,8 +1,13 @@
 'use client';
-import { type FootHolder, type StudioScreen, useRoadSight } from '@heliogrid/data/react';
+import {
+  type FootHolder,
+  type PanelRowShown,
+  type StudioScreen,
+  useRoadSight,
+} from '@heliogrid/data/react';
 import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import type { GroundBox, SceneFit } from '../components/camera-poses';
-import type { FrameKept } from '../components/camera-reveal';
+import type { FrameKept, Reveal } from '../components/camera-reveal';
 import { panelFrames } from '../components/canvas-foot';
 import type { StudioDrive } from '../components/StudioCameraRig';
 import { REST, useCardRoom } from './use-card-room';
@@ -11,6 +16,7 @@ import { useFacesFrame } from './use-faces-frame';
 import { useNewestFrame, useSheetFraming } from './use-newest-frame';
 import { usePanelsFrame } from './use-panels-frame';
 import { useRowFrame } from './use-row-frame';
+import { useSteelPartReveal } from './use-steel-part-reveal';
 import { useFrameFit } from './use-studio-slices';
 import { useThingReveal } from './use-thing-reveal';
 import { useWayUpReveal } from './use-way-up-reveal';
@@ -51,6 +57,7 @@ export function useCanvasFrame(
   const check = useCheckFrame(studio);
   const rowClose = useRowFrame(studio, drive, free, frame);
   const thing = useThingReveal(studio, frame, free.bottom);
+  const steelPart = useSteelPartReveal(studio, frame, free);
   const { inPanels, inSteel, inRows } = rowsStepOf(studio.step);
   const panelsOpen = footHolder === 'panels';
   const onOne = keepsOne(studio);
@@ -68,8 +75,7 @@ export function useCanvasFrame(
     sight?.ask ?? null,
     check?.ask ?? null,
     rowClose?.ask ?? null,
-    thing?.on ?? null,
-    wayUp?.on ?? null,
+    ...[thing, wayUp, steelPart].map(askOf),
   ]);
   // A later frame ends the landing, so the camera never flies back to it when that frame clears.
   const { landed } = studio.own;
@@ -79,7 +85,7 @@ export function useCanvasFrame(
   }, [frameOn, landed, landingDone]);
   const [fit, roofReveal] = useFrameFit(studio, frameOn, [closed, sheetFraming]);
   const reveal =
-    [thing, rowClose?.reveal, wayUp].find((each) => each?.on === frameOn) ?? roofReveal;
+    [thing, rowClose?.reveal, wayUp, steelPart].find((each) => each?.on === frameOn) ?? roofReveal;
   // Its own box: the road view's house, a thing checked one by one, the row whose panels are changed.
   const sightBox = sight == null ? null : { ask: sight.ask, box: sight.box, upM: null };
   const own = [sightBox, check, rowClose].find((each) => each !== null && frameOn === each.ask);
@@ -97,6 +103,9 @@ export function useCanvasFrame(
   const heldView = inPanels && onOne ? FIRM : studio.heldView;
   return { fit, rigFit, reveal, frameOn, kept, free, heldView };
 }
+
+/** A reveal's ask, `null` with none. */
+const askOf = (reveal: Reveal | null): object | null => reveal?.on ?? null;
 
 /**
  * The steps that frame the panels: the Panels step, and the Structure step, which frames its steel as
@@ -156,25 +165,64 @@ function aimHeightOf(studio: StudioScreen, later: boolean, close: boolean): numb
   return Math.max(0, ...studio.scene.levels.map((level) => level.topM));
 }
 
-/** How far the lowest roof's top lies under the tallest one's; from straight above nothing shows of it. */
-function dropOf({ view, scene }: StudioScreen): number {
+/**
+ * How far the lowest roof's top lies under the tallest one's; from straight above nothing shows of it.
+ * The Structure step frames the whole building, down to its foot: the camera looks half way up it.
+ */
+function dropOf({ view, scene, step }: StudioScreen): number {
   const tops = scene.levels.map((level) => level.topM);
-  return view === 'top' || tops.length === 0 ? 0 : Math.max(...tops) - Math.min(...tops);
+  if (view === 'top' || tops.length === 0) return 0;
+  const lows = step === 'structure' ? scene.levels.map((level) => level.footM) : tops;
+  return Math.max(...tops) - Math.min(...lows);
 }
 
-/** Each corner of the design's roofs at its roof's top, for the Panels step's 3D view; else none. */
-function useRoofTops({ view, shown, scene }: StudioScreen, inPanels: boolean): SceneFit['tops'] {
-  const asked = inPanels && view !== 'top';
+type RoofTop = NonNullable<SceneFit['tops']>[number];
+const NO_ROWS: readonly PanelRowShown[] = [];
+
+/**
+ * The corners of a box round a row's panels, as high as its highest glass can stand: round the
+ * middles of its panels by half a panel's longer side, and that much over the highest one.
+ */
+function rowCornersOf({ model, size }: PanelRowShown): RoofTop[] {
+  const middles = model.panels.map((panel) => panel.at);
+  if (middles.length === 0) return [];
+  const reach = Math.max(size.alongM, size.upM) / 2;
+  const easts = middles.map((at) => at.east);
+  const norths = middles.map((at) => at.north);
+  const upM = Math.max(...middles.map((at) => at.up)) + reach;
+  const [west, east] = [Math.min(...easts) - reach, Math.max(...easts) + reach];
+  const [south, north] = [Math.min(...norths) - reach, Math.max(...norths) + reach];
+  return [
+    { east: west, north: south, upM },
+    { east, north: south, upM },
+    { east, north, upM },
+    { east: west, north, upM },
+  ];
+}
+
+/**
+ * Each corner of the design's roofs at its roof's top, for the Panels step's 3D view. The Structure
+ * step frames the whole building with all its panels: each corner at its foot too, and a box round
+ * each row's panels, which stand over the roof on their steel. Else none.
+ */
+function useRoofTops(
+  { view, shown, scene, step, panelsDrawn }: StudioScreen,
+  inRows: boolean,
+): SceneFit['tops'] {
+  const asked = inRows && view !== 'top';
+  const whole = step === 'structure';
   const [roofs, levels] = [shown?.roofs, scene.levels];
-  return useMemo(
-    () =>
-      asked
-        ? roofs?.flatMap(({ corners }, roof) =>
-            corners.map(({ east, north }) => ({ east, north, upM: levels[roof]?.topM ?? 0 })),
-          )
-        : undefined,
-    [asked, roofs, levels],
-  );
+  const rows = whole ? panelsDrawn.rows : NO_ROWS;
+  return useMemo(() => {
+    if (!asked) return undefined;
+    const corners = roofs?.flatMap(({ corners }, roof) =>
+      corners.flatMap(({ east, north }): RoofTop[] => {
+        const top = { east, north, upM: levels[roof]?.topM ?? 0 };
+        return whole ? [top, { east, north, upM: levels[roof]?.footM ?? 0 }] : [top];
+      }),
+    );
+    return whole ? [...(corners ?? []), ...rows.flatMap(rowCornersOf)] : corners;
+  }, [asked, whole, roofs, levels, rows]);
 }
 
 /** What the camera frames: one thing's own box, or the roofs. */

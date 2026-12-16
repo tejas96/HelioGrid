@@ -12,6 +12,7 @@ import { StudioPanelsFoot } from './StudioPanelsFoot';
 import { StudioRoofSheet } from './StudioRoofSheet';
 import { StudioSteelFoot } from './StudioSteelFoot';
 import { StudioSteelLost } from './StudioSteelLost';
+import { StudioSteelWalkOver } from './StudioSteelWalkOver';
 
 /**
  * A roof's sheet at the foot: the studio's own, or in LiDAR the same sheet drawn small — its height
@@ -60,10 +61,18 @@ export function StudioFootSheet({
         map={map}
       />
     );
-  // A change that would take steel a person changed by hand asks first, in its own step (`E33`).
-  if (studio.steelAsk !== null) {
-    const structure = studio.step === 'structure';
-    return <StudioSteelLost ask={studio.steelAsk} {...{ words, structure }} footRef={panelsRef} />;
+  // A change that would take steel a person changed by hand, or lay a panel over a walkway, asks
+  // first, in its own step (`E33`).
+  const ask = studio.steelAsk;
+  if (ask !== null) {
+    switch (ask.kind) {
+      case 'lost': {
+        const structure = studio.step === 'structure';
+        return <StudioSteelLost ask={ask} {...{ words, structure }} footRef={panelsRef} />;
+      }
+      case 'walk':
+        return <StudioSteelWalkOver ask={ask} words={words} footRef={panelsRef} />;
+    }
   }
   if (studio.step === 'panels') {
     return <StudioPanelsFoot {...{ studio, words, phone, upright }} footRef={panelsRef} />;

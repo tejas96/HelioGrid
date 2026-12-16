@@ -1,13 +1,15 @@
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { LegEnd, SteelRowNumber } from '@heliogrid/domain';
+import type { LegEnd, SteelPartName, SteelRowNumber } from '@heliogrid/domain';
 import type { Translator } from '../runtime';
+import { type PartForm, steelPartWord } from './studio-steel-parts';
 
 type T = Translator['t'];
 
 /**
- * The sizes on the steel and a picked part (`T-M05-005`, §9, `M03`–`M06`, `M24`): each mark one short
- * line with its number in it. A section's name (C 70 × 40 × 15 × 2.0), a bolt's (M12), mm and kg are
- * never translated; never a word that says strong, safe, enough or passed.
+ * The sizes on the steel and a picked part (`T-M05-005`): each mark one short line with its number in
+ * it. A part is called by its one name from Parts (`steelPartWord`). A section's name
+ * (C 70 × 40 × 15 × 2.0), a bolt's (M12), mm and kg are never translated; never a word that says
+ * strong, safe, enough or passed.
  */
 const MARK = {
   row: /*i18n*/ { id: '{legs, plural, one {# leg} other {# legs}}, {apart} apart' },
@@ -28,51 +30,32 @@ const MARK = {
   show: /*i18n*/ { id: '{size}: show the part' },
 } as const;
 
-/** A bar by the maker's name of its kind; a name a later maker brings is a plain part. */
-const PART: Readonly<Record<string, { id: string }>> = {
-  leg: /*i18n*/ { id: 'Leg' },
-  rafter: /*i18n*/ { id: 'Rafter' },
-  purlin: /*i18n*/ { id: 'Purlin' },
-  long: /*i18n*/ { id: 'Long bar' },
-  rail: /*i18n*/ { id: 'Rail' },
-  brace: /*i18n*/ { id: 'Brace' },
-  cross: /*i18n*/ { id: 'Cross brace' },
-  knee: /*i18n*/ { id: 'Knee brace' },
-  beam: /*i18n*/ { id: 'Beam' },
-  base: /*i18n*/ { id: 'Base bar' },
-  rod: /*i18n*/ { id: 'Sag rod' },
-  shield: /*i18n*/ { id: 'Wind shield' },
-  roof_rail: /*i18n*/ { id: 'Roof rail' },
-  short_rail: /*i18n*/ { id: 'Short rail' },
-  under_rail: /*i18n*/ { id: 'Rail under' },
-  cable: /*i18n*/ { id: 'Cable' },
-  post: /*i18n*/ { id: 'Post' },
-};
 const LEG_AT: Readonly<Record<LegEnd, { id: string }>> = {
   front: /*i18n*/ { id: 'Front leg' },
   middle: /*i18n*/ { id: 'Middle leg' },
   back: /*i18n*/ { id: 'Back leg' },
   top: /*i18n*/ { id: 'Top leg' },
 };
-/** A small part a size names: its foot, its bolts, a clamp. */
-const SPOT: Readonly<Record<string, { id: string }>> = {
-  block: /*i18n*/ { id: 'Block' },
-  plate: /*i18n*/ { id: 'Plate' },
-  cap: /*i18n*/ { id: 'Column cap' },
-  mat: /*i18n*/ { id: 'Mat' },
-  bolt: /*i18n*/ { id: 'Bolts' },
-  anchor: /*i18n*/ { id: 'Anchor' },
-  mid: /*i18n*/ { id: 'Middle clamp' },
-  end: /*i18n*/ { id: 'End clamp' },
+/** A small part a size names: its foot, its bolts (a joint's, so many), a clamp; by its part's name. */
+const SPOT: Readonly<Record<string, readonly [SteelPartName, PartForm]>> = {
+  block: ['block', 'one'],
+  plate: ['plate', 'one'],
+  cap: ['cap', 'one'],
+  mat: ['mat', 'one'],
+  bolt: ['bolt', 'other'],
+  anchor: ['anchor', 'one'],
+  mid: ['mid_clamp', 'one'],
+  end: ['end_clamp', 'one'],
 };
 const OTHER = {
   part: /*i18n*/ { id: 'Part' },
   partSaid: /*i18n*/ { id: '{section}, {length}' },
 } as const;
 
-const NUMBER: Readonly<Record<SteelRowNumber, { id: string }>> = {
+/** A row's two numbers by one name each, on its mark and on its row's sheet alike. */
+export const STEEL_ROW_NUMBER: Readonly<Record<SteelRowNumber, { id: string }>> = {
   span: /*i18n*/ { id: 'Legs apart, at most' },
-  end: /*i18n*/ { id: 'Ends past the last leg' },
+  end: /*i18n*/ { id: 'Bar past the last leg' },
 };
 const TYPED = {
   panels: /*i18n*/ {
@@ -90,8 +73,7 @@ const TYPED = {
 export function studioSteelSizesWords(t: T) {
   const partOf = (part: string | null, end: LegEnd | null): TranslatedText => {
     if (part === 'leg' && end !== null) return t(LEG_AT[end]);
-    const own = part === null ? undefined : PART[part];
-    return t(own ?? OTHER.part);
+    return (part === null ? null : steelPartWord(t, part, 'one')) ?? t(OTHER.part);
   };
   return {
     /** From far: "6 legs, 1.96 m apart"; on a phone "1.96 m apart". `apart` already in its unit. */
@@ -120,11 +102,11 @@ export function studioSteelSizesWords(t: T) {
     part: partOf,
     spot: (spot: string | null): TranslatedText => {
       const own = spot === null ? undefined : SPOT[spot];
-      return t(own ?? OTHER.part);
+      return (own === undefined ? null : steelPartWord(t, ...own)) ?? t(OTHER.part);
     },
     /** "C 70 × 40 × 15 × 2.0, 0.55 m". */
     partSaid: (section: string, length: string) => t(OTHER.partSaid, { section, length }),
-    number: (number: SteelRowNumber) => t(NUMBER[number]),
+    number: (number: SteelRowNumber) => t(STEEL_ROW_NUMBER[number]),
     panels: (count: number) => t(TYPED.panels, { count }),
     range: (min: string, max: string, short: boolean) =>
       t(short ? TYPED.rangeShort : TYPED.range, { min, max }),

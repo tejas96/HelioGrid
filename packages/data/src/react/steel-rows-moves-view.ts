@@ -2,12 +2,15 @@ import {
   type PartScope,
   STEEL_SLAB_FEET,
   type SteelBolt,
+  type SteelBracesWord,
+  type SteelFloor,
   type SteelJoint,
   type SteelPick,
+  type SteelRowNumber,
 } from '@heliogrid/domain';
 
 /** How a row's braces stand: none, by the rule (the first bay and every third), or in every bay. */
-export type SteelBracesWay = 'none' | 'rule' | 'every';
+export type SteelBracesWay = SteelBracesWord | 'rule';
 
 /** The feet the sheet offers on a slab: blocks, tied blocks, bolts. */
 export const STEEL_FEET_CHOICES = STEEL_SLAB_FEET;
@@ -20,7 +23,7 @@ export interface SteelRowsMoves {
   /** The scope switch of the sheet at the foot. */
   readonly scope: (scope: PartScope) => void;
   /** A row's spacing or its ends; `null` back to automatic. `again`: the legs a hand wrote are spaced anew. */
-  readonly rowNumber: (number: 'span' | 'end', metres: number | null, again: boolean) => void;
+  readonly rowNumber: (number: SteelRowNumber, metres: number | null, again: boolean) => void;
   /** One purlin fewer or more under each panel. */
   readonly purlins: (by: 1 | -1) => void;
   readonly braces: (way: SteelBracesWay) => void;
@@ -32,13 +35,13 @@ export interface SteelRowsMoves {
   /** The feet; a block's size. */
   readonly foot: (choice: SteelFeetChoice, blockMm?: readonly [number, number, number]) => void;
   /** The slab's thickness, and whether cables or hollows run in it. */
-  readonly slab: (mm: number | null, has?: 'cables' | 'hollows' | null) => void;
+  readonly slab: (mm: number | null, has?: SteelFloor['slabHas'] | null) => void;
   /** All steel, a row lit or picked there, *Pick all*, *Change them*. */
   readonly openRows: () => void;
   readonly lightRow: (table: number) => void;
   readonly pickRows: (tables: readonly number[] | null) => void;
   readonly changeThem: () => void;
-  /** On the card that changes the steel (`M18`): keep the rows changed by hand, or *No steel*. */
+  /** On the card that changes the steel: keep the rows changed by hand, or *No steel*. */
   readonly keepOwn: (keep: boolean) => void;
   readonly noSteel: () => void;
   /** *All automatic*, after its question: every row's hand taken back. */
@@ -58,9 +61,13 @@ export interface SteelRowsMoves {
   /** A brace off, or one put in the next bay with none. */
   readonly braceDrop: () => void;
   readonly braceCopy: () => void;
+  /** A tap on an empty bay of a table: a brace in the bay that starts at this line. */
+  readonly braceAt: (table: number, line: number) => void;
   /** A long bar's join moved by so many metres, or taken out. */
   readonly joinBy: (metres: number) => void;
   readonly joinDrop: () => void;
+  /** *Heat gap here* on a picked join: the row as two at the panel gap nearest it, the heat gap between. */
+  readonly heatGap: () => void;
   /** A beam moved one line along, or taken away. */
   readonly beamBy: (by: 1 | -1) => void;
   readonly beamDrop: () => void;
@@ -71,6 +78,6 @@ export interface SteelRowsMoves {
   /** The bolts of a part's joint, and what a leg stands on (*Foot* on a leg's pill). */
   readonly openJointOf: (pick: SteelPick) => void;
   readonly openFeetOf: (pick: SteelPick) => void;
-  /** More, *Lightning rod*: the first rod on its own foot. */
-  readonly openRod: () => void;
+  /** A rod on its own foot: the one a finger picked in 3D, or (`null`, More's *Lightning rod*) the first. */
+  readonly openRod: (id: string | null) => void;
 }

@@ -2,18 +2,13 @@ import type { StudioDocument } from './document';
 import { type PanelSize, panelSizeOf } from './panel-rows';
 import type { PanelFacts, PanelRow } from './panels';
 import { panelsOf } from './panels-edit';
-import {
-  type PartId,
-  partIdOf,
-  type SteelFrame,
-  type SteelHand,
-  type SteelHold,
-  type SteelPurlinCount,
-} from './steel';
+import type { PartId, SteelFrame, SteelHand, SteelHold, SteelPurlinCount } from './steel';
+import { toMm } from './steel-edit';
+import { idsFrom } from './steel-edit-lines';
 import { frameOfRow, type RowsTo, steelFramesChanged, steelHandsChanged } from './steel-edit-rows';
 
 /**
- * A row's purlins by hand (`T-M05-005`, §5, `M09`, `M10`): how many under each panel, for every frame
+ * A row's purlins by hand (`T-M05-005`): how many under each panel, for every frame
  * or for these rows, and the places a hand writes them down at, each with an id it keeps, so a join on
  * a purlin and a purlin pulled by hand stay on it.
  */
@@ -21,8 +16,7 @@ import { frameOfRow, type RowsTo, steelFramesChanged, steelHandsChanged } from '
 const MM = 1_000;
 
 /**
- * Where the purlins under one tier of panels stand, metres up the table from its low edge (§7.1 rule
- * 2): under a bolted upright panel's own holes, else between the frame's clamp shares, `n` of them.
+ * Where the purlins under one tier of panels stand, metres up the table from its low edge: under a bolted upright panel's own holes, else between the frame's clamp shares, `n` of them.
  * The maker lays a row nobody changed by the same rule.
  */
 export function purlinsUnderTier(
@@ -55,31 +49,21 @@ export function purlinPlacesOf(
   ).flat();
 }
 
-/** The id after the last a row gave out; `null` past the last one there is. */
-export function nextPartIdOf(hand: Pick<SteelHand, 'last'>): PartId | null {
-  for (let n = 0; ; n++) {
-    const id = partIdOf(n);
-    if (id === null) return null;
-    if (hand.last === undefined) return id;
-    if (id === hand.last) return partIdOf(n + 1);
-  }
-}
-
 /** The hand with its purlins written down at `places`, each with an id it keeps; `null` past the ids. */
 export function handWithPurlins(hand: SteelHand, places: readonly number[]): SteelHand | null {
   if (hand.purlins !== undefined) return hand;
-  let now: SteelHand = hand;
+  const give = idsFrom(hand);
   const purlins: { readonly id: PartId; readonly at: number }[] = [];
   for (const at of [...places].sort((a, b) => a - b)) {
-    const id = nextPartIdOf(now);
+    const id = give();
     if (id === null) return null;
-    purlins.push({ id, at: Math.round(at * MM) / MM });
-    now = { ...now, last: id };
+    purlins.push({ id, at: toMm(at) });
   }
-  return { ...now, purlins };
+  const last = purlins[purlins.length - 1]?.id;
+  return last === undefined ? { ...hand, purlins } : { ...hand, purlins, last };
 }
 
-/** Purlins under each panel (`M09`): every frame's count, or these rows' purlins laid by it. */
+/** Purlins under each panel: every frame's count, or these rows' purlins laid by it. */
 export function steelPurlinsSet(
   document: StudioDocument,
   to: RowsTo,
@@ -102,7 +86,7 @@ export function steelPurlinsSet(
 }
 
 /**
- * How every panel is held (§7.1, decision 4): clamps on the purlins, or bolts through the panel's own
+ * How every panel is held: clamps on the purlins, or bolts through the panel's own
  * holes — then the purlins stand at its hole spacing. One choice for the design, on every frame.
  */
 export const steelHoldSet = (document: StudioDocument, hold: SteelHold): StudioDocument =>

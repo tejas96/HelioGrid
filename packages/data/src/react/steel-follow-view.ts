@@ -1,9 +1,12 @@
 import type { EngineerList, SteelAwayNumbers } from '@heliogrid/domain';
-import type { WeatherSaid } from './weather-view';
+import type { WalkCounted } from './steel-walks-view';
+import type { PlaceFact } from './weather-view';
+
+export type { PlaceFact } from './weather-view';
 
 /**
  * What the Structure step shows round its own work (`T-M05-005`): the note of what changed while it was
- * away (`E34`), and the engineer's list (`E25`).
+ * away, and the engineer's list.
  */
 
 export interface SteelFollowMoves {
@@ -19,12 +22,6 @@ export interface SteelFollowScreen {
   /** The rows the note names: the amber dot's number. */
   readonly count: number;
   readonly moves: SteelFollowMoves;
-}
-
-/** A fact of the place and where it was read; `null` value: not known. */
-export interface PlaceFact<Value> {
-  readonly value: Value | null;
-  readonly said: WeatherSaid | null;
 }
 
 export interface EngineerPlace {
@@ -65,5 +62,14 @@ export interface EngineerScreen {
     /** Every panel's weight is on its sheet. */
     readonly panelKg: boolean;
   } | null;
+  /** The maker answered for every row: without it the weight and the caps wait ("steel not made"). */
+  readonly made: boolean;
+  /** Each walkway's count by its number: its kilos, the legs that carry it and the kilos on each. */
+  readonly walks: readonly WalkCounted[];
+  /**
+   * The weather route could not be reached: its facts read as coming, never as not known, and this asks
+   * again. `null` while it answers or is asking.
+   */
+  readonly weatherRetry: (() => void) | null;
   readonly close: () => void;
 }

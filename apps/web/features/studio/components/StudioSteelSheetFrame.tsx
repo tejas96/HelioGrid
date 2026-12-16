@@ -3,8 +3,9 @@ import type { TranslatedText } from '@heliogrid/contracts';
 import type { SteadyStudio, SteelScopeView } from '@heliogrid/data/react';
 import type { PartScope } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
-import { Button, IconButton, Pressable, ShellGlyph } from '@heliogrid/ui';
+import { IconButton, Pressable, ShellGlyph } from '@heliogrid/ui';
 import type { ReactNode, Ref } from 'react';
+import { StudioSteelPartFoot } from './StudioSteelPartFoot';
 import { StudioSteelPartScope } from './StudioSteelPartScope';
 
 export type SheetStudio = Pick<
@@ -115,26 +116,15 @@ export function StudioSteelSheetFrame({
             onScope={moves.scope}
           />
         )}
-        <div className="hg-panels-foot">
-          {editable ? (
-            <Button
-              variant="ghost"
-              size="md"
-              disabled={!studio.canUndo}
-              onClick={studio.moves.undo}
-              icon={<ShellGlyph name="undo" size="md" tone="current" />}
-            >
-              {words.undo}
-            </Button>
-          ) : null}
-          {said == null ? null : <span className="hg-steel-hand-said">{said}</span>}
-          <span className="hg-panels-acts">
-            {extra}
-            <Button variant="primary" size="md" onClick={studio.steel.moves.close}>
-              {words.steel.done}
-            </Button>
-          </span>
-        </div>
+        <StudioSteelPartFoot
+          canUndo={studio.canUndo}
+          words={words}
+          undo={editable}
+          said={said == null ? null : <span className="hg-steel-hand-said">{said}</span>}
+          extra={extra}
+          onUndo={studio.moves.undo}
+          onDone={studio.steel.moves.close}
+        />
       </div>
     </section>
   );

@@ -57,6 +57,30 @@
   gap: var(--sp-1);
 }
 
+/* Legs to place (`M16`, `M25`): one pill at the foot in the bar's place, never a column of the grid; a
+   phone's is full width. It is solid, as the bar is: its words stand over the 3D. */
+.hg-studio > .hg-studio-glass.hg-steel-said {
+  grid-row: 2 / -1;
+  grid-column: 1 / -1;
+  justify-self: center;
+  align-self: end;
+  z-index: 4;
+  max-inline-size: calc(100% - 2 * (var(--studio-tool) + var(--studio-gap)));
+  box-sizing: border-box;
+  padding: var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-3);
+  border-radius: calc(var(--studio-bar) / 2);
+  /* biome-ignore lint/plugin/raw-white-css: the pill's words stand over the 3D, solid as the bar */
+  background: var(--surface);
+}
+
+@media (width < 968px) {
+  .hg-studio > .hg-studio-glass.hg-steel-said {
+    justify-self: stretch;
+    max-inline-size: none;
+    border-radius: var(--r-xl);
+  }
+}
+
 /* A sheet that changes a leg: its switch is pinned above Undo and Done, so a slider never changes rows
    the person cannot see (§13). */
 .hg-steel-leg-sheet > .hg-panels-page {

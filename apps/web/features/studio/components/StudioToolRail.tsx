@@ -234,12 +234,13 @@ export const StudioToolRail = memo(function StudioToolRail({
     );
   }
   if (studio.step === 'structure') {
-    // The Structure step's own left bar, its tools with their words (`M02`); a phone has none.
+    // The Structure step's own left bar, its tools with their words (`M02`); a phone has none: its Add leg,
+    // All steel, Measure and Redo stand under More (§13), so nothing covers the foot.
     return (
       <>
         <div className="hg-studio-tools" data-side="left">
           <StudioSteelTools
-            {...{ parts, editable, canUndo, canRedo, words, onUndo, onRedo }}
+            {...{ parts, editable, canUndo, canRedo, words, onUndo, onRedo, phone }}
             measuring={studio.measure.on}
             onMeasure={studio.measure.moves.toggle}
             onAddLeg={studio.addLeg}

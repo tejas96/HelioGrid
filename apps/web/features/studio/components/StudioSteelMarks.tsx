@@ -6,7 +6,13 @@ import {
   useViewCalm,
   type WorldPoint,
 } from '@heliogrid/data/react';
-import { steelBarsNear, steelBarTapped, steelPickOfBar } from '@heliogrid/data/react/studio';
+import {
+  type SteelScreenOf,
+  steelBayTapped,
+  steelPartsNear,
+  steelPartTapped,
+  steelRodTapped,
+} from '@heliogrid/data/react/studio';
 import type { ScreenBox, ScreenProjector } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Pressable, useFormat } from '@heliogrid/ui';
@@ -20,6 +26,7 @@ import {
   useState,
 } from 'react';
 import type { ChromeRoom } from '../hooks/use-chrome-room';
+import { useFlashOn } from '../hooks/use-flash-on';
 import { steelViewOpen } from './StudioSteelViews';
 import {
   followMark,
@@ -64,6 +71,31 @@ export const steelTapFirst =
     if (handle.current?.tapAt(x, y) !== true) mapTap(x, y);
   };
 
+/**
+ * A tap on the steel: a lightning rod opens on its own foot; else the part within a finger is picked —
+ * a bar or a long bar's join, the next one under it on a second tap; else, with nothing picked, an empty
+ * bay takes a brace; else the picked part is let go.
+ */
+function steelTapped(
+  steel: StudioScreen['steel'],
+  drawn: StudioScreen['steelDrawn'],
+  screenOf: SteelScreenOf,
+  at: { readonly x: number; readonly y: number },
+): void {
+  const { made } = drawn;
+  const rod = steelRodTapped(drawn.rods, screenOf, at);
+  if (rod !== null) {
+    steel.hand.moves.openRod(rod);
+    return;
+  }
+  if (made === null) return;
+  const part = steelPartTapped(steelPartsNear(made, screenOf, at), steel.sizes?.part?.pick ?? null);
+  const loose = part === null && steel.editable && steel.sizes?.part == null;
+  const bay = loose ? steelBayTapped(made, screenOf, at) : null;
+  if (bay !== null) steel.hand.moves.braceAt(bay.table, bay.line);
+  else steel.moves.pickPart(part);
+}
+
 const NONE: readonly SizeLaid[] = [];
 /** The eye's stand, to the mm and the thousandth: a frame drawn for anything else moves no mark. */
 const STAND_DIGITS = 3;
@@ -77,11 +109,14 @@ const placeOf = (one: SizeLaid): string => `${one.box.x},${one.box.y}`;
 function Mark({
   one,
   fresh,
+  flash,
   words,
   onOpen,
 }: {
   one: SizeLaid;
   fresh: boolean;
+  /** Its row's steel changed by itself while the step was away: it flashes once. */
+  flash: boolean;
   words: StudioCanvasWords['steel']['marks'];
   onOpen: (one: SizeLaid) => void;
 }) {
@@ -93,6 +128,7 @@ function Mark({
       data-kind={one.mark.kind}
       data-tone={one.tone ?? undefined}
       data-fresh={fresh}
+      data-flash={flash}
       style={{ left: one.box.x, top: one.box.y, width: one.box.w, height: one.box.h }}
     >
       {one.text}
@@ -149,6 +185,7 @@ export function StudioSteelMarks({
   const format = useFormat();
   const layer = useRef<HTMLDivElement>(null);
   const calm = useViewCalm();
+  const flashing = useFlashOn(steel.flash);
   const say = useMemo(
     () => sizeSayOf(words.steel.marks, format, units, phone),
     [words, format, units, phone],
@@ -222,20 +259,16 @@ export function StudioSteelMarks({
       },
       tapAt(clientX, clientY) {
         const { steel: now, steelDrawn, view: shown } = latest.current.studio;
-        const made = steelDrawn.made;
         const { screen } = seen.current;
         const root = layer.current;
         const busy = !now.here || steelViewOpen(now.foot) || shown !== '3d';
-        if (busy || made === null || screen === null || root === null) {
-          return false;
-        }
+        const nothing = steelDrawn.made === null && steelDrawn.rods.length === 0;
+        if (busy || nothing || screen === null || root === null) return false;
         // An offer stands open: a thumb on the steel never throws it away, nor picks a part of it.
         if (steelDrawn.look === 'offer') return true;
         const box = root.getBoundingClientRect();
         const at = { x: clientX - box.left, y: clientY - box.top };
-        const near = steelBarsNear(made, (east, north, up) => screen(east, up, -north), at);
-        const bar = steelBarTapped(near, now.sizes?.part?.bars[0] ?? null);
-        now.moves.pickPart(bar === null ? null : steelPickOfBar(made, bar));
+        steelTapped(now, steelDrawn, (east, north, up) => screen(east, up, -north), at);
         return true;
       },
     }),
@@ -261,6 +294,7 @@ export function StudioSteelMarks({
           key={`${one.mark.id}@${laid.times}`}
           one={one}
           fresh={fresh(one)}
+          flash={flashing.has(one.mark.table)}
           words={words.steel.marks}
           onOpen={open}
         />

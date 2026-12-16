@@ -2,7 +2,9 @@
 import {
   cardLinesOf,
   floorOn,
+  type History,
   lineBlocked,
+  type RoofScene,
   roofMaterialNow,
   roofNameOf,
   type SteelStepEvent,
@@ -15,7 +17,8 @@ import { useMemo, useState } from 'react';
 import type { PanelsCommit } from './panels-commit';
 import { useSameData, useSameFields } from './same-data';
 import { useStableMoves } from './stable-moves';
-import { steelAskStartsOf } from './steel-card-of';
+import { steelAskStartsOf } from './steel-ask-starts';
+import type { SteelTapsDrawn } from './steel-drawn';
 import { steelRoofMoves } from './steel-roof-moves';
 import type {
   FeetThing,
@@ -28,10 +31,10 @@ import type {
 } from './steel-roofs-view';
 import { type CardSource, cardFactsOf } from './use-steel-card';
 import type { SteelMakers } from './use-steel-makers';
+import { useSteelTaps } from './use-steel-taps';
 
 /**
- * The card's questions and the sheets of the steel chosen (`T-M05-005`, `R02`–`R24`, `E01`, `E02`,
- * `E32`): what each question shows and starts at, the floor of one roof at a time, the legs that met a
+ * The card's questions and the sheets of the steel chosen (`T-M05-005`): what each question shows and starts at, the floor of one roof at a time, the legs that met a
  * thing, a pergola's head room and the rail-less points with no rib, with their acts.
  */
 
@@ -97,6 +100,10 @@ export function useSteelRoofs(input: {
   readonly dispatch: (event: SteelStepEvent) => void;
   readonly document: StudioDocument | null;
   readonly latest: () => StudioDocument | null;
+  /** The design's history: an Undo or a Redo starts a run of taps again. */
+  readonly history: { readonly current: History<StudioDocument> | null };
+  /** The roofs as the 3D draws them: where a tap lands. */
+  readonly scene: RoofScene;
   readonly editable: boolean;
   readonly source: CardSource;
   readonly makers: SteelMakers;
@@ -107,7 +114,12 @@ export function useSteelRoofs(input: {
   readonly commitSteel: PanelsCommit;
   readonly commitPanels: PanelsCommit;
   readonly toStep: (step: StepInHand) => boolean;
-}): { readonly roofs: SteelRoofsScreen; readonly open: boolean } {
+}): {
+  readonly roofs: SteelRoofsScreen;
+  readonly open: boolean;
+  /** What the floor keeps of the kind being tapped, on the 3D. */
+  readonly taps: SteelTapsDrawn | null;
+} {
   const { document, state, source, own } = input;
   const foot = input.here ? state.foot : null;
   const facts = source.formats.steel;
@@ -191,7 +203,15 @@ export function useSteelRoofs(input: {
     const spec = document.panels?.kinds.find((kind) => kind.id === row?.kind)?.spec;
     const from = spec?.clampFromMm ?? null;
     const to = spec?.clampToMm ?? null;
+    const on = new Set(
+      document.panels?.rows.flatMap((one) => (ribsMade.slides.has(one.id) ? [one.on] : [])),
+    );
+    const tapped = (roof: string) => {
+      const floor = floorOn(document, roof);
+      return floor?.ribAt !== undefined || floor?.lapAt !== undefined;
+    };
     return {
+      ribTapped: on.size > 0 && [...on].every(tapped),
       rangeMm: from === null || to === null ? null : to - from,
       points: ribsMade.points,
       after: ribsMade.after,
@@ -199,6 +219,10 @@ export function useSteelRoofs(input: {
     };
   }, [foot, document, ribsMade]);
 
+  const taps = useSteelTaps({
+    ...{ foot, document, latest: input.latest, history: input.history, scene: input.scene },
+    ...{ editable: input.editable, starts, commit: input.commitSteel },
+  });
   const moves = useStableMoves(
     steelRoofMoves({
       dispatch: input.dispatch,
@@ -217,11 +241,17 @@ export function useSteelRoofs(input: {
           ? null
           : { rows: pergolaRows, toM: lowOfRows(input.latest(), pergolaRows) + raiseM },
       slides: () => ribsMade.slides,
+      taps,
     }),
   );
   const maker = useSameData(
     foot?.kind === 'maker'
-      ? { ready: foot.ready, adding: input.makers.adding, failed: input.makers.failed }
+      ? {
+          ready: foot.ready,
+          adding: input.makers.adding,
+          failed: input.makers.failed,
+          addable: input.makers.addable,
+        }
       : null,
   );
   const more = useSameData({ pergola: pergolaFrame !== undefined, ribs: ribsMade.points > 0 });
@@ -232,12 +262,13 @@ export function useSteelRoofs(input: {
     feet,
     pergola,
     ribs,
+    tap: taps.view,
     more,
     moves,
   });
   const open =
     ask !== null || floor !== null || maker !== null || pergola !== null || ribs !== null;
-  return { roofs, open };
+  return { roofs, open, taps: taps.drawn };
 }
 
 /** The lowest low edge of some rows, where they stand now. */

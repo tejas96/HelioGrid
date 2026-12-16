@@ -26,7 +26,7 @@ import type { SteelLegPull } from './steel-legs-view';
 import { steelPartAt } from './steel-pick';
 
 /**
- * Where the lines of a table stand on the ground (`T-M05-005`, `M07`, `M16`, `M25`): the way along its
+ * Where the lines of a table stand on the ground (`T-M05-005`): the way along its
  * row and up its tilt, read off the legs the maker made, so a finger's place on the floor gives a place
  * along the row, and a picked leg how far it may go.
  */

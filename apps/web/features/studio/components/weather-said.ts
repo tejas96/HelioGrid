@@ -7,11 +7,17 @@ import type {
   WeatherScreen,
 } from '@heliogrid/data/react';
 import {
+  STEEL_GROWS_PER_C,
+  SUN_ON_METAL_C,
   WEATHER_CYCLONE_REACH_KM,
   WEATHER_CYCLONES_SINCE_YEAR,
   WEATHER_NO_SNOW_ABOVE_C,
 } from '@heliogrid/domain';
 import { bandWind, celsius, growth, km, mm, percent, type Say, speed } from './weather-units';
+
+const MM_A_METRE = 1_000;
+/** What a metre of steel grows for each degree, mm: the domain's share of its length, per metre. */
+const GROWS_MM_A_METRE = STEEL_GROWS_PER_C * MM_A_METRE;
 
 /**
  * What the caption over the chips says for each chip (`W01`–`W07`): one title, a short line or two,
@@ -230,8 +236,14 @@ function heatSaid(say: Say, screen: WeatherScreen): WeatherCaption {
   const { growthMm, sunC } = screen.heat;
   const title = growthMm === null ? heat.air(low, high) : heat.grows(growth(say, growthMm));
   return plain(title, {
-    lines: sunC === null ? [] : [heat.span(low, celsius(say, sunC), high)],
-    source: heat.source(said.source, value.station, km(say, value.km)),
+    lines:
+      sunC === null ? [] : [heat.span(low, celsius(say, sunC), high, celsius(say, SUN_ON_METAL_C))],
+    source: heat.source(
+      said.source,
+      value.station,
+      km(say, value.km),
+      say.format.withUnit(GROWS_MM_A_METRE, 'mm', { maximumFractionDigits: 3 }),
+    ),
     said,
   });
 }

@@ -145,13 +145,14 @@ export interface StudioRepository {
   steelCost(id: string, kilos: readonly number[], signal?: AbortSignal): Promise<SteelCostWire>;
   /**
    * The company's own steel frames that are not archived (`T-M05-005`): among them the cable frames and
-   * in-roof kits a person typed from a maker's sheet, which the Structure step offers.
+   * in-roof kits a person typed from a maker's sheet, which the Structure step offers. One page of
+   * them, with how many there are: the reader reads every page.
    */
-  steelFrames(signal?: AbortSignal): Promise<readonly SteelFrameRow[]>;
-  /** A frame kept for the company's designs to take (`R20`: a maker's table); a retry carries one key. */
+  steelFrames(page: number, signal?: AbortSignal): Promise<FramesPage>;
+  /** A frame kept for the company's designs to take (a maker's table); a retry carries one key. */
   addSteelFrame(body: AddSteelFrame): Promise<SteelFrameRow>;
   /**
-   * A change of a company's frame made on its `version` (`E21`): its name, its limits or who signed it.
+   * A change of a company's frame made on its `version`: its name, its limits or who signed it.
    * Refused with 409 when it changed since, and with 422 `STEEL_FRAME_SIGNED` when a signed frame's
    * limits would change with no new signature.
    */
@@ -171,6 +172,8 @@ export interface StudioRepository {
 
 /** The company's frames read in one page: the most a page holds. */
 const STEEL_FRAMES_PAGE = 100;
+/** One page of the company's frames, and how many there are in all. */
+type FramesPage = { readonly items: readonly SteelFrameRow[]; readonly totalCount: number };
 
 /** The types are INFERRED from the contract, never a hand-written copy of the response. */
 export function createStudioRepository(api: ApiClient): StudioRepository {
@@ -263,15 +266,15 @@ export function createStudioRepository(api: ApiClient): StudioRepository {
           }),
         200,
       ),
-    steelFrames: async (signal) => {
-      // A company keeps a handful of frames: the first page, at its largest, holds them.
-      const page = await bodyAt(
+    steelFrames: (page, signal) =>
+      bodyAt(
         () =>
-          api.steelFrames.list({ query: { limit: STEEL_FRAMES_PAGE }, fetchOptions: { signal } }),
+          api.steelFrames.list({
+            query: { limit: STEEL_FRAMES_PAGE, page },
+            fetchOptions: { signal },
+          }),
         200,
-      );
-      return page.items;
-    },
+      ),
     addSteelFrame: async (body) => {
       const row = await bodyAt(
         () => api.steelFrames.add({ body, headers: frameKeys.headersFor(body) }),

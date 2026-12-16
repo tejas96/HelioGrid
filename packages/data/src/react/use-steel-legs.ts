@@ -93,7 +93,7 @@ function useLegPicked(
   return { pick, axis, pull, acts };
 }
 
-/** The row's height sheet, and what a new height does to the shade on the row behind (`M19`). */
+/** The row's height sheet, and what a new height does to the shade on the row behind. */
 function useHeightSheet(input: {
   readonly foot: StructureFoot | null;
   readonly design: HandDesign | null;
@@ -143,9 +143,9 @@ function useHeightSheet(input: {
 }
 
 /**
- * A picked leg in the Structure step (`T-M05-005`, `M06`–`M08`, `M16`, `M17`, `M19`, `M25`): the acts
+ * A picked leg in the Structure step (`T-M05-005`): the acts
  * its pill holds, what a pull of it may do, its two sheets, and the legs a finger places; for a reader
- * who may only look, none of them (`E09`).
+ * who may only look, none of them.
  */
 export function useSteelLegs(input: LegsInput): SteelLegsScreen {
   const { here, state, editable, document, answer, formats } = input;

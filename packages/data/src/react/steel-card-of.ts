@@ -7,64 +7,30 @@ import {
   lineStartOf,
   offerWaits,
   type ReadyAsk,
-  roofFrameOf,
   roofNameOf,
-  type SteelCable,
-  type SteelInRoof,
-  type SteelMarketFacts,
   type SteelTiedWhy,
   type StudioDocument,
   type StudioSteel,
-  steelFrameIdOf,
 } from '@heliogrid/domain';
+import { type CardOwnShown, ownKey } from './steel-card-owns';
 import type {
   SteelAskStarts,
   SteelCardAsk,
   SteelCardLine,
   SteelCardView,
+  SteelChangeView,
   SteelKitView,
   SteelTile,
   SteelYes,
 } from './steel-roofs-view';
 import { codeOf, type SteelFigures, shownOf } from './steel-shown';
+import type { SteelMakers } from './use-steel-makers';
 
 /**
- * The card as its screen says it (`T-M05-005`, §13, `R11`): each kind of roof a line with its picked
+ * The card as its screen says it (`T-M05-005`): each kind of roof a line with its picked
  * frame's numbers, the open line's frames, the question that comes first, and one yes for every roof
  * that can take steel. Pure: the hook hands it the lines, the picks and the maker's figures.
  */
-
-/** A rib and a rib's crown a question starts at where the pack names none: S-5!'s brochure. */
-const RIB_START_M = 0.25;
-const RIB_WIDE_START_MM = 50;
-/** Slab, tile and screed, coba and the beams below, where nothing is said (ours, confirm). */
-const SLAB_START_MM = 150;
-const TILE_START_MM = 50;
-const COBA_START_MM = 125;
-const SLAB_BEAMS_M = 3;
-/** A stone slab's beams stand 30 to 80 cm apart (IS 2792). */
-const STONE_BEAMS_M = 0.6;
-
-/** The values the card's questions start at, from the market's facts and the rail-less bracket's own. */
-export function steelAskStartsOf(facts: SteelMarketFacts): SteelAskStarts {
-  // A frame made only to read the bracket's own start values.
-  const id = steelFrameIdOf(1);
-  const railless = id === null ? undefined : roofFrameOf('railless', facts, id)?.railless;
-  return {
-    purlinsM: facts.sheetPurlinsM,
-    raftersM: facts.rules.hookM,
-    ribM: RIB_START_M,
-    ribWideMm: RIB_WIDE_START_MM,
-    ribMostMm: railless?.ribMostMm.value ?? RIB_WIDE_START_MM,
-    sheetMm: facts.sheetRail.sheetLeastMm,
-    sheetLeastMm: railless?.sheetLeastMm.value ?? facts.sheetRail.sheetLeastMm,
-    slabMm: SLAB_START_MM,
-    tileMm: TILE_START_MM,
-    cobaMm: COBA_START_MM,
-    beamsM: SLAB_BEAMS_M,
-    stoneBeamsM: STONE_BEAMS_M,
-  };
-}
 
 /** The steel of every line's pick together: what the 3D draws and the notes speak of. */
 export const PICKED = 'picked';
@@ -146,30 +112,75 @@ export interface CardInput {
   readonly open: string | null;
   readonly offers: ReadonlyMap<string, StudioSteel>;
   readonly figures: ReadonlyMap<string, SteelFigures | null>;
+  /** The steels the maker could not make, by key: said as such, never as still coming. */
+  readonly failed: ReadonlySet<string>;
   readonly windKmh: readonly number[] | null;
   readonly tied: SteelTiedWhy | null;
+  readonly storm: 'asking' | 'failed' | null;
   readonly starts: SteelAskStarts;
-  readonly makers: { readonly cable: SteelCable | null; readonly inRoof: SteelInRoof | null };
+  readonly makers: Pick<SteelMakers, 'cable' | 'inRoof' | 'read'>;
+  /** Over steel that stands: what the card changes. */
+  readonly change: SteelChangeView | null;
+  /** The company frames that suit a line, each a tile after the line's ready frames. */
+  readonly owns: readonly CardOwnShown[];
+  /** The company frame picked on a line, by the line's key; `picks` holds its kind there. */
+  readonly ownPicked: Readonly<Record<string, string>>;
+}
+
+/** The steel a line's numbers come from: its company frame's, else its picked frame's. */
+function lineKeyOf(input: CardInput, line: CardLine): string | null {
+  const own = input.ownPicked[line.key];
+  if (own !== undefined) return ownKey(line.key, own);
+  const picked = linePickOf(line, input.picks);
+  return picked === null ? null : tileKey(line.key, picked);
 }
 
 /** A line of the card with its picked frame's numbers. */
 function lineOf(input: CardInput, line: CardLine): SteelCardLine {
   const picked = linePickOf(line, input.picks);
-  const key = picked === null ? null : tileKey(line.key, picked);
+  const key = lineKeyOf(input, line);
   const figures = key === null ? null : (input.figures.get(key) ?? null);
   const index = line.roofs[0];
+  const own = input.owns.find(
+    (each) => each.line === line.key && each.id === input.ownPicked[line.key],
+  );
   return {
     key: line.key,
     material: line.material,
     roof: index === undefined ? null : roofNameOf(input.document, index),
     panels: line.panels,
     picked,
+    name: own?.name ?? null,
     size: key === null ? null : shownOf(input.offers.get(key)?.frames[0]),
     kg: figures?.kg ?? null,
     legs: figures?.legs ?? null,
     none: line.none,
     blocked: lineBlocked(line),
   };
+}
+
+/** The company frames that suit a line, after its ready frames: *Saved*, and the limits it goes past. */
+function ownTilesOf(input: CardInput, line: CardLine): SteelTile[] {
+  return input.owns
+    .filter((each) => each.line === line.key)
+    .map((each) => {
+      const key = ownKey(line.key, each.id);
+      const figures = input.figures.get(key) ?? null;
+      return {
+        ready: each.ready,
+        size: shownOf(input.offers.get(key)?.frames[0]),
+        kg: figures?.kg ?? null,
+        legs: figures?.legs ?? null,
+        lightest: false,
+        picked: input.ownPicked[line.key] === each.id,
+        off: null,
+        ask: null,
+        waits: false,
+        says: [],
+        failed: input.failed.has(key),
+        own: { id: each.id, name: each.name, past: each.past },
+      };
+    });
 }
 
 /** The open line's frames, the lightest marked once every weight is in. */
@@ -189,12 +200,14 @@ function tilesOf(input: CardInput, line: CardLine): SteelTile[] {
       kg: figures?.kg ?? null,
       legs: figures?.legs ?? null,
       lightest: figures !== null && figures.kg === lightest && open.includes(offer),
-      picked: offer.ready === picked,
+      picked: offer.ready === picked && input.ownPicked[line.key] === undefined,
       off: offer.off,
       ask: offer.ask,
       // A line that blocks all steel makes none for its tiles: each waits on the answer.
       waits: offerWaits(offer) || blocked,
       says: offer.says,
+      failed: input.failed.has(tileKey(line.key, offer.ready)),
+      own: null,
     };
   });
 }
@@ -220,19 +233,35 @@ function readyOf(input: CardInput, taking: readonly CardLine[], yes: SteelYes | 
   return taking.every((line) => {
     const picked = linePickOf(line, input.picks);
     const offer = line.offers.find((each) => each.ready === picked);
-    if (picked === null || offer === undefined || offerWaits(offer)) return false;
-    return (input.figures.get(tileKey(line.key, picked)) ?? null) !== null;
+    const key = lineKeyOf(input, line);
+    if (key === null || offer === undefined || offerWaits(offer)) return false;
+    return (input.figures.get(key) ?? null) !== null;
   });
 }
 
-/** A maker's system picked on the open line: its own card (`R16`, `R17`); `null` for any other frame. */
+/** A steel the yes takes could not be made: the picks together, or a line's own pick. */
+function failedOf(input: CardInput, taking: readonly CardLine[]): boolean {
+  if (input.failed.has(PICKED)) return true;
+  return taking.some((line) => {
+    const key = lineKeyOf(input, line);
+    return key !== null && input.failed.has(key);
+  });
+}
+
+/** A maker's system picked on the open line: its own card; `null` for any other frame. */
 function kitOf(input: CardInput, line: CardLine | undefined): SteelKitView | null {
   if (line === undefined) return null;
   const picked = linePickOf(line, input.picks);
   if (picked !== 'cable' && picked !== 'in_roof') return null;
   const kit = picked === 'cable' ? input.makers.cable : input.makers.inRoof;
   const floor = input.document.steel?.floors.find((each) => each.on === line.roofIds[0]);
-  return { ready: picked, maker: kit?.maker ?? null, floor: floor ?? null, line: line.key };
+  return {
+    ready: picked,
+    maker: kit?.maker ?? null,
+    read: input.makers.read,
+    floor: floor ?? null,
+    line: line.key,
+  };
 }
 
 /** The card; `null` with no roof that has panels. */
@@ -249,16 +278,27 @@ export function steelCardOf(input: CardInput): SteelCardView | null {
     panels: lines.reduce((sum, line) => sum + line.panels, 0),
     lines: views,
     open,
-    tiles: openLine === undefined ? [] : tilesOf(input, openLine),
+    tiles:
+      openLine === undefined ? [] : [...tilesOf(input, openLine), ...ownTilesOf(input, openLine)],
     notes: input.figures.get(PICKED)?.notes ?? [],
     first: firstAsk(lines, input.picks, input.starts),
     code: codeOf(input.offers.get(PICKED) ?? null),
     windKmh: input.windKmh,
     tied: input.tied,
+    storm: input.storm,
     yes,
     ready: readyOf(input, taking, yes),
+    failed: failedOf(input, taking),
     turn:
-      turning === undefined ? null : { panels: turning.panels, kwp: lineKwp(document, turning) },
+      turning === undefined
+        ? null
+        : {
+            panels: turning.panels,
+            kwp: lineKwp(document, turning),
+            rows: turning.rows,
+            turned: null,
+          },
     kit: kitOf(input, openLine),
+    change: input.change,
   };
 }

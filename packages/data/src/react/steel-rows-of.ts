@@ -6,6 +6,7 @@ import {
   panelSizeOf,
   roofNameOf,
   rowLayOf,
+  rowsWithLines,
   STEEL_FALL_IN,
   STEEL_PURLIN_COUNTS,
   type SteelFrame,
@@ -31,8 +32,8 @@ import type {
 import { shownOf } from './steel-shown';
 
 /**
- * What the sheets of a row, of All steel, of the floor's fall and of a slab joint show (`T-M05-005`,
- * `M09`, `E03`, `E04`, `E11`, `E12`), from the design and the steel its maker made.
+ * What the sheets of a row, of All steel, of the floor's fall and of a slab joint show
+ * (`T-M05-005`), from the design and the steel its maker made.
  */
 
 /** What the sheets read: the design, its made steel, and the market's facts. */
@@ -63,8 +64,15 @@ export function scopeOf(
   return { scopes, on, rows: rows.length, keep };
 }
 
-const bracesOf = (hand: SteelHand | undefined): SteelBracesWay =>
-  hand?.braces === 'none' || hand?.braces === 'every' ? hand.braces : 'rule';
+/** The braces a sheet shows: the row's own word, else its frame's for every row, else the rule. */
+const bracesOf = (frame: SteelFrame, hand: SteelHand | undefined): SteelBracesWay => {
+  const word = typeof hand?.braces === 'string' ? hand.braces : frame.braces;
+  return word ?? 'rule';
+};
+
+/** How many tiers of panels a row stands in. */
+const tiersOf = (document: StudioDocument | null, row: string): number =>
+  document?.panels?.rows.find((one) => one.id === row)?.up ?? 1;
 
 /** Purlins under each panel: a hand's, counted under its tiers, else the frame's; and the counts beside it. */
 function purlinsOf(frame: SteelFrame, hand: SteelHand | undefined, tiers: number) {
@@ -85,7 +93,21 @@ function numbersOf(frame: SteelFrame, hand: SteelHand | undefined, all: boolean)
   return { span: hand?.spanM ?? frame.spanM, end: hand?.endM ?? frame.endM };
 }
 
-/** A row's sheet (`M09`), or the rows picked in All steel (`E12`, every number the first one's). */
+/**
+ * A new spacing asks first where any row it reaches has its legs written down, not only the first:
+ * every row, or these tables' rows.
+ */
+function linesAsked(
+  document: StudioDocument | null,
+  made: SteelMade,
+  to: 'all' | readonly number[],
+): boolean {
+  if (document === null) return false;
+  const rows = to === 'all' ? to : to.flatMap((table) => made.rows[table]?.rows[0] ?? []);
+  return rowsWithLines(document, rows).length > 0;
+}
+
+/** A row's sheet, or the rows picked in All steel (every number the first one's). */
 export function rowSheetOf(
   { document, made }: RowsSource,
   foot: StructureFoot | null,
@@ -98,10 +120,10 @@ export function rowSheetOf(
   if (at === null || row === undefined) return null;
   const { own, frame } = at;
   const all = picked === null && foot.scope === 'all';
+  const lines = linesAsked(document, made, all ? 'all' : (picked ?? [table]));
   const hand = all ? undefined : own.hand;
   const { span, end } = numbersOf(frame, hand, all);
   const apart = apartOf(row);
-  const tiers = document?.panels?.rows.find((one) => one.id === own.row)?.up ?? 1;
   const scope = scopeOf(document, ['row', 'all'], foot.scope, (one) => one.spanM !== undefined);
   return {
     table,
@@ -111,10 +133,10 @@ export function rowSheetOf(
     span: steelLengthOf('span', span, apart ?? frame.spanM.metres),
     apart: apart === null ? null : { pairs: row.lines.length, apartM: apart },
     end: steelLengthOf('end', end, rowEndsOf(made, table)[0] ?? 0),
-    purlins: purlinsOf(frame, hand, tiers),
-    braces: bracesOf(hand),
+    purlins: purlinsOf(frame, hand, tiersOf(document, own.row)),
+    braces: bracesOf(frame, hand),
     shield: hand?.shield ?? frame.shield,
-    lines: hand?.lines !== undefined,
+    lines,
     scope: picked === null ? scope : null,
   };
 }
@@ -129,12 +151,14 @@ function kgOf(made: SteelMade, table: number): number | null {
   return Math.round(kg);
 }
 
-/** All steel, rows grouped by roof (`E11`), and the rows picked (`E12`). */
+/** All steel, rows grouped by roof, and the rows picked. */
 export function rowsListOf(
   { document, made }: RowsSource,
   foot: StructureFoot | null,
   picked: readonly number[] | null,
   lit: number | null,
+  /** The panel rows whose walkway offer was put off (*Not now*), by id. */
+  later: readonly string[] = [],
 ): SteelRowsView | null {
   if (foot?.kind !== 'rows' || made === null || document === null) return null;
   const steel = document.steel;
@@ -154,6 +178,7 @@ export function rowsListOf(
       kg: kgOf(made, table),
       changed: own?.hand !== undefined,
       size: shownOf(frames.get(row.frame)),
+      walkLater: row.rows.some((id) => later.includes(id)),
     };
     groups.set(roof, [...(groups.get(roof) ?? []), line]);
   });
@@ -191,7 +216,7 @@ function frontLegsOf(made: SteelMade, document: StudioDocument, roof: string) {
     : ([Math.min(...lengths), Math.max(...lengths)] as const satisfies readonly [number, number]);
 }
 
-/** A floor's fall (`E03`). */
+/** A floor's fall. */
 export function slopeOf(
   { document, made, facts }: RowsSource,
   foot: StructureFoot | null,
@@ -224,7 +249,7 @@ function rowCutOf(document: StudioDocument, row: PanelRow, notHere: readonly str
   return null;
 }
 
-/** The first row with steel a marked slab joint crosses, not said to be elsewhere (`E04`). */
+/** The first row with steel a marked slab joint crosses, not said to be elsewhere. */
 export function splitOf(
   { document, facts }: RowsSource,
   notHere: readonly string[],

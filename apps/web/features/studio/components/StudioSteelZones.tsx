@@ -3,6 +3,7 @@ import type { PanelRowShown, SteelDrawn } from '@heliogrid/data/react';
 import type { ThemePalette } from '@heliogrid/theme';
 import { memo, useEffect, useMemo } from 'react';
 import { BufferGeometry, DoubleSide, Float32BufferAttribute, MeshBasicMaterial } from 'three';
+import { sceneAt } from './scene-point';
 
 /**
  * Where a picked purlin may hold its panels (`T-M05-005`, `M10`): a green band across each panel of its
@@ -21,9 +22,6 @@ const XYZ = 3;
 
 type Point = readonly [number, number, number];
 
-/** A point of the model as the scene places it: east, up, and north turned to the scene's own way. */
-const placed = (east: number, north: number, up: number): Point => [east, up, -north];
-
 /** Two triangles a quad, each band's corners up its panel from the low edge `a` to `b`. */
 function bandsOf(row: PanelRowShown, zones: readonly (readonly [number, number])[]): number[] {
   const out: number[] = [];
@@ -33,7 +31,7 @@ function bandsOf(row: PanelRowShown, zones: readonly (readonly [number, number])
     if (side === undefined) continue;
     const { along, up, normal } = side;
     const at = (x: number, y: number): Point =>
-      placed(
+      sceneAt(
         panel.at.east + along.east * x + up.east * y + normal.east * OVER_M,
         panel.at.north + along.north * x + up.north * y + normal.north * OVER_M,
         panel.at.up + along.up * x + up.up * y + normal.up * OVER_M,

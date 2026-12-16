@@ -1,5 +1,8 @@
 import type { StudioDocument } from './document';
+import type { PanelRow } from './panels';
+import { panelsOf } from './panels-edit';
 import {
+  laidOf,
   STEEL_END_M,
   STEEL_FRAMES_MAX,
   STEEL_ROWS_MAX,
@@ -46,6 +49,40 @@ export const STEEL_ROW_NUMBER_RANGE: Readonly<Record<SteelRowNumber, SteelRange>
 };
 const MM = 1_000;
 
+/** Metres kept to the mm, as a hand writes every place and length. */
+export const toMm = (metres: number): number => Math.round(metres * MM) / MM;
+
+/** The row as it stands: what a hand made on it keeps. */
+export const handWasOf = (row: Pick<PanelRow, 'across' | 'way' | 'up'>): SteelHand['was'] => ({
+  across: row.across,
+  way: row.way,
+  up: row.up,
+});
+
+/**
+ * Each steel row of these panel rows in step with its panels again (`laid`), after the Structure step
+ * changed the panels itself — a height, a hold, a raise — in the same change, so none reads as changed
+ * while the steel was away. The same document where every sum stands.
+ */
+export function steelRelaid(document: StudioDocument, rows: Iterable<string>): StudioDocument {
+  const steel = document.steel;
+  const wanted = new Set(rows);
+  if (steel === undefined || wanted.size === 0) return document;
+  const panels = panelsOf(document);
+  const byId = new Map(panels.rows.map((row) => [row.id, row]));
+  const specOf = new Map(panels.kinds.map((kind) => [kind.id, kind.spec]));
+  let changed = false;
+  const next = steel.rows.map((own) => {
+    const row = byId.get(own.row);
+    if (row === undefined || !wanted.has(own.row)) return own;
+    const laid = laidOf(row, specOf.get(row.kind));
+    if (laid === own.laid) return own;
+    changed = true;
+    return { ...own, laid };
+  });
+  return changed ? { ...document, steel: { ...steel, rows: next } } : document;
+}
+
 /** A hand that names nothing of its own but the row it was made on: the row reads as one nobody changed. */
 export const handEmpty = (hand: SteelHand): boolean =>
   Object.keys(hand).every((key) => key === 'was');
@@ -73,7 +110,11 @@ function handCleared(
   return handEmpty(kept) ? undefined : kept;
 }
 
-/** The hand with a row's number set by a person, to the mm inside its range; `null` where nothing changes. */
+/**
+ * The hand with a row's number set by a person, to the mm inside its range; `null` where nothing
+ * changes, and on a row whose lines are written down: its legs stand where they are, and a reader
+ * refuses a spacing beside them (*Space them again* takes the lines away first).
+ */
 function handSet(
   document: StudioDocument,
   own: SteelRow,
@@ -81,11 +122,12 @@ function handSet(
   metres: number,
 ): SteelHand | null {
   const { hand } = own;
+  if (hand?.lines !== undefined) return null;
   const panels = document.panels?.rows.find((one) => one.id === own.row);
-  const was = hand?.was ?? (panels && { across: panels.across, way: panels.way, up: panels.up });
+  const was = hand?.was ?? (panels && handWasOf(panels));
   if (was === undefined) return null;
   const range = STEEL_ROW_NUMBER_RANGE[number];
-  const kept = Math.round(Math.min(range.max, Math.max(range.min, metres)) * MM) / MM;
+  const kept = toMm(Math.min(range.max, Math.max(range.min, metres)));
   const set = { metres: kept, setBy: 'person' as const };
   const now = rowNumberOf(hand, number);
   if (now?.metres === set.metres && now.setBy === 'person') return null;
@@ -93,9 +135,9 @@ function handSet(
 }
 
 /**
- * A row's own number (§9, `M24`): its legs apart at most, or how far its bars pass the last leg, set by
- * a person; `null` gives it back to its frame. A row no hand changed takes its hand here, with the row
- * as it stands; a hand left with nothing of its own goes. The same document where nothing changes.
+ * A row's own number: its legs apart at most, or how far its bars pass the last leg, set by a person;
+ * `null` gives it back to its frame. A row no hand changed takes its hand here, with the row as it
+ * stands; a hand left with nothing of its own goes. The same document where nothing changes.
  */
 export function steelRowNumberSet(
   document: StudioDocument,

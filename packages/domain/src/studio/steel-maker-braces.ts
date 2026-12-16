@@ -113,7 +113,7 @@ export function lineBraces(pieces: SteelPieces, run: FrameRun, line: LineMade, a
   const back = backOf(line);
   const { rules } = run.ask.frame;
   const auto = run.tall || (atEnd && topOver(back) > rules.braceFromM);
-  if (!braceStands(run.ask.hand, line.id, 'across', auto)) return;
+  if (!braceStands(run.ask.hand, run.ask.frame, line.id, 'across', auto)) return;
   const size = sizeAt(run, line.id);
   const under = run.hRaf - sizeH(run.sizes.rafter) / 2;
   if (run.tall) {
@@ -181,7 +181,8 @@ export function bayBraces(pieces: SteelPieces, run: FrameRun, lines: readonly Li
   const every = Math.max(1, Math.round(rules.braceEvery));
   for (let i = 0; i + 1 < lines.length; i++) {
     const pair = [lines[i], lines[i + 1]] as [LineMade, LineMade];
-    if (!braceStands(run.ask.hand, pair[0].id, 'along', row && i % every === 0)) continue;
+    const auto = row && i % every === 0;
+    if (!braceStands(run.ask.hand, run.ask.frame, pair[0].id, 'along', auto)) continue;
     if (run.tall) bayKnees(pieces, run, pair);
     else bayCross(pieces, run, pair);
   }

@@ -16,7 +16,7 @@ import type { FloatList, SteelPartsDrawn, WholeList } from './steel-drawn';
 import type { SteelBuildView } from './steel-views-view';
 
 /**
- * How the steel is built, as the 3D shows it (`T-M05-005`, `P06`): each step of the order of work lights
+ * How the steel is built, as the 3D shows it (`T-M05-005`): each step of the order of work lights
  * its own parts over the steps done, and says what it tightens with the torque of the pack's table.
  * A step with no part on this roof is left out.
  */

@@ -5,7 +5,7 @@ import type { Translator } from '../runtime';
 type T = Translator['t'];
 
 /**
- * A company's own frames (`T-M05-005`, `E20`, `E21`, `E37`): the frames it keeps for every design, who
+ * A company's own frames (`T-M05-005`): the frames it keeps for every design, who
  * signed each and up to what, beside this roof's own facts. A figure comes in the reader's format with
  * its unit; a frame's name and a signer's are shown as typed.
  */
@@ -33,8 +33,9 @@ const FRAMES = {
   notNamed: /*i18n*/ { id: 'not named' },
   notKnown: /*i18n*/ { id: 'not known' },
   panels: /*i18n*/ { id: '{count, plural, one {# panel} other {# panels}}' },
+  /** A limit of the table above, never a row of panels. */
   past: /*i18n*/ {
-    id: '{count, plural, one {1 line goes past what was signed. Ask the engineer again for this roof.} other {# lines go past what was signed. Ask the engineer again for this roof.}}',
+    id: '{count, plural, one {This roof goes past # signed limit. Ask the engineer again.} other {This roof goes past # signed limits. Ask the engineer again.}}',
   },
   useIt: /*i18n*/ { id: 'Use it' },
   inUse: /*i18n*/ { id: 'In use' },
@@ -49,13 +50,17 @@ const FRAMES = {
   approverAdds: /*i18n*/ { id: 'An approver adds who signed.' },
   failed: /*i18n*/ { id: 'This did not save. Try again.' },
   conflict: /*i18n*/ { id: 'Someone changed this frame. It was read again: look and save.' },
+  gone: /*i18n*/ { id: 'This frame is no longer in this design, so nothing was sent.' },
+  unlinked: /*i18n*/ {
+    id: 'Your company kept it, but this design could not take it. Look before you keep it again.',
+  },
   signedStays: /*i18n*/ {
     id: 'A signed frame’s limits change only with a new signature. Add who signed.',
   },
 } as const;
 
 const KEEP = {
-  title: /*i18n*/ { id: 'Keep this frame' },
+  title: FRAMES.keepThis,
   signTitle: /*i18n*/ { id: 'Who signed {name}' },
   name: /*i18n*/ { id: 'Name' },
   signer: /*i18n*/ { id: 'Signed by' },
@@ -66,20 +71,20 @@ const KEEP = {
   limits: /*i18n*/ { id: 'Signed up to, from the paper' },
   strip: /*i18n*/ { id: 'Edge strip' },
   notNow: /*i18n*/ { id: 'Not now' },
-  keep: /*i18n*/ { id: 'Keep it' },
+  keep: FRAMES.keepThis,
   save: /*i18n*/ { id: 'Save' },
   next: /*i18n*/ { id: 'Next' },
   done: /*i18n*/ { id: 'Done' },
 } as const;
 
-/** Each limit's name on the frame's sheet (`E20`), and its short name in the fields (`E21`). */
+/** Each limit's name on the frame's sheet, and its short name in the fields. */
 const LIMIT: Readonly<Record<OwnLimitKey, { id: string }>> = {
   panelLongM: /*i18n*/ { id: 'Panel length' },
   edgeStrip: /*i18n*/ { id: 'In the edge strip' },
   lowM: /*i18n*/ { id: 'Low edge' },
   spanM: /*i18n*/ { id: 'Legs apart' },
   tiltDeg: /*i18n*/ { id: 'Tilt' },
-  windMs: /*i18n*/ { id: 'Wind in the code' },
+  windMs: /*i18n*/ { id: 'Code wind' },
   houseM: /*i18n*/ { id: 'Height of the house' },
   ground: /*i18n*/ { id: 'Land round it' },
 };
@@ -138,6 +143,8 @@ export function studioSteelFramesWords(t: T) {
     failed: t(FRAMES.failed),
     conflict: t(FRAMES.conflict),
     signedStays: t(FRAMES.signedStays),
+    gone: t(FRAMES.gone),
+    unlinked: t(FRAMES.unlinked),
     keep: {
       title: t(KEEP.title),
       signTitle: (name: string) => t(KEEP.signTitle, { name }),

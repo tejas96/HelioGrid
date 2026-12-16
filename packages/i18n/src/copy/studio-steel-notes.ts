@@ -5,7 +5,7 @@ import type { Translator } from '../runtime';
 type T = Translator['t'];
 
 /**
- * The Structure step's notes and its More (`T-M05-005`, `M21`, `M22`): what the app took as true, each
+ * The Structure step's notes and its More (`T-M05-005`): what the app took as true, each
  * with one plain line on what it means. None says strong, safe or enough.
  */
 const NOTE = {
@@ -40,7 +40,7 @@ const NOTE = {
   coat: /*i18n*/ { id: 'Is there paint or a waterproof coat?' },
   coatWhy: /*i18n*/ { id: 'Grout holds on bare concrete only.' },
   storms: /*i18n*/ { id: 'Cyclones passed near here: feet start tied to the slab' },
-  windTied: /*i18n*/ { id: 'The code’s wind here is {wind}: feet start tied to the slab' },
+  windTied: /*i18n*/ { id: 'The code wind here is {wind}: feet start tied to the slab' },
   tiedWhy: /*i18n*/ { id: 'A start from the facts. Plain blocks are one tap away.' },
   title: /*i18n*/ { id: '{count, plural, one {# note} other {# notes}}' },
   more: /*i18n*/ { id: '{count, plural, one {# more note} other {# more notes}}' },
@@ -100,7 +100,7 @@ export function studioSteelNotesWords(t: T) {
   return {
     /**
      * "64 blocks put 7,373 kg on the roof": `kg` is the note's figure already in the reader's format —
-     * a block's kilos, or the code's wind of a cyclone note.
+     * a block's kilos, or the code wind of a cyclone note.
      */
     noteLine: (note: SteelCardNote, kg: string) => noteLine(t, note, kg),
     noteWhy: (note: SteelCardNote) => t(WHY[note.kind]),

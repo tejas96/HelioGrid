@@ -22,7 +22,7 @@ import { steelPartAt, steelPickOfBar, steelPickOfSpot } from './steel-pick';
 import type { SteelPartView, SteelSizeMark } from './steel-sizes-view';
 
 /**
- * Very close to a leg, its joint names its parts (`T-M05-005`, §9, `M05`): the leg's section, the
+ * Very close to a leg, its joint names its parts (`T-M05-005`): the leg's section, the
  * rafter's and the purlin's, the block and its own weight, the bolts at the top and a clamp near it.
  * And the picked part as its foot names it. Section and bolt names are never translated.
  */
@@ -46,7 +46,7 @@ function sectionOf(made: SteelMade, i: number): string | null {
 }
 
 /** The point of a bar nearest to a point. */
-function nearestOn(made: SteelMade, i: number, to: V3): V3 {
+export function nearestOn(made: SteelMade, i: number, to: V3): V3 {
   const a = pointOf(made.bars.from, i);
   const run = minus3(pointOf(made.bars.to, i), a);
   const long = dot3(run, run);

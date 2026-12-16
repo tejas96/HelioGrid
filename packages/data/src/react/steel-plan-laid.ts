@@ -2,7 +2,7 @@ import { type MarkAsk, marksPlacedOf, type ScreenBox } from '@heliogrid/domain';
 import { STEEL_MARKS_MOST } from './steel-marks-laid';
 
 /**
- * Where the leg plan's figures stand on the screen (`T-M05-005`, `P04`): laid by the studio's one placing
+ * Where the leg plan's figures stand on the screen (`T-M05-005`): laid by the studio's one placing
  * rule (`marks-placed.ts`) as the sizes on the steel are — the corner first, then the start block and the
  * tape lengths, the leg numbers last; none on another or on a bar, at most 9 on a phone and 18 on a
  * laptop. A figure with no free place has no box, and stays hidden.

@@ -3,10 +3,8 @@ import type { SteelBarActs, SteelRowsMoves } from '@heliogrid/data/react';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Pressable, ShellGlyph, type ShellGlyphName } from '@heliogrid/ui';
 import { useEffect } from 'react';
-
-/** An arrow key moves a picked part this far, with Shift this little (§13). */
-const STEP_M = 0.05;
-const FINE_M = 0.01;
+import { keyForScene } from '../hooks/key-field';
+import { partDropped, partNudged } from '../hooks/steel-part-keys';
 
 /** One act on the picked part: its glyph over its word, a whole finger tall. */
 function Tool({
@@ -35,53 +33,54 @@ function Tool({
   );
 }
 
-/** A key typed into a field is the field's, never a move of the part. */
-const typing = (target: EventTarget | null) =>
-  target instanceof HTMLElement &&
-  (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
-
-/** Which way an arrow key moves a part: up and right on, down and left back; `0` for any other key. */
-const wayOf = (key: string): number => {
-  if (key === 'ArrowUp' || key === 'ArrowRight') return 1;
-  return key === 'ArrowDown' || key === 'ArrowLeft' ? -1 : 0;
-};
-
-/** A part moved by an arrow key: a purlin up its panel, a join or a beam along the row. */
-function nudged(acts: SteelBarActs, moves: SteelRowsMoves, by: number) {
-  if (acts.kind === 'purlin') moves.purlinBy(by);
-  if (acts.kind === 'join') moves.joinBy(by);
-  if (acts.kind === 'beam') moves.beamBy(by > 0 ? 1 : -1);
-}
-
-/** A part taken out by Delete, where it may go. */
-function dropped(acts: SteelBarActs, moves: SteelRowsMoves) {
-  if (acts.kind === 'purlin' && acts.canDrop) moves.purlinDrop();
-  if (acts.kind === 'brace') moves.braceDrop();
-  if (acts.kind === 'join' && acts.drop !== null) moves.joinDrop();
-  if (acts.kind === 'beam') moves.beamDrop();
-}
-
 /**
- * The keys of a picked part that is no leg (§13): the arrows move a purlin up or down the panel and a
- * join or a beam along the row, 5 cm, 1 cm with Shift; Delete takes it out where it may go.
+ * Delete on a picked part that is no leg takes it out where it may go (§13), wherever the focus is but a
+ * control that answers Delete itself. Its arrows are the 3D's own keys (`useMapKeys`): one key, one act.
  */
 function usePartKeys(acts: SteelBarActs | null, moves: SteelRowsMoves, editable: boolean) {
   useEffect(() => {
     if (acts === null || !editable) return;
     const onKey = (event: KeyboardEvent) => {
-      if (typing(event.target)) return;
-      const way = wayOf(event.key);
-      if (way !== 0) {
-        event.preventDefault();
-        nudged(acts, moves, way * (event.shiftKey ? FINE_M : STEP_M));
-      } else if (event.key === 'Delete' || event.key === 'Backspace') {
-        event.preventDefault();
-        dropped(acts, moves);
-      }
+      if (!keyForScene(event) || (event.key !== 'Delete' && event.key !== 'Backspace')) return;
+      event.preventDefault();
+      partDropped(acts, moves);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [acts, moves, editable]);
+}
+
+/**
+ * A long bar's join (`M15`): moved back or on along the row, *Heat gap here* where the row is past the
+ * frame's longest run, and *Delete* — grey where a bar is only so long.
+ */
+function JoinActs({
+  acts,
+  moves,
+  words,
+  barM,
+}: {
+  acts: Extract<SteelBarActs, { kind: 'join' }>;
+  moves: SteelRowsMoves;
+  words: StudioCanvasWords;
+  barM: string;
+}) {
+  const own = words.steel.rows.act;
+  return (
+    <>
+      <Tool glyph="chevron-left" label={own.back} onPress={() => partNudged(acts, moves, -1)} />
+      <Tool glyph="chevron-right" label={own.on} onPress={() => partNudged(acts, moves, 1)} />
+      {acts.heat?.due === true ? (
+        <Tool glyph="thermometer" label={own.heatGap} onPress={moves.heatGap} />
+      ) : null}
+      <Tool
+        glyph="trash"
+        label={acts.drop === null ? own.barIs(barM) : words.steel.hand.act.out}
+        disabled={acts.drop === null}
+        onPress={moves.joinDrop}
+      />
+    </>
+  );
 }
 
 /**
@@ -96,6 +95,8 @@ export function StudioSteelSheetActs({
   words,
   editable,
   barM,
+  onShape,
+  onSupports,
 }: {
   acts: SteelBarActs;
   moves: SteelRowsMoves;
@@ -103,43 +104,48 @@ export function StudioSteelSheetActs({
   editable: boolean;
   /** A stock bar, in the reader's units: what a join that stays says. */
   barM: string;
+  /** *Shape*: the picked part's section sheet, the leg's own, named for the part. */
+  onShape: () => void;
+  /** *Supports*: a rail's supports, apart in the middle and near the edges (`R14`). */
+  onSupports: () => void;
 }) {
   usePartKeys(acts, moves, editable);
   if (!editable) return null;
   const own = words.steel.rows.act;
-  const out = words.steel.hand.act.out;
+  const { act } = words.steel.hand;
+  const shape = <Tool glyph="shapes" label={act.shape} onPress={onShape} />;
+  const joint = acts.kind === 'purlin' ? acts.joint : null;
   return (
     <span className="hg-steel-picked-acts" role="toolbar" aria-label={words.steel.hand.acts}>
       {acts.kind === 'purlin' ? (
         <>
-          <Tool glyph="chevron-up" label={own.up} onPress={() => moves.purlinBy(STEP_M)} />
-          <Tool glyph="arrow-down" label={own.down} onPress={() => moves.purlinBy(-STEP_M)} />
+          <Tool glyph="chevron-up" label={own.up} onPress={() => partNudged(acts, moves, 1)} />
+          <Tool glyph="arrow-down" label={own.down} onPress={() => partNudged(acts, moves, -1)} />
           <Tool glyph="plus" label={own.addOne} onPress={moves.purlinAdd} />
-          <Tool glyph="trash" label={out} disabled={!acts.canDrop} onPress={moves.purlinDrop} />
+          {shape}
+          {joint === null ? null : (
+            <Tool glyph="nut" label={own.joint} onPress={() => moves.openJointOf(joint)} />
+          )}
+          <Tool glyph="trash" label={act.out} disabled={!acts.canDrop} onPress={moves.purlinDrop} />
         </>
       ) : null}
       {acts.kind === 'brace' ? (
         <>
-          {acts.canCopy ? (
-            <Tool glyph="copy" label={words.steel.hand.act.copy} onPress={moves.braceCopy} />
-          ) : null}
-          <Tool glyph="trash" label={out} onPress={moves.braceDrop} />
+          {acts.canCopy ? <Tool glyph="copy" label={act.copy} onPress={moves.braceCopy} /> : null}
+          {shape}
+          <Tool glyph="trash" label={act.out} onPress={moves.braceDrop} />
         </>
       ) : null}
+      {acts.kind === 'rafter' ? shape : null}
+      {acts.kind === 'rail' ? (
+        <Tool glyph="ruler" label={words.steel.rails.supports.act} onPress={onSupports} />
+      ) : null}
       {acts.kind === 'join' ? (
-        <>
-          <Tool glyph="chevron-left" label={own.back} onPress={() => moves.joinBy(-STEP_M)} />
-          <Tool glyph="chevron-right" label={own.on} onPress={() => moves.joinBy(STEP_M)} />
-          <Tool
-            glyph="trash"
-            label={acts.drop === null ? own.barIs(barM) : out}
-            disabled={acts.drop === null}
-            onPress={moves.joinDrop}
-          />
-        </>
+        <JoinActs acts={acts} moves={moves} words={words} barM={barM} />
       ) : null}
       {acts.kind === 'beam' ? (
         <>
+          {shape}
           <Tool
             glyph="chevron-left"
             label={own.back}
@@ -152,7 +158,7 @@ export function StudioSteelSheetActs({
             disabled={!acts.canMove[1]}
             onPress={() => moves.beamBy(1)}
           />
-          <Tool glyph="trash" label={out} onPress={moves.beamDrop} />
+          <Tool glyph="trash" label={act.out} onPress={moves.beamDrop} />
         </>
       ) : null}
     </span>
@@ -184,6 +190,8 @@ export function steelBarSaid(
         ? words.beamFree
         : words.beamSaid(section, acts.bolt.n, `M${acts.bolt.d}`);
     case 'rod':
+    case 'rafter':
+    case 'rail':
       return null;
   }
 }

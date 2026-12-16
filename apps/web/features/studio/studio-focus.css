@@ -67,7 +67,8 @@
     .hg-studio-pill-text:not(:empty),
     .hg-studio-pill-refused,
     .hg-studio-object-bar-name,
-    .hg-panels-pill
+    .hg-panels-pill,
+    .hg-steel-bar
   )
 ) {
   padding: 0;

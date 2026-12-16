@@ -7,6 +7,7 @@ import type { ReactNode, Ref } from 'react';
 import { StudioSteelSheetFeet } from './StudioSteelSheetFeet';
 import type { SheetStudio } from './StudioSteelSheetFrame';
 import { StudioSteelSheetJoint } from './StudioSteelSheetJoint';
+import { StudioSteelSheetRails } from './StudioSteelSheetRails';
 import { StudioSteelSheetRod } from './StudioSteelSheetRod';
 import { StudioSteelSheetRow } from './StudioSteelSheetRow';
 import { StudioSteelSheetRows } from './StudioSteelSheetRows';
@@ -34,6 +35,7 @@ export function steelHandSheet({
   if (hand.rows !== null) return <StudioSteelSheetRows rows={hand.rows} {...facts} />;
   if (hand.slope !== null) return <StudioSteelSheetSlope slope={hand.slope} {...facts} />;
   if (hand.acts?.kind === 'rod') return <StudioSteelSheetRod rod={hand.acts} {...facts} />;
+  if (hand.rails !== null) return <StudioSteelSheetRails rails={hand.rails} {...facts} />;
   if (hand.split !== null) return <StudioSteelSheetSplit split={hand.split} {...facts} />;
   return null;
 }

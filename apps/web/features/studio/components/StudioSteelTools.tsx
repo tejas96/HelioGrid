@@ -32,8 +32,9 @@ function Tool({
 
 /**
  * The Structure step's left bar on a wide screen (`T-M05-005`, `M02`): each tool with its word, so a
- * person who has never seen a steel tool knows what it does. Only the tools that work stand here; Undo and Redo keep their places,
- * dim while they cannot act. A phone holds Undo in the bar and the rest under More.
+ * person who has never seen a steel tool knows what it does. Only the tools that work stand here; Undo
+ * and Redo keep their places, dim while they cannot act. A phone has none: Undo stands in its bar and the
+ * rest under More, so nothing covers its foot.
  */
 export function StudioSteelTools({
   parts,
@@ -48,6 +49,7 @@ export function StudioSteelTools({
   onAddLeg,
   steelRows = 0,
   onAllSteel,
+  phone,
 }: {
   parts: FocusParts;
   editable: boolean;
@@ -63,7 +65,10 @@ export function StudioSteelTools({
   /** Rows with steel: *All steel* (`E11`) stands while there is one. */
   steelRows?: number;
   onAllSteel?: () => void;
+  /** A phone-width screen: the tools stand under More. */
+  phone: boolean;
 }) {
+  if (phone) return null;
   const measure = parts.measure === 'shown';
   const undo = editable && parts.undo === 'shown';
   const redo = editable && parts.redo === 'shown';
@@ -76,7 +81,7 @@ export function StudioSteelTools({
         <Tool glyph="layers" label={words.steel.rows.list.title} onPress={all} />
       )}
       {addLeg && onAddLeg !== null ? (
-        <Tool glyph="plus" label={words.steel.hand.place.addLegShort} onPress={onAddLeg} />
+        <Tool glyph="post-plus" label={words.steel.hand.place.addLegShort} onPress={onAddLeg} />
       ) : null}
       {measure ? (
         <Tool glyph="measure" label={words.steel.measure} pressed={measuring} onPress={onMeasure} />

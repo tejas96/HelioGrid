@@ -2,6 +2,7 @@ import {
   type CardLine,
   cardLinesOf,
   type FloorSaid,
+  floorOn,
   panelClampSaid,
   type RoofMaterial,
   roofsMadeOf,
@@ -13,6 +14,7 @@ import {
   steelBeamPut,
   steelFloorsSaid,
   steelPergolaSaid,
+  steelRelaid,
   steelSizeOf,
 } from '@heliogrid/domain';
 import { barCodeOf, legEndOf, type SteelAnswer } from '@heliogrid/domain/studio-kernel';
@@ -22,7 +24,7 @@ import { type CardSource, cardFactsOf } from './use-steel-card';
 import type { SteelMakers } from './use-steel-makers';
 
 /**
- * The acts of the card's questions and sheets (`T-M05-005`, §13): each answer said of every roof of its
+ * The acts of the card's questions and sheets (`T-M05-005`): each answer said of every roof of its
  * line, the floor's facts, a panel's clamp range, the two ways on from an asbestos sheet, a maker's
  * table, a pergola's posts and rain, *Fit to the ribs* and a beam over a thing. Each is one change of
  * the design, one Undo step. Made each render; the caller keeps them stable.
@@ -50,6 +52,20 @@ export interface RoofMovesContext {
   /** The rows under a pergola and the raise its head room asks; the rows to slide onto the ribs. */
   readonly raise: () => { readonly rows: ReadonlySet<string>; readonly toM: number } | null;
   readonly slides: () => ReadonlyMap<string, number>;
+  /** Taps on the 3D: where each lands and what it writes; Undo of a line's first tap. */
+  readonly taps: {
+    readonly tapAt: SteelRoofMoves['tapAt'];
+    readonly tapBack: SteelRoofMoves['tapBack'];
+  };
+}
+
+/** The roofs taps mark from the sheet open: a question's line, the floor's roof, rows off the ribs. */
+function tapRoofsOf(context: RoofMovesContext, line: CardLine | undefined): readonly string[] {
+  if (line !== undefined) return line.roofIds;
+  if (context.floorRoof !== null) return [context.floorRoof];
+  const rows = context.slides();
+  const on = context.document()?.panels?.rows.flatMap((row) => (rows.has(row.id) ? [row.on] : []));
+  return [...new Set(on ?? [])];
 }
 
 /** A line of the newest design, by its key. */
@@ -99,23 +115,25 @@ export function steelRoofMoves(context: RoofMovesContext): SteelRoofMoves {
     },
     beams: (everyM) => {
       const line = asked();
-      const document = context.document();
-      if (line === undefined || document === null) return;
-      // Each roof's beams run along its first edge, from its first corner, until a person draws them.
-      const used = context.commitSteel((now) =>
+      if (line === undefined) return;
+      // Their spacing; the first beam and their run stay as tapped, else the roof's first edge.
+      void context.commitSteel((now) =>
         line.roofIds.reduce((at, id, i) => {
-          const roof = now.roofs[line.roofs[i] ?? -1];
-          const [from, to] = roof?.corners ?? [];
+          const had = floorOn(at, id)?.beams;
+          const [from, to] = now.roofs[line.roofs[i] ?? -1]?.corners ?? [];
           if (from === undefined || to === undefined) return at;
           const deg =
             (Math.atan2(to.east - from.east, to.north - from.north) * HALF_TURN) / Math.PI;
           const every = { metres: Math.round(everyM * CM) / CM, setBy: 'person' as const };
           return steelFloorsSaid(at, [id], {
-            beams: { every, from, deg: (deg + FULL_TURN) % FULL_TURN },
+            beams: {
+              every,
+              from: had?.from ?? from,
+              deg: had?.deg ?? (deg + FULL_TURN) % FULL_TURN,
+            },
           });
         }, now),
       );
-      if (used) dispatch({ type: 'close' });
     },
     clampRange: (fromMm, toMm) => {
       const line = asked();
@@ -143,6 +161,7 @@ export function steelRoofMoves(context: RoofMovesContext): SteelRoofMoves {
       }
     },
     openMaker: (ready) => dispatch({ type: 'open_maker', ready }),
+    makersAgain: () => context.makers.retry(),
     addMaker: (typed) => {
       void context.makers.add(typed).then((kept) => {
         if (kept) dispatch({ type: 'close' });
@@ -158,7 +177,9 @@ export function steelRoofMoves(context: RoofMovesContext): SteelRoofMoves {
     raise: () => {
       const raise = context.raise();
       if (raise !== null)
-        void context.commitPanels((now) => rowsRaised(now, raise.rows, raise.toM));
+        void context.commitPanels((now) =>
+          steelRelaid(rowsRaised(now, raise.rows, raise.toM), raise.rows),
+        );
     },
     fitRibs: () => {
       const slides = context.slides();
@@ -194,5 +215,11 @@ export function steelRoofMoves(context: RoofMovesContext): SteelRoofMoves {
         steelBeamPut(now, row, table.lines, note.line, end.end, size),
       );
     },
+    openTap: (tap) => {
+      const on = tapRoofsOf(context, asked());
+      if (on.length > 0) dispatch({ type: 'open_tap', tap, on });
+    },
+    tapAt: (sight) => context.taps.tapAt(sight),
+    tapBack: () => context.taps.tapBack(),
   };
 }

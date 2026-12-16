@@ -38,7 +38,7 @@ function pickedOf(all: readonly SteelSizeMark[], part: SteelPartView | null) {
 }
 
 /**
- * The sizes on the design's own steel (`T-M05-005`, §9): with *Sizes* on, every size of every row; with
+ * The sizes on the design's own steel (`T-M05-005`): with *Sizes* on, every size of every row; with
  * it off, only the picked part's own. `null` with neither, or while the steel is not made.
  */
 export function useSteelSizes(input: {
@@ -46,14 +46,15 @@ export function useSteelSizes(input: {
   readonly document: StudioDocument | null;
   readonly on: boolean;
   readonly pick: SteelPick | null;
+  readonly loads: ReadonlyMap<number, number>;
 }): SteelSizesView | null {
-  const { answer, on, pick } = input;
+  const { answer, on, pick, loads } = input;
   const rows = input.document?.panels?.rows;
   // The tilts come from the panel rows; the rest from the maker's answer.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the marks read only the rows of the design
   const all = useMemo(
-    () => (answer === null ? NO_MARKS : steelMarksOf(answer, input.document)),
-    [answer, rows],
+    () => (answer === null ? NO_MARKS : steelMarksOf(answer, input.document, loads)),
+    [answer, rows, loads],
   );
   const groups = useMemo(() => {
     const by = new Map<string, SteelSizeMark[]>();
@@ -110,6 +111,8 @@ export function useStepSizes(input: {
   readonly latest: { readonly current: History<StudioDocument> | null };
   readonly editable: boolean;
   readonly commit: PanelsCommit;
+  /** The kilos raised walkways put on their carrying legs' feet, by the leg's bar. */
+  readonly loads: ReadonlyMap<number, number>;
 }) {
   const { here, state, document } = input;
   const foot = here ? state.foot : null;
@@ -121,6 +124,7 @@ export function useStepSizes(input: {
     document,
     on,
     pick: foot?.kind === 'part' ? foot.pick : null,
+    loads: input.loads,
   });
   const number = useSameData(steelNumberOf(document, answer?.made ?? null, foot));
   const moves = steelSizesMoves({
@@ -128,7 +132,7 @@ export function useStepSizes(input: {
     document: () => input.latest.current?.present ?? null,
     made: answer?.made ?? null,
   });
-  // A row's number holds the foot; a picked part stands in the bar's own place (`M06`).
+  // A row's number holds the foot; a picked part stands in the bar's own place.
   const open = number !== null;
   return { on, sizes, number, moves, open };
 }

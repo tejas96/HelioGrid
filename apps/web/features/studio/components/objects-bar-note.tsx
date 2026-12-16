@@ -23,6 +23,25 @@ export interface ObjectsNoteCandidate {
 }
 
 /**
+ * A thing put here that a leg of the steel now stands on (`T-M05-005`, §6): said once with *Look*,
+ * which opens Structure where the leg shows; × says it is seen. Behind every note of the step's own.
+ */
+function feetCandidate(
+  studio: SteadyStudio,
+  words: StudioCanvasWords,
+): ObjectsNoteCandidate | null {
+  const feet = studio.objectsFeet;
+  if (feet === null) return null;
+  const said = words.steel.ask.feet;
+  return {
+    tone: 'warning',
+    line: said.line(feet.legs, feet.hand, words.objectKind(feet.what)),
+    act: { label: said.look, onPress: feet.look },
+    onClose: feet.seen,
+  };
+}
+
+/**
  * The Objects step's one note at the foot (`T-M05-003`, frames 1, 3, 5, 17, 18): what was found,
  * with Add all and Check one by one; the thing being checked, with Keep, Remove and Change kind; a
  * found stair room, with Go to Roof; nothing found, or no height data, said once; the design full.
@@ -35,7 +54,7 @@ export function objectsCandidate(
   length: (metres: number) => string,
 ): ObjectsNoteCandidate | null {
   const { note, moves } = studio.objects;
-  if (note === null) return null;
+  if (note === null) return feetCandidate(studio, words);
   switch (note.kind) {
     case 'found':
       return {

@@ -136,6 +136,15 @@ export function usePanelMaterials(palette: ThemePalette) {
     return {
       textures: [placed, above, offered, ...slabs],
       realSlab: backedGlassOf(slabs[0] as Texture, palette),
+      // Past 10,000 panels the Structure step's glass is a slab's too, so the steel under it shows.
+      glassSlab: new MeshStandardMaterial({
+        map: slabs[0],
+        transparent: true,
+        opacity: STEEL_DRAW.panelGlass,
+        depthWrite: false,
+        roughness: 0.28,
+        side: DoubleSide,
+      }),
       flatSlab: new MeshBasicMaterial({ map: slabs[1], transparent: true, toneMapped: false }),
       offerSlab: new MeshBasicMaterial({
         map: slabs[2],

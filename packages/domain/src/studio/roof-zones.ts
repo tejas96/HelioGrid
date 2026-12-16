@@ -98,6 +98,16 @@ export function ridgesOf(faces: readonly Pick<SceneFace, 'corners' | 'edges'>[])
   return out;
 }
 
+/** How wide a roof's strip runs by its market's code, along its own sides; 0 where the code names none. */
+export function edgeStripWidthOf(
+  ring: readonly P2[],
+  wallM: number,
+  rule: EdgeStripRule | null | undefined,
+): number {
+  if (rule === null || rule === undefined || ring.length < 3) return 0;
+  return Math.min(rule.heightShare * wallM, rule.sideShare * roofSidesOf(ring).shortM);
+}
+
 /** A roof's strip; `null` where the market's code names none, or the roof has no size. */
 export function roofZonesOf(
   ring: readonly P2[],
@@ -105,10 +115,9 @@ export function roofZonesOf(
   ridges: readonly ZoneLine[],
   rule: EdgeStripRule | null | undefined,
 ): RoofZones | null {
-  if (rule === null || rule === undefined || ring.length < 3) return null;
+  const widthM = edgeStripWidthOf(ring, wallM, rule);
+  if (rule === null || rule === undefined || !(widthM > 0)) return null;
   const { shortM } = roofSidesOf(ring);
-  const widthM = Math.min(rule.heightShare * wallM, rule.sideShare * shortM);
-  if (!(widthM > 0)) return null;
   const outline = ring.map((a, i): ZoneLine => [a, ring[(i + 1) % ring.length] as P2]);
   return {
     widthM,

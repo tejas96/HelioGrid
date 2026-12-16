@@ -4,6 +4,7 @@ import {
   PANELS_ACROSS_MAX,
   PANELS_UP_MAX,
   STEEL_ALONG_M,
+  STEEL_BRACES_WORDS,
   STEEL_END_M,
   STEEL_FLOORS_MAX,
   STEEL_FRAMES_READ_MAX,
@@ -113,8 +114,7 @@ const handShape = {
       z
         .array(z.object({ at: partId, way: z.enum(BRACE_WAYS), on: z.boolean() }).passthrough())
         .max(STEEL_HAND_ITEMS_MAX),
-      z.literal('none'),
-      z.literal('every'),
+      z.enum(STEEL_BRACES_WORDS),
     ])
     .optional(),
   joins: handItems(z.object({ purlin: partId, at: within(STEEL_ALONG_M) }).passthrough()),

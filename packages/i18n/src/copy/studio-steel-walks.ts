@@ -6,9 +6,9 @@ import { studioSteelWalkOneWords } from './studio-steel-walks-one';
 type T = Translator['t'];
 
 /**
- * The Structure step's walkways (`T-M05-005`, §7.6, `K01`, `K03`–`K06`, `E26`): the paths offered, how often
- * people come, drawing one, and the line at the top. Lengths, heights and kilos arrive in the reader's own
- * units; a code's name (IS 4912, CEA 2023, MNRE) is never translated. Never a word that says safe.
+ * The Structure step's walkways (`T-M05-005`): the paths offered, how often people come, drawing one,
+ * and the line at the top. Lengths, heights and kilos arrive in the reader's own units; a code's name
+ * (IS 4912, CEA 2023, MNRE) is never translated. Never a word that says safe.
  */
 
 const TITLE: Readonly<Record<WalkOffersLook, { id: string }>> = {

@@ -9,13 +9,15 @@ import {
   pointInside,
   type RoofFacts,
   type RoofScene,
-  ringBox,
   rowCorners,
   rowLayOf,
+  type SteelWalk,
   type StudioDocument,
   stairsOf,
   standsOn,
+  type WalkCount,
   type WalkGuard,
+  type WalkId,
   type WalkLeg,
   type WalkRoof,
   type WalkRow,
@@ -23,8 +25,10 @@ import {
   type WalkThing,
   type WalkUp,
   type WalkwayBuild,
+  walkCarriersOf,
 } from '@heliogrid/domain';
 import {
+  edgeStripWidthOf,
   parapetNow,
   type RoofsWorked,
   type SteelMade,
@@ -34,20 +38,12 @@ import {
 import { legsOf } from './steel-legs-of';
 
 /**
- * The design's roofs as a walkway meets them (`T-M05-005`, §7.6), built once while the walkways are open:
+ * The design's roofs as a walkway meets them (`T-M05-005`), built once while the walkways are open:
  * each roof's outline, walls, material and slope from the steel maker's own reading of it, its rows seen
  * from above with every panel, what stands on it, where people come up, and the legs of its steel.
  */
 
 const toGround = ([east, north]: readonly [number, number]): GroundPoint => ({ east, north });
-
-/** The windy strip along a roof's edges, by the market's code; 0 where it names none. */
-function stripOf(site: SteelRoofSite, rule: EdgeStripRule | null): number {
-  if (rule === null) return 0;
-  const box = ringBox(site.ring.map(toGround));
-  const short = Math.min(box.east - box.west, box.north - box.south);
-  return Math.min(rule.heightShare * site.wallM, rule.sideShare * short);
-}
 
 function roofsOf(input: SiteInput, sites: readonly SteelRoofSite[]): WalkRoof[] {
   const { document, facts } = input;
@@ -74,7 +70,8 @@ function roofsOf(input: SiteInput, sites: readonly SteelRoofSite[]): WalkRoof[] 
       slopeDeg: site.shape === 'flat' ? 0 : (roof.slope?.degrees ?? 0),
       upM: site.wallM,
       fragile: [...drawn, ...skylights],
-      stripM: stripOf(site, input.edgeStrip),
+      // The windy strip along the roof's own sides, as the steel's zones read it.
+      stripM: edgeStripWidthOf(site.ring, site.wallM, input.edgeStrip),
     };
   });
 }
@@ -138,19 +135,48 @@ function upsOf({ document, facts, worked }: SiteInput): WalkUp[] {
   return [{ on: roof.id, at, door: true }, ...marked];
 }
 
-/** Each leg of the design's steel, on the roof its row stands on. */
-function legsOfSteel(document: StudioDocument, made: SteelMade | null): WalkLeg[] {
+/**
+ * Each leg of the design's steel, on the roof its row stands on, with its bar in the maker's answer: a
+ * walkway's count reads the legs, and the weight on a foot the bar, in the one order.
+ */
+export function steelLegsOn(
+  document: StudioDocument,
+  made: SteelMade | null,
+): readonly { readonly leg: WalkLeg; readonly bar: number }[] {
   if (made === null) return [];
   const onOf = new Map((document.panels?.rows ?? []).map((row) => [row.id, row.on]));
   return made.rows.flatMap((row) => {
     const on = row.rows.map((id) => onOf.get(id)).find((one) => one !== undefined);
     if (on === undefined) return [];
     return legsOf(made, row).map((leg) => ({
-      on,
-      at: { east: leg.base[0], north: leg.base[1] },
-      topM: leg.top[2] - leg.floor[2],
+      leg: { on, at: { east: leg.base[0], north: leg.base[1] }, topM: leg.top[2] - leg.floor[2] },
+      bar: leg.bar,
     }));
   });
+}
+
+/**
+ * The kilos each raised walkway puts on the legs that carry it, by the leg's bar: its own weight shared
+ * by its carriers, as its count says, added on those legs' feet.
+ */
+export function walkLoadsOf(
+  walks: readonly SteelWalk[],
+  counts: ReadonlyMap<WalkId, WalkCount>,
+  document: StudioDocument,
+  made: SteelMade | null,
+): ReadonlyMap<number, number> {
+  const loads = new Map<number, number>();
+  const legs = steelLegsOn(document, made);
+  const all = legs.map((one) => one.leg);
+  for (const walk of walks) {
+    const kg = counts.get(walk.id)?.legKg ?? null;
+    if (kg === null) continue;
+    for (const i of walkCarriersOf(walk, all)) {
+      const bar = legs[i]?.bar;
+      if (bar !== undefined) loads.set(bar, (loads.get(bar) ?? 0) + kg);
+    }
+  }
+  return loads;
 }
 
 interface SiteInput {
@@ -177,7 +203,7 @@ export function walkSiteOf(input: SiteInput): WalkSite {
     rows: rowsOf(input),
     things: thingsOf(document, sites),
     ups: upsOf(input),
-    legs: legsOfSteel(document, input.made),
+    legs: steelLegsOn(document, input.made).map((one) => one.leg),
     guards,
   };
 }
