@@ -2,7 +2,7 @@ import type { StudioDocument } from './document';
 import { roofMaterialLike } from './panel-holds';
 import { panelsOf } from './panels-edit';
 import type { RoofMaterial } from './roof-material';
-import type { SteelFrame, SteelFrameId, SteelLimits, SteelReady } from './steel';
+import type { SteelFrame, SteelFrameId, SteelLimits, SteelReady, StudioSteel } from './steel';
 import { SOIL_START_MM, STUB_START_MM } from './steel-ask-starts';
 import { steelRowsStanding } from './steel-away';
 import { floorOn } from './steel-card';
@@ -10,7 +10,7 @@ import type { EngineerLeg, EngineerNote } from './steel-engineer-notes';
 import { floorIsSlab } from './steel-floor-asks';
 import type { SteelCardNote } from './steel-notes';
 import { frameMaterialOf, rowsOnFrames } from './steel-own-frames';
-import { frameNamedBy, frameRaftersNamed } from './steel-ready';
+import { type CardFrame, frameNamedBy, frameRaftersNamed } from './steel-ready';
 
 /**
  * The list an engineer checks (`T-M05-005`): each line one fact and where it comes from — the
@@ -33,22 +33,55 @@ export const ENGINEER_STARTS = [
 ] as const;
 export type EngineerStart = (typeof ENGINEER_STARTS)[number];
 
-/** A frame of the design as the list names it: its kind, its own name, its source and limits. */
-export interface EngineerFrame {
+/**
+ * A steel as its name is read, one shape for the bar, a line of the card and a frame of a list: the kind
+ * of frame most of its rows stand on by their real legs (`frameNamedBy`), `null` with none; its rafters'
+ * section mark where a hand gave the legs another kind than the frame's own (`frameRaftersNamed`:
+ * "Slotted strut legs, RHS rafters"), `null` where it is all of one kind; the material of the roof most of
+ * its rows stand on, which a rail frame is named by (`frameMaterialOf`).
+ */
+export interface SteelFrameNamed {
+  readonly frame: CardFrame | null;
+  readonly rafters: string | null;
+  readonly material: RoofMaterial;
+}
+
+/**
+ * A frame of the design as a list names it (`SteelFrameNamed`): its kind, its own name, its source and
+ * limits.
+ */
+export interface EngineerFrame extends Pick<SteelFrameNamed, 'rafters' | 'material'> {
   readonly id: SteelFrameId;
   readonly ready: SteelReady;
+  /** The company's name for it, where it came from or was kept as the company's. */
   readonly name: string | null;
   /** The kind it is named by: a frame on legs by its real legs (`frameNamedBy`). */
   readonly named: SteelReady;
-  /** Its rafters' section mark where its legs are another kind than its own (`frameRaftersNamed`). */
-  readonly rafters: string | null;
-  /** The roof most of its rows stand on, which a rail frame is named by (`frameMaterialOf`). */
-  readonly material: RoofMaterial;
-  /** The company frame it came from, by its row's id. */
+  /** The company frame it came from or was kept as, by its row's id: drawn with *Saved*. */
   readonly own: string | null;
+  /** What its source names: where *Keep this frame* starts. */
   readonly limits: SteelLimits;
+  /** The rows of the design on it. */
   readonly rows: number;
 }
+
+/** A frame of the design as a list names it, with the rows on it (`rowsOnFrames`). */
+export const engineerFrameOf = (
+  document: StudioDocument,
+  steel: StudioSteel,
+  frame: SteelFrame,
+  counts: ReadonlyMap<SteelFrameId, number>,
+): EngineerFrame => ({
+  id: frame.id,
+  ready: frame.ready,
+  name: frame.name ?? null,
+  named: frameNamedBy(frame),
+  rafters: frameRaftersNamed(frame),
+  material: frameMaterialOf(document, steel, [frame]),
+  own: frame.own ?? null,
+  limits: frame.limits,
+  rows: counts.get(frame.id) ?? 0,
+});
 
 export interface EngineerList {
   readonly frames: readonly EngineerFrame[];
@@ -240,17 +273,7 @@ export function engineerListOf(document: StudioDocument, input: EngineerInput): 
   const used = steel.frames.filter((frame) => (counts.get(frame.id) ?? 0) > 0);
   const main = used[0];
   return {
-    frames: used.map((frame) => ({
-      id: frame.id,
-      ready: frame.ready,
-      name: frame.name ?? null,
-      named: frameNamedBy(frame),
-      rafters: frameRaftersNamed(frame),
-      material: frameMaterialOf(document, steel, [frame]),
-      own: frame.own ?? null,
-      limits: frame.limits,
-      rows: counts.get(frame.id) ?? 0,
-    })),
+    frames: used.map((frame) => engineerFrameOf(document, steel, frame, counts)),
     starts: startsOf(used, document),
     torqueNm: main?.bolts.rafter_purlin.torqueNm ?? main?.bolts.leg_rafter.torqueNm ?? null,
     notes: [

@@ -45,7 +45,13 @@ export {
 } from './steel-list';
 export { castAnchorsOf } from './steel-list-feet';
 export { type SteelFixingLine, type SteelFixings, steelFixingName } from './steel-list-fixings';
-export { tableKgOf, tableRailsOf, tablesKgOf } from './steel-list-table';
+export {
+  type SteelMadeOn,
+  steelTablesSame,
+  tableKgOf,
+  tableRailsOf,
+  tablesKgOf,
+} from './steel-list-table';
 export * from './steel-maker';
 export { type SteelOverEnd, steelLowestEndsOf, steelMadeOf } from './steel-maker-all';
 export { type SteelAnswer, type SteelAsk, steelAnswerOf } from './steel-maker-answer';

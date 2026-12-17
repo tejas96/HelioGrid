@@ -1,9 +1,9 @@
 import type { SteelFrameSigned } from '@heliogrid/contracts';
 import type {
+  EngineerFrame,
   LimitLine,
   Read,
   RoofHere,
-  RoofMaterial,
   SteelFrameId,
   SteelLimits,
   SteelReady,
@@ -16,25 +16,10 @@ import type {
  * the company's frame under the design's rows, one Undo step.
  */
 
-/** A frame of the design, as the list names it. */
-export interface DesignFrameShown {
-  readonly id: SteelFrameId;
-  readonly ready: SteelReady;
-  /** The company's name for it, where it came from or was kept as the company's. */
-  readonly name: string | null;
-  /** The kind it is named by: a frame on legs by its real legs (`frameNamedBy`). */
-  readonly named: SteelReady;
-  /** Its rafters' section mark where its legs are another kind than its own (`frameRaftersNamed`). */
-  readonly rafters: string | null;
-  /** The roof most of its rows stand on, which a rail frame is named by (`frameMaterialOf`). */
-  readonly material: RoofMaterial;
+/** A frame of the design, as the list names it (`EngineerFrame`), with its legs. */
+export interface DesignFrameShown extends EngineerFrame {
   /** Its legs' section by name, as they stand; `null`: no legs. */
   readonly legs: string | null;
-  readonly rows: number;
-  /** Kept as the company's frame, by its row: drawn with *Saved*. */
-  readonly own: string | null;
-  /** What its source names: where *Keep this frame* starts. */
-  readonly limits: SteelLimits;
 }
 
 /** A company frame: its signer, its limits beside this roof's facts, and its copy in the design. */

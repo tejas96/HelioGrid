@@ -154,13 +154,17 @@ function keyOf(
   return `${ready}|${row.hold}|${band}|${at.garden}|${at.span ?? ''}`;
 }
 
+/** A steel past the frames a design keeps: how many it needs, and the most (`STEEL_FRAMES_MAX`). */
+export interface SteelFramesPast {
+  readonly needs: number;
+  readonly most: number;
+}
+
 /**
- * A steel past the frames a design keeps: how many it needs, and the most (`STEEL_FRAMES_MAX`); `null`
- * within them, or with no steel. The card refuses such a pick in words, and a save refuses it (`steelReadable`).
+ * A steel past the frames a design keeps; `null` within them, or with no steel. The card refuses such a
+ * pick in words, and a save refuses it (`steelReadable`).
  */
-export const steelFramesPast = (
-  steel: StudioSteel | null,
-): { readonly needs: number; readonly most: number } | null =>
+export const steelFramesPast = (steel: StudioSteel | null): SteelFramesPast | null =>
   steel !== null && steel.frames.length > STEEL_FRAMES_MAX
     ? { needs: steel.frames.length, most: STEEL_FRAMES_MAX }
     : null;

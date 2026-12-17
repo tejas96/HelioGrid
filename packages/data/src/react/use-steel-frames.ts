@@ -1,9 +1,7 @@
 'use client';
 import type { SteelFrameRow } from '@heliogrid/contracts';
 import {
-  frameMaterialOf,
-  frameNamedBy,
-  frameRaftersNamed,
+  engineerFrameOf,
   holdsOutright,
   limitLinesOf,
   mapRead,
@@ -95,16 +93,8 @@ function designShown(document: StudioDocument | null): DesignFrameShown[] {
   if (document === null || steel === undefined) return [];
   const counts = rowsOnFrames(document);
   return steel.frames.map((frame) => ({
-    id: frame.id,
-    ready: frame.ready,
-    name: frame.name ?? null,
-    named: frameNamedBy(frame),
-    rafters: frameRaftersNamed(frame),
-    material: frameMaterialOf(document, steel, [frame]),
+    ...engineerFrameOf(document, steel, frame, counts),
     legs: frame.parts.leg === null ? null : steelSectionName(frame.parts.leg),
-    rows: counts.get(frame.id) ?? 0,
-    own: frame.own ?? null,
-    limits: frame.limits,
   }));
 }
 

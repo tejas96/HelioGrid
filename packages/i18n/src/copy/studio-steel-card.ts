@@ -1,4 +1,4 @@
-import type { SteelLegsAre, SteelStormUnknown } from '@heliogrid/domain';
+import type { SteelFramesPast, SteelLegsAre, SteelStormUnknown } from '@heliogrid/domain';
 import type { Translator } from '../runtime';
 
 type T = Translator['t'];
@@ -23,6 +23,9 @@ const MADE = {
   yesWaits: /*i18n*/ { id: 'One frame could not be made, so the yes waits for it.' },
   framesPast: /*i18n*/ {
     id: 'This needs {needs} frames. A design keeps {most} at most: pick a frame another roof already uses.',
+  },
+  framesPastNow: /*i18n*/ {
+    id: 'This needs {needs} frames. A design keeps {most} at most: put a roof you changed back on “As now”.',
   },
 } as const;
 
@@ -65,8 +68,12 @@ export function studioSteelCardWords(t: T) {
     stormUnknown: (fact: SteelStormUnknown) => t(STORM.unknown, { fact }),
     tileFailed: t(MADE.tile),
     yesWaits: t(MADE.yesWaits),
-    /** The steel the yes writes needs more frames than a design keeps: the pick is refused, the yes waits. */
-    framesPast: (needs: number, most: number) => t(MADE.framesPast, { needs, most }),
+    /**
+     * The steel the yes writes needs more frames than a design keeps: the pick is refused, the yes waits.
+     * Over steel that stands (`now`), the way out that always works: a roof changed back on *As now*.
+     */
+    framesPast: ({ needs, most }: SteelFramesPast, now: boolean) =>
+      t(now ? MADE.framesPastNow : MADE.framesPast, { needs, most }),
     /** A company frame's tile where the roof goes past a limit its signer named. */
     ownPast: t(OWN.past),
     /** The company's own frames could not be read: the lines show ready frames alone. */
@@ -89,7 +96,7 @@ export function studioSteelCardWords(t: T) {
           : legs === 'more'
             ? t(CHANGE.more)
             : t(CHANGE.apart, { spacing }),
-      /** *Fewer legs* at the most before a sag rod moves no leg. */
+      /** *Fewer legs* at the most before a sag rod takes no leg away. */
       fewest: t(CHANGE.fewest),
       /**
        * The yes on *As now* when nothing would change: it waits. Also under *Fewer legs* where the

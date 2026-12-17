@@ -31,7 +31,6 @@ export type {
   SteelCardAsk,
   SteelCardLine,
   SteelCardView,
-  SteelFrameNamed,
   SteelKitView,
   SteelLineRoofs,
   SteelStorm,

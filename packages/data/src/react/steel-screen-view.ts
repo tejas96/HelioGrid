@@ -1,6 +1,7 @@
 import type {
   CardFrame,
   SteelCardNote,
+  SteelFrameNamed,
   SteelNoteAnswer,
   SteelOwnSheet,
   StructureFoot,
@@ -8,12 +9,7 @@ import type {
 import type { EngineerScreen, SteelFollowScreen } from './steel-follow-view';
 import type { FramesScreen } from './steel-frames-view';
 import type { SteelLegsScreen } from './steel-legs-view';
-import type {
-  SteelCardView,
-  SteelFrameNamed,
-  SteelRoofsScreen,
-  SteelShown,
-} from './steel-roofs-view';
+import type { SteelCardView, SteelRoofsScreen, SteelShown } from './steel-roofs-view';
 import type { SteelRowsScreen } from './steel-rows-view';
 import type { SteelNumberView, SteelSizesMoves, SteelSizesView } from './steel-sizes-view';
 import type { SteelViewsScreen } from './steel-views-view';

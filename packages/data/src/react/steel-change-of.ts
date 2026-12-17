@@ -5,7 +5,12 @@ import {
   type StudioDocument,
   type StudioSteel,
 } from '@heliogrid/domain';
-import { tableKgOf, tableRailsOf } from '@heliogrid/domain/studio-kernel';
+import {
+  type SteelMadeOn,
+  steelTablesSame,
+  tableKgOf,
+  tableRailsOf,
+} from '@heliogrid/domain/studio-kernel';
 import { FEWER, NOW, PICKED, STANDING } from './steel-card-keys';
 import { type CardLeads, steelOnLine } from './steel-card-leads';
 import { madeOf } from './steel-card-tiles';
@@ -182,21 +187,35 @@ export function leadLinesOf(
 const ownIn = (steels: StepSteels): boolean =>
   !steels.coming.has(STANDING) && !steels.coming.has(NOW);
 
-/** Two steels' figures a person cannot tell apart: as many legs, and the same kilos to the kilo. */
-const figuresAlike = (
-  made: Pick<SteelFigures, 'kg' | 'legs'> | null,
-  now: { readonly kg: number | null; readonly legs: number | null } | null,
-): boolean =>
-  made !== null &&
-  now !== null &&
-  now.kg !== null &&
-  made.legs === now.legs &&
-  Math.round(made.kg) === Math.round(now.kg);
+/**
+ * A key's steel with its own answer, once in; `null` while it is worked out or where it failed: a steel
+ * still made is never decided on.
+ */
+function madeIn(steels: StepSteels, key: typeof PICKED | typeof NOW): SteelMadeOn | null {
+  const got = steels.answers.get(key);
+  const steel = steels.offers?.get(key);
+  if (steels.coming.has(key) || got === undefined || got === 'failed' || steel === undefined) {
+    return null;
+  }
+  return { made: got.made, frames: steel.frames };
+}
+
+/**
+ * The picks together are the steel as it stands, table by table (`steelTablesSame`): never by the
+ * totals, as two roofs' spacings — or one roof's over two frames on legs — can move legs apart on one
+ * table and closer on another and leave the totals as they were.
+ */
+function tablesAlike(steels: StepSteels): boolean {
+  const picked = madeIn(steels, PICKED);
+  const now = madeIn(steels, NOW);
+  return picked !== null && now !== null && steelTablesSame(picked, now);
+}
 
 /**
  * *Fewer legs* as its tile says it: at the spacing set on its line, else at the most before a sag rod
- * (`metres`); grey where that moves no leg of the rows shown (`fewest`) or where the yes keeps the steel
- * as it stands though a spacing is set here (`same`). `null` where the rows shown stand on no legs.
+ * (`metres`); grey where that takes no leg away from the rows shown (`fewest`) or where the yes keeps
+ * the steel as it stands though a spacing is set here (`same`). `null` where the rows shown stand on no
+ * legs.
  */
 function fewerViewOf(
   steels: StepSteels,
@@ -274,8 +293,8 @@ function linesShown(
  * card acts on, and what the yes says; `null` on the first card. On a line among several (`R11`) the two
  * leads and the spacing are that line's alone, as its frames' tiles are. The yes, its words and whether
  * it waits come from the one steel it writes (`yesKeyOf`): *As now* where the picks together are it — by
- * make, or by their own figures where only spacings that move no leg are set — else the picks together,
- * each against the steel that stands (the bar).
+ * make, or table by table where only spacings are set and they move no leg (`tablesAlike`) — else the
+ * picks together, each against the steel that stands (the bar).
  */
 export function changeOf(
   document: StudioDocument | null,
@@ -299,13 +318,12 @@ export function changeOf(
   }
   const bar = steelBarOf(document, steel, steels.own, false);
   const picked = steels.coming.has(PICKED) ? null : (steels.tiles.get(PICKED) ?? null);
-  const whole = leadsShownOf(document, steel, steels, null);
-  // The picks together are *As now* by make, or — only spacings set, no frame picked — by their own
-  // figures, once both answers are in: those spacings move no leg, so the yes keeps the steel as it
-  // stands, and with nothing taken back it waits.
+  // The picks together are *As now* by make, or — only spacings set, no frame picked — where those
+  // spacings move no leg on any table (`tablesAlike`): the yes keeps the steel as it stands, and with
+  // nothing taken back it waits. A spacing that moves a leg anywhere is the yes's to write.
   const spaced = leads.bare && Object.keys(card.spans).length > 0 && ownIn(steels);
-  const asNow = leads.lead === 'now' || (spaced && figuresAlike(picked, whole.now.made));
-  const shown = card.line === null ? whole : leadsShownOf(document, steel, steels, card.line);
+  const asNow = leads.lead === 'now' || (spaced && tablesAlike(steels));
+  const shown = leadsShownOf(document, steel, steels, card.line);
   const here = actedHereOf(card.acted, card.spans, leads);
   const { spanM } = here;
   const same = asNow && spanM !== null;

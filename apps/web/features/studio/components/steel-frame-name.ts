@@ -1,7 +1,12 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { DesignFrameShown, SteelFrameNamed } from '@heliogrid/data/react';
-import { CARD_FRAMES, type CardFrame, type RoofMaterial, type SteelReady } from '@heliogrid/domain';
+import type { DesignFrameShown } from '@heliogrid/data/react';
+import {
+  CARD_FRAMES,
+  type CardFrame,
+  type EngineerFrame,
+  type SteelFrameNamed,
+} from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 
 /** A section's name never breaks across lines: its sizes are read as one. */
@@ -23,12 +28,7 @@ export function frameKindNamed(
 
 /** A frame of the design's name: the company's, else its kind's (`frameKindNamed`). */
 export function frameNameOf(
-  frame: {
-    readonly name: string | null;
-    readonly named: SteelReady;
-    readonly rafters: string | null;
-    readonly material: RoofMaterial;
-  },
+  frame: Pick<EngineerFrame, 'name' | 'named' | 'rafters' | 'material'>,
   words: StudioCanvasWords,
 ): string {
   if (frame.name !== null) return frame.name;

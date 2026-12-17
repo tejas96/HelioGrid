@@ -3,13 +3,13 @@ import {
   type CardFrame,
   type CardLine,
   frameOnLegs,
+  type SteelFrameNamed,
   type StudioDocument,
   type StudioSteel,
   steelSame,
 } from '@heliogrid/domain';
 import type { SteelKey } from './steel-card-keys';
 import type { CardOwn } from './steel-card-owns';
-import type { SteelFrameNamed } from './steel-card-view';
 import type { SteelLead } from './steel-change-view';
 import { steelBarOf } from './steel-shown';
 import { steelChosen } from './use-steel-made';
@@ -101,7 +101,7 @@ export interface CardLeads {
    * The lead whose steel is the one the picks write together, by make: `now`, the steel as it stands as
    * the yes keeps it; `fewer`, *Fewer legs*. `null`: neither — a frame's own tile is picked, or spacings
    * are set on some roofs on legs and not on others (*Fewer legs* moves them all). Whether the yes writes
-   * the steel as it stands is decided on the picks together's own figures (`changeOf`).
+   * the steel as it stands is decided on the picks together's own tables (`changeOf`).
    */
   readonly lead: SteelLead | null;
   /** No frame and no company frame picked: the picks together are the steel as it stands, respaced. */

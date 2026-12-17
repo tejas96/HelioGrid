@@ -9,6 +9,8 @@ import type {
   RoofName,
   SteelCardNote,
   SteelFloor,
+  SteelFrameNamed,
+  SteelFramesPast,
   SteelMakerFrame,
   SteelStormUnknown,
   SteelTiedWhy,
@@ -85,19 +87,6 @@ export type SteelTile = SteelTileFigures & {
 export interface SteelLineRoofs {
   readonly roof: RoofName | null;
   readonly others: number;
-  readonly material: RoofMaterial;
-}
-
-/**
- * A steel as its name is read, one shape for the bar and a line of the card: the kind of frame most of its
- * rows stand on by their real legs (`frameNamedBy`), `null` with none; its rafters' section mark where a
- * hand gave the legs another kind than the frame's own (`frameRaftersNamed`: "Slotted strut legs, RHS
- * rafters"), `null` where it is all of one kind; the material of the roof most of its rows stand on, which
- * a rail frame is named by.
- */
-export interface SteelFrameNamed {
-  readonly frame: CardFrame | null;
-  readonly rafters: string | null;
   readonly material: RoofMaterial;
 }
 
@@ -238,7 +227,7 @@ export interface SteelCardView {
    * The steel the yes writes needs more frames than a design keeps (`needs` against `most`), so the pick
    * is refused in words and the yes waits: no roof is ever left with no frame. `null` within them.
    */
-  readonly framesPast: { readonly needs: number; readonly most: number } | null;
+  readonly framesPast: SteelFramesPast | null;
   /** The notes' steel is still worked out: their row keeps its place, quiet, until they come. */
   readonly notesComing: boolean;
   /**

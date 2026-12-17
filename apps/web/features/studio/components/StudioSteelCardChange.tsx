@@ -23,8 +23,8 @@ type Change = NonNullable<SteelCardView['change']>;
 
 /**
  * The two tiles before the frames: *As now*, the steel as it stands, and the same steel with its legs
- * moved apart — at the spacing set on the open roof, else at the most before a sag rod, grey where that moves no leg
- * or where the spacing set makes the steel as it stands. Each is drawn as a frame's tile is
+ * moved apart — at the spacing set on the open roof, else at the most before a sag rod, grey where that takes
+ * no leg away or where the spacing set makes the steel as it stands. Each is drawn as a frame's tile is
  * (`StudioSteelTiles`), *Lightest* where it weighs least.
  */
 export function useChangeLeads(
@@ -195,7 +195,7 @@ export function CardSaid({
         <div className="hg-steel-notes-row hg-steel-asks" role="alert">
           <ShellGlyph name="alert-triangle" size="md" tone="current" />
           <span className="hg-steel-notes-said">
-            <b>{words.card.framesPast(card.framesPast.needs, card.framesPast.most)}</b>
+            <b>{words.card.framesPast(card.framesPast, card.change !== null)}</b>
           </span>
         </div>
       )}

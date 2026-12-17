@@ -23,8 +23,10 @@ import { steelChosen } from './use-steel-made';
 
 /**
  * The legs apart at most the card that changes the steel marks *Now*: the widest of the frames on legs
- * the rows stand on, for no leg stands farther from the next. A slide past it moves every frame's legs
- * apart, never closer, so it never gives more legs; a design with no frame on legs, its first frame's.
+ * the rows stand on, for no leg stands farther from the next; a design with no frame on legs, its first
+ * frame's. A slide sets one spacing on every frame on legs of its roof: closer than a frame's own it may
+ * add legs there, and where two frames stand at different spacings a slide between them moves one's legs
+ * apart and the other's closer — so whether it moves a leg is told table by table (`changeOf`).
  */
 export function spanNowOf(steel: StudioSteel | null | undefined): number {
   if (steel == null) return 0;

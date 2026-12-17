@@ -223,7 +223,9 @@ export function steelOwnUsed(
   };
   const id = had?.id ?? (instead !== null ? instead : free(1));
   if (id === null) return { kind: 'full', frames: framesLeastUsed(document) };
-  if (had === undefined && kept.length >= STEEL_FRAMES_MAX)
+  // The card's tile (`only`) may hold more frames than a design keeps: the card says so in words and its
+  // yes waits (`steelFramesPast`), where *Use it* here asks which frame gives its place.
+  if (had === undefined && only === null && kept.length >= STEEL_FRAMES_MAX)
     return { kind: 'full', frames: framesLeastUsed(document) };
   const taken = takenAs(id, own);
   const main = steel.frames[0];
