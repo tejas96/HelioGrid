@@ -8,6 +8,8 @@ import { placesShownOf, shiftsStepped, straightDownShown } from './picture-place
 import { pastReach } from './roof-check';
 import { roofPlaced } from './roof-move';
 import { ridersPastReach } from './roof-riders';
+import { steelPlaced } from './steel-places';
+import { steelCleared, steelHoldsPlace } from './steel-ride';
 
 /**
  * How far the pin may move and still be the same site, in metres: a fix onto the right house. The
@@ -49,12 +51,19 @@ function drawingMovedBy(document: StudioDocument, shift: GroundPoint): StudioDoc
     at: stepped(object.at),
     ...(object.outline === undefined ? {} : { outline: object.outline.map(stepped) }),
   }));
-  // So do the panels on them, every roof's by the same step.
+  // So do the panels on them, every roof's by the same step, and the steel's places.
   const panels =
     document.panels === undefined
       ? undefined
       : panelsPlaced(document.panels, () => ({ place: stepped, turnDeg: 0 }));
-  if (roofs.some((roof) => roof.corners.some(pastReach)) || ridersPastReach({ objects, panels })) {
+  const steel =
+    document.steel === undefined
+      ? undefined
+      : steelPlaced(document.steel, panels?.rows ?? [], () => ({ place: stepped, turnDeg: 0 }));
+  if (
+    roofs.some((roof) => roof.corners.some(pastReach)) ||
+    ridersPastReach({ objects, panels, steel })
+  ) {
     return null;
   }
   // A laid photo and plan lie on the same stretched ground as the roofs: they go back with them.
@@ -64,6 +73,7 @@ function drawingMovedBy(document: StudioDocument, shift: GroundPoint): StudioDoc
     roofs,
     ...(objects === undefined ? {} : { objects }),
     ...(panels === undefined ? {} : { panels }),
+    ...(steel === undefined ? {} : { steel }),
     // Each picture's places go back by its own step: a new `shiftBy`, so they are not kept.
     ...(document.shiftBy === undefined
       ? {}
@@ -97,9 +107,9 @@ function drawingMovedBy(document: StudioDocument, shift: GroundPoint): StudioDoc
  * Another site: nothing of the old place stays — its roofs and what they set on the picture, the
  * photo and plan laid on it, the stairs question passed over and the site's answers (the building
  * changed, the map's line-up, the floors), which would else turn the new site's heights off or lay
- * its scan off its roofs. A picked sky, straight-down or bare picture, how flat roofs wear and the
- * design's main panel stay: they are the person's choices, not facts of the place; their own photo
- * was the old place's.
+ * its scan off its roofs. A picked sky, straight-down or bare picture, how flat roofs wear, the
+ * design's main panel and its steel frames stay: they are the person's choices, not facts of the
+ * place; their own photo was the old place's.
  */
 const drawingCleared = (document: StudioDocument): StudioDocument => ({
   ...EMPTY_STUDIO_DOCUMENT,
@@ -107,13 +117,18 @@ const drawingCleared = (document: StudioDocument): StudioDocument => ({
   ...(straightDownShown(document) ? { linesOf: 'straight_down' as const } : {}),
   ...(document.flatRoofs === undefined ? {} : { flatRoofs: document.flatRoofs }),
   ...(document.panels === undefined ? {} : { panels: panelsCleared(document.panels) }),
+  ...(document.steel === undefined ? {} : { steel: steelCleared(document.steel) }),
 });
 
-/** A design holds something of its place: a roof, a thing, panels, a laid photo or plan, or the site's answers. */
+/**
+ * A design holds something of its place: a roof, a thing, panels, steel, a laid photo or plan, or the
+ * site's answers.
+ */
 const holdsPlace = (document: StudioDocument) =>
   document.roofs.length > 0 ||
   (document.objects?.length ?? 0) > 0 ||
   panelsHoldPlace(document) ||
+  steelHoldsPlace(document) ||
   document.ownPicture != null ||
   document.plan != null ||
   document.site !== undefined ||

@@ -17,6 +17,7 @@ import type {
 } from './roof-parts';
 import type { SiteDataKept } from './site-data';
 import type { SiteObject } from './site-objects';
+import type { StudioSteel } from './steel';
 
 /**
  * The design document: everything a person makes in the studio, stored whole, one per design. It
@@ -236,6 +237,8 @@ export interface StudioDocument {
   readonly objectShiftBy?: Partial<Record<PicturePlace, Readonly<Record<string, GroundPoint>>>>;
   /** The panels on its roofs (`T-M05-004`). Absent on a design from before the Panels step: none. */
   readonly panels?: StudioPanels;
+  /** The steel under its panels (`T-M05-005`). Absent: no steel yet. */
+  readonly steel?: StudioSteel;
 }
 
 /** A design no one has changed yet. */

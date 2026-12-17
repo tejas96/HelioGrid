@@ -14,6 +14,7 @@ import { isCalendarDate } from './holidays';
 import { type FormatPack, MEASUREMENT_SYSTEMS } from './pack';
 import { PANEL_FACTS_DEFAULT } from './panel-facts';
 import { ROOF_FACTS_DEFAULT, SETBACK_MEASURES } from './roof-facts';
+import { STEEL_FACTS_SCHEMA } from './steel-facts-schema';
 
 const stageLabel = z.object({ stage: z.string(), label: packLabel });
 const partyLabel = z.object({ party: z.string(), label: packLabel });
@@ -184,4 +185,6 @@ export const FORMAT_PACK_SCHEMA: z.ZodType<FormatPack, z.ZodTypeDef, unknown> = 
   roof: roofFacts.default({}),
   /** A pack stored before the studio's panels reads the code's own values, each field by itself. */
   panels: panelFacts.default({}),
+  /** A pack stored before the studio's steel reads the code's own values, each field by itself. */
+  steel: STEEL_FACTS_SCHEMA.default({}),
 });

@@ -69,6 +69,16 @@ export interface PanelFacts {
   readonly tempCoeffPmaxPct: number | null;
   readonly bifacialityPct: number | null;
   readonly warrantyYears: number | null;
+  /**
+   * Where a clamp may hold the panel on its clamped edge, from its corner, in mm, and whether its maker
+   * allows clamps on its short side (`T-M05-005`: rail-less and cable frames read them); the spacing of
+   * its mounting holes, for bolts through the panel. The catalog does not carry them yet, so a design
+   * from before them has none: a person types a missing one once, and it joins `filledIn`.
+   */
+  readonly clampFromMm?: number | null;
+  readonly clampToMm?: number | null;
+  readonly clampShortSide?: boolean | null;
+  readonly holeSpacingMm?: number | null;
 }
 
 /**

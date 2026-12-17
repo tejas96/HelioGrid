@@ -8,6 +8,8 @@ import type { PackLabel } from './languages';
 import { IN_PANEL_FACTS, type PanelMarketFacts } from './panel-facts';
 import { IN_PROPOSAL_FACTS, type ProposalMarketFacts } from './proposal-facts';
 import { IN_ROOF_FACTS, type RoofMarketFacts } from './roof-facts';
+import type { SteelMarketFacts } from './steel-facts';
+import { IN_STEEL_FACTS } from './steel-facts-values';
 import { IN_UTILITIES, type UtilityDirectory } from './utility';
 import { type DisplayVocabulary, IN_VOCABULARY } from './vocabulary';
 
@@ -149,6 +151,8 @@ export interface FormatPack {
   readonly roof: RoofMarketFacts;
   /** `T-M05-004` — how the market's panels stand, and what its power company and rules ask. */
   readonly panels: PanelMarketFacts;
+  /** `T-M05-005` — the steel the market's frames start from: sizes, feet, bolts and their rules. */
+  readonly steel: SteelMarketFacts;
 }
 
 /**
@@ -210,4 +214,5 @@ export const IN_FORMATS: FormatPack = {
   typedRoofWidthM: 8,
   roof: IN_ROOF_FACTS,
   panels: IN_PANEL_FACTS,
+  steel: IN_STEEL_FACTS,
 };

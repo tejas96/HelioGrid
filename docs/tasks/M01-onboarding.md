@@ -129,6 +129,9 @@ This file covers module M01 — company signup and authentication, team invites 
 ## Owed to the catalog
 
 - **A mark for ALMM cells** (`T-M05-004`). Net metering in India asks for an ALMM panel, and for ALMM cells too in a system commissioned from 1 January 2027, whatever day it was designed (the market pack's `panels.netMetering`). The catalog carries one ALMM mark, for the panel; the cells' mark is a new scheme key in `pack.certification-schemes` and new catalog data, added before that day. No seeded panel carries an ALMM mark yet: the real marks are the catalog team's, and none is made up.
+- **A panel's clamp range, short-side clamping and hole spacing** (`T-M05-005`). Rail-less and cable frames clamp a panel only inside the range its manual names on the clamped edge, from its corner, and on its short side only where its maker allows it; bolts through the panel stand at the spacing of its mounting holes. The design's panel copy reads `clampFromMm`, `clampToMm`, `clampShortSide` and `holeSpacingMm` and a person types a missing one once; the catalog carries them from its own task, so a catalog update brings them.
+- **An in-roof mark** (`T-M05-005`). An in-roof kit takes standard panels whose size fits the kit; the catalog says which panels a kit maker lists, so the Structure step can offer the kit only for them.
+- **A solar-tile kind** (`T-M05-005`). Solar tiles are not standard panels: a tile product gives its own count, kWp and kit. The Structure step offers no solar tiles until the catalog holds a tile kind.
 
 ## Disposition index
 

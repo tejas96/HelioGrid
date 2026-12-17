@@ -11,7 +11,8 @@ import {
 } from './panel-rows';
 import { rowStretch } from './panel-rows-cut';
 import type { PanelRow, StudioPanels } from './panels';
-import { PANEL_ROWS_MAX, panelsOf } from './panels-edit';
+import { PANEL_ROWS_MAX, panelsOf, rowsMoved } from './panels-edit';
+import { rowPiecesOf, steelSplit } from './steel-follow';
 
 /**
  * A placed row changed by hand (`T-M05-004`, S23 to S25): moved, turned, longer or shorter at an end,
@@ -156,15 +157,41 @@ const withRows = (document: StudioDocument, rows: readonly PanelRow[]): StudioDo
 
 /**
  * The design with one row in place of another, with several, or with none; `null` past the most rows
- * a design holds. A row that is not there changes nothing.
+ * a design holds, or past the most rows a pergola over it holds. A row that is not there changes
+ * nothing. The rows in its place are pieces of it: a split, a column pulled or trimmed at an end, or
+ * the second half of a split alone. They take its steel with them, each measured again from its own
+ * first edge where it stood on `lay`, the row's own (`steel-follow.ts`). A row moved or turned whole
+ * keeps its steel as it is, its lines riding with it; a row gone leaves its steel to `steelTidied`.
  */
 export function rowReplaced(
   document: StudioDocument,
   id: string,
   by: readonly PanelRow[],
+  lay: RowLay,
 ): StudioDocument | null {
   const { rows } = panelsOf(document);
-  if (!rows.some((row) => row.id === id)) return document;
+  const parent = rows.find((row) => row.id === id);
+  if (parent === undefined) return document;
   const next = rows.flatMap((row) => (row.id === id ? by : [row]));
-  return next.length > PANEL_ROWS_MAX ? null : withRows(document, next);
+  if (next.length > PANEL_ROWS_MAX) return null;
+  const replaced = withRows(document, next);
+  const [only, ...more] = by;
+  const whole = only?.id === id && only.across === parent.across && more.length === 0;
+  return whole ? replaced : steelSplit(replaced, parent, rowPiecesOf(parent, by, lay));
+}
+
+/**
+ * The design with the rows a hand held, as it let them go: the first changed as the hand left it
+ * (moved, turned, or pulled at an end, on `lay`, its own), the others moved along. The first one's
+ * steel follows it as `rowReplaced` says; `null` where a pergola over it could hold no more rows.
+ */
+export function rowsLetGo(
+  document: StudioDocument,
+  rows: readonly PanelRow[],
+  lay: RowLay,
+): StudioDocument | null {
+  const [first, ...others] = rows;
+  if (first === undefined) return document;
+  const kept = rowReplaced(document, first.id, [first], lay);
+  return kept === null || others.length === 0 ? kept : rowsMoved(kept, others);
 }

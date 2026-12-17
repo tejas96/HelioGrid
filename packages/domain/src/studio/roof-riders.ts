@@ -6,15 +6,18 @@ import { objectsRiding } from './objects-ride';
 import { panelPoints } from './panel-places';
 import { panelsRiding, panelsSizedWith, panelsTidied } from './panels-ride';
 import { pastReach } from './roof-check';
+import { steelPoints } from './steel-places';
+import { steelRiding, steelSizedWith } from './steel-ride';
+import { steelTidied } from './steel-tidied';
 
 /**
  * What stands on a roof goes with it, in the same change, so one Undo brings both back: the things
- * of the Objects step and the panels.
+ * of the Objects step, the panels and the steel's places.
  */
 
 /** The design after a change, what stands on each roof gone with it. */
 export function withRiders(before: StudioDocument, after: StudioDocument): StudioDocument {
-  return panelsRiding(before, objectsRiding(before, after));
+  return steelRiding(before, panelsRiding(before, objectsRiding(before, after)));
 }
 
 /**
@@ -27,7 +30,7 @@ export function historyWithRiders(
 ): History<StudioDocument> {
   if (before === null) return next;
   if (next.present === before.past.at(-1) || next.present === before.future[0]) return next;
-  const present = panelsTidied(withRiders(before.present, next.present));
+  const present = steelTidied(panelsTidied(withRiders(before.present, next.present)));
   return present === next.present ? next : { ...next, present };
 }
 
@@ -41,16 +44,23 @@ export function ridersSizedWith(
   scaled: (point: GroundPoint) => GroundPoint,
   withGround: boolean,
 ): StudioDocument {
-  return panelsSizedWith(objectsSizedWith(document, roofs, scaled, withGround), roofs, scaled);
+  const panels = panelsSizedWith(
+    objectsSizedWith(document, roofs, scaled, withGround),
+    roofs,
+    scaled,
+  );
+  return steelSizedWith(panels, roofs, scaled);
 }
 
-/** Whether a thing or a panel stands past the site's reach, where no save takes it. */
+/** Whether a thing, a panel or a place of the steel stands past the site's reach, where no save takes it. */
 export function ridersPastReach({
   objects = [],
   panels,
-}: Pick<StudioDocument, 'objects' | 'panels'>): boolean {
+  steel,
+}: Pick<StudioDocument, 'objects' | 'panels' | 'steel'>): boolean {
   return (
     objects.some((object) => pastReach(object.at) || (object.outline ?? []).some(pastReach)) ||
-    (panels !== undefined && panelPoints(panels).some(pastReach))
+    (panels !== undefined && panelPoints(panels).some(pastReach)) ||
+    (steel !== undefined && steelPoints(steel, panels?.rows ?? []).some(pastReach))
   );
 }

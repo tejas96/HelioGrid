@@ -13,6 +13,7 @@ import {
   rowSplit,
   rowsAdded,
   rowsGone,
+  rowsLetGo,
   rowsMoved,
   snapReachM,
 } from '@heliogrid/domain';
@@ -73,7 +74,7 @@ export function rowHandMoves(context: HandContext): {
   const says = (stop: RowStop | null) => dispatch({ type: 'row_stop', stop });
   /** The row as it is now, in its place; `false`: nothing changed. */
   const keep = (next: readonly PanelRow[]): boolean =>
-    row !== null && commit((now) => rowReplaced(now, row.id, next));
+    ready !== null && commit((now) => rowReplaced(now, ready.row.id, next, ready.lay));
   /** Every row in hand, each as it is now. */
   const keepAll = (rows: readonly PanelRow[]): boolean =>
     rows.length > 0 && commit((now) => rowsMoved(now, rows));
@@ -150,7 +151,11 @@ export function rowHandMoves(context: HandContext): {
       setHeld(null);
       if (now === null || !keeps) return;
       wanted.current = now.wanted;
-      const changed = now.row !== row && ready !== null && keepAll(ready.allAt(now.row));
+      // A row pulled at its first end takes its steel along, measured again from its new first edge.
+      const changed =
+        now.row !== row &&
+        ready !== null &&
+        commit((at) => rowsLetGo(at, ready.allAt(now.row), ready.lay));
       if (changed) dispatch({ type: 'row_moved', measured: now.grip === 'move' });
       says(now.stop);
     },
@@ -199,8 +204,10 @@ export function rowHandMoves(context: HandContext): {
         [...inHand].map(() => aKey()),
       );
       const kind = kindOf(ready);
+      // Each copy takes the steel of the row it copies, in the order the rows are held.
+      const of = [ready.row, ...ready.others].map(({ id }) => id);
       if (copies.length === 0 || kind === undefined) says({ why: 'no_room', with: null });
-      else if (commit((now) => rowsAdded(now, copies, kind))) pick(copies.map(({ id }) => id));
+      else if (commit((now) => rowsAdded(now, copies, kind, of))) pick(copies.map(({ id }) => id));
     },
     splitRow: () => open((at) => void keep(rowSplit(at.row, at.lay, aKey()))),
     lockRow: (locked) => {

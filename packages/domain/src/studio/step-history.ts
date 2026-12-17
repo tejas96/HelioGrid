@@ -24,6 +24,7 @@ const PART_STEP: Readonly<Record<keyof StudioDocument, StudioStep>> = {
   objectsSettled: 'objects',
   objectShiftBy: 'objects',
   panels: 'panels',
+  steel: 'structure',
 };
 
 /** The parts in the steps' order: the earliest step's first. */

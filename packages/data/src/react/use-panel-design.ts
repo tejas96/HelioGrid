@@ -33,10 +33,11 @@ function stairSetups(document: StudioDocument): readonly string[] {
   return (document.panels?.setups ?? NONE).filter(({ on }) => rooms.has(on)).map(({ on }) => on);
 }
 
-/** Everything the rooms read of two states is the same. */
+/** Everything the rooms read of two states is the same. The rooms read nothing of the steel. */
 function sameGround(a: StudioDocument, b: StudioDocument): boolean {
   const keys = new Set([...Object.keys(a), ...Object.keys(b)]) as Set<keyof StudioDocument>;
   keys.delete('panels');
+  keys.delete('steel');
   if ([...keys].some((key) => a[key] !== b[key])) return false;
   const free = (one: StudioDocument) => one.panels?.keepFree ?? NONE;
   const safe = (one: StudioDocument) => {
