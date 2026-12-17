@@ -40,13 +40,14 @@ function swallowPress(down: PointerEvent) {
 export function usePressAway(
   part: RefObject<HTMLElement | null>,
   open: boolean,
-  onAway: () => void,
+  /** Told the press, so a part can tell where it went. */
+  onAway: (press: PointerEvent) => void,
   /** A selector of what else is not away. */
   keep?: string,
   /** A selector of where a press away only closes the part. */
   closesOnly?: string,
 ): void {
-  const away = () => onAway();
+  const away = (press: PointerEvent) => onAway(press);
   const awayNow = useRef(away);
   useInsertionEffect(() => {
     awayNow.current = away;
@@ -58,7 +59,7 @@ export function usePressAway(
       if (!(at instanceof Element) || part.current?.contains(at)) return;
       if (keep !== undefined && at.closest(keep) !== null) return;
       if (closesOnly !== undefined && at.closest(closesOnly) !== null) swallowPress(event);
-      awayNow.current();
+      awayNow.current(event);
     };
     document.addEventListener('pointerdown', pressed, true);
     return () => document.removeEventListener('pointerdown', pressed, true);

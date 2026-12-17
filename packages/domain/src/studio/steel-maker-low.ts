@@ -1,4 +1,6 @@
+import { MM_PER_M } from '../format/measurement';
 import type { SteelFoot, SteelSize } from './steel';
+import { boltMadeOf, plyOf } from './steel-bolt-fit';
 import {
   type BoltKey,
   type FootKey,
@@ -15,27 +17,30 @@ import {
   UP,
   type V3,
 } from './steel-maker';
-import { clampBolt, jointClamp } from './steel-maker-bars';
+import { clampOn, jointClamp } from './steel-maker-bars';
+import type { ClampHold } from './steel-maker-fasten';
+import { floorAt } from './steel-maker-floor';
 import { NOTHING, type TableMade } from './steel-maker-frame';
-import { footClearOf, sizeFor } from './steel-maker-hand';
+import { boltFor, footClearOf, sizeFor } from './steel-maker-hand';
 import {
   bandDeepOf,
   bandWideOf,
   clashAt,
-  floorAt,
   pitchOf,
   type SteelBand,
+  type SteelMakerSite,
   type SteelRoofSite,
   type SteelRowAsk,
-  type SteelSite,
   sideWideOf,
   tierLowOf,
 } from './steel-maker-input';
+import { BOLT_IN_RAFTER } from './steel-maker-legs';
 import { runsOf, tableRunsOf } from './steel-maker-run';
 
 /**
  * A low frame held by weight (`T-M05-005`): a base rail under each joint between panels and at the
- * row's two ends, on rubber mats, a short front post, a back post, a rail up the tilt. On a frame held
+ * row's two ends, on rubber mats, a short front post, a back post, a rail up the tilt, each post bolted
+ * at its foot to the base rail and at its top to the rail up the tilt. On a frame held
  * only by weight the number of blocks is the wind check, so the maker never counts or places them: they
  * come from the frame maker's table or the engineer (`frame.ballast`), and Parts says so. A joint
  * stands under its panels' joint, where its clamps hold them, so it never moves along the row: a mat
@@ -66,17 +71,16 @@ const MAT_STEP_M = 0.05;
 const CLAMPS_AT = [0.22, 0.78];
 /** Two joints of a table this near each other along it make one line. */
 const SAME_LINE_M = 0.01;
-const MM = 1_000;
 
 const lerp = (a: V3, b: V3, t: number): V3 => plus3(times3(a, 1 - t), times3(b, t));
 
-/** The clamps of one joint between panels, on its rail up the tilt, each held by `bolt`. */
+/** The clamps of one joint between panels, on its rail up the tilt, each held by `clamp`'s bolt. */
 function jointClamps(
   pieces: SteelPieces,
   table: SteelTable,
   band: SteelBand,
   j: number,
-  bolt: BoltKey,
+  clamp: ClampHold,
 ) {
   const filled = (p: number, k: number) =>
     p >= 0 && p < band.across && band.filled.has(k * band.across + p);
@@ -85,7 +89,7 @@ function jointClamps(
       const s = tierLowOf(band, k) + band.size.upM * q;
       const at = (offset: number) => placeOn(table, band.x + j * pitchOf(band) + offset, s, 0);
       const places = { l: filled(j - 1, k), r: filled(j, k), gap: band.gapM };
-      jointClamp(pieces, places, at, table.n, table.a, bolt);
+      jointClamp(pieces, places, at, table.n, table.a, clamp);
     }
   }
 }
@@ -103,8 +107,9 @@ interface Low {
   readonly sizes: LowSizes;
   /** The mats' foot, its key, and how far a mat keeps from what it must not lie on. */
   readonly mat: { readonly key: FootKey; readonly half: number } | null;
-  /** The bolt of the clamps. */
-  readonly clamp: BoltKey;
+  /** The clamps' bolt by the band's frame height, and a post's bolt to the base rail or the rail up the tilt. */
+  readonly clamp: (band: SteelBand) => ClampHold;
+  readonly post: BoltKey;
   readonly notes: SteelNote[];
 }
 
@@ -143,7 +148,7 @@ function matPlace(
   const why = clashAt(roof, own, mat.half);
   if (why === null) return own;
   const moved = slid(roof, mat, rail, t);
-  if (moved === null) low.notes.push({ kind: 'stuck', ...at, why });
+  if (moved === null) low.notes.push({ kind: 'stuck', ...at, why, legs: 1 });
   return moved ?? own;
 }
 
@@ -176,6 +181,12 @@ function joint(
   const ends = [legEndCode('front'), legEndCode('back')] as const;
   pieces.bar('leg', sizes.post, onFloor(front, POST_UP_M), front, table.a, line, ends[0]);
   pieces.bar('leg', sizes.post, onFloor(back, POST_UP_M), back, table.a, line, ends[1]);
+  // Each post's bolt at its top, through the rail up the tilt, and at its foot, through the base rail.
+  [front, back].forEach((top, k) => {
+    const more = { line, end: ends[k] as number, bolt: low.post, side: BOLT_IN_RAFTER };
+    pieces.spot('bolt', top, table.a, table.u, more);
+    pieces.spot('bolt', onFloor(top, POST_UP_M), table.a, table.u, more);
+  });
   const rail = [
     placeOn(table, x, sF - RAIL_PAST_M, -h / 2),
     placeOn(table, x, sB + RAIL_PAST_M, -h / 2),
@@ -186,7 +197,7 @@ function joint(
     const key = low.mat === null ? {} : { key: low.mat.key };
     pieces.spot('mat', place, UP, away, { line, end: ends[k], ...key });
   });
-  jointClamps(pieces, table, band, at.j, low.clamp);
+  jointClamps(pieces, table, band, at.j, low.clamp(band));
 }
 
 /** A joint of a side: its band and column, where it stands in its side's ways and in side 0's. */
@@ -229,7 +240,10 @@ function jointsOf(ask: SteelRowAsk): Joint[] {
 function matOf(pieces: SteelPieces, ask: SteelRowAsk): Low['mat'] {
   const foot: SteelFoot = ask.frame.foot;
   if (foot.kind !== 'mat') return null;
-  return { key: pieces.footKey(foot), half: foot.sizeMm[0] / MM / 2 + footClearOf(ask.frame) };
+  return {
+    key: pieces.footKey(foot),
+    half: foot.sizeMm[0] / MM_PER_M / 2 + footClearOf(ask.frame),
+  };
 }
 
 /**
@@ -247,8 +261,15 @@ function linesOfJoints(joints: readonly Joint[]): { lines: number[]; lineOf: Map
   return { lines, lineOf };
 }
 
+/** A post's bolt: the frame's leg to rafter bolt, as long as the post's wall and the rail's take. */
+function postBolt(pieces: SteelPieces, site: SteelMakerSite, ask: SteelRowAsk, sizes: LowSizes) {
+  const given = boltFor(ask.frame, ask.hand, 'leg_rafter');
+  const path = { plies: [plyOf(sizes.post, sizes.post.b), plyOf(sizes.up, sizes.up.h)] };
+  return pieces.boltKey(boltMadeOf(given, [path], 1, site.joints));
+}
+
 /** A weights frame's steel for one table. */
-export function lowSteel(pieces: SteelPieces, site: SteelSite, ask: SteelRowAsk): TableMade {
+export function lowSteel(pieces: SteelPieces, site: SteelMakerSite, ask: SteelRowAsk): TableMade {
   const { frame, hand } = ask;
   const rail = sizeFor(frame, hand, 'rail');
   if (rail === null) return { ...NOTHING, notes: [{ kind: 'no_size', part: 'rail' }] };
@@ -259,12 +280,11 @@ export function lowSteel(pieces: SteelPieces, site: SteelSite, ask: SteelRowAsk)
     notes.push({ kind: 'size_from', part, from: 'rail' });
     return rail;
   };
+  const sizes = { rail, post: own('leg'), up: own('rafter') };
   const low: Low = {
-    roof: site.roofs[ask.roof],
-    sizes: { rail, post: own('leg'), up: own('rafter') },
-    mat: matOf(pieces, ask),
-    clamp: clampBolt(pieces, ask),
-    notes,
+    ...{ roof: site.roofs[ask.roof], sizes, mat: matOf(pieces, ask), notes },
+    clamp: (band) => clampOn(pieces, ask, { frame: band, pastMm: site.fixingSizes.clampPastMm }),
+    post: postBolt(pieces, site, ask, sizes),
   };
   const joints = jointsOf(ask);
   const { lines, lineOf } = linesOfJoints(joints);

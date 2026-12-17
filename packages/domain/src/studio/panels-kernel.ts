@@ -49,7 +49,13 @@ export {
 export { shadesHeater } from './panel-sun-side';
 export { thingBox } from './panel-thing-box';
 export { panelWayOf } from './panel-way';
-export { openStretchesOn, type RoofStretch, walledStretchesOn } from './panel-way-edges';
+export {
+  openStretchesOn,
+  type RoofStretch,
+  type WayUp,
+  walledStretchesOn,
+  waysOnto,
+} from './panel-way-edges';
 export { panelWaysOf } from './panel-ways';
 export { winterGapOf } from './panel-winter-gap';
 export {

@@ -22,8 +22,6 @@ import type { CatalogItemsProps, CatalogPaging } from './CatalogItems.types';
 import { ListEntries } from './CatalogItemsFoot.native';
 import { CatalogStripBar } from './CatalogStrip.native';
 
-// web-only part: MarketProvider — money is formatted by its child CatalogItemList.native.
-
 /** The placeholder cards while the list loads — the board's six. */
 const LOADING_ROWS = ['panel', 'panel', 'panel', 'panel', 'panel', 'panel'] as const;
 

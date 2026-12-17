@@ -1,3 +1,4 @@
+import { MM_PER_M } from '../format/measurement';
 import type { GroundPoint } from './ground';
 import { distanceToSegment, pointInside } from './roof-shape';
 import type { SteelFault, SteelFootPart } from './steel-faults-kinds';
@@ -9,8 +10,8 @@ import {
   minus3,
   OPENING_BARS,
   pointOf,
+  ROOF_RAIL_BARS,
   SPOT_HALF_M,
-  type SteelBarKind,
   type SteelClash,
   type SteelMade,
   type SteelRowMade,
@@ -21,9 +22,9 @@ import {
   spotKindOf,
   type V3,
 } from './steel-maker';
+import { floorAt } from './steel-maker-floor';
 import { footClearOf } from './steel-maker-hand';
 import {
-  floorAt,
   groundRing,
   type SteelKeepOff,
   type SteelRoofSite,
@@ -37,8 +38,6 @@ import { segmentOver } from './steel-maker-segments';
  * of the roofs, on the shared ring maths (`roof-shape.ts`), not the maker's — so a slip in the maker's
  * test shows here.
  */
-
-const MM = 1_000;
 
 const ground = ([east, north]: V3): GroundPoint => ({ east, north });
 
@@ -115,6 +114,15 @@ const SMALL_FEET: ReadonlySet<SteelSpotKind> = new Set<SmallFoot>([
 const isSmallFoot = (kind: SteelSpotKind | null): kind is SmallFoot =>
   kind !== null && SMALL_FEET.has(kind);
 
+/**
+ * A cap's plate stands where the cap is cast, on a column stub: it meets nothing the stub does not, and
+ * one standing on no stub stands on the roof's floor, a thing it must not be.
+ */
+function capFault(feet: Feet, p: V3, at: { readonly line: number; readonly end: number }) {
+  const on = feet.roof.stubs.some((stub) => pointInside(ground(p), groundRing(stub.ring)));
+  if (!on) feet.out.push({ kind: 'foot', row: feet.row.index, why: 'thing', part: 'plate', ...at });
+}
+
 /** The plates and the mats of a table, each by its foot's size, and the small feet a roof holds. */
 function plateFaults(feet: Feet) {
   const { spots } = feet.made;
@@ -127,9 +135,13 @@ function plateFaults(feet: Feet) {
     }
     const foot = footAt(feet.made, spotFootKey(spots, i));
     if ((kind !== 'plate' && kind !== 'mat') || foot === undefined) continue;
+    if (foot.kind === 'cap') {
+      capFault(feet, pointOf(spots.at, i), at);
+      continue;
+    }
     const plated = kind === 'plate' && (foot.kind === 'bolt' || foot.kind === 'roof');
     const side = plated ? foot.plateMm[0] : foot.sizeMm[0];
-    footFault(feet, pointOf(spots.at, i), side / MM / 2 + feet.clear, at, kind);
+    footFault(feet, pointOf(spots.at, i), side / MM_PER_M / 2 + feet.clear, at, kind);
   }
 }
 
@@ -201,8 +213,6 @@ export function openingFaults(
   }
 }
 
-/** The rails that lie on a sloped roof, each on its supports: its feet on the roof, or its cleats on the rails under it. */
-const ROOF_RAILS: ReadonlySet<SteelBarKind> = new Set(['roof_rail', 'under_rail']);
 const RAIL_HOLDS: ReadonlySet<SteelSpotKind> = new Set([...SMALL_FEET, 'cleat']);
 /** A support stands under a rail when it is this near its line seen from above. */
 const UNDER_M = 0.15;
@@ -212,8 +222,7 @@ function railRuns(made: SteelMade, row: SteelRowMade): number[][] {
   const { bars } = made;
   const runs: number[][] = [];
   for (let i = row.bars[0]; i < row.bars[1]; i++) {
-    const kind = barKindOf(bars.kind[i] as number);
-    if (kind === null || !ROOF_RAILS.has(kind)) continue;
+    if (!ROOF_RAIL_BARS.has(bars.kind[i] as number)) continue;
     const last = runs.at(-1);
     const prev = last?.at(-1);
     const joined =

@@ -10,6 +10,10 @@ import { StudioLidarSheet } from './StudioLidarSheet';
 import { StudioObjectSheet } from './StudioObjectSheet';
 import { StudioPanelsFoot } from './StudioPanelsFoot';
 import { StudioRoofSheet } from './StudioRoofSheet';
+import { StudioSteelFoot } from './StudioSteelFoot';
+import { StudioSteelLost } from './StudioSteelLost';
+import { StudioSteelBayAsk } from './StudioSteelPartPlace';
+import { StudioSteelWalkOver } from './StudioSteelWalkOver';
 
 /**
  * A roof's sheet at the foot: the studio's own, or in LiDAR the same sheet drawn small — its height
@@ -26,9 +30,10 @@ export function StudioFootSheet({
   phone,
   upright,
   turnOf,
+  onSite,
 }: {
   footRef: Ref<HTMLDivElement> | null;
-  /** The foot's measure where the Panels step's own part holds it. */
+  /** The foot's measure where the step's own part holds it: the Panels step's, or the Structure step's. */
   panelsRef: Ref<HTMLDivElement> | null;
   /** The material picker opened from it stands in its place. */
   covered: boolean;
@@ -42,6 +47,8 @@ export function StudioFootSheet({
   upright: boolean;
   /** The view's turn from north up, in radians: an arrow's way on the ground. */
   turnOf: () => number;
+  /** Site details; `null` for a reader who may not change them. */
+  onSite: (() => void) | null;
 }) {
   const { scanCard } = studio.lidar;
   // LiDAR's card of a scan building, read only, where no roof's sheet stands at the foot.
@@ -55,8 +62,28 @@ export function StudioFootSheet({
         map={map}
       />
     );
+  // A change that would take steel a person changed by hand, or lay a panel over a walkway, asks
+  // first, in its own step (`E33`).
+  const ask = studio.steelAsk;
+  if (ask !== null) {
+    switch (ask.kind) {
+      case 'lost': {
+        const structure = studio.step === 'structure';
+        return <StudioSteelLost ask={ask} {...{ words, structure }} footRef={panelsRef} />;
+      }
+      case 'walk':
+        return <StudioSteelWalkOver ask={ask} words={words} footRef={panelsRef} />;
+      case 'bay':
+        return (
+          <StudioSteelBayAsk ask={ask} units={studio.units} words={words} footRef={panelsRef} />
+        );
+    }
+  }
   if (studio.step === 'panels') {
     return <StudioPanelsFoot {...{ studio, words, phone, upright }} footRef={panelsRef} />;
+  }
+  if (studio.step === 'structure') {
+    return <StudioSteelFoot {...{ studio, words, phone, onSite }} footRef={panelsRef} />;
   }
   // The Objects step's sheet is the roof's sheet, at the foot on every screen (`T-M05-003`).
   if (studio.step === 'objects') {

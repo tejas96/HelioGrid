@@ -30,11 +30,17 @@ export interface StepPlace {
 }
 
 /**
- * The steps a person works in today: the roof, what stands on and round it (`T-M05-003`), then the
- * panels (`T-M05-004`). A place that acts by the step in hand answers for each of them in a
- * `Record<StepInHand, …>`, so a new step does not build until every place has its answer.
+ * The steps a person works in today: the roof, what stands on and round it (`T-M05-003`), the
+ * panels (`T-M05-004`), then the steel under them (`T-M05-005`). A place that acts by the step in
+ * hand answers for each of them in a `Record<StepInHand, …>`, so a new step does not build until
+ * every place has its answer.
  */
-export const STEPS_IN_HAND = ['roof', 'objects', 'panels'] as const satisfies readonly StudioStep[];
+export const STEPS_IN_HAND = [
+  'roof',
+  'objects',
+  'panels',
+  'structure',
+] as const satisfies readonly StudioStep[];
 export type StepInHand = (typeof STEPS_IN_HAND)[number];
 
 /** Whether a step is one a person works in, so a press on it opens it. */
@@ -42,14 +48,18 @@ const isStepInHand = (step: StudioStep): step is StepInHand =>
   (STEPS_IN_HAND as readonly StudioStep[]).includes(step);
 
 /**
- * The step a design opens on: its panels are what a person comes back to, also while a roof waits to be
- * checked, which the list of steps says; a design with none goes on with its roof.
+ * The step a design opens on: the last work a person did is what they come back to, also while a roof
+ * waits to be checked, which the list of steps says — its steel, else its panels, else its roof.
  */
-export const openingStep = (panelRows: number): StepInHand => (panelRows > 0 ? 'panels' : 'roof');
+export const openingStep = (panelRows: number, steelRows: number): StepInHand => {
+  if (panelRows === 0) return 'roof';
+  return steelRows > 0 ? 'structure' : 'panels';
+};
 
 /**
- * The step rail: the site done and always open to change; the roof; the objects and the panels once
- * a roof is closed; and each step after them, not ready yet.
+ * The step rail: the site done and always open to change; the roof; the objects, the panels and the
+ * steel once a roof is closed — the steel with no panels says so in its own step; and each step after
+ * them, not ready yet.
  */
 export function stepRail(roofClosed: boolean, inHand: StepInHand = 'roof'): readonly StepPlace[] {
   const here = roofClosed ? inHand : 'roof';

@@ -1,7 +1,17 @@
 import type { EdgeStripRule } from '../format/steel-facts';
+import type { SceneFace } from './roof-scene';
 import { type RoofZones, ridgesOf, roofZonesOf, zonesAlong } from './roof-zones';
 import type { SteelBarsAt, SteelFloor } from './steel';
-import { dot3, minus3, placeOn, type SteelTable, times3, unit3, type V3 } from './steel-maker';
+import {
+  cross3,
+  dot3,
+  minus3,
+  placeOn,
+  type SteelTable,
+  times3,
+  unit3,
+  type V3,
+} from './steel-maker';
 import { inRing, type P2, type SteelRoofSite, type SteelRowAsk } from './steel-maker-input';
 
 /**
@@ -56,6 +66,32 @@ function eaveOf(corners: readonly V3[], edges: readonly string[]): number {
   return best;
 }
 
+/** A side's own measure alone: the first corner of its eave, the way along the eave and up the slope. */
+export type SideMeasure = Pick<RoofSide, 'origin' | 'along' | 'up'>;
+
+/**
+ * A side's measure from its face; a sheet or tile roof read as flat (no face) has its outline's first
+ * edge for an eave. The maker measures rails by it, and a tap on the roof is read by it too.
+ */
+export function sideMeasureOf(
+  face: Pick<SceneFace, 'corners' | 'edges'> | null,
+  ring: readonly P2[],
+): SideMeasure {
+  const corners: V3[] = face?.corners.map((c): V3 => [c.east, c.north, c.up]) ?? [];
+  if (face === null || corners.length < 3) {
+    const [a, b] = [ring[0] ?? [0, 0], ring[1] ?? [1, 0]];
+    const along = unit3([b[0] - a[0], b[1] - a[1], 0]);
+    return { origin: [a[0], a[1], 0], along, up: [-along[1], along[0], 0] };
+  }
+  const i = eaveOf(corners, face.edges);
+  const origin = corners[i] as V3;
+  const along = unit3(minus3(corners[(i + 1) % corners.length] as V3, origin));
+  // Up the slope, in the side's plane: square to the eave, on the side's far side from it.
+  const out = unit3(cross3(along, minus3(corners[(i + 2) % corners.length] as V3, origin)));
+  const up = unit3(cross3(out[2] < 0 ? times3(out, -1) : out, along));
+  return { origin, along, up };
+}
+
 /**
  * The side a table lies on, in its own measure, with the market's edge strip (`rule`) over it; a
  * sheet or tile roof read as flat has its outline's first edge for an eave.
@@ -66,29 +102,11 @@ export function roofSideOf(
   rule: EdgeStripRule | null | undefined,
 ): RoofSide {
   const face = ask.face;
-  const corners: V3[] = face?.corners.map((c): V3 => [c.east, c.north, c.up]) ?? [];
   const zones = roofZonesOf(roof.ring, roof.wallM, face === null ? [] : ridgesOf([face]), rule);
-  if (face === null || corners.length < 3) {
-    // A sheet or tile roof read as flat: the eave is the outline's first edge.
-    const [a, b] = [roof.ring[0] ?? [0, 0], roof.ring[1] ?? [1, 0]];
-    const along = unit3([b[0] - a[0], b[1] - a[1], 0]);
-    const up: V3 = [-along[1], along[0], 0];
-    return { floor: floorOf(roof, null), origin: [a[0], a[1], 0], along, up, zones };
-  }
-  const i = eaveOf(corners, face.edges);
-  const origin = corners[i] as V3;
-  const along = unit3(minus3(corners[(i + 1) % corners.length] as V3, origin));
-  // Up the slope, in the side's plane: square to the eave, on the side's far side from it.
-  const out = unit3(cross(along, minus3(corners[(i + 2) % corners.length] as V3, origin)));
-  const up = unit3(cross(out[2] < 0 ? times3(out, -1) : out, along));
-  return { floor: floorOf(roof, corners.map(plan)), origin, along, up, zones };
+  const flat = face === null || face.corners.length < 3;
+  const ring = flat ? null : face.corners.map((c): P2 => [c.east, c.north]);
+  return { floor: floorOf(roof, ring), ...sideMeasureOf(face, roof.ring), zones };
 }
-
-const cross = (a: V3, b: V3): V3 => [
-  a[1] * b[2] - a[2] * b[1],
-  a[2] * b[0] - a[0] * b[2],
-  a[0] * b[1] - a[1] * b[0],
-];
 
 /** A floor's bars as a grid of the side's measure; `null` where a person has not said. */
 export const gridOf = (bars: SteelBarsAt | undefined): SideGrid | null =>
@@ -123,11 +141,14 @@ export function lapsOf(side: RoofSide): SideGrid | null {
 }
 
 /** How far a point stands along the eave from its first corner, seen from above. */
-function alongOf(side: RoofSide, p: V3): number {
+export function alongOf(side: SideMeasure, p: V3): number {
   const flat = unit3([side.along[0], side.along[1], 0]);
   const d = minus3(p, side.origin);
   return (d[0] * flat[0] + d[1] * flat[1]) / Math.hypot(side.along[0], side.along[1]);
 }
+
+/** How far a point of the side stands up the slope from the eave line, as purlins are measured. */
+export const upOf = (side: SideMeasure, p: V3): number => dot3(minus3(p, side.origin), side.up);
 
 /** A grid's lines between two places of its measure, in order. */
 export function gridBetween(grid: SideGrid, lo: number, hi: number): number[] {
@@ -200,20 +221,23 @@ const END_IN_M = 0.03;
 /**
  * The fewest supports that keep each gap at the rail maker's spacing: `every` in the middle, `edge`
  * where the gap touches the edge strip. On a grid (rafters, seams) each stands on a line of it, the
- * farthest one in reach; off a grid they stand evenly in each stretch of the strip and out of it.
+ * farthest one in reach; off a grid they stand evenly in each stretch of the strip and out of it. A
+ * rail's end hangs only past the last place it carries a load (`loads`, its own ends unless said): a
+ * rail run on past its last cross rail or clamp by its allowance hangs nothing there.
  */
 export function supportsOf(
   [x0, x1]: readonly [number, number],
   spacing: { readonly every: number; readonly edge: number | null },
   strips: readonly (readonly [number, number])[],
   grid: readonly number[] | null,
+  loads: readonly [number, number] = [x0, x1],
 ): Supports {
   const edge = spacing.edge ?? spacing.every;
   // The strip changes nothing where its spacing is no closer than the middle's.
   const near = edge < spacing.every ? strips : [];
   const limit = (a: number, b: number) =>
     near.some(([p, q]) => p < b && q > a) ? edge : spacing.every;
-  if (grid !== null) return onGrid([x0, x1], limit, grid);
+  if (grid !== null) return onGrid([x0, x1], limit, grid, loads);
   const w = x1 - x0;
   const h0 = Math.min(limit(x0, x0 + 1e-3) * HANG_SHARE, w / 2);
   const h1 = Math.min(limit(x1 - 1e-3, x1) * HANG_SHARE, w / 2);
@@ -231,19 +255,24 @@ export function supportsOf(
   return { at: kept, wide: 0, hang: 0 };
 }
 
-/** Supports on a grid's lines: from the first in reach of the rail's start, the farthest in reach each time. */
+/**
+ * Supports on a grid's lines: from the last at or before the first load (else the first in reach of the
+ * rail's start), the farthest in reach each time, until the last load stands within the end's most of
+ * one; the hang measured to the loads.
+ */
 function onGrid(
   [x0, x1]: readonly [number, number],
   limit: (a: number, b: number) => number,
   grid: readonly number[],
+  [l0, l1]: readonly [number, number],
 ): Supports {
   const lines = grid.filter((g) => g >= x0 + END_IN_M && g <= x1 - END_IN_M);
-  const first = lines[0];
+  const first = lines.filter((g) => g <= l0 + 1e-9).at(-1) ?? lines[0];
   if (first === undefined) return { at: [], wide: x1 - x0, hang: 0 };
   const at = [first];
   let wide = 0;
   let p = first;
-  while (x1 - p > limit(p, x1) * HANG_MOST + 1e-9) {
+  while (l1 - p > limit(p, x1) * HANG_MOST + 1e-9) {
     const reach = lines.filter((g) => g > p + 1e-9 && g - p <= limit(p, g) + 1e-9).at(-1);
     const next = reach ?? lines.find((g) => g > p + 1e-9);
     if (next === undefined) break;
@@ -251,7 +280,7 @@ function onGrid(
     at.push(next);
     p = next;
   }
-  const ends = [first - x0, x1 - p];
+  const ends = [first - l0, l1 - p];
   const hang = Math.max(...ends.map((end) => (end > limit(x0, x1) * HANG_MOST + 1e-9 ? end : 0)));
   return { at, wide, hang };
 }

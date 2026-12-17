@@ -47754,7 +47754,7 @@
                           },
                           "basis": {
                             "type": "string",
-                            "enum": [
+                            "x-extensible-enum": [
                               "per_job",
                               "per_kw",
                               "per_visit",
@@ -49378,7 +49378,7 @@
                           },
                           "basis": {
                             "type": "string",
-                            "enum": [
+                            "x-extensible-enum": [
                               "per_job",
                               "per_kw",
                               "per_visit",
@@ -245109,6 +245109,13 @@
                               "purlins": {
                                 "type": "number"
                               },
+                              "braces": {
+                                "type": "string",
+                                "enum": [
+                                  "none",
+                                  "every"
+                                ]
+                              },
                               "clampShare": {
                                 "type": "object",
                                 "properties": {
@@ -245333,45 +245340,6 @@
                               "bolts": {
                                 "type": "object",
                                 "properties": {
-                                  "leg_plate": {
-                                    "type": "object",
-                                    "properties": {
-                                      "d": {
-                                        "type": "number"
-                                      },
-                                      "long": {
-                                        "type": "number",
-                                        "minimum": 10,
-                                        "maximum": 400
-                                      },
-                                      "n": {
-                                        "type": "integer",
-                                        "minimum": 1,
-                                        "maximum": 8
-                                      },
-                                      "finish": {
-                                        "type": "string",
-                                        "enum": [
-                                          "ss304",
-                                          "hdg88"
-                                        ]
-                                      },
-                                      "torqueNm": {
-                                        "type": "number",
-                                        "minimum": 1,
-                                        "maximum": 400,
-                                        "nullable": true
-                                      }
-                                    },
-                                    "required": [
-                                      "d",
-                                      "long",
-                                      "n",
-                                      "finish",
-                                      "torqueNm"
-                                    ],
-                                    "additionalProperties": true
-                                  },
                                   "leg_rafter": {
                                     "type": "object",
                                     "properties": {
@@ -245400,6 +245368,11 @@
                                         "minimum": 1,
                                         "maximum": 400,
                                         "nullable": true
+                                      },
+                                      "rafterLong": {
+                                        "type": "number",
+                                        "minimum": 10,
+                                        "maximum": 400
                                       }
                                     },
                                     "required": [
@@ -245439,6 +245412,11 @@
                                         "minimum": 1,
                                         "maximum": 400,
                                         "nullable": true
+                                      },
+                                      "rafterLong": {
+                                        "type": "number",
+                                        "minimum": 10,
+                                        "maximum": 400
                                       }
                                     },
                                     "required": [
@@ -245478,6 +245456,11 @@
                                         "minimum": 1,
                                         "maximum": 400,
                                         "nullable": true
+                                      },
+                                      "rafterLong": {
+                                        "type": "number",
+                                        "minimum": 10,
+                                        "maximum": 400
                                       }
                                     },
                                     "required": [
@@ -245517,6 +245500,11 @@
                                         "minimum": 1,
                                         "maximum": 400,
                                         "nullable": true
+                                      },
+                                      "rafterLong": {
+                                        "type": "number",
+                                        "minimum": 10,
+                                        "maximum": 400
                                       }
                                     },
                                     "required": [
@@ -245556,6 +245544,11 @@
                                         "minimum": 1,
                                         "maximum": 400,
                                         "nullable": true
+                                      },
+                                      "rafterLong": {
+                                        "type": "number",
+                                        "minimum": 10,
+                                        "maximum": 400
                                       }
                                     },
                                     "required": [
@@ -245595,6 +245588,11 @@
                                         "minimum": 1,
                                         "maximum": 400,
                                         "nullable": true
+                                      },
+                                      "rafterLong": {
+                                        "type": "number",
+                                        "minimum": 10,
+                                        "maximum": 400
                                       }
                                     },
                                     "required": [
@@ -245634,6 +245632,55 @@
                                         "minimum": 1,
                                         "maximum": 400,
                                         "nullable": true
+                                      },
+                                      "rafterLong": {
+                                        "type": "number",
+                                        "minimum": 10,
+                                        "maximum": 400
+                                      }
+                                    },
+                                    "required": [
+                                      "d",
+                                      "long",
+                                      "n",
+                                      "finish",
+                                      "torqueNm"
+                                    ],
+                                    "additionalProperties": true
+                                  },
+                                  "leg_plate": {
+                                    "type": "object",
+                                    "properties": {
+                                      "d": {
+                                        "type": "number"
+                                      },
+                                      "long": {
+                                        "type": "number",
+                                        "minimum": 10,
+                                        "maximum": 400
+                                      },
+                                      "n": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 8
+                                      },
+                                      "finish": {
+                                        "type": "string",
+                                        "enum": [
+                                          "ss304",
+                                          "hdg88"
+                                        ]
+                                      },
+                                      "torqueNm": {
+                                        "type": "number",
+                                        "minimum": 1,
+                                        "maximum": 400,
+                                        "nullable": true
+                                      },
+                                      "rafterLong": {
+                                        "type": "number",
+                                        "minimum": 10,
+                                        "maximum": 400
                                       }
                                     },
                                     "required": [
@@ -245647,14 +245694,14 @@
                                   }
                                 },
                                 "required": [
-                                  "leg_plate",
                                   "leg_rafter",
                                   "rafter_purlin",
                                   "brace",
                                   "clamp",
                                   "panel_bolt",
                                   "bar_join",
-                                  "anchor"
+                                  "anchor",
+                                  "leg_plate"
                                 ],
                                 "additionalProperties": true
                               },
@@ -247553,6 +247600,13 @@
                       "purlins": {
                         "type": "number"
                       },
+                      "braces": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "every"
+                        ]
+                      },
                       "clampShare": {
                         "type": "object",
                         "properties": {
@@ -247777,45 +247831,6 @@
                       "bolts": {
                         "type": "object",
                         "properties": {
-                          "leg_plate": {
-                            "type": "object",
-                            "properties": {
-                              "d": {
-                                "type": "number"
-                              },
-                              "long": {
-                                "type": "number",
-                                "minimum": 10,
-                                "maximum": 400
-                              },
-                              "n": {
-                                "type": "integer",
-                                "minimum": 1,
-                                "maximum": 8
-                              },
-                              "finish": {
-                                "type": "string",
-                                "enum": [
-                                  "ss304",
-                                  "hdg88"
-                                ]
-                              },
-                              "torqueNm": {
-                                "type": "number",
-                                "minimum": 1,
-                                "maximum": 400,
-                                "nullable": true
-                              }
-                            },
-                            "required": [
-                              "d",
-                              "long",
-                              "n",
-                              "finish",
-                              "torqueNm"
-                            ],
-                            "additionalProperties": true
-                          },
                           "leg_rafter": {
                             "type": "object",
                             "properties": {
@@ -247844,6 +247859,11 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -247883,6 +247903,11 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -247922,6 +247947,11 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -247961,6 +247991,11 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -248000,6 +248035,11 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -248039,6 +248079,11 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -248078,6 +248123,55 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
+                              }
+                            },
+                            "required": [
+                              "d",
+                              "long",
+                              "n",
+                              "finish",
+                              "torqueNm"
+                            ],
+                            "additionalProperties": true
+                          },
+                          "leg_plate": {
+                            "type": "object",
+                            "properties": {
+                              "d": {
+                                "type": "number"
+                              },
+                              "long": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
+                              },
+                              "n": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 8
+                              },
+                              "finish": {
+                                "type": "string",
+                                "enum": [
+                                  "ss304",
+                                  "hdg88"
+                                ]
+                              },
+                              "torqueNm": {
+                                "type": "number",
+                                "minimum": 1,
+                                "maximum": 400,
+                                "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -248091,14 +248185,14 @@
                           }
                         },
                         "required": [
-                          "leg_plate",
                           "leg_rafter",
                           "rafter_purlin",
                           "brace",
                           "clamp",
                           "panel_bolt",
                           "bar_join",
-                          "anchor"
+                          "anchor",
+                          "leg_plate"
                         ],
                         "additionalProperties": true
                       },
@@ -249591,6 +249685,13 @@
                         "purlins": {
                           "type": "number"
                         },
+                        "braces": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "every"
+                          ]
+                        },
                         "clampShare": {
                           "type": "object",
                           "properties": {
@@ -249815,45 +249916,6 @@
                         "bolts": {
                           "type": "object",
                           "properties": {
-                            "leg_plate": {
-                              "type": "object",
-                              "properties": {
-                                "d": {
-                                  "type": "number"
-                                },
-                                "long": {
-                                  "type": "number",
-                                  "minimum": 10,
-                                  "maximum": 400
-                                },
-                                "n": {
-                                  "type": "integer",
-                                  "minimum": 1,
-                                  "maximum": 8
-                                },
-                                "finish": {
-                                  "type": "string",
-                                  "enum": [
-                                    "ss304",
-                                    "hdg88"
-                                  ]
-                                },
-                                "torqueNm": {
-                                  "type": "number",
-                                  "minimum": 1,
-                                  "maximum": 400,
-                                  "nullable": true
-                                }
-                              },
-                              "required": [
-                                "d",
-                                "long",
-                                "n",
-                                "finish",
-                                "torqueNm"
-                              ],
-                              "additionalProperties": true
-                            },
                             "leg_rafter": {
                               "type": "object",
                               "properties": {
@@ -249882,6 +249944,11 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -249921,6 +249988,11 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -249960,6 +250032,11 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -249999,6 +250076,11 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -250038,6 +250120,11 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -250077,6 +250164,11 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -250116,6 +250208,55 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
+                                }
+                              },
+                              "required": [
+                                "d",
+                                "long",
+                                "n",
+                                "finish",
+                                "torqueNm"
+                              ],
+                              "additionalProperties": true
+                            },
+                            "leg_plate": {
+                              "type": "object",
+                              "properties": {
+                                "d": {
+                                  "type": "number"
+                                },
+                                "long": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
+                                },
+                                "n": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 8
+                                },
+                                "finish": {
+                                  "type": "string",
+                                  "enum": [
+                                    "ss304",
+                                    "hdg88"
+                                  ]
+                                },
+                                "torqueNm": {
+                                  "type": "number",
+                                  "minimum": 1,
+                                  "maximum": 400,
+                                  "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -250129,14 +250270,14 @@
                             }
                           },
                           "required": [
-                            "leg_plate",
                             "leg_rafter",
                             "rafter_purlin",
                             "brace",
                             "clamp",
                             "panel_bolt",
                             "bar_join",
-                            "anchor"
+                            "anchor",
+                            "leg_plate"
                           ],
                           "additionalProperties": true
                         },
@@ -252091,6 +252232,13 @@
                       "purlins": {
                         "type": "number"
                       },
+                      "braces": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "every"
+                        ]
+                      },
                       "clampShare": {
                         "type": "object",
                         "properties": {
@@ -252315,45 +252463,6 @@
                       "bolts": {
                         "type": "object",
                         "properties": {
-                          "leg_plate": {
-                            "type": "object",
-                            "properties": {
-                              "d": {
-                                "type": "number"
-                              },
-                              "long": {
-                                "type": "number",
-                                "minimum": 10,
-                                "maximum": 400
-                              },
-                              "n": {
-                                "type": "integer",
-                                "minimum": 1,
-                                "maximum": 8
-                              },
-                              "finish": {
-                                "type": "string",
-                                "enum": [
-                                  "ss304",
-                                  "hdg88"
-                                ]
-                              },
-                              "torqueNm": {
-                                "type": "number",
-                                "minimum": 1,
-                                "maximum": 400,
-                                "nullable": true
-                              }
-                            },
-                            "required": [
-                              "d",
-                              "long",
-                              "n",
-                              "finish",
-                              "torqueNm"
-                            ],
-                            "additionalProperties": true
-                          },
                           "leg_rafter": {
                             "type": "object",
                             "properties": {
@@ -252382,6 +252491,11 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -252421,6 +252535,11 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -252460,6 +252579,11 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -252499,6 +252623,11 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -252538,6 +252667,11 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -252577,6 +252711,11 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -252616,6 +252755,55 @@
                                 "minimum": 1,
                                 "maximum": 400,
                                 "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
+                              }
+                            },
+                            "required": [
+                              "d",
+                              "long",
+                              "n",
+                              "finish",
+                              "torqueNm"
+                            ],
+                            "additionalProperties": true
+                          },
+                          "leg_plate": {
+                            "type": "object",
+                            "properties": {
+                              "d": {
+                                "type": "number"
+                              },
+                              "long": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
+                              },
+                              "n": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 8
+                              },
+                              "finish": {
+                                "type": "string",
+                                "enum": [
+                                  "ss304",
+                                  "hdg88"
+                                ]
+                              },
+                              "torqueNm": {
+                                "type": "number",
+                                "minimum": 1,
+                                "maximum": 400,
+                                "nullable": true
+                              },
+                              "rafterLong": {
+                                "type": "number",
+                                "minimum": 10,
+                                "maximum": 400
                               }
                             },
                             "required": [
@@ -252629,14 +252817,14 @@
                           }
                         },
                         "required": [
-                          "leg_plate",
                           "leg_rafter",
                           "rafter_purlin",
                           "brace",
                           "clamp",
                           "panel_bolt",
                           "bar_join",
-                          "anchor"
+                          "anchor",
+                          "leg_plate"
                         ],
                         "additionalProperties": true
                       },
@@ -254179,6 +254367,13 @@
                         "purlins": {
                           "type": "number"
                         },
+                        "braces": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "every"
+                          ]
+                        },
                         "clampShare": {
                           "type": "object",
                           "properties": {
@@ -254403,45 +254598,6 @@
                         "bolts": {
                           "type": "object",
                           "properties": {
-                            "leg_plate": {
-                              "type": "object",
-                              "properties": {
-                                "d": {
-                                  "type": "number"
-                                },
-                                "long": {
-                                  "type": "number",
-                                  "minimum": 10,
-                                  "maximum": 400
-                                },
-                                "n": {
-                                  "type": "integer",
-                                  "minimum": 1,
-                                  "maximum": 8
-                                },
-                                "finish": {
-                                  "type": "string",
-                                  "enum": [
-                                    "ss304",
-                                    "hdg88"
-                                  ]
-                                },
-                                "torqueNm": {
-                                  "type": "number",
-                                  "minimum": 1,
-                                  "maximum": 400,
-                                  "nullable": true
-                                }
-                              },
-                              "required": [
-                                "d",
-                                "long",
-                                "n",
-                                "finish",
-                                "torqueNm"
-                              ],
-                              "additionalProperties": true
-                            },
                             "leg_rafter": {
                               "type": "object",
                               "properties": {
@@ -254470,6 +254626,11 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -254509,6 +254670,11 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -254548,6 +254714,11 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -254587,6 +254758,11 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -254626,6 +254802,11 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -254665,6 +254846,11 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -254704,6 +254890,55 @@
                                   "minimum": 1,
                                   "maximum": 400,
                                   "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
+                                }
+                              },
+                              "required": [
+                                "d",
+                                "long",
+                                "n",
+                                "finish",
+                                "torqueNm"
+                              ],
+                              "additionalProperties": true
+                            },
+                            "leg_plate": {
+                              "type": "object",
+                              "properties": {
+                                "d": {
+                                  "type": "number"
+                                },
+                                "long": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
+                                },
+                                "n": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 8
+                                },
+                                "finish": {
+                                  "type": "string",
+                                  "enum": [
+                                    "ss304",
+                                    "hdg88"
+                                  ]
+                                },
+                                "torqueNm": {
+                                  "type": "number",
+                                  "minimum": 1,
+                                  "maximum": 400,
+                                  "nullable": true
+                                },
+                                "rafterLong": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 400
                                 }
                               },
                               "required": [
@@ -254717,14 +254952,14 @@
                             }
                           },
                           "required": [
-                            "leg_plate",
                             "leg_rafter",
                             "rafter_purlin",
                             "brace",
                             "clamp",
                             "panel_bolt",
                             "bar_join",
-                            "anchor"
+                            "anchor",
+                            "leg_plate"
                           ],
                           "additionalProperties": true
                         },
@@ -261148,6 +261383,12 @@
                                         "minimum": 200,
                                         "maximum": 2500,
                                         "nullable": true
+                                      },
+                                      "frameMm": {
+                                        "type": "number",
+                                        "minimum": 15,
+                                        "maximum": 80,
+                                        "nullable": true
                                       }
                                     },
                                     "required": [
@@ -263016,6 +263257,13 @@
                                   "purlins": {
                                     "type": "number"
                                   },
+                                  "braces": {
+                                    "type": "string",
+                                    "enum": [
+                                      "none",
+                                      "every"
+                                    ]
+                                  },
                                   "clampShare": {
                                     "type": "object",
                                     "properties": {
@@ -263240,45 +263488,6 @@
                                   "bolts": {
                                     "type": "object",
                                     "properties": {
-                                      "leg_plate": {
-                                        "type": "object",
-                                        "properties": {
-                                          "d": {
-                                            "type": "number"
-                                          },
-                                          "long": {
-                                            "type": "number",
-                                            "minimum": 10,
-                                            "maximum": 400
-                                          },
-                                          "n": {
-                                            "type": "integer",
-                                            "minimum": 1,
-                                            "maximum": 8
-                                          },
-                                          "finish": {
-                                            "type": "string",
-                                            "enum": [
-                                              "ss304",
-                                              "hdg88"
-                                            ]
-                                          },
-                                          "torqueNm": {
-                                            "type": "number",
-                                            "minimum": 1,
-                                            "maximum": 400,
-                                            "nullable": true
-                                          }
-                                        },
-                                        "required": [
-                                          "d",
-                                          "long",
-                                          "n",
-                                          "finish",
-                                          "torqueNm"
-                                        ],
-                                        "additionalProperties": true
-                                      },
                                       "leg_rafter": {
                                         "type": "object",
                                         "properties": {
@@ -263307,6 +263516,11 @@
                                             "minimum": 1,
                                             "maximum": 400,
                                             "nullable": true
+                                          },
+                                          "rafterLong": {
+                                            "type": "number",
+                                            "minimum": 10,
+                                            "maximum": 400
                                           }
                                         },
                                         "required": [
@@ -263346,6 +263560,11 @@
                                             "minimum": 1,
                                             "maximum": 400,
                                             "nullable": true
+                                          },
+                                          "rafterLong": {
+                                            "type": "number",
+                                            "minimum": 10,
+                                            "maximum": 400
                                           }
                                         },
                                         "required": [
@@ -263385,6 +263604,11 @@
                                             "minimum": 1,
                                             "maximum": 400,
                                             "nullable": true
+                                          },
+                                          "rafterLong": {
+                                            "type": "number",
+                                            "minimum": 10,
+                                            "maximum": 400
                                           }
                                         },
                                         "required": [
@@ -263424,6 +263648,11 @@
                                             "minimum": 1,
                                             "maximum": 400,
                                             "nullable": true
+                                          },
+                                          "rafterLong": {
+                                            "type": "number",
+                                            "minimum": 10,
+                                            "maximum": 400
                                           }
                                         },
                                         "required": [
@@ -263463,6 +263692,11 @@
                                             "minimum": 1,
                                             "maximum": 400,
                                             "nullable": true
+                                          },
+                                          "rafterLong": {
+                                            "type": "number",
+                                            "minimum": 10,
+                                            "maximum": 400
                                           }
                                         },
                                         "required": [
@@ -263502,6 +263736,11 @@
                                             "minimum": 1,
                                             "maximum": 400,
                                             "nullable": true
+                                          },
+                                          "rafterLong": {
+                                            "type": "number",
+                                            "minimum": 10,
+                                            "maximum": 400
                                           }
                                         },
                                         "required": [
@@ -263541,6 +263780,55 @@
                                             "minimum": 1,
                                             "maximum": 400,
                                             "nullable": true
+                                          },
+                                          "rafterLong": {
+                                            "type": "number",
+                                            "minimum": 10,
+                                            "maximum": 400
+                                          }
+                                        },
+                                        "required": [
+                                          "d",
+                                          "long",
+                                          "n",
+                                          "finish",
+                                          "torqueNm"
+                                        ],
+                                        "additionalProperties": true
+                                      },
+                                      "leg_plate": {
+                                        "type": "object",
+                                        "properties": {
+                                          "d": {
+                                            "type": "number"
+                                          },
+                                          "long": {
+                                            "type": "number",
+                                            "minimum": 10,
+                                            "maximum": 400
+                                          },
+                                          "n": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 8
+                                          },
+                                          "finish": {
+                                            "type": "string",
+                                            "enum": [
+                                              "ss304",
+                                              "hdg88"
+                                            ]
+                                          },
+                                          "torqueNm": {
+                                            "type": "number",
+                                            "minimum": 1,
+                                            "maximum": 400,
+                                            "nullable": true
+                                          },
+                                          "rafterLong": {
+                                            "type": "number",
+                                            "minimum": 10,
+                                            "maximum": 400
                                           }
                                         },
                                         "required": [
@@ -263554,14 +263842,14 @@
                                       }
                                     },
                                     "required": [
-                                      "leg_plate",
                                       "leg_rafter",
                                       "rafter_purlin",
                                       "brace",
                                       "clamp",
                                       "panel_bolt",
                                       "bar_join",
-                                      "anchor"
+                                      "anchor",
+                                      "leg_plate"
                                     ],
                                     "additionalProperties": true
                                   },
@@ -264170,14 +264458,14 @@
                                             "joint": {
                                               "type": "string",
                                               "enum": [
-                                                "leg_plate",
                                                 "leg_rafter",
                                                 "rafter_purlin",
                                                 "brace",
                                                 "clamp",
                                                 "panel_bolt",
                                                 "bar_join",
-                                                "anchor"
+                                                "anchor",
+                                                "leg_plate"
                                               ]
                                             },
                                             "bolt": {
@@ -264208,6 +264496,11 @@
                                                   "minimum": 1,
                                                   "maximum": 400,
                                                   "nullable": true
+                                                },
+                                                "rafterLong": {
+                                                  "type": "number",
+                                                  "minimum": 10,
+                                                  "maximum": 400
                                                 }
                                               },
                                               "required": [
@@ -264261,12 +264554,7 @@
                                           {
                                             "type": "string",
                                             "enum": [
-                                              "none"
-                                            ]
-                                          },
-                                          {
-                                            "type": "string",
-                                            "enum": [
+                                              "none",
                                               "every"
                                             ]
                                           }
@@ -264598,6 +264886,68 @@
                                       "value": {
                                         "type": "number",
                                         "minimum": 0,
+                                        "maximum": 1000
+                                      },
+                                      "setBy": {
+                                        "type": "string",
+                                        "enum": [
+                                          "system",
+                                          "person"
+                                        ]
+                                      },
+                                      "tier": {
+                                        "type": "string",
+                                        "enum": [
+                                          "measured",
+                                          "derived",
+                                          "estimated",
+                                          "assumed"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "value",
+                                      "setBy"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "stubLongMm": {
+                                    "type": "object",
+                                    "properties": {
+                                      "value": {
+                                        "type": "number",
+                                        "minimum": 150,
+                                        "maximum": 1000
+                                      },
+                                      "setBy": {
+                                        "type": "string",
+                                        "enum": [
+                                          "system",
+                                          "person"
+                                        ]
+                                      },
+                                      "tier": {
+                                        "type": "string",
+                                        "enum": [
+                                          "measured",
+                                          "derived",
+                                          "estimated",
+                                          "assumed"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "value",
+                                      "setBy"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "stubWideMm": {
+                                    "type": "object",
+                                    "properties": {
+                                      "value": {
+                                        "type": "number",
+                                        "minimum": 150,
                                         "maximum": 1000
                                       },
                                       "setBy": {
@@ -265519,9 +265869,14 @@
                                     ],
                                     "additionalProperties": true
                                   },
-                                  "restraint": {
-                                    "type": "string",
-                                    "format": "uuid"
+                                  "wires": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "format": "uuid"
+                                    },
+                                    "minItems": 1,
+                                    "maxItems": 19
                                   },
                                   "joins": {
                                     "type": "array",
@@ -265651,6 +266006,12 @@
                               },
                               "maxItems": 99
                             },
+                            "walkLater": {
+                              "type": "boolean",
+                              "enum": [
+                                true
+                              ]
+                            },
                             "pergolas": {
                               "type": "array",
                               "items": {
@@ -265718,6 +266079,28 @@
                                 "additionalProperties": true
                               },
                               "maxItems": 50
+                            },
+                            "byEngineer": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "row": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "laid": {
+                                    "type": "string",
+                                    "pattern": "^[0-9a-z]{12}$"
+                                  }
+                                },
+                                "required": [
+                                  "row",
+                                  "laid"
+                                ],
+                                "additionalProperties": true
+                              },
+                              "maxItems": 3000
                             }
                           },
                           "required": [
@@ -267796,6 +268179,12 @@
                                       "minimum": 200,
                                       "maximum": 2500,
                                       "nullable": true
+                                    },
+                                    "frameMm": {
+                                      "type": "number",
+                                      "minimum": 15,
+                                      "maximum": 80,
+                                      "nullable": true
                                     }
                                   },
                                   "required": [
@@ -269664,6 +270053,13 @@
                                 "purlins": {
                                   "type": "number"
                                 },
+                                "braces": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "every"
+                                  ]
+                                },
                                 "clampShare": {
                                   "type": "object",
                                   "properties": {
@@ -269888,45 +270284,6 @@
                                 "bolts": {
                                   "type": "object",
                                   "properties": {
-                                    "leg_plate": {
-                                      "type": "object",
-                                      "properties": {
-                                        "d": {
-                                          "type": "number"
-                                        },
-                                        "long": {
-                                          "type": "number",
-                                          "minimum": 10,
-                                          "maximum": 400
-                                        },
-                                        "n": {
-                                          "type": "integer",
-                                          "minimum": 1,
-                                          "maximum": 8
-                                        },
-                                        "finish": {
-                                          "type": "string",
-                                          "enum": [
-                                            "ss304",
-                                            "hdg88"
-                                          ]
-                                        },
-                                        "torqueNm": {
-                                          "type": "number",
-                                          "minimum": 1,
-                                          "maximum": 400,
-                                          "nullable": true
-                                        }
-                                      },
-                                      "required": [
-                                        "d",
-                                        "long",
-                                        "n",
-                                        "finish",
-                                        "torqueNm"
-                                      ],
-                                      "additionalProperties": true
-                                    },
                                     "leg_rafter": {
                                       "type": "object",
                                       "properties": {
@@ -269955,6 +270312,11 @@
                                           "minimum": 1,
                                           "maximum": 400,
                                           "nullable": true
+                                        },
+                                        "rafterLong": {
+                                          "type": "number",
+                                          "minimum": 10,
+                                          "maximum": 400
                                         }
                                       },
                                       "required": [
@@ -269994,6 +270356,11 @@
                                           "minimum": 1,
                                           "maximum": 400,
                                           "nullable": true
+                                        },
+                                        "rafterLong": {
+                                          "type": "number",
+                                          "minimum": 10,
+                                          "maximum": 400
                                         }
                                       },
                                       "required": [
@@ -270033,6 +270400,11 @@
                                           "minimum": 1,
                                           "maximum": 400,
                                           "nullable": true
+                                        },
+                                        "rafterLong": {
+                                          "type": "number",
+                                          "minimum": 10,
+                                          "maximum": 400
                                         }
                                       },
                                       "required": [
@@ -270072,6 +270444,11 @@
                                           "minimum": 1,
                                           "maximum": 400,
                                           "nullable": true
+                                        },
+                                        "rafterLong": {
+                                          "type": "number",
+                                          "minimum": 10,
+                                          "maximum": 400
                                         }
                                       },
                                       "required": [
@@ -270111,6 +270488,11 @@
                                           "minimum": 1,
                                           "maximum": 400,
                                           "nullable": true
+                                        },
+                                        "rafterLong": {
+                                          "type": "number",
+                                          "minimum": 10,
+                                          "maximum": 400
                                         }
                                       },
                                       "required": [
@@ -270150,6 +270532,11 @@
                                           "minimum": 1,
                                           "maximum": 400,
                                           "nullable": true
+                                        },
+                                        "rafterLong": {
+                                          "type": "number",
+                                          "minimum": 10,
+                                          "maximum": 400
                                         }
                                       },
                                       "required": [
@@ -270189,6 +270576,55 @@
                                           "minimum": 1,
                                           "maximum": 400,
                                           "nullable": true
+                                        },
+                                        "rafterLong": {
+                                          "type": "number",
+                                          "minimum": 10,
+                                          "maximum": 400
+                                        }
+                                      },
+                                      "required": [
+                                        "d",
+                                        "long",
+                                        "n",
+                                        "finish",
+                                        "torqueNm"
+                                      ],
+                                      "additionalProperties": true
+                                    },
+                                    "leg_plate": {
+                                      "type": "object",
+                                      "properties": {
+                                        "d": {
+                                          "type": "number"
+                                        },
+                                        "long": {
+                                          "type": "number",
+                                          "minimum": 10,
+                                          "maximum": 400
+                                        },
+                                        "n": {
+                                          "type": "integer",
+                                          "minimum": 1,
+                                          "maximum": 8
+                                        },
+                                        "finish": {
+                                          "type": "string",
+                                          "enum": [
+                                            "ss304",
+                                            "hdg88"
+                                          ]
+                                        },
+                                        "torqueNm": {
+                                          "type": "number",
+                                          "minimum": 1,
+                                          "maximum": 400,
+                                          "nullable": true
+                                        },
+                                        "rafterLong": {
+                                          "type": "number",
+                                          "minimum": 10,
+                                          "maximum": 400
                                         }
                                       },
                                       "required": [
@@ -270202,14 +270638,14 @@
                                     }
                                   },
                                   "required": [
-                                    "leg_plate",
                                     "leg_rafter",
                                     "rafter_purlin",
                                     "brace",
                                     "clamp",
                                     "panel_bolt",
                                     "bar_join",
-                                    "anchor"
+                                    "anchor",
+                                    "leg_plate"
                                   ],
                                   "additionalProperties": true
                                 },
@@ -270818,14 +271254,14 @@
                                           "joint": {
                                             "type": "string",
                                             "enum": [
-                                              "leg_plate",
                                               "leg_rafter",
                                               "rafter_purlin",
                                               "brace",
                                               "clamp",
                                               "panel_bolt",
                                               "bar_join",
-                                              "anchor"
+                                              "anchor",
+                                              "leg_plate"
                                             ]
                                           },
                                           "bolt": {
@@ -270856,6 +271292,11 @@
                                                 "minimum": 1,
                                                 "maximum": 400,
                                                 "nullable": true
+                                              },
+                                              "rafterLong": {
+                                                "type": "number",
+                                                "minimum": 10,
+                                                "maximum": 400
                                               }
                                             },
                                             "required": [
@@ -270909,12 +271350,7 @@
                                         {
                                           "type": "string",
                                           "enum": [
-                                            "none"
-                                          ]
-                                        },
-                                        {
-                                          "type": "string",
-                                          "enum": [
+                                            "none",
                                             "every"
                                           ]
                                         }
@@ -271246,6 +271682,68 @@
                                     "value": {
                                       "type": "number",
                                       "minimum": 0,
+                                      "maximum": 1000
+                                    },
+                                    "setBy": {
+                                      "type": "string",
+                                      "enum": [
+                                        "system",
+                                        "person"
+                                      ]
+                                    },
+                                    "tier": {
+                                      "type": "string",
+                                      "enum": [
+                                        "measured",
+                                        "derived",
+                                        "estimated",
+                                        "assumed"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "value",
+                                    "setBy"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "stubLongMm": {
+                                  "type": "object",
+                                  "properties": {
+                                    "value": {
+                                      "type": "number",
+                                      "minimum": 150,
+                                      "maximum": 1000
+                                    },
+                                    "setBy": {
+                                      "type": "string",
+                                      "enum": [
+                                        "system",
+                                        "person"
+                                      ]
+                                    },
+                                    "tier": {
+                                      "type": "string",
+                                      "enum": [
+                                        "measured",
+                                        "derived",
+                                        "estimated",
+                                        "assumed"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "value",
+                                    "setBy"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "stubWideMm": {
+                                  "type": "object",
+                                  "properties": {
+                                    "value": {
+                                      "type": "number",
+                                      "minimum": 150,
                                       "maximum": 1000
                                     },
                                     "setBy": {
@@ -272167,9 +272665,14 @@
                                   ],
                                   "additionalProperties": true
                                 },
-                                "restraint": {
-                                  "type": "string",
-                                  "format": "uuid"
+                                "wires": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "minItems": 1,
+                                  "maxItems": 19
                                 },
                                 "joins": {
                                   "type": "array",
@@ -272299,6 +272802,12 @@
                             },
                             "maxItems": 99
                           },
+                          "walkLater": {
+                            "type": "boolean",
+                            "enum": [
+                              true
+                            ]
+                          },
                           "pergolas": {
                             "type": "array",
                             "items": {
@@ -272366,6 +272875,28 @@
                               "additionalProperties": true
                             },
                             "maxItems": 50
+                          },
+                          "byEngineer": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "row": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "laid": {
+                                  "type": "string",
+                                  "pattern": "^[0-9a-z]{12}$"
+                                }
+                              },
+                              "required": [
+                                "row",
+                                "laid"
+                              ],
+                              "additionalProperties": true
+                            },
+                            "maxItems": 3000
                           }
                         },
                         "required": [

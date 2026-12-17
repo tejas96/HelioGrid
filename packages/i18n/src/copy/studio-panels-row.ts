@@ -94,6 +94,10 @@ const SHORT_WAY: Readonly<Record<CompassWay, { id: string }>> = {
   north_west: /*i18n*/ { id: 'NW' },
 };
 
+/** "188° S": a bearing with its compass way, as a row's low edge or a floor's fall looks. */
+export const compassFacing = (t: T, degrees: string, way: CompassWay): TranslatedText =>
+  t(ROW.facing, { degrees, way: t(SHORT_WAY[way]) });
+
 export function studioPanelsRowWords(t: T, kindName: (kind: ObjectKind) => TranslatedText) {
   return {
     rowOf: (count: number) => t(ROW.of, { count }),
@@ -122,8 +126,7 @@ export function studioPanelsRowWords(t: T, kindName: (kind: ObjectKind) => Trans
     rowDistanceTitle: t(ROW.distance),
     rowDistanceClose: t(ROW.closeDistance),
     /** "188° S": which way the row's low edge looks. */
-    rowFacing: (degrees: string, way: CompassWay) =>
-      t(ROW.facing, { degrees, way: t(SHORT_WAY[way]) }),
+    rowFacing: (degrees: string, way: CompassWay) => compassFacing(t, degrees, way),
     rowRaise: t(ROW.raise),
     rowNumbers: t(ROW.numbers),
     rowNumbersHeld: (hold: KnownHold | null): TranslatedText =>

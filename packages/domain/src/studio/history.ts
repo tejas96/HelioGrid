@@ -28,6 +28,29 @@ export function historyAfter<State>(history: History<State>, next: State): Histo
   };
 }
 
+/**
+ * Each state of a history as `write` leaves it, in its place — a quiet write that is no step of its own,
+ * so an Undo or a Redo never lands on a state without it. The same history where every state stays.
+ */
+export function historyEveryState<State>(
+  history: History<State>,
+  write: (state: State) => State,
+): History<State> {
+  let changed = false;
+  const each = (state: State) => {
+    const next = write(state);
+    changed ||= next !== state;
+    return next;
+  };
+  const next = {
+    ...history,
+    past: history.past.map(each),
+    present: each(history.present),
+    future: history.future.map(each),
+  };
+  return changed ? next : history;
+}
+
 /** One change back; the same history when there is none. */
 export function historyUndone<State>(history: History<State>): History<State> {
   const previous = history.past.at(-1);

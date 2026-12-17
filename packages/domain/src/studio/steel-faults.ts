@@ -1,7 +1,9 @@
+import { MM_PER_M } from '../format/measurement';
 import { STEEL_SPAN_M } from '../format/steel-ranges';
 import type { KnownHold } from './panel-layout';
 import type { SteelFrame } from './steel';
 import { cutMmOf } from './steel-cuts';
+import { anchorFaults } from './steel-faults-anchors';
 import { feetFaults, openingFaults, railFaults } from './steel-faults-feet';
 import type { SteelCheckInput, SteelFault } from './steel-faults-kinds';
 import {
@@ -30,11 +32,11 @@ export type {
 
 /**
  * The steel's checker (`T-M05-005`): it reads the parts as made and the roofs as they stand, and
- * marks what a person must look at. Where a foot stands it tests with its own reading of the roofs,
- * not the maker's (`steel-faults-feet.ts`). It never marks strength: no word of it says a frame holds.
+ * marks what a person must look at. Where a foot stands, and a bolted foot's anchors in its slab, it
+ * tests with its own reading of the roofs, not the maker's (`steel-faults-feet.ts`,
+ * `steel-faults-anchors.ts`). It never marks strength: no word of it says a frame holds.
  */
 
-const MM = 1_000;
 /** The shortest leg a block or a plate takes: ours, confirm. */
 const LEG_LEAST_M = 0.15;
 /** The holds a tilted frame on legs is made for: their lines, ends and rafters are checked. */
@@ -66,13 +68,18 @@ function pieceFaults(
 ) {
   const { bars, sizes } = input.made;
   const most = {
-    bar: frame.barM.metres - frame.rules.sawRestMm / MM,
+    bar: frame.barM.metres - frame.rules.sawRestMm / MM_PER_M,
     carry: carryOf(frame, input.site.carryM),
   };
   for (let i = row.bars[0]; i < row.bars[1]; i++) {
     if (sizes[barSizeKey(bars, i)] === undefined) continue;
     const leg = barKindOf(bars.kind[i] as number) === 'leg';
-    pieceFault(frame, { row: row.index, bar: i, m: cutMmOf(input.made, i) / MM, leg }, most, out);
+    pieceFault(
+      frame,
+      { row: row.index, bar: i, m: cutMmOf(input.made, i) / MM_PER_M, leg },
+      most,
+      out,
+    );
   }
 }
 
@@ -135,10 +142,11 @@ function tableFaults(
   out: SteelFault[],
 ) {
   const { frame } = ask;
-  // A pergola's posts stand its own span apart, not the frame's bays.
+  // A pergola's purlins span its own bays between beams: past the rule's sag rod span they are marked.
   const pergola = frame.ready === 'pergola' ? frame.pergola : undefined;
-  const span = pergola?.spanM.metres ?? rowSpanOf(ask);
-  const most = frame.limits.spanM ?? span + input.spanSlackM;
+  const most =
+    frame.limits.spanM ??
+    (pergola === undefined ? rowSpanOf(ask) + input.spanSlackM : frame.rules.sagRodM);
   for (const m of row.spans)
     if (m > most + 1e-6) out.push({ kind: 'span', row: row.index, m, most });
   if ((ON_LEGS as ReadonlySet<string>).has(ask.hold) && !readyIn(NO_LEG_LINES, frame.ready)) {
@@ -165,6 +173,7 @@ export function steelFaultsOf(input: SteelCheckInput): SteelFault[] {
     const ask = askFor(input.asks, row);
     if (ask === undefined) continue;
     feetFaults(input.made, input.site, row, ask, out);
+    anchorFaults(input.made, input.site, row, ask, out);
     openingFaults(input.made, input.site, row, ask, out);
     railFaults(input.made, row, out);
     tableFaults(input, row, ask, out);

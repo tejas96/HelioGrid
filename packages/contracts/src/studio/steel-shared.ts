@@ -92,6 +92,7 @@ const boltShape = {
   n: wholeWithin(STEEL_BOLT_COUNT),
   finish: z.enum(BOLT_FINISHES),
   torqueNm: within(STEEL_BOLT_TORQUE_NM).nullable(),
+  rafterLong: within(STEEL_BOLT_LONG_MM).optional(),
 };
 export const steelBoltSchema = z.object(boltShape).passthrough();
 

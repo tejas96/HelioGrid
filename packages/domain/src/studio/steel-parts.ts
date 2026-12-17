@@ -1,0 +1,123 @@
+/**
+ * What Parts names (`T-M05-005`): every part of the steel a yard, a workshop or a site buys, each in
+ * the group it is read under. A part stands as one line for each size it comes in. The civil group's
+ * quantities are priced in the Result step, never here.
+ */
+
+/**
+ * The bars, each code its place in this list. A code never changes once given: a new kind goes at the
+ * end. `long` is a long bar of a sideways row lying on the legs; `rail` a short rail up its tilt;
+ * `cross` a brace front to back on one line; `knee` a walk-under frame's short brace. `roof_rail`,
+ * `short_rail` and `under_rail` are the sloped roofs' (`steel-maker-roof.ts`); `cable` is a cable
+ * frame's line. The steel maker codes them
+ * (`steel-maker-kinds.ts`).
+ */
+export const STEEL_BAR_KINDS = [
+  'leg',
+  'rafter',
+  'purlin',
+  'long',
+  'rail',
+  'brace',
+  'cross',
+  'knee',
+  'beam',
+  'base',
+  'rod',
+  'shield',
+  'roof_rail',
+  'short_rail',
+  'under_rail',
+  'cable',
+  'post',
+] as const;
+export type SteelBarKind = (typeof STEEL_BAR_KINDS)[number];
+
+export const STEEL_PART_GROUPS = ['steel', 'buy', 'feet', 'fixings', 'more', 'civil'] as const;
+export type SteelPartGroup = (typeof STEEL_PART_GROUPS)[number];
+
+/** Each part, by the group it stands in. */
+const PARTS = {
+  steel: [
+    'leg',
+    'rafter',
+    'purlin',
+    'long',
+    'rail',
+    'brace',
+    'cross',
+    'knee',
+    'beam',
+    'base',
+    'post',
+    'roof_rail',
+    'short_rail',
+    'under_rail',
+    'cable',
+    'leg_cleat',
+    'cleat',
+    'joint_plate',
+    'sleeve',
+    'beam_joint',
+    'kit',
+  ],
+  /** Whole stock bars by section, and the pieces longer than a bar, bought at their own length. */
+  buy: ['stock', 'over'],
+  feet: [
+    'plate',
+    'weld',
+    'block',
+    'ballast',
+    'cap',
+    'mat',
+    'j_bolt',
+    'anchor',
+    'cast_plate',
+    'roof_foot',
+    'flashing',
+    'hook',
+    'bracket',
+    'seam_clamp',
+    'screw',
+    'purlin_screw',
+    'j_hook',
+    'coach_screw',
+    'sealing_washer',
+    'epdm_pad',
+    'hanger',
+    'hanger_resin',
+    'line_anchor',
+  ],
+  fixings: [
+    'bolt',
+    'plate_washer',
+    'crush_sleeve',
+    'mid_clamp',
+    'end_clamp',
+    'end_clamp_any',
+    'nylon_washer',
+  ],
+  more: [
+    'shield',
+    'shield_screw',
+    'clip',
+    'earth',
+    'rod',
+    'edge_flashing',
+    'tray',
+    'gutter',
+    'downpipe',
+  ],
+  civil: ['concrete', 'bonding', 'grout', 'shuttering', 'tie_bars'],
+} as const satisfies Readonly<Record<SteelPartGroup, readonly string[]>>;
+
+export type SteelPartName = (typeof PARTS)[SteelPartGroup][number];
+
+export const STEEL_PART_NAMES: readonly SteelPartName[] = STEEL_PART_GROUPS.flatMap(
+  (group) => PARTS[group],
+);
+
+/** The group a part is read under. */
+export const steelPartGroupOf = (part: SteelPartName): SteelPartGroup =>
+  STEEL_PART_GROUPS.find((group) => (PARTS[group] as readonly SteelPartName[]).includes(part)) ??
+  'more';

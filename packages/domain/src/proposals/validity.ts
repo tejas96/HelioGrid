@@ -1,5 +1,5 @@
 import type { RichTextValue } from '../commerce/rich-text';
-import { sameContent } from '../tenancy/settings-page';
+import { sameContent } from '../format/same-content';
 import { PROPOSAL_VALIDITY_DAYS } from './vocabulary';
 
 /**

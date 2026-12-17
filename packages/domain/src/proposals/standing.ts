@@ -1,5 +1,5 @@
 import { allocationVerdict } from '../commerce/tranche-allocation';
-import { sameContent } from '../tenancy/settings-page';
+import { sameContent } from '../format/same-content';
 import { type ComponentCategory, MANDATORY_COMPONENT_CATEGORIES } from './component-category';
 import type { ProposalDealFacts, ProposalFieldSet } from './field-set';
 import { PROPOSAL_STEPS, type ProposalStep, type StepStanding } from './steps';

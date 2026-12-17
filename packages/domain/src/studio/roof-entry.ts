@@ -1,4 +1,4 @@
-import { feetAndInches, metresOfFeetAndInches } from '../format/measurement';
+import { feetAndInches, LENGTH_STEP, metresOfFeetAndInches } from '../format/measurement';
 import type { MeasurementSystem } from '../format/pack';
 import type { SetEdgeTrust, StudioDocument } from './document';
 import { planSizedByLength } from './plan-sizing';
@@ -29,8 +29,6 @@ export interface LengthInHand {
   readonly planRoofs?: readonly number[];
 }
 
-const STEP_M = 0.05;
-const STEP_IN = 0.0254;
 /** The slider runs this share either side of the picture's length; a length past it is typed. */
 export const LENGTH_SLIDE_SHARE = 0.3;
 
@@ -47,7 +45,7 @@ export interface LengthSlide {
  * edge, in steps of 5 cm or an inch; the picture's own length is the mark on the track.
  */
 export function lengthSlide(traced: number, system: MeasurementSystem): LengthSlide {
-  const step = system === 'imperial' ? STEP_IN : STEP_M;
+  const step = LENGTH_STEP[system];
   const onStep = (metres: number) => Math.round(metres / step) * step;
   return {
     min: Math.max(LENGTH_MIN_M, onStep(traced * (1 - LENGTH_SLIDE_SHARE))),
@@ -148,6 +146,29 @@ export function entryMetres(entry: LengthEntry, system: MeasurementSystem): numb
   return read.kind === 'metres' ? read.metres : null;
 }
 
+/** Feet and inches in one box with a space between: `6 9`, `6 9"`. */
+const FEET_SPACE_INCHES = /^(\d+)\s+(\d+(?:\.\d+)?)\s*(?:"|″|in)?$/i;
+/** Metres in one box, its unit typed or not: `1.8`, `1.8 m`. */
+const METRES_TYPED = /^(.*?)\s*m$/i;
+
+/**
+ * A length typed in one box (`T-M05-005`): metres; or in feet `6 9`, `6'9`, `6′ 9″` and
+ * `6.75` alike. A decimal comma is a point. `null` while it holds no length.
+ */
+export function lengthTypedOf(text: string, system: MeasurementSystem): number | null {
+  const typed = asTyped(text.trim());
+  if (typed === '') return null;
+  if (system === 'metric') return plain(METRES_TYPED.exec(typed)?.[1] ?? typed);
+  const spaced = FEET_SPACE_INCHES.exec(typed);
+  const both = spaced ?? FEET_INCHES.exec(typed);
+  if (both !== null) {
+    const read = feetBoxRead(both[1] as string, both[2]);
+    return read.kind === 'metres' ? read.metres : null;
+  }
+  const feet = plain(typed);
+  return feet === null ? null : metresOfFeetAndInches(feet, 0);
+}
+
 /**
  * A length and a width typed in one box, in metres (`13.2x8.6`): the two numbers as their own
  * boxes would hold them; `null` when the box is not two numbers.
@@ -220,7 +241,7 @@ export function steppedEntry(
   system: MeasurementSystem,
 ): LengthEntry | null {
   const now = handMetres(hand, system) ?? tracedLength(hand.base, hand.roof, hand.edge);
-  const metres = now + by * (system === 'imperial' ? STEP_IN : STEP_M);
+  const metres = now + by * LENGTH_STEP[system];
   return metres > 0 ? entryOf(metres, system, hand.entry.measured) : null;
 }
 

@@ -22,6 +22,7 @@ import {
   STEEL_SHEET_MM,
   STEEL_SLAB_MM,
   STEEL_SPAN_M,
+  STEEL_STUB_MM,
   STEEL_THICK_MM,
   STEEL_USE_DAYS,
   STEEL_USE_HOURS,
@@ -90,6 +91,8 @@ const floorShape = {
   cobaMm: layer,
   tileMm: layer,
   soilMm: layer,
+  stubLongMm: setNumber(STEEL_STUB_MM).optional(),
+  stubWideMm: setNumber(STEEL_STUB_MM).optional(),
   fallIn: setNumber(STEEL_FALL_IN).optional(),
   fallTo: z
     .union([z.literal('drains'), z.object({ deg: within(STEEL_WAY_DEG) }).passthrough()])
@@ -169,7 +172,12 @@ const walkShape = {
       toe: z.object({ left: z.boolean(), right: z.boolean() }).passthrough(),
     })
     .passthrough(),
-  restraint: uuidSchema.optional(),
+  // The lifeline along it, one wire a stretch; never empty, absent with no lifeline.
+  wires: z
+    .array(uuidSchema)
+    .nonempty()
+    .max(STEEL_WALK_POINTS_MAX - 1)
+    .optional(),
   joins: z
     .array(
       z

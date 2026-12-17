@@ -168,18 +168,26 @@ export function wallUncheckedOn(input: RoomInput, index: number): boolean {
 export interface WayUp {
   readonly at: GroundPoint;
   readonly from: Quad;
+  /**
+   * How they come: out of a door (a hatch, a stair room's door), up at an edge (a way up a person
+   * marked, outside stairs), or across from a floor of the same height beside it.
+   */
+  readonly by: 'door' | 'edge' | 'floor';
 }
 
 /** Where people come onto the roof. */
-export function waysOnto(input: RoomInput, index: number): readonly WayUp[] {
+export function waysOnto(
+  input: Pick<RoomInput, 'document' | 'facts' | 'worked'>,
+  index: number,
+): readonly WayUp[] {
   const { document, facts, worked } = input;
   const roof = document.roofs[index] as Roof;
   const set = (document.panels?.safety.waysUp ?? [])
     .filter((way) => way.on === roof.id)
-    .map(({ at }): WayUp => ({ at, from: wayUpGround(at) }));
+    .map(({ at }): WayUp => ({ at, from: wayUpGround(at), by: 'edge' }));
   const hatches = objectsOf(document)
     .filter((object) => object.on === roof.id && objectKindOf(object.kind) === 'roof_hatch')
-    .map((object): WayUp => ({ at: object.at, from: thingRing(object, 0) }));
+    .map((object): WayUp => ({ at: object.at, from: thingRing(object, 0), by: 'door' }));
   const stairs = stairsOf(document, worked.edges, facts.clearPathM);
   const room = stairs === null ? undefined : document.roofs[stairs.roof];
   const onto =
@@ -189,9 +197,15 @@ export function waysOnto(input: RoomInput, index: number): readonly WayUp[] {
         ? stairs.roof
         : standsOn(document, room);
   // Out of the stairs a person steps through the door, at the strip's near side.
-  const strip =
+  const strip: WayUp[] =
     stairs !== null && onto === index
-      ? [{ at: quadMiddle(stairs.strip), from: stairs.strip.slice(0, 2) }]
+      ? [
+          {
+            at: quadMiddle(stairs.strip),
+            from: stairs.strip.slice(0, 2),
+            by: stairs.outside ? 'edge' : 'door',
+          },
+        ]
       : [];
   // A floor of the same height beside it is walked across.
   const seams = roof.corners.flatMap((from, side) => {
@@ -200,7 +214,7 @@ export function waysOnto(input: RoomInput, index: number): readonly WayUp[] {
       .filter((edge) => edge.state === 'shared')
       .map((edge): WayUp => {
         const at = between(from, to, (edge.from + edge.to) / 2);
-        return { at, from: [at] };
+        return { at, from: [at], by: 'floor' };
       });
   });
   return [...set, ...hatches, ...strip, ...seams];

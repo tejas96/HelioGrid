@@ -1,0 +1,187 @@
+'use client';
+import type { SiteWeatherWire } from '@heliogrid/contracts';
+import type {
+  CardLine,
+  History,
+  SteelMarketFacts,
+  SteelStepEvent,
+  SteelStepState,
+  SteelTiedWhy,
+  StudioDocument,
+} from '@heliogrid/domain';
+import { useMemo, useState } from 'react';
+import type { PanelsCommit } from './panels-commit';
+import { useSameData } from './same-data';
+import { useStableMoves } from './stable-moves';
+import type { HeatC } from './steel-acts-of';
+import { partActsOf } from './steel-acts-shown';
+import { STANDING } from './steel-card-keys';
+import type { ActedLine } from './steel-change-span';
+import type { RodFoot } from './steel-drawn';
+import { steelInHandOf } from './steel-in-hand';
+import { jointOf } from './steel-joint-bolts';
+import { feetOf } from './steel-joints-of';
+import { steelManyMoves } from './steel-many-moves';
+import { steelPartExtraMoves } from './steel-part-extra-moves';
+import { steelPartPullOf } from './steel-part-pull';
+import { steelRailMoves } from './steel-rail-moves';
+import { steelRailsOf } from './steel-rails-of';
+import { firstRodOf, rodActsOf } from './steel-rod-of';
+import type { SteelStormSaid } from './steel-roofs-view';
+import { steelRowMoves } from './steel-row-moves';
+import { rowSheetOf, rowsListOf, slopeOf } from './steel-rows-of';
+import type { SteelRowsScreen } from './steel-rows-view';
+import { splitOf, steelSplitMoves } from './steel-split-of';
+import type { StepSteels } from './use-steel-made';
+import { weatherFactsOf } from './weather-shown';
+
+/** The coldest night and the hottest air of the site, where its weather says them. */
+export function heatCOf(wire: SiteWeatherWire | null): HeatC | null {
+  const heat = weatherFactsOf(wire).heat;
+  return heat.kind === 'known' && 'highC' in heat.value
+    ? { lowC: heat.value.lowC, highC: heat.value.highC }
+    : null;
+}
+
+/** How far the sea is from the site, km, where its weather says so; `null` farther than it looks or not known. */
+export function seaKmOf(wire: SiteWeatherWire | null): number | null {
+  const sea = weatherFactsOf(wire).sea_km;
+  return sea.kind === 'known' && 'km' in sea.value ? sea.value.km : null;
+}
+
+/** The design's own steel as the maker made it; `null` while the card stands or it is not in. */
+function ownMadeOf(answers: StepSteels['answers'], cardShown: boolean) {
+  const got = cardShown ? undefined : answers.get(STANDING);
+  return got === undefined || got === 'failed' ? null : got.made;
+}
+
+/** What More and the card read of the design: the roof whose fall opens, a rod, the rows and the changed ones. */
+function moreOf(document: StudioDocument | null) {
+  const rows = document?.steel?.rows ?? [];
+  const lead = rows[0]?.row;
+  return {
+    slopeRoof: document?.panels?.rows.find((one) => one.id === lead)?.on ?? null,
+    rod: firstRodOf(document) !== null,
+    rowsCount: rows.length,
+  };
+}
+
+/** The rows of the card's line a hand changed: what *Keep the rows I changed* counts; none with no line. */
+function changedOn(document: StudioDocument | null, line: CardLine | null): number {
+  if (line === null) return 0;
+  const rows = new Set(line.rows);
+  return (document?.steel?.rows ?? []).filter((one) => one.hand !== undefined && rows.has(one.row))
+    .length;
+}
+
+/**
+ * The changes by hand to rows, joints and feet as the Structure step holds them (`T-M05-005`):
+ * each sheet read off the design's
+ * own steel, the row lit in All steel, the rows picked there, and their acts.
+ */
+export function useSteelRows(input: {
+  readonly here: boolean;
+  readonly state: SteelStepState;
+  readonly dispatch: (event: SteelStepEvent) => void;
+  readonly cardShown: boolean;
+  readonly answers: StepSteels['answers'];
+  readonly document: StudioDocument | null;
+  readonly latest: { readonly current: History<StudioDocument> | null };
+  readonly editable: boolean;
+  readonly commit: PanelsCommit;
+  readonly facts: SteelMarketFacts;
+  readonly tied: SteelTiedWhy | null;
+  /** The storm facts a plain start lacks, said on the feet's sheet as on the card. */
+  readonly storm: SteelStormSaid | null;
+  readonly heat: HeatC | null;
+  /** The walkway offer was put off with *Not now*: All steel says so once, at its head. */
+  readonly walksLater: boolean;
+  /** The lightning rods on their roofs' floors: a drag of the open one reads its foot. */
+  readonly rods: readonly RodFoot[];
+  /**
+   * The line the card that changes the steel acts on — the only one, or the one open among several —
+   * whose rows *Keep the rows I changed* counts and acts on; `null` with several and none open.
+   */
+  readonly acted: ActedLine | null;
+}): SteelRowsScreen {
+  const { here, state, document, facts, answers } = input;
+  const [lit, setLit] = useState<number | null>(null);
+  const made = ownMadeOf(answers, input.cardShown);
+  const foot = here ? state.foot : null;
+  const source = useMemo(() => ({ document, made, facts }), [document, made, facts]);
+  const row = useSameData(rowSheetOf(source, foot, foot?.kind === 'row' ? state.picked : null));
+  const joint = useSameData(jointOf(source, foot));
+  const feet = useSameData(feetOf(source, foot, { tied: input.tied, storm: input.storm }));
+  const rows = useSameData(rowsListOf(source, foot, state.picked, lit, input.walksLater));
+  const slope = useSameData(slopeOf(source, foot));
+  const rest = here && foot === null && input.editable && made !== null;
+  const split = useSameData(rest ? splitOf(source, state.notHere) : null);
+  const acts = useSameData(partActsOf(source, foot, input.heat) ?? rodActsOf(document, foot));
+  const rails = useSameData(steelRailsOf(document, made, foot, facts.edgeStrip));
+  const pull = useSameData(input.editable ? steelPartPullOf(source, foot, input.rods) : null);
+  const open =
+    [row, joint, feet, rows, slope, split, rails].some((one) => one !== null) ||
+    foot?.kind === 'rod';
+  const context = {
+    ...{ state, dispatch: input.dispatch, commit: input.commit, editable: input.editable },
+    ...{ light: setLit, cardLine: input.acted?.line.key ?? null },
+  };
+  const sourceNow = () => ({ document: input.latest.current?.present ?? null, made, facts });
+  const moves = useStableMoves({
+    ...steelRowMoves({ ...context, source: sourceNow }),
+    ...steelSplitMoves({ ...context, source: sourceNow }),
+    ...steelManyMoves({ ...context, source: sourceNow }),
+    ...steelPartExtraMoves({ ...context, source: sourceNow }),
+    ...steelRailMoves({ ...context, rails: () => rails, facts }),
+  });
+  const inHand = useMemo(
+    () => steelInHandOf(made, document, foot, state.picked, lit),
+    [made, document, foot, state.picked, lit],
+  );
+  const { slopeRoof, rod, rowsCount } = useSameData(moreOf(document));
+  const cardLine = input.acted?.line ?? null;
+  const changed = useMemo(() => changedOn(document, cardLine), [document, cardLine]);
+  const keep = cardLine === null || !(cardLine.key in state.takeBack);
+  const change = useMemo(
+    () => (foot?.kind === 'card' && rowsCount > 0 ? { changed, keep } : null),
+    [foot?.kind, rowsCount, changed, keep],
+  );
+  return useMemo(
+    () => ({
+      row,
+      joint,
+      feet,
+      rows,
+      slope,
+      split,
+      acts,
+      rails,
+      pull,
+      open,
+      slopeRoof,
+      rod,
+      rowsCount,
+      change,
+      inHand,
+      moves,
+    }),
+    [
+      row,
+      joint,
+      feet,
+      rows,
+      slope,
+      split,
+      acts,
+      rails,
+      pull,
+      open,
+      slopeRoof,
+      rod,
+      rowsCount,
+      change,
+      inHand,
+      moves,
+    ],
+  );
+}

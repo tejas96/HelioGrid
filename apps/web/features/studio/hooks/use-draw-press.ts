@@ -12,7 +12,7 @@ import {
 import type { StudioDrive } from '../components/StudioCameraRig';
 import { pointerScaleAt, pressMoved } from '../snap-reach';
 import { type Finger, replayDown } from './finger-replay';
-import { keyFieldOf } from './key-field';
+import { keyFieldOf, keysOwnedAt } from './key-field';
 import { sightsNear, sightThrough } from './map-sights';
 import { measureKey, useMeasurePress } from './measure-press';
 import { objectsTookTap, useObjectsMiddleAim, withObjectsHover } from './objects-hover';
@@ -31,16 +31,6 @@ function historyKey(
   if (redo && can.redo) moves.redo();
   if (!redo && can.undo) moves.undo();
 }
-
-/**
- * The parts that keep a letter or Delete typed in them: a menu, a list of options, a sheet. A panel
- * marked `data-studio-keys` (Roofs) keeps none: the studio's letters work from inside it.
- */
-const OWN_KEYS = '[role="dialog"], [role="menu"], [role="listbox"], [contenteditable="true"]';
-const keysOwnedAt = (target: EventTarget | null) => {
-  const owner = target instanceof Element ? target.closest(OWN_KEYS) : null;
-  return owner !== null && !owner.hasAttribute('data-studio-keys');
-};
 
 /**
  * The desktop's roof keys, in the Roof step with nothing in hand: R opens or closes Roofs for anyone once a roof
@@ -208,8 +198,9 @@ export function useDrawPress(
     const scale = pointerScaleAt(drive.current, x, y, touch);
     if (!drawing && studio.panels.moves.tapAt(sightThrough(drive, x, y), near(), scale)) return;
     if (!drawing) onTapAt(x, y);
-    // In 3D a tap is the roofs' own (their sheet): the ground under it is not what was tapped.
-    const at = studio.view === 'top' ? groundAt(x, y) : null;
+    // In 3D a tap is the roofs' own (their sheet): the ground under it is not what was tapped. The
+    // Structure step picks no roof in either view (`useMapTap`).
+    const at = studio.view === 'top' && studio.step !== 'structure' ? groundAt(x, y) : null;
     if (at !== null) moves.tap(at, scale);
   };
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {

@@ -1,12 +1,19 @@
+import { MM_PER_M } from '../format/measurement';
 import type { EdgeStripRule, SteelMarketFacts } from '../format/steel-facts';
 import { type GroundBox, type GroundPoint, ringBox } from './ground';
 import type { PanelSize } from './panel-rows';
 import type { PanelRow } from './panels';
-import { type Plane, upOn } from './roof-cuts';
 import type { RoofMaterial, RoofShape } from './roof-material';
 import type { SceneFace } from './roof-scene';
 import { distanceToSegment, pointInside } from './roof-shape';
-import type { STEEL_READY, SteelFloor, SteelFrame, SteelHand, SteelReady } from './steel';
+import type {
+  STEEL_READY,
+  SteelBolt,
+  SteelFloor,
+  SteelFrame,
+  SteelHand,
+  SteelReady,
+} from './steel';
 import type { SteelClash, SteelNote, SteelTable, V3 } from './steel-maker';
 
 /**
@@ -20,8 +27,6 @@ export type P2 = readonly [number, number];
 
 /** A ready frame this release knows by name. */
 export type KnownReady = (typeof STEEL_READY)[number];
-
-const MM = 1_000;
 
 /** What a foot keeps off, seen from above. */
 export interface SteelKeepOff {
@@ -91,6 +96,15 @@ export interface SteelMakerSite extends SteelSite {
   readonly slabDepthShare: number;
   /** How far a clamp may stand off the frame's clamp share where a panel names no clamp range, m. */
   readonly clampSlackM: number;
+  /** A cap cast on a column stub: as high as the pack's block, its J-bolts the block's. */
+  readonly cap: { readonly highMm: number; readonly jBolt: SteelBolt };
+  /** The size of each fixing of a rail's foot on a sloped roof. */
+  readonly fixings: SteelMarketFacts['fixings'];
+  /** How the bolted joints are made, and the sections the steel comes in (an inner sleeve is one). */
+  readonly joints: SteelMarketFacts['joints'];
+  readonly sections: SteelMarketFacts['sections'];
+  /** Anchors' edge distance, hanger bolts, clamps' bolts and the nylon washer near the sea. */
+  readonly fixingSizes: SteelMarketFacts['fixingSizes'];
 }
 
 /** The facts of the market's pack a site takes. */
@@ -99,13 +113,13 @@ export function makerSiteOf(
   pack: SteelMarketFacts,
   freeM: number | null,
 ): SteelMakerSite {
+  const { edgeStrip, sheetRail, fixings, joints, sections, fixingSizes } = pack;
   return {
     ...site,
-    freeM,
-    edgeStrip: pack.edgeStrip,
-    sheetRail: pack.sheetRail,
+    ...{ freeM, edgeStrip, sheetRail, fixings, joints, sections, fixingSizes },
     slabDepthShare: pack.foot.slabDepthShare,
-    clampSlackM: pack.clamp.slackMm / MM,
+    clampSlackM: pack.clamp.slackMm / MM_PER_M,
+    cap: { highMm: pack.foot.block.sizeMm[2], jBolt: { ...pack.bolts.anchor, torqueNm: null } },
   };
 }
 
@@ -131,6 +145,8 @@ export interface SteelBand {
   readonly panelKg: number | null;
   /** The panel's mounting holes apart, along its long side; `null`: not known. */
   readonly holeSpacingM: number | null;
+  /** How tall the panel's frame stands, mm: its end clamps and their bolts; `null`: not known. */
+  readonly frameMm: number | null;
   /**
    * Where a clamp may hold the panel on its clamped edge, metres from its corner, and whether its
    * maker allows clamps on its short side; `null`: not known (rail-less and cable frames ask it first).
@@ -236,15 +252,19 @@ function pastEdge(roof: SteelRoofSite, e: number, n: number, half: number): bool
   return false;
 }
 
-/**
- * Why a foot of half-width `half` (its own half and the clear gap) cannot stand at a point of a
- * roof: the first thing it meets; `null` where it may.
- */
-export function clashAt(roof: SteelRoofSite, at: V3, half: number): SteelClash | null {
+type Clash = Pick<SteelKeepOff, 'why' | 'id'>;
+const EDGE: Clash = { why: 'edge' };
+
+/** What a foot (half-width `half`, its gap in) meets first at a point: a thing by its id, or the edge. */
+export function clashOf(roof: SteelRoofSite, at: V3, half: number): Clash | null {
   const [e, n] = at;
-  for (const off of roof.keepOff) if (keptOff(off, e, n, half)) return off.why;
-  return pastEdge(roof, e, n, half) ? 'edge' : null;
+  for (const off of roof.keepOff) if (keptOff(off, e, n, half)) return off;
+  return pastEdge(roof, e, n, half) ? EDGE : null;
 }
+
+/** Why a foot cannot stand at a point of a roof; `null` where it may. */
+export const clashAt = (roof: SteelRoofSite, at: V3, half: number): SteelClash | null =>
+  clashOf(roof, at, half)?.why ?? null;
 
 /** Upright panels: their long side up the tilt. Sideways panels lie with it along the row. */
 export const isSideways = (band: SteelBand): boolean => band.size.alongM > band.size.upM;
@@ -275,19 +295,4 @@ export function askFor<Ask extends { readonly index: number }>(
 ): Ask | undefined {
   const at = asks[row.index];
   return at?.index === row.index ? at : asks.find((ask) => ask.index === row.index);
-}
-
-/** How far a point stands along the fall's measure: from a drain, or along the way it falls. */
-export function fallOf(fall: Pick<SteelFall, 'down' | 'drains'>, e: number, n: number): number {
-  if (fall.down !== null) return -(e * fall.down[0] + n * fall.down[1]);
-  let near = Number.POSITIVE_INFINITY;
-  for (const [x, y] of fall.drains) near = Math.min(near, Math.hypot(e - x, n - y));
-  return Number.isFinite(near) ? near : 0;
-}
-
-/** The floor's height under a point: the surface, less how far the floor fell to get there. */
-export function floorAt(roof: SteelRoofSite | undefined, deck: Plane, e: number, n: number) {
-  const top = upOn(deck, { east: e, north: n });
-  const fall = roof?.fall;
-  return fall ? top - (fall.top - fallOf(fall, e, n)) * fall.per : top;
 }

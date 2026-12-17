@@ -15,6 +15,8 @@ interface Mark {
   readonly loud: boolean;
   /** The mark shows; a quiet Saved steps away once its moment is over, its words still spoken. */
   readonly shown: boolean;
+  /** Words said at once under the head, never behind a tap: the person can go on; `null`: none. */
+  readonly line: TranslatedText | null;
 }
 
 /**
@@ -30,13 +32,27 @@ function markOf(
   if (editing.kind === 'opening') return null;
   if (editing.kind === 'view-only') {
     const text = editing.editor === null ? words.viewOnly : words.editingNow(editing.editor.name);
-    return { glyph: 'eye', text, tone: 'secondary', loud: true, shown: true };
+    return { glyph: 'eye', text, tone: 'secondary', loud: true, shown: true, line: null };
   }
   switch (saving.kind) {
     case 'saving':
-      return { glyph: 'clock', text: words.saving, tone: 'secondary', loud: false, shown: true };
+      return {
+        glyph: 'clock',
+        text: words.saving,
+        tone: 'secondary',
+        loud: false,
+        shown: true,
+        line: null,
+      };
     case 'offline':
-      return { glyph: 'cloud-off', text: words.offline, tone: 'warning', loud: true, shown: true };
+      return {
+        glyph: 'cloud-off',
+        text: words.offline,
+        tone: 'warning',
+        loud: true,
+        shown: true,
+        line: editing.kind === 'editor' ? words.offlineGoOn : null,
+      };
     case 'failed':
     case 'saved-first':
       return {
@@ -45,9 +61,17 @@ function markOf(
         tone: 'warning',
         loud: true,
         shown: true,
+        line: null,
       };
     default:
-      return { glyph: 'check', text: words.saved, tone: 'success', loud: false, shown: flash };
+      return {
+        glyph: 'check',
+        text: words.saved,
+        tone: 'success',
+        loud: false,
+        shown: flash,
+        line: null,
+      };
   }
 }
 
@@ -119,5 +143,30 @@ export function StudioSaveMark({
         </span>
       )}
     </output>
+  );
+}
+
+/**
+ * The save mark's words, said at once in a line under the head where the person must know them to go
+ * on (`T-M05-005`, `E08`): with no connection every change stays here and the work goes on, and the
+ * words say so instead of waiting behind a tap on the head's cloud. The mark's box already announces the
+ * offline state, so this line is not a second live region. `null` with nothing to say.
+ */
+export function StudioSaveLine({
+  editing,
+  saving,
+  words,
+}: {
+  editing: StudioEditing;
+  saving: StudioSaveState;
+  words: StudioCanvasWords;
+}) {
+  const mark = markOf(editing, saving, false, words);
+  if (mark?.line == null) return null;
+  return (
+    <p className="hg-studio-glass hg-walks-top">
+      <ShellGlyph name={mark.glyph} size="md" tone={mark.tone} />
+      <span>{mark.line}</span>
+    </p>
   );
 }

@@ -1,7 +1,11 @@
 'use client';
-import type { PriceBookActiveWire } from '@heliogrid/contracts';
 import type { Read } from '@heliogrid/domain';
-import { type PriceBookBrowse, usePriceBook, usePriceBookBrowse } from './use-price-book';
+import {
+  type PriceBookActive,
+  type PriceBookBrowse,
+  usePriceBook,
+  usePriceBookBrowse,
+} from './use-price-book';
 import { type PriceBookDraft, usePriceBookDraft } from './use-price-book-draft';
 
 /**
@@ -10,9 +14,9 @@ import { type PriceBookDraft, usePriceBookDraft } from './use-price-book-draft';
  * whole.
  */
 export interface CatalogRates {
-  readonly book: Read<PriceBookActiveWire>;
+  readonly book: Read<PriceBookActive>;
   /** The rate card in force once read: the newest version, or the platform default before the first. */
-  readonly inForce: PriceBookActiveWire | undefined;
+  readonly inForce: PriceBookActive | undefined;
   readonly draft: PriceBookDraft;
   readonly versions: PriceBookBrowse;
   /** The number the version being written takes. */

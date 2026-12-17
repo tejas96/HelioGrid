@@ -1,0 +1,31 @@
+'use client';
+import type { RoofScene, StructureFoot, StudioDocument } from '@heliogrid/domain';
+import { useMemo } from 'react';
+import type { SteelFallDrawn, SteelRodDrawn } from './steel-drawn';
+import { steelFallOf } from './steel-fall-drawn';
+import { steelRodsOf } from './steel-rods-drawn';
+
+const NO_RODS: readonly SteelRodDrawn[] = [];
+const NO_FALL: readonly SteelFallDrawn[] = [];
+
+/**
+ * What the Structure step draws on the roofs' floors besides the steel (`T-M05-005`, `E03`, `E24`): the
+ * lightning rods on their own feet with their earth strips, and the fall arrows; none outside the step.
+ */
+export function useSteelFloorDrawn(
+  here: boolean,
+  document: StudioDocument | null,
+  scene: RoofScene,
+  foot: StructureFoot | null,
+) {
+  const picked = foot?.kind === 'rod' ? foot.id : null;
+  const rods = useMemo(
+    () => (here ? steelRodsOf(document, scene, picked) : NO_RODS),
+    [here, document, scene, picked],
+  );
+  const fall = useMemo(
+    () => (here ? steelFallOf(document, scene) : NO_FALL),
+    [here, document, scene],
+  );
+  return { rods, fall };
+}

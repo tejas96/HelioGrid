@@ -117,13 +117,92 @@ export function stepped(
   return tickNudged(value, direction, ticks, step);
 }
 
+/** Half the knob's width (`Slider.css`, the thumb's 22px): its centre's inset at either end. */
+export const KNOB_HALF_PX = 11;
+
+/**
+ * Where the knob's middle stands for a share of the range, `percent`, along a row: its half width in
+ * from either end, so `fixed` pixels plus `share` of the row's length. A tick, its word and the mark
+ * stand there too.
+ */
+export function knobCentre(percent: number): { readonly fixed: number; readonly share: number } {
+  const share = percent / 100;
+  return { fixed: KNOB_HALF_PX * (1 - 2 * share), share };
+}
+
+/** The knob's middle as a CSS length, for a part laid inside the track's row. */
+export function underKnob(percent: number): string {
+  const { fixed, share } = knobCentre(percent);
+  return `calc(${fixed}px + ${share * 100}%)`;
+}
+
+/** A tick on the track, with its place in percent. */
+export interface TickOnTrack<Tick> {
+  readonly tick: Tick;
+  readonly percent: number;
+}
+
 /** The ticks on the track, each with its place in percent; a tick off the track is left out. */
 export function ticksOnTrack<Tick extends { readonly value: number }>(
   ticks: readonly Tick[] | undefined,
   min: number,
   max: number,
-): { readonly tick: Tick; readonly percent: number }[] {
+): TickOnTrack<Tick>[] {
   return (ticks ?? [])
     .filter((tick) => tick.value >= min && tick.value <= max)
     .map((tick) => ({ tick, percent: fillPercent(tick.value, min, max) }));
+}
+
+/**
+ * Where each tick's word starts on its row, so none touches another or leaves the row: each centred
+ * under its tick where it can; words that would touch move apart as one group, centred where their
+ * ticks are, `gap` kept between two, and the group kept inside the row. `centres` and `widths` in the
+ * ticks' order along the track; a group wider than the row starts at the row's start and runs past
+ * its end, still with no two words touching.
+ */
+export function wordsApart(
+  centres: readonly number[],
+  widths: readonly number[],
+  row: number,
+  gap: number,
+): number[] {
+  /**
+   * Words side by side from `first`: `shift` sums, over its words, the group start that puts each at its
+   * own place; `shift / count` is the start they want on average.
+   */
+  interface Group {
+    readonly first: number;
+    readonly count: number;
+    readonly wide: number;
+    readonly shift: number;
+  }
+  const wide = (i: number) => widths[i] ?? 0;
+  const startOf = ({ count, wide: w, shift }: Group) =>
+    Math.max(0, Math.min(shift / count, row - w));
+  const groups: Group[] = [];
+  centres.forEach((centre, i) => {
+    let group: Group = { first: i, count: 1, wide: wide(i), shift: centre - wide(i) / 2 };
+    for (let before = groups.at(-1); before !== undefined; before = groups.at(-1)) {
+      if (startOf(before) + before.wide + gap <= startOf(group)) break;
+      groups.pop();
+      // Each word of the later group sits that much farther along inside the joined one.
+      const along = before.wide + gap;
+      group = {
+        first: before.first,
+        count: before.count + group.count,
+        wide: along + group.wide,
+        shift: before.shift + group.shift - along * group.count,
+      };
+    }
+    groups.push(group);
+  });
+  const lefts: number[] = [];
+  for (const group of groups) {
+    let at = startOf(group);
+    for (let i = group.first; i < group.first + group.count; i++) {
+      lefts.push(at);
+      at += wide(i) + gap;
+    }
+  }
+  return lefts;
 }

@@ -46,6 +46,9 @@ export interface SteelFloor {
   readonly cobaMm?: SetNumber;
   readonly tileMm?: SetNumber;
   readonly soilMm?: SetNumber;
+  /** The sides of the column stubs a cap is cast on; absent: the start (`steelAskStartsOf`). */
+  readonly stubLongMm?: SetNumber;
+  readonly stubWideMm?: SetNumber;
   /** 1 in N; absent: level. */
   readonly fallIn?: SetNumber;
   /** No drain marked: the person turns an arrow, a compass way clockwise from north. */
@@ -175,8 +178,11 @@ export interface SteelWalk {
     readonly end: WalkEdge;
     readonly toe: { readonly left: boolean; readonly right: boolean };
   };
-  /** The Panels step's lifeline that runs along it, by id. */
-  readonly restraint?: string;
+  /**
+   * The Panels step's lifeline that runs along it: every wire, one a stretch, by id. They move, split
+   * and go with the walkway in the same change; absent, the walkway has no lifeline.
+   */
+  readonly wires?: readonly [string, ...string[]];
   /** A T or a stretch joined to another walkway, metres along this one. */
   readonly joins?: readonly {
     readonly walk: WalkId;

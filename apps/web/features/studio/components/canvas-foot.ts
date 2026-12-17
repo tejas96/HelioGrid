@@ -6,6 +6,9 @@ import {
 } from '@heliogrid/data/react';
 import type { RefObject } from 'react';
 import { sheetCardOf } from './StudioSheetFit';
+import { awayAtFoot } from './StudioSteelAway';
+import { moreAtFoot } from './StudioSteelMore';
+import { walkLineAtFoot } from './StudioSteelWalkLine';
 
 /** The picked thing's sheet is open: it holds the foot as a roof's sheet does (`T-M05-003`). */
 export function objectSheetOpen(studio: StudioScreen): boolean {
@@ -21,7 +24,20 @@ export function studioOpenNow(studio: StudioScreen, phone: boolean) {
     sheetOpen:
       studio.roofSheet !== null || objectSheetOpen(studio) || studio.lidar.scanCard !== null,
     measuring: studio.measure.on,
-    panelsOpen: studio.panels.footOpen || (phone && studio.panels.besideOpen),
+    panelsOpen:
+      studio.panels.footOpen ||
+      (phone && studio.panels.besideOpen) ||
+      // What the Structure step opens at its foot (the card, a sheet) stands in the bar's place, and the
+      // bar hides; so do a phone's More, its walkway rail line, or the note of what changed while away.
+      // A laptop opens More over the bar, which stays.
+      (studio.step === 'structure' &&
+        (studio.steel.footOpen ||
+          moreAtFoot(studio.steel, phone) ||
+          walkLineAtFoot(studio.steel, phone) ||
+          awayAtFoot(studio.steel, phone))) ||
+      // A held question — steel changed by hand, a panel over a walkway, or a leg taken out past the
+      // bay rule — holds the foot in any step (`E33`).
+      studio.steelAsk !== null,
   });
 }
 

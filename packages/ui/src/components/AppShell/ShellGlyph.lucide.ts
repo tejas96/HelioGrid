@@ -3,6 +3,7 @@
  * shakes down to these. Only this pair of files imports an icon package (biome.json).
  */
 export {
+  ActivityIcon,
   ArchiveIcon,
   ArrowDownIcon,
   ArrowRightIcon,
@@ -108,6 +109,7 @@ export {
   ShieldIcon,
   ShoppingCartIcon,
   SlidersHorizontalIcon,
+  SnowflakeIcon,
   SolarPanelIcon,
   SparklesIcon,
   SquareDashedMousePointerIcon,
@@ -116,6 +118,8 @@ export {
   StickyNoteIcon,
   SunIcon,
   TextAlignStartIcon,
+  ThermometerIcon,
+  TornadoIcon,
   TrashIcon,
   TreeDeciduousIcon,
   TrendingDownIcon,
@@ -132,6 +136,7 @@ export {
   UsersRoundIcon,
   UtilityPoleIcon,
   WalletIcon,
+  WavesHorizontalIcon,
   WindIcon,
   WrenchIcon,
   XIcon,

@@ -13,6 +13,7 @@ export type {
 } from './lidar-view';
 export type { LineUpMoves, LineUpScreen } from './line-up-view';
 export type { MeasureDrawn, MeasureMoves, MeasureScreen } from './measure-view';
+export type { ObjectsFeetView } from './objects-feet-view';
 export { objectsEnterOf } from './objects-keys';
 export { objectGapSlide, objectGapTyped, objectNumberTyped } from './objects-lengths';
 export type { FoundCounts, ObjectsNote } from './objects-note-view';
@@ -118,6 +119,96 @@ export type { GroundSpan, HeightLayer } from './site-layer';
 export { useStableMoves } from './stable-moves';
 export type { SteadyStudio, SunlessStudio } from './steady-studio';
 export { STUDIO_HELD_FIELDS, useSteadyStudio, useSunlessStudio } from './steady-studio';
+export { yesButtonOf } from './steel-card-view';
+export type {
+  FloatList,
+  SpotFamily,
+  SteelDrawn,
+  SteelFallDrawn,
+  SteelMarkedDrawn,
+  SteelPartsDrawn,
+  SteelRodDrawn,
+} from './steel-drawn';
+export { STEEL_FALL_ARROW_M } from './steel-drawn';
+export type {
+  EngineerFault,
+  EngineerLookAt,
+  EngineerLooked,
+  EngineerPlace,
+  EngineerScreen,
+  PlaceFact,
+  SteelFollowMoves,
+  SteelFollowScreen,
+} from './steel-follow-view';
+export type {
+  DesignFrameShown,
+  FramesMoves,
+  FramesPage,
+  FramesScreen,
+  FrameTyped,
+  OwnFrameShown,
+} from './steel-frames-view';
+export type { SteelBayAsk, SteelHeldAsk, SteelLostAsk, SteelWalkAsk } from './steel-held';
+export type * from './steel-legs-view';
+export { type SteelLengthTyping, steelLengthTypingOf } from './steel-length-typing';
+export {
+  type SizeLaid,
+  type SizeScreenOf,
+  type SizesScreen,
+  STEEL_MARKS_MOST,
+  steelSizesLaid,
+} from './steel-marks-laid';
+export { steelPlanLaid } from './steel-plan-laid';
+export type { SteelRailsView } from './steel-rails-view';
+export type * from './steel-roofs-view';
+export * from './steel-rows-moves-view';
+export * from './steel-rows-view';
+export {
+  STEEL_PLACES,
+  type SteelBarView,
+  type SteelCardView,
+  type SteelMoves,
+  type SteelPlace,
+  type SteelSaid,
+  type SteelScreen,
+  type SteelShown,
+  type SteelTile,
+} from './steel-screen-view';
+export * from './steel-side-laid';
+export type {
+  SteelNumberView,
+  SteelPartName,
+  SteelPartView,
+  SteelSizeKind,
+  SteelSizeMark,
+  SteelSizeOpens,
+  SteelSizeSaid,
+  SteelSizesMoves,
+  SteelSizesView,
+  WorldPoint,
+} from './steel-sizes-view';
+export type { SteelTapView } from './steel-taps-view';
+export type * from './steel-views-view';
+export { steelWalkTo } from './steel-walk-floor';
+export { railWalksOf, type WalksLine, type WalksSeen } from './steel-walks-line';
+export type {
+  WalkBuilt,
+  WalkCounted,
+  WalkDrawn,
+  WalkEdgeChoice,
+  WalkListed,
+  WalkOfferGroupView,
+  WalkOfferLine,
+  WalkOfferView,
+  WalkOneView,
+  WalkSaidAs,
+  WalkShapeView,
+  WalksDrawn,
+  WalksMoves,
+  WalksOffersView,
+  WalksScreen,
+  WalksSheet,
+} from './steel-walks-view';
 export type { StudioEditing, StudioPicture } from './studio-document-state';
 export type { StudioMoments } from './studio-haptics';
 export { studioHapticOf, studioMomentsOf } from './studio-haptics';
@@ -178,3 +269,23 @@ export {
   widerWantedFor,
 } from './use-sky-ground';
 export { sunChartAxisOf } from './use-sun-bar';
+export { STEEL_MARKS_SETTLE_MS, useViewCalm } from './use-view-calm';
+export {
+  type CodeWindShown,
+  type CycloneShown,
+  type EdgesShown,
+  type HeatShown,
+  type RainShown,
+  type StormsShown,
+  WEATHER_CHIPS,
+  type WeatherChip,
+  type WeatherDrawn,
+  type WeatherFacts,
+  type WeatherFlow,
+  type WeatherMoves,
+  type WeatherRead,
+  type WeatherSaid,
+  type WeatherScreen,
+  type WeatherValue,
+  type WindShown,
+} from './weather-view';

@@ -39,6 +39,11 @@ export interface InputProps {
    * field a refused form names. Leave it unset and the field never takes focus on its own.
    */
   focusRequest?: number;
+  /**
+   * The field holds its whole value selected as it takes focus, so the first key typed replaces it —
+   * a number opened to be typed again. Unset, the caret lands as the platform puts it.
+   */
+  selectOnFocus?: boolean;
   /** error message — inset 1.5px danger ring + text below */
   error?: TranslatedText;
   /**

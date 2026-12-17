@@ -7,7 +7,9 @@ import type { RoofMarksHandle } from '../components/StudioRoofs';
 
 /**
  * A tap on the map that no mark took: the plan's, or a length's, in the top view; in 3D the roof
- * it lands on.
+ * it lands on. In the Structure step a tap no steel, walkway or tap on the floor took is the step's
+ * still, as the Panels and Objects steps keep theirs: a roof's sheet is the Roof step's, and one
+ * opened here would hold the foot with nothing of the step to show or close it.
  */
 export function useMapTap(
   studio: StudioScreen,
@@ -18,16 +20,16 @@ export function useMapTap(
   const { moves, view } = studio;
   return (x: number, y: number) => {
     studio.lidar.moves.why(false);
+    if (studio.step === 'structure') {
+      blurField();
+      return;
+    }
     if (view !== 'top') {
       const at = (heightM: number) => drive.current?.groundAt(x, y, heightM) ?? null;
       const beside = (h: number) => besideAt(x, y, h);
       // With LiDAR on, a tap picks the roof's building for Move; else it opens the roof's sheet.
       (lidarShown(studio) ? studio.lidar.moves.tapAt : moves.tapRoof)(at, beside);
-      // A finger's tap leaves the focus in a box. It goes now, before the new sheet is drawn, so a
-      // number typed there is kept on its own roof; and only after the tap was read, as the
-      // keyboard going moves the scene under the finger.
-      const field = document.activeElement;
-      if (field instanceof HTMLInputElement) field.blur();
+      blurField();
       return;
     }
     const spot = drive.current?.groundAt(x, y, 0) ?? null;
@@ -38,4 +40,14 @@ export function useMapTap(
     if (spot !== null && studio.ownMoves.tapPlan(spot)) return;
     roofMarks.current?.revealAt(x, y);
   };
+}
+
+/**
+ * A finger's tap leaves the focus in a box. It goes now, before a new sheet is drawn, so a number
+ * typed there is kept where it was typed; and only after the tap was read, as the keyboard going
+ * moves the scene under the finger.
+ */
+function blurField() {
+  const field = document.activeElement;
+  if (field instanceof HTMLInputElement) field.blur();
 }

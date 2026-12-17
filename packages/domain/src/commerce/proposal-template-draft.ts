@@ -1,5 +1,5 @@
+import { sameContent } from '../format/same-content';
 import type { CoverPicture } from '../proposals/vocabulary';
-import { sameContent } from '../tenancy/settings-page';
 import type { ProposalTemplateSettings } from './effective-settings';
 import {
   type ProposalCover,

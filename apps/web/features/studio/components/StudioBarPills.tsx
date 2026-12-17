@@ -9,6 +9,7 @@ import { objectsPillOf } from './StudioObjectPill';
 import { StudioPanelsPill } from './StudioPanelsPill';
 import { picturePillOf } from './StudioPicturePills';
 import { StudioPickPill, StudioRowBar } from './StudioRowBar';
+import { StudioSteelBar } from './StudioSteelBar';
 
 interface PillFacts {
   readonly studio: SteadyStudio;
@@ -124,6 +125,8 @@ export function pillOf(
   words: StudioCanvasWords,
   part: FocusParts['bottomBar'],
   phone: boolean,
+  /** Out of the studio, back to the lead's designs, saved. */
+  onLeave: () => void,
 ): ReactNode {
   if (part === 'hidden') return null;
   const pill: Readonly<Record<StepInHand, () => ReactNode>> = {
@@ -151,6 +154,8 @@ export function pillOf(
         <StudioPanelsPill studio={studio} words={words} phone={phone} />
       );
     },
+    // The steel in one line, or what the step says while it has none (`T-M05-005`).
+    structure: () => <StudioSteelBar {...{ studio, words, phone, onLeave }} />,
   };
   return pill[studio.step]() ?? (part === 'main' ? backPillOf(studio, words) : null);
 }

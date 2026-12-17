@@ -1,5 +1,6 @@
 'use client';
 import { type RefObject, useEffect, useInsertionEffect, useRef } from 'react';
+import { focusFor, useKeyLast } from './use-key-last';
 import { usePressAway } from './use-press-away';
 
 /**
@@ -33,6 +34,7 @@ export function useRadioKeys(
   // it is on the screen again (on a phone the tools come back as the panel goes). A press outside
   // that put the focus somewhere keeps it there.
   const was = useRef(open);
+  const keyed = useKeyLast();
   const back = useRef(opener);
   useInsertionEffect(() => {
     back.current = opener;
@@ -44,10 +46,11 @@ export function useRadioKeys(
     const frame = requestAnimationFrame(() => {
       if (document.activeElement !== document.body && document.activeElement !== null) return;
       const at = back.current();
-      (at?.matches('button, [role="button"]') ? at : at?.querySelector('button'))?.focus();
+      const button = at?.matches('button, [role="button"]') ? at : at?.querySelector('button');
+      focusFor(button, keyed.current);
     });
     return () => cancelAnimationFrame(frame);
-  }, [open]);
+  }, [open, keyed]);
   // The newest close, read when a key comes: a studio that draws again keeps the panel as it is.
   const close = () => onClose();
   const closeNow = useRef(close);
@@ -66,7 +69,7 @@ export function useRadioKeys(
     const checked = panel.current?.querySelector<HTMLElement>(
       '[role="radio"][aria-checked="true"]',
     );
-    (checked ?? radios()[0])?.focus();
+    focusFor(checked ?? radios()[0], keyed.current);
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -83,5 +86,5 @@ export function useRadioKeys(
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [open, panel]);
+  }, [open, panel, keyed]);
 }

@@ -182,8 +182,9 @@ export function editingOf(
 }
 
 /**
- * The turn to edit: taken on opening, renewed while open, given back on leaving. A turn that comes
- * free after another person held it reads the design again, as its last editor left it.
+ * The turn to edit: taken on opening, renewed while open, given back on leaving. While another person
+ * holds it, each renewal reads the design again, so the reader sees their changes; a turn that comes
+ * free reads it as its last editor left it.
  */
 /**
  * Whose turn it is after one ask: the reader's, another person's, or no one's on a closed lead,
@@ -223,7 +224,9 @@ export function useEditTurn(
         if (held === 'unknown') again = setTimeout(() => void take(), FIRST_TURN_AGAIN_MS);
         return;
       }
-      if (held === 'theirs' && next.kind === 'mine') void readAgain();
+      // A turn that comes free reads the design as its last editor left it; while another person
+      // holds it, each renewal reads it again, so the reader sees each change (`T-M05-005`).
+      if (held === 'theirs') void readAgain();
       held = next.kind;
       setTurn(next);
     };

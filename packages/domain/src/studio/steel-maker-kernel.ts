@@ -6,6 +6,7 @@
  */
 
 export {
+  edgeStripWidthOf,
   inZones,
   panelInZones,
   panelsInZones,
@@ -29,5 +30,5 @@ export {
 } from './steel-maker-kits';
 export { type PergolaPlan, pergolasOf } from './steel-maker-pergola';
 export { type ClampPoint, raillessSlideOf } from './steel-maker-railless';
-export type { RoofAsked, RoofNone, SteelRoofNote } from './steel-maker-roof-say';
 export { type RoofZonesShown, steelZonesOf } from './steel-maker-zones';
+export type { RoofAsked, RoofNone, SteelRoofNote } from './steel-said';

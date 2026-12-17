@@ -126,6 +126,15 @@ export function StudioStepSwitcher({
           </Button>
         }
       />
+      {/* What waits in the step in hand: the same amber dot the list gives another step (`M23`). */}
+      {here.toCheck > 0 ? (
+        <span
+          className="hg-studio-step-check"
+          data-alone="true"
+          role="img"
+          aria-label={words.panel.toCheck(here.toCheck)}
+        />
+      ) : null}
       {side(after, 'after')}
     </nav>
   );

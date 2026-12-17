@@ -103,6 +103,7 @@ function NumberLine({
               words={sliderWords(t)}
               onInput={(value) => objects.moves.slide(number, value)}
               onCommit={() => objects.moves.keep()}
+              onEnd={objects.moves.dropHeld}
             />
           )}
         </fieldset>

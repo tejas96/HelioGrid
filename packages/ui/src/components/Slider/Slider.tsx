@@ -7,29 +7,25 @@ import type { ShellGlyphName } from '../AppShell/AppShell.types';
 import { ShellGlyph } from '../AppShell/ShellGlyph';
 import { renderProvenance } from '../Provenance';
 import type { SliderProps } from './Slider.types';
+import { SliderTicks } from './SliderTicks';
 import {
   clampToRange,
   fillPercent,
   formatValue,
+  KNOB_HALF_PX,
   markPercent,
   stepped,
   stepperOff,
   ticksOnTrack,
+  underKnob,
   valueAtPoint,
 } from './slider-math';
-import { useHeldValue } from './use-held-value';
+import { useSlide } from './use-slide';
 
 interface WebSliderProps extends SliderProps {
   className?: string;
   style?: CSSProperties;
 }
-
-/** Half the knob's width (`Slider.css`, the thumb's 22px): its centre's inset at either end. */
-const KNOB_HALF_PX = 11;
-
-/** Where the knob's middle stands for a share of the range: a tick, its word and the mark stand there too. */
-const underKnob = (percent: number) =>
-  `calc(${KNOB_HALF_PX}px + (100% - ${2 * KNOB_HALF_PX}px) * ${percent / 100})`;
 
 interface StepButtonProps {
   disabled: boolean;
@@ -54,14 +50,17 @@ function StepButton({ disabled, glyph, label, onPress }: StepButtonProps) {
 }
 
 /**
- * Slider with stepper buttons. The step-wide law (MS3-27): a drag reports live via `onInput` and
- * commits exactly once via `onCommit`, so one drag is one undo entry. A component with a single
+ * Slider with stepper buttons. The step-wide law (MS3-27): a drag reports live via `onInput`,
+ * commits exactly once via `onCommit` and ends via `onEnd` (`useSlide`), so one drag is one undo
+ * entry. A slide that moved nothing commits nothing: a slider the keyboard only passes through (or a
+ * part that opens on it) never saves its value snapped to the step. A component with a single
  * callback forces every studio screen to invent its own debounce, and they diverge.
  */
 export function Slider({
   value = 0,
   onInput,
   onCommit,
+  onEnd,
   min = 0,
   max = 100,
   step = 1,
@@ -87,18 +86,12 @@ export function Slider({
   useFocusRequest(range, focusRequest);
   const autoId = useId();
   const sid = id ?? autoId;
-  const held = useHeldValue(value);
-  const percent = fillPercent(held.shown, min, max);
+  const slide = useSlide({ value, onInput, onCommit, onEnd });
+  const percent = fillPercent(slide.shown, min, max);
   const marked = markPercent(mark, min, max);
-  const shown = formatValue(held.shown, unit, format);
+  const shown = formatValue(slide.shown, unit, format);
 
-  const live = (next: number) => {
-    if (held.hold(next)) onInput?.(clampToRange(next, min, max, step));
-  };
-  const commit = (next: number) => {
-    held.let();
-    onCommit?.(clampToRange(next, min, max, step));
-  };
+  const live = (next: number) => slide.live(clampToRange(next, min, max, step));
   /* The track reads the pointer itself, from its first pixel. A native range waits until a finger
      has travelled the browser's touch slop (about 15px) before it moves, so the knob stood still
      under the finger, then jumped. The input keeps the keyboard, the focus and what is spoken. A
@@ -144,31 +137,25 @@ export function Slider({
   const onDrag = (event: PointerEvent<HTMLDivElement>) => {
     if (pressed.current?.pointer === event.pointerId && sideways(event)) take(event);
   };
+  // The slide ends where it lifted; a tap that never moved jumps there.
   const onLift = (event: PointerEvent<HTMLDivElement>) => {
     if (pressed.current?.pointer !== event.pointerId) return;
-    // A tap that never moved jumps where it lifted.
-    if (!pressed.current.moved) take(event);
+    take(event);
     pressed.current = null;
-    commit(under(event));
+    slide.keep();
   };
-  // A touch the browser took back (a scroll) saves nothing: the given value shows again, and a
-  // caller that showed a held value live is handed the given one back — only when the touch moved
-  // it, so a caller is never sent a value it did not ask for.
+  // A touch the browser took back (a scroll) saves nothing: the given value shows again.
   const onTakenBack = (event: PointerEvent<HTMLDivElement>) => {
-    const press = pressed.current;
-    if (press?.pointer !== event.pointerId) return;
+    if (pressed.current?.pointer !== event.pointerId) return;
     pressed.current = null;
-    if (!press.moved) return;
-    const was = held.shown;
-    held.let();
-    if (was !== value) onInput?.(value);
+    slide.drop();
   };
   const nextOf = (direction: -1 | 1) => stepped(value, direction, { ticks, nudge, min, max, step });
   const press = (direction: -1 | 1) => {
     const next = nextOf(direction);
     if (next === null) return;
     live(next);
-    commit(next);
+    slide.keep();
   };
   const off = (direction: -1 | 1) =>
     stepperOff(direction, value, min, max, disabled) || nextOf(direction) === null;
@@ -243,12 +230,12 @@ export function Slider({
             min={min}
             max={max}
             step={step}
-            value={held.shown}
+            value={slide.shown}
             disabled={disabled}
             aria-valuetext={shown}
             onChange={(event) => live(Number(event.target.value))}
-            onKeyUp={(event) => commit(Number(event.currentTarget.value))}
-            onBlur={(event) => commit(Number(event.currentTarget.value))}
+            onKeyUp={slide.keep}
+            onBlur={slide.keep}
           />
         </div>
         {steppers ? (
@@ -259,19 +246,7 @@ export function Slider({
             onPress={() => press(1)}
           />
         ) : null}
-        {named.length === 0 ? null : (
-          <div className="hg-slider-ticks" aria-hidden="true">
-            {named.map(({ tick, percent: at }) => (
-              <span
-                key={tick.value}
-                className="hg-slider-tick-word"
-                style={{ left: underKnob(at) }}
-              >
-                {tick.label}
-              </span>
-            ))}
-          </div>
-        )}
+        {named.length === 0 ? null : <SliderTicks named={named} />}
       </div>
       {provenanceNode === null ? null : (
         <div className="hg-slider-provenance">{provenanceNode}</div>

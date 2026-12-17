@@ -19,7 +19,9 @@ import {
   formatRoofHeight,
   formatRoofLength,
   formatRoofSlope,
+  formatSteelLength,
   formatTime,
+  formatVolume,
   formatWeekday,
   formatWithUnit,
   IN_FORMATS,
@@ -104,8 +106,12 @@ export interface MarketFormat {
   roofLength: (metres: number, system: MeasurementSystem, traced: boolean) => string;
   /** A roof's height: `3.0 m`, `9 ft 10 in` (`T-M05-002`). */
   roofHeight: (metres: number, system: MeasurementSystem) => string;
-  /** An area held in square metres, whole: `66 m²`, `706 sq ft`. */
-  area: (squareMetres: number, system: MeasurementSystem) => string;
+  /** A length of the steel: `2.05 m`, `6′ 9″` (`T-M05-005`). */
+  steelLength: (metres: number, system: MeasurementSystem) => string;
+  /** An area held in square metres, whole unless `digits` asks for more: `66 m²`, `706 sq ft`. */
+  area: (squareMetres: number, system: MeasurementSystem, digits?: number) => string;
+  /** A volume held in cubic metres, to `digits` places (whole by default): `1.25 m³`, `44.1 cu ft`. */
+  volume: (cubicMetres: number, system: MeasurementSystem, digits?: number) => string;
   /** A roof's slope: `30°`, or `3/12 · 14°` where feet are used (`T-M05-002`). */
   roofSlope: (degrees: number, system: MeasurementSystem) => string;
   /** A day's name in the reader's words, on the pack's zone — `Monday`. */
@@ -155,7 +161,9 @@ export function createFormat(
     length: (metres, system) => formatLength(pack, metres, system),
     roofLength: (metres, system, traced) => formatRoofLength(pack, metres, system, traced),
     roofHeight: (metres, system) => formatRoofHeight(pack, metres, system),
-    area: (squareMetres, system) => formatArea(pack, squareMetres, system),
+    steelLength: (metres, system) => formatSteelLength(pack, metres, system),
+    area: (squareMetres, system, digits) => formatArea(pack, squareMetres, system, digits),
+    volume: (cubicMetres, system, digits) => formatVolume(pack, cubicMetres, system, digits),
     roofSlope: (degrees, system) => formatRoofSlope(pack, degrees, system),
     weekday: (value) => formatWeekday(pack, value, language),
     firstDayOfWeek: pack.firstDayOfWeek,

@@ -1,7 +1,7 @@
 import type { RoofMaterial } from './roof-material';
 import { panelsInZones } from './roof-zones';
 import { dot3, placeOn, type SteelNote, type SteelPieces, UP } from './steel-maker';
-import { clampBolt } from './steel-maker-bars';
+import { clampOn } from './steel-maker-bars';
 import { cableSteel } from './steel-maker-cable';
 import { NOTHING, type TableMade } from './steel-maker-frame';
 import { boltFor, pieceLeastOf } from './steel-maker-hand';
@@ -47,10 +47,18 @@ import { BAR_PAST_M, barMostOf, longRunOf, runsOf } from './steel-maker-run';
  */
 
 /**
- * A foot on a cold-formed purlin takes self-drilling screws, on an angle or a channel a J-hook bolt,
- * on wood a coach screw: how many each foot takes is ours, confirm.
+ * A foot on a cold-formed purlin up to 3 mm takes self-drilling screws, on a thicker one, an angle or a
+ * channel a J-hook bolt round its flange, on wood a coach screw: how many each foot takes is ours,
+ * confirm.
  */
-const PURLIN_SCREWS = { cold: 2, angle: 1, channel: 1, wood: 1 } as const;
+const PURLIN_FIXINGS = {
+  cold: { fixing: 'purlin_screw', screws: 2 },
+  angle: { fixing: 'j_hook', screws: 1 },
+  channel: { fixing: 'j_hook', screws: 1 },
+  wood: { fixing: 'coach_screw', screws: 1 },
+} as const;
+/** A self-drilling screw drills cold-formed steel up to this thick, mm. */
+const SELF_DRILL_MOST_MM = 3;
 
 const none = (notes: SteelNote[]): TableMade => ({ ...NOTHING, notes });
 const said = (notes: SteelNote[], note: SteelNote) => {
@@ -97,12 +105,13 @@ function gridFor(foot: RoofFoot, side: RoofSide, notes: SteelNote[]) {
 /** A foot on a sheet's purlin takes the fixing of the purlin's kind; not known, none is counted. */
 function footOn(material: RoofMaterial, foot: RoofFoot, side: RoofSide, notes: SteelNote[]) {
   if (material !== 'trapezoidal_sheet') return foot;
-  const kind = side.floor?.purlin?.kind;
-  if (kind === undefined) {
+  const purlin = side.floor?.purlin;
+  if (purlin === undefined) {
     said(notes, { kind: 'asks', fact: 'purlin_kind' });
     return foot;
   }
-  return { ...foot, screws: PURLIN_SCREWS[kind] };
+  const thick = purlin.kind === 'cold' && (purlin.mm?.value ?? 0) > SELF_DRILL_MOST_MM;
+  return { ...foot, ...(thick ? PURLIN_FIXINGS.channel : PURLIN_FIXINGS[purlin.kind]) };
 }
 
 /** The quads of a band's panels seen from above, for the edge strip. */
@@ -182,8 +191,8 @@ function runBase(
   const onRibs = shortOnly || SHEETS.has(roof.material);
   const ribWait = onRibs ? ribsAsked(side) : null;
   if (ribWait !== null) said(notes, { kind: 'asks', fact: ribWait });
-  const bolt = (joint: 'clamp' | 'bar_join' | 'rafter_purlin') =>
-    joint === 'clamp' ? clampBolt(pieces, ask) : pieces.boltKey(boltFor(frame, hand, joint));
+  const bolt = (joint: 'bar_join' | 'rafter_purlin') => pieces.boltKey(boltFor(frame, hand, joint));
+  const clamp = clampOn(pieces, ask, { frame: null, pastMm: site.fixingSizes.clampPastMm });
   return {
     pieces,
     ask,
@@ -194,11 +203,12 @@ function runBase(
     footM: frame.rules.railFootM,
     barM: barMostOf(site, ask),
     least: pieceLeastOf(frame),
-    bolts: { clamp: bolt('clamp'), join: bolt('bar_join'), cleat: bolt('rafter_purlin') },
+    bolts: { clamp, join: bolt('bar_join'), cleat: bolt('rafter_purlin') },
     foot: shortOnly ? own : footOn(roof.material, own, side, notes),
     grid: shortOnly ? null : gridFor(own, side, notes),
     ribs: ribsOf(side),
     clampSlackM: site.clampSlackM,
+    clampPastMm: site.fixingSizes.clampPastMm,
     sheetRail: site.sheetRail,
     face,
     notes,
@@ -213,7 +223,9 @@ function bandRails(base: RunBase, roof: SteelRoofSite, band: SteelBand, shortOnl
     return false;
   }
   for (const one of runsOf([band])) {
-    const run: RoofRun = { ...base, band, x0: one.x0, x1: one.x1 };
+    const pastMm = base.clampPastMm;
+    const clamp = clampOn(base.pieces, base.ask, { frame: band, pastMm });
+    const run: RoofRun = { ...base, bolts: { ...base.bolts, clamp }, band, x0: one.x0, x1: one.x1 };
     railsOf(run, shortOnly, roof.shape === 'curved');
     earths(base.pieces, base.ask, band, one.x0, one.x1);
     const long = longRunOf(base.ask.frame, band, one.x0, one.x1);

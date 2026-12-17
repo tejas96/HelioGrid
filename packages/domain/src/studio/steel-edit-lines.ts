@@ -1,0 +1,136 @@
+import type { StudioDocument } from './document';
+import { panelsOf } from './panels-edit';
+import {
+  type LegEnd,
+  type PartId,
+  partIdOf,
+  STEEL_LINES_MAX,
+  type SteelHand,
+  type SteelLine,
+} from './steel';
+import { handWasOf, toMm, withHand } from './steel-edit';
+
+/**
+ * How a hand change of a row's legs reaches the design (`T-M05-005`): the first change of a part on a
+ * line writes ALL lines of its row down, each with an id that never changes, and names the line it
+ * changes by that id ever after. Every act on legs, feet, bolts, braces and beams stands on this one
+ * writer.
+ */
+
+/**
+ * A table's lines as the maker laid them: the panel row that leads it, each line in metres along the
+ * row from its first panel edge, and the id a hand gave each (`null` while none did).
+ */
+export interface SteelRowLines {
+  readonly row: string;
+  readonly lines: readonly number[];
+  readonly ids: readonly (PartId | null)[];
+}
+
+/** A leg of a line: which end of it, and a middle one by its number from the front. */
+export interface LegAt {
+  readonly line: number;
+  readonly end: LegEnd;
+  readonly mid: number;
+}
+
+/** Two lines never stand nearer than this: their blocks would be one. */
+export const LINE_GAP_LEAST_M = 0.1;
+const LETTERS = 26;
+const A = 'a'.charCodeAt(0);
+
+/** The number an id was given as, from 0: the inverse of `partIdOf`. */
+function partNumberOf(id: PartId): number {
+  const [first, second] = [id.charCodeAt(0) - A, id.charCodeAt(1) - A];
+  return id.length === 1 ? first : LETTERS + first * LETTERS + second;
+}
+
+/**
+ * The ids a row gives out next, from the one after its last: the one counter every line, purlin and
+ * post of a row takes its id from, so none is given twice. `null` past the last id there is.
+ */
+export function idsFrom(hand: Pick<SteelHand, 'last'> | undefined): () => PartId | null {
+  let next = hand?.last === undefined ? 0 : partNumberOf(hand.last) + 1;
+  return () => partIdOf(next++);
+}
+
+export type Written = SteelHand & { readonly lines: readonly SteelLine[] };
+
+/** A hand with its lines written has no spacing or ends of its own: a reader refuses both together. */
+function unspaced(hand: Written): Written {
+  if (hand.spanM === undefined && hand.endM === undefined) return hand;
+  const { spanM: _span, endM: _end, ...rest } = hand;
+  return rest;
+}
+
+/**
+ * A row's hand with every leg line written down (`lines`, the maker's, metres along the row): each
+ * with an id from the row's own counter, and its spacing and ends gone, since the lines now say
+ * where every leg stands. A hand that wrote them before keeps its own. `null` past the ids or the
+ * most lines a row holds.
+ */
+export function handWithLines(
+  hand: SteelHand | undefined,
+  was: SteelHand['was'],
+  lines: readonly number[],
+): Written | null {
+  if (hand?.lines !== undefined) return unspaced(hand as Written);
+  if (lines.length === 0 || lines.length > STEEL_LINES_MAX) return null;
+  const give = idsFrom(hand);
+  const written: SteelLine[] = [];
+  for (const at of lines) {
+    const id = give();
+    if (id === null) return null;
+    written.push({ id, at: toMm(at) });
+  }
+  const last = written[written.length - 1]?.id;
+  const kept = { ...(hand ?? { was }), was: hand?.was ?? was, lines: written };
+  return unspaced(last === undefined ? kept : { ...kept, last });
+}
+
+/** The design with one steel row's hand changed; the same where the change gives `null`. */
+export function rowHandChanged(
+  document: StudioDocument,
+  id: string,
+  change: (hand: SteelHand | undefined, was: SteelHand['was']) => SteelHand | null,
+): StudioDocument {
+  const steel = document.steel;
+  const own = steel?.rows.find((one) => one.row === id);
+  const row = panelsOf(document).rows.find((one) => one.id === id);
+  const was = own?.hand?.was ?? (row && handWasOf(row));
+  if (steel === undefined || own === undefined || was === undefined) return document;
+  const next = change(own.hand, was);
+  if (next === null) return document;
+  const rows = steel.rows.map((one) => (one === own ? withHand(one, next) : one));
+  return { ...document, steel: { ...steel, rows } };
+}
+
+/**
+ * The design with a table's lines changed: every line written down first. Where they cannot all be
+ * written (past the most lines or ids a row holds) nothing changes, and `refused` hears of it.
+ */
+export function linesChanged(
+  document: StudioDocument,
+  laid: SteelRowLines,
+  change: (hand: Written) => SteelHand | null,
+  refused?: () => void,
+): StudioDocument {
+  return rowHandChanged(document, laid.row, (hand, was) => {
+    const all = handWithLines(hand, was, laid.lines);
+    if (all === null && laid.lines.length > 0) refused?.();
+    return all === null ? null : change(all);
+  });
+}
+
+/** The line a place of the maker's lines names, in a hand that wrote them all. */
+export const lineIn = (
+  hand: Written,
+  laid: SteelRowLines,
+  index: number,
+): SteelLine | undefined => {
+  const id = laid.ids[index];
+  return id === null || id === undefined ? hand.lines[index] : hand.lines.find((l) => l.id === id);
+};
+
+export const linesSorted = (lines: readonly SteelLine[]): SteelLine[] =>
+  [...lines].sort((a, b) => a.at - b.at);

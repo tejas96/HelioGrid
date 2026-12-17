@@ -21,8 +21,13 @@ import { studioSheetWords } from './studio-sheet';
 import { studioSiteWords } from './studio-site';
 import { studioSizeWords } from './studio-size';
 import { studioStairsWords } from './studio-stairs';
+import { studioSteelWords } from './studio-steel';
 import { STEP_NAME } from './studio-step-names';
 import { studioSunWords } from './studio-sun';
+import { studioWeatherWords } from './studio-weather';
+
+export type { NoteFigures } from './studio-steel-said';
+export { type StudioWeatherWords, studioWeatherWords } from './studio-weather';
 
 type T = Translator['t'];
 
@@ -31,6 +36,7 @@ const CANVAS = {
   saved: /*i18n*/ { id: 'Saved' },
   saving: /*i18n*/ { id: 'Saving' },
   offline: /*i18n*/ { id: 'No connection · not saved' },
+  offlineGoOn: /*i18n*/ { id: 'No connection. Not saved yet, you can go on.' },
   leaveUnsaved: /*i18n*/ {
     id: 'Your last change is not saved yet. If you leave now, it is lost.',
   },
@@ -123,6 +129,7 @@ export function studioCanvasWords(t: T) {
     saved: t(CANVAS.saved),
     saving: t(CANVAS.saving),
     offline: t(CANVAS.offline),
+    offlineGoOn: t(CANVAS.offlineGoOn),
     leaveUnsaved: t(CANVAS.leaveUnsaved),
     failed: t(CANVAS.failed),
     tryAgain: t(CANVAS.tryAgain),
@@ -214,6 +221,10 @@ export function studioCanvasWords(t: T) {
     ...studioMeasureWords(t),
     /** The Panels step's own words. */
     panel: studioPanelsWords(t, objects.objectKind),
+    /** The Structure step's own words. */
+    steel: studioSteelWords(t),
+    /** The Structure step's weather view. */
+    weather: studioWeatherWords(t),
     noScene: t(CANVAS.noScene),
   };
 }

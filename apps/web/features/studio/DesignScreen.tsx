@@ -12,7 +12,7 @@ import {
   useFormat,
   useOwnWidth,
 } from '@heliogrid/ui';
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useLeaveGuard } from '../../lib/leave-guard';
 import { inPhoneWebView, leaveToPhone, siteToPhone } from '../../lib/web-view-host';
 import { StudioCanvas } from './components/StudioCanvas';
@@ -38,7 +38,7 @@ import './studio-material.css';
 import './studio-length.css';
 import './studio-measure.css';
 import './studio-height.css';
-import { workerSiteReaders } from './hooks/use-site-reader';
+import { warmSteelReader, workerSiteReaders } from './hooks/use-site-reader';
 import './studio-sheet.css';
 import './studio-motion.css';
 import './studio-tools.css';
@@ -56,6 +56,24 @@ import './studio-panels-change.css';
 import './studio-panels-many.css';
 import './studio-panels-add.css';
 import './studio-panels-safety.css';
+import './studio-steel.css';
+import './studio-steel-card.css';
+import './studio-steel-change.css';
+import './studio-steel-roofs.css';
+import './studio-steel-taps.css';
+import './studio-steel-bar.css';
+import './studio-steel-bar-phone.css';
+import './studio-steel-marks.css';
+import './studio-steel-field.css';
+import './studio-steel-part.css';
+import './studio-steel-hand.css';
+import './studio-steel-walks.css';
+import './studio-steel-walk-bars.css';
+import './studio-steel-follow.css';
+import './studio-steel-views.css';
+import './studio-steel-figures.css';
+import './studio-weather.css';
+import './studio-weather-facts.css';
 import './studio-rows.css';
 import './studio-row-numbers.css';
 import './studio-touch.css';
@@ -110,6 +128,11 @@ function DesignStudio({
   const moves = useStudioMoves();
   const format = useFormat();
   const studio = useStudioScreen(designId, format.pack);
+  // The steel's worker loads while the panels are laid, so the first steel waits only for its maths.
+  const steelNext = studio.step === 'panels' || studio.step === 'structure';
+  useEffect(() => {
+    if (steelNext) warmSteelReader();
+  }, [steelNext]);
   const frame = useRef<HTMLDivElement>(null);
   const { read } = studio;
   const page = siteDetailsPageWords(t);

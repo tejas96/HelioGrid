@@ -98,7 +98,11 @@ export {
   formatRoofHeight,
   formatRoofLength,
   formatRoofSlope,
+  formatSteelLength,
+  formatVolume,
   formatWithUnit,
+  LENGTH_STEP,
+  MM_PER_M,
   metresOfFeetAndInches,
   PROCUREMENT_SYSTEM,
   resolveMeasurementSystem,
@@ -176,6 +180,7 @@ export {
   type SetbackByEdge,
   type SetbackMeasure,
 } from './roof-facts';
+export { sameContent } from './same-content';
 export {
   type FamilyCoverage,
   isBrandFaceRun,
@@ -195,12 +200,16 @@ export {
 export {
   type EdgeStripRule,
   STEEL_FACT_GROUPS,
+  STEEL_FIXINGS,
   type SteelBoltStart,
   type SteelFactGroup,
+  type SteelFixing,
+  type SteelFixingSize,
   type SteelHeightBand,
   type SteelMarketFacts,
   type SteelSectionFact,
   type SteelTorqueRow,
+  type WalkwayBuild,
   type WalkwayRule,
 } from './steel-facts';
 export { PHASE_COUNT, SUPPLY_PHASES, type SupplyPhase } from './supply-phase';

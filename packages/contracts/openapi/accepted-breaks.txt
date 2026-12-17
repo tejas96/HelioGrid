@@ -1,2 +1,0 @@
-GET /price-book/active added the new `per_kg_steel` enum value to the `rates/items/basis` response property for the response status `200`
-GET /price-book/versions/{id} added the new `per_kg_steel` enum value to the `rates/items/basis` response property for the response status `200`

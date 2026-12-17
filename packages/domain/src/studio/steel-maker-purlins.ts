@@ -1,4 +1,5 @@
 import type { PartId } from './steel';
+import { purlinsUnderTier } from './steel-edit-purlins';
 import type { SteelNote } from './steel-maker';
 import {
   bandWideOf,
@@ -29,22 +30,15 @@ export interface ClampLine {
   readonly tier: number;
 }
 
-/**
- * Where the purlins of one tier hold its panels: under the panel's own holes when it is bolted and
- * stands upright (its holes run along its long side, up the tilt), else between the clamp shares.
- */
-function tierPurlins(ask: SteelRowAsk, band: SteelBand, tier: number): number[] {
-  const { frame } = ask;
-  const low = tierLowOf(band, tier);
-  const { upM } = band.size;
-  const holes = band.holeSpacingM;
-  if (frame.hold === 'bolts' && holes !== null && !isSideways(band) && holes < upM) {
-    return [low + (upM - holes) / 2, low + (upM + holes) / 2];
-  }
-  const share = frame.clampShare.share;
-  const n = frame.purlins;
-  return Array.from({ length: n }, (_, i) => low + upM * (share + ((1 - 2 * share) * i) / (n - 1)));
-}
+/** Where the purlins of one tier hold its panels: the one rule a hand's purlins are written by too. */
+const tierPurlins = (ask: SteelRowAsk, band: SteelBand, tier: number): number[] =>
+  purlinsUnderTier(
+    ask.frame,
+    band.size,
+    band.holeSpacingM,
+    tierLowOf(band, tier),
+    ask.frame.purlins,
+  );
 
 /** The purlins under one tier: a hand's, where it placed them under the tier, else the tier's own. */
 function tierUnder(ask: SteelRowAsk, band: SteelBand, tier: number): number[] {

@@ -17,9 +17,12 @@ export function useKeyboardRoom(frame: RefObject<HTMLDivElement | null>): void {
     if (seen === null || node === null) return;
     const follow = () => {
       // The layout's height, not the window's: on an iPhone the window's shrinks with the keyboard.
-      // Only while a field takes typing: a pinch that zooms the page shrinks what is seen too.
+      // Only while a field takes typing: a pinch that zooms the page shrinks what is seen too. A
+      // keyboard going down after the typing ends still covers the foot: the studio keeps to the part
+      // above it until the page is whole, so its room never changes twice on the way down.
       const typing = document.activeElement?.matches('input, textarea, [contenteditable]') ?? false;
-      const up = typing && document.documentElement.clientHeight - seen.height > KEYBOARD_MIN_PX;
+      const covered = document.documentElement.clientHeight - seen.height > KEYBOARD_MIN_PX;
+      const up = covered && (typing || node.dataset.keyboard === 'true');
       node.dataset.keyboard = String(up);
       node.style.setProperty('--hg-seen-top', `${seen.offsetTop}px`);
       node.style.setProperty('--hg-seen-height', `${seen.height}px`);

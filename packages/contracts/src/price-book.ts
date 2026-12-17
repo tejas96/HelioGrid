@@ -1,10 +1,19 @@
-import { MAX_MARGIN, PRICE_BOOK_RATE_BASES, percentToBasisPoints } from '@heliogrid/domain';
+import {
+  isPriceBookRateBasis,
+  MAX_MARGIN,
+  type OfferedRateBasis,
+  PRICE_BOOK_RATE_BASES,
+  PRICE_BOOK_RATE_BASES_OFFERED,
+  type PriceBookRateBasis,
+  percentToBasisPoints,
+} from '@heliogrid/domain';
 import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
 import { priceSchema } from './catalog';
 import {
   createHeadersSchema,
   currencyCodeSchema,
+  extensibleEnum,
   paginated,
   paginationQuerySchema,
   percentSchema,
@@ -22,7 +31,7 @@ const c = initContract();
  * than a list of names.
  */
 
-/** Every basis a stored rate may have: what a read carries, and a publish sends back as read. */
+/** Every basis a stored rate may have: the closed set the database mirrors. */
 export const priceBookRateBasisSchema = z.enum(PRICE_BOOK_RATE_BASES);
 
 /** A request-size bound on one version's rates; the drawn rates panel holds eleven. */
@@ -41,13 +50,44 @@ const defaultMarginPctSchema = percentSchema.refine((pct) => {
   }
 }, 'a default margin is at most the builder’s highest margin');
 
-/** One rate: the tenant's name for it — one value, as written (`F3-10`) — how it applies, and its amount. */
+/**
+ * One rate: the tenant's name for it — one value, as written (`F3-10`) — how it applies, and its
+ * amount. The basis is a set that grows (`per_kg_steel` came with the studio's steel), so a read
+ * carries it open: a build from this release on leaves a basis a later release added out of every
+ * list (`priceBookRatesSplit`) and sends it back as read. A build from before #528 reads the closed
+ * four and refuses a version holding a steel rate. What keeps it out: the release ships a phone build
+ * made from #528 or later with a version above 1.0, and the api's `MOBILE_MIN_VERSION` (an
+ * environment value) is set to that version before #529 deploys; a web tab from before reloads.
+ */
 export const priceBookRateSchema = z.object({
   name: labelSchema,
-  basis: priceBookRateBasisSchema,
+  basis: extensibleEnum(PRICE_BOOK_RATE_BASES),
   amount: priceSchema,
 });
 export type PriceBookRateWire = z.infer<typeof priceBookRateSchema>;
+/** A rate whose basis this build knows: what a screen lists. */
+export type PriceBookRateKnown = PriceBookRateWire & { readonly basis: PriceBookRateBasis };
+
+declare const UNREAD_RATE: unique symbol;
+/**
+ * A rate read whose basis this build does not know (a later release added it): never shown, and sent
+ * back by a publish exactly as it was read. Only `priceBookRatesSplit` makes one.
+ */
+export type PriceBookRateUnread = PriceBookRateWire & { readonly [UNREAD_RATE]: true };
+
+/** A version's rates parted: those whose basis this build knows, and those it can only send back. */
+export function priceBookRatesSplit(rates: readonly PriceBookRateWire[]): {
+  readonly rates: readonly PriceBookRateKnown[];
+  readonly unread: readonly PriceBookRateUnread[];
+} {
+  const known: PriceBookRateKnown[] = [];
+  const unread: PriceBookRateUnread[] = [];
+  for (const rate of rates) {
+    if (isPriceBookRateBasis(rate.basis)) known.push({ ...rate, basis: rate.basis });
+    else unread.push(rate as PriceBookRateUnread);
+  }
+  return { rates: known, unread };
+}
 
 /** Who published a version, as the version browse names them; an account may hold no name. */
 const publisherSchema = z.object({ id: uuidSchema, name: z.string().nullable() });
@@ -90,17 +130,39 @@ export const priceBookActiveSchema = z.object({
 export type PriceBookActiveWire = z.infer<typeof priceBookActiveSchema>;
 
 /**
+ * A rate as a publish sends it. On the wire its basis is any text, so a page sends back a rate it
+ * could not read; the spec names the bases the api takes now (`PRICE_BOOK_RATE_BASES_OFFERED`), and
+ * the api refuses any other — a 400 at that rate's `basis` that never repeats the text. No length
+ * bound: oasdiff reads a new request bound as breaking, and the closed set refuses any other text.
+ * In a page's hands it is a rate of an offered basis, or one it could not read, as read
+ * (`PriceBookRateSent`).
+ */
+const sentRateSchema = priceBookRateSchema.extend({
+  basis: z.string().openapi({ enum: [...PRICE_BOOK_RATE_BASES_OFFERED] }),
+});
+
+/** A rate a page sends: one of a basis the picker offers, or one it could not read, as read. */
+export type PriceBookRateSent =
+  | (PriceBookRateWire & { readonly basis: OfferedRateBasis })
+  | PriceBookRateUnread;
+
+/**
  * The publish act: the whole rate set, its default margin and the publisher's note. A rate the page
- * did not change goes back as it was read, whatever its basis, so an app a release behind still
- * publishes a version that holds a basis it cannot offer; the api refuses a basis the picker does not
- * offer yet (`PRICE_BOOK_RATE_BASES_OFFERED`), a 400 at that rate's `basis`.
+ * did not change goes back as it was read, whatever its basis — one the page does not know
+ * included —, so an app releases behind still publishes a version that keeps it; the api refuses a
+ * basis the picker does not offer (`PRICE_BOOK_RATE_BASES_OFFERED`) or does not know.
  */
 export const priceBookPublishSchema = z.object({
   note: lineSchema,
   defaultMarginPct: defaultMarginPctSchema,
-  rates: z.array(priceBookRateSchema).max(MAX_RATES_PER_VERSION),
+  rates: z.array(sentRateSchema).max(MAX_RATES_PER_VERSION),
 });
-export type PriceBookPublish = z.infer<typeof priceBookPublishSchema>;
+/** A publish as the api reads it off the wire. */
+export type PriceBookPublishWire = z.infer<typeof priceBookPublishSchema>;
+/** A publish as a page sends it: its rates offered or sent back as read (`PriceBookRateSent`). */
+export type PriceBookPublish = Omit<PriceBookPublishWire, 'rates'> & {
+  rates: PriceBookRateSent[];
+};
 
 const guarded = {
   401: unauthenticatedEnvelope,

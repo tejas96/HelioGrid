@@ -11,9 +11,13 @@ import { DataTable, Pagination } from '../DataTable';
 import { EmptyScene } from '../EmptyScene/EmptyScene';
 import { EmptyState } from '../EmptyState';
 import { LoadingBars } from '../LoadingBars';
-import { useFormat } from '../MarketProvider';
 import { CatalogItemList } from './CatalogItemList';
-import { CATALOG_ROOMY_FROM, CATALOG_WIDE_FROM, catalogRowPending } from './CatalogItems.rows';
+import {
+  CATALOG_ROOMY_FROM,
+  CATALOG_WIDE_FROM,
+  catalogRowPending,
+  rowAmountsOf,
+} from './CatalogItems.rows';
 import type {
   CatalogItemsProps,
   CatalogItemsWords,
@@ -24,6 +28,7 @@ import { wideColumns } from './CatalogItemsColumns';
 import { CatalogItemsControls } from './CatalogItemsControls';
 import { CatalogRowActs } from './CatalogRowActs';
 import { CatalogStripBar } from './CatalogStrip';
+import { useCatalogFormats } from './use-catalog-formats';
 import { useLoadMore } from './use-load-more';
 import './CatalogItems.css';
 
@@ -172,12 +177,13 @@ function CatalogList(
   props: CatalogItemsProps & { wide: boolean; roomy: boolean; focusAfter: FocusAfter },
 ) {
   const { words, wide, administers } = props;
-  const format = useFormat();
+  const formats = useCatalogFormats();
+  const prices = rowAmountsOf(props.rows);
   const facts = {
     words,
     schemes: props.schemes,
     administers,
-    money: (amount: string) => format.money(amount),
+    money: (amount: string) => formats.money(amount, prices),
   };
   const foot = (
     <>

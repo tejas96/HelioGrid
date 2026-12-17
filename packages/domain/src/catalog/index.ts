@@ -142,13 +142,20 @@ export {
   optionalFolded,
   optionalPathsOf,
 } from './item-draft';
-export type { OfferedRateBasis, PriceBookRateBasis } from './price-book';
+export type {
+  OfferedRateBasis,
+  PriceBookPublishProblem,
+  PriceBookRateBasis,
+} from './price-book';
 export {
   isOfferedRateBasis,
+  isPriceBookRateBasis,
   MAX_MARGIN,
   PLATFORM_DEFAULT_MARGIN,
   PRICE_BOOK_RATE_BASES,
   PRICE_BOOK_RATE_BASES_OFFERED,
+  RATE_BASIS_START,
+  rateBasesOfferedBeside,
   STEEL_RATE_BASIS,
 } from './price-book';
 export type {

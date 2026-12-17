@@ -6,11 +6,13 @@ import {
   isBoltSize,
   STEEL_COATS,
   STEEL_JOINTS,
+  STEEL_KEPT_JOINTS,
   STEEL_MATS,
   STEEL_SHAPES,
   type SteelBoltStart,
   type SteelCoat,
   type SteelJoint,
+  type SteelKeptJoint,
   type SteelMat,
   type SteelRules,
   type SteelSection,
@@ -54,6 +56,10 @@ export type SteelReady = Stored<(typeof STEEL_READY)[number]>;
 export const STEEL_HOLDS = ['clamps', 'bolts'] as const;
 export type SteelHold = (typeof STEEL_HOLDS)[number];
 
+/** A word for every brace of a row at once: none, or one in every bay. */
+export const STEEL_BRACES_WORDS = ['none', 'every'] as const;
+export type SteelBracesWord = (typeof STEEL_BRACES_WORDS)[number];
+
 /** The parts a frame names a size for. */
 export const STEEL_FRAME_PARTS = ['leg', 'rafter', 'purlin', 'brace', 'rail'] as const;
 export type SteelFramePart = (typeof STEEL_FRAME_PARTS)[number];
@@ -70,10 +76,12 @@ export {
   isBoltSize,
   STEEL_COATS,
   STEEL_JOINTS,
+  STEEL_KEPT_JOINTS,
   STEEL_MATS,
   STEEL_SHAPES,
   type SteelCoat,
   type SteelJoint,
+  type SteelKeptJoint,
   type SteelMat,
   type SteelRules,
   type SteelSection,
@@ -99,13 +107,33 @@ export interface SteelBolt extends SteelBoltStart {
    * value".
    */
   readonly torqueNm: number | null;
+  /**
+   * Leg to rafter only: the least length for the bolts through the cleat plate and the rafter, mm;
+   * `long` is then the least through the plate and the leg. Absent: `long` for both, as a release
+   * before it wrote and reads them; the joint sheet writes it with every leg to rafter bolt.
+   */
+  readonly rafterLong?: number;
 }
 
+/** A leg to rafter bolt's least length through the plate and the rafter: `long` where none is written. */
+export const rafterLongOf = (bolt: Pick<SteelBolt, 'long' | 'rafterLong'>): number =>
+  bolt.rafterLong ?? bolt.long;
+
 /**
- * tied: a block tied into the slab with bars; raised: a garden block that rises above the soil. Read
- * as an open name: a ground mount brings its own.
+ * tied: a block tied into the slab with bars; raised: a garden block that rises above the soil; cap: a
+ * cap cast on a column stub, made by the maker where a stub stands near a foot. Read as an open name: a
+ * ground mount brings its own.
  */
-export const FOOT_KINDS = ['block', 'tied', 'bolt', 'raised', 'pile', 'mat', 'roof'] as const;
+export const FOOT_KINDS = [
+  'block',
+  'tied',
+  'bolt',
+  'raised',
+  'pile',
+  'mat',
+  'roof',
+  'cap',
+] as const;
 export type FootKind = Stored<(typeof FOOT_KINDS)[number]>;
 
 export interface SteelFoot {
@@ -235,6 +263,11 @@ export interface SteelFrame {
   readonly endM?: SetMetres;
   /** Purlins under one tier of panels. */
   readonly purlins: SteelPurlinCount;
+  /**
+   * *All rows* said of the braces: none, or in every bay; absent, the maker's own rule. A row's own
+   * word wins over it.
+   */
+  readonly braces?: SteelBracesWord;
   /** Where the purlins hold the panel, as a share of its length. */
   readonly clampShare: SetShare;
   /**
@@ -248,7 +281,7 @@ export interface SteelFrame {
   /** Rail support spacing in the middle and in the edge strip; `edgeM` `null`: the same everywhere. */
   readonly rail: { readonly everyM: SetMetres; readonly edgeM: SetMetres | null } | null;
   readonly slots: SteelSlots;
-  readonly bolts: Readonly<Record<SteelJoint, SteelBolt>>;
+  readonly bolts: Readonly<Record<SteelKeptJoint, SteelBolt>>;
   readonly rules: SteelRules;
   readonly coat: SteelCoat;
   readonly zincUm: number | null;

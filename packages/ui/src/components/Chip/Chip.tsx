@@ -26,7 +26,7 @@ interface WebBadgeProps extends BadgeProps {
  */
 export function Chip({
   children,
-  active = false,
+  active: on,
   count,
   onClick,
   dot = false,
@@ -37,6 +37,7 @@ export function Chip({
   className,
   style,
 }: WebChipProps) {
+  const active = on ?? false;
   const lead = glyph !== undefined || (leading !== undefined && leading !== null);
   const pill = (
     <span
@@ -61,7 +62,12 @@ export function Chip({
   /* The target is the outer rectangle and the pill is the inner one. Pressable owns the 44px
      floor; the class only takes the extra height back as negative margin so no row grows. */
   return (
-    <Pressable className={`hg-chip-target hg-chip-target--${density}`} onPress={onClick}>
+    <Pressable
+      className={`hg-chip-target hg-chip-target--${density}`}
+      // A chip given `active` is a switch: it says whether it is on.
+      {...(on === undefined ? {} : { accessibilityState: { selected: on } })}
+      onPress={onClick}
+    >
       {pill}
     </Pressable>
   );

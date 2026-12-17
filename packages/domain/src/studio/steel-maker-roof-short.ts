@@ -1,3 +1,4 @@
+import { MM_PER_M } from '../format/measurement';
 import { placeOn, sizeH, type V3 } from './steel-maker';
 import { jointClamp } from './steel-maker-bars';
 import { isSideways, pitchOf, tierLowOf } from './steel-maker-input';
@@ -19,13 +20,12 @@ import { gridOnPath, onRoof, pathAlong } from './steel-maker-roof-site';
  * curved roof takes short rails only, so no bar is bent, each on two crest brackets into its purlins.
  */
 
-const MM = 1_000;
 /** A short rail passes each rib it is screwed to by this much. */
 const RIB_PAST_M = 0.05;
 
 /** Where a short rail at a place stands along the row, how long it is, and the two places it is screwed. */
 function placed(run: RoofRun, x: number, s: number) {
-  const least = run.sheetRail.shortMm / MM;
+  const least = run.sheetRail.shortMm / MM_PER_M;
   const plain = { mid: x, long: least, at: [x - least / 3, x + least / 3] };
   if (run.ribs === null) return plain;
   const near = gridOnPath(run.side, run.ribs, pathAlong(run.table, s, 0), run.side.along, [

@@ -281,10 +281,11 @@
   min-height: 0;
 }
 
-/* A worded button stands as high as the round tools beside it. */
+/* A worded button stands as high as the round tools beside it, or as tall as a part asks for its own
+   acts (`--hg-studio-act`, a whole finger on a phone's Structure foot), with no rule to out-weigh. */
 .hg-studio .hg-button:is([data-size="sm"], [data-size="md"]) {
   position: relative;
-  block-size: var(--studio-tool);
+  block-size: var(--hg-studio-act, var(--studio-tool));
   min-height: 0;
 }
 

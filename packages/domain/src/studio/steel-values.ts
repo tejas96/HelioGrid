@@ -152,6 +152,8 @@ export const STEEL_RAIL_EVERY_M: SteelRange = { min: 0.3, max: 3 };
 export const STEEL_SLAB_MM: SteelRange = { min: 50, max: 600 };
 /** A coba, tile or soil layer over the slab. */
 export const STEEL_LAYER_MM: SteelRange = { min: 0, max: 1_000 };
+/** A column stub's sides, as a cap is cast on it. */
+export const STEEL_STUB_MM: SteelRange = { min: 150, max: 1_000 };
 export const STEEL_RIB_WIDE_MM: SteelRange = { min: 10, max: 150 };
 export const STEEL_RIB_M: SteelRange = { min: 0.1, max: 1 };
 export const STEEL_SHEET_MM: SteelRange = { min: 0.2, max: 3 };
@@ -159,6 +161,10 @@ export const STEEL_LAP_EVERY_M: SteelRange = { min: 0.5, max: 2 };
 /** A panel's clamp range from its corner, and the spacing of its mounting holes. */
 export const STEEL_CLAMP_MM: SteelRange = { min: 0, max: 3_000 };
 export const STEEL_HOLE_SPACING_MM: SteelRange = { min: 200, max: 2_500 };
+/** How tall a panel's frame stands, from its datasheet: its end clamps and their bolts (ours, confirm). */
+export const STEEL_PANEL_FRAME_MM: SteelRange = { min: 15, max: 80 };
+/** The frame height the question shows before an answer: 35 mm, a usual frame (ours, confirm). */
+export const STEEL_PANEL_FRAME_START_MM = 35;
 export const STEEL_WALK_HEIGHT_M: SteelRange = { min: 0, max: 8 };
 
 /** The longest panel side with its gap: a row's length and a rafter's are counted in it. */

@@ -9,6 +9,7 @@ import {
   FrontSide,
   type Material,
   type MeshBasicMaterial,
+  type MeshStandardMaterial,
   RepeatWrapping,
   SRGBColorSpace,
   type Texture,
@@ -23,6 +24,7 @@ import {
   type RoofGeometries,
   roofGeometries,
 } from './roof-dressed-mesh';
+import { type SteelBoxes, useSteelSeen, wallsSeeThrough } from './steel-see-through';
 import { castDepthOf } from './sun-shadow-filter';
 
 /**
@@ -166,6 +168,7 @@ export function StudioRoofLooks({
   photo,
   keep = () => undefined,
   fades = false,
+  steel = null,
 }: {
   model: RoofGeometries;
   palette: ThemePalette;
@@ -175,6 +178,8 @@ export function StudioRoofLooks({
   keep?: (material: Material | null) => void;
   /** The meshes fade in or out: their materials take an opacity. */
   fades?: boolean;
+  /** The Structure step's steel on each roof: a parapet before it lets it through; `null` elsewhere. */
+  steel?: SteelBoxes | null;
 }) {
   const families = useMemo(() => model.looks.map((look) => look.family), [model]);
   const depth = useMemo(() => castDepthOf(), []);
@@ -189,13 +194,21 @@ export function StudioRoofLooks({
     },
     [keep, tinted],
   );
+  const seen = useSteelSeen(model, steel);
+  const wallsRef = useCallback(
+    (material: MeshStandardMaterial | null) => {
+      keep(material);
+      wallsSeeThrough(material, seen);
+    },
+    [keep, seen],
+  );
   return (
     <>
       {/* A wall casts from its sunny side too: from its far side alone, as three.js would, the foot
           of a wall that stands almost along the sun is lit in steps. */}
       <mesh geometry={model.walls} customDepthMaterial={depth} castShadow receiveShadow>
         <meshStandardMaterial
-          ref={keep}
+          ref={wallsRef}
           color={palette['scene-wall']}
           roughness={PLASTER_ROUGHNESS}
           shadowSide={DoubleSide}

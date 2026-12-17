@@ -70,6 +70,11 @@ export function VersionEdit(props: CatalogVersionEdit) {
           ))}
         </View>
       ))}
+      {props.unread > 0 ? (
+        <Text variant="body-sm" color="secondary">
+          {words.unread(props.unread)}
+        </Text>
+      ) : null}
       {props.problem === null ? null : (
         <Text variant="body-sm" color="danger" live>
           {props.problem}

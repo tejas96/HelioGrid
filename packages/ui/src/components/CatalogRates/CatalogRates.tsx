@@ -8,11 +8,11 @@ import { RetryButton } from '../Button/RetryButton';
 import { Card } from '../Card';
 import { CATALOG_WIDE_FROM } from '../CatalogItems/CatalogItems.rows';
 import { CatalogStripBar } from '../CatalogItems/CatalogStrip';
+import { useCatalogFormats } from '../CatalogItems/use-catalog-formats';
 import { Badge, Chip } from '../Chip';
 import { DataTable } from '../DataTable';
 import { EmptyState } from '../EmptyState';
 import { LoadingBars } from '../LoadingBars';
-import { useFormat } from '../MarketProvider';
 import { SearchField } from '../SearchField';
 import { basesToggled, matchingRates, RATE_BASIS_TONE, ratesByBasis } from './CatalogRates.logic';
 import type { CatalogRate, CatalogRatesProps, CatalogRatesWords } from './CatalogRates.types';
@@ -60,7 +60,12 @@ function RatesReady({ props, wide }: { props: CatalogRatesProps; wide: boolean }
   return (
     <>
       <CatalogStripBar strip={props.strip} />
-      {props.rates.length === 0 ? (
+      {props.unread > 0 ? (
+        <Text variant="body-sm" color="secondary">
+          {words.unread(props.unread)}
+        </Text>
+      ) : null}
+      {props.rates.length === 0 && props.unread > 0 ? null : props.rates.length === 0 ? (
         <EmptyState
           glow={false}
           scene="settle"
@@ -145,36 +150,44 @@ export function RateGroups({
   rates: readonly CatalogRate[];
   bases: Readonly<Record<PriceBookRateBasis, string>>;
 }) {
-  const format = useFormat();
   return (
     <div className="hg-cat-rate-groups">
       {ratesByBasis(rates).map((group) => (
-        <section key={group.basis} className="hg-cat-rate-group" aria-label={bases[group.basis]}>
-          <span className="hg-cat-rate-group-head">
-            <Text as="span" variant="overline" color="secondary">
-              {bases[group.basis]}
-            </Text>
-            <Text as="span" variant="caption" color="secondary">
-              {String(group.rates.length)}
-            </Text>
-          </span>
-          <Card density="functional">
-            <ul className="hg-cat-rate-rows">
-              {group.rates.map((rate) => (
-                <li key={rate.key} className="hg-cat-rate-row">
-                  <Text as="span" variant="body-sm">
-                    {rate.name}
-                  </Text>
-                  <Text as="span" variant="mono" bold>
-                    {format.money(rate.amount)}
-                  </Text>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        </section>
+        <RateGroup key={group.basis} rates={group.rates} name={bases[group.basis]} />
       ))}
     </div>
+  );
+}
+
+/** One way of charging: its word and count over its tile; its amounts share one form. */
+function RateGroup({ rates, name }: { rates: readonly CatalogRate[]; name: string }) {
+  const formats = useCatalogFormats();
+  const amounts = rates.map((rate) => rate.amount);
+  return (
+    <section className="hg-cat-rate-group" aria-label={name}>
+      <span className="hg-cat-rate-group-head">
+        <Text as="span" variant="overline" color="secondary">
+          {name}
+        </Text>
+        <Text as="span" variant="caption" color="secondary">
+          {String(rates.length)}
+        </Text>
+      </span>
+      <Card density="functional">
+        <ul className="hg-cat-rate-rows">
+          {rates.map((rate) => (
+            <li key={rate.key} className="hg-cat-rate-row">
+              <Text as="span" variant="body-sm">
+                {rate.name}
+              </Text>
+              <Text as="span" variant="mono" bold>
+                {formats.money(rate.amount, amounts)}
+              </Text>
+            </li>
+          ))}
+        </ul>
+      </Card>
+    </section>
   );
 }
 
@@ -188,7 +201,8 @@ function RatesTable({
   rates: readonly CatalogRate[];
   words: CatalogRatesWords;
 }) {
-  const format = useFormat();
+  const formats = useCatalogFormats();
+  const amounts = rates.map((rate) => rate.amount);
   return (
     <DataTable<CatalogRate>
       {...words.table}
@@ -217,7 +231,7 @@ function RatesTable({
           numeric: true,
           render: (rate) => (
             <Text as="span" variant="mono" bold>
-              {format.money(rate.amount)}
+              {formats.money(rate.amount, amounts)}
             </Text>
           ),
         },

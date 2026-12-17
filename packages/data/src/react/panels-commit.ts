@@ -1,32 +1,60 @@
-import { type History, historyAfter, panelsReadable, type StudioDocument } from '@heliogrid/domain';
+import {
+  type History,
+  historyAfter,
+  panelsReadable,
+  type StudioDocument,
+  steelReadable,
+} from '@heliogrid/domain';
+import type { SteelBayQuestion } from './steel-held';
 
-/** One change of the design; `false` where it was refused: a reader, the save's size, a limit. */
-export type PanelsCommit = (make: (now: StudioDocument) => StudioDocument | null) => boolean;
+/**
+ * One change of the design; `false` where nothing was written: refused (a reader, the save's size, a
+ * limit, a question still waiting) or nothing to do. `make` gives the design after it: `null` refuses it
+ * as past a limit, and only then does the person hear the design is full; with nothing to do it gives
+ * the design as it is, and nothing is said. `asks`: a question the step asks
+ * of the change itself — it is shown, and saved only with its answer (`steel-held.ts`).
+ */
+export type PanelsCommit = (
+  make: (now: StudioDocument) => StudioDocument | null,
+  asks?: SteelBayQuestion,
+) => boolean;
 
-/** The panels as a person sees them: who set a number changes nothing on the screen. */
-const seen = ({ panels }: StudioDocument): string =>
-  JSON.stringify(panels ?? null, (key, value) => (key === 'setBy' ? undefined : value));
+/** A person's change of the whole design, with the question the step asks of it itself, if any. */
+export type DesignChange = (next: History<StudioDocument>, asks?: SteelBayQuestion) => boolean;
 
-/** Only the panels were made anew, and they are what they were: a slider moved and put back. */
-const sameSeen = (was: StudioDocument, next: StudioDocument): boolean =>
+/** The part of the design a step changes: the Panels step's panels, the Structure step's steel. */
+type StepPart = 'panels' | 'steel';
+
+/** The part as a person sees it: who set a number changes nothing on the screen. */
+const seen = (document: StudioDocument, part: StepPart): string =>
+  JSON.stringify(document[part] ?? null, (key, value) => (key === 'setBy' ? undefined : value));
+
+/** Only the part was made anew, and it is what it was: a slider moved and put back. */
+const sameSeen = (was: StudioDocument, next: StudioDocument, part: StepPart): boolean =>
   (Object.keys(next) as (keyof StudioDocument)[]).every(
-    (key) => key === 'panels' || was[key] === next[key],
-  ) && seen(was) === seen(next);
+    (key) => key === part || was[key] === next[key],
+  ) && seen(was, part) === seen(next, part);
 
-/** Each yes, each release of a hand is one change, one Undo step (`T-M05-004`). */
+/**
+ * Each yes, each release of a hand is one change, one Undo step (`T-M05-004`, `T-M05-005`): the
+ * Panels step's, and with `part` the Structure step's.
+ */
 export const panelsCommitOf =
-  (context: {
-    readonly latest: { readonly current: History<StudioDocument> | null };
-    readonly change: (next: History<StudioDocument>) => boolean;
-    /** A change past a limit of the design: it is full. */
-    readonly setFull: (full: boolean) => void;
-  }): PanelsCommit =>
-  (make) => {
+  (
+    context: {
+      readonly latest: { readonly current: History<StudioDocument> | null };
+      readonly change: DesignChange;
+      /** A change past a limit of the design: it is full. */
+      readonly setFull: (full: boolean) => void;
+    },
+    part: StepPart = 'panels',
+  ): PanelsCommit =>
+  (make, asks) => {
     const at = context.latest.current;
     if (at === null) return false;
     const made = make(at.present);
-    const next = made !== null && panelsReadable(made) ? made : null;
+    const next = made !== null && panelsReadable(made) && steelReadable(made) ? made : null;
     context.setFull(next === null);
     if (next === null || next === at.present) return false;
-    return sameSeen(at.present, next) || context.change(historyAfter(at, next));
+    return sameSeen(at.present, next, part) || context.change(historyAfter(at, next), asks);
   };

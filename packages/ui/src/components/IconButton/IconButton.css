@@ -52,16 +52,20 @@
   box-shadow: var(--control-edge);
 }
 
-.hg-icon-button[data-variant="surface"]:hover:not(:disabled):not([aria-disabled="true"]) {
-  /* Hover lifts it a step. */
-  box-shadow:
-    inset 0 1px 0 var(--glass-edge),
-    0 0 0 1px var(--line-strong),
-    var(--e2);
-}
+/* Hover only where a pointer hovers: a touch screen keeps `:hover` on the last button tapped, which
+   left a grey disc on it after the tap. */
+@media (hover: hover) {
+  .hg-icon-button[data-variant="surface"]:hover:not(:disabled):not([aria-disabled="true"]) {
+    /* Hover lifts it a step. */
+    box-shadow:
+      inset 0 1px 0 var(--glass-edge),
+      0 0 0 1px var(--line-strong),
+      var(--e2);
+  }
 
-.hg-icon-button[data-variant="ghost"]:hover:not(:disabled):not([aria-disabled="true"]) {
-  background: var(--neutral-bg);
+  .hg-icon-button[data-variant="ghost"]:hover:not(:disabled):not([aria-disabled="true"]) {
+    background: var(--neutral-bg);
+  }
 }
 
 .hg-icon-button:active:not(:disabled):not([aria-disabled="true"]) {
@@ -76,6 +80,13 @@
   color: var(--text-disabled);
   box-shadow: none;
   cursor: not-allowed;
+}
+
+/* A ghost circle has no disc: off, it stays bare and only its glyph greys, so an Undo with nothing to
+   take back never reads as one pressed. */
+.hg-icon-button[data-variant="ghost"]:disabled,
+.hg-icon-button[data-variant="ghost"][aria-disabled="true"] {
+  background: transparent;
 }
 
 /* The glyph in it greys with it: a `ShellGlyph` paints its own tone, which beat the circle's ink. */

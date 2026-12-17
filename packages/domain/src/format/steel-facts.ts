@@ -9,6 +9,15 @@
  * engineer confirm it before the Structure step ships.
  */
 
+import type { PackLabel } from './languages';
+import type { SteelFixingFacts } from './steel-fixing-facts';
+import type { SteelJointFacts } from './steel-joint-facts';
+import type { WalkwayBuild, WalkwayRule } from './walkway-build';
+
+export type { SteelFixingFacts } from './steel-fixing-facts';
+export type { SteelJointFacts } from './steel-joint-facts';
+export type { WalkwayBuild, WalkwayRule } from './walkway-build';
+
 /** A section's shape. Read as an open name: a later maker may carry another. */
 export const STEEL_SHAPES = [
   'c',
@@ -35,8 +44,8 @@ export const isBoltSize = (value: number): value is BoltSize =>
 /** Stainless A2 (SS-304), or hot-dip zinc grade 8.8. */
 export const BOLT_FINISHES = ['ss304', 'hdg88'] as const;
 export type BoltFinish = (typeof BOLT_FINISHES)[number];
+/** The joints bolts hold; a leg's base plate is welded to it in the workshop (`weld`), never bolted. */
 export const STEEL_JOINTS = [
-  'leg_plate',
   'leg_rafter',
   'rafter_purlin',
   'brace',
@@ -46,6 +55,13 @@ export const STEEL_JOINTS = [
   'anchor',
 ] as const;
 export type SteelJoint = (typeof STEEL_JOINTS)[number];
+/**
+ * The joints a frame and a pack keep a bolt for: the bolted ones and `leg_plate`, which the release
+ * before this one reads as required in every frame. Nothing here reads it — the plate is welded — and
+ * it goes once no reader asks for it.
+ */
+export const STEEL_KEPT_JOINTS = [...STEEL_JOINTS, 'leg_plate'] as const;
+export type SteelKeptJoint = (typeof STEEL_KEPT_JOINTS)[number];
 
 /**
  * A section, in mm: the one shape a market's table and a frame's part both hold. Its weight a metre
@@ -94,10 +110,23 @@ export interface SteelHeightBand {
   readonly plateMm: number;
 }
 
+/**
+ * What fixes a rail's foot to a sloped roof: a self-drilling screw into a sheet's crest (`screw`), one
+ * through the sheet into a cold-formed purlin up to 3 mm, a J-hook bolt round a purlin's flange, a coach
+ * screw into wood. Its size in mm: the thread across and the length under the head.
+ */
+export const STEEL_FIXINGS = ['screw', 'purlin_screw', 'j_hook', 'coach_screw'] as const;
+export type SteelFixing = (typeof STEEL_FIXINGS)[number];
+export type SteelFixingSize = { readonly dMm: number; readonly longMm: number };
+
 /** A bolt as a frame starts it: its size, length in mm, how many a joint and its finish. */
 export interface SteelBoltStart {
   readonly d: BoltSize;
   readonly long: number;
+  /**
+   * How many a joint takes; leg to rafter: as many through the leg and as many again through the
+   * rafter, the cleat plate between them (`legCleatOf`).
+   */
   readonly n: number;
   readonly finish: BoltFinish;
 }
@@ -147,39 +176,6 @@ export interface SteelRules {
   readonly walkUnderFreeM?: number | null;
 }
 
-/**
- * A market's rule for a walkway's edges. Each number is the rule's own; a field the rule does not
- * name is `null`, and the studio then says so and assumes nothing — but for the ladder's guard, where
- * ISO 14122-4 stands, named as its source (`ladderGuardOf`).
- */
-export interface WalkwayRule {
-  /** The fall from which a rail is asked; 0: any fall; `null`: the rule asks by the edge alone. */
-  readonly railFromM: number | null;
-  /** Where the rule asks a rail by the distance to an edge instead. */
-  readonly railNearEdgeM: number | null;
-  readonly topRailM: { readonly least: number; readonly most: number | null };
-  /** Over a fall this high, the top rail stands at least this high. */
-  readonly topRailHigh: { readonly fallOverM: number; readonly leastM: number } | null;
-  /** What a top rail holds at any point. */
-  readonly topRailKg: number | null;
-  /** The largest gap under the top rail; `halfway`: a mid rail halfway up. */
-  readonly gapMostM: number | 'halfway' | null;
-  readonly toeLeastM: number | null;
-  /** The most a toe board stands clear of the floor. */
-  readonly toeClearMostM: number | null;
-  /** A ladder this high takes a cage or a fall-arrest line; `null`: the rule names no height. */
-  readonly ladderGuardFromM: number | null;
-  /** Closer to a roof edge than this, a fall is measured to the ground. */
-  readonly edgeFallToGroundM: number | null;
-  /** The way in from the roof door to the rows, where the rule asks one at any height. */
-  readonly wayIn: {
-    readonly widthM: number;
-    readonly rails: boolean;
-    readonly source: string;
-  } | null;
-  readonly source: string;
-}
-
 /** The fact groups that carry no source of their own: `sources` names one for each. */
 export const STEEL_FACT_GROUPS = [
   'spanM',
@@ -198,6 +194,7 @@ export const STEEL_FACT_GROUPS = [
   'bar',
   'heatGap',
   'sheetRail',
+  'fixings',
   'sheetPurlinsM',
   'fallIn',
   'clearM',
@@ -206,6 +203,8 @@ export const STEEL_FACT_GROUPS = [
   'soilKgM2Per10Cm',
   'rules',
   'tieFromWindMs',
+  'joints',
+  'fixingSizes',
 ] as const satisfies readonly (keyof SteelMarketFacts)[];
 export type SteelFactGroup = (typeof STEEL_FACT_GROUPS)[number];
 
@@ -246,7 +245,9 @@ export interface SteelMarketFacts {
     readonly cureDays: number;
   };
   readonly slots: SteelSlots;
-  readonly bolts: Readonly<Record<SteelJoint, SteelBoltStart>>;
+  readonly bolts: Readonly<Record<SteelKeptJoint, SteelBoltStart>>;
+  /** How the bolted joints are made: edge distances, plate washers, sleeves, vent holes. */
+  readonly joints: SteelJointFacts;
   readonly torque: { readonly source: string; readonly rows: readonly SteelTorqueRow[] };
   readonly coat: SteelCoat;
   readonly zinc: { readonly um: number; readonly choicesUm: readonly number[] };
@@ -270,6 +271,10 @@ export interface SteelMarketFacts {
     readonly aluminiumM: number;
     readonly gapMm: number;
   };
+  /** Each fixing of a rail's foot on a sloped roof, by its size; a rail maker's own screws win. */
+  readonly fixings: Readonly<Record<SteelFixing, SteelFixingSize>>;
+  /** Anchors' edge distance, hanger bolts, clamps' bolts and the nylon washer near the sea. */
+  readonly fixingSizes: SteelFixingFacts;
   readonly sheetRail: {
     readonly shortMm: number;
     readonly sheetLeastMm: number;
@@ -288,6 +293,7 @@ export interface SteelMarketFacts {
     readonly busyWidthM: number;
     readonly busy: { readonly days: number; readonly hours: number };
     readonly rule: WalkwayRule | null;
+    readonly build: WalkwayBuild;
   };
   /** Wet soil on a roof garden, each 10 cm deep. */
   readonly soilKgM2Per10Cm: number;
@@ -295,6 +301,15 @@ export interface SteelMarketFacts {
   readonly rules: Required<SteelRules>;
   /** From this code wind, as from a cyclone near, every block foot starts tied. */
   readonly tieFromWindMs: number;
+  /**
+   * The land round a house as the market's wind code sorts it, asked once (`SteelLand.terrain` keeps a
+   * class's `short`, the code's own term): the code, and each class with words a person knows it by.
+   * `null`: the pack names none, and the land is not asked.
+   */
+  readonly land: {
+    readonly code: string;
+    readonly classes: readonly { readonly short: string; readonly label: PackLabel }[];
+  } | null;
   /** The strip along a roof's edges where the wind pulls hardest, by the market's code; `null`: none named. */
   readonly edgeStrip: EdgeStripRule | null;
   /** Where each group's numbers come from, as the app shows it beside them. */

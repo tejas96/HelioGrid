@@ -1,6 +1,5 @@
-import type { SteelSize } from './steel';
+import type { SteelBolt, SteelSize } from './steel';
 import {
-  type BoltKey,
   dot3,
   minus3,
   placeOn,
@@ -9,10 +8,10 @@ import {
   type SteelTable,
   sizeH,
 } from './steel-maker';
-import { barCuts, clampBolt, joinSpots, jointClamp } from './steel-maker-bars';
+import { barCuts, clampOn, joinAt, joinSpots, jointClamp } from './steel-maker-bars';
 import { raiseOf } from './steel-maker-braces';
 import { NOTHING, type TableMade } from './steel-maker-frame';
-import { pieceLeastOf, sizeFor, walkUnderFreeOf } from './steel-maker-hand';
+import { boltFor, pieceLeastOf, sizeFor, walkUnderFreeOf } from './steel-maker-hand';
 import {
   bandDeepOf,
   bandWideOf,
@@ -25,9 +24,15 @@ import {
   tierLowOf,
 } from './steel-maker-input';
 import { beamLines, stationsOf } from './steel-maker-lines';
+import {
+  type PergolaJoin,
+  type PostMade,
+  pergolaKnees,
+  pergolaRods,
+} from './steel-maker-pergola-joints';
 import { type PostRun, post } from './steel-maker-pergola-posts';
 import { overThings, type PergolaPlan, rain } from './steel-maker-pergola-under';
-import { BAR_PAST_M, barMostOf } from './steel-maker-run';
+import { anchorRuleOf, BAR_PAST_M, barMostOf } from './steel-maker-run';
 
 export type { PergolaPlan } from './steel-maker-pergola-under';
 
@@ -37,8 +42,10 @@ export type { PergolaPlan } from './steel-maker-pergola-under';
  * posts only on its front and back lines, at most its span apart and over the slab's beams where a
  * person marked them, each foot inside the parapet's inner face and clear of what stands there, and
  * none inside, so the floor under it stays free; a beam from each front post to its back post carries
- * the purlins. A beam has no size unless the frame's source names one: an engineer sizes it, and the
- * head room under it is not final until then. Every steel keeps the free height under it.
+ * the purlins, joined where a purlin is cut, with sag rods past the rule's span and knees along the row
+ * by the brace rule (`steel-maker-pergola-joints.ts`). A beam has no size unless the frame's source
+ * names one: an engineer sizes it and its joints, and the head room under it is not final until then.
+ * Every steel keeps the free height under it.
  */
 
 /** Rows this near in height, turn and front line stand in one pergola. */
@@ -121,39 +128,56 @@ export function pergolasOf(asks: readonly SteelRowAsk[]): Map<string, PergolaPla
   return out;
 }
 
-/** What every purlin of a pergola row reads: its section, its bar, where its beams stand, its clamps' bolt. */
+/** What every purlin of a pergola row reads: its section, its bar, where its beams stand, its bolts. */
 interface PurlinRun {
   readonly size: SteelSize;
   readonly barM: number;
   readonly least: number;
   readonly beamsAt: readonly number[];
-  readonly bolt: BoltKey;
+  /** A clamp's bolt reaches this far past the panel's frame height, mm. */
+  readonly clampPastMm: number;
+  /** Where two pieces of a purlin are joined, and the joint's bolt. */
+  readonly join: PergolaJoin;
+  readonly joinBolt: SteelBolt;
 }
 
-/** The purlins of one band of a pergola row, on its beams, and their clamps. */
-function bandPurlins(pieces: SteelPieces, ask: SteelRowAsk, band: SteelBand, run: PurlinRun) {
-  const table = ask.sides[0]?.table;
-  if (table === undefined) return;
+/** The purlins of one band of a pergola row, on its beams, joined where cut, and their clamps; their places up it. */
+function bandPurlins(ask: SteelRowAsk, band: SteelBand, run: PurlinRun): number[] {
+  const { pieces, table, notes } = run.join;
   const share = ask.frame.clampShare.share;
   const ends = [band.x - BAR_PAST_M, band.x + bandWideOf(band) + BAR_PAST_M] as const;
   const used: number[] = [];
+  const placed: number[] = [];
+  const clamp = clampOn(pieces, ask, { frame: band, pastMm: run.clampPastMm });
   for (let k = 0; k < band.tiers; k++) {
     const low = tierLowOf(band, k);
     for (const s of [low + band.size.upM * share, low + band.size.upM * (1 - share)]) {
+      placed.push(s);
       const at = (x: number) => placeOn(table, x, s, -sizeH(run.size) / 2);
       const spots = joinSpots(run.beamsAt, run.beamsAt);
       const cuts = barCuts(ends[0], ends[1], spots, run.barM, used, [], run.least);
-      for (let i = 0; i + 1 < cuts.length; i++)
+      for (let i = 0; i + 1 < cuts.length; i++) {
         pieces.bar('purlin', run.size, at(cuts[i] as number), at(cuts[i + 1] as number), table.n);
+        const ways = [table.n, table.a] as const;
+        const size = run.size;
+        if (i > 0)
+          joinAt(pieces, run.join, notes, {
+            size,
+            at: at(cuts[i] as number),
+            ways,
+            bolt: run.joinBolt,
+          });
+      }
       const filled = (p: number) =>
         p >= 0 && p < band.across && band.filled.has(k * band.across + p);
       for (let j = 0; j <= band.across; j++) {
         const place = (offset: number) => placeOn(table, band.x + j * pitchOf(band) + offset, s, 0);
         const places = { l: filled(j - 1), r: filled(j), gap: band.gapM };
-        jointClamp(pieces, places, place, table.n, table.a, run.bolt);
+        jointClamp(pieces, places, place, table.n, table.a, clamp);
       }
     }
   }
+  return placed;
 }
 
 /** The stations of a pergola's posts along its lead's row: over the beams below, else by its span. */
@@ -180,13 +204,15 @@ function stationsFor(
   );
 }
 
-/** What the lead of a pergola draws by: its plan, stations, sections and beams. */
+/** What the lead of a pergola draws by: its plan, stations, sections, its purlins up it and its joins. */
 interface LeadRun {
   readonly plan: PergolaPlan;
   readonly stations: readonly number[];
   readonly purlin: SteelSize;
   readonly leg: SteelSize;
   readonly notes: SteelNote[];
+  readonly purlinsAt: readonly [number, number];
+  readonly join: PergolaJoin;
 }
 
 /** The lead's posts, beams and rain, and what it says of its overhang and its head room. */
@@ -205,7 +231,11 @@ function leadSteel(pieces: SteelPieces, site: SteelMakerSite, ask: SteelRowAsk, 
     plan.x1 - (stations.at(-1) ?? plan.x1),
   );
   let lowest = Number.POSITIVE_INFINITY;
-  const posts: PostRun = { pieces, ask, roof, table, hBeam, beamH, leg: run.leg, notes };
+  const posts: PostRun = {
+    ...{ pieces, ask, roof, table, hBeam, beamH, leg: run.leg, notes },
+    ...{ joints: site.joints, anchorRule: anchorRuleOf(site) },
+  };
+  const made = { front: [] as PostMade[], back: [] as PostMade[] };
   stations.forEach((x, line) => {
     for (const [end, s] of [
       ['front', 0],
@@ -214,12 +244,17 @@ function leadSteel(pieces: SteelPieces, site: SteelMakerSite, ask: SteelRowAsk, 
       const one = post(posts, { x, s, line, end });
       overhang = Math.max(overhang, one.by);
       lowest = Math.min(lowest, one.over);
+      made[end].push(one.made);
     }
     const [front, back] = [placeOn(table, x, 0, hBeam), placeOn(table, x, plan.deep, hBeam)];
     pieces.bar('beam', beam, front, back, table.a, line);
   });
   if (overhang > kit.overhangM.metres + 1e-6) notes.push({ kind: 'engineer', why: 'overhang' });
   const free = walkUnderFreeOf(ask.frame, site);
+  // The posts of each line braced along the row to the purlin over them: the first and the last.
+  const [first, last] = run.purlinsAt;
+  pergolaKnees(run.join, made.front, { s: first, purlin: run.purlin, free });
+  pergolaKnees(run.join, made.back, { s: last, purlin: run.purlin, free });
   // A beam with no size reaches an unknown depth below: the head room waits for the engineer's size.
   if (beam === null) notes.push({ kind: 'head_room_open' });
   else if (lowest < free - 1e-6)
@@ -248,16 +283,21 @@ export function pergolaSteel(
   for (let one = 1; one < ask.sides.length; one++) notes.push({ kind: 'side_off', side: one });
   const stations = stationsFor(site, ask, plan, notes);
   // The lead's stations, in this row's own ways: rows of one pergola stand in one line.
+  const join: PergolaJoin = { pieces, ask, table: side.table, notes, ...site };
   const run: PurlinRun = {
     size: purlin,
     barM: barMostOf(site, ask),
     least: pieceLeastOf(frame),
     beamsAt: stations.map((x) => x - plan.at),
-    bolt: clampBolt(pieces, ask),
+    clampPastMm: site.fixingSizes.clampPastMm,
+    join,
+    joinBolt: boltFor(frame, hand, 'bar_join'),
   };
-  for (const band of side.bands) bandPurlins(pieces, ask, band, run);
+  const ss = side.bands.flatMap((band) => bandPurlins(ask, band, run));
+  const purlinsAt = [Math.min(...ss), Math.max(...ss)] as const;
+  pergolaRods(join, run.beamsAt, purlinsAt, -sizeH(purlin) / 2);
   if (plan.lead !== leadOf(ask)) return { ...NOTHING, notes };
-  leadSteel(pieces, site, ask, { plan, stations, purlin, leg, notes });
+  leadSteel(pieces, site, ask, { plan, stations, purlin, leg, notes, purlinsAt, join });
   return {
     lines: stations,
     ids: stations.map(() => null),

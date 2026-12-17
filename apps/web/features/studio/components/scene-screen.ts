@@ -1,9 +1,19 @@
 import type { StudioScreen } from '@heliogrid/data/react';
-import type { ScreenProjector } from '@heliogrid/domain';
+import type { CameraPose, ScreenProjector } from '@heliogrid/domain';
 import type { Camera } from 'three';
 
 /** The studio's maths for where a scene point lands on the screen, handed down by its hook. */
 export type SceneScreen = StudioScreen['screenProjector'];
+
+/**
+ * The camera as it stands for the frame being drawn: its place, its turn, and its lens — the lens too,
+ * for the view's middle glides by the lens alone (`useGlidingMiddle`) while the camera stands still.
+ */
+export const cameraPoseOf = (camera: Camera): CameraPose => ({
+  position: camera.position,
+  quaternion: camera.quaternion,
+  projection: camera.projectionMatrix.elements,
+});
 
 /**
  * Where the scene's points land on the screen in the frame being drawn (`T-M05-002`, part e).
@@ -17,12 +27,5 @@ export function screenOfFrame(
   camera: Camera,
   size: { readonly width: number; readonly height: number },
 ): ScreenProjector {
-  return screen(
-    {
-      position: camera.position,
-      quaternion: camera.quaternion,
-      projection: camera.projectionMatrix.elements,
-    },
-    size,
-  );
+  return screen(cameraPoseOf(camera), size);
 }

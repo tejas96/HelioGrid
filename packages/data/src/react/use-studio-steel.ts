@@ -1,0 +1,171 @@
+'use client';
+import type { SiteWeatherWire } from '@heliogrid/contracts';
+import type {
+  Coordinate,
+  FormatPack,
+  History,
+  RoofFacts,
+  RoofScene,
+  StepInHand,
+  StudioDocument,
+  StudioView,
+} from '@heliogrid/domain';
+import type { SteelAnswer } from '@heliogrid/domain/studio-kernel';
+import { useMemo } from 'react';
+import { type DesignChange, panelsCommitOf } from './panels-commit';
+import { useSameData } from './same-data';
+import type { SteelDrawn, SteelMarkedDrawn } from './steel-drawn';
+import { steelFaultsMarked, steelStuckMarked } from './steel-marked';
+import type { SteelStorm } from './steel-roofs-view';
+import { footHolds, type SteelScreen } from './steel-screen-view';
+import { steelFootHeldOf } from './steel-step-shown';
+import { steelStormMissingOf, steelTiedOf } from './steel-tied';
+import type { PanelGround } from './use-panel-design';
+import { useSiteWeather } from './use-site-weather';
+import { useSteelAround } from './use-steel-around';
+import { heatCOf, seaKmOf } from './use-steel-rows';
+import { useSteelStep } from './use-steel-step';
+import type { StepsInHand } from './use-step-in-hand';
+import { useStudioWeather } from './use-studio-weather';
+
+/**
+ * The Structure step as the studio holds it (`T-M05-005`): true steel under the panels, offered on one
+ * card and taken with one yes, its bar at rest, and what the 3D draws of it; the code's wind of the
+ * place on the card once the site's weather says it, block feet tied where cyclones passed or that wind
+ * is high, and the weather view opened from the bar. LiDAR
+ * only looks: no act of this step works inside it.
+ */
+export function useStudioSteel(input: {
+  readonly designId: string;
+  readonly formats: FormatPack;
+  readonly document: StudioDocument | null;
+  readonly latest: { readonly current: History<StudioDocument> | null };
+  readonly change: DesignChange;
+  /** A quiet write: shown, saved for an editor, never an Undo step. */
+  readonly system: (next: History<StudioDocument>) => void;
+  readonly setFull: (full: boolean) => void;
+  readonly editable: boolean;
+  readonly lidarOn: boolean;
+  readonly facts: RoofFacts;
+  readonly scene: RoofScene;
+  readonly pin: Coordinate | null;
+  readonly steps: StepsInHand;
+  readonly view: StudioView;
+  readonly see: (view: StudioView) => void;
+  readonly toStep: (step: StepInHand) => boolean;
+  /** What the Panels step's layout stands on, for the card's turned count (`R19`). */
+  readonly ground: PanelGround | null;
+}): { readonly screen: SteelScreen; readonly drawn: SteelDrawn } {
+  const here = input.steps.step === 'structure';
+  // On the Panels step the steel the first card offers is made ahead (`useSteelStep`): the weather its
+  // feet start from is read there too, so the card's steel and the one made ahead are one.
+  const ahead = input.steps.step === 'panels';
+  const site = useSiteWeather(input.designId, here || ahead, input.pin);
+  const editable = input.editable && !input.lidarOn;
+  const weatherNow = site.read.kind === 'ready' ? site.read.value : null;
+  const tieFrom = input.formats.steel.tieFromWindMs;
+  const tiedNow = steelTiedOf(weatherNow, tieFrom);
+  const tiedKey = tiedNow === null ? '' : tiedNow.kind === 'wind' ? `w${tiedNow.kmh}` : 's';
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the key is the fact's whole data
+  const tied = useMemo(() => tiedNow, [tiedKey]);
+  const heatNow = heatCOf(weatherNow);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the two numbers are the fact's whole data
+  const heat = useMemo(() => heatNow, [heatNow?.lowC, heatNow?.highC]);
+  // A storm fact the feet start from that is not in: could not be read (the facts read before stay,
+  // and so do tied feet and the heat gap), still asked, or not known once the asking is done — a plain
+  // start is never a silent one. Once they are in, or a fact read ties the feet, nothing is said.
+  const missing = useSameData(weatherNow === null ? null : steelStormMissingOf(weatherNow, tied));
+  const storm = stormOf(weatherNow, missing, site.failed);
+  const steel = useSteelStep({
+    ...input,
+    here,
+    ahead,
+    editable,
+    latitude: input.pin?.latitude ?? 0,
+    windKmh: site.codeWindKmh,
+    tied,
+    storm,
+    heat,
+    seaKm: seaKmOf(weatherNow),
+  });
+  const weather = useStudioWeather({
+    site,
+    open: steel.screen.foot?.kind === 'weather',
+    document: input.document,
+    scene: input.scene,
+    facts: input.facts,
+    rule: input.formats.steel.edgeStrip,
+    made: steel.drawn.made,
+    editable,
+    latest: () => input.latest.current?.present ?? null,
+    steel: input.formats.steel,
+    commit: panelsCommitOf(input, 'steel'),
+    close: steel.screen.moves.close,
+    engineer: () => steel.screen.moves.openOwn('engineer'),
+  });
+  const around = useSteelAround({
+    ...{ here, editable, site, own: steel.own, foot: steel.screen.foot, moves: steel.screen.moves },
+    ...{ document: input.document, latest: input.latest, system: input.system },
+    ...{ formats: input.formats, scene: input.scene, facts: input.facts },
+    commit: panelsCommitOf(input, 'steel'),
+  });
+  // The way back asks the weather first: Esc on All facts goes back to its chips, not out of the weather.
+  const stepMoves = steel.screen.moves;
+  const weatherBack = weather.back;
+  const moves = useMemo(
+    () => ({ ...stepMoves, back: () => weatherBack() || stepMoves.back() }),
+    [stepMoves, weatherBack],
+  );
+  const screen = useMemo((): SteelScreen => {
+    const all = { ...steel.screen, moves, weather: weather.screen, ...around.screen };
+    const held = steelFootHeldOf(all);
+    const footOpen = footHolds(held);
+    return {
+      ...all,
+      held,
+      footOpen,
+      // The bar gives way to what holds the foot: never a sheet drawn over it.
+      bar: footOpen ? null : all.bar,
+      // The rows that changed while the step was away count on the amber dot too.
+      toCheck: steel.screen.toCheck + around.screen.follow.count,
+    };
+  }, [steel.screen, moves, weather.screen, around.screen]);
+  const marked = useSteelMarked(screen, steel.own.answer, steel.drawn.made);
+  const drawn = useMemo(
+    () => ({ ...steel.drawn, weather: weather.drawn, lit: around.lit, marked }),
+    [steel.drawn, weather.drawn, around.lit, marked],
+  );
+  return { screen, drawn };
+}
+
+const NO_MARKED: SteelMarkedDrawn = { bars: [], spots: [] };
+
+/** What the card says of a storm fact not in; `null` once every one is in. */
+function stormOf(
+  weather: SiteWeatherWire | null,
+  missing: SteelStorm | null,
+  failed: (() => void) | null,
+): SteelStorm | null {
+  if (weather !== null && missing === null) return null;
+  if (failed !== null) return { kind: 'failed', retry: failed };
+  return weather === null || weather.asking ? { kind: 'asking' } : missing;
+}
+
+/**
+ * Orange on the steel: the checker's marks while the engineer's list names them, else the legs with no
+ * free place while their note holds the foot — only over the design's own steel as drawn.
+ */
+function useSteelMarked(
+  screen: SteelScreen,
+  answer: SteelAnswer | null,
+  made: SteelDrawn['made'],
+): SteelMarkedDrawn {
+  const listOpen = screen.engineer !== null;
+  const stuckShown = screen.held?.kind === 'roofs' && screen.roofs.feet?.stuck != null;
+  const own = answer !== null && made === answer.made ? answer : null;
+  return useMemo((): SteelMarkedDrawn => {
+    if (own === null) return NO_MARKED;
+    if (listOpen) return steelFaultsMarked(own);
+    return stuckShown ? steelStuckMarked(own) : NO_MARKED;
+  }, [own, listOpen, stuckShown]);
+}

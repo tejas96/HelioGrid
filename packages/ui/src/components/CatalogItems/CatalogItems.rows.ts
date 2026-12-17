@@ -3,7 +3,7 @@ import type { ComponentKind } from '@heliogrid/domain';
 import type { FocusAfter } from '../../primitives/FocusAfter';
 import type { DataTableLeading } from '../DataTable/DataTableColumn.types';
 import type { PendingActionSpec } from '../PendingAction/PendingAction.types';
-import type { CatalogRowStatus } from './CatalogItems.types';
+import type { CatalogRow, CatalogRowStatus } from './CatalogItems.types';
 
 /**
  * The own width at and above which a panel is the 1536 answer — the one-line table, the kind chips
@@ -51,3 +51,7 @@ export function catalogRowPending(
     focusAfter,
   };
 }
+
+/** The prices a list of items shows: one column, so they are formatted together (`beside`). */
+export const rowAmountsOf = (rows: readonly Pick<CatalogRow, 'amount'>[]): string[] =>
+  rows.flatMap((row) => (typeof row.amount === 'string' ? [row.amount] : []));

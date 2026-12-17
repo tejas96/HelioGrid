@@ -106,7 +106,10 @@ export interface FocusFacts {
   readonly step?: StepInHand;
   /** The Objects step shows the roofs' edge lengths (the POC's Dims); absent, it does not. */
   readonly objectsLengths?: boolean;
-  /** The Panels step has its card, its picker or another part open at the foot; absent, it has not. */
+  /**
+   * The step's own part stands open at the foot — the Panels step's card, its picker or another part;
+   * the Structure step's card, More or its notes; absent, none does.
+   */
   readonly panelsFoot?: boolean;
   /** Measure is the job in hand (`measure.ts`); absent, it is not. */
   readonly measuring?: boolean;

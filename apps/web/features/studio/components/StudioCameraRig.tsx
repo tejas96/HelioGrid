@@ -37,6 +37,8 @@ import { keepPlanes, type SceneRoom } from './scene-room';
 export type { StudioDrive } from './camera-drive';
 export type { ClearGround } from './camera-limits';
 export type { SunFrame } from './camera-poses';
+// A view of the Structure step's steel takes the camera over while it stands (`T-M05-005`).
+export { StudioSteelCameraSwap } from './StudioSteelCameras';
 
 /** How long the camera takes to fly to a new view, in seconds. */
 const FLY_SECONDS = 0.25;
@@ -77,7 +79,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
    * new roof is in it. The camera stays in its view.
    */
   frameOn: object | null;
-  /** The size card's frame: left with no roof placed, the camera goes back where it stood. */
+  /** The size card's or the change card's frame: left, the camera goes back where it stood. */
   kept: FrameKept;
   /** A roof just closed: kept in view by the smallest move, the zoom kept; `null` with none. */
   reveal: Reveal | null;
@@ -112,8 +114,9 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   const { west, east, south, north } = clear ?? { west: 0, east: 0, south: 0, north: 0 };
   const held = clear !== null;
   const box = held ? { west, east, south, north } : null;
-  const near = fit?.near === true;
-  const inputs = { clear: box, metresPerPixel, size, free, still, view, lidar, square, near };
+  // The Objects step comes nearer than the picture's sharpness; the Structure step to a bar of steel.
+  const own = { near: fit?.near === true, steel: fit?.steel === true };
+  const inputs = { clear: box, metresPerPixel, size, free, still, view, lidar, square, ...own };
   const framing = useCameraFraming(inputs);
   const { width, height } = size;
   const { top: barTop, bottom: barBottom } = free;
@@ -164,7 +167,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
     }
   });
 
-  const settleMiddle = useGlidingMiddle(
+  const middle = useGlidingMiddle(
     camera,
     size,
     free,
@@ -191,11 +194,12 @@ export const StudioCameraRig = memo(function StudioCameraRig({
   useStudioWheel(controls, map, drive, still, invalidate, touched);
   useCameraHands(controls, map, view === 'top');
 
-  useFrameKept(kept, controls, still, invalidate);
-  useFrameOn(frameOn, reveal, controls, { camera, size, free, still, invalidate }, () => {
-    settleMiddle();
-    poseFor(view, !still, true, false);
+  useFrameKept(kept, controls, (back) => {
+    if (controls.current !== null) flyTo(controls.current, { ...back, move: !still, fade: true });
   });
+  const { ahead, settle } = middle;
+  const frameView = { camera, size, free, still, invalidate, ahead, settle };
+  useFrameOn(frameOn, reveal, controls, frameView, (move) => poseFor(view, move, true, false));
   useLookHeight(controls, posed, framing.lookUp, fit?.upM ?? 0, still, invalidate);
 
   // LiDAR's limits are the scan's whole ground, the top view's the whole square: worked afresh either
@@ -206,7 +210,7 @@ export const StudioCameraRig = memo(function StudioCameraRig({
     if (rig === null || posed.current === null) return;
     framing.reset(rig);
     invalidate();
-  }, [lidar, view, square, near]);
+  }, [lidar, view, square, own.near, own.steel]);
 
   // The time strip opened out of the top view frames the day's path; closed, the person has the
   // view they had before it — or, where they moved the sun's view, that one (`viewAfterSun`).

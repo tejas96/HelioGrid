@@ -9,7 +9,7 @@ import { pastReach } from './roof-check';
 import { roofPlaced } from './roof-move';
 import { ridersPastReach } from './roof-riders';
 import { steelPlaced } from './steel-places';
-import { steelCleared, steelHoldsPlace } from './steel-ride';
+import { steelCleared, steelHoldsPlace, steelKeptInStep } from './steel-ride';
 
 /**
  * How far the pin may move and still be the same site, in metres: a fix onto the right house. The
@@ -68,7 +68,8 @@ function drawingMovedBy(document: StudioDocument, shift: GroundPoint): StudioDoc
   }
   // A laid photo and plan lie on the same stretched ground as the roofs: they go back with them.
   const { ownPicture, plan } = document;
-  return {
+  // The rows went with their roofs, not by a hand: their steel stays in step.
+  return steelKeptInStep(document, {
     ...document,
     roofs,
     ...(objects === undefined ? {} : { objects }),
@@ -100,7 +101,7 @@ function drawingMovedBy(document: StudioDocument, shift: GroundPoint): StudioDoc
         }),
     ...(ownPicture == null ? {} : { ownPicture: { ...ownPicture, at: back(ownPicture.at) } }),
     ...(plan == null ? {} : { plan: { ...plan, at: back(plan.at) } }),
-  };
+  });
 }
 
 /**

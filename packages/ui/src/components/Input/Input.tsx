@@ -46,6 +46,7 @@ export function Input({
   commitOnBlur = false,
   onCommit,
   focusRequest,
+  selectOnFocus = false,
   override,
   attribution,
   id,
@@ -112,7 +113,14 @@ export function Input({
           value={shown}
           maxLength={maxLength}
           onChange={(event) => change(event.target.value)}
-          onFocus={() => setFocus(true)}
+          onFocus={(event) => {
+            setFocus(true);
+            if (!selectOnFocus) return;
+            // A range, where the kind takes one: an iPhone's `select()` alone can leave the caret at the end.
+            const field = event.currentTarget;
+            if (field.selectionStart === null) field.select();
+            else field.setSelectionRange(0, field.value.length);
+          }}
           onBlur={leave}
           onKeyDown={commitOnBlur ? handleKeyDown : undefined}
         />

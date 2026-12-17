@@ -46,6 +46,8 @@ export const PANEL_LOW_MAX_M = 20;
 export const PANEL_GAP_MAX_M = 1;
 export const PANEL_WAY_MAX_M = 5;
 export const PANEL_ROD_MAX_M = 20;
+/** The least a person sets a lightning rod to, on a slider or typed: a shorter mast guards nothing (ours, confirm). */
+export const PANEL_ROD_LEAST_M = 1;
 export const PANEL_LINE_MAX_M = 5;
 export const PANELS_WANTED_MAX = 100_000;
 export const PANELS_ASKED_KWP_MAX = 100_000;
@@ -79,6 +81,11 @@ export interface PanelFacts {
   readonly clampToMm?: number | null;
   readonly clampShortSide?: boolean | null;
   readonly holeSpacingMm?: number | null;
+  /**
+   * How tall the panel's frame stands, mm, from its datasheet (`T-M05-005`): its end clamps and their
+   * bolts are sized by it. A design from before it has none: a person types it once on the card.
+   */
+  readonly frameMm?: number | null;
 }
 
 /**

@@ -1,3 +1,4 @@
+import { MM_PER_M } from '../format/measurement';
 import type { GroundPoint } from './ground';
 import type { PanelFacts, PanelRow } from './panels';
 
@@ -24,7 +25,6 @@ export interface Way {
 }
 
 const RADIANS = Math.PI / 180;
-const MM = 1_000;
 
 const times = (way: Way, by: number): Way => ({
   east: way.east * by,
@@ -79,8 +79,8 @@ export function panelSizeOf(
   way: PanelRow['way'],
 ): PanelSize | null {
   if (spec.lengthMm === null || spec.widthMm === null) return null;
-  const long = spec.lengthMm / MM;
-  const short = spec.widthMm / MM;
+  const long = spec.lengthMm / MM_PER_M;
+  const short = spec.widthMm / MM_PER_M;
   // A way a later build wrote is drawn as the first one.
   return way === 'sideways' ? { alongM: long, upM: short } : { alongM: short, upM: long };
 }

@@ -1,3 +1,4 @@
+import { MM_PER_M } from '../format/measurement';
 import type { SteelSize } from './steel';
 import {
   dot3,
@@ -14,20 +15,27 @@ import {
   UP,
   type V3,
 } from './steel-maker';
+import { floorAt } from './steel-maker-floor';
 import { boltFor, footClearOf, footFor, sizeFor } from './steel-maker-hand';
-import { clashAt, floorAt, type SteelRoofSite, type SteelRowAsk } from './steel-maker-input';
+import {
+  clashAt,
+  type SteelMakerSite,
+  type SteelRoofSite,
+  type SteelRowAsk,
+} from './steel-maker-input';
+import { footAnchors } from './steel-maker-leg-foot';
+import type { PostMade } from './steel-maker-pergola-joints';
 import { placeOf } from './steel-maker-run';
 
 /**
  * A pergola's posts (`T-M05-005`): each on its front or back line, its foot moved in from past the
  * roof's edge until it stands clear of the parapet's inner face and of what stands on the roof, its
- * plate and anchors, its size, foot and bolts a person's where they set them.
+ * plate and its anchors round it (`footAnchors`), its size, foot and bolts a person's where they set them.
  */
 
 /** A post moves in from the outer face, and off what it meets, in steps this long, at most this far. */
 const IN_STEP_M = 0.05;
 const IN_MOST_M = 2;
-const MM = 1_000;
 
 /** What every post of a pergola reads. */
 export interface PostRun {
@@ -41,6 +49,9 @@ export interface PostRun {
   /** The frame's leg section, where a person set none for a post. */
   readonly leg: SteelSize;
   readonly notes: SteelNote[];
+  /** How the joints are made, and a bolted foot's anchors in the slab (`anchorRuleOf`). */
+  readonly joints: SteelMakerSite['joints'];
+  readonly anchorRule: { readonly depthShare: number; readonly edgeMm: number };
 }
 
 /**
@@ -67,34 +78,35 @@ export function post(
     readonly line: number;
     readonly end: 'front' | 'back';
   },
-): { readonly by: number; readonly over: number } {
+): { readonly by: number; readonly over: number; readonly made: PostMade } {
   const { pieces, ask, roof, table, notes } = run;
   const { frame, hand } = ask;
   const away = flat3(table.u);
   const inward = at.end === 'front' ? away : times3(away, -1);
   const place = placeOf(null, at.end);
   const foot = footFor(frame, hand, place);
-  const half = foot.plateMm[0] / MM / 2 + footClearOf(frame);
+  const half = foot.plateMm[0] / MM_PER_M / 2 + footClearOf(frame);
   const head = placeOn(table, at.x, at.s, run.hBeam);
   const floorZ = floorAt(roof, table.deck, head[0], head[1]);
   const moved = footIn(roof, [head[0], head[1], floorZ], inward, half);
   const end = legEndCode(at.end);
   const spot = { line: at.line, end };
-  if (moved.why !== null) notes.push({ kind: 'stuck', ...spot, why: moved.why });
+  if (moved.why !== null) notes.push({ kind: 'stuck', ...spot, why: moved.why, legs: 1 });
   const upPlan = Math.hypot(table.u[0], table.u[1]) || 1;
   const ds = dot3(minus3(moved.at, [head[0], head[1], floorZ]), away) / upPlan;
   const top = raised3(placeOn(table, at.x, at.s + ds, run.hBeam), -run.beamH / 2);
-  const base = raised3(moved.at, foot.plateMm[2] / MM);
+  const base = raised3(moved.at, foot.plateMm[2] / MM_PER_M);
   const size = sizeFor(frame, hand, 'leg', place) ?? run.leg;
   pieces.bar('leg', size, base, top, table.a, at.line, end);
   pieces.spot('plate', moved.at, UP, flat3(table.a), {
     ...spot,
     key: pieces.footKey(foot),
-    long: foot.plateMm[0] / MM,
+    long: foot.plateMm[0] / MM_PER_M,
   });
   const anchor = boltFor(frame, hand, 'anchor', place);
-  const bolt = pieces.boltKey(anchor);
-  for (let k = 0; k < anchor.n; k++)
-    pieces.spot('anchor', moved.at, UP, flat3(table.a), { ...spot, bolt });
-  return { by: moved.by, over: top[2] - floorZ };
+  const where = { at: moved.at, along: flat3(table.a), across: away };
+  const check = { roof, joints: run.joints, ...run.anchorRule, notes };
+  footAnchors(pieces, where, foot, anchor, { ...spot, bolt: pieces.boltKey(anchor) }, check);
+  const made = { x: at.x, top, floor: floorZ, size, line: at.line };
+  return { by: moved.by, over: top[2] - floorZ, made };
 }

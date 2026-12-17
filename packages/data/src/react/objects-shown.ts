@@ -233,7 +233,10 @@ export function shownOf(input: {
       corners: t.outline?.length,
     })),
   ];
-  const plan = objectDrawPlanOf(toDraw, (document.panels?.rows.length ?? 0) > 0);
+  const hasPanels = (document.panels?.rows.length ?? 0) > 0;
+  // The steel's share is kept wherever panels stand: the Structure step's offer draws its steel before
+  // any is saved, and a frame past the budget would follow the yes.
+  const plan = objectDrawPlanOf(toDraw, hasPanels, hasPanels);
   const context = { shift, roofIndex, scene, plan, pickedId, held, drag, groundAt: input.groundAt };
   const things: ObjectShown[] = objects.map((object) => placedShown(object, context));
   for (const copy of preview) {

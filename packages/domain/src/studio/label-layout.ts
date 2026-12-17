@@ -1,5 +1,5 @@
 import { lengthHeld, type RoofEdgeTrust } from './document';
-import { type ScreenBox, screenRoomOf } from './marks-placed';
+import { type ScreenBox, screenRoomOf } from './screen-room';
 import { inside, overRoof, type ScreenPoint, standsWithin } from './screen-shapes';
 
 /**

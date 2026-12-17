@@ -21,7 +21,11 @@ export type ChipDensity = 'expressive' | 'functional' | 'pick' | 'filter';
 
 export interface ChipProps {
   children?: ReactNode;
-  /** filter chip active state — the accent wash, as every chosen filter is */
+  /**
+   * Filter chip active state — the accent wash, as every chosen filter is. A pressable chip given it
+   * is a switch: it says whether it is on (`aria-pressed`, the phone's `selected`); one without it is
+   * an act and says nothing.
+   */
   active?: boolean;
   /**
    * How many records the chip's filter holds — drawn in a small mono slot after the words. A `0`

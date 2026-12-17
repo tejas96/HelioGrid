@@ -1,5 +1,6 @@
 'use client';
 import type { PanelRowShown } from '@heliogrid/data/react';
+import { STEEL_DRAW } from '@heliogrid/domain';
 import type { ThemePalette } from '@heliogrid/theme';
 import { useEffect, useLayoutEffect, useMemo } from 'react';
 import {
@@ -135,6 +136,15 @@ export function usePanelMaterials(palette: ThemePalette) {
     return {
       textures: [placed, above, offered, ...slabs],
       realSlab: backedGlassOf(slabs[0] as Texture, palette),
+      // Past 10,000 panels the Structure step's glass is a slab's too, so the steel under it shows.
+      glassSlab: new MeshStandardMaterial({
+        map: slabs[0],
+        transparent: true,
+        opacity: STEEL_DRAW.panelGlass,
+        depthWrite: false,
+        roughness: 0.28,
+        side: DoubleSide,
+      }),
       flatSlab: new MeshBasicMaterial({ map: slabs[1], transparent: true, toneMapped: false }),
       offerSlab: new MeshBasicMaterial({
         map: slabs[2],
@@ -152,6 +162,24 @@ export function usePanelMaterials(palette: ThemePalette) {
           color: palette['scene-panel-frame'],
           roughness: 0.45,
           metalness: 0.25,
+          side: DoubleSide,
+        }),
+      ],
+      // In the Structure step the panels are glass, so the steel under them shows (`T-M05-005`).
+      glass: [
+        new MeshStandardMaterial({
+          map: placed,
+          transparent: true,
+          opacity: STEEL_DRAW.panelGlass,
+          depthWrite: false,
+          roughness: 0.28,
+          side: DoubleSide,
+        }),
+        new MeshStandardMaterial({
+          color: palette['scene-panel-frame'],
+          transparent: true,
+          opacity: STEEL_DRAW.panelGlass,
+          depthWrite: false,
           side: DoubleSide,
         }),
       ],
@@ -189,8 +217,8 @@ export function usePanelMaterials(palette: ThemePalette) {
   }, [palette]);
   useEffect(
     () => () => {
-      const { textures, real, ...others } = made;
-      for (const each of [...textures, ...real, ...Object.values(others)]) each.dispose();
+      const { textures, real, glass, ...others } = made;
+      for (const each of [...textures, ...real, ...glass, ...Object.values(others)]) each.dispose();
     },
     [made],
   );

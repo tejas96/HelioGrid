@@ -3,13 +3,19 @@ import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 
 /** The room the bars take at the top and the foot of the canvas, in CSS pixels. */
 export interface ChromeRoom {
+  /** The head and the lines under it over the map's middle. */
   readonly top: number;
   readonly bottom: number;
   /** How far a part open at the canvas's start reaches in (a list beside its tool); 0 with none. */
   readonly start: number;
+  /** How far the part at the foot reaches in from the canvas's end, where it stands there (a laptop's sheet); else 0. */
+  readonly end: number;
   /** The part at the foot as it stands, its height up from the canvas's end: a mark keeps clear of it. */
   readonly foot: { readonly left: number; readonly right: number; readonly tall: number } | null;
-  /** Each block of tools over the map, from the canvas's corner: a mark keeps clear of them too. */
+  /**
+   * Each block of tools over the map, and each line under the head, from the canvas's corner: a mark
+   * keeps clear of them too.
+   */
   readonly tools: readonly {
     readonly left: number;
     readonly top: number;
@@ -22,12 +28,43 @@ export interface ChromeRoom {
 }
 
 const NONE: ChromeRoom = {
-  ...{ top: 0, bottom: 0, start: 0, wide: 0, high: 0 },
+  ...{ top: 0, bottom: 0, start: 0, end: 0, wide: 0, high: 0 },
   foot: null,
   tools: [],
 };
 
 const sameRoom = (a: ChromeRoom, b: ChromeRoom): boolean => JSON.stringify(a) === JSON.stringify(b);
+
+/** The lines that stand under the head, over the map (a hint, a walkway's rail line). */
+const UNDER_HEAD = '.hg-studio-under-head';
+
+/** Each line under the head, from the canvas's corner: it hangs below the head, outside its box. */
+function linesUnderHead(box: HTMLElement, upper: HTMLElement | null) {
+  const corner = box.getBoundingClientRect();
+  return [...(upper?.querySelectorAll<HTMLElement>(`${UNDER_HEAD} > *`) ?? [])].flatMap((line) => {
+    const at = line.getBoundingClientRect();
+    if (at.width === 0 || at.height === 0) return [];
+    const { left, top } = { left: at.left - corner.left, top: at.top - corner.top };
+    return [{ left: Math.round(left), top: Math.round(top), wide: at.width, high: at.height }];
+  });
+}
+
+/**
+ * How far the head reaches down: its own box, and each line under it that stands over the map's
+ * middle (a hint, what changed while away), where the framed house stands — the camera frames the
+ * house below them. A line at the side, under the compass, is kept clear of by the marks alone, as a
+ * block of tools is.
+ */
+function headDown(
+  box: HTMLElement,
+  upper: HTMLElement | null,
+  lines: ReturnType<typeof linesUnderHead>,
+): number {
+  const head = upper === null ? 0 : upper.offsetTop + upper.offsetHeight;
+  const middle = box.offsetWidth / 2;
+  const over = lines.filter((line) => line.left <= middle && line.left + line.wide >= middle);
+  return Math.round(Math.max(head, ...over.map((line) => line.top + line.high)));
+}
 
 /** The room as the canvas is laid out now. */
 function roomIn(
@@ -36,22 +73,32 @@ function roomIn(
   lower: HTMLElement | null,
 ): ChromeRoom {
   const side = box.querySelector('[data-side-room]')?.getBoundingClientRect();
+  const lines = linesUnderHead(box, upper);
   const beside = {
-    top: upper === null ? 0 : upper.offsetTop + upper.offsetHeight,
+    top: headDown(box, upper, lines),
     start: side === undefined ? 0 : Math.round(side.right - box.getBoundingClientRect().left),
     ...{ wide: box.offsetWidth, high: box.offsetHeight },
-    tools: [...box.querySelectorAll<HTMLElement>(':scope > .hg-studio-tools')].map((tools) => ({
-      ...{ left: tools.offsetLeft, top: tools.offsetTop },
-      ...{ wide: tools.offsetWidth, high: tools.offsetHeight },
-    })),
+    tools: [
+      ...[...box.querySelectorAll<HTMLElement>(':scope > .hg-studio-tools')].map((tools) => ({
+        ...{ left: tools.offsetLeft, top: tools.offsetTop },
+        ...{ wide: tools.offsetWidth, high: tools.offsetHeight },
+      })),
+      ...lines,
+    ],
   };
-  if (lower === null) return { ...beside, bottom: 0, foot: null };
+  if (lower === null) return { ...beside, bottom: 0, end: 0, foot: null };
   // A part standing on the foot's top edge, over the map (the height map's line over a roof's
   // sheet), is the foot's too: the roof is framed above it, never under it.
   const over = lower.querySelector<HTMLElement>(':scope > [data-over-foot]');
   const { offsetLeft: left, offsetWidth, offsetTop } = lower;
   const tall = box.offsetHeight - offsetTop - Math.min(0, over?.offsetTop ?? 0);
-  return { ...beside, bottom: tall, foot: { left, right: left + offsetWidth, tall } };
+  const foot = { left, right: left + offsetWidth, tall };
+  // A part its stylesheet stands at the end (`--hg-room: end`) takes the end's room, not the foot's: the
+  // view slides over beside it, never squeezed above it.
+  if (getComputedStyle(lower).getPropertyValue('--hg-room').trim() === 'end') {
+    return { ...beside, bottom: 0, end: Math.max(0, box.offsetWidth - left), foot };
+  }
+  return { ...beside, bottom: tall, end: 0, foot };
 }
 
 /**
@@ -104,7 +151,9 @@ export function useChromeRoom(
       box.style.setProperty('--hg-foot-room', `${Math.max(0, next.bottom - padding)}px`);
     };
     const observer = new ResizeObserver(measure);
-    for (const node of [frame.current, top.current, bottom.current]) {
+    // A line coming under the head grows its box, not the head's: it is watched as well.
+    const under = top.current?.querySelector<HTMLElement>(UNDER_HEAD) ?? null;
+    for (const node of [frame.current, top.current, bottom.current, under]) {
       if (node !== null) observer.observe(node);
     }
     measure();

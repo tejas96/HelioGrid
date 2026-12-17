@@ -108,6 +108,18 @@ export const STEEL_SECTIONS: readonly SteelSectionFact[] = [
     grade: C,
     source: IS811,
   },
+  // Ours, confirm: an inner sleeve for SHS 40 × 40 × 2.0 (IS 4923 size; 2.26 kg/m as Tata Structura lists it).
+  {
+    key: 'sq32',
+    shape: 'square',
+    h: 32,
+    b: 32,
+    t: 2.6,
+    kgM: 2.26,
+    mat: 'steel',
+    grade: TUBE,
+    source: 'IS 4923; Tata Structura',
+  },
   {
     key: 'sq40',
     shape: 'square',
@@ -228,6 +240,29 @@ export const STEEL_SECTIONS: readonly SteelSectionFact[] = [
     mat: 'steel',
     grade: 'IS 2062',
     source: 'IS 808',
+  },
+  // Ours, confirm: the cleats of a deeper purlin, so a bolt on its middle line keeps its edge distance.
+  {
+    key: 'l65',
+    shape: 'angle',
+    h: 65,
+    b: 65,
+    t: 6,
+    kgM: 5.8,
+    mat: 'steel',
+    grade: 'IS 2062',
+    source: 'IS 808:2021',
+  },
+  {
+    key: 'l75',
+    shape: 'angle',
+    h: 75,
+    b: 75,
+    t: 6,
+    kgM: 6.8,
+    mat: 'steel',
+    grade: 'IS 2062',
+    source: 'IS 808:2021',
   },
   {
     key: 'strut41',

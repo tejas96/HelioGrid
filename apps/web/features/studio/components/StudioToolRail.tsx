@@ -13,17 +13,34 @@ import { StudioPanelsColumn, StudioPanelsTools } from './StudioPanelsTools';
 import { StudioPencil } from './StudioPencil';
 import { StudioRoofsButton } from './StudioRoofsButton';
 import { Shown } from './StudioShown';
+import { StudioSteelTools } from './StudioSteelTools';
 import { StudioZoomPill } from './StudioZoomPill';
 
 /** What the tools read of the studio: none of it moves while a height or a number slides. */
 export type ToolsStudio = Pick<
   StudioScreen,
-  'moves' | 'lidar' | 'magnet' | 'pencil' | 'panel' | 'objects' | 'panels' | 'units' | 'measure'
+  | 'moves'
+  | 'lidar'
+  | 'magnet'
+  | 'pencil'
+  | 'panel'
+  | 'objects'
+  | 'panels'
+  | 'units'
+  | 'measure'
+  | 'step'
 > & {
   /** A roof is picked in Roofs' bar: the magnet stands for the drags to come. */
   readonly roofPicked: boolean;
   /** The time strip is open. */
   readonly sunOpen: boolean;
+  /** The Structure step's *Add leg* (`M16`); `null` while there are no legs to add to. */
+  readonly addLeg: (() => void) | null;
+  /** Rows with steel, and *All steel* (`E11`): it stands while there is one. */
+  readonly steelRows: number;
+  readonly allSteel: () => void;
+  /** All steel's sheet stands open. */
+  readonly allSteelOpen: boolean;
 };
 
 /** The magnet stands while a corner is drawn, and while a roof is picked for the drags to come. */
@@ -213,6 +230,26 @@ export const StudioToolRail = memo(function StudioToolRail({
           {undoTool}
           {redoTool}
           {measureTool}
+        </div>
+        {zoomTools}
+      </>
+    );
+  }
+  if (studio.step === 'structure') {
+    // The Structure step's own left bar, its tools with their words (`M02`); a phone has none: its Add leg,
+    // All steel, Measure and Redo stand under More, so nothing covers the foot.
+    return (
+      <>
+        <div className="hg-studio-tools" data-side="left">
+          <StudioSteelTools
+            {...{ parts, editable, canUndo, canRedo, words, onUndo, onRedo, phone }}
+            measuring={studio.measure.on}
+            onMeasure={studio.measure.moves.toggle}
+            onAddLeg={studio.addLeg}
+            steelRows={studio.steelRows}
+            onAllSteel={studio.allSteel}
+            allSteelOpen={studio.allSteelOpen}
+          />
         </div>
         {zoomTools}
       </>

@@ -1,15 +1,18 @@
 import {
   BRACE_WAYS,
+  isSteelLaid,
   LEG_ENDS,
   PANELS_ACROSS_MAX,
   PANELS_UP_MAX,
   STEEL_ALONG_M,
+  STEEL_BRACES_WORDS,
   STEEL_END_M,
   STEEL_FLOORS_MAX,
   STEEL_FRAMES_READ_MAX,
   STEEL_HAND_ITEMS_MAX,
-  STEEL_JOINTS,
+  STEEL_KEPT_JOINTS,
   STEEL_LAID_LENGTH,
+  STEEL_LAID_PATTERN,
   STEEL_LINES_MAX,
   STEEL_MAKER_RANGE,
   STEEL_MIDDLES_MAX,
@@ -21,6 +24,7 @@ import {
   STEEL_SPAN_M,
   STEEL_UP_M,
   STEEL_WALKS_MAX,
+  type SteelByEngineer,
   type SteelHand,
   type SteelLine,
   type SteelRow,
@@ -62,7 +66,7 @@ import {
  * where two keys the type's comments tie disagree: a frame of a known ready name without its block, a
  * row's own spacing beside its written lines, two floors said of one side. A row, a roof or a frame
  * that is gone is no fault: a refusal would stop the studio's saves for good. It is kept, not drawn,
- * and dropped by the next change (`steelTidied`).
+ * and dropped by the next change (`steelTidied`) — a row's own steel once the Structure step names it.
  */
 
 const slid = within(STEEL_SLID_M);
@@ -106,15 +110,14 @@ const handShape = {
   ),
   feet: handItems(z.object({ ...onLine, foot: steelFootSchema }).passthrough()),
   bolts: handItems(
-    z.object({ ...onLine, joint: z.enum(STEEL_JOINTS), bolt: steelBoltSchema }).passthrough(),
+    z.object({ ...onLine, joint: z.enum(STEEL_KEPT_JOINTS), bolt: steelBoltSchema }).passthrough(),
   ),
   braces: z
     .union([
       z
         .array(z.object({ at: partId, way: z.enum(BRACE_WAYS), on: z.boolean() }).passthrough())
         .max(STEEL_HAND_ITEMS_MAX),
-      z.literal('none'),
-      z.literal('every'),
+      z.enum(STEEL_BRACES_WORDS),
     ])
     .optional(),
   joins: handItems(z.object({ purlin: partId, at: within(STEEL_ALONG_M) }).passthrough()),
@@ -152,13 +155,26 @@ const handSchema = z
     }
   });
 
+/** A row's sum (`laidOf`): the pattern feeds the spec, the refine keeps the brand. */
+const laidSchema = z
+  .string()
+  .regex(STEEL_LAID_PATTERN)
+  .refine(isSteelLaid, `A sum is ${STEEL_LAID_LENGTH} lowercase letters and digits.`);
+
 const rowShape = {
   row: uuidSchema,
   frame: steelFrameId,
-  laid: z.string().regex(new RegExp(`^[0-9a-z]{${STEEL_LAID_LENGTH}}$`)),
+  laid: laidSchema,
   hand: handSchema.optional(),
 };
 const steelRowSchema = z.object(rowShape).passthrough();
+
+/**
+ * A row an engineer draws the frame for. Read and written from #529 on; a #526–#528 reader keeps the key
+ * because every steel object passes unknown keys through, and does not honour it.
+ */
+const byEngineerShape = { row: uuidSchema, laid: laidSchema };
+const byEngineerSchema = z.object(byEngineerShape).passthrough();
 
 /** One floor for a roof, or for each side of a roof with several. */
 const sideKey = ({
@@ -189,7 +205,15 @@ const steelShape = {
   land: steelLandSchema.optional(),
   use: steelUseSchema.optional(),
   walks: listed(steelWalkSchema, STEEL_WALKS_MAX),
+  walkLater: z.literal(true).optional(),
   pergolas: listed(steelPergolaSchema, STEEL_PERGOLAS_MAX).optional(),
+  byEngineer: z
+    .array(byEngineerSchema)
+    .max(STEEL_ROWS_READ_MAX)
+    .refine((marks) => new Set(marks.map(({ row }) => row)).size === marks.length, {
+      message: 'A row has one mark.',
+    })
+    .optional(),
 };
 
 /** Typed as domain's own shape, so every place the document travels names it, never spells it out. */
@@ -203,5 +227,6 @@ const EVERY_STEEL_KEY_NAMED: [
   KeysNamed<SteelRow, typeof rowShape>,
   KeysNamed<SteelHand, typeof handShape>,
   KeysNamed<SteelLine, typeof lineShape>,
-] = [true, true, true, true];
+  KeysNamed<SteelByEngineer, typeof byEngineerShape>,
+] = [true, true, true, true, true];
 void EVERY_STEEL_KEY_NAMED;

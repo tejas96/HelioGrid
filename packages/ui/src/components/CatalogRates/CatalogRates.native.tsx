@@ -12,6 +12,7 @@ import { Button } from '../Button/Button.native';
 import { RetryButton } from '../Button/RetryButton.native';
 import { Card } from '../Card/Card.native';
 import { CatalogStripBar } from '../CatalogItems/CatalogStrip';
+import { useCatalogFormats } from '../CatalogItems/use-catalog-formats';
 import { Chip } from '../Chip/Chip.native';
 import { EmptyState } from '../EmptyState/EmptyState.native';
 import { LoadingBars } from '../LoadingBars/LoadingBars.native';
@@ -26,7 +27,7 @@ import type { CatalogRate, CatalogRatesProps } from './CatalogRates.types';
  * Catalog settings' Rates panel on the phone: the price book's strip, then *Search rates* and the
  * charge chips over its rates grouped by how each is charged — or, before the first version, the teaching with its first act.
  */
-export function CatalogRates({ words, read, strip, rates, onAddFirst }: CatalogRatesProps) {
+export function CatalogRates({ words, read, strip, rates, unread, onAddFirst }: CatalogRatesProps) {
   /* *Try again* leaves with the failure: the screen reader goes to the panel, which stays while it
      reloads. */
   const panel = useRef<View>(null);
@@ -52,7 +53,12 @@ export function CatalogRates({ words, read, strip, rates, onAddFirst }: CatalogR
   return (
     <View ref={panel} style={styles.panel}>
       <CatalogStripBar strip={strip} />
-      {rates.length === 0 ? (
+      {unread > 0 ? (
+        <Text variant="body-sm" color="secondary">
+          {words.unread(unread)}
+        </Text>
+      ) : null}
+      {rates.length === 0 && unread > 0 ? null : rates.length === 0 ? (
         <EmptyState
           glow={false}
           scene="settle"
@@ -141,11 +147,13 @@ export function RateGroups({
   bases: Readonly<Record<PriceBookRateBasis, string>>;
 }) {
   const format = useFormat();
+  const formats = useCatalogFormats();
   return (
     <View style={styles.groups}>
       {PRICE_BOOK_RATE_BASES.map((basis) => {
         const group = rates.filter((rate) => rate.basis === basis);
         if (group.length === 0) return null;
+        const amounts = group.map((rate) => rate.amount);
         return (
           <View key={basis} style={styles.group}>
             <View style={styles.groupHead}>
@@ -164,7 +172,7 @@ export function RateGroups({
                       {rate.name}
                     </Text>
                     <Text variant="mono" bold>
-                      {format.money(rate.amount)}
+                      {formats.money(rate.amount, amounts)}
                     </Text>
                   </View>
                 ))}

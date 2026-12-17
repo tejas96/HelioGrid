@@ -15,6 +15,11 @@ export interface CatalogRatesProps {
   read: Read<unknown>;
   strip: CatalogStrip;
   rates: readonly CatalogRate[];
+  /**
+   * Rates in force this app cannot show (a later release added their basis): counted, never hidden
+   * behind the empty teaching.
+   */
+  unread: number;
   /** Before the first version: the empty teaching, with its first act for the grant. */
   onAddFirst: (() => void) | null;
 }
@@ -47,6 +52,8 @@ export interface CatalogRatesWords {
   readonly tryAgain: TranslatedText;
   readonly loading: TranslatedText;
   readonly table: CatalogTableWords;
+  /** "1 rate needs the newer app to show. It stays as it is." */
+  readonly unread: (count: number) => TranslatedText;
 }
 
 /**
@@ -90,6 +97,8 @@ export interface CatalogVersionRead {
   // biome-ignore lint/plugin/copy-prop-type: the release note as a person wrote it
   readonly note: string;
   readonly rates: readonly CatalogRate[];
+  /** Its rates this app cannot show, counted. */
+  readonly unread: number;
   /** The version's read: its margin, note and rates draw once it is in. */
   readonly read: Read<unknown>;
 }
@@ -104,6 +113,8 @@ export interface CatalogVersionEdit {
   readonly note: string;
   readonly onNote: (note: string) => void;
   readonly rows: readonly CatalogVersionRow[];
+  /** Rates this app cannot show, counted: each goes back into the new version as it is. */
+  readonly unread: number;
   readonly onAddRate: () => void;
   /** Under *What changed* when it alone holds the version back; `null` otherwise. */
   readonly noteHint: TranslatedText | null;
@@ -142,6 +153,8 @@ export interface CatalogRateEditProps {
   readonly select: { readonly placeholder: TranslatedText; readonly closeLabel: TranslatedText };
   /** Only a basis the picker offers: a publish takes no other. */
   readonly onBasis: (basis: OfferedRateBasis) => void;
+  /** The bases the picker offers this rate: a kg of steel only while no other rate has it. */
+  readonly offered: readonly OfferedRateBasis[];
   /** `null` for a rate not yet in the list. */
   readonly remove: { readonly label: TranslatedText; readonly onRemove: () => void } | null;
 }
@@ -164,6 +177,8 @@ export interface CatalogVersionWords {
   readonly loading: TranslatedText;
   /** What the margin and an amount field say of their own. */
   readonly numberField: NumberFieldWords;
+  /** "1 rate needs the newer app to show. It stays as it is." */
+  readonly unread: (count: number) => TranslatedText;
 }
 
 /**

@@ -10,7 +10,7 @@ interface ColumnFacts {
   words: CatalogItemsWords;
   schemes: readonly string[];
   administers: boolean;
-  /** The market's money format, from `useFormat()`. */
+  /** The catalog's money (`useCatalogFormats().money`): paise kept, the column's prices in one form. */
   money: (amount: string) => string;
 }
 

@@ -29,6 +29,7 @@ import type {
 import type { LidarCuts, LidarScreen } from './lidar-view';
 import type { LineUpScreen } from './line-up-view';
 import type { MeasureDrawn, MeasureScreen } from './measure-view';
+import type { ObjectsFeetView } from './objects-feet-view';
 import type { ObjectsDrawn, ObjectsScreen } from './objects-screen-view';
 import type { PanelsDrawn } from './panels-drawn';
 import type { PanelsScreen } from './panels-screen-view';
@@ -38,6 +39,9 @@ import type { RoofSheetRowMoves, RoofSheetRowsState } from './roof-sheet-rows-vi
 import type { RoofMoves, RoofPlaceMoves, RoofStepView } from './roof-step-view';
 import type { RoofsPanelMoves, RoofsPanelView } from './roofs-panel-view';
 import type { HeightLayer } from './site-layer';
+import type { SteelDrawn } from './steel-drawn';
+import type { SteelHeldAsk } from './steel-held';
+import type { SteelScreen } from './steel-screen-view';
 import type { StreetSunlight } from './street-sunlight-view';
 import type { SkyFacts, StudioEditing, StudioPicture } from './studio-document-state';
 import type { HeldView } from './studio-held-view';
@@ -108,7 +112,7 @@ export interface StudioScreen
    */
   readonly refuseGround: () => void;
   readonly own: OwnPictureView; // Your picture and the plan (`T-M05-002d`).
-  /** The picture the roofs were drawn on is newer now, and the note is not seen yet (board 5.1). */
+  /** The picture the roofs were drawn on is newer now, and the note is not seen yet. */
   readonly pictureUpdated: boolean;
   /**
    * The sky picture's own sharpness and date, for its row in the picture menu, whichever picture
@@ -182,6 +186,10 @@ export interface StudioScreen
   readonly panels: PanelsScreen;
   /** What the scene draws of it, which a roof in hand or a dragged row moves. */
   readonly panelsDrawn: PanelsDrawn;
+  /** The Structure step: its card, its bar, More and its notes (`T-M05-005`). */
+  readonly steel: SteelScreen;
+  /** What the scene draws of the steel: the offer in blue glass, or the steel in zinc. */
+  readonly steelDrawn: SteelDrawn;
   /** Measure, in every step and view (owner 2026-12-11): its pill and its moves. */
   readonly measure: MeasureScreen;
   /** What the scene draws of Measure: its points, and the point a mouse aims at. */
@@ -206,6 +214,17 @@ export interface StudioScreen
    * the next change is kept, or the note is put away.
    */
   readonly designFull: boolean;
+  /**
+   * A change held for one question, in the step where it was made: it would take steel a person changed
+   * by hand, or lay a panel over a walkway (`T-M05-005`). `null` with none.
+   */
+  readonly steelAsk: SteelHeldAsk | null;
+  /**
+   * A thing put in the Objects step that a leg now stands on, or that the steel could not be made to
+   * check them (`T-M05-005`): said at that step's foot with *Look* or *Try again*, until Structure is
+   * opened or × is pressed. `null` with none.
+   */
+  readonly objectsFeet: ObjectsFeetView | null;
   /** A change waits, not sent: no connection, or the api did not save it. Leaving loses it. */
   readonly unsent: boolean;
   readonly units: MeasurementSystem;

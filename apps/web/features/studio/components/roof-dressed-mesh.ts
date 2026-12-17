@@ -5,6 +5,7 @@ import type {
   RoofScene,
   RoofSwatch,
   SceneFace,
+  ScenePrism,
 } from '@heliogrid/domain';
 import { type BufferGeometry, Vector3 } from 'three';
 import { type CapSegment, capsInto } from './roof-caps';
@@ -19,6 +20,7 @@ import {
   LEVEL,
   ON_GROUND,
   patternOn,
+  type Rise,
   riseOf,
   type Triangles,
   upRing,
@@ -44,9 +46,18 @@ export interface LookGeometry {
   readonly geometry: BufferGeometry;
 }
 
+/** A parapet's own corners in the walls' mesh, from `from` up to `to`, and the roof it stands on. */
+export interface ParapetCorners {
+  readonly roof: number;
+  readonly from: number;
+  readonly to: number;
+}
+
 export interface RoofGeometries {
   /** Every wall, parapet, post and rail: plaster. */
   readonly walls: BufferGeometry;
+  /** Where each parapet's upright sides lie in `walls`: the Structure step sees through them alone. */
+  readonly parapets: readonly ParapetCorners[];
   /** A sawtooth's and a monitor's glass. */
   readonly glass: BufferGeometry;
   /** Every top and face that wears the photo. */
@@ -71,6 +82,8 @@ const UNDRESSED: RoofDress = {
   seeThrough: false,
 };
 const FLAT = new Vector3(0, 1, 0);
+/** Numbers to a corner in a list. */
+const XYZ = 3;
 
 /** The meshes being filled: plaster, glass, the photo and its undersides, and each look. */
 class Sorted {
@@ -80,6 +93,7 @@ class Sorted {
   readonly undersides = empty();
   readonly looks = new Map<string, { dress: RoofDress; triangles: Triangles }>();
   readonly caps = new Map<string, { dress: RoofDress; segments: CapSegment[] }>();
+  readonly parapets: ParapetCorners[] = [];
   topM = 0;
 
   constructor(
@@ -106,11 +120,19 @@ class Sorted {
   }
 }
 
+/** A solid's walls in plaster; a parapet's are named, for the Structure step to see through. */
+function wallsOf(into: Sorted, prism: ScenePrism, rise: Rise) {
+  const from = into.plaster.positions.length / XYZ;
+  walls(into.plaster, prism, rise);
+  if (prism.part !== 'parapet') return;
+  into.parapets.push({ roof: prism.roof, from, to: into.plaster.positions.length / XYZ });
+}
+
 function prismsInto(into: Sorted, scene: RoofScene) {
   for (const prism of scene.prisms) {
     const rise = riseOf(prism);
     into.topM = Math.max(into.topM, prism.topM + Math.max(0, ...(prism.rise ?? [])));
-    walls(into.plaster, prism, rise);
+    wallsOf(into, prism, rise);
     const holes = prism.holes.map(clockwise);
     const outer = anticlockwise(prism.outer);
     const dress = into.dressOf(prism.roof);
@@ -219,6 +241,7 @@ export function roofGeometries(scene: RoofScene, dresses: RoofDresses): RoofGeom
   });
   return {
     walls: geometryOf(sorted.plaster),
+    parapets: sorted.parapets,
     glass: geometryOf(sorted.glass),
     photo: geometryOf(sorted.photo),
     undersides: geometryOf(sorted.undersides),

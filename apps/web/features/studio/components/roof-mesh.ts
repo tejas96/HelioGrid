@@ -1,5 +1,6 @@
 import type { GroundPoint, ScenePrism } from '@heliogrid/domain';
 import { BufferGeometry, Float32BufferAttribute, ShapeUtils, Vector2, Vector3 } from 'three';
+import { sceneVectorAt } from './scene-point';
 
 /**
  * The roofs' triangles (`T-M05-002`, part e): the shapes the kernel's model is drawn in — a cap
@@ -157,7 +158,7 @@ export function walls(into: Triangles, prism: ScenePrism, rise: Rise) {
   }
 }
 
-export const inScene = (at: Vertex) => new Vector3(at.east, at.up, -at.north);
+export const inScene = (at: Vertex) => sceneVectorAt(at.east, at.north, at.up);
 
 /** A face's upward normal, in the scene: from its first three corners that are not in a line. */
 export function faceNormal(corners: readonly Vertex[]): Vector3 {

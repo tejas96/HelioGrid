@@ -79,6 +79,7 @@ export function VersionsSheet({ browse }: { browse: PriceBookBrowse }) {
             rateCount={opened ? formats.number(opened.rates.length) : ''}
             note={opened?.note ?? ''}
             rates={versionRatesOf(opened?.rates ?? [])}
+            unread={opened?.unread.length ?? 0}
             read={browse.one}
           />
         )}

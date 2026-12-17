@@ -28,6 +28,7 @@ import { useObjectsInScene } from './objects-bar-note';
 import { usePanelsInScene } from './panels-in-scene';
 import { StudioBottomBar } from './StudioBottomBar';
 import type { StudioDrive } from './StudioCameraRig';
+import { StudioCanvasFoot } from './StudioCanvasFoot';
 import { StudioCanvasHead } from './StudioCanvasHead';
 import { StudioFilePick } from './StudioFilePick';
 import { StudioFootSheet } from './StudioFootSheet';
@@ -38,15 +39,14 @@ import { LidarRowsButton } from './StudioLidarRows';
 import { StudioLidarWipe } from './StudioLidarWipe';
 import { StudioLineUpSheet } from './StudioLineUpSheet';
 import { StudioLoupe } from './StudioLoupe';
-import { StudioMaterialPicker } from './StudioMaterialPicker';
 import { StudioMeasurePill } from './StudioMeasurePill';
 import { StudioObjectsOverlay } from './StudioObjectsOverlay';
 import { StudioRoad } from './StudioRoad';
 import { roadSunOf } from './StudioRoadSun';
 import { StudioRoofMarks } from './StudioRoofMarks';
 import type { RoofMarksHandle } from './StudioRoofs';
-import { StudioRoofsList } from './StudioRoofsList';
-import { StudioSunFoot } from './StudioSunChart';
+import { StudioSteelMarks } from './StudioSteelMarks';
+import { StudioSteelWalkHandles, walkTaps } from './StudioSteelWalkHandles';
 import { StudioToolRail } from './StudioToolRail';
 import { StudioScene } from './studio-scene-loading';
 
@@ -120,7 +120,7 @@ export function StudioCanvas({
   const { aim, aimAt, handlers } = useDrawPress(
     studio,
     drive,
-    useMapTap(studio, drive, besideAt, roofMarks),
+    walkTaps(studio, drive, panelsScene.sizes, useMapTap(studio, drive, besideAt, roofMarks)),
   );
   const framed = useCanvasFrame(studio, footHolder, room, frame, drive);
   const { fit, rigFit, reveal, frameOn, kept, free, heldView } = framed;
@@ -207,6 +207,8 @@ export function StudioCanvas({
         />
         {/* The marks round a row of panels, over the roof's lines: a press on one is the map's. */}
         <div ref={marks} className="hg-studio-marks" {...press} />
+        <StudioSteelMarks sizes={panelsScene.sizes} {...{ studio, words, free, desktop }} />
+        <StudioSteelWalkHandles studio={studio} feed={panelsScene.walks} {...{ drive, words }} />
         {aim !== null ? (
           <StudioLoupe at={aim} studio={studio} units={studio.units} drive={drive} />
         ) : null}
@@ -292,6 +294,7 @@ export function StudioCanvas({
           phone={desktop === false}
           upright={phoneFoot}
           turnOf={lidar.turnOf}
+          onSite={onSite}
         />
         <StudioMeasurePill studio={studio} words={words} footRef={foot.measure} />
         <StudioBottomBar
@@ -308,27 +311,14 @@ export function StudioCanvas({
           phone={desktop === false}
           holder={footHolder}
           onAway={told.toMap}
+          onLeave={onBack}
         />
-        {footHolder === 'sun' ? (
-          <StudioSunFoot studio={studio} words={words} phone={phoneFoot} footRef={foot.sun} />
-        ) : null}
-        {studio.panel.open === 'roofs' ? (
-          <StudioRoofsList
-            footRef={foot.roofs}
-            studio={studio}
-            units={studio.units}
-            words={words}
-          />
-        ) : null}
-        <div ref={footSlot.ref} className="hg-studio-foot-slot" />
-        {studio.materialPicker === null ? null : (
-          <StudioMaterialPicker
-            footRef={bottom}
-            picker={studio.materialPicker}
-            studio={studio}
-            words={words}
-          />
-        )}
+        <StudioCanvasFoot
+          {...{ studio, words, foot, bottom }}
+          holder={footHolder}
+          upright={phoneFoot}
+          slot={footSlot.ref}
+        />
       </div>
     </StudioFilePick>
   );

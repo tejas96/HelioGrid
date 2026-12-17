@@ -9,6 +9,7 @@ import type { FocusParts, MeasurementSystem, NoWallWhy, StudioView } from '@heli
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { useFormat } from '@heliogrid/ui';
 import { memo, type Ref, useEffect, useRef } from 'react';
+import { focusFor, useKeyLast } from '../hooks/use-key-last';
 import type { BarView } from './bar-view';
 import { lidarNoteShown } from './canvas-foot';
 import { pillOf } from './StudioBarPills';
@@ -41,6 +42,7 @@ export const StudioBottomBar = memo(function StudioBottomBar({
   phone,
   holder,
   onAway,
+  onLeave,
 }: {
   /** The foot the camera measures; `null` while a panel holds the foot (a roof's sheet, Roofs, the picker). */
   barRef: Ref<HTMLDivElement> | null;
@@ -67,12 +69,14 @@ export const StudioBottomBar = memo(function StudioBottomBar({
   holder: FootHolder;
   /** Where focus goes once a message is closed: the map. */
   onAway: () => void;
+  /** Out of the studio, back to the lead's designs, saved: a step's *Done*. */
+  onLeave: () => void;
 }) {
   const format = useFormat();
   const { bar } = studio;
   const sheet = holder !== 'bar';
   const lidarNote = lidarNoteShown(studio, holder);
-  const pill = sheet ? null : pillOf(studio, words, part, phone);
+  const pill = sheet ? null : pillOf(studio, words, part, phone, onLeave);
   // The size card holds Place roof while the phone's keyboard covers the foot: nothing shows there.
   const typing = pill === null && bar?.kind === 'typing';
   // A job holds the foot — its pill, the size card, or a panel (a roof's sheet, Roofs, the picker).
@@ -93,8 +97,9 @@ export const StudioBottomBar = memo(function StudioBottomBar({
   const actsHolder = useRef<HTMLSpanElement>(null);
   const noteHolder = useRef<HTMLDivElement>(null);
   const kind = pill === null ? (bar?.kind ?? 'start') : `pill-${bar?.kind}`;
+  const keyed = useKeyLast();
   // A bar act that swaps the bar (Close shape, Cancel) takes its own button away:
-  // focus goes to the new bar's main act, never lost to the page.
+  // focus goes to the new bar's main act, never lost to the page; its ring only after a key.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the bar's kind is what swaps the acts
   useEffect(() => {
     if (document.activeElement !== document.body) return;
@@ -102,7 +107,7 @@ export const StudioBottomBar = memo(function StudioBottomBar({
     const next =
       holder?.querySelector<HTMLButtonElement>('button[data-variant="primary"]:not(:disabled)') ??
       holder?.querySelector<HTMLButtonElement>('button:not(:disabled)');
-    next?.focus();
+    focusFor(next, keyed.current);
   }, [kind]);
   // A chip that swaps the message (Round, a kind) takes itself away: focus goes to the new note's
   // act, else to the map — never lost to the page.
@@ -113,9 +118,9 @@ export const StudioBottomBar = memo(function StudioBottomBar({
     lastKey.current = shownKey;
     if (was === undefined || was === shownKey || document.activeElement !== document.body) return;
     const next = noteHolder.current?.querySelector<HTMLButtonElement>('button:not(:disabled)');
-    if (next) next.focus();
+    if (next) focusFor(next, keyed.current);
     else onAway();
-  }, [shownKey, onAway]);
+  }, [shownKey, onAway, keyed]);
   // The camera measures the foot: empty, the pill, or nothing while a panel holds it. A message
   // is never measured, so the roof does not move as one comes and goes; the tools lift above it.
   const foot = sheet ? null : pill !== null ? (

@@ -1,13 +1,8 @@
+import { MM_PER_M } from '../format/measurement';
 import type { SteelFrame } from './steel';
 import type { SteelHole } from './steel-holes';
-import {
-  barKindOf,
-  barSizeKey,
-  type SizeKey,
-  type SteelBarKind,
-  type SteelMade,
-  sizeAt,
-} from './steel-maker';
+import { barKindOf, barSizeKey, type SizeKey, type SteelMade, sizeAt } from './steel-maker';
+import type { SteelBarKind } from './steel-parts';
 
 /**
  * The bars to cut (`T-M05-005`): pieces to the millimetre, the saw's cut between them, the bar's ragged
@@ -53,7 +48,6 @@ export interface SteelCutPlan {
   readonly buyM: number;
 }
 
-const MM = 1_000;
 /** A leg is cut up to the next this many mm: within the play of the slot at its rafter. */
 const LEG_ROUND_MM = 10;
 const LEGS: readonly SteelBarKind[] = ['leg', 'post'];
@@ -62,7 +56,7 @@ const KNAPSACK_MOST = 24;
 
 /** How long a bar is cut, in mm: a leg up to the next 10 mm, every other piece to the mm. */
 export function cutMmOf(made: SteelMade, i: number): number {
-  const mm = (made.bars.long[i] as number) * MM;
+  const mm = (made.bars.long[i] as number) * MM_PER_M;
   const kind = barKindOf(made.bars.kind[i] as number);
   return kind !== null && LEGS.includes(kind)
     ? Math.ceil(mm / LEG_ROUND_MM - 1e-6) * LEG_ROUND_MM
@@ -189,7 +183,7 @@ export function cutPlanOf(
   stock: SteelStock,
   size: SizeKey,
 ): SteelCutPlan {
-  const bar = Math.round(stock.barM * MM);
+  const bar = Math.round(stock.barM * MM_PER_M);
   // The bar's own ragged end stays: the last cut never reaches it.
   const cap = bar + stock.sawMm - stock.restMm;
   const counts = new Map<number, number>();
@@ -208,7 +202,7 @@ export function cutPlanOf(
     lengths.length <= KNAPSACK_MOST ? knapsackPlan(lengths, cap, bar, stock.sawMm) : null;
   const patterns = knapsack === null || barsIn(bestFit) < barsIn(knapsack) ? bestFit : knapsack;
   const bars = barsIn(patterns);
-  return { size, stock, patterns, bars, over, usedM: usedMm / MM, buyM: bars * stock.barM };
+  return { size, stock, patterns, bars, over, usedM: usedMm / MM_PER_M, buyM: bars * stock.barM };
 }
 
 /** A frame's stock. */

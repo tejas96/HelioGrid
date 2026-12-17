@@ -1,19 +1,22 @@
 import {
+  cross3,
   NO_KEY,
   OVERHEAD_BARS,
   pointOf,
   type SteelMade,
+  type SteelNote,
   type SteelPieces,
   type SteelRowMade,
   sizeB,
   sizeH,
+  spotCodeOf,
   unit3,
   type V3,
 } from './steel-maker';
 import { blocksJoined, type RowFall } from './steel-maker-blocks';
+import { floorAt } from './steel-maker-floor';
 import { frameSteel, NOTHING, type TableMade } from './steel-maker-frame';
 import {
-  floorAt,
   MAKER_FRAMES,
   readyIn,
   type SteelMakerSite,
@@ -74,30 +77,64 @@ function underOf(made: SteelMade, i: number, from: V3, to: V3): number {
   if ((made.bars.size[i] as number) === NO_KEY || size === undefined) return 0;
   const up = unit3(pointOf(made.bars.up, i));
   const way = unit3([to[0] - from[0], to[1] - from[1], to[2] - from[2]]);
-  const side = unit3([
-    way[1] * up[2] - way[2] * up[1],
-    way[2] * up[0] - way[0] * up[2],
-    way[0] * up[1] - way[1] * up[0],
-  ]);
+  const side = unit3(cross3(way, up));
   return (Math.abs(up[2]) * sizeH(size) + Math.abs(side[2]) * sizeB(size)) / 2;
 }
 
-/** The lowest steel over the floor under it, of one table's bars: to each bar's underside. */
-function lowestOf(made: SteelMade, site: SteelSite, ask: SteelRowAsk, row: SteelRowMade) {
+/** An end of a bar overhead, on the bar's underside, and the floor's height under it. */
+export interface SteelOverEnd {
+  readonly at: V3;
+  readonly floorM: number;
+}
+
+/** Each end of a table's bars overhead. */
+function overheadEnds(made: SteelMade, site: SteelSite, ask: SteelRowAsk, row: SteelRowMade) {
   const { bars } = made;
   const deck = ask.sides[0]?.table.deck;
-  if (deck === undefined) return null;
-  let lowest: number | null = null;
+  const ends: SteelOverEnd[] = [];
+  if (deck === undefined) return ends;
   for (let i = row.bars[0]; i < row.bars[1]; i++) {
     if (!OVERHEAD_BARS.has(bars.kind[i] as number)) continue;
     const [from, to] = [pointOf(bars.from, i), pointOf(bars.to, i)];
     const under = underOf(made, i, from, to);
     for (const p of [from, to]) {
-      const over = p[2] - under - floorAt(site.roofs[ask.roof], deck, p[0], p[1]);
-      if (lowest === null || over < lowest) lowest = over;
+      const floorM = floorAt(site.roofs[ask.roof], deck, p[0], p[1]);
+      ends.push({ at: [p[0], p[1], p[2] - under], floorM });
     }
   }
+  return ends;
+}
+
+const overOf = ({ at, floorM }: SteelOverEnd) => at[2] - floorM;
+
+/** The least height of steel over the floor of some ends; `null` with none. */
+function leastOver(ends: readonly SteelOverEnd[]): number | null {
+  let lowest: number | null = null;
+  for (const end of ends) if (lowest === null || overOf(end) < lowest) lowest = overOf(end);
   return lowest;
+}
+
+/** The lowest steel over the floor under it, of one table's bars: to each bar's underside. */
+const lowestOf = (made: SteelMade, site: SteelSite, ask: SteelRowAsk, row: SteelRowMade) =>
+  leastOver(overheadEnds(made, site, ask, row));
+
+/** Two ends this near in height are both the lowest steel. */
+const LOWEST_SAME_M = 0.01;
+
+/**
+ * Where a table's lowest steel is: each end of a bar overhead whose underside stands at the table's
+ * free height (`lowestM`), with the floor's height under it — where the walk under the panels measures
+ * the free height from the floor up.
+ */
+export function steelLowestEndsOf(
+  made: SteelMade,
+  site: SteelSite,
+  ask: SteelRowAsk,
+  row: SteelRowMade,
+): readonly SteelOverEnd[] {
+  const ends = overheadEnds(made, site, ask, row);
+  const lowest = leastOver(ends);
+  return lowest === null ? [] : ends.filter((end) => overOf(end) <= lowest + LOWEST_SAME_M);
 }
 
 /** How each table's floor falls, for the blocks that would join. */
@@ -170,7 +207,20 @@ export function steelMadeOf(
     ...made,
     rows: made.rows.map((row, k) => {
       const ask = asks[k];
-      return ask === undefined ? row : { ...row, lowestM: lowestOf(made, site, ask, row) };
+      if (ask === undefined) return row;
+      const notes = frameAsked(made, row) ? [...row.notes, FRAME_ASKED] : row.notes;
+      return { ...row, lowestM: lowestOf(made, site, ask, row), notes };
     }),
   };
+}
+
+/** "How tall is the panel's frame?": asked where an end clamp holds a panel that does not say it. */
+const FRAME_ASKED: SteelNote = { kind: 'asks', fact: 'frame_mm' };
+const END = spotCodeOf('end');
+
+/** Whether an end clamp of a table holds a panel whose frame height is not known (`jointClamp`). */
+function frameAsked(made: SteelMade, row: SteelRowMade): boolean {
+  for (let i = row.spots[0]; i < row.spots[1]; i++)
+    if (made.spots.kind[i] === END && made.spots.key[i] === NO_KEY) return true;
+  return false;
 }

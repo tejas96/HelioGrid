@@ -18,15 +18,26 @@ export interface GroundBox {
   readonly north: number;
 }
 
-/** The box round a ring of ground points, `marginM` wider on every side. */
+/**
+ * The box round a ring of ground points, `marginM` wider on every side. One pass and no lists: a hot
+ * loop asks it of every row near another, and a long ring never meets the spread's argument limit.
+ */
 export function ringBox(ring: readonly GroundPoint[], marginM = 0): GroundBox {
-  const easts = ring.map((p) => p.east);
-  const norths = ring.map((p) => p.north);
+  let west = Number.POSITIVE_INFINITY;
+  let east = Number.NEGATIVE_INFINITY;
+  let south = Number.POSITIVE_INFINITY;
+  let north = Number.NEGATIVE_INFINITY;
+  for (const point of ring) {
+    west = Math.min(west, point.east);
+    east = Math.max(east, point.east);
+    south = Math.min(south, point.north);
+    north = Math.max(north, point.north);
+  }
   return {
-    west: Math.min(...easts) - marginM,
-    east: Math.max(...easts) + marginM,
-    south: Math.min(...norths) - marginM,
-    north: Math.max(...norths) + marginM,
+    west: west - marginM,
+    east: east + marginM,
+    south: south - marginM,
+    north: north + marginM,
   };
 }
 

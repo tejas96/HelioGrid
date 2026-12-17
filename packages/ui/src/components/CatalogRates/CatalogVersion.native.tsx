@@ -152,6 +152,11 @@ function VersionRead(props: CatalogVersionRead & { frame: RefObject<View | null>
         ))}
       </View>
       <Text variant="body-sm">{props.note}</Text>
+      {props.unread > 0 ? (
+        <Text variant="body-sm" color="secondary">
+          {words.unread(props.unread)}
+        </Text>
+      ) : null}
       <RateGroups rates={props.rates} bases={words.bases} />
     </View>
   );

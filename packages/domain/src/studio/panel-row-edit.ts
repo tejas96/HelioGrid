@@ -25,6 +25,7 @@ export const ROW_ACROSS_MAX = 100;
 const FULL_TURN = 360;
 const HALF_TURN = 180;
 const DEGREE_PARTS = 10;
+const CM = 100;
 
 const byPerson = (row: PanelRow): PanelRow => ({ ...row, setBy: 'person' });
 
@@ -115,10 +116,18 @@ export function panelToggled(row: PanelRow, lay: RowLay, cell: number): PanelRow
   return filledCells(next).length === 0 ? null : trimmed(next, lay);
 }
 
-/** The row as two, cut in its middle, each in its own place; the row alone where it is one column. */
-export function rowSplit(row: PanelRow, lay: RowLay, newId: string): readonly PanelRow[] {
+/**
+ * The row as two, cut in its middle — or after its first `columns` columns, where a slab joint runs
+ * (`T-M05-005`, `E04`) — each in its own place; the row alone where it is one column.
+ */
+export function rowSplit(
+  row: PanelRow,
+  lay: RowLay,
+  newId: string,
+  columns = Math.ceil(row.across / 2),
+): readonly PanelRow[] {
   if (row.across < 2) return [row];
-  const half = Math.ceil(row.across / 2);
+  const half = Math.min(row.across - 1, Math.max(1, Math.round(columns)));
   const first = rowStretch(row, lay, 0, half - 1);
   const last = rowStretch(row, lay, half, row.across - 1);
   return [byPerson({ ...first, id: row.id }), byPerson({ ...last, id: newId })].filter(
@@ -143,6 +152,24 @@ export function rowCopied(
   const { locked: _free, ...open } = row;
   return byPerson({ ...open, id: newId, at: savedPoint(at) });
 }
+
+/**
+ * The row with its low edge at the height its frame asks (`T-M05-005`): a rail-less bracket's or
+ * an in-roof kit's own, or back to its hold's own when it leaves them. The frame sets it, not a hand:
+ * a later layout may move it again. The same row where nothing changes.
+ */
+export function rowLowSet(row: PanelRow, metres: number): PanelRow {
+  const low = Math.round(metres * CM) / CM;
+  return row.low.metres === low ? row : { ...row, low: { metres: low, setBy: 'system' } };
+}
+
+/**
+ * The row held another way to its floor (`T-M05-005`): blocks or bolts, as the Structure step's
+ * feet say for a row or for all, in one change with the steel — the row's hold stays the one truth of
+ * it. The same row where nothing changes.
+ */
+export const rowHeldOn = (row: PanelRow, hold: PanelRow['hold']): PanelRow =>
+  row.hold === hold ? row : { ...row, hold };
 
 /** A row held where it is: it does not move, and a new layout goes round it. */
 export function rowLocked(row: PanelRow, locked: boolean): PanelRow {

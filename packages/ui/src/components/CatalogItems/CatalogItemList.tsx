@@ -3,11 +3,11 @@ import type { FocusAfter } from '../../primitives/FocusAfter';
 import { Text } from '../../primitives/Text/Text';
 import { CardRows } from '../CardRows';
 import { EmptyState } from '../EmptyState';
-import { useFormat } from '../MarketProvider';
 import { renderPending } from '../PendingAction';
 import { CatalogItemRow } from './CatalogItemRow';
-import { catalogRowPending } from './CatalogItems.rows';
+import { catalogRowPending, rowAmountsOf } from './CatalogItems.rows';
 import type { CatalogItemsProps } from './CatalogItems.types';
+import { useCatalogFormats } from './use-catalog-formats';
 import './CatalogItemList.css';
 
 /**
@@ -29,7 +29,8 @@ export function CatalogItemList({
   foot: ReactNode;
 }) {
   const { words, rows, rowStates } = props;
-  const format = useFormat();
+  const formats = useCatalogFormats();
+  const prices = rowAmountsOf(rows);
   return (
     <section className="hg-cat-list" aria-label={words.region}>
       <header className="hg-cat-list-head">
@@ -55,7 +56,7 @@ export function CatalogItemList({
                 toggles={toggles}
                 pending={renderPending(pending)}
                 waiting={status?.state === 'saving'}
-                money={(amount) => format.money(amount)}
+                money={(amount) => formats.money(amount, prices)}
                 first={index === 0}
               />
             );

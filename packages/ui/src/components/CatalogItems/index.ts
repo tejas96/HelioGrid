@@ -9,3 +9,4 @@ export { CATALOG_KIND_LEADING, CATALOG_WIDE_FROM, catalogRowPending } from './Ca
 export * from './CatalogItems.types';
 export { CatalogStripBar } from './CatalogStrip';
 export { useCatalogFormats } from './use-catalog-formats';
+export { useLoadMore } from './use-load-more';

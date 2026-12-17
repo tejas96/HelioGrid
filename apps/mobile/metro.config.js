@@ -16,6 +16,19 @@ const defaultConfig = getDefaultConfig(__dirname);
  */
 const ASSET_ABOVE_PROJECT = /^((?:https?:\/\/[^/]+)?\/assets\/)((?:\.\.\/)+.*)$/;
 
+/**
+ * The workspace's `.qa/` holds the sessions' logs and pictures: no app code. Hidden from Metro's file
+ * map, a picture copied there never sets off a Fast Refresh mid-test. Setting `blockList` replaces
+ * React Native's own, so its patterns are kept beside it.
+ */
+const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const QA_FOLDER = new RegExp(`^${escaped(path.join(workspaceRoot, '.qa'))}\\/`);
+const defaultBlocks = defaultConfig.resolver.blockList;
+const BLOCKED = [
+  ...(Array.isArray(defaultBlocks) ? defaultBlocks : defaultBlocks ? [defaultBlocks] : []),
+  QA_FOLDER,
+];
+
 const config = {
   watchFolders: [workspaceRoot],
   server: {
@@ -27,6 +40,7 @@ const config = {
       ),
   },
   resolver: {
+    blockList: BLOCKED,
     nodeModulesPaths: [
       path.resolve(__dirname, 'node_modules'),
       path.resolve(workspaceRoot, 'node_modules'),

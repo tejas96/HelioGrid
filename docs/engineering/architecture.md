@@ -115,13 +115,23 @@ the capability matrix, and the OR-across-roles / widest-wins-per-domain resoluti
 constant two screens read; a flow state machine; a permission rule. Never: fetch, storage,
 rendering; a session, a tenant or a request (the API resolves those and passes roles IN).
 THREE entry points: `.` for everyone, `./server` (`src/server.ts`) for `apps/api` and `apps/worker`
-alone — the functions that compute a money figure (`F4-04`), and a business-identifier formatter
-when one is written. No package a device bundles imports `./server` (dependency-cruiser
-`devices-never-compute-money`). A third entry, `./studio-kernel` (`src/studio-kernel.ts`), holds the
-design studio's roof geometry — faces on any outline, roofs joined and cut, outlines moved in — the
-panel fill that rests on it, and the one shape library it hides: the index never reaches it and the
-phone app never imports it (`roof-kernel-has-its-own-entry`), since the phone opens the studio as a
-page of the web app.
+alone — the functions that compute a money figure or a verdict about one (`F4-04`), the
+business-identifier formatters (project, proposal, receipt, invoice and credit-note numbers), the
+readers of import rows, and what the api alone reads of an outside source: the district code
+tables (wind bands, quake-zone shares, station records) and the yield grids. No package a device
+bundles imports `./server` (dependency-cruiser `devices-never-compute-money`). A third entry,
+`./studio-kernel` (`src/studio-kernel.ts`), holds the design studio's heavy maths, run by the
+server and the studio's Web Worker: the roof geometry — faces on any outline, roofs joined and
+cut, outlines moved in —; the site maths — the height map read onto the site, the roof fit,
+outlines and eaves, the picture line-up, the skyline and the sunlight —; the objects finder and
+their shade; the Panels step's fill, checker and what a hand does to a row; the Structure step's
+steel maker — every bar, foot and bolt, the sloped roofs' frames and kits, the roof's wind zones
+(`roof-zones`) — with its cut plan, the weight on each foot, the checker, the parts list and the
+holes, and the walkways it offers and the panels each brings in reach (`steel-walks-offers`,
+`steel-walks-reach`) — what they are asked with and what comes back stay on the index
+(`steel-walks-asked`), as do the lanes a walkway drawn by hand snaps to; and the one shape library it
+hides. The index never reaches it and the phone app never imports it
+(`roof-kernel-has-its-own-entry`), since the phone opens the studio as a page of the web app.
 Extension point: one folder per module slice (audit/, auth/, authz/, branding/, calling/, catalog/, certification/, commerce/, crm/, customer-link/, dashboards/, files/, format/, import/, market/, messaging/, money/, notifications/, payments/, pricing/, projects/, proposals/, rails/, search/, shell/, subject/, subsidy/, tasks/, tax/, tenancy/ today); each
 module appends its own capability rows when its slice begins.
 
