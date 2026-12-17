@@ -58,9 +58,7 @@ function lineFrameName(line: SteelCardLine, words: StudioCanvasWords) {
   if (line.none !== null) return line.none === 'asbestos' ? said.noDrill : said.noneLine;
   if (line.kept !== null) {
     const { frame } = line.kept;
-    return frame === null
-      ? said.noneLine
-      : frameKindNamed({ ...line.kept, named: frame }, words.steel);
+    return frame === null ? said.noneLine : frameKindNamed({ ...line.kept, frame }, words.steel);
   }
   if (line.picked === null) return said.noneLine;
   return line.name ?? words.steel.frame(line.picked, line.material);

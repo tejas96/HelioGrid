@@ -89,12 +89,13 @@ export interface SteelLineRoofs {
 }
 
 /**
- * Over steel that stands, the steel of a line the yes keeps as it stands (*As now*, *Fewer legs*), named
- * as the bar names a steel: its frame by its real legs (`frameNamedBy`), its rafters where a hand made
- * the two of other kinds (`frameRaftersNamed`), the material of its roof; `frame` `null`: the roof stands
- * with no steel, and the yes writes none there.
+ * A steel as its name is read, one shape for the bar and a line of the card: the kind of frame most of its
+ * rows stand on by their real legs (`frameNamedBy`), `null` with none; its rafters' section mark where a
+ * hand gave the legs another kind than the frame's own (`frameRaftersNamed`: "Slotted strut legs, RHS
+ * rafters"), `null` where it is all of one kind; the material of the roof most of its rows stand on, which
+ * a rail frame is named by.
  */
-export interface SteelLineKept {
+export interface SteelFrameNamed {
   readonly frame: CardFrame | null;
   readonly rafters: string | null;
   readonly material: RoofMaterial;
@@ -105,8 +106,12 @@ export interface SteelCardLine extends SteelLineRoofs, SteelTileFigures {
   readonly key: string;
   readonly panels: number;
   readonly picked: CardFrame | null;
-  /** The steel the yes keeps on the line as it stands; `null`: the yes writes its picked frame. */
-  readonly kept: SteelLineKept | null;
+  /**
+   * Over steel that stands, the steel the yes keeps on the line (*As now*, *Fewer legs*), named as the bar
+   * names a steel; `frame` `null`: the roof stands with no steel, and the yes writes none there. `null`:
+   * the yes writes its picked frame.
+   */
+  readonly kept: SteelFrameNamed | null;
   /** The company frame picked on the line, by its name; `null`: a ready frame. */
   readonly name: string | null;
   /** The roof takes no frame, and why. */
@@ -226,9 +231,14 @@ export interface SteelCardView {
    * `open` once every steel the yes takes is made as asked now, and no question it waits on is open;
    * a yes that turns the panels, once rail-less's own questions are answered and the turned count is in
    * and lays at least one; over steel that stands, not while the yes would change nothing (*Nothing to
-   * change*).
+   * change*), nor while the steel it writes holds more frames than a design keeps (`framesPast`).
    */
   readonly yesState: SteelYesState;
+  /**
+   * The steel the yes writes needs more frames than a design keeps (`needs` against `most`), so the pick
+   * is refused in words and the yes waits: no roof is ever left with no frame. `null` within them.
+   */
+  readonly framesPast: { readonly needs: number; readonly most: number } | null;
   /** The notes' steel is still worked out: their row keeps its place, quiet, until they come. */
   readonly notesComing: boolean;
   /**

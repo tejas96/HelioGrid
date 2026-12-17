@@ -8,7 +8,10 @@ export type SteelLead = (typeof STEEL_LEADS)[number];
 
 /** What the yes over steel that stands says, and whether it waits (`M18`). */
 export type SteelChangeYes =
-  /** *As now* with nothing to take back (the rows changed by hand kept, or none): the yes waits. */
+  /**
+   * The yes would write the steel as it stands — *As now* the lead, with nothing to take back (the rows
+   * changed by hand kept, or none) — so there is no yes to press: it waits.
+   */
   | { readonly kind: 'same' }
   /** "Change 46 to 52 legs". */
   | { readonly kind: 'legs'; readonly from: number; readonly to: number }
@@ -30,8 +33,8 @@ export interface SteelFewerView extends SteelTileFigures {
   readonly legsAre: SteelLegsAre;
   /**
    * Why it stands grey, never the card's `lead`: `fewest`, the most before a sag rod takes no leg away
-   * ("Already the fewest legs"); `same`, the spacing set makes the steel as it stands, so *As now* is
-   * the lead.
+   * ("Already the fewest legs"); `same`, the spacing set here moves no leg and nothing else changes, so
+   * the yes keeps the steel as it stands and *As now* is the lead.
    */
   readonly off: 'fewest' | 'same' | null;
 }
@@ -47,8 +50,9 @@ export interface SteelChangeView {
    */
   readonly now: SteelTileFigures & { readonly frame: CardFrame | null };
   /**
-   * The lead picked, whose steel the yes writes: `now`, the steel as it stands; `fewer`, *Fewer legs*,
-   * never while it stands grey. `null`: a frame's own tile is picked.
+   * The lead whose steel the yes writes: `now`, the steel as it stands as the yes keeps it — picked, or
+   * where only spacings that move no leg are set; `fewer`, *Fewer legs*, never while it stands grey.
+   * `null`: the yes writes the picks together, which are neither (`CardLeads.lead`).
    */
   readonly lead: SteelLead | null;
   /**

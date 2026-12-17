@@ -155,12 +155,24 @@ function keyOf(
 }
 
 /**
+ * A steel past the frames a design keeps: how many it needs, and the most (`STEEL_FRAMES_MAX`); `null`
+ * within them, or with no steel. The card refuses such a pick in words, and a save refuses it (`steelReadable`).
+ */
+export const steelFramesPast = (
+  steel: StudioSteel | null,
+): { readonly needs: number; readonly most: number } | null =>
+  steel !== null && steel.frames.length > STEEL_FRAMES_MAX
+    ? { needs: steel.frames.length, most: STEEL_FRAMES_MAX }
+    : null;
+
+/**
  * The steel the picks would write: each picked line's rows on its frame, in step with its panels; what
  * a person said of the floors, walkways and land stays, and so does each row's own hand. Over steel that
  * stands, a row in `kept` stays as it stands — its own frame (on legs at the spacing set on its own roof's
  * line, where one is), its hand, its sum, or no steel where it had none. A row's frame reads only its own
- * line's spacing, so a pick or a spacing on one roof never changes another. `null` where no row takes a
- * frame.
+ * line's spacing, so a pick or a spacing on one roof never changes another. Every row keeps a frame: one
+ * that needs more than a design keeps holds them all (`steelFramesPast`), never a roof left with none.
+ * `null` where no row takes a frame.
  */
 export function steelPickedOf(
   document: StudioDocument,
@@ -180,11 +192,14 @@ export function steelPickedOf(
   );
   const frames: SteelFrame[] = [];
   const made = new Map<string, SteelFrame | null>();
-  /** The frame a row stands on here, under the next id; `null` past what a design keeps. */
+  /**
+   * The frame a row stands on here, under the next id — past what a design keeps too, so no roof's rows
+   * lose theirs to another roof's split frame (`steelFramesPast`); `null` past the last id there is.
+   */
   const frameAdded = (key: string, make: (id: SteelFrame['id']) => SteelFrame | null) => {
     const had = made.get(key);
     if (had !== undefined) return had;
-    const id = frames.length < STEEL_FRAMES_MAX ? steelFrameIdOf(frames.length + 1) : null;
+    const id = steelFrameIdOf(frames.length + 1);
     const frame = id === null ? null : make(id);
     if (frame !== null) frames.push(frame);
     made.set(key, frame);
@@ -241,12 +256,13 @@ export function steelPickedOf(
 }
 
 /**
- * The design with the chosen steel, in one change: a row whose hold its roof does not take is held as
- * its frame is offered (`rowHeldOn`); a row on a rail-less bracket or in an in-roof kit takes the low
- * edge its frame asks, and a row that leaves them for a framed frame gets its hold's own back
- * (`rowLowSet`); each row's sum is taken again after it.
+ * The design's panel rows as a steel holds them: a row whose hold its roof does not take is held as its
+ * frame is offered (`rowHeldOn`); a row on a rail-less bracket or in an in-roof kit takes the low edge its
+ * frame asks, and a row that leaves them for a framed frame gets its hold's own back (`rowLowSet`). What
+ * the yes writes, and what the maker is asked a steel of the card with, so its figures are the yes's; the
+ * same design where no row changes.
  */
-export function steelPickUsed(
+export function steelRowsHeld(
   document: StudioDocument,
   steel: StudioSteel,
   panelFacts: PanelMarketFacts,
@@ -272,6 +288,23 @@ export function steelPickUsed(
     if (old === undefined || frameLowM(old) === null || hold === undefined) return row;
     return rowLowSet(row, lowOf(hold, panelFacts));
   });
+  if (rows.every((row, at) => row === panels.rows[at])) return document;
+  return { ...document, panels: { ...panels, rows } };
+}
+
+/**
+ * The design with the chosen steel, in one change: its rows as the steel holds them (`steelRowsHeld`),
+ * each row's sum taken again after it.
+ */
+export function steelPickUsed(
+  document: StudioDocument,
+  steel: StudioSteel,
+  panelFacts: PanelMarketFacts,
+  lines: readonly CardLine[],
+): StudioDocument {
+  const panels = panelsOf(document);
+  const held = steelRowsHeld(document, steel, panelFacts, lines);
+  const { rows } = panelsOf(held);
   const kinds = new Map(panels.kinds.map((kind) => [kind.id, kind.spec]));
   const byId = new Map(rows.map((row) => [row.id, row]));
   const relaid = steel.rows.map((own) => {

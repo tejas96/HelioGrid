@@ -21,6 +21,9 @@ const STORM = {
 const MADE = {
   tile: /*i18n*/ { id: 'Could not make this one' },
   yesWaits: /*i18n*/ { id: 'One frame could not be made, so the yes waits for it.' },
+  framesPast: /*i18n*/ {
+    id: 'This needs {needs} frames. A design keeps {most} at most: pick a frame another roof already uses.',
+  },
 } as const;
 
 const OWN = {
@@ -62,6 +65,8 @@ export function studioSteelCardWords(t: T) {
     stormUnknown: (fact: SteelStormUnknown) => t(STORM.unknown, { fact }),
     tileFailed: t(MADE.tile),
     yesWaits: t(MADE.yesWaits),
+    /** The steel the yes writes needs more frames than a design keeps: the pick is refused, the yes waits. */
+    framesPast: (needs: number, most: number) => t(MADE.framesPast, { needs, most }),
     /** A company frame's tile where the roof goes past a limit its signer named. */
     ownPast: t(OWN.past),
     /** The company's own frames could not be read: the lines show ready frames alone. */

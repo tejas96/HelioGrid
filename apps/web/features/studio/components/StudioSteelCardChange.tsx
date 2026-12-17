@@ -144,7 +144,8 @@ export function StormSaid({
 /**
  * What the card says while a part of it is not in, each with its *Try again*: the company's frames not
  * read, so only ready frames show; the storm facts not read, so block feet start plain; a frame the
- * maker could not make, so the yes waits. Storm facts still read or not known join the foot's line.
+ * maker could not make, so the yes waits. Storm facts still read or not known join the foot's line. A
+ * pick that needs more frames than a design keeps is refused here, with what to do instead.
  */
 export function CardSaid({
   card,
@@ -190,6 +191,14 @@ export function CardSaid({
           </Button>
         </div>
       ) : null}
+      {card.framesPast === null ? null : (
+        <div className="hg-steel-notes-row hg-steel-asks" role="alert">
+          <ShellGlyph name="alert-triangle" size="md" tone="current" />
+          <span className="hg-steel-notes-said">
+            <b>{words.card.framesPast(card.framesPast.needs, card.framesPast.most)}</b>
+          </span>
+        </div>
+      )}
     </>
   );
 }

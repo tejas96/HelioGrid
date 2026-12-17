@@ -20,6 +20,7 @@ import { useMemo, useState } from 'react';
 import type { PanelsCommit } from './panels-commit';
 import { useSameData, useSameFields } from './same-data';
 import { useStableMoves } from './stable-moves';
+import { type CardSource, cardFactsOf } from './steel-card-steels';
 import type { SteelTapsDrawn } from './steel-drawn';
 import { steelFeetOf } from './steel-feet-of';
 import { steelRoofMoves } from './steel-roof-moves';
@@ -31,7 +32,6 @@ import type {
   SteelRoofsScreen,
 } from './steel-roofs-view';
 import { type SteelTapsShown, steelTapsAskedOf } from './steel-taps-drawn';
-import { type CardSource, cardFactsOf } from './use-steel-card';
 import type { SteelMakers } from './use-steel-makers';
 import { useSteelTaps } from './use-steel-taps';
 

@@ -11,15 +11,18 @@ import {
   type SteelMarketFacts,
   type SteelTiedWhy,
   type StudioDocument,
+  steelFramesPast,
 } from '@heliogrid/domain';
 import {
   FEWER,
   linePickOf,
   linesTaking,
+  NOW,
   PICKED,
   STANDING,
   type SteelKey,
   tileKey,
+  yesKeyOf,
 } from './steel-card-keys';
 import { kitLeavesRows, kitOf } from './steel-card-kit';
 import { lineKeptOf } from './steel-card-leads';
@@ -135,8 +138,9 @@ function roofsOf(document: StudioDocument, line: CardLine): SteelLineRoofs {
   };
 }
 
-/** A line of the card with its picked frame's numbers, or the steel it keeps. */
+/** A line of the card with its picked frame's numbers, or the steel it keeps as the yes writes it. */
 function lineOf(input: CardInput, line: CardLine): SteelCardLine {
+  const written = input.offers.get(yesKeyOf(input.change?.lead));
   const own = input.owns.find(
     (each) => each.line === line.key && each.id === input.ownPicked[line.key],
   );
@@ -146,7 +150,7 @@ function lineOf(input: CardInput, line: CardLine): SteelCardLine {
     key: line.key,
     panels: line.panels,
     picked: linePickOf(line, input.picks),
-    kept: lineKeptOf(input.document, line, input.change?.lines[line.key]),
+    kept: lineKeptOf(input.document, written, line, input.change?.lines[line.key]),
     name: own?.name ?? null,
     none: line.none,
     blocked: lineBlocked(line),
@@ -191,19 +195,20 @@ function pickWaits(input: CardInput, line: CardLine): boolean {
 
 /**
  * A steel whose figures the yes reads is still worked out: the picks together, each picked line's own,
- * and over steel that stands the steel as it is and *Fewer legs*, by which `changeOf` picks *As now* and
- * names the legs. Until each is in, the yes holds its working mark and waits.
+ * and over steel that stands the steel that stands, *As now* and *Fewer legs*, by which `changeOf` picks
+ * *As now* and names the legs. Until each is in, the yes holds its working mark and waits.
  */
 function yesWaits(input: CardInput, taking: readonly CardLine[]): boolean {
   const lines = linesPicked(input.change, taking).map((line) => lineKeyOf(input, line));
-  const leads = input.change === null ? [] : [STANDING, FEWER];
+  const leads = input.change === null ? [] : [STANDING, NOW, FEWER];
   return [PICKED, ...lines, ...leads].some((key) => key !== null && input.coming.has(key));
 }
 
 /**
  * The yes may be pressed: every steel it reads is made as asked now, none of its frames waits on a
- * question, and no row is left with no frame. Turning the panels waits on rail-less's own questions
- * only: a rib too wide would leave the panels turned for nothing.
+ * question, no row is left with no frame, and the steel it writes keeps no more frames than a design
+ * does. Turning the panels waits on rail-less's own questions only: a rib too wide would leave the panels
+ * turned for nothing.
  */
 function readyOf(
   input: CardInput,
@@ -213,8 +218,10 @@ function readyOf(
 ): boolean {
   if (yes === null) return false;
   if (yes.kind === 'turn') return turning !== undefined && !pickWaits(input, turning);
-  const picked = input.figures.get(PICKED) ?? null;
-  if (yesWaits(input, taking) || picked === null || kitLeavesRows(picked)) return false;
+  const key = yesKeyOf(input.change?.lead);
+  const written = input.figures.get(key) ?? null;
+  if (yesWaits(input, taking) || written === null || kitLeavesRows(written)) return false;
+  if (steelFramesPast(input.offers.get(key) ?? null) !== null) return false;
   return linesPicked(input.change, taking).every((line) => {
     const key = lineKeyOf(input, line);
     if (key === null || pickWaits(input, line)) return false;
@@ -281,7 +288,9 @@ export function steelCardOf(input: CardInput): SteelCardView | null {
   const lightest = openLine === undefined ? null : lightestKeyOf(input, openLine, leads);
   const first = firstAsk(lines, input.picks, input.starts);
   // The question the card puts first stands in its own row, so its note is not said twice.
-  const notes = (input.figures.get(PICKED)?.notes ?? []).filter(
+  const written = yesKeyOf(input.change?.lead);
+  const writes = input.offers.get(written) ?? null;
+  const notes = (input.figures.get(written)?.notes ?? []).filter(
     (note) => !(note.kind === 'asked' && note.fact === first?.ask),
   );
   return {
@@ -291,14 +300,15 @@ export function steelCardOf(input: CardInput): SteelCardView | null {
     tiles: openLine === undefined ? [] : tilesOf(input, openLine, lightest),
     lightest,
     notes,
-    notesComing: input.coming.has(PICKED) && (input.figures.get(PICKED) ?? null) === null,
+    notesComing: input.coming.has(written) && (input.figures.get(written) ?? null) === null,
     first,
-    code: codeOf(input.offers.get(PICKED) ?? null),
+    code: codeOf(writes),
     windKmh: input.windKmh,
     tied: input.tied,
     storm: input.storm,
     yes,
     yesState: yesStateOf(input, { taking, yes, turning, coming }),
+    framesPast: steelFramesPast(writes),
     ownsFailed: input.makers.read === 'failed' && kit === null,
     turn: turnOf(document, turning),
     kit,

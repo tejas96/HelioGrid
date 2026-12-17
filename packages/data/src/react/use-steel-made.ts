@@ -1,10 +1,12 @@
 'use client';
-import type {
-  FormatPack,
-  RoofFacts,
-  SteelTiedWhy,
-  StudioDocument,
-  StudioSteel,
+import {
+  type CardLine,
+  type FormatPack,
+  type RoofFacts,
+  type SteelTiedWhy,
+  type StudioDocument,
+  type StudioSteel,
+  steelRowsHeld,
 } from '@heliogrid/domain';
 import type { SteelAnswer, SteelAsk } from '@heliogrid/domain/studio-kernel';
 import { useMemo } from 'react';
@@ -126,33 +128,57 @@ const NO_UNDER: ReadonlyMap<SteelKey, SteelKey> = new Map();
 /**
  * What the step asks the maker, and the key each key's steel is asked under: the card's steels in their
  * order, a steel two keys share asked once under its first key; the design's own after them, unless the
- * card asks it already (*As now*). Nothing is asked with no steel chosen and the card put aside (×), so
- * nothing is drawn, sized or listed before a choice (`M23`).
+ * card asks it already with the design as it stands (*As now*). A card's steel is asked with the design
+ * as the yes would write it (`card`), so its figures are the ones the yes writes. Nothing is asked with no
+ * steel chosen and the card put aside (×), so nothing is drawn, sized or listed before a choice (`M23`).
  */
 function asksOf(
   offers: ReadonlyMap<SteelKey, StudioSteel> | null,
   steel: StudioSteel | null,
-  askOf: (of: StudioSteel) => SteelAsk,
+  askOf: (of: StudioSteel, card: boolean) => SteelAsk,
 ): {
   readonly reads: SteelRead<SteelKey>[] | null;
   readonly under: ReadonlyMap<SteelKey, SteelKey>;
 } {
   const reads: SteelRead<SteelKey>[] = [];
   const under = new Map<SteelKey, SteelKey>();
-  const first = new Map<StudioSteel, SteelKey>();
+  const first = new Map<StudioSteel, SteelRead<SteelKey>>();
   for (const [key, offered] of offers ?? []) {
     const was = first.get(offered);
-    under.set(key, was ?? key);
+    under.set(key, was?.key ?? key);
     if (was !== undefined) continue;
-    first.set(offered, key);
-    reads.push({ key, ask: askOf(offered) });
+    const read = { key, ask: askOf(offered, true) };
+    first.set(offered, read);
+    reads.push(read);
   }
   if (steel !== null) {
+    const ask = askOf(steel, false);
     const own = first.get(steel);
-    under.set(STANDING, own ?? STANDING);
-    if (own === undefined) reads.push({ key: STANDING, ask: askOf(steel) });
+    const shared = own !== undefined && own.ask.document === ask.document;
+    under.set(STANDING, shared ? own.key : STANDING);
+    if (!shared) reads.push({ key: STANDING, ask });
   }
   return { reads: reads.length === 0 ? null : reads, under };
+}
+
+/**
+ * The designs a card's steel was asked with, one for each way its rows are held, by the design they were
+ * held from: a steel made again (each pick makes the tiles anew) is asked with the same design object, so
+ * the same ask is known as the same and never made twice.
+ */
+const heldKept = new WeakMap<StudioDocument, Map<string, StudioDocument>>();
+
+/** The design as the yes would write a steel of the card (`steelRowsHeld`), kept once (`heldKept`). */
+function heldOnce(document: StudioDocument, held: StudioDocument): StudioDocument {
+  if (held === document) return document;
+  const rows = held.panels?.rows ?? [];
+  const key = rows.map((row) => `${row.id}:${row.hold}:${row.low.metres}`).join('|');
+  const kept = heldKept.get(document) ?? new Map<string, StudioDocument>();
+  heldKept.set(document, kept);
+  const was = kept.get(key);
+  if (was !== undefined) return was;
+  kept.set(key, held);
+  return held;
 }
 
 /** Each offer's figures, the design's own steel's, and what a coming key's tile showed before. */
@@ -199,18 +225,21 @@ export function useSteelMade(input: {
   readonly here: boolean;
   /** The card's steels, the first first; `null` while the card is not shown. */
   readonly offers: ReadonlyMap<SteelKey, StudioSteel> | null;
+  /** The card's lines: a card's steel holds their rows as the yes would (`steelRowsHeld`). */
+  readonly lines: readonly CardLine[];
   readonly tied: SteelTiedWhy | null;
   readonly tries: number;
 }): StepSteels {
-  const { document, here, offers, facts, latitude, tied, formats } = input;
+  const { document, here, offers, facts, latitude, tied, formats, lines } = input;
   const steel = steelChosen(document) ? (document?.steel ?? null) : null;
-  const asked = useMemo(
-    () =>
-      here && document !== null
-        ? asksOf(offers, steel, (of) => steelAskOf(document, of, facts, latitude, formats))
-        : { reads: null, under: NO_UNDER },
-    [here, document, offers, steel, facts, latitude, formats],
-  );
+  const asked = useMemo(() => {
+    if (!here || document === null) return { reads: null, under: NO_UNDER };
+    const askOf = (of: StudioSteel, card: boolean) => {
+      const held = card ? steelRowsHeld(document, of, formats.panels, lines) : document;
+      return steelAskOf(heldOnce(document, held), of, facts, latitude, formats);
+    };
+    return asksOf(offers, steel, askOf);
+  }, [here, document, offers, steel, facts, latitude, formats, lines]);
   const { answers: made, fresh, older, named } = useSteelReads(asked.reads, input.tries);
   const { answers, drawn, coming, showed } = useMemo(
     () => answeredOf(asked.under, { answers: made, fresh, older, named }),

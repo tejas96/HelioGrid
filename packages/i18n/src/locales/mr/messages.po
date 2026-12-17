@@ -1330,7 +1330,7 @@ msgid "{count, plural, one {Brings # more panel in reach} other {Brings the othe
 msgstr "{count, plural, one {आणखी # पॅनेल आवाक्यात आणतो} other {उरलेले # पॅनेल आवाक्यात आणतो}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:35
+#: src/copy/studio-steel-card.ts:38
 msgid "{count, plural, one {Change {from} to # leg} other {Change {from} to # legs}}"
 msgstr "{count, plural, one {{from} वरून # पाय करा} other {{from} वरून # पाय करा}}"
 
@@ -1633,7 +1633,7 @@ msgid "{count, plural, one {Take back # row you changed?} other {Take back # row
 msgstr "{count, plural, one {तुम्ही बदललेली # रांग मागे घ्यायची?} other {तुम्ही बदललेल्या # रांगा मागे घ्यायच्या?}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:44
+#: src/copy/studio-steel-card.ts:47
 msgid "{count, plural, one {Take back # row} other {Take back # rows}}"
 msgstr "{count, plural, one {# रांग मागे घ्या} other {# रांगा मागे घ्या}}"
 
@@ -7319,7 +7319,7 @@ msgid "Already paid — stays as it is"
 msgstr "आधीच भरलेले — जसे आहे तसे राहील"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:42
+#: src/copy/studio-steel-card.ts:45
 msgid "Already the fewest legs"
 msgstr "पाय आधीच सर्वात कमी आहेत"
 
@@ -7745,7 +7745,7 @@ msgid "As it was"
 msgstr "आधी जसे होते"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:33
+#: src/copy/studio-steel-card.ts:36
 msgid "As now"
 msgstr "आत्ता आहे तसे"
 
@@ -9631,7 +9631,7 @@ msgid "Change the steel"
 msgstr "स्टील बदला"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:32
+#: src/copy/studio-steel-card.ts:35
 msgid "Change the steel?"
 msgstr "स्टील बदलायचे?"
 
@@ -13635,7 +13635,7 @@ msgid "Fence"
 msgstr "कुंपण"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:39
+#: src/copy/studio-steel-card.ts:42
 msgid "Fewer legs"
 msgstr "कमी पाय"
 
@@ -14688,7 +14688,7 @@ msgid "Go to your leads"
 msgstr "तुमच्या लीडकडे जा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:27
+#: src/copy/studio-steel-card.ts:30
 msgid "Goes past a signed limit"
 msgstr "सही केलेल्या मर्यादेपलीकडे जाते"
 
@@ -16908,7 +16908,7 @@ msgid "Keep the rows I changed"
 msgstr "मी बदललेल्या रांगा ठेवा"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:34
+#: src/copy/studio-steel-card.ts:37
 msgid "Keep the steel as now: {kg}, {legs}"
 msgstr "स्टील आत्ता आहे तसे ठेवा: {kg}, {legs}"
 
@@ -17428,7 +17428,7 @@ msgid "Legs"
 msgstr "पाय"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:41
+#: src/copy/studio-steel-card.ts:44
 msgid "Legs {spacing} apart"
 msgstr "पाय {spacing} अंतरावर"
 
@@ -19199,7 +19199,7 @@ msgid "More for Design {number}"
 msgstr "डिझाइन {number} साठी आणखी पर्याय"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:40
+#: src/copy/studio-steel-card.ts:43
 msgid "More legs"
 msgstr "जास्त पाय"
 
@@ -22530,7 +22530,7 @@ msgid "Nothing to build. Only {free} free at the narrowest."
 msgstr "काही बांधायचे नाही. सर्वात अरुंद ठिकाणी फक्त {free} मोकळे."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:43
+#: src/copy/studio-steel-card.ts:46
 msgid "Nothing to change"
 msgstr "बदलण्यासारखे काही नाही"
 
@@ -22646,7 +22646,7 @@ msgstr "आत्ता"
 
 #. js-lingui-explicit-id
 #: src/copy/project-detail.ts:28
-#: src/copy/studio-steel-card.ts:38
+#: src/copy/studio-steel-card.ts:41
 msgid "Now"
 msgstr "आत्ता"
 
@@ -26403,7 +26403,7 @@ msgid "Reading your frames…"
 msgstr "तुमच्या फ्रेम वाचत आहे…"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:50
+#: src/copy/studio-steel-card.ts:53
 msgid "Reading your makers…"
 msgstr "तुमचे निर्माते वाचत आहे…"
 
@@ -34111,7 +34111,7 @@ msgid "This map is {distance} km from the pin."
 msgstr "हा नकाशा पिनपासून {distance} km दूर आहे."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:52
+#: src/copy/studio-steel-card.ts:55
 msgid "This market has no rail for a maker’s frame yet, so none can be kept."
 msgstr "या बाजारात अजून निर्मात्याच्या फ्रेमसाठी रेल नाही, म्हणून कोणतीही ठेवता येत नाही."
 
@@ -34129,6 +34129,11 @@ msgstr "या महिन्याचे प्रस्ताव संपल
 #: src/copy/studio-panels-place.ts:64
 msgid "This must open to the sky: {thing}."
 msgstr "हे आकाशाकडे उघडे राहिले पाहिजे: {thing}."
+
+#. js-lingui-explicit-id
+#: src/copy/studio-steel-card.ts:24
+msgid "This needs {needs} frames. A design keeps {most} at most: pick a frame another roof already uses."
+msgstr "यासाठी {needs} फ्रेम लागतील. एका डिझाइनमध्ये जास्तीत जास्त {most} फ्रेम राहतात: दुसरे छत आधीच वापरत असलेली फ्रेम निवडा."
 
 #. js-lingui-explicit-id
 #: src/copy/invite.ts:65
@@ -38581,7 +38586,7 @@ msgid "Your company’s frame"
 msgstr "तुमच्या कंपनीची फ्रेम"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:28
+#: src/copy/studio-steel-card.ts:31
 msgid "Your company’s frames could not be read. Only ready frames show."
 msgstr "तुमच्या कंपनीच्या फ्रेम वाचता आल्या नाहीत. फक्त तयार फ्रेम दिसत आहेत."
 
@@ -38873,7 +38878,7 @@ msgid "Your logo didn't load"
 msgstr "तुमचा लोगो लोड झाला नाही"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:51
+#: src/copy/studio-steel-card.ts:54
 msgid "Your makers could not be read."
 msgstr "तुमचे निर्माते वाचता आले नाहीत."
 

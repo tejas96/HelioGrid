@@ -1,6 +1,6 @@
 'use client';
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { DesignFrameShown } from '@heliogrid/data/react';
+import type { DesignFrameShown, SteelFrameNamed } from '@heliogrid/data/react';
 import { CARD_FRAMES, type CardFrame, type RoofMaterial, type SteelReady } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 
@@ -14,15 +14,11 @@ const NBSP = '\u00a0';
  * the roof it stands on gives (`frameMaterialOf`).
  */
 export function frameKindNamed(
-  frame: {
-    readonly named: CardFrame;
-    readonly rafters: string | null;
-    readonly material: RoofMaterial;
-  },
+  named: SteelFrameNamed & { readonly frame: CardFrame },
   words: StudioCanvasWords['steel'],
 ): TranslatedText {
-  const legs = words.frame(frame.named, frame.material);
-  return frame.rafters === null ? legs : words.mixedName(legs, frame.rafters);
+  const legs = words.frame(named.frame, named.material);
+  return named.rafters === null ? legs : words.mixedName(legs, named.rafters);
 }
 
 /** A frame of the design's name: the company's, else its kind's (`frameKindNamed`). */
@@ -37,7 +33,7 @@ export function frameNameOf(
 ): string {
   if (frame.name !== null) return frame.name;
   const kind = CARD_FRAMES.find((one) => one === frame.named);
-  return kind === undefined ? frame.named : frameKindNamed({ ...frame, named: kind }, words.steel);
+  return kind === undefined ? frame.named : frameKindNamed({ ...frame, frame: kind }, words.steel);
 }
 
 /** How many rows a frame of the design is on, and its legs' section. */

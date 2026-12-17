@@ -85,7 +85,7 @@ function Place({
  */
 function barNameOf(bar: SteelBarView, words: StudioCanvasWords['steel']) {
   if (bar.frame === null) return null;
-  return words.barName(frameKindNamed({ ...bar, named: bar.frame }, words), bar.others);
+  return words.barName(frameKindNamed({ ...bar, frame: bar.frame }, words), bar.others);
 }
 
 /** The steel in one line: its name (a press brings the card again), legs, kilos and bars to buy. */

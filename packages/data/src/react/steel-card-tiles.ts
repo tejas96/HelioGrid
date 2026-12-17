@@ -17,7 +17,7 @@ import {
   FEWER,
   leadKeyOf,
   linePickOf,
-  STANDING,
+  NOW,
   type SteelKey,
   type SteelLightest,
   tileKey,
@@ -71,18 +71,16 @@ export interface CardTilesInput {
 }
 
 /**
- * Each steel the card asks for against the market's sizes for its rows' height — and the design's own
- * (`STANDING`), which *As now* weighs — and the table's name.
+ * Each steel the card asks for against the market's sizes for its rows' height — *As now* (`NOW`) among
+ * them — and the table's name.
  */
 export function cardSizedOf(
   offers: ReadonlyMap<SteelKey, StudioSteel>,
   document: StudioDocument,
   facts: SteelMarketFacts,
 ): Pick<CardTilesInput, 'sized' | 'code'> {
-  const own: [SteelKey, StudioSteel][] =
-    document.steel === undefined ? [] : [[STANDING, document.steel]];
   const sized = new Map(
-    [...offers, ...own].map(([key, steel]) => [key, steelCodeSizesOf(steel, document, facts)]),
+    [...offers].map(([key, steel]) => [key, steelCodeSizesOf(steel, document, facts)]),
   );
   return { sized, code: facts.bandsSource };
 }
@@ -227,8 +225,7 @@ export function lightestKeyOf(
   });
   // The steel as it stands is the frame it stands on: one against the rules is never the lightest.
   const nowOffer = line.offers.find((offer) => offer.ready === input.change?.now.frame);
-  const nowMeets =
-    meets(input, STANDING) && !(nowOffer !== undefined && offerAgainstRules(nowOffer));
+  const nowMeets = meets(input, NOW) && !(nowOffer !== undefined && offerAgainstRules(nowOffer));
   const weights = [
     ...frames,
     ...leads

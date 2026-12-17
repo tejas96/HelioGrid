@@ -25,8 +25,8 @@ import {
 } from '@heliogrid/domain';
 import { barCodeOf, legEndOf, type SteelAnswer } from '@heliogrid/domain/studio-kernel';
 import type { PanelsCommit } from './panels-commit';
+import { type CardSource, cardFactsOf } from './steel-card-steels';
 import type { SteelRoofMoves } from './steel-roofs-view';
-import { type CardSource, cardFactsOf } from './use-steel-card';
 import type { SteelMakers } from './use-steel-makers';
 
 /**

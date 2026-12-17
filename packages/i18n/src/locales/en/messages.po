@@ -1330,7 +1330,7 @@ msgid "{count, plural, one {Brings # more panel in reach} other {Brings the othe
 msgstr "{count, plural, one {Brings # more panel in reach} other {Brings the other # panels in reach}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:35
+#: src/copy/studio-steel-card.ts:38
 msgid "{count, plural, one {Change {from} to # leg} other {Change {from} to # legs}}"
 msgstr "{count, plural, one {Change {from} to # leg} other {Change {from} to # legs}}"
 
@@ -1633,7 +1633,7 @@ msgid "{count, plural, one {Take back # row you changed?} other {Take back # row
 msgstr "{count, plural, one {Take back # row you changed?} other {Take back # rows you changed?}}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:44
+#: src/copy/studio-steel-card.ts:47
 msgid "{count, plural, one {Take back # row} other {Take back # rows}}"
 msgstr "{count, plural, one {Take back # row} other {Take back # rows}}"
 
@@ -7319,7 +7319,7 @@ msgid "Already paid — stays as it is"
 msgstr "Already paid — stays as it is"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:42
+#: src/copy/studio-steel-card.ts:45
 msgid "Already the fewest legs"
 msgstr "Already the fewest legs"
 
@@ -7745,7 +7745,7 @@ msgid "As it was"
 msgstr "As it was"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:33
+#: src/copy/studio-steel-card.ts:36
 msgid "As now"
 msgstr "As now"
 
@@ -9631,7 +9631,7 @@ msgid "Change the steel"
 msgstr "Change the steel"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:32
+#: src/copy/studio-steel-card.ts:35
 msgid "Change the steel?"
 msgstr "Change the steel?"
 
@@ -13635,7 +13635,7 @@ msgid "Fence"
 msgstr "Fence"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:39
+#: src/copy/studio-steel-card.ts:42
 msgid "Fewer legs"
 msgstr "Fewer legs"
 
@@ -14688,7 +14688,7 @@ msgid "Go to your leads"
 msgstr "Go to your leads"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:27
+#: src/copy/studio-steel-card.ts:30
 msgid "Goes past a signed limit"
 msgstr "Goes past a signed limit"
 
@@ -16908,7 +16908,7 @@ msgid "Keep the rows I changed"
 msgstr "Keep the rows I changed"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:34
+#: src/copy/studio-steel-card.ts:37
 msgid "Keep the steel as now: {kg}, {legs}"
 msgstr "Keep the steel as now: {kg}, {legs}"
 
@@ -17428,7 +17428,7 @@ msgid "Legs"
 msgstr "Legs"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:41
+#: src/copy/studio-steel-card.ts:44
 msgid "Legs {spacing} apart"
 msgstr "Legs {spacing} apart"
 
@@ -19199,7 +19199,7 @@ msgid "More for Design {number}"
 msgstr "More for Design {number}"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:40
+#: src/copy/studio-steel-card.ts:43
 msgid "More legs"
 msgstr "More legs"
 
@@ -22530,7 +22530,7 @@ msgid "Nothing to build. Only {free} free at the narrowest."
 msgstr "Nothing to build. Only {free} free at the narrowest."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:43
+#: src/copy/studio-steel-card.ts:46
 msgid "Nothing to change"
 msgstr "Nothing to change"
 
@@ -22646,7 +22646,7 @@ msgstr "now"
 
 #. js-lingui-explicit-id
 #: src/copy/project-detail.ts:28
-#: src/copy/studio-steel-card.ts:38
+#: src/copy/studio-steel-card.ts:41
 msgid "Now"
 msgstr "Now"
 
@@ -26403,7 +26403,7 @@ msgid "Reading your frames…"
 msgstr "Reading your frames…"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:50
+#: src/copy/studio-steel-card.ts:53
 msgid "Reading your makers…"
 msgstr "Reading your makers…"
 
@@ -34111,7 +34111,7 @@ msgid "This map is {distance} km from the pin."
 msgstr "This map is {distance} km from the pin."
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:52
+#: src/copy/studio-steel-card.ts:55
 msgid "This market has no rail for a maker’s frame yet, so none can be kept."
 msgstr "This market has no rail for a maker’s frame yet, so none can be kept."
 
@@ -34129,6 +34129,11 @@ msgstr "This month’s proposals are used"
 #: src/copy/studio-panels-place.ts:64
 msgid "This must open to the sky: {thing}."
 msgstr "This must open to the sky: {thing}."
+
+#. js-lingui-explicit-id
+#: src/copy/studio-steel-card.ts:24
+msgid "This needs {needs} frames. A design keeps {most} at most: pick a frame another roof already uses."
+msgstr "This needs {needs} frames. A design keeps {most} at most: pick a frame another roof already uses."
 
 #. js-lingui-explicit-id
 #: src/copy/invite.ts:65
@@ -38581,7 +38586,7 @@ msgid "Your company’s frame"
 msgstr "Your company’s frame"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:28
+#: src/copy/studio-steel-card.ts:31
 msgid "Your company’s frames could not be read. Only ready frames show."
 msgstr "Your company’s frames could not be read. Only ready frames show."
 
@@ -38873,7 +38878,7 @@ msgid "Your logo didn't load"
 msgstr "Your logo didn't load"
 
 #. js-lingui-explicit-id
-#: src/copy/studio-steel-card.ts:51
+#: src/copy/studio-steel-card.ts:54
 msgid "Your makers could not be read."
 msgstr "Your makers could not be read."
 

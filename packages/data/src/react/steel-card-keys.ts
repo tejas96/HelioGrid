@@ -12,18 +12,32 @@ export const STANDING = 'steel' as const;
 export const PICKED = 'picked' as const;
 /** Over steel that stands, the steel as it is with its legs moved apart (*Fewer legs*, `M18`). */
 export const FEWER = 'fewer' as const;
+/**
+ * Over steel that stands, *As now* as the yes keeps it: the steel as it stands, with the rows of each roof
+ * *Keep the rows I changed* is off on taken back — the design's own steel itself where none is.
+ */
+export const NOW = 'now' as const;
 
 /**
  * A steel the step asks for: the design's own (`STANDING`), the card's picks together (`PICKED`),
- * *Fewer legs* (`FEWER`), one ready frame of one line (`tileKey`) or one company frame of one line
- * (`ownKey`).
+ * *Fewer legs* (`FEWER`), *As now* (`NOW`), one ready frame of one line (`tileKey`) or one company frame
+ * of one line (`ownKey`).
  */
 export type SteelKey =
   | typeof STANDING
   | typeof PICKED
   | typeof FEWER
+  | typeof NOW
   | `${string}#${CardFrame}`
   | `${string}#own:${string}`;
+
+/**
+ * The steel the yes writes, by its key: over steel that stands with *As now* the card's lead, the steel as
+ * it stands as the yes keeps it (`NOW`); else the picks together (`PICKED`). The card's figures, its yes's
+ * words and whether the yes may be pressed are read from this one steel.
+ */
+export const yesKeyOf = (lead: SteelLead | null | undefined): typeof NOW | typeof PICKED =>
+  lead === 'now' ? NOW : PICKED;
 
 /** The steel of one frame on one line: its tile's numbers. */
 export const tileKey = (line: string, ready: CardFrame): SteelKey => `${line}#${ready}`;

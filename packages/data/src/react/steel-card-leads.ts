@@ -9,7 +9,7 @@ import {
 } from '@heliogrid/domain';
 import type { SteelKey } from './steel-card-keys';
 import type { CardOwn } from './steel-card-owns';
-import type { SteelLineKept } from './steel-card-view';
+import type { SteelFrameNamed } from './steel-card-view';
 import type { SteelLead } from './steel-change-view';
 import { steelBarOf } from './steel-shown';
 import { steelChosen } from './use-steel-made';
@@ -97,8 +97,15 @@ export const asNowOf = (
  * shows twice.
  */
 export interface CardLeads {
-  /** The lead whose steel the yes writes; `null`: a frame's own tile is picked. */
+  /**
+   * The lead whose steel is the one the picks write together, by make: `now`, the steel as it stands as
+   * the yes keeps it; `fewer`, *Fewer legs*. `null`: neither — a frame's own tile is picked, or spacings
+   * are set on some roofs on legs and not on others (*Fewer legs* moves them all). Whether the yes writes
+   * the steel as it stands is decided on the picks together's own figures (`changeOf`).
+   */
   readonly lead: SteelLead | null;
+  /** No frame and no company frame picked: the picks together are the steel as it stands, respaced. */
+  readonly bare: boolean;
   /**
    * The legs apart at most of *Fewer legs* on each line that stands on legs, by its key: the spacing set
    * on that line, else the most before a sag rod. A line on no legs has none.
@@ -182,21 +189,19 @@ export function steelOnLine(steel: StudioSteel, line: CardLine | null): StudioSt
 }
 
 /**
- * Over steel that stands, a line on *As now* or *Fewer legs* (`lead`) named by the steel the yes keeps
- * there, as the bar names a steel; `null` where the yes writes its picked frame.
+ * Over steel that stands, a line on *As now* or *Fewer legs* (`lead`) named as the bar names a steel, by
+ * the steel the yes writes (`written`) on its rows — a row it takes back is named as it will stand; the
+ * steel as it stands while that is not made. `null` where the yes writes its picked frame.
  */
 export function lineKeptOf(
   document: StudioDocument,
+  written: StudioSteel | undefined,
   line: CardLine,
   lead: SteelLead | undefined,
-): SteelLineKept | null {
-  if (document.steel === undefined || lead === undefined) return null;
-  const { frame, rafters, material } = steelBarOf(
-    document,
-    steelOnLine(document.steel, line),
-    null,
-    false,
-  );
+): SteelFrameNamed | null {
+  const steel = written ?? document.steel;
+  if (steel === undefined || lead === undefined) return null;
+  const { frame, rafters, material } = steelBarOf(document, steelOnLine(steel, line), null, false);
   return { frame, rafters, material };
 }
 
@@ -263,6 +268,7 @@ export function leadsOf(
   const lead = alike(input.picked, now) ? 'now' : alike(input.picked, fewer.steel) ? 'fewer' : null;
   return {
     lead,
+    bare: input.bare,
     fewerOn: fewer.on,
     fewer: fewer.steel,
     fewerSame: alike(fewer.steel, now),

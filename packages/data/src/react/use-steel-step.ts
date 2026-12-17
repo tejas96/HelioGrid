@@ -149,14 +149,16 @@ export function useSteelStep(input: SteelInput): {
   const { ahead, wants } = useSteelAhead(input, cardShown);
   const stormSaid = stormSaidOf(input.storm);
   const spans = changeSpansOf(document, state.spans);
-  const { source, makers } = useCardSource({ ...input, here: wants.source, spans });
+  const setOnCard = { spans, takeBack: state.takeBack };
+  const { source, makers } = useCardSource({ ...input, ...setOnCard, here: wants.source });
   const offered = useSteelCard({ ...source, cardShown: wants.card, picks: state.picks });
   const offers = useAheadOffers(ahead, offered.offers);
   const owns = useCardOwns({
     ...{ document, offered, picks: offered.picks, scene: input.scene, facts: input.facts },
     ...{ rule: formats.steel.edgeStrip, windKmh: input.windKmh },
   });
-  const steels = useSteelMade({ ...input, here: wants.made, offers, tries: state.tries });
+  const { lines } = offered;
+  const steels = useSteelMade({ ...input, here: wants.made, offers, lines, tries: state.tries });
   const now = steelNowOf(steels, cardShown);
   const making = useSettled(now.waiting || null, MAKING_SAID_MS) === true;
 
@@ -178,10 +180,7 @@ export function useSteelStep(input: SteelInput): {
   const open = openAmongOf(offered.lines, state.line);
   // The spacing, *As now* and *Fewer legs* act on one roof's line alone: every other roof stands as it is.
   const acted = actedLineOf(offered.lines, state.line, state.picks, offered.leads);
-  const back = useMemo(
-    () => rowsOnLines(offered.lines, state.takeBack),
-    [offered.lines, state.takeBack],
-  );
+  const back = rowsOnLines(lines, state.takeBack);
   const change = changeOf(document, steels, {
     ...{ spans, back, leads: offered.leads, line: open, acted },
   });
