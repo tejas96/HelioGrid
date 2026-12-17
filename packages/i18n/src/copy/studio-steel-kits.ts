@@ -1,4 +1,5 @@
 import type { TranslatedText } from '@heliogrid/contracts';
+import type { SteelClashSaid } from '@heliogrid/domain';
 import type { Translator } from '../runtime';
 import { assembled } from './assembled';
 import { nameInLine } from './in-line';
@@ -57,6 +58,8 @@ const MAKER = {
   partCounted: /*i18n*/ { id: '{n} {name}' },
   partOpen: /*i18n*/ { id: '{name}: not counted' },
   moveThem: /*i18n*/ { id: 'Move them in Panels' },
+  // The card's own word for it (`READY_SAYS.engineer_draws`): one message, read from here without a cycle.
+  engineerDraws: /*i18n*/ { id: 'An engineer draws it' },
   closeUp: /*i18n*/ { id: 'Close them up in Panels' },
 } as const;
 
@@ -91,7 +94,7 @@ export const FEET_THING = {
   named: /*i18n*/ { id: 'the {thing}' },
   /** Past three things a line names: the rest at once. */
   others: /*i18n*/ { id: 'other things' },
-} as const;
+} as const satisfies Record<SteelClashSaid | 'named' | 'others', { readonly id: string }>;
 
 /** A line names at most this many things before "other things". */
 const THINGS_NAMED = 3;
@@ -183,6 +186,7 @@ export function studioSteelKitsWords(t: T) {
           ),
         }),
       moveThem: t(MAKER.moveThem),
+      engineerDraws: t(MAKER.engineerDraws),
       closeUp: t(MAKER.closeUp),
     },
     feet: {
@@ -206,7 +210,7 @@ export function studioSteelKitsWords(t: T) {
       show: t(FEET.show),
       moveRow: t(FEET.moveRow),
       beam: t(FEET.beam),
-      thing: (thing: Exclude<keyof typeof FEET_THING, 'named' | 'others'>) => t(FEET_THING[thing]),
+      thing: (thing: SteelClashSaid) => t(FEET_THING[thing]),
       /** A thing of the Objects step by its kind's name, as a line says it: "the water tank". */
       named: (kind: TranslatedText) => t(FEET_THING.named, { thing: nameInLine(kind) }),
     },

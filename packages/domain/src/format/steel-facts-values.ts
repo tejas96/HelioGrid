@@ -64,6 +64,8 @@ export const STEEL_FACTS_DEFAULT: SteelMarketFacts = {
   bolts: {
     // Kept for the release before, which reads it: the plate is welded, so nothing counts it.
     leg_plate: { d: 12, long: 30, n: 2, finish: HDG },
+    // Through the cleat plate between them: two in the leg and two in the rafter, four a joint
+    // (the plate and the four: ours, confirm).
     leg_rafter: { d: 12, long: 30, n: 2, finish: HDG },
     rafter_purlin: { d: 10, long: 30, n: 2, finish: HDG },
     brace: { d: 10, long: 25, n: 1, finish: HDG },
@@ -185,7 +187,8 @@ export const STEEL_FACTS_DEFAULT: SteelMarketFacts = {
     clamp: 'Jinko and LONGi manuals (the panel’s own manual wins); 16 Nm suits Jinko, LONGi and K2',
     foot: 'MNRE 318/17/2024 for the block, its J-bolts and anchors at least 100 mm long; SELCO for the depth in a slab, one source, confirm; tied bars, a raised block, a bare plate, the other blocks and the days to cure: ours, confirm',
     slots: 'Ours, confirm',
-    bolts: 'MNRE 318/17/2024 for sizes, grade and finish; the panel’s own bolts: ours, confirm',
+    bolts:
+      'MNRE 318/17/2024 for sizes, grade and finish; leg to rafter through a cleat plate, two bolts in the leg and two in the rafter, and the panel’s own bolts: ours, confirm',
     coat: 'MNRE took ZAM in on 19 May 2026 (IS 18513), four news reports: confirm',
     zinc: 'IS 4759: 460 g/m² (64 µm) for steel of 2 to 5 mm; NISE asks 80 µm, SECI 120',
     weld: 'MNRE’s list (IS 822): the base plate welded to its leg before the zinc; its size and a dye test: ours, confirm',

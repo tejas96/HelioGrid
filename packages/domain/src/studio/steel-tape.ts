@@ -13,7 +13,8 @@ export function steelTapeStarted(
   toward: GroundPoint,
 ): StudioDocument | null {
   const steel = document.steel;
-  if (steel === undefined || (at.east === toward.east && at.north === toward.north)) return null;
+  if (steel === undefined || (at.east === toward.east && at.north === toward.north))
+    return document;
   const start = [{ at, toward }];
   // The roof's own floor keeps it, not a side's: the tape runs over the whole roof.
   const had = steel.floors.some((floor) => floor.on === roof && floor.side === undefined);

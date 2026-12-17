@@ -1,4 +1,5 @@
 import type { StudioDocument } from './document';
+import type { History } from './history';
 import type { PanelRow } from './panels';
 import { panelsOf } from './panels-edit';
 import {
@@ -10,6 +11,7 @@ import {
   STEEL_ROWS_MAX,
   type SteelFrameId,
   type SteelLaid,
+  type SteelLaidNow,
   type SteelRow,
   type StudioSteel,
 } from './steel';
@@ -115,7 +117,7 @@ const steelOf = (document: StudioDocument): StudioSteel | null =>
   document.steel === undefined || document.steel.rows.length === 0 ? null : document.steel;
 
 /** The list of the note a row with steel goes in, by its sum against `now`; `null`: it names nothing. */
-function awayListOf(mine: SteelRow, now: SteelLaid): 'fresh' | 'kept' | 'older' | null {
+function awayListOf(mine: SteelRow, now: SteelLaidNow): 'fresh' | 'kept' | 'older' | null {
   const read = laidRead(mine.laid, now);
   if (read === 'same' || read === 'other') return null;
   if (mine.hand === undefined || read === 'new') return 'fresh';
@@ -167,12 +169,15 @@ function rowsFramed(
     .slice(0, room);
 }
 
+/** Whether a row of a state may be written as seen: its id, and its panel row there (none: gone). */
+type SeenWrites = (id: string, row: PanelRow | undefined) => boolean;
+
 /**
  * The design with what the note named written as seen, in one change: each row's true sum, the steel of
- * gone rows dropped, and a row new since the yes on its roof's frame. The same design where there is
- * nothing to write.
+ * gone rows dropped, and a row new since the yes on its roof's frame — only rows `writes` allows. The
+ * same design where there is nothing to write.
  */
-export function steelAwaySeen(document: StudioDocument): StudioDocument {
+function steelAwaySeen(document: StudioDocument, writes: SeenWrites): StudioDocument {
   const steel = steelOf(document);
   if (steel === null) return document;
   const { rows, kinds } = panelsOf(document);
@@ -182,6 +187,7 @@ export function steelAwaySeen(document: StudioDocument): StudioDocument {
   let changed = false;
   const kept = steel.rows.flatMap((own): SteelRow[] => {
     const row = byId.get(own.row);
+    if (!writes(own.row, row)) return [own];
     if (row === undefined) {
       changed = true;
       return [];
@@ -191,9 +197,33 @@ export function steelAwaySeen(document: StudioDocument): StudioDocument {
     changed = true;
     return [{ ...own, laid }];
   });
-  const added = rowsFramed({ ...steel, rows: kept }, rows, () => true, sumOf);
+  const added = rowsFramed({ ...steel, rows: kept }, rows, (row) => writes(row.id, row), sumOf);
   if (!changed && added.length === 0) return document;
   return { ...document, steel: { ...steel, rows: [...kept, ...added] } };
+}
+
+/** Each steel row's sum, by its panel row. */
+const sumsOf = (document: StudioDocument) =>
+  new Map((steelOf(document)?.rows ?? []).map((row) => [row.row, row.laid]));
+
+/**
+ * The note's answer through the whole history, one quiet write: the present as `steelAwaySeen` writes
+ * it; every other state (Undo's past, Redo's future) only at the rows the note named, and only where that
+ * state's panel row is the present's very row — a change still waiting in Redo (a hand row moved, a row
+ * new there) keeps its own note for when it comes back. The same history where there is nothing to write.
+ */
+export function steelAwaySeenEvery(history: History<StudioDocument>): History<StudioDocument> {
+  const present = steelAwaySeen(history.present, () => true);
+  if (present === history.present) return history;
+  const before = sumsOf(history.present);
+  const after = sumsOf(present);
+  const named = new Set(
+    [...before.keys(), ...after.keys()].filter((id) => before.get(id) !== after.get(id)),
+  );
+  const rowsNow = new Map(panelsOf(history.present).rows.map((row) => [row.id, row]));
+  const writes: SeenWrites = (id, row) => named.has(id) && rowsNow.get(id) === row;
+  const other = (state: StudioDocument) => steelAwaySeen(state, writes);
+  return { ...history, past: history.past.map(other), present, future: history.future.map(other) };
 }
 
 /**

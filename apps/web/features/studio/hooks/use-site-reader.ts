@@ -12,8 +12,9 @@ export type DecodedPiece = DrawnOnPiece & { readonly bitmap?: ImageBitmap };
 
 /**
  * The web's readers of the site (`T-M05-002`, part g; `T-M05-002g`), each lane on its own Web
- * Worker, started at its first ask and kept, each answer matched to its ask by number. Roof reads
- * and the line-up are light and each one answers. Sunlight, the scan's fits and its mesh are heavy,
+ * Worker, started at its first ask (the steel's and the walkways', on the step before:
+ * `warmSteelReader`) and kept, each answer matched to its ask by number. Roof reads and the line-up
+ * are light and each one answers. Sunlight, the scan's fits and its mesh are heavy,
  * so they never queue: while one is worked out only the newest ask waits, and every ask it passes
  * is answered empty at once (its asker has moved on). The panel maths is asked for several layouts
  * of one design, so there only an ask of an older design is passed. The worker is kept — stopping it on each ask
@@ -95,6 +96,8 @@ function lane(order: Order, empty: () => unknown, more: LaneMore = {}) {
   let worker: Worker | null = null;
   let asked = 0;
   const waiting = new Map<number, (answer: unknown) => void>();
+  /** Each ask out by its kind, so a lane that stops names what it failed. */
+  const kinds = new Map<number, Kind>();
   /** A heavy lane's ask being worked out, and those that wait behind it, the oldest first. */
   let working: number | null = null;
   let behind: Ask[] = [];
@@ -103,10 +106,15 @@ function lane(order: Order, empty: () => unknown, more: LaneMore = {}) {
   const answer = (id: number, value: unknown) => {
     waiting.get(id)?.(value);
     waiting.delete(id);
+    kinds.delete(id);
   };
-  const stop = () => {
+  /** The worker broke (or a send could not be made): said once, every ask out answered failed. */
+  const stop = (why: string, event?: unknown) => {
+    const failed = [...waiting.keys()].map((id) => kinds.get(id));
+    console.error('site reader lane stopped: its asks failed', { why, failed, event });
     for (const each of waiting.values()) each(failedOf());
     waiting.clear();
+    kinds.clear();
     working = null;
     behind = [];
     worker?.terminate();
@@ -114,6 +122,15 @@ function lane(order: Order, empty: () => unknown, more: LaneMore = {}) {
     held = null;
   };
   const post = (ask: Ask) => {
+    try {
+      send(ask);
+    } catch (error) {
+      // A send that cannot be made (DataCloneError) never wedges the lane: it fails, and the next ask
+      // starts a new worker.
+      stop(`send ${ask.kind}`, error);
+    }
+  };
+  const send = (ask: Ask) => {
     if (order !== 'each') working = ask.id;
     const to = workerNow();
     const map = mapOf(ask.input);
@@ -137,7 +154,7 @@ function lane(order: Order, empty: () => unknown, more: LaneMore = {}) {
     started.onmessage = (message: MessageEvent<Told>) => {
       const told = message.data;
       if ('lost' in told) {
-        stop();
+        stop('lost', told);
         return;
       }
       const { id, answer: value, failed } = told;
@@ -147,8 +164,8 @@ function lane(order: Order, empty: () => unknown, more: LaneMore = {}) {
       const queued = behind.shift();
       if (queued !== undefined) post(queued);
     };
-    started.onerror = stop;
-    started.onmessageerror = stop;
+    started.onerror = (event) => stop('error', event);
+    started.onmessageerror = (event) => stop('message error', event);
     worker = started;
     return started;
   };
@@ -157,6 +174,7 @@ function lane(order: Order, empty: () => unknown, more: LaneMore = {}) {
       asked += 1;
       const ask: Ask = { id: asked, kind, input };
       waiting.set(ask.id, resolve as (value: unknown) => void);
+      kinds.set(ask.id, kind);
       if (order === 'each' || working === null) {
         post(ask);
         return;
@@ -211,8 +229,11 @@ const steelLane = lane(
   { failed: () => STEEL_FAILED, ahead: inSight },
 );
 
-/** The walkways offered: heavy on a big site, so only the newest ask waits. */
-const walksLane = lane(NEWEST, () => null);
+/**
+ * The walkways offered: heavy on a big site, so only the newest ask waits. A failed ask is answered
+ * `STEEL_FAILED`, never the `null` of one passed by.
+ */
+const walksLane = lane(NEWEST, () => null, { failed: () => STEEL_FAILED });
 
 /**
  * A piece the worker can read: a `data:` picture as sent, else the page decodes it — Google's
@@ -228,8 +249,14 @@ async function decodedOf(piece: DrawnOnPiece): Promise<DecodedPiece> {
   }
 }
 
-/** The steel's worker started before the Structure step asks it, on the step before (`DesignScreen`). */
-export const warmSteelReader = (): void => steelLane.warm();
+/**
+ * The steel's worker and the walkways' started before the Structure step asks them, on the step before
+ * (`DesignScreen`): the first walkway offer waits only for its maths.
+ */
+export const warmSteelReader = (): void => {
+  steelLane.warm();
+  walksLane.warm();
+};
 
 export const workerSiteReaders: SiteReaders = {
   roofs: (input) => roofLane('roofs', input),

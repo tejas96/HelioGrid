@@ -196,12 +196,12 @@ function cutStretch(
     walkSplit(now, at, alongOf(walk.line, m).at, 'step');
   const past = end - to >= PIECE_LEAST_M ? split(document, first, to) : null;
   const now = past?.document ?? document;
-  const kept = past === null ? cutting.kept : [...cutting.kept, past.id];
+  const kept = past === null || past.id === null ? cutting.kept : [...cutting.kept, past.id];
   const under = from >= PIECE_LEAST_M ? split(now, first, from) : null;
   return {
     document: walkRemoved(under?.document ?? now, under?.id ?? first),
     end: from,
-    first: under === null ? null : first,
+    first: under === null || under.id === null ? null : first,
     kept,
   };
 }

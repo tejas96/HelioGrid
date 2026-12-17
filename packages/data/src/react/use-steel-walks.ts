@@ -136,8 +136,8 @@ function useWalkReads(input: WalksInput, gates: ReturnType<typeof walksGatesOf>)
   const read = { facts, latitude, made, steelFacts };
   const site = useWalkSite(gates.needed || firstStands ? document : null, read);
   const asked = gates.sheetOffers || firstStands;
-  const offers = useWalkOffers(asked ? site : null, steelFacts, document?.steel);
-  return { look, site, offers };
+  const { offers, fresh, failed } = useWalkOffers(asked ? site : null, steelFacts, document?.steel);
+  return { look, site, offers, fresh, failed };
 }
 
 /** The walkways' acts, made once, each reaching the newest render. */
@@ -210,7 +210,7 @@ export function useSteelWalks(input: WalksInput): {
       all: false,
     }));
   }, [footOpen]);
-  const { look, site, offers } = useWalkReads(input, gates);
+  const { look, site, offers, fresh, failed } = useWalkReads(input, gates);
   const firstShown = firstAsked && offersOwnFoot(offers);
   const sheet: WalksSheet | null = footOpen ? page.sheet : firstShown ? { kind: 'offers' } : null;
   const { counts, faults } = useWalkChecks(site, document, steelFacts);
@@ -228,6 +228,7 @@ export function useSteelWalks(input: WalksInput): {
       site,
       facts: steelFacts,
       offers,
+      fresh,
       counts,
       faults,
     },
@@ -238,9 +239,11 @@ export function useSteelWalks(input: WalksInput): {
     ...{ page, setPage, input, site, offered, footOpen, line, editable, facts: steelFacts },
   });
   const later = gates.later && walksWaitOn(look);
+  const waits = sheet?.kind === 'offers' && views.offersView === null;
   const screen = useSameFields<WalksScreen>({
     open: sheet,
     offers: views.offersView,
+    waiting: waits ? (failed === null ? 'asking' : { failed }) : null,
     one: views.one,
     shape: views.shape,
     drawing: views.drawing,

@@ -13,6 +13,7 @@ import type {
   SteelStormUnknown,
   SteelTiedWhy,
 } from '@heliogrid/domain';
+import type { SteelLightest } from './steel-card-keys';
 import type { SteelChangeView } from './steel-change-view';
 import type { SteelTileFigures } from './steel-figures-view';
 import type { SteelTurnedView } from './steel-rails-view';
@@ -131,16 +132,22 @@ export interface SteelKitView {
   readonly read: ReadKind;
   readonly floor: SteelFloor | null;
   readonly line: string;
-  /** What the maker's table counts on these rows (`R16`, `R17`); `null` until its steel is in. */
+  /**
+   * What the maker's table counts on this line's rows alone (`R16`, `R17`, `kitCountedOf`); `null` until
+   * its steel is in.
+   */
   readonly counted: SteelKitCounted | null;
   /**
    * What the system says of its rows (`R16`, `R17`): rows it cannot hold or close, a table short of
-   * anchors — each with its key and the way on, the Panels step's move (`null`: none).
+   * anchors, rows an engineer draws — each with its key and the way on, the Panels step's move
+   * (`null`: none); rows no frame holds may instead be marked *An engineer draws it* (`draw`, their
+   * panel rows; `null` for any other note).
    */
   readonly notes: readonly {
     readonly note: SteelCardNote;
     readonly key: string;
     readonly act: 'move' | 'close' | null;
+    readonly draw: readonly string[] | null;
   }[];
 }
 
@@ -153,6 +160,18 @@ export interface SteelKitView {
  */
 export type SteelYesState = 'open' | 'waits' | 'busy' | 'making' | 'failed';
 
+/** The yes as its button draws it, in every state: off, or with its quiet working mark. */
+const YES_BUTTON: Readonly<
+  Record<SteelYesState, { readonly disabled: boolean; readonly loading: boolean }>
+> = {
+  open: { disabled: false, loading: false },
+  waits: { disabled: true, loading: false },
+  busy: { disabled: false, loading: true },
+  making: { disabled: false, loading: true },
+  failed: { disabled: true, loading: false },
+};
+export const yesButtonOf = (state: SteelYesState) => YES_BUTTON[state];
+
 export interface SteelCardView {
   readonly panels: number;
   readonly lines: readonly SteelCardLine[];
@@ -164,8 +183,11 @@ export interface SteelCardView {
    * The lightest of the open line, by its key (a tile's, or a lead's): chosen once every weight is in,
    * till then the one shown before; `null` with none.
    */
-  readonly lightest: string | null;
-  /** Every note of the steel picked, the most serious first. */
+  readonly lightest: SteelLightest | null;
+  /**
+   * Every note of the steel picked, the most serious first; the question the card puts first is left
+   * out, as its own row says it.
+   */
   readonly notes: readonly SteelCardNote[];
   readonly first: SteelCardAsk | null;
   /** The code its start sizes come from (`MNRE 318/17/2024`); `null`: the app's own sizes. */

@@ -60,7 +60,12 @@ function RatesReady({ props, wide }: { props: CatalogRatesProps; wide: boolean }
   return (
     <>
       <CatalogStripBar strip={props.strip} />
-      {props.rates.length === 0 ? (
+      {props.unread > 0 ? (
+        <Text variant="body-sm" color="secondary">
+          {words.unread(props.unread)}
+        </Text>
+      ) : null}
+      {props.rates.length === 0 && props.unread > 0 ? null : props.rates.length === 0 ? (
         <EmptyState
           glow={false}
           scene="settle"

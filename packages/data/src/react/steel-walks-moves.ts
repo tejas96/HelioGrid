@@ -167,7 +167,8 @@ export function walksMovesOf(c: WalksMovesContext): WalksMoves {
         const next = walksAdded(now, [made]);
         if (next === null) return null;
         const [id] = next.ids;
-        if (id === undefined) return null;
+        // Laid already (a list of a moment before named it): nothing to add, nothing said.
+        if (id === undefined) return next.document;
         added = id;
         // An end laid on another walkway joins it at a T.
         const ends = [made.line[0], made.line[made.line.length - 1]] as GroundPoint[];

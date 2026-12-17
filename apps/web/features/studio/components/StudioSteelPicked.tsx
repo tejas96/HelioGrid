@@ -90,7 +90,7 @@ const SPOT_M = 0.09;
 const FOOT_GROW = 1.06;
 const FOOT_FAMILIES: ReadonlySet<SpotFamily> = new Set(['block', 'plate']);
 
-/** A foot drawn at its own size, grown round its middle; `null` for a small part drawn as a block. */
+/** A foot drawn at its own size, grown from its base; `null` for a small part drawn as a block. */
 function footMatrix(made: SteelPartsDrawn, spot: number, family: SpotFamily): Matrix4 | null {
   if (!FOOT_FAMILIES.has(family)) return null;
   return spotMatrixOf(made, spot, family).multiply(

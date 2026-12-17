@@ -80,6 +80,12 @@ const NOTE = {
   pergolaFrom: /*i18n*/ { id: 'No source sizes them' },
   holes: /*i18n*/ { id: 'Bolts through the panel: use only the holes the panel maker allows' },
   holesFrom: /*i18n*/ { id: 'The panel maker’s manual' },
+  cleats: /*i18n*/ {
+    id: '{count, plural, one {Each leg meets its rafter through a cleat plate {plates}, with # bolt {bolt}} other {Each leg meets its rafter through a cleat plate {plates}, with # bolts {bolt}}}',
+  },
+  cleatsFrom: /*i18n*/ {
+    id: 'HelioGrid’s own joint: the plate, its holes and its bolts, to confirm',
+  },
   walks: /*i18n*/ {
     id: '{count, plural, one {# walkway: its load and anchors} other {# walkways: their loads and anchors}}',
   },
@@ -188,6 +194,11 @@ function noteSaid(t: T, note: ExtraNote, said: Readonly<Record<string, string>>)
       return [t(NOTE.pergola), t(NOTE.pergolaFrom)];
     case 'holes':
       return [t(NOTE.holes), t(NOTE.holesFrom)];
+    case 'cleats':
+      return [
+        t(NOTE.cleats, { count: note.bolts, plates: said.plates ?? '', bolt: said.bolt ?? '' }),
+        t(NOTE.cleatsFrom),
+      ];
     case 'walks':
       return [t(NOTE.walks, { count: note.count }), t(NOTE.walksFrom)];
     case 'caps':

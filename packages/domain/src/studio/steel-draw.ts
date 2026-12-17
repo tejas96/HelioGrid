@@ -21,8 +21,9 @@ export const STEEL_DRAW = {
    */
   trueTriangles: 90_000,
   /**
-   * A view moving at fewer frames a second than `slowFps` gives the true shapes half the cap
-   * (`slowTrueShare`): they go first, the plain boxes and every number on the screen stay. The whole
+   * A view moving at fewer frames a second than `slowFps` lets what the true shapes add over their
+   * boxes take half the cap (`slowTrueShare`), counted apart from the boxes: the far true shapes go
+   * first, the nearest keep theirs, the plain boxes and every number on the screen stay. The whole
    * cap comes back once the frames run at `fastAgainFps`, so the two never swap at every frame.
    */
   slowFps: 20,

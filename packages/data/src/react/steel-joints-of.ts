@@ -46,6 +46,7 @@ import type { SteelBoltLine, SteelFeetView, SteelJointView } from './steel-rows-
 /** The joint a small part's bolt fastens, by the part. */
 const SPOT_JOINT: Partial<Record<SteelSpotKind, SteelJoint>> = {
   bolt: 'leg_rafter',
+  leg_cleat: 'leg_rafter',
   cleat: 'rafter_purlin',
   mid: 'clamp',
   end: 'clamp',

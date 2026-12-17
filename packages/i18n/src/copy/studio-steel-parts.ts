@@ -2,6 +2,7 @@ import type { TranslatedText } from '@heliogrid/contracts';
 import type { SteelPartGroup, SteelPartName, WalkPartName } from '@heliogrid/domain';
 import type { Translator } from '../runtime';
 import { STRUCTURE_DISCLAIMER_SHORT } from './structure-disclaimer';
+import { saidRowsOf } from './studio-steel-said';
 
 type T = Translator['t'];
 
@@ -43,6 +44,9 @@ const PART: Readonly<Record<SteelPartName, { id: string }>> = {
   short_rail: /*i18n*/ { id: '{form, select, one {Short rail} other {Short rails}}' },
   under_rail: /*i18n*/ { id: '{form, select, one {Lower rail} other {Lower rails}}' },
   cable: /*i18n*/ { id: '{form, select, one {Cable} other {Cables}}' },
+  leg_cleat: /*i18n*/ {
+    id: '{form, select, one {Cleat plate, leg to rafter} other {Cleat plates, leg to rafter}}',
+  },
   cleat: /*i18n*/ { id: 'Angle cleats' },
   joint_plate: /*i18n*/ { id: 'Joint plates' },
   lip_plate: /*i18n*/ { id: 'Plates over the lips' },
@@ -125,6 +129,7 @@ const PARTS = {
   offline: /*i18n*/ { id: 'Prices need the internet' },
   failed: /*i18n*/ { id: 'Could not get the price' },
   notTyped: /*i18n*/ { id: "From your frame maker's table or your engineer" },
+  byEngineer: /*i18n*/ { id: '{rows}: from your engineer' },
   result: /*i18n*/ { id: 'The bars to cut and the papers: in the Result step.' },
   making: /*i18n*/ { id: 'Counting the parts…' },
   walks: /*i18n*/ { id: 'Walkways' },
@@ -154,6 +159,8 @@ export function studioSteelPartsWords(t: T) {
     offline: t(PARTS.offline),
     failed: t(PARTS.failed),
     notTyped: t(PARTS.notTyped),
+    /** "Rows 3 and 5: from your engineer": rows an engineer draws the frame for, no kg and no price. */
+    byEngineer: (rows: readonly number[]) => t(PARTS.byEngineer, { rows: saidRowsOf(t, rows) }),
     disclaimer: t(STRUCTURE_DISCLAIMER_SHORT),
     result: t(PARTS.result),
     making: t(PARTS.making),

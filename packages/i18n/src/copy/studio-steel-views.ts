@@ -42,7 +42,9 @@ const DO: Readonly<Record<Exclude<SteelBuildStep, 'blocks'>, { id: string }>> = 
   feet: /*i18n*/ { id: 'Fix each foot to the roof at its mark.' },
   base: /*i18n*/ { id: 'Lay each base rail on its mats, square to the row.' },
   legs: /*i18n*/ { id: 'Stand each leg at its place. Finger tight now.' },
-  rafters: /*i18n*/ { id: 'Bolt each rafter to its legs. Finger tight now.' },
+  rafters: /*i18n*/ {
+    id: 'Bolt a cleat plate to the top of each leg, then each rafter to its legs’ plates. Finger tight now.',
+  },
   purlins: /*i18n*/ { id: 'Lay the purlins on the rafters, the open side up the slope.' },
   rails: /*i18n*/ { id: 'Bolt each rail to its feet, straight along the row.' },
   braces: /*i18n*/ {
@@ -69,7 +71,7 @@ const LEGS = {
 } as const;
 
 const TIGHTEN: Readonly<Record<SteelBuildTight, { id: string }>> = {
-  leg_rafter: /*i18n*/ { id: 'Tighten the leg to rafter bolts, {bolt}: {nm}' },
+  leg_rafter: /*i18n*/ { id: 'Tighten the cleat plate bolts, leg and rafter, {bolt}: {nm}' },
   rafter_purlin: /*i18n*/ { id: 'Tighten the rafter to purlin bolts, {bolt}: {nm}' },
   brace: /*i18n*/ { id: 'Tighten the brace bolts, {bolt}: {nm}' },
   clamp: /*i18n*/ { id: 'Tighten the clamp bolts, {bolt}: {nm}' },
@@ -84,7 +86,9 @@ const TIGHTEN: Readonly<Record<SteelBuildTight, { id: string }>> = {
  * an anchor in the slab its own maker's setting torque.
  */
 const TIGHTEN_MAKER: Readonly<Record<SteelBuildTight, { id: string }>> = {
-  leg_rafter: /*i18n*/ { id: "Tighten the leg to rafter bolts, {bolt}, to the bolt maker's value" },
+  leg_rafter: /*i18n*/ {
+    id: "Tighten the cleat plate bolts, leg and rafter, {bolt}, to the bolt maker's value",
+  },
   rafter_purlin: /*i18n*/ {
     id: "Tighten the rafter to purlin bolts, {bolt}, to the bolt maker's value",
   },

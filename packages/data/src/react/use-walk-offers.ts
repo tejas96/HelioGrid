@@ -4,15 +4,26 @@ import { useContext, useEffect, useMemo, useState } from 'react';
 import { SiteReaderContext } from './site-readers';
 
 /**
+ * The paths offered, and whether they answer the walkways as they stand now (`fresh`); `failed` with
+ * its *Try again* when the last ask could not be worked out, `null` while asking or answered.
+ */
+export interface WalkOffersRead {
+  readonly offers: WalkOffers | null;
+  readonly fresh: boolean;
+  readonly failed: (() => void) | null;
+}
+
+/**
  * The paths offered, worked out in the worker while they are asked for (`site` given): their lanes and
  * reach take long on a big site, and the page never waits for them. While they are asked, the last
- * answer stands until the newer one comes, so an open sheet keeps its list.
+ * answer stands until the newer one comes, so an open sheet keeps its list — marked not `fresh`, so
+ * nothing is added from a list of a moment before (walkways just added would be offered again).
  */
 export function useWalkOffers(
   site: WalkSite | null,
   facts: FormatPack['steel'],
   steel: StudioDocument['steel'],
-): WalkOffers | null {
+): WalkOffersRead {
   const readers = useContext(SiteReaderContext);
   const use = steel?.use;
   const walks = steel?.walks;
@@ -21,7 +32,12 @@ export function useWalkOffers(
     const { walkway, cleaningReachM: reachM, rules, clearM } = facts;
     return { site, walkway, reachM, headRoomM: rules.headRoomM, clearM: clearM.person, use, walks };
   }, [site, facts, use, walks]);
-  const [got, setGot] = useState<WalkOffers | null>(null);
+  const [got, setGot] = useState<{ readonly for: WalkAsk; readonly offers: WalkOffers } | null>(
+    null,
+  );
+  const [failed, setFailed] = useState<WalkAsk | null>(null);
+  const [tries, setTries] = useState(0);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new try asks the same walkways again
   useEffect(() => {
     // Nothing asked: an answer kept from before never stands for the next ask.
     if (ask === null) {
@@ -29,12 +45,29 @@ export function useWalkOffers(
       return;
     }
     let current = true;
-    void readers.walks(ask).then((offers) => {
-      if (current) setGot(offers);
+    void readers.walks(ask).then((answer) => {
+      if (!current || answer === null) return;
+      if ('failed' in answer) setFailed(ask);
+      else {
+        setGot({ for: ask, offers: answer });
+        setFailed(null);
+      }
     });
     return () => {
       current = false;
     };
-  }, [ask, readers]);
-  return ask === null ? null : got;
+  }, [ask, readers, tries]);
+  return useMemo((): WalkOffersRead => {
+    if (ask === null) return NOT_ASKED;
+    const retry =
+      failed === ask
+        ? () => {
+            setFailed(null);
+            setTries((n) => n + 1);
+          }
+        : null;
+    return { offers: got?.offers ?? null, fresh: got !== null && got.for === ask, failed: retry };
+  }, [ask, got, failed]);
 }
+
+const NOT_ASKED: WalkOffersRead = { offers: null, fresh: false, failed: null };

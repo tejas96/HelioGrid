@@ -59,7 +59,13 @@ function beams(pieces: SteelPieces, run: FrameRun, made: readonly LineMade[]) {
     const [a, b] = [legOf(made[beam.from]), legOf(made[beam.to])];
     if (a === undefined || b === undefined) continue;
     const drop = sizeH(run.sizes.rafter) + sizeH(beam.size) / 2;
-    pieces.bar('beam', beam.size, raised3(a.top, -drop), raised3(b.top, -drop), run.table.u);
+    pieces.bar(
+      'beam',
+      beam.size,
+      raised3(a.frameTop, -drop),
+      raised3(b.frameTop, -drop),
+      run.table.u,
+    );
   }
 }
 

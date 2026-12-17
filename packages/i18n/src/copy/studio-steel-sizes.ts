@@ -43,6 +43,7 @@ const SPOT: Readonly<Record<string, readonly [SteelPartName, PartForm]>> = {
   cap: ['cap', 'one'],
   mat: ['mat', 'one'],
   bolt: ['bolt', 'other'],
+  leg_cleat: ['leg_cleat', 'one'],
   anchor: ['anchor', 'one'],
   mid: ['mid_clamp', 'one'],
   end: ['end_clamp', 'one'],

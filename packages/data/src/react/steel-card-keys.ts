@@ -1,4 +1,5 @@
 import { type CardFrame, type CardLine, lineBlocked, lineStartOf } from '@heliogrid/domain';
+import type { SteelLead } from './steel-change-view';
 
 /**
  * The names of the card's steels and each line's frame now (`T-M05-005`): what the card, its tiles, the
@@ -26,6 +27,13 @@ export type SteelKey =
 
 /** The steel of one frame on one line: its tile's numbers. */
 export const tileKey = (line: string, ready: CardFrame): SteelKey => `${line}#${ready}`;
+
+/** A lead of the card (*As now*, *Fewer legs*) as weighed on one line: never the steel key `fewer`. */
+export type SteelLeadKey = `${string}@${SteelLead}`;
+export const leadKeyOf = (line: string, lead: SteelLead): SteelLeadKey => `${line}@${lead}`;
+
+/** What the Lightest tag stands on: a frame's tile or a lead, each of the line it was weighed on. */
+export type SteelLightest = SteelKey | SteelLeadKey;
 
 /** A line's frame now: the person's pick where the line still offers it, else its start. */
 export function linePickOf(

@@ -119,6 +119,10 @@ export type SteelFixingSize = { readonly dMm: number; readonly longMm: number };
 export interface SteelBoltStart {
   readonly d: BoltSize;
   readonly long: number;
+  /**
+   * How many a joint takes; leg to rafter: as many through the leg and as many again through the
+   * rafter, the cleat plate between them (`legCleatOf`).
+   */
   readonly n: number;
   readonly finish: BoltFinish;
 }

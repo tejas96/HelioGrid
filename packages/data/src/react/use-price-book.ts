@@ -4,11 +4,12 @@ import {
   type PriceBookActiveWire,
   type PriceBookPublish,
   type PriceBookRateKnown,
+  type PriceBookRateUnread,
   type PriceBookRateWire,
   type PriceBookVersionHeadWire,
   type PriceBookVersionWire,
+  priceBookRatesSplit,
 } from '@heliogrid/contracts';
-import { isPriceBookRateBasis } from '@heliogrid/domain';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 import { queryKeys } from '../cache/keys';
@@ -26,20 +27,17 @@ export interface RatesRead {
    * The rates whose basis a later release added: left out of every list, never failing it, and
    * sent back as read by a publish, so a version written here keeps them.
    */
-  readonly unread: readonly PriceBookRateWire[];
+  readonly unread: readonly PriceBookRateUnread[];
 }
 export type PriceBookActive = Omit<PriceBookActiveWire, 'rates'> & RatesRead;
 export type PriceBookVersion = Omit<PriceBookVersionWire, 'rates'> & RatesRead;
-
-const known = (rate: PriceBookRateWire): rate is PriceBookRateKnown =>
-  isPriceBookRateBasis(rate.basis);
 
 /** A read of the price book, its rates parted by whether this build knows their basis. */
 function ratesRead<Wire extends { readonly rates: readonly PriceBookRateWire[] }>({
   rates,
   ...rest
 }: Wire): Omit<Wire, 'rates'> & RatesRead {
-  return { ...rest, rates: rates.filter(known), unread: rates.filter((rate) => !known(rate)) };
+  return { ...rest, ...priceBookRatesSplit(rates) };
 }
 
 /** The rate card in force (`M01-48`): the newest version, or the platform default before the first. */

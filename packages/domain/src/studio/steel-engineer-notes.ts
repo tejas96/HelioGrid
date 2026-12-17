@@ -34,6 +34,16 @@ export type EngineerNote =
   | { readonly kind: 'pergola' }
   /** Panels held by bolts through their own holes: only the holes their maker allows. */
   | { readonly kind: 'holes' }
+  /**
+   * Each leg meets its rafter through a cleat plate (ours, confirm): the plates' sides (width, length,
+   * thickness, mm), the bolts of one joint and their size.
+   */
+  | {
+      readonly kind: 'cleats';
+      readonly plates: readonly (readonly [number, number, number])[];
+      readonly bolts: number;
+      readonly d: number;
+    }
   /** Walkways: their loads and anchors. */
   | { readonly kind: 'walks'; readonly count: number }
   /**

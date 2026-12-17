@@ -131,18 +131,18 @@ function withCopies(hand: Written, from: PartId, to: PartId): Written {
 
 /**
  * A new line where a person put it, or a copy of one: the copy takes the line's slides
- * and every size, foot and bolt a hand gave it. Refused where it would stand on another line, or past
- * the most lines or ids a row holds.
+ * and every size, foot and bolt a hand gave it. The same design where it would stand on another line;
+ * `null` past the most lines or ids a row holds, so the person hears the design is full.
  */
 export function steelLineAdded(
   document: StudioDocument,
   laid: SteelRowLines,
   atM: number,
   copyOf: number | null = null,
-): StudioDocument {
-  return linesChanged(document, laid, (hand) => {
+): StudioDocument | null {
+  let full = false;
+  const next = linesChanged(document, laid, (hand) => {
     const at = toMm(atM);
-    if (hand.lines.length >= STEEL_LINES_MAX) return null;
     if (
       !lineFreeAt(
         hand.lines.map((one) => one.at),
@@ -150,14 +150,18 @@ export function steelLineAdded(
       )
     )
       return null;
-    const id = idsFrom(hand)();
-    if (id === null) return null;
+    const id = hand.lines.length >= STEEL_LINES_MAX ? null : idsFrom(hand)();
+    if (id === null) {
+      full = true;
+      return null;
+    }
     const from = copyOf === null ? undefined : lineIn(hand, laid, copyOf);
     const { id: _id, at: _at, ...slides } = from ?? { id, at };
     const line: SteelLine = { ...slides, id, at, hand: true };
     const kept = from === undefined ? hand : withCopies(hand, from.id, id);
     return { ...kept, lines: linesSorted([...hand.lines, line]), last: id };
   });
+  return full ? null : next;
 }
 
 /**

@@ -263860,7 +263860,8 @@
                                     "type": "string"
                                   },
                                   "laid": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "pattern": "^[0-9a-z]{12}$"
                                   },
                                   "hand": {
                                     "type": "object",
@@ -265827,6 +265828,28 @@
                                 "additionalProperties": true
                               },
                               "maxItems": 50
+                            },
+                            "byEngineer": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "row": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "laid": {
+                                    "type": "string",
+                                    "pattern": "^[0-9a-z]{12}$"
+                                  }
+                                },
+                                "required": [
+                                  "row",
+                                  "laid"
+                                ],
+                                "additionalProperties": true
+                              },
+                              "maxItems": 3000
                             }
                           },
                           "required": [
@@ -270582,7 +270605,8 @@
                                   "type": "string"
                                 },
                                 "laid": {
-                                  "type": "string"
+                                  "type": "string",
+                                  "pattern": "^[0-9a-z]{12}$"
                                 },
                                 "hand": {
                                   "type": "object",
@@ -272549,6 +272573,28 @@
                               "additionalProperties": true
                             },
                             "maxItems": 50
+                          },
+                          "byEngineer": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "row": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "laid": {
+                                  "type": "string",
+                                  "pattern": "^[0-9a-z]{12}$"
+                                }
+                              },
+                              "required": [
+                                "row",
+                                "laid"
+                              ],
+                              "additionalProperties": true
+                            },
+                            "maxItems": 3000
                           }
                         },
                         "required": [

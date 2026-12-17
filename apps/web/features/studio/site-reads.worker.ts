@@ -271,4 +271,7 @@ self.onmessage = (message: MessageEvent<Ask>) => {
 
 // An ask that could not be read here has no number to answer by: the page is told, and its lane
 // answers every ask out as failed and starts a new worker at the next ask.
-self.onmessageerror = () => self.postMessage({ lost: true });
+self.onmessageerror = (event) => {
+  console.error('site reader worker: an ask could not be read', event);
+  self.postMessage({ lost: true });
+};

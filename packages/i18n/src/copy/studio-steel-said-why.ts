@@ -61,6 +61,9 @@ const WHY = {
   fitRibs: /*i18n*/ { id: 'Fit to the ribs, under More, slides the rows with your yes.' },
   splits: /*i18n*/ { id: 'The row splits there.' },
   moveRow: /*i18n*/ { id: 'Move the row in Panels.' },
+  drawn: /*i18n*/ {
+    id: '{count, plural, one {You marked it: no steel is counted for it. Moved in Panels, it asks again.} other {You marked them: no steel is counted for them. Moved in Panels, they ask again.}}',
+  },
 } as const;
 
 /** What to do about each maker's note. */
@@ -112,5 +115,8 @@ function askedWhy(t: T, note: Extract<SteelSaidNote, { kind: 'asked' }>): Transl
 
 /** What to do about a line of the maker's. */
 export function saidWhy(t: T, note: SteelSaidNote): TranslatedText {
-  return note.kind === 'asked' ? askedWhy(t, note) : t(SAY_WHY[note.say.kind]);
+  if (note.kind === 'asked') return askedWhy(t, note);
+  if (note.say.kind === 'engineer' && note.say.why === 'drawn')
+    return t(WHY.drawn, { count: note.rows.length });
+  return t(SAY_WHY[note.say.kind]);
 }

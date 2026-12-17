@@ -132,7 +132,8 @@ function marksOn(tap: SteelTap, floor: SteelFloor | undefined): number | null {
  */
 export type SteelTapped =
   | { readonly kind: 'waits' }
-  | { readonly kind: 'kept'; readonly document: StudioDocument }
+  /** The design with the tap kept; `null` past the floors a design holds (the design is full). */
+  | { readonly kind: 'kept'; readonly document: StudioDocument | null }
   | { readonly kind: 'refused'; readonly refusal: SteelTapRefusal };
 
 /** What the newest tap of a run says of its roof's floor; `null` where two taps are not neighbours. */

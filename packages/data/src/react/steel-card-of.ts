@@ -13,11 +13,13 @@ import {
 } from '@heliogrid/domain';
 import {
   FEWER,
+  leadKeyOf,
   linePickOf,
   linesTaking,
   PICKED,
   STANDING,
   type SteelKey,
+  type SteelLightest,
   tileKey,
 } from './steel-card-keys';
 import { kitLeavesRows, kitOf } from './steel-card-kit';
@@ -29,7 +31,7 @@ import {
   lightestKeyOf,
   tilesOf,
 } from './steel-card-tiles';
-import { STEEL_LEADS, type SteelChangeView } from './steel-change-view';
+import { STEEL_LEADS, type SteelChangeView, type SteelLead } from './steel-change-view';
 import type {
   SteelCardAsk,
   SteelCardLine,
@@ -227,12 +229,14 @@ function turnOf(document: StudioDocument, turning: CardLine | undefined): SteelC
 }
 
 /** Over steel that stands, the change with the lead that weighs least among the open line's tiles. */
-function changeWeighed(input: CardInput, lightest: string | null): SteelChangeView | null {
+function changeWeighed(
+  input: CardInput,
+  line: string | undefined,
+  lightest: SteelLightest | null,
+): SteelChangeView | null {
   if (input.change === null) return null;
-  return {
-    ...input.change,
-    lightest: STEEL_LEADS.find((lead) => lead === lightest) ?? null,
-  };
+  const weighed = (lead: SteelLead) => line !== undefined && leadKeyOf(line, lead) === lightest;
+  return { ...input.change, lightest: STEEL_LEADS.find(weighed) ?? null };
 }
 
 /**
@@ -293,6 +297,6 @@ export function steelCardOf(input: CardInput): SteelCardView | null {
     ownsFailed: input.makers.read === 'failed' && kit === null,
     turn: turnOf(document, turning),
     kit,
-    change: changeWeighed(input, lightest),
+    change: changeWeighed(input, openLine?.key, lightest),
   };
 }

@@ -1,9 +1,10 @@
 'use client';
-import type {
-  SteelCardView,
-  SteelKitView,
-  SteelMoves,
-  SteelRoofMoves,
+import {
+  type SteelCardView,
+  type SteelKitView,
+  type SteelMoves,
+  type SteelRoofMoves,
+  yesButtonOf,
 } from '@heliogrid/data/react';
 import {
   CABLE_ANCHORS,
@@ -105,7 +106,7 @@ function KitNotes({
 }: Pick<KitFacts, 'kit' | 'roofs' | 'words' | 'units'>) {
   const lineOf = useNoteLine(words.steel, units);
   const maker = words.steel.roofs.sheets.maker;
-  return kit.notes.map(({ note, key, act }) => (
+  return kit.notes.map(({ note, key, act, draw }) => (
     <div key={key} className="hg-steel-ask-row hg-steel-kit-note" role="note">
       <ShellGlyph name="alert-triangle" size="md" tone="current" />
       <span className="hg-steel-more-said">
@@ -116,6 +117,11 @@ function KitNotes({
             <Button variant="ghost" size="sm" onClick={roofs.toPanels}>
               {act === 'move' ? maker.moveThem : maker.closeUp}
             </Button>
+            {draw === null || draw.length === 0 ? null : (
+              <Button variant="ghost" size="sm" onClick={() => roofs.engineerDraws(draw)}>
+                {maker.engineerDraws}
+              </Button>
+            )}
           </span>
         )}
       </span>
@@ -215,13 +221,7 @@ export function StudioSteelKit({ card, kit, moves, roofs, words, footRef, undo, 
             </Button>
           )}
           <span className="hg-panels-acts">
-            <Button
-              variant="primary"
-              size="md"
-              disabled={card.yesState === 'waits' || card.yesState === 'failed'}
-              loading={card.yesState === 'busy' || card.yesState === 'making'}
-              onClick={moves.use}
-            >
+            <Button variant="primary" size="md" {...yesButtonOf(card.yesState)} onClick={moves.use}>
               {yesWord(card.yes, words)}
             </Button>
           </span>

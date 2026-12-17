@@ -8,7 +8,8 @@ import { sceneAt } from './scene-point';
 /**
  * Where a picked purlin may hold its panels (`T-M05-005`, `M10`): a green band across each panel of its
  * row, where the panel's maker lets a clamp hold it, just over the glass. The Panels step's free-path
- * green: no other part of the steel is green.
+ * green: no other part of the steel is green. And the rows an engineer draws (plan edge 214): no steel
+ * stands under them, so their panels are lit whole in the offer's blue, as the card lights its rows.
  */
 
 /** Over the glass by this much, so the band never flickers into it. */
@@ -52,6 +53,58 @@ function bandsOf(row: PanelRowShown, zones: readonly (readonly [number, number])
   return out;
 }
 
+/** Bands over panels, in one colour, as one mesh: `null` with none. */
+function useBands(points: number[] | null, color: string) {
+  const geometry = useMemo(() => {
+    if (points === null || points.length === 0) return null;
+    const shape = new BufferGeometry();
+    shape.setAttribute('position', new Float32BufferAttribute(points, XYZ));
+    return shape;
+  }, [points]);
+  const material = useMemo(
+    () =>
+      new MeshBasicMaterial({
+        color,
+        transparent: true,
+        opacity: OPACITY,
+        depthWrite: false,
+        side: DoubleSide,
+      }),
+    [color],
+  );
+  useEffect(() => () => geometry?.dispose(), [geometry]);
+  useEffect(() => () => material.dispose(), [material]);
+  return { geometry, material };
+}
+
+/** The rows an engineer draws, each panel lit whole. */
+export const StudioSteelByEngineer = memo(function StudioSteelByEngineer({
+  ids,
+  rows,
+  palette,
+}: {
+  ids: SteelDrawn['byEngineer'];
+  rows: readonly PanelRowShown[];
+  palette: ThemePalette;
+}) {
+  const points = useMemo(() => {
+    if (ids.length === 0) return null;
+    const lit = new Set(ids);
+    return rows.flatMap((row) => (lit.has(row.id) ? bandsOf(row, [[0, row.size.upM]]) : []));
+  }, [ids, rows]);
+  const { geometry, material } = useBands(points, palette['scene-panel-offer']);
+  if (geometry === null) return null;
+  return (
+    <mesh
+      name="steel-by-engineer"
+      geometry={geometry}
+      material={material}
+      renderOrder={ZONE_ORDER}
+      raycast={untouched}
+    />
+  );
+});
+
 export const StudioSteelZones = memo(function StudioSteelZones({
   zones,
   rows,
@@ -62,25 +115,11 @@ export const StudioSteelZones = memo(function StudioSteelZones({
   palette: ThemePalette;
 }) {
   const row = zones === null ? undefined : rows.find((one) => one.id === zones.row);
-  const geometry = useMemo(() => {
-    if (zones === null || row === undefined) return null;
-    const shape = new BufferGeometry();
-    shape.setAttribute('position', new Float32BufferAttribute(bandsOf(row, zones.zones), XYZ));
-    return shape;
-  }, [zones, row]);
-  const material = useMemo(
-    () =>
-      new MeshBasicMaterial({
-        color: palette['scene-clear'],
-        transparent: true,
-        opacity: OPACITY,
-        depthWrite: false,
-        side: DoubleSide,
-      }),
-    [palette],
+  const points = useMemo(
+    () => (zones === null || row === undefined ? null : bandsOf(row, zones.zones)),
+    [zones, row],
   );
-  useEffect(() => () => geometry?.dispose(), [geometry]);
-  useEffect(() => () => material.dispose(), [material]);
+  const { geometry, material } = useBands(points, palette['scene-clear']);
   if (geometry === null) return null;
   return (
     <mesh

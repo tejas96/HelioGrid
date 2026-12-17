@@ -5,12 +5,12 @@ import {
   type ScreenBox,
   type ScreenPoint,
 } from '@heliogrid/domain';
+import { lengthPx, type Seen, type SizeScreenOf, seenByTable, seenOf } from './steel-marks-seen';
 import type {
   SteelSizeKind,
   SteelSizeMark,
   SteelSizeSaid,
   SteelSizesView,
-  WorldPoint,
 } from './steel-sizes-view';
 
 /**
@@ -20,8 +20,7 @@ import type {
  * phone and a laptop say the same. They are laid by the studio's one placing rule (`marks-placed.ts`).
  */
 
-/** Where a world point stands on the screen, and how far from the eye; `null` behind it. */
-export type SizeScreenOf = (point: WorldPoint) => (ScreenPoint & { readonly far: number }) | null;
+export type { SizeScreenOf } from './steel-marks-seen';
 
 export interface SizesScreen {
   readonly w: number;
@@ -66,27 +65,10 @@ const PRIO: Readonly<Record<SteelSizeKind, number>> = {
   name: 6,
 };
 const LOOK_PRIO = 1;
+/** The widest a table can stand on the screen and still say only its row: neither open nor a joint. */
+const SHUT_PX = Math.min(OPEN_PX, JOINT_PX);
 /** A row's one mark from far stands this near its row, px, or is hidden: it never reads as another row's. */
 const ROW_REACH_PX = 30;
-
-interface Seen {
-  readonly mark: SteelSizeMark;
-  readonly a: ScreenPoint & { readonly far: number };
-  readonly b: ScreenPoint | null;
-}
-
-const lengthPx = ({ a, b }: Seen) => (b === null ? 0 : Math.hypot(b.x - a.x, b.y - a.y));
-
-/** Each size whose points the eye sees, with at least one of them on the screen. */
-function seenOf(marks: readonly SteelSizeMark[], screenOf: SizeScreenOf, screen: SizesScreen) {
-  const inside = (p: ScreenPoint) => p.x >= 0 && p.y >= 0 && p.x <= screen.w && p.y <= screen.h;
-  return marks.flatMap((mark): Seen[] => {
-    const a = screenOf(mark.a);
-    const b = mark.b === undefined ? null : screenOf(mark.b);
-    if (a === null || (mark.b !== undefined && b === null)) return [];
-    return inside(a) || (b !== null && inside(b)) ? [{ mark, a, b }] : [];
-  });
-}
 
 /** The widest gap from a point to the nearest other point of its list; 0 with fewer than two. */
 function widestGap(points: readonly ScreenPoint[]): number {
@@ -135,10 +117,19 @@ function jointOf(seen: readonly Seen[], screen: SizesScreen): Seen | null {
 
 /** The sizes that stand now, before they are laid. */
 function standingOf(view: SteelSizesView, screenOf: SizeScreenOf, screen: SizesScreen): Seen[] {
-  const seen = seenOf(view.marks, screenOf, screen);
   const picked = new Set(view.picked);
+  if (!view.on)
+    return seenOf(
+      view.marks.filter((mark) => picked.has(mark.id)),
+      screenOf,
+      screen,
+    );
+  const seen = seenByTable(view.marks, screenOf, screen, SHUT_PX);
+  const shown = new Set(seen.map((one) => one.mark.id));
+  // A picked part's own stand whatever its table: its sizes are read one by one.
+  const lone = view.marks.filter((mark) => picked.has(mark.id) && !shown.has(mark.id));
+  seen.push(...seenOf(lone, screenOf, screen));
   const own = seen.filter((one) => picked.has(one.mark.id));
-  if (!view.on) return own;
   const joint = jointOf(seen, screen);
   if (joint !== null && joint.mark.leg !== undefined) {
     const names = seenOf(view.jointOf(joint.mark.leg), screenOf, screen);

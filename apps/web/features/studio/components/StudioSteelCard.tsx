@@ -1,5 +1,10 @@
 'use client';
-import type { SteelCardView, SteelMoves, SteelRoofMoves } from '@heliogrid/data/react';
+import {
+  type SteelCardView,
+  type SteelMoves,
+  type SteelRoofMoves,
+  yesButtonOf,
+} from '@heliogrid/data/react';
 import type { MeasurementSystem } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { Button, IconButton, Pressable, ShellGlyph, useFormat } from '@heliogrid/ui';
@@ -149,8 +154,7 @@ export function CardFoot({
         <Button
           variant="primary"
           size="md"
-          disabled={card.yesState === 'waits' || card.yesState === 'failed'}
-          loading={card.yesState === 'busy' || card.yesState === 'making'}
+          {...yesButtonOf(card.yesState)}
           onClick={turn ? moves.turnRows : moves.use}
         >
           {turn ? yesWord(card.yes, words) : (change ?? yesWord(card.yes, words))}

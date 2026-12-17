@@ -1,5 +1,10 @@
 'use client';
-import type { CardFrame, RoofScene, StudioDocument } from '@heliogrid/domain';
+import {
+  byEngineerStanding,
+  type CardFrame,
+  type RoofScene,
+  type StudioDocument,
+} from '@heliogrid/domain';
 import { useMemo } from 'react';
 import type { SteelDrawn, SteelFallDrawn, SteelRodDrawn, SteelTapsDrawn } from './steel-drawn';
 import type { SteelBarActs, SteelSplitView } from './steel-rows-view';
@@ -41,8 +46,17 @@ export function useSteelStepDrawn(input: {
       (split === null || document === null ? null : steelSplitDrawnOf(document, scene, split)),
     [input.taps, split, document, scene],
   );
+  const byEngineer = document?.steel?.byEngineer;
+  const panels = document?.panels;
+  const marked = useMemo(() => byEngineerStanding(byEngineer, panels), [byEngineer, panels]);
   return useMemo(
-    () => ({ ...steelDrawnOf(here, answers, frame, cardShown), walks, zones, taps, ...floor }),
-    [here, answers, frame, cardShown, walks, zones, taps, floor],
+    () => ({
+      ...steelDrawnOf(here, answers, frame, cardShown, marked),
+      walks,
+      zones,
+      taps,
+      ...floor,
+    }),
+    [here, answers, frame, cardShown, marked, walks, zones, taps, floor],
   );
 }

@@ -31,8 +31,9 @@ export function isPriceBookRateBasis(basis: string): basis is PriceBookRateBasis
 
 /**
  * The bases read but not offered yet: a new basis is read one release before the rate picker offers
- * it and a publish takes it, so no page in use meets a rate it does not know (`CLAUDE.md` §8). None
- * waits now.
+ * it and a publish takes it (`CLAUDE.md` §8). None waits now: `per_kg_steel` is read since #528 and
+ * offered in #529, and a phone build from before #528, which refuses a version holding one, is kept out
+ * at that release by `MOBILE_MIN_VERSION` (`apps/api/src/common/client-version.ts`).
  */
 const RATE_BASES_NOT_OFFERED_YET = [] as const satisfies readonly PriceBookRateBasis[];
 export type OfferedRateBasis = Exclude<
@@ -56,6 +57,29 @@ export const RATE_BASIS_START = 'per_job' satisfies OfferedRateBasis;
 
 /** The basis of the company's price for a kg of steel (`T-M05-005`). */
 export const STEEL_RATE_BASIS = 'per_kg_steel' satisfies PriceBookRateBasis;
+
+/**
+ * Why a publish did not land, as the editor says it: a second price for a kg of steel (the rates'
+ * names), a rate this app cannot show refused, another refusal that would come back the same, or no
+ * answer — the one a person may try again.
+ */
+export type PriceBookPublishProblem =
+  | { readonly kind: 'steel_twice'; readonly names: readonly string[] }
+  | { readonly kind: 'unread' }
+  | { readonly kind: 'refused' }
+  | { readonly kind: 'failed' };
+
+/**
+ * The bases the picker offers one rate of a version, `others` the bases of its other rates: a version
+ * holds one price for a kg of steel (the api refuses a second), so it is offered only while no other
+ * rate has it.
+ */
+export function rateBasesOfferedBeside(
+  others: readonly PriceBookRateBasis[],
+): readonly OfferedRateBasis[] {
+  if (!others.includes(STEEL_RATE_BASIS)) return PRICE_BOOK_RATE_BASES_OFFERED;
+  return PRICE_BOOK_RATE_BASES_OFFERED.filter((basis) => basis !== STEEL_RATE_BASIS);
+}
 
 /**
  * The builder's starting margin for a company that has published no price-book version

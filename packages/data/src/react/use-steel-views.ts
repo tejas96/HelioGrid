@@ -1,5 +1,6 @@
 'use client';
 import {
+  byEngineerStanding,
   can,
   type FormatPack,
   type GroundPoint,
@@ -78,9 +79,12 @@ export function useSteelViews(input: {
   const concrete = formats.steel.foot.block.concrete;
   const weld = formats.steel.weld;
   const said = useMemo(() => ({ concrete, weld }), [concrete, weld]);
+  const byEngineer = document?.steel?.byEngineer;
+  const panels = document?.panels;
+  const marked = useMemo(() => byEngineerStanding(byEngineer, panels), [byEngineer, panels]);
   const partsBase = useMemo(
-    () => (kind === 'parts' && answer !== null ? steelPartsOf(answer, said) : null),
-    [kind, answer, said],
+    () => (kind === 'parts' && answer !== null ? steelPartsOf(answer, said, marked) : null),
+    [kind, answer, said, marked],
   );
   const price = useSteelCost(input.designId, partsBase?.buyKg ?? null, prices && kind === 'parts');
   const { walks } = input;

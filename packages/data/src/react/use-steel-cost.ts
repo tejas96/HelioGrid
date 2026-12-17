@@ -18,10 +18,11 @@ function priceOf(read: Read<SteelCostWire>, online: boolean, kg: number | null):
   if (!online) return { kind: 'offline', retry: null };
   // No answer came back — the api out of reach on a working connection, or too late: no connection,
   // as the save line says it, with *Try again*, since nothing asks again by itself then. The server
-  // refusing, or the person leaving, is a price that could not be got.
+  // refusing, an answer that could not be read (a proxy's page, a shape a later release sends), or the
+  // person leaving, is a price that could not be got: asking again would not mend it.
   if (read.kind === 'failed') {
-    const unanswered = read.failure !== 'refused' && read.failure !== 'cancelled';
-    return { kind: unanswered ? 'offline' : 'failed', retry: read.retry };
+    const got = ['refused', 'cancelled', 'unreadable_answer'].includes(read.failure);
+    return { kind: got ? 'failed' : 'offline', retry: read.retry };
   }
   if (read.kind !== 'ready' || kg === null) return { kind: 'asking' };
   const { value } = read;

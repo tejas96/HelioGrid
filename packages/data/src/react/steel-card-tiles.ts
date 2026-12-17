@@ -6,7 +6,13 @@ import {
   offerWaits,
   type StudioSteel,
 } from '@heliogrid/domain';
-import { linePickOf, type SteelKey, tileKey } from './steel-card-keys';
+import {
+  leadKeyOf,
+  linePickOf,
+  type SteelKey,
+  type SteelLightest,
+  tileKey,
+} from './steel-card-keys';
 import { type CardOwnShown, ownKey } from './steel-card-owns';
 import type { SteelTile } from './steel-card-view';
 import type { SteelChangeMade, SteelLead } from './steel-change-view';
@@ -40,7 +46,7 @@ export interface CardTilesInput {
   /** The company frame picked on a line, by the line's key; `picks` holds its kind there. */
   readonly ownPicked: Readonly<Record<string, string>>;
   /** The lightest the card showed last (`SteelCardView.lightest`): it stays while weights are made. */
-  readonly lightestWas: string | null;
+  readonly lightestWas: SteelLightest | null;
 }
 
 /** Where a steel's figures stand: it could not be made, is still worked out, or is in. */
@@ -84,7 +90,7 @@ function ownTilesOf(input: CardTilesInput, line: CardLine): SteelTile[] {
 
 /** A weight the lightest is chosen among: a frame's tile by its key, or a lead (`now`, `fewer`). */
 interface Weighed {
-  readonly key: string;
+  readonly key: SteelLightest;
   readonly kg: number | null;
   readonly coming: boolean;
 }
@@ -95,7 +101,7 @@ interface Weighed {
  * could not be made leaves no tag; a frame that weighs nothing (none of its steel was made) is no weight
  * to compare.
  */
-function lightestOf(weights: readonly Weighed[], was: string | null): string | null {
+function lightestOf(weights: readonly Weighed[], was: SteelLightest | null): SteelLightest | null {
   if (weights.some((one) => one.coming)) return was;
   if (weights.some((one) => one.kg === null)) return null;
   const real = weights.filter((one) => (one.kg ?? 0) > 0);
@@ -141,14 +147,17 @@ export function lightestKeyOf(
   input: CardTilesInput,
   line: CardLine,
   leads: readonly LeadWeight[],
-): string | null {
+): SteelLightest | null {
   const open = shownOffers(input, line).filter((offer) => offer.off === null && !offerWaits(offer));
   const frames = open.map((offer): Weighed => {
     const key = tileKey(line.key, offer.ready);
     const { kg, made } = figuresOn(input, key);
     return { key, kg, coming: made === 'coming' };
   });
-  const weights = [...frames, ...leads.map(({ lead, kg, coming }) => ({ key: lead, kg, coming }))];
+  const weights = [
+    ...frames,
+    ...leads.map(({ lead, kg, coming }) => ({ key: leadKeyOf(line.key, lead), kg, coming })),
+  ];
   return lightestOf(weights, input.lightestWas);
 }
 
@@ -157,7 +166,7 @@ export function tilesOf(
   input: CardTilesInput,
   line: CardLine,
   /** `lightestKeyOf` the line. */
-  lightest: string | null,
+  lightest: SteelLightest | null,
 ): SteelTile[] {
   const picked = linePickOf(line, input.picks);
   const blocked = lineBlocked(line);

@@ -120,7 +120,7 @@ export const bracesWordOf = (
 export interface SteelRow {
   /**
    * The panel row, by id. A row stays when its panel row is gone, not drawn, until the Structure step
-   * names it and drops it (`steelTidied`, `steelAwaySeen`).
+   * names it and drops it (`steelTidied`, `steelAwaySeenEvery`).
    */
   readonly row: string;
   readonly frame: SteelFrameId;
@@ -130,6 +130,17 @@ export interface SteelRow {
    */
   readonly laid: SteelLaid;
   readonly hand?: SteelHand;
+}
+
+/**
+ * A row a person marked *An engineer draws it* (`T-M05-005`, plan edge 214): no frame of the card can
+ * hold it, so its frame comes from their engineer. The mark holds the row's sum when it was marked: a
+ * row moved since (another sum) asks again; a row gone takes its mark with it.
+ */
+export interface SteelByEngineer {
+  /** `PanelRow.id`. */
+  readonly row: string;
+  readonly laid: SteelLaid;
 }
 
 /** The steel of a design. A lightning rod stays in the panels' safety: this step shows and moves it. */
@@ -150,4 +161,6 @@ export interface StudioSteel {
    */
   readonly walkLater?: true;
   readonly pergolas?: readonly SteelPergola[];
+  /** Rows an engineer draws the frame for (`SteelByEngineer`); at most one mark a row. Absent: none. */
+  readonly byEngineer?: readonly SteelByEngineer[];
 }

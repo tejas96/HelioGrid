@@ -45,6 +45,24 @@
   border-block-end: 0;
 }
 
+/* The offers while their list is worked out: rows the height of an offer that wait. */
+.hg-walks-offers:has(> .hg-walks-waiting) {
+  gap: var(--sp-2);
+}
+
+.hg-walks-waiting {
+  block-size: var(--touch-min);
+  border-radius: var(--r-md);
+}
+
+/* The offers could not be worked out: said, with *Try again* under it. */
+.hg-walks-failed {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+
 /* A walkway already laid: the whole row opens its own sheet. */
 .hg-walks-offer:has(> .hg-walks-listed) {
   padding-block: 0;

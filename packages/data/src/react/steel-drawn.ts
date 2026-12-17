@@ -98,6 +98,8 @@ export interface SteelDrawn {
   } | null;
   /** The rows *Show* lit after the panels changed while the step was away; `null` with none. */
   readonly lit: SteelPartsDrawn | null;
+  /** The panel rows an engineer draws the frame for (plan edge 214): no steel, their panels lit. */
+  readonly byEngineer: readonly string[];
   /**
    * The parts drawn orange on the design's own steel (`E02`, `E25`): the checker's marks while the
    * engineer's list is open, or the legs with no free place and their feet while their note shows.
@@ -180,6 +182,7 @@ export const NO_STEEL_DRAWN: SteelDrawn = {
   walks: NO_WALKS_DRAWN,
   zones: null,
   lit: null,
+  byEngineer: [],
   marked: { bars: [], spots: [] },
   taps: null,
   rods: [],

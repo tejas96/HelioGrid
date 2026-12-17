@@ -33,12 +33,15 @@ export function useWalksViews(input: {
   readonly site: WalkSite | null;
   readonly facts: SteelMarketFacts;
   readonly offers: WalkOffers | null;
+  /** The offers answer the walkways as they stand now; else a list of a moment before stands. */
+  readonly fresh: boolean;
   readonly counts: ReadonlyMap<WalkId, WalkCount>;
   readonly faults: readonly WalkFault[];
   /** Offered by itself with the first steel, not opened from More. */
   readonly first: boolean;
 }) {
-  const { here, sheet, page, document, scene, site, facts, offers, counts, faults, first } = input;
+  const { here, sheet, page, document, scene, site, facts, offers, fresh, counts, faults, first } =
+    input;
   const walks = document?.steel?.walks ?? NO_WALKS;
   const use = document?.steel?.use;
   const inHand =
@@ -75,8 +78,9 @@ export function useWalksViews(input: {
             first,
             walks,
             where,
+            refreshing: !fresh,
           }),
-    [offers, site, where, sheet, facts, use, page.unticked, page.raised, first, walks],
+    [offers, site, where, sheet, facts, use, page.unticked, page.raised, first, walks, fresh],
   );
   const one = useMemo(() => {
     const count = inHand === undefined ? undefined : counts.get(inHand.id);

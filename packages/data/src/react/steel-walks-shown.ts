@@ -77,6 +77,8 @@ export function offersViewOf(input: {
   readonly walks: readonly SteelWalk[];
   /** Where each of `walks` runs (`walkWheresOf`). */
   readonly where: (walk: SteelWalk) => WalkWhere;
+  /** The list is of a moment before: it stands, but nothing is added from it. */
+  readonly refreshing: boolean;
 }): WalksOffersView {
   const { offers, site, facts, unticked, use } = input;
   const start = walkStartOf(use, facts.walkway);
@@ -94,6 +96,7 @@ export function offersViewOf(input: {
     raised: anyRaised ? { rails: input.raised.rails, up: input.raised.up ?? start.up } : null,
     noRule: facts.walkway.rule === null,
     none: offers.offers.length === 0,
+    refreshing: input.refreshing,
     // The first offer stands for walkways not yet laid; from More, those laid come first.
     walks: input.first
       ? []

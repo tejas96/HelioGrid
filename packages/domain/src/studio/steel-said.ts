@@ -40,7 +40,7 @@ export type SteelNote =
     }
   /** A run of bars past `runM`: offered as two rows split at `at`, metres along the row. */
   | { readonly kind: 'run_long'; readonly at: number }
-  /** A column stub near a foot, offered as the foot with a cap. */
+  /** A column stub near a foot: it becomes the foot, a cap cast on it (the engineer's caps line). */
   | { readonly kind: 'stub'; readonly line: number; readonly end: number; readonly thing: string }
   /** Beams below: along the row or wider than the span, a spreader beam an engineer draws. */
   | { readonly kind: 'beams_along' }
@@ -140,9 +140,13 @@ export type SteelRoofNote =
   | { readonly kind: 'asks'; readonly fact: RoofAsked }
   /**
    * "An engineer draws it": a curved roof's short rails on crest brackets, a vault, a pergola's long
-   * overhang, a pergola's beams with no size.
+   * overhang, a pergola's beams with no size; or rows a person marked so, which no frame holds
+   * (`drawn`: said of a cable frame's rows it cannot hold once each is marked, `steelSaidOf`).
    */
-  | { readonly kind: 'engineer'; readonly why: 'curved' | 'vault' | 'overhang' | 'beams' }
+  | {
+      readonly kind: 'engineer';
+      readonly why: 'curved' | 'vault' | 'overhang' | 'beams' | 'drawn';
+    }
   /** Rails on a membrane past 5°: each post sealed by a roofer. */
   | { readonly kind: 'roofer' }
   /** The hanger bolt reaches past the slab's share (60 %): a shorter bolt, the engineer decides; mm. */

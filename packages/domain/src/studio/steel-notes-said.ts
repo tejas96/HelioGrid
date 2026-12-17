@@ -149,6 +149,23 @@ function worse(a: SteelMakerSaid, b: SteelMakerSaid): SteelMakerSaid {
   }
 }
 
+const NO_ROWS: ReadonlySet<string> = new Set();
+/** What the rows a person marked *An engineer draws it* say instead of the frame's "cannot hold". */
+const DRAWN: SteelSaidEngineer = { kind: 'engineer', why: 'drawn' };
+
+/**
+ * A table no frame holds — a cable frame's rows it cannot hold — whose every row a person marked
+ * *An engineer draws it* (`steelRowsByEngineer`): its frame comes from their engineer.
+ */
+export const tableByEngineer = (
+  table: Pick<SaidTable, 'notes' | 'rows'>,
+  marked: ReadonlySet<string>,
+): boolean =>
+  marked.size > 0 &&
+  table.rows.length > 0 &&
+  table.notes.some((note) => note.kind === 'cable_cannot') &&
+  table.rows.every((row) => marked.has(row));
+
 /** Whether a table has no part at all. */
 const bareOf = (table: SaidTable): boolean =>
   table.bars[0] === table.bars[1] && table.spots[0] === table.spots[1];
@@ -197,19 +214,27 @@ function addSaid(
 
 /**
  * The lines of the maker's notes, one a kind (and reason), each with the rows it is on, in the order
- * the tables first raise them. `roofOf` gives a panel row's roof.
+ * the tables first raise them. `roofOf` gives a panel row's roof; `marked` the rows a person marked
+ * *An engineer draws it*, whose "cannot hold" is said as theirs (`tableByEngineer`).
  */
 export function steelSaidOf(
   tables: readonly SaidTable[],
   roofOf: (row: string) => string | undefined,
+  marked: ReadonlySet<string> = NO_ROWS,
 ): readonly SteelSaidNote[] {
   const asked = new Map<RoofAsked, Asked>();
   const said = new Map<string, { say: SteelMakerSaid; rows: number[] }>();
   tables.forEach((table, at) => {
+    const drawn = tableByEngineer(table, marked);
     for (const note of table.notes) {
       if (ELSEWHERE_KINDS.has(note.kind)) continue;
       if (note.kind === 'asks') addAsked(asked, note.fact, table, at + 1, roofOf);
-      else addSaid(said, note as SteelMakerSaid, at + 1);
+      else
+        addSaid(
+          said,
+          drawn && note.kind === 'cable_cannot' ? DRAWN : (note as SteelMakerSaid),
+          at + 1,
+        );
     }
   });
   return [

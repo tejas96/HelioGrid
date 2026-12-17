@@ -1,5 +1,5 @@
 import type { TranslatedText } from '@heliogrid/contracts';
-import type { SteelClash, SteelFault } from '@heliogrid/domain';
+import { STEEL_CLASH_SAID, type SteelFault } from '@heliogrid/domain';
 import type { Translator } from '../runtime';
 import { FEET_THING } from './studio-steel-kits';
 import { SAID_LINE, SAID_ROWS } from './studio-steel-said';
@@ -49,19 +49,6 @@ const RULE = {
   hold: /*i18n*/ { id: 'The roof’s table does not take this hold' },
 } as const;
 
-/** What a foot meets, as the legs' note names it. */
-const MET: Readonly<Record<SteelClash, Exclude<keyof typeof FEET_THING, 'named' | 'others'>>> = {
-  thing: 'thing',
-  opening: 'opening',
-  edge: 'edge',
-  drain: 'drain',
-  joint: 'joint',
-  house_end: 'edge',
-  keep_free: 'free',
-  safety: 'safety',
-  walk: 'walk',
-};
-
 /** A mark's figures already in the reader's format: `m`, `most`, and the rule's `sag` length. */
 export type CheckedFigures = Readonly<Record<'m' | 'most' | 'sag', string>>;
 
@@ -71,7 +58,7 @@ type RowFault = Exclude<SteelFault, { readonly walk: unknown }>;
 function factOf(t: T, fault: RowFault, f: CheckedFigures): TranslatedText {
   switch (fault.kind) {
     case 'foot':
-      return t(FACT.foot, { thing: t(FEET_THING[MET[fault.why]]) });
+      return t(FACT.foot, { thing: t(FEET_THING[STEEL_CLASH_SAID[fault.why]]) });
     case 'rail_supports':
       return t(SAID_LINE.fewSupports, { n: fault.n });
     case 'over_opening':

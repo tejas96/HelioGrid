@@ -119,6 +119,7 @@ export type { GroundSpan, HeightLayer } from './site-layer';
 export { useStableMoves } from './stable-moves';
 export type { SteadyStudio, SunlessStudio } from './steady-studio';
 export { STUDIO_HELD_FIELDS, useSteadyStudio, useSunlessStudio } from './steady-studio';
+export { yesButtonOf } from './steel-card-view';
 export type {
   FloatList,
   SpotFamily,

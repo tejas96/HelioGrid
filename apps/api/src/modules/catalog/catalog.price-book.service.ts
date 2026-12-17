@@ -3,7 +3,7 @@ import {
   type Paginated,
   type PaginationQuery,
   type PriceBookActiveWire,
-  type PriceBookPublish,
+  type PriceBookPublishWire,
   type PriceBookRateWire,
   type PriceBookVersionHeadWire,
   type PriceBookVersionSummaryWire,
@@ -122,7 +122,7 @@ export class CatalogPriceBookService {
   async publish(
     tenantId: string,
     roles: RoleSet,
-    body: PriceBookPublish,
+    body: PriceBookPublishWire,
     headers: CreateHeaders,
     act: Act,
   ): Promise<PriceBookVersionHeadWire> {
@@ -155,19 +155,20 @@ export class CatalogPriceBookService {
 }
 
 type RateBases = readonly { readonly name: string; readonly basis: PriceBookRateBasis }[];
-type SentRates = PriceBookPublish['rates'];
+type SentRates = PriceBookPublishWire['rates'];
 type OfferedRates = (SentRates[number] & { readonly basis: OfferedRateBasis })[];
 
 /**
- * A publish takes only a basis the picker offers (`PRICE_BOOK_RATE_BASES_OFFERED`). Every basis is
- * read a release before it is offered, so no page in use meets a rate it cannot read; the wire takes
- * any basis only so a page sends a rate it did not change, or could not read, back as it was read.
+ * A publish takes only a basis the picker offers (`PRICE_BOOK_RATE_BASES_OFFERED`). The wire takes any
+ * short text so a page of a later release's reader can send a rate it could not read back as read; a
+ * page sends no other. `per_kg_steel` is offered in the release after the one that first reads it
+ * (#528 reads, #529 offers); a phone build older than both is kept out by `MOBILE_MIN_VERSION`.
  */
 function refuseBasisNotOffered(rates: SentRates): asserts rates is OfferedRates {
   const refused = rates.flatMap((rate, index) =>
     isOfferedRateBasis(rate.basis)
       ? []
-      : [{ path: `rates.${index}.basis`, issue: `a publish does not take ${rate.basis} yet` }],
+      : [{ path: `rates.${index}.basis`, issue: 'a publish does not take this basis' }],
   );
   if (refused.length === 0) return;
   throw new ContractException(

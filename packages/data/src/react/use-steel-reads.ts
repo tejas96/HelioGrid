@@ -1,7 +1,7 @@
 'use client';
 import { type StudioSteel, steelSame } from '@heliogrid/domain';
 import type { SteelAnswer, SteelAsk } from '@heliogrid/domain/studio-kernel';
-import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useContext, useEffect, useInsertionEffect, useMemo, useRef, useState } from 'react';
 import { SiteReaderContext, type SiteSteelReader } from './site-readers';
 
 /** One steel to make, by the name its answer is read under. */
@@ -168,6 +168,12 @@ export function useSteelReads<Key extends string>(
   const readers = useContext(SiteReaderContext);
   const [stored, setGot] = useState<Got<Key>>({ of: null, tries, answers: new Map(), kept: [] });
   const out = useRef<Out[]>([]);
+  // The answers in so far, for an ask made before: a steel made ahead (the first card's, on the Panels
+  // step) or by an earlier list is never made twice.
+  const done = useRef(stored);
+  useInsertionEffect(() => {
+    done.current = stored;
+  });
   // A new try asks the same steels again.
   useEffect(() => {
     if (reads === null || reads.length === 0) return;
@@ -185,6 +191,10 @@ export function useSteelReads<Key extends string>(
     // The same steel already being made for an older list answers this one too: a list made anew with
     // equal steels never waits for its first answer twice.
     const answerFor = async (one: SteelAsk) => {
+      const made = [...keptOf(done.current), ...done.current.kept].find((each) =>
+        sameAsk(each.ask, one),
+      );
+      if (made !== undefined && done.current.tries === tries) return made.got;
       const same = out.current.find((each) => sameAsk(each.ask, one));
       if (same === undefined) return ask(one);
       const answer = await same.answer;

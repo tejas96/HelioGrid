@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useInsertionEffect, useRef, useState } from 'react';
 import type { SliderProps } from './Slider.types';
 
 /**
@@ -10,7 +10,8 @@ import type { SliderProps } from './Slider.types';
  * moves by a pixel, and a caller that answers one value with its neighbour would be asked again
  * and swing), and never for the given value before anything moved. `keep` ends the slide where it
  * holds: committed only when it moved. `drop` ends a slide the system took back: nothing is saved,
- * and a caller that was asked is handed the value the slide began from.
+ * and a caller that was asked is handed the value the slide began from. A slider taken away while a
+ * slide is open (a sheet that closes, a switch to typing) drops it, so `onEnd` still comes once.
  */
 export function useSlide({
   value,
@@ -25,6 +26,20 @@ export function useSlide({
     slide.current = null;
     setHeld(null);
   };
+  const latest = useRef({ onInput, onEnd });
+  useInsertionEffect(() => {
+    latest.current = { onInput, onEnd };
+  });
+  useEffect(
+    () => () => {
+      const now = slide.current;
+      if (now === null) return;
+      slide.current = null;
+      latest.current.onInput?.(now.from);
+      latest.current.onEnd?.();
+    },
+    [],
+  );
   return {
     shown: held ?? value,
     live: (next: number) => {

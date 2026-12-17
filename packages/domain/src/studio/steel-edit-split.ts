@@ -103,8 +103,8 @@ export function slabJointCutOf(
 /**
  * *Split it*: the row as two at `cut.first` columns, by the Panels step's split — each half takes its
  * own steel — then each half moved only as far as the gap needs, so the stretch the cut names stands in
- * it with half of `apartM` clear each side, its steel in step with it. `null` past the rows a design
- * holds.
+ * it with half of `apartM` clear each side, its steel in step with it. The same design where the cut
+ * leaves no two halves (a row one panel wide, a half with no panel); `null` past the rows a design holds.
  */
 export function steelSplitAtJoint(
   document: StudioDocument,
@@ -115,7 +115,7 @@ export function steelSplitAtJoint(
   apartM: number,
 ): StudioDocument | null {
   const pieces = rowSplit(row, lay, newId, cut.first);
-  if (pieces.length < 2) return null;
+  if (pieces.length < 2) return document;
   const split = rowReplaced(document, row.id, pieces, lay);
   if (split === null) return null;
   const { u } = axisOf(row, lay);

@@ -3,6 +3,7 @@ import {
   catalogRatesWords,
   catalogVersionWords,
   PRICE_BOOK,
+  priceBookProblemOf,
   priceBookStripWords,
   versionRatesOf,
   versionRowWords,
@@ -60,6 +61,7 @@ export function RatesPanel({
           onAction: rates.start,
         }}
         rates={versionRatesOf(inForce?.rates ?? [])}
+        unread={inForce?.unread.length ?? 0}
         onAddFirst={rates.addFirst}
       />
       <VersionsSheet browse={rates.versions} />
@@ -108,7 +110,8 @@ export function RatesPanel({
           }))}
           onAddRate={draft.addRate}
           noteHint={draft.noteMissing ? t(PRICE_BOOK.noteNeeded) : null}
-          problem={draft.publishing.failure === null ? null : t(PRICE_BOOK.saveFailed)}
+          problem={draft.problem === null ? null : priceBookProblemOf(t, draft.problem)}
+          unread={draft.unread}
         />
       </EditorSurface>
       <RateSheet draft={draft} />

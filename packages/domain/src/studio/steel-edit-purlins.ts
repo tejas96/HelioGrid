@@ -62,26 +62,34 @@ export function handWithPurlins(hand: SteelHand, places: readonly number[]): Ste
   return last === undefined ? { ...hand, purlins } : { ...hand, purlins, last };
 }
 
-/** Purlins under each panel: every frame's count, or these rows' purlins laid by it. */
+/**
+ * Purlins under each panel: every frame's count, or these rows' purlins laid by it; `null` past a row's
+ * ids, so the person hears the design is full.
+ */
 export function steelPurlinsSet(
   document: StudioDocument,
   to: RowsTo,
   n: SteelPurlinCount,
-): StudioDocument {
+): StudioDocument | null {
   if (to === 'all')
     return steelFramesChanged(document, (frame) =>
       frame.purlins === n ? frame : { ...frame, purlins: n },
     );
   const panels = panelsOf(document);
   const frameOf = frameOfRow(document);
-  return steelHandsChanged(document, to, (hand, row) => {
+  let refused = false;
+  const next = steelHandsChanged(document, to, (hand, row) => {
     const frame = frameOf(row.id);
     const spec = panels.kinds.find((kind) => kind.id === row.kind)?.spec;
     const places = frame === undefined ? null : purlinPlacesOf(frame, row, spec, n);
     if (places === null) return null;
     const { purlins: _old, ...rest } = hand;
-    return handWithPurlins(rest, places);
+    const written = handWithPurlins(rest, places);
+    // Past the ids a row holds: refused, so the person hears the design is full.
+    if (written === null) refused = true;
+    return written;
   });
+  return refused ? null : next;
 }
 
 /**

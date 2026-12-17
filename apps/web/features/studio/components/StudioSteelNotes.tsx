@@ -86,8 +86,9 @@ export function StudioSteelNotes({
   footRef,
 }: {
   notes: readonly SteelCardNote[];
-  /** Each note's own key, and where it is answered, in the notes' order. */
+  /** Each note's own key, in the notes' order. */
   keys: readonly string[];
+  /** Where each note is answered, in the notes' order. */
   sets: readonly ('floor' | 'beams' | null)[];
   /** Their steel is worked out again. */
   coming: boolean;

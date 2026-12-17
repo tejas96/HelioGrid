@@ -20,7 +20,7 @@ import { StudioSteelRods } from './StudioSteelRods';
 import { StudioSteelTapMarks, StudioSteelThingMark } from './StudioSteelTapMarks';
 import { StudioSteelViewMarks } from './StudioSteelViewMarks';
 import { StudioSteelWalkways } from './StudioSteelWalkways';
-import { StudioSteelZones } from './StudioSteelZones';
+import { StudioSteelByEngineer, StudioSteelZones } from './StudioSteelZones';
 import { StudioWeatherPlay } from './StudioWeatherPlay';
 import type { SteelInScene } from './steel-in-scene';
 
@@ -107,6 +107,7 @@ export const StudioPanels = memo(function StudioPanels({
             palette={palette}
           />
           <StudioSteelZones zones={steel.zones} rows={rows} palette={palette} />
+          <StudioSteelByEngineer ids={steel.byEngineer} rows={rows} palette={palette} />
           <StudioSteelTapMarks
             taps={steel.taps}
             palette={palette}

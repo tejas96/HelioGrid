@@ -29,7 +29,7 @@ import type { SteelBarKind } from './steel-parts';
 
 /** Steel past each end's hole. */
 export const BRACE_PAST_M = 0.025;
-/** A crossed brace starts this far over a leg's foot and ends this far under its top. */
+/** A crossed brace starts this far over a leg's foot and ends this far under its top, clear of its cleat's bolts. */
 const BRACE_LOW_M = 0.06;
 const BRACE_HIGH_M = 0.1;
 /** A front-to-back brace starts this far over its front leg's foot. */
@@ -59,8 +59,15 @@ function brace(
 const sizeAt = (run: FrameRun, id: PartId | null) =>
   sizeFor(run.ask.frame, run.ask.hand, 'brace', placeOf(id)) ?? run.sizes.brace;
 
-/** How high a leg's top stands over the floor under it: a block counts, it lifts the leg. */
-const topOver = (leg: LegMade | undefined) => (leg === undefined ? 0 : leg.top[2] - leg.floor[2]);
+/**
+ * How high a leg's frame stands over the floor under it — to the rafter's top over it, as the rules
+ * measure a frame: a block counts, it lifts the leg.
+ */
+const topOver = (leg: LegMade | undefined) =>
+  leg === undefined ? 0 : leg.frameTop[2] - leg.floor[2];
+
+/** A point on a leg, moved down where it would stand nearer its cleat's bolts than a brace may. */
+const clearOn = (leg: LegMade, at: V3): V3 => (at[2] > leg.clear ? [at[0], at[1], leg.clear] : at);
 
 /**
  * How far down its leg a knee starts: the frame's knee, or shorter where that would hang its steel
@@ -77,6 +84,9 @@ function kneeDrop(run: FrameRun, leg: LegMade, size: SteelSize): number {
 /** How far a row is raised so its lowest steel clears `freeM`: the gap, up to the next 5 cm; 0 where it does. */
 export const raiseOf = (lowestM: number, freeM: number): number =>
   lowestM >= freeM - 1e-9 ? 0 : Math.ceil((freeM - lowestM) / RAISE_STEP_M - 1e-9) * RAISE_STEP_M;
+
+/** Where a brace's high hole meets a leg: under its top, clear of its cleat's bolts. */
+const highOn = (leg: LegMade): V3 => clearOn(leg, raised3(leg.top, -BRACE_HIGH_M));
 
 /** The back leg of a line: its top on a tent. */
 const backOf = (line: LineMade) => line.legs.find(({ end }) => end === 'back' || end === 'top');
@@ -121,14 +131,21 @@ export function lineBraces(pieces: SteelPieces, run: FrameRun, line: LineMade, a
       const drop = kneeDrop(run, leg, size);
       for (const way of kneeWays(leg.end)) {
         const to = placeOn(run.table, line.x, leg.s + way * rules.kneeM * KNEE_ALONG, under);
-        knee(pieces, run, size, [raised3(leg.top, -drop), to], run.table.a, line);
+        knee(
+          pieces,
+          run,
+          size,
+          [clearOn(leg, raised3(leg.frameTop, -drop)), to],
+          run.table.a,
+          line,
+        );
       }
     }
     return;
   }
   const front = line.legs.find(({ end }) => end === 'front');
   if (front === undefined || back === undefined) return;
-  const holes = [raised3(front.base, CROSS_LOW_M), raised3(back.top, -BRACE_HIGH_M)] as const;
+  const holes = [raised3(front.base, CROSS_LOW_M), highOn(back)] as const;
   brace(pieces, 'cross', size, holes, run.table.a, line.index);
 }
 
@@ -150,7 +167,7 @@ function bayKnees(pieces: SteelPieces, run: FrameRun, lines: readonly [LineMade,
       if (leg === undefined) return;
       const { s, h } = kneeEnd(run, leg);
       const to = placeOn(run.table, line.x + beside + (k === 0 ? 1 : -1) * rules.kneeM, s, h);
-      const from = raised3(leg.top, -kneeDrop(run, leg, size));
+      const from = clearOn(leg, raised3(leg.frameTop, -kneeDrop(run, leg, size)));
       knee(pieces, run, size, [from, to], run.table.u, lines[0]);
     });
   }
@@ -163,7 +180,7 @@ function bayCross(pieces: SteelPieces, run: FrameRun, lines: readonly [LineMade,
   const size = sizeAt(run, lines[0].id);
   const face = times3(flat3(run.table.u), sizeB(run.sizes.leg) / 2 + sizeB(size) / 2);
   const low = (leg: LegMade) => raised3(leg.base, BRACE_LOW_M);
-  const high = (leg: LegMade) => raised3(leg.top, -BRACE_HIGH_M);
+  const high = highOn;
   brace(pieces, 'brace', size, [plus3(low(l), face), plus3(high(r), face)], run.table.u);
   const open: readonly [V3, V3] = [minus3(low(r), face), minus3(high(l), face)];
   brace(pieces, 'brace', size, open, run.table.u);

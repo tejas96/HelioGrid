@@ -11,6 +11,8 @@ import {
   STEEL_FRAMES_READ_MAX,
   STEEL_HAND_ITEMS_MAX,
   STEEL_KEPT_JOINTS,
+  STEEL_LAID_LENGTH,
+  STEEL_LAID_PATTERN,
   STEEL_LINES_MAX,
   STEEL_MAKER_RANGE,
   STEEL_MIDDLES_MAX,
@@ -22,6 +24,7 @@ import {
   STEEL_SPAN_M,
   STEEL_UP_M,
   STEEL_WALKS_MAX,
+  type SteelByEngineer,
   type SteelHand,
   type SteelLine,
   type SteelRow,
@@ -152,13 +155,23 @@ const handSchema = z
     }
   });
 
+/** A row's sum (`laidOf`): the pattern feeds the spec, the refine keeps the brand. */
+const laidSchema = z
+  .string()
+  .regex(STEEL_LAID_PATTERN)
+  .refine(isSteelLaid, `A sum is ${STEEL_LAID_LENGTH} lowercase letters and digits.`);
+
 const rowShape = {
   row: uuidSchema,
   frame: steelFrameId,
-  laid: z.string().refine(isSteelLaid, 'A sum is 12 lowercase letters and digits.'),
+  laid: laidSchema,
   hand: handSchema.optional(),
 };
 const steelRowSchema = z.object(rowShape).passthrough();
+
+/** A row an engineer draws the frame for: read one release before a page writes one (`CLAUDE.md` §8). */
+const byEngineerShape = { row: uuidSchema, laid: laidSchema };
+const byEngineerSchema = z.object(byEngineerShape).passthrough();
 
 /** One floor for a roof, or for each side of a roof with several. */
 const sideKey = ({
@@ -191,6 +204,13 @@ const steelShape = {
   walks: listed(steelWalkSchema, STEEL_WALKS_MAX),
   walkLater: z.literal(true).optional(),
   pergolas: listed(steelPergolaSchema, STEEL_PERGOLAS_MAX).optional(),
+  byEngineer: z
+    .array(byEngineerSchema)
+    .max(STEEL_ROWS_READ_MAX)
+    .refine((marks) => new Set(marks.map(({ row }) => row)).size === marks.length, {
+      message: 'A row has one mark.',
+    })
+    .optional(),
 };
 
 /** Typed as domain's own shape, so every place the document travels names it, never spells it out. */
@@ -204,5 +224,6 @@ const EVERY_STEEL_KEY_NAMED: [
   KeysNamed<SteelRow, typeof rowShape>,
   KeysNamed<SteelHand, typeof handShape>,
   KeysNamed<SteelLine, typeof lineShape>,
-] = [true, true, true, true];
+  KeysNamed<SteelByEngineer, typeof byEngineerShape>,
+] = [true, true, true, true, true];
 void EVERY_STEEL_KEY_NAMED;

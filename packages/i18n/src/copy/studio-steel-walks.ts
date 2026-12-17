@@ -36,6 +36,8 @@ const NOTE: Readonly<Record<WalkOffersLook, { id: string }>> = {
 };
 
 const OFFER = {
+  failed: /*i18n*/ { id: 'Walkways could not be worked out.' },
+  asking: /*i18n*/ { id: 'Working out the walkways' },
   paths: /*i18n*/ { id: '{count, plural, one {# path} other {# paths}}' },
   wayInAnd: /*i18n*/ {
     id: '{more, plural, =0 {The way in} one {The way in and # path more} other {The way in and # paths more}}',
@@ -165,6 +167,8 @@ export function studioSteelWalksWords(t: T) {
       t(NOTE[look], reach),
     paths: (count: number, wayIn: boolean) =>
       wayIn ? t(OFFER.wayInAnd, { more: count - 1 }) : t(OFFER.paths, { count }),
+    failed: t(OFFER.failed),
+    asking: t(OFFER.asking),
     offerTitle: (offer: Parameters<typeof offerTitle>[1], length: string) =>
       offerTitle(t, offer, length),
     wayIn: (width: string, source: string) => t(OFFER.wayIn, { width, source }),

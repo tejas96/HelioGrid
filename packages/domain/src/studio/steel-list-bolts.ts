@@ -26,7 +26,8 @@ const SPOT_JOINTS: Readonly<
   mid: { joint: 'clamp', each: (bolt) => bolt.n },
   end: { joint: 'clamp', each: (bolt) => bolt.n },
   splice: { joint: 'bar_join', each: (bolt) => bolt.n },
-  // One spot is one bolt through a panel's hole, or one bolt of leg to rafter.
+  // One spot is one bolt through a panel's hole, or one bolt of leg to rafter: a leg's cleat plate
+  // takes the joint's `n` through the leg and `n` through the rafter, one spot each.
   panel_bolt: { joint: 'panel_bolt', each: () => 1 },
   bolt: { joint: 'leg_rafter', each: () => 1 },
 };

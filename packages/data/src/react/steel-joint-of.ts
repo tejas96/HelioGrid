@@ -124,14 +124,21 @@ function blockName({ made, row, leg, table }: Joint, id: string): SteelSizeMark 
   };
 }
 
-/** The bolts at the leg's top, as one; and the clamp nearest it. */
+/**
+ * The bolts at the leg's top, as one — through the leg and through the rafter, its cleat plate between
+ * — and the clamp nearest it.
+ */
 function smallNames({ made, row, leg, table }: Joint, id: string): SteelSizeMark[] {
   let bolts: number | null = null;
+  let count = 0;
   let clamp: { readonly i: number; readonly far: number } | null = null;
   for (let i = row.spots[0]; i < row.spots[1]; i++) {
     const kind = made.spots.kind[i];
     const mine = made.spots.line[i] === leg.line && made.spots.end[i] === leg.end;
-    if (kind === BOLT && mine && bolts === null) bolts = i;
+    if (kind === BOLT && mine) {
+      bolts ??= i;
+      count += 1;
+    }
     const far = length3(minus3(pointOf(made.spots.at, i), leg.top));
     if (kind === CLAMP && far < CLAMP_NEAR_M && (clamp === null || far < clamp.far))
       clamp = { i, far };
@@ -139,7 +146,7 @@ function smallNames({ made, row, leg, table }: Joint, id: string): SteelSizeMark
   const marks: SteelSizeMark[] = [];
   const bolt = bolts === null ? undefined : made.bolts[made.spots.bolt[bolts] as number];
   if (bolts !== null && bolt !== undefined) {
-    const said = { kind: 'bolts', count: bolt.n, bolt: boltName(bolt.d) } as const;
+    const said = { kind: 'bolts', count, bolt: boltName(bolt.d) } as const;
     marks.push({
       id: `${id}t`,
       kind: 'name',

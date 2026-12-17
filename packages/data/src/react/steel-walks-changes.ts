@@ -143,7 +143,8 @@ export function lifelineSet(
   on: boolean,
 ): StudioDocument | null {
   const walk = document.steel?.walks.find((one) => one.id === id);
-  if (walk === undefined) return null;
+  // Gone (an Undo took it): nothing to do.
+  if (walk === undefined) return document;
   if (on) {
     if (walk.wires !== undefined) return document;
     const lines = walk.line.slice(1).map((to, i) => ({

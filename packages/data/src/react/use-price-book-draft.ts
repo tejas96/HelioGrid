@@ -1,16 +1,20 @@
 'use client';
 import type {
   PriceBookPublish,
-  PriceBookRateWire,
+  PriceBookRateSent,
+  PriceBookRateUnread,
   PriceBookVersionHeadWire,
 } from '@heliogrid/contracts';
 import {
   type OfferedRateBasis,
+  type PriceBookPublishProblem,
   type PriceBookRateBasis,
   percentWireOf,
   RATE_BASIS_START,
+  rateBasesOfferedBeside,
 } from '@heliogrid/domain';
 import { useRef, useState } from 'react';
+import { ApiError } from '../errors/errors';
 import type { Action } from './action';
 import { type PriceBookActive, usePublishPriceBookVersion } from './use-price-book';
 
@@ -35,7 +39,12 @@ export interface EditedRate {
   readonly added: boolean;
   /** No name yet: *Done* waits for one. */
   readonly nameless: boolean;
+  /** The bases the picker offers it: a kg of steel only while no other rate of the version has it. */
+  readonly offered: readonly OfferedRateBasis[];
 }
+
+/** Why the last publish did not land (`PriceBookPublishProblem`). */
+export type PublishProblem = PriceBookPublishProblem;
 
 export interface PriceBookDraft {
   readonly open: boolean;
@@ -50,6 +59,10 @@ export interface PriceBookDraft {
   /** Everything else is ready and only *What changed* is empty — the editor says so. */
   readonly noteMissing: boolean;
   readonly publishing: Action<PriceBookPublish, PriceBookVersionHeadWire>;
+  /** Why the last publish did not land; `null` while it did, or none was sent. */
+  readonly problem: PublishProblem | null;
+  /** How many rates of the version in force this app cannot show: each goes back as it is. */
+  readonly unread: number;
   start(active: PriceBookActive): void;
   close(): void;
   setMargin(margin: string): void;
@@ -84,7 +97,7 @@ export function usePriceBookDraft(): PriceBookDraft {
   const [note, setNote] = useState('');
   const [rows, setRows] = useState<readonly DraftRate[]>([]);
   /* The rates this build cannot read, sent back as they were read. */
-  const [unread, setUnread] = useState<readonly PriceBookRateWire[]>([]);
+  const [unread, setUnread] = useState<readonly PriceBookRateUnread[]>([]);
   const [edited, setEdited] = useState<{ rate: DraftRate; added: boolean } | null>(null);
   const next = useRef(0);
   const keyOf = () => {
@@ -106,10 +119,21 @@ export function usePriceBookDraft(): PriceBookDraft {
     margin,
     note,
     rows,
-    editing: edited === null ? null : { ...edited, nameless: !named(edited.rate) },
+    editing:
+      edited === null
+        ? null
+        : {
+            ...edited,
+            nameless: !named(edited.rate),
+            offered: rateBasesOfferedBeside(
+              rows.filter((rate) => rate.key !== edited.rate.key).map((rate) => rate.basis),
+            ),
+          },
     incomplete,
     noteMissing: ratesReady && note.trim() === '',
     publishing,
+    problem: problemOf(publishing.failure, rows),
+    unread: unread.length,
     start(active) {
       setFrom(active.version?.number ?? null);
       setMargin(active.defaultMarginPct);
@@ -178,9 +202,29 @@ export function usePriceBookDraft(): PriceBookDraft {
 }
 
 /**
- * The rate as a publish takes it, its name and amount trimmed and its basis as it stands: one this
- * app cannot offer goes back as it was read.
+ * The rate as a publish takes it, its name and amount trimmed and its basis as it stands. A rate this app
+ * cannot read is never a draft row: it goes back as it was read, after the rows.
  */
-function wireRateOf(rate: DraftRate): PriceBookRateWire {
+function wireRateOf(rate: DraftRate): PriceBookRateSent {
   return { name: rate.name.trim(), basis: rate.basis, amount: rate.amount.trim() };
+}
+
+/** The rate a refusal's detail points at (`rates.3.basis`): a draft row, or one past them, sent back as read. */
+const rateIndexOf = (path: string): number | null => {
+  const found = /^rates\.(\d+)\./.exec(path);
+  return found === null ? null : Number(found[1]);
+};
+
+/** Why a publish did not land, from what the api answered (`catalog.price-book.service.ts`). */
+function problemOf(failure: unknown, rows: readonly DraftRate[]): PublishProblem | null {
+  if (failure === null || failure === undefined) return null;
+  if (!(failure instanceof ApiError) || failure.status >= 500) return { kind: 'failed' };
+  const at = (failure.details ?? []).flatMap((detail) => {
+    const index = rateIndexOf(detail.path);
+    return index === null ? [] : [index];
+  });
+  if (at.some((index) => index >= rows.length)) return { kind: 'unread' };
+  if (failure.code === 'CONFLICT' && at.length > 0)
+    return { kind: 'steel_twice', names: at.map((index) => rows[index]?.name.trim() ?? '') };
+  return { kind: 'refused' };
 }

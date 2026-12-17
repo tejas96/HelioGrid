@@ -32,9 +32,59 @@ export function StudioSteelWalks(facts: WalksFacts) {
     (walks.drawing !== null || walks.shape !== null)
   )
     return <StudioSteelWalkBars {...facts} />;
-  if (walks.offers === null) return null;
-  return <OffersSheet {...facts} offers={walks.offers} />;
+  if (walks.offers !== null) return <OffersSheet {...facts} offers={walks.offers} />;
+  if (open.kind === 'offers' && walks.waiting !== null)
+    return <WaitingSheet {...facts} waiting={walks.waiting} />;
+  return null;
 }
+
+/**
+ * The offers sheet while its list is not in: rows that wait, or that it could not be worked out, with
+ * *Try again*. The sheet stands from the first frame, so More's tap is answered at once.
+ */
+function WaitingSheet({
+  waiting,
+  ...facts
+}: WalksFacts & { waiting: NonNullable<WalksFacts['walks']['waiting']> }) {
+  const { walks, words, footRef } = facts;
+  const own = words.steel.walks;
+  const title = own.title('floor', false);
+  return (
+    <section
+      ref={footRef}
+      className="hg-studio-glass hg-panels-card hg-steel-sheet hg-walks-sheet"
+      data-part="steel-walks"
+      aria-label={title}
+      aria-busy={waiting === 'asking'}
+    >
+      <div className="hg-panels-page">
+        <div className="hg-panels-head">
+          <span className="hg-panels-names">
+            <span className="hg-panels-title">{title}</span>
+          </span>
+          <IconButton label={words.closeCard} variant="ghost" onClick={walks.moves.close}>
+            <ShellGlyph name="close" size="md" />
+          </IconButton>
+        </div>
+        {waiting === 'asking' ? (
+          <ul className="hg-walks-offers" aria-label={own.asking}>
+            {WAITING_ROWS.map((row) => (
+              <li key={row} className="hg-walks-waiting hg-skeleton" />
+            ))}
+          </ul>
+        ) : (
+          <div className="hg-walks-failed" role="alert">
+            <span className="hg-panels-line">{own.failed}</span>
+            <Button variant="secondary" size="md" onClick={waiting.failed}>
+              {words.tryAgain}
+            </Button>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+const WAITING_ROWS = [0, 1, 2] as const;
 
 /** "How often do people clean, and for how long?", asked once: two short rows of answers. */
 function UseAsk({ offers, facts }: { offers: WalksOffersView; facts: WalksFacts }) {
@@ -247,7 +297,8 @@ function OffersSheet({ offers, ...facts }: WalksFacts & { offers: WalksOffersVie
               <Button
                 variant="primary"
                 size="md"
-                disabled={ticked === 0}
+                disabled={ticked === 0 || offers.refreshing}
+                aria-busy={offers.refreshing}
                 onClick={walks.moves.addTicked}
               >
                 {own.add(ticked, offers.look)}

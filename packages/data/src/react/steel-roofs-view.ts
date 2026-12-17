@@ -182,6 +182,11 @@ export interface SteelRoofMoves {
   readonly fitRibs: () => void;
   /** To the Panels step, where the rows are turned, closed up or moved with its own acts. */
   readonly toPanels: () => void;
+  /**
+   * *An engineer draws it* for rows no frame holds (plan edge 214): marks them, one Undo step; the yes
+   * stops waiting on them. A row moved in Panels asks again.
+   */
+  readonly engineerDraws: (rows: readonly string[]) => void;
   /** *Show*: the first moved leg, picked on the steel. */
   readonly lookFeet: () => void;
   readonly feetSeen: () => void;

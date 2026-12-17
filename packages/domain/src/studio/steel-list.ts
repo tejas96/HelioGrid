@@ -8,6 +8,7 @@ import {
   barKindOf,
   barSizeKey,
   footAt,
+  plateAt,
   type SizeKey,
   SPOT_LENGTHS,
   SPOT_MARKS,
@@ -19,6 +20,7 @@ import {
   spotCodeOf,
   spotFootKey,
   spotKindOf,
+  spotPlateKey,
   spotSizeKey,
 } from './steel-maker';
 import { LIP_PLATE_MM } from './steel-maker-braces';
@@ -31,7 +33,7 @@ export type { SteelCivil } from './steel-list-feet';
 
 /**
  * What to buy for the steel (`T-M05-005`): every part by its section and length, every bolt by its
- * size and length, plates, J-bolts and anchors, cleats, joint plates, clamps, the wind shield, cable
+ * size and length, plates, J-bolts and anchors, cleats and the legs' cleat plates, joint plates, clamps, the wind shield, cable
  * clips, earth points, and the civil quantities the Result step's civil group prices; the kilos of
  * whole bars, what the yard sells. No money: the device computes none.
  */
@@ -46,6 +48,7 @@ const PLATE = spotCodeOf('plate');
 const CLEAT = spotCodeOf('cleat');
 const SPLICE = spotCodeOf('splice');
 const LIP = spotCodeOf('lip_plate');
+const LEG_CLEAT = spotCodeOf('leg_cleat');
 const plateKg = (mm: readonly number[]) =>
   (((mm[0] ?? 0) * (mm[1] ?? 0) * (mm[2] ?? 0)) / MM_PER_M ** 3) * STEEL_KG_M3;
 
@@ -54,6 +57,7 @@ export function spotKg(made: SteelMade, i: number): number {
   const kind = made.spots.kind[i] as number;
   if (kind === PLATE) return plateKg(footAt(made, spotFootKey(made.spots, i))?.plateMm ?? []);
   if (kind === LIP) return plateKg(LIP_PLATE_MM);
+  if (kind === LEG_CLEAT) return plateKg(plateAt(made, spotPlateKey(made.spots, i)) ?? []);
   const kgM = sizeAt(made, spotSizeKey(made.spots, i))?.kgM ?? 0;
   if (kind === CLEAT) return kgM * CLEAT_M;
   if (kind === SPLICE) return kgM * JOIN_PLATE_M;

@@ -154,7 +154,8 @@ export function steelBoltOf(
  * The foot of a hold: a block, a plate bolted to the slab (larger when tall), or a mat under weight. On
  * a roof garden every foot is a raised block standing on the slab, its top `raisedAboveSoilMm` over the
  * soil with the plate on it in the dry, its J-bolts cast in it: nothing goes through the garden's
- * waterproofing. Its height here is the block's start; the maker raises it by the soil's depth.
+ * waterproofing. Its height here is the block's start; the maker sets its height to the soil's depth
+ * plus `raisedAboveSoilMm`.
  */
 export function steelFootOf(
   facts: SteelMarketFacts,

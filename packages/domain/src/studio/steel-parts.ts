@@ -54,6 +54,7 @@ const PARTS = {
     'short_rail',
     'under_rail',
     'cable',
+    'leg_cleat',
     'cleat',
     'joint_plate',
     'lip_plate',

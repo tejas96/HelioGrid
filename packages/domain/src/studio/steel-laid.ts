@@ -13,21 +13,32 @@ import { STEEL_LAID_LENGTH } from './steel-values';
  *
  * - `v3` and 10 more: the sum of method 3, written when the steel was in step with the panels;
  * - `h3`, 5 and 5: the steel followed a change on a page that asks before it takes anything a hand
- *   made (`steelMarkedHere`): the first 5 of the sum it was in step with, then the first 5 of the
- *   sum the change left;
+ *   made (`steelMarkedHere`): the 5 after the head of the sum it was in step with, then the 5 after
+ *   the head of the sum the change left;
  * - `new` and 9 zeros (`STEEL_LAID_NEW`): steel given outside the step, to a row no sum names yet;
- * - anything else: made by another method (an older page's sum has no head), taken again quietly.
+ * - anything else: made by another method, taken again quietly. An older method's sum has no designed
+ *   head; one that happens to start `v3` or `h3` is named once.
  */
 
 declare const STEEL_LAID: unique symbol;
 /** A row's sum: made only by `laidOf` and `STEEL_LAID_NEW`, and read back through `isSteelLaid`. */
 export type SteelLaid = string & { readonly [STEEL_LAID]: true };
 
-const LAID = new RegExp(`^[0-9a-z]{${STEEL_LAID_LENGTH}}$`);
-/** A stored sum, as a reader takes it. */
-export const isSteelLaid = (text: string): text is SteelLaid => LAID.test(text);
+declare const LAID_NOW: unique symbol;
+/** The sum of a row's panels as they stand now, worked out by `laidOf`: never a stored one. */
+export type SteelLaidNow = SteelLaid & { readonly [LAID_NOW]: true };
 
-/** The method's mark: a change to what the sum reads changes it, and every older sum reads as other. */
+/** A sum's shape: the contract's pattern (the spec's) and the brand's one test. */
+export const STEEL_LAID_PATTERN = new RegExp(`^[0-9a-z]{${STEEL_LAID_LENGTH}}$`);
+/** A stored sum, as a reader takes it. */
+export const isSteelLaid = (text: string): text is SteelLaid => STEEL_LAID_PATTERN.test(text);
+
+/**
+ * The method's mark: a change to what the sum reads changes it. A sum with another head reads as
+ * `other` and is taken again quietly; one with this head that the panels no longer give is named once.
+ * A later method change keeps the retired method for one release, and names a row whose stored sum
+ * differs from the retired method's sum of today's panels.
+ */
 const METHOD = '3';
 const SUM = `v${METHOD}`;
 const HERE = `h${METHOD}`;
@@ -112,7 +123,7 @@ export function laidOf(
     'across' | 'up' | 'way' | 'form' | 'hold' | 'tilt' | 'low' | 'gap' | 'out' | 'at' | 'turnDeg'
   >,
   panel: Pick<PanelFacts, 'lengthMm' | 'widthMm'> | undefined,
-): SteelLaid {
+): SteelLaidNow {
   const length = panel?.lengthMm ?? null;
   const width = panel?.widthMm ?? null;
   const [long, short] =
@@ -135,7 +146,7 @@ export function laidOf(
     String(Math.round(turnOf(row.turnDeg) * CM)),
   ].join('|');
   const size = STEEL_LAID_LENGTH - HEAD;
-  return `${SUM}${fnv1a64(text).padStart(size, '0').slice(-size)}` as SteelLaid;
+  return `${SUM}${fnv1a64(text).padStart(size, '0').slice(-size)}` as SteelLaidNow;
 }
 
 /** The first half of a sum of this method, as a followed sum keeps it. */
@@ -146,8 +157,8 @@ const halfOf = (sum: SteelLaid) => sum.slice(HEAD, HEAD + HALF);
  * - `same`: in step;
  * - `new`: steel given outside the step, to a row no sum names;
  * - `here`: changed on a page that asks before it takes anything a hand made, and as it left it;
- * - `away`: changed where nothing was asked of a hand's steel (an older page) — what a hand placed
- *   may be gone;
+ * - `away`: changed where nothing was asked of a hand's steel — for a row a hand changed, an older
+ *   page; a row with no hand's change reads so wherever it changed — what a hand placed may be gone;
  * - `other`: made by another method: taken again quietly, never named.
  */
 export type LaidRead = 'same' | 'new' | 'here' | 'away' | 'other';
@@ -156,7 +167,7 @@ export type LaidRead = 'same' | 'new' | 'here' | 'away' | 'other';
 export const laidByOther = (stored: SteelLaid): boolean =>
   stored !== STEEL_LAID_NEW && !stored.startsWith(SUM) && !stored.startsWith(HERE);
 
-export function laidRead(stored: SteelLaid, now: SteelLaid): LaidRead {
+export function laidRead(stored: SteelLaid, now: SteelLaidNow): LaidRead {
   if (stored === now) return 'same';
   if (stored === STEEL_LAID_NEW) return 'new';
   if (laidByOther(stored)) return 'other';
@@ -167,7 +178,7 @@ export function laidRead(stored: SteelLaid, now: SteelLaid): LaidRead {
 }
 
 /** Whether a stored sum says the steel is in step with the panels that give `now`. */
-export const laidInStep = (stored: SteelLaid, now: SteelLaid): boolean =>
+export const laidInStep = (stored: SteelLaid, now: SteelLaidNow): boolean =>
   laidRead(stored, now) === 'same';
 
 /**
@@ -175,12 +186,16 @@ export const laidInStep = (stored: SteelLaid, now: SteelLaid): boolean =>
  * sum before the change, which it was in step with or followed here). `null`: the sum stands — it
  * was out of step another way before, or the change left it as it was.
  */
-export function laidFollowed(stored: SteelLaid, was: SteelLaid, now: SteelLaid): SteelLaid | null {
+export function laidFollowed(
+  stored: SteelLaid,
+  was: SteelLaidNow,
+  now: SteelLaidNow,
+): SteelLaid | null {
   const before = laidRead(stored, was);
   if (before !== 'same' && before !== 'here') return null;
   // In step again: the plain sum, as if nothing had changed.
   if (laidRead(stored, now) === 'same') return stored === now ? null : now;
-  const first = stored.startsWith(HERE) ? stored.slice(HEAD, HEAD + HALF) : halfOf(stored);
+  const first = halfOf(stored);
   const next = `${HERE}${first}${halfOf(now)}` as SteelLaid;
   return next === stored ? null : next;
 }

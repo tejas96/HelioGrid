@@ -3,7 +3,11 @@ import type {
   PriceBookVersionSummaryWire,
   TranslatedText,
 } from '@heliogrid/contracts';
-import { PRICE_BOOK_RATE_BASES, type PriceBookRateBasis } from '@heliogrid/domain';
+import {
+  PRICE_BOOK_RATE_BASES,
+  type PriceBookPublishProblem,
+  type PriceBookRateBasis,
+} from '@heliogrid/domain';
 import type { Translator } from '../runtime';
 import { catalogTableWords } from './catalog-words';
 import { FILTER_PANEL } from './filter-panel';
@@ -72,6 +76,16 @@ export const PRICE_BOOK = {
   close: /*i18n*/ { id: 'Close' },
   saved: /*i18n*/ { id: 'Version {number} is in force' },
   saveFailed: /*i18n*/ { id: "The version wasn't saved. Nothing changed — try again." },
+  steelTwice: /*i18n*/ {
+    id: "The version wasn't saved: it holds one price for a kg of steel, and {names} is a second. Give it another basis.",
+  },
+  unreadRefused: /*i18n*/ {
+    id: "The version wasn't saved: a rate this app can't show was refused. Update the app first.",
+  },
+  refused: /*i18n*/ { id: "The version wasn't saved: the server refused it. Nothing changed." },
+  unread: /*i18n*/ {
+    id: '{count, plural, one {# rate needs the newer app to show. It stays as it is.} other {# rates need the newer app to show. They stay as they are.}}',
+  },
   loadFailed: /*i18n*/ { id: "The price book didn't load." },
   tryAgain: /*i18n*/ { id: 'Try again' },
 } as const;
@@ -112,7 +126,22 @@ export function catalogRatesWords(t: Translator['t']) {
     tryAgain: t(PRICE_BOOK.tryAgain),
     loading: t(LOADING),
     table: catalogTableWords(t),
+    unread: (count: number) => t(PRICE_BOOK.unread, { count }),
   };
+}
+
+/** Why a publish did not land, in the editor's words: only the one with no answer says *try again*. */
+export function priceBookProblemOf(t: Translator['t'], problem: PriceBookPublishProblem) {
+  switch (problem.kind) {
+    case 'steel_twice':
+      return t(PRICE_BOOK.steelTwice, { names: problem.names.join(', ') });
+    case 'unread':
+      return t(PRICE_BOOK.unreadRefused);
+    case 'refused':
+      return t(PRICE_BOOK.refused);
+    case 'failed':
+      return t(PRICE_BOOK.saveFailed);
+  }
 }
 
 /** A version body's fixed words, the list, the read-only view and the editor alike. */
@@ -132,6 +161,7 @@ export function catalogVersionWords(t: Translator['t']) {
     tryAgain: t(PRICE_BOOK.tryAgain),
     loading: t(LOADING),
     numberField: numberFieldWords(t),
+    unread: (count: number) => t(PRICE_BOOK.unread, { count }),
   };
 }
 

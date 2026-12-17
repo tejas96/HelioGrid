@@ -14,7 +14,8 @@ import { STEEL_BAR_KINDS, type SteelBarKind } from './steel-parts';
  * `downpipe` a pergola's rain, and `edge_flashing` an in-roof kit's strip along its block's edge — those
  * three as long as `long`, counted in metres. A `screw` is a self-drilling screw into a sheet's crest;
  * `purlin_screw`, `j_hook` and `coach_screw` fix a rail's foot into a purlin or the wood below
- * (`STEEL_FIXINGS`).
+ * (`STEEL_FIXINGS`). A `leg_cleat` is the flat plate a leg's top is bolted to, itself bolted to the
+ * rafter's web (`legCleatOf`).
  */
 export const STEEL_SPOT_KINDS = [
   'plate',
@@ -46,6 +47,7 @@ export const STEEL_SPOT_KINDS = [
   'purlin_screw',
   'j_hook',
   'coach_screw',
+  'leg_cleat',
 ] as const;
 export type SteelSpotKind = (typeof STEEL_SPOT_KINDS)[number];
 
@@ -67,8 +69,11 @@ export const FOOT_SPOT_KINDS = [
 ] as const satisfies readonly SteelSpotKind[];
 /** The small parts whose `key` names a section: a joint plate (the section it joins), a cleat (its angle). */
 export const SIZE_SPOT_KINDS = ['splice', 'cleat'] as const satisfies readonly SteelSpotKind[];
+/** The small parts whose `key` names a flat plate's sides: a leg's cleat. */
+export const PLATE_SPOT_KINDS = ['leg_cleat'] as const satisfies readonly SteelSpotKind[];
 export type FootSpot = (typeof FOOT_SPOT_KINDS)[number];
 export type SizeSpot = (typeof SIZE_SPOT_KINDS)[number];
+export type PlateSpot = (typeof PLATE_SPOT_KINDS)[number];
 /** The small parts a bolt fastens: each carries its own in `bolt`, a person's where they set one. */
 export type BoltSpot = 'cleat' | 'mid' | 'end' | 'splice' | 'panel_bolt' | 'bolt' | 'anchor';
 
@@ -82,6 +87,7 @@ export const barCodeOf = (kind: SteelBarKind): number => BAR_CODE.get(kind) ?? 0
 export const spotCodeOf = (kind: SteelSpotKind): number => SPOT_CODE.get(kind) ?? 0;
 export const FOOT_SPOTS: ReadonlySet<number> = new Set(FOOT_SPOT_KINDS.map(spotCodeOf));
 export const SIZE_SPOTS: ReadonlySet<number> = new Set(SIZE_SPOT_KINDS.map(spotCodeOf));
+export const PLATE_SPOTS: ReadonlySet<number> = new Set(PLATE_SPOT_KINDS.map(spotCodeOf));
 
 const OVERHEAD_KINDS = [
   'rafter',

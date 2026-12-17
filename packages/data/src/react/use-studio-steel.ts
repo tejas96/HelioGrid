@@ -1,4 +1,5 @@
 'use client';
+import type { SiteWeatherWire } from '@heliogrid/contracts';
 import type {
   Coordinate,
   FormatPack,
@@ -56,7 +57,10 @@ export function useStudioSteel(input: {
   readonly ground: PanelGround | null;
 }): { readonly screen: SteelScreen; readonly drawn: SteelDrawn } {
   const here = input.steps.step === 'structure';
-  const site = useSiteWeather(input.designId, here, input.pin);
+  // On the Panels step the steel the first card offers is made ahead (`useSteelStep`): the weather its
+  // feet start from is read there too, so the card's steel and the one made ahead are one.
+  const ahead = input.steps.step === 'panels';
+  const site = useSiteWeather(input.designId, here || ahead, input.pin);
   const editable = input.editable && !input.lidarOn;
   const weatherNow = site.read.kind === 'ready' ? site.read.value : null;
   const tieFrom = input.formats.steel.tieFromWindMs;
@@ -71,17 +75,11 @@ export function useStudioSteel(input: {
   // and so do tied feet and the heat gap), still asked, or not known once the asking is done — a plain
   // start is never a silent one. Once they are in, or a fact read ties the feet, nothing is said.
   const missing = useSameData(weatherNow === null ? null : steelStormMissingOf(weatherNow, tied));
-  const storm: SteelStorm | null =
-    weatherNow !== null && missing === null
-      ? null
-      : site.failed !== null
-        ? { kind: 'failed', retry: site.failed }
-        : weatherNow === null || weatherNow.asking
-          ? { kind: 'asking' }
-          : missing;
+  const storm = stormOf(weatherNow, missing, site.failed);
   const steel = useSteelStep({
     ...input,
     here,
+    ahead,
     editable,
     latitude: input.pin?.latitude ?? 0,
     windKmh: site.codeWindKmh,
@@ -133,6 +131,17 @@ export function useStudioSteel(input: {
 }
 
 const NO_MARKED: SteelMarkedDrawn = { bars: [], spots: [] };
+
+/** What the card says of a storm fact not in; `null` once every one is in. */
+function stormOf(
+  weather: SiteWeatherWire | null,
+  missing: SteelStorm | null,
+  failed: (() => void) | null,
+): SteelStorm | null {
+  if (weather !== null && missing === null) return null;
+  if (failed !== null) return { kind: 'failed', retry: failed };
+  return weather === null || weather.asking ? { kind: 'asking' } : missing;
+}
 
 /**
  * Orange on the steel: the checker's marks while the engineer's list names them, else the legs with no

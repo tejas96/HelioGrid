@@ -12,6 +12,7 @@ import {
   type StepInHand,
   type StudioDocument,
   steelBeamPut,
+  steelByEngineer,
   steelFloorsSaid,
   steelNoteIsSet,
   steelNoteRows,
@@ -133,7 +134,8 @@ export function steelRoofMoves(context: RoofMovesContext): SteelRoofMoves {
       if (line === undefined) return;
       // Their spacing; the first beam and their run stay as tapped, else the roof's first edge.
       void context.commitSteel((now) =>
-        line.roofIds.reduce((at, id, i) => {
+        line.roofIds.reduce<StudioDocument | null>((at, id, i) => {
+          if (at === null) return null;
           const had = floorOn(at, id)?.beams;
           const [from, to] = now.roofs[line.roofs[i] ?? -1]?.corners ?? [];
           if (from === undefined || to === undefined) return at;
@@ -221,6 +223,7 @@ export function steelRoofMoves(context: RoofMovesContext): SteelRoofMoves {
       if (slides.size > 0) void context.commitPanels((now) => rowsSlidAlong(now, slides));
     },
     toPanels: () => void context.toStep('panels'),
+    engineerDraws: (rows) => void context.commitSteel((now) => steelByEngineer(now, rows)),
     lookFeet: () => {
       const moved = firstNote(context.own(), 'moved');
       dispatch({ type: 'feet_seen' });

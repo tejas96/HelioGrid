@@ -4,6 +4,7 @@ import {
   catalogRatesWords,
   catalogVersionWords,
   PRICE_BOOK,
+  priceBookProblemOf,
   priceBookStripWords,
   versionRatesOf,
   versionRowWords,
@@ -60,6 +61,7 @@ export function RatesPanel({ administers, toasts }: { administers: boolean; toas
         read={rates.book}
         strip={strip}
         rates={versionRatesOf(inForce?.rates ?? [])}
+        unread={inForce?.unread.length ?? 0}
         onAddFirst={rates.addFirst}
       />
       <VersionsSurface browse={rates.versions} />
@@ -118,7 +120,8 @@ export function RatesPanel({ administers, toasts }: { administers: boolean; toas
           }))}
           onAddRate={draft.addRate}
           noteHint={draft.noteMissing ? t(PRICE_BOOK.noteNeeded) : null}
-          problem={draft.publishing.failure === null ? null : t(PRICE_BOOK.saveFailed)}
+          problem={draft.problem === null ? null : priceBookProblemOf(t, draft.problem)}
+          unread={draft.unread}
         />
       </EditorSurface>
       <RateSheet draft={draft} />

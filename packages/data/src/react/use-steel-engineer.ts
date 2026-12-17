@@ -2,7 +2,6 @@
 import type { SiteWeatherWire } from '@heliogrid/contracts';
 import {
   codeWindKmhOf,
-  type EngineerLeg,
   engineerListOf,
   engineerNoteKeyOf,
   type FormatPack,
@@ -12,9 +11,10 @@ import {
   type SteelCardNote,
   type StudioDocument,
 } from '@heliogrid/domain';
-import { type SteelAnswer, spotCodeOf } from '@heliogrid/domain/studio-kernel';
+import type { SteelAnswer } from '@heliogrid/domain/studio-kernel';
 import { useMemo, useState } from 'react';
 import { useSameData } from './same-data';
+import { capLegsOf, cleatsOf } from './steel-engineer-made';
 import type {
   EngineerFault,
   EngineerLookAt,
@@ -104,20 +104,6 @@ function placeOf(wire: SiteWeatherWire | null, said: PlaceSaid): EngineerPlace {
         : unknownOf(quake),
     factory: said.factory,
   };
-}
-
-const CAP = spotCodeOf('cap');
-
-/** The legs that stand on caps cast on column stubs, by their row's number and their own. */
-function capLegsOf(answer: SteelAnswer | null): readonly EngineerLeg[] {
-  if (answer === null) return [];
-  const { spots } = answer.made;
-  const legs: EngineerLeg[] = [];
-  for (let i = 0; i < spots.count; i++) {
-    if (spots.kind[i] === CAP)
-      legs.push({ row: rowNameOf(spots.row[i] as number), leg: (spots.line[i] as number) + 1 });
-  }
-  return legs;
 }
 
 /**
@@ -218,6 +204,7 @@ export function useSteelEngineer(input: {
           shieldAsked: facts.shield,
           walkUnderFreeM: facts.rules.walkUnderFreeM ?? null,
           caps: capLegsOf(answer),
+          cleats: cleatsOf(answer),
           soilKgM2Per10Cm: facts.soilKgM2Per10Cm,
           tables: answer?.made.rows.map((table) => table.rows) ?? [],
         })

@@ -98,7 +98,9 @@ export function walkShapeMovesOf(
       c.commit((now) =>
         pathChanged(now, sheetWalk, (on) => {
           const split = walkSplit(on, sheetWalk, point, piece);
-          return split === null ? null : { document: split.document, walks: [sheetWalk, split.id] };
+          if (split === null) return null;
+          const walks = split.id === null ? [sheetWalk] : [sheetWalk, split.id];
+          return { document: split.document, walks };
         }),
       );
       c.set((page) => ({ ...page, splitting: false }));

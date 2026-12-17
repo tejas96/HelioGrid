@@ -107,6 +107,13 @@ function noteFigures(
       return note.anchor === null ? {} : { anchor: words.steel.roofs.sheets.pull(note.anchor) };
     case 'caps':
       return { stub: `${note.stubMm[0]} × ${format.withUnit(note.stubMm[1], 'mm')}` };
+    case 'cleats':
+      return {
+        plates: note.plates
+          .map(([wide, long, thick]) => `${wide} × ${long} × ${format.withUnit(thick, 'mm')}`)
+          .join(', '),
+        bolt: `M${note.d}`,
+      };
     case 'soil':
       return {
         depth: format.withUnit(note.mm, 'mm'),

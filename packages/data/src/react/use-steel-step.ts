@@ -46,6 +46,7 @@ import { useCardOwns } from './use-card-owns';
 import { useDesignWalked } from './use-design-walked';
 import type { PanelGround } from './use-panel-design';
 import { useSettled } from './use-settled';
+import { useAheadOffers, useSteelAhead } from './use-steel-ahead';
 import { useCardSource, useSteelCard } from './use-steel-card';
 import { useSteelFlash } from './use-steel-flash';
 import { useSteelFloorDrawn } from './use-steel-floor-drawn';
@@ -70,6 +71,8 @@ export interface SteelInput {
   readonly setFull: (full: boolean) => void;
   /** The Structure step is in hand. */
   readonly here: boolean;
+  /** The step before it is in hand: the first card's steel is made ahead (`useSteelAhead`). */
+  readonly ahead: boolean;
   readonly editable: boolean;
   readonly facts: RoofFacts;
   readonly formats: FormatPack;
@@ -147,21 +150,20 @@ export function useSteelStep(input: SteelInput): {
    */
   readonly own: SteelOwnSaid;
 } {
-  const { document, here, editable, formats } = input;
+  const { document, here, editable, formats, tied } = input;
   const [state, dispatch] = useReducer(steelStepAfter, STEEL_STEP_START);
   const steel = document?.steel ?? null;
-  const rows = document?.panels?.rows;
   const cardShown = steelCardShown({ here, editable, document, state });
-  const { tied } = input;
+  const { ahead, wants } = useSteelAhead(input, cardShown);
   const stormSaid = stormSaidOf(input.storm);
-  const { source, makers } = useCardSource({ ...input, here, editable, spanM: state.spanM });
-  const kits = source.makers;
-  const offered = useSteelCard({ ...source, cardShown, picks: state.picks });
+  const { source, makers } = useCardSource({ ...input, here: wants.source, spanM: state.spanM });
+  const offered = useSteelCard({ ...source, cardShown: wants.card, picks: state.picks });
+  const offers = useAheadOffers(ahead, offered.offers);
   const owns = useCardOwns({
     ...{ document, offered, picks: offered.picks, scene: input.scene, facts: input.facts },
     ...{ rule: formats.steel.edgeStrip, windKmh: input.windKmh },
   });
-  const steels = useSteelMade({ ...input, here, offers: offered.offers, tries: state.tries });
+  const steels = useSteelMade({ ...input, here: wants.made, offers, tries: state.tries });
   const now = steelNowOf(steels, cardShown);
   const making = useSettled(now.waiting || null, MAKING_SAID_MS) === true;
 
@@ -179,7 +181,7 @@ export function useSteelStep(input: SteelInput): {
   const shown = { document, steels, said, cardShown, firstIn: now.cardIn };
   const starts = useMemo(() => steelAskStartsOf(formats.steel, null), [formats.steel]);
   // The lightest the card showed: it keeps its tag while the weights it is chosen among are made again.
-  const [lightestWas, setLightestWas] = useState<string | null>(null);
+  const [lightestWas, setLightestWas] = useState<SteelCardView['lightest']>(null);
   const offeredCard = useSameData(
     cardOf(shown, {
       lightestWas,
@@ -190,7 +192,7 @@ export function useSteelStep(input: SteelInput): {
       tied,
       storm: stormSaid,
       starts,
-      makers: { ...kits, read: makers.read },
+      makers: { ...source.makers, read: makers.read },
       change: changeOf(document, steels, {
         ...{ spanM: state.spanM, keepOwn: state.keepOwn, leads: offered.leads },
         line: openAmongOf(offered.lines, state.line),
@@ -214,7 +216,7 @@ export function useSteelStep(input: SteelInput): {
       ? { notes: own?.notes.length ?? 0, coming: steels.coming.has(STANDING) }
       : null,
   );
-  const hasPanels = (rows?.length ?? 0) > 0;
+  const hasPanels = (document?.panels?.rows.length ?? 0) > 0;
   const commit = panelsCommitOf(input, 'steel');
   const latest = () => input.latest.current?.present ?? null;
   const ownGot = ownAnswerOf(steels, cardShown);
@@ -265,6 +267,7 @@ export function useSteelStep(input: SteelInput): {
       source: () => source,
       hasSteel: () => steelChosen(latest()),
       asNow: () => card?.change?.lead === 'now',
+      yesOpen: () => card?.yesState === 'open',
       cardAlone: () => cardShown && state.foot === null,
       // The first walkway offer stands by itself at the foot: the way back is its *Not now*.
       offerAlone: () =>

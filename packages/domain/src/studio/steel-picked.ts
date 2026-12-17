@@ -19,6 +19,7 @@ import {
   type StudioSteel,
   steelFrameIdOf,
 } from './steel';
+import { byEngineerRelaid } from './steel-by-engineer';
 import { type CardLine, rowFrameOf, rowHoldOnFrame } from './steel-card';
 import { toMm } from './steel-edit';
 import {
@@ -237,5 +238,11 @@ export function steelPickUsed(
     const row = byId.get(own.row);
     return row === undefined ? own : { ...own, laid: laidOf(row, kinds.get(row.kind)) };
   });
-  return { ...document, panels: { ...panels, rows }, steel: { ...steel, rows: relaid } };
+  // A row the yes held another way keeps its mark: the yes moved nothing a person sees.
+  const byEngineer = byEngineerRelaid(steel.byEngineer, panels.rows, rows, kinds);
+  return {
+    ...document,
+    panels: { ...panels, rows },
+    steel: { ...steel, rows: relaid, ...(byEngineer === undefined ? {} : { byEngineer }) },
+  };
 }

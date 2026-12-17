@@ -155,7 +155,7 @@ export interface SitePanelsReader {
   check(input: PanelCheck): Promise<readonly PanelFault[] | null>;
 }
 
-/** The steel could not be worked out: the screen says so, and a new ask tries again. */
+/** The steel, or its walkways, could not be worked out: the screen says so, and a new ask tries again. */
 export interface SteelFailed {
   readonly failed: true;
 }
@@ -173,9 +173,9 @@ export type SiteSteelReader = (input: SteelAsk) => Promise<SteelAnswer | SteelFa
 /**
  * The walkways worth offering on the design's roofs (`T-M05-005`), with what each brings in reach,
  * off the page's thread: on a site of thousands of panels their lanes and reach take long. `null` where
- * a newer ask passed it by, or its maths failed: nothing is offered then.
+ * a newer ask passed it by; `STEEL_FAILED` where its maths failed. It never rejects.
  */
-export type SiteWalksReader = (input: WalkAsk) => Promise<WalkOffers | null>;
+export type SiteWalksReader = (input: WalkAsk) => Promise<WalkOffers | SteelFailed | null>;
 
 /**
  * The site's readers: each drawn roof on the height map, the roofs' sunlight, the scan's fits,
@@ -264,7 +264,7 @@ export const readSiteInPlace: SiteReaders = {
       return walkOffersOf(input);
     } catch (error) {
       console.error('The walkways could not be offered', error);
-      return null;
+      return STEEL_FAILED;
     }
   },
   device: { cores: null, memoryGb: null },

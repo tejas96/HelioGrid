@@ -163,23 +163,41 @@ function topsDistance(
 
 const isUpright = ({ width, height }: CloseRoom['size']): boolean => height > width;
 
-/** Looking at the roofs from the south, a phone's view turns no farther than this either way, in degrees. */
+/**
+ * Looking at the roofs from the south, a phone's view turns no farther than this either way, in degrees;
+ * a wide window in the Structure step as far as a side, so a long site's long side can lie across it.
+ */
 const TURN_MOST = 45;
+const TURN_MOST_WIDE = 90;
+/** A wide window turns only for a view this much nearer or less than the nearest. */
+const WIDE_TURN_GAIN = 1.05;
 
 /**
  * The pose the 3D view opens at. In the Panels step an upright window looks down on the roofs' tops, turned
- * from the south just so far that they stand the largest in it: their own long side lies across it.
+ * from the south just so far that they stand the largest in it: their own long side lies across it. In
+ * the Structure step any window does (owner ruling, round 9): a wide one too, so the whole steel of a
+ * long site stands near enough that the picture still lies under it, as a card frames it from that turn.
  */
 export function poseOf(view: StudioView, room: CloseRoom, fit: SceneFit | null) {
   const tops = fit?.tops ?? [];
-  if (view === 'top' || fit === null || tops.length === 0 || !isUpright(room.size)) {
+  const upright = isUpright(room.size);
+  if (view === 'top' || fit === null || tops.length === 0 || (!upright && fit.steel !== true)) {
     return POSE[view];
   }
   // The steel stands under the panels: from as steep as the Panels step looks, a phone sees no bar of it.
   const tilt = fit.steel === true ? VIEW_TILT_3D : VIEW_TILT_PANELS;
-  const turns = Array.from({ length: 2 * TURN_MOST + 1 }, (_, i) => (i - TURN_MOST) * RADIANS);
+  const most = upright ? TURN_MOST : TURN_MOST_WIDE;
+  const turns = Array.from({ length: 2 * most + 1 }, (_, i) => (i - most) * RADIANS);
   const far = turns.map((turn) => topsDistance(room, fit, tops, turn, tilt));
-  return { tilt, turn: turns[far.indexOf(Math.min(...far))] ?? TURN_3D };
+  const least = Math.min(...far);
+  if (upright) return { tilt, turn: turns[far.indexOf(least)] ?? TURN_3D };
+  // A wide window keeps the usual turn unless another brings the steel clearly nearer: a house as wide
+  // as it is deep opens as every other step's 3D does.
+  const near = turns
+    .map((turn, i) => ({ turn, far: far[i] ?? Number.POSITIVE_INFINITY }))
+    .filter((one) => one.far <= least * WIDE_TURN_GAIN)
+    .sort((a, b) => Math.abs(a.turn - TURN_3D) - Math.abs(b.turn - TURN_3D));
+  return { tilt, turn: near[0]?.turn ?? TURN_3D };
 }
 
 /**

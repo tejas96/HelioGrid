@@ -108,7 +108,7 @@ function VersionList({ words, versions, onOpen, hasMore, onMore }: CatalogVersio
 }
 
 /** A past version, read-only in words — never greyed: its margin and count as tiles, its note, its rates. */
-function VersionRead({ words, margin, rateCount, note, rates }: CatalogVersionRead) {
+function VersionRead({ words, margin, rateCount, note, rates, unread }: CatalogVersionRead) {
   return (
     <div className="hg-cat-version">
       <div className="hg-cat-version-stats">
@@ -116,6 +116,11 @@ function VersionRead({ words, margin, rateCount, note, rates }: CatalogVersionRe
         <Stat value={rateCount} label={words.rates} />
       </div>
       <Text variant="body-sm">{note}</Text>
+      {unread > 0 ? (
+        <Text variant="body-sm" color="secondary">
+          {words.unread(unread)}
+        </Text>
+      ) : null}
       <RateGroups rates={rates} bases={words.bases} />
     </div>
   );

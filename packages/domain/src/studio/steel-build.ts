@@ -46,7 +46,7 @@ export const STEEL_BUILD_PARTS: Readonly<Record<SteelBuildStep, readonly SteelPa
   ],
   base: ['base'],
   legs: ['leg', 'post', 'plate', 'weld', 'anchor'],
-  rafters: ['rafter', 'beam'],
+  rafters: ['rafter', 'leg_cleat', 'beam'],
   purlins: ['purlin', 'long', 'rail', 'cable', 'cleat', 'joint_plate'],
   rails: ['roof_rail', 'short_rail', 'under_rail'],
   braces: ['brace', 'cross', 'knee', 'lip_plate', 'rod'],

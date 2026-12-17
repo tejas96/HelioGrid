@@ -64,6 +64,7 @@ export function VersionsSurface({ browse }: { browse: PriceBookBrowse }) {
           rateCount={read ? formats.number(read.rates.length) : ''}
           note={read?.note ?? ''}
           rates={versionRatesOf(read?.rates ?? [])}
+          unread={read?.unread.length ?? 0}
           read={browse.one}
         />
       )}

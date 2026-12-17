@@ -18,17 +18,24 @@ import { alongOf, apart, lengthOf, nearestOn } from './steel-walks-site';
 
 type Piece = (typeof WALK_PIECES)[number];
 
+/**
+ * The design with its walkways changed; the same design where there is nothing to change (no steel,
+ * or `change` gives `null`: the walkway is gone, an Undo took it).
+ */
 const withWalks = (
   document: StudioDocument,
   change: (walks: readonly SteelWalk[]) => readonly SteelWalk[] | null,
-): StudioDocument | null => {
+): StudioDocument => {
   const steel = document.steel;
-  if (steel === undefined) return null;
+  if (steel === undefined) return document;
   const walks = change(steel.walks);
-  return walks === null ? null : { ...document, steel: { ...steel, walks } };
+  return walks === null ? document : { ...document, steel: { ...steel, walks } };
 };
 
 const saved = (line: readonly GroundPoint[]) => line.map(savedPoint);
+/** A walkway by its roof and its line as a save keeps it. */
+const walkKeyOf = (on: string, line: readonly GroundPoint[]) =>
+  `${on}|${line.map((p) => `${p.east},${p.north}`).join(';')}`;
 
 /** The next `count` ids, past the highest a walkway of the design holds. */
 function freshIds(walks: readonly SteelWalk[], count: number): WalkId[] | null {
@@ -43,9 +50,15 @@ function freshIds(walks: readonly SteelWalk[], count: number): WalkId[] | null {
 /** The walkways offered or drawn, each with its own id: the ids given, in their order. */
 export function walksAdded(
   document: StudioDocument,
-  drafts: readonly WalkDraft[],
+  given: readonly WalkDraft[],
 ): { readonly document: StudioDocument; readonly ids: readonly WalkId[] } | null {
-  const walks = document.steel?.walks ?? [];
+  if (document.steel === undefined) return null;
+  const walks = document.steel.walks;
+  // A draft laid already — the same roof and line, to the centimetre a save keeps — is not laid twice
+  // (an offer list of a moment before still names it): with nothing new, the design stays as it is.
+  const laid = new Set(walks.map((walk) => walkKeyOf(walk.on, walk.line)));
+  const drafts = given.filter((draft) => !laid.has(walkKeyOf(draft.on, saved(draft.line))));
+  if (given.length > 0 && drafts.length === 0) return { document, ids: [] };
   if (drafts.length === 0 || walks.length + drafts.length > STEEL_WALKS_MAX) return null;
   const ids = freshIds(walks, drafts.length);
   if (ids === null) return null;
@@ -57,8 +70,7 @@ export function walksAdded(
       ...(draft.up === undefined ? {} : { up: { ...draft.up, at: savedPoint(draft.up.at) } }),
     }),
   );
-  const next = withWalks(document, (now) => [...now, ...made]);
-  return next === null ? null : { document: next, ids };
+  return { document: withWalks(document, (now) => [...now, ...made]), ids };
 }
 
 /** One walkway changed; the others stay. */
@@ -115,10 +127,11 @@ export function walkCornerAdded(
   at?: GroundPoint,
 ): StudioDocument | null {
   const walk = document.steel?.walks.find((one) => one.id === id);
-  if (walk === undefined || walk.line.length >= STEEL_WALK_POINTS_MAX) return null;
+  if (walk === undefined) return document;
+  if (walk.line.length >= STEEL_WALK_POINTS_MAX) return null;
   const a = walk.line[after];
   const b = walk.line[after + 1];
-  if (a === undefined || b === undefined) return null;
+  if (a === undefined || b === undefined) return document;
   const corner = at ?? { east: (a.east + b.east) / 2, north: (a.north + b.north) / 2 };
   const line = [
     ...walk.line.slice(0, after + 1),
@@ -167,14 +180,15 @@ export function walkSplit(
   id: WalkId,
   at: GroundPoint,
   piece: Piece,
-): { readonly document: StudioDocument; readonly id: WalkId } | null {
+): { readonly document: StudioDocument; readonly id: WalkId | null } | null {
   const walks = document.steel?.walks ?? [];
   const walk = walks.find((one) => one.id === id);
-  const [second] = freshIds(walks, 1) ?? [];
-  if (walk === undefined || second === undefined || walks.length >= STEEL_WALKS_MAX) return null;
+  if (walk === undefined) return { document, id: null };
   const { m } = nearestOn(walk.line, at);
-  // Each stretch is a walk long at least: a split at an end is no split.
-  if (m < SPLIT_LEAST_M || lengthOf(walk.line) - m < SPLIT_LEAST_M) return null;
+  // Each stretch is a walk long at least: a split at an end is no split, and nothing to do.
+  if (m < SPLIT_LEAST_M || lengthOf(walk.line) - m < SPLIT_LEAST_M) return { document, id: null };
+  const [second] = freshIds(walks, 1) ?? [];
+  if (second === undefined || walks.length >= STEEL_WALKS_MAX) return null;
   const [firstLine, secondLine] = cutAt(walk.line, m);
   const { up, joins = [], ...rest } = walk;
   const upFirst =
@@ -200,7 +214,7 @@ export function walkSplit(
   const made = withWalks(document, (now) =>
     now.flatMap((one) => (one.id === id ? [first, next] : [one])),
   );
-  return made === null ? null : { document: made, id: second };
+  return { document: made, id: second };
 }
 /** Each stretch of a split is at least this long. */
 const SPLIT_LEAST_M = 0.5;
@@ -221,8 +235,8 @@ export function walksJoined(document: StudioDocument, a: WalkId, b: WalkId): Stu
 }
 
 /** How often people come, and for how long: asked once a design. */
-export const steelUseSet = (document: StudioDocument, use: SteelUse): StudioDocument | null =>
-  document.steel === undefined ? null : { ...document, steel: { ...document.steel, use } };
+export const steelUseSet = (document: StudioDocument, use: SteelUse): StudioDocument =>
+  document.steel === undefined ? document : { ...document, steel: { ...document.steel, use } };
 
 /**
  * *Not now* on the first walkway offer, kept so it waits under All steel and is not asked again

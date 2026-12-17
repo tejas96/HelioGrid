@@ -8,7 +8,7 @@ import {
   steelAwayCount,
   steelAwayNumbered,
   steelAwayOf,
-  steelAwaySeen,
+  steelAwaySeenEvery,
   steelSumsRenewed,
 } from '@heliogrid/domain';
 import type { SteelAnswer } from '@heliogrid/domain/studio-kernel';
@@ -68,7 +68,7 @@ export function useSteelFollow(input: {
       setPut(true);
       return;
     }
-    const seen = historyEveryState(at, steelAwaySeen);
+    const seen = steelAwaySeenEvery(at);
     if (seen !== at) input.system(seen);
   }
   // Sums of another method name nothing; the step takes them again once, quietly, for an editor.

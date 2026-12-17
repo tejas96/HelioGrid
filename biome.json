@@ -264,6 +264,19 @@
       ]
     },
     {
+      "path": "./packages/config/biome/brand-cast-contracts.grit",
+      "includes": [
+        "**/apps/**/*.{ts,tsx}",
+        "**/packages/**/*.{ts,tsx}",
+        "!**/packages/contracts/**",
+        "!**/node_modules/**",
+        "!**/dist/**",
+        "!**/.next/**",
+        "!**/ios/**",
+        "!**/android/**"
+      ]
+    },
+    {
       "path": "./packages/config/biome/brand-cast-db.grit",
       "includes": [
         "**/apps/**/*.{ts,tsx}",

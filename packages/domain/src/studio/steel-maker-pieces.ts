@@ -7,8 +7,10 @@ import {
   minus3,
   NO_KEY,
   NO_LINE,
+  type PlateKey,
   type SizeKey,
   type SteelPieces,
+  type SteelPlateMm,
   spotCodeOf,
   type V3,
 } from './steel-maker';
@@ -83,6 +85,7 @@ export function steelPiecesOf(): SteelPieces {
   const sizes = keysOf<SteelSize, SizeKey>(sizeBought);
   const feet = keysOf<SteelFoot, FootKey>(footBought);
   const bolts = keysOf<SteelBolt, BoltKey>(boltBought);
+  const plates = keysOf<SteelPlateMm, PlateKey>((mm) => mm.join('x'));
   const bar = listsOf(BAR_LISTS);
   const spot = listsOf(SPOT_LISTS);
   let row = 0;
@@ -119,6 +122,7 @@ export function steelPiecesOf(): SteelPieces {
     },
     footKey: (foot) => feet.key(foot),
     boltKey: (one) => bolts.key(one),
+    plateKey: (mm) => plates.key(mm),
     sizeKey: (size) => sizes.key(size),
     counts: () => ({ bars: bar.kind.length, spots: spot.kind.length }),
     backTo(to) {
@@ -129,6 +133,7 @@ export function steelPiecesOf(): SteelPieces {
       sizes: sizes.list,
       feet: feet.list,
       bolts: bolts.list,
+      plates: plates.list,
       bars: {
         count: bar.kind.length,
         kind: Uint8Array.from(bar.kind),

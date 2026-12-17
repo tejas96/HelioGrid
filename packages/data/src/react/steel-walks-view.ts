@@ -85,6 +85,8 @@ export interface WalksOffersView {
   readonly noRule: boolean;
   /** Nothing to offer: every row is in reach. */
   readonly none: boolean;
+  /** Worked out again for the walkways as they stand now: the old list stands, *Add* waits. */
+  readonly refreshing: boolean;
   /** The walkways the design has, listed from More over what is still offered: each opens its sheet. */
   readonly walks: readonly WalkListed[];
 }
@@ -271,6 +273,11 @@ export const NO_WALKS_DRAWN: WalksDrawn = { walks: [], handles: [], draft: null 
 export interface WalksScreen {
   readonly open: WalksSheet | null;
   readonly offers: WalksOffersView | null;
+  /**
+   * The offers sheet open while its list is not in: worked out still (a skeleton), or it could not be
+   * (said, with *Try again*); `null` otherwise.
+   */
+  readonly waiting: 'asking' | { readonly failed: () => void } | null;
   readonly one: WalkOneView | null;
   readonly shape: WalkShapeView | null;
   readonly drawing: WalksDrawing | null;

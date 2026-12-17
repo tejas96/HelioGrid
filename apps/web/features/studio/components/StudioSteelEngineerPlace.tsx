@@ -21,8 +21,8 @@ function factOf<Value>(
 }
 
 /**
- * The facts of the place: the code's wind, its edge strip, cyclones, the sea beside the zinc, a factory,
- * the quake zone.
+ * The facts of the place: the code's wind, its edge strip, cyclones, the storms, the sea beside the
+ * zinc, a factory, the land round the house, the quake zone.
  * A fact still asked reads as not read yet, never as not known; where the weather could not be read
  * the group says so first, with *Try again*.
  */

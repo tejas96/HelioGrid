@@ -1,12 +1,19 @@
 import { STEEL_FIXINGS, type SteelFixing, type SteelFixingSize } from '../format/steel-facts';
 import type { RoofMaterial } from './roof-material';
-import { barKindOf, type SteelMade, type SteelRowMade, spotKindOf } from './steel-maker';
+import {
+  barKindOf,
+  type SteelMade,
+  type SteelRowMade,
+  type SteelSpotKind,
+  spotKindOf,
+} from './steel-maker';
 import { askFor, type SteelMakerSite, type SteelRowAsk } from './steel-maker-input';
 
 /**
  * The fixings of rails on a sloped roof (`T-M05-005`), each by its kind and size, and the seals the roof
  * table's rain column asks with them: a sealing washer (EPDM) under each screw or bolt through a sheet,
- * a shingle's flashing or a tile's crown, an EPDM pad under each foot and short rail on a metal sheet.
+ * a shingle's flashing or a tile's crown; an EPDM pad under each roof foot and short rail on a
+ * trapezoidal or corrugated sheet (a corrugated sheet's hanger feet take the washer, not a pad).
  * A tile laid back over its hook, a slab's hanger in resin and a seam clamp seal themselves.
  */
 
@@ -21,7 +28,7 @@ export interface SteelFixings {
   readonly lines: readonly SteelFixingLine[];
   /** Sealing washers (EPDM), one under each screw or bolt through the roof's cover. */
   readonly washers: number;
-  /** EPDM pads, one under each foot and each short rail on a metal sheet. */
+  /** EPDM pads, one under each roof foot and each short rail on a metal sheet. */
   readonly pads: number;
 }
 
@@ -39,6 +46,8 @@ const HANGER_THROUGH: ReadonlySet<RoofMaterial> = new Set([
   'puf_panel',
   'fibre_cement',
   'tiles_on_rcc',
+  // Through the crown of a country tile, into a solid board: drilled and sealed (plan §8).
+  'country_tile',
 ]);
 /** The metal sheets whose feet and short rails stand on an EPDM pad. */
 const PADDED: ReadonlySet<RoofMaterial> = new Set(['trapezoidal_sheet', 'corrugated_gi']);
@@ -47,11 +56,12 @@ const PADDED: ReadonlySet<RoofMaterial> = new Set(['trapezoidal_sheet', 'corruga
 export const steelFixingName = (kind: SteelFixing, size: SteelFixingSize): string =>
   `${BOLTS.has(kind) ? 'M' : ''}${size.dMm} × ${size.longMm}`;
 
-const isFixing = (kind: string): kind is SteelFixing =>
-  (STEEL_FIXINGS as readonly string[]).includes(kind);
+/** Every fixing is a small part the maker lays: a fixing the maker cannot code fails here. */
+const FIXINGS_LAID: readonly SteelSpotKind[] = STEEL_FIXINGS satisfies readonly SteelSpotKind[];
+const isFixing = (kind: SteelSpotKind): kind is SteelFixing => FIXINGS_LAID.includes(kind);
 
 /** Whether a fixing or a hanger on a roof of this material goes through its cover and takes a washer. */
-function washed(kind: string, material: RoofMaterial): boolean {
+function washed(kind: SteelSpotKind, material: RoofMaterial): boolean {
   if (kind === 'screw' || kind === 'purlin_screw' || kind === 'j_hook') return true;
   if (kind === 'coach_screw') return COACH_THROUGH.has(material);
   return kind === 'hanger' && HANGER_THROUGH.has(material);

@@ -42,6 +42,7 @@ export function RateSheet({ draft }: { draft: PriceBookDraft }) {
           select={words.select}
           bases={catalogVersionWords(t).bases}
           onBasis={draft.setEditBasis}
+          offered={editing.offered}
           remove={
             words.remove === null ? null : { label: words.remove, onRemove: draft.removeEdited }
           }

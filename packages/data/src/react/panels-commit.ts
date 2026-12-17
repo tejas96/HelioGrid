@@ -8,9 +8,10 @@ import {
 import type { SteelBayQuestion } from './steel-held';
 
 /**
- * One change of the design; `false` where it was refused: a reader, the save's size, a limit, a
- * question still waiting. `make` gives the design after it: `null` refuses it as past a limit (the
- * design is full); with nothing to do it gives the design as it is. `asks`: a question the step asks
+ * One change of the design; `false` where nothing was written: refused (a reader, the save's size, a
+ * limit, a question still waiting) or nothing to do. `make` gives the design after it: `null` refuses it
+ * as past a limit, and only then does the person hear the design is full; with nothing to do it gives
+ * the design as it is, and nothing is said. `asks`: a question the step asks
  * of the change itself — it is shown, and saved only with its answer (`steel-held.ts`).
  */
 export type PanelsCommit = (

@@ -7,6 +7,7 @@ import {
   steelBoltName,
   steelPartGroupOf,
   steelSectionName,
+  tableByEngineer,
   WALK_PART_NAMES,
   WALK_PART_UNITS,
 } from '@heliogrid/domain';
@@ -91,6 +92,7 @@ export const SPOT_PART: Readonly<Record<SteelSpotKind, SteelPartName | null>> = 
   purlin_screw: null,
   j_hook: null,
   coach_screw: null,
+  leg_cleat: 'leg_cleat',
 };
 
 const sizeMm = (mm: readonly number[]) => mm.join(BY);
@@ -114,7 +116,10 @@ function linesOf() {
   };
 }
 
-/** A small part's size: a cleat's angle and length, a joint plate's section, a block's sides and concrete. */
+/**
+ * A small part's size: a cleat's angle and length, a joint plate's section, a leg's cleat plate's
+ * sides, a block's sides and concrete.
+ */
 function spotSize(
   made: SteelMade,
   key: number,
@@ -126,6 +131,10 @@ function spotSize(
     if (size === undefined) return null;
     const long = Math.round((kind === 'cleat' ? CLEAT_M : JOIN_PLATE_M) * MM_PER_M);
     return `${steelSectionName(size)}, ${long} mm`;
+  }
+  if (kind === 'leg_cleat') {
+    const plate = made.plates[key];
+    return plate === undefined ? null : sizeMm(plate);
   }
   if (kind === 'block' || kind === 'cap') {
     const foot = made.feet[key];
@@ -252,10 +261,14 @@ export function steelPartLinesOf(answer: Answered, said: PartsSaid): readonly St
     .sort((a, b) => order(a.part) - order(b.part) || (a.size ?? '').localeCompare(b.size ?? ''));
 }
 
-/** Parts of a steel the maker answered for every row; `price` is the hook's to add. */
+/**
+ * Parts of a steel the maker answered for every row; `price` is the hook's to add. `marked`: the rows
+ * a person marked *An engineer draws it*, named apart with no count.
+ */
 export function steelPartsOf(
   answer: Answered,
   said: PartsSaid,
+  marked: ReadonlySet<string>,
 ): Omit<SteelPartsView, 'price' | 'walks'> {
   const { list, cuts } = answer;
   const lines = steelPartLinesOf(answer, said);
@@ -272,6 +285,9 @@ export function steelPartsOf(
     leftOver: buyM > 0 ? Math.max(0, 1 - usedM / buyM) : 0,
     buyKg: list.kg.wholeBars,
     groups,
+    byEngineer: answer.made.rows.flatMap((table, at) =>
+      tableByEngineer(table, marked) ? [at + 1] : [],
+    ),
   };
 }
 

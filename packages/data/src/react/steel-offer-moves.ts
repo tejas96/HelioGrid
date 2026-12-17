@@ -27,6 +27,8 @@ export function steelOfferMoves(context: {
    * stands: the yes keeps the steel as it is.
    */
   readonly asNow: () => boolean;
+  /** The yes is open on the card as drawn (`SteelCardView.yesState`, after the turn's own rule). */
+  readonly yesOpen: () => boolean;
   /** The card stands by itself: the design has no steel yet, and × did not put it aside. */
   readonly cardAlone: () => boolean;
   /** An offer that stands by itself at the foot (the first walkways): its *Not now*; `null` with none. */
@@ -41,6 +43,8 @@ export function steelOfferMoves(context: {
     pick: (line, ready) => dispatch({ type: 'pick', line, ready }),
     pickOwn: (line, own) => dispatch({ type: 'pick_own', line, own }),
     use: () => {
+      // The yes writes only steel whose figures are made: a press on a yes not open does nothing.
+      if (!context.yesOpen()) return;
       const source = context.source();
       // Worked out again from the newest design: what the card showed is what it holds.
       const used = context.commit((now) => {

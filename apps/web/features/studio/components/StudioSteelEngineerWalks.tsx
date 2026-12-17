@@ -1,6 +1,6 @@
 'use client';
 import type { EngineerScreen, WalkCounted } from '@heliogrid/data/react';
-import type { MeasurementSystem } from '@heliogrid/domain';
+import { type MeasurementSystem, WALK_GRATINGS, WALK_METALS } from '@heliogrid/domain';
 import type { StudioCanvasWords } from '@heliogrid/i18n';
 import { useFormat } from '@heliogrid/ui';
 import { EngineerGroup, EngineerLine, lookOf } from './StudioSteelEngineerLines';
@@ -12,11 +12,6 @@ import { EngineerGroup, EngineerLine, lookOf } from './StudioSteelEngineerLines'
  * each edge with the roof's edge and its wall, and its grating. A person stands there: the app does not
  * check that weight.
  */
-
-/** Walkways laid with a grating: its depth is the pack's, its mesh and slip the maker's. */
-const GRATED: ReadonlySet<string> = new Set(['frp', 'aluminium', 'gi']);
-/** Walkways of metal: whether they are bonded to earth is asked. */
-const METAL: ReadonlySet<string> = new Set(['aluminium', 'gi']);
 
 const madeOf = (walk: WalkCounted) => (typeof walk.made === 'string' ? walk.made : null);
 
@@ -64,7 +59,7 @@ export function EngineerWalks({
           from={anchor.source}
         />
       ) : null}
-      {walks.some((walk) => METAL.has(madeOf(walk) ?? '')) ? (
+      {walks.some((walk) => WALK_METALS.has(madeOf(walk) ?? '')) ? (
         <EngineerLine glyph="bolt" fact={said.earth} from={said.earthFrom} />
       ) : null}
       {walks.map((walk) => (
@@ -110,7 +105,7 @@ function EngineerWalk({
           onLook={flyTo}
         />
       ))}
-      {made !== null && GRATED.has(made) ? (
+      {made !== null && WALK_GRATINGS.has(made) ? (
         <EngineerLine
           glyph="grid"
           fact={said.grating(format.withUnit(engineer.walkFacts.gratingMm, 'mm'))}

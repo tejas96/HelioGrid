@@ -25,6 +25,9 @@ export const GRATING_WALKS: ReadonlySet<WalkKindName> = new Set([
   'under',
 ]);
 const GRATINGS: readonly WalkMadeName[] = ['frp', 'aluminium', 'gi'];
+/** What a walkway is made of, read open: a grating (its depth the pack's, its mesh the maker's), of metal (bonded to earth or not, asked). */
+export const WALK_GRATINGS: ReadonlySet<string> = new Set(GRATINGS);
+export const WALK_METALS: ReadonlySet<string> = new Set<WalkMadeName>(['aluminium', 'gi']);
 
 /** A stored kind, read open: one a later build wrote is neither raised nor grating here. */
 export const walkRaised = (kind: string): boolean => RAISED_WALKS.has(kind as WalkKindName);

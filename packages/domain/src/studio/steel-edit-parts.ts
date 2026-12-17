@@ -37,7 +37,10 @@ const placeOf = (id: PartId, end: LegEnd | null, mid: number): SteelOnLine => ({
 const samePlace = (on: SteelOnLine, place: SteelOnLine): boolean =>
   on.line === place.line && on.end === place.end && (on.mid ?? 0) === (place.mid ?? 0);
 
-/** The design with the hand of a part's row changed at its place; `null` where its line has no id. */
+/**
+ * The design with the hand of a part's row changed at its place: the same design where there is no such
+ * line (no lines, a line past them); `null` past the row's lines or ids.
+ */
 function atPlace(
   document: StudioDocument,
   at: LineAt,
@@ -46,11 +49,12 @@ function atPlace(
   let refused = false;
   const next = steelHandsChanged(document, [at.row], (hand) => {
     const written = handWithLines(hand, hand.was, at.lines);
-    const id = written?.lines?.[at.line]?.id;
-    if (written === null || id === undefined) {
-      refused = true;
+    if (written === null) {
+      refused = at.lines.length > 0;
       return null;
     }
+    const id = written.lines?.[at.line]?.id;
+    if (id === undefined) return null;
     return change(written, placeOf(id, at.end, at.mid));
   });
   return refused ? null : next;
@@ -156,7 +160,7 @@ function purlinsChanged(
   change: (
     purlins: readonly { readonly id: PartId; readonly at: number }[],
     hand: SteelHand,
-  ) => SteelHand | null,
+  ) => SteelHand | 'full' | null,
 ): StudioDocument | null {
   let refused = false;
   const next = steelHandsChanged(document, [at.row], (hand) => {
@@ -166,7 +170,10 @@ function purlinsChanged(
       return null;
     }
     const sorted = [...(written.purlins ?? [])].sort((p, q) => p.at - q.at);
-    return change(sorted, written);
+    const changed = change(sorted, written);
+    // Past the ids a row holds: refused, so the person hears the design is full.
+    if (changed === 'full') refused = true;
+    return changed === 'full' ? null : changed;
   });
   return refused ? null : next;
 }
@@ -191,8 +198,9 @@ export const steelPurlinMoved = (
 export const steelPurlinAdded = (document: StudioDocument, at: PurlinsAt, index: number) =>
   purlinsChanged(document, at, (purlins, hand) => {
     const one = purlins[index];
+    if (one === undefined) return null;
     const id = idsFrom(hand)();
-    if (one === undefined || id === null) return null;
+    if (id === null) return 'full';
     const up = purlins[index + 1];
     const down = purlins[index - 1];
     const place = up !== undefined ? (one.at + up.at) / 2 : one.at + (one.at - (down?.at ?? 0)) / 2;

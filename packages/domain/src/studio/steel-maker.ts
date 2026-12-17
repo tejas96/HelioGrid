@@ -4,6 +4,8 @@ import {
   type BoltSpot,
   FOOT_SPOTS,
   type FootSpot,
+  PLATE_SPOTS,
+  type PlateSpot,
   SIZE_SPOTS,
   type SizeSpot,
   type SteelSpotKind,
@@ -52,6 +54,7 @@ export {
   FOOT_SPOT_KINDS,
   OPENING_BARS,
   OVERHEAD_BARS,
+  PLATE_SPOT_KINDS,
   ROOF_RAIL_BARS,
   SPOT_HALF_M,
   SPOT_LENGTHS,
@@ -69,12 +72,17 @@ export const NO_KEY = 0xffff;
 declare const SIZE_KEY: unique symbol;
 declare const FOOT_KEY: unique symbol;
 declare const BOLT_KEY: unique symbol;
+declare const PLATE_KEY: unique symbol;
 /** A section's place in `made.sizes`: only the emitters give one, or a part's own list reads it back. */
 export type SizeKey = number & { readonly [SIZE_KEY]: true };
 /** A foot's place in `made.feet`. */
 export type FootKey = number & { readonly [FOOT_KEY]: true };
 /** A bolt's place in `made.bolts`. */
 export type BoltKey = number & { readonly [BOLT_KEY]: true };
+/** A flat plate's place in `made.plates`. */
+export type PlateKey = number & { readonly [PLATE_KEY]: true };
+/** A flat plate's sides, mm: its width, its length and its thickness. */
+export type SteelPlateMm = readonly [number, number, number];
 
 /** A bar's section, as its list holds it; `NO_KEY` for a bar with none. */
 export const barSizeKey = (bars: SteelBars, i: number): SizeKey => bars.size[i] as SizeKey;
@@ -86,6 +94,9 @@ export const spotFootKey = (spots: SteelSpots, i: number): FootKey | null =>
 /** A joint plate's or a cleat's section; `null` for any other part. */
 export const spotSizeKey = (spots: SteelSpots, i: number): SizeKey | null =>
   SIZE_SPOTS.has(spots.kind[i] as number) ? (spots.key[i] as SizeKey) : null;
+/** A leg cleat's plate; `null` for any other part. */
+export const spotPlateKey = (spots: SteelSpots, i: number): PlateKey | null =>
+  PLATE_SPOTS.has(spots.kind[i] as number) ? (spots.key[i] as PlateKey) : null;
 
 /** The section a key names; `undefined` for none (`NO_KEY`) or no key. */
 export const sizeAt = (made: Pick<SteelMade, 'sizes'>, key: SizeKey | null) =>
@@ -96,6 +107,9 @@ export const footAt = (made: Pick<SteelMade, 'feet'>, key: FootKey | null) =>
 /** The bolt a key names. */
 export const boltAt = (made: Pick<SteelMade, 'bolts'>, key: BoltKey | null) =>
   key === null ? undefined : made.bolts[key];
+/** The plate a key names. */
+export const plateAt = (made: Pick<SteelMade, 'plates'>, key: PlateKey | null) =>
+  key === null ? undefined : made.plates[key];
 
 const END_CODES: Readonly<Record<Exclude<LegEnd, 'middle'>, number>> = {
   front: 1,
@@ -162,8 +176,8 @@ export interface SteelSpots {
   readonly kind: Uint8Array;
   /**
    * Into `feet` for a plate, a block, a cap or a mat (`spotFootKey`); into `sizes` for a joint plate
-   * (the section it joins) and a cleat (the angle it is cut from: `spotSizeKey`); else `NO_KEY`. A
-   * bolt lives only in `bolt`.
+   * (the section it joins) and a cleat (the angle it is cut from: `spotSizeKey`); into `plates` for a
+   * leg's cleat (`spotPlateKey`); else `NO_KEY`. A bolt lives only in `bolt`.
    */
   readonly key: Uint16Array;
   readonly at: Float32Array;
@@ -189,6 +203,7 @@ export interface SteelMade {
   readonly sizes: readonly SteelSize[];
   readonly feet: readonly SteelFoot[];
   readonly bolts: readonly SteelBolt[];
+  readonly plates: readonly SteelPlateMm[];
   readonly bars: SteelBars;
   readonly spots: SteelSpots;
   readonly rows: readonly SteelRowMade[];
@@ -210,7 +225,13 @@ export const steelMovedOf = ({ bars, spots }: SteelMade): ArrayBuffer[] =>
 export type SpotMore<Kind extends SteelSpotKind = SteelSpotKind> = {
   readonly long?: number;
   readonly side?: number;
-  readonly key?: Kind extends FootSpot ? FootKey : Kind extends SizeSpot ? SizeKey : never;
+  readonly key?: Kind extends FootSpot
+    ? FootKey
+    : Kind extends SizeSpot
+      ? SizeKey
+      : Kind extends PlateSpot
+        ? PlateKey
+        : never;
   readonly line?: number;
   readonly end?: number;
 } & ([Kind] extends [BoltSpot] ? { readonly bolt: BoltKey } : { readonly bolt?: never });
@@ -244,6 +265,7 @@ export interface SteelPieces {
   ): number;
   footKey(foot: SteelFoot): FootKey;
   boltKey(bolt: SteelBolt): BoltKey;
+  plateKey(plate: SteelPlateMm): PlateKey;
   sizeKey(size: SteelSize): SizeKey;
   /** How many bars and spots stand so far: a table's range starts here. */
   counts(): { readonly bars: number; readonly spots: number };

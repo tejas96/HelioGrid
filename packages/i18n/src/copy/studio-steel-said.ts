@@ -52,6 +52,7 @@ export const SAID_LINE = {
   vault: /*i18n*/ { id: 'a concrete vault: no sheet holds a short rail' },
   overhang: /*i18n*/ { id: 'the panels hang past the posts farther than the start allows' },
   beams: /*i18n*/ { id: 'the pergola’s beams have no size' },
+  drawn: /*i18n*/ { id: 'an engineer draws the frame' },
   sideOff: /*i18n*/ { id: 'a side of the roof gets no steel from this frame' },
   noSize: /*i18n*/ { id: 'your frame names no size for the {part}' },
   spacing: /*i18n*/ {
@@ -150,6 +151,7 @@ function sayLine(t: T, say: SteelMakerSaid, f: NoteFigures): TranslatedText {
           vault: SAID_LINE.vault,
           overhang: SAID_LINE.overhang,
           beams: SAID_LINE.beams,
+          drawn: SAID_LINE.drawn,
         }[say.why],
       );
     case 'side_off':

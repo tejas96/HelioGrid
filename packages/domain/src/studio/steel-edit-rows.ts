@@ -183,12 +183,13 @@ export function steelBraceSet(
   let refused = false;
   const next = steelHandsChanged(document, [at.row], (hand) => {
     const written = handWithLines(hand, hand.was, at.lines);
-    const ids = written?.lines?.map((line) => line.id) ?? [];
-    const id = ids[at.line];
-    if (written === null || id === undefined) {
-      refused = true;
+    if (written === null) {
+      refused = at.lines.length > 0;
       return null;
     }
+    const ids = written.lines?.map((line) => line.id) ?? [];
+    const id = ids[at.line];
+    if (id === undefined) return null;
     const word = bracesWordOf(written, frame ?? {});
     const listed =
       typeof written.braces === 'object'

@@ -106,7 +106,8 @@ export function framePaceOf(): FramePace {
 
 /**
  * Each table's look from this eye, inside this layer's share of the cap; on a view too slow to keep
- * moving (`slow`), the true shapes take only `STEEL_DRAW.slowTrueShare` of it.
+ * moving (`slow`), what the true shapes add over their boxes takes at most `STEEL_DRAW.slowTrueShare`
+ * of it, counted apart from the boxes — so the nearest tables keep their true shape on a slow device.
  */
 export function rowLooksOf(
   middles: readonly Vector3[],
@@ -135,12 +136,15 @@ export function rowLooksOf(
     look[row] = BOX;
     leastM[row] = boxLeastMOf(far, eye);
   }
-  // The nearest take their true shape for what it costs over their boxes.
+  // The nearest take their true shape for what it costs over their boxes, within the whole cap and
+  // within the true shapes' own share of it.
+  let added = 0;
   for (const { row, near } of seen) {
     if (!near || look[row] !== BOX) break;
     const more = (cost.true[row] ?? 0) - (cost.box[row] ?? 0);
-    if (spent + more > trueCap) break;
+    if (spent + more > cap || added + more > trueCap) break;
     spent += more;
+    added += more;
     look[row] = TRUE;
     leastM[row] = 0;
   }

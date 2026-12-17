@@ -19,10 +19,11 @@ import {
   type V3,
 } from './steel-maker';
 import { BRACE_PAST_M } from './steel-maker-braces';
+import { HOLE_END_HOLES, holeMmOf } from './steel-maker-cleat';
 import { boltFor } from './steel-maker-hand';
 import { askFor, type SteelRowAsk } from './steel-maker-input';
 import { JOIN_PLATE_M } from './steel-maker-joins';
-import { HOLE_END_HOLES } from './steel-maker-legs';
+import { BOLT_IN_RAFTER } from './steel-maker-legs';
 import { placeOf } from './steel-maker-run';
 import type { SteelBarKind } from './steel-parts';
 
@@ -33,7 +34,8 @@ import type { SteelBarKind } from './steel-parts';
  * cleats). Each hole is as wide as the bolt that goes through it, a person's where they set one, and
  * its clearance; two bolts of one joint are two holes. A brace's holes stand 25 mm in from its ends; a
  * drain hole stands beside each cleat in a purlin's lip; a joint plate's last bolts stand one and a
- * half holes in from the plate's ends.
+ * half holes in from the plate's ends. A leg's cleat plate is not a piece of a bar: its own holes are
+ * `legCleatOf`'s.
  */
 
 /** `web`: the tall side; `flange`: the narrow side that meets the next bar; `top`: where a clamp stands; `face`: an angle's flat. */
@@ -55,8 +57,6 @@ export interface SteelHole {
   readonly drain?: true;
 }
 
-/** A hole is a bolt's width and its clearance: 1 mm up to M14, 2 mm to M24, then 3 mm (IS 800:2007, Table 19). */
-const holeMm = (bolt: SteelBolt): number => bolt.d + (bolt.d <= 14 ? 1 : bolt.d <= 24 ? 2 : 3);
 /** A brace's hole stands as far in from each of its ends as its steel passes it. */
 const BRACE_IN_M = BRACE_PAST_M;
 /** A cleat's bolt through the rafter's top stands this far past the cleat. */
@@ -91,13 +91,14 @@ interface Piece {
   readonly long: number;
 }
 
-/** Where a point stands on a piece, in metres along it and across it, when it touches its line; `null` off it. */
+/** A point on a piece: metres along it, and the way across to it. */
 interface On {
   readonly s: number;
   /** The way from the piece's line to the point, square to the line. */
   readonly off: V3;
 }
 
+/** Where a point stands on a piece, when it is within `reach` of its line; `null` off it. */
 function along(piece: Piece, at: V3, reach: number): On | null {
   const v = minus3(at, piece.a);
   const s = dot3(v, piece.w);
@@ -145,13 +146,18 @@ interface Spot {
 
 /** The hole of a part's bolt at a joint. */
 const boltMm = (spot: Spot, joint: SteelJoint): number =>
-  holeMm(spot.bolt ?? spot.frame.bolts[joint]);
+  holeMmOf(spot.bolt ?? spot.frame.bolts[joint]);
 
-/** The leg-to-rafter bolt: a slot in the leg, so the height is set on site; round in the rafter, a purlin or a long bar. */
+/**
+ * A bolt of leg to rafter, each through the part its cleat plate meets it at (`legCleatOf`): a slot in
+ * the leg, so the height is set on site; round on the middle line of the rafter's web, or of a long
+ * bar's.
+ */
 function boltHoles(piece: Piece, spot: Spot, put: Put) {
-  if (piece.kind !== 'leg' && !CARRIERS.includes(piece.kind)) return;
-  const on = along(piece, spot.at, spot.reach);
   const leg = piece.kind === 'leg';
+  const inRafter = spot.side === BOLT_IN_RAFTER;
+  if (leg ? inRafter : !inRafter || !CARRIERS.includes(piece.kind)) return;
+  const on = along(piece, spot.at, spot.reach);
   const slot = leg ? { slot: spot.frame.slots.legMm } : {};
   if (on !== null)
     put(on, { mm: boltMm(spot, 'leg_rafter'), side: leg ? 'flange' : 'web', ...slot });
@@ -279,7 +285,7 @@ export function steelHolesOf(
     if (frame === undefined) continue;
     const hand = askFor(asks, row)?.hand ?? null;
     const braceMm = (line: number) =>
-      holeMm(boltFor(frame, hand, 'brace', placeOf(row.ids[line] ?? null)));
+      holeMmOf(boltFor(frame, hand, 'brace', placeOf(row.ids[line] ?? null)));
     const table = { row, frame, braceMm };
     for (let i = row.bars[0]; i < row.bars[1]; i++) out[i] = pieceHoles(made, table, i);
   }

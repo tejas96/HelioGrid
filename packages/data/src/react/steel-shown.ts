@@ -9,6 +9,7 @@ import {
   type StudioDocument,
   type StudioSteel,
   steelNotesOf,
+  steelRowsByEngineer,
   steelSaidOf,
 } from '@heliogrid/domain';
 import {
@@ -37,16 +38,27 @@ export interface SteelFigures {
   readonly bars: number;
   readonly notes: readonly SteelCardNote[];
   /**
-   * A maker's system counted from the table the company typed (`R16`, `R17`): its cable lines, its
-   * anchors and each part by its own name, summed over the roofs; `null` with no maker's parts.
+   * A maker's systems as made from the tables the company typed (`R16`, `R17`), each roof's apart;
+   * `null` with no maker's parts. A line's card counts its own (`kitCountedOf`).
    */
-  readonly kit: SteelKitCounted | null;
+  readonly kit: SteelKitsMade | null;
+  /** Each table's panel rows, by its place in the answer: a note's row numbers name them (`rows - 1`). */
+  readonly tables: readonly (readonly string[])[];
 }
 
 const CABLE = barCodeOf('cable');
 
-/** A maker's parts over every roof, each by its name, and the anchors; a count not known stays so. */
-function partsOf(kits: NonNullable<Exclude<SteelGot, 'failed'>['list']>['kits']) {
+type Kits = NonNullable<Exclude<SteelGot, 'failed'>['list']>['kits'];
+
+/** A maker's systems as made: each roof and frame's kit, and each table's frame and cable lines. */
+export interface SteelKitsMade {
+  readonly kits: Kits;
+  /** By the table's place in the answer, as `SteelFigures.tables`. */
+  readonly tables: readonly { readonly frame: string; readonly cables: number }[];
+}
+
+/** A maker's parts over these kits, each by its name, and the anchors; a count not known stays so. */
+function partsOf(kits: Kits) {
   const parts = new Map<string, number | null>();
   let anchors: number | null = null;
   for (const kit of kits) {
@@ -59,14 +71,44 @@ function partsOf(kits: NonNullable<Exclude<SteelGot, 'failed'>['list']>['kits'])
   return { anchors, parts: [...parts].map(([name, n]) => ({ name, n })) };
 }
 
-/** A maker's parts over every roof, each by its name, and the cable lines drawn. */
-function kitOf(got: Exclude<SteelGot, 'failed'>): SteelKitCounted | null {
+/** A maker's kits as made, and each table's cable lines. */
+function kitOf(got: Exclude<SteelGot, 'failed'>): SteelKitsMade | null {
   const kits = got.list?.kits ?? [];
   if (kits.length === 0) return null;
+  const { bars, rows } = got.made;
+  const cables = rows.map(() => 0);
+  for (let i = 0; i < bars.count; i++) {
+    const table = bars.row[i] as number;
+    if (bars.kind[i] === CABLE) cables[table] = (cables[table] ?? 0) + 1;
+  }
+  return {
+    kits,
+    tables: rows.map((table, at) => ({ frame: table.frame, cables: cables[at] ?? 0 })),
+  };
+}
+
+/**
+ * One line's maker system counted: the kits of its roofs and of the frames its tables stand on, and the
+ * cable lines drawn on its tables — never another line's, though the steel is made for every pick.
+ * `null` where its tables hold no maker's parts.
+ */
+export function kitCountedOf(
+  figures: Pick<SteelFigures, 'kit' | 'tables'>,
+  /** The line's roofs, by their place in the design's roofs (a kit's `roof`). */
+  roofs: ReadonlySet<number>,
+  rows: ReadonlySet<string>,
+): SteelKitCounted | null {
+  const made = figures.kit;
+  if (made === null) return null;
+  const frames = new Set<string>();
   let lines = 0;
-  const { bars } = got.made;
-  for (let i = 0; i < bars.count; i++) if (bars.kind[i] === CABLE) lines += 1;
-  return { lines, ...partsOf(kits) };
+  made.tables.forEach((table, at) => {
+    if (!(figures.tables[at] ?? []).some((row) => rows.has(row))) return;
+    frames.add(table.frame);
+    lines += table.cables;
+  });
+  const kits = made.kits.filter((kit) => roofs.has(kit.roof) && frames.has(kit.frame));
+  return kits.length === 0 ? null : { lines, ...partsOf(kits) };
 }
 
 /** The rows of the design with steel, each with its frame, roof, hold and low edge: none gone with its panels. */
@@ -124,10 +166,11 @@ export function steelFiguresOf(
     stuck: counts.stuck,
     notMade: counts.notMade + panelRows.length - rows.length,
     ...(tied === null ? {} : { tied }),
-    said: steelSaidOf(got.made.rows, (row) => roofOf.get(row)),
+    said: steelSaidOf(got.made.rows, (row) => roofOf.get(row), steelRowsByEngineer(document)),
     marked: got.faults.length,
   });
-  return { legs, rails, kg, bars, notes, kit: kitOf(got) };
+  const tables = got.made.rows.map((table) => table.rows);
+  return { legs, rails, kg, bars, notes, kit: kitOf(got), tables };
 }
 
 /** How many panels the design holds. */

@@ -237,6 +237,12 @@ export function StudioSteelParts({
         ) : (
           <>
             <Figures parts={parts} words={own} units={units} again={words.steel.retry} />
+            {/* Rows an engineer draws: named, with no kilos and no price of theirs counted. */}
+            {parts.byEngineer.length === 0 ? null : (
+              <p className="hg-panels-line" role="note">
+                {own.byEngineer(parts.byEngineer)}
+              </p>
+            )}
             {parts.groups.map(({ group, lines }) => (
               <section key={group} className="hg-steel-parts-group" aria-label={own.group(group)}>
                 <h3 className="hg-steel-more-head">{own.group(group)}</h3>

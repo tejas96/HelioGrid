@@ -82,6 +82,11 @@ export interface SteelPartsView {
   /** The kilos the yard sells: whole steel bars, pieces longer than a bar, small parts. */
   readonly buyKg: number;
   readonly groups: readonly SteelPartsGroup[];
+  /**
+   * The rows an engineer draws the frame for (plan edge 214), by their numbers: no part, kg or price of
+   * theirs is counted here.
+   */
+  readonly byEngineer: readonly number[];
   /** Each walkway's own parts (grating, stringers, brackets, rails), by its number. */
   readonly walks: readonly SteelWalkParts[];
   /** `null`: the reader has no right to prices. */

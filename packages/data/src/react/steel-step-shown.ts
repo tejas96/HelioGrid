@@ -8,6 +8,7 @@ import {
   steelCardStands,
   steelNoteKeyOf,
   steelNoteSetOf,
+  tableByEngineer,
 } from '@heliogrid/domain';
 import { STEEL_SPOT_KINDS, type SteelSpotKind } from '@heliogrid/domain/studio-kernel';
 import { PICKED, STANDING, type SteelKey } from './steel-card-keys';
@@ -285,6 +286,7 @@ const FAMILY: Partial<Record<SteelSpotKind, SpotFamily>> = {
 };
 const FAMILIES: readonly SpotFamily[] = STEEL_SPOT_KINDS.map((kind) => FAMILY[kind] ?? 'small');
 const NO_ROWS: ReadonlySet<string> = new Set();
+const NO_IDS: readonly string[] = [];
 
 /** The card's frame a design's steel was chosen as: the frame most of its first rows stand on. */
 export function cardFrameOf(steel: StudioSteel): CardFrame | null {
@@ -302,6 +304,8 @@ export function steelDrawnOf(
   answers: StepSteels['drawn'],
   frame: CardFrame | null,
   cardShown: boolean,
+  /** The rows a person marked *An engineer draws it* (`steelRowsByEngineer`). */
+  marked: ReadonlySet<string> = NO_ROWS,
 ): Omit<SteelDrawn, 'weather' | 'walks' | 'zones' | 'lit' | 'marked' | 'taps' | 'rods' | 'fall'> {
   if (!here) return NO_STEEL_DRAWN;
   const own = cardShown ? undefined : answers.get(STANDING);
@@ -314,5 +318,9 @@ export function steelDrawnOf(
     look: cardShown ? 'offer' : 'steel',
     rise: cardShown ? frame : null,
     rows: made === null ? NO_ROWS : new Set(made.rows.flatMap((row) => row.rows)),
+    byEngineer:
+      made === null || marked.size === 0
+        ? NO_IDS
+        : made.rows.flatMap((table) => (tableByEngineer(table, marked) ? table.rows : [])),
   };
 }

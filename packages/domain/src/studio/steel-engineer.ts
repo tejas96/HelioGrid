@@ -63,6 +63,8 @@ export interface EngineerInput {
   readonly walkUnderFreeM: number | null;
   /** The legs that stand on caps cast on column stubs, as the maker made them. */
   readonly caps: readonly EngineerLeg[];
+  /** The legs' cleat plates as the maker made them, the bolts of one joint and their size; `null`: none. */
+  readonly cleats: Omit<Extract<EngineerNote, { kind: 'cleats' }>, 'kind'> | null;
   /** Wet soil on a roof garden, kilos on a square metre for each 10 cm of it (the pack's). */
   readonly soilKgM2Per10Cm: number;
   /**
@@ -201,6 +203,7 @@ function roundNotes(document: StudioDocument, input: EngineerInput): EngineerNot
     (floor) => floor.coat === 'waterproof' && floor.coatScope !== 'ours',
   );
   return [
+    ...(input.cleats === null ? [] : [{ kind: 'cleats', ...input.cleats } as const]),
     ...(walks > 0 ? [{ kind: 'walks', count: walks } as const] : []),
     ...(caps === null ? [] : [caps]),
     ...(soil === null ? [] : [soil]),

@@ -28,7 +28,7 @@ function walkKept(
  * The design without what its steel keeps for a row, a roof or a frame that is gone (`T-M05-005`): a
  * save never refuses one, a reader draws none, and the next change drops it here. A row's steel goes
  * with its frame. With its panel row gone it stays, kept and not drawn, until the Structure step names
- * it ("A row is gone with its panels") and its answer drops it (`steelAwaySeen`) — a row nobody
+ * it ("A row is gone with its panels") and its answer drops it (`steelAwaySeenEvery`) — a row nobody
  * changed by hand only while steel still stands on some row: with none left, the steel starts again.
  * Rows kept so leave room for steel on every panel row under the most rows a change may hold: past
  * it, the later of them go, the rows a hand changed kept first. A floor and a walkway go with their
@@ -66,6 +66,10 @@ export function steelTidied(document: StudioDocument): StudioDocument {
     rows: steelRows,
     floors: only(steel.floors, (floor) => roofs.has(floor.on)),
     walks: walks.map(walkTidied),
+    // A mark goes only with its row: a row moved keeps it, and asks again (`steelRowsByEngineer`).
+    ...(steel.byEngineer === undefined
+      ? {}
+      : { byEngineer: only(steel.byEngineer, (mark) => rows.has(mark.row)) }),
     ...(steel.pergolas === undefined
       ? {}
       : {

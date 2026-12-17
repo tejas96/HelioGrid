@@ -33,7 +33,8 @@ export type FloorSaid = {
   readonly [Fact in Exclude<keyof SteelFloor, 'on' | 'side'>]?: SteelFloor[Fact] | null;
 };
 
-const EMPTY_STEEL: StudioSteel = {
+/** A steel with no frame and no row yet: what an answer given before the yes is kept in. */
+export const EMPTY_STEEL: StudioSteel = {
   maker: STEEL_MAKER,
   frames: [],
   rows: [],
@@ -63,14 +64,14 @@ function floorWith(floor: SteelFloor, said: FloorSaid): SteelFloor {
 }
 
 /**
- * The design with the same facts said of each roof's own floor; a roof with none yet gets one. The same
- * document past the floors a design keeps.
+ * The design with the same facts said of each roof's own floor; a roof with none yet gets one. `null`
+ * past the floors a design keeps: refused, so the person hears the design is full.
  */
 export function steelFloorsSaid(
   document: StudioDocument,
   roofs: readonly string[],
   said: FloorSaid,
-): StudioDocument {
+): StudioDocument | null {
   const steel = document.steel ?? EMPTY_STEEL;
   const own = (floor: SteelFloor) => floor.side === undefined && roofs.includes(floor.on);
   const had = new Set(steel.floors.filter(own).map((floor) => floor.on));
@@ -79,7 +80,8 @@ export function steelFloorsSaid(
     ...steel.floors.map((floor) => (own(floor) ? floorWith(floor, said) : floor)),
     ...added,
   ];
-  if (floors.length > STEEL_FLOORS_MAX) return document;
+  // Past the floors a design holds the answer is refused, so the person hears the design is full.
+  if (floors.length > STEEL_FLOORS_MAX) return null;
   return { ...document, steel: { ...steel, floors } };
 }
 
@@ -128,7 +130,8 @@ export function panelClampSaid(
 /**
  * *Put a beam over it*: the two legs beside a leg that has no free place carry a beam
  * from one to the other over the thing. The row's lines are written down first, so the beam stays on
- * its legs whatever the row does later. `null` where the leg has no line on each side, or nothing changes.
+ * its legs whatever the row does later. The same design where there is nothing to do (the row gone, no
+ * line on a side, that beam there already); `null` only past the row's lines or ids.
  */
 export function steelBeamPut(
   document: StudioDocument,
@@ -141,14 +144,16 @@ export function steelBeamPut(
   const steel = document.steel;
   const own = steel?.rows.find((one) => one.row === row);
   const panels = document.panels?.rows.find((one) => one.id === row);
-  if (steel === undefined || own === undefined || panels === undefined) return null;
+  if (steel === undefined || own === undefined || panels === undefined) return document;
   const hand = handWithLines(own.hand, handWasOf(panels), lines);
-  const ids = hand?.lines?.map((one) => one.id) ?? [];
+  if (hand === null) return lines.length === 0 ? document : null;
+  const ids = hand.lines?.map((one) => one.id) ?? [];
   const from: PartId | undefined = ids[line - 1];
   const to: PartId | undefined = ids[line + 1];
-  if (hand === null || from === undefined || to === undefined) return null;
+  if (from === undefined || to === undefined) return document;
   const beams = hand.beams ?? [];
-  if (beams.some((beam) => beam.from === from && beam.to === to && beam.end === end)) return null;
+  if (beams.some((beam) => beam.from === from && beam.to === to && beam.end === end))
+    return document;
   const next: SteelHand = { ...hand, beams: [...beams, { from, to, end, size }] };
   return {
     ...document,
